@@ -17,14 +17,21 @@ export { BREEDS_FILE, validateBreedsConfig } from './validators/breeds';
 export { TRAITS_FILE, TRAIT_WEIGHT_SUM_TOLERANCE, validateTraitsConfig } from './validators/traits';
 export { COMPATIBILITY_FILE, validateAppearanceCompatibilityConfig } from './validators/compatibility';
 export { FOOD_CATALOG_FILE, findPriceTiers, validateFoodCatalogConfig } from './validators/food-catalog';
+export {
+  PRESET_PARENTS_ERROR_CODES,
+  PRESET_PARENTS_FILE,
+  validatePresetParentsConfig,
+} from './validators/preset-parents';
 export { isValidIsoDate, isValidIsoTimestamp } from './validators/common';
 
 export { BUILT_IN_DEFAULT_CONFIG } from './defaults';
+export { BUILT_IN_DEFAULT_PRESET_PARENTS } from './defaults-preset-parents';
 export {
   CONTENT_FILES,
   REQUIRED_FREE_ITEMS,
   checkRequiredFreeItems,
   loadGameConfig,
+  loadPresetParentsConfig,
   validateGameConfig,
 } from './loader';
 export { decodeUtf8Text, parseJsonBytes } from './json-text';

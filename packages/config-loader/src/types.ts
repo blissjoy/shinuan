@@ -23,6 +23,11 @@ export interface LoadGameConfigOptions {
   readonly contentDir: string;
   /** 驗證或讀檔失敗時是否降級使用內建已驗證預設設定（預設 false：嚴格失敗）。 */
   readonly allowFallback?: boolean;
+  /**
+   * 是否一併載入並驗證 `genetics/preset-parents.v1.json`（S1-04；預設 false，維持既有 4 檔行為零變更）。
+   * 為 true 時該檔為必要檔案：缺檔或驗證失敗一律視同設定失敗（嚴格模式回傳錯誤；允許降級時改用內建預設）。
+   */
+  readonly includePresetParents?: boolean;
 }
 
 export type LoadGameConfigResult =

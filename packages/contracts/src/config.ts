@@ -5,6 +5,7 @@
  * 本檔只定義結構型別；讀檔、JSON 驗證與設定內容（breeds.v1.json 等）均不在本套件實作。
  */
 
+import type { PresetParentsConfig } from './adoption';
 import type { FoodCatalogItem } from './catalog';
 import type { AppearanceLayerName, AppearanceLayers, BreedId } from './genetics';
 import type { BasePersonality } from './pet';
@@ -96,4 +97,6 @@ export interface ValidatedGameConfig {
   readonly traits: TraitsConfig;
   readonly appearanceCompatibility: AppearanceCompatibilityConfig;
   readonly foodCatalog: FoodCatalogConfig;
+  /** preset-parents.v1.json（S1-04 選填增量；`loadGameConfig({ includePresetParents: true })` 時提供）。 */
+  readonly presetParents?: PresetParentsConfig;
 }

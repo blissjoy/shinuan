@@ -21,7 +21,13 @@ export type GeneticsErrorCode =
   | 'BREED_CONFIG_MISSING'
   | 'TRAIT_POOL_MISSING'
   | 'EMPTY_COLOR_PALETTE'
-  | 'INVALID_HEX_COLOR';
+  | 'INVALID_HEX_COLOR'
+  // S1-04 個體父母模式與 R1／帳號名額（增量）
+  | 'INVALID_PRESET_PARENT'
+  | 'INVALID_TIMESTAMP'
+  | 'INVALID_TIMEZONE_OFFSET'
+  | 'INVALID_DAILY_LIMITS'
+  | 'INVALID_ACCOUNT_META';
 
 export class GeneticsError extends Error {
   readonly code: GeneticsErrorCode;

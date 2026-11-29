@@ -5,13 +5,15 @@
  */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { FoodCatalogConfig, ValidatedGameConfig } from '@shinuan/contracts';
+import type { AppearanceCompatibilityConfig, FoodCatalogConfig, PresetParentsConfig, ValidatedGameConfig } from '@shinuan/contracts';
 import { BUILT_IN_DEFAULT_CONFIG } from './defaults';
+import { BUILT_IN_DEFAULT_PRESET_PARENTS } from './defaults-preset-parents';
 import { parseJsonBytes } from './json-text';
 import type { ConfigValidationError, LoadGameConfigOptions, LoadGameConfigResult, ValidationResult } from './types';
 import { BREEDS_FILE, validateBreedsConfig } from './validators/breeds';
 import { COMPATIBILITY_FILE, validateAppearanceCompatibilityConfig } from './validators/compatibility';
 import { FOOD_CATALOG_FILE, validateFoodCatalogConfig } from './validators/food-catalog';
+import { PRESET_PARENTS_FILE, validatePresetParentsConfig } from './validators/preset-parents';
 import { describeValue, isPlainObject } from './validators/common';
 import { TRAITS_FILE, validateTraitsConfig } from './validators/traits';
 
@@ -144,38 +146,84 @@ async function readJsonFile(contentDir: string, relativeFile: string): Promise<V
   return parseJsonBytes(bytes, relativeFile);
 }
 
-async function loadFromContent(contentDir: unknown): Promise<ValidationResult<ValidatedGameConfig>> {
-  if (typeof contentDir !== 'string' || contentDir.trim() === '') {
-    return {
-      ok: false,
-      errors: [
-        { file: '<options>', path: '$.contentDir', code: 'INVALID_CONTENT_DIR', message: 'contentDir must be a non-empty string.' },
-      ],
-    };
-  }
-  const [breeds, traits, compat, catalog] = await Promise.all([
+function invalidContentDir(): { readonly ok: false; readonly errors: readonly ConfigValidationError[] } {
+  return {
+    ok: false,
+    errors: [
+      { file: '<options>', path: '$.contentDir', code: 'INVALID_CONTENT_DIR', message: 'contentDir must be a non-empty string.' },
+    ],
+  };
+}
+
+async function loadFromContent(
+  contentDir: unknown,
+  includePresetParents: boolean,
+): Promise<ValidationResult<ValidatedGameConfig>> {
+  if (typeof contentDir !== 'string' || contentDir.trim() === '') return invalidContentDir();
+  const [breeds, traits, compat, catalog, presetParents] = await Promise.all([
     readJsonFile(contentDir, BREEDS_FILE),
     readJsonFile(contentDir, TRAITS_FILE),
     readJsonFile(contentDir, COMPATIBILITY_FILE),
     readJsonFile(contentDir, FOOD_CATALOG_FILE),
+    includePresetParents ? readJsonFile(contentDir, PRESET_PARENTS_FILE) : Promise.resolve(undefined),
   ]);
-  if (!breeds.ok || !traits.ok || !compat.ok || !catalog.ok) {
+  if (!breeds.ok || !traits.ok || !compat.ok || !catalog.ok || (presetParents !== undefined && !presetParents.ok)) {
     const errors: ConfigValidationError[] = [];
-    for (const r of [breeds, traits, compat, catalog]) if (!r.ok) errors.push(...r.errors);
+    for (const r of [breeds, traits, compat, catalog, presetParents]) if (r !== undefined && !r.ok) errors.push(...r.errors);
     return { ok: false, errors };
   }
-  return validateGameConfig({
+  const base = validateGameConfig({
     breeds: breeds.data,
     traits: traits.data,
     appearanceCompatibility: compat.data,
     foodCatalog: catalog.data,
   });
+  if (presetParents === undefined) return base;
+  // 相容規則檢查使用同次載入之已驗證相容設定；其驗證失敗時仍以內建設定完成檢查以彙整全部錯誤
+  const presets = validatePresetParentsConfig(
+    presetParents.data,
+    base.ok ? base.data.appearanceCompatibility : BUILT_IN_DEFAULT_CONFIG.appearanceCompatibility,
+  );
+  if (!base.ok || !presets.ok) {
+    return { ok: false, errors: [...(base.ok ? [] : base.errors), ...(presets.ok ? [] : presets.errors)] };
+  }
+  return { ok: true, data: Object.freeze({ ...base.data, presetParents: presets.data }) };
+}
+
+/**
+ * 單獨讀取並驗證 `contentDir` 下之 `genetics/preset-parents.v1.json`（S1-04）。
+ * `compatibility` 用於「不觸發相容規則 1～3」檢查，未提供時使用內建已驗證相容設定。
+ * 任何讀檔／解析／驗證失敗一律回傳 `{ ok: false, errors }`，絕不回傳部分資料。
+ */
+export async function loadPresetParentsConfig(options: {
+  readonly contentDir: string;
+  readonly compatibility?: AppearanceCompatibilityConfig;
+}): Promise<ValidationResult<PresetParentsConfig>> {
+  const contentDir: unknown = (options as { contentDir?: unknown } | null | undefined)?.contentDir;
+  if (typeof contentDir !== 'string' || contentDir.trim() === '') return invalidContentDir();
+  const raw = await readJsonFile(contentDir, PRESET_PARENTS_FILE);
+  if (!raw.ok) return raw;
+  return validatePresetParentsConfig(raw.data, options.compatibility ?? BUILT_IN_DEFAULT_CONFIG.appearanceCompatibility);
 }
 
 const FALLBACK_LABEL_PREFIX = 'BUILT_IN_DEFAULT_CONFIG:';
 
+function validateFallback(includePresetParents: boolean): ValidationResult<ValidatedGameConfig> {
+  const base = validateGameConfig(BUILT_IN_DEFAULT_CONFIG, (file) => `${FALLBACK_LABEL_PREFIX}${file}`);
+  if (!includePresetParents) return base;
+  const presets = validatePresetParentsConfig(
+    BUILT_IN_DEFAULT_PRESET_PARENTS,
+    BUILT_IN_DEFAULT_CONFIG.appearanceCompatibility,
+    `${FALLBACK_LABEL_PREFIX}${PRESET_PARENTS_FILE}`,
+  );
+  if (!base.ok || !presets.ok) {
+    return { ok: false, errors: [...(base.ok ? [] : base.errors), ...(presets.ok ? [] : presets.errors)] };
+  }
+  return { ok: true, data: Object.freeze({ ...base.data, presetParents: presets.data }) };
+}
+
 /**
- * 讀取 `contentDir` 下 4 份設定檔並完整驗證。
+ * 讀取 `contentDir` 下 4 份設定檔（`includePresetParents: true` 時另含 preset-parents.v1.json）並完整驗證。
  * - 成功：`{ ok: true, config, source: 'content' }`。
  * - 失敗且未允許 Fallback：`{ ok: false, errors }`（絕不回傳部分設定）。
  * - 失敗且 `allowFallback: true`：再次驗證內建預設，有效則回傳 `source: 'fallback'` 並附 `fallbackReason`；
@@ -191,12 +239,28 @@ export async function loadGameConfig(options: LoadGameConfigOptions): Promise<Lo
       ],
     };
   }
+  const includePresetParents: unknown = (options as { includePresetParents?: unknown } | null | undefined)
+    ?.includePresetParents;
+  if (includePresetParents !== undefined && typeof includePresetParents !== 'boolean') {
+    return {
+      ok: false,
+      errors: [
+        {
+          file: '<options>',
+          path: '$.includePresetParents',
+          code: 'INVALID_OPTION',
+          message: 'includePresetParents must be a boolean.',
+        },
+      ],
+    };
+  }
+  const withPresets = includePresetParents === true;
   const contentDir: unknown = (options as { contentDir?: unknown } | null | undefined)?.contentDir;
-  const loaded = await loadFromContent(contentDir);
+  const loaded = await loadFromContent(contentDir, withPresets);
   if (loaded.ok) return { ok: true, config: loaded.data, source: 'content' };
   if (allowFallback !== true) return { ok: false, errors: loaded.errors };
 
-  const fallback = validateGameConfig(BUILT_IN_DEFAULT_CONFIG, (file) => `${FALLBACK_LABEL_PREFIX}${file}`);
+  const fallback = validateFallback(withPresets);
   if (!fallback.ok) {
     return {
       ok: false,

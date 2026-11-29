@@ -4,6 +4,7 @@
  * 本檔只定義存檔結構型別；v1 -> v2 遷移邏輯屬後續任務（S3-02），不在本套件實作。
  */
 
+import type { AccountMeta, AdoptionLitter } from './adoption';
 import type { ItemId } from './catalog';
 import type { PetGenetics } from './genetics';
 import type { LowMoodDuration, PetState } from './pet';
@@ -27,6 +28,10 @@ export interface DailyLimits {
   readonly explorationCoinsEarned: number;
   readonly interactionCoinsEarned: number;
   readonly dailyHighHealthRewardClaimed: boolean;
+  /** 當地日曆日已免費繁育胎數（R1；v2.1.30 選填增量，缺失時視為 0）。 */
+  readonly littersGeneratedToday?: number;
+  /** 最後一次成功繁育之 Unix 時間戳 (ms)，供防時鐘回撥判定（v2.1.30 選填增量，缺失時視為 null）。 */
+  readonly lastLitterGeneratedAt?: number | null;
 }
 
 /** 完整存檔狀態（schemaVersion 2）。 */
@@ -35,6 +40,10 @@ export interface GameState {
   readonly gameCoreVersion: string;
   readonly pet: PetState;
   readonly dailyLimits: DailyLimits;
+  /** 帳號總免費擁有上限封裝欄位（S1-04 選填增量；缺失時由遷移層確定性初始化）。 */
+  readonly accountMeta?: AccountMeta;
+  /** 尚未完成領養之當胎（S1-04 PO Q3=A 選填增量，預設 null）。 */
+  readonly activePendingLitter?: AdoptionLitter | null;
 }
 
 // ---------------------------------------------------------------------------

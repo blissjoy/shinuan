@@ -4,3 +4,4 @@
  */
 export * from './genetics-constants';
 export * from './genetics-types';
+export * from './individual-genetics-constants';
