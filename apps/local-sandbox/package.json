@@ -5,5 +5,10 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@shinuan/config-loader": "workspace:*",
+    "@shinuan/contracts": "workspace:*",
+    "@shinuan/game-core": "workspace:*"
   }
 }

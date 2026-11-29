@@ -11,7 +11,7 @@ export const DEFAULT_STATUS: SandboxStatus = {
   healthy: true,
 };
 
-function escapeHtml(value: string): string {
+export function escapeHtml(value: string): string {
   return value
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
