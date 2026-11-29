@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   PRD_RELATIVE_PATH,
+  checkGameCoreRuntimeDependencies,
   checkPrdBytes,
   gitignoreHasProtectedRule,
   isInsideProtectedDir,
@@ -54,6 +55,45 @@ describe('integrity (b): game-core forbidden API scan', () => {
     expect(scanSourceForForbiddenApis(source)).toEqual([]);
   });
 
+  // SHINUAN-S1-02C N-01：逃逸寫法負向測試
+  const evasionCases: [string, string][] = [
+    ['window', 'export const w = `${window.innerWidth}px`;'],
+    ['process', 'export const e = `${process.env.HOME}`;'],
+    ['globalThis/global', "export const w = globalThis['win' + 'dow'];"],
+    ['globalThis/global', 'export const p = globalThis["pro" + "cess"];'],
+    ['globalThis/global', "export const f = globalThis['fetch'];"],
+    ['globalThis/global', 'export const g = globalThis?.[key];'],
+    ['globalThis/global', "export const g = global ['process'];"],
+    ['globalThis/global', 'export const t = globalThis[`win${"dow"}`];'],
+    ['fetch', "export const r = fetch('https://example.com');"],
+    ['dynamic-import', "export const m = import('node:' + 'fs');"],
+    ['dynamic-import', 'export const m = await import(moduleName);'],
+    ['dynamic-import', 'export const m = import ( `./${name}` );'],
+  ];
+
+  it.each(evasionCases)('flags evasion pattern %s: %s', (rule, source) => {
+    expect(scanSourceForForbiddenApis(source).map((f) => f.rule)).toContain(rule);
+  });
+
+  // S1-02C R2 NB-01：別名繞過（const g = globalThis; g[key]）
+  it.each([
+    ['globalThis alias', "const g = globalThis;\nconst key = 'win' + 'dow';\nexport const w = g[key];\n", 1],
+    ['global alias', 'const root = global;\nexport const p = root[name];\n', 1],
+    ['destructured alias', 'const { setTimeout: t } = globalThis;\n', 1],
+    ['passed as argument', 'export const r = Reflect.get(globalThis, k);\n', 1],
+    ['optional chaining', 'export const v = globalThis?.foo;\n', 1],
+  ] as const)('flags %s via the standalone globalThis/global rule', (_name, source, line) => {
+    const findings = scanSourceForForbiddenApis(source).filter((f) => f.rule === 'globalThis/global');
+    expect(findings.map((f) => f.line)).toEqual([line]);
+  });
+
+  it('does not flag static imports or similar identifiers for the new rules', () => {
+    const source =
+      "import { x } from './x';\nexport { y } from './y';\nconst prefetchCount = 1; const globalThisLike = 2; const myImport = (a: number) => a;\n" +
+      'const isGlobal = 1; const globalSeed = 2; const v = settings.global;\n';
+    expect(scanSourceForForbiddenApis(source)).toEqual([]);
+  });
+
   it('reports correct line numbers', () => {
     const source = '/*\n multi-line\n*/\nconst t = Date.now();\n';
     expect(scanSourceForForbiddenApis(source)).toEqual([
@@ -86,6 +126,38 @@ describe('integrity (c): Master PRD bytes', () => {
   });
 });
 
+describe('integrity (b2): game-core runtime dependencies', () => {
+  const pkg = (extra: Record<string, unknown> = {}) => JSON.stringify({ name: '@shinuan/game-core', private: true, ...extra });
+
+  it('accepts no runtime dependencies', () => {
+    expect(checkGameCoreRuntimeDependencies(pkg())).toEqual([]);
+  });
+
+  it('accepts the internal @shinuan/contracts workspace link', () => {
+    expect(checkGameCoreRuntimeDependencies(pkg({ dependencies: { '@shinuan/contracts': 'workspace:*' } }))).toEqual([]);
+  });
+
+  it.each([
+    ['dependencies', { react: '^19.0.0' }],
+    ['dependencies', { '@shinuan/contracts': 'workspace:*', 'node-fetch': '^3.0.0' }],
+    ['peerDependencies', { 'react-native': '*' }],
+    ['optionalDependencies', { fsevents: '*' }],
+    ['dependencies', { '@shinuan/config-loader': 'workspace:*' }],
+  ])('rejects external runtime dependency in %s: %j', (field, deps) => {
+    expect(checkGameCoreRuntimeDependencies(pkg({ [field]: deps }))).not.toEqual([]);
+  });
+
+  it('rejects @shinuan/contracts from a non-workspace source', () => {
+    expect(checkGameCoreRuntimeDependencies(pkg({ dependencies: { '@shinuan/contracts': '^1.0.0' } }))).not.toEqual([]);
+  });
+
+  it('rejects malformed package.json or dependency fields', () => {
+    expect(checkGameCoreRuntimeDependencies('{ not json')).not.toEqual([]);
+    expect(checkGameCoreRuntimeDependencies('[]')).not.toEqual([]);
+    expect(checkGameCoreRuntimeDependencies(pkg({ dependencies: ['react'] }))).not.toEqual([]);
+  });
+});
+
 describe('integrity: protected directory guard', () => {
   it('detects paths inside docs/PO-step-by-step', () => {
     const repo = join(tmpdir(), 'shinuan-fake-repo');
@@ -104,10 +176,16 @@ describe('integrity: runIntegrityCheck on a temporary fixture repo', () => {
     root = '';
   });
 
-  function makeFixture(gameCoreSource: string, prd: string, gitignore = '/docs/PO-step-by-step/\n'): string {
+  function makeFixture(
+    gameCoreSource: string,
+    prd: string,
+    gitignore = '/docs/PO-step-by-step/\n',
+    packageJson: string | null = '{ "name": "@shinuan/game-core", "dependencies": { "@shinuan/contracts": "workspace:*" } }\n',
+  ): string {
     root = mkdtempSync(join(tmpdir(), 'shinuan-integrity-'));
     writeFileSync(join(root, '.gitignore'), gitignore);
     mkdirSync(join(root, 'packages', 'game-core', 'src'), { recursive: true });
+    if (packageJson !== null) writeFileSync(join(root, 'packages', 'game-core', 'package.json'), packageJson);
     writeFileSync(join(root, 'packages', 'game-core', 'src', 'index.ts'), gameCoreSource);
     const depDir = join(root, 'packages', 'game-core', 'node_modules', 'dep');
     mkdirSync(depDir, { recursive: true });
@@ -123,18 +201,39 @@ describe('integrity: runIntegrityCheck on a temporary fixture repo', () => {
     expect(results.map((r) => [r.check, r.ok])).toEqual([
       ['gitignore', true],
       ['game-core-purity', true],
+      ['game-core-runtime-deps', true],
       ['master-prd', true],
     ]);
   });
 
   it('fails each check on a violating fixture', () => {
     const results = runIntegrityCheck(
-      makeFixture('export const t = Math.random();\n', '# Master PRD v2.1.28\n', 'node_modules/\n'),
+      makeFixture(
+        'export const t = Math.random();\n',
+        '# Master PRD v2.1.28\n',
+        'node_modules/\n',
+        '{ "dependencies": { "react": "^19.0.0" } }\n',
+      ),
     );
     expect(results.map((r) => [r.check, r.ok])).toEqual([
       ['gitignore', false],
       ['game-core-purity', false],
+      ['game-core-runtime-deps', false],
       ['master-prd', false],
     ]);
+  });
+
+  it('fails game-core-purity on template-literal / globalThis / dynamic import evasions', () => {
+    const source = 'export const a = `${window.innerWidth}`;\nexport const b = globalThis["x"];\nexport const c = import(name);\n';
+    const purity = runIntegrityCheck(makeFixture(source, GOOD_TITLE)).find((r) => r.check === 'game-core-purity');
+    expect(purity?.ok).toBe(false);
+    expect(purity?.details.length).toBe(3);
+  });
+
+  it('fails game-core-runtime-deps when package.json is missing (fail-closed)', () => {
+    const deps = runIntegrityCheck(makeFixture('export const x = 1;\n', GOOD_TITLE, undefined, null)).find(
+      (r) => r.check === 'game-core-runtime-deps',
+    );
+    expect(deps?.ok).toBe(false);
   });
 });

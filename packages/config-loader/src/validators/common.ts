@@ -11,6 +11,9 @@ export const HEX_COLOR_PATTERN = /^#[0-9A-Fa-f]{6}$/;
 /** 錯誤收集器：綁定單一來源檔案標籤。 */
 export class ErrorCollector {
   readonly errors: ConfigValidationError[] = [];
+  #hasRoot = false;
+  #rootInput: unknown = undefined;
+  #rootSnapshot: unknown = undefined;
 
   constructor(readonly file: string) {}
 
@@ -20,6 +23,74 @@ export class ErrorCollector {
 
   get hasErrors(): boolean {
     return this.errors.length > 0;
+  }
+
+  /**
+   * 取得頂層輸入（`$`）之 own-data 快照：同一輸入只讀取一次並快取，使驗證與 `finish()` 回傳
+   * 使用同一份快照樹（S1-02C R2 B-01B）。
+   */
+  snapshotRoot(input: unknown): unknown {
+    if (!this.#hasRoot || this.#rootInput !== input) {
+      this.#rootInput = input;
+      this.#rootSnapshot = ownDataSnapshot(this, input, '$');
+      this.#hasRoot = true;
+    }
+    return this.#rootSnapshot;
+  }
+}
+
+/**
+ * 將輸入一次性複製為「純 own data」快照樹（S1-02C R2 B-01B）：
+ * - 一般物件 → 無原型物件，只含自身可列舉字串鍵；陣列 → 新陣列（保留空洞，交由 `forEachArrayElement` 回報）。
+ * - 每個屬性只經 `Object.getOwnPropertyDescriptor` 讀取一次；accessor（get／set）一律回報
+ *   `ACCESSOR_PROPERTY_NOT_ALLOWED` 且不讀取其值；循環參照回報 `CIRCULAR_REFERENCE`。
+ * - 其他物件（類別實例、Date 等）原樣保留，交由各驗證器以型別錯誤拒絕。
+ * 之後所有驗證讀取與最終回傳皆基於此快照，杜絕 getter／Proxy 依讀取次數改變值。
+ */
+export function ownDataSnapshot(c: ErrorCollector, value: unknown, path: string): unknown {
+  return snapshotNode(c, value, path, new Set<object>());
+}
+
+function snapshotNode(c: ErrorCollector, value: unknown, path: string, ancestors: Set<object>): unknown {
+  if (typeof value !== 'object' || value === null) return value;
+  const isArray = Array.isArray(value);
+  if (!isArray && !isPlainObject(value)) return value;
+  if (ancestors.has(value)) {
+    c.add(path, 'CIRCULAR_REFERENCE', 'Circular reference is not allowed.');
+    return undefined;
+  }
+  ancestors.add(value);
+  try {
+    if (isArray) {
+      const lengthDesc = Object.getOwnPropertyDescriptor(value, 'length');
+      const length = typeof lengthDesc?.value === 'number' ? lengthDesc.value : 0;
+      const out: unknown[] = new Array<unknown>(length);
+      for (let i = 0; i < length; i += 1) {
+        const childPath = `${path}[${i}]`;
+        const desc = Object.getOwnPropertyDescriptor(value, i);
+        if (desc === undefined) continue; // 空洞：保留，由 forEachArrayElement 回報
+        if (!('value' in desc)) {
+          c.add(childPath, 'ACCESSOR_PROPERTY_NOT_ALLOWED', 'Accessor (getter/setter) properties are not allowed.');
+          continue;
+        }
+        out[i] = snapshotNode(c, desc.value, childPath, ancestors);
+      }
+      return out;
+    }
+    const out = Object.create(null) as Record<string, unknown>;
+    for (const key of Object.keys(value)) {
+      const childPath = `${path}.${key}`;
+      const desc = Object.getOwnPropertyDescriptor(value, key);
+      if (desc === undefined) continue;
+      if (!('value' in desc)) {
+        c.add(childPath, 'ACCESSOR_PROPERTY_NOT_ALLOWED', 'Accessor (getter/setter) properties are not allowed.');
+        continue;
+      }
+      out[key] = snapshotNode(c, desc.value, childPath, ancestors);
+    }
+    return out;
+  } finally {
+    ancestors.delete(value);
   }
 }
 
@@ -38,8 +109,27 @@ export function isPlainObject(value: unknown): value is Record<string, unknown> 
 }
 
 /**
- * 檢查物件結構：必須為一般物件、只含 `keys` 所列欄位且全部存在（值為 undefined 視同缺漏）。
- * 只要是一般物件即回傳該物件（即使有缺漏或多餘欄位），供呼叫端繼續檢查既有欄位。
+ * 只讀取物件「自身」屬性（own property）；繼承自原型鏈之同名屬性一律視為不存在（回傳 undefined）。
+ * 用於隔離 `Object.prototype` 汙染（SHINUAN-S1-02C B-01）。
+ */
+export function ownValue(value: object, key: PropertyKey): unknown {
+  return Object.hasOwn(value, key) ? (value as Record<PropertyKey, unknown>)[key] : undefined;
+}
+
+/**
+ * 建立只含自身可列舉字串鍵之「無原型」快照，使呼叫端後續之 `obj[key]` 讀取不會命中原型鏈繼承屬性
+ * （SHINUAN-S1-02C B-01）。值本身不複製（巢狀物件仍由各自之 `expectObject` 再行隔離）。
+ */
+function ownSnapshot(value: Record<string, unknown>): Record<string, unknown> {
+  const snapshot = Object.create(null) as Record<string, unknown>;
+  for (const key of Object.keys(value)) snapshot[key] = value[key];
+  return snapshot;
+}
+
+/**
+ * 檢查物件結構：必須為一般物件、只含 `keys` 所列欄位且全部以自身屬性存在（值為 undefined 視同缺漏；
+ * 僅存在於原型鏈之同名屬性亦視同缺漏）。
+ * 只要是一般物件即回傳其自身屬性之無原型快照（即使有缺漏或多餘欄位），供呼叫端繼續檢查既有欄位。
  */
 export function expectObject(
   c: ErrorCollector,
@@ -48,6 +138,8 @@ export function expectObject(
   keys: readonly string[],
 ): Record<string, unknown> | undefined {
   if (value === undefined) return undefined; // 缺漏已由上層回報 MISSING_FIELD
+  // 頂層一律先轉為 own-data 快照，後續所有讀取與 finish() 回傳皆基於同一快照（B-01B）
+  if (path === '$') value = c.snapshotRoot(value);
   if (!isPlainObject(value)) {
     c.add(path, 'INVALID_TYPE', `Expected object but got ${describeValue(value)}.`);
     return undefined;
@@ -59,11 +151,11 @@ export function expectObject(
     }
   }
   for (const key of keys) {
-    if (value[key] === undefined) {
+    if (!Object.hasOwn(value, key) || value[key] === undefined) {
       c.add(`${path}.${key}`, 'MISSING_FIELD', `Required field "${key}" is missing.`);
     }
   }
-  return value;
+  return ownSnapshot(value);
 }
 
 /**
@@ -90,7 +182,7 @@ export function expectPartialObject(
       c.add(`${path}.${key}`, 'INVALID_TYPE', `Field "${key}" must not be explicitly undefined.`);
     }
   }
-  return value;
+  return ownSnapshot(value);
 }
 
 /**
@@ -105,8 +197,9 @@ export function rejectUndefinedRoot(c: ErrorCollector, input: unknown): boolean 
 
 /**
  * 以索引式走訪陣列（含稀疏陣列空洞）：
- * 空洞（`!(i in arr)`）或值為 `undefined` 之元素一律回報 `${basePath}[i]` 之 `INVALID_TYPE` 且不呼叫 `visit`；
- * 其餘元素依序呼叫 `visit(value, index, path)`。回傳是否所有元素皆存在且非 `undefined`（S1-02B DEF-01／OBS-01）。
+ * 空洞（`!Object.hasOwn(arr, i)`；即使 `Array.prototype[i]` 遭汙染亦視為空洞）或值為 `undefined` 之元素
+ * 一律回報 `${basePath}[i]` 之 `INVALID_TYPE` 且不呼叫 `visit`；其餘元素依序呼叫 `visit(value, index, path)`。
+ * 回傳是否所有元素皆存在且非 `undefined`（S1-02B DEF-01／OBS-01；S1-02C B-01）。
  */
 export function forEachArrayElement(
   c: ErrorCollector,
@@ -117,8 +210,9 @@ export function forEachArrayElement(
   let allPresent = true;
   for (let i = 0; i < arr.length; i += 1) {
     const path = `${basePath}[${i}]`;
-    if (!(i in arr) || arr[i] === undefined) {
-      c.add(path, 'INVALID_TYPE', !(i in arr) ? 'Sparse array hole is not allowed.' : 'Expected a value but got undefined.');
+    const present = Object.hasOwn(arr, i);
+    if (!present || arr[i] === undefined) {
+      c.add(path, 'INVALID_TYPE', !present ? 'Sparse array hole is not allowed.' : 'Expected a value but got undefined.');
       allPresent = false;
       continue;
     }
@@ -281,8 +375,12 @@ export function deepFreeze<T>(value: T): T {
   return value;
 }
 
-/** 驗證通過時回傳深複製且深凍結之資料，避免呼叫端後續修改來源物件影響已驗證設定。 */
+/**
+ * 驗證通過時回傳深複製且深凍結之資料，避免呼叫端後續修改來源物件影響已驗證設定。
+ * 複製來源為驗證時使用之同一份 own-data 快照（`c.snapshotRoot(input)`），不再重新讀取原始輸入（S1-02C R2 B-01B）。
+ */
 export function finish<T>(c: ErrorCollector, input: unknown): ValidationResult<T> {
+  const validated = c.snapshotRoot(input);
   if (c.hasErrors) return { ok: false, errors: [...c.errors] };
-  return { ok: true, data: deepFreeze(structuredClone(input) as T) };
+  return { ok: true, data: deepFreeze(structuredClone(validated) as T) };
 }

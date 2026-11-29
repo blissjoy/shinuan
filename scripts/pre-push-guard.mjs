@@ -6,7 +6,10 @@
 // 只要任一筆的 remote ref 為受保護分支（預設 refs/heads/master），即以退出碼 1 阻擋推送；
 // 其餘任務分支一律放行（退出碼 0）。
 //
-// 注意：本任務僅撰寫與測試本腳本，不安裝至 .git/hooks/pre-push（需 PO 另行授權）。
+// 安裝狀態：本機已經 PO 授權（2026-11-25）安裝於 .git/hooks/pre-push，由該 hook 以 node 執行本腳本。
+// 因 .git/hooks/ 不納入 Git 版本控制，新 clone 的環境不會自動具備此 hook：請依 AGENTS.md §4.3
+// 經 PO 授權後手動掛接，並以 `corepack pnpm test` 驗證本腳本行為（SHINUAN-S1-02C B-03）。
+// GitHub Free 遠端分支保護為 UNAVAILABLE；本腳本僅為本機防線，不等同伺服器端強制保護。
 
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
