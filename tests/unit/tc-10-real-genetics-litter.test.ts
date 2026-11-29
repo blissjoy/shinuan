@@ -33,6 +33,7 @@ import {
   ensureAccountMeta,
   generateKittenFromParents,
   generateLitterFromParents,
+  getDailyLitterStatus,
   inheritCoatGenotype,
   requestDailyLitter,
   resolveNoseAndPawPadColors,
@@ -506,6 +507,56 @@ describe('TC-10 R1 每日 3 胎、跨日重置、回撥不重置、保底領養�
       const full = confirmLitterAdoption(config, nextDay.state, { kittenIds: [nextDay.litter.kittens[0]!.kittenId], presetParents });
       expect(full).toMatchObject({ ok: false, reason: 'ADOPTION_SLOT_LIMIT_REACHED' });
     }
+  });
+
+  it('N-01：相同 litterSeed 於時鐘回撥與跨日情境之邊界', () => {
+    const father = presetParents.find((p) => p.gender === 'male')!;
+    const mother = presetParents.find((p) => p.gender === 'female')!;
+    const ask = (state: LitterAdoptionState, litterSeed: string, now: number, abandon = false) =>
+      requestDailyLitter(config, state, { father, mother, litterSeed, nowTimestamp: now, timezoneOffsetMinutes: TZ, abandonCurrentLitter: abandon });
+
+    let state: LitterAdoptionState = { dailyLimits: createInitialDailyLimits(T0, TZ), activePendingLitter: null };
+    for (let n = 1; n <= DAILY_FREE_LITTER_LIMIT; n += 1) {
+      const r = ask(state, `tc10-n01-${n}`, T0 + n * 1000, true);
+      if (!r.ok) throw new Error('precondition');
+      state = r.state;
+    }
+    const seed = `tc10-n01-${DAILY_FREE_LITTER_LIMIT}`;
+    const snapshot = JSON.stringify(state);
+    // 同 seed + 同日回撥（早於 lastLitterGeneratedAt）➔ 拒絕、state 不變
+    const sameDayRollback = ask(state, seed, T0 + 500);
+    expect(sameDayRollback).toMatchObject({ ok: false, reason: 'CLOCK_OR_DATE_ROLLBACK' });
+    if (!sameDayRollback.ok) expect(sameDayRollback.state).toBe(state);
+    // 同 seed + 本地日期倒退（序列化還原後）➔ 拒絕
+    const restoredRollback = ask(JSON.parse(snapshot) as LitterAdoptionState, seed, T0 - 24 * HOUR);
+    expect(restoredRollback).toMatchObject({ ok: false, reason: 'CLOCK_OR_DATE_ROLLBACK' });
+    if (!restoredRollback.ok) expect(JSON.stringify(restoredRollback.state)).toBe(snapshot);
+    // 同 seed + 同日已達 3 胎 ➔ 仍還原既有當胎
+    const sameDay = ask(state, seed, T0 + 9000);
+    expect(sameDay.ok && sameDay.reused).toBe(true);
+    if (sameDay.ok) expect(sameDay.state).toBe(state);
+    // 同 seed + 跨本地午夜 ➔ reused、胎數不扣減（重置為 0）、dailyLimits 同步至新日
+    const crossDay = ask(state, seed, T0 + 24 * HOUR);
+    expect(crossDay.ok && crossDay.reused).toBe(true);
+    if (!crossDay.ok) return;
+    expect(crossDay.litter).toBe(state.activePendingLitter);
+    expect(crossDay.state.dailyLimits).toMatchObject({
+      localDate: '2026-11-30',
+      lastActiveLocalDate: '2026-11-30',
+      littersGeneratedToday: 0,
+      lastLitterGeneratedAt: T0 + DAILY_FREE_LITTER_LIMIT * 1000,
+    });
+    expect(JSON.stringify(state)).toBe(snapshot);
+    // 跨日重播後再回撥至前一日 ➔ 拒絕
+    const backAgain = ask(crossDay.state, seed, T0 + 9000);
+    expect(backAgain).toMatchObject({ ok: false, reason: 'CLOCK_OR_DATE_ROLLBACK' });
+    expect(getDailyLitterStatus(crossDay.state, T0 + 24 * HOUR, TZ)).toMatchObject({
+      localDate: '2026-11-30',
+      littersGeneratedToday: 0,
+      remainingLitters: DAILY_FREE_LITTER_LIMIT,
+      hasPendingLitter: true,
+      canAbandonPendingLitter: true,
+    });
   });
 
   it('accountMeta 舊存檔遷移回填 ownedPetIds，AdoptionSlotPolicy = maxFreeOwnedPets + purchasedExtraPetSlots', () => {

@@ -245,9 +245,10 @@ function isSameLitterRequest(pending: AdoptionLitter, request: DailyLitterReques
 }
 
 /**
- * 依 R1 規則請求一胎：
- * - 同一 `litterSeed`（且同父母）之重複點擊／重啟還原 ➔ 直接回傳既有當胎，不重複扣減（`reused: true`）。
- * - 先執行 `syncDailyLimitsForDate`；時鐘回撥 ➔ `CLOCK_OR_DATE_ROLLBACK`。
+ * 依 R1 規則請求一胎（檢查順序固定）：
+ * 1. 一律先執行 `syncDailyLimitsForDate`；時鐘回撥 ➔ `CLOCK_OR_DATE_ROLLBACK`（含同 seed 重播，state 原樣回傳）。
+ * 2. 同一 `litterSeed`（且同父母）之重複點擊／重啟還原 ➔ 回傳既有當胎，不重複扣減（`reused: true`）；
+ *    同日（含已達 3 胎）回傳原 state；跨本地日則回傳僅同步跨日後 `dailyLimits` 之新 state（胎數不增加）。
  * - `littersGeneratedToday >= 3` ➔ `DAILY_LITTER_LIMIT_REACHED`（保留當胎供領養，不卡死新手）。
  * - 已有當胎且未確認放棄 ➔ `PENDING_LITTER_EXISTS`。
  * - 成功 ➔ 原子寫入 `activePendingLitter`、`littersGeneratedToday += 1`、`lastLitterGeneratedAt = nowTimestamp`。
@@ -259,12 +260,14 @@ export function requestDailyLitter<S extends AdoptionSessionState>(
   request: DailyLitterRequest,
 ): DailyLitterResult<S> {
   assertTimestamp(request.nowTimestamp, 'nowTimestamp');
-  const pending = state.activePendingLitter ?? null;
-  if (pending !== null && isSameLitterRequest(pending, request)) {
-    return Object.freeze({ ok: true, state, litter: pending, reused: true });
-  }
   const synced = syncDailyLimitsForDate(state.dailyLimits, request.nowTimestamp, request.timezoneOffsetMinutes);
   if (!synced.ok) return Object.freeze({ ok: false, reason: synced.reason, state });
+  const pending = state.activePendingLitter ?? null;
+  if (pending !== null && isSameLitterRequest(pending, request)) {
+    if (!synced.dayRolledOver) return Object.freeze({ ok: true, state, litter: pending, reused: true });
+    const rolledState = Object.freeze({ ...state, dailyLimits: synced.dailyLimits }) as S;
+    return Object.freeze({ ok: true, state: rolledState, litter: pending, reused: true });
+  }
   const count = synced.dailyLimits.littersGeneratedToday ?? 0;
   if (count >= DAILY_FREE_LITTER_LIMIT) {
     return Object.freeze({ ok: false, reason: 'DAILY_LITTER_LIMIT_REACHED', state });

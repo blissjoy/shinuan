@@ -175,6 +175,86 @@ describe('requestDailyLitter（R1 每日 3 胎、防重入、放棄確認、保�
     expect(rollback).toMatchObject({ ok: false, reason: 'CLOCK_OR_DATE_ROLLBACK' });
     if (!rollback.ok) expect(rollback.state).toBe(r.state);
   });
+
+  it('B-01：同 seed 重播遇時鐘回撥（早於 lastLitterGeneratedAt）一律拒絕，state 不變', () => {
+    const t0 = TAIPEI_MIDNIGHT + 9 * HOUR;
+    const first = requestDailyLitter(V1_CONFIG, { ...base(t0), extra: 'keep' }, req('R1', t0));
+    if (!first.ok) throw new Error('precondition');
+    const state = first.state;
+    const snapshot = JSON.stringify(state);
+    // 同一本地日內回撥 1 分鐘
+    const sameDay = requestDailyLitter(V1_CONFIG, state, req('R1', t0 - 60_000));
+    expect(sameDay).toMatchObject({ ok: false, reason: 'CLOCK_OR_DATE_ROLLBACK' });
+    if (!sameDay.ok) expect(sameDay.state).toBe(state);
+    // 本地日期倒退至前一日
+    const prevDay = requestDailyLitter(V1_CONFIG, state, req('R1', t0 - 24 * HOUR));
+    expect(prevDay).toMatchObject({ ok: false, reason: 'CLOCK_OR_DATE_ROLLBACK' });
+    if (!prevDay.ok) expect(prevDay.state).toBe(state);
+    // 序列化還原後同 seed 回撥亦拒絕
+    const restored = requestDailyLitter(V1_CONFIG, JSON.parse(snapshot), req('R1', t0 - 1));
+    expect(restored).toMatchObject({ ok: false, reason: 'CLOCK_OR_DATE_ROLLBACK' });
+    expect(JSON.stringify(state)).toBe(snapshot);
+  });
+
+  it('B-01：同 seed 跨本地日重播 ➔ reused、不扣減胎數、同步跨日後 dailyLimits', () => {
+    const t0 = TAIPEI_MIDNIGHT + 9 * HOUR;
+    const first = requestDailyLitter(V1_CONFIG, { ...base(t0), extra: 'keep' }, req('X1', t0));
+    if (!first.ok) throw new Error('precondition');
+    const state = first.state;
+    const snapshot = JSON.stringify(state);
+    const t1 = t0 + 24 * HOUR;
+    const replay = requestDailyLitter(V1_CONFIG, state, req('X1', t1));
+    expect(replay.ok && replay.reused).toBe(true);
+    if (!replay.ok) return;
+    expect(replay.litter).toBe(state.activePendingLitter);
+    expect(replay.state.activePendingLitter).toBe(state.activePendingLitter);
+    expect(replay.state.extra).toBe('keep');
+    expect(replay.state.dailyLimits).toMatchObject({
+      localDate: '2026-11-30',
+      lastActiveLocalDate: '2026-11-30',
+      littersGeneratedToday: 0,
+      lastLitterGeneratedAt: t0,
+    });
+    expect(JSON.stringify(state)).toBe(snapshot);
+    // 再次同 seed 重播（同日）➔ 原 state、胎數仍為 0
+    const again = requestDailyLitter(V1_CONFIG, replay.state, req('X1', t1 + 1000));
+    expect(again.ok && again.reused).toBe(true);
+    if (again.ok) expect(again.state).toBe(replay.state);
+    // 跨日重播後回到前一日 ➔ 拒絕
+    const back = requestDailyLitter(V1_CONFIG, replay.state, req('X1', t0 + 1000));
+    expect(back).toMatchObject({ ok: false, reason: 'CLOCK_OR_DATE_ROLLBACK' });
+    if (!back.ok) expect(back.state).toBe(replay.state);
+    // 跨日後放棄換新胎 ➔ 當日第 1 胎
+    const next = requestDailyLitter(V1_CONFIG, replay.state, req('X2', t1 + 2000, true));
+    expect(next.ok && next.reused).toBe(false);
+    if (next.ok) expect(next.state.dailyLimits).toMatchObject({ littersGeneratedToday: 1, lastLitterGeneratedAt: t1 + 2000 });
+  });
+
+  it('B-01：同日達 3 胎同 seed 重播仍還原既有當胎；跨日重播重置胎數為 0', () => {
+    const t0 = TAIPEI_MIDNIGHT + 9 * HOUR;
+    let state = base(t0);
+    for (const [i, seed] of ['F1', 'F2', 'F3'].entries()) {
+      const r = requestDailyLitter(V1_CONFIG, state, req(seed, t0 + i * 1000, true));
+      if (!r.ok) throw new Error('precondition');
+      state = r.state;
+    }
+    expect(state.dailyLimits.littersGeneratedToday).toBe(DAILY_FREE_LITTER_LIMIT);
+    const sameDay = requestDailyLitter(V1_CONFIG, state, req('F3', t0 + 5000));
+    expect(sameDay.ok && sameDay.reused).toBe(true);
+    if (sameDay.ok) {
+      expect(sameDay.state).toBe(state);
+      expect(sameDay.litter.litterSeed).toBe('F3');
+    }
+    const rollback = requestDailyLitter(V1_CONFIG, state, req('F3', t0 + 1000));
+    expect(rollback).toMatchObject({ ok: false, reason: 'CLOCK_OR_DATE_ROLLBACK' });
+    if (!rollback.ok) expect(rollback.state).toBe(state);
+    const crossDay = requestDailyLitter(V1_CONFIG, state, req('F3', t0 + 24 * HOUR));
+    expect(crossDay.ok && crossDay.reused).toBe(true);
+    if (crossDay.ok) {
+      expect(crossDay.litter).toBe(state.activePendingLitter);
+      expect(crossDay.state.dailyLimits).toMatchObject({ localDate: '2026-11-30', littersGeneratedToday: 0, lastLitterGeneratedAt: t0 + 2000 });
+    }
+  });
 });
 
 describe('AccountMeta 遷移與 AdoptionSlotPolicy', () => {
