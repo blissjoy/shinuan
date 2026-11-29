@@ -19,6 +19,7 @@ import {
   expectObject,
   isPlainObject,
   isValidIsoTimestamp,
+  ownValue,
 } from './validators/common';
 import { checkFoodCatalogItems, checkItemUniqueness, validateFoodCatalogConfig } from './validators/food-catalog';
 
@@ -319,6 +320,39 @@ export interface MergeCatalogFeedInput {
   /** 錯誤標籤（選填）。 */
   readonly existingFile?: string;
   readonly incomingFile?: string;
+  /**
+   * `manual` 模式下是否顯式授權官方覆寫既有商品之遊戲平衡欄位（`gameBalance` 全欄與 `vendorInfo.productType`）。
+   * 預設 `false`；僅 `=== true` 視為授權（CLI `--allow-official-balance-override`；SHINUAN-S1-02C B-02）。
+   */
+  readonly allowOfficialBalanceOverride?: boolean;
+}
+
+/** `manual` 模式來源含外部廠商識別（非空 `partnerId`／`externalSkuId`）時之錯誤碼（S1-02C B-02）。 */
+export const ERR_MANUAL_MODE_FORBIDS_VENDOR_SOURCE = 'ERR_MANUAL_MODE_FORBIDS_VENDOR_SOURCE' as const;
+/** `manual` 模式未經顯式授權覆寫既有商品遊戲平衡欄位時之錯誤碼（S1-02C B-02）。 */
+export const ERR_MANUAL_BALANCE_OVERRIDE_NOT_AUTHORIZED = 'ERR_MANUAL_BALANCE_OVERRIDE_NOT_AUTHORIZED' as const;
+
+/** 依鍵名排序之穩定 JSON（僅用於比較已通過結構驗證之純資料）。 */
+function canonicalJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
+  if (typeof value === 'object' && value !== null) {
+    const record = value as Record<string, unknown>;
+    return `{${Object.keys(record)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${canonicalJson(record[key])}`)
+      .join(',')}}`;
+  }
+  return JSON.stringify(value);
+}
+
+/** 遊戲平衡欄位（`gameBalance` 全欄：類別、價格、效果值、狀態，以及 `vendorInfo.productType`）是否相同。 */
+function sameGameBalance(a: FoodCatalogItem, b: FoodCatalogItem): boolean {
+  return a.vendorInfo.productType === b.vendorInfo.productType && canonicalJson(a.gameBalance) === canonicalJson(b.gameBalance);
+}
+
+/** 非空外部廠商識別：自身屬性為字串且不為空字串。 */
+function isVendorIdentifier(value: unknown): boolean {
+  return typeof value === 'string' && value !== '';
 }
 
 export interface MergeCatalogFeedResult {
@@ -338,7 +372,9 @@ function externalKey(partnerId: string | null, externalSkuId: string | null): st
 /**
  * 將來源項目合併至既有目錄（設計 §4.4、§4.5 第 4、6 點）。
  *
- * - `manual`：以 itemId 比對，命中整筆取代（含 gameBalance）；新品 status 採來源值；syncedAt 一律 null。
+ * - `manual`：僅限官方內部建檔；來源含非空 `partnerId`／`externalSkuId` 即整批拒絕（`ERR_MANUAL_MODE_FORBIDS_VENDOR_SOURCE`）。
+ *   以 itemId 比對，命中整筆取代；若遊戲平衡欄位（gameBalance／productType）與既有不同，須 `allowOfficialBalanceOverride === true`，
+ *   否則整批拒絕（`ERR_MANUAL_BALANCE_OVERRIDE_NOT_AUTHORIZED`）。新品 status 採來源值；syncedAt 一律 null（S1-02C B-02）。
  * - `partner_csv`／`partner_api`：partnerId 與 externalSkuId 必填；僅允許命中同 partnerId 且 SKU 相符之既有商品，
  *   合法命中僅更新 vendorInfo（保留既有 productType）與 syncedAt，保留既有 gameBalance 與 externalSource 其他欄位；
  *   全新商品強制 `pending_review` 並寫入 syncedAt；任何鍵值衝突拒絕整批。
@@ -355,41 +391,67 @@ export function mergeCatalogFeed(input: MergeCatalogFeedInput): ValidationResult
       ],
     };
   }
-  const incomingFile = input.incomingFile ?? '<incoming>';
-  const existingFile = input.existingFile ?? '<existing>';
+  // 頂層參數一律只讀自身屬性，不接受原型鏈繼承值（S1-02C B-01）
+  const rawIncomingFile = ownValue(raw, 'incomingFile');
+  const rawExistingFile = ownValue(raw, 'existingFile');
+  const incomingFile = typeof rawIncomingFile === 'string' ? rawIncomingFile : '<incoming>';
+  const existingFile = typeof rawExistingFile === 'string' ? rawExistingFile : '<existing>';
   const c = new ErrorCollector(incomingFile);
 
-  // 1. 模式與 syncedAt
-  const mode: unknown = input.mode;
+  // 1. 模式、syncedAt 與官方平衡覆寫授權旗標
+  const mode: unknown = ownValue(raw, 'mode');
   if (typeof mode !== 'string' || !(FEED_SOURCE_TYPES as readonly string[]).includes(mode)) {
     c.add('$mode', 'INVALID_IMPORT_MODE', `mode must be one of: ${FEED_SOURCE_TYPES.join(', ')}.`);
   }
-  const syncedAt: unknown = input.syncedAt;
+  const syncedAt: unknown = ownValue(raw, 'syncedAt');
   if (typeof syncedAt !== 'string' || !isValidIsoTimestamp(syncedAt)) {
     c.add('$syncedAt', 'INVALID_ISO_TIMESTAMP', `syncedAt must be a valid full ISO-8601 timestamp (got ${JSON.stringify(syncedAt) ?? 'undefined'}).`);
   }
+  const rawOverride: unknown = ownValue(raw, 'allowOfficialBalanceOverride');
+  if (rawOverride !== undefined && typeof rawOverride !== 'boolean') {
+    c.add(
+      '$allowOfficialBalanceOverride',
+      'INVALID_TYPE',
+      `allowOfficialBalanceOverride must be a boolean when provided (got ${describeValue(rawOverride)}).`,
+    );
+  }
+  const allowOfficialBalanceOverride = rawOverride === true;
 
   // 2. 既有目錄
-  const existingResult = validateFoodCatalogConfig(input.existing, existingFile);
+  const existingResult = validateFoodCatalogConfig(ownValue(raw, 'existing'), existingFile);
   const errors: ConfigValidationError[] = [];
   if (!existingResult.ok) errors.push(...existingResult.errors);
 
   // 3. 來源結構（gameBalance／productType 僅驗結構與型別，Q15-B）
-  const incoming = expectArray(c, input.incoming, '$');
-  if (input.incoming === undefined) c.add('$', 'INVALID_TYPE', 'Expected array but got undefined.');
+  const rawIncoming: unknown = ownValue(raw, 'incoming');
+  const incoming = expectArray(c, rawIncoming, '$');
+  if (rawIncoming === undefined) c.add('$', 'INVALID_TYPE', 'Expected array but got undefined.');
   if (incoming !== undefined) {
     const keys = checkFoodCatalogItems(c, incoming, '$', { enforceGameBalanceRules: false });
     checkItemUniqueness(c, keys, '$');
     for (let index = 0; index < incoming.length; index += 1) {
-      if (!(index in incoming)) continue; // 空洞已由 checkFoodCatalogItems 回報 INVALID_TYPE
+      if (!Object.hasOwn(incoming, index)) continue; // 空洞已由 checkFoodCatalogItems 回報 INVALID_TYPE
       const item: unknown = incoming[index];
-      const fst = (item as { externalSource?: { feedSourceType?: unknown } } | null)?.externalSource?.feedSourceType;
+      const externalSource = isPlainObject(item) ? ownValue(item, 'externalSource') : undefined;
+      const es = isPlainObject(externalSource) ? externalSource : undefined;
+      const fst = es === undefined ? undefined : ownValue(es, 'feedSourceType');
       if (typeof mode === 'string' && typeof fst === 'string' && fst !== mode) {
         c.add(
           `$[${index}].externalSource.feedSourceType`,
           'FEED_SOURCE_TYPE_MISMATCH',
           `feedSourceType "${fst}" does not match import mode "${mode}".`,
         );
+      }
+      if (mode === 'manual' && es !== undefined) {
+        for (const field of ['partnerId', 'externalSkuId'] as const) {
+          if (isVendorIdentifier(ownValue(es, field))) {
+            c.add(
+              `$[${index}].externalSource.${field}`,
+              ERR_MANUAL_MODE_FORBIDS_VENDOR_SOURCE,
+              `manual mode is for official internal entries only; vendor identifier "${field}" must be null.`,
+            );
+          }
+        }
       }
       const k = keys[index];
       if (k !== undefined && typeof mode === 'string' && EXTERNAL_MODES.has(mode)) {
@@ -433,6 +495,16 @@ export function mergeCatalogFeed(input: MergeCatalogFeedInput): ValidationResult
     if (importMode === 'manual') {
       const item: FoodCatalogItem = { ...src, externalSource: { ...src.externalSource, syncedAt: null } };
       if (byIdIndex !== undefined) {
+        const current = existing.items[byIdIndex] as FoodCatalogItem;
+        if (!allowOfficialBalanceOverride && !sameGameBalance(current, src)) {
+          conflict.add(
+            `${path}.gameBalance`,
+            ERR_MANUAL_BALANCE_OVERRIDE_NOT_AUTHORIZED,
+            `Updating gameBalance/productType of existing item "${src.itemId}" requires allowOfficialBalanceOverride === true ` +
+              '(CLI --allow-official-balance-override).',
+          );
+          return;
+        }
         merged[byIdIndex] = item;
         updated.push(src.itemId);
       } else {

@@ -363,3 +363,139 @@ describe('mergeCatalogFeed：incoming 之 undefined 元素與空洞拒絕整批'
     expect(result.ok).toBe(true);
   });
 });
+
+// ---------------------------------------------------------------------------
+// SHINUAN-S1-02C B-01：原型鏈汙染隔離（Object.prototype／Array.prototype）
+// ---------------------------------------------------------------------------
+
+/**
+ * 暫時於原型上注入可列舉之汙染屬性（模擬 `X.prototype[key] = value`），執行 `run` 後於 finally 乾淨還原。
+ * 斷言一律在還原後進行，避免汙染影響測試框架本身。
+ */
+function withPollution<T>(target: object, key: PropertyKey, value: unknown, run: () => T): T {
+  const original = Object.getOwnPropertyDescriptor(target, key);
+  try {
+    Object.defineProperty(target, key, { value, enumerable: true, configurable: true, writable: true });
+    return run();
+  } finally {
+    if (original === undefined) {
+      delete (target as Record<PropertyKey, unknown>)[key];
+    } else {
+      Object.defineProperty(target, key, original);
+    }
+    expect(Object.getOwnPropertyDescriptor(target, key)).toEqual(original);
+  }
+}
+
+describe('B-01：Array.prototype 汙染不得填補稀疏陣列空洞', () => {
+  it('breeds：[ , validBreed, ... ] 於 Array.prototype[0] 汙染下仍回報 $.breeds[0] INVALID_TYPE', () => {
+    const data = breeds();
+    const polluter = data.breeds[0];
+    delete data.breeds[0];
+    expect(Object.hasOwn(data.breeds, 0)).toBe(false);
+    const result = withPollution(Array.prototype, 0, polluter, () => validateBreedsConfig(data));
+    expect(result.ok).toBe(false);
+    expect(errorPairs(result)).toContainEqual(['$.breeds[0]', 'INVALID_TYPE']);
+  });
+
+  it('food catalog：items 空洞於 Array.prototype[0] 汙染下仍拒絕', () => {
+    const data = catalog();
+    const polluter = data.items[0];
+    delete data.items[0];
+    const result = withPollution(Array.prototype, 0, polluter, () => validateFoodCatalogConfig(data));
+    expect(result.ok).toBe(false);
+    expect(errorPairs(result)).toContainEqual(['$.items[0]', 'INVALID_TYPE']);
+  });
+
+  it('traits：pool 空洞於 Array.prototype[0] 汙染下仍拒絕', () => {
+    const data = traits();
+    const pool = data.traitPools.domestic.head as unknown[];
+    const polluter = pool[0];
+    delete pool[0];
+    const result = withPollution(Array.prototype, 0, polluter, () => validateTraitsConfig(data));
+    expect(result.ok).toBe(false);
+    expect(errorPairs(result)).toContainEqual(['$.traitPools.domestic.head[0]', 'INVALID_TYPE']);
+  });
+
+  it('mergeCatalogFeed：incoming [ , item ] 於 Array.prototype[0] 汙染下仍拒絕整批', () => {
+    const item = makeItem({ itemId: 'manual_new' });
+    const incoming: unknown[] = [];
+    incoming[1] = makeItem({ itemId: 'manual_new_2' });
+    const result = withPollution(Array.prototype, 0, item, () =>
+      mergeCatalogFeed({ existing: catalog(), incoming, mode: 'manual', syncedAt: SYNCED_AT }),
+    );
+    expect(result.ok).toBe(false);
+    expect(errorPairs(result)).toContainEqual(['$[0]', 'INVALID_TYPE']);
+  });
+});
+
+describe('B-01：Object.prototype 汙染不得冒充缺漏之必填欄位', () => {
+  it('breeds：缺 own displayName，Object.prototype.displayName 汙染下仍回報 MISSING_FIELD', () => {
+    const data = breeds();
+    delete data.breeds[0].displayName;
+    const result = withPollution(Object.prototype, 'displayName', '米克斯', () => validateBreedsConfig(data));
+    expect(result.ok).toBe(false);
+    expect(errorPairs(result)).toContainEqual(['$.breeds[0].displayName', 'MISSING_FIELD']);
+  });
+
+  it('breeds：缺 own primary.kind，Object.prototype.kind 汙染下仍回報 MISSING_FIELD', () => {
+    const data = breeds();
+    delete data.breeds[0].colorPalette[0].primary.kind;
+    const result = withPollution(Object.prototype, 'kind', 'range', () => validateBreedsConfig(data));
+    expect(result.ok).toBe(false);
+    expect(errorPairs(result)).toContainEqual(['$.breeds[0].colorPalette[0].primary.kind', 'MISSING_FIELD']);
+  });
+
+  it('breeds：根物件缺 own version，Object.prototype.version 汙染下仍拒絕', () => {
+    const data = breeds();
+    delete data.version;
+    const result = withPollution(Object.prototype, 'version', 'v1', () => validateBreedsConfig(data));
+    expect(errorPairs(result)).toContainEqual(['$.version', 'MISSING_FIELD']);
+  });
+
+  it.each([
+    ['itemId', (item: any) => delete item.itemId, 'free_basic_kibble', '$.items[0].itemId'],
+    ['price', (item: any) => delete item.gameBalance.price, 0, '$.items[0].gameBalance.price'],
+    ['name', (item: any) => delete item.vendorInfo.name, '免費基礎乾糧', '$.items[0].vendorInfo.name'],
+  ] as const)('food catalog：缺 own %s，Object.prototype 汙染下仍回報 MISSING_FIELD', (key, remove, value, path) => {
+    const data = catalog();
+    remove(data.items[0]);
+    const result = withPollution(Object.prototype, key, value, () => validateFoodCatalogConfig(data));
+    expect(result.ok).toBe(false);
+    expect(errorPairs(result)).toContainEqual([path, 'MISSING_FIELD']);
+  });
+
+  it('compatibility：缺 own safeDefaultAppearance，Object.prototype 汙染下仍拒絕', () => {
+    const data = compat();
+    const safe = data.safeDefaultAppearance;
+    delete data.safeDefaultAppearance;
+    const result = withPollution(Object.prototype, 'safeDefaultAppearance', safe, () =>
+      validateAppearanceCompatibilityConfig(data),
+    );
+    expect(result.ok).toBe(false);
+    expect(errorPairs(result)).toContainEqual(['$.safeDefaultAppearance', 'MISSING_FIELD']);
+  });
+
+  it('mergeCatalogFeed：頂層缺 own mode，Object.prototype.mode 汙染下仍回報 INVALID_IMPORT_MODE', () => {
+    const input = { existing: catalog(), incoming: [makeItem({ itemId: 'manual_new' })], syncedAt: SYNCED_AT };
+    const result = withPollution(Object.prototype, 'mode', 'manual', () => mergeCatalogFeed(input as never));
+    expect(errorPairs(result)).toContainEqual(['$mode', 'INVALID_IMPORT_MODE']);
+  });
+
+  it('mergeCatalogFeed：Object.prototype.allowOfficialBalanceOverride 汙染不得視為顯式授權', () => {
+    const data = catalog();
+    const changed = mutable(data.items[2]);
+    changed.gameBalance.price += 1;
+    const result = withPollution(Object.prototype, 'allowOfficialBalanceOverride', true, () =>
+      mergeCatalogFeed({ existing: data, incoming: [changed], mode: 'manual', syncedAt: SYNCED_AT }),
+    );
+    expect(errorCodes(result)).toEqual(['ERR_MANUAL_BALANCE_OVERRIDE_NOT_AUTHORIZED']);
+  });
+
+  it('對照組：未汙染時相同合法輸入仍通過（無誤報）', () => {
+    expect(validateBreedsConfig(breeds()).ok).toBe(true);
+    expect(validateFoodCatalogConfig(catalog()).ok).toBe(true);
+    expect(validateTraitsConfig(traits()).ok).toBe(true);
+    expect(validateAppearanceCompatibilityConfig(compat()).ok).toBe(true);
+  });
+});

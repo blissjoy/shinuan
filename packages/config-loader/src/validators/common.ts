@@ -38,8 +38,27 @@ export function isPlainObject(value: unknown): value is Record<string, unknown> 
 }
 
 /**
- * 檢查物件結構：必須為一般物件、只含 `keys` 所列欄位且全部存在（值為 undefined 視同缺漏）。
- * 只要是一般物件即回傳該物件（即使有缺漏或多餘欄位），供呼叫端繼續檢查既有欄位。
+ * 只讀取物件「自身」屬性（own property）；繼承自原型鏈之同名屬性一律視為不存在（回傳 undefined）。
+ * 用於隔離 `Object.prototype` 汙染（SHINUAN-S1-02C B-01）。
+ */
+export function ownValue(value: object, key: PropertyKey): unknown {
+  return Object.hasOwn(value, key) ? (value as Record<PropertyKey, unknown>)[key] : undefined;
+}
+
+/**
+ * 建立只含自身可列舉字串鍵之「無原型」快照，使呼叫端後續之 `obj[key]` 讀取不會命中原型鏈繼承屬性
+ * （SHINUAN-S1-02C B-01）。值本身不複製（巢狀物件仍由各自之 `expectObject` 再行隔離）。
+ */
+function ownSnapshot(value: Record<string, unknown>): Record<string, unknown> {
+  const snapshot = Object.create(null) as Record<string, unknown>;
+  for (const key of Object.keys(value)) snapshot[key] = value[key];
+  return snapshot;
+}
+
+/**
+ * 檢查物件結構：必須為一般物件、只含 `keys` 所列欄位且全部以自身屬性存在（值為 undefined 視同缺漏；
+ * 僅存在於原型鏈之同名屬性亦視同缺漏）。
+ * 只要是一般物件即回傳其自身屬性之無原型快照（即使有缺漏或多餘欄位），供呼叫端繼續檢查既有欄位。
  */
 export function expectObject(
   c: ErrorCollector,
@@ -59,11 +78,11 @@ export function expectObject(
     }
   }
   for (const key of keys) {
-    if (value[key] === undefined) {
+    if (!Object.hasOwn(value, key) || value[key] === undefined) {
       c.add(`${path}.${key}`, 'MISSING_FIELD', `Required field "${key}" is missing.`);
     }
   }
-  return value;
+  return ownSnapshot(value);
 }
 
 /**
@@ -90,7 +109,7 @@ export function expectPartialObject(
       c.add(`${path}.${key}`, 'INVALID_TYPE', `Field "${key}" must not be explicitly undefined.`);
     }
   }
-  return value;
+  return ownSnapshot(value);
 }
 
 /**
@@ -105,8 +124,9 @@ export function rejectUndefinedRoot(c: ErrorCollector, input: unknown): boolean 
 
 /**
  * 以索引式走訪陣列（含稀疏陣列空洞）：
- * 空洞（`!(i in arr)`）或值為 `undefined` 之元素一律回報 `${basePath}[i]` 之 `INVALID_TYPE` 且不呼叫 `visit`；
- * 其餘元素依序呼叫 `visit(value, index, path)`。回傳是否所有元素皆存在且非 `undefined`（S1-02B DEF-01／OBS-01）。
+ * 空洞（`!Object.hasOwn(arr, i)`；即使 `Array.prototype[i]` 遭汙染亦視為空洞）或值為 `undefined` 之元素
+ * 一律回報 `${basePath}[i]` 之 `INVALID_TYPE` 且不呼叫 `visit`；其餘元素依序呼叫 `visit(value, index, path)`。
+ * 回傳是否所有元素皆存在且非 `undefined`（S1-02B DEF-01／OBS-01；S1-02C B-01）。
  */
 export function forEachArrayElement(
   c: ErrorCollector,
@@ -117,8 +137,9 @@ export function forEachArrayElement(
   let allPresent = true;
   for (let i = 0; i < arr.length; i += 1) {
     const path = `${basePath}[${i}]`;
-    if (!(i in arr) || arr[i] === undefined) {
-      c.add(path, 'INVALID_TYPE', !(i in arr) ? 'Sparse array hole is not allowed.' : 'Expected a value but got undefined.');
+    const present = Object.hasOwn(arr, i);
+    if (!present || arr[i] === undefined) {
+      c.add(path, 'INVALID_TYPE', !present ? 'Sparse array hole is not allowed.' : 'Expected a value but got undefined.');
       allPresent = false;
       continue;
     }

@@ -16,6 +16,7 @@ import {
   parseCatalogJson,
   type MergeCatalogFeedInput,
 } from '../src/index';
+import { ERR_MANUAL_BALANCE_OVERRIDE_NOT_AUTHORIZED, ERR_MANUAL_MODE_FORBIDS_VENDOR_SOURCE } from '../src/catalog-importer';
 import { REPO_ROOT, errorCodes, makeItem, mutable, readContentJson } from './fixtures';
 
 const SYNCED_AT = '2026-11-25T08:00:00.000Z';
@@ -259,14 +260,20 @@ describe('mergeCatalogFeed 共通檢核', () => {
 // ---------------------------------------------------------------------------
 
 describe('mergeCatalogFeed：manual 官方建檔（Q3-A、Q7-C）', () => {
-  it('命中 itemId 整筆取代（允許更新 gameBalance），syncedAt 一律 null，順序與 version 保留', () => {
+  it('顯式 allowOfficialBalanceOverride=true：命中 itemId 整筆取代（含 gameBalance），syncedAt 一律 null，順序與 version 保留', () => {
     const existing = existingWith();
     const replaced = mutable(existing.items[2]);
     replaced.gameBalance.price = 70;
     replaced.gameBalance.gameEffect.hydration = 21;
     replaced.gameBalance.status = 'discontinued';
     replaced.externalSource.syncedAt = '2026-11-25T00:00:00Z';
-    const result = mergeCatalogFeed({ existing, incoming: [replaced], mode: 'manual', syncedAt: SYNCED_AT });
+    const result = mergeCatalogFeed({
+      existing,
+      incoming: [replaced],
+      mode: 'manual',
+      syncedAt: SYNCED_AT,
+      allowOfficialBalanceOverride: true,
+    });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.data.updated).toEqual(['shop_chicken_can']);
@@ -295,11 +302,83 @@ describe('mergeCatalogFeed：manual 官方建檔（Q3-A、Q7-C）', () => {
     expect(errorCodes(result)).toEqual(['EFFECT_OUT_OF_TIER_RANGE']);
   });
 
-  it('manual 新品與既有商品 (partnerId, externalSkuId) 衝突 → 合併後驗證拒絕', () => {
+  it('manual 新品攜帶既有廠商 (partnerId, externalSkuId) → 於信任邊界即拒絕（S1-02C B-02）', () => {
     const existing = existingWith(partnerItem());
     const dup = makeItem({ itemId: 'other', externalSource: { partnerId: 'p1', externalSkuId: 'SKU-1' } });
     const result = mergeCatalogFeed({ existing, incoming: [dup], mode: 'manual', syncedAt: SYNCED_AT });
-    expect(errorCodes(result)).toEqual(['DUPLICATE_EXTERNAL_KEY']);
+    expect(errorCodes(result)).toEqual([ERR_MANUAL_MODE_FORBIDS_VENDOR_SOURCE, ERR_MANUAL_MODE_FORBIDS_VENDOR_SOURCE]);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// mergeCatalogFeed：manual 信任邊界（SHINUAN-S1-02C B-02）
+// ---------------------------------------------------------------------------
+
+describe('mergeCatalogFeed：manual 信任邊界（S1-02C B-02）', () => {
+  const run = (existing: unknown, incoming: unknown[], extra: Partial<MergeCatalogFeedInput> = {}) =>
+    mergeCatalogFeed({ existing, incoming, mode: 'manual', syncedAt: SYNCED_AT, ...extra });
+
+  it.each([
+    ['partnerId', { partnerId: 'p1', externalSkuId: null }, ['$[0].externalSource.partnerId']],
+    ['externalSkuId', { partnerId: null, externalSkuId: 'SKU-9' }, ['$[0].externalSource.externalSkuId']],
+    ['兩者', { partnerId: 'p1', externalSkuId: 'SKU-9' }, ['$[0].externalSource.partnerId', '$[0].externalSource.externalSkuId']],
+  ] as const)('來源含非空廠商識別（%s）→ 整批拒絕 ERR_MANUAL_MODE_FORBIDS_VENDOR_SOURCE', (_n, externalSource, paths) => {
+    const vendor = makeItem({ itemId: 'vendor_new', externalSource });
+    const ok = makeItem({ itemId: 'official_new' });
+    const result = run(existingWith(), [ok, vendor]);
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.errors.map((e) => [e.path.replace('$[1]', '$[0]'), e.code])).toEqual(
+      paths.map((p) => [p, ERR_MANUAL_MODE_FORBIDS_VENDOR_SOURCE]),
+    );
+  });
+
+  it('即使顯式授權 allowOfficialBalanceOverride，廠商來源仍不得透過 manual 覆寫既有 gameBalance', () => {
+    const current = partnerItem();
+    const existing = existingWith(current);
+    const attack = partnerItem({ externalSource: { feedSourceType: 'manual' }, gameBalance: { price: 1, gameEffect: { hunger: 1, hydration: 1, mood: 1 } } });
+    const result = run(existing, [attack], { allowOfficialBalanceOverride: true });
+    expect(errorCodes(result)).toEqual([ERR_MANUAL_MODE_FORBIDS_VENDOR_SOURCE, ERR_MANUAL_MODE_FORBIDS_VENDOR_SOURCE]);
+  });
+
+  it.each([
+    ['price', (item: any): void => void (item.gameBalance.price += 1)],
+    ['gameEffect', (item: any): void => void (item.gameBalance.gameEffect.hunger -= 1)],
+    ['status', (item: any): void => void (item.gameBalance.status = 'discontinued')],
+    ['category', (item: any): void => void (item.gameBalance.category = 'treat')],
+    ['productType', (item: any): void => void (item.vendorInfo.productType = item.vendorInfo.productType === 'sponsored' ? 'regular' : 'sponsored')],
+  ] as const)('未顯式授權：更新既有商品 %s → ERR_MANUAL_BALANCE_OVERRIDE_NOT_AUTHORIZED 整批拒絕', (_n, change) => {
+    const existing = existingWith();
+    const replaced = mutable(existing.items[2]);
+    change(replaced);
+    const extra = makeItem({ itemId: 'official_new' });
+    for (const flag of [undefined, false] as const) {
+      const result = run(existing, [extra, replaced], flag === undefined ? {} : { allowOfficialBalanceOverride: flag });
+      expect(result.ok).toBe(false);
+      if (result.ok) continue;
+      expect(result.errors.map((e) => [e.path, e.code])).toEqual([['$[1].gameBalance', ERR_MANUAL_BALANCE_OVERRIDE_NOT_AUTHORIZED]]);
+    }
+  });
+
+  it('未授權但 gameBalance／productType 未變（僅更新 vendorInfo 說明文字）→ 允許', () => {
+    const existing = existingWith();
+    const replaced = mutable(existing.items[2]);
+    replaced.vendorInfo.ingredients = '雞肉、南瓜';
+    // 鍵順序不同不視為變更
+    replaced.gameBalance = { status: replaced.gameBalance.status, ...replaced.gameBalance };
+    const result = run(existing, [replaced]);
+    expect(result.ok ? [] : result.errors).toEqual([]);
+    if (!result.ok) return;
+    expect(result.data.updated).toEqual([replaced.itemId]);
+    expect(result.data.catalog.items[2]!.vendorInfo.ingredients).toBe('雞肉、南瓜');
+  });
+
+  it('allowOfficialBalanceOverride 非布林值 → INVALID_TYPE（不得以 truthy 值授權）', () => {
+    const existing = existingWith();
+    const replaced = mutable(existing.items[2]);
+    replaced.gameBalance.price += 1;
+    const result = run(existing, [replaced], { allowOfficialBalanceOverride: 'true' as never });
+    expect(errorCodes(result)).toEqual(['INVALID_TYPE']);
   });
 });
 
@@ -472,6 +551,16 @@ describe('scripts/import-catalog.mjs CLI', () => {
     );
     const manual = mutable(readContentJson('products/food-catalog.v1.json'));
     writeFileSync(p('manual.json'), JSON.stringify(manual));
+    // S1-02C B-02：manual 調整既有商品價格、manual 夾帶廠商識別
+    const repriced = mutable(manual.items[2]);
+    repriced.gameBalance.price += 1;
+    writeFileSync(p('manual-reprice.json'), JSON.stringify([repriced]));
+    writeFileSync(
+      p('manual-vendor.json'),
+      JSON.stringify([makeItem({ itemId: 'vendor_new', externalSource: { partnerId: 'p1', externalSkuId: 'SKU-V' } })]),
+    );
+    // S1-02C N-02：完整 runtime 基準（含免費基礎糧水）
+    writeFileSync(p('runtime.json'), JSON.stringify(readContentJson('products/food-catalog.v1.json')));
   });
 
   afterAll(() => {
@@ -529,6 +618,68 @@ describe('scripts/import-catalog.mjs CLI', () => {
     expect(runCli(['--mode', 'manual', '--input', p('feed.csv'), '--force']).status).toBe(2);
     expect(runCli(['--mode', 'manual']).status).toBe(2);
     expect(runCli(['--mode', 'partner_csv', '--input', p('feed.csv'), '--synced-at', '2026-11-25']).status).toBe(2);
+  }, 60_000);
+
+  // ---- S1-02C B-02 ----
+  it('manual 調整既有商品 gameBalance 未帶 --allow-official-balance-override：exit 1 且不寫檔', () => {
+    const out = p('reprice-denied.json');
+    const r = runCli(['--mode', 'manual', '--input', p('manual-reprice.json'), '--existing', p('runtime.json'), '--output', out]);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain(ERR_MANUAL_BALANCE_OVERRIDE_NOT_AUTHORIZED);
+    expect(existsSync(out)).toBe(false);
+  }, 60_000);
+
+  it('manual 調整既有商品 gameBalance 帶 --allow-official-balance-override：exit 0 並寫出新價格', () => {
+    const out = p('reprice-allowed.json');
+    const r = runCli([
+      '--mode', 'manual', '--input', p('manual-reprice.json'), '--existing', p('runtime.json'),
+      '--output', out, '--allow-official-balance-override', '--require-runtime-complete',
+    ]);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stderr).not.toContain('[STAGING_ONLY]');
+    const written = JSON.parse(readFileSync(out, 'utf8')) as FoodCatalogConfig;
+    const base = readContentJson('products/food-catalog.v1.json') as FoodCatalogConfig;
+    expect(written.items[2]!.gameBalance.price).toBe(base.items[2]!.gameBalance.price + 1);
+  }, 60_000);
+
+  it('manual 來源夾帶廠商識別：即使帶 --allow-official-balance-override 仍 exit 1', () => {
+    const r = runCli(['--mode', 'manual', '--input', p('manual-vendor.json'), '--existing', p('runtime.json'), '--allow-official-balance-override']);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain(ERR_MANUAL_MODE_FORBIDS_VENDOR_SOURCE);
+  }, 60_000);
+
+  it('布林旗標不接受值且不可重複：exit 2', () => {
+    expect(runCli(['--mode', 'manual', '--input', p('manual.json'), '--allow-official-balance-override', '--allow-official-balance-override']).status).toBe(2);
+    expect(runCli(['--mode', 'manual', '--input', p('manual.json'), '--require-runtime-complete', 'yes']).status).toBe(2);
+  }, 60_000);
+
+  // ---- S1-02C N-02 ----
+  it('缺免費基礎糧水（無 --existing）：預設 exit 0 但輸出 [STAGING_ONLY] 警示', () => {
+    const out = p('staging.json');
+    const r = runCli(['--mode', 'partner_csv', '--input', p('feed-new.csv'), '--output', out, '--synced-at', SYNCED_AT]);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stderr).toContain('[STAGING_ONLY]');
+    expect(r.stderr).toContain('free_basic_kibble');
+    expect(r.stderr).toContain('free_fresh_water');
+    expect(r.stderr).toContain('REQUIRED_FREE_ITEM_MISSING');
+    expect(existsSync(out)).toBe(true);
+  }, 60_000);
+
+  it('缺免費基礎糧水且帶 --require-runtime-complete：exit 1 且不寫檔', () => {
+    const out = p('staging-denied.json');
+    const r = runCli([
+      '--mode', 'partner_csv', '--input', p('feed-new.csv'), '--output', out, '--synced-at', SYNCED_AT, '--require-runtime-complete',
+    ]);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain('REQUIRED_FREE_ITEM_MISSING');
+    expect(r.stderr).not.toContain('[STAGING_ONLY]');
+    expect(existsSync(out)).toBe(false);
+  }, 60_000);
+
+  it('含完整免費基礎糧水基準且帶 --require-runtime-complete：exit 0 且無 [STAGING_ONLY]', () => {
+    const r = runCli(['--mode', 'manual', '--input', p('manual.json'), '--require-runtime-complete']);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stderr).not.toContain('[STAGING_ONLY]');
   }, 60_000);
 
   it('輸入檔不存在：exit 1', () => {
