@@ -40,6 +40,8 @@ interface GoldenCase {
 
 interface GoldenFixture {
   readonly fixture: string;
+  /** 演算法凍結基線 PRD 版本（非現行 PRD 版本；PR #53 Review NB-03）。 */
+  readonly algorithmBaselinePrdVersion: string;
   readonly prngAlgorithmVersion: string;
   readonly geneticsVersion: string;
   readonly rulesVersion: string;
@@ -139,6 +141,9 @@ describe('TC-01 (3)：步驟 5 隔離性', () => {
 describe('TC-01 (4)：Golden Fixture genetics-golden-v1.json', () => {
   it('declares version identifiers and at least the 8 representative cases', () => {
     expect(fixture.fixture).toBe('genetics-golden-v1');
+    // 演算法凍結基線固定為 v2.1.29（v2.1.31 宣告純品種規則零變更）；不得以含糊之 prdVersion 欄位表示現行 PRD
+    expect(fixture.algorithmBaselinePrdVersion).toBe('v2.1.29');
+    expect(Object.hasOwn(fixture, 'prdVersion')).toBe(false);
     expect(fixture.prngAlgorithmVersion).toBe(PRNG_ALGORITHM_VERSION);
     expect(fixture.geneticsVersion).toBe(GENETICS_VERSION);
     expect(fixture.rulesVersion).toBe('v1');

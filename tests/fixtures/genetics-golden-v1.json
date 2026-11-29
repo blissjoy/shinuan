@@ -1,7 +1,7 @@
 {
   "fixture": "genetics-golden-v1",
-  "description": "TC-01 Golden Fixture（Master PRD v2.1.29 §8.E.2；S1-03 設計 §4.5）。由 S1-03 Developer 以實作首次產生，須經獨立 QA 與 Reviewer 逐步驟核對公式無誤後方視為正式鎖定。",
-  "prdVersion": "v2.1.29",
+  "description": "TC-01 Golden Fixture（S1-03 設計 §4.5；Master PRD §8.E.2）。演算法凍結基線為 Master PRD v2.1.29；現行 Master PRD v2.1.31 明確宣告純品種遺傳規則與 TC-01／TC-02 預期值零變更，故預期值沿用不重算。由 S1-03 Developer 以實作首次產生，須經獨立 QA 與 Reviewer 逐步驟核對公式無誤後方視為正式鎖定。",
+  "algorithmBaselinePrdVersion": "v2.1.29",
   "prngAlgorithmVersion": "mulberry32-v1",
   "geneticsVersion": "1.0.0",
   "rulesVersion": "v1",

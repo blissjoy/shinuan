@@ -4,6 +4,11 @@
  * - `GET /`、`GET /api/status`、`GET /api/breeds`、`POST /api/genetics/roll`、`POST /api/genetics/simulate`
  * - 所有基因生成一律呼叫 `@shinuan/game-core` GeneticsEngine；本檔只做輸入驗證、轉發與計數彙整。
  * - 請求體上限 16 KB；非法輸入統一 HTTP 400 `{ ok: false, code, message }`；未知路徑 404；不支援之 Method 405。
+ * - 請求欄位一律只讀 JSON 自身屬性，原型鏈繼承值視為缺漏（PR #53 Review B-01）。
+ * - 本機邊界（PR #53 Review NB-01）：Host 須為 loopback（127.0.0.1／localhost／[::1]），否則 403 `INVALID_HOST`；
+ *   POST 若帶 `Origin` 須與 `http://<Host>` 同源，否則 403 `FORBIDDEN_ORIGIN`；
+ *   POST 之 `Content-Type` 須為 `application/json`（charset 若有須為 utf-8），否則 415 `UNSUPPORTED_MEDIA_TYPE`。
+ * - 未預期錯誤固定回傳 500 `INTERNAL_ERROR` 與通用訊息，詳細內容僅寫入本機 server log（PR #53 Review NB-02）。
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
@@ -25,7 +30,10 @@ import { renderDashboardPage } from './page';
 import { DEFAULT_STATUS } from './status';
 import { summarizeSimulation } from './simulate';
 
-export const PRD_VERSION = 'v2.1.29' as const;
+/** 現行 Master PRD 版本（純品種遺傳規則與 TC-01／TC-02 自 v2.1.29 起零變更；PR #53 Review NB-03）。 */
+export const PRD_VERSION = 'v2.1.31' as const;
+export const INTERNAL_ERROR_MESSAGE = 'Internal server error.';
+const LOOPBACK_HOSTNAMES: ReadonlySet<string> = new Set(['127.0.0.1', 'localhost', '[::1]']);
 export const MAX_BODY_BYTES = 16 * 1024;
 export const SIMULATE_DEFAULT_COUNT = 1000;
 export const SIMULATE_MAX_COUNT = 5000;
@@ -40,6 +48,8 @@ export interface SandboxHandlerOptions {
   readonly configSource: ConfigSource;
   /** 產生預設盲盒種子用之時間來源（僅 Sandbox 使用；測試可注入固定值）。 */
   readonly now?: () => number;
+  /** 未預期錯誤之本機 log 輸出（預設 console.error；測試可注入）。 */
+  readonly logError?: (message: string, error: unknown) => void;
 }
 
 export type SandboxHandler = (req: IncomingMessage, res: ServerResponse) => void;
@@ -92,7 +102,46 @@ function readBody(req: IncomingMessage): Promise<string> {
   });
 }
 
-async function readJsonObject(req: IncomingMessage): Promise<Record<string, unknown>> {
+/** 只讀取自身屬性；原型鏈繼承值一律視為缺漏（B-01）。 */
+function ownField(body: Readonly<Record<string, unknown>>, key: string): unknown {
+  return Object.hasOwn(body, key) ? body[key] : undefined;
+}
+
+/** POST 之 Content-Type 須為 application/json；charset 參數若存在須為 utf-8（NB-01）。 */
+function requireJsonContentType(req: IncomingMessage): void {
+  const header = req.headers['content-type'];
+  const [mediaType = '', ...params] = (header ?? '').split(';').map((part) => part.trim().toLowerCase());
+  const charset = params.find((p) => p.startsWith('charset='))?.slice('charset='.length).replace(/^"|"$/g, '');
+  if (mediaType !== 'application/json' || (charset !== undefined && charset !== 'utf-8' && charset !== 'utf8')) {
+    throw new HttpError(415, 'UNSUPPORTED_MEDIA_TYPE', 'Content-Type must be application/json (UTF-8).');
+  }
+}
+
+/** Host 須為 loopback 主機名稱（防 DNS rebinding；NB-01）。回傳正規化之 Host 值。 */
+function requireLoopbackHost(req: IncomingMessage): string {
+  const host = (req.headers.host ?? '').trim().toLowerCase();
+  let hostname = '';
+  try {
+    hostname = new URL(`http://${host}`).hostname;
+  } catch {
+    hostname = '';
+  }
+  if (host === '' || !LOOPBACK_HOSTNAMES.has(hostname)) {
+    throw new HttpError(403, 'INVALID_HOST', 'Sandbox only accepts loopback Host headers.');
+  }
+  return host;
+}
+
+/** POST 若帶 Origin，須與 http://<Host> 同源（拒絕跨站表單／fetch；NB-01）。 */
+function requireSameOrigin(req: IncomingMessage, host: string): void {
+  const origin = req.headers.origin;
+  if (origin === undefined) return; // 非瀏覽器本機工具（curl／測試）不帶 Origin
+  if (origin.trim().toLowerCase() !== `http://${host}`) {
+    throw new HttpError(403, 'FORBIDDEN_ORIGIN', 'Cross-origin requests are not allowed.');
+  }
+}
+
+async function readJsonObject(req: IncomingMessage): Promise<Readonly<Record<string, unknown>>> {
   const text = await readBody(req);
   let parsed: unknown;
   try {
@@ -103,7 +152,9 @@ async function readJsonObject(req: IncomingMessage): Promise<Record<string, unkn
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
     throw new HttpError(400, 'INVALID_BODY', 'Request body must be a JSON object.');
   }
-  return parsed as Record<string, unknown>;
+  const snapshot = Object.create(null) as Record<string, unknown>;
+  for (const key of Object.keys(parsed)) snapshot[key] = (parsed as Record<string, unknown>)[key];
+  return snapshot;
 }
 
 function requireBreed(value: unknown, field: string): BreedId {
@@ -129,6 +180,7 @@ function annotate(result: GeneticsGenerationResult): {
 export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHandler {
   const { config, configSource } = options;
   const now = options.now ?? (() => Date.now());
+  const logError = options.logError ?? ((message: string, error: unknown) => console.error(message, error));
   const engine = new GeneticsEngine(config);
   let seedSequence = 0;
 
@@ -170,9 +222,9 @@ export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHan
       method: 'POST',
       handle: async (req, res) => {
         const body = await readJsonObject(req);
-        const fatherBreed = requireBreed(body['fatherBreed'], 'fatherBreed');
-        const motherBreed = requireBreed(body['motherBreed'], 'motherBreed');
-        const rawSeed = body['seed'];
+        const fatherBreed = requireBreed(ownField(body, 'fatherBreed'), 'fatherBreed');
+        const motherBreed = requireBreed(ownField(body, 'motherBreed'), 'motherBreed');
+        const rawSeed = ownField(body, 'seed');
         let seed: string;
         let seedGenerated = false;
         if (rawSeed === undefined || rawSeed === null || (typeof rawSeed === 'string' && rawSeed.trim() === '')) {
@@ -192,14 +244,14 @@ export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHan
       method: 'POST',
       handle: async (req, res) => {
         const body = await readJsonObject(req);
-        const fatherBreed = requireBreed(body['fatherBreed'], 'fatherBreed');
-        const motherBreed = requireBreed(body['motherBreed'], 'motherBreed');
-        const rawCount = body['count'];
+        const fatherBreed = requireBreed(ownField(body, 'fatherBreed'), 'fatherBreed');
+        const motherBreed = requireBreed(ownField(body, 'motherBreed'), 'motherBreed');
+        const rawCount = ownField(body, 'count');
         const count = rawCount === undefined ? SIMULATE_DEFAULT_COUNT : rawCount;
         if (typeof count !== 'number' || !Number.isInteger(count) || count < 1 || count > SIMULATE_MAX_COUNT) {
           throw new HttpError(400, 'INVALID_COUNT', `count must be an integer in 1..${SIMULATE_MAX_COUNT}.`);
         }
-        const rawPrefix = body['seedPrefix'];
+        const rawPrefix = ownField(body, 'seedPrefix');
         const seedPrefix = rawPrefix === undefined ? SIMULATE_DEFAULT_SEED_PREFIX : rawPrefix;
         if (typeof seedPrefix !== 'string' || seedPrefix.length > MAX_SEED_PREFIX_LENGTH) {
           throw new HttpError(
@@ -222,7 +274,31 @@ export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHan
     },
   };
 
+  const fail = (res: ServerResponse, error: unknown): void => {
+    if (res.headersSent) {
+      res.end();
+      return;
+    }
+    if (error instanceof HttpError) {
+      sendError(res, error.status, error.code, error.message);
+    } else if (error instanceof GeneticsError) {
+      sendError(res, 400, error.code, error.message);
+    } else {
+      // 內部例外細節只寫入本機 log，不回傳呼叫端（NB-02）
+      logError('shinuan local-sandbox: unexpected error', error);
+      sendError(res, 500, 'INTERNAL_ERROR', INTERNAL_ERROR_MESSAGE);
+    }
+  };
+
   return (req, res) => {
+    let host: string;
+    try {
+      host = requireLoopbackHost(req);
+    } catch (error) {
+      req.resume();
+      fail(res, error);
+      return;
+    }
     const pathname = new URL(req.url ?? '/', 'http://127.0.0.1').pathname;
     const route = Object.hasOwn(routes, pathname) ? routes[pathname] : undefined;
     if (route === undefined) {
@@ -237,18 +313,23 @@ export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHan
       });
       return;
     }
-    route.handle(req, res).catch((error: unknown) => {
-      if (res.headersSent) {
-        res.end();
+    if (route.method === 'POST') {
+      try {
+        requireSameOrigin(req, host);
+        requireJsonContentType(req);
+      } catch (error) {
+        req.resume();
+        fail(res, error);
         return;
       }
-      if (error instanceof HttpError) {
-        sendError(res, error.status, error.code, error.message);
-      } else if (error instanceof GeneticsError) {
-        sendError(res, 400, error.code, error.message);
-      } else {
-        sendError(res, 500, 'INTERNAL_ERROR', error instanceof Error ? error.message : String(error));
-      }
-    });
+    }
+    let pending: Promise<void>;
+    try {
+      pending = route.handle(req, res);
+    } catch (error) {
+      fail(res, error);
+      return;
+    }
+    pending.catch((error: unknown) => fail(res, error));
   };
 }
