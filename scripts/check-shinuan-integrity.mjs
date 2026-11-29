@@ -6,7 +6,7 @@
 //       本腳本只讀取 .gitignore 文字，絕不進入、列舉或掃描 docs/PO-step-by-step/。
 //   (b) packages/game-core 內零禁用 API：
 //       window、document、fs、path、process、Date.now、Math.random、getTimezoneOffset、react、fetch，
-//       以及 globalThis[...]／global[...] 計算式成員存取與任何動態 import(...) 呼叫（SHINUAN-S1-02C N-01）。
+//       以及獨立識別字 globalThis／global（含別名與計算式存取）與任何動態 import(...) 呼叫（SHINUAN-S1-02C N-01、R2 NB-01）。
 //       字串與樣板字面值（含 `${...}` 內嵌表達式）一律原樣納入掃描，不剝除。
 //   (b2) packages/game-core/package.json 不得宣告外部 runtime 依賴：dependencies／peerDependencies／
 //       optionalDependencies 僅允許內部契約 `@shinuan/contracts`（且須為 `workspace:` 連結）（SHINUAN-S1-02C N-01）。
@@ -43,8 +43,9 @@ const FORBIDDEN_TOKEN_RULES = Object.freeze([
   { name: 'Math.random', pattern: /(?<![\w$])Math\s*\.\s*random(?![\w$])/ },
   { name: 'getTimezoneOffset', pattern: /getTimezoneOffset/ },
   { name: 'fetch', pattern: /(?<![\w$])fetch(?![\w$])/ },
-  // 計算式全域存取（如 globalThis['win' + 'dow']、global["process"]），一律視為違規（N-01）
-  { name: 'globalThis[...]', pattern: /(?<![\w$])(?:globalThis|global)\s*(?:\?\.\s*)?\[/ },
+  // 全域物件識別字一律禁止（含 globalThis['win' + 'dow']、const g = globalThis; g[key] 等別名繞過；
+  // 屬性名 obj.global 不受影響）（N-01；S1-02C R2 NB-01）
+  { name: 'globalThis/global', pattern: /(?<![\w$.])(?:globalThis|global)(?![\w$])/ },
   // 任何動態 import(...)（含非字面值或組合式模組指定），一律視為違規（N-01）
   { name: 'dynamic-import', pattern: /(?<![\w$.])import\s*\(/ },
 ]);

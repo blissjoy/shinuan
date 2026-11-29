@@ -499,3 +499,193 @@ describe('B-01：Object.prototype 汙染不得冒充缺漏之必填欄位', () =
     expect(validateAppearanceCompatibilityConfig(compat()).ok).toBe(true);
   });
 });
+
+// ---------------------------------------------------------------------------
+// SHINUAN-S1-02C R2 B-01A：validateGameConfig 頂層四鍵只讀自身 data property
+// ---------------------------------------------------------------------------
+
+const TOP_LEVEL_KEYS = ['breeds', 'traits', 'appearanceCompatibility', 'foodCatalog'] as const;
+
+/** 一次注入多個 Object.prototype 汙染鍵，finally 逐一還原並斷言還原。 */
+function withManyPollution<T>(entries: readonly (readonly [string, unknown])[], run: () => T): T {
+  const originals = entries.map(([key]) => [key, Object.getOwnPropertyDescriptor(Object.prototype, key)] as const);
+  try {
+    for (const [key, value] of entries) {
+      Object.defineProperty(Object.prototype, key, { value, enumerable: true, configurable: true, writable: true });
+    }
+    return run();
+  } finally {
+    for (const [key, original] of originals) {
+      if (original === undefined) delete (Object.prototype as Record<string, unknown>)[key];
+      else Object.defineProperty(Object.prototype, key, original);
+    }
+    for (const [key, original] of originals) expect(Object.getOwnPropertyDescriptor(Object.prototype, key)).toEqual(original);
+  }
+}
+
+describe('B-01A：validateGameConfig 不得讀取 Object.prototype 注入之完整合法設定', () => {
+  const full = () => ({
+    breeds: breeds(),
+    traits: traits(),
+    appearanceCompatibility: compat(),
+    foodCatalog: catalog(),
+  });
+
+  it('對照組：完整 own 設定通過', () => {
+    expect(validateGameConfig(full()).ok).toBe(true);
+  });
+
+  it('頂層 {} 缺全部 own 欄位，Object.prototype 注入四份完整合法設定 → 拒絕', () => {
+    const injected = full();
+    const result = withManyPollution(
+      TOP_LEVEL_KEYS.map((key) => [key, injected[key]] as const),
+      () => validateGameConfig({} as never),
+    );
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.errors.filter((e) => e.path === '$' && e.code === 'INVALID_TYPE')).toHaveLength(4);
+  });
+
+  it.each(TOP_LEVEL_KEYS)('僅缺 own %s，Object.prototype 注入合法值 → 拒絕', (key) => {
+    const own: Record<string, unknown> = full();
+    const injected = own[key];
+    delete own[key];
+    const result = withManyPollution([[key, injected]], () => validateGameConfig(own as never));
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.errors).toContainEqual(expect.objectContaining({ path: '$', code: 'INVALID_TYPE' }));
+  });
+
+  it('頂層 accessor 屬性一律拒絕（ACCESSOR_PROPERTY_NOT_ALLOWED），且不呼叫 getter', () => {
+    const config: Record<string, unknown> = full();
+    const value = config['breeds'];
+    let calls = 0;
+    Object.defineProperty(config, 'breeds', {
+      enumerable: true,
+      configurable: true,
+      get() {
+        calls += 1;
+        return value;
+      },
+    });
+    const result = validateGameConfig(config as never);
+    expect(result.ok).toBe(false);
+    expect(errorPairs(result)).toContainEqual(['$.breeds', 'ACCESSOR_PROPERTY_NOT_ALLOWED']);
+    expect(calls).toBe(0);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// SHINUAN-S1-02C R2 B-01B：拒絕 accessor；驗證與回傳使用同一份 own-data 快照
+// ---------------------------------------------------------------------------
+
+/** 具狀態可變 getter：首次回傳合法值，之後回傳非法值。 */
+function defineFlippingGetter(target: object, key: string, first: unknown, later: unknown): () => number {
+  let calls = 0;
+  Object.defineProperty(target, key, {
+    enumerable: true,
+    configurable: true,
+    get() {
+      calls += 1;
+      return calls === 1 ? first : later;
+    },
+  });
+  return () => calls;
+}
+
+describe('B-01B：具狀態可變 getter 不得造成驗證值與回傳值不一致', () => {
+  it('breeds：basePersonality.affection getter（先 60 後 Infinity）→ ACCESSOR_PROPERTY_NOT_ALLOWED，getter 零呼叫', () => {
+    const data = breeds();
+    const calls = defineFlippingGetter(data.breeds[0].basePersonality, 'affection', 60, Infinity);
+    const result = validateBreedsConfig(data);
+    expect(result.ok).toBe(false);
+    expect(errorPairs(result)).toContainEqual(['$.breeds[0].basePersonality.affection', 'ACCESSOR_PROPERTY_NOT_ALLOWED']);
+    expect(calls()).toBe(0);
+  });
+
+  it('food catalog：gameBalance.price getter（先 0 後 -1）→ 拒絕', () => {
+    const data = catalog();
+    const calls = defineFlippingGetter(data.items[0].gameBalance, 'price', 0, -1);
+    const result = validateFoodCatalogConfig(data);
+    expect(errorPairs(result)).toContainEqual(['$.items[0].gameBalance.price', 'ACCESSOR_PROPERTY_NOT_ALLOWED']);
+    expect(calls()).toBe(0);
+  });
+
+  it('陣列元素 getter（traits pool[0]）→ 拒絕', () => {
+    const data = traits();
+    const pool = data.traitPools.domestic.head as unknown[];
+    const calls = defineFlippingGetter(pool, '0', pool[0], { trait: 'not_a_trait', weight: 1 });
+    const result = validateTraitsConfig(data);
+    expect(errorPairs(result)).toContainEqual(['$.traitPools.domestic.head[0]', 'ACCESSOR_PROPERTY_NOT_ALLOWED']);
+    expect(calls()).toBe(0);
+  });
+
+  it('根層 version getter 與 compatibility safeDefaultAppearance 欄位 getter → 拒絕', () => {
+    const b = breeds();
+    defineFlippingGetter(b, 'version', 'v1', '');
+    expect(errorPairs(validateBreedsConfig(b))).toContainEqual(['$.version', 'ACCESSOR_PROPERTY_NOT_ALLOWED']);
+    const k = compat();
+    defineFlippingGetter(k.safeDefaultAppearance, 'head', k.safeDefaultAppearance.head, 'flat_face');
+    expect(errorPairs(validateAppearanceCompatibilityConfig(k))).toContainEqual([
+      '$.safeDefaultAppearance.head',
+      'ACCESSOR_PROPERTY_NOT_ALLOWED',
+    ]);
+  });
+
+  it('setter-only 屬性亦拒絕', () => {
+    const data = breeds();
+    Object.defineProperty(data, 'version', { enumerable: true, configurable: true, set() {} });
+    expect(errorPairs(validateBreedsConfig(data))).toContainEqual(['$.version', 'ACCESSOR_PROPERTY_NOT_ALLOWED']);
+  });
+
+  it('Proxy 描述子隨讀取次數改變：回傳資料等於驗證時之單一快照值', () => {
+    const target = breeds();
+    let reads = 0;
+    const proxy = new Proxy(target, {
+      getOwnPropertyDescriptor(t, key) {
+        const desc = Reflect.getOwnPropertyDescriptor(t, key);
+        if (key !== 'version' || desc === undefined) return desc;
+        reads += 1;
+        return { ...desc, value: reads <= 2 ? 'v1' : '' };
+      },
+    });
+    const result = validateBreedsConfig(proxy);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.data.version).toBe('v1');
+    expect(reads).toBeLessThanOrEqual(2); // 單次快照：Object.keys 列舉 + 一次描述子讀取
+    expect(Object.isFrozen(result.data)).toBe(true);
+  });
+
+  it('循環參照回報 CIRCULAR_REFERENCE，不拋例外', () => {
+    const data = breeds();
+    data.breeds[0].self = data;
+    let result: ValidationResult<unknown> | undefined;
+    expect(() => {
+      result = validateBreedsConfig(data);
+    }).not.toThrow();
+    expect(errorPairs(result!)).toContainEqual(['$.breeds[0].self', 'CIRCULAR_REFERENCE']);
+  });
+
+  it('mergeCatalogFeed：incoming 項目 getter → 拒絕且不呼叫 getter；頂層 mode getter → 拒絕', () => {
+    const item = makeItem({ itemId: 'manual_new' }) as unknown as Record<string, unknown>;
+    const calls = defineFlippingGetter(item, 'itemId', 'manual_new', 'free_basic_kibble');
+    const result = mergeCatalogFeed({ existing: catalog(), incoming: [item], mode: 'manual', syncedAt: SYNCED_AT });
+    expect(errorPairs(result)).toContainEqual(['$.incoming[0].itemId', 'ACCESSOR_PROPERTY_NOT_ALLOWED']);
+    expect(calls()).toBe(0);
+
+    const input: Record<string, unknown> = { existing: catalog(), incoming: [], syncedAt: SYNCED_AT };
+    defineFlippingGetter(input, 'mode', 'manual', 'partner_csv');
+    expect(errorPairs(mergeCatalogFeed(input as never))).toEqual([['$.mode', 'ACCESSOR_PROPERTY_NOT_ALLOWED']]);
+  });
+
+  it('回傳資料與來源物件脫鉤：驗證後修改來源不影響結果', () => {
+    const data = breeds();
+    const result = validateBreedsConfig(data);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    data.breeds[0].displayName = 'changed';
+    expect(result.data.breeds[0]!.displayName).not.toBe('changed');
+    expect(Object.getPrototypeOf(result.data)).toBe(Object.prototype);
+  });
+});

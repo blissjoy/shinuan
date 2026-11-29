@@ -19,6 +19,7 @@ import {
   expectObject,
   isPlainObject,
   isValidIsoTimestamp,
+  ownDataSnapshot,
   ownValue,
 } from './validators/common';
 import { checkFoodCatalogItems, checkItemUniqueness, validateFoodCatalogConfig } from './validators/food-catalog';
@@ -382,15 +383,20 @@ function externalKey(partnerId: string | null, externalSkuId: string | null): st
  */
 export function mergeCatalogFeed(input: MergeCatalogFeedInput): ValidationResult<MergeCatalogFeedResult> {
   // 0. 頂層輸入須為一般物件（null／陣列／原始值一律以資料回報，不拋 TypeError；S1-02B OBS-02）
-  const raw: unknown = input;
-  if (!isPlainObject(raw)) {
+  const rawInput: unknown = input;
+  if (!isPlainObject(rawInput)) {
     return {
       ok: false,
       errors: [
-        { file: '<import>', path: '$', code: 'INVALID_TYPE', message: `Expected object but got ${describeValue(raw)}.` },
+        { file: '<import>', path: '$', code: 'INVALID_TYPE', message: `Expected object but got ${describeValue(rawInput)}.` },
       ],
     };
   }
+  // 整個輸入先一次性轉為 own-data 快照（拒絕 accessor／循環參照），之後所有驗證與合併皆只讀此快照，
+  // 不再重新讀取呼叫端物件（S1-02C R2 B-01B）
+  const snapshotErrors = new ErrorCollector('<import>');
+  const raw = ownDataSnapshot(snapshotErrors, rawInput, '$') as Record<string, unknown>;
+  if (snapshotErrors.hasErrors) return { ok: false, errors: snapshotErrors.errors };
   // 頂層參數一律只讀自身屬性，不接受原型鏈繼承值（S1-02C B-01）
   const rawIncomingFile = ownValue(raw, 'incomingFile');
   const rawExistingFile = ownValue(raw, 'existingFile');

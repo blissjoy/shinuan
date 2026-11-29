@@ -59,12 +59,12 @@ describe('integrity (b): game-core forbidden API scan', () => {
   const evasionCases: [string, string][] = [
     ['window', 'export const w = `${window.innerWidth}px`;'],
     ['process', 'export const e = `${process.env.HOME}`;'],
-    ['globalThis[...]', "export const w = globalThis['win' + 'dow'];"],
-    ['globalThis[...]', 'export const p = globalThis["pro" + "cess"];'],
-    ['globalThis[...]', "export const f = globalThis['fetch'];"],
-    ['globalThis[...]', 'export const g = globalThis?.[key];'],
-    ['globalThis[...]', "export const g = global ['process'];"],
-    ['globalThis[...]', 'export const t = globalThis[`win${"dow"}`];'],
+    ['globalThis/global', "export const w = globalThis['win' + 'dow'];"],
+    ['globalThis/global', 'export const p = globalThis["pro" + "cess"];'],
+    ['globalThis/global', "export const f = globalThis['fetch'];"],
+    ['globalThis/global', 'export const g = globalThis?.[key];'],
+    ['globalThis/global', "export const g = global ['process'];"],
+    ['globalThis/global', 'export const t = globalThis[`win${"dow"}`];'],
     ['fetch', "export const r = fetch('https://example.com');"],
     ['dynamic-import', "export const m = import('node:' + 'fs');"],
     ['dynamic-import', 'export const m = await import(moduleName);'],
@@ -75,9 +75,22 @@ describe('integrity (b): game-core forbidden API scan', () => {
     expect(scanSourceForForbiddenApis(source).map((f) => f.rule)).toContain(rule);
   });
 
+  // S1-02C R2 NB-01：別名繞過（const g = globalThis; g[key]）
+  it.each([
+    ['globalThis alias', "const g = globalThis;\nconst key = 'win' + 'dow';\nexport const w = g[key];\n", 1],
+    ['global alias', 'const root = global;\nexport const p = root[name];\n', 1],
+    ['destructured alias', 'const { setTimeout: t } = globalThis;\n', 1],
+    ['passed as argument', 'export const r = Reflect.get(globalThis, k);\n', 1],
+    ['optional chaining', 'export const v = globalThis?.foo;\n', 1],
+  ] as const)('flags %s via the standalone globalThis/global rule', (_name, source, line) => {
+    const findings = scanSourceForForbiddenApis(source).filter((f) => f.rule === 'globalThis/global');
+    expect(findings.map((f) => f.line)).toEqual([line]);
+  });
+
   it('does not flag static imports or similar identifiers for the new rules', () => {
     const source =
-      "import { x } from './x';\nexport { y } from './y';\nconst prefetchCount = 1; const globalThisLike = 2; const myImport = (a: number) => a;\n";
+      "import { x } from './x';\nexport { y } from './y';\nconst prefetchCount = 1; const globalThisLike = 2; const myImport = (a: number) => a;\n" +
+      'const isGlobal = 1; const globalSeed = 2; const v = settings.global;\n';
     expect(scanSourceForForbiddenApis(source)).toEqual([]);
   });
 
