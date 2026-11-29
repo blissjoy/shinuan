@@ -189,6 +189,100 @@ export const COLOR_PARAMS_DELTA_RANGE = Object.freeze({ min: -0.08, max: 0.08 } 
 /** 經相容性驗證後之最終外觀（唯一渲染依據）。 */
 export type PetAppearance = AppearanceLayers & { readonly colorParams: ColorParams };
 
+// ---------------------------------------------------------------------------
+// 個體父母模式真實遺傳學契約（PRD v2.1.31 §8.A.1、§8.A.5；S1-04 設計 §2.1）
+//
+// 9 個孟德爾基因座（1 個 X 染色體 `O/o` ＋ 8 個常染色體 `B/b`、`D/d`、`A/a`、`C/cs`、`S/s`、`W/w`、
+// `I/i`、`L/l`，即 8 毛色＋1 毛長）＋ 1 個對稱多基因 `irisPigment`（0 | 1 | 2）。
+// ---------------------------------------------------------------------------
+
+/** 貓咪性別（PRD §8.A.1 `gender`）。 */
+export const PET_GENDERS = Object.freeze(['male', 'female'] as const);
+export type PetGender = (typeof PET_GENDERS)[number];
+
+export const ORANGE_ALLELES = Object.freeze(['O', 'o'] as const);
+export const BLACK_ALLELES = Object.freeze(['B', 'b'] as const);
+export const DILUTE_ALLELES = Object.freeze(['D', 'd'] as const);
+export const AGOUTI_ALLELES = Object.freeze(['A', 'a'] as const);
+export const COLORPOINT_ALLELES = Object.freeze(['C', 'cs'] as const);
+export const WHITE_SPOTTING_ALLELES = Object.freeze(['S', 's'] as const);
+export const DOMINANT_WHITE_ALLELES = Object.freeze(['W', 'w'] as const);
+export const SILVER_INHIBITOR_ALLELES = Object.freeze(['I', 'i'] as const);
+/** `L` = 短毛顯性、`l` = 長毛隱性（FGF5）。 */
+export const COAT_LENGTH_ALLELES = Object.freeze(['L', 'l'] as const);
+
+export type OrangeAllele = (typeof ORANGE_ALLELES)[number];
+export type BlackAllele = (typeof BLACK_ALLELES)[number];
+export type DiluteAllele = (typeof DILUTE_ALLELES)[number];
+export type AgoutiAllele = (typeof AGOUTI_ALLELES)[number];
+export type ColorpointAllele = (typeof COLORPOINT_ALLELES)[number];
+export type WhiteSpottingAllele = (typeof WHITE_SPOTTING_ALLELES)[number];
+export type DominantWhiteAllele = (typeof DOMINANT_WHITE_ALLELES)[number];
+export type SilverInhibitorAllele = (typeof SILVER_INHIBITOR_ALLELES)[number];
+export type CoatLengthAllele = (typeof COAT_LENGTH_ALLELES)[number];
+
+/** 毛長表現型：`l/l` -> `long`；含任一 `L` -> `short`。 */
+export const COAT_LENGTH_PHENOTYPES = Object.freeze(['short', 'long'] as const);
+export type CoatLengthPhenotype = (typeof COAT_LENGTH_PHENOTYPES)[number];
+
+export type AllelePair<T extends string> = readonly [T, T];
+
+/** 0 = emerald（淺綠）、1 = amber（琥珀黃）、2 = copper（深古銅）。 */
+export const IRIS_PIGMENT_LEVELS = Object.freeze([0, 1, 2] as const);
+export type IrisPigmentLevel = (typeof IRIS_PIGMENT_LEVELS)[number];
+
+export interface CoatGenotype {
+  /** 公貓正常為 [OrangeAllele]（XY）；母貓為 [OrangeAllele, OrangeAllele]（XX）；罕見 XXY 彩蛋公貓為 ['O', 'o']。 */
+  readonly orange: readonly [OrangeAllele] | AllelePair<OrangeAllele>;
+  readonly black: AllelePair<BlackAllele>;
+  readonly dilute: AllelePair<DiluteAllele>;
+  readonly agouti: AllelePair<AgoutiAllele>;
+  readonly colorpoint: AllelePair<ColorpointAllele>;
+  readonly whiteSpotting: AllelePair<WhiteSpottingAllele>;
+  readonly dominantWhite: AllelePair<DominantWhiteAllele>;
+  readonly silverInhibitor: AllelePair<SilverInhibitorAllele>;
+  /** 毛長基因座（FGF5）：L 短毛顯性 > l 長毛隱性。 */
+  readonly coatLength: AllelePair<CoatLengthAllele>;
+  /** 底層虹膜黑色素等級（即使外表因 cs/cs 或 W/- 表現藍眼，仍攜帶可遺傳之底層色素基因）。 */
+  readonly irisPigment: IrisPigmentLevel;
+}
+
+/** 8 個常染色體基因座名稱，依 S1-04 §2.2 第 3 點固定 PRNG 抽取順序排列。 */
+export const COAT_AUTOSOMAL_LOCI = Object.freeze([
+  'black',
+  'dilute',
+  'agouti',
+  'colorpoint',
+  'whiteSpotting',
+  'dominantWhite',
+  'silverInhibitor',
+  'coatLength',
+] as const);
+export type CoatAutosomalLocus = (typeof COAT_AUTOSOMAL_LOCI)[number];
+
+/** 各常染色體基因座合法等位基因白名單。 */
+export const COAT_AUTOSOMAL_ALLELES = Object.freeze({
+  black: BLACK_ALLELES,
+  dilute: DILUTE_ALLELES,
+  agouti: AGOUTI_ALLELES,
+  colorpoint: COLORPOINT_ALLELES,
+  whiteSpotting: WHITE_SPOTTING_ALLELES,
+  dominantWhite: DOMINANT_WHITE_ALLELES,
+  silverInhibitor: SILVER_INHIBITOR_ALLELES,
+  coatLength: COAT_LENGTH_ALLELES,
+} as const satisfies { readonly [K in CoatAutosomalLocus]: readonly string[] });
+
+/** 鼻頭／肉球顏色（`noseColor` / `pawPadColor` 共用；PRD §8.A.1）。 */
+export interface PigmentedFeatureColor {
+  readonly id: string;
+  readonly hex: string;
+  readonly secondaryHex?: string | null;
+}
+
+/** 遺傳彩蛋識別碼（PRD §8.A.1 `easterEggs`；E1 罕見公三花／公玳瑁 XXY）。 */
+export const GENETICS_EASTER_EGG_IDS = Object.freeze(['rare_male_calico', 'rare_male_tortoiseshell'] as const);
+export type GeneticsEasterEggId = (typeof GENETICS_EASTER_EGG_IDS)[number];
+
 /** 生成後永久鎖定之遺傳資料（PRD §8.A.1 第 1 點）。 */
 export interface PetGenetics {
   readonly seed: string;
@@ -199,5 +293,17 @@ export interface PetGenetics {
   readonly motherBreed: BreedId;
   readonly fatherPetId: string | null;
   readonly motherPetId: string | null;
+  /** v2.1.30 選填增量（個體父母模式必填）。 */
+  readonly gender?: PetGender;
+  /** v2.1.30 選填增量（個體父母模式必填）：真實毛色、毛長與底層虹膜色素基因型。 */
+  readonly coatGenotype?: CoatGenotype;
+  /** v2.1.30 選填增量（個體父母模式必填）。 */
+  readonly coatLength?: CoatLengthPhenotype;
+  /** v2.1.30 選填增量（個體父母模式必填）：由 coatGenotype 確定性推導。 */
+  readonly noseColor?: PigmentedFeatureColor;
+  /** v2.1.30 選填增量（個體父母模式必填）：由 coatGenotype 確定性推導。 */
+  readonly pawPadColor?: PigmentedFeatureColor;
+  /** v2.1.30 選填增量：誕生時觸發之遺傳彩蛋。 */
+  readonly easterEggs?: readonly GeneticsEasterEggId[];
   readonly appearance: PetAppearance;
 }

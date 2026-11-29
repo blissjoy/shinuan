@@ -1,7 +1,8 @@
 /**
- * 本機可視化驗收看板 HTML（S1-03 設計 §4.6；Phase A Spec Map §三）。
+ * 本機可視化驗收看板 HTML（S1-03 設計 §4.6；S1-04 設計 §5；Phase A Spec Map §三）。
  *
- * 純呈現：前端 JS 只負責發送請求與繪製後端回傳結果，不含任何品種權重、相容規則、色碼插值或性格計算。
+ * 純呈現：前端 JS 只負責發送請求與繪製後端回傳結果，不含任何品種權重、相容規則、色碼插值、性格計算、
+ * 孟德爾遺傳、配對機率、每日胎數或帳號名額判定（S1-04 7 圖層 SVG 僅依後端回傳之圖層 ID 與 HEX 繪圖）。
  * 零外部框架、零 CDN 資源；動態資料一律以 textContent 寫入以防 XSS。
  */
 import { escapeHtml } from './status';
@@ -62,6 +63,28 @@ pre { background:#f6f2ec; padding:10px; border-radius:6px; overflow:auto; font-s
 .error { color:#b42318; font-size:13px; min-height:18px; }
 .placeholder { color:#a39b90; }
 .cols { display:grid; grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); gap:12px; }
+.subnav { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+.subnav button { border:1px solid var(--line); background:#f3eee6; padding:6px 12px; border-radius:16px; cursor:pointer; font-size:13px; }
+.subnav button.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+div.subtab { display:none; }
+div.subtab.active { display:block; }
+.parents { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; }
+.parent-card { text-align:center; }
+.parent-name { font-weight:600; margin-top:4px; }
+.balls { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:8px 0; }
+.ball { width:54px; height:54px; border-radius:50%; border:2px solid var(--line); cursor:pointer; position:relative; padding:0; }
+.ball.active { border-color:var(--accent); box-shadow:0 0 0 3px #f6d6b4; }
+.ball-name { position:absolute; bottom:-18px; left:50%; transform:translateX(-50%); font-size:11px; white-space:nowrap; color:var(--ink); }
+.pairing { font-size:16px; font-weight:600; text-align:center; margin:10px 0; min-height:22px; }
+.kittens { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; }
+.kitten { border:1px solid var(--line); border-radius:10px; padding:8px; display:block; text-align:center; font-size:12px; background:#fffdf9; }
+.kitten-head { display:flex; gap:6px; align-items:center; justify-content:center; margin:4px 0; font-size:13px; }
+.egg { background:var(--rare); color:#fff; border-radius:6px; padding:4px; font-weight:600; margin-bottom:4px; }
+.quirk-hint { color:#8a5a00; margin-top:4px; }
+.tags { margin-top:4px; }
+.badge.gene { background:#e9f1e4; color:#2d4a22; }
+.dot-row { display:inline-flex; gap:4px; align-items:center; margin:2px 6px; }
+.dot { display:inline-block; width:12px; height:12px; border-radius:50%; border:1px solid var(--line); }
 `;
 
 /** 前端腳本：只發請求與繪製，零遊戲規則計算。 */
@@ -274,6 +297,302 @@ const SCRIPT = `
 })();
 `;
 
+/** S1-04 皮克敏式選爸媽 → 一胎 3～5 隻領養子分頁腳本：只發請求與繪製，零遊戲規則計算。 */
+const LITTER_SCRIPT = `
+(function () {
+  'use strict';
+  var HEX = /^#[0-9A-Fa-f]{6}$/;
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var $ = function (id) { return document.getElementById(id); };
+  var GENDER_LABEL = { male: '♂ 公', female: '♀ 母' };
+  var PUPIL_HEX = { amber: '#D9A030', emerald: '#3FA672', sapphire: '#3D7CC9', copper: '#B8682E' };
+  var FAMILY_LABEL = {
+    white: '純白', colorpoint_seal: '海豹重點', colorpoint_blue: '藍重點', colorpoint_chocolate: '巧克力重點',
+    colorpoint_lilac: '丁香重點', colorpoint_flame: '火焰重點', colorpoint_cream: '奶油重點', colorpoint_tortie: '玳瑁重點',
+    calico: '三花', tortoiseshell: '玳瑁', ginger: '橘貓', cream: '奶油', silver_tabby: '銀漸層', smoke: '煙燻',
+    black: '黑色系', blue: '藍灰', chocolate: '巧克力', lilac: '丁香'
+  };
+  var TAG_LABEL = {
+    dominant_white_expression: '顯性純白基因', inherited_colorpoint: '重點色表現（cs/cs）', colorpoint_carrier: '隱性重點色基因',
+    calico_tricolor_expression: '三花（O/o + 白斑）', tortoiseshell_expression: '玳瑁（O/o）',
+    dilute_cream_expression: '稀釋奶油色', dilute_blue_expression: '稀釋藍灰色', dilute_carrier: '隱性稀釋基因',
+    chocolate_expression: '巧克力色表現', chocolate_carrier: '隱性巧克力基因', silver_inhibitor_expression: '銀色抑制（漸層／煙燻）',
+    golden_shaded_expression: '暖金漸層', white_spotting_expression: '白斑基因', long_coat_expression: '長毛（l/l）',
+    long_coat_carrier: '隱性長毛基因', rare_male_calico_easter_egg: '罕見公三花彩蛋', rare_male_tortoiseshell_easter_egg: '罕見公玳瑁彩蛋'
+  };
+  var state = { parents: [], father: null, mother: null, pending: null, selected: {} };
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = String(text);
+    return e;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function safeHex(hex, fallback) { return typeof hex === 'string' && HEX.test(hex) ? hex : fallback; }
+  function showError(message) { $('litter-error').textContent = message || ''; }
+  function request(method, url, body) {
+    var init = { method: method };
+    if (body !== undefined) { init.headers = { 'content-type': 'application/json' }; init.body = JSON.stringify(body); }
+    return fetch(url, init).then(function (r) { return r.json(); });
+  }
+
+  // ---------------- 7 圖層 SVG 向量貓咪（純呈現） ----------------
+  function svg(tag, attrs, parent) {
+    var e = document.createElementNS(SVG_NS, tag);
+    Object.keys(attrs).forEach(function (k) { e.setAttribute(k, String(attrs[k])); });
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function renderCat(look, size) {
+    var L = look.layers;
+    var primary = safeHex(look.primaryHex, '#CCCCCC');
+    var secondary = look.secondaryHex ? safeHex(look.secondaryHex, null) : null;
+    var root = svg('svg', { viewBox: '0 0 200 200', width: size, height: size, role: 'img' });
+    var bodyR = { normal: [48, 36], chubby: [58, 42], short_legs: [50, 34], large_fluffy: [56, 42], giant_fluffy: [64, 46] }[L.body] || [48, 36];
+    var legH = L.body === 'short_legs' ? 8 : 20;
+    var bodyY = 132;
+    var pointColor = (L.coatPattern === 'colorpoint' || L.coatPattern === 'bicolor_tuxedo') && secondary ? secondary : null;
+    var patchColor = (L.coatPattern === 'calico' || L.coatPattern === 'tortoiseshell') && secondary ? secondary : null;
+    var base = L.coatPattern === 'calico' ? '#FAFAF7' : primary;
+    // 尾巴
+    var tailColor = pointColor || primary;
+    if (L.tail === 'short_bobtail') svg('circle', { cx: 100 + bodyR[0], cy: bodyY - 8, r: 9, fill: tailColor }, root);
+    else if (L.tail === 'kinked_kirin') svg('path', { d: 'M' + (96 + bodyR[0]) + ' ' + bodyY + ' l18 -14 l-8 -12 l16 -10', stroke: tailColor, 'stroke-width': 9, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, root);
+    else svg('path', { d: 'M' + (96 + bodyR[0]) + ' ' + bodyY + ' q34 -10 26 -58', stroke: tailColor, 'stroke-width': L.tail === 'fluffy_plume' ? 18 : 9, fill: 'none', 'stroke-linecap': 'round' }, root);
+    // 腳與肉球
+    [-30, -12, 12, 30].forEach(function (dx) {
+      var legColor = pointColor && L.coatPattern === 'colorpoint' ? pointColor : base;
+      svg('rect', { x: 100 + dx - 6, y: bodyY + bodyR[1] - 10, width: 12, height: legH + 10, rx: 5, fill: legColor }, root);
+      svg('ellipse', { cx: 100 + dx, cy: bodyY + bodyR[1] + legH, rx: 5, ry: 2.5, fill: safeHex(look.pawHex, '#F2A7B5') }, root);
+      if (look.pawSecondaryHex && HEX.test(look.pawSecondaryHex)) svg('circle', { cx: 100 + dx + 3, cy: bodyY + bodyR[1] + legH, r: 1.6, fill: look.pawSecondaryHex }, root);
+    });
+    // 身體
+    svg('ellipse', { cx: 100, cy: bodyY, rx: bodyR[0], ry: bodyR[1], fill: base }, root);
+    if (patchColor) {
+      if (L.coatPattern === 'calico') svg('ellipse', { cx: 82, cy: bodyY - 10, rx: 20, ry: 14, fill: primary }, root);
+      svg('ellipse', { cx: 116, cy: bodyY + 4, rx: 18, ry: 12, fill: patchColor }, root);
+      if (L.coatPattern === 'tortoiseshell') svg('ellipse', { cx: 84, cy: bodyY + 10, rx: 12, ry: 9, fill: patchColor }, root);
+    }
+    if (L.coatPattern === 'tabby_mackerel') {
+      [-24, -8, 8, 24].forEach(function (dx) { svg('path', { d: 'M' + (100 + dx) + ' ' + (bodyY - bodyR[1] + 4) + ' q4 14 0 26', stroke: '#000', 'stroke-opacity': 0.22, 'stroke-width': 4, fill: 'none' }, root); });
+    }
+    if (L.coatPattern === 'bicolor_tuxedo') svg('ellipse', { cx: 100, cy: bodyY + 8, rx: bodyR[0] * 0.55, ry: bodyR[1] * 0.7, fill: '#FFFFFF' }, root);
+    if (L.coatPattern === 'starry_rare') {
+      [[80, 124], [112, 118], [96, 142], [124, 136], [70, 140]].forEach(function (p) { svg('circle', { cx: p[0], cy: p[1], r: 2.4, fill: '#FFF8C8' }, root); });
+    }
+    // 耳朵
+    var earColor = pointColor || (patchColor || primary);
+    var ears = {
+      pointed_medium: ['M64 62 L72 26 L90 50 Z', 'M136 62 L128 26 L110 50 Z'],
+      small_round: ['M68 58 Q72 36 88 48 Z', 'M132 58 Q128 36 112 48 Z'],
+      tufted_large: ['M60 64 L68 14 L92 48 Z', 'M140 64 L132 14 L108 48 Z'],
+      folded_tip: ['M66 52 Q74 40 90 46 Q80 52 70 56 Z', 'M134 52 Q126 40 110 46 Q120 52 130 56 Z']
+    }[L.ears] || [];
+    ears.forEach(function (d) { svg('path', { d: d, fill: earColor }, root); });
+    if (L.ears === 'tufted_large') { svg('line', { x1: 68, y1: 14, x2: 66, y2: 6, stroke: earColor, 'stroke-width': 2 }, root); svg('line', { x1: 132, y1: 14, x2: 134, y2: 6, stroke: earColor, 'stroke-width': 2 }, root); }
+    // 頭
+    var head = { standard_round: [38, 34], chubby_round: [44, 36], flat_face: [42, 32], square_muzzle: [40, 36] }[L.head] || [38, 34];
+    var headColor = L.coatPattern === 'calico' ? '#FAFAF7' : primary;
+    if (L.head === 'square_muzzle') svg('rect', { x: 100 - head[0], y: 78 - head[1], width: head[0] * 2, height: head[1] * 2, rx: 22, fill: headColor }, root);
+    else svg('ellipse', { cx: 100, cy: 78, rx: head[0], ry: head[1], fill: headColor }, root);
+    if (patchColor) svg('ellipse', { cx: 84, cy: 66, rx: 14, ry: 10, fill: L.coatPattern === 'calico' ? primary : patchColor }, root);
+    if (pointColor) svg('ellipse', { cx: 100, cy: 88, rx: head[0] * 0.55, ry: head[1] * 0.5, fill: pointColor, 'fill-opacity': L.coatPattern === 'colorpoint' ? 0.9 : 0.55 }, root);
+    if (L.coatPattern === 'bicolor_tuxedo') svg('ellipse', { cx: 100, cy: 96, rx: 14, ry: 10, fill: '#FFFFFF' }, root);
+    if (L.coatPattern === 'tabby_mackerel') [-10, 0, 10].forEach(function (dx) { svg('line', { x1: 100 + dx, y1: 48, x2: 100 + dx, y2: 60, stroke: '#000', 'stroke-opacity': 0.22, 'stroke-width': 3 }, root); });
+    // 眼睛
+    var eyeShape = { almond: [8, 5], big_round: [9, 9], droopy_cute: [8, 7] }[L.eyes] || [8, 5];
+    [[84, 'left'], [116, 'right']].forEach(function (p) {
+      var color = L.pupilColor === 'heterochromia_blue_gold' ? (p[1] === 'left' ? PUPIL_HEX.sapphire : PUPIL_HEX.amber) : (PUPIL_HEX[L.pupilColor] || '#888888');
+      var eye = svg('ellipse', { cx: p[0], cy: L.eyes === 'droopy_cute' ? 80 : 76, rx: eyeShape[0], ry: eyeShape[1], fill: color, stroke: '#2B2B2B', 'stroke-width': 1.2 }, root);
+      if (L.eyes === 'droopy_cute') eye.setAttribute('transform', 'rotate(' + (p[1] === 'left' ? 12 : -12) + ' ' + p[0] + ' 80)');
+      svg('ellipse', { cx: p[0], cy: L.eyes === 'droopy_cute' ? 80 : 76, rx: 2, ry: eyeShape[1] * 0.8, fill: '#1A1A1A' }, root);
+    });
+    // 鼻頭
+    svg('path', { d: 'M94 90 L106 90 L100 97 Z', fill: safeHex(look.noseHex, '#E89993') }, root);
+    return root;
+  }
+
+  function lookOfParent(p) {
+    var layers = {}; Object.keys(p.appearanceLayers).forEach(function (k) { layers[k] = p.appearanceLayers[k]; });
+    layers.coatPattern = p.phenotypeCoatPattern;
+    return { layers: layers, primaryHex: p.colors.primaryHex, secondaryHex: p.colors.secondaryHex, noseHex: p.noseColor.hex, pawHex: p.pawPadColor.hex, pawSecondaryHex: p.pawPadColor.secondaryHex };
+  }
+  function lookOfKitten(k) {
+    var a = k.genetics.appearance;
+    return { layers: a, primaryHex: a.colorParams.primaryHex, secondaryHex: a.colorParams.secondaryHex, noseHex: k.genetics.noseColor.hex, pawHex: k.genetics.pawPadColor.hex, pawSecondaryHex: k.genetics.pawPadColor.secondaryHex };
+  }
+  function tagList(tags) {
+    var wrap = el('div', 'tags');
+    tags.forEach(function (t) { wrap.appendChild(el('span', 'badge gene', TAG_LABEL[t] || t)); });
+    return wrap;
+  }
+  function featureDot(label, color) {
+    var row = el('span', 'dot-row');
+    var dot = el('span', 'dot');
+    dot.style.backgroundColor = safeHex(color.hex, '#CCCCCC');
+    row.appendChild(dot);
+    if (color.secondaryHex && HEX.test(color.secondaryHex)) { var d2 = el('span', 'dot'); d2.style.backgroundColor = color.secondaryHex; row.appendChild(d2); }
+    row.appendChild(el('span', 'meta', label + ' ' + color.id));
+    return row;
+  }
+
+  // ---------------- 父母選擇（皮克敏式換色） ----------------
+  function renderPicker(role) {
+    var gender = role === 'father' ? 'male' : 'female';
+    var breedSelect = $(role + '-breed');
+    var balls = $(role + '-balls');
+    clear(balls);
+    state.parents.filter(function (p) { return p.gender === gender && p.breedId === breedSelect.value; }).forEach(function (p) {
+      var b = el('button', 'ball' + (state[role] && state[role].parentId === p.parentId ? ' active' : ''));
+      b.title = p.name;
+      b.style.background = 'linear-gradient(135deg,' + safeHex(p.colors.primaryHex, '#CCCCCC') + ' 55%,' + safeHex(p.colors.secondaryHex || p.colors.primaryHex, '#CCCCCC') + ' 55%)';
+      b.appendChild(el('span', 'ball-name', p.name));
+      b.addEventListener('click', function () { state[role] = p; renderPicker(role); renderParent(role); updatePreview(); });
+      balls.appendChild(b);
+    });
+  }
+  function renderParent(role) {
+    var out = $(role + '-preview');
+    clear(out);
+    var p = state[role];
+    if (!p) { out.appendChild(el('div', 'placeholder', '請點選毛色球')); return; }
+    out.appendChild(renderCat(lookOfParent(p), 170));
+    out.appendChild(el('div', 'parent-name', (role === 'father' ? '爸爸 ♂ ' : '媽媽 ♀ ') + p.name + '（' + p.breedDisplayName + '）'));
+    out.appendChild(el('div', 'meta', (FAMILY_LABEL[p.coatColorFamily] || p.coatColorFamily) + '・' + (p.coatLength === 'long' ? '長毛' : '短毛')));
+    out.appendChild(el('div', 'meta', '🧬 隱性基因線索：'));
+    out.appendChild(tagList(p.geneticsSummaryTags));
+  }
+  function setupBreedSelect(role) {
+    var gender = role === 'father' ? 'male' : 'female';
+    var select = $(role + '-breed');
+    clear(select);
+    var seen = {};
+    state.parents.forEach(function (p) {
+      if (p.gender !== gender || seen[p.breedId]) return;
+      seen[p.breedId] = true;
+      var opt = el('option', null, p.breedDisplayName);
+      opt.value = p.breedId;
+      select.appendChild(opt);
+    });
+    select.addEventListener('change', function () { renderPicker(role); });
+    var first = state.parents.filter(function (p) { return p.gender === gender && p.breedId === select.value; })[0];
+    state[role] = first || null;
+    renderPicker(role);
+    renderParent(role);
+  }
+
+  function updatePreview() {
+    var out = $('pairing-preview');
+    if (!state.father || !state.mother) { out.textContent = ''; return; }
+    request('POST', '/api/pairing/preview', { fatherParentId: state.father.parentId, motherParentId: state.mother.parentId }).then(function (d) {
+      if (!d.ok) { out.textContent = d.code + '：' + d.message; return; }
+      var p = d.probability;
+      out.textContent = p.sameFamily
+        ? '延續爸媽毛色：' + p.likeBothPct + '% ｜ 驚喜新色：' + p.surprisePct + '%'
+        : '像爸爸色：' + p.likeFatherPct + '% ｜ 像媽媽色：' + p.likeMotherPct + '% ｜ 驚喜新色：' + p.surprisePct + '%';
+    }).catch(function (e) { out.textContent = String(e); });
+  }
+
+  // ---------------- 一胎 3～5 隻 ----------------
+  function renderSession(d) {
+    var s = d.dailyLitter;
+    $('litter-quota').textContent = '今日免費繁育：' + s.littersGeneratedToday + ' / ' + s.limit + ' 胎（剩餘 ' + s.remainingLitters + ' 胎）' +
+      (s.rollbackDetected ? '　⚠ 偵測到時鐘回撥' : '') + '　｜　帳號名額：已擁有 ' + d.slotPolicy.ownedPetCount + ' / ' + d.slotPolicy.totalAllowedPets;
+    state.pending = d.activePendingLitter;
+    renderLitter();
+  }
+  function renderLitter() {
+    var out = $('litter-result');
+    clear(out);
+    state.selected = {};
+    var litter = state.pending;
+    if (!litter) { out.appendChild(el('div', 'placeholder', '選好爸媽後按「生一胎（3～5 隻）」。')); return; }
+    out.appendChild(el('div', 'meta', '本胎種子：' + litter.litterSeed + '　共 ' + litter.litterSize + ' 隻'));
+    var grid = el('div', 'kittens');
+    litter.kittens.forEach(function (k) {
+      var g = k.genetics;
+      var card = el('label', 'kitten');
+      if (g.easterEggs && g.easterEggs.length > 0) {
+        card.appendChild(el('div', 'egg', g.easterEggs.indexOf('rare_male_calico') >= 0 ? '🎉 恭喜！罕見招財公三花（XXY）誕生！' : '🎉 恭喜！罕見公玳瑁（XXY）誕生！'));
+      }
+      card.appendChild(renderCat(lookOfKitten(k), 140));
+      var check = el('input');
+      check.type = 'checkbox';
+      check.addEventListener('change', function () { state.selected[k.kittenId] = check.checked; });
+      var head = el('div', 'kitten-head');
+      head.appendChild(check);
+      head.appendChild(el('span', null, '#' + (k.kittenIndex + 1) + ' ' + (GENDER_LABEL[g.gender] || g.gender) + '・' + (g.coatLength === 'long' ? '長毛' : '短毛') + '・瞳色 ' + g.appearance.pupilColor));
+      card.appendChild(head);
+      card.appendChild(featureDot('鼻頭', g.noseColor));
+      card.appendChild(featureDot('肉球', g.pawPadColor));
+      card.appendChild(tagList(k.geneticsSummaryTags));
+      if (k.hasHiddenQuirks) card.appendChild(el('div', 'quirk-hint', '✨ 似乎藏著隱藏小怪癖'));
+      grid.appendChild(card);
+    });
+    out.appendChild(grid);
+  }
+  function loadSession() {
+    return request('GET', '/api/litter/state').then(function (d) { if (d.ok) renderSession(d); else showError(d.code + '：' + d.message); });
+  }
+  function generate(abandon) {
+    showError('');
+    if (!state.father || !state.mother) { showError('請先選擇爸爸與媽媽。'); return; }
+    var body = { fatherParentId: state.father.parentId, motherParentId: state.mother.parentId, unlimited: $('litter-unlimited').checked };
+    if (abandon) body.abandonCurrentLitter = true;
+    request('POST', '/api/litter/generate', body).then(function (d) {
+      if (d.ok) { renderSession(d); return; }
+      if (d.dailyLitter) renderSession(d);
+      if (d.code === 'PENDING_LITTER_EXISTS') {
+        if (window.confirm('此胎貓咪將由其他玩家領養，確定要放棄這一胎嗎？')) generate(true);
+        return;
+      }
+      if (d.code === 'DAILY_LITTER_LIMIT_REACHED') { showError('今日 3 胎免費繁育已用完，第 3 胎小貓仍可直接領養。'); return; }
+      showError(d.code + '：' + d.message);
+    }).catch(function (e) { showError(String(e)); });
+  }
+  function adopt() {
+    showError('');
+    if (!state.pending) { showError('目前沒有可領養的一胎。'); return; }
+    var ids = state.pending.kittens.filter(function (k) { return state.selected[k.kittenId]; }).map(function (k) { return k.kittenId; });
+    if (ids.length === 0) { showError('請勾選要領養的小貓。'); return; }
+    if (ids.length < state.pending.kittens.length && !window.confirm('若此次放棄多領養，其餘兄弟姊妹將被其他玩家領養')) return;
+    request('POST', '/api/litter/adopt', { kittenIds: ids }).then(function (d) {
+      if (d.dailyLitter) renderSession(d);
+      if (!d.ok) { showError(d.code === 'ADOPTION_SLOT_LIMIT_REACHED' ? '帳號免費領養名額已滿。' : d.code + '：' + d.message); return; }
+      var out = $('adopt-result');
+      clear(out);
+      d.adoptedKittens.forEach(function (k) {
+        out.appendChild(el('div', 'meta', '已領養：' + k.genetics.seed + '（領養後揭露小怪癖：' + (k.quirks.length ? k.quirks.join('、') : '無') + '）'));
+      });
+    }).catch(function (e) { showError(String(e)); });
+  }
+
+  $('litter-generate-btn').addEventListener('click', function () { generate(false); });
+  $('litter-adopt-btn').addEventListener('click', adopt);
+  $('litter-reset-btn').addEventListener('click', function () {
+    request('POST', '/api/litter/reset', {}).then(function (d) { if (d.ok) { clear($('adopt-result')); renderSession(d); } });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('button[data-subtab]'), function (btn) {
+    btn.addEventListener('click', function () {
+      Array.prototype.forEach.call(document.querySelectorAll('button[data-subtab]'), function (b) { b.classList.remove('active'); });
+      Array.prototype.forEach.call(document.querySelectorAll('div.subtab'), function (s) { s.classList.remove('active'); });
+      btn.classList.add('active');
+      $(btn.getAttribute('data-subtab')).classList.add('active');
+    });
+  });
+
+  request('GET', '/api/preset-parents').then(function (d) {
+    if (!d.ok) { showError(d.code + '：' + d.message); return; }
+    state.parents = d.parents;
+    setupBreedSelect('father');
+    setupBreedSelect('mother');
+    updatePreview();
+    return loadSession();
+  }).catch(function (e) { showError(String(e)); });
+})();
+`;
+
 /** TC-02 6 組必測配對快捷按鈕（僅預填父母品種，不含任何規則）。 */
 const QUICK_PAIRS: readonly (readonly [string, string, string])[] = [
   ['munchkin', 'maine_coon', '曼赤肯 × 緬因'],
@@ -313,6 +632,42 @@ export function renderDashboardPage(info: DashboardPageInfo): string {
 </nav>
 <main>
   <section id="tab-genetics" class="tab active">
+    <div class="subnav">
+      <button class="active" data-subtab="sub-litter">皮克敏式選爸媽 → 一胎 3～5 隻領養</button>
+      <button data-subtab="sub-breed">品種級 1,000 隻分布驗證</button>
+    </div>
+    <div id="sub-litter" class="subtab active">
+    <div class="card">
+      <h2>選爸爸 ♂ 與媽媽 ♀（點毛色球即時換色）</h2>
+      <div class="parents">
+        <div class="parent-card">
+          <label>爸爸品種<select id="father-breed"></select></label>
+          <div class="balls" id="father-balls"></div>
+          <div id="father-preview"></div>
+        </div>
+        <div class="parent-card">
+          <label>媽媽品種<select id="mother-breed"></select></label>
+          <div class="balls" id="mother-balls"></div>
+          <div id="mother-preview"></div>
+        </div>
+      </div>
+      <div class="pairing" id="pairing-preview"></div>
+    </div>
+    <div class="card">
+      <h2>生一胎（3～5 隻）與領養</h2>
+      <div class="meta" id="litter-quota">載入中…</div>
+      <div class="row" style="margin-top:8px">
+        <button class="action" id="litter-generate-btn">生一胎（3～5 隻）</button>
+        <button class="action" id="litter-adopt-btn">領養勾選的小貓</button>
+        <label style="flex-direction:row;align-items:center"><input id="litter-unlimited" type="checkbox" style="min-width:auto">測試無上限開關</label>
+        <button class="ghost" id="litter-reset-btn">重置 Sandbox 領養工作階段</button>
+      </div>
+      <div class="error" id="litter-error"></div>
+      <div id="litter-result"></div>
+      <div id="adopt-result"></div>
+    </div>
+    </div>
+    <div id="sub-breed" class="subtab">
     <div class="card">
       <h2>領養盲盒</h2>
       <div class="row">
@@ -337,6 +692,7 @@ export function renderDashboardPage(info: DashboardPageInfo): string {
       <div class="error" id="sim-error"></div>
       <div id="sim-result" class="placeholder">按「一鍵抽 1,000 隻」或 TC-02 快捷配對。</div>
     </div>
+    </div>
   </section>
   <section id="tab-status" class="tab">
     <div class="card">
@@ -348,6 +704,7 @@ export function renderDashboardPage(info: DashboardPageInfo): string {
   </section>
 </main>
 <script>${SCRIPT}</script>
+<script>${LITTER_SCRIPT}</script>
 </body>
 </html>`;
 }

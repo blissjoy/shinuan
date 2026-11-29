@@ -11,7 +11,7 @@ if (process.argv.includes('--once')) {
   console.log(renderStatusPage());
 } else {
   const contentDir = fileURLToPath(new URL('../../../content', import.meta.url));
-  const loaded = await loadGameConfig({ contentDir, allowFallback: true });
+  const loaded = await loadGameConfig({ contentDir, allowFallback: true, includePresetParents: true });
   if (!loaded.ok) {
     console.error('shinuan local-sandbox: config failed validation and no fallback is available.');
     for (const e of loaded.errors) console.error(`  - ${e.file} ${e.path} [${e.code}] ${e.message}`);

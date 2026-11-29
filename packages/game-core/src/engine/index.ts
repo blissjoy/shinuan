@@ -6,3 +6,8 @@ export * from './prng';
 export * from './color-params';
 export * from './appearance-compatibility';
 export * from './genetics-engine';
+// S1-04 個體父母模式真實遺傳、配對毛色預覽、一胎 3～5 隻與 R1／帳號名額
+export * from './coat-phenotype';
+export * from './pairing-preview';
+export * from './individual-genetics';
+export * from './adoption-session';

@@ -1,8 +1,10 @@
 /**
- * 本機 Sandbox HTTP 路由（S1-03 設計 §4.6）。
+ * 本機 Sandbox HTTP 路由（S1-03 設計 §4.6；S1-04 設計 §5）。
  *
  * - `GET /`、`GET /api/status`、`GET /api/breeds`、`POST /api/genetics/roll`、`POST /api/genetics/simulate`
- * - 所有基因生成一律呼叫 `@shinuan/game-core` GeneticsEngine；本檔只做輸入驗證、轉發與計數彙整。
+ * - S1-04：`GET /api/preset-parents`、`POST /api/pairing/preview`、`GET /api/litter/state`、
+ *   `POST /api/litter/generate`、`POST /api/litter/adopt`、`POST /api/litter/reset`
+ * - 所有基因生成、配對機率、R1 每日上限與帳號名額判定一律呼叫 `@shinuan/game-core`；本檔只做輸入驗證、轉發與計數彙整。
  * - 請求體上限 16 KB；非法輸入統一 HTTP 400 `{ ok: false, code, message }`；未知路徑 404；不支援之 Method 405。
  * - 請求欄位一律只讀 JSON 自身屬性，原型鏈繼承值視為缺漏（PR #53 Review B-01）。
  * - 本機邊界（PR #53 Review NB-01）：Host 須為 loopback（127.0.0.1／localhost／[::1]），否則 403 `INVALID_HOST`；
@@ -15,8 +17,14 @@ import {
   APPEARANCE_LAYER_NAMES,
   BREED_IDS,
   RARE_MUTATION_TRAITS,
+  type AccountMeta,
+  type AdoptionLitter,
   type AppearanceLayerName,
   type BreedId,
+  type DailyLimits,
+  type PetGender,
+  type PresetParentCat,
+  type PresetParentsConfig,
   type ValidatedGameConfig,
 } from '@shinuan/contracts';
 import {
@@ -24,6 +32,18 @@ import {
   GeneticsEngine,
   GeneticsError,
   PRNG_ALGORITHM_VERSION,
+  calculateAdoptionSlotPolicy,
+  calculatePairingPreviewProbability,
+  confirmLitterAdoption,
+  createInitialDailyLimits,
+  ensureAccountMeta,
+  getDailyLitterStatus,
+  requestDailyLitter,
+  resolveCoatColorFamily,
+  resolveCoatLength,
+  resolveCoatPhenotype,
+  resolveGeneticsSummaryTags,
+  resolveNoseAndPawPadColors,
   type GeneticsGenerationResult,
 } from '@shinuan/game-core';
 import { renderDashboardPage } from './page';
@@ -40,6 +60,7 @@ export const SIMULATE_MAX_COUNT = 5000;
 export const SIMULATE_DEFAULT_SEED_PREFIX = 'seed_';
 export const MAX_SEED_LENGTH = 256;
 export const MAX_SEED_PREFIX_LENGTH = 64;
+export const MAX_ADOPT_KITTEN_IDS = 5;
 
 export type ConfigSource = 'content' | 'fallback';
 
@@ -50,6 +71,15 @@ export interface SandboxHandlerOptions {
   readonly now?: () => number;
   /** 未預期錯誤之本機 log 輸出（預設 console.error；測試可注入）。 */
   readonly logError?: (message: string, error: unknown) => void;
+  /** 本地時區偏移（分鐘，台北 UTC+8 = 480；僅 Sandbox 使用；預設取主機時區，測試可注入）。 */
+  readonly timezoneOffsetMinutes?: () => number;
+}
+
+/** Sandbox 記憶體內之領養工作階段（對應存檔 dailyLimits／activePendingLitter／accountMeta）。 */
+interface SandboxAdoptionSession {
+  readonly dailyLimits: DailyLimits;
+  readonly activePendingLitter: AdoptionLitter | null;
+  readonly accountMeta: AccountMeta;
 }
 
 export type SandboxHandler = (req: IncomingMessage, res: ServerResponse) => void;
@@ -157,6 +187,12 @@ async function readJsonObject(req: IncomingMessage): Promise<Readonly<Record<str
   return snapshot;
 }
 
+function optionalBoolean(value: unknown, field: string): boolean {
+  if (value === undefined) return false;
+  if (typeof value !== 'boolean') throw new HttpError(400, 'INVALID_FIELD', `${field} must be a boolean.`);
+  return value;
+}
+
 function requireBreed(value: unknown, field: string): BreedId {
   if (typeof value !== 'string' || !(BREED_IDS as readonly string[]).includes(value)) {
     throw new HttpError(400, 'INVALID_BREED', `${field} must be one of ${BREED_IDS.join(', ')}.`);
@@ -180,9 +216,74 @@ function annotate(result: GeneticsGenerationResult): {
 export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHandler {
   const { config, configSource } = options;
   const now = options.now ?? (() => Date.now());
+  const timezoneOffsetMinutes = options.timezoneOffsetMinutes ?? (() => -new Date().getTimezoneOffset());
   const logError = options.logError ?? ((message: string, error: unknown) => console.error(message, error));
   const engine = new GeneticsEngine(config);
   let seedSequence = 0;
+  let litterSeedSequence = 0;
+  // 延遲初始化：首次呼叫領養路由時才讀取注入時鐘
+  let session: SandboxAdoptionSession | null = null;
+
+  const requirePresetParents = (): PresetParentsConfig => {
+    const presets = config.presetParents;
+    if (presets === undefined) {
+      throw new HttpError(503, 'PRESET_PARENTS_UNAVAILABLE', 'preset-parents.v1.json is not loaded.');
+    }
+    return presets;
+  };
+
+  const requireParent = (value: unknown, field: string, gender: PetGender): PresetParentCat => {
+    const presets = requirePresetParents();
+    if (typeof value !== 'string' || value.length === 0) {
+      throw new HttpError(400, 'INVALID_PARENT_ID', `${field} must be a non-empty string.`);
+    }
+    const parent = presets.parents.find((p) => p.parentId === value);
+    if (parent === undefined) throw new HttpError(400, 'INVALID_PARENT_ID', `${field} does not match any preset parent.`);
+    if (parent.gender !== gender) throw new HttpError(400, 'INVALID_PARENT_GENDER', `${field} must reference a ${gender} parent.`);
+    return parent;
+  };
+
+  const getSession = (): SandboxAdoptionSession => {
+    if (session === null) {
+      session = {
+        dailyLimits: createInitialDailyLimits(now(), timezoneOffsetMinutes()),
+        activePendingLitter: null,
+        accountMeta: ensureAccountMeta({}),
+      };
+    }
+    return session;
+  };
+
+  const sessionBody = (current: SandboxAdoptionSession) => ({
+    dailyLitter: getDailyLitterStatus(current, now(), timezoneOffsetMinutes()),
+    activePendingLitter: current.activePendingLitter,
+    accountMeta: current.accountMeta,
+    slotPolicy: calculateAdoptionSlotPolicy(current.accountMeta),
+  });
+
+  /** 父母顯示資料：外觀圖層取自設定檔，毛色／鼻頭／肉球／標籤全部由 game-core 自基因型推導。 */
+  const describeParent = (parent: PresetParentCat) => {
+    const phenotype = resolveCoatPhenotype(parent.coatGenotype);
+    const breed = config.breeds.breeds.find((b) => b.id === parent.breedId);
+    return {
+      parentId: parent.parentId,
+      name: parent.name,
+      breedId: parent.breedId,
+      breedDisplayName: breed?.displayName ?? parent.breedId,
+      gender: parent.gender,
+      sourceType: parent.sourceType,
+      portraitAssetId: parent.portraitAssetId ?? null,
+      appearanceLayers: parent.appearanceLayers,
+      coatGenotype: parent.coatGenotype,
+      coatLength: resolveCoatLength(parent.coatGenotype),
+      coatColorKey: phenotype.coatColorKey,
+      coatColorFamily: resolveCoatColorFamily(parent.coatGenotype),
+      phenotypeCoatPattern: phenotype.coatPattern,
+      colors: { primaryHex: phenotype.primaryHex, secondaryHex: phenotype.secondaryHex },
+      ...resolveNoseAndPawPadColors(parent.coatGenotype),
+      geneticsSummaryTags: resolveGeneticsSummaryTags(parent.coatGenotype),
+    };
+  };
 
   const versions = {
     prngAlgorithmVersion: PRNG_ALGORITHM_VERSION,
@@ -193,13 +294,14 @@ export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHan
   const statusBody = () => ({
     ok: true,
     name: DEFAULT_STATUS.name,
-    phase: 'Phase A / S1-03',
+    phase: 'Phase A / S1-04',
     healthy: true,
     configSource,
     prdVersion: PRD_VERSION,
     versions,
     breedCount: config.breeds.breeds.length,
     foodCount: config.foodCatalog.items.length,
+    presetParentCount: config.presetParents?.parents.length ?? 0,
   });
 
   const routes: Record<string, { readonly method: 'GET' | 'POST'; readonly handle: (req: IncomingMessage, res: ServerResponse) => Promise<void> }> = {
@@ -270,6 +372,120 @@ export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHan
           compatibility: config.appearanceCompatibility,
         });
         sendJson(res, 200, { ok: true, ...summary });
+      },
+    },
+    '/api/preset-parents': {
+      method: 'GET',
+      handle: async (_req, res) => {
+        const presets = requirePresetParents();
+        sendJson(res, 200, { ok: true, version: presets.version, parents: presets.parents.map(describeParent) });
+      },
+    },
+    '/api/pairing/preview': {
+      method: 'POST',
+      handle: async (req, res) => {
+        const body = await readJsonObject(req);
+        const father = requireParent(ownField(body, 'fatherParentId'), 'fatherParentId', 'male');
+        const mother = requireParent(ownField(body, 'motherParentId'), 'motherParentId', 'female');
+        sendJson(res, 200, {
+          ok: true,
+          fatherParentId: father.parentId,
+          motherParentId: mother.parentId,
+          fatherFamily: resolveCoatColorFamily(father.coatGenotype),
+          motherFamily: resolveCoatColorFamily(mother.coatGenotype),
+          probability: calculatePairingPreviewProbability(father, mother),
+        });
+      },
+    },
+    '/api/litter/state': {
+      method: 'GET',
+      handle: async (_req, res) => {
+        requirePresetParents();
+        sendJson(res, 200, { ok: true, ...sessionBody(getSession()) });
+      },
+    },
+    '/api/litter/generate': {
+      method: 'POST',
+      handle: async (req, res) => {
+        const body = await readJsonObject(req);
+        const father = requireParent(ownField(body, 'fatherParentId'), 'fatherParentId', 'male');
+        const mother = requireParent(ownField(body, 'motherParentId'), 'motherParentId', 'female');
+        const abandonCurrentLitter = optionalBoolean(ownField(body, 'abandonCurrentLitter'), 'abandonCurrentLitter');
+        const unlimited = optionalBoolean(ownField(body, 'unlimited'), 'unlimited');
+        const rawSeed = ownField(body, 'litterSeed');
+        let litterSeed: string;
+        if (rawSeed === undefined || rawSeed === null || (typeof rawSeed === 'string' && rawSeed.trim() === '')) {
+          litterSeed = `litter-${now()}-${litterSeedSequence + 1}`;
+        } else if (typeof rawSeed === 'string' && rawSeed.length <= MAX_SEED_LENGTH) {
+          litterSeed = rawSeed;
+        } else {
+          throw new HttpError(400, 'INVALID_SEED', `litterSeed must be a string of at most ${MAX_SEED_LENGTH} characters.`);
+        }
+        const current = getSession();
+        // 測試無上限開關（僅 Sandbox）：繁育前將記憶體內當日胎數歸零，其餘規則仍完全由 game-core 判定
+        const input: SandboxAdoptionSession = unlimited
+          ? { ...current, dailyLimits: { ...current.dailyLimits, littersGeneratedToday: 0 } }
+          : current;
+        const result = requestDailyLitter(config, input, {
+          father,
+          mother,
+          litterSeed,
+          nowTimestamp: now(),
+          timezoneOffsetMinutes: timezoneOffsetMinutes(),
+          abandonCurrentLitter,
+        });
+        if (!result.ok) {
+          sendJson(res, 409, { ok: false, code: result.reason, message: `Litter request rejected: ${result.reason}.`, ...sessionBody(current) });
+          return;
+        }
+        if (rawSeed === undefined || rawSeed === null || (typeof rawSeed === 'string' && rawSeed.trim() === '')) {
+          litterSeedSequence += 1;
+        }
+        session = result.state;
+        sendJson(res, 200, { ok: true, reused: result.reused, litter: result.litter, ...sessionBody(result.state) });
+      },
+    },
+    '/api/litter/adopt': {
+      method: 'POST',
+      handle: async (req, res) => {
+        const body = await readJsonObject(req);
+        const presets = requirePresetParents();
+        const rawIds = ownField(body, 'kittenIds');
+        if (
+          !Array.isArray(rawIds) ||
+          rawIds.length === 0 ||
+          rawIds.length > MAX_ADOPT_KITTEN_IDS ||
+          !rawIds.every((id) => typeof id === 'string' && id.length > 0 && id.length <= MAX_SEED_LENGTH + 16)
+        ) {
+          throw new HttpError(400, 'INVALID_KITTEN_IDS', `kittenIds must be 1..${MAX_ADOPT_KITTEN_IDS} non-empty strings.`);
+        }
+        const current = getSession();
+        const result = confirmLitterAdoption(config, current, { kittenIds: rawIds as string[], presetParents: presets.parents });
+        if (!result.ok) {
+          sendJson(res, 409, { ok: false, code: result.reason, message: `Adoption rejected: ${result.reason}.`, ...sessionBody(current) });
+          return;
+        }
+        const next: SandboxAdoptionSession = {
+          dailyLimits: result.state.dailyLimits,
+          activePendingLitter: null,
+          accountMeta: result.state.accountMeta ?? current.accountMeta,
+        };
+        session = next;
+        sendJson(res, 200, {
+          ok: true,
+          adoptedKittens: result.adoptedKittens,
+          unadoptedSiblingCount: result.unadoptedSiblingCount,
+          ...sessionBody(next),
+        });
+      },
+    },
+    '/api/litter/reset': {
+      method: 'POST',
+      handle: async (req, res) => {
+        await readJsonObject(req);
+        requirePresetParents();
+        session = null;
+        sendJson(res, 200, { ok: true, ...sessionBody(getSession()) });
       },
     },
   };
