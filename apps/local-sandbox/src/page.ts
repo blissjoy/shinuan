@@ -3,6 +3,7 @@
  *
  * 純呈現：前端 JS 只負責發送請求與繪製後端回傳結果，不含任何品種權重、相容規則、色碼插值、性格計算、
  * 孟德爾遺傳、配對機率、每日胎數或帳號名額判定（S1-04 7 圖層 SVG 僅依後端回傳之圖層 ID 與 HEX 繪圖）。
+ * S2-01 Tab 2 照護模擬器：需求衰退、日夜係數、跨日與時鐘回撥全部由後端 game-core 計算，前端只顯示後端回傳數值與日夜旗標。
  * 零外部框架、零 CDN 資源；動態資料一律以 textContent 寫入以防 XSS。
  */
 import { escapeHtml } from './status';
@@ -85,6 +86,12 @@ div.subtab.active { display:block; }
 .badge.gene { background:#e9f1e4; color:#2d4a22; }
 .dot-row { display:inline-flex; gap:4px; align-items:center; margin:2px 6px; }
 .dot { display:inline-block; width:12px; height:12px; border-radius:50%; border:1px solid var(--line); }
+#tab-care .care-sky { border-radius:10px; padding:16px; margin-bottom:16px; border:1px solid var(--line); background:#fff4d6; color:var(--ink); }
+#tab-care .care-sky.night { background:#1f2a44; color:#e8ecf7; }
+#tab-care .care-clock { font-size:28px; font-weight:600; font-family:Consolas,monospace; }
+#tab-care .care-bars .bar-row { grid-template-columns:120px 1fr 90px; }
+#tab-care .care-bars .bar { height:18px; }
+#tab-care .care-log { font-family:Consolas,monospace; font-size:12px; }
 `;
 
 /** 前端腳本：只發請求與繪製，零遊戲規則計算。 */
@@ -593,6 +600,72 @@ const LITTER_SCRIPT = `
 })();
 `;
 
+/** Tab 2 照護模擬器腳本：只發請求與繪製後端回傳結果，零遊戲規則計算。 */
+const CARE_SCRIPT = `
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var NEEDS = [['hunger', '飢餓 Hunger'], ['hydration', '水分 Hydration'], ['mood', '心情 Mood']];
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function showError(message) { $('care-error').textContent = message || ''; }
+  function request(method, url, body) {
+    var init = { method: method };
+    if (body !== undefined) { init.headers = { 'content-type': 'application/json' }; init.body = JSON.stringify(body); }
+    return fetch(url, init).then(function (r) { return r.json(); });
+  }
+  function bar(label, value) {
+    var row = el('div', 'bar-row');
+    row.appendChild(el('span', '', label));
+    var track = el('div', 'bar');
+    var fill = el('span');
+    var width = Math.max(0, Math.min(100, Number(value) || 0));
+    fill.style.width = width + '%';
+    track.appendChild(fill);
+    row.appendChild(track);
+    row.appendChild(el('span', '', Number(value).toFixed(4)));
+    return row;
+  }
+  function render(d) {
+    if (!d || !d.ok) { showError(d ? d.code + '：' + d.message : '回應錯誤'); return; }
+    showError('');
+    $('care-sky').className = 'care-sky' + (d.clock.isNight ? ' night' : '');
+    $('care-clock').textContent = d.clock.date + ' ' + d.clock.time;
+    $('care-period').textContent = (d.clock.isNight ? '夜間' : '日間') + '（periodFactor ' + d.clock.periodFactor + '）・時區偏移 ' + d.timezoneOffsetMinutes + ' 分鐘';
+    $('care-last-sim').textContent = '最後結算 lastSimulatedAt：' + d.pet.lastSimulatedLocal.date + ' ' + d.pet.lastSimulatedLocal.time +
+      (d.clockBehindLastSimulated ? '（虛擬時鐘落後於最後結算時間：時鐘回撥保護中）' : '');
+    var bars = $('care-bars');
+    clear(bars);
+    NEEDS.forEach(function (n) { bars.appendChild(bar(n[1], d.pet.needs[n[0]])); });
+    bars.appendChild(bar('健康 Health', d.pet.health));
+    $('care-meta').textContent = d.pet.name + '・ageInDays ' + d.pet.ageInDays + '・recoveryState ' + d.pet.recoveryState +
+      '・isCarePaused ' + d.pet.isCarePaused + '・上次子區段數 ' + d.lastSegmentCount;
+    var log = $('care-log');
+    clear(log);
+    if (d.lastEvents.length === 0) log.appendChild(el('div', 'placeholder', '（無事件）'));
+    d.lastEvents.forEach(function (e) { log.appendChild(el('div', '', JSON.stringify(e))); });
+  }
+  function onError(e) { showError(String(e)); }
+  Array.prototype.forEach.call(document.querySelectorAll('button[data-care-minutes]'), function (btn) {
+    btn.addEventListener('click', function () {
+      request('POST', '/api/care/advance', { minutes: Number(btn.getAttribute('data-care-minutes')) }).then(render).catch(onError);
+    });
+  });
+  $('care-rollback-btn').addEventListener('click', function () {
+    request('POST', '/api/care/rollback', { minutes: 60 }).then(render).catch(onError);
+  });
+  $('care-reset-btn').addEventListener('click', function () {
+    request('POST', '/api/care/reset', {}).then(render).catch(onError);
+  });
+  request('GET', '/api/care/state').then(render).catch(onError);
+})();
+`;
+
 /** TC-02 6 組必測配對快捷按鈕（僅預填父母品種，不含任何規則）。 */
 const QUICK_PAIRS: readonly (readonly [string, string, string])[] = [
   ['munchkin', 'maine_coon', '曼赤肯 × 緬因'],
@@ -625,7 +698,7 @@ export function renderDashboardPage(info: DashboardPageInfo): string {
 </header>
 <nav>
   <button class="active" data-tab="tab-genetics">Tab 1：領養盲盒與基因統計</button>
-  <button disabled title="S2-01 / S2-02">Tab 2：即時照護與時間模擬器</button>
+  <button data-tab="tab-care">Tab 2：即時照護與時間模擬器（基礎版）</button>
   <button disabled title="S3-01 / S3-02">Tab 3：原生廣告商店與存檔測試</button>
   <button disabled title="S4-01 / S4-03">Tab 4：行為互動與長時模擬曲線</button>
   <button data-tab="tab-status">系統狀態</button>
@@ -694,6 +767,35 @@ export function renderDashboardPage(info: DashboardPageInfo): string {
     </div>
     </div>
   </section>
+  <section id="tab-care" class="tab">
+    <div class="care-sky" id="care-sky">
+      <div class="meta">注入時區本地時間（Sandbox 虛擬時鐘）</div>
+      <div class="care-clock" id="care-clock">載入中…</div>
+      <div id="care-period"></div>
+      <div class="meta" id="care-last-sim"></div>
+    </div>
+    <div class="card">
+      <h2>四大狀態條</h2>
+      <div class="care-bars" id="care-bars"></div>
+      <div class="meta" id="care-meta"></div>
+    </div>
+    <div class="card">
+      <h2>時間快轉與測試工具（全部經後端 API 呼叫 game-core advancePetStateTo）</h2>
+      <div class="row">
+        <button class="action" data-care-minutes="15">+15m</button>
+        <button class="action" data-care-minutes="60">+1h</button>
+        <button class="action" data-care-minutes="360">+6h</button>
+        <button class="action" data-care-minutes="1440">+24h</button>
+        <button class="ghost" id="care-rollback-btn">時鐘回撥測試（-1h）</button>
+        <button class="ghost" id="care-reset-btn">重置測試貓</button>
+      </div>
+      <div class="error" id="care-error"></div>
+    </div>
+    <div class="card">
+      <h2>最近一次事件（GameEvent）</h2>
+      <div class="care-log" id="care-log"></div>
+    </div>
+  </section>
   <section id="tab-status" class="tab">
     <div class="card">
       <h2>系統狀態</h2>
@@ -705,6 +807,7 @@ export function renderDashboardPage(info: DashboardPageInfo): string {
 </main>
 <script>${SCRIPT}</script>
 <script>${LITTER_SCRIPT}</script>
+<script>${CARE_SCRIPT}</script>
 </body>
 </html>`;
 }
