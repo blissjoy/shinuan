@@ -16,6 +16,7 @@ import {
   finish,
   forEachArrayElement,
   isPlainObject,
+  ownValue,
   rejectUndefinedRoot,
 } from './common';
 
@@ -35,7 +36,7 @@ function checkSwatch(c: ErrorCollector, value: unknown, path: string): void {
   const primaryPath = `${path}.primary`;
   const primary = swatch['primary'];
   if (primary !== undefined) {
-    const rawKind = isPlainObject(primary) ? primary['kind'] : undefined;
+    const rawKind = isPlainObject(primary) ? ownValue(primary, 'kind') : undefined;
     const kind = rawKind === 'single' || rawKind === 'range' ? rawKind : undefined;
     if (kind === undefined) {
       if (!isPlainObject(primary)) {

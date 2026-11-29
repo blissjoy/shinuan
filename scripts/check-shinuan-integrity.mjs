@@ -5,8 +5,14 @@
 //   (a) 根目錄 .gitignore 必含 `/docs/PO-step-by-step/` 排除規則。
 //       本腳本只讀取 .gitignore 文字，絕不進入、列舉或掃描 docs/PO-step-by-step/。
 //   (b) packages/game-core 內零禁用 API：
-//       window、document、fs、path、process、Date.now、Math.random、getTimezoneOffset、react。
+//       window、document、fs、path、process、Date.now、Math.random、getTimezoneOffset、react、fetch，
+//       以及獨立識別字 globalThis／global（含別名與計算式存取）與任何動態 import(...) 呼叫（SHINUAN-S1-02C N-01、R2 NB-01）。
+//       字串與樣板字面值（含 `${...}` 內嵌表達式）一律原樣納入掃描，不剝除。
+//   (b2) packages/game-core/package.json 不得宣告外部 runtime 依賴：dependencies／peerDependencies／
+//       optionalDependencies 僅允許內部契約 `@shinuan/contracts`（且須為 `workspace:` 連結）（SHINUAN-S1-02C N-01）。
 //   (c) Master PRD 標題必為 `Master PRD v2.1.31`，且檔案為 UTF-8 無 BOM。
+//
+// 限制：本腳本為零依賴之字串／正規表示式掃描，非 TypeScript AST 分析；誤判方向設計為「多報」而非漏報。
 //
 // 用法：node scripts/check-shinuan-integrity.mjs [repoRoot]
 // 全部通過退出碼 0；任一失敗退出碼 1。
@@ -36,7 +42,17 @@ const FORBIDDEN_TOKEN_RULES = Object.freeze([
   { name: 'Date.now', pattern: /(?<![\w$])Date\s*\.\s*now(?![\w$])/ },
   { name: 'Math.random', pattern: /(?<![\w$])Math\s*\.\s*random(?![\w$])/ },
   { name: 'getTimezoneOffset', pattern: /getTimezoneOffset/ },
+  { name: 'fetch', pattern: /(?<![\w$])fetch(?![\w$])/ },
+  // 全域物件識別字一律禁止（含 globalThis['win' + 'dow']、const g = globalThis; g[key] 等別名繞過；
+  // 屬性名 obj.global 不受影響）（N-01；S1-02C R2 NB-01）
+  { name: 'globalThis/global', pattern: /(?<![\w$.])(?:globalThis|global)(?![\w$])/ },
+  // 任何動態 import(...)（含非字面值或組合式模組指定），一律視為違規（N-01）
+  { name: 'dynamic-import', pattern: /(?<![\w$.])import\s*\(/ },
 ]);
+
+/** game-core 唯一允許之 runtime 依賴（內部契約，須為 workspace 連結；N-01）。 */
+export const GAME_CORE_ALLOWED_RUNTIME_DEPENDENCIES = Object.freeze(['@shinuan/contracts']);
+const RUNTIME_DEPENDENCY_FIELDS = Object.freeze(['dependencies', 'peerDependencies', 'optionalDependencies']);
 
 const MODULE_SPECIFIER_PATTERNS = Object.freeze([
   /\bfrom\s*(['"])([^'"]+)\1/g,
@@ -150,6 +166,40 @@ export function scanSourceForForbiddenApis(source) {
 }
 
 /**
+ * 檢查 game-core package.json 文字之 runtime 依賴宣告（N-01）。
+ * @param {string} packageJsonText
+ * @returns {string[]} 錯誤訊息（空陣列代表通過）
+ */
+export function checkGameCoreRuntimeDependencies(packageJsonText) {
+  let pkg;
+  try {
+    pkg = JSON.parse(String(packageJsonText));
+  } catch {
+    return ['packages/game-core/package.json is not valid JSON.'];
+  }
+  if (typeof pkg !== 'object' || pkg === null || Array.isArray(pkg)) {
+    return ['packages/game-core/package.json must be a JSON object.'];
+  }
+  const errors = [];
+  for (const field of RUNTIME_DEPENDENCY_FIELDS) {
+    if (!Object.hasOwn(pkg, field)) continue;
+    const deps = pkg[field];
+    if (typeof deps !== 'object' || deps === null || Array.isArray(deps)) {
+      errors.push(`${field} must be an object.`);
+      continue;
+    }
+    for (const [name, spec] of Object.entries(deps)) {
+      if (!GAME_CORE_ALLOWED_RUNTIME_DEPENDENCIES.includes(name)) {
+        errors.push(`${field} declares forbidden runtime dependency "${name}" (only internal ${GAME_CORE_ALLOWED_RUNTIME_DEPENDENCIES.join(', ')} allowed).`);
+      } else if (typeof spec !== 'string' || !spec.startsWith('workspace:')) {
+        errors.push(`${field}["${name}"] must be a workspace: link (got ${JSON.stringify(spec)}).`);
+      }
+    }
+  }
+  return errors;
+}
+
+/**
  * 判斷路徑是否落在受保護目錄 docs/PO-step-by-step 之內（相對 repoRoot）。
  * @param {string} repoRoot
  * @param {string} target
@@ -254,6 +304,15 @@ export function runIntegrityCheck(repoRoot) {
       }
     }
     results.push({ check: 'game-core-purity', ok: details.length === 0, details });
+  }
+
+  // (b2)
+  const gameCorePackageJson = join(repoRoot, GAME_CORE_DIR, 'package.json');
+  if (!existsSync(gameCorePackageJson)) {
+    results.push({ check: 'game-core-runtime-deps', ok: false, details: [`${GAME_CORE_DIR}/package.json not found.`] });
+  } else {
+    const details = checkGameCoreRuntimeDependencies(readFileSync(gameCorePackageJson, 'utf8'));
+    results.push({ check: 'game-core-runtime-deps', ok: details.length === 0, details });
   }
 
   // (c)

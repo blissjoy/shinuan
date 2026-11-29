@@ -66,6 +66,7 @@ export function checkRequiredFreeItems(
 /**
  * 以 4 個驗證器＋免費品檢查驗證一份完整設定（供 content 載入與內建預設共用）。
  * 頂層輸入非一般物件（如 `null`、陣列、原始值）時回傳 `<config>` 之 `INVALID_TYPE`，不拋例外（S1-02B OBS-02）。
+ * 頂層四鍵只讀自身 data property，不接受 `Object.prototype` 繼承值或 accessor（S1-02C R2 B-01A）。
  */
 export function validateGameConfig(
   input: {
@@ -85,11 +86,27 @@ export function validateGameConfig(
       ],
     };
   }
-  const breeds = validateBreedsConfig(input.breeds, fileLabel(BREEDS_FILE));
-  const traits = validateTraitsConfig(input.traits, fileLabel(TRAITS_FILE));
-  const compat = validateAppearanceCompatibilityConfig(input.appearanceCompatibility, fileLabel(COMPATIBILITY_FILE));
-  const catalog = validateFoodCatalogConfig(input.foodCatalog, fileLabel(FOOD_CATALOG_FILE));
-  const errors: ConfigValidationError[] = [];
+  // 頂層四份設定一律只讀自身 data property；原型鏈繼承值視為缺漏、accessor 一律拒絕（S1-02C R2 B-01A）
+  const topLevelErrors: ConfigValidationError[] = [];
+  const readTopLevel = (key: keyof typeof CONTENT_FILES): unknown => {
+    const desc = Object.getOwnPropertyDescriptor(raw, key);
+    if (desc === undefined) return undefined; // 由各驗證器回報 `$` INVALID_TYPE
+    if (!('value' in desc)) {
+      topLevelErrors.push({
+        file: '<config>',
+        path: `$.${key}`,
+        code: 'ACCESSOR_PROPERTY_NOT_ALLOWED',
+        message: 'Accessor (getter/setter) properties are not allowed.',
+      });
+      return undefined;
+    }
+    return desc.value;
+  };
+  const breeds = validateBreedsConfig(readTopLevel('breeds'), fileLabel(BREEDS_FILE));
+  const traits = validateTraitsConfig(readTopLevel('traits'), fileLabel(TRAITS_FILE));
+  const compat = validateAppearanceCompatibilityConfig(readTopLevel('appearanceCompatibility'), fileLabel(COMPATIBILITY_FILE));
+  const catalog = validateFoodCatalogConfig(readTopLevel('foodCatalog'), fileLabel(FOOD_CATALOG_FILE));
+  const errors: ConfigValidationError[] = [...topLevelErrors];
   for (const r of [breeds, traits, compat, catalog]) if (!r.ok) errors.push(...r.errors);
   if (catalog.ok) errors.push(...checkRequiredFreeItems(catalog.data, fileLabel(FOOD_CATALOG_FILE)));
   if (errors.length > 0 || !breeds.ok || !traits.ok || !compat.ok || !catalog.ok) {
