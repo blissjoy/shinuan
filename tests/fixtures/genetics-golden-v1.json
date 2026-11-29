@@ -1,0 +1,777 @@
+{
+  "fixture": "genetics-golden-v1",
+  "description": "TC-01 Golden Fixture（Master PRD v2.1.29 §8.E.2；S1-03 設計 §4.5）。由 S1-03 Developer 以實作首次產生，須經獨立 QA 與 Reviewer 逐步驟核對公式無誤後方視為正式鎖定。",
+  "prdVersion": "v2.1.29",
+  "prngAlgorithmVersion": "mulberry32-v1",
+  "geneticsVersion": "1.0.0",
+  "rulesVersion": "v1",
+  "cases": [
+    {
+      "id": "tc01-test-seed-001",
+      "input": {
+        "fatherBreed": "domestic",
+        "motherBreed": "ragdoll",
+        "seed": "test-seed-001"
+      },
+      "seedUint32": 4055315651,
+      "seedUint32Hex": "0xf1b734c3",
+      "firstFivePrng": [
+        0.2406367778312415,
+        0.8939421402756125,
+        0.3566280563827604,
+        0.01841812441125512,
+        0.18125401507131755
+      ],
+      "prngDrawCount": 18,
+      "expectedGenetics": {
+        "seed": "test-seed-001",
+        "prngAlgorithmVersion": "mulberry32-v1",
+        "geneticsVersion": "1.0.0",
+        "rulesVersion": "v1",
+        "fatherBreed": "domestic",
+        "motherBreed": "ragdoll",
+        "fatherPetId": null,
+        "motherPetId": null,
+        "appearance": {
+          "head": "standard_round",
+          "ears": "pointed_medium",
+          "eyes": "almond",
+          "pupilColor": "sapphire",
+          "coatPattern": "colorpoint",
+          "tail": "long_straight",
+          "body": "normal",
+          "colorParams": {
+            "primaryHex": "#FFFFFF",
+            "secondaryHex": "#5C432F",
+            "lightnessDelta": 0.0488,
+            "saturationDelta": 0.0218
+          }
+        }
+      },
+      "expectedBasePersonality": {
+        "affection": 81,
+        "laziness": 68,
+        "tsundere": 29,
+        "curiosity": 59
+      },
+      "expectedQuirks": [
+        "cursor_hunter"
+      ],
+      "expectedTrace": {
+        "seedUint32": 4055315651,
+        "rawLayers": {
+          "head": "standard_round",
+          "ears": "pointed_medium",
+          "eyes": "almond",
+          "pupilColor": "amber",
+          "coatPattern": "colorpoint",
+          "tail": "long_straight",
+          "body": "normal"
+        },
+        "layerSources": {
+          "head": "domestic",
+          "ears": "mutation_common",
+          "eyes": "domestic",
+          "pupilColor": "domestic",
+          "coatPattern": "purebred",
+          "tail": "mutation_common",
+          "body": "domestic"
+        },
+        "appliedCompatibilityRuleIds": [
+          "colorpoint_amber_pupil"
+        ],
+        "fallbackTriggered": false,
+        "colorPaletteBreed": "ragdoll",
+        "colorSwatchIndex": 0
+      }
+    },
+    {
+      "id": "tc01-test-seed-002",
+      "input": {
+        "fatherBreed": "domestic",
+        "motherBreed": "ragdoll",
+        "seed": "test-seed-002"
+      },
+      "seedUint32": 4072093270,
+      "seedUint32Hex": "0xf2b73656",
+      "firstFivePrng": [
+        0.5870695505291224,
+        0.6010402189567685,
+        0.925190149107948,
+        0.856076690601185,
+        0.5803373742382973
+      ],
+      "prngDrawCount": 17,
+      "expectedGenetics": {
+        "seed": "test-seed-002",
+        "prngAlgorithmVersion": "mulberry32-v1",
+        "geneticsVersion": "1.0.0",
+        "rulesVersion": "v1",
+        "fatherBreed": "domestic",
+        "motherBreed": "ragdoll",
+        "fatherPetId": null,
+        "motherPetId": null,
+        "appearance": {
+          "head": "standard_round",
+          "ears": "pointed_medium",
+          "eyes": "droopy_cute",
+          "pupilColor": "sapphire",
+          "coatPattern": "tabby_mackerel",
+          "tail": "short_bobtail",
+          "body": "large_fluffy",
+          "colorParams": {
+            "primaryHex": "#F5E9DA",
+            "secondaryHex": "#3A2B1E",
+            "lightnessDelta": -0.05,
+            "saturationDelta": 0.0167
+          }
+        }
+      },
+      "expectedBasePersonality": {
+        "affection": 81,
+        "laziness": 68,
+        "tsundere": 29,
+        "curiosity": 59
+      },
+      "expectedQuirks": [
+        "cursor_hunter"
+      ],
+      "expectedTrace": {
+        "seedUint32": 4072093270,
+        "rawLayers": {
+          "head": "standard_round",
+          "ears": "pointed_medium",
+          "eyes": "droopy_cute",
+          "pupilColor": "sapphire",
+          "coatPattern": "tabby_mackerel",
+          "tail": "short_bobtail",
+          "body": "large_fluffy"
+        },
+        "layerSources": {
+          "head": "purebred",
+          "ears": "purebred",
+          "eyes": "mutation_common",
+          "pupilColor": "purebred",
+          "coatPattern": "domestic",
+          "tail": "mutation_common",
+          "body": "purebred"
+        },
+        "appliedCompatibilityRuleIds": [],
+        "fallbackTriggered": false,
+        "colorPaletteBreed": "ragdoll",
+        "colorSwatchIndex": 0
+      }
+    },
+    {
+      "id": "same-ragdoll",
+      "input": {
+        "fatherBreed": "ragdoll",
+        "motherBreed": "ragdoll",
+        "seed": "golden-ragdoll-ragdoll"
+      },
+      "seedUint32": 3471213140,
+      "seedUint32Hex": "0xcee68254",
+      "firstFivePrng": [
+        0.9094548709690571,
+        0.9084170663263649,
+        0.47551540611311793,
+        0.42585938051342964,
+        0.7641038110014051
+      ],
+      "prngDrawCount": 14,
+      "expectedGenetics": {
+        "seed": "golden-ragdoll-ragdoll",
+        "prngAlgorithmVersion": "mulberry32-v1",
+        "geneticsVersion": "1.0.0",
+        "rulesVersion": "v1",
+        "fatherBreed": "ragdoll",
+        "motherBreed": "ragdoll",
+        "fatherPetId": null,
+        "motherPetId": null,
+        "appearance": {
+          "head": "square_muzzle",
+          "ears": "pointed_medium",
+          "eyes": "big_round",
+          "pupilColor": "sapphire",
+          "coatPattern": "colorpoint",
+          "tail": "fluffy_plume",
+          "body": "giant_fluffy",
+          "colorParams": {
+            "primaryHex": "#FEFDFB",
+            "secondaryHex": "#543F2F",
+            "lightnessDelta": 0.0328,
+            "saturationDelta": -0.017
+          }
+        }
+      },
+      "expectedBasePersonality": {
+        "affection": 90,
+        "laziness": 75,
+        "tsundere": 20,
+        "curiosity": 50
+      },
+      "expectedQuirks": [],
+      "expectedTrace": {
+        "seedUint32": 3471213140,
+        "rawLayers": {
+          "head": "square_muzzle",
+          "ears": "pointed_medium",
+          "eyes": "big_round",
+          "pupilColor": "sapphire",
+          "coatPattern": "colorpoint",
+          "tail": "fluffy_plume",
+          "body": "giant_fluffy"
+        },
+        "layerSources": {
+          "head": "mutation_common",
+          "ears": "same_breed",
+          "eyes": "same_breed",
+          "pupilColor": "same_breed",
+          "coatPattern": "same_breed",
+          "tail": "same_breed",
+          "body": "mutation_common"
+        },
+        "appliedCompatibilityRuleIds": [],
+        "fallbackTriggered": false,
+        "colorPaletteBreed": "ragdoll",
+        "colorSwatchIndex": 0
+      }
+    },
+    {
+      "id": "same-munchkin",
+      "input": {
+        "fatherBreed": "munchkin",
+        "motherBreed": "munchkin",
+        "seed": "golden-munchkin-munchkin"
+      },
+      "seedUint32": 388051964,
+      "seedUint32Hex": "0x172133fc",
+      "firstFivePrng": [
+        0.0585424720775336,
+        0.39972237194888294,
+        0.03571526613086462,
+        0.3397328853607178,
+        0.2244970416650176
+      ],
+      "prngDrawCount": 13,
+      "expectedGenetics": {
+        "seed": "golden-munchkin-munchkin",
+        "prngAlgorithmVersion": "mulberry32-v1",
+        "geneticsVersion": "1.0.0",
+        "rulesVersion": "v1",
+        "fatherBreed": "munchkin",
+        "motherBreed": "munchkin",
+        "fatherPetId": null,
+        "motherPetId": null,
+        "appearance": {
+          "head": "standard_round",
+          "ears": "small_round",
+          "eyes": "big_round",
+          "pupilColor": "copper",
+          "coatPattern": "calico",
+          "tail": "long_straight",
+          "body": "short_legs",
+          "colorParams": {
+            "primaryHex": "#F7EAD9",
+            "secondaryHex": null,
+            "lightnessDelta": 0.0162,
+            "saturationDelta": 0.0227
+          }
+        }
+      },
+      "expectedBasePersonality": {
+        "affection": 75,
+        "laziness": 45,
+        "tsundere": 40,
+        "curiosity": 85
+      },
+      "expectedQuirks": [
+        "treat_lover"
+      ],
+      "expectedTrace": {
+        "seedUint32": 388051964,
+        "rawLayers": {
+          "head": "standard_round",
+          "ears": "small_round",
+          "eyes": "big_round",
+          "pupilColor": "copper",
+          "coatPattern": "calico",
+          "tail": "long_straight",
+          "body": "short_legs"
+        },
+        "layerSources": {
+          "head": "same_breed",
+          "ears": "same_breed",
+          "eyes": "same_breed",
+          "pupilColor": "same_breed",
+          "coatPattern": "same_breed",
+          "tail": "same_breed",
+          "body": "special_rule"
+        },
+        "appliedCompatibilityRuleIds": [],
+        "fallbackTriggered": false,
+        "colorPaletteBreed": "munchkin",
+        "colorSwatchIndex": 0
+      }
+    },
+    {
+      "id": "same-exotic",
+      "input": {
+        "fatherBreed": "exotic",
+        "motherBreed": "exotic",
+        "seed": "golden-exotic-exotic"
+      },
+      "seedUint32": 3969819138,
+      "seedUint32Hex": "0xec9ea202",
+      "firstFivePrng": [
+        0.9815424741245806,
+        0.9552822343539447,
+        0.8146737685892731,
+        0.2370949557516724,
+        0.9747275526169688
+      ],
+      "prngDrawCount": 15,
+      "expectedGenetics": {
+        "seed": "golden-exotic-exotic",
+        "prngAlgorithmVersion": "mulberry32-v1",
+        "geneticsVersion": "1.0.0",
+        "rulesVersion": "v1",
+        "fatherBreed": "exotic",
+        "motherBreed": "exotic",
+        "fatherPetId": null,
+        "motherPetId": null,
+        "appearance": {
+          "head": "standard_round",
+          "ears": "folded_tip",
+          "eyes": "big_round",
+          "pupilColor": "amber",
+          "coatPattern": "tabby_mackerel",
+          "tail": "short_bobtail",
+          "body": "chubby",
+          "colorParams": {
+            "primaryHex": "#DB7133",
+            "secondaryHex": null,
+            "lightnessDelta": -0.0012,
+            "saturationDelta": 0.0204
+          }
+        }
+      },
+      "expectedBasePersonality": {
+        "affection": 70,
+        "laziness": 80,
+        "tsundere": 55,
+        "curiosity": 45
+      },
+      "expectedQuirks": [],
+      "expectedTrace": {
+        "seedUint32": 3969819138,
+        "rawLayers": {
+          "head": "standard_round",
+          "ears": "folded_tip",
+          "eyes": "big_round",
+          "pupilColor": "amber",
+          "coatPattern": "tabby_mackerel",
+          "tail": "short_bobtail",
+          "body": "chubby"
+        },
+        "layerSources": {
+          "head": "special_rule",
+          "ears": "mutation_rare",
+          "eyes": "same_breed",
+          "pupilColor": "mutation_common",
+          "coatPattern": "same_breed",
+          "tail": "same_breed",
+          "body": "same_breed"
+        },
+        "appliedCompatibilityRuleIds": [],
+        "fallbackTriggered": false,
+        "colorPaletteBreed": "exotic",
+        "colorSwatchIndex": 0
+      }
+    },
+    {
+      "id": "special-munchkin-maine-coon",
+      "input": {
+        "fatherBreed": "munchkin",
+        "motherBreed": "maine_coon",
+        "seed": "golden-munchkin-maine_coon"
+      },
+      "seedUint32": 3783440781,
+      "seedUint32Hex": "0xe182b98d",
+      "firstFivePrng": [
+        0.3407922419719398,
+        0.21361107961274683,
+        0.42400492960587144,
+        0.7543025373015553,
+        0.5911766772624105
+      ],
+      "prngDrawCount": 14,
+      "expectedGenetics": {
+        "seed": "golden-munchkin-maine_coon",
+        "prngAlgorithmVersion": "mulberry32-v1",
+        "geneticsVersion": "1.0.0",
+        "rulesVersion": "v1",
+        "fatherBreed": "munchkin",
+        "motherBreed": "maine_coon",
+        "fatherPetId": null,
+        "motherPetId": null,
+        "appearance": {
+          "head": "standard_round",
+          "ears": "tufted_large",
+          "eyes": "almond",
+          "pupilColor": "emerald",
+          "coatPattern": "tabby_mackerel",
+          "tail": "fluffy_plume",
+          "body": "short_legs",
+          "colorParams": {
+            "primaryHex": "#AC6036",
+            "secondaryHex": null,
+            "lightnessDelta": -0.0657,
+            "saturationDelta": -0.0364
+          }
+        }
+      },
+      "expectedBasePersonality": {
+        "affection": 78,
+        "laziness": 48,
+        "tsundere": 38,
+        "curiosity": 80
+      },
+      "expectedQuirks": [],
+      "expectedTrace": {
+        "seedUint32": 3783440781,
+        "rawLayers": {
+          "head": "standard_round",
+          "ears": "tufted_large",
+          "eyes": "almond",
+          "pupilColor": "emerald",
+          "coatPattern": "tabby_mackerel",
+          "tail": "fluffy_plume",
+          "body": "short_legs"
+        },
+        "layerSources": {
+          "head": "father",
+          "ears": "mother",
+          "eyes": "mother",
+          "pupilColor": "mother",
+          "coatPattern": "mutation_common",
+          "tail": "mother",
+          "body": "special_rule"
+        },
+        "appliedCompatibilityRuleIds": [],
+        "fallbackTriggered": false,
+        "colorPaletteBreed": "maine_coon",
+        "colorSwatchIndex": 2
+      }
+    },
+    {
+      "id": "special-exotic-domestic",
+      "input": {
+        "fatherBreed": "exotic",
+        "motherBreed": "domestic",
+        "seed": "golden-exotic-domestic"
+      },
+      "seedUint32": 1296370876,
+      "seedUint32Hex": "0x4d450cbc",
+      "firstFivePrng": [
+        0.7891270234249532,
+        0.2929974014405161,
+        0.15562465181574225,
+        0.9294745873194188,
+        0.8255125044379383
+      ],
+      "prngDrawCount": 15,
+      "expectedGenetics": {
+        "seed": "golden-exotic-domestic",
+        "prngAlgorithmVersion": "mulberry32-v1",
+        "geneticsVersion": "1.0.0",
+        "rulesVersion": "v1",
+        "fatherBreed": "exotic",
+        "motherBreed": "domestic",
+        "fatherPetId": null,
+        "motherPetId": null,
+        "appearance": {
+          "head": "standard_round",
+          "ears": "pointed_medium",
+          "eyes": "almond",
+          "pupilColor": "heterochromia_blue_gold",
+          "coatPattern": "tabby_mackerel",
+          "tail": "short_bobtail",
+          "body": "normal",
+          "colorParams": {
+            "primaryHex": "#F4E9DD",
+            "secondaryHex": "#614538",
+            "lightnessDelta": 0.0206,
+            "saturationDelta": -0.021
+          }
+        }
+      },
+      "expectedBasePersonality": {
+        "affection": 67,
+        "laziness": 71,
+        "tsundere": 54,
+        "curiosity": 56
+      },
+      "expectedQuirks": [
+        "cursor_hunter"
+      ],
+      "expectedTrace": {
+        "seedUint32": 1296370876,
+        "rawLayers": {
+          "head": "standard_round",
+          "ears": "pointed_medium",
+          "eyes": "almond",
+          "pupilColor": "heterochromia_blue_gold",
+          "coatPattern": "tabby_mackerel",
+          "tail": "short_bobtail",
+          "body": "normal"
+        },
+        "layerSources": {
+          "head": "special_rule",
+          "ears": "domestic",
+          "eyes": "domestic",
+          "pupilColor": "mutation_rare",
+          "coatPattern": "purebred",
+          "tail": "purebred",
+          "body": "domestic"
+        },
+        "appliedCompatibilityRuleIds": [],
+        "fallbackTriggered": false,
+        "colorPaletteBreed": "exotic",
+        "colorSwatchIndex": 1
+      }
+    },
+    {
+      "id": "special-munchkin-exotic",
+      "input": {
+        "fatherBreed": "munchkin",
+        "motherBreed": "exotic",
+        "seed": "golden-munchkin-exotic"
+      },
+      "seedUint32": 3379547201,
+      "seedUint32Hex": "0xc96fcc41",
+      "firstFivePrng": [
+        0.8216391364112496,
+        0.9331645993515849,
+        0.3097123180050403,
+        0.5041318796575069,
+        0.41498360550031066
+      ],
+      "prngDrawCount": 14,
+      "expectedGenetics": {
+        "seed": "golden-munchkin-exotic",
+        "prngAlgorithmVersion": "mulberry32-v1",
+        "geneticsVersion": "1.0.0",
+        "rulesVersion": "v1",
+        "fatherBreed": "munchkin",
+        "motherBreed": "exotic",
+        "fatherPetId": null,
+        "motherPetId": null,
+        "appearance": {
+          "head": "standard_round",
+          "ears": "small_round",
+          "eyes": "big_round",
+          "pupilColor": "copper",
+          "coatPattern": "solid",
+          "tail": "short_bobtail",
+          "body": "normal",
+          "colorParams": {
+            "primaryHex": "#F9F1E7",
+            "secondaryHex": null,
+            "lightnessDelta": 0.0482,
+            "saturationDelta": -0.0278
+          }
+        }
+      },
+      "expectedBasePersonality": {
+        "affection": 73,
+        "laziness": 63,
+        "tsundere": 48,
+        "curiosity": 65
+      },
+      "expectedQuirks": [],
+      "expectedTrace": {
+        "seedUint32": 3379547201,
+        "rawLayers": {
+          "head": "standard_round",
+          "ears": "small_round",
+          "eyes": "big_round",
+          "pupilColor": "copper",
+          "coatPattern": "solid",
+          "tail": "short_bobtail",
+          "body": "normal"
+        },
+        "layerSources": {
+          "head": "special_rule",
+          "ears": "father",
+          "eyes": "mother",
+          "pupilColor": "mother",
+          "coatPattern": "mutation_common",
+          "tail": "mother",
+          "body": "special_rule"
+        },
+        "appliedCompatibilityRuleIds": [],
+        "fallbackTriggered": false,
+        "colorPaletteBreed": "munchkin",
+        "colorSwatchIndex": 0
+      }
+    },
+    {
+      "id": "extra-compat-rule-1",
+      "input": {
+        "fatherBreed": "maine_coon",
+        "motherBreed": "british_shorthair",
+        "seed": "golden-rule1-0021"
+      },
+      "seedUint32": 1593097406,
+      "seedUint32Hex": "0x5ef4bcbe",
+      "firstFivePrng": [
+        0.97341886209324,
+        0.7490794372279197,
+        0.6958497848827392,
+        0.4182819777633995,
+        0.03433166304603219
+      ],
+      "prngDrawCount": 15,
+      "expectedGenetics": {
+        "seed": "golden-rule1-0021",
+        "prngAlgorithmVersion": "mulberry32-v1",
+        "geneticsVersion": "1.0.0",
+        "rulesVersion": "v1",
+        "fatherBreed": "maine_coon",
+        "motherBreed": "british_shorthair",
+        "fatherPetId": null,
+        "motherPetId": null,
+        "appearance": {
+          "head": "flat_face",
+          "ears": "small_round",
+          "eyes": "big_round",
+          "pupilColor": "emerald",
+          "coatPattern": "solid",
+          "tail": "short_bobtail",
+          "body": "chubby",
+          "colorParams": {
+            "primaryHex": "#323335",
+            "secondaryHex": null,
+            "lightnessDelta": -0.0383,
+            "saturationDelta": -0.0227
+          }
+        }
+      },
+      "expectedBasePersonality": {
+        "affection": 68,
+        "laziness": 68,
+        "tsundere": 50,
+        "curiosity": 58
+      },
+      "expectedQuirks": [
+        "sun_bather"
+      ],
+      "expectedTrace": {
+        "seedUint32": 1593097406,
+        "rawLayers": {
+          "head": "flat_face",
+          "ears": "small_round",
+          "eyes": "big_round",
+          "pupilColor": "emerald",
+          "coatPattern": "solid",
+          "tail": "short_bobtail",
+          "body": "giant_fluffy"
+        },
+        "layerSources": {
+          "head": "mutation_common",
+          "ears": "mother",
+          "eyes": "mother",
+          "pupilColor": "father",
+          "coatPattern": "mother",
+          "tail": "mother",
+          "body": "father"
+        },
+        "appliedCompatibilityRuleIds": [
+          "flat_face_giant_body"
+        ],
+        "fallbackTriggered": false,
+        "colorPaletteBreed": "maine_coon",
+        "colorSwatchIndex": 1
+      }
+    },
+    {
+      "id": "extra-rare-mutation-and-quirks",
+      "input": {
+        "fatherBreed": "ragdoll",
+        "motherBreed": "british_shorthair",
+        "seed": "golden-rare-0021"
+      },
+      "seedUint32": 3746984747,
+      "seedUint32Hex": "0xdf56732b",
+      "firstFivePrng": [
+        0.3705556213390082,
+        0.4399287919513881,
+        0.44732363265939057,
+        0.9646970510948449,
+        0.756918926956132
+      ],
+      "prngDrawCount": 17,
+      "expectedGenetics": {
+        "seed": "golden-rare-0021",
+        "prngAlgorithmVersion": "mulberry32-v1",
+        "geneticsVersion": "1.0.0",
+        "rulesVersion": "v1",
+        "fatherBreed": "ragdoll",
+        "motherBreed": "british_shorthair",
+        "fatherPetId": null,
+        "motherPetId": null,
+        "appearance": {
+          "head": "standard_round",
+          "ears": "small_round",
+          "eyes": "big_round",
+          "pupilColor": "heterochromia_blue_gold",
+          "coatPattern": "colorpoint",
+          "tail": "kinked_kirin",
+          "body": "chubby",
+          "colorParams": {
+            "primaryHex": "#F9F3EB",
+            "secondaryHex": "#493526",
+            "lightnessDelta": -0.0075,
+            "saturationDelta": 0.0185
+          }
+        }
+      },
+      "expectedBasePersonality": {
+        "affection": 73,
+        "laziness": 80,
+        "tsundere": 43,
+        "curiosity": 45
+      },
+      "expectedQuirks": [
+        "sun_bather",
+        "shy_observer"
+      ],
+      "expectedTrace": {
+        "seedUint32": 3746984747,
+        "rawLayers": {
+          "head": "standard_round",
+          "ears": "small_round",
+          "eyes": "big_round",
+          "pupilColor": "heterochromia_blue_gold",
+          "coatPattern": "colorpoint",
+          "tail": "kinked_kirin",
+          "body": "chubby"
+        },
+        "layerSources": {
+          "head": "father",
+          "ears": "mother",
+          "eyes": "mother",
+          "pupilColor": "mutation_rare",
+          "coatPattern": "father",
+          "tail": "mutation_rare",
+          "body": "mother"
+        },
+        "appliedCompatibilityRuleIds": [],
+        "fallbackTriggered": false,
+        "colorPaletteBreed": "ragdoll",
+        "colorSwatchIndex": 0
+      }
+    }
+  ]
+}

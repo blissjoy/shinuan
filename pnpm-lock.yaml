@@ -23,7 +23,17 @@ importers:
 
   apps/local-cli: {}
 
-  apps/local-sandbox: {}
+  apps/local-sandbox:
+    dependencies:
+      '@shinuan/config-loader':
+        specifier: workspace:*
+        version: link:../../packages/config-loader
+      '@shinuan/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@shinuan/game-core':
+        specifier: workspace:*
+        version: link:../../packages/game-core
 
   packages/config-loader:
     dependencies:
@@ -33,7 +43,11 @@ importers:
 
   packages/contracts: {}
 
-  packages/game-core: {}
+  packages/game-core:
+    dependencies:
+      '@shinuan/contracts':
+        specifier: workspace:*
+        version: link:../contracts
 
 packages:
 
