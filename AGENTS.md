@@ -62,7 +62,7 @@ PRD 規格不明確、互相矛盾或實作上不可行：**停止相關部分�
 | R0 | 唯讀：讀檔、分析、`git status/diff/log/show/rev-parse`、`gh issue view`／`gh pr view` 等查詢 | 預設允許（仍受 §1.1 禁區保護） |
 | R1 | 寫入任務書面指定的暫存／交接目錄（如 Dropbox `ai-bridge\shinuan\tasks\<Task ID>\`） | 依任務書面範圍 |
 | R2 | 在**任務分支**修改授權檔案、`git add <明列檔案>`、commit、`git push -u origin <任務分支>`、`gh pr create --base master` | PO 對該任務的書面授權（Issue／派工包／`po-decisions.md`）；未載明期限者，PR 建立即授權用盡 |
-| R3-A | PR 合併進 `master` | PO 親自核准；須獨立 QA `PASS`（程式碼任務）且 Reviewer `APPROVED` |
+| R3-A | PR 合併進 `master` | PO 親自核准；程式碼任務須先經獨立 Reviewer `APPROVED`，再對同一最終 Head SHA 完成獨立 QA `PASS`（純文件任務採結構檢核＋雙段審查） |
 | R3-B | 存取 `docs/PO-step-by-step/`、修改 `.gitignore`、改寫歷史／force push、刪除證據、跨 Repo 操作、權限或憑證變更、正式發布 | PO 對具體操作逐次親自核准，不得預先授權 |
 
 無法判定等級時，一律視為較高等級並等待 PO。
@@ -91,12 +91,13 @@ PRD 規格不明確、互相矛盾或實作上不可行：**停止相關部分�
 - Developer 自測**不能**取代獨立 QA 驗收；QA 不得僅引用 Developer 的測試結果作為通過證據。
 - 每項成果必須可追溯：GitHub Issue 編號、任務分支、PR、相關 PRD 章節、修改檔案清單、測試證據、未解決問題。
 
-## 6. 任務管理（MOS v0.3）
+## 6. 任務管理（MOS v0.3 ＋ 產品層雙門檻順序加嚴）
 
 - 所有正式開發工作以 **GitHub Issue** 立案，於任務分支實作並以 **PR** 交付（MOS3-01）；舊 `tasks/` 五狀態資料夾已停用。
 - 每個正式任務必須有 `po-decisions.md`（MOS3-04），與派工包、交付摘要、QA／Reviewer 報告一同存放於 Dropbox `ai-bridge\shinuan\tasks\<Task ID>\`，不放入主 Repo。
-- 程式碼任務的 QA 於針對 PR head commit 的獨立 `git worktree` 執行（MOS3-06）；純文件任務以結構檢查＋獨立 Reviewer 取代兩階段 QA（MOS3-02）。
-- commit 與 PR 內文須標示角色分工（MOS3-07），格式：`Dev=<執行者> / QA=<執行者或待執行> / Reviewer=<執行者> / Merge 授權=PO`。
+- **程式碼任務順序（PO 2026-11-30 裁定，依 P-08 產品層加嚴並對齊公司 `MOS v0.4` 草案方向）：** 一律執行 **`Dev → Code Review（獨立 Reviewer `APPROVED`）→ 獨立 QA（於針對已 `APPROVED` 同一最終 PR head commit 的獨立 `git worktree` 實測 `PASS`，MOS3-06）→ PO R3-A 合併`**。若 Code Review 退回或獨立 QA 失敗／未完成（`FAIL`／`INCOMPLETE`）並因此修改程式碼致 Head SHA 變更，必須對新 Head SHA 重走 `Code Review → 獨立 QA` 雙門檻；嚴禁以 `UNVERIFIED`、`CHANGES REQUESTED`、`FAIL`、`INCOMPLETE` 或跳關直接進入一般 `PO_REVIEW`（例外升級須經 `BLOCKED`／`WAITING_PO` 呈請 PO 留下具名書面裁決）。
+- 純文件任務依 `MOS3-02` 以結構／完整性檢核＋雙段審查（Gemini 獨立內審 → ChatGPT 外部獨立複審）取代軟體 QA。
+- commit 與 PR 內文須標示角色分工（MOS3-07），格式：`Dev=<執行者> / Reviewer=<執行者> / QA=<執行者或待 Code Review APPROVED 後執行> / Merge 授權=PO`（既有紀錄格式 `Dev / QA / Reviewer / Merge 授權` 若為先 QA 後 Review 前所留存，亦受可追溯保護）。
 - 對話視窗回報以 3 行為限，完整內容寫入交接檔（MOS3-03）。
 - **子代理防汙染：** 派工給子代理時只傳遞派工包路徑、`po-decisions.md` 路徑、基準 SHA 與 PO 核准的範圍；不得夾帶主視窗心得、推測或暗示。
 
@@ -104,10 +105,11 @@ PRD 規格不明確、互相矛盾或實作上不可行：**停止相關部分�
 
 | 角色 | 預設執行者 |
 | --- | --- |
-| 規格拆解／規劃協調、獨立 Reviewer | Gemini |
-| 核心 Developer、Fallback 深度 QA | Claude Code |
-| 獨立 `git worktree` QA | GitHub Copilot Free 主視窗（滿額時 Fallback Claude `qa` 子代理） |
-| 需求、範圍、Merge 核准與最終驗收 | PO |
+| 規格拆解／規劃協調；純文件與工具 PR 第一段獨立內審 | Gemini |
+| 核心 Developer、Fallback 深度 QA（`qa` 子代理） | Claude Code |
+| 程式碼 PR 外部獨立 Code Reviewer（先於獨立 QA 審查，且不代替 QA 實測） | ChatGPT（由開發端於 PR 內文或首則留言附派工單送審） |
+| 獨立 `git worktree` QA（於 Code Review `APPROVED` 後對同一最終 Head SHA 實測） | GitHub Copilot Free 主視窗（滿額時 Fallback Claude `qa` 子代理） |
+| 需求、範圍、Merge 核准（R3-A）與最終驗收 | PO |
 
 | 內容 | 位置 |
 | --- | --- |

@@ -38,14 +38,14 @@
 | --- | --- |
 | `architect` | 跨模組設計、介面／資料契約、技術選型與風險評估、ADR 草案。 |
 | `developer` | 範圍與驗收條件明確，需要修改程式碼、設定或測試時。 |
-| `qa` | Copilot Free 不可用時的 Fallback 獨立 QA（於獨立 `git worktree` 針對 PR head commit）。 |
-| `reviewer` | PO 指定時的獨立審查（預設 Reviewer 為 Gemini）。 |
+| `qa` | Copilot Free 不可用時的 Fallback 獨立 QA（於 Code Review `APPROVED` 後，在獨立 `git worktree` 針對同一最終 PR head commit 實測）。 |
+| `reviewer` | PO 另行指定時之內部審查角色（程式碼 PR 預設外部 Code Reviewer 為 ChatGPT；純文件 PR 採先內審 Gemini 再外審 ChatGPT）。 |
 
 派遣規則：
 
 - **子代理防汙染（強制）：** 派工內容只能包含派工包路徑、`po-decisions.md` 路徑、基準 SHA，以及 PO 核准的範圍原文；不得夾帶主視窗心得、推測、結論或暗示。
 - Subagent 無法再派遣其他 Subagent，整條流程由 Manager 串接。
-- 派遣 QA 時不得提供 Developer 的測試結果作為依據；派遣 Reviewer 時不先告知 Manager 的結論。
+- 程式碼任務依 **`Dev → Code Review → 獨立 QA → PO R3-A`** 順序執行；派遣獨立 QA 時僅能針對已通過 Code Review `APPROVED` 之最終 Head SHA，且不得提供 Developer 的測試結果作為依據；派遣 Reviewer 時不先告知 Manager 的結論。
 - Subagent 回報是資料，不是結論：以 `git status`／`git diff` 核對實際檔案，差異以實際檔案為準並記錄。
 - 不得在派工中包含、引用或摘要 `docs/PO-step-by-step/` 內容，並要求 Subagent 的搜尋排除該目錄。
 - Subagent 寫檔受阻時，可由 Manager 原文代存並驗證位元組（MOS3-05），並於交付摘要註記。
@@ -53,6 +53,7 @@
 ## 5. 交付
 
 - Developer 階段完成後：以明列檔案 `git add`、commit、push 任務分支、`gh pr create --base master`（`Closes #<Issue>` 或 `Refs #<Issue>`），commit 與 PR 內文標示角色分工（`AGENTS.md` §6）。
+- **程式碼 PR 強制附帶 ChatGPT Code Review 派工單：** 建立程式碼 PR 時，須於 PR 內文或首則留言附上「ChatGPT 外部 Code Review 派工單」（載明 Base/Head SHA、授權異動檔案清單、對應 SPEC 與 Design 檔案路徑、自測摘要並聲明「開發自測不等於獨立 QA 驗收」），先完成獨立 Code Review `APPROVED` 後始得進入獨立 QA；若因審查退回或獨立 QA 失敗修改程式碼致 Head SHA 變更，必須對新 Head SHA 重走 `Code Review → 獨立 QA` 雙門檻。
 - 完整交付摘要寫入 Dropbox `ai-bridge\shinuan\tasks\<Task ID>\dev\delivery-summary.md`：基準 SHA、PR URL、head commit SHA、異動檔案清單、實際執行指令與輸出摘要，並聲明「開發自測不等於獨立 QA 驗收」。
 - 建立 PR 後 R2 授權即用盡（除非另有期限）；後續修正需依任務授權或 PO 新指示。
 

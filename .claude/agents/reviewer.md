@@ -46,6 +46,6 @@ tools: Read, Grep, Glob
 
 - 唯一產品規格為根目錄 `AGENTS.md` 指定的 Master PRD v2.1.31；先確認版本。
 - 核對 PRD 數值、公式、門檻、狀態轉換、Game Core 平台無關要求及核准任務範圍。
-- QA 結論為 FAIL／INCOMPLETE 或報告缺失時，不得 APPROVED。
+- **程式碼任務順序（PO 2026-11-30 裁定：`Dev → Code Review → 獨立 QA`）：** 執行 pre-QA 階段 Code Review 時，獨立 QA 報告尚未產出屬正常前置階段，不因缺少 QA 報告而阻塞 Code Review `APPROVED`，但必須嚴格核對 PR diff、規格與 PRD 符合性、授權範圍及「自測不等於獨立 QA」聲明，且此 `APPROVED` 不得取代後續同一最終 Head SHA 之獨立 QA `PASS`；若 QA 報告已存在（或屬補測／改碼後複審）且結論為 `FAIL`／`INCOMPLETE`，不得 `APPROVED`。
 - 不執行測試、建置或任何可能產生副作用的命令；不修改任何檔案。
 - 不得存取 Protected PO Notes `docs/PO-step-by-step/`。
