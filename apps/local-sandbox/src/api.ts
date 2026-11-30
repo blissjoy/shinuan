@@ -8,6 +8,11 @@
  *   （需求衰退、日夜係數、跨日與時鐘回撥一律呼叫 game-core `advancePetStateTo`；本檔只維護 Sandbox 虛擬時鐘）
  * - S2-02（Tab 2 完整版）：`POST /api/care/fill`（測試用需求補滿＋game-core `evaluateRecoveryState` 即時重評）、
  *   `POST /api/care/pause`（game-core `toggleCarePause`）、`POST /api/care/drill`（一鍵演練 3 天未登入 → CRITICAL → 2h Boost → 滿血）
+ * - S3-01（Tab 3 原生廣告商店與背包）：`GET /api/shop/state`（`?category=` 分類篩選）、`POST /api/shop/advance`、
+ *   `POST /api/shop/rollback`、`POST /api/shop/jump-before-midnight`、`POST /api/shop/reset`、`POST /api/shop/check-in`、
+ *   `POST /api/shop/open`、`POST /api/shop/inspect`、`POST /api/shop/buy`、`POST /api/shop/feed`、`POST /api/shop/drink`、
+ *   `POST /api/shop/interact`（積分、上限、防重、跨日重置、購買與背包消耗一律呼叫 game-core EconomyEngine；
+ *   Tab 3 獨立 `shopSession`，與 Tab 1／Tab 2 狀態完全隔離）
  * - 所有基因生成、配對機率、R1 每日上限與帳號名額判定一律呼叫 `@shinuan/game-core`；本檔只做輸入驗證、轉發與計數彙整。
  * - 請求體上限 16 KB；非法輸入統一 HTTP 400 `{ ok: false, code, message }`；未知路徑 404；不支援之 Method 405。
  * - 請求欄位一律只讀 JSON 自身屬性，原型鏈繼承值視為缺漏（PR #53 Review B-01）。
@@ -32,6 +37,7 @@ import {
   type ValidatedGameConfig,
 } from '@shinuan/contracts';
 import {
+  EconomyEngineError,
   GENETICS_VERSION,
   GeneticsEngine,
   GeneticsError,
@@ -67,6 +73,23 @@ import {
   type CareSession,
 } from './care';
 import { renderDashboardPage } from './page';
+import {
+  SHOP_FAST_FORWARD_MINUTES,
+  SHOP_INTERACTION_KINDS,
+  SHOP_ROLLBACK_DEFAULT_MINUTES,
+  SHOP_ROLLBACK_MAX_MINUTES,
+  createShopSession,
+  describeShopSession,
+  fastForwardShop,
+  isFoodCategory,
+  jumpShopToBeforeMidnight,
+  rollbackShopClock,
+  runShopCommand,
+  shopCommands,
+  type ShopFastForwardMinutes,
+  type ShopInteractionKind,
+  type ShopSession,
+} from './shop';
 import { DEFAULT_STATUS } from './status';
 import { summarizeSimulation } from './simulate';
 
@@ -81,6 +104,10 @@ export const SIMULATE_DEFAULT_SEED_PREFIX = 'seed_';
 export const MAX_SEED_LENGTH = 256;
 export const MAX_SEED_PREFIX_LENGTH = 64;
 export const MAX_ADOPT_KITTEN_IDS = 5;
+/** Tab 3 商品 ID 長度、商品詳情停留時間與購買數量之輸入上限（僅 Sandbox 輸入邊界，非遊戲規則）。 */
+export const MAX_SHOP_ITEM_ID_LENGTH = 128;
+export const MAX_SHOP_DWELL_MS = 600_000;
+export const MAX_SHOP_BUY_QUANTITY = 99;
 
 export type ConfigSource = 'content' | 'fallback';
 
@@ -250,6 +277,31 @@ export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHan
     return careSession;
   };
   const careBody = (current: CareSession) => describeCareSession(current, timezoneOffsetMinutes());
+  // S3-01 Tab 3：延遲初始化之商店工作階段（獨立虛擬時鐘、開局 200 積分；與 Tab 1／Tab 2 完全隔離）
+  let shopSession: ShopSession | null = null;
+  const getShopSession = (): ShopSession => {
+    if (shopSession === null) shopSession = createShopSession(config, now(), timezoneOffsetMinutes());
+    return shopSession;
+  };
+  const shopBody = (current: ShopSession) => ({ ok: true, ...describeShopSession(current, config, timezoneOffsetMinutes()) });
+  const requireShopItemId = (value: unknown, field: string): string => {
+    if (typeof value !== 'string' || value.length === 0 || value.length > MAX_SHOP_ITEM_ID_LENGTH) {
+      throw new HttpError(400, 'INVALID_ITEM_ID', `${field} must be a non-empty string of at most ${MAX_SHOP_ITEM_ID_LENGTH} characters.`);
+    }
+    return value;
+  };
+  /** Tab 3 指令共用流程：讀取 JSON → 組裝指令 → 呼叫 game-core（經 shop.ts）→ 回傳最新工作階段。 */
+  const runShop = async (
+    req: IncomingMessage,
+    res: ServerResponse,
+    build: (body: Readonly<Record<string, unknown>>, clockMs: number) => Parameters<typeof runShopCommand>[2],
+  ): Promise<void> => {
+    const body = await readJsonObject(req);
+    const current = getShopSession();
+    const next = runShopCommand(current, config, build(body, current.clockMs), timezoneOffsetMinutes());
+    shopSession = next;
+    sendJson(res, 200, shopBody(next));
+  };
 
   const requirePresetParents = (): PresetParentsConfig => {
     const presets = config.presetParents;
@@ -604,6 +656,118 @@ export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHan
         });
       },
     },
+    '/api/shop/state': {
+      method: 'GET',
+      handle: async (req, res) => {
+        const raw = new URL(req.url ?? '/', 'http://127.0.0.1').searchParams.get('category');
+        if (raw !== null && raw !== '' && !isFoodCategory(raw)) {
+          throw new HttpError(400, 'INVALID_CATEGORY', 'category must be one of water, kibble, wet_food, treat.');
+        }
+        const category = raw !== null && isFoodCategory(raw) ? raw : undefined;
+        sendJson(res, 200, { ok: true, ...describeShopSession(getShopSession(), config, timezoneOffsetMinutes(), category) });
+      },
+    },
+    '/api/shop/advance': {
+      method: 'POST',
+      handle: async (req, res) => {
+        const body = await readJsonObject(req);
+        const minutes = ownField(body, 'minutes');
+        if (typeof minutes !== 'number' || !(SHOP_FAST_FORWARD_MINUTES as readonly number[]).includes(minutes)) {
+          throw new HttpError(400, 'INVALID_MINUTES', `minutes must be one of ${SHOP_FAST_FORWARD_MINUTES.join(', ')}.`);
+        }
+        const next = fastForwardShop(getShopSession(), minutes as ShopFastForwardMinutes, timezoneOffsetMinutes());
+        shopSession = next;
+        sendJson(res, 200, shopBody(next));
+      },
+    },
+    '/api/shop/rollback': {
+      method: 'POST',
+      handle: async (req, res) => {
+        const body = await readJsonObject(req);
+        const raw = ownField(body, 'minutes');
+        const minutes = raw === undefined ? SHOP_ROLLBACK_DEFAULT_MINUTES : raw;
+        if (typeof minutes !== 'number' || !Number.isInteger(minutes) || minutes < 1 || minutes > SHOP_ROLLBACK_MAX_MINUTES) {
+          throw new HttpError(400, 'INVALID_MINUTES', `minutes must be an integer in 1..${SHOP_ROLLBACK_MAX_MINUTES}.`);
+        }
+        const next = rollbackShopClock(getShopSession(), minutes, timezoneOffsetMinutes());
+        shopSession = next;
+        sendJson(res, 200, shopBody(next));
+      },
+    },
+    '/api/shop/jump-before-midnight': {
+      method: 'POST',
+      handle: async (req, res) => {
+        await readJsonObject(req);
+        const next = jumpShopToBeforeMidnight(getShopSession(), timezoneOffsetMinutes());
+        shopSession = next;
+        sendJson(res, 200, shopBody(next));
+      },
+    },
+    '/api/shop/reset': {
+      method: 'POST',
+      handle: async (req, res) => {
+        await readJsonObject(req);
+        const next = createShopSession(config, now(), timezoneOffsetMinutes());
+        shopSession = next;
+        sendJson(res, 200, shopBody(next));
+      },
+    },
+    '/api/shop/check-in': {
+      method: 'POST',
+      handle: async (req, res) => runShop(req, res, (_body, clockMs) => shopCommands.checkIn(clockMs)),
+    },
+    '/api/shop/open': {
+      method: 'POST',
+      handle: async (req, res) => runShop(req, res, (_body, clockMs) => shopCommands.openShop(clockMs)),
+    },
+    '/api/shop/inspect': {
+      method: 'POST',
+      handle: async (req, res) =>
+        runShop(req, res, (body, clockMs) => {
+          const itemId = requireShopItemId(ownField(body, 'itemId'), 'itemId');
+          const dwellMs = ownField(body, 'dwellMs');
+          if (typeof dwellMs !== 'number' || !Number.isFinite(dwellMs) || dwellMs < 0 || dwellMs > MAX_SHOP_DWELL_MS) {
+            throw new HttpError(400, 'INVALID_DWELL_MS', `dwellMs must be a finite number within 0..${MAX_SHOP_DWELL_MS}.`);
+          }
+          return shopCommands.inspect(clockMs, itemId, dwellMs);
+        }),
+    },
+    '/api/shop/buy': {
+      method: 'POST',
+      handle: async (req, res) =>
+        runShop(req, res, (body, clockMs) => {
+          const itemId = requireShopItemId(ownField(body, 'itemId'), 'itemId');
+          const quantity = ownField(body, 'quantity');
+          if (quantity !== undefined && (typeof quantity !== 'number' || Math.abs(quantity) > MAX_SHOP_BUY_QUANTITY)) {
+            throw new HttpError(400, 'INVALID_QUANTITY', `quantity must be a number within ±${MAX_SHOP_BUY_QUANTITY} when provided.`);
+          }
+          return shopCommands.buy(clockMs, itemId, quantity);
+        }),
+    },
+    '/api/shop/feed': {
+      method: 'POST',
+      handle: async (req, res) =>
+        runShop(req, res, (body, clockMs) => shopCommands.feed(clockMs, requireShopItemId(ownField(body, 'itemId'), 'itemId'))),
+    },
+    '/api/shop/drink': {
+      method: 'POST',
+      handle: async (req, res) =>
+        runShop(req, res, (body, clockMs) => {
+          const raw = ownField(body, 'itemId');
+          return shopCommands.drink(clockMs, raw === undefined ? undefined : requireShopItemId(raw, 'itemId'));
+        }),
+    },
+    '/api/shop/interact': {
+      method: 'POST',
+      handle: async (req, res) =>
+        runShop(req, res, (body, clockMs) => {
+          const kind = ownField(body, 'kind');
+          if (typeof kind !== 'string' || !(SHOP_INTERACTION_KINDS as readonly string[]).includes(kind)) {
+            throw new HttpError(400, 'INVALID_FIELD', `kind must be one of ${SHOP_INTERACTION_KINDS.join(', ')}.`);
+          }
+          return shopCommands.interact(clockMs, kind as ShopInteractionKind);
+        }),
+    },
   };
 
   const fail = (res: ServerResponse, error: unknown): void => {
@@ -613,7 +777,7 @@ export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHan
     }
     if (error instanceof HttpError) {
       sendError(res, error.status, error.code, error.message);
-    } else if (error instanceof GeneticsError || error instanceof TimeEngineError) {
+    } else if (error instanceof GeneticsError || error instanceof TimeEngineError || error instanceof EconomyEngineError) {
       sendError(res, 400, error.code, error.message);
     } else {
       // 內部例外細節只寫入本機 log，不回傳呼叫端（NB-02）
