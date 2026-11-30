@@ -4,6 +4,8 @@
  * 純呈現：前端 JS 只負責發送請求與繪製後端回傳結果，不含任何品種權重、相容規則、色碼插值、性格計算、
  * 孟德爾遺傳、配對機率、每日胎數或帳號名額判定（S1-04 7 圖層 SVG 僅依後端回傳之圖層 ID 與 HEX 繪圖）。
  * S2-01 Tab 2 照護模擬器：需求衰退、日夜係數、跨日與時鐘回撥全部由後端 game-core 計算，前端只顯示後端回傳數值與日夜旗標。
+ * S2-02 Tab 2 完整版：RecoveryState 燈號、Boost 進度、低心情計時、CarePause 開關與一鍵演練結果全部由後端 game-core 產生，
+ * 前端只依回傳之狀態字串套 CSS 類別並以 textContent 顯示數值。
  * 零外部框架、零 CDN 資源；動態資料一律以 textContent 寫入以防 XSS。
  */
 import { escapeHtml } from './status';
@@ -92,6 +94,14 @@ div.subtab.active { display:block; }
 #tab-care .care-bars .bar-row { grid-template-columns:120px 1fr 90px; }
 #tab-care .care-bars .bar { height:18px; }
 #tab-care .care-log { font-family:Consolas,monospace; font-size:12px; }
+#tab-care .lamp { display:inline-block; padding:4px 12px; border-radius:999px; font-weight:600; color:#fff; background:#888; }
+#tab-care .lamp.state-NORMAL { background:#2f9e44; }
+#tab-care .lamp.state-CRITICAL { background:#c92a2a; }
+#tab-care .lamp.state-RECOVERY_BOOST { background:#e67700; }
+#tab-care .lamp.state-NATURAL_RECOVERY { background:#1971c2; }
+#tab-care .lamp.paused { outline:3px dashed #7a736a; }
+#tab-care table.drill { border-collapse:collapse; width:100%; font-size:12px; }
+#tab-care table.drill th, #tab-care table.drill td { border:1px solid var(--line); padding:4px 6px; text-align:left; }
 `;
 
 /** 前端腳本：只發請求與繪製，零遊戲規則計算。 */
@@ -645,10 +655,49 @@ const CARE_SCRIPT = `
     bars.appendChild(bar('健康 Health', d.pet.health));
     $('care-meta').textContent = d.pet.name + '・ageInDays ' + d.pet.ageInDays + '・recoveryState ' + d.pet.recoveryState +
       '・isCarePaused ' + d.pet.isCarePaused + '・上次子區段數 ' + d.lastSegmentCount;
+    renderPanel(d.pet);
     var log = $('care-log');
     clear(log);
     if (d.lastEvents.length === 0) log.appendChild(el('div', 'placeholder', '（無事件）'));
     d.lastEvents.forEach(function (e) { log.appendChild(el('div', '', JSON.stringify(e))); });
+    if (d.drill) renderDrill(d.drill);
+  }
+  function renderPanel(p) {
+    var lamp = $('care-lamp');
+    lamp.className = 'lamp state-' + p.recoveryState + (p.isCarePaused ? ' paused' : '');
+    lamp.textContent = p.recoveryState + (p.isCarePaused ? '（CarePause 凍結中）' : '');
+    $('care-pause-toggle').checked = p.isCarePaused === true;
+    var boost = $('care-boost');
+    clear(boost);
+    boost.appendChild(bar('Boost 累計', p.recoveryBoost.percent));
+    $('care-boost-text').textContent = 'recoveryBoostAccumulatedHours ' + Number(p.recoveryBoost.accumulatedHours).toFixed(4) +
+      ' / ' + p.recoveryBoost.maxHours + ' h';
+    $('care-lowmood').textContent = 'lowMoodDuration：below40Hours ' + Number(p.lowMoodDuration.below40Hours).toFixed(4) +
+      ' h（門檻 ' + p.lowMoodTriggerHours.below40Hours + ' h）・below20Hours ' + Number(p.lowMoodDuration.below20Hours).toFixed(4) +
+      ' h（門檻 ' + p.lowMoodTriggerHours.below20Hours + ' h）';
+  }
+  function renderDrill(drill) {
+    var box = $('care-drill');
+    clear(box);
+    box.appendChild(el('div', 'meta', (drill.reachedFullRecovery ? '演練完成：滿血復活' : '演練未達滿血') + '・照護輪數 ' + drill.careRounds));
+    var table = el('table', 'drill');
+    var head = el('tr');
+    ['階段', 'clockMs', 'Hunger', 'Hydration', 'Mood', 'Health', 'RecoveryState', 'Boost h', 'below40/below20 h', '狀態轉換'].forEach(function (h) {
+      head.appendChild(el('th', '', h));
+    });
+    table.appendChild(head);
+    drill.stages.forEach(function (s) {
+      var tr = el('tr');
+      var p = s.pet;
+      [s.label, String(s.clockMs), Number(p.needs.hunger).toFixed(2), Number(p.needs.hydration).toFixed(2), Number(p.needs.mood).toFixed(2),
+        Number(p.health).toFixed(4), p.recoveryState, Number(p.recoveryBoost.accumulatedHours).toFixed(2),
+        Number(p.lowMoodDuration.below40Hours).toFixed(2) + ' / ' + Number(p.lowMoodDuration.below20Hours).toFixed(2),
+        s.events.map(function (e) { return e.from + '→' + e.to; }).join('、')].forEach(function (v) {
+        tr.appendChild(el('td', '', v));
+      });
+      table.appendChild(tr);
+    });
+    box.appendChild(table);
   }
   function onError(e) { showError(String(e)); }
   Array.prototype.forEach.call(document.querySelectorAll('button[data-care-minutes]'), function (btn) {
@@ -660,7 +709,17 @@ const CARE_SCRIPT = `
     request('POST', '/api/care/rollback', { minutes: 60 }).then(render).catch(onError);
   });
   $('care-reset-btn').addEventListener('click', function () {
+    clear($('care-drill'));
     request('POST', '/api/care/reset', {}).then(render).catch(onError);
+  });
+  $('care-fill-btn').addEventListener('click', function () {
+    request('POST', '/api/care/fill', {}).then(render).catch(onError);
+  });
+  $('care-pause-toggle').addEventListener('change', function (ev) {
+    request('POST', '/api/care/pause', { enabled: ev.target.checked === true }).then(render).catch(onError);
+  });
+  $('care-drill-btn').addEventListener('click', function () {
+    request('POST', '/api/care/drill', {}).then(render).catch(onError);
   });
   request('GET', '/api/care/state').then(render).catch(onError);
 })();
@@ -698,7 +757,7 @@ export function renderDashboardPage(info: DashboardPageInfo): string {
 </header>
 <nav>
   <button class="active" data-tab="tab-genetics">Tab 1：領養盲盒與基因統計</button>
-  <button data-tab="tab-care">Tab 2：即時照護與時間模擬器（基礎版）</button>
+  <button data-tab="tab-care">Tab 2：即時照護與時間模擬器（完整版）</button>
   <button disabled title="S3-01 / S3-02">Tab 3：原生廣告商店與存檔測試</button>
   <button disabled title="S4-01 / S4-03">Tab 4：行為互動與長時模擬曲線</button>
   <button data-tab="tab-status">系統狀態</button>
@@ -780,6 +839,16 @@ export function renderDashboardPage(info: DashboardPageInfo): string {
       <div class="meta" id="care-meta"></div>
     </div>
     <div class="card">
+      <h2>健康救援狀態（RecoveryState 燈號、Boost 進度、低心情計時）</h2>
+      <div class="row">
+        <span class="lamp" id="care-lamp">載入中…</span>
+        <label style="flex-direction:row;align-items:center"><input id="care-pause-toggle" type="checkbox" style="min-width:auto">CarePause 照護暫停（凍結衰退與救援累計）</label>
+      </div>
+      <div class="care-bars" id="care-boost"></div>
+      <div class="meta" id="care-boost-text"></div>
+      <div class="meta" id="care-lowmood"></div>
+    </div>
+    <div class="card">
       <h2>時間快轉與測試工具（全部經後端 API 呼叫 game-core advancePetStateTo）</h2>
       <div class="row">
         <button class="action" data-care-minutes="15">+15m</button>
@@ -788,8 +857,16 @@ export function renderDashboardPage(info: DashboardPageInfo): string {
         <button class="action" data-care-minutes="1440">+24h</button>
         <button class="ghost" id="care-rollback-btn">時鐘回撥測試（-1h）</button>
         <button class="ghost" id="care-reset-btn">重置測試貓</button>
+        <button class="action" id="care-fill-btn">照護：需求補滿（即時重評）</button>
       </div>
       <div class="error" id="care-error"></div>
+    </div>
+    <div class="card">
+      <h2>一鍵演練：3 天未登入 → CRITICAL → 2h Boost → 滿血復活</h2>
+      <div class="row">
+        <button class="action" id="care-drill-btn">開始一鍵演練</button>
+      </div>
+      <div id="care-drill" class="placeholder"></div>
     </div>
     <div class="card">
       <h2>最近一次事件（GameEvent）</h2>

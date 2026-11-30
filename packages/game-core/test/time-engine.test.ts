@@ -25,14 +25,30 @@ function expectTimeEngineError(fn: () => unknown, code: string): void {
 }
 
 describe('事件發送語義（§2.1 #4）', () => {
-  it('正常推進：DayRolledOver × n → TimeSimulated → NeedsUpdated，欄位正確', () => {
+  it('正常推進：DayRolledOver × n、RecoveryStateChanged 依時間在前 → TimeSimulated → NeedsUpdated，欄位正確（S2-02 完整版）', () => {
     const start = localToUtcMs(TZ, 2026, 3, 10, 20);
     const target = start + 2 * MS_PER_DAY + 3 * MS_PER_HOUR;
     const pet = makePet({ lastSimulatedAt: start, ageInDays: 5, health: 77 });
     const { pet: next, events, segments } = advancePetStateTo(pet, target, TZ);
 
+    // S2-02：hunger 於 03-11 21:36 跌破 20 起 -2.0/hr 扣血（25.4h → -50.8），03-12 16:06 跌破 40 轉 CRITICAL
     expect(segments).toEqual([]);
-    expect(events.map((e) => e.type)).toEqual(['DayRolledOver', 'DayRolledOver', 'TimeSimulated', 'NeedsUpdated']);
+    expect(events.map((e) => e.type)).toEqual([
+      'DayRolledOver',
+      'DayRolledOver',
+      'RecoveryStateChanged',
+      'TimeSimulated',
+      'NeedsUpdated',
+    ]);
+    const changed = events[2]!;
+    expect(changed.type).toBe('RecoveryStateChanged');
+    if (changed.type === 'RecoveryStateChanged') {
+      expect(changed.from).toBe('NORMAL');
+      expect(changed.to).toBe('CRITICAL');
+      expect(Math.abs(changed.timestamp - localToUtcMs(TZ, 2026, 3, 12, 16, 6))).toBeLessThan(1e-3);
+    }
+    expect(Math.abs(next.health - 26.2)).toBeLessThan(EPS);
+    expect(next.recoveryState).toBe('CRITICAL');
     expect(events[0]).toEqual({
       type: 'DayRolledOver',
       timestamp: localToUtcMs(TZ, 2026, 3, 11, 0),
@@ -45,8 +61,8 @@ describe('事件發送語義（§2.1 #4）', () => {
       fromLocalDate: '2026-03-11',
       toLocalDate: '2026-03-12',
     });
-    expect(events[2]).toEqual({ type: 'TimeSimulated', timestamp: target, fromTimestamp: start, toTimestamp: target });
-    expect(events[3]).toEqual({ type: 'NeedsUpdated', timestamp: target, needs: next.needs, health: 77 });
+    expect(events[3]).toEqual({ type: 'TimeSimulated', timestamp: target, fromTimestamp: start, toTimestamp: target });
+    expect(events[4]).toEqual({ type: 'NeedsUpdated', timestamp: target, needs: next.needs, health: next.health });
     expect(next.ageInDays).toBe(7);
     expect(next.lastSimulatedAt).toBe(target);
   });
@@ -281,8 +297,8 @@ describe('traceSegments', () => {
   });
 });
 
-describe('不可變性與非本單欄位原樣保留', () => {
-  it('不修改輸入 pet；回傳物件凍結；health／recoveryState／lowMoodDuration／recoveryBoostAccumulatedHours 不變', () => {
+describe('不可變性與非時間欄位原樣保留（S2-02 完整版：健康與低心情計時依規則推進）', () => {
+  it('不修改輸入 pet；回傳物件凍結；CRITICAL 低需求 3 日：health 停在 10、保留 Boost 累計、低心情計時累加', () => {
     const start = localToUtcMs(TZ, 2026, 3, 10, 8);
     const base = makePet({ lastSimulatedAt: start, needs: { hunger: 15, hydration: 15, mood: 15 }, health: 55 });
     const pet: PetState = {
@@ -301,10 +317,15 @@ describe('不可變性與非本單欄位原樣保留', () => {
     expect(Object.isFrozen(r.pet.needs)).toBe(true);
     expect(Object.isFrozen(r.events)).toBe(true);
     for (const e of r.events) expect(Object.isFrozen(e)).toBe(true);
-    expect(r.pet.health).toBe(55);
+    // 飢餓／缺水 -2.0/hr 於 22.5h 抵達保護下限 10 後停住；需求 < 50 維持 CRITICAL 並保留 Boost 累計
+    expect(r.pet.health).toBe(10);
     expect(r.pet.recoveryState).toBe('CRITICAL');
     expect(r.pet.recoveryBoostAccumulatedHours).toBe(1.25);
-    expect(r.pet.lowMoodDuration).toBe(pet.lowMoodDuration);
+    // Mood 全程 < 20：兩計時各 +72h
+    expect(Math.abs(r.pet.lowMoodDuration.below40Hours - 82)).toBeLessThan(EPS);
+    expect(Math.abs(r.pet.lowMoodDuration.below20Hours - 77)).toBeLessThan(EPS);
+    expect(Object.isFrozen(r.pet.lowMoodDuration)).toBe(true);
+    expect(r.events.some((e) => e.type === 'RecoveryStateChanged')).toBe(false);
     expect(r.pet.coins).toBe(42);
     expect(r.pet.genetics).toBe(pet.genetics);
   });
