@@ -4,6 +4,8 @@
  * - `GET /`、`GET /api/status`、`GET /api/breeds`、`POST /api/genetics/roll`、`POST /api/genetics/simulate`
  * - S1-04：`GET /api/preset-parents`、`POST /api/pairing/preview`、`GET /api/litter/state`、
  *   `POST /api/litter/generate`、`POST /api/litter/adopt`、`POST /api/litter/reset`
+ * - S2-01（Tab 2 基礎版）：`GET /api/care/state`、`POST /api/care/advance`、`POST /api/care/rollback`、`POST /api/care/reset`
+ *   （需求衰退、日夜係數、跨日與時鐘回撥一律呼叫 game-core `advancePetStateTo`；本檔只維護 Sandbox 虛擬時鐘）
  * - 所有基因生成、配對機率、R1 每日上限與帳號名額判定一律呼叫 `@shinuan/game-core`；本檔只做輸入驗證、轉發與計數彙整。
  * - 請求體上限 16 KB；非法輸入統一 HTTP 400 `{ ok: false, code, message }`；未知路徑 404；不支援之 Method 405。
  * - 請求欄位一律只讀 JSON 自身屬性，原型鏈繼承值視為缺漏（PR #53 Review B-01）。
@@ -32,6 +34,7 @@ import {
   GeneticsEngine,
   GeneticsError,
   PRNG_ALGORITHM_VERSION,
+  TimeEngineError,
   calculateAdoptionSlotPolicy,
   calculatePairingPreviewProbability,
   confirmLitterAdoption,
@@ -46,6 +49,17 @@ import {
   resolveNoseAndPawPadColors,
   type GeneticsGenerationResult,
 } from '@shinuan/game-core';
+import {
+  CARE_FAST_FORWARD_MINUTES,
+  CARE_ROLLBACK_DEFAULT_MINUTES,
+  CARE_ROLLBACK_MAX_MINUTES,
+  createCareSession,
+  describeCareSession,
+  fastForwardCare,
+  rollbackCareClock,
+  type CareFastForwardMinutes,
+  type CareSession,
+} from './care';
 import { renderDashboardPage } from './page';
 import { DEFAULT_STATUS } from './status';
 import { summarizeSimulation } from './simulate';
@@ -223,6 +237,13 @@ export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHan
   let litterSeedSequence = 0;
   // 延遲初始化：首次呼叫領養路由時才讀取注入時鐘
   let session: SandboxAdoptionSession | null = null;
+  // S2-01 Tab 2：延遲初始化之照護工作階段（首次呼叫照護路由時才讀取注入時鐘）
+  let careSession: CareSession | null = null;
+  const getCareSession = (): CareSession => {
+    if (careSession === null) careSession = createCareSession(config, now());
+    return careSession;
+  };
+  const careBody = (current: CareSession) => describeCareSession(current, timezoneOffsetMinutes());
 
   const requirePresetParents = (): PresetParentsConfig => {
     const presets = config.presetParents;
@@ -294,7 +315,7 @@ export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHan
   const statusBody = () => ({
     ok: true,
     name: DEFAULT_STATUS.name,
-    phase: 'Phase A / S1-04',
+    phase: 'Phase A / S2-01',
     healthy: true,
     configSource,
     prdVersion: PRD_VERSION,
@@ -488,6 +509,55 @@ export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHan
         sendJson(res, 200, { ok: true, ...sessionBody(getSession()) });
       },
     },
+    '/api/care/state': {
+      method: 'GET',
+      handle: async (_req, res) => sendJson(res, 200, { ok: true, ...careBody(getCareSession()) }),
+    },
+    '/api/care/advance': {
+      method: 'POST',
+      handle: async (req, res) => {
+        const body = await readJsonObject(req);
+        const minutes = ownField(body, 'minutes');
+        if (typeof minutes !== 'number' || !(CARE_FAST_FORWARD_MINUTES as readonly number[]).includes(minutes)) {
+          throw new HttpError(400, 'INVALID_MINUTES', `minutes must be one of ${CARE_FAST_FORWARD_MINUTES.join(', ')}.`);
+        }
+        const next = fastForwardCare(getCareSession(), minutes as CareFastForwardMinutes, timezoneOffsetMinutes());
+        careSession = next;
+        sendJson(res, 200, { ok: true, ...careBody(next) });
+      },
+    },
+    '/api/care/rollback': {
+      method: 'POST',
+      handle: async (req, res) => {
+        const body = await readJsonObject(req);
+        const raw = ownField(body, 'minutes');
+        const minutes = raw === undefined ? CARE_ROLLBACK_DEFAULT_MINUTES : raw;
+        if (typeof minutes !== 'number' || !Number.isInteger(minutes) || minutes < 1 || minutes > CARE_ROLLBACK_MAX_MINUTES) {
+          throw new HttpError(400, 'INVALID_MINUTES', `minutes must be an integer in 1..${CARE_ROLLBACK_MAX_MINUTES}.`);
+        }
+        const next = rollbackCareClock(getCareSession(), minutes, timezoneOffsetMinutes());
+        careSession = next;
+        sendJson(res, 200, { ok: true, ...careBody(next) });
+      },
+    },
+    '/api/care/reset': {
+      method: 'POST',
+      handle: async (req, res) => {
+        const body = await readJsonObject(req);
+        const needs: { hunger?: number; hydration?: number; mood?: number } = {};
+        for (const key of ['hunger', 'hydration', 'mood'] as const) {
+          const value = ownField(body, key);
+          if (value === undefined) continue;
+          if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 100) {
+            throw new HttpError(400, 'INVALID_NEED', `${key} must be a finite number within 0..100.`);
+          }
+          needs[key] = value;
+        }
+        const next = createCareSession(config, now(), needs);
+        careSession = next;
+        sendJson(res, 200, { ok: true, ...careBody(next) });
+      },
+    },
   };
 
   const fail = (res: ServerResponse, error: unknown): void => {
@@ -497,7 +567,7 @@ export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHan
     }
     if (error instanceof HttpError) {
       sendError(res, error.status, error.code, error.message);
-    } else if (error instanceof GeneticsError) {
+    } else if (error instanceof GeneticsError || error instanceof TimeEngineError) {
       sendError(res, 400, error.code, error.message);
     } else {
       // 內部例外細節只寫入本機 log，不回傳呼叫端（NB-02）
