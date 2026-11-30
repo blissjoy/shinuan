@@ -13,3 +13,5 @@ export * from './individual-genetics';
 export * from './adoption-session';
 // S2-01 TimeEngine 基礎推進、日夜邊界切割與需求衰退
 export * from './time/index';
+// S3-01 EconomyEngine（每日簽到、商店探索、互動積分、購買／背包消耗與高健康日結）
+export * from './economy/index';

@@ -6,6 +6,8 @@
  * S2-01 Tab 2 照護模擬器：需求衰退、日夜係數、跨日與時鐘回撥全部由後端 game-core 計算，前端只顯示後端回傳數值與日夜旗標。
  * S2-02 Tab 2 完整版：RecoveryState 燈號、Boost 進度、低心情計時、CarePause 開關與一鍵演練結果全部由後端 game-core 產生，
  * 前端只依回傳之狀態字串套 CSS 類別並以 textContent 顯示數值。
+ * S3-01 Tab 3 原生廣告商店與背包：積分、上限、防重、跨日重置、購買與背包消耗全部由後端 game-core EconomyEngine 計算，
+ * 商品詳情倒數僅為前端 UI 計時（秒數取自後端回傳值），前端只繪製後端回傳結果。
  * 零外部框架、零 CDN 資源；動態資料一律以 textContent 寫入以防 XSS。
  */
 import { escapeHtml } from './status';
@@ -102,6 +104,19 @@ div.subtab.active { display:block; }
 #tab-care .lamp.paused { outline:3px dashed #7a736a; }
 #tab-care table.drill { border-collapse:collapse; width:100%; font-size:12px; }
 #tab-care table.drill th, #tab-care table.drill td { border:1px solid var(--line); padding:4px 6px; text-align:left; }
+#tab-shop .shop-clock { font-size:22px; font-weight:600; font-family:Consolas,monospace; }
+#tab-shop .shop-coins { font-size:18px; font-weight:600; margin:6px 0; color:var(--accent); }
+#tab-shop .care-bars .bar-row { grid-template-columns:120px 1fr 90px; }
+#tab-shop .care-log { font-family:Consolas,monospace; font-size:12px; }
+#tab-shop .shop-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:10px; }
+#tab-shop .shop-item { border:1px solid var(--line); border-radius:10px; padding:10px; background:#fffdf9; font-size:13px; }
+#tab-shop .shop-item .title { font-weight:600; margin-bottom:4px; }
+#tab-shop .badge.sponsored { background:#7048e8; color:#fff; }
+#tab-shop .badge.mock { background:#868e96; color:#fff; }
+#tab-shop .badge.free { background:#2f9e44; color:#fff; }
+#tab-shop .badge.explored { background:#e9f1e4; color:#2d4a22; }
+#tab-shop .badge.discontinued { background:#c92a2a; color:#fff; }
+#tab-shop .outcome-rejected { color:#b42318; }
 `;
 
 /** 前端腳本：只發請求與繪製，零遊戲規則計算。 */
@@ -725,6 +740,188 @@ const CARE_SCRIPT = `
 })();
 `;
 
+/**
+ * Tab 3 原生廣告商店與背包腳本（S3-01）：只發請求與繪製後端回傳結果，零遊戲規則計算。
+ * 商品詳情倒數僅為前端 UI 計時（倒數秒數取自後端回傳之 inspectMinDwellMs）；是否給分、上限與防重一律由後端 game-core 判定。
+ */
+const SHOP_SCRIPT = `
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var NEEDS = [['hunger', '飢餓 Hunger'], ['hydration', '水分 Hydration'], ['mood', '心情 Mood']];
+  var state = { minDwellMs: 0, category: '', categoriesReady: false, detail: null, detailStart: 0, timer: null };
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = String(text);
+    return e;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function showError(message) { $('shop-error').textContent = message || ''; }
+  function request(method, url, body) {
+    var init = { method: method };
+    if (body !== undefined) { init.headers = { 'content-type': 'application/json' }; init.body = JSON.stringify(body); }
+    return fetch(url, init).then(function (r) { return r.json(); });
+  }
+  function bar(label, value) {
+    var row = el('div', 'bar-row');
+    row.appendChild(el('span', '', label));
+    var track = el('div', 'bar');
+    var fill = el('span');
+    fill.style.width = Math.max(0, Math.min(100, Number(value) || 0)) + '%';
+    track.appendChild(fill);
+    row.appendChild(track);
+    row.appendChild(el('span', '', Number(value).toFixed(2)));
+    return row;
+  }
+  function signed(v) { return (Number(v) >= 0 ? '+' : '') + v; }
+  function effectText(e) { return '飽食 ' + signed(e.hunger) + '／水分 ' + signed(e.hydration) + '／心情 ' + signed(e.mood); }
+  function badges(item) {
+    var wrap = el('div');
+    item.labels.forEach(function (label) {
+      var cls = 'badge';
+      if (item.productType === 'sponsored' && label === item.labels[0]) cls += ' sponsored';
+      else if (item.productType === 'free' && label === item.labels[0]) cls += ' free';
+      else if (item.dataType === 'mock') cls += ' mock';
+      wrap.appendChild(el('span', cls, label));
+    });
+    if (item.exploredToday) wrap.appendChild(el('span', 'badge explored', '今日已探索'));
+    if (item.status === 'discontinued') wrap.appendChild(el('span', 'badge discontinued', '已軟下架（商店隱藏，背包可用）'));
+    return wrap;
+  }
+  function render(d) {
+    if (!d || !d.ok) { showError(d ? d.code + '：' + d.message : '回應錯誤'); return; }
+    showError('');
+    state.minDwellMs = d.economy.inspectMinDwellMs;
+    $('shop-clock').textContent = d.clock.date + ' ' + d.clock.time + '（時區偏移 ' + d.timezoneOffsetMinutes + ' 分鐘）';
+    $('shop-last-sim').textContent = '最後結算 lastSimulatedAt：' + d.pet.lastSimulatedLocal.date + ' ' + d.pet.lastSimulatedLocal.time +
+      (d.clockBehindLastSimulated ? '（虛擬時鐘落後於最後結算時間：時鐘回撥保護中）' : '');
+    $('shop-coins').textContent = '積分 coins：' + d.pet.coins;
+    var bars = $('shop-bars');
+    clear(bars);
+    NEEDS.forEach(function (n) { bars.appendChild(bar(n[1], d.pet.needs[n[0]])); });
+    bars.appendChild(bar('健康 Health', d.pet.health));
+    var L = d.dailyLimits;
+    $('shop-limits').textContent = '本地日期 ' + L.localDate + '・商店已開啟 ' + L.shopOpenedToday +
+      '・探索積分 ' + L.explorationCoinsEarned + ' / ' + d.economy.dailyExplorationCoinCap +
+      '・互動積分 ' + L.interactionCoinsEarned + ' / ' + d.economy.dailyInteractionCoinCap +
+      '・高健康日結已領 ' + L.dailyHighHealthRewardClaimed +
+      '・上次簽到 ' + (L.lastClaimedLocalDate === null ? '無' : L.lastClaimedLocalDate) +
+      '・今日繁育胎數 ' + (L.littersGeneratedToday === undefined ? 0 : L.littersGeneratedToday);
+    var out = $('shop-outcome');
+    if (d.lastOutcome) {
+      out.className = 'meta' + (d.lastOutcome.status === 'rejected' ? ' outcome-rejected' : '');
+      out.textContent = '上次指令 ' + d.lastOutcome.commandType + '：' + (d.lastOutcome.status === 'rejected' ? '已拒絕（' + d.lastOutcome.reason + '）' : '已執行');
+    } else { out.className = 'meta'; out.textContent = ''; }
+    if (!state.categoriesReady) {
+      d.categories.forEach(function (c) { var o = el('option', null, c.label + '（' + c.id + '）'); o.value = c.id; $('shop-category').appendChild(o); });
+      state.categoriesReady = true;
+    }
+    renderItems(d.shopItems);
+    renderBackpack(d.backpack);
+    var log = $('shop-log');
+    clear(log);
+    if (d.lastEvents.length === 0) log.appendChild(el('div', 'placeholder', '（無事件）'));
+    d.lastEvents.forEach(function (e) { log.appendChild(el('div', '', JSON.stringify(e))); });
+  }
+  function renderItems(items) {
+    var box = $('shop-items');
+    clear(box);
+    if (items.length === 0) box.appendChild(el('div', 'placeholder', '（此分類目前沒有上架商品）'));
+    items.forEach(function (item) {
+      var card = el('div', 'shop-item');
+      card.appendChild(el('div', 'title', item.name));
+      card.appendChild(badges(item));
+      card.appendChild(el('div', 'meta', item.categoryLabel + '・' + (item.price === 0 ? '免費' : item.price + ' 積分') + '・' + effectText(item.gameEffect)));
+      var row = el('div', 'row');
+      var detail = el('button', 'ghost', '查看詳情（營養成分）');
+      detail.addEventListener('click', function () { openDetail(item); });
+      var buy = el('button', 'action', '購買 1 份');
+      buy.addEventListener('click', function () { post('/api/shop/buy', { itemId: item.itemId, quantity: 1 }); });
+      row.appendChild(detail);
+      row.appendChild(buy);
+      card.appendChild(row);
+      box.appendChild(card);
+    });
+  }
+  function renderBackpack(bp) {
+    var box = $('shop-backpack');
+    clear(box);
+    bp.freeItems.concat(bp.ownedItems).forEach(function (item) {
+      var card = el('div', 'shop-item');
+      card.appendChild(el('div', 'title', item.name + (item.count === null ? '（免費無限）' : ' × ' + item.count)));
+      card.appendChild(badges(item));
+      if (item.gameEffect) card.appendChild(el('div', 'meta', item.categoryLabel + '・' + effectText(item.gameEffect)));
+      var use = el('button', 'action', item.useAction === 'drink' ? '補水（DrinkWater）' : '餵食（FeedPet）');
+      use.addEventListener('click', function () { post(item.useAction === 'drink' ? '/api/shop/drink' : '/api/shop/feed', { itemId: item.itemId }); });
+      card.appendChild(use);
+      box.appendChild(card);
+    });
+  }
+  function tick() {
+    if (!state.detail) return;
+    var elapsed = performance.now() - state.detailStart;
+    var remaining = Math.max(0, Math.ceil((state.minDwellMs - elapsed) / 1000));
+    $('shop-detail-countdown').textContent = remaining > 0
+      ? '詳情停留倒數 ' + remaining + ' 秒（僅前端 UI 計時；是否給分由後端 game-core 判定）'
+      : '已達建議停留時間，可關閉詳情送出停留時間（是否給分由後端 game-core 判定）';
+  }
+  function openDetail(item) {
+    if (state.timer) clearInterval(state.timer);
+    state.detail = item;
+    state.detailStart = performance.now();
+    $('shop-detail-card').hidden = false;
+    $('shop-detail-title').textContent = '商品詳情：' + item.name;
+    var labels = $('shop-detail-labels');
+    clear(labels);
+    labels.appendChild(badges(item));
+    var body = $('shop-detail-body');
+    clear(body);
+    var n = item.nutrition;
+    body.appendChild(el('div', 'meta', '營養分析：粗蛋白 ' + n.crudeProteinPercent + '%・粗脂肪 ' + n.crudeFatPercent + '%・水分 ' + n.moisturePercent + '%'));
+    body.appendChild(el('div', 'meta', '成分：' + item.ingredients));
+    body.appendChild(el('div', 'meta', '資料來源：' + item.sourceName));
+    if (item.disclaimer) body.appendChild(el('div', 'meta', '聲明：' + item.disclaimer));
+    tick();
+    state.timer = setInterval(tick, 200);
+  }
+  function closeDetail() {
+    if (!state.detail) return;
+    if (state.timer) clearInterval(state.timer);
+    state.timer = null;
+    var item = state.detail;
+    var dwellMs = Math.round(performance.now() - state.detailStart);
+    state.detail = null;
+    $('shop-detail-card').hidden = true;
+    post('/api/shop/inspect', { itemId: item.itemId, dwellMs: dwellMs });
+  }
+  function loadState() {
+    var url = '/api/shop/state' + (state.category ? '?category=' + encodeURIComponent(state.category) : '');
+    return request('GET', url).then(render).catch(function (e) { showError(String(e)); });
+  }
+  function post(url, body) {
+    return request('POST', url, body).then(function (d) {
+      render(d);
+      if (d && d.ok && state.category) return loadState();
+    }).catch(function (e) { showError(String(e)); });
+  }
+  $('shop-checkin-btn').addEventListener('click', function () { post('/api/shop/check-in', {}); });
+  $('shop-open-btn').addEventListener('click', function () { post('/api/shop/open', {}); });
+  Array.prototype.forEach.call(document.querySelectorAll('button[data-shop-interact]'), function (btn) {
+    btn.addEventListener('click', function () { post('/api/shop/interact', { kind: btn.getAttribute('data-shop-interact') }); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('button[data-shop-minutes]'), function (btn) {
+    btn.addEventListener('click', function () { post('/api/shop/advance', { minutes: Number(btn.getAttribute('data-shop-minutes')) }); });
+  });
+  $('shop-midnight-btn').addEventListener('click', function () { post('/api/shop/jump-before-midnight', {}); });
+  $('shop-rollback-btn').addEventListener('click', function () { post('/api/shop/rollback', { minutes: 60 }); });
+  $('shop-reset-btn').addEventListener('click', function () { post('/api/shop/reset', {}); });
+  $('shop-detail-close-btn').addEventListener('click', closeDetail);
+  $('shop-category').addEventListener('change', function (ev) { state.category = ev.target.value; loadState(); });
+  loadState();
+})();
+`;
+
 /** TC-02 6 組必測配對快捷按鈕（僅預填父母品種，不含任何規則）。 */
 const QUICK_PAIRS: readonly (readonly [string, string, string])[] = [
   ['munchkin', 'maine_coon', '曼赤肯 × 緬因'],
@@ -758,7 +955,7 @@ export function renderDashboardPage(info: DashboardPageInfo): string {
 <nav>
   <button class="active" data-tab="tab-genetics">Tab 1：領養盲盒與基因統計</button>
   <button data-tab="tab-care">Tab 2：即時照護與時間模擬器（完整版）</button>
-  <button disabled title="S3-01 / S3-02">Tab 3：原生廣告商店與存檔測試</button>
+  <button data-tab="tab-shop">Tab 3：原生廣告商店與背包</button>
   <button disabled title="S4-01 / S4-03">Tab 4：行為互動與長時模擬曲線</button>
   <button data-tab="tab-status">系統狀態</button>
 </nav>
@@ -873,6 +1070,61 @@ export function renderDashboardPage(info: DashboardPageInfo): string {
       <div class="care-log" id="care-log"></div>
     </div>
   </section>
+  <section id="tab-shop" class="tab">
+    <div class="card">
+      <h2>商店測試貓（Tab 3 獨立工作階段：開局積分、虛擬時鐘與每日上限皆與 Tab 1／Tab 2 隔離）</h2>
+      <div class="shop-clock" id="shop-clock">載入中…</div>
+      <div class="meta" id="shop-last-sim"></div>
+      <div class="shop-coins" id="shop-coins"></div>
+      <div class="care-bars" id="shop-bars"></div>
+      <div class="meta" id="shop-limits"></div>
+      <div class="meta" id="shop-outcome"></div>
+      <div class="error" id="shop-error"></div>
+    </div>
+    <div class="card">
+      <h2>每日任務與時間工具（全部經後端 API 呼叫 game-core EconomyEngine）</h2>
+      <div class="row">
+        <button class="action" id="shop-checkin-btn">每日簽到（ClaimDailyCheckIn）</button>
+        <button class="action" id="shop-open-btn">開啟商店（OpenShop）</button>
+        <button class="action" data-shop-interact="pet">摸頭（PetCat）</button>
+        <button class="action" data-shop-interact="play">玩耍（PlayWithPet）</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="ghost" data-shop-minutes="2">+2m</button>
+        <button class="ghost" data-shop-minutes="15">+15m</button>
+        <button class="ghost" data-shop-minutes="60">+1h</button>
+        <button class="ghost" data-shop-minutes="360">+6h</button>
+        <button class="ghost" data-shop-minutes="1440">+24h</button>
+        <button class="ghost" id="shop-midnight-btn">快轉至 23:59（跨午夜測試）</button>
+        <button class="ghost" id="shop-rollback-btn">時鐘回撥測試（-1h）</button>
+        <button class="ghost" id="shop-reset-btn">重置商店工作階段</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>原生廣告商店</h2>
+      <div class="row">
+        <label>分類篩選<select id="shop-category"><option value="">全部</option></select></label>
+      </div>
+      <div class="shop-grid" id="shop-items"></div>
+    </div>
+    <div class="card" id="shop-detail-card" hidden>
+      <h2 id="shop-detail-title">商品詳情</h2>
+      <div id="shop-detail-labels"></div>
+      <div class="meta" id="shop-detail-countdown"></div>
+      <div id="shop-detail-body"></div>
+      <div class="row" style="margin-top:8px">
+        <button class="action" id="shop-detail-close-btn">關閉詳情（送出停留時間）</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>背包（免費基礎品無限供應；付費品依庫存消耗）</h2>
+      <div class="shop-grid" id="shop-backpack"></div>
+    </div>
+    <div class="card">
+      <h2>最近一次事件（GameEvent）</h2>
+      <div class="care-log" id="shop-log"></div>
+    </div>
+  </section>
   <section id="tab-status" class="tab">
     <div class="card">
       <h2>系統狀態</h2>
@@ -885,6 +1137,7 @@ export function renderDashboardPage(info: DashboardPageInfo): string {
 <script>${SCRIPT}</script>
 <script>${LITTER_SCRIPT}</script>
 <script>${CARE_SCRIPT}</script>
+<script>${SHOP_SCRIPT}</script>
 </body>
 </html>`;
 }
