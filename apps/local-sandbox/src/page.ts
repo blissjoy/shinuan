@@ -836,10 +836,17 @@ const SHOP_SCRIPT = `
       var row = el('div', 'row');
       var detail = el('button', 'ghost', '查看詳情（營養成分）');
       detail.addEventListener('click', function () { openDetail(item); });
-      var buy = el('button', 'action', '購買 1 份');
-      buy.addEventListener('click', function () { post('/api/shop/buy', { itemId: item.itemId, quantity: 1 }); });
       row.appendChild(detail);
-      row.appendChild(buy);
+      if (item.productType === 'free') {
+        card.appendChild(el('div', 'meta free-hint', '免費無限供應，免購買可直接於商店／背包使用'));
+        var useFree = el('button', 'action', item.useAction === 'drink' ? '直接補水（DrinkWater）' : '直接餵食（FeedPet）');
+        useFree.addEventListener('click', function () { post(item.useAction === 'drink' ? '/api/shop/drink' : '/api/shop/feed', { itemId: item.itemId }); });
+        row.appendChild(useFree);
+      } else {
+        var buy = el('button', 'action', '購買 1 份');
+        buy.addEventListener('click', function () { post('/api/shop/buy', { itemId: item.itemId, quantity: 1 }); });
+        row.appendChild(buy);
+      }
       card.appendChild(row);
       box.appendChild(card);
     });

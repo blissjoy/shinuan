@@ -8,8 +8,10 @@
  */
 import { createServer, request as httpRequest, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { createContext, runInContext } from 'node:vm';
 import { afterEach, describe, expect, it } from 'vitest';
 import { BUILT_IN_DEFAULT_CONFIG } from '@shinuan/config-loader';
+import type { FoodCatalogItem, ValidatedGameConfig } from '@shinuan/contracts';
 import { createInitialDailyLimits, executeEconomyCommand, type EconomyState } from '@shinuan/game-core';
 import { createSandboxHandler, type SandboxHandlerOptions } from '../src/api';
 import { createCarePet } from '../src/care';
@@ -172,6 +174,195 @@ describe('GET /api/shop/state', () => {
     const bad = await call(r, 'GET', '/api/shop/state?category=fish');
     expect(bad.status).toBe(400);
     expect(bad.json['code']).toBe('INVALID_CATEGORY');
+  });
+});
+
+/** 以內建目錄為底，加入非 active（discontinued／pending_review）免費品之自訂目錄設定。 */
+function configWithInactiveFreeItems(): ValidatedGameConfig {
+  const base = CONFIG.foodCatalog.items.find((i) => i.itemId === 'free_basic_kibble')!;
+  const inactive = (itemId: string, status: 'discontinued' | 'pending_review'): FoodCatalogItem => ({
+    ...base,
+    itemId,
+    vendorInfo: { ...base.vendorInfo, name: `${base.vendorInfo.name}（${status}）` },
+    gameBalance: { ...base.gameBalance, status },
+  });
+  return {
+    ...CONFIG,
+    foodCatalog: {
+      ...CONFIG.foodCatalog,
+      items: [...CONFIG.foodCatalog.items, inactive('free_retired_kibble', 'discontinued'), inactive('free_pending_kibble', 'pending_review')],
+    },
+  };
+}
+
+describe('背包免費基礎品僅列 active 免費品（PR #58 外部審查意見 2）', () => {
+  it('自訂目錄含非 active 免費品時不列於 backpack.freeItems；分類篩選不影響免費品清單；非 active 免費品餵食由 game-core 拒絕', async () => {
+    const r = await start({ config: configWithInactiveFreeItems() });
+    const s = await call(r, 'GET', '/api/shop/state');
+    expect(s.status).toBe(200);
+    const freeIds = (s.json['backpack']['freeItems'] as any[]).map((i) => i.itemId);
+    expect(freeIds).toEqual(['free_basic_kibble', 'free_fresh_water']);
+    expect(freeIds).not.toContain('free_retired_kibble');
+    expect(freeIds).not.toContain('free_pending_kibble');
+    expect((s.json['backpack']['freeItems'] as any[]).every((i) => i.status === 'active' && i.productType === 'free' && i.count === null)).toBe(
+      true,
+    );
+    expect((s.json['shopItems'] as any[]).map((i) => i.itemId)).not.toContain('free_retired_kibble');
+
+    const filtered = await call(r, 'GET', '/api/shop/state?category=wet_food');
+    expect((filtered.json['backpack']['freeItems'] as any[]).map((i) => i.itemId)).toEqual(['free_basic_kibble', 'free_fresh_water']);
+
+    const retired = await call(r, 'POST', '/api/shop/feed', { itemId: 'free_retired_kibble' });
+    expect(retired.json['lastOutcome']['status']).toBe('rejected');
+    expect(retired.json['pet']['needs']).toEqual(s.json['pet']['needs']);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 首頁 Tab 3 腳本最小 DOM 執行（node:vm；不新增依賴）
+// ---------------------------------------------------------------------------
+
+interface FakeElement {
+  tagName: string;
+  className: string;
+  textContent: string;
+  value: string;
+  hidden: boolean;
+  style: Record<string, string>;
+  children: FakeElement[];
+  listeners: Record<string, ((ev: unknown) => void)[]>;
+  readonly firstChild: FakeElement | null;
+  appendChild(child: FakeElement): FakeElement;
+  removeChild(child: FakeElement): FakeElement;
+  addEventListener(type: string, fn: (ev: unknown) => void): void;
+  getAttribute(name: string): string | null;
+}
+
+function fakeElement(tagName: string): FakeElement {
+  const node: FakeElement = {
+    tagName: tagName.toUpperCase(),
+    className: '',
+    textContent: '',
+    value: '',
+    hidden: false,
+    style: {},
+    children: [],
+    listeners: {},
+    get firstChild() {
+      return node.children[0] ?? null;
+    },
+    appendChild(child) {
+      node.children.push(child);
+      return child;
+    },
+    removeChild(child) {
+      node.children.splice(node.children.indexOf(child), 1);
+      return child;
+    },
+    addEventListener(type, fn) {
+      (node.listeners[type] ??= []).push(fn);
+    },
+    getAttribute: () => null,
+  };
+  return node;
+}
+
+function allText(node: FakeElement): string {
+  return [node.textContent, ...node.children.map(allText)].join(' ');
+}
+
+function findAll(node: FakeElement, predicate: (n: FakeElement) => boolean): FakeElement[] {
+  return [...(predicate(node) ? [node] : []), ...node.children.flatMap((c) => findAll(c, predicate))];
+}
+
+/** 從首頁 HTML 取出 Tab 3 腳本，以最小假 DOM 執行；fetch 轉送至真實 Sandbox 伺服器並記錄呼叫。 */
+async function runShopScript(r: Running) {
+  const html = await (await fetch(`${r.baseUrl}/`)).text();
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]!);
+  const shopScript = scripts.find((s) => s.includes("'/api/shop/state'"));
+  expect(shopScript).toBeDefined();
+
+  const elements = new Map<string, FakeElement>();
+  const pending: Promise<unknown>[] = [];
+  const fetchCalls: { url: string; method: string; body: unknown }[] = [];
+  const document = {
+    getElementById(id: string) {
+      if (!elements.has(id)) elements.set(id, fakeElement('div'));
+      return elements.get(id)!;
+    },
+    createElement: (tag: string) => fakeElement(tag),
+    querySelectorAll: () => [],
+  };
+  const fakeFetch = (url: string, init: { method: string; body?: string }) => {
+    fetchCalls.push({ url, method: init.method, body: init.body === undefined ? undefined : JSON.parse(init.body) });
+    const p = fetch(`${r.baseUrl}${url}`, init as RequestInit)
+      .then((res) => res.text())
+      .then((text) => ({ json: () => Promise.resolve(JSON.parse(text) as unknown) }));
+    pending.push(p);
+    return p;
+  };
+  const context = createContext({
+    document,
+    fetch: fakeFetch,
+    performance: { now: () => 0 },
+    setInterval: () => 0,
+    clearInterval: () => undefined,
+  });
+  const settle = async () => {
+    for (let i = 0; i < 20; i += 1) {
+      const count = pending.length;
+      await Promise.allSettled(pending);
+      await new Promise((resolve) => setImmediate(resolve));
+      if (pending.length === count) {
+        await new Promise((resolve) => setImmediate(resolve));
+        if (pending.length === count) return;
+      }
+    }
+  };
+  runInContext(shopScript!, context);
+  await settle();
+  return { elements, fetchCalls, settle };
+}
+
+describe('首頁 Tab 3 免費基礎品渲染（PR #58 外部審查意見 1）', () => {
+  it('商店免費品卡片不顯示「購買 1 份」，改顯示免購買提示與直接使用按鈕並保留查看詳情；付費品仍可購買', async () => {
+    const r = await start();
+    const { elements, fetchCalls, settle } = await runShopScript(r);
+    expect(fetchCalls[0]).toMatchObject({ url: '/api/shop/state', method: 'GET' });
+    const box = elements.get('shop-items')!;
+    const cards = findAll(box, (n) => n.className === 'shop-item');
+    expect(cards).toHaveLength(8);
+    const cardOf = (name: string) => cards.find((c) => c.children[0]!.textContent === name)!;
+    const buttonsOf = (card: FakeElement) => findAll(card, (n) => n.tagName === 'BUTTON');
+
+    const freeItems = (await call(r, 'GET', '/api/shop/state')).json['shopItems'].filter((i: any) => i.productType === 'free') as any[];
+    expect(freeItems.map((i) => i.itemId)).toEqual(['free_basic_kibble', 'free_fresh_water']);
+    for (const item of freeItems) {
+      const card = cardOf(item.name);
+      expect(card, item.itemId).toBeDefined();
+      const labels = buttonsOf(card).map((b) => b.textContent);
+      expect(labels, item.itemId).not.toContain('購買 1 份');
+      expect(labels).toContain('查看詳情（營養成分）');
+      expect(allText(card)).toContain('免費無限供應，免購買可直接於商店／背包使用');
+      const use = buttonsOf(card).find((b) => b.textContent.startsWith('直接'))!;
+      expect(use.textContent).toBe(item.useAction === 'drink' ? '直接補水（DrinkWater）' : '直接餵食（FeedPet）');
+      const before = fetchCalls.length;
+      use.listeners['click']![0]!({});
+      await settle();
+      expect(fetchCalls[before]).toEqual({
+        url: item.useAction === 'drink' ? '/api/shop/drink' : '/api/shop/feed',
+        method: 'POST',
+        body: { itemId: item.itemId },
+      });
+      expect(fetchCalls.some((c) => c.url === '/api/shop/buy')).toBe(false);
+    }
+    // 直接使用後由後端 game-core 執行，不扣積分
+    expect(elements.get('shop-outcome')!.textContent).toContain('已執行');
+    expect(elements.get('shop-coins')!.textContent).toBe('積分 coins：200');
+
+    const paidCards = cards.filter((c) => !allText(c).includes('免費無限供應'));
+    expect(paidCards).toHaveLength(6);
+    for (const card of paidCards) expect(buttonsOf(card).map((b) => b.textContent)).toContain('購買 1 份');
   });
 });
 

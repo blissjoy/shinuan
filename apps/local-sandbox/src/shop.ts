@@ -209,7 +209,11 @@ export function describeShopSession(
     ...describeItem(item),
     exploredToday: dailyLimits.exploredProductIds.includes(item.itemId),
   }));
-  const freeItems = items.filter((item) => item.vendorInfo.productType === 'free').map((item) => ({ ...describeItem(item), count: null }));
+  // 背包免費基礎品：僅列 game-core `listShopItems` 判定為上架（active）之免費品（不套分類篩選）；
+  // 非 active 免費品於 game-core 無法 FeedPet／DrinkWater，故不列入可用清單（PR #58 外部審查意見 2）。
+  const freeItems = listShopItems(config.foodCatalog)
+    .filter((item) => item.vendorInfo.productType === 'free')
+    .map((item) => ({ ...describeItem(item), count: null }));
   const ownedItems = Object.keys(pet.inventory).map((itemId) => {
     const item = items.find((i) => i.itemId === itemId);
     const count = pet.inventory[itemId] ?? 0;
