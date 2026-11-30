@@ -6,6 +6,8 @@
  *   `POST /api/litter/generate`、`POST /api/litter/adopt`、`POST /api/litter/reset`
  * - S2-01（Tab 2 基礎版）：`GET /api/care/state`、`POST /api/care/advance`、`POST /api/care/rollback`、`POST /api/care/reset`
  *   （需求衰退、日夜係數、跨日與時鐘回撥一律呼叫 game-core `advancePetStateTo`；本檔只維護 Sandbox 虛擬時鐘）
+ * - S2-02（Tab 2 完整版）：`POST /api/care/fill`（測試用需求補滿＋game-core `evaluateRecoveryState` 即時重評）、
+ *   `POST /api/care/pause`（game-core `toggleCarePause`）、`POST /api/care/drill`（一鍵演練 3 天未登入 → CRITICAL → 2h Boost → 滿血）
  * - 所有基因生成、配對機率、R1 每日上限與帳號名額判定一律呼叫 `@shinuan/game-core`；本檔只做輸入驗證、轉發與計數彙整。
  * - 請求體上限 16 KB；非法輸入統一 HTTP 400 `{ ok: false, code, message }`；未知路徑 404；不支援之 Method 405。
  * - 請求欄位一律只讀 JSON 自身屬性，原型鏈繼承值視為缺漏（PR #53 Review B-01）。
@@ -56,7 +58,11 @@ import {
   createCareSession,
   describeCareSession,
   fastForwardCare,
+  fillCareNeeds,
+  isCareClockBehind,
   rollbackCareClock,
+  runCareRecoveryDrill,
+  setCarePause,
   type CareFastForwardMinutes,
   type CareSession,
 } from './care';
@@ -556,6 +562,46 @@ export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHan
         const next = createCareSession(config, now(), needs);
         careSession = next;
         sendJson(res, 200, { ok: true, ...careBody(next) });
+      },
+    },
+    '/api/care/fill': {
+      method: 'POST',
+      handle: async (req, res) => {
+        await readJsonObject(req);
+        const current = getCareSession();
+        if (isCareClockBehind(current)) {
+          throw new HttpError(409, 'CLOCK_BEHIND', 'Virtual clock is behind lastSimulatedAt; fast-forward before caring.');
+        }
+        const next = fillCareNeeds(current, timezoneOffsetMinutes());
+        careSession = next;
+        sendJson(res, 200, { ok: true, ...careBody(next) });
+      },
+    },
+    '/api/care/pause': {
+      method: 'POST',
+      handle: async (req, res) => {
+        const body = await readJsonObject(req);
+        const enabled = ownField(body, 'enabled');
+        if (typeof enabled !== 'boolean') {
+          throw new HttpError(400, 'INVALID_FIELD', 'enabled must be a boolean.');
+        }
+        const next = setCarePause(getCareSession(), enabled, timezoneOffsetMinutes());
+        careSession = next;
+        sendJson(res, 200, { ok: true, ...careBody(next) });
+      },
+    },
+    '/api/care/drill': {
+      method: 'POST',
+      handle: async (req, res) => {
+        await readJsonObject(req);
+        const tz = timezoneOffsetMinutes();
+        const drill = runCareRecoveryDrill(config, now(), tz);
+        careSession = drill.session;
+        sendJson(res, 200, {
+          ok: true,
+          ...careBody(drill.session),
+          drill: { stages: drill.stages, careRounds: drill.careRounds, reachedFullRecovery: drill.reachedFullRecovery },
+        });
       },
     },
   };

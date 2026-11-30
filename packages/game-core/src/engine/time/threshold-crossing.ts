@@ -44,11 +44,49 @@ export function computeSignedCrossingMs(
   return null;
 }
 
-/** S2-01 需求門檻清單（S2-02 於此擴充 60／50／70／40／20）。 */
+/** S2-01 需求門檻清單（保留供向下相容；S2-02 完整清單見 `TIME_ENGINE_THRESHOLDS`）。 */
 export const S2_01_NEED_THRESHOLDS = Object.freeze({
   hunger: Object.freeze([TIME_ENGINE_CONSTANTS.LOW_NEED_THRESHOLD, 0] as const),
   hydration: Object.freeze([TIME_ENGINE_CONSTANTS.LOW_NEED_THRESHOLD, 0] as const),
   mood: Object.freeze([0] as const),
+});
+
+/** 參與精確交點切割之連續數值欄位（S2-02）。 */
+export type TimeThresholdField =
+  | 'hunger'
+  | 'hydration'
+  | 'mood'
+  | 'health'
+  | 'below40Hours'
+  | 'below20Hours'
+  | 'recoveryBoostAccumulatedHours';
+
+export const TIME_THRESHOLD_FIELDS: readonly TimeThresholdField[] = Object.freeze([
+  'hunger',
+  'hydration',
+  'mood',
+  'health',
+  'below40Hours',
+  'below20Hours',
+  'recoveryBoostAccumulatedHours',
+] as const);
+
+const C = TIME_ENGINE_CONSTANTS;
+
+/**
+ * S2-02 完整門檻清單（Master PRD v2.1.31 §8.C.1 交點第 2～4 項；SPEC-02 設計 §3.3 步驟 2）：
+ * - `hunger`／`hydration`：`60, 50, 20, 0`；`mood`：`70, 40, 20, 0`
+ * - `health`：`100, 40, 10`
+ * - `below40Hours`：`72.0`；`below20Hours`：`48.0`；`recoveryBoostAccumulatedHours`：`2.0`
+ */
+export const TIME_ENGINE_THRESHOLDS: Readonly<Record<TimeThresholdField, readonly number[]>> = Object.freeze({
+  hunger: Object.freeze([C.NATURAL_RECOVERY_NEED_THRESHOLD, C.BOOST_NEED_THRESHOLD, C.LOW_NEED_THRESHOLD, 0]),
+  hydration: Object.freeze([C.NATURAL_RECOVERY_NEED_THRESHOLD, C.BOOST_NEED_THRESHOLD, C.LOW_NEED_THRESHOLD, 0]),
+  mood: Object.freeze([C.MOOD_HIGH_RECOVERY_THRESHOLD, C.MOOD_LOW_40_THRESHOLD, C.MOOD_LOW_20_THRESHOLD, 0]),
+  health: Object.freeze([C.HEALTH_MAX, C.HEALTH_MOOD_SAFE_FLOOR, C.HEALTH_MIN_FLOOR]),
+  below40Hours: Object.freeze([C.LOW_MOOD_40_TRIGGER_HOURS]),
+  below20Hours: Object.freeze([C.LOW_MOOD_20_TRIGGER_HOURS]),
+  recoveryBoostAccumulatedHours: Object.freeze([C.RECOVERY_BOOST_MAX_HOURS]),
 });
 
 /** 若數值距任一門檻 `<= VALUE_EPSILON`，貼齊該精確門檻；否則原值回傳。 */
