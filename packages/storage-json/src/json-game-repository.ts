@@ -18,7 +18,8 @@
  * 4. `schemaVersion` 未知或 `> 2` → Fail-Closed 拋 `SaveMigrationError('UNSUPPORTED_SCHEMA_VERSION')`，不回退、不覆寫；
  * 5. 雙檔皆無法使用 → 拋 `SaveCorruptedError`，絕不覆寫原始壞檔。
  *
- * 同一 Repository 實例之讀寫以內部佇列序列化，避免同程序內並行寫入競爭 `save.tmp`。
+ * 讀寫與遷移一律經 `withSaveDirectoryLock` 以「存檔資料夾」為鍵序列化：同一程序內指向同一資料夾之
+ * 所有 Repository 實例共用同一把互斥（PR #61 Code Review CR-02），避免並行競爭 `save.tmp`／`save.bak`／`save.json`。
  */
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -31,6 +32,7 @@ import {
   serializeGameState,
   validateGameState,
 } from '@shinuan/game-core';
+import { withSaveDirectoryLock } from './directory-lock';
 import { SaveCorruptedError, SaveWriteError } from './errors';
 import { isRetryableReplaceError, nodeJsonStorageFileOps, type JsonStorageFileOps } from './file-ops';
 
@@ -89,7 +91,6 @@ export class JsonGameRepository implements GameRepository {
   private readonly ops: JsonStorageFileOps;
   private readonly replaceRetry: { readonly attempts: number; readonly baseDelayMs: number };
   private readonly sleep: (ms: number) => Promise<void>;
-  private queue: Promise<unknown> = Promise.resolve();
 
   constructor(options: JsonGameRepositoryOptions) {
     if (typeof options.directory !== 'string' || options.directory.length === 0) {
@@ -123,11 +124,9 @@ export class JsonGameRepository implements GameRepository {
     return this.exclusive(() => this.loadUnlocked());
   }
 
-  /** 同實例讀寫序列化（前一操作失敗不影響後續操作排程）。 */
+  /** 依存檔資料夾跨實例序列化讀寫與遷移（前一操作失敗不影響後續操作排程；CR-02）。 */
   private exclusive<T>(task: () => Promise<T>): Promise<T> {
-    const run = this.queue.then(task, task);
-    this.queue = run.catch(() => undefined);
-    return run;
+    return withSaveDirectoryLock(this.directory, task);
   }
 
   // -------------------------------------------------------------------------

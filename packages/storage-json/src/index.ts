@@ -7,6 +7,7 @@
  */
 export const STORAGE_JSON_PACKAGE_NAME = '@shinuan/storage-json' as const;
 
+export * from './directory-lock';
 export * from './errors';
 export * from './file-ops';
 export * from './json-game-repository';
