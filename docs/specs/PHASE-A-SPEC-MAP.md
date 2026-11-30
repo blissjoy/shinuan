@@ -153,8 +153,8 @@
 
 1. **派工前（Gemini 主對話）：** 只摘錄該小單需要的規格與契約，寫成精簡派工包放進 `D:\Dropbox\ai-bridge\shinuan\tasks\<TASK-ID>\`（不讓 Claude 重讀整份 Master PRD），並強制要求 Claude 動工前對 Design 執行自我審核、遇疑即停。
 2. **開發（Claude Code，乾淨短視窗）：** 自 `master` 切任務分支實作＋自測＋建立 PR，對話框只回 3 行短回報。
-3. **獨立 QA（GitHub Copilot Free 主視窗 Agent 模式；滿額時 Fallback Claude `qa` 子代理）：** 於獨立 `git worktree` 針對 PR head commit 獨立執行 Vitest、純淨度檢核與邊界測試，輸出報告至 Dropbox 任務目錄。
-4. **獨立審查（Gemini 獨立 Reviewer 子代理，全新 `conversationId`）：** 核對 PR diff、PRD 條文、禁區保護與 QA 證據，出具 `APPROVED` / `CHANGES REQUESTED`。
+3. **獨立 Code Review（ChatGPT 外部獨立審查）：** 依 PR 內附派工單核對 PR diff、設計規格（SPEC／Design）、PRD 條文與授權範圍，直接於 PR 回覆 `APPROVED` / `CHANGES REQUESTED`（此關通過後方得進入獨立 QA）。
+4. **獨立 QA（GitHub Copilot Free 主視窗 Agent 模式；滿額時 Fallback Claude `qa` 子代理）：** 於獨立 `git worktree` 針對**已 `APPROVED` 之同一最終 PR head commit** 獨立執行 Vitest、純淨度檢核與邊界測試，輸出報告至 Dropbox 任務目錄並留言於 PR；若因修補導致程式碼與 Head SHA 變更，必須針對新 Head SHA 重走 `Code Review → 獨立 QA` 雙門檻。
 5. **PO 驗收與合併（R3-A）：** PO 檢視摘要與可視化看板後親自核准 Merge，關閉 Issue。
 
 [↑ 回到頂部目錄](#top)

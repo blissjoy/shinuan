@@ -11,7 +11,7 @@
   - [PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md](PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md)（手機 9:19.5 UI/UX ＋ Android 桌面 App 方塊跳台系統）
   - [ADR-001 動畫引擎 Rive](../decisions/ADR-001-animation-engine-rive.md) ｜ [ADR-002 雙平台原生橋接](../decisions/ADR-002-mobile-native-bridge-architecture.md)
 - **前置門檻：** 原則上待 **Phase A（`SHINUAN-S0-01` ～ `SHINUAN-S4-03`）封版**、且 `PetViewModel` 與 `packages/game-core` 通過 `TC-01`～`TC-10`／`TC-MH-01`～`TC-MH-12` 後正式開工；惟 **B1 美術產圖與 3 層著色離線試跑** 不依賴手機原生環境，可先行推進。
-- **追蹤原則：** 全 Phase B 共 **4 大工項 × 6 張精簡施工小單（`SHINUAN-B1-01` ～ `SHINUAN-B4-01`）**，比照 Phase A 落實拾戰 `P-08 v0.3`、`GOV-003 v0.1`、`MOS v0.3`（1 單 = 1 Issue + 1 Branch + 1 PR + 獨立 QA／Reviewer + PO R3-A 合併）。
+- **追蹤原則：** 全 Phase B 共 **4 大工項 × 6 張精簡施工小單（`SHINUAN-B1-01` ～ `SHINUAN-B4-01`）**，比照 Phase A 落實拾戰 `P-08 v0.3`、`GOV-003 v0.1`、`MOS v0.3`（1 單 = 1 Issue + 1 Branch + 1 PR + 獨立 Code Review → 獨立 QA + PO R3-A 合併）。
 
 ---
 
@@ -158,7 +158,7 @@ SHINUAN-B1-01（12 零件＋5 遮罩透明資產與後製腳本）
 
 ## 三、Phase B 封版結案門檻
 
-須同時滿足以下全部條件，並經獨立 QA 實測 `PASS`、獨立 Reviewer `APPROVED` 與 PO 核准，始得宣告 Phase B 封版並啟動 Phase C：
+須同時滿足以下全部條件，並經獨立 Code Review `APPROVED`、同一最終 Head SHA 獨立 QA 實測 `PASS` 與 PO 核准，始得宣告 Phase B 封版並啟動 Phase C：
 
 - [ ] `SHINUAN-B1-01` ～ `SHINUAN-B4-01` 全部 6 張小單對應之 PR 均已合併進 `master`。
 - [ ] 單隻測試貓 12 零件透明資產 ＋ 5 組遮罩 ＋ `< 20 ms` 3 層預合成器 ＋ Rive 6 支 P0-B 動作＋8 尾巴軌，**100% 通過渲染雙鐵律 A／B**。
