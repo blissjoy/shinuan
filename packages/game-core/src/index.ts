@@ -9,5 +9,7 @@
 export * from './domain/index';
 export * from './engine/index';
 export * from './ports/index';
+// S3-02 存檔純邏輯：validateGameState／migrateGameState（v1 -> v2）／序列化（零 I/O）
+export * from './save/index';
 
 export const GAME_CORE_PACKAGE_NAME = '@shinuan/game-core' as const;

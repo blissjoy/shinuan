@@ -20,6 +20,7 @@ import {
   type PetAppearance,
   type PetState,
   type PetViewModel,
+  type QuirkId,
   type RandomGenerator,
   type VendorInfo,
 } from '../src/index';
@@ -148,6 +149,7 @@ describe('PetState（PRD §8.A.1）', () => {
       | 'genetics'
       | 'basePersonality'
       | 'quirks'
+      | 'discoveredQuirks'
       | 'memories'
       | 'needs'
       | 'health'
@@ -160,6 +162,18 @@ describe('PetState（PRD §8.A.1）', () => {
       | 'lastSimulatedAt'
     >();
     expect(pet.coins).toBe(200);
+  });
+
+  it('discoveredQuirks 為選填 QuirkId 陣列（S3-02 Q1-A；既有夾具不帶此欄位仍合法）', () => {
+    expectTypeOf<PetState['discoveredQuirks']>().toEqualTypeOf<readonly QuirkId[] | undefined>();
+    expect('discoveredQuirks' in pet).toBe(false);
+    const discovered: PetState = { ...pet, discoveredQuirks: ['sun_bather'] };
+    expect(discovered.discoveredQuirks).toEqual(['sun_bather']);
+    const empty: PetState = { ...pet, discoveredQuirks: [] };
+    expect(empty.discoveredQuirks).toEqual([]);
+    // @ts-expect-error discoveredQuirks 元素必須為 MVP 白名單 QuirkId
+    const invalid: PetState = { ...pet, discoveredQuirks: ['unknown_quirk'] };
+    expect(invalid.discoveredQuirks).toHaveLength(1);
   });
 });
 

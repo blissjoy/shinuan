@@ -106,6 +106,11 @@ export interface PetState {
   readonly basePersonality: BasePersonality;
   /** 最多 2 個。 */
   readonly quirks: readonly QuirkId[];
+  /**
+   * 玩家已於陪伴互動中發現並解鎖顯示之小怪癖（PRD §8.A.1；v2.1.30 選填增量，預設 `[]`）。
+   * 選填以保持既有 S1-01～S3-01 夾具相容；存檔遷移層（S3-02）負責補齊 `[]`（PO 決策 S3-02 Q1-A）。
+   */
+  readonly discoveredQuirks?: readonly QuirkId[];
   readonly memories: PetMemories;
   readonly needs: PetNeeds;
   /** 嚴格限制 10~100。 */

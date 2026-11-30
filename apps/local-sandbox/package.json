@@ -9,6 +9,7 @@
   "dependencies": {
     "@shinuan/config-loader": "workspace:*",
     "@shinuan/contracts": "workspace:*",
-    "@shinuan/game-core": "workspace:*"
+    "@shinuan/game-core": "workspace:*",
+    "@shinuan/storage-json": "workspace:*"
   }
 }

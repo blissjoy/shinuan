@@ -13,6 +13,9 @@
  *   `POST /api/shop/open`、`POST /api/shop/inspect`、`POST /api/shop/buy`、`POST /api/shop/feed`、`POST /api/shop/drink`、
  *   `POST /api/shop/interact`（積分、上限、防重、跨日重置、購買與背包消耗一律呼叫 game-core EconomyEngine；
  *   Tab 3 獨立 `shopSession`，與 Tab 1／Tab 2 狀態完全隔離）
+ * - S3-02（Tab 3 存檔驗證區塊）：`GET /api/save/state`、`POST /api/save/write`（手動存檔）、`POST /api/save/reload`
+ *   （以全新 Repository 實例重新載入驗證）、`POST /api/save/simulate-corruption`（截斷 save.json 後自 save.bak 回退）；
+ *   防損寫檔、驗證、遷移與回退一律呼叫 `@shinuan/storage-json` `JsonGameRepository`（未設定 `saveDirectory` 時回 503）
  * - 所有基因生成、配對機率、R1 每日上限與帳號名額判定一律呼叫 `@shinuan/game-core`；本檔只做輸入驗證、轉發與計數彙整。
  * - 請求體上限 16 KB；非法輸入統一 HTTP 400 `{ ok: false, code, message }`；未知路徑 404；不支援之 Method 405。
  * - 請求欄位一律只讀 JSON 自身屬性，原型鏈繼承值視為缺漏（PR #53 Review B-01）。
@@ -39,6 +42,7 @@ import {
 import {
   EconomyEngineError,
   GENETICS_VERSION,
+  GameStateValidationError,
   GeneticsEngine,
   GeneticsError,
   PRNG_ALGORITHM_VERSION,
@@ -72,7 +76,18 @@ import {
   type CareFastForwardMinutes,
   type CareSession,
 } from './care';
+import { JsonGameRepository, SaveCorruptedError, SaveMigrationError, SaveWriteError } from '@shinuan/storage-json';
 import { renderDashboardPage } from './page';
+import {
+  buildShopGameState,
+  canonicalJson,
+  describeSaveFiles,
+  readTextIfExists,
+  restoreShopSession,
+  summarizeDiagnostics,
+  summarizeState,
+  truncateMainSaveFile,
+} from './save-panel';
 import {
   SHOP_FAST_FORWARD_MINUTES,
   SHOP_INTERACTION_KINDS,
@@ -120,6 +135,8 @@ export interface SandboxHandlerOptions {
   readonly logError?: (message: string, error: unknown) => void;
   /** 本地時區偏移（分鐘，台北 UTC+8 = 480；僅 Sandbox 使用；預設取主機時區，測試可注入）。 */
   readonly timezoneOffsetMinutes?: () => number;
+  /** Tab 3 存檔驗證區塊之存檔資料夾（S3-02；未提供時存檔路由回 503 `SAVE_UNAVAILABLE`）。 */
+  readonly saveDirectory?: string;
 }
 
 /** Sandbox 記憶體內之領養工作階段（對應存檔 dailyLimits／activePendingLitter／accountMeta）。 */
@@ -284,6 +301,42 @@ export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHan
     return shopSession;
   };
   const shopBody = (current: ShopSession) => ({ ok: true, ...describeShopSession(current, config, timezoneOffsetMinutes()) });
+  // S3-02 Tab 3 存檔驗證：帳戶層隨存檔沿用；記錄最後一次手動存檔內容供重載比對
+  const saveDirectory = options.saveDirectory;
+  let saveAccountMeta: AccountMeta | null = null;
+  let lastSavedCanonical: string | null = null;
+  const requireSaveRepository = (): JsonGameRepository => {
+    if (saveDirectory === undefined || saveDirectory.length === 0) {
+      throw new HttpError(503, 'SAVE_UNAVAILABLE', 'Sandbox save directory is not configured.');
+    }
+    // 每次操作建立全新 Repository 實例，模擬關閉後重新開啟（不共用記憶體快取）
+    return new JsonGameRepository({ directory: saveDirectory });
+  };
+  const saveFilesBody = async (repository: JsonGameRepository) => ({
+    directory: repository.directory,
+    files: await describeSaveFiles(repository),
+  });
+  /** 以全新 Repository 讀檔並還原 Tab 3 工作階段（回傳診斷與是否與最後一次手動存檔一致）。 */
+  const reloadFromDisk = async (res: ServerResponse, extra: Record<string, unknown> = {}): Promise<void> => {
+    const repository = requireSaveRepository();
+    const result = await repository.loadWithDiagnostics();
+    if (result.state === null) {
+      sendJson(res, 409, { ok: false, code: 'NO_SAVE_FOUND', message: 'No save.json or save.bak exists yet.', ...(await saveFilesBody(repository)) });
+      return;
+    }
+    const restored = restoreShopSession(result.state);
+    shopSession = restored;
+    saveAccountMeta = result.state.accountMeta ?? null;
+    sendJson(res, 200, {
+      ok: true,
+      ...extra,
+      diagnostics: summarizeDiagnostics(result),
+      loaded: summarizeState(result.state),
+      matchesLastSave: lastSavedCanonical === null ? null : canonicalJson(result.state) === lastSavedCanonical,
+      ...(await saveFilesBody(repository)),
+      shop: shopBody(restored),
+    });
+  };
   const requireShopItemId = (value: unknown, field: string): string => {
     if (typeof value !== 'string' || value.length === 0 || value.length > MAX_SHOP_ITEM_ID_LENGTH) {
       throw new HttpError(400, 'INVALID_ITEM_ID', `${field} must be a non-empty string of at most ${MAX_SHOP_ITEM_ID_LENGTH} characters.`);
@@ -768,6 +821,57 @@ export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHan
           return shopCommands.interact(clockMs, kind as ShopInteractionKind);
         }),
     },
+    '/api/save/state': {
+      method: 'GET',
+      handle: async (_req, res) => {
+        if (saveDirectory === undefined || saveDirectory.length === 0) {
+          sendJson(res, 200, { ok: true, available: false, hasManualSave: false });
+          return;
+        }
+        const repository = requireSaveRepository();
+        sendJson(res, 200, { ok: true, available: true, hasManualSave: lastSavedCanonical !== null, ...(await saveFilesBody(repository)) });
+      },
+    },
+    '/api/save/write': {
+      method: 'POST',
+      handle: async (req, res) => {
+        await readJsonObject(req);
+        const repository = requireSaveRepository();
+        const state = buildShopGameState(getShopSession(), saveAccountMeta);
+        await repository.save(state);
+        saveAccountMeta = state.accountMeta ?? null;
+        // 以讀檔後之正規化結果（含遷移補齊之預設欄位）作為比對基準
+        const verify = await new JsonGameRepository({ directory: repository.directory }).loadWithDiagnostics();
+        lastSavedCanonical = verify.state === null ? null : canonicalJson(verify.state);
+        sendJson(res, 200, {
+          ok: true,
+          saved: summarizeState(state),
+          ...(await saveFilesBody(repository)),
+          shop: shopBody(getShopSession()),
+        });
+      },
+    },
+    '/api/save/reload': {
+      method: 'POST',
+      handle: async (req, res) => {
+        await readJsonObject(req);
+        await reloadFromDisk(res);
+      },
+    },
+    '/api/save/simulate-corruption': {
+      method: 'POST',
+      handle: async (req, res) => {
+        await readJsonObject(req);
+        const repository = requireSaveRepository();
+        const original = await readTextIfExists(repository.paths.main);
+        if (original === null) {
+          sendJson(res, 409, { ok: false, code: 'NO_SAVE_FOUND', message: 'save.json does not exist; save first.', ...(await saveFilesBody(repository)) });
+          return;
+        }
+        const truncatedBytes = await truncateMainSaveFile(repository, original);
+        await reloadFromDisk(res, { corruption: { file: 'save.json', truncatedBytes } });
+      },
+    },
   };
 
   const fail = (res: ServerResponse, error: unknown): void => {
@@ -779,6 +883,15 @@ export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHan
       sendError(res, error.status, error.code, error.message);
     } else if (error instanceof GeneticsError || error instanceof TimeEngineError || error instanceof EconomyEngineError) {
       sendError(res, 400, error.code, error.message);
+    } else if (error instanceof GameStateValidationError) {
+      sendError(res, 400, error.code, error.message);
+    } else if (error instanceof SaveCorruptedError || error instanceof SaveMigrationError) {
+      // 存檔 Fail-Closed：原始檔案保持不變，提示看板
+      sendError(res, 409, error.code, error.message);
+    } else if (error instanceof SaveWriteError) {
+      // 磁碟錯誤細節（可能含本機路徑）只寫入本機 log（NB-02）
+      logError('shinuan local-sandbox: save write failed', error);
+      sendError(res, 500, error.code, 'Save write failed; save.json was left unchanged.');
     } else {
       // 內部例外細節只寫入本機 log，不回傳呼叫端（NB-02）
       logError('shinuan local-sandbox: unexpected error', error);
