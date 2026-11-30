@@ -4,7 +4,7 @@
 
 > **導覽與追溯：** [← 回到規格入口](../README.md#entry-spec-03) ｜ [所屬規格 SPEC-03](./SPEC.md) ｜ [Phase A 規格地圖](../PHASE-A-SPEC-MAP.md#spec-03) ｜ [Master PRD v2.1.31](../../PRD/AI_虛擬桌寵專案規格與需求書%20%28Master%20PRD%29.md) ｜ [ADR-003 存檔演進](../../decisions/ADR-003-save-storage-json-to-sqlite.md) ｜ [GitHub Issue #15](https://github.com/blissjoy/shinuan/issues/15) / [#16](https://github.com/blissjoy/shinuan/issues/16)
 
-> **狀態：APPROVED（PO 已於 2026-11-26 核准 §5 全部 4 項設計決策，並於 2026-11-27 `SHINUAN-DOC-08` 補齊 R1 每日 3 胎跨日重置與存檔遷移契約；派工包強制加入 Claude Design 自我審核與遇疑即停條款）**
+> **狀態：APPROVED（PO 已於 2026-11-26 核准 §5 全部 4 項設計決策，並於 2026-11-27 `SHINUAN-DOC-08` 補齊 R1 每日 3 胎跨日重置與存檔遷移契約；2026-11-30 `SHINUAN-DOC-18` 回寫 PO 對 `S3-02` 之 Q1-A～Q5-A 正式勘誤）**
 > **對應唯一正式規格：** `Master PRD v2.1.31`（§2.1、§4.4、§5.1、§8.A.1、§8.A.5、§8.C.2、§8.C.3、§8.E.1、§8.E.2 `TC-07`/`TC-10`、§8.E.3 `TC-MH-11`）
 > **設計產出路徑（Dropbox）：** `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-S3-01\SPEC-03-economy-save-design.md`
 > **未來納入 Repo 路徑：** `docs/specs/SPEC-03-economy-save/SPEC-03-economy-save-design.md`
@@ -104,11 +104,11 @@ export const ECONOMY_CONSTANTS = Object.freeze({
 ### 3.1 純邏輯層（`packages/game-core/src/save/`，零 `fs`/`path`）
 
 1. **`validateGameState(raw: unknown)`：**
-   - 深度檢查所有必填欄位與值域不變量：`schemaVersion === 2`、有限數檢核（拒 `NaN`/`Infinity`）、`needs ∈ [0, 100]`、`health ∈ [10, 100]`、`recoveryBoostAccumulatedHours ∈ [0, 2.0]`、`lowMoodDuration.below40Hours >= 0`、`lowMoodDuration.below20Hours >= 0`、`coins >= 0`、`inventory` 均為非負整數、`genetics` 七大圖層與版本號完整、`dailyLimits` 日期字串符合 `YYYY-MM-DD`、`dailyLimits.littersGeneratedToday` 為非負整數（`>= 0`）、`dailyLimits.lastLitterGeneratedAt` 為 `null` 或有限時間戳；帳戶層 `accountMeta` 必須存在且滿足 `accountId` 為非空字串、`maxFreeOwnedPets >= 1`（整數）、`purchasedExtraPetSlots >= 0`（整數）、`ownedPetIds` 為無重複非空字串陣列，且當存檔存在活躍 `pet` 時，`ownedPetIds` 必須包含 `pet.id`。
-   - 完全相容 `Master PRD v2.1.31` 增量欄位（如 `discoveredQuirks`、`coatGenotype`、`noseColor`、`pawPadColor`、`littersGeneratedToday`、`lastLitterGeneratedAt`、`accountMeta` 與 Phase C 選填去重陣列 `processedWidgetCommandIds` 等）。
+   - 深度檢查所有必填欄位與值域不變量：`schemaVersion === 2`、有限數檢核（拒 `NaN`/`Infinity`）、`needs ∈ [0, 100]`、`health ∈ [10, 100]`、`recoveryBoostAccumulatedHours ∈ [0, 2.0]`（依 Q5-A 僅驗單欄位值域，不加 `CRITICAL && >= 2.0` 跨欄位拒絕，由狀態機矯正）、`lowMoodDuration.below40Hours >= 0`、`lowMoodDuration.below20Hours >= 0`、`coins >= 0`、`inventory` 均為非負整數、`genetics` 七大圖層與版本號完整、`dailyLimits` 日期字串符合 `YYYY-MM-DD`、`dailyLimits.littersGeneratedToday` 為非負整數（`>= 0`）、`dailyLimits.lastLitterGeneratedAt` 為 `null` 或有限時間戳；帳戶層 `accountMeta` 必須存在且滿足 `accountId` 為非空字串、`maxFreeOwnedPets >= 1`（整數）、`purchasedExtraPetSlots >= 0`（整數）、`ownedPetIds` 為無重複非空字串陣列，且當存檔存在活躍 `pet` 時，`ownedPetIds` 必須包含 `pet.id`。
+   - 相容 `Master PRD v2.1.31` 增量欄位：`PetState.discoveredQuirks?: readonly QuirkId[]`（依 Q1-A 列入 `@shinuan/contracts` 選填欄位）、`coatGenotype`、`noseColor`、`pawPadColor`、`littersGeneratedToday`、`lastLitterGeneratedAt`、`accountMeta` 與 `activePendingLitter`（`S1-04` Q3=A）。**Q2-A 勘誤：** `processedWidgetCommandIds` 不在 PRD v2.1.31 與 `@shinuan/contracts` 中（屬 Phase C 預留），Phase A 缺失視為合法；若存在僅驗證為無重複非空字串陣列並原樣保留，待 Phase C 正式定義後再補。
 2. **`migrateGameState(raw: unknown)`（`v1 -> v2` 與 `v2` 舊子版向後補齊遷移）：**
    - 統一帳戶層遷移輔助規則（`ensureAccountMeta(state)`）：若存檔缺失 `accountMeta`，一律確定性初始化為 `{ accountId: 'local-default-account', maxFreeOwnedPets: 1, purchasedExtraPetSlots: 0, ownedPetIds: state.pet?.id ? [state.pet.id] : [] }`（固定穩定本機 ID，重載不隨機變更，待 Phase E 雲端登入再綁定遠端 UID）；若已有 `accountMeta` 且存檔存在合法 `state.pet?.id` 但尚未列入 `ownedPetIds`，自動去重補入 `state.pet.id`，防止舊存檔玩家異常重獲免費領養名額。
-   - 若 `schemaVersion === 2`：補齊 v2.1.30+ 新增選填預設值（`pet.discoveredQuirks ??= []`、`dailyLimits.littersGeneratedToday ??= 0`、`dailyLimits.lastLitterGeneratedAt ??= null`、`processedWidgetCommandIds ??= []`），並執行 `ensureAccountMeta(state)` 後通過 `validateGameState` 回傳。
+   - 若 `schemaVersion === 2`：補齊 v2.1.30+ 新增選填預設值（`pet.discoveredQuirks ??= []`、`dailyLimits.littersGeneratedToday ??= 0`、`dailyLimits.lastLitterGeneratedAt ??= null`、`activePendingLitter ??= null`；**不寫入 `processedWidgetCommandIds`**），並執行 `ensureAccountMeta(state)` 後通過 `validateGameState` 回傳。
    - 若 `schemaVersion === 1`：補齊所有 v2 缺失欄位預設值：
      - `pet.microchipId ??= null`
      - `pet.genetics.fatherPetId ??= null`、`pet.genetics.motherPetId ??= null`
@@ -117,26 +117,26 @@ export const ECONOMY_CONSTANTS = Object.freeze({
      - `pet.isCarePaused ??= false`
      - `pet.discoveredQuirks ??= []`
      - `dailyLimits.littersGeneratedToday ??= 0`、`dailyLimits.lastLitterGeneratedAt ??= null`
-     - `processedWidgetCommandIds ??= []`
+     - `activePendingLitter ??= null`（不寫入 `processedWidgetCommandIds`）
      - 執行 `ensureAccountMeta(state)`（初始化 `accountMeta` 並回填既有 `pet.id` 至 `ownedPetIds`）
      - 升級 `schemaVersion = 2`，最後必須通過 `validateGameState`；**嚴禁更動既有 `seed`、`appearance`、`basePersonality`、`quirks`、`coins`、`inventory` 或 `lastSimulatedAt`**。
    - 若 `schemaVersion` 未知或高於支援版本（`> 2`）：Fail-Closed 拒絕載入，不得靜默降級覆寫存檔。
 
 ### 3.2 防損磁碟寫入與回退流程（Node `JsonGameRepository` Adapter）
 
-檔案位置（同一資料夾內三檔配對）：`save.json`（主檔）、`save.tmp`（暫存寫入檔）、`save.bak`（上一次已驗證合法備份檔）。
+檔案位置（同一資料夾內配對）：`save.json`（主檔）、`save.tmp`（暫存寫入檔）、`save.bak`（上一次已驗證合法備份檔）、`save.v1.bak`（`v1` 遷移前原始存檔獨立備份，僅於不存在時建立）。
 
 1. **防損寫檔（`save(state)`）：**
    1. 以 `validateGameState(state)` 驗證記憶體狀態合法；
    2. 寫入 `save.tmp`（UTF-8 無 BOM，格式化 JSON 利於本機除錯）並刷入磁碟；
    3. **讀回驗證：** 立即重新讀取 `save.tmp` 執行 `JSON.parse` ＋ `validateGameState`，任一步失敗則丟棄 `save.tmp` 並拋錯（絕不覆寫原 `save.json`）；
    4. 若既有的 `save.json` 存在且可解析通過驗證，先複製為 `save.bak`；
-   5. 將 `save.tmp` 原子替換為 `save.json`（Windows 上若 `rename` 遇鎖定或既存在衝突，採安全的原子替換處理並確保 `save.bak` 完好）。
+   5. 將 `save.tmp` 原子替換為 `save.json`（Windows 上若 `rename` 遇 `EPERM`/`EBUSY`/`EACCES` 鎖定採有限重試並確保 `save.bak` 完好）。
 2. **防損讀檔與遷移回退（`load()`）：**
    1. 若 `save.json` 與 `save.bak` 皆不存在 → 回傳 `null`（全新開局）；
    2. 嘗試讀取並解析 `save.json`：
-      - 若為 `v1` 舊存檔：先將原始未改動檔案備份為 `save.bak`（保留原始現場），再執行 `migrateGameState`；若遷移成功即走防損寫檔升級為 `v2`；若遷移失敗則安全回退讀取 `save.bak` 或拋出明確遷移錯誤；
-      - 若 `save.json` 損毀／截斷／JSON 壞檔／Schema 驗證失敗 → 自動嘗試讀取 `save.bak` 並回傳（帶明確可觀測狀態供日誌與看板提示「已自 `save.bak` 自動救援還原」）；
+      - 若為 `v1` 舊存檔（**Q3-A 勘誤**）：先將原始未改動檔案備份為獨立遷移備份 **`save.v1.bak`**（僅於不存在時建立，**絕不覆寫既有 `save.bak`**），再執行 `migrateGameState`；若遷移成功即走防損寫檔升級為 `v2`；若遷移失敗則依序嘗試讀取 `save.bak`（若 `save.bak` 為 `v1` 亦須經 `migrateGameState`），皆失敗則拋出 `SaveMigrationError` 且不覆寫任何檔案；
+      - 若 `save.json` 損毀／截斷／JSON 壞檔／Schema 驗證失敗 → 自動嘗試讀取 `save.bak`（若 `save.bak` 為 `v1` 亦須經 `migrateGameState`）並回傳（帶明確可觀測狀態供日誌與看板提示「已自 `save.bak` 自動救援還原」）；
       - 若 `save.json` 與 `save.bak` 皆損毀 → Fail-Closed 拋出明確 `SaveCorruptedError`，絕不覆寫原始壞檔。
 
 ---
@@ -169,4 +169,4 @@ export const ECONOMY_CONSTANTS = Object.freeze({
 | --- | --- | --- |
 | **`TC-07`** | `S3-01` | 開局 200 積分；20h＋本地日期雙重防重簽到；`OpenShop` 首開 `+5`；`InspectProduct` `<3s` 不給分、`>=3s` 每品 `+10` 同日重複不給分、上限 `30`；跨午夜（`23:59 -> 00:01`）正確重置；互動超過 `25` 積分後續給 `mood +3`；購買扣分不負數；免費品免扣背包；軟下架 `discontinued` 商店隱藏但背包可用；需求嚴格 `[0, 100]` Clamp |
 | **`TC-MH-11`** | `S3-02` | Day 1 `08:00` Fixture（`lowMoodDuration = {55.5, 23.5}`）→ 防損存檔 → 關閉重載斷言 `{55.5, 23.5}` → `TimeEngine` 推進 `1.0h` → 斷言 `{56.5, 24.5}`（誤差 `< 1e-9`） |
-| **防損與遷移專測** | `S3-02` | `save.tmp` 驗證失敗不破壞 `save.json`；`save.json` 損毀自動自 `save.bak` 還原；`v1 -> v2` 遷移補齊全部缺失欄位且 `genetics.appearance`／`seed`／`basePersonality`／`quirks` 100% 零更動；遷移失敗安全回退備份 |
+| **防損與遷移專測** | `S3-02` | `save.tmp` 驗證失敗不破壞 `save.json`；`save.json` 損毀自動自 `save.bak` 還原（含 `v1` 備份遷移）；`v1 -> v2` 建立 `save.v1.bak` 且不覆寫既有 `save.bak`、補齊缺失欄位且 `genetics.appearance`／`seed`／`basePersonality`／`quirks` 100% 零更動；遷移失敗回退 |
