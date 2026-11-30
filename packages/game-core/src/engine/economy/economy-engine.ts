@@ -425,7 +425,8 @@ interface Outcome {
  * - Fail-Closed：非法 `state`／`catalog`／`command`／`context`／時區一律拋 `EconomyEngineError`。
  * - `command.timestamp < pet.lastSimulatedAt` ➔ 一律拒絕：`ClockRollbackDetected` ＋ `CommandRejected(CLOCK_OR_DATE_ROLLBACK)`，狀態不變。
  * - 其餘先以 `command.timestamp` 呼叫 `syncDailyLimitsForDate`；本地日期倒退時絕不重置當日上限，
- *   領獎類指令（簽到、開店、探索、摸頭／玩耍）回 `CommandRejected(CLOCK_OR_DATE_ROLLBACK)`。
+ *   簽到、開店、探索回 `CommandRejected(CLOCK_OR_DATE_ROLLBACK)`；摸頭／玩耍不發積分但照常 mood +3 與 P1-4 重評
+ *   （PO 決策 §4 #2 方案 (a)）；購買、餵食、補水照常執行。
  * - 改變需求之指令（`PetCat`／`PlayWithPet` 非冷卻、`FeedPet`、`DrinkWater`）完成後立即
  *   `evaluateRecoveryState(nextPet, command.timestamp)`（P1-4）。
  * - 不隱式呼叫 `advancePetStateTo`；不修改 `lastSimulatedAt`。
@@ -475,7 +476,9 @@ export function executeEconomyCommand<S extends EconomyState>(
       break;
     case 'PetCat':
     case 'PlayWithPet':
-      outcome = sync.ok ? interact(pet, dailyLimits, command, inNegativeCooldown) : rollbackRejected();
+      // PO 決策 S3-01 §4 #2 方案 (a)：僅本地日期倒退時暫停發放互動積分（grant = 0、dailyLimits 不累計），
+      // 但非冷卻時照常 mood +3 與 P1-4 重評，避免緊急救援被跨西時區阻斷。
+      outcome = interact(pet, dailyLimits, command, inNegativeCooldown, sync.ok);
       break;
     case 'BuyItem':
       outcome = buyItem(pet, dailyLimits, items, command);
@@ -585,12 +588,16 @@ function inspectProduct(
   };
 }
 
-/** `PetCat`／`PlayWithPet`（`+5` 日上限 25；超額續給 `mood +3`；冷卻中僅回 `CommandExecuted`；PO 決策 §3 #2）。 */
+/**
+ * `PetCat`／`PlayWithPet`（`+5` 日上限 25；超額續給 `mood +3`；冷卻中僅回 `CommandExecuted`；PO 決策 §3 #2）。
+ * `coinsAllowed === false`（僅本地日期倒退；PO 決策 §4 #2 方案 (a)）：`grant = 0`、`dailyLimits` 原樣不累計，其餘照常。
+ */
 function interact(
   pet: PetState,
   dailyLimits: DailyLimits,
   command: PetCatCommand | PlayWithPetCommand,
   inNegativeCooldown: boolean,
+  coinsAllowed: boolean,
 ): Outcome {
   const { timestamp } = command;
   if (inNegativeCooldown) {
@@ -598,7 +605,7 @@ function interact(
   }
   const needs: PetNeeds = Object.freeze({ ...pet.needs, mood: clampNeed(pet.needs.mood + INTERACTION_MOOD_GAIN) });
   const grant =
-    dailyLimits.interactionCoinsEarned < DAILY_INTERACTION_COIN_CAP
+    coinsAllowed && dailyLimits.interactionCoinsEarned < DAILY_INTERACTION_COIN_CAP
       ? Math.min(INTERACTION_COINS, DAILY_INTERACTION_COIN_CAP - dailyLimits.interactionCoinsEarned)
       : 0;
   const balance = pet.coins + grant;

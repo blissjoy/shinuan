@@ -180,20 +180,22 @@ describe('executeEconomyCommand：回撥與日期倒退', () => {
     }
   });
 
-  it('本地日期倒退（時間未早於 lastSimulatedAt）：領獎類拒絕、當日上限不重置；購買／餵食照常但 dailyLimits 不變', () => {
+  it('本地日期倒退（時間未早於 lastSimulatedAt）：簽到／開店／探索拒絕、當日上限不重置；購買／餵食／補水照常但 dailyLimits 不變', () => {
     const state = makeEconomyState({
       lastSimulatedAt: at(1, 9),
-      needs: { hunger: 50 },
+      needs: { hunger: 50, hydration: 50 },
       dailyLimits: { localDate: '2026-12-03', lastActiveLocalDate: '2026-12-03', shopOpenedToday: true, interactionCoinsEarned: 25 },
     });
     for (const command of [
+      { type: 'ClaimDailyCheckIn', timestamp: at(1, 10) },
       { type: 'OpenShop', timestamp: at(1, 10) },
       { type: 'InspectProduct', timestamp: at(1, 10), itemId: 'shop_chicken_can', dwellMs: 5_000 },
-      { type: 'PetCat', timestamp: at(1, 10) },
     ] as EconomyCommand[]) {
       const res = run(state, command);
+      expect(res.events.map((e) => e.type), command.type).toEqual(['CommandRejected']);
       expect(rejection(res.events)).toBe('CLOCK_OR_DATE_ROLLBACK');
       expect(res.state.dailyLimits).toEqual(state.dailyLimits);
+      expect(res.state.pet.coins).toBe(200);
     }
     const buy = run(state, { type: 'BuyItem', timestamp: at(1, 10), itemId: 'shop_chicken_can' });
     expect(rejection(buy.events)).toBeUndefined();
@@ -201,6 +203,59 @@ describe('executeEconomyCommand：回撥與日期倒退', () => {
     const feed = run(state, { type: 'FeedPet', timestamp: at(1, 10), itemId: 'free_basic_kibble' });
     expect(rejection(feed.events)).toBeUndefined();
     expect(feed.state.pet.needs.hunger).toBe(75);
+    expect(feed.state.dailyLimits).toEqual(state.dailyLimits);
+    const drink = run(state, { type: 'DrinkWater', timestamp: at(1, 10) });
+    expect(rejection(drink.events)).toBeUndefined();
+    expect(drink.state.pet.needs.hydration).toBe(82);
+    expect(drink.state.dailyLimits).toEqual(state.dailyLimits);
+  });
+
+  it('往西改時區僅本地日期倒退（PO 決策 §4 #2 方案 (a)）：PetCat／PlayWithPet 照給 mood +3 與 P1-4 重評、不發積分、dailyLimits 不累計', () => {
+    // 台北時間 2026-12-02 01:00 建立狀態（localDate = 2026-12-02），2 小時後改用 UTC-10：本地日期回到 2026-12-01
+    const state = makeEconomyState({
+      lastSimulatedAt: at(2, 1),
+      needs: { mood: 38 },
+      lowMoodDuration: { below40Hours: 6.5, below20Hours: 0 },
+    });
+    expect(state.dailyLimits.localDate).toBe('2026-12-02');
+    expect(state.dailyLimits.interactionCoinsEarned).toBe(0);
+    const t = at(2, 3);
+    const WEST_TZ = -600;
+    for (const type of ['PetCat', 'PlayWithPet'] as const) {
+      const res = run(state, { type, timestamp: t }, WEST_TZ);
+      expect(res.events.map((e) => e.type), type).toEqual(['NeedsUpdated', 'CommandExecuted']);
+      expect(rejection(res.events)).toBeUndefined();
+      expect(res.events.some((e) => e.type === 'CoinsChanged')).toBe(false);
+      expect(res.state.pet.coins).toBe(200);
+      expect(res.state.pet.needs.mood).toBe(41);
+      expect(res.state.pet.lowMoodDuration).toEqual({ below40Hours: 0, below20Hours: 0 });
+      expect(res.state.dailyLimits).toEqual(state.dailyLimits);
+      expect(res.state.dailyLimits.interactionCoinsEarned).toBe(0);
+    }
+    // 同一情境下簽到／開店仍拒絕
+    expect(rejection(run(state, { type: 'OpenShop', timestamp: t }, WEST_TZ).events)).toBe('CLOCK_OR_DATE_ROLLBACK');
+    expect(rejection(run(state, { type: 'ClaimDailyCheckIn', timestamp: t }, WEST_TZ).events)).toBe('CLOCK_OR_DATE_ROLLBACK');
+  });
+
+  it('往西改時區僅本地日期倒退且 inNegativeCooldown = true：仍只回 CommandExecuted，不增 mood、不發積分、不重評', () => {
+    const state = makeEconomyState({
+      lastSimulatedAt: at(2, 1),
+      needs: { mood: 38 },
+      lowMoodDuration: { below40Hours: 6.5, below20Hours: 0 },
+    });
+    for (const type of ['PetCat', 'PlayWithPet'] as const) {
+      const res = executeEconomyCommand(state, CATALOG, { type, timestamp: at(2, 3) }, -600, { inNegativeCooldown: true });
+      expect(res.events.map((e) => e.type)).toEqual(['CommandExecuted']);
+      expect(res.state.pet).toBe(state.pet);
+      expect(res.state.dailyLimits).toEqual(state.dailyLimits);
+    }
+  });
+
+  it('PRD 對照：同時間點本地日期未倒退時互動照常發分（確認僅日期倒退才暫停發分）', () => {
+    const state = makeEconomyState({ lastSimulatedAt: at(2, 1), needs: { mood: 38 } });
+    const res = run(state, { type: 'PetCat', timestamp: at(2, 3) });
+    expect(res.state.pet.coins).toBe(205);
+    expect(res.state.dailyLimits.interactionCoinsEarned).toBe(5);
   });
 });
 

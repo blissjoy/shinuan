@@ -144,6 +144,28 @@ describe('TC-07 每日簽到：本地日期＋20 小時雙重防重', () => {
   });
 });
 
+describe('TC-07 往西跨時區僅本地日期倒退之互動（PO 決策 S3-01 §4 #2 方案 (a)）', () => {
+  it('PetCat／PlayWithPet 不發積分但照給 mood +3 並即時重評；冷卻中仍不給 mood；簽到仍拒領', () => {
+    const state = makeEconomyState({ lastSimulatedAt: at(2, 1), needs: { mood: 37 }, lowMoodDuration: { below40Hours: 3, below20Hours: 0 } });
+    const t = at(2, 3);
+    const pet = executeEconomyCommand(state, CATALOG, { type: 'PetCat', timestamp: t }, -600);
+    expect(types(pet.events)).toEqual(['NeedsUpdated', 'CommandExecuted']);
+    expect(pet.state.pet.needs.mood).toBe(40);
+    expect(pet.state.pet.lowMoodDuration).toEqual({ below40Hours: 0, below20Hours: 0 });
+    expect(pet.state.pet.coins).toBe(200);
+    const play = executeEconomyCommand(pet.state, CATALOG, { type: 'PlayWithPet', timestamp: t }, -600);
+    expect(play.state.pet.needs.mood).toBe(43);
+    expect(play.state.pet.coins).toBe(200);
+    expect(play.state.dailyLimits).toEqual(state.dailyLimits);
+    const cooled = executeEconomyCommand(state, CATALOG, { type: 'PlayWithPet', timestamp: t }, -600, { inNegativeCooldown: true });
+    expect(types(cooled.events)).toEqual(['CommandExecuted']);
+    expect(cooled.state.pet.needs.mood).toBe(37);
+    expect(rejection(executeEconomyCommand(state, CATALOG, { type: 'ClaimDailyCheckIn', timestamp: t }, -600).events)).toBe(
+      'CLOCK_OR_DATE_ROLLBACK',
+    );
+  });
+});
+
 describe('TC-07 商店探索：OpenShop 首開 +5 獨立計算、InspectProduct 3 秒與上限 30', () => {
   it('OpenShop 每日首次 +5，重複開啟 CommandExecuted 但 +0，且不計入探索上限', () => {
     const state = makeEconomyState({ lastSimulatedAt: at(1, 9) });
