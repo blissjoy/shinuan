@@ -265,3 +265,53 @@ describe('CR-02：存檔操作序列化與跨實例互斥', () => {
     expect([240, 245]).toContain(backup.pet.coins);
   });
 });
+
+describe('CR-03：兩個未連結 handler 同時對空資料夾首次存檔（目錄鎖內原子初始化）', () => {
+  it('兩個不同 handler 並行首次存檔：至多一個 200 初始化，另一個 409 EXISTING_SAVE_NOT_LOADED，最終存檔保留勝出者完整狀態', async () => {
+    // 多輪重複以涵蓋不同抵達順序；每輪皆為全新空資料夾與全新 handler
+    for (let round = 0; round < 5; round += 1) {
+      const dir = await tempDir();
+      const a = await start(dir);
+      const b = await start(dir);
+      // a：簽到 240；b：簽到＋開商店 245（兩者狀態可區分）
+      await call(a, 'POST', '/api/shop/check-in', {});
+      await call(b, 'POST', '/api/shop/check-in', {});
+      await call(b, 'POST', '/api/shop/open', {});
+      expect((await call(a, 'GET', '/api/save/state')).json['sessionLinkedToSave']).toBe(false);
+      expect((await call(b, 'GET', '/api/save/state')).json['sessionLinkedToSave']).toBe(false);
+
+      const [ra, rb] = round % 2 === 0
+        ? await Promise.all([call(a, 'POST', '/api/save/write', {}), call(b, 'POST', '/api/save/write', {})])
+        : await Promise.all([call(b, 'POST', '/api/save/write', {}), call(a, 'POST', '/api/save/write', {})]).then(([x, y]) => [y, x] as const);
+
+      const statuses = [ra!.status, rb!.status].sort();
+      expect(statuses).toEqual([200, 409]);
+      const winner = ra!.status === 200 ? { res: ra!, handler: a, coins: 240 } : { res: rb!, handler: b, coins: 245 };
+      const loser = ra!.status === 200 ? { res: rb!, handler: b } : { res: ra!, handler: a };
+
+      expect(winner.res.json['saved']['coins']).toBe(winner.coins);
+      expect(loser.res.json).toMatchObject({ ok: false, code: 'EXISTING_SAVE_NOT_LOADED' });
+      expect(loser.res.json['existing']['coins']).toBe(winner.coins);
+
+      // 僅發生一次寫入：save.json 為勝出者完整狀態、無 save.bak、無殘留 save.tmp
+      const files = await snapshot(dir);
+      expect(files['temp']).toBeNull();
+      expect(files['backup']).toBeNull();
+      expect(files['v1Backup']).toBeNull();
+      const loaded = await new JsonGameRepository({ directory: dir }).loadWithDiagnostics();
+      expect(loaded).toMatchObject({ source: 'main', recoveredFromBackup: false });
+      expect(loaded.state?.pet.coins).toBe(winner.coins);
+      expect((await call(winner.handler, 'POST', '/api/save/reload', {})).json['matchesLastSave']).toBe(true);
+
+      // 連結狀態：勝出者已連結、落敗者仍未連結且再存仍被拒絕，磁碟不變
+      expect((await call(winner.handler, 'GET', '/api/save/state')).json['sessionLinkedToSave']).toBe(true);
+      expect((await call(loser.handler, 'GET', '/api/save/state')).json['sessionLinkedToSave']).toBe(false);
+      const before = await snapshot(dir);
+      expect((await call(loser.handler, 'POST', '/api/save/write', {})).json['code']).toBe('EXISTING_SAVE_NOT_LOADED');
+      expect(await snapshot(dir)).toEqual(before);
+
+      await a.close();
+      await b.close();
+    }
+  });
+});

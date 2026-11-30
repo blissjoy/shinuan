@@ -20,6 +20,9 @@
  *
  * 讀寫與遷移一律經 `withSaveDirectoryLock` 以「存檔資料夾」為鍵序列化：同一程序內指向同一資料夾之
  * 所有 Repository 實例共用同一把互斥（PR #61 Code Review CR-02），避免並行競爭 `save.tmp`／`save.bak`／`save.json`。
+ *
+ * 首次存檔原子初始化（PR #61 Code Review CR-03）：`initializeIfAbsent()` 於同一把資料夾互斥區段內
+ * 「確認無既有存檔＋建立第一份存檔」，避免多個未連結工作階段各自探測為空後先後寫入而互相覆蓋。
  */
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -80,6 +83,14 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+/**
+ * `initializeIfAbsent()` 結果：`created: true` 表示本次於資料夾互斥區段內確認無既有存檔並完成首次寫入；
+ * `created: false` 表示磁碟已有存檔（`existing` 為同一互斥區段內之讀檔診斷），本次未寫入新狀態。
+ */
+export type SaveInitializeResult =
+  | { readonly created: true }
+  | { readonly created: false; readonly existing: SaveLoadDiagnostics & { readonly state: GameState } };
+
 interface UsableSave {
   readonly state: GameState;
   readonly fromVersion: number | null;
@@ -122,6 +133,23 @@ export class JsonGameRepository implements GameRepository {
 
   loadWithDiagnostics(): Promise<SaveLoadDiagnostics> {
     return this.exclusive(() => this.loadUnlocked());
+  }
+
+  /**
+   * 原子首次初始化（CR-03）：於同一把存檔資料夾互斥區段內先以防損讀檔規則探測既有存檔，
+   * 確認 `save.json` 與 `save.bak` 皆不存在才以防損寫檔建立第一份存檔；否則不寫入 `state` 並回傳既有存檔診斷。
+   *
+   * - 探測沿用 `loadWithDiagnostics()` 規則：v1 主檔仍依 Q3-A 先建立 `save.v1.bak` 並遷移升級（不寫入 `state`）；
+   *   損毀或未支援版本照常拋 `SaveCorruptedError`／`SaveMigrationError`（Fail-Closed，不覆寫）。
+   * - 互斥僅涵蓋同一 Node 程序（同 `withSaveDirectoryLock`）。
+   */
+  initializeIfAbsent(state: GameState): Promise<SaveInitializeResult> {
+    return this.exclusive(async (): Promise<SaveInitializeResult> => {
+      const existing = await this.loadUnlocked();
+      if (existing.state !== null) return { created: false, existing: { ...existing, state: existing.state } };
+      await this.saveUnlocked(state);
+      return { created: true };
+    });
   }
 
   /** 依存檔資料夾跨實例序列化讀寫與遷移（前一操作失敗不影響後續操作排程；CR-02）。 */

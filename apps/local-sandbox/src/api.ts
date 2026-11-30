@@ -859,11 +859,14 @@ export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHan
         await readJsonObject(req);
         const repository = requireSaveRepository();
         await serializeSave(async () => {
+          const state = buildShopGameState(getShopSession(), saveAccountMeta);
           if (!saveLinked) {
-            // CR-01：首次存檔前先載入既有存檔；磁碟已有存檔則拒絕以未連結之工作階段覆寫
-            // （損毀或未支援版本時 loadWithDiagnostics 拋錯 → 409 Fail-Closed，同樣不覆寫）
-            const existing = await repository.loadWithDiagnostics();
-            if (existing.state !== null) {
+            // CR-01／CR-03：未連結工作階段之首次存檔改用 initializeIfAbsent，於同一把存檔資料夾互斥區段內
+            // 「確認無既有存檔＋建立第一份存檔」（跨 handler／Repository 實例原子）；磁碟已有存檔則拒絕覆寫。
+            // （損毀或未支援版本時拋錯 → 409 Fail-Closed，同樣不覆寫）
+            const init = await repository.initializeIfAbsent(state);
+            if (!init.created) {
+              const { existing } = init;
               sendJson(res, 409, {
                 ok: false,
                 code: 'EXISTING_SAVE_NOT_LOADED',
@@ -874,9 +877,9 @@ export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHan
               });
               return;
             }
+          } else {
+            await repository.save(state);
           }
-          const state = buildShopGameState(getShopSession(), saveAccountMeta);
-          await repository.save(state);
           saveAccountMeta = state.accountMeta ?? null;
           saveLinked = true;
           // 以讀檔後之正規化結果（含遷移補齊之預設欄位）作為比對基準

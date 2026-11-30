@@ -373,3 +373,81 @@ describe('Q3-A：v1 遷移前建立 save.v1.bak，絕不覆寫既有 save.bak', 
     expect(after['temp']).toBeNull();
   });
 });
+
+describe('CR-03：initializeIfAbsent 於資料夾互斥區段內原子首次初始化', () => {
+  it('空資料夾：建立第一份存檔（無 save.bak、無殘留 save.tmp）', async () => {
+    const dir = join(await tempDir(), 'fresh');
+    const repo = new JsonGameRepository({ directory: dir });
+    expect(await repo.initializeIfAbsent(stateWithCoins(111))).toEqual({ created: true });
+    const files = await snapshotFiles(dir);
+    expect(files['backup']).toBeNull();
+    expect(files['temp']).toBeNull();
+    expect((await repo.load())?.pet.coins).toBe(111);
+  });
+
+  it('既有存檔：不寫入新狀態，回傳既有診斷且三檔位元組不變', async () => {
+    const dir = await tempDir();
+    const repo = new JsonGameRepository({ directory: dir });
+    await repo.save(stateWithCoins(100));
+    await repo.save(stateWithCoins(200));
+    const before = await snapshotFiles(dir);
+    const result = await new JsonGameRepository({ directory: dir }).initializeIfAbsent(stateWithCoins(999));
+    expect(result.created).toBe(false);
+    if (result.created) throw new Error('unreachable');
+    expect(result.existing).toMatchObject({ source: 'main', recoveredFromBackup: false });
+    expect(result.existing.state.pet.coins).toBe(200);
+    expect(await snapshotFiles(dir)).toEqual(before);
+  });
+
+  it('僅 save.bak 可用（save.json 損毀）：視為既有存檔，不覆寫', async () => {
+    const dir = await tempDir();
+    const repo = new JsonGameRepository({ directory: dir });
+    await repo.save(stateWithCoins(100));
+    await repo.save(stateWithCoins(200));
+    await writeFile(file(dir, 'main'), '{"schemaVersion":2,', 'utf8');
+    const before = await snapshotFiles(dir);
+    const result = await repo.initializeIfAbsent(stateWithCoins(999));
+    expect(result).toMatchObject({ created: false, existing: { source: 'backup', recoveredFromBackup: true } });
+    expect(await snapshotFiles(dir)).toEqual(before);
+  });
+
+  it('雙檔損毀／未支援版本：Fail-Closed 拋錯，不覆寫', async () => {
+    const dir = await tempDir();
+    await writeFile(file(dir, 'main'), 'broken-main', 'utf8');
+    await writeFile(file(dir, 'backup'), 'broken-backup', 'utf8');
+    const before = await snapshotFiles(dir);
+    await expect(new JsonGameRepository({ directory: dir }).initializeIfAbsent(stateWithCoins(1))).rejects.toBeInstanceOf(SaveCorruptedError);
+    expect(await snapshotFiles(dir)).toEqual(before);
+
+    const dir2 = await tempDir();
+    await writeFile(file(dir2, 'main'), JSON.stringify({ ...mutable(makeGameState()), schemaVersion: 3 }), 'utf8');
+    const before2 = await snapshotFiles(dir2);
+    await expect(new JsonGameRepository({ directory: dir2 }).initializeIfAbsent(stateWithCoins(1))).rejects.toBeInstanceOf(SaveMigrationError);
+    expect(await snapshotFiles(dir2)).toEqual(before2);
+  });
+
+  it('v1 主檔：依 Q3-A 建立 save.v1.bak 並遷移，回傳既有存檔且不寫入新狀態', async () => {
+    const dir = await tempDir();
+    await writeFile(file(dir, 'main'), JSON.stringify(makeV1Save(stateWithCoins(321))), 'utf8');
+    const result = await new JsonGameRepository({ directory: dir }).initializeIfAbsent(stateWithCoins(999));
+    expect(result).toMatchObject({ created: false, existing: { migratedFromVersion: 1, v1BackupCreated: true } });
+    expect((await new JsonGameRepository({ directory: dir }).load())?.pet.coins).toBe(321);
+  });
+
+  it('多個 Repository 實例並行對同一空資料夾初始化：恰一個 created，其餘回傳勝出者狀態，最終主檔為勝出者', async () => {
+    const dir = await tempDir();
+    const coins = [11, 22, 33, 44];
+    const results = await Promise.all(
+      coins.map((c) => new JsonGameRepository({ directory: dir }).initializeIfAbsent(stateWithCoins(c))),
+    );
+    const winners = results.map((r, i) => (r.created ? coins[i] : null)).filter((c) => c !== null);
+    expect(winners).toHaveLength(1);
+    for (const r of results) {
+      if (!r.created) expect(r.existing.state.pet.coins).toBe(winners[0]);
+    }
+    const files = await snapshotFiles(dir);
+    expect(files['backup']).toBeNull();
+    expect(files['temp']).toBeNull();
+    expect((await new JsonGameRepository({ directory: dir }).load())?.pet.coins).toBe(winners[0]);
+  });
+});
