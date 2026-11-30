@@ -15,17 +15,18 @@
 | --- | --- | --- | --- | --- | --- |
 | Sprint 0 | SPEC-00 底座與拾戰治理導入 | SHINUAN-S0-01（Issue #1 / PR #2） | 治理導入、安全補洞、PRD v2.1.29 定版、pnpm Monorepo ＋ TypeScript strict ＋ Vitest ＋ 純淨度檢核 ＋ 空白看板 | `pnpm typecheck`、`pnpm test`、`node scripts/check-shinuan-integrity.mjs` 全綠 | ✅ |
 | Sprint 1 | SPEC-01 契約、設定與基因引擎 | SHINUAN-S1-01（Issue #3 / PR #4） | `packages/contracts` 型別與介面契約 | typecheck ＋ 契約單元測試 | ✅ |
-| Sprint 1 | SPEC-01 | SHINUAN-S1-02（Issue #5 / PR #6）＋ S1-02B（Issue #7 / PR #8） | `content/` 靜態 JSON ＋ `config-loader` ＋ 批次匯入驗證與 Fail-Closed 邊界修補 | 級距白名單、損毀設定 Fallback 測試 | ✅ |
-| Sprint 1 | SPEC-01 | SHINUAN-S1-03（Issue #9） | `GeneticsEngine`（純品種模式）＋ 領養盲盒可視化頁 | TC-01、TC-02 | 🟡 |
-| Sprint 1 | SPEC-01 | SHINUAN-S1-04（Issue #12，設計定案於 PR #11） | 真實毛色／毛長／眼色／鼻頭肉球遺傳、一胎 3～5 隻、E1 彩蛋、R1 防盲抽與皮克敏式 2D 換色看板 | TC-10（＋ TC-01/TC-02 零破壞回歸） | ⬜ |
-| Sprint 2 | SPEC-02 時間引擎與健康救援 | SHINUAN-S2-01（Issue #13，設計已定案） | `TimeEngine` 基礎推進與需求衰退 | TC-03 | ⬜ |
-| Sprint 2 | SPEC-02 | SHINUAN-S2-02（Issue #14，設計已定案） | 精確交點切割、`MoodHealthPenalty`、`RecoveryState` | TC-04、TC-MH-01～10、TC-MH-12 | ⬜ |
-| Sprint 2 | SPEC-03 經濟、背包與防損存檔 | SHINUAN-S3-01（Issue #15，設計已定案） | `EconomyEngine` 與商品探索／背包 | TC-07 | ⬜ |
-| Sprint 2 | SPEC-03 | SHINUAN-S3-02（Issue #16，設計已定案） | 防損 JSON 存檔與 `v1→v2` 遷移 | TC-MH-11 ＋ 損毀回退測試 | ⬜ |
+| Sprint 1 | SPEC-01 | SHINUAN-S1-02（Issue #5 / PR #6）＋ S1-02B（Issue #7 / PR #8）＋ S1-02C（Issue #50 / PR #54） | `content/` 靜態 JSON ＋ `config-loader` ＋ 批次匯入驗證與 Fail-Closed 底座修補 | 級距白名單、損毀設定 Fallback 測試 | ✅ |
+| Sprint 1 | SPEC-01 | SHINUAN-S1-03（Issue #9 / PR #53） | `GeneticsEngine`（純品種模式）＋ 領養盲盒可視化頁 | TC-01、TC-02 | ✅ |
+| Sprint 1 | SPEC-01 | SHINUAN-S1-04（Issue #12 / PR #55） | 真實毛色／毛長／眼色／鼻頭肉球遺傳、一胎 3～5 隻、E1 彩蛋、R1 防盲抽與皮克敏式 2D 換色看板 | TC-10（＋ TC-01/TC-02 零破壞回歸） | ✅ |
+| Sprint 2 | SPEC-02 時間引擎與健康救援 | SHINUAN-S2-01（Issue #13 / PR #56） | `TimeEngine` 基礎推進與需求衰退 | TC-03 | ✅ |
+| Sprint 2 | SPEC-02 | SHINUAN-S2-02（Issue #14 / PR #57） | 精確交點切割、`MoodHealthPenalty`、`RecoveryState` | TC-04、TC-MH-01～10、TC-MH-12 | ✅ |
+| Sprint 2 | SPEC-03 經濟、背包與防損存檔 | SHINUAN-S3-01（Issue #15 / PR #58） | `EconomyEngine` 與商品探索／背包 | TC-07 | ✅ |
+| Sprint 2 | SPEC-03 | SHINUAN-S3-02（Issue #16 / PR #61） | 防損 JSON 存檔（`save.tmp`/`save.bak`/`save.v1.bak`）與 `v1→v2` 遷移 | TC-MH-11 ＋ 損毀回退測試（Code Review R3 `APPROVED`，獨立 QA 中） | 🔍 |
 | Sprint 3 | SPEC-04 行為仲裁、CLI 與長時模擬 | SHINUAN-S4-01（Issue #17，設計已定案） | 30 日人格記憶、`QuirkModifiers`、`BehaviorEngine` | TC-05、TC-06 | ⬜ |
 | Sprint 3 | SPEC-04 | SHINUAN-S4-02（Issue #18，設計已定案） | `apps/local-cli` ＋ `GameEngine` 總組裝 | 端對端整合測試 | ⬜ |
 | Sprint 3 | SPEC-04 | SHINUAN-S4-03（Issue #19，設計已定案） | 365 天長時模擬與 Phase A 結案報告 | TC-08、TC-09 | ⬜ |
 
+> **治理與流程同步（✅）：** `SHINUAN-DOC-17`（Issue `#59` / PR `#60`）已於 2026-11-30 合併，程式碼任務正式全面採用 **`Dev → Code Review → 獨立 QA → PO R3-A`**。
 **Phase A 結案條件：** 上表全部 ✅，且 TC-01～TC-10、TC-MH-01～TC-MH-12 經獨立 QA 實測通過。
 
 ---
@@ -35,6 +36,7 @@
 - **Phase B 細部工程拆單地圖（B1～B4，6 張小單）：** [`docs/specs/PHASE-B-SPEC-MAP.md`](docs/specs/PHASE-B-SPEC-MAP.md)
 - **2D 美術與拆圖工程規範（已定案）：** [`docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md`](docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md)（12 零件紙娃娃拆圖 ＋ 3 層 PNG 動態著色 ＋ Rive 共用骨骼 ＋ 2026-11 雙錨點逐件 AI 指令包）
 - **手機 UI/UX 與桌面 App 跳台設計（已定案）：** [`docs/specs/PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md`](docs/specs/PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md)（分階段嚴格切分 Phase B/C/D 邊界 ＋ Android 零無障礙權限 Virtual Perch Grid）
+- **Phase B 實作技術契約（已定案合併）：** [`PHASE-B-RIVE-COMPOSITOR-CONTRACT.md`](docs/specs/PHASE-B-RIVE-COMPOSITOR-CONTRACT.md)（Issue `#47` / PR `#48` ✅）｜ [`PHASE-B-NATIVE-BRIDGE-UI-CONTRACT.md`](docs/specs/PHASE-B-NATIVE-BRIDGE-UI-CONTRACT.md)（Issue `#51` / PR `#52` ✅）
 - **架構決策紀錄（ADR，PO 已拍板）：**
   - [`ADR-001`](docs/decisions/ADR-001-animation-engine-rive.md)：正式選定 **Rive** ＋ 一次性 3 層 PNG 預合成注入管線（已同步至 Master PRD v2.1.31 §7）
   - [`ADR-002`](docs/decisions/ADR-002-mobile-native-bridge-architecture.md)：React Native ＋ Android Kotlin `WindowManager` 懸浮窗（含 Virtual Perch Grid）＋ iOS `WidgetKit` + `App Groups` 冪等佇列橋接架構
@@ -54,7 +56,7 @@
 | --- | --- |
 | 開放正式領養（接通 `generateLitter()`、`calculatePairingPreviewProbability()`、R1 每日 3 胎上限與帳號名額政策）、7 層外觀生成、基礎性格與互動 | ⬜ |
 | 完整需求與健康循環（含 Care Pause 照護暫停保護） | ⬜ |
-| SQLite 存檔與版本遷移（Migration）＋ iOS Widget `commandId` 冪等佇列補算 | ⬜ |
+| SQLite 存檔與版本遷移（Migration）＋ iOS Widget `commandId` 冪等佇列補算（實施前須依 `S3-02` Q2-A 補齊 PRD 與 `@shinuan/contracts` 正式欄位定義） | ⬜ |
 
 ## Phase D：商店與內容型原生廣告驗證
 

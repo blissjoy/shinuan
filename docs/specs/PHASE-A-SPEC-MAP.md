@@ -57,17 +57,17 @@
     - **核心交付：** `PetState`（含 `id`/`microchipId`）、`GameState`、`PetGenetics`、`ColorParams`、`Clock`、`RandomGenerator`、`PetViewModel`、`GameCommand`、`GameEvent`、`FoodCatalogItem` 三區塊 Schema。
     - **驗收門檻：** `pnpm typecheck` 零錯＋契約列舉與級距單元測試。
     - **PO 看得到的成果：** 型別鎖死，後續模組不互相打架。
-  - **`SHINUAN-S1-02`（Issue #5 / #7 ✅）— `content/` 靜態 JSON、`config-loader` 與批次匯入驗證**
+  - **`SHINUAN-S1-02`（Issue #5 / #7 ✅）＋ `S1-02C`（Issue #50 / PR #54 ✅）— `content/` 靜態 JSON、`config-loader` 與批次匯入驗證**
     - **技術設計書：** [S1-02-config-loader-design.md](SPEC-01-contracts-config-genetics/S1-02-config-loader-design.md)
     - **核心交付：** 4 份靜態 JSON（品種、特徵、相容規則、8 款預設商品）、7 級距白名單驗證器、Fail-Closed 損毀回退與 `scripts/import-catalog.mjs` CSV/JSON 轉檔檢核 CLI。
     - **驗收門檻：** 級距白名單、損毀 Fallback 與 CLI 驗證測試全綠。
     - **PO 看得到的成果：** 可直接用 CSV/JSON 批次驗證商品目錄。
-  - **`SHINUAN-S1-03`（Issue #9 🟡 95% 暫停中）— `GeneticsEngine`（純品種模式）＋ 領養盲盒可視化頁**
-    - **技術設計書：** [S1-03-genetics-engine-design.md](SPEC-01-contracts-config-genetics/S1-03-genetics-engine-design.md)（已透過 `SHINUAN-DOC-09` 提前納入 Repo 供完整審查；程式碼隨 Issue #9 合併）
+  - **`SHINUAN-S1-03`（Issue #9 / PR #53 ✅）— `GeneticsEngine`（純品種模式）＋ 領養盲盒可視化頁**
+    - **技術設計書：** [S1-03-genetics-engine-design.md](SPEC-01-contracts-config-genetics/S1-03-genetics-engine-design.md)（已透過 `SHINUAN-DOC-09` 提前納入 Repo；程式碼已隨 Issue #9 / PR #53 合併）
     - **核心交付：** FNV-1a 32-bit → `mulberry32-v1`、90/10 同種、60/40 加菲、30/50/20 米克斯、規則 1→4 相容修正、`colorParams`、4 款小怪癖抽取。
     - **驗收門檻：** **`TC-01`**（Golden Fixture）、**`TC-02`**（1,000 種子全組合統計）。
     - **PO 看得到的成果：** 開瀏覽器親手選爸媽品種「抽盲盒生貓」＋ 看色塊與 1,000 隻分布圖。
-  - **`SHINUAN-S1-04`（Issue #12 📋）— 真實遺傳引擎、爸爸%/媽媽%預覽、一胎 3～5 隻與皮克敏式 2D 換色選父母**
+  - **`SHINUAN-S1-04`（Issue #12 / PR #55 ✅）— 真實遺傳引擎、爸爸%/媽媽%預覽、一胎 3～5 隻與皮克敏式 2D 換色選父母**
     - **技術設計書：** [S1-04-preset-parents-litter-design.md](SPEC-01-contracts-config-genetics/S1-04-preset-parents-litter-design.md)
     - **核心交付：** 增量擴充 `@shinuan/contracts`（`CoatGenotype`、`PresetParentCat`、`AdoptionLitter`、`AccountMeta`、`DailyLimits` 繁育欄位等）與 `@shinuan/config-loader`（載入與 Fail-Closed 驗證 `content/genetics/preset-parents.v1.json`）、9 基因座孟德爾毛色與毛長（`L/l`）遺傳＋E1 2% 公三花 XXY 彩蛋、對稱眼色光譜、鼻頭／肉球、雙曼赤肯 2:1 校正、精確配對毛色%預覽（`calculatePairingPreviewProbability()`）、一胎 3～5 隻（30/40/30）、預覽怪癖遮罩、R1 每日 3 胎上限與帳號總免費上限。
     - **驗收門檻：** **`TC-10`** ＋ `TC-01`/`TC-02` 零破壞回歸。
@@ -85,11 +85,11 @@
 - **核心目的：** 打造省電離線時間補算與「不死貓、40 地板、10 下限、2h Boost、Care Pause」無壓力健康保護網。
 - **對應 PRD：** §1、§4.2、§8.C.1、§8.E.2（`TC-03`/`TC-04`）、§8.E.3（`TC-MH-01～10`/`12`）、§10.2 #2
 - **包含小單：**
-  - **`SHINUAN-S2-01`（Issue #13 📋）— `TimeEngine` 基礎推進與需求衰退**
+  - **`SHINUAN-S2-01`（Issue #13 / PR #56 ✅）— `TimeEngine` 基礎推進與需求衰退**
     - **核心交付：** 共用常數、0.25h 步長、注入時區 `07:00`/`23:00` 日夜與 `00:00` 跨日切割、防時鐘回撥、`Hunger`/`Hydration`/`Mood` 衰退。
     - **驗收門檻：** **`TC-03`**（跨夜、跨日、分段一致性 `< 1e-9`、時鐘回撥）。
     - **PO 看得到的成果：** 看板可按「快轉 +15m / +1h / +6h / +24h」看三需求血條與日夜切換。
-  - **`SHINUAN-S2-02`（Issue #14 📋，前置 #13）— 精確交點切割、`MoodHealthPenalty`、`RecoveryState` 與 `CarePause`**
+  - **`SHINUAN-S2-02`（Issue #14 / PR #57 ✅）— 精確交點切割、`MoodHealthPenalty`、`RecoveryState` 與 `CarePause`**
     - **核心交付：** 全 12 組門檻 Signed Rate Threshold Crossing、40 安全地板、10 下限、2h Boost、分級 Natural Recovery（夜間不暫停）、Care Pause 凍結與指令後即時重評（P1-4）。
     - **驗收門檻：** **`TC-04`**、**`TC-MH-01～10`**、**`TC-MH-12`**、Property-based 不變量測試。
     - **PO 看得到的成果：** 看板一鍵演練「3 天沒理貓 → 進入 `CRITICAL` → 2 小時 Boost 救援 → 滿血復活」與 Care Pause 凍結。
@@ -107,12 +107,12 @@
 - **核心目的：** 實現無反感內容型原生廣告商店、公平免費糧水與防壞檔 JSON 原子存檔遷移。
 - **對應 PRD：** §2.1、§4.4、§8.C.2、§8.C.3、§8.E.1、§8.E.2（`TC-07`）、§8.E.3（`TC-MH-11`）
 - **包含小單：**
-  - **`SHINUAN-S3-01`（Issue #15 📋，前置 #12、#14）— `EconomyEngine` 與商品探索／背包**
+  - **`SHINUAN-S3-01`（Issue #15 / PR #58 ✅）— `EconomyEngine` 與商品探索／背包**
     - **核心交付：** 200 初始積分、20h＋本地日期雙重防重簽到、商店首開 `+5` ＋ 商品停留 3 秒探索（上限 30）、互動上限 25（超額續給 `mood +3`）、高健康日結 `+25`（跨多日單次判定）、免費品免扣庫存、軟下架商品背包可用；依賴 `#12` 已合併之 `DailyLimits` 繁育欄位與 `#14` `TimeEngine`。
     - **驗收門檻：** **`TC-07`**（防重、跨午夜重置、跨多日日結最多一次、購買與背包）。
     - **PO 看得到的成果：** 看板「模擬商店頁」：看營養成分停留 3 秒領分、買罐頭進背包並餵食。
-  - **`SHINUAN-S3-02`（Issue #16 📋，前置 #12、#15）— 防損 JSON 存檔與 `v1 → v2` 遷移**
-    - **核心交付：** 純 TS 驗證／遷移層 ＋ `packages/storage-json`（`save.tmp` → 讀回驗證 → `save.bak` → 原子替換）；`v1 → v2` 遷移絕不重置外觀與性格。
+  - **`SHINUAN-S3-02`（Issue #16 / PR #61 🔍 Code Review `APPROVED`，獨立 QA 中）— 防損 JSON 存檔與 `v1 → v2` 遷移**
+    - **核心交付：** 純 TS 驗證／遷移層 ＋ `packages/storage-json`（`save.tmp` → 讀回驗證 → `save.bak` → 原子替換；`v1` 遷移備份獨立 `save.v1.bak`）；`v1 → v2` 遷移絕不重置外觀與性格。
     - **驗收門檻：** **`TC-MH-11`**（`lowMoodDuration` 跨存檔續算）＋ 損毀回退與遷移測試。
     - **PO 看得到的成果：** 看板「存檔／重整網頁／模擬損毀還原」驗證進度零遺失。
 
