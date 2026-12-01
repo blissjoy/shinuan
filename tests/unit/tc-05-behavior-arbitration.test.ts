@@ -1,18 +1,22 @@
 /**
  * TC-05（行為仲裁、滑動窗口與冷卻邊界）— Master PRD v2.1.31 §8.E.2 TC-05、§8.B.1；SPEC-04 設計 §2.3；
- * PO 決策 S4-01 Q5-A、Q6-A、Q8-A。
+ * PO 決策 S4-01 Q5-A、Q6-A、Q8-A、Q10-A、Q13-A、Q14-A。
  *
  * 驗證 Priority `100 > 90 > 80 > 60 > 40 > 10`；Priority 100 多項條件 `iconIds` 合併且主動畫依固定序；
  * `PokePet` 10 秒滑動窗口第 4 次觸發 Priority 90；`eat` 跨過 `23:00` 不被睡眠中斷；Priority 90 結束後 15 秒互動冷卻
  * （冷卻期間再 Poke 不延長）之 5 子斷言；同級合併 `iconIds`；Q5-A 40 搶佔 60；PetViewModel 剔除 interruptible／cooldownMs。
  *
  * 15 秒冷卻子斷言以 game-core `executeEconomyCommand`（`inNegativeCooldown` 取自 BehaviorEngine）實測 Mood／積分。
+ * Q10-A／Q13-A（PR #71 Code Review B-01）：冷卻末期 Landing 重播跨越原冷卻終點之回歸測試，完整經過
+ * BehaviorEngine ➔ EconomyEngine ➔ deriveMemoryInteraction／applyMemoryInteraction 記帳路徑。
  */
 import { describe, expect, it } from 'vitest';
 import { BEHAVIOR_PRIORITY_BY_CATEGORY, type GameEvent, type PetState } from '../../packages/contracts/src/index';
 import {
   ECONOMY_CONSTANTS,
+  applyMemoryInteraction,
   createBehaviorRuntimeState,
+  deriveMemoryInteraction,
   executeEconomyCommand,
   isInNegativeCooldown,
   projectPetViewModel,
@@ -24,6 +28,7 @@ import {
 } from '../../packages/game-core/src/index';
 import { ECONOMY_TEST_CATALOG, makeEconomyState } from '../../packages/game-core/test/economy-helpers';
 import { at, constantRng, makeBehaviorPet, pokeTimes, runBehavior } from '../../packages/game-core/test/behavior-helpers';
+import { V1_CONFIG } from '../../packages/game-core/test/helpers';
 
 const TZ = 480;
 const EMPTY = createBehaviorRuntimeState();
@@ -354,6 +359,133 @@ describe('TC-05 Priority 90 結束後 15 秒互動冷卻（冷卻期間再 Poke 
     expect(isInNegativeCooldown(fed.behavior.state, t2)).toBe(true);
     expect(drank.economy.pet.needs.hydration).toBe(Math.min(100, 50 - 2 + 32));
     expect(drank.behavior.decision).toMatchObject({ animationId: 'eat', soundId: 'drink_lap' });
+  });
+});
+
+describe('TC-05 Q10-A／Q13-A：冷卻末期 TriggerLanding 重播 4 秒跨越原冷卻終點（PR #71 B-01）', () => {
+  /**
+   * 以觸發時刻 T 為 0ms：4 次 Poke 於 T 觸發 Priority 90 ➔ negativeCooldownEndsAt = T + 19000；
+   * T + 18000（原 15s 冷卻僅剩 1 秒）高空掉落 ➔ 重播 4s 生氣動畫至 T + 22000。
+   */
+  const T = NOON;
+  const COOLDOWN_END = T + 19_000;
+  const LANDING_AT = T + 18_000;
+  const REPLAY_END = T + 22_000;
+  const BREEDS = V1_CONFIG.breeds;
+
+  interface World {
+    readonly behavior: BehaviorRuntimeState;
+    readonly economy: EconomyState;
+  }
+
+  /** 完整記帳路徑：冷卻旗標取自 BehaviorEngine ➔ Economy 結算 ➔ Q2-A 有效互動判定 ➔ 記憶寫入與人格重算 ➔ 行為仲裁。 */
+  function interact(world: World, type: 'PetCat' | 'PlayWithPet', t: number) {
+    const inCooldown = isInNegativeCooldown(world.behavior, t);
+    const command = { type, timestamp: t } as const;
+    const executed = executeEconomyCommand(
+      { ...world.economy, pet: { ...world.economy.pet, lastSimulatedAt: t } },
+      ECONOMY_TEST_CATALOG,
+      command,
+      TZ,
+      { inNegativeCooldown: inCooldown },
+    );
+    const memory = deriveMemoryInteraction(command, executed.events, { inNegativeCooldown: inCooldown });
+    const pet = memory === null ? executed.state.pet : applyMemoryInteraction(executed.state.pet, memory, BREEDS, t, TZ);
+    const evaluation = runBehavior(world.behavior, pet, t, RNG, [command]);
+    return {
+      inCooldown,
+      memory,
+      evaluation,
+      world: { behavior: evaluation.state, economy: { ...executed.state, pet: evaluation.pet } } as World,
+    };
+  }
+
+  function setup(): World {
+    const economy = makeEconomyState({ lastSimulatedAt: T, needs: { hunger: 80, hydration: 80, mood: 50 } });
+    const angry = pokeTimes(EMPTY, economy.pet, T, 4, 0, RNG);
+    expect(angry.negativeTriggered).toBe('POKE');
+    expect(angry.state.negativeCooldownEndsAt).toBe(COOLDOWN_END);
+    // 冷卻末期（原 15s 冷卻僅剩 1 秒）高空掉落
+    const landing = runBehavior(angry.state, economy.pet, LANDING_AT, RNG, [
+      { type: 'TriggerLanding', timestamp: LANDING_AT, dropHeightRatio: 0.5 },
+    ]);
+    expect(landing.negativeTriggered).toBe('LANDING');
+    expect(landing.priority).toBe(90);
+    expect(landing.decision.animationId).toBe('turn_back_angry');
+    expect(landing.startedAt).toBe(LANDING_AT);
+    expect(landing.endsAt).toBe(REPLAY_END);
+    return { behavior: landing.state, economy };
+  }
+
+  const today = (w: World) => w.economy.pet.memories.dailyBuckets['2026-12-01'];
+
+  it('negativeCooldownEndsAt 維持原值（T + 19000）不延長；重播之 activeEndsAt（T + 22000）晚於原冷卻終點', () => {
+    const w = setup();
+    expect(w.behavior.negativeCooldownEndsAt).toBe(COOLDOWN_END);
+    expect(w.behavior.activePriority).toBe(90);
+    expect(w.behavior.activeEndsAt).toBe(REPLAY_END);
+    expect(w.behavior.activeEndsAt!).toBeGreaterThan(w.behavior.negativeCooldownEndsAt!);
+  });
+
+  it('isInNegativeCooldown 嚴格小於邊界：(T+19000, T+22000) 及 T+19000 皆為 true，T+21999 為 true，T+22000 轉為 false', () => {
+    const w = setup();
+    expect(isInNegativeCooldown(w.behavior, COOLDOWN_END - 1)).toBe(true);
+    expect(isInNegativeCooldown(w.behavior, COOLDOWN_END)).toBe(true);
+    expect(isInNegativeCooldown(w.behavior, COOLDOWN_END + 1)).toBe(true);
+    expect(isInNegativeCooldown(w.behavior, REPLAY_END - 1)).toBe(true);
+    expect(isInNegativeCooldown(w.behavior, REPLAY_END)).toBe(false);
+  });
+
+  it('原冷卻結束後、重播動畫結束前：PetCat／PlayWithPet 不給 Mood、積分，且不寫入 dailyBuckets／totalPets／totalPlays', () => {
+    const w0 = setup();
+    const before = w0.economy.pet;
+    const petted = interact(w0, 'PetCat', COOLDOWN_END);
+    expect(petted.inCooldown).toBe(true);
+    expect(petted.memory).toBeNull();
+    const played = interact(petted.world, 'PlayWithPet', COOLDOWN_END + 1500);
+    expect(played.inCooldown).toBe(true);
+    expect(played.memory).toBeNull();
+    const last = interact(played.world, 'PetCat', REPLAY_END - 1);
+    expect(last.inCooldown).toBe(true);
+    expect(last.memory).toBeNull();
+
+    const after = last.world.economy.pet;
+    expect(after.needs.mood).toBe(before.needs.mood);
+    expect(after.coins).toBe(before.coins);
+    expect(last.world.economy.dailyLimits.interactionCoinsEarned).toBe(0);
+    expect(after.memories.dailyBuckets).toEqual({});
+    expect(after.memories.totalPets).toBe(before.memories.totalPets);
+    expect(after.memories.totalPlays).toBe(before.memories.totalPlays);
+    expect(after.basePersonality).toEqual(before.basePersonality);
+    // Q11-A：重播之 90 動畫不被互動中斷（互動動畫丟棄）
+    expect(last.evaluation.decision.animationId).toBe('turn_back_angry');
+    // 時間戳本身全程不延長
+    expect(last.world.behavior.negativeCooldownEndsAt).toBe(COOLDOWN_END);
+  });
+
+  it('重播動畫結束後（t >= T+22000）：PetCat／PlayWithPet 恢復 Mood +3、積分 +5 並寫入人格記憶', () => {
+    const w0 = setup();
+    const before = w0.economy.pet;
+    const petted = interact(w0, 'PetCat', REPLAY_END);
+    expect(petted.inCooldown).toBe(false);
+    expect(petted.memory).toEqual({ type: 'PetCat' });
+    expect(petted.evaluation.decision.animationId).toBe('pet');
+    const p1 = petted.world.economy.pet;
+    expect(p1.needs.mood).toBe(before.needs.mood + ECONOMY_CONSTANTS.INTERACTION_MOOD_GAIN);
+    expect(p1.coins).toBe(before.coins + ECONOMY_CONSTANTS.INTERACTION_COINS);
+    expect(p1.memories.totalPets).toBe(before.memories.totalPets + 1);
+    expect(today(petted.world)).toEqual({ pets: 1, plays: 0, wetFoods: 0, premiumFoods: 0, totalInteractions: 1 });
+
+    const playAt = REPLAY_END + 3000;
+    const played = interact(petted.world, 'PlayWithPet', playAt);
+    expect(played.inCooldown).toBe(false);
+    expect(played.memory).toEqual({ type: 'PlayWithPet' });
+    expect(played.evaluation.decision.animationId).toBe('play');
+    const p2 = played.world.economy.pet;
+    expect(p2.needs.mood).toBe(p1.needs.mood + ECONOMY_CONSTANTS.INTERACTION_MOOD_GAIN);
+    expect(p2.coins).toBe(p1.coins + ECONOMY_CONSTANTS.INTERACTION_COINS);
+    expect(p2.memories.totalPlays).toBe(before.memories.totalPlays + 1);
+    expect(today(played.world)).toEqual({ pets: 1, plays: 1, wetFoods: 0, premiumFoods: 0, totalInteractions: 2 });
   });
 });
 
