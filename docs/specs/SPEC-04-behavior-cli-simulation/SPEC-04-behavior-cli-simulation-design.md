@@ -4,7 +4,7 @@
 
 > **導覽與追溯：** [← 回到規格入口](../README.md#entry-spec-04) ｜ [所屬規格 SPEC-04](./SPEC.md) ｜ [Phase A 規格地圖](../PHASE-A-SPEC-MAP.md#spec-04) ｜ [Master PRD v2.1.31](../../PRD/AI_虛擬桌寵專案規格與需求書%20%28Master%20PRD%29.md) ｜ [GitHub Issue #17](https://github.com/blissjoy/shinuan/issues/17) / [#18](https://github.com/blissjoy/shinuan/issues/18) / [#19](https://github.com/blissjoy/shinuan/issues/19)
 
-> **狀態：APPROVED（PO 已於 2026-11-26 核准 §5 全部 4 項設計決策，並要求三張派工單全數置頂強制加入 Claude Design 自我審核與遇疑即停條款；已定稿 `SHINUAN-S4-01`、`SHINUAN-S4-02`、`SHINUAN-S4-03` 派工包）**
+> **狀態：APPROVED（PO 已於 2026-11-26 核准 §5 全部 4 項設計決策，並於 2026-12-01 `SHINUAN-DOC-19` / Issue `#67` 核准補錄 §2.1～§2.3 之 Q1-A～Q8-A 細部邊界裁示；三張派工單均置頂強制 Claude Design 自我審核與遇疑即停條款）**
 > **對應唯一正式規格：** `Master PRD v2.1.31`（§0、§3.2、§4.3、§5.1、§5.2、§8.A.1、§8.B.1～§8.B.3、§8.E.2 `TC-05`／`TC-06`／`TC-08`／`TC-09`）
 > **設計產出路徑（Dropbox）：** `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-S4-01\SPEC-04-behavior-cli-simulation-design.md`
 > **未來納入 Repo 路徑：** `docs/specs/SPEC-04-behavior-cli-simulation/SPEC-04-behavior-cli-simulation-design.md`
@@ -29,7 +29,13 @@
   - `recent7Days`：含當日在內最近 7 個本地日曆日（`[today - 6d, today]`）。
   - `prior23Days`：第 8～30 個本地日曆日（`[today - 29d, today - 7d]`）。
   - 超過 30 日之舊 `dailyBuckets` 鍵值於寫入或跨日時自動滾動清理。
-- **無有效歷史回歸規則：** 若某維度於過去 30 日內對應之有效互動次數為 `0`，則 `memoryScore = breedBase[dim]`（使 `round(breedBase * 0.6 + breedBase * 0.4) = breedBase` 精確回歸品種天性基準）。
+- **無有效歷史回歸規則（Q3-A 鎖定口徑）：** 若某維度於過去 30 日滾動視窗內對應之有效互動次數為 `0`，則 `memoryScore = breedBase[dim]`（使 `round(breedBase * 0.6 + breedBase * 0.4) = breedBase` 精確回歸品種天性基準）：
+  - `affection`：30 日 `pets + wetFoods === 0`；
+  - `curiosity`：30 日 `plays === 0`；
+  - `laziness` 與 `tsundere`：30 日 `totalInteractions === 0`（即 `pets + plays + feeds === 0`）。
+- **`DailyMemoryBucket` 欄位計數與有效互動條件（Q1-A、Q2-A 鎖定，維持 `@shinuan/contracts` 零修改）：**
+  - **有效寫入條件（Q2-A）：** 僅成功執行且具正常獎勵之互動寫入 `dailyBuckets`；15s 負面冷卻期間之 `PetCat` / `PlayWithPet`（不給 Mood 與積分）及遭 Economy 拒絕之指令**不計入記憶**。
+  - **欄位口徑（Q1-A）：** `wetFoods += 1`（`category === 'wet_food'`）；`premiumFoods += 1`（`category ∈ {'wet_food', 'treat'}`）；`totalInteractions = pets + plays + FeedPet 次數`（**不含** `DrinkWater`）；`feeds7d = Σ(totalInteractions − pets − plays)`。
 - **四維度精確公式（當 30 日有效次數 > 0，結果 Clamp `[0, 100]` 並四捨五入）：**
   1. **`affection`（親人）：**
      - `r7 = min(1, (pets7d / 21) * 0.6 + (wetFood7d / 7) * 0.4)`
@@ -56,7 +62,10 @@
   - `sun_bather`：`multiplicative * 1.3`（日間 `07:00~23:00` 待機選擇母雞蹲／貴妃躺權重）
   - `treat_lover`：`multiplicative * 1.25`（餵食零食／主食罐後待機親近動作權重）
   - `shy_observer`：`additive -0.15`（待機主動漫步靠近螢幕中央機率）
-- **隱藏怪癖揭露（`discoveredQuirks`）：** 當某個持有之 Quirk 首次實際影響行為觸發時，自動加入 `pet.discoveredQuirks`（不重複），供 UI 呈現驚喜解鎖感。
+- **隱藏怪癖揭露（`discoveredQuirks`）與 Phase A 行為掛點（Q4-A 鎖定）：**
+  - 本單實作純函式 `applyQuirkModifiers(baseProbability, quirks, target)`（先加後乘再 Clamp `[0.05, 0.95]`）並以 `TC-06` 覆蓋全部 4 款 MVP 數值計算。
+  - Phase A `BehaviorEngine` 實際整合 **`sun_bather`**（日間 `07:00~23:00` 直接乘於臥息機率 `30% + laziness * 0.5%` 再 Clamp `[0.05, 0.95]`）；`cursor_hunter`、`shy_observer`、`treat_lover` 保留完整 API 掛點但不於 Phase A 仲裁中硬造未定義觸發源，待 Phase B/C 桌面端事件與動作集合到位後接入。
+  - **揭露判定：** 當某持有之 Quirk **參與該次機率擲骰且擲骰結果命中受影響之行為**時，自動加入 `pet.discoveredQuirks`（不重複），供 UI 呈現驚喜解鎖感。
 
 ### 2.3 `BehaviorEngine` 6 級優先仲裁與冷卻狀態（`behavior-engine.ts`，對齊 PRD §8.B.1）
 
@@ -70,6 +79,27 @@
 | **60** | `MODERATE_NEEDS` | `hunger < 40 \|\| hydration < 40 \|\| mood < 45` 且未在 `60,000 ms` 提醒冷卻內；`iconIds` 合併；主動畫序 **`hydration < 40 > hunger < 40 > mood < 45`** | 持續 `5,000 ms`，獨立共用冷卻 `60,000 ms`（自 `startedAt` 起算） |
 | **40** | `PLAYER_INTERACTION` | 有效 `FeedPet`/`DrinkWater`/`PetCat`/`PlayWithPet`；同 Tick 佇列序 **`FeedPet > DrinkWater > PlayWithPet > PetCat`**；傲嬌 `tsundere >= 70` 餵 `free_basic_kibble` 時 45% 先播 `sniff_and_turn_away`（`2,000 ms` + `sweat`）再自動接 `eat` | `3,000 ms`，不可被待機或 `23:00` 跨夜中斷，可被 100/90 中斷（**動畫中斷絕不回滾已生效之數值與積分**） |
 | **10** | `IDLE_AND_PATROL` | 無以上事件；依 `laziness`（`30% + laziness * 0.5%`）與 `QuirkModifiers` 選擇 `walk` / `cat_loaf` / `side_sleep`（需 `mood >= 80`） | `4,000 ~ 8,000 ms`，隨時可被高優先級中斷 |
+
+- **仲裁邊界與冷卻細則（Q5-A、Q6-A、Q7-A 鎖定）：**
+  1. **Priority 60 提醒 vs. Priority 40 互動競態（Q5-A）：** 進行中之 Priority 40 **僅可被 Priority 100 或 90 中斷**（不被 Priority 60 中斷）；新到之有效 Priority 40 指令**可搶佔進行中之 Priority 60 提醒**（玩家主動照護優先於提醒）；被延後之提醒不消耗 60s 冷卻，待 Priority 40 結束後重新評估。
+  2. **POKE 滑窗與冷卻期重觸發（Q6-A）：** 觸發 Priority 90 時立即清空 `pokeTimestampsMs`；4s 負面動畫與後續 15s 冷卻期間之 `PokePet` **不記錄、不重觸發**；冷卻中若發生 `TriggerLanding`（`dropHeightRatio > 0.25`）仍播 4s 動畫但**不延長／不重設** `negativeCooldownEndsAt`（統一冷卻不延長）。
+  3. **Priority 10 待機細部抽樣（Q7-A）：** 命中臥息機率時，若 `mood >= 80` 則 `cat_loaf` 與 `side_sleep` **各 50%**，否則固定 `cat_loaf`；未命中則為 `walk`；持續時間以注入 `RandomGenerator` 抽 `[4000, 8000]` 均勻整數毫秒。
+
+- **單一確定性呈現輸出對應表（Q8-A 鎖定，全數落於 `packages/contracts/src/behavior.ts` 白名單，供 `TC-05` 確定性斷言）：**
+
+| 類別 | `animationId` | `tailState` | `iconIds` | `soundId` | `interruptible` | `cooldownMs` |
+| --- | --- | --- | --- | --- | :---: | ---: |
+| **100** (`CRITICAL_NEEDS`) | `crouch_alert` | `tucked_drooped` | 合併 `hospital`/`water`/`fish`（依 `health → hydration → hunger` 序） | `alert_meow` | `false` | `0` |
+| **90** (`NEGATIVE_REACTION`) | `turn_back_angry` | `fast_whip` | `['angry']` | `hiss` | `false` | `15000` |
+| **80** (`SLEEP_MODE`) | `sleep` | `curled_sleep` | `['sleep_zzz']` | `null` | `true` | `0` |
+| **60** (`MODERATE_NEEDS`) | `sit` | `slow_sway` | 合併 `water`/`fish`/`ball`（依 `hydration → hunger → mood` 序） | `meow_happy` | `true` | `60000` |
+| **40** Feed / Drink | `eat` | `question_mark_tremble` | `[]` | `eat_crunch` / `drink_lap` | `false` | `0` |
+| **40** Feed 傲嬌前段（`2000ms`） | `sniff_and_turn_away` | `neutral` | `['sweat']` | `null` | `false` | `0` |
+| **40** `PetCat` | `pet` | `question_mark` | `['heart']` | `purr` | `false` | `0` |
+| **40** `PlayWithPet` | `play` | `question_mark` | `['ball']` | `play_chirp` | `false` | `0` |
+| **10** (`IDLE_AND_PATROL`) | `walk` / `cat_loaf` / `side_sleep` | `question_mark`（`walk`）/ `neutral`（臥息） | `[]` | `null` | `true` | `0` |
+
+> 註：Priority 40 `interruptible = false` 代表不可被待機、跨夜睡眠或提醒中斷，僅可被 Priority 100 / 90 中斷（由仲裁器強制處理）。
 
 ### 2.4 唯讀 `PetViewModel` 投影（對齊 PRD §5.2）
 
