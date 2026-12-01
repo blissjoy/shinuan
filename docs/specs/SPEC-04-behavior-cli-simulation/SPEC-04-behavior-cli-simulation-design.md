@@ -75,7 +75,7 @@
 | 優先級 | 類別 | 條件與同級仲裁 | 持續時間與冷卻 |
 | :---: | --- | --- | --- |
 | **100** | `CRITICAL_NEEDS` | `health < 30 \|\| hunger < 15 \|\| hydration < 15`；`iconIds` 合併全部達標（`hospital`/`water`/`fish`）；主動畫序 **`health < 30 > hydration < 15 > hunger < 15`**；可中斷任何低優先級（含 90 與 40 `eat`） | 持續至三者皆達標 |
-| **90** | `NEGATIVE_REACTION` | `TriggerLanding`（`dropHeightRatio > 0.25`）或 `[now - 10000, now]` 內 `PokePet > 3` 次（第 4 次觸發）；同級序 **`LANDING > POKE`**；可暫時喚醒睡眠 | 動畫 `4,000 ms`；結束後進入 **`15,000 ms` 互動無效冷卻**（`negativeCooldownEndsAt = activeEndsAt + 15000`；冷卻中再 Poke **不延長**；`PetCat`/`PlayWithPet` 仍播動畫但不給 Mood/積分；`FeedPet`/`DrinkWater` 照常生效） |
+| **90** | `NEGATIVE_REACTION` | `TriggerLanding`（`dropHeightRatio > 0.25`）或 `[now - 10000, now]` 內 `PokePet > 3` 次（第 4 次觸發）；同級序 **`LANDING > POKE`**；可暫時喚醒睡眠 | 動畫 `4,000 ms`；結束後進入 **`15,000 ms` 互動無效冷卻**（首次觸發時 `negativeCooldownEndsAt = triggeredAt + 4000 + 15000`，重播不重算；冷卻中再 Poke **不延長**；`PetCat`/`PlayWithPet` 仍播動畫但不給 Mood/積分；`FeedPet`/`DrinkWater` 照常生效） |
 | **80** | `SLEEP_MODE` | 本地 `23:00 ~ 07:00` 且無進行中之高優先／Priority 40 互動；`sleep` + `curled_sleep` + `sleep_zzz` | 僅可被 Priority 100/90 或有效玩家互動（40）喚醒，互動畢回歸睡眠 |
 | **60** | `MODERATE_NEEDS` | `hunger < 40 \|\| hydration < 40 \|\| mood < 45` 且未在 `60,000 ms` 提醒冷卻內；`iconIds` 合併；主動畫序 **`hydration < 40 > hunger < 40 > mood < 45`** | 持續 `5,000 ms`，獨立共用冷卻 `60,000 ms`（自 `startedAt` 起算） |
 | **40** | `PLAYER_INTERACTION` | 有效 `FeedPet`/`DrinkWater`/`PetCat`/`PlayWithPet`；同 Tick 佇列序 **`FeedPet > DrinkWater > PlayWithPet > PetCat`**；傲嬌 `tsundere >= 70` 餵 `free_basic_kibble` 時 45% 先播 `sniff_and_turn_away`（`2,000 ms` + `sweat`）再自動接 `eat` | `3,000 ms`，不可被待機或 `23:00` 跨夜中斷，可被 100/90 中斷（**動畫中斷絕不回滾已生效之數值與積分**） |
