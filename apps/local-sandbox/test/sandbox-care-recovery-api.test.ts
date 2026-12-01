@@ -6,13 +6,12 @@
  * lowMoodDuration 面板欄位；結果與直接呼叫 game-core 逐欄一致（前端零規則計算），以及沿用之本機安全護欄
  * （403 Host／Origin、405、415、原型汙染、500 通用錯誤、textContent 防 XSS）。
  */
-import { createServer, request as httpRequest, type Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
 import { BUILT_IN_DEFAULT_CONFIG } from '@shinuan/config-loader';
 import type { PetState } from '@shinuan/contracts';
 import { advancePetStateTo, evaluateRecoveryState, toggleCarePause } from '@shinuan/game-core';
 import { createSandboxHandler, type SandboxHandlerOptions } from '../src/api';
+import { inProcessFetch, inProcessHttpRequest, startInProcessServer } from './support/in-process-http';
 import {
   CARE_DRILL_BOOST_HOURS,
   CARE_DRILL_CARE_INTERVAL_HOURS,
@@ -38,7 +37,7 @@ const running: Running[] = [];
 
 async function start(overrides: Partial<SandboxHandlerOptions> = {}): Promise<Running> {
   const clock = { now: START };
-  const server: Server = createServer(
+  const server = startInProcessServer(
     createSandboxHandler({
       config: CONFIG,
       configSource: 'content',
@@ -47,12 +46,10 @@ async function start(overrides: Partial<SandboxHandlerOptions> = {}): Promise<Ru
       ...overrides,
     }),
   );
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const { port } = server.address() as AddressInfo;
   const instance: Running = {
-    baseUrl: `http://127.0.0.1:${port}`,
+    baseUrl: server.baseUrl,
     clock,
-    close: () => new Promise<void>((resolve) => server.close(() => resolve())),
+    close: () => server.close(),
   };
   running.push(instance);
   return instance;
@@ -68,7 +65,7 @@ async function call(r: Running, method: 'GET' | 'POST', path: string, body?: unk
     init.headers = { 'content-type': 'application/json' };
     init.body = typeof body === 'string' ? body : JSON.stringify(body);
   }
-  const response = await fetch(`${r.baseUrl}${path}`, init);
+  const response = await inProcessFetch(`${r.baseUrl}${path}`, init);
   const text = await response.text();
   return { status: response.status, text, json: JSON.parse(text) as Record<string, any> };
 }
@@ -80,7 +77,7 @@ function rawRequest(
 ): Promise<{ status: number; json: Record<string, unknown> }> {
   const url = new URL(path, baseUrl);
   return new Promise((resolve, reject) => {
-    const req = httpRequest(
+    const req = inProcessHttpRequest(
       { hostname: url.hostname, port: url.port, path: url.pathname, method: options.method ?? 'POST', headers: options.headers ?? {} },
       (res) => {
         const chunks: Buffer[] = [];
@@ -108,7 +105,7 @@ function referenceFill(pet: PetState, t: number): PetState {
 describe('GET / 看板 Tab 2 完整版標記與前端零規則計算', () => {
   it('含 RecoveryState 燈號、CarePause 開關、Boost 進度、lowMoodDuration 面板與一鍵演練；保留 Tab 1 與基礎版控制項', async () => {
     const r = await start();
-    const html = await (await fetch(`${r.baseUrl}/`)).text();
+    const html = await (await inProcessFetch(`${r.baseUrl}/`)).text();
     for (const marker of [
       'Tab 2：即時照護與時間模擬器（完整版）',
       'id="care-lamp"',
@@ -303,7 +300,7 @@ describe('Tab 2 完整版路由沿用本機安全護欄', () => {
   it('405：GET 打 POST 路由回傳 Allow: POST', async () => {
     const r = await start();
     for (const path of NEW_POST_ROUTES) {
-      const response = await fetch(`${r.baseUrl}${path}`, { method: 'GET' });
+      const response = await inProcessFetch(`${r.baseUrl}${path}`, { method: 'GET' });
       expect(response.status).toBe(405);
       expect(response.headers.get('allow')).toBe('POST');
     }

@@ -8,8 +8,6 @@
  */
 import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { createServer, type Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createContext, runInContext } from 'node:vm';
@@ -17,6 +15,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { BUILT_IN_DEFAULT_CONFIG } from '@shinuan/config-loader';
 import { JsonGameRepository, SAVE_FILE_NAMES } from '@shinuan/storage-json';
 import { createSandboxHandler, type SandboxHandlerOptions } from '../src/api';
+import { inProcessFetch, startInProcessServer } from './support/in-process-http';
 
 const TZ = 480;
 /** 2026-11-30 10:00（台北 UTC+8）。 */
@@ -34,7 +33,7 @@ const dirs: string[] = [];
 async function start(overrides: Partial<SandboxHandlerOptions> = {}, withSaveDir = true): Promise<Running> {
   const dir = await mkdtemp(join(tmpdir(), 'shinuan-sandbox-save-'));
   dirs.push(dir);
-  const server: Server = createServer(
+  const server = startInProcessServer(
     createSandboxHandler({
       config: BUILT_IN_DEFAULT_CONFIG,
       configSource: 'content',
@@ -45,12 +44,10 @@ async function start(overrides: Partial<SandboxHandlerOptions> = {}, withSaveDir
       ...overrides,
     }),
   );
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const { port } = server.address() as AddressInfo;
   const instance: Running = {
-    baseUrl: `http://127.0.0.1:${port}`,
+    baseUrl: server.baseUrl,
     dir,
-    close: () => new Promise<void>((resolve) => server.close(() => resolve())),
+    close: () => server.close(),
   };
   running.push(instance);
   return instance;
@@ -67,7 +64,7 @@ async function call(r: Running, method: 'GET' | 'POST', path: string, body?: unk
     init.headers = headers ?? { 'content-type': 'application/json' };
     init.body = JSON.stringify(body);
   }
-  const response = await fetch(`${r.baseUrl}${path}`, init);
+  const response = await inProcessFetch(`${r.baseUrl}${path}`, init);
   const text = await response.text();
   return { status: response.status, json: JSON.parse(text) as Record<string, any> };
 }
@@ -285,7 +282,7 @@ function fakeElement(tagName: string): FakeElement {
 describe('GET / 看板 Tab 3 存檔驗證區塊', () => {
   it('含存檔／重載／模擬損毀按鈕與路由；保留 Tab 1／Tab 2／Tab 3 商店；前端不含 innerHTML', async () => {
     const r = await start();
-    const html = await (await fetch(`${r.baseUrl}/`)).text();
+    const html = await (await inProcessFetch(`${r.baseUrl}/`)).text();
     for (const marker of [
       'id="save-card"',
       'id="save-write-btn"',
@@ -309,7 +306,7 @@ describe('GET / 看板 Tab 3 存檔驗證區塊', () => {
 
   it('前端按鈕：手動存檔 → 重新載入驗證 → 模擬損毀，皆經後端 API 並以 textContent 顯示診斷', async () => {
     const r = await start();
-    const html = await (await fetch(`${r.baseUrl}/`)).text();
+    const html = await (await inProcessFetch(`${r.baseUrl}/`)).text();
     const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]!).find((s) => s.includes("'/api/save/write'"));
     expect(script).toBeDefined();
     const elements = new Map<string, FakeElement>();
@@ -325,7 +322,7 @@ describe('GET / 看板 Tab 3 存檔驗證區塊', () => {
     };
     const fakeFetch = (url: string, init: { method: string; body?: string }) => {
       calls.push(`${init.method} ${url}`);
-      const p = fetch(`${r.baseUrl}${url}`, init as RequestInit)
+      const p = inProcessFetch(`${r.baseUrl}${url}`, init as RequestInit)
         .then((res) => res.text())
         .then((text) => ({ json: () => Promise.resolve(JSON.parse(text) as unknown) }));
       pending.push(p);

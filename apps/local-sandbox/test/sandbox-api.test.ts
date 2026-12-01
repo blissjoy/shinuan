@@ -3,35 +3,33 @@
  *
  * 涵蓋：`GET /`、`GET /api/status`、`GET /api/breeds`、`POST /api/genetics/roll`、
  * `POST /api/genetics/simulate`，以及 400／403／404／405／415／500 錯誤路徑與 PR #53 Review B-01／NB-01～NB-03 回歸。
- * 以 127.0.0.1 隨機埠啟動真實 node:http 伺服器，經 fetch 呼叫，驗證 API 僅轉發 GeneticsEngine 結果。
+ * 以真實 node:http 伺服器承接 createSandboxHandler，經程序內傳輸層（test/support/in-process-http.ts；
+ * SHINUAN-BUG-64 不建立真實 TCP 連線）以 fetch 相容介面呼叫，驗證 API 僅轉發 GeneticsEngine 結果。
  */
-import { createServer, request as httpRequest, type Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { BREED_IDS } from '@shinuan/contracts';
 import { BUILT_IN_DEFAULT_CONFIG } from '@shinuan/config-loader';
 import { GENETICS_VERSION, GeneticsEngine, PRNG_ALGORITHM_VERSION } from '@shinuan/game-core';
 import { INTERNAL_ERROR_MESSAGE, MAX_BODY_BYTES, PRD_VERSION, SIMULATE_MAX_COUNT, createSandboxHandler } from '../src/api';
+import { inProcessFetch, inProcessHttpRequest, startInProcessServer, type InProcessServer } from './support/in-process-http';
 
 const FIXED_NOW = 1_700_000_000_000;
 const config = BUILT_IN_DEFAULT_CONFIG;
 
-let server: Server;
+let server: InProcessServer;
 let baseUrl: string;
 
-beforeAll(async () => {
-  server = createServer(createSandboxHandler({ config, configSource: 'content', now: () => FIXED_NOW }));
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const { port } = server.address() as AddressInfo;
-  baseUrl = `http://127.0.0.1:${port}`;
+beforeAll(() => {
+  server = startInProcessServer(createSandboxHandler({ config, configSource: 'content', now: () => FIXED_NOW }));
+  baseUrl = server.baseUrl;
 });
 
 afterAll(async () => {
-  await new Promise<void>((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())));
+  await server.close();
 });
 
 function postJson(path: string, body: unknown): Promise<Response> {
-  return fetch(`${baseUrl}${path}`, {
+  return inProcessFetch(`${baseUrl}${path}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: typeof body === 'string' ? body : JSON.stringify(body),
@@ -50,7 +48,7 @@ async function expectError(response: Response, status: number, code: string): Pr
 
 describe('GET /', () => {
   it('回傳 HTML 看板，並只透過 API 取得基因結果', async () => {
-    const response = await fetch(`${baseUrl}/`);
+    const response = await inProcessFetch(`${baseUrl}/`);
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toContain('text/html');
     const html = await response.text();
@@ -66,14 +64,14 @@ describe('GET /', () => {
   });
 
   it('查詢字串不影響路由比對', async () => {
-    const response = await fetch(`${baseUrl}/?tab=genetics`);
+    const response = await inProcessFetch(`${baseUrl}/?tab=genetics`);
     expect(response.status).toBe(200);
   });
 });
 
 describe('GET /api/status', () => {
   it('回傳健康狀態、設定來源與版本三元組', async () => {
-    const response = await fetch(`${baseUrl}/api/status`);
+    const response = await inProcessFetch(`${baseUrl}/api/status`);
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toBe('no-store');
     const body = (await response.json()) as Record<string, unknown>;
@@ -95,7 +93,7 @@ describe('GET /api/status', () => {
 
 describe('GET /api/breeds', () => {
   it('回傳設定中的全部品種', async () => {
-    const response = await fetch(`${baseUrl}/api/breeds`);
+    const response = await inProcessFetch(`${baseUrl}/api/breeds`);
     expect(response.status).toBe(200);
     const body = (await response.json()) as { ok: boolean; version: string; breeds: { id: string }[] };
     expect(body.ok).toBe(true);
@@ -232,9 +230,9 @@ describe('POST /api/genetics/simulate', () => {
 
 describe('404 / 405', () => {
   it('404：未知路徑', async () => {
-    await expectError(await fetch(`${baseUrl}/api/unknown`), 404, 'NOT_FOUND');
+    await expectError(await inProcessFetch(`${baseUrl}/api/unknown`), 404, 'NOT_FOUND');
     await expectError(await postJson('/api/genetics', {}), 404, 'NOT_FOUND');
-    await expectError(await fetch(`${baseUrl}/constructor`), 404, 'NOT_FOUND');
+    await expectError(await inProcessFetch(`${baseUrl}/constructor`), 404, 'NOT_FOUND');
   });
 
   it('405：方法不符並回傳 Allow 標頭', async () => {
@@ -246,7 +244,7 @@ describe('404 / 405', () => {
       ['/api/genetics/simulate', 'GET', 'POST'],
     ];
     for (const [path, method, allow] of cases) {
-      const response = await fetch(`${baseUrl}${path}`, { method });
+      const response = await inProcessFetch(`${baseUrl}${path}`, { method });
       await expectError(response, 405, 'METHOD_NOT_ALLOWED');
       expect(response.headers.get('allow')).toBe(allow);
     }
@@ -257,14 +255,14 @@ describe('404 / 405', () => {
 // PR #53 Review 回歸（B-01、NB-01、NB-02、NB-03）
 // ---------------------------------------------------------------------------
 
-/** 以 node:http 發送可自訂 Host／Origin／Content-Type 之原始請求。 */
+/** 以 node:http 用戶端（經程序內傳輸層，不建立真實 TCP 連線）發送可自訂 Host／Origin／Content-Type 之原始請求。 */
 function rawRequest(
   path: string,
   options: { method?: string; headers?: Record<string, string>; body?: string; base?: string } = {},
 ): Promise<{ status: number; json: Record<string, unknown> }> {
   const url = new URL(path, options.base ?? baseUrl);
   return new Promise((resolve, reject) => {
-    const req = httpRequest(
+    const req = inProcessHttpRequest(
       { hostname: url.hostname, port: url.port, path: url.pathname, method: options.method ?? 'POST', headers: options.headers ?? {} },
       (res) => {
         const chunks: Buffer[] = [];
@@ -392,7 +390,7 @@ describe('NB-02：500 不外洩內部例外訊息', () => {
   it('未預期錯誤回傳通用訊息，細節只寫入本機 log', async () => {
     const logged: unknown[] = [];
     const secret = 'secret-detail C:\\internal\\path';
-    const failing = createServer(
+    const failing = startInProcessServer(
       createSandboxHandler({
         config,
         configSource: 'content',
@@ -402,11 +400,9 @@ describe('NB-02：500 不外洩內部例外訊息', () => {
         logError: (_message, error) => logged.push(error),
       }),
     );
-    await new Promise<void>((resolve) => failing.listen(0, '127.0.0.1', resolve));
     try {
-      const { port } = failing.address() as AddressInfo;
       const r = await rawRequest('/api/genetics/roll', {
-        base: `http://127.0.0.1:${port}`,
+        base: failing.baseUrl,
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ fatherBreed: 'domestic', motherBreed: 'domestic' }),
       });
@@ -416,7 +412,7 @@ describe('NB-02：500 不外洩內部例外訊息', () => {
       expect(logged).toHaveLength(1);
       expect((logged[0] as Error).message).toBe(secret);
     } finally {
-      await new Promise<void>((resolve) => failing.close(() => resolve()));
+      await failing.close();
     }
   });
 });
@@ -424,8 +420,8 @@ describe('NB-02：500 不外洩內部例外訊息', () => {
 describe('NB-03：現行 PRD 版本', () => {
   it('/api/status 與看板顯示現行 Master PRD v2.1.31', async () => {
     expect(PRD_VERSION).toBe('v2.1.31');
-    const status = (await (await fetch(`${baseUrl}/api/status`)).json()) as { prdVersion: string };
+    const status = (await (await inProcessFetch(`${baseUrl}/api/status`)).json()) as { prdVersion: string };
     expect(status.prdVersion).toBe('v2.1.31');
-    expect(await (await fetch(`${baseUrl}/`)).text()).toContain('PRD v2.1.31');
+    expect(await (await inProcessFetch(`${baseUrl}/`)).text()).toContain('PRD v2.1.31');
   });
 });

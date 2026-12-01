@@ -5,10 +5,8 @@
  * 涵蓋：`GET /api/preset-parents`、`POST /api/pairing/preview`、`GET /api/litter/state`、`POST /api/litter/generate`、
  * `POST /api/litter/adopt`、`POST /api/litter/reset`，R1 每日 3 胎／防重入／放棄確認／跨日／回撥、帳號名額、
  * 預覽遮罩，以及沿用 PR #53 之本機安全護欄（403／415／405／原型汙染）。
- * 每組測試以注入時鐘與時區啟動獨立 127.0.0.1 伺服器，驗證 API 只轉發 game-core 結果（前端零遊戲規則計算）。
+ * 每組測試以注入時鐘與時區啟動獨立 handler（經程序內傳輸層 test/support/in-process-http.ts，SHINUAN-BUG-64 不建立真實 TCP 連線），驗證 API 只轉發 game-core 結果（前端零遊戲規則計算）。
  */
-import { createServer, request as httpRequest, type Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ValidatedGameConfig } from '@shinuan/contracts';
 import { BUILT_IN_DEFAULT_CONFIG, BUILT_IN_DEFAULT_PRESET_PARENTS } from '@shinuan/config-loader';
@@ -20,6 +18,7 @@ import {
   resolveCoatPhenotype,
 } from '@shinuan/game-core';
 import { createSandboxHandler, type SandboxHandlerOptions } from '../src/api';
+import { inProcessFetch, inProcessHttpRequest, startInProcessServer } from './support/in-process-http';
 
 const CONFIG: ValidatedGameConfig = { ...BUILT_IN_DEFAULT_CONFIG, presetParents: BUILT_IN_DEFAULT_PRESET_PARENTS };
 const PARENTS = BUILT_IN_DEFAULT_PRESET_PARENTS.parents;
@@ -39,7 +38,7 @@ const running: Running[] = [];
 
 async function start(overrides: Partial<SandboxHandlerOptions> = {}): Promise<Running> {
   const clock = { now: START };
-  const server: Server = createServer(
+  const server = startInProcessServer(
     createSandboxHandler({
       config: CONFIG,
       configSource: 'content',
@@ -48,12 +47,10 @@ async function start(overrides: Partial<SandboxHandlerOptions> = {}): Promise<Ru
       ...overrides,
     }),
   );
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const { port } = server.address() as AddressInfo;
   const instance: Running = {
-    baseUrl: `http://127.0.0.1:${port}`,
+    baseUrl: server.baseUrl,
     clock,
-    close: () => new Promise<void>((resolve) => server.close(() => resolve())),
+    close: () => server.close(),
   };
   running.push(instance);
   return instance;
@@ -69,7 +66,7 @@ async function call(r: Running, method: 'GET' | 'POST', path: string, body?: unk
     init.headers = { 'content-type': 'application/json' };
     init.body = typeof body === 'string' ? body : JSON.stringify(body);
   }
-  const response = await fetch(`${r.baseUrl}${path}`, init);
+  const response = await inProcessFetch(`${r.baseUrl}${path}`, init);
   const text = await response.text();
   return { status: response.status, text, json: JSON.parse(text) as Record<string, any> };
 }
@@ -79,7 +76,7 @@ const pair = { fatherParentId: FATHER.parentId, motherParentId: MOTHER.parentId 
 describe('GET / 看板含 S1-04 子分頁且前端零遊戲規則', () => {
   it('同時保留品種級子分頁並新增皮克敏式選爸媽子分頁', async () => {
     const r = await start();
-    const html = await (await fetch(`${r.baseUrl}/`)).text();
+    const html = await (await inProcessFetch(`${r.baseUrl}/`)).text();
     for (const marker of [
       'id="tab-genetics"',
       'id="sub-litter"',
@@ -273,7 +270,7 @@ function rawRequest(
 ): Promise<{ status: number; json: Record<string, unknown> }> {
   const url = new URL(path, base);
   return new Promise((resolve, reject) => {
-    const req = httpRequest(
+    const req = inProcessHttpRequest(
       { hostname: url.hostname, port: url.port, path: url.pathname, method: options.method ?? 'POST', headers: options.headers ?? {} },
       (res) => {
         const chunks: Buffer[] = [];
@@ -330,7 +327,7 @@ describe('S1-04 新路由沿用本機安全護欄', () => {
       ['/api/litter/reset', 'GET', 'POST'],
     ];
     for (const [path, method, allow] of cases) {
-      const response = await fetch(`${r.baseUrl}${path}`, { method });
+      const response = await inProcessFetch(`${r.baseUrl}${path}`, { method });
       expect(response.status).toBe(405);
       expect(response.headers.get('allow')).toBe(allow);
     }
