@@ -18,3 +18,5 @@ export * from './economy/index';
 // S4-01 30 日人格記憶、QuirkModifiers、BehaviorEngine 與 PetViewModel 投影
 export * from './personality/index';
 export * from './behavior/index';
+// S4-02 GameEngine 純同步總組裝（Time → Economy → Memory/Personality → RecoveryState → Behavior → PetViewModel）
+export * from './game-engine';

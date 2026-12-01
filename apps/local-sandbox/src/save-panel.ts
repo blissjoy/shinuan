@@ -6,13 +6,13 @@
  * - 「模擬損毀」僅截斷 Sandbox 專用存檔資料夾內之 `save.json`（測試工具，非遊戲規則）。
  */
 import { readFile, stat, writeFile } from 'node:fs/promises';
-import type { AccountMeta, GameState } from '@shinuan/contracts';
-import { GAME_CORE_PACKAGE_NAME, ensureAccountMeta } from '@shinuan/game-core';
+import type { AccountMeta, GameState, ValidatedGameConfig } from '@shinuan/contracts';
 import { JsonGameRepository, SAVE_FILE_NAMES, type SaveFileRole, type SaveLoadDiagnostics } from '@shinuan/storage-json';
-import type { ShopSession } from './shop';
+import { buildSandboxGameState } from './engine';
+import { shopSessionFromState, type ShopSession } from './shop';
 
-/** Sandbox 存檔之 `gameCoreVersion` 標記（僅識別寫入來源）。 */
-export const SANDBOX_GAME_CORE_VERSION = `${GAME_CORE_PACKAGE_NAME}@0.0.0`;
+/** Sandbox 存檔之 `gameCoreVersion` 標記（僅識別寫入來源；S4-02 起定義於 `./engine`）。 */
+export { SANDBOX_GAME_CORE_VERSION } from './engine';
 
 export interface SaveFileStatus {
   readonly role: SaveFileRole;
@@ -23,25 +23,16 @@ export interface SaveFileStatus {
 
 /** 以 Tab 3 商店工作階段組裝完整 `GameState`（帳戶層經 game-core `ensureAccountMeta` 去重回填 pet.id）。 */
 export function buildShopGameState(session: ShopSession, accountMeta: AccountMeta | null): GameState {
-  const { pet, dailyLimits } = session.state;
-  return {
-    schemaVersion: 2,
-    gameCoreVersion: SANDBOX_GAME_CORE_VERSION,
-    pet,
-    dailyLimits,
-    accountMeta: ensureAccountMeta({ accountMeta, pet }),
-    activePendingLitter: null,
-  };
+  const { pet, dailyLimits } = session.engine.getState();
+  return buildSandboxGameState(pet, dailyLimits, accountMeta);
 }
 
-/** 讀檔後還原 Tab 3 工作階段：虛擬時鐘回到存檔之 `lastSimulatedAt`。 */
-export function restoreShopSession(state: GameState): ShopSession {
-  return {
-    clockMs: state.pet.lastSimulatedAt,
-    state: { pet: state.pet, dailyLimits: state.dailyLimits },
-    lastEvents: [],
-    lastOutcome: null,
-  };
+/**
+ * 讀檔後還原 Tab 3 工作階段：虛擬時鐘回到存檔之 `lastSimulatedAt`，以讀入狀態重建 GameEngine
+ * （`BehaviorRuntimeState` 不進存檔，重啟採安全初始態；SPEC-04 設計 §5 決策 1）。
+ */
+export function restoreShopSession(state: GameState, config: ValidatedGameConfig, timezoneOffsetMinutes: number): ShopSession {
+  return shopSessionFromState(config, state, state.pet.lastSimulatedAt, timezoneOffsetMinutes);
 }
 
 /** 鍵排序後之 JSON（比較存檔前後內容是否一致，不受鍵順序影響）。 */

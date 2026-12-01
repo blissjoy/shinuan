@@ -21,7 +21,20 @@ importers:
         specifier: ^5.1.1
         version: 5.1.1(@types/node@26.6.10)(vite@8.3.8(@types/node@26.6.10)(esbuild@0.28.2)(tsx@4.23.15))
 
-  apps/local-cli: {}
+  apps/local-cli:
+    dependencies:
+      '@shinuan/config-loader':
+        specifier: workspace:*
+        version: link:../../packages/config-loader
+      '@shinuan/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@shinuan/game-core':
+        specifier: workspace:*
+        version: link:../../packages/game-core
+      '@shinuan/storage-json':
+        specifier: workspace:*
+        version: link:../../packages/storage-json
 
   apps/local-sandbox:
     dependencies:

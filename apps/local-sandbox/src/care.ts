@@ -1,23 +1,27 @@
 /**
- * Sandbox Tab 2「即時照護與時間模擬器（完整版）」記憶體內工作階段（SHINUAN-S2-01 基礎版；SHINUAN-S2-02 完整版）。
+ * Sandbox Tab 2「即時照護與時間模擬器（完整版）」記憶體內工作階段（SHINUAN-S2-01 基礎版；SHINUAN-S2-02 完整版；
+ * SHINUAN-S4-02 統一接軌 GameEngine）。
  *
- * - 所有需求衰退、日夜係數、跨日、時鐘回撥、健康扣減／回血、`RecoveryState`、低心情計時與 `CarePause` 判定一律呼叫
- *   `@shinuan/game-core`（`advancePetStateTo`、`evaluateRecoveryState`、`toggleCarePause`）；
- *   本檔只負責 Sandbox 虛擬時鐘（快轉／回撥）、測試貓建立、測試用「需求補滿」指令與顯示用資料整形。
- * - 一鍵演練「3 天未登入 → CRITICAL → 2h Boost → 滿血復活」僅串接上述 game-core 呼叫與固定時間步，零規則計算。
- * - 測試貓外觀由 GeneticsEngine 以固定種子產生；Sandbox 不實作任何遊戲規則。
+ * - S4-02 Q4-A：時間推進（快轉／回撥）與 `ToggleCarePause` 一律經由 `@shinuan/game-core` `GameEngine`
+ *   （`advanceTo`／`dispatch`；含 D-B01 跨日日結與行為仲裁），與 `apps/local-cli` 共驅同一引擎。
+ * - 非 `GameCommand` 之測試／除錯工具保留直接呼叫 game-core 純函式（程式註解逐一標示）：
+ *   `traceSegments` 子區段軌跡（`advancePetStateTo`）、測試用「需求補滿」（`evaluateRecoveryState`）、
+ *   一鍵演練「3 天未登入 → CRITICAL → 2h Boost → 滿血復活」（`advancePetStateTo`／`evaluateRecoveryState`）。
+ * - 本檔只負責 Sandbox 虛擬時鐘、測試貓建立與顯示用資料整形；測試貓外觀由 GeneticsEngine 以固定種子產生，零規則計算。
  */
 import type { GameEvent, PetNeeds, PetState, ValidatedGameConfig } from '@shinuan/contracts';
 import {
   GeneticsEngine,
   TIME_ENGINE_CONSTANTS,
   advancePetStateTo,
+  createInitialDailyLimits,
   evaluateRecoveryState,
   getLocalDateForTimeEngine,
   getLocalTimeOfDayMs,
   getPeriodFactor,
-  toggleCarePause,
+  type GameEngine,
 } from '@shinuan/game-core';
+import { buildSandboxGameState, createSandboxEngine } from './engine';
 
 /** 快轉按鈕白名單（分鐘）：+15m／+1h／+6h／+24h。 */
 export const CARE_FAST_FORWARD_MINUTES = Object.freeze([15, 60, 360, 1440] as const);
@@ -28,6 +32,8 @@ export const CARE_ROLLBACK_MAX_MINUTES = 1440;
 export const CARE_PET_SEED = 'sandbox-care-cat';
 export const CARE_PET_ID = 'sandbox-care-pet';
 export const CARE_MAX_EVENT_LOG = 20;
+/** Tab 2 GameEngine 行為仲裁固定種子（確定性亂數；重置時重建）。 */
+export const CARE_RNG_SEED = 'sandbox-care';
 
 const {
   MS_PER_MINUTE,
@@ -50,10 +56,13 @@ export const CARE_FILL_NEEDS: PetNeeds = Object.freeze({ hunger: 100, hydration:
 export interface CareSession {
   /** Sandbox 虛擬時鐘（UTC ms）；快轉前進、回撥後退。 */
   readonly clockMs: number;
+  /** 本工作階段專屬 GameEngine（S4-02 Q4-A；時間推進與 ToggleCarePause 一律經此）。 */
+  readonly engine: GameEngine;
+  /** 目前寵物狀態（取自 `engine.getState().pet` 之快照）。 */
   readonly pet: PetState;
   /** 最近一次操作之事件（由 game-core 回傳原樣轉發）。 */
   readonly lastEvents: readonly GameEvent[];
-  /** 最近一次推進之子區段數（traceSegments）。 */
+  /** 最近一次推進之子區段數（traceSegments 除錯軌跡）。 */
   readonly lastSegmentCount: number;
 }
 
@@ -81,18 +90,37 @@ export function createCarePet(config: ValidatedGameConfig, nowMs: number, needs:
   };
 }
 
-export function createCareSession(config: ValidatedGameConfig, nowMs: number, needs?: Partial<PetNeeds>): CareSession {
-  return { clockMs: nowMs, pet: createCarePet(config, nowMs, needs), lastEvents: [], lastSegmentCount: 0 };
+/** 以既有測試貓建立 Tab 2 工作階段（GameEngine 於 `pet.lastSimulatedAt` 以安全初始態仲裁）。 */
+function careSessionFromPet(config: ValidatedGameConfig, pet: PetState, clockMs: number, timezoneOffsetMinutes: number): CareSession {
+  const state = buildSandboxGameState(pet, createInitialDailyLimits(pet.lastSimulatedAt, timezoneOffsetMinutes));
+  const engine = createSandboxEngine(config, state, clockMs, timezoneOffsetMinutes, CARE_RNG_SEED);
+  return { clockMs, engine, pet: engine.getState().pet, lastEvents: [], lastSegmentCount: 0 };
 }
 
-/** 將 Sandbox 虛擬時鐘移至 `clockMs` 並呼叫 game-core `advancePetStateTo`（回撥時由 game-core 判定並發事件）。 */
+export function createCareSession(
+  config: ValidatedGameConfig,
+  nowMs: number,
+  timezoneOffsetMinutes: number,
+  needs?: Partial<PetNeeds>,
+): CareSession {
+  return careSessionFromPet(config, createCarePet(config, nowMs, needs), nowMs, timezoneOffsetMinutes);
+}
+
+/** 除錯工具（非 GameCommand；S4-02 Q4-A 保留直接呼叫）：以 game-core `advancePetStateTo` traceSegments 計算子區段數。 */
+function traceSegmentCount(pet: PetState, clockMs: number, timezoneOffsetMinutes: number): number {
+  return advancePetStateTo(pet, clockMs, timezoneOffsetMinutes, { traceSegments: true }).segments.length;
+}
+
+/** 將 Sandbox 虛擬時鐘移至 `clockMs` 並由 GameEngine 推進時間（回撥時由 game-core 判定並發事件、略過仲裁）。 */
 export function moveCareClock(session: CareSession, clockMs: number, timezoneOffsetMinutes: number): CareSession {
-  const result = advancePetStateTo(session.pet, clockMs, timezoneOffsetMinutes, { traceSegments: true });
+  const segments = traceSegmentCount(session.pet, clockMs, timezoneOffsetMinutes);
+  const result = session.engine.advanceTo(clockMs);
   return {
     clockMs,
-    pet: result.pet,
+    engine: session.engine,
+    pet: result.state.pet,
     lastEvents: result.events.slice(-CARE_MAX_EVENT_LOG),
-    lastSegmentCount: result.segments.length,
+    lastSegmentCount: segments,
   };
 }
 
@@ -102,27 +130,32 @@ export function isCareClockBehind(session: CareSession): boolean {
 }
 
 /**
- * 測試用「需求補滿」指令（P1-4）：先以 game-core 推進至虛擬時鐘，再將需求設為滿值，並呼叫 game-core
- * `evaluateRecoveryState` 於同一時間點即時重評狀態機。呼叫端須先確認時鐘未回撥。
+ * 測試用「需求補滿」指令（P1-4；非 GameCommand 之除錯工具，S4-02 Q4-A 保留直接呼叫 game-core 純函式）：
+ * 先由 GameEngine 推進至虛擬時鐘，再將需求設為滿值並呼叫 game-core `evaluateRecoveryState` 於同一時間點即時重評，
+ * 最後以 `replaceState`（保留執行期仲裁狀態）寫回 GameEngine。呼叫端須先確認時鐘未回撥。
  */
 export function fillCareNeeds(session: CareSession, timezoneOffsetMinutes: number): CareSession {
-  const advanced = advancePetStateTo(session.pet, session.clockMs, timezoneOffsetMinutes, { traceSegments: true });
-  const cared: PetState = { ...advanced.pet, needs: CARE_FILL_NEEDS };
+  const segments = traceSegmentCount(session.pet, session.clockMs, timezoneOffsetMinutes);
+  const advanced = session.engine.advanceTo(session.clockMs);
+  const cared: PetState = { ...advanced.state.pet, needs: CARE_FILL_NEEDS };
   const evaluated = evaluateRecoveryState(cared, session.clockMs);
+  session.engine.replaceState({ ...advanced.state, pet: evaluated.pet }, { keepBehaviorRuntime: true });
   return {
     clockMs: session.clockMs,
-    pet: evaluated.pet,
+    engine: session.engine,
+    pet: session.engine.getState().pet,
     lastEvents: [...advanced.events, ...evaluated.events].slice(-CARE_MAX_EVENT_LOG),
-    lastSegmentCount: advanced.segments.length,
+    lastSegmentCount: segments,
   };
 }
 
-/** `CarePause` 開關：直接轉呼叫 game-core `toggleCarePause`（以虛擬時鐘為時間點）。 */
-export function setCarePause(session: CareSession, enabled: boolean, timezoneOffsetMinutes: number): CareSession {
-  const result = toggleCarePause(session.pet, enabled, session.clockMs, timezoneOffsetMinutes);
+/** `CarePause` 開關：經由 GameEngine `dispatch(ToggleCarePause)`（以虛擬時鐘為時間點；S4-02 Q3-A／Q4-A）。 */
+export function setCarePause(session: CareSession, enabled: boolean): CareSession {
+  const result = session.engine.dispatch({ type: 'ToggleCarePause', timestamp: session.clockMs, enabled });
   return {
     clockMs: session.clockMs,
-    pet: result.pet,
+    engine: session.engine,
+    pet: result.state.pet,
     lastEvents: result.events.slice(-CARE_MAX_EVENT_LOG),
     lastSegmentCount: 0,
   };
@@ -145,49 +178,75 @@ export interface CareDrillResult {
   readonly reachedFullRecovery: boolean;
 }
 
+/** 一鍵演練內部之純函式狀態（演練為非 GameCommand 之除錯工具，不經 GameEngine）。 */
+interface DrillState {
+  readonly clockMs: number;
+  readonly pet: PetState;
+  readonly lastEvents: readonly GameEvent[];
+}
+
+/** 演練用：直接呼叫 game-core `advancePetStateTo`（S4-02 Q4-A：3 日救援演練保留直接呼叫）。 */
+function drillMove(state: DrillState, clockMs: number, timezoneOffsetMinutes: number): DrillState {
+  const result = advancePetStateTo(state.pet, clockMs, timezoneOffsetMinutes);
+  return { clockMs, pet: result.pet, lastEvents: result.events.slice(-CARE_MAX_EVENT_LOG) };
+}
+
+/** 演練用：需求補滿＋game-core `evaluateRecoveryState` 即時重評（S4-02 Q4-A：保留直接呼叫）。 */
+function drillFill(state: DrillState, timezoneOffsetMinutes: number): DrillState {
+  const advanced = advancePetStateTo(state.pet, state.clockMs, timezoneOffsetMinutes);
+  const evaluated = evaluateRecoveryState({ ...advanced.pet, needs: CARE_FILL_NEEDS }, state.clockMs);
+  return {
+    clockMs: state.clockMs,
+    pet: evaluated.pet,
+    lastEvents: [...advanced.events, ...evaluated.events].slice(-CARE_MAX_EVENT_LOG),
+  };
+}
+
 /**
- * 一鍵演練「3 天未登入 → CRITICAL → 2h Boost → 滿血復活」（僅串接 game-core 呼叫）：
+ * 一鍵演練「3 天未登入 → CRITICAL → 2h Boost → 滿血復活」（非 GameCommand 之除錯工具；S4-02 Q4-A 保留直接呼叫 game-core 純函式）：
  * 1. 以注入時鐘建立滿值測試貓；2. 推進 72h（未登入）；3. 需求補滿並即時重評（救援照護）；4. 推進 2h（Boost）；
  * 5. 每 4h 需求補滿一次後推進 4h，直到 game-core 回報 `NORMAL` 且 Health 滿值（上限 40 輪）。
+ * 演練結束後以最終寵物狀態重建 Tab 2 工作階段（GameEngine）。
  */
 export function runCareRecoveryDrill(config: ValidatedGameConfig, nowMs: number, timezoneOffsetMinutes: number): CareDrillResult {
   const stages: CareDrillStage[] = [];
-  const record = (id: CareDrillStageId, label: string, session: CareSession, events: readonly GameEvent[]): void => {
-    stages.push({ id, label, clockMs: session.clockMs, pet: describePetPanel(session.pet), events });
+  const record = (id: CareDrillStageId, label: string, state: DrillState, events: readonly GameEvent[]): void => {
+    stages.push({ id, label, clockMs: state.clockMs, pet: describePetPanel(state.pet), events });
   };
   const changes = (events: readonly GameEvent[]) => events.filter((e) => e.type === 'RecoveryStateChanged');
-  const isFull = (s: CareSession) => s.pet.recoveryState === 'NORMAL' && s.pet.health === HEALTH_MAX;
+  const isFull = (s: DrillState) => s.pet.recoveryState === 'NORMAL' && s.pet.health === HEALTH_MAX;
 
-  let session = createCareSession(config, nowMs);
-  record('start', '起點：滿值測試貓', session, []);
+  let state: DrillState = { clockMs: nowMs, pet: createCarePet(config, nowMs), lastEvents: [] };
+  record('start', '起點：滿值測試貓', state, []);
 
-  session = moveCareClock(session, session.clockMs + CARE_DRILL_UNATTENDED_HOURS * MS_PER_HOUR, timezoneOffsetMinutes);
-  record('unattended', `${CARE_DRILL_UNATTENDED_HOURS} 小時（3 天）未登入`, session, changes(session.lastEvents));
+  state = drillMove(state, state.clockMs + CARE_DRILL_UNATTENDED_HOURS * MS_PER_HOUR, timezoneOffsetMinutes);
+  record('unattended', `${CARE_DRILL_UNATTENDED_HOURS} 小時（3 天）未登入`, state, changes(state.lastEvents));
 
-  session = fillCareNeeds(session, timezoneOffsetMinutes);
-  record('rescue-care', '救援照護：需求補滿並即時重評', session, changes(session.lastEvents));
+  state = drillFill(state, timezoneOffsetMinutes);
+  record('rescue-care', '救援照護：需求補滿並即時重評', state, changes(state.lastEvents));
 
-  session = moveCareClock(session, session.clockMs + CARE_DRILL_BOOST_HOURS * MS_PER_HOUR, timezoneOffsetMinutes);
-  record('boost', `${CARE_DRILL_BOOST_HOURS} 小時 Boost 後`, session, changes(session.lastEvents));
+  state = drillMove(state, state.clockMs + CARE_DRILL_BOOST_HOURS * MS_PER_HOUR, timezoneOffsetMinutes);
+  record('boost', `${CARE_DRILL_BOOST_HOURS} 小時 Boost 後`, state, changes(state.lastEvents));
 
   let careRounds = 0;
-  while (!isFull(session) && careRounds < CARE_DRILL_MAX_CARE_ROUNDS) {
+  while (!isFull(state) && careRounds < CARE_DRILL_MAX_CARE_ROUNDS) {
     careRounds += 1;
-    session = fillCareNeeds(session, timezoneOffsetMinutes);
-    session = moveCareClock(session, session.clockMs + CARE_DRILL_CARE_INTERVAL_HOURS * MS_PER_HOUR, timezoneOffsetMinutes);
-    const changed = changes(session.lastEvents);
+    state = drillFill(state, timezoneOffsetMinutes);
+    state = drillMove(state, state.clockMs + CARE_DRILL_CARE_INTERVAL_HOURS * MS_PER_HOUR, timezoneOffsetMinutes);
+    const changed = changes(state.lastEvents);
     if (changed.length > 0) {
-      record('care-round', `第 ${careRounds} 輪照護（每 ${CARE_DRILL_CARE_INTERVAL_HOURS} 小時補滿）後`, session, changed);
+      record('care-round', `第 ${careRounds} 輪照護（每 ${CARE_DRILL_CARE_INTERVAL_HOURS} 小時補滿）後`, state, changed);
     }
   }
-  const reachedFullRecovery = isFull(session);
+  const reachedFullRecovery = isFull(state);
   record(
     'full-recovery',
     reachedFullRecovery ? `滿血復活（共 ${careRounds} 輪照護）` : `已達演練輪數上限（${careRounds} 輪）`,
-    session,
+    state,
     [],
   );
-  return { session, stages, careRounds, reachedFullRecovery };
+  const session = careSessionFromPet(config, state.pet, state.clockMs, timezoneOffsetMinutes);
+  return { session: { ...session, lastEvents: state.lastEvents }, stages, careRounds, reachedFullRecovery };
 }
 
 export function fastForwardCare(session: CareSession, minutes: CareFastForwardMinutes, timezoneOffsetMinutes: number): CareSession {

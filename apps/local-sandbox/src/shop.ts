@@ -3,7 +3,8 @@
  *
  * - 與 Tab 1（領養）、Tab 2（照護，`coins: 0`）完全隔離：獨立 `shopSession`、開局 200 積分、獨立虛擬時鐘與 `dailyLimits`。
  * - 所有積分發放、上限、防重、跨日重置、購買扣款、背包消耗、Clamp、軟下架判定與 P1-4 即時重評一律呼叫
- *   `@shinuan/game-core`（`executeEconomyCommand`、`advanceEconomyTimeTo`、`listShopItems`）；
+ *   `@shinuan/game-core`；S4-02 Q4-A 起 7 種經濟／照護 `GameCommand` 與時間推進統一經由 `GameEngine`
+ *   （`dispatch`／`advanceTo`，與 `apps/local-cli` 共驅同一引擎），商店清單沿用 `listShopItems`；
  *   本檔只負責 Sandbox 虛擬時鐘（快轉／回撥／跳至 23:59）、指令組裝與顯示用資料整形。
  */
 import {
@@ -17,17 +18,17 @@ import {
 import {
   ECONOMY_CONSTANTS,
   TIME_ENGINE_CONSTANTS,
-  advanceEconomyTimeTo,
   createInitialDailyLimits,
-  executeEconomyCommand,
   getLocalDateForTimeEngine,
   getLocalDayStartUtcMs,
   getLocalTimeOfDayMs,
   listShopItems,
   type EconomyCommand,
-  type EconomyState,
+  type GameEngine,
 } from '@shinuan/game-core';
+import type { GameState } from '@shinuan/contracts';
 import { createCarePet } from './care';
+import { buildSandboxGameState, createSandboxEngine } from './engine';
 
 /** 快轉按鈕白名單（分鐘）：+2m（23:59 -> 00:01 驗收）／+15m／+1h／+6h／+24h。 */
 export const SHOP_FAST_FORWARD_MINUTES = Object.freeze([2, 15, 60, 360, 1440] as const);
@@ -37,6 +38,8 @@ export const SHOP_ROLLBACK_DEFAULT_MINUTES = 60;
 export const SHOP_ROLLBACK_MAX_MINUTES = 1440;
 export const SHOP_PET_ID = 'sandbox-shop-pet';
 export const SHOP_MAX_EVENT_LOG = 20;
+/** Tab 3 GameEngine 行為仲裁固定種子（確定性亂數；重置／重載時重建）。 */
+export const SHOP_RNG_SEED = 'sandbox-shop';
 export const SHOP_INTERACTION_KINDS = Object.freeze(['pet', 'play'] as const);
 export type ShopInteractionKind = (typeof SHOP_INTERACTION_KINDS)[number];
 
@@ -52,7 +55,10 @@ export interface ShopCommandOutcome {
 export interface ShopSession {
   /** Sandbox 虛擬時鐘（UTC ms）。 */
   readonly clockMs: number;
-  readonly state: EconomyState;
+  /** 本工作階段專屬 GameEngine（S4-02 Q4-A）。 */
+  readonly engine: GameEngine;
+  /** 目前完整狀態（取自 `engine.getState()` 之快照）。 */
+  readonly state: GameState;
   readonly lastEvents: readonly GameEvent[];
   readonly lastOutcome: ShopCommandOutcome | null;
 }
@@ -64,18 +70,24 @@ export function createShopSession(config: ValidatedGameConfig, nowMs: number, ti
     name: '商店測試貓',
     coins: ECONOMY_CONSTANTS.INITIAL_COINS,
   };
-  return {
-    clockMs: nowMs,
-    state: { pet, dailyLimits: createInitialDailyLimits(nowMs, timezoneOffsetMinutes) },
-    lastEvents: [],
-    lastOutcome: null,
-  };
+  return shopSessionFromState(config, buildSandboxGameState(pet, createInitialDailyLimits(nowMs, timezoneOffsetMinutes)), nowMs, timezoneOffsetMinutes);
 }
 
-/** 將虛擬時鐘移至 `clockMs` 並呼叫 game-core `advanceEconomyTimeTo`（回撥由 game-core 判定並發事件）。 */
-export function moveShopClock(session: ShopSession, clockMs: number, timezoneOffsetMinutes: number): ShopSession {
-  const result = advanceEconomyTimeTo(session.state, clockMs, timezoneOffsetMinutes);
-  return { clockMs, state: result.state, lastEvents: result.events.slice(-SHOP_MAX_EVENT_LOG), lastOutcome: null };
+/** 以完整狀態建立 Tab 3 工作階段（開局或存檔重載；GameEngine 以安全初始態於 `pet.lastSimulatedAt` 仲裁）。 */
+export function shopSessionFromState(
+  config: ValidatedGameConfig,
+  state: GameState,
+  clockMs: number,
+  timezoneOffsetMinutes: number,
+): ShopSession {
+  const engine = createSandboxEngine(config, state, clockMs, timezoneOffsetMinutes, SHOP_RNG_SEED);
+  return { clockMs, engine, state: engine.getState(), lastEvents: [], lastOutcome: null };
+}
+
+/** 將虛擬時鐘移至 `clockMs` 並由 GameEngine 推進時間（含 D-B01 跨日日結；回撥由 game-core 判定並發事件）。 */
+export function moveShopClock(session: ShopSession, clockMs: number, _timezoneOffsetMinutes: number): ShopSession {
+  const result = session.engine.advanceTo(clockMs);
+  return { clockMs, engine: session.engine, state: result.state, lastEvents: result.events.slice(-SHOP_MAX_EVENT_LOG), lastOutcome: null };
 }
 
 export function fastForwardShop(session: ShopSession, minutes: ShopFastForwardMinutes, timezoneOffsetMinutes: number): ShopSession {
@@ -94,33 +106,26 @@ export function jumpShopToBeforeMidnight(session: ShopSession, timezoneOffsetMin
 }
 
 /**
- * 於虛擬時鐘時間點執行一筆經濟指令：若虛擬時鐘領先 `lastSimulatedAt`，先以 game-core `advanceEconomyTimeTo` 推進，
- * 再呼叫 `executeEconomyCommand`（PRD §8.C.1：指令執行前先推進至指令時間點）。
+ * 於虛擬時鐘時間點執行一筆經濟指令：經由 GameEngine `dispatch`（先推進至指令時間點與 D-B01 跨日結算 ➔ 指令結算 ➔
+ * 記憶與人格 ➔ P1-4 ➔ 行為仲裁；PRD §8.C.1、SPEC-04 設計 §3）。
  */
 export function runShopCommand(
   session: ShopSession,
-  config: ValidatedGameConfig,
+  _config: ValidatedGameConfig,
   command: EconomyCommand,
-  timezoneOffsetMinutes: number,
+  _timezoneOffsetMinutes: number,
 ): ShopSession {
-  let state = session.state;
-  const events: GameEvent[] = [];
-  if (session.clockMs > state.pet.lastSimulatedAt) {
-    const advanced = advanceEconomyTimeTo(state, session.clockMs, timezoneOffsetMinutes);
-    state = advanced.state;
-    events.push(...advanced.events);
-  }
-  const executed = executeEconomyCommand(state, config.foodCatalog, command, timezoneOffsetMinutes);
-  events.push(...executed.events);
-  const rejectedEvent = executed.events.find((e) => e.type === 'CommandRejected');
+  const result = session.engine.dispatch(command);
+  const outcome = result.outcomes[0];
   return {
     clockMs: session.clockMs,
-    state: executed.state,
-    lastEvents: events.slice(-SHOP_MAX_EVENT_LOG),
+    engine: session.engine,
+    state: result.state,
+    lastEvents: result.events.slice(-SHOP_MAX_EVENT_LOG),
     lastOutcome: {
       commandType: command.type,
-      status: rejectedEvent === undefined ? 'executed' : 'rejected',
-      reason: rejectedEvent?.type === 'CommandRejected' ? rejectedEvent.reason : null,
+      status: outcome?.status === 'rejected' ? 'rejected' : 'executed',
+      reason: outcome?.status === 'rejected' ? outcome.reason : null,
     },
   };
 }
