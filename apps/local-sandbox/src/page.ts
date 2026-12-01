@@ -8,6 +8,7 @@
  * 前端只依回傳之狀態字串套 CSS 類別並以 textContent 顯示數值。
  * S3-01 Tab 3 原生廣告商店與背包：積分、上限、防重、跨日重置、購買與背包消耗全部由後端 game-core EconomyEngine 計算，
  * 商品詳情倒數僅為前端 UI 計時（秒數取自後端回傳值），前端只繪製後端回傳結果。
+ * S3-02 Tab 3 存檔驗證區塊：防損寫檔、讀檔驗證、遷移與 save.bak 回退全部由後端 @shinuan/storage-json 執行，前端只顯示回傳診斷。
  * 零外部框架、零 CDN 資源；動態資料一律以 textContent 寫入以防 XSS。
  */
 import { escapeHtml } from './status';
@@ -925,7 +926,42 @@ const SHOP_SCRIPT = `
   $('shop-reset-btn').addEventListener('click', function () { post('/api/shop/reset', {}); });
   $('shop-detail-close-btn').addEventListener('click', closeDetail);
   $('shop-category').addEventListener('change', function (ev) { state.category = ev.target.value; loadState(); });
-  loadState();
+  // S3-02 存檔驗證區塊：存檔、讀檔、驗證與回退全部由後端 @shinuan/storage-json 執行，前端只顯示回傳結果
+  function renderSaveFiles(d) {
+    if (!d || !d.files) { $('save-files').textContent = d && d.available === false ? '存檔區未啟用（未設定存檔資料夾）' : ''; return; }
+    $('save-files').textContent = '存檔資料夾 ' + d.directory + '：' + d.files.map(function (f) {
+      return f.name + (f.exists ? '（' + f.sizeBytes + ' bytes）' : '（無）');
+    }).join('、');
+  }
+  function renderSaveResult(d) {
+    var lines = [];
+    if (d.saved) lines.push('已存檔：積分 ' + String(d.saved.coins) + '・低心情計時 ' + d.saved.lowMoodDuration.below40Hours + '／' + d.saved.lowMoodDuration.below20Hours + ' h');
+    if (d.corruption) lines.push('已截斷 ' + d.corruption.file + '（剩 ' + d.corruption.truncatedBytes + ' bytes）');
+    if (d.diagnostics) {
+      lines.push('讀檔來源：' + d.diagnostics.source + (d.diagnostics.recoveredFromBackup ? '（已自 save.bak 自動救援還原）' : ''));
+      if (d.diagnostics.migratedFromVersion !== null) lines.push('已自 schemaVersion ' + d.diagnostics.migratedFromVersion + ' 遷移');
+      if (d.diagnostics.mainFailure) lines.push('save.json 無法採用：' + d.diagnostics.mainFailure);
+    }
+    if (d.loaded) lines.push('重載內容：積分 ' + String(d.loaded.coins) + '・低心情計時 ' + d.loaded.lowMoodDuration.below40Hours + '／' + d.loaded.lowMoodDuration.below20Hours + ' h・種子 ' + d.loaded.seed);
+    if (d.matchesLastSave !== undefined && d.matchesLastSave !== null) lines.push(d.matchesLastSave ? '與最後一次手動存檔內容一致' : '與最後一次手動存檔內容不同（例如已回退至上一份 save.bak）');
+    $('save-result').textContent = lines.join('｜');
+  }
+  function savePost(url) {
+    return request('POST', url, {}).then(function (d) {
+      renderSaveFiles(d);
+      if (!d || !d.ok) { $('save-error').textContent = d ? d.code + '：' + d.message : '回應錯誤'; return; }
+      $('save-error').textContent = '';
+      renderSaveResult(d);
+      if (d.shop) render(d.shop);
+    }).catch(function (e) { $('save-error').textContent = String(e); });
+  }
+  function loadSaveState() {
+    return request('GET', '/api/save/state').then(renderSaveFiles).catch(function (e) { $('save-error').textContent = String(e); });
+  }
+  $('save-write-btn').addEventListener('click', function () { savePost('/api/save/write'); });
+  $('save-reload-btn').addEventListener('click', function () { savePost('/api/save/reload'); });
+  $('save-corrupt-btn').addEventListener('click', function () { savePost('/api/save/simulate-corruption'); });
+  loadState().then(loadSaveState);
 })();
 `;
 
@@ -1130,6 +1166,17 @@ export function renderDashboardPage(info: DashboardPageInfo): string {
     <div class="card">
       <h2>最近一次事件（GameEvent）</h2>
       <div class="care-log" id="shop-log"></div>
+    </div>
+    <div class="card" id="save-card">
+      <h2>存檔驗證（防損 JSON 存檔：save.tmp → 讀回驗證 → save.bak → 原子替換）</h2>
+      <div class="row">
+        <button class="action" id="save-write-btn">手動存檔（寫入 save.json）</button>
+        <button class="action" id="save-reload-btn">重新載入驗證（全新 Repository 讀檔還原）</button>
+        <button class="ghost" id="save-corrupt-btn">模擬 save.json 損毀並自 save.bak 回退</button>
+      </div>
+      <div class="meta" id="save-files"></div>
+      <div class="meta" id="save-result"></div>
+      <div class="error" id="save-error"></div>
     </div>
   </section>
   <section id="tab-status" class="tab">

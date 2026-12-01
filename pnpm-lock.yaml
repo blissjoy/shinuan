@@ -34,6 +34,9 @@ importers:
       '@shinuan/game-core':
         specifier: workspace:*
         version: link:../../packages/game-core
+      '@shinuan/storage-json':
+        specifier: workspace:*
+        version: link:../../packages/storage-json
 
   packages/config-loader:
     dependencies:
@@ -48,6 +51,15 @@ importers:
       '@shinuan/contracts':
         specifier: workspace:*
         version: link:../contracts
+
+  packages/storage-json:
+    dependencies:
+      '@shinuan/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@shinuan/game-core':
+        specifier: workspace:*
+        version: link:../game-core
 
 packages:
 
