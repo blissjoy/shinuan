@@ -4,7 +4,7 @@
 
 > **導覽與追溯：** [← 回到規格入口](../README.md#entry-spec-04) ｜ [所屬規格 SPEC-04](./SPEC.md) ｜ [Phase A 規格地圖](../PHASE-A-SPEC-MAP.md#spec-04) ｜ [Master PRD v2.1.31](../../PRD/AI_虛擬桌寵專案規格與需求書%20%28Master%20PRD%29.md) ｜ [GitHub Issue #17](https://github.com/blissjoy/shinuan/issues/17) / [#18](https://github.com/blissjoy/shinuan/issues/18) / [#19](https://github.com/blissjoy/shinuan/issues/19)
 
-> **狀態：APPROVED（PO 已於 2026-11-26 核准 §5 全部 4 項設計決策，並於 2026-12-01 透過 `SHINUAN-DOC-19` / Issue `#67`、`SHINUAN-DOC-20` / Issue `#69`（§2.1～§2.3 Q1-A～Q14-A）與 `SHINUAN-DOC-21` / Issue `#72`（§3 `S4-02` Q1-A～Q5-A）核准補錄全部細部邊界裁示；三張派工單均置頂強制 Claude Design 自我審核與遇疑即停條款）**
+> **狀態：APPROVED（PO 已於 2026-11-26 核准 §5 全部 4 項設計決策，並於 2026-12-01 透過 `SHINUAN-DOC-19` / Issue `#67`、`SHINUAN-DOC-20` / Issue `#69`（§2.1～§2.3 Q1-A～Q14-A）與 `SHINUAN-DOC-21` / Issue `#72`、`SHINUAN-DOC-22` / Issue `#74`（§3 `S4-02` Q1-A～Q5-A、C-1～C-3-A）核准補錄全部細部邊界裁示；三張派工單均置頂強制 Claude Design 自我審核與遇疑即停條款）**
 > **對應唯一正式規格：** `Master PRD v2.1.31`（§0、§3.2、§4.3、§5.1、§5.2、§8.A.1、§8.B.1～§8.B.3、§8.E.2 `TC-05`／`TC-06`／`TC-08`／`TC-09`）
 > **設計產出路徑（Dropbox）：** `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-S4-01\SPEC-04-behavior-cli-simulation-design.md`
 > **未來納入 Repo 路徑：** `docs/specs/SPEC-04-behavior-cli-simulation/SPEC-04-behavior-cli-simulation-design.md`
@@ -117,6 +117,9 @@
 
 1. **`GameEngine` 統一管線（`packages/game-core/src/engine/game-engine.ts`）：**
    - 依賴注入：`{ clock: Clock, rng: RandomGenerator, config: ValidatedGameConfig }`（統一採用 `@shinuan/contracts` 之 `ValidatedGameConfig`，不另設 `LoadedGameConfig` 別名；不直接依賴 `GameRepository` 磁碟 I/O，存檔由上層 App 呼叫 `storage-json` 持久化）。
+   - **新領養寵物初始數值與 `adoptNewPet` 確定性規則（`S4-02` C-1、C-2 鎖定）：**
+     - **初始數值（C-1）：** 新領養寵物初始 `hunger = hydration = mood = 100`、`health = 100`、帳號初始 `coins = 200`（`ECONOMY_CONSTANTS.INITIAL_COINS`），其餘欄位依 PRD §8.A.1 預設。
+     - **名額與確定性 `pet.id`（C-2）：** 純品種與一胎選領 `adoptNewPet` 一律套用帳號免費名額規則（PRD §8.A.5、§8.D，預設 1 隻）；純品種 `pet.id` 以 `pet-<seed>` 確定性產生（零主機亂數 UUID），一胎模式沿用 `kittenId`。
    - `dispatch(command: GameCommand)` 固定順序：
      1. 僅當「寵物目前處於暫停中（`pet.isCarePaused === true`）且指令為 `ToggleCarePause(false)`（真正解除暫停）」時跳過補算；若寵物本來就未暫停，`ToggleCarePause(false)` 屬冪等 no-op，照常先執行 `TimeEngine.advancePetStateTo(pet, command.timestamp, tz)`（**`S4-02` Q3-A**）。**待整次 `advancePetStateTo` 完整結束後（`D-B01` 鎖定），只要產出事件陣列含至少 1 筆 `DayRolledOverEvent`（不論跨 1 日或多日產生多筆事件），先以最新本地日執行 `syncDailyLimitsForDate`，再以最終 `PetState` 重算 30 日人格並至多呼叫一次 `EconomyEngine.evaluateDailyHighHealthReward`（嚴禁對每筆 `DayRolledOverEvent` 逐筆重複發放 `+25`）**；
      2. 查詢 `BehaviorEngine.isInNegativeCooldown(command.timestamp)` 傳給 `EconomyEngine`；
@@ -133,7 +136,7 @@
         - **優先層 4（商店與簽到經濟指令）：** `ClaimDailyCheckIn`、`OpenShop`、`InspectProduct`、`BuyItem`（同層多筆依原輸入陣列順序穩定執行）。
      3. **數值結算、冷卻預判與行為仲裁時機（單 Tick 單次仲裁）：**
         - 每個 `tickGroup` 開始時先對該群組統一推進時間一次（依 **Q3-A**，僅當寵物目前暫停中且遇 `ToggleCarePause(false)` 真正解除暫停時跳過補算，其餘情況皆先執行 `advancePetStateTo(tickTs)` 與 `D-B01` 單次跨日結算；同 Tick 後續指令 Δt = 0 不重複補算）。
-        - **跨呼叫時鐘回撥處理（Q2-A）：** 若 `tickTs` 早於上次模擬／仲裁時間，該 Tick 仍由 `TimeEngine`／`EconomyEngine` 產出 `ClockRollbackDetected`／`CommandRejected`（狀態不變），**略過該 Tick 之 `BehaviorEngine.evaluate()`**（不發 `BehaviorDecidedEvent`），`PetViewModel` 維持上一次決策，且回撥 Tick 之 `PokePet`／`TriggerLanding` 不記帳。
+        - **跨呼叫時鐘回撥處理（Q2-A、C-3-A）：** 凡 `tickTs < max(lastSimulatedAt, lastEvaluatedAt)`（包含暫停中 `lastSimulatedAt` 凍結、但 `tickTs` 早於上次仲裁時間 `lastEvaluatedAt` 之情境，**C-3-A**）一律視為回撥 Tick：該 Tick 由 `TimeEngine`／`EconomyEngine`（或 `GameEngine` 於暫停中補發）產出 `ClockRollbackDetected`／`CommandRejected(CLOCK_OR_DATE_ROLLBACK)`、**狀態完全不變**，並**略過該 Tick 之 `BehaviorEngine.evaluate()`**（不發 `BehaviorDecidedEvent`），`PetViewModel` 維持上一次決策，且回撥 Tick 之 `PokePet`／`TriggerLanding` 不記帳。
         - **同 Tick 負面冷卻預判（Q5-A）：** 優先層 2（`TriggerLanding` / `PokePet`）執行完後，`GameEngine` 以「丟棄型試算」（對 `BehaviorRuntimeState` 副本＋不消耗正式 RNG 之替身亂數，僅帶入本 Tick 之負面刺激）預判是否觸發負面冷卻，並將結果作為同 Tick 優先層 3、4 指令之 `inNegativeCooldown`；正式 `BehaviorEngine.evaluate()` 仍每 Tick 只呼叫一次，不影響正式 RNG 序列。
         - 接著依 4 層順序逐筆完成所有指令之數值結算、記憶更新與 P1-4 `evaluateRecoveryState`（依執行順序累積所有業務事實事件如 `CommandExecuted`/`CommandRejected`/`ItemConsumed`/`CoinsChanged`/`NeedsUpdated`/`RecoveryStateChanged` 等，不在中間指令插入臨時動畫事件）；**待該 `tickGroup` 全部數值結算完成後，僅呼叫一次 `BehaviorEngine.evaluate(...)` 並原樣透傳至多 1 筆該 Tick 之最終 `BehaviorDecidedEvent`（行為確實切換時恰 1 筆、延續中 0 筆，Q1-A）與 `PetViewModel`**（若批次橫跨 `K` 個不同 `timestamp` 群組，則每個非回撥 `tickGroup` 結束各產出至多 1 筆 `BehaviorDecidedEvent`，總計至多 `K` 筆，最終回傳最後一個群組之 `PetViewModel`）。
      4. **強制整合測試覆蓋（`tests/integration/game-engine-cli.test.ts`）：** 必測 ① 一次跨越 2～3 個本地午夜之離線補算最多發 `+25` 一次且不補發舊日（`D-B01`）；② 混合亂序 `timestamp` 自動升冪不誤觸回撥，以及跨呼叫時鐘回撥略過仲裁不拋例外（`Q2-A`）；③ 同 Tick 多筆指令（含 `PetCat`/`FeedPet`/`DrinkWater`/`PlayWithPet` 與重複命令）嚴格按 4 層序結算、行為切換時恰產出 1 筆 `BehaviorDecidedEvent` 且延續中不重複發送（`Q1-A`）；④ `ToggleCarePause`（含未暫停時 `false` no-op，`Q3-A`）與照護指令同 Tick 批次行為；⑤ 同 Tick `[PokePet×4, PetCat]`（或 `TriggerLanding` + `PetCat`）透過冷卻預判封鎖同 Tick 照護獎勵與記憶（`Q5-A`）。
