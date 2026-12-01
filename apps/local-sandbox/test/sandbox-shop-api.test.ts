@@ -6,14 +6,13 @@
  * （前端零規則計算）；Tab 3 與 Tab 1／Tab 2 狀態隔離；沿用本機安全護欄（403 Host／Origin、405、415、原型汙染、500 通用錯誤、
  * textContent 防 XSS 禁 innerHTML）。
  */
-import { createServer, request as httpRequest, type Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import { createContext, runInContext } from 'node:vm';
 import { afterEach, describe, expect, it } from 'vitest';
 import { BUILT_IN_DEFAULT_CONFIG } from '@shinuan/config-loader';
 import type { FoodCatalogItem, ValidatedGameConfig } from '@shinuan/contracts';
 import { createInitialDailyLimits, executeEconomyCommand, type EconomyState } from '@shinuan/game-core';
 import { createSandboxHandler, type SandboxHandlerOptions } from '../src/api';
+import { inProcessFetch, inProcessHttpRequest, startInProcessServer } from './support/in-process-http';
 import { createCarePet } from '../src/care';
 
 const CONFIG = BUILT_IN_DEFAULT_CONFIG;
@@ -32,7 +31,7 @@ const running: Running[] = [];
 
 async function start(overrides: Partial<SandboxHandlerOptions> = {}): Promise<Running> {
   const clock = { now: START };
-  const server: Server = createServer(
+  const server = startInProcessServer(
     createSandboxHandler({
       config: CONFIG,
       configSource: 'content',
@@ -41,12 +40,10 @@ async function start(overrides: Partial<SandboxHandlerOptions> = {}): Promise<Ru
       ...overrides,
     }),
   );
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const { port } = server.address() as AddressInfo;
   const instance: Running = {
-    baseUrl: `http://127.0.0.1:${port}`,
+    baseUrl: server.baseUrl,
     clock,
-    close: () => new Promise<void>((resolve) => server.close(() => resolve())),
+    close: () => server.close(),
   };
   running.push(instance);
   return instance;
@@ -62,7 +59,7 @@ async function call(r: Running, method: 'GET' | 'POST', path: string, body?: unk
     init.headers = { 'content-type': 'application/json' };
     init.body = typeof body === 'string' ? body : JSON.stringify(body);
   }
-  const response = await fetch(`${r.baseUrl}${path}`, init);
+  const response = await inProcessFetch(`${r.baseUrl}${path}`, init);
   const text = await response.text();
   return { status: response.status, text, json: JSON.parse(text) as Record<string, any> };
 }
@@ -74,7 +71,7 @@ function rawRequest(
 ): Promise<{ status: number; json: Record<string, unknown> }> {
   const url = new URL(path, baseUrl);
   return new Promise((resolve, reject) => {
-    const req = httpRequest(
+    const req = inProcessHttpRequest(
       { hostname: url.hostname, port: url.port, path: url.pathname, method: options.method ?? 'POST', headers: options.headers ?? {} },
       (res) => {
         const chunks: Buffer[] = [];
@@ -102,7 +99,7 @@ function referenceState(): EconomyState {
 describe('GET / 看板 Tab 3 標記與前端零規則計算', () => {
   it('Tab 3 已啟用並含商店、詳情倒數、背包與時間工具；保留 Tab 1／Tab 2；前端不含規則算式與 innerHTML', async () => {
     const r = await start();
-    const html = await (await fetch(`${r.baseUrl}/`)).text();
+    const html = await (await inProcessFetch(`${r.baseUrl}/`)).text();
     for (const marker of [
       'data-tab="tab-shop"',
       'id="tab-shop"',
@@ -275,9 +272,9 @@ function findAll(node: FakeElement, predicate: (n: FakeElement) => boolean): Fak
   return [...(predicate(node) ? [node] : []), ...node.children.flatMap((c) => findAll(c, predicate))];
 }
 
-/** 從首頁 HTML 取出 Tab 3 腳本，以最小假 DOM 執行；fetch 轉送至真實 Sandbox 伺服器並記錄呼叫。 */
+/** 從首頁 HTML 取出 Tab 3 腳本，以最小假 DOM 執行；fetch 轉送至 Sandbox handler（經程序內傳輸層，不建立真實 TCP 連線）並記錄呼叫。 */
 async function runShopScript(r: Running) {
-  const html = await (await fetch(`${r.baseUrl}/`)).text();
+  const html = await (await inProcessFetch(`${r.baseUrl}/`)).text();
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]!);
   const shopScript = scripts.find((s) => s.includes("'/api/shop/state'"));
   expect(shopScript).toBeDefined();
@@ -295,7 +292,7 @@ async function runShopScript(r: Running) {
   };
   const fakeFetch = (url: string, init: { method: string; body?: string }) => {
     fetchCalls.push({ url, method: init.method, body: init.body === undefined ? undefined : JSON.parse(init.body) });
-    const p = fetch(`${r.baseUrl}${url}`, init as RequestInit)
+    const p = inProcessFetch(`${r.baseUrl}${url}`, init as RequestInit)
       .then((res) => res.text())
       .then((text) => ({ json: () => Promise.resolve(JSON.parse(text) as unknown) }));
     pending.push(p);
@@ -557,11 +554,11 @@ describe('Tab 3 路由沿用本機安全護欄', () => {
   it('405：GET 打 POST 路由回傳 Allow: POST；POST 打 /api/shop/state 回傳 Allow: GET', async () => {
     const r = await start();
     for (const path of SHOP_POST_ROUTES) {
-      const response = await fetch(`${r.baseUrl}${path}`, { method: 'GET' });
+      const response = await inProcessFetch(`${r.baseUrl}${path}`, { method: 'GET' });
       expect(response.status, path).toBe(405);
       expect(response.headers.get('allow')).toBe('POST');
     }
-    const post = await fetch(`${r.baseUrl}/api/shop/state`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+    const post = await inProcessFetch(`${r.baseUrl}/api/shop/state`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
     expect(post.status).toBe(405);
     expect(post.headers.get('allow')).toBe('GET');
   });

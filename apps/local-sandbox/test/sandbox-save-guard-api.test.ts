@@ -9,14 +9,13 @@
  */
 import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { createServer, type Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { BUILT_IN_DEFAULT_CONFIG } from '@shinuan/config-loader';
 import { JsonGameRepository, SAVE_FILE_NAMES } from '@shinuan/storage-json';
 import { createSandboxHandler } from '../src/api';
+import { inProcessFetch, startInProcessServer } from './support/in-process-http';
 
 const TZ = 480;
 /** 2026-11-30 10:00（台北 UTC+8）。 */
@@ -38,7 +37,7 @@ async function tempDir(): Promise<string> {
 
 /** 以指定存檔資料夾啟動全新 handler（每次呼叫皆為全新記憶體狀態，模擬 server 程序重啟）。 */
 async function start(dir: string): Promise<Running> {
-  const server: Server = createServer(
+  const server = startInProcessServer(
     createSandboxHandler({
       config: BUILT_IN_DEFAULT_CONFIG,
       configSource: 'content',
@@ -48,18 +47,10 @@ async function start(dir: string): Promise<Running> {
       saveDirectory: dir,
     }),
   );
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const { port } = server.address() as AddressInfo;
-  let closed = false;
   const instance: Running = {
-    baseUrl: `http://127.0.0.1:${port}`,
-    close: () =>
-      closed
-        ? Promise.resolve()
-        : new Promise<void>((resolve) => {
-            closed = true;
-            server.close(() => resolve());
-          }),
+    baseUrl: server.baseUrl,
+    // startInProcessServer 之 close() 本身可重複呼叫（測試中主動關閉後 afterEach 再次關閉不會出錯）
+    close: () => server.close(),
   };
   running.push(instance);
   return instance;
@@ -76,7 +67,7 @@ async function call(r: Running, method: 'GET' | 'POST', path: string, body?: unk
     init.headers = { 'content-type': 'application/json' };
     init.body = JSON.stringify(body);
   }
-  const response = await fetch(`${r.baseUrl}${path}`, init);
+  const response = await inProcessFetch(`${r.baseUrl}${path}`, init);
   const text = await response.text();
   return { status: response.status, json: JSON.parse(text) as Record<string, any> };
 }
