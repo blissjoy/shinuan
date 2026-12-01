@@ -15,3 +15,6 @@ export * from './adoption-session';
 export * from './time/index';
 // S3-01 EconomyEngine（每日簽到、商店探索、互動積分、購買／背包消耗與高健康日結）
 export * from './economy/index';
+// S4-01 30 日人格記憶、QuirkModifiers、BehaviorEngine 與 PetViewModel 投影
+export * from './personality/index';
+export * from './behavior/index';

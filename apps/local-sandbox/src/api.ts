@@ -19,6 +19,10 @@
  *   PR #61 Code Review 修正：CR-01 本程序首次手動存檔前先載入既有存檔，磁碟已有存檔（或無法安全判讀）且尚未
  *   「重新載入」連結時拒絕覆寫（409 `EXISTING_SAVE_NOT_LOADED`）；CR-02 所有 `/api/save/*` 磁碟操作於處理器層序列化，
  *   並由 `JsonGameRepository` 依存檔資料夾做程序內跨實例互斥
+ * - S4-01（Tab 4 行為互動與冷卻驗證）：`GET /api/behavior/state`、`POST /api/behavior/advance`、`POST /api/behavior/jump`、
+ *   `POST /api/behavior/poke`、`POST /api/behavior/landing`、`POST /api/behavior/interact`、`POST /api/behavior/needs`、
+ *   `POST /api/behavior/reset`（6 級仲裁、10s POKE 滑窗、15s／60s 冷卻、30 日人格與 PetViewModel 一律呼叫 game-core；
+ *   Tab 4 獨立 `behaviorSession`，與 Tab 1～3 狀態完全隔離）
  * - 所有基因生成、配對機率、R1 每日上限與帳號名額判定一律呼叫 `@shinuan/game-core`；本檔只做輸入驗證、轉發與計數彙整。
  * - 請求體上限 16 KB；非法輸入統一 HTTP 400 `{ ok: false, code, message }`；未知路徑 404；不支援之 Method 405。
  * - 請求欄位一律只讀 JSON 自身屬性，原型鏈繼承值視為缺漏（PR #53 Review B-01）。
@@ -43,12 +47,14 @@ import {
   type ValidatedGameConfig,
 } from '@shinuan/contracts';
 import {
+  BehaviorEngineError,
   EconomyEngineError,
   GENETICS_VERSION,
   GameStateValidationError,
   GeneticsEngine,
   GeneticsError,
   PRNG_ALGORITHM_VERSION,
+  PersonalityEngineError,
   TimeEngineError,
   calculateAdoptionSlotPolicy,
   calculatePairingPreviewProbability,
@@ -108,6 +114,25 @@ import {
   type ShopInteractionKind,
   type ShopSession,
 } from './shop';
+import {
+  BEHAVIOR_ADVANCE_MS,
+  BEHAVIOR_FEED_ITEM_IDS,
+  BEHAVIOR_INTERACTION_KINDS,
+  BEHAVIOR_JUMP_TARGETS,
+  BEHAVIOR_NEEDS_PRESETS,
+  advanceBehavior,
+  createBehaviorSession,
+  describeBehaviorSession,
+  interactBehavior,
+  jumpBehavior,
+  setBehaviorNeeds,
+  stimulateBehavior,
+  type BehaviorAdvanceMs,
+  type BehaviorInteractionKind,
+  type BehaviorJumpTarget,
+  type BehaviorNeedsPreset,
+  type BehaviorSession,
+} from './behavior';
 import { DEFAULT_STATUS } from './status';
 import { summarizeSimulation } from './simulate';
 
@@ -304,6 +329,24 @@ export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHan
     return shopSession;
   };
   const shopBody = (current: ShopSession) => ({ ok: true, ...describeShopSession(current, config, timezoneOffsetMinutes()) });
+  // S4-01 Tab 4：延遲初始化之行為工作階段（獨立虛擬時鐘、固定種子亂數與執行期仲裁狀態；與 Tab 1～3 完全隔離）
+  let behaviorSession: BehaviorSession | null = null;
+  const getBehaviorSession = (): BehaviorSession => {
+    if (behaviorSession === null) behaviorSession = createBehaviorSession(config, now(), timezoneOffsetMinutes());
+    return behaviorSession;
+  };
+  const behaviorBody = (current: BehaviorSession) => ({ ok: true, ...describeBehaviorSession(current, config, timezoneOffsetMinutes()) });
+  /** Tab 4 指令共用流程：讀取 JSON → 驗證輸入 → 呼叫 game-core（經 behavior.ts）→ 回傳最新工作階段。 */
+  const runBehavior = async (
+    req: IncomingMessage,
+    res: ServerResponse,
+    step: (body: Readonly<Record<string, unknown>>, current: BehaviorSession) => BehaviorSession,
+  ): Promise<void> => {
+    const body = await readJsonObject(req);
+    const next = step(body, getBehaviorSession());
+    behaviorSession = next;
+    sendJson(res, 200, behaviorBody(next));
+  };
   // S3-02 Tab 3 存檔驗證：帳戶層隨存檔沿用；記錄最後一次手動存檔內容供重載比對
   const saveDirectory = options.saveDirectory;
   let saveAccountMeta: AccountMeta | null = null;
@@ -834,6 +877,86 @@ export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHan
           return shopCommands.interact(clockMs, kind as ShopInteractionKind);
         }),
     },
+    '/api/behavior/state': {
+      method: 'GET',
+      handle: async (_req, res) => sendJson(res, 200, behaviorBody(getBehaviorSession())),
+    },
+    '/api/behavior/advance': {
+      method: 'POST',
+      handle: async (req, res) =>
+        runBehavior(req, res, (body, current) => {
+          const ms = ownField(body, 'ms');
+          if (typeof ms !== 'number' || !(BEHAVIOR_ADVANCE_MS as readonly number[]).includes(ms)) {
+            throw new HttpError(400, 'INVALID_MS', `ms must be one of ${BEHAVIOR_ADVANCE_MS.join(', ')}.`);
+          }
+          return advanceBehavior(current, config, ms as BehaviorAdvanceMs, timezoneOffsetMinutes());
+        }),
+    },
+    '/api/behavior/jump': {
+      method: 'POST',
+      handle: async (req, res) =>
+        runBehavior(req, res, (body, current) => {
+          const to = ownField(body, 'to');
+          if (typeof to !== 'string' || !(BEHAVIOR_JUMP_TARGETS as readonly string[]).includes(to)) {
+            throw new HttpError(400, 'INVALID_FIELD', `to must be one of ${BEHAVIOR_JUMP_TARGETS.join(', ')}.`);
+          }
+          return jumpBehavior(current, config, to as BehaviorJumpTarget, timezoneOffsetMinutes());
+        }),
+    },
+    '/api/behavior/poke': {
+      method: 'POST',
+      handle: async (req, res) =>
+        runBehavior(req, res, (_body, current) => stimulateBehavior(current, config, { type: 'PokePet' }, timezoneOffsetMinutes())),
+    },
+    '/api/behavior/landing': {
+      method: 'POST',
+      handle: async (req, res) =>
+        runBehavior(req, res, (body, current) => {
+          const ratio = ownField(body, 'dropHeightRatio');
+          if (typeof ratio !== 'number' || !Number.isFinite(ratio) || ratio < 0 || ratio > 1) {
+            throw new HttpError(400, 'INVALID_DROP_HEIGHT_RATIO', 'dropHeightRatio must be a finite number within 0..1.');
+          }
+          return stimulateBehavior(current, config, { type: 'TriggerLanding', dropHeightRatio: ratio }, timezoneOffsetMinutes());
+        }),
+    },
+    '/api/behavior/interact': {
+      method: 'POST',
+      handle: async (req, res) =>
+        runBehavior(req, res, (body, current) => {
+          const kind = ownField(body, 'kind');
+          if (typeof kind !== 'string' || !(BEHAVIOR_INTERACTION_KINDS as readonly string[]).includes(kind)) {
+            throw new HttpError(400, 'INVALID_FIELD', `kind must be one of ${BEHAVIOR_INTERACTION_KINDS.join(', ')}.`);
+          }
+          const rawItemId = ownField(body, 'itemId');
+          let itemId: string | undefined;
+          if (rawItemId !== undefined) {
+            if (kind !== 'feed' || typeof rawItemId !== 'string' || !(BEHAVIOR_FEED_ITEM_IDS as readonly string[]).includes(rawItemId)) {
+              throw new HttpError(
+                400,
+                'INVALID_ITEM_ID',
+                `itemId is only allowed for feed and must be one of ${BEHAVIOR_FEED_ITEM_IDS.join(', ')}.`,
+              );
+            }
+            itemId = rawItemId;
+          }
+          return interactBehavior(current, config, kind as BehaviorInteractionKind, itemId, timezoneOffsetMinutes());
+        }),
+    },
+    '/api/behavior/needs': {
+      method: 'POST',
+      handle: async (req, res) =>
+        runBehavior(req, res, (body, current) => {
+          const preset = ownField(body, 'preset');
+          if (typeof preset !== 'string' || !(BEHAVIOR_NEEDS_PRESETS as readonly string[]).includes(preset)) {
+            throw new HttpError(400, 'INVALID_FIELD', `preset must be one of ${BEHAVIOR_NEEDS_PRESETS.join(', ')}.`);
+          }
+          return setBehaviorNeeds(current, config, preset as BehaviorNeedsPreset, timezoneOffsetMinutes());
+        }),
+    },
+    '/api/behavior/reset': {
+      method: 'POST',
+      handle: async (req, res) => runBehavior(req, res, () => createBehaviorSession(config, now(), timezoneOffsetMinutes())),
+    },
     '/api/save/state': {
       method: 'GET',
       handle: async (_req, res) => {
@@ -930,7 +1053,13 @@ export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHan
     }
     if (error instanceof HttpError) {
       sendError(res, error.status, error.code, error.message);
-    } else if (error instanceof GeneticsError || error instanceof TimeEngineError || error instanceof EconomyEngineError) {
+    } else if (
+      error instanceof GeneticsError ||
+      error instanceof TimeEngineError ||
+      error instanceof EconomyEngineError ||
+      error instanceof BehaviorEngineError ||
+      error instanceof PersonalityEngineError
+    ) {
       sendError(res, 400, error.code, error.message);
     } else if (error instanceof GameStateValidationError) {
       sendError(res, 400, error.code, error.message);

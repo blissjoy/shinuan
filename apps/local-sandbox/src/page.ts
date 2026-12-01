@@ -9,6 +9,8 @@
  * S3-01 Tab 3 原生廣告商店與背包：積分、上限、防重、跨日重置、購買與背包消耗全部由後端 game-core EconomyEngine 計算，
  * 商品詳情倒數僅為前端 UI 計時（秒數取自後端回傳值），前端只繪製後端回傳結果。
  * S3-02 Tab 3 存檔驗證區塊：防損寫檔、讀檔驗證、遷移與 save.bak 回退全部由後端 @shinuan/storage-json 執行，前端只顯示回傳診斷。
+ * S4-01 Tab 4 行為互動與冷卻驗證：6 級仲裁、10 秒 Poke 滑窗、15 秒冷卻、60 秒提醒冷卻、30 日四維度人格與 PetViewModel
+ * 全部由後端 game-core 計算；冷卻倒數條長度只依後端回傳之剩餘／總毫秒繪製，前端零規則計算。
  * 零外部框架、零 CDN 資源；動態資料一律以 textContent 寫入以防 XSS。
  */
 import { escapeHtml } from './status';
@@ -118,6 +120,23 @@ div.subtab.active { display:block; }
 #tab-shop .badge.explored { background:#e9f1e4; color:#2d4a22; }
 #tab-shop .badge.discontinued { background:#c92a2a; color:#fff; }
 #tab-shop .outcome-rejected { color:#b42318; }
+#tab-behavior .bh-clock { font-size:22px; font-weight:600; font-family:Consolas,monospace; }
+#tab-behavior .bh-anim { font-size:26px; font-weight:700; color:var(--accent); margin:6px 0; }
+#tab-behavior .bh-prio { display:inline-block; padding:3px 10px; border-radius:999px; background:#888; color:#fff; font-weight:600; font-size:13px; }
+#tab-behavior .bh-prio.p100 { background:#c92a2a; }
+#tab-behavior .bh-prio.p90 { background:#e8590c; }
+#tab-behavior .bh-prio.p80 { background:#364fc7; }
+#tab-behavior .bh-prio.p60 { background:#e67700; }
+#tab-behavior .bh-prio.p40 { background:#2f9e44; }
+#tab-behavior .bh-prio.p10 { background:#868e96; }
+#tab-behavior .care-bars .bar-row { grid-template-columns:150px 1fr 110px; }
+#tab-behavior .bh-cooldown .bar { height:20px; }
+#tab-behavior .bh-cooldown .bar > span { background:#e8590c; }
+#tab-behavior .care-log { font-family:Consolas,monospace; font-size:12px; }
+#tab-behavior table.bh-window { border-collapse:collapse; width:100%; font-size:12px; margin-top:8px; }
+#tab-behavior table.bh-window th, #tab-behavior table.bh-window td { border:1px solid var(--line); padding:4px 6px; text-align:right; }
+#tab-behavior table.bh-window th:first-child, #tab-behavior table.bh-window td:first-child { text-align:left; }
+#tab-behavior .outcome-rejected { color:#b42318; }
 `;
 
 /** 前端腳本：只發請求與繪製，零遊戲規則計算。 */
@@ -965,6 +984,148 @@ const SHOP_SCRIPT = `
 })();
 `;
 
+/**
+ * Tab 4 行為互動與冷卻驗證腳本（S4-01）：只發請求與繪製後端回傳結果，零遊戲規則計算。
+ * 冷卻倒數條長度＝後端回傳之剩餘毫秒 ÷ 後端回傳之總毫秒；「即時跟隨」僅每秒呼叫後端 +1s 推進虛擬時鐘。
+ */
+const BEHAVIOR_SCRIPT = `
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var NEEDS = [['hunger', '飢餓 Hunger'], ['hydration', '水分 Hydration'], ['mood', '心情 Mood']];
+  var DIMS = ['affection', 'laziness', 'tsundere', 'curiosity'];
+  var CATEGORY_LABELS = { CRITICAL_NEEDS: '緊急生理求救', NEGATIVE_REACTION: '負面防禦反應', SLEEP_MODE: '生理作息睡眠', MODERATE_NEEDS: '一般需求提醒', PLAYER_INTERACTION: '玩家主動互動', IDLE_AND_PATROL: '性格待機巡邏' };
+  var follow = null;
+  var busy = false;
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = String(text);
+    return e;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function showError(message) { $('bh-error').textContent = message || ''; }
+  function request(method, url, body) {
+    var init = { method: method };
+    if (body !== undefined) { init.headers = { 'content-type': 'application/json' }; init.body = JSON.stringify(body); }
+    return fetch(url, init).then(function (r) { return r.json(); });
+  }
+  function bar(label, value, max, text) {
+    var row = el('div', 'bar-row');
+    row.appendChild(el('span', '', label));
+    var track = el('div', 'bar');
+    var fill = el('span');
+    var ratio = max > 0 ? Number(value) / max : 0;
+    fill.style.width = Math.max(0, Math.min(100, ratio * 100)) + '%';
+    track.appendChild(fill);
+    row.appendChild(track);
+    row.appendChild(el('span', '', text));
+    return row;
+  }
+  function seconds(ms) { return (Number(ms) / 1000).toFixed(1) + ' 秒'; }
+  function render(d) {
+    if (!d || !d.ok) { showError(d ? d.code + '：' + d.message : '回應錯誤'); return; }
+    showError('');
+    $('bh-clock').textContent = d.clock.date + ' ' + d.clock.time + '（時區偏移 ' + d.timezoneOffsetMinutes + ' 分鐘）' + (d.isSleepPeriod ? '・夜間 23:00～07:00' : '・日間');
+    var vm = d.viewModel;
+    $('bh-anim').textContent = vm.behavior.animationId + '（尾巴 ' + vm.behavior.tailState + '）';
+    var prio = $('bh-prio');
+    prio.className = 'bh-prio p' + d.arbitration.priority;
+    prio.textContent = 'Priority ' + d.arbitration.priority + '・' + (CATEGORY_LABELS[d.arbitration.category] || d.arbitration.category) + '・' + d.arbitration.variant;
+    $('bh-behavior-meta').textContent = '圖示 [' + vm.behavior.iconIds.join(', ') + ']・音效 ' + (vm.behavior.soundId === null ? '無' : vm.behavior.soundId) +
+      '・durationMs ' + vm.behavior.durationMs + '・剩餘 ' + (d.arbitration.remainingMs === null ? '持續至條件解除' : seconds(d.arbitration.remainingMs)) +
+      '・isSleeping ' + vm.display.isSleeping + '・isHealthCritical ' + vm.display.isHealthCritical;
+    $('bh-vm').textContent = JSON.stringify(vm, null, 2);
+    var bars = $('bh-bars');
+    clear(bars);
+    NEEDS.forEach(function (n) { bars.appendChild(bar(n[1], d.pet.needs[n[0]], 100, Number(d.pet.needs[n[0]]).toFixed(2))); });
+    bars.appendChild(bar('健康 Health', d.pet.health, 100, Number(d.pet.health).toFixed(2)));
+    $('bh-pet-meta').textContent = '積分 ' + String(d.pet.coins) + '・RecoveryState ' + d.pet.recoveryState +
+      '・測試庫存 主食罐 ' + (d.pet.inventory.shop_chicken_can || 0) + '／零食 ' + (d.pet.inventory.shop_freeze_dried || 0);
+    var out = $('bh-outcome');
+    if (d.lastOutcome) {
+      var o = d.lastOutcome;
+      out.className = 'meta' + (o.status === 'rejected' ? ' outcome-rejected' : '');
+      out.textContent = '上次操作 ' + o.action + '：' + (o.status === 'rejected' ? '已拒絕（' + o.reason + '）' : '已執行') +
+        (o.inNegativeCooldown === null ? '' : '・互動無效期 ' + o.inNegativeCooldown) +
+        (o.recordedToMemory === null ? '' : '・寫入 30 日記憶 ' + o.recordedToMemory);
+    } else { out.className = 'meta'; out.textContent = ''; }
+    var cd = $('bh-cooldown');
+    clear(cd);
+    cd.appendChild(bar('15 秒互動冷卻', d.negativeCooldown.cooldownPhaseRemainingMs, d.negativeCooldown.cooldownMs, seconds(d.negativeCooldown.cooldownPhaseRemainingMs)));
+    cd.appendChild(bar('60 秒提醒冷卻', d.reminderCooldown.remainingMs, d.reminderCooldown.totalMs, seconds(d.reminderCooldown.remainingMs)));
+    $('bh-cooldown-meta').textContent = '互動無效期（摸頭／玩耍不給心情與積分）：' + (d.negativeCooldown.active ? '是' : '否') +
+      '・負面反應＋冷卻總剩餘 ' + seconds(d.negativeCooldown.remainingMs) +
+      '・10 秒滑窗內 Poke ' + d.pokes.inWindow + ' 次（第 ' + d.pokes.triggerCount + ' 次觸發）';
+    renderPersonality(d);
+    var log = $('bh-log');
+    clear(log);
+    if (d.lastEvents.length === 0) log.appendChild(el('div', 'placeholder', '（無事件）'));
+    d.lastEvents.forEach(function (e) { log.appendChild(el('div', '', JSON.stringify(e))); });
+  }
+  function renderPersonality(d) {
+    var P = d.personality;
+    var box = $('bh-personality');
+    clear(box);
+    DIMS.forEach(function (k) {
+      var note = '品種基準 ' + P.breedBase[k] + '・記憶分數 ' + Number(P.memoryScores[k]).toFixed(2) + (P.fallbackToBreedBase[k] ? '（30 日無有效互動，回歸品種基準）' : '');
+      box.appendChild(bar(P.labels[k] + ' ' + k, P.current[k], 100, String(P.current[k])));
+      box.appendChild(el('div', 'meta', note));
+    });
+    var table = el('table', 'bh-window');
+    var head = el('tr');
+    ['視窗', '摸頭 pets', '玩耍 plays', '餵食 feeds', '主食罐 wetFoods', '高級罐頭／零食 premiumFoods', '總互動 totalInteractions'].forEach(function (h) { head.appendChild(el('th', '', h)); });
+    table.appendChild(head);
+    [['最近 7 天（70%）', P.memoryWindow.recent7Days], ['第 8～30 天（30%）', P.memoryWindow.prior23Days], ['30 日合計', P.memoryWindow.last30Days]].forEach(function (row) {
+      var tr = el('tr');
+      tr.appendChild(el('td', '', row[0]));
+      ['pets', 'plays', 'feeds', 'wetFoods', 'premiumFoods', 'totalInteractions'].forEach(function (k) { tr.appendChild(el('td', '', row[1][k])); });
+      table.appendChild(tr);
+    });
+    box.appendChild(table);
+    var q = d.pet.discoveredQuirks.map(function (x) { return x.name + '（' + x.id + '）'; });
+    box.appendChild(el('div', 'meta', '已揭露小怪癖：' + (q.length === 0 ? '尚無' : q.join('、')) + (d.pet.hasHiddenQuirks ? '・仍有隱藏小怪癖待發現' : '')));
+  }
+  function post(url, body) {
+    return request('POST', url, body).then(render).catch(function (e) { showError(String(e)); });
+  }
+  function pokeTimes(n) {
+    if (busy) return;
+    busy = true;
+    var chain = Promise.resolve();
+    for (var i = 0; i < n; i += 1) chain = chain.then(function () { return post('/api/behavior/poke', {}); });
+    chain.then(function () { busy = false; }, function () { busy = false; });
+  }
+  $('bh-poke-btn').addEventListener('click', function () { pokeTimes(1); });
+  $('bh-poke4-btn').addEventListener('click', function () { pokeTimes(4); });
+  $('bh-landing-btn').addEventListener('click', function () { post('/api/behavior/landing', { dropHeightRatio: 0.5 }); });
+  $('bh-soft-landing-btn').addEventListener('click', function () { post('/api/behavior/landing', { dropHeightRatio: 0.1 }); });
+  Array.prototype.forEach.call(document.querySelectorAll('button[data-bh-interact]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var body = { kind: btn.getAttribute('data-bh-interact') };
+      var item = btn.getAttribute('data-bh-item');
+      if (item) body.itemId = item;
+      post('/api/behavior/interact', body);
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('button[data-bh-ms]'), function (btn) {
+    btn.addEventListener('click', function () { post('/api/behavior/advance', { ms: Number(btn.getAttribute('data-bh-ms')) }); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('button[data-bh-jump]'), function (btn) {
+    btn.addEventListener('click', function () { post('/api/behavior/jump', { to: btn.getAttribute('data-bh-jump') }); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('button[data-bh-needs]'), function (btn) {
+    btn.addEventListener('click', function () { post('/api/behavior/needs', { preset: btn.getAttribute('data-bh-needs') }); });
+  });
+  $('bh-reset-btn').addEventListener('click', function () { post('/api/behavior/reset', {}); });
+  $('bh-follow').addEventListener('change', function (ev) {
+    if (follow) { clearInterval(follow); follow = null; }
+    if (ev.target.checked) follow = setInterval(function () { if (!busy) post('/api/behavior/advance', { ms: 1000 }); }, 1000);
+  });
+  request('GET', '/api/behavior/state').then(render).catch(function (e) { showError(String(e)); });
+})();
+`;
+
 /** TC-02 6 組必測配對快捷按鈕（僅預填父母品種，不含任何規則）。 */
 const QUICK_PAIRS: readonly (readonly [string, string, string])[] = [
   ['munchkin', 'maine_coon', '曼赤肯 × 緬因'],
@@ -999,7 +1160,7 @@ export function renderDashboardPage(info: DashboardPageInfo): string {
   <button class="active" data-tab="tab-genetics">Tab 1：領養盲盒與基因統計</button>
   <button data-tab="tab-care">Tab 2：即時照護與時間模擬器（完整版）</button>
   <button data-tab="tab-shop">Tab 3：原生廣告商店與背包</button>
-  <button disabled title="S4-01 / S4-03">Tab 4：行為互動與長時模擬曲線</button>
+  <button data-tab="tab-behavior">Tab 4：行為互動與冷卻驗證</button>
   <button data-tab="tab-status">系統狀態</button>
 </nav>
 <main>
@@ -1179,6 +1340,70 @@ export function renderDashboardPage(info: DashboardPageInfo): string {
       <div class="error" id="save-error"></div>
     </div>
   </section>
+  <section id="tab-behavior" class="tab">
+    <div class="card">
+      <h2>行為測試貓（Tab 4 獨立工作階段：虛擬時鐘、固定種子亂數與仲裁狀態皆與 Tab 1～3 隔離）</h2>
+      <div class="bh-clock" id="bh-clock">載入中…</div>
+      <div class="care-bars" id="bh-bars"></div>
+      <div class="meta" id="bh-pet-meta"></div>
+      <div class="meta" id="bh-outcome"></div>
+      <div class="error" id="bh-error"></div>
+    </div>
+    <div class="card">
+      <h2>目前行為（唯讀 PetViewModel；不含 interruptible／cooldownMs）</h2>
+      <span class="bh-prio" id="bh-prio"></span>
+      <div class="bh-anim" id="bh-anim"></div>
+      <div class="meta" id="bh-behavior-meta"></div>
+      <pre id="bh-vm"></pre>
+    </div>
+    <div class="card">
+      <h2>互動與冷卻（全部經後端 API 呼叫 game-core BehaviorEngine／EconomyEngine）</h2>
+      <div class="row">
+        <button class="action" id="bh-poke4-btn">連戳 4 下（PokePet × 4）</button>
+        <button class="ghost" id="bh-poke-btn">戳一下（PokePet）</button>
+        <button class="ghost" id="bh-landing-btn">高空掉落（TriggerLanding 0.5）</button>
+        <button class="ghost" id="bh-soft-landing-btn">輕放（TriggerLanding 0.1，不觸發）</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="action" data-bh-interact="pet">摸頭（PetCat）</button>
+        <button class="action" data-bh-interact="play">玩耍（PlayWithPet）</button>
+        <button class="action" data-bh-interact="feed" data-bh-item="free_basic_kibble">餵免費乾糧（FeedPet）</button>
+        <button class="action" data-bh-interact="feed" data-bh-item="shop_chicken_can">餵主食罐（測試庫存）</button>
+        <button class="action" data-bh-interact="feed" data-bh-item="shop_freeze_dried">餵零食（測試庫存）</button>
+        <button class="action" data-bh-interact="drink">補水（DrinkWater）</button>
+      </div>
+      <div class="care-bars bh-cooldown" id="bh-cooldown" style="margin-top:10px"></div>
+      <div class="meta" id="bh-cooldown-meta"></div>
+    </div>
+    <div class="card">
+      <h2>時間與情境工具</h2>
+      <div class="row">
+        <label><input type="checkbox" id="bh-follow"> 即時跟隨（每秒 +1s）</label>
+        <button class="ghost" data-bh-ms="1000">+1s</button>
+        <button class="ghost" data-bh-ms="5000">+5s</button>
+        <button class="ghost" data-bh-ms="15000">+15s</button>
+        <button class="ghost" data-bh-ms="60000">+1m</button>
+        <button class="ghost" data-bh-ms="3600000">+1h</button>
+        <button class="ghost" data-bh-ms="86400000">+24h</button>
+        <button class="ghost" data-bh-jump="day">跳至 08:00</button>
+        <button class="ghost" data-bh-jump="before-night">跳至 22:59:58（eat 跨 23:00 驗證）</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="ghost" data-bh-needs="full">需求補滿</button>
+        <button class="ghost" data-bh-needs="moderate">一般需求偏低（Priority 60）</button>
+        <button class="ghost" data-bh-needs="critical">緊急求救（Priority 100）</button>
+        <button class="ghost" id="bh-reset-btn">重置行為工作階段</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>四維度人格面板（30 日滾動記憶：最近 7 天 70%／第 8～30 天 30%）</h2>
+      <div class="care-bars" id="bh-personality"></div>
+    </div>
+    <div class="card">
+      <h2>最近一次事件（GameEvent）</h2>
+      <div class="care-log" id="bh-log"></div>
+    </div>
+  </section>
   <section id="tab-status" class="tab">
     <div class="card">
       <h2>系統狀態</h2>
@@ -1192,6 +1417,7 @@ export function renderDashboardPage(info: DashboardPageInfo): string {
 <script>${LITTER_SCRIPT}</script>
 <script>${CARE_SCRIPT}</script>
 <script>${SHOP_SCRIPT}</script>
+<script>${BEHAVIOR_SCRIPT}</script>
 </body>
 </html>`;
 }
