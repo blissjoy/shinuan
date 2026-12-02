@@ -4,7 +4,7 @@
 
 > **導覽：** [Phase A 規格地圖](../specs/PHASE-A-SPEC-MAP.md) ｜ [SPEC-04 設計](../specs/SPEC-04-behavior-cli-simulation/SPEC-04-behavior-cli-simulation-design.md) ｜ [Master PRD v2.1.31](../PRD/AI_虛擬桌寵專案規格與需求書%20%28Master%20PRD%29.md)
 
-> **狀態：`VERIFIED / PHASE A CLOSED`（2026-12-02）。** Phase A 共 12 張小單已全數合併至 `master`（`SHINUAN-S4-03` / PR `#81` 合併 SHA `9a1420a37b28d99bfce4f99d9d77d5f14be2c13d`）；最終 Head SHA `fa476741cd3078f31ad404c9fbb91e91d3afc7aa` 已依序完成外部獨立 Code Review（ChatGPT `APPROVED` / `0 Blocking`）、獨立 `git worktree` QA（GitHub Copilot Free `PASS`，62 檔 / 1,237 項測試全綠）、PO 交付核對（AC2）與 R3-A 合併，以及 Phase A 需求與架構一致審查（Issue `#49` `0 Blocking`）。本狀態同步透過 `SHINUAN-DOC-25`（Issue `#82`）純文件雙段審查入庫。
+> **狀態：`VERIFIED / PHASE A CLOSED`（2026-12-02）。** Phase A 共 12 張小單已全數合併至 `master`（`SHINUAN-S4-03` / PR `#81` 合併 SHA `9a1420a37b28d99bfce4f99d9d77d5f14be2c13d`，`mergedAt: 2026-12-02T06:54:16Z`）；最終 Head SHA `fa476741cd3078f31ad404c9fbb91e91d3afc7aa` 已依序完成外部獨立 Code Review（ChatGPT `APPROVED` / `0 Blocking`）、獨立 `git worktree` QA（GitHub Copilot Free `PASS`，**僅涵蓋 AC1、AC3、AC4、AC5**，62 檔 / 1,237 項測試全綠；依防汙染規範未讀取 `dev/`）、PO 交付核對（**AC2 獨立驗收**，記載於 `SHINUAN-S4-03/po-decisions.md` §4～§5）與 R3-A 合併，以及 Phase A 需求與架構一致審查（Issue `#49` `0 Blocking`）。本狀態同步透過 `SHINUAN-DOC-25`（Issue `#82`）純文件雙段審查入庫。
 >
 > **TC-09 特別標註：** `TC-09` 依 **PO 2026-12-02 TC-09 勘誤基準**（`SHINUAN-S4-03` `po-decisions.md` §4；SPEC-04 設計 §4 第 2 點，經 `SHINUAN-DOC-24` / #79 / PR #80 入庫）執行：情境 A 採 `A-2`、子情境 B-2 採 `B2-2`、子情境 B-3 延長至 Day 60、情境 C 採 `C-1`。`Master PRD v2.1.31` 原檔與版號未更動，Game Core 未修改。
 
@@ -59,8 +59,8 @@
 | 門檻 | 執行角色 | 判定 | 證據連結 |
 | --- | --- | :---: | --- |
 | 外部獨立 Code Review | ChatGPT | `APPROVED`（`0 Blocking`） | [PR #81 Review 留言](https://github.com/blissjoy/shinuan/pull/81#issuecomment-7335979847)（Head `fa476741`） |
-| 獨立 `git worktree` QA | GitHub Copilot Free | `PASS`（`VERIFIED`） | [PR #81 QA 補充判定 R2](https://github.com/blissjoy/shinuan/pull/81#issuecomment-7337414589)（`qa-report.md`＋`qa-report-r2.md`） |
-| PO 交付核對（AC2）與 R3-A 合併 | PO | `APPROVED / MERGED` | 核對 `SHINUAN-S4-03/dev/delivery-summary.md` 後核准合併 PR #81（`9a1420a37b28d99bfce4f99d9d77d5f14be2c13d`） |
+| 獨立 `git worktree` QA | GitHub Copilot Free | `PASS`（`VERIFIED`，限 AC1、AC3～AC5） | [PR #81 QA 補充判定 R2](https://github.com/blissjoy/shinuan/pull/81#issuecomment-7337414589)（`qa-report.md`＋`qa-report-r2.md`；依防汙染禁讀 `dev/`，AC2 不納入 QA） |
+| PO 交付核對（AC2）與 R3-A 合併 | PO | `APPROVED / MERGED`（AC2 `VERIFIED`） | 受控決策紀錄：`D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-S4-03\po-decisions.md`（檔頭狀態列、§4 2026-12-02 QA 範圍釐清、§5 2026-12-02 AC2 交付核對與 R3-A 合併紀錄；核對標的 `SHINUAN-S4-03/dev/delivery-summary.md` @ Head `fa476741`）；GitHub 合併證據：[PR #81](https://github.com/blissjoy/shinuan/pull/81)（`mergedAt: 2026-12-02T06:54:16Z`，Merge Commit `9a1420a37b28d99bfce4f99d9d77d5f14be2c13d`） |
 | Phase A 需求與架構一致審查 | ChatGPT | `CONDITIONAL PASS`（`0 Blocking`） | [Issue #49 審查留言](https://github.com/blissjoy/shinuan/issues/49#issuecomment-7338637145)（§5 與 NB-01～NB-03 由 `SHINUAN-DOC-25` 清零；NB-04 另立迷你程式碼單） |
 
 ---
