@@ -43,11 +43,11 @@
 
 - **統一技術設計書：** [SPEC-02-time-engine-health-design.md](SPEC-02-time-engine-health-design.md)（PO 已於 2026-11-26 核准定案）
 
-- **`SHINUAN-S2-01`（Issue #13 — 設計定案、派工包完成 📋）**
+- **`SHINUAN-S2-01`（Issue #13 / PR #56 — 已合併 ✅）**
   - **主題：** `TimeEngine` 基礎推進、日夜邊界切割與需求衰退
   - **驗收與成果：** 通過 **`TC-03`**（跨夜、跨日、零頭累計、24h 單次 vs 分段誤差 `< 1e-9`、時鐘回撥）；看板可按「快轉 +15m / +1h / +6h / +24h」看三需求血條與日夜背景即時變化。
 
-- **`SHINUAN-S2-02`（Issue #14 — 設計定案、派工包完成 📋，前置 `#13`）**
+- **`SHINUAN-S2-02`（Issue #14 / PR #57 — 已合併 ✅）**
   - **主題：** 精確交點切割、`MoodHealthPenalty`、`RecoveryState` 與 `CarePause`
   - **驗收與成果：** 通過 **`TC-04`**、**`TC-MH-01`～`TC-MH-10`**、**`TC-MH-12`** 與 Property-based 不變量測試；看板可一鍵實時演練「3 天沒理貓 → 進入 `CRITICAL` → 2 小時 Boost 救援 → 滿血復活」與 Care Pause 凍結。
 

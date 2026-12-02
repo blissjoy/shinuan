@@ -4,7 +4,7 @@
 
 > **導覽：** [Phase A 規格地圖](../specs/PHASE-A-SPEC-MAP.md) ｜ [SPEC-04 設計](../specs/SPEC-04-behavior-cli-simulation/SPEC-04-behavior-cli-simulation-design.md) ｜ [Master PRD v2.1.31](../PRD/AI_虛擬桌寵專案規格與需求書%20%28Master%20PRD%29.md)
 
-> **狀態：開發自測完成，待獨立 QA 覆核（`UNVERIFIED`）。** 本報告所列測試結果均為 `SHINUAN-S4-03`（Issue #19）Developer 階段於本機執行之**開發自測**，**不等於獨立 QA 驗收**；須依 `Dev → Code Review（ChatGPT）APPROVED → 獨立 QA（同一最終 Head SHA、獨立 `git worktree`）PASS → PO R3-A` 流程完成後，始得視為 Phase A 正式封版。
+> **狀態：`VERIFIED / PHASE A CLOSED`（2026-12-02）。** Phase A 共 12 張小單已全數合併至 `master`（`SHINUAN-S4-03` / PR `#81` 合併 SHA `9a1420a37b28d99bfce4f99d9d77d5f14be2c13d`）；最終 Head SHA `fa476741cd3078f31ad404c9fbb91e91d3afc7aa` 已依序完成外部獨立 Code Review（ChatGPT `APPROVED` / `0 Blocking`）、獨立 `git worktree` QA（GitHub Copilot Free `PASS`，62 檔 / 1,237 項測試全綠）、PO 交付核對（AC2）與 R3-A 合併，以及 Phase A 需求與架構一致審查（Issue `#49` `0 Blocking`）。本狀態同步透過 `SHINUAN-DOC-25`（Issue `#82`）純文件雙段審查入庫。
 >
 > **TC-09 特別標註：** `TC-09` 依 **PO 2026-12-02 TC-09 勘誤基準**（`SHINUAN-S4-03` `po-decisions.md` §4；SPEC-04 設計 §4 第 2 點，經 `SHINUAN-DOC-24` / #79 / PR #80 入庫）執行：情境 A 採 `A-2`、子情境 B-2 採 `B2-2`、子情境 B-3 延長至 Day 60、情境 C 採 `C-1`。`Master PRD v2.1.31` 原檔與版號未更動，Game Core 未修改。
 
@@ -15,10 +15,11 @@
 | 項目 | 內容 |
 | --- | --- |
 | 規格基準 | `Master PRD v2.1.31`（§8.E.2 `TC-01`～`TC-10`、§8.E.3 `TC-MH-01`～`TC-MH-12`） |
-| 結案任務 | `SHINUAN-S4-03` / Issue #19 / 分支 `feat/issue-19-long-simulation-phase-a-closeout` |
-| 自測基準 SHA | `28ceeb1ff88df00c7b956e81c70cb10de7ecee13`（`master`，含 PR #80 TC-09 勘誤）＋ 本任務工作區異動 |
-| 執行環境 | Windows 11、Node.js（Repo `engines >= 20`）、pnpm 9.15.9（corepack）、Vitest 5.1.1、TypeScript 7 |
-| 執行日期 | 2026-12-02 |
+| 結案開發任務 | `SHINUAN-S4-03` / Issue #19 / PR #81（`master` 合併 SHA `9a1420a37b28d99bfce4f99d9d77d5f14be2c13d`） |
+| 獨立 QA 鎖定 SHA | PR #81 Head `fa476741cd3078f31ad404c9fbb91e91d3afc7aa`（Base `28ceeb1ff88df00c7b956e81c70cb10de7ecee13`） |
+| 結案文件同步任務 | `SHINUAN-DOC-25` / Issue #82（同步 `VERIFIED` 狀態與 Issue #49 NB-01～NB-03） |
+| 執行環境 | Windows 11、Node.js v24.22.3（Repo `engines >= 20`）、pnpm 9.15.9（corepack）、Vitest 5.1.1、TypeScript 7 |
+| 驗證完成日期 | 2026-12-02 |
 
 ---
 
@@ -37,26 +38,36 @@
 | 9 | `SHINUAN-S3-02` | #16 / PR #61 | 防損 JSON 存檔與 `v1 → v2` 遷移 | `TC-MH-11`、storage-json 測試 |
 | 10 | `SHINUAN-S4-01` | #17 / PR #71 | 30 日人格記憶、`QuirkModifiers`、`BehaviorEngine` | `TC-05`、`TC-06` |
 | 11 | `SHINUAN-S4-02` | #18 / PR #76 | `GameEngine` 總組裝與 `apps/local-cli` | `tests/integration/game-engine-cli.test.ts` |
-| 12 | `SHINUAN-S4-03` | #19 /（本 PR） | 365 天／60 日長時模擬與 Phase A 結案 | `TC-08`、`TC-09`、Tab 4 長時模擬 API 測試 |
+| 12 | `SHINUAN-S4-03` | #19 / PR #81 | 365 天／60 日長時模擬與 Phase A 結案 | `TC-08`、`TC-09`、Tab 4 長時模擬 API 測試 |
 
 ---
 
-## 3. 實測指令與結果（開發自測，2026-12-02）
+## 3. 實測指令與獨立驗收證據（2026-12-02）
+
+### 3.1 獨立 QA 實測指令與結果（GitHub Copilot Free，獨立 `git worktree` @ `fa476741cd3078f31ad404c9fbb91e91d3afc7aa`）
 
 | 指令 | 退出碼 | 結果摘要 |
 | --- | :---: | --- |
+| `corepack pnpm install --frozen-lockfile` | `0` | 隔離 worktree 鎖定依賴安裝成功（零依賴變更） |
 | `corepack pnpm typecheck` | `0` | `tsc -p` contracts／config-loader／game-core／local-cli／local-sandbox／tests／storage-json 全數通過 |
 | `corepack pnpm test` | `0` | `Test Files 62 passed (62)`、`Tests 1237 passed (1237)` |
 | `node scripts/check-shinuan-integrity.mjs` | `0` | `gitignore`、`game-core-purity`、`game-core-runtime-deps`、`master-prd` 全數 `PASS`（`ALL PASS`） |
 | `tsx apps/local-sandbox/src/server.ts --once` | `0` | 輸出健康狀態頁 HTML（`--once` 相容保留） |
 
-> 未執行：`corepack pnpm install --frozen-lockfile`（本任務零依賴變更；Developer 階段未授權執行安裝指令，留待獨立 QA 於獨立 `git worktree` 執行）。
+### 3.2 獨立審查、QA 與 PO 裁決追溯紀錄
+
+| 門檻 | 執行角色 | 判定 | 證據連結 |
+| --- | --- | :---: | --- |
+| 外部獨立 Code Review | ChatGPT | `APPROVED`（`0 Blocking`） | [PR #81 Review 留言](https://github.com/blissjoy/shinuan/pull/81#issuecomment-7335979847)（Head `fa476741`） |
+| 獨立 `git worktree` QA | GitHub Copilot Free | `PASS`（`VERIFIED`） | [PR #81 QA 補充判定 R2](https://github.com/blissjoy/shinuan/pull/81#issuecomment-7337414589)（`qa-report.md`＋`qa-report-r2.md`） |
+| PO 交付核對（AC2）與 R3-A 合併 | PO | `APPROVED / MERGED` | 核對 `SHINUAN-S4-03/dev/delivery-summary.md` 後核准合併 PR #81（`9a1420a37b28d99bfce4f99d9d77d5f14be2c13d`） |
+| Phase A 需求與架構一致審查 | ChatGPT | `CONDITIONAL PASS`（`0 Blocking`） | [Issue #49 審查留言](https://github.com/blissjoy/shinuan/issues/49#issuecomment-7338637145)（§5 與 NB-01～NB-03 由 `SHINUAN-DOC-25` 清零；NB-04 另立迷你程式碼單） |
 
 ---
 
 ## 4. 核心驗收測試對照（`TC-01`～`TC-10`）
 
-| 驗收 | 測試檔 | 自測結果 | 備註 |
+| 驗收 | 測試檔 | 獨立 QA 結果 | 備註 |
 | --- | --- | --- | --- |
 | `TC-01` 基因確定性與 Golden Test | `tests/unit/tc-01-genetics-determinism.test.ts` | 24/24 通過 | Golden Fixture `tests/fixtures/genetics-golden-v1.json` |
 | `TC-02` 特殊骨架與跨品種統計 | `tests/unit/tc-02-genetics-statistics.test.ts` | 21/21 通過 | `seed_0001`～`seed_1000` |
@@ -71,7 +82,7 @@
 
 ## 5. Mood-Health 混合模式驗收（`TC-MH-01`～`TC-MH-12`）
 
-| 驗收 | 測試檔 | 自測結果 |
+| 驗收 | 測試檔 | 獨立 QA 結果 |
 | --- | --- | --- |
 | `TC-MH-01`～`TC-MH-10`、`TC-MH-12` | `tests/unit/tc-mh-mood-health-hybrid.test.ts` | 26/26 通過 |
 | `TC-MH-11` 存檔與讀檔持久化 | `tests/unit/tc-mh-11-save-persistence.test.ts`（另於 hybrid 檔交叉驗證） | 4/4 通過 |
@@ -110,9 +121,11 @@
 
 ---
 
-## 8. 未決事項與聲明
+## 8. 封版聲明與後續追蹤
 
-- 本報告全部結果為 **Developer 開發自測**，待外部 Code Review（ChatGPT）`APPROVED` 後，由獨立 QA 於同一最終 Head SHA 之獨立 `git worktree` 覆核；QA 不得僅引用本報告作為通過證據。
-- `TC-09` 新勘誤基準於本任務入庫自動化測試後，SPEC-04 設計 §4 標註之 `UNVERIFIED` 狀態待獨立 QA `PASS` 後方可改為 `VERIFIED`（由 Manager／PO 另行處理文件狀態，本任務不修改 `docs/specs/**`）。
+- **Phase A 正式封版（`VERIFIED / PHASE A CLOSED`）：** `SHINUAN-S0-01` 至 `SHINUAN-S4-03` 共 12 張小單均已完成 `Dev → 獨立 Code Review APPROVED → 獨立 QA PASS → PO R3-A 合併` 閉環；`TC-01`～`TC-10`、`TC-MH-01`～`TC-MH-12` 共 62 檔 / 1,237 項測試於獨立 `git worktree` 全綠通過，且 `SPEC-04` 設計 §4 對應之 TC-09 驗證狀態已同步更新為 `VERIFIED`。
+- **已知非阻擋性追蹤：**
+  1. `tests/unit/tc-04-recovery-state-machine.test.ts`（L486～L560）維持為 S2 純 `TimeEngine` 單元測試（見 §6 邊界聲明），保留不覆寫。
+  2. `apps/local-sandbox` Tab 4 長時模擬摘要欄位語義（`firstFullHealthHour` 取樣觀察時間與 `careLogins` 排程事件數，見 Issue #49 `NB-04`）已依 PO 裁示另立獨立程式碼小單修補，不影響 `packages/game-core` 核心模擬與 Phase A 封版資格。
 
 [↑ 回到頂部](#top)

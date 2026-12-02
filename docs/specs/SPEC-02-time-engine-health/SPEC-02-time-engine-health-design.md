@@ -7,7 +7,7 @@
 > **狀態：APPROVED（PO 已於 2026-11-26 核准 §5 全部 4 項設計決策，並於 2026-11-27 `SHINUAN-DOC-08` 補齊跨時區與夏令時間偏移語義；派工包強制要求 Claude 實作前自我審核）**
 > **對應唯一正式規格：** `Master PRD v2.1.31`（§0、§4.2、§5.1、§8.A.1、§8.C.1、§8.E.2 `TC-03`／`TC-04`／`TC-09`、§8.E.3 `TC-MH-01`～`TC-MH-12`、§10.2）
 > **設計產出路徑（Dropbox）：** `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-S2-01\SPEC-02-time-engine-health-design.md`
-> **未來納入 Repo 路徑：** `docs/specs/SPEC-02-time-engine-health/SPEC-02-time-engine-health-design.md`（隨 `SHINUAN-S2-01` 任務分支或獨立純文件 PR 納入）
+> **Repo 正式路徑：** `docs/specs/SPEC-02-time-engine-health/SPEC-02-time-engine-health-design.md`
 
 ---
 

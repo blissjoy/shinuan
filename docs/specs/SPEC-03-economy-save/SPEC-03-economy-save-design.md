@@ -7,7 +7,7 @@
 > **狀態：APPROVED（PO 已於 2026-11-26 核准 §5 全部 4 項設計決策，並於 2026-11-27 `SHINUAN-DOC-08` 補齊 R1 每日 3 胎跨日重置與存檔遷移契約；2026-11-30 `SHINUAN-DOC-18` 回寫 PO 對 `S3-02` 之 Q1-A～Q5-A 正式勘誤）**
 > **對應唯一正式規格：** `Master PRD v2.1.31`（§2.1、§4.4、§5.1、§8.A.1、§8.A.5、§8.C.2、§8.C.3、§8.E.1、§8.E.2 `TC-07`/`TC-10`、§8.E.3 `TC-MH-11`）
 > **設計產出路徑（Dropbox）：** `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-S3-01\SPEC-03-economy-save-design.md`
-> **未來納入 Repo 路徑：** `docs/specs/SPEC-03-economy-save/SPEC-03-economy-save-design.md`
+> **Repo 正式路徑：** `docs/specs/SPEC-03-economy-save/SPEC-03-economy-save-design.md`
 
 ---
 

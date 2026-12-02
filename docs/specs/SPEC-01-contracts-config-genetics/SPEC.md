@@ -49,17 +49,17 @@
   - **技術設計書：** [S1-01-contracts-design.md](S1-01-contracts-design.md)
   - **驗收與成果：** `pnpm typecheck` 零錯＋契約列舉與級距單元測試全綠，鎖死全系統型別不互打。
 
-- **`SHINUAN-S1-02`（Issue #5 / #7，PR #6 / #8 — 已合併 ✅）**
+- **`SHINUAN-S1-02`（Issue #5 / #7 / #50，PR #6 / #8 / #54 — 已合併 ✅）**
   - **主題：** `content/` 靜態 JSON、`packages/config-loader` 與批次匯入驗證 CLI
   - **技術設計書：** [S1-02-config-loader-design.md](S1-02-config-loader-design.md)
   - **驗收與成果：** 7 級距白名單、Fail-Closed 邊界、損毀設定 Fallback 與 `scripts/import-catalog.mjs` 全綠。
 
-- **`SHINUAN-S1-03`（Issue #9 — 開發 95% 暫停中 🟡）**
+- **`SHINUAN-S1-03`（Issue #9 / PR #53 — 已合併 ✅）**
   - **主題：** `GeneticsEngine`（純品種模式）＋ 領養盲盒可視化頁
-  - **技術設計書：** [S1-03-genetics-engine-design.md](S1-03-genetics-engine-design.md)（已透過 `SHINUAN-DOC-09` 提前納入本目錄供完整審查）
+  - **技術設計書：** [S1-03-genetics-engine-design.md](S1-03-genetics-engine-design.md)
   - **驗收與成果：** 通過 **`TC-01`**（Golden Fixture 確定性）與 **`TC-02`**（1,000 種子全組合統計）；開瀏覽器親手選爸媽品種抽盲盒與看 1,000 隻分布圖。
 
-- **`SHINUAN-S1-04`（Issue #12 — 設計定案、派工包完成 📋）**
+- **`SHINUAN-S1-04`（Issue #12 / PR #55 — 已合併 ✅）**
   - **主題：** 真實貓咪毛色／毛長／眼色／鼻頭肉球遺傳、爸爸%/媽媽% 配對預覽、一胎 3～5 隻與皮克敏式 2D 換色選父母
   - **技術設計書：** [S1-04-preset-parents-litter-design.md](S1-04-preset-parents-litter-design.md)
   - **驗收與成果：** 通過 **`TC-10`** 且 `TC-01`/`TC-02` 零破壞回歸；開瀏覽器點色球即時換色挑爸媽，看「像爸爸色 % / 像媽媽色 %」，一胎生 3～5 隻挑寶貝領養。

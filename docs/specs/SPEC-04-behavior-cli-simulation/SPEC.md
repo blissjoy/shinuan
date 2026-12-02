@@ -43,15 +43,15 @@
 
 - **統一技術設計書：** [SPEC-04-behavior-cli-simulation-design.md](SPEC-04-behavior-cli-simulation-design.md)（PO 已於 2026-11-26 核准定案）
 
-- **`SHINUAN-S4-01`（Issue #17 — 設計定案、派工包完成 📋，前置 `#16`）**
+- **`SHINUAN-S4-01`（Issue #17 / PR #71 — 已合併 ✅）**
   - **主題：** 30 日人格記憶、`QuirkModifiers`、`BehaviorEngine` 與 `PetViewModel`
   - **驗收與成果：** 通過 **`TC-05`** 與 **`TC-06`**；看板 Tab 4 可親手「連戳貓咪 4 下觸發背對生氣＋看 15 秒冷卻倒數條」並檢視四維度人格面板。
 
-- **`SHINUAN-S4-02`（Issue #18 — 設計定案、派工包完成 📋，前置 `#17`）**
+- **`SHINUAN-S4-02`（Issue #18 / PR #76 — 已合併 ✅）**
   - **主題：** `GameEngine` 總組裝與 `apps/local-cli` 互動指令列
   - **驗收與成果：** 通過端對端 CLI 整合測試；終端機與網頁看板雙介面完整驅動同一套 `GameEngine`。
 
-- **`SHINUAN-S4-03`（Issue #19 — 設計定案、派工包完成 📋，前置 `#18`）**
+- **`SHINUAN-S4-03`（Issue #19 / PR #81 — 已合併 ✅，`VERIFIED`）**
   - **主題：** 365 天／60 日長時模擬驗收套件與 Phase A 結案報告
   - **驗收與成果：** 通過 **`TC-08`** 與 **`TC-09`** 全 5 子情境零誤差對帳；看板一鍵跑出 60 天／365 天四大數值趨勢曲線圖，產出 `docs/acceptance/PHASE-A-CLOSEOUT-REPORT.md` 正式封版 Phase A！
 
