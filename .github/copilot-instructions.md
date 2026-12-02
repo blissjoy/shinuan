@@ -20,7 +20,8 @@
 `docs/PO-step-by-step/` 的完整規則以 `AGENTS.md` §1.1 為準。要點：
 
 - 未經 PO 對 Copilot、該次操作明確授權，不得以任何方式存取（含讀取、列目錄、搜尋、索引、雜湊、修改、複製）；工作區搜尋與索引須排除此目錄。
-- 不得將其納入任何 Git 操作，不得以 `git add -f` 繞過 `.gitignore`，不得執行 `git clean -x`／`-X` 等可能影響此目錄的指令。
+- 不得將其納入任何 Git 寫入操作，不得以 `git add -f` 繞過 `.gitignore`，不得執行 `git clean -x`／`-X` 等可能影響此目錄的指令。
+- **PR 異動範圍查核（避免 `INCOMPLETE` 自鎖）：** 執行獨立 QA 核對 PR 是否「0 筆涉及 `docs/PO-step-by-step/`」時，應以唯讀 PR／commit 變更檔名清冊（`gh pr view <PR> --json files,changedFiles` 或 `git diff --name-only <base>..<head>`）比對授權路徑，並以 `node scripts/check-shinuan-integrity.mjs` 驗證 `.gitignore`。此唯讀清冊查詢不進入、不掃描本機 `docs/PO-step-by-step/` 目錄，**無須亦不應**在 `git diff` 加上 `:(exclude)docs/PO-step-by-step/**` 致無法證明 0 筆異動而誤判 `INCOMPLETE`。
 
 ## 規格與工程紅線
 
