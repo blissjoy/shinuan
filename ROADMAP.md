@@ -21,13 +21,13 @@
 | Sprint 2 | SPEC-02 時間引擎與健康救援 | SHINUAN-S2-01（Issue #13 / PR #56） | `TimeEngine` 基礎推進與需求衰退 | TC-03 | ✅ |
 | Sprint 2 | SPEC-02 | SHINUAN-S2-02（Issue #14 / PR #57） | 精確交點切割、`MoodHealthPenalty`、`RecoveryState` | TC-04、TC-MH-01～10、TC-MH-12 | ✅ |
 | Sprint 2 | SPEC-03 經濟、背包與防損存檔 | SHINUAN-S3-01（Issue #15 / PR #58） | `EconomyEngine` 與商品探索／背包 | TC-07 | ✅ |
-| Sprint 2 | SPEC-03 | SHINUAN-S3-02（Issue #16 / PR #61） | 防損 JSON 存檔（`save.tmp`/`save.bak`/`save.v1.bak`）與 `v1→v2` 遷移 | TC-MH-11 ＋ 損毀回退測試（Code Review R3 `APPROVED`，獨立 QA 中） | 🔍 |
-| Sprint 3 | SPEC-04 行為仲裁、CLI 與長時模擬 | SHINUAN-S4-01（Issue #17，設計已定案） | 30 日人格記憶、`QuirkModifiers`、`BehaviorEngine` | TC-05、TC-06 | ⬜ |
-| Sprint 3 | SPEC-04 | SHINUAN-S4-02（Issue #18，設計已定案） | `apps/local-cli` ＋ `GameEngine` 總組裝 | 端對端整合測試 | ⬜ |
-| Sprint 3 | SPEC-04 | SHINUAN-S4-03（Issue #19，設計已定案） | 365 天長時模擬與 Phase A 結案報告 | TC-08、TC-09 | ⬜ |
+| Sprint 2 | SPEC-03 | SHINUAN-S3-02（Issue #16 / PR #61） | 防損 JSON 存檔（`save.tmp`/`save.bak`/`save.v1.bak`）與 `v1→v2` 遷移 | TC-MH-11 ＋ 損毀回退測試 | ✅ |
+| Sprint 3 | SPEC-04 行為仲裁、CLI 與長時模擬 | SHINUAN-S4-01（Issue #17 / PR #71） | 30 日人格記憶、`QuirkModifiers`、`BehaviorEngine` | TC-05、TC-06 | ✅ |
+| Sprint 3 | SPEC-04 | SHINUAN-S4-02（Issue #18 / PR #76） | `apps/local-cli` ＋ `GameEngine` 總組裝 | 端對端整合測試 | ✅ |
+| Sprint 3 | SPEC-04 | SHINUAN-S4-03（Issue #19 / PR #81） | 365 天長時模擬與 Phase A 結案報告 | TC-08、TC-09（PO 2026-12-02 勘誤基準） | ✅ |
 
 > **治理與流程同步（✅）：** `SHINUAN-DOC-17`（Issue `#59` / PR `#60`）已於 2026-11-30 合併，程式碼任務正式全面採用 **`Dev → Code Review → 獨立 QA → PO R3-A`**。
-**Phase A 結案條件：** 上表全部 ✅，且 TC-01～TC-10、TC-MH-01～TC-MH-12 經獨立 QA 實測通過。
+**Phase A 結案狀態（✅ `VERIFIED / PHASE A CLOSED`）：** 上表 12/12 全數 ✅，且 `TC-01`～`TC-10`、`TC-MH-01`～`TC-MH-12` 已於 2026-12-02 經獨立 QA 實測通過（62 檔 / 1,237 項測試全綠，詳見 [`docs/acceptance/PHASE-A-CLOSEOUT-REPORT.md`](docs/acceptance/PHASE-A-CLOSEOUT-REPORT.md)）。
 
 ---
 

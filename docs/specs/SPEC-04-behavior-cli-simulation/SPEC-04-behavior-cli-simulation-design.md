@@ -7,7 +7,7 @@
 > **狀態：APPROVED（PO 已於 2026-11-26 核准 §5 全部 4 項設計決策，並透過 `SHINUAN-DOC-19` / `#67`、`SHINUAN-DOC-20` / `#69`（§2.1～§2.3 Q1-A～Q14-A）、`SHINUAN-DOC-21` / `#72`、`SHINUAN-DOC-22` / `#74`（§3 `S4-02` Q1-A～Q5-A、C-1～C-3-A）與 `SHINUAN-DOC-24` / `#79`（§4 `TC-09` PO 勘誤基準 C-1／B2-2／A-2／B-3 延長至 Day 60）核准補錄全部細部邊界裁示；三張派工單均置頂強制 Claude Design 自我審核與遇疑即停條款）**
 > **對應唯一正式規格：** `Master PRD v2.1.31`（§0、§3.2、§4.3、§5.1、§5.2、§8.A.1、§8.B.1～§8.B.3、§8.E.2 `TC-05`／`TC-06`／`TC-08`／`TC-09`）
 > **設計產出路徑（Dropbox）：** `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-S4-01\SPEC-04-behavior-cli-simulation-design.md`
-> **未來納入 Repo 路徑：** `docs/specs/SPEC-04-behavior-cli-simulation/SPEC-04-behavior-cli-simulation-design.md`
+> **Repo 正式路徑：** `docs/specs/SPEC-04-behavior-cli-simulation/SPEC-04-behavior-cli-simulation-design.md`
 
 ---
 
@@ -160,7 +160,7 @@
    - **子情境 B-3（PO 核准延長至 Day 60 驗證 40 地板）：** 連續 10 日只餵 3 糧 + 3 水不互動，驗證 Day 6 `09:36` 跌破 40 → Day 9 `09:36 ~ Day 10 08:00`（`22.4h`）啟動 `-0.05/hr` 扣 `1.12`（`Health = 98.88`）→ Day 10 `08:00` 切換 `-0.1/hr`；並沿用同一照護模式延長至 **Day 60**，驗證 **Day 34 `20:48`** 精確觸及 `Health = 40.0` 安全地板且 Day 35～61 恆為 `40.0`、`RecoveryState = NORMAL`。
    - **情境 C（PO `C-1` 勘誤，維持引擎逐筆 Clamp `[0, 100]`）：** 3 日未登入救援起手（`0/0/0/10 CRITICAL`），Day 1 `08:00` 同 Tick `dispatchBatch` 依 D-B02 第 3 層固定序先執行全部 `FeedPet`（3 乾糧＋2 零食 `shop_freeze_dried`）再執行 3 份 `DrinkWater` 與 10 次互動；因起手 `Hydration = 0` 時乾糧／零食扣水受逐筆 Clamp 截斷於 `0`，照護後精確為 **`Hunger 91 / Hydration 96 / Mood 70 / Health 10 / RECOVERY_BOOST`**（勘誤原 PRD §8.E.2 漏計中間 Clamp 之手算 `88`）。後續每日早晚 2 糧 + 2 水 + 2 互動，含夜間持續回血與兩段暫停（Day 1 `15:45 ~ 20:00` 暫停 **`4.25h`**、先觸發者為 `Hunger`；Day 2 `18:00 ~ 20:00` 暫停 **`2.0h`**）→ **Day 3 `12:17:30`** 精確達 `Health = 100.0` 重置 `NORMAL`（`H 82.8333 / W 82.8333 / M 74.6354`）。
    - **TC-09 新勘誤基準之實測狀態與既有測試邊界聲明（防止舊測試誤判）：**
-     - **當前主 Repo 驗證狀態：`UNVERIFIED`（待 `SHINUAN-S4-03` 入庫自動化驗證）。** 上述 `C-1`（`Hydration = 96`、`4.25h` 暫停、Day 3 `12:17:30` 滿血）與 `A-2`、`B2-2`、`B-3` Day 60 地板數值目前僅經開發階段探索腳本對照，**主 Repo 尚未入庫對應之端對端測試**；須於 `SHINUAN-S4-03` 實作 `tests/simulation/tc-09-60day-care-burden.test.ts`（以正式 `GameEngine.dispatchBatch` 指令流程搭配 `TimeEngine traceSegments` 逐段斷言）並通過獨立 QA 後，始可標記為 `VERIFIED`。
+     - **當前主 Repo 驗證狀態：`VERIFIED`（2026-12-02，`SHINUAN-S4-03` / PR `#81` 已合併至 `master` @ `9a1420a37b28d99bfce4f99d9d77d5f14be2c13d`）。** `tests/simulation/tc-09-60day-care-burden.test.ts` 已以正式 `GameEngine.dispatchBatch` 指令流程搭配 `TimeEngine traceSegments` 逐段驗證上述 `A-2`、`B-1`、`B2-2`、`B-3`（延長至 Day 60 觸及 `40.0` 安全地板）與 `C-1`（`Hydration = 96`、`4.25h` 暫停、Day 3 `12:17:30` 滿血）全數對帳通過（容差 `< 1e-9`），並完成 ChatGPT 外部 Code Review `APPROVED`（PR `#81` `#issuecomment-7335979847`）與 GitHub Copilot Free 獨立 `git worktree` QA `PASS`（PR `#81` `#issuecomment-7337414589`，62 檔 / 1,237 項測試全綠）；詳見 [Phase A 結案報告](../../acceptance/PHASE-A-CLOSEOUT-REPORT.md)。
      - **既有單元測試邊界：** 主 Repo 既有之 `tests/unit/tc-04-recovery-state-machine.test.ts`（L486～L560）為目前 `tests/` 中唯一驗證原 PRD Day 3 `12:40` 參考表之 S2 純 `TimeEngine` 單元測試，採用**直接注入照護後 `Hydration = 88` 狀態**（L495）以驗證 `TimeEngine` 回血公式本身（L555 斷言 `at(3, 12, 40)`）；**該測試未經過 `GameEngine` 逐筆 Clamp 指令流，其通過絕不代表 `C-1` 新勘誤基準已獲驗證**。
 3. **Phase A 結案報告與看板曲線：**
    - `apps/local-sandbox` Tab 4 加入「一鍵執行 60 天／365 天模擬」並以純原生 SVG 繪製四大數值（`Hunger` / `Hydration` / `Mood` / `Health`）趨勢曲線圖；

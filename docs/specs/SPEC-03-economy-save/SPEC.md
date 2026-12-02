@@ -49,11 +49,11 @@
 - **統一技術設計書：** [SPEC-03-economy-save-design.md](SPEC-03-economy-save-design.md)（PO 已於 2026-11-26 核准定案）
 - **關聯架構決策：** [ADR-003 Phase A JSON → Phase C SQLite 無痛銜接](../../decisions/ADR-003-save-storage-json-to-sqlite.md)
 
-- **`SHINUAN-S3-01`（Issue #15 — 設計定案、派工包完成 📋，前置 `#14`）**
+- **`SHINUAN-S3-01`（Issue #15 / PR #58 — 已合併 ✅）**
   - **主題：** `EconomyEngine`、商品探索任務與背包消耗
   - **驗收與成果：** 通過 **`TC-07`**（防重、跨午夜重置、探索上限 30、購買／背包、免費品與軟下架）；看板「模擬商店頁」可實測停留 3 秒看營養成分領分、買罐頭進背包並餵食。
 
-- **`SHINUAN-S3-02`（Issue #16 — 設計定案、派工包完成 📋，前置 `#15`）**
+- **`SHINUAN-S3-02`（Issue #16 / PR #61 — 已合併 ✅）**
   - **主題：** 防損 JSON 存檔（`packages/storage-json`）與 `v1 → v2` 遷移
   - **驗收與成果：** 通過 **`TC-MH-11`**（`lowMoodDuration` 跨存檔續算）與損毀回退／`v1 → v2` 遷移測試；看板可實測「存檔／重整網頁／模擬損毀自動還原」進度零遺失。
 
