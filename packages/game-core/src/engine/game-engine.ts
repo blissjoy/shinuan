@@ -1,0 +1,746 @@
+/**
+ * GameEngine 純同步總組裝（SHINUAN-S4-02；Master PRD v2.1.31 §5.1、§5.2、§8.B.1、§8.C.1 P1-4；
+ * SPEC-04 設計 §3；PO 決策 S4-02 §1 決策 1～3、§4 Q1-A～Q5-A）。
+ *
+ * - 依賴注入：`{ clock: Clock, rng: RandomGenerator, config: ValidatedGameConfig, initialState: GameState }`；
+ *   不持有磁碟 `GameRepository`（存檔由上層 App 呼叫 `@shinuan/storage-json` 持久化；設計 §5 決策 3）。
+ * - 單一 Tick（同一 `timestamp` 之指令群組）固定順序（設計 §3 第 1 點、`dispatchBatch` 契約第 3 點）：
+ *   1. 僅當「寵物目前暫停中且本 Tick 含 `ToggleCarePause(false)`」跳過先期補算（Q3-A）；其餘一律先 `advancePetStateTo`，
+ *      整次推進結束後若事件含至少 1 筆 `DayRolledOver`：`syncDailyLimitsForDate` ➔ 30 日人格重算 ➔
+ *      至多呼叫一次 `evaluateDailyHighHealthReward`（D-B01，絕不逐筆發放）；
+ *   2. 4 層固定優先序執行指令（`ToggleCarePause` ➔ `TriggerLanding`／`PokePet` ➔
+ *      `FeedPet`／`DrinkWater`／`PlayWithPet`／`PetCat` ➔ 經濟指令；同層保留原輸入穩定序；D-B02）；
+ *      負面冷卻旗標取自 `isInNegativeCooldown`，第 2 層執行完後以「丟棄型試算」預判同 Tick 冷卻（Q5-A）；
+ *   3. 有效照護互動寫入 30 日記憶並重算人格；P1-4 `evaluateRecoveryState` 由 EconomyEngine／CarePause 於指令內即時執行；
+ *   4. 全部數值結算完成後僅呼叫一次 `evaluateBehavior` 並原樣透傳至多 1 筆 `BehaviorDecidedEvent`（Q1-A）；
+ *      跨呼叫時鐘回撥 Tick 略過仲裁、維持上一次決策，且 `PokePet`／`TriggerLanding` 不記帳（Q2-A）；
+ *   5. 投影唯讀 `PetViewModel`。
+ * - `BehaviorRuntimeState` 只存執行期記憶體、不進存檔；建構或載入新狀態時以安全初始態重新仲裁（設計 §5 決策 1）。
+ * - 全部規則委派既有純函式；本檔不新增、不修改任何遊戲數值或公式。
+ */
+import {
+  CURRENT_SCHEMA_VERSION,
+  GAME_COMMAND_TYPES,
+  type AccountMeta,
+  type AdoptionLitter,
+  type BehaviorDecision,
+  type BreedId,
+  type Clock,
+  type DailyLimits,
+  type GameCommand,
+  type GameCommandType,
+  type GameEvent,
+  type GameState,
+  type PetState,
+  type PetViewModel,
+  type PresetParentCat,
+  type RandomGenerator,
+  type ValidatedGameConfig,
+} from '@shinuan/contracts';
+import { validateGameState } from '../save/validate';
+import {
+  calculateAdoptionSlotPolicy,
+  confirmLitterAdoption,
+  ensureAccountMeta,
+  requestDailyLitter,
+  syncDailyLimitsForDate,
+  type DailyLitterRejectionReason,
+  type LitterAdoptionRejectionReason,
+} from './adoption-session';
+import {
+  createBehaviorRuntimeState,
+  evaluateBehavior,
+  isInNegativeCooldown,
+  toBehaviorStimulus,
+  type BehaviorRuntimeState,
+  type BehaviorStimulus,
+} from './behavior/behavior-engine';
+import { projectPetViewModel } from './behavior/view-model';
+import { ECONOMY_CONSTANTS, ECONOMY_REJECTION_REASONS } from './economy/constants';
+import { evaluateDailyHighHealthReward, executeEconomyCommand, type EconomyCommand } from './economy/economy-engine';
+import { GeneticsEngine } from './genetics-engine';
+import { createSeededRandom } from './prng';
+import { applyMemoryInteraction, deriveMemoryInteraction, recalculatePetPersonality } from './personality/personality-memory';
+import { toggleCarePause } from './time/care-pause';
+import { advancePetStateTo } from './time/time-engine';
+import { isPlainObject } from './time/pet-guard';
+
+// ---------------------------------------------------------------------------
+// 錯誤
+// ---------------------------------------------------------------------------
+
+export type GameEngineErrorCode = 'INVALID_DEPENDENCIES' | 'INVALID_STATE' | 'INVALID_COMMAND' | 'INVALID_TIMESTAMP' | 'INVALID_ADOPTION';
+
+/** GameEngine 組裝層錯誤（Fail-Closed：非法依賴、狀態或指令一律拋出，絕不靜默修正）。 */
+export class GameEngineError extends Error {
+  readonly code: GameEngineErrorCode;
+  constructor(code: GameEngineErrorCode, message: string) {
+    super(message);
+    this.name = 'GameEngineError';
+    this.code = code;
+  }
+}
+
+function fail(code: GameEngineErrorCode, message: string): never {
+  throw new GameEngineError(code, message);
+}
+
+// ---------------------------------------------------------------------------
+// 常數
+// ---------------------------------------------------------------------------
+
+/** 同 Tick 4 層固定優先序（設計 §3 `dispatchBatch` 契約第 2 點；D-B02）。數字越小越先執行。 */
+export const GAME_ENGINE_COMMAND_LAYER: Readonly<Record<GameCommandType, 1 | 2 | 3 | 4>> = Object.freeze({
+  ToggleCarePause: 1,
+  TriggerLanding: 2,
+  PokePet: 2,
+  FeedPet: 3,
+  DrinkWater: 3,
+  PlayWithPet: 3,
+  PetCat: 3,
+  ClaimDailyCheckIn: 4,
+  OpenShop: 4,
+  InspectProduct: 4,
+  BuyItem: 4,
+});
+
+/** 同層內細部序：第 2 層 `TriggerLanding > PokePet`；第 3 層 `FeedPet > DrinkWater > PlayWithPet > PetCat`；第 4 層依原輸入序。 */
+const IN_LAYER_RANK: Readonly<Partial<Record<GameCommandType, number>>> = Object.freeze({
+  TriggerLanding: 0,
+  PokePet: 1,
+  FeedPet: 0,
+  DrinkWater: 1,
+  PlayWithPet: 2,
+  PetCat: 3,
+});
+
+/** 新領養寵物之 `gameCoreVersion` 存檔標記（僅識別寫入來源）。 */
+export const GAME_ENGINE_GAME_CORE_VERSION = '@shinuan/game-core@0.0.0' as const;
+
+/** 寵物名稱長度（PRD §8.A.1：1～12 字元）。 */
+export const PET_NAME_MIN_LENGTH = 1;
+export const PET_NAME_MAX_LENGTH = 12;
+
+/**
+ * 新領養寵物之初始需求與健康值（PO 決策 S4-02 C-1；設計 §3 第 1 點：`hunger = hydration = mood = 100`、`health = 100`）。
+ */
+export const NEW_PET_INITIAL_NEEDS = Object.freeze({ hunger: 100, hydration: 100, mood: 100 } as const);
+export const NEW_PET_INITIAL_HEALTH = 100;
+
+/** Q5-A 丟棄型試算之替身亂數（固定回傳 0，不消耗正式 RNG 序列）。 */
+const DRY_RUN_RANDOM: RandomGenerator = Object.freeze({ next: () => 0 });
+
+// ---------------------------------------------------------------------------
+// 型別
+// ---------------------------------------------------------------------------
+
+export interface GameEngineDependencies {
+  readonly clock: Clock;
+  readonly rng: RandomGenerator;
+  readonly config: ValidatedGameConfig;
+  readonly initialState: GameState;
+}
+
+export type GameEngineCommandStatus = 'executed' | 'rejected' | 'ignored';
+
+/** 單筆指令之執行結果摘要（供上層 App 顯示；事件仍以 `events` 為準）。 */
+export interface GameEngineCommandOutcome {
+  readonly command: GameCommand;
+  /** `ignored`：跨呼叫時鐘回撥 Tick 之 `PokePet`／`TriggerLanding` 不記帳（Q2-A），或 `ToggleCarePause` 遭時鐘回撥。 */
+  readonly status: GameEngineCommandStatus;
+  readonly reason: string | null;
+  /** 本指令執行時採用之 Priority 90 互動無效旗標（含 Q5-A 同 Tick 預判）。 */
+  readonly inNegativeCooldown: boolean;
+  /** 本指令是否寫入 30 日記憶（`deriveMemoryInteraction` 判定）。 */
+  readonly recordedToMemory: boolean;
+  /** 本指令所屬 Tick 是否為跨呼叫時鐘回撥 Tick（Q2-A）。 */
+  readonly rollbackTick: boolean;
+}
+
+export interface GameEngineResult {
+  readonly state: GameState;
+  /** 依執行順序累積之完整不可變事件（每個非回撥 Tick 至多 1 筆 `BehaviorDecided`，位於該 Tick 末尾）。 */
+  readonly events: readonly GameEvent[];
+  readonly viewModel: PetViewModel;
+  readonly outcomes: readonly GameEngineCommandOutcome[];
+}
+
+/** 純品種盲盒模式（S1-03）。 */
+export interface PurebredAdoptionRequest {
+  readonly mode: 'purebred';
+  readonly fatherBreed: BreedId;
+  readonly motherBreed: BreedId;
+  readonly seed: string;
+  /** 寵物名稱；`pet.id` 依 C-2 由 `seed` 確定性產生標準 UUID（見 `derivePetUuid`）。 */
+  readonly name: string;
+}
+
+/** 個體父母一胎選領模式（S1-04）：自 `activePendingLitter` 選定 1 隻小貓。 */
+export interface LitterAdoptionPickRequest {
+  readonly mode: 'litter';
+  readonly kittenId: string;
+  readonly name: string;
+}
+
+export type AdoptNewPetRequest = PurebredAdoptionRequest | LitterAdoptionPickRequest;
+
+export type AdoptNewPetRejectionReason = LitterAdoptionRejectionReason | 'PRESET_PARENTS_UNAVAILABLE';
+
+/** 領養前之帳戶／當日狀態（`GameState` 亦相容）。 */
+export interface AdoptionBaseState {
+  readonly dailyLimits: DailyLimits;
+  readonly activePendingLitter?: AdoptionLitter | null;
+  readonly accountMeta?: AccountMeta;
+  readonly pet?: PetState | null;
+}
+
+export type AdoptNewPetResult =
+  | { readonly ok: true; readonly state: GameState; readonly pet: PetState }
+  | { readonly ok: false; readonly reason: AdoptNewPetRejectionReason };
+
+export interface LitterRequestInput {
+  readonly fatherParentId: string;
+  readonly motherParentId: string;
+  readonly litterSeed: string;
+  readonly abandonCurrentLitter?: boolean;
+}
+
+export type LitterRequestResult =
+  | { readonly ok: true; readonly litter: AdoptionLitter; readonly reused: boolean; readonly state: GameState }
+  | {
+      readonly ok: false;
+      readonly reason: DailyLitterRejectionReason | 'PRESET_PARENTS_UNAVAILABLE' | 'PRESET_PARENT_NOT_FOUND';
+      readonly state: GameState;
+    };
+
+export interface ReplaceStateOptions {
+  /** 保留目前執行期仲裁狀態（供非 GameCommand 之測試／除錯工具）；預設 `false`＝重設為安全初始態並重新仲裁。 */
+  readonly keepBehaviorRuntime?: boolean;
+}
+
+export interface GameEngine {
+  /** 單筆指令（等同只含 1 筆之 `dispatchBatch`）。 */
+  dispatch(command: GameCommand): GameEngineResult;
+  /** 批次指令：時間戳穩定升冪分組 ➔ 同 Tick 4 層固定序 ➔ 每 Tick 單次仲裁（D-B02）。 */
+  dispatchBatch(commands: readonly GameCommand[]): GameEngineResult;
+  /** 以注入 `clock.now()` 推進時間並重新仲裁（無指令之 Tick）。 */
+  advanceToNow(): GameEngineResult;
+  /** 推進至指定時間戳並重新仲裁（無指令之 Tick；上層 App 虛擬時鐘使用）。 */
+  advanceTo(timestamp: number): GameEngineResult;
+  getState(): GameState;
+  getViewModel(): PetViewModel;
+  /** 執行期仲裁狀態唯讀快照（不進存檔；供冷卻倒數等顯示）。 */
+  getBehaviorState(): BehaviorRuntimeState;
+  /** 最近一次仲裁之決策（含 Game Core 內部欄位，僅供上層除錯顯示；平台端請消費 `getViewModel()`）。 */
+  getLastDecision(): BehaviorDecision;
+  /** S1-04 個體父母一胎請求（R1 每日上限、防重入與放棄確認一律委派 `requestDailyLitter`）。 */
+  requestLitter(input: LitterRequestInput): LitterRequestResult;
+  /** 領養新寵物（S1-03 純品種／S1-04 一胎選領）；成功時替換目前寵物並以安全初始態重新仲裁。 */
+  adoptNewPet(request: AdoptNewPetRequest): AdoptNewPetResult;
+  /** 以外部狀態替換（存檔重載或非 GameCommand 之測試／除錯工具）；狀態須通過 `validateGameState`。 */
+  replaceState(state: GameState, options?: ReplaceStateOptions): void;
+}
+
+// ---------------------------------------------------------------------------
+// 輸入守衛
+// ---------------------------------------------------------------------------
+
+function assertDependencies(deps: unknown): asserts deps is GameEngineDependencies {
+  if (!isPlainObject(deps)) fail('INVALID_DEPENDENCIES', 'deps must be an object.');
+  const clock = deps['clock'];
+  if (
+    !isPlainObject(clock) ||
+    typeof (clock as Record<string, unknown>)['now'] !== 'function' ||
+    typeof (clock as Record<string, unknown>)['getTimezoneOffsetMinutes'] !== 'function'
+  ) {
+    fail('INVALID_DEPENDENCIES', 'deps.clock must provide now() and getTimezoneOffsetMinutes().');
+  }
+  const rng = deps['rng'];
+  if (!isPlainObject(rng) || typeof (rng as Record<string, unknown>)['next'] !== 'function') {
+    fail('INVALID_DEPENDENCIES', 'deps.rng must provide next().');
+  }
+  const config = deps['config'];
+  if (!isPlainObject(config) || !isPlainObject(config['breeds']) || !isPlainObject(config['foodCatalog'])) {
+    fail('INVALID_DEPENDENCIES', 'deps.config must be a ValidatedGameConfig.');
+  }
+}
+
+function assertTimestamp(value: unknown, label: string): asserts value is number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) fail('INVALID_TIMESTAMP', `${label} must be a finite number (Unix ms).`);
+}
+
+/** 指令外形預檢（整批先檢核，避免批次中途因非法外形而部分寫入）。細部規則仍由各引擎 Fail-Closed 檢核。 */
+function assertCommand(command: unknown, index: number): asserts command is GameCommand {
+  const label = `commands[${index}]`;
+  if (!isPlainObject(command)) fail('INVALID_COMMAND', `${label} must be an object.`);
+  const type = command['type'];
+  if (typeof type !== 'string' || !(GAME_COMMAND_TYPES as readonly string[]).includes(type)) {
+    fail('INVALID_COMMAND', `${label}.type must be one of ${GAME_COMMAND_TYPES.join(', ')}.`);
+  }
+  assertTimestamp(command['timestamp'], `${label}.timestamp`);
+  const itemId = command['itemId'];
+  switch (type as GameCommandType) {
+    case 'FeedPet':
+    case 'BuyItem':
+      if (typeof itemId !== 'string') fail('INVALID_COMMAND', `${label}.itemId must be a string.`);
+      break;
+    case 'DrinkWater':
+      if (itemId !== undefined && typeof itemId !== 'string') fail('INVALID_COMMAND', `${label}.itemId must be a string when provided.`);
+      break;
+    case 'InspectProduct': {
+      const dwellMs = command['dwellMs'];
+      if (typeof itemId !== 'string') fail('INVALID_COMMAND', `${label}.itemId must be a string.`);
+      if (typeof dwellMs !== 'number' || !Number.isFinite(dwellMs) || dwellMs < 0) {
+        fail('INVALID_COMMAND', `${label}.dwellMs must be a finite non-negative number.`);
+      }
+      break;
+    }
+    case 'TriggerLanding': {
+      const ratio = command['dropHeightRatio'];
+      if (typeof ratio !== 'number' || !Number.isFinite(ratio)) fail('INVALID_COMMAND', `${label}.dropHeightRatio must be a finite number.`);
+      break;
+    }
+    case 'ToggleCarePause':
+      if (typeof command['enabled'] !== 'boolean') fail('INVALID_COMMAND', `${label}.enabled must be a boolean.`);
+      break;
+    default:
+      break;
+  }
+}
+
+function readTimezone(clock: Clock): number {
+  const tz: unknown = clock.getTimezoneOffsetMinutes();
+  if (typeof tz !== 'number' || !Number.isInteger(tz)) {
+    fail('INVALID_DEPENDENCIES', 'clock.getTimezoneOffsetMinutes() must return an integer.');
+  }
+  return tz;
+}
+
+function readNow(clock: Clock): number {
+  const now: unknown = clock.now();
+  assertTimestamp(now, 'clock.now()');
+  return now;
+}
+
+// ---------------------------------------------------------------------------
+// 排序與分組（D-B02）
+// ---------------------------------------------------------------------------
+
+/** 依 `timestamp` 穩定升冪排序後，將相同 `timestamp` 歸併為連續 Tick 群組。 */
+export function groupCommandsByTick(commands: readonly GameCommand[]): readonly (readonly GameCommand[])[] {
+  const sorted = commands
+    .map((command, index) => ({ command, index }))
+    .sort((a, b) => a.command.timestamp - b.command.timestamp || a.index - b.index)
+    .map((entry) => entry.command);
+  const groups: GameCommand[][] = [];
+  for (const command of sorted) {
+    const last = groups[groups.length - 1];
+    if (last !== undefined && last[0]!.timestamp === command.timestamp) last.push(command);
+    else groups.push([command]);
+  }
+  return Object.freeze(groups.map((g) => Object.freeze(g)));
+}
+
+/** 同 Tick 群組內 4 層固定優先序（同層保留原輸入穩定序）。 */
+export function orderTickCommands(commands: readonly GameCommand[]): readonly GameCommand[] {
+  return Object.freeze(
+    commands
+      .map((command, index) => ({ command, index }))
+      .sort(
+        (a, b) =>
+          GAME_ENGINE_COMMAND_LAYER[a.command.type] - GAME_ENGINE_COMMAND_LAYER[b.command.type] ||
+          (IN_LAYER_RANK[a.command.type] ?? 0) - (IN_LAYER_RANK[b.command.type] ?? 0) ||
+          a.index - b.index,
+      )
+      .map((entry) => entry.command),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 領養（純函式；S1-03／S1-04）
+// ---------------------------------------------------------------------------
+
+function assertPetName(name: unknown): asserts name is string {
+  const length = typeof name === 'string' ? Array.from(name).length : -1;
+  if (length < PET_NAME_MIN_LENGTH || length > PET_NAME_MAX_LENGTH) {
+    fail('INVALID_ADOPTION', `name must be a string of ${PET_NAME_MIN_LENGTH}..${PET_NAME_MAX_LENGTH} characters.`);
+  }
+}
+
+/** 純品種 `pet.id` 確定性 UUID 之種子命名空間（與遺傳抽選序列隔離）。 */
+export const PET_UUID_SEED_PREFIX = 'shinuan-pet-uuid:' as const;
+
+/**
+ * 依 `seed` 確定性產生標準 UUID 字串（PO 決策 S4-02 C-2；PRD §8.A.1 `id` 為 UUID）：
+ * 以 `createSeededRandom(PET_UUID_SEED_PREFIX + seed)`（FNV-1a + mulberry32-v1）抽 16 位元組，
+ * 套用 version 4 與 RFC 4122 variant 位元，格式 `xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx`（零主機亂數、不消耗引擎正式 RNG）。
+ */
+export function derivePetUuid(seed: string): string {
+  if (typeof seed !== 'string' || seed.length === 0) fail('INVALID_ADOPTION', 'seed must be a non-empty string.');
+  const rng = createSeededRandom(`${PET_UUID_SEED_PREFIX}${seed}`);
+  const bytes = Array.from({ length: 16 }, () => Math.floor(rng.next() * 256));
+  bytes[6] = (bytes[6]! & 0x0f) | 0x40;
+  bytes[8] = (bytes[8]! & 0x3f) | 0x80;
+  const hex = bytes.map((b) => b.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+function dedupe(ids: readonly string[]): readonly string[] {
+  return Object.freeze([...new Set(ids)]);
+}
+
+function buildNewPet(
+  id: string,
+  name: string,
+  generated: { readonly genetics: PetState['genetics']; readonly basePersonality: PetState['basePersonality']; readonly quirks: PetState['quirks'] },
+  timestamp: number,
+): PetState {
+  return Object.freeze({
+    id,
+    name,
+    microchipId: null,
+    ageInDays: 0,
+    growthStage: 'adult',
+    genetics: generated.genetics,
+    basePersonality: generated.basePersonality,
+    quirks: generated.quirks,
+    discoveredQuirks: Object.freeze([]),
+    memories: Object.freeze({ totalPets: 0, totalPlays: 0, foodCategoryCounts: Object.freeze({}), dailyBuckets: Object.freeze({}) }),
+    needs: Object.freeze({ ...NEW_PET_INITIAL_NEEDS }),
+    health: NEW_PET_INITIAL_HEALTH,
+    recoveryState: 'NORMAL',
+    recoveryBoostAccumulatedHours: 0,
+    lowMoodDuration: Object.freeze({ below40Hours: 0, below20Hours: 0 }),
+    isCarePaused: false,
+    coins: ECONOMY_CONSTANTS.INITIAL_COINS,
+    inventory: Object.freeze({}),
+    lastSimulatedAt: timestamp,
+  });
+}
+
+/**
+ * 領養新寵物（純函式）：
+ * - `purebred`（S1-03）：以 `GeneticsEngine` 依 `seed` 確定性生成，`pet.id = derivePetUuid(seed)`（C-2）；帳號總免費擁有上限
+ *   （PRD §8.A.5、§8.D 第 1 點）以 `calculateAdoptionSlotPolicy` 判定，名額不足回 `ADOPTION_SLOT_LIMIT_REACHED`；
+ * - `litter`（S1-04）：委派 `confirmLitterAdoption`（名額、當胎、父母檢核與確定性重建），選定 1 隻小貓，`pet.id = kittenId`。
+ * 新寵物採 PRD §8.A.1 預設欄位（`ageInDays: 0`、`growthStage: 'adult'`、`microchipId: null`、`discoveredQuirks: []`、
+ * 開局 `coins: 200`、`isCarePaused: false`），`lastSimulatedAt = timestamp`。
+ */
+export function adoptNewPet(
+  config: ValidatedGameConfig,
+  base: AdoptionBaseState,
+  request: AdoptNewPetRequest,
+  timestamp: number,
+): AdoptNewPetResult {
+  assertTimestamp(timestamp, 'timestamp');
+  if (!isPlainObject(base) || !isPlainObject(base.dailyLimits)) fail('INVALID_ADOPTION', 'base.dailyLimits must be an object.');
+  if (!isPlainObject(request)) fail('INVALID_ADOPTION', 'request must be an object.');
+  assertPetName(request.name);
+
+  if (request.mode === 'purebred') {
+    if (typeof request.seed !== 'string' || request.seed.length === 0) fail('INVALID_ADOPTION', 'seed must be a non-empty string.');
+    const petId = derivePetUuid(request.seed);
+    const accountMeta = ensureAccountMeta({ accountMeta: base.accountMeta ?? null, pet: base.pet ?? null });
+    if (calculateAdoptionSlotPolicy(accountMeta).remainingSlots < 1) {
+      return Object.freeze({ ok: false, reason: 'ADOPTION_SLOT_LIMIT_REACHED' });
+    }
+    const generated = new GeneticsEngine(config).generate({
+      fatherBreed: request.fatherBreed,
+      motherBreed: request.motherBreed,
+      seed: request.seed,
+    });
+    const pet = buildNewPet(petId, request.name, generated, timestamp);
+    const state: GameState = Object.freeze({
+      schemaVersion: CURRENT_SCHEMA_VERSION,
+      gameCoreVersion: GAME_ENGINE_GAME_CORE_VERSION,
+      pet,
+      dailyLimits: base.dailyLimits,
+      accountMeta: Object.freeze({ ...accountMeta, ownedPetIds: dedupe([...accountMeta.ownedPetIds, petId]) }),
+      activePendingLitter: base.activePendingLitter ?? null,
+    });
+    return Object.freeze({ ok: true, state: validateGameState(state), pet });
+  }
+
+  if (request.mode === 'litter') {
+    if (typeof request.kittenId !== 'string' || request.kittenId.length === 0) fail('INVALID_ADOPTION', 'kittenId must be a non-empty string.');
+    const presets = config.presetParents;
+    if (presets === undefined) return Object.freeze({ ok: false, reason: 'PRESET_PARENTS_UNAVAILABLE' });
+    const adoptionState = {
+      dailyLimits: base.dailyLimits,
+      activePendingLitter: base.activePendingLitter ?? null,
+      accountMeta: ensureAccountMeta({ accountMeta: base.accountMeta ?? null, pet: base.pet ?? null }),
+      pet: base.pet ?? null,
+    };
+    const confirmed = confirmLitterAdoption(config, adoptionState, { kittenIds: [request.kittenId], presetParents: presets.parents });
+    if (!confirmed.ok) return Object.freeze({ ok: false, reason: confirmed.reason });
+    const kitten = confirmed.adoptedKittens[0]!;
+    const pet = buildNewPet(request.kittenId, request.name, kitten, timestamp);
+    const state: GameState = Object.freeze({
+      schemaVersion: CURRENT_SCHEMA_VERSION,
+      gameCoreVersion: GAME_ENGINE_GAME_CORE_VERSION,
+      pet,
+      dailyLimits: base.dailyLimits,
+      accountMeta: confirmed.state.accountMeta ?? adoptionState.accountMeta,
+      activePendingLitter: null,
+    });
+    return Object.freeze({ ok: true, state: validateGameState(state), pet });
+  }
+
+  return fail('INVALID_ADOPTION', "request.mode must be 'purebred' or 'litter'.");
+}
+
+function findPresetParent(parents: readonly PresetParentCat[], parentId: unknown, gender: 'male' | 'female'): PresetParentCat | null {
+  if (typeof parentId !== 'string') return null;
+  const parent = parents.find((p) => p.parentId === parentId);
+  return parent !== undefined && parent.gender === gender ? parent : null;
+}
+
+// ---------------------------------------------------------------------------
+// GameEngine
+// ---------------------------------------------------------------------------
+
+interface TickOutput {
+  readonly events: readonly GameEvent[];
+  readonly outcomes: readonly GameEngineCommandOutcome[];
+}
+
+function outcomeOf(
+  command: GameCommand,
+  commandEvents: readonly GameEvent[],
+  extra: { readonly inNegativeCooldown: boolean; readonly recordedToMemory: boolean; readonly rollbackTick: boolean; readonly ignored: boolean },
+): GameEngineCommandOutcome {
+  const rejectedEvent = commandEvents.find((e) => e.type === 'CommandRejected');
+  const status: GameEngineCommandStatus = rejectedEvent !== undefined ? 'rejected' : extra.ignored ? 'ignored' : 'executed';
+  return Object.freeze({
+    command,
+    status,
+    reason: rejectedEvent?.type === 'CommandRejected' ? rejectedEvent.reason : null,
+    inNegativeCooldown: extra.inNegativeCooldown,
+    recordedToMemory: extra.recordedToMemory,
+    rollbackTick: extra.rollbackTick,
+  });
+}
+
+/**
+ * 建立純同步 GameEngine（設計 §3；PO 決策 S4-02 §1 決策 1）。
+ *
+ * 建構時以 `validateGameState` 驗證初始狀態，並以安全初始仲裁狀態於 `pet.lastSimulatedAt` 執行一次仲裁取得首個決策
+ * （不推進時間、不發放任何獎勵；設計 §5 決策 1「重啟依當下生理狀態與時段重新仲裁」）。
+ */
+export function createGameEngine(deps: GameEngineDependencies): GameEngine {
+  assertDependencies(deps);
+  const { clock, rng, config } = deps;
+  let state: GameState = validateGameState(deps.initialState);
+  let runtime: BehaviorRuntimeState = createBehaviorRuntimeState();
+  let lastDecision!: BehaviorDecision;
+  let viewModel!: PetViewModel;
+
+  /** 以安全初始態於 `pet.lastSimulatedAt` 重新仲裁（不推進時間）。 */
+  const resetBehavior = (): void => {
+    const tz = readTimezone(clock);
+    runtime = createBehaviorRuntimeState();
+    const at = state.pet.lastSimulatedAt;
+    const evaluation = evaluateBehavior({ state: runtime, pet: state.pet, now: at, timezoneOffsetMinutes: tz, rng });
+    runtime = evaluation.state;
+    lastDecision = evaluation.decision;
+    if (evaluation.pet !== state.pet) state = Object.freeze({ ...state, pet: evaluation.pet });
+    viewModel = projectPetViewModel(state.pet, lastDecision, at);
+  };
+  resetBehavior();
+
+  /** 執行單一 Tick（同一 `timestamp`；`commands` 已依 4 層序排列）。全部以區域變數計算，成功後才提交。 */
+  const runTick = (ts: number, commands: readonly GameCommand[]): TickOutput => {
+    const tz = readTimezone(clock);
+    let pet = state.pet;
+    let dailyLimits = state.dailyLimits;
+    let nextRuntime = runtime;
+    let nextDecision = lastDecision;
+    let nextViewModelAt = viewModel.updatedAt;
+    const events: GameEvent[] = [];
+    const outcomes: GameEngineCommandOutcome[] = [];
+
+    // Q2-A、C-3-A：`tickTs < max(lastSimulatedAt, lastEvaluatedAt)` ➔ 跨呼叫時鐘回撥 Tick
+    const lastEvaluatedAt = nextRuntime.lastEvaluatedAt;
+    const rollbackTick = ts < pet.lastSimulatedAt || (lastEvaluatedAt !== null && ts < lastEvaluatedAt);
+
+    // C-3-A：暫停中 lastSimulatedAt 凍結、Tick 早於上次仲裁時間但不早於 lastSimulatedAt（TimeEngine／EconomyEngine 無從判定回撥）
+    // ➔ GameEngine 補發 ClockRollbackDetected；經濟指令一律 CommandRejected(CLOCK_OR_DATE_ROLLBACK)；
+    //   ToggleCarePause／PokePet／TriggerLanding 不執行、不記帳；略過仲裁；狀態完全不變。
+    if (rollbackTick && ts >= pet.lastSimulatedAt && lastEvaluatedAt !== null) {
+      events.push(
+        Object.freeze({ type: 'ClockRollbackDetected', timestamp: ts, lastKnownTimestamp: lastEvaluatedAt, observedTimestamp: ts }),
+      );
+      const inNegativeCooldown = isInNegativeCooldown(nextRuntime, ts);
+      for (const command of commands) {
+        const layer = GAME_ENGINE_COMMAND_LAYER[command.type];
+        const commandEvents: GameEvent[] =
+          layer >= 3
+            ? [
+                Object.freeze({
+                  type: 'CommandRejected',
+                  timestamp: ts,
+                  commandType: command.type,
+                  reason: ECONOMY_REJECTION_REASONS.CLOCK_OR_DATE_ROLLBACK,
+                }),
+              ]
+            : [];
+        events.push(...commandEvents);
+        outcomes.push(outcomeOf(command, commandEvents, { inNegativeCooldown, recordedToMemory: false, rollbackTick, ignored: layer < 3 }));
+      }
+      return { events, outcomes };
+    }
+
+    // 步驟 1：先期補算（Q3-A：僅「目前暫停中」且本 Tick 含 ToggleCarePause(false) 時跳過）＋ D-B01 單次跨日結算
+    const realUnpause = pet.isCarePaused && commands.some((c) => c.type === 'ToggleCarePause' && c.enabled === false);
+    if (!realUnpause) {
+      const advanced = advancePetStateTo(pet, ts, tz);
+      pet = advanced.pet;
+      events.push(...advanced.events);
+      if (advanced.events.some((e) => e.type === 'DayRolledOver')) {
+        const sync = syncDailyLimitsForDate(dailyLimits, ts, tz);
+        if (sync.ok) dailyLimits = sync.dailyLimits;
+        pet = recalculatePetPersonality(pet, config.breeds, ts, tz);
+        if (sync.ok) {
+          const reward = evaluateDailyHighHealthReward({ pet, dailyLimits }, ts, tz);
+          pet = reward.state.pet;
+          dailyLimits = reward.state.dailyLimits;
+          events.push(...reward.events);
+        }
+      }
+    }
+
+    const stimuli: BehaviorStimulus[] = [];
+    let inNegativeCooldown = isInNegativeCooldown(nextRuntime, ts);
+    let predicted = false;
+
+    for (const command of commands) {
+      const layer = GAME_ENGINE_COMMAND_LAYER[command.type];
+
+      // Q5-A：第 2 層執行完畢、進入第 3／4 層前，以丟棄型試算預判同 Tick 負面冷卻（不消耗正式 RNG、不改正式仲裁狀態）
+      if (layer >= 3 && !predicted) {
+        predicted = true;
+        if (!rollbackTick && stimuli.length > 0) {
+          const dryRun = evaluateBehavior({ state: nextRuntime, pet, now: ts, timezoneOffsetMinutes: tz, rng: DRY_RUN_RANDOM, stimuli });
+          inNegativeCooldown = isInNegativeCooldown(dryRun.state, ts);
+        }
+      }
+
+      if (command.type === 'ToggleCarePause') {
+        const toggled = toggleCarePause(pet, command.enabled, ts, tz);
+        pet = toggled.pet;
+        events.push(...toggled.events);
+        const ignored = toggled.events.some((e) => e.type === 'ClockRollbackDetected');
+        outcomes.push(outcomeOf(command, toggled.events, { inNegativeCooldown, recordedToMemory: false, rollbackTick, ignored }));
+        continue;
+      }
+
+      if (command.type === 'TriggerLanding' || command.type === 'PokePet') {
+        // Q2-A：回撥 Tick 之 PokePet／TriggerLanding 不記帳
+        if (!rollbackTick) stimuli.push(command);
+        outcomes.push(outcomeOf(command, [], { inNegativeCooldown, recordedToMemory: false, rollbackTick, ignored: rollbackTick }));
+        continue;
+      }
+
+      // 第 3、4 層：EconomyEngine（P1-4 evaluateRecoveryState 於指令內即時執行）
+      const economyCommand: EconomyCommand = command;
+      const executed = executeEconomyCommand({ pet, dailyLimits }, config.foodCatalog, economyCommand, tz, { inNegativeCooldown });
+      pet = executed.state.pet;
+      dailyLimits = executed.state.dailyLimits;
+      events.push(...executed.events);
+      const memory = deriveMemoryInteraction(command, executed.events, { inNegativeCooldown });
+      if (memory !== null) pet = applyMemoryInteraction(pet, memory, config.breeds, ts, tz);
+      const stimulus = toBehaviorStimulus(command, executed.events);
+      if (stimulus !== null && !rollbackTick) stimuli.push(stimulus);
+      outcomes.push(outcomeOf(command, executed.events, { inNegativeCooldown, recordedToMemory: memory !== null, rollbackTick, ignored: false }));
+    }
+
+    // 步驟 5：全部數值結算後，每 Tick 僅一次正式仲裁（Q1-A）；回撥 Tick 略過並維持上一次決策（Q2-A）
+    if (!rollbackTick) {
+      const evaluation = evaluateBehavior({ state: nextRuntime, pet, now: ts, timezoneOffsetMinutes: tz, rng, stimuli });
+      nextRuntime = evaluation.state;
+      nextDecision = evaluation.decision;
+      pet = evaluation.pet;
+      nextViewModelAt = ts;
+      events.push(...evaluation.events);
+    }
+
+    // 步驟 6：提交並投影唯讀 PetViewModel
+    const nextState: GameState =
+      pet === state.pet && dailyLimits === state.dailyLimits ? state : Object.freeze({ ...state, pet, dailyLimits });
+    const nextViewModel = projectPetViewModel(nextState.pet, nextDecision, nextViewModelAt);
+    state = nextState;
+    runtime = nextRuntime;
+    lastDecision = nextDecision;
+    viewModel = nextViewModel;
+    return { events, outcomes };
+  };
+
+  const result = (events: readonly GameEvent[], outcomes: readonly GameEngineCommandOutcome[]): GameEngineResult =>
+    Object.freeze({ state, events: Object.freeze([...events]), viewModel, outcomes: Object.freeze([...outcomes]) });
+
+  const dispatchBatch = (commands: readonly GameCommand[]): GameEngineResult => {
+    if (!Array.isArray(commands)) fail('INVALID_COMMAND', 'commands must be an array.');
+    commands.forEach((command, index) => assertCommand(command, index));
+    const events: GameEvent[] = [];
+    const outcomes: GameEngineCommandOutcome[] = [];
+    for (const group of groupCommandsByTick(commands)) {
+      const tick = runTick(group[0]!.timestamp, orderTickCommands(group));
+      events.push(...tick.events);
+      outcomes.push(...tick.outcomes);
+    }
+    return result(events, outcomes);
+  };
+
+  const advanceTo = (timestamp: number): GameEngineResult => {
+    assertTimestamp(timestamp, 'timestamp');
+    const tick = runTick(timestamp, []);
+    return result(tick.events, tick.outcomes);
+  };
+
+  return Object.freeze({
+    dispatch: (command: GameCommand) => dispatchBatch([command]),
+    dispatchBatch,
+    advanceToNow: () => advanceTo(readNow(clock)),
+    advanceTo,
+    getState: () => state,
+    getViewModel: () => viewModel,
+    getBehaviorState: () => runtime,
+    getLastDecision: () => lastDecision,
+    requestLitter: (input: LitterRequestInput): LitterRequestResult => {
+      if (!isPlainObject(input)) fail('INVALID_ADOPTION', 'input must be an object.');
+      const presets = config.presetParents;
+      if (presets === undefined) return Object.freeze({ ok: false, reason: 'PRESET_PARENTS_UNAVAILABLE', state });
+      const father = findPresetParent(presets.parents, input.fatherParentId, 'male');
+      const mother = findPresetParent(presets.parents, input.motherParentId, 'female');
+      if (father === null || mother === null) return Object.freeze({ ok: false, reason: 'PRESET_PARENT_NOT_FOUND', state });
+      const requested = requestDailyLitter(config, state, {
+        father,
+        mother,
+        litterSeed: input.litterSeed,
+        nowTimestamp: readNow(clock),
+        timezoneOffsetMinutes: readTimezone(clock),
+        abandonCurrentLitter: input.abandonCurrentLitter === true,
+      });
+      if (!requested.ok) return Object.freeze({ ok: false, reason: requested.reason, state });
+      state = validateGameState(requested.state);
+      return Object.freeze({ ok: true, litter: requested.litter, reused: requested.reused, state });
+    },
+    adoptNewPet: (request: AdoptNewPetRequest): AdoptNewPetResult => {
+      const adopted = adoptNewPet(config, state, request, readNow(clock));
+      if (!adopted.ok) return adopted;
+      state = adopted.state;
+      resetBehavior();
+      return Object.freeze({ ok: true, state, pet: state.pet });
+    },
+    replaceState: (next: GameState, options?: ReplaceStateOptions): void => {
+      const validated = validateGameState(next);
+      if (options?.keepBehaviorRuntime === true) {
+        state = validated;
+        viewModel = projectPetViewModel(state.pet, lastDecision, viewModel.updatedAt);
+        return;
+      }
+      state = validated;
+      resetBehavior();
+    },
+  });
+}

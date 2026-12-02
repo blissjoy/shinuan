@@ -45,6 +45,11 @@ describe('integrity (b): game-core forbidden API scan', () => {
     expect(scanSourceForForbiddenApis(source).map((f) => f.rule)).toContain(rule);
   });
 
+  it('getTimezoneOffset 詞邊界（S4-02 B-1-A）：主機 Date#getTimezoneOffset() 仍攔截，注入介面 Clock.getTimezoneOffsetMinutes() 不誤判', () => {
+    expect(scanSourceForForbiddenApis('const o = new Date(0).getTimezoneOffset();').map((f) => f.rule)).toContain('getTimezoneOffset');
+    expect(scanSourceForForbiddenApis('const tz = clock.getTimezoneOffsetMinutes();')).toEqual([]);
+  });
+
   it('ignores forbidden words inside comments', () => {
     const source = '// uses window and process\n/* Math.random() Date.now() */\nexport const ok = 1;\n';
     expect(scanSourceForForbiddenApis(source)).toEqual([]);

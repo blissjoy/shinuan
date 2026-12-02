@@ -1,4 +1,4 @@
-/** 產生本機 CLI 啟動橫幅（Phase A 空白骨架，不含遊戲規則）。 */
+/** 產生本機 CLI 啟動橫幅（S4-02 起為 GameEngine 互動養貓介面）。 */
 export function buildCliBanner(): string {
-  return 'shinuan local-cli (Phase A skeleton) - toolchain OK';
+  return 'shinuan local-cli (Phase A / S4-02 GameEngine) - 輸入 help 查看指令';
 }

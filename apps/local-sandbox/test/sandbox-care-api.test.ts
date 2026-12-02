@@ -7,7 +7,7 @@
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { BUILT_IN_DEFAULT_CONFIG } from '@shinuan/config-loader';
-import { advancePetStateTo } from '@shinuan/game-core';
+import { ECONOMY_CONSTANTS, SLEEP_MODE_DECISION, advancePetStateTo } from '@shinuan/game-core';
 import { createSandboxHandler, type SandboxHandlerOptions } from '../src/api';
 import { inProcessFetch, inProcessHttpRequest, startInProcessServer } from './support/in-process-http';
 import { createCarePet } from '../src/care';
@@ -140,7 +140,12 @@ describe('POST /api/care/advance', () => {
     expect(status).toBe(200);
     const expected = advancePetStateTo(createCarePet(CONFIG, START), START + 15 * MIN, TZ);
     expect(json['pet']['needs']).toEqual(JSON.parse(JSON.stringify(expected.pet.needs)));
-    expect(json['lastEvents']).toEqual(JSON.parse(JSON.stringify(expected.events)));
+    // S4-02 Q4-A：時間推進改經 GameEngine，TimeEngine 事件後原樣透傳該 Tick 之行為切換（23:05 進入 Priority 80 睡眠）
+    expect(json['lastEvents']).toEqual(
+      JSON.parse(
+        JSON.stringify([...expected.events, { type: 'BehaviorDecided', timestamp: START + 15 * MIN, decision: SLEEP_MODE_DECISION }]),
+      ),
+    );
     expect(json['clock']).toMatchObject({ time: '23:05:00', isNight: true, periodFactor: 0.3 });
     expect(json['lastSegmentCount']).toBe(2);
   });
@@ -200,7 +205,21 @@ describe('POST /api/care/rollback 與恢復補算', () => {
     );
     expect(recovered.json['pet']['needs']).toEqual(JSON.parse(JSON.stringify(reference.pet.needs)));
     expect(recovered.json['pet']['lastSimulatedAt']).toBe(START + 75 * MIN);
-    expect(recovered.json['lastEvents']).toEqual(JSON.parse(JSON.stringify(reference.events)));
+    // S4-02 Q4-A：時間推進改經 GameEngine，跨本地午夜（00:05）後依 D-B01 單次判定高健康日結獎勵（health 100、mood >= 80）
+    expect(recovered.json['lastEvents']).toEqual(
+      JSON.parse(
+        JSON.stringify([
+          ...reference.events,
+          {
+            type: 'CoinsChanged',
+            timestamp: START + 75 * MIN,
+            delta: ECONOMY_CONSTANTS.DAILY_HIGH_HEALTH_COINS,
+            balance: ECONOMY_CONSTANTS.DAILY_HIGH_HEALTH_COINS,
+            reason: 'DAILY_HIGH_HEALTH_REWARD',
+          },
+        ]),
+      ),
+    );
   });
 
   it('回撥分鐘數非法 → 400 INVALID_MINUTES', async () => {

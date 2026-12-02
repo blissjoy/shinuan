@@ -23,6 +23,9 @@
  *   `POST /api/behavior/poke`、`POST /api/behavior/landing`、`POST /api/behavior/interact`、`POST /api/behavior/needs`、
  *   `POST /api/behavior/reset`（6 級仲裁、10s POKE 滑窗、15s／60s 冷卻、30 日人格與 PetViewModel 一律呼叫 game-core；
  *   Tab 4 獨立 `behaviorSession`，與 Tab 1～3 狀態完全隔離）
+ * - S4-02（PO 決策 S4-02 Q4-A）：Tab 2～4 之 11 種 `GameCommand`（餵食、喝水、摸頭、玩耍、戳、掉落、暫停、簽到、開店、探索、購買）
+ *   與時間推進一律經由 game-core `GameEngine`（與 `apps/local-cli` 共驅同一引擎）；非 GameCommand 之測試／除錯工具
+ *   （Tab 2 需求補滿、3 日救援演練、`traceSegments`、虛擬時鐘回撥示範、Tab 4 需求情境預設、Tab 1 遺傳模擬）保留直接呼叫 game-core 純函式
  * - 所有基因生成、配對機率、R1 每日上限與帳號名額判定一律呼叫 `@shinuan/game-core`；本檔只做輸入驗證、轉發與計數彙整。
  * - 請求體上限 16 KB；非法輸入統一 HTTP 400 `{ ok: false, code, message }`；未知路徑 404；不支援之 Method 405。
  * - 請求欄位一律只讀 JSON 自身屬性，原型鏈繼承值視為缺漏（PR #53 Review B-01）。
@@ -50,6 +53,7 @@ import {
   BehaviorEngineError,
   EconomyEngineError,
   GENETICS_VERSION,
+  GameEngineError,
   GameStateValidationError,
   GeneticsEngine,
   GeneticsError,
@@ -318,7 +322,7 @@ export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHan
   // S2-01 Tab 2：延遲初始化之照護工作階段（首次呼叫照護路由時才讀取注入時鐘）
   let careSession: CareSession | null = null;
   const getCareSession = (): CareSession => {
-    if (careSession === null) careSession = createCareSession(config, now());
+    if (careSession === null) careSession = createCareSession(config, now(), timezoneOffsetMinutes());
     return careSession;
   };
   const careBody = (current: CareSession) => describeCareSession(current, timezoneOffsetMinutes());
@@ -379,7 +383,7 @@ export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHan
       sendJson(res, 409, { ok: false, code: 'NO_SAVE_FOUND', message: 'No save.json or save.bak exists yet.', ...(await saveFilesBody(repository)) });
       return;
     }
-    const restored = restoreShopSession(result.state);
+    const restored = restoreShopSession(result.state, config, timezoneOffsetMinutes());
     shopSession = restored;
     saveAccountMeta = result.state.accountMeta ?? null;
     saveLinked = true;
@@ -720,7 +724,7 @@ export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHan
           }
           needs[key] = value;
         }
-        const next = createCareSession(config, now(), needs);
+        const next = createCareSession(config, now(), timezoneOffsetMinutes(), needs);
         careSession = next;
         sendJson(res, 200, { ok: true, ...careBody(next) });
       },
@@ -746,7 +750,7 @@ export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHan
         if (typeof enabled !== 'boolean') {
           throw new HttpError(400, 'INVALID_FIELD', 'enabled must be a boolean.');
         }
-        const next = setCarePause(getCareSession(), enabled, timezoneOffsetMinutes());
+        const next = setCarePause(getCareSession(), enabled);
         careSession = next;
         sendJson(res, 200, { ok: true, ...careBody(next) });
       },
@@ -1058,7 +1062,8 @@ export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHan
       error instanceof TimeEngineError ||
       error instanceof EconomyEngineError ||
       error instanceof BehaviorEngineError ||
-      error instanceof PersonalityEngineError
+      error instanceof PersonalityEngineError ||
+      error instanceof GameEngineError
     ) {
       sendError(res, 400, error.code, error.message);
     } else if (error instanceof GameStateValidationError) {

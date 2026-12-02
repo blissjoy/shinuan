@@ -1,30 +1,24 @@
 /**
- * Sandbox Tab 4「行為互動與冷卻驗證」記憶體內工作階段（SHINUAN-S4-01；SPEC-04 設計 §1 Tab 4 欄、§2）。
+ * Sandbox Tab 4「行為互動與冷卻驗證」記憶體內工作階段（SHINUAN-S4-01；SPEC-04 設計 §1 Tab 4 欄、§2；SHINUAN-S4-02 統一接軌 GameEngine）。
  *
  * - 與 Tab 1～3 完全隔離：獨立 `behaviorSession`、獨立虛擬時鐘、獨立確定性亂數（固定種子）與執行期仲裁狀態。
- * - 所有規則一律呼叫 `@shinuan/game-core`：時間推進與日結（`advanceEconomyTimeTo`）、照護／互動結算
- *   （`executeEconomyCommand`，冷卻旗標取自 `isInNegativeCooldown`）、有效互動判定與 30 日人格重算
- *   （`deriveMemoryInteraction`／`applyMemoryInteraction`／`recalculatePetPersonality`）、6 級行為仲裁
- *   （`evaluateBehavior`）與唯讀 `projectPetViewModel`；本檔只負責 Sandbox 虛擬時鐘、指令組裝與顯示用資料整形。
- * - 本檔僅為看板驗證用之最小串接，不是 `GameEngine` 總組裝（屬 SHINUAN-S4-02）。
+ * - S4-02 Q4-A：`PokePet`／`TriggerLanding`／`FeedPet`／`DrinkWater`／`PetCat`／`PlayWithPet` 與時間推進一律經由
+ *   `@shinuan/game-core` `GameEngine`（`dispatch`／`advanceTo`：D-B01 日結 ➔ 冷卻旗標 ➔ 指令結算 ➔ 30 日記憶與人格 ➔ P1-4 ➔
+ *   單次行為仲裁 ➔ 唯讀 PetViewModel），與 `apps/local-cli` 共驅同一引擎。
+ * - 非 `GameCommand` 之測試／除錯工具保留直接呼叫 game-core 純函式（程式註解逐一標示）：
+ *   開局測試貓人格初始化（`recalculatePetPersonality`）、需求情境預設（`evaluateRecoveryState`）、人格面板分解（`calculateMemoryPersonality`）。
+ * - 本檔只負責 Sandbox 虛擬時鐘、指令組裝與顯示用資料整形。
  */
-import type { GameEvent, ItemId, PetNeeds, PetState, RandomGenerator, ValidatedGameConfig } from '@shinuan/contracts';
+import type { GameCommand, GameEvent, GameState, ItemId, PetNeeds, PetState, ValidatedGameConfig } from '@shinuan/contracts';
 import {
   BEHAVIOR_CONSTANTS,
   ECONOMY_CONSTANTS,
   MVP_QUIRK_DEFINITIONS,
   TIME_ENGINE_CONSTANTS,
-  advanceEconomyTimeTo,
-  applyMemoryInteraction,
   calculateMemoryPersonality,
   countPokesInWindow,
-  createBehaviorRuntimeState,
   createInitialDailyLimits,
-  createSeededRandom,
-  deriveMemoryInteraction,
-  evaluateBehavior,
   evaluateRecoveryState,
-  executeEconomyCommand,
   getLocalDateForTimeEngine,
   getLocalDayStartUtcMs,
   getLocalTimeOfDayMs,
@@ -32,17 +26,14 @@ import {
   getNegativeCooldownRemainingMs,
   isInNegativeCooldown,
   isSleepPeriod,
-  projectPetViewModel,
   recalculatePetPersonality,
   resolveBreedBase,
-  toBehaviorStimulus,
-  type BehaviorEvaluation,
   type BehaviorRuntimeState,
-  type BehaviorStimulus,
-  type EconomyCommand,
-  type EconomyState,
+  type GameEngine,
+  type GameEngineResult,
 } from '@shinuan/game-core';
 import { createCarePet } from './care';
+import { buildSandboxGameState, createSandboxEngine } from './engine';
 
 /** 快轉按鈕白名單（毫秒）：+1s／+5s／+15s／+1m／+1h／+24h。 */
 export const BEHAVIOR_ADVANCE_MS = Object.freeze([1_000, 5_000, 15_000, 60_000, 3_600_000, 86_400_000] as const);
@@ -68,7 +59,7 @@ export const BEHAVIOR_PET_ID = 'sandbox-behavior-pet';
 export const BEHAVIOR_RNG_SEED = 'sandbox-behavior';
 export const BEHAVIOR_MAX_EVENT_LOG = 20;
 
-const { MS_PER_MINUTE, MS_PER_HOUR, MS_PER_DAY } = TIME_ENGINE_CONSTANTS;
+const { MS_PER_HOUR, MS_PER_DAY, MS_PER_MINUTE } = TIME_ENGINE_CONSTANTS;
 
 export interface BehaviorOutcome {
   readonly action: string;
@@ -83,23 +74,14 @@ export interface BehaviorOutcome {
 export interface BehaviorSession {
   /** Sandbox 虛擬時鐘（UTC ms）。 */
   readonly clockMs: number;
-  readonly state: EconomyState;
+  /** 本工作階段專屬 GameEngine（固定種子確定性亂數；重置時重建；S4-02 Q4-A）。 */
+  readonly engine: GameEngine;
+  /** 目前完整狀態（取自 `engine.getState()` 之快照）。 */
+  readonly state: GameState;
+  /** 執行期仲裁狀態快照（取自 `engine.getBehaviorState()`；不進存檔）。 */
   readonly runtime: BehaviorRuntimeState;
-  readonly evaluation: BehaviorEvaluation;
-  /** 工作階段專屬確定性亂數（固定種子；重置時重建）。 */
-  readonly rng: RandomGenerator;
   readonly lastEvents: readonly GameEvent[];
   readonly lastOutcome: BehaviorOutcome | null;
-}
-
-function evaluate(
-  session: Pick<BehaviorSession, 'runtime' | 'rng'>,
-  pet: PetState,
-  clockMs: number,
-  timezoneOffsetMinutes: number,
-  stimuli: readonly BehaviorStimulus[] = [],
-): BehaviorEvaluation {
-  return evaluateBehavior({ state: session.runtime, pet, now: clockMs, timezoneOffsetMinutes, rng: session.rng, stimuli });
 }
 
 export function createBehaviorSession(config: ValidatedGameConfig, nowMs: number, timezoneOffsetMinutes: number): BehaviorSession {
@@ -110,61 +92,38 @@ export function createBehaviorSession(config: ValidatedGameConfig, nowMs: number
     coins: ECONOMY_CONSTANTS.INITIAL_COINS,
     inventory: BEHAVIOR_TEST_INVENTORY,
   };
+  // 測試貓開局人格初始化（非 GameCommand 之 Sandbox 準備步驟；S4-02 Q4-A 保留直接呼叫 game-core 純函式）
   const pet = recalculatePetPersonality(base, config.breeds, nowMs, timezoneOffsetMinutes);
-  const rng = createSeededRandom(BEHAVIOR_RNG_SEED);
-  const runtime = createBehaviorRuntimeState();
-  const evaluation = evaluate({ runtime, rng }, pet, nowMs, timezoneOffsetMinutes);
-  return {
-    clockMs: nowMs,
-    state: { pet: evaluation.pet, dailyLimits: createInitialDailyLimits(nowMs, timezoneOffsetMinutes) },
-    runtime: evaluation.state,
-    evaluation,
-    rng,
-    lastEvents: evaluation.events,
-    lastOutcome: null,
-  };
-}
-
-/** 推進至虛擬時鐘（含跨日經濟日結；偵測本地跨日時重算 30 日人格）。 */
-function advanceTo(session: BehaviorSession, config: ValidatedGameConfig, clockMs: number, timezoneOffsetMinutes: number) {
-  if (clockMs <= session.state.pet.lastSimulatedAt) return { state: session.state, events: [] as GameEvent[] };
-  const advanced = advanceEconomyTimeTo(session.state, clockMs, timezoneOffsetMinutes);
-  let state = advanced.state;
-  if (advanced.events.some((e) => e.type === 'DayRolledOver')) {
-    state = { ...state, pet: recalculatePetPersonality(state.pet, config.breeds, clockMs, timezoneOffsetMinutes) };
-  }
-  return { state, events: [...advanced.events] };
+  const state = buildSandboxGameState(pet, createInitialDailyLimits(nowMs, timezoneOffsetMinutes));
+  const engine = createSandboxEngine(config, state, nowMs, timezoneOffsetMinutes, BEHAVIOR_RNG_SEED);
+  return { clockMs: nowMs, engine, state: engine.getState(), runtime: engine.getBehaviorState(), lastEvents: [], lastOutcome: null };
 }
 
 function finish(
   session: BehaviorSession,
   clockMs: number,
-  state: EconomyState,
-  evaluation: BehaviorEvaluation,
   events: readonly GameEvent[],
   outcome: BehaviorOutcome | null,
 ): BehaviorSession {
   return {
     clockMs,
-    state: { ...state, pet: evaluation.pet },
-    runtime: evaluation.state,
-    evaluation,
-    rng: session.rng,
-    lastEvents: [...events, ...evaluation.events].slice(-BEHAVIOR_MAX_EVENT_LOG),
+    engine: session.engine,
+    state: session.engine.getState(),
+    runtime: session.engine.getBehaviorState(),
+    lastEvents: events.slice(-BEHAVIOR_MAX_EVENT_LOG),
     lastOutcome: outcome,
   };
 }
 
-/** 將虛擬時鐘移至 `clockMs`（只前進），推進時間並重新仲裁。 */
+/** 將虛擬時鐘移至 `clockMs`（只前進），經由 GameEngine 推進時間並重新仲裁（含 D-B01 日結與跨日人格重算）。 */
 export function moveBehaviorClock(
   session: BehaviorSession,
-  config: ValidatedGameConfig,
+  _config: ValidatedGameConfig,
   clockMs: number,
-  timezoneOffsetMinutes: number,
+  _timezoneOffsetMinutes: number,
 ): BehaviorSession {
-  const advanced = advanceTo(session, config, clockMs, timezoneOffsetMinutes);
-  const evaluation = evaluate(session, advanced.state.pet, clockMs, timezoneOffsetMinutes);
-  return finish(session, clockMs, advanced.state, evaluation, advanced.events, null);
+  const result = session.engine.advanceTo(clockMs);
+  return finish(session, clockMs, result.events, null);
 }
 
 export function advanceBehavior(
@@ -189,30 +148,38 @@ export function jumpBehavior(
   return moveBehaviorClock(session, config, target, timezoneOffsetMinutes);
 }
 
-/** Priority 90 刺激：`PokePet`／`TriggerLanding`（於虛擬時鐘時間點）。 */
+/** 單筆 GameCommand 經由 GameEngine `dispatch`，並由引擎回報之指令結果整形為 Tab 4 `lastOutcome`。 */
+function dispatchCommand(
+  session: BehaviorSession,
+  command: GameCommand,
+  outcomeOf: (result: GameEngineResult) => BehaviorOutcome,
+): BehaviorSession {
+  const result = session.engine.dispatch(command);
+  return finish(session, session.clockMs, result.events, outcomeOf(result));
+}
+
+/** Priority 90 刺激：`PokePet`／`TriggerLanding`（於虛擬時鐘時間點，經由 GameEngine）。 */
 export function stimulateBehavior(
   session: BehaviorSession,
-  config: ValidatedGameConfig,
+  _config: ValidatedGameConfig,
   stimulus: { readonly type: 'PokePet' } | { readonly type: 'TriggerLanding'; readonly dropHeightRatio: number },
-  timezoneOffsetMinutes: number,
+  _timezoneOffsetMinutes: number,
 ): BehaviorSession {
   const clockMs = session.clockMs;
-  const advanced = advanceTo(session, config, clockMs, timezoneOffsetMinutes);
-  const command: BehaviorStimulus =
+  const command: GameCommand =
     stimulus.type === 'PokePet'
       ? { type: 'PokePet', timestamp: clockMs }
       : { type: 'TriggerLanding', timestamp: clockMs, dropHeightRatio: stimulus.dropHeightRatio };
-  const evaluation = evaluate(session, advanced.state.pet, clockMs, timezoneOffsetMinutes, [command]);
-  return finish(session, clockMs, advanced.state, evaluation, advanced.events, {
+  return dispatchCommand(session, command, () => ({
     action: stimulus.type,
     status: 'executed',
     reason: null,
     inNegativeCooldown: null,
     recordedToMemory: null,
-  });
+  }));
 }
 
-function buildInteraction(kind: BehaviorInteractionKind, clockMs: number, itemId: ItemId | undefined): EconomyCommand {
+function buildInteraction(kind: BehaviorInteractionKind, clockMs: number, itemId: ItemId | undefined): GameCommand {
   switch (kind) {
     case 'feed':
       return { type: 'FeedPet', timestamp: clockMs, itemId: itemId ?? 'free_basic_kibble' };
@@ -226,52 +193,50 @@ function buildInteraction(kind: BehaviorInteractionKind, clockMs: number, itemId
 }
 
 /**
- * Priority 40 互動：冷卻旗標取自 game-core `isInNegativeCooldown` ➔ `executeEconomyCommand` 結算 ➔
- * `deriveMemoryInteraction` 判定有效互動並 `applyMemoryInteraction`（寫入記憶後立即重算人格）➔ `evaluateBehavior`。
+ * Priority 40 互動：經由 GameEngine `dispatch`（冷卻旗標取自 game-core `isInNegativeCooldown` ➔ `executeEconomyCommand` 結算 ➔
+ * `deriveMemoryInteraction`／`applyMemoryInteraction` 寫入記憶並重算人格 ➔ 單次 `evaluateBehavior`）。
  */
 export function interactBehavior(
   session: BehaviorSession,
-  config: ValidatedGameConfig,
+  _config: ValidatedGameConfig,
   kind: BehaviorInteractionKind,
   itemId: ItemId | undefined,
-  timezoneOffsetMinutes: number,
+  _timezoneOffsetMinutes: number,
 ): BehaviorSession {
-  const clockMs = session.clockMs;
-  const advanced = advanceTo(session, config, clockMs, timezoneOffsetMinutes);
-  const command = buildInteraction(kind, clockMs, itemId);
-  const inNegativeCooldown = isInNegativeCooldown(session.runtime, clockMs);
-  const executed = executeEconomyCommand(advanced.state, config.foodCatalog, command, timezoneOffsetMinutes, { inNegativeCooldown });
-  const rejectedEvent = executed.events.find((e) => e.type === 'CommandRejected');
-  let state = executed.state;
-  const memory = deriveMemoryInteraction(command, executed.events, { inNegativeCooldown });
-  if (memory !== null) {
-    state = { ...state, pet: applyMemoryInteraction(state.pet, memory, config.breeds, clockMs, timezoneOffsetMinutes) };
-  }
-  const stimulus = toBehaviorStimulus(command, executed.events);
-  const evaluation = evaluate(session, state.pet, clockMs, timezoneOffsetMinutes, stimulus === null ? [] : [stimulus]);
-  return finish(session, clockMs, state, evaluation, [...advanced.events, ...executed.events], {
-    action: command.type,
-    status: rejectedEvent === undefined ? 'executed' : 'rejected',
-    reason: rejectedEvent?.type === 'CommandRejected' ? rejectedEvent.reason : null,
-    inNegativeCooldown,
-    recordedToMemory: memory !== null,
+  const command = buildInteraction(kind, session.clockMs, itemId);
+  return dispatchCommand(session, command, (result) => {
+    const outcome = result.outcomes[0];
+    return {
+      action: command.type,
+      status: outcome?.status === 'rejected' ? 'rejected' : 'executed',
+      reason: outcome?.status === 'rejected' ? outcome.reason : null,
+      inNegativeCooldown: outcome?.inNegativeCooldown ?? null,
+      recordedToMemory: outcome?.recordedToMemory ?? null,
+    };
   });
 }
 
-/** 測試用需求情境：推進至虛擬時鐘後設定需求，呼叫 game-core `evaluateRecoveryState` 即時重評，再重新仲裁行為。 */
+/**
+ * 測試用需求情境（非 GameCommand 之除錯工具；S4-02 Q4-A 保留直接呼叫 game-core 純函式）：
+ * 設定需求後呼叫 game-core `evaluateRecoveryState` 即時重評，以 `replaceState`（保留執行期仲裁狀態）寫回 GameEngine，
+ * 再於同一虛擬時間點經由 GameEngine 重新仲裁行為。
+ */
 export function setBehaviorNeeds(
   session: BehaviorSession,
-  config: ValidatedGameConfig,
+  _config: ValidatedGameConfig,
   preset: BehaviorNeedsPreset,
-  timezoneOffsetMinutes: number,
+  _timezoneOffsetMinutes: number,
 ): BehaviorSession {
   const clockMs = session.clockMs;
-  const advanced = advanceTo(session, config, clockMs, timezoneOffsetMinutes);
-  const cared: PetState = { ...advanced.state.pet, needs: NEEDS_PRESET_VALUES[preset] };
-  const reevaluated = evaluateRecoveryState(cared, clockMs);
-  const state: EconomyState = { ...advanced.state, pet: reevaluated.pet };
-  const evaluation = evaluate(session, state.pet, clockMs, timezoneOffsetMinutes);
-  return finish(session, clockMs, state, evaluation, [...advanced.events, ...reevaluated.events], {
+  const events: GameEvent[] = [];
+  if (session.engine.getState().pet.lastSimulatedAt < clockMs) events.push(...session.engine.advanceTo(clockMs).events);
+  const current = session.engine.getState();
+  const reevaluated = evaluateRecoveryState({ ...current.pet, needs: NEEDS_PRESET_VALUES[preset] }, clockMs);
+  session.engine.replaceState({ ...current, pet: reevaluated.pet }, { keepBehaviorRuntime: true });
+  events.push(...reevaluated.events);
+  const arbitrated = session.engine.advanceTo(clockMs);
+  events.push(...arbitrated.events);
+  return finish(session, clockMs, events, {
     action: `needs:${preset}`,
     status: 'executed',
     reason: null,
@@ -299,8 +264,9 @@ function describeLocal(utcMs: number, timezoneOffsetMinutes: number) {
 const PERSONALITY_LABELS = Object.freeze({ affection: '親人', laziness: '慵懶', tsundere: '傲嬌', curiosity: '好奇' } as const);
 
 export function describeBehaviorSession(session: BehaviorSession, config: ValidatedGameConfig, timezoneOffsetMinutes: number) {
-  const { clockMs, state, runtime, evaluation } = session;
+  const { clockMs, state, runtime } = session;
   const { pet } = state;
+  // 人格面板分解（顯示用；非 GameCommand，S4-02 Q4-A 保留直接呼叫 game-core 純函式）
   const personality = calculateMemoryPersonality(
     resolveBreedBase(pet, config.breeds),
     pet.memories.dailyBuckets,
@@ -332,14 +298,14 @@ export function describeBehaviorSession(session: BehaviorSession, config: Valida
       fallbackToBreedBase: personality.fallbackToBreedBase,
       memoryWindow: personality.memoryWindow,
     },
-    viewModel: projectPetViewModel(pet, evaluation.decision, clockMs),
+    viewModel: session.engine.getViewModel(),
     arbitration: {
-      category: evaluation.category,
-      priority: evaluation.priority,
-      variant: evaluation.variant,
-      startedAt: evaluation.startedAt,
-      endsAt: evaluation.endsAt,
-      remainingMs: evaluation.endsAt === null ? null : Math.max(0, evaluation.endsAt - clockMs),
+      category: runtime.activeCategory,
+      priority: runtime.activePriority,
+      variant: runtime.activeVariant,
+      startedAt: runtime.activeStartedAt,
+      endsAt: runtime.activeEndsAt,
+      remainingMs: runtime.activeEndsAt === null ? null : Math.max(0, runtime.activeEndsAt - clockMs),
     },
     negativeCooldown: {
       active: isInNegativeCooldown(runtime, clockMs),

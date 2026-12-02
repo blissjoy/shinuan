@@ -41,7 +41,7 @@ const FORBIDDEN_TOKEN_RULES = Object.freeze([
   { name: 'process', pattern: /(?<![\w$])process(?![\w$])/ },
   { name: 'Date.now', pattern: /(?<![\w$])Date\s*\.\s*now(?![\w$])/ },
   { name: 'Math.random', pattern: /(?<![\w$])Math\s*\.\s*random(?![\w$])/ },
-  { name: 'getTimezoneOffset', pattern: /getTimezoneOffset/ },
+  { name: 'getTimezoneOffset', pattern: /(?<![\w$])getTimezoneOffset(?![\w$])/ },
   { name: 'fetch', pattern: /(?<![\w$])fetch(?![\w$])/ },
   // 全域物件識別字一律禁止（含 globalThis['win' + 'dow']、const g = globalThis; g[key] 等別名繞過；
   // 屬性名 obj.global 不受影響）（N-01；S1-02C R2 NB-01）
