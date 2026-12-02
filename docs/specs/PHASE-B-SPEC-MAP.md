@@ -45,18 +45,18 @@ SHINUAN-B1-01（12 零件＋5 遮罩透明資產與後製腳本）
 - **設計依據：** [PHASE-B-2D-ART-PIPELINE-SPEC.md](PHASE-B-2D-ART-PIPELINE-SPEC.md) §1～§3、§5～§6；[ADR-001](../decisions/ADR-001-animation-engine-rive.md) §3
 - **核心目的：** 跑通 1 隻測試貓（`flat_face` 加菲）完整 12 零件透明 PNG 資產與 `< 20 ms` 3 層動態預合成管線，驗證單套底圖即可乾淨呈現粉彩多毛色、重點色／虎斑／三花柔邊花色與純白防發灰效果。
 - **包含小單：**
-  - **`SHINUAN-B1-01`（前置：無，可與 Phase A 平行先跑）— 測試貓 12 零件 ＋ 5 組花色遮罩透明資產包與自動化後製腳本**
+  - **`SHINUAN-B1-01`（前置：無，可與 Phase A 平行先跑）— 測試貓 12 零件 ＋ 花色遮罩透明資產包與自動化後製腳本**
     - **核心交付：**
-      1. 依 §5.2～§5.5 產出 Step 0 灰階總基準（`Ref B`）、12 組測試貓零件（`head`、`ear_L/R`、`eye_socket`、`eye_iris` 雙層、`eyelid_expr`×5、`nose`、`mouth_expr`×4、`whiskers`、`body_torso`、`arm_L/R`＋`paw_pad`、`leg_L/R`、`tail`）與 5 組柔邊遮罩（`M1`～`M5`）。
-      2. 建立 §6 自動化無損後製腳本：純白底外圍 Flood-Fill 柔邊去背＋強制 `Saturation = 0`＋亮度校準 `L ∈ [0.58, 0.94]`、線稿 Color-to-Alpha 反預乘還原暖深棕 `#3A281E`、綠幕（`eye_socket`/`pupil_highlight`）HSV 去背去綠邊、`ear_pair`/`arm_pair`/`leg_pair` 依中線切分獨立左右件。
-    - **驗收門檻：** 全套產物皆為 `1024×1024` 32-bit RGBA 透明 PNG、符合 `<part_id>__<variant_id>__<layer>.png` 命名規範、`fur_base` 與 `linework` 輪廓對齊誤差 `< 1%` 且零棋盤格／殘綠邊。
-    - **PO 看得到的成果：** 完整 12 零件透明資產庫與 4 色以上（奶油／海豹重點／藍灰／純白）靜態換色檢核圖。
+      1. 依 §5.2～§5.5 產出 Step 0 灰階總基準（`Ref B`）、12 組測試貓零件（`head`、`ear_L/R`、`eye_socket_L/R`、`eye_iris` 雙層、`eyelid_expr`×5 獨立 `1024×1024` 單件鎖定 `eye_socket` `1.0x`、`nose`、`mouth_expr`×4、`whiskers`、`body_torso`、`arm_L/R`＋`paw_pad`〔含選配 `mottle_mask`〕、`leg_L/R`、`tail`、選配長毛 `chest_ruff`）與頭／身柔邊遮罩（`M1`～`M5`）。
+      2. 建立 §6 自動化無損後製腳本：純白底外圍 Flood-Fill 柔邊去背＋強制 `Saturation = 0`＋亮度校準 `L ∈ [0.58, 0.94]`、線稿 Color-to-Alpha 反預乘還原暖深棕 `#3A281E`（並清理極微弱背景雜訊以免撐大 `contentBBox`）、綠幕（`eye_socket`/`pupil_highlight`）HSV 去背去綠邊、`ear_pair`/`arm_pair`/`leg_pair`/`eye_socket` 依中線切分獨立左右件，並於 `manifest.json` 輸出全件 `contentBBox` 與 `targetAnchor`。
+    - **驗收門檻：** 全套產物皆為 `1024×1024` 32-bit RGBA 透明 PNG、符合 `<part_id>__<variant_id>__<layer>.png` 命名規範、`fur_base` 與 `linework` 輪廓對齊誤差 `< 1%`、5 款 `eyelid_expr` 與 `eye_socket` `1.0x` 吻合、且零棋盤格／殘綠邊。
+    - **PO 看得到的成果：** 完整 12 零件透明資產庫與 4 色以上（奶油／海豹重點／藍灰／純白）靜態換色檢核圖（含明確檢核 Color-to-Alpha 線稿低 Alpha 羽化邊與 `ear_L/R` 粉紅耳窩 `#E8A6A0`、`mouth_expr` 粉紅舌頭 `#E67B7B` 於 4 色毛底之顯色品質）。
   - **`SHINUAN-B1-02`（前置：`SHINUAN-B1-01`）— 3 層動態預合成器與 7 大圖層換裝相容驗證**
     - **技術設計書：** [PHASE-B-RIVE-COMPOSITOR-CONTRACT.md](PHASE-B-RIVE-COMPOSITOR-CONTRACT.md#sec-2)（像素公式、快取契約與 `TC-B1-01`～`TC-B1-04`）
     - **核心交付：**
       1. 依 `ADR-001` §3 實作一次性預合成器：讀取 `PetAppearance` 與 `colorParams`，於 `< 20 ms` 內將 `fur_base × primaryHex`、`mask_<pattern> × secondaryHex`（受毛底 Alpha 裁切）、永不染色 `linework` 合成為最終 12 張乾淨 RGBA 零件圖；鼻頭／肉球／虹膜獨立染色，保留純白高光點與左右眼獨立色（支援藍金異色瞳）。
       2. 覆蓋 7 大外觀圖層相容組合測試（含重點色、虎斑、賓士白、三花／玳瑁無重疊雙色塊、星空微光、純白防發灰）。
-    - **驗收門檻：** 預合成耗時 `< 20 ms`（基準測試實測）、線稿層 0 像素受毛色染色汙染、純白 `#FAF6F0` 不發灰、異色瞳左右眼色獨立正確。
+    - **驗收門檻：** 預合成耗時 `< 20 ms`（基準測試實測）、線稿層 0 像素受毛色染色汙染、純白 `#FAF6F0` 不發灰、異色瞳左右眼色獨立正確；**並延續驗證 Color-to-Alpha 線稿低 Alpha 羽化邊與淺粉紅區（`ear_L/R` `#E8A6A0`、`mouth_expr` `#E67B7B`）於 4 色以上毛底之顯色不過淡、無異常亮邊**。
     - **PO 看得到的成果：** 任選基因參數即時輸出零接縫粉彩零件組，直接對接 Rive 槽位。
 
 [↑ 回到頂部目錄](#top)
@@ -130,7 +130,7 @@ SHINUAN-B1-01（12 零件＋5 遮罩透明資產與後製腳本）
          - `HomeScreen`（拾暖小窩：Rive 測試貓舞台、HUD 消費唯讀 `PetViewModel`、非文字圖示氣泡與底部捷徑骨架）。
          - `ShopScreen` / `ProductDetailModal`（商店清單、分類與品牌／測試標籤、商品營養成分抽屜與 3 秒探索倒數視覺骨架）。
          - `SettingsScreen`（顯示尺寸、Android 懸浮窗權限與 5 秒格線校正入口、iOS Widget 教學）。
-      2. 撰寫 `docs/acceptance/PHASE-B-CLOSEOUT-REPORT.md`（逐項對照 `PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md` §5.1 驗收清單，附三端實機／模擬器截圖與效能數據）。
+      2. 撰寫 `docs/acceptance/PHASE-B-CLOSEOUT-REPORT.md`（逐項對照 `PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md` §5.1 驗收清單，附三端實機／模擬器截圖與效能數據，**並正式納入 Color-to-Alpha 線稿低 Alpha 羽化邊與淺粉紅區〔`ear_L/R` `#E8A6A0`、`mouth_expr` `#E67B7B`〕實機顯色驗收項**）。
     - **驗收門檻：** 全數使用固定 Mock Data，**明確不執行**真實領養寫入、帳號名額鎖定、每日簽到（`ClaimDailyCheckIn`）、`BuyItem`、背包經濟結算或 SQLite 存檔；獨立 QA 實測通過 §5.1 全部項目。
     - **PO 看得到的成果：** 手機上完整走完「領養 → 小窩 → 商店成分 → 桌面跳台／小工具」全視覺動線，準備進入 Phase C 正式接通遊戲核心與 SQLite。
 
