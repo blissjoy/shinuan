@@ -12,6 +12,7 @@ import {
   ALIGN_MAX_ERROR,
   FUR_L_MAX,
   FUR_L_MIN,
+  LINE_NOISE_CORE_ALPHA,
   alignContentCenter,
   bboxCenter,
   computeStats,
@@ -24,6 +25,7 @@ import {
   processGreenKey,
   processWhiteFur,
   processWhiteLine,
+  removeIsolatedLowAlpha,
   resampleArea,
   splitMidline,
   splitQuad,
@@ -107,18 +109,31 @@ function ring(img: Img, cx: number, cy: number, r: number, thick: number, rgb: [
 }
 
 // ---------------------------------------------------------------------------
-describe('art-pipeline catalog（37 組原圖 → 50 張）', () => {
-  it('原圖 37 組、輸出 50 張，分組 21/8/8 → 31/11/8', () => {
-    expect(RAW_SPECS).toHaveLength(37);
+describe('art-pipeline catalog（40 組原圖 → 50 張）', () => {
+  it('原圖 40 組、輸出 50 張，分組 20/12/8 → 27/15/8', () => {
+    expect(RAW_SPECS).toHaveLength(40);
     expect(ALL_OUTPUT_IDS).toHaveLength(50);
     expect(new Set(ALL_OUTPUT_IDS).size).toBe(50);
     const count = (g: string) => RAW_SPECS.filter((s) => s.group === g);
-    expect(count('existing')).toHaveLength(21);
-    expect(count('required_a')).toHaveLength(8);
+    expect(count('existing')).toHaveLength(20);
+    expect(count('required_a')).toHaveLength(12);
     expect(count('optional')).toHaveLength(8);
-    expect(count('existing').flatMap((s) => s.outputs)).toHaveLength(31);
-    expect(count('required_a').flatMap((s) => s.outputs)).toHaveLength(11);
+    expect(count('existing').flatMap((s) => s.outputs)).toHaveLength(27);
+    expect(count('required_a').flatMap((s) => s.outputs)).toHaveLength(15);
     expect(count('optional').flatMap((s) => s.outputs)).toHaveLength(8);
+  });
+
+  it('B-01：eyelid_expr 5 款皆為 1024×1024 獨立單件原圖（已廢止 4-pack），1 原圖 → 1 輸出', () => {
+    expect(RAW_SPECS.some((s) => s.rawId === 'eyelid_expr__4pack__linework')).toBe(false);
+    const lids = RAW_SPECS.filter((s) => s.parts.includes('eyelid_expr'));
+    expect(lids.map((s) => s.rawId)).toEqual(
+      ['neutral', 'happy_squint', 'sleep_closed', 'angry_brow', 'sad_droopy'].map((v) => `eyelid_expr__${v}__linework`),
+    );
+    for (const s of lids) {
+      expect(s).toMatchObject({ split: 'none', mode: 'white_line', group: 'required_a' });
+      expect(s.outputs).toEqual([s.rawId]);
+    }
+    expect(RAW_SPECS.filter((s) => s.split === 'quad').map((s) => s.rawId)).toEqual(['mouth_expr__4pack__linework']);
   });
 
   it('全部輸出檔名符合 <part_id>__<variant_id>__<layer>（ANCHOR_01 例外）', () => {
@@ -127,7 +142,7 @@ describe('art-pipeline catalog（37 組原圖 → 50 張）', () => {
     expect(isValidOutputName('head_flat_face_fur_base')).toBe(false);
   });
 
-  it('eye_socket 中線切分為 eye_socket_L/R，4-pack 依左上→右上→左下→右下對應表情', () => {
+  it('eye_socket 中線切分為 eye_socket_L/R，mouth 4-pack 依左上→右上→左下→右下對應表情', () => {
     expect(RAW_SPECS.find((s) => s.rawId === 'eye_socket__big_round__linework')?.outputs).toEqual([
       'eye_socket_L__big_round__linework',
       'eye_socket_R__big_round__linework',
@@ -137,12 +152,6 @@ describe('art-pipeline catalog（37 組原圖 → 50 張）', () => {
       'mouth_expr__blep_tongue__linework',
       'mouth_expr__eat_open__linework',
       'mouth_expr__grumpy_frown__linework',
-    ]);
-    expect(RAW_SPECS.find((s) => s.rawId === 'eyelid_expr__4pack__linework')?.outputs).toEqual([
-      'eyelid_expr__happy_squint__linework',
-      'eyelid_expr__sleep_closed__linework',
-      'eyelid_expr__angry_brow__linework',
-      'eyelid_expr__sad_droopy__linework',
     ]);
   });
 
@@ -254,6 +263,80 @@ describe('背景模式 2：white_line（Color-to-Alpha ＋ 反預乘還原）', 
   });
   it('Despill 防護：反預乘後殘綠像素 = 0', () => {
     expect(computeStats(out).residualGreenPixels).toBe(0);
+  });
+});
+
+describe('B-02：white_line 孤立低 Alpha 雜訊清理（8 連通元件）', () => {
+  const N = 256;
+  const INK: [number, number, number] = [0x3a, 0x28, 0x1e];
+  const src = fill(N, N, [255, 255, 255]);
+  // 真實筆觸：實心暖深棕橫線 x 60..195、y 120..125，上下各 4 列遞減之抗鋸齒羽化（值 200→245，Alpha 逐步降低）。
+  for (let x = 60; x <= 195; x++) {
+    for (let y = 120; y <= 125; y++) setPx(src, x, y, INK);
+    [200, 220, 235, 245].forEach((v, k) => {
+      setPx(src, x, 119 - k, [v, v, v]);
+      setPx(src, x, 126 + k, [v, v, v]);
+    });
+  }
+  // 與橫線相連之實心直線 x 60..63、y 100..160（撐開筆觸核心框）。
+  for (let y = 100; y <= 160; y++) for (let x = 60; x <= 63; x++) setPx(src, x, y, INK);
+  // 核心框內、與主筆觸分離之獨立淡筆觸（Alpha < 48、30 px）：屬真實淡毛絲 → 保留。
+  for (let x = 100; x < 130; x++) setPx(src, x, 140, [238, 238, 238]);
+  // 畫布邊角掃描殘點（極低 Alpha）→ 清除。
+  setPx(src, 0, 1, [248, 248, 248]);
+  setPx(src, 1, 1, [247, 247, 247]);
+  setPx(src, 255, 250, [246, 246, 246]);
+  // 核心框內孤立微小殘點（< 24 px、低 Alpha）→ 清除。
+  setPx(src, 150, 135, [242, 242, 242]);
+  setPx(src, 151, 135, [244, 244, 244]);
+  // 核心框外、具一定長度之低 Alpha 背景殘紋（30 px）→ 清除。
+  for (let y = 200; y < 230; y++) setPx(src, 20, y, [240, 240, 240]);
+  const out = processWhiteLine(src);
+
+  it('清除畫布邊角、孤立殘點與核心框外殘紋；contentBBox 收緊至實質筆觸＋羽化', () => {
+    for (const [x, y] of [[0, 1], [1, 1], [255, 250], [150, 135], [151, 135], [20, 210]] as const) {
+      expect(px(out, x, y), `${x},${y}`).toEqual([0, 0, 0, 0]);
+    }
+    expect(contentBBox(out)).toEqual({ x: 60, y: 100, width: 136, height: 61 });
+  });
+  it('緊鄰真實筆觸之半透明羽化像素完整保留（Alpha 由內而外遞減、無硬邊截斷）', () => {
+    const alphas = [119, 118, 117, 116].map((y) => px(out, 128, y)[3]);
+    for (const a of alphas) {
+      expect(a).toBeGreaterThan(0);
+      expect(a).toBeLessThan(255);
+    }
+    for (let k = 1; k < alphas.length; k++) expect(alphas[k]).toBeLessThan(alphas[k - 1] ?? 0);
+    expect(alphas[alphas.length - 1]).toBeLessThan(LINE_NOISE_CORE_ALPHA); // 最外圈低於雜訊門檻仍保留
+    for (let k = 0; k < 4; k++) expect(px(out, 128, 126 + k)[3]).toBe(alphas[k]); // 上下羽化對稱保留
+  });
+  it('清理僅移除雜訊：保留像素之 RGBA 與未清理之 Color-to-Alpha 結果逐像素相同', () => {
+    const noClean = processWhiteLine(src, { cleanNoise: false });
+    let kept = 0, removed = 0;
+    for (let i = 0; i < out.data.length; i += 4) {
+      if ((out.data[i + 3] ?? 0) === 0) {
+        if ((noClean.data[i + 3] ?? 0) > 0) removed++;
+        continue;
+      }
+      kept++;
+      expect([out.data[i], out.data[i + 1], out.data[i + 2], out.data[i + 3]]).toEqual([
+        noClean.data[i], noClean.data[i + 1], noClean.data[i + 2], noClean.data[i + 3],
+      ]);
+    }
+    expect(removed).toBe(3 + 2 + 30);
+    expect(kept).toBe(computeStats(noClean).nonTransparentPixels - removed);
+  });
+  it('核心框內 ≥ 24 px 之獨立淡筆觸保留', () => {
+    for (const x of [100, 115, 129]) {
+      const a = px(out, x, 140)[3];
+      expect(a).toBeGreaterThan(0);
+      expect(a).toBeLessThan(LINE_NOISE_CORE_ALPHA);
+    }
+  });
+  it('removeIsolatedLowAlpha：回傳清除像素數；全為低 Alpha 之影像（無核心框）全部清除', () => {
+    const img = fill(8, 8, [0, 0, 0], 0);
+    for (let x = 0; x < 8; x++) setPx(img, x, 3, [10, 10, 10], 20);
+    expect(removeIsolatedLowAlpha(img, 48, 4)).toBe(8);
+    expect(computeStats(img).nonTransparentPixels).toBe(0);
   });
 });
 
@@ -428,7 +511,7 @@ describe('process／verify 端到端（合成測試夾具，含 .png/.jpg 相容
     expect(r.writtenOutputs.sort()).toEqual(
       ['ear_L__small_round__fur_base', 'ear_R__small_round__fur_base', 'head__flat_face__fur_base', 'head__flat_face__linework'].sort(),
     );
-    expect(r.missingRaw).toHaveLength(34);
+    expect(r.missingRaw).toHaveLength(37);
     for (const id of r.writtenOutputs) {
       const bytes = readFileSync(join(outDir, `${id}.png`));
       expect(readPngHeader(bytes)).toEqual({ width: 1024, height: 1024, bitDepth: 8, colorType: 6 });
@@ -623,7 +706,7 @@ describe('§1 錨點契約（targetAnchor）與方案一定位規則', () => {
     expect(targetAnchorFor('ear_R__small_round__linework')).toMatchObject({ name: 'ear_root_R', x: 684, y: 225 });
     expect(targetAnchorFor('eye_socket_L__big_round__linework')).toMatchObject({ name: 'eye_center_L', x: 418, y: 395 });
     expect(targetAnchorFor('eye_socket_R__big_round__linework')).toMatchObject({ name: 'eye_center_R', x: 606, y: 395 });
-    expect(targetAnchorFor('eyelid_expr__neutral__linework')).toMatchObject({ name: 'eye_center_mid', x: 512, y: 395, placement: 'aligned' });
+    expect(targetAnchorFor('eyelid_expr__neutral__linework')).toMatchObject({ name: 'eye_center_mid', x: 512, y: 395, placement: 'in_place' });
     expect(targetAnchorFor('mouth_expr__smile__linework')).toMatchObject({ name: 'nose_mouth_center', x: 512, y: 445, placement: 'aligned' });
     expect(targetAnchorFor('tail__short_bobtail__linework')).toMatchObject({ name: 'tail_root', x: 675, y: 765 });
     expect(targetAnchorFor('head__flat_face__mask_colorpoint')).toMatchObject({ name: 'neck', x: 512, y: 520 });
@@ -635,35 +718,48 @@ describe('§1 錨點契約（targetAnchor）與方案一定位規則', () => {
     }
     expect(targetAnchorFor('eye_iris__standard__base').mirror).toEqual({ name: 'eye_center_R', x: 606, y: 395 });
   });
-  it('定位規則：eyelid_expr 5 款 → eye_socket；mouth_expr 4 款 → (512, 445)；其餘無', () => {
+  it('定位規則：eyelid_expr 5 款 → eye_socket_fit（原生座標套合）；mouth_expr 4 款 → (512, 445)；其餘無', () => {
     const lids = ALL_OUTPUT_IDS.filter((id) => id.startsWith('eyelid_expr__'));
     const mouths = ALL_OUTPUT_IDS.filter((id) => id.startsWith('mouth_expr__'));
     expect(lids).toHaveLength(5);
     expect(mouths).toHaveLength(4);
-    for (const id of lids) expect(placementRuleFor(id)).toEqual({ rule: 'eye_socket' });
+    for (const id of lids) expect(placementRuleFor(id)).toEqual({ rule: 'eye_socket_fit' });
     for (const id of mouths) expect(placementRuleFor(id)).toEqual({ rule: 'anchor', anchor: 'nose_mouth_center', x: 512, y: 445 });
     expect(ALL_OUTPUT_IDS.filter((id) => placementRuleFor(id) !== null)).toHaveLength(9);
   });
 });
 
-describe('方案一端到端：5 款眼皮對齊 eye_socket、4 款嘴型對齊 (512, 445)', () => {
+describe('方案一端到端：5 款 1.0x 獨立單件眼皮套合 eye_socket、4 款嘴型對齊 (512, 445)', () => {
   const N = 1024;
   const rawDir = tempDir();
   const outDir = tempDir();
   const INK: [number, number, number] = [0x3a, 0x28, 0x1e];
-  // eye_socket：綠幕上左右兩顆眼白圓（中心 y=505，刻意偏離 §1 之 395 以驗證「對齊 eye_socket 實際座標」）。
+  // eye_socket：綠幕上左右兩顆眼白圓（原生特寫座標，中心 y≈505、x≈250/774，與實際母片一致）。
   const socket = fill(N, N, [0, 255, 0]);
   disc(socket, 250, 505, 150, () => [0xfb, 0xf9, 0xf5]);
   disc(socket, 774, 505, 150, () => [0xfb, 0xf9, 0xf5]);
-  // eyelid 4-pack：四象限內線稿位置各異（模擬原圖象限內位置不一致）。
-  const lid4 = fill(N, N, [255, 255, 255]);
-  const lidOffsets: [number, number][] = [[200, 230], [300, 280], [256, 200], [230, 330]];
-  lidOffsets.forEach(([lx, ly], q) => {
-    const qx = (q % 2) * 512, qy = Math.floor(q / 2) * 512;
-    for (let x = -120; x <= 120; x++) for (let t = 0; t < 6; t++) setPx(lid4, qx + lx + x, qy + ly + t + Math.round(Math.abs(x) / 8), INK);
-  });
-  const neutral = fill(N, N, [255, 255, 255]);
-  for (let x = 300; x <= 720; x++) for (let t = 0; t < 5; t++) setPx(neutral, x, 640 + t, INK);
+  /** 依 eye_socket 1.0x 尺度繪製雙眼眼皮弧線（每眼橫跨 cx±halfW）。 */
+  const lid = (yBase: number, amp: number, halfW = 150, centers: [number, number] = [250, 774]): Img => {
+    const img = fill(N, N, [255, 255, 255]);
+    for (const cx of centers) {
+      for (let x = cx - halfW; x <= cx + halfW; x++) {
+        const t = (x - cx) / halfW;
+        const y = Math.round(yBase + amp * t * t);
+        for (let k = 0; k < 6; k++) setPx(img, x, y + k, INK);
+      }
+    }
+    return img;
+  };
+  const LIDS: Record<string, Img> = {
+    happy_squint: lid(500, 30),
+    sleep_closed: lid(520, -25),
+    angry_brow: lid(380, 40),
+    sad_droopy: lid(400, -35),
+  };
+  for (const [v, img] of Object.entries(LIDS)) writeFileSync(join(rawDir, `eyelid_expr__${v}__linework.png`), encodePng(img));
+  // neutral 以 2048×2048 JPEG 供給（且副檔名誤存 .png）→ 同時驗證 Magic Bytes 與降採樣。
+  const neutral2k = resampleUp2x(lid(365, 20));
+  writeFileSync(join(rawDir, 'eyelid_expr__neutral__linework.png'), jpeg.encode({ data: Buffer.from(neutral2k.data), width: 2048, height: 2048 }, 95).data);
   const mouth4 = fill(N, N, [255, 255, 255]);
   const mouthOffsets: [number, number][] = [[256, 300], [200, 250], [320, 260], [256, 380]];
   mouthOffsets.forEach(([mx, my], q) => {
@@ -672,33 +768,51 @@ describe('方案一端到端：5 款眼皮對齊 eye_socket、4 款嘴型對齊 
     disc(mouth4, qx + mx, qy + my + 30, 18, () => [0xe6, 0x7b, 0x7b]);
   });
   writeFileSync(join(rawDir, 'eye_socket__big_round__linework.png'), encodePng(socket));
-  writeFileSync(join(rawDir, 'eyelid_expr__4pack__linework.png'), encodePng(lid4));
-  // neutral 以 2048×2048 JPEG 供給（且副檔名誤存 .png）→ 同時驗證 Magic Bytes 與降採樣。
-  const neutral2k = resampleUp2x(neutral);
-  writeFileSync(join(rawDir, 'eyelid_expr__neutral__linework.png'), jpeg.encode({ data: Buffer.from(neutral2k.data), width: 2048, height: 2048 }, 95).data);
   writeFileSync(join(rawDir, 'mouth_expr__4pack__linework.png'), encodePng(mouth4));
 
   const r = processAssets({ rawDir, outDir, allowPartial: true });
   const m = readManifest(outDir);
   const box = (id: string) => contentBBox(decodeImage(readFileSync(join(outDir, `${id}.png`))));
   const center = (id: string) => bboxCenter(box(id) ?? { x: 0, y: 0, width: 0, height: 0 });
-  const socketBoxes = EYE_SOCKET_OUTPUT_IDS.map((id) => box(id) ?? { x: 0, y: 0, width: 0, height: 0 });
-  const socketCenter = bboxCenter(unionBBox(socketBoxes[0] ?? { x: 0, y: 0, width: 0, height: 0 }, socketBoxes[1] ?? { x: 0, y: 0, width: 0, height: 0 }));
+  const LID_IDS = ALL_OUTPUT_IDS.filter((id) => id.startsWith('eyelid_expr__'));
+  /** 竄改測試：重寫 PNG 並同步 manifest 之 SHA／contentBBox，使僅剩定位／套合錯誤可被偵測。 */
+  const rewrite = (dir: string, j: { assets: { id: string; sha256: string; contentBBox: unknown }[] }, id: string, img: Img) => {
+    const bytes = encodePng(img);
+    writeFileSync(join(dir, `${id}.png`), bytes);
+    const a = j.assets.find((x) => x.id === id);
+    if (!a) throw new Error(id);
+    a.sha256 = createHash('sha256').update(bytes).digest('hex');
+    a.contentBBox = contentBBox(img);
+  };
 
-  it('產出 2 + 5 + 4 = 11 張且品質檢核通過', () => {
+  it('5 筆獨立原圖 → 5 張眼皮（1:1，無四宮格），合計 2 + 5 + 4 = 11 張且檢核通過', () => {
     expect(r.issues).toEqual([]);
     expect(r.writtenOutputs).toHaveLength(11);
-    expect(socketCenter).toEqual({ x: 512.5, y: 505.5 }); // 圓盤像素 x 100..924、y 355..655 之邊界中心
-  });
-  it('eyelid_expr 全部 5 款中心與 eye_socket 聯集中心一致（≤ 1px），切換無跳動', () => {
-    const lids = ALL_OUTPUT_IDS.filter((id) => id.startsWith('eyelid_expr__'));
-    for (const id of lids) {
-      const c = center(id);
-      expect(Math.abs(c.x - socketCenter.x), id).toBeLessThanOrEqual(PLACEMENT_TOLERANCE_PX);
-      expect(Math.abs(c.y - socketCenter.y), id).toBeLessThanOrEqual(PLACEMENT_TOLERANCE_PX);
+    for (const id of LID_IDS) {
       const a = m?.assets.find((x) => x.id === id);
-      expect(a?.placement.rule).toBe('eye_socket');
-      expect(a?.placement.reference).toEqual(socketCenter);
+      expect(a?.source).toMatchObject({ rawId: id, split: 'none', index: 0 });
+    }
+  });
+  it('眼皮維持 eye_socket 原生座標（不平移）：placement 為 eye_socket_fit、offset (0, 0)、像素與原圖同位', () => {
+    for (const [v, src] of Object.entries(LIDS)) {
+      const id = `eyelid_expr__${v}__linework`;
+      expect(m?.assets.find((x) => x.id === id)?.placement).toEqual({ rule: 'eye_socket_fit', reference: null, offset: { dx: 0, dy: 0 } });
+      expect(box(id)).toEqual(contentBBox(processWhiteLine(src)));
+    }
+  });
+  it('5 款眼皮與 eye_socket_L/R 1.0x 同尺度套合：寬度比≈1、水平中心一致、垂直中心落於眼眶內', () => {
+    const empty = { x: 0, y: 0, width: 1, height: 1 };
+    const sb = EYE_SOCKET_OUTPUT_IDS.map((id) => box(id) ?? empty);
+    const s = unionBBox(sb[0] ?? empty, sb[1] ?? empty);
+    expect(s).toEqual({ x: 100, y: 355, width: 825, height: 301 });
+    for (const id of LID_IDS) {
+      const b = box(id) ?? { x: 0, y: 0, width: 0, height: 0 };
+      const c = bboxCenter(b);
+      expect(b.width / s.width, id).toBeGreaterThan(0.98);
+      expect(b.width / s.width, id).toBeLessThan(1.02);
+      expect(Math.abs(c.x - bboxCenter(s).x), id).toBeLessThanOrEqual(2);
+      expect(c.y, id).toBeGreaterThanOrEqual(s.y);
+      expect(c.y, id).toBeLessThanOrEqual(s.y + s.height);
     }
   });
   it('mouth_expr 4 款中心皆對齊 §1 (512, 445)（≤ 1px）', () => {
@@ -732,31 +846,44 @@ describe('方案一端到端：5 款眼皮對齊 eye_socket、4 款嘴型對齊 
     expect(v.errors.some((e) => e.includes('contentBBox'))).toBe(true);
     expect(v.errors.some((e) => e.includes('targetAnchor'))).toBe(true);
   });
-  it('verify：眼皮／嘴型偏離定位目標 > 1px → 偵測（即使 SHA／contentBBox 已同步更新）', () => {
+  it('verify：眼皮水平偏移 30px／嘴型偏移 6px → 偵測（即使 SHA／contentBBox 已同步更新）', () => {
     const bad = tempDir();
     processAssets({ rawDir, outDir: bad, allowPartial: true });
     const p = join(bad, MANIFEST_FILE);
     const j = JSON.parse(readFileSync(p, 'utf8'));
-    for (const id of ['eyelid_expr__happy_squint__linework', 'mouth_expr__smile__linework']) {
-      const moved = translateImage(decodeImage(readFileSync(join(bad, `${id}.png`))), 0, 6);
-      const bytes = encodePng(moved);
-      writeFileSync(join(bad, `${id}.png`), bytes);
-      const a = j.assets.find((x: { id: string }) => x.id === id);
-      a.sha256 = createHash('sha256').update(bytes).digest('hex');
-      a.contentBBox = contentBBox(moved);
-    }
+    const load = (id: string) => decodeImage(readFileSync(join(bad, `${id}.png`)));
+    rewrite(bad, j, 'eyelid_expr__happy_squint__linework', translateImage(load('eyelid_expr__happy_squint__linework'), 30, 0));
+    rewrite(bad, j, 'mouth_expr__smile__linework', translateImage(load('mouth_expr__smile__linework'), 0, 6));
     writeFileSync(p, JSON.stringify(j));
     const v = verifyAssets(bad, { allowPartial: true });
-    expect(v.errors.filter((e) => e.includes('方案一定位偏差'))).toHaveLength(2);
+    expect(v.errors.filter((e) => e.includes('水平中心差'))).toHaveLength(1);
+    expect(v.errors.filter((e) => e.includes('方案一定位偏差'))).toHaveLength(1);
   });
-  it('--only eyelid_expr：以已入庫 eye_socket 為參考；--only eye_socket 連帶重跑 eyelid_expr', () => {
+  it('非 1.0x 尺度眼皮（舊 4-pack 約 0.41x 縮小格）→ process 與 verify 皆判定不合格', () => {
+    const d = tempDir();
+    const out = tempDir();
+    writeFileSync(join(d, 'eye_socket__big_round__linework.png'), encodePng(socket));
+    writeFileSync(join(d, 'eyelid_expr__happy_squint__linework.png'), encodePng(lid(500, 12, 60, [403, 621])));
+    const rr = processAssets({ rawDir: d, outDir: out, allowPartial: true });
+    expect(rr.ok).toBe(false);
+    expect(rr.issues.some((e) => e.includes('1.0x 同尺度'))).toBe(true);
+    expect(verifyAssets(out, { allowPartial: true }).errors.some((e) => e.includes('1.0x 同尺度'))).toBe(true);
+  });
+  it('缺 eye_socket 時無法驗證眼皮套合 → 列為問題（不寫入假定位）', () => {
+    const d = tempDir();
+    writeFileSync(join(d, 'eyelid_expr__happy_squint__linework.png'), encodePng(LIDS.happy_squint ?? fill(N, N, [255, 255, 255])));
+    const rr = processAssets({ rawDir: d, outDir: tempDir(), allowPartial: true });
+    expect(rr.ok).toBe(false);
+    expect(rr.issues.some((e) => e.includes('無法驗證眼皮套合'))).toBe(true);
+  });
+  it('--only eyelid_expr：5 張獨立重跑，位元組與首次完全相同（不依賴 eye_socket）', () => {
+    const before = LID_IDS.map((id) => readFileSync(join(outDir, `${id}.png`)));
     const r1 = processAssets({ rawDir, outDir, only: ['eyelid_expr'] });
-    expect(r1.writtenOutputs).toHaveLength(5);
-    const r2 = processAssets({ rawDir, outDir, only: ['eye_socket'] });
-    expect(r2.processedRaw).toEqual(['eye_socket__big_round__linework', 'eyelid_expr__4pack__linework', 'eyelid_expr__neutral__linework']);
+    expect(r1.processedRaw).toEqual(LID_IDS);
+    LID_IDS.forEach((id, i) => expect(readFileSync(join(outDir, `${id}.png`)).equals(before[i] ?? Buffer.alloc(0))).toBe(true));
     expect(verifyAssets(outDir, { allowPartial: true, expectCount: 11 }).ok).toBe(true);
   });
-  it('4 色檢核圖含 5 款 eyelid×eye_socket 定位格與 4 款 mouth 疊色格；粉紅舌頭於疊色後仍保留色相', () => {
+  it('4 色檢核圖含 5 款 eyelid×eye_socket 格與 4 款 mouth 疊色格；粉紅舌頭於疊色後仍保留色相', () => {
     for (const preset of PREVIEW_PRESETS) {
       const names = composePresetCells(outDir, preset).cells.map((c) => c.name);
       expect(names.filter((n) => n.startsWith('eyelid_') && n.endsWith('@eye_socket'))).toHaveLength(5);
@@ -771,11 +898,6 @@ describe('方案一端到端：5 款眼皮對齊 eye_socket、4 款嘴型對齊 
     expect(a0).toBeGreaterThan(0);
     expect(r0).toBeGreaterThan(g0);
     expect(r0).toBeGreaterThan(b0);
-  });
-  it('缺 eye_socket 時無法定位 eyelid_expr → 拋錯', () => {
-    const d = tempDir();
-    writeFileSync(join(d, 'eyelid_expr__4pack__linework.png'), encodePng(lid4));
-    expect(() => processAssets({ rawDir: d, outDir: tempDir(), allowPartial: true })).toThrow(/eye_socket/);
   });
   it('非正方形原圖 → 拋錯並指明原圖 ID', () => {
     const d = tempDir();
@@ -855,7 +977,7 @@ describe('Repo 入庫資產清冊驗證（assets/cats/exotic_flat_face）', () =
   it('manifest.json 存在', () => {
     expect(manifest).not.toBeNull();
   });
-  it('依 manifest 完整度執行驗證（階段 1：既有 21 組 → 31 張；階段 2：嚴格 50 張）', () => {
+  it('依 manifest 完整度執行驗證（階段 1C：既有 20 組 → 27 張；階段 2：嚴格 50 張）', () => {
     if (!manifest) return;
     const existing = RAW_SPECS.filter((s) => s.group === 'existing').flatMap((s) => s.outputs);
     for (const id of existing) expect(manifest.assets.map((a) => a.id)).toContain(id);
@@ -863,21 +985,38 @@ describe('Repo 入庫資產清冊驗證（assets/cats/exotic_flat_face）', () =
     expect(r.errors).toEqual([]);
     expect(r.ok).toBe(true);
     if (manifest.complete) expect(r.checkedAssets).toBe(50);
-    else expect(r.checkedAssets).toBeGreaterThanOrEqual(31);
+    else expect(r.checkedAssets).toBeGreaterThanOrEqual(27);
     expect(manifest.alignment.find((a) => a.part === 'head')?.status).toBe('pass');
   });
-  it('每筆條目含 contentBBox 與 targetAnchor；eyelid_expr／mouth_expr 已依方案一定位', () => {
+  it('每筆條目含 contentBBox 與 targetAnchor；mouth_expr 已依方案一定位；eyelid 僅來自獨立單件原圖', () => {
     if (!manifest) return;
     for (const a of manifest.assets) {
       expect(a.contentBBox, a.id).not.toBeNull();
       expect(a.targetAnchor, a.id).toEqual(targetAnchorFor(a.id));
     }
-    const lids = manifest.assets.filter((a) => a.id.startsWith('eyelid_expr__'));
     const mouths = manifest.assets.filter((a) => a.id.startsWith('mouth_expr__'));
-    expect(lids.length).toBeGreaterThanOrEqual(4);
     expect(mouths).toHaveLength(4);
-    for (const a of lids) expect(a.placement.rule).toBe('eye_socket');
     for (const a of mouths) expect(a.placement).toMatchObject({ rule: 'anchor', reference: { x: 512, y: 445 } });
+    for (const a of manifest.assets.filter((x) => x.id.startsWith('eyelid_expr__'))) {
+      expect(a.source.rawId).toBe(a.id);
+      expect(a.placement.rule).toBe('eye_socket_fit');
+    }
+    if (!manifest.complete) {
+      for (const v of ['neutral', 'happy_squint', 'sleep_closed', 'angry_brow', 'sad_droopy']) {
+        const id = `eyelid_expr__${v}__linework`;
+        expect(manifest.assets.some((a) => a.id === id) || manifest.missingOutputs.includes(id), id).toBe(true);
+      }
+    }
+  });
+  it('B-02：head／whiskers 線稿 contentBBox 不再被畫布邊角雜訊撐至 x=0／y=1', () => {
+    if (!manifest) return;
+    for (const id of ['head__flat_face__linework', 'whiskers__standard__linework']) {
+      const b = manifest.assets.find((a) => a.id === id)?.contentBBox;
+      expect(b, id).toBeTruthy();
+      expect(b?.x ?? 0, id).toBeGreaterThan(16);
+      expect(b?.y ?? 0, id).toBeGreaterThan(16);
+      expect((b?.x ?? 0) + (b?.width ?? 0), id).toBeLessThan(1024 - 16);
+    }
   });
   it('目錄內僅有 manifest.json 與清冊內 PNG', () => {
     if (!manifest) return;

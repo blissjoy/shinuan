@@ -11,7 +11,11 @@
     "furLumaMin": 148,
     "furLumaMax": 240,
     "alignmentMaxError": 0.01,
-    "placementTolerancePx": 1
+    "placementTolerancePx": 1,
+    "eyelidFitScaleMin": 0.8,
+    "eyelidFitScaleMax": 1.25,
+    "lineNoiseCoreAlpha": 48,
+    "lineNoiseMinPixels": 24
   },
   "anchors": {
     "pelvis": {
@@ -48,16 +52,20 @@
     }
   },
   "catalog": {
-    "rawSpecs": 37,
+    "rawSpecs": 40,
     "outputs": 50
   },
   "complete": false,
-  "presentOutputs": 31,
+  "presentOutputs": 27,
   "missingOutputs": [
     "ear_L__small_round__linework",
     "ear_R__small_round__linework",
     "eye_iris__standard__pupil_highlight",
     "eyelid_expr__neutral__linework",
+    "eyelid_expr__happy_squint__linework",
+    "eyelid_expr__sleep_closed__linework",
+    "eyelid_expr__angry_brow__linework",
+    "eyelid_expr__sad_droopy__linework",
     "nose__standard__linework",
     "body_torso__chubby__linework",
     "arm_L__standard__linework",
@@ -202,8 +210,8 @@
     {
       "id": "head__flat_face__linework",
       "file": "head__flat_face__linework.png",
-      "sha256": "0e3ac3a0e2fa8d1b96526c53380a137c8ce5d1fd8c265fa5e4cc95c8beac4e28",
-      "bytes": 221355,
+      "sha256": "e5db05f6ccb67b3421ac1ca59248a3cbeaf7416109d05d43703ab819ac549138",
+      "bytes": 219730,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -212,10 +220,10 @@
       "variant": "flat_face",
       "layer": "linework",
       "contentBBox": {
-        "x": 0,
-        "y": 1,
-        "width": 961,
-        "height": 889
+        "x": 65,
+        "y": 123,
+        "width": 896,
+        "height": 767
       },
       "targetAnchor": {
         "name": "neck",
@@ -248,7 +256,7 @@
       "stats": {
         "width": 1024,
         "height": 1024,
-        "nonTransparentPixels": 57095,
+        "nonTransparentPixels": 56846,
         "cornerAlpha": [
           0,
           0,
@@ -949,266 +957,6 @@
       }
     },
     {
-      "id": "eyelid_expr__happy_squint__linework",
-      "file": "eyelid_expr__happy_squint__linework.png",
-      "sha256": "559eb688d906797b340101d0d7470a03b68c60fb0e7ba5d3b0e1bd336b453523",
-      "bytes": 26376,
-      "width": 1024,
-      "height": 1024,
-      "bitDepth": 8,
-      "colorType": 6,
-      "part": "eyelid_expr",
-      "variant": "happy_squint",
-      "layer": "linework",
-      "contentBBox": {
-        "x": 343,
-        "y": 464,
-        "width": 338,
-        "height": 83
-      },
-      "targetAnchor": {
-        "name": "eye_center_mid",
-        "x": 512,
-        "y": 395,
-        "basis": "section1_midpoint",
-        "placement": "aligned"
-      },
-      "placement": {
-        "rule": "eye_socket",
-        "reference": {
-          "x": 511.5,
-          "y": 505
-        },
-        "offset": {
-          "dx": 0,
-          "dy": -4
-        }
-      },
-      "source": {
-        "rawId": "eyelid_expr__4pack__linework",
-        "rawFile": "eyelid_expr__4pack__linework.jpg",
-        "rawSha256": "ec454169262d02276f93c2ff3262467429ac6f5e38bd7943e5ab1255939d8120",
-        "rawFormat": "jpeg",
-        "rawWidth": 1024,
-        "rawHeight": 1024,
-        "resampled": false,
-        "group": "existing",
-        "mode": "white_line",
-        "split": "quad",
-        "index": 0
-      },
-      "stats": {
-        "width": 1024,
-        "height": 1024,
-        "nonTransparentPixels": 7422,
-        "cornerAlpha": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "maxChromaFg": 250,
-        "minLumaFg": 0,
-        "maxLumaFg": 222,
-        "residualGreenPixels": 0
-      }
-    },
-    {
-      "id": "eyelid_expr__sleep_closed__linework",
-      "file": "eyelid_expr__sleep_closed__linework.png",
-      "sha256": "5592b57b0255dc0af9ba37095d6dff4e90afefd0fdcfcb40d96db70875d9a79f",
-      "bytes": 25783,
-      "width": 1024,
-      "height": 1024,
-      "bitDepth": 8,
-      "colorType": 6,
-      "part": "eyelid_expr",
-      "variant": "sleep_closed",
-      "layer": "linework",
-      "contentBBox": {
-        "x": 344,
-        "y": 463,
-        "width": 335,
-        "height": 84
-      },
-      "targetAnchor": {
-        "name": "eye_center_mid",
-        "x": 512,
-        "y": 395,
-        "basis": "section1_midpoint",
-        "placement": "aligned"
-      },
-      "placement": {
-        "rule": "eye_socket",
-        "reference": {
-          "x": 511.5,
-          "y": 505
-        },
-        "offset": {
-          "dx": -2,
-          "dy": -11
-        }
-      },
-      "source": {
-        "rawId": "eyelid_expr__4pack__linework",
-        "rawFile": "eyelid_expr__4pack__linework.jpg",
-        "rawSha256": "ec454169262d02276f93c2ff3262467429ac6f5e38bd7943e5ab1255939d8120",
-        "rawFormat": "jpeg",
-        "rawWidth": 1024,
-        "rawHeight": 1024,
-        "resampled": false,
-        "group": "existing",
-        "mode": "white_line",
-        "split": "quad",
-        "index": 1
-      },
-      "stats": {
-        "width": 1024,
-        "height": 1024,
-        "nonTransparentPixels": 7339,
-        "cornerAlpha": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "maxChromaFg": 250,
-        "minLumaFg": 0,
-        "maxLumaFg": 222,
-        "residualGreenPixels": 0
-      }
-    },
-    {
-      "id": "eyelid_expr__angry_brow__linework",
-      "file": "eyelid_expr__angry_brow__linework.png",
-      "sha256": "450114d98c417b27def7a5176e79d4e8e7907cfc928dd8796885bc511734e255",
-      "bytes": 44782,
-      "width": 1024,
-      "height": 1024,
-      "bitDepth": 8,
-      "colorType": 6,
-      "part": "eyelid_expr",
-      "variant": "angry_brow",
-      "layer": "linework",
-      "contentBBox": {
-        "x": 312,
-        "y": 432,
-        "width": 400,
-        "height": 147
-      },
-      "targetAnchor": {
-        "name": "eye_center_mid",
-        "x": 512,
-        "y": 395,
-        "basis": "section1_midpoint",
-        "placement": "aligned"
-      },
-      "placement": {
-        "rule": "eye_socket",
-        "reference": {
-          "x": 511.5,
-          "y": 505
-        },
-        "offset": {
-          "dx": 0,
-          "dy": 7
-        }
-      },
-      "source": {
-        "rawId": "eyelid_expr__4pack__linework",
-        "rawFile": "eyelid_expr__4pack__linework.jpg",
-        "rawSha256": "ec454169262d02276f93c2ff3262467429ac6f5e38bd7943e5ab1255939d8120",
-        "rawFormat": "jpeg",
-        "rawWidth": 1024,
-        "rawHeight": 1024,
-        "resampled": false,
-        "group": "existing",
-        "mode": "white_line",
-        "split": "quad",
-        "index": 2
-      },
-      "stats": {
-        "width": 1024,
-        "height": 1024,
-        "nonTransparentPixels": 12967,
-        "cornerAlpha": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "maxChromaFg": 250,
-        "minLumaFg": 0,
-        "maxLumaFg": 222,
-        "residualGreenPixels": 0
-      }
-    },
-    {
-      "id": "eyelid_expr__sad_droopy__linework",
-      "file": "eyelid_expr__sad_droopy__linework.png",
-      "sha256": "37970c97fec1f77492fb3d785bdc1fd62cf8c36b3c5747d0afb70d9ebfdda511",
-      "bytes": 53856,
-      "width": 1024,
-      "height": 1024,
-      "bitDepth": 8,
-      "colorType": 6,
-      "part": "eyelid_expr",
-      "variant": "sad_droopy",
-      "layer": "linework",
-      "contentBBox": {
-        "x": 322,
-        "y": 410,
-        "width": 380,
-        "height": 190
-      },
-      "targetAnchor": {
-        "name": "eye_center_mid",
-        "x": 512,
-        "y": 395,
-        "basis": "section1_midpoint",
-        "placement": "aligned"
-      },
-      "placement": {
-        "rule": "eye_socket",
-        "reference": {
-          "x": 511.5,
-          "y": 505
-        },
-        "offset": {
-          "dx": 0,
-          "dy": 18
-        }
-      },
-      "source": {
-        "rawId": "eyelid_expr__4pack__linework",
-        "rawFile": "eyelid_expr__4pack__linework.jpg",
-        "rawSha256": "ec454169262d02276f93c2ff3262467429ac6f5e38bd7943e5ab1255939d8120",
-        "rawFormat": "jpeg",
-        "rawWidth": 1024,
-        "rawHeight": 1024,
-        "resampled": false,
-        "group": "existing",
-        "mode": "white_line",
-        "split": "quad",
-        "index": 3
-      },
-      "stats": {
-        "width": 1024,
-        "height": 1024,
-        "nonTransparentPixels": 15614,
-        "cornerAlpha": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "maxChromaFg": 250,
-        "minLumaFg": 0,
-        "maxLumaFg": 222,
-        "residualGreenPixels": 0
-      }
-    },
-    {
       "id": "nose__standard__base",
       "file": "nose__standard__base.png",
       "sha256": "8c94eaf73789fea3f8ef7aa02587d75b6a2c1cd9ebfcdeff9ec23b7e83885799",
@@ -1273,8 +1021,8 @@
     {
       "id": "mouth_expr__smile__linework",
       "file": "mouth_expr__smile__linework.png",
-      "sha256": "d7d991350292ee48a12d1624ed95ea8ff1e5dd3a6f98241cd28d0a7031c9f858",
-      "bytes": 31186,
+      "sha256": "3114a1c68464856c148e8aed2905794928259dfd6b45d65e20b5074f039f1b0f",
+      "bytes": 31129,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -1322,7 +1070,7 @@
       "stats": {
         "width": 1024,
         "height": 1024,
-        "nonTransparentPixels": 8418,
+        "nonTransparentPixels": 8414,
         "cornerAlpha": [
           0,
           0,
@@ -1338,8 +1086,8 @@
     {
       "id": "mouth_expr__blep_tongue__linework",
       "file": "mouth_expr__blep_tongue__linework.png",
-      "sha256": "f1e560b66eaee6205d6504cb112e0b4a48e7dfef16e79f3feb12724f3a629891",
-      "bytes": 41955,
+      "sha256": "2d37243219a7f91d3750a5d57860638baa5228037a710c62ac9786bd62373579",
+      "bytes": 41835,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -1348,10 +1096,10 @@
       "variant": "blep_tongue",
       "layer": "linework",
       "contentBBox": {
-        "x": 366,
-        "y": 371,
-        "width": 293,
-        "height": 148
+        "x": 367,
+        "y": 372,
+        "width": 291,
+        "height": 146
       },
       "targetAnchor": {
         "name": "nose_mouth_center",
@@ -1367,8 +1115,8 @@
           "y": 445
         },
         "offset": {
-          "dx": 2,
-          "dy": -71
+          "dx": 1,
+          "dy": -70
         }
       },
       "source": {
@@ -1387,7 +1135,7 @@
       "stats": {
         "width": 1024,
         "height": 1024,
-        "nonTransparentPixels": 14788,
+        "nonTransparentPixels": 14761,
         "cornerAlpha": [
           0,
           0,
@@ -1403,8 +1151,8 @@
     {
       "id": "mouth_expr__eat_open__linework",
       "file": "mouth_expr__eat_open__linework.png",
-      "sha256": "f33618092d9c132908a0982818670922d7edd1b95f5944d9972972b08991e9fd",
-      "bytes": 46676,
+      "sha256": "5e3f21a12b3a33740c79d5d09e3553577eb6fa0e630e1df044a7ce0fdd827e2e",
+      "bytes": 46621,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -1452,7 +1200,7 @@
       "stats": {
         "width": 1024,
         "height": 1024,
-        "nonTransparentPixels": 20333,
+        "nonTransparentPixels": 20327,
         "cornerAlpha": [
           0,
           0,
@@ -1468,8 +1216,8 @@
     {
       "id": "mouth_expr__grumpy_frown__linework",
       "file": "mouth_expr__grumpy_frown__linework.png",
-      "sha256": "e0481d41b7953030b0493ab5879d325ac18d3fa25eed8de757bba17b67fefddb",
-      "bytes": 35704,
+      "sha256": "738ce68203694fb5af3175bf28076aa563f4065d867993430bb666cf9bb77ee8",
+      "bytes": 35616,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -1517,7 +1265,7 @@
       "stats": {
         "width": 1024,
         "height": 1024,
-        "nonTransparentPixels": 10008,
+        "nonTransparentPixels": 9990,
         "cornerAlpha": [
           0,
           0,
@@ -1533,8 +1281,8 @@
     {
       "id": "whiskers__standard__linework",
       "file": "whiskers__standard__linework.png",
-      "sha256": "7e945210bc4154b1d6e430fd49aa00d4d3e61c91d599443fda4629ce0545381d",
-      "bytes": 80322,
+      "sha256": "eefdaf8d0997afb256f0a77762cab1d6a36aca55fbe98ba2ebff8e0bdbf1146f",
+      "bytes": 79900,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -1543,10 +1291,10 @@
       "variant": "standard",
       "layer": "linework",
       "contentBBox": {
-        "x": 0,
-        "y": 1,
-        "width": 988,
-        "height": 829
+        "x": 36,
+        "y": 85,
+        "width": 952,
+        "height": 745
       },
       "targetAnchor": {
         "name": "nose_mouth_center",
@@ -1579,7 +1327,7 @@
       "stats": {
         "width": 1024,
         "height": 1024,
-        "nonTransparentPixels": 18216,
+        "nonTransparentPixels": 18138,
         "cornerAlpha": [
           0,
           0,

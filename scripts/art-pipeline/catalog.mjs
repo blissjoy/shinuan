@@ -1,7 +1,8 @@
 // SHINUAN-B1-01｜Phase B 測試貓（exotic flat_face）原圖規格清冊。
 //
-// 依 task-package §3.1 與 PHASE-B-2D-ART-PIPELINE-SPEC §5.4～§5.5／§6：
-//   - 37 組原圖（既有 21 ＋ 選項 A 必備 8 ＋ 選配 8）→ 50 張入庫透明 PNG。
+// 依 task-package §3.1、PHASE-B-2D-ART-PIPELINE-SPEC §5.4～§5.5／§6 與 PO 決議第 10 條：
+//   - 40 組原圖（既有 20 ＋ 選項 A 必備 12 ＋ 選配 8）→ 50 張入庫透明 PNG。
+//   - eyelid_expr 5 款皆為 1.0x 獨立單件原圖（已廢止 4-pack 四宮格來源）；mouth_expr 維持 4-pack。
 //   - mode：背景三分法對應之去背模式（white_fur／white_line／green_key／black_mask）。
 //   - split：none（1→1）／pair（中線切左右 → `<part>_L`／`<part>_R`）／quad（2×2 象限切 4 款表情）。
 //
@@ -82,9 +83,9 @@ function quad(rawId, group, variants) {
   });
 }
 
-/** 全部 37 組原圖規格（順序固定，manifest 依此排序）。 */
+/** 全部 40 組原圖規格（順序固定，manifest 依此排序）。 */
 export const RAW_SPECS = Object.freeze([
-  // ---- 既有 21 組 → 31 張 ----
+  // ---- 既有 20 組 → 27 張 ----
   single('ANCHOR_01_master_grayscale_cat', 'existing', 'white_fur'),
   single('head__flat_face__fur_base', 'existing', 'white_fur'),
   single('head__flat_face__linework', 'existing', 'white_line'),
@@ -97,7 +98,7 @@ export const RAW_SPECS = Object.freeze([
   pair('ear_pair__small_round__fur_base', 'existing', 'white_fur'),
   pair('eye_socket__big_round__linework', 'existing', 'green_key'),
   single('eye_iris__standard__base', 'existing', 'white_fur'),
-  quad('eyelid_expr__4pack__linework', 'existing', ['happy_squint', 'sleep_closed', 'angry_brow', 'sad_droopy']),
+  // eyelid_expr 4-pack 已依 PO 決議第 10 條（選項 c）廢止，改由 #87 #17～#20 補 1.0x 獨立單件（見下方必備組）。
   single('nose__standard__base', 'existing', 'white_fur'),
   quad('mouth_expr__4pack__linework', 'existing', ['smile', 'blep_tongue', 'eat_open', 'grumpy_frown']),
   single('whiskers__standard__linework', 'existing', 'white_line'),
@@ -106,10 +107,14 @@ export const RAW_SPECS = Object.freeze([
   single('paw_pad__standard__base', 'existing', 'white_fur'),
   pair('leg_pair__standard__fur_base', 'existing', 'white_fur'),
   single('tail__short_bobtail__fur_base', 'existing', 'white_fur'),
-  // ---- 選項 A 必備 8 組 → 11 張（#87 補圖） ----
+  // ---- 選項 A 必備 12 組 → 15 張（#87 補圖；含 PO 決議第 10 條追加 #17～#20 眼皮單件） ----
   pair('ear_pair__small_round__linework', 'required_a', 'white_line'),
   single('eye_iris__standard__pupil_highlight', 'required_a', 'green_key'),
   single('eyelid_expr__neutral__linework', 'required_a', 'white_line'),
+  single('eyelid_expr__happy_squint__linework', 'required_a', 'white_line'),
+  single('eyelid_expr__sleep_closed__linework', 'required_a', 'white_line'),
+  single('eyelid_expr__angry_brow__linework', 'required_a', 'white_line'),
+  single('eyelid_expr__sad_droopy__linework', 'required_a', 'white_line'),
   single('nose__standard__linework', 'required_a', 'white_line'),
   single('body_torso__chubby__linework', 'required_a', 'white_line'),
   pair('arm_pair__standard__linework', 'required_a', 'white_line'),
@@ -213,7 +218,8 @@ export const SECTION1_ANCHORS = Object.freeze({
  *   - basis `section1_midpoint`：§1 左右眼眶中心之中點（eyelid_expr 為雙眼成對線稿）；
  *   - basis `section1_parent_bone`：§1 未列之零件，取 §4.1 骨架樹中最近且具 §1 座標之祖先骨（pelvis）。
  *   - placement `in_place`：維持原圖畫布位置；`closeup`：高解析特寫件（不縮小，畫布中心為件內樞軸）；
- *     `aligned`：管線已依方案一平移定位（eyelid_expr → eye_socket；mouth_expr → §1 (512, 445)）。
+ *     `aligned`：管線已依方案一平移定位（mouth_expr → §1 (512, 445)）。
+ *     eyelid_expr 為鎖定 eye_socket 繪製之 1.0x 單件，維持原生座標（`in_place`），由 verify 檢核套合。
  * @type {Readonly<Record<string, readonly [AnchorName, AnchorBasis, AnchorPlacement, AnchorName?]>>}
  */
 const PART_ANCHOR_TABLE = Object.freeze({
@@ -224,7 +230,7 @@ const PART_ANCHOR_TABLE = Object.freeze({
   eye_socket_L: ['eye_center_L', 'section1', 'in_place'],
   eye_socket_R: ['eye_center_R', 'section1', 'in_place'],
   eye_iris: ['eye_center_L', 'section1', 'closeup', 'eye_center_R'],
-  eyelid_expr: ['eye_center_mid', 'section1_midpoint', 'aligned'],
+  eyelid_expr: ['eye_center_mid', 'section1_midpoint', 'in_place'],
   nose: ['nose_mouth_center', 'section1', 'closeup'],
   mouth_expr: ['nose_mouth_center', 'section1', 'aligned'],
   whiskers: ['nose_mouth_center', 'section1', 'in_place'],
@@ -264,24 +270,25 @@ export function targetAnchorFor(outputId) {
   return out;
 }
 
-/** eyelid_expr 定位參考：eye_socket 左右件（內容框聯集中心）。 */
+/** eyelid_expr 套合參考：eye_socket 左右件（內容框聯集）。 */
 export const EYE_SOCKET_OUTPUT_IDS = Object.freeze(['eye_socket_L__big_round__linework', 'eye_socket_R__big_round__linework']);
 
 /**
- * @typedef {{ rule: 'eye_socket' } | { rule: 'anchor', anchor: AnchorName, x: number, y: number }} PlacementRule
+ * @typedef {{ rule: 'eye_socket_fit' } | { rule: 'anchor', anchor: AnchorName, x: number, y: number }} PlacementRule
  */
 
 /**
- * 方案一定位規則（PO 2026-12-02）：
- *   - `eyelid_expr` 全部 5 款：內容框中心 → eye_socket_L/R 內容框聯集中心；
- *   - `mouth_expr` 4 款：內容框中心 → §1 鼻嘴中心 (512, 445)；
+ * 定位規則（PO 決議第 8、10 條）：
+ *   - `eyelid_expr` 5 款：1.0x 獨立單件，維持 eye_socket 原生座標不平移（`eye_socket_fit`），
+ *     由 process／verify 檢核與 eye_socket_L/R 之水平中心與寬度尺度套合；
+ *   - `mouth_expr` 4 款：內容框中心整數平移 → §1 鼻嘴中心 (512, 445)；
  *   - 其餘：無（維持原位）。
  * @param {string} outputId
  * @returns {PlacementRule | null}
  */
 export function placementRuleFor(outputId) {
   const part = outputId.split('__')[0];
-  if (part === 'eyelid_expr') return { rule: 'eye_socket' };
+  if (part === 'eyelid_expr') return { rule: 'eye_socket_fit' };
   if (part === 'mouth_expr') return { rule: 'anchor', anchor: 'nose_mouth_center', ...SECTION1_ANCHORS.nose_mouth_center };
   return null;
 }

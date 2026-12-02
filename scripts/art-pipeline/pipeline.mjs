@@ -6,6 +6,8 @@ import {
   ALIGN_MAX_ERROR,
   FUR_L_MAX,
   FUR_L_MIN,
+  LINE_NOISE_CORE_ALPHA,
+  LINE_NOISE_MIN_PIXELS,
   alignContentCenter,
   applyMode,
   applySplit,
@@ -37,13 +39,16 @@ export const MANIFEST_FILE = 'manifest.json';
 export const MANIFEST_SCHEMA_VERSION = 2;
 /** 方案一定位驗證容差（px）：整數平移之中心殘差 ≤ 0.5px，取 1px 為驗收上限。 */
 export const PLACEMENT_TOLERANCE_PX = 1;
+/** eyelid_expr 1.0x 同尺度套合：眼皮內容框寬度 / eye_socket_L/R 聯集寬度之容許區間（Manager 提案值，待 PO 確認）。 */
+export const EYELID_FIT_SCALE_MIN = 0.8;
+export const EYELID_FIT_SCALE_MAX = 1.25;
 
 /**
  * @typedef {import('./algorithms.mjs').RgbaImage} RgbaImage
  * @typedef {import('./algorithms.mjs').BBox} BBox
  * @typedef {import('./catalog.mjs').RawSpec} RawSpec
  * @typedef {{
- *   rule: 'none' | 'eye_socket' | 'anchor',
+ *   rule: 'none' | 'eye_socket_fit' | 'anchor',
  *   reference: { x: number, y: number } | null,
  *   offset: { dx: number, dy: number },
  * }} ManifestPlacement
@@ -147,36 +152,63 @@ export function qualityIssues(id, s) {
 }
 
 /**
- * eye_socket_L/R 內容框聯集中心（eyelid_expr 定位參考）。
- * @param {(id: string) => RgbaImage | null} getImage
- * @returns {{ x: number, y: number } | null}
+ * 定位／套合檢核（process 與 verify 共用；輸入為各輸出之 contentBBox）：
+ *   - eyelid_expr（eye_socket_fit，原生座標不平移）：與 eye_socket_L/R 內容框聯集比較，
+ *     水平中心差 ≤ 畫布 1%、寬度比 ∈ [EYELID_FIT_SCALE_MIN, EYELID_FIT_SCALE_MAX]（1.0x 同尺度）、
+ *     垂直中心落於 eye_socket 聯集上下界內；
+ *   - mouth_expr（anchor）：內容框中心與 §1 (512, 445) 差 ≤ PLACEMENT_TOLERANCE_PX。
+ * eye_socket 缺件時 eyelid 檢核記為問題（無法驗證套合）。
+ * @param {Map<string, BBox>} boxes
+ * @returns {string[]}
  */
-export function eyeSocketReference(getImage) {
-  /** @type {BBox | null} */
-  let box = null;
-  for (const id of EYE_SOCKET_OUTPUT_IDS) {
-    const img = getImage(id);
-    const b = img ? contentBBox(img) : null;
-    if (!b) return null;
-    box = box ? unionBBox(box, b) : b;
+export function placementIssues(boxes) {
+  /** @type {string[]} */
+  const issues = [];
+  const sb = EYE_SOCKET_OUTPUT_IDS.map((id) => boxes.get(id));
+  const socket = sb[0] && sb[1] ? unionBBox(sb[0], sb[1]) : null;
+  for (const [id, box] of boxes) {
+    const rule = placementRuleFor(id);
+    if (!rule) continue;
+    const c = bboxCenter(box);
+    if (rule.rule === 'anchor') {
+      const d = Math.max(Math.abs(c.x - rule.x), Math.abs(c.y - rule.y));
+      if (d > PLACEMENT_TOLERANCE_PX) {
+        issues.push(`${id}: 方案一定位偏差 ${d}px > ${PLACEMENT_TOLERANCE_PX}px（中心 (${c.x}, ${c.y}) ≠ 目標 (${rule.x}, ${rule.y})）`);
+      }
+      continue;
+    }
+    if (!socket) {
+      issues.push(`${id}: 缺 eye_socket_L/R，無法驗證眼皮套合`);
+      continue;
+    }
+    const sc = bboxCenter(socket);
+    const dx = Math.abs(c.x - sc.x);
+    if (dx > ALIGN_MAX_ERROR * CANVAS_SIZE) {
+      issues.push(`${id}: 眼皮與 eye_socket 水平中心差 ${dx}px > ${ALIGN_MAX_ERROR * CANVAS_SIZE}px（畫布 1%）`);
+    }
+    const ratio = round6(box.width / socket.width);
+    if (ratio < EYELID_FIT_SCALE_MIN || ratio > EYELID_FIT_SCALE_MAX) {
+      issues.push(`${id}: 眼皮寬度 / eye_socket 寬度 = ${ratio}，超出 1.0x 同尺度容許 [${EYELID_FIT_SCALE_MIN}, ${EYELID_FIT_SCALE_MAX}]`);
+    }
+    if (c.y < socket.y || c.y > socket.y + socket.height) {
+      issues.push(`${id}: 眼皮垂直中心 y=${c.y} 不在 eye_socket 範圍 [${socket.y}, ${socket.y + socket.height}]`);
+    }
   }
-  return box ? bboxCenter(box) : null;
+  return issues;
 }
 
 /**
- * @typedef {{ eyeSocketReference?: () => ({ x: number, y: number } | null) }} PlacementContext
  * @typedef {{ image: RgbaImage, placement: ManifestPlacement }} ProcessedOutput
  */
 
 /**
  * 處理單一原圖規格，回傳各輸出影像與定位紀錄（不寫檔）：
- * 尺寸正規化（> 1024 正方形降採樣）→ 去背模式 → 切分 → 方案一定位（eyelid_expr／mouth_expr）。
+ * 尺寸正規化（> 1024 正方形降採樣）→ 去背模式 → 切分 → mouth_expr 定位平移（eyelid_expr 維持原生座標）。
  * @param {RawSpec} spec
  * @param {RgbaImage} raw
- * @param {PlacementContext} [ctx]
  * @returns {ProcessedOutput[]}
  */
-export function processRawImage(spec, raw, ctx = {}) {
+export function processRawImage(spec, raw) {
   let normalized;
   try {
     normalized = normalizeRawSize(raw, CANVAS_SIZE).image;
@@ -189,14 +221,10 @@ export function processRawImage(spec, raw, ctx = {}) {
     const id = spec.outputs[index];
     const rule = placementRuleFor(id);
     if (!rule) return { image: img, placement: { rule: 'none', reference: null, offset: { dx: 0, dy: 0 } } };
-    let reference;
-    if (rule.rule === 'eye_socket') {
-      const ref = ctx.eyeSocketReference?.() ?? null;
-      if (!ref) throw new Error(`${id}: 方案一定位需先有 ${EYE_SOCKET_OUTPUT_IDS.join('、')}（同批處理或已入庫）`);
-      reference = ref;
-    } else {
-      reference = { x: rule.x, y: rule.y };
+    if (rule.rule === 'eye_socket_fit') {
+      return { image: img, placement: { rule: rule.rule, reference: null, offset: { dx: 0, dy: 0 } } };
     }
+    const reference = { x: rule.x, y: rule.y };
     let aligned;
     try {
       aligned = alignContentCenter(img, reference);
@@ -263,10 +291,6 @@ export function processAssets(opts) {
   let specs;
   if (onlyKeys.length > 0) {
     const set = resolveKeys(onlyKeys, '--only');
-    // eye_socket 重跑時，連帶重跑 eyelid_expr 以維持方案一定位一致（原圖不存在者僅略過）。
-    if ([...set].some((s) => s.parts.some((p) => p.startsWith('eye_socket')))) {
-      for (const s of RAW_SPECS) if (s.parts.includes('eyelid_expr')) set.add(s);
-    }
     specs = RAW_SPECS.filter((s) => set.has(s));
   } else {
     specs = [...RAW_SPECS];
@@ -304,26 +328,13 @@ export function processAssets(opts) {
   const issues = [];
   /** @type {string[]} */
   const writtenOutputs = [];
-  /** @type {Map<string, RgbaImage>} */
-  const producedThisRun = new Map();
-  /** @type {PlacementContext} */
-  const ctx = {
-    eyeSocketReference: () =>
-      eyeSocketReference((id) => {
-        const mem = producedThisRun.get(id);
-        if (mem) return mem;
-        const p = join(opts.outDir, `${id}.png`);
-        return existsSync(p) ? decodeImage(readFileSync(p)) : null;
-      }),
-  };
   for (const { spec, file } of jobs) {
     const { image, sha256: rawSha, format } = readImageFile(file);
-    const outs = processRawImage(spec, image, ctx);
+    const outs = processRawImage(spec, image);
     const resampled = image.width !== CANVAS_SIZE || image.height !== CANVAS_SIZE;
     outs.forEach(({ image: img, placement }, index) => {
       const id = spec.outputs[index];
       const bytes = writePngFile(join(opts.outDir, `${id}.png`), img);
-      if (EYE_SOCKET_OUTPUT_IDS.includes(id)) producedThisRun.set(id, img);
       const header = readPngHeader(bytes);
       const stats = computeStats(img);
       issues.push(...qualityIssues(id, stats));
@@ -373,6 +384,10 @@ export function processAssets(opts) {
   for (const a of alignment) {
     if (a.status === 'fail') issues.push(`輪廓對齊 ${a.part}: 誤差 ${((a.error ?? 1) * 100).toFixed(3)}% ≥ 1%`);
   }
+  /** @type {Map<string, BBox>} */
+  const placedBoxes = new Map();
+  for (const a of assets) if (a.contentBBox) placedBoxes.set(a.id, a.contentBBox);
+  issues.push(...placementIssues(placedBoxes));
   /** @type {Manifest} */
   const manifest = {
     schemaVersion: MANIFEST_SCHEMA_VERSION,
@@ -384,6 +399,10 @@ export function processAssets(opts) {
       furLumaMax: FUR_L_MAX,
       alignmentMaxError: ALIGN_MAX_ERROR,
       placementTolerancePx: PLACEMENT_TOLERANCE_PX,
+      eyelidFitScaleMin: EYELID_FIT_SCALE_MIN,
+      eyelidFitScaleMax: EYELID_FIT_SCALE_MAX,
+      lineNoiseCoreAlpha: LINE_NOISE_CORE_ALPHA,
+      lineNoiseMinPixels: LINE_NOISE_MIN_PIXELS,
     },
     anchors: SECTION1_ANCHORS,
     catalog: { rawSpecs: RAW_SPECS.length, outputs: ALL_OUTPUT_IDS.length },
@@ -465,24 +484,8 @@ export function verifyAssets(outDir, opts = {}) {
     }
   }
 
-  // 方案一定位：eyelid_expr 中心 = eye_socket_L/R 聯集中心；mouth_expr 中心 = §1 (512, 445)。
-  const socketBoxes = EYE_SOCKET_OUTPUT_IDS.map((id) => boxes.get(id));
-  const socketCenter =
-    socketBoxes[0] && socketBoxes[1] ? bboxCenter(unionBBox(socketBoxes[0], socketBoxes[1])) : null;
-  for (const [id, box] of boxes) {
-    const rule = placementRuleFor(id);
-    if (!rule) continue;
-    const target = rule.rule === 'eye_socket' ? socketCenter : { x: rule.x, y: rule.y };
-    if (!target) {
-      errors.push(`${id}: 缺 eye_socket_L/R，無法驗證方案一定位`);
-      continue;
-    }
-    const c = bboxCenter(box);
-    const d = Math.max(Math.abs(c.x - target.x), Math.abs(c.y - target.y));
-    if (d > PLACEMENT_TOLERANCE_PX) {
-      errors.push(`${id}: 方案一定位偏差 ${d}px > ${PLACEMENT_TOLERANCE_PX}px（中心 (${c.x}, ${c.y}) ≠ 目標 (${target.x}, ${target.y})）`);
-    }
-  }
+  // 定位／套合：eyelid_expr 與 eye_socket_L/R 1.0x 同尺度套合；mouth_expr 中心 = §1 (512, 445)。
+  errors.push(...placementIssues(boxes));
 
   const pngOnDisk = existsSync(outDir) ? readdirSync(outDir).filter((f) => f.toLowerCase().endsWith('.png')) : [];
   for (const f of pngOnDisk) if (!seen.has(f.replace(/\.png$/i, ''))) errors.push(`${f}: 未列於 manifest 之多餘檔案`);

@@ -218,10 +218,12 @@ export const LINE_INK_LUMA = 0.299 * 0x3a + 0.587 * 0x28 + 0.114 * 0x1e;
  * a ≥ a_c2a 保證反預乘不截斷（疊回紙白可 100% 還原原圖），a_ink 使色鉛筆半透明紙紋筆觸還原為 #3A281E；
  * 粉紅等淺色彩筆觸由 a_c2a 主導保留色相。
  * 反預乘後再做 Despill 防護（g ≤ max(r,b)），避免 JPEG 雜訊於極低 Alpha 處還原出偏綠像素。
+ * 最後執行孤立低 Alpha 雜訊清理（removeIsolatedLowAlpha；`cleanNoise: false` 僅供測試比對）。
  * @param {RgbaImage} img
+ * @param {{ cleanNoise?: boolean }} [opts]
  * @returns {RgbaImage}
  */
-export function processWhiteLine(img) {
+export function processWhiteLine(img, opts = {}) {
   const { width: w, height: h, data: src } = img;
   const out = createImage(w, h);
   const o = out.data;
@@ -245,7 +247,80 @@ export function processWhiteLine(img) {
     o[i + 2] = B;
     o[i + 3] = a8;
   }
+  if (opts.cleanNoise !== false) removeIsolatedLowAlpha(out, LINE_NOISE_CORE_ALPHA, LINE_NOISE_MIN_PIXELS);
   return out;
+}
+
+/**
+ * white_line 雜訊核心門檻（8-bit Alpha）：連通元件內最大 Alpha 低於此值者，視為「低 Alpha 元件」。
+ * 真實筆觸核心 ≫ 此值（#3A281E ≈ 255、粉紅填色 #E8A6A0 ≈ 92）。
+ */
+export const LINE_NOISE_CORE_ALPHA = 48;
+/** 低 Alpha 元件之最小保留像素數：小於此值之孤立殘點一律清除；達此值且位於筆觸核心框內者視為淡筆觸保留。 */
+export const LINE_NOISE_MIN_PIXELS = 24;
+
+/**
+ * 孤立低 Alpha 雜訊清理（8 連通元件分析，原地修改，回傳清除像素數）：
+ *   - 以 Alpha > 0 像素建立 8 連通元件；核心框 = 全圖 Alpha ≥ coreAlpha 像素之外接框。
+ *   - 元件內至少有一像素 Alpha ≥ coreAlpha（真實筆觸核心）→ 整個元件完整保留，
+ *     因此緊鄰筆觸、與之連通之半透明抗鋸齒／紙紋羽化像素不受影響（不做全域截斷）；
+ *   - 低 Alpha 元件（全部 < coreAlpha）：若像素數 < minPixels（孤立掃描殘點），
+ *     或任一像素落於核心框之外（畫布邊角、背景殘點）→ 整個元件歸零（RGBA 皆 0）；
+ *     否則（核心框內具一定長度之獨立淡筆觸，如淡毛絲）→ 保留。
+ * @param {RgbaImage} img
+ * @param {number} coreAlpha
+ * @param {number} minPixels
+ * @returns {number}
+ */
+export function removeIsolatedLowAlpha(img, coreAlpha, minPixels) {
+  const { width: w, height: h, data } = img;
+  const n = w * h;
+  const core = contentBBox(img, coreAlpha);
+  const label = new Int32Array(n); // 0 = 未標記
+  const stack = new Int32Array(n);
+  /** @type {number[]} */
+  const members = [];
+  let removed = 0;
+  let next = 0;
+  for (let start = 0; start < n; start++) {
+    if (label[start] !== 0 || data[start * 4 + 3] === 0) continue;
+    next++;
+    let sp = 0;
+    stack[sp++] = start;
+    label[start] = next;
+    members.length = 0;
+    let maxA = 0;
+    let outsideCore = false;
+    while (sp > 0) {
+      const p = stack[--sp];
+      members.push(p);
+      const a = data[p * 4 + 3];
+      if (a > maxA) maxA = a;
+      const x = p % w;
+      const y = (p - x) / w;
+      if (!core || x < core.x || y < core.y || x >= core.x + core.width || y >= core.y + core.height) outsideCore = true;
+      for (let dy = -1; dy <= 1; dy++) {
+        const yy = y + dy;
+        if (yy < 0 || yy >= h) continue;
+        for (let dx = -1; dx <= 1; dx++) {
+          const xx = x + dx;
+          if ((dx === 0 && dy === 0) || xx < 0 || xx >= w) continue;
+          const q = yy * w + xx;
+          if (label[q] === 0 && data[q * 4 + 3] !== 0) {
+            label[q] = next;
+            stack[sp++] = q;
+          }
+        }
+      }
+    }
+    if (maxA >= coreAlpha) continue;
+    if (members.length >= minPixels && !outsideCore) continue;
+    for (const p of members) {
+      data.fill(0, p * 4, p * 4 + 4);
+      removed++;
+    }
+  }
+  return removed;
 }
 
 // ---------------------------------------------------------------------------
