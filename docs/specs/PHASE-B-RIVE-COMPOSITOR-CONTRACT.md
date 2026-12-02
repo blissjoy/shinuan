@@ -72,6 +72,25 @@
 
 > **Phase B 未知變體安全回退：** 在 Phase B 僅具單一測試貓變體期間，若輸入之 `PetAppearance` 指定尚未產圖的品種變體（例如 `square_muzzle`、`folded_tip`、`giant_fluffy`），資產解析器必須記錄警告並**確定性回退至測試貓基準變體**（`flat_face` / `small_round` / `big_round` / `chubby` / `short_bobtail`），絕不拋出未捕捉例外或顯示破圖。
 
+#### 2.1.1 資產母片 `manifest.json` 錨點對照契約（2026-12-02 補錄）
+
+`assets/cats/<variant>/manifest.json` 記錄每筆母片之實質內容框 `contentBBox`（`{ x, y, width, height }`）與 Rive 舞台目標錨點 `targetAnchor`，作為 `B1-02` 與 `B2-01` 之單一座標真相（母片保留各自高解析度原生位置，特寫件標記 `closeup` 不預先縮小）：
+
+| 資產／零件組 | `targetAnchor.name` | Rive §1 舞台座標 | `basis`（對照依據） | `placement`（母片定位語意） |
+| --- | --- | :---: | --- | --- |
+| `ANCHOR_01`、`body_torso` ＋ `body_torso` 花色遮罩 | `pelvis` | `(512, 690)` | `section1` | `in_place` |
+| `arm_L/R`、`leg_L/R`、`chest_ruff` | `pelvis` | `(512, 690)` | `section1_parent_bone`（依 §4.1 骨架樹取最近 §1 祖先骨） | `in_place` |
+| `paw_pad` | `pelvis` | `(512, 690)` | `section1_parent_bone` | `closeup`（保留高解析特寫，由 Rive 縮放） |
+| `head` ＋ `head` 花色遮罩 | `neck` | `(512, 520)` | `section1` | `in_place` |
+| `ear_L` / `ear_R` | `ear_root_L` / `ear_root_R` | `(340, 225)` / `(684, 225)` | `section1` | `in_place` |
+| `eye_socket_L` / `eye_socket_R` | `eye_center_L` / `eye_center_R` | `(418, 395)` / `(606, 395)` | `section1` | `in_place`（母片維持 `y≈505` 高解析 `1.0x` 原座標） |
+| `eye_iris` | `eye_center_L`（附 `mirror: eye_center_R`） | `(418, 395)` / `(606, 395)` | `section1` | `closeup` |
+| `eyelid_expr`（5 款單件） | `eye_center_mid` | `(512, 395)` | `section1_midpoint` | `aligned`（5 款母片與 `eye_socket` `1.0x` 原座標精確重合） |
+| `nose` | `nose_mouth_center` | `(512, 445)` | `section1` | `closeup` |
+| `mouth_expr`（4 款） | `nose_mouth_center` | `(512, 445)` | `section1` | `aligned` |
+| `whiskers` | `nose_mouth_center` | `(512, 445)` | `section1` | `in_place` |
+| `tail` | `tail_root` | `(675, 765)` | `section1` | `in_place` |
+
 ### 2.2 跨平台確定性像素混合公式（RN Skia / Android Bitmap / iOS CoreGraphics 唯一標準）
 
 為確保三端渲染色差 `ΔRGB <= 1`（8-bit 通道四捨五入容忍值），全部平台一律實作以下逐像素（sRGB 歸一化至 `[0.0, 1.0]`，非預乘 Alpha 計算後再輸出 RGBA）公式：

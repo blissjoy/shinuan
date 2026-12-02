@@ -14,13 +14,14 @@
 ## 一、畫布、錨點與檔案命名規範（讓所有零件一拼就對齊）
 
 1. **標準畫布尺寸：** 統一使用 **`1024 × 1024 px` 透明背景 PNG（RGBA 32-bit, sRGB）**。
-2. **統一錨點基準框（Guide Box）：**
+2. **統一錨點基準框（Guide Box — Rive `ShinuanCatRoot` 整貓組裝舞台座標）：**
    - 身體中心（`pelvis` 骨盆錨點）：`(512, 690)`
    - 頭頸接點（`neck` 樞軸）：`(512, 520)`
    - 左／右耳根接點：`(340, 225)` / `(684, 225)`
    - 左／右眼眶中心：`(418, 395)` / `(606, 395)`（瞳孔獨立置於此中心點，供程式做手指／游標即時追蹤！）
    - 鼻頭與嘴中心：`(512, 445)`
    - 尾根接點：`(675, 765)`
+   > **母片座標 vs 舞台錨點釐清（2026-12-02 勘誤）：** 上表座標為 **`B2-01` Rive `ShinuanCatRoot`（`1024×1024`）整貓組裝舞台之骨骼目標錨點**。`assets/cats/<variant>/` 內的獨立零件 PNG 維持各自 **`1024×1024` 高解析獨立母片畫質**（例如 `head`、`eye_socket`、`eye_iris`、`nose`、`paw_pad` 等特寫／大部件不預先壓縮或硬移至舞台座標，由 `B2-01` 骨骼依 `manifest.json` 的 `contentBBox` 與 `targetAnchor` 統一縮放定位）；惟**互相套合之同組件必須鎖定同一原生尺度與座標**（例如 5 款 `eyelid_expr` 必須與 `eye_socket_L/R` 鎖定 `1.0x` 原生座標）。
 3. **檔案命名規則：** `<part_id>__<variant_id>__<layer>.png`
    - 範例：`head__flat_face__fur_base.png`、`head__flat_face__linework.png`、`head__flat_face__mask_colorpoint.png`
 
@@ -204,12 +205,12 @@ Using the uploaded circular iris disc as an exact center and diameter reference,
 ```
 
 #### 零件 5：`eyelid_expr`（5 款純線稿眼皮表情，配合 §4.3 鐵律 A 裁切遮罩）
-- **統一上傳：** `Ref A` ＋ 零件 3 `eye_socket__big_round__linework.png`（鎖定左右眼距與寬度）；**全部純白底 `#FFFFFF`、僅繪 `#3A281E` 暖深棕色鉛筆線稿，不含眼白／虹膜／貓毛**：
+- **統一上傳：** `Ref A` ＋ 零件 3 `eye_socket__big_round__linework.png`（**1:1 像素鎖定左右眼距、寬度與原生座標，5 款一律分別產出獨立 `1024×1024` 單件，禁止縮成 2×2 四宮格合圖**）；**全部純白底 `#FFFFFF`、僅繪 `#3A281E` 暖深棕色鉛筆上眼皮／眉線線稿，嚴禁畫出下眼眶圓弧，亦不含眼白／虹膜／貓毛／填色塊**：
   - **5-1 `eyelid_expr__neutral__linework.png`：** `symmetrical pair of gentle neutral upper eyelid contour lines`
   - **5-2 `eyelid_expr__happy_squint__linework.png`：** `symmetrical pair of happy closed curved smiling cat eyes (warm arched "^ ^" curves)`
   - **5-3 `eyelid_expr__sleep_closed__linework.png`：** `symmetrical pair of peaceful sleeping closed cat eyes (relaxed downward-curved "u u" strokes)`
-  - **5-4 `eyelid_expr__angry_brow__linework.png`：** `symmetrical pair of grumpy slanted upper eyelid curves and furrowed V-angled brow lines matching Ref A`
-  - **5-5 `eyelid_expr__sad_droopy__linework.png`**（加附 `dad_exotic_seal.jpg`）：`symmetrical pair of adorable sad droopy eyebrows and softly slanted pleading upper eyelid lines matching dad_exotic_seal.jpg`
+  - **5-4 `eyelid_expr__angry_brow__linework.png`：** `symmetrical pair of grumpy slanted upper eyelid curves and furrowed V-angled brow lines matching Ref A (NO lower eye socket ring)`
+  - **5-5 `eyelid_expr__sad_droopy__linework.png`**（加附 `dad_exotic_seal.jpg`）：`symmetrical pair of adorable sad droopy eyebrows and softly slanted pleading upper eyelid lines matching dad_exotic_seal.jpg (NO lower eye socket ring)`
 
 #### 零件 6：`nose`（獨立灰階貓鼻 ＋ 線稿）
 - **6-A `nose__standard__base.png`**（上傳 `Ref A` ＋ `Ref B`）：
@@ -269,11 +270,11 @@ Generate a 1024x1024 square 2D game modular character part: ONLY the isolated pl
 
 1. **步驟 1（依背景三分法無損透明化）：**
    - **`fur_base`（純白底 `#FFFFFF`）：** 採外圍 Flood-Fill 柔邊去背（搭配邊緣 5～8px 毛絲抗鋸齒羽化），完整保留細碎毛邊且絕不誤刪貓臉內部淺灰毛。
-   - **`linework`（純白底 `#FFFFFF`）：** 採 **Color-to-Alpha（白色轉透明）** 並反預乘還原暖深棕 `#3A281E` 筆觸——100% 保留色鉛筆半透明紙紋顆粒，遠優於魔術棒去背。
+   - **`linework`（純白底 `#FFFFFF`）：** 採 **Color-to-Alpha（白色轉透明）** 並反預乘還原暖深棕 `#3A281E` 筆觸——100% 保留色鉛筆半透明紙紋顆粒，遠優於魔術棒去背；去背後須清理極微弱背景雜訊（低於雜訊門檻之孤立極低 Alpha 殘點歸零，避免撐大 `contentBBox`）。
    - **`eye_socket` / `pupil_highlight`（純綠幕 `#00FF00`）：** 採 HSV 色度去綠幕＋去綠邊（Despill），100% 保住純白眼白與高光點。
    - *(若採 OpenAI Images API 且開啟 `background="transparent"` 產出原生透明 PNG，則跳過本步直接進入步驟 2。)*
 2. **步驟 2（灰階校準與遮罩轉 Alpha）：**
    - 所有 `*_fur_base.png` 強制去飽和度（`Saturation = 0`），並將內部像素亮度線性映射校準至規格安全區間 **`L = 0.58 ~ 0.94`**（確保顯性純白與奶油貓絕不發灰變髒）。
    - 所有黑底白紋 `mask_*.png` 直接以亮度轉為「純白 `#FFFFFF` ＋ Alpha 通道」透明 PNG。
-3. **步驟 3（雙件拆切並匯入 Rive 依 §4.3 鐵律綁骨驗證）：**
-   - 凡採同畫布對稱產圖之雙件檔（`ear_pair__*`、`arm_pair__*`、`leg_pair__*`）於後製階段依中線切分為獨立左右透明 PNG（`ear_L`/`ear_R`、`arm_L`/`arm_R`、`leg_L`/`leg_R`，嚴格對齊 §1 命名規則）；再將全部 12 組透明零件對齊 §1 統一錨點座標匯入 **Rive**，依 §4.3 鐵律 A（眼眶 Clipping Path）與鐵律 B（2.5D 球面視差轉身）完成動作綁定後輸出單一 `.riv`，交由 Phase B 渲染層對接 `PetViewModel` 與 3 層動態預合成器。
+3. **步驟 3（雙件拆切、組件對齊並輸出 `manifest.json` 供 Rive 綁骨）：**
+   - 凡採同畫布對稱產圖之雙件檔（`ear_pair__*`、`arm_pair__*`、`leg_pair__*`、`eye_socket__*`）於後製階段依中線切分為獨立左右透明 PNG（`ear_L`/`ear_R`、`arm_L`/`arm_R`、`leg_L`/`leg_R`、`eye_socket_L`/`eye_socket_R`，嚴格對齊 §1 命名規則）；5 款 `eyelid_expr` 鎖定 `eye_socket` 原生 `1.0x` 座標與雙眼中心、`mouth_expr` 4 款對齊 §1 `(512, 445)`，並於 `manifest.json` 記錄全數資產之 `contentBBox` 與 `targetAnchor`（映射契約見 [PHASE-B-RIVE-COMPOSITOR-CONTRACT.md](PHASE-B-RIVE-COMPOSITOR-CONTRACT.md) §2.1.1）。再將全部 12 組透明零件依 §4.3 鐵律 A（眼眶 Clipping Path）與鐵律 B（2.5D 球面視差轉身）匯入 **Rive** 完成綁骨並輸出單一 `.riv`，交由 Phase B 渲染層對接 `PetViewModel` 與 3 層動態預合成器。
