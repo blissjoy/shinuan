@@ -11,6 +11,8 @@
  * S3-02 Tab 3 存檔驗證區塊：防損寫檔、讀檔驗證、遷移與 save.bak 回退全部由後端 @shinuan/storage-json 執行，前端只顯示回傳診斷。
  * S4-01 Tab 4 行為互動與冷卻驗證：6 級仲裁、10 秒 Poke 滑窗、15 秒冷卻、60 秒提醒冷卻、30 日四維度人格與 PetViewModel
  * 全部由後端 game-core 計算；冷卻倒數條長度只依後端回傳之剩餘／總毫秒繪製，前端零規則計算。
+ * S4-03 Tab 4 長時模擬趨勢曲線：60 天／365 天模擬全部由後端 GameEngine 執行，前端只把後端回傳之取樣序列
+ * 依座標縮放繪成純原生 SVG 折線（零外部圖表套件、零規則計算）。
  * 零外部框架、零 CDN 資源；動態資料一律以 textContent 寫入以防 XSS。
  */
 import { escapeHtml } from './status';
@@ -1126,6 +1128,100 @@ const BEHAVIOR_SCRIPT = `
 })();
 `;
 
+/**
+ * Tab 4 長時模擬趨勢曲線腳本（S4-03）：只發請求並把後端回傳之取樣點畫成純原生 SVG 折線，零遊戲規則計算、零外部圖表套件。
+ */
+const LONGSIM_SCRIPT = `
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var SERIES = [
+    ['hunger', '飢餓 Hunger', '#d9822b'],
+    ['hydration', '水分 Hydration', '#3b82c4'],
+    ['mood', '心情 Mood', '#c9a227'],
+    ['health', '健康 Health', '#2f9e44']
+  ];
+  var VIEW_W = 960;
+  var VIEW_H = 320;
+  var LEFT = 44;
+  var RIGHT = 12;
+  var TOP = 12;
+  var BOTTOM = 28;
+  var busy = false;
+  function node(tag, attrs, parent, text) {
+    var e = document.createElementNS(SVG_NS, tag);
+    Object.keys(attrs).forEach(function (k) { e.setAttribute(k, String(attrs[k])); });
+    if (text !== undefined) e.textContent = String(text);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+  function showError(message) { $('ls-error').textContent = message || ''; }
+  function px(hour, total) { return LEFT + (hour / total) * (VIEW_W - LEFT - RIGHT); }
+  function py(value) { return TOP + ((100 - value) / 100) * (VIEW_H - TOP - BOTTOM); }
+  function draw(d) {
+    var svg = $('ls-chart');
+    clear(svg);
+    var total = d.totalHours;
+    for (var g = 0; g <= 100; g += 20) {
+      node('line', { x1: LEFT, x2: VIEW_W - RIGHT, y1: py(g), y2: py(g), stroke: '#e8e1d6', 'stroke-width': 1 }, svg);
+      node('text', { x: LEFT - 6, y: py(g) + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#7a736a' }, svg, g);
+    }
+    var dayStep = d.days >= 120 ? 30 : 10;
+    for (var day = 0; day <= d.days; day += dayStep) {
+      var x = px(day * 24, total);
+      node('line', { x1: x, x2: x, y1: TOP, y2: VIEW_H - BOTTOM, stroke: '#f0ebe3', 'stroke-width': 1 }, svg);
+      node('text', { x: x, y: VIEW_H - 8, 'text-anchor': 'middle', 'font-size': 11, fill: '#7a736a' }, svg, 'Day ' + (day + 1));
+    }
+    SERIES.forEach(function (s) {
+      var points = d.samples.map(function (p) { return px(p.hour, total).toFixed(2) + ',' + py(p[s[0]]).toFixed(2); }).join(' ');
+      node('polyline', { points: points, fill: 'none', stroke: s[2], 'stroke-width': 1.5, 'stroke-linejoin': 'round', 'data-series': s[0] }, svg);
+    });
+    var legend = $('ls-legend');
+    clear(legend);
+    SERIES.forEach(function (s) {
+      var item = document.createElement('span');
+      item.style.marginRight = '16px';
+      item.style.color = s[2];
+      item.textContent = '■ ' + s[1];
+      legend.appendChild(item);
+    });
+    $('ls-meta').textContent = d.title + '：' + d.description + '（取樣 ' + d.samples.length + ' 點，間隔 ' + d.sampleIntervalHours + ' 小時並含每次照護前後）';
+    var sm = d.summary;
+    $('ls-summary').textContent = JSON.stringify({
+      照護登入次數: sm.careLogins,
+      已執行指令: sm.commandsExecuted,
+      已拒絕指令: sm.commandsRejected,
+      暫停開關次數: sm.carePauseToggles,
+      最低健康: sm.minHealth,
+      最高健康: sm.maxHealth,
+      最低需求: sm.minNeeds,
+      首次滿血於第幾小時: sm.firstFullHealthHour,
+      全程數值有限: sm.allFinite,
+      最終狀態: sm.final
+    }, null, 2);
+  }
+  function run(scenario) {
+    if (busy) return;
+    busy = true;
+    showError('');
+    $('ls-meta').textContent = '模擬執行中…';
+    fetch('/api/longsim/run', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ scenario: scenario }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.ok) { showError(d ? d.code + '：' + d.message : '回應錯誤'); return; }
+        draw(d);
+      })
+      .catch(function (e) { showError(String(e)); })
+      .then(function () { busy = false; });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('button[data-ls-scenario]'), function (btn) {
+    btn.addEventListener('click', function () { run(btn.getAttribute('data-ls-scenario')); });
+  });
+})();
+`;
+
 /** TC-02 6 組必測配對快捷按鈕（僅預填父母品種，不含任何規則）。 */
 const QUICK_PAIRS: readonly (readonly [string, string, string])[] = [
   ['munchkin', 'maine_coon', '曼赤肯 × 緬因'],
@@ -1403,6 +1499,22 @@ export function renderDashboardPage(info: DashboardPageInfo): string {
       <h2>最近一次事件（GameEvent）</h2>
       <div class="care-log" id="bh-log"></div>
     </div>
+    <div class="card">
+      <h2>長時模擬趨勢曲線（TC-08／TC-09：一鍵執行 60 天／365 天，全部經後端 GameEngine；純原生 SVG）</h2>
+      <div class="row">
+        <button class="action" data-ls-scenario="A">60 天：情境 A（早晚照護）</button>
+        <button class="action" data-ls-scenario="B-1">60 天：子情境 B-1（每日一次）</button>
+        <button class="action" data-ls-scenario="B-2">60 天：子情境 B-2（低健康救援）</button>
+        <button class="action" data-ls-scenario="B-3">60 天：子情境 B-3（只餵不陪伴）</button>
+        <button class="action" data-ls-scenario="C">60 天：情境 C（3 日未登入救援）</button>
+        <button class="action" data-ls-scenario="RANDOM-365">365 天：固定種子隨機玩家</button>
+      </div>
+      <div class="meta" id="ls-meta">尚未執行模擬。</div>
+      <svg id="ls-chart" viewBox="0 0 960 320" width="100%" role="img" aria-label="四大數值趨勢曲線" style="background:#fff;border:1px solid var(--line);border-radius:6px;margin-top:8px"></svg>
+      <div class="meta" id="ls-legend"></div>
+      <pre id="ls-summary"></pre>
+      <div class="error" id="ls-error"></div>
+    </div>
   </section>
   <section id="tab-status" class="tab">
     <div class="card">
@@ -1418,6 +1530,7 @@ export function renderDashboardPage(info: DashboardPageInfo): string {
 <script>${CARE_SCRIPT}</script>
 <script>${SHOP_SCRIPT}</script>
 <script>${BEHAVIOR_SCRIPT}</script>
+<script>${LONGSIM_SCRIPT}</script>
 </body>
 </html>`;
 }
