@@ -205,7 +205,7 @@ Using the uploaded circular iris disc as an exact center and diameter reference,
 ```
 
 #### 零件 5：`eyelid_expr`（5 款純線稿眼皮表情，配合 §4.3 鐵律 A 裁切遮罩）
-- **統一上傳：** `Ref A` ＋ 零件 3 `eye_socket__big_round__linework.jpg`（**1:1 像素鎖定左右眼距、寬度與原生座標，5 款一律分別產出獨立 `1024×1024` 單件，禁止縮成 2×2 四宮格合圖**）；**全部純白底 `#FFFFFF`、僅繪 `#3A281E` 暖深棕色鉛筆上眼皮／眉線線稿，嚴禁畫出下眼眶圓弧，亦不含眼白／虹膜／貓毛／填色塊**：
+- **統一上傳：** `Ref A` ＋ 零件 3 `eye_socket__big_round__linework.png`（**1:1 像素鎖定左右眼距、寬度與原生座標，5 款一律分別產出獨立 `1024×1024` 單件，禁止縮成 2×2 四宮格合圖**）；**全部純白底 `#FFFFFF`、僅繪 `#3A281E` 暖深棕色鉛筆上眼皮／眉線線稿，嚴禁畫出下眼眶圓弧，亦不含眼白／虹膜／貓毛／填色塊**：
   - **5-1 `eyelid_expr__neutral__linework.png`：** `symmetrical pair of gentle neutral upper eyelid contour lines`
   - **5-2 `eyelid_expr__happy_squint__linework.png`：** `symmetrical pair of happy closed curved smiling cat eyes (warm arched "^ ^" curves)`
   - **5-3 `eyelid_expr__sleep_closed__linework.png`：** `symmetrical pair of peaceful sleeping closed cat eyes (relaxed downward-curved "u u" strokes)`
@@ -277,4 +277,4 @@ Generate a 1024x1024 square 2D game modular character part: ONLY the isolated pl
    - 所有 `*_fur_base.png` 強制去飽和度（`Saturation = 0`），並將內部像素亮度線性映射校準至規格安全區間 **`L = 0.58 ~ 0.94`**（確保顯性純白與奶油貓絕不發灰變髒）。
    - 所有黑底白紋 `mask_*.png` 直接以亮度轉為「純白 `#FFFFFF` ＋ Alpha 通道」透明 PNG。
 3. **步驟 3（雙件拆切、組件對齊並輸出 `manifest.json` 供 Rive 綁骨）：**
-   - 凡採同畫布對稱產圖之雙件檔（`ear_pair__*`、`arm_pair__*`、`leg_pair__*`、`eye_socket__*`）於後製階段依中線切分為獨立左右透明 PNG（`ear_L`/`ear_R`、`arm_L`/`arm_R`、`leg_L`/`leg_R`、`eye_socket_L`/`eye_socket_R`，嚴格對齊 §1 命名規則）；5 款 `eyelid_expr` 鎖定 `eye_socket` 原生 `1.0x` 座標與雙眼中心、`mouth_expr` 4 款對齊 §1 `(512, 445)`，並於 `manifest.json` 記錄全數資產之 `contentBBox` 與 `targetAnchor`（映射契約見 [PHASE-B-RIVE-COMPOSITOR-CONTRACT.md](PHASE-B-RIVE-COMPOSITOR-CONTRACT.md) §2.1）。再將全部 12 組透明零件依 §4.3 鐵律 A（眼眶 Clipping Path）與鐵律 B（2.5D 球面視差轉身）匯入 **Rive** 完成綁骨並輸出單一 `.riv`，交由 Phase B 渲染層對接 `PetViewModel` 與 3 層動態預合成器。
+   - 凡採同畫布對稱產圖之雙件檔（`ear_pair__*`、`arm_pair__*`、`leg_pair__*`、`eye_socket__*`）於後製階段依中線切分為獨立左右透明 PNG（`ear_L`/`ear_R`、`arm_L`/`arm_R`、`leg_L`/`leg_R`、`eye_socket_L`/`eye_socket_R`，嚴格對齊 §1 命名規則）；5 款 `eyelid_expr` 鎖定 `eye_socket` 原生 `1.0x` 座標與雙眼中心、`mouth_expr` 4 款對齊 §1 `(512, 445)`，並於 `manifest.json` 記錄全數資產之 `contentBBox` 與 `targetAnchor`（映射契約見 [PHASE-B-RIVE-COMPOSITOR-CONTRACT.md](PHASE-B-RIVE-COMPOSITOR-CONTRACT.md) §2.1.1）。再將全部 12 組透明零件依 §4.3 鐵律 A（眼眶 Clipping Path）與鐵律 B（2.5D 球面視差轉身）匯入 **Rive** 完成綁骨並輸出單一 `.riv`，交由 Phase B 渲染層對接 `PetViewModel` 與 3 層動態預合成器。

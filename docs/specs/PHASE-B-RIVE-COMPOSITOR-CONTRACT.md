@@ -78,7 +78,7 @@
 
 | 資產／零件組 | `targetAnchor.name` | Rive §1 舞台座標 | `basis`（對照依據） | `placement`（母片定位語意） |
 | --- | --- | :---: | --- | --- |
-| `ANCHOR_01`、`body_torso` | `pelvis` | `(512, 690)` | `section1` | `in_place` |
+| `ANCHOR_01`、`body_torso` ＋ `body_torso` 花色遮罩 | `pelvis` | `(512, 690)` | `section1` | `in_place` |
 | `arm_L/R`、`leg_L/R`、`chest_ruff` | `pelvis` | `(512, 690)` | `section1_parent_bone`（依 §4.1 骨架樹取最近 §1 祖先骨） | `in_place` |
 | `paw_pad` | `pelvis` | `(512, 690)` | `section1_parent_bone` | `closeup`（保留高解析特寫，由 Rive 縮放） |
 | `head` ＋ `head` 花色遮罩 | `neck` | `(512, 520)` | `section1` | `in_place` |
