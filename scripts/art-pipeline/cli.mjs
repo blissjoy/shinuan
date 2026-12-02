@@ -18,6 +18,19 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { processAssets, verifyAssets } from './pipeline.mjs';
 import { generatePreviews } from './preview.mjs';
 
+/**
+ * @param {import('./pipeline.mjs').ManifestAlignment} a
+ * @returns {string}
+ */
+function alignmentLine(a) {
+  const pct = (/** @type {number | null} */ v) => `${((v ?? 1) * 100).toFixed(3)}%`;
+  if (a.status === 'skipped_missing') return `輪廓對齊 ${a.part}: ${a.status}`;
+  if (a.method === 'open_joint') {
+    return `輪廓對齊 ${a.part}: ${a.status}（開放件 ${a.openSides.join('/')}；封閉側誤差 ${pct(a.closedSideError)}、線稿覆蓋率 ${pct(a.containment)}）`;
+  }
+  return `輪廓對齊 ${a.part}: ${a.status}（誤差 ${pct(a.error)}）`;
+}
+
 export const REPO_ROOT = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 export const DEFAULT_ASSETS_DIR = resolve(REPO_ROOT, 'assets', 'cats', 'exotic_flat_face');
 export const DEFAULT_RAW_DIR = 'D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw';
@@ -76,7 +89,7 @@ export function main(argv, io = {}) {
       log(`處理原圖 ${r.processedRaw.length} 組 → 寫入 ${r.writtenOutputs.length} 張；manifest 現有 ${r.manifest.presentOutputs}/${r.manifest.catalog.outputs} 張（complete=${r.manifest.complete}）`);
       if (r.missingRaw.length > 0) log(`⚠ 階段性略過缺件原圖 ${r.missingRaw.length} 組：${r.missingRaw.join(', ')}`);
       for (const a of r.manifest.alignment) {
-        log(`  輪廓對齊 ${a.part}: ${a.status}${a.error === null ? '' : `（誤差 ${(a.error * 100).toFixed(3)}%）`}`);
+        log(`  ${alignmentLine(a)}`);
       }
       if (!r.ok) {
         for (const m of r.issues) error(`✖ ${m}`);
@@ -88,7 +101,7 @@ export function main(argv, io = {}) {
       const outDir = resolve(opts.outDir ?? DEFAULT_ASSETS_DIR);
       const r = verifyAssets(outDir, { allowPartial: opts.allowPartial, expectCount: opts.expectCount });
       for (const a of r.alignment) {
-        log(`  輪廓對齊 ${a.part}: ${a.status}${a.error === null ? '' : `（誤差 ${(a.error * 100).toFixed(3)}%）`}`);
+        log(`  ${alignmentLine(a)}`);
       }
       if (!r.ok) {
         for (const m of r.errors) error(`✖ ${m}`);

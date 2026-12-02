@@ -11,6 +11,8 @@
     "furLumaMin": 148,
     "furLumaMax": 240,
     "alignmentMaxError": 0.01,
+    "alignmentOpenContainmentMin": 0.99,
+    "alignmentOpenDilatePx": 5,
     "placementTolerancePx": 1,
     "eyelidFitScaleMin": 0.8,
     "eyelidFitScaleMax": 1.25,
@@ -55,33 +57,9 @@
     "rawSpecs": 40,
     "outputs": 50
   },
-  "complete": false,
-  "presentOutputs": 27,
-  "missingOutputs": [
-    "ear_L__small_round__linework",
-    "ear_R__small_round__linework",
-    "eye_iris__standard__pupil_highlight",
-    "eyelid_expr__neutral__linework",
-    "eyelid_expr__happy_squint__linework",
-    "eyelid_expr__sleep_closed__linework",
-    "eyelid_expr__angry_brow__linework",
-    "eyelid_expr__sad_droopy__linework",
-    "nose__standard__linework",
-    "body_torso__chubby__linework",
-    "arm_L__standard__linework",
-    "arm_R__standard__linework",
-    "leg_L__standard__linework",
-    "leg_R__standard__linework",
-    "tail__short_bobtail__linework",
-    "body_torso__chubby__mask_tabby_mackerel",
-    "body_torso__chubby__mask_bicolor_tuxedo",
-    "body_torso__chubby__mask_calico_patch_a",
-    "body_torso__chubby__mask_calico_patch_b",
-    "body_torso__chubby__mask_starry_rare",
-    "paw_pad__standard__mottle_mask",
-    "chest_ruff__fluffy__fur_base",
-    "chest_ruff__fluffy__linework"
-  ],
+  "complete": true,
+  "presentOutputs": 50,
+  "missingOutputs": [],
   "assets": [
     {
       "id": "ANCHOR_01_master_grayscale_cat",
@@ -1773,6 +1751,1437 @@
         "maxLumaFg": 240,
         "residualGreenPixels": 0
       }
+    },
+    {
+      "id": "ear_L__small_round__linework",
+      "file": "ear_L__small_round__linework.png",
+      "sha256": "c7ab8bdd02b2b231de185806bc8d0f33fac9fc9de824a07af24094d4b59b1172",
+      "bytes": 115371,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "ear_L",
+      "variant": "small_round",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 96,
+        "y": 292,
+        "width": 279,
+        "height": 334
+      },
+      "targetAnchor": {
+        "name": "ear_root_L",
+        "x": 340,
+        "y": 225,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "rawId": "ear_pair__small_round__linework",
+        "rawFile": "ear_pair__small_round__linework.jpg",
+        "rawSha256": "2d7127f8ecae52697e1584b040f87b7bc9a6e1da48acf1d5c4839469e5c66c8e",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
+        "group": "required_a",
+        "mode": "white_line",
+        "split": "pair",
+        "index": 0
+      },
+      "stats": {
+        "width": 1024,
+        "height": 1024,
+        "nonTransparentPixels": 38431,
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maxChromaFg": 250,
+        "minLumaFg": 0,
+        "maxLumaFg": 222,
+        "residualGreenPixels": 0
+      }
+    },
+    {
+      "id": "ear_R__small_round__linework",
+      "file": "ear_R__small_round__linework.png",
+      "sha256": "9400936040ef6ba6c02f69517dedf7341e93907c2f500c747b59cedc925b74d9",
+      "bytes": 114045,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "ear_R",
+      "variant": "small_round",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 648,
+        "y": 292,
+        "width": 280,
+        "height": 334
+      },
+      "targetAnchor": {
+        "name": "ear_root_R",
+        "x": 684,
+        "y": 225,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "rawId": "ear_pair__small_round__linework",
+        "rawFile": "ear_pair__small_round__linework.jpg",
+        "rawSha256": "2d7127f8ecae52697e1584b040f87b7bc9a6e1da48acf1d5c4839469e5c66c8e",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
+        "group": "required_a",
+        "mode": "white_line",
+        "split": "pair",
+        "index": 1
+      },
+      "stats": {
+        "width": 1024,
+        "height": 1024,
+        "nonTransparentPixels": 38810,
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maxChromaFg": 250,
+        "minLumaFg": 0,
+        "maxLumaFg": 222,
+        "residualGreenPixels": 0
+      }
+    },
+    {
+      "id": "eye_iris__standard__pupil_highlight",
+      "file": "eye_iris__standard__pupil_highlight.png",
+      "sha256": "fb49e9342dbea2db060eaea3eb9afe1d204e84a0e9a714ee496adbf0048bfe65",
+      "bytes": 175503,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "eye_iris",
+      "variant": "standard",
+      "layer": "pupil_highlight",
+      "contentBBox": {
+        "x": 261,
+        "y": 262,
+        "width": 501,
+        "height": 502
+      },
+      "targetAnchor": {
+        "name": "eye_center_L",
+        "x": 418,
+        "y": 395,
+        "basis": "section1",
+        "placement": "closeup",
+        "mirror": {
+          "name": "eye_center_R",
+          "x": 606,
+          "y": 395
+        }
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "rawId": "eye_iris__standard__pupil_highlight",
+        "rawFile": "eye_iris__standard__pupil_highlight.png",
+        "rawSha256": "24b01f24c47c3b653ffa219198ae88e9369b9aaf4865036535b962b19d9295d7",
+        "rawFormat": "jpeg",
+        "rawWidth": 2048,
+        "rawHeight": 2048,
+        "resampled": true,
+        "group": "required_a",
+        "mode": "green_key",
+        "split": "none",
+        "index": 0
+      },
+      "stats": {
+        "width": 1024,
+        "height": 1024,
+        "nonTransparentPixels": 196579,
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maxChromaFg": 255,
+        "minLumaFg": 6,
+        "maxLumaFg": 255,
+        "residualGreenPixels": 0
+      }
+    },
+    {
+      "id": "eyelid_expr__neutral__linework",
+      "file": "eyelid_expr__neutral__linework.png",
+      "sha256": "d0738f5ed32a73ca15992175fe86d67a8990beac78e0e32c02e9f84f8a74fc67",
+      "bytes": 79793,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "eyelid_expr",
+      "variant": "neutral",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 56,
+        "y": 320,
+        "width": 914,
+        "height": 208
+      },
+      "targetAnchor": {
+        "name": "eye_center_mid",
+        "x": 512,
+        "y": 395,
+        "basis": "section1_midpoint",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "eye_socket_fit",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "rawId": "eyelid_expr__neutral__linework",
+        "rawFile": "eyelid_expr__neutral__linework.jpg",
+        "rawSha256": "d0ed1cd5fa9594e549e9a384fc55975c01491a8f728c546909120b03412d1d62",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
+        "group": "required_a",
+        "mode": "white_line",
+        "split": "none",
+        "index": 0
+      },
+      "stats": {
+        "width": 1024,
+        "height": 1024,
+        "nonTransparentPixels": 32228,
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maxChromaFg": 250,
+        "minLumaFg": 0,
+        "maxLumaFg": 222,
+        "residualGreenPixels": 0
+      }
+    },
+    {
+      "id": "eyelid_expr__happy_squint__linework",
+      "file": "eyelid_expr__happy_squint__linework.png",
+      "sha256": "e75d6036f9a64e62e914fba038e5aacbf7d9fc71b9ecd5e93cc8134b4418986c",
+      "bytes": 86057,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "eyelid_expr",
+      "variant": "happy_squint",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 54,
+        "y": 320,
+        "width": 914,
+        "height": 227
+      },
+      "targetAnchor": {
+        "name": "eye_center_mid",
+        "x": 512,
+        "y": 395,
+        "basis": "section1_midpoint",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "eye_socket_fit",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "rawId": "eyelid_expr__happy_squint__linework",
+        "rawFile": "eyelid_expr__happy_squint__linework.jpg",
+        "rawSha256": "f5b13a6d1b00a48c00d1c235e04af5c53ea6f2e464f1960e4660683854dd2be6",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
+        "group": "required_a",
+        "mode": "white_line",
+        "split": "none",
+        "index": 0
+      },
+      "stats": {
+        "width": 1024,
+        "height": 1024,
+        "nonTransparentPixels": 32984,
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maxChromaFg": 250,
+        "minLumaFg": 0,
+        "maxLumaFg": 222,
+        "residualGreenPixels": 0
+      }
+    },
+    {
+      "id": "eyelid_expr__sleep_closed__linework",
+      "file": "eyelid_expr__sleep_closed__linework.png",
+      "sha256": "a1288693f996d81340354c74a3ecaea329a9274958aa5e384c6945e2122553c1",
+      "bytes": 72288,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "eyelid_expr",
+      "variant": "sleep_closed",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 51,
+        "y": 504,
+        "width": 919,
+        "height": 124
+      },
+      "targetAnchor": {
+        "name": "eye_center_mid",
+        "x": 512,
+        "y": 395,
+        "basis": "section1_midpoint",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "eye_socket_fit",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "rawId": "eyelid_expr__sleep_closed__linework",
+        "rawFile": "eyelid_expr__sleep_closed__linework.jpg",
+        "rawSha256": "0ea7e799c9dfe9706dba62dc55ab6d1e26eeb677093cd73b4ec0cf0fd9b697e5",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
+        "group": "required_a",
+        "mode": "white_line",
+        "split": "none",
+        "index": 0
+      },
+      "stats": {
+        "width": 1024,
+        "height": 1024,
+        "nonTransparentPixels": 23024,
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maxChromaFg": 250,
+        "minLumaFg": 0,
+        "maxLumaFg": 222,
+        "residualGreenPixels": 0
+      }
+    },
+    {
+      "id": "eyelid_expr__angry_brow__linework",
+      "file": "eyelid_expr__angry_brow__linework.png",
+      "sha256": "517db2a2f14d6115de76ffac96b8ba785912fd9a43a0695f3a0128910dd1b54a",
+      "bytes": 114147,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "eyelid_expr",
+      "variant": "angry_brow",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 57,
+        "y": 322,
+        "width": 908,
+        "height": 292
+      },
+      "targetAnchor": {
+        "name": "eye_center_mid",
+        "x": 512,
+        "y": 395,
+        "basis": "section1_midpoint",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "eye_socket_fit",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "rawId": "eyelid_expr__angry_brow__linework",
+        "rawFile": "eyelid_expr__angry_brow__linework.jpg",
+        "rawSha256": "9eda3cf72663b356772bdd4f15a19bac99a32e582dc1b78465b0877d7d32b7e5",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
+        "group": "required_a",
+        "mode": "white_line",
+        "split": "none",
+        "index": 0
+      },
+      "stats": {
+        "width": 1024,
+        "height": 1024,
+        "nonTransparentPixels": 31244,
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maxChromaFg": 250,
+        "minLumaFg": 0,
+        "maxLumaFg": 222,
+        "residualGreenPixels": 0
+      }
+    },
+    {
+      "id": "eyelid_expr__sad_droopy__linework",
+      "file": "eyelid_expr__sad_droopy__linework.png",
+      "sha256": "48d7b7e51039fdcb50117bc191c3c2025e7f752b27b152cb76ebcb78287349ce",
+      "bytes": 255328,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "eyelid_expr",
+      "variant": "sad_droopy",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 20,
+        "y": 157,
+        "width": 984,
+        "height": 523
+      },
+      "targetAnchor": {
+        "name": "eye_center_mid",
+        "x": 512,
+        "y": 395,
+        "basis": "section1_midpoint",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "eye_socket_fit",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "rawId": "eyelid_expr__sad_droopy__linework",
+        "rawFile": "eyelid_expr__sad_droopy__linework.jpg",
+        "rawSha256": "5661c5817a385d6c49c63711c05d223b745d5f897d8869eb189ae791084ad3af",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
+        "group": "required_a",
+        "mode": "white_line",
+        "split": "none",
+        "index": 0
+      },
+      "stats": {
+        "width": 1024,
+        "height": 1024,
+        "nonTransparentPixels": 76948,
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maxChromaFg": 250,
+        "minLumaFg": 0,
+        "maxLumaFg": 222,
+        "residualGreenPixels": 0
+      }
+    },
+    {
+      "id": "nose__standard__linework",
+      "file": "nose__standard__linework.png",
+      "sha256": "e934efa9ded8f58c04feea6b66484e0f0c60d8efaa929525914ffe589a38ea68",
+      "bytes": 76767,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "nose",
+      "variant": "standard",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 240,
+        "y": 341,
+        "width": 544,
+        "height": 355
+      },
+      "targetAnchor": {
+        "name": "nose_mouth_center",
+        "x": 512,
+        "y": 445,
+        "basis": "section1",
+        "placement": "closeup"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "rawId": "nose__standard__linework",
+        "rawFile": "nose__standard__linework.jpg",
+        "rawSha256": "f2f2dac3219f7d563a3c6e833298e3a34c135bb429baec8b1c5640c27ea405da",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
+        "group": "required_a",
+        "mode": "white_line",
+        "split": "none",
+        "index": 0
+      },
+      "stats": {
+        "width": 1024,
+        "height": 1024,
+        "nonTransparentPixels": 20732,
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maxChromaFg": 250,
+        "minLumaFg": 0,
+        "maxLumaFg": 222,
+        "residualGreenPixels": 0
+      }
+    },
+    {
+      "id": "body_torso__chubby__linework",
+      "file": "body_torso__chubby__linework.png",
+      "sha256": "b7a2b907c6e6ead43be408ad7b8c81e1523393c8750469b0fbc62cee984551ab",
+      "bytes": 420309,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "chubby",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 110,
+        "y": 118,
+        "width": 804,
+        "height": 826
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "rawId": "body_torso__chubby__linework",
+        "rawFile": "body_torso__chubby__linework.jpg",
+        "rawSha256": "d5604fa3fc1a341091bf1f4972dc62cb0a94cbf4afa717efffca52822a6a3819",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
+        "group": "required_a",
+        "mode": "white_line",
+        "split": "none",
+        "index": 0
+      },
+      "stats": {
+        "width": 1024,
+        "height": 1024,
+        "nonTransparentPixels": 109872,
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maxChromaFg": 250,
+        "minLumaFg": 0,
+        "maxLumaFg": 222,
+        "residualGreenPixels": 0
+      }
+    },
+    {
+      "id": "arm_L__standard__linework",
+      "file": "arm_L__standard__linework.png",
+      "sha256": "df3d13be03b9980aaae24d4f69e2cdc6b10567bc6f9e01e0b1644e46777cc46e",
+      "bytes": 95689,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "arm_L",
+      "variant": "standard",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 77,
+        "y": 104,
+        "width": 309,
+        "height": 824
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1_parent_bone",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "rawId": "arm_pair__standard__linework",
+        "rawFile": "arm_pair__standard__linework.jpg",
+        "rawSha256": "1660b984a308cb8ad95663921f0fce70daac39a7526bd6b131d7fd3308037962",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
+        "group": "required_a",
+        "mode": "white_line",
+        "split": "pair",
+        "index": 0
+      },
+      "stats": {
+        "width": 1024,
+        "height": 1024,
+        "nonTransparentPixels": 24220,
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maxChromaFg": 250,
+        "minLumaFg": 0,
+        "maxLumaFg": 222,
+        "residualGreenPixels": 0
+      }
+    },
+    {
+      "id": "arm_R__standard__linework",
+      "file": "arm_R__standard__linework.png",
+      "sha256": "21e6723950c89e8af245cf30055ad70940295a860511ceeb354f7d7144b6d1f2",
+      "bytes": 96220,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "arm_R",
+      "variant": "standard",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 638,
+        "y": 104,
+        "width": 310,
+        "height": 824
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1_parent_bone",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "rawId": "arm_pair__standard__linework",
+        "rawFile": "arm_pair__standard__linework.jpg",
+        "rawSha256": "1660b984a308cb8ad95663921f0fce70daac39a7526bd6b131d7fd3308037962",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
+        "group": "required_a",
+        "mode": "white_line",
+        "split": "pair",
+        "index": 1
+      },
+      "stats": {
+        "width": 1024,
+        "height": 1024,
+        "nonTransparentPixels": 24047,
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maxChromaFg": 250,
+        "minLumaFg": 0,
+        "maxLumaFg": 222,
+        "residualGreenPixels": 0
+      }
+    },
+    {
+      "id": "leg_L__standard__linework",
+      "file": "leg_L__standard__linework.png",
+      "sha256": "66e558166c6fb9657aca6cc33eaecb1476282c53af4e33f6d4a86695718ebed5",
+      "bytes": 128906,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "leg_L",
+      "variant": "standard",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 65,
+        "y": 208,
+        "width": 366,
+        "height": 736
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1_parent_bone",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "rawId": "leg_pair__standard__linework",
+        "rawFile": "leg_pair__standard__linework.jpg",
+        "rawSha256": "fb4ba1bc651a63e2181b47c5731f6190f705e15ed623b892ef178a12fc79a453",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
+        "group": "required_a",
+        "mode": "white_line",
+        "split": "pair",
+        "index": 0
+      },
+      "stats": {
+        "width": 1024,
+        "height": 1024,
+        "nonTransparentPixels": 32640,
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maxChromaFg": 250,
+        "minLumaFg": 0,
+        "maxLumaFg": 222,
+        "residualGreenPixels": 0
+      }
+    },
+    {
+      "id": "leg_R__standard__linework",
+      "file": "leg_R__standard__linework.png",
+      "sha256": "f714490d4bb80afffc2bb1a0bf5b8ff314fb6dada198ba59d968f65f71fdfb59",
+      "bytes": 127321,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "leg_R",
+      "variant": "standard",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 592,
+        "y": 208,
+        "width": 368,
+        "height": 736
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1_parent_bone",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "rawId": "leg_pair__standard__linework",
+        "rawFile": "leg_pair__standard__linework.jpg",
+        "rawSha256": "fb4ba1bc651a63e2181b47c5731f6190f705e15ed623b892ef178a12fc79a453",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
+        "group": "required_a",
+        "mode": "white_line",
+        "split": "pair",
+        "index": 1
+      },
+      "stats": {
+        "width": 1024,
+        "height": 1024,
+        "nonTransparentPixels": 32190,
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maxChromaFg": 250,
+        "minLumaFg": 0,
+        "maxLumaFg": 222,
+        "residualGreenPixels": 0
+      }
+    },
+    {
+      "id": "tail__short_bobtail__linework",
+      "file": "tail__short_bobtail__linework.png",
+      "sha256": "da42215fccb0dda6b24cce7bab0aaded39f3be865192f0bbcb37943267a6b116",
+      "bytes": 287848,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "tail",
+      "variant": "short_bobtail",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 124,
+        "y": 264,
+        "width": 796,
+        "height": 507
+      },
+      "targetAnchor": {
+        "name": "tail_root",
+        "x": 675,
+        "y": 765,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "rawId": "tail__short_bobtail__linework",
+        "rawFile": "tail__short_bobtail__linework.jpg",
+        "rawSha256": "a29676a2bbcf8a96bdd6c38cdc901f3f1ef3e8a938555f1ea349c3fb34a6391e",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
+        "group": "required_a",
+        "mode": "white_line",
+        "split": "none",
+        "index": 0
+      },
+      "stats": {
+        "width": 1024,
+        "height": 1024,
+        "nonTransparentPixels": 73412,
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maxChromaFg": 250,
+        "minLumaFg": 0,
+        "maxLumaFg": 222,
+        "residualGreenPixels": 0
+      }
+    },
+    {
+      "id": "body_torso__chubby__mask_tabby_mackerel",
+      "file": "body_torso__chubby__mask_tabby_mackerel.png",
+      "sha256": "57b3dc6a1a3eb636137631947285005c387cc0e821ab41fe10f3133faf790b24",
+      "bytes": 279153,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "chubby",
+      "layer": "mask_tabby_mackerel",
+      "contentBBox": {
+        "x": 113,
+        "y": 94,
+        "width": 797,
+        "height": 809
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "rawId": "body_torso__chubby__mask_tabby_mackerel",
+        "rawFile": "body_torso__chubby__mask_tabby_mackerel.jpg",
+        "rawSha256": "2699258a1c35ceaf89610d99aeabb3e8cf2ab0581fc8bedda9b6ce6abd090acd",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
+        "group": "optional",
+        "mode": "black_mask",
+        "split": "none",
+        "index": 0
+      },
+      "stats": {
+        "width": 1024,
+        "height": 1024,
+        "nonTransparentPixels": 161278,
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maxChromaFg": 0,
+        "minLumaFg": 255,
+        "maxLumaFg": 255,
+        "residualGreenPixels": 0
+      }
+    },
+    {
+      "id": "body_torso__chubby__mask_bicolor_tuxedo",
+      "file": "body_torso__chubby__mask_bicolor_tuxedo.png",
+      "sha256": "a1ba964718420aade1504090cb08d13bba90cf586e5f7685bcd5ae20192a6b26",
+      "bytes": 246476,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "chubby",
+      "layer": "mask_bicolor_tuxedo",
+      "contentBBox": {
+        "x": 231,
+        "y": 129,
+        "width": 570,
+        "height": 789
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "rawId": "body_torso__chubby__mask_bicolor_tuxedo",
+        "rawFile": "body_torso__chubby__mask_bicolor_tuxedo.jpg",
+        "rawSha256": "9d8a11d0703aee58f3d80865f37fc6e48b4c4f69890545f14f1e5421c343f9e1",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
+        "group": "optional",
+        "mode": "black_mask",
+        "split": "none",
+        "index": 0
+      },
+      "stats": {
+        "width": 1024,
+        "height": 1024,
+        "nonTransparentPixels": 338182,
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maxChromaFg": 0,
+        "minLumaFg": 255,
+        "maxLumaFg": 255,
+        "residualGreenPixels": 0
+      }
+    },
+    {
+      "id": "body_torso__chubby__mask_calico_patch_a",
+      "file": "body_torso__chubby__mask_calico_patch_a.png",
+      "sha256": "b938e8d2ee10afc78f7b1b99003696d747bbe3cf845f6f5a208c30d1785ff301",
+      "bytes": 184339,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "chubby",
+      "layer": "mask_calico_patch_a",
+      "contentBBox": {
+        "x": 134,
+        "y": 118,
+        "width": 776,
+        "height": 825
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "rawId": "body_torso__chubby__mask_calico_patch_a",
+        "rawFile": "body_torso__chubby__mask_calico_patch_a.jpg",
+        "rawSha256": "409e28c26310158d576c91f1d7aaebf30996473cb7116b8f434758a594931757",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
+        "group": "optional",
+        "mode": "black_mask",
+        "split": "none",
+        "index": 0
+      },
+      "stats": {
+        "width": 1024,
+        "height": 1024,
+        "nonTransparentPixels": 244837,
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maxChromaFg": 0,
+        "minLumaFg": 255,
+        "maxLumaFg": 255,
+        "residualGreenPixels": 0
+      }
+    },
+    {
+      "id": "body_torso__chubby__mask_calico_patch_b",
+      "file": "body_torso__chubby__mask_calico_patch_b.png",
+      "sha256": "1fcdb5907809cbcd720320c0ebe7f5a11c2e940580d738642ae9c4efc682cd01",
+      "bytes": 146414,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "chubby",
+      "layer": "mask_calico_patch_b",
+      "contentBBox": {
+        "x": 113,
+        "y": 95,
+        "width": 713,
+        "height": 844
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "rawId": "body_torso__chubby__mask_calico_patch_b",
+        "rawFile": "body_torso__chubby__mask_calico_patch_b.jpg",
+        "rawSha256": "65aa7fb3d7db5f06c0dfe7cef86bcf228afa632d7693f8fd1af48b76fe43d4e9",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
+        "group": "optional",
+        "mode": "black_mask",
+        "split": "none",
+        "index": 0
+      },
+      "stats": {
+        "width": 1024,
+        "height": 1024,
+        "nonTransparentPixels": 195528,
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maxChromaFg": 0,
+        "minLumaFg": 255,
+        "maxLumaFg": 255,
+        "residualGreenPixels": 0
+      }
+    },
+    {
+      "id": "body_torso__chubby__mask_starry_rare",
+      "file": "body_torso__chubby__mask_starry_rare.png",
+      "sha256": "58ae8f97a1c72bfd668a11b787977e0d1909f64c64adc8681e38a5aedd6977ba",
+      "bytes": 55633,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "chubby",
+      "layer": "mask_starry_rare",
+      "contentBBox": {
+        "x": 167,
+        "y": 142,
+        "width": 691,
+        "height": 480
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "rawId": "body_torso__chubby__mask_starry_rare",
+        "rawFile": "body_torso__chubby__mask_starry_rare.jpg",
+        "rawSha256": "639d72f5186dbd48d7f9e5bb2a67c344d7d6dedfd8a76767818cb12112a0133f",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
+        "group": "optional",
+        "mode": "black_mask",
+        "split": "none",
+        "index": 0
+      },
+      "stats": {
+        "width": 1024,
+        "height": 1024,
+        "nonTransparentPixels": 23790,
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maxChromaFg": 0,
+        "minLumaFg": 255,
+        "maxLumaFg": 255,
+        "residualGreenPixels": 0
+      }
+    },
+    {
+      "id": "paw_pad__standard__mottle_mask",
+      "file": "paw_pad__standard__mottle_mask.png",
+      "sha256": "dc5e438e5828a8082bd13f90b2633661f4ccf54f586eb1c3513082a103a81717",
+      "bytes": 196961,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "paw_pad",
+      "variant": "standard",
+      "layer": "mottle_mask",
+      "contentBBox": {
+        "x": 169,
+        "y": 190,
+        "width": 687,
+        "height": 640
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1_parent_bone",
+        "placement": "closeup"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "rawId": "paw_pad__standard__mottle_mask",
+        "rawFile": "paw_pad__standard__mottle_mask.jpg",
+        "rawSha256": "ae78b4d7f7bd7f74136330803d908c449e908b512364f4c265b0e110f266daa2",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
+        "group": "optional",
+        "mode": "black_mask",
+        "split": "none",
+        "index": 0
+      },
+      "stats": {
+        "width": 1024,
+        "height": 1024,
+        "nonTransparentPixels": 153964,
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maxChromaFg": 0,
+        "minLumaFg": 255,
+        "maxLumaFg": 255,
+        "residualGreenPixels": 0
+      }
+    },
+    {
+      "id": "chest_ruff__fluffy__fur_base",
+      "file": "chest_ruff__fluffy__fur_base.png",
+      "sha256": "69762993f488a205fbc9391bc7223cab2503e7a09d6ec88127c6d074686665bf",
+      "bytes": 186119,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "chest_ruff",
+      "variant": "fluffy",
+      "layer": "fur_base",
+      "contentBBox": {
+        "x": 249,
+        "y": 196,
+        "width": 535,
+        "height": 350
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1_parent_bone",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "rawId": "chest_ruff__fluffy__fur_base",
+        "rawFile": "chest_ruff__fluffy__fur_base.jpg",
+        "rawSha256": "acc650db94f953110dd934ab7303eb3eb35c47c02f980267c4dd615b05c1cad0",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
+        "group": "optional",
+        "mode": "white_fur",
+        "split": "none",
+        "index": 0
+      },
+      "stats": {
+        "width": 1024,
+        "height": 1024,
+        "nonTransparentPixels": 114473,
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maxChromaFg": 0,
+        "minLumaFg": 148,
+        "maxLumaFg": 240,
+        "residualGreenPixels": 0
+      }
+    },
+    {
+      "id": "chest_ruff__fluffy__linework",
+      "file": "chest_ruff__fluffy__linework.png",
+      "sha256": "a297745507dd93fccd54e00d9fe1a8d01ecb7765f81dbd7898a43b4f68ccd95e",
+      "bytes": 162874,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "chest_ruff",
+      "variant": "fluffy",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 248,
+        "y": 192,
+        "width": 541,
+        "height": 358
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1_parent_bone",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "rawId": "chest_ruff__fluffy__linework",
+        "rawFile": "chest_ruff__fluffy__linework.jpg",
+        "rawSha256": "72a426047d110c49dcc64ae62595c927f533cdf5780627fc5d7279261aaa598a",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
+        "group": "optional",
+        "mode": "white_line",
+        "split": "none",
+        "index": 0
+      },
+      "stats": {
+        "width": 1024,
+        "height": 1024,
+        "nonTransparentPixels": 40187,
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maxChromaFg": 250,
+        "minLumaFg": 0,
+        "maxLumaFg": 222,
+        "residualGreenPixels": 0
+      }
     }
   ],
   "alignment": [
@@ -1780,100 +3189,164 @@
       "part": "head",
       "baseId": "head__flat_face__fur_base",
       "lineId": "head__flat_face__linework",
+      "method": "closed_silhouette",
+      "openSides": [],
       "status": "pass",
       "bboxError": 0.000977,
       "centroidError": 0.000261,
+      "closedSideError": null,
+      "containment": null,
       "error": 0.000977
     },
     {
       "part": "ear_L",
       "baseId": "ear_L__small_round__fur_base",
       "lineId": "ear_L__small_round__linework",
-      "status": "skipped_missing",
+      "method": "open_joint",
+      "openSides": [
+        "bottom",
+        "right"
+      ],
+      "status": "pass",
       "bboxError": null,
       "centroidError": null,
-      "error": null
+      "closedSideError": 0,
+      "containment": 1,
+      "error": 0
     },
     {
       "part": "ear_R",
       "baseId": "ear_R__small_round__fur_base",
       "lineId": "ear_R__small_round__linework",
-      "status": "skipped_missing",
+      "method": "open_joint",
+      "openSides": [
+        "bottom",
+        "left"
+      ],
+      "status": "pass",
       "bboxError": null,
       "centroidError": null,
-      "error": null
+      "closedSideError": 0,
+      "containment": 1,
+      "error": 0
     },
     {
       "part": "nose",
       "baseId": "nose__standard__base",
       "lineId": "nose__standard__linework",
-      "status": "skipped_missing",
-      "bboxError": null,
-      "centroidError": null,
-      "error": null
+      "method": "closed_silhouette",
+      "openSides": [],
+      "status": "pass",
+      "bboxError": 0.00293,
+      "centroidError": 0.000172,
+      "closedSideError": null,
+      "containment": null,
+      "error": 0.00293
     },
     {
       "part": "body_torso",
       "baseId": "body_torso__chubby__fur_base",
       "lineId": "body_torso__chubby__linework",
-      "status": "skipped_missing",
+      "method": "open_joint",
+      "openSides": [
+        "top"
+      ],
+      "status": "pass",
       "bboxError": null,
       "centroidError": null,
-      "error": null
+      "closedSideError": 0.000977,
+      "containment": 1,
+      "error": 0.000977
     },
     {
       "part": "arm_L",
       "baseId": "arm_L__standard__fur_base",
       "lineId": "arm_L__standard__linework",
-      "status": "skipped_missing",
+      "method": "open_joint",
+      "openSides": [
+        "top"
+      ],
+      "status": "pass",
       "bboxError": null,
       "centroidError": null,
-      "error": null
+      "closedSideError": 0.001953,
+      "containment": 1,
+      "error": 0.001953
     },
     {
       "part": "arm_R",
       "baseId": "arm_R__standard__fur_base",
       "lineId": "arm_R__standard__linework",
-      "status": "skipped_missing",
+      "method": "open_joint",
+      "openSides": [
+        "top"
+      ],
+      "status": "pass",
       "bboxError": null,
       "centroidError": null,
-      "error": null
+      "closedSideError": 0.001953,
+      "containment": 1,
+      "error": 0.001953
     },
     {
       "part": "leg_L",
       "baseId": "leg_L__standard__fur_base",
       "lineId": "leg_L__standard__linework",
-      "status": "skipped_missing",
+      "method": "open_joint",
+      "openSides": [
+        "top"
+      ],
+      "status": "pass",
       "bboxError": null,
       "centroidError": null,
-      "error": null
+      "closedSideError": 0.000977,
+      "containment": 1,
+      "error": 0.000977
     },
     {
       "part": "leg_R",
       "baseId": "leg_R__standard__fur_base",
       "lineId": "leg_R__standard__linework",
-      "status": "skipped_missing",
+      "method": "open_joint",
+      "openSides": [
+        "top"
+      ],
+      "status": "pass",
       "bboxError": null,
       "centroidError": null,
-      "error": null
+      "closedSideError": 0.000977,
+      "containment": 1,
+      "error": 0.000977
     },
     {
       "part": "tail",
       "baseId": "tail__short_bobtail__fur_base",
       "lineId": "tail__short_bobtail__linework",
-      "status": "skipped_missing",
+      "method": "open_joint",
+      "openSides": [
+        "left"
+      ],
+      "status": "pass",
       "bboxError": null,
       "centroidError": null,
-      "error": null
+      "closedSideError": 0.003906,
+      "containment": 1,
+      "error": 0.003906
     },
     {
       "part": "chest_ruff",
       "baseId": "chest_ruff__fluffy__fur_base",
       "lineId": "chest_ruff__fluffy__linework",
-      "status": "skipped_missing",
+      "method": "open_joint",
+      "openSides": [
+        "top"
+      ],
+      "status": "pass",
       "bboxError": null,
       "centroidError": null,
-      "error": null
+      "closedSideError": 0.003906,
+      "containment": 0.999037,
+      "error": 0.003906
     }
   ]
 }

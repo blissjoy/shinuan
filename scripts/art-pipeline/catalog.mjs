@@ -136,22 +136,24 @@ export const ALL_OUTPUT_IDS = Object.freeze(RAW_SPECS.flatMap((s) => s.outputs))
 
 /**
  * 11 組輪廓對齊配對（底圖 `fur_base`／`base` ↔ `linework`），task-package §3.2 第 7 點。
- * @type {ReadonlyArray<{ part: string, baseId: string, lineId: string }>}
+ * `openSides`：關節開放無框側（PO 決議第 12 條）。空陣列 = 全封閉件，採實心剪影
+ * max(bboxError, centroidError) < 1%；非空 = 關節開放件，採封閉側邊界差 < 1% ＋ 線稿覆蓋率 ≥ 99% 雙指標。
+ * @type {ReadonlyArray<{ part: string, baseId: string, lineId: string, openSides: ReadonlyArray<'left' | 'top' | 'right' | 'bottom'> }>}
  */
 export const ALIGNMENT_PAIRS = Object.freeze(
-  [
-    ['head', 'head__flat_face__fur_base', 'head__flat_face__linework'],
-    ['ear_L', 'ear_L__small_round__fur_base', 'ear_L__small_round__linework'],
-    ['ear_R', 'ear_R__small_round__fur_base', 'ear_R__small_round__linework'],
-    ['nose', 'nose__standard__base', 'nose__standard__linework'],
-    ['body_torso', 'body_torso__chubby__fur_base', 'body_torso__chubby__linework'],
-    ['arm_L', 'arm_L__standard__fur_base', 'arm_L__standard__linework'],
-    ['arm_R', 'arm_R__standard__fur_base', 'arm_R__standard__linework'],
-    ['leg_L', 'leg_L__standard__fur_base', 'leg_L__standard__linework'],
-    ['leg_R', 'leg_R__standard__fur_base', 'leg_R__standard__linework'],
-    ['tail', 'tail__short_bobtail__fur_base', 'tail__short_bobtail__linework'],
-    ['chest_ruff', 'chest_ruff__fluffy__fur_base', 'chest_ruff__fluffy__linework'],
-  ].map(([part, baseId, lineId]) => Object.freeze({ part, baseId, lineId })),
+  /** @type {Array<[string, string, string, Array<'left' | 'top' | 'right' | 'bottom'>]>} */ ([
+    ['head', 'head__flat_face__fur_base', 'head__flat_face__linework', []],
+    ['ear_L', 'ear_L__small_round__fur_base', 'ear_L__small_round__linework', ['bottom', 'right']],
+    ['ear_R', 'ear_R__small_round__fur_base', 'ear_R__small_round__linework', ['bottom', 'left']],
+    ['nose', 'nose__standard__base', 'nose__standard__linework', []],
+    ['body_torso', 'body_torso__chubby__fur_base', 'body_torso__chubby__linework', ['top']],
+    ['arm_L', 'arm_L__standard__fur_base', 'arm_L__standard__linework', ['top']],
+    ['arm_R', 'arm_R__standard__fur_base', 'arm_R__standard__linework', ['top']],
+    ['leg_L', 'leg_L__standard__fur_base', 'leg_L__standard__linework', ['top']],
+    ['leg_R', 'leg_R__standard__fur_base', 'leg_R__standard__linework', ['top']],
+    ['tail', 'tail__short_bobtail__fur_base', 'tail__short_bobtail__linework', ['left']],
+    ['chest_ruff', 'chest_ruff__fluffy__fur_base', 'chest_ruff__fluffy__linework', ['top']],
+  ]).map(([part, baseId, lineId, openSides]) => Object.freeze({ part, baseId, lineId, openSides: Object.freeze(openSides) })),
 );
 
 /** 入庫檔名規則：`<part_id>__<variant_id>__<layer>.png`（ANCHOR_01 例外）。 */

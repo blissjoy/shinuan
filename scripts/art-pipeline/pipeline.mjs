@@ -4,6 +4,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { basename, join } from 'node:path';
 import {
   ALIGN_MAX_ERROR,
+  ALIGN_OPEN_CONTAINMENT_MIN,
+  ALIGN_OPEN_DILATE_PX,
   FUR_L_MAX,
   FUR_L_MIN,
   LINE_NOISE_CORE_ALPHA,
@@ -15,6 +17,7 @@ import {
   computeStats,
   contentBBox,
   measureAlignment,
+  measureOpenAlignment,
   normalizeRawSize,
   unionBBox,
 } from './algorithms.mjs';
@@ -68,8 +71,12 @@ export const EYELID_FIT_SCALE_MAX = 1.25;
  * }} ManifestAsset
  * @typedef {{
  *   part: string, baseId: string, lineId: string,
+ *   method: 'closed_silhouette' | 'open_joint',
+ *   openSides: string[],
  *   status: 'pass' | 'fail' | 'skipped_missing',
- *   bboxError: number | null, centroidError: number | null, error: number | null,
+ *   bboxError: number | null, centroidError: number | null,
+ *   closedSideError: number | null, containment: number | null,
+ *   error: number | null,
  * }} ManifestAlignment
  * @typedef {{
  *   schemaVersion: number, task: string, pipelineVersion: string,
@@ -105,28 +112,59 @@ export function readManifest(outDir) {
 
 /**
  * 依磁碟上已存在之資產重新量測輪廓對齊。
+ * - 全封閉件（openSides 為空，`closed_silhouette`）：實心剪影 max(bboxError, centroidError) < 1%；`error` 即該值。
+ * - 關節開放件（`open_joint`，PO 決議第 12 條）：封閉側邊界差 closedSideError < 1% 且線稿覆蓋率
+ *   containment ≥ ALIGN_OPEN_CONTAINMENT_MIN；`error` = closedSideError，bboxError／centroidError 不適用（null）。
  * @param {string} outDir
  * @param {Set<string>} present
  * @returns {ManifestAlignment[]}
  */
 export function computeAlignment(outDir, present) {
-  return ALIGNMENT_PAIRS.map(({ part, baseId, lineId }) => {
+  return ALIGNMENT_PAIRS.map(({ part, baseId, lineId, openSides }) => {
+    const method = openSides.length > 0 ? 'open_joint' : 'closed_silhouette';
+    const head = { part, baseId, lineId, method, openSides: [...openSides] };
     if (!present.has(baseId) || !present.has(lineId)) {
-      return { part, baseId, lineId, status: 'skipped_missing', bboxError: null, centroidError: null, error: null };
+      return { ...head, status: 'skipped_missing', bboxError: null, centroidError: null, closedSideError: null, containment: null, error: null };
     }
     const base = decodeImage(readFileSync(join(outDir, `${baseId}.png`)));
     const line = decodeImage(readFileSync(join(outDir, `${lineId}.png`)));
+    if (method === 'open_joint') {
+      const r = measureOpenAlignment(base, line, openSides);
+      return {
+        ...head,
+        status: r.pass ? 'pass' : 'fail',
+        bboxError: null,
+        centroidError: null,
+        closedSideError: round6(r.closedSideError),
+        containment: round6(r.containment),
+        error: round6(r.closedSideError),
+      };
+    }
     const r = measureAlignment(base, line);
     return {
-      part,
-      baseId,
-      lineId,
+      ...head,
       status: r.pass ? 'pass' : 'fail',
       bboxError: round6(r.bboxError),
       centroidError: round6(r.centroidError),
+      closedSideError: null,
+      containment: null,
       error: round6(r.error),
     };
   });
+}
+
+/**
+ * 輪廓對齊未通過之說明文字（process／verify／CLI 共用）。
+ * @param {ManifestAlignment} a
+ * @returns {string}
+ */
+export function describeAlignment(a) {
+  if (a.status === 'skipped_missing') return `輪廓對齊 ${a.part}: 缺件`;
+  const pct = (/** @type {number | null} */ v) => `${((v ?? 1) * 100).toFixed(3)}%`;
+  if (a.method === 'open_joint') {
+    return `輪廓對齊 ${a.part}（開放側 ${a.openSides.join('/')}）: 封閉側誤差 ${pct(a.closedSideError)}（須 < ${ALIGN_MAX_ERROR * 100}%）、線稿覆蓋率 ${pct(a.containment)}（須 ≥ ${ALIGN_OPEN_CONTAINMENT_MIN * 100}%，容差帶 ${ALIGN_OPEN_DILATE_PX}px）`;
+  }
+  return `輪廓對齊 ${a.part}: 誤差 ${pct(a.error)}（須 < ${ALIGN_MAX_ERROR * 100}%）`;
 }
 
 /**
@@ -382,7 +420,7 @@ export function processAssets(opts) {
   const present = new Set(assets.map((a) => a.id));
   const alignment = computeAlignment(opts.outDir, present);
   for (const a of alignment) {
-    if (a.status === 'fail') issues.push(`輪廓對齊 ${a.part}: 誤差 ${((a.error ?? 1) * 100).toFixed(3)}% ≥ 1%`);
+    if (a.status === 'fail') issues.push(describeAlignment(a));
   }
   /** @type {Map<string, BBox>} */
   const placedBoxes = new Map();
@@ -398,6 +436,8 @@ export function processAssets(opts) {
       furLumaMin: FUR_L_MIN,
       furLumaMax: FUR_L_MAX,
       alignmentMaxError: ALIGN_MAX_ERROR,
+      alignmentOpenContainmentMin: ALIGN_OPEN_CONTAINMENT_MIN,
+      alignmentOpenDilatePx: ALIGN_OPEN_DILATE_PX,
       placementTolerancePx: PLACEMENT_TOLERANCE_PX,
       eyelidFitScaleMin: EYELID_FIT_SCALE_MIN,
       eyelidFitScaleMax: EYELID_FIT_SCALE_MAX,
@@ -502,10 +542,17 @@ export function verifyAssets(outDir, opts = {}) {
 
   const alignment = computeAlignment(outDir, new Set([...seen].filter((id) => existsSync(join(outDir, `${id}.png`)))));
   for (const a of alignment) {
-    if (a.status === 'fail') errors.push(`輪廓對齊 ${a.part}: 誤差 ${((a.error ?? 1) * 100).toFixed(3)}% ≥ 1%`);
+    if (a.status === 'fail') errors.push(describeAlignment(a));
     if (a.status === 'skipped_missing' && !opts.allowPartial) errors.push(`輪廓對齊 ${a.part}: 缺件無法檢核（嚴格完整模式）`);
     const recorded = manifest.alignment?.find((m) => m.part === a.part);
-    if (!recorded || recorded.status !== a.status || recorded.error !== a.error) {
+    if (
+      !recorded ||
+      recorded.status !== a.status ||
+      recorded.method !== a.method ||
+      recorded.error !== a.error ||
+      recorded.containment !== a.containment ||
+      JSON.stringify(recorded.openSides) !== JSON.stringify(a.openSides)
+    ) {
       errors.push(`輪廓對齊 ${a.part}: manifest 紀錄與重新量測不一致`);
     }
   }

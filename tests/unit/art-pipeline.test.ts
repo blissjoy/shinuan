@@ -10,6 +10,8 @@ import jpeg from 'jpeg-js';
 import { afterAll, describe, expect, it } from 'vitest';
 import {
   ALIGN_MAX_ERROR,
+  ALIGN_OPEN_CONTAINMENT_MIN,
+  ALIGN_OPEN_DILATE_PX,
   FUR_L_MAX,
   FUR_L_MIN,
   LINE_NOISE_CORE_ALPHA,
@@ -20,6 +22,7 @@ import {
   createImage,
   isResidualGreen,
   measureAlignment,
+  measureOpenAlignment,
   normalizeRawSize,
   processBlackMask,
   processGreenKey,
@@ -161,6 +164,23 @@ describe('art-pipeline catalog（40 組原圖 → 50 張）', () => {
       expect(ALL_OUTPUT_IDS).toContain(p.baseId);
       expect(ALL_OUTPUT_IDS).toContain(p.lineId);
     }
+  });
+
+  it('PO 決議第 12 條：9 組關節開放件 openSides 明列，head／nose 為全封閉件', () => {
+    const sides = Object.fromEntries(ALIGNMENT_PAIRS.map((p) => [p.part, [...p.openSides]]));
+    expect(sides).toEqual({
+      head: [],
+      nose: [],
+      ear_L: ['bottom', 'right'],
+      ear_R: ['bottom', 'left'],
+      body_torso: ['top'],
+      arm_L: ['top'],
+      arm_R: ['top'],
+      leg_L: ['top'],
+      leg_R: ['top'],
+      tail: ['left'],
+      chest_ruff: ['top'],
+    });
   });
 
   it('灰階層判定：fur_base／base／ANCHOR_01', () => {
@@ -443,6 +463,74 @@ describe('輪廓對齊檢核（< 1%）', () => {
   });
   it('空線稿 → 判定不合格', () => {
     expect(measureAlignment(base, fill(N, N, [0, 0, 0], 0)).pass).toBe(false);
+  });
+});
+
+describe('關節開放件雙指標對齊檢核（PO 決議第 12 條）', () => {
+  const N = 1024;
+  const BROWN: [number, number, number] = [0x3a, 0x28, 0x1e];
+  /** 實心毛底矩形 x∈[300,700]、y∈[200,900]。 */
+  const base = fill(N, N, [0, 0, 0], 0);
+  for (let y = 200; y <= 900; y++) for (let x = 300; x <= 700; x++) setPx(base, x, y, [200, 200, 200]);
+  /** 頂部開放之 U 形線稿（左、右、下三邊；筆觸內緣貼齊毛底邊界），整體位移 dx、頂端起點 top。 */
+  function uLine(dx = 0, top = 240, thick = 6): Img {
+    const img = fill(N, N, [0, 0, 0], 0);
+    for (let y = top; y <= 900; y++) {
+      for (let t = 0; t < thick; t++) {
+        setPx(img, 300 + dx + t, y, BROWN);
+        setPx(img, 700 + dx - t, y, BROWN);
+      }
+    }
+    for (let x = 300 + dx; x <= 700 + dx; x++) for (let t = 0; t < thick; t++) setPx(img, x, 900 - t, BROWN);
+    return img;
+  }
+
+  it('門檻常數：ALIGN_MAX_ERROR 維持 1% 不放寬；覆蓋率 99%、容差帶 5px', () => {
+    expect(ALIGN_MAX_ERROR).toBe(0.01);
+    expect(ALIGN_OPEN_CONTAINMENT_MIN).toBe(0.99);
+    expect(ALIGN_OPEN_DILATE_PX).toBe(5);
+  });
+  it('開放側無收邊線：實心剪影法（質心）判定不合格，雙指標判定通過', () => {
+    const line = uLine();
+    expect(measureAlignment(base, line).pass).toBe(false);
+    const r = measureOpenAlignment(base, line, ['top']);
+    expect(r.sideErrors.top).toBeGreaterThanOrEqual(ALIGN_MAX_ERROR); // 開放側差 40px 不計
+    expect(r.closedSideError).toBeLessThan(ALIGN_MAX_ERROR);
+    expect(r.containment).toBeGreaterThanOrEqual(ALIGN_OPEN_CONTAINMENT_MIN);
+    expect(r.pass).toBe(true);
+  });
+  it('線稿外緣超出毛底 4px（容差帶內）→ 通過', () => {
+    const line = uLine();
+    for (let y = 240; y <= 900; y++) for (let x = 296; x < 300; x++) setPx(line, x, y, BROWN);
+    const r = measureOpenAlignment(base, line, ['top']);
+    expect(r.closedSideError).toBeLessThan(ALIGN_MAX_ERROR);
+    expect(r.containment).toBe(1);
+    expect(r.pass).toBe(true);
+  });
+  it('封閉側偏移 ≥ 1%（整體右移 12px）→ 不合格', () => {
+    const r = measureOpenAlignment(base, uLine(12), ['top']);
+    expect(r.closedSideError).toBeGreaterThanOrEqual(ALIGN_MAX_ERROR);
+    expect(r.pass).toBe(false);
+  });
+  it('封閉側皆貼齊但線稿飄出毛底容差帶（覆蓋率 < 99%）→ 不合格', () => {
+    const line = uLine();
+    for (let y = 100; y < 110; y++) for (let x = 400; x <= 600; x++) setPx(line, x, y, BROWN); // 開放側外之游離筆觸
+    const r = measureOpenAlignment(base, line, ['top']);
+    expect(r.closedSideError).toBeLessThan(ALIGN_MAX_ERROR);
+    expect(r.containment).toBeLessThan(ALIGN_OPEN_CONTAINMENT_MIN);
+    expect(r.pass).toBe(false);
+  });
+  it('距毛底 6px 之筆觸不計入覆蓋（容差帶上限 5px）', () => {
+    const line = fill(N, N, [0, 0, 0], 0);
+    for (let y = 300; y <= 800; y++) setPx(line, 294, y, BROWN); // 毛底左緣 x=300 外 6px
+    expect(measureOpenAlignment(base, line, ['top']).containment).toBe(0);
+  });
+  it('空線稿、非法 openSides → 不合格／拋錯', () => {
+    expect(measureOpenAlignment(base, fill(N, N, [0, 0, 0], 0), ['top']).pass).toBe(false);
+    expect(() => measureOpenAlignment(base, uLine(), [])).toThrow();
+    expect(() => measureOpenAlignment(base, uLine(), ['left', 'top', 'right', 'bottom'])).toThrow();
+    // @ts-expect-error 非法邊名
+    expect(() => measureOpenAlignment(base, uLine(), ['up'])).toThrow();
   });
 });
 
@@ -987,6 +1075,21 @@ describe('Repo 入庫資產清冊驗證（assets/cats/exotic_flat_face）', () =
     if (manifest.complete) expect(r.checkedAssets).toBe(50);
     else expect(r.checkedAssets).toBeGreaterThanOrEqual(27);
     expect(manifest.alignment.find((a) => a.part === 'head')?.status).toBe('pass');
+    if (manifest.complete) {
+      expect(manifest.alignment).toHaveLength(11);
+      for (const a of manifest.alignment) {
+        const pair = ALIGNMENT_PAIRS.find((p) => p.part === a.part);
+        expect(a.status, a.part).toBe('pass');
+        expect(a.openSides, a.part).toEqual([...(pair?.openSides ?? [])]);
+        expect(a.method, a.part).toBe(a.openSides.length > 0 ? 'open_joint' : 'closed_silhouette');
+        if (a.method === 'open_joint') {
+          expect(a.closedSideError ?? 1, a.part).toBeLessThan(ALIGN_MAX_ERROR);
+          expect(a.containment ?? 0, a.part).toBeGreaterThanOrEqual(ALIGN_OPEN_CONTAINMENT_MIN);
+        } else {
+          expect(a.error ?? 1, a.part).toBeLessThan(ALIGN_MAX_ERROR);
+        }
+      }
+    }
   });
   it('每筆條目含 contentBBox 與 targetAnchor；mouth_expr 已依方案一定位；eyelid 僅來自獨立單件原圖', () => {
     if (!manifest) return;

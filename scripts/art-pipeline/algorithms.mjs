@@ -32,6 +32,16 @@ export const ALIGN_CLOSE_RADIUS = 3;
 export const ALIGN_MAX_ERROR = 0.01;
 
 /**
+ * 關節開放件雙指標（PO 決議第 12 條）：線稿實質像素（Alpha ≥ ALIGN_ALPHA_THRESHOLD）至少 99%
+ * 須落於毛底實心剪影外擴 ≤ 5px 容差帶內。
+ */
+export const ALIGN_OPEN_CONTAINMENT_MIN = 0.99;
+export const ALIGN_OPEN_DILATE_PX = 5;
+
+/** 外框四邊名稱（`openSides` 合法值）。 */
+export const ALIGN_SIDES = Object.freeze(['left', 'top', 'right', 'bottom']);
+
+/**
  * @typedef {{ width: number, height: number, data: Uint8Array }} RgbaImage
  */
 
@@ -660,6 +670,58 @@ export function measureAlignment(base, line) {
   const centroidError = Math.hypot(b.cx - l.cx, b.cy - l.cy) / size;
   const error = Math.max(bboxError, centroidError);
   return { bboxError, centroidError, error, pass: error < ALIGN_MAX_ERROR, base: b, line: l };
+}
+
+/**
+ * @typedef {'left' | 'top' | 'right' | 'bottom'} AlignSide
+ * @typedef {{
+ *   sideErrors: Record<AlignSide, number>,
+ *   closedSideError: number,
+ *   containment: number,
+ *   pass: boolean,
+ *   base: ShapeInfo | null,
+ *   line: ShapeInfo | null,
+ * }} OpenAlignmentResult
+ */
+
+/**
+ * 關節開放件輪廓對齊雙指標（PO 決議第 12 條；門檻 ALIGN_MAX_ERROR 不放寬）：
+ *   1. 封閉側（非 openSides）外框邊界差 / 邊長 < 1%（外框取兩者實心剪影，與 measureAlignment 同基準）；
+ *   2. 線稿實質像素（Alpha ≥ ALIGN_ALPHA_THRESHOLD）落於毛底實心剪影外擴 ≤ ALIGN_OPEN_DILATE_PX 容差帶內
+ *      之比例 ≥ ALIGN_OPEN_CONTAINMENT_MIN。
+ * 開放側無收邊線，實心剪影無法填實，故不採質心誤差。
+ * @param {RgbaImage} base
+ * @param {RgbaImage} line
+ * @param {ReadonlyArray<AlignSide>} openSides
+ * @returns {OpenAlignmentResult}
+ */
+export function measureOpenAlignment(base, line, openSides) {
+  const w = base.width, h = base.height;
+  if (line.width !== w || line.height !== h) throw new Error('輪廓對齊：底圖與線稿尺寸不一致');
+  for (const s of openSides) if (!ALIGN_SIDES.includes(s)) throw new Error(`輪廓對齊：未知 openSides 值 ${s}`);
+  if (openSides.length === 0 || openSides.length >= ALIGN_SIDES.length) throw new Error('輪廓對齊：openSides 須為 1～3 邊');
+  const baseSil = filledSilhouette(base);
+  const b = shapeInfo(baseSil, w, h);
+  const l = shapeInfo(filledSilhouette(line), w, h);
+  const size = Math.max(w, h);
+  /** @type {Record<AlignSide, number>} */
+  const sideErrors = { left: 1, top: 1, right: 1, bottom: 1 };
+  if (!b || !l) return { sideErrors, closedSideError: 1, containment: 0, pass: false, base: b, line: l };
+  sideErrors.left = Math.abs(b.minX - l.minX) / size;
+  sideErrors.top = Math.abs(b.minY - l.minY) / size;
+  sideErrors.right = Math.abs(b.maxX - l.maxX) / size;
+  sideErrors.bottom = Math.abs(b.maxY - l.maxY) / size;
+  const closedSideError = Math.max(...ALIGN_SIDES.filter((s) => !openSides.includes(s)).map((s) => sideErrors[s]));
+  const dist = distanceTransform(baseSil, w, h);
+  let total = 0, inside = 0;
+  for (let p = 0; p < w * h; p++) {
+    if (line.data[p * 4 + 3] < ALIGN_ALPHA_THRESHOLD) continue;
+    total++;
+    if (dist[p] <= ALIGN_OPEN_DILATE_PX) inside++;
+  }
+  const containment = total === 0 ? 0 : inside / total;
+  const pass = closedSideError < ALIGN_MAX_ERROR && containment >= ALIGN_OPEN_CONTAINMENT_MIN;
+  return { sideErrors, closedSideError, containment, pass, base: b, line: l };
 }
 
 // ---------------------------------------------------------------------------
