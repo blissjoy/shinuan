@@ -110,6 +110,11 @@ function expectWellFormed(samples: readonly Sample[], totalHours: number): void 
 
 const at = (samples: readonly Sample[], hour: number, kind: Sample['kind']) => samples.find((s) => s.hour === hour && s.kind === kind);
 
+function expectNoLegacySummaryFields(d: Record<string, any>): void {
+  expect(d['summary']).not.toHaveProperty('firstFullHealthHour');
+  expect(d['summary']).not.toHaveProperty('careLogins');
+}
+
 describe('GET / 看板 Tab 4 長時模擬趨勢曲線區塊', () => {
   it('含 6 個一鍵模擬按鈕、純原生 SVG 畫布與 /api/longsim/run；保留 Tab 1～4 既有分頁；零外部圖表套件、前端零規則計算、禁 innerHTML', async () => {
     const r = await start();
@@ -185,7 +190,8 @@ describe('POST /api/longsim/run：60 天 TC-09 情境（經 GameEngine；關鍵�
       expect([post.hunger, post.hydration]).toEqual([100, 100]);
     }
     expect(samples.every((s) => s.health === 100)).toBe(true);
-    expect(d['summary']['careLogins']).toBe(120);
+    expect(d['summary']['scheduledCareEvents']).toBe(120);
+    expectNoLegacySummaryFields(d);
     expect(d['summary']['commandsRejected']).toBe(0);
     expect(d['summary']['allFinite']).toBe(true);
   });
@@ -210,7 +216,8 @@ describe('POST /api/longsim/run：60 天 TC-09 情境（經 GameEngine；關鍵�
     expectWellFormed(samples, 1440);
     expect(at(samples, 0, 'care-post')).toMatchObject({ hunger: 100, hydration: 100, mood: 73, health: 10, recoveryState: 'RECOVERY_BOOST' });
     [40.5, 56.0, 71.5, 87.0].forEach((health, i) => expect(at(samples, (i + 1) * 24, 'care-pre')!.health).toBeCloseTo(health, 9));
-    expect(d['summary']['firstFullHealthHour']).toBe(104);
+    expect(d['summary']['firstObservedFullHealthHour']).toBe(104);
+    expectNoLegacySummaryFields(d);
     expect(at(samples, 104, 'tick')).toMatchObject({ health: 100, recoveryState: 'NORMAL' });
     expect(d['summary']['final']['health']).toBe(100);
   });
@@ -236,7 +243,8 @@ describe('POST /api/longsim/run：60 天 TC-09 情境（經 GameEngine；關鍵�
     expect(at(samples, 48, 'care-pre')!.health).toBeCloseTo(89.27083333333333, 9);
     expect(at(samples, 52, 'tick')!.health).toBeLessThan(100);
     expect(at(samples, 54, 'tick')).toMatchObject({ health: 100, recoveryState: 'NORMAL' });
-    expect(d['summary']['firstFullHealthHour']).toBe(54);
+    expect(d['summary']['firstObservedFullHealthHour']).toBe(54);
+    expectNoLegacySummaryFields(d);
   });
 
   it('API 回應與直接呼叫 long-sim 模組（同一 GameEngine 流程）逐欄一致', async () => {
@@ -257,6 +265,8 @@ describe('POST /api/longsim/run：365 天固定種子隨機玩家', () => {
     expectWellFormed(samples, 365 * 24);
     expect(first['summary']['allFinite']).toBe(true);
     expect(first['summary']['carePauseToggles']).toBeGreaterThan(0);
+    expect(first['summary']['scheduledCareEvents']).toBeGreaterThan(0);
+    expectNoLegacySummaryFields(first);
     expect(samples.some((s) => s.isCarePaused)).toBe(true);
     expect(first['summary']['final']['coins']).toBeGreaterThanOrEqual(0);
     const second = (await call(r, 'POST', '/api/longsim/run', { scenario: 'RANDOM-365' })).json;
