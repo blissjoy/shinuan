@@ -15,10 +15,16 @@
     "check:integrity": "node scripts/check-shinuan-integrity.mjs",
     "cli": "tsx apps/local-cli/src/index.ts",
     "sandbox": "tsx apps/local-sandbox/src/server.ts",
-    "import-catalog": "tsx scripts/import-catalog.mjs"
+    "import-catalog": "tsx scripts/import-catalog.mjs",
+    "art:process": "node scripts/art-pipeline/cli.mjs process",
+    "art:verify": "node scripts/art-pipeline/cli.mjs verify",
+    "art:preview": "node scripts/art-pipeline/cli.mjs preview"
   },
   "devDependencies": {
     "@types/node": "^26.6.10",
+    "@types/pngjs": "^6.0.5",
+    "jpeg-js": "^0.4.4",
+    "pngjs": "^7.0.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.1"

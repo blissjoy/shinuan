@@ -1,0 +1,588 @@
+// SHINUAN-B1-01｜無損後製核心演算法（純函式、無 I/O、確定性）。
+//
+// 對應 PHASE-B-2D-ART-PIPELINE-SPEC §6 三步 SOP 與 task-package §3.2：
+//   1. white_fur  ：外圍 Flood-Fill 柔邊去背（6px 羽化）→ 強制 S=0 → 前景亮度線性校準至 L∈[148,240]。
+//   2. white_line ：Color-to-Alpha（白轉透明）＋反預乘還原筆觸色（#3A281E、#E8A6A0 等）。
+//   3. green_key  ：HSV 色度去綠幕 ＋ 反混色 ＋ Despill（殘綠像素 = 0）。
+//   4. black_mask ：亮度 → 純白 #FFFFFF ＋ Alpha。
+//   另含中線／四宮格切分、品質統計與輪廓對齊（< 1%）量測。
+//
+// 影像格式：{ width, height, data: Uint8Array(RGBA, 非預乘) }。
+
+/** fur_base 亮度安全區間（8-bit，對應 L = 0.58 ~ 0.94）。 */
+export const FUR_L_MIN = 148;
+export const FUR_L_MAX = 240;
+
+/** white_fur：外圍背景判定門檻（三通道最小值 ≥ 此值且色度 ≤ BG_MAX_CHROMA 視為白底）。 */
+export const WHITE_BG_MIN = 246;
+export const WHITE_BG_MAX_CHROMA = 12;
+/** white_fur：邊緣羽化寬度（px，規格 5～8px）。 */
+export const FUR_FEATHER_PX = 6;
+
+/** white_line：白點（JPEG 雜訊地板），通道最小值 ≥ 此值即完全透明。 */
+export const LINE_WHITE_POINT = 250;
+
+/** black_mask：黑點／白點（亮度線性映射至 Alpha）。 */
+export const MASK_BLACK_POINT = 10;
+export const MASK_WHITE_POINT = 245;
+
+/** 輪廓對齊：前景 Alpha 門檻（0.25）、閉運算半徑（px，彌合手繪線稿微小斷口）與合格上限（畫布邊長的 1%）。 */
+export const ALIGN_ALPHA_THRESHOLD = 64;
+export const ALIGN_CLOSE_RADIUS = 3;
+export const ALIGN_MAX_ERROR = 0.01;
+
+/**
+ * @typedef {{ width: number, height: number, data: Uint8Array }} RgbaImage
+ */
+
+/**
+ * @param {number} width
+ * @param {number} height
+ * @returns {RgbaImage}
+ */
+export function createImage(width, height) {
+  return { width, height, data: new Uint8Array(width * height * 4) };
+}
+
+/** @param {RgbaImage} img @returns {RgbaImage} */
+export function cloneImage(img) {
+  return { width: img.width, height: img.height, data: new Uint8Array(img.data) };
+}
+
+/** @param {number} v */
+function clamp255(v) {
+  return v < 0 ? 0 : v > 255 ? 255 : Math.round(v);
+}
+
+/** @param {number} v */
+function clamp01(v) {
+  return v < 0 ? 0 : v > 1 ? 1 : v;
+}
+
+/**
+ * Rec.601 亮度（0..255，浮點）。
+ * @param {number} r @param {number} g @param {number} b
+ */
+export function luma(r, g, b) {
+  return 0.299 * r + 0.587 * g + 0.114 * b;
+}
+
+// ---------------------------------------------------------------------------
+// 1. white_fur
+// ---------------------------------------------------------------------------
+
+/**
+ * 自畫布四邊進行 4 連通 Flood-Fill，回傳外圍背景遮罩（1 = 背景）。
+ * @param {RgbaImage} img
+ * @param {(i: number) => boolean} isBg 像素索引（非位元組索引）是否可視為背景
+ * @returns {Uint8Array}
+ */
+export function floodFillFromBorder(img, isBg) {
+  const { width: w, height: h } = img;
+  const bg = new Uint8Array(w * h);
+  const stack = new Int32Array(w * h);
+  let sp = 0;
+  const push = (/** @type {number} */ p) => {
+    if (!bg[p] && isBg(p)) {
+      bg[p] = 1;
+      stack[sp++] = p;
+    }
+  };
+  for (let x = 0; x < w; x++) {
+    push(x);
+    push((h - 1) * w + x);
+  }
+  for (let y = 0; y < h; y++) {
+    push(y * w);
+    push(y * w + w - 1);
+  }
+  while (sp > 0) {
+    const p = stack[--sp];
+    const x = p % w;
+    const y = (p - x) / w;
+    if (x > 0) push(p - 1);
+    if (x < w - 1) push(p + 1);
+    if (y > 0) push(p - w);
+    if (y < h - 1) push(p + w);
+  }
+  return bg;
+}
+
+/**
+ * 兩趟 Chamfer（3-4）距離轉換：回傳每個像素到最近「來源像素」的近似歐氏距離（px）。
+ * @param {Uint8Array} source 1 = 來源
+ * @param {number} w @param {number} h
+ * @returns {Float32Array}
+ */
+export function distanceTransform(source, w, h) {
+  const INF = 1e9;
+  const d = new Float32Array(w * h);
+  for (let i = 0; i < d.length; i++) d[i] = source[i] ? 0 : INF;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const p = y * w + x;
+      let v = d[p];
+      if (x > 0) v = Math.min(v, d[p - 1] + 3);
+      if (y > 0) {
+        v = Math.min(v, d[p - w] + 3);
+        if (x > 0) v = Math.min(v, d[p - w - 1] + 4);
+        if (x < w - 1) v = Math.min(v, d[p - w + 1] + 4);
+      }
+      d[p] = v;
+    }
+  }
+  for (let y = h - 1; y >= 0; y--) {
+    for (let x = w - 1; x >= 0; x--) {
+      const p = y * w + x;
+      let v = d[p];
+      if (x < w - 1) v = Math.min(v, d[p + 1] + 3);
+      if (y < h - 1) {
+        v = Math.min(v, d[p + w] + 3);
+        if (x < w - 1) v = Math.min(v, d[p + w + 1] + 4);
+        if (x > 0) v = Math.min(v, d[p + w - 1] + 4);
+      }
+      d[p] = v;
+    }
+  }
+  for (let i = 0; i < d.length; i++) d[i] = d[i] / 3;
+  return d;
+}
+
+/**
+ * 白底灰階毛底去背 ＋ S=0 ＋ L∈[148,240] 線性校準。
+ * - 外圍白底（自四邊 Flood-Fill 可達、通道最小值 ≥ WHITE_BG_MIN）→ Alpha 0；
+ *   內部淺灰毛（即使接近白色，只要不與外圍白底連通）一律保留不誤刪。
+ * - 距背景 FUR_FEATHER_PX 內之邊緣帶：Alpha = max(距離羽化, 色調羽化)，保留細碎毛絲半透明。
+ * - 前景 RGB 強制 r=g=b=亮度，並以前景（Alpha>0）實際最小／最大亮度線性映射至 [148,240]。
+ * @param {RgbaImage} img
+ * @returns {RgbaImage}
+ */
+export function processWhiteFur(img) {
+  const { width: w, height: h, data: src } = img;
+  const n = w * h;
+  const bg = floodFillFromBorder(img, (p) => {
+    const i = p * 4;
+    const r = src[i], g = src[i + 1], b = src[i + 2];
+    const mn = Math.min(r, g, b);
+    return mn >= WHITE_BG_MIN && Math.max(r, g, b) - mn <= WHITE_BG_MAX_CHROMA;
+  });
+  const dist = distanceTransform(bg, w, h);
+  const out = createImage(w, h);
+  const o = out.data;
+  const lum = new Float32Array(n);
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (let p = 0; p < n; p++) {
+    if (bg[p]) continue;
+    const i = p * 4;
+    const L = luma(src[i], src[i + 1], src[i + 2]);
+    let a = 1;
+    if (dist[p] < FUR_FEATHER_PX) {
+      const aDist = dist[p] / FUR_FEATHER_PX;
+      const aTone = clamp01((255 - L) / (255 - 200));
+      a = Math.max(aDist, aTone);
+    }
+    const a8 = clamp255(a * 255);
+    if (a8 === 0) continue;
+    o[i + 3] = a8;
+    lum[p] = L;
+    if (L < lo) lo = L;
+    if (L > hi) hi = L;
+  }
+  const span = hi - lo;
+  for (let p = 0; p < n; p++) {
+    const i = p * 4;
+    if (o[i + 3] === 0) continue;
+    const t = span > 0 ? (lum[p] - lo) / span : 1;
+    const v = Math.min(FUR_L_MAX, Math.max(FUR_L_MIN, clamp255(FUR_L_MIN + t * (FUR_L_MAX - FUR_L_MIN))));
+    o[i] = v;
+    o[i + 1] = v;
+    o[i + 2] = v;
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// 2. white_line
+// ---------------------------------------------------------------------------
+
+/** white_line：標準暖深棕線稿色 #3A281E 之亮度（作為 Alpha 參考墨色）。 */
+export const LINE_INK_LUMA = 0.299 * 0x3a + 0.587 * 0x28 + 0.114 * 0x1e;
+
+/**
+ * Color-to-Alpha（白轉透明）＋反預乘還原筆觸色。
+ * 視白點 W = LINE_WHITE_POINT 為紙色：
+ *   a_c2a = (W - min(r,g,b)) / W                 // 傳統 Color-to-Alpha 最小合法 Alpha
+ *   a_ink = clamp((W - L) / (W - L(#3A281E)))    // 以標準墨色 #3A281E 為參考之亮度 Alpha
+ *   a = max(a_c2a, a_ink)；C = (c - W(1-a)) / a
+ * a ≥ a_c2a 保證反預乘不截斷（疊回紙白可 100% 還原原圖），a_ink 使色鉛筆半透明紙紋筆觸還原為 #3A281E；
+ * 粉紅等淺色彩筆觸由 a_c2a 主導保留色相。
+ * 反預乘後再做 Despill 防護（g ≤ max(r,b)），避免 JPEG 雜訊於極低 Alpha 處還原出偏綠像素。
+ * @param {RgbaImage} img
+ * @returns {RgbaImage}
+ */
+export function processWhiteLine(img) {
+  const { width: w, height: h, data: src } = img;
+  const out = createImage(w, h);
+  const o = out.data;
+  const W = LINE_WHITE_POINT;
+  for (let i = 0; i < w * h * 4; i += 4) {
+    const r = Math.min(src[i], W), g = Math.min(src[i + 1], W), b = Math.min(src[i + 2], W);
+    const mn = Math.min(r, g, b);
+    const aC2a = (W - mn) / W;
+    const aInk = clamp01((W - luma(r, g, b)) / (W - LINE_INK_LUMA));
+    const a = Math.max(aC2a, aInk);
+    const a8 = clamp255(a * 255);
+    if (a8 === 0) continue;
+    const ae = a8 / 255;
+    let R = clamp255((r - W * (1 - ae)) / ae);
+    let G = clamp255((g - W * (1 - ae)) / ae);
+    let B = clamp255((b - W * (1 - ae)) / ae);
+    const cap = Math.max(R, B);
+    if (G > cap) G = cap;
+    o[i] = R;
+    o[i + 1] = G;
+    o[i + 2] = B;
+    o[i + 3] = a8;
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// 3. green_key
+// ---------------------------------------------------------------------------
+
+/**
+ * RGB(0..255) → HSV（h: 0..360，s／v: 0..1）。
+ * @param {number} r @param {number} g @param {number} b
+ * @returns {[number, number, number]}
+ */
+export function rgbToHsv(r, g, b) {
+  const R = r / 255, G = g / 255, B = b / 255;
+  const mx = Math.max(R, G, B), mn = Math.min(R, G, B);
+  const d = mx - mn;
+  let hue = 0;
+  if (d > 0) {
+    if (mx === R) hue = 60 * (((G - B) / d) % 6);
+    else if (mx === G) hue = 60 * ((B - R) / d + 2);
+    else hue = 60 * ((R - G) / d + 4);
+  }
+  if (hue < 0) hue += 360;
+  return [hue, mx === 0 ? 0 : d / mx, mx];
+}
+
+/** @param {number} e0 @param {number} e1 @param {number} x */
+function smoothstep(e0, e1, x) {
+  const t = clamp01((x - e0) / (e1 - e0));
+  return t * t * (3 - 2 * t);
+}
+
+/**
+ * HSV 綠幕強度（0 = 非綠幕前景，1 = 完全綠幕）。
+ * 色相距 120° 在 ±35° 內權重 1，±60° 外為 0；同時要求飽和度與明度足夠。
+ * @param {number} r @param {number} g @param {number} b
+ */
+export function greenKeyStrength(r, g, b) {
+  const [hue, s, v] = rgbToHsv(r, g, b);
+  const dh = Math.abs(hue - 120);
+  const hw = 1 - smoothstep(35, 60, dh);
+  return hw * smoothstep(0.2, 0.55, s) * smoothstep(0.2, 0.5, v);
+}
+
+/**
+ * 綠幕去背：HSV 色度鍵 → 依 Alpha 自綠幕色反混色 → Despill（g ≤ max(r,b)）。
+ * 結果保證任何 Alpha>0 像素之 g ≤ max(r,b)（殘綠像素 = 0），且 #FBF9F5／#1F1916／#FFFFFF 原色不受影響。
+ * @param {RgbaImage} img
+ * @returns {RgbaImage}
+ */
+export function processGreenKey(img) {
+  const { width: w, height: h, data: src } = img;
+  const out = createImage(w, h);
+  const o = out.data;
+  // 估計綠幕色：四邊像素中綠幕強度 ≥ 0.99 者之平均。
+  let kr = 0, kg = 0, kb = 0, kn = 0;
+  const sample = (/** @type {number} */ x, /** @type {number} */ y) => {
+    const i = (y * w + x) * 4;
+    if (greenKeyStrength(src[i], src[i + 1], src[i + 2]) >= 0.99) {
+      kr += src[i]; kg += src[i + 1]; kb += src[i + 2]; kn++;
+    }
+  };
+  for (let x = 0; x < w; x++) { sample(x, 0); sample(x, h - 1); }
+  for (let y = 0; y < h; y++) { sample(0, y); sample(w - 1, y); }
+  const key = kn > 0 ? [kr / kn, kg / kn, kb / kn] : [0, 255, 0];
+  for (let i = 0; i < w * h * 4; i += 4) {
+    const r = src[i], g = src[i + 1], b = src[i + 2];
+    const k = greenKeyStrength(r, g, b);
+    const a8 = clamp255((1 - k) * 255);
+    if (a8 === 0) continue;
+    const a = a8 / 255;
+    let R = r, G = g, B = b;
+    if (a < 1) {
+      R = clamp255((r - key[0] * (1 - a)) / a);
+      G = clamp255((g - key[1] * (1 - a)) / a);
+      B = clamp255((b - key[2] * (1 - a)) / a);
+    }
+    const cap = Math.max(R, B);
+    if (G > cap) G = cap;
+    o[i] = R;
+    o[i + 1] = G;
+    o[i + 2] = B;
+    o[i + 3] = a8;
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// 4. black_mask
+// ---------------------------------------------------------------------------
+
+/**
+ * 黑底白紋遮罩 → 純白 #FFFFFF ＋ Alpha（亮度線性映射，黑點以下全透明）。
+ * @param {RgbaImage} img
+ * @returns {RgbaImage}
+ */
+export function processBlackMask(img) {
+  const { width: w, height: h, data: src } = img;
+  const out = createImage(w, h);
+  const o = out.data;
+  const span = MASK_WHITE_POINT - MASK_BLACK_POINT;
+  for (let i = 0; i < w * h * 4; i += 4) {
+    const L = luma(src[i], src[i + 1], src[i + 2]);
+    const a8 = clamp255(((L - MASK_BLACK_POINT) / span) * 255);
+    if (a8 === 0) continue;
+    o[i] = 255;
+    o[i + 1] = 255;
+    o[i + 2] = 255;
+    o[i + 3] = a8;
+  }
+  return out;
+}
+
+/**
+ * @param {import('./catalog.mjs').ArtMode} mode
+ * @param {RgbaImage} img
+ * @returns {RgbaImage}
+ */
+export function applyMode(mode, img) {
+  switch (mode) {
+    case 'white_fur':
+      return processWhiteFur(img);
+    case 'white_line':
+      return processWhiteLine(img);
+    case 'green_key':
+      return processGreenKey(img);
+    case 'black_mask':
+      return processBlackMask(img);
+    default:
+      throw new Error(`未知去背模式：${mode}`);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 切分
+// ---------------------------------------------------------------------------
+
+/**
+ * 中線切分：回傳 [左件, 右件]，皆維持原畫布尺寸與原位（另一半清為透明），屬無損整數切割。
+ * @param {RgbaImage} img
+ * @returns {[RgbaImage, RgbaImage]}
+ */
+export function splitMidline(img) {
+  const { width: w, height: h, data } = img;
+  const mid = Math.floor(w / 2);
+  const left = createImage(w, h);
+  const right = createImage(w, h);
+  for (let y = 0; y < h; y++) {
+    const row = y * w * 4;
+    left.data.set(data.subarray(row, row + mid * 4), row);
+    right.data.set(data.subarray(row + mid * 4, row + w * 4), row + mid * 4);
+  }
+  return [left, right];
+}
+
+/**
+ * 2×2 象限切分：回傳 [左上, 右上, 左下, 右下]；每個象限 1:1 無縮放置中於同尺寸新畫布。
+ * @param {RgbaImage} img
+ * @returns {RgbaImage[]}
+ */
+export function splitQuad(img) {
+  const { width: w, height: h, data } = img;
+  const qw = Math.floor(w / 2);
+  const qh = Math.floor(h / 2);
+  const offX = Math.floor((w - qw) / 2);
+  const offY = Math.floor((h - qh) / 2);
+  /** @type {RgbaImage[]} */
+  const outs = [];
+  for (const [qx, qy] of [[0, 0], [qw, 0], [0, qh], [qw, qh]]) {
+    const out = createImage(w, h);
+    for (let y = 0; y < qh; y++) {
+      const srcRow = ((qy + y) * w + qx) * 4;
+      const dstRow = ((offY + y) * w + offX) * 4;
+      out.data.set(data.subarray(srcRow, srcRow + qw * 4), dstRow);
+    }
+    outs.push(out);
+  }
+  return outs;
+}
+
+/**
+ * @param {import('./catalog.mjs').ArtSplit} split
+ * @param {RgbaImage} img
+ * @returns {RgbaImage[]}
+ */
+export function applySplit(split, img) {
+  if (split === 'pair') return splitMidline(img);
+  if (split === 'quad') return splitQuad(img);
+  return [img];
+}
+
+// ---------------------------------------------------------------------------
+// 品質統計
+// ---------------------------------------------------------------------------
+
+/**
+ * @typedef {{
+ *   width: number, height: number,
+ *   nonTransparentPixels: number,
+ *   cornerAlpha: number[],
+ *   maxChromaFg: number,
+ *   minLumaFg: number | null,
+ *   maxLumaFg: number | null,
+ *   residualGreenPixels: number,
+ * }} ImageStats
+ */
+
+/**
+ * 殘綠像素：Alpha>0 且 g > max(r,b)。
+ * @param {number} r @param {number} g @param {number} b
+ */
+export function isResidualGreen(r, g, b) {
+  return g > Math.max(r, b);
+}
+
+/**
+ * @param {RgbaImage} img
+ * @returns {ImageStats}
+ */
+export function computeStats(img) {
+  const { width: w, height: h, data } = img;
+  let nonTransparent = 0, maxChroma = 0, green = 0;
+  let minL = Infinity, maxL = -Infinity;
+  for (let i = 0; i < w * h * 4; i += 4) {
+    if (data[i + 3] === 0) continue;
+    nonTransparent++;
+    const r = data[i], g = data[i + 1], b = data[i + 2];
+    const c = Math.max(r, g, b) - Math.min(r, g, b);
+    if (c > maxChroma) maxChroma = c;
+    const L = Math.round(luma(r, g, b));
+    if (L < minL) minL = L;
+    if (L > maxL) maxL = L;
+    if (isResidualGreen(r, g, b)) green++;
+  }
+  const a = (/** @type {number} */ x, /** @type {number} */ y) => data[(y * w + x) * 4 + 3];
+  return {
+    width: w,
+    height: h,
+    nonTransparentPixels: nonTransparent,
+    cornerAlpha: [a(0, 0), a(w - 1, 0), a(0, h - 1), a(w - 1, h - 1)],
+    maxChromaFg: maxChroma,
+    minLumaFg: nonTransparent ? minL : null,
+    maxLumaFg: nonTransparent ? maxL : null,
+    residualGreenPixels: green,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 輪廓對齊（< 1%）
+// ---------------------------------------------------------------------------
+
+/**
+ * 實心輪廓剪影：Alpha ≥ 門檻之像素先以半徑 r 膨脹（彌合線稿斷口），再填滿自四邊無法 Flood-Fill
+ * 抵達之內部區域，最後以相同半徑侵蝕回原尺度（形態學閉運算）。
+ * 底圖（實心毛底）與線稿（外框線）因此可在同一基準比較；兩者套用完全相同之運算，不偏袒任一方。
+ * @param {RgbaImage} img
+ * @param {number} [threshold]
+ * @param {number} [closeRadius]
+ * @returns {Uint8Array} 1 = 剪影內
+ */
+export function filledSilhouette(img, threshold = ALIGN_ALPHA_THRESHOLD, closeRadius = ALIGN_CLOSE_RADIUS) {
+  const { width: w, height: h, data } = img;
+  const n = w * h;
+  const fg = new Uint8Array(n);
+  for (let p = 0; p < n; p++) fg[p] = data[p * 4 + 3] >= threshold ? 1 : 0;
+  let dilated = fg;
+  if (closeRadius > 0) {
+    const dFg = distanceTransform(fg, w, h);
+    dilated = new Uint8Array(n);
+    for (let p = 0; p < n; p++) dilated[p] = dFg[p] <= closeRadius ? 1 : 0;
+  }
+  const outside = floodFillFromBorder(img, (p) => !dilated[p]);
+  const filled = new Uint8Array(n);
+  for (let p = 0; p < n; p++) filled[p] = outside[p] ? 0 : 1;
+  if (closeRadius <= 0) return filled;
+  const dOut = distanceTransform(outside, w, h);
+  const sil = new Uint8Array(n);
+  for (let p = 0; p < n; p++) sil[p] = filled[p] && dOut[p] > closeRadius ? 1 : 0;
+  return sil;
+}
+
+/**
+ * @typedef {{ minX: number, minY: number, maxX: number, maxY: number, cx: number, cy: number, area: number }} ShapeInfo
+ */
+
+/**
+ * @param {Uint8Array} mask
+ * @param {number} w @param {number} h
+ * @returns {ShapeInfo | null}
+ */
+export function shapeInfo(mask, w, h) {
+  let minX = w, minY = h, maxX = -1, maxY = -1, sx = 0, sy = 0, area = 0;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (!mask[y * w + x]) continue;
+      area++;
+      sx += x;
+      sy += y;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+  }
+  if (area === 0) return null;
+  return { minX, minY, maxX, maxY, cx: sx / area, cy: sy / area, area };
+}
+
+/**
+ * @typedef {{
+ *   bboxError: number,
+ *   centroidError: number,
+ *   error: number,
+ *   pass: boolean,
+ *   base: ShapeInfo | null,
+ *   line: ShapeInfo | null,
+ * }} AlignmentResult
+ */
+
+/**
+ * 輪廓對齊誤差（以畫布邊長正規化）：
+ *   bboxError     = max(|Δ左|,|Δ右|,|Δ上|,|Δ下|) / 邊長
+ *   centroidError = 兩實心剪影質心歐氏距離 / 邊長
+ *   error         = max(bboxError, centroidError)，須 < 1%。
+ * @param {RgbaImage} base
+ * @param {RgbaImage} line
+ * @returns {AlignmentResult}
+ */
+export function measureAlignment(base, line) {
+  const w = base.width, h = base.height;
+  if (line.width !== w || line.height !== h) throw new Error('輪廓對齊：底圖與線稿尺寸不一致');
+  const b = shapeInfo(filledSilhouette(base), w, h);
+  const l = shapeInfo(filledSilhouette(line), w, h);
+  if (!b || !l) return { bboxError: 1, centroidError: 1, error: 1, pass: false, base: b, line: l };
+  const size = Math.max(w, h);
+  const bboxError =
+    Math.max(Math.abs(b.minX - l.minX), Math.abs(b.maxX - l.maxX), Math.abs(b.minY - l.minY), Math.abs(b.maxY - l.maxY)) / size;
+  const centroidError = Math.hypot(b.cx - l.cx, b.cy - l.cy) / size;
+  const error = Math.max(bboxError, centroidError);
+  return { bboxError, centroidError, error, pass: error < ALIGN_MAX_ERROR, base: b, line: l };
+}
