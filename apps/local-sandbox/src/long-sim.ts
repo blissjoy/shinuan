@@ -123,13 +123,21 @@ export interface LongSimSample {
 }
 
 export interface LongSimSummary {
-  readonly careLogins: number;
+  /**
+   * 本次模擬之排程事件批次數（`schedule.length`）；於 `RANDOM-365` 包含照護與 `CarePause` 切換批次，
+   * 非實際「登入次數」。
+   */
+  readonly scheduledCareEvents: number;
   readonly commandsExecuted: number;
   readonly commandsRejected: number;
   readonly minHealth: number;
   readonly maxHealth: number;
   readonly minNeeds: PetNeeds;
-  readonly firstFullHealthHour: number | null;
+  /**
+   * 依 `sampleIntervalHours` 取樣間隔（含每次照護前後取樣），於取樣序列中首次觀察到 `health === 100` 之小時數；
+   * 非精確交點時間（例如情境 C 精確滿血為 Day 3 12:17:30，2 小時取樣點為 hour 54）。起始即滿血之情境為 `null`。
+   */
+  readonly firstObservedFullHealthHour: number | null;
   readonly carePauseToggles: number;
   readonly final: { readonly needs: PetNeeds; readonly health: number; readonly recoveryState: RecoveryState; readonly coins: number };
   readonly allFinite: boolean;
@@ -246,14 +254,14 @@ export function runLongSimulation(config: ValidatedGameConfig, scenario: LongSim
   let commandsExecuted = 0;
   let commandsRejected = 0;
   let carePauseToggles = 0;
-  let firstFullHealthHour: number | null = null;
+  let firstObservedFullHealthHour: number | null = null;
   let allFinite = true;
 
   const record = (ts: number, kind: LongSimSample['kind']): void => {
     const pet = engine.getState().pet;
     const values = [pet.needs.hunger, pet.needs.hydration, pet.needs.mood, pet.health];
     if (!values.every(Number.isFinite)) allFinite = false;
-    if (firstFullHealthHour === null && def.start.health < 100 && pet.health === 100) firstFullHealthHour = (ts - start) / HOUR;
+    if (firstObservedFullHealthHour === null && def.start.health < 100 && pet.health === 100) firstObservedFullHealthHour = (ts - start) / HOUR;
     samples.push({
       hour: (ts - start) / HOUR,
       hunger: pet.needs.hunger,
@@ -308,13 +316,13 @@ export function runLongSimulation(config: ValidatedGameConfig, scenario: LongSim
     startTimestamp: start,
     samples,
     summary: {
-      careLogins: schedule.length,
+      scheduledCareEvents: schedule.length,
       commandsExecuted,
       commandsRejected,
       minHealth: min('health'),
       maxHealth: Math.max(...samples.map((s) => s.health)),
       minNeeds: { hunger: min('hunger'), hydration: min('hydration'), mood: min('mood') },
-      firstFullHealthHour,
+      firstObservedFullHealthHour,
       carePauseToggles,
       final: { needs: { ...pet.needs }, health: pet.health, recoveryState: pet.recoveryState, coins: pet.coins },
       allFinite,

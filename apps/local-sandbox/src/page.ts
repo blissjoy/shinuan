@@ -1190,14 +1190,14 @@ const LONGSIM_SCRIPT = `
     $('ls-meta').textContent = d.title + '：' + d.description + '（取樣 ' + d.samples.length + ' 點，間隔 ' + d.sampleIntervalHours + ' 小時並含每次照護前後）';
     var sm = d.summary;
     $('ls-summary').textContent = JSON.stringify({
-      照護登入次數: sm.careLogins,
+      '排程事件批次（含照護與 CarePause 切換）': sm.scheduledCareEvents,
       已執行指令: sm.commandsExecuted,
       已拒絕指令: sm.commandsRejected,
       暫停開關次數: sm.carePauseToggles,
       最低健康: sm.minHealth,
       最高健康: sm.maxHealth,
       最低需求: sm.minNeeds,
-      首次滿血於第幾小時: sm.firstFullHealthHour,
+      '首次取樣觀察滿血小時（依取樣間隔，非精確時間）': sm.firstObservedFullHealthHour,
       全程數值有限: sm.allFinite,
       最終狀態: sm.final
     }, null, 2);
