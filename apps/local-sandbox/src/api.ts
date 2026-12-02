@@ -26,6 +26,9 @@
  * - S4-02（PO 決策 S4-02 Q4-A）：Tab 2～4 之 11 種 `GameCommand`（餵食、喝水、摸頭、玩耍、戳、掉落、暫停、簽到、開店、探索、購買）
  *   與時間推進一律經由 game-core `GameEngine`（與 `apps/local-cli` 共驅同一引擎）；非 GameCommand 之測試／除錯工具
  *   （Tab 2 需求補滿、3 日救援演練、`traceSegments`、虛擬時鐘回撥示範、Tab 4 需求情境預設、Tab 1 遺傳模擬）保留直接呼叫 game-core 純函式
+ * - S4-03（Tab 4 長時模擬趨勢曲線）：`GET /api/longsim/scenarios`、`POST /api/longsim/run`（一鍵執行 60 天 TC-09 情境
+ *   A／B-1／B-2／B-3／C 與 365 天固定種子隨機玩家模擬；照護指令與時間推進一律經由 game-core `GameEngine`，
+ *   回傳四大數值取樣序列供前端以純原生 SVG 繪製趨勢曲線）
  * - 所有基因生成、配對機率、R1 每日上限與帳號名額判定一律呼叫 `@shinuan/game-core`；本檔只做輸入驗證、轉發與計數彙整。
  * - 請求體上限 16 KB；非法輸入統一 HTTP 400 `{ ok: false, code, message }`；未知路徑 404；不支援之 Method 405。
  * - 請求欄位一律只讀 JSON 自身屬性，原型鏈繼承值視為缺漏（PR #53 Review B-01）。
@@ -137,6 +140,7 @@ import {
   type BehaviorNeedsPreset,
   type BehaviorSession,
 } from './behavior';
+import { LONG_SIM_DEFINITIONS, LONG_SIM_SCENARIOS, runLongSimulation, type LongSimScenario } from './long-sim';
 import { DEFAULT_STATUS } from './status';
 import { summarizeSimulation } from './simulate';
 
@@ -960,6 +964,30 @@ export function createSandboxHandler(options: SandboxHandlerOptions): SandboxHan
     '/api/behavior/reset': {
       method: 'POST',
       handle: async (req, res) => runBehavior(req, res, () => createBehaviorSession(config, now(), timezoneOffsetMinutes())),
+    },
+    '/api/longsim/scenarios': {
+      method: 'GET',
+      handle: async (_req, res) =>
+        sendJson(res, 200, {
+          ok: true,
+          scenarios: LONG_SIM_SCENARIOS.map((id) => ({
+            id,
+            title: LONG_SIM_DEFINITIONS[id].title,
+            description: LONG_SIM_DEFINITIONS[id].description,
+            days: LONG_SIM_DEFINITIONS[id].days,
+          })),
+        }),
+    },
+    '/api/longsim/run': {
+      method: 'POST',
+      handle: async (req, res) => {
+        const body = await readJsonObject(req);
+        const scenario = ownField(body, 'scenario');
+        if (typeof scenario !== 'string' || !(LONG_SIM_SCENARIOS as readonly string[]).includes(scenario)) {
+          throw new HttpError(400, 'INVALID_SCENARIO', `scenario must be one of ${LONG_SIM_SCENARIOS.join(', ')}.`);
+        }
+        sendJson(res, 200, { ok: true, ...runLongSimulation(config, scenario as LongSimScenario, timezoneOffsetMinutes()) });
+      },
     },
     '/api/save/state': {
       method: 'GET',
