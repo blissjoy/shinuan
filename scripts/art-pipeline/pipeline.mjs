@@ -6,35 +6,59 @@ import {
   ALIGN_MAX_ERROR,
   FUR_L_MAX,
   FUR_L_MIN,
+  alignContentCenter,
   applyMode,
   applySplit,
+  bboxCenter,
   computeStats,
+  contentBBox,
   measureAlignment,
+  normalizeRawSize,
+  unionBBox,
 } from './algorithms.mjs';
 import {
   ALIGNMENT_PAIRS,
   ALL_OUTPUT_IDS,
   CANVAS_SIZE,
+  EYE_SOCKET_OUTPUT_IDS,
   RAW_SPECS,
+  SECTION1_ANCHORS,
   isGrayscaleLayer,
   isValidOutputName,
+  placementRuleFor,
   resolveOnly,
   specForOutput,
+  targetAnchorFor,
 } from './catalog.mjs';
 import { decodeImage, findRawFile, readImageFile, readPngHeader, sha256, writePngFile } from './image-io.mjs';
 
-export const PIPELINE_VERSION = 'shinuan-art-pipeline/v1';
+export const PIPELINE_VERSION = 'shinuan-art-pipeline/v2';
 export const MANIFEST_FILE = 'manifest.json';
-export const MANIFEST_SCHEMA_VERSION = 1;
+export const MANIFEST_SCHEMA_VERSION = 2;
+/** 方案一定位驗證容差（px）：整數平移之中心殘差 ≤ 0.5px，取 1px 為驗收上限。 */
+export const PLACEMENT_TOLERANCE_PX = 1;
 
 /**
  * @typedef {import('./algorithms.mjs').RgbaImage} RgbaImage
+ * @typedef {import('./algorithms.mjs').BBox} BBox
  * @typedef {import('./catalog.mjs').RawSpec} RawSpec
+ * @typedef {{
+ *   rule: 'none' | 'eye_socket' | 'anchor',
+ *   reference: { x: number, y: number } | null,
+ *   offset: { dx: number, dy: number },
+ * }} ManifestPlacement
  * @typedef {{
  *   id: string, file: string, sha256: string, bytes: number,
  *   width: number, height: number, bitDepth: number, colorType: number,
  *   part: string, variant: string, layer: string,
- *   source: { rawId: string, rawFile: string, rawSha256: string, group: string, mode: string, split: string, index: number },
+ *   contentBBox: BBox | null,
+ *   targetAnchor: import('./catalog.mjs').TargetAnchor,
+ *   placement: ManifestPlacement,
+ *   source: {
+ *     rawId: string, rawFile: string, rawSha256: string, rawFormat: string,
+ *     rawWidth: number, rawHeight: number, resampled: boolean,
+ *     group: string, mode: string, split: string, index: number,
+ *   },
  *   stats: import('./algorithms.mjs').ImageStats,
  * }} ManifestAsset
  * @typedef {{
@@ -46,6 +70,7 @@ export const MANIFEST_SCHEMA_VERSION = 1;
  *   schemaVersion: number, task: string, pipelineVersion: string,
  *   canvas: { width: number, height: number, format: string },
  *   thresholds: Record<string, number>,
+ *   anchors: Record<string, { x: number, y: number }>,
  *   catalog: { rawSpecs: number, outputs: number },
  *   complete: boolean, presentOutputs: number, missingOutputs: string[],
  *   assets: ManifestAsset[], alignment: ManifestAlignment[],
@@ -122,18 +147,64 @@ export function qualityIssues(id, s) {
 }
 
 /**
- * 處理單一原圖規格，回傳各輸出影像（不寫檔）。
+ * eye_socket_L/R 內容框聯集中心（eyelid_expr 定位參考）。
+ * @param {(id: string) => RgbaImage | null} getImage
+ * @returns {{ x: number, y: number } | null}
+ */
+export function eyeSocketReference(getImage) {
+  /** @type {BBox | null} */
+  let box = null;
+  for (const id of EYE_SOCKET_OUTPUT_IDS) {
+    const img = getImage(id);
+    const b = img ? contentBBox(img) : null;
+    if (!b) return null;
+    box = box ? unionBBox(box, b) : b;
+  }
+  return box ? bboxCenter(box) : null;
+}
+
+/**
+ * @typedef {{ eyeSocketReference?: () => ({ x: number, y: number } | null) }} PlacementContext
+ * @typedef {{ image: RgbaImage, placement: ManifestPlacement }} ProcessedOutput
+ */
+
+/**
+ * 處理單一原圖規格，回傳各輸出影像與定位紀錄（不寫檔）：
+ * 尺寸正規化（> 1024 正方形降採樣）→ 去背模式 → 切分 → 方案一定位（eyelid_expr／mouth_expr）。
  * @param {RawSpec} spec
  * @param {RgbaImage} raw
- * @returns {RgbaImage[]}
+ * @param {PlacementContext} [ctx]
+ * @returns {ProcessedOutput[]}
  */
-export function processRawImage(spec, raw) {
-  if (raw.width !== CANVAS_SIZE || raw.height !== CANVAS_SIZE) {
-    throw new Error(`${spec.rawId}: 原圖尺寸 ${raw.width}×${raw.height} ≠ ${CANVAS_SIZE}×${CANVAS_SIZE}（不做縮放以維持無損）`);
+export function processRawImage(spec, raw, ctx = {}) {
+  let normalized;
+  try {
+    normalized = normalizeRawSize(raw, CANVAS_SIZE).image;
+  } catch (e) {
+    throw new Error(`${spec.rawId}: ${/** @type {Error} */ (e).message}`);
   }
-  const outs = applySplit(spec.split, applyMode(spec.mode, raw));
+  const outs = applySplit(spec.split, applyMode(spec.mode, normalized));
   if (outs.length !== spec.outputs.length) throw new Error(`${spec.rawId}: 切分數量 ${outs.length} ≠ ${spec.outputs.length}`);
-  return outs;
+  return outs.map((img, index) => {
+    const id = spec.outputs[index];
+    const rule = placementRuleFor(id);
+    if (!rule) return { image: img, placement: { rule: 'none', reference: null, offset: { dx: 0, dy: 0 } } };
+    let reference;
+    if (rule.rule === 'eye_socket') {
+      const ref = ctx.eyeSocketReference?.() ?? null;
+      if (!ref) throw new Error(`${id}: 方案一定位需先有 ${EYE_SOCKET_OUTPUT_IDS.join('、')}（同批處理或已入庫）`);
+      reference = ref;
+    } else {
+      reference = { x: rule.x, y: rule.y };
+    }
+    let aligned;
+    try {
+      aligned = alignContentCenter(img, reference);
+    } catch (e) {
+      throw new Error(`${id}: ${/** @type {Error} */ (e).message}`);
+    }
+    return { image: aligned.image, placement: { rule: rule.rule, reference, offset: { dx: aligned.dx, dy: aligned.dy } } };
+  });
 }
 
 /**
@@ -142,6 +213,7 @@ export function processRawImage(spec, raw) {
  *   outDir: string,
  *   allowPartial?: boolean,
  *   only?: string[],
+ *   exclude?: string[],
  *   log?: (msg: string) => void,
  * }} ProcessOptions
  * @typedef {{
@@ -149,10 +221,27 @@ export function processRawImage(spec, raw) {
  *   processedRaw: string[],
  *   writtenOutputs: string[],
  *   missingRaw: string[],
+ *   excludedRaw: string[],
  *   issues: string[],
  *   manifest: Manifest,
  * }} ProcessResult
  */
+
+/**
+ * @param {string[]} keys
+ * @param {string} flag
+ * @returns {Set<RawSpec>}
+ */
+function resolveKeys(keys, flag) {
+  /** @type {Set<RawSpec>} */
+  const set = new Set();
+  for (const k of keys) {
+    const found = resolveOnly(k);
+    if (found.length === 0) throw new Error(`${flag} ${k}：清冊中找不到對應零件／原圖／輸出 ID`);
+    for (const s of found) set.add(s);
+  }
+  return set;
+}
 
 /**
  * 執行後製：讀 raw → 去背／校準 → 切分 → 寫入 1024×1024 RGBA PNG → 更新 manifest.json。
@@ -165,19 +254,25 @@ export function processRawImage(spec, raw) {
 export function processAssets(opts) {
   const log = opts.log ?? (() => {});
   const onlyKeys = (opts.only ?? []).filter((k) => String(k).trim() !== '');
+  const excludeKeys = (opts.exclude ?? []).filter((k) => String(k).trim() !== '');
+  if (excludeKeys.length > 0 && onlyKeys.length === 0 && !opts.allowPartial) {
+    throw new Error('--exclude 僅能搭配 --allow-partial 或 --only 使用（嚴格完整模式不得排除任何原圖）');
+  }
+  const excluded = resolveKeys(excludeKeys, '--exclude');
   /** @type {RawSpec[]} */
   let specs;
   if (onlyKeys.length > 0) {
-    const set = new Set();
-    for (const k of onlyKeys) {
-      const found = resolveOnly(k);
-      if (found.length === 0) throw new Error(`--only ${k}：清冊中找不到對應零件／原圖／輸出 ID`);
-      for (const s of found) set.add(s);
+    const set = resolveKeys(onlyKeys, '--only');
+    // eye_socket 重跑時，連帶重跑 eyelid_expr 以維持方案一定位一致（原圖不存在者僅略過）。
+    if ([...set].some((s) => s.parts.some((p) => p.startsWith('eye_socket')))) {
+      for (const s of RAW_SPECS) if (s.parts.includes('eyelid_expr')) set.add(s);
     }
     specs = RAW_SPECS.filter((s) => set.has(s));
   } else {
     specs = [...RAW_SPECS];
   }
+  const excludedRaw = specs.filter((s) => excluded.has(s)).map((s) => s.rawId);
+  specs = specs.filter((s) => !excluded.has(s));
 
   /** @type {{ spec: RawSpec, file: string }[]} */
   const jobs = [];
@@ -209,12 +304,26 @@ export function processAssets(opts) {
   const issues = [];
   /** @type {string[]} */
   const writtenOutputs = [];
+  /** @type {Map<string, RgbaImage>} */
+  const producedThisRun = new Map();
+  /** @type {PlacementContext} */
+  const ctx = {
+    eyeSocketReference: () =>
+      eyeSocketReference((id) => {
+        const mem = producedThisRun.get(id);
+        if (mem) return mem;
+        const p = join(opts.outDir, `${id}.png`);
+        return existsSync(p) ? decodeImage(readFileSync(p)) : null;
+      }),
+  };
   for (const { spec, file } of jobs) {
-    const { image, sha256: rawSha } = readImageFile(file);
-    const outs = processRawImage(spec, image);
-    outs.forEach((img, index) => {
+    const { image, sha256: rawSha, format } = readImageFile(file);
+    const outs = processRawImage(spec, image, ctx);
+    const resampled = image.width !== CANVAS_SIZE || image.height !== CANVAS_SIZE;
+    outs.forEach(({ image: img, placement }, index) => {
       const id = spec.outputs[index];
       const bytes = writePngFile(join(opts.outDir, `${id}.png`), img);
+      if (EYE_SOCKET_OUTPUT_IDS.includes(id)) producedThisRun.set(id, img);
       const header = readPngHeader(bytes);
       const stats = computeStats(img);
       issues.push(...qualityIssues(id, stats));
@@ -228,10 +337,17 @@ export function processAssets(opts) {
         bitDepth: header?.bitDepth ?? 0,
         colorType: header?.colorType ?? 0,
         ...splitId(id),
+        contentBBox: contentBBox(img),
+        targetAnchor: targetAnchorFor(id),
+        placement,
         source: {
           rawId: spec.rawId,
           rawFile: basename(file),
           rawSha256: rawSha,
+          rawFormat: format,
+          rawWidth: image.width,
+          rawHeight: image.height,
+          resampled,
           group: spec.group,
           mode: spec.mode,
           split: spec.split,
@@ -241,8 +357,15 @@ export function processAssets(opts) {
       });
       writtenOutputs.push(id);
     });
-    log(`✔ ${basename(file)} → ${spec.outputs.join(', ')}`);
+    const ext = basename(file).split('.').pop()?.toLowerCase();
+    const extFormat = ext === 'png' ? 'png' : 'jpeg';
+    const notes = [
+      resampled ? `${image.width}×${image.height} → ${CANVAS_SIZE}×${CANVAS_SIZE} 降採樣` : '',
+      extFormat !== format ? `副檔名與實際格式不符（實為 ${format.toUpperCase()}，已依 Magic Bytes 解碼）` : '',
+    ].filter(Boolean);
+    log(`✔ ${basename(file)} → ${spec.outputs.join(', ')}${notes.length ? `（${notes.join('；')}）` : ''}`);
   }
+  if (excludedRaw.length > 0) log(`⚠ 依 --exclude 排除 ${excludedRaw.length} 組：${excludedRaw.join(', ')}`);
 
   const assets = ALL_OUTPUT_IDS.filter((id) => entries.has(id)).map((id) => /** @type {ManifestAsset} */ (entries.get(id)));
   const present = new Set(assets.map((a) => a.id));
@@ -256,7 +379,13 @@ export function processAssets(opts) {
     task: 'SHINUAN-B1-01',
     pipelineVersion: PIPELINE_VERSION,
     canvas: { width: CANVAS_SIZE, height: CANVAS_SIZE, format: 'PNG RGBA 8-bit (colorType 6), sRGB, non-premultiplied' },
-    thresholds: { furLumaMin: FUR_L_MIN, furLumaMax: FUR_L_MAX, alignmentMaxError: ALIGN_MAX_ERROR },
+    thresholds: {
+      furLumaMin: FUR_L_MIN,
+      furLumaMax: FUR_L_MAX,
+      alignmentMaxError: ALIGN_MAX_ERROR,
+      placementTolerancePx: PLACEMENT_TOLERANCE_PX,
+    },
+    anchors: SECTION1_ANCHORS,
     catalog: { rawSpecs: RAW_SPECS.length, outputs: ALL_OUTPUT_IDS.length },
     complete: assets.length === ALL_OUTPUT_IDS.length,
     presentOutputs: assets.length,
@@ -270,6 +399,7 @@ export function processAssets(opts) {
     processedRaw: jobs.map((j) => j.spec.rawId),
     writtenOutputs,
     missingRaw,
+    excludedRaw,
     issues,
     manifest,
   };
@@ -299,7 +429,11 @@ export function verifyAssets(outDir, opts = {}) {
     errors.push(`manifest catalog 與清冊不符（應為 ${RAW_SPECS.length} 組原圖 → ${ALL_OUTPUT_IDS.length} 張）`);
   }
 
+  if (JSON.stringify(manifest.anchors) !== JSON.stringify(SECTION1_ANCHORS)) errors.push('manifest.anchors 與 §1 錨點基準框不符');
+
   const seen = new Set();
+  /** @type {Map<string, BBox>} 自磁碟重算之 contentBBox */
+  const boxes = new Map();
   for (const a of manifest.assets) {
     if (seen.has(a.id)) errors.push(`${a.id}: manifest 重複條目`);
     seen.add(a.id);
@@ -308,6 +442,11 @@ export function verifyAssets(outDir, opts = {}) {
     if (a.file !== `${a.id}.png`) errors.push(`${a.id}: file 欄位 ${a.file} 不符`);
     const spec = specForOutput(a.id);
     if (spec && (a.source?.rawId !== spec.rawId || a.source?.mode !== spec.mode)) errors.push(`${a.id}: 來源原圖／模式與清冊不符`);
+    if (ALL_OUTPUT_IDS.includes(a.id)) {
+      if (JSON.stringify(a.targetAnchor) !== JSON.stringify(targetAnchorFor(a.id))) errors.push(`${a.id}: targetAnchor 與 §1 錨點對照不符`);
+      const rule = placementRuleFor(a.id);
+      if ((a.placement?.rule ?? null) !== (rule ? rule.rule : 'none')) errors.push(`${a.id}: placement.rule 與方案一定位規則不符`);
+    }
     const p = join(outDir, a.file);
     if (!existsSync(p)) {
       errors.push(`${a.id}: 檔案不存在`);
@@ -317,7 +456,32 @@ export function verifyAssets(outDir, opts = {}) {
     if (sha256(bytes) !== a.sha256) errors.push(`${a.id}: SHA-256 與 manifest 不符`);
     const header = readPngHeader(bytes);
     if (!header || header.colorType !== 6 || header.bitDepth !== 8) errors.push(`${a.id}: 非 32-bit RGBA PNG（colorType 6／bitDepth 8）`);
-    errors.push(...qualityIssues(a.id, computeStats(decodeImage(bytes))));
+    const img = decodeImage(bytes);
+    errors.push(...qualityIssues(a.id, computeStats(img)));
+    const box = contentBBox(img);
+    if (box) boxes.set(a.id, box);
+    if (JSON.stringify(a.contentBBox ?? null) !== JSON.stringify(box)) {
+      errors.push(`${a.id}: contentBBox ${JSON.stringify(a.contentBBox ?? null)} 與重新量測 ${JSON.stringify(box)} 不符`);
+    }
+  }
+
+  // 方案一定位：eyelid_expr 中心 = eye_socket_L/R 聯集中心；mouth_expr 中心 = §1 (512, 445)。
+  const socketBoxes = EYE_SOCKET_OUTPUT_IDS.map((id) => boxes.get(id));
+  const socketCenter =
+    socketBoxes[0] && socketBoxes[1] ? bboxCenter(unionBBox(socketBoxes[0], socketBoxes[1])) : null;
+  for (const [id, box] of boxes) {
+    const rule = placementRuleFor(id);
+    if (!rule) continue;
+    const target = rule.rule === 'eye_socket' ? socketCenter : { x: rule.x, y: rule.y };
+    if (!target) {
+      errors.push(`${id}: 缺 eye_socket_L/R，無法驗證方案一定位`);
+      continue;
+    }
+    const c = bboxCenter(box);
+    const d = Math.max(Math.abs(c.x - target.x), Math.abs(c.y - target.y));
+    if (d > PLACEMENT_TOLERANCE_PX) {
+      errors.push(`${id}: 方案一定位偏差 ${d}px > ${PLACEMENT_TOLERANCE_PX}px（中心 (${c.x}, ${c.y}) ≠ 目標 (${target.x}, ${target.y})）`);
+    }
   }
 
   const pngOnDisk = existsSync(outDir) ? readdirSync(outDir).filter((f) => f.toLowerCase().endsWith('.png')) : [];

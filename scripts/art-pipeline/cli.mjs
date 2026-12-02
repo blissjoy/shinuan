@@ -2,7 +2,9 @@
 // SHINUAN-B1-01｜美術後製管線 CLI。
 //
 // 用法：
-//   node scripts/art-pipeline/cli.mjs process [--raw-dir <dir>] [--out-dir <dir>] [--allow-partial] [--only <partOrId>]...
+//   node scripts/art-pipeline/cli.mjs process [--raw-dir <dir>] [--out-dir <dir>] [--allow-partial] [--only <partOrId>]... [--exclude <partOrId>]...
+//     （--exclude 僅限 --allow-partial 或 --only；用於排除尚未經 PO 核可之原圖）
+//     原圖格式依 Magic Bytes 判定；> 1024×1024 之正方形原圖面積平均降採樣至 1024×1024。
 //   node scripts/art-pipeline/cli.mjs verify  [--out-dir <dir>] [--allow-partial] [--expect-count <n>]
 //   node scripts/art-pipeline/cli.mjs preview --out-dir <dir> [--assets-dir <dir>]
 //
@@ -22,12 +24,12 @@ export const DEFAULT_RAW_DIR = 'D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\pha
 
 /**
  * @param {string[]} argv
- * @returns {{ command: string | undefined, rawDir?: string, outDir?: string, assetsDir?: string, allowPartial: boolean, only: string[], expectCount?: number }}
+ * @returns {{ command: string | undefined, rawDir?: string, outDir?: string, assetsDir?: string, allowPartial: boolean, only: string[], exclude: string[], expectCount?: number }}
  */
 export function parseArgs(argv) {
   const args = argv.filter((a) => a !== '--');
   /** @type {ReturnType<typeof parseArgs>} */
-  const out = { command: args[0], allowPartial: false, only: [] };
+  const out = { command: args[0], allowPartial: false, only: [], exclude: [] };
   for (let i = 1; i < args.length; i++) {
     const a = args[i];
     const next = () => {
@@ -40,6 +42,7 @@ export function parseArgs(argv) {
     else if (a === '--out-dir') out.outDir = next();
     else if (a === '--assets-dir') out.assetsDir = next();
     else if (a === '--only') out.only.push(...next().split(',').map((s) => s.trim()).filter(Boolean));
+    else if (a === '--exclude') out.exclude.push(...next().split(',').map((s) => s.trim()).filter(Boolean));
     else if (a === '--expect-count') {
       const n = Number(next());
       if (!Number.isInteger(n) || n < 0) throw new Error('--expect-count 須為非負整數');
@@ -69,7 +72,7 @@ export function main(argv, io = {}) {
     if (opts.command === 'process') {
       const rawDir = resolve(opts.rawDir ?? env.SHINUAN_ART_RAW_DIR ?? DEFAULT_RAW_DIR);
       const outDir = resolve(opts.outDir ?? DEFAULT_ASSETS_DIR);
-      const r = processAssets({ rawDir, outDir, allowPartial: opts.allowPartial, only: opts.only, log });
+      const r = processAssets({ rawDir, outDir, allowPartial: opts.allowPartial, only: opts.only, exclude: opts.exclude, log });
       log(`處理原圖 ${r.processedRaw.length} 組 → 寫入 ${r.writtenOutputs.length} 張；manifest 現有 ${r.manifest.presentOutputs}/${r.manifest.catalog.outputs} 張（complete=${r.manifest.complete}）`);
       if (r.missingRaw.length > 0) log(`⚠ 階段性略過缺件原圖 ${r.missingRaw.length} 組：${r.missingRaw.join(', ')}`);
       for (const a of r.manifest.alignment) {

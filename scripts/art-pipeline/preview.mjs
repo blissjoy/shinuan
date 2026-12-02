@@ -1,4 +1,5 @@
 // SHINUAN-B1-01｜4 色靜態換色檢核圖生成器（僅供人工肉眼驗收，輸出至 --out-dir，不寫入 Repo）。
+// 含 PO 決議第 8 條檢核格：ear_L/R 粉紅耳窩、mouth_expr 粉紅舌頭（疊於著色頭毛）、eyelid_expr × eye_socket 定位。
 //
 // 依 PHASE-B-RIVE-COMPOSITOR-CONTRACT §2.2 步驟 1～4：
 //   shade = clamp(L_fur / 0.88, 0, 1)；C_out = primaryRGB * shade；
@@ -141,29 +142,49 @@ export function composePresetCells(assetsDir, preset) {
   };
   /** @type {{ name: string, image: import('./algorithms.mjs').RgbaImage }[]} */
   const cells = [];
-  const furPart = (/** @type {string} */ name, /** @type {string} */ fur, /** @type {string} */ line, /** @type {string | null} */ mask) => {
+  /** 依花色著色之灰階毛底（colorpoint 時疊遮罩），不存在回傳 null。 */
+  const tinted = (/** @type {string} */ fur, /** @type {string | null} */ mask) => {
     const base = load(fur);
-    if (!base) return;
+    if (!base) return null;
     const m = preset.pattern === 'colorpoint' && mask ? load(mask) : null;
-    const img = tintGrayscale(
+    return tintGrayscale(
       base,
       preset.primaryHex,
       m ? { mask: m, hex: preset.secondaryHex ?? preset.primaryHex, strength: COLORPOINT_STRENGTH } : null,
     );
-    const l = load(line);
-    if (l) srcOver(img, l);
+  };
+  /** 多組 [毛底, 線稿] 疊於同一畫布（左右件原位合併為一格）。 */
+  const furCell = (/** @type {string} */ name, /** @type {[string, string, string | null][]} */ layers) => {
+    let img = null;
+    for (const [fur, , mask] of layers) {
+      const t = tinted(fur, mask);
+      if (t) img = img ? srcOver(img, t) : t;
+    }
+    if (!img) return;
+    for (const [, line] of layers) {
+      const l = load(line);
+      if (l) srcOver(img, l);
+    }
     cells.push({ name, image: img });
   };
-  furPart('head', 'head__flat_face__fur_base', 'head__flat_face__linework', 'head__flat_face__mask_colorpoint');
-  furPart('ear_L', 'ear_L__small_round__fur_base', 'ear_L__small_round__linework', null);
-  furPart('ear_R', 'ear_R__small_round__fur_base', 'ear_R__small_round__linework', null);
-  furPart('body_torso', 'body_torso__chubby__fur_base', 'body_torso__chubby__linework', null);
-  furPart('chest_ruff', 'chest_ruff__fluffy__fur_base', 'chest_ruff__fluffy__linework', null);
-  furPart('arm_L', 'arm_L__standard__fur_base', 'arm_L__standard__linework', null);
-  furPart('arm_R', 'arm_R__standard__fur_base', 'arm_R__standard__linework', null);
-  furPart('leg_L', 'leg_L__standard__fur_base', 'leg_L__standard__linework', null);
-  furPart('leg_R', 'leg_R__standard__fur_base', 'leg_R__standard__linework', null);
-  furPart('tail', 'tail__short_bobtail__fur_base', 'tail__short_bobtail__linework', null);
+  const HEAD_MASK = 'head__flat_face__mask_colorpoint';
+  furCell('head', [['head__flat_face__fur_base', 'head__flat_face__linework', HEAD_MASK]]);
+  // ear_L/R 粉紅耳窩（#E8A6A0）Color-to-Alpha 顯色檢核：耳毛底著色後疊線稿。
+  furCell('ear_L+R', [
+    ['ear_L__small_round__fur_base', 'ear_L__small_round__linework', null],
+    ['ear_R__small_round__fur_base', 'ear_R__small_round__linework', null],
+  ]);
+  furCell('body_torso', [['body_torso__chubby__fur_base', 'body_torso__chubby__linework', null]]);
+  furCell('chest_ruff', [['chest_ruff__fluffy__fur_base', 'chest_ruff__fluffy__linework', null]]);
+  furCell('arm_L+R', [
+    ['arm_L__standard__fur_base', 'arm_L__standard__linework', null],
+    ['arm_R__standard__fur_base', 'arm_R__standard__linework', null],
+  ]);
+  furCell('leg_L+R', [
+    ['leg_L__standard__fur_base', 'leg_L__standard__linework', null],
+    ['leg_R__standard__fur_base', 'leg_R__standard__linework', null],
+  ]);
+  furCell('tail', [['tail__short_bobtail__fur_base', 'tail__short_bobtail__linework', null]]);
 
   const noseHex = preset.pattern === 'colorpoint' ? DEFAULT_SEAL_NOSE_HEX : DEFAULT_NOSE_HEX;
   const nose = load('nose__standard__base');
@@ -182,23 +203,41 @@ export function composePresetCells(assetsDir, preset) {
     if (hl) srcOver(img, hl);
     cells.push({ name: 'eye_iris', image: img });
   }
-  const sockL = load('eye_socket_L__big_round__linework');
-  const sockR = load('eye_socket_R__big_round__linework');
-  if (sockL || sockR) {
-    const img = createImage(1024, 1024);
-    if (sockL) srcOver(img, sockL);
-    if (sockR) srcOver(img, sockR);
-    cells.push({ name: 'eye_socket_L+R', image: img });
+  const whiskers = load('whiskers__standard__linework');
+  if (whiskers) {
+    const bg = tinted('head__flat_face__fur_base', HEAD_MASK) ?? createImage(1024, 1024);
+    cells.push({ name: 'whiskers@head_fur', image: srcOver(bg, whiskers) });
   }
-  for (const id of ['whiskers__standard__linework', 'mouth_expr__smile__linework', 'eyelid_expr__happy_squint__linework']) {
-    const img = load(id);
-    if (img && cells.length < 16) cells.push({ name: id, image: img });
+
+  // 方案一定位檢核：著色頭毛 ＋ eye_socket_L/R ＋ 各款 eyelid_expr（同一畫布座標，切換無跳動）。
+  const sockets = ['eye_socket_L__big_round__linework', 'eye_socket_R__big_round__linework'].map(load);
+  for (const v of EYELID_PREVIEW_VARIANTS) {
+    const lid = load(`eyelid_expr__${v}__linework`);
+    if (!lid) continue;
+    const img = tinted('head__flat_face__fur_base', HEAD_MASK) ?? createImage(1024, 1024);
+    for (const s of sockets) if (s) srcOver(img, s);
+    cells.push({ name: `eyelid_${v}@eye_socket`, image: srcOver(img, lid) });
   }
-  return { cells: cells.slice(0, 16) };
+  // mouth_expr 粉紅舌頭（#E67B7B）／內口（#8C4A47）Color-to-Alpha 顯色檢核：疊於著色頭毛上。
+  for (const v of MOUTH_PREVIEW_VARIANTS) {
+    const mouth = load(`mouth_expr__${v}__linework`);
+    if (!mouth) continue;
+    const img = tinted('head__flat_face__fur_base', HEAD_MASK) ?? createImage(1024, 1024);
+    cells.push({ name: `mouth_${v}@head_fur`, image: srcOver(img, mouth) });
+  }
+  return { cells };
 }
 
+/** 檢核格 eyelid_expr 款式（neutral 由 #87 補圖，存在才出格）。 */
+export const EYELID_PREVIEW_VARIANTS = Object.freeze(['neutral', 'happy_squint', 'sleep_closed', 'angry_brow', 'sad_droopy']);
+/** 檢核格 mouth_expr 款式。 */
+export const MOUTH_PREVIEW_VARIANTS = Object.freeze(['smile', 'blep_tongue', 'eat_open', 'grumpy_frown']);
+/** 檢核圖每列格數與每格邊長（px）。 */
+export const PREVIEW_COLUMNS = 5;
+export const PREVIEW_CELL = 512;
+
 /**
- * 產出 4 張 2048×2048 RGBA 檢核圖（4×4 格，每格 512×512）。
+ * 產出 4 張 RGBA 檢核圖（每列 5 格、每格 512×512，寬 2560，高依格數而定；完整 50 張時 20 格 = 2560×2048）。
  * @param {{ assetsDir: string, outDir: string, log?: (m: string) => void }} opts
  * @returns {{ files: string[], cellsPerSheet: number }}
  */
@@ -212,12 +251,14 @@ export function generatePreviews(opts) {
     const { cells } = composePresetCells(opts.assetsDir, preset);
     if (cells.length === 0) throw new Error(`${opts.assetsDir} 無可用資產，無法產生檢核圖`);
     cellsPerSheet = cells.length;
-    const sheet = createImage(2048, 2048);
+    const C = PREVIEW_CELL;
+    const sheetW = PREVIEW_COLUMNS * C;
+    const sheet = createImage(sheetW, Math.ceil(cells.length / PREVIEW_COLUMNS) * C);
     cells.forEach((cell, idx) => {
       const small = downscale2x(cell.image);
-      const ox = (idx % 4) * 512, oy = Math.floor(idx / 4) * 512;
-      for (let y = 0; y < 512; y++) {
-        sheet.data.set(small.data.subarray(y * 512 * 4, (y + 1) * 512 * 4), ((oy + y) * 2048 + ox) * 4);
+      const ox = (idx % PREVIEW_COLUMNS) * C, oy = Math.floor(idx / PREVIEW_COLUMNS) * C;
+      for (let y = 0; y < C; y++) {
+        sheet.data.set(small.data.subarray(y * C * 4, (y + 1) * C * 4), ((oy + y) * sheetW + ox) * 4);
       }
     });
     const file = join(opts.outDir, `preview_${preset.key}.png`);

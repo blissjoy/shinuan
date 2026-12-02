@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "task": "SHINUAN-B1-01",
-  "pipelineVersion": "shinuan-art-pipeline/v1",
+  "pipelineVersion": "shinuan-art-pipeline/v2",
   "canvas": {
     "width": 1024,
     "height": 1024,
@@ -10,7 +10,42 @@
   "thresholds": {
     "furLumaMin": 148,
     "furLumaMax": 240,
-    "alignmentMaxError": 0.01
+    "alignmentMaxError": 0.01,
+    "placementTolerancePx": 1
+  },
+  "anchors": {
+    "pelvis": {
+      "x": 512,
+      "y": 690
+    },
+    "neck": {
+      "x": 512,
+      "y": 520
+    },
+    "ear_root_L": {
+      "x": 340,
+      "y": 225
+    },
+    "ear_root_R": {
+      "x": 684,
+      "y": 225
+    },
+    "eye_center_L": {
+      "x": 418,
+      "y": 395
+    },
+    "eye_center_R": {
+      "x": 606,
+      "y": 395
+    },
+    "nose_mouth_center": {
+      "x": 512,
+      "y": 445
+    },
+    "tail_root": {
+      "x": 675,
+      "y": 765
+    }
   },
   "catalog": {
     "rawSpecs": 37,
@@ -52,10 +87,35 @@
       "part": "ANCHOR_01_master_grayscale_cat",
       "variant": "",
       "layer": "",
+      "contentBBox": {
+        "x": 188,
+        "y": 107,
+        "width": 755,
+        "height": 832
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
       "source": {
         "rawId": "ANCHOR_01_master_grayscale_cat",
         "rawFile": "ANCHOR_01_master_grayscale_cat.jpg",
         "rawSha256": "601e264473385d6160536781e5a1ece7c83599cbd49dfc7d4c5e50cb538d8acc",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "white_fur",
         "split": "none",
@@ -89,10 +149,35 @@
       "part": "head",
       "variant": "flat_face",
       "layer": "fur_base",
+      "contentBBox": {
+        "x": 66,
+        "y": 123,
+        "width": 892,
+        "height": 765
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
       "source": {
         "rawId": "head__flat_face__fur_base",
         "rawFile": "head__flat_face__fur_base.jpg",
         "rawSha256": "d7d2b6481998ee0ceb1be32ec789babc048da4954d5f4860ea1fa2f4bff1eee1",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "white_fur",
         "split": "none",
@@ -126,10 +211,35 @@
       "part": "head",
       "variant": "flat_face",
       "layer": "linework",
+      "contentBBox": {
+        "x": 0,
+        "y": 1,
+        "width": 961,
+        "height": 889
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
       "source": {
         "rawId": "head__flat_face__linework",
         "rawFile": "head__flat_face__linework.jpg",
         "rawSha256": "c5d5e8136393f664b65ba3c7599ce077ad02d46690b157b459b58056ad281303",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "white_line",
         "split": "none",
@@ -163,10 +273,35 @@
       "part": "head",
       "variant": "flat_face",
       "layer": "mask_colorpoint",
+      "contentBBox": {
+        "x": 134,
+        "y": 232,
+        "width": 749,
+        "height": 545
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
       "source": {
         "rawId": "head__flat_face__mask_colorpoint",
         "rawFile": "head__flat_face__mask_colorpoint.jpg",
         "rawSha256": "fc2655763eaacf9b006d7cb9f61782b2967eb513161eab87ee19d895268ed82d",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "black_mask",
         "split": "none",
@@ -200,10 +335,35 @@
       "part": "head",
       "variant": "flat_face",
       "layer": "mask_tabby_mackerel",
+      "contentBBox": {
+        "x": 62,
+        "y": 136,
+        "width": 900,
+        "height": 637
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
       "source": {
         "rawId": "head__flat_face__mask_tabby_mackerel",
         "rawFile": "head__flat_face__mask_tabby_mackerel.jpg",
         "rawSha256": "e74ab6bc7835ab42a1a5eabdff53b63405906064cbe1df57311ec66a4a05c0e4",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "black_mask",
         "split": "none",
@@ -237,10 +397,35 @@
       "part": "head",
       "variant": "flat_face",
       "layer": "mask_bicolor_tuxedo",
+      "contentBBox": {
+        "x": 84,
+        "y": 228,
+        "width": 853,
+        "height": 661
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
       "source": {
         "rawId": "head__flat_face__mask_bicolor_tuxedo",
         "rawFile": "head__flat_face__mask_bicolor_tuxedo.jpg",
         "rawSha256": "a63e1a44b1dcdd8d14a6f3b170bf6478d787702a439ef820285c8af3c2d30ee8",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "black_mask",
         "split": "none",
@@ -274,10 +459,35 @@
       "part": "head",
       "variant": "flat_face",
       "layer": "mask_calico_patch_a",
+      "contentBBox": {
+        "x": 63,
+        "y": 124,
+        "width": 854,
+        "height": 684
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
       "source": {
         "rawId": "head__flat_face__mask_calico_patch_a",
         "rawFile": "head__flat_face__mask_calico_patch_a.jpg",
         "rawSha256": "585dc2b75072db4da40bdfaf3df4e4028e09e21258212af9d2383e49021b56fe",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "black_mask",
         "split": "none",
@@ -311,10 +521,35 @@
       "part": "head",
       "variant": "flat_face",
       "layer": "mask_calico_patch_b",
+      "contentBBox": {
+        "x": 77,
+        "y": 152,
+        "width": 854,
+        "height": 719
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
       "source": {
         "rawId": "head__flat_face__mask_calico_patch_b",
         "rawFile": "head__flat_face__mask_calico_patch_b.jpg",
         "rawSha256": "d93267910fba65028ef5dd7a00a52d6300fb803f917d70b83ec98fe00b2fb187",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "black_mask",
         "split": "none",
@@ -348,10 +583,35 @@
       "part": "head",
       "variant": "flat_face",
       "layer": "mask_starry_rare",
+      "contentBBox": {
+        "x": 135,
+        "y": 204,
+        "width": 755,
+        "height": 478
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
       "source": {
         "rawId": "head__flat_face__mask_starry_rare",
         "rawFile": "head__flat_face__mask_starry_rare.jpg",
         "rawSha256": "1bc6eb653a8b142e97be4e0f8e534ce2ed492b9479c4a7f9e400aee648a9f1f8",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "black_mask",
         "split": "none",
@@ -385,10 +645,35 @@
       "part": "ear_L",
       "variant": "small_round",
       "layer": "fur_base",
+      "contentBBox": {
+        "x": 98,
+        "y": 294,
+        "width": 300,
+        "height": 360
+      },
+      "targetAnchor": {
+        "name": "ear_root_L",
+        "x": 340,
+        "y": 225,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
       "source": {
         "rawId": "ear_pair__small_round__fur_base",
         "rawFile": "ear_pair__small_round__fur_base.jpg",
         "rawSha256": "f2bc7b05973a4d7f2becc43e579d500b47d7ae84351e8df88b89927fa6684a1e",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "white_fur",
         "split": "pair",
@@ -422,10 +707,35 @@
       "part": "ear_R",
       "variant": "small_round",
       "layer": "fur_base",
+      "contentBBox": {
+        "x": 626,
+        "y": 295,
+        "width": 300,
+        "height": 359
+      },
+      "targetAnchor": {
+        "name": "ear_root_R",
+        "x": 684,
+        "y": 225,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
       "source": {
         "rawId": "ear_pair__small_round__fur_base",
         "rawFile": "ear_pair__small_round__fur_base.jpg",
         "rawSha256": "f2bc7b05973a4d7f2becc43e579d500b47d7ae84351e8df88b89927fa6684a1e",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "white_fur",
         "split": "pair",
@@ -459,10 +769,35 @@
       "part": "eye_socket_L",
       "variant": "big_round",
       "layer": "linework",
+      "contentBBox": {
+        "x": 61,
+        "y": 326,
+        "width": 377,
+        "height": 358
+      },
+      "targetAnchor": {
+        "name": "eye_center_L",
+        "x": 418,
+        "y": 395,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
       "source": {
         "rawId": "eye_socket__big_round__linework",
         "rawFile": "eye_socket__big_round__linework.jpg",
         "rawSha256": "3cd8cb50323a74d927cb687b0c07a64b26e69cd82124276657b8f3ab6b9ea18a",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "green_key",
         "split": "pair",
@@ -496,10 +831,35 @@
       "part": "eye_socket_R",
       "variant": "big_round",
       "layer": "linework",
+      "contentBBox": {
+        "x": 586,
+        "y": 326,
+        "width": 376,
+        "height": 358
+      },
+      "targetAnchor": {
+        "name": "eye_center_R",
+        "x": 606,
+        "y": 395,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
       "source": {
         "rawId": "eye_socket__big_round__linework",
         "rawFile": "eye_socket__big_round__linework.jpg",
         "rawSha256": "3cd8cb50323a74d927cb687b0c07a64b26e69cd82124276657b8f3ab6b9ea18a",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "green_key",
         "split": "pair",
@@ -533,10 +893,40 @@
       "part": "eye_iris",
       "variant": "standard",
       "layer": "base",
+      "contentBBox": {
+        "x": 134,
+        "y": 134,
+        "width": 756,
+        "height": 772
+      },
+      "targetAnchor": {
+        "name": "eye_center_L",
+        "x": 418,
+        "y": 395,
+        "basis": "section1",
+        "placement": "closeup",
+        "mirror": {
+          "name": "eye_center_R",
+          "x": 606,
+          "y": 395
+        }
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
       "source": {
         "rawId": "eye_iris__standard__base",
         "rawFile": "eye_iris__standard__base.jpg",
         "rawSha256": "6b9fe58eb9b276341caba45fe29f91920359d3c336ef0b437f1b9eddb7e30c4c",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "white_fur",
         "split": "none",
@@ -561,8 +951,8 @@
     {
       "id": "eyelid_expr__happy_squint__linework",
       "file": "eyelid_expr__happy_squint__linework.png",
-      "sha256": "f833b141f34960d42d345f721c78555e96ff9efa118fca2ba2b038e1b69d8235",
-      "bytes": 26375,
+      "sha256": "559eb688d906797b340101d0d7470a03b68c60fb0e7ba5d3b0e1bd336b453523",
+      "bytes": 26376,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -570,10 +960,38 @@
       "part": "eyelid_expr",
       "variant": "happy_squint",
       "layer": "linework",
+      "contentBBox": {
+        "x": 343,
+        "y": 464,
+        "width": 338,
+        "height": 83
+      },
+      "targetAnchor": {
+        "name": "eye_center_mid",
+        "x": 512,
+        "y": 395,
+        "basis": "section1_midpoint",
+        "placement": "aligned"
+      },
+      "placement": {
+        "rule": "eye_socket",
+        "reference": {
+          "x": 511.5,
+          "y": 505
+        },
+        "offset": {
+          "dx": 0,
+          "dy": -4
+        }
+      },
       "source": {
         "rawId": "eyelid_expr__4pack__linework",
         "rawFile": "eyelid_expr__4pack__linework.jpg",
         "rawSha256": "ec454169262d02276f93c2ff3262467429ac6f5e38bd7943e5ab1255939d8120",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "white_line",
         "split": "quad",
@@ -598,8 +1016,8 @@
     {
       "id": "eyelid_expr__sleep_closed__linework",
       "file": "eyelid_expr__sleep_closed__linework.png",
-      "sha256": "fbe5a4da1ef5efa2167875699b3dcb1e132a34f94ea5634ac949d0f7a459d68d",
-      "bytes": 25782,
+      "sha256": "5592b57b0255dc0af9ba37095d6dff4e90afefd0fdcfcb40d96db70875d9a79f",
+      "bytes": 25783,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -607,10 +1025,38 @@
       "part": "eyelid_expr",
       "variant": "sleep_closed",
       "layer": "linework",
+      "contentBBox": {
+        "x": 344,
+        "y": 463,
+        "width": 335,
+        "height": 84
+      },
+      "targetAnchor": {
+        "name": "eye_center_mid",
+        "x": 512,
+        "y": 395,
+        "basis": "section1_midpoint",
+        "placement": "aligned"
+      },
+      "placement": {
+        "rule": "eye_socket",
+        "reference": {
+          "x": 511.5,
+          "y": 505
+        },
+        "offset": {
+          "dx": -2,
+          "dy": -11
+        }
+      },
       "source": {
         "rawId": "eyelid_expr__4pack__linework",
         "rawFile": "eyelid_expr__4pack__linework.jpg",
         "rawSha256": "ec454169262d02276f93c2ff3262467429ac6f5e38bd7943e5ab1255939d8120",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "white_line",
         "split": "quad",
@@ -635,8 +1081,8 @@
     {
       "id": "eyelid_expr__angry_brow__linework",
       "file": "eyelid_expr__angry_brow__linework.png",
-      "sha256": "80dffc7e51ff6670ca156fc9c4a273fc01104bc89dc7f4134d210dc66ecee8db",
-      "bytes": 44822,
+      "sha256": "450114d98c417b27def7a5176e79d4e8e7907cfc928dd8796885bc511734e255",
+      "bytes": 44782,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -644,10 +1090,38 @@
       "part": "eyelid_expr",
       "variant": "angry_brow",
       "layer": "linework",
+      "contentBBox": {
+        "x": 312,
+        "y": 432,
+        "width": 400,
+        "height": 147
+      },
+      "targetAnchor": {
+        "name": "eye_center_mid",
+        "x": 512,
+        "y": 395,
+        "basis": "section1_midpoint",
+        "placement": "aligned"
+      },
+      "placement": {
+        "rule": "eye_socket",
+        "reference": {
+          "x": 511.5,
+          "y": 505
+        },
+        "offset": {
+          "dx": 0,
+          "dy": 7
+        }
+      },
       "source": {
         "rawId": "eyelid_expr__4pack__linework",
         "rawFile": "eyelid_expr__4pack__linework.jpg",
         "rawSha256": "ec454169262d02276f93c2ff3262467429ac6f5e38bd7943e5ab1255939d8120",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "white_line",
         "split": "quad",
@@ -672,8 +1146,8 @@
     {
       "id": "eyelid_expr__sad_droopy__linework",
       "file": "eyelid_expr__sad_droopy__linework.png",
-      "sha256": "b5321027e3b7b38d0b37ab339be7bc26c9c876f629f2a6a9087095f111d52392",
-      "bytes": 53861,
+      "sha256": "37970c97fec1f77492fb3d785bdc1fd62cf8c36b3c5747d0afb70d9ebfdda511",
+      "bytes": 53856,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -681,10 +1155,38 @@
       "part": "eyelid_expr",
       "variant": "sad_droopy",
       "layer": "linework",
+      "contentBBox": {
+        "x": 322,
+        "y": 410,
+        "width": 380,
+        "height": 190
+      },
+      "targetAnchor": {
+        "name": "eye_center_mid",
+        "x": 512,
+        "y": 395,
+        "basis": "section1_midpoint",
+        "placement": "aligned"
+      },
+      "placement": {
+        "rule": "eye_socket",
+        "reference": {
+          "x": 511.5,
+          "y": 505
+        },
+        "offset": {
+          "dx": 0,
+          "dy": 18
+        }
+      },
       "source": {
         "rawId": "eyelid_expr__4pack__linework",
         "rawFile": "eyelid_expr__4pack__linework.jpg",
         "rawSha256": "ec454169262d02276f93c2ff3262467429ac6f5e38bd7943e5ab1255939d8120",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "white_line",
         "split": "quad",
@@ -718,10 +1220,35 @@
       "part": "nose",
       "variant": "standard",
       "layer": "base",
+      "contentBBox": {
+        "x": 237,
+        "y": 342,
+        "width": 549,
+        "height": 354
+      },
+      "targetAnchor": {
+        "name": "nose_mouth_center",
+        "x": 512,
+        "y": 445,
+        "basis": "section1",
+        "placement": "closeup"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
       "source": {
         "rawId": "nose__standard__base",
         "rawFile": "nose__standard__base.jpg",
         "rawSha256": "4a4446ea4c8a641c731e1337e5e5be863aa9a8112281143ec0bfeba4dde02048",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "white_fur",
         "split": "none",
@@ -746,8 +1273,8 @@
     {
       "id": "mouth_expr__smile__linework",
       "file": "mouth_expr__smile__linework.png",
-      "sha256": "152d8fd7dd002547275f488c359a8674fff454a1b60d62b4ee86a98b979d5064",
-      "bytes": 31074,
+      "sha256": "d7d991350292ee48a12d1624ed95ea8ff1e5dd3a6f98241cd28d0a7031c9f858",
+      "bytes": 31186,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -755,10 +1282,38 @@
       "part": "mouth_expr",
       "variant": "smile",
       "layer": "linework",
+      "contentBBox": {
+        "x": 372,
+        "y": 396,
+        "width": 281,
+        "height": 98
+      },
+      "targetAnchor": {
+        "name": "nose_mouth_center",
+        "x": 512,
+        "y": 445,
+        "basis": "section1",
+        "placement": "aligned"
+      },
+      "placement": {
+        "rule": "anchor",
+        "reference": {
+          "x": 512,
+          "y": 445
+        },
+        "offset": {
+          "dx": 0,
+          "dy": -80
+        }
+      },
       "source": {
         "rawId": "mouth_expr__4pack__linework",
         "rawFile": "mouth_expr__4pack__linework.jpg",
         "rawSha256": "022c99be8a4e7c423d1e5f75a2914831f8762d74702c6aa7b59bae98b24a270e",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "white_line",
         "split": "quad",
@@ -783,8 +1338,8 @@
     {
       "id": "mouth_expr__blep_tongue__linework",
       "file": "mouth_expr__blep_tongue__linework.png",
-      "sha256": "7d687ce385362fd79a3cc288454cf0c7ff84178d4964dc7e199714d3f09c1505",
-      "bytes": 41956,
+      "sha256": "f1e560b66eaee6205d6504cb112e0b4a48e7dfef16e79f3feb12724f3a629891",
+      "bytes": 41955,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -792,10 +1347,38 @@
       "part": "mouth_expr",
       "variant": "blep_tongue",
       "layer": "linework",
+      "contentBBox": {
+        "x": 366,
+        "y": 371,
+        "width": 293,
+        "height": 148
+      },
+      "targetAnchor": {
+        "name": "nose_mouth_center",
+        "x": 512,
+        "y": 445,
+        "basis": "section1",
+        "placement": "aligned"
+      },
+      "placement": {
+        "rule": "anchor",
+        "reference": {
+          "x": 512,
+          "y": 445
+        },
+        "offset": {
+          "dx": 2,
+          "dy": -71
+        }
+      },
       "source": {
         "rawId": "mouth_expr__4pack__linework",
         "rawFile": "mouth_expr__4pack__linework.jpg",
         "rawSha256": "022c99be8a4e7c423d1e5f75a2914831f8762d74702c6aa7b59bae98b24a270e",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "white_line",
         "split": "quad",
@@ -820,8 +1403,8 @@
     {
       "id": "mouth_expr__eat_open__linework",
       "file": "mouth_expr__eat_open__linework.png",
-      "sha256": "1fd03cdb5a024a89f25ea8aa259132a3d108b257b421efec0f00f8acc555b30a",
-      "bytes": 46682,
+      "sha256": "f33618092d9c132908a0982818670922d7edd1b95f5944d9972972b08991e9fd",
+      "bytes": 46676,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -829,10 +1412,38 @@
       "part": "mouth_expr",
       "variant": "eat_open",
       "layer": "linework",
+      "contentBBox": {
+        "x": 436,
+        "y": 356,
+        "width": 153,
+        "height": 178
+      },
+      "targetAnchor": {
+        "name": "nose_mouth_center",
+        "x": 512,
+        "y": 445,
+        "basis": "section1",
+        "placement": "aligned"
+      },
+      "placement": {
+        "rule": "anchor",
+        "reference": {
+          "x": 512,
+          "y": 445
+        },
+        "offset": {
+          "dx": 1,
+          "dy": -66
+        }
+      },
       "source": {
         "rawId": "mouth_expr__4pack__linework",
         "rawFile": "mouth_expr__4pack__linework.jpg",
         "rawSha256": "022c99be8a4e7c423d1e5f75a2914831f8762d74702c6aa7b59bae98b24a270e",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "white_line",
         "split": "quad",
@@ -857,8 +1468,8 @@
     {
       "id": "mouth_expr__grumpy_frown__linework",
       "file": "mouth_expr__grumpy_frown__linework.png",
-      "sha256": "a8422d71e54db85ea2d44275e4c7f15804baa0c2aa589c22859352835de89214",
-      "bytes": 35708,
+      "sha256": "e0481d41b7953030b0493ab5879d325ac18d3fa25eed8de757bba17b67fefddb",
+      "bytes": 35704,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -866,10 +1477,38 @@
       "part": "mouth_expr",
       "variant": "grumpy_frown",
       "layer": "linework",
+      "contentBBox": {
+        "x": 310,
+        "y": 371,
+        "width": 404,
+        "height": 148
+      },
+      "targetAnchor": {
+        "name": "nose_mouth_center",
+        "x": 512,
+        "y": 445,
+        "basis": "section1",
+        "placement": "aligned"
+      },
+      "placement": {
+        "rule": "anchor",
+        "reference": {
+          "x": 512,
+          "y": 445
+        },
+        "offset": {
+          "dx": 4,
+          "dy": -65
+        }
+      },
       "source": {
         "rawId": "mouth_expr__4pack__linework",
         "rawFile": "mouth_expr__4pack__linework.jpg",
         "rawSha256": "022c99be8a4e7c423d1e5f75a2914831f8762d74702c6aa7b59bae98b24a270e",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "white_line",
         "split": "quad",
@@ -903,10 +1542,35 @@
       "part": "whiskers",
       "variant": "standard",
       "layer": "linework",
+      "contentBBox": {
+        "x": 0,
+        "y": 1,
+        "width": 988,
+        "height": 829
+      },
+      "targetAnchor": {
+        "name": "nose_mouth_center",
+        "x": 512,
+        "y": 445,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
       "source": {
         "rawId": "whiskers__standard__linework",
         "rawFile": "whiskers__standard__linework.jpg",
         "rawSha256": "5fd638613a5e1fb8111ee83e7a54daf382cd38db438e52739265449ed8b9a2c8",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "white_line",
         "split": "none",
@@ -940,10 +1604,35 @@
       "part": "body_torso",
       "variant": "chubby",
       "layer": "fur_base",
+      "contentBBox": {
+        "x": 112,
+        "y": 94,
+        "width": 801,
+        "height": 845
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
       "source": {
         "rawId": "body_torso__chubby__fur_base",
         "rawFile": "body_torso__chubby__fur_base.jpg",
         "rawSha256": "7554245f6b594f5557768eb7945f6c9e5e829cef4e076e3219e64fb5cf7acf84",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "white_fur",
         "split": "none",
@@ -977,10 +1666,35 @@
       "part": "arm_L",
       "variant": "standard",
       "layer": "fur_base",
+      "contentBBox": {
+        "x": 78,
+        "y": 105,
+        "width": 307,
+        "height": 821
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1_parent_bone",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
       "source": {
         "rawId": "arm_pair__standard__fur_base",
         "rawFile": "arm_pair__standard__fur_base.jpg",
         "rawSha256": "46534167ad5ba437f749b5cfe13798cddfd4e014459b4c5a8d0565dd263b553d",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "white_fur",
         "split": "pair",
@@ -1014,10 +1728,35 @@
       "part": "arm_R",
       "variant": "standard",
       "layer": "fur_base",
+      "contentBBox": {
+        "x": 639,
+        "y": 105,
+        "width": 307,
+        "height": 821
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1_parent_bone",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
       "source": {
         "rawId": "arm_pair__standard__fur_base",
         "rawFile": "arm_pair__standard__fur_base.jpg",
         "rawSha256": "46534167ad5ba437f749b5cfe13798cddfd4e014459b4c5a8d0565dd263b553d",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "white_fur",
         "split": "pair",
@@ -1051,10 +1790,35 @@
       "part": "paw_pad",
       "variant": "standard",
       "layer": "base",
+      "contentBBox": {
+        "x": 171,
+        "y": 190,
+        "width": 682,
+        "height": 638
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1_parent_bone",
+        "placement": "closeup"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
       "source": {
         "rawId": "paw_pad__standard__base",
         "rawFile": "paw_pad__standard__base.jpg",
         "rawSha256": "3d0acdd379aa67a348a9f4b0514222f739c699be28257dc44e8b042fd86cd437",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "white_fur",
         "split": "none",
@@ -1088,10 +1852,35 @@
       "part": "leg_L",
       "variant": "standard",
       "layer": "fur_base",
+      "contentBBox": {
+        "x": 68,
+        "y": 197,
+        "width": 360,
+        "height": 743
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1_parent_bone",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
       "source": {
         "rawId": "leg_pair__standard__fur_base",
         "rawFile": "leg_pair__standard__fur_base.jpg",
         "rawSha256": "a59d83833d8365e82eb747901ae1235c2664f395248b97816b3aeebdcb4197ca",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "white_fur",
         "split": "pair",
@@ -1125,10 +1914,35 @@
       "part": "leg_R",
       "variant": "standard",
       "layer": "fur_base",
+      "contentBBox": {
+        "x": 596,
+        "y": 197,
+        "width": 360,
+        "height": 743
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1_parent_bone",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
       "source": {
         "rawId": "leg_pair__standard__fur_base",
         "rawFile": "leg_pair__standard__fur_base.jpg",
         "rawSha256": "a59d83833d8365e82eb747901ae1235c2664f395248b97816b3aeebdcb4197ca",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "white_fur",
         "split": "pair",
@@ -1162,10 +1976,35 @@
       "part": "tail",
       "variant": "short_bobtail",
       "layer": "fur_base",
+      "contentBBox": {
+        "x": 97,
+        "y": 269,
+        "width": 820,
+        "height": 500
+      },
+      "targetAnchor": {
+        "name": "tail_root",
+        "x": 675,
+        "y": 765,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
       "source": {
         "rawId": "tail__short_bobtail__fur_base",
         "rawFile": "tail__short_bobtail__fur_base.jpg",
         "rawSha256": "e67f1b90bf50f83b4e3e936176493545dbac7a36fae607a7617b3ad039c6f6c3",
+        "rawFormat": "jpeg",
+        "rawWidth": 1024,
+        "rawHeight": 1024,
+        "resampled": false,
         "group": "existing",
         "mode": "white_fur",
         "split": "none",

@@ -586,3 +586,183 @@ export function measureAlignment(base, line) {
   const error = Math.max(bboxError, centroidError);
   return { bboxError, centroidError, error, pass: error < ALIGN_MAX_ERROR, base: b, line: l };
 }
+
+// ---------------------------------------------------------------------------
+// 原圖尺寸正規化（> 1024 正方形原圖等比降採樣）
+// ---------------------------------------------------------------------------
+
+/**
+ * 一維面積權重表：輸出像素 i 覆蓋來源區間 [i·s, (i+1)·s)，權重 = 重疊長度 / s（箱型濾波，總和 = 1）。
+ * @param {number} srcLen @param {number} dstLen
+ * @returns {{ start: Int32Array, count: Int32Array, weights: Float64Array, stride: number }}
+ */
+function areaWeights(srcLen, dstLen) {
+  const s = srcLen / dstLen;
+  const stride = Math.ceil(s) + 1;
+  const start = new Int32Array(dstLen);
+  const count = new Int32Array(dstLen);
+  const weights = new Float64Array(dstLen * stride);
+  for (let i = 0; i < dstLen; i++) {
+    const a = i * s;
+    const b = (i + 1) * s;
+    const j0 = Math.floor(a);
+    const j1 = Math.min(srcLen, Math.ceil(b));
+    start[i] = j0;
+    count[i] = j1 - j0;
+    for (let j = j0; j < j1; j++) weights[i * stride + (j - j0)] = (Math.min(b, j + 1) - Math.max(a, j)) / s;
+  }
+  return { start, count, weights, stride };
+}
+
+/**
+ * 高品質面積平均（箱型濾波）等比降採樣，於預乘 Alpha 空間運算以避免透明邊緣暈色；
+ * 可分離兩趟（水平 → 垂直），結果為確定性。整數倍率（如 2048→1024）即為精確 2×2 平均。
+ * @param {RgbaImage} img
+ * @param {number} dstW @param {number} dstH
+ * @returns {RgbaImage}
+ */
+export function resampleArea(img, dstW, dstH) {
+  const { width: sw, height: sh, data: src } = img;
+  if (dstW > sw || dstH > sh) throw new Error(`resampleArea 僅支援縮小（${sw}×${sh} → ${dstW}×${dstH}）`);
+  const hx = areaWeights(sw, dstW);
+  const tmp = new Float64Array(dstW * sh * 4);
+  for (let y = 0; y < sh; y++) {
+    for (let x = 0; x < dstW; x++) {
+      let r = 0, g = 0, b = 0, a = 0;
+      const j0 = hx.start[x], n = hx.count[x];
+      for (let k = 0; k < n; k++) {
+        const w = hx.weights[x * hx.stride + k];
+        const i = (y * sw + j0 + k) * 4;
+        const al = src[i + 3];
+        r += src[i] * al * w; g += src[i + 1] * al * w; b += src[i + 2] * al * w; a += al * w;
+      }
+      const o = (y * dstW + x) * 4;
+      tmp[o] = r; tmp[o + 1] = g; tmp[o + 2] = b; tmp[o + 3] = a;
+    }
+  }
+  const vy = areaWeights(sh, dstH);
+  const out = createImage(dstW, dstH);
+  const o = out.data;
+  for (let y = 0; y < dstH; y++) {
+    const j0 = vy.start[y], n = vy.count[y];
+    for (let x = 0; x < dstW; x++) {
+      let r = 0, g = 0, b = 0, a = 0;
+      for (let k = 0; k < n; k++) {
+        const w = vy.weights[y * vy.stride + k];
+        const i = ((j0 + k) * dstW + x) * 4;
+        r += tmp[i] * w; g += tmp[i + 1] * w; b += tmp[i + 2] * w; a += tmp[i + 3] * w;
+      }
+      const i = (y * dstW + x) * 4;
+      const a8 = clamp255(a);
+      if (a8 === 0) continue;
+      o[i] = clamp255(r / a);
+      o[i + 1] = clamp255(g / a);
+      o[i + 2] = clamp255(b / a);
+      o[i + 3] = a8;
+    }
+  }
+  return out;
+}
+
+/**
+ * 原圖尺寸政策（PO 決議第 9 條）：
+ *   - 恰為 size×size → 原樣（無損）；
+ *   - 大於 size 之正方形（如 Gemini 網頁版 2048×2048）→ 面積平均等比降採樣至 size×size；
+ *   - 非正方形或小於 size → 拒絕（不放大、不裁切、不變形）。
+ * @param {RgbaImage} img
+ * @param {number} size
+ * @returns {{ image: RgbaImage, resampled: boolean }}
+ */
+export function normalizeRawSize(img, size) {
+  const { width: w, height: h } = img;
+  if (w === size && h === size) return { image: img, resampled: false };
+  if (w !== h) throw new Error(`原圖尺寸 ${w}×${h} 非正方形（僅接受 ${size}×${size} 或更大之正方形原圖）`);
+  if (w < size) throw new Error(`原圖尺寸 ${w}×${h} 小於 ${size}×${size}（不做放大）`);
+  return { image: resampleArea(img, size, size), resampled: true };
+}
+
+// ---------------------------------------------------------------------------
+// 內容框（contentBBox）與表情件定位（方案一）
+// ---------------------------------------------------------------------------
+
+/**
+ * @typedef {{ x: number, y: number, width: number, height: number }} BBox
+ */
+
+/**
+ * 實際非透明像素框（Alpha ≥ threshold，預設 1 即 Alpha > 0）。
+ * @param {RgbaImage} img
+ * @param {number} [threshold]
+ * @returns {BBox | null}
+ */
+export function contentBBox(img, threshold = 1) {
+  const { width: w, height: h, data } = img;
+  let minX = w, minY = h, maxX = -1, maxY = -1;
+  for (let y = 0; y < h; y++) {
+    const row = y * w * 4;
+    for (let x = 0; x < w; x++) {
+      if (data[row + x * 4 + 3] < threshold) continue;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+  }
+  if (maxX < 0) return null;
+  return { x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1 };
+}
+
+/**
+ * 內容框幾何中心（像素邊界座標，例：x=0、width=4 → 2）。
+ * @param {BBox} b
+ * @returns {{ x: number, y: number }}
+ */
+export function bboxCenter(b) {
+  return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+}
+
+/**
+ * @param {BBox} a @param {BBox} b
+ * @returns {BBox}
+ */
+export function unionBBox(a, b) {
+  const x = Math.min(a.x, b.x);
+  const y = Math.min(a.y, b.y);
+  return { x, y, width: Math.max(a.x + a.width, b.x + b.width) - x, height: Math.max(a.y + a.height, b.y + b.height) - y };
+}
+
+/**
+ * 整數像素平移（無重取樣、無損）；平移後若有任何非透明像素超出畫布即拋錯（不得裁切美術內容）。
+ * @param {RgbaImage} img
+ * @param {number} dx @param {number} dy
+ * @returns {RgbaImage}
+ */
+export function translateImage(img, dx, dy) {
+  const { width: w, height: h, data } = img;
+  const box = contentBBox(img);
+  if (box && (box.x + dx < 0 || box.y + dy < 0 || box.x + box.width + dx > w || box.y + box.height + dy > h)) {
+    throw new Error(`平移 (${dx}, ${dy}) 後內容超出 ${w}×${h} 畫布`);
+  }
+  const out = createImage(w, h);
+  if (!box) return out;
+  for (let y = box.y; y < box.y + box.height; y++) {
+    const s = (y * w + box.x) * 4;
+    out.data.set(data.subarray(s, s + box.width * 4), ((y + dy) * w + box.x + dx) * 4);
+  }
+  return out;
+}
+
+/**
+ * 將內容框中心以整數平移對齊至目標點（四捨五入，殘差 ≤ 0.5px）。
+ * @param {RgbaImage} img
+ * @param {{ x: number, y: number }} target
+ * @returns {{ image: RgbaImage, dx: number, dy: number }}
+ */
+export function alignContentCenter(img, target) {
+  const box = contentBBox(img);
+  if (!box) throw new Error('定位對齊：空圖無內容框');
+  const c = bboxCenter(box);
+  const dx = Math.round(target.x - c.x);
+  const dy = Math.round(target.y - c.y);
+  return { image: dx === 0 && dy === 0 ? img : translateImage(img, dx, dy), dx, dy };
+}

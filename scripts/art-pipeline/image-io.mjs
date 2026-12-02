@@ -33,28 +33,51 @@ export function sha256(bytes) {
 }
 
 /**
- * 解碼 PNG／JPEG 為非預乘 RGBA（PNG 依檔頭簽章判定，否則視為 JPEG）。
+ * 依 Magic Bytes 判定影像格式（不信任副檔名）：PNG `89 50 4E 47`、JPEG `FF D8 FF`。
+ * @param {Uint8Array | Buffer} bytes
+ * @returns {'png' | 'jpeg' | null}
+ */
+export function detectImageFormat(bytes) {
+  if (bytes.length >= 4 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return 'png';
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'jpeg';
+  return null;
+}
+
+/**
+ * 解碼 PNG／JPEG 為非預乘 RGBA；格式一律依 Magic Bytes 判定（JPEG 誤存為 `.png` 亦可正確解碼），
+ * 無法辨識之檔頭明確拋錯。
  * @param {Uint8Array | Buffer} bytes
  * @returns {import('./algorithms.mjs').RgbaImage}
  */
 export function decodeImage(bytes) {
   const buf = Buffer.from(bytes);
-  const isPng = buf.length >= 8 && buf.readUInt32BE(0) === 0x89504e47 && buf.readUInt32BE(4) === 0x0d0a1a0a;
-  if (isPng) {
+  const format = detectImageFormat(buf);
+  if (format === 'png') {
     const png = PNG.sync.read(buf);
     return { width: png.width, height: png.height, data: new Uint8Array(png.data) };
   }
-  const img = jpeg.decode(buf, { useTArray: true, formatAsRGBA: true, maxMemoryUsageInMB: 512 });
-  return { width: img.width, height: img.height, data: new Uint8Array(img.data) };
+  if (format === 'jpeg') {
+    const img = jpeg.decode(buf, { useTArray: true, formatAsRGBA: true, maxMemoryUsageInMB: 1024 });
+    return { width: img.width, height: img.height, data: new Uint8Array(img.data) };
+  }
+  const head = Array.from(buf.subarray(0, 4), (b) => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
+  throw new Error(`無法辨識之影像格式（Magic Bytes：${head || '空檔'}；僅支援 PNG 89 50 4E 47／JPEG FF D8 FF）`);
 }
 
 /**
  * @param {string} path
- * @returns {{ image: import('./algorithms.mjs').RgbaImage, sha256: string }}
+ * @returns {{ image: import('./algorithms.mjs').RgbaImage, sha256: string, format: 'png' | 'jpeg' }}
  */
 export function readImageFile(path) {
   const bytes = readFileSync(path);
-  return { image: decodeImage(bytes), sha256: sha256(bytes) };
+  const format = detectImageFormat(bytes);
+  let image;
+  try {
+    image = decodeImage(bytes);
+  } catch (e) {
+    throw new Error(`${path}: ${/** @type {Error} */ (e).message}`);
+  }
+  return { image, sha256: sha256(bytes), format: /** @type {'png' | 'jpeg'} */ (format) };
 }
 
 /**

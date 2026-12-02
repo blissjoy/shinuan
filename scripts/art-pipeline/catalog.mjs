@@ -180,6 +180,112 @@ export function specForOutput(outputId) {
   return RAW_SPECS.find((s) => s.outputs.includes(outputId));
 }
 
+// ---------------------------------------------------------------------------
+// §1 錨點契約（PO 決議第 8 條：contentBBox／targetAnchor 單一座標真相）
+// ---------------------------------------------------------------------------
+
+/** PHASE-B-2D-ART-PIPELINE-SPEC §1「統一錨點基準框」原文座標（1024×1024 畫布）。 */
+export const SECTION1_ANCHORS = Object.freeze({
+  pelvis: Object.freeze({ x: 512, y: 690 }),
+  neck: Object.freeze({ x: 512, y: 520 }),
+  ear_root_L: Object.freeze({ x: 340, y: 225 }),
+  ear_root_R: Object.freeze({ x: 684, y: 225 }),
+  eye_center_L: Object.freeze({ x: 418, y: 395 }),
+  eye_center_R: Object.freeze({ x: 606, y: 395 }),
+  nose_mouth_center: Object.freeze({ x: 512, y: 445 }),
+  tail_root: Object.freeze({ x: 675, y: 765 }),
+});
+
+/**
+ * @typedef {keyof typeof SECTION1_ANCHORS | 'eye_center_mid'} AnchorName
+ * @typedef {'section1' | 'section1_midpoint' | 'section1_parent_bone'} AnchorBasis
+ * @typedef {'in_place' | 'closeup' | 'aligned'} AnchorPlacement
+ * @typedef {{
+ *   name: AnchorName, x: number, y: number,
+ *   basis: AnchorBasis, placement: AnchorPlacement,
+ *   mirror?: { name: AnchorName, x: number, y: number },
+ * }} TargetAnchor
+ */
+
+/**
+ * 零件 → §1 錨點對照：
+ *   - basis `section1`：§1 原文直接列出之錨點；
+ *   - basis `section1_midpoint`：§1 左右眼眶中心之中點（eyelid_expr 為雙眼成對線稿）；
+ *   - basis `section1_parent_bone`：§1 未列之零件，取 §4.1 骨架樹中最近且具 §1 座標之祖先骨（pelvis）。
+ *   - placement `in_place`：維持原圖畫布位置；`closeup`：高解析特寫件（不縮小，畫布中心為件內樞軸）；
+ *     `aligned`：管線已依方案一平移定位（eyelid_expr → eye_socket；mouth_expr → §1 (512, 445)）。
+ * @type {Readonly<Record<string, readonly [AnchorName, AnchorBasis, AnchorPlacement, AnchorName?]>>}
+ */
+const PART_ANCHOR_TABLE = Object.freeze({
+  ANCHOR_01_master_grayscale_cat: ['pelvis', 'section1', 'in_place'],
+  head: ['neck', 'section1', 'in_place'],
+  ear_L: ['ear_root_L', 'section1', 'in_place'],
+  ear_R: ['ear_root_R', 'section1', 'in_place'],
+  eye_socket_L: ['eye_center_L', 'section1', 'in_place'],
+  eye_socket_R: ['eye_center_R', 'section1', 'in_place'],
+  eye_iris: ['eye_center_L', 'section1', 'closeup', 'eye_center_R'],
+  eyelid_expr: ['eye_center_mid', 'section1_midpoint', 'aligned'],
+  nose: ['nose_mouth_center', 'section1', 'closeup'],
+  mouth_expr: ['nose_mouth_center', 'section1', 'aligned'],
+  whiskers: ['nose_mouth_center', 'section1', 'in_place'],
+  body_torso: ['pelvis', 'section1', 'in_place'],
+  chest_ruff: ['pelvis', 'section1_parent_bone', 'in_place'],
+  arm_L: ['pelvis', 'section1_parent_bone', 'in_place'],
+  arm_R: ['pelvis', 'section1_parent_bone', 'in_place'],
+  paw_pad: ['pelvis', 'section1_parent_bone', 'closeup'],
+  leg_L: ['pelvis', 'section1_parent_bone', 'in_place'],
+  leg_R: ['pelvis', 'section1_parent_bone', 'in_place'],
+  tail: ['tail_root', 'section1', 'in_place'],
+});
+
+/** @param {AnchorName} name @returns {{ x: number, y: number }} */
+function anchorPoint(name) {
+  if (name === 'eye_center_mid') {
+    const l = SECTION1_ANCHORS.eye_center_L, r = SECTION1_ANCHORS.eye_center_R;
+    return { x: (l.x + r.x) / 2, y: (l.y + r.y) / 2 };
+  }
+  return SECTION1_ANCHORS[name];
+}
+
+/**
+ * 輸出 ID → targetAnchor（manifest 欄位，供 B1-02／B2-01 消費）。
+ * @param {string} outputId
+ * @returns {TargetAnchor}
+ */
+export function targetAnchorFor(outputId) {
+  const part = outputId === ANCHOR_OUTPUT_ID ? ANCHOR_OUTPUT_ID : outputId.split('__')[0];
+  const row = PART_ANCHOR_TABLE[part];
+  if (!row) throw new Error(`${outputId}: 零件 ${part} 無 §1 錨點對照`);
+  const [name, basis, placement, mirror] = row;
+  const p = anchorPoint(name);
+  /** @type {TargetAnchor} */
+  const out = { name, x: p.x, y: p.y, basis, placement };
+  if (mirror) out.mirror = { name: mirror, ...anchorPoint(mirror) };
+  return out;
+}
+
+/** eyelid_expr 定位參考：eye_socket 左右件（內容框聯集中心）。 */
+export const EYE_SOCKET_OUTPUT_IDS = Object.freeze(['eye_socket_L__big_round__linework', 'eye_socket_R__big_round__linework']);
+
+/**
+ * @typedef {{ rule: 'eye_socket' } | { rule: 'anchor', anchor: AnchorName, x: number, y: number }} PlacementRule
+ */
+
+/**
+ * 方案一定位規則（PO 2026-12-02）：
+ *   - `eyelid_expr` 全部 5 款：內容框中心 → eye_socket_L/R 內容框聯集中心；
+ *   - `mouth_expr` 4 款：內容框中心 → §1 鼻嘴中心 (512, 445)；
+ *   - 其餘：無（維持原位）。
+ * @param {string} outputId
+ * @returns {PlacementRule | null}
+ */
+export function placementRuleFor(outputId) {
+  const part = outputId.split('__')[0];
+  if (part === 'eyelid_expr') return { rule: 'eye_socket' };
+  if (part === 'mouth_expr') return { rule: 'anchor', anchor: 'nose_mouth_center', ...SECTION1_ANCHORS.nose_mouth_center };
+  return null;
+}
+
 /**
  * 解析 `--only <partOrId>`：可接受原圖 ID、輸出 ID、零件 ID（含 `_L`／`_R`／`_pair`）。
  * @param {string} key
