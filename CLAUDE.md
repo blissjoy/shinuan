@@ -44,6 +44,7 @@
 派遣規則：
 
 - **子代理防汙染（強制）：** 派工內容只能包含派工包路徑、`po-decisions.md` 路徑、基準 SHA，以及 PO 核准的範圍原文；不得夾帶主視窗心得、推測、結論或暗示。
+- **子代理模型自主分流（PO 2026-12-03 核准）：** Manager 派遣 Subagent 時，得依任務實際複雜度自主指定 `model` 以節省額度——純唯讀查核／機械腳本用 `haiku`、標準實作／既有管線操作／單點修 bug 預設用 `sonnet`、高複雜度架構設計／核心演算法／複雜狀態機才用 `opus`；惟 Fallback 深度 `qa` 與 `reviewer` 不得降級至 `haiku`，且須於 `delivery-summary.md`（或對應報告）註記實際採用模型。
 - Subagent 無法再派遣其他 Subagent，整條流程由 Manager 串接。
 - 程式碼任務依 **`Dev → Code Review → 獨立 QA → PO R3-A`** 順序執行；派遣獨立 QA 時僅能針對已通過 Code Review `APPROVED` 之最終 Head SHA，且不得提供 Developer 的測試結果作為依據；派遣 Reviewer 時不先告知 Manager 的結論。
 - Subagent 回報是資料，不是結論：以 `git status`／`git diff` 核對實際檔案，差異以實際檔案為準並記錄。
