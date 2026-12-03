@@ -217,7 +217,8 @@ describe('真實資產清冊（B1-01 母片）', () => {
 // ---------------------------------------------------------------------------
 // TC-B1-01／TC-B1-02 共用工具
 // PO 核准（2026-12-03，SHINUAN-B1-02 整合建議 D1～D3；Dropbox SHINUAN-B1-02/dev/consult-integrated-recommendation.md）：
-// TC-B1-01 改驗零染色 01-a～01-d；TC-B1-02 拆為 02A（阻擋，02A-a～f，門檻 0.94 不變）與 02B（本單僅報告）；L_REF 不變。
+// TC-B1-01 改驗零染色 01-a～01-d；TC-B1-02 拆為 02A（阻擋，02A-a～f，門檻 0.94 不變）與 02B（B1-02 僅報告）；L_REF 不變。
+// SHINUAN-B1-01b（PO 2026-12-03 D2）：TC-B1-02B 與線稿墨色核心色準升級為阻擋斷言。
 // ΔRGB 一律為逐通道最大絕對差（8-bit）。
 // ---------------------------------------------------------------------------
 
@@ -398,7 +399,8 @@ describe('TC-B1-01 線稿零染色不變量（head／body_torso／ear_L／tail�
     HEAVY_TIMEOUT,
   );
 
-  it('（非阻擋報告）線稿墨色核心色分佈 vs #3A281E：供 B1-01b 資產修補單參考', () => {
+  it('線稿墨色核心色準 vs #3A281E（SHINUAN-B1-01b 起阻擋；1024 母片 N ≥ 20、ΔRGB p50 ≤ 10、p95 ≤ 25、R≥G≥B ≥ 95%）', () => {
+    const failures: string[] = [];
     for (const [part, variant] of LINE_TEST_PARTS) {
       const line = pool1024.layers.get(`${part}__${variant}__linework`)!.data;
       const deltas: number[] = [];
@@ -409,11 +411,18 @@ describe('TC-B1-01 線稿零染色不變量（head／body_torso／ear_L／tail�
         if (line[o]! >= line[o + 1]! && line[o + 1]! >= line[o + 2]!) warm++;
       }
       deltas.sort((a, b) => a - b);
+      const n = deltas.length;
       console.info(
-        `[TC-B1-01 報告] 1024 ${part} 墨色核心 n=${deltas.length}：ΔRGB 中位數 ${percentile(deltas, 0.5)}／p95 ${percentile(deltas, 0.95)}／最大 ${deltas.at(-1) ?? '—'}；R≥G≥B 比例 ${deltas.length ? ((warm / deltas.length) * 100).toFixed(1) : '—'}%`,
+        `[TC-B1-01 線稿色準] 1024 ${part} 墨色核心 n=${n}：ΔRGB 中位數 ${percentile(deltas, 0.5)}／p95 ${percentile(deltas, 0.95)}／最大 ${deltas.at(-1) ?? '—'}；R≥G≥B 比例 ${n ? ((warm / n) * 100).toFixed(1) : '—'}%`,
       );
+      if (n < 20) failures.push(`${part} INCONCLUSIVE：n=${n} < 20`);
+      else {
+        if (percentile(deltas, 0.5) > 10) failures.push(`${part} ΔRGB p50 ${percentile(deltas, 0.5)} > 10`);
+        if (percentile(deltas, 0.95) > 25) failures.push(`${part} ΔRGB p95 ${percentile(deltas, 0.95)} > 25`);
+        if (warm / n < 0.95) failures.push(`${part} R≥G≥B ${((warm / n) * 100).toFixed(2)}% < 95%`);
+      }
     }
-    expect(true).toBe(true);
+    expect(failures, failures.join('\n')).toEqual([]);
   });
 });
 
@@ -578,10 +587,11 @@ describe('TC-B1-02A 合成器防發灰（#FAF6F0、solid；head 與 body_torso�
 });
 
 // ---------------------------------------------------------------------------
-// TC-B1-02B 白貓視覺效果（本單僅報告；B1-01b 與玩家可見版本上線前阻擋）
+// TC-B1-02B 白貓視覺效果（SHINUAN-B1-01b 起升級為正式阻擋斷言；PO 2026-12-03 D2／D5）
+// 規格：PHASE-B-RIVE-COMPOSITOR-CONTRACT.md §5 TC-B1-02B；PHASE-B-2D-ART-PIPELINE-SPEC.md §6 步驟 2。
 // ---------------------------------------------------------------------------
 
-describe('TC-B1-02B 白貓視覺效果報告（非阻擋；內部純毛底分佈）', () => {
+describe('TC-B1-02B 白貓視覺效果（阻擋；#FAF6F0、solid；head 與 body_torso；512／1024 分開量）', () => {
   /** 以方形視窗侵蝕取得距毛底邊緣（a_fur8 < 255）≥ r 像素之內部遮罩。 */
   function interiorMask(fur: Uint8Array, w: number, h: number, r: number): Uint8Array {
     const opaque = new Uint8Array(w * h);
@@ -612,47 +622,109 @@ describe('TC-B1-02B 白貓視覺效果報告（非阻擋；內部純毛底分佈
     return out;
   }
 
+  type WhiteStats = { n: number; status: 'PASS' | 'FAIL' | 'INCONCLUSIVE'; failures: string[]; summary: string };
+
+  /** TC-B1-02B 判定（純函式）：fur／line／out 為同尺寸非預乘 RGBA；radius 為羽化寬度（1024 = 6、512 = 3）。 */
+  function whiteStats(fur: Uint8Array, line: Uint8Array, out: Uint8Array, w: number, h: number, radius: number): WhiteStats {
+    const inner = interiorMask(fur, w, h, radius);
+    const lumas: number[] = [];
+    const ls: number[] = [];
+    let high = 0;
+    for (let p = 0; p < inner.length; p++) {
+      const o = p * 4;
+      if (!inner[p] || line[o + 3] !== 0) continue;
+      lumas.push(luma8(out, o));
+      ls.push(fur[o]! / 255);
+      if (fur[o]! >= L_FUR8_HIGHLIGHT) high++;
+    }
+    lumas.sort((a, b) => a - b);
+    ls.sort((a, b) => a - b);
+    const n = lumas.length;
+    const ratio = n ? high / n : Number.NaN;
+    const lumaP50 = percentile(lumas, 0.5);
+    const lP50 = percentile(ls, 0.5);
+    const lP5 = percentile(ls, 0.05);
+    const checks: Array<[string, boolean]> = [
+      [`luma p50 ${lumaP50.toFixed(4)} ≥ 0.94`, lumaP50 >= 0.94],
+      [`L_fur p50 ${lP50.toFixed(4)} ∈ [0.86, 0.88]`, lP50 >= 0.86 && lP50 <= 0.88],
+      [`L_fur ≥ 0.88 面積 ${(ratio * 100).toFixed(2)}% ∈ [15%, 35%]`, ratio >= 0.15 && ratio <= 0.35],
+      [`L_fur p5 ${lP5.toFixed(4)} ∈ [0.62, 0.72]`, lP5 >= 0.62 && lP5 <= 0.72],
+    ];
+    const status = n < 1000 ? 'INCONCLUSIVE' : checks.every(([, ok]) => ok) ? 'PASS' : 'FAIL';
+    const failures =
+      status === 'INCONCLUSIVE' ? [`INCONCLUSIVE：有效樣本 n=${n} < 1,000`] : checks.filter(([, ok]) => !ok).map(([d]) => `未達標：${d}`);
+    const summary =
+      `n=${n}：白貓 luma p5 ${percentile(lumas, 0.05).toFixed(3)}／p50 ${lumaP50.toFixed(3)}／p95 ${percentile(lumas, 0.95).toFixed(3)}；` +
+      `L_fur p5 ${lP5.toFixed(3)}／p50 ${lP50.toFixed(3)}；L_fur≥0.88 面積 ${(ratio * 100).toFixed(1)}% → ${status}`;
+    return { n, status, failures, summary };
+  }
+
   it(
-    '回報 luma p5／p50／p95、L_fur p5／p50、L_fur ≥ 0.88 面積比；分母 < 1,000 判 INCONCLUSIVE（不得視為 PASS）',
+    '內部純毛底：N ≥ 1,000（不足 INCONCLUSIVE 即失敗）、luma p50 ≥ 0.94、L_fur p50 ∈ [0.86, 0.88]、L_fur ≥ 0.88 面積 15%～35%、L_fur p5 ∈ [0.62, 0.72]',
     () => {
+      const failures: string[] = [];
       for (const [label, pool, comp] of resolutions()) {
         const radius = label === '1024' ? 6 : 3; // FUR_FEATHER_PX = 6（1024 母片）
         const parts = comp.composeCatParts(appearance('solid', WHITE_HEX));
         for (const [part, variant, slot] of WHITE_TEST_PARTS) {
           const furImg = pool.layers.get(`${part}__${variant}__fur_base`)!;
-          const fur = furImg.data;
           const line = pool.layers.get(`${part}__${variant}__linework`)!.data;
-          const out = parts.slots[slot].data;
-          const inner = interiorMask(fur, furImg.width, furImg.height, radius);
-          const lumas: number[] = [];
-          const ls: number[] = [];
-          let high = 0;
-          for (let p = 0; p < inner.length; p++) {
-            const o = p * 4;
-            if (!inner[p] || line[o + 3] !== 0) continue;
-            lumas.push(luma8(out, o));
-            ls.push(fur[o]! / 255);
-            if (fur[o]! >= L_FUR8_HIGHLIGHT) high++;
+          const s = whiteStats(furImg.data, line, parts.slots[slot].data, furImg.width, furImg.height, radius);
+          console.info(`[TC-B1-02B] ${label}/${part} ${s.summary}`);
+          if (s.status !== 'PASS') failures.push(...s.failures.map((f) => `${label}/${part} ${f}`));
+        }
+      }
+      expect(failures, failures.join('\n')).toEqual([]);
+    },
+    HEAVY_TIMEOUT,
+  );
+
+  it(
+    'fur_base 全前景（a_fur8 > 0）Saturation = 0 且 min／max ∈ [0.58, 0.94]（8-bit [148, 240]）；512／1024',
+    () => {
+      for (const [label, pool] of resolutions()) {
+        for (const [part, variant] of WHITE_TEST_PARTS) {
+          const fur = pool.layers.get(`${part}__${variant}__fur_base`)!.data;
+          let lo = 255;
+          let hi = 0;
+          for (let o = 0; o < fur.length; o += 4) {
+            if (fur[o + 3] === 0) continue;
+            if (fur[o] !== fur[o + 1] || fur[o + 1] !== fur[o + 2]) throw new Error(`02B ${label}/${part}@${o / 4} 非灰階 ${Array.from(fur.subarray(o, o + 3))}`);
+            lo = Math.min(lo, fur[o]!);
+            hi = Math.max(hi, fur[o]!);
           }
-          lumas.sort((a, b) => a - b);
-          ls.sort((a, b) => a - b);
-          const n = lumas.length;
-          const ratio = n ? high / n : Number.NaN;
-          const lumaP50 = percentile(lumas, 0.5);
-          const lP50 = percentile(ls, 0.5);
-          const lP5 = percentile(ls, 0.05);
-          const meets = lumaP50 >= 0.94 && lP50 >= 0.86 && lP50 <= 0.88 && ratio >= 0.15 && ratio <= 0.35 && lP5 >= 0.62 && lP5 <= 0.72;
-          const status = n < 1000 ? 'INCONCLUSIVE' : meets ? 'MEETS_TARGET' : 'BELOW_TARGET';
-          console.info(
-            `[TC-B1-02B 報告] ${label}/${part} n=${n}：白貓 luma p5 ${percentile(lumas, 0.05).toFixed(3)}／p50 ${lumaP50.toFixed(3)}／p95 ${percentile(lumas, 0.95).toFixed(3)}；` +
-              `L_fur p5 ${lP5.toFixed(3)}／p50 ${lP50.toFixed(3)}；L_fur≥0.88 面積 ${(ratio * 100).toFixed(1)}% → ${status}（目標：luma p50≥0.94、L_fur p50 0.86～0.88、面積 15～35%、p5 0.62～0.72）`,
-          );
-          expect(n).toBeGreaterThan(0);
+          expect(lo, `02B ${label}/${part} min`).toBeGreaterThanOrEqual(148);
+          expect(hi, `02B ${label}/${part} max`).toBeLessThanOrEqual(240);
         }
       }
     },
     HEAVY_TIMEOUT,
   );
+
+  it('判定 fixture：達標分佈 → PASS；有效樣本 < 1,000 → INCONCLUSIVE（即使分佈達標亦不得判 PASS）；分佈偏暗 → FAIL', () => {
+    // 毛底：L8 依像素循環 [171 ×2, 205 ×2, 222 ×10, 230 ×6]（p5 0.671／p50 0.871／≥225 面積 30%）；輸出依 §2.2 理論值生成。
+    const CYCLE = [171, 171, 205, 205, ...Array(10).fill(222), ...Array(6).fill(230)] as number[];
+    const make = (s: number, shift = 0) => {
+      const fur = new Uint8Array(s * s * 4);
+      const out = new Uint8Array(s * s * 4);
+      const white = hexV(WHITE_HEX);
+      for (let p = 0; p < s * s; p++) {
+        const L = Math.max(148, CYCLE[p % CYCLE.length]! - shift);
+        fur.set([L, L, L, 255], p * 4);
+        const c = mul(white, shadeOf(L / 255)).map((v) => Math.round(v * 255));
+        out.set([c[0]!, c[1]!, c[2]!, 255], p * 4);
+      }
+      return { fur, out, line: new Uint8Array(s * s * 4) };
+    };
+    const big = make(64); // 內部 52×52 = 2,704
+    expect(whiteStats(big.fur, big.line, big.out, 64, 64, 6).status).toBe('PASS');
+    const small = make(40); // 內部 28×28 = 784 < 1,000
+    const s = whiteStats(small.fur, small.line, small.out, 40, 40, 6);
+    expect(s.n).toBe(28 * 28);
+    expect(s.status).toBe('INCONCLUSIVE');
+    const dark = make(64, 20);
+    expect(whiteStats(dark.fur, dark.line, dark.out, 64, 64, 6).status).toBe('FAIL');
+  });
 });
 
 // ---------------------------------------------------------------------------

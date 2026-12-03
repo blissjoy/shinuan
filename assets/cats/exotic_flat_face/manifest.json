@@ -17,7 +17,16 @@
     "eyelidFitScaleMin": 0.8,
     "eyelidFitScaleMax": 1.25,
     "lineNoiseCoreAlpha": 48,
-    "lineNoiseMinPixels": 24
+    "lineNoiseMinPixels": 24,
+    "furToneAnchorP5L8": 171,
+    "furToneAnchorP40L8": 220,
+    "furToneAnchorP78L8": 225,
+    "furToneMinSamples": 1000,
+    "lineCoreLumaMax": 0.25,
+    "lineCoreMinSamples": 20,
+    "lineCoreDeltaP50Max": 10,
+    "lineCoreDeltaP95Max": 25,
+    "lineCoreWarmRatioMin": 0.95
   },
   "anchors": {
     "pelvis": {
@@ -126,8 +135,8 @@
     {
       "id": "head__flat_face__fur_base",
       "file": "head__flat_face__fur_base.png",
-      "sha256": "2d2d71da404ff1a5d325653b2e260f2a15720b174347b8b5c61d8111dbc08e37",
-      "bytes": 737918,
+      "sha256": "eb41ebace628775cadaba458903906165833cc691958c9a66636a0b37fac6ea3",
+      "bytes": 793766,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -622,8 +631,8 @@
     {
       "id": "ear_L__small_round__fur_base",
       "file": "ear_L__small_round__fur_base.png",
-      "sha256": "a366e271a5c7d43fd74b6434e81394d1808b88b78144ebca2841eb66db5b28c8",
-      "bytes": 147261,
+      "sha256": "78b3f06c7b2061a35c7ec845e3bf13dcf9e8785426a87543f801b86b3a3d179a",
+      "bytes": 142192,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -684,8 +693,8 @@
     {
       "id": "ear_R__small_round__fur_base",
       "file": "ear_R__small_round__fur_base.png",
-      "sha256": "a67acf9b452472f02efec9a1ae579c3fae70a04576ada22422b93b938bc36a97",
-      "bytes": 147559,
+      "sha256": "b1d19533327b37b84dcd9d7b72bce712c765fa8d831d3c86e9cdd3ce9e029740",
+      "bytes": 144230,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -1321,8 +1330,8 @@
     {
       "id": "body_torso__chubby__fur_base",
       "file": "body_torso__chubby__fur_base.png",
-      "sha256": "87882167538b9e33f3fbf32270829f3a5ba8aeb1994719cff165a095fcef6cc0",
-      "bytes": 778151,
+      "sha256": "c3b81356a3451b8c41b93259269db08f49d47df4fdb768cce21add6b44bb012b",
+      "bytes": 806156,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -1383,8 +1392,8 @@
     {
       "id": "arm_L__standard__fur_base",
       "file": "arm_L__standard__fur_base.png",
-      "sha256": "991b7ccb77d544bef7dfa8370181482e9e1061d964630bd1f76195c18354c5fe",
-      "bytes": 289880,
+      "sha256": "a09b271257a96c831c42a168f732ed847a4fbb8317c2511b4fbcb71b77c4c1a1",
+      "bytes": 334682,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -1445,8 +1454,8 @@
     {
       "id": "arm_R__standard__fur_base",
       "file": "arm_R__standard__fur_base.png",
-      "sha256": "223fdf300779ca87c0981ec63c98339defcf6c138cbdf605e9ba4b7f5f33fa9c",
-      "bytes": 292821,
+      "sha256": "fb6d6925388f3f833058036ecc20f4dee37e3809cef9ec3ad8d5b882048c8198",
+      "bytes": 335139,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -1569,8 +1578,8 @@
     {
       "id": "leg_L__standard__fur_base",
       "file": "leg_L__standard__fur_base.png",
-      "sha256": "d326f62cc3663faf90fdf1dbcf8ea5fdd6e29564554a096de322baf3859a47ab",
-      "bytes": 291880,
+      "sha256": "c732391b7a1a517ab6fce7b4ebf21d2cb72d21ef888919f0b7ce2a231987c22f",
+      "bytes": 332524,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -1631,8 +1640,8 @@
     {
       "id": "leg_R__standard__fur_base",
       "file": "leg_R__standard__fur_base.png",
-      "sha256": "cff5ba77d6f35b3716dd05769b8b63c811d57917b4b63277abfe8e7e99c48df0",
-      "bytes": 297784,
+      "sha256": "08e4977c298324c62dd8bd11f5547a5290e97f130758f5694335d6564f969cab",
+      "bytes": 339142,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -1685,7 +1694,7 @@
           0
         ],
         "maxChromaFg": 0,
-        "minLumaFg": 150,
+        "minLumaFg": 149,
         "maxLumaFg": 240,
         "residualGreenPixels": 0
       }
@@ -1693,8 +1702,8 @@
     {
       "id": "tail__short_bobtail__fur_base",
       "file": "tail__short_bobtail__fur_base.png",
-      "sha256": "6454ae70438403576b9750673cf12a9a91783f90dc703a7392a3fa15502ba704",
-      "bytes": 400728,
+      "sha256": "e92f82bac0a023be60d434a0768b545ae2bde4e2baaf0e1357781fec8148d0cb",
+      "bytes": 405958,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -3062,8 +3071,8 @@
     {
       "id": "chest_ruff__fluffy__fur_base",
       "file": "chest_ruff__fluffy__fur_base.png",
-      "sha256": "69762993f488a205fbc9391bc7223cab2503e7a09d6ec88127c6d074686665bf",
-      "bytes": 186119,
+      "sha256": "64ed049b6bf6b8aa1999a91b1b0ec09ff3ca1967d752026158a6af492edd371b",
+      "bytes": 187978,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,

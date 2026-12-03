@@ -1,11 +1,13 @@
 // SHINUAN-B1-01｜無損後製核心演算法（純函式、無 I/O、確定性）。
 //
 // 對應 PHASE-B-2D-ART-PIPELINE-SPEC §6 三步 SOP 與 task-package §3.2：
-//   1. white_fur  ：外圍 Flood-Fill 柔邊去背（6px 羽化）→ 強制 S=0 → 前景亮度線性校準至 L∈[148,240]。
+//   1. white_fur  ：外圍 Flood-Fill 柔邊去背（6px 羽化）→ 強制 S=0 → 前景亮度校準至 L∈[148,240]
+//                   （`fur_base` 採百分位數錨定分段映射 FUR_TONE_ANCHORS；其餘灰階底圖維持線性）。
 //   2. white_line ：Color-to-Alpha（白轉透明）＋反預乘還原筆觸色（#3A281E、#E8A6A0 等）。
 //   3. green_key  ：HSV 色度去綠幕 ＋ 反混色 ＋ Despill（殘綠像素 = 0）。
 //   4. black_mask ：亮度 → 純白 #FFFFFF ＋ Alpha。
-//   另含中線／四宮格切分、品質統計與輪廓對齊（< 1%）量測。
+//   另含中線／四宮格切分、品質統計與輪廓對齊（< 1%）量測，以及 §6 步驟 2（SHINUAN-B1-01b）
+//   之 fur_base 亮度分佈量測與 linework 墨色核心色準量測。
 //
 // 影像格式：{ width, height, data: Uint8Array(RGBA, 非預乘) }。
 
@@ -40,6 +42,48 @@ export const ALIGN_OPEN_DILATE_PX = 5;
 
 /** 外框四邊名稱（`openSides` 合法值）。 */
 export const ALIGN_SIDES = Object.freeze(['left', 'top', 'right', 'bottom']);
+
+/**
+ * fur_base 亮度分佈校準（PHASE-B-2D-ART-PIPELINE-SPEC §6 步驟 2；SHINUAN-B1-01b）：
+ * 以前景內部參考像素（距外圍背景 ≥ FUR_TONE_REF_DIST_PX）之原始亮度百分位數為錨點，分段線性映射至下列 8-bit 目標值；
+ * 兩端錨點固定為前景實際最小／最大亮度 → FUR_L_MIN／FUR_L_MAX。
+ *   p5  → 171（0.671；TC-B1-02B `L_fur p5 ∈ [0.62, 0.72]` 中段）
+ *   p40 → 220（0.863；與 p78 → 225 構成中間調平台：量測集合（另排除線稿像素、512 再經 2×2 面積降採樣）之中位數
+ *         只要落於參考集合 p40～p78 之間即映射至 L8 220～224，即 `L_fur p50 ∈ [0.86, 0.88]`，純白輸出 luma ≥ 0.947）
+ *   p78 → 225（`L_fur8 ≥ 225` 即 `L_fur ≥ 0.88`；面積比約 22% ＋ 同亮度並列，落於 15%～35%）
+ * 單調遞增，保留臉頰／下巴陰影與毛流明暗順序（p5～p40 區段對比較線性映射更高），僅重新分配亮度分佈。
+ */
+export const FUR_TONE_ANCHORS = Object.freeze([
+  Object.freeze({ q: 0.05, l8: 171 }),
+  Object.freeze({ q: 0.4, l8: 220 }),
+  Object.freeze({ q: 0.78, l8: 225 }),
+]);
+/** fur_base 亮度百分位數參考集合：距外圍背景 ≥ 此距離（px）之前景像素（排除羽化帶與緊鄰羽化帶之內緣）。 */
+export const FUR_TONE_REF_DIST_PX = 2 * FUR_FEATHER_PX;
+
+/**
+ * TC-B1-02B／§6 步驟 2 fur_base 亮度分佈門檻（2026-12-03 PO 裁決 D2 定案；8-bit 判準 `L_fur ≥ 0.88` ↔ `L_fur8 ≥ 225`）。
+ */
+export const FUR_TONE_TARGET = Object.freeze({
+  minSamples: 1000,
+  p50Min: 0.86,
+  p50Max: 0.88,
+  highlightL8: 225,
+  highlightRatioMin: 0.15,
+  highlightRatioMax: 0.35,
+  p5Min: 0.62,
+  p5Max: 0.72,
+});
+
+/** linework 墨色核心色準（§6 步驟 2；2026-12-03 PO 裁決 D2 定案）：目標暖深棕 #3A281E。 */
+export const LINE_INK_REF_RGB = Object.freeze([0x3a, 0x28, 0x1e]);
+/** 墨色核心取樣：`a_line8 === 255 ∧ luma8 <= LINE_CORE_LUMA_MAX`。 */
+export const LINE_CORE_LUMA_MAX = 0.25;
+/** 每件待驗零件最低有效樣本數；不足判 INCONCLUSIVE。 */
+export const LINE_CORE_MIN_SAMPLES = 20;
+export const LINE_CORE_DELTA_P50_MAX = 10;
+export const LINE_CORE_DELTA_P95_MAX = 25;
+export const LINE_CORE_WARM_RATIO_MIN = 0.95;
 
 /**
  * @typedef {{ width: number, height: number, data: Uint8Array }} RgbaImage
@@ -159,15 +203,62 @@ export function distanceTransform(source, w, h) {
 }
 
 /**
- * 白底灰階毛底去背 ＋ S=0 ＋ L∈[148,240] 線性校準。
+ * 共用固定索引百分位數（§6 步驟 2 共用計算方法）：升冪排序後取 `idx = clamp(round(q * (N - 1)), 0, N - 1)`。
+ * @param {number} n 樣本數（> 0）
+ * @param {number} q 分位（0..1）
+ * @returns {number}
+ */
+export function percentileIndex(n, q) {
+  return Math.min(n - 1, Math.max(0, Math.round(q * (n - 1))));
+}
+
+/**
+ * @param {ArrayLike<number>} sorted 已升冪排序之樣本
+ * @param {number} q
+ * @returns {number} 樣本為空時回傳 NaN
+ */
+export function percentileSorted(sorted, q) {
+  if (sorted.length === 0) return Number.NaN;
+  return sorted[percentileIndex(sorted.length, q)];
+}
+
+/**
+ * gamma-encoded sRGB luma（Rec.709 係數，0..1），以非預乘 8-bit RGB 計算。
+ * @param {number} r @param {number} g @param {number} b
+ */
+export function srgbLuma8(r, g, b) {
+  return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+}
+
+/**
+ * 單調分段線性求值；節點 x 須非遞減（相等節點取右側值）。
+ * @param {number[]} xs @param {number[]} ys @param {number} x
+ */
+function piecewiseLinear(xs, ys, x) {
+  if (x <= xs[0]) return ys[0];
+  for (let k = 0; k < xs.length - 1; k++) {
+    if (x <= xs[k + 1]) {
+      const span = xs[k + 1] - xs[k];
+      return span > 0 ? ys[k] + ((x - xs[k]) / span) * (ys[k + 1] - ys[k]) : ys[k + 1];
+    }
+  }
+  return ys[ys.length - 1];
+}
+
+/**
+ * 白底灰階毛底去背 ＋ S=0 ＋ L∈[148,240] 校準。
  * - 外圍白底（自四邊 Flood-Fill 可達、通道最小值 ≥ WHITE_BG_MIN）→ Alpha 0；
  *   內部淺灰毛（即使接近白色，只要不與外圍白底連通）一律保留不誤刪。
  * - 距背景 FUR_FEATHER_PX 內之邊緣帶：Alpha = max(距離羽化, 色調羽化)，保留細碎毛絲半透明。
- * - 前景 RGB 強制 r=g=b=亮度，並以前景（Alpha>0）實際最小／最大亮度線性映射至 [148,240]。
+ * - 前景 RGB 強制 r=g=b=亮度：
+ *   - `toneCurve: 'linear'`（預設；eye_iris／nose／paw_pad 等灰階 base 與 ANCHOR_01）：前景實際最小／最大亮度線性映射至 [148,240]。
+ *   - `toneCurve: 'fur_base'`（帶毛零件 `*_fur_base`）：最小／最大亮度仍映射至 148／240，中間以參考像素
+ *     （距背景 ≥ FUR_TONE_REF_DIST_PX；不足時退回全前景）之 FUR_TONE_ANCHORS 百分位數分段線性映射。
  * @param {RgbaImage} img
+ * @param {{ toneCurve?: 'linear' | 'fur_base' }} [opts]
  * @returns {RgbaImage}
  */
-export function processWhiteFur(img) {
+export function processWhiteFur(img, opts = {}) {
   const { width: w, height: h, data: src } = img;
   const n = w * h;
   const bg = floodFillFromBorder(img, (p) => {
@@ -200,11 +291,35 @@ export function processWhiteFur(img) {
     if (L > hi) hi = L;
   }
   const span = hi - lo;
+  /** @type {((L: number) => number) | null} */
+  let curve = null;
+  if (opts.toneCurve === 'fur_base' && span > 0) {
+    const collect = (/** @type {number} */ minDist) => {
+      let count = 0;
+      for (let p = 0; p < n; p++) if (o[p * 4 + 3] !== 0 && dist[p] >= minDist) count++;
+      const ref = new Float64Array(count);
+      let k = 0;
+      for (let p = 0; p < n; p++) if (o[p * 4 + 3] !== 0 && dist[p] >= minDist) ref[k++] = lum[p];
+      return ref.sort();
+    };
+    let ref = collect(FUR_TONE_REF_DIST_PX);
+    if (ref.length === 0) ref = collect(0);
+    const xs = [lo];
+    const ys = [FUR_L_MIN];
+    for (const { q, l8 } of FUR_TONE_ANCHORS) {
+      xs.push(Math.min(hi, Math.max(xs[xs.length - 1], percentileSorted(ref, q))));
+      ys.push(l8);
+    }
+    xs.push(hi);
+    ys.push(FUR_L_MAX);
+    curve = (L) => piecewiseLinear(xs, ys, L);
+  }
   for (let p = 0; p < n; p++) {
     const i = p * 4;
     if (o[i + 3] === 0) continue;
     const t = span > 0 ? (lum[p] - lo) / span : 1;
-    const v = Math.min(FUR_L_MAX, Math.max(FUR_L_MIN, clamp255(FUR_L_MIN + t * (FUR_L_MAX - FUR_L_MIN))));
+    const mapped = curve ? curve(lum[p]) : FUR_L_MIN + t * (FUR_L_MAX - FUR_L_MIN);
+    const v = Math.min(FUR_L_MAX, Math.max(FUR_L_MIN, clamp255(mapped)));
     o[i] = v;
     o[i + 1] = v;
     o[i + 2] = v;
@@ -446,12 +561,13 @@ export function processBlackMask(img) {
 /**
  * @param {import('./catalog.mjs').ArtMode} mode
  * @param {RgbaImage} img
+ * @param {{ furTone?: boolean }} [opts] `furTone`：white_fur 改用 fur_base 百分位數錨定亮度曲線（僅帶毛零件 `*_fur_base`）
  * @returns {RgbaImage}
  */
-export function applyMode(mode, img) {
+export function applyMode(mode, img, opts = {}) {
   switch (mode) {
     case 'white_fur':
-      return processWhiteFur(img);
+      return processWhiteFur(img, { toneCurve: opts.furTone ? 'fur_base' : 'linear' });
     case 'white_line':
       return processWhiteLine(img);
     case 'green_key':
@@ -902,4 +1018,133 @@ export function alignContentCenter(img, target) {
   const dx = Math.round(target.x - c.x);
   const dy = Math.round(target.y - c.y);
   return { image: dx === 0 && dy === 0 ? img : translateImage(img, dx, dy), dx, dy };
+}
+
+// ---------------------------------------------------------------------------
+// §6 步驟 2：fur_base 亮度分佈與 linework 墨色核心色準量測（SHINUAN-B1-01b）
+// ---------------------------------------------------------------------------
+
+/**
+ * @typedef {'pass' | 'fail' | 'inconclusive'} GateStatus
+ * @typedef {{
+ *   n: number, p5: number | null, p50: number | null, highlightRatio: number | null,
+ *   minL8: number | null, maxL8: number | null, status: GateStatus, reasons: string[],
+ * }} FurToneMeasure
+ * @typedef {{
+ *   n: number, deltaP50: number | null, deltaP95: number | null, deltaMax: number | null,
+ *   warmRatio: number | null, status: GateStatus, reasons: string[],
+ * }} LineworkInkMeasure
+ */
+
+/**
+ * 內部不透明遮罩：`a8 === 255` 且以該像素為中心之 (2r+1)×(2r+1) 方形視窗全數 `a8 === 255`
+ * （即距不透明區邊緣與畫布邊 ≥ r 像素；方形視窗侵蝕，可分離兩趟計算）。
+ * @param {RgbaImage} img
+ * @param {number} r
+ * @returns {Uint8Array} 1 = 內部
+ */
+export function interiorOpaqueMask(img, r) {
+  const { width: w, height: h, data } = img;
+  const horiz = new Uint8Array(w * h);
+  const win = 2 * r + 1;
+  const cnt = new Int32Array(Math.max(w, h) + 1);
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    for (let x = 0; x < w; x++) cnt[x + 1] = cnt[x] + (data[(row + x) * 4 + 3] === 255 ? 1 : 0);
+    for (let x = r; x < w - r; x++) horiz[row + x] = cnt[x + r + 1] - cnt[x - r] === win ? 1 : 0;
+  }
+  const out = new Uint8Array(w * h);
+  for (let x = 0; x < w; x++) {
+    for (let y = 0; y < h; y++) cnt[y + 1] = cnt[y] + horiz[y * w + x];
+    for (let y = r; y < h - r; y++) out[y * w + x] = cnt[y + r + 1] - cnt[y - r] === win ? 1 : 0;
+  }
+  return out;
+}
+
+/**
+ * fur_base 亮度分佈量測（TC-B1-02B 資產面指標）：樣本為內部純毛底
+ * `{a_fur8 === 255 ∧ a_line8 === 0 ∧ 距毛底邊緣 ≥ featherPx}`（未提供線稿時不排除線稿像素）。
+ * - `n < FUR_TONE_TARGET.minSamples` → `inconclusive`（不得判 PASS）。
+ * - 通過：`L_fur p50 ∈ [0.86, 0.88]`、`L_fur8 ≥ 225` 面積比 ∈ [0.15, 0.35]、`L_fur p5 ∈ [0.62, 0.72]`。
+ * `minL8`／`maxL8` 為全前景（Alpha > 0）亮度範圍，供 `[148, 240]` 不變量對照（該不變量由 qualityIssues 阻擋）。
+ * @param {RgbaImage} fur
+ * @param {RgbaImage | null} line
+ * @param {number} [featherPx]
+ * @returns {FurToneMeasure}
+ */
+export function measureFurTone(fur, line, featherPx = FUR_FEATHER_PX) {
+  const T = FUR_TONE_TARGET;
+  const f = fur.data;
+  const l = line && line.width === fur.width && line.height === fur.height ? line.data : null;
+  const inner = interiorOpaqueMask(fur, featherPx);
+  /** @type {number[]} */
+  const vals = [];
+  let high = 0;
+  let minL8 = Infinity;
+  let maxL8 = -Infinity;
+  for (let p = 0; p < inner.length; p++) {
+    const o = p * 4;
+    if (f[o + 3] !== 0) {
+      if (f[o] < minL8) minL8 = f[o];
+      if (f[o] > maxL8) maxL8 = f[o];
+    }
+    if (!inner[p] || (l && l[o + 3] !== 0)) continue;
+    vals.push(f[o]);
+    if (f[o] >= T.highlightL8) high++;
+  }
+  vals.sort((a, b) => a - b);
+  const n = vals.length;
+  const range = { minL8: Number.isFinite(minL8) ? minL8 : null, maxL8: Number.isFinite(maxL8) ? maxL8 : null };
+  if (n < T.minSamples) {
+    return { n, p5: null, p50: null, highlightRatio: null, ...range, status: 'inconclusive', reasons: [`有效樣本 N=${n} < ${T.minSamples}（INCONCLUSIVE）`] };
+  }
+  const p5 = percentileSorted(vals, 0.05) / 255;
+  const p50 = percentileSorted(vals, 0.5) / 255;
+  const highlightRatio = high / n;
+  /** @type {string[]} */
+  const reasons = [];
+  if (p50 < T.p50Min || p50 > T.p50Max) reasons.push(`L_fur p50 ${p50.toFixed(4)} ∉ [${T.p50Min}, ${T.p50Max}]`);
+  if (highlightRatio < T.highlightRatioMin || highlightRatio > T.highlightRatioMax) {
+    reasons.push(`L_fur ≥ 0.88 面積比 ${(highlightRatio * 100).toFixed(2)}% ∉ [${T.highlightRatioMin * 100}%, ${T.highlightRatioMax * 100}%]`);
+  }
+  if (p5 < T.p5Min || p5 > T.p5Max) reasons.push(`L_fur p5 ${p5.toFixed(4)} ∉ [${T.p5Min}, ${T.p5Max}]`);
+  return { n, p5, p50, highlightRatio, ...range, status: reasons.length ? 'fail' : 'pass', reasons };
+}
+
+/**
+ * linework 墨色核心色準量測（§6 步驟 2）：取樣集合 `{a_line8 === 255 ∧ luma8 <= 0.25}`
+ * （排除透明背景、半透明抗鋸齒／羽化邊緣與內耳粉紅、眼白、高光、舌頭等非墨色像素），
+ * 對 #3A281E 計算 `ΔRGB = max(|ΔR|, |ΔG|, |ΔB|)`。
+ * - `n < LINE_CORE_MIN_SAMPLES` → `inconclusive`（不得判 PASS）。
+ * - 通過：`ΔRGB p50 <= 10`、`p95 <= 25`、`R >= G >= B` 比例 `>= 95%`。
+ * @param {RgbaImage} line
+ * @returns {LineworkInkMeasure}
+ */
+export function measureLineworkInk(line) {
+  const d = line.data;
+  const [R0, G0, B0] = LINE_INK_REF_RGB;
+  /** @type {number[]} */
+  const deltas = [];
+  let warm = 0;
+  for (let o = 0; o < d.length; o += 4) {
+    if (d[o + 3] !== 255) continue;
+    const r = d[o], g = d[o + 1], b = d[o + 2];
+    if (srgbLuma8(r, g, b) > LINE_CORE_LUMA_MAX) continue;
+    deltas.push(Math.max(Math.abs(r - R0), Math.abs(g - G0), Math.abs(b - B0)));
+    if (r >= g && g >= b) warm++;
+  }
+  deltas.sort((a, b) => a - b);
+  const n = deltas.length;
+  if (n < LINE_CORE_MIN_SAMPLES) {
+    return { n, deltaP50: null, deltaP95: null, deltaMax: null, warmRatio: null, status: 'inconclusive', reasons: [`墨色核心樣本 N=${n} < ${LINE_CORE_MIN_SAMPLES}（INCONCLUSIVE）`] };
+  }
+  const deltaP50 = percentileSorted(deltas, 0.5);
+  const deltaP95 = percentileSorted(deltas, 0.95);
+  const warmRatio = warm / n;
+  /** @type {string[]} */
+  const reasons = [];
+  if (deltaP50 > LINE_CORE_DELTA_P50_MAX) reasons.push(`ΔRGB p50 ${deltaP50} > ${LINE_CORE_DELTA_P50_MAX}`);
+  if (deltaP95 > LINE_CORE_DELTA_P95_MAX) reasons.push(`ΔRGB p95 ${deltaP95} > ${LINE_CORE_DELTA_P95_MAX}`);
+  if (warmRatio < LINE_CORE_WARM_RATIO_MIN) reasons.push(`R≥G≥B 比例 ${(warmRatio * 100).toFixed(2)}% < ${LINE_CORE_WARM_RATIO_MIN * 100}%`);
+  return { n, deltaP50, deltaP95, deltaMax: deltas[n - 1], warmRatio, status: reasons.length ? 'fail' : 'pass', reasons };
 }

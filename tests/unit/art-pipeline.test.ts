@@ -14,15 +14,27 @@ import {
   ALIGN_OPEN_DILATE_PX,
   FUR_L_MAX,
   FUR_L_MIN,
+  FUR_TONE_ANCHORS,
+  FUR_TONE_REF_DIST_PX,
+  LINE_CORE_MIN_SAMPLES,
+  LINE_INK_REF_RGB,
   LINE_NOISE_CORE_ALPHA,
   alignContentCenter,
+  applyMode,
   bboxCenter,
   computeStats,
   contentBBox,
   createImage,
+  distanceTransform,
+  floodFillFromBorder,
+  interiorOpaqueMask,
   isResidualGreen,
   measureAlignment,
+  measureFurTone,
+  measureLineworkInk,
   measureOpenAlignment,
+  percentileIndex,
+  percentileSorted,
   normalizeRawSize,
   processBlackMask,
   processGreenKey,
@@ -50,9 +62,12 @@ import {
 import { main, parseArgs } from '../../scripts/art-pipeline/cli.mjs';
 import { decodeImage, detectImageFormat, encodePng, findRawFile, readPngHeader } from '../../scripts/art-pipeline/image-io.mjs';
 import {
+  FUR_TONE_GATED_PARTS,
+  LINEWORK_GATED_PARTS,
   MANIFEST_FILE,
   PLACEMENT_TOLERANCE_PX,
   processAssets,
+  processRawImage,
   qualityIssues,
   readManifest,
   verifyAssets,
@@ -244,6 +259,231 @@ describe('背景模式 1：white_fur（Flood-Fill 柔邊去背 ＋ S=0 ＋ L∈[
       if (a > 0 && a < 255) partial++;
     }
     expect(partial).toBeGreaterThan(0);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// SHINUAN-B1-01b：§6 步驟 2 共用百分位數、fur_base 亮度分佈校準與 linework 墨色核心色準
+// ---------------------------------------------------------------------------
+
+describe('§6 步驟 2 共用固定索引百分位數 idx = clamp(round(q × (N − 1)), 0, N − 1)', () => {
+  it('固定索引公式與邊界夾限', () => {
+    expect(percentileIndex(1, 0.5)).toBe(0);
+    expect(percentileIndex(101, 0.05)).toBe(5);
+    expect(percentileIndex(10, 0.5)).toBe(5); // round(4.5) = 5
+    expect(percentileIndex(10, 0.95)).toBe(9); // round(8.55) = 9
+    expect(percentileIndex(20, 0.05)).toBe(1); // round(0.95) = 1
+    expect(percentileIndex(10, -1)).toBe(0);
+    expect(percentileIndex(10, 2)).toBe(9);
+  });
+  it('percentileSorted 取固定索引樣本（不內插）；空集合回傳 NaN', () => {
+    const s = Array.from({ length: 21 }, (_, i) => i * 10);
+    expect(percentileSorted(s, 0.5)).toBe(100);
+    expect(percentileSorted(s, 0.05)).toBe(10);
+    expect(percentileSorted(s, 0.95)).toBe(190);
+    expect(percentileSorted([], 0.5)).toBeNaN();
+  });
+});
+
+describe('fur_base 亮度分佈校準（toneCurve: fur_base；百分位數錨定分段映射）', () => {
+  // 256×256 白底 ＋ 半徑 110 灰階圓盤：亮度隨半徑由中心 230 遞減至邊緣 120（模擬毛底亮面與輪廓陰影）
+  const N = 256;
+  const src = fill(N, N, [255, 255, 255]);
+  disc(src, 128, 128, 110, (x, y) => {
+    const v = Math.round(230 - (Math.hypot(x - 128, y - 128) / 110) * 110);
+    return [v, v, v];
+  });
+  const fur = processWhiteFur(src, { toneCurve: 'fur_base' });
+  const lin = processWhiteFur(src);
+
+  it('S = 0、全前景 L ∈ [148, 240] 且兩端觸及（前置不變量維持）', () => {
+    const s = computeStats(fur);
+    expect(s.maxChromaFg).toBe(0);
+    expect(s.minLumaFg).toBe(FUR_L_MIN);
+    expect(s.maxLumaFg).toBe(FUR_L_MAX);
+  });
+
+  it('Alpha（去背與羽化）與線性模式逐像素相同，僅改變灰階亮度', () => {
+    for (let i = 3; i < fur.data.length; i += 4) expect(fur.data[i]).toBe(lin.data[i]);
+  });
+
+  it('單調遞增：原始亮度較暗之像素輸出不得較亮（保留陰影與毛流明暗順序）', () => {
+    const pairs: Array<[number, number]> = [];
+    for (let p = 0; p < N * N; p++) {
+      if (fur.data[p * 4 + 3] === 0) continue;
+      pairs.push([src.data[p * 4]!, fur.data[p * 4]!]);
+    }
+    pairs.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    for (let k = 1; k < pairs.length; k++) expect(pairs[k]![1]).toBeGreaterThanOrEqual(pairs[k - 1]![1]);
+  });
+
+  it(`參考集合（距背景 ≥ ${FUR_TONE_REF_DIST_PX}px）之輸出百分位數落於錨點目標 ±1`, () => {
+    const bg = floodFillFromBorder(src, (p) => src.data[p * 4] === 255);
+    const dist = distanceTransform(bg, N, N);
+    const vals: number[] = [];
+    for (let p = 0; p < N * N; p++) if (fur.data[p * 4 + 3] !== 0 && dist[p]! >= FUR_TONE_REF_DIST_PX) vals.push(fur.data[p * 4]!);
+    vals.sort((a, b) => a - b);
+    expect(vals.length).toBeGreaterThan(1000);
+    for (const { q, l8 } of FUR_TONE_ANCHORS) expect(Math.abs(percentileSorted(vals, q) - l8), `q=${q}`).toBeLessThanOrEqual(1);
+  });
+
+  it('預設／applyMode 未指定 furTone 時維持線性校準（eye_iris／nose／paw_pad 等 base 不受影響）', () => {
+    expect(Buffer.compare(Buffer.from(processWhiteFur(src, { toneCurve: 'linear' }).data), Buffer.from(lin.data))).toBe(0);
+    expect(Buffer.compare(Buffer.from(applyMode('white_fur', src).data), Buffer.from(lin.data))).toBe(0);
+    expect(Buffer.compare(Buffer.from(applyMode('white_fur', src, { furTone: true }).data), Buffer.from(fur.data))).toBe(0);
+  });
+
+  it('pipeline：僅 *_fur_base 原圖套用 fur_base 曲線，*_base（nose）維持線性', () => {
+    const big = fill(1024, 1024, [255, 255, 255]);
+    disc(big, 512, 512, 300, (x, y) => {
+      const v = Math.round(230 - (Math.hypot(x - 512, y - 512) / 300) * 110);
+      return [v, v, v];
+    });
+    const furSpec = RAW_SPECS.find((s) => s.rawId === 'head__flat_face__fur_base')!;
+    const noseSpec = RAW_SPECS.find((s) => s.rawId === 'nose__standard__base')!;
+    const [headOut] = processRawImage(furSpec, big);
+    const [noseOut] = processRawImage(noseSpec, big);
+    expect(Buffer.compare(Buffer.from(headOut!.image.data), Buffer.from(processWhiteFur(big, { toneCurve: 'fur_base' }).data))).toBe(0);
+    expect(Buffer.compare(Buffer.from(noseOut!.image.data), Buffer.from(processWhiteFur(big).data))).toBe(0);
+  });
+
+  it('單一亮度毛底（span = 0）兩種曲線皆輸出 240（與既有行為一致）', () => {
+    const flat = fill(64, 64, [255, 255, 255]);
+    disc(flat, 32, 32, 20, () => [200, 200, 200]);
+    for (const curve of ['linear', 'fur_base'] as const) {
+      const s = computeStats(processWhiteFur(flat, { toneCurve: curve }));
+      expect(s.minLumaFg, curve).toBe(FUR_L_MAX);
+      expect(s.maxLumaFg, curve).toBe(FUR_L_MAX);
+    }
+  });
+});
+
+describe('fur_base 亮度分佈量測 measureFurTone（TC-B1-02B 資產面指標）', () => {
+  // 毛底 L8 依像素循環 [171 ×2, 205 ×2, 222 ×10, 230 ×6] → p5 0.671／p50 0.871／≥225 面積 30%
+  const CYCLE = [171, 171, 205, 205, ...Array(10).fill(222), ...Array(6).fill(230)] as number[];
+  const furOf = (s: number, shift = 0): Img => {
+    const img = createImage(s, s);
+    for (let p = 0; p < s * s; p++) {
+      const L = Math.max(148, CYCLE[p % CYCLE.length]! - shift);
+      img.data.set([L, L, L, 255], p * 4);
+    }
+    return img;
+  };
+
+  it('interiorOpaqueMask：方形視窗侵蝕（距不透明區邊緣與畫布邊 ≥ r）', () => {
+    const img = fill(20, 20, [200, 200, 200]);
+    setPx(img, 10, 10, [200, 200, 200], 254);
+    const m = interiorOpaqueMask(img, 2);
+    let n = 0;
+    for (const v of m) n += v;
+    expect(n).toBe(16 * 16 - 25);
+    expect(m[2 * 20 + 2]).toBe(1);
+    expect(m[1 * 20 + 5]).toBe(0);
+    expect(m[12 * 20 + 12]).toBe(0);
+    expect(m[13 * 20 + 13]).toBe(1);
+  });
+
+  it('達標分佈 → pass，回報 p5／p50／面積與全前景範圍', () => {
+    const r = measureFurTone(furOf(64), null, 6);
+    expect(r.n).toBe(52 * 52);
+    expect(r.status).toBe('pass');
+    expect(r.p50).toBeCloseTo(222 / 255, 6);
+    expect(r.p5).toBeCloseTo(171 / 255, 6);
+    expect(r.highlightRatio).toBeGreaterThan(0.25);
+    expect(r.highlightRatio).toBeLessThan(0.35);
+    expect([r.minL8, r.maxL8]).toEqual([171, 230]);
+  });
+
+  it('排除線稿像素（a_line8 ≠ 0）：覆蓋高光區後面積比下降、分母減少', () => {
+    const fur = furOf(64);
+    const line = createImage(64, 64);
+    for (let p = 0; p < 64 * 64; p++) if (fur.data[p * 4] === 230) line.data[p * 4 + 3] = 1;
+    const r = measureFurTone(fur, line, 6);
+    expect(r.n).toBeLessThan(52 * 52);
+    expect(r.highlightRatio).toBe(0);
+    expect(r.status).toBe('fail');
+  });
+
+  it(`有效樣本 < ${1000} → inconclusive（分佈達標亦不得判 pass）`, () => {
+    const r = measureFurTone(furOf(40), null, 6);
+    expect(r.n).toBe(28 * 28);
+    expect(r.status).toBe('inconclusive');
+    expect(r.p50).toBeNull();
+  });
+
+  it('分佈偏暗 → fail，並列出未達標指標', () => {
+    const r = measureFurTone(furOf(64, 20), null, 6);
+    expect(r.status).toBe('fail');
+    expect(r.reasons.join('；')).toMatch(/L_fur p50/);
+    expect(r.reasons.join('；')).toMatch(/面積比/);
+  });
+});
+
+describe('linework 墨色核心色準 measureLineworkInk（{a_line8 = 255 ∧ luma8 ≤ 0.25} vs #3A281E）', () => {
+  const INK = [...LINE_INK_REF_RGB] as [number, number, number];
+  /** 依序填入像素：[rgb, alpha, 數量]，其餘透明。 */
+  const build = (rows: Array<[[number, number, number], number, number]>): Img => {
+    const total = rows.reduce((a, r) => a + r[2], 0);
+    const img = createImage(total, 1);
+    let x = 0;
+    for (const [rgb, a, count] of rows) for (let k = 0; k < count; k++) setPx(img, x++, 0, rgb, a);
+    return img;
+  };
+
+  it('正常通過：墨色核心 ΔRGB = 0、R≥G≥B 100%', () => {
+    const r = measureLineworkInk(build([[INK, 255, 300]]));
+    expect(r).toMatchObject({ n: 300, deltaP50: 0, deltaP95: 0, deltaMax: 0, warmRatio: 1, status: 'pass' });
+  });
+
+  it('抗鋸齒排除：0 < a_line8 < 255 之深色偏色像素不納入（即使 luma 極低）', () => {
+    const r = measureLineworkInk(
+      build([
+        [INK, 255, 100],
+        [[0, 0, 120], 254, 400],
+        [[0, 0, 120], 128, 400],
+        [[0, 0, 0], 0, 400],
+      ]),
+    );
+    expect(r.n).toBe(100);
+    expect(r.status).toBe('pass');
+  });
+
+  it('非墨色排除：內耳粉紅 #E8A6A0、眼白 #FBF9F5、高光 #FFFFFF、舌頭 #E67B7B（a = 255）不納入', () => {
+    const r = measureLineworkInk(
+      build([
+        [INK, 255, 50],
+        [[0xe8, 0xa6, 0xa0], 255, 500],
+        [[0xfb, 0xf9, 0xf5], 255, 500],
+        [[0xff, 0xff, 0xff], 255, 500],
+        [[0xe6, 0x7b, 0x7b], 255, 500],
+      ]),
+    );
+    expect(r.n).toBe(50);
+    expect(r.status).toBe('pass');
+  });
+
+  it(`N < ${LINE_CORE_MIN_SAMPLES} → inconclusive（不得判 pass）；N = ${LINE_CORE_MIN_SAMPLES} → pass`, () => {
+    const few = measureLineworkInk(build([[INK, 255, LINE_CORE_MIN_SAMPLES - 1]]));
+    expect(few.status).toBe('inconclusive');
+    expect(few.deltaP50).toBeNull();
+    expect(measureLineworkInk(build([[INK, 255, LINE_CORE_MIN_SAMPLES]])).status).toBe('pass');
+  });
+
+  it('超標失敗：ΔRGB p50 > 10、p95 > 25、R≥G≥B < 95% 各自判 fail', () => {
+    const p50 = measureLineworkInk(build([[[80, 40, 30], 255, 100]]));
+    expect(p50.status).toBe('fail');
+    expect(p50.deltaP50).toBe(22);
+    const p95 = measureLineworkInk(build([[INK, 255, 90], [[88, 40, 30], 255, 10]]));
+    expect(p95).toMatchObject({ deltaP50: 0, deltaP95: 30, status: 'fail' });
+    const warm = measureLineworkInk(build([[INK, 255, 90], [[58, 40, 41], 255, 10]]));
+    expect(warm.deltaP95).toBeLessThanOrEqual(25);
+    expect(warm.warmRatio).toBeCloseTo(0.9, 6);
+    expect(warm.status).toBe('fail');
+  });
+
+  it('verify 阻擋零件：fur_base head／body_torso；linework head／body_torso／ear_L／tail', () => {
+    expect([...FUR_TONE_GATED_PARTS]).toEqual(['head', 'body_torso']);
+    expect([...LINEWORK_GATED_PARTS]).toEqual(['head', 'body_torso', 'ear_L', 'tail']);
   });
 });
 
@@ -667,6 +907,31 @@ describe('process／verify 端到端（合成測試夾具，含 .png/.jpg 相容
     expect(r.ok).toBe(false);
     expect(r.errors.some((e) => e.includes('SHA-256'))).toBe(true);
     expect(r.errors.some((e) => e.includes('多餘檔案'))).toBe(true);
+  });
+
+  it('verify：§6 步驟 2 head 亮度分佈與線稿色準 PASS；缺件零件 skipped_missing', () => {
+    const r = verifyAssets(outDir, { allowPartial: true });
+    const fur = r.furTone.find((c) => c.part === 'head');
+    const line = r.linework.find((c) => c.part === 'head');
+    expect(fur?.gated).toBe(true);
+    expect(fur?.status, JSON.stringify(fur?.measure)).toBe('pass');
+    expect(line?.gated).toBe(true);
+    expect(line?.status, JSON.stringify(line?.measure)).toBe('pass');
+    expect(r.linework.find((c) => c.part === 'tail')?.status).toBe('skipped_missing');
+  });
+
+  it('verify：阻擋零件線稿偏色（#3A143C，偏紫且 G < B）→ linework 墨色核心 FAIL 且退出非通過', () => {
+    const offRaw = tempDir();
+    const offOut = tempDir();
+    const offLine = fill(N, N, [255, 255, 255]);
+    ring(offLine, 512, 500, 362, 8, [0x3a, 0x14, 0x3c]);
+    writeFileSync(join(offRaw, 'head__flat_face__fur_base.png'), encodePng(furHead));
+    writeFileSync(join(offRaw, 'head__flat_face__linework.png'), encodePng(offLine));
+    processAssets({ rawDir: offRaw, outDir: offOut, allowPartial: true });
+    const r = verifyAssets(offOut, { allowPartial: true });
+    expect(r.ok).toBe(false);
+    expect(r.linework.find((c) => c.part === 'head')?.status).toBe('fail');
+    expect(r.errors.some((e) => e.startsWith('linework 墨色核心 head（阻擋）: FAIL'))).toBe(true);
   });
 });
 
