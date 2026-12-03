@@ -1348,7 +1348,10 @@ describe('AC-5 Rive 匯入計畫（真實 assets/cats/exotic_flat_face/manifest.
 describe('SHINUAN-B2-01c D4-P3 實測視差與眼皮開合常數', () => {
   const rml = readFileSync(join(REPO_ROOT, 'assets', 'rive', 'shinuan-cat-rml', 'scene.rml'), 'utf8');
   const m = /D4-P3 實測值[^{]*(\{.*\})\s*-->/.exec(rml);
-  const measured = JSON.parse(m![1]!) as {
+  it('scene.rml 含可解析之 D4-P3 實測值註記', () => {
+    expect(m, 'scene.rml 缺少 "D4-P3 實測值 ... {JSON} -->" 註記').not.toBeNull();
+  });
+  const measured = JSON.parse(m?.[1] ?? '{"TURN":{},"EYELID_OPEN":{}}') as {
     TURN: Record<string, number>;
     EYELID_OPEN: Record<string, number>;
   };
@@ -1397,7 +1400,12 @@ describe('SHINUAN-B2-01c D4-P3 實測視差與眼皮開合常數', () => {
     expect(n.eyeOffsetX).toBe(-16);
     expect(p.tailAnchorX).toBeCloseTo(STAGE_ANCHORS.tail_root.x - 60, 9);
     expect(p.tailAnchorX).toBeGreaterThan(0);
-    expect(Math.sign(p.earOffsetX)).toBe(-1);
-    expect(Math.sign(n.earOffsetX)).toBe(1);
+    expect(n.noseMouthOffsetX).toBe(-24);
+    expect(n.tailAnchorX).toBeCloseTo(STAGE_ANCHORS.tail_root.x + 60, 9);
+    expect(n.tailAnchorX).toBeLessThan(RIVE_ARTBOARD_SIZE.width);
+    expect(p.earOffsetX).toBe(-8);
+    expect(n.earOffsetX).toBe(8);
+    expect(p.earOffsetX).toBe(-n.earOffsetX);
+    expect(Math.abs(p.earOffsetX)).toBe(TURN_REFERENCE_AMPLITUDES.earOffsetPx);
   });
 });
