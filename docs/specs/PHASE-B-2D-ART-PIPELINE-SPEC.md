@@ -246,9 +246,28 @@ Generate a 1024x1024 square 2D game modular character part: ONLY the isolated pl
 - **10-B `arm_pair__standard__linework.png`**（上傳 `Ref A` ＋ `10-A`）：像素鎖定 `10-A` 僅描 `#3A281E` 外框與兩條可愛指縫線（肩頂開放柔和），內外純白 `#FFFFFF`。
 - **10-C `paw_pad__standard__base.png`**（上傳 `Ref A`）：單組置中可愛貓肉球（1 掌心豆＋4 趾豆），純無彩色灰階 `#9A9A9A~#EFEFEF`，無外框、無貓毛、純白底 `#FFFFFF`。
 
-#### 零件 11：`leg_L` / `leg_R`（坐姿後腿）
-- **11-A `leg_pair__standard__fur_base.png`**（上傳 `Ref A` ＋ `Ref B`）：左右分離對稱坐姿圓潤後腿與歇地後掌（間隔 >=200px，內側大腿根圓弧封口供骨骼旋轉），純無彩色灰階 `#969696~#EFEFEF`，無外框、無軀幹、無前手、純白底 `#FFFFFF`。
-- **11-B `leg_pair__standard__linework.png`**（上傳 `Ref A` ＋ `11-A`）：像素鎖定 `11-A` 僅描 `#3A281E` 外框與腳趾線，內外純白 `#FFFFFF`。
+#### 零件 11：`leg_L` / `leg_R`（坐姿後腿 — 嚴格僅單一後腿與單一後腳掌，防 6 隻腳）
+- **11-A `leg_pair__standard__fur_base.png`**（上傳 `Ref A` ＋ `Ref B`；2026-12-03 實測防呆定版）：
+```text
+Generate a 1024x1024 square 2D game modular character part: ONE symmetrical pair of isolated plump sitting cat HIND LEGS ONLY (one left hind haunch+paw on the left side, one right hind haunch+paw on the right side, separated by >=240px empty white space in the center), matching the chubby storybook proportions and soft colored-pencil/dry-pastel fur brush texture of Ref B and Ref A.
+
+CRITICAL ANATOMY & ANTI-EXTRA-PAW RULES:
+1. STRICTLY EXACTLY TWO PAWS TOTAL IN THE ENTIRE IMAGE: ONE single plump rounded hind thigh curving smoothly into ONE single small rounded hind paw on the left half, and its symmetrical mirror (ONE hind thigh + ONE hind paw) on the right half.
+2. COMPLETELY REMOVE front arms, front legs, front paws, torso, belly, head, ears, and tail. DO NOT draw a second paw next to each hind paw (NO 4 paws, NO double legs per side).
+3. Each hind thigh must have a plump, soft, rounded closed inner/upper fur edge (teardrop/bean-like haunch silhouette) so it can rotate cleanly as an independent 2D rig piece.
+
+STRICT COLOR & BACKGROUND RULES:
+- STRICTLY NEUTRAL ACHROMATIC GRAYSCALE ONLY (0% saturation, brightness strictly between #969696 soft shadow and #EFEFEF bright pastel highlight—keep the upper/center haunch bright soft light-gray around #DCDCDC–#E8E8E8, NOT dark muddy gray).
+- NO dark outer outline border (only soft fluffy hand-drawn fur-hair silhouette edge).
+- 100% uniform pure solid flat white background (#FFFFFF), generous padding on all sides, NO ground shadow, NO checkerboard, NO text.
+```
+- **11-B `leg_pair__standard__linework.png`**（上傳 `Ref A` ＋ `11-A`；像素鎖定暖深棕線稿）：
+```text
+Using the uploaded grayscale cat hind-leg pair (11-A) as an EXACT pixel-locked silhouette guide, generate a 1024x1024 2D linework-only overlay layer.
+1. Trace ONLY the outer contour, subtle thigh curve fur-tuft strokes, and cute small toe-divider lines of the EXACT two hind legs and two single hind paws from 11-A—position, scale, and shape must align 100% identically without moving, resizing, or adding any extra paws.
+2. Line style: Warm dark-brown hand-drawn colored-pencil outline strictly matching hex #3A281E and the organic textured pencil stroke weight of Ref A (keep the upper-inner hip joint edge lightly open/feathered).
+3. NO fur fill, NO gray shading, NO color fill inside the legs—interior and background must be 100% pure solid flat white (#FFFFFF). NO checkerboard, NO shadows.
+```
 
 #### 零件 12：`tail`（短澎尾／長直尾）
 - **12-A `tail__short_bobtail__fur_base.png`**（上傳 `Ref A` ＋ `Ref B`）：單條置中微向右上方弧曲之可愛短圓蓬鬆貓尾（左端尾根圓弧無縫毛邊封口供骨骼旋轉），純無彩色灰階 `#969696~#EFEFEF`，無外框、無身體、純白底 `#FFFFFF`。（產長直尾 `long_straight` 時改描述為細長微 S 型柔毛長尾）
