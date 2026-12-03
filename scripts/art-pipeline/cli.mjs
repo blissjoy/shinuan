@@ -15,7 +15,7 @@
 
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { processAssets, verifyAssets } from './pipeline.mjs';
+import { describeToneOrInk, processAssets, verifyAssets } from './pipeline.mjs';
 import { generatePreviews } from './preview.mjs';
 
 /**
@@ -103,6 +103,7 @@ export function main(argv, io = {}) {
       for (const a of r.alignment) {
         log(`  ${alignmentLine(a)}`);
       }
+      for (const c of [...r.furTone, ...r.linework]) log(`  ${describeToneOrInk(c)}`);
       if (!r.ok) {
         for (const m of r.errors) error(`✖ ${m}`);
         error(`資產驗證失敗（${opts.allowPartial ? '階段性' : '嚴格完整'}模式，已檢 ${r.checkedAssets} 張）`);

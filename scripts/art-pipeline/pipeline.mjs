@@ -6,8 +6,16 @@ import {
   ALIGN_MAX_ERROR,
   ALIGN_OPEN_CONTAINMENT_MIN,
   ALIGN_OPEN_DILATE_PX,
+  FUR_FEATHER_PX,
   FUR_L_MAX,
   FUR_L_MIN,
+  FUR_TONE_ANCHORS,
+  FUR_TONE_TARGET,
+  LINE_CORE_DELTA_P50_MAX,
+  LINE_CORE_DELTA_P95_MAX,
+  LINE_CORE_LUMA_MAX,
+  LINE_CORE_MIN_SAMPLES,
+  LINE_CORE_WARM_RATIO_MIN,
   LINE_NOISE_CORE_ALPHA,
   LINE_NOISE_MIN_PIXELS,
   alignContentCenter,
@@ -17,6 +25,8 @@ import {
   computeStats,
   contentBBox,
   measureAlignment,
+  measureFurTone,
+  measureLineworkInk,
   measureOpenAlignment,
   normalizeRawSize,
   unionBBox,
@@ -45,6 +55,14 @@ export const PLACEMENT_TOLERANCE_PX = 1;
 /** eyelid_expr 1.0x 同尺度套合：眼皮內容框寬度 / eye_socket_L/R 聯集寬度之容許區間（Manager 提案值，待 PO 確認）。 */
 export const EYELID_FIT_SCALE_MIN = 0.8;
 export const EYELID_FIT_SCALE_MAX = 1.25;
+
+/**
+ * §6 步驟 2 fur_base 亮度分佈阻擋零件（TC-B1-02B 規格量測對象：head、body_torso）；
+ * 其餘帶毛零件列為非阻擋報告（曲線同樣套用，供零件間亮度一致性對照）。
+ */
+export const FUR_TONE_GATED_PARTS = Object.freeze(['head', 'body_torso']);
+/** §6 步驟 2 linework 墨色核心色準阻擋零件（規格「至少涵蓋」之 head、body_torso、ear_L、tail）；其餘帶毛零件列為非阻擋報告。 */
+export const LINEWORK_GATED_PARTS = Object.freeze(['head', 'body_torso', 'ear_L', 'tail']);
 
 /**
  * @typedef {import('./algorithms.mjs').RgbaImage} RgbaImage
@@ -78,6 +96,15 @@ export const EYELID_FIT_SCALE_MAX = 1.25;
  *   closedSideError: number | null, containment: number | null,
  *   error: number | null,
  * }} ManifestAlignment
+ * @typedef {'pass' | 'fail' | 'inconclusive' | 'skipped_missing'} ToneInkStatus
+ * @typedef {{
+ *   part: string, id: string, gated: boolean, status: ToneInkStatus,
+ *   measure: import('./algorithms.mjs').FurToneMeasure | null,
+ * }} FurToneCheck
+ * @typedef {{
+ *   part: string, id: string, gated: boolean, status: ToneInkStatus,
+ *   measure: import('./algorithms.mjs').LineworkInkMeasure | null,
+ * }} LineworkCheck
  * @typedef {{
  *   schemaVersion: number, task: string, pipelineVersion: string,
  *   canvas: { width: number, height: number, format: string },
@@ -168,6 +195,71 @@ export function describeAlignment(a) {
 }
 
 /**
+ * §6 步驟 2 亮度分佈與線稿色準檢核（自磁碟 1024×1024 母片重新量測；帶毛零件取自 ALIGNMENT_PAIRS 之 fur_base／linework 配對）。
+ * - fur_base：內部純毛底（排除同零件線稿像素、距邊緣 ≥ FUR_FEATHER_PX）之 L_fur 分佈，FUR_TONE_GATED_PARTS 阻擋。
+ * - linework：墨色核心 `{a_line8 === 255 ∧ luma8 <= 0.25}` 對 #3A281E 之 ΔRGB／暖色序，LINEWORK_GATED_PARTS 阻擋。
+ * 缺件者記為 `skipped_missing`（嚴格完整模式另由清冊完整性檢核阻擋）。
+ * @param {string} outDir
+ * @param {Set<string>} present
+ * @returns {{ furTone: FurToneCheck[], linework: LineworkCheck[] }}
+ */
+export function computeToneAndInk(outDir, present) {
+  /** @type {Map<string, RgbaImage>} */
+  const cache = new Map();
+  const load = (/** @type {string} */ id) => {
+    let img = cache.get(id);
+    if (!img) {
+      img = decodeImage(readFileSync(join(outDir, `${id}.png`)));
+      cache.set(id, img);
+    }
+    return img;
+  };
+  const furPairs = ALIGNMENT_PAIRS.filter((p) => p.baseId.endsWith('__fur_base'));
+  /** @type {FurToneCheck[]} */
+  const furTone = furPairs.map(({ part, baseId, lineId }) => {
+    const gated = FUR_TONE_GATED_PARTS.includes(part);
+    if (!present.has(baseId)) return { part, id: baseId, gated, status: 'skipped_missing', measure: null };
+    const m = measureFurTone(load(baseId), present.has(lineId) ? load(lineId) : null, FUR_FEATHER_PX);
+    return { part, id: baseId, gated, status: m.status, measure: m };
+  });
+  /** @type {LineworkCheck[]} */
+  const linework = furPairs.map(({ part, lineId }) => {
+    const gated = LINEWORK_GATED_PARTS.includes(part);
+    if (!present.has(lineId)) return { part, id: lineId, gated, status: 'skipped_missing', measure: null };
+    const m = measureLineworkInk(load(lineId));
+    return { part, id: lineId, gated, status: m.status, measure: m };
+  });
+  return { furTone, linework };
+}
+
+/**
+ * 亮度分佈／線稿色準檢核之單行描述（verify／CLI 共用）。
+ * @param {FurToneCheck | LineworkCheck} c
+ * @returns {string}
+ */
+export function describeToneOrInk(c) {
+  const isFur = c.id.endsWith('__fur_base');
+  const tag = `${isFur ? 'fur_base 亮度分佈' : 'linework 墨色核心'} ${c.part}（${c.gated ? '阻擋' : '非阻擋報告'}）`;
+  const m = c.measure;
+  if (!m) return `${tag}: ${c.status.toUpperCase()}`;
+  /** @type {string} */
+  let body;
+  if ('highlightRatio' in m) {
+    body =
+      m.p50 === null
+        ? `N=${m.n}`
+        : `N=${m.n}、L_fur p5 ${m.p5?.toFixed(4)}／p50 ${m.p50.toFixed(4)}、L_fur≥0.88 面積 ${((m.highlightRatio ?? 0) * 100).toFixed(2)}%、全前景 L8 [${m.minL8}, ${m.maxL8}]`;
+  } else {
+    body =
+      m.deltaP50 === null
+        ? `N=${m.n}`
+        : `N=${m.n}、ΔRGB p50 ${m.deltaP50}／p95 ${m.deltaP95}／max ${m.deltaMax}、R≥G≥B ${((m.warmRatio ?? 0) * 100).toFixed(2)}%`;
+  }
+  const why = m.reasons.length ? `；${m.reasons.join('；')}` : '';
+  return `${tag}: ${c.status.toUpperCase()}（${body}${why}）`;
+}
+
+/**
  * 單張輸出之品質問題清單（空陣列 = 合格）。
  * @param {string} id
  * @param {import('./algorithms.mjs').ImageStats} s
@@ -253,7 +345,9 @@ export function processRawImage(spec, raw) {
   } catch (e) {
     throw new Error(`${spec.rawId}: ${/** @type {Error} */ (e).message}`);
   }
-  const outs = applySplit(spec.split, applyMode(spec.mode, normalized));
+  // 帶毛零件 `*_fur_base` 採 §6 步驟 2 百分位數錨定亮度曲線；其餘灰階 base／ANCHOR_01 維持線性校準。
+  const furTone = spec.rawId.endsWith('__fur_base');
+  const outs = applySplit(spec.split, applyMode(spec.mode, normalized, { furTone }));
   if (outs.length !== spec.outputs.length) throw new Error(`${spec.rawId}: 切分數量 ${outs.length} ≠ ${spec.outputs.length}`);
   return outs.map((img, index) => {
     const id = spec.outputs[index];
@@ -443,6 +537,15 @@ export function processAssets(opts) {
       eyelidFitScaleMax: EYELID_FIT_SCALE_MAX,
       lineNoiseCoreAlpha: LINE_NOISE_CORE_ALPHA,
       lineNoiseMinPixels: LINE_NOISE_MIN_PIXELS,
+      furToneAnchorP5L8: FUR_TONE_ANCHORS[0].l8,
+      furToneAnchorP40L8: FUR_TONE_ANCHORS[1].l8,
+      furToneAnchorP78L8: FUR_TONE_ANCHORS[2].l8,
+      furToneMinSamples: FUR_TONE_TARGET.minSamples,
+      lineCoreLumaMax: LINE_CORE_LUMA_MAX,
+      lineCoreMinSamples: LINE_CORE_MIN_SAMPLES,
+      lineCoreDeltaP50Max: LINE_CORE_DELTA_P50_MAX,
+      lineCoreDeltaP95Max: LINE_CORE_DELTA_P95_MAX,
+      lineCoreWarmRatioMin: LINE_CORE_WARM_RATIO_MIN,
     },
     anchors: SECTION1_ANCHORS,
     catalog: { rawSpecs: RAW_SPECS.length, outputs: ALL_OUTPUT_IDS.length },
@@ -466,7 +569,10 @@ export function processAssets(opts) {
 
 /**
  * @typedef {{ allowPartial?: boolean, expectCount?: number }} VerifyOptions
- * @typedef {{ ok: boolean, errors: string[], checkedAssets: number, alignment: ManifestAlignment[], complete: boolean }} VerifyResult
+ * @typedef {{
+ *   ok: boolean, errors: string[], checkedAssets: number, alignment: ManifestAlignment[], complete: boolean,
+ *   furTone: FurToneCheck[], linework: LineworkCheck[],
+ * }} VerifyResult
  */
 
 /**
@@ -481,7 +587,7 @@ export function verifyAssets(outDir, opts = {}) {
   const errors = [];
   const manifest = readManifest(outDir);
   if (!manifest) {
-    return { ok: false, errors: [`找不到 ${join(outDir, MANIFEST_FILE)}`], checkedAssets: 0, alignment: [], complete: false };
+    return { ok: false, errors: [`找不到 ${join(outDir, MANIFEST_FILE)}`], checkedAssets: 0, alignment: [], complete: false, furTone: [], linework: [] };
   }
   if (manifest.schemaVersion !== MANIFEST_SCHEMA_VERSION) errors.push(`manifest schemaVersion ${manifest.schemaVersion} ≠ ${MANIFEST_SCHEMA_VERSION}`);
   if (manifest.catalog?.rawSpecs !== RAW_SPECS.length || manifest.catalog?.outputs !== ALL_OUTPUT_IDS.length) {
@@ -540,7 +646,8 @@ export function verifyAssets(outDir, opts = {}) {
     errors.push(`入庫張數 ${manifest.assets.length} ≠ 預期 ${opts.expectCount}`);
   }
 
-  const alignment = computeAlignment(outDir, new Set([...seen].filter((id) => existsSync(join(outDir, `${id}.png`)))));
+  const presentOnDisk = new Set([...seen].filter((id) => existsSync(join(outDir, `${id}.png`))));
+  const alignment = computeAlignment(outDir, presentOnDisk);
   for (const a of alignment) {
     if (a.status === 'fail') errors.push(describeAlignment(a));
     if (a.status === 'skipped_missing' && !opts.allowPartial) errors.push(`輪廓對齊 ${a.part}: 缺件無法檢核（嚴格完整模式）`);
@@ -557,5 +664,11 @@ export function verifyAssets(outDir, opts = {}) {
     }
   }
 
-  return { ok: errors.length === 0, errors, checkedAssets: manifest.assets.length, alignment, complete };
+  // §6 步驟 2（SHINUAN-B1-01b）：fur_base 亮度分佈與 linework 墨色核心色準；阻擋零件 FAIL／INCONCLUSIVE 一律不得通過。
+  const { furTone, linework } = computeToneAndInk(outDir, presentOnDisk);
+  for (const c of [...furTone, ...linework]) {
+    if (c.gated && (c.status === 'fail' || c.status === 'inconclusive')) errors.push(describeToneOrInk(c));
+  }
+
+  return { ok: errors.length === 0, errors, checkedAssets: manifest.assets.length, alignment, complete, furTone, linework };
 }
