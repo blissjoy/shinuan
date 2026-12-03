@@ -1,0 +1,175 @@
+/**
+ * 輸入正規化、向下相容回退、未知變體回退與確定性快取鍵
+ * （PHASE-B-RIVE-COMPOSITOR-CONTRACT.md §1.1、§2.1、§2.3）。
+ */
+
+import {
+  COAT_LENGTH_PHENOTYPES,
+  COAT_PATTERN_TRAITS,
+  PUPIL_COLOR_TRAITS,
+} from '../../contracts/src/index';
+import type {
+  CoatLengthPhenotype,
+  CoatPatternTrait,
+  PetAppearance,
+  PigmentedFeatureColor,
+  PupilColorTrait,
+} from '../../contracts/src/index';
+import { canonicalJson } from './canonical-json';
+import {
+  COMPOSITOR_VERSION,
+  DEFAULT_NOSE_PINK,
+  DEFAULT_NOSE_SEAL,
+  FALLBACK_COAT_PATTERN,
+  FALLBACK_PUPIL_COLOR,
+} from './constants';
+import { sha256Utf8 } from './sha256';
+
+/**
+ * 鼻頭／肉球色輸入：與 `PigmentedFeatureColor` 結構相容，另明確容許橋接層傳入之 `secondaryHex: undefined`
+ * （§1.1：`undefined` 一律正規化為 `null`）。
+ */
+export interface FeatureColorInput {
+  readonly id: string;
+  readonly hex: string;
+  readonly secondaryHex?: string | null | undefined;
+}
+
+/** `composeCatParts` 第二參數（§1.1：S1-04 選配增量欄位；顯式 `undefined` 視同未提供）。 */
+export interface ExtendedVisualOptions {
+  readonly coatLength?: CoatLengthPhenotype | undefined;
+  readonly noseColor?: PigmentedFeatureColor | FeatureColorInput | undefined;
+  readonly pawPadColor?: PigmentedFeatureColor | FeatureColorInput | undefined;
+}
+
+/** 正規化後之鼻頭／肉球色（`secondaryHex` 恆為 `string | null`）。 */
+export interface NormalizedFeatureColor {
+  readonly id: string;
+  readonly hex: string;
+  readonly secondaryHex: string | null;
+}
+
+export type CompositorWarningCode =
+  | 'variant_fallback'
+  | 'unknown_coat_pattern'
+  | 'unknown_pupil_color'
+  | 'invalid_coat_length';
+
+export interface CompositorWarning {
+  readonly code: CompositorWarningCode;
+  readonly field: string;
+  readonly requested: unknown;
+  readonly fallback: string;
+  readonly message: string;
+}
+
+/** 解析完成之視覺參數（快取鍵之 `coatLength`／`noseColor`／`pawPadColor` 取自此處）。 */
+export interface ResolvedVisualOptions {
+  readonly coatLength: CoatLengthPhenotype;
+  readonly noseColor: NormalizedFeatureColor;
+  readonly pawPadColor: NormalizedFeatureColor;
+  /** 實際用於合成之花色（未知值已回退）。 */
+  readonly coatPattern: CoatPatternTrait;
+  /** 實際用於合成之虹膜（未知值已回退）。 */
+  readonly pupilColor: PupilColorTrait;
+  readonly warnings: readonly CompositorWarning[];
+}
+
+function includes<T extends string>(list: readonly T[], value: unknown): value is T {
+  return typeof value === 'string' && (list as readonly string[]).includes(value);
+}
+
+function normalizeFeatureColor(color: FeatureColorInput): NormalizedFeatureColor {
+  return { id: color.id, hex: color.hex, secondaryHex: color.secondaryHex ?? null };
+}
+
+/** §1.1：`coatLength` 未提供時依 `body`／`tail` 推導。 */
+export function deriveDefaultCoatLength(appearance: PetAppearance): CoatLengthPhenotype {
+  const longBody = appearance.body === 'large_fluffy' || appearance.body === 'giant_fluffy';
+  return longBody || appearance.tail === 'fluffy_plume' ? 'long' : 'short';
+}
+
+/** §1.1：`noseColor` 未提供時之預設。 */
+export function deriveDefaultNoseColor(appearance: PetAppearance): NormalizedFeatureColor {
+  return appearance.coatPattern === 'colorpoint' ? { ...DEFAULT_NOSE_SEAL } : { ...DEFAULT_NOSE_PINK };
+}
+
+/**
+ * 解析 §1.1 向下相容回退與未知枚舉之確定性回退（記錄警告、不拋例外）。
+ * 色碼格式之檢查由合成階段負責。
+ */
+export function resolveVisualOptions(
+  appearance: PetAppearance,
+  options?: ExtendedVisualOptions,
+): ResolvedVisualOptions {
+  const warnings: CompositorWarning[] = [];
+
+  let coatLength: CoatLengthPhenotype;
+  const requestedLength = options?.coatLength;
+  if (requestedLength === undefined) {
+    coatLength = deriveDefaultCoatLength(appearance);
+  } else if (includes(COAT_LENGTH_PHENOTYPES, requestedLength)) {
+    coatLength = requestedLength;
+  } else {
+    coatLength = deriveDefaultCoatLength(appearance);
+    warnings.push({
+      code: 'invalid_coat_length',
+      field: 'options.coatLength',
+      requested: requestedLength,
+      fallback: coatLength,
+      message: `未知 coatLength ${JSON.stringify(requestedLength)}，依 §1.1 回退為 ${coatLength}`,
+    });
+  }
+
+  const noseColor = options?.noseColor ? normalizeFeatureColor(options.noseColor) : deriveDefaultNoseColor(appearance);
+  const pawPadColor = options?.pawPadColor
+    ? normalizeFeatureColor(options.pawPadColor)
+    : { id: noseColor.id, hex: noseColor.hex, secondaryHex: noseColor.secondaryHex ?? null };
+
+  let coatPattern: CoatPatternTrait;
+  if (includes(COAT_PATTERN_TRAITS, appearance.coatPattern)) {
+    coatPattern = appearance.coatPattern;
+  } else {
+    coatPattern = FALLBACK_COAT_PATTERN;
+    warnings.push({
+      code: 'unknown_coat_pattern',
+      field: 'appearance.coatPattern',
+      requested: appearance.coatPattern,
+      fallback: coatPattern,
+      message: `未知 coatPattern ${JSON.stringify(appearance.coatPattern)}，確定性回退為 ${coatPattern}`,
+    });
+  }
+
+  let pupilColor: PupilColorTrait;
+  if (includes(PUPIL_COLOR_TRAITS, appearance.pupilColor)) {
+    pupilColor = appearance.pupilColor;
+  } else {
+    pupilColor = FALLBACK_PUPIL_COLOR;
+    warnings.push({
+      code: 'unknown_pupil_color',
+      field: 'appearance.pupilColor',
+      requested: appearance.pupilColor,
+      fallback: pupilColor,
+      message: `未知 pupilColor ${JSON.stringify(appearance.pupilColor)}，確定性回退為 ${pupilColor}`,
+    });
+  }
+
+  return { coatLength, noseColor, pawPadColor, coatPattern, pupilColor, warnings };
+}
+
+/** 快取鍵輸入物件（§2.3）：`appearance` 原樣保留，其餘取解析後值。 */
+export function buildCacheKeyPayload(appearance: PetAppearance, resolved: ResolvedVisualOptions): unknown {
+  return {
+    appearance,
+    coatLength: resolved.coatLength,
+    noseColor: resolved.noseColor,
+    pawPadColor: resolved.pawPadColor,
+    compositorVersion: COMPOSITOR_VERSION,
+  };
+}
+
+/** `cacheKey = sha256(canonicalJson({ appearance, coatLength, noseColor, pawPadColor, compositorVersion: 'v1' }))`。 */
+export function computeCacheKey(appearance: PetAppearance, options?: ExtendedVisualOptions): string {
+  const resolved = resolveVisualOptions(appearance, options);
+  return sha256Utf8(canonicalJson(buildCacheKeyPayload(appearance, resolved)));
+}
