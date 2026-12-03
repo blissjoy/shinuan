@@ -9,7 +9,7 @@
   },
   "packageManager": "pnpm@9.15.9",
   "scripts": {
-    "typecheck": "tsc -p packages/contracts && tsc -p packages/config-loader && tsc -p packages/game-core && tsc -p apps/local-cli && tsc -p apps/local-sandbox && tsc -p tests && tsc -p packages/storage-json && tsc -p packages/cat-compositor",
+    "typecheck": "tsc -p packages/contracts && tsc -p packages/config-loader && tsc -p packages/game-core && tsc -p apps/local-cli && tsc -p apps/local-sandbox && tsc -p tests && tsc -p packages/storage-json && tsc -p packages/cat-compositor && tsc -p packages/cat-rive-bridge",
     "test": "vitest run",
     "test:watch": "vitest",
     "check:integrity": "node scripts/check-shinuan-integrity.mjs",
@@ -19,7 +19,8 @@
     "art:process": "node scripts/art-pipeline/cli.mjs process",
     "art:verify": "node scripts/art-pipeline/cli.mjs verify",
     "art:preview": "node scripts/art-pipeline/cli.mjs preview",
-    "compositor:preview": "tsx packages/cat-compositor/src/preview-cli.ts"
+    "compositor:preview": "tsx packages/cat-compositor/src/preview-cli.ts",
+    "rive:pack": "tsx packages/cat-rive-bridge/src/rive-pack-cli.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.10",
