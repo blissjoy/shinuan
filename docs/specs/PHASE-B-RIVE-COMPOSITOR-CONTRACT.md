@@ -85,7 +85,7 @@
 | `ear_L` / `ear_R` | `ear_root_L` / `ear_root_R` | `(340, 225)` / `(684, 225)` | `section1` | `in_place` |
 | `eye_socket_L` / `eye_socket_R` | `eye_center_L` / `eye_center_R` | `(418, 395)` / `(606, 395)` | `section1` | `in_place`（母片維持 `y≈505` 高解析 `1.0x` 原座標） |
 | `eye_iris` | `eye_center_L`（附 `mirror: eye_center_R`） | `(418, 395)` / `(606, 395)` | `section1` | `closeup` |
-| `eyelid_expr`（5 款單件） | `eye_center_mid` | `(512, 395)` | `section1_midpoint` | `aligned`（5 款母片與 `eye_socket` `1.0x` 原座標精確重合） |
+| `eyelid_expr`（5 款單件） | `eye_center_mid` | `(512, 395)` | `section1_midpoint` | `in_place`（5 款母片與 `eye_socket` `1.0x` 原座標精確重合，未平移，由 `eye_socket_fit` 驗證套合；2026-12-03 Q1 定案） |
 | `nose` | `nose_mouth_center` | `(512, 445)` | `section1` | `closeup` |
 | `mouth_expr`（4 款） | `nose_mouth_center` | `(512, 445)` | `section1` | `aligned` |
 | `whiskers` | `nose_mouth_center` | `(512, 445)` | `section1` | `in_place` |
@@ -202,8 +202,8 @@
 | **Track 1（狀態旗標）** | `isSleeping` | `Boolean` | `true` / `false` | 唯讀映射 `PetViewModel.display.isSleeping` |
 | **Track 1（狀態旗標）** | `isHealthCritical` | `Boolean` | `true` / `false` | 唯讀映射 `PetViewModel.display.isHealthCritical`（僅切委屈眼皮與嘴型，不自算數值） |
 | **Track 2（獨立尾巴）** | `tailStateIndex` | `Number` | `0=neutral`, `1=question_mark`, `2=question_mark_tremble`, `3=slow_sway`, `4=fast_whip`, `5=tucked_drooped`, `6=curled_sleep`, `7=puffed_alert` | 唯讀映射 `PetViewModel.behavior.tailState`（嚴格對齊 `TAIL_STATES` 順序） |
-| **Track 3（表情線稿）** | `eyelidExprIndex` | `Number` | `0=neutral`, `1=happy_squint`, `2=sleep_closed`, `3=angry_brow`, `4=sad_droopy` | 由渲染層依 `coreAnimIndex` + `isSleeping` + `isHealthCritical` 決定對應眼皮線稿（配合鐵律 A 裁切） |
-| **Track 3（表情線稿）** | `mouthExprIndex` | `Number` | `0=smile`, `1=blep_tongue`, `2=eat_open`, `3=grumpy_frown` | 同上（例如 `eat`→`2`、`isHealthCritical`→`1`、正常→`0`） |
+| **Track 3（表情線稿）** | `eyelidExprIndex` | `Number` | `0=neutral`, `1=happy_squint`, `2=sleep_closed`, `3=angry_brow`, `4=sad_droopy` | 由渲染層依 **眼皮獨立優先序**（2026-12-03 Q2 定案，由高至低取首次命中）決定：`1.` `isSleeping` 或 `coreAnimIndex === 3 (sleep)` → `2 (sleep_closed)`；`2.` `isHealthCritical` → `4 (sad_droopy)`；`3.` `coreAnimIndex === 5 (pet)` → `1 (happy_squint)`；`4.` 其他 → `0 (neutral)`（`3=angry_brow` 留待 Phase C） |
+| **Track 3（表情線稿）** | `mouthExprIndex` | `Number` | `0=smile`, `1=blep_tongue`, `2=eat_open`, `3=grumpy_frown` | 由渲染層依 **嘴型獨立優先序**（2026-12-03 Q2 定案，由高至低取首次命中）決定：`1.` `isSleeping` 或 `coreAnimIndex === 3 (sleep)` → `0 (smile)`；`2.` `coreAnimIndex === 4 (eat)` → `2 (eat_open)`（確保危急進食呈現「委屈眼＋張嘴吃」，不與咀嚼動畫衝突）；`3.` `isHealthCritical` → `1 (blep_tongue)`；`4.` 其他 → `0 (smile)`（`3=grumpy_frown` 留待 Phase C） |
 | **Track 3（自然眨眼）** | `blinkTrigger` | `Trigger` | 單次觸發 | 渲染層於清醒狀態每 `3~6 秒` 隨機觸發（僅驅動眼眶 Clipping Path 收合） |
 | **Track 4（本地互動）** | `lookX` | `Number` | `[-1.0, +1.0]`（對應眼球水平位移 `±9px`） | 手指／游標追蹤，超出範圍強制 `clamp` |
 | **Track 4（本地互動）** | `lookY` | `Number` | `[-1.0, +1.0]`（對應眼球垂直位移 `±6px`） | 手指／游標追蹤，超出範圍強制 `clamp` |
@@ -221,15 +221,21 @@
 
 1. **鐵律 A — 眼眶 Clipping Path 裁切（嚴禁單色塊遮額頭）：**
    - `CatMainSM` 中所有眨眼（`blinkTrigger`）、瞇眼（`happy_squint`）、熟睡（`sleep_closed`）、斜眉／委屈眼皮，必須以 Rive **Vector Clipping Path（`eye_clip_L`、`eye_clip_R`）** 動態縮放 `slot_eye_socket_L/R` 與 `slot_eye_iris_L/R` 之可見區域，並於裁切邊緣僅疊加 `#3A281E` 線稿。
+   - **眨眼進度語意（跨端鎖定，2026-12-03 P1 定案）：** 眨眼過程以 `blinkProgress ∈ [0, 1]` 表示眼眶裁切的**閉合量**：`0` 為未眨（裁切視窗維持當前 `eyelidExprIndex` 的開合度），`1` 為全閉（`clipScaleY = 0`）；任一表情的實際開合度一律為 `表情開合度 × (1 − blinkProgress)`，超界或非有限值須 clamp 至 `[0, 1]`（`NaN` 歸 `0`）。`blinkProgress` **不是** `CatMainSM` Input（Rive 端由 `blinkTrigger` 驅動狀態機內部眨眼動畫），僅供渲染層契約模型、預覽工具及不經 Rive 自繪眼眶之平台共用，三端語意必須一致。`eyelidExprIndex === 2 (sleep_closed)` 時開合度恆為 `0`，`blinkTrigger` 不得使其重新張開。
    - **禁止事項：** 嚴禁在額頭或眼眶上方擺放任何填色矩形／弧形遮罩去蓋住眼睛。
 2. **鐵律 B — 2.5D 球面視差轉身（嚴禁 `scaleX: +1 → 0 → -1` 紙片翻面）：**
    - 連續調整 `turnDir` 由 `-1.0` 至 `+1.0` 時：
      - `root`、`pelvis`、`torso`、`head` 之水平縮放 `scaleX` 必須恆滿足 **`scaleX >= 0.90`（永不壓扁至 `0` 或翻成負值）**。
-     - 五官層依 `turnDir` 朝行進側前向平移（鼻嘴位移略大於眼眶，遠側眼眶寬度微縮約 `9%`）；`ear_L/R` 往反方向微退；`tail` 錨點於軀幹後方平滑繞移；跨中線瞬間施加輕微彈性微蹲（`scaleX ≈ 1.07, scaleY ≈ 0.94`）。
+     - 五官層依 `turnDir` 朝行進側前向平移（鼻嘴位移略大於眼眶，遠側眼眶寬度微縮約 `9%`）；`ear_L/R` 往反方向微退；`tail` 錨點於軀幹後方平滑繞移。
+     - **跨中線微蹲（Squash-Pop，跨端鎖定，2026-12-03 P2 定案）：** 當 `turnDir` 的**有效正負號**改變時觸發一次微蹲事件（有效正負號取 `−1`／`+1`；`turnDir = 0` 時沿用上一個非零正負號，故抵達或停留在 `0` 皆**不**觸發，越過 `0` 至另一側始觸發）。微蹲為**以時間計之單次回彈動畫**（非以影格計），**規格鎖定峰值目標為 `scaleX ≈ 1.07`、`scaleY ≈ 0.94`**，於固定時長內以彈性曲線回到 `1.0 / 1.0`（`.riv` 僅決定微蹲**時長與彈性曲線**，不更動鎖定峰值目標；見第 4 點真相來源規則）。判定與播放由 **Rive `CatMainSM` 內部**依 `turnDir` 變化執行，宿主端僅平滑寫入 `turnDir` 不另送微蹲 Input；微蹲期間再觸發則從頭重播、不疊加，作用於 `root` 疊乘後 `scaleX` 仍恆滿足 `>= 0.90`。
      - **異色瞳不變量：** `slot_eye_iris_L`（左藍）與 `slot_eye_iris_R`（右金）在整個 `turnDir ∈ [-1, +1]` 區間內永遠維持各自槽位與顏色，絕不鏡像對調。
 3. **未知與空值安全降級：**
    - 傳入未實作之 Phase C `coreAnimIndex`（`6..14`）或非法負值／超界值時，狀態機轉移規則必須安全回退至 `0 (idle)`，並保持 `tailStateIndex` 獨立運作不閃退。
    - 若 `PetViewModel.behavior.iconIds` 為空陣列，`status_icon_anchor` 隱藏氣泡；若有值則依陣列順序呈現對應圖示，嚴禁 UI 層自判門檻補塞圖示。
+4. **視差與表情幅度之真相來源（2026-12-03 P3 定案）：**
+   - 鐵律 B 的五官前向位移量、雙耳反向位移與旋傾、尾巴繞移半徑、`pelvis/torso/head` 透視縮短比例、**微蹲時長與彈性曲線（不含微蹲峰值）**，以及鐵律 A 各 `eyelidExprIndex` 的開合度，**以 `SHINUAN-B2-01b` 目視驗收通過的 `shinuan_cat_core.riv` 為唯一真相來源**，本規格不鎖定這些微調數值。
+   - 本規格**明確鎖定之數值門檻與不變量**為：`scaleX >= 0.90`、跨中線微蹲峰值 `scaleX ≈ 1.07 / scaleY ≈ 0.94`（`.riv` 不可偏離此鎖定目標）、鼻嘴位移幅度大於眼眶、遠側眼眶寬度約 `0.91`、雙耳與 `turnDir` 反向、尾巴繞移連續無突跳、異色瞳槽位不互換、線稿 `#3A281E`、`usesForeheadColorBlock = false`。
+   - `packages/cat-rive-bridge` 內之 `TURN_REFERENCE_AMPLITUDES` 與 `EYELID_REFERENCE_OPENNESS` 屬預設參考值，不得作為驗收預期值；`SHINUAN-B2-01b` `.riv` 定案後，須另案將實際值回寫為上述常數供預覽與自繪端同步。
 
 [↑ 回到頂部](#top)
 
