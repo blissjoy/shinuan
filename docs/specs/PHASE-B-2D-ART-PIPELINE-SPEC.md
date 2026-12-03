@@ -273,8 +273,14 @@ Generate a 1024x1024 square 2D game modular character part: ONLY the isolated pl
    - **`linework`（純白底 `#FFFFFF`）：** 採 **Color-to-Alpha（白色轉透明）** 並反預乘還原暖深棕 `#3A281E` 筆觸——100% 保留色鉛筆半透明紙紋顆粒，遠優於魔術棒去背；去背後須清理極微弱背景雜訊（低於雜訊門檻之孤立極低 Alpha 殘點歸零，避免撐大 `contentBBox`）。
    - **`eye_socket` / `pupil_highlight`（純綠幕 `#00FF00`）：** 採 HSV 色度去綠幕＋去綠邊（Despill），100% 保住純白眼白與高光點。
    - *(若採 OpenAI Images API 且開啟 `background="transparent"` 產出原生透明 PNG，則跳過本步直接進入步驟 2。)*
-2. **步驟 2（灰階校準與遮罩轉 Alpha）：**
-   - 所有 `*_fur_base.png` 強制去飽和度（`Saturation = 0`），並將內部像素亮度線性映射校準至規格安全區間 **`L = 0.58 ~ 0.94`**（確保顯性純白與奶油貓絕不發灰變髒）。
-   - 所有黑底白紋 `mask_*.png` 直接以亮度轉為「純白 `#FFFFFF` ＋ Alpha 通道」透明 PNG。
+2. **步驟 2（灰階校準、線稿色準檢核與遮罩轉 Alpha — 2026-12-03 PO 裁決正式定案）：**
+   - **`fur_base` 亮度分佈校準（`TC-B1-02B` 正式上線門檻）：** 所有 `*_fur_base.png` 強制去飽和度（`Saturation = 0`），並採保留毛流與臉頰／下巴立體陰影之非線性／分段映射或 gamma 校準，維持既有前置不變量 **`min / max ∈ [0.58, 0.94]`**。針對純白（`#FAF6F0`、`coatPattern = 'solid'`）合成後之內部純毛底像素（`a_fur8 === 255 ∧ a_line8 === 0` 且距邊緣 ≥ 羽化寬度；`512` 與 `1024` 分開量測，每零件分母須 `>= 1,000`，不足一律判 `INCONCLUSIVE` 不得判 PASS），必須同時滿足以下 5 項指標（兼顧純白透亮與全花色不平塗）：
+     - 純白輸出 gamma-encoded sRGB `luma p50 >= 0.94`
+     - `L_fur p50 ∈ [0.86, 0.88]`
+     - `L_fur >= 0.88`（8-bit 判準 `L_fur8 >= 225`）面積比 `15%～35%`
+     - `L_fur p5 ∈ [0.62, 0.72]`
+     - `min / max ∈ [0.58, 0.94]`
+   - **`linework` 核心色準檢核：** 以目標暖深棕 `#3A281E` 為基準，定義 `ΔRGB = max(|R1 - R2|, |G1 - G2|, |B1 - B2|)`（8-bit 逐通道最大絕對差），驗證線稿墨色核心同時滿足：`ΔRGB` 中位數 `<= 10`、`p95 <= 25`、暖色序 `R >= G >= B` 比例 `>= 95%`。
+   - **花色遮罩轉 Alpha：** 所有黑底白紋 `mask_*.png` 直接以亮度轉為「純白 `#FFFFFF` ＋ Alpha 通道」透明 PNG。
 3. **步驟 3（雙件拆切、組件對齊並輸出 `manifest.json` 供 Rive 綁骨）：**
    - 凡採同畫布對稱產圖之雙件檔（`ear_pair__*`、`arm_pair__*`、`leg_pair__*`、`eye_socket__*`）於後製階段依中線切分為獨立左右透明 PNG（`ear_L`/`ear_R`、`arm_L`/`arm_R`、`leg_L`/`leg_R`、`eye_socket_L`/`eye_socket_R`，嚴格對齊 §1 命名規則）；5 款 `eyelid_expr` 鎖定 `eye_socket` 原生 `1.0x` 座標與雙眼中心、`mouth_expr` 4 款對齊 §1 `(512, 445)`，並於 `manifest.json` 記錄全數資產之 `contentBBox` 與 `targetAnchor`（映射契約見 [PHASE-B-RIVE-COMPOSITOR-CONTRACT.md](PHASE-B-RIVE-COMPOSITOR-CONTRACT.md) §2.1.1）。再將全部 12 組透明零件依 §4.3 鐵律 A（眼眶 Clipping Path）與鐵律 B（2.5D 球面視差轉身）匯入 **Rive** 完成綁骨並輸出單一 `.riv`，交由 Phase B 渲染層對接 `PetViewModel` 與 3 層動態預合成器。
