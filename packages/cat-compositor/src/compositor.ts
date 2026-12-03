@@ -1,0 +1,666 @@
+/**
+ * 3 層動態預合成器（SHINUAN-B1-02；PHASE-B-RIVE-COMPOSITOR-CONTRACT.md §1.1、§2.1～§2.3、§3.1）。
+ *
+ * 效能設計（與色彩無關之資料一律於預載時預先計算）：
+ * - 每個零件建立「著色計畫」：完全不受毛色影響之像素（毛底全透明或線稿完全不透明）
+ *   直接預先寫入模板；其餘像素記錄位移、灰階 `L`、SrcOver 權重與線稿貢獻量。
+ * - 合成時僅以 256 格 `Float32Array` 查表（`primaryRGB × shade`）與單一無配置熱迴圈處理活動像素，
+ *   數學上與 §2.2 逐像素非預乘公式等價（僅 `Float32` 捨入誤差，遠小於 `ΔRGB <= 1` 容忍值）。
+ */
+
+import type { PetAppearance } from '../../contracts/src/index';
+import { layerKey, type CatAssetPool, type CompositorResolution } from './asset-pool';
+import { canonicalJson } from './canonical-json';
+import {
+  BASELINE_VARIANTS,
+  COMPOSITOR_VERSION,
+  FIXED_VARIANTS,
+  IRIS_COLOR_TABLE,
+  L_REF,
+  PATTERN_APPLICABLE_PARTS,
+  PATTERN_DARK_FALLBACK_HEX,
+  PATTERN_MASK_LAYERS,
+  PATTERN_STRENGTH,
+  PATTERN_WHITE_HEX,
+  SLOT_NAMES,
+  STARRY_SCREEN_HEX,
+  TABBY_FALLBACK_FACTOR,
+  type FurPartId,
+  type SlotName,
+} from './constants';
+import {
+  buildCacheKeyPayload,
+  resolveVisualOptions,
+  type CompositorWarning,
+  type ExtendedVisualOptions,
+  type ResolvedVisualOptions,
+} from './options';
+import { createTransparentPixel, parseHex, type Rgb255, type RgbaImage } from './raster';
+import { sha256Utf8 } from './sha256';
+import { composeStaticWidgetSnapshot, type WidgetSnapshotLayout } from './widget-snapshot';
+
+// ---------------------------------------------------------------------------
+// 著色計畫（預載時建立，與色彩無關）
+// ---------------------------------------------------------------------------
+
+/** 單一零件之預計算著色計畫。 */
+export interface TintPlan {
+  readonly width: number;
+  readonly height: number;
+  /** 不受色彩影響像素之最終 RGBA；活動像素僅預填最終 Alpha。 */
+  readonly template: Uint8Array;
+  /** 活動像素（`a_base > 0 && a_overlay < 1`）之 RGBA 位移；前 `pureCount` 筆為無上層覆蓋（`a_overlay === 0`）像素。 */
+  readonly offsets: Uint32Array;
+  /** 無上層覆蓋之活動像素數（其輸出 RGB 恰為 `C_out`，權重恆為 1）。 */
+  readonly pureCount: number;
+  /** 活動像素灰階 `L`（8-bit，取 R 通道）。 */
+  readonly lum: Uint8Array;
+  /** 活動像素底層色權重 `a_base·(1 − a_overlay) / a_final`。 */
+  readonly weight: Float32Array;
+  /** 活動像素上層（線稿／瞳孔高光）貢獻 `C_overlay·a_overlay / a_final`（255 尺度）。 */
+  readonly overlayR: Float32Array;
+  readonly overlayG: Float32Array;
+  readonly overlayB: Float32Array;
+  /** 活動像素之遮罩 Alpha（8-bit），依遮罩圖層名稱索引。 */
+  readonly masks: ReadonlyMap<string, Uint8Array>;
+}
+
+/**
+ * 建立著色計畫。
+ * @param base 灰階底層（`fur_base`／虹膜 `base`／鼻頭與肉球 `base`）
+ * @param overlay 永不染色上層（`linework`／`pupil_highlight`），可為 `null`
+ * @param masks 遮罩圖層（僅讀 Alpha），僅於 `a_base > 0` 之像素取樣（嚴格裁切）
+ */
+export function buildTintPlan(
+  base: RgbaImage,
+  overlay: RgbaImage | null,
+  masks: ReadonlyMap<string, RgbaImage>,
+): TintPlan {
+  const { width, height } = base;
+  const n = width * height;
+  const b = base.data;
+  const l = overlay ? overlay.data : null;
+  if (overlay && (overlay.width !== width || overlay.height !== height)) {
+    throw new RangeError('cat-compositor：底層與上層尺寸不一致');
+  }
+  for (const [name, m] of masks) {
+    if (m.width !== width || m.height !== height) throw new RangeError(`cat-compositor：遮罩 ${name} 尺寸不一致`);
+  }
+
+  const template = new Uint8Array(n * 4);
+  let active = 0;
+  let pureCount = 0;
+  for (let p = 0; p < n; p++) {
+    const o = p * 4;
+    const fa = b[o + 3]!;
+    const la = l ? l[o + 3]! : 0;
+    if (fa === 0 || la === 255) {
+      if (l && la > 0) {
+        template[o] = l[o]!;
+        template[o + 1] = l[o + 1]!;
+        template[o + 2] = l[o + 2]!;
+        template[o + 3] = la;
+      }
+    } else {
+      active++;
+      if (la === 0) pureCount++;
+    }
+  }
+
+  const offsets = new Uint32Array(active);
+  const lum = new Uint8Array(active);
+  const weight = new Float32Array(active);
+  const overlayR = new Float32Array(active);
+  const overlayG = new Float32Array(active);
+  const overlayB = new Float32Array(active);
+  const maskArrays = new Map<string, Uint8Array>();
+  const maskEntries: Array<[Uint8Array, Uint8Array]> = [];
+  for (const [name, m] of masks) {
+    const arr = new Uint8Array(active);
+    maskArrays.set(name, arr);
+    maskEntries.push([arr, m.data]);
+  }
+
+  let pureIndex = 0;
+  let mixedIndex = pureCount;
+  for (let p = 0; p < n; p++) {
+    const o = p * 4;
+    const faByte = b[o + 3]!;
+    const laByte = l ? l[o + 3]! : 0;
+    if (faByte === 0 || laByte === 255) continue;
+    const j = laByte === 0 ? pureIndex++ : mixedIndex++;
+    const fa = faByte / 255;
+    const la = laByte / 255;
+    const aFinal = la + fa * (1 - la);
+    offsets[j] = o;
+    lum[j] = b[o]!;
+    weight[j] = (fa * (1 - la)) / aFinal;
+    if (l && laByte > 0) {
+      const k = la / aFinal;
+      overlayR[j] = l[o]! * k;
+      overlayG[j] = l[o + 1]! * k;
+      overlayB[j] = l[o + 2]! * k;
+    }
+    template[o + 3] = Math.round(aFinal * 255);
+    for (const [arr, md] of maskEntries) arr[j] = md[o + 3]!;
+  }
+
+  return { width, height, template, offsets, pureCount, lum, weight, overlayR, overlayG, overlayB, masks: maskArrays };
+}
+
+// ---------------------------------------------------------------------------
+// 色彩查表（每次合成建立；256 格 × 3 通道，255 尺度）
+// ---------------------------------------------------------------------------
+
+interface ColorLut {
+  readonly r: Float32Array;
+  readonly g: Float32Array;
+  readonly b: Float32Array;
+}
+
+/** `shade = clamp(L / 0.88, 0, 1)`，`L ∈ [0,1]` 由 8-bit 灰階換算。 */
+const SHADE_LUT: Float64Array = (() => {
+  const lut = new Float64Array(256);
+  for (let i = 0; i < 256; i++) lut[i] = Math.min(Math.max(i / 255 / L_REF, 0), 1);
+  return lut;
+})();
+
+/** `color × shade`（255 尺度）。 */
+function shadedLut(color: Rgb255, factor = 1): ColorLut {
+  const r = new Float32Array(256);
+  const g = new Float32Array(256);
+  const b = new Float32Array(256);
+  for (let i = 0; i < 256; i++) {
+    const s = SHADE_LUT[i]!;
+    r[i] = color.r * factor * s;
+    g[i] = color.g * factor * s;
+    b[i] = color.b * factor * s;
+  }
+  return { r, g, b };
+}
+
+/** `Screen(C, star) = 1 − (1 − C)(1 − star)`（255 尺度逐格）。 */
+function screenLut(base: ColorLut, star: Rgb255): ColorLut {
+  const r = new Float32Array(256);
+  const g = new Float32Array(256);
+  const b = new Float32Array(256);
+  for (let i = 0; i < 256; i++) {
+    r[i] = 255 - ((255 - base.r[i]!) * (255 - star.r)) / 255;
+    g[i] = 255 - ((255 - base.g[i]!) * (255 - star.g)) / 255;
+    b[i] = 255 - ((255 - base.b[i]!) * (255 - star.b)) / 255;
+  }
+  return { r, g, b };
+}
+
+// ---------------------------------------------------------------------------
+// 熱迴圈（無配置）
+// ---------------------------------------------------------------------------
+
+/** 四捨五入至 8-bit（輸入恆為非負有限值）。 */
+function roundLut(src: Float32Array): Uint8Array {
+  const out = new Uint8Array(256);
+  for (let i = 0; i < 256; i++) out[i] = Math.min(255, (src[i]! + 0.5) | 0);
+  return out;
+}
+
+function runSolid(plan: TintPlan, out: Uint8Array, base: ColorLut): void {
+  const { offsets, pureCount, lum, weight, overlayR, overlayG, overlayB } = plan;
+  const pr = base.r;
+  const pg = base.g;
+  const pb = base.b;
+  // 無線稿覆蓋：C_final = C_out，直接查 8-bit 表。
+  const qr = roundLut(pr);
+  const qg = roundLut(pg);
+  const qb = roundLut(pb);
+  for (let j = 0; j < pureCount; j++) {
+    const o = offsets[j]!;
+    const L = lum[j]!;
+    out[o] = qr[L]!;
+    out[o + 1] = qg[L]!;
+    out[o + 2] = qb[L]!;
+  }
+  for (let j = pureCount, n = offsets.length; j < n; j++) {
+    const o = offsets[j]!;
+    const L = lum[j]!;
+    const w = weight[j]!;
+    out[o] = (overlayR[j]! + pr[L]! * w + 0.5) | 0;
+    out[o + 1] = (overlayG[j]! + pg[L]! * w + 0.5) | 0;
+    out[o + 2] = (overlayB[j]! + pb[L]! * w + 0.5) | 0;
+  }
+}
+
+/** `C_out = lerp(base, second, a_mask × strength)`。 */
+function runLerp(
+  plan: TintPlan,
+  out: Uint8Array,
+  base: ColorLut,
+  second: ColorLut,
+  mask: Uint8Array,
+  strength: number,
+): void {
+  const { offsets, pureCount, lum, weight, overlayR, overlayG, overlayB } = plan;
+  const k = strength / 255;
+  const pr = base.r;
+  const pg = base.g;
+  const pb = base.b;
+  const sr = second.r;
+  const sg = second.g;
+  const sb = second.b;
+  for (let j = 0; j < pureCount; j++) {
+    const o = offsets[j]!;
+    const L = lum[j]!;
+    const t = mask[j]! * k;
+    const r0 = pr[L]!;
+    const g0 = pg[L]!;
+    const b0 = pb[L]!;
+    out[o] = (r0 + (sr[L]! - r0) * t + 0.5) | 0;
+    out[o + 1] = (g0 + (sg[L]! - g0) * t + 0.5) | 0;
+    out[o + 2] = (b0 + (sb[L]! - b0) * t + 0.5) | 0;
+  }
+  for (let j = pureCount, n = offsets.length; j < n; j++) {
+    const o = offsets[j]!;
+    const L = lum[j]!;
+    const w = weight[j]!;
+    const t = mask[j]! * k;
+    const r0 = pr[L]!;
+    const g0 = pg[L]!;
+    const b0 = pb[L]!;
+    out[o] = (overlayR[j]! + (r0 + (sr[L]! - r0) * t) * w + 0.5) | 0;
+    out[o + 1] = (overlayG[j]! + (g0 + (sg[L]! - g0) * t) * w + 0.5) | 0;
+    out[o + 2] = (overlayB[j]! + (b0 + (sb[L]! - b0) * t) * w + 0.5) | 0;
+  }
+}
+
+const ZERO_MASK_CACHE = new Map<number, Uint8Array>();
+function zeroMask(length: number): Uint8Array {
+  let m = ZERO_MASK_CACHE.get(length);
+  if (!m) {
+    m = new Uint8Array(length);
+    ZERO_MASK_CACHE.set(length, m);
+  }
+  return m;
+}
+
+/** 三花：`lerp(lerp(C_base_w, C_a, a_mask_a × k), C_b, a_mask_b × k)`。 */
+function runCalico(
+  plan: TintPlan,
+  out: Uint8Array,
+  white: ColorLut,
+  patchA: ColorLut,
+  patchB: ColorLut,
+  maskAIn: Uint8Array | null,
+  maskBIn: Uint8Array | null,
+  strength: number,
+): void {
+  const { offsets, lum, weight, overlayR, overlayG, overlayB } = plan;
+  const k = strength / 255;
+  const maskA = maskAIn ?? zeroMask(offsets.length);
+  const maskB = maskBIn ?? zeroMask(offsets.length);
+  const wr0 = white.r;
+  const wg0 = white.g;
+  const wb0 = white.b;
+  const ar = patchA.r;
+  const ag = patchA.g;
+  const ab = patchA.b;
+  const br = patchB.r;
+  const bg = patchB.g;
+  const bb = patchB.b;
+  for (let j = 0, n = offsets.length; j < n; j++) {
+    const o = offsets[j]!;
+    const L = lum[j]!;
+    const w = weight[j]!;
+    const ta = maskA[j]! * k;
+    const tb = maskB[j]! * k;
+    const wr = wr0[L]!;
+    const wg = wg0[L]!;
+    const wb = wb0[L]!;
+    const r1 = wr + (ar[L]! - wr) * ta;
+    const g1 = wg + (ag[L]! - wg) * ta;
+    const b1 = wb + (ab[L]! - wb) * ta;
+    out[o] = (overlayR[j]! + (r1 + (br[L]! - r1) * tb) * w + 0.5) | 0;
+    out[o + 1] = (overlayG[j]! + (g1 + (bg[L]! - g1) * tb) * w + 0.5) | 0;
+    out[o + 2] = (overlayB[j]! + (b1 + (bb[L]! - b1) * tb) * w + 0.5) | 0;
+  }
+}
+
+function finish(plan: TintPlan, out: Uint8Array): RgbaImage {
+  return { width: plan.width, height: plan.height, data: out };
+}
+
+// ---------------------------------------------------------------------------
+// 合成器
+// ---------------------------------------------------------------------------
+
+/** 預合成結果（全部 §3.1 動態槽位）。槽位緩衝區為快取共用之唯讀資料，消費端不得就地修改。 */
+export interface ComposedCatParts {
+  readonly cacheKey: string;
+  readonly compositorVersion: typeof COMPOSITOR_VERSION;
+  readonly resolution: CompositorResolution;
+  readonly resolved: ResolvedVisualOptions;
+  /** 實際使用之品種變體（未知變體已回退至測試貓基準）。 */
+  readonly variants: Readonly<{ head: string; ears: string; eyes: string; body: string; tail: string }>;
+  readonly slots: Readonly<Record<SlotName, RgbaImage>>;
+  readonly warnings: readonly CompositorWarning[];
+  /** 建立合成器時提供 `widgetSnapshotLayout` 才會同步輸出（§2.3 iOS Widget 靜態快照），否則為 `null`。 */
+  readonly widgetSnapshot: RgbaImage | null;
+}
+
+export interface CatCompositorStats {
+  /** 實際執行逐像素合成之次數（快取命中不增加）。 */
+  readonly composeCount: number;
+  readonly cacheHits: number;
+  readonly cacheSize: number;
+}
+
+export interface CreateCatCompositorOptions {
+  /** LRU 快取容量（預設 16；`0` 代表停用快取）。 */
+  readonly cacheCapacity?: number;
+  /** 警告記錄器（預設 `console.warn`）。 */
+  readonly onWarning?: (warning: CompositorWarning) => void;
+  /** 提供時於每次預合成同步輸出 iOS Widget 靜態組合快照。 */
+  readonly widgetSnapshotLayout?: WidgetSnapshotLayout;
+}
+
+export interface CatCompositor {
+  readonly resolution: CompositorResolution;
+  /** §1.1 輸入簽章：`composeCatParts(appearance, options?)`。 */
+  composeCatParts(appearance: PetAppearance, options?: ExtendedVisualOptions): ComposedCatParts;
+  computeCacheKey(appearance: PetAppearance, options?: ExtendedVisualOptions): string;
+  getStats(): CatCompositorStats;
+  clearCache(): void;
+}
+
+type VariantField = 'head' | 'ears' | 'eyes' | 'body' | 'tail';
+
+const FUR_REQUIRED = ['fur_base', 'linework'] as const;
+
+function defaultWarn(warning: CompositorWarning): void {
+  const c = (globalThis as { console?: { warn?: (...args: unknown[]) => void } }).console;
+  c?.warn?.(`[cat-compositor] ${warning.message}`);
+}
+
+/**
+ * 建立預合成器實例（預載資產池並預建全部著色計畫）。
+ * 資產池缺少測試貓基準變體之必要圖層時立即拋錯（於預載階段失敗，不延遲至合成）。
+ */
+export function createCatCompositor(pool: CatAssetPool, options: CreateCatCompositorOptions = {}): CatCompositor {
+  const cacheCapacity = options.cacheCapacity ?? 16;
+  const onWarning = options.onWarning ?? defaultWarn;
+  const layout = options.widgetSnapshotLayout ?? null;
+  const cache = new Map<string, ComposedCatParts>();
+  const plans = new Map<string, TintPlan>();
+  let composeCount = 0;
+  let cacheHits = 0;
+
+  const has = (part: string, variant: string, layer: string): boolean => pool.layers.has(layerKey(part, variant, layer));
+  const get = (part: string, variant: string, layer: string): RgbaImage => {
+    const img = pool.layers.get(layerKey(part, variant, layer));
+    if (!img) throw new Error(`cat-compositor：資產池缺少 ${layerKey(part, variant, layer)}`);
+    return img;
+  };
+  const hasAll = (part: string, variant: string, layers: readonly string[]): boolean =>
+    layers.every((layer) => has(part, variant, layer));
+
+  /** 帶毛零件計畫（含該零件所有可用花色遮罩）。 */
+  const furPlan = (part: FurPartId, variant: string): TintPlan => {
+    const key = `fur:${part}__${variant}`;
+    let plan = plans.get(key);
+    if (!plan) {
+      const masks = new Map<string, RgbaImage>();
+      for (const layers of Object.values(PATTERN_MASK_LAYERS)) {
+        for (const layer of layers) {
+          const img = pool.layers.get(layerKey(part, variant, layer));
+          if (img) masks.set(layer, img);
+        }
+      }
+      plan = buildTintPlan(get(part, variant, 'fur_base'), get(part, variant, 'linework'), masks);
+      plans.set(key, plan);
+    }
+    return plan;
+  };
+  const featurePlan = (part: 'eye_iris' | 'nose' | 'paw_pad'): TintPlan => {
+    const key = `feature:${part}`;
+    let plan = plans.get(key);
+    if (!plan) {
+      if (part === 'eye_iris') {
+        plan = buildTintPlan(get(part, FIXED_VARIANTS.iris, 'base'), get(part, FIXED_VARIANTS.iris, 'pupil_highlight'), new Map());
+      } else if (part === 'nose') {
+        plan = buildTintPlan(get(part, FIXED_VARIANTS.nose, 'base'), get(part, FIXED_VARIANTS.nose, 'linework'), new Map());
+      } else {
+        const masks = new Map<string, RgbaImage>();
+        const mottle = pool.layers.get(layerKey(part, FIXED_VARIANTS.pawPad, 'mottle_mask'));
+        if (mottle) masks.set('mottle_mask', mottle);
+        plan = buildTintPlan(get(part, FIXED_VARIANTS.pawPad, 'base'), null, masks);
+      }
+      plans.set(key, plan);
+    }
+    return plan;
+  };
+
+  // --- 預載驗證與預建計畫（測試貓基準變體） ---
+  const baselineFur: Array<[FurPartId, string]> = [
+    ['head', BASELINE_VARIANTS.head],
+    ['ear_L', BASELINE_VARIANTS.ears],
+    ['ear_R', BASELINE_VARIANTS.ears],
+    ['body_torso', BASELINE_VARIANTS.body],
+    ['arm_L', FIXED_VARIANTS.limb],
+    ['arm_R', FIXED_VARIANTS.limb],
+    ['leg_L', FIXED_VARIANTS.limb],
+    ['leg_R', FIXED_VARIANTS.limb],
+    ['tail', BASELINE_VARIANTS.tail],
+  ];
+  for (const [part, variant] of baselineFur) furPlan(part, variant);
+  if (hasAll('chest_ruff', FIXED_VARIANTS.chestRuff, FUR_REQUIRED)) furPlan('chest_ruff', FIXED_VARIANTS.chestRuff);
+  get('eye_socket_L', BASELINE_VARIANTS.eyes, 'linework');
+  get('eye_socket_R', BASELINE_VARIANTS.eyes, 'linework');
+  featurePlan('eye_iris');
+  featurePlan('nose');
+  featurePlan('paw_pad');
+
+  /** 解析品種變體：未產圖之變體記錄警告並確定性回退至測試貓基準（§2.1）。 */
+  const resolveVariant = (
+    field: VariantField,
+    requested: unknown,
+    probeParts: readonly string[],
+    requiredLayers: readonly string[],
+    warnings: CompositorWarning[],
+  ): string => {
+    const baseline = BASELINE_VARIANTS[field];
+    if (typeof requested === 'string' && probeParts.every((part) => hasAll(part, requested, requiredLayers))) {
+      return requested;
+    }
+    warnings.push({
+      code: 'variant_fallback',
+      field: `appearance.${field}`,
+      requested,
+      fallback: baseline,
+      message: `appearance.${field}=${JSON.stringify(requested)} 尚無母片，確定性回退至測試貓基準變體 ${baseline}`,
+    });
+    return baseline;
+  };
+
+  const computeKey = (appearance: PetAppearance, resolved: ResolvedVisualOptions): string =>
+    sha256Utf8(canonicalJson(buildCacheKeyPayload(appearance, resolved)));
+
+  const compose = (appearance: PetAppearance, resolved: ResolvedVisualOptions, cacheKey: string): ComposedCatParts => {
+    const warnings: CompositorWarning[] = [...resolved.warnings];
+    const variants = {
+      head: resolveVariant('head', appearance.head, ['head'], FUR_REQUIRED, warnings),
+      ears: resolveVariant('ears', appearance.ears, ['ear_L', 'ear_R'], FUR_REQUIRED, warnings),
+      eyes: resolveVariant('eyes', appearance.eyes, ['eye_socket_L', 'eye_socket_R'], ['linework'], warnings),
+      body: resolveVariant('body', appearance.body, ['body_torso'], FUR_REQUIRED, warnings),
+      tail: resolveVariant('tail', appearance.tail, ['tail'], FUR_REQUIRED, warnings),
+    };
+
+    // 色彩（直接採用 colorParams HEX，嚴禁再次疊加 lightnessDelta／saturationDelta；§1.1）。
+    const primary = parseHex(appearance.colorParams.primaryHex, 'colorParams.primaryHex');
+    const secondaryHex = appearance.colorParams.secondaryHex;
+    const secondary = secondaryHex == null ? null : parseHex(secondaryHex, 'colorParams.secondaryHex');
+    const nose = parseHex(resolved.noseColor.hex, 'noseColor.hex');
+    const noseSecondary =
+      resolved.noseColor.secondaryHex == null ? null : parseHex(resolved.noseColor.secondaryHex, 'noseColor.secondaryHex');
+    const paw = parseHex(resolved.pawPadColor.hex, 'pawPadColor.hex');
+    const pawSecondary =
+      resolved.pawPadColor.secondaryHex == null ? null : parseHex(resolved.pawPadColor.secondaryHex, 'pawPadColor.secondaryHex');
+    const [irisLeftHex, irisRightHex] = IRIS_COLOR_TABLE[resolved.pupilColor];
+
+    const pattern = resolved.coatPattern;
+    const primaryLut = shadedLut(primary);
+    let secondLut: ColorLut | null = null;
+    let calicoLuts: { white: ColorLut; a: ColorLut; b: ColorLut } | null = null;
+    switch (pattern) {
+      case 'solid':
+        break;
+      case 'colorpoint':
+        secondLut = secondary ? shadedLut(secondary) : primaryLut;
+        break;
+      case 'tabby_mackerel':
+        secondLut = secondary ? shadedLut(secondary) : shadedLut(primary, TABBY_FALLBACK_FACTOR);
+        break;
+      case 'bicolor_tuxedo':
+        secondLut = shadedLut(parseHex(PATTERN_WHITE_HEX, 'PATTERN_WHITE_HEX'));
+        break;
+      case 'calico':
+        calicoLuts = {
+          white: shadedLut(parseHex(PATTERN_WHITE_HEX, 'PATTERN_WHITE_HEX')),
+          a: primaryLut,
+          b: shadedLut(secondary ?? parseHex(PATTERN_DARK_FALLBACK_HEX, 'PATTERN_DARK_FALLBACK_HEX')),
+        };
+        break;
+      case 'tortoiseshell':
+        secondLut = shadedLut(secondary ?? parseHex(PATTERN_DARK_FALLBACK_HEX, 'PATTERN_DARK_FALLBACK_HEX'));
+        break;
+      case 'starry_rare':
+        secondLut = screenLut(primaryLut, parseHex(STARRY_SCREEN_HEX, 'STARRY_SCREEN_HEX'));
+        break;
+    }
+    const applicable = PATTERN_APPLICABLE_PARTS[pattern];
+    const maskLayers = PATTERN_MASK_LAYERS[pattern];
+
+    const composeFur = (part: FurPartId, variant: string): RgbaImage => {
+      const plan = furPlan(part, variant);
+      const out = plan.template.slice();
+      if (!applicable.includes(part)) {
+        runSolid(plan, out, primaryLut);
+      } else if (calicoLuts) {
+        const maskA = plan.masks.get(maskLayers[0]!) ?? null;
+        const maskB = plan.masks.get(maskLayers[1]!) ?? null;
+        if (!maskA && !maskB) runSolid(plan, out, primaryLut); // 無專屬遮罩：安全略過 Layer 2
+        else runCalico(plan, out, calicoLuts.white, calicoLuts.a, calicoLuts.b, maskA, maskB, PATTERN_STRENGTH.calico);
+      } else {
+        const mask = plan.masks.get(maskLayers[0]!);
+        if (!mask || !secondLut || pattern === 'solid') runSolid(plan, out, primaryLut);
+        else runLerp(plan, out, primaryLut, secondLut, mask, PATTERN_STRENGTH[pattern]);
+      }
+      return finish(plan, out);
+    };
+
+    const composeIris = (hex: string): RgbaImage => {
+      const plan = featurePlan('eye_iris');
+      const out = plan.template.slice();
+      runSolid(plan, out, shadedLut(parseHex(hex, 'iris')));
+      return finish(plan, out);
+    };
+
+    const composeNose = (): RgbaImage => {
+      // 鼻頭無專屬花斑遮罩資產時，secondaryHex 安全略過（§2.2 B；比照 Layer 2 缺遮罩規則）。
+      const plan = featurePlan('nose');
+      const out = plan.template.slice();
+      const mask = plan.masks.get('mottle_mask');
+      if (noseSecondary && mask) runLerp(plan, out, shadedLut(nose), shadedLut(noseSecondary), mask, 1);
+      else runSolid(plan, out, shadedLut(nose));
+      return finish(plan, out);
+    };
+
+    const pawLut = shadedLut(paw);
+    const pawSecondLut = pawSecondary ? shadedLut(pawSecondary) : null;
+    const composePaw = (): RgbaImage => {
+      const plan = featurePlan('paw_pad');
+      const out = plan.template.slice();
+      const mask = plan.masks.get('mottle_mask');
+      if (pawSecondLut && mask) runLerp(plan, out, pawLut, pawSecondLut, mask, 1);
+      else runSolid(plan, out, pawLut);
+      return finish(plan, out);
+    };
+
+    const copyLayer = (img: RgbaImage): RgbaImage => ({ width: img.width, height: img.height, data: img.data.slice() });
+
+    const chestRuff =
+      resolved.coatLength === 'long' && hasAll('chest_ruff', FIXED_VARIANTS.chestRuff, FUR_REQUIRED)
+        ? composeFur('chest_ruff', FIXED_VARIANTS.chestRuff)
+        : createTransparentPixel();
+
+    // 左右肉球共用同一母片與色彩，結果相同：合成一次後複製獨立緩衝區。
+    const pawPad = composePaw();
+
+    const slots: Record<SlotName, RgbaImage> = {
+      slot_head: composeFur('head', variants.head),
+      slot_ear_L: composeFur('ear_L', variants.ears),
+      slot_ear_R: composeFur('ear_R', variants.ears),
+      slot_eye_socket_L: copyLayer(get('eye_socket_L', variants.eyes, 'linework')),
+      slot_eye_socket_R: copyLayer(get('eye_socket_R', variants.eyes, 'linework')),
+      slot_eye_iris_L: composeIris(irisLeftHex),
+      slot_eye_iris_R: composeIris(irisRightHex),
+      slot_nose: composeNose(),
+      slot_body_torso: composeFur('body_torso', variants.body),
+      slot_chest_ruff: chestRuff,
+      slot_arm_L: composeFur('arm_L', FIXED_VARIANTS.limb),
+      slot_arm_R: composeFur('arm_R', FIXED_VARIANTS.limb),
+      slot_paw_pad_L: pawPad,
+      slot_paw_pad_R: { width: pawPad.width, height: pawPad.height, data: pawPad.data.slice() },
+      slot_leg_L: composeFur('leg_L', FIXED_VARIANTS.limb),
+      slot_leg_R: composeFur('leg_R', FIXED_VARIANTS.limb),
+      slot_tail: composeFur('tail', variants.tail),
+    };
+    // 防呆：槽位集合必須與 §3.1 鎖定清單完全一致。
+    if (Object.keys(slots).length !== SLOT_NAMES.length) throw new Error('cat-compositor：槽位數量與 §3.1 不符');
+
+    for (const w of warnings) onWarning(w);
+
+    const frozenSlots = Object.freeze(slots);
+    return Object.freeze({
+      cacheKey,
+      compositorVersion: COMPOSITOR_VERSION,
+      resolution: pool.resolution,
+      resolved,
+      variants: Object.freeze(variants),
+      slots: frozenSlots,
+      warnings: Object.freeze(warnings),
+      widgetSnapshot: layout ? composeStaticWidgetSnapshot(frozenSlots, layout) : null,
+    });
+  };
+
+  return {
+    resolution: pool.resolution,
+    composeCatParts(appearance: PetAppearance, visualOptions?: ExtendedVisualOptions): ComposedCatParts {
+      const resolved = resolveVisualOptions(appearance, visualOptions);
+      const cacheKey = computeKey(appearance, resolved);
+      const hit = cache.get(cacheKey);
+      if (hit) {
+        cacheHits++;
+        cache.delete(cacheKey);
+        cache.set(cacheKey, hit);
+        return hit;
+      }
+      const result = compose(appearance, resolved, cacheKey);
+      composeCount++;
+      if (cacheCapacity > 0) {
+        cache.set(cacheKey, result);
+        while (cache.size > cacheCapacity) {
+          const oldest = cache.keys().next().value as string;
+          cache.delete(oldest);
+        }
+      }
+      return result;
+    },
+    computeCacheKey(appearance: PetAppearance, visualOptions?: ExtendedVisualOptions): string {
+      return computeKey(appearance, resolveVisualOptions(appearance, visualOptions));
+    },
+    getStats(): CatCompositorStats {
+      return { composeCount, cacheHits, cacheSize: cache.size };
+    },
+    clearCache(): void {
+      cache.clear();
+    },
+  };
+}

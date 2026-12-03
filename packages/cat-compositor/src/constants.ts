@@ -1,0 +1,136 @@
+/**
+ * 預合成器固定常量（PHASE-B-RIVE-COMPOSITOR-CONTRACT.md §1.1、§2.1、§2.2、§3.1）。
+ * 本檔數值為規格原文鎖定值，不得自行調整。
+ */
+
+import type { CoatPatternTrait, PigmentedFeatureColor, PupilColorTrait } from '../../contracts/src/index';
+
+/** 快取鍵版本（§2.3）。 */
+export const COMPOSITOR_VERSION = 'v1' as const;
+
+/** 標準高光基準常數 `L_REF`（§2.2 A）。 */
+export const L_REF = 0.88;
+
+/** 永不染色線稿暖深棕（§2.2 A 步驟 4）。 */
+export const LINE_COLOR_HEX = '#3A281E';
+/** 賓士白／三花白底（§2.2 A 步驟 3）。 */
+export const PATTERN_WHITE_HEX = '#FAF6F0';
+/** 三花／玳瑁缺省互補深色（§2.2 A 步驟 3）。 */
+export const PATTERN_DARK_FALLBACK_HEX = '#2E2E2E';
+/** 星空微光 Screen 色（§2.2 A 步驟 3）。 */
+export const STARRY_SCREEN_HEX = '#FFF7DC';
+/** 虎斑無次要色時之主色衰減係數（§2.2 A 步驟 3）。 */
+export const TABBY_FALLBACK_FACTOR = 0.72;
+
+/** Layer 2 遮罩強度係數（§2.2 A 步驟 3）。 */
+export const PATTERN_STRENGTH = Object.freeze({
+  colorpoint: 0.85,
+  tabby_mackerel: 0.78,
+  bicolor_tuxedo: 0.95,
+  calico: 0.92,
+  tortoiseshell: 0.88,
+  starry_rare: 0.85,
+} as const);
+
+/** 虹膜查表（§2.2 B 第 1 點）：[左眼, 右眼]。 */
+export const IRIS_COLOR_TABLE: Readonly<Record<PupilColorTrait, readonly [string, string]>> = Object.freeze({
+  amber: Object.freeze(['#D89438', '#D89438'] as const),
+  emerald: Object.freeze(['#6EA86B', '#6EA86B'] as const),
+  sapphire: Object.freeze(['#5C95C9', '#5C95C9'] as const),
+  copper: Object.freeze(['#B86B32', '#B86B32'] as const),
+  heterochromia_blue_gold: Object.freeze(['#5C95C9', '#D89438'] as const),
+});
+
+/** 未知虹膜值之確定性回退。 */
+export const FALLBACK_PUPIL_COLOR: PupilColorTrait = 'amber';
+/** 未知花色值之確定性回退。 */
+export const FALLBACK_COAT_PATTERN: CoatPatternTrait = 'solid';
+
+/** 鼻頭預設（§1.1 向下相容回退）。 */
+export const DEFAULT_NOSE_PINK: Readonly<Required<PigmentedFeatureColor>> = Object.freeze({
+  id: 'default_pink',
+  hex: '#D98E88',
+  secondaryHex: null,
+});
+export const DEFAULT_NOSE_SEAL: Readonly<Required<PigmentedFeatureColor>> = Object.freeze({
+  id: 'default_seal',
+  hex: '#4A3728',
+  secondaryHex: null,
+});
+
+/** Rive `ShinuanCatRoot` 動態替換 Image Asset 槽位（§3.1，全小寫蛇形嚴格鎖定）。 */
+export const SLOT_NAMES = Object.freeze([
+  'slot_head',
+  'slot_ear_L',
+  'slot_ear_R',
+  'slot_eye_socket_L',
+  'slot_eye_socket_R',
+  'slot_eye_iris_L',
+  'slot_eye_iris_R',
+  'slot_nose',
+  'slot_body_torso',
+  'slot_chest_ruff',
+  'slot_arm_L',
+  'slot_arm_R',
+  'slot_paw_pad_L',
+  'slot_paw_pad_R',
+  'slot_leg_L',
+  'slot_leg_R',
+  'slot_tail',
+] as const);
+export type SlotName = (typeof SLOT_NAMES)[number];
+
+/** 帶毛零件（§2.2 A）。 */
+export const FUR_PART_IDS = Object.freeze([
+  'head',
+  'ear_L',
+  'ear_R',
+  'body_torso',
+  'chest_ruff',
+  'arm_L',
+  'arm_R',
+  'leg_L',
+  'leg_R',
+  'tail',
+] as const);
+export type FurPartId = (typeof FUR_PART_IDS)[number];
+
+/** Layer 2 各花色適用零件（§2.2 A 步驟 3 表格「適用零件」欄）。 */
+export const PATTERN_APPLICABLE_PARTS: Readonly<Record<CoatPatternTrait, readonly FurPartId[]>> = Object.freeze({
+  solid: Object.freeze([] as FurPartId[]),
+  colorpoint: Object.freeze(['head', 'ear_L', 'ear_R', 'arm_L', 'arm_R', 'leg_L', 'leg_R', 'tail'] as FurPartId[]),
+  tabby_mackerel: Object.freeze(['head', 'body_torso', 'arm_L', 'arm_R', 'leg_L', 'leg_R', 'tail'] as FurPartId[]),
+  bicolor_tuxedo: Object.freeze(['head', 'body_torso', 'arm_L', 'arm_R', 'leg_L', 'leg_R'] as FurPartId[]),
+  calico: Object.freeze(['head', 'body_torso', 'ear_L', 'ear_R', 'tail'] as FurPartId[]),
+  tortoiseshell: Object.freeze(['head', 'body_torso', 'ear_L', 'ear_R', 'tail'] as FurPartId[]),
+  starry_rare: Object.freeze(['head', 'body_torso', 'tail'] as FurPartId[]),
+});
+
+/** 各花色使用之遮罩圖層名稱（§2.2 A 步驟 3；`calico` 依序為 patch_a、patch_b）。 */
+export const PATTERN_MASK_LAYERS: Readonly<Record<CoatPatternTrait, readonly string[]>> = Object.freeze({
+  solid: Object.freeze([] as string[]),
+  colorpoint: Object.freeze(['mask_colorpoint']),
+  tabby_mackerel: Object.freeze(['mask_tabby_mackerel']),
+  bicolor_tuxedo: Object.freeze(['mask_bicolor_tuxedo']),
+  calico: Object.freeze(['mask_calico_patch_a', 'mask_calico_patch_b']),
+  tortoiseshell: Object.freeze(['mask_calico_patch_b']),
+  starry_rare: Object.freeze(['mask_starry_rare']),
+});
+
+/** Phase B 測試貓基準變體（§2.1 未知變體安全回退目標）。 */
+export const BASELINE_VARIANTS = Object.freeze({
+  head: 'flat_face',
+  ears: 'small_round',
+  eyes: 'big_round',
+  body: 'chubby',
+  tail: 'short_bobtail',
+} as const);
+
+/** 固定變體零件（§2.1 表格）。 */
+export const FIXED_VARIANTS = Object.freeze({
+  limb: 'standard',
+  iris: 'standard',
+  nose: 'standard',
+  pawPad: 'standard',
+  chestRuff: 'fluffy',
+} as const);
