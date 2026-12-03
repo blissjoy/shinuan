@@ -5,19 +5,26 @@
 //           docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md §1、§4.1、§4.3。
 // Rive CLI 解析順序：RIVE_CLI_PATH → PATH → %USERPROFILE%\.rive\bin\rive.exe；找不到即判定失敗（不略過）。
 
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   OFFICIAL_RIV,
   REPO_ROOT,
   RIV_MAGIC,
   RML_PROJECT_DIR,
+  RiveLaunchError,
+  buildSpawnPlan,
   checkRivFile,
+  isWindowsBatchScript,
   parseVerifySummary,
+  quoteCmdArg,
   resolveRiveCli,
   riveInspect,
   riveVerify,
+  runRive,
 } from '../../scripts/rive-build.mjs';
 
 // ---------------------------------------------------------------------------
@@ -752,5 +759,83 @@ describe('AC-5｜CoreMotion 6 支 P0-B、TailTrack 8 態、LocalPhysics 0..4 與
       const pos = kids.filter((c) => c.type.endsWith('State') || c.type.startsWith('BlendState')).map((c) => `${String(c.x)},${String(c.y)}`);
       expect(new Set(pos).size, String(l.name)).toBe(pos.length);
     }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// B-01｜PR #106 R1 Review：Windows PATH 命中 rive.cmd／rive.bat 時之 CLI 啟動相容性
+// ---------------------------------------------------------------------------
+
+describe('B-01｜Windows .cmd／.bat Rive CLI 啟動策略（解析與執行一致）', () => {
+  it('buildSpawnPlan（純函式，跨平台）：win32 .cmd／.bat 交由 ComSpec /d /s /c 並安全引用含空白參數', () => {
+    const env = { ComSpec: 'C:\\Windows\\System32\\cmd.exe' };
+    const plan = buildSpawnPlan('C:\\Program Files\\rive\\rive.cmd', ['inspect', 'D:\\a b\\proj', '--screenshot=D:\\x y\\o.png'], { platform: 'win32', env });
+    expect(plan.command).toBe('C:\\Windows\\System32\\cmd.exe');
+    expect(plan.verbatim).toBe(true);
+    expect(plan.args).toEqual(['/d', '/s', '/c', '""C:\\Program Files\\rive\\rive.cmd" "inspect" "D:\\a b\\proj" "--screenshot=D:\\x y\\o.png""']);
+    expect(buildSpawnPlan('C:\\t\\RIVE.BAT', [], { platform: 'win32', env }).verbatim).toBe(true);
+  });
+
+  it('buildSpawnPlan：.exe 與非 win32 平台一律直接啟動（不經 shell）', () => {
+    expect(buildSpawnPlan('C:\\Users\\x\\.rive\\bin\\rive.exe', ['a b'], { platform: 'win32' })).toEqual({
+      command: 'C:\\Users\\x\\.rive\\bin\\rive.exe',
+      args: ['a b'],
+      verbatim: false,
+    });
+    expect(buildSpawnPlan('/usr/local/bin/rive.cmd', ['x'], { platform: 'linux' })).toEqual({ command: '/usr/local/bin/rive.cmd', args: ['x'], verbatim: false });
+    expect(isWindowsBatchScript('rive.cmd', 'win32')).toBe(true);
+    expect(isWindowsBatchScript('rive.exe', 'win32')).toBe(false);
+    expect(isWindowsBatchScript('rive.cmd', 'darwin')).toBe(false);
+  });
+
+  it('quoteCmdArg：拒絕含雙引號、百分號、換行或 NUL 之無法安全引用參數', () => {
+    expect(quoteCmdArg('D:\\a b\\c')).toBe('"D:\\a b\\c"');
+    for (const bad of ['a"b', '%PATH%', 'a\nb', 'a\rb', `a${String.fromCharCode(0)}b`]) expect(() => quoteCmdArg(bad)).toThrow(/無法安全引用/);
+    expect(() => buildSpawnPlan('x.cmd', ['a"b'], { platform: 'win32', env: {} })).toThrow(/無法安全引用/);
+  });
+
+  describe.skipIf(process.platform !== 'win32')('Windows 專用實測（PATH 僅有 rive.cmd）', () => {
+    const RIVE_CMD_BODY = ['@echo off', ':loop', 'if "%~1"=="" goto end', 'echo ARG[%~1]', 'shift', 'goto loop', ':end', 'exit /b 3', ''].join('\r\n');
+    const rive = join(REPO_ROOT, 'scripts', 'rive-build.mjs');
+    let dir = '';
+    beforeAll(() => {
+      dir = mkdtempSync(join(tmpdir(), 'rive cmd shim '));
+      writeFileSync(join(dir, 'rive.cmd'), RIVE_CMD_BODY, 'latin1');
+      writeFileSync(join(dir, 'broken.exe'), 'not an executable', 'latin1');
+    });
+    afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+    it('resolveRiveCli：PATH 僅含 rive.cmd 時解析成功', () => {
+      expect(resolveRiveCli({ PATH: dir, USERPROFILE: join(dir, 'no-profile') })).toBe(join(dir, 'rive.cmd'));
+    });
+
+    it('runRive：實際啟動 PATH 解析出之 rive.cmd，含空白參數原樣傳入且退出碼忠實回傳（3）', () => {
+      const found = resolveRiveCli({ PATH: dir, USERPROFILE: join(dir, 'no-profile') });
+      expect(found).toBeTruthy();
+      const r = runRive(found as string, ['inspect', 'D:\\a b\\proj', '--screenshot=D:\\x y\\o.png']);
+      expect(r.status).toBe(3);
+      expect(r.stdout).toContain('ARG[inspect]');
+      expect(r.stdout).toContain('ARG[D:\\a b\\proj]');
+      expect(r.stdout).toContain('ARG[--screenshot=D:\\x y\\o.png]');
+    });
+
+    it('runRive：無法啟動（非可執行 .exe）拋出可讀之 RiveLaunchError', () => {
+      expect(() => runRive(join(dir, 'broken.exe'), ['--verify'])).toThrow(RiveLaunchError);
+      expect(() => runRive(join(dir, 'broken.exe'), ['--verify'])).toThrow(/無法啟動 Rive CLI/);
+    });
+
+    it('rive-build verify：PATH 僅含 rive.cmd 時經 cmd.exe 啟動，CLI 回傳 3 → 退出碼 1（非啟動錯誤）', () => {
+      const r = spawnSync(process.execPath, [rive, 'verify'], { cwd: REPO_ROOT, encoding: 'utf8', env: { ...process.env, PATH: dir, RIVE_CLI_PATH: '' } });
+      expect(r.status).toBe(1);
+      expect(r.stdout).toContain(`Rive CLI：${join(dir, 'rive.cmd')}`);
+      expect(r.stderr).not.toContain('無法啟動 Rive CLI');
+      expect(r.stderr).toContain('rive --verify 未通過（exit 3');
+    });
+
+    it('rive-build verify：CLI 無法啟動時輸出可讀錯誤並以退出碼 2 結束', () => {
+      const r = spawnSync(process.execPath, [rive, 'verify'], { cwd: REPO_ROOT, encoding: 'utf8', env: { ...process.env, RIVE_CLI_PATH: join(dir, 'broken.exe') } });
+      expect(r.status).toBe(2);
+      expect(r.stderr).toContain('無法啟動 Rive CLI');
+    });
   });
 });

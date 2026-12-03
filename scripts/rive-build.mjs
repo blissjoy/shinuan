@@ -13,7 +13,8 @@
 // Rive CLI 解析順序：環境變數 RIVE_CLI_PATH → PATH 中之 rive → Windows 預設 %USERPROFILE%\.rive\bin\rive.exe。
 // 建置產物、referenced sidecar PNG 與日誌一律落於 test-results/_tmp/rive-build/（既有 .gitignore 已忽略），
 // 僅正式 .riv 由 build 指令複製至 assets/rive/shinuan_cat_core.riv。
-// 全部通過退出碼 0；驗證失敗 1；參數或環境錯誤 2。
+// Windows PATH 命中 rive.cmd／rive.bat 時改由 %ComSpec% /d /s /c 啟動（安全引用參數）；CLI 無法啟動回報可讀訊息並以退出碼 2 結束。
+// 全部通過退出碼 0；驗證失敗 1；參數或環境錯誤（含 CLI 無法啟動）2。
 
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
@@ -53,15 +54,76 @@ export function resolveRiveCli(env = process.env) {
   return existsSync(fallback) ? fallback : null;
 }
 
+/** Rive CLI 無法啟動（找不到、非可執行檔、cmd.exe 啟動失敗等）；與「CLI 已執行但回傳非 0」區分。 */
+export class RiveLaunchError extends Error {
+  /**
+   * @param {string} cli
+   * @param {string} reason
+   */
+  constructor(cli, reason) {
+    super(`無法啟動 Rive CLI（${cli}）：${reason}`);
+    this.name = 'RiveLaunchError';
+    this.cli = cli;
+  }
+}
+
 /**
- * 執行 Rive CLI（不經 shell）。
+ * Windows 命令列腳本（.cmd／.bat）無法由 `spawn` 直接執行，須交給 cmd.exe。
+ * @param {string} cli
+ * @param {string} [platform]
+ */
+export function isWindowsBatchScript(cli, platform = process.platform) {
+  return platform === 'win32' && /\.(cmd|bat)$/i.test(cli);
+}
+
+/**
+ * 以雙引號包覆 cmd.exe 參數。含雙引號、百分號（環境變數展開）或換行者無法在 cmd.exe 安全引用，一律拒絕。
+ * @param {string} arg
+ */
+export function quoteCmdArg(arg) {
+  if (/["%\r\n]/.test(arg) || arg.includes(String.fromCharCode(0))) throw new Error(`參數含 cmd.exe 無法安全引用之字元（雙引號、百分號、換行或 NUL）：${JSON.stringify(arg)}`);
+  return `"${arg}"`;
+}
+
+/**
+ * 決定實際 spawn 之命令、參數與選項：一般執行檔直接啟動；Windows .cmd／.bat 以
+ * `%ComSpec% /d /s /c "<已引用命令列>"` 啟動（verbatim 參數，由 quoteCmdArg 安全引用）。
+ * @param {string} cli
+ * @param {string[]} args
+ * @param {{ platform?: string, env?: NodeJS.ProcessEnv }} [opts]
+ * @returns {{ command: string, args: string[], verbatim: boolean }}
+ */
+export function buildSpawnPlan(cli, args, opts = {}) {
+  const platform = opts.platform ?? process.platform;
+  const env = opts.env ?? process.env;
+  if (!isWindowsBatchScript(cli, platform)) return { command: cli, args, verbatim: false };
+  const commandLine = [cli, ...args].map(quoteCmdArg).join(' ');
+  return { command: env.ComSpec ?? env.COMSPEC ?? 'cmd.exe', args: ['/d', '/s', '/c', `"${commandLine}"`], verbatim: true };
+}
+
+/**
+ * 執行 Rive CLI（不經 shell；Windows .cmd／.bat 例外，見 buildSpawnPlan）。
+ * 啟動失敗拋出 RiveLaunchError；CLI 已執行者回傳其 status（可能非 0）。
  * @param {string} cli
  * @param {string[]} args
  * @returns {{ status: number | null, stdout: string, stderr: string }}
  */
 export function runRive(cli, args) {
-  const r = spawnSync(cli, args, { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, windowsHide: true });
-  if (r.error) throw r.error;
+  let plan;
+  try {
+    plan = buildSpawnPlan(cli, args);
+  } catch (e) {
+    throw new RiveLaunchError(cli, /** @type {Error} */ (e).message);
+  }
+  const r = spawnSync(plan.command, plan.args, {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
+    windowsHide: true,
+    windowsVerbatimArguments: plan.verbatim,
+  });
+  if (r.error) throw new RiveLaunchError(cli, /** @type {NodeJS.ErrnoException} */ (r.error).code ? `${/** @type {NodeJS.ErrnoException} */ (r.error).code}（${r.error.message}）` : r.error.message);
+  if (r.status === null) throw new RiveLaunchError(cli, `程序被訊號終止（${r.signal ?? 'unknown'}）`);
   return { status: r.status, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
 }
 
@@ -255,10 +317,18 @@ export function main(argv) {
     return 2;
   }
   console.log(`Rive CLI：${cli}`);
-  if (opts.command === 'verify') return cmdVerify(cli);
-  if (opts.command === 'inspect') return cmdInspect(cli);
-  if (opts.command === 'build') return cmdBuild(cli);
-  return cmdScreenshot(cli, opts);
+  try {
+    if (opts.command === 'verify') return cmdVerify(cli);
+    if (opts.command === 'inspect') return cmdInspect(cli);
+    if (opts.command === 'build') return cmdBuild(cli);
+    return cmdScreenshot(cli, opts);
+  } catch (e) {
+    if (e instanceof RiveLaunchError) {
+      console.error(`✗ ${e.message}`);
+      return 2;
+    }
+    throw e;
+  }
 }
 
 function isDirectRun() {
