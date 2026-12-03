@@ -20,7 +20,10 @@
     "art:verify": "node scripts/art-pipeline/cli.mjs verify",
     "art:preview": "node scripts/art-pipeline/cli.mjs preview",
     "compositor:preview": "tsx packages/cat-compositor/src/preview-cli.ts",
-    "rive:pack": "tsx packages/cat-rive-bridge/src/rive-pack-cli.ts"
+    "rive:pack": "tsx packages/cat-rive-bridge/src/rive-pack-cli.ts",
+    "rive:verify": "node scripts/rive-build.mjs verify",
+    "rive:build": "node scripts/rive-build.mjs build",
+    "rive:screenshot": "node scripts/rive-build.mjs screenshot"
   },
   "devDependencies": {
     "@types/node": "^26.6.10",
