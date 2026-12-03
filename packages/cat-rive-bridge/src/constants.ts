@@ -283,19 +283,19 @@ export const TURN_REFERENCE_AMPLITUDES = Object.freeze({
   torsoForeshorten: 0.04,
   headForeshorten: 0.06,
   /** 五官前向視差位移（px，`|turnDir| = 1`）；鼻嘴 > 眼眶。 */
-  eyeOffsetPx: 14,
-  noseMouthOffsetPx: 20,
+  eyeOffsetPx: 16,
+  noseMouthOffsetPx: 24,
   /** 雙耳反向視差位移（px）與微幅旋傾（度）。 */
   earOffsetPx: 8,
   earTiltDeg: 4,
   /** 尾巴錨點身後繞移半徑（px）。 */
-  tailOrbitPx: 120,
+  tailOrbitPx: 60,
 } as const);
 
 /** 鐵律 A 各眼皮表情之眼裂開合比例參考值（非規格鎖定；`sleep_closed` 必為全閉 `0`）。 */
 export const EYELID_REFERENCE_OPENNESS: Readonly<Record<EyelidExprVariant, number>> = Object.freeze({
   neutral: 1,
-  happy_squint: 0.35,
+  happy_squint: 0,
   sleep_closed: 0,
   angry_brow: 0.7,
   sad_droopy: 0.6,

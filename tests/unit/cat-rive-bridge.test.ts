@@ -42,6 +42,7 @@ import {
   EYELID_EXPR_INDEX_MAP,
   EYELID_EXPR_VARIANTS,
   EYELID_LINE_COLOR_HEX,
+  EYELID_REFERENCE_OPENNESS,
   LOCAL_MOTION_INDEX_MAP,
   MOUTH_EXPR_INDEX_MAP,
   MOUTH_EXPR_VARIANTS,
@@ -1337,5 +1338,66 @@ describe('AC-5 Rive 匯入計畫（真實 assets/cats/exotic_flat_face/manifest.
       expect(repoTopSnapshot()).toEqual(topBefore);
       expect(bridgeSnapshot()).toEqual(bridgeBefore);
     }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// SHINUAN-B2-01c D4-P3 實測常數回寫保護
+// ---------------------------------------------------------------------------
+
+describe('SHINUAN-B2-01c D4-P3 實測視差與眼皮開合常數', () => {
+  const rml = readFileSync(join(REPO_ROOT, 'assets', 'rive', 'shinuan-cat-rml', 'scene.rml'), 'utf8');
+  const m = /D4-P3 實測值[^{]*(\{.*\})\s*-->/.exec(rml);
+  const measured = JSON.parse(m![1]!) as {
+    TURN: Record<string, number>;
+    EYELID_OPEN: Record<string, number>;
+  };
+
+  it('TURN_REFERENCE_AMPLITUDES 精確回寫定案值', () => {
+    expect({ ...TURN_REFERENCE_AMPLITUDES }).toEqual({
+      rootForeshorten: 0,
+      pelvisForeshorten: 0.03,
+      torsoForeshorten: 0.04,
+      headForeshorten: 0.06,
+      eyeOffsetPx: 16,
+      noseMouthOffsetPx: 24,
+      earOffsetPx: 8,
+      earTiltDeg: 4,
+      tailOrbitPx: 60,
+    });
+    expect(TURN_REFERENCE_AMPLITUDES.noseMouthOffsetPx).toBeGreaterThan(TURN_REFERENCE_AMPLITUDES.eyeOffsetPx);
+    expect(TURN_REFERENCE_AMPLITUDES.tailOrbitPx).toBeLessThan(RIVE_ARTBOARD_SIZE.width / 2);
+  });
+
+  it('EYELID_REFERENCE_OPENNESS 精確回寫定案值（happy_squint = 0、sleep_closed = 0）', () => {
+    expect({ ...EYELID_REFERENCE_OPENNESS }).toEqual({
+      neutral: 1,
+      happy_squint: 0,
+      sleep_closed: 0,
+      angry_brow: 0.7,
+      sad_droopy: 0.6,
+    });
+    expect(computeEyelidClipState(EYELID_EXPR_INDEX_MAP.happy_squint, 0).left.clipScaleY).toBe(0);
+    expect(computeEyelidClipState(EYELID_EXPR_INDEX_MAP.sleep_closed, 0).left.clipScaleY).toBe(0);
+  });
+
+  it('與 assets/rive/shinuan-cat-rml/scene.rml 實測值一致', () => {
+    expect(TURN_REFERENCE_AMPLITUDES.eyeOffsetPx).toBe(measured.TURN.eyeOffsetPx);
+    expect(TURN_REFERENCE_AMPLITUDES.noseMouthOffsetPx).toBe(measured.TURN.eyeOffsetPx! + measured.TURN.noseMouthExtraPx!);
+    expect(TURN_REFERENCE_AMPLITUDES.earOffsetPx).toBe(measured.TURN.earOffsetPx);
+    expect(TURN_REFERENCE_AMPLITUDES.tailOrbitPx).toBe(measured.TURN.tailOrbitPx);
+    expect({ ...EYELID_REFERENCE_OPENNESS }).toEqual(measured.EYELID_OPEN);
+  });
+
+  it('新幅度下位移於 turnDir = ±1 之端點值與邊界成立', () => {
+    const p = computeTurn25DParallax(1);
+    const n = computeTurn25DParallax(-1);
+    expect(p.eyeOffsetX).toBe(16);
+    expect(p.noseMouthOffsetX).toBe(24);
+    expect(n.eyeOffsetX).toBe(-16);
+    expect(p.tailAnchorX).toBeCloseTo(STAGE_ANCHORS.tail_root.x - 60, 9);
+    expect(p.tailAnchorX).toBeGreaterThan(0);
+    expect(Math.sign(p.earOffsetX)).toBe(-1);
+    expect(Math.sign(n.earOffsetX)).toBe(1);
   });
 });
