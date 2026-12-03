@@ -1578,8 +1578,8 @@
     {
       "id": "leg_L__standard__fur_base",
       "file": "leg_L__standard__fur_base.png",
-      "sha256": "c732391b7a1a517ab6fce7b4ebf21d2cb72d21ef888919f0b7ce2a231987c22f",
-      "bytes": 332524,
+      "sha256": "9fc085c13c9a0213139ec554df71391827fecd50605851da71f7a50591949366",
+      "bytes": 144350,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -1589,9 +1589,9 @@
       "layer": "fur_base",
       "contentBBox": {
         "x": 68,
-        "y": 197,
-        "width": 360,
-        "height": 743
+        "y": 346,
+        "width": 205,
+        "height": 558
       },
       "targetAnchor": {
         "name": "pelvis",
@@ -1624,7 +1624,7 @@
       "stats": {
         "width": 1024,
         "height": 1024,
-        "nonTransparentPixels": 201654,
+        "nonTransparentPixels": 66852,
         "cornerAlpha": [
           0,
           0,
@@ -1640,8 +1640,8 @@
     {
       "id": "leg_R__standard__fur_base",
       "file": "leg_R__standard__fur_base.png",
-      "sha256": "08e4977c298324c62dd8bd11f5547a5290e97f130758f5694335d6564f969cab",
-      "bytes": 339142,
+      "sha256": "12d28131ccc85fa516bccc6e5835a1b73fd617f257ae42d7aeef5fd99457dea6",
+      "bytes": 146809,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -1650,10 +1650,10 @@
       "variant": "standard",
       "layer": "fur_base",
       "contentBBox": {
-        "x": 596,
-        "y": 197,
-        "width": 360,
-        "height": 743
+        "x": 749,
+        "y": 346,
+        "width": 207,
+        "height": 558
       },
       "targetAnchor": {
         "name": "pelvis",
@@ -1686,7 +1686,7 @@
       "stats": {
         "width": 1024,
         "height": 1024,
-        "nonTransparentPixels": 201626,
+        "nonTransparentPixels": 67373,
         "cornerAlpha": [
           0,
           0,
@@ -2513,8 +2513,8 @@
     {
       "id": "leg_L__standard__linework",
       "file": "leg_L__standard__linework.png",
-      "sha256": "66e558166c6fb9657aca6cc33eaecb1476282c53af4e33f6d4a86695718ebed5",
-      "bytes": 128906,
+      "sha256": "a04b5af3cb292284771e0059891f26ad523a2ecbce140f64f3a4fe22ca088cea",
+      "bytes": 71671,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -2524,9 +2524,9 @@
       "layer": "linework",
       "contentBBox": {
         "x": 65,
-        "y": 208,
-        "width": 366,
-        "height": 736
+        "y": 361,
+        "width": 209,
+        "height": 545
       },
       "targetAnchor": {
         "name": "pelvis",
@@ -2559,7 +2559,7 @@
       "stats": {
         "width": 1024,
         "height": 1024,
-        "nonTransparentPixels": 32640,
+        "nonTransparentPixels": 17666,
         "cornerAlpha": [
           0,
           0,
@@ -2575,8 +2575,8 @@
     {
       "id": "leg_R__standard__linework",
       "file": "leg_R__standard__linework.png",
-      "sha256": "f714490d4bb80afffc2bb1a0bf5b8ff314fb6dada198ba59d968f65f71fdfb59",
-      "bytes": 127321,
+      "sha256": "4c4eba94d371084275b1ecb80ceeccda81a8f34a8ffc4d416a3a3964e3859393",
+      "bytes": 71693,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -2585,10 +2585,10 @@
       "variant": "standard",
       "layer": "linework",
       "contentBBox": {
-        "x": 592,
-        "y": 208,
-        "width": 368,
-        "height": 736
+        "x": 748,
+        "y": 361,
+        "width": 212,
+        "height": 545
       },
       "targetAnchor": {
         "name": "pelvis",
@@ -2621,7 +2621,7 @@
       "stats": {
         "width": 1024,
         "height": 1024,
-        "nonTransparentPixels": 32190,
+        "nonTransparentPixels": 17725,
         "cornerAlpha": [
           0,
           0,
