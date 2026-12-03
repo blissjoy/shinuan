@@ -6,6 +6,7 @@
  * - 預設資產目錄：`assets/cats/exotic_flat_face`。
  * - 輸出目錄位於本 Repo 內時拒絕寫入（避免產物進入追蹤目錄），退出碼 2；
  *   判定以 canonical 實體路徑為準（解析 symlink／junction 與 `..`），Repo 外連結指向 Repo 內亦拒絕。
+ * - 輸出路徑無法安全解析（循環連結、連結鏈超過 `MAX_LINK_DEPTH` 等）時拒絕寫入，退出碼 3（fail-closed，不建立任何目錄）。
  * - 計畫不完整（`complete === false`）時退出碼 1。
  */
 
@@ -37,7 +38,7 @@ function lstatOrNull(p: string): Stats | null {
 }
 
 /** 連結解析深度上限（防循環連結）。 */
-const MAX_LINK_DEPTH = 40;
+export const MAX_LINK_DEPTH = 40;
 
 /**
  * 取得路徑之 canonical 實體路徑（B-01 symlink 繞過防護）。
@@ -97,8 +98,18 @@ export function runRivePackCli(argv: readonly string[]): number {
   const plan = buildRiveImportPlanFromDirectory(assetDir, label);
   console.log(summarizePlan(plan));
   if (outDir !== undefined) {
-    const canonicalOutDir = canonicalizePath(outDir);
-    if (isInsideRepo(canonicalOutDir)) {
+    let canonicalOutDir: string;
+    let inside: boolean;
+    try {
+      canonicalOutDir = canonicalizePath(outDir);
+      inside = isInsideRepo(canonicalOutDir);
+    } catch (e) {
+      // 無法取得 canonical 實體路徑即無法證明位於 Repo 外：一律拒絕寫入（fail-closed）。
+      const code = (e as NodeJS.ErrnoException | null)?.code ?? String(e);
+      console.error(`拒絕寫入無法安全解析之輸出路徑：${resolve(outDir)}（${code}；可能為循環連結或連結鏈超過 ${MAX_LINK_DEPTH} 層）`);
+      return 3;
+    }
+    if (inside) {
       console.error(
         `拒絕寫入 Repo 內目錄：${resolve(outDir)}（實體路徑 ${canonicalOutDir}；請指定 Repo 外之交接目錄）`,
       );

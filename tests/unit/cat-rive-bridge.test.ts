@@ -2,7 +2,20 @@
 // 規格依據：docs/specs/PHASE-B-RIVE-COMPOSITOR-CONTRACT.md §1.2、§2.1.1、§3.1、§3.2、§4、§5；
 // docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md §1、§4.1、§4.3。
 
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, unlinkSync, type Stats } from 'node:fs';
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  readlinkSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  unlinkSync,
+  type Stats,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -74,7 +87,12 @@ import {
   readCatManifest,
   serializeRiveImportPlan,
 } from '../../packages/cat-rive-bridge/src/node';
-import { canonicalizePath, isInsideRepo, runRivePackCli } from '../../packages/cat-rive-bridge/src/rive-pack-cli';
+import {
+  MAX_LINK_DEPTH,
+  canonicalizePath,
+  isInsideRepo,
+  runRivePackCli,
+} from '../../packages/cat-rive-bridge/src/rive-pack-cli';
 
 const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const BRIDGE_SRC = join(REPO_ROOT, 'packages', 'cat-rive-bridge', 'src');
@@ -146,6 +164,32 @@ function lstatOrNull(p: string): Stats | null {
     return lstatSync(p);
   } catch {
     return null;
+  }
+}
+
+/**
+ * B-01 R3：建立目錄連結（允許懸空目標）。優先 'dir' symlink；Windows 未開啟開發人員模式時
+ * 'dir' 需系統管理員權限（EPERM），改用真實 Windows junction（不需特權、可指向尚不存在之目標）。
+ * 兩者皆失敗時直接拋錯使測試失敗（不得 skip、不得假通過）。
+ */
+function makeDirLink(target: string, link: string): 'dir' | 'junction' {
+  const errors: string[] = [];
+  for (const type of ['dir', 'junction'] as const) {
+    try {
+      symlinkSync(target, link, type);
+      return type;
+    } catch (e) {
+      errors.push(`${type}: ${(e as NodeJS.ErrnoException).code ?? String(e)}`);
+    }
+  }
+  throw new Error(`無法建立 symlink／junction（B-01 R3 測試禁止 skip）：${errors.join('; ')}`);
+}
+
+/** 只移除連結本身（不跟隨、不刪除目標），並確認已移除。 */
+function unlinkLinks(links: readonly string[]): void {
+  for (const l of links) {
+    if (lstatOrNull(l)?.isSymbolicLink()) unlinkSync(l);
+    expect(lstatOrNull(l)).toBeNull();
   }
 }
 
@@ -1087,6 +1131,211 @@ describe('AC-5 Rive 匯入計畫（真實 assets/cats/exotic_flat_face/manifest.
       expect(existsSync(join(target, 'src', 'index.ts'))).toBe(true);
       expect(existsSync(planFileInTarget)).toBe(false);
       expect(existsSync(subInTarget)).toBe(false);
+    }
+  });
+
+  // -------------------------------------------------------------------------
+  // B-01 R3：懸空連結與連結解析深度上限（ChatGPT R2 #issuecomment-7370860533）
+  // Repo 內懸空目標僅為「路徑字串」，測試全程不在 Repo 內建立任何檔案或目錄；
+  // 連結一律建立於系統暫存目錄，測試結束後只移除連結本身並清除暫存目錄。
+  // -------------------------------------------------------------------------
+
+  /** Repo 內尚不存在之懸空目標（頂層目錄名唯一，便於斷言未被建立）。 */
+  const DANGLING_IN_REPO_TOP = '__b01_r3_dangling_target__';
+  const danglingInRepo = join(REPO_ROOT, DANGLING_IN_REPO_TOP, 'missing-out');
+  const repoTopSnapshot = (): string[] => readdirSync(REPO_ROOT).sort();
+  const bridgeSnapshot = (): string[] => readdirSync(join(REPO_ROOT, 'packages', 'cat-rive-bridge')).sort();
+
+  it('B-01 R3 情境 1：懸空連結指向 Repo 內尚不存在目標（連結本身與其下不存在子路徑）→ canonical 落於 Repo 內、CLI 退出碼 2 拒寫、Repo 零寫入', () => {
+    expect(existsSync(join(REPO_ROOT, DANGLING_IN_REPO_TOP))).toBe(false);
+    const topBefore = repoTopSnapshot();
+    const bridgeBefore = bridgeSnapshot();
+    const base = mkdtempSync(join(tmpdir(), 'shinuan-rive-pack-b01r3-in-'));
+    const link = join(base, 'dangling-into-repo');
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    const err = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      const linkType = makeDirLink(danglingInRepo, link);
+      expect(['dir', 'junction']).toContain(linkType);
+      // 連結存在（lstat）但為懸空（目標不存在）
+      expect(lstatSync(link).isSymbolicLink()).toBe(true);
+      expect(existsSync(link)).toBe(false);
+      expect(resolve(readlinkSync(link))).toBe(resolve(danglingInRepo));
+      // 詞法上位於 Repo 外
+      const lexicalRel = relative(REPO_ROOT, link);
+      expect(lexicalRel.startsWith('..') || isAbsolute(lexicalRel)).toBe(true);
+
+      const expectedCanonical = join(canonicalizePath(REPO_ROOT), DANGLING_IN_REPO_TOP, 'missing-out');
+      // (a) 連結本身
+      expect(canonicalizePath(link)).toBe(expectedCanonical);
+      expect(isInsideRepo(link)).toBe(true);
+      err.mockClear();
+      expect(runRivePackCli(['--', link])).toBe(2);
+      expect(err).toHaveBeenCalledTimes(1);
+      expect(String(err.mock.calls[0]?.[0])).toContain('拒絕寫入 Repo 內目錄');
+      expect(existsSync(join(REPO_ROOT, DANGLING_IN_REPO_TOP))).toBe(false);
+
+      // (b) 連結下尚不存在之子路徑
+      const sub = join(link, 'sub', 'deeper');
+      expect(canonicalizePath(sub)).toBe(join(expectedCanonical, 'sub', 'deeper'));
+      expect(isInsideRepo(sub)).toBe(true);
+      err.mockClear();
+      expect(runRivePackCli([sub])).toBe(2);
+      expect(err).toHaveBeenCalledTimes(1);
+      expect(String(err.mock.calls[0]?.[0])).toContain('拒絕寫入 Repo 內目錄');
+      expect(existsSync(join(REPO_ROOT, DANGLING_IN_REPO_TOP))).toBe(false);
+
+      // 連結仍為懸空（CLI 未建立目標）；全程無「已寫入」
+      expect(existsSync(link)).toBe(false);
+      expect(log.mock.calls.some((c) => String(c[0]).startsWith('已寫入'))).toBe(false);
+    } finally {
+      log.mockRestore();
+      err.mockRestore();
+      unlinkLinks([link]);
+      rmSync(base, { recursive: true, force: true });
+      expect(existsSync(base)).toBe(false);
+      expect(existsSync(join(REPO_ROOT, DANGLING_IN_REPO_TOP))).toBe(false);
+      expect(repoTopSnapshot()).toEqual(topBefore);
+      expect(bridgeSnapshot()).toEqual(bridgeBefore);
+    }
+  });
+
+  it('B-01 R3 情境 2：懸空連結指向 Repo 外尚不存在目標 → canonical 為 Repo 外實體路徑、CLI 退出碼 0 安全寫入該目標、Repo 零寫入', () => {
+    const topBefore = repoTopSnapshot();
+    const bridgeBefore = bridgeSnapshot();
+    const base = mkdtempSync(join(tmpdir(), 'shinuan-rive-pack-b01r3-out-'));
+    const realBase = realpathSync.native(base);
+    const outTarget = join(base, 'outside-target', 'missing-out');
+    const outTargetSub = join(base, 'outside-target-2', 'missing-out');
+    const link = join(base, 'dangling-outside');
+    const linkSub = join(base, 'dangling-outside-2');
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    const err = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      makeDirLink(outTarget, link);
+      makeDirLink(outTargetSub, linkSub);
+      for (const l of [link, linkSub]) {
+        expect(lstatSync(l).isSymbolicLink()).toBe(true);
+        expect(existsSync(l)).toBe(false);
+      }
+      expect(existsSync(join(base, 'outside-target'))).toBe(false);
+      expect(existsSync(join(base, 'outside-target-2'))).toBe(false);
+
+      // (a) 連結本身：canonical = 暫存區實體路徑 + 尚不存在之目標段
+      const expected = join(realBase, 'outside-target', 'missing-out');
+      expect(canonicalizePath(link)).toBe(expected);
+      expect(isInsideRepo(link)).toBe(false);
+      err.mockClear();
+      expect(runRivePackCli(['--', link])).toBe(0);
+      expect(err).not.toHaveBeenCalled();
+      // 寫入已驗證之 canonical 目標；內容與計畫序列化逐位元組相同；連結因目標建立而不再懸空
+      expect(readFileSync(join(outTarget, RIVE_IMPORT_PLAN_FILE_NAME), 'utf8')).toBe(serializeRiveImportPlan(plan));
+      expect(existsSync(link)).toBe(true);
+      expect(readFileSync(join(link, RIVE_IMPORT_PLAN_FILE_NAME), 'utf8')).toBe(serializeRiveImportPlan(plan));
+      expect(log.mock.calls.some((c) => String(c[0]) === `已寫入：${join(expected, RIVE_IMPORT_PLAN_FILE_NAME)}`)).toBe(
+        true,
+      );
+
+      // (b) 另一懸空連結下尚不存在之子路徑
+      const sub = join(linkSub, 'a', 'b');
+      const expectedSub = join(realBase, 'outside-target-2', 'missing-out', 'a', 'b');
+      expect(canonicalizePath(sub)).toBe(expectedSub);
+      expect(isInsideRepo(sub)).toBe(false);
+      err.mockClear();
+      expect(runRivePackCli([sub])).toBe(0);
+      expect(err).not.toHaveBeenCalled();
+      expect(readFileSync(join(outTargetSub, 'a', 'b', RIVE_IMPORT_PLAN_FILE_NAME), 'utf8')).toBe(
+        serializeRiveImportPlan(plan),
+      );
+    } finally {
+      log.mockRestore();
+      err.mockRestore();
+      unlinkLinks([link, linkSub]);
+      rmSync(base, { recursive: true, force: true });
+      expect(existsSync(base)).toBe(false);
+      expect(repoTopSnapshot()).toEqual(topBefore);
+      expect(bridgeSnapshot()).toEqual(bridgeBefore);
+    }
+  });
+
+  it(`B-01 R3 情境 3：懸空連結鏈超過 MAX_LINK_DEPTH（${MAX_LINK_DEPTH}）與循環連結（A → B → A）→ 解析安全終止、CLI 退出碼 3 拒寫、零寫入`, () => {
+    expect(MAX_LINK_DEPTH).toBe(40);
+    expect(existsSync(join(REPO_ROOT, DANGLING_IN_REPO_TOP))).toBe(false);
+    const topBefore = repoTopSnapshot();
+    const bridgeBefore = bridgeSnapshot();
+    const base = mkdtempSync(join(tmpdir(), 'shinuan-rive-pack-b01r3-depth-'));
+    const links: string[] = [];
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    const err = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const expectRefusedUnresolvable = (p: string): void => {
+      err.mockClear();
+      expect(runRivePackCli(['--', p])).toBe(3);
+      expect(err).toHaveBeenCalledTimes(1);
+      expect(String(err.mock.calls[0]?.[0])).toContain('拒絕寫入無法安全解析之輸出路徑');
+    };
+    try {
+      // (a) 懸空連結鏈：chain[i] → chain[i+1]，末端 → Repo 內尚不存在目標；共 MAX_LINK_DEPTH + 1 層
+      const chainLen = MAX_LINK_DEPTH + 1;
+      const chain = Array.from({ length: chainLen }, (_, i) => join(base, `chain-${String(i).padStart(2, '0')}`));
+      for (let i = chainLen - 1; i >= 0; i--) {
+        makeDirLink(i === chainLen - 1 ? danglingInRepo : chain[i + 1]!, chain[i]!);
+        links.push(chain[i]!);
+      }
+      for (const l of chain) {
+        expect(lstatSync(l).isSymbolicLink()).toBe(true);
+        expect(existsSync(l)).toBe(false);
+      }
+      // 邊界對照：恰 MAX_LINK_DEPTH 層（自 chain[1] 起）仍可解析並落於 Repo 內 → 退出碼 2
+      const expectedInRepo = join(canonicalizePath(REPO_ROOT), DANGLING_IN_REPO_TOP, 'missing-out');
+      expect(canonicalizePath(chain[1]!)).toBe(expectedInRepo);
+      err.mockClear();
+      expect(runRivePackCli([chain[1]!])).toBe(2);
+      expect(String(err.mock.calls[0]?.[0])).toContain('拒絕寫入 Repo 內目錄');
+      // 超過上限（MAX_LINK_DEPTH + 1 層）：解析明確拋錯終止（不無窮遞迴），CLI 以退出碼 3 拒寫
+      expect(() => canonicalizePath(chain[0]!)).toThrow();
+      expect(() => isInsideRepo(chain[0]!)).toThrow();
+      expectRefusedUnresolvable(chain[0]!);
+      expectRefusedUnresolvable(join(chain[0]!, 'sub', 'deeper'));
+      expect(existsSync(join(REPO_ROOT, DANGLING_IN_REPO_TOP))).toBe(false);
+
+      // (b) 超深鏈末端指向 Repo 外尚不存在目標亦 fail-closed：拒寫且不建立該目標
+      const outsideTarget = join(base, 'outside-never-created');
+      const outChain = Array.from({ length: chainLen }, (_, i) => join(base, `ochain-${String(i).padStart(2, '0')}`));
+      for (let i = chainLen - 1; i >= 0; i--) {
+        makeDirLink(i === chainLen - 1 ? outsideTarget : outChain[i + 1]!, outChain[i]!);
+        links.push(outChain[i]!);
+      }
+      expect(() => canonicalizePath(outChain[0]!)).toThrow();
+      expectRefusedUnresolvable(outChain[0]!);
+      expect(existsSync(outsideTarget)).toBe(false);
+
+      // (c) 循環連結 A → B → A
+      const a = join(base, 'cycle-A');
+      const b = join(base, 'cycle-B');
+      makeDirLink(b, a);
+      makeDirLink(a, b);
+      links.push(a, b);
+      expect(resolve(readlinkSync(a))).toBe(resolve(b));
+      expect(resolve(readlinkSync(b))).toBe(resolve(a));
+      expect(() => canonicalizePath(a)).toThrow();
+      expect(() => canonicalizePath(join(b, 'x'))).toThrow();
+      expectRefusedUnresolvable(a);
+      expectRefusedUnresolvable(join(a, 'sub', 'deeper'));
+      expectRefusedUnresolvable(b);
+
+      // 暫存區內除測試建立之連結外未新增任何項目；全程無「已寫入」
+      const expectedEntries = links.map((l) => relative(base, l)).sort();
+      expect(readdirSync(base).sort()).toEqual(expectedEntries);
+      expect(log.mock.calls.some((c) => String(c[0]).startsWith('已寫入'))).toBe(false);
+    } finally {
+      log.mockRestore();
+      err.mockRestore();
+      unlinkLinks(links);
+      rmSync(base, { recursive: true, force: true });
+      expect(existsSync(base)).toBe(false);
+      expect(existsSync(join(REPO_ROOT, DANGLING_IN_REPO_TOP))).toBe(false);
+      expect(repoTopSnapshot()).toEqual(topBefore);
+      expect(bridgeSnapshot()).toEqual(bridgeBefore);
     }
   });
 });
