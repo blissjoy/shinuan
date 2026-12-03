@@ -168,16 +168,22 @@ export interface ExpressionIndices {
 }
 
 /**
- * Track 3 眼皮／嘴型推導（§3.2「由渲染層依 coreAnimIndex + isSleeping + isHealthCritical 決定」）。
+ * Track 3 眼皮／嘴型推導（§3.2，2026-12-03 Q2 定案：眼皮／嘴型**分軌獨立優先序**，各自由高至低取首次命中）。
  *
- * 邊界優先序（由高至低，依派工包列示順序）：
- * 1. 睡眠：`isSleeping` 或 `coreAnimIndex === 3 (sleep)` → 眼皮 `2 sleep_closed`、嘴 `0 smile`。
- * 2. 健康危急：`isHealthCritical` → 眼皮 `4 sad_droopy`、嘴 `1 blep_tongue`（壓過 eat／pet）。
- * 3. `coreAnimIndex === 4 (eat)` → 眼皮 `0 neutral`、嘴 `2 eat_open`。
- * 4. `coreAnimIndex === 5 (pet)` → 眼皮 `1 happy_squint`、嘴 `0 smile`。
- * 5. 其他（含 Phase C 回退後之 `0 idle`）→ 眼皮 `0 neutral`、嘴 `0 smile`。
+ * 眼皮 `eyelidExprIndex`：
+ * 1. `isSleeping` 或 `coreAnimIndex === 3 (sleep)` → `2 (sleep_closed)`
+ * 2. `isHealthCritical` → `4 (sad_droopy)`
+ * 3. `coreAnimIndex === 5 (pet)` → `1 (happy_squint)`
+ * 4. 其他 → `0 (neutral)`
  *
- * `coreAnimIndex` 應為已消毒值；未消毒值仍會先經 `sanitizeCoreAnimIndex`。
+ * 嘴型 `mouthExprIndex`：
+ * 1. `isSleeping` 或 `coreAnimIndex === 3 (sleep)` → `0 (smile)`
+ * 2. `coreAnimIndex === 4 (eat)` → `2 (eat_open)`（危急進食呈現「委屈眼＋張嘴吃」）
+ * 3. `isHealthCritical` → `1 (blep_tongue)`
+ * 4. 其他 → `0 (smile)`
+ *
+ * `3=angry_brow`／`3=grumpy_frown` 留待 Phase C，Phase B 不產生。
+ * `coreAnimIndex` 應為已消毒值；未消毒值仍會先經 `sanitizeCoreAnimIndex`（Phase C／非法值視同 `0 idle`）。
  */
 export function deriveExpressionIndices(
   coreAnimIndex: number,
@@ -185,19 +191,26 @@ export function deriveExpressionIndices(
   isHealthCritical: boolean,
 ): ExpressionIndices {
   const core = sanitizeCoreAnimIndex(coreAnimIndex).index;
-  if (isSleeping === true || core === CORE_SLEEP) {
-    return { eyelidExprIndex: EYELID_EXPR_INDEX_MAP.sleep_closed, mouthExprIndex: MOUTH_EXPR_INDEX_MAP.smile };
-  }
-  if (isHealthCritical === true) {
-    return { eyelidExprIndex: EYELID_EXPR_INDEX_MAP.sad_droopy, mouthExprIndex: MOUTH_EXPR_INDEX_MAP.blep_tongue };
-  }
-  if (core === CORE_EAT) {
-    return { eyelidExprIndex: EYELID_EXPR_INDEX_MAP.neutral, mouthExprIndex: MOUTH_EXPR_INDEX_MAP.eat_open };
-  }
-  if (core === CORE_PET) {
-    return { eyelidExprIndex: EYELID_EXPR_INDEX_MAP.happy_squint, mouthExprIndex: MOUTH_EXPR_INDEX_MAP.smile };
-  }
-  return { eyelidExprIndex: EYELID_EXPR_INDEX_MAP.neutral, mouthExprIndex: MOUTH_EXPR_INDEX_MAP.smile };
+  const sleeping = isSleeping === true || core === CORE_SLEEP;
+  const critical = isHealthCritical === true;
+  return {
+    eyelidExprIndex: deriveEyelidExprIndex(core, sleeping, critical),
+    mouthExprIndex: deriveMouthExprIndex(core, sleeping, critical),
+  };
+}
+
+function deriveEyelidExprIndex(core: number, sleeping: boolean, critical: boolean): number {
+  if (sleeping) return EYELID_EXPR_INDEX_MAP.sleep_closed;
+  if (critical) return EYELID_EXPR_INDEX_MAP.sad_droopy;
+  if (core === CORE_PET) return EYELID_EXPR_INDEX_MAP.happy_squint;
+  return EYELID_EXPR_INDEX_MAP.neutral;
+}
+
+function deriveMouthExprIndex(core: number, sleeping: boolean, critical: boolean): number {
+  if (sleeping) return MOUTH_EXPR_INDEX_MAP.smile;
+  if (core === CORE_EAT) return MOUTH_EXPR_INDEX_MAP.eat_open;
+  if (critical) return MOUTH_EXPR_INDEX_MAP.blep_tongue;
+  return MOUTH_EXPR_INDEX_MAP.smile;
 }
 
 // ---------------------------------------------------------------------------

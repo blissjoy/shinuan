@@ -106,9 +106,15 @@ export function computeEyelidClipState(
 // 鐵律 B — 2.5D 球面視差轉身
 // ---------------------------------------------------------------------------
 
+/** `turnDir` 有效正負號：`-1` 朝左、`+1` 朝右；`0` 表示尚未離開過正面（無非零歷史）。 */
+export type TurnEffectiveSign = -1 | 0 | 1;
+
 export interface Turn25DOptions {
-  /** 上一影格之 `turnDir`；提供且本次跨越／抵達中線時施加微蹲。 */
-  readonly previousTurnDir?: number;
+  /**
+   * 上一影格之**有效正負號**（§4 第 2 點 P2 定案）。未提供或 `0` 表示無非零歷史，本影格不觸發微蹲。
+   * 連續掃描請使用 `sweepTurn25DParallax` 或將上一筆輸出之 `effectiveSign` 串接傳入。
+   */
+  readonly previousEffectiveSign?: TurnEffectiveSign;
   /** 指定虹膜色以驗證異色瞳槽位顏色（預設 `amber`）。 */
   readonly pupilColor?: PupilColorTrait;
 }
@@ -116,13 +122,22 @@ export interface Turn25DOptions {
 export interface Turn25DParallax {
   /** 已 clamp 之 `turnDir`。 */
   readonly turnDir: number;
-  readonly crossesMidline: boolean;
-  /** 跨中線微蹲（未跨中線時為 `1`）。 */
-  readonly squashScaleX: number;
-  readonly squashScaleY: number;
-  /** 各主骨骼水平縮放，恆 `>= 0.90` 且 `> 0`（嚴禁 `+1 → 0 → -1` 翻面）。 */
+  /** 本影格有效正負號（`turnDir = 0` 時沿用上一個非零正負號）。 */
+  readonly effectiveSign: TurnEffectiveSign;
+  /**
+   * 跨中線微蹲**觸發事件**：有效正負號由 `-1`／`+1` 改變為另一側時為 `true`（每次越線恰一次）；
+   * 抵達或停留 `0` 皆不觸發。微蹲為以時間計之單次回彈動畫，由 Rive `CatMainSM` 內部播放，
+   * 本模型不以單影格 scale 呈現；期間再觸發從頭重播、不疊加。
+   */
+  readonly squashTriggered: boolean;
+  /** 規格鎖定之微蹲峰值目標（恆為 `1.07 / 0.94`，`.riv` 不得偏離）。 */
+  readonly squashPeakScaleX: typeof TURN_SQUASH_SCALE_X;
+  readonly squashPeakScaleY: typeof TURN_SQUASH_SCALE_Y;
+  /** 各主骨骼水平縮放（不含微蹲），恆 `>= 0.90` 且 `> 0`（嚴禁 `+1 → 0 → -1` 翻面）。 */
   readonly rootScaleX: number;
   readonly rootScaleY: number;
+  /** `root` 於微蹲峰值疊乘後之水平縮放（`rootScaleX × 1.07`，恆 `>= 0.90`）。 */
+  readonly rootSquashPeakScaleX: number;
   readonly pelvisScaleX: number;
   readonly torsoScaleX: number;
   readonly headScaleX: number;
@@ -149,11 +164,25 @@ export interface Turn25DParallax {
   readonly rightIrisHex: string;
 }
 
-function crossesMidline(prev: number | undefined, cur: number): boolean {
-  if (prev === undefined) return false;
-  const p = clampUnit(prev);
-  if (p === cur) return false;
-  return (p <= 0 && cur >= 0) || (p >= 0 && cur <= 0);
+function sanitizeEffectiveSign(value: unknown): TurnEffectiveSign {
+  return value === 1 || value === -1 ? value : 0;
+}
+
+/**
+ * 計算本影格 `turnDir` 有效正負號（§4 第 2 點）：`turnDir > 0 → +1`、`< 0 → -1`；
+ * `turnDir = 0`（含非有限值 clamp 後之 `0`）沿用上一個非零正負號。
+ */
+export function resolveTurnEffectiveSign(turnDir: number, previousEffectiveSign?: TurnEffectiveSign): TurnEffectiveSign {
+  const t = clampUnit(turnDir);
+  if (t > 0) return 1;
+  if (t < 0) return -1;
+  return sanitizeEffectiveSign(previousEffectiveSign);
+}
+
+/** 微蹲觸發判定：上一有效正負號為非零，且本影格有效正負號為相反之非零值。 */
+export function isTurnSquashTriggered(previousEffectiveSign: TurnEffectiveSign | undefined, effectiveSign: TurnEffectiveSign): boolean {
+  const prev = sanitizeEffectiveSign(previousEffectiveSign);
+  return prev !== 0 && effectiveSign !== 0 && prev !== effectiveSign;
 }
 
 function nz(v: number): number {
@@ -161,19 +190,19 @@ function nz(v: number): number {
 }
 
 /**
- * 鐵律 B：依 `turnDir ∈ [-1, +1]` 輸出 2.5D 球面視差參數。
- * 主骨骼僅做輕微透視縮短（最小 `0.94`），跨中線時 `root` 疊加微蹲 `1.07 / 0.94`；
- * 任何輸入下 `scaleX` 恆 `>= 0.90`，左右虹膜槽位與顏色永不互換。
+ * 鐵律 B：依 `turnDir ∈ [-1, +1]` 輸出 2.5D 球面視差參數與跨中線微蹲觸發事件。
+ * 主骨骼僅做輕微透視縮短（最小 `0.94`）；微蹲以事件＋鎖定峰值目標 `1.07 / 0.94` 表示，
+ * 疊乘於 `root` 後 `scaleX` 恆 `>= 0.90`；左右虹膜槽位與顏色永不互換。
  */
 export function computeTurn25DParallax(turnDir: number, options: Turn25DOptions = {}): Turn25DParallax {
   const t = clampUnit(turnDir);
   const a = Math.abs(t);
   const amp = TURN_REFERENCE_AMPLITUDES;
-  const crossing = crossesMidline(options.previousTurnDir, t);
-  const squashScaleX = crossing ? TURN_SQUASH_SCALE_X : 1;
-  const squashScaleY = crossing ? TURN_SQUASH_SCALE_Y : 1;
+  const effectiveSign = resolveTurnEffectiveSign(t, options.previousEffectiveSign);
+  const squashTriggered = isTurnSquashTriggered(options.previousEffectiveSign, effectiveSign);
 
   const floor = (s: number): number => (s < TURN_MIN_SCALE_X ? TURN_MIN_SCALE_X : s);
+  const rootScaleX = floor(1 - amp.rootForeshorten * a);
   const farScale = 1 - (1 - TURN_FAR_EYE_SCALE_X) * a;
   const farEyeSide: 'L' | 'R' | null = t > 0 ? 'L' : t < 0 ? 'R' : null;
 
@@ -182,11 +211,13 @@ export function computeTurn25DParallax(turnDir: number, options: Turn25DOptions 
 
   return {
     turnDir: t,
-    crossesMidline: crossing,
-    squashScaleX,
-    squashScaleY,
-    rootScaleX: floor((1 - amp.rootForeshorten * a) * squashScaleX),
-    rootScaleY: squashScaleY,
+    effectiveSign,
+    squashTriggered,
+    squashPeakScaleX: TURN_SQUASH_SCALE_X,
+    squashPeakScaleY: TURN_SQUASH_SCALE_Y,
+    rootScaleX,
+    rootScaleY: 1,
+    rootSquashPeakScaleX: floor(rootScaleX * TURN_SQUASH_SCALE_X),
     pelvisScaleX: floor(1 - amp.pelvisForeshorten * a),
     torsoScaleX: floor(1 - amp.torsoForeshorten * a),
     headScaleX: floor(1 - amp.headForeshorten * a),
@@ -208,17 +239,30 @@ export function computeTurn25DParallax(turnDir: number, options: Turn25DOptions 
   };
 }
 
-/** 依序掃描 `turnDir` 樣本並串接 `previousTurnDir`（供 `TC-B2-02` 連續掃描）。 */
-export function sweepTurn25DParallax(samples: readonly number[], pupilColor?: PupilColorTrait): Turn25DParallax[] {
+/**
+ * 依序掃描 `turnDir` 樣本並串接有效正負號（供 `TC-B2-02` 連續掃描）。
+ * `initialEffectiveSign` 為掃描開始前之有效正負號（預設 `0`：無非零歷史）。
+ */
+export function sweepTurn25DParallax(
+  samples: readonly number[],
+  pupilColor?: PupilColorTrait,
+  initialEffectiveSign: TurnEffectiveSign = 0,
+): Turn25DParallax[] {
   const out: Turn25DParallax[] = [];
-  let prev: number | undefined;
+  let prev: TurnEffectiveSign = sanitizeEffectiveSign(initialEffectiveSign);
   for (const s of samples) {
     const opts: Turn25DOptions = {
-      ...(prev === undefined ? {} : { previousTurnDir: prev }),
+      previousEffectiveSign: prev,
       ...(pupilColor === undefined ? {} : { pupilColor }),
     };
-    out.push(computeTurn25DParallax(s, opts));
-    prev = s;
+    const r = computeTurn25DParallax(s, opts);
+    out.push(r);
+    prev = r.effectiveSign;
   }
   return out;
+}
+
+/** 掃描樣本之微蹲觸發次數（每次有效正負號越線計一次）。 */
+export function countTurnSquashTriggers(samples: readonly number[], initialEffectiveSign: TurnEffectiveSign = 0): number {
+  return sweepTurn25DParallax(samples, undefined, initialEffectiveSign).filter((r) => r.squashTriggered).length;
 }

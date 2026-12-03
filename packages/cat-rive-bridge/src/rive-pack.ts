@@ -81,11 +81,14 @@ export const DYNAMIC_SLOT_SPECS: readonly DynamicSlotSpec[] = Object.freeze([
   slot('slot_tail', 'tail', 'tail_1', 'tail_root', 'in_place'),
 ]);
 
-/** §2.1.1 表格：靜態線稿件群組之錨點與 placement。 */
+/**
+ * §2.1.1 表格：靜態線稿件群組之錨點與 placement。
+ * `eyelid_expr` 依 2026-12-03 Q1 定案（PO `D4-Q1`）為 `in_place`（5 款母片與 `eye_socket` `1.0x` 原座標精確重合）。
+ */
 export const STATIC_LINEWORK_SPEC: Readonly<
   Record<'eyelid_expr' | 'mouth_expr' | 'whiskers', { readonly anchor: StageAnchorName; readonly specPlacement: PlacementSemantic }>
 > = Object.freeze({
-  eyelid_expr: Object.freeze({ anchor: 'eye_center_mid', specPlacement: 'aligned' }),
+  eyelid_expr: Object.freeze({ anchor: 'eye_center_mid', specPlacement: 'in_place' }),
   mouth_expr: Object.freeze({ anchor: 'nose_mouth_center', specPlacement: 'aligned' }),
   whiskers: Object.freeze({ anchor: 'nose_mouth_center', specPlacement: 'in_place' }),
 });

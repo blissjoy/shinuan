@@ -2,9 +2,9 @@
 // 規格依據：docs/specs/PHASE-B-RIVE-COMPOSITOR-CONTRACT.md §1.2、§2.1.1、§3.1、§3.2、§4、§5；
 // docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md §1、§4.1、§4.3。
 
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, unlinkSync, type Stats } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import {
@@ -44,6 +44,7 @@ import {
   SKELETON_NODE_NAMES,
   STAGE_ANCHORS,
   STATIC_LINEWORK_PIECES,
+  STATIC_LINEWORK_SPEC,
   STATUS_ICON_ANCHOR,
   TAIL_STATE_INDEX_MAP,
   TURN_FAR_EYE_SCALE_X,
@@ -55,9 +56,12 @@ import {
   clampUnit,
   computeEyelidClipState,
   computeTurn25DParallax,
+  countTurnSquashTriggers,
   deriveExpressionIndices,
+  isTurnSquashTriggered,
   mapViewModelToRiveInputs,
   resolveCoreAnimIndex,
+  resolveTurnEffectiveSign,
   sanitizeCoreAnimIndex,
   sanitizeLocalMotionIndex,
   sanitizeTailStateIndex,
@@ -70,7 +74,7 @@ import {
   readCatManifest,
   serializeRiveImportPlan,
 } from '../../packages/cat-rive-bridge/src/node';
-import { isInsideRepo, runRivePackCli } from '../../packages/cat-rive-bridge/src/rive-pack-cli';
+import { canonicalizePath, isInsideRepo, runRivePackCli } from '../../packages/cat-rive-bridge/src/rive-pack-cli';
 
 const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const BRIDGE_SRC = join(REPO_ROOT, 'packages', 'cat-rive-bridge', 'src');
@@ -135,6 +139,14 @@ const NON_FINITE = [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINI
 
 function linspace(from: number, to: number, n: number): number[] {
   return Array.from({ length: n }, (_, i) => (i === n - 1 ? to : from + ((to - from) * i) / (n - 1)));
+}
+
+function lstatOrNull(p: string): Stats | null {
+  try {
+    return lstatSync(p);
+  } catch {
+    return null;
+  }
 }
 
 function stripComments(src: string): string {
@@ -468,31 +480,68 @@ describe('§3.2 狀態旗標透傳、表情推導、本地互動 clamp 與眨眼
     }
   });
 
-  it('表情推導表與邊界優先序（睡眠 > 健康危急 > eat／pet > 正常）', () => {
+  it('表情推導：眼皮／嘴型分軌獨立優先序（§3.2 Q2 定案）完整組合表', () => {
     const E = EYELID_EXPR_INDEX_MAP;
     const M = MOUTH_EXPR_INDEX_MAP;
+    // 規格原文之獨立參考實作（由高至低取首次命中）
+    const eyelidOracle = (core: number, sleeping: boolean, critical: boolean): number =>
+      sleeping || core === 3 ? 2 : critical ? 4 : core === 5 ? 1 : 0;
+    const mouthOracle = (core: number, sleeping: boolean, critical: boolean): number =>
+      sleeping || core === 3 ? 0 : core === 4 ? 2 : critical ? 1 : 0;
+    // coreAnimIndex 0..5 × isSleeping × isHealthCritical 全 24 組合
+    let combos = 0;
+    for (const core of [0, 1, 2, 3, 4, 5]) {
+      for (const sleeping of [false, true]) {
+        for (const critical of [false, true]) {
+          expect(deriveExpressionIndices(core, sleeping, critical), `${core}/${sleeping}/${critical}`).toEqual({
+            eyelidExprIndex: eyelidOracle(core, sleeping, critical),
+            mouthExprIndex: mouthOracle(core, sleeping, critical),
+          });
+          combos++;
+        }
+      }
+    }
+    expect(combos).toBe(24);
+    // 逐字鎖定關鍵組合
     // 正常
     for (const core of [0, 1, 2]) expect(deriveExpressionIndices(core, false, false)).toEqual({ eyelidExprIndex: E.neutral, mouthExprIndex: M.smile });
-    // 睡眠（旗標或 coreAnimIndex=3）
+    // 睡眠（旗標或 coreAnimIndex=3）壓過一切
     expect(deriveExpressionIndices(3, false, false)).toEqual({ eyelidExprIndex: E.sleep_closed, mouthExprIndex: M.smile });
     expect(deriveExpressionIndices(0, true, false)).toEqual({ eyelidExprIndex: E.sleep_closed, mouthExprIndex: M.smile });
     expect(deriveExpressionIndices(3, true, true)).toEqual({ eyelidExprIndex: E.sleep_closed, mouthExprIndex: M.smile });
+    expect(deriveExpressionIndices(4, true, true)).toEqual({ eyelidExprIndex: E.sleep_closed, mouthExprIndex: M.smile });
     // 健康危急
     expect(deriveExpressionIndices(0, false, true)).toEqual({ eyelidExprIndex: E.sad_droopy, mouthExprIndex: M.blep_tongue });
-    expect(deriveExpressionIndices(4, false, true)).toEqual({ eyelidExprIndex: E.sad_droopy, mouthExprIndex: M.blep_tongue });
+    // 危急進食：委屈眼 4 ＋ 張嘴吃 2
+    expect(deriveExpressionIndices(4, false, true)).toEqual({ eyelidExprIndex: E.sad_droopy, mouthExprIndex: M.eat_open });
+    expect([E.sad_droopy, M.eat_open]).toEqual([4, 2]);
+    // 危急摸頭：委屈眼壓過瞇眼，嘴型吐舌
     expect(deriveExpressionIndices(5, false, true)).toEqual({ eyelidExprIndex: E.sad_droopy, mouthExprIndex: M.blep_tongue });
     // eat／pet
     expect(deriveExpressionIndices(4, false, false)).toEqual({ eyelidExprIndex: E.neutral, mouthExprIndex: M.eat_open });
     expect(deriveExpressionIndices(5, false, false)).toEqual({ eyelidExprIndex: E.happy_squint, mouthExprIndex: M.smile });
+    // Phase B 不產生 3=angry_brow／3=grumpy_frown
+    for (const core of [0, 1, 2, 3, 4, 5]) {
+      for (const sleeping of [false, true]) {
+        for (const critical of [false, true]) {
+          const r = deriveExpressionIndices(core, sleeping, critical);
+          expect(r.eyelidExprIndex).not.toBe(E.angry_brow);
+          expect(r.mouthExprIndex).not.toBe(M.grumpy_frown);
+        }
+      }
+    }
     // 未消毒之 Phase C／非法值視同 idle
     for (const bad of [8, 14, -1, Number.NaN]) {
       expect(deriveExpressionIndices(bad, false, false)).toEqual({ eyelidExprIndex: E.neutral, mouthExprIndex: M.smile });
+      expect(deriveExpressionIndices(bad, false, true)).toEqual({ eyelidExprIndex: E.sad_droopy, mouthExprIndex: M.blep_tongue });
     }
-    // 經 mapViewModel：Phase C drag 回退 idle 後表情為正常
+    // 經 mapViewModel：Phase C drag 回退 idle 後表情為正常；危急進食端到端
     const drag = mapViewModelToRiveInputs(makeViewModel({ animationId: 'drag' }));
     expect([drag.eyelidExprIndex, drag.mouthExprIndex]).toEqual([E.neutral, M.smile]);
     const sleep = mapViewModelToRiveInputs(makeViewModel({ animationId: 'sleep' }));
     expect([sleep.coreAnimIndex, sleep.isSleeping, sleep.eyelidExprIndex, sleep.mouthExprIndex]).toEqual([3, true, 2, 0]);
+    const critEat = mapViewModelToRiveInputs(makeViewModel({ animationId: 'eat', isHealthCritical: true }));
+    expect([critEat.coreAnimIndex, critEat.eyelidExprIndex, critEat.mouthExprIndex]).toEqual([4, 4, 2]);
   });
 
   it('lookX／lookY／turnDir／petTilt clamp 至 [-1, +1]，NaN／±Infinity 歸 0', () => {
@@ -647,7 +696,7 @@ describe('TC-B2-02 鐵律 B：2.5D 球面視差轉身＋異色瞳保護', () => 
   it('全程 root／pelvis／torso／head scaleX >= 0.90 且 > 0（永不壓扁或翻面）', () => {
     expect(TURN_MIN_SCALE_X).toBe(0.9);
     for (const r of [...sweep, ...reverse]) {
-      for (const v of [r.rootScaleX, r.pelvisScaleX, r.torsoScaleX, r.headScaleX, r.leftEyeScaleX, r.rightEyeScaleX]) {
+      for (const v of [r.rootScaleX, r.rootSquashPeakScaleX, r.pelvisScaleX, r.torsoScaleX, r.headScaleX, r.leftEyeScaleX, r.rightEyeScaleX]) {
         expect(v).toBeGreaterThanOrEqual(0.9);
         expect(Math.sign(v)).toBe(1);
       }
@@ -700,25 +749,64 @@ describe('TC-B2-02 鐵律 B：2.5D 球面視差轉身＋異色瞳保護', () => 
     }
   });
 
-  it('跨中線微蹲：僅於跨越／抵達中線之影格施加 scaleX≈1.07、scaleY≈0.94', () => {
+  it('跨中線微蹲（§4 P2 定案）：有效正負號改變始觸發一次，抵達／停留 0 不觸發；鎖定峰值 1.07／0.94', () => {
     expect([TURN_SQUASH_SCALE_X, TURN_SQUASH_SCALE_Y]).toEqual([1.07, 0.94]);
-    const crossings = sweep.filter((r) => r.crossesMidline);
-    expect(crossings.length).toBeGreaterThanOrEqual(1);
-    for (const r of crossings) {
-      expect(Math.abs(r.turnDir)).toBeLessThanOrEqual(0.0100001);
-      expect(r.squashScaleX).toBeCloseTo(1.07, 12);
-      expect(r.squashScaleY).toBeCloseTo(0.94, 12);
-      expect(r.rootScaleX).toBeCloseTo(1.07, 12);
-      expect(r.rootScaleY).toBeCloseTo(0.94, 12);
+    // 連續掃描 -1.0 → 0.0 → +1.0：恰觸發一次，且觸發點為首個正值樣本
+    const fwd = sweep.filter((r) => r.squashTriggered);
+    expect(fwd).toHaveLength(1);
+    expect(fwd[0]!.turnDir).toBeGreaterThan(0);
+    expect(fwd[0]!.effectiveSign).toBe(1);
+    expect(reverse.filter((r) => r.squashTriggered)).toHaveLength(1);
+    // 有效正負號：0 沿用上一個非零正負號
+    for (let i = 0; i < sweep.length; i++) {
+      const r = sweep[i]!;
+      if (r.turnDir > 0) expect(r.effectiveSign).toBe(1);
+      else if (r.turnDir < 0) expect(r.effectiveSign).toBe(-1);
+      else expect(r.effectiveSign).toBe(i === 0 ? 0 : sweep[i - 1]!.effectiveSign);
     }
-    for (const r of sweep.filter((x) => !x.crossesMidline)) {
-      expect(r.squashScaleX).toBe(1);
-      expect(r.squashScaleY).toBe(1);
+    // 鎖定峰值目標恆輸出；微蹲不以單影格 scale 呈現（rootScaleX／rootScaleY 不含微蹲）
+    for (const r of [...sweep, ...reverse]) {
+      expect(r.squashPeakScaleX).toBe(1.07);
+      expect(r.squashPeakScaleY).toBe(0.94);
+      expect(r.rootScaleY).toBe(1);
+      expect(r.rootSquashPeakScaleX).toBeCloseTo(Math.max(0.9, r.rootScaleX * 1.07), 12);
+      expect(r.rootSquashPeakScaleX).toBeGreaterThanOrEqual(0.9);
     }
-    // 大幅一次跨越（-1 → +1）亦觸發
-    expect(computeTurn25DParallax(1, { previousTurnDir: -1 }).crossesMidline).toBe(true);
-    expect(computeTurn25DParallax(0.5, { previousTurnDir: 0.4 }).crossesMidline).toBe(false);
-    expect(computeTurn25DParallax(0).crossesMidline).toBe(false);
+    // 情境掃描（觸發次數）
+    const scenarios: Array<[string, number[], number]> = [
+      ['-1 → +1 單影格大跳', [-1, 1], 1],
+      ['-1 → 0 → +1', [-1, 0, 1], 1],
+      ['+1 → 0 → -1', [1, 0, -1], 1],
+      ['-1 → 0（抵達 0）', [-1, -0.5, 0], 0],
+      ['-1 → 0 停留多影格', [-1, 0, 0, 0, 0, 0], 0],
+      ['-1 → 0 → -1（折返同側）', [-1, 0, -0.5, -1], 0],
+      ['+1 → 0 → +1（折返同側）', [1, 0, 0, 0.5, 1], 0],
+      ['自 0 起步 → +1（無非零歷史）', [0, 0.5, 1], 0],
+      ['自 0 起步 → +1 → -1', [0, 1, 0, -1], 1],
+      ['往返 -1 → +1 → -1', [...linspace(-1, 1, 21), ...linspace(1, -1, 21).slice(1)], 2],
+      ['兩次往返 -1 → +1 → -1 → +1 → -1', [-1, 1, -1, 1, -1], 4],
+      ['正側內小幅擺動 0.4 ↔ 0.5', [0.4, 0.5, 0.4, 0.5], 0],
+      ['越線抖動 +0.01 ↔ -0.01', [0.01, -0.01, 0.01, -0.01], 3],
+      ['NaN 視為 0 沿用正負號', [-1, Number.NaN, -1], 0],
+      ['NaN 後越線', [-1, Number.NaN, 1], 1],
+    ];
+    for (const [name, samples, expected] of scenarios) {
+      expect(countTurnSquashTriggers(samples), name).toBe(expected);
+      expect(sweepTurn25DParallax(samples).filter((r) => r.squashTriggered).length, name).toBe(expected);
+    }
+    // 單點計算：previousEffectiveSign 串接
+    expect(computeTurn25DParallax(1, { previousEffectiveSign: -1 }).squashTriggered).toBe(true);
+    expect(computeTurn25DParallax(0, { previousEffectiveSign: -1 })).toMatchObject({ squashTriggered: false, effectiveSign: -1 });
+    expect(computeTurn25DParallax(0.5, { previousEffectiveSign: 1 }).squashTriggered).toBe(false);
+    expect(computeTurn25DParallax(-0.5, { previousEffectiveSign: 0 })).toMatchObject({ squashTriggered: false, effectiveSign: -1 });
+    expect(computeTurn25DParallax(0)).toMatchObject({ squashTriggered: false, effectiveSign: 0 });
+    expect(resolveTurnEffectiveSign(0, 1)).toBe(1);
+    expect(resolveTurnEffectiveSign(0)).toBe(0);
+    expect(isTurnSquashTriggered(1, -1)).toBe(true);
+    expect(isTurnSquashTriggered(0, -1)).toBe(false);
+    expect(isTurnSquashTriggered(-1, -1)).toBe(false);
+    // 掃描起始正負號
+    expect(countTurnSquashTriggers([0, 1], -1)).toBe(1);
   });
 
   it('藍金異色瞳：全程左槽藍 #5C95C9、右槽金 #D89438，槽位永不互換', () => {
@@ -735,9 +823,16 @@ describe('TC-B2-02 鐵律 B：2.5D 球面視差轉身＋異色瞳保護', () => 
 
   it('非有限／超界 turnDir 安全 clamp，仍滿足全部不變量', () => {
     for (const v of [...NON_FINITE, 5, -5, 1.5]) {
-      const r = computeTurn25DParallax(v, { previousTurnDir: v, pupilColor: 'heterochromia_blue_gold' });
+      for (const prev of [-1, 0, 1] as const) {
+        const r = computeTurn25DParallax(v, { previousEffectiveSign: prev, pupilColor: 'heterochromia_blue_gold' });
+        expect(r.turnDir).toBe(clampUnit(v));
+        expect([-1, 0, 1]).toContain(r.effectiveSign);
+        expect(Math.min(r.rootScaleX, r.rootSquashPeakScaleX, r.pelvisScaleX, r.torsoScaleX, r.headScaleX)).toBeGreaterThanOrEqual(0.9);
+        expect(Number.isFinite(r.tailAnchorX)).toBe(true);
+        expect(r.swapped).toBe(false);
+      }
+      const r = computeTurn25DParallax(v, { pupilColor: 'heterochromia_blue_gold' });
       expect(r.turnDir).toBe(clampUnit(v));
-      expect(Math.min(r.rootScaleX, r.pelvisScaleX, r.torsoScaleX, r.headScaleX)).toBeGreaterThanOrEqual(0.9);
       expect(Number.isFinite(r.tailAnchorX)).toBe(true);
       expect(r.swapped).toBe(false);
     }
@@ -797,7 +892,7 @@ describe('AC-5 Rive 匯入計畫（真實 assets/cats/exotic_flat_face/manifest.
     for (const s of plan.dynamicSlots) expect(s.placementConsistent, s.slot).toBe(true);
   });
 
-  it('10 個靜態線稿件逐件命中母片與 §2.1.1 錨點；manifest 與規格 placement 差異逐筆揭露', () => {
+  it('10 個靜態線稿件逐件命中母片與 §2.1.1 錨點；placement 與定案規格一致（eyelid_expr = in_place）', () => {
     for (const st of plan.staticLinework) {
       expect(st.matched, st.assetId).toBe(true);
       expect(st.file).not.toBeNull();
@@ -805,13 +900,46 @@ describe('AC-5 Rive 匯入計畫（真實 assets/cats/exotic_flat_face/manifest.
       expect(st.riveStageCoordinate).toEqual(STAGE_ANCHORS[st.anchor]);
     }
     const eyelid = plan.staticLinework.filter((s) => s.group === 'eyelid_expr');
-    for (const e of eyelid) expect(e.riveStageCoordinate).toEqual({ x: 512, y: 395 });
+    expect(eyelid).toHaveLength(5);
+    for (const e of eyelid) {
+      expect(e.riveStageCoordinate).toEqual({ x: 512, y: 395 });
+      // §2.1.1 Q1 定案（PO D4-Q1）：eyelid_expr placement = in_place
+      expect(e.specPlacement).toBe('in_place');
+      expect(e.manifestPlacement).toBe('in_place');
+      expect(e.placementConsistent).toBe(true);
+    }
+    expect(STATIC_LINEWORK_SPEC.eyelid_expr).toEqual({ anchor: 'eye_center_mid', specPlacement: 'in_place' });
+    expect(STATIC_LINEWORK_SPEC.mouth_expr.specPlacement).toBe('aligned');
+    expect(STATIC_LINEWORK_SPEC.whiskers.specPlacement).toBe('in_place');
+    for (const st of plan.staticLinework) expect(st.placementConsistent, st.assetId).toBe(true);
+    // 真實 manifest 與定案規格零差異：errors = 0、warnings = 0
+    expect(plan.errors).toEqual([]);
+    expect(plan.warnings).toEqual([]);
     const mismatched = plan.staticLinework.filter((s) => !s.placementConsistent).map((s) => s.assetId);
     // 不一致項目一律以 warnings 揭露，不得靜默改寫 manifest 原文
     expect(plan.warnings.filter((w) => w.includes('placement=')).length).toBe(mismatched.length);
     for (const s of plan.staticLinework.filter((x) => !x.placementConsistent)) {
       expect(s.manifestPlacement).toBe(s.file!.targetAnchor.placement);
     }
+  });
+
+  it('manifest placement 與規格不一致時仍逐筆以 warnings 揭露，不靜默改寫 manifest 原文', () => {
+    const cloned = JSON.parse(JSON.stringify(readCatManifest(ASSET_DIR))) as {
+      assets: Array<{ id: string; targetAnchor?: { placement?: string } }>;
+    };
+    const tampered: string[] = [];
+    for (const a of cloned.assets) {
+      if (a.id.startsWith('eyelid_expr__') && a.targetAnchor) {
+        a.targetAnchor.placement = 'aligned';
+        tampered.push(a.id);
+      }
+    }
+    expect(tampered).toHaveLength(5);
+    const p = buildRiveImportPlan(cloned);
+    const mismatched = p.staticLinework.filter((st) => !st.placementConsistent);
+    expect(mismatched.map((st) => st.assetId).sort()).toEqual([...tampered].sort());
+    for (const st of mismatched) expect(st.manifestPlacement).toBe('aligned');
+    expect(p.warnings.filter((w) => w.includes('placement=')).length).toBe(5);
   });
 
   it('manifest 全部母片皆被歸類（槽位／靜態件／參考），無遺漏', () => {
@@ -840,7 +968,7 @@ describe('AC-5 Rive 匯入計畫（真實 assets/cats/exotic_flat_face/manifest.
     }
   });
 
-  it('rive:pack CLI：寫入 Repo 外目錄成功、拒絕寫入 Repo 內目錄', () => {
+  it('rive:pack CLI：寫入 Repo 外目錄成功、拒絕寫入 Repo 內目錄（含 `..` 詞法穿越）', () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     const err = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     try {
@@ -850,15 +978,115 @@ describe('AC-5 Rive 匯入計畫（真實 assets/cats/exotic_flat_face/manifest.
       expect(runRivePackCli(['--', out])).toBe(0);
       const written = readFileSync(join(out, RIVE_IMPORT_PLAN_FILE_NAME), 'utf8');
       expect(written).toBe(serializeRiveImportPlan(plan));
+      // Repo 外尚不存在之巢狀目錄亦可寫入
+      const nested = join(out, 'a', 'b');
+      expect(isInsideRepo(nested)).toBe(false);
+      expect(runRivePackCli([nested])).toBe(0);
+      expect(existsSync(join(nested, RIVE_IMPORT_PLAN_FILE_NAME))).toBe(true);
       const inside = join(REPO_ROOT, 'packages', 'cat-rive-bridge', '__should_not_exist__');
       expect(isInsideRepo(inside)).toBe(true);
       expect(isInsideRepo(REPO_ROOT)).toBe(true);
       expect(runRivePackCli([inside])).toBe(2);
       expect(existsSync(inside)).toBe(false);
+      // `..` 詞法穿越：自 Repo 外（Repo 上層之不存在目錄）以 `..` 段落回到 Repo 內（不建立任何目錄）
+      const repoParent = dirname(resolve(REPO_ROOT));
+      const dotdot = `${repoParent}${sep}__outside__${sep}..${sep}${relative(repoParent, inside)}`;
+      expect(dotdot.includes(`${sep}..${sep}`)).toBe(true);
+      expect(isInsideRepo(`${repoParent}${sep}__outside__`)).toBe(false);
+      expect(isInsideRepo(dotdot)).toBe(true);
+      expect(runRivePackCli([dotdot])).toBe(2);
+      expect(existsSync(inside)).toBe(false);
+      // Repo 內以「..」開頭之子目錄名稱不得被誤判為 Repo 外
+      expect(isInsideRepo(join(REPO_ROOT, 'packages', '..not_parent'))).toBe(true);
+      expect(canonicalizePath(`${out}${sep}x${sep}..${sep}y`)).toBe(join(canonicalizePath(out), 'y'));
       expect(runRivePackCli([])).toBe(0);
     } finally {
       log.mockRestore();
       err.mockRestore();
+    }
+  });
+
+  it('B-01 回歸：Repo 外 symlink／junction 指向 Repo 內時拒絕寫入（既存與尚不存在輸出目錄）', (ctx) => {
+    // 連結目標：Repo 內既存目錄（測試不在 Repo 內建立任何檔案或目錄）
+    const target = join(REPO_ROOT, 'packages', 'cat-rive-bridge');
+    const planFileInTarget = join(target, RIVE_IMPORT_PLAN_FILE_NAME);
+    const subInTarget = join(target, '__b01_should_not_exist__');
+    expect(existsSync(planFileInTarget)).toBe(false);
+    expect(existsSync(subInTarget)).toBe(false);
+
+    const base = mkdtempSync(join(tmpdir(), 'shinuan-rive-pack-b01-'));
+    const link = join(base, 'link-into-repo');
+    const chained = join(base, 'nested-dir');
+    const chainedLink = join(chained, 'inner-link');
+    // Windows 未開啟開發人員模式時 'dir' symlink 需系統管理員權限（EPERM），改用 junction。
+    let linkType: 'dir' | 'junction' | null = null;
+    const linkErrors: string[] = [];
+    for (const type of ['dir', 'junction'] as const) {
+      try {
+        symlinkSync(target, link, type);
+        linkType = type;
+        break;
+      } catch (e) {
+        linkErrors.push(`${type}: ${(e as NodeJS.ErrnoException).code ?? String(e)}`);
+      }
+    }
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    const err = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      if (linkType === null) {
+        // 明確 skip（不得假通過）：本機無法建立任何目錄連結
+        ctx.skip(`無法建立 symlink／junction：${linkErrors.join('; ')}`);
+        return;
+      }
+      expect(lstatSync(link).isSymbolicLink()).toBe(true);
+      // 詞法上位於 Repo 外（舊實作 resolve()+relative() 會判定為 Repo 外）
+      const lexicalRel = relative(REPO_ROOT, link);
+      expect(lexicalRel.startsWith('..') || isAbsolute(lexicalRel)).toBe(true);
+      expect(canonicalizePath(link)).toBe(canonicalizePath(target));
+
+      // 1. 既存輸出目錄＝連結本身
+      expect(isInsideRepo(link)).toBe(true);
+      expect(runRivePackCli(['--', link])).toBe(2);
+      expect(existsSync(planFileInTarget)).toBe(false);
+
+      // 2. 尚不存在之輸出目錄（最近既存父目錄為連結）
+      const notYet = join(link, '__b01_should_not_exist__', 'deeper');
+      expect(isInsideRepo(notYet)).toBe(true);
+      expect(runRivePackCli([notYet])).toBe(2);
+      expect(existsSync(subInTarget)).toBe(false);
+
+      // 3. 經連結後含 `..` 段落仍落於 Repo 內
+      const viaDotDot = `${link}${sep}src${sep}..${sep}__b01_should_not_exist__`;
+      expect(isInsideRepo(viaDotDot)).toBe(true);
+      expect(runRivePackCli([viaDotDot])).toBe(2);
+      expect(existsSync(subInTarget)).toBe(false);
+
+      // 4. 連結位於多層 Repo 外目錄之下（中間段為一般目錄）
+      mkdirSync(chained);
+      symlinkSync(target, chainedLink, linkType);
+      expect(isInsideRepo(join(chainedLink, 'x', 'y'))).toBe(true);
+      expect(runRivePackCli([join(chainedLink, 'x', 'y')])).toBe(2);
+      expect(existsSync(join(target, 'x'))).toBe(false);
+
+      // 對照：同一暫存區內之一般 Repo 外目錄仍可寫入
+      const plain = join(base, 'plain-out');
+      expect(isInsideRepo(plain)).toBe(false);
+      expect(runRivePackCli([plain])).toBe(0);
+      expect(existsSync(join(plain, RIVE_IMPORT_PLAN_FILE_NAME))).toBe(true);
+    } finally {
+      log.mockRestore();
+      err.mockRestore();
+      // 先移除連結本身（不跟隨、不刪除 Repo 內目標），再清除暫存目錄
+      for (const l of [chainedLink, link]) {
+        if (lstatOrNull(l)?.isSymbolicLink()) unlinkSync(l);
+        expect(lstatOrNull(l)).toBeNull();
+      }
+      rmSync(base, { recursive: true, force: true });
+      expect(existsSync(base)).toBe(false);
+      // Repo 內目標完好且未被寫入
+      expect(existsSync(join(target, 'src', 'index.ts'))).toBe(true);
+      expect(existsSync(planFileInTarget)).toBe(false);
+      expect(existsSync(subInTarget)).toBe(false);
     }
   });
 });
