@@ -1,0 +1,32 @@
+<Rive version="1" kind="fragment">
+    <!-- SHINUAN-B2-01b｜17 個動態替換槽位：referenced（.riv 內 0 bytes 嵌入，執行期由宿主注入；本機預覽讀取 sidecar） -->
+    <ImageAsset file="../../cats/exotic_flat_face/head__flat_face__fur_base.png" exportTypeValue="referenced" name="slot_head" id="0:1000"/>
+    <ImageAsset file="../../cats/exotic_flat_face/ear_L__small_round__fur_base.png" exportTypeValue="referenced" name="slot_ear_L" id="0:1001"/>
+    <ImageAsset file="../../cats/exotic_flat_face/ear_R__small_round__fur_base.png" exportTypeValue="referenced" name="slot_ear_R" id="0:1002"/>
+    <ImageAsset file="../../cats/exotic_flat_face/eye_socket_L__big_round__linework.png" exportTypeValue="referenced" name="slot_eye_socket_L" id="0:1003"/>
+    <ImageAsset file="../../cats/exotic_flat_face/eye_socket_R__big_round__linework.png" exportTypeValue="referenced" name="slot_eye_socket_R" id="0:1004"/>
+    <ImageAsset file="../../cats/exotic_flat_face/eye_iris__standard__base.png" exportTypeValue="referenced" name="slot_eye_iris_L" id="0:1005"/>
+    <ImageAsset file="../../cats/exotic_flat_face/eye_iris__standard__base.png" exportTypeValue="referenced" name="slot_eye_iris_R" id="0:1006"/>
+    <ImageAsset file="../../cats/exotic_flat_face/nose__standard__base.png" exportTypeValue="referenced" name="slot_nose" id="0:1007"/>
+    <ImageAsset file="../../cats/exotic_flat_face/body_torso__chubby__fur_base.png" exportTypeValue="referenced" name="slot_body_torso" id="0:1008"/>
+    <ImageAsset file="../../cats/exotic_flat_face/chest_ruff__fluffy__fur_base.png" exportTypeValue="referenced" name="slot_chest_ruff" id="0:1009"/>
+    <ImageAsset file="../../cats/exotic_flat_face/arm_L__standard__fur_base.png" exportTypeValue="referenced" name="slot_arm_L" id="0:1010"/>
+    <ImageAsset file="../../cats/exotic_flat_face/arm_R__standard__fur_base.png" exportTypeValue="referenced" name="slot_arm_R" id="0:1011"/>
+    <ImageAsset file="../../cats/exotic_flat_face/paw_pad__standard__base.png" exportTypeValue="referenced" name="slot_paw_pad_L" id="0:1012"/>
+    <ImageAsset file="../../cats/exotic_flat_face/paw_pad__standard__base.png" exportTypeValue="referenced" name="slot_paw_pad_R" id="0:1013"/>
+    <ImageAsset file="../../cats/exotic_flat_face/leg_L__standard__fur_base.png" exportTypeValue="referenced" name="slot_leg_L" id="0:1014"/>
+    <ImageAsset file="../../cats/exotic_flat_face/leg_R__standard__fur_base.png" exportTypeValue="referenced" name="slot_leg_R" id="0:1015"/>
+    <ImageAsset file="../../cats/exotic_flat_face/tail__short_bobtail__fur_base.png" exportTypeValue="referenced" name="slot_tail" id="0:1016"/>
+
+    <!-- 10 個靜態線稿件：預設 embedded 直接打包（eyelid_expr 5、mouth_expr 4、whiskers 1） -->
+    <ImageAsset file="../../cats/exotic_flat_face/eyelid_expr__neutral__linework.png" name="eyelid_expr__neutral__linework" id="0:1017"/>
+    <ImageAsset file="../../cats/exotic_flat_face/eyelid_expr__happy_squint__linework.png" name="eyelid_expr__happy_squint__linework" id="0:1018"/>
+    <ImageAsset file="../../cats/exotic_flat_face/eyelid_expr__sleep_closed__linework.png" name="eyelid_expr__sleep_closed__linework" id="0:1019"/>
+    <ImageAsset file="../../cats/exotic_flat_face/eyelid_expr__angry_brow__linework.png" name="eyelid_expr__angry_brow__linework" id="0:1020"/>
+    <ImageAsset file="../../cats/exotic_flat_face/eyelid_expr__sad_droopy__linework.png" name="eyelid_expr__sad_droopy__linework" id="0:1021"/>
+    <ImageAsset file="../../cats/exotic_flat_face/mouth_expr__smile__linework.png" name="mouth_expr__smile__linework" id="0:1022"/>
+    <ImageAsset file="../../cats/exotic_flat_face/mouth_expr__blep_tongue__linework.png" name="mouth_expr__blep_tongue__linework" id="0:1023"/>
+    <ImageAsset file="../../cats/exotic_flat_face/mouth_expr__eat_open__linework.png" name="mouth_expr__eat_open__linework" id="0:1024"/>
+    <ImageAsset file="../../cats/exotic_flat_face/mouth_expr__grumpy_frown__linework.png" name="mouth_expr__grumpy_frown__linework" id="0:1025"/>
+    <ImageAsset file="../../cats/exotic_flat_face/whiskers__standard__linework.png" name="whiskers__standard__linework" id="0:1026"/>
+</Rive>
