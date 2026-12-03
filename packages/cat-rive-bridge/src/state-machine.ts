@@ -1,0 +1,270 @@
+/**
+ * `PetViewModel` → `CatMainSM` 12 Input 唯讀映射（SHINUAN-B2-01a）。
+ *
+ * 規格依據：docs/specs/PHASE-B-RIVE-COMPOSITOR-CONTRACT.md §1.1、§1.2、§3.2、§4 第 3 點。
+ * - 唯讀讀取 `viewModel`，嚴禁重算需求衰退、健康救援或行為冷卻。
+ * - 未實作／非法值一律確定性安全回退，不拋例外，並附回退原因供診斷。
+ */
+
+import { ANIMATION_IDS, TAIL_STATES } from '../../contracts/src/index';
+import type { IconId, PetViewModel } from '../../contracts/src/index';
+import {
+  CORE_ANIM_FALLBACK_INDEX,
+  EYELID_EXPR_INDEX_MAP,
+  LOCAL_MOTION_FALLBACK_INDEX,
+  LOCAL_MOTION_INDEX_MAP,
+  LOOK_X_MAX_PX,
+  LOOK_Y_MAX_PX,
+  MOUTH_EXPR_INDEX_MAP,
+  PHASE_B_IMPLEMENTED_ANIM_INDICES,
+  TAIL_STATE_FALLBACK_INDEX,
+} from './constants';
+
+// ---------------------------------------------------------------------------
+// 型別
+// ---------------------------------------------------------------------------
+
+/** 渲染層本地互動輸入（Track 4 與眨眼請求；不回寫 GameCore）。 */
+export interface LocalInteractionInput {
+  readonly lookX?: number;
+  readonly lookY?: number;
+  readonly turnDir?: number;
+  readonly petTilt?: number;
+  readonly localMotionIndex?: number;
+  /** 渲染層眨眼計時器請求觸發（§3.2：清醒時每 3~6 秒）；睡眠時一律不觸發。 */
+  readonly blinkRequested?: boolean;
+}
+
+/** `CatMainSM` 12 個標準 Input 值（§3.2）。 */
+export interface CatMainSMInputs {
+  readonly coreAnimIndex: number;
+  readonly isSleeping: boolean;
+  readonly isHealthCritical: boolean;
+  readonly tailStateIndex: number;
+  readonly eyelidExprIndex: number;
+  readonly mouthExprIndex: number;
+  /** Trigger：`true` 表示本次應 fire 一次。 */
+  readonly blinkTrigger: boolean;
+  readonly lookX: number;
+  readonly lookY: number;
+  readonly turnDir: number;
+  readonly petTilt: number;
+  readonly localMotionIndex: number;
+}
+
+export type CoreAnimFallbackReason = 'phase_c_reserved' | 'unknown_animation_id' | 'non_integer' | 'out_of_range';
+export type IndexFallbackReason = 'unknown_value' | 'non_integer' | 'out_of_range';
+
+export interface CoreAnimFallbackDiagnostic {
+  readonly reason: CoreAnimFallbackReason;
+  readonly received: unknown;
+}
+
+export interface IndexFallbackDiagnostic {
+  readonly reason: IndexFallbackReason;
+  readonly received: unknown;
+}
+
+export interface CatMainSMDiagnostics {
+  /** `null` 表示未回退。 */
+  readonly coreAnimFallback: CoreAnimFallbackDiagnostic | null;
+  readonly tailStateFallback: IndexFallbackDiagnostic | null;
+  readonly localMotionFallback: IndexFallbackDiagnostic | null;
+  /** 原始 `blinkRequested` 因睡眠被抑制。 */
+  readonly blinkSuppressedBySleep: boolean;
+}
+
+export interface CatMainSMState extends CatMainSMInputs {
+  /** 原樣唯讀透傳 `viewModel.behavior.iconIds`（§4 第 3 點；同一參照，不複製、不補塞）。 */
+  readonly visibleIconIds: readonly IconId[];
+  /** `visibleIconIds.length > 0`；空陣列時 `status_icon_anchor` 隱藏氣泡。 */
+  readonly showStatusBubble: boolean;
+  /** 眼球位移像素（`lookX × 9`、`lookY × 6`，§3.2）。 */
+  readonly eyeLookOffsetPx: { readonly x: number; readonly y: number };
+  readonly diagnostics: CatMainSMDiagnostics;
+}
+
+// ---------------------------------------------------------------------------
+// 基本消毒
+// ---------------------------------------------------------------------------
+
+/** 將任意值 clamp 至 `[-1, +1]`；非數字、`NaN`、`±Infinity` 歸 `0`；`-0` 正規化為 `0`。 */
+export function clampUnit(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return 0;
+  const v = value < -1 ? -1 : value > 1 ? 1 : value;
+  return v === 0 ? 0 : v;
+}
+
+function isIntegerIn(value: unknown, min: number, max: number): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max;
+}
+
+function indexFallbackReason(value: unknown): IndexFallbackReason {
+  if (typeof value !== 'number') return 'unknown_value';
+  if (!Number.isInteger(value)) return 'non_integer';
+  return 'out_of_range';
+}
+
+export interface SanitizedIndex<R> {
+  readonly index: number;
+  readonly fallback: { readonly reason: R; readonly received: unknown } | null;
+}
+
+/**
+ * `coreAnimIndex` 數值消毒（§3.2、§4 第 3 點）：`0..5` 原值；Phase C 保留 `6..14`、
+ * 非整數（含 `NaN`／`±Infinity`）、負值或超界值一律回退 `0 (idle)`。
+ */
+export function sanitizeCoreAnimIndex(value: unknown): SanitizedIndex<CoreAnimFallbackReason> {
+  if (isIntegerIn(value, 0, PHASE_B_IMPLEMENTED_ANIM_INDICES.length - 1)) return { index: value, fallback: null };
+  let reason: CoreAnimFallbackReason;
+  if (typeof value !== 'number') reason = 'unknown_animation_id';
+  else if (!Number.isInteger(value)) reason = 'non_integer';
+  else if (value >= PHASE_B_IMPLEMENTED_ANIM_INDICES.length && value < ANIMATION_IDS.length) reason = 'phase_c_reserved';
+  else reason = 'out_of_range';
+  return { index: CORE_ANIM_FALLBACK_INDEX, fallback: { reason, received: value } };
+}
+
+/** 由 `AnimationId` 字串（或任意未知值）取得 `coreAnimIndex`，未實作／未知一律回退 `0`。 */
+export function resolveCoreAnimIndex(animationId: unknown): SanitizedIndex<CoreAnimFallbackReason> {
+  const idx = typeof animationId === 'string' ? (ANIMATION_IDS as readonly string[]).indexOf(animationId) : -1;
+  if (idx < 0) return { index: CORE_ANIM_FALLBACK_INDEX, fallback: { reason: 'unknown_animation_id', received: animationId } };
+  const s = sanitizeCoreAnimIndex(idx);
+  return s.fallback ? { index: s.index, fallback: { reason: s.fallback.reason, received: animationId } } : s;
+}
+
+/** `tailStateIndex` 數值消毒：`0..7` 原值，其餘回退 `0 (neutral)`。 */
+export function sanitizeTailStateIndex(value: unknown): SanitizedIndex<IndexFallbackReason> {
+  if (isIntegerIn(value, 0, TAIL_STATES.length - 1)) return { index: value, fallback: null };
+  return { index: TAIL_STATE_FALLBACK_INDEX, fallback: { reason: indexFallbackReason(value), received: value } };
+}
+
+/** 由 `TailState` 字串（或任意未知值）取得 `tailStateIndex`，未知回退 `0`。 */
+export function resolveTailStateIndex(tailState: unknown): SanitizedIndex<IndexFallbackReason> {
+  const idx = typeof tailState === 'string' ? (TAIL_STATES as readonly string[]).indexOf(tailState) : -1;
+  if (idx < 0) return { index: TAIL_STATE_FALLBACK_INDEX, fallback: { reason: 'unknown_value', received: tailState } };
+  return { index: idx, fallback: null };
+}
+
+const LOCAL_MOTION_MAX = Math.max(...Object.values(LOCAL_MOTION_INDEX_MAP));
+
+/** `localMotionIndex` 消毒：`0..4` 原值，未提供視為 `0`，其餘非法值回退 `0`。 */
+export function sanitizeLocalMotionIndex(value: unknown): SanitizedIndex<IndexFallbackReason> {
+  if (value === undefined) return { index: LOCAL_MOTION_FALLBACK_INDEX, fallback: null };
+  if (isIntegerIn(value, 0, LOCAL_MOTION_MAX)) return { index: value, fallback: null };
+  return { index: LOCAL_MOTION_FALLBACK_INDEX, fallback: { reason: indexFallbackReason(value), received: value } };
+}
+
+// ---------------------------------------------------------------------------
+// Track 3 表情推導（§3.2）
+// ---------------------------------------------------------------------------
+
+const CORE_SLEEP = 3;
+const CORE_EAT = 4;
+const CORE_PET = 5;
+
+export interface ExpressionIndices {
+  readonly eyelidExprIndex: number;
+  readonly mouthExprIndex: number;
+}
+
+/**
+ * Track 3 眼皮／嘴型推導（§3.2「由渲染層依 coreAnimIndex + isSleeping + isHealthCritical 決定」）。
+ *
+ * 邊界優先序（由高至低，依派工包列示順序）：
+ * 1. 睡眠：`isSleeping` 或 `coreAnimIndex === 3 (sleep)` → 眼皮 `2 sleep_closed`、嘴 `0 smile`。
+ * 2. 健康危急：`isHealthCritical` → 眼皮 `4 sad_droopy`、嘴 `1 blep_tongue`（壓過 eat／pet）。
+ * 3. `coreAnimIndex === 4 (eat)` → 眼皮 `0 neutral`、嘴 `2 eat_open`。
+ * 4. `coreAnimIndex === 5 (pet)` → 眼皮 `1 happy_squint`、嘴 `0 smile`。
+ * 5. 其他（含 Phase C 回退後之 `0 idle`）→ 眼皮 `0 neutral`、嘴 `0 smile`。
+ *
+ * `coreAnimIndex` 應為已消毒值；未消毒值仍會先經 `sanitizeCoreAnimIndex`。
+ */
+export function deriveExpressionIndices(
+  coreAnimIndex: number,
+  isSleeping: boolean,
+  isHealthCritical: boolean,
+): ExpressionIndices {
+  const core = sanitizeCoreAnimIndex(coreAnimIndex).index;
+  if (isSleeping === true || core === CORE_SLEEP) {
+    return { eyelidExprIndex: EYELID_EXPR_INDEX_MAP.sleep_closed, mouthExprIndex: MOUTH_EXPR_INDEX_MAP.smile };
+  }
+  if (isHealthCritical === true) {
+    return { eyelidExprIndex: EYELID_EXPR_INDEX_MAP.sad_droopy, mouthExprIndex: MOUTH_EXPR_INDEX_MAP.blep_tongue };
+  }
+  if (core === CORE_EAT) {
+    return { eyelidExprIndex: EYELID_EXPR_INDEX_MAP.neutral, mouthExprIndex: MOUTH_EXPR_INDEX_MAP.eat_open };
+  }
+  if (core === CORE_PET) {
+    return { eyelidExprIndex: EYELID_EXPR_INDEX_MAP.happy_squint, mouthExprIndex: MOUTH_EXPR_INDEX_MAP.smile };
+  }
+  return { eyelidExprIndex: EYELID_EXPR_INDEX_MAP.neutral, mouthExprIndex: MOUTH_EXPR_INDEX_MAP.smile };
+}
+
+// ---------------------------------------------------------------------------
+// 主映射
+// ---------------------------------------------------------------------------
+
+/**
+ * 唯讀將 `PetViewModel`（＋可選本地互動）映射為 `CatMainSM` 12 Input 與圖示透傳狀態。
+ * 本函式不修改輸入、不讀時間、不使用亂數，相同輸入恆得相同輸出。
+ */
+export function mapViewModelToRiveInputs(viewModel: PetViewModel, local: LocalInteractionInput = {}): CatMainSMState {
+  const behavior = viewModel.behavior;
+  const display = viewModel.display;
+
+  const core = resolveCoreAnimIndex(behavior.animationId);
+  const tail = resolveTailStateIndex(behavior.tailState);
+  const isSleeping = display.isSleeping === true;
+  const isHealthCritical = display.isHealthCritical === true;
+  const expr = deriveExpressionIndices(core.index, isSleeping, isHealthCritical);
+
+  const lookX = clampUnit(local.lookX);
+  const lookY = clampUnit(local.lookY);
+  const motion = sanitizeLocalMotionIndex(local.localMotionIndex);
+  const blinkRequested = local.blinkRequested === true;
+  const blinkTrigger = blinkRequested && !isSleeping;
+
+  const visibleIconIds = behavior.iconIds;
+
+  return {
+    coreAnimIndex: core.index,
+    isSleeping,
+    isHealthCritical,
+    tailStateIndex: tail.index,
+    eyelidExprIndex: expr.eyelidExprIndex,
+    mouthExprIndex: expr.mouthExprIndex,
+    blinkTrigger,
+    lookX,
+    lookY,
+    turnDir: clampUnit(local.turnDir),
+    petTilt: clampUnit(local.petTilt),
+    localMotionIndex: motion.index,
+    visibleIconIds,
+    showStatusBubble: visibleIconIds.length > 0,
+    eyeLookOffsetPx: { x: lookX * LOOK_X_MAX_PX, y: lookY * LOOK_Y_MAX_PX },
+    diagnostics: {
+      coreAnimFallback: core.fallback,
+      tailStateFallback: tail.fallback,
+      localMotionFallback: motion.fallback,
+      blinkSuppressedBySleep: blinkRequested && isSleeping,
+    },
+  };
+}
+
+/** 擷取純 12 Input（供 Rive runtime 逐一 set／fire）。 */
+export function toCatMainSMInputs(state: CatMainSMInputs): CatMainSMInputs {
+  return {
+    coreAnimIndex: state.coreAnimIndex,
+    isSleeping: state.isSleeping,
+    isHealthCritical: state.isHealthCritical,
+    tailStateIndex: state.tailStateIndex,
+    eyelidExprIndex: state.eyelidExprIndex,
+    mouthExprIndex: state.mouthExprIndex,
+    blinkTrigger: state.blinkTrigger,
+    lookX: state.lookX,
+    lookY: state.lookY,
+    turnDir: state.turnDir,
+    petTilt: state.petTilt,
+    localMotionIndex: state.localMotionIndex,
+  };
+}

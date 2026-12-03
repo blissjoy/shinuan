@@ -1,0 +1,11 @@
+{
+  "name": "@shinuan/cat-rive-bridge",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "拾暖伴伴 Phase B Rive 橋接契約套件（SHINUAN-B2-01a）：CatMainSM 12 Input 映射、渲染雙鐵律契約模型與 Rive 匯入計畫；核心零平台 I/O，Node 檔案輔助另見 ./node 子路徑。",
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/node.ts"
+  }
+}
