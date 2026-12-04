@@ -46,9 +46,84 @@ describe('FIXTURE-CORE Schema', () => {
     );
     expect(issuesOf((f) => (f['entries'][3].litter.kittens[1].genetics.appearance.coatPattern = 5))).toContain('coatPattern');
     expect(issuesOf((f) => delete f['entries'][0].litter.kittens[0].genetics.appearance.colorParams)).toContain('colorParams');
-    expect(issuesOf((f) => delete f['entries'][0].litter.kittens[0].genetics)).toContain('genetics.appearance');
+    expect(issuesOf((f) => delete f['entries'][0].litter.kittens[0].genetics)).toContain('kittens[0].genetics: genetics must be an object');
     expect(issuesOf((f) => (f['entries'][0].litter.kittens[0].kittenIndex = 9))).toContain('kittenIndex');
     expect(issuesOf((f) => (f['entries'][0].litter.kittens[0].hasHiddenQuirks = 'yes'))).toContain('hasHiddenQuirks');
+  });
+
+  describe('完整 AdoptionLitter／AdoptionKittenPreview 契約（R1）', () => {
+    const K = (f: Record<string, any>): Record<string, any> => f['entries'][0].litter.kittens[0];
+
+    it('basePersonality：缺漏、非物件、欄位缺漏、非數字、超出 0..100', () => {
+      expect(issuesOf((f) => delete K(f).basePersonality)).toContain('kittens[0].basePersonality: basePersonality must be an object');
+      expect(issuesOf((f) => (K(f).basePersonality = 'x'))).toContain('basePersonality');
+      expect(issuesOf((f) => delete K(f).basePersonality.tsundere)).toContain('basePersonality.tsundere');
+      expect(issuesOf((f) => (K(f).basePersonality.affection = '70'))).toContain('basePersonality.affection');
+      expect(issuesOf((f) => (K(f).basePersonality.laziness = 101))).toContain('basePersonality.laziness');
+      expect(issuesOf((f) => (K(f).basePersonality.curiosity = -1))).toContain('basePersonality.curiosity');
+      expect(issuesOf((f) => (K(f).basePersonality.curiosity = Number.NaN))).toContain('basePersonality.curiosity');
+    });
+
+    it('geneticsSummaryTags：非陣列或元素非字串', () => {
+      expect(issuesOf((f) => (K(f).geneticsSummaryTags = 'tag'))).toContain('geneticsSummaryTags: must be an array');
+      expect(issuesOf((f) => (K(f).geneticsSummaryTags = ['ok', 5]))).toContain('geneticsSummaryTags[1]');
+      expect(issuesOf((f) => (K(f).geneticsSummaryTags = [null]))).toContain('geneticsSummaryTags[0]');
+    });
+
+    it('性別 gender：缺漏或非法值', () => {
+      expect(issuesOf((f) => delete K(f).genetics.gender)).toContain('genetics.gender');
+      expect(issuesOf((f) => (K(f).genetics.gender = 'other'))).toContain('genetics.gender');
+    });
+
+    it('genetics 中繼欄位：seed、版本、品種、父母 PetId', () => {
+      for (const key of ['seed', 'prngAlgorithmVersion', 'geneticsVersion', 'rulesVersion']) {
+        expect(issuesOf((f) => delete K(f).genetics[key])).toContain(`genetics.${key}`);
+      }
+      expect(issuesOf((f) => (K(f).genetics.fatherBreed = 'dog'))).toContain('genetics.fatherBreed');
+      expect(issuesOf((f) => delete K(f).genetics.motherBreed)).toContain('genetics.motherBreed');
+      expect(issuesOf((f) => (K(f).genetics.fatherPetId = 5))).toContain('genetics.fatherPetId');
+      expect(issuesOf((f) => delete K(f).genetics.motherPetId)).toContain('genetics.motherPetId');
+    });
+
+    it('coatGenotype 與 coatLength：缺漏、等位基因非法、長度錯誤、irisPigment 非法', () => {
+      expect(issuesOf((f) => delete K(f).genetics.coatGenotype)).toContain('genetics.coatGenotype');
+      expect(issuesOf((f) => (K(f).genetics.coatGenotype.orange = ['X']))).toContain('coatGenotype.orange');
+      expect(issuesOf((f) => (K(f).genetics.coatGenotype.orange = []))).toContain('coatGenotype.orange');
+      expect(issuesOf((f) => (K(f).genetics.coatGenotype.black = ['B']))).toContain('coatGenotype.black');
+      expect(issuesOf((f) => (K(f).genetics.coatGenotype.dilute = ['D', 'z']))).toContain('coatGenotype.dilute');
+      expect(issuesOf((f) => delete K(f).genetics.coatGenotype.coatLength)).toContain('coatGenotype.coatLength');
+      expect(issuesOf((f) => (K(f).genetics.coatGenotype.irisPigment = 3))).toContain('coatGenotype.irisPigment');
+      expect(issuesOf((f) => (K(f).genetics.coatLength = 'medium'))).toContain('genetics.coatLength');
+    });
+
+    it('noseColor／pawPadColor：缺漏、欄位錯誤', () => {
+      expect(issuesOf((f) => delete K(f).genetics.noseColor)).toContain('genetics.noseColor');
+      expect(issuesOf((f) => (K(f).genetics.noseColor.hex = 7))).toContain('noseColor.hex');
+      expect(issuesOf((f) => delete K(f).genetics.pawPadColor.id)).toContain('pawPadColor.id');
+      expect(issuesOf((f) => (K(f).genetics.pawPadColor.secondaryHex = 3))).toContain('pawPadColor.secondaryHex');
+    });
+
+    it('easterEggs：非陣列或含未知彩蛋', () => {
+      expect(issuesOf((f) => (K(f).genetics.easterEggs = 'x'))).toContain('genetics.easterEggs');
+      expect(issuesOf((f) => (K(f).genetics.easterEggs = ['unknown_egg']))).toContain('genetics.easterEggs[0]');
+    });
+
+    it('appearance 七層枚舉值與 colorParams 型別／範圍', () => {
+      expect(issuesOf((f) => (K(f).genetics.appearance.head = 'no_such_head'))).toContain('appearance.head');
+      expect(issuesOf((f) => (K(f).genetics.appearance.pupilColor = ''))).toContain('appearance.pupilColor');
+      expect(issuesOf((f) => (K(f).genetics.appearance.colorParams.secondaryHex = 1))).toContain('colorParams.secondaryHex');
+      expect(issuesOf((f) => delete K(f).genetics.appearance.colorParams.primaryHex)).toContain('colorParams.primaryHex');
+      expect(issuesOf((f) => (K(f).genetics.appearance.colorParams.lightnessDelta = 0.5))).toContain('colorParams.lightnessDelta');
+      expect(issuesOf((f) => (K(f).genetics.appearance.colorParams.saturationDelta = 'x'))).toContain('colorParams.saturationDelta');
+    });
+
+    it('同胎 kittenId 必須唯一', () => {
+      expect(issuesOf((f) => (f['entries'][0].litter.kittens[1].kittenId = K(f).kittenId))).toContain('unique');
+    });
+
+    it('已提交夾具全部 81 隻小貓皆通過完整驗證（無假陽性）', () => {
+      expect(parseFixtureCore(cloneFixture()).ok).toBe(true);
+    });
   });
 
   it('暫代警告：代碼、欄位與長度錯誤', () => {

@@ -3,6 +3,18 @@
  * 父母 ID、胎數 3～5、每隻小貓外觀欄位、暫代警告、中繼資料；任一項不符即回報明確錯誤。
  * 全部為純函式，不丟例外（回傳錯誤清單）。
  */
+import {
+  APPEARANCE_LAYER_NAMES,
+  APPEARANCE_LAYER_TRAITS,
+  BREED_IDS,
+  COAT_AUTOSOMAL_ALLELES,
+  COAT_LENGTH_PHENOTYPES,
+  COLOR_PARAMS_DELTA_RANGE,
+  GENETICS_EASTER_EGG_IDS,
+  IRIS_PIGMENT_LEVELS,
+  ORANGE_ALLELES,
+  PET_GENDERS,
+} from '../../contracts/src/index';
 import { COMPOSITOR_WARNING_CODES, DATA_SOURCE_TAGS, FIXTURE_SCHEMA_VERSION, type FixtureCore } from './types';
 
 export interface SchemaIssue {
@@ -14,7 +26,6 @@ export type FixtureParseResult =
   | { readonly ok: true; readonly fixture: FixtureCore }
   | { readonly ok: false; readonly issues: readonly SchemaIssue[] };
 
-const APPEARANCE_STRING_FIELDS = Object.freeze(['head', 'ears', 'eyes', 'pupilColor', 'coatPattern', 'tail', 'body'] as const);
 const SHA256_PATTERN = /^[0-9a-f]{64}$/;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -50,6 +61,129 @@ function validateProbability(value: unknown, path: string, issues: SchemaIssue[]
   }
 }
 
+function isStringOrNull(value: unknown): boolean {
+  return value === null || typeof value === 'string';
+}
+
+function isOneOf(list: readonly unknown[], value: unknown): boolean {
+  return list.includes(value);
+}
+
+function validateStringArrayOf(value: unknown, allowed: readonly string[] | null, path: string, issues: SchemaIssue[]): void {
+  if (!Array.isArray(value)) {
+    issues.push({ path, message: 'must be an array.' });
+    return;
+  }
+  value.forEach((item, i) => {
+    if (typeof item !== 'string' || (allowed !== null && !allowed.includes(item))) {
+      issues.push({ path: `${path}[${i}]`, message: allowed === null ? 'must be a string.' : `must be one of ${allowed.join(', ')}.` });
+    }
+  });
+}
+
+function validateAppearance(value: unknown, path: string, issues: SchemaIssue[]): void {
+  if (!isRecord(value)) {
+    issues.push({ path, message: 'appearance must be an object.' });
+    return;
+  }
+  for (const field of APPEARANCE_LAYER_NAMES) {
+    const allowed = APPEARANCE_LAYER_TRAITS[field] as readonly string[];
+    if (!isOneOf(allowed, value[field])) {
+      issues.push({ path: `${path}.${field}`, message: `must be one of ${allowed.join(', ')}.` });
+    }
+  }
+  const color = value['colorParams'];
+  if (!isRecord(color)) {
+    issues.push({ path: `${path}.colorParams`, message: 'colorParams must be an object.' });
+    return;
+  }
+  if (!isNonEmptyString(color['primaryHex'])) issues.push({ path: `${path}.colorParams.primaryHex`, message: 'must be a non-empty string.' });
+  if (!isStringOrNull(color['secondaryHex'])) issues.push({ path: `${path}.colorParams.secondaryHex`, message: 'must be a string or null.' });
+  for (const key of ['lightnessDelta', 'saturationDelta'] as const) {
+    const v = color[key];
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < COLOR_PARAMS_DELTA_RANGE.min || v > COLOR_PARAMS_DELTA_RANGE.max) {
+      issues.push({
+        path: `${path}.colorParams.${key}`,
+        message: `must be a finite number within ${COLOR_PARAMS_DELTA_RANGE.min}..${COLOR_PARAMS_DELTA_RANGE.max}.`,
+      });
+    }
+  }
+}
+
+function validateCoatGenotype(value: unknown, path: string, issues: SchemaIssue[]): void {
+  if (!isRecord(value)) {
+    issues.push({ path, message: 'coatGenotype must be an object.' });
+    return;
+  }
+  const orange = value['orange'];
+  if (
+    !Array.isArray(orange) ||
+    (orange.length !== 1 && orange.length !== 2) ||
+    !orange.every((a) => isOneOf(ORANGE_ALLELES, a))
+  ) {
+    issues.push({ path: `${path}.orange`, message: `must be an array of 1 or 2 alleles from ${ORANGE_ALLELES.join(', ')}.` });
+  }
+  for (const [locus, alleles] of Object.entries(COAT_AUTOSOMAL_ALLELES)) {
+    const pair = value[locus];
+    if (!Array.isArray(pair) || pair.length !== 2 || !pair.every((a) => isOneOf(alleles, a))) {
+      issues.push({ path: `${path}.${locus}`, message: `must be an allele pair from ${alleles.join(', ')}.` });
+    }
+  }
+  if (!isOneOf(IRIS_PIGMENT_LEVELS, value['irisPigment'])) {
+    issues.push({ path: `${path}.irisPigment`, message: `must be one of ${IRIS_PIGMENT_LEVELS.join(', ')}.` });
+  }
+}
+
+function validateFeatureColor(value: unknown, path: string, issues: SchemaIssue[]): void {
+  if (!isRecord(value)) {
+    issues.push({ path, message: 'must be an object.' });
+    return;
+  }
+  if (!isNonEmptyString(value['id'])) issues.push({ path: `${path}.id`, message: 'must be a non-empty string.' });
+  if (!isNonEmptyString(value['hex'])) issues.push({ path: `${path}.hex`, message: 'must be a non-empty string.' });
+  const second = value['secondaryHex'];
+  if (second !== undefined && !isStringOrNull(second)) issues.push({ path: `${path}.secondaryHex`, message: 'must be a string or null.' });
+}
+
+function validateGenetics(value: unknown, path: string, issues: SchemaIssue[]): void {
+  if (!isRecord(value)) {
+    issues.push({ path, message: 'genetics must be an object.' });
+    return;
+  }
+  for (const key of ['seed', 'prngAlgorithmVersion', 'geneticsVersion', 'rulesVersion'] as const) {
+    if (!isNonEmptyString(value[key])) issues.push({ path: `${path}.${key}`, message: 'must be a non-empty string.' });
+  }
+  for (const key of ['fatherBreed', 'motherBreed'] as const) {
+    if (!isOneOf(BREED_IDS, value[key])) issues.push({ path: `${path}.${key}`, message: `must be one of ${BREED_IDS.join(', ')}.` });
+  }
+  for (const key of ['fatherPetId', 'motherPetId'] as const) {
+    if (!isStringOrNull(value[key])) issues.push({ path: `${path}.${key}`, message: 'must be a string or null.' });
+  }
+  if (!isOneOf(PET_GENDERS, value['gender'])) issues.push({ path: `${path}.gender`, message: `must be one of ${PET_GENDERS.join(', ')}.` });
+  if (!isOneOf(COAT_LENGTH_PHENOTYPES, value['coatLength'])) {
+    issues.push({ path: `${path}.coatLength`, message: `must be one of ${COAT_LENGTH_PHENOTYPES.join(', ')}.` });
+  }
+  validateCoatGenotype(value['coatGenotype'], `${path}.coatGenotype`, issues);
+  validateFeatureColor(value['noseColor'], `${path}.noseColor`, issues);
+  validateFeatureColor(value['pawPadColor'], `${path}.pawPadColor`, issues);
+  const eggs = value['easterEggs'];
+  if (eggs !== undefined) validateStringArrayOf(eggs, GENETICS_EASTER_EGG_IDS, `${path}.easterEggs`, issues);
+  validateAppearance(value['appearance'], `${path}.appearance`, issues);
+}
+
+function validatePersonality(value: unknown, path: string, issues: SchemaIssue[]): void {
+  if (!isRecord(value)) {
+    issues.push({ path, message: 'basePersonality must be an object.' });
+    return;
+  }
+  for (const key of ['affection', 'laziness', 'tsundere', 'curiosity'] as const) {
+    const v = value[key];
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || v > 100) {
+      issues.push({ path: `${path}.${key}`, message: 'must be a finite number within 0..100.' });
+    }
+  }
+}
+
 function validateKitten(value: unknown, path: string, expectedIndex: number, issues: SchemaIssue[]): string | null {
   if (!isRecord(value)) {
     issues.push({ path, message: 'kitten must be an object.' });
@@ -60,24 +194,9 @@ function validateKitten(value: unknown, path: string, expectedIndex: number, iss
   if (value['kittenIndex'] !== expectedIndex) {
     issues.push({ path: `${path}.kittenIndex`, message: `must equal ${expectedIndex}.` });
   }
-  const genetics = value['genetics'];
-  const appearance = isRecord(genetics) ? genetics['appearance'] : undefined;
-  if (!isRecord(appearance)) {
-    issues.push({ path: `${path}.genetics.appearance`, message: 'appearance must be an object.' });
-  } else {
-    for (const field of APPEARANCE_STRING_FIELDS) {
-      if (!isNonEmptyString(appearance[field])) {
-        issues.push({ path: `${path}.genetics.appearance.${field}`, message: 'must be a non-empty string.' });
-      }
-    }
-    const color = appearance['colorParams'];
-    if (!isRecord(color) || !isNonEmptyString(color['primaryHex'])) {
-      issues.push({ path: `${path}.genetics.appearance.colorParams`, message: 'colorParams.primaryHex must be a non-empty string.' });
-    }
-  }
-  if (!Array.isArray(value['geneticsSummaryTags'])) {
-    issues.push({ path: `${path}.geneticsSummaryTags`, message: 'must be an array.' });
-  }
+  validateGenetics(value['genetics'], `${path}.genetics`, issues);
+  validatePersonality(value['basePersonality'], `${path}.basePersonality`, issues);
+  validateStringArrayOf(value['geneticsSummaryTags'], null, `${path}.geneticsSummaryTags`, issues);
   if (typeof value['hasHiddenQuirks'] !== 'boolean') {
     issues.push({ path: `${path}.hasHiddenQuirks`, message: 'must be a boolean.' });
   }
@@ -155,6 +274,10 @@ function validateEntry(value: unknown, path: string, issues: SchemaIssue[]): str
       issues.push({ path: `${path}.litter.kittens`, message: 'kittens length must equal litterSize.' });
     }
     kittens.forEach((k, i) => kittenIds.push(validateKitten(k, `${path}.litter.kittens[${i}]`, i, issues)));
+    const ids = kittenIds.filter((id): id is string => id !== null);
+    if (new Set(ids).size !== ids.length) {
+      issues.push({ path: `${path}.litter.kittens`, message: 'kittenId must be unique within a litter.' });
+    }
   }
   validateWarnings(value['kittenWarnings'], `${path}.kittenWarnings`, kittenIds, issues);
   return isNonEmptyString(seed) ? seed : null;
