@@ -379,6 +379,112 @@ describe('PNG 完整性驗證 validatePng（B-01）', () => {
   });
 });
 
+describe('PNG 語意驗證（B-01-R2，D9 ①～⑤）', () => {
+  function ihdrRaw(w: number, h: number, bitDepth: number, colorType: number, comp = 0, filt = 0, interlace = 0): Uint8Array {
+    const d = new Uint8Array(13);
+    const dv = new DataView(d.buffer);
+    dv.setUint32(0, w);
+    dv.setUint32(4, h);
+    d[8] = bitDepth;
+    d[9] = colorType;
+    d[10] = comp;
+    d[11] = filt;
+    d[12] = interlace;
+    return chunk('IHDR', d);
+  }
+  const iend = (): Uint8Array => chunk('IEND', new Uint8Array(0));
+  const tagChunk = (tag: string): Uint8Array => chunk('tEXt', new TextEncoder().encode(`${TAG_PREFIX}${tag}`));
+  /** 資料列：每列 filter byte＋rowBytes 個 0；`filters` 可指定各列 filter byte。 */
+  function idatRows(h: number, rowBytes: number, filters: readonly number[] = []): Uint8Array {
+    const raw = Buffer.alloc(h * (rowBytes + 1));
+    for (let y = 0; y < h; y++) raw[y * (rowBytes + 1)] = filters[y] ?? 0;
+    return chunk('IDAT', new Uint8Array(deflateSync(raw)));
+  }
+  const plte = (n: number): Uint8Array => chunk('PLTE', new Uint8Array(n * 3));
+
+  /** 驗證回報錯誤，且經 prepareSlotInjection 時不會呼叫 decodeImage、狀態為 error。 */
+  async function expectRejected(bytes: Uint8Array, reason: RegExp): Promise<void> {
+    const v = await validatePng(bytes);
+    expect(v.ok, `應拒絕，reason=${String(v.reason)}`).toBe(false);
+    expect(v.reason).toMatch(reason);
+    const { runtime, decoded } = fakeRuntime();
+    const inj = await prepareSlotInjection(runtime, { sources: { ...fullSources(), slot_nose: { pngBytes: bytes, origin: 'bad.png' } } });
+    inj.assetLoader(new FakeAsset('slot_nose'));
+    const r = inj.finalize().slots.find((x) => x.slot === 'slot_nose')!;
+    expect(r.status).toBe('error');
+    expect(decoded).not.toContain('bad');
+  }
+
+  it('合法的各種 colorType／bitDepth 組合都通過（含 indexed＋PLTE、灰階 1 bit）', async () => {
+    const cases: Array<[number, number, number]> = [
+      [8, 6, 4],
+      [16, 6, 4],
+      [8, 2, 3],
+      [8, 0, 1],
+      [1, 0, 1],
+      [8, 4, 2],
+    ];
+    for (const [bd, ct, ch] of cases) {
+      const rb = Math.ceil((3 * ch * bd) / 8);
+      const v = await validatePng(concat(SIG, ihdrRaw(3, 2, bd, ct), idatRows(2, rb), iend()));
+      expect(v.ok, `bd=${bd} ct=${ct}: ${String(v.reason)}`).toBe(true);
+    }
+    const idx = await validatePng(concat(SIG, ihdrRaw(3, 2, 8, 3), plte(4), idatRows(2, 3), iend()));
+    expect(idx.ok).toBe(true);
+  });
+
+  it('① 不合法的 bitDepth／colorType 組合 → 拒絕', async () => {
+    await expectRejected(concat(SIG, ihdrRaw(1, 1, 16, 3), tagChunk('bad'), plte(1), idatRows(1, 2), iend()), /組合不合法/);
+    await expectRejected(concat(SIG, ihdrRaw(1, 1, 4, 6), tagChunk('bad'), idatRows(1, 2), iend()), /組合不合法/);
+    await expectRejected(concat(SIG, ihdrRaw(1, 1, 7, 0), tagChunk('bad'), idatRows(1, 1), iend()), /組合不合法/);
+  });
+
+  it('① compression／filter method 非 0 → 拒絕', async () => {
+    await expectRejected(concat(SIG, ihdrRaw(1, 1, 8, 6, 1), tagChunk('bad'), idatRows(1, 4), iend()), /compression method/);
+    await expectRejected(concat(SIG, ihdrRaw(1, 1, 8, 6, 0, 1), tagChunk('bad'), idatRows(1, 4), iend()), /filter method/);
+  });
+
+  it('① 未知的 colorType → 拒絕', async () => {
+    await expectRejected(concat(SIG, ihdrRaw(1, 1, 8, 5), tagChunk('bad'), idatRows(1, 4), iend()), /未知的色彩型別/);
+  });
+
+  it('④ 交錯（Adam7）一律拒絕；其他 interlace 值為不合法', async () => {
+    await expectRejected(concat(SIG, ihdrRaw(1, 1, 8, 6, 0, 0, 1), tagChunk('bad'), idatRows(1, 4), iend()), /交錯/);
+    await expectRejected(concat(SIG, ihdrRaw(1, 1, 8, 6, 0, 0, 2), tagChunk('bad'), idatRows(1, 4), iend()), /interlace method 2/);
+  });
+
+  it('② colorType 3 缺 PLTE → 拒絕', async () => {
+    await expectRejected(concat(SIG, ihdrRaw(1, 1, 8, 3), tagChunk('bad'), idatRows(1, 1), iend()), /缺少 PLTE/);
+  });
+
+  it('② PLTE 位於 IDAT 之後、重複、長度不合法、colorType 0／4 帶 PLTE → 拒絕', async () => {
+    await expectRejected(concat(SIG, ihdrRaw(1, 1, 8, 3), tagChunk('bad'), idatRows(1, 1), plte(1), iend()), /PLTE 必須位於第一個 IDAT 之前|缺少 PLTE/);
+    await expectRejected(concat(SIG, ihdrRaw(1, 1, 8, 2), tagChunk('bad'), plte(1), idatRows(1, 3), plte(1), iend()), /PLTE 必須位於第一個 IDAT 之前|多個 PLTE/);
+    await expectRejected(concat(SIG, ihdrRaw(1, 1, 8, 2), tagChunk('bad'), plte(1), plte(1), idatRows(1, 3), iend()), /多個 PLTE/);
+    await expectRejected(concat(SIG, ihdrRaw(1, 1, 8, 3), tagChunk('bad'), chunk('PLTE', new Uint8Array(4)), idatRows(1, 1), iend()), /PLTE 長度/);
+    await expectRejected(concat(SIG, ihdrRaw(1, 1, 2, 3), tagChunk('bad'), plte(5), idatRows(1, 1), iend()), /超過 bitDepth/);
+    await expectRejected(concat(SIG, ihdrRaw(1, 1, 8, 0), tagChunk('bad'), plte(1), idatRows(1, 1), iend()), /不得有 PLTE/);
+    await expectRejected(concat(SIG, ihdrRaw(1, 1, 8, 4), tagChunk('bad'), plte(1), idatRows(1, 2), iend()), /不得有 PLTE/);
+  });
+
+  it('② 未知的 critical chunk → 拒絕；未知的 ancillary chunk 仍可通過', async () => {
+    await expectRejected(concat(SIG, ihdrRaw(1, 1, 8, 6), tagChunk('bad'), chunk('ABCD', new Uint8Array(2)), idatRows(1, 4), iend()), /未知的 critical chunk ABCD/);
+    const ok = await validatePng(concat(SIG, ihdrRaw(1, 1, 8, 6), chunk('abCD', new Uint8Array(2)), idatRows(1, 4), iend()));
+    expect(ok.ok).toBe(true);
+  });
+
+  it('② chunk 型別含非字母位元組 → 拒絕', async () => {
+    await expectRejected(concat(SIG, ihdrRaw(1, 1, 8, 6), tagChunk('bad'), chunk('AB1D', new Uint8Array(0)), idatRows(1, 4), iend()), /非字母/);
+  });
+
+  it('③ 掃描線 filter byte 超出 0～4（任一列）→ 拒絕，並指出列號', async () => {
+    await expectRejected(concat(SIG, ihdrRaw(2, 3, 8, 6), tagChunk('bad'), idatRows(3, 8, [0, 1, 5]), iend()), /第 2 列 filter byte 5/);
+    await expectRejected(concat(SIG, ihdrRaw(1, 1, 8, 6), tagChunk('bad'), idatRows(1, 4, [255]), iend()), /filter byte 255/);
+    const good = await validatePng(concat(SIG, ihdrRaw(2, 5, 8, 6), idatRows(5, 8, [0, 1, 2, 3, 4]), iend()));
+    expect(good.ok).toBe(true);
+  });
+});
+
 describe('載入失敗清理（B-02）', () => {
   function countingRuntime(mode: 'loadError' | 'timeout') {
     const unrefs: string[] = [];
