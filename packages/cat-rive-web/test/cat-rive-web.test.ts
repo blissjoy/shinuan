@@ -457,6 +457,11 @@ describe('PNG 語意驗證（B-01-R2，D9 ①～⑤）', () => {
     await expectRejected(concat(SIG, ihdrRaw(1, 1, 8, 3), tagChunk('bad'), idatRows(1, 1), iend()), /缺少 PLTE/);
   });
 
+  it('② colorType 2 只有一個 PLTE 且位於第一個 IDAT 之後 → 拒絕（PLTE 順序）', async () => {
+    await expectRejected(concat(SIG, ihdrRaw(1, 1, 8, 2), tagChunk('bad'), idatRows(1, 3), plte(1), iend()), /PLTE 必須位於第一個 IDAT 之前/);
+    await expectRejected(concat(SIG, ihdrRaw(1, 1, 8, 6), tagChunk('bad'), idatRows(1, 4), plte(1), iend()), /PLTE 必須位於第一個 IDAT 之前/);
+  });
+
   it('② PLTE 位於 IDAT 之後、重複、長度不合法、colorType 0／4 帶 PLTE → 拒絕', async () => {
     await expectRejected(concat(SIG, ihdrRaw(1, 1, 8, 3), tagChunk('bad'), idatRows(1, 1), plte(1), iend()), /PLTE 必須位於第一個 IDAT 之前|缺少 PLTE/);
     await expectRejected(concat(SIG, ihdrRaw(1, 1, 8, 2), tagChunk('bad'), plte(1), idatRows(1, 3), plte(1), iend()), /PLTE 必須位於第一個 IDAT 之前|多個 PLTE/);
@@ -475,6 +480,32 @@ describe('PNG 語意驗證（B-01-R2，D9 ①～⑤）', () => {
 
   it('② chunk 型別含非字母位元組 → 拒絕', async () => {
     await expectRejected(concat(SIG, ihdrRaw(1, 1, 8, 6), tagChunk('bad'), chunk('AB1D', new Uint8Array(0)), idatRows(1, 4), iend()), /非字母/);
+  });
+
+  it('N-2 解壓資料遠超預期長度 → 立即中止並回報超過預期', async () => {
+    await expectRejected(concat(SIG, ihdrRaw(1, 1, 8, 6), tagChunk('bad'), idatRows(5000, 4), iend()), /解壓資料超過預期長度 5/);
+  });
+
+  it('B-1 Fail-Closed：缺少 DecompressionStream 時回報 error 且不呼叫 decodeImage（測試後還原）', async () => {
+    const g = globalThis as { DecompressionStream?: unknown };
+    const original = g.DecompressionStream;
+    g.DecompressionStream = undefined;
+    try {
+      const v = await validatePng(png('nods'));
+      expect(v).toMatchObject({ ok: true, inflateChecked: false });
+      const { runtime, decoded } = fakeRuntime();
+      const inj = await prepareSlotInjection(runtime, { sources: { ...fullSources(), slot_nose: { pngBytes: png('nods'), origin: 'good.png' } } });
+      const a = new FakeAsset('slot_nose');
+      expect(inj.assetLoader(a)).toBe(false);
+      const r = inj.finalize().slots.find((x) => x.slot === 'slot_nose')!;
+      expect(r.status).toBe('error');
+      expect(r.reason).toMatch(/執行環境缺少 DecompressionStream，無法完整驗證/);
+      expect(decoded).not.toContain('nods');
+      expect(a.applied).toBeNull();
+    } finally {
+      g.DecompressionStream = original;
+    }
+    expect((globalThis as { DecompressionStream?: unknown }).DecompressionStream).toBe(original);
   });
 
   it('③ 掃描線 filter byte 超出 0～4（任一列）→ 拒絕，並指出列號', async () => {

@@ -191,7 +191,7 @@ export async function validatePng(bytes: Uint8Array): Promise<PngValidation> {
       let badFilter: { row: number; value: number } | null = null;
       for (;;) {
         const { done, value } = await reader.read();
-        if (done) return { n, badFilter };
+        if (done) return { n, badFilter, overflow: false };
         // 逐列檢查 filter byte：位置 stride 的整數倍
         const first = Math.ceil(n / stride) * stride;
         for (let p = first; p < n + value.length && badFilter === null; p += stride) {
@@ -199,11 +199,17 @@ export async function validatePng(bytes: Uint8Array): Promise<PngValidation> {
           if (b > 4) badFilter = { row: p / stride, value: b };
         }
         n += value.length;
+        // 已超過預期長度：立即中止讀取（避免惡意壓縮炸彈耗用記憶體）
+        if (n > expected) {
+          await reader.cancel().catch(() => undefined);
+          return { n, badFilter, overflow: true };
+        }
       }
     })();
     writer.write(r.idat.slice()).catch(() => undefined);
     writer.close().catch(() => undefined);
-    const { n, badFilter } = await readerP;
+    const { n, badFilter, overflow } = await readerP;
+    if (overflow) return fail(`IDAT 解壓資料超過預期長度 ${expected}（已讀 ${n}），已中止讀取`, r.width, r.height);
     if (n !== expected) return fail(`IDAT 解壓長度 ${n} 與 IHDR 推算的 ${expected} 不符`, r.width, r.height);
     if (badFilter) return fail(`第 ${badFilter.row} 列 filter byte ${badFilter.value} 不合法（須為 0～4）`, r.width, r.height);
     return { ok: true, width: r.width, height: r.height, reason: null, inflateChecked: true };

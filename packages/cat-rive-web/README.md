@@ -29,11 +29,11 @@ handle.dispose();
 
 ## 槽位圖片驗證
 
-注入前先完整驗證 PNG，失敗者回報 `error` 並說明原因，不送交 `decodeImage()`。驗證內容：簽章；逐 chunk 長度、型別字母與 CRC-32；IHDR（bitDepth 與 colorType 合法組合、compression／filter method 必為 0）；**交錯（Adam7）PNG 一律拒絕**（compositor 不產生交錯圖）；colorType 3 必須有 PLTE、PLTE 須在第一個 IDAT 前且項數合法、colorType 0／4 不得有 PLTE；未知的 critical chunk 拒絕；IDAT 連續、IEND 為最後一個 chunk；IDAT 以 zlib 完整解壓、長度須等於 height × (列位元組數 + 1)，且每列 filter byte 須為 0～4。
+注入前先完整驗證 PNG，失敗者回報 `error` 並說明原因，不送交 `decodeImage()`。驗證內容：簽章；逐 chunk 長度、型別字母與 CRC-32；IHDR（bitDepth 與 colorType 合法組合、compression／filter method 必為 0）；**交錯（Adam7）PNG 一律拒絕**（compositor 不產生交錯圖）；colorType 3 必須有 PLTE、PLTE 須在第一個 IDAT 前且項數合法、colorType 0／4 不得有 PLTE；未知的 critical chunk 拒絕；IDAT 連續、IEND 為最後一個 chunk；IDAT 以 zlib 完整解壓、長度須等於 height × (列位元組數 + 1)（超過預期即中止讀取）、且每列 filter byte 須為 0～4。**Fail-Closed**：執行環境沒有 `DecompressionStream` 時無法完整驗證，`prepareSlotInjection()` 一律回報 `error`（原因「執行環境缺少 DecompressionStream，無法完整驗證」）且不呼叫 `decodeImage()`，不會降級為只驗結構。
 
 ## 型別檢查範圍
 
-`tsconfig.json` 只涵蓋 `src/`（不含 Node 型別）。`test/` 的型別由根目錄既有的 `tsc -p tests` 檢查（其 `include` 涵蓋 `packages/*/test/**/*.ts` 並載入 Node 型別，測試使用 `node:zlib`）；兩者都包含在根目錄 `pnpm typecheck` 內。zlib 驗證使用標準 `DecompressionStream`；執行環境沒有此 API 時只做結構與 CRC 驗證（`validatePng()` 回傳 `inflateChecked: false`）。
+`tsconfig.json` 只涵蓋 `src/`（不含 Node 型別）。`test/` 的型別由根目錄既有的 `tsc -p tests` 檢查（其 `include` 涵蓋 `packages/*/test/**/*.ts` 並載入 Node 型別，測試使用 `node:zlib`）；兩者都包含在根目錄 `pnpm typecheck` 內。zlib 驗證使用標準 `DecompressionStream`。`validatePng()` 在沒有此 API 時只做結構與 CRC 並回傳 `inflateChecked: false`，但轉接層（`prepareSlotInjection()`）會把這種情況視為失敗（見上節）。
 
 ## 失敗清理
 

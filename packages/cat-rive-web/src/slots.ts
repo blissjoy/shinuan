@@ -101,6 +101,18 @@ async function decodeOne(
       reason: `無效的 PNG 檔頭或內容損毀（${v.reason ?? '未知'}；${bytes.length} 位元組），未送交 decodeImage`,
     };
   }
+  if (!v.inflateChecked) {
+    // Fail-Closed：無法完整驗證（無 zlib 解壓能力）時不信任輸入，不送交 decodeImage
+    return {
+      image: null,
+      width: v.width,
+      height: v.height,
+      status: 'error',
+      origin,
+      isPlaceholder,
+      reason: '執行環境缺少 DecompressionStream，無法完整驗證 PNG，未送交 decodeImage',
+    };
+  }
   const info = { width: v.width as number, height: v.height as number };
   try {
     const image = await runtime.decodeImage(bytes);
