@@ -1,0 +1,10 @@
+{
+  "name": "@shinuan/mobile-overlay-core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "拾暖伴伴 Phase B 手機桌面跳台核心（SHINUAN-B3-01a）：Virtual Perch Grid Schema Fail-Closed、單向穿過物理與窄方塊防呆、Headless JS Mock 契約；純 TypeScript、零外部依賴。",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}
