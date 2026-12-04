@@ -720,4 +720,69 @@ describe('TC-B3-02 Headless JS 2,000 ms 超時降級', () => {
     expect(await invokeWithOverlayDeadline(task)).toEqual({ status: 'timing_unavailable_degraded' });
     expect(called).toBe(0);
   });
+
+  it('D8 adapter fault-injection：clock／scheduler 拋錯不外拋，Fail-Closed 降級', async () => {
+    const boom = () => {
+      throw new Error('adapter boom');
+    };
+    let called = 0;
+    const task = () => {
+      called++;
+      return 1;
+    };
+    // 起始 nowMs 拋錯：不執行 task
+    const f1 = makeFakeTiming();
+    expect(
+      await invokeWithOverlayDeadline(task, { clock: { nowMs: boom }, scheduler: f1.scheduler }),
+    ).toEqual({ status: 'timing_unavailable_degraded' });
+    expect(called).toBe(0);
+    // schedule 拋錯：不執行 task
+    const f2 = makeFakeTiming();
+    expect(
+      await invokeWithOverlayDeadline(task, {
+        clock: f2.clock,
+        scheduler: { schedule: boom, cancel: f2.scheduler.cancel },
+      }),
+    ).toEqual({ status: 'timing_unavailable_degraded' });
+    expect(called).toBe(0);
+    // cancel 拋錯：結果不受影響
+    const f3 = makeFakeTiming();
+    expect(
+      await invokeWithOverlayDeadline(() => 'v', {
+        clock: f3.clock,
+        scheduler: { schedule: f3.scheduler.schedule, cancel: boom },
+      }),
+    ).toEqual({ status: 'ok', value: 'v', elapsedMs: 0 });
+    // deadline 路徑 cancel 拋錯：仍回 timeout_degraded
+    const f4 = makeFakeTiming();
+    const p4 = invokeWithOverlayDeadline(() => new Promise<string>(() => undefined), {
+      clock: f4.clock,
+      scheduler: { schedule: f4.scheduler.schedule, cancel: boom },
+    });
+    f4.advance(2000);
+    expect(await p4).toEqual({ status: 'timeout_degraded', elapsedMs: 2000, timeoutMs: 2000 });
+    // 結束時 nowMs 拋錯：成功與 task 錯誤皆回 timing_unavailable_degraded，不外洩 value／elapsedMs
+    for (const taskFn of [() => 'secret', () => Promise.reject(new Error('t'))]) {
+      let n = 0;
+      const clock = { nowMs: () => (n++ === 0 ? 1000 : boom()) };
+      const f5 = makeFakeTiming();
+      const r = await invokeWithOverlayDeadline(taskFn, { clock, scheduler: f5.scheduler });
+      expect(r).toEqual({ status: 'timing_unavailable_degraded' });
+    }
+    // deadline 到達後 nowMs 拋錯：以 timeoutMs 作為 elapsed 降級
+    const f6 = makeFakeTiming();
+    let m = 0;
+    const p6 = invokeWithOverlayDeadline(() => new Promise<string>(() => undefined), {
+      clock: { nowMs: () => (m++ === 0 ? 1000 : boom()) },
+      scheduler: f6.scheduler,
+    });
+    f6.advance(2000);
+    expect(await p6).toEqual({ status: 'timeout_degraded', elapsedMs: 2000, timeoutMs: 2000 });
+    // 起始 nowMs 回傳非有限值（回歸）
+    const f7 = makeFakeTiming();
+    expect(
+      await invokeWithOverlayDeadline(task, { clock: { nowMs: () => Number.NaN }, scheduler: f7.scheduler }),
+    ).toEqual({ status: 'timing_unavailable_degraded' });
+    expect(called).toBe(0);
+  });
 });

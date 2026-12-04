@@ -205,16 +205,35 @@ export async function invokeWithOverlayDeadline<T>(
     typeof options.timeoutMs === 'number' && Number.isFinite(options.timeoutMs) && options.timeoutMs > 0
       ? options.timeoutMs
       : OVERLAY_TIMEOUT_MS;
-  const startMs = clock.nowMs();
-  if (!Number.isFinite(startMs)) return { status: 'timing_unavailable_degraded' };
+  /** adapter 拋錯一律視為時間不可用（Fail-Closed），不外拋。 */
+  const safeNow = (): number | undefined => {
+    try {
+      const v = clock.nowMs();
+      return typeof v === 'number' && Number.isFinite(v) ? v : undefined;
+    } catch {
+      return undefined;
+    }
+  };
+  const startMs = safeNow();
+  if (startMs === undefined) return { status: 'timing_unavailable_degraded' };
 
-  const elapsedNow = (): number => clock.nowMs() - startMs;
+  const elapsedNow = (): number | undefined => {
+    const now = safeNow();
+    return now === undefined ? undefined : now - startMs;
+  };
   type Raced = { kind: 'value'; value: T } | { kind: 'error' } | { kind: 'deadline' };
 
   let handle: unknown;
+  let resolveDeadline: (r: Raced) => void = () => undefined;
   const deadline = new Promise<Raced>((resolve) => {
-    handle = scheduler.schedule(() => resolve({ kind: 'deadline' }), timeoutMs);
+    resolveDeadline = resolve;
   });
+  try {
+    handle = scheduler.schedule(() => resolveDeadline({ kind: 'deadline' }), timeoutMs);
+  } catch {
+    // 無法建立 deadline：不得在無保護下執行 task。
+    return { status: 'timing_unavailable_degraded' };
+  }
   const taskPromise: Promise<Raced> = (async (): Promise<Raced> => {
     try {
       return { kind: 'value', value: await task() };
@@ -224,14 +243,20 @@ export async function invokeWithOverlayDeadline<T>(
   })();
 
   const raced = await Promise.race([taskPromise, deadline]);
-  scheduler.cancel(handle);
+  try {
+    scheduler.cancel(handle);
+  } catch {
+    // cancel 失敗不影響結果；已 settle 的 race 不受殘留計時器影響。
+  }
 
   if (raced.kind === 'deadline') {
     const measured = elapsedNow();
-    const elapsedMs = Number.isFinite(measured) ? Math.max(measured, timeoutMs) : timeoutMs;
+    const elapsedMs = measured !== undefined ? Math.max(measured, timeoutMs) : timeoutMs;
     return { status: 'timeout_degraded', elapsedMs, timeoutMs };
   }
   const elapsedMs = elapsedNow();
+  // 結束時間不可取得：不回報虛構 elapsed，也不放行 task value。
+  if (elapsedMs === undefined) return { status: 'timing_unavailable_degraded' };
   if (raced.kind === 'error') return { status: 'task_error_degraded', elapsedMs };
   if (classifyOverlayElapsed(elapsedMs, timeoutMs) === 'timeout') {
     return { status: 'timeout_degraded', elapsedMs, timeoutMs };
