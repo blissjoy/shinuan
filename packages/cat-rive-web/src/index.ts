@@ -21,6 +21,7 @@ import type { RiveInstanceLike, RiveRuntimeFacade, StateMachineInputLike } from 
 
 export * from './inputs';
 export * from './slots';
+export { parsePngInfo, validatePng, type PngValidation } from './png-validate';
 export * from './types';
 export { loadWebgl2Runtime, type LoadWebgl2RuntimeOptions } from './runtime-webgl2';
 
@@ -102,20 +103,35 @@ export async function createCatRiveWeb(options: CreateCatRiveWebOptions): Promis
 
   const slots = await prepareSlotInjection(runtime, options.slotImages);
 
+  // 共用錯誤清理：先 cleanup 已建立的 Rive 實例，再釋放槽位影像；冪等（只執行一次）
+  let created: RiveInstanceLike | null = null;
+  let cleaned = false;
+  const cleanupAll = (): void => {
+    if (cleaned) return;
+    cleaned = true;
+    try {
+      created?.cleanup?.();
+    } catch {
+      // 清理失敗不得遮蔽原始錯誤
+    }
+    slots.dispose();
+  };
+
   let instance: RiveInstanceLike;
   try {
     instance = await new Promise<RiveInstanceLike>((resolve, reject) => {
-      let created: RiveInstanceLike | null = null;
       let settled = false;
       const timer = setTimeout(() => {
         if (settled) return;
         settled = true;
+        cleanupAll();
         reject(new CatRiveLoadError(`載入逾時（${timeoutMs} ms）`));
       }, timeoutMs);
-      const finish = (fn: () => void): void => {
+      const finish = (fn: () => void, failed: boolean): void => {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
+        if (failed) cleanupAll();
         fn();
       };
       try {
@@ -126,42 +142,48 @@ export async function createCatRiveWeb(options: CreateCatRiveWebOptions): Promis
           stateMachine: stateMachineName,
           autoplay: true,
           assetLoader: slots.assetLoader,
-          onLoad: () => finish(() => resolve(created as RiveInstanceLike)),
-          onLoadError: (e) => finish(() => reject(new CatRiveLoadError('Runtime 回報載入失敗', e))),
+          onLoad: () => finish(() => resolve(created as RiveInstanceLike), false),
+          onLoadError: (e) => finish(() => reject(new CatRiveLoadError('Runtime 回報載入失敗', e)), true),
           ...(options.onAdvance ? { onAdvance: options.onAdvance } : {}),
         });
+        // onLoadError 若在 createRive 回傳前同步觸發，此時 created 才有值，補做清理
+        if (cleaned) created?.cleanup?.();
       } catch (e) {
-        finish(() => reject(new CatRiveLoadError(`建立 Rive 實例失敗：${e instanceof Error ? e.message : String(e)}`, e)));
+        finish(() => reject(new CatRiveLoadError(`建立 Rive 實例失敗：${e instanceof Error ? e.message : String(e)}`, e)), true);
       }
     });
   } catch (e) {
-    slots.dispose();
+    cleanupAll();
     throw e;
   }
 
-  const runtimeInputs = instance.stateMachineInputs(stateMachineName) ?? [];
-  const names = instance.stateMachineNames;
-  const diagnostics: CatRiveDiagnostics = {
-    runtime: { packageName: runtime.packageName, version: runtime.version },
-    expectedArtboard: artboardName,
-    expectedStateMachine: stateMachineName,
-    artboard: instance.activeArtboard ?? null,
-    artboardMatches: instance.activeArtboard === artboardName,
-    stateMachineNames: names.slice(),
-    stateMachineFound: names.includes(stateMachineName),
-    inputs: runtimeInputs.map((i) => ({ name: i.name, type: runtimeInputTypeName(i.type), typeNumber: i.type })),
-    contract: checkInputContract(runtimeInputs),
-    slotInjection: slots.finalize(),
-  };
+  let runtimeInputs: StateMachineInputLike[];
+  let diagnostics: CatRiveDiagnostics;
+  try {
+    runtimeInputs = instance.stateMachineInputs(stateMachineName) ?? [];
+    const names = instance.stateMachineNames;
+    diagnostics = {
+      runtime: { packageName: runtime.packageName, version: runtime.version },
+      expectedArtboard: artboardName,
+      expectedStateMachine: stateMachineName,
+      artboard: instance.activeArtboard ?? null,
+      artboardMatches: instance.activeArtboard === artboardName,
+      stateMachineNames: names.slice(),
+      stateMachineFound: names.includes(stateMachineName),
+      inputs: runtimeInputs.map((i) => ({ name: i.name, type: runtimeInputTypeName(i.type), typeNumber: i.type })),
+      contract: checkInputContract(runtimeInputs),
+      slotInjection: slots.finalize(),
+    };
+  } catch (e) {
+    cleanupAll();
+    throw e;
+  }
 
   return {
     diagnostics,
     instance,
     runtimeInputs,
     writeInputs: (values, opts) => writeCatMainSMInputs(runtimeInputs, values, opts),
-    dispose: () => {
-      instance.cleanup?.();
-      slots.dispose();
-    },
+    dispose: cleanupAll,
   };
 }

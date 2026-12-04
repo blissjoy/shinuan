@@ -6,6 +6,7 @@
  */
 
 import { SLOT_NAMES, type SlotName } from '@shinuan/cat-compositor';
+import { validatePng } from './png-validate';
 import type { DecodedImageLike, RiveFileAssetLike, RiveRuntimeFacade } from './types';
 
 export type SlotStatus = 'loaded' | 'missing' | 'fallback' | 'error';
@@ -81,24 +82,6 @@ function errMsg(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
 
-const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] as const;
-
-/**
- * 讀取 PNG 檔頭（簽章與 IHDR 寬高）。Runtime 的 `decodeImage()` 對無效位元組不會拒絕（實測 2.52.0），
- * 因此轉接層先自行檢核，避免把損毀圖片誤報為 `loaded`。回傳 `null` 表示不是合法的 PNG 檔頭。
- */
-export function parsePngInfo(bytes: Uint8Array): { width: number; height: number } | null {
-  if (bytes.length < 33) return null;
-  for (let i = 0; i < 8; i++) if (bytes[i] !== PNG_SIGNATURE[i]) return null;
-  // IHDR：長度 13，型別 'IHDR'
-  if (bytes[12] !== 0x49 || bytes[13] !== 0x48 || bytes[14] !== 0x44 || bytes[15] !== 0x52) return null;
-  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const width = dv.getUint32(16);
-  const height = dv.getUint32(20);
-  if (width === 0 || height === 0) return null;
-  return { width, height };
-}
-
 async function decodeOne(
   runtime: Pick<RiveRuntimeFacade, 'decodeImage'>,
   bytes: Uint8Array,
@@ -106,10 +89,19 @@ async function decodeOne(
   isPlaceholder: boolean,
   reason: string | null,
 ): Promise<Prepared> {
-  const info = parsePngInfo(bytes);
-  if (info === null) {
-    return { image: null, width: null, height: null, status: 'error', origin, isPlaceholder, reason: `無效的 PNG 檔頭（${bytes.length} 位元組），未送交 decodeImage` };
+  const v = await validatePng(bytes);
+  if (!v.ok) {
+    return {
+      image: null,
+      width: v.width,
+      height: v.height,
+      status: 'error',
+      origin,
+      isPlaceholder,
+      reason: `無效的 PNG 檔頭或內容損毀（${v.reason ?? '未知'}；${bytes.length} 位元組），未送交 decodeImage`,
+    };
   }
+  const info = { width: v.width as number, height: v.height as number };
   try {
     const image = await runtime.decodeImage(bytes);
     return { image, width: info.width, height: info.height, status: isPlaceholder ? 'fallback' : 'loaded', origin, isPlaceholder, reason };
@@ -188,7 +180,10 @@ export async function prepareSlotInjection(runtime: Pick<RiveRuntimeFacade, 'dec
     return { slots, unexpectedAssets: unexpected.slice() };
   };
 
+  let disposed = false;
   const dispose = (): void => {
+    if (disposed) return;
+    disposed = true;
     for (const p of prepared.values()) p.image?.unref?.();
   };
 

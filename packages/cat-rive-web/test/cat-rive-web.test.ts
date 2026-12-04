@@ -1,3 +1,4 @@
+import { deflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { SLOT_NAMES } from '@shinuan/cat-compositor';
 import { CAT_MAIN_SM_INPUTS, type CatMainSMInputs } from '@shinuan/cat-rive-bridge';
@@ -9,6 +10,7 @@ import {
   checkInputContract,
   createCatRiveWeb,
   parsePngInfo,
+  validatePng,
   prepareSlotInjection,
   writeCatMainSMInputs,
   type DecodedImageLike,
@@ -81,16 +83,53 @@ class FakeAsset implements RiveFileAssetLike {
   }
 }
 
-/** 假 PNG：合法簽章＋IHDR（1×1）共 33 位元組，其後附上標籤文字供假 decodeImage 辨識。 */
-const FAKE_HEADER = 33;
-function png(tag: string): Uint8Array {
-  const head = new Uint8Array(FAKE_HEADER);
-  head.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 0, 1, 0, 0, 0, 1]);
-  const text = new TextEncoder().encode(tag);
-  const out = new Uint8Array(FAKE_HEADER + text.length);
-  out.set(head);
-  out.set(text, FAKE_HEADER);
+/** 以 node:zlib 產生合法 PNG（RGBA 1×1），並以 tEXt chunk 附上標籤供假 decodeImage 辨識。 */
+function crc32(buf: Uint8Array): number {
+  let c = 0xffffffff;
+  for (const byte of buf) {
+    c ^= byte;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+  }
+  return (c ^ 0xffffffff) >>> 0;
+}
+function chunk(type: string, data: Uint8Array): Uint8Array {
+  const out = new Uint8Array(12 + data.length);
+  const dv = new DataView(out.buffer);
+  dv.setUint32(0, data.length);
+  out.set(new TextEncoder().encode(type), 4);
+  out.set(data, 8);
+  dv.setUint32(8 + data.length, crc32(out.subarray(4, 8 + data.length)));
   return out;
+}
+function concat(...parts: Uint8Array[]): Uint8Array {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let o = 0;
+  for (const p of parts) {
+    out.set(p, o);
+    o += p.length;
+  }
+  return out;
+}
+const SIG = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+function ihdr(w: number, h: number): Uint8Array {
+  const d = new Uint8Array(13);
+  const dv = new DataView(d.buffer);
+  dv.setUint32(0, w);
+  dv.setUint32(4, h);
+  d[8] = 8;
+  d[9] = 6;
+  return chunk('IHDR', d);
+}
+function idatFor(w: number, h: number): Uint8Array {
+  return chunk('IDAT', new Uint8Array(deflateSync(Buffer.alloc(h * (w * 4 + 1)))));
+}
+const TAG_PREFIX = 'tag=';
+function png(tag: string): Uint8Array {
+  return concat(SIG, ihdr(1, 1), chunk('tEXt', new TextEncoder().encode(`${TAG_PREFIX}${tag}`)), idatFor(1, 1), chunk('IEND', new Uint8Array(0)));
+}
+function tagOf(bytes: Uint8Array): string {
+  const m = /tag=(\w+)/.exec(String.fromCharCode(...bytes));
+  return m?.[1] ?? '';
 }
 
 function fullSources(): SlotImageSet['sources'] {
@@ -113,7 +152,7 @@ function fakeRuntime(opt: FakeRuntimeOptions = {}): { runtime: RiveRuntimeFacade
     packageName: 'fake-rive',
     version: '0.0.0-fake',
     async decodeImage(bytes) {
-      const tag = new TextDecoder().decode(bytes.slice(FAKE_HEADER));
+      const tag = tagOf(bytes);
       if (opt.decodeFailsFor?.has(tag)) throw new Error(`bad png for ${tag}`);
       decoded.push(tag);
       return { unref: () => void unrefs.push(tag) };
@@ -203,7 +242,7 @@ describe('槽位注入 prepareSlotInjection', () => {
     expect(a.applied).toBeNull();
   });
 
-  it('損毀 PNG（無效檔頭）：回報 error 並說明，不得被誤報為 loaded，也不送交 decodeImage', async () => {
+  it('損毀 PNG（無效簽章）：回報 error 並說明，不得被誤報為 loaded，也不送交 decodeImage', async () => {
     const { runtime, decoded } = fakeRuntime();
     const sources = { ...fullSources(), slot_nose: { pngBytes: new Uint8Array([1, 2, 3, 4]), origin: 'broken.png' } };
     const inj = await prepareSlotInjection(runtime, { sources });
@@ -211,7 +250,7 @@ describe('槽位注入 prepareSlotInjection', () => {
     expect(inj.assetLoader(a)).toBe(false);
     const r = inj.finalize().slots.find((x) => x.slot === 'slot_nose')!;
     expect(r.status).toBe('error');
-    expect(r.reason).toMatch(/無效的 PNG 檔頭/);
+    expect(r.reason).toMatch(/無效的 PNG 檔頭或內容損毀/);
     expect(r.width).toBeNull();
     expect(decoded).not.toContain('slot_nose');
     expect(a.applied).toBeNull();
@@ -228,7 +267,7 @@ describe('槽位注入 prepareSlotInjection', () => {
 
   it('parsePngInfo 讀得到真實 1x1 透明 PNG 的寬高', () => {
     expect(parsePngInfo(TRANSPARENT_1X1_PNG)).toEqual({ width: 1, height: 1 });
-    expect(parsePngInfo(new Uint8Array(40))).toBeNull();
+    expect(parsePngInfo(new Uint8Array(80))).toBeNull();
   });
 
   it('setRenderImage 拋錯回報 error', async () => {
@@ -265,6 +304,171 @@ describe('槽位注入 prepareSlotInjection', () => {
     inj.dispose();
     expect(unrefs).toHaveLength(17);
     expect(Array.from(TRANSPARENT_1X1_PNG.slice(0, 8))).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
+  });
+});
+
+describe('PNG 完整性驗證 validatePng（B-01）', () => {
+  const good = (): Uint8Array => png('x');
+  const firstChunkEnd = 8 + 25; // 簽章＋IHDR
+
+  it('合法 PNG 通過，且實際執行 zlib 解壓', async () => {
+    const v = await validatePng(good());
+    expect(v).toMatchObject({ ok: true, width: 1, height: 1, inflateChecked: true });
+  });
+
+  it('保留簽章＋IHDR 但截斷在 tEXt／IDAT 中間 → 失敗（不得為 ok）', async () => {
+    const v = await validatePng(good().slice(0, firstChunkEnd + 14));
+    expect(v.ok).toBe(false);
+    expect(v.reason).toMatch(/截斷|超出/);
+    // 舊版只看前 24 bytes 的檢查會放行這種輸入；parsePngInfo 現在也會拒絕
+    expect(parsePngInfo(good().slice(0, firstChunkEnd + 14))).toBeNull();
+  });
+
+  it('缺 IEND（在最後 chunk 前截斷）→ 失敗', async () => {
+    const g = good();
+    const v = await validatePng(g.slice(0, g.length - 12));
+    expect(v.ok).toBe(false);
+    expect(v.reason).toMatch(/缺少 IEND/);
+  });
+
+  it('缺 IDAT → 失敗', async () => {
+    const v = await validatePng(concat(SIG, ihdr(1, 1), chunk('IEND', new Uint8Array(0))));
+    expect(v.ok).toBe(false);
+    expect(v.reason).toMatch(/缺少 IDAT/);
+  });
+
+  it('IDAT 資料被改一個位元組 → CRC 不符', async () => {
+    const g = good().slice();
+    const idatDataPos = firstChunkEnd + (12 + `${TAG_PREFIX}x`.length) + 8;
+    g[idatDataPos + 2] = g[idatDataPos + 2]! ^ 0xff;
+    const v = await validatePng(g);
+    expect(v.ok).toBe(false);
+    expect(v.reason).toMatch(/CRC 不符/);
+  });
+
+  it('CRC 正確但 zlib 資料損毀（IDAT 內容為垃圾）→ 解壓失敗', async () => {
+    const bad = concat(SIG, ihdr(1, 1), chunk('IDAT', Uint8Array.from([1, 2, 3, 4, 5, 6, 7, 8])), chunk('IEND', new Uint8Array(0)));
+    const v = await validatePng(bad);
+    expect(v.ok).toBe(false);
+    expect(v.reason).toMatch(/解壓/);
+  });
+
+  it('解壓長度與 IHDR 尺寸不符（宣稱 2×2 卻只有 1×1 資料）→ 失敗', async () => {
+    const bad = concat(SIG, ihdr(2, 2), idatFor(1, 1), chunk('IEND', new Uint8Array(0)));
+    const v = await validatePng(bad);
+    expect(v.ok).toBe(false);
+    expect(v.reason).toMatch(/不符/);
+  });
+
+  it('IEND 後有多餘資料 → 失敗', async () => {
+    const v = await validatePng(concat(good(), Uint8Array.from([0, 0])));
+    expect(v.ok).toBe(false);
+  });
+
+  it('prepareSlotInjection：截斷的 PNG 回報 error，不送交 decodeImage、不得為 loaded', async () => {
+    const { runtime, decoded } = fakeRuntime();
+    const truncated = good().slice(0, firstChunkEnd + 14);
+    const inj = await prepareSlotInjection(runtime, { sources: { ...fullSources(), slot_tail: { pngBytes: truncated, origin: 'cut.png' } } });
+    const a = new FakeAsset('slot_tail');
+    expect(inj.assetLoader(a)).toBe(false);
+    const r = inj.finalize().slots.find((x) => x.slot === 'slot_tail')!;
+    expect(r.status).toBe('error');
+    expect(r.reason).toMatch(/無效的 PNG 檔頭或內容損毀/);
+    expect(decoded).not.toContain('slot_tail');
+    expect(a.applied).toBeNull();
+  });
+});
+
+describe('載入失敗清理（B-02）', () => {
+  function countingRuntime(mode: 'loadError' | 'timeout') {
+    const unrefs: string[] = [];
+    let cleanups = 0;
+    const runtime: RiveRuntimeFacade = {
+      packageName: 'fake',
+      version: '0',
+      decodeImage: async (bytes) => {
+        const tag = tagOf(bytes);
+        return { unref: () => void unrefs.push(tag) };
+      },
+      createRive: (params) => {
+        const inst: RiveInstanceLike = { stateMachineNames: [], stateMachineInputs: () => [], cleanup: () => void (cleanups += 1) };
+        if (mode === 'loadError') queueMicrotask(() => params.onLoadError('boom'));
+        return inst;
+      },
+    };
+    return { runtime, unrefs, cleanups: () => cleanups };
+  }
+
+  it('onLoadError：cleanup 實例一次，且 17 張影像各 unref 一次', async () => {
+    const c = countingRuntime('loadError');
+    await expect(createCatRiveWeb({ canvas: {}, rivBytes: new ArrayBuffer(1), slotImages: { sources: fullSources() }, runtime: c.runtime })).rejects.toBeInstanceOf(CatRiveLoadError);
+    expect(c.cleanups()).toBe(1);
+    expect(c.unrefs).toHaveLength(17);
+    expect(new Set(c.unrefs).size).toBe(17);
+  });
+
+  it('逾時：cleanup 實例一次、影像各 unref 一次', async () => {
+    const c = countingRuntime('timeout');
+    await expect(
+      createCatRiveWeb({ canvas: {}, rivBytes: new ArrayBuffer(1), slotImages: { sources: fullSources() }, runtime: c.runtime, loadTimeoutMs: 20 }),
+    ).rejects.toThrow(/逾時/);
+    expect(c.cleanups()).toBe(1);
+    expect(c.unrefs).toHaveLength(17);
+  });
+
+  it('onLoadError 在 createRive 回傳前同步觸發：仍會 cleanup 實例一次', async () => {
+    let cleanups = 0;
+    const runtime: RiveRuntimeFacade = {
+      packageName: 'fake',
+      version: '0',
+      decodeImage: async () => ({}),
+      createRive: (params) => {
+        params.onLoadError('sync boom');
+        return { stateMachineNames: [], stateMachineInputs: () => [], cleanup: () => void (cleanups += 1) };
+      },
+    };
+    await expect(createCatRiveWeb({ canvas: {}, rivBytes: new ArrayBuffer(1), slotImages: { sources: {} }, runtime })).rejects.toBeInstanceOf(CatRiveLoadError);
+    expect(cleanups).toBe(1);
+  });
+
+  it('載入後初始化失敗（stateMachineInputs 拋錯）：cleanup 並重新拋出', async () => {
+    let cleanups = 0;
+    const runtime: RiveRuntimeFacade = {
+      packageName: 'fake',
+      version: '0',
+      decodeImage: async () => ({}),
+      createRive: (params) => {
+        queueMicrotask(() => params.onLoad());
+        return {
+          stateMachineNames: [],
+          stateMachineInputs: () => {
+            throw new Error('init fail');
+          },
+          cleanup: () => void (cleanups += 1),
+        };
+      },
+    };
+    await expect(createCatRiveWeb({ canvas: {}, rivBytes: new ArrayBuffer(1), slotImages: { sources: {} }, runtime })).rejects.toThrow(/init fail/);
+    expect(cleanups).toBe(1);
+  });
+
+  it('成功載入後 dispose 冪等：多次呼叫只 cleanup、unref 一次', async () => {
+    const unrefs: string[] = [];
+    let cleanups = 0;
+    const runtime: RiveRuntimeFacade = {
+      packageName: 'fake',
+      version: '0',
+      decodeImage: async (b) => ({ unref: () => void unrefs.push(tagOf(b)) }),
+      createRive: (params) => {
+        queueMicrotask(() => params.onLoad());
+        return { stateMachineNames: ['CatMainSM'], stateMachineInputs: () => [], cleanup: () => void (cleanups += 1) };
+      },
+    };
+    const h = await createCatRiveWeb({ canvas: {}, rivBytes: new ArrayBuffer(1), slotImages: { sources: fullSources() }, runtime });
+    h.dispose();
+    h.dispose();
+    expect(cleanups).toBe(1);
+    expect(unrefs).toHaveLength(17);
   });
 });
 
