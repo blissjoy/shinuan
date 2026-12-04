@@ -13,7 +13,9 @@ import {
   createPhaseBOverlayMockEvent,
   findOneWayLandingPlatform,
   handlePhaseBOverlayMockEvent,
-  invokeWithOverlayTimeout,
+  invokeWithOverlayDeadline,
+  classifyOverlayElapsed,
+  isValidOverlayEventId,
   parseVirtualPerchGridConfig,
   shouldTriggerHighDrop,
   type DesktopPerchPlatform,
@@ -21,6 +23,8 @@ import {
   type PerchGridPresetId,
 } from '../../packages/mobile-overlay-core/src/index';
 
+const UUID_A = '123e4567-e89b-42d3-a456-426614174000';
+const UUID_B = '9B2F6C1E-7A3D-4E5F-8A9B-0C1D2E3F4A5B';
 const W = 1000;
 const H = 2000;
 
@@ -399,6 +403,13 @@ describe('TC-B3-02 窄方塊防走空', () => {
       expect(canWalkOnPlatform(t, sw, cw)).toBe(false);
     }
     expect(canWalkOnPlatform({ ...t, x1Norm: 0.5, x2Norm: 0.5 }, W, 100)).toBe(false);
+    // 未驗證平台輸入防護
+    expect(canWalkOnPlatform({ ...t, kind: 'bogus' as never }, W, 100)).toBe(false);
+    expect(canWalkOnPlatform({ ...t, x1Norm: Number.NaN }, W, 100)).toBe(false);
+    expect(canWalkOnPlatform({ ...t, x1Norm: -0.1, x2Norm: 0.5 }, W, 100)).toBe(false);
+    expect(canWalkOnPlatform({ ...t, x1Norm: 0.2, x2Norm: 1.1 }, W, 100)).toBe(false);
+    expect(canWalkOnPlatform({ ...t, x1Norm: 0.6, x2Norm: 0.4 }, W, 100)).toBe(false);
+    expect(canWalkOnPlatform(null as never, W, 100)).toBe(false);
   });
   it('預設格線 4x6 與 5x6 之 app_tile 於合理貓寬可走；極寬貓則禁走', () => {
     for (const id of ['4x6', '5x6'] as const) {
@@ -423,7 +434,7 @@ describe('TC-B3-02 dropHeightRatio 邊界與 Mock Event', () => {
     for (const ratio of [0.2501, 0.6, 1.0]) {
       const r = createPhaseBOverlayMockEvent({
         eventType: 'MOCK_HIGH_DROP_LANDING',
-        eventId: 'e-1',
+        eventId: UUID_A,
         timestamp: 1000,
         dropHeightRatio: ratio,
       });
@@ -437,26 +448,70 @@ describe('TC-B3-02 dropHeightRatio 邊界與 Mock Event', () => {
     for (const ratio of [0.25, 1.0001, -0.5, Number.NaN, Number.POSITIVE_INFINITY, undefined]) {
       const input =
         ratio === undefined
-          ? { eventType: 'MOCK_HIGH_DROP_LANDING' as const, eventId: 'e', timestamp: 1 }
-          : { eventType: 'MOCK_HIGH_DROP_LANDING' as const, eventId: 'e', timestamp: 1, dropHeightRatio: ratio };
+          ? { eventType: 'MOCK_HIGH_DROP_LANDING' as const, eventId: UUID_A, timestamp: 1 }
+          : { eventType: 'MOCK_HIGH_DROP_LANDING' as const, eventId: UUID_A, timestamp: 1, dropHeightRatio: ratio };
       const r = createPhaseBOverlayMockEvent(input);
       expect(r.ok).toBe(false);
     }
   });
 
   it('createPhaseBOverlayMockEvent 手勢事件與 id／timestamp 驗證', () => {
-    const g = createPhaseBOverlayMockEvent({ eventType: 'MOCK_PET_GESTURE', eventId: 'g', timestamp: 5 });
+    const g = createPhaseBOverlayMockEvent({ eventType: 'MOCK_PET_GESTURE', eventId: UUID_B, timestamp: 5 });
     expect(g.ok && g.event.dropHeightRatio === 0 && g.event.dryRunMockOnly).toBe(true);
     expect(createPhaseBOverlayMockEvent({ eventType: 'MOCK_PET_GESTURE', eventId: ' ', timestamp: 5 }).ok).toBe(false);
-    expect(createPhaseBOverlayMockEvent({ eventType: 'MOCK_PET_GESTURE', eventId: 'x', timestamp: -1 }).ok).toBe(false);
-    expect(createPhaseBOverlayMockEvent({ eventType: 'MOCK_PET_GESTURE', eventId: 'x', timestamp: Number.NaN }).ok).toBe(
+    expect(createPhaseBOverlayMockEvent({ eventType: 'MOCK_PET_GESTURE', eventId: UUID_A, timestamp: -1 }).ok).toBe(false);
+    expect(createPhaseBOverlayMockEvent({ eventType: 'MOCK_PET_GESTURE', eventId: UUID_A, timestamp: Number.NaN }).ok).toBe(
       false,
     );
   });
 
+  it('eventId UUID 驗證（RFC 9562，D6）：合法與非法', () => {
+    for (const ok of [UUID_A, UUID_B, '123e4567-e89b-12d3-8456-426614174000', '123e4567-e89b-82d3-b456-426614174000']) {
+      expect(isValidOverlayEventId(ok)).toBe(true);
+      expect(createPhaseBOverlayMockEvent({ eventType: 'MOCK_PET_GESTURE', eventId: ok, timestamp: 1 }).ok).toBe(true);
+    }
+    const invalid: unknown[] = [
+      '',
+      ' ',
+      'abc',
+      'event-1',
+      7,
+      null,
+      undefined,
+      ` ${UUID_A}`,
+      `${UUID_A} `,
+      '123e4567e89b42d3a456426614174000',
+      '123e4567-e89b-42d3-a456-42661417400',
+      '123e4567-e89b-42d3-a456-4266141740000',
+      '123e4567-e89b-02d3-a456-426614174000',
+      '123e4567-e89b-92d3-a456-426614174000',
+      '123e4567-e89b-42d3-c456-426614174000',
+      '123e4567-e89b-42d3-7456-426614174000',
+      '123e4567-e89b-42d3-a456-42661417400g',
+    ];
+    for (const bad of invalid) {
+      expect(isValidOverlayEventId(bad)).toBe(false);
+      expect(
+        createPhaseBOverlayMockEvent({ eventType: 'MOCK_PET_GESTURE', eventId: bad as string, timestamp: 1 }),
+      ).toEqual({ ok: false, reason: 'invalid_event_id' });
+      const r = handlePhaseBOverlayMockEvent(
+        {
+          contractVersion: 'phase-b-mock-v1',
+          dryRunMockOnly: true,
+          eventType: 'MOCK_PET_GESTURE',
+          dropHeightRatio: 0,
+          timestamp: 1,
+          eventId: bad,
+        },
+        { receivedAtMs: 1 },
+      );
+      expect(r).toEqual({ ok: false, reason: 'invalid_event_id' });
+    }
+  });
+
   const goodDrop = {
     contractVersion: 'phase-b-mock-v1',
-    eventId: 'evt-1',
+    eventId: UUID_A,
     timestamp: 1700000000000,
     dryRunMockOnly: true,
     eventType: 'MOCK_HIGH_DROP_LANDING',
@@ -469,11 +524,11 @@ describe('TC-B3-02 dropHeightRatio 邊界與 Mock Event', () => {
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.ack.persistedToStorage).toBe(false);
-      expect(r.ack.eventId).toBe('evt-1');
+      expect(r.ack.eventId).toBe(UUID_A);
       expect(r.ack.receivedAt).toBe(1700000000100);
       expect(['idle', 'walk', 'sit', 'sleep', 'eat', 'pet']).toContain(r.ack.echoedAnimationId);
     }
-    expect(diagnostics).toEqual([{ eventId: 'evt-1', eventType: 'MOCK_HIGH_DROP_LANDING', receivedAt: 1700000000100 }]);
+    expect(diagnostics).toEqual([{ eventId: UUID_A, eventType: 'MOCK_HIGH_DROP_LANDING', receivedAt: 1700000000100 }]);
 
     const g = handlePhaseBOverlayMockEvent(
       { ...goodDrop, eventType: 'MOCK_PET_GESTURE', dropHeightRatio: 0 },
@@ -492,6 +547,9 @@ describe('TC-B3-02 dropHeightRatio 邊界與 Mock Event', () => {
       { ...goodDrop, dryRunMockOnly: false },
       { ...goodDrop, dryRunMockOnly: undefined },
       { ...goodDrop, eventId: '' },
+      { ...goodDrop, eventId: 'evt-1' },
+      { ...goodDrop, eventId: '123e4567-e89b-02d3-a456-426614174000' },
+      { ...goodDrop, eventId: '123e4567-e89b-42d3-c456-426614174000' },
       { ...goodDrop, eventId: 7 },
       { ...goodDrop, timestamp: -1 },
       { ...goodDrop, timestamp: Number.NaN },
@@ -514,48 +572,152 @@ describe('TC-B3-02 dropHeightRatio 邊界與 Mock Event', () => {
 });
 
 describe('TC-B3-02 Headless JS 2,000 ms 超時降級', () => {
-  it('1999 ms 正常回傳', async () => {
-    const r = await invokeWithOverlayTimeout(() => 'done', { elapsedMs: 1999 });
-    expect(r).toEqual({ status: 'ok', value: 'done', elapsedMs: 1999 });
+  it('classifyOverlayElapsed 純判定：1999／2000／2500／非有限數', () => {
+    expect(classifyOverlayElapsed(0)).toBe('ok');
+    expect(classifyOverlayElapsed(1999)).toBe('ok');
+    expect(classifyOverlayElapsed(2000)).toBe('timeout');
+    expect(classifyOverlayElapsed(2500)).toBe('timeout');
+    expect(classifyOverlayElapsed(Number.NaN)).toBe('timeout');
+    expect(classifyOverlayElapsed(Number.POSITIVE_INFINITY)).toBe('timeout');
+    expect(classifyOverlayElapsed(undefined as unknown as number)).toBe('timeout');
+    expect(classifyOverlayElapsed(99, 100)).toBe('ok');
+    expect(classifyOverlayElapsed(100, 100)).toBe('timeout');
   });
-  it.each([2000, 2500])('%i ms 判定逾時並降級', async (ms) => {
-    const r = await invokeWithOverlayTimeout(() => 'done', { elapsedMs: ms });
-    expect(r.status).toBe('timeout_degraded');
-    expect(r.elapsedMs).toBe(ms);
-    expect('value' in r).toBe(false);
-  });
-  it('注入 Clock：1999／2000／2500', async () => {
-    for (const [elapsed, status] of [
-      [1999, 'ok'],
-      [2000, 'timeout_degraded'],
-      [2500, 'timeout_degraded'],
-    ] as const) {
-      let t = 100;
-      const clock = { nowMs: () => t };
-      const r = await invokeWithOverlayTimeout(
-        () => {
-          t += elapsed;
-          return 1;
+
+  /** 假 Clock＋手動 Scheduler：以 advance 推進時間並觸發到期 callback。 */
+  function makeFakeTiming() {
+    let now = 1000;
+    let seq = 0;
+    const timers = new Map<number, { at: number; cb: () => void }>();
+    const cancelled: number[] = [];
+    return {
+      clock: { nowMs: () => now },
+      scheduler: {
+        schedule: (cb: () => void, ms: number) => {
+          const id = ++seq;
+          timers.set(id, { at: now + ms, cb });
+          return id;
         },
-        { clock },
-      );
-      expect(r.status).toBe(status);
-      expect(r.elapsedMs).toBe(elapsed);
-    }
+        cancel: (h: unknown) => {
+          cancelled.push(h as number);
+          timers.delete(h as number);
+        },
+      },
+      advance(ms: number) {
+        now += ms;
+        for (const [id, t] of [...timers]) {
+          if (t.at <= now) {
+            timers.delete(id);
+            t.cb();
+          }
+        }
+      },
+      pending: () => timers.size,
+      cancelled,
+    };
+  }
+
+  it('task 於 1999 ms 完成：ok，並取消計時器', async () => {
+    const f = makeFakeTiming();
+    const p = invokeWithOverlayDeadline(
+      async () => {
+        f.advance(1999);
+        return 'done';
+      },
+      { clock: f.clock, scheduler: f.scheduler },
+    );
+    expect(await p).toEqual({ status: 'ok', value: 'done', elapsedMs: 1999 });
+    expect(f.pending()).toBe(0);
+    expect(f.cancelled).toHaveLength(1);
   });
-  it('支援 async task；task 拋錯不外洩並降級', async () => {
-    expect((await invokeWithOverlayTimeout(async () => 7, { elapsedMs: 10 })).status).toBe('ok');
-    const r = await invokeWithOverlayTimeout(
+
+  it('task 永不 resolve：2000 ms 到達即降級（Promise.race）', async () => {
+    const f = makeFakeTiming();
+    const p = invokeWithOverlayDeadline(() => new Promise<string>(() => undefined), {
+      clock: f.clock,
+      scheduler: f.scheduler,
+    });
+    f.advance(1999);
+    f.advance(1);
+    expect(await p).toEqual({ status: 'timeout_degraded', elapsedMs: 2000, timeoutMs: 2000 });
+  });
+
+  it('task 慢於 deadline：先降級，不等待 task 完成；晚到結果被忽略', async () => {
+    const f = makeFakeTiming();
+    let release: (v: string) => void = () => undefined;
+    const p = invokeWithOverlayDeadline(() => new Promise<string>((r) => (release = r)), {
+      clock: f.clock,
+      scheduler: f.scheduler,
+    });
+    f.advance(2500);
+    const r = await p;
+    expect(r.status).toBe('timeout_degraded');
+    expect('value' in r).toBe(false);
+    if (r.status === 'timeout_degraded') expect(r.elapsedMs).toBe(2500);
+    release('late');
+  });
+
+  it('同步 task 於 Clock 顯示已逾 2000 ms：仍判定逾時降級', async () => {
+    const f = makeFakeTiming();
+    const r = await invokeWithOverlayDeadline(
+      () => {
+        f.advance(2000);
+        return 1;
+      },
+      { clock: f.clock, scheduler: f.scheduler },
+    );
+    expect(r.status).toBe('timeout_degraded');
+  });
+
+  it('task 拋錯／reject：task_error_degraded 且不外洩', async () => {
+    const f = makeFakeTiming();
+    const a = await invokeWithOverlayDeadline(
       () => {
         throw new Error('x');
       },
-      { elapsedMs: 5 },
+      { clock: f.clock, scheduler: f.scheduler },
     );
-    expect(r.status).toBe('task_error_degraded');
-    const rej = await invokeWithOverlayTimeout(() => Promise.reject(new Error('y')), { elapsedMs: 5 });
-    expect(rej.status).toBe('task_error_degraded');
+    expect(a.status).toBe('task_error_degraded');
+    const b = await invokeWithOverlayDeadline(() => Promise.reject(new Error('y')), {
+      clock: f.clock,
+      scheduler: f.scheduler,
+    });
+    expect(b.status).toBe('task_error_degraded');
+    expect(f.pending()).toBe(0);
   });
-  it('elapsedMs 為 NaN 視為逾時（Fail-Closed）', async () => {
-    expect((await invokeWithOverlayTimeout(() => 1, { elapsedMs: Number.NaN })).status).toBe('timeout_degraded');
+
+  it('自訂 timeoutMs 生效；非法 timeoutMs 回到 2000', async () => {
+    const f = makeFakeTiming();
+    const p = invokeWithOverlayDeadline(() => new Promise<number>(() => undefined), {
+      clock: f.clock,
+      scheduler: f.scheduler,
+      timeoutMs: 500,
+    });
+    f.advance(500);
+    expect(await p).toEqual({ status: 'timeout_degraded', elapsedMs: 500, timeoutMs: 500 });
+    const g = makeFakeTiming();
+    const q = invokeWithOverlayDeadline(() => new Promise<number>(() => undefined), {
+      clock: g.clock,
+      scheduler: g.scheduler,
+      timeoutMs: Number.NaN,
+    });
+    g.advance(2000);
+    expect(await q).toEqual({ status: 'timeout_degraded', elapsedMs: 2000, timeoutMs: 2000 });
+  });
+
+  it('未注入 Clock／Scheduler：Fail-Closed，不執行 task、無虛假 elapsedMs', async () => {
+    const f = makeFakeTiming();
+    let called = 0;
+    const task = () => {
+      called++;
+      return 1;
+    };
+    for (const opts of [{}, { clock: f.clock }, { scheduler: f.scheduler }]) {
+      const r = await invokeWithOverlayDeadline(task, opts);
+      expect(r).toEqual({ status: 'timing_unavailable_degraded' });
+      expect('elapsedMs' in r).toBe(false);
+    }
+    expect(await invokeWithOverlayDeadline(task)).toEqual({ status: 'timing_unavailable_degraded' });
+    expect(called).toBe(0);
   });
 });

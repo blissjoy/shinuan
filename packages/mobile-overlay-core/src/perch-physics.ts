@@ -2,7 +2,7 @@
  * 桌面跳台單向穿過碰撞與窄方塊防走空判定
  * 規格：PHASE-B-NATIVE-BRIDGE-UI-CONTRACT.md §1.2；PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md §3.3
  */
-import { NARROW_TILE_MIN_WIDTH_RATIO, type DesktopPerchPlatform } from './perch-grid';
+import { DESKTOP_PERCH_KINDS, NARROW_TILE_MIN_WIDTH_RATIO, type DesktopPerchPlatform } from './perch-grid';
 
 export interface OneWayLandingQuery {
   readonly platforms: readonly DesktopPerchPlatform[];
@@ -47,12 +47,21 @@ export function findOneWayLandingPlatform(query: OneWayLandingQuery): DesktopPer
   return best;
 }
 
-/** 窄 app_tile（寬 < 貓寬 * 1.35）禁止水平走步；非法參數安全回傳 false。 */
+/** 平台基本防護：kind 合法且 0 <= x1 < x2 <= 1（有限數）。 */
+function isSanePlatform(p: DesktopPerchPlatform): boolean {
+  if (typeof p !== 'object' || p === null) return false;
+  if (!DESKTOP_PERCH_KINDS.includes(p.kind)) return false;
+  if (!isFiniteNumber(p.x1Norm) || !isFiniteNumber(p.x2Norm)) return false;
+  return p.x1Norm >= 0 && p.x2Norm <= 1 && p.x1Norm < p.x2Norm;
+}
+
+/** 窄 app_tile（寬 < 貓寬 * 1.35）禁止水平走步；非法平台或參數安全回傳 false。 */
 export function canWalkOnPlatform(
   platform: DesktopPerchPlatform,
   screenWidthPx: number,
   catWidthPx: number,
 ): boolean {
+  if (!isSanePlatform(platform)) return false;
   if (!isFiniteNumber(screenWidthPx) || !isFiniteNumber(catWidthPx)) return false;
   if (screenWidthPx <= 0 || catWidthPx <= 0) return false;
   const widthPx = (platform.x2Norm - platform.x1Norm) * screenWidthPx;

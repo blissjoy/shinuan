@@ -54,8 +54,15 @@ export type CreatePhaseBOverlayMockEventResult =
       readonly reason: 'invalid_event_id' | 'invalid_timestamp' | 'drop_ratio_rejected' | 'unknown_event_type';
     };
 
+/** RFC 9562 通用格式：8-4-4-4-12 十六進位、version 1～8、variant 10xx、不分大小寫（PO D6）。 */
+const UUID_RFC9562_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+/** eventId 必須為 RFC 9562 UUID；建立端與接收端共用。 */
+export function isValidOverlayEventId(id: unknown): id is string {
+  return typeof id === 'string' && UUID_RFC9562_PATTERN.test(id);
+}
 function validId(id: unknown): id is string {
-  return typeof id === 'string' && id.trim() !== '';
+  return isValidOverlayEventId(id);
 }
 function validTimestamp(t: unknown): t is number {
   return typeof t === 'number' && Number.isFinite(t) && t >= 0;
@@ -143,44 +150,91 @@ export interface OverlayClock {
   nowMs(): number;
 }
 
-export interface InvokeWithOverlayTimeoutOptions {
-  /** 離線確定性測試：直接注入已耗時（優先於 clock） */
-  readonly elapsedMs?: number;
+/** 注入式排程器；核心不直接呼叫 setTimeout。 */
+export interface OverlayScheduler {
+  /** 於 delayMs 後執行 callback，回傳可供取消的 handle。 */
+  schedule(callback: () => void, delayMs: number): unknown;
+  cancel(handle: unknown): void;
+}
+
+export type OverlayElapsedClassification = 'ok' | 'timeout';
+
+/** 純判定 helper：elapsedMs >= timeoutMs（預設 2000）或非有限數即逾時。不包覆 task、不計時。 */
+export function classifyOverlayElapsed(
+  elapsedMs: number,
+  timeoutMs: number = OVERLAY_TIMEOUT_MS,
+): OverlayElapsedClassification {
+  const limit = typeof timeoutMs === 'number' && Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : OVERLAY_TIMEOUT_MS;
+  if (typeof elapsedMs !== 'number' || !Number.isFinite(elapsedMs) || elapsedMs >= limit) return 'timeout';
+  return 'ok';
+}
+
+export interface InvokeWithOverlayDeadlineOptions {
   readonly clock?: OverlayClock;
-  /** 預設 2000；elapsedMs >= timeoutMs 即逾時 */
+  readonly scheduler?: OverlayScheduler;
+  /** 預設 2000 */
   readonly timeoutMs?: number;
 }
 
-export type OverlayTimeoutResult<T> =
+export type OverlayDeadlineResult<T> =
   | { readonly status: 'ok'; readonly value: T; readonly elapsedMs: number }
   | { readonly status: 'timeout_degraded'; readonly elapsedMs: number; readonly timeoutMs: number }
-  | { readonly status: 'task_error_degraded'; readonly elapsedMs: number };
+  | { readonly status: 'task_error_degraded'; readonly elapsedMs: number }
+  /** 未注入 Clock／Scheduler（或其不可用）：Fail-Closed，不執行 task、不回報 elapsedMs。 */
+  | { readonly status: 'timing_unavailable_degraded' };
 
-function measure(options: InvokeWithOverlayTimeoutOptions, startMs: number): number {
-  if (options.elapsedMs !== undefined) return options.elapsedMs;
-  if (options.clock) return options.clock.nowMs() - startMs;
-  return 0;
-}
-
-/** elapsedMs >= 2000 即逾時並降級；不拋錯。 */
-export async function invokeWithOverlayTimeout<T>(
+/**
+ * Deadline wrapper：以 Promise.race 於 timeoutMs 到達時降級（task 永不 resolve 亦會回傳）。
+ * 必須注入 Clock 與 Scheduler，否則 Fail-Closed。實際原生層 deadline 屬 SHINUAN-B3-01b。
+ */
+export async function invokeWithOverlayDeadline<T>(
   task: () => T | Promise<T>,
-  options: InvokeWithOverlayTimeoutOptions = {},
-): Promise<OverlayTimeoutResult<T>> {
+  options: InvokeWithOverlayDeadlineOptions = {},
+): Promise<OverlayDeadlineResult<T>> {
+  const { clock, scheduler } = options;
+  if (
+    !clock ||
+    typeof clock.nowMs !== 'function' ||
+    !scheduler ||
+    typeof scheduler.schedule !== 'function' ||
+    typeof scheduler.cancel !== 'function'
+  ) {
+    return { status: 'timing_unavailable_degraded' };
+  }
   const timeoutMs =
     typeof options.timeoutMs === 'number' && Number.isFinite(options.timeoutMs) && options.timeoutMs > 0
       ? options.timeoutMs
       : OVERLAY_TIMEOUT_MS;
-  const startMs = options.clock?.nowMs() ?? 0;
-  let value: T;
-  try {
-    value = await task();
-  } catch {
-    return { status: 'task_error_degraded', elapsedMs: measure(options, startMs) };
-  }
-  const elapsedMs = measure(options, startMs);
-  if (!Number.isFinite(elapsedMs) || elapsedMs >= timeoutMs) {
+  const startMs = clock.nowMs();
+  if (!Number.isFinite(startMs)) return { status: 'timing_unavailable_degraded' };
+
+  const elapsedNow = (): number => clock.nowMs() - startMs;
+  type Raced = { kind: 'value'; value: T } | { kind: 'error' } | { kind: 'deadline' };
+
+  let handle: unknown;
+  const deadline = new Promise<Raced>((resolve) => {
+    handle = scheduler.schedule(() => resolve({ kind: 'deadline' }), timeoutMs);
+  });
+  const taskPromise: Promise<Raced> = (async (): Promise<Raced> => {
+    try {
+      return { kind: 'value', value: await task() };
+    } catch {
+      return { kind: 'error' };
+    }
+  })();
+
+  const raced = await Promise.race([taskPromise, deadline]);
+  scheduler.cancel(handle);
+
+  if (raced.kind === 'deadline') {
+    const measured = elapsedNow();
+    const elapsedMs = Number.isFinite(measured) ? Math.max(measured, timeoutMs) : timeoutMs;
     return { status: 'timeout_degraded', elapsedMs, timeoutMs };
   }
-  return { status: 'ok', value, elapsedMs };
+  const elapsedMs = elapsedNow();
+  if (raced.kind === 'error') return { status: 'task_error_degraded', elapsedMs };
+  if (classifyOverlayElapsed(elapsedMs, timeoutMs) === 'timeout') {
+    return { status: 'timeout_degraded', elapsedMs, timeoutMs };
+  }
+  return { status: 'ok', value: raced.value, elapsedMs };
 }
