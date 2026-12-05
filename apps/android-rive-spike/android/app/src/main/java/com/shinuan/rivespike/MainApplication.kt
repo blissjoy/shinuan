@@ -1,6 +1,7 @@
 package com.shinuan.rivespike
 
 import android.app.Application
+import android.content.pm.ApplicationInfo
 import com.facebook.react.PackageList
 import com.facebook.react.ReactApplication
 import com.facebook.react.ReactHost
@@ -16,8 +17,9 @@ class MainApplication : Application(), ReactApplication {
         PackageList(this).packages.apply {
           // Packages that cannot be autolinked yet can be added manually here, for example:
           // add(MyReactNativePackage())
-          // 階段 C：換圖失敗偵測用的檔案檢查模組（只讀檔）
-          add(SpikeFileCheckPackage())
+          // 階段 C：換圖失敗偵測用的檔案檢查模組（只讀檔）。只在 debug 建置註冊（N-7）；
+          // release 不會註冊，也沒有深層連結入口（見 src/debug/AndroidManifest.xml）。
+          if ((applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0) add(SpikeFileCheckPackage())
         },
     )
   }

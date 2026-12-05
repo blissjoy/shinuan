@@ -35,12 +35,6 @@ importers:
       '@rive-app/react-native':
         specifier: 0.5.18
         version: 0.5.18(react-native-nitro-modules@0.36.5(react-native@0.88.1(@babel/core@7.29.13)(@react-native-community/cli@20.2.0(typescript@7.0.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.13)(@react-native-community/cli@20.2.0(typescript@7.0.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.13))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
-      '@shinuan/cat-compositor':
-        specifier: workspace:*
-        version: link:../../packages/cat-compositor
-      '@shinuan/cat-rive-bridge':
-        specifier: workspace:*
-        version: link:../../packages/cat-rive-bridge
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -78,6 +72,12 @@ importers:
       '@react-native/typescript-config':
         specifier: 0.88.1
         version: 0.88.1
+      '@shinuan/cat-compositor':
+        specifier: workspace:*
+        version: link:../../packages/cat-compositor
+      '@shinuan/cat-rive-bridge':
+        specifier: workspace:*
+        version: link:../../packages/cat-rive-bridge
       '@types/react':
         specifier: 19.3.0
         version: 19.3.0

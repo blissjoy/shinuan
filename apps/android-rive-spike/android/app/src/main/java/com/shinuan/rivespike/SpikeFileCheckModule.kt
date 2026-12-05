@@ -21,8 +21,12 @@ import java.util.zip.Inflater
  *
  * `@rive-app/react-native` 新 Runtime 對單一 referenced asset 的失敗（檔案不存在、解碼失敗、鍵值不符）
  * 只寫 Logcat，不會通知 JS。因此 App 在交給 Runtime 之前，先在背景執行緒做：
- *  - `checkPng`：PNG 簽章、逐 chunk 長度與 CRC-32、IHDR、IDAT zlib 完整解壓長度，最後以 BitmapFactory 實際解碼；
+ *  - `checkPng`：PNG 簽章、逐 chunk 長度與 CRC-32、IHDR、（調色盤 PNG）PLTE、IDAT zlib 完整解壓長度
+ *    （含交錯式 Adam7 逐 pass 推算，並要求 zlib 串流結束後沒有剩餘資料），最後以 BitmapFactory 實際解碼；
  *  - `sha256`：計算 `.riv` 的 SHA-256，確認與 uniqueName 對照表所依據的檔案一致。
+ *
+ * 所有 Promise 一律 resolve 或 reject：背景執行緒內以 `catch (Throwable)`（含 OutOfMemoryError）兜底，
+ * 避免 JS 端永遠等待。
  */
 class SpikeFileCheckModule(context: ReactApplicationContext) : ReactContextBaseJavaModule(context) {
   private val io = Executors.newSingleThreadExecutor()
@@ -43,7 +47,7 @@ class SpikeFileCheckModule(context: ReactApplicationContext) : ReactContextBaseJ
           }
         }
         promise.resolve(md.digest().joinToString("") { "%02x".format(it) })
-      } catch (e: Exception) {
+      } catch (e: Throwable) {
         promise.reject("E_SHA256", e.message ?: e.toString(), e)
       }
     }
@@ -52,23 +56,29 @@ class SpikeFileCheckModule(context: ReactApplicationContext) : ReactContextBaseJ
   @ReactMethod
   fun checkPng(path: String, promise: Promise) {
     io.execute {
-      val result = Arguments.createMap()
-      val t0 = System.nanoTime()
-      val file = File(path)
-      if (!file.exists()) {
-        result.putString("status", "missing")
-        result.putString("reason", "檔案不存在：$path")
-      } else {
-        val reason = try {
-          checkPngBytes(file.readBytes(), result) ?: decodeCheck(path, result)
-        } catch (e: Exception) {
-          "讀取或檢查失敗：${e.message ?: e}"
+      try {
+        val result = Arguments.createMap()
+        val t0 = System.nanoTime()
+        val file = File(path)
+        if (!file.exists()) {
+          result.putString("status", "missing")
+          result.putString("reason", "檔案不存在：$path")
+        } else {
+          val reason = try {
+            checkPngBytes(file.readBytes(), result) ?: decodeCheck(path, result)
+          } catch (e: Throwable) {
+            // 含 OutOfMemoryError：判為 error 並附原因，Promise 仍會 resolve
+            "讀取或檢查失敗：${e.message ?: e}"
+          }
+          result.putString("status", if (reason == null) "ok" else "error")
+          if (reason != null) result.putString("reason", reason)
         }
-        result.putString("status", if (reason == null) "ok" else "error")
-        if (reason != null) result.putString("reason", reason)
+        result.putDouble("checkMs", (System.nanoTime() - t0) / 1e6)
+        promise.resolve(result)
+      } catch (e: Throwable) {
+        // 連組結果／resolve 本身都失敗時，仍保證 Promise 完成
+        promise.reject("E_CHECK_PNG", e.message ?: e.toString(), e)
       }
-      result.putDouble("checkMs", (System.nanoTime() - t0) / 1e6)
-      promise.resolve(result)
     }
   }
 
@@ -86,6 +96,8 @@ class SpikeFileCheckModule(context: ReactApplicationContext) : ReactContextBaseJ
     var colorType = 0
     var interlace = 0
     var sawIend = false
+    var sawPlte = false
+    var sawIdat = false
     val idat = java.io.ByteArrayOutputStream()
     while (pos < b.size) {
       if (sawIend) return "IEND 之後仍有多餘資料"
@@ -106,7 +118,12 @@ class SpikeFileCheckModule(context: ReactApplicationContext) : ReactContextBaseJ
         colorType = b[data + 9].toInt() and 0xff
         interlace = b[data + 12].toInt() and 0xff
         if (width == 0L || height == 0L || width > 4096 || height > 4096) return "IHDR 寬高 ${width}x$height 不合法"
+      } else if (type == "PLTE") {
+        if (sawIdat) return "PLTE 出現在 IDAT 之後"
+        if (len == 0L || len % 3L != 0L || len > 768L) return "PLTE 長度 $len 不合法"
+        sawPlte = true
       } else if (type == "IDAT") {
+        sawIdat = true
         idat.write(b, data, len.toInt())
       } else if (type == "IEND") {
         sawIend = true
@@ -115,12 +132,29 @@ class SpikeFileCheckModule(context: ReactApplicationContext) : ReactContextBaseJ
       index++
     }
     if (!sawIend) return "缺少 IEND（檔案被截斷）"
+    if (!sawIdat) return "缺少 IDAT"
+    if (colorType == 3 && !sawPlte) return "調色盤 PNG（colorType 3）缺少 PLTE"
     out.putDouble("width", width.toDouble())
     out.putDouble("height", height.toDouble())
-    if (interlace == 0) {
+    if (interlace != 0 && interlace != 1) return "未知的交錯方式 $interlace"
+    run {
       val channels = when (colorType) { 0 -> 1; 2 -> 3; 3 -> 1; 4 -> 2; 6 -> 4; else -> return "未知的色彩型別 $colorType" }
-      val rowBytes = (width * channels * bitDepth + 7) / 8
-      val expectedLen = height * (rowBytes + 1)
+      val expectedLen = if (interlace == 0) {
+        height * ((width * channels * bitDepth + 7) / 8 + 1)
+      } else {
+        // Adam7：逐 pass（xStart, yStart, xStep, yStep）累計每列「濾波位元組＋像素位元組」
+        val passes = arrayOf(
+          longArrayOf(0, 0, 8, 8), longArrayOf(4, 0, 8, 8), longArrayOf(0, 4, 4, 8), longArrayOf(2, 0, 4, 4),
+          longArrayOf(0, 2, 2, 4), longArrayOf(1, 0, 2, 2), longArrayOf(0, 1, 1, 2),
+        )
+        var sum = 0L
+        for (ps in passes) {
+          val pw = if (width > ps[0]) (width - ps[0] + ps[2] - 1) / ps[2] else 0L
+          val ph = if (height > ps[1]) (height - ps[1] + ps[3] - 1) / ps[3] else 0L
+          if (pw > 0 && ph > 0) sum += ph * ((pw * channels * bitDepth + 7) / 8 + 1)
+        }
+        sum
+      }
       val inflater = Inflater()
       try {
         inflater.setInput(idat.toByteArray())
@@ -133,6 +167,7 @@ class SpikeFileCheckModule(context: ReactApplicationContext) : ReactContextBaseJ
           if (total > expectedLen) return "IDAT 解壓長度超過 IHDR 推算值 $expectedLen"
         }
         if (total != expectedLen) return "IDAT 解壓長度 $total 與 IHDR 推算值 $expectedLen 不符"
+        if (inflater.remaining > 0) return "zlib 串流結束後仍有 ${inflater.remaining} 位元組多餘資料"
       } catch (e: java.util.zip.DataFormatException) {
         return "IDAT zlib 解壓失敗：${e.message}"
       } finally {

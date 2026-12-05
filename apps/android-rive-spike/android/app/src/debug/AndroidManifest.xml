@@ -1,0 +1,17 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      階段 C：電腦端以 adb 送出 shinuanspike://c?cmd=... 驅動驗證。
+      只放在 debug 專用 manifest，由 manifest merge 併入 MainActivity；release 合併後的 manifest 不含此入口（N-7）。
+      MainActivity 為 singleTask，已開啟時走 onNewIntent。
+    -->
+    <application>
+      <activity android:name=".MainActivity">
+        <intent-filter>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <data android:scheme="shinuanspike" android:host="c" />
+        </intent-filter>
+      </activity>
+    </application>
+</manifest>

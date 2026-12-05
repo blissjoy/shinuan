@@ -154,14 +154,22 @@ function slotRows(events: readonly SpikeEvent[]): SlotRow[] {
     }));
 }
 
-/** Logcat 交叉核對：App 判定 loaded 的槽位，Runtime 必須有對應鍵值的 registered 紀錄，且不得有解碼失敗。 */
+/**
+ * Logcat 交叉核對：App 判定 loaded 的槽位，Runtime 必須有對應鍵值的 registered 紀錄，且不得有解碼失敗或載入失敗。
+ * 不得 fail-open（N-6）：`consistent` 同時要求
+ *  - 沒有 `Failed to load/update asset`（`failedLoad`）；
+ *  - Logcat 字串格式可辨識：只要 App 有交出任何 loaded 槽位，就必須讀到至少相同數量的 registered 紀錄，
+ *    以及相同數量的 Registering 紀錄（格式一旦改變，registered／registering 為 0，結果會偏向「不一致」而非「通過」）。
+ */
 function crossCheck(rows: readonly SlotRow[], raw: readonly string[]) {
   const reg = registeredFromRaw(raw);
   const decodeFailures = raw.filter((l) => /Failed to decode image|decodeToRGBA returned null/.test(l)).length;
   const loadedKeys = rows.filter((r) => r.status === 'loaded').map((r) => r.key!);
   const notRegistered = loadedKeys.filter((k) => !reg.registered.includes(k));
   const unexpected = reg.registered.filter((k) => !loadedKeys.includes(k));
-  return { registered: reg.registered.length, failedLoad: reg.failed, decodeFailures, notRegistered, unexpectedRegistered: unexpected, consistent: notRegistered.length === 0 && decodeFailures === 0 };
+  const formatRecognized = loadedKeys.length === 0 || (reg.registered.length >= loadedKeys.length && reg.registering.length >= loadedKeys.length);
+  const consistent = formatRecognized && notRegistered.length === 0 && decodeFailures === 0 && reg.failed.length === 0;
+  return { registered: reg.registered.length, registering: reg.registering.length, failedLoad: reg.failed, decodeFailures, notRegistered, unexpectedRegistered: unexpected, formatRecognized, consistent };
 }
 
 async function loadCase(w: LogcatWatcher, name: string, params: Parameters<typeof loadAndWait>[1], shot: string) {
@@ -308,11 +316,14 @@ async function c5(): Promise<void> {
     // 重新載入 ×10（每次先釋放前一個 Rive 檔案與 View）
     const reload = [];
     for (let i = 1; i <= 10; i++) {
+      // released 逐輪判定（N-12）：只看本輪載入開始後才出現的 RELEASED（釋放的是上一輪的檔案），不使用累計事件
+      const fromRound = w.mark();
       const r = await loadAndWait(w, { variant: VARIANT_IDS[i % 4]! });
       await sleep(2000);
+      const roundEvents = w.events.slice(fromRound);
       const m = memRow(`reload-${i}`);
       mem.push(m);
-      reload.push({ rep: i, variant: VARIANT_IDS[i % 4], fileLoadMs: r.fileOk.data.fileLoadMs, firstFrameMs: r.ready?.data.sinceLoadStartMs ?? null, released: w.events.some((e) => e.event === 'RELEASED'), totalPssKb: m.totalPssKb, graphicsPssKb: m.graphicsPssKb, nativeHeapPssKb: m.nativeHeapPssKb });
+      reload.push({ rep: i, variant: VARIANT_IDS[i % 4], fileLoadMs: r.fileOk.data.fileLoadMs, firstFrameMs: r.ready?.data.sinceLoadStartMs ?? null, released: roundEvents.some((e) => e.event === 'RELEASED'), releaseErrors: roundEvents.filter((e) => e.event === 'RELEASE_ERROR').length, totalPssKb: m.totalPssKb, graphicsPssKb: m.graphicsPssKb, nativeHeapPssKb: m.nativeHeapPssKb });
     }
     out.reload = reload;
     out.releasedEvents = w.events.filter((e) => e.event === 'RELEASED' || e.event === 'RELEASE_ERROR').map((e) => ({ event: e.event, ...e.data }));
@@ -402,13 +413,15 @@ async function c7(): Promise<void> {
     for (let i = 1; i <= 3 && only.includes('soak'); i++) {
       const rows = [];
       const chunks = Math.max(1, Math.round(soakMs / fpsMs));
+      // soak 是 chunks 段各 fpsMs 的量測，段與段之間有 adb／dumpsys 開銷，故另外記錄實際經過時間（N-12）
+      const soakT0 = Date.now();
       for (let k = 0; k < chunks; k++) {
         const f = await measureFps(fpsMs);
         const m = meminfo();
-        rows.push({ tSec: ((k + 1) * fpsMs) / 1000, avgFps: f.avgFps, minFpsPerSecond: f.minFpsPerSecond, frames: f.frames, pid: pidOf(), totalPssKb: m.totalPssKb, graphicsPssKb: m.graphicsPssKb, nativeHeapPssKb: m.nativeHeapPssKb });
+        rows.push({ tSec: (Date.now() - soakT0) / 1000, avgFps: f.avgFps, minFpsPerSecond: f.minFpsPerSecond, frames: f.frames, pid: pidOf(), totalPssKb: m.totalPssKb, graphicsPssKb: m.graphicsPssKb, nativeHeapPssKb: m.nativeHeapPssKb });
       }
       writeCsv(join(OUT, 'c7', `c7-soak-rep${i}.csv`), ['tSec', 'avgFps', 'minFpsPerSecond', 'frames', 'pid', 'totalPssKb', 'graphicsPssKb', 'nativeHeapPssKb'], rows.map((r) => [r.tSec, r.avgFps.toFixed(2), r.minFpsPerSecond?.toFixed(1), r.frames, r.pid, r.totalPssKb, r.graphicsPssKb, r.nativeHeapPssKb]));
-      soak.push({ rep: i, durationMs: chunks * fpsMs, crashed: rows.some((r) => r.pid !== pid0), pssStartKb: rows[0]?.totalPssKb, pssEndKb: rows[rows.length - 1]?.totalPssKb, pssMaxKb: Math.max(...rows.map((r) => r.totalPssKb ?? 0)), avgFps: rows.reduce((n, r) => n + r.avgFps, 0) / rows.length, minFpsPerSecond: Math.min(...rows.map((r) => r.minFpsPerSecond ?? Infinity)) });
+      soak.push({ rep: i, segments: chunks, segmentMs: fpsMs, nominalMeasuredMs: chunks * fpsMs, elapsedMs: Date.now() - soakT0, durationMs: Date.now() - soakT0, crashed: rows.some((r) => r.pid !== pid0), pssStartKb: rows[0]?.totalPssKb, pssEndKb: rows[rows.length - 1]?.totalPssKb, pssMaxKb: Math.max(...rows.map((r) => r.totalPssKb ?? 0)), avgFps: rows.reduce((n, r) => n + r.avgFps, 0) / rows.length, minFpsPerSecond: Math.min(...rows.map((r) => r.minFpsPerSecond ?? Infinity)) });
     }
     out.fatal = fatalSince(w.raw, null);
   } finally {
@@ -431,10 +444,11 @@ async function c7(): Promise<void> {
     ['injectCheckMs', ...load.map((c) => c.injectCheckMs as number), avg(load.map((c) => c.injectCheckMs as number))],
     ['fps30sAvg', ...fps.map((f) => f.avgFps.toFixed(2)), avg(fps.map((f) => f.avgFps))],
     ['fps30sMinPerSecond', ...fps.map((f) => f.minFpsPerSecond), avg(fps.map((f) => f.minFpsPerSecond))],
-    ['soak5minAvgFps', ...soak.map((x) => x.avgFps.toFixed(2)), avg(soak.map((x) => x.avgFps))],
-    ['soak5minPssStartKb', ...soak.map((x) => x.pssStartKb), avg(soak.map((x) => x.pssStartKb))],
-    ['soak5minPssEndKb', ...soak.map((x) => x.pssEndKb), avg(soak.map((x) => x.pssEndKb))],
-    ['soak5minCrashed', ...soak.map((x) => x.crashed), ''],
+    ['soakAvgFps', ...soak.map((x) => x.avgFps.toFixed(2)), avg(soak.map((x) => x.avgFps))],
+    ['soakPssStartKb', ...soak.map((x) => x.pssStartKb), avg(soak.map((x) => x.pssStartKb))],
+    ['soakPssEndKb', ...soak.map((x) => x.pssEndKb), avg(soak.map((x) => x.pssEndKb))],
+    ['soakCrashed', ...soak.map((x) => x.crashed), ''],
+    ['soakElapsedSec（實際經過時間）', ...soak.map((x) => (x.elapsedMs / 1000).toFixed(1)), avg(soak.map((x) => x.elapsedMs / 1000))],
   ]);
   console.log(JSON.stringify({ cold, warm, load, fps: fps.map((f) => [f.avgFps, f.minFpsPerSecond, f.frames]), soak, fatal: out.fatal }, null, 1));
 }

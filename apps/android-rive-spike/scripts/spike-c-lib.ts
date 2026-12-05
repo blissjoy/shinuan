@@ -243,6 +243,12 @@ export interface FrameStats {
  * Rive 新 Runtime 以 TextureView 繪製，每次紋理更新都會觸發 App 視窗重繪，因此 HWUI 影格可代表 Rive 影格。
  * 先 reset，之後約每秒取樣一次累計影格數：平均 FPS＝總影格／實際經過時間；最低 FPS＝各取樣區間 FPS 的最小值。
  * （`framestats` 只保留最近約 120 個影格，不適合 30 秒視窗，故不採用。）
+ *
+ * 限制（N-11）：這是**間接指標**。量到的是 App 視窗（HWUI）完成的影格數，不是 Rive 內部的繪製影格；
+ * 只要視窗有任何重繪（例如其他 View 更新）也會被計入，因此不能等同「Rive 的 FPS」。
+ * 取樣時間點有誤差：每次 `adb shell dumpsys` 讀取有數十到數百毫秒延遲，每秒區間的 FPS 因此帶有抖動；
+ * 平均值以實際經過時間（`windowMs`）計算以降低誤差，但「每秒最低 FPS」仍會被取樣誤差放大或縮小。
+ * 結論只應引用為「相對量級」，不作為 Rive 影格率的精確量測。
  */
 export async function measureFps(windowMs: number): Promise<FrameStats> {
   const read = (): number | null => {

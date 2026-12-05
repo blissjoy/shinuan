@@ -22,12 +22,7 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent-filter>
-        <!-- 階段 C：電腦端以 adb 送出 shinuanspike://c?cmd=... 驅動驗證（singleTask，已開啟時走 onNewIntent） -->
-        <intent-filter>
-            <action android:name="android.intent.action.VIEW" />
-            <category android:name="android.intent.category.DEFAULT" />
-            <data android:scheme="shinuanspike" android:host="c" />
-        </intent-filter>
+        <!-- 階段 C 的驗證用深層連結只在 debug 建置存在，見 src/debug/AndroidManifest.xml（N-7） -->
       </activity>
     </application>
 </manifest>

@@ -7,8 +7,8 @@
  *   App 把結構化結果以 `[ShinuanSpikeC] <事件> <JSON>` 寫入 Logcat（tag：ReactNativeJS）。
  * - 點擊畫面觸發 `blinkTrigger`；拖曳把手指位置換算成 `lookX`／`lookY`（C6）。
  *
- * 錯誤處理：載入失敗或卸載時一律釋放 Rive 檔案（`dispose()`）與預檢用的 RiveImage；
- * RiveView 卸載時由套件自行 dispose 原生 View。
+ * 錯誤處理：載入失敗、被新的載入取代或卸載時，一律釋放 Rive 檔案（`dispose()`，失敗只記錄 Logcat）；
+ * 預檢只讀檔（原生模組 SpikeFileCheck），不建立 RiveImage；RiveView 卸載時由套件自行 dispose 原生 View。
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -42,6 +42,7 @@ import {
   RIV_SHA256,
   SLOT_NAMES,
   STATE_MACHINE_NAME,
+  VARIANT_IDS,
   slotUniqueName,
   type SlotName,
 } from './contract';
@@ -118,17 +119,24 @@ function csv(v: string | null | undefined): string[] {
   return v ? v.split(',').map((s) => s.trim()).filter((s) => s.length > 0) : [];
 }
 
-/** 解析 `shinuanspike://c?cmd=...&k=v`（不依賴 URL 物件，Hermes 的 URL 實作不完整）。 */
-function parseCommand(url: string): { cmd: string; q: Record<string, string> } | null {
+/**
+ * 解析 `shinuanspike://c?cmd=...&k=v`（不依賴 URL 物件，Hermes 的 URL 實作不完整）。
+ * 百分比編碼錯誤（`decodeURIComponent` 拋出 URIError）時回傳 `{ error }`，不讓例外往外傳。
+ */
+function parseCommand(url: string): { cmd: string; q: Record<string, string> } | { error: string } | null {
   const m = /^shinuanspike:\/\/c\?(.*)$/.exec(url);
   if (!m) return null;
   const q: Record<string, string> = {};
-  for (const part of (m[1] ?? '').split('&')) {
-    if (!part) continue;
-    const i = part.indexOf('=');
-    const k = decodeURIComponent(i < 0 ? part : part.slice(0, i));
-    const v = decodeURIComponent(i < 0 ? '' : part.slice(i + 1));
-    q[k] = v;
+  try {
+    for (const part of (m[1] ?? '').split('&')) {
+      if (!part) continue;
+      const i = part.indexOf('=');
+      const k = decodeURIComponent(i < 0 ? part : part.slice(0, i));
+      const v = decodeURIComponent(i < 0 ? '' : part.slice(i + 1));
+      q[k] = v;
+    }
+  } catch (e) {
+    return { error: errMsg(e) };
   }
   return { cmd: q.cmd ?? '', q };
 }
@@ -143,7 +151,8 @@ function fileUri(rel: string): string {
  * 2. 原生檢查：檔案不存在 → missing；簽章／chunk CRC／IHDR／IDAT 解壓長度／系統解碼任一失敗 → error；
  * 3. `.riv` SHA-256 與 uniqueName 對照表所依據的檔案不同 → 全部 error（鍵值可能不符，Runtime 不會報錯）；
  * 4. 鍵值不是 uniqueName（keyMode=name，僅供 C0 對照）→ error。
- * 只有 loaded 的槽位會交給 Runtime。
+ * 一般情況只有 loaded 的槽位會交給 Runtime；唯一例外是 keyMode=name（C0 對照）：
+ * 該模式下槽位雖判為 error，仍以資產名稱交給 Runtime，用來重現「Runtime 不套用也不報錯」。
  */
 async function preflightSlot(slot: SlotName, p: LoadParams, rivShaOk: boolean): Promise<SlotPreflight> {
   const base = { slot, key: null, uri: null, width: null, height: null, checkMs: null };
@@ -235,7 +244,7 @@ export function SpikeC() {
       const tPre = nowMs();
       for (const s of slots) log('SLOT_PREFLIGHT', { runId: p.runId, ...s });
 
-      // 只把檢查通過的槽位交給 Runtime（keyMode=name 的 C0 對照除外：照樣交出以重現「不套用」）
+      // 只把檢查通過的槽位交給 Runtime；例外：keyMode=name 的 C0 對照（s.key 有值但狀態為 error）也照樣交出，以重現「不套用」
       const referencedAssets: Record<string, { sourceUrl: string; type: 'image' }> = {};
       for (const s of slots) if (s.key && s.uri) referencedAssets[s.key] = { sourceUrl: s.uri, type: 'image' };
       const count = (st: SlotStatus) => slots.filter((x) => x.status === st).length;
@@ -257,7 +266,12 @@ export function SpikeC() {
         const artboardNames = await file.getArtboardNamesAsync();
         const viewModelNames = await file.getViewModelNamesAsync();
         if (seq !== loadSeq.current) {
-          file.dispose();
+          try {
+            file.dispose();
+          } catch (e) {
+            // 與 release() 相同：dispose 失敗只記錄，不得讓例外遮蔽 LOAD_SUPERSEDED 的處理
+            log('RELEASE_ERROR', { runId: p.runId, reason: 'superseded', error: errMsg(e) });
+          }
           log('LOAD_SUPERSEDED', { runId: p.runId });
           return;
         }
@@ -348,13 +362,23 @@ export function SpikeC() {
     (url: string) => {
       const c = parseCommand(url);
       if (!c) return;
+      if ('error' in c) {
+        log('CMD_PARSE_ERROR', { error: c.error });
+        return;
+      }
       const q = c.q;
       const tag = q.tag ?? '';
       log('CMD', { cmd: c.cmd, tag });
       switch (c.cmd) {
-        case 'load':
+        case 'load': {
+          const variant = q.variant ?? DEFAULT_PARAMS.variant;
+          // variant 會組進裝置檔案路徑（slots/<variant>/...），必須在白名單內，避免路徑穿越
+          if (!(VARIANT_IDS as readonly string[]).includes(variant)) {
+            log('CMD_REJECTED', { cmd: 'load', reason: 'variant 不在白名單', variant, allowed: [...VARIANT_IDS] });
+            break;
+          }
           void load({
-            variant: q.variant ?? DEFAULT_PARAMS.variant,
+            variant,
             skip: csv(q.skip),
             absent: csv(q.absent),
             corrupt: csv(q.corrupt),
@@ -365,6 +389,7 @@ export function SpikeC() {
             expectRivSha: q.expectRivSha ?? RIV_SHA256,
           });
           break;
+        }
         case 'unload':
           loadSeq.current++;
           release('unload');
