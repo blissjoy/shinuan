@@ -1,8 +1,9 @@
-# android-rive-spike：S21 實機 Hello App 與 Android 工具鏈
+# android-rive-spike：S21 實機 Hello App、Android 工具鏈與 Rive Runtime Spike
 
-> 任務：`SHINUAN-ENV-ANDROID-RIVE`（Issue #122）階段 B（B1～B3）。
-> 本 App 只顯示文字與版本資訊，用來驗證「本機建置 → 無線 ADB 安裝 → Logcat → 熱重載」整條路徑。
-> 不含 Rive、Overlay、ForegroundService、存檔寫入（階段 C 才加入 Rive 套件）。
+> 任務：`SHINUAN-ENV-ANDROID-RIVE`（Issue #122）階段 B（B1～B3）與階段 C（Rive Runtime Spike）。
+> 第 1～4 節是階段 B 的環境與建置紀錄（Hello App：「本機建置 → 無線 ADB 安裝 → Logcat → 熱重載」）；
+> 目前 App 主畫面已是階段 C 的 Rive 驗證畫面，加入 `@rive-app/react-native@0.5.18`、`react-native-nitro-modules@0.36.5`（PO 決策 G1、H1），重現步驟見第 5 節。
+> 不含 Overlay、ForegroundService、存檔寫入。
 > 宿主方案：React Native 0.88.1（社群版 CLI 範本、New Architecture），本機 Gradle 建置，**不使用 Expo／EAS**。
 
 ## 1. 環境清單
@@ -150,7 +151,7 @@ adb -s <S21 序號> shell am start -n com.shinuan.rivespike/.MainActivity
 
 - `adb devices -l` 中 S21 為 `device`，型號 `SM_G9980`。
 - `install` 輸出 `Success`。
-- 手機畫面顯示「Hello 拾暖伴伴」、`App：ShinuanRiveSpike`、`React Native：0.88.1`、`Android API：35`，以及兩個按鈕。
+- 手機畫面上方為階段 C 的 Rive 驗證畫面（見 5.4）；最下方一列顯示「Hello 拾暖伴伴｜App：ShinuanRiveSpike｜React Native：0.88.1｜Android API：35」，以及「點我 +1」與「拋出 JS 錯誤（B2 測試）」兩個按鈕。
 - 手機必須已解鎖（鎖定畫面下 Activity 會被擋住，截圖會是鎖定畫面）。
 
 ### 2.5 讀取 Logcat（以 App tag 過濾）
@@ -171,7 +172,7 @@ App 的自訂 log 都帶 `[ShinuanSpike]` 前綴，可再以 `| findstr ShinuanS
 
 ### 2.6 JS 錯誤定位
 
-點「拋出 JS 錯誤（B2 測試）」按鈕（`adb shell input tap 540 1557`，S21 螢幕 1080x2400），預期：
+點「拋出 JS 錯誤（B2 測試）」按鈕（直向時約在 `adb shell input tap 686 2200`，S21 螢幕 1080x2400；位置以截圖為準），預期：
 
 - 手機出現 `Uncaught Error` 紅色畫面，標示 `App.tsx (23:20)` 與 Call Stack。
 - Logcat 出現：
@@ -232,3 +233,143 @@ S21 的 USB 充電孔資料接點異常（只能充電），故本單以**無線
 - `android/app/debug.keystore` 為 RN 範本內建的公開 debug 金鑰（密碼 `android`），僅供 debug 簽章，不是機密。
 - release buildType 暫時沿用 debug 簽章（RN 範本原樣），只限 Spike 使用，**不可正式發布**。
 - 本 README 為開發自測紀錄，不等於 QA 驗收。
+
+## 5. 階段 C：Rive Runtime Spike（預設 backend，PO 決策 H1）
+
+> 任務：`SHINUAN-ENV-ANDROID-RIVE`（Issue #122）階段 C。依 PO 決策 H1，只用預設 backend（`experimental`）完成 C0、C2、C3（評估）、C5、C7、C8、C9。
+> **C1（Inputs）、C4（動作）、C6（觸控驅動 Input）本單不做**，延到 #130 事項 D（Data Binding）完成後補驗。legacy backend 只做過 C0 探測，不用於驗收。
+> 本節為開發自測紀錄與 QA 重現步驟，不等於 QA 驗收。
+
+### 5.1 套件與建置設定
+
+| 項目 | 內容 |
+| --- | --- |
+| Rive Runtime | `@rive-app/react-native@0.5.18`（內含 Rive Android SDK `app.rive:rive-android:11.16.3`，由 Gradle 下載） |
+| Nitro | `react-native-nitro-modules@0.36.5` |
+| workspace 依賴 | `@shinuan/cat-compositor`、`@shinuan/cat-rive-bridge`（`workspace:*`，只供電腦端腳本使用，故放在 `devDependencies`；H1 ④、H2 N-2） |
+| 未安裝 | `@rive-app/canvas`（選用 peer；`pnpm-lock.yaml` 只在 peer 宣告中出現此名稱） |
+| Rive backend | 預設 `experimental`（新 CommandQueue Runtime，OpenGL）；畫面上方與 `LOAD_BEGIN` 事件會顯示 |
+
+`android/build.gradle` 對所有 Android Library 子專案加了兩項設定（不新增 SDK 元件）：
+
+1. `ndkVersion` 沿用根專案的 `27.1.12297006`。`@rive-app/react-native` 未指定 NDK 版本，AGP 9.2 會改要 `28.2.13676358`（未安裝，且已關閉自動下載），建置失敗於 `NDK not configured`。
+   注意這是**全域覆寫**：所有 Library 子專案（不只 Rive）都會改用此 NDK 版本。Spike 範圍內可接受；正式專案（#124）應只對需要的子專案設定，或改安裝對應 NDK。
+2. 原生建置暫存目錄（`.cxx`）改放到 `java.io.tmpdir\shinuan-cxx\<rootDir 短雜湊>\<子專案>`（本機 F7 設定下為 `D:\Dev\tmp\shinuan-cxx\<8 碼>\<子專案>`）。短雜湊是 `rootProject.rootDir` 絕對路徑的 SHA-1 前 8 碼，讓不同 worktree（例如 Dev 與 QA）不會共用 CMake 快取。也可用 `-PshinuanCxxDir=<短路徑>` 指定其他位置（此時不加雜湊，由指定者自行區分 worktree）。原因：本 worktree 下 `@rive-app/react-native` 的 `.cxx` 工作目錄長達 264 字元，CMake 3.22.1 隨附的 ninja 會回報 `manifest 'build.ninja' still dirty after 100 tries`；移到 App 內 `build/cxx` 仍因物件目錄超過 248 字元而 `mkdir` 失敗。
+
+App 的原生設定：
+
+- `android/app/src/debug/AndroidManifest.xml`：`shinuanspike://c?...` 深層連結只放在 debug 專用 manifest，由 manifest merge 併入 `MainActivity`；release 合併後的 manifest 不含此入口（電腦端以 `adb shell am start -a android.intent.action.VIEW -d ...` 下指令；App 已開啟時走 `onNewIntent`，不重建 Activity）。`variant` 參數須在白名單（`VARIANT_IDS`）內，URL 百分比編碼錯誤只寫 `CMD_PARSE_ERROR`，不拋出例外（H2 N-7）。
+- `MainApplication.kt`：啟動時呼叫 `getExternalFilesDir(null)`，讓系統以 App 的 uid 建立 `Android/data/com.shinuan.rivespike/files`（若先由 `adb` 建立，擁有者會是 `shell`，App 讀不到推送的檔案）；`SpikeFileCheckPackage` 只在 debug 建置註冊（以 `FLAG_DEBUGGABLE` 判斷）。`getExternalFilesDir` 的呼叫與 release 共用同一份程式，未做 debug 專用拆分（Spike 範圍內可接受）。
+- `SpikeFileCheckModule.kt`：換圖失敗偵測用的原生檢查（只讀檔），見 5.4。
+
+### 5.2 模式 A：預合成與推送
+
+```powershell
+# 1. 預合成 4 組外觀 × 17 槽（1024 解析度），並複製 .riv 與負向測試用的損毀 PNG
+corepack pnpm android-spike:assets precompose
+# 2. 先安裝並啟動一次 App（建立 App 專屬目錄），再推送到 S21
+corepack pnpm android-spike:assets push --serial <S21 序號>
+```
+
+預期：
+
+- `precompose`：第一行 `契約比對通過：17 槽、12 Inputs、ShinuanCatRoot／CatMainSM、4 組外觀`，接著 4 行 `<外觀> @1024: 17 槽（合成 … ms，PNG 編碼 … ms…）`，最後一行含 `.riv SHA-256 2c7c440c9b0eb9a2bfed986b9a8f515e32467d1906a400977d38d5dfbfb0082e`。
+- 產物在 `apps/android-rive-spike/build/spike-c/device/`（已被本 App `.gitignore` 的 `build/` 忽略，不入庫）。
+- `push`：`已推送到 /storage/emulated/0/Android/data/com.shinuan.rivespike/files/spike-c（75 個檔案）`。若顯示「擁有者是 shell」或「不存在」，先執行 `adb -s <序號> shell rm -rf /storage/emulated/0/Android/data/com.shinuan.rivespike`，再啟動一次 App 後重推。
+
+合成與契約比對透過套件名稱匯入 `@shinuan/cat-compositor`、`@shinuan/cat-compositor/node`、`@shinuan/cat-rive-bridge` 的公開匯出。外觀參數唯讀引用 `apps/rive-web-spike/fixtures/variants.json`（同一份資料檔，不複製；搬到共用位置的工作登記於 #130）。
+
+### 5.3 槽位鍵值（uniqueName）對照
+
+新 Runtime 以 uniqueName（`<名稱>-<assetId>`）比對 referenced assets；以資產名稱（`slot_head`）為鍵值時，Runtime 會顯示 registered 但**不套用、也不報錯**（C0 實測）。本 `.riv`（SHA-256 `2c7c440c…0082e`）的對照：
+
+| 槽位 | 鍵值 | 槽位 | 鍵值 |
+| --- | --- | --- | --- |
+| `slot_head` | `slot_head-1` | `slot_chest_ruff` | `slot_chest_ruff-10` |
+| `slot_ear_L` | `slot_ear_L-2` | `slot_arm_L` | `slot_arm_L-11` |
+| `slot_ear_R` | `slot_ear_R-3` | `slot_arm_R` | `slot_arm_R-12` |
+| `slot_eye_socket_L` | `slot_eye_socket_L-4` | `slot_paw_pad_L` | `slot_paw_pad_L-13` |
+| `slot_eye_socket_R` | `slot_eye_socket_R-5` | `slot_paw_pad_R` | `slot_paw_pad_R-14` |
+| `slot_eye_iris_L` | `slot_eye_iris_L-6` | `slot_leg_L` | `slot_leg_L-15` |
+| `slot_eye_iris_R` | `slot_eye_iris_R-7` | `slot_leg_R` | `slot_leg_R-16` |
+| `slot_nose` | `slot_nose-8` | `slot_tail` | `slot_tail-17` |
+| `slot_body_torso` | `slot_body_torso-9` | | |
+
+assetId 由 Rive 匯出時指派，不在 #120 契約內（契約修訂併入 #130 D）。程式見 `src/contract.ts` 的 `slotUniqueName()`、`RIV_SHA256`。
+
+### 5.4 換圖失敗偵測
+
+新 Runtime 對單一 referenced asset 的失敗只寫 Logcat（`AssetLoader`、`Rive/Image: Failed to decode image.`），不通知 JS；鍵值不符時連 Logcat 也沒有錯誤。因此 App 在交給 Runtime **之前**逐槽檢查，結果一律帶原因、不靜默：
+
+| 情況 | 偵測方式 | 狀態 |
+| --- | --- | --- |
+| 未提供來源 | 參數 | `missing` |
+| 檔案不存在 | 原生 `checkPng`：`File.exists()` | `missing` |
+| 損毀 PNG | 原生 `checkPng`：簽章、逐 chunk 長度與 CRC-32、IHDR、IEND 後無多餘資料、調色盤 PNG（colorType 3）須有 PLTE、IDAT zlib 解壓長度（含交錯式 Adam7 逐 pass 推算）、zlib 串流結束後無剩餘資料，最後 `BitmapFactory` 實際解碼；任何 `Throwable`（含 `OutOfMemoryError`）都會讓 Promise 完成（`error` 並附原因） | `error` |
+| `.riv` 與對照表不符 | 原生 `sha256` 與 `RIV_SHA256` 比對 | 全部 `error`，不注入 |
+| 鍵值不是 uniqueName | 參數 `keyMode=name`（只供重現 C0） | 全部 `error` |
+
+一般情況只有 `loaded` 的槽位會交給 Runtime；**唯一例外是 `keyMode=name`**（C0 對照用）：該模式下槽位雖判為 `error`，仍以資產名稱交給 Runtime，用來重現「Runtime 不套用也不報錯」。畫面上方顯示 `槽位 loaded N／missing N／error N`；Logcat 有每槽 `SLOT_PREFLIGHT` 與 `SLOT_SUMMARY`。電腦端 `c2` 另以 Logcat 交叉核對：每個 `loaded` 的鍵值都要有 `Image '<鍵值>' registered`，且不得有解碼失敗或 `Failed to load/update asset`；Logcat 字串格式無法辨識（App 有交出 `loaded` 槽位卻讀不到足量的 registered／Registering 紀錄）時一律判不一致，不會偏向通過。
+
+### 5.5 實機驗證步驟
+
+前置：Metro 已啟動（`corepack pnpm android-spike:start`）、`adb -s <序號> reverse tcp:8081 tcp:8081`、手機解鎖且 App 在前景、已完成 5.2。PowerShell 先設定 `$env:ANDROID_HOME = 'D:\Dev\Android\Sdk'`。
+
+驗證期間請把自動旋轉關閉並固定直向，結束後還原：
+
+```powershell
+adb -s <序號> shell settings get system accelerometer_rotation   # 記下原值
+adb -s <序號> shell settings put system accelerometer_rotation 0
+adb -s <序號> shell settings put system user_rotation 0
+```
+
+| 指令 | 時間 | 產出（`<證據目錄>\…`） |
+| --- | --- | --- |
+| `corepack pnpm android-spike:c c0 --serial <序號> --out <證據目錄>` | 約 1 分鐘 | `c0\c0-result.json`、3 張截圖 |
+| `corepack pnpm android-spike:c c2 --serial <序號> --out <證據目錄>` | 約 1 分鐘 | `c2\c2-slots.json`、`c2-slots.csv`、`c2-negative.json`、10 張截圖 |
+| `corepack pnpm android-spike:c c5 --serial <序號> --out <證據目錄>` | 約 2 分鐘 | `c5\c5-lifecycle.json`、`c5-meminfo.csv`、`c5-dumpsys-meminfo-*.txt`、截圖 |
+| `corepack pnpm android-spike:c c7 --serial <序號> --out <證據目錄>` | 約 19 分鐘 | `c7\c7-perf.json`、`c7-summary.csv`、`c7-soak-rep{1,2,3}.csv` |
+| `corepack pnpm android-spike:c c8 --serial <序號> --out <證據目錄> --web-evidence <Web Spike QA ac4 目錄>` | 約 30 秒 | `c8\c8-android-*.png`、`c8-side-*.png`、`c8-pairs.json` |
+
+`c8` 的 `--web-evidence` 指向 Web Spike QA 的 ac4 證據目錄：`D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-SPIKE-RIVE-WEB\qa\evidence\head-0a58d678\ac4\`。根目錄 `corepack pnpm typecheck` **不涵蓋** `apps/android-rive-spike/scripts/`；電腦端腳本的型別檢查請用 `corepack pnpm android-spike:typecheck`（含 App 與 scripts 兩份 tsconfig）。
+
+驗證 release 合併後的 manifest 不含深層連結（不產生簽章 APK）：`cd apps\android-rive-spike\android && .\gradlew.bat :app:processReleaseManifest`，再檢查 `app\build\intermediates\merged_manifests\release\` 下的 `AndroidManifest.xml` 不應出現 `shinuanspike`。
+
+`c7` 會連續執行約 19 分鐘（3 輪 soak，每輪為 10 段各 30 秒的量測，**不是連續 5 分鐘**；段與段之間有 adb 開銷，實際經過時間記錄在 `c7-perf.json` 的 `soak[].elapsedMs` 與 `c7-summary.csv` 的 `soakElapsedSec`），手機預設螢幕逾時可能較短，請先暫時延長並在結束後還原：`settings get system screen_off_timeout`（記下原值）→ `settings put system screen_off_timeout 1800000` → 結束後改回原值。`c7` 的 `--soak-ms`、`--fps-ms` 可調整單輪播放時間與取樣窗（預設 300000、30000）。
+
+預期（開發自測結果，數值會有差異）：
+
+- `c0`：`positive.backend` 為 `experimental`；`artboardNames` 含 `ShinuanCatRoot`；`positive.riveErrors` 為 `[]`；`badStateMachine` 回報 `Could not create state machine with name "NoSuchSM"…`；`inputProbe` 12 筆皆 `UnsupportedOperationException: SMI inputs not supported in experimental API`（Input 延至 #130 D）。
+- `c2`：4 組外觀皆 `loaded 17`，`logcat.consistent: true`；6 個負向案例皆 `verdict: PASS`（`skip`→`missing`、檔案不存在→`missing`、損毀→`error`、組合案例 13／2／2、`.riv` 雜湊不符→全部 `error` 且 0 個注入、名稱鍵值→全部 `error`）。
+- `c5`：`pidStable: true`、`fatal: []`；背景／恢復與螢幕開關後同一個 PID、不重新載入；轉向不重新載入；重新載入 10 次每輪 `reload[].released` 皆為 `true`（逐輪判定：本輪載入開始後有收到釋放上一個檔案的 `RELEASED`），`totalPssKb` 約持平（不持續上升），`after-unload` 明顯下降。
+- `c7`、`c8`：只記錄，不比較門檻；`c8` 的 ①～⑦ 由人工檢視並排圖判定。
+
+### 5.6 驗證畫面與深層連結指令
+
+App 主畫面上方顯示 Runtime 版本與 backend、載入狀態、Artboard 清單、槽位狀態統計，中間為 Rive 畫面，下方「重新載入」按鈕與階段 B 的資訊列。
+
+| 指令 | 參數 | 說明 |
+| --- | --- | --- |
+| `load` | `variant`、`skip`、`absent`、`corrupt`（逗號分隔槽位）、`keyMode=name`、`expectRivSha`、`artboard`、`sm`、`runId` | 釋放目前的 Rive 檔案後重新載入 |
+| `unload` | — | 卸載 RiveView 並 `dispose()` Rive 檔案 |
+| `set`／`get`／`fire` | `name`、`value`、`tag` | State Machine Input（預設 backend 一律回報 UnsupportedOperationException，保留供 C0 重現） |
+| `pause`／`play`／`ping` | `tag` | 播放控制與連線確認 |
+
+App 結果一律以 `[ShinuanSpikeC] <事件> <JSON>` 寫入 Logcat（tag `ReactNativeJS`），電腦端 `scripts/spike-c.ts` 解析這些事件。點擊與拖曳的手勢處理仍在程式中（C6 用），但預設 backend 無法寫入 Input，C6 延至 #130 D。
+
+### 5.7 錯誤處理與資源釋放
+
+- 重新載入、卸載、畫面卸載時：先讓 RiveView 卸載（套件會 `dispose` 原生 View），再對 Rive 檔案呼叫 `dispose()`（釋放 `.riv` 與已註冊的 17 張圖）。Nitro 在 `dispose` 後重設內部屬性時可能拋出 `failed to define internal native state property`，套件自己的 `callDispose` 也視為已釋放；App 記為 `RELEASED`（`benign: true`）。
+- `.riv` 載入失敗時：釋放已建立的檔案後回報 `LOAD_FILE_ERROR`。
+- 換圖檢查失敗的圖片不交給 Runtime；檢查用的點陣圖解碼後立即 `recycle()`。
+
+### 5.8 C0 的 legacy backend 探測（只作退路證據，不用於驗收）
+
+以 Gradle 屬性 `-PUSE_RIVE_LEGACY=true` 建置（同一套件與版本，須先 `:rive-app_react-native:clean :app:clean`，否則舊 dex 殘留、backend 仍為 experimental）時，12 個 Input 可寫入、事後 `get` 可讀回（寫入下一個影格才生效）。套件文件說明 legacy backend 只供轉換期對照，未來版本會移除。
+
+## 6. 已知限制（階段 C）
+
+- 每次修改原生設定（`android/`）都要重新建置與安裝；Google Play 安全防護可能再跳出「要傳送應用程式進行安全檢查嗎？」，本單一律選「不要傳送」。
+- debug 版：JS 由 Metro 提供，冷啟動時間含 bundle 傳輸；Rive 繪製在原生端，FPS 不受 JS 開發模式影響，但仍只代表 debug 版。
+- FPS 是間接指標：量的是 `dumpsys gfxinfo` 的 HWUI 影格數（App 視窗完成的影格，不是 Rive 內部影格），取樣時間點因 adb 延遲有誤差，只能引用為相對量級，不是 Rive 影格率的精確量測。
+- `dumpsys gfxinfo` 只計入有新影格的時段；idle 動畫若停止更新（State Machine settled），FPS 會低於顯示器更新率，這是 Runtime 省電行為，不代表卡頓。

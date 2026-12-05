@@ -1,12 +1,15 @@
 /**
- * Android Rive Spike - Hello App（階段 B）
- * 只顯示文字與版本資訊，另提供一個按鈕供 B2 驗證「JS 錯誤可在 Logcat 定位」。
- * 不含 Rive、Overlay、ForegroundService 或存檔寫入。
+ * Android Rive Spike 宿主 App。
+ *
+ * - 上方資訊列保留階段 B 的版本資訊與「拋出 JS 錯誤」按鈕（B2 的 Logcat 定位驗證仍可重現）。
+ * - 主畫面為階段 C 的 Rive 驗證畫面（`src/SpikeC.tsx`）。
+ * 不含 Overlay、ForegroundService 或正式存檔寫入。
  */
 
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { name as appName } from './app.json';
+import { SpikeC } from './src/SpikeC';
 
 const LOG_TAG = 'ShinuanSpike';
 
@@ -25,43 +28,38 @@ function App() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Hello 拾暖伴伴</Text>
-      <Text style={styles.line}>App：{appName}</Text>
-      <Text style={styles.line}>React Native：{rnVersionText}</Text>
-      <Text style={styles.line}>Android API：{String(Platform.Version)}</Text>
-      <Text style={styles.line}>點擊次數：{pressCount}</Text>
-      <Pressable
-        style={styles.button}
-        onPress={() => setPressCount((count) => count + 1)}
-      >
-        <Text style={styles.buttonText}>點我 +1</Text>
-      </Pressable>
-      <Pressable style={[styles.button, styles.dangerButton]} onPress={onThrowPress}>
-        <Text style={styles.buttonText}>拋出 JS 錯誤（B2 測試）</Text>
-      </Pressable>
+      <SpikeC />
+      <View style={styles.footer}>
+        <Text style={styles.line}>
+          Hello 拾暖伴伴｜App：{appName}｜React Native：{rnVersionText}｜Android API：{String(Platform.Version)}
+        </Text>
+        <View style={styles.row}>
+          <Pressable style={styles.button} onPress={() => setPressCount((count) => count + 1)}>
+            <Text style={styles.buttonText}>點我 +1（{pressCount}）</Text>
+          </Pressable>
+          <Pressable style={[styles.button, styles.dangerButton]} onPress={onThrowPress}>
+            <Text style={styles.buttonText}>拋出 JS 錯誤（B2 測試）</Text>
+          </Pressable>
+        </View>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#fff8f0',
-    padding: 24,
-  },
-  title: { fontSize: 28, fontWeight: '700', marginBottom: 16, color: '#3a2a1a' },
-  line: { fontSize: 16, marginBottom: 6, color: '#3a2a1a' },
+  container: { flex: 1, backgroundColor: '#fff8f0' },
+  footer: { paddingHorizontal: 8, paddingTop: 4, paddingBottom: 56, alignItems: 'center' },
+  line: { fontSize: 11, color: '#3a2a1a' },
+  row: { flexDirection: 'row', marginTop: 4 },
   button: {
-    marginTop: 16,
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    borderRadius: 8,
+    marginHorizontal: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 6,
     backgroundColor: '#e08a3c',
   },
   dangerButton: { backgroundColor: '#b3261e' },
-  buttonText: { color: '#ffffff', fontSize: 16 },
+  buttonText: { color: '#ffffff', fontSize: 12 },
 });
 
 export default App;

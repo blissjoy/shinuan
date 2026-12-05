@@ -27,7 +27,9 @@
     "rive:screenshot": "node scripts/rive-build.mjs screenshot",
     "android-spike:start": "corepack pnpm --filter @shinuan/android-rive-spike start",
     "android-spike:build": "cd apps\\android-rive-spike\\android && .\\gradlew.bat assembleDebug",
-    "android-spike:typecheck": "tsc -p apps/android-rive-spike",
+    "android-spike:typecheck": "tsc -p apps/android-rive-spike && tsc -p apps/android-rive-spike/scripts",
+    "android-spike:assets": "tsx apps/android-rive-spike/scripts/prepare-assets.ts",
+    "android-spike:c": "tsx apps/android-rive-spike/scripts/spike-c.ts",
     "spike:rive-web": "tsx apps/rive-web-spike/scripts/precompose-slots.ts && corepack pnpm --filter @shinuan/rive-web-spike exec vite",
     "spike:rive-web:e2e": "tsx apps/rive-web-spike/scripts/precompose-slots.ts && corepack pnpm --filter @shinuan/rive-web-spike exec playwright test"
   },

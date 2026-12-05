@@ -9,8 +9,10 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
+    "@rive-app/react-native": "0.5.18",
     "react": "19.3.0",
-    "react-native": "0.88.1"
+    "react-native": "0.88.1",
+    "react-native-nitro-modules": "0.36.5"
   },
   "devDependencies": {
     "@babel/core": "7.29.13",
@@ -22,6 +24,8 @@
     "@react-native/gradle-plugin": "0.88.1",
     "@react-native/metro-config": "0.88.1",
     "@react-native/typescript-config": "0.88.1",
+    "@shinuan/cat-compositor": "workspace:*",
+    "@shinuan/cat-rive-bridge": "workspace:*",
     "@types/react": "19.3.0"
   }
 }
