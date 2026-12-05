@@ -24,7 +24,7 @@
 | Android Gradle Plugin／Kotlin | 9.2.1／2.2.0（由 Gradle 建置時下載） | RNGP `libs.versions.toml`；範本 `android/build.gradle` |
 | 手機 | Samsung Galaxy S21 Ultra 5G（`SM-G9980`），Android 15（API 35），`arm64-v8a` | 本任務測試裝置 |
 
-本單的 SDK 元件一律安裝在 D 槽 `D:\Dev\Android\Sdk`（PO 決策 E11）。**不得讓 Gradle 或 Android Studio 自動安裝 SDK 元件**；若建置要求下載 SDK 元件，請停止並回報。
+本單的 SDK 元件一律安裝在 D 槽 `D:\Dev\Android\Sdk`（PO 決策 E11）。**不得讓 Gradle 或 Android Studio 自動安裝 SDK 元件**；若建置要求下載 SDK 元件，請停止並回報。專案 `android/gradle.properties` 已設定 `android.builder.sdkDownload=false`，關閉 Gradle 自動下載缺少的 SDK 元件；缺少元件時建置會直接失敗，須先由使用者以 SDK Manager／CLI 明確安裝（驗證紀錄見 §1.5）。
 
 ### 1.2 選配項目
 
@@ -65,6 +65,15 @@ org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m -Djava.io.tmpdir=D:/Dev/
 > 這個檔案會覆寫專案 `android/gradle.properties` 的 `org.gradle.jvmargs`，所以已把記憶體設定一併寫入。
 
 專案 `android/gradle.properties` 另將 `reactNativeArchitectures` 限縮為 `arm64-v8a`（S21 只需要此 ABI，縮短建置時間）。
+
+### 1.5 關閉 SDK 自動下載的驗證紀錄（F11，ChatGPT Code Review R1 B1）
+
+設定：`android/gradle.properties` 加入 `android.builder.sdkDownload=false`（AGP 9.2.1、Gradle 9.4.1）。
+
+- **正向（既有 SDK `D:\Dev\Android\Sdk`）：** `corepack pnpm android-spike:build` 結果為 `BUILD SUCCESSFUL`。
+- **反向（暫存 SDK）：** 另建 `D:\Dev\tmp\sdk-probe`，只放入從正式 SDK 複製的 `licenses`，並在 shell 暫設 `ANDROID_HOME`／`ANDROID_SDK_ROOT` 指向它後執行 `.\gradlew.bat assembleDebug --console=plain`。結果為 `BUILD FAILED`，錯誤為 `A problem occurred configuring project ':app'. > NDK not configured. Download it with SDK manager. Preferred NDK version is '28.2.13676358'.`，要求使用者自行以 SDK Manager 安裝，Gradle 未自動下載。
+- 失敗後 `sdk-probe` 內仍只有 `licenses\android-sdk-license`，無任何下載內容；驗證完成後已刪除整個 `sdk-probe`，正式 SDK 未做任何寫入。
+- 反向驗證在第一個缺少的元件（NDK）即停止，未逐一列出其餘缺少元件。
 
 ## 2. 從乾淨的 worktree 重現建置
 
