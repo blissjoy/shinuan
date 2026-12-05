@@ -82,6 +82,8 @@ importers:
         specifier: 8.3.8
         version: 8.3.8(@types/node@26.6.10)(esbuild@0.28.2)(tsx@4.23.15)
 
+  packages/adoption-flow: {}
+
   packages/cat-compositor: {}
 
   packages/cat-rive-bridge: {}

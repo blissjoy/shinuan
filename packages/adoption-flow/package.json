@@ -1,0 +1,11 @@
+{
+  "name": "@shinuan/adoption-flow",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "拾暖伴伴 Adoption→Home 共用流程狀態層與可重現核心資料夾具（SHINUAN-VS-CORE-01）：核心純 TypeScript、零平台 I/O，Node 夾具產生器另見 ./node 子路徑。",
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/node/index.ts"
+  }
+}
