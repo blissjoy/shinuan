@@ -100,6 +100,12 @@ cd apps\android-rive-spike\android
 corepack pnpm android-spike:build
 ```
 
+注意：根指令 `android-spike:build` 內容為 Windows cmd 語法（`cd apps\android-rive-spike\android && .\gradlew.bat assembleDebug`），只能在 Windows 執行。非 Windows 環境（macOS／Linux）請改用：
+
+```bash
+cd apps/android-rive-spike/android && ./gradlew assembleDebug --console=plain
+```
+
 預期：
 
 - 第一次建置會下載 Gradle 9.4.1 與 Maven 依賴到 `D:\Dev\Android\.gradle`，**約需 10 分鐘**（本機實測 `BUILD SUCCESSFUL in 10m 7s`，54 個 task）。
@@ -113,6 +119,12 @@ corepack pnpm android-spike:build
 # 終端機 A：啟動 Metro（debug 版 APK 會向電腦的 Metro 要 JS bundle）
 cd apps\android-rive-spike
 corepack pnpm exec react-native start --port 8081
+```
+
+也可在 Repo 根目錄以根指令啟動 Metro（等效於在本 App 目錄執行 `react-native start`，使用預設連接埠 8081）：
+
+```powershell
+corepack pnpm android-spike:start
 ```
 
 預期：顯示 `Welcome to Metro v0.87.3` 與 `Dev server ready`。
@@ -209,4 +221,5 @@ S21 的 USB 充電孔資料接點異常（只能充電），故本單以**無線
 - Gradle、Kotlin 在 `kotlin.compiler.execution.strategy=in-process` 下運行，需較多記憶體（已設 `-Xmx4096m`）。
 - 專案路徑含空白（`D:\Joy codes\shinuan`）時，建置已實測成功。
 - `android/app/debug.keystore` 為 RN 範本內建的公開 debug 金鑰（密碼 `android`），僅供 debug 簽章，不是機密。
+- release buildType 暫時沿用 debug 簽章（RN 範本原樣），只限 Spike 使用，**不可正式發布**。
 - 本 README 為開發自測紀錄，不等於 QA 驗收。
