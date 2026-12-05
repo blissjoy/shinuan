@@ -11,7 +11,10 @@
  *    只能有一個且必須在第一個 IDAT 之前；colorType 0／4 不得有 PLTE；未知的 critical chunk（型別首字母大寫）一律拒絕；
  * 5. 至少一個 IDAT，且 IDAT 連續；
  * 6. IEND 長度為 0 且為最後一個 chunk，其後不得有多餘位元組；
- * 7. 串接 IDAT 後以 zlib 完整解壓（含 Adler-32 校驗），解壓長度須等於 height × (掃描線位元組數 + 1)，
+ * 7. 資源上限（D10）：寬、高各不得超過 {@link MAX_SLOT_PNG_DIMENSION}（2048）；`rowBytes`、stride、expected 以
+ *    安全整數計算（超出 `Number.isSafeInteger` 即拒絕）；解壓總位元組另有絕對上限 {@link MAX_INFLATED_BYTES}，
+ *    超過即取消 reader 並回報錯誤；
+ * 8. 串接 IDAT 後以 zlib 完整解壓（含 Adler-32 校驗），解壓長度須等於 height × (掃描線位元組數 + 1)，
  *    且**每一列開頭的 filter byte 必須為 0～4**。
  */
 
@@ -23,6 +26,30 @@ export interface PngValidation {
   readonly reason: string | null;
   /** 是否實際執行了 zlib 解壓驗證。 */
   readonly inflateChecked: boolean;
+}
+
+/** 槽位 PNG 寬、高上限（各自）。PO D10 ①：2048；超過即回報 error。 */
+export const MAX_SLOT_PNG_DIMENSION = 2048;
+/** 每像素最大位元組數（RGBA 16-bit＝4 通道 × 2 位元組）。 */
+export const MAX_PIXEL_BYTES = 8;
+/**
+ * 絕對最大解壓位元組數（PO D10 ②）：2048 × (2048 × 8 + 1) ＝ 33,556,480
+ * （高 × (最大列位元組數 + 1 個 filter byte)，以最大尺寸與最大像素位元組數推算）。
+ */
+export const MAX_INFLATED_BYTES = MAX_SLOT_PNG_DIMENSION * (MAX_SLOT_PNG_DIMENSION * MAX_PIXEL_BYTES + 1);
+
+/** 安全整數乘法：結果不是安全整數（或輸入不合法）時回傳 `null`。 */
+export function safeMul(a: number, b: number): number | null {
+  if (!Number.isSafeInteger(a) || !Number.isSafeInteger(b) || a < 0 || b < 0) return null;
+  const r = a * b;
+  return Number.isSafeInteger(r) ? r : null;
+}
+
+/** 安全整數加法：結果不是安全整數（或輸入不合法）時回傳 `null`。 */
+export function safeAdd(a: number, b: number): number | null {
+  if (!Number.isSafeInteger(a) || !Number.isSafeInteger(b) || a < 0 || b < 0) return null;
+  const r = a + b;
+  return Number.isSafeInteger(r) ? r : null;
 }
 
 const SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] as const;
@@ -62,6 +89,8 @@ interface Structure {
   readonly width: number;
   readonly height: number;
   readonly rowBytes: number;
+  /** 依 IHDR 推算的解壓總位元組數（height × (rowBytes + 1)，安全整數）。 */
+  readonly expected: number;
   readonly idat: Uint8Array;
 }
 
@@ -79,6 +108,7 @@ function checkStructure(bytes: Uint8Array): { error: PngValidation } | Structure
   let width = 0;
   let height = 0;
   let rowBytes = 0;
+  let expected = 0;
   let colorType = -1;
   let bitDepth = 0;
   const idatParts: Uint8Array[] = [];
@@ -110,6 +140,9 @@ function checkStructure(bytes: Uint8Array): { error: PngValidation } | Structure
       height = dv.getUint32(dataStart + 4);
       if (width === 0 || height === 0) return { error: fail('IHDR 寬或高為 0', width, height) };
       if (width > 0x7fffffff || height > 0x7fffffff) return { error: fail('IHDR 寬或高超出 PNG 規格上限', width, height) };
+      if (width > MAX_SLOT_PNG_DIMENSION || height > MAX_SLOT_PNG_DIMENSION) {
+        return { error: fail(`IHDR 寬高 ${width}×${height} 超過槽位上限 ${MAX_SLOT_PNG_DIMENSION}×${MAX_SLOT_PNG_DIMENSION}`, width, height) };
+      }
       bitDepth = bytes[dataStart + 8]!;
       colorType = bytes[dataStart + 9]!;
       const compression = bytes[dataStart + 10]!;
@@ -123,7 +156,14 @@ function checkStructure(bytes: Uint8Array): { error: PngValidation } | Structure
       if (filterMethod !== 0) return { error: fail(`filter method ${filterMethod} 不合法（只允許 0）`, width, height) };
       if (interlace === 1) return { error: fail('不支援交錯（Adam7）PNG：compositor 不會產生交錯圖，一律拒絕', width, height) };
       if (interlace !== 0) return { error: fail(`interlace method ${interlace} 不合法（只允許 0／1）`, width, height) };
-      rowBytes = Math.ceil((width * ch * bitDepth) / 8);
+      const bitsPerRow = safeMul(safeMul(width, ch) ?? -1, bitDepth);
+      const rb = bitsPerRow === null ? null : Math.ceil(bitsPerRow / 8);
+      const stride = rb === null ? null : safeAdd(rb, 1);
+      const exp = stride === null ? null : safeMul(height, stride);
+      if (rb === null || exp === null) return { error: fail('IHDR 推算的 rowBytes／stride／expected 超出安全整數範圍', width, height) };
+      if (exp > MAX_INFLATED_BYTES) return { error: fail(`IHDR 推算的解壓大小 ${exp} 超過上限 ${MAX_INFLATED_BYTES}`, width, height) };
+      rowBytes = rb;
+      expected = exp;
     } else if (type === 'IHDR') {
       return { error: fail('出現重複的 IHDR', width, height) };
     } else if (type === 'PLTE') {
@@ -162,7 +202,7 @@ function checkStructure(bytes: Uint8Array): { error: PngValidation } | Structure
     idat.set(p, o);
     o += p.length;
   }
-  return { width, height, rowBytes, idat };
+  return { width, height, rowBytes, expected, idat };
 }
 
 /** 同步：只做結構與 CRC 驗證，並回傳寬高（`null`＝不合法）。不含 zlib 解壓與 filter byte 檢查。 */
@@ -173,15 +213,22 @@ export function parsePngInfo(bytes: Uint8Array): { width: number; height: number
 
 type DecompressionStreamCtor = new (format: string) => { readable: ReadableStream<Uint8Array>; writable: WritableStream<Uint8Array> };
 
+export interface ValidatePngOptions {
+  /** 解壓位元組預算（只能調低，上限為 {@link MAX_INFLATED_BYTES}；主要供測試觸發預算路徑）。 */
+  readonly maxInflatedBytes?: number;
+}
+
 /** 完整驗證（結構、CRC、zlib 解壓、長度、逐列 filter byte）。 */
-export async function validatePng(bytes: Uint8Array): Promise<PngValidation> {
+export async function validatePng(bytes: Uint8Array, options: ValidatePngOptions = {}): Promise<PngValidation> {
   const r = checkStructure(bytes);
   if ('error' in r) return r.error;
   const DS = (globalThis as { DecompressionStream?: DecompressionStreamCtor }).DecompressionStream;
   if (!DS) return { ok: true, width: r.width, height: r.height, reason: null, inflateChecked: false };
 
   const stride = r.rowBytes + 1;
-  const expected = r.height * stride;
+  const expected = r.expected;
+  const requested = options.maxInflatedBytes;
+  const budget = Number.isSafeInteger(requested) && (requested as number) >= 0 ? Math.min(requested as number, MAX_INFLATED_BYTES) : MAX_INFLATED_BYTES;
   try {
     const ds = new DS('deflate');
     const writer = ds.writable.getWriter();
@@ -200,7 +247,7 @@ export async function validatePng(bytes: Uint8Array): Promise<PngValidation> {
         }
         n += value.length;
         // 已超過預期長度：立即中止讀取（避免惡意壓縮炸彈耗用記憶體）
-        if (n > expected) {
+        if (n > expected || n > budget) {
           await reader.cancel().catch(() => undefined);
           return { n, badFilter, overflow: true };
         }
@@ -209,6 +256,7 @@ export async function validatePng(bytes: Uint8Array): Promise<PngValidation> {
     writer.write(r.idat.slice()).catch(() => undefined);
     writer.close().catch(() => undefined);
     const { n, badFilter, overflow } = await readerP;
+    if (n > budget) return fail(`IDAT 解壓資料超過解壓預算 ${budget}（已讀 ${n}），已取消讀取`, r.width, r.height);
     if (overflow) return fail(`IDAT 解壓資料超過預期長度 ${expected}（已讀 ${n}），已中止讀取`, r.width, r.height);
     if (n !== expected) return fail(`IDAT 解壓長度 ${n} 與 IHDR 推算的 ${expected} 不符`, r.width, r.height);
     if (badFilter) return fail(`第 ${badFilter.row} 列 filter byte ${badFilter.value} 不合法（須為 0～4）`, r.width, r.height);

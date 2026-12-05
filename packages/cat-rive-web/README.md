@@ -29,7 +29,7 @@ handle.dispose();
 
 ## 槽位圖片驗證
 
-注入前先完整驗證 PNG，失敗者回報 `error` 並說明原因，不送交 `decodeImage()`。驗證內容：簽章；逐 chunk 長度、型別字母與 CRC-32；IHDR（bitDepth 與 colorType 合法組合、compression／filter method 必為 0）；**交錯（Adam7）PNG 一律拒絕**（compositor 不產生交錯圖）；colorType 3 必須有 PLTE、PLTE 須在第一個 IDAT 前且項數合法、colorType 0／4 不得有 PLTE；未知的 critical chunk 拒絕；IDAT 連續、IEND 為最後一個 chunk；IDAT 以 zlib 完整解壓、長度須等於 height × (列位元組數 + 1)（超過預期即中止讀取）、且每列 filter byte 須為 0～4。**Fail-Closed**：執行環境沒有 `DecompressionStream` 時無法完整驗證，`prepareSlotInjection()` 一律回報 `error`（原因「執行環境缺少 DecompressionStream，無法完整驗證」）且不呼叫 `decodeImage()`，不會降級為只驗結構。
+注入前先完整驗證 PNG，失敗者回報 `error` 並說明原因，不送交 `decodeImage()`。驗證內容：簽章；逐 chunk 長度、型別字母與 CRC-32；IHDR（bitDepth 與 colorType 合法組合、compression／filter method 必為 0）；**交錯（Adam7）PNG 一律拒絕**（compositor 不產生交錯圖）；colorType 3 必須有 PLTE、PLTE 須在第一個 IDAT 前且項數合法、colorType 0／4 不得有 PLTE；未知的 critical chunk 拒絕；IDAT 連續、IEND 為最後一個 chunk；IDAT 以 zlib 完整解壓、長度須等於 height × (列位元組數 + 1)（超過預期即中止讀取）、且每列 filter byte 須為 0～4。**資源上限（D10）**：寬、高各不得超過 `MAX_SLOT_PNG_DIMENSION`（2048）；絕對最大解壓位元組數 `MAX_INFLATED_BYTES` ＝ 2048 × (2048 × `MAX_PIXEL_BYTES`（8，RGBA 16-bit）+ 1) ＝ 33,556,480，解壓超過 expected 或此上限即取消 reader 並回報 `error`；`rowBytes`、stride、expected 以 `safeMul`／`safeAdd` 計算，超出 `Number.isSafeInteger` 範圍即回報 `error`。以上常數與 `safeMul`、`safeAdd` 皆由套件匯出；超限者均不呼叫 `decodeImage()`。（`validatePng()` 的 `options.maxInflatedBytes` 只能調低預算，供測試使用。）**Fail-Closed**：執行環境沒有 `DecompressionStream` 時無法完整驗證，`prepareSlotInjection()` 一律回報 `error`（原因「執行環境缺少 DecompressionStream，無法完整驗證」）且不呼叫 `decodeImage()`，不會降級為只驗結構。
 
 ## 型別檢查範圍
 

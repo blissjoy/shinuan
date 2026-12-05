@@ -5,11 +5,16 @@ import { CAT_MAIN_SM_INPUTS, type CatMainSMInputs } from '@shinuan/cat-rive-brid
 import {
   CatInputContractError,
   CatRiveLoadError,
+  MAX_INFLATED_BYTES,
+  MAX_PIXEL_BYTES,
+  MAX_SLOT_PNG_DIMENSION,
   RUNTIME_INPUT_TYPE_NUMBERS,
   TRANSPARENT_1X1_PNG,
   checkInputContract,
   createCatRiveWeb,
   parsePngInfo,
+  safeAdd,
+  safeMul,
   validatePng,
   prepareSlotInjection,
   writeCatMainSMInputs,
@@ -513,6 +518,54 @@ describe('PNG 語意驗證（B-01-R2，D9 ①～⑤）', () => {
     await expectRejected(concat(SIG, ihdrRaw(1, 1, 8, 6), tagChunk('bad'), idatRows(1, 4, [255]), iend()), /filter byte 255/);
     const good = await validatePng(concat(SIG, ihdrRaw(2, 5, 8, 6), idatRows(5, 8, [0, 1, 2, 3, 4]), iend()));
     expect(good.ok).toBe(true);
+  });
+
+  it('D10 ① 常數：寬高上限 2048、解壓上限由 2048×(2048×8+1) 推算', () => {
+    expect(MAX_SLOT_PNG_DIMENSION).toBe(2048);
+    expect(MAX_PIXEL_BYTES).toBe(8);
+    expect(MAX_INFLATED_BYTES).toBe(2048 * (2048 * 8 + 1));
+    expect(MAX_INFLATED_BYTES).toBe(33_556_480);
+  });
+
+  it('D10 ① 極大 IHDR（0x7fffffff×0x7fffffff）→ 拒絕、error、不呼叫 decodeImage', async () => {
+    await expectRejected(concat(SIG, ihdrRaw(0x7fffffff, 0x7fffffff, 16, 6), tagChunk('bad'), idatRows(1, 4), iend()), /超過槽位上限/);
+    await expectRejected(concat(SIG, ihdrRaw(0xffffffff, 1, 8, 6), tagChunk('bad'), idatRows(1, 4), iend()), /超出 PNG 規格上限|超過槽位上限/);
+  });
+
+  it('D10 ① 寬或高超過 2048（2049）→ 拒絕；恰為 2048 的 IHDR 不因尺寸被拒', async () => {
+    await expectRejected(concat(SIG, ihdrRaw(2049, 1, 8, 6), tagChunk('bad'), idatRows(1, 8196), iend()), /超過槽位上限 2048×2048/);
+    await expectRejected(concat(SIG, ihdrRaw(1, 2049, 8, 6), tagChunk('bad'), idatRows(2049, 4), iend()), /超過槽位上限 2048×2048/);
+    expect(parsePngInfo(concat(SIG, ihdrRaw(2048, 2048, 8, 6), idatRows(1, 1), iend()))).toEqual({ width: 2048, height: 2048 });
+  });
+
+  it('D10 ② 解壓輸出超過預算 → 取消讀取、拒絕、不呼叫 decodeImage（真實常數）', async () => {
+    // 宣告 2048×2048 RGBA16（expected 恰為 MAX_INFLATED_BYTES），實際解壓資料為其超過 MAX_INFLATED_BYTES 之多
+    const bomb = chunk('IDAT', new Uint8Array(deflateSync(Buffer.alloc(MAX_INFLATED_BYTES + 4 * 1024 * 1024))));
+    await expectRejected(concat(SIG, ihdrRaw(2048, 2048, 16, 6), tagChunk('bomb'), bomb, iend()), /解壓資料超過/);
+  });
+
+  it('D10 ② 解壓預算（調低）先於 expected 生效，並指出預算', async () => {
+    const bytes = concat(SIG, ihdrRaw(1, 100, 8, 6), tagChunk('bad'), idatRows(100, 4), iend());
+    const ok = await validatePng(bytes);
+    expect(ok.ok).toBe(true); // 預設預算下合法（500 位元組）
+    const v = await validatePng(bytes, { maxInflatedBytes: 100 });
+    expect(v.ok).toBe(false);
+    expect(v.reason).toMatch(/超過解壓預算 100/);
+    // 預算只能調低，不可超過常數
+    const clamped = await validatePng(bytes, { maxInflatedBytes: Number.MAX_SAFE_INTEGER });
+    expect(clamped.ok).toBe(true);
+  });
+
+  it('D10 ③ safeMul／safeAdd：超出安全整數、負數、非整數一律回傳 null', () => {
+    expect(safeMul(3, 4)).toBe(12);
+    expect(safeMul(0x7fffffff, 0x7fffffff)).toBeNull();
+    expect(safeMul(2 ** 52, 4)).toBeNull();
+    expect(safeMul(-1, 2)).toBeNull();
+    expect(safeMul(1.5, 2)).toBeNull();
+    expect(safeMul(Number.NaN, 2)).toBeNull();
+    expect(safeAdd(1, 2)).toBe(3);
+    expect(safeAdd(Number.MAX_SAFE_INTEGER, 1)).toBeNull();
+    expect(safeAdd(Number.POSITIVE_INFINITY, 1)).toBeNull();
   });
 });
 

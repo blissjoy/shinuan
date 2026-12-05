@@ -21,7 +21,17 @@ import type { RiveInstanceLike, RiveRuntimeFacade, StateMachineInputLike } from 
 
 export * from './inputs';
 export * from './slots';
-export { parsePngInfo, validatePng, type PngValidation } from './png-validate';
+export {
+  MAX_INFLATED_BYTES,
+  MAX_PIXEL_BYTES,
+  MAX_SLOT_PNG_DIMENSION,
+  parsePngInfo,
+  safeAdd,
+  safeMul,
+  validatePng,
+  type PngValidation,
+  type ValidatePngOptions,
+} from './png-validate';
 export * from './types';
 export { loadWebgl2Runtime, type LoadWebgl2RuntimeOptions } from './runtime-webgl2';
 
