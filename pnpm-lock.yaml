@@ -60,6 +60,46 @@ importers:
         specifier: workspace:*
         version: link:../../packages/storage-json
 
+  apps/rive-web-spike:
+    dependencies:
+      '@rive-app/webgl2':
+        specifier: 2.52.0
+        version: 2.52.0
+      '@shinuan/cat-compositor':
+        specifier: workspace:*
+        version: link:../../packages/cat-compositor
+      '@shinuan/cat-rive-bridge':
+        specifier: workspace:*
+        version: link:../../packages/cat-rive-bridge
+      '@shinuan/cat-rive-web':
+        specifier: workspace:*
+        version: link:../../packages/cat-rive-web
+    devDependencies:
+      '@playwright/test':
+        specifier: 1.65.1
+        version: 1.65.1
+      vite:
+        specifier: 8.3.8
+        version: 8.3.8(@types/node@26.6.10)(esbuild@0.28.2)(tsx@4.23.15)
+
+  packages/adoption-flow: {}
+
+  packages/cat-compositor: {}
+
+  packages/cat-rive-bridge: {}
+
+  packages/cat-rive-web:
+    dependencies:
+      '@rive-app/webgl2':
+        specifier: 2.52.0
+        version: 2.52.0
+      '@shinuan/cat-compositor':
+        specifier: workspace:*
+        version: link:../cat-compositor
+      '@shinuan/cat-rive-bridge':
+        specifier: workspace:*
+        version: link:../cat-rive-bridge
+
   packages/config-loader:
     dependencies:
       '@shinuan/contracts':
@@ -73,6 +113,8 @@ importers:
       '@shinuan/contracts':
         specifier: workspace:*
         version: link:../contracts
+
+  packages/mobile-overlay-core: {}
 
   packages/storage-json:
     dependencies:
@@ -269,6 +311,14 @@ packages:
 
   '@oxc-project/types@0.156.0':
     resolution: {integrity: sha512-1Duyg48TdJNdyhEB8Xn1L36bT9Pv6GUtlKjHxOys8xkaF/rQq3XJE+bAurSK/AgIz5mGFsb77cn9Pb20+WCScw==}
+
+  '@playwright/test@1.65.1':
+    resolution: {integrity: sha512-y+NCIRm2LvY4slUVWvGh1nujJ8RF/hEisIsq2mtUPgdQC4L701bq5hZGMhrpeXjACvwvO9tj5dJqhvM6TP9lbw==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  '@rive-app/webgl2@2.52.0':
+    resolution: {integrity: sha512-twmkd5gtBJbnWz/EmoRvraulnJlwjrMacQ2qOcdXoltr+0AXx6M6laBBR2i3q0NNCDgwbRgRYXrfMny2P4y9GQ==}
 
   '@rolldown/binding-android-arm-eabi@1.2.19':
     resolution: {integrity: sha512-e+Ebe0WT+9tbXmNKPIiC8YrWAHYwug3m6i4p3rZGGulfZri1jtI4HslT+OZnFf/OIHowWF71DTlHwXBP2SiA7A==}
@@ -653,6 +703,16 @@ packages:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
 
+  playwright-core@1.65.1:
+    resolution: {integrity: sha512-hqPpz7blSMPxWVdoeE1yiBSzXsKiVOd2k+kjCvmUywD2GPO2Dd9HfcWnq9NN0GHbNZDFgZ9JfBFr+X5/BLo0qw==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  playwright@1.65.1:
+    resolution: {integrity: sha512-vJ1FuoOrNwOKHUIVEvSt3jT1L+wjjDpwhwIstKtfvTh8XIG4FG4bIFuvNdMxi81LGfAhUgUZleVFaOLY4RIUUw==}
+    engines: {node: '>=20'}
+    hasBin: true
+
   pngjs@7.0.0:
     resolution: {integrity: sha512-LKWqWJRhstyYo9pGvgor/ivk2w94eSjE3RGVuzLGlr3NmD8bf7RcYGze1mNdEHRP6TRP6rMuDHk5t44hnTRyow==}
     engines: {node: '>=14.19.0'}
@@ -903,6 +963,12 @@ snapshots:
     optional: true
 
   '@oxc-project/types@0.156.0': {}
+
+  '@playwright/test@1.65.1':
+    dependencies:
+      playwright: 1.65.1
+
+  '@rive-app/webgl2@2.52.0': {}
 
   '@rolldown/binding-android-arm-eabi@1.2.19':
     optional: true
@@ -1163,6 +1229,12 @@ snapshots:
   picocolors@1.1.1: {}
 
   picomatch@4.0.7: {}
+
+  playwright-core@1.65.1: {}
+
+  playwright@1.65.1:
+    dependencies:
+      playwright-core: 1.65.1
 
   pngjs@7.0.0: {}
 

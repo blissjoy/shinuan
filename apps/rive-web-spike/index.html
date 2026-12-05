@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <title>SHINUAN Rive Web Spike</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 12px; background: #f4f1ec; color: #222; }
+      #layout { display: flex; gap: 16px; align-items: flex-start; }
+      #stage { width: 512px; height: 512px; background: #fff; border: 1px solid #bbb; }
+      #cat { width: 512px; height: 512px; display: block; }
+      #panel { min-width: 380px; }
+      fieldset { margin: 0 0 8px; padding: 6px 10px; }
+      label { display: block; font-size: 13px; margin: 2px 0; }
+      input[type=range] { width: 200px; vertical-align: middle; }
+      pre { font-size: 11px; max-height: 260px; overflow: auto; background: #fff; padding: 6px; }
+      #status[data-state='ready'] { color: #060; }
+      #status[data-state='error'] { color: #b00; }
+    </style>
+  </head>
+  <body>
+    <div id="layout">
+      <div id="stage"><canvas id="cat" width="1024" height="1024"></canvas></div>
+      <div id="panel"></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
