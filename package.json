@@ -25,8 +25,8 @@
     "rive:verify": "node scripts/rive-build.mjs verify",
     "rive:build": "node scripts/rive-build.mjs build",
     "rive:screenshot": "node scripts/rive-build.mjs screenshot",
-    "spike:rive-web": "tsx apps/rive-web-spike/scripts/precompose-slots.ts && pnpm --filter @shinuan/rive-web-spike exec vite",
-    "spike:rive-web:e2e": "tsx apps/rive-web-spike/scripts/precompose-slots.ts && pnpm --filter @shinuan/rive-web-spike exec playwright test"
+    "spike:rive-web": "tsx apps/rive-web-spike/scripts/precompose-slots.ts && corepack pnpm --filter @shinuan/rive-web-spike exec vite",
+    "spike:rive-web:e2e": "tsx apps/rive-web-spike/scripts/precompose-slots.ts && corepack pnpm --filter @shinuan/rive-web-spike exec playwright test"
   },
   "devDependencies": {
     "@types/node": "^26.6.10",

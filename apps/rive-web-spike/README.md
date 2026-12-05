@@ -27,19 +27,19 @@
 
 ```bash
 # 1. 安裝依賴（以 lockfile 為準）
-pnpm install --frozen-lockfile
+corepack pnpm install --frozen-lockfile
 
 # 2. 下載 Playwright 的 Chromium（約 124 MB，存在使用者快取目錄，不入 Repo）
-pnpm --filter @shinuan/rive-web-spike exec playwright install chromium
+corepack pnpm --filter @shinuan/rive-web-spike exec playwright install chromium
 
 # 3.（可選）產生 Rive CLI 基準截圖；需已安裝 Rive CLI。若省略，AC-4 的 e2e 會在缺檔時自動執行同一指令
-pnpm rive:screenshot -- --out-dir test-results/_tmp/rive-web-spike/cli-baseline
+corepack pnpm rive:screenshot -- --out-dir test-results/_tmp/rive-web-spike/cli-baseline
 ```
 
 ### 2.1 預合成 17 槽 PNG（模式 A）
 
 ```bash
-pnpm exec tsx apps/rive-web-spike/scripts/precompose-slots.ts
+corepack pnpm exec tsx apps/rive-web-spike/scripts/precompose-slots.ts
 ```
 
 預期輸出：8 行 `[precompose] <variant> @512|@1024: 17 槽 → …`（4 組外觀 × 512／1024 兩種解析度）、2 行資產池載入時間、1 行 `警告 0 則`。
@@ -48,7 +48,7 @@ pnpm exec tsx apps/rive-web-spike/scripts/precompose-slots.ts
 ### 2.2 開啟驗證頁（人工操作）
 
 ```bash
-pnpm spike:rive-web          # 先預合成，再啟動 vite（http://127.0.0.1:5199/）
+corepack pnpm spike:rive-web          # 先預合成，再啟動 vite（http://127.0.0.1:5199/）
 ```
 
 開啟 `http://127.0.0.1:5199/?variant=cream_tabby&mode=A&res=1024`，面板可用按鈕與滑桿驅動全部 12 個 Inputs。
@@ -57,8 +57,8 @@ pnpm spike:rive-web          # 先預合成，再啟動 vite（http://127.0.0.1:
 ### 2.3 自動化（Playwright）
 
 ```bash
-pnpm spike:rive-web:e2e            # 全部 e2e（含 AC-5 三輪 × 5 分鐘持續運作，總計約 25～30 分鐘）
-pnpm spike:rive-web:e2e ac1 ac2    # 只跑 AC-1、AC-2（約 2 分鐘）
+corepack pnpm spike:rive-web:e2e            # 全部 e2e（含 AC-5 三輪 × 5 分鐘持續運作，總計約 25～30 分鐘）
+corepack pnpm spike:rive-web:e2e ac1 ac2    # 只跑 AC-1、AC-2（約 2 分鐘）
 ```
 
 可用環境變數：`SPIKE_SOAK_MS`（持續運作毫秒，預設 300000）、`SPIKE_FPS_MS`（FPS 取樣毫秒，預設 30000）、`SPIKE_EVIDENCE_DIR`（證據輸出目錄）、`SPIKE_HEADED=1`（有頭模式，可用實體 GPU）。
@@ -69,10 +69,12 @@ pnpm spike:rive-web:e2e ac1 ac2    # 只跑 AC-1、AC-2（約 2 分鐘）
 | --- | :---: | --- |
 | `e2e/ac1-inputs.spec.ts` | 2 | 載入、Artboard／State Machine、12 Inputs 逐一寫入與讀回、`blinkTrigger` 畫面變化、負向寫入 |
 | `e2e/ac2-slots.spec.ts` | 2 | 4 外觀 × 17 槽 × 模式 A／B 逐槽 `loaded`；移除／損毀／暫代槽位的負向診斷 |
-| `e2e/ac3-actions.spec.ts` | 2 | 6 支動作各 3 次、`isSleeping` 互斥、Phase C 值回退、各 Input 極值截圖 |
+| `e2e/ac3-actions.spec.ts` | 2 | 6 支動作各寫入 3 次：斷言 `coreAnimIndex` 讀回值正確、每次合法狀態切換恰好 1 次 Runtime `statechange` 事件、非法值 6／-1 不觸發事件；另記錄 `isSleeping` 組合與其他非法值，並逐一截取各 Input 極值 |
 | `e2e/ac4-visual.spec.ts` | 4 | RAW 與 CLI 基準並排、眼皮／線稿／粉紅區、轉身與異色瞳、尾巴獨立軌 |
 | `e2e/ac5-perf.spec.ts` | 4 | 3 輪載入／FPS／持續運作基準與彙整 |
 | `e2e/ac5-latency.spec.ts` | 1 | Input 寫入到畫面變化延遲 3 輪 |
+
+**AC-3 判定方式：** 自動斷言只涵蓋讀回值與 `statechange` 事件次數，不以像素差異作為通過門檻。Runtime／RML 無法提供 State 名稱（事件 data 僅為空字串），因此動作身分（walk、sit、sleep、eat、pet 是否正確）以人工檢視截圖判定。
 
 最後一行為 `N passed`（全跑為 15 passed）。證據（截圖、比對圖、JSON、CSV）寫入 `test-results/_tmp/rive-web-spike/evidence/`（已被 `.gitignore` 忽略，不入 Repo）：
 
@@ -80,7 +82,7 @@ pnpm spike:rive-web:e2e ac1 ac2    # 只跑 AC-1、AC-2（約 2 分鐘）
 | --- | --- |
 | `ac1/ac1-inputs.json` | 12 Input 逐一列表（契約型別、Runtime 型別、值域、寫入與讀回） |
 | `ac2/ac2-slots-table.json`、`ac2/ac2-negative.json` | 17 槽 × 4 外觀 × 模式 A／B 狀態表、負向測試 |
-| `ac3/ac3-actions.json`、`ac3/ac3-inputs-extremes.json` | 動作與 Input 極值結果；`ac3/**/_*-sheet.png` 為總覽圖 |
+| `ac3/ac3-actions.json`、`ac3/ac3-inputs-extremes.json` | `ac3-actions.json`：動作結果（含讀回值與 `statechange` 事件次數、留空的人工判定欄）；`ac3-inputs-extremes.json`：Input 極值寫入結果；`ac3/**/_*-sheet.png` 為總覽圖 |
 | `ac4/compare/*.png`、`ac4/ac4-*.json` | 左 CLI 基準、中 Runtime、右差異（紅色，放大 4 倍）；自動量測值 |
 | `ac5/ac5-rep{1,2,3}.json`、`ac5/ac5-summary.csv` | 效能原始數據與彙整 |
 

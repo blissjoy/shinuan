@@ -1,8 +1,12 @@
 /**
  * AC-3：6 支 P0-B 動作與各 Input 逐一列表（觸發值、預期狀態、實際結果、重複 3 次、互斥／狀態限制）。
  *
- * 自動判定只確認「寫入成功且畫面確實改變／回復」；動作語意（例如 walk 是否真的在走）由人工檢視截圖判定，
- * 報告表格另附人工判定欄。
+ * 自動判定（D14）：不以像素差異作為通過門檻，改為
+ *   (a) 每次寫入後，讀回的 `coreAnimIndex` 與寫入值一致；
+ *   (b) 6 支動作各寫入 3 次，每次合法的狀態切換（idle→動作、動作→idle）都恰好觸發 1 次 Runtime `statechange` 事件；
+ *   (c) 寫入非法值 6、-1 時不觸發事件。
+ * Runtime／RML 無法提供 State 名稱（事件 data 僅為空字串），因此「動作身分是否正確」以人工檢視截圖判定，
+ * 報告表格另附人工判定欄。像素差異只記錄、不作門檻。
  */
 import { expect, test } from '@playwright/test';
 import { applyInputs, diffStats, openSpike, shotCanvas, waitMs, writeJson, writeSheet, evidencePath, type SpikeApi } from './helpers';
@@ -10,11 +14,29 @@ import { applyInputs, diffStats, openSpike, shotCanvas, waitMs, writeJson, write
 const ACTIONS = ['idle', 'walk', 'sit', 'sleep', 'eat', 'pet'] as const;
 const SETTLE_MS = 1800;
 
+type Ev = Array<{ tMs: number; data: unknown }>;
+const spikeEval = {
+  readCore: (page: import('@playwright/test').Page) =>
+    page.evaluate(() => (window as unknown as { __spike: SpikeApi }).__spike.readInputs()['coreAnimIndex']),
+  reset: (page: import('@playwright/test').Page) => page.evaluate(() => (window as unknown as { __spike: SpikeApi }).__spike.resetStateChangeEvents()),
+  events: (page: import('@playwright/test').Page): Promise<Ev> => page.evaluate(() => (window as unknown as { __spike: SpikeApi }).__spike.getStateChangeEvents()),
+};
+
+/** 清空事件計數 → 寫入 coreAnimIndex → 等待穩定 → 回傳讀回值與 statechange 事件次數。 */
+async function writeCore(page: import('@playwright/test').Page, value: number, extra: Record<string, number | boolean> = {}) {
+  await spikeEval.reset(page);
+  const res = await applyInputs(page, { coreAnimIndex: value, ...extra });
+  await waitMs(page, SETTLE_MS);
+  const readBack = await spikeEval.readCore(page);
+  const events = (await spikeEval.events(page)).length;
+  return { writeOk: res.ok as boolean, readBack, events };
+}
+
 test.describe.configure({ mode: 'serial' });
 
-test('AC-3：6 支動作各重複觸發 3 次（寫入→變化→回 idle）', async ({ page }) => {
+test('AC-3：6 支動作各重複觸發 3 次（讀回值＋statechange 事件次數＋非法值不觸發）', async ({ page }) => {
   await openSpike(page, { variant: 'cream_tabby', mode: 'A', res: 1024, preserve: 1 });
-  await applyInputs(page, { coreAnimIndex: 0 });
+  await applyInputs(page, { coreAnimIndex: 0, isSleeping: false });
   await waitMs(page, SETTLE_MS);
 
   const idleA = await shotCanvas(page, 'ac3/idle-ref-a.png');
@@ -27,24 +49,42 @@ test('AC-3：6 支動作各重複觸發 3 次（寫入→變化→回 idle）', 
   for (const [index, name] of ACTIONS.entries()) {
     const repeats: unknown[] = [];
     for (let rep = 1; rep <= 3; rep++) {
-      const res = await applyInputs(page, { coreAnimIndex: index, isSleeping: false });
-      const readBack = await page.evaluate(() => (window as unknown as { __spike: SpikeApi }).__spike.readInputs()['coreAnimIndex']);
-      await waitMs(page, SETTLE_MS);
+      // 前置：idle 列需先離開 idle（改為 walk），讓「寫入 0」是合法的狀態切換；其餘動作自 idle 出發
+      if (index === 0) {
+        const pre = await writeCore(page, 1, { isSleeping: false });
+        expect.soft(pre.readBack, `[idle 第 ${rep} 次前置] 寫入 coreAnimIndex=1，讀回預期 1，實際 ${String(pre.readBack)}`).toBe(1);
+        expect.soft(pre.events, `[idle 第 ${rep} 次前置] 寫入 1 的 statechange 事件預期 1，實際 ${pre.events}`).toBe(1);
+      }
+      const enter = await writeCore(page, index, { isSleeping: false });
       const shot = await shotCanvas(page, `ac3/action-${index}-${name}-rep${rep}.png`);
       if (rep === 1) sheetPaths.push(shot);
-      const vsIdle = diffStats(idleA, shot);
-      repeats.push({ rep, writeOk: res.ok, readBack, vsIdle, shot });
-      // 回 idle
-      await applyInputs(page, { coreAnimIndex: 0 });
-      await waitMs(page, SETTLE_MS);
+      expect.soft(enter.writeOk, `[${name} 第 ${rep} 次] 寫入 coreAnimIndex=${index} 應成功`).toBe(true);
+      expect.soft(enter.readBack, `[${name} 第 ${rep} 次] 寫入 coreAnimIndex=${index}，讀回預期 ${index}，實際 ${String(enter.readBack)}`).toBe(index);
+      expect.soft(enter.events, `[${name} 第 ${rep} 次] 寫入 coreAnimIndex=${index} 的 statechange 事件預期 1，實際 ${enter.events}`).toBe(1);
+      let back: { writeOk: boolean; readBack: unknown; events: number } | null = null;
+      if (index !== 0) {
+        // 回 idle：動作→idle 亦為合法切換，同樣恰好 1 次事件
+        back = await writeCore(page, 0);
+        expect.soft(back.readBack, `[${name} 第 ${rep} 次回 idle] 讀回預期 0，實際 ${String(back.readBack)}`).toBe(0);
+        expect.soft(back.events, `[${name} 第 ${rep} 次回 idle] statechange 事件預期 1，實際 ${back.events}`).toBe(1);
+      }
+      repeats.push({
+        rep,
+        write: index,
+        writeOk: enter.writeOk,
+        readBack: enter.readBack,
+        statechangeEvents: enter.events,
+        returnToIdle: back,
+        vsIdleInfoOnly: diffStats(idleA, shot),
+        shot,
+        manualJudgement: '',
+      });
     }
-    const effective = index === 0 ? null : (repeats as Array<{ vsIdle: { meanAbs: number } }>).every((r) => r.vsIdle.meanAbs > Math.max(idleNoise.meanAbs * 2, 0.3));
-    rows.push({ action: name, coreAnimIndex: index, trigger: `coreAnimIndex=${index}`, repeats, visibleChangeEvery3: effective });
-    if (index !== 0) expect.soft(effective, `${name}：3 次寫入皆須使畫面與 idle 有可辨差異`).toBe(true);
+    rows.push({ action: name, coreAnimIndex: index, trigger: `coreAnimIndex=${index}`, repeats, manualJudgement: '' });
   }
   writeSheet(sheetPaths, evidencePath('ac3/_actions-sheet.png'), 3, 0.5);
 
-  // 互斥／狀態限制：isSleeping 與 coreAnimIndex 的關係
+  // 互斥／狀態限制：isSleeping 與 coreAnimIndex 的關係（記錄讀回值與事件次數；不作通過門檻）
   const combos: unknown[] = [];
   for (const c of [
     { label: 'core=3(sleep), isSleeping=false', core: 3, sleeping: false },
@@ -54,12 +94,13 @@ test('AC-3：6 支動作各重複觸發 3 次（寫入→變化→回 idle）', 
   ]) {
     await applyInputs(page, { coreAnimIndex: 0, isSleeping: false });
     await waitMs(page, 1200);
-    await applyInputs(page, { coreAnimIndex: c.core, isSleeping: c.sleeping });
-    await waitMs(page, SETTLE_MS);
+    const r = await writeCore(page, c.core, { isSleeping: c.sleeping });
+    const readSleeping = await page.evaluate(() => (window as unknown as { __spike: SpikeApi }).__spike.readInputs()['isSleeping']);
     const shot = await shotCanvas(page, `ac3/combo-${c.core}-${c.sleeping ? 'sleepTrue' : 'sleepFalse'}.png`);
-    combos.push({ ...c, vsIdle: diffStats(idleA, shot), shot });
+    combos.push({ ...c, readBackCore: r.readBack, readBackIsSleeping: readSleeping, statechangeEvents: r.events, vsIdleInfoOnly: diffStats(idleA, shot), shot, manualJudgement: '' });
   }
   await applyInputs(page, { coreAnimIndex: 0, isSleeping: false });
+  await waitMs(page, 1200);
   writeSheet(
     combos.map((c) => (c as { shot: string }).shot),
     evidencePath('ac3/_combos-sheet.png'),
@@ -67,17 +108,21 @@ test('AC-3：6 支動作各重複觸發 3 次（寫入→變化→回 idle）', 
     0.5,
   );
 
-  // Phase C 保留值與非法值：契約 §4 第 3 點要求安全回退 idle（直接寫 Runtime，不經 bridge 消毒）
+  // Phase C 保留值與非法值（直接寫 Runtime，不經 bridge 消毒）：自 idle 寫入，6 與 -1 須不觸發 statechange（D14 (c)）；
+  // 9、14、99 僅記錄讀回與事件次數（不在 D14 斷言範圍）
   const fallbackRows: unknown[] = [];
   for (const v of [6, 9, 14, 99, -1]) {
     await applyInputs(page, { coreAnimIndex: 0 });
     await waitMs(page, 1200);
-    await applyInputs(page, { coreAnimIndex: v });
-    await waitMs(page, SETTLE_MS);
+    const r = await writeCore(page, v);
     const shot = await shotCanvas(page, `ac3/fallback-core-${v}.png`);
-    fallbackRows.push({ coreAnimIndex: v, vsIdle: diffStats(idleA, shot), shot });
+    fallbackRows.push({ coreAnimIndex: v, readBack: r.readBack, statechangeEvents: r.events, vsIdleInfoOnly: diffStats(idleA, shot), shot });
+    if (v === 6 || v === -1) {
+      expect.soft(r.events, `[非法值 ${v}] 寫入 coreAnimIndex=${v} 的 statechange 事件預期 0，實際 ${r.events}`).toBe(0);
+    }
   }
   await applyInputs(page, { coreAnimIndex: 0 });
+  await waitMs(page, 1200);
 
   // 經 bridge 映射（mapViewModelToRiveInputs）的路徑：Phase C 動作（play）應回退 idle，睡眠旗標等同步
   const vmRows: unknown[] = [];
@@ -99,7 +144,7 @@ test('AC-3：6 支動作各重複觸發 3 次（寫入→變化→回 idle）', 
   }
 
   const errors = await page.evaluate(() => (window as unknown as { __spike: SpikeApi }).__spike.getPageErrors());
-  writeJson('ac3/ac3-actions.json', { idleNoise, rows, combos, fallbackRows, vmRows, pageErrors: errors });
+  writeJson('ac3/ac3-actions.json', { note: 'Runtime／RML 無法提供 State 名稱，動作身分以人工判定；statechange 事件 data 僅為空字串', idleNoise, rows, combos, fallbackRows, vmRows, pageErrors: errors });
   expect(errors).toEqual([]);
 });
 

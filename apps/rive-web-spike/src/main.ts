@@ -103,6 +103,7 @@ let metrics: LoadMetrics | null = null;
 let slotTimings: SlotSourceTimings | null = null;
 let lastWrite: InputWriteResult | null = null;
 let firstContentAt: number | null = null;
+const stateChangeEvents: Array<{ tMs: number; data: unknown }> = [];
 
 const canvas = document.getElementById('cat') as HTMLCanvasElement;
 const statusEl = document.createElement('div');
@@ -150,6 +151,10 @@ async function boot(): Promise<CatRiveDiagnostics> {
   });
   const loadedAt = performance.now();
   handle.instance.resizeDrawingSurfaceToCanvas?.();
+  // AC-3：統計 Runtime `statechange` 事件（Runtime／RML 不提供 State 名稱，只計次數與原始 data）
+  (handle.instance as unknown as { on(type: string, cb: (e: { data?: unknown }) => void): void }).on('statechange', (e) => {
+    stateChangeEvents.push({ tMs: performance.now(), data: e?.data === undefined ? null : JSON.parse(JSON.stringify(e.data)) });
+  });
   lastWrite = handle.writeInputs({ ...state }, { strict: false });
   state.blinkTrigger = false;
 
@@ -558,6 +563,10 @@ window.__spike = {
   getLastWrite: () => lastWrite,
   getAdvanceCount: () => advanceCount,
   getPageErrors: () => pageErrors.slice(),
+  getStateChangeEvents: () => stateChangeEvents.slice(),
+  resetStateChangeEvents: () => {
+    stateChangeEvents.length = 0;
+  },
   getState: () => ({ ...state }),
   readInputs,
   apply,

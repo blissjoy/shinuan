@@ -32,6 +32,8 @@ export interface SpikeApi {
   getLastWrite(): any;
   getAdvanceCount(): number;
   getPageErrors(): string[];
+  getStateChangeEvents(): Array<{ tMs: number; data: unknown }>;
+  resetStateChangeEvents(): void;
   getState(): Record<string, number | boolean>;
   readInputs(): Record<string, number | boolean | null>;
   apply(partial: Record<string, number | boolean>): any;
