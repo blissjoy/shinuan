@@ -9,7 +9,7 @@
   },
   "packageManager": "pnpm@9.15.9",
   "scripts": {
-    "typecheck": "tsc -p packages/contracts && tsc -p packages/config-loader && tsc -p packages/game-core && tsc -p apps/local-cli && tsc -p apps/local-sandbox && tsc -p tests && tsc -p packages/storage-json && tsc -p packages/cat-compositor && tsc -p packages/cat-rive-bridge && tsc -p packages/mobile-overlay-core && tsc -p packages/adoption-flow && tsc -p apps/android-rive-spike",
+    "typecheck": "tsc -p packages/contracts && tsc -p packages/config-loader && tsc -p packages/game-core && tsc -p apps/local-cli && tsc -p apps/local-sandbox && tsc -p tests && tsc -p packages/storage-json && tsc -p packages/cat-compositor && tsc -p packages/cat-rive-bridge && tsc -p packages/mobile-overlay-core && tsc -p packages/adoption-flow && tsc -p packages/cat-rive-web && tsc -p apps/rive-web-spike && tsc -p apps/android-rive-spike",
     "test": "vitest run",
     "test:watch": "vitest",
     "check:integrity": "node scripts/check-shinuan-integrity.mjs",
@@ -27,7 +27,9 @@
     "rive:screenshot": "node scripts/rive-build.mjs screenshot",
     "android-spike:start": "pnpm --filter @shinuan/android-rive-spike start",
     "android-spike:build": "cd apps/android-rive-spike/android && gradlew.bat assembleDebug",
-    "android-spike:typecheck": "tsc -p apps/android-rive-spike"
+    "android-spike:typecheck": "tsc -p apps/android-rive-spike",
+    "spike:rive-web": "tsx apps/rive-web-spike/scripts/precompose-slots.ts && corepack pnpm --filter @shinuan/rive-web-spike exec vite",
+    "spike:rive-web:e2e": "tsx apps/rive-web-spike/scripts/precompose-slots.ts && corepack pnpm --filter @shinuan/rive-web-spike exec playwright test"
   },
   "devDependencies": {
     "@types/node": "^26.6.10",

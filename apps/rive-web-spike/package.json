@@ -1,0 +1,17 @@
+{
+  "name": "@shinuan/rive-web-spike",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SHINUAN-SPIKE-RIVE-WEB：Rive Web Runtime 相容性驗證頁與自動化（日後作為 Rive 視覺回歸頁）。",
+  "dependencies": {
+    "@rive-app/webgl2": "2.52.0",
+    "@shinuan/cat-compositor": "workspace:*",
+    "@shinuan/cat-rive-bridge": "workspace:*",
+    "@shinuan/cat-rive-web": "workspace:*"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "vite": "8.3.8"
+  }
+}

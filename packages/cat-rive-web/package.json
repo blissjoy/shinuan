@@ -1,0 +1,15 @@
+{
+  "name": "@shinuan/cat-rive-web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "拾暖伴伴 Rive Web Runtime 轉接套件（SHINUAN-SPIKE-RIVE-WEB）：槽位圖片注入、CatMainSM Input 寫入與診斷；只接收外部傳入的 canvas 與 .riv 位元組。",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@rive-app/webgl2": "2.52.0",
+    "@shinuan/cat-compositor": "workspace:*",
+    "@shinuan/cat-rive-bridge": "workspace:*"
+  }
+}
