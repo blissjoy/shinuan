@@ -94,6 +94,12 @@ cd apps\android-rive-spike\android
 .\gradlew.bat assembleDebug --console=plain
 ```
 
+也可在 Repo 根目錄以等效的根指令建置（Windows 實測可用，環境變數設定同上）：
+
+```powershell
+corepack pnpm android-spike:build
+```
+
 預期：
 
 - 第一次建置會下載 Gradle 9.4.1 與 Maven 依賴到 `D:\Dev\Android\.gradle`，**約需 10 分鐘**（本機實測 `BUILD SUCCESSFUL in 10m 7s`，54 個 task）。
