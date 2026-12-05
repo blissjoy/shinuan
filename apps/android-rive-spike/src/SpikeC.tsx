@@ -5,7 +5,8 @@
  *   並以 referenced assets 注入 17 個槽位 PNG（模式 A：電腦端預合成後 `adb push`）。
  * - 電腦端以深層連結 `shinuanspike://c?cmd=...` 下指令（見 README 階段 C），
  *   App 把結構化結果以 `[ShinuanSpikeC] <事件> <JSON>` 寫入 Logcat（tag：ReactNativeJS）。
- * - 點擊畫面觸發 `blinkTrigger`；拖曳把手指位置換算成 `lookX`／`lookY`（C6）。
+ * - Input 只保留 C0 探測：`probe` 命令對 12 個 Input 各試寫一次，只記錄結果（不讀回、不提供操作、
+ *   不接受外部指定的 Input 名稱或數值）。C1、C4、C6 延至 #130 事項 D（Data Binding）。
  *
  * 錯誤處理：載入失敗、被新的載入取代或卸載時，一律釋放 Rive 檔案（`dispose()`，失敗只記錄 Logcat）；
  * 預檢只讀檔（原生模組 SpikeFileCheck），不建立 RiveImage；RiveView 卸載時由套件自行 dispose 原生 View。
@@ -15,14 +16,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Linking,
   NativeModules,
-  PanResponder,
   Pressable,
   StyleSheet,
   Text,
   View,
-  type GestureResponderEvent,
   type LayoutChangeEvent,
-  type PanResponderGestureState,
 } from 'react-native';
 import {
   Fit,
@@ -195,11 +193,9 @@ export function SpikeC() {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [status, setStatus] = useState('尚未載入');
   const [errors, setErrors] = useState<string[]>([]);
-  const [lastInput, setLastInput] = useState('');
   const viewRef = useRef<RiveViewRef | null>(null);
   const loadedRef = useRef<Loaded | null>(null);
   const loadSeq = useRef(0);
-  const layout = useRef({ w: 1, h: 1 });
   const readyLogged = useRef<string | null>(null);
 
   /** 釋放目前的 Rive 檔案（View 由 RiveView 卸載時自行釋放）。 */
@@ -327,35 +323,33 @@ export function SpikeC() {
     log('RIVE_ERROR', { runId: loadedRef.current?.params.runId ?? null, type: e.type, message: e.message });
   }, []);
 
-  /** 寫入／讀取 Input；回傳結果並寫 Logcat。 */
-  const inputOp = useCallback((op: 'set' | 'get' | 'fire', name: string, raw: string | null, tag: string) => {
+  /**
+   * C0 Input 能力探測（H3）：依 contract 的 12 個 Input 各試寫一次（Number→0、Boolean→false、Trigger→觸發），
+   * 只記錄結果（名稱、型別、是否成功、錯誤訊息第一行）。不接受外部指定的 Input 名稱或數值，
+   * 不讀回（不呼叫任何 get*InputValue），不提供操作；畫面上也沒有 Input 操作介面。
+   */
+  const probe = useCallback((tag: string) => {
     const ref = viewRef.current;
-    const spec = INPUTS.find((i) => i.name === name);
-    const base = { runId: loadedRef.current?.params.runId ?? null, tag, op, name, type: spec?.type ?? null, raw };
-    if (!ref) {
-      log('INPUT', { ...base, ok: false, error: 'RiveView 尚未就緒' });
-      return;
-    }
-    try {
-      if (op === 'fire') {
-        ref.triggerInput(name);
-        ref.playIfNeeded();
-        log('INPUT', { ...base, ok: true, readBack: null });
-        setLastInput(`${name} fired`);
-        return;
+    const runId = loadedRef.current?.params.runId ?? null;
+    let okCount = 0;
+    for (const spec of INPUTS) {
+      const op = spec.type === 'Trigger' ? 'trigger' : 'set';
+      const base = { runId, tag, name: spec.name, type: spec.type, op };
+      if (!ref) {
+        log('INPUT_PROBE', { ...base, ok: false, error: 'RiveView 尚未就緒' });
+        continue;
       }
-      if (op === 'set') {
-        if (spec?.type === 'Boolean') ref.setBooleanInputValue(name, raw === 'true' || raw === '1');
-        else ref.setNumberInputValue(name, Number(raw));
-        ref.playIfNeeded();
+      try {
+        if (spec.type === 'Trigger') ref.triggerInput(spec.name);
+        else if (spec.type === 'Boolean') ref.setBooleanInputValue(spec.name, false);
+        else ref.setNumberInputValue(spec.name, 0);
+        okCount++;
+        log('INPUT_PROBE', { ...base, ok: true, error: null });
+      } catch (e) {
+        log('INPUT_PROBE', { ...base, ok: false, error: errMsg(e).split('\n')[0] ?? '' });
       }
-      const readBack = spec?.type === 'Boolean' ? ref.getBooleanInputValue(name) : ref.getNumberInputValue(name);
-      log('INPUT', { ...base, ok: true, readBack });
-      setLastInput(`${name}=${String(readBack)}`);
-    } catch (e) {
-      log('INPUT', { ...base, ok: false, error: errMsg(e) });
-      setLastInput(`${name}：${errMsg(e)}`);
     }
+    log('INPUT_PROBE_DONE', { runId, tag, total: INPUTS.length, ok: okCount, failed: INPUTS.length - okCount });
   }, []);
 
   const runCommand = useCallback(
@@ -395,31 +389,15 @@ export function SpikeC() {
           release('unload');
           setStatus('已卸載');
           break;
-        case 'set':
-        case 'get':
-        case 'fire':
-          inputOp(c.cmd, q.name ?? '', q.value ?? null, tag);
-          break;
-        case 'pause':
-          viewRef.current?.pause().then(
-            () => log('PAUSED', { tag }),
-            (e: unknown) => log('PAUSE_ERROR', { tag, error: errMsg(e) }),
-          );
-          break;
-        case 'play':
-          viewRef.current?.play().then(
-            () => log('PLAYING', { tag }),
-            (e: unknown) => log('PLAY_ERROR', { tag, error: errMsg(e) }),
-          );
-          break;
-        case 'ping':
-          log('PONG', { tag, loaded: loadedRef.current?.params.runId ?? null });
+        case 'probe':
+          // 不讀取任何其他參數（只有 tag 供電腦端對應結果）；Input 名稱與數值一律取自 contract
+          probe(tag);
           break;
         default:
           log('CMD_UNKNOWN', { cmd: c.cmd });
       }
     },
-    [load, release, inputOp],
+    [load, release, probe],
   );
 
   useEffect(() => {
@@ -434,42 +412,8 @@ export function SpikeC() {
   // 卸載整個畫面時釋放檔案
   useEffect(() => () => release('unmount'), [release]);
 
-  // C6：點擊 → blinkTrigger；拖曳 → lookX／lookY（以 Rive 區域中心為 0，邊緣為 ±1）
-  const toLook = (e: GestureResponderEvent) => {
-    const { locationX, locationY } = e.nativeEvent;
-    const clamp = (v: number) => Math.max(-1, Math.min(1, v));
-    return {
-      x: clamp((locationX / layout.current.w) * 2 - 1),
-      y: clamp((locationY / layout.current.h) * 2 - 1),
-    };
-  };
-  const pan = useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponderCapture: () => true,
-      onMoveShouldSetPanResponderCapture: () => true,
-      onPanResponderGrant: (e) => {
-        const p = toLook(e);
-        log('TOUCH', { phase: 'down', x: p.x, y: p.y });
-      },
-      onPanResponderMove: (e, g: PanResponderGestureState) => {
-        if (Math.abs(g.dx) + Math.abs(g.dy) < 12) return;
-        const p = toLook(e);
-        inputOpRef.current('set', 'lookX', String(p.x), 'drag');
-        inputOpRef.current('set', 'lookY', String(p.y), 'drag');
-      },
-      onPanResponderRelease: (_e, g) => {
-        const isTap = Math.abs(g.dx) + Math.abs(g.dy) < 12;
-        log('TOUCH', { phase: 'up', tap: isTap, dx: g.dx, dy: g.dy });
-        if (isTap) inputOpRef.current('fire', 'blinkTrigger', null, 'tap');
-      },
-    }),
-  ).current;
-  const inputOpRef = useRef(inputOp);
-  inputOpRef.current = inputOp;
-
   const onLayout = (e: LayoutChangeEvent) => {
-    layout.current = { w: e.nativeEvent.layout.width || 1, h: e.nativeEvent.layout.height || 1 };
-    log('LAYOUT', { w: layout.current.w, h: layout.current.h });
+    log('LAYOUT', { w: e.nativeEvent.layout.width || 1, h: e.nativeEvent.layout.height || 1 });
   };
 
   const slotSummary = loaded
@@ -483,7 +427,7 @@ export function SpikeC() {
           Rive RN {RIVE_PACKAGE_VERSION}（{RiveFileFactory.getBackend()}）｜{status}
         </Text>
         <Text style={styles.infoText}>
-          Artboard：{loaded ? loaded.artboardNames.join(',') : '-'}｜槽位 {slotSummary}｜{lastInput}
+          Artboard：{loaded ? loaded.artboardNames.join(',') : '-'}｜槽位 {slotSummary}
         </Text>
         {errors.map((e, i) => (
           <Text key={i} style={styles.errText}>
@@ -491,7 +435,7 @@ export function SpikeC() {
           </Text>
         ))}
       </View>
-      <View style={styles.stage} onLayout={onLayout} {...pan.panHandlers}>
+      <View style={styles.stage} onLayout={onLayout}>
         {loaded ? (
           <RiveView
             key={loaded.params.runId}

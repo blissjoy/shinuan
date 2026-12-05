@@ -238,6 +238,7 @@ S21 的 USB 充電孔資料接點異常（只能充電），故本單以**無線
 
 > 任務：`SHINUAN-ENV-ANDROID-RIVE`（Issue #122）階段 C。依 PO 決策 H1，只用預設 backend（`experimental`）完成 C0、C2、C3（評估）、C5、C7、C8、C9。
 > **C1（Inputs）、C4（動作）、C6（觸控驅動 Input）本單不做**，延到 #130 事項 D（Data Binding）完成後補驗。legacy backend 只做過 C0 探測，不用於驗收。
+> **Input 只保留 C0 探測（H3）**：App 只提供單一 `probe` 命令，對 12 個 Input 各試寫一次、只記錄結果；沒有 Input 的設定、讀取、觸發命令，也沒有觸控／手勢驅動。C1、C4、C6 延至 #130 D。
 > 本節為開發自測紀錄與 QA 重現步驟，不等於 QA 驗收。
 
 ### 5.1 套件與建置設定
@@ -339,7 +340,7 @@ adb -s <序號> shell settings put system user_rotation 0
 
 預期（開發自測結果，數值會有差異）：
 
-- `c0`：`positive.backend` 為 `experimental`；`artboardNames` 含 `ShinuanCatRoot`；`positive.riveErrors` 為 `[]`；`badStateMachine` 回報 `Could not create state machine with name "NoSuchSM"…`；`inputProbe` 12 筆皆 `UnsupportedOperationException: SMI inputs not supported in experimental API`（Input 延至 #130 D）。
+- `c0`：`positive.backend` 為 `experimental`；`artboardNames` 含 `ShinuanCatRoot`；`positive.riveErrors` 為 `[]`；`badStateMachine` 回報 `Could not create state machine with name "NoSuchSM"…`；`inputProbe` 由單一 `probe` 命令產生，須有 12 筆且皆 `ok: false`、錯誤為 `UnsupportedOperationException: SMI inputs not supported in experimental API`（Input 延至 #130 D）；`inputProbeSummary` 的 `expected`、`reported`、`appTotal` 皆為 12。
 - `c2`：4 組外觀皆 `loaded 17`，`logcat.consistent: true`；6 個負向案例皆 `verdict: PASS`（`skip`→`missing`、檔案不存在→`missing`、損毀→`error`、組合案例 13／2／2、`.riv` 雜湊不符→全部 `error` 且 0 個注入、名稱鍵值→全部 `error`）。
 - `c5`：`pidStable: true`、`fatal: []`；背景／恢復與螢幕開關後同一個 PID、不重新載入；轉向不重新載入；重新載入 10 次每輪 `reload[].released` 皆為 `true`（逐輪判定：本輪載入開始後有收到釋放上一個檔案的 `RELEASED`），`totalPssKb` 約持平（不持續上升），`after-unload` 明顯下降。
 - `c7`、`c8`：只記錄，不比較門檻；`c8` 的 ①～⑦ 由人工檢視並排圖判定。
@@ -352,10 +353,9 @@ App 主畫面上方顯示 Runtime 版本與 backend、載入狀態、Artboard �
 | --- | --- | --- |
 | `load` | `variant`、`skip`、`absent`、`corrupt`（逗號分隔槽位）、`keyMode=name`、`expectRivSha`、`artboard`、`sm`、`runId` | 釋放目前的 Rive 檔案後重新載入 |
 | `unload` | — | 卸載 RiveView 並 `dispose()` Rive 檔案 |
-| `set`／`get`／`fire` | `name`、`value`、`tag` | State Machine Input（預設 backend 一律回報 UnsupportedOperationException，保留供 C0 重現） |
-| `pause`／`play`／`ping` | `tag` | 播放控制與連線確認 |
+| `probe` | `tag`（只供電腦端對應結果） | C0 Input 能力探測：依 `src/contract.ts` 的 12 個 Input 各試寫一次（Number→0、Boolean→false、Trigger→觸發），逐筆以 `INPUT_PROBE` 事件記錄名稱、型別、成功與否、錯誤訊息第一行，最後 `INPUT_PROBE_DONE`。不接受外部指定的 Input 名稱或數值，不讀回，不提供操作 |
 
-App 結果一律以 `[ShinuanSpikeC] <事件> <JSON>` 寫入 Logcat（tag `ReactNativeJS`），電腦端 `scripts/spike-c.ts` 解析這些事件。點擊與拖曳的手勢處理仍在程式中（C6 用），但預設 backend 無法寫入 Input，C6 延至 #130 D。
+App 結果一律以 `[ShinuanSpikeC] <事件> <JSON>` 寫入 Logcat（tag `ReactNativeJS`），電腦端 `scripts/spike-c.ts` 解析這些事件。Input 只保留 C0 探測（`probe`）；App 沒有點擊、拖曳等觸控處理，C1、C4、C6 延至 #130 D。已移除的舊命令（`set`／`get`／`fire`／`pause`／`play`／`ping`）若再收到，App 只回報 `CMD_UNKNOWN`，不執行任何 Input 操作。
 
 ### 5.7 錯誤處理與資源釋放
 
@@ -365,7 +365,7 @@ App 結果一律以 `[ShinuanSpikeC] <事件> <JSON>` 寫入 Logcat（tag `React
 
 ### 5.8 C0 的 legacy backend 探測（只作退路證據，不用於驗收）
 
-以 Gradle 屬性 `-PUSE_RIVE_LEGACY=true` 建置（同一套件與版本，須先 `:rive-app_react-native:clean :app:clean`，否則舊 dex 殘留、backend 仍為 experimental）時，12 個 Input 可寫入、事後 `get` 可讀回（寫入下一個影格才生效）。套件文件說明 legacy backend 只供轉換期對照，未來版本會移除。
+以 Gradle 屬性 `-PUSE_RIVE_LEGACY=true` 建置（同一套件與版本，須先 `:rive-app_react-native:clean :app:clean`，否則舊 dex 殘留、backend 仍為 experimental）時，12 個 Input 可寫入、事後可讀回（當時以 H3 之前的 `set`／`get` 命令實測，寫入下一個影格才生效；H3 已移除這些命令，現行 App 不再提供讀回）。套件文件說明 legacy backend 只供轉換期對照，未來版本會移除。
 
 ## 6. 已知限制（階段 C）
 

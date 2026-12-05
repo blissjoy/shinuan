@@ -182,12 +182,17 @@ export async function loadAndWait(
   return { runId, fileOk, ready, events, rawFrom };
 }
 
-/** 寫入（或讀取、觸發）一個 Input 並等待 App 回報。 */
-export async function inputOp(w: LogcatWatcher, op: 'set' | 'get' | 'fire', name: string, value?: number | boolean, timeoutMs = 10_000): Promise<SpikeEvent> {
-  const tag = `t${Date.now()}${Math.floor(Math.random() * 1000)}`;
+/**
+ * C0 Input 能力探測（H3）：送出單一 `probe` 命令（不帶任何 Input 名稱或數值），
+ * 等待 App 回報 `INPUT_PROBE_DONE`，回傳該次的 12 筆 `INPUT_PROBE` 事件。
+ */
+export async function probeInputs(w: LogcatWatcher, timeoutMs = 15_000): Promise<{ total: number; events: SpikeEvent[] }> {
+  const tag = `p${Date.now()}`;
   const from = w.mark();
-  sendCommand({ cmd: op, name, value: value === undefined ? undefined : String(value), tag });
-  return w.waitFor((e) => e.event === 'INPUT' && e.data.tag === tag, timeoutMs, from);
+  sendCommand({ cmd: 'probe', tag });
+  const done = await w.waitFor((e) => e.event === 'INPUT_PROBE_DONE' && e.data.tag === tag, timeoutMs, from);
+  const events = w.events.slice(from).filter((e) => e.event === 'INPUT_PROBE' && e.data.tag === tag);
+  return { total: Number(done.data.total), events };
 }
 
 export function screencap(path: string): string {

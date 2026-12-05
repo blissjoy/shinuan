@@ -54,32 +54,26 @@ export type InputType = 'Number' | 'Boolean' | 'Trigger';
 export interface InputSpec {
   readonly name: string;
   readonly type: InputType;
-  /** 預期值域（說明用，與 Web Spike AC-1 相同）。 */
-  readonly range: string;
-  /** C1 逐一寫入的值（與 Web Spike AC-1 相同）。 */
-  readonly values: ReadonlyArray<number | boolean>;
-  /** C1 寫完後還原的中性值。 */
-  readonly neutral: number | boolean;
 }
 
-/** `CatMainSM` 12 個 Input（與 `@shinuan/cat-rive-bridge` 的 `CAT_MAIN_SM_INPUTS` 同順序、同型別）。 */
+/**
+ * `CatMainSM` 12 個 Input（與 `@shinuan/cat-rive-bridge` 的 `CAT_MAIN_SM_INPUTS` 同順序、同型別）。
+ * 只供 C0 的 `probe` 探測與契約比對使用；C1、C4、C6 延至 #130 事項 D（H3）。
+ */
 export const INPUTS: readonly InputSpec[] = [
-  { name: 'coreAnimIndex', type: 'Number', range: '0..5（P0-B 6 支）', values: [0, 1, 2, 3, 4, 5], neutral: 0 },
-  { name: 'isSleeping', type: 'Boolean', range: 'true/false', values: [true, false], neutral: false },
-  { name: 'isHealthCritical', type: 'Boolean', range: 'true/false', values: [true, false], neutral: false },
-  { name: 'tailStateIndex', type: 'Number', range: '0..7', values: [0, 1, 2, 3, 4, 5, 6, 7], neutral: 0 },
-  { name: 'eyelidExprIndex', type: 'Number', range: '0..4', values: [0, 1, 2, 3, 4], neutral: 0 },
-  { name: 'mouthExprIndex', type: 'Number', range: '0..3', values: [0, 1, 2, 3], neutral: 0 },
-  { name: 'blinkTrigger', type: 'Trigger', range: '單次觸發', values: [true], neutral: false },
-  { name: 'lookX', type: 'Number', range: '[-1, +1]', values: [-1, -0.5, 0, 0.5, 1], neutral: 0 },
-  { name: 'lookY', type: 'Number', range: '[-1, +1]', values: [-1, -0.5, 0, 0.5, 1], neutral: 0 },
-  { name: 'turnDir', type: 'Number', range: '[-1, +1]', values: [-1, -0.5, 0, 0.5, 1], neutral: 0 },
-  { name: 'petTilt', type: 'Number', range: '[-1, +1]', values: [-1, -0.5, 0, 0.5, 1], neutral: 0 },
-  { name: 'localMotionIndex', type: 'Number', range: '0..4', values: [0, 1, 2, 3, 4], neutral: 0 },
+  { name: 'coreAnimIndex', type: 'Number' },
+  { name: 'isSleeping', type: 'Boolean' },
+  { name: 'isHealthCritical', type: 'Boolean' },
+  { name: 'tailStateIndex', type: 'Number' },
+  { name: 'eyelidExprIndex', type: 'Number' },
+  { name: 'mouthExprIndex', type: 'Number' },
+  { name: 'blinkTrigger', type: 'Trigger' },
+  { name: 'lookX', type: 'Number' },
+  { name: 'lookY', type: 'Number' },
+  { name: 'turnDir', type: 'Number' },
+  { name: 'petTilt', type: 'Number' },
+  { name: 'localMotionIndex', type: 'Number' },
 ];
-
-/** P0-B 6 支動作（`coreAnimIndex` 0..5）。 */
-export const ACTIONS = ['idle', 'walk', 'sit', 'sleep', 'eat', 'pet'] as const;
 
 /** 4 組外觀 id（與 `apps/rive-web-spike/fixtures/variants.json` 相同）。 */
 export const VARIANT_IDS = ['cream_tabby', 'tortoiseshell', 'pure_white', 'hetero_blue_gold'] as const;

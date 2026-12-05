@@ -22,11 +22,11 @@ import {
   argValue,
   deviceInfo,
   ensureDir,
-  inputOp,
   loadAndWait,
   measureFps,
   meminfo,
   pidOf,
+  probeInputs,
   screencap,
   sleep,
   writeCsv,
@@ -104,17 +104,12 @@ async function c0(): Promise<void> {
       native: w.raw.slice(badAb.rawFrom).filter((l) => /RiveReactNativeView|artboard/i.test(l)).slice(0, 10),
     };
 
-    // 4. State Machine Input 探測（回到正向載入）
+    // 4. State Machine Input 探測（回到正向載入；H3：單一 probe 命令，App 對 12 個 Input 各試寫一次，不讀回）
     await loadAndWait(w, { variant: 'cream_tabby' });
     await sleep(1500);
-    const probes = [];
-    for (const spec of INPUTS) {
-      const op = spec.type === 'Trigger' ? 'fire' : 'set';
-      const v = spec.type === 'Trigger' ? undefined : spec.type === 'Boolean' ? false : 0;
-      const r = await inputOp(w, op, spec.name, v);
-      probes.push({ name: spec.name, type: spec.type, op, ok: r.data.ok, error: typeof r.data.error === 'string' ? (r.data.error as string).split('\n')[0] : null });
-    }
-    result.inputProbe = probes;
+    const probed = await probeInputs(w);
+    result.inputProbe = probed.events.map((e) => ({ name: e.data.name, type: e.data.type, op: e.data.op, ok: e.data.ok, error: typeof e.data.error === 'string' ? e.data.error : null }));
+    result.inputProbeSummary = { expected: INPUTS.length, reported: probed.events.length, appTotal: probed.total };
   } finally {
     w.stop();
   }
