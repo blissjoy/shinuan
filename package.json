@@ -9,7 +9,7 @@
   },
   "packageManager": "pnpm@9.15.9",
   "scripts": {
-    "typecheck": "tsc -p packages/contracts && tsc -p packages/config-loader && tsc -p packages/game-core && tsc -p apps/local-cli && tsc -p apps/local-sandbox && tsc -p tests && tsc -p packages/storage-json && tsc -p packages/cat-compositor && tsc -p packages/cat-rive-bridge && tsc -p packages/mobile-overlay-core && tsc -p packages/adoption-flow",
+    "typecheck": "tsc -p packages/contracts && tsc -p packages/config-loader && tsc -p packages/game-core && tsc -p apps/local-cli && tsc -p apps/local-sandbox && tsc -p tests && tsc -p packages/storage-json && tsc -p packages/cat-compositor && tsc -p packages/cat-rive-bridge && tsc -p packages/mobile-overlay-core && tsc -p packages/adoption-flow && tsc -p apps/android-rive-spike",
     "test": "vitest run",
     "test:watch": "vitest",
     "check:integrity": "node scripts/check-shinuan-integrity.mjs",
@@ -24,7 +24,10 @@
     "rive:pack": "tsx packages/cat-rive-bridge/src/rive-pack-cli.ts",
     "rive:verify": "node scripts/rive-build.mjs verify",
     "rive:build": "node scripts/rive-build.mjs build",
-    "rive:screenshot": "node scripts/rive-build.mjs screenshot"
+    "rive:screenshot": "node scripts/rive-build.mjs screenshot",
+    "android-spike:start": "pnpm --filter @shinuan/android-rive-spike start",
+    "android-spike:build": "cd apps/android-rive-spike/android && gradlew.bat assembleDebug",
+    "android-spike:typecheck": "tsc -p apps/android-rive-spike"
   },
   "devDependencies": {
     "@types/node": "^26.6.10",
