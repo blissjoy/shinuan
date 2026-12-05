@@ -1,0 +1,9 @@
+{
+  "extends": "@react-native/typescript-config",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": []
+  },
+  "include": ["App.tsx", "index.js", "*.d.ts"],
+  "exclude": ["**/node_modules", "android"]
+}
