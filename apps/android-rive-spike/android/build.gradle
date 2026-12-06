@@ -19,3 +19,28 @@ buildscript {
 }
 
 apply plugin: "com.facebook.react.rootproject"
+
+// 階段 C：@rive-app/react-native 0.5.18 的 android/build.gradle 未指定 ndkVersion，
+// AGP 9.2 會改用其預設 NDK 28.2.13676358（本機未安裝，且 F11 已關閉自動下載）。
+// 這裡讓所有 Android Library 子專案沿用根專案已安裝的 NDK（ext.ndkVersion），不新增 SDK 元件。
+// 注意：這是全域覆寫，所有 Library 子專案（不只 Rive）都會改用 27.1.12297006；Spike 範圍內可接受，
+// 正式專案（#124）應只對需要的子專案設定，或改安裝對應 NDK。
+subprojects { p ->
+    p.plugins.withId("com.android.library") {
+        // 子專案若在自己的 android {} 內另行指定 ndkVersion，會在此之後覆寫本值。
+        p.android.ndkVersion = rootProject.ext.ndkVersion
+        // 原生建置暫存目錄（.cxx）預設在套件目錄內（node_modules\.pnpm\...）。本 worktree 路徑下，
+        // @rive-app/react-native 的 .cxx 工作目錄長達 264 字元，超過 Windows MAX_PATH（260），
+        // CMake 3.22.1 隨附的 ninja 會回報「build.ninja still dirty after 100 tries」；
+        // 移到 App 內 build/cxx 仍因物件目錄超過 248 字元（CreateDirectory 上限）而失敗。
+        // 因此改放到 Gradle 的暫存目錄（java.io.tmpdir，F7 設為 D:\Dev\tmp）下的
+        // shinuan-cxx\<rootDir 短雜湊>\<子專案名>，不需要 CMake 3.31.6。
+        // 短雜湊取自 rootProject.rootDir 的絕對路徑（SHA-1 前 8 碼），讓不同 worktree（例如 Dev 與 QA）
+        // 不會共用 CMake 快取（N-8）。也可用 -PshinuanCxxDir=<短路徑> 指定其他位置（此時不加雜湊，由指定者自行區分）。
+        def rootHash = java.security.MessageDigest.getInstance("SHA-1")
+            .digest(rootProject.rootDir.canonicalPath.getBytes("UTF-8"))
+            .encodeHex().toString().substring(0, 8)
+        def cxxRoot = rootProject.findProperty("shinuanCxxDir") ?: new File(new File(System.getProperty("java.io.tmpdir"), "shinuan-cxx"), rootHash).path
+        p.android.externalNativeBuild.cmake.buildStagingDirectory = new File(cxxRoot.toString(), p.name)
+    }
+}
