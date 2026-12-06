@@ -16,6 +16,12 @@
 //   self／eval／Function 與 x.Date／x['Math'] 等經物件取得內建之寫法亦一律違規（R1 P1）。
 //   Date／Math 僅允許 `new Date(<args>)`、`Date.UTC`、`Math.<非 random 成員>`；其餘裸用（別名、解構、計算式存取、
 //   無參數 new Date()、getHours 等主機時區方法）一律視為違規（SHINUAN-BUG-QA-P1-01 M1-01～M1-03）。
+//   反射入口 getPrototypeOf、setPrototypeOf、getOwnPropertyDescriptor(s)、__proto__、defineProperty 一律違規（含 `.` 前綴成員存取；PO D3）。
+//
+// 威脅模型（PO D3，2026-12-06，作為後續審查判準）：
+//   - 本守門的用途，是防止開發者或 Agent「意外或直接」使用禁用 API 的靜態護欄。
+//   - 它不保證能防住刻意以字串拼接、動態索引或反射組合的程式碼；這類情況由 Code Review 與獨立 QA 把關。
+//   - PO 接受這項剩餘風險。測試期執行期護欄（替換 Date.now／Math.random 為拋錯版本）另開 Issue 處理，不在本檔範圍。
 //
 // 用法：node scripts/check-shinuan-integrity.mjs [repoRoot]
 // 全部通過退出碼 0；任一失敗退出碼 1。
@@ -55,6 +61,16 @@ const FORBIDDEN_TOKEN_RULES = Object.freeze([
   { name: 'global-entry:Function', pattern: /(?<![\w$.])Function(?![\w$])/ },
   // Reflect 可取回內建物件（Reflect.get(...)）；成員名 x.Reflect 不在此列（R1 修正補強）
   { name: 'global-entry:Reflect', pattern: /(?<![\w$.])Reflect(?![\w$])/ },
+  // 原型／屬性描述子反射入口（PO D3；ChatGPT R2）：含 Object.getPrototypeOf 等 `.` 前綴成員存取，
+  // 以及 `__proto__`、defineProperty；可組合出取回 Function 建構式與全域物件之路徑。
+  { name: 'reflection:getPrototypeOf', pattern: /(?<![\w$])getPrototypeOf(?![\w$])/ },
+  { name: 'reflection:setPrototypeOf', pattern: /(?<![\w$])setPrototypeOf(?![\w$])/ },
+  { name: 'reflection:getOwnPropertyDescriptor', pattern: /(?<![\w$])getOwnPropertyDescriptor(?![\w$])/ },
+  { name: 'reflection:getOwnPropertyDescriptors', pattern: /(?<![\w$])getOwnPropertyDescriptors(?![\w$])/ },
+  // 前綴限定為 `.`、空白或程式碼分隔符號；緊鄰引號或全形標點之字串文字內 '__proto__'（陣列元素、說明文字）不在此列。
+  // x['__proto__'] 計算式存取由 scanIntrinsicBypasses 攔截。
+  { name: 'reflection:__proto__', pattern: /(?<=^|[.\s{,;=(:[!?&|])__proto__(?![\w$'"`])/ },
+  { name: 'reflection:defineProperty', pattern: /(?<![\w$])defineProperty(?![\w$])/ },
   // 任何動態 import(...)（含非字面值或組合式模組指定），一律視為違規（N-01）
   { name: 'dynamic-import', pattern: /(?<![\w$.])import\s*\(/ },
 ]);
@@ -186,6 +202,11 @@ function scanIntrinsicBypasses(text) {
   for (const m of text.matchAll(/([\w$)\]]+)\s*(?:\?\.\s*)?\[\s*(['"`])constructor\2\s*\]/g)) {
     if (NON_ACCESS_KEYWORDS.has(m[1])) continue;
     add(m.index, 'prototype-constructor-access');
+  }
+  // 計算式 x['__proto__']（規則同上，排除關鍵字後之陣列字面值）（PO D3）
+  for (const m of text.matchAll(/([\w$)\]]+)\s*(?:\?\.\s*)?\[\s*(['"`])__proto__\2\s*\]/g)) {
+    if (NON_ACCESS_KEYWORDS.has(m[1])) continue;
+    add(m.index, 'reflection-proto-access');
   }
   // 主機時區方法（M1-02）
   for (const m of text.matchAll(HOST_TIMEZONE_METHOD_PATTERN)) add(m.index, 'host-timezone-api');

@@ -140,6 +140,57 @@ describe('R1 修正補強：原型鏈 constructor 與 Reflect 取回全域', () 
   });
 });
 
+const R2_POC = [
+  'const ctor = Object.getOwnPropertyDescriptor(',
+  '  Object.getPrototypeOf(() => {}),',
+  "  'constructor',",
+  ').value;',
+  '',
+  "const root = ctor('return this')();",
+  "const clock = root['Da' + 'te'];",
+  "const entropy = root['Ma' + 'th'];",
+  '',
+  'clock.now();',
+  'entropy.random();',
+  '',
+].join('\n');
+
+describe('PO D3：原型／屬性描述子反射入口', () => {
+  it('R2 PoC 原文：同時命中 getPrototypeOf 與 getOwnPropertyDescriptor', () => {
+    const r = rules(R2_POC);
+    expect(r).toContain('reflection:getPrototypeOf');
+    expect(r).toContain('reflection:getOwnPropertyDescriptor');
+  });
+
+  it.each([
+    ['const p = Object.getPrototypeOf(x);', 'reflection:getPrototypeOf'],
+    ['const p = Object\n  .getPrototypeOf(x);', 'reflection:getPrototypeOf'],
+    ['const f = getPrototypeOf; f(x);', 'reflection:getPrototypeOf'],
+    ['Object.setPrototypeOf(a, b);', 'reflection:setPrototypeOf'],
+    ["const d = Object.getOwnPropertyDescriptor(a, 'k');", 'reflection:getOwnPropertyDescriptor'],
+    ['const d = Object.getOwnPropertyDescriptors(a);', 'reflection:getOwnPropertyDescriptors'],
+    ['const p = a.__proto__;', 'reflection:__proto__'],
+    ['a.__proto__ = b;', 'reflection:__proto__'],
+    ["const p = a['__proto__'];", 'reflection-proto-access'],
+    ["Object.defineProperty(a, 'k', { value: 1 });", 'reflection:defineProperty'],
+  ])('攔截 %s', (source, rule) => {
+    expect(rules(source)).toContain(rule);
+  });
+
+  it('不誤判相近名稱、註解與字串元素', () => {
+    const ok = [
+      'const a = obj.getPrototypeOfX; const b = mygetPrototypeOf + defineProperties;',
+      'const c = definePropertyValue + getOwnPropertyDescriptorsList;',
+      '// Object.getPrototypeOf Object.defineProperty a.__proto__\nexport const z = 1;',
+      "for (const id of ['__proto__', 'toString']) { use(id); }",
+      "const keys = ['__proto__'];",
+      "const s = '__proto__';",
+      "it('原型鏈鍵（constructor／__proto__）不視為庫存', () => {});",
+    ].join('\n');
+    expect(scanSourceForForbiddenApis(ok)).toEqual([]);
+  });
+});
+
 describe('runIntegrityCheck：整合探針夾具（game-core 含繞過寫法 → 守門失敗）', () => {
   const dirs: string[] = [];
   afterEach(() => {
@@ -187,6 +238,13 @@ describe('runIntegrityCheck：整合探針夾具（game-core 含繞過寫法 →
     ['R1b-array-constructor', "export const g = [].constructor.constructor('return this')();\n"],
     ['R1b-computed-constructor', "export const g = x['constructor']['constructor']('return this')();\n"],
     ['R1b-reflect', "export const g = Reflect.get(Object, 'x');\n"],
+    ['R2-poc-reflection', R2_POC],
+    ['D3-getPrototypeOf', 'export const p = Object.getPrototypeOf(x);\n'],
+    ['D3-setPrototypeOf', 'Object.setPrototypeOf(a, b);\n'],
+    ['D3-getOwnPropertyDescriptor', "export const d = Object.getOwnPropertyDescriptor(a, 'k');\n"],
+    ['D3-getOwnPropertyDescriptors', 'export const d = Object.getOwnPropertyDescriptors(a);\n'],
+    ['D3-__proto__', 'export const p = a.__proto__;\n'],
+    ['D3-defineProperty', "Object.defineProperty(a, 'k', { value: 1 });\n"],
     ['R1-P1-eval-Function',"export const a = (0, eval)('Date');\nexport const b = Function('return this')();\n"],
   ])('%s 探針夾具：game-core-purity 失敗', (_id, source) => {
     const results = runIntegrityCheck(makeFixture(source));
