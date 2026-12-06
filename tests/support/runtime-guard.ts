@@ -8,16 +8,16 @@
  *
  * 攔截清單：
  * - Date.now()、Math.random()
- * - 無參數 new Date() 與無參數 Date()（以函式呼叫）
+ * - 無參數 new Date() 與以函式形式呼叫的 Date(...)（不論有無參數一律攔截，因函式形式會忽略參數並回傳主機當下時間字串）
  * - 依賴主機時區的 Date.prototype 方法：getHours、getMinutes、getSeconds、getMilliseconds、getDate、
  *   getDay、getMonth、getFullYear、getYear（若引擎提供）、getTimezoneOffset、toString、toDateString、
  *   toTimeString、toLocaleString、toLocaleDateString、toLocaleTimeString，
- *   以及本地時區 setter：setHours、setMinutes、setSeconds、setMilliseconds、setDate、setMonth、setFullYear。
+ *   以及本地時區 setter：setHours、setMinutes、setSeconds、setMilliseconds、setDate、setMonth、setFullYear、setYear（若引擎提供）。
  *
- * 不攔截（與主機無關）：有參數的 new Date(ms) / Date(x)、Date.UTC、Date.parse、getTime、valueOf、
+ * 不攔截（與主機無關）：有參數的 new Date(ms)（僅限 new 建構形式；函式形式 Date(x) 仍攔截）、Date.UTC、Date.parse、getTime、valueOf、
  * toISOString、toJSON 與 getUTC* / setUTC*。
  * 邊界（不宣稱攔截）：install 之前就以別名持有的原始 Date（例如 `const D = Date` 位於 install 前）
- * 仍指向原始建構子，其 `new D()`／`D()` 不受攔截（僅 Date.now 與原型方法因就地包裝而共用攔截）。
+ * 仍指向原始建構子，其 `new D()`／`D()`／`D(x)` 不受攔截（僅 Date.now 與原型方法因就地包裝而共用攔截）。
  * 並行限制：armed 為模組內單一全域旗標，不支援 `it.concurrent`／`test.concurrent`
  * （並行測試可能使旗標提前解除而 fail-open）。
  * 未涵蓋（不宣稱攔截）：Intl.DateTimeFormat、performance.now、setTimeout 等其他時間或亂數來源。
@@ -55,6 +55,7 @@ const GUARDED_DATE_PROTOTYPE_METHODS = [
   'setDate',
   'setMonth',
   'setFullYear',
+  'setYear',
 ] as const;
 
 interface SavedDescriptors {
@@ -122,7 +123,8 @@ export function installRuntimeGuard(): void {
 
   const DateProxy = new Proxy(OriginalDate, {
     apply(target, thisArg, args: unknown[]): unknown {
-      if (armed && args.length === 0) {
+      // 函式形式 Date(...) 一律忽略參數並讀取主機時鐘，故不論參數數量皆攔截。
+      if (armed) {
         throw new RuntimeGuardError('Date()');
       }
       return Reflect.apply(target, thisArg, args);

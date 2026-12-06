@@ -130,6 +130,26 @@ describe('runtime-guard：無參數 new Date() 與 Date()', () => {
     expectGuardError(() => new (Reflect.get(globalThis, 'Da' + 'te') as new () => Date)(), 'new Date()');
   });
 
+  it('函式形式 Date(x) 即使有參數也拋錯（函式形式忽略參數並讀取主機時鐘），含別名、Reflect.apply、call/apply', () => {
+    const callable = Date as unknown as (...a: unknown[]) => string;
+    const D = callable;
+    expectGuardError(() => callable(123), 'Date()');
+    expectGuardError(() => callable('anything'), 'Date()');
+    expectGuardError(() => callable(2026, 0, 2), 'Date()');
+    expectGuardError(() => D(FIXED_MS), 'Date()');
+    expectGuardError(() => Reflect.apply(callable, undefined, [123]), 'Date()');
+    expectGuardError(() => callable.call(undefined, 123), 'Date()');
+    expectGuardError(() => callable.apply(undefined, ['anything']), 'Date()');
+    expectGuardError(() => (Reflect.get(globalThis, 'Da' + 'te') as (...a: unknown[]) => string)(123), 'Date()');
+    const instance = new Date(FIXED_MS);
+    expectGuardError(() => (Object.getPrototypeOf(instance).constructor as (...a: unknown[]) => string)(123), 'Date()');
+    // 有參數的 new Date(ms) 建構形式仍正常
+    expect(new Date(FIXED_MS).getTime()).toBe(FIXED_MS);
+    expect(Reflect.construct(Date, [FIXED_MS]).getTime()).toBe(FIXED_MS);
+    const Ctor = Date;
+    expect(new Ctor(FIXED_MS).getTime()).toBe(FIXED_MS);
+  });
+
   it('經由 Date.prototype.constructor 取得建構子的無參數呼叫皆拋錯', () => {
     const instance = new Date(FIXED_MS);
     expectGuardError(() => new (instance.constructor as new () => Date)(), 'new Date()');
@@ -164,6 +184,17 @@ describe('runtime-guard：依賴主機時區的 Date.prototype 方法', () => {
     for (const name of PROTO_SETTERS) {
       expectGuardError(() => (Reflect.get(d, name) as (n: number) => unknown).call(d, 1), `Date.prototype.${name}()`);
     }
+  });
+
+  it('已 deprecated 的本地時區 setter setYear（若引擎提供）直接與間接呼叫皆拋錯', () => {
+    const fn = Reflect.get(Date.prototype, 'setYear') as ((...a: unknown[]) => unknown) | undefined;
+    if (typeof fn !== 'function') {
+      return; // 引擎未提供 setYear
+    }
+    expectGuardError(() => fn.call(d, 2030), 'Date.prototype.setYear()');
+    expectGuardError(() => fn.apply(d, [2030]), 'Date.prototype.setYear()');
+    expectGuardError(() => Reflect.apply(fn, d, [2030]), 'Date.prototype.setYear()');
+    expectGuardError(() => (Reflect.get(d, 'set' + 'Year') as (n: number) => unknown).call(d, 2030), 'Date.prototype.setYear()');
   });
 
   it('別名、計算屬性、Reflect.apply、call/apply、原型直接取得皆拋錯', () => {
