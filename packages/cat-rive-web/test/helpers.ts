@@ -170,10 +170,14 @@ export async function expectRejected(bytes: Uint8Array, reason: RegExp): Promise
   const v = await validatePng(bytes);
   expect(v.ok, `應拒絕，reason=${String(v.reason)}`).toBe(false);
   expect(v.reason).toMatch(reason);
+  // 以實際被拒絕那張 PNG 的 tEXt 標籤判斷是否被解碼（不再寫死 'bad'）。
+  const tag = tagOf(bytes);
+  expect(tag, '被拒絕的 PNG 必須帶有可辨識的 tEXt 標籤').not.toBe('');
+  expect(SLOT_NAMES as readonly string[], '標籤不得與其他槽位 PNG 標籤相同').not.toContain(tag);
   const { runtime, decoded } = fakeRuntime();
   const inj = await prepareSlotInjection(runtime, { sources: { ...fullSources(), slot_nose: { pngBytes: bytes, origin: 'bad.png' } } });
   inj.assetLoader(new FakeAsset('slot_nose'));
   const r = inj.finalize().slots.find((x) => x.slot === 'slot_nose')!;
   expect(r.status).toBe('error');
-  expect(decoded).not.toContain('bad');
+  expect(decoded).not.toContain(tag);
 }
