@@ -180,6 +180,17 @@ describe('runtime-guard：依賴主機時區的 Date.prototype 方法', () => {
     }
   });
 
+  it('已 deprecated 的 getYear（若引擎提供）直接與間接呼叫皆拋錯', () => {
+    const fn = Reflect.get(Date.prototype, 'getYear') as ((...a: unknown[]) => unknown) | undefined;
+    if (typeof fn !== 'function') {
+      return; // 引擎未提供 getYear
+    }
+    expectGuardError(() => fn.call(d), 'Date.prototype.getYear()');
+    expectGuardError(() => fn.apply(d, []), 'Date.prototype.getYear()');
+    expectGuardError(() => Reflect.apply(fn, d, []), 'Date.prototype.getYear()');
+    expectGuardError(() => (Reflect.get(d, 'get' + 'Year') as () => unknown).call(d), 'Date.prototype.getYear()');
+  });
+
   it('清單中每個本地時區 setter 直接呼叫都拋錯', () => {
     for (const name of PROTO_SETTERS) {
       expectGuardError(() => (Reflect.get(d, name) as (n: number) => unknown).call(d, 1), `Date.prototype.${name}()`);

@@ -18,6 +18,10 @@ const vitest = await startVitest('test', [], {
   reporters: [],
   include: ['tests/fixtures/runtime-guard/**/*.probe.ts'],
   coverage: { enabled: false },
+  // D5：子行程限單一 worker、不做檔案併行，降低與全量併行 worker 的 CPU 競爭；探針與斷言不變。
+  maxWorkers: 1,
+  minWorkers: 1,
+  fileParallelism: false,
 });
 if (vitest === undefined) { console.log(JSON.stringify({ error: 'startVitest returned undefined' })); process.exit(0); }
 const out = vitest.state.getFiles().map((f) => ({
