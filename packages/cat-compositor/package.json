@@ -6,6 +6,7 @@
   "description": "拾暖伴伴 Phase B 3 層動態預合成器（SHINUAN-B1-02）：核心演算法零平台 I/O，Node 資產載入另見 ./node 子路徑。",
   "exports": {
     ".": "./src/index.ts",
-    "./node": "./src/node.ts"
+    "./node": "./src/node.ts",
+    "./fixtures": "./src/fixtures.ts"
   }
 }

@@ -9,7 +9,7 @@
  * - 合成：`@shinuan/cat-compositor` 與其 `./node` 子路徑的公開匯出（`createCatCompositor`、
  *   `loadCatAssetPoolFromDirectory`、`encodePng`）；契約比對使用 `@shinuan/cat-rive-bridge` 的公開匯出。
  *   兩者以 `workspace:*` 宣告於本 App 的 package.json（PO 決策 H1 ④）。不匯入任何 `apps/rive-web-spike` 程式碼。
- * - 外觀參數：唯讀引用 `apps/rive-web-spike/fixtures/variants.json`（同一份資料檔，不複製；H1 ④，搬移登記於 #130）。
+ * - 外觀參數：由 `@shinuan/cat-compositor/fixtures` 公開匯出讀取（Web／Android 共用單一來源；H1 ④、#134）。
  * - 解析度：1024（Web Spike 實測此 `.riv` 依影像原始像素排版，512 會讓貓縮小一半；見其 README §3）。
  * - 產物：`apps/android-rive-spike/build/spike-c/device/`（已被本 App 的 `.gitignore` 的 `build/` 涵蓋，不入庫）。
  */
@@ -18,6 +18,7 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SLOT_NAMES as PKG_SLOT_NAMES, createCatCompositor } from '@shinuan/cat-compositor';
+import { SPIKE_COMPOSITOR_RESOLUTION, SPIKE_VARIANTS, SPIKE_VARIANT_IDS } from '@shinuan/cat-compositor/fixtures';
 import { encodePng, loadCatAssetPoolFromDirectory } from '@shinuan/cat-compositor/node';
 import { CAT_MAIN_SM_INPUTS, RIVE_ARTBOARD_NAME, RIVE_STATE_MACHINE_NAME } from '@shinuan/cat-rive-bridge';
 import { ARTBOARD_NAME, DEVICE_BASE_DIR, INPUTS, SLOT_NAMES, STATE_MACHINE_NAME, VARIANT_IDS } from '../src/contract';
@@ -26,15 +27,6 @@ import { DEVICE_STAGE_DIR, REPO_ROOT, adb, ensureDir, writeJson } from './spike-
 const RESOLUTION = 1024 as const;
 const PARTS_DIR = join(REPO_ROOT, 'assets', 'cats', 'exotic_flat_face');
 const RIV_PATH = join(REPO_ROOT, 'assets', 'rive', 'shinuan_cat_core.riv');
-const VARIANTS_JSON = join(REPO_ROOT, 'apps', 'rive-web-spike', 'fixtures', 'variants.json');
-
-type Compositor = ReturnType<typeof createCatCompositor>;
-interface VariantFixture {
-  id: string;
-  label: string;
-  appearance: Parameters<Compositor['composeCatParts']>[0];
-  options: Parameters<Compositor['composeCatParts']>[1];
-}
 
 const sha256 = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
 
@@ -46,8 +38,7 @@ function checkContract(): void {
   if (JSON.stringify(pkgInputs) !== JSON.stringify(appInputs)) problems.push(`INPUTS 與 @shinuan/cat-rive-bridge 不一致：${JSON.stringify({ pkgInputs, appInputs })}`);
   if (ARTBOARD_NAME !== RIVE_ARTBOARD_NAME) problems.push('ARTBOARD_NAME 不一致');
   if (STATE_MACHINE_NAME !== RIVE_STATE_MACHINE_NAME) problems.push('STATE_MACHINE_NAME 不一致');
-  const fixtures = JSON.parse(readFileSync(VARIANTS_JSON, 'utf8')) as { variants: VariantFixture[] };
-  if (JSON.stringify(fixtures.variants.map((v) => v.id)) !== JSON.stringify([...VARIANT_IDS])) problems.push('VARIANT_IDS 與 variants.json 不一致');
+  if (JSON.stringify([...SPIKE_VARIANT_IDS]) !== JSON.stringify([...VARIANT_IDS])) problems.push(`VARIANT_IDS 與 @shinuan/cat-compositor/fixtures 不一致（順序與內容須相同）：${JSON.stringify({ fixtures: SPIKE_VARIANT_IDS, contract: VARIANT_IDS })}`);
   if (problems.length) {
     console.error(`[prepare-assets] 契約比對失敗：\n- ${problems.join('\n- ')}`);
     process.exit(1);
@@ -57,15 +48,14 @@ function checkContract(): void {
 
 function precompose(): void {
   checkContract();
-  const fixturesBytes = readFileSync(VARIANTS_JSON);
-  const fixtures = JSON.parse(fixturesBytes.toString('utf8')) as { variants: VariantFixture[] };
+  const fixturesBytes = Buffer.from(JSON.stringify({ compositorResolution: SPIKE_COMPOSITOR_RESOLUTION, variants: SPIKE_VARIANTS }), 'utf8');
   const warnings: string[] = [];
   const t0 = performance.now();
   const pool = loadCatAssetPoolFromDirectory(PARTS_DIR, { resolution: RESOLUTION });
   const poolMs = performance.now() - t0;
   const compositor = createCatCompositor(pool, { cacheCapacity: 0, onWarning: (w) => warnings.push(w.message) });
   const variants: unknown[] = [];
-  for (const v of fixtures.variants) {
+  for (const v of SPIKE_VARIANTS) {
     const dir = join(DEVICE_STAGE_DIR, 'slots', v.id);
     ensureDir(dir);
     const c0 = performance.now();
@@ -100,7 +90,7 @@ function precompose(): void {
     poolLoadMs: poolMs,
     variants,
     warnings,
-    variantsJsonSha256: sha256(fixturesBytes),
+    variantsFixtureSha256: sha256(fixturesBytes),
     riv: { path: 'assets/rive/shinuan_cat_core.riv', bytes: riv.length, sha256: sha256(riv) },
     corruptPng: { bytes: corrupt.length, sha256: sha256(corrupt), note: '前 33 位元組（簽章＋IHDR）合法，其後為無效位元組' },
   });

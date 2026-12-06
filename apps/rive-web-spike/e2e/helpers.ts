@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { SPIKE_COMPOSITOR_RESOLUTION, SPIKE_VARIANTS } from '@shinuan/cat-compositor/fixtures';
 import type { Page } from '@playwright/test';
 import pngjs from 'pngjs';
 
@@ -182,7 +183,7 @@ export interface VariantsFile {
 }
 
 export function loadVariants(): VariantsFile {
-  return JSON.parse(readFileSync(join(import.meta.dirname, '..', 'fixtures', 'variants.json'), 'utf8')) as VariantsFile;
+  return { compositorResolution: SPIKE_COMPOSITOR_RESOLUTION, variants: SPIKE_VARIANTS.map((v) => ({ ...v })) } as unknown as VariantsFile;
 }
 
 export interface Region {

@@ -1,17 +1,9 @@
-import type { ExtendedVisualOptions } from '@shinuan/cat-compositor';
-import raw from '../fixtures/variants.json';
+import { SPIKE_COMPOSITOR_RESOLUTION, SPIKE_VARIANTS, type SpikeVariantFixture } from '@shinuan/cat-compositor/fixtures';
 
-type Appearance = Parameters<ReturnType<typeof import('@shinuan/cat-compositor').createCatCompositor>['composeCatParts']>[0];
+export type VariantFixture = SpikeVariantFixture;
 
-export interface VariantFixture {
-  readonly id: string;
-  readonly label: string;
-  readonly appearance: Appearance;
-  readonly options: ExtendedVisualOptions;
-}
-
-export const COMPOSITOR_RESOLUTION = raw.compositorResolution as 512 | 1024;
-export const VARIANTS: readonly VariantFixture[] = raw.variants as unknown as readonly VariantFixture[];
+export const COMPOSITOR_RESOLUTION: 512 | 1024 = SPIKE_COMPOSITOR_RESOLUTION;
+export const VARIANTS: readonly VariantFixture[] = SPIKE_VARIANTS;
 
 export function getVariant(id: string): VariantFixture {
   const v = VARIANTS.find((x) => x.id === id);
