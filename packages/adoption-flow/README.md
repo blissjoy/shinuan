@@ -44,6 +44,8 @@ import { regenerateFixtureCoreText } from '@shinuan/adoption-flow/node';
 - `dispatchFlowAction(source, state, action)` 為純函式，回傳 `{ ok: true, state }` 或 `{ ok: false, error, state }`；**永不丟出例外**，失敗時 `state` 與輸入相同。
 - 錯誤碼：`INVALID_ACTION`、`ILLEGAL_TRANSITION`、`NO_PARENTS_AVAILABLE`、`PARENT_PAIR_NOT_FOUND`、`NO_LITTER_AVAILABLE`、`LITTER_SEED_NOT_FOUND`、`KITTEN_NOT_FOUND`、`INVALID_NAME`、`DATA_SOURCE_ERROR`。
 - 命名長度沿用 `game-core` 的 `PET_NAME_MIN_LENGTH`～`PET_NAME_MAX_LENGTH`（1～12，以 Unicode 碼點計，與 `game-core` 一致）；含 ZWJ 的組合 emoji 會佔多個碼點。
+- 命名硬化（SHINUAN-BUG-QA-P1-01 M7-03；PO 2026-12-06 裁定），`validatePetName`／`normalizePetName` 依序：①先 `trim()` 去除首尾空白；②拒絕 C0（U+0000～U+001F）、DEL（U+007F）、C1（U+0080～U+009F）控制字元；③拒絕純空白或純零寬／不可見格式字元（ZWSP U+200B、ZWNJ U+200C、ZWJ U+200D 等）；另外名稱中任何位置（頭／中／尾）出現雙向覆寫／隔離字元 U+202A～U+202E、U+2066～U+2069 一律拒絕（PO D2 第 3 點）；④再驗證處理後長度為 1～12 碼點。`CONFIRM_NAME` 領養後之 `adopted.name` 為 trim 後名稱；字串中段之 ZWJ（組合 emoji）仍允許。
+- 動作與夾具輸入之 getter／Proxy trap 拋錯（M7-01／M7-02）一律 fail-closed：`dispatchFlowAction` 回傳 `INVALID_ACTION`，`parseFixtureCore` 回傳 `ok: false`，皆不外拋例外。
 - 空狀態：資料來源沒有資料時，`getSelectableParentPairs()` 回傳空陣列，`SELECT_PARENTS` 回 `NO_PARENTS_AVAILABLE`。
 
 ## 資料來源標示（`dataSource`）
@@ -95,6 +97,7 @@ pnpm test             # 確認過期偵測與對照測試通過
 ## 測試
 
 - `test/flow.test.ts`：流程合法／非法轉移、命名長度邊界（0、1、12、13 字與 emoji）、資料來源標示、空狀態。
+- `test/p1-hardening.test.ts`：M7-01／M7-02 Hostile accessor 不外拋、M7-03 命名硬化（控制字元、純零寬、trim、碼點長度）。
 - `test/schema.test.ts`：Schema 驗證錯誤、固定排序 JSON。
 - `test/fixture-core.test.ts`：夾具內容、逐位元重現、過期偵測負向測試（注入修改後的設定）、核心純淨度掃描。
 - `tests/integration/fixture-core-vs-sandbox.test.ts`：同行程呼叫 local-sandbox 既有 API，用相同 seed 逐胎比對。

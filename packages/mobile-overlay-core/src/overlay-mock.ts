@@ -111,8 +111,32 @@ function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
 
-/** Fail-Closed 處理器：非法事件一律拒絕、不拋錯、不寫入。 */
+/**
+ * Fail-Closed 處理器：非法事件一律拒絕、不拋錯、不寫入。
+ *
+ * 設計邊界（SHINUAN-BUG-QA-P1-01 M6-04，Manager 依 PO D1 授權之技術決定）：
+ * 本函式為「無狀態純驗證器」，每次呼叫只檢查該次傳入之事件本身，不保留任何跨呼叫狀態。因此：
+ * - 同一個 `eventId` 重播：只要事件本身通過驗證，每一次都會被接受（`ok: true`），不做去重；
+ * - `timestamp` 倒置（後到事件之 `timestamp` 小於先前事件）：同樣各自驗證、一律接受，不做單調檢查；
+ * - 每次 ack 之 `receivedAt` 等於當次 `options.receivedAtMs`；`options.diagnostics` 依呼叫順序逐筆累加；
+ * - 不修改傳入之 `event` 物件。
+ * 事件去重（eventId）與排序（timestamp）屬呼叫端責任，留待 Phase C 正式通道實作；
+ * 本 Headless Mock 僅供契約驗證，不得視為已具備重播或亂序防護。
+ *
+ * 傳入 `event` 之 getter／Proxy trap 拋錯（Hostile accessor）亦於此邊界內攔截，回傳 `event_read_failed`（M6-03）。
+ */
 export function handlePhaseBOverlayMockEvent(
+  event: unknown,
+  options: HandlePhaseBOverlayMockOptions,
+): HandlePhaseBOverlayMockResult {
+  try {
+    return handlePhaseBOverlayMockEventUnsafe(event, options);
+  } catch {
+    return { ok: false, reason: 'event_read_failed' };
+  }
+}
+
+function handlePhaseBOverlayMockEventUnsafe(
   event: unknown,
   options: HandlePhaseBOverlayMockOptions,
 ): HandlePhaseBOverlayMockResult {

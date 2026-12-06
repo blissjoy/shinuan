@@ -202,7 +202,7 @@ export function parseCatalogCsv(text: string, file: string = '<csv>'): Validatio
     c.add('$', 'INVALID_TYPE', `Expected string but got ${describeValue(text)}.`);
     return { ok: false, errors: c.errors };
   }
-  if (text.startsWith('﻿')) {
+  if (text.startsWith('\uFEFF')) {
     c.add('$', 'INVALID_ENCODING', 'CSV text must not start with a BOM.');
     return { ok: false, errors: c.errors };
   }
@@ -293,7 +293,21 @@ export function parseCatalogCsv(text: string, file: string = '<csv>'): Validatio
  */
 export function parseCatalogJson(value: unknown, file: string = '<json>'): ValidationResult<readonly unknown[]> {
   const c = new ErrorCollector(file);
-  if (Array.isArray(value)) return { ok: true, data: value };
+  let isArr: boolean;
+  try {
+    isArr = Array.isArray(value);
+  } catch (error) {
+    // 已撤銷 Proxy：Array.isArray 會拋 TypeError，Fail-Closed（D2 第 6 點）
+    const detail = error instanceof Error ? error.message : String(error);
+    c.add('$', 'HOSTILE_OBJECT', `Object could not be safely inspected: ${detail}`);
+    return { ok: false, errors: c.errors };
+  }
+  if (isArr) {
+    // 陣列亦先轉為 own-data 快照，hostile Proxy 於此 Fail-Closed，且不回傳原始（可能含 trap 的）參照
+    const snapshot = c.snapshotRoot(value);
+    if (c.hasErrors || !Array.isArray(snapshot)) return { ok: false, errors: c.errors };
+    return { ok: true, data: snapshot };
+  }
   const root = expectObject(c, value, '$', ['version', 'items']);
   if (root === undefined) {
     if (value === undefined) c.add('$', 'INVALID_TYPE', 'Expected object or array but got undefined.');

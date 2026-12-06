@@ -13,6 +13,8 @@
 //   (c) Master PRD 標題必為 `Master PRD v2.1.31`，且檔案為 UTF-8 無 BOM。
 //
 // 限制：本腳本為零依賴之字串／正規表示式掃描，非 TypeScript AST 分析；誤判方向設計為「多報」而非漏報。
+//   Date／Math 僅允許 `new Date(<args>)`、`Date.UTC`、`Math.<非 random 成員>`；其餘裸用（別名、解構、計算式存取、
+//   無參數 new Date()、getHours 等主機時區方法）一律視為違規（SHINUAN-BUG-QA-P1-01 M1-01～M1-03）。
 //
 // 用法：node scripts/check-shinuan-integrity.mjs [repoRoot]
 // 全部通過退出碼 0；任一失敗退出碼 1。
@@ -137,6 +139,57 @@ export function stripComments(source) {
   return out;
 }
 
+// SHINUAN-BUG-QA-P1-01（M1-01～M1-03）：跨行／計算式／別名繞過之補強規則。
+// 因 typescript@7 之公開套件不提供穩定的同步 JS AST API，且本腳本須維持零外部依賴，
+// 此處以「整份（已去註解）原始碼文字」之詞法規則實作，方向仍為「多報」而非漏報。
+const HOST_TIMEZONE_METHOD_PATTERN =
+  /(?<![\w$])(?:get(?:Hours|Minutes|Seconds|Milliseconds|Day|Date|Month|FullYear|Year)|set(?:Hours|Minutes|Seconds|Milliseconds|Date|Month|FullYear|Year)|toLocale(?:Date|Time)?String|toDateString|toTimeString)\s*\(/g;
+
+function lineOfIndex(text, index) {
+  let line = 1;
+  for (let i = 0; i < index; i += 1) if (text.charCodeAt(i) === 10) line += 1;
+  return line;
+}
+
+/**
+ * 整份文字層級之補強掃描：計算式存取、Date／Math 別名、主機時區 API、無參數 new Date()。
+ * Date／Math 僅允許 `new Date(<args>)`、`Date.UTC`、`Math.<非 random 的具名成員>`。
+ * @param {string} text 已移除註解之原始碼
+ * @returns {{ line: number, rule: string, text: string }[]}
+ */
+function scanIntrinsicBypasses(text) {
+  const findings = [];
+  const lines = text.split(/\r?\n/);
+  const add = (index, rule) => {
+    const line = lineOfIndex(text, index);
+    findings.push({ line, rule, text: (lines[line - 1] ?? '').trim() });
+  };
+  // 計算式存取：Date[...]、Math?.[...]（M1-01）
+  for (const m of text.matchAll(/(?<![\w$.])(?:Date|Math)\s*(?:\?\.\s*)?\[/g)) add(m.index, 'computed-intrinsic-access');
+  // 主機時區方法（M1-02）
+  for (const m of text.matchAll(HOST_TIMEZONE_METHOD_PATTERN)) add(m.index, 'host-timezone-api');
+  // 無參數 new Date()／new Date（M1-02）
+  for (const m of text.matchAll(/(?<![\w$.])new\s+Date\s*\(\s*\)/g)) add(m.index, 'new-Date-without-args');
+  for (const m of text.matchAll(/(?<![\w$.])new\s+Date(?![\w$])(?!\s*\()/g)) add(m.index, 'new-Date-without-args');
+  // Date 別名／裸用（M1-03）
+  for (const m of text.matchAll(/(?<![\w$.])Date(?![\w$])/g)) {
+    const before = text.slice(0, m.index);
+    const after = text.slice(m.index + 4);
+    if (/(?<![\w$.])new\s+$/.test(before)) continue; // new Date(...) 形式由上方規則把關
+    if (/^\s*\.\s*UTC(?![\w$])/.test(after)) continue;
+    if (/^[ \t]*\.[ \t]*now(?![\w$])/.test(after)) continue; // 同行 Date.now 已由 Date.now 規則回報
+    add(m.index, 'Date-alias-or-unsafe-use');
+  }
+  // Math 別名／裸用（M1-03）
+  for (const m of text.matchAll(/(?<![\w$.])Math(?![\w$])/g)) {
+    const member = /^\s*\.\s*([A-Za-z_$][\w$]*)/.exec(text.slice(m.index + 4));
+    if (member && member[1] !== 'random') continue;
+    if (/^[ \t]*\.[ \t]*random(?![\w$])/.test(text.slice(m.index + 4))) continue; // 同行 Math.random 已由 Math.random 規則回報
+    add(m.index, 'Math-alias-or-unsafe-use');
+  }
+  return findings;
+}
+
 /**
  * 掃描單一原始碼字串中的禁用 API。
  * @param {string} source
@@ -144,7 +197,8 @@ export function stripComments(source) {
  */
 export function scanSourceForForbiddenApis(source) {
   const findings = [];
-  const lines = stripComments(String(source)).split(/\r?\n/);
+  const stripped = stripComments(String(source));
+  const lines = stripped.split(/\r?\n/);
   lines.forEach((lineText, index) => {
     for (const { name, pattern } of FORBIDDEN_TOKEN_RULES) {
       if (pattern.test(lineText)) {
@@ -162,6 +216,7 @@ export function scanSourceForForbiddenApis(source) {
       }
     }
   });
+  findings.push(...scanIntrinsicBypasses(stripped));
   return findings;
 }
 
@@ -255,7 +310,7 @@ export function checkPrdBytes(bytes) {
     return errors;
   }
   const title = text
-    .replace(/^﻿/, '')
+    .replace(/^\uFEFF/, '')
     .split(/\r?\n/)
     .find((line) => line.trim() !== '');
   const titlePattern = /^#\s.*Master PRD v2\.1\.31(?![0-9.])/;
