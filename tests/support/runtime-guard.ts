@@ -16,10 +16,15 @@
  *
  * 不攔截（與主機無關）：有參數的 new Date(ms) / Date(x)、Date.UTC、Date.parse、getTime、valueOf、
  * toISOString、toJSON 與 getUTC* / setUTC*。
+ * 邊界（不宣稱攔截）：install 之前就以別名持有的原始 Date（例如 `const D = Date` 位於 install 前）
+ * 仍指向原始建構子，其 `new D()`／`D()` 不受攔截（僅 Date.now 與原型方法因就地包裝而共用攔截）。
+ * 並行限制：armed 為模組內單一全域旗標，不支援 `it.concurrent`／`test.concurrent`
+ * （並行測試可能使旗標提前解除而 fail-open）。
  * 未涵蓋（不宣稱攔截）：Intl.DateTimeFormat、performance.now、setTimeout 等其他時間或亂數來源。
  *
  * 運作方式：install() 一次性替換上述 API 為包裝函式（保留原函式，並以 Proxy 取代 globalThis.Date，
- * 使 install 前即已被別名持有的 Date 亦受攔截）；包裝函式只在 armed 旗標為 true 時拋錯，
+ * 並同時把 Date.prototype.constructor 換成同一個 Proxy，使 `new (x.constructor)()` 等經原型取得建構子的
+ * 寫法亦受攔截）；包裝函式只在 armed 旗標為 true 時拋錯，
  * 否則轉呼叫原函式。armed 只應涵蓋測試主體，故 Vitest 執行器、逾時機制與報告
  * （在 beforeEach 之前／afterEach 之後運作）不受影響。uninstall() 完整還原原始 API。
  */
@@ -57,6 +62,7 @@ interface SavedDescriptors {
   readonly DateProxy: DateConstructor;
   readonly globalDateDescriptor: PropertyDescriptor;
   readonly dateNow: PropertyDescriptor;
+  readonly dateCtor: PropertyDescriptor;
   readonly mathRandom: PropertyDescriptor;
   readonly prototypeMethods: ReadonlyMap<string, PropertyDescriptor>;
 }
@@ -94,9 +100,15 @@ export function installRuntimeGuard(): void {
   const OriginalDate = globalThis.Date;
   const globalDateDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'Date');
   const dateNow = Object.getOwnPropertyDescriptor(OriginalDate, 'now');
+  const dateCtor = Object.getOwnPropertyDescriptor(OriginalDate.prototype, 'constructor');
   const mathRandom = Object.getOwnPropertyDescriptor(Math, 'random');
-  if (globalDateDescriptor === undefined || dateNow === undefined || mathRandom === undefined) {
-    throw new Error('[runtime-guard] 無法取得 Date / Date.now / Math.random 屬性描述，護欄安裝失敗');
+  if (
+    globalDateDescriptor === undefined ||
+    dateNow === undefined ||
+    dateCtor === undefined ||
+    mathRandom === undefined
+  ) {
+    throw new Error('[runtime-guard] 無法取得 Date / Date.now / Date.prototype.constructor / Math.random 屬性描述，護欄安裝失敗');
   }
 
   const prototypeMethods = new Map<string, PropertyDescriptor>();
@@ -124,7 +136,7 @@ export function installRuntimeGuard(): void {
     },
   });
 
-  saved = { OriginalDate, DateProxy, globalDateDescriptor, dateNow, mathRandom, prototypeMethods };
+  saved = { OriginalDate, DateProxy, globalDateDescriptor, dateNow, dateCtor, mathRandom, prototypeMethods };
 
   Object.defineProperty(OriginalDate, 'now', {
     ...dateNow,
@@ -140,6 +152,7 @@ export function installRuntimeGuard(): void {
       value: wrapMethod(`Date.prototype.${name}()`, descriptor.value as AnyFn),
     });
   }
+  Object.defineProperty(OriginalDate.prototype, 'constructor', { ...dateCtor, value: DateProxy });
   Object.defineProperty(globalThis, 'Date', { ...globalDateDescriptor, value: DateProxy });
 }
 
@@ -152,6 +165,7 @@ export function uninstallRuntimeGuard(): void {
   saved = undefined;
   armed = false;
   Object.defineProperty(state.OriginalDate, 'now', state.dateNow);
+  Object.defineProperty(state.OriginalDate.prototype, 'constructor', state.dateCtor);
   Object.defineProperty(Math, 'random', state.mathRandom);
   for (const [name, descriptor] of state.prototypeMethods) {
     Object.defineProperty(state.OriginalDate.prototype, name, descriptor);

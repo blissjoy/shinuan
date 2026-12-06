@@ -37,6 +37,8 @@ const PROTO_METHODS = [
 const PROTO_SETTERS = ['setHours', 'setMinutes', 'setSeconds', 'setMilliseconds', 'setDate', 'setMonth', 'setFullYear'] as const;
 
 const FIXED_MS = Date.UTC(2026, 0, 2, 3, 4, 5, 6);
+// 於模組載入（早於 install）時持有的原始 Date 別名，用來記錄護欄邊界。
+const PreInstallDate = Date;
 
 function expectGuardError(fn: () => unknown, apiName: string): void {
   let caught: unknown;
@@ -126,6 +128,23 @@ describe('runtime-guard：無參數 new Date() 與 Date()', () => {
     expectGuardError(() => Reflect.construct(Date, []), 'new Date()');
     expectGuardError(() => Reflect.apply(Date as unknown as () => string, undefined, []), 'Date()');
     expectGuardError(() => new (Reflect.get(globalThis, 'Da' + 'te') as new () => Date)(), 'new Date()');
+  });
+
+  it('經由 Date.prototype.constructor 取得建構子的無參數呼叫皆拋錯', () => {
+    const instance = new Date(FIXED_MS);
+    expectGuardError(() => new (instance.constructor as new () => Date)(), 'new Date()');
+    expectGuardError(() => new (Date.prototype.constructor as new () => Date)(), 'new Date()');
+    expectGuardError(() => (Object.getPrototypeOf(instance).constructor as () => string)(), 'Date()');
+    // 有參數者仍正常
+    expect(new (instance.constructor as new (ms: number) => Date)(FIXED_MS).getTime()).toBe(FIXED_MS);
+  });
+
+  it('已知邊界：install 前以別名持有的原始 Date，其 new／呼叫不受攔截（Date.now 與原型方法因就地包裝仍受攔截）', () => {
+    expect(PreInstallDate).not.toBe(Date);
+    expect(new PreInstallDate()).toBeInstanceOf(PreInstallDate);
+    expect(typeof (PreInstallDate as unknown as () => string)()).toBe('string');
+    expectGuardError(() => PreInstallDate.now(), 'Date.now()');
+    expectGuardError(() => new PreInstallDate(FIXED_MS).getHours(), 'Date.prototype.getHours()');
   });
 });
 
@@ -223,7 +242,7 @@ describe('runtime-guard：啟用／還原生命週期', () => {
     expectGuardError(() => Math.random(), 'Math.random()');
   });
 
-  it('測試中拋出護欄錯誤不會讓護欄漏還原（仍為 armed，且可被 try/catch 後繼續使用）', () => {
+  it('護欄錯誤被攔截後 armed 狀態不變，後續呼叫仍會再次拋錯', () => {
     expect(() => Date.now()).toThrow(RuntimeGuardError);
     expect(isRuntimeGuardArmed()).toBe(true);
     expect(() => Date.now()).toThrow(RuntimeGuardError);
@@ -234,6 +253,7 @@ describe('runtime-guard：啟用／還原生命週期', () => {
     const wrappedNow = Date.now;
     const wrappedRandom = Math.random;
     const wrappedGetHours = Date.prototype.getHours;
+    const wrappedCtor = Date.prototype.constructor;
     try {
       uninstallRuntimeGuard();
       expect(isRuntimeGuardInstalled()).toBe(false);
@@ -242,6 +262,8 @@ describe('runtime-guard：啟用／還原生命週期', () => {
       expect(Date.now).not.toBe(wrappedNow);
       expect(Math.random).not.toBe(wrappedRandom);
       expect(Date.prototype.getHours).not.toBe(wrappedGetHours);
+      expect(Date.prototype.constructor).not.toBe(wrappedCtor);
+      expect(Date.prototype.constructor).toBe(Date);
       expect(Date.now()).toBeTypeOf('number');
       expect(Math.random()).toBeTypeOf('number');
       expect(new Date()).toBeInstanceOf(Date);
@@ -256,6 +278,7 @@ describe('runtime-guard：啟用／還原生命週期', () => {
     expectGuardError(() => Date.now(), 'Date.now()');
     expectGuardError(() => new Date(), 'new Date()');
     expectGuardError(() => new Date(FIXED_MS).getHours(), 'Date.prototype.getHours()');
+    expectGuardError(() => new (Date.prototype.constructor as new () => Date)(), 'new Date()');
   });
 
   it('installRuntimeGuard 重複呼叫為 no-op，不會疊加包裝', () => {
