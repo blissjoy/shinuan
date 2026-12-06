@@ -64,6 +64,7 @@ import { applyMemoryInteraction, deriveMemoryInteraction, recalculatePetPersonal
 import { toggleCarePause } from './time/care-pause';
 import { advancePetStateTo } from './time/time-engine';
 import { isPlainObject } from './time/pet-guard';
+import { PET_NAME_MAX_LENGTH, PET_NAME_MIN_LENGTH, isValidPetName } from './pet-name';
 
 // ---------------------------------------------------------------------------
 // 錯誤
@@ -117,9 +118,8 @@ const IN_LAYER_RANK: Readonly<Partial<Record<GameCommandType, number>>> = Object
 /** 新領養寵物之 `gameCoreVersion` 存檔標記（僅識別寫入來源）。 */
 export const GAME_ENGINE_GAME_CORE_VERSION = '@shinuan/game-core@0.0.0' as const;
 
-/** 寵物名稱長度（PRD §8.A.1：1～12 字元）。 */
-export const PET_NAME_MIN_LENGTH = 1;
-export const PET_NAME_MAX_LENGTH = 12;
+/** 寵物名稱規則已搬至葉節點模組 `./pet-name`（SHINUAN-BUG-PETNAME-01 D3），於此匯入並 re-export，對外 API 不變。 */
+export { PET_NAME_MAX_LENGTH, PET_NAME_MIN_LENGTH, isValidPetName };
 
 /**
  * 新領養寵物之初始需求與健康值（PO 決策 S4-02 C-1；設計 §3 第 1 點：`hunger = hydration = mood = 100`、`health = 100`）。
@@ -361,9 +361,11 @@ export function orderTickCommands(commands: readonly GameCommand[]): readonly Ga
 // ---------------------------------------------------------------------------
 
 function assertPetName(name: unknown): asserts name is string {
-  const length = typeof name === 'string' ? Array.from(name).length : -1;
-  if (length < PET_NAME_MIN_LENGTH || length > PET_NAME_MAX_LENGTH) {
-    fail('INVALID_ADOPTION', `name must be a string of ${PET_NAME_MIN_LENGTH}..${PET_NAME_MAX_LENGTH} characters.`);
+  if (!isValidPetName(name)) {
+    fail(
+      'INVALID_ADOPTION',
+      `name must be a string of ${PET_NAME_MIN_LENGTH}..${PET_NAME_MAX_LENGTH} visible characters without control characters, bidi controls or leading/trailing whitespace.`,
+    );
   }
 }
 
