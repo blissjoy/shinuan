@@ -65,6 +65,21 @@ export function checkRequiredFreeItems(
   return errors;
 }
 
+/** Hostile／已撤銷 Proxy 於讀取時拋錯之結構化錯誤（不外拋；D2 第 6 點）。 */
+function hostileError(path: string, error: unknown, file: string = '<config>'): ConfigValidationError {
+  const detail = error instanceof Error ? error.message : String(error);
+  return { file, path, code: 'HOSTILE_OBJECT', message: `Object could not be safely inspected: ${detail}` };
+}
+
+/** 讀取呼叫端傳入 options 之屬性；Proxy trap 拋錯時回傳 `threw: true`（不外拋）。 */
+function readOption(options: unknown, key: string): { readonly threw: false; readonly value: unknown } | { readonly threw: true; readonly error: unknown } {
+  try {
+    return { threw: false, value: (options as Record<string, unknown> | null | undefined)?.[key] };
+  } catch (error) {
+    return { threw: true, error };
+  }
+}
+
 /**
  * 以 4 個驗證器＋免費品檢查驗證一份完整設定（供 content 載入與內建預設共用）。
  * 頂層輸入非一般物件（如 `null`、陣列、原始值）時回傳 `<config>` 之 `INVALID_TYPE`，不拋例外（S1-02B OBS-02）。
@@ -90,8 +105,20 @@ export function validateGameConfig(
   }
   // 頂層四份設定一律只讀自身 data property；原型鏈繼承值視為缺漏、accessor 一律拒絕（S1-02C R2 B-01A）
   const topLevelErrors: ConfigValidationError[] = [];
+  try {
+    Object.keys(raw); // 先確認頂層物件可安全列舉（hostile Proxy ownKeys trap 於此 Fail-Closed；D2 第 6 點）
+  } catch (error) {
+    return { ok: false, errors: [hostileError('$', error)] };
+  }
   const readTopLevel = (key: keyof typeof CONTENT_FILES): unknown => {
-    const desc = Object.getOwnPropertyDescriptor(raw, key);
+    let desc: PropertyDescriptor | undefined;
+    try {
+      desc = Object.getOwnPropertyDescriptor(raw, key);
+    } catch (error) {
+      // Hostile／已撤銷 Proxy 之 trap 拋錯：Fail-Closed 並回報結構化錯誤（D2 第 6 點）
+      topLevelErrors.push(hostileError(`$.${key}`, error));
+      return undefined;
+    }
     if (desc === undefined) return undefined; // 由各驗證器回報 `$` INVALID_TYPE
     if (!('value' in desc)) {
       topLevelErrors.push({
@@ -104,10 +131,18 @@ export function validateGameConfig(
     }
     return desc.value;
   };
-  const breeds = validateBreedsConfig(readTopLevel('breeds'), fileLabel(BREEDS_FILE));
-  const traits = validateTraitsConfig(readTopLevel('traits'), fileLabel(TRAITS_FILE));
-  const compat = validateAppearanceCompatibilityConfig(readTopLevel('appearanceCompatibility'), fileLabel(COMPATIBILITY_FILE));
-  const catalog = validateFoodCatalogConfig(readTopLevel('foodCatalog'), fileLabel(FOOD_CATALOG_FILE));
+  const rawBreeds = readTopLevel('breeds');
+  const rawTraits = readTopLevel('traits');
+  const rawCompat = readTopLevel('appearanceCompatibility');
+  const rawCatalog = readTopLevel('foodCatalog');
+  if (topLevelErrors.some((e) => e.code === 'HOSTILE_OBJECT')) {
+    // 頂層物件本身不可安全讀取：不再繼續驗證，直接 Fail-Closed
+    return { ok: false, errors: topLevelErrors };
+  }
+  const breeds = validateBreedsConfig(rawBreeds, fileLabel(BREEDS_FILE));
+  const traits = validateTraitsConfig(rawTraits, fileLabel(TRAITS_FILE));
+  const compat = validateAppearanceCompatibilityConfig(rawCompat, fileLabel(COMPATIBILITY_FILE));
+  const catalog = validateFoodCatalogConfig(rawCatalog, fileLabel(FOOD_CATALOG_FILE));
   const errors: ConfigValidationError[] = [...topLevelErrors];
   for (const r of [breeds, traits, compat, catalog]) if (!r.ok) errors.push(...r.errors);
   if (catalog.ok) errors.push(...checkRequiredFreeItems(catalog.data, fileLabel(FOOD_CATALOG_FILE)));
@@ -199,11 +234,23 @@ export async function loadPresetParentsConfig(options: {
   readonly contentDir: string;
   readonly compatibility?: AppearanceCompatibilityConfig;
 }): Promise<ValidationResult<PresetParentsConfig>> {
-  const contentDir: unknown = (options as { contentDir?: unknown } | null | undefined)?.contentDir;
+  const dirRead = readOption(options, 'contentDir');
+  if (dirRead.threw) return { ok: false, errors: [hostileError('$', dirRead.error, '<options>')] };
+  const contentDir: unknown = dirRead.value;
   if (typeof contentDir !== 'string' || contentDir.trim() === '') return invalidContentDir();
+  const compatRead = readOption(options, 'compatibility');
+  if (compatRead.threw) return { ok: false, errors: [hostileError('$.compatibility', compatRead.error, '<options>')] };
   const raw = await readJsonFile(contentDir, PRESET_PARENTS_FILE);
   if (!raw.ok) return raw;
-  return validatePresetParentsConfig(raw.data, options.compatibility ?? BUILT_IN_DEFAULT_CONFIG.appearanceCompatibility);
+  try {
+    return validatePresetParentsConfig(
+      raw.data,
+      (compatRead.value as AppearanceCompatibilityConfig | undefined) ?? BUILT_IN_DEFAULT_CONFIG.appearanceCompatibility,
+    );
+  } catch (error) {
+    // compatibility 為 hostile／已撤銷 Proxy 時 Fail-Closed（D2 第 6 點）
+    return { ok: false, errors: [hostileError('$.compatibility', error, '<options>')] };
+  }
 }
 
 const FALLBACK_LABEL_PREFIX = 'BUILT_IN_DEFAULT_CONFIG:';
@@ -230,7 +277,14 @@ function validateFallback(includePresetParents: boolean): ValidationResult<Valid
  *   內建預設亦無效時回傳 `{ ok: false, errors }`（含原始錯誤、內建預設錯誤與 `FALLBACK_CONFIG_INVALID`）。
  */
 export async function loadGameConfig(options: LoadGameConfigOptions): Promise<LoadGameConfigResult> {
-  const allowFallback: unknown = (options as { allowFallback?: unknown } | null | undefined)?.allowFallback;
+  const allowFallbackRead = readOption(options, 'allowFallback');
+  const includePresetRead = readOption(options, 'includePresetParents');
+  const contentDirRead = readOption(options, 'contentDir');
+  for (const r of [allowFallbackRead, includePresetRead, contentDirRead]) {
+    // options 為 hostile／已撤銷 Proxy：Fail-Closed，絕不啟用 Fallback（D2 第 6 點）
+    if (r.threw) return { ok: false, errors: [hostileError('$', r.error, '<options>')] };
+  }
+  const allowFallback: unknown = allowFallbackRead.threw ? undefined : allowFallbackRead.value;
   if (allowFallback !== undefined && typeof allowFallback !== 'boolean') {
     return {
       ok: false,
@@ -239,8 +293,7 @@ export async function loadGameConfig(options: LoadGameConfigOptions): Promise<Lo
       ],
     };
   }
-  const includePresetParents: unknown = (options as { includePresetParents?: unknown } | null | undefined)
-    ?.includePresetParents;
+  const includePresetParents: unknown = includePresetRead.threw ? undefined : includePresetRead.value;
   if (includePresetParents !== undefined && typeof includePresetParents !== 'boolean') {
     return {
       ok: false,
@@ -255,7 +308,7 @@ export async function loadGameConfig(options: LoadGameConfigOptions): Promise<Lo
     };
   }
   const withPresets = includePresetParents === true;
-  const contentDir: unknown = (options as { contentDir?: unknown } | null | undefined)?.contentDir;
+  const contentDir: unknown = contentDirRead.threw ? undefined : contentDirRead.value;
   const loaded = await loadFromContent(contentDir, withPresets);
   if (loaded.ok) return { ok: true, config: loaded.data, source: 'content' };
   if (allowFallback !== true) return { ok: false, errors: loaded.errors };

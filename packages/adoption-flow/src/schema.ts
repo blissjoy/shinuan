@@ -309,6 +309,16 @@ function validateMetadata(value: unknown, entryCount: number, issues: SchemaIssu
 
 /** 驗證未知輸入是否為合法 FIXTURE-CORE；不丟例外。 */
 export function parseFixtureCore(input: unknown): FixtureParseResult {
+  // Hostile accessor／Proxy trap 拋錯一律 fail-closed 為 Schema 錯誤，永不外拋（SHINUAN-BUG-QA-P1-01 M7-02）
+  try {
+    return parseFixtureCoreUnsafe(input);
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    return { ok: false, issues: [{ path: '$', message: `fixture could not be safely read: ${detail}` }] };
+  }
+}
+
+function parseFixtureCoreUnsafe(input: unknown): FixtureParseResult {
   const issues: SchemaIssue[] = [];
   if (!isRecord(input)) return { ok: false, issues: [{ path: '$', message: 'fixture must be an object.' }] };
   if (input['schemaVersion'] !== FIXTURE_SCHEMA_VERSION) {

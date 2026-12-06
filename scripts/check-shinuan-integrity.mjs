@@ -13,6 +13,15 @@
 //   (c) Master PRD 標題必為 `Master PRD v2.1.31`，且檔案為 UTF-8 無 BOM。
 //
 // 限制：本腳本為零依賴之字串／正規表示式掃描，非 TypeScript AST 分析；誤判方向設計為「多報」而非漏報。
+//   self／eval／Function 與 x.Date／x['Math'] 等經物件取得內建之寫法亦一律違規（R1 P1）。
+//   Date／Math 僅允許 `new Date(<args>)`、`Date.UTC`、`Math.<非 random 成員>`；其餘裸用（別名、解構、計算式存取、
+//   無參數 new Date()、getHours 等主機時區方法）一律視為違規（SHINUAN-BUG-QA-P1-01 M1-01～M1-03）。
+//   反射入口 getPrototypeOf、setPrototypeOf、getOwnPropertyDescriptor(s)、__proto__、defineProperty 一律違規（含 `.` 前綴成員存取；PO D3）。
+//
+// 威脅模型（PO D3，2026-12-06，作為後續審查判準）：
+//   - 本守門的用途，是防止開發者或 Agent「意外或直接」使用禁用 API 的靜態護欄。
+//   - 它不保證能防住刻意以字串拼接、動態索引或反射組合的程式碼；這類情況由 Code Review 與獨立 QA 把關。
+//   - PO 接受這項剩餘風險。測試期執行期護欄（替換 Date.now／Math.random 為拋錯版本）另開 Issue 處理，不在本檔範圍。
 //
 // 用法：node scripts/check-shinuan-integrity.mjs [repoRoot]
 // 全部通過退出碼 0；任一失敗退出碼 1。
@@ -46,6 +55,22 @@ const FORBIDDEN_TOKEN_RULES = Object.freeze([
   // 全域物件識別字一律禁止（含 globalThis['win' + 'dow']、const g = globalThis; g[key] 等別名繞過；
   // 屬性名 obj.global 不受影響）（N-01；S1-02C R2 NB-01）
   { name: 'globalThis/global', pattern: /(?<![\w$.])(?:globalThis|global)(?![\w$])/ },
+  // 其他全域入口：self（Worker／瀏覽器）、eval 與 Function 建構式（可取回全域物件）一律禁止（R1 P1）
+  { name: 'global-entry:self', pattern: /(?<![\w$.])self(?![\w$])/ },
+  { name: 'global-entry:eval', pattern: /(?<![\w$.])eval(?![\w$])/ },
+  { name: 'global-entry:Function', pattern: /(?<![\w$.])Function(?![\w$])/ },
+  // Reflect 可取回內建物件（Reflect.get(...)）；成員名 x.Reflect 不在此列（R1 修正補強）
+  { name: 'global-entry:Reflect', pattern: /(?<![\w$.])Reflect(?![\w$])/ },
+  // 原型／屬性描述子反射入口（PO D3；ChatGPT R2）：含 Object.getPrototypeOf 等 `.` 前綴成員存取，
+  // 以及 `__proto__`、defineProperty；可組合出取回 Function 建構式與全域物件之路徑。
+  { name: 'reflection:getPrototypeOf', pattern: /(?<![\w$])getPrototypeOf(?![\w$])/ },
+  { name: 'reflection:setPrototypeOf', pattern: /(?<![\w$])setPrototypeOf(?![\w$])/ },
+  { name: 'reflection:getOwnPropertyDescriptor', pattern: /(?<![\w$])getOwnPropertyDescriptor(?![\w$])/ },
+  { name: 'reflection:getOwnPropertyDescriptors', pattern: /(?<![\w$])getOwnPropertyDescriptors(?![\w$])/ },
+  // 前綴限定為 `.`、空白或程式碼分隔符號；緊鄰引號或全形標點之字串文字內 '__proto__'（陣列元素、說明文字）不在此列。
+  // x['__proto__'] 計算式存取由 scanIntrinsicBypasses 攔截。
+  { name: 'reflection:__proto__', pattern: /(?<=^|[.\s{,;=(:[!?&|])__proto__(?![\w$'"`])/ },
+  { name: 'reflection:defineProperty', pattern: /(?<![\w$])defineProperty(?![\w$])/ },
   // 任何動態 import(...)（含非字面值或組合式模組指定），一律視為違規（N-01）
   { name: 'dynamic-import', pattern: /(?<![\w$.])import\s*\(/ },
 ]);
@@ -137,6 +162,76 @@ export function stripComments(source) {
   return out;
 }
 
+// SHINUAN-BUG-QA-P1-01（M1-01～M1-03）：跨行／計算式／別名繞過之補強規則。
+// 因 typescript@7 之公開套件不提供穩定的同步 JS AST API，且本腳本須維持零外部依賴，
+// 此處以「整份（已去註解）原始碼文字」之詞法規則實作，方向仍為「多報」而非漏報。
+const HOST_TIMEZONE_METHOD_PATTERN =
+  /(?<![\w$])(?:get(?:Hours|Minutes|Seconds|Milliseconds|Day|Date|Month|FullYear|Year)|set(?:Hours|Minutes|Seconds|Milliseconds|Date|Month|FullYear|Year)|toLocale(?:Date|Time)?String|toDateString|toTimeString)\s*\(/g;
+
+// 其後的 `[` 屬陣列字面值而非成員存取之關鍵字
+const NON_ACCESS_KEYWORDS = new Set(['of', 'in', 'return', 'typeof', 'void', 'yield', 'await', 'case', 'else', 'do', 'throw', 'new', 'delete', 'instanceof']);
+
+function lineOfIndex(text, index) {
+  let line = 1;
+  for (let i = 0; i < index; i += 1) if (text.charCodeAt(i) === 10) line += 1;
+  return line;
+}
+
+/**
+ * 整份文字層級之補強掃描：計算式存取、Date／Math 別名、主機時區 API、無參數 new Date()。
+ * Date／Math 僅允許 `new Date(<args>)`、`Date.UTC`、`Math.<非 random 的具名成員>`。
+ * @param {string} text 已移除註解之原始碼
+ * @returns {{ line: number, rule: string, text: string }[]}
+ */
+function scanIntrinsicBypasses(text) {
+  const findings = [];
+  const lines = text.split(/\r?\n/);
+  const add = (index, rule) => {
+    const line = lineOfIndex(text, index);
+    findings.push({ line, rule, text: (lines[line - 1] ?? '').trim() });
+  };
+  // 計算式存取：Date[...]、Math?.[...]（M1-01）
+  for (const m of text.matchAll(/(?<![\w$.])(?:Date|Math)\s*(?:\?\.\s*)?\[/g)) add(m.index, 'computed-intrinsic-access');
+  // 經由任意物件取得內建：x.Date、x?.Math、跨行 .Date、x['Date']、x[`Math`]（R1 P1；self／globalThis 等入口另受禁用）
+  for (const m of text.matchAll(/\.\s*(?:Date|Math)(?![\w$])/g)) add(m.index, 'member-intrinsic-access');
+  for (const m of text.matchAll(/\[\s*(['"`])\s*(?:Date|Math)\s*\1\s*\]/g)) add(m.index, 'member-intrinsic-access');
+  // 原型鏈取回 Function 建構式／全域：x.constructor、x?.constructor、跨行 .constructor（R1 修正補強）
+  // class 的 constructor( 宣告前無 `.`，不受影響。
+  for (const m of text.matchAll(/\.\s*constructor(?![\w$])/g)) add(m.index, 'prototype-constructor-access');
+  // 計算式 x['constructor']：僅在識別字、`)`、`]` 之後（排除 of／return 等關鍵字後之陣列字面值）才視為存取
+  for (const m of text.matchAll(/([\w$)\]]+)\s*(?:\?\.\s*)?\[\s*(['"`])constructor\2\s*\]/g)) {
+    if (NON_ACCESS_KEYWORDS.has(m[1])) continue;
+    add(m.index, 'prototype-constructor-access');
+  }
+  // 計算式 x['__proto__']（規則同上，排除關鍵字後之陣列字面值）（PO D3）
+  for (const m of text.matchAll(/([\w$)\]]+)\s*(?:\?\.\s*)?\[\s*(['"`])__proto__\2\s*\]/g)) {
+    if (NON_ACCESS_KEYWORDS.has(m[1])) continue;
+    add(m.index, 'reflection-proto-access');
+  }
+  // 主機時區方法（M1-02）
+  for (const m of text.matchAll(HOST_TIMEZONE_METHOD_PATTERN)) add(m.index, 'host-timezone-api');
+  // 無參數 new Date()／new Date（M1-02）
+  for (const m of text.matchAll(/(?<![\w$.])new\s+Date\s*\(\s*\)/g)) add(m.index, 'new-Date-without-args');
+  for (const m of text.matchAll(/(?<![\w$.])new\s+Date(?![\w$])(?!\s*\()/g)) add(m.index, 'new-Date-without-args');
+  // Date 別名／裸用（M1-03）
+  for (const m of text.matchAll(/(?<![\w$.])Date(?![\w$])/g)) {
+    const before = text.slice(0, m.index);
+    const after = text.slice(m.index + 4);
+    if (/(?<![\w$.])new\s+$/.test(before)) continue; // new Date(...) 形式由上方規則把關
+    if (/^\s*\.\s*UTC(?![\w$])/.test(after)) continue;
+    if (/^[ \t]*\.[ \t]*now(?![\w$])/.test(after)) continue; // 同行 Date.now 已由 Date.now 規則回報
+    add(m.index, 'Date-alias-or-unsafe-use');
+  }
+  // Math 別名／裸用（M1-03）
+  for (const m of text.matchAll(/(?<![\w$.])Math(?![\w$])/g)) {
+    const member = /^\s*\.\s*([A-Za-z_$][\w$]*)/.exec(text.slice(m.index + 4));
+    if (member && member[1] !== 'random') continue;
+    if (/^[ \t]*\.[ \t]*random(?![\w$])/.test(text.slice(m.index + 4))) continue; // 同行 Math.random 已由 Math.random 規則回報
+    add(m.index, 'Math-alias-or-unsafe-use');
+  }
+  return findings;
+}
+
 /**
  * 掃描單一原始碼字串中的禁用 API。
  * @param {string} source
@@ -144,7 +239,8 @@ export function stripComments(source) {
  */
 export function scanSourceForForbiddenApis(source) {
   const findings = [];
-  const lines = stripComments(String(source)).split(/\r?\n/);
+  const stripped = stripComments(String(source));
+  const lines = stripped.split(/\r?\n/);
   lines.forEach((lineText, index) => {
     for (const { name, pattern } of FORBIDDEN_TOKEN_RULES) {
       if (pattern.test(lineText)) {
@@ -162,6 +258,7 @@ export function scanSourceForForbiddenApis(source) {
       }
     }
   });
+  findings.push(...scanIntrinsicBypasses(stripped));
   return findings;
 }
 
@@ -255,7 +352,7 @@ export function checkPrdBytes(bytes) {
     return errors;
   }
   const title = text
-    .replace(/^﻿/, '')
+    .replace(/^\uFEFF/, '')
     .split(/\r?\n/)
     .find((line) => line.trim() !== '');
   const titlePattern = /^#\s.*Master PRD v2\.1\.31(?![0-9.])/;

@@ -48,12 +48,36 @@ export class ErrorCollector {
  * 之後所有驗證讀取與最終回傳皆基於此快照，杜絕 getter／Proxy 依讀取次數改變值。
  */
 export function ownDataSnapshot(c: ErrorCollector, value: unknown, path: string): unknown {
-  return snapshotNode(c, value, path, new Set<object>());
+  return snapshotNode(c, value, path, new Set<object>(), 0);
 }
 
-function snapshotNode(c: ErrorCollector, value: unknown, path: string, ancestors: Set<object>): unknown {
+/**
+ * 快照遞迴深度上限（SHINUAN-BUG-QA-P1-01 M2-02）：超過即以 `MAX_DEPTH_EXCEEDED` fail-closed，
+ * 避免深層巢狀（含未知欄位）造成 `RangeError: Maximum call stack size exceeded`。合法設定深度遠低於此值。
+ */
+export const MAX_SNAPSHOT_DEPTH = 64;
+
+function snapshotNode(
+  c: ErrorCollector,
+  value: unknown,
+  path: string,
+  ancestors: Set<object>,
+  depth: number,
+): unknown {
   if (typeof value !== 'object' || value === null) return value;
-  const isArray = Array.isArray(value);
+  if (depth > MAX_SNAPSHOT_DEPTH) {
+    c.add(path, 'MAX_DEPTH_EXCEEDED', `Nesting deeper than ${MAX_SNAPSHOT_DEPTH} levels is not allowed.`);
+    return undefined;
+  }
+  let isArray: boolean;
+  try {
+    isArray = Array.isArray(value);
+  } catch (error) {
+    // 已撤銷之 Proxy：Array.isArray 會拋 TypeError，一律 fail-closed（M2-01）
+    const detail = error instanceof Error ? error.message : String(error);
+    c.add(path, 'HOSTILE_OBJECT', `Object could not be safely inspected: ${detail}`);
+    return undefined;
+  }
   if (!isArray && !isPlainObject(value)) return value;
   if (ancestors.has(value)) {
     c.add(path, 'CIRCULAR_REFERENCE', 'Circular reference is not allowed.');
@@ -73,7 +97,7 @@ function snapshotNode(c: ErrorCollector, value: unknown, path: string, ancestors
           c.add(childPath, 'ACCESSOR_PROPERTY_NOT_ALLOWED', 'Accessor (getter/setter) properties are not allowed.');
           continue;
         }
-        out[i] = snapshotNode(c, desc.value, childPath, ancestors);
+        out[i] = snapshotNode(c, desc.value, childPath, ancestors, depth + 1);
       }
       return out;
     }
@@ -86,9 +110,14 @@ function snapshotNode(c: ErrorCollector, value: unknown, path: string, ancestors
         c.add(childPath, 'ACCESSOR_PROPERTY_NOT_ALLOWED', 'Accessor (getter/setter) properties are not allowed.');
         continue;
       }
-      out[key] = snapshotNode(c, desc.value, childPath, ancestors);
+      out[key] = snapshotNode(c, desc.value, childPath, ancestors, depth + 1);
     }
     return out;
+  } catch (error) {
+    // Hostile Proxy（ownKeys／getOwnPropertyDescriptor／getPrototypeOf 等 trap 拋錯）一律 fail-closed（M2-01）
+    const detail = error instanceof Error ? error.message : String(error);
+    c.add(path, 'HOSTILE_OBJECT', `Object could not be safely inspected: ${detail}`);
+    return undefined;
   } finally {
     ancestors.delete(value);
   }
@@ -96,16 +125,25 @@ function snapshotNode(c: ErrorCollector, value: unknown, path: string, ancestors
 
 export function describeValue(value: unknown): string {
   if (value === null) return 'null';
-  if (Array.isArray(value)) return 'array';
+  try {
+    if (Array.isArray(value)) return 'array';
+  } catch {
+    return 'object'; // 已撤銷 Proxy：Array.isArray 會拋錯，描述為 object（M2-01）
+  }
   if (typeof value === 'number' && !Number.isFinite(value)) return String(value);
   return typeof value;
 }
 
 /** 僅接受一般物件（原型為 Object.prototype 或 null），排除陣列、類別實例等。 */
 export function isPlainObject(value: unknown): value is Record<string, unknown> {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
-  const proto: unknown = Object.getPrototypeOf(value);
-  return proto === Object.prototype || proto === null;
+  if (typeof value !== 'object' || value === null) return false;
+  try {
+    if (Array.isArray(value)) return false;
+    const proto: unknown = Object.getPrototypeOf(value);
+    return proto === Object.prototype || proto === null;
+  } catch {
+    return false; // Hostile Proxy 之 getPrototypeOf trap 拋錯：視為非一般物件（M2-01）
+  }
 }
 
 /**
@@ -223,11 +261,17 @@ export function forEachArrayElement(
 
 export function expectArray(c: ErrorCollector, value: unknown, path: string): readonly unknown[] | undefined {
   if (value === undefined) return undefined;
-  if (!Array.isArray(value)) {
+  let isArr = false;
+  try {
+    isArr = Array.isArray(value);
+  } catch {
+    isArr = false; // 已撤銷 Proxy（M2-01）
+  }
+  if (!isArr) {
     c.add(path, 'INVALID_TYPE', `Expected array but got ${describeValue(value)}.`);
     return undefined;
   }
-  return value;
+  return value as readonly unknown[];
 }
 
 /** 字串檢查；`nonEmpty` 時去除前後空白後不得為空（回報 `EMPTY_STRING`）。 */
