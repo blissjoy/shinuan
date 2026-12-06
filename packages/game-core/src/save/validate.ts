@@ -31,7 +31,7 @@ import {
   type GameState,
 } from '@shinuan/contracts';
 import { NEED_MAX, NEED_MIN, TIME_ENGINE_CONSTANTS } from '../engine/time/constants';
-import { isValidPetName } from '../engine/pet-name';
+import { isValidPetName, PET_NAME_MAX_LENGTH, PET_NAME_MIN_LENGTH } from '../engine/pet-name';
 import { GameStateValidationError } from './errors';
 
 const { HEALTH_MIN_FLOOR, HEALTH_MAX, RECOVERY_BOOST_MAX_HOURS } = TIME_ENGINE_CONSTANTS;
@@ -350,7 +350,7 @@ function validatePetState(value: unknown, path: string): Obj {
   requireNonEmptyString(pet['id'], `${path}.id`);
   requireString(pet['name'], `${path}.name`);
   if (!isValidPetName(pet['name'])) {
-    fail(`${path}.name`, 'must be a pet name of 1..12 code points without control characters, bidi controls, leading/trailing whitespace or only invisible characters');
+    fail(`${path}.name`, `must be a pet name of ${PET_NAME_MIN_LENGTH}..${PET_NAME_MAX_LENGTH} code points without control characters, bidi controls, leading/trailing whitespace or only invisible characters`);
   }
   if (!has(pet, 'microchipId')) fail(`${path}.microchipId`, 'is required');
   requireNullableString(pet['microchipId'], `${path}.microchipId`);
