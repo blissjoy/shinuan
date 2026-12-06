@@ -381,3 +381,44 @@ describe('serializeGameState／deserializeAndMigrateGameState', () => {
     expect(() => serializeGameState(bad as GameState)).toThrow(GameStateValidationError);
   });
 });
+
+describe('validateGameState：pet.name 名稱規則（SHINUAN-BUG-PETNAME-01 D2／D3）', () => {
+  const VALID_SAVE_NAMES: readonly [string, string][] = [
+    ['中文', '咪咪'],
+    ['12 碼點邊界', '一二三四五六七八九十一二'],
+    ['emoji', '\u{1F431}'],
+    ['首尾零寬字元（非空白，N1）', '\u200B咪\u200B'],
+    ['首零寬字元（N1）', '\u200D咪'],
+    ['尾零寬字元（N1）', '咪\u2060'],
+  ];
+  const INVALID_SAVE_NAMES: readonly [string, string][] = [
+    ['空字串', ''],
+    ['13 碼點', '一二三四五六七八九十一二三'],
+    ['前空白', ' 咪咪'],
+    ['後空白', '咪咪 '],
+    ['C0 NUL', '咪\u0000咪'],
+    ['C0 TAB', '咪\t咪'],
+    ['DEL', '咪\u007F'],
+    ['C1 U+0080', '咪\u0080咪'],
+    ['C1 U+009F', '咪\u009F'],
+    ['bidi RLO', '咪\u202E咪'],
+    ['bidi LRI', '\u2066咪'],
+    ['純空白', '   '],
+    ['純 ZWJ', '\u200D'],
+    ['純 ZWSP／ZWNJ', '\u200B\u200C'],
+  ];
+
+  it.each(VALID_SAVE_NAMES)('合法名稱可載入並原樣保留：%s', (_label, name) => {
+    const state = withPet({ name });
+    expect(validateGameState(state)).toBe(state);
+    expect(validateGameState(state).pet.name).toBe(name);
+  });
+
+  it.each(INVALID_SAVE_NAMES)('不合規名稱被拒絕且路徑為 pet.name：%s', (_label, name) => {
+    expectInvalid(withPet({ name }), 'pet.name');
+  });
+
+  it('非字串名稱仍被拒絕且路徑為 pet.name', () => {
+    expectInvalid(withPet({ name: 123 }), 'pet.name');
+  });
+});
