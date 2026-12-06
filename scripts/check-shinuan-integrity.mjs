@@ -13,6 +13,7 @@
 //   (c) Master PRD 標題必為 `Master PRD v2.1.31`，且檔案為 UTF-8 無 BOM。
 //
 // 限制：本腳本為零依賴之字串／正規表示式掃描，非 TypeScript AST 分析；誤判方向設計為「多報」而非漏報。
+//   self／eval／Function 與 x.Date／x['Math'] 等經物件取得內建之寫法亦一律違規（R1 P1）。
 //   Date／Math 僅允許 `new Date(<args>)`、`Date.UTC`、`Math.<非 random 成員>`；其餘裸用（別名、解構、計算式存取、
 //   無參數 new Date()、getHours 等主機時區方法）一律視為違規（SHINUAN-BUG-QA-P1-01 M1-01～M1-03）。
 //
@@ -48,6 +49,12 @@ const FORBIDDEN_TOKEN_RULES = Object.freeze([
   // 全域物件識別字一律禁止（含 globalThis['win' + 'dow']、const g = globalThis; g[key] 等別名繞過；
   // 屬性名 obj.global 不受影響）（N-01；S1-02C R2 NB-01）
   { name: 'globalThis/global', pattern: /(?<![\w$.])(?:globalThis|global)(?![\w$])/ },
+  // 其他全域入口：self（Worker／瀏覽器）、eval 與 Function 建構式（可取回全域物件）一律禁止（R1 P1）
+  { name: 'global-entry:self', pattern: /(?<![\w$.])self(?![\w$])/ },
+  { name: 'global-entry:eval', pattern: /(?<![\w$.])eval(?![\w$])/ },
+  { name: 'global-entry:Function', pattern: /(?<![\w$.])Function(?![\w$])/ },
+  // Reflect 可取回內建物件（Reflect.get(...)）；成員名 x.Reflect 不在此列（R1 修正補強）
+  { name: 'global-entry:Reflect', pattern: /(?<![\w$.])Reflect(?![\w$])/ },
   // 任何動態 import(...)（含非字面值或組合式模組指定），一律視為違規（N-01）
   { name: 'dynamic-import', pattern: /(?<![\w$.])import\s*\(/ },
 ]);
@@ -145,6 +152,9 @@ export function stripComments(source) {
 const HOST_TIMEZONE_METHOD_PATTERN =
   /(?<![\w$])(?:get(?:Hours|Minutes|Seconds|Milliseconds|Day|Date|Month|FullYear|Year)|set(?:Hours|Minutes|Seconds|Milliseconds|Date|Month|FullYear|Year)|toLocale(?:Date|Time)?String|toDateString|toTimeString)\s*\(/g;
 
+// 其後的 `[` 屬陣列字面值而非成員存取之關鍵字
+const NON_ACCESS_KEYWORDS = new Set(['of', 'in', 'return', 'typeof', 'void', 'yield', 'await', 'case', 'else', 'do', 'throw', 'new', 'delete', 'instanceof']);
+
 function lineOfIndex(text, index) {
   let line = 1;
   for (let i = 0; i < index; i += 1) if (text.charCodeAt(i) === 10) line += 1;
@@ -166,6 +176,17 @@ function scanIntrinsicBypasses(text) {
   };
   // 計算式存取：Date[...]、Math?.[...]（M1-01）
   for (const m of text.matchAll(/(?<![\w$.])(?:Date|Math)\s*(?:\?\.\s*)?\[/g)) add(m.index, 'computed-intrinsic-access');
+  // 經由任意物件取得內建：x.Date、x?.Math、跨行 .Date、x['Date']、x[`Math`]（R1 P1；self／globalThis 等入口另受禁用）
+  for (const m of text.matchAll(/\.\s*(?:Date|Math)(?![\w$])/g)) add(m.index, 'member-intrinsic-access');
+  for (const m of text.matchAll(/\[\s*(['"`])\s*(?:Date|Math)\s*\1\s*\]/g)) add(m.index, 'member-intrinsic-access');
+  // 原型鏈取回 Function 建構式／全域：x.constructor、x?.constructor、跨行 .constructor（R1 修正補強）
+  // class 的 constructor( 宣告前無 `.`，不受影響。
+  for (const m of text.matchAll(/\.\s*constructor(?![\w$])/g)) add(m.index, 'prototype-constructor-access');
+  // 計算式 x['constructor']：僅在識別字、`)`、`]` 之後（排除 of／return 等關鍵字後之陣列字面值）才視為存取
+  for (const m of text.matchAll(/([\w$)\]]+)\s*(?:\?\.\s*)?\[\s*(['"`])constructor\2\s*\]/g)) {
+    if (NON_ACCESS_KEYWORDS.has(m[1])) continue;
+    add(m.index, 'prototype-constructor-access');
+  }
   // 主機時區方法（M1-02）
   for (const m of text.matchAll(HOST_TIMEZONE_METHOD_PATTERN)) add(m.index, 'host-timezone-api');
   // 無參數 new Date()／new Date（M1-02）

@@ -75,6 +75,71 @@ describe('M1-03：別名／解構呼叫禁用內建', () => {
   });
 });
 
+describe('R1 P1：經 self／成員存取取得 Date／Math 與其他全域入口', () => {
+  it.each([
+    ['const clock = self.Date;\nclock.now();', 'member-intrinsic-access'],
+    ['const entropy = self.Math;\nentropy.random();', 'member-intrinsic-access'],
+    ["self.Date['now']();", 'global-entry:self'],
+    ["self.Math['random']();", 'global-entry:self'],
+    ['const c = self?.Date;', 'member-intrinsic-access'],
+    ["const c = self?.['Date'];", 'global-entry:self'],
+    ['const c = (self).Date;', 'member-intrinsic-access'],
+    ['const c = foo\n  .Date;', 'member-intrinsic-access'],
+    ['const m = foo?.\n  Math;', 'member-intrinsic-access'],
+    ["const c = foo['Date'];", 'member-intrinsic-access'],
+    ['const c = foo[`Math`];', 'member-intrinsic-access'],
+    ["const c = foo[ 'Math' ].random();", 'member-intrinsic-access'],
+    ["const g = self['Da' + 'te'];", 'global-entry:self'],
+    ["const g = (0, eval)('Date');", 'global-entry:eval'],
+    ["const g = Function('return this')();", 'global-entry:Function'],
+    ["const g = new Function('return Date')();", 'global-entry:Function'],
+    ['const { Date: D } = self;', 'global-entry:self'],
+    ['const D = this.Date;', 'member-intrinsic-access'],
+  ])('攔截 %s', (source, rule) => {
+    expect(rules(source)).toContain(rule);
+  });
+
+  it('不誤判一般成員存取與以 self 結尾之識別字', () => {
+    expect(scanSourceForForbiddenApis('const a = obj.self; const b = myself + selfish; const c = x.DateRange; const d = y.Mathematics;')).toEqual([]);
+  });
+});
+
+describe('R1 修正補強：原型鏈 constructor 與 Reflect 取回全域', () => {
+  it.each([
+    ["const g = (() => {}).constructor('return this')();", 'prototype-constructor-access'],
+    ["const g = [].constructor.constructor('return this')();", 'prototype-constructor-access'],
+    ["const g = x['constructor']['constructor']('return this')();", 'prototype-constructor-access'],
+    ['const g = x["constructor"]("return this");', 'prototype-constructor-access'],
+    ['const g = x[`constructor`];', 'prototype-constructor-access'],
+    ["const g = f()['constructor'];", 'prototype-constructor-access'],
+    ["const g = a[0]['constructor'];", 'prototype-constructor-access'],
+    ["const g = x?.['constructor'];", 'prototype-constructor-access'],
+    ['const g = x?.constructor;', 'prototype-constructor-access'],
+    ['const g = x\n  .constructor;', 'prototype-constructor-access'],
+    ['const g = x?.\n  constructor;', 'prototype-constructor-access'],
+    ['const g = Reflect.get(Object, "x");', 'global-entry:Reflect'],
+    ['const R = Reflect; R.get(a, "b");', 'global-entry:Reflect'],
+    ['const g = Reflect\n  .get(a, "b");', 'global-entry:Reflect'],
+  ])('攔截 %s', (source, rule) => {
+    expect(rules(source)).toContain(rule);
+  });
+
+  it('不誤判 class constructor 宣告、陣列字面值字串元素、註解與一般成員名', () => {
+    const ok = [
+      'class A { constructor(x: number) { this.x = x; } }',
+      "for (const id of ['constructor', '__proto__', 'toString']) { use(id); }",
+      "const keys = ['constructor'];",
+      "for (const id of ['constructor']) { use(id); }",
+      "function f() { return ['constructor']; }",
+      'const keys = ["constructor", "x"];',
+      '// x.constructor Reflect.get\nexport const a = 1;',
+      'const a = obj.Reflect; const b = MyReflect + Reflected;',
+      "const s = 'constructor';",
+    ].join('\n');
+    expect(scanSourceForForbiddenApis(ok)).toEqual([]);
+  });
+});
+
 describe('runIntegrityCheck：整合探針夾具（game-core 含繞過寫法 → 守門失敗）', () => {
   const dirs: string[] = [];
   afterEach(() => {
@@ -102,10 +167,27 @@ describe('runIntegrityCheck：整合探針夾具（game-core 含繞過寫法 →
     expect(results.every((r) => r.ok)).toBe(true);
   });
 
+  it('不誤判夾具：class constructor 與陣列字面值字串元素 → 通過', () => {
+    const results = runIntegrityCheck(
+      makeFixture("export class A { constructor() {} }\nexport const ids = ['constructor', '__proto__', 'toString'];\nfor (const i of ['constructor']) { void i; }\n"),
+    );
+    expect(results.find((r) => r.check === 'game-core-purity')?.ok).toBe(true);
+  });
+
   it.each([
     ['M1-01', "export const time = Date['now']();\nexport const sample = Math['random']();\n"],
     ['M1-02', 'export const h = new Date().getHours();\nexport const d = new Date().getDay();\nexport const s = new Date().toLocaleString();\n'],
     ['M1-03', 'const clock = Date;\nconst entropy = Math;\nexport const t = clock.now();\nexport const r = entropy.random();\n'],
+    ['R1-P1-alias', "const clock = self.Date;\nexport const t = clock.now();\nconst entropy = self.Math;\nexport const r = entropy.random();\n"],
+    ['R1-P1-computed', "export const t = self.Date['now']();\nexport const r = self.Math['random']();\n"],
+    ['R1-P1-optional', "export const t = self?.Date?.now();\nexport const r = self?.['Math'];\n"],
+    ['R1-P1-multiline-member', 'const g = foo\n  .Date;\nexport const t = g.now();\n'],
+    ['R1-P1-bracket-string', "export const t = foo['Date'].now();\n"],
+    ['R1b-fn-constructor', "export const g = (() => {}).constructor('return this')();\n"],
+    ['R1b-array-constructor', "export const g = [].constructor.constructor('return this')();\n"],
+    ['R1b-computed-constructor', "export const g = x['constructor']['constructor']('return this')();\n"],
+    ['R1b-reflect', "export const g = Reflect.get(Object, 'x');\n"],
+    ['R1-P1-eval-Function',"export const a = (0, eval)('Date');\nexport const b = Function('return this')();\n"],
   ])('%s 探針夾具：game-core-purity 失敗', (_id, source) => {
     const results = runIntegrityCheck(makeFixture(source));
     const purity = results.find((r) => r.check === 'game-core-purity');
