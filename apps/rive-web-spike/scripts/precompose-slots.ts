@@ -6,19 +6,17 @@
  */
 
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { SLOT_NAMES, createCatCompositor } from '@shinuan/cat-compositor';
+import { SPIKE_COMPOSITOR_RESOLUTION, SPIKE_VARIANTS } from '@shinuan/cat-compositor/fixtures';
 import { encodePng, loadCatAssetPoolFromDirectory } from '@shinuan/cat-compositor/node';
 
 const ROOT = resolve(import.meta.dirname, '..', '..', '..');
 const PARTS_DIR = join(ROOT, 'assets', 'cats', 'exotic_flat_face');
 const OUT_ROOT = join(ROOT, 'test-results', '_tmp', 'rive-web-spike', 'slots');
 
-const fixtures = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'fixtures', 'variants.json'), 'utf8')) as {
-  compositorResolution: 512 | 1024;
-  variants: Array<{ id: string; label: string; appearance: Parameters<ReturnType<typeof createCatCompositor>['composeCatParts']>[0]; options: Parameters<ReturnType<typeof createCatCompositor>['composeCatParts']>[1] }>;
-};
+const fixtures = { compositorResolution: SPIKE_COMPOSITOR_RESOLUTION as 512 | 1024, variants: SPIKE_VARIANTS };
 
 const warnings: string[] = [];
 

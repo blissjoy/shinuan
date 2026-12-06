@@ -75,7 +75,7 @@ export const INPUTS: readonly InputSpec[] = [
   { name: 'localMotionIndex', type: 'Number' },
 ];
 
-/** 4 組外觀 id（與 `apps/rive-web-spike/fixtures/variants.json` 相同）。 */
+/** 4 組外觀 id（與 `@shinuan/cat-compositor/fixtures` 的 `SPIKE_VARIANT_IDS` 相同，由 `prepare-assets.ts check-contract` 檢核順序與內容）。 */
 export const VARIANT_IDS = ['cream_tabby', 'tortoiseshell', 'pure_white', 'hetero_blue_gold'] as const;
 
 /** App 在裝置上讀取 `.riv` 與槽位 PNG 的位置（App 專屬外部儲存，`adb push` 可寫入、App 不需權限即可讀）。 */

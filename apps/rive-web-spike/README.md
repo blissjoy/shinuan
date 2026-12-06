@@ -90,7 +90,7 @@ corepack pnpm spike:rive-web:e2e ac1 ac2    # 只跑 AC-1、AC-2（約 2 分鐘�
 
 | 參數 | 說明 |
 | --- | --- |
-| `variant` | `cream_tabby`（奶油虎斑）、`tortoiseshell`（玳瑁）、`pure_white`（純白 `#FAF6F0`）、`hetero_blue_gold`（藍金異色瞳）；輸入參數見 `fixtures/variants.json` |
+| `variant` | `cream_tabby`（奶油虎斑）、`tortoiseshell`（玳瑁）、`pure_white`（純白 `#FAF6F0`）、`hetero_blue_gold`（藍金異色瞳）；輸入參數見 `@shinuan/cat-compositor/fixtures`（`packages/cat-compositor/src/fixtures.ts`） |
 | `mode` | `A`＝Node 預合成 PNG；`B`＝瀏覽器內解碼母片＋`cat-compositor` 合成＋編碼；`RAW`＝注入與 Rive CLI 同源的灰階母片（僅供與 CLI 基準對照） |
 | `res` | 注入圖片解析度 `512`（契約 §2.3 規格值，預設）或 `1024`。**本 `.riv` 以影像原始像素尺寸排版，512 會讓貓縮小一半，須用 `1024` 才與 CLI 基準一致** |
 | `coreAnimIndex`、`isSleeping`、`isHealthCritical`、`tailStateIndex`、`eyelidExprIndex`、`mouthExprIndex`、`lookX`、`lookY`、`turnDir`、`petTilt`、`localMotionIndex` | 載入後寫入的 Input 初值；布林用 `1`／`true`；`blinkTrigger=1` 載入後 fire 一次 |

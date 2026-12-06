@@ -278,7 +278,7 @@ corepack pnpm android-spike:assets push --serial <S21 序號>
 - 產物在 `apps/android-rive-spike/build/spike-c/device/`（已被本 App `.gitignore` 的 `build/` 忽略，不入庫）。
 - `push`：`已推送到 /storage/emulated/0/Android/data/com.shinuan.rivespike/files/spike-c（75 個檔案）`。若顯示「擁有者是 shell」或「不存在」，先執行 `adb -s <序號> shell rm -rf /storage/emulated/0/Android/data/com.shinuan.rivespike`，再啟動一次 App 後重推。
 
-合成與契約比對透過套件名稱匯入 `@shinuan/cat-compositor`、`@shinuan/cat-compositor/node`、`@shinuan/cat-rive-bridge` 的公開匯出。外觀參數唯讀引用 `apps/rive-web-spike/fixtures/variants.json`（同一份資料檔，不複製；搬到共用位置的工作登記於 #130）。
+合成與契約比對透過套件名稱匯入 `@shinuan/cat-compositor`、`@shinuan/cat-compositor/node`、`@shinuan/cat-rive-bridge` 的公開匯出。外觀參數由 `@shinuan/cat-compositor/fixtures` 公開匯出讀取（Web／Android 共用單一來源，#134）；`check-contract` 會檢核 `VARIANT_IDS` 與其順序及內容一致。
 
 ### 5.3 槽位鍵值（uniqueName）對照
 
