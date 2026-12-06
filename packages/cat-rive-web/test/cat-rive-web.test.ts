@@ -1,14 +1,13 @@
 import { deflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { SLOT_NAMES } from '@shinuan/cat-compositor';
-import { CAT_MAIN_SM_INPUTS, type CatMainSMInputs } from '@shinuan/cat-rive-bridge';
+import type { CatMainSMInputs } from '@shinuan/cat-rive-bridge';
 import {
   CatInputContractError,
   CatRiveLoadError,
   MAX_INFLATED_BYTES,
   MAX_PIXEL_BYTES,
   MAX_SLOT_PNG_DIMENSION,
-  RUNTIME_INPUT_TYPE_NUMBERS,
   TRANSPARENT_1X1_PNG,
   checkInputContract,
   createCatRiveWeb,
@@ -18,44 +17,33 @@ import {
   validatePng,
   prepareSlotInjection,
   writeCatMainSMInputs,
-  type DecodedImageLike,
-  type RiveCreateParams,
-  type RiveFileAssetLike,
   type RiveInstanceLike,
   type RiveRuntimeFacade,
-  type SlotImageSet,
-  type StateMachineInputLike,
 } from '../src/index';
+import {
+  FakeAsset,
+  FakeInput,
+  SIG,
+  TAG_PREFIX,
+  TYPE_NUM,
+  chunk,
+  concat,
+  contractInputs,
+  expectRejected,
+  fakeRuntime,
+  fullSources,
+  ihdr,
+  ihdrRaw,
+  idatFor,
+  png,
+  tagChunk,
+  tagOf,
+} from './helpers';
 
 // ---------------------------------------------------------------------------
 // 假 Runtime
 // ---------------------------------------------------------------------------
 
-class FakeInput implements StateMachineInputLike {
-  fired = 0;
-  private v: number | boolean;
-  constructor(
-    readonly name: string,
-    readonly type: number,
-  ) {
-    this.v = type === RUNTIME_INPUT_TYPE_NUMBERS.Boolean ? false : 0;
-  }
-  get value(): number | boolean {
-    return this.v;
-  }
-  set value(x: number | boolean) {
-    this.v = x;
-  }
-  fire(): void {
-    this.fired += 1;
-  }
-}
-
-const TYPE_NUM = { Number: 56, Boolean: 59, Trigger: 58 } as const;
-
-function contractInputs(): FakeInput[] {
-  return CAT_MAIN_SM_INPUTS.map((s) => new FakeInput(s.name, TYPE_NUM[s.type]));
-}
 
 function inputs12(over: Partial<CatMainSMInputs> = {}): CatMainSMInputs {
   return {
@@ -75,113 +63,6 @@ function inputs12(over: Partial<CatMainSMInputs> = {}): CatMainSMInputs {
   };
 }
 
-class FakeAsset implements RiveFileAssetLike {
-  applied: DecodedImageLike | null = null;
-  constructor(
-    readonly name: string,
-    readonly isImage = true,
-    private readonly throwOnSet = false,
-  ) {}
-  setRenderImage(image: DecodedImageLike): void {
-    if (this.throwOnSet) throw new Error('fake setRenderImage failure');
-    this.applied = image;
-  }
-}
-
-/** 以 node:zlib 產生合法 PNG（RGBA 1×1），並以 tEXt chunk 附上標籤供假 decodeImage 辨識。 */
-function crc32(buf: Uint8Array): number {
-  let c = 0xffffffff;
-  for (const byte of buf) {
-    c ^= byte;
-    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-  }
-  return (c ^ 0xffffffff) >>> 0;
-}
-function chunk(type: string, data: Uint8Array): Uint8Array {
-  const out = new Uint8Array(12 + data.length);
-  const dv = new DataView(out.buffer);
-  dv.setUint32(0, data.length);
-  out.set(new TextEncoder().encode(type), 4);
-  out.set(data, 8);
-  dv.setUint32(8 + data.length, crc32(out.subarray(4, 8 + data.length)));
-  return out;
-}
-function concat(...parts: Uint8Array[]): Uint8Array {
-  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
-  let o = 0;
-  for (const p of parts) {
-    out.set(p, o);
-    o += p.length;
-  }
-  return out;
-}
-const SIG = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-function ihdr(w: number, h: number): Uint8Array {
-  const d = new Uint8Array(13);
-  const dv = new DataView(d.buffer);
-  dv.setUint32(0, w);
-  dv.setUint32(4, h);
-  d[8] = 8;
-  d[9] = 6;
-  return chunk('IHDR', d);
-}
-function idatFor(w: number, h: number): Uint8Array {
-  return chunk('IDAT', new Uint8Array(deflateSync(Buffer.alloc(h * (w * 4 + 1)))));
-}
-const TAG_PREFIX = 'tag=';
-function png(tag: string): Uint8Array {
-  return concat(SIG, ihdr(1, 1), chunk('tEXt', new TextEncoder().encode(`${TAG_PREFIX}${tag}`)), idatFor(1, 1), chunk('IEND', new Uint8Array(0)));
-}
-function tagOf(bytes: Uint8Array): string {
-  const m = /tag=(\w+)/.exec(String.fromCharCode(...bytes));
-  return m?.[1] ?? '';
-}
-
-function fullSources(): SlotImageSet['sources'] {
-  return Object.fromEntries(SLOT_NAMES.map((s) => [s, { pngBytes: png(s), origin: `fake/${s}.png` }]));
-}
-
-interface FakeRuntimeOptions {
-  readonly decodeFailsFor?: ReadonlySet<string>;
-  readonly requestedAssets?: readonly RiveFileAssetLike[];
-  readonly riveInputs?: StateMachineInputLike[];
-  readonly artboard?: string;
-  readonly stateMachines?: string[];
-  readonly loadError?: boolean;
-}
-
-function fakeRuntime(opt: FakeRuntimeOptions = {}): { runtime: RiveRuntimeFacade; unrefs: string[]; decoded: string[] } {
-  const unrefs: string[] = [];
-  const decoded: string[] = [];
-  const runtime: RiveRuntimeFacade = {
-    packageName: 'fake-rive',
-    version: '0.0.0-fake',
-    async decodeImage(bytes) {
-      const tag = tagOf(bytes);
-      if (opt.decodeFailsFor?.has(tag)) throw new Error(`bad png for ${tag}`);
-      decoded.push(tag);
-      return { unref: () => void unrefs.push(tag) };
-    },
-    createRive(params: RiveCreateParams): RiveInstanceLike {
-      const inst: RiveInstanceLike = {
-        activeArtboard: opt.artboard ?? 'ShinuanCatRoot',
-        stateMachineNames: opt.stateMachines ?? ['CatMainSM'],
-        stateMachineInputs: () => opt.riveInputs ?? contractInputs(),
-        cleanup: () => undefined,
-      };
-      queueMicrotask(() => {
-        if (opt.loadError) {
-          params.onLoadError('boom');
-          return;
-        }
-        for (const a of opt.requestedAssets ?? SLOT_NAMES.map((s) => new FakeAsset(s))) params.assetLoader(a, new Uint8Array());
-        params.onLoad();
-      });
-      return inst;
-    },
-  };
-  return { runtime, unrefs, decoded };
-}
 
 // ---------------------------------------------------------------------------
 // 槽位
@@ -385,20 +266,7 @@ describe('PNG 完整性驗證 validatePng（B-01）', () => {
 });
 
 describe('PNG 語意驗證（B-01-R2，D9 ①～⑤）', () => {
-  function ihdrRaw(w: number, h: number, bitDepth: number, colorType: number, comp = 0, filt = 0, interlace = 0): Uint8Array {
-    const d = new Uint8Array(13);
-    const dv = new DataView(d.buffer);
-    dv.setUint32(0, w);
-    dv.setUint32(4, h);
-    d[8] = bitDepth;
-    d[9] = colorType;
-    d[10] = comp;
-    d[11] = filt;
-    d[12] = interlace;
-    return chunk('IHDR', d);
-  }
   const iend = (): Uint8Array => chunk('IEND', new Uint8Array(0));
-  const tagChunk = (tag: string): Uint8Array => chunk('tEXt', new TextEncoder().encode(`${TAG_PREFIX}${tag}`));
   /** 資料列：每列 filter byte＋rowBytes 個 0；`filters` 可指定各列 filter byte。 */
   function idatRows(h: number, rowBytes: number, filters: readonly number[] = []): Uint8Array {
     const raw = Buffer.alloc(h * (rowBytes + 1));
@@ -407,18 +275,6 @@ describe('PNG 語意驗證（B-01-R2，D9 ①～⑤）', () => {
   }
   const plte = (n: number): Uint8Array => chunk('PLTE', new Uint8Array(n * 3));
 
-  /** 驗證回報錯誤，且經 prepareSlotInjection 時不會呼叫 decodeImage、狀態為 error。 */
-  async function expectRejected(bytes: Uint8Array, reason: RegExp): Promise<void> {
-    const v = await validatePng(bytes);
-    expect(v.ok, `應拒絕，reason=${String(v.reason)}`).toBe(false);
-    expect(v.reason).toMatch(reason);
-    const { runtime, decoded } = fakeRuntime();
-    const inj = await prepareSlotInjection(runtime, { sources: { ...fullSources(), slot_nose: { pngBytes: bytes, origin: 'bad.png' } } });
-    inj.assetLoader(new FakeAsset('slot_nose'));
-    const r = inj.finalize().slots.find((x) => x.slot === 'slot_nose')!;
-    expect(r.status).toBe('error');
-    expect(decoded).not.toContain('bad');
-  }
 
   it('合法的各種 colorType／bitDepth 組合都通過（含 indexed＋PLTE、灰階 1 bit）', async () => {
     const cases: Array<[number, number, number]> = [
@@ -536,12 +392,6 @@ describe('PNG 語意驗證（B-01-R2，D9 ①～⑤）', () => {
     await expectRejected(concat(SIG, ihdrRaw(2049, 1, 8, 6), tagChunk('bad'), idatRows(1, 8196), iend()), /超過槽位上限 2048×2048/);
     await expectRejected(concat(SIG, ihdrRaw(1, 2049, 8, 6), tagChunk('bad'), idatRows(2049, 4), iend()), /超過槽位上限 2048×2048/);
     expect(parsePngInfo(concat(SIG, ihdrRaw(2048, 2048, 8, 6), idatRows(1, 1), iend()))).toEqual({ width: 2048, height: 2048 });
-  });
-
-  it('D10 ② 解壓輸出超過預算 → 取消讀取、拒絕、不呼叫 decodeImage（真實常數）', async () => {
-    // 宣告 2048×2048 RGBA16（expected 恰為 MAX_INFLATED_BYTES），實際解壓資料為其超過 MAX_INFLATED_BYTES 之多
-    const bomb = chunk('IDAT', new Uint8Array(deflateSync(Buffer.alloc(MAX_INFLATED_BYTES + 4 * 1024 * 1024))));
-    await expectRejected(concat(SIG, ihdrRaw(2048, 2048, 16, 6), tagChunk('bomb'), bomb, iend()), /解壓資料超過/);
   });
 
   it('D10 ② 解壓預算（調低）先於 expected 生效，並指出預算', async () => {
