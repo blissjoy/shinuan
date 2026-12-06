@@ -368,7 +368,7 @@ describe('serializeGameState／deserializeAndMigrateGameState', () => {
   });
 
   it('v1 文字反序列化自動遷移並回報 fromVersion = 1；容忍 UTF-8 BOM', () => {
-    const text = `﻿${JSON.stringify(makeV1Save())}`;
+    const text = `\uFEFF${JSON.stringify(makeV1Save())}`;
     const back = deserializeAndMigrateGameState(text);
     expect(back.fromVersion).toBe(1);
     expect(back.state.schemaVersion).toBe(2);
