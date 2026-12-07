@@ -3,7 +3,7 @@
  *
  * 不呼叫真實 Rive CLI（沿用 #163 規範）：僅測純函式、暫存目錄中的 .riv 檔檢核、專案靜態結構檢查與參數解析。
  */
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -19,6 +19,15 @@ import {
   parseArgs,
   sha256Hex,
 } from '../../scripts/rive-databind-probe.mjs';
+import {
+  MIN_BBOX_CENTER_DISTANCE_PX,
+  MIN_ROI_CHANGED_RATIO,
+  bboxCenterDistance,
+  changedRatioInRoi,
+  judgeViewReady,
+  roiFromBBoxes,
+  scanNativeRive,
+} from '../../apps/android-rive-spike/scripts/databind-probe';
 
 const HEX_A = 'a'.repeat(64);
 const HEX_B = 'b'.repeat(64);
@@ -156,6 +165,70 @@ describe('installRivPair（M-1：先寫暫存檔、檢核通過才 rename；不�
     expect(readFileSync(off).equals(riv('keep'))).toBe(true);
     expect(existsSync(`${off}.tmp`)).toBe(false);
   });
+  it('B-1：第一個 rename 成功、第二個 rename 失敗 → 兩份舊正式檔還原為原始 bytes，無 .tmp／.bak 殘留', () => {
+    const sub = join(dir, 'b1a');
+    mkdirSync(sub);
+    const built = join(sub, 'built.riv');
+    const off = join(sub, 'off.riv');
+    const and = join(sub, 'and.riv');
+    writeFileSync(built, riv('new'));
+    writeFileSync(off, riv('old-official'));
+    writeFileSync(and, riv('old-android'));
+    let calls = 0;
+    const failSecond = ((from: string, to: string) => {
+      calls++;
+      if (calls === 2) throw new Error('模擬第二個 rename 失敗（檔案鎖定）');
+      renameSync(from, to);
+    }) as typeof renameSync;
+    const r = installRivPair(built, off, and, { renameSync: failSecond });
+    expect(r.ok).toBe(false);
+    expect(r.reason).toContain('模擬第二個 rename 失敗');
+    expect(r.reason).toContain('已還原');
+    expect(calls).toBeGreaterThanOrEqual(2);
+    expect(readFileSync(off).equals(riv('old-official'))).toBe(true);
+    expect(readFileSync(and).equals(riv('old-android'))).toBe(true);
+    expect(readdirSync(sub).sort()).toEqual(['and.riv', 'built.riv', 'off.riv']);
+  });
+  it('B-1：最終 pair 驗證失敗 → 兩份舊正式檔還原為原始 bytes，無 .tmp／.bak 殘留', () => {
+    const sub = join(dir, 'b1b');
+    mkdirSync(sub);
+    const built = join(sub, 'built.riv');
+    const off = join(sub, 'off.riv');
+    const and = join(sub, 'and.riv');
+    writeFileSync(built, riv('new'));
+    writeFileSync(off, riv('old-official'));
+    writeFileSync(and, riv('old-android'));
+    let calls = 0;
+    const failFinal = ((a: string, b: string) => {
+      calls++;
+      return calls === 1 ? checkRivPair(a, b) : { ok: false, reason: '模擬最終 pair 驗證失敗', official: inspectRivFile(a), android: inspectRivFile(b) };
+    }) as typeof checkRivPair;
+    const r = installRivPair(built, off, and, { checkRivPair: failFinal });
+    expect(r.ok).toBe(false);
+    expect(r.reason).toContain('模擬最終 pair 驗證失敗');
+    expect(readFileSync(off).equals(riv('old-official'))).toBe(true);
+    expect(readFileSync(and).equals(riv('old-android'))).toBe(true);
+    expect(readdirSync(sub).sort()).toEqual(['and.riv', 'built.riv', 'off.riv']);
+  });
+  it('B-1：第二個目標原本不存在且 rename 失敗 → 還原後該目標仍不存在、第一個目標為原始 bytes', () => {
+    const sub = join(dir, 'b1c');
+    mkdirSync(sub);
+    const built = join(sub, 'built.riv');
+    const off = join(sub, 'off.riv');
+    const and = join(sub, 'and.riv');
+    writeFileSync(built, riv('new'));
+    writeFileSync(off, riv('old-official'));
+    let calls = 0;
+    const failSecond = ((from: string, to: string) => {
+      calls++;
+      if (calls === 2) throw new Error('boom');
+      renameSync(from, to);
+    }) as typeof renameSync;
+    expect(installRivPair(built, off, and, { renameSync: failSecond }).ok).toBe(false);
+    expect(readFileSync(off).equals(riv('old-official'))).toBe(true);
+    expect(existsSync(and)).toBe(false);
+    expect(readdirSync(sub).sort()).toEqual(['built.riv', 'off.riv']);
+  });
 });
 
 describe('parseArgs', () => {
@@ -189,5 +262,68 @@ describe('專案靜態結構（純讀檔）', () => {
   it('路徑常數指向白名單位置', () => {
     expect(PROBE_OFFICIAL_RIV.replaceAll('\\', '/')).toMatch(/\/assets\/rive\/databind_probe\.riv$/);
     expect(PROBE_ANDROID_RIV.replaceAll('\\', '/')).toMatch(/\/apps\/android-rive-spike\/android\/app\/src\/main\/res\/raw\/databind_probe\.riv$/);
+  });
+});
+
+describe('judgeViewReady（B-2，fail-closed；不呼叫 adb）', () => {
+  it('ok === true → 通過', () => {
+    expect(judgeViewReady({ event: 'VIEW_READY', data: { ok: true } }).ok).toBe(true);
+  });
+  it('ok === false → 失敗並帶出完整 payload', () => {
+    const r = judgeViewReady({ event: 'VIEW_READY', data: { ok: false, extra: 7 } });
+    expect(r.ok).toBe(false);
+    expect(r.reason).toContain('"ok":false');
+    expect(r.reason).toContain('"extra":7');
+  });
+  it('缺 ok 欄位（或非布林 true，如字串 "true"）→ 失敗', () => {
+    expect(judgeViewReady({ event: 'VIEW_READY', data: {} }).ok).toBe(false);
+    expect(judgeViewReady({ event: 'VIEW_READY', data: { ok: 'true' } }).ok).toBe(false);
+  });
+  it('無事件或非 VIEW_READY（VIEW_READY_ERROR）→ 失敗', () => {
+    expect(judgeViewReady(null).ok).toBe(false);
+    const r = judgeViewReady({ event: 'VIEW_READY_ERROR', data: { ok: true } });
+    expect(r.ok).toBe(false);
+    expect(r.reason).toContain('VIEW_READY_ERROR');
+  });
+});
+
+describe('scanNativeRive（NB-2）', () => {
+  const l = (lv: string, tag: string, msg: string) => `12-07 17:00:00.123  1234  5678 ${lv} ${tag.padEnd(8)}: ${msg}`;
+  it('tag Rive 的 E／F 計為錯誤，W 只計警告，其他 tag 與等級忽略', () => {
+    const r = scanNativeRive([
+      l('E', 'Rive', 'bad thing'),
+      l('F', 'Rive', 'fatal thing'),
+      l('W', 'Rive', 'rive: no interlock mode supports this frame'),
+      l('I', 'Rive', 'info'),
+      l('E', 'OtherTag', 'not rive'),
+      'garbage line',
+    ]);
+    expect(r.errors).toHaveLength(2);
+    expect(r.warnings).toHaveLength(1);
+  });
+});
+
+describe('NB-1 ROI 與色塊判定純函式', () => {
+  const mk = (w: number, h: number, fill: (x: number, y: number) => [number, number, number]) => {
+    const data = new Uint8Array(w * h * 4);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) data.set([...fill(x, y), 255], (y * w + x) * 4);
+    return { width: w, height: h, data };
+  };
+  it('roiFromBBoxes：聯集外擴並裁切於影像範圍；全 null → null', () => {
+    expect(roiFromBBoxes([[10, 10, 20, 20], [30, 5, 40, 25], null], 5, 100, 100)).toEqual([5, 0, 45, 30]);
+    expect(roiFromBBoxes([[2, 2, 99, 99]], 5, 100, 100)).toEqual([0, 0, 99, 99]);
+    expect(roiFromBBoxes([null], 5, 100, 100)).toBeNull();
+  });
+  it('changedRatioInRoi：僅計 ROI 內；ROI 外的差異不影響', () => {
+    const a = mk(10, 10, () => [0, 0, 0]);
+    const b = mk(10, 10, (x, y) => (x >= 5 && y >= 5 ? [200, 0, 0] : [0, 0, 0]));
+    expect(changedRatioInRoi(a, b, [0, 0, 4, 4])).toBe(0);
+    expect(changedRatioInRoi(a, b, [5, 5, 9, 9])).toBe(1);
+    expect(changedRatioInRoi(a, b, [0, 0, 9, 9])).toBe(0.25);
+  });
+  it('bboxCenterDistance 與門檻常數（門檻低於 android-r2 實測最低值 0.2626／131px）', () => {
+    expect(bboxCenterDistance([0, 0, 10, 10], [30, 40, 40, 50])).toBe(50);
+    expect(MIN_ROI_CHANGED_RATIO).toBeLessThan(0.2626);
+    expect(MIN_BBOX_CENTER_DISTANCE_PX).toBeLessThan(131);
   });
 });

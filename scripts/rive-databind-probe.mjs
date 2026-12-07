@@ -90,36 +90,73 @@ export function checkRivPair(officialFile = PROBE_OFFICIAL_RIV, androidFile = PR
 }
 
 /**
- * 先寫暫存檔並檢核（有效、與建置產物 SHA-256 一致、兩份一致），通過後才 rename 覆蓋正式檔；
- * 任一步失敗皆清除暫存檔且不動既有正式檔（M-1）。
+ * 雙檔交易式安裝（M-1、ChatGPT R1 B-1）：先寫暫存檔並檢核（有效、與建置產物 SHA-256 一致、兩份一致），
+ * 並備份既有的兩個目標；依序 rename 覆蓋；任一步 rename 失敗或最終 pair 驗證失敗，
+ * 皆由備份還原兩個目標（並以 SHA-256 驗證還原結果），最後清除暫存與備份檔。
+ * 原本不存在的目標於回復時刪除。還原本身失敗時保留備份檔（`.bak`）並於 reason 說明。
  * @param {string} builtFile
  * @param {string} officialFile
  * @param {string} androidFile
+ * @param {{ renameSync?: typeof renameSync, checkRivPair?: typeof checkRivPair }} [deps] 測試用故障注入
  * @returns {{ ok: boolean, reason: string, pair: ReturnType<typeof checkRivPair> | null }}
  */
-export function installRivPair(builtFile, officialFile, androidFile) {
+export function installRivPair(builtFile, officialFile, androidFile, deps = {}) {
+  const rename = deps.renameSync ?? renameSync;
+  const check = deps.checkRivPair ?? checkRivPair;
   const built = inspectRivFile(builtFile);
   if (!built.ok) return { ok: false, reason: `建置產物 ${builtFile} 無效或不存在`, pair: null };
-  const tmpOfficial = `${officialFile}.tmp`;
-  const tmpAndroid = `${androidFile}.tmp`;
+  const targets = [officialFile, androidFile];
+  const tmps = targets.map((t) => `${t}.tmp`);
+  const baks = targets.map((t) => `${t}.bak`);
+  /** @type {Array<string | null>} 既有目標之原始 SHA-256（不存在為 null） */
+  const originals = targets.map((t) => (existsSync(t) ? sha256Hex(readFileSync(t)) : null));
+  let keepBackups = false;
+  /** 由備份還原兩個目標並驗證；回傳是否成功。 */
+  const rollback = () => {
+    let restored = true;
+    targets.forEach((t, i) => {
+      try {
+        if (originals[i] === null) rmSync(t, { force: true });
+        else {
+          copyFileSync(baks[i], tmps[i]);
+          rename(tmps[i], t);
+          if (sha256Hex(readFileSync(t)) !== originals[i]) restored = false;
+        }
+      } catch {
+        restored = false;
+      }
+    });
+    if (!restored) keepBackups = true;
+    return restored;
+  };
   try {
     mkdirSync(dirname(officialFile), { recursive: true });
     mkdirSync(dirname(androidFile), { recursive: true });
-    copyFileSync(builtFile, tmpOfficial);
-    copyFileSync(builtFile, tmpAndroid);
-    const tmpPair = checkRivPair(tmpOfficial, tmpAndroid);
+    for (const t of tmps) copyFileSync(builtFile, t);
+    const tmpPair = check(tmps[0], tmps[1]);
     if (!tmpPair.ok || tmpPair.official.sha256 !== built.sha256) {
       return { ok: false, reason: tmpPair.ok ? `暫存檔 SHA-256 與建置產物不符（${tmpPair.official.sha256} ≠ ${built.sha256}）` : tmpPair.reason, pair: null };
     }
-    renameSync(tmpOfficial, officialFile);
-    renameSync(tmpAndroid, androidFile);
-    const pair = checkRivPair(officialFile, androidFile);
-    return { ok: pair.ok && pair.official.sha256 === built.sha256, reason: pair.reason, pair };
+    targets.forEach((t, i) => {
+      if (originals[i] !== null) copyFileSync(t, baks[i]);
+    });
+    let failure = '';
+    try {
+      rename(tmps[0], officialFile);
+      rename(tmps[1], androidFile);
+      const pair = check(officialFile, androidFile);
+      if (pair.ok && pair.official.sha256 === built.sha256) return { ok: true, reason: pair.reason, pair };
+      failure = `安裝後 pair 驗證失敗：${pair.reason}`;
+    } catch (e) {
+      failure = `安裝失敗：${/** @type {Error} */ (e).message}`;
+    }
+    const restored = rollback();
+    return { ok: false, reason: `${failure}（${restored ? '已還原兩份既有正式檔並驗證 SHA-256' : '還原未完全成功，備份檔 .bak 已保留，請人工檢查'}）`, pair: null };
   } catch (e) {
     return { ok: false, reason: `安裝失敗：${/** @type {Error} */ (e).message}`, pair: null };
   } finally {
-    rmSync(tmpOfficial, { force: true });
-    rmSync(tmpAndroid, { force: true });
+    for (const f of tmps) rmSync(f, { force: true });
+    if (!keepBackups) for (const f of baks) rmSync(f, { force: true });
   }
 }
 
