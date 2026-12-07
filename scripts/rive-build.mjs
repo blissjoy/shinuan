@@ -14,6 +14,7 @@
 // 建置產物、referenced sidecar PNG 與日誌一律落於 test-results/_tmp/rive-build/（既有 .gitignore 已忽略），
 // 僅正式 .riv 由 build 指令複製至 assets/rive/shinuan_cat_core.riv。
 // Windows PATH 命中 rive.cmd／rive.bat 時改由 %ComSpec% /d /s /c 啟動（安全引用參數）；CLI 無法啟動回報可讀訊息並以退出碼 2 結束。
+// verify 判定為 fail-closed：退出碼須為 0，且輸出須含至少一筆 `verified (... N errors, M warnings)` 摘要，每一筆皆為 0／0；無摘要或任一筆非 0（含多筆不一致）即未通過。
 // 全部通過退出碼 0；驗證失敗 1；參數或環境錯誤（含 CLI 無法啟動）2。
 
 import { spawnSync } from 'node:child_process';
@@ -128,13 +129,33 @@ export function runRive(cli, args) {
 }
 
 /**
- * 解析 `rive --verify` 輸出之 `N errors, M warnings` 統計。
+ * 解析 `rive --verify` 輸出中「全部」`verified (... N errors, M warnings)` 摘要（依出現順序）。
+ * 無任何摘要時回傳空陣列。
  * @param {string} text
- * @returns {{ errors: number, warnings: number } | null}
+ * @returns {{ errors: number, warnings: number }[]}
  */
 export function parseVerifySummary(text) {
-  const m = /verified \([^)]*?(\d+) errors?, (\d+) warnings?\)/.exec(text);
-  return m ? { errors: Number(m[1]), warnings: Number(m[2]) } : null;
+  const re = /verified \([^)]*?(\d+) errors?, (\d+) warnings?\)/g;
+  return [...text.matchAll(re)].map((m) => ({ errors: Number(m[1]), warnings: Number(m[2]) }));
+}
+
+/**
+ * 判定 verify 結果（fail-closed）：退出碼須為 0，且至少一筆摘要、每一筆皆為 0 errors、0 warnings。
+ * 無摘要、任一筆非 0（含多筆不一致）一律未通過，並回傳可讀原因。
+ * @param {number | null} status
+ * @param {{ errors: number, warnings: number }[]} summaries
+ * @returns {{ ok: boolean, reason: string }}
+ */
+export function judgeVerify(status, summaries) {
+  if (status !== 0) return { ok: false, reason: `CLI 退出碼 ${status}（非 0）` };
+  if (summaries.length === 0) return { ok: false, reason: '輸出中沒有任何 verified (... errors, ... warnings) 摘要' };
+  const bad = summaries.map((s, i) => ({ s, i })).filter(({ s }) => s.errors !== 0 || s.warnings !== 0);
+  if (bad.length > 0) {
+    const detail = bad.map(({ s, i }) => `第 ${i + 1}/${summaries.length} 筆為 ${s.errors} errors、${s.warnings} warnings`).join('；');
+    const mixed = bad.length < summaries.length ? '（多筆摘要不一致）' : '';
+    return { ok: false, reason: `${detail}${mixed}` };
+  }
+  return { ok: true, reason: `${summaries.length} 筆摘要皆為 0 errors、0 warnings` };
 }
 
 /**
@@ -144,7 +165,7 @@ export function parseVerifySummary(text) {
 export function riveVerify(cli) {
   const r = runRive(cli, [RML_PROJECT_DIR, '--verify']);
   const text = `${r.stdout}\n${r.stderr}`;
-  return { ...r, text, summary: parseVerifySummary(text) };
+  return { ...r, text, summaries: parseVerifySummary(text) };
 }
 
 /**
@@ -213,10 +234,11 @@ function checkProject(cli) {
   let ok = true;
   const v = riveVerify(cli);
   process.stdout.write(`${v.text.trim()}\n`);
-  if (v.status !== 0 || !v.summary || v.summary.errors !== 0 || v.summary.warnings !== 0) {
-    console.error(`✗ rive --verify 未通過（exit ${v.status}，summary ${JSON.stringify(v.summary)}）`);
+  const verdict = judgeVerify(v.status, v.summaries);
+  if (!verdict.ok) {
+    console.error(`✗ rive --verify 未通過：${verdict.reason}`);
     ok = false;
-  } else console.log('✓ rive --verify：0 errors、0 warnings');
+  } else console.log(`✓ rive --verify：${verdict.reason}`);
 
   const ins = riveInspect(cli);
   if (ins.status !== 0 || !ins.json) {
