@@ -17,9 +17,12 @@ export const DEVICE_STAGE_DIR = join(BUILD_DIR, 'device');
 export const PACKAGE = 'com.shinuan.rivespike';
 export const ACTIVITY = `${PACKAGE}/.MainActivity`;
 
-export function argValue(name: string): string | undefined {
-  const i = process.argv.indexOf(`--${name}`);
-  return i >= 0 ? process.argv[i + 1] : undefined;
+export function argValue(name: string, argv: readonly string[] = process.argv): string | undefined {
+  const i = argv.indexOf(`--${name}`);
+  if (i < 0) return undefined;
+  const v = argv[i + 1];
+  if (v === undefined || v.startsWith('--')) throw new Error(`--${name} 缺少值`);
+  return v;
 }
 
 export function adbPath(): string {
@@ -96,6 +99,32 @@ export interface SpikeEvent {
 }
 
 /**
+ * 解析單行 Logcat；不含 LOG_PREFIX 回傳 null。
+ * payload 非「非 null、非陣列的一般物件」（含非法 JSON）時，data 一律為 `{ unparsed: <原始字串> }`。
+ */
+export function parseSpikeLogLine(line: string): SpikeEvent | null {
+  const k = line.indexOf(LOG_PREFIX);
+  if (k < 0) return null;
+  const rest = line.slice(k + LOG_PREFIX.length + 1);
+  const sp = rest.indexOf(' ');
+  const event = sp < 0 ? rest : rest.slice(0, sp);
+  let data: Record<string, unknown> = {};
+  if (sp >= 0) {
+    const payload = rest.slice(sp + 1);
+    try {
+      const parsed: unknown = JSON.parse(payload);
+      data =
+        typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
+          ? (parsed as Record<string, unknown>)
+          : { unparsed: payload };
+    } catch {
+      data = { unparsed: payload };
+    }
+  }
+  return { event, data, line };
+}
+
+/**
  * 持續讀取 Logcat（只取 ReactNativeJS 與 Rive 相關 tag），解析 `[ShinuanSpikeC] <事件> <JSON>`。
  * 另保留全部原始行，供負向測試（例如 AssetLoader 的註冊／失敗紀錄）判讀。
  */
@@ -122,18 +151,8 @@ export class LogcatWatcher {
 
   private onLine(line: string): void {
     this.raw.push(line);
-    const k = line.indexOf(LOG_PREFIX);
-    if (k < 0) return;
-    const rest = line.slice(k + LOG_PREFIX.length + 1);
-    const sp = rest.indexOf(' ');
-    const event = sp < 0 ? rest : rest.slice(0, sp);
-    let data: Record<string, unknown> = {};
-    try {
-      data = sp < 0 ? {} : (JSON.parse(rest.slice(sp + 1)) as Record<string, unknown>);
-    } catch {
-      data = { unparsed: rest.slice(sp + 1) };
-    }
-    this.events.push({ event, data, line });
+    const ev = parseSpikeLogLine(line);
+    if (ev) this.events.push(ev);
   }
 
   /** 等待第一個符合條件的事件（從 `fromIndex` 起算）。 */
