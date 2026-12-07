@@ -353,7 +353,9 @@ describe('PNG 語意驗證（B-01-R2，D9 ①～⑤）', () => {
     g.DecompressionStream = undefined;
     try {
       const v = await validatePng(png('nods'));
-      expect(v).toMatchObject({ ok: true, inflateChecked: false });
+      // R4-2（PO D3）：低階 validatePng 缺少 DecompressionStream 改回 ok:false（原斷言為 ok:true）
+      expect(v).toMatchObject({ ok: false, inflateChecked: false, width: 1, height: 1 });
+      expect(v.reason).toMatch(/缺少 DecompressionStream/);
       const { runtime, decoded } = fakeRuntime();
       const inj = await prepareSlotInjection(runtime, { sources: { ...fullSources(), slot_nose: { pngBytes: png('nods'), origin: 'good.png' } } });
       const a = new FakeAsset('slot_nose');

@@ -34,13 +34,39 @@ export interface InputContractReport {
   readonly entries: readonly InputContractEntry[];
   /** Runtime 有、但契約沒有的 Input 名稱。 */
   readonly extraRuntimeInputs: readonly { readonly name: string; readonly runtimeType: RuntimeInputTypeName }[];
+  /** Runtime 清單中出現 2 次以上的 Input 名稱（不論是否為契約名稱）；每個名稱只列一次，依首次出現順序。任何重複皆令 `ok` 為 `false`。 */
+  readonly duplicateRuntimeInputs: readonly string[];
+}
+
+/** 統計名稱出現次數與重複名稱（依首次出現順序）。 */
+function indexRuntimeInputs(runtimeInputs: readonly StateMachineInputLike[]): {
+  readonly counts: ReadonlyMap<string, number>;
+  readonly first: ReadonlyMap<string, StateMachineInputLike>;
+  readonly duplicates: readonly string[];
+} {
+  const counts = new Map<string, number>();
+  const first = new Map<string, StateMachineInputLike>();
+  for (const i of runtimeInputs) {
+    counts.set(i.name, (counts.get(i.name) ?? 0) + 1);
+    if (!first.has(i.name)) first.set(i.name, i);
+  }
+  const duplicates = [...counts.entries()].filter(([, n]) => n > 1).map(([name]) => name);
+  return { counts, first, duplicates };
+}
+
+function duplicateReason(name: string, count: number): string {
+  return `Runtime 有 ${count} 個同名 Input「${name}」（名稱重複），無法判定對應項目`;
 }
 
 /** 比對 Runtime 實際讀到的 Input 清單與契約 12 Inputs（名稱與型別）。 */
 export function checkInputContract(runtimeInputs: readonly StateMachineInputLike[]): InputContractReport {
-  const byName = new Map(runtimeInputs.map((i) => [i.name, i] as const));
+  const { counts, first: byName, duplicates } = indexRuntimeInputs(runtimeInputs);
   const entries: InputContractEntry[] = CAT_MAIN_SM_INPUTS.map((spec) => {
     const r = byName.get(spec.name);
+    const dupCount = counts.get(spec.name) ?? 0;
+    if (dupCount > 1) {
+      return { name: spec.name, contractType: spec.type, runtimeType: null, ok: false, reason: duplicateReason(spec.name, dupCount) };
+    }
     if (!r) {
       return { name: spec.name, contractType: spec.type, runtimeType: null, ok: false, reason: 'Runtime 找不到此名稱的 Input' };
     }
@@ -60,7 +86,7 @@ export function checkInputContract(runtimeInputs: readonly StateMachineInputLike
   const extra = runtimeInputs
     .filter((i) => !contractNames.has(i.name))
     .map((i) => ({ name: i.name, runtimeType: runtimeInputTypeName(i.type) }));
-  return { ok: entries.every((e) => e.ok) && extra.length === 0, entries, extraRuntimeInputs: extra };
+  return { ok: entries.every((e) => e.ok) && extra.length === 0 && duplicates.length === 0, entries, extraRuntimeInputs: extra, duplicateRuntimeInputs: duplicates };
 }
 
 export type InputWriteStatus = 'written' | 'fired' | 'error';
@@ -99,7 +125,7 @@ export interface WriteInputsOptions {
 
 /**
  * 依名稱寫入 12 個 Input。
- * - 名稱不存在或型別不符：該項記為 `error`，不寫入、不略過回報。
+ * - 名稱不存在、型別不符或名稱在 Runtime 中重複：該項記為 `error`，不寫入、不略過回報。
  * - Number／Boolean 讀回值與寫入值不一致亦記為 `error`。
  * - Trigger：`requested === true` 時 `fire()`；`false` 時不動作（`status: 'written'`）。
  */
@@ -108,7 +134,7 @@ export function writeCatMainSMInputs(
   values: CatMainSMInputs,
   options: WriteInputsOptions = {},
 ): InputWriteResult {
-  const byName = new Map(runtimeInputs.map((i) => [i.name, i] as const));
+  const { counts, first: byName } = indexRuntimeInputs(runtimeInputs);
   const entries: InputWriteEntry[] = [];
 
   for (const spec of CAT_MAIN_SM_INPUTS) {
@@ -126,6 +152,12 @@ export function writeCatMainSMInputs(
       });
     };
 
+    const dupCount = counts.get(spec.name) ?? 0;
+    if (dupCount > 1) {
+      // 名稱重複：無法判定對應項目，不寫入任何一支同名 Input
+      fail(null, duplicateReason(spec.name, dupCount));
+      continue;
+    }
     if (!r) {
       fail(null, 'Runtime 找不到此名稱的 Input');
       continue;

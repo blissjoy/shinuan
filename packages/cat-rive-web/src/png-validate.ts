@@ -1,9 +1,14 @@
 /**
- * PNG 完整性驗證（純 TypeScript，無平台依賴；zlib 解壓使用標準 `DecompressionStream`，不可用時略過該步並於結果註記）。
+ * PNG 完整性驗證（純 TypeScript，無平台依賴；zlib 解壓使用標準 `DecompressionStream`）。
+ * 環境沒有 `DecompressionStream` 時，`validatePng()` 回傳 `ok: false`、`inflateChecked: false`（reason 註明缺少
+ * `DecompressionStream`、無法完整驗證；width／height 仍為結構解析所得）；只需結構檢查者請改用 {@link parsePngInfo}。
  *
  * Runtime 的 `decodeImage()` 對無效位元組不一定會拒絕（2.52.0 實測），因此在送交 Runtime 前驗證：
+ * 0. 輸入總位元組數不得超過 {@link MAX_PNG_INPUT_BYTES}（36 MiB），於走訪 chunk 與計算 CRC 之前即檢查；
+ *    chunk 總數（含 IHDR、IEND）不得超過 {@link MAX_PNG_CHUNKS}（8192），超過即停止走訪並回報錯誤；
  * 1. 簽章；
- * 2. 逐 chunk 走訪：長度不得超出資料、chunk 型別為 ASCII 字母、每個 chunk 的 CRC-32 必須吻合；
+ * 2. 逐 chunk 走訪：長度不得超出資料、chunk 型別為 ASCII 字母且**第 3 個位元組必為大寫**（reserved bit＝0）、
+ *    每個 chunk 的 CRC-32 必須吻合；
  * 3. 第一個 chunk 必為長度 13 的 IHDR，寬高非 0；bitDepth 與 colorType 須為合法組合；
  *    compression method、filter method 必為 0；**interlace method 必為 0**（Adam7 交錯圖一律拒絕，
  *    因 compositor 不會產生交錯圖；非 0／1 的值視為不合法）；
@@ -37,6 +42,11 @@ export const MAX_PIXEL_BYTES = 8;
  * （高 × (最大列位元組數 + 1 個 filter byte)，以最大尺寸與最大像素位元組數推算）。
  */
 export const MAX_INFLATED_BYTES = MAX_SLOT_PNG_DIMENSION * (MAX_SLOT_PNG_DIMENSION * MAX_PIXEL_BYTES + 1);
+
+/** 輸入 PNG 總位元組數上限（PO D2）：36 MiB ＝ 37,748,736；超過即於走訪 chunk 與計算 CRC 之前回報錯誤。 */
+export const MAX_PNG_INPUT_BYTES = 37_748_736;
+/** 單一 PNG 的 chunk 總數上限（PO D2，含 IHDR、IEND）；超過即停止走訪並回報錯誤。 */
+export const MAX_PNG_CHUNKS = 8192;
 
 /** 安全整數乘法：結果不是安全整數（或輸入不合法）時回傳 `null`。 */
 export function safeMul(a: number, b: number): number | null {
@@ -100,6 +110,9 @@ function isAsciiLetter(b: number): boolean {
 
 /** 結構與 CRC 驗證（同步）；通過時回傳 IDAT 串接資料供後續解壓。 */
 function checkStructure(bytes: Uint8Array): { error: PngValidation } | Structure {
+  if (bytes.length > MAX_PNG_INPUT_BYTES) {
+    return { error: fail(`輸入大小 ${bytes.length} 位元組超過上限 ${MAX_PNG_INPUT_BYTES}（MAX_PNG_INPUT_BYTES）`) };
+  }
   if (bytes.length < 8 + 25 + 12) return { error: fail(`資料過短（${bytes.length} 位元組）`) };
   for (let i = 0; i < 8; i++) if (bytes[i] !== SIGNATURE[i]) return { error: fail('PNG 簽章不符') };
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -119,6 +132,7 @@ function checkStructure(bytes: Uint8Array): { error: PngValidation } | Structure
 
   while (pos < bytes.length) {
     if (sawIend) return { error: fail('IEND 之後仍有多餘資料', width, height) };
+    if (index >= MAX_PNG_CHUNKS) return { error: fail(`chunk 數超過上限 ${MAX_PNG_CHUNKS}（MAX_PNG_CHUNKS），已停止走訪`, width, height) };
     if (pos + 12 > bytes.length) return { error: fail(`chunk #${index} 被截斷（缺少長度／型別／CRC）`, width, height) };
     const len = dv.getUint32(pos);
     const typeStart = pos + 4;
@@ -127,6 +141,9 @@ function checkStructure(bytes: Uint8Array): { error: PngValidation } | Structure
     if (dataEnd + 4 > bytes.length) return { error: fail(`chunk #${index} 的資料長度 ${len} 超出檔案（截斷）`, width, height) };
     for (let k = 0; k < 4; k++) {
       if (!isAsciiLetter(bytes[typeStart + k]!)) return { error: fail(`chunk #${index} 的型別含非字母位元組`, width, height) };
+    }
+    if (bytes[typeStart + 2]! >= 0x61) {
+      return { error: fail(`chunk #${index} 的型別第 3 個字元為小寫（reserved bit 不合法，須為 0）`, width, height) };
     }
     const type = String.fromCharCode(bytes[typeStart]!, bytes[typeStart + 1]!, bytes[typeStart + 2]!, bytes[typeStart + 3]!);
     const expectedCrc = dv.getUint32(dataEnd);
@@ -205,7 +222,7 @@ function checkStructure(bytes: Uint8Array): { error: PngValidation } | Structure
   return { width, height, rowBytes, expected, idat };
 }
 
-/** 同步：只做結構與 CRC 驗證，並回傳寬高（`null`＝不合法）。不含 zlib 解壓與 filter byte 檢查。 */
+/** 同步：只做結構與 CRC 驗證（含輸入位元組與 chunk 數上限），並回傳寬高（`null`＝不合法）。不含 zlib 解壓與 filter byte 檢查。 */
 export function parsePngInfo(bytes: Uint8Array): { width: number; height: number } | null {
   const r = checkStructure(bytes);
   return 'error' in r ? null : { width: r.width, height: r.height };
@@ -218,12 +235,36 @@ export interface ValidatePngOptions {
   readonly maxInflatedBytes?: number;
 }
 
+/**
+ * 內部使用（不自 index.ts 匯出）：與 {@link validatePng} 相同的驗證，但只做一次結構檢查，
+ * 並以 `missingDecompressionStream` 標示「結構與 CRC 通過、但因缺少 `DecompressionStream` 而無法完整驗證」。
+ */
+export interface PngValidationDetailed extends PngValidation {
+  readonly missingDecompressionStream: boolean;
+}
+
+/** 完整驗證（結構、CRC、zlib 解壓、長度、逐列 filter byte）；供 slots.ts 取得缺 DecompressionStream 的辨識欄位。 */
+export async function validatePngDetailed(bytes: Uint8Array, options: ValidatePngOptions = {}): Promise<PngValidationDetailed> {
+  const r = checkStructure(bytes);
+  if ('error' in r) return { ...r.error, missingDecompressionStream: false };
+  const DS = (globalThis as { DecompressionStream?: DecompressionStreamCtor }).DecompressionStream;
+  if (!DS) {
+    return {
+      ...fail('執行環境缺少 DecompressionStream，無法完整驗證 PNG（僅完成結構與 CRC 檢查，請改用 parsePngInfo 取得結構資訊）', r.width, r.height),
+      missingDecompressionStream: true,
+    };
+  }
+  return { ...(await inflateAndCheck(r, options)), missingDecompressionStream: false };
+}
+
 /** 完整驗證（結構、CRC、zlib 解壓、長度、逐列 filter byte）。 */
 export async function validatePng(bytes: Uint8Array, options: ValidatePngOptions = {}): Promise<PngValidation> {
-  const r = checkStructure(bytes);
-  if ('error' in r) return r.error;
-  const DS = (globalThis as { DecompressionStream?: DecompressionStreamCtor }).DecompressionStream;
-  if (!DS) return { ok: true, width: r.width, height: r.height, reason: null, inflateChecked: false };
+  const { missingDecompressionStream: _m, ...rest } = await validatePngDetailed(bytes, options);
+  return rest;
+}
+
+async function inflateAndCheck(r: Structure, options: ValidatePngOptions): Promise<PngValidation> {
+  const DS = (globalThis as { DecompressionStream?: DecompressionStreamCtor }).DecompressionStream as DecompressionStreamCtor;
 
   const stride = r.rowBytes + 1;
   const expected = r.expected;

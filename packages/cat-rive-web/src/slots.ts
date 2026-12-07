@@ -6,7 +6,7 @@
  */
 
 import { SLOT_NAMES, type SlotName } from '@shinuan/cat-compositor';
-import { validatePng } from './png-validate';
+import { validatePngDetailed } from './png-validate';
 import type { DecodedImageLike, RiveFileAssetLike, RiveRuntimeFacade } from './types';
 
 export type SlotStatus = 'loaded' | 'missing' | 'fallback' | 'error';
@@ -89,8 +89,20 @@ async function decodeOne(
   isPlaceholder: boolean,
   reason: string | null,
 ): Promise<Prepared> {
-  const v = await validatePng(bytes);
+  const v = await validatePngDetailed(bytes);
   if (!v.ok) {
+    // 環境缺少 DecompressionStream 但結構與 CRC 皆通過：維持既有的 Fail-Closed 原因文字，不送交 decodeImage
+    if (v.missingDecompressionStream) {
+      return {
+        image: null,
+        width: v.width,
+        height: v.height,
+        status: 'error',
+        origin,
+        isPlaceholder,
+        reason: '執行環境缺少 DecompressionStream，無法完整驗證 PNG，未送交 decodeImage',
+      };
+    }
     return {
       image: null,
       width: v.width,
@@ -102,7 +114,7 @@ async function decodeOne(
     };
   }
   if (!v.inflateChecked) {
-    // Fail-Closed：無法完整驗證（無 zlib 解壓能力）時不信任輸入，不送交 decodeImage
+    // 防禦：`ok` 必然伴隨實際完成 zlib 驗證；否則不信任輸入（Fail-Closed）
     return {
       image: null,
       width: v.width,
@@ -129,18 +141,30 @@ async function decodeOne(
 export async function prepareSlotInjection(runtime: Pick<RiveRuntimeFacade, 'decodeImage'>, set: SlotImageSet) {
   const prepared = new Map<SlotName, Prepared>();
 
-  for (const slot of SLOT_NAMES) {
-    const src = set.sources[slot];
-    if (src !== undefined) {
-      prepared.set(slot, await decodeOne(runtime, src.pngBytes, src.origin, false, null));
-    } else if (set.fallbackTransparentForMissing === true) {
-      prepared.set(
-        slot,
-        await decodeOne(runtime, TRANSPARENT_1X1_PNG, '1x1 透明 PNG（暫代）', true, '未提供來源，已改用 1×1 全透明暫代圖'),
-      );
-    } else {
-      prepared.set(slot, { image: null, width: null, height: null, status: 'missing', origin: null, isPlaceholder: false, reason: '未提供此槽位的圖片來源' });
+  try {
+    for (const slot of SLOT_NAMES) {
+      const src = set.sources[slot];
+      if (src !== undefined) {
+        prepared.set(slot, await decodeOne(runtime, src.pngBytes, src.origin, false, null));
+      } else if (set.fallbackTransparentForMissing === true) {
+        prepared.set(
+          slot,
+          await decodeOne(runtime, TRANSPARENT_1X1_PNG, '1x1 透明 PNG（暫代）', true, '未提供來源，已改用 1×1 全透明暫代圖'),
+        );
+      } else {
+        prepared.set(slot, { image: null, width: null, height: null, status: 'missing', origin: null, isPlaceholder: false, reason: '未提供此槽位的圖片來源' });
+      }
     }
+  } catch (e) {
+    // 中途拋錯：釋放已解碼完成的影像，再原樣拋出原始例外（unref 失敗不得遮蔽）
+    for (const p of prepared.values()) {
+      try {
+        p.image?.unref?.();
+      } catch {
+        // 忽略 unref 失敗
+      }
+    }
+    throw e;
   }
 
   const requested = new Set<SlotName>();
@@ -196,7 +220,14 @@ export async function prepareSlotInjection(runtime: Pick<RiveRuntimeFacade, 'dec
   const dispose = (): void => {
     if (disposed) return;
     disposed = true;
-    for (const p of prepared.values()) p.image?.unref?.();
+    for (const p of prepared.values()) {
+      // 逐張獨立 try/catch：單張 unref 拋錯不得中斷其餘釋放，也不得往外拋出而遮蔽原始錯誤
+      try {
+        p.image?.unref?.();
+      } catch {
+        /* 吞掉單張釋放失敗，繼續釋放其餘影像 */
+      }
+    }
   };
 
   return { assetLoader, finalize, dispose };
