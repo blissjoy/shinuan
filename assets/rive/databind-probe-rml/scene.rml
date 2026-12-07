@@ -1,0 +1,147 @@
+<Rive version="1" kind="fragment">
+    <!-- SHINUAN-SPIKE-RIVE-DATABINDING-01｜ProbeVM.coreAnimIndex（Number）經 TransitionViewModelCondition 驅動 ProbeSM 六個狀態；各狀態以不同色塊＋位置呈現。 -->
+    <Artboard defaultStateMachineId="0:300" viewModelId="0:40" viewModelInstanceId="0:41" styleId="0:3" width="256" height="256" name="DatabindProbeRoot" id="0:2">
+        <LayoutComponentStyle name="DatabindProbeRoot Style" id="0:3"/>
+        <Shape x="64" y="64" name="Block" id="0:10">
+            <Rectangle width="96" height="96" name="Path" id="0:11"/>
+            <Fill name="Fill"><SolidColor colorValue="FFE53935" name="Color" id="0:12"/></Fill>
+        </Shape>
+        <StateMachine name="ProbeSM" id="0:300">
+            <StateMachineLayer name="Layer 1" id="0:326">
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:320"/>
+                </EntryState>
+                <AnyState x="0" y="-160">
+                    <StateTransition stateToId="0:320" duration="0">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:40-0:45" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:321" duration="0">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:40-0:45" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:322" duration="0">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:40-0:45" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:323" duration="0">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:40-0:45" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:324" duration="0">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:40-0:45" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="4"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:325" duration="0">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:40-0:45" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="5"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnyState>
+                <ExitState x="0" y="160"/>
+                <AnimationState x="240" y="0" animationId="0:600" id="0:320"/>
+                <AnimationState x="440" y="0" animationId="0:601" id="0:321"/>
+                <AnimationState x="640" y="0" animationId="0:602" id="0:322"/>
+                <AnimationState x="840" y="0" animationId="0:603" id="0:323"/>
+                <AnimationState x="1040" y="0" animationId="0:604" id="0:324"/>
+                <AnimationState x="1240" y="0" animationId="0:605" id="0:325"/>
+            </StateMachineLayer>
+        </StateMachine>
+        <LinearAnimation loopValue="loop" fps="60" duration="60" name="state0" id="0:600">
+            <KeyedObject objectId="0:10">
+                <KeyedProperty property="x"><KeyFrameDouble value="64" frame="0" interpolationType="hold"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="64" frame="0" interpolationType="hold"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:12">
+                <KeyedProperty propertyKey="37"><KeyFrameColor value="FFE53935" frame="0" interpolationType="hold"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" fps="60" duration="60" name="state1" id="0:601">
+            <KeyedObject objectId="0:10">
+                <KeyedProperty property="x"><KeyFrameDouble value="128" frame="0" interpolationType="hold"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="64" frame="0" interpolationType="hold"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:12">
+                <KeyedProperty propertyKey="37"><KeyFrameColor value="FF43A047" frame="0" interpolationType="hold"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" fps="60" duration="60" name="state2" id="0:602">
+            <KeyedObject objectId="0:10">
+                <KeyedProperty property="x"><KeyFrameDouble value="192" frame="0" interpolationType="hold"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="64" frame="0" interpolationType="hold"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:12">
+                <KeyedProperty propertyKey="37"><KeyFrameColor value="FF1E88E5" frame="0" interpolationType="hold"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" fps="60" duration="60" name="state3" id="0:603">
+            <KeyedObject objectId="0:10">
+                <KeyedProperty property="x"><KeyFrameDouble value="64" frame="0" interpolationType="hold"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="192" frame="0" interpolationType="hold"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:12">
+                <KeyedProperty propertyKey="37"><KeyFrameColor value="FFFDD835" frame="0" interpolationType="hold"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" fps="60" duration="60" name="state4" id="0:604">
+            <KeyedObject objectId="0:10">
+                <KeyedProperty property="x"><KeyFrameDouble value="128" frame="0" interpolationType="hold"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="192" frame="0" interpolationType="hold"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:12">
+                <KeyedProperty propertyKey="37"><KeyFrameColor value="FF8E24AA" frame="0" interpolationType="hold"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" fps="60" duration="60" name="state5" id="0:605">
+            <KeyedObject objectId="0:10">
+                <KeyedProperty property="x"><KeyFrameDouble value="192" frame="0" interpolationType="hold"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="192" frame="0" interpolationType="hold"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:12">
+                <KeyedProperty propertyKey="37"><KeyFrameColor value="FF00ACC1" frame="0" interpolationType="hold"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+
+    <ViewModel defaultInstanceId="0:41" name="ProbeVM" id="0:40">
+        <ViewModelPropertyNumber name="coreAnimIndex" id="0:45"/>
+        <ViewModelInstance exports="true" name="Default" id="0:41">
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:45"/>
+        </ViewModelInstance>
+    </ViewModel>
+</Rive>

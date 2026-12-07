@@ -1,0 +1,10 @@
+# SHINUAN-SPIKE-RIVE-DATABINDING-01（Issue #139）｜Data Binding 最小實驗專案（rive 1.12.0）。
+# 建置產物與日誌一律導向既有 .gitignore 已忽略之 test-results/_tmp/rive-databind-probe/。
+# assets/rive/databind_probe.riv 由 scripts/rive-databind-probe.mjs build 自該目錄複製。
+name: databind_probe
+main: DatabindProbeRoot
+output:
+  dir: ../../../test-results/_tmp/rive-databind-probe
+logs:
+  file: ../../../test-results/_tmp/rive-databind-probe/rive.log
+  problems: ../../../test-results/_tmp/rive-databind-probe/problems.log
