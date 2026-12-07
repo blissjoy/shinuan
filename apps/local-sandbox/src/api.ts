@@ -237,12 +237,21 @@ function ownField(body: Readonly<Record<string, unknown>>, key: string): unknown
   return Object.hasOwn(body, key) ? body[key] : undefined;
 }
 
-/** POST 之 Content-Type 須為 application/json；charset 參數若存在須為 utf-8（NB-01）。 */
+/**
+ * POST 之 Content-Type 須為 application/json；所有名稱為 charset 的參數（名稱去空白、不分大小寫）
+ * 其值（去空白、去外層一對雙引號、不分大小寫）皆須為 utf-8／utf8，空值視為不合法（NB-01、Issue #153）。
+ */
 function requireJsonContentType(req: IncomingMessage): void {
   const header = req.headers['content-type'];
   const [mediaType = '', ...params] = (header ?? '').split(';').map((part) => part.trim().toLowerCase());
-  const charset = params.find((p) => p.startsWith('charset='))?.slice('charset='.length).replace(/^"|"$/g, '');
-  if (mediaType !== 'application/json' || (charset !== undefined && charset !== 'utf-8' && charset !== 'utf8')) {
+  const charsetValues: string[] = [];
+  for (const param of params) {
+    const eq = param.indexOf('=');
+    if (eq < 0 || param.slice(0, eq).trim() !== 'charset') continue;
+    charsetValues.push(param.slice(eq + 1).trim().replace(/^"|"$/g, '').trim());
+  }
+  const charsetOk = charsetValues.every((v) => v === 'utf-8' || v === 'utf8');
+  if (mediaType !== 'application/json' || !charsetOk) {
     throw new HttpError(415, 'UNSUPPORTED_MEDIA_TYPE', 'Content-Type must be application/json (UTF-8).');
   }
 }
