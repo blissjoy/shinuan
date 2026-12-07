@@ -217,27 +217,68 @@ function deriveMouthExprIndex(core: number, sleeping: boolean, critical: boolean
 // 主映射
 // ---------------------------------------------------------------------------
 
+/** 單次安全讀取：來源非物件、或 accessor／proxy 拋錯時回 `undefined`，不向外拋出。 */
+function safeRead(source: unknown, key: string): unknown {
+  try {
+    if (typeof source !== 'object' || source === null) return undefined;
+    return (source as Record<string, unknown>)[key];
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * `behavior.iconIds` 安全解析：合法陣列（`.length` 單次讀取不拋錯）原樣透傳同一參照；
+ * 其餘一律回退凍結空陣列且隱藏氣泡。
+ */
+function resolveVisibleIcons(raw: unknown): { visibleIconIds: readonly IconId[]; showStatusBubble: boolean } {
+  try {
+    if (Array.isArray(raw)) {
+      const len: unknown = raw.length;
+      if (typeof len === 'number' && Number.isFinite(len)) {
+        return { visibleIconIds: raw as readonly IconId[], showStatusBubble: len > 0 };
+      }
+    }
+  } catch {
+    // 落入安全回退
+  }
+  return { visibleIconIds: Object.freeze([]) as readonly IconId[], showStatusBubble: false };
+}
+
 /**
  * 唯讀將 `PetViewModel`（＋可選本地互動）映射為 `CatMainSM` 12 Input 與圖示透傳狀態。
  * 本函式不修改輸入、不讀時間、不使用亂數，相同輸入恆得相同輸出。
  */
 export function mapViewModelToRiveInputs(viewModel: PetViewModel, local: LocalInteractionInput = {}): CatMainSMState {
-  const behavior = viewModel.behavior;
-  const display = viewModel.display;
+  // D-03：每個物件／欄位至多讀取 1 次；任何 accessor 拋錯或結構異常皆確定性回退，不向外拋出。
+  const behavior = safeRead(viewModel, 'behavior');
+  const display = safeRead(viewModel, 'display');
+  const animationId = safeRead(behavior, 'animationId');
+  const tailState = safeRead(behavior, 'tailState');
+  const rawIconIds = safeRead(behavior, 'iconIds');
+  const rawSleeping = safeRead(display, 'isSleeping');
+  const rawCritical = safeRead(display, 'isHealthCritical');
+  const rawLookX = safeRead(local, 'lookX');
+  const rawLookY = safeRead(local, 'lookY');
+  const rawTurnDir = safeRead(local, 'turnDir');
+  const rawPetTilt = safeRead(local, 'petTilt');
+  const rawMotion = safeRead(local, 'localMotionIndex');
+  const rawBlink = safeRead(local, 'blinkRequested');
 
-  const core = resolveCoreAnimIndex(behavior.animationId);
-  const tail = resolveTailStateIndex(behavior.tailState);
-  const isSleeping = display.isSleeping === true;
-  const isHealthCritical = display.isHealthCritical === true;
+  const core = resolveCoreAnimIndex(animationId);
+  const tail = resolveTailStateIndex(tailState);
+  const isSleeping = rawSleeping === true;
+  const isHealthCritical = rawCritical === true;
   const expr = deriveExpressionIndices(core.index, isSleeping, isHealthCritical);
 
-  const lookX = clampUnit(local.lookX);
-  const lookY = clampUnit(local.lookY);
-  const motion = sanitizeLocalMotionIndex(local.localMotionIndex);
-  const blinkRequested = local.blinkRequested === true;
+  const lookX = clampUnit(rawLookX);
+  const lookY = clampUnit(rawLookY);
+  const motion = sanitizeLocalMotionIndex(rawMotion);
+  const blinkRequested = rawBlink === true;
   const blinkTrigger = blinkRequested && !isSleeping;
 
-  const visibleIconIds = behavior.iconIds;
+  const icons = resolveVisibleIcons(rawIconIds);
+  const visibleIconIds = icons.visibleIconIds;
 
   return {
     coreAnimIndex: core.index,
@@ -249,11 +290,11 @@ export function mapViewModelToRiveInputs(viewModel: PetViewModel, local: LocalIn
     blinkTrigger,
     lookX,
     lookY,
-    turnDir: clampUnit(local.turnDir),
-    petTilt: clampUnit(local.petTilt),
+    turnDir: clampUnit(rawTurnDir),
+    petTilt: clampUnit(rawPetTilt),
     localMotionIndex: motion.index,
     visibleIconIds,
-    showStatusBubble: visibleIconIds.length > 0,
+    showStatusBubble: icons.showStatusBubble,
     eyeLookOffsetPx: { x: lookX * LOOK_X_MAX_PX, y: lookY * LOOK_Y_MAX_PX },
     diagnostics: {
       coreAnimFallback: core.fallback,

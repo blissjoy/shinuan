@@ -139,54 +139,177 @@ function isObj(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
 
-function isPoint(v: unknown): v is StagePoint {
-  return isObj(v) && typeof v.x === 'number' && typeof v.y === 'number';
+/** 安全擷取例外文字：不呼叫 `String()`／`toString`，且擷取 `message` 本身拋錯時亦不外溢。 */
+function errorText(e: unknown): string {
+  try {
+    if (typeof e === 'string') return e;
+    if (e instanceof Error) {
+      const m = e.message;
+      return typeof m === 'string' ? m : 'Error';
+    }
+  } catch {
+    // 擷取失敗：落入固定文字
+  }
+  return '未知例外';
 }
 
-function isBBox(v: unknown): v is BBox {
-  return isObj(v) && ['x', 'y', 'width', 'height'].every((k) => typeof v[k] === 'number');
+const SNAPSHOT_MAX_DEPTH = 16;
+
+/**
+ * 以「每個屬性單次讀取」建立純 own-data 深層快照（基本值、陣列副本、純物件副本）。
+ * 不留存任何原始物件參照；getter／proxy 拋錯時向上拋出，由呼叫端記入 `errors[]`。
+ */
+function snapshotData(v: unknown, depth = 0): unknown {
+  if (v === null || v === undefined) return v;
+  const t = typeof v;
+  if (t === 'string' || t === 'number' || t === 'boolean') return v;
+  if (t !== 'object') return undefined;
+  if (depth >= SNAPSHOT_MAX_DEPTH) throw new Error('巢狀層級過深');
+  const src = v as Record<string, unknown>;
+  if (Array.isArray(v)) {
+    const len: unknown = v.length;
+    const n = typeof len === 'number' && Number.isInteger(len) && len >= 0 ? len : 0;
+    const out: unknown[] = [];
+    for (let i = 0; i < n; i += 1) out.push(snapshotData(src[i], depth + 1));
+    return out;
+  }
+  const out: Record<string, unknown> = {};
+  for (const k of Object.keys(src)) {
+    const value = snapshotData(src[k], depth + 1);
+    Object.defineProperty(out, k, { value, enumerable: true, writable: true, configurable: true });
+  }
+  return out;
 }
 
-function isAsset(v: unknown): v is ManifestAsset {
-  if (!isObj(v)) return false;
-  const ta = v.targetAnchor;
-  return (
-    typeof v.id === 'string' &&
-    typeof v.file === 'string' &&
-    typeof v.part === 'string' &&
-    typeof v.layer === 'string' &&
-    typeof v.variant === 'string' &&
-    isBBox(v.contentBBox) &&
-    isObj(ta) &&
-    typeof ta.name === 'string' &&
-    typeof ta.x === 'number' &&
-    typeof ta.y === 'number'
-  );
+function snapshotBBox(v: unknown): BBox | null {
+  if (!isObj(v)) return null;
+  const x = v.x;
+  const y = v.y;
+  const width = v.width;
+  const height = v.height;
+  if (typeof x === 'number' && typeof y === 'number' && typeof width === 'number' && typeof height === 'number') {
+    return { x, y, width, height };
+  }
+  return null;
 }
 
+/** 單一資產快照：每個欄位至多讀取 1 次；結構不完整回 `null`；getter 拋錯向上拋出。 */
+function snapshotAsset(el: unknown): ManifestAsset | null {
+  if (!isObj(el)) return null;
+  const id = el.id;
+  const file = el.file;
+  const sha256 = snapshotData(el.sha256);
+  const width = snapshotData(el.width);
+  const height = snapshotData(el.height);
+  const part = el.part;
+  const variant = el.variant;
+  const layer = el.layer;
+  const contentBBox = snapshotBBox(el.contentBBox);
+  const rawTa = el.targetAnchor;
+  const placement = snapshotData(el.placement);
+  if (typeof id !== 'string' || typeof file !== 'string' || typeof part !== 'string') return null;
+  if (typeof layer !== 'string' || typeof variant !== 'string' || contentBBox === null) return null;
+  if (!isObj(rawTa)) return null;
+  const ta = snapshotData(rawTa) as Record<string, unknown>;
+  if (typeof ta.name !== 'string' || typeof ta.x !== 'number' || typeof ta.y !== 'number') return null;
+  const asset: Record<string, unknown> = {
+    id,
+    file,
+    sha256,
+    width,
+    height,
+    part,
+    variant,
+    layer,
+    contentBBox,
+    targetAnchor: ta,
+  };
+  if (placement !== undefined) asset.placement = placement;
+  return asset as unknown as ManifestAsset;
+}
+
+/**
+ * 解析 manifest 並建立純 own-data 快照（SHINUAN-BUG-RIVE-BRIDGE-ACCESSOR，D-04）。
+ * `raw`、頂層欄位、anchors、assets 及各巢狀欄位皆嚴格單次讀取；任一階段 getter 拋錯皆捕獲並記入
+ * `errors[]`（fail-closed），不外拋例外。後續 `buildRiveImportPlan()` 僅消費快照，不再重讀原始物件。
+ */
 export function parseManifest(raw: unknown): { manifest: ParsedManifest; errors: string[] } {
   const errors: string[] = [];
-  const root = isObj(raw) ? raw : {};
-  if (!isObj(raw)) errors.push('manifest 不是 JSON 物件');
   const anchors: Record<string, StagePoint> = {};
-  if (isObj(root.anchors)) {
-    for (const [k, v] of Object.entries(root.anchors)) if (isPoint(v)) anchors[k] = { x: v.x, y: v.y };
-  } else {
-    errors.push('manifest 缺少 anchors');
-  }
   const assets: ManifestAsset[] = [];
-  if (Array.isArray(root.assets)) {
-    root.assets.forEach((a, i) => {
-      if (isAsset(a)) assets.push(a);
-      else errors.push(`manifest.assets[${i}] 結構不完整`);
-    });
-  } else {
-    errors.push('manifest 缺少 assets 陣列');
+  let root: Record<string, unknown> = {};
+  let schemaVersion: unknown;
+  let task: unknown;
+  let pipelineVersion: unknown;
+
+  let rootOk = true;
+  try {
+    if (isObj(raw)) root = raw;
+    else errors.push('manifest 不是 JSON 物件');
+  } catch (e) {
+    rootOk = false;
+    errors.push(`manifest 讀取失敗：${errorText(e)}`);
   }
-  return {
-    manifest: { schemaVersion: root.schemaVersion, task: root.task, pipelineVersion: root.pipelineVersion, anchors, assets },
-    errors,
-  };
+
+  if (rootOk) {
+    const readMeta = (key: 'schemaVersion' | 'task' | 'pipelineVersion'): unknown => {
+      try {
+        return snapshotData(root[key]);
+      } catch (e) {
+        errors.push(`manifest.${key} 讀取失敗：${errorText(e)}`);
+        return undefined;
+      }
+    };
+    schemaVersion = readMeta('schemaVersion');
+    task = readMeta('task');
+    pipelineVersion = readMeta('pipelineVersion');
+
+    try {
+      const rawAnchors = root.anchors;
+      if (isObj(rawAnchors)) {
+        for (const k of Object.keys(rawAnchors)) {
+          try {
+            const v = rawAnchors[k];
+            if (!isObj(v)) continue;
+            const x = v.x;
+            const y = v.y;
+            if (typeof x === 'number' && typeof y === 'number') {
+              Object.defineProperty(anchors, k, { value: { x, y }, enumerable: true, writable: true, configurable: true });
+            }
+          } catch (e) {
+            errors.push(`manifest.anchors.${k} 讀取失敗：${errorText(e)}`);
+          }
+        }
+      } else {
+        errors.push('manifest 缺少 anchors');
+      }
+    } catch (e) {
+      errors.push(`manifest.anchors 讀取失敗：${errorText(e)}`);
+    }
+
+    try {
+      const rawAssets = root.assets;
+      if (Array.isArray(rawAssets)) {
+        const len: unknown = rawAssets.length;
+        const n = typeof len === 'number' && Number.isInteger(len) && len >= 0 ? len : 0;
+        for (let i = 0; i < n; i += 1) {
+          try {
+            const snap = snapshotAsset(rawAssets[i]);
+            if (snap) assets.push(snap);
+            else errors.push(`manifest.assets[${i}] 結構不完整`);
+          } catch (e) {
+            errors.push(`manifest.assets[${i}] 讀取失敗：${errorText(e)}`);
+          }
+        }
+      } else {
+        errors.push('manifest 缺少 assets 陣列');
+      }
+    } catch (e) {
+      errors.push(`manifest.assets 讀取失敗：${errorText(e)}`);
+    }
+  }
+
+  return { manifest: { schemaVersion, task, pipelineVersion, anchors, assets }, errors };
 }
 
 // ---------------------------------------------------------------------------
