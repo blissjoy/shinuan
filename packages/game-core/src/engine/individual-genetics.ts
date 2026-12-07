@@ -471,23 +471,37 @@ function freezeSources(sources: MutableSources): Readonly<Record<AppearanceLayer
   });
 }
 
+/** 入口欄位單次快照：getter 拋錯時 fail-closed 為 GeneticsError（保留原始訊息）。 */
+function snapshotInputField(read: () => unknown, code: 'INVALID_SEED' | 'INVALID_RANDOM_VALUE', field: string): unknown {
+  try {
+    return read();
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new GeneticsError(code, `Failed to read ${field}: ${reason}`);
+  }
+}
+
 /** 個體父母模式單隻小貓 7 步驟生成（純函式；回傳結果全面凍結）。 */
 export function generateKittenFromParents(
   config: IndividualGeneticsConfig,
   input: KittenFromParentsInput,
 ): KittenFromParentsResult {
-  if (typeof input.seed !== 'string' || input.seed.length === 0) {
+  // 入口單次快照：seed／rng 各只讀一次，之後一律使用快照
+  const seedSnapshot = snapshotInputField(() => input.seed, 'INVALID_SEED', 'seed');
+  const rngSnapshot = snapshotInputField(() => input.rng, 'INVALID_RANDOM_VALUE', 'rng');
+  if (typeof seedSnapshot !== 'string' || seedSnapshot.length === 0) {
     throw new GeneticsError('INVALID_SEED', 'seed must be a non-empty string.');
   }
+  const seed: string = seedSnapshot;
   const ctx = resolveIndividualContext(config, input.father, input.mother);
-  const injected: unknown = input.rng;
+  const injected: unknown = rngSnapshot;
   if (
     injected !== undefined &&
     (typeof injected !== 'object' || injected === null || typeof (injected as RandomGenerator).next !== 'function')
   ) {
     throw new GeneticsError('INVALID_RANDOM_VALUE', 'rng must provide a next() function.');
   }
-  const rng = input.rng ?? createSeededRandom(input.seed);
+  const rng = (injected as RandomGenerator | undefined) ?? createSeededRandom(seed);
   const { father, mother } = ctx;
 
   // 步驟 1～2
@@ -538,7 +552,7 @@ export function generateKittenFromParents(
   const basePersonality = calculateInitialBasePersonality(ctx.fatherBreed, ctx.motherBreed, config.breeds);
 
   const genetics: PetGenetics = Object.freeze({
-    seed: input.seed,
+    seed,
     prngAlgorithmVersion: PRNG_ALGORITHM_VERSION,
     geneticsVersion: GENETICS_VERSION,
     rulesVersion: ctx.rulesVersion,
@@ -561,7 +575,7 @@ export function generateKittenFromParents(
     quirks,
     geneticsSummaryTags: resolveGeneticsSummaryTags(coatGenotype, easterEggs),
     trace: Object.freeze({
-      seedUint32: fnv1a32(input.seed),
+      seedUint32: fnv1a32(seed),
       rawLayers: Object.freeze({ ...rawLayers }) as AppearanceLayers,
       layerSources: freezeSources(sources),
       geneticLayers: Object.freeze({ ...geneticLayers }) as AppearanceLayers,
@@ -610,23 +624,26 @@ export function generateLitterFromParents(
   config: IndividualGeneticsConfig,
   input: LitterFromParentsInput,
 ): AdoptionLitter {
-  if (typeof input.litterSeed !== 'string' || input.litterSeed.length === 0) {
+  // 入口單次快照：litterSeed 只讀一次，之後一律使用快照
+  const litterSeedSnapshot = snapshotInputField(() => input.litterSeed, 'INVALID_SEED', 'litterSeed');
+  if (typeof litterSeedSnapshot !== 'string' || litterSeedSnapshot.length === 0) {
     throw new GeneticsError('INVALID_SEED', 'litterSeed must be a non-empty string.');
   }
+  const litterSeed: string = litterSeedSnapshot;
   // 先完整檢查父母與設定，避免消耗 litterRng 後才失敗
   resolveIndividualContext(config, input.father, input.mother);
-  const litterSize = drawLitterSize(createSeededRandom(input.litterSeed));
+  const litterSize = drawLitterSize(createSeededRandom(litterSeed));
   const kittens: AdoptionKittenPreview[] = [];
   for (let i = 0; i < litterSize; i += 1) {
     const result = generateKittenFromParents(config, {
       father: input.father,
       mother: input.mother,
-      seed: deriveKittenSeed(input.litterSeed, i),
+      seed: deriveKittenSeed(litterSeed, i),
     });
     kittens.push(toAdoptionKittenPreview(result, i));
   }
   return Object.freeze({
-    litterSeed: input.litterSeed,
+    litterSeed,
     litterSize,
     fatherParentId: input.father.parentId,
     motherParentId: input.mother.parentId,

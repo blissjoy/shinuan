@@ -158,8 +158,18 @@ function resolveRulesVersion(config: GeneticsConfig): string {
   return first;
 }
 
-function resolveContext(config: GeneticsConfig, input: GeneticsGenerateInput): ResolvedContext {
-  if (typeof input.seed !== 'string' || input.seed.length === 0) {
+/** 入口欄位單次快照：getter 拋錯時 fail-closed 為 GeneticsError（保留原始訊息）。 */
+function snapshotInputField(read: () => unknown, code: 'INVALID_SEED' | 'INVALID_RANDOM_VALUE', field: string): unknown {
+  try {
+    return read();
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new GeneticsError(code, `Failed to read ${field}: ${reason}`);
+  }
+}
+
+function resolveContext(config: GeneticsConfig, input: GeneticsGenerateInput, seed: unknown): ResolvedContext {
+  if (typeof seed !== 'string' || seed.length === 0) {
     throw new GeneticsError('INVALID_SEED', 'seed must be a non-empty string.');
   }
   const fatherBreed: unknown = input.fatherBreed;
@@ -392,13 +402,17 @@ export function calculateInitialBasePersonality(
 
 /** 遺傳生成 6 步驟主入口（純函式；回傳結果全面凍結）。 */
 export function generateCatGenetics(config: GeneticsConfig, input: GeneticsGenerateInput): GeneticsGenerationResult {
-  const ctx = resolveContext(config, input);
-  const injected: unknown = input.rng;
+  // 入口單次快照：seed／rng 各只讀一次，之後一律使用快照
+  const seedSnapshot = snapshotInputField(() => input.seed, 'INVALID_SEED', 'seed');
+  const rngSnapshot = snapshotInputField(() => input.rng, 'INVALID_RANDOM_VALUE', 'rng');
+  const ctx = resolveContext(config, input, seedSnapshot);
+  const seed = seedSnapshot as string;
+  const injected: unknown = rngSnapshot;
   if (injected !== undefined && (typeof injected !== 'object' || injected === null || typeof (injected as RandomGenerator).next !== 'function')) {
     throw new GeneticsError('INVALID_RANDOM_VALUE', 'rng must provide a next() function.');
   }
-  const rng = input.rng ?? createSeededRandom(input.seed);
-  const seedUint32 = fnv1a32(input.seed);
+  const rng = (injected as RandomGenerator | undefined) ?? createSeededRandom(seed);
+  const seedUint32 = fnv1a32(seed);
 
   // 步驟 1～2
   const layers: MutableLayers = {};
@@ -423,7 +437,7 @@ export function generateCatGenetics(config: GeneticsConfig, input: GeneticsGener
   const basePersonality = calculateInitialBasePersonality(ctx.fatherBreed, ctx.motherBreed, config.breeds);
 
   const genetics: PetGenetics = Object.freeze({
-    seed: input.seed,
+    seed,
     prngAlgorithmVersion: PRNG_ALGORITHM_VERSION,
     geneticsVersion: GENETICS_VERSION,
     rulesVersion: ctx.rulesVersion,
