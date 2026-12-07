@@ -243,3 +243,136 @@ describe('generateLitterFromParents 入口快照', () => {
     }
   });
 });
+
+describe('入口快照：錯誤訊息擷取本身不得外拋（Issue #152 B-1）', () => {
+  const FALLBACK = 'unreadable error';
+
+  class ThrowingMessageError extends Error {
+    override get message(): string {
+      throw new Error('message-boom');
+    }
+  }
+
+  class NonStringMessageError extends Error {
+    override get message(): string {
+      return {
+        [Symbol.toPrimitive]() {
+          throw new Error('message-toPrimitive-boom');
+        },
+      } as unknown as string;
+    }
+  }
+
+  const throwables: ReadonlyArray<readonly [string, () => unknown]> = [
+    [
+      'message getter 回傳 Symbol.toPrimitive 會拋錯物件的 Error（instanceof Error）',
+      () => new NonStringMessageError(),
+    ],
+    [
+      'Symbol.toPrimitive 會拋錯的物件',
+      () => ({
+        [Symbol.toPrimitive]() {
+          throw new Error('toPrimitive-boom');
+        },
+      }),
+    ],
+    [
+      'toString 會拋錯的物件',
+      () => ({
+        toString() {
+          throw new Error('toString-boom');
+        },
+      }),
+    ],
+    [
+      'message getter 會拋錯的 Error-like（instanceof Error）',
+      () => new ThrowingMessageError(),
+    ],
+  ];
+
+  const entries: ReadonlyArray<readonly [string, string, string, (thrown: () => unknown) => unknown]> = [
+    [
+      'generateCatGenetics.seed',
+      'INVALID_SEED',
+      'seed',
+      (thrown) =>
+        generateCatGenetics(V1_CONFIG, {
+          fatherBreed: 'domestic',
+          motherBreed: 'domestic',
+          get seed(): string {
+            throw thrown();
+          },
+        }),
+    ],
+    [
+      'generateCatGenetics.rng',
+      'INVALID_RANDOM_VALUE',
+      'rng',
+      (thrown) =>
+        generateCatGenetics(V1_CONFIG, {
+          fatherBreed: 'domestic',
+          motherBreed: 'domestic',
+          seed: 's',
+          get rng(): never {
+            throw thrown();
+          },
+        }),
+    ],
+    [
+      'generateKittenFromParents.seed',
+      'INVALID_SEED',
+      'seed',
+      (thrown) =>
+        generateKittenFromParents(V1_CONFIG, {
+          father: dad,
+          mother: mom,
+          get seed(): string {
+            throw thrown();
+          },
+        }),
+    ],
+    [
+      'generateKittenFromParents.rng',
+      'INVALID_RANDOM_VALUE',
+      'rng',
+      (thrown) =>
+        generateKittenFromParents(V1_CONFIG, {
+          father: dad,
+          mother: mom,
+          seed: 's',
+          get rng(): never {
+            throw thrown();
+          },
+        }),
+    ],
+    [
+      'generateLitterFromParents.litterSeed',
+      'INVALID_SEED',
+      'litterSeed',
+      (thrown) =>
+        generateLitterFromParents(V1_CONFIG, {
+          father: dad,
+          mother: mom,
+          get litterSeed(): string {
+            throw thrown();
+          },
+        }),
+    ],
+  ];
+
+  for (const [entry, code, field, run] of entries) {
+    for (const [label, thrown] of throwables) {
+      it(`${entry} getter 拋出${label}：GeneticsError(${code})，訊息為固定 fallback`, () => {
+        let caught: unknown;
+        try {
+          run(thrown);
+        } catch (error) {
+          caught = error;
+        }
+        expect(caught).toBeInstanceOf(GeneticsError);
+        expect((caught as GeneticsError).code).toBe(code);
+        expect((caught as GeneticsError).message).toBe(`Failed to read ${field}: ${FALLBACK}`);
+      });
+    }
+  }
+});

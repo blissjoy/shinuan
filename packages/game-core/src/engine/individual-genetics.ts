@@ -476,7 +476,14 @@ function snapshotInputField(read: () => unknown, code: 'INVALID_SEED' | 'INVALID
   try {
     return read();
   } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
+    let reason: string;
+    try {
+      // 一律轉為原始字串（message 可能是非字串值），避免樣板字串於 try 之外再度拋錯。
+      reason = String(error instanceof Error ? error.message : error);
+    } catch {
+      // 擷取訊息本身也可能拋錯（accessor／Symbol.toPrimitive／toString）：改用固定 fallback。
+      reason = 'unreadable error';
+    }
     throw new GeneticsError(code, `Failed to read ${field}: ${reason}`);
   }
 }
