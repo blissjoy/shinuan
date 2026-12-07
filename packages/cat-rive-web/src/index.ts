@@ -218,7 +218,8 @@ export async function createCatRiveWeb(options: CreateCatRiveWebOptions): Promis
     };
   } catch (e) {
     cleanupAll();
-    throw e;
+    if (e instanceof CatRiveLoadError) throw e;
+    throw new CatRiveLoadError(`載入後初始化失敗：${e instanceof Error ? e.message : String(e)}`, e);
   }
 
   let handleDisposed = false;

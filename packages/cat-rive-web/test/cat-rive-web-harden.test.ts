@@ -368,6 +368,78 @@ describe('N-3＝D-05 onLoad 同步觸發', () => {
     h.dispose();
     expect(unrefs).toHaveLength(17);
   });
+
+  // 預審 NB-4：載入完成後讀取實例／建立診斷途中的任何例外 → CatRiveLoadError（載入後初始化失敗）
+  const postLoadCases: Array<[string, (inst: RiveInstanceLike) => void, RegExp, (detail: unknown) => void]> = [
+    [
+      'stateMachineInputs 不是函式',
+      (inst) => void ((inst as unknown as Record<string, unknown>).stateMachineInputs = 123),
+      /載入後初始化失敗：.*not a function/,
+      (d) => expect(d).toBeInstanceOf(TypeError),
+    ],
+    [
+      'stateMachineInputs() 拋錯',
+      (inst) =>
+        void ((inst as unknown as Record<string, unknown>).stateMachineInputs = () => {
+          throw new Error('smi boom');
+        }),
+      /載入後初始化失敗：smi boom/,
+      (d) => expect((d as Error).message).toBe('smi boom'),
+    ],
+    [
+      'stateMachineNames 不是陣列',
+      (inst) => void ((inst as unknown as Record<string, unknown>).stateMachineNames = { length: 1 }),
+      /載入後初始化失敗：/,
+      (d) => expect(d).toBeInstanceOf(TypeError),
+    ],
+  ];
+  for (const [label, mutate, msg, checkDetail] of postLoadCases) {
+    for (const mode of ['同步 onLoad', '非同步 onLoad'] as const) {
+      it(`預審 NB-4：${label}（${mode}）→ CatRiveLoadError、detail 保留原始例外、實例 cleanup 與影像各釋放一次`, async () => {
+        const c = syncRuntime((params) => {
+          const inst = c.makeInstance();
+          mutate(inst);
+          if (mode === '同步 onLoad') params.onLoad();
+          else queueMicrotask(() => params.onLoad());
+          return inst;
+        });
+        let err: unknown;
+        try {
+          await createCatRiveWeb({ ...base, runtime: c.runtime });
+        } catch (e) {
+          err = e;
+        }
+        expect(err).toBeInstanceOf(CatRiveLoadError);
+        expect((err as CatRiveLoadError).message).toMatch(msg);
+        checkDetail((err as CatRiveLoadError).detail);
+        expect(c.cleanups()).toBe(1);
+        expect(c.unrefs).toHaveLength(17);
+        expect(new Set(c.unrefs).size).toBe(17);
+      });
+    }
+  }
+
+  it('預審 NB-4：初始化途中拋出的已是 CatRiveLoadError → 原樣拋出，不重複包裝', async () => {
+    const original = new CatRiveLoadError('原始載入錯誤', 'orig-detail');
+    const c = syncRuntime((params) => {
+      const inst = c.makeInstance();
+      (inst as unknown as Record<string, unknown>).stateMachineInputs = () => {
+        throw original;
+      };
+      queueMicrotask(() => params.onLoad());
+      return inst;
+    });
+    let err: unknown;
+    try {
+      await createCatRiveWeb({ ...base, runtime: c.runtime });
+    } catch (e) {
+      err = e;
+    }
+    expect(err).toBe(original);
+    expect((err as CatRiveLoadError).message).toBe('原始載入錯誤');
+    expect(c.cleanups()).toBe(1);
+    expect(c.unrefs).toHaveLength(17);
+  });
 });
 
 describe('N-4dispose() 後阻擋 writeInputs()', () => {
@@ -555,10 +627,23 @@ describe('NB-3 safeMul／safeAdd 防禦分支', () => {
         expect(fn(2, bad), `b=${bad}`).toBeNull();
       }
     });
-    it(`${name}：任一輸入為負數 → null（含負零之外的 -1）`, () => {
+    it(`${name}：任一輸入為負數（-1）→ null`, () => {
       expect(fn(-1, 2)).toBeNull();
       expect(fn(2, -1)).toBeNull();
       expect(fn(-1, -1)).toBeNull();
+    });
+    it(`${name}：輸入為 -0 → 視同合法的 0（不為 null；以目前實作行為為準）`, () => {
+      // 實作以 `a < 0` 判斷負數，-0 < 0 為 false，故 -0 不被拒絕；結果的零符號（-0／0）不在斷言範圍，以數值相等（===）比較。
+      for (const [a, b, expected] of [
+        [-0, 0, 0],
+        [-0, -0, 0],
+        [-0, 5, name === 'safeMul' ? 0 : 5],
+        [5, -0, name === 'safeMul' ? 0 : 5],
+      ] as const) {
+        const r = fn(a, b);
+        expect(r, `a=${Object.is(a, -0) ? '-0' : a} b=${Object.is(b, -0) ? '-0' : b}`).not.toBeNull();
+        expect(r === expected).toBe(true);
+      }
     });
   }
   it('safeMul：輸入合法但結果超出安全整數 → null；邊界值合法', () => {
