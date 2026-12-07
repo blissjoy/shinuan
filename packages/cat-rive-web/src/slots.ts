@@ -223,7 +223,14 @@ export async function prepareSlotInjection(runtime: Pick<RiveRuntimeFacade, 'dec
   const dispose = (): void => {
     if (disposed) return;
     disposed = true;
-    for (const p of prepared.values()) p.image?.unref?.();
+    for (const p of prepared.values()) {
+      // 逐張獨立 try/catch：單張 unref 拋錯不得中斷其餘釋放，也不得往外拋出而遮蔽原始錯誤
+      try {
+        p.image?.unref?.();
+      } catch {
+        /* 吞掉單張釋放失敗，繼續釋放其餘影像 */
+      }
+    }
   };
 
   return { assetLoader, finalize, dispose };

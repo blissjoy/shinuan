@@ -37,7 +37,7 @@ handle.dispose(); // 冪等；dispose 之後 writeInputs 一律拋 CatRiveDispos
 
 ## 失敗清理
 
-載入逾時、`onLoadError`、建立後初始化失敗時，會先對已建立的 Rive 實例呼叫 `cleanup()`，再釋放槽位影像；清理冪等（只執行一次）。
+載入逾時、`onLoadError`、建立後初始化失敗時，會先對已建立的 Rive 實例呼叫 `cleanup()`，再釋放槽位影像；清理冪等（只執行一次）。釋放槽位影像時逐張獨立 `try/catch`：單張 `unref()` 拋錯不影響其餘影像的釋放、不會往外拋出，因此也不會遮蔽原始錯誤（例如原始的 `CatRiveLoadError`）。
 
 載入時若 `createRive()` 在回傳前就同步觸發 `onLoad`，會等 `createRive()` 回傳後以實際實例完成解析（先到先贏：同一輪內其後的 `onLoadError` 忽略）；若 `createRive()` 回傳 `null`／`undefined`／非物件，則以 `CatRiveLoadError` 拒絕並執行同一套清理。`prepareSlotInjection()` 在逐槽解碼途中拋出任何例外（例如來源物件的 getter 拋錯）時，會先 `unref()` 已解碼完成的影像（`unref()` 本身拋錯不遮蔽原始例外），再把原始例外原樣拋出。
 

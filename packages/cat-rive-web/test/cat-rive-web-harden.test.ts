@@ -292,9 +292,85 @@ describe('N-3＝D-05 onLoad 同步觸發', () => {
     expect(c.cleanups()).toBe(1);
     expect(c.unrefs).toHaveLength(17);
   });
+
+  it('預審 NB-1：createRive 同步拋例外 → CatRiveLoadError（建立 Rive 實例失敗）、影像各 unref 一次', async () => {
+    const c = syncRuntime(() => {
+      throw new Error('create boom');
+    });
+    const p = createCatRiveWeb({ ...base, runtime: c.runtime });
+    await expect(p).rejects.toBeInstanceOf(CatRiveLoadError);
+    await expect(p).rejects.toThrow(/建立 Rive 實例失敗/);
+    await expect(p).rejects.toThrow(/create boom/);
+    expect(c.unrefs).toHaveLength(17);
+    expect(new Set(c.unrefs).size).toBe(17);
+  });
+
+  it('預審 NB-1：同步 onLoad 觸發後 createRive 才拋錯 → 仍以 CatRiveLoadError 拒絕、影像各 unref 一次', async () => {
+    const c = syncRuntime((params) => {
+      params.onLoad();
+      throw new Error('late create boom');
+    });
+    const p = createCatRiveWeb({ ...base, runtime: c.runtime });
+    await expect(p).rejects.toBeInstanceOf(CatRiveLoadError);
+    await expect(p).rejects.toThrow(/建立 Rive 實例失敗/);
+    expect(c.unrefs).toHaveLength(17);
+    expect(new Set(c.unrefs).size).toBe(17);
+  });
+
+  it('預審 NB-2：其中一張 unref 拋錯 → 其餘仍各釋放一次，且 onLoadError 拒絕原因仍為原始 CatRiveLoadError', async () => {
+    const unrefs: string[] = [];
+    const runtime: RiveRuntimeFacade = {
+      packageName: 'fake',
+      version: '0',
+      decodeImage: async (b) => {
+        const tag = tagOf(b);
+        return {
+          unref: () => {
+            unrefs.push(tag);
+            if (unrefs.length === 3) throw new Error('unref boom');
+          },
+        };
+      },
+      createRive: (params) => {
+        queueMicrotask(() => params.onLoadError('orig'));
+        return { activeArtboard: 'ShinuanCatRoot', stateMachineNames: ['CatMainSM'], stateMachineInputs: () => contractInputs(), cleanup: () => {} };
+      },
+    };
+    const p = createCatRiveWeb({ ...base, runtime });
+    await expect(p).rejects.toBeInstanceOf(CatRiveLoadError);
+    await expect(p).rejects.toThrow(/Runtime 回報載入失敗/);
+    expect(unrefs).toHaveLength(17);
+    expect(new Set(unrefs).size).toBe(17);
+  });
+
+  it('預審 NB-2：dispose() 時單張 unref 拋錯不外拋、不中斷其餘釋放', async () => {
+    const unrefs: string[] = [];
+    const runtime: RiveRuntimeFacade = {
+      packageName: 'fake',
+      version: '0',
+      decodeImage: async (b) => {
+        const tag = tagOf(b);
+        return {
+          unref: () => {
+            unrefs.push(tag);
+            if (unrefs.length === 1) throw new Error('unref boom');
+          },
+        };
+      },
+      createRive: (params) => {
+        queueMicrotask(() => params.onLoad());
+        return { activeArtboard: 'ShinuanCatRoot', stateMachineNames: ['CatMainSM'], stateMachineInputs: () => contractInputs(), cleanup: () => {} };
+      },
+    };
+    const h = await createCatRiveWeb({ ...base, runtime });
+    expect(() => h.dispose()).not.toThrow();
+    expect(unrefs).toHaveLength(17);
+    h.dispose();
+    expect(unrefs).toHaveLength(17);
+  });
 });
 
-describe('N-4 dispose() 後阻擋 writeInputs()', () => {
+describe('N-4dispose() 後阻擋 writeInputs()', () => {
   it('dispose 之後 writeInputs 一律拋 CatRiveDisposedError（不論 strict），且不觸碰 Runtime Input', async () => {
     const ins = contractInputs();
     const { runtime } = fakeRuntime({ riveInputs: ins });
