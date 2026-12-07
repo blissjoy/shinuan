@@ -101,7 +101,8 @@ export function png(tag: string): Uint8Array {
   return concat(SIG, ihdr(1, 1), chunk('tEXt', new TextEncoder().encode(`${TAG_PREFIX}${tag}`)), idatFor(1, 1), chunk('IEND', new Uint8Array(0)));
 }
 export function tagOf(bytes: Uint8Array): string {
-  const m = /tag=(\w+)/.exec(String.fromCharCode(...bytes));
+  // 不用展開運算子，避免大型輸入超出呼叫堆疊
+  const m = /tag=(\w+)/.exec(new TextDecoder('latin1').decode(bytes));
   return m?.[1] ?? '';
 }
 

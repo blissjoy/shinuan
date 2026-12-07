@@ -24,6 +24,8 @@ export * from './slots';
 export {
   MAX_INFLATED_BYTES,
   MAX_PIXEL_BYTES,
+  MAX_PNG_CHUNKS,
+  MAX_PNG_INPUT_BYTES,
   MAX_SLOT_PNG_DIMENSION,
   parsePngInfo,
   safeAdd,
@@ -66,6 +68,14 @@ export class CatRiveLoadError extends Error {
   }
 }
 
+/** `dispose()` 之後仍呼叫 `writeInputs()` 時拋出（不論 `strict` 設定）。 */
+export class CatRiveDisposedError extends Error {
+  constructor() {
+    super('Rive 實例已釋放（dispose 已呼叫），不得再寫入 Input');
+    this.name = 'CatRiveDisposedError';
+  }
+}
+
 export interface CreateCatRiveWebOptions {
   /** 外部傳入的畫布（轉接層不建立、不查詢 DOM）。 */
   readonly canvas: unknown;
@@ -90,7 +100,7 @@ export interface CatRiveWebHandle {
   readonly instance: RiveInstanceLike;
   /** 目前 Runtime 的 Input 物件（供測試讀值）。 */
   readonly runtimeInputs: readonly StateMachineInputLike[];
-  /** 依名稱寫入全部 12 個 Input；名稱或型別不符預設拋 `CatInputContractError`。 */
+  /** 依名稱寫入全部 12 個 Input；名稱或型別不符預設拋 `CatInputContractError`；`dispose()` 之後一律拋 `CatRiveDisposedError`。 */
   writeInputs(values: CatMainSMInputs, options?: WriteInputsOptions): InputWriteResult;
   dispose(): void;
 }
@@ -131,6 +141,9 @@ export async function createCatRiveWeb(options: CreateCatRiveWebOptions): Promis
   try {
     instance = await new Promise<RiveInstanceLike>((resolve, reject) => {
       let settled = false;
+      // onLoad 在 createRive 回傳前同步觸發時，先記錄，待取得實例後再解析（先到先贏：其後的 onLoadError 忽略）
+      let loadedEarly = false;
+      let returned = false;
       const timer = setTimeout(() => {
         if (settled) return;
         settled = true;
@@ -152,12 +165,31 @@ export async function createCatRiveWeb(options: CreateCatRiveWebOptions): Promis
           stateMachine: stateMachineName,
           autoplay: true,
           assetLoader: slots.assetLoader,
-          onLoad: () => finish(() => resolve(created as RiveInstanceLike), false),
-          onLoadError: (e) => finish(() => reject(new CatRiveLoadError('Runtime 回報載入失敗', e)), true),
+          onLoad: () => {
+            if (settled || loadedEarly) return;
+            if (!returned) {
+              loadedEarly = true;
+              return;
+            }
+            finish(() => resolve(created as RiveInstanceLike), false);
+          },
+          onLoadError: (e) => {
+            if (loadedEarly) return;
+            finish(() => reject(new CatRiveLoadError('Runtime 回報載入失敗', e)), true);
+          },
           ...(options.onAdvance ? { onAdvance: options.onAdvance } : {}),
         });
+        returned = true;
         // onLoadError 若在 createRive 回傳前同步觸發，此時 created 才有值，補做清理
         if (cleaned) created?.cleanup?.();
+        else if (typeof created !== 'object' || created === null) {
+          // createRive 回傳 null／undefined／非物件：無實例可用，以載入錯誤拒絕並執行既有清理
+          const bad: unknown = created;
+          created = null;
+          finish(() => reject(new CatRiveLoadError('createRive 未回傳有效的 Rive 實例', bad)), true);
+        } else if (loadedEarly) {
+          finish(() => resolve(created as RiveInstanceLike), false);
+        }
       } catch (e) {
         finish(() => reject(new CatRiveLoadError(`建立 Rive 實例失敗：${e instanceof Error ? e.message : String(e)}`, e)), true);
       }
@@ -189,11 +221,18 @@ export async function createCatRiveWeb(options: CreateCatRiveWebOptions): Promis
     throw e;
   }
 
+  let handleDisposed = false;
   return {
     diagnostics,
     instance,
     runtimeInputs,
-    writeInputs: (values, opts) => writeCatMainSMInputs(runtimeInputs, values, opts),
-    dispose: cleanupAll,
+    writeInputs: (values, opts) => {
+      if (handleDisposed) throw new CatRiveDisposedError();
+      return writeCatMainSMInputs(runtimeInputs, values, opts);
+    },
+    dispose: () => {
+      handleDisposed = true;
+      cleanupAll();
+    },
   };
 }
