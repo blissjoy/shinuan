@@ -307,7 +307,9 @@ function listFiles(dir: string): string[] {
   return out;
 }
 
-beforeAll(() => {
+let riveReady = false;
+function setupRive(): void {
+  if (riveReady) return;
   cli = resolveRiveCli();
   if (!cli) throw new Error('找不到 Rive CLI（RIVE_CLI_PATH → PATH → %USERPROFILE%\\.rive\\bin\\rive.exe）；本測試不略過。');
   verify = riveVerify(cli);
@@ -322,19 +324,17 @@ beforeAll(() => {
   const sms = ofType('StateMachine');
   if (sms.length !== 1 || !sms[0]) throw new Error('應恰有 1 個 StateMachine');
   sm = sms[0];
-}, 180_000);
+  riveReady = true;
+}
+
+// 僅依賴真實 Rive CLI 的 describe 於其範圍內呼叫；純單元測試（無 CLI）不得呼叫。
+const useRiveCli = (): void => beforeAll(setupRive, 180_000);
 
 // ---------------------------------------------------------------------------
-// AC-1｜編譯與結構零錯誤、.riv 檔頭與體積
+// 純單元測試：parseVerifySummary／judgeVerify（不解析、不啟動、不要求安裝 Rive CLI）
 // ---------------------------------------------------------------------------
 
-describe('AC-1｜rive --verify／inspect 零錯誤與 .riv 產物', () => {
-  it('rive --verify 退出碼 0、0 errors、0 warnings', () => {
-    expect(verify.status).toBe(0);
-    expect(verify.summaries.length).toBeGreaterThan(0);
-    expect(judgeVerify(verify.status, verify.summaries).ok).toBe(true);
-  });
-
+describe('AC-4（#163）｜parseVerifySummary／judgeVerify 純單元（不需 Rive CLI）', () => {
   it('parseVerifySummary／judgeVerify：無摘要 fail-closed', () => {
     expect(parseVerifySummary('nothing')).toEqual([]);
     const j = judgeVerify(0, parseVerifySummary('nothing'));
@@ -399,6 +399,19 @@ describe('AC-1｜rive --verify／inspect 零錯誤與 .riv 產物', () => {
     expect(judgeVerify(1, [{ errors: 0, warnings: 0 }]).ok).toBe(false);
     expect(judgeVerify(null, [{ errors: 0, warnings: 0 }]).ok).toBe(false);
   });
+});
+
+// ---------------------------------------------------------------------------
+// AC-1｜編譯與結構零錯誤、.riv 檔頭與體積
+// ---------------------------------------------------------------------------
+
+describe('AC-1｜rive --verify／inspect 零錯誤與 .riv 產物', () => {
+  useRiveCli();
+  it('rive --verify 退出碼 0、0 errors、0 warnings', () => {
+    expect(verify.status).toBe(0);
+    expect(verify.summaries.length).toBeGreaterThan(0);
+    expect(judgeVerify(verify.status, verify.summaries).ok).toBe(true);
+  });
 
   it('rive inspect --json：problems 為空陣列', () => {
     expect(inspectJson.problems).toEqual([]);
@@ -452,6 +465,7 @@ describe('AC-1｜rive --verify／inspect 零錯誤與 .riv 產物', () => {
 // ---------------------------------------------------------------------------
 
 describe('AC-2｜Artboard、CatMainSM、Image Asset 槽位與骨架樹命名', () => {
+  useRiveCli();
   it('預設 Artboard 為 ShinuanCatRoot、1024×1024、無背景 Fill／Stroke', () => {
     expect(inspectJson.defaultArtboard.name).toBe(ARTBOARD);
     expect(inspectJson.artboards).toHaveLength(1);
@@ -549,6 +563,7 @@ describe('AC-2｜Artboard、CatMainSM、Image Asset 槽位與骨架樹命名', (
 // ---------------------------------------------------------------------------
 
 describe('AC-3｜鐵律 A：眼眶 ClippingShape 裁切與眨眼保護', () => {
+  useRiveCli();
   for (const side of ['L', 'R'] as const) {
     it(`eye_clip_${side}：ClippingShape 裁切眼眶與瞳孔，裁切 Shape 無 Fill／Stroke 且非 hidden`, () => {
       const group = component(`eye_${side}_group`);
@@ -630,6 +645,7 @@ describe('AC-3｜鐵律 A：眼眶 ClippingShape 裁切與眨眼保護', () => {
 // ---------------------------------------------------------------------------
 
 describe('AC-4｜鐵律 B：2.5D 視差、零翻面、異色瞳不互換與跨中線微蹲', () => {
+  useRiveCli();
   it('全部 LinearAnimation 中 root／pelvis／torso／head 之 scaleX 恆 >= 0.90（含彈性回彈下界與靜止值）', () => {
     let scanned = 0;
     for (const name of NO_FLIP_NODES) {
@@ -764,6 +780,7 @@ describe('AC-4｜鐵律 B：2.5D 視差、零翻面、異色瞳不互換與跨�
 // ---------------------------------------------------------------------------
 
 describe('AC-5｜CoreMotion 6 支 P0-B、TailTrack 8 態、LocalPhysics 0..4 與安全回退', () => {
+  useRiveCli();
   it('CoreMotion：6 支循環動畫 idle／walk／sit／sleep／eat／pet，入口為 idle', () => {
     const l = layer('CoreMotion');
     expect(states(l).map(stateAnimName)).toEqual(CORE_ANIMS);
