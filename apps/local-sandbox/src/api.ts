@@ -237,12 +237,25 @@ function ownField(body: Readonly<Record<string, unknown>>, key: string): unknown
   return Object.hasOwn(body, key) ? body[key] : undefined;
 }
 
-/** POST 之 Content-Type 須為 application/json；charset 參數若存在須為 utf-8（NB-01）。 */
+/**
+ * POST 之 Content-Type 須為 application/json；所有名稱為 charset 的參數（名稱去空白、不分大小寫）
+ * 其值（去外側空白、僅頭尾成對時去外層雙引號且引號內不再 trim、不分大小寫）皆須為 utf-8／utf8；
+ * 空值、單側引號、無 `=` 的 charset 參數皆視為不合法（NB-01、Issue #153）。其他名稱之參數不受限。
+ */
 function requireJsonContentType(req: IncomingMessage): void {
   const header = req.headers['content-type'];
   const [mediaType = '', ...params] = (header ?? '').split(';').map((part) => part.trim().toLowerCase());
-  const charset = params.find((p) => p.startsWith('charset='))?.slice('charset='.length).replace(/^"|"$/g, '');
-  if (mediaType !== 'application/json' || (charset !== undefined && charset !== 'utf-8' && charset !== 'utf8')) {
+  const charsetValues: string[] = [];
+  for (const param of params) {
+    const eq = param.indexOf('=');
+    const name = (eq < 0 ? param : param.slice(0, eq)).trim();
+    if (name !== 'charset') continue;
+    let value = eq < 0 ? '' : param.slice(eq + 1).trim();
+    if (value.length >= 2 && value.startsWith('"') && value.endsWith('"')) value = value.slice(1, -1);
+    charsetValues.push(value);
+  }
+  const charsetOk = charsetValues.every((v) => v === 'utf-8' || v === 'utf8');
+  if (mediaType !== 'application/json' || !charsetOk) {
     throw new HttpError(415, 'UNSUPPORTED_MEDIA_TYPE', 'Content-Type must be application/json (UTF-8).');
   }
 }

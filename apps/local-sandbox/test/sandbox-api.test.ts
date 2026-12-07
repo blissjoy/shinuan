@@ -353,6 +353,51 @@ describe('NB-01：本機邊界（Content-Type／Origin／Host）', () => {
     expect(r.json['ok']).toBe(true);
   });
 
+  it.each([
+    ['charset 等號前後空白', 'application/json; charset = latin1'],
+    ['charset 等號前空白', 'application/json; charset =latin1'],
+    ['CHARSET 大寫名稱', 'application/json; CHARSET=latin1'],
+    ['重複 charset（合法在前）', 'application/json; charset=utf-8; charset=latin1'],
+    ['重複 charset（合法在後）', 'application/json; charset=latin1; charset=utf-8'],
+    ['charset 空值', 'application/json; charset='],
+    ['charset 空引號', 'application/json; charset=""'],
+  ])('POST Content-Type charset 繞過變形 %s → 415 UNSUPPORTED_MEDIA_TYPE（Issue #153）', async (_n, contentType) => {
+    const r = await rawRequest('/api/genetics/roll', { headers: { 'content-type': contentType }, body: VALID_ROLL });
+    expect(r.status).toBe(415);
+    expect(r.json).toMatchObject({ ok: false, code: 'UNSUPPORTED_MEDIA_TYPE' });
+  });
+
+  it.each([
+    ['charset 空白變形但值合法', 'application/json; charset = utf-8'],
+    ['重複但都合法', 'application/json; charset=utf-8; charset=UTF-8'],
+    ['引號包覆', 'application/json; charset="utf-8"'],
+  ])('POST Content-Type charset 合法變形 %s → 200（Issue #153）', async (_n, contentType) => {
+    const r = await rawRequest('/api/genetics/roll', { headers: { 'content-type': contentType }, body: VALID_ROLL });
+    expect(r.status).toBe(200);
+    expect(r.json['ok']).toBe(true);
+  });
+
+  it.each([
+    ['前引號未成對', 'application/json; charset="utf-8'],
+    ['後引號未成對', 'application/json; charset=utf-8"'],
+    ['charset 無等號', 'application/json; charset'],
+    ['合法 charset 後接無等號 charset', 'application/json; charset=utf-8; charset'],
+  ])('POST Content-Type charset 第 2 輪邊界 %s → 415 UNSUPPORTED_MEDIA_TYPE（Issue #153）', async (_n, contentType) => {
+    const r = await rawRequest('/api/genetics/roll', { headers: { 'content-type': contentType }, body: VALID_ROLL });
+    expect(r.status).toBe(415);
+    expect(r.json).toMatchObject({ ok: false, code: 'UNSUPPORTED_MEDIA_TYPE' });
+  });
+
+  it.each([
+    ['引號內前後空白', 'application/json; charset=" utf-8 "'],
+    ['引號內尾端空白', 'application/json; charset="utf-8 "'],
+    ['大寫無等號加尾端空白', 'application/json; CHARSET '],
+  ])('POST Content-Type charset 第 3 輪邊界 %s → 415 UNSUPPORTED_MEDIA_TYPE（Issue #153）', async (_n, contentType) => {
+    const r = await rawRequest('/api/genetics/roll', { headers: { 'content-type': contentType }, body: VALID_ROLL });
+    expect(r.status).toBe(415);
+    expect(r.json).toMatchObject({ ok: false, code: 'UNSUPPORTED_MEDIA_TYPE' });
+  });
+
   it('POST 跨來源 Origin → 403 FORBIDDEN_ORIGIN；同源 Origin → 200', async () => {
     const headers = { 'content-type': 'application/json' };
     for (const origin of ['https://evil.example', 'http://localhost.evil.example', 'null', baseUrl.replace('http:', 'https:')]) {
