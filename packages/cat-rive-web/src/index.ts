@@ -204,6 +204,7 @@ export async function createCatRiveWeb(options: CreateCatRiveWebOptions): Promis
   try {
     runtimeInputs = instance.stateMachineInputs(stateMachineName) ?? [];
     const names = instance.stateMachineNames;
+    if (!Array.isArray(names)) throw new TypeError('stateMachineNames 不是陣列');
     diagnostics = {
       runtime: { packageName: runtime.packageName, version: runtime.version },
       expectedArtboard: artboardName,

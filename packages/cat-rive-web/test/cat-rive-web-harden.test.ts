@@ -392,6 +392,15 @@ describe('N-3＝D-05 onLoad 同步觸發', () => {
       /載入後初始化失敗：/,
       (d) => expect(d).toBeInstanceOf(TypeError),
     ],
+    [
+      'stateMachineNames 為字串（具 slice／includes 的非陣列）',
+      (inst) => void ((inst as unknown as Record<string, unknown>).stateMachineNames = 'CatMainSM'),
+      /載入後初始化失敗：stateMachineNames 不是陣列/,
+      (d) => {
+        expect(d).toBeInstanceOf(TypeError);
+        expect((d as Error).message).toMatch(/stateMachineNames 不是陣列/);
+      },
+    ],
   ];
   for (const [label, mutate, msg, checkDetail] of postLoadCases) {
     for (const mode of ['同步 onLoad', '非同步 onLoad'] as const) {
@@ -442,7 +451,7 @@ describe('N-3＝D-05 onLoad 同步觸發', () => {
   });
 });
 
-describe('N-4dispose() 後阻擋 writeInputs()', () => {
+describe('N-4 dispose() 後阻擋 writeInputs()', () => {
   it('dispose 之後 writeInputs 一律拋 CatRiveDisposedError（不論 strict），且不觸碰 Runtime Input', async () => {
     const ins = contractInputs();
     const { runtime } = fakeRuntime({ riveInputs: ins });
@@ -719,7 +728,10 @@ describe('R4-2 validatePng() 缺少 DecompressionStream', () => {
     });
   });
 
-  /** 以自有 `buffer` 存取器計數：checkStructure() 每次呼叫恰讀取一次 `bytes.buffer`（建立 DataView），藉此觀察結構檢查次數。 */
+  /**
+   * 以自有 `buffer` 存取器計數：checkStructure() 每次呼叫恰讀取一次 `bytes.buffer`（建立 DataView），藉此觀察結構檢查次數。
+   * 注意：這是刻意依賴 checkStructure()「每次呼叫恰讀一次 buffer」的實作耦合；日後重構該處（例如改用其他方式建立 DataView）須同步調整本測試。
+   */
   function countStructureChecks(bytes: Uint8Array): { bytes: Uint8Array; count: () => number } {
     const copy = bytes.slice();
     let n = 0;
@@ -749,7 +761,7 @@ describe('R4-2 validatePng() 缺少 DecompressionStream', () => {
     });
   });
 
-  it('prepareSlotInjection：缺少 DecompressionStream 且結構損毀時只做一次結構檢查；reason 為「無效的 PNG」、寬高為 null、不呼叫 decodeImage', async () => {
+  it('prepareSlotInjection：缺少 DecompressionStream 且結構損毀時只做一次結構檢查；reason 為「無效的 PNG」、寬高皆為 0、不呼叫 decodeImage', async () => {
     await withoutDs(async () => {
       const { runtime, decoded } = fakeRuntime();
       const corrupt = png('nods7');
@@ -762,6 +774,8 @@ describe('R4-2 validatePng() 缺少 DecompressionStream', () => {
       expect(r.status).toBe('error');
       expect(r.reason).toMatch(/^無效的 PNG 檔頭或內容損毀（.+；\d+ 位元組），未送交 decodeImage$/);
       expect(r.reason).not.toMatch(/缺少 DecompressionStream，無法完整驗證 PNG，未送交/);
+      expect(r.width).toBe(0);
+      expect(r.height).toBe(0);
       expect(decoded).not.toContain('nods7');
     });
   });
