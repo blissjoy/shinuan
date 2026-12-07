@@ -235,12 +235,36 @@ export interface ValidatePngOptions {
   readonly maxInflatedBytes?: number;
 }
 
+/**
+ * 內部使用（不自 index.ts 匯出）：與 {@link validatePng} 相同的驗證，但只做一次結構檢查，
+ * 並以 `missingDecompressionStream` 標示「結構與 CRC 通過、但因缺少 `DecompressionStream` 而無法完整驗證」。
+ */
+export interface PngValidationDetailed extends PngValidation {
+  readonly missingDecompressionStream: boolean;
+}
+
+/** 完整驗證（結構、CRC、zlib 解壓、長度、逐列 filter byte）；供 slots.ts 取得缺 DecompressionStream 的辨識欄位。 */
+export async function validatePngDetailed(bytes: Uint8Array, options: ValidatePngOptions = {}): Promise<PngValidationDetailed> {
+  const r = checkStructure(bytes);
+  if ('error' in r) return { ...r.error, missingDecompressionStream: false };
+  const DS = (globalThis as { DecompressionStream?: DecompressionStreamCtor }).DecompressionStream;
+  if (!DS) {
+    return {
+      ...fail('執行環境缺少 DecompressionStream，無法完整驗證 PNG（僅完成結構與 CRC 檢查，請改用 parsePngInfo 取得結構資訊）', r.width, r.height),
+      missingDecompressionStream: true,
+    };
+  }
+  return { ...(await inflateAndCheck(r, options)), missingDecompressionStream: false };
+}
+
 /** 完整驗證（結構、CRC、zlib 解壓、長度、逐列 filter byte）。 */
 export async function validatePng(bytes: Uint8Array, options: ValidatePngOptions = {}): Promise<PngValidation> {
-  const r = checkStructure(bytes);
-  if ('error' in r) return r.error;
-  const DS = (globalThis as { DecompressionStream?: DecompressionStreamCtor }).DecompressionStream;
-  if (!DS) return fail('執行環境缺少 DecompressionStream，無法完整驗證 PNG（僅完成結構與 CRC 檢查，請改用 parsePngInfo 取得結構資訊）', r.width, r.height);
+  const { missingDecompressionStream: _m, ...rest } = await validatePngDetailed(bytes, options);
+  return rest;
+}
+
+async function inflateAndCheck(r: Structure, options: ValidatePngOptions): Promise<PngValidation> {
+  const DS = (globalThis as { DecompressionStream?: DecompressionStreamCtor }).DecompressionStream as DecompressionStreamCtor;
 
   const stride = r.rowBytes + 1;
   const expected = r.expected;

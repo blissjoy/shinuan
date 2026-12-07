@@ -718,4 +718,59 @@ describe('R4-2 validatePng() 缺少 DecompressionStream', () => {
       expect(decoded).not.toContain('nods5');
     });
   });
+
+  /** 以自有 `buffer` 存取器計數：checkStructure() 每次呼叫恰讀取一次 `bytes.buffer`（建立 DataView），藉此觀察結構檢查次數。 */
+  function countStructureChecks(bytes: Uint8Array): { bytes: Uint8Array; count: () => number } {
+    const copy = bytes.slice();
+    let n = 0;
+    const buf = copy.buffer;
+    Object.defineProperty(copy, 'buffer', {
+      get() {
+        n++;
+        return buf;
+      },
+    });
+    return { bytes: copy, count: () => n };
+  }
+
+  it('prepareSlotInjection：缺少 DecompressionStream 時每張圖只做一次結構檢查（結構通過）；reason／寬高／decodeImage 不變', async () => {
+    await withoutDs(async () => {
+      const { runtime, decoded } = fakeRuntime();
+      const c = countStructureChecks(png('nods6'));
+      const inj = await prepareSlotInjection(runtime, { sources: { ...fullSources(), slot_nose: { pngBytes: c.bytes, origin: 'good.png' } } });
+      inj.assetLoader(new FakeAsset('slot_nose'));
+      const r = inj.finalize().slots.find((x) => x.slot === 'slot_nose')!;
+      expect(c.count()).toBe(1);
+      expect(r.status).toBe('error');
+      expect(r.reason).toBe('執行環境缺少 DecompressionStream，無法完整驗證 PNG，未送交 decodeImage');
+      expect(r.width).toBe(1);
+      expect(r.height).toBe(1);
+      expect(decoded).not.toContain('nods6');
+    });
+  });
+
+  it('prepareSlotInjection：缺少 DecompressionStream 且結構損毀時只做一次結構檢查；reason 為「無效的 PNG」、寬高為 null、不呼叫 decodeImage', async () => {
+    await withoutDs(async () => {
+      const { runtime, decoded } = fakeRuntime();
+      const corrupt = png('nods7');
+      corrupt[20] = corrupt[20]! ^ 0xff; // IHDR 資料位元組被改動 → CRC 不符（結構損毀，且已進入 chunk 走訪）
+      const c = countStructureChecks(corrupt);
+      const inj = await prepareSlotInjection(runtime, { sources: { ...fullSources(), slot_nose: { pngBytes: c.bytes, origin: 'cut.png' } } });
+      inj.assetLoader(new FakeAsset('slot_nose'));
+      const r = inj.finalize().slots.find((x) => x.slot === 'slot_nose')!;
+      expect(c.count()).toBe(1);
+      expect(r.status).toBe('error');
+      expect(r.reason).toMatch(/^無效的 PNG 檔頭或內容損毀（.+；\d+ 位元組），未送交 decodeImage$/);
+      expect(r.reason).not.toMatch(/缺少 DecompressionStream，無法完整驗證 PNG，未送交/);
+      expect(decoded).not.toContain('nods7');
+    });
+  });
+
+  it('有 DecompressionStream 時 validatePng 對外結果不變，且每次呼叫只做一次結構檢查', async () => {
+    const c = countStructureChecks(png('withds'));
+    const v = await validatePng(c.bytes);
+    expect(c.count()).toBe(1);
+    expect(v).toEqual({ ok: true, width: 1, height: 1, reason: null, inflateChecked: true });
+    expect(Object.keys(v).sort()).toEqual(['height', 'inflateChecked', 'ok', 'reason', 'width']);
+  });
 });

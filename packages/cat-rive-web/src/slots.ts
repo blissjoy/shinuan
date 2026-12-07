@@ -6,7 +6,7 @@
  */
 
 import { SLOT_NAMES, type SlotName } from '@shinuan/cat-compositor';
-import { parsePngInfo, validatePng } from './png-validate';
+import { validatePngDetailed } from './png-validate';
 import type { DecodedImageLike, RiveFileAssetLike, RiveRuntimeFacade } from './types';
 
 export type SlotStatus = 'loaded' | 'missing' | 'fallback' | 'error';
@@ -89,22 +89,19 @@ async function decodeOne(
   isPlaceholder: boolean,
   reason: string | null,
 ): Promise<Prepared> {
-  const v = await validatePng(bytes);
+  const v = await validatePngDetailed(bytes);
   if (!v.ok) {
     // 環境缺少 DecompressionStream 但結構與 CRC 皆通過：維持既有的 Fail-Closed 原因文字，不送交 decodeImage
-    if (!v.inflateChecked && typeof (globalThis as { DecompressionStream?: unknown }).DecompressionStream === 'undefined') {
-      const info = parsePngInfo(bytes);
-      if (info !== null) {
-        return {
-          image: null,
-          width: info.width,
-          height: info.height,
-          status: 'error',
-          origin,
-          isPlaceholder,
-          reason: '執行環境缺少 DecompressionStream，無法完整驗證 PNG，未送交 decodeImage',
-        };
-      }
+    if (v.missingDecompressionStream) {
+      return {
+        image: null,
+        width: v.width,
+        height: v.height,
+        status: 'error',
+        origin,
+        isPlaceholder,
+        reason: '執行環境缺少 DecompressionStream，無法完整驗證 PNG，未送交 decodeImage',
+      };
     }
     return {
       image: null,
