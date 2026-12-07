@@ -74,6 +74,7 @@ import {
   deriveExpressionIndices,
   isTurnSquashTriggered,
   mapViewModelToRiveInputs,
+  parseManifest,
   resolveCoreAnimIndex,
   resolveTurnEffectiveSign,
   sanitizeCoreAnimIndex,
@@ -1407,5 +1408,403 @@ describe('SHINUAN-B2-01c D4-P3 實測視差與眼皮開合常數', () => {
     expect(n.earOffsetX).toBe(8);
     expect(p.earOffsetX).toBe(-n.earOffsetX);
     expect(Math.abs(p.earOffsetX)).toBe(TURN_REFERENCE_AMPLITUDES.earOffsetPx);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// SHINUAN-BUG-RIVE-BRIDGE-ACCESSOR（Issue #154）：D-03 accessor 單次安全讀取、D-04 manifest own-data 快照
+// ---------------------------------------------------------------------------
+
+describe('D-03 mapViewModelToRiveInputs accessor 單次安全讀取與確定性回退', () => {
+  const boom = (name: string) => () => {
+    throw new Error(name);
+  };
+
+  /** 建立「每次讀取計數」的物件；`values` 為各鍵第 n 次讀取之回傳（超出取最後一個）。 */
+  function counted(values: Record<string, unknown[]>, thrower: readonly string[] = []) {
+    const reads: Record<string, number> = {};
+    const o: Record<string, unknown> = {};
+    for (const key of [...Object.keys(values), ...thrower]) {
+      reads[key] = 0;
+      Object.defineProperty(o, key, {
+        enumerable: true,
+        get() {
+          reads[key]! += 1;
+          if (thrower.includes(key)) throw new Error(`accessor-${key}`);
+          const seq = values[key]!;
+          return seq[Math.min(reads[key]! - 1, seq.length - 1)];
+        },
+      });
+    }
+    return { o, reads };
+  }
+
+  it('探針情境：animationId 變異 getter 與 display.isSleeping 拋錯，不拋例外且每屬性僅讀 1 次', () => {
+    const behavior = counted({ animationId: ['idle', 'sleep'], tailState: ['curled_high', 'neutral'], iconIds: [['health_critical']] });
+    const display = counted({ isHealthCritical: [false, true] }, ['isSleeping']);
+    const vm = { behavior: behavior.o, display: display.o } as unknown as PetViewModel;
+    let s!: ReturnType<typeof mapViewModelToRiveInputs>;
+    expect(() => {
+      s = mapViewModelToRiveInputs(vm);
+    }).not.toThrow();
+    expect(s.coreAnimIndex).toBe(CORE_ANIM_INDEX_MAP.idle);
+    expect(s.isSleeping).toBe(false);
+    expect(s.isHealthCritical).toBe(false);
+    expect(s.tailStateIndex).toBe(0);
+    expect(s.diagnostics.tailStateFallback?.received).toBe('curled_high');
+    expect(s.showStatusBubble).toBe(true);
+    expect(behavior.reads).toEqual({ animationId: 1, tailState: 1, iconIds: 1 });
+    expect(display.reads).toEqual({ isHealthCritical: 1, isSleeping: 1 });
+  });
+
+  it('viewModel／behavior／display／local 為 null、非物件或 getter 拋錯時回退預設且不拋例外', () => {
+    const throwingVm = {
+      get behavior() {
+        throw new Error('b');
+      },
+      get display() {
+        throw new Error('d');
+      },
+    };
+    const bads: unknown[] = [null, undefined, 42, 'x', true, throwingVm, new Proxy({}, { get: boom('proxy') })];
+    for (const bad of bads) {
+      let s!: ReturnType<typeof mapViewModelToRiveInputs>;
+      expect(() => {
+        s = mapViewModelToRiveInputs(bad as PetViewModel, bad as LocalInteractionInput);
+      }).not.toThrow();
+      expect(toCatMainSMInputs(s)).toEqual({
+        coreAnimIndex: 0,
+        isSleeping: false,
+        isHealthCritical: false,
+        tailStateIndex: 0,
+        eyelidExprIndex: 0,
+        mouthExprIndex: 0,
+        blinkTrigger: false,
+        lookX: 0,
+        lookY: 0,
+        turnDir: 0,
+        petTilt: 0,
+        localMotionIndex: 0,
+      });
+      expect(s.diagnostics.coreAnimFallback?.reason).toBe('unknown_animation_id');
+      expect(s.diagnostics.tailStateFallback?.reason).toBe('unknown_value');
+      expect(s.showStatusBubble).toBe(false);
+      expect(s.visibleIconIds).toEqual([]);
+      expect(Object.isFrozen(s.visibleIconIds)).toBe(true);
+    }
+    const vmNullParts = { behavior: null, display: 7 } as unknown as PetViewModel;
+    expect(() => mapViewModelToRiveInputs(vmNullParts)).not.toThrow();
+    expect(mapViewModelToRiveInputs(vmNullParts).coreAnimIndex).toBe(0);
+  });
+
+  it('各欄位 throwing getter 逐一隔離：僅該欄位回退，其餘欄位照常，且各 getter 僅讀 1 次', () => {
+    const behavior = counted({ tailState: ['fast_whip'], iconIds: [['fish']] }, ['animationId']);
+    const display = counted({ isSleeping: [true] }, ['isHealthCritical']);
+    const local = counted({ lookX: [0.5], lookY: [-0.5], turnDir: [1], blinkRequested: [true] }, ['petTilt', 'localMotionIndex']);
+    const vm = { behavior: behavior.o, display: display.o } as unknown as PetViewModel;
+    const s = mapViewModelToRiveInputs(vm, local.o as LocalInteractionInput);
+    expect(s.coreAnimIndex).toBe(0);
+    expect(s.diagnostics.coreAnimFallback?.reason).toBe('unknown_animation_id');
+    expect(s.tailStateIndex).toBe(TAIL_STATE_INDEX_MAP.fast_whip);
+    expect(s.isSleeping).toBe(true);
+    expect(s.isHealthCritical).toBe(false);
+    expect(s.lookX).toBe(0.5);
+    expect(s.lookY).toBe(-0.5);
+    expect(s.turnDir).toBe(1);
+    expect(s.petTilt).toBe(0);
+    expect(s.localMotionIndex).toBe(0);
+    expect(s.blinkTrigger).toBe(false);
+    expect(s.diagnostics.blinkSuppressedBySleep).toBe(true);
+    for (const r of [behavior.reads, display.reads, local.reads]) for (const n of Object.values(r)) expect(n).toBe(1);
+    expect(s.visibleIconIds).toEqual(['fish']);
+  });
+
+  it('tailState／變異 getter 僅取首次讀取值；local 布林與數值欄位 throwing 時回退 false／0', () => {
+    const display = counted({ isSleeping: [false, true], isHealthCritical: [true, false] });
+    const local = counted({ lookX: [1, -1], blinkRequested: [true, false], localMotionIndex: [3, 0] });
+    const behavior2 = counted({ animationId: ['eat', 'sleep'], iconIds: [[]] }, ['tailState']);
+    const s = mapViewModelToRiveInputs({ behavior: behavior2.o, display: display.o } as unknown as PetViewModel, local.o);
+    expect(s.coreAnimIndex).toBe(CORE_ANIM_INDEX_MAP.eat);
+    expect(s.tailStateIndex).toBe(0);
+    expect(s.diagnostics.tailStateFallback?.reason).toBe('unknown_value');
+    expect(s.isSleeping).toBe(false);
+    expect(s.isHealthCritical).toBe(true);
+    expect(s.lookX).toBe(1);
+    expect(s.blinkTrigger).toBe(true);
+    expect(s.localMotionIndex).toBe(3);
+    for (const r of [behavior2.reads, display.reads, local.reads]) for (const n of Object.values(r)) expect(n).toBe(1);
+  });
+
+  it('iconIds：合法陣列維持同一參照；getter 拋錯、非陣列、length 拋錯皆回退凍結空陣列且隱藏氣泡', () => {
+    const icons: IconId[] = ['fish'];
+    const ok = mapViewModelToRiveInputs({ behavior: { iconIds: icons }, display: {} } as unknown as PetViewModel);
+    expect(ok.visibleIconIds).toBe(icons);
+    expect(ok.showStatusBubble).toBe(true);
+
+    const emptyIcons: IconId[] = [];
+    const empty = mapViewModelToRiveInputs({ behavior: { iconIds: emptyIcons }, display: {} } as unknown as PetViewModel);
+    expect(empty.visibleIconIds).toBe(emptyIcons);
+    expect(empty.showStatusBubble).toBe(false);
+
+    const lengthThrows = new Proxy([], { get: boom('length') });
+    const getterThrows = { get iconIds() { throw new Error('iconIds'); } };
+    const cases: unknown[] = [getterThrows, { iconIds: 'fish' }, { iconIds: { length: 3 } }, { iconIds: null }, { iconIds: lengthThrows }];
+    for (const behavior of cases) {
+      let s!: ReturnType<typeof mapViewModelToRiveInputs>;
+      expect(() => {
+        s = mapViewModelToRiveInputs({ behavior, display: {} } as unknown as PetViewModel);
+      }).not.toThrow();
+      expect(s.visibleIconIds).toEqual([]);
+      expect(Object.isFrozen(s.visibleIconIds)).toBe(true);
+      expect(s.showStatusBubble).toBe(false);
+    }
+
+    // iconIds.length 變異 getter：僅讀 1 次
+    let lengthReads = 0;
+    const spyArr = new Proxy(['fish'] as IconId[], {
+      get(t, p, r) {
+        if (p === 'length') lengthReads += 1;
+        return Reflect.get(t, p, r);
+      },
+    });
+    const sp = mapViewModelToRiveInputs({ behavior: { iconIds: spyArr }, display: {} } as unknown as PetViewModel);
+    expect(sp.visibleIconIds).toBe(spyArr);
+    expect(lengthReads).toBe(1);
+  });
+});
+
+describe('D-04 parseManifest／buildRiveImportPlan 單次 own-data 快照與 fail-closed', () => {
+  const validAsset = () => ({
+    id: 'head__a',
+    file: 'head.png',
+    sha256: 'abc',
+    width: 1024,
+    height: 1024,
+    part: 'head',
+    variant: 'a',
+    layer: 'base',
+    contentBBox: { x: 1, y: 2, width: 3, height: 4 },
+    targetAnchor: { name: 'neck', x: 512, y: 520, basis: 'b', placement: 'in_place' },
+  });
+
+  it('探針情境：assets getter 首次回 []、之後回資產，只讀 1 次，不產生快照分裂', () => {
+    let assetReads = 0;
+    const manifest = {
+      get assets() {
+        assetReads += 1;
+        return assetReads === 1 ? [] : [{ id: 'x', file: 'x.png', part: 'head' }];
+      },
+      anchors: {},
+    };
+    let plan!: ReturnType<typeof buildRiveImportPlan>;
+    expect(() => {
+      plan = buildRiveImportPlan(manifest);
+    }).not.toThrow();
+    expect(assetReads).toBe(1);
+    expect(plan.errors).toEqual([]);
+    expect(plan.referenceAssets.length + plan.dynamicSlots.flatMap((s) => s.files).length).toBe(0);
+    expect(plan.complete).toBe(false);
+  });
+
+  it('頂層與 anchors／assets 容器欄位皆單次讀取', () => {
+    const reads: Record<string, number> = {};
+    const mk = (key: string, v: unknown) => ({
+      configurable: true,
+      enumerable: true,
+      get() {
+        reads[key] = (reads[key] ?? 0) + 1;
+        return reads[key] === 1 ? v : undefined;
+      },
+    });
+    const manifest = {};
+    Object.defineProperties(manifest, {
+      schemaVersion: mk('schemaVersion', 'v1'),
+      task: mk('task', 'T'),
+      pipelineVersion: mk('pipelineVersion', 'P'),
+      anchors: mk('anchors', { neck: { x: 512, y: 520 } }),
+      assets: mk('assets', [validAsset()]),
+    });
+    const { manifest: m, errors } = parseManifest(manifest);
+    expect(errors).toEqual([]);
+    expect(reads).toEqual({ schemaVersion: 1, task: 1, pipelineVersion: 1, anchors: 1, assets: 1 });
+    expect(m.schemaVersion).toBe('v1');
+    expect(m.task).toBe('T');
+    expect(m.pipelineVersion).toBe('P');
+    expect(m.anchors).toEqual({ neck: { x: 512, y: 520 } });
+    expect(m.assets).toHaveLength(1);
+  });
+
+  it('anchor 點位與資產巢狀欄位（contentBBox、targetAnchor、mirror、placement）皆單次讀取並為 own-data 快照', () => {
+    const reads: Record<string, number> = {};
+    const once = <T>(key: string, v: T, after: unknown) => ({
+      configurable: true,
+      enumerable: true,
+      get() {
+        reads[key] = (reads[key] ?? 0) + 1;
+        return reads[key] === 1 ? v : after;
+      },
+    });
+    const anchorObj = {};
+    Object.defineProperties(anchorObj, { x: once('anchor.x', 10, 'bad'), y: once('anchor.y', 20, 'bad') });
+    const bbox = {};
+    Object.defineProperties(bbox, {
+      x: once('bbox.x', 1, 'bad'),
+      y: once('bbox.y', 2, 'bad'),
+      width: once('bbox.width', 3, 'bad'),
+      height: once('bbox.height', 4, 'bad'),
+    });
+    const mirror = {};
+    Object.defineProperties(mirror, { name: once('mirror.name', 'eye_center_R', 0), x: once('mirror.x', 606, 0), y: once('mirror.y', 395, 0) });
+    const ta = {};
+    Object.defineProperties(ta, {
+      name: once('ta.name', 'eye_center_L', 0),
+      x: once('ta.x', 418, 'bad'),
+      y: once('ta.y', 395, 'bad'),
+      placement: once('ta.placement', 'closeup', 'bad'),
+      mirror: once('ta.mirror', mirror, null),
+    });
+    const placement = {};
+    Object.defineProperties(placement, { rule: once('pl.rule', 'r', 'bad'), offset: once('pl.offset', { dx: 1, dy: 2 }, null) });
+    const asset = { ...validAsset() };
+    Object.defineProperties(asset, {
+      contentBBox: once('asset.contentBBox', bbox, null),
+      targetAnchor: once('asset.targetAnchor', ta, null),
+      placement: once('asset.placement', placement, null),
+      id: once('asset.id', 'head__a', 'bad'),
+    });
+    const { manifest, errors } = parseManifest({ anchors: { p: anchorObj }, assets: [asset] });
+    expect(errors).toEqual([]);
+    for (const [k, n] of Object.entries(reads)) expect(n, k).toBe(1);
+    expect(manifest.anchors).toEqual({ p: { x: 10, y: 20 } });
+    const a = manifest.assets[0]!;
+    expect(a.id).toBe('head__a');
+    expect(a.contentBBox).toEqual({ x: 1, y: 2, width: 3, height: 4 });
+    expect(a.targetAnchor).toEqual({
+      name: 'eye_center_L',
+      x: 418,
+      y: 395,
+      placement: 'closeup',
+      mirror: { name: 'eye_center_R', x: 606, y: 395 },
+    });
+    expect(a.placement).toEqual({ rule: 'r', offset: { dx: 1, dy: 2 } });
+    // 快照不含原始 getter：所有巢狀物件之屬性皆為資料屬性
+    for (const o of [a, a.contentBBox, a.targetAnchor, a.targetAnchor.mirror, a.placement, manifest.anchors.p]) {
+      for (const d of Object.values(Object.getOwnPropertyDescriptors(o!))) expect('get' in d).toBe(false);
+    }
+    expect(a.targetAnchor).not.toBe(ta);
+    expect(a.contentBBox).not.toBe(bbox);
+
+    // 建構計畫後再度存取原物件不影響結果（快照獨立）
+    Object.defineProperty(ta, 'name', { value: 'mutated', configurable: true });
+    expect(a.targetAnchor.name).toBe('eye_center_L');
+  });
+
+  it('buildRiveImportPlan 全程僅消費快照：真實 manifest 之計畫與原始資料各屬性僅讀 1 次仍 complete', () => {
+    const real = JSON.parse(JSON.stringify(readCatManifest(ASSET_DIR))) as { assets: Array<Record<string, unknown>> };
+    let reads = 0;
+    const wrapAsset = (a: Record<string, unknown>) => {
+      const w: Record<string, unknown> = {};
+      for (const k of Object.keys(a)) {
+        let n = 0;
+        Object.defineProperty(w, k, {
+          enumerable: true,
+          get() {
+            n += 1;
+            reads += 1;
+            if (n > 1) throw new Error(`reread-${k}`);
+            return a[k];
+          },
+        });
+      }
+      return w;
+    };
+    const wrapped = { ...real, assets: real.assets.map(wrapAsset) };
+    const plan = buildRiveImportPlan(wrapped);
+    expect(reads).toBeGreaterThan(0);
+    expect(plan.errors).toEqual([]);
+    expect(plan.complete).toBe(true);
+    expect(serializeRiveImportPlan(plan)).toBe(serializeRiveImportPlan(buildRiveImportPlan(real)));
+  });
+
+  it('throwing getter（頂層、anchors、assets、元素、巢狀欄位）捕獲並記入 errors[]，complete === false 且不拋例外', () => {
+    const t = (name: string) => ({ configurable: true, enumerable: true, get: () => { throw new Error(name); } });
+    const asset = (key: string, nested?: 'bbox' | 'ta' | 'mirror' | 'placement') => {
+      const a: Record<string, unknown> = validAsset();
+      if (nested === 'bbox') a.contentBBox = Object.defineProperty({}, 'x', t('bbox-x'));
+      else if (nested === 'ta') a.targetAnchor = Object.defineProperty({ name: 'neck', y: 1 }, 'x', t('ta-x'));
+      else if (nested === 'mirror') a.targetAnchor = { name: 'n', x: 1, y: 2, mirror: Object.defineProperty({}, 'name', t('mirror-name')) };
+      else if (nested === 'placement') a.placement = Object.defineProperty({}, 'rule', t('placement-rule'));
+      else Object.defineProperty(a, key, t(`asset-${key}`));
+      return a;
+    };
+    const base = (extra: Record<string, unknown>): Record<string, unknown> => ({ anchors: {}, assets: [], ...extra });
+    const withGetter = (key: string) => Object.defineProperty(base({}), key, t(`top-${key}`));
+    const cases: Array<[string, unknown, string]> = [
+      ['schemaVersion', withGetter('schemaVersion'), 'top-schemaVersion'],
+      ['task', withGetter('task'), 'top-task'],
+      ['pipelineVersion', withGetter('pipelineVersion'), 'top-pipelineVersion'],
+      ['anchors', withGetter('anchors'), 'top-anchors'],
+      ['assets', withGetter('assets'), 'top-assets'],
+      ['anchors.p', base({ anchors: Object.defineProperty({}, 'p', t('anchor-p')) }), 'anchor-p'],
+      ['anchors.p.x', base({ anchors: { p: Object.defineProperty({ y: 1 }, 'x', t('anchor-x')) } }), 'anchor-x'],
+      ['assets[0]', base({ assets: Object.defineProperty([1], '0', t('elem-0')) }), 'elem-0'],
+      ['asset.id', base({ assets: [asset('id')] }), 'asset-id'],
+      ['asset.sha256', base({ assets: [asset('sha256')] }), 'asset-sha256'],
+      ['asset.contentBBox', base({ assets: [asset('contentBBox')] }), 'asset-contentBBox'],
+      ['asset.targetAnchor', base({ assets: [asset('targetAnchor')] }), 'asset-targetAnchor'],
+      ['asset.placement', base({ assets: [asset('placement')] }), 'asset-placement'],
+      ['bbox.x', base({ assets: [asset('', 'bbox')] }), 'bbox-x'],
+      ['ta.x', base({ assets: [asset('', 'ta')] }), 'ta-x'],
+      ['mirror.name', base({ assets: [asset('', 'mirror')] }), 'mirror-name'],
+      ['placement.rule', base({ assets: [asset('', 'placement')] }), 'placement-rule'],
+      ['revoked proxy root', (() => { const r = Proxy.revocable({}, {}); r.revoke(); return r.proxy; })(), '不是 JSON 物件'],
+    ];
+    for (const [name, m, needle] of cases) {
+      expect(() => parseManifest(m), name).not.toThrow();
+      expect(() => buildRiveImportPlan(m), name).not.toThrow();
+      const { errors } = parseManifest(m);
+      expect(errors.length, name).toBeGreaterThan(0);
+      expect(errors.some((e) => e.includes(needle)) || name === 'revoked proxy root', name).toBe(true);
+      const plan = buildRiveImportPlan(m);
+      expect(plan.complete, name).toBe(false);
+      expect(plan.errors.length, name).toBeGreaterThan(0);
+    }
+  });
+
+  it('例外物件本身的 message／toString 拋錯時亦不外溢', () => {
+    const evilError = {
+      get message(): string {
+        throw new Error('message-boom');
+      },
+      toString() {
+        throw new Error('toString-boom');
+      },
+    };
+    const m = {
+      anchors: {},
+      assets: [],
+      get task(): string {
+        throw evilError;
+      },
+      get pipelineVersion(): string {
+        throw Object.assign(new Error('x'), {
+          get message(): string {
+            throw new Error('inner');
+          },
+        });
+      },
+      get schemaVersion(): string {
+        throw undefined;
+      },
+    };
+    expect(() => parseManifest(m)).not.toThrow();
+    const { errors } = parseManifest(m);
+    expect(errors).toHaveLength(3);
+    expect(buildRiveImportPlan(m).complete).toBe(false);
+  });
+
+  it('既有輸入行為不變：非物件 manifest 與缺漏結構之錯誤訊息', () => {
+    expect(parseManifest(null).errors).toEqual(['manifest 不是 JSON 物件', 'manifest 缺少 anchors', 'manifest 缺少 assets 陣列']);
+    expect(parseManifest({ anchors: {}, assets: [{ id: 'x' }] }).errors).toEqual(['manifest.assets[0] 結構不完整']);
   });
 });
