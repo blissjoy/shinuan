@@ -37,6 +37,7 @@ const NAV_TREE = [
     items: [
       { id: 'docs/specs/README.md', label: '規格入口首頁', badge: '入口' },
       { id: 'docs/specs/PHASE-A-SPEC-MAP.md', label: 'Phase A 規格拆解地圖', badge: '地圖' },
+      { id: 'docs/acceptance/PHASE-A-CLOSEOUT-REPORT.md', label: 'Phase A 結案報告', badge: 'VERIFIED' },
       { id: 'ROADMAP.md', label: 'Phase A～E 進度看板', badge: '進度' },
       { id: 'docs/PRD/AI_虛擬桌寵專案規格與需求書 (Master PRD).md', label: 'Master PRD v2.1.31', badge: '唯一正式' },
     ],
@@ -101,6 +102,7 @@ const NAV_TREE = [
       { id: 'docs/decisions/ADR-001-animation-engine-rive.md', label: 'ADR-001 動畫引擎 Rive', badge: 'ADR' },
       { id: 'docs/decisions/ADR-002-mobile-native-bridge-architecture.md', label: 'ADR-002 雙平台原生橋接', badge: 'ADR' },
       { id: 'docs/decisions/ADR-003-save-storage-json-to-sqlite.md', label: 'ADR-003 JSON → SQLite 存檔', badge: 'ADR' },
+      { id: 'docs/decisions/ADR-004-rive-data-binding-migration.md', label: 'ADR-004 Rive Data Binding 遷移', badge: 'ADR' },
     ],
   },
 ];

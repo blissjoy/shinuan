@@ -19,7 +19,7 @@
    - 架構決策紀錄（ADR）：[ADR-001 動畫引擎 Rive](../decisions/ADR-001-animation-engine-rive.md) ｜ [ADR-002 雙平台原生橋接](../decisions/ADR-002-mobile-native-bridge-architecture.md) ｜ [ADR-003 JSON→SQLite 存檔演進](../decisions/ADR-003-save-storage-json-to-sqlite.md)
 
 > **PO 正式規格勘誤索引（不更動 `Master PRD v2.1.31` 原檔）：**
-> - **2026-12-02 TC-09 勘誤基準**（情境 A 採 `A-2`、子情境 B-2 採 `B2-2`、子情境 B-3 延長至 Day 60 驗證 40 安全地板、情境 C 採 `C-1` 逐筆 Clamp `Hydration = 96`／Day 3 `12:17:30` 滿血）：已透過 `SHINUAN-DOC-24`（Issue `#79` / PR `#80`）正式入庫於 [SPEC-04 設計書 §4](SPEC-04-behavior-cli-simulation/SPEC-04-behavior-cli-simulation-design.md#4-shinuan-s4-03長時模擬驗收套件與-phase-a-結案)，並經 `SHINUAN-S4-03`（Issue `#19` / PR `#81`）獨立 QA 驗證為 `VERIFIED`（詳見 [Phase A 結案報告 §5.2](../acceptance/PHASE-A-CLOSEOUT-REPORT.md)）。`Master PRD v2.1.31` 原檔與版號維持凍結不動。
+> - **2026-12-02 TC-09 勘誤基準**（情境 A 採 `A-2`、子情境 B-2 採 `B2-2`、子情境 B-3 延長至 Day 60 驗證 40 安全地板、情境 C 採 `C-1` 逐筆 Clamp `Hydration = 96`／Day 3 `12:17:30` 滿血）：已透過 `SHINUAN-DOC-24`（Issue `#79` / PR `#80`）正式入庫於 [SPEC-04 設計書 §4](SPEC-04-behavior-cli-simulation/SPEC-04-behavior-cli-simulation-design.md#s4-03)，並經 `SHINUAN-S4-03`（Issue `#19` / PR `#81`）獨立 QA 驗證為 `VERIFIED`（詳見 [Phase A 結案報告 §5.2](../acceptance/PHASE-A-CLOSEOUT-REPORT.md)）。`Master PRD v2.1.31` 原檔與版號維持凍結不動。
 
 ---
 
