@@ -50,7 +50,6 @@ const INPUTS: ReadonlyArray<readonly [string, 'Number' | 'Boolean' | 'Trigger', 
   ['petTilt', 'Number', 0],
   ['localMotionIndex', 'Number', 0],
 ];
-const INPUT_TYPE: Record<string, string> = { Number: 'StateMachineNumber', Boolean: 'StateMachineBool', Trigger: 'StateMachineTrigger' };
 
 /** 17 動態槽位 → 本機預覽佔位母片與掛載節點（祖先鏈須包含 mountNode）。 */
 const DYNAMIC_SLOTS: ReadonlyArray<readonly [string, string, string]> = [
@@ -250,11 +249,60 @@ const layer = (name: string): RNode => {
   if (hits.length !== 1) throw new Error(`Layer ${name} 應唯一存在，實際 ${hits.length}`);
   return hits[0] as RNode;
 };
-const inputId = (name: string): string => {
-  const hit = (sm.children ?? []).find((c) => c.type.startsWith('StateMachine') && c.type !== 'StateMachineLayer' && c.name === name);
-  if (!hit?.id) throw new Error(`Input ${name} 不存在`);
-  return hit.id;
+// --- ViewModel 版（DATABIND-MIGRATE-2A）：inspect JSON 不含 sourcePathIds，須由 DataBindContext.line 回查 scene.rml 原文 ---
+const SCENE_RML = join(REPO_ROOT, 'assets', 'rive', 'shinuan-cat-rml', 'scene.rml');
+let sceneLinesCache: string[] | null = null;
+const sceneLines = (): string[] => (sceneLinesCache ??= readFileSync(SCENE_RML, 'utf8').split(/\r?\n/));
+/** 取 inspect 全樹（roots + artboards）中指定型別節點。 */
+function findAllNodes(pred: (n: RNode) => boolean): RNode[] {
+  const out: RNode[] = [];
+  const rec = (n: unknown): void => {
+    if (!n || typeof n !== 'object') return;
+    if (Array.isArray(n)) { n.forEach(rec); return; }
+    const r = n as RNode;
+    if (typeof r.type === 'string' && pred(r)) out.push(r);
+    for (const v of Object.values(r)) if (v && typeof v === 'object') rec(v);
+  };
+  rec(inspectJson.roots);
+  rec(inspectJson.artboards);
+  return out;
+}
+/** CatMainVM 屬性（名稱／型別／id）。 */
+const catVmProps = (): { name: string; type: string; id: string }[] => {
+  const vm = findAllNodes((n) => n.type === 'ViewModel' && n.name === 'CatMainVM')[0];
+  if (!vm) throw new Error('CatMainVM 不存在');
+  return (vm.children ?? []).filter((c) => c.type.startsWith('ViewModelProperty')).map((c) => ({ name: String(c.name), type: c.type.replace('ViewModelProperty', ''), id: String(c.id) }));
 };
+const findDescendant = (n: RNode, type: string): RNode | undefined => {
+  for (const c of n.children ?? []) {
+    if (c.type === type) return c;
+    const d = findDescendant(c, type);
+    if (d) return d;
+  }
+  return undefined;
+};
+/** 節點（Bindable 容器：條件或 BlendState1DViewModel）所綁定之 CatMainVM 屬性名稱。 */
+function vmBindName(n: RNode): string {
+  const ctx = findDescendant(n, 'DataBindContext');
+  if (!ctx) throw new Error(`${n.type} 缺少 DataBindContext`);
+  const text = sceneLines()[num(ctx, 'line') - 1] ?? '';
+  const m = /sourcePathIds="([^"]+)"/.exec(text);
+  if (!m) throw new Error(`scene.rml 第 ${String(ctx.line)} 行無 sourcePathIds`);
+  const propId = (m[1] as string).split('-')[1];
+  const p = catVmProps().find((x) => x.id === propId);
+  if (!p) throw new Error(`bind 路徑 ${m[1]} 指向未宣告屬性`);
+  return p.name;
+}
+interface VmCond { kind: string; prop: string; op: string; value: unknown }
+/** 將 TransitionViewModelCondition 正規化（綁定屬性名、Bindable 型別、運算子與比較值）。 */
+function vmCond(c: RNode): VmCond {
+  if (c.type !== 'TransitionViewModelCondition') throw new Error(`非 TransitionViewModelCondition：${c.type}`);
+  const cmp = (c.children ?? []).find((k) => k.type === 'TransitionPropertyViewModelComparator') as RNode;
+  const bind = (cmp.children ?? []).find((k) => k.type.startsWith('BindableProperty')) as RNode;
+  const val = (c.children ?? []).find((k) => /^TransitionValue\w+Comparator$/.test(k.type));
+  return { kind: bind.type.replace('BindableProperty', ''), prop: vmBindName(c), op: String((c.enums as Record<string, string>).opValue), value: val?.value };
+}
+const vmConds = (t: RNode): VmCond[] => (t.children ?? []).filter((c) => c.type === 'TransitionViewModelCondition').map(vmCond);
 const states = (l: RNode): RNode[] => (l.children ?? []).filter((c) => c.type === 'AnimationState' || c.type.startsWith('BlendState'));
 const transitions = (s: RNode): RNode[] => (s.children ?? []).filter((c) => c.type === 'StateTransition');
 const entryTarget = (l: RNode): RNode => {
@@ -268,16 +316,15 @@ const stateAnimName = (s: RNode): string => String(byId.get(str(s, 'animationId'
 
 /** 依 Rive 轉移語意（依序取第一個條件全成立者）模擬數值索引層，回傳穩定後之動畫名稱。 */
 function settleIndexLayer(l: RNode, input: string, value: number, start?: RNode): string {
-  const iid = inputId(input);
   let cur = start ?? entryTarget(l);
   for (let step = 0; step < 10; step++) {
     const next = transitions(cur).find((t) => {
-      const conds = (t.children ?? []).filter((c) => c.type.startsWith('Transition'));
+      const conds = vmConds(t);
       if (!conds.length) return false;
       return conds.every((c) => {
-        if (c.type !== 'TransitionNumberCondition' || c.inputId !== iid) return false;
-        const v = num(c, 'value');
-        const op = String((c.enums as Record<string, string> | undefined)?.opValue ?? 'equal');
+        if (c.kind !== 'Number' || c.prop !== input) return false;
+        const v = c.value as number;
+        const op = c.op;
         switch (op) {
           case 'equal': return value === v;
           case 'notEqual': return value !== v;
@@ -481,13 +528,18 @@ describe('AC-2｜Artboard、CatMainSM、Image Asset 槽位與骨架樹命名', (
     expect(order.indexOf('StateMachine')).toBeLessThan(order.indexOf('LinearAnimation'));
   });
 
-  it('CatMainSM 恰含 12 個指定名稱、型別與預設值之 Inputs', () => {
-    const inputs = (sm.children ?? []).filter((c) => /^StateMachine(Number|Bool|Trigger)$/.test(c.type));
-    expect(inputs.map((i) => i.name)).toEqual(INPUTS.map(([n]) => n));
+  it('CatMainSM 已無舊 StateMachine Inputs；CatMainVM 恰含 12 個指定名稱、型別與預設值之屬性', () => {
+    expect((sm.children ?? []).filter((c) => /^StateMachine(Number|Bool|Trigger)$/.test(c.type))).toEqual([]);
+    const props = catVmProps();
+    expect(props.map((p) => p.name)).toEqual(INPUTS.map(([n]) => n));
+    const inst = findAllNodes((n) => n.type === 'ViewModelInstance' && n.name === 'Default')[0] as RNode;
+    expect(inst).toBeDefined();
     for (const [name, type, def] of INPUTS) {
-      const node = inputs.find((i) => i.name === name) as RNode;
-      expect(node.type, name).toBe(INPUT_TYPE[type]);
-      if (def !== null) expect(node.value, name).toBe(def);
+      const p = props.find((x) => x.name === name) as { name: string; type: string; id: string };
+      expect(p.type, name).toBe(type);
+      const iv = (inst.children ?? []).find((c) => c.viewModelPropertyId === p.id) as RNode;
+      expect(iv.type, name).toBe(`ViewModelInstance${type}`);
+      if (def !== null) expect(iv.propertyValue, name).toBe(def);
     }
   });
 
@@ -596,9 +648,11 @@ describe('AC-3｜鐵律 A：眼眶 ClippingShape 裁切與眨眼保護', () => {
     const outs = transitions(rest);
     expect(outs).toHaveLength(1);
     const conds = outs[0]?.children ?? [];
-    expect(conds.some((c) => c.type === 'TransitionTriggerCondition' && c.inputId === inputId('blinkTrigger'))).toBe(true);
-    expect(conds.some((c) => c.type === 'TransitionBoolCondition' && c.inputId === inputId('isSleeping') && (c.enums as Record<string, string>).opValue === 'notEqual')).toBe(true);
-    expect(conds.some((c) => c.type === 'TransitionNumberCondition' && c.inputId === inputId('eyelidExprIndex') && (c.enums as Record<string, string>).opValue === 'notEqual' && c.value === 2)).toBe(true);
+    const vc = vmConds(outs[0] as RNode);
+    expect(conds.every((c) => c.type === 'TransitionViewModelCondition')).toBe(true);
+    expect(vc.some((c) => c.kind === 'Trigger' && c.prop === 'blinkTrigger')).toBe(true);
+    expect(vc.some((c) => c.kind === 'Boolean' && c.prop === 'isSleeping' && c.op === 'equal' && c.value === false)).toBe(true);
+    expect(vc.some((c) => c.kind === 'Number' && c.prop === 'eyelidExprIndex' && c.op === 'notEqual' && c.value === 2)).toBe(true);
     const blink = byId.get(str(outs[0] as RNode, 'stateToId')) as RNode;
     const anim = byId.get(str(blink, 'animationId')) as RNode;
     for (const side of ['L', 'R']) {
@@ -667,10 +721,10 @@ describe('AC-4｜鐵律 B：2.5D 視差、零翻面、異色瞳不互換與跨�
     expect(scanned).toBeGreaterThan(0);
   });
 
-  it('Turn25D：BlendState1DInput 綁定 turnDir，BlendAnimation1D 值為 -1、0、1 嚴格遞增且各 pose key 相同屬性集', () => {
+  it('Turn25D：BlendState1DViewModel 綁定 turnDir，BlendAnimation1D 值為 -1、0、1 嚴格遞增且各 pose key 相同屬性集', () => {
     const l = layer('Turn25D');
-    const blend = states(l).find((s) => s.type === 'BlendState1DInput') as RNode;
-    expect(blend.inputId).toBe(inputId('turnDir'));
+    const blend = states(l).find((s) => s.type === 'BlendState1DViewModel') as RNode;
+    expect(vmBindName(blend)).toBe('turnDir');
     const ba = (blend.children ?? []).filter((c) => c.type === 'BlendAnimation1D');
     expect(ba.map((b) => b.value)).toEqual([-1, 0, 1]);
     const sets = ba.map((b) => [...keyedSet(byId.get(str(b, 'animationId')) as RNode)].sort().join(','));
@@ -679,7 +733,7 @@ describe('AC-4｜鐵律 B：2.5D 視差、零翻面、異色瞳不互換與跨�
 
   it('Turn25D：鼻嘴前向位移 > 眼眶位移、遠側眼眶 scaleX ≈ 0.91、雙耳與 turnDir 反向、頭身零翻面', () => {
     const l = layer('Turn25D');
-    const blend = states(l).find((s) => s.type === 'BlendState1DInput') as RNode;
+    const blend = states(l).find((s) => s.type === 'BlendState1DViewModel') as RNode;
     const pose = (v: number): RNode => {
       const b = (blend.children ?? []).find((c) => c.type === 'BlendAnimation1D' && c.value === v) as RNode;
       return byId.get(str(b, 'animationId')) as RNode;
@@ -717,10 +771,10 @@ describe('AC-4｜鐵律 B：2.5D 視差、零翻面、異色瞳不互換與跨�
     }
   });
 
-  it('LookX／LookY：BlendState1DInput 驅動瞳孔水平 ±9 px、垂直 ±6 px', () => {
+  it('LookX／LookY：BlendState1DViewModel 驅動瞳孔水平 ±9 px、垂直 ±6 px', () => {
     for (const [layerName, input, prop, amp] of [['LookX', 'lookX', 'x', 9], ['LookY', 'lookY', 'y', 6]] as const) {
-      const blend = states(layer(layerName)).find((s) => s.type === 'BlendState1DInput') as RNode;
-      expect(blend.inputId).toBe(inputId(input));
+      const blend = states(layer(layerName)).find((s) => s.type === 'BlendState1DViewModel') as RNode;
+      expect(vmBindName(blend)).toBe(input);
       const ba = (blend.children ?? []).filter((c) => c.type === 'BlendAnimation1D');
       expect(ba.map((b) => b.value)).toEqual([-1, 0, 1]);
       for (const b of ba) {
@@ -730,9 +784,9 @@ describe('AC-4｜鐵律 B：2.5D 視差、零翻面、異色瞳不互換與跨�
     }
   });
 
-  it('PetTilt：BlendState1DInput 驅動 head 旋轉 ±15°（±0.2618 rad）', () => {
-    const blend = states(layer('PetTilt')).find((s) => s.type === 'BlendState1DInput') as RNode;
-    expect(blend.inputId).toBe(inputId('petTilt'));
+  it('PetTilt：BlendState1DViewModel 驅動 head 旋轉 ±15°（±0.2618 rad）', () => {
+    const blend = states(layer('PetTilt')).find((s) => s.type === 'BlendState1DViewModel') as RNode;
+    expect(vmBindName(blend)).toBe('petTilt');
     const ba = (blend.children ?? []).filter((c) => c.type === 'BlendAnimation1D');
     expect(ba.map((b) => b.value)).toEqual([-1, 0, 1]);
     for (const b of ba) expect(poseValue(byId.get(str(b, 'animationId')) as RNode, 'head', 'rotation')).toBeCloseTo(0.2618 * num(b, 'value'), 4);
@@ -748,7 +802,6 @@ describe('AC-4｜鐵律 B：2.5D 視差、零翻面、異色瞳不互換與跨�
     expect([xs[0], xs[xs.length - 1], ys[0], ys[ys.length - 1]]).toEqual([1, 1, 1, 1]);
     expect([...keyedSet(squash)].sort()).toEqual(['root.scaleX', 'root.scaleY']);
 
-    const tid = inputId('turnDir');
     const squashStates = states(l).filter((s) => stateAnimName(s) === 'turn_squash');
     expect(squashStates).toHaveLength(2);
     for (const s of squashStates) expect(num(s, 'flags') & LS_RESET, '微蹲狀態 reset').toBe(LS_RESET);
@@ -758,10 +811,11 @@ describe('AC-4｜鐵律 B：2.5D 視差、零翻面、異色瞳不互換與跨�
     for (const [from, t] of intoSquash) {
       const conds = t.children ?? [];
       expect(conds, `from ${from.id}`).toHaveLength(1);
-      const c = conds[0] as RNode;
-      expect(c.inputId).toBe(tid);
+      const c = vmConds(t)[0] as VmCond;
+      expect(c.kind).toBe('Number');
+      expect(c.prop).toBe('turnDir');
       expect(c.value).toBe(0);
-      expect(['lessThan', 'greaterThan']).toContain((c.enums as Record<string, string>).opValue);
+      expect(['lessThan', 'greaterThan']).toContain(c.op);
       expect(num(t, 'flags') & TF_ENABLE_EARLY_EXIT, 'enableEarlyExit').toBe(TF_ENABLE_EARLY_EXIT);
     }
     // 初始狀態（無非零歷史）進入側邊狀態不播微蹲
@@ -790,10 +844,9 @@ describe('AC-5｜CoreMotion 6 支 P0-B、TailTrack 8 態、LocalPhysics 0..4 與
 
   it('CoreMotion：每個非 idle 狀態皆具 coreAnimIndex < 0 與 >= 6 回退 idle 之轉移', () => {
     const l = layer('CoreMotion');
-    const iid = inputId('coreAnimIndex');
     for (const s of states(l).filter((x) => stateAnimName(x) !== 'idle')) {
       const toIdle = transitions(s).filter((t) => stateAnimName(byId.get(str(t, 'stateToId')) as RNode) === 'idle');
-      const ops = toIdle.flatMap((t) => (t.children ?? []).filter((c) => c.inputId === iid).map((c) => `${(c.enums as Record<string, string>).opValue}:${String(c.value)}`));
+      const ops = toIdle.flatMap((t) => vmConds(t).filter((c) => c.prop === 'coreAnimIndex').map((c) => `${c.op}:${String(c.value)}`));
       expect(ops, stateAnimName(s)).toEqual(expect.arrayContaining(['lessThan:0', 'greaterThanOrEqual:6']));
     }
   });
@@ -816,8 +869,9 @@ describe('AC-5｜CoreMotion 6 支 P0-B、TailTrack 8 態、LocalPhysics 0..4 與
     for (const v of [-1, 8, 99]) expect(settleIndexLayer(l, 'tailStateIndex', v)).toBe('tail_neutral');
     for (const n of CORE_ANIMS) for (const k of keyedSet(animByName(n))) expect(k, n).not.toMatch(/^tail_/);
     // 尾巴層不讀取 coreAnimIndex（平行不互阻）
-    const tailConds = states(l).flatMap(transitions).flatMap((t) => t.children ?? []);
-    expect(tailConds.every((c) => c.inputId === inputId('tailStateIndex'))).toBe(true);
+    const tailConds = states(l).flatMap(transitions).flatMap(vmConds);
+    expect(tailConds.length).toBeGreaterThan(0);
+    expect(tailConds.every((c) => c.prop === 'tailStateIndex')).toBe(true);
   });
 
   it('LocalPhysics：0=none、1=run_chase、2=jump_prep、3=jump_air、4=land_squash，非法值回退 none', () => {

@@ -4,7 +4,7 @@
  * 除「預期之 404」與放行之 Rive 棄用警告外，其他 warning／error 一律判失敗。
  */
 import { expect, test } from '@playwright/test';
-import { ALLOWED_RIVE_DEPRECATION_WARNING, ConsoleWatch, birthAndWaitCards, openParents, pickPairAndConfirm, vs, waitStageSettled, writeEvidence } from './helpers';
+import { ConsoleWatch, birthAndWaitCards, openParents, pickPairAndConfirm, vs, waitStageSettled, writeEvidence } from './helpers';
 
 const HTTP_404_CONSOLE = 'Failed to load resource: the server responded with a status of 404 (Not Found)';
 
@@ -59,8 +59,7 @@ for (const c of CASES) {
     expect((await vs(page, (api) => api.getStageStats())).live).toBe(0);
 
     const unexpected = watch.records.filter(
-      (r) => !(r.type === 'warning' && r.text === ALLOWED_RIVE_DEPRECATION_WARNING) &&
-        !(c.expect404 && r.type === 'error' && r.text === HTTP_404_CONSOLE) &&
+      (r) => !(c.expect404 && r.type === 'error' && r.text === HTTP_404_CONSOLE) &&
         !(r.type === 'error' && c.expectedErrors.includes(r.text)),
     );
     writeEvidence(`errors/${c.fault}.json`, { stats, console: watch.records, http: watch.httpErrors });

@@ -36,8 +36,10 @@ test('AC-1：載入、Artboard／State Machine、12 Inputs 逐一寫入', async 
   expect(diag.artboardMatches).toBe(true);
   expect(diag.stateMachineNames).toContain('CatMainSM');
   expect(diag.stateMachineFound).toBe(true);
-  expect(diag.inputs).toHaveLength(12);
-  // 契約比對（名稱＋型別，且無多餘 Input）
+  expect(diag.viewModelBound, 'autoBind 須取得 viewModelInstance').toBe(true);
+  expect(diag.viewModelName).toBe('CatMainVM');
+  expect(diag.properties).toHaveLength(12);
+  // 契約比對（名稱＋型別，且無多餘 VM 屬性）
   expect(diag.contract.ok, JSON.stringify(diag.contract)).toBe(true);
 
   const rows: unknown[] = [];
@@ -45,7 +47,7 @@ test('AC-1：載入、Artboard／State Machine、12 Inputs 逐一寫入', async 
   let blinkVisible = true;
 
   for (const row of ROWS) {
-    const runtimeEntry = diag.inputs.find((i: { name: string }) => i.name === row.name);
+    const runtimeEntry = diag.properties.find((i: { name: string }) => i.name === row.name);
     expect(runtimeEntry, `Runtime 缺少 ${row.name}`).toBeTruthy();
     expect(runtimeEntry.type, `${row.name} 型別`).toBe(row.contractType);
 
@@ -91,7 +93,7 @@ test('AC-1：載入、Artboard／State Machine、12 Inputs 逐一寫入', async 
       name: row.name,
       contractType: row.contractType,
       runtimeType: runtimeEntry.type,
-      runtimeTypeNumber: runtimeEntry.typeNumber,
+      runtimeTypeName: runtimeEntry.typeName,
       expectedRange: row.range,
       tested,
       verdict: row.contractType === 'Trigger' && !blinkVisible ? 'FAIL' : 'PASS',
@@ -105,7 +107,7 @@ test('AC-1：載入、Artboard／State Machine、12 Inputs 逐一寫入', async 
     runtime: diag.runtime,
     artboard: diag.artboard,
     stateMachineNames: diag.stateMachineNames,
-    runtimeInputs: diag.inputs,
+    runtimeProperties: diag.properties,
     contract: diag.contract,
     rows,
     blinkTrigger: trigger,

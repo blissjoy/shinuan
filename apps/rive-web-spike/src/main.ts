@@ -5,14 +5,18 @@
 
 import wasmUrl from '@rive-app/webgl2/rive.wasm?url';
 import runtimePackage from '@rive-app/webgl2/package.json';
-import { CAT_MAIN_SM_INPUTS, mapViewModelToRiveInputs, type CatMainSMInputs } from '@shinuan/cat-rive-bridge';
+import { CAT_MAIN_VM_PROPERTIES, mapViewModelToRiveInputs, type CatMainSMInputs } from '@shinuan/cat-rive-bridge';
 import {
   createCatRiveWeb,
   type CatRiveDiagnostics,
   type CatRiveWebHandle,
-  type InputWriteResult,
+  parseRivManifest,
+  verifyRivAgainstManifest,
   type SlotImageSet,
+  type VmWriteResult,
 } from '@shinuan/cat-rive-web';
+
+type InputWriteResult = VmWriteResult;
 import { loadModeA, loadModeB, loadModeRaw, type InjectMode, type SlotSourceTimings } from './slot-sources';
 import { VARIANTS, getVariant } from './variants';
 
@@ -57,7 +61,7 @@ const state: { -readonly [K in keyof CatMainSMInputs]: CatMainSMInputs[K] } = {
 };
 
 function readParamInto(): void {
-  for (const spec of CAT_MAIN_SM_INPUTS) {
+  for (const spec of CAT_MAIN_VM_PROPERTIES) {
     const raw = params.get(spec.name);
     if (raw === null) continue;
     const key = spec.name as keyof CatMainSMInputs;
@@ -122,9 +126,14 @@ async function boot(): Promise<CatRiveDiagnostics> {
   canvas.getContext('webgl2', { preserveDrawingBuffer: true, stencil: true, depth: true, alpha: true, antialias: false });
 
   const f0 = performance.now();
-  const rivRes = await fetch('/_riv/shinuan_cat_core.riv', { cache: 'no-cache' });
+  // #120 R-3／ADR-004 P-10：先讀 manifest，載入帶版本號（內容雜湊）檔名，並以 SHA-256／size fail-closed 核對。
+  const manifestRes = await fetch('/_riv/shinuan_cat_core.manifest.json', { cache: 'no-cache' });
+  if (!manifestRes.ok) throw new Error(`manifest 下載失敗 HTTP ${manifestRes.status}`);
+  const manifest = parseRivManifest(await manifestRes.json());
+  const rivRes = await fetch(`/_riv/${manifest.versionedFile}`, { cache: 'no-cache' });
   if (!rivRes.ok) throw new Error(`.riv 下載失敗 HTTP ${rivRes.status}`);
   const rivBytes = new Uint8Array(await rivRes.arrayBuffer());
+  await verifyRivAgainstManifest(manifest, rivBytes);
   const rivFetchMs = performance.now() - f0;
 
   getVariant(variantId);
@@ -155,7 +164,7 @@ async function boot(): Promise<CatRiveDiagnostics> {
   (handle.instance as unknown as { on(type: string, cb: (e: { data?: unknown }) => void): void }).on('statechange', (e) => {
     stateChangeEvents.push({ tMs: performance.now(), data: e?.data === undefined ? null : JSON.parse(JSON.stringify(e.data)) });
   });
-  lastWrite = handle.writeInputs({ ...state }, { strict: false });
+  lastWrite = handle.writeProperties({ ...state }, { strict: false });
   state.blinkTrigger = false;
 
   metrics = {
@@ -194,7 +203,7 @@ function apply(partial: Partial<CatMainSMInputs>): InputWriteResult {
   const h = requireHandle();
   Object.assign(state, partial);
   const fire = state.blinkTrigger;
-  const result = h.writeInputs({ ...state }, { strict: false });
+  const result = h.writeProperties({ ...state }, { strict: false });
   lastWrite = result;
   if (fire) state.blinkTrigger = false;
   syncPanel();
@@ -202,9 +211,7 @@ function apply(partial: Partial<CatMainSMInputs>): InputWriteResult {
 }
 
 function readInputs(): Record<string, number | boolean | null> {
-  const out: Record<string, number | boolean | null> = {};
-  for (const i of requireHandle().runtimeInputs) out[i.name] = i.type === 58 ? null : i.value;
-  return out;
+  return requireHandle().readProperties();
 }
 
 function applyViewModel(vm: ViewModelArg, local: LocalArg = {}): { mapped: CatMainSMInputs; write: InputWriteResult } {
@@ -460,7 +467,7 @@ function buildPanel(): void {
   panel.append(variantBox);
 
   const box = document.createElement('fieldset');
-  box.innerHTML = '<legend>CatMainSM 12 Inputs</legend>';
+  box.innerHTML = '<legend>CatMainVM 12 屬性</legend>';
   const addRange = (name: keyof CatMainSMInputs, min: number, max: number, step: number, labels?: readonly string[]): void => {
     const row = document.createElement('label');
     const input = document.createElement('input');

@@ -33,8 +33,11 @@ import {
   type PetViewModel,
   type TailState,
 } from '../../packages/contracts/src/index';
-import { IRIS_COLOR_TABLE, LINE_COLOR_HEX, SLOT_NAMES } from '../../packages/cat-compositor/src/index';
+import { IRIS_COLOR_TABLE, LINE_COLOR_HEX, SLOT_ASSET_IDS, SLOT_NAMES, slotUniqueName } from '../../packages/cat-compositor/src/index';
 import {
+  CAT_MAIN_VM_PROPERTIES,
+  CAT_MAIN_VM_PROPERTY_NAMES,
+  RIVE_VIEW_MODEL_NAME,
   CAT_MAIN_SM_INPUTS,
   CAT_MAIN_SM_INPUT_NAMES,
   CORE_ANIM_INDEX_MAP,
@@ -202,6 +205,57 @@ function stripComments(src: string): string {
 // ---------------------------------------------------------------------------
 // AC-1 套件結構與純淨度
 // ---------------------------------------------------------------------------
+
+describe('ADR-004 CatMainVM 屬性契約與 #120 R-1 槽位 assetId／uniqueName 鎖定', () => {
+  it('RIVE_VIEW_MODEL_NAME 為 CatMainVM', () => {
+    expect(RIVE_VIEW_MODEL_NAME).toBe('CatMainVM');
+  });
+
+  it('CAT_MAIN_VM_PROPERTIES 恰 12 個，名稱／型別／順序鎖定且已凍結', () => {
+    expect(CAT_MAIN_VM_PROPERTIES.map((p) => `${p.name}:${p.type}`)).toEqual([
+      'coreAnimIndex:Number',
+      'isSleeping:Boolean',
+      'isHealthCritical:Boolean',
+      'tailStateIndex:Number',
+      'eyelidExprIndex:Number',
+      'mouthExprIndex:Number',
+      'blinkTrigger:Trigger',
+      'lookX:Number',
+      'lookY:Number',
+      'turnDir:Number',
+      'petTilt:Number',
+      'localMotionIndex:Number',
+    ]);
+    expect(CAT_MAIN_VM_PROPERTY_NAMES).toEqual(CAT_MAIN_VM_PROPERTIES.map((p) => p.name));
+    expect(Object.isFrozen(CAT_MAIN_VM_PROPERTIES)).toBe(true);
+    expect(new Set(CAT_MAIN_VM_PROPERTY_NAMES).size).toBe(12);
+  });
+
+  it('deprecated 相容別名（android-rive-spike 沿用）與 VM 屬性清單一致', () => {
+    expect(CAT_MAIN_SM_INPUTS).toEqual(CAT_MAIN_VM_PROPERTIES);
+    expect(CAT_MAIN_SM_INPUT_NAMES).toEqual(CAT_MAIN_VM_PROPERTY_NAMES);
+  });
+
+  it('SLOT_ASSET_IDS：17 槽依 SLOT_NAMES 順序對應 1..17，已凍結', () => {
+    expect(SLOT_NAMES).toHaveLength(17);
+    expect(Object.keys(SLOT_ASSET_IDS)).toHaveLength(17);
+    SLOT_NAMES.forEach((name, i) => {
+      expect(SLOT_ASSET_IDS[name]).toBe(i + 1);
+    });
+    expect(SLOT_ASSET_IDS['slot_head']).toBe(1);
+    expect(SLOT_ASSET_IDS['slot_tail']).toBe(17);
+    expect(Object.isFrozen(SLOT_ASSET_IDS)).toBe(true);
+    expect(new Set(Object.values(SLOT_ASSET_IDS)).size).toBe(17);
+  });
+
+  it('slotUniqueName：<name>-<assetId>（slot_head-1 … slot_tail-17）且全數唯一', () => {
+    expect(slotUniqueName('slot_head')).toBe('slot_head-1');
+    expect(slotUniqueName('slot_tail')).toBe('slot_tail-17');
+    const all = SLOT_NAMES.map((n) => slotUniqueName(n));
+    all.forEach((u, i) => expect(u).toBe(`${SLOT_NAMES[i]}-${i + 1}`));
+    expect(new Set(all).size).toBe(17);
+  });
+});
 
 describe('AC-1 套件結構、命名契約與純淨度', () => {
   it('§3.1 檔名／Artboard／State Machine／圖示錨點逐字鎖定', () => {

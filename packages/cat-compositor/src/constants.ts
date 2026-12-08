@@ -80,6 +80,19 @@ export const SLOT_NAMES = Object.freeze([
 ] as const);
 export type SlotName = (typeof SLOT_NAMES)[number];
 
+/**
+ * 17 槽 `assetId`（#120 R-1、ADR-004 P-09；單一真相來源）。
+ * 順序即契約 §3.1 槽位順序，`assetId` 為 1..17；`assets.rml` 與 manifest 須逐一相符。
+ */
+export const SLOT_ASSET_IDS: Readonly<Record<SlotName, number>> = Object.freeze(
+  Object.fromEntries(SLOT_NAMES.map((name, i) => [name, i + 1])) as Record<SlotName, number>,
+);
+
+/** 槽位 `uniqueName`（`<name>-<assetId>`，例：`slot_head-1`..`slot_tail-17`）。 */
+export function slotUniqueName(slot: SlotName): string {
+  return `${slot}-${SLOT_ASSET_IDS[slot]}`;
+}
+
 /** 帶毛零件（§2.2 A）。 */
 export const FUR_PART_IDS = Object.freeze([
   'head',

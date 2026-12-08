@@ -1,6 +1,6 @@
 /**
  * AC-1／AC-5：完整使用者流程（入口 → 選父母 → 配對預覽 → 一胎 → 單隻小貓 → 命名 → Home 只播 idle → 重置重現），
- * 並套用 Q3 規則③（全程只放行 Rive「Inputs 已棄用」警告）；AC-2 之 17 槽 loaded 與 Input 契約亦在此驗證。
+ * 並套用 Q3 規則③（全程不放行任何警告，Rive 棄用警告數為 0）；AC-2 之 17 槽 loaded 與 ViewModel 契約亦在此驗證。
  * 本檔不讀取畫布像素（像素讀取會觸發 GPU 驅動警告，另於 ac2-stage-pixels.spec.ts 處理）。
  */
 import { expect, test } from '@playwright/test';
@@ -31,7 +31,7 @@ test('完整領養流程＋重置重現（預設 seed vs-core-001）', async ({ 
   await expect(diag).not.toHaveAttribute('open', '');
   await page.getByTestId('diag-toggle').click();
   await expect(diag).toHaveAttribute('open', '');
-  await expect(page.locator('[data-diag="Rive 控制方式"]')).toHaveText('State Machine Inputs（ADR-004 第 2a 單前）');
+  await expect(page.locator('[data-diag="Rive 控制方式"]')).toHaveText('ViewModel Data Binding（ADR-004 第 2a 單）');
   await expect(page.locator('[data-diag="資料來源"]')).toHaveText('FIXTURE-CORE');
   await page.getByTestId('diag-toggle').click();
   await expect(diag).not.toHaveAttribute('open', '');
@@ -181,8 +181,8 @@ test('完整領養流程＋重置重現（預設 seed vs-core-001）', async ({ 
   evidence['allowedRiveDeprecationWarnings'] = watch.allowedCount();
   evidence['consoleRecords'] = watch.records;
   writeEvidence('main-flow/main-flow.json', evidence);
-  // 實測：Runtime 每次頁面載入只輸出 1 次棄用警告（之後建立之實例不再重複），故整頁恰好 1 則
+  // ADR-004 第 2a 單後：已遷移至 ViewModel Data Binding，Rive 棄用警告放行數為 0
   expect(stats.created).toBeGreaterThanOrEqual(1);
-  expect(watch.allowedCount()).toBe(1);
+  expect(watch.allowedCount()).toBe(0);
   watch.assertClean();
 });

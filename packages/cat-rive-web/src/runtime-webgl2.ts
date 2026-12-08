@@ -25,6 +25,7 @@ export async function loadWebgl2Runtime(options: LoadWebgl2RuntimeOptions = {}):
         artboard: params.artboard,
         stateMachine: params.stateMachine,
         autoplay: params.autoplay,
+        autoBind: params.autoBind,
         assetLoader: (asset, bytes) =>
           params.assetLoader(asset as unknown as RiveFileAssetLike, bytes),
         onLoad: () => params.onLoad(),

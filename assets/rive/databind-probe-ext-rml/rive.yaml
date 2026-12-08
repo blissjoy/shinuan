@@ -1,0 +1,11 @@
+# SHINUAN-RIVE-DATABIND-MIGRATE-2A（Issue #169）｜擴充版 Data Binding probe（rive 1.12.0）。
+# 獨立於既有 databind-probe-rml（其建置會同步寫入 Android res/raw，屬第 2b 單範圍），本專案不寫入任何 apps/ 路徑。
+# 建置產物、sidecar 與日誌一律導向既有 .gitignore 已忽略之 test-results/_tmp/rive-databind-probe-ext/。
+# assets/rive/databind_probe_ext.riv 由 scripts/rive-databind-probe.mjs ext-build 自該目錄複製。
+name: databind_probe_ext
+main: DatabindProbeExtRoot
+output:
+  dir: ../../../test-results/_tmp/rive-databind-probe-ext
+logs:
+  file: ../../../test-results/_tmp/rive-databind-probe-ext/rive.log
+  problems: ../../../test-results/_tmp/rive-databind-probe-ext/problems.log

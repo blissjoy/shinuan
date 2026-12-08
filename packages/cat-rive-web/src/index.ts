@@ -5,22 +5,24 @@
  * 只使用 `@shinuan/cat-compositor`、`@shinuan/cat-rive-bridge` 的公開匯出。
  */
 
-import { RIVE_ARTBOARD_NAME, RIVE_STATE_MACHINE_NAME, type CatMainSMInputs } from '@shinuan/cat-rive-bridge';
+import { RIVE_ARTBOARD_NAME, RIVE_STATE_MACHINE_NAME, type CatMainVMProperties } from '@shinuan/cat-rive-bridge';
 import {
-  checkInputContract,
-  runtimeInputTypeName,
-  writeCatMainSMInputs,
-  type InputContractReport,
-  type InputWriteResult,
-  type RuntimeInputTypeName,
-  type WriteInputsOptions,
+  checkViewModelContract,
+  readCatMainVMProperties,
+  runtimeVmTypeName,
+  writeCatMainVMProperties,
+  type RuntimeVmTypeName,
+  type VmContractReport,
+  type VmWriteResult,
+  type WriteVmOptions,
 } from './inputs';
 import { loadWebgl2Runtime, type LoadWebgl2RuntimeOptions } from './runtime-webgl2';
 import { prepareSlotInjection, type SlotImageSet, type SlotInjectionResult } from './slots';
-import type { RiveInstanceLike, RiveRuntimeFacade, StateMachineInputLike } from './types';
+import type { RiveInstanceLike, RiveRuntimeFacade, ViewModelInstanceLike } from './types';
 
 export * from './inputs';
 export * from './slots';
+export * from './manifest';
 export {
   MAX_INFLATED_BYTES,
   MAX_PIXEL_BYTES,
@@ -37,13 +39,14 @@ export {
 export * from './types';
 export { loadWebgl2Runtime, type LoadWebgl2RuntimeOptions } from './runtime-webgl2';
 
-export interface RuntimeInputInfo {
+export interface RuntimeVmPropertyInfo {
   readonly name: string;
-  readonly type: RuntimeInputTypeName;
-  readonly typeNumber: number;
+  readonly type: RuntimeVmTypeName;
+  /** Runtime 原始 `DataType` 字串。 */
+  readonly typeName: string;
 }
 
-/** 診斷資訊：Runtime 版本、Artboard 與 State Machine 名稱、實際讀到的 Input 清單、契約比對、槽位報告。 */
+/** 診斷資訊：Runtime 版本、Artboard 與 State Machine 名稱、實際讀到的 ViewModel 屬性清單、契約比對、槽位報告。 */
 export interface CatRiveDiagnostics {
   readonly runtime: { readonly packageName: string; readonly version: string };
   readonly expectedArtboard: string;
@@ -54,8 +57,11 @@ export interface CatRiveDiagnostics {
   /** Runtime 實際讀到的 State Machine 名稱清單。 */
   readonly stateMachineNames: readonly string[];
   readonly stateMachineFound: boolean;
-  readonly inputs: readonly RuntimeInputInfo[];
-  readonly contract: InputContractReport;
+  /** autoBind 是否取得 `viewModelInstance`。 */
+  readonly viewModelBound: boolean;
+  readonly viewModelName: string | null;
+  readonly properties: readonly RuntimeVmPropertyInfo[];
+  readonly contract: VmContractReport;
   readonly slotInjection: SlotInjectionResult;
 }
 
@@ -68,10 +74,10 @@ export class CatRiveLoadError extends Error {
   }
 }
 
-/** `dispose()` 之後仍呼叫 `writeInputs()` 時拋出（不論 `strict` 設定）。 */
+/** `dispose()` 之後仍呼叫 `writeProperties()` 時拋出（不論 `strict` 設定）。 */
 export class CatRiveDisposedError extends Error {
   constructor() {
-    super('Rive 實例已釋放（dispose 已呼叫），不得再寫入 Input');
+    super('Rive 實例已釋放（dispose 已呼叫），不得再寫入 ViewModel 屬性');
     this.name = 'CatRiveDisposedError';
   }
 }
@@ -98,10 +104,12 @@ export interface CreateCatRiveWebOptions {
 export interface CatRiveWebHandle {
   readonly diagnostics: CatRiveDiagnostics;
   readonly instance: RiveInstanceLike;
-  /** 目前 Runtime 的 Input 物件（供測試讀值）。 */
-  readonly runtimeInputs: readonly StateMachineInputLike[];
-  /** 依名稱寫入全部 12 個 Input；名稱或型別不符預設拋 `CatInputContractError`；`dispose()` 之後一律拋 `CatRiveDisposedError`。 */
-  writeInputs(values: CatMainSMInputs, options?: WriteInputsOptions): InputWriteResult;
+  /** autoBind 綁定之 `viewModelInstance`（未綁定為 `null`；供測試讀值）。 */
+  readonly viewModelInstance: ViewModelInstanceLike | null;
+  /** 讀回 Number／Boolean 屬性目前值（Trigger 為 `null`）。 */
+  readProperties(): Record<string, number | boolean | null>;
+  /** 依名稱寫入全部 12 個 VM 屬性；名稱或型別不符預設拋 `CatVmContractError`；`dispose()` 之後一律拋 `CatRiveDisposedError`。 */
+  writeProperties(values: CatMainVMProperties, options?: WriteVmOptions): VmWriteResult;
   dispose(): void;
 }
 
@@ -164,6 +172,7 @@ export async function createCatRiveWeb(options: CreateCatRiveWebOptions): Promis
           artboard: artboardName,
           stateMachine: stateMachineName,
           autoplay: true,
+          autoBind: true,
           assetLoader: slots.assetLoader,
           onLoad: () => {
             if (settled || loadedEarly) return;
@@ -199,10 +208,10 @@ export async function createCatRiveWeb(options: CreateCatRiveWebOptions): Promis
     throw e;
   }
 
-  let runtimeInputs: StateMachineInputLike[];
+  let vmInstance: ViewModelInstanceLike | null;
   let diagnostics: CatRiveDiagnostics;
   try {
-    runtimeInputs = instance.stateMachineInputs(stateMachineName) ?? [];
+    vmInstance = instance.viewModelInstance ?? null;
     const names = instance.stateMachineNames;
     if (!Array.isArray(names)) throw new TypeError('stateMachineNames 不是陣列');
     diagnostics = {
@@ -213,8 +222,10 @@ export async function createCatRiveWeb(options: CreateCatRiveWebOptions): Promis
       artboardMatches: instance.activeArtboard === artboardName,
       stateMachineNames: names.slice(),
       stateMachineFound: names.includes(stateMachineName),
-      inputs: runtimeInputs.map((i) => ({ name: i.name, type: runtimeInputTypeName(i.type), typeNumber: i.type })),
-      contract: checkInputContract(runtimeInputs),
+      viewModelBound: vmInstance !== null,
+      viewModelName: vmInstance?.viewModelName ?? null,
+      properties: (vmInstance?.properties ?? []).map((p) => ({ name: p.name, type: runtimeVmTypeName(p.type), typeName: p.type })),
+      contract: checkViewModelContract(vmInstance),
       slotInjection: slots.finalize(),
     };
   } catch (e) {
@@ -227,10 +238,11 @@ export async function createCatRiveWeb(options: CreateCatRiveWebOptions): Promis
   return {
     diagnostics,
     instance,
-    runtimeInputs,
-    writeInputs: (values, opts) => {
+    viewModelInstance: vmInstance,
+    readProperties: () => readCatMainVMProperties(vmInstance),
+    writeProperties: (values, opts) => {
       if (handleDisposed) throw new CatRiveDisposedError();
-      return writeCatMainSMInputs(runtimeInputs, values, opts);
+      return writeCatMainVMProperties(vmInstance, values, opts);
     },
     dispose: () => {
       handleDisposed = true;

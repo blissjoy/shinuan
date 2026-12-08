@@ -1,0 +1,371 @@
+<Rive version="1" kind="fragment">
+    <!-- SHINUAN-RIVE-DATABIND-MIGRATE-2A（#169）擴充版 probe：ProbeExtVM（num/flag/fire/blend）驅動 7 個平行 Layer。
+         驗證：Boolean 條件（equal／notEqual）、Trigger 條件（含與 Boolean／Number 同轉換之 3 條件組合）、BlendState1DViewModel、
+         notEqual／lessThan／greaterThanOrEqual、非零 duration（500 ms）、多 Layer 共讀 num，以及 17 個 referenced ImageAsset 明寫 assetId 1..17。
+         方塊：OpLT 紅、OpGTE 綠、OpNE 藍、Bool 黃（第 1 列）；Trig 紫、Dur 青（第 2 列）；Blend 橘塊水平移動（第 3 列）；off 為灰。 -->
+    <Artboard defaultStateMachineId="0:300" viewModelId="0:40" viewModelInstanceId="0:41" styleId="0:3" width="256" height="256" name="DatabindProbeExtRoot" id="0:2">
+        <LayoutComponentStyle name="DatabindProbeExtRoot Style" id="0:3"/>
+        <StateMachine name="ProbeExtSM" id="0:300">
+            <StateMachineLayer name="OpLessThan" id="0:310">
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:311"/>
+                </EntryState>
+                <AnyState x="0" y="-160"/>
+                <ExitState x="0" y="160"/>
+                <AnimationState x="240" y="0" animationId="0:600" id="0:311">
+                    <StateTransition stateToId="0:312" duration="0">
+                        <TransitionViewModelCondition opValue="lessThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:40-0:45" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="440" y="0" animationId="0:601" id="0:312">
+                    <StateTransition stateToId="0:311" duration="0">
+                        <TransitionViewModelCondition opValue="greaterThanOrEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:40-0:45" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+            </StateMachineLayer>
+            <StateMachineLayer name="OpGreaterEq" id="0:320">
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:321"/>
+                </EntryState>
+                <AnyState x="0" y="-160"/>
+                <ExitState x="0" y="160"/>
+                <AnimationState x="240" y="0" animationId="0:602" id="0:321">
+                    <StateTransition stateToId="0:322" duration="0">
+                        <TransitionViewModelCondition opValue="greaterThanOrEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:40-0:45" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="6"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="440" y="0" animationId="0:603" id="0:322">
+                    <StateTransition stateToId="0:321" duration="0">
+                        <TransitionViewModelCondition opValue="lessThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:40-0:45" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="6"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+            </StateMachineLayer>
+            <StateMachineLayer name="OpNotEqual" id="0:330">
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:331"/>
+                </EntryState>
+                <AnyState x="0" y="-160"/>
+                <ExitState x="0" y="160"/>
+                <AnimationState x="240" y="0" animationId="0:604" id="0:331">
+                    <StateTransition stateToId="0:332" duration="0">
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:40-0:45" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="440" y="0" animationId="0:605" id="0:332">
+                    <StateTransition stateToId="0:331" duration="0">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:40-0:45" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+            </StateMachineLayer>
+            <StateMachineLayer name="Bool" id="0:340">
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:341"/>
+                </EntryState>
+                <AnyState x="0" y="-160"/>
+                <ExitState x="0" y="160"/>
+                <AnimationState x="240" y="0" animationId="0:606" id="0:341">
+                    <StateTransition stateToId="0:342" duration="0">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean>
+                                    <DataBindContext sourcePathIds="0:40-0:46" propertyKey="634"/>
+                                </BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="440" y="0" animationId="0:607" id="0:342">
+                    <StateTransition stateToId="0:341" duration="0">
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean>
+                                    <DataBindContext sourcePathIds="0:40-0:46" propertyKey="634"/>
+                                </BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+            </StateMachineLayer>
+            <StateMachineLayer name="Trig" id="0:350">
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:351"/>
+                </EntryState>
+                <AnyState x="0" y="-160"/>
+                <ExitState x="0" y="160"/>
+                <AnimationState x="240" y="0" animationId="0:608" id="0:351">
+                    <StateTransition stateToId="0:352" duration="0">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyTrigger>
+                                    <DataBindContext sourcePathIds="0:40-0:47" propertyKey="686"/>
+                                </BindablePropertyTrigger>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueTriggerComparator/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean>
+                                    <DataBindContext sourcePathIds="0:40-0:46" propertyKey="634"/>
+                                </BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:40-0:45" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="440" y="0" animationId="0:609" reset="true" id="0:352">
+                    <StateTransition stateToId="0:351" duration="0" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+                </AnimationState>
+            </StateMachineLayer>
+            <StateMachineLayer name="Dur" id="0:360">
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:361"/>
+                </EntryState>
+                <AnyState x="0" y="-160"/>
+                <ExitState x="0" y="160"/>
+                <AnimationState x="240" y="0" animationId="0:610" id="0:361">
+                    <StateTransition stateToId="0:362" duration="500">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:40-0:45" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="5"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="440" y="0" animationId="0:611" id="0:362">
+                    <StateTransition stateToId="0:361" duration="500">
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:40-0:45" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="5"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+            </StateMachineLayer>
+            <StateMachineLayer name="Blend" id="0:370">
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:371"/>
+                </EntryState>
+                <AnyState x="0" y="-160"/>
+                <ExitState x="0" y="160"/>
+                <BlendState1DViewModel x="240" y="0" id="0:371">
+                    <BindablePropertyNumber>
+                        <DataBindContext sourcePathIds="0:40-0:48" propertyKey="636"/>
+                    </BindablePropertyNumber>
+                    <BlendAnimation1D animationId="0:612" value="-1"/>
+                    <BlendAnimation1D animationId="0:613" value="0"/>
+                    <BlendAnimation1D animationId="0:614" value="1"/>
+                </BlendState1DViewModel>
+            </StateMachineLayer>
+        </StateMachine>
+        <Shape x="36" y="36" name="block_lt" id="0:10">
+            <Rectangle width="40" height="40" name="Path" id="0:11"/>
+            <Fill name="Fill"><SolidColor colorValue="FFBDBDBD" name="Color" id="0:12"/></Fill>
+        </Shape>
+        <Shape x="100" y="36" name="block_gte" id="0:13">
+            <Rectangle width="40" height="40" name="Path" id="0:14"/>
+            <Fill name="Fill"><SolidColor colorValue="FFBDBDBD" name="Color" id="0:15"/></Fill>
+        </Shape>
+        <Shape x="164" y="36" name="block_ne" id="0:16">
+            <Rectangle width="40" height="40" name="Path" id="0:17"/>
+            <Fill name="Fill"><SolidColor colorValue="FFBDBDBD" name="Color" id="0:18"/></Fill>
+        </Shape>
+        <Shape x="228" y="36" name="block_bool" id="0:19">
+            <Rectangle width="40" height="40" name="Path" id="0:20"/>
+            <Fill name="Fill"><SolidColor colorValue="FFBDBDBD" name="Color" id="0:21"/></Fill>
+        </Shape>
+        <Shape x="36" y="116" name="block_trig" id="0:22">
+            <Rectangle width="40" height="40" name="Path" id="0:23"/>
+            <Fill name="Fill"><SolidColor colorValue="FFBDBDBD" name="Color" id="0:24"/></Fill>
+        </Shape>
+        <Shape x="100" y="116" name="block_dur" id="0:25">
+            <Rectangle width="40" height="40" name="Path" id="0:26"/>
+            <Fill name="Fill"><SolidColor colorValue="FFBDBDBD" name="Color" id="0:27"/></Fill>
+        </Shape>
+        <Shape x="128" y="204" name="block_blend" id="0:28">
+            <Rectangle width="32" height="32" name="Path" id="0:29"/>
+            <Fill name="Fill"><SolidColor colorValue="FFFF6F00" name="Color" id="0:30"/></Fill>
+        </Shape>
+        <Image x="160" y="116" scaleX="0.02" scaleY="0.02" opacity="0" assetId="0:1000" name="slot_head" id="0:91"/>
+        <Image x="160" y="116" scaleX="0.02" scaleY="0.02" opacity="0" assetId="0:1001" name="slot_ear_L" id="0:92"/>
+        <Image x="160" y="116" scaleX="0.02" scaleY="0.02" opacity="0" assetId="0:1002" name="slot_ear_R" id="0:93"/>
+        <Image x="160" y="116" scaleX="0.02" scaleY="0.02" opacity="0" assetId="0:1003" name="slot_eye_socket_L" id="0:94"/>
+        <Image x="160" y="116" scaleX="0.02" scaleY="0.02" opacity="0" assetId="0:1004" name="slot_eye_socket_R" id="0:95"/>
+        <Image x="160" y="116" scaleX="0.02" scaleY="0.02" opacity="0" assetId="0:1005" name="slot_eye_iris_L" id="0:96"/>
+        <Image x="160" y="116" scaleX="0.02" scaleY="0.02" opacity="0" assetId="0:1006" name="slot_eye_iris_R" id="0:97"/>
+        <Image x="160" y="116" scaleX="0.02" scaleY="0.02" opacity="0" assetId="0:1007" name="slot_nose" id="0:98"/>
+        <Image x="160" y="116" scaleX="0.02" scaleY="0.02" opacity="0" assetId="0:1008" name="slot_body_torso" id="0:99"/>
+        <Image x="160" y="116" scaleX="0.02" scaleY="0.02" opacity="0" assetId="0:1009" name="slot_chest_ruff" id="0:100"/>
+        <Image x="160" y="116" scaleX="0.02" scaleY="0.02" opacity="0" assetId="0:1010" name="slot_arm_L" id="0:101"/>
+        <Image x="160" y="116" scaleX="0.02" scaleY="0.02" opacity="0" assetId="0:1011" name="slot_arm_R" id="0:102"/>
+        <Image x="160" y="116" scaleX="0.02" scaleY="0.02" opacity="0" assetId="0:1012" name="slot_paw_pad_L" id="0:103"/>
+        <Image x="160" y="116" scaleX="0.02" scaleY="0.02" opacity="0" assetId="0:1013" name="slot_paw_pad_R" id="0:104"/>
+        <Image x="160" y="116" scaleX="0.02" scaleY="0.02" opacity="0" assetId="0:1014" name="slot_leg_L" id="0:105"/>
+        <Image x="160" y="116" scaleX="0.02" scaleY="0.02" opacity="0" assetId="0:1015" name="slot_leg_R" id="0:106"/>
+        <Image x="160" y="116" scaleX="0.02" scaleY="0.02" opacity="0" assetId="0:1016" name="slot_tail" id="0:107"/>
+        <LinearAnimation loopValue="loop" fps="60" duration="60" name="lt_off" id="0:600">
+            <KeyedObject objectId="0:12">
+                <KeyedProperty propertyKey="37"><KeyFrameColor value="FFBDBDBD" frame="0" interpolationType="hold"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" fps="60" duration="60" name="lt_on" id="0:601">
+            <KeyedObject objectId="0:12">
+                <KeyedProperty propertyKey="37"><KeyFrameColor value="FFE53935" frame="0" interpolationType="hold"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" fps="60" duration="60" name="gte_off" id="0:602">
+            <KeyedObject objectId="0:15">
+                <KeyedProperty propertyKey="37"><KeyFrameColor value="FFBDBDBD" frame="0" interpolationType="hold"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" fps="60" duration="60" name="gte_on" id="0:603">
+            <KeyedObject objectId="0:15">
+                <KeyedProperty propertyKey="37"><KeyFrameColor value="FF43A047" frame="0" interpolationType="hold"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" fps="60" duration="60" name="ne_off" id="0:604">
+            <KeyedObject objectId="0:18">
+                <KeyedProperty propertyKey="37"><KeyFrameColor value="FFBDBDBD" frame="0" interpolationType="hold"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" fps="60" duration="60" name="ne_on" id="0:605">
+            <KeyedObject objectId="0:18">
+                <KeyedProperty propertyKey="37"><KeyFrameColor value="FF1E88E5" frame="0" interpolationType="hold"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" fps="60" duration="60" name="bool_off" id="0:606">
+            <KeyedObject objectId="0:21">
+                <KeyedProperty propertyKey="37"><KeyFrameColor value="FFBDBDBD" frame="0" interpolationType="hold"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" fps="60" duration="60" name="bool_on" id="0:607">
+            <KeyedObject objectId="0:21">
+                <KeyedProperty propertyKey="37"><KeyFrameColor value="FFFDD835" frame="0" interpolationType="hold"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" fps="60" duration="60" name="trig_rest" id="0:608">
+            <KeyedObject objectId="0:24">
+                <KeyedProperty propertyKey="37"><KeyFrameColor value="FFBDBDBD" frame="0" interpolationType="hold"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="oneShot" fps="60" duration="45" name="trig_flash" id="0:609">
+            <KeyedObject objectId="0:24">
+                <KeyedProperty propertyKey="37"><KeyFrameColor value="FF8E24AA" frame="0" interpolationType="hold"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" fps="60" duration="60" name="dur_off" id="0:610">
+            <KeyedObject objectId="0:27">
+                <KeyedProperty propertyKey="37"><KeyFrameColor value="FFBDBDBD" frame="0" interpolationType="hold"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" fps="60" duration="60" name="dur_on" id="0:611">
+            <KeyedObject objectId="0:27">
+                <KeyedProperty propertyKey="37"><KeyFrameColor value="FF00ACC1" frame="0" interpolationType="hold"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" fps="60" duration="60" name="blend_m1" id="0:612">
+            <KeyedObject objectId="0:28">
+                <KeyedProperty property="x"><KeyFrameDouble value="32" frame="0" interpolationType="hold"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" fps="60" duration="60" name="blend_0" id="0:613">
+            <KeyedObject objectId="0:28">
+                <KeyedProperty property="x"><KeyFrameDouble value="128" frame="0" interpolationType="hold"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" fps="60" duration="60" name="blend_p1" id="0:614">
+            <KeyedObject objectId="0:28">
+                <KeyedProperty property="x"><KeyFrameDouble value="224" frame="0" interpolationType="hold"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+
+    <ViewModel defaultInstanceId="0:41" name="ProbeExtVM" id="0:40">
+        <ViewModelPropertyNumber name="num" id="0:45"/>
+        <ViewModelPropertyBoolean name="flag" id="0:46"/>
+        <ViewModelPropertyTrigger name="fire" id="0:47"/>
+        <ViewModelPropertyNumber name="blend" id="0:48"/>
+        <ViewModelInstance exports="true" name="Default" id="0:41">
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:45"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:46"/>
+            <ViewModelInstanceTrigger viewModelPropertyId="0:47"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:48"/>
+        </ViewModelInstance>
+    </ViewModel>
+
+    <!-- 17 個 referenced 槽位（依 PHASE-B-RIVE-COMPOSITOR-CONTRACT.md §3.1 順序明寫 assetId 1..17；sidecar 檔名應為 <name>-<assetId>.png） -->
+    <ImageAsset file="../../cats/exotic_flat_face/head__flat_face__fur_base.png" exportTypeValue="referenced" assetId="1" name="slot_head" id="0:1000"/>
+    <ImageAsset file="../../cats/exotic_flat_face/ear_L__small_round__fur_base.png" exportTypeValue="referenced" assetId="2" name="slot_ear_L" id="0:1001"/>
+    <ImageAsset file="../../cats/exotic_flat_face/ear_R__small_round__fur_base.png" exportTypeValue="referenced" assetId="3" name="slot_ear_R" id="0:1002"/>
+    <ImageAsset file="../../cats/exotic_flat_face/eye_socket_L__big_round__linework.png" exportTypeValue="referenced" assetId="4" name="slot_eye_socket_L" id="0:1003"/>
+    <ImageAsset file="../../cats/exotic_flat_face/eye_socket_R__big_round__linework.png" exportTypeValue="referenced" assetId="5" name="slot_eye_socket_R" id="0:1004"/>
+    <ImageAsset file="../../cats/exotic_flat_face/eye_iris__standard__base.png" exportTypeValue="referenced" assetId="6" name="slot_eye_iris_L" id="0:1005"/>
+    <ImageAsset file="../../cats/exotic_flat_face/eye_iris__standard__base.png" exportTypeValue="referenced" assetId="7" name="slot_eye_iris_R" id="0:1006"/>
+    <ImageAsset file="../../cats/exotic_flat_face/nose__standard__base.png" exportTypeValue="referenced" assetId="8" name="slot_nose" id="0:1007"/>
+    <ImageAsset file="../../cats/exotic_flat_face/body_torso__chubby__fur_base.png" exportTypeValue="referenced" assetId="9" name="slot_body_torso" id="0:1008"/>
+    <ImageAsset file="../../cats/exotic_flat_face/chest_ruff__fluffy__fur_base.png" exportTypeValue="referenced" assetId="10" name="slot_chest_ruff" id="0:1009"/>
+    <ImageAsset file="../../cats/exotic_flat_face/arm_L__standard__fur_base.png" exportTypeValue="referenced" assetId="11" name="slot_arm_L" id="0:1010"/>
+    <ImageAsset file="../../cats/exotic_flat_face/arm_R__standard__fur_base.png" exportTypeValue="referenced" assetId="12" name="slot_arm_R" id="0:1011"/>
+    <ImageAsset file="../../cats/exotic_flat_face/paw_pad__standard__base.png" exportTypeValue="referenced" assetId="13" name="slot_paw_pad_L" id="0:1012"/>
+    <ImageAsset file="../../cats/exotic_flat_face/paw_pad__standard__base.png" exportTypeValue="referenced" assetId="14" name="slot_paw_pad_R" id="0:1013"/>
+    <ImageAsset file="../../cats/exotic_flat_face/leg_L__standard__fur_base.png" exportTypeValue="referenced" assetId="15" name="slot_leg_L" id="0:1014"/>
+    <ImageAsset file="../../cats/exotic_flat_face/leg_R__standard__fur_base.png" exportTypeValue="referenced" assetId="16" name="slot_leg_R" id="0:1015"/>
+    <ImageAsset file="../../cats/exotic_flat_face/tail__short_bobtail__fur_base.png" exportTypeValue="referenced" assetId="17" name="slot_tail" id="0:1016"/>
+</Rive>

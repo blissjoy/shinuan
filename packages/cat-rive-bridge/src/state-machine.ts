@@ -52,6 +52,9 @@ export interface CatMainSMInputs {
   readonly localMotionIndex: number;
 }
 
+/** `CatMainVM` 12 個 ViewModel 屬性值（與 `CatMainSMInputs` 同形；ADR-004 P-01）。 */
+export type CatMainVMProperties = CatMainSMInputs;
+
 export type CoreAnimFallbackReason = 'phase_c_reserved' | 'unknown_animation_id' | 'non_integer' | 'out_of_range';
 export type IndexFallbackReason = 'unknown_value' | 'non_integer' | 'out_of_range';
 

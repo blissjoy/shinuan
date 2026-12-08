@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <title>SHINUAN Rive Data Binding 擴充版 Probe（#169）</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 12px; background: #f4f1ec; color: #222; }
+      #stage { width: 256px; height: 256px; background: #fff; border: 1px solid #bbb; }
+      #probe { width: 256px; height: 256px; display: block; }
+      #status[data-state='ready'] { color: #060; }
+      #status[data-state='error'] { color: #b00; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"><canvas id="probe" width="256" height="256"></canvas></div>
+    <div id="status" data-state="loading">載入中…</div>
+    <script type="module" src="/src/databind-probe-ext.ts"></script>
+  </body>
+</html>

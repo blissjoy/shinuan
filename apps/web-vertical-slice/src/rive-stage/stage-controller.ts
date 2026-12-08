@@ -1,14 +1,13 @@
 /**
  * Rive 舞台控制器（Q3 規則①：全 App 只有 `src/rive-stage/` 可 import `@shinuan/cat-rive-web`／`@rive-app/webgl2`）。
  *
- * - Q3 規則②：不呼叫 `writeInputs()`，依賴 `CatMainSM` 預設狀態（`coreAnimIndex=0`＝idle）；只「讀取」Input 值作診斷。
- * - 錯誤路徑（`.riv` 讀取失敗、Rive 載入失敗、槽位注入未全數 loaded、Input 契約不符）一律以 {@link StageError} 拋出，
+ * - Q3 規則②：不呼叫 `writeProperties()`，依賴 `CatMainSM` 預設狀態（`coreAnimIndex=0`＝idle）；只「讀取」ViewModel 屬性值作診斷。
+ * - 錯誤路徑（`.riv` 讀取失敗、Rive 載入失敗、槽位注入未全數 loaded、ViewModel 契約不符）一律以 {@link StageError} 拋出，
  *   並保證已建立之資源（Rive 實例、已解碼槽位影像）被釋放。
  * 本檔不依賴 React／DOM 型別，可於 Node 單元測試以假 Runtime 驗證。
  */
 import {
   CatRiveLoadError,
-  RUNTIME_INPUT_TYPE_NUMBERS,
   createCatRiveWeb,
   type CatRiveDiagnostics,
   type CatRiveWebHandle,
@@ -19,7 +18,7 @@ import {
 import type { SlotName } from '@shinuan/cat-compositor';
 
 /** 診斷面板固定顯示之控制方式（Q3 規則③）。 */
-export const RIVE_CONTROL_MODE_LABEL = 'State Machine Inputs（ADR-004 第 2a 單前）';
+export const RIVE_CONTROL_MODE_LABEL = 'ViewModel Data Binding（ADR-004 第 2a 單）';
 
 /** idle 對應之 `coreAnimIndex`（`CORE_ANIM` 順序 idle, walk, sit, sleep, eat, pet）。 */
 export const IDLE_CORE_ANIM_INDEX = 0;
@@ -141,7 +140,8 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
   if (!contractOk) {
     const d = handle.diagnostics;
     const reasons: string[] = d.contract.entries.filter((e) => !e.ok).map((e) => `${e.name}：${e.reason ?? '不符'}`);
-    if (d.contract.duplicateRuntimeInputs.length > 0) reasons.push(`重複 Input：${d.contract.duplicateRuntimeInputs.join('、')}`);
+    if (!d.viewModelBound) reasons.push('autoBind 未取得 ViewModelInstance');
+    if (d.contract.duplicateRuntimeProperties.length > 0) reasons.push(`重複屬性：${d.contract.duplicateRuntimeProperties.join('、')}`);
     if (!d.artboardMatches) reasons.push('Artboard 名稱不符');
     if (!d.stateMachineFound) reasons.push('找不到 State Machine');
     dispose();
@@ -150,10 +150,8 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
   }
 
   const readInputs = (): Record<string, number | boolean | null> => {
-    const out: Record<string, number | boolean | null> = {};
-    if (disposed) return out;
-    for (const i of handle.runtimeInputs) out[i.name] = i.type === RUNTIME_INPUT_TYPE_NUMBERS.Trigger ? null : i.value;
-    return out;
+    if (disposed) return {};
+    return handle.readProperties();
   };
 
   return {
