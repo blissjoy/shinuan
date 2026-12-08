@@ -43,6 +43,10 @@ class SpyInput implements StateMachineInputLike {
 interface FakeOptions {
   readonly loadError?: boolean;
   readonly coreAnimIndex?: number;
+  /** 省略這些名稱的 Input（模擬 .riv 缺 Input，契約不符）。 */
+  readonly omitInputs?: readonly string[];
+  readonly artboard?: string;
+  readonly stateMachines?: readonly string[];
   /** `.riv` 只請求這些槽位（預設全部 17 槽）。 */
   readonly requestSlots?: readonly string[];
 }
@@ -51,7 +55,7 @@ function fake(opt: FakeOptions = {}) {
   const unrefs: number[] = [];
   let decoded = 0;
   let cleanups = 0;
-  const inputs = CAT_MAIN_SM_INPUTS.map(
+  const inputs = CAT_MAIN_SM_INPUTS.filter((s) => !(opt.omitInputs ?? []).includes(s.name)).map(
     (s) => new SpyInput(s.name, TYPE[s.type], s.name === 'coreAnimIndex' ? (opt.coreAnimIndex ?? 0) : s.type === 'Boolean' ? false : 0),
   );
   const runtime: RiveRuntimeFacade = {
@@ -63,8 +67,8 @@ function fake(opt: FakeOptions = {}) {
     },
     createRive(params: RiveCreateParams): RiveInstanceLike {
       const inst: RiveInstanceLike = {
-        activeArtboard: 'ShinuanCatRoot',
-        stateMachineNames: ['CatMainSM'],
+        activeArtboard: opt.artboard ?? 'ShinuanCatRoot',
+        stateMachineNames: [...(opt.stateMachines ?? ['CatMainSM'])],
         stateMachineInputs: () => inputs,
         cleanup: () => void (cleanups += 1),
       };
@@ -170,6 +174,24 @@ describe('mountCatStage', () => {
     expect((err as StageError).message).toContain('slot_tail=error');
     expect(liveStageCount(stats)).toBe(0);
     expect(f.unrefs.length).toBe(f.decoded);
+  });
+
+  it.each([
+    ['缺少契約 Input', { omitInputs: ['blinkTrigger'] }, 'blinkTrigger'],
+    ['Artboard 名稱不符', { artboard: 'WrongArtboard' }, 'Artboard 名稱不符'],
+    ['找不到 State Machine', { stateMachines: ['OtherSM'] }, '找不到 State Machine'],
+  ] as const)('Rive 契約失敗（%s）：StageError(contract) 並 dispose，不進入 ready', async (_label, opt, expectedText) => {
+    const f = fake(opt);
+    const stats = newStats();
+    const err = await mountCatStage({ canvas: {}, loadRivBytes: rivOk, slots: allSlots, runtime: f.runtime, stats }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(StageError);
+    expect((err as StageError).phase).toBe('contract');
+    expect((err as StageError).message).toContain(expectedText);
+    expect(stats).toEqual({ created: 1, disposed: 1, failed: 1 });
+    expect(liveStageCount(stats)).toBe(0);
+    expect(f.cleanups).toBe(1);
+    expect(f.unrefs.length).toBe(f.decoded);
+    expect(f.inputs.reduce((n, i) => n + i.writes + i.fires, 0)).toBe(0);
   });
 
   it('診斷面板之 Rive 控制方式文字（Q3 規則③）', () => {

@@ -2,7 +2,7 @@
  * Rive 舞台控制器（Q3 規則①：全 App 只有 `src/rive-stage/` 可 import `@shinuan/cat-rive-web`／`@rive-app/webgl2`）。
  *
  * - Q3 規則②：不呼叫 `writeInputs()`，依賴 `CatMainSM` 預設狀態（`coreAnimIndex=0`＝idle）；只「讀取」Input 值作診斷。
- * - 錯誤路徑（`.riv` 讀取失敗、Rive 載入失敗、槽位注入未全數 loaded）一律以 {@link StageError} 拋出，
+ * - 錯誤路徑（`.riv` 讀取失敗、Rive 載入失敗、槽位注入未全數 loaded、Input 契約不符）一律以 {@link StageError} 拋出，
  *   並保證已建立之資源（Rive 實例、已解碼槽位影像）被釋放。
  * 本檔不依賴 React／DOM 型別，可於 Node 單元測試以假 Runtime 驗證。
  */
@@ -24,7 +24,7 @@ export const RIVE_CONTROL_MODE_LABEL = 'State Machine Inputs（ADR-004 第 2a �
 /** idle 對應之 `coreAnimIndex`（`CORE_ANIM` 順序 idle, walk, sit, sleep, eat, pet）。 */
 export const IDLE_CORE_ANIM_INDEX = 0;
 
-export type StagePhase = 'riv-fetch' | 'rive-load' | 'slot-injection' | 'disposed';
+export type StagePhase = 'riv-fetch' | 'rive-load' | 'slot-injection' | 'contract' | 'disposed';
 
 export class StageError extends Error {
   readonly phase: StagePhase;
@@ -136,6 +136,17 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
     dispose();
     stats.failed += 1;
     throw new StageError('slot-injection', `槽位注入未全數成功（${summary.loaded}/${summary.total}）：${summary.notLoaded.join('；')}`, handle.diagnostics);
+  }
+
+  if (!contractOk) {
+    const d = handle.diagnostics;
+    const reasons: string[] = d.contract.entries.filter((e) => !e.ok).map((e) => `${e.name}：${e.reason ?? '不符'}`);
+    if (d.contract.duplicateRuntimeInputs.length > 0) reasons.push(`重複 Input：${d.contract.duplicateRuntimeInputs.join('、')}`);
+    if (!d.artboardMatches) reasons.push('Artboard 名稱不符');
+    if (!d.stateMachineFound) reasons.push('找不到 State Machine');
+    dispose();
+    stats.failed += 1;
+    throw new StageError('contract', `Rive Input 契約不符：${reasons.join('；')}`, d);
   }
 
   const readInputs = (): Record<string, number | boolean | null> => {
