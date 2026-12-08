@@ -1,7 +1,8 @@
 # ADR-004：`CatMainSM` 由 State Machine Inputs 遷移至 Rive Data Binding（ViewModel），併 `#120` 槽位 `uniqueName` 與 `.riv` SHA-256 校驗契約修訂草案
 
-- **狀態：** `PROPOSED（待 PO 裁決）`（本文件為 `SHINUAN-SPIKE-RIVE-DATABINDING-01`（Issue `#139`）交付之草案；未經 PO 拍板前不得作為正式契約或實作依據）
+- **狀態：** `ACCEPTED（PO 2026-12-08 裁決；P-06 暫緩、P-11 屆時再裁）`（本文件原為 `SHINUAN-SPIKE-RIVE-DATABINDING-01`（Issue `#139`）交付之草案，PO 已於 2026-12-08 依 `SHINUAN-SPIKE-RIVE-DATABINDING-01\po-decisions.md` D9 與 Issue `#168` 拍板定案，後續由第 2a／2b 單實作）
 - **提案日期：** 2026-12-07
+- **裁決日期：** 2026-12-08
 - **撰寫者：** `architect` 子代理（Claude Code，依 `po-decisions.md` D2 採 `opus`）；本文件不構成實作、測試通過或獨立 QA 驗收之宣告
 - **基準：** `master` @ `c6548c77478fdd2c96fc4af51be1a45993165d3b`；任務分支 `spike/issue-139-rive-databinding-probe`（撰寫時工作樹含本單未 commit 之實驗實作）
 - **關聯規格：** `Master PRD v2.1.31`（標題列已核對）、`docs/specs/PHASE-B-RIVE-COMPOSITOR-CONTRACT.md`（§3.1 槽位命名表、§3.2 `CatMainSM` 全量 Input 契約、§4 第 3 點安全降級、§5 `TC-B2-01`～`TC-B2-04`）、`ADR-001`（Rive 選型）、`ADR-002`（雙平台原生橋接）
@@ -309,7 +310,9 @@ D1 特別裁示第 1 點將「全量遷移＋正式契約修訂＋`#122` C1／C4
 
 ---
 
-## 6. 建議決策（待 PO 裁決，尚未生效）
+## 6. 決策（PO 2026-12-08 核准）
+
+PO 已依第 8 節 P-01、P-02、P-09 核准下列建議：
 
 1. 採 **方案 A（全量 RML Data Binding 遷移）**，正式廢止 `CatMainSM` 的 State Machine Inputs；方案 C（legacy backend）僅作書面例外的緊急退路，方案 D 否決。
 2. 第 2 單依 §4 拆成第 2a 單（遷移與契約）及第 2b 單（`#122` C1／C4／C6 補驗），第 2a 單以擴充版 probe 開場並適用 §3.4 退路條件。
@@ -334,21 +337,21 @@ D1 特別裁示第 1 點將「全量遷移＋正式契約修訂＋`#122` C1／C4
 
 ## 8. 待 PO 裁決事項
 
-| 編號 | 事項 | 選項（不代表已定案） |
-| --- | --- | --- |
-| **P-01** | 是否接受方案 A，並廢止 `CatMainSM` State Machine Inputs | A（建議）／B／C 作主路徑 |
-| **P-02** | 第 2 單是否依 §4.1 拆為 2a／2b | 拆分（建議）／維持 D1 原「第 2 單」一張 |
-| **P-03** | ViewModel 命名（暫定 `CatMainVM`）與屬性名沿用 12 個 Input 名稱；契約用語「Input」改為「ViewModel 屬性」 | 沿用名稱（建議）／另定 |
-| **P-04** | `isHealthCritical` 在 `.riv` 內 0 處被引用（只由渲染層換算表情），遷移後是否仍保留為 VM 屬性 | 保留以維持契約 12 項對等（建議）／移出 `.riv` 契約 |
-| **P-05** | 索引類屬性（`coreAnimIndex` 等）型別：沿用 Number（已實測）或改用 Enum／Integer（未實測） | Number（建議）／Enum／Integer |
-| **P-06** | Rive 浮水印啟動畫面（約 2 秒）：升級帳號方案或接受；屬商業與成本決策 | 由 PO 決定 |
-| **P-07** | 派工包「約 220 處轉換條件」與實際計數 216 個條件／228 條轉換（214 條有條件）不同；第 2a 單驗收是否以 216 為精確基準 | 以 216 為準（建議）／保留概數 |
-| **P-08** | 派工包與 D2 寫「`--publish`（本機簽章）」，實際日誌為 `writing unsigned riv`（零腳本專案的正確行為）；是否更正後續派工用語 | 更正為「`--publish`（零腳本專案寫出未簽章 `.riv`）」（建議）／維持 |
-| **P-09** | `#120` 鍵值策略 | R-1 RML 明定 `assetId`（建議）／執行期由 Runtime 讀取 `uniqueFilename` 動態對照／改用 `ViewModelPropertyAssetImage` 換圖（僅文件所載、未實測） |
-| **P-10** | Web 正式執行期是否強制計算 `.riv` SHA-256 | 只在測試期核對／執行期也強制核對 |
-| **P-11** | Trigger 退路（若擴充版 probe 失敗）是否允許改為 Number 序號或改由 Rive 內部計時；後者會影響契約 §3.2「渲染層每 3～6 秒隨機觸發」 | 由 PO 屆時裁決 |
-| **P-12** | 是否保留 legacy backend 作書面例外的緊急退路（H1 已裁定不得作為驗收依據） | 保留為例外選項／完全排除 |
-| **P-13** | `ADR-001` §3 所寫「Image Data Binding／`FileAssetDelegate`」換圖用語是否補註，以區分「referenced asset 注入」與「ViewModel 圖片屬性」兩種機制 | 補註／維持 |
+| 編號 | 事項 | 選項（不代表已定案） | PO 裁決（2026-12-08） |
+| --- | --- | --- | --- |
+| **P-01** | 是否接受方案 A，並廢止 `CatMainSM` State Machine Inputs | A（建議）／B／C 作主路徑 | 採方案 A：全量 RML Data Binding 遷移（產生器自動轉換），廢止 `CatMainSM` State Machine Inputs |
+| **P-02** | 第 2 單是否依 §4.1 拆為 2a／2b | 拆分（建議）／維持 D1 原「第 2 單」一張 | 拆分為第 2a 單（遷移與契約修訂）／第 2b 單（`#122` C1／C4／C6 S21 補驗） |
+| **P-03** | ViewModel 命名（暫定 `CatMainVM`）與屬性名沿用 12 個 Input 名稱；契約用語「Input」改為「ViewModel 屬性」 | 沿用名稱（建議）／另定 | ViewModel 名稱 `CatMainVM`，12 個屬性沿用原 Input 名稱；契約用語「Input」改為「ViewModel 屬性」 |
+| **P-04** | `isHealthCritical` 在 `.riv` 內 0 處被引用（只由渲染層換算表情），遷移後是否仍保留為 VM 屬性 | 保留以維持契約 12 項對等（建議）／移出 `.riv` 契約 | 保留 `isHealthCritical` 為 VM 屬性，維持契約 12 項對等 |
+| **P-05** | 索引類屬性（`coreAnimIndex` 等）型別：沿用 Number（已實測）或改用 Enum／Integer（未實測） | Number（建議）／Enum／Integer | 索引類屬性型別沿用 Number |
+| **P-06** | Rive 浮水印啟動畫面（約 2 秒）：升級帳號方案或接受；屬商業與成本決策 | 由 PO 決定 | **暫緩**：PO 須先在手機上看到 App 成品再決定是否購買 Rive 付費方案（對應 Issue `#140`）；不擋開發 |
+| **P-07** | 派工包「約 220 處轉換條件」與實際計數 216 個條件／228 條轉換（214 條有條件）不同；第 2a 單驗收是否以 216 為精確基準 | 以 216 為準（建議）／保留概數 | 第 2a 單驗收以 216 個轉換條件為精確基準，增減須說明原因 |
+| **P-08** | 派工包與 D2 寫「`--publish`（本機簽章）」，實際日誌為 `writing unsigned riv`（零腳本專案的正確行為）；是否更正後續派工用語 | 更正為「`--publish`（零腳本專案寫出未簽章 `.riv`）」（建議）／維持 | 後續派工用語更正為「`--publish`（零腳本專案寫出未簽章 `.riv`）」 |
+| **P-09** | `#120` 鍵值策略 | R-1 RML 明定 `assetId`（建議）／執行期由 Runtime 讀取 `uniqueFilename` 動態對照／改用 `ViewModelPropertyAssetImage` 換圖（僅文件所載、未實測） | 採 R-1：`assets.rml` 17 個 referenced 資產明寫 `assetId` 1～17（第 2a 單須先實測加浮水印後仍保留） |
+| **P-10** | Web 正式執行期是否強制計算 `.riv` SHA-256 | 只在測試期核對／執行期也強制核對 | Web 只在建置／測試期核對 `.riv` SHA-256，另以「檔名帶版本號」防止瀏覽器快取舊檔；Android 維持載入前原生核對 |
+| **P-11** | Trigger 退路（若擴充版 probe 失敗）是否允許改為 Number 序號或改由 Rive 內部計時；後者會影響契約 §3.2「渲染層每 3～6 秒隨機觸發」 | 由 PO 屆時裁決 | 屆時再裁：Trigger 擴充版 probe 若失敗，第 2a 單暫停並附實測結果呈 PO |
+| **P-12** | 是否保留 legacy backend 作書面例外的緊急退路（H1 已裁定不得作為驗收依據） | 保留為例外選項／完全排除 | 保留 legacy backend 為須 PO 具名書面特准的緊急例外；不得作驗收依據（H1 不變） |
+| **P-13** | `ADR-001` §3 所寫「Image Data Binding／`FileAssetDelegate`」換圖用語是否補註，以區分「referenced asset 注入」與「ViewModel 圖片屬性」兩種機制 | 補註／維持 | `ADR-001` 換圖用語補註，區分「referenced asset 注入」與「ViewModel 圖片屬性」 |
 
 ---
 
@@ -363,5 +366,19 @@ D1 特別裁示第 1 點將「全量遷移＋正式契約修訂＋`#122` C1／C4
 
 ## 10. PO 拍板確認紀錄
 
-- [ ] P-01～P-13 裁決（待填）
-- [ ] 核准本 ADR 由 `PROPOSED` 改為 `ACCEPTED`（待填；拍板前不得據以修改 `docs/specs/**` 或正式資產）
+- [x] P-01：採方案 A：全量 RML Data Binding 遷移（產生器自動轉換），廢止 `CatMainSM` State Machine Inputs
+- [x] P-02：第 2 單拆為 2a（遷移與契約修訂）／2b（`#122` C1／C4／C6 S21 補驗）
+- [x] P-03：ViewModel 名稱 `CatMainVM`，12 個屬性沿用原 Input 名稱；契約用語「Input」改為「ViewModel 屬性」
+- [x] P-04：保留 `isHealthCritical` 為 VM 屬性，維持契約 12 項對等
+- [x] P-05：索引類屬性型別沿用 Number
+- [ ] P-06：暫緩（PO 須先在手機看到 App 成品再決定是否購買 Rive 付費方案；對應 Issue `#140`；不擋開發）
+- [x] P-07：第 2a 單驗收以 216 個轉換條件為精確基準，增減須說明原因
+- [x] P-08：後續派工用語更正為「`--publish`（零腳本專案寫出未簽章 `.riv`）」
+- [x] P-09：採 R-1：`assets.rml` 17 個 referenced 資產明寫 `assetId` 1～17（第 2a 單須先實測加浮水印後仍保留）
+- [x] P-10：Web 只在建置／測試期核對 `.riv` SHA-256，另以「檔名帶版本號」防止瀏覽器快取舊檔；Android 維持載入前原生核對
+- [ ] P-11：屆時再裁（擴充版 probe 若 Trigger 失敗，第 2a 單暫停並附實測結果呈 PO）
+- [x] P-12：保留 legacy backend 為須 PO 具名書面特准的緊急例外；不得作驗收依據（H1 不變）
+- [x] P-13：`ADR-001` 換圖用語補註，區分「referenced asset 注入」與「ViewModel 圖片屬性」
+- [x] 核准本 ADR 由 `PROPOSED` 改為 `ACCEPTED`（2026-12-08；P-06 暫緩、P-11 屆時再裁）
+
+裁決來源：`SHINUAN-SPIKE-RIVE-DATABINDING-01\po-decisions.md` D9；文件定案：Issue `#168`

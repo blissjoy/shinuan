@@ -42,6 +42,10 @@
      2. **三端 100% 像素一致：** React Native 主房間、Android Kotlin 懸浮窗、iOS Widget 靜態快照全部顯示同一組預合成粉彩零件，絕無色差；
      3. **完全規避 Rive 向量染色不適用於點陣筆觸的限制：** 完整保留 PO 繪本粉彩毛流與暖棕手繪線稿！
 
+> **換圖與狀態機驅動用語補註（2026-12-08，Issue `#168` / `ADR-004` P-13）：**
+> - 本 ADR 所稱「Image Data Binding／`FileAssetDelegate`」指的是 **referenced asset 注入**（載入 `.riv` 時由宿主提供外部零件圖），**不是** Rive Data Binding（ViewModel）的「圖片屬性」`ViewModelPropertyAssetImage`。
+> - 狀態機驅動方式已依 [ADR-004](ADR-004-rive-data-binding-migration.md)（2026-12-08 `ACCEPTED`）改採 Data Binding（ViewModel）；換圖機制仍沿用 referenced asset 注入，17 槽位帶編號 `uniqueName` 鍵值規則見 `ADR-004` §5.2 R-1。
+
 ---
 
 ## 4. 風險與緩解策略
