@@ -17,9 +17,9 @@ const handle = await createCatRiveWeb({
   slotImages: { sources: { slot_head: { pngBytes, origin: '...' } /* 17 槽 */ } },
   runtimeOptions: { wasmUrl, version: runtimePackage.version },
 });
-handle.diagnostics; // Runtime 版本、Artboard／State Machine、Input 清單、契約比對、逐槽報告
-handle.writeInputs(inputs); // 12 個 Input 依名稱與型別寫入
-handle.dispose(); // 冪等；dispose 之後 writeInputs 一律拋 CatRiveDisposedError
+handle.diagnostics; // Runtime 版本、Artboard／State Machine、ViewModel 屬性清單、契約比對、逐槽報告
+handle.writeProperties(values); // 12 個 ViewModel 屬性依名稱與型別寫入
+handle.dispose(); // 冪等；dispose 之後 writeProperties 一律拋 CatRiveDisposedError
 ```
 
 ## Runtime 版本必須由宿主傳入
@@ -39,12 +39,12 @@ handle.dispose(); // 冪等；dispose 之後 writeInputs 一律拋 CatRiveDispos
 
 載入逾時、`onLoadError`、建立後初始化失敗時，會先對已建立的 Rive 實例呼叫 `cleanup()`，再釋放槽位影像；清理冪等（只執行一次）。釋放槽位影像時逐張獨立 `try/catch`：單張 `unref()` 拋錯不影響其餘影像的釋放、不會往外拋出，因此也不會遮蔽原始錯誤（例如原始的 `CatRiveLoadError`）。
 
-載入完成後、建立診斷的過程（`stateMachineInputs`、`stateMachineNames`、`activeArtboard`、契約比對、`finalize()` 等）若拋出任何例外，一樣先執行上述清理，再以 `CatRiveLoadError` 拒絕：訊息為「載入後初始化失敗：<原始訊息>」，`detail` 保留原始例外（`stateMachineNames` 不是陣列時，`detail` 為 `TypeError`）；若原始例外本身已是 `CatRiveLoadError`，則原樣拋出，不重複包裝。
+載入完成後、建立診斷的過程（`viewModelInstance` 屬性清單、`stateMachineNames`、`activeArtboard`、契約比對、`finalize()` 等）若拋出任何例外，一樣先執行上述清理，再以 `CatRiveLoadError` 拒絕：訊息為「載入後初始化失敗：<原始訊息>」，`detail` 保留原始例外（`stateMachineNames` 不是陣列時，`detail` 為 `TypeError`）；若原始例外本身已是 `CatRiveLoadError`，則原樣拋出，不重複包裝。
 
 載入時若 `createRive()` 在回傳前就同步觸發 `onLoad`，會等 `createRive()` 回傳後以實際實例完成解析（先到先贏：同一輪內其後的 `onLoadError` 忽略）；若 `createRive()` 回傳 `null`／`undefined`／非物件，則以 `CatRiveLoadError` 拒絕並執行同一套清理。`prepareSlotInjection()` 在逐槽解碼途中拋出任何例外（例如來源物件的 getter 拋錯）時，會先 `unref()` 已解碼完成的影像（`unref()` 本身拋錯不遮蔽原始例外），再把原始例外原樣拋出。
 
-## Input 契約與釋放後保護
+## ViewModel 契約與釋放後保護
 
-- `checkInputContract()`：Runtime Input 清單中任何名稱出現 2 次以上（不論是否為契約名稱），`ok` 一律為 `false`。`InputContractReport.duplicateRuntimeInputs` 列出重複的名稱（每個名稱只列一次，依首次出現順序；無重複為空陣列）。契約名稱重複時，該 `entries` 項目 `ok=false`、`runtimeType` 為 `null`、`reason` 指出名稱重複。
-- `writeCatMainSMInputs()`：契約名稱在 Runtime 中重複時，該項記為 `error`（不寫入任何一支同名 Input），`strict` 預設時拋出 `CatInputContractError`；非契約名稱重複不影響寫入。
-- `handle.dispose()` 之後呼叫 `handle.writeInputs()` 一律拋出 `CatRiveDisposedError`（不論 `strict`），且不觸碰 Runtime Input；`dispose()` 本身維持冪等。
+- `checkViewModelContract()`：Runtime ViewModel 屬性清單中任何名稱出現 2 次以上（不論是否為契約名稱），`ok` 一律為 `false`。`VmContractReport.duplicateRuntimeProperties` 列出重複的名稱（每個名稱只列一次，依首次出現順序；無重複為空陣列）。契約名稱重複時，該 `entries` 項目 `ok=false`、`runtimeType` 為 `null`、`reason` 指出名稱重複。
+- `writeCatMainVMProperties()`：契約名稱在 Runtime 中重複時，該項記為 `error`（不寫入任何一支同名屬性），`strict` 預設時拋出 `CatVmContractError`；非契約名稱重複不影響寫入。
+- `handle.dispose()` 之後呼叫 `handle.writeProperties()` 一律拋出 `CatRiveDisposedError`（不論 `strict`），且不觸碰 Runtime ViewModel 屬性；`dispose()` 本身維持冪等。
