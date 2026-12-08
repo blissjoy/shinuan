@@ -1,0 +1,178 @@
+/**
+ * Rive 舞台控制器：成功路徑與錯誤路徑（.riv 讀取失敗、Rive 載入失敗、槽位注入失敗）皆須釋放資源；
+ * 全程不寫入任何 Input（Q3 規則②）。以假 Runtime 驗證（不需瀏覽器）。
+ */
+import { SLOT_NAMES } from '@shinuan/cat-compositor';
+import {
+  RUNTIME_INPUT_TYPE_NUMBERS,
+  TRANSPARENT_1X1_PNG,
+  type RiveCreateParams,
+  type RiveInstanceLike,
+  type RiveRuntimeFacade,
+  type StateMachineInputLike,
+} from '@shinuan/cat-rive-web';
+import { CAT_MAIN_SM_INPUTS } from '../../../packages/cat-rive-bridge/src/index';
+import { describe, expect, it } from 'vitest';
+import { RIVE_CONTROL_MODE_LABEL, StageError, liveStageCount, mountCatStage, type StageStats } from '../src/rive-stage/stage-controller';
+
+const TYPE = { Number: RUNTIME_INPUT_TYPE_NUMBERS.Number, Boolean: RUNTIME_INPUT_TYPE_NUMBERS.Boolean, Trigger: RUNTIME_INPUT_TYPE_NUMBERS.Trigger } as const;
+
+class SpyInput implements StateMachineInputLike {
+  writes = 0;
+  fires = 0;
+  private v: number | boolean;
+  constructor(
+    readonly name: string,
+    readonly type: number,
+    initial: number | boolean,
+  ) {
+    this.v = initial;
+  }
+  get value(): number | boolean {
+    return this.v;
+  }
+  set value(x: number | boolean) {
+    this.writes += 1;
+    this.v = x;
+  }
+  fire(): void {
+    this.fires += 1;
+  }
+}
+
+interface FakeOptions {
+  readonly loadError?: boolean;
+  readonly coreAnimIndex?: number;
+  /** `.riv` 只請求這些槽位（預設全部 17 槽）。 */
+  readonly requestSlots?: readonly string[];
+}
+
+function fake(opt: FakeOptions = {}) {
+  const unrefs: number[] = [];
+  let decoded = 0;
+  let cleanups = 0;
+  const inputs = CAT_MAIN_SM_INPUTS.map(
+    (s) => new SpyInput(s.name, TYPE[s.type], s.name === 'coreAnimIndex' ? (opt.coreAnimIndex ?? 0) : s.type === 'Boolean' ? false : 0),
+  );
+  const runtime: RiveRuntimeFacade = {
+    packageName: 'fake-rive',
+    version: '0.0.0-fake',
+    async decodeImage() {
+      const id = decoded++;
+      return { unref: () => void unrefs.push(id) };
+    },
+    createRive(params: RiveCreateParams): RiveInstanceLike {
+      const inst: RiveInstanceLike = {
+        activeArtboard: 'ShinuanCatRoot',
+        stateMachineNames: ['CatMainSM'],
+        stateMachineInputs: () => inputs,
+        cleanup: () => void (cleanups += 1),
+      };
+      setTimeout(() => {
+        if (opt.loadError) {
+          params.onLoadError(new Error('fake load error'));
+          return;
+        }
+        for (const name of opt.requestSlots ?? SLOT_NAMES) params.assetLoader({ name, isImage: true, setRenderImage: () => undefined }, new Uint8Array());
+        params.onLoad();
+      }, 0);
+      return inst;
+    },
+  };
+  return { runtime, inputs, unrefs, get decoded() { return decoded; }, get cleanups() { return cleanups; } };
+}
+
+const allSlots = SLOT_NAMES.map((slot) => ({ slot, pngBytes: TRANSPARENT_1X1_PNG, origin: `test/${slot}` }));
+const rivOk = async (): Promise<Uint8Array> => new Uint8Array([1, 2, 3]);
+const newStats = (): StageStats => ({ created: 0, disposed: 0, failed: 0 });
+
+describe('mountCatStage', () => {
+  it('成功：17 槽 loaded、契約通過、預設 idle；全程未寫入任何 Input；dispose 冪等並釋放資源', async () => {
+    const f = fake();
+    const stats = newStats();
+    const stage = await mountCatStage({ canvas: {}, loadRivBytes: rivOk, slots: allSlots, runtime: f.runtime, stats });
+    expect(stage.slotsAllLoaded).toBe(true);
+    expect(stage.loadedSlotCount).toBe(17);
+    expect(stage.contractOk).toBe(true);
+    expect(stage.idleCheck()).toEqual({ coreAnimIndex: 0, isIdle: true });
+    expect(stage.readInputs()['blinkTrigger']).toBeNull();
+    expect(stats).toEqual({ created: 1, disposed: 0, failed: 0 });
+    expect(liveStageCount(stats)).toBe(1);
+    expect(f.inputs.reduce((n, i) => n + i.writes + i.fires, 0)).toBe(0);
+    stage.dispose();
+    stage.dispose();
+    expect(stage.disposed).toBe(true);
+    expect(stats).toEqual({ created: 1, disposed: 1, failed: 0 });
+    expect(liveStageCount(stats)).toBe(0);
+    expect(f.cleanups).toBe(1);
+    expect(f.unrefs.length).toBe(f.decoded);
+    expect(stage.readInputs()).toEqual({});
+  });
+
+  it('預設狀態非 idle 時如實回報（不寫入修正）', async () => {
+    const f = fake({ coreAnimIndex: 3 });
+    const stage = await mountCatStage({ canvas: {}, loadRivBytes: rivOk, slots: allSlots, runtime: f.runtime, stats: newStats() });
+    expect(stage.idleCheck()).toEqual({ coreAnimIndex: 3, isIdle: false });
+    expect(f.inputs.reduce((n, i) => n + i.writes + i.fires, 0)).toBe(0);
+    stage.dispose();
+  });
+
+  it('.riv 讀取失敗：StageError(riv-fetch)，未建立 Rive 實例', async () => {
+    const f = fake();
+    const stats = newStats();
+    const err = await mountCatStage({
+      canvas: {},
+      loadRivBytes: async () => {
+        throw new Error('HTTP 404');
+      },
+      slots: allSlots,
+      runtime: f.runtime,
+      stats,
+    }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(StageError);
+    expect((err as StageError).phase).toBe('riv-fetch');
+    expect((err as StageError).message).toContain('HTTP 404');
+    expect(stats).toEqual({ created: 0, disposed: 0, failed: 1 });
+    expect(f.decoded).toBe(0);
+  });
+
+  it('Rive 載入失敗：StageError(rive-load)，Rive 實例 cleanup 且已解碼影像全部 unref', async () => {
+    const f = fake({ loadError: true });
+    const stats = newStats();
+    const err = await mountCatStage({ canvas: {}, loadRivBytes: rivOk, slots: allSlots, runtime: f.runtime, stats }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(StageError);
+    expect((err as StageError).phase).toBe('rive-load');
+    expect(stats).toEqual({ created: 0, disposed: 0, failed: 1 });
+    expect(f.cleanups).toBe(1);
+    expect(f.decoded).toBe(17);
+    expect(f.unrefs.length).toBe(17);
+  });
+
+  it('槽位注入未全數 loaded（缺圖）：StageError(slot-injection) 並 dispose', async () => {
+    const f = fake();
+    const stats = newStats();
+    const err = await mountCatStage({ canvas: {}, loadRivBytes: rivOk, slots: allSlots.slice(1), runtime: f.runtime, stats }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(StageError);
+    expect((err as StageError).phase).toBe('slot-injection');
+    expect((err as StageError).message).toContain('16/17');
+    expect((err as StageError).message).toContain('slot_head=missing');
+    expect(stats).toEqual({ created: 1, disposed: 1, failed: 1 });
+    expect(f.cleanups).toBe(1);
+    expect(f.unrefs.length).toBe(f.decoded);
+  });
+
+  it('槽位 PNG 損毀：StageError(slot-injection) 並 dispose', async () => {
+    const f = fake();
+    const stats = newStats();
+    const bad = allSlots.map((s) => (s.slot === 'slot_tail' ? { ...s, pngBytes: new Uint8Array([1, 2, 3, 4]) } : s));
+    const err = await mountCatStage({ canvas: {}, loadRivBytes: rivOk, slots: bad, runtime: f.runtime, stats }).catch((e: unknown) => e);
+    expect((err as StageError).phase).toBe('slot-injection');
+    expect((err as StageError).message).toContain('slot_tail=error');
+    expect(liveStageCount(stats)).toBe(0);
+    expect(f.unrefs.length).toBe(f.decoded);
+  });
+
+  it('診斷面板之 Rive 控制方式文字（Q3 規則③）', () => {
+    expect(RIVE_CONTROL_MODE_LABEL).toBe('State Machine Inputs（ADR-004 第 2a 單前）');
+  });
+});

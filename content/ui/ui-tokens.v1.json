@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "id": "ui-tokens.v1",
+  "source": "SHINUAN-UI-STYLE-01 ui-style-tokens.md v1.0（PO U-10 已確認）初始值；PO U-9：本檔為介面數值唯一正本",
+  "scope": "只管介面（UI）；不含貓的毛色（毛色屬遺傳規則），game-core 不得讀取本檔",
+  "colors": {
+    "color.bg.paper": "#FDF6E6",
+    "color.bg.card": "#FEF7EF",
+    "color.bg.sheet": "#FFF4E2",
+    "color.text.primary": "#3A281E",
+    "color.text.secondary": "#7A6355",
+    "color.accent.coral": "#EFA091",
+    "color.accent.coral.pressed": "#CF8476",
+    "color.accent.pink": "#F2C2BE",
+    "color.accent.pink.strong": "#F99392",
+    "color.accent.butter": "#FEE48B",
+    "color.accent.sage": "#BFCEAD",
+    "color.accent.sky": "#BCD4E8",
+    "color.disabled.bg": "#E1D8D1",
+    "color.disabled.text": "#A89A90",
+    "color.status.satiety": "#FEC471",
+    "color.status.hydration": "#B6D3EA",
+    "color.status.mood": "#FDBEB9",
+    "color.status.health": "#C3D1AA"
+  },
+  "probabilityBar": {
+    "likeFather": "color.bg.card",
+    "likeMother": "color.accent.butter",
+    "surprise": "color.accent.pink"
+  },
+  "font": {
+    "font.family": "\"jf-openhuninn\", \"Noto Sans TC\", \"PingFang TC\", \"Microsoft JhengHei\", sans-serif",
+    "styles": {
+      "font.title": { "size": 28, "weight": 700 },
+      "font.heading": { "size": 22, "weight": 700 },
+      "font.button": { "size": 20, "weight": 700 },
+      "font.body": { "size": 16, "weight": 400 },
+      "font.label": { "size": 14, "weight": 700 },
+      "font.chip": { "size": 13, "weight": 400 },
+      "font.caption": { "size": 12, "weight": 400 }
+    }
+  },
+  "dimensions": {
+    "radius.card": 24,
+    "radius.sheet": 28,
+    "radius.pill": 999,
+    "space.unit": 4,
+    "space.gutter": 20,
+    "space.gap": 16,
+    "size.button.primary": 56,
+    "size.button.secondary": 44,
+    "size.avatar": 56,
+    "stroke.outline.width": 2,
+    "layout.viewport.width": 390,
+    "layout.viewport.height": 844,
+    "size.stage": 320,
+    "size.card.image": 136,
+    "size.lock.avatar": 72,
+    "size.check": 24,
+    "size.diag.maxHeight": 320
+  },
+  "dimensionNotes": {
+    "layout.viewport.width": "本單新增（E7）：基準視口 390×844，電腦瀏覽器以置中手機寬度欄位呈現",
+    "layout.viewport.height": "本單新增（E7）",
+    "size.stage": "本單新增：Rive 舞台畫布 CSS 顯示尺寸（繪圖緩衝區解析度另依 1024×1024 注入解析度）",
+    "size.card.image": "本單新增：一胎卡片靜態圖顯示尺寸",
+    "size.lock.avatar": "本單新增：「美術製作中」鎖定頭像尺寸",
+    "size.check": "本單新增：選取勾勾直徑",
+    "size.diag.maxHeight": "本單新增：診斷面板內容最大高度"
+  },
+  "stroke": {
+    "stroke.outline": { "width": "stroke.outline.width", "color": "color.text.primary" }
+  },
+  "shadow": {
+    "shadow.soft": { "x": 0, "y": 4, "blur": 12, "color": "rgba(58,40,30,0.12)" }
+  },
+  "contrast": {
+    "minimumRatio": 4.5,
+    "standard": "WCAG 2.x 一般文字 AA（1.4.3）",
+    "pairs": [
+      { "id": "page.text", "text": "color.text.primary", "background": "color.bg.paper", "usage": "頁面標題、內文" },
+      { "id": "page.textSecondary", "text": "color.text.secondary", "background": "color.bg.paper", "usage": "頁面次要說明、小字" },
+      { "id": "card.text", "text": "color.text.primary", "background": "color.bg.card", "usage": "卡片內文字（父母名、小貓花色）" },
+      { "id": "card.textSecondary", "text": "color.text.secondary", "background": "color.bg.card", "usage": "卡片次要文字" },
+      { "id": "sheet.text", "text": "color.text.primary", "background": "color.bg.sheet", "usage": "診斷面板、資訊卡" },
+      { "id": "sheet.textSecondary", "text": "color.text.secondary", "background": "color.bg.sheet", "usage": "診斷面板次要文字" },
+      { "id": "button.primary", "text": "color.text.primary", "background": "color.accent.coral", "usage": "主按鈕（U-9：主按鈕文字一律 color.text.primary）" },
+      { "id": "button.primaryPressed", "text": "color.text.primary", "background": "color.accent.coral.pressed", "usage": "主按鈕按下" },
+      { "id": "button.secondary", "text": "color.text.primary", "background": "color.bg.card", "usage": "次要按鈕" },
+      { "id": "chip.pink", "text": "color.text.primary", "background": "color.accent.pink", "usage": "媽媽／女寶標籤、神秘小習慣標籤" },
+      { "id": "chip.pinkStrong", "text": "color.text.primary", "background": "color.accent.pink.strong", "usage": "選取勾勾、選取中標示" },
+      { "id": "chip.butter", "text": "color.text.primary", "background": "color.accent.butter", "usage": "特徵標籤、罕見緞帶、暫代標示" },
+      { "id": "chip.sage", "text": "color.text.primary", "background": "color.accent.sage", "usage": "資料來源徽章" },
+      { "id": "chip.sky", "text": "color.text.primary", "background": "color.accent.sky", "usage": "爸爸／男寶標籤" },
+      { "id": "locked.text", "text": "color.text.primary", "background": "color.disabled.bg", "usage": "鎖定頭像「美術製作中」字樣" }
+    ],
+    "exemptions": [
+      {
+        "id": "button.disabled",
+        "text": "color.disabled.text",
+        "background": "color.disabled.bg",
+        "usage": "不可用按鈕",
+        "reason": "WCAG 1.4.3 例外：停用（inactive）介面元件之文字不受最低對比度要求"
+      }
+    ]
+  }
+}

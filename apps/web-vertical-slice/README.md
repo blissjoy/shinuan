@@ -1,0 +1,89 @@
+# web-vertical-slice — 瀏覽器垂直切片（SHINUAN-VS-WEB-01，Issue #124）
+
+在瀏覽器完整走一次「入口 → 選父母 → 配對預覽 → 生一胎 → 看小貓（真實 Rive）→ 命名領養 → Home（只播待機 idle）→ 重置」。
+
+> 規格依據：Master PRD v2.1.31；`docs/specs/PHASE-B-RIVE-COMPOSITOR-CONTRACT.md` §2.3（1024×1024 正式注入解析度）；`docs/decisions/ADR-004-rive-data-binding-migration.md`；
+> `SHINUAN-UI-STYLE-01\ui-style-tokens.md` v1.0（U-8～U-11）；派工包與 PO 決策 `SHINUAN-VS-WEB-01\po-decisions.md` D2。
+> 本頁與自動化屬開發自測，**不等於獨立 QA 驗收**。
+
+## 1. 架構與邊界
+
+| 項目 | 作法 |
+| --- | --- |
+| UI 框架 | React DOM 19.3.0＋Vite 8.3.8（不使用 `@vitejs/plugin-react`；Vite 內建轉譯 `.tsx`，沒有 Fast Refresh，改元件會整頁重新載入） |
+| 流程狀態 | 只透過 `@shinuan/adoption-flow` 之 `dispatchFlowAction`；資料來源 `FIXTURE-CORE`（`packages/adoption-flow/fixtures/fixture-core.v1.json`，載入時 Schema 驗證）。UI 不計算遺傳、不重抽 seed |
+| 檢視層 | `src/view-model/`：純 TypeScript（不依賴 React／DOM），畫面文字、標籤對照、F-5 標示、機率條、seed 清單、卡片版面、UI token 存取 |
+| 合成 | `src/compositing/`：瀏覽器內合成（比照 rive-web-spike 模式 B，於本 App 重新實作，不 import `apps/*`）。合成輸入只用小貓之 `genetics.appearance`；注入解析度 1024×1024 |
+| Rive | `src/rive-stage/`：全 App 唯一 import `@shinuan/cat-rive-web`、`@rive-app/webgl2` 的地方（Q3 規則①）。不呼叫 `writeInputs()`，依賴 State Machine 預設 idle（Q3 規則②）。全站只有 1 個 `RiveStage` 元件（單隻小貓頁與 Home 共用），同一時間最多 1 個 Rive 實例；換頁或換貓時先釋放（dispose）再建立 |
+| 一胎卡片 | `composeStaticWidgetSnapshot` 靜態圖（不建立 Rive 實例）。版面自 `assets/rive/shinuan-cat-rml/scene.rml` rest pose 推導，**只供本 App 顯示、不是規格值**；不含 `.riv` 內建之眼皮、嘴、鬍鬚線稿與眼睛裁切，與 Rive 舞台畫面不會逐像素相同 |
+| UI token | `content/ui/ui-tokens.v1.json` 為唯一數值正本；`src/view-model/ui-tokens.ts` 把 token 轉成 CSS 變數與「文字＋底色」配對 class（`.pair-*`），元件只引用 token／配對名稱，不寫死色碼與尺寸 |
+| 字型 | `assets/fonts/jf-openhuninn-2.1/`（官方原檔＋LICENSE 全文＋`SOURCE.md`），`src/styles/fonts.css` 以 `@font-face`（`font-display: swap`）載入；字型只有 Regular 一種字重，粗體由瀏覽器自動合成 |
+| 版面 | 電腦瀏覽器以置中手機寬度欄位呈現（基準 390×844）；Home 背景只用 `color.bg.paper` 純色 |
+
+## 2. 啟動（PO 驗收用）
+
+於 Repo 根目錄：
+
+```bash
+corepack pnpm install --frozen-lockfile
+corepack pnpm vs:web            # 啟動開發伺服器 http://127.0.0.1:5200/
+```
+
+用 Chrome／Edge 開啟 `http://127.0.0.1:5200/`。首次進入單隻小貓頁時，Rive Runtime 會先播放約 2 秒的黑底「RIVE」標誌動畫，之後才出現貓咪（Runtime 行為）。
+
+## 3. PO 驗收操作步驟
+
+1. **入口**：看到「拾暖伴伴」與「資料來源：FIXTURE-CORE」徽章；頁面底部「🔧 診斷面板」可點開／收合。按「商店」「設定」可進入佔位頁，左上 ← 返回。
+2. **選父母（F-2）**：按「開始領養 🐾」。爸爸、媽媽各 7 位；只有「奶油加菲」「玳瑁加菲」可點選，其餘 12 位顯示「🔒 美術製作中」不可選；父母卡片不顯示隱性特徵標籤。兩位都選好後按「看看寶寶會長怎樣」。
+3. **配對預覽**：三段機率條與「像爸爸色／像媽媽色／驚喜新色」百分比（夾具 `vs-core-001` 為 0%／26%／74%）。
+4. **（可選）指定 seed（E5）**：在診斷面板的「一胎 seed」下拉選 `vs-core-001`～`vs-core-020`（預設＝資料來源第一筆，即 `vs-core-001`）。出生後下拉鎖定。
+5. **生一胎（F-5）**：按「誕生這一胎 🐾」。顯示「✨ 誕生了 N 隻小貓！」與 N 張卡片（3～5 隻，依夾具）。缺美術部位的小貓卡片顯示「🎨 部分部位美術製作中（實際：部位 要求值）」，例如 `vs-core-001` 第 5 隻：「🎨 部分部位美術製作中（實際：頭型 standard_round、眼型 droopy_cute、體型 normal）」。所有小貓都會顯示，不過濾、不重抽。
+6. **看小貓**：點任一卡片 → 上方為真實 Rive 貓咪（只播 idle），下方為性別、花色・毛長、暫代標示與遺傳小知識；下方 1～N 圓鈕可切換同胎其他小貓。
+7. **命名領養**：按「領養這隻 💕」→ 輸入名字（1～12 個字；只輸入空白會顯示錯誤）→「就叫這個名字 🏠」。
+8. **Home**：顯示「歡迎回家，〈名字〉！」與 Rive 貓咪，**只播放待機（idle）動畫**；摸頭、餵食、喝水、睡眠等照護互動不在本單範圍（PO D2 Q2：延後至後續單）。
+9. **重置**：任何頁面按右上「↺ 重置回到起點」→ 回到入口；以相同操作重走一次，會得到完全相同的一胎。
+10. **診斷面板**：可看到資料來源、流程步驟、目前 seed、「Rive 控制方式：State Machine Inputs（ADR-004 第 2a 單前）」、Runtime 版本、17 槽注入狀態、Input 契約、`coreAnimIndex`（讀取值）、Rive 實例建立／釋放數、資產池耗時、「暫代警告 vs 夾具」是否一致、字型載入狀態。
+
+錯誤畫面可用診斷參數重現（只供驗證，正常使用不帶參數）：`?vsFault=riv-missing`（.riv 404）、`riv-corrupt`（.riv 損毀）、`part-missing`（母片 404）、`compose`（合成失敗）。進入單隻小貓頁時舞台位置會顯示「舞台載入失敗（階段）」與原因，並釋放 Rive 實例與圖片資源。
+
+## 4. 自動化
+
+```bash
+corepack pnpm --filter @shinuan/web-vertical-slice exec playwright install chromium   # 首次（約 124 MB，存使用者快取目錄）
+corepack pnpm vs:web:e2e                                                             # 全部 E2E（headless）
+corepack pnpm vitest run apps/web-vertical-slice/test tests/unit/ui-tokens-contrast.test.ts
+```
+
+| E2E 檔案 | 內容 |
+| --- | --- |
+| `e2e/main-flow.spec.ts` | 完整流程、F-2、F-5（與夾具逐張比對）、執行期暫代警告＝夾具、17 槽 loaded、Input 契約、預設 idle、換貓時舊實例釋放、命名錯誤、Home idle、重置與重現、console 規則 |
+| `e2e/ac2-stage-pixels.spec.ts` | 舞台非透明像素比例（截圖量測）＋ 17 槽／契約 |
+| `e2e/ac3-font.spec.ts` | 字型 HTTP 200、FontFace loaded、計算後字型堆疊、全部畫面漢字由 jf-openhuninn 涵蓋 |
+| `e2e/errors.spec.ts` | 4 種故障注入之錯誤畫面與資源釋放 |
+| `e2e/seed-and-nav.spec.ts` | seed 下拉、佔位頁、返回鍵、Home 進出佔位頁後舞台重建 |
+
+**Console 規則（PO D2 Q3 規則③）**：E2E 收集全部 console warning／error、pageerror 與 HTTP ≥ 400；只放行 `@rive-app/webgl2@2.52.0` 之「state-machine-inputs 已棄用」警告（原文精確比對，見 `e2e/helpers.ts`；實測每次頁面載入只輸出 1 次），其餘一律判失敗。故障注入測試另外只容許該故障預期之 404 訊息。
+
+**WebGL 後端**：Windows 預設以 ANGLE D3D11 使用實體 GPU（headless）。實測 SwiftShader 軟體 WebGL2 會在 Rive 繪製時輸出「GL Driver Message … GPU stall due to ReadPixels」效能警告，依上述規則會判失敗；需要時可設 `VS_GL=swiftshader` 改用軟體渲染。`VS_HEADED=1` 改用有頭模式。
+
+證據（JSON、截圖）寫入 `test-results/_tmp/web-vertical-slice/evidence/`（已被 `.gitignore` 忽略，可用 `VS_EVIDENCE_DIR` 覆寫）。
+
+純 TS 單元測試（`test/*.test.ts`，由根目錄 `pnpm test` 執行）：檢視層、合成管線（以真實母片驗證全部 20 組 seed 之暫代警告＝夾具、各錯誤路徑）、Rive 舞台控制器（假 Runtime：成功與各錯誤路徑皆釋放資源、未寫入任何 Input）、原始碼守門（不寫死色碼／尺寸、Rive import 邊界、不呼叫 `writeInputs`、不用隨機數、字型 SHA-256）。
+
+## 5. 已知限制
+
+- 卡片靜態圖版面為本 App 推導值（見第 1 節），`.riv` 骨架改變時須人工同步。
+- 合成輸入只用 `genetics.appearance`（與夾具產生時相同，PO D2 第 5 點），因此鼻頭／肉球顏色使用合成器預設值，不使用 `genetics.noseColor`／`pawPadColor`。
+- Rive 控制仍為 State Machine Inputs（ADR-004 第 2a 單前），Runtime 會輸出 1 則棄用警告。
+- 部分符號（↺ ✧ 與 emoji）不在 jf open 粉圓字集內，由字型堆疊之備援字型顯示。
+- 開發伺服器（Vite dev）直接讀取 Repo 內唯讀資產；未提供正式建置與部署（不在本單範圍）。
+
+## 6. 日後 Android（#125）成本紀錄（PO D2 E4）
+
+本 App 採 React DOM，畫面層（`src/screens/`、`src/components/`、`src/App.tsx`、CSS）使用 DOM 元素與 CSS，**Android（React Native）須重寫畫面層**。可直接共用、無需重寫的部分：
+
+- `@shinuan/adoption-flow`（流程狀態與夾具資料來源）、`@shinuan/cat-compositor`（合成）——皆為零平台 I/O 套件。
+- `src/view-model/` 之純 TS 檢視層邏輯（標籤對照、F-5 文案、機率條區段、seed 清單、卡片版面）；目前位於本 App 內，#125 若要共用需另行決定搬遷位置（本單不搬）。
+- `content/ui/ui-tokens.v1.json` 數值正本（React Native 需另寫 token → StyleSheet 轉換）。
+
+需在 Android 端重寫或替換的部分：畫面元件與版面、`src/compositing/browser-codec.ts`（瀏覽器 PNG 解碼／編碼）、`src/rive-stage/`（改用 `@rive-app/react-native`）、字型載入方式。

@@ -1,0 +1,167 @@
+/**
+ * Rive 舞台控制器（Q3 規則①：全 App 只有 `src/rive-stage/` 可 import `@shinuan/cat-rive-web`／`@rive-app/webgl2`）。
+ *
+ * - Q3 規則②：不呼叫 `writeInputs()`，依賴 `CatMainSM` 預設狀態（`coreAnimIndex=0`＝idle）；只「讀取」Input 值作診斷。
+ * - 錯誤路徑（`.riv` 讀取失敗、Rive 載入失敗、槽位注入未全數 loaded）一律以 {@link StageError} 拋出，
+ *   並保證已建立之資源（Rive 實例、已解碼槽位影像）被釋放。
+ * 本檔不依賴 React／DOM 型別，可於 Node 單元測試以假 Runtime 驗證。
+ */
+import {
+  CatRiveLoadError,
+  RUNTIME_INPUT_TYPE_NUMBERS,
+  createCatRiveWeb,
+  type CatRiveDiagnostics,
+  type CatRiveWebHandle,
+  type LoadWebgl2RuntimeOptions,
+  type RiveRuntimeFacade,
+  type SlotSource,
+} from '@shinuan/cat-rive-web';
+import type { SlotName } from '@shinuan/cat-compositor';
+
+/** 診斷面板固定顯示之控制方式（Q3 規則③）。 */
+export const RIVE_CONTROL_MODE_LABEL = 'State Machine Inputs（ADR-004 第 2a 單前）';
+
+/** idle 對應之 `coreAnimIndex`（`CORE_ANIM` 順序 idle, walk, sit, sleep, eat, pet）。 */
+export const IDLE_CORE_ANIM_INDEX = 0;
+
+export type StagePhase = 'riv-fetch' | 'rive-load' | 'slot-injection' | 'disposed';
+
+export class StageError extends Error {
+  readonly phase: StagePhase;
+  readonly detail: unknown;
+  constructor(phase: StagePhase, message: string, detail?: unknown) {
+    super(message);
+    this.name = 'StageError';
+    this.phase = phase;
+    this.detail = detail;
+  }
+}
+
+export interface StageStats {
+  created: number;
+  disposed: number;
+  failed: number;
+}
+
+/** 全 App 舞台生命週期計數（E6：同一時間最多 1 個 Rive 實例；E2E 斷言用）。 */
+export const STAGE_STATS: StageStats = { created: 0, disposed: 0, failed: 0 };
+
+export function liveStageCount(stats: StageStats = STAGE_STATS): number {
+  return stats.created - stats.disposed;
+}
+
+export interface MountStageOptions {
+  readonly canvas: unknown;
+  readonly loadRivBytes: () => Promise<Uint8Array>;
+  readonly slots: ReadonlyArray<{ readonly slot: SlotName; readonly pngBytes: Uint8Array; readonly origin: string }>;
+  readonly runtimeOptions?: LoadWebgl2RuntimeOptions;
+  /** 測試注入之假 Runtime；未提供時載入真實 `@rive-app/webgl2`。 */
+  readonly runtime?: RiveRuntimeFacade;
+  readonly loadTimeoutMs?: number;
+  readonly onAdvance?: () => void;
+  readonly stats?: StageStats;
+}
+
+export interface StageIdleCheck {
+  /** Runtime 讀到之 `coreAnimIndex`（讀取，不寫入）。 */
+  readonly coreAnimIndex: number | null;
+  readonly isIdle: boolean;
+}
+
+export interface CatStage {
+  readonly diagnostics: CatRiveDiagnostics;
+  readonly slotsAllLoaded: boolean;
+  readonly loadedSlotCount: number;
+  readonly contractOk: boolean;
+  readInputs(): Record<string, number | boolean | null>;
+  idleCheck(): StageIdleCheck;
+  resizeToCanvas(): void;
+  dispose(): void;
+  readonly disposed: boolean;
+}
+
+function msg(e: unknown): string {
+  return e instanceof Error ? e.message : String(e);
+}
+
+export function summarizeSlots(d: CatRiveDiagnostics): { loaded: number; total: number; notLoaded: string[] } {
+  const notLoaded = d.slotInjection.slots.filter((s) => s.status !== 'loaded').map((s) => `${s.slot}=${s.status}${s.reason ? `（${s.reason}）` : ''}`);
+  return { loaded: d.slotInjection.slots.length - notLoaded.length, total: d.slotInjection.slots.length, notLoaded };
+}
+
+/** 建立舞台：讀取 `.riv` → 注入 17 槽 → 驗證全部 `loaded` 與 Input 契約。失敗一律釋放資源後拋 {@link StageError}。 */
+export async function mountCatStage(options: MountStageOptions): Promise<CatStage> {
+  const stats = options.stats ?? STAGE_STATS;
+  let rivBytes: Uint8Array;
+  try {
+    rivBytes = await options.loadRivBytes();
+  } catch (e) {
+    stats.failed += 1;
+    throw new StageError('riv-fetch', `.riv 讀取失敗：${msg(e)}`, e);
+  }
+
+  const sources: Partial<Record<SlotName, SlotSource>> = {};
+  for (const s of options.slots) sources[s.slot] = { pngBytes: s.pngBytes, origin: s.origin };
+
+  let handle: CatRiveWebHandle;
+  try {
+    handle = await createCatRiveWeb({
+      canvas: options.canvas,
+      rivBytes,
+      slotImages: { sources },
+      ...(options.runtime ? { runtime: options.runtime } : {}),
+      ...(options.runtimeOptions ? { runtimeOptions: options.runtimeOptions } : {}),
+      ...(options.loadTimeoutMs !== undefined ? { loadTimeoutMs: options.loadTimeoutMs } : {}),
+      ...(options.onAdvance ? { onAdvance: options.onAdvance } : {}),
+    });
+  } catch (e) {
+    // createCatRiveWeb 失敗時已自行清理 Rive 實例與槽位影像（cat-rive-web README「失敗清理」）
+    stats.failed += 1;
+    const detail = e instanceof CatRiveLoadError ? e.detail : e;
+    throw new StageError('rive-load', `Rive 載入失敗：${msg(e)}`, detail);
+  }
+  stats.created += 1;
+
+  let disposed = false;
+  const dispose = (): void => {
+    if (disposed) return;
+    disposed = true;
+    stats.disposed += 1;
+    handle.dispose();
+  };
+
+  const summary = summarizeSlots(handle.diagnostics);
+  const contractOk = handle.diagnostics.contract.ok && handle.diagnostics.artboardMatches && handle.diagnostics.stateMachineFound;
+  if (summary.loaded !== summary.total) {
+    dispose();
+    stats.failed += 1;
+    throw new StageError('slot-injection', `槽位注入未全數成功（${summary.loaded}/${summary.total}）：${summary.notLoaded.join('；')}`, handle.diagnostics);
+  }
+
+  const readInputs = (): Record<string, number | boolean | null> => {
+    const out: Record<string, number | boolean | null> = {};
+    if (disposed) return out;
+    for (const i of handle.runtimeInputs) out[i.name] = i.type === RUNTIME_INPUT_TYPE_NUMBERS.Trigger ? null : i.value;
+    return out;
+  };
+
+  return {
+    diagnostics: handle.diagnostics,
+    slotsAllLoaded: true,
+    loadedSlotCount: summary.loaded,
+    contractOk,
+    readInputs,
+    idleCheck: () => {
+      const v = readInputs()['coreAnimIndex'];
+      const n = typeof v === 'number' ? v : null;
+      return { coreAnimIndex: n, isIdle: n === IDLE_CORE_ANIM_INDEX };
+    },
+    resizeToCanvas: () => {
+      if (!disposed) handle.instance.resizeDrawingSurfaceToCanvas?.();
+    },
+    dispose,
+    get disposed() {
+      return disposed;
+    },
+  };
+}

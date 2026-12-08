@@ -1,0 +1,508 @@
+/*
+ * 版面樣式：所有顏色、字級、圓角、間距、描邊、陰影一律引用 ui-tokens.v1.json 產生之 CSS 變數（var(--…)），
+ * 不寫死色碼或尺寸（test/no-hardcoded-style.test.ts 掃描把關）。文字＋底色組合一律使用 .pair-* class。
+ */
+
+html,
+body {
+  margin: 0;
+  background-color: var(--color-bg-paper);
+  color: var(--color-text-primary);
+  font-family: var(--font-family);
+  font-size: var(--font-body-size);
+  font-weight: var(--font-body-weight);
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* E7：電腦瀏覽器以置中手機寬度欄位呈現（基準 390×844） */
+.app-column {
+  box-sizing: border-box;
+  max-width: var(--layout-viewport-width);
+  min-height: var(--layout-viewport-height);
+  margin: 0 auto;
+  padding: var(--space-unit) var(--space-gutter) calc(var(--space-gap) * 2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap);
+  background-color: var(--color-bg-paper);
+}
+
+.app-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap);
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap);
+}
+
+/* 頂部列 */
+.topbar-row {
+  display: grid;
+  grid-template-columns: var(--size-button-secondary) 1fr var(--size-button-secondary);
+  align-items: center;
+  gap: calc(var(--space-unit) * 2);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--space-unit) * 2);
+}
+
+.title {
+  margin: 0;
+  text-align: center;
+  font-size: var(--font-title-size);
+  font-weight: var(--font-title-weight);
+  background-color: transparent;
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--font-heading-size);
+  font-weight: var(--font-heading-weight);
+}
+
+.center {
+  text-align: center;
+}
+
+.lead {
+  margin: 0;
+  font-size: var(--font-body-size);
+}
+
+.caption {
+  margin: 0;
+  font-size: var(--font-caption-size);
+  font-weight: var(--font-caption-weight);
+}
+
+.hint {
+  margin: 0;
+  padding: calc(var(--space-unit) * 2) var(--space-gap);
+  border-radius: var(--radius-pill);
+  text-align: center;
+  font-size: var(--font-label-size);
+}
+
+.icon-btn {
+  min-width: var(--size-button-secondary);
+  min-height: var(--size-button-secondary);
+  border: none;
+  font-size: var(--font-heading-size);
+  cursor: pointer;
+}
+
+.icon-btn-placeholder {
+  display: block;
+  width: var(--size-button-secondary);
+}
+
+.link-btn {
+  border: none;
+  text-decoration: underline;
+  font-size: var(--font-label-size);
+  cursor: pointer;
+  min-height: var(--size-button-secondary);
+}
+
+.badge {
+  padding: var(--space-unit) calc(var(--space-unit) * 3);
+  border: var(--stroke-outline);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-label-size);
+  font-weight: var(--font-label-weight);
+  white-space: nowrap;
+}
+
+/* 按鈕（U-9：主按鈕文字 color.text.primary） */
+.btn {
+  width: 100%;
+  border: var(--stroke-outline);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+}
+
+.btn-primary {
+  min-height: var(--size-button-primary);
+  font-size: var(--font-button-size);
+  font-weight: var(--font-button-weight);
+}
+
+.btn-primary:active:not(:disabled) {
+  background-color: var(--color-accent-coral-pressed);
+}
+
+.btn-secondary {
+  min-height: var(--size-button-secondary);
+  font-size: var(--font-body-size);
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  box-shadow: none;
+  border-color: var(--color-disabled-text);
+}
+
+.nav-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-gap);
+}
+
+.sticky-actions {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-unit) * 3);
+  padding-top: var(--space-unit);
+}
+
+/* 標籤 */
+.chip {
+  display: inline-block;
+  align-self: center;
+  padding: var(--space-unit) calc(var(--space-unit) * 3);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-chip-size);
+  font-weight: var(--font-chip-weight);
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--space-unit) * 2);
+}
+
+/* 卡片 */
+.card {
+  box-sizing: border-box;
+  border: var(--stroke-outline);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+  padding: var(--space-gap);
+}
+
+.placeholder-card {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-unit) * 2);
+}
+
+/* 父母卡（F-2） */
+.parent-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--space-unit) * 3);
+}
+
+.parent-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--space-unit) * 2);
+  padding: calc(var(--space-unit) * 3);
+  border: var(--stroke-outline);
+  border-radius: var(--radius-card);
+  text-align: center;
+}
+
+.parent-card.selectable {
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+}
+
+.parent-card.selected {
+  box-shadow: 0 0 0 calc(var(--space-unit) * 1.5) var(--color-accent-pink);
+}
+
+.parent-card.locked {
+  border-color: var(--color-disabled-bg);
+}
+
+.parent-name {
+  font-size: var(--font-label-size);
+  font-weight: var(--font-label-weight);
+}
+
+.lock-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-lock-avatar);
+  height: var(--size-lock-avatar);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-caption-size);
+  text-align: center;
+}
+
+.check {
+  position: absolute;
+  top: calc(var(--space-unit) * 2);
+  right: calc(var(--space-unit) * 2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-check);
+  height: var(--size-check);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-label-size);
+}
+
+/* 配對預覽 */
+.pair-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--space-unit) * 3);
+}
+
+.pair-parent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--space-unit) * 2);
+}
+
+.prob-bar {
+  display: flex;
+  min-height: var(--size-button-secondary);
+  border: var(--stroke-outline);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.prob-seg {
+  flex-basis: 0;
+}
+
+.prob-likeFather {
+  background-color: var(--prob-likeFather);
+}
+
+.prob-likeMother {
+  background-color: var(--prob-likeMother);
+}
+
+.prob-surprise {
+  background-color: var(--prob-surprise);
+}
+
+.prob-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(var(--space-unit) * 2);
+}
+
+.prob-label {
+  flex: 1;
+  text-align: center;
+  font-size: var(--font-label-size);
+  font-weight: var(--font-label-weight);
+  background-color: transparent;
+}
+
+/* 一胎卡片（F-5） */
+.kitten-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--space-unit) * 3);
+}
+
+.kitten-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--space-unit) * 2);
+  padding: calc(var(--space-unit) * 3);
+  min-width: 0;
+  cursor: pointer;
+  text-align: center;
+}
+
+.card-chips-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-unit);
+}
+
+.card-image-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-card-image);
+  height: var(--size-card-image);
+  overflow: hidden;
+}
+
+.card-image {
+  width: var(--size-card-image);
+  height: var(--size-card-image);
+}
+
+.card-image-status {
+  font-size: var(--font-caption-size);
+  padding: var(--space-unit);
+  border-radius: var(--space-unit);
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.card-title {
+  font-size: var(--font-label-size);
+  font-weight: var(--font-label-weight);
+}
+
+.placeholder-label {
+  margin: 0;
+  padding: var(--space-unit) calc(var(--space-unit) * 2);
+  border-radius: calc(var(--space-unit) * 3);
+  font-size: var(--font-caption-size);
+  font-weight: var(--font-caption-weight);
+}
+
+/* Rive 舞台（E6：全站唯一） */
+.stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  width: var(--size-stage);
+  min-height: var(--size-stage);
+}
+
+.stage-canvas {
+  width: var(--size-stage);
+  height: var(--size-stage);
+}
+
+.stage-status {
+  position: absolute;
+  margin: 0;
+  padding: var(--space-unit) calc(var(--space-unit) * 3);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-label-size);
+}
+
+.stage-error,
+.error-banner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-unit);
+  margin: 0;
+  padding: calc(var(--space-unit) * 3);
+  border: var(--stroke-outline);
+  border-radius: calc(var(--space-unit) * 3);
+  font-size: var(--font-label-size);
+}
+
+.detail-card {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-unit) * 2);
+}
+
+.detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--space-unit) * 2);
+}
+
+.sibling-row {
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--space-unit) * 2);
+}
+
+.sibling {
+  width: var(--size-button-secondary);
+  height: var(--size-button-secondary);
+  border: var(--stroke-outline);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.sibling.current {
+  box-shadow: 0 0 0 calc(var(--space-unit) * 1) var(--color-accent-pink-strong);
+}
+
+/* 命名 */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-unit) * 2);
+  padding: var(--space-gap);
+  border: var(--stroke-outline);
+  border-radius: var(--radius-card);
+}
+
+.text-input {
+  min-height: var(--size-button-secondary);
+  padding: 0 calc(var(--space-unit) * 3);
+  border: var(--stroke-outline);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-bg-card);
+  color: var(--color-text-primary);
+}
+
+/* 診斷面板 */
+.diag {
+  border: var(--stroke-outline);
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  padding: calc(var(--space-unit) * 3) var(--space-gap);
+  font-size: var(--font-caption-size);
+}
+
+.diag-summary {
+  cursor: pointer;
+  font-size: var(--font-label-size);
+  font-weight: var(--font-label-weight);
+  min-height: var(--size-button-secondary);
+  display: flex;
+  align-items: center;
+}
+
+.diag-seed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-unit);
+  margin: calc(var(--space-unit) * 2) 0;
+}
+
+.diag-list {
+  margin: 0;
+  max-height: var(--size-diag-maxHeight);
+  overflow: auto;
+}
+
+.diag-row {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: calc(var(--space-unit) * 2);
+  padding: var(--space-unit) 0;
+}
+
+.diag-row dt,
+.diag-row dd {
+  margin: 0;
+  background-color: transparent;
+  word-break: break-all;
+}

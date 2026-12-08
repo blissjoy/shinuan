@@ -9,7 +9,7 @@
   },
   "packageManager": "pnpm@9.15.9",
   "scripts": {
-    "typecheck": "tsc -p packages/contracts && tsc -p packages/config-loader && tsc -p packages/game-core && tsc -p apps/local-cli && tsc -p apps/local-sandbox && tsc -p tests && tsc -p packages/storage-json && tsc -p packages/cat-compositor && tsc -p packages/cat-rive-bridge && tsc -p packages/mobile-overlay-core && tsc -p packages/adoption-flow && tsc -p packages/cat-rive-web && tsc -p apps/rive-web-spike && tsc -p apps/android-rive-spike",
+    "typecheck": "tsc -p packages/contracts && tsc -p packages/config-loader && tsc -p packages/game-core && tsc -p apps/local-cli && tsc -p apps/local-sandbox && tsc -p tests && tsc -p packages/storage-json && tsc -p packages/cat-compositor && tsc -p packages/cat-rive-bridge && tsc -p packages/mobile-overlay-core && tsc -p packages/adoption-flow && tsc -p packages/cat-rive-web && tsc -p apps/rive-web-spike && tsc -p apps/android-rive-spike && tsc -p apps/web-vertical-slice",
     "test": "vitest run --exclude tests/integration/cat-compositor-perf.test.ts --exclude packages/cat-rive-web/test/cat-rive-web-bomb.test.ts && vitest run tests/integration/cat-compositor-perf.test.ts packages/cat-rive-web/test/cat-rive-web-bomb.test.ts --maxWorkers=1 --no-file-parallelism",
     "test:watch": "vitest",
     "check:integrity": "node scripts/check-shinuan-integrity.mjs",
@@ -35,7 +35,9 @@
     "spike:rive-web": "tsx apps/rive-web-spike/scripts/precompose-slots.ts && corepack pnpm --filter @shinuan/rive-web-spike exec vite",
     "spike:rive-web:e2e": "tsx apps/rive-web-spike/scripts/precompose-slots.ts && corepack pnpm --filter @shinuan/rive-web-spike exec playwright test",
     "spike:databind:web": "corepack pnpm --filter @shinuan/rive-web-spike exec playwright test databind-probe",
-    "spike:databind:android": "tsx apps/android-rive-spike/scripts/databind-probe.ts"
+    "spike:databind:android": "tsx apps/android-rive-spike/scripts/databind-probe.ts",
+    "vs:web": "corepack pnpm --filter @shinuan/web-vertical-slice exec vite",
+    "vs:web:e2e": "corepack pnpm --filter @shinuan/web-vertical-slice exec playwright test"
   },
   "devDependencies": {
     "@types/node": "^26.6.10",

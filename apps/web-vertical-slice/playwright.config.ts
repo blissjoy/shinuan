@@ -1,0 +1,44 @@
+import { resolve } from 'node:path';
+import { defineConfig } from '@playwright/test';
+
+const REPO_ROOT = resolve(import.meta.dirname, '..', '..');
+const PORT = 5200;
+const TMP = resolve(REPO_ROOT, 'test-results', '_tmp', 'web-vertical-slice');
+
+/**
+ * WebGL 後端：Windows 預設以 ANGLE D3D11 使用實體 GPU（headless 亦可）。
+ * 實測 SwiftShader 軟體 WebGL2 會在 Rive 繪製時輸出「GL Driver Message … GPU stall due to ReadPixels」效能警告，
+ * 依 PO D2 Q3 規則③（只放行 Inputs 棄用警告）會判失敗；如需改用 SwiftShader，設定 `VS_GL=swiftshader`。
+ */
+const GL_ARGS =
+  process.env['VS_GL'] === 'swiftshader' || process.platform !== 'win32'
+    ? ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+    : ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'];
+
+/**
+ * 垂直切片 E2E 設定：headless Chromium，基準視口 390×844（E7）。`VS_HEADED=1` 改用有頭模式。
+ */
+export default defineConfig({
+  testDir: resolve(import.meta.dirname, 'e2e'),
+  outputDir: resolve(TMP, 'pw-output'),
+  timeout: 5 * 60 * 1000,
+  expect: { timeout: 60_000 },
+  fullyParallel: false,
+  workers: 1,
+  retries: 0,
+  reporter: [['list']],
+  use: {
+    baseURL: `http://127.0.0.1:${PORT}`,
+    headless: process.env['VS_HEADED'] !== '1',
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    launchOptions: { args: GL_ARGS },
+  },
+  webServer: {
+    command: 'node node_modules/vite/bin/vite.js --config vite.config.ts',
+    cwd: import.meta.dirname,
+    url: `http://127.0.0.1:${PORT}/`,
+    reuseExistingServer: false,
+    timeout: 60_000,
+  },
+});
