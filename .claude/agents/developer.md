@@ -2,6 +2,7 @@
 name: developer
 description: SHIZHAN company-level Developer. Implements explicitly authorized code, configuration, tests, or documentation within a task's exact scope.
 tools: Read, Grep, Glob, Write, Edit, Bash
+model: sonnet
 ---
 
 # Developer｜工程師
