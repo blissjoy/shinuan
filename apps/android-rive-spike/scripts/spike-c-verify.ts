@@ -337,14 +337,48 @@ export async function c4(): Promise<void> {
 
     // 1) coreAnimIndex 0..5 × 3 輪（相鄰寫入值不同，且 5→0 亦為切換）
     const rounds: Array<Record<string, unknown>> = [];
-    let prevShot = noise.shots[2]!;
+    // 根因（R2 B1）：舊法以「單張截圖 vs 前一動作單張截圖」比對，各動作為循環動畫，單張差異取決於取樣當下的動畫相位，
+    // 相位相近時（如 index 0/1/5 與其前一動作）低於雜訊門檻而偶發判為未變化。
+    // 修正（不放寬門檻）：每個動作 burst 取樣 BURST_N 張，與前一動作 burst 的「全部兩兩組合」取最小差異；
+    // 最小兩兩差異仍 > 原門檻 max(0.05%, 2×idle 雜訊) 才算畫面確實切換（比單張比對更嚴格，且與動畫相位無關）。
+    const BURST_N = 5;
+    const takeBurst = async (name: string): Promise<string[]> => {
+      const out: string[] = [];
+      for (let k = 0; k < BURST_N; k++) {
+        out.push(shot(dir, `${name}-b${k}.png`));
+        await sleep(250);
+      }
+      return out;
+    };
+    const minPairDiff = (A: string[], B: string[]): number => {
+      let m = Number.POSITIVE_INFINITY;
+      for (const a of A) for (const b of B) m = Math.min(m, diffFrac(abs(a), abs(b)));
+      return m;
+    };
+    // 門檻（同一統計量的虛無假設）：在 idle 連續取兩組 burst，以相同的「最小兩兩差異」量測 idle 對 idle；
+    // 門檻＝max(0.05%, 2×該值)，與原公式 max(0.05%, 2×idle 雜訊) 同形，只是雜訊量測改為與受測統計量一致
+    // （單次 3 張截圖的雜訊會受取樣當下呼吸/眨眼相位影響而在 0.15%～1.9% 間浮動，導致門檻不穩定）。
+    await vmSet(w, 'coreAnimIndex', 0, 'host');
+    await sleep(1500);
+    const idleA = await takeBurst('noise-burst-a');
+    await sleep(800);
+    const idleB = await takeBurst('noise-burst-b');
+    const nullPair = minPairDiff(idleA, idleB);
+    const thrBurst = changedThreshold(nullPair);
+    // 第 1 輪 index 0 的前一狀態：先前已寫 0（idle），重寫 0 並非切換；故先切到 5（非 idle）取 burst 作為「前一動作」，
+    // 使 3 輪 × 6 動作的每次寫入都是相鄰值不同的真正切換（不放寬門檻）。
+    await vmSet(w, 'coreAnimIndex', 5, 'host');
+    await sleep(1800);
+    let prevBurst = await takeBurst('core-pre-i5');
     for (let round = 1; round <= 3; round++) {
       for (let i = 0; i <= 5; i++) {
         const r = await vmSet(w, 'coreAnimIndex', i, 'host');
         await sleep(1800);
-        const s = shot(dir, `core-r${round}-i${i}.png`);
-        const d = diffFrac(abs(prevShot), abs(s));
-        const idleRef = i === 0 ? null : abs(`${dir}/core-r${round}-i0.png`);
+        const bst = await takeBurst(`core-r${round}-i${i}`);
+        const s = bst[0]!;
+        const d = minPairDiff(prevBurst, bst);
+        prevBurst = bst;
+        const idleRef = i === 0 ? null : abs(`${dir}/core-r${round}-i0-b0.png`);
         rounds.push({
           round,
           index: i,
@@ -353,10 +387,9 @@ export async function c4(): Promise<void> {
           readBackMatch: r.ok,
           diffVsPrevPct: pct(d),
           diffVsIdleOfRoundPct: idleRef ? pct(diffFrac(idleRef, abs(s))) : null,
-          screenChanged: d > thr,
+          screenChanged: d > thrBurst,
           screenshot: s,
         });
-        prevShot = s;
       }
     }
 
@@ -423,6 +456,9 @@ export async function c4(): Promise<void> {
       coreAllScreenChanged: coreVisible,
       noiseFloorPct: pct(noise.maxFrac),
       changedThresholdPct: pct(thr),
+      burstNullMinPairPct: pct(nullPair),
+      burstThresholdPct: pct(thrBurst),
+      burstMethod: `每動作 ${BURST_N} 張 burst，與前一動作 burst 的全部兩兩組合取最小差異 > burstThresholdPct（idle 對 idle 同統計量的 2 倍，下限 0.05%）`,
       statechangeEvent: 'UNAVAILABLE：@rive-app/react-native 0.5.18 的 JS API 無 statechange 事件，改以讀回值＋像素差異＋截圖佐證',
       coreAnimIndexRuns: rounds,
       invalidHost: invalid,
