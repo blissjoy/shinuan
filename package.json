@@ -40,6 +40,7 @@
     "spike:databind:web": "corepack pnpm --filter @shinuan/rive-web-spike exec playwright test databind-probe",
     "spike:databind-ext:web": "corepack pnpm --filter @shinuan/rive-web-spike exec playwright test databind-probe-ext",
     "spike:databind:android": "tsx apps/android-rive-spike/scripts/databind-probe.ts",
+    "spike:databind-ext:android": "tsx apps/android-rive-spike/scripts/databind-probe-ext.ts",
     "vs:web": "corepack pnpm --filter @shinuan/web-vertical-slice exec vite",
     "vs:web:e2e": "corepack pnpm --filter @shinuan/web-vertical-slice exec playwright test"
   },

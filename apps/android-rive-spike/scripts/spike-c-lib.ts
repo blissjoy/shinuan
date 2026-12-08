@@ -202,15 +202,15 @@ export async function loadAndWait(
 }
 
 /**
- * C0 Input 能力探測（H3）：送出單一 `probe` 命令（不帶任何 Input 名稱或數值），
- * 等待 App 回報 `INPUT_PROBE_DONE`，回傳該次的 12 筆 `INPUT_PROBE` 事件。
+ * `CatMainVM` 屬性能力探測：送出單一 `probe` 命令（不帶任何屬性名稱或數值），
+ * 等待 App 回報 `VM_PROBE_DONE`，回傳該次的 12 筆 `VM_PROBE` 事件（含寫入值與讀回值）。
  */
-export async function probeInputs(w: LogcatWatcher, timeoutMs = 15_000): Promise<{ total: number; events: SpikeEvent[] }> {
+export async function probeVmProperties(w: LogcatWatcher, timeoutMs = 15_000): Promise<{ total: number; events: SpikeEvent[] }> {
   const tag = `p${Date.now()}`;
   const from = w.mark();
   sendCommand({ cmd: 'probe', tag });
-  const done = await w.waitFor((e) => e.event === 'INPUT_PROBE_DONE' && e.data.tag === tag, timeoutMs, from);
-  const events = w.events.slice(from).filter((e) => e.event === 'INPUT_PROBE' && e.data.tag === tag);
+  const done = await w.waitFor((e) => e.event === 'VM_PROBE_DONE' && e.data.tag === tag, timeoutMs, from);
+  const events = w.events.slice(from).filter((e) => e.event === 'VM_PROBE' && e.data.tag === tag);
   return { total: Number(done.data.total), events };
 }
 

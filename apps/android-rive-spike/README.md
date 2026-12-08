@@ -367,6 +367,32 @@ App 結果一律以 `[ShinuanSpikeC] <事件> <JSON>` 寫入 Logcat（tag `React
 
 以 Gradle 屬性 `-PUSE_RIVE_LEGACY=true` 建置（同一套件與版本，須先 `:rive-app_react-native:clean :app:clean`，否則舊 dex 殘留、backend 仍為 experimental）時，12 個 Input 可寫入、事後可讀回（當時以 H3 之前的 `set`／`get` 命令實測，寫入下一個影格才生效；H3 已移除這些命令，現行 App 不再提供讀回）。套件文件說明 legacy backend 只供轉換期對照，未來版本會移除。
 
+### 5.9 ViewModel 綁定架構與 S21 補驗（Issue #170，第 2b 單；開發自測，不等於獨立 QA 驗收）
+
+**架構：** `src/SpikeC.tsx` 不再使用 State Machine Input；以 `CatMainVM` 的 `ViewModelInstance` 綁定（`dataBind={instance}`）驅動 12 個 ViewModel 屬性（契約 §3.2）。`src/contract.ts` 的 `uniqueName`（17 槽）與屬性名稱由 `rivManifest.generated.ts`（由 `assets/rive/shinuan_cat_core.manifest.json` 產生）核對，`.riv` SHA-256 於載入前由原生計算、不符即 fail-closed。`hostNormalize`：`lookX`／`lookY`／`turnDir`／`petTilt` clamp 至 [-1,1]（NaN→0）、`coreAnimIndex` 不在 0..5（Phase B 實作範圍，6..14 為 Phase C 保留槽）一律回退 0（idle）。觸控寫入（start／move／end）串行化，避免讀回競態。
+
+**執行指令（一律 S21，`--serial 192.168.0.175:39331`，不得用 Emulator／legacy backend；改 JS 後腳本會冷啟動 App 載入 Metro 最新 bundle）：**
+
+```powershell
+corepack pnpm android-spike:c c1 --serial 192.168.0.175:39331 --out <證據目錄>
+corepack pnpm android-spike:c c4 --serial 192.168.0.175:39331 --out <證據目錄>
+corepack pnpm android-spike:c c6 --serial 192.168.0.175:39331 --out <證據目錄>
+corepack pnpm android-spike:c slots17 --serial 192.168.0.175:39331 --out <證據目錄>
+```
+
+證據目錄（本次）：`D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-RIVE-DATABIND-S21-2B\dev\evidence\{c1,c4,c6,slots17}\result.json`。
+
+**實測摘要（S21，experimental backend）：**
+
+| 項目 | 結果 |
+| --- | --- |
+| C1 | 12 屬性：11 個 Number／Boolean 讀回全一致；`blinkTrigger` 以 `vmtrig count=24 intervalMs=150` 連續觸發，判準為雙眼區深色像素（瞳孔）數：idle 範圍 38 px、門檻 76 px，觸發後最大減少 376 px（畫面變化成立）；App 範圍 `UnsupportedOperationException` 0、crash／fatal 0、PID 前後一致 |
+| C4 | `coreAnimIndex` 0..5 × 3 輪 18/18 讀回一致且皆有像素差異；host 模式 6／14／-1 回退 0（idle）；`tailStateIndex` 0..7 讀回一致且主動作維持 walk(1)；Android Runtime（react-native 0.5.18）無 `statechange` 事件，以讀回＋像素差異＋截圖佐證；raw 模式（不經宿主）寫入 6／14／-1 Runtime 原值接受、不 crash，故回退由宿主負責 |
+| C6 | 點擊觸發 `blinkTrigger`；6 組拖曳（含 2 組超界）全部讀回一致，超界 clamp 命中 90／96 次、applied 上限 1；直接寫入 ±5／±3／±9／±2 皆 clamp 至 ±1；`adb screenrecord` 已取得 |
+| slots17 | 4 組外觀皆 17/17 registered、解碼失敗 0，可見換圖像素差異 1.9–3.4%、外觀間差異 3.0–3.1% |
+
+**判準注意：** 全畫面逐像素差異受 idle 呼吸（整隻貓數 px 位移）影響，雜訊底 1% 上下，微小位移（例如 lookX／lookY）可能低於門檻；判定以「讀回一致」為主、畫面為輔，`screenChanged` 欄位如實呈現。Logcat 的 `UnsupportedOperationException` 只計 App 範圍（PID 欄位或 com.shinuan／ReactNativeJS／Rive 相關行），其他程序（例如 Google Play 服務 NearbyMediums）另列於 `unsupportedOperationExceptionOtherProcesses`。
+
 ## 6. 已知限制（階段 C）
 
 - 每次修改原生設定（`android/`）都要重新建置與安裝；Google Play 安全防護可能再跳出「要傳送應用程式進行安全檢查嗎？」，本單一律選「不要傳送」。

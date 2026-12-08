@@ -5,8 +5,11 @@
  *   並以 referenced assets 注入 17 個槽位 PNG（模式 A：電腦端預合成後 `adb push`）。
  * - 電腦端以深層連結 `shinuanspike://c?cmd=...` 下指令（見 README 階段 C），
  *   App 把結構化結果以 `[ShinuanSpikeC] <事件> <JSON>` 寫入 Logcat（tag：ReactNativeJS）。
- * - Input 只保留 C0 探測：`probe` 命令對 12 個 Input 各試寫一次，只記錄結果（不讀回、不提供操作、
- *   不接受外部指定的 Input 名稱或數值）。C1、C4、C6 延至 #130 事項 D（Data Binding）。
+ * - 驅動方式（ADR-004 Data Binding，#170 第 2b 單）：不再使用 State Machine Inputs API。載入後取
+ *   `defaultArtboardViewModelAsync()`（須為 `CatMainVM`）建立預設 `ViewModelInstance`，以 `dataBind={instance}`
+ *   綁定，並逐項核對 12 個 VM 屬性名稱／型別與 manifest 一致（不一致即載入失敗，fail-closed）。
+ * - `probe` 命令對 12 個 VM 屬性各以安全預設值寫入並讀回（Number→0、Boolean→false、Trigger→觸發），
+ *   只記錄結果；不接受外部指定的屬性名稱或數值。C1／C4／C6 的逐項補驗由後續交付項的命令負責。
  *
  * 錯誤處理：載入失敗、被新的載入取代或卸載時，一律釋放 Rive 檔案（`dispose()`，失敗只記錄 Logcat）；
  * 預檢只讀檔（原生模組 SpikeFileCheck），不建立 RiveImage；RiveView 卸載時由套件自行 dispose 原生 View。
@@ -16,10 +19,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Linking,
   NativeModules,
+  PixelRatio,
   Pressable,
   StyleSheet,
   Text,
   View,
+  type GestureResponderEvent,
   type LayoutChangeEvent,
 } from 'react-native';
 import {
@@ -29,20 +34,24 @@ import {
   type RiveError,
   type RiveFile,
   type RiveViewRef,
+  type ViewModelInstance,
 } from '@rive-app/react-native';
 import {
   ARTBOARD_NAME,
   DEVICE_BASE_DIR,
   DEVICE_CORRUPT_PNG,
   DEVICE_RIV_FILE,
-  INPUTS,
   LOG_PREFIX,
+  hostNormalize,
   RIV_SHA256,
   SLOT_NAMES,
   STATE_MACHINE_NAME,
   VARIANT_IDS,
+  VIEW_MODEL_NAME,
+  VM_PROPERTIES,
   slotUniqueName,
   type SlotName,
+  type VmPropertySpec,
 } from './contract';
 
 const RIVE_PACKAGE_VERSION = '0.5.18';
@@ -183,13 +192,110 @@ interface Loaded {
   readonly file: RiveFile;
   readonly artboardNames: string[];
   readonly viewModelNames: string[];
+  /** `CatMainVM` 預設實例（`dataBind={instance}` 綁定與 12 屬性驅動）。 */
+  readonly instance: ViewModelInstance;
   readonly slots: SlotPreflight[];
   readonly t: { preflightMs: number; fileLoadMs: number; tStart: number };
 }
 
 const DEFAULT_PARAMS: LoadParams = { variant: 'cream_tabby', skip: [], absent: [], corrupt: [], runId: 'boot', keyMode: 'unique', artboard: ARTBOARD_NAME, stateMachine: STATE_MACHINE_NAME, expectRivSha: RIV_SHA256 };
 
+/**
+ * 建立 `CatMainVM` 預設實例並核對契約（fail-closed）：
+ * ViewModel 名稱須為 manifest 的 `viewModel`；12 個屬性須逐一存在且型別（number／boolean／trigger）與 manifest 相同。
+ * 任一不符即拋錯（呼叫端判載入失敗、釋放檔案），不得在契約不符時繼續綁定。
+ */
+async function createCatMainInstance(file: RiveFile): Promise<ViewModelInstance> {
+  const vm = await file.defaultArtboardViewModelAsync();
+  if (!vm) throw new Error('defaultArtboardViewModelAsync 回傳 undefined（Artboard 未綁定 ViewModel）');
+  if (vm.modelName !== VIEW_MODEL_NAME) throw new Error(`ViewModel 名稱 ${vm.modelName} 與 manifest ${VIEW_MODEL_NAME} 不符`);
+  const props = await vm.getPropertiesAsync();
+  const actual = new Map(props.map((p) => [p.name, String(p.type)]));
+  const problems = VM_PROPERTIES.filter((s) => actual.get(s.name) !== s.type.toLowerCase()).map(
+    (s) => `${s.name}（預期 ${s.type.toLowerCase()}，實際 ${actual.get(s.name) ?? '不存在'}）`,
+  );
+  if (problems.length) throw new Error(`CatMainVM 屬性與 manifest 不符：${problems.join('、')}`);
+  const instance = await vm.createDefaultInstanceAsync();
+  if (!instance) throw new Error('createDefaultInstanceAsync 回傳 undefined');
+  log('VM_CONTRACT', { viewModel: vm.modelName, properties: props.length, matched: VM_PROPERTIES.length, extras: props.filter((p) => !VM_PROPERTIES.some((s) => s.name === p.name)).map((p) => p.name) });
+  return instance;
+}
+
+/** 單一屬性的安全預設值探測：寫入後讀回（Number→0、Boolean→false；Trigger 觸發，無讀回）。 */
+async function probeVmProperty(instance: ViewModelInstance, spec: VmPropertySpec): Promise<{ written: number | boolean | null; readBack: number | boolean | null }> {
+  if (spec.type === 'Trigger') {
+    const t = instance.triggerProperty(spec.name);
+    if (!t) throw new Error(`triggerProperty(${spec.name}) 回傳 undefined`);
+    t.trigger();
+    return { written: null, readBack: null };
+  }
+  if (spec.type === 'Boolean') {
+    const b = instance.booleanProperty(spec.name);
+    if (!b) throw new Error(`booleanProperty(${spec.name}) 回傳 undefined`);
+    await b.setValueAsync(false);
+    return { written: false, readBack: await b.getValueAsync() };
+  }
+  const n = instance.numberProperty(spec.name);
+  if (!n) throw new Error(`numberProperty(${spec.name}) 回傳 undefined`);
+  await n.setValueAsync(0);
+  return { written: 0, readBack: await n.getValueAsync() };
+}
+
+interface WriteResult {
+  name: string;
+  type: string;
+  mode: 'raw' | 'host';
+  requested: number | boolean | null;
+  applied: number | boolean | null;
+  rule: string | null;
+  readBack: number | boolean | null;
+  ok: boolean;
+  error: string | null;
+}
+
+/**
+ * C1／C4／C6 補驗寫入：屬性名稱必須在 manifest 的 12 個 VM 屬性內（白名單）。
+ * mode=raw：原值寫入（驗證 Runtime 行為）；mode=host：先經 `hostNormalize`（clamp／回退 idle）再寫入。
+ * Number／Boolean 寫入後立即讀回；Trigger 只觸發（無讀回）。
+ */
+async function writeVm(instance: ViewModelInstance, name: string, rawValue: string | number | boolean | null, mode: 'raw' | 'host'): Promise<WriteResult> {
+  const spec = VM_PROPERTIES.find((s) => s.name === name);
+  const base = { name, type: spec?.type ?? 'unknown', mode };
+  if (!spec) return { ...base, requested: null, applied: null, rule: null, readBack: null, ok: false, error: '屬性不在 CatMainVM 白名單' };
+  try {
+    if (spec.type === 'Trigger') {
+      const t = instance.triggerProperty(name);
+      if (!t) throw new Error(`triggerProperty(${name}) 回傳 undefined`);
+      t.trigger();
+      return { ...base, requested: null, applied: null, rule: null, readBack: null, ok: true, error: null };
+    }
+    if (spec.type === 'Boolean') {
+      const want = rawValue === true || rawValue === 'true';
+      const b = instance.booleanProperty(name);
+      if (!b) throw new Error(`booleanProperty(${name}) 回傳 undefined`);
+      await b.setValueAsync(want);
+      const rb = await b.getValueAsync();
+      return { ...base, requested: want, applied: want, rule: null, readBack: rb, ok: rb === want, error: null };
+    }
+    const req = Number(rawValue);
+    const norm = mode === 'host' ? hostNormalize(name, req) : { value: req, adjusted: false, rule: null };
+    const n = instance.numberProperty(name);
+    if (!n) throw new Error(`numberProperty(${name}) 回傳 undefined`);
+    await n.setValueAsync(norm.value);
+    const rb = await n.getValueAsync();
+    return { ...base, requested: req, applied: norm.value, rule: norm.rule, readBack: rb, ok: Math.abs(rb - norm.value) < 1e-6, error: null };
+  } catch (e) {
+    return { ...base, requested: typeof rawValue === 'string' ? Number(rawValue) : rawValue, applied: null, rule: null, readBack: null, ok: false, error: errMsg(e).split('\n')[0] ?? '' };
+  }
+}
+
+/** 觸控換算：拖曳 1/4 舞台寬度即達 ±1（超過由 hostNormalize clamp）。 */
+const TOUCH_GAIN_DIVISOR = 4;
+
 export function SpikeC() {
+  const stageRef = useRef<{ measureInWindow(cb: (x: number, y: number, w: number, h: number) => void): void } | null>(null);
+  const stageRect = useRef({ x: 0, y: 0, w: 1, h: 1 });
+  const touch = useRef<{ x0: number; y0: number; t0: number; busy: boolean; moved: boolean } | null>(null);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [status, setStatus] = useState('尚未載入');
   const [errors, setErrors] = useState<string[]>([]);
@@ -261,6 +367,7 @@ export function SpikeC() {
         const tFile = nowMs();
         const artboardNames = await file.getArtboardNamesAsync();
         const viewModelNames = await file.getViewModelNamesAsync();
+        const instance = await createCatMainInstance(file);
         if (seq !== loadSeq.current) {
           try {
             file.dispose();
@@ -271,7 +378,7 @@ export function SpikeC() {
           log('LOAD_SUPERSEDED', { runId: p.runId });
           return;
         }
-        const l: Loaded = { params: p, file, artboardNames, viewModelNames, slots, t: { preflightMs: tPre - tStart, fileLoadMs: tFile - tPre, tStart } };
+        const l: Loaded = { params: p, file, artboardNames, viewModelNames, instance, slots, t: { preflightMs: tPre - tStart, fileLoadMs: tFile - tPre, tStart } };
         loadedRef.current = l;
         setLoaded(l);
         setStatus(`已載入 ${p.variant}`);
@@ -282,6 +389,8 @@ export function SpikeC() {
           artboardNames,
           artboardFound: artboardNames.includes(p.artboard),
           viewModelNames,
+          viewModel: VIEW_MODEL_NAME,
+          vmProperties: VM_PROPERTIES.length,
         });
       } catch (e) {
         // 錯誤路徑：釋放已建立的檔案，避免原生資源殘留
@@ -324,33 +433,125 @@ export function SpikeC() {
   }, []);
 
   /**
-   * C0 Input 能力探測（H3）：依 contract 的 12 個 Input 各試寫一次（Number→0、Boolean→false、Trigger→觸發），
-   * 只記錄結果（名稱、型別、是否成功、錯誤訊息第一行）。不接受外部指定的 Input 名稱或數值，
-   * 不讀回（不呼叫任何 get*InputValue），不提供操作；畫面上也沒有 Input 操作介面。
+   * VM 屬性能力探測：依 manifest 的 12 個 `CatMainVM` 屬性各以安全預設值寫入並讀回
+   * （Number→0、Boolean→false、Trigger→觸發），記錄名稱、型別、寫入值、讀回值、是否成功與錯誤訊息第一行。
+   * 不接受外部指定的屬性名稱或數值；不使用任何 State Machine Input API。
    */
-  const probe = useCallback((tag: string) => {
-    const ref = viewRef.current;
-    const runId = loadedRef.current?.params.runId ?? null;
+  const probe = useCallback(async (tag: string) => {
+    const cur = loadedRef.current;
+    const runId = cur?.params.runId ?? null;
     let okCount = 0;
-    for (const spec of INPUTS) {
+    for (const spec of VM_PROPERTIES) {
       const op = spec.type === 'Trigger' ? 'trigger' : 'set';
       const base = { runId, tag, name: spec.name, type: spec.type, op };
-      if (!ref) {
-        log('INPUT_PROBE', { ...base, ok: false, error: 'RiveView 尚未就緒' });
+      if (!cur) {
+        log('VM_PROBE', { ...base, ok: false, error: '尚未載入' });
         continue;
       }
       try {
-        if (spec.type === 'Trigger') ref.triggerInput(spec.name);
-        else if (spec.type === 'Boolean') ref.setBooleanInputValue(spec.name, false);
-        else ref.setNumberInputValue(spec.name, 0);
-        okCount++;
-        log('INPUT_PROBE', { ...base, ok: true, error: null });
+        const r = await probeVmProperty(cur.instance, spec);
+        const ok = spec.type === 'Trigger' ? true : r.readBack === r.written;
+        if (ok) okCount++;
+        log('VM_PROBE', { ...base, written: r.written, readBack: r.readBack, ok, error: null });
       } catch (e) {
-        log('INPUT_PROBE', { ...base, ok: false, error: errMsg(e).split('\n')[0] ?? '' });
+        log('VM_PROBE', { ...base, ok: false, error: errMsg(e).split('\n')[0] ?? '' });
       }
     }
-    log('INPUT_PROBE_DONE', { runId, tag, total: INPUTS.length, ok: okCount, failed: INPUTS.length - okCount });
+    log('VM_PROBE_DONE', { runId, tag, total: VM_PROPERTIES.length, ok: okCount, failed: VM_PROPERTIES.length - okCount });
   }, []);
+
+  /** `vmset` 命令：單一屬性寫入＋讀回（C1／C4／C6 補驗）。結果以 VM_SET 事件輸出。 */
+  const vmSet = useCallback(async (tag: string, name: string, value: string, mode: 'raw' | 'host') => {
+    const cur = loadedRef.current;
+    if (!cur) {
+      log('VM_SET', { tag, name, ok: false, error: '尚未載入' });
+      return;
+    }
+    const r = await writeVm(cur.instance, name, value, mode);
+    log('VM_SET', { runId: cur.params.runId, tag, ...r });
+  }, []);
+
+  /** 觸控換算寫入（host 模式）：值一律經 hostNormalize，結果以 TOUCH_WRITE 事件輸出。 */
+  // 寫入一律串行化（start／move／end 不重疊），避免「寫入 N 的讀回」被後續寫入 N+1 搶先覆蓋而造成讀回競態。
+  const touchChain = useRef<Promise<void>>(Promise.resolve());
+  const touchWrite = useCallback((phase: string, vals: Array<[string, number]>, extra: Record<string, Json> = {}): Promise<void> => {
+    const job = touchChain.current.then(async () => {
+      const cur = loadedRef.current;
+      if (!cur) return;
+      const results: Json[] = [];
+      for (const [name, v] of vals) {
+        const r = await writeVm(cur.instance, name, v, 'host');
+        results.push({ name, requested: r.requested, applied: r.applied, rule: r.rule, readBack: r.readBack, ok: r.ok, error: r.error });
+      }
+      log('TOUCH_WRITE', { runId: cur.params.runId, phase, ...extra, writes: results });
+    });
+    touchChain.current = job.catch(() => undefined);
+    return job;
+  }, []);
+
+  const onStageLayout = useCallback(() => {
+    stageRef.current?.measureInWindow((x, y, w, h) => {
+      const r = PixelRatio.get();
+      stageRect.current = { x: x * r, y: y * r, w: Math.max(w * r, 1), h: Math.max(h * r, 1) };
+      log('STAGE_RECT', { x: x * r, y: y * r, w: w * r, h: h * r, pixelRatio: r });
+    });
+  }, []);
+
+  const normPoint = (px: number, py: number): { nx: number; ny: number } => {
+    const s = stageRect.current;
+    const gx = s.w / TOUCH_GAIN_DIVISOR;
+    const gy = s.h / TOUCH_GAIN_DIVISOR;
+    return { nx: (px - (s.x + s.w / 2)) / gx, ny: (py - (s.y + s.h / 2)) / gy };
+  };
+
+  const onTouchStart = useCallback(
+    (e: GestureResponderEvent) => {
+      const px = e.nativeEvent.pageX * PixelRatio.get();
+      const py = e.nativeEvent.pageY * PixelRatio.get();
+      touch.current = { x0: px, y0: py, t0: nowMs(), busy: false, moved: false };
+      const { nx, ny } = normPoint(px, py);
+      void touchWrite('start', [['lookX', nx], ['lookY', ny]], { px, py, nx, ny });
+    },
+    [touchWrite],
+  );
+
+  const onTouchMove = useCallback(
+    (e: GestureResponderEvent) => {
+      const t = touch.current;
+      if (!t || t.busy) return;
+      const px = e.nativeEvent.pageX * PixelRatio.get();
+      const py = e.nativeEvent.pageY * PixelRatio.get();
+      if (Math.hypot(px - t.x0, py - t.y0) > 24) t.moved = true;
+      t.busy = true;
+      const { nx, ny } = normPoint(px, py);
+      const s = stageRect.current;
+      const dx = (px - t.x0) / (s.w / TOUCH_GAIN_DIVISOR);
+      void touchWrite('move', [['lookX', nx], ['lookY', ny], ['petTilt', dx], ['turnDir', dx]], { px, py, nx, ny, dx }).finally(() => {
+        t.busy = false;
+      });
+    },
+    [touchWrite],
+  );
+
+  const onTouchEnd = useCallback(
+    (e: GestureResponderEvent) => {
+      const t = touch.current;
+      touch.current = null;
+      if (!t) return;
+      const dur = nowMs() - t.t0;
+      const px = e.nativeEvent.pageX * PixelRatio.get();
+      const py = e.nativeEvent.pageY * PixelRatio.get();
+      if (!t.moved && dur < 600) {
+        // 點擊：觸發自然眨眼（契約 §3.2 blinkTrigger；點擊互動為本 Spike 的宿主換算）
+        const cur = loadedRef.current;
+        if (cur) void writeVm(cur.instance, 'blinkTrigger', null, 'host').then((r) => log('TOUCH_WRITE', { runId: cur.params.runId, phase: 'tap', px, py, durMs: dur, writes: [{ name: 'blinkTrigger', ok: r.ok, error: r.error }] }));
+      } else {
+        // 拖曳結束：視線與傾斜回到中立
+        void touchWrite('end', [['lookX', 0], ['lookY', 0], ['petTilt', 0], ['turnDir', 0]], { px, py, durMs: dur });
+      }
+    },
+    [touchWrite],
+  );
 
   const runCommand = useCallback(
     (url: string) => {
@@ -390,14 +591,47 @@ export function SpikeC() {
           setStatus('已卸載');
           break;
         case 'probe':
-          // 不讀取任何其他參數（只有 tag 供電腦端對應結果）；Input 名稱與數值一律取自 contract
-          probe(tag);
+          // 不讀取任何其他參數（只有 tag 供電腦端對應結果）；屬性名稱與數值一律取自 contract（manifest）
+          void probe(tag);
           break;
+        case 'vmset':
+          // 屬性名稱在 writeVm 內以 manifest 白名單檢查；mode=host 才套用 clamp／回退 idle
+          void vmSet(tag, q.name ?? '', q.value ?? '', q.mode === 'host' ? 'host' : 'raw');
+          break;
+        case 'rect':
+          onStageLayout();
+          break;
+        case 'vmget': {
+          // 讀回單一 Number／Boolean 屬性目前值（名稱以白名單檢查）
+          const cur = loadedRef.current;
+          const spec = VM_PROPERTIES.find((s) => s.name === (q.name ?? ''));
+          if (!cur || !spec || spec.type === 'Trigger') {
+            log('VM_GET', { tag, name: q.name ?? '', ok: false, error: !cur ? '尚未載入' : !spec ? '屬性不在白名單' : 'Trigger 無讀回' });
+            break;
+          }
+          const p = spec.type === 'Boolean' ? cur.instance.booleanProperty(spec.name) : cur.instance.numberProperty(spec.name);
+          void (p ? p.getValueAsync() : Promise.reject(new Error('property undefined')))
+            .then((v) => log('VM_GET', { runId: cur.params.runId, tag, name: spec.name, value: v, ok: true }))
+            .catch((e: unknown) => log('VM_GET', { tag, name: spec.name, ok: false, error: errMsg(e).split('\n')[0] ?? '' }));
+          break;
+        }
+        case 'vmtrig': {
+          // 可選 count／intervalMs（上限 40 次、間隔 ≥50ms）：連續觸發使眨眼畫面持續於截圖可見
+          const count = Math.max(1, Math.min(40, Number(q.count ?? '1') || 1));
+          const gap = Math.max(50, Number(q.intervalMs ?? '100') || 100);
+          void (async () => {
+            for (let i = 0; i < count; i++) {
+              await vmSet(i === count - 1 ? tag : `${tag}#${i}`, q.name ?? '', '', 'raw');
+              if (i < count - 1) await new Promise<void>((r) => setTimeout(r, gap));
+            }
+          })();
+          break;
+        }
         default:
           log('CMD_UNKNOWN', { cmd: c.cmd });
       }
     },
-    [load, release, probe],
+    [load, release, probe, vmSet, onStageLayout],
   );
 
   useEffect(() => {
@@ -435,7 +669,19 @@ export function SpikeC() {
           </Text>
         ))}
       </View>
-      <View style={styles.stage} onLayout={onLayout}>
+      <View
+        ref={(el) => {
+          stageRef.current = el;
+        }}
+        style={styles.stage}
+        onLayout={(e) => {
+          onLayout(e);
+          onStageLayout();
+        }}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+      >
         {loaded ? (
           <RiveView
             key={loaded.params.runId}
@@ -443,6 +689,7 @@ export function SpikeC() {
             artboardName={loaded.params.artboard}
             stateMachineName={loaded.params.stateMachine}
             autoPlay
+            dataBind={loaded.instance}
             fit={Fit.Contain}
             style={styles.rive}
             onError={onRiveError}

@@ -13,7 +13,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import pngjs from 'pngjs';
-import { INPUTS, SLOT_NAMES, VARIANT_IDS, slotUniqueName } from '../src/contract';
+import { SLOT_NAMES, VARIANT_IDS, VM_PROPERTIES, slotUniqueName } from '../src/contract';
 import {
   ACTIVITY,
   BUILD_DIR,
@@ -26,13 +26,15 @@ import {
   measureFps,
   meminfo,
   pidOf,
-  probeInputs,
+  probeVmProperties,
   screencap,
   sleep,
   writeCsv,
   writeJson,
   type SpikeEvent,
 } from './spike-c-lib';
+
+import { c1, c4, c6, slots17 } from './spike-c-verify';
 
 const { PNG } = pngjs;
 
@@ -104,12 +106,12 @@ async function c0(): Promise<void> {
       native: w.raw.slice(badAb.rawFrom).filter((l) => /RiveReactNativeView|artboard/i.test(l)).slice(0, 10),
     };
 
-    // 4. State Machine Input 探測（回到正向載入；H3：單一 probe 命令，App 對 12 個 Input 各試寫一次，不讀回）
+    // 4. CatMainVM 屬性探測（回到正向載入；單一 probe 命令，App 對 12 個 VM 屬性各以預設值寫入並讀回）
     await loadAndWait(w, { variant: 'cream_tabby' });
     await sleep(1500);
-    const probed = await probeInputs(w);
-    result.inputProbe = probed.events.map((e) => ({ name: e.data.name, type: e.data.type, op: e.data.op, ok: e.data.ok, error: typeof e.data.error === 'string' ? e.data.error : null }));
-    result.inputProbeSummary = { expected: INPUTS.length, reported: probed.events.length, appTotal: probed.total };
+    const probed = await probeVmProperties(w);
+    result.vmProbe = probed.events.map((e) => ({ name: e.data.name, type: e.data.type, op: e.data.op, written: e.data.written ?? null, readBack: e.data.readBack ?? null, ok: e.data.ok, error: typeof e.data.error === 'string' ? e.data.error : null }));
+    result.vmProbeSummary = { expected: VM_PROPERTIES.length, reported: probed.events.length, appTotal: probed.total };
   } finally {
     w.stop();
   }
@@ -534,7 +536,7 @@ async function c8(): Promise<void> {
 }
 
 const cmd = process.argv[2];
-const run: Record<string, () => Promise<void>> = { c0, c2, c5, c7, c8 };
+const run: Record<string, () => Promise<void>> = { c0, c1, c2, c4, c5, c6, c7, c8, slots17 };
 const fn = cmd ? run[cmd] : undefined;
 if (!fn) {
   console.error(`用法：spike-c.ts <${Object.keys(run).join('|')}> --serial <序號> [--out <目錄>]`);

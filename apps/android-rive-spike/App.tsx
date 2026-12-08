@@ -12,6 +12,7 @@ import { useEffect, useState } from 'react';
 import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { name as appName } from './app.json';
 import { DatabindProbe } from './src/DatabindProbe';
+import { DatabindProbeExt } from './src/DatabindProbeExt';
 import { SpikeC } from './src/SpikeC';
 
 const LOG_TAG = 'ShinuanSpike';
@@ -19,12 +20,13 @@ const LOG_TAG = 'ShinuanSpike';
 const rnVersion = Platform.constants.reactNativeVersion;
 const rnVersionText = `${rnVersion.major}.${rnVersion.minor}.${rnVersion.patch}`;
 
-type Mode = 'pending' | 'spikec' | 'databind';
+type Mode = 'pending' | 'spikec' | 'databind' | 'databindExt';
 
 /** 解析模式切換深層連結；非切換連結回傳 null。 */
 function modeFromUrl(url: string | null | undefined): Exclude<Mode, 'pending'> | null {
   if (!url) return null;
   if (/^shinuanspike:\/\/c\?(?:.*&)?cmd=db-mode(?:&|$)/.test(url)) return 'databind';
+  if (/^shinuanspike:\/\/c\?(?:.*&)?cmd=dbx-mode(?:&|$)/.test(url)) return 'databindExt';
   if (/^shinuanspike:\/\/c\?(?:.*&)?cmd=spikec-mode(?:&|$)/.test(url)) return 'spikec';
   return null;
 }
@@ -63,7 +65,7 @@ function App() {
 
   return (
     <View style={styles.container}>
-      {mode === 'spikec' ? <SpikeC /> : mode === 'databind' ? <DatabindProbe /> : null}
+      {mode === 'spikec' ? <SpikeC /> : mode === 'databind' ? <DatabindProbe /> : mode === 'databindExt' ? <DatabindProbeExt /> : null}
       <View style={styles.footer}>
         <Text style={styles.line}>
           Hello 拾暖伴伴｜App：{appName}｜React Native：{rnVersionText}｜Android API：{String(Platform.Version)}

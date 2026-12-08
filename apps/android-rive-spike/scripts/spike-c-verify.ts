@@ -1,0 +1,628 @@
+/**
+ * 階段 C 補驗（#122 C1／C4／C6＋17 槽可見換圖）：電腦端驅動（Samsung S21 實機，experimental backend）。
+ *
+ * 由 spike-c.ts 的子命令 `c1`／`c4`／`c6`／`slots17` 呼叫；寫入、讀回、截圖與像素差異皆輸出到 `--out/<子目錄>/result.json`。
+ * 判定口徑：Number／Boolean 讀回一致；畫面變化以「相鄰截圖在舞台區域的像素差異比例」與 idle 雜訊底線比較；
+ * Android Runtime（@rive-app/react-native 0.5.18）沒有 statechange 事件可訂閱，故以讀回值＋像素差異＋截圖佐證。
+ */
+
+import { spawn } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import pngjs from 'pngjs';
+import { VM_PROPERTIES, VARIANT_IDS } from '../src/contract';
+import {
+  BUILD_DIR,
+  LogcatWatcher,
+  PACKAGE,
+  adb,
+  adbPath,
+  argValue,
+  deviceInfo,
+  loadAndWait,
+  pidOf,
+  screencap,
+  sendCommand,
+  serial,
+  sleep,
+  writeJson,
+  type SpikeEvent,
+} from './spike-c-lib';
+
+const { PNG } = pngjs;
+type Img = InstanceType<typeof PNG>;
+
+const OUT = argValue('out') ?? join(BUILD_DIR, 'evidence');
+
+function readPng(p: string): Img {
+  return PNG.sync.read(readFileSync(p));
+}
+
+interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** 舞台區域（預設：扣除上方資訊列與下方按鈕列的中間 84%）；之後以 App 回報的 STAGE_RECT 覆蓋。 */
+let stage: Rect | null = null;
+
+function stageOf(img: Img): Rect {
+  if (stage) return { x: Math.max(0, Math.round(stage.x)), y: Math.max(0, Math.round(stage.y)), w: Math.min(img.width, Math.round(stage.w)), h: Math.min(img.height, Math.round(stage.h)) };
+  return { x: 0, y: Math.round(img.height * 0.08), w: img.width, h: Math.round(img.height * 0.84) };
+}
+
+/** 兩張截圖在舞台區域內「任一通道差 > thresh」的像素比例（0..1）。 */
+function diffFrac(a: string, b: string, thresh = 24, region?: Rect): number {
+  const A = readPng(a);
+  const B = readPng(b);
+  if (A.width !== B.width || A.height !== B.height) return 1;
+  const r = region ?? stageOf(A);
+  let n = 0;
+  let total = 0;
+  for (let y = r.y; y < Math.min(A.height, r.y + r.h); y++) {
+    for (let x = r.x; x < Math.min(A.width, r.x + r.w); x++) {
+      const i = (y * A.width + x) * 4;
+      total++;
+      if (Math.abs(A.data[i]! - B.data[i]!) > thresh || Math.abs(A.data[i + 1]! - B.data[i + 1]!) > thresh || Math.abs(A.data[i + 2]! - B.data[i + 2]!) > thresh) n++;
+    }
+  }
+  return total === 0 ? 1 : n / total;
+}
+
+/** 區域內「深色像素」（亮度<60，瞳孔）數量；對貓 idle 呼吸造成的數 px 位移不敏感（只要區域涵蓋雙眼）。 */
+function darkCount(p: string, r: Rect): number {
+  const A = readPng(p);
+  let n = 0;
+  for (let y = r.y; y < Math.min(A.height, r.y + r.h); y++) {
+    for (let x = r.x; x < Math.min(A.width, r.x + r.w); x++) {
+      const i = (y * A.width + x) * 4;
+      if (0.299 * A.data[i]! + 0.587 * A.data[i + 1]! + 0.114 * A.data[i + 2]! < 60) n++;
+    }
+  }
+  return n;
+}
+
+const pct = (f: number) => Number((f * 100).toFixed(4));
+
+function shot(dir: string, name: string): string {
+  const rel = join(dir, name);
+  screencap(join(OUT, rel));
+  return rel;
+}
+const abs = (rel: string) => join(OUT, rel);
+
+let tagSeq = 0;
+const nextTag = (p: string) => `${p}${Date.now()}_${++tagSeq}`;
+
+interface SetResult {
+  name: string;
+  type: string;
+  mode: string;
+  requested: number | boolean | null;
+  applied: number | boolean | null;
+  rule: string | null;
+  readBack: number | boolean | null;
+  ok: boolean;
+  error: string | null;
+}
+
+async function vmSet(w: LogcatWatcher, name: string, value: string | number | boolean | undefined, mode: 'raw' | 'host' = 'raw'): Promise<SetResult> {
+  const tag = nextTag('s');
+  const from = w.mark();
+  sendCommand(value === undefined ? { cmd: 'vmtrig', name, tag } : { cmd: 'vmset', name, value, mode, tag });
+  const e = await w.waitFor((x) => x.event === 'VM_SET' && x.data.tag === tag, 15_000, from);
+  return e.data as unknown as SetResult;
+}
+
+async function vmGet(w: LogcatWatcher, name: string): Promise<number | boolean | null> {
+  const tag = nextTag('g');
+  const from = w.mark();
+  sendCommand({ cmd: 'vmget', name, tag });
+  const e = await w.waitFor((x) => x.event === 'VM_GET' && x.data.tag === tag, 15_000, from);
+  return e.data.ok ? (e.data.value as number | boolean) : null;
+}
+
+async function prepare(w: LogcatWatcher, dir: string): Promise<{ pid: number | null; loadOk: boolean }> {
+  // 冷啟動以載入 Metro 最新 JS bundle，狀態可重現
+  adb(['shell', `am force-stop ${PACKAGE}`], { allowFail: true });
+  await sleep(1000);
+  adb(['shell', `am start -n ${PACKAGE}/.MainActivity`], { allowFail: true });
+  await sleep(9000);
+  // 確保處於 SpikeC 模式（App 可能停在 Databind Probe 畫面）
+  sendCommand({ cmd: 'spikec-mode' });
+  await sleep(2000);
+  const r = await loadAndWait(w, { variant: 'cream_tabby' });
+  await sleep(2500);
+  const from = w.mark();
+  sendCommand({ cmd: 'rect', tag: nextTag('r') });
+  const rect = await w.waitFor((e) => e.event === 'STAGE_RECT', 8000, from).catch(() => null);
+  if (rect) stage = { x: Number(rect.data.x), y: Number(rect.data.y), w: Number(rect.data.w), h: Number(rect.data.h) };
+  writeJson(join(OUT, dir, 'env.json'), { device: deviceInfo(), serial: serial(), stage, backend: w.events.find((e) => e.event === 'LOAD_BEGIN')?.data.backend ?? null, load: r.fileOk.event });
+  const loadOk = r.fileOk.event === 'LOAD_FILE_OK' && r.ready?.event === 'VIEW_READY';
+  if (!loadOk) throw new Error(`SpikeC 載入失敗（不繼續補驗）：${JSON.stringify(r.fileOk.data).slice(0, 300)}`);
+  return { pid: pidOf(), loadOk };
+}
+
+function logHealth(raw: readonly string[], pidBefore: number | null, pidAfter: number | null) {
+  // 範圍限定於 App 本身：該行 PID 欄位＝App PID，或內文含 com.shinuan／ReactNativeJS／Rive。
+  // 其他程序（例如 Google Play 服務 NearbyMediums，PID 不同）的例外只另列計數，不計入 App。
+  const mine = (l: string) => {
+    const m = /^\s*\d\d-\d\d\s+[\d:.]+\s+(\d+)\s+\d+\s/.exec(l);
+    const pidCol = m ? Number(m[1]) : null;
+    return (pidCol !== null && (pidCol === pidBefore || pidCol === pidAfter)) || /com\.shinuan|ReactNativeJS|ShinuanSpikeC|RiveRuntime|app\.rive/.test(l);
+  };
+  const unsupportedAll = raw.filter((l) => /UnsupportedOperationException/.test(l));
+  const unsupported = unsupportedAll.filter(mine).length;
+  const fatal = raw.filter((l) => /FATAL EXCEPTION|Fatal signal|AndroidRuntime.*FATAL|ANR in com\.shinuan/.test(l)).length;
+  return { unsupportedOperationException: unsupported, unsupportedOperationExceptionOtherProcesses: unsupportedAll.length - unsupported, otherProcessSamples: unsupportedAll.filter((l) => !mine(l)).slice(0, 2).map((l) => l.slice(0, 160)), crashFatal: fatal, pidBefore, pidAfter, pidSame: pidBefore !== null && pidBefore === pidAfter };
+}
+
+/** idle 雜訊底線：相同狀態下連續 3 張截圖兩兩差異的最大值。 */
+async function noiseFloor(dir: string): Promise<{ maxFrac: number; shots: string[] }> {
+  const shots: string[] = [];
+  for (let i = 0; i < 3; i++) {
+    shots.push(shot(dir, `noise-${i}.png`));
+    await sleep(400);
+  }
+  const d = [diffFrac(abs(shots[0]!), abs(shots[1]!)), diffFrac(abs(shots[1]!), abs(shots[2]!)), diffFrac(abs(shots[0]!), abs(shots[2]!))];
+  return { maxFrac: Math.max(...d), shots };
+}
+
+const changedThreshold = (noise: number) => Math.max(0.0005, noise * 2);
+
+// ---------------------------------------------------------------------------
+// C1：12 個 VM 屬性逐一寫入
+// ---------------------------------------------------------------------------
+
+const C1_VALUES: Record<string, number | boolean> = {
+  coreAnimIndex: 2,
+  isSleeping: true,
+  isHealthCritical: true,
+  tailStateIndex: 3,
+  eyelidExprIndex: 1,
+  mouthExprIndex: 2,
+  lookX: 0.5,
+  lookY: -0.5,
+  turnDir: 0.75,
+  petTilt: -0.25,
+  localMotionIndex: 1,
+};
+
+export async function c1(): Promise<void> {
+  const dir = 'c1';
+  const w = new LogcatWatcher();
+  w.start();
+  await sleep(500);
+  const rows: Array<Record<string, unknown>> = [];
+  let pre: { pid: number | null; loadOk: boolean };
+  let noise: Awaited<ReturnType<typeof noiseFloor>>;
+  let blink: Record<string, unknown> = {};
+  let pidAfter: number | null = null;
+  try {
+    pre = await prepare(w, dir);
+    const rawFrom = w.rawMark();
+    noise = await noiseFloor(dir);
+    const thr = changedThreshold(noise.maxFrac);
+    for (const spec of VM_PROPERTIES) {
+      if (spec.type === 'Trigger') continue;
+      const base = shot(dir, `${spec.name}-0-before.png`);
+      const value = C1_VALUES[spec.name]!;
+      const r = await vmSet(w, spec.name, value, 'raw');
+      await sleep(1200);
+      const after = shot(dir, `${spec.name}-1-written.png`);
+      const restoreVal = spec.type === 'Boolean' ? false : 0;
+      const rr = await vmSet(w, spec.name, restoreVal, 'raw');
+      await sleep(600);
+      const d = diffFrac(abs(base), abs(after));
+      rows.push({
+        name: spec.name,
+        type: spec.type,
+        written: r.requested,
+        readBack: r.readBack,
+        readBackMatch: r.ok,
+        restoreReadBack: rr.readBack,
+        restoreOk: rr.ok,
+        error: r.error ?? rr.error,
+        screenDiffPct: pct(d),
+        screenChanged: d > thr,
+        screenshots: [base, after],
+      });
+    }
+    // Trigger：blinkTrigger（畫面效果判定）。只比對貓頭部裁切區（眼眶收合僅影響此區）。
+    // 先量頭部區 idle 雜訊底（6 張、兩兩最大差），再以 vmtrig count=24／intervalMs=150 連續觸發並同時連拍。
+    // 頭部區（x1069-1380,y270-600）實測 idle 呼吸擺動雜訊達 19%，無法鑑別；眨眼只影響眼眶，故進一步縮至雙眼區（貓頭部內）。
+    // 逐像素差異對呼吸位移（數 px）過敏，改以「雙眼區深色像素數（瞳孔）」判定：眨眼收合眼眶時瞳孔深色像素會明顯減少，與數 px 位移無關。
+    const head: Rect = { x: 1115, y: 345, w: 170, h: 65 };
+    const headNoiseShots: string[] = [];
+    for (let i = 0; i < 6; i++) {
+      headNoiseShots.push(shot(dir, `blink-headnoise-${i}.png`));
+      await sleep(300);
+    }
+    const idleDark = headNoiseShots.map((s) => darkCount(abs(s), head));
+    const idleMin = Math.min(...idleDark);
+    const idleMax = Math.max(...idleDark);
+    const headNoise = idleMax - idleMin;
+    const headThr = Math.max(1, headNoise * 2);
+    const base = shot(dir, 'blinkTrigger-0-before.png');
+    const trigTag = nextTag('s');
+    const trigFrom = w.mark();
+    sendCommand({ cmd: 'vmtrig', name: 'blinkTrigger', count: 24, intervalMs: 150, tag: trigTag });
+    const burst: string[] = [];
+    for (let i = 0; i < 8; i++) burst.push(shot(dir, `blinkTrigger-burst-${i}.png`));
+    const trigEv = await w.waitFor((x) => x.event === 'VM_SET' && x.data.tag === trigTag, 15_000, trigFrom);
+    const trig = trigEv.data as unknown as SetResult;
+    await sleep(1500);
+    const burstDark = burst.map((b) => darkCount(abs(b), head));
+    const dropMax = idleMin - Math.min(...burstDark); // 相對 idle 最小值的最大減少量（保守）
+    const diffs = burstDark.map((d) => Math.abs(d - (idleMin + idleMax) / 2) / Math.max(1, (idleMin + idleMax) / 2));
+    const headThrFinal = headThr;
+    blink = {
+      name: 'blinkTrigger',
+      type: 'Trigger',
+      triggerOk: trig.ok,
+      error: trig.error,
+      method: 'vmtrig count=24 intervalMs=150；比對區＝貓雙眼區 x1115-1285,y345-410 的深色像素數（亮度<60）；idle 6 張取最小／最大；門檻＝max(1, 2×idle 範圍)；判定＝burst 中任一張相對 idle 最小值的減少量（dropMax）>門檻（頭部大區逐像素差異 idle 雜訊 19~43% 不可鑑別，見 blink-headnoise 截圖）',
+      headRegion: head,
+      idleDarkCounts: idleDark,
+      burstDarkCounts: burstDark,
+      idleRangePx: headNoise,
+      thresholdPx: headThrFinal,
+      dropMaxPx: dropMax,
+      maxDiffPct: pct(Math.max(...diffs)),
+      noiseFloorPct: pct(noise.maxFrac),
+      screenChanged: dropMax > headThrFinal,
+      screenshots: [base, ...burst],
+    };
+    const raw = w.raw.slice(rawFrom);
+    pidAfter = pidOf();
+    const health = logHealth(raw, pre.pid, pidAfter);
+    const numBool = rows;
+    const allOk = pre.loadOk && numBool.length === 11 && numBool.every((r) => r.readBackMatch === true && r.restoreOk === true) && trig.ok && blink.screenChanged === true && health.unsupportedOperationException === 0 && health.crashFatal === 0 && health.pidSame;
+    const result = {
+      case: 'C1',
+      verdict: allOk ? 'PASS（開發自測，不等於獨立 QA 驗收）' : 'FAIL／需人工判讀',
+      loadOk: pre.loadOk,
+      backend: 'experimental（由 LOAD_BEGIN 事件回報，見 env.json）',
+      noiseFloorPct: pct(noise.maxFrac),
+      changedThresholdPct: pct(thr),
+      numberBooleanRows: numBool,
+      trigger: blink,
+      logcat: health,
+      note: '畫面變化門檻＝max(0.05%, 2×idle 雜訊)；部分屬性（例如 lookX/lookY 微小位移）畫面差異可能低於門檻，以 screenChanged 欄位如實呈現，不影響讀回判定。',
+    };
+    writeJson(join(OUT, dir, 'result.json'), result);
+    writeFileSync(join(OUT, dir, 'logcat-full.txt'), raw.join('\n'));
+    writeFileSync(join(OUT, dir, 'table.md'), ['| 名稱 | 型別 | 寫入值 | 讀回值 | 讀回一致 | 畫面差異% | 畫面變化 |', '| --- | --- | --- | --- | --- | --- | --- |', ...numBool.map((r) => `| ${r.name} | ${r.type} | ${String(r.written)} | ${String(r.readBack)} | ${r.readBackMatch} | ${r.screenDiffPct} | ${r.screenChanged} |`), `| blinkTrigger | Trigger | trigger | （無讀回，畫面判定） | ${trig.ok} | ${blink.maxDiffPct} | ${blink.screenChanged} |`].join('\n') + '\n');
+    console.log(JSON.stringify({ verdict: result.verdict, logcat: health, rows: numBool.map((r) => [r.name, r.written, r.readBack, r.readBackMatch, r.screenDiffPct, r.screenChanged]), blink: [blink.maxDiffPct, blink.screenChanged] }, null, 1));
+  } finally {
+    w.stop();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// C4：動作（coreAnimIndex／tailStateIndex）
+// ---------------------------------------------------------------------------
+
+export async function c4(): Promise<void> {
+  const dir = 'c4';
+  const w = new LogcatWatcher();
+  w.start();
+  await sleep(500);
+  try {
+    const pre = await prepare(w, dir);
+    const rawFrom = w.rawMark();
+    await vmSet(w, 'coreAnimIndex', 0, 'host');
+    await sleep(1500);
+    const noise = await noiseFloor(dir);
+    const thr = changedThreshold(noise.maxFrac);
+
+    // 1) coreAnimIndex 0..5 × 3 輪（相鄰寫入值不同，且 5→0 亦為切換）
+    const rounds: Array<Record<string, unknown>> = [];
+    let prevShot = noise.shots[2]!;
+    for (let round = 1; round <= 3; round++) {
+      for (let i = 0; i <= 5; i++) {
+        const r = await vmSet(w, 'coreAnimIndex', i, 'host');
+        await sleep(1800);
+        const s = shot(dir, `core-r${round}-i${i}.png`);
+        const d = diffFrac(abs(prevShot), abs(s));
+        const idleRef = i === 0 ? null : abs(`${dir}/core-r${round}-i0.png`);
+        rounds.push({
+          round,
+          index: i,
+          written: r.applied,
+          readBack: r.readBack,
+          readBackMatch: r.ok,
+          diffVsPrevPct: pct(d),
+          diffVsIdleOfRoundPct: idleRef ? pct(diffFrac(idleRef, abs(s))) : null,
+          screenChanged: d > thr,
+          screenshot: s,
+        });
+        prevShot = s;
+      }
+    }
+
+    // 2) 非法／保留值：先切到 sleep(3)，宿主 host 模式寫入 6、14、-1 後應回退 idle(0)
+    const invalid: Array<Record<string, unknown>> = [];
+    for (const v of [6, 14, -1]) {
+      await vmSet(w, 'coreAnimIndex', 3, 'host');
+      await sleep(1800);
+      const before = shot(dir, `invalid-${v}-0-sleep.png`);
+      const r = await vmSet(w, 'coreAnimIndex', v, 'host');
+      await sleep(1800);
+      const after = shot(dir, `invalid-${v}-1-after.png`);
+      const idleRef = abs(`${dir}/core-r1-i0.png`);
+      invalid.push({
+        value: v,
+        mode: 'host',
+        requested: r.requested,
+        applied: r.applied,
+        rule: r.rule,
+        readBack: r.readBack,
+        fallbackToIdle: r.readBack === 0 && r.rule === 'fallback-idle(0)',
+        diffVsSleepPct: pct(diffFrac(abs(before), abs(after))),
+        diffVsIdleRefPct: pct(diffFrac(idleRef, abs(after))),
+        screenshots: [before, after],
+      });
+    }
+    // 對照：raw 模式（不經宿主正規化）直接把 Runtime 寫入非法值，只記錄實際行為（不 crash）
+    const rawInvalid: Array<Record<string, unknown>> = [];
+    for (const v of [6, 14, -1]) {
+      const r = await vmSet(w, 'coreAnimIndex', v, 'raw');
+      await sleep(1500);
+      const s = shot(dir, `invalid-raw-${v}.png`);
+      rawInvalid.push({ value: v, mode: 'raw', readBack: r.readBack, ok: r.ok, error: r.error, screenshot: s, pidAlive: pidOf() !== null });
+    }
+    await vmSet(w, 'coreAnimIndex', 0, 'host');
+
+    // 3) tailStateIndex 0..7 與主動作平行：主動作固定為 walk(1)
+    await vmSet(w, 'coreAnimIndex', 1, 'host');
+    await sleep(1500);
+    const tails: Array<Record<string, unknown>> = [];
+    let prevTail = shot(dir, 'tail-base-walk.png');
+    for (let t = 0; t <= 7; t++) {
+      const r = await vmSet(w, 'tailStateIndex', t, 'raw');
+      await sleep(1500);
+      const s = shot(dir, `tail-${t}.png`);
+      const main = await vmGet(w, 'coreAnimIndex');
+      tails.push({ tailStateIndex: t, readBack: r.readBack, readBackMatch: r.ok, coreAnimIndexStill: main, mainUnaffected: main === 1, diffVsPrevPct: pct(diffFrac(abs(prevTail), abs(s))), screenshot: s });
+      prevTail = s;
+    }
+    await vmSet(w, 'tailStateIndex', 0, 'raw');
+    await vmSet(w, 'coreAnimIndex', 0, 'host');
+
+    const raw = w.raw.slice(rawFrom);
+    const health = logHealth(raw, pre.pid, pidOf());
+    const coreOk = rounds.length === 18 && rounds.every((r) => r.readBackMatch === true);
+    const coreVisible = rounds.every((r) => r.screenChanged === true);
+    const invalidOk = invalid.every((r) => r.fallbackToIdle === true);
+    const tailOk = tails.length === 8 && tails.every((r) => r.readBackMatch === true && r.mainUnaffected === true);
+    const verdict = pre.loadOk && coreOk && invalidOk && tailOk && health.crashFatal === 0 && health.unsupportedOperationException === 0 && health.pidSame;
+    const result = {
+      case: 'C4',
+      verdict: verdict ? 'PASS（開發自測，不等於獨立 QA 驗收）' : 'FAIL／需人工判讀',
+      coreReadBack18of18: coreOk,
+      coreAllScreenChanged: coreVisible,
+      noiseFloorPct: pct(noise.maxFrac),
+      changedThresholdPct: pct(thr),
+      statechangeEvent: 'UNAVAILABLE：@rive-app/react-native 0.5.18 的 JS API 無 statechange 事件，改以讀回值＋像素差異＋截圖佐證',
+      coreAnimIndexRuns: rounds,
+      invalidHost: invalid,
+      invalidRawRuntimeBehavior: rawInvalid,
+      tailStateIndex: tails,
+      logcat: health,
+    };
+    writeJson(join(OUT, dir, 'result.json'), result);
+    writeFileSync(join(OUT, dir, 'logcat-full.txt'), raw.join('\n'));
+    console.log(JSON.stringify({ verdict: result.verdict, coreOk, coreVisible, invalid: invalid.map((r) => [r.value, r.readBack, r.fallbackToIdle]), tails: tails.map((r) => [r.tailStateIndex, r.readBack, r.mainUnaffected, r.diffVsPrevPct]), core: rounds.map((r) => [r.round, r.index, r.readBack, r.diffVsPrevPct, r.screenChanged]), logcat: health }, null, 1));
+  } finally {
+    w.stop();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// C6：觸控與手勢
+// ---------------------------------------------------------------------------
+
+function inputSwipe(x1: number, y1: number, x2: number, y2: number, ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    const p = spawn(adbPath(), ['-s', serial(), 'shell', `input swipe ${Math.round(x1)} ${Math.round(y1)} ${Math.round(x2)} ${Math.round(y2)} ${ms}`], { stdio: 'ignore' });
+    p.on('close', () => resolve());
+  });
+}
+
+function touchWrites(w: LogcatWatcher, from: number): Array<Record<string, unknown>> {
+  return w.events
+    .slice(from)
+    .filter((e) => e.event === 'TOUCH_WRITE')
+    .map((e) => e.data);
+}
+
+type Write = { name: string; requested: number | null; applied: number | null; rule: string | null; readBack: number | null; ok: boolean };
+function flatWrites(evs: Array<Record<string, unknown>>): Write[] {
+  return evs.flatMap((e) => (e.writes as Write[]) ?? []);
+}
+
+export async function c6(): Promise<void> {
+  const dir = 'c6';
+  const w = new LogcatWatcher();
+  w.start();
+  await sleep(500);
+  try {
+    const pre = await prepare(w, dir);
+    if (!stage) throw new Error('未取得 STAGE_RECT，無法換算觸控座標');
+    const rawFrom = w.rawMark();
+    const cx = stage.x + stage.w / 2;
+    const cy = stage.y + stage.h / 2;
+    const noise = await noiseFloor(dir);
+    const thr = changedThreshold(noise.maxFrac);
+    const base = shot(dir, 'base.png');
+
+    // 螢幕錄影（背景）
+    const devVideo = '/sdcard/shinuan_c6.mp4';
+    const rec = spawn(adbPath(), ['-s', serial(), 'shell', `screenrecord --time-limit 40 ${devVideo}`], { stdio: 'ignore' });
+
+    // 1) 點擊（舞台中心）：預期觸發 blinkTrigger
+    let from = w.mark();
+    adb(['shell', `input tap ${Math.round(cx)} ${Math.round(cy)}`]);
+    const tapBurst: string[] = [];
+    for (let i = 0; i < 6; i++) tapBurst.push(shot(dir, `tap-burst-${i}.png`));
+    await sleep(500);
+    const tapEv = touchWrites(w, from);
+    const tapDiffs = tapBurst.map((b) => diffFrac(abs(base), abs(b)));
+    const tap = { events: tapEv, blinkTriggered: flatWrites(tapEv).some((x) => x.name === 'blinkTrigger' && x.ok), burstMaxDiffPct: pct(Math.max(...tapDiffs)), screenChanged: Math.max(...tapDiffs) > thr, screenshots: tapBurst };
+
+    // 2) 拖曳：每段在拖曳進行中連拍，結束後再拍一張
+    const drags: Array<Record<string, unknown>> = [];
+    const defs: Array<{ name: string; dx: number; dy: number; expectClamp: boolean }> = [
+      { name: 'right-in-range', dx: 0.15, dy: 0, expectClamp: false },
+      { name: 'left-in-range', dx: -0.15, dy: 0, expectClamp: false },
+      { name: 'down-in-range', dx: 0, dy: 0.12, expectClamp: false },
+      { name: 'up-in-range', dx: 0, dy: -0.12, expectClamp: false },
+      { name: 'right-overshoot', dx: 0.45, dy: 0, expectClamp: true },
+      { name: 'left-overshoot', dx: -0.45, dy: 0, expectClamp: true },
+    ];
+    for (const d of defs) {
+      from = w.mark();
+      const sw = inputSwipe(cx, cy, cx + d.dx * stage.w, cy + d.dy * stage.h, 2500);
+      await sleep(900);
+      const mid = [shot(dir, `drag-${d.name}-mid0.png`)];
+      await sleep(400);
+      mid.push(shot(dir, `drag-${d.name}-mid1.png`));
+      await sw;
+      await sleep(900);
+      const end = shot(dir, `drag-${d.name}-end.png`);
+      const evs = touchWrites(w, from);
+      const ws = flatWrites(evs);
+      const maxAbs = (n: string) => Math.max(0, ...ws.filter((x) => x.name === n && x.applied !== null).map((x) => Math.abs(x.applied!)));
+      const maxReq = (n: string) => Math.max(0, ...ws.filter((x) => x.name === n && x.requested !== null).map((x) => Math.abs(x.requested!)));
+      const clampHits = ws.filter((x) => x.rule === 'clamp[-1,1]').length;
+      const middiffs = mid.map((m) => diffFrac(abs(base), abs(m)));
+      drags.push({
+        name: d.name,
+        writes: ws.length,
+        readBackAllOk: ws.length > 0 && ws.every((x) => x.ok),
+        maxAbsRequested: { lookX: maxReq('lookX'), lookY: maxReq('lookY'), petTilt: maxReq('petTilt'), turnDir: maxReq('turnDir') },
+        maxAbsApplied: { lookX: maxAbs('lookX'), lookY: maxAbs('lookY'), petTilt: maxAbs('petTilt'), turnDir: maxAbs('turnDir') },
+        withinContract: ws.every((x) => x.applied === null || Math.abs(x.applied) <= 1),
+        clampHits,
+        clampExpectedAndHit: d.expectClamp ? clampHits > 0 : null,
+        midDiffPct: middiffs.map(pct),
+        screenChanged: Math.max(...middiffs) > thr,
+        screenshots: [...mid, end],
+        sampleEvents: evs.slice(0, 2).concat(evs.slice(-2)),
+      });
+    }
+
+    // 3) 超界輸入（直接寫入，host 模式）：必須 clamp 至 [-1,1]
+    const direct: SetResult[] = [];
+    for (const [n, v] of [['lookX', 5], ['lookX', -5], ['lookY', 3], ['lookY', -3], ['turnDir', 9], ['turnDir', -9], ['petTilt', 2], ['petTilt', -2]] as Array<[string, number]>) {
+      direct.push(await vmSet(w, n, v, 'host'));
+    }
+    await sleep(800);
+    const clampShot = shot(dir, 'clamp-direct.png');
+    for (const n of ['lookX', 'lookY', 'turnDir', 'petTilt']) await vmSet(w, n, 0, 'host');
+
+    await sleep(500);
+    await new Promise<void>((r) => {
+      rec.on('close', () => r());
+      setTimeout(r, 42_000);
+    });
+    let video: string | null = null;
+    try {
+      adb(['pull', devVideo, join(OUT, dir, 'c6-screenrecord.mp4')], { timeoutMs: 120_000 });
+      video = `${dir}/c6-screenrecord.mp4`;
+    } catch (e) {
+      video = `UNAVAILABLE：${String(e).slice(0, 120)}`;
+    }
+
+    const raw = w.raw.slice(rawFrom);
+    const health = logHealth(raw, pre.pid, pidOf());
+    const directOk = direct.every((r) => r.ok && typeof r.readBack === 'number' && Math.abs(r.readBack) === 1 && r.rule === 'clamp[-1,1]');
+    const dragOk = drags.every((d) => d.readBackAllOk === true && d.withinContract === true && (d.clampExpectedAndHit === null || d.clampExpectedAndHit === true));
+    const dragVisible = drags.filter((d) => d.screenChanged === true).length;
+    const verdict = pre.loadOk && tap.blinkTriggered && dragOk && directOk && health.crashFatal === 0 && health.unsupportedOperationException === 0 && health.pidSame;
+    const result = {
+      case: 'C6',
+      verdict: verdict ? 'PASS（開發自測，不等於獨立 QA 驗收）' : 'FAIL／需人工判讀',
+      stageRectPx: stage,
+      conversion: '宿主換算：lookX/lookY=（觸點-舞台中心）/（舞台寬或高/4）；petTilt=turnDir=（觸點水平位移）/（舞台寬/4）；點擊（<24px、<600ms）觸發 blinkTrigger；放開時 lookX/lookY/petTilt/turnDir 歸 0；寫入前一律 hostNormalize（clamp [-1,1]）',
+      noiseFloorPct: pct(noise.maxFrac),
+      changedThresholdPct: pct(thr),
+      tap,
+      drags,
+      dragsWithVisibleChange: `${dragVisible}/${drags.length}`,
+      directOutOfRange: direct,
+      clampShot,
+      video,
+      logcat: health,
+    };
+    writeJson(join(OUT, dir, 'result.json'), result);
+    writeFileSync(join(OUT, dir, 'logcat-full.txt'), raw.join('\n'));
+    console.log(JSON.stringify({ verdict: result.verdict, tap: [tap.blinkTriggered, tap.burstMaxDiffPct, tap.screenChanged], drags: drags.map((d) => [d.name, d.writes, d.readBackAllOk, d.maxAbsRequested, d.maxAbsApplied, d.clampHits, d.midDiffPct, d.screenChanged]), direct: direct.map((r) => [r.name, r.requested, r.applied, r.readBack, r.rule]), video, logcat: health }, null, 1));
+  } finally {
+    w.stop();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// slots17：以正式 shinuan_cat_core.riv 在 SpikeC 實機驗證 17 槽「可見換圖」
+// ---------------------------------------------------------------------------
+
+export async function slots17(): Promise<void> {
+  const dir = 'slots17';
+  const w = new LogcatWatcher();
+  w.start();
+  await sleep(500);
+  try {
+    adb(['shell', `am force-stop ${PACKAGE}`], { allowFail: true });
+    await sleep(1000);
+    adb(['shell', `am start -n ${PACKAGE}/.MainActivity`], { allowFail: true });
+    await sleep(9000);
+    sendCommand({ cmd: 'spikec-mode' });
+    await sleep(2000);
+    const pidBefore = pidOf();
+    const shots: Record<string, string> = {};
+    const per: Record<string, unknown> = {};
+    const loadEvents = async (name: string, params: Parameters<typeof loadAndWait>[1]) => {
+      const r = await loadAndWait(w, params);
+      await sleep(3000);
+      const s = shot(dir, `${name}.png`);
+      shots[name] = s;
+      const rawSlice = w.raw.slice(r.rawFrom);
+      const registered = rawSlice.map((l) => /AssetLoader.*Image '([^']+)' registered/.exec(l)?.[1]).filter((x): x is string => !!x);
+      const decodeFail = rawSlice.filter((l) => /Failed to decode image|decodeToRGBA returned null|Failed to (load|update) asset/.test(l)).length;
+      const summary = r.events.find((e: SpikeEvent) => e.event === 'SLOT_SUMMARY')?.data ?? null;
+      per[name] = { summary, registeredCount: registered.length, uniqueRegistered: new Set(registered).size, registered, decodeFailures: decodeFail, fileLoad: r.fileOk.event, viewReady: r.ready?.event ?? null };
+    };
+    // 負向對照：鍵值為資產名稱（17 張註冊但畫面不套用），作為「未換圖」基準
+    await loadEvents('name-keys-no-apply', { variant: 'cream_tabby', keyMode: 'name' });
+    for (const v of VARIANT_IDS) await loadEvents(`unique-${v}`, { variant: v });
+    const noApply = abs(shots['name-keys-no-apply']!);
+    const diffs = Object.fromEntries(VARIANT_IDS.map((v) => [v, pct(diffFrac(noApply, abs(shots[`unique-${v}`]!)))]));
+    const variantDiffs = { cream_vs_blue_gold: pct(diffFrac(abs(shots['unique-cream_tabby']!), abs(shots['unique-hetero_blue_gold']!))), cream_vs_tortoiseshell: pct(diffFrac(abs(shots['unique-cream_tabby']!), abs(shots['unique-tortoiseshell']!))) };
+    const raw = w.raw;
+    const health = logHealth(raw, pidBefore, pidOf());
+    const ok17 = VARIANT_IDS.every((v) => {
+      const p = per[`unique-${v}`] as { registeredCount: number; uniqueRegistered: number; decodeFailures: number; summary: { loaded?: number; rivShaOk?: boolean } | null };
+      return p.uniqueRegistered === 17 && p.decodeFailures === 0 && p.summary?.loaded === 17 && p.summary?.rivShaOk === true;
+    });
+    const visible = VARIANT_IDS.every((v) => (diffs[v] as number) > 1);
+    const result = {
+      case: 'slots17',
+      verdict: ok17 && visible && health.crashFatal === 0 ? 'PASS（開發自測，不等於獨立 QA 驗收）' : 'FAIL／需人工判讀',
+      logcat17of17: ok17,
+      visibleSwapVsNoApplyBaselineDiffPct: diffs,
+      variantToVariantDiffPct: variantDiffs,
+      perLoad: per,
+      screenshots: shots,
+      logcat: health,
+    };
+    writeJson(join(OUT, dir, 'result.json'), result);
+    writeFileSync(join(OUT, dir, 'logcat-full.txt'), raw.join('\n'));
+    console.log(JSON.stringify({ verdict: result.verdict, ok17, diffs, variantDiffs, health }, null, 1));
+  } finally {
+    w.stop();
+  }
+}
