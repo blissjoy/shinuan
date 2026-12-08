@@ -1,4 +1,4 @@
-# ADR-004：`CatMainSM` 由 State Machine Inputs 遷移至 Rive Data Binding（ViewModel），併 `#120` 槽位 `uniqueName` 與 `.riv` SHA-256 校驗契約修訂草案
+# ADR-004：`CatMainSM` 由 State Machine Inputs 遷移至 Rive Data Binding（ViewModel），併 `#120` 槽位 `uniqueName` 與 `.riv` SHA-256 校驗契約修訂
 
 - **狀態：** `ACCEPTED（PO 2026-12-08 裁決；P-06 暫緩、P-11 屆時再裁）`（本文件原為 `SHINUAN-SPIKE-RIVE-DATABINDING-01`（Issue `#139`）交付之草案，PO 已於 2026-12-08 依 `SHINUAN-SPIKE-RIVE-DATABINDING-01\po-decisions.md` D9 與 Issue `#168` 拍板定案，後續由第 2a／2b 單實作）
 - **提案日期：** 2026-12-07
