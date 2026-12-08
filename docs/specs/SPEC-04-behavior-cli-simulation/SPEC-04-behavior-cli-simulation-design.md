@@ -149,6 +149,7 @@
 
 ---
 
+<a id="s4-03"></a>
 ## 4. `SHINUAN-S4-03`：長時模擬驗收套件與 Phase A 結案
 
 1. **`tests/simulation/tc-08-365day-stability.test.ts`（`TC-08`）：**
