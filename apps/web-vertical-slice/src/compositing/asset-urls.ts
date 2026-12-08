@@ -21,4 +21,3 @@ const partUrls = import.meta.glob('../../../../assets/cats/exotic_flat_face/*.pn
 export const PART_FILE_URLS: Readonly<Record<string, string>> = Object.freeze(
   Object.fromEntries(Object.entries(partUrls).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url])),
 );
-

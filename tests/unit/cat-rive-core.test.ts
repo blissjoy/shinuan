@@ -50,7 +50,6 @@ const INPUTS: ReadonlyArray<readonly [string, 'Number' | 'Boolean' | 'Trigger', 
   ['petTilt', 'Number', 0],
   ['localMotionIndex', 'Number', 0],
 ];
-const INPUT_TYPE: Record<string, string> = { Number: 'StateMachineNumber', Boolean: 'StateMachineBool', Trigger: 'StateMachineTrigger' };
 
 /** 17 動態槽位 → 本機預覽佔位母片與掛載節點（祖先鏈須包含 mountNode）。 */
 const DYNAMIC_SLOTS: ReadonlyArray<readonly [string, string, string]> = [
