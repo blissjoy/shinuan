@@ -49,7 +49,7 @@ async function waitContentFrame(page: Page): Promise<number> {
   }
 }
 
-test('AC-2：17 槽 loaded、Input 契約通過、舞台非透明像素比例高於門檻', async ({ page }) => {
+test('AC-2：17 槽 loaded、ViewModel 契約通過、舞台非透明像素比例高於門檻', async ({ page }) => {
   const watch = new ConsoleWatch(page);
   const entry = fixtureEntry('vs-core-001');
   const results: Record<string, unknown>[] = [];

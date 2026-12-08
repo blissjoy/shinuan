@@ -41,8 +41,8 @@ export function fixtureEntry(seed: string): FixtureEntry {
 }
 
 /**
- * Q3 規則③：唯一放行之 console 警告（`@rive-app/webgl2@2.52.0` 實測原文，精確比對）。
- * 由 `@shinuan/cat-rive-web` 建立實例時讀取 State Machine Inputs 觸發。
+ * Q3 規則③（ADR-004 第 2a 單後）：已遷移至 ViewModel Data Binding，Rive 棄用警告放行數為 0。
+ * 本常數僅用於「計數並斷言為 0」（`@rive-app/webgl2@2.52.0` 舊 state-machine-inputs 警告原文），不再放行。
  */
 export const ALLOWED_RIVE_DEPRECATION_WARNING =
   '[Rive: state-machine-inputs] State machine inputs are deprecated and will be removed in a future major version: please use data binding properties instead. See https://rive.app/docs/editor/data-binding/migration-guide#state-machine-inputs for how to migrate.\nTo suppress this warning, set Rive.suppressDeprecationWarnings = ["state-machine-inputs"]';
@@ -77,12 +77,12 @@ export class ConsoleWatch {
     return this.records.filter((r) => r.phase === phase && r.type === 'warning' && r.text === ALLOWED_RIVE_DEPRECATION_WARNING).length;
   }
 
-  /** 除放行之 Rive 棄用警告外之全部 warning／error（指定階段）。 */
+  /** 指定階段之全部 warning／error（放行數 0，含 Rive 棄用警告）。 */
   violations(phase = 'app'): ConsoleRecord[] {
-    return this.records.filter((r) => r.phase === phase && !(r.type === 'warning' && r.text === ALLOWED_RIVE_DEPRECATION_WARNING));
+    return this.records.filter((r) => r.phase === phase);
   }
 
-  /** 斷言 Q3 規則③（指定階段）：只放行 Rive 棄用警告，其餘任何 warning／error、HTTP 錯誤皆失敗。 */
+  /** 斷言 Q3 規則③（指定階段）：不放行任何警告，任何 warning／error、HTTP 錯誤皆失敗。 */
   assertClean(phase = 'app'): void {
     expect(this.violations(phase), JSON.stringify(this.violations(phase), null, 1)).toEqual([]);
     expect(this.httpErrors, this.httpErrors.join('\n')).toEqual([]);

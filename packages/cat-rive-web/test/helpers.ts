@@ -1,9 +1,8 @@
 import { deflateSync } from 'node:zlib';
 import { SLOT_NAMES } from '@shinuan/cat-compositor';
 import { expect } from 'vitest';
-import { CAT_MAIN_SM_INPUTS } from '@shinuan/cat-rive-bridge';
+import { CAT_MAIN_VM_PROPERTIES } from '@shinuan/cat-rive-bridge';
 import {
-  RUNTIME_INPUT_TYPE_NUMBERS,
   prepareSlotInjection,
   validatePng,
   type DecodedImageLike,
@@ -12,35 +11,73 @@ import {
   type RiveInstanceLike,
   type RiveRuntimeFacade,
   type SlotImageSet,
-  type StateMachineInputLike,
+  type ViewModelInstanceLike,
+  type ViewModelPropertyInfo,
+  type VmBooleanLike,
+  type VmNumberLike,
+  type VmTriggerLike,
 } from '../src/index';
 
-// 共用測試輔助（自 cat-rive-web.test.ts 原樣搬出，行為不變；供解壓炸彈序列測試檔共用）。
+// 共用測試輔助（供解壓炸彈序列測試檔共用）。ADR-004：Fake Runtime 改為 ViewModel（Data Binding）。
 
-export class FakeInput implements StateMachineInputLike {
-  fired = 0;
-  private v: number | boolean;
-  constructor(
-    readonly name: string,
-    readonly type: number,
-  ) {
-    this.v = type === RUNTIME_INPUT_TYPE_NUMBERS.Boolean ? false : 0;
+/** Runtime `DataType` 字串（Rive Web 2.52.0）。 */
+export const TYPE_STR = { Number: 'number', Boolean: 'boolean', Trigger: 'trigger' } as const;
+
+/** 假 ViewModelInstance：以屬性清單建立；Number／Boolean 保存值，Trigger 計次。 */
+export class FakeVm implements ViewModelInstanceLike {
+  readonly viewModelName = 'CatMainVM';
+  readonly numbers = new Map<string, number>();
+  readonly booleans = new Map<string, boolean>();
+  readonly fired = new Map<string, number>();
+  constructor(readonly properties: readonly ViewModelPropertyInfo[]) {
+    for (const p of properties) {
+      if (p.type === TYPE_STR.Number) this.numbers.set(p.name, 0);
+      else if (p.type === TYPE_STR.Boolean) this.booleans.set(p.name, false);
+      else if (p.type === TYPE_STR.Trigger) this.fired.set(p.name, 0);
+    }
   }
-  get value(): number | boolean {
-    return this.v;
+  /** 依名稱找第一個符合「名稱＋型別」的屬性；型別不符回 null（與 Runtime 行為一致）。 */
+  private has(path: string, type: string): boolean {
+    return this.properties.some((p) => p.name === path && p.type === type);
   }
-  set value(x: number | boolean) {
-    this.v = x;
+  number(path: string): VmNumberLike | null {
+    if (!this.has(path, TYPE_STR.Number)) return null;
+    const m = this.numbers;
+    return {
+      get value(): number {
+        return m.get(path) ?? 0;
+      },
+      set value(x: number) {
+        m.set(path, x);
+      },
+    };
   }
-  fire(): void {
-    this.fired += 1;
+  boolean(path: string): VmBooleanLike | null {
+    if (!this.has(path, TYPE_STR.Boolean)) return null;
+    const m = this.booleans;
+    return {
+      get value(): boolean {
+        return m.get(path) ?? false;
+      },
+      set value(x: boolean) {
+        m.set(path, x);
+      },
+    };
+  }
+  trigger(path: string): VmTriggerLike | null {
+    if (!this.has(path, TYPE_STR.Trigger)) return null;
+    const f = this.fired;
+    return { trigger: () => void f.set(path, (f.get(path) ?? 0) + 1) };
   }
 }
 
-export const TYPE_NUM = { Number: 56, Boolean: 59, Trigger: 58 } as const;
+/** 契約 12 屬性（名稱與型別皆依 CAT_MAIN_VM_PROPERTIES）。 */
+export function contractProps(): ViewModelPropertyInfo[] {
+  return CAT_MAIN_VM_PROPERTIES.map((s) => ({ name: s.name, type: TYPE_STR[s.type] }));
+}
 
-export function contractInputs(): FakeInput[] {
-  return CAT_MAIN_SM_INPUTS.map((s) => new FakeInput(s.name, TYPE_NUM[s.type]));
+export function contractVm(): FakeVm {
+  return new FakeVm(contractProps());
 }
 
 export class FakeAsset implements RiveFileAssetLike {
@@ -113,7 +150,8 @@ export function fullSources(): SlotImageSet['sources'] {
 export interface FakeRuntimeOptions {
   readonly decodeFailsFor?: ReadonlySet<string>;
   readonly requestedAssets?: readonly RiveFileAssetLike[];
-  readonly riveInputs?: StateMachineInputLike[];
+  /** 注入的 viewModelInstance；未提供用契約 12 屬性；傳 `null` 代表 autoBind 失敗。 */
+  readonly vm?: ViewModelInstanceLike | null;
   readonly artboard?: string;
   readonly stateMachines?: string[];
   readonly loadError?: boolean;
@@ -135,7 +173,7 @@ export function fakeRuntime(opt: FakeRuntimeOptions = {}): { runtime: RiveRuntim
       const inst: RiveInstanceLike = {
         activeArtboard: opt.artboard ?? 'ShinuanCatRoot',
         stateMachineNames: opt.stateMachines ?? ['CatMainSM'],
-        stateMachineInputs: () => opt.riveInputs ?? contractInputs(),
+        viewModelInstance: opt.vm === undefined ? contractVm() : opt.vm,
         cleanup: () => undefined,
       };
       queueMicrotask(() => {

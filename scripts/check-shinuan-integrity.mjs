@@ -26,6 +26,7 @@
 // 用法：node scripts/check-shinuan-integrity.mjs [repoRoot]
 // 全部通過退出碼 0；任一失敗退出碼 1。
 
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -424,6 +425,78 @@ export function runIntegrityCheck(repoRoot) {
   return results;
 }
 
+// ---------------------------------------------------------------------------
+// (d) .riv manifest SHA-256 核對（#120 R-3、ADR-004 P-10；fail-closed）
+// ---------------------------------------------------------------------------
+
+export const RIV_MANIFEST_RELATIVE_PATH = 'assets/rive/shinuan_cat_core.manifest.json';
+
+/**
+ * 核對 `assets/rive/shinuan_cat_core.manifest.json` 與其對應的實體 `.riv`（`file`、`versionedFile`）：
+ * manifest 必須存在且可解析；sha256 為 64 碼小寫十六進位；version 為 sha256 前 12 碼；
+ * 兩個實體檔皆存在且 size／SHA-256 逐一相符；17 槽 assetId 為 1..17、uniqueName 為 `<name>-<assetId>`。
+ * 任一不符一律失敗（fail-closed）。
+ * @param {string} repoRoot
+ * @returns {{ check: string, ok: boolean, details: string[] }}
+ */
+export function checkRivManifest(repoRoot) {
+  const check = 'riv-manifest-sha256';
+  const manifestPath = join(repoRoot, RIV_MANIFEST_RELATIVE_PATH);
+  if (!existsSync(manifestPath)) {
+    return { check, ok: false, details: [`${RIV_MANIFEST_RELATIVE_PATH} not found.`] };
+  }
+  let manifest;
+  try {
+    manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  } catch (e) {
+    return { check, ok: false, details: [`${RIV_MANIFEST_RELATIVE_PATH} is not valid JSON: ${e instanceof Error ? e.message : String(e)}`] };
+  }
+  const details = [];
+  if (typeof manifest !== 'object' || manifest === null) {
+    return { check, ok: false, details: ['manifest is not an object.'] };
+  }
+  if (typeof manifest.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(manifest.sha256)) {
+    details.push('sha256 must be 64 lowercase hex characters.');
+  }
+  if (typeof manifest.size !== 'number' || !Number.isInteger(manifest.size) || manifest.size <= 0) {
+    details.push('size must be a positive integer.');
+  }
+  if (typeof manifest.sha256 === 'string' && manifest.version !== manifest.sha256.slice(0, 12)) {
+    details.push('version must equal the first 12 characters of sha256.');
+  }
+  if (manifest.file !== 'shinuan_cat_core.riv') details.push('file must be "shinuan_cat_core.riv".');
+  if (manifest.versionedFile !== `shinuan_cat_core.${String(manifest.version)}.riv`) {
+    details.push('versionedFile must be "shinuan_cat_core.<version>.riv".');
+  }
+  const slots = manifest.slots;
+  if (!Array.isArray(slots) || slots.length !== 17) {
+    details.push('slots must contain exactly 17 entries.');
+  } else {
+    slots.forEach((s, i) => {
+      if (!s || s.assetId !== i + 1 || s.uniqueName !== `${s.name}-${i + 1}`) {
+        details.push(`slots[${i}] must have assetId ${i + 1} and uniqueName "<name>-${i + 1}".`);
+      }
+    });
+  }
+  if (!Array.isArray(manifest.vmProperties) || manifest.vmProperties.length !== 12) {
+    details.push('vmProperties must contain exactly 12 entries.');
+  }
+  if (details.length === 0) {
+    for (const f of [manifest.file, manifest.versionedFile]) {
+      const p = join(repoRoot, 'assets', 'rive', f);
+      if (!existsSync(p)) {
+        details.push(`${f} not found next to the manifest.`);
+        continue;
+      }
+      const bytes = readFileSync(p);
+      if (bytes.length !== manifest.size) details.push(`${f} size mismatch: manifest ${manifest.size}, actual ${bytes.length}.`);
+      const actual = createHash('sha256').update(bytes).digest('hex');
+      if (actual !== manifest.sha256) details.push(`${f} SHA-256 mismatch: manifest ${manifest.sha256}, actual ${actual}.`);
+    }
+  }
+  return { check, ok: details.length === 0, details };
+}
+
 function isDirectRun() {
   const entry = process.argv[1];
   return entry !== undefined && pathToFileURL(resolve(entry)).href === import.meta.url;
@@ -432,7 +505,7 @@ function isDirectRun() {
 if (isDirectRun()) {
   const defaultRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const repoRoot = resolve(process.argv[2] ?? defaultRoot);
-  const results = runIntegrityCheck(repoRoot);
+  const results = [...runIntegrityCheck(repoRoot), checkRivManifest(repoRoot)];
   for (const r of results) {
     console.log(`[${r.ok ? 'PASS' : 'FAIL'}] ${r.check}`);
     for (const d of r.details) console.log(`       - ${d}`);

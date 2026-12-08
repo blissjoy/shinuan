@@ -1,24 +1,12 @@
 <Rive version="1" kind="fragment">
-    <!-- SHINUAN-B2-01b｜ShinuanCatRoot 共用骨架、CatMainSM（12 Inputs、11 Layers）與 P0-B 動畫。純文字 RML 為唯一原始碼。 -->
+    <!-- SHINUAN-B2-01b｜ShinuanCatRoot 共用骨架、CatMainSM（資料繫結 CatMainVM 12 屬性、11 Layers）與 P0-B 動畫。純文字 RML 為唯一原始碼。 -->
     <!-- 繪製順序：同層第一個子節點在最上層（Rive 規則）。鐵律 A：eye_L/R_group 以 ClippingShape 引用無 Fill/Stroke 之 eye_clip_L/R；
          表情層 key eye_clip_*_path（Ellipse）scaleY/y，眨眼層 key eye_clip_* scaleY，兩者相乘即「表情開合度 × (1 - blinkProgress)」。
-         鐵律 B：Turn25D 以 BlendState1DInput(turnDir) 驅動五官前向、遠側眼眶 0.91、雙耳反向與尾巴身後繞移；root 縮放僅由 TurnSquash 微蹲 key。
+         鐵律 B：Turn25D 以 BlendState1DViewModel(turnDir) 驅動五官前向、遠側眼眶 0.91、雙耳反向與尾巴身後繞移；root 縮放僅由 TurnSquash 微蹲 key。
          D4-P3 實測值（待 PO 目視定案）：{"TURN":{"eyeOffsetPx":16,"noseMouthExtraPx":8,"farEyeScaleX":0.91,"earOffsetPx":8,"earTiltRad":0.0698,"pelvisScaleX":0.97,"torsoScaleX":0.96,"headScaleX":0.94,"tailOrbitPx":60,"tailLiftPx":10},"SQUASH":{"peakX":1.07,"peakY":0.94,"peakFrame":5,"duration":40},"EYELID_OPEN":{"neutral":1,"happy_squint":0,"sleep_closed":0,"angry_brow":0.7,"sad_droopy":0.6},"PET_TILT_RAD":0.2618} -->
-    <Artboard defaultStateMachineId="0:300" styleId="0:3" width="1024" height="1024" name="ShinuanCatRoot" id="0:2">
+    <Artboard defaultStateMachineId="0:300" viewModelId="0:900" viewModelInstanceId="0:901" styleId="0:3" width="1024" height="1024" name="ShinuanCatRoot" id="0:2">
         <LayoutComponentStyle name="ShinuanCatRoot Style" id="0:3"/>
         <StateMachine name="CatMainSM" id="0:300">
-            <StateMachineNumber name="coreAnimIndex" value="0" id="0:302"/>
-            <StateMachineBool name="isSleeping" value="false" id="0:303"/>
-            <StateMachineBool name="isHealthCritical" value="false" id="0:304"/>
-            <StateMachineNumber name="tailStateIndex" value="0" id="0:305"/>
-            <StateMachineNumber name="eyelidExprIndex" value="0" id="0:306"/>
-            <StateMachineNumber name="mouthExprIndex" value="0" id="0:307"/>
-            <StateMachineTrigger name="blinkTrigger" id="0:308"/>
-            <StateMachineNumber name="lookX" value="0" id="0:309"/>
-            <StateMachineNumber name="lookY" value="0" id="0:310"/>
-            <StateMachineNumber name="turnDir" value="0" id="0:311"/>
-            <StateMachineNumber name="petTilt" value="0" id="0:312"/>
-            <StateMachineNumber name="localMotionIndex" value="0" id="0:313"/>
             <StateMachineLayer name="CoreMotion" id="0:326">
                 <EntryState x="0" y="0">
                     <StateTransition stateToId="0:320"/>
@@ -27,149 +15,464 @@
                 <ExitState x="0" y="160"/>
                 <AnimationState x="240" y="0" animationId="0:600" id="0:320">
                     <StateTransition stateToId="0:321" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:322" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="2"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:323" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="3"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:324" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="4"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="4"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:325" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="5"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="5"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="440" y="140" animationId="0:601" id="0:321">
                     <StateTransition stateToId="0:320" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="0"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:322" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="2"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:323" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="3"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:324" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="4"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="4"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:325" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="5"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="5"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:320" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="lessThan" value="0"/>
+                        <TransitionViewModelCondition opValue="lessThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:320" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="greaterThanOrEqual" value="6"/>
+                        <TransitionViewModelCondition opValue="greaterThanOrEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="6"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:320" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="notEqual" value="1"/>
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="640" y="-140" animationId="0:602" id="0:322">
                     <StateTransition stateToId="0:320" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="0"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:321" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:323" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="3"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:324" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="4"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="4"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:325" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="5"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="5"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:320" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="lessThan" value="0"/>
+                        <TransitionViewModelCondition opValue="lessThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:320" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="greaterThanOrEqual" value="6"/>
+                        <TransitionViewModelCondition opValue="greaterThanOrEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="6"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:320" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="notEqual" value="2"/>
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="840" y="140" animationId="0:603" id="0:323">
                     <StateTransition stateToId="0:320" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="0"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:321" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:322" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="2"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:324" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="4"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="4"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:325" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="5"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="5"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:320" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="lessThan" value="0"/>
+                        <TransitionViewModelCondition opValue="lessThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:320" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="greaterThanOrEqual" value="6"/>
+                        <TransitionViewModelCondition opValue="greaterThanOrEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="6"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:320" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="notEqual" value="3"/>
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="1040" y="-140" animationId="0:604" id="0:324">
                     <StateTransition stateToId="0:320" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="0"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:321" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:322" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="2"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:323" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="3"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:325" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="5"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="5"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:320" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="lessThan" value="0"/>
+                        <TransitionViewModelCondition opValue="lessThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:320" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="greaterThanOrEqual" value="6"/>
+                        <TransitionViewModelCondition opValue="greaterThanOrEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="6"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:320" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="notEqual" value="4"/>
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="4"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="1240" y="140" animationId="0:605" id="0:325">
                     <StateTransition stateToId="0:320" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="0"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:321" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:322" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="2"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:323" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="3"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:324" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="equal" value="4"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="4"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:320" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="lessThan" value="0"/>
+                        <TransitionViewModelCondition opValue="lessThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:320" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="greaterThanOrEqual" value="6"/>
+                        <TransitionViewModelCondition opValue="greaterThanOrEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="6"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:320" duration="200">
-                        <TransitionNumberCondition inputId="0:302" opValue="notEqual" value="5"/>
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="5"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
             </StateMachineLayer>
@@ -181,249 +484,788 @@
                 <ExitState x="0" y="160"/>
                 <AnimationState x="240" y="0" animationId="0:606" id="0:327">
                     <StateTransition stateToId="0:328" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:329" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="2"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:330" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="3"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:331" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="4"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="4"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:332" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="5"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="5"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:333" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="6"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="6"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:334" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="7"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="7"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="440" y="140" animationId="0:607" id="0:328">
                     <StateTransition stateToId="0:327" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="0"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:329" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="2"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:330" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="3"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:331" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="4"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="4"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:332" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="5"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="5"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:333" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="6"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="6"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:334" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="7"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="7"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:327" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="lessThan" value="0"/>
+                        <TransitionViewModelCondition opValue="lessThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:327" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="greaterThanOrEqual" value="8"/>
+                        <TransitionViewModelCondition opValue="greaterThanOrEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="8"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:327" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="notEqual" value="1"/>
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="640" y="-140" animationId="0:608" id="0:329">
                     <StateTransition stateToId="0:327" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="0"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:328" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:330" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="3"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:331" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="4"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="4"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:332" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="5"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="5"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:333" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="6"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="6"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:334" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="7"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="7"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:327" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="lessThan" value="0"/>
+                        <TransitionViewModelCondition opValue="lessThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:327" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="greaterThanOrEqual" value="8"/>
+                        <TransitionViewModelCondition opValue="greaterThanOrEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="8"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:327" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="notEqual" value="2"/>
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="840" y="140" animationId="0:609" id="0:330">
                     <StateTransition stateToId="0:327" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="0"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:328" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:329" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="2"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:331" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="4"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="4"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:332" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="5"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="5"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:333" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="6"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="6"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:334" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="7"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="7"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:327" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="lessThan" value="0"/>
+                        <TransitionViewModelCondition opValue="lessThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:327" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="greaterThanOrEqual" value="8"/>
+                        <TransitionViewModelCondition opValue="greaterThanOrEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="8"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:327" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="notEqual" value="3"/>
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="1040" y="-140" animationId="0:610" id="0:331">
                     <StateTransition stateToId="0:327" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="0"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:328" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:329" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="2"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:330" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="3"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:332" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="5"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="5"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:333" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="6"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="6"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:334" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="7"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="7"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:327" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="lessThan" value="0"/>
+                        <TransitionViewModelCondition opValue="lessThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:327" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="greaterThanOrEqual" value="8"/>
+                        <TransitionViewModelCondition opValue="greaterThanOrEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="8"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:327" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="notEqual" value="4"/>
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="4"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="1240" y="140" animationId="0:611" id="0:332">
                     <StateTransition stateToId="0:327" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="0"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:328" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:329" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="2"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:330" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="3"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:331" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="4"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="4"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:333" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="6"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="6"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:334" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="7"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="7"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:327" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="lessThan" value="0"/>
+                        <TransitionViewModelCondition opValue="lessThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:327" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="greaterThanOrEqual" value="8"/>
+                        <TransitionViewModelCondition opValue="greaterThanOrEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="8"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:327" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="notEqual" value="5"/>
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="5"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="1440" y="-140" animationId="0:612" id="0:333">
                     <StateTransition stateToId="0:327" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="0"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:328" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:329" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="2"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:330" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="3"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:331" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="4"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="4"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:332" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="5"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="5"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:334" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="7"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="7"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:327" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="lessThan" value="0"/>
+                        <TransitionViewModelCondition opValue="lessThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:327" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="greaterThanOrEqual" value="8"/>
+                        <TransitionViewModelCondition opValue="greaterThanOrEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="8"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:327" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="notEqual" value="6"/>
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="6"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="1640" y="140" animationId="0:613" id="0:334">
                     <StateTransition stateToId="0:327" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="0"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:328" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:329" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="2"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:330" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="3"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:331" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="4"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="4"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:332" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="5"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="5"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:333" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="equal" value="6"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="6"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:327" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="lessThan" value="0"/>
+                        <TransitionViewModelCondition opValue="lessThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:327" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="greaterThanOrEqual" value="8"/>
+                        <TransitionViewModelCondition opValue="greaterThanOrEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="8"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:327" duration="250">
-                        <TransitionNumberCondition inputId="0:305" opValue="notEqual" value="7"/>
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:905" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="7"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
             </StateMachineLayer>
@@ -435,108 +1277,332 @@
                 <ExitState x="0" y="160"/>
                 <AnimationState x="240" y="0" animationId="0:614" id="0:336">
                     <StateTransition stateToId="0:337" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="equal" value="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:338" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="equal" value="2"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:339" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="equal" value="3"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:340" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="equal" value="4"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="4"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="440" y="140" animationId="0:615" id="0:337">
                     <StateTransition stateToId="0:336" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="equal" value="0"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:338" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="equal" value="2"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:339" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="equal" value="3"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:340" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="equal" value="4"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="4"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:336" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="lessThan" value="0"/>
+                        <TransitionViewModelCondition opValue="lessThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:336" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="greaterThanOrEqual" value="5"/>
+                        <TransitionViewModelCondition opValue="greaterThanOrEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="5"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:336" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="notEqual" value="1"/>
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="640" y="-140" animationId="0:616" id="0:338">
                     <StateTransition stateToId="0:336" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="equal" value="0"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:337" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="equal" value="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:339" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="equal" value="3"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:340" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="equal" value="4"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="4"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:336" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="lessThan" value="0"/>
+                        <TransitionViewModelCondition opValue="lessThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:336" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="greaterThanOrEqual" value="5"/>
+                        <TransitionViewModelCondition opValue="greaterThanOrEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="5"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:336" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="notEqual" value="2"/>
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="840" y="140" animationId="0:617" id="0:339">
                     <StateTransition stateToId="0:336" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="equal" value="0"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:337" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="equal" value="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:338" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="equal" value="2"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:340" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="equal" value="4"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="4"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:336" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="lessThan" value="0"/>
+                        <TransitionViewModelCondition opValue="lessThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:336" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="greaterThanOrEqual" value="5"/>
+                        <TransitionViewModelCondition opValue="greaterThanOrEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="5"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:336" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="notEqual" value="3"/>
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="1040" y="-140" animationId="0:618" id="0:340">
                     <StateTransition stateToId="0:336" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="equal" value="0"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:337" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="equal" value="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:338" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="equal" value="2"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:339" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="equal" value="3"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:336" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="lessThan" value="0"/>
+                        <TransitionViewModelCondition opValue="lessThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:336" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="greaterThanOrEqual" value="5"/>
+                        <TransitionViewModelCondition opValue="greaterThanOrEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="5"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:336" duration="100">
-                        <TransitionNumberCondition inputId="0:306" opValue="notEqual" value="4"/>
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="4"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
             </StateMachineLayer>
@@ -548,73 +1614,220 @@
                 <ExitState x="0" y="160"/>
                 <AnimationState x="240" y="0" animationId="0:619" id="0:342">
                     <StateTransition stateToId="0:343" duration="100">
-                        <TransitionNumberCondition inputId="0:307" opValue="equal" value="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:907" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:344" duration="100">
-                        <TransitionNumberCondition inputId="0:307" opValue="equal" value="2"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:907" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:345" duration="100">
-                        <TransitionNumberCondition inputId="0:307" opValue="equal" value="3"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:907" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="440" y="140" animationId="0:620" id="0:343">
                     <StateTransition stateToId="0:342" duration="100">
-                        <TransitionNumberCondition inputId="0:307" opValue="equal" value="0"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:907" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:344" duration="100">
-                        <TransitionNumberCondition inputId="0:307" opValue="equal" value="2"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:907" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:345" duration="100">
-                        <TransitionNumberCondition inputId="0:307" opValue="equal" value="3"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:907" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:342" duration="100">
-                        <TransitionNumberCondition inputId="0:307" opValue="lessThan" value="0"/>
+                        <TransitionViewModelCondition opValue="lessThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:907" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:342" duration="100">
-                        <TransitionNumberCondition inputId="0:307" opValue="greaterThanOrEqual" value="4"/>
+                        <TransitionViewModelCondition opValue="greaterThanOrEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:907" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="4"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:342" duration="100">
-                        <TransitionNumberCondition inputId="0:307" opValue="notEqual" value="1"/>
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:907" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="640" y="-140" animationId="0:621" id="0:344">
                     <StateTransition stateToId="0:342" duration="100">
-                        <TransitionNumberCondition inputId="0:307" opValue="equal" value="0"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:907" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:343" duration="100">
-                        <TransitionNumberCondition inputId="0:307" opValue="equal" value="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:907" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:345" duration="100">
-                        <TransitionNumberCondition inputId="0:307" opValue="equal" value="3"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:907" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:342" duration="100">
-                        <TransitionNumberCondition inputId="0:307" opValue="lessThan" value="0"/>
+                        <TransitionViewModelCondition opValue="lessThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:907" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:342" duration="100">
-                        <TransitionNumberCondition inputId="0:307" opValue="greaterThanOrEqual" value="4"/>
+                        <TransitionViewModelCondition opValue="greaterThanOrEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:907" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="4"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:342" duration="100">
-                        <TransitionNumberCondition inputId="0:307" opValue="notEqual" value="2"/>
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:907" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="840" y="140" animationId="0:622" id="0:345">
                     <StateTransition stateToId="0:342" duration="100">
-                        <TransitionNumberCondition inputId="0:307" opValue="equal" value="0"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:907" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:343" duration="100">
-                        <TransitionNumberCondition inputId="0:307" opValue="equal" value="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:907" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:344" duration="100">
-                        <TransitionNumberCondition inputId="0:307" opValue="equal" value="2"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:907" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:342" duration="100">
-                        <TransitionNumberCondition inputId="0:307" opValue="lessThan" value="0"/>
+                        <TransitionViewModelCondition opValue="lessThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:907" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:342" duration="100">
-                        <TransitionNumberCondition inputId="0:307" opValue="greaterThanOrEqual" value="4"/>
+                        <TransitionViewModelCondition opValue="greaterThanOrEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:907" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="4"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:342" duration="100">
-                        <TransitionNumberCondition inputId="0:307" opValue="notEqual" value="3"/>
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:907" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
             </StateMachineLayer>
@@ -626,9 +1839,30 @@
                 <ExitState x="0" y="160"/>
                 <AnimationState x="240" y="0" animationId="0:623" id="0:347">
                     <StateTransition stateToId="0:348" duration="0">
-                        <TransitionTriggerCondition inputId="0:308"/>
-                        <TransitionBoolCondition inputId="0:303" opValue="notEqual"/>
-                        <TransitionNumberCondition inputId="0:306" opValue="notEqual" value="2"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyTrigger>
+                                    <DataBindContext sourcePathIds="0:900-0:908" propertyKey="686"/>
+                                </BindablePropertyTrigger>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueTriggerComparator/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean>
+                                    <DataBindContext sourcePathIds="0:900-0:903" propertyKey="634"/>
+                                </BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:906" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="440" y="0" animationId="0:624" reset="true" id="0:348">
@@ -641,11 +1875,14 @@
                 </EntryState>
                 <AnyState x="0" y="-160"/>
                 <ExitState x="0" y="160"/>
-                <BlendState1DInput x="240" y="0" inputId="0:309" id="0:350">
+                <BlendState1DViewModel x="240" y="0" id="0:350">
+                    <BindablePropertyNumber>
+                        <DataBindContext sourcePathIds="0:900-0:909" propertyKey="636"/>
+                    </BindablePropertyNumber>
                     <BlendAnimation1D animationId="0:625" value="-1"/>
                     <BlendAnimation1D animationId="0:626" value="0"/>
                     <BlendAnimation1D animationId="0:627" value="1"/>
-                </BlendState1DInput>
+                </BlendState1DViewModel>
             </StateMachineLayer>
             <StateMachineLayer name="LookY" id="0:353">
                 <EntryState x="0" y="0">
@@ -653,11 +1890,14 @@
                 </EntryState>
                 <AnyState x="0" y="-160"/>
                 <ExitState x="0" y="160"/>
-                <BlendState1DInput x="240" y="0" inputId="0:310" id="0:352">
+                <BlendState1DViewModel x="240" y="0" id="0:352">
+                    <BindablePropertyNumber>
+                        <DataBindContext sourcePathIds="0:900-0:910" propertyKey="636"/>
+                    </BindablePropertyNumber>
                     <BlendAnimation1D animationId="0:628" value="-1"/>
                     <BlendAnimation1D animationId="0:629" value="0"/>
                     <BlendAnimation1D animationId="0:630" value="1"/>
-                </BlendState1DInput>
+                </BlendState1DViewModel>
             </StateMachineLayer>
             <StateMachineLayer name="Turn25D" id="0:355">
                 <EntryState x="0" y="0">
@@ -665,11 +1905,14 @@
                 </EntryState>
                 <AnyState x="0" y="-160"/>
                 <ExitState x="0" y="160"/>
-                <BlendState1DInput x="240" y="0" inputId="0:311" id="0:354">
+                <BlendState1DViewModel x="240" y="0" id="0:354">
+                    <BindablePropertyNumber>
+                        <DataBindContext sourcePathIds="0:900-0:911" propertyKey="636"/>
+                    </BindablePropertyNumber>
                     <BlendAnimation1D animationId="0:631" value="-1"/>
                     <BlendAnimation1D animationId="0:632" value="0"/>
                     <BlendAnimation1D animationId="0:633" value="1"/>
-                </BlendState1DInput>
+                </BlendState1DViewModel>
             </StateMachineLayer>
             <StateMachineLayer name="TurnSquash" id="0:361">
                 <EntryState x="0" y="0">
@@ -679,31 +1922,73 @@
                 <ExitState x="0" y="160"/>
                 <AnimationState x="240" y="0" animationId="0:634" id="0:356">
                     <StateTransition stateToId="0:358" duration="0">
-                        <TransitionNumberCondition inputId="0:311" opValue="greaterThan" value="0"/>
+                        <TransitionViewModelCondition opValue="greaterThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:911" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:357" duration="0">
-                        <TransitionNumberCondition inputId="0:311" opValue="lessThan" value="0"/>
+                        <TransitionViewModelCondition opValue="lessThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:911" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="440" y="-160" animationId="0:634" id="0:357">
                     <StateTransition stateToId="0:360" duration="0" enableEarlyExit="true">
-                        <TransitionNumberCondition inputId="0:311" opValue="greaterThan" value="0"/>
+                        <TransitionViewModelCondition opValue="greaterThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:911" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="440" y="160" animationId="0:634" id="0:358">
                     <StateTransition stateToId="0:359" duration="0" enableEarlyExit="true">
-                        <TransitionNumberCondition inputId="0:311" opValue="lessThan" value="0"/>
+                        <TransitionViewModelCondition opValue="lessThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:911" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="680" y="160" animationId="0:635" reset="true" id="0:360">
                     <StateTransition stateToId="0:359" duration="0" enableEarlyExit="true">
-                        <TransitionNumberCondition inputId="0:311" opValue="lessThan" value="0"/>
+                        <TransitionViewModelCondition opValue="lessThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:911" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:358" duration="0" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
                 </AnimationState>
                 <AnimationState x="680" y="-160" animationId="0:635" reset="true" id="0:359">
                     <StateTransition stateToId="0:360" duration="0" enableEarlyExit="true">
-                        <TransitionNumberCondition inputId="0:311" opValue="greaterThan" value="0"/>
+                        <TransitionViewModelCondition opValue="greaterThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:911" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:357" duration="0" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
                 </AnimationState>
@@ -714,11 +1999,14 @@
                 </EntryState>
                 <AnyState x="0" y="-160"/>
                 <ExitState x="0" y="160"/>
-                <BlendState1DInput x="240" y="0" inputId="0:312" id="0:362">
+                <BlendState1DViewModel x="240" y="0" id="0:362">
+                    <BindablePropertyNumber>
+                        <DataBindContext sourcePathIds="0:900-0:912" propertyKey="636"/>
+                    </BindablePropertyNumber>
                     <BlendAnimation1D animationId="0:636" value="-1"/>
                     <BlendAnimation1D animationId="0:637" value="0"/>
                     <BlendAnimation1D animationId="0:638" value="1"/>
-                </BlendState1DInput>
+                </BlendState1DViewModel>
             </StateMachineLayer>
             <StateMachineLayer name="LocalPhysics" id="0:369">
                 <EntryState x="0" y="0">
@@ -728,108 +2016,332 @@
                 <ExitState x="0" y="160"/>
                 <AnimationState x="240" y="0" animationId="0:639" reset="true" id="0:364">
                     <StateTransition stateToId="0:365" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="equal" value="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:366" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="equal" value="2"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:367" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="equal" value="3"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:368" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="equal" value="4"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="4"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="440" y="140" animationId="0:640" reset="true" id="0:365">
                     <StateTransition stateToId="0:364" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="equal" value="0"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:366" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="equal" value="2"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:367" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="equal" value="3"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:368" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="equal" value="4"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="4"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:364" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="lessThan" value="0"/>
+                        <TransitionViewModelCondition opValue="lessThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:364" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="greaterThanOrEqual" value="5"/>
+                        <TransitionViewModelCondition opValue="greaterThanOrEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="5"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:364" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="notEqual" value="1"/>
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="640" y="-140" animationId="0:641" reset="true" id="0:366">
                     <StateTransition stateToId="0:364" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="equal" value="0"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:365" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="equal" value="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:367" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="equal" value="3"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:368" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="equal" value="4"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="4"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:364" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="lessThan" value="0"/>
+                        <TransitionViewModelCondition opValue="lessThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:364" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="greaterThanOrEqual" value="5"/>
+                        <TransitionViewModelCondition opValue="greaterThanOrEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="5"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:364" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="notEqual" value="2"/>
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="840" y="140" animationId="0:642" reset="true" id="0:367">
                     <StateTransition stateToId="0:364" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="equal" value="0"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:365" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="equal" value="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:366" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="equal" value="2"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:368" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="equal" value="4"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="4"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:364" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="lessThan" value="0"/>
+                        <TransitionViewModelCondition opValue="lessThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:364" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="greaterThanOrEqual" value="5"/>
+                        <TransitionViewModelCondition opValue="greaterThanOrEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="5"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:364" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="notEqual" value="3"/>
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="1040" y="-140" animationId="0:643" reset="true" id="0:368">
                     <StateTransition stateToId="0:364" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="equal" value="0"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:365" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="equal" value="1"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:366" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="equal" value="2"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="2"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:367" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="equal" value="3"/>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="3"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:364" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="lessThan" value="0"/>
+                        <TransitionViewModelCondition opValue="lessThan">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:364" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="greaterThanOrEqual" value="5"/>
+                        <TransitionViewModelCondition opValue="greaterThanOrEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="5"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                     <StateTransition stateToId="0:364" duration="120">
-                        <TransitionNumberCondition inputId="0:313" opValue="notEqual" value="4"/>
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:913" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="4"/>
+                        </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
             </StateMachineLayer>
@@ -2809,4 +4321,33 @@
             </KeyedObject>
         </LinearAnimation>
     </Artboard>
+
+    <ViewModel defaultInstanceId="0:901" name="CatMainVM" id="0:900">
+        <ViewModelPropertyNumber name="coreAnimIndex" id="0:902"/>
+        <ViewModelPropertyBoolean name="isSleeping" id="0:903"/>
+        <ViewModelPropertyBoolean name="isHealthCritical" id="0:904"/>
+        <ViewModelPropertyNumber name="tailStateIndex" id="0:905"/>
+        <ViewModelPropertyNumber name="eyelidExprIndex" id="0:906"/>
+        <ViewModelPropertyNumber name="mouthExprIndex" id="0:907"/>
+        <ViewModelPropertyTrigger name="blinkTrigger" id="0:908"/>
+        <ViewModelPropertyNumber name="lookX" id="0:909"/>
+        <ViewModelPropertyNumber name="lookY" id="0:910"/>
+        <ViewModelPropertyNumber name="turnDir" id="0:911"/>
+        <ViewModelPropertyNumber name="petTilt" id="0:912"/>
+        <ViewModelPropertyNumber name="localMotionIndex" id="0:913"/>
+        <ViewModelInstance exports="true" name="Default" id="0:901">
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:902"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:903"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:904"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:905"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:906"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:907"/>
+            <ViewModelInstanceTrigger viewModelPropertyId="0:908"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:909"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:910"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:911"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:912"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:913"/>
+        </ViewModelInstance>
+    </ViewModel>
 </Rive>

@@ -70,10 +70,10 @@ SHINUAN-B1-01（12 零件＋5 遮罩透明資產與後製腳本）
 - **核心目的：** 交付全品種共用之單一 `.riv` 骨骼動畫檔，落實 PoC 驗證鎖定的兩大渲染鐵律與多軌互動狀態機。
 - **包含小單：**
   - **`SHINUAN-B2-01`（前置：`SHINUAN-B1-02`）— Rive 共用骨架（`.riv`）、6 支 P0-B 動作、8 種尾巴軌與雙渲染鐵律驗證**
-    - **技術設計書：** [PHASE-B-RIVE-COMPOSITOR-CONTRACT.md](PHASE-B-RIVE-COMPOSITOR-CONTRACT.md#sec-3)（`ShinuanCatRoot` 槽位命名、`CatMainSM` 輸入契約與 `TC-B2-01`～`TC-B2-03`）
+    - **技術設計書：** [PHASE-B-RIVE-COMPOSITOR-CONTRACT.md](PHASE-B-RIVE-COMPOSITOR-CONTRACT.md#sec-3)（`ShinuanCatRoot` 槽位命名、`CatMainSM` 之 `CatMainVM` ViewModel 屬性契約、17 槽 `assetId`／`uniqueName` 與 `TC-B2-01`～`TC-B2-03`；依 [ADR-004](../decisions/ADR-004-rive-data-binding-migration.md)，狀態機改由 Rive Data Binding（ViewModel）驅動）
     - **核心交付：**
-      1. 建立 §4.1 單一 2D 骨架樹（`root` → `pelvis` → `tail_1..3` / `leg_L/R` / `torso` → `arm_L/R` / `neck` → `head` → `ear_L/R` / `eye_clip_L/R` / 五官前向視差層 / `status_icon_anchor`），串接 Image Data Binding / `FileAssetDelegate` 零件槽位。
-      2. 完成 Track 1 主動作（嚴格對齊 `Master PRD v2.1.31` §7 與 §8.B.3：Phase B 僅交付 **6 支 P0-B 動作：`idle`、`walk`、`sit`、`sleep`、`eat`、`pet`**）、Track 2 獨立尾巴軌（8 種情緒狀態）、眼球偏移追蹤輸入（`±6px`～`±9px`）與摸頭彈性傾斜（Spring Physics）。
+      1. 建立 §4.1 單一 2D 骨架樹（`root` → `pelvis` → `tail_1..3` / `leg_L/R` / `torso` → `arm_L/R` / `neck` → `head` → `ear_L/R` / `eye_clip_L/R` / 五官前向視差層 / `status_icon_anchor`），以 `referenced` `ImageAsset`（RML 明寫 `assetId` 1..17）注入零件槽位（Web 以 `asset.name`、Android 以 `uniqueName` 為鍵），並以 Rive Data Binding（`CatMainVM`）驅動狀態機。
+      2. 完成 Track 1 主動作（嚴格對齊 `Master PRD v2.1.31` §7 與 §8.B.3：Phase B 僅交付 **6 支 P0-B 動作：`idle`、`walk`、`sit`、`sleep`、`eat`、`pet`**）、Track 2 獨立尾巴軌（8 種情緒狀態）、眼球偏移追蹤 ViewModel 屬性（`lookX`／`lookY`，`±6px`～`±9px`）與摸頭彈性傾斜（Spring Physics）。
       3. 提供渲染層本地移動過渡節點（`run_chase`、`jump_prep`、`jump_air`、`land_squash`、`turn_25d_parallax`），嚴格區隔於 `Master PRD v2.1.31` §8.B.3 `AnimationId` 正式枚舉。（**階段歸屬澄清：** 依唯一正式規格 `Master PRD v2.1.31` §8.B.3，`drag`、`drop`、`landing` 屬 **Phase C P1 進階動畫**，`cat_loaf`、`play` 亦屬 Phase C；Phase B 懸浮窗若需驗證拖曳手勢僅採本地手勢／物理座標追蹤，**不將正式 `AnimationId=drag` 列入 Phase B 動畫交付**；若衍生設計文件文字提及 P1 `drag`，衝突時一律以 Master PRD 為準。）
     - **驗收門檻：**
       - **鐵律 A 必過：** 眼皮 100% 採眼眶 Clipping Path ＋ `#3A281E` 上眼皮線稿，於重點色／虎斑／三花貓臉上絕無單色塊遮蓋額頭（「眉毛貼膠帶」破綻）。

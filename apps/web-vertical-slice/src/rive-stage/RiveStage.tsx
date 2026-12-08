@@ -10,7 +10,8 @@ import type { KittenView } from '@shinuan/adoption-flow';
 import { useEffect, useRef, useState } from 'react';
 import { getStageSlots } from '../compositing/compose-service';
 import { fetchBytes } from '../compositing/browser-codec';
-import { RIV_URL } from '../compositing/asset-urls';
+import { parseRivManifest, verifyRivAgainstManifest } from '@shinuan/cat-rive-web';
+import { RIV_FILE_URLS, RIV_MANIFEST_URL } from '../compositing/asset-urls';
 import { activeFault } from '../compositing/faults';
 import { CompositingError } from '../compositing/kitten-compositor';
 import { VS_DEBUG, notifyDebug, type StageDebugInfo } from '../debug/vs-debug';
@@ -22,8 +23,13 @@ export const RIVE_RUNTIME_VERSION: string = runtimePackage.version;
 
 async function loadRivBytes(): Promise<Uint8Array> {
   const fault = activeFault();
-  if (fault === 'riv-missing') return fetchBytes(`${RIV_URL}.__missing__.riv`);
-  const bytes = await fetchBytes(RIV_URL);
+  // ADR-004 P-10：先讀 manifest，載入帶版本號檔名，並以 SHA-256／size fail-closed 核對。
+  const manifest = parseRivManifest(JSON.parse(new TextDecoder().decode(await fetchBytes(RIV_MANIFEST_URL))));
+  const rivUrl = RIV_FILE_URLS[manifest.versionedFile];
+  if (rivUrl === undefined) throw new Error(`manifest 指名之 .riv 不在建置資產內：${manifest.versionedFile}`);
+  if (fault === 'riv-missing') return fetchBytes(`${rivUrl}.__missing__.riv`);
+  const bytes = await fetchBytes(rivUrl);
+  await verifyRivAgainstManifest(manifest, bytes);
   if (fault === 'riv-corrupt') return new Uint8Array(bytes.length).fill(0x5a);
   return bytes;
 }

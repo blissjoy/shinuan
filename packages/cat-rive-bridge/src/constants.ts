@@ -171,8 +171,16 @@ function input(name: string, type: RiveInputType, track: CatMainSMInputSpec['tra
   return Object.freeze({ name, type, track });
 }
 
-/** `CatMainSM` 12 個標準 Input（§3.2 表格順序）。 */
-export const CAT_MAIN_SM_INPUTS: readonly CatMainSMInputSpec[] = Object.freeze([
+/** 唯一主 ViewModel 名稱（ADR-004 P-01；Rive Data Binding 驅動，取代 State Machine Inputs）。 */
+export const RIVE_VIEW_MODEL_NAME = 'CatMainVM' as const;
+
+/** VM 屬性型別（與 Rive Editor Data Binding 屬性型別一致）。 */
+export type RiveVmPropertyType = RiveInputType;
+/** `CatMainVM` 屬性規格（沿用 `CatMainSMInputSpec` 形狀）。 */
+export type CatMainVMPropertySpec = CatMainSMInputSpec;
+
+/** `CatMainVM` 12 個 ViewModel 屬性（§3.2 表格順序；名稱／型別沿用原 12 Input）。 */
+export const CAT_MAIN_VM_PROPERTIES: readonly CatMainVMPropertySpec[] = Object.freeze([
   input('coreAnimIndex', 'Number', 'track1_core'),
   input('isSleeping', 'Boolean', 'track1_flag'),
   input('isHealthCritical', 'Boolean', 'track1_flag'),
@@ -186,7 +194,12 @@ export const CAT_MAIN_SM_INPUTS: readonly CatMainSMInputSpec[] = Object.freeze([
   input('petTilt', 'Number', 'track4_local'),
   input('localMotionIndex', 'Number', 'track4_local'),
 ]);
-export const CAT_MAIN_SM_INPUT_NAMES = Object.freeze(CAT_MAIN_SM_INPUTS.map((i) => i.name));
+export const CAT_MAIN_VM_PROPERTY_NAMES = Object.freeze(CAT_MAIN_VM_PROPERTIES.map((i) => i.name));
+
+/** @deprecated 相容 alias（`apps/android-rive-spike` 沿用，第 2b 單移除）；請改用 `CAT_MAIN_VM_PROPERTIES`。 */
+export const CAT_MAIN_SM_INPUTS: readonly CatMainSMInputSpec[] = CAT_MAIN_VM_PROPERTIES;
+/** @deprecated 相容 alias；請改用 `CAT_MAIN_VM_PROPERTY_NAMES`。 */
+export const CAT_MAIN_SM_INPUT_NAMES = CAT_MAIN_VM_PROPERTY_NAMES;
 
 /** Track 1 `coreAnimIndex`（§3.2；嚴格對齊 `ANIMATION_IDS` 順序，測試另斷言）。 */
 export const CORE_ANIM_INDEX_MAP: Readonly<Record<AnimationId, number>> = Object.freeze({

@@ -4,9 +4,9 @@
 
 > **導覽與追溯：** [← 回到規格入口](README.md#phase-b) ｜ [Phase B 規格拆解地圖](PHASE-B-SPEC-MAP.md) ｜ [2D 美術與拆圖規範](PHASE-B-2D-ART-PIPELINE-SPEC.md) ｜ [手機 UI/UX 與桌面跳台設計](PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md) ｜ [Master PRD v2.1.31](../PRD/AI_虛擬桌寵專案規格與需求書%20%28Master%20PRD%29.md) ｜ [ADR-001 動畫引擎 Rive](../decisions/ADR-001-animation-engine-rive.md) ｜ [ADR-002 雙平台原生橋接](../decisions/ADR-002-mobile-native-bridge-architecture.md)
 
-- **文件性質：** Phase B 實作層細部技術契約設計書，專責鎖定 **`SHINUAN-B1-02`（3 層動態預合成器）** 與 **`SHINUAN-B2-01`（Rive 共用骨骼 `.riv` 與 State Machine 介面契約）** 之精確演算法、資產槽位名稱、Input 變數與自動化驗收斷言。
+- **文件性質：** Phase B 實作層細部技術契約設計書，專責鎖定 **`SHINUAN-B1-02`（3 層動態預合成器）** 與 **`SHINUAN-B2-01`（Rive 共用骨骼 `.riv` 與 State Machine 介面契約）** 之精確演算法、資產槽位名稱（含 `assetId`／`uniqueName`）、`CatMainVM` ViewModel 屬性與自動化驗收斷言。
 - **對應規格基準：** `Master PRD v2.1.31`（§3.1、§4.3、§5.2 `PetViewModel`、§7 Phase B、§8.A.1～§8.A.5、§8.B.1、§8.B.3）、`packages/contracts`（`view-model.ts`、`genetics.ts`、`behavior.ts`）、[S1-04 真實遺傳設計](SPEC-01-contracts-config-genetics/S1-04-preset-parents-litter-design.md)。
-- **核心設計目標：** 確保 **美術 Rive 綁骨**、**React Native 主畫面**、**Android Kotlin 懸浮窗** 與 **iOS SwiftUI Widget 快照** 四端使用完全一致的合成公式、槽位命名與狀態機輸入契約，達到 **「零色差、零魔術字串、一次性合成（`512` 回歸基準 `< 20 ms` ／ `1024` 正式注入 `< 80 ms`）、每影格零著色開銷、100% 遵守渲染雙鐵律」**。
+- **核心設計目標：** 確保 **美術 Rive 綁骨**、**React Native 主畫面**、**Android Kotlin 懸浮窗** 與 **iOS SwiftUI Widget 快照** 四端使用完全一致的合成公式、槽位命名與 ViewModel 屬性契約，達到 **「零色差、零魔術字串、一次性合成（`512` 回歸基準 `< 20 ms` ／ `1024` 正式注入 `< 80 ms`）、每影格零著色開銷、100% 遵守渲染雙鐵律」**。
 
 ---
 
@@ -14,7 +14,7 @@
 
 - [一、唯讀輸入契約與 Phase B 階段邊界](#sec-1)
 - [二、`SHINUAN-B1-02`｜3 層動態預合成器像素公式與快取契約](#sec-2)
-- [三、`SHINUAN-B2-01`｜Rive `.riv` 槽位命名與 `CatMainSM` 狀態機輸入契約](#sec-3)
+- [三、`SHINUAN-B2-01`｜Rive `.riv` 槽位命名與 `CatMainVM` ViewModel 屬性契約](#sec-3)
 - [四、渲染雙鐵律（A／B）實作約束與降級防呆](#sec-4)
 - [五、獨立 QA 驗收測試清單（`TC-B1-01` ～ `TC-B2-04`）](#sec-5)
 
@@ -42,7 +42,7 @@
 ### 1.2 Phase B 嚴格邊界重申（對齊 `Master PRD v2.1.31` §7／§8.B.3 與 `PHASE-B-SPEC-MAP.md`）
 
 1. **正式 `AnimationId` 交付範圍：** Phase B Rive 主動畫軌（Track 1）**僅實作 6 支 P0-B 正式動作**（`idle`、`walk`、`sit`、`sleep`、`eat`、`pet`）。`P0-C`（`cat_loaf`、`play`）與 `P1`（`drag`、`drop`、`landing`、`turn_back_angry`、`sniff_and_turn_away`、`crouch_alert`、`side_sleep`）共 9 支正式動作一律留待 **Phase C**。
-2. **渲染層本地過渡節點分離：** `run_chase`、`jump_prep`、`jump_air`、`land_squash` 與 `turn_25d_parallax` 僅透過 `CatMainSM` 的本地物理 Input（`localMotionIndex`、`turnDir`）驅動，**嚴禁新增或污染 `packages/contracts/src/behavior.ts` 的 `ANIMATION_IDS` 正式枚舉**。
+2. **渲染層本地過渡節點分離：** `run_chase`、`jump_prep`、`jump_air`、`land_squash` 與 `turn_25d_parallax` 僅透過 `CatMainSM` 的本地物理 ViewModel 屬性（`localMotionIndex`、`turnDir`）驅動，**嚴禁新增或污染 `packages/contracts/src/behavior.ts` 的 `ANIMATION_IDS` 正式枚舉**。
 
 [↑ 回到頂部](#top)
 
@@ -170,36 +170,44 @@
 
 <a id="sec-3"></a>
 
-## 三、`SHINUAN-B2-01`｜Rive `.riv` 槽位命名與 `CatMainSM` 狀態機輸入契約
+## 三、`SHINUAN-B2-01`｜Rive `.riv` 槽位命名與 `CatMainVM` ViewModel 屬性契約
 
-### 3.1 Artboard 與 Image Data Binding 資產槽位命名表
+> **ADR-004 遷移註記（`#169`，依 [ADR-004](../decisions/ADR-004-rive-data-binding-migration.md) P-03～P-05、P-09、P-10）：** `CatMainSM` 已由 State Machine Inputs 全量遷移至 Rive Data Binding，改由 ViewModel `CatMainVM` 的 12 個屬性驅動；17 個外部圖片槽位改以 `referenced` `ImageAsset` 於 RML 明寫 `assetId` 1..17 注入。本節槽位名稱、屬性名稱、值域與資料來源均維持不變。
+
+### 3.1 Artboard 與 `referenced` `ImageAsset` 資產槽位命名表
 
 - **唯一主檔名：** `shinuan_cat_core.riv`
 - **唯一主 Artboard 名稱：** `ShinuanCatRoot`（畫布尺寸 `1024 × 1024`，對齊 [PHASE-B-2D-ART-PIPELINE-SPEC.md](PHASE-B-2D-ART-PIPELINE-SPEC.md) §1 錨點座標：`pelvis (512, 690)`、`neck (512, 520)`、`ear_L/R (340, 225)/(684, 225)`、`eye_L/R (418, 395)/(606, 395)`、`nose/mouth (512, 445)`、`tail (675, 765)`）
-- **外部動態替換 Image Asset 槽位命名表（透過 Rive Image Data Binding / `FileAssetDelegate` 注入，全小寫蛇形嚴格鎖定）：**
+- **外部動態替換 Image Asset 槽位命名表（`referenced` `ImageAsset`，由各端 Runtime 於載入時注入，全小寫蛇形嚴格鎖定）：** 槽位名稱、`assetId`、`uniqueName` 三者一起鎖定，任何異動都屬契約變更。`uniqueName` 規則為 `<槽位名稱>-<assetId>`。
 
-| 槽位名稱（Asset Name） | 注入來源（來自 `B1-02` 預合成器） | 備註 |
-| --- | --- | --- |
-| `slot_head` | 合成後 `head` RGBA | 掛載於 `head` 骨骼，位於眼眶裁切層下方 |
-| `slot_ear_L` / `slot_ear_R` | 合成後 `ear_L` / `ear_R` RGBA | 掛載於 `ear_L` / `ear_R` 骨骼（轉身反向視差） |
-| `slot_eye_socket_L` / `slot_eye_socket_R` | `eye_socket_L` / `R` RGBA | 受 `eye_clip_L` / `eye_clip_R` 動態裁切遮罩控制（鐵律 A） |
-| `slot_eye_iris_L` / `slot_eye_iris_R` | 染色＋瞳孔高光合成後 `eye_iris_L` / `R` RGBA | 分別掛載於 [PHASE-B-2D-ART-PIPELINE-SPEC.md](PHASE-B-2D-ART-PIPELINE-SPEC.md) §4.1 骨架樹節點 `eye_L_pupil` / `eye_R_pupil`（Node/Bone 層）之下，受 `eye_clip_L` / `eye_clip_R` 裁切並由 `lookX` / `lookY` 驅動；**左右眼獨立槽位永不互換** |
-| `slot_nose` | 合成後 `nose` RGBA | 掛載於五官前向視差層 |
-| `slot_body_torso` | 合成後 `body_torso` RGBA | 掛載於 `torso` 骨骼 |
-| `slot_chest_ruff` | 長毛時注入 `chest_ruff` RGBA；短毛注入 `1×1` 全透明 PNG | 避免短毛模型需維護第二套 `.riv` |
-| `slot_arm_L` / `slot_arm_R` | 合成後 `arm_L` / `arm_R` RGBA | 掛載於 `arm_L` / `arm_R` 骨骼 |
-| `slot_paw_pad_L` / `slot_paw_pad_R` | 染色後 `paw_pad_L` / `R` RGBA | 掛載於前掌底部（揮爪／抱胸／坐姿切換顯隱） |
-| `slot_leg_L` / `slot_leg_R` | 合成後 `leg_L` / `leg_R` RGBA | 掛載於 `leg_L` / `leg_R` 骨骼 |
-| `slot_tail` | 合成後 `tail` RGBA | 綁定 `tail_1 → tail_2 → tail_3` 3 節骨骼（Track 2 獨立運作） |
+| 槽位名稱（Asset Name） | `assetId` | `uniqueName` | 注入來源（來自 `B1-02` 預合成器） | 備註 |
+| --- | :---: | --- | --- | --- |
+| `slot_head` | `1` | `slot_head-1` | 合成後 `head` RGBA | 掛載於 `head` 骨骼，位於眼眶裁切層下方 |
+| `slot_ear_L` / `slot_ear_R` | `2` / `3` | `slot_ear_L-2` / `slot_ear_R-3` | 合成後 `ear_L` / `ear_R` RGBA | 掛載於 `ear_L` / `ear_R` 骨骼（轉身反向視差） |
+| `slot_eye_socket_L` / `slot_eye_socket_R` | `4` / `5` | `slot_eye_socket_L-4` / `slot_eye_socket_R-5` | `eye_socket_L` / `R` RGBA | 受 `eye_clip_L` / `eye_clip_R` 動態裁切遮罩控制（鐵律 A） |
+| `slot_eye_iris_L` / `slot_eye_iris_R` | `6` / `7` | `slot_eye_iris_L-6` / `slot_eye_iris_R-7` | 染色＋瞳孔高光合成後 `eye_iris_L` / `R` RGBA | 分別掛載於 [PHASE-B-2D-ART-PIPELINE-SPEC.md](PHASE-B-2D-ART-PIPELINE-SPEC.md) §4.1 骨架樹節點 `eye_L_pupil` / `eye_R_pupil`（Node/Bone 層）之下，受 `eye_clip_L` / `eye_clip_R` 裁切並由 `lookX` / `lookY` 驅動；**左右眼獨立槽位永不互換** |
+| `slot_nose` | `8` | `slot_nose-8` | 合成後 `nose` RGBA | 掛載於五官前向視差層 |
+| `slot_body_torso` | `9` | `slot_body_torso-9` | 合成後 `body_torso` RGBA | 掛載於 `torso` 骨骼 |
+| `slot_chest_ruff` | `10` | `slot_chest_ruff-10` | 長毛時注入 `chest_ruff` RGBA；短毛注入 `1×1` 全透明 PNG | 避免短毛模型需維護第二套 `.riv` |
+| `slot_arm_L` / `slot_arm_R` | `11` / `12` | `slot_arm_L-11` / `slot_arm_R-12` | 合成後 `arm_L` / `arm_R` RGBA | 掛載於 `arm_L` / `arm_R` 骨骼 |
+| `slot_paw_pad_L` / `slot_paw_pad_R` | `13` / `14` | `slot_paw_pad_L-13` / `slot_paw_pad_R-14` | 染色後 `paw_pad_L` / `R` RGBA | 掛載於前掌底部（揮爪／抱胸／坐姿切換顯隱） |
+| `slot_leg_L` / `slot_leg_R` | `15` / `16` | `slot_leg_L-15` / `slot_leg_R-16` | 合成後 `leg_L` / `leg_R` RGBA | 掛載於 `leg_L` / `leg_R` 骨骼 |
+| `slot_tail` | `17` | `slot_tail-17` | 合成後 `tail` RGBA | 綁定 `tail_1 → tail_2 → tail_3` 3 節骨骼（Track 2 獨立運作） |
 
 - **內建靜態線稿件（直接打包於 `.riv` 內，不走毛色預合成）：** `eyelid_expr` 5 款線稿（`neutral`、`happy_squint`、`sleep_closed`、`angry_brow`、`sad_droopy`）、`mouth_expr` 4 款（`smile`、`blep_tongue`、`eat_open`、`grumpy_frown`）、`whiskers` 1 組。
 - **頭頂圖示錨點：** 導出 Bone / Node 名稱 `status_icon_anchor`，供前端依 `PetViewModel.behavior.iconIds`（`ICON_IDS` 8 種）掛載狀態氣泡。
 
-### 3.2 唯一主 State Machine：`CatMainSM` 全量 Input 變數契約
+#### 3.1.1 各端鍵值規則與 R-1（`uniqueName` 單一真相來源）
 
-全三端（React Native `@rive-app/react-native`、Android Kotlin `rive-android`、iOS `rive-ios`）僅透過下表 **12 個標準 Input** 驅動 `CatMainSM`：
+- **各端鍵值規則：** Web（`@rive-app/webgl2` `assetLoader`）以 `asset.name`（即槽位名稱）比對；Android 新引擎以 `uniqueName`（`<槽位名稱>-<assetId>`）比對；iOS 待 Phase C 實測後補入。三端鍵值必須由同一份常數產生。
+- **R-1（RML 明定 `assetId`）：** `assets/rive/shinuan-cat-rml/assets.rml` 的 17 個 `referenced` `ImageAsset` 依上表順序明寫 `assetId="1"`～`"17"`，使 `uniqueName` 由原始碼決定、不依賴建置時隱性指派；經 `--publish`（零腳本專案寫出未簽章 `.riv`，含浮水印）後，`rive inspect --json --all` 與輸出 sidecar 檔名須精確保留 `1..17` 不漂移。
+- **程式唯一常數：** 17 槽 `assetId`／`uniqueName` 以 `@shinuan/cat-compositor` 匯出之 `SLOT_ASSET_IDS` 與 `slotUniqueName()` 為單一真相來源；各端不得各自推算，並由單元測試鎖定與本表一致。
 
-| 分層 | Input 名稱 | 型別 | 合法值域／枚舉對應 | 資料來源與驅動權責 |
+### 3.2 唯一主 State Machine：`CatMainSM` 之 `CatMainVM` ViewModel 屬性契約
+
+全三端（React Native `@rive-app/react-native`、Android Kotlin `rive-android`、iOS `rive-ios`）僅透過 ViewModel `CatMainVM` 的下表 **12 個 ViewModel 屬性**（Rive Data Binding）驅動 `CatMainSM`；`CatMainSM` 不再宣告任何 State Machine Input，Transition 條件與 `BlendState1D` 均以 ViewModel 屬性綁定。索引類屬性型別沿用 `Number`，保留 `isHealthCritical`（供契約 12 項對等，`.riv` 內不引用）。
+
+| 分層 | ViewModel 屬性名稱 | 型別 | 合法值域／枚舉對應 | 資料來源與驅動權責 |
 | --- | --- | :---: | --- | --- |
 | **Track 1（主動作）** | `coreAnimIndex` | `Number` | **Phase B 實作（P0-B 6 支）：** `0=idle`, `1=walk`, `2=sit`, `3=sleep`, `4=eat`, `5=pet`<br>**Phase C 保留槽位（Phase B 統一安全回退 `0=idle`）：** `6=cat_loaf`, `7=play`, `8=drag`, `9=drop`, `10=landing`, `11=turn_back_angry`, `12=sniff_and_turn_away`, `13=crouch_alert`, `14=side_sleep` | 唯讀映射 `PetViewModel.behavior.animationId`（嚴格對齊 `ANIMATION_IDS` 順序） |
 | **Track 1（狀態旗標）** | `isSleeping` | `Boolean` | `true` / `false` | 唯讀映射 `PetViewModel.display.isSleeping` |
@@ -214,6 +222,26 @@
 | **Track 4（摸頭彈性）** | `petTilt` | `Number` | `[-1.0, +1.0]` | 摸頭手勢水平位移驅動 `head` Spring Physics 彈性傾斜 |
 | **Track 4（本地物理過渡）** | `localMotionIndex` | `Number` | `0=none`, `1=run_chase`, `2=jump_prep`, `3=jump_air`, `4=land_squash` | 僅供本地座標位移／桌面跳台物理過渡，**不修改也不回寫 `GameCore` `AnimationId`** |
 
+`blinkTrigger` 為 `Trigger` 型 ViewModel 屬性，以畫面效果（眼眶收合）判定觸發；其餘屬性寫入後須可逐一讀回一致。
+
+### 3.3 R-2 換圖失敗偵測與 R-3 `.riv` manifest＋SHA-256 fail-closed
+
+**R-2（消除靜默失敗）：**
+
+| 階段 | 檢查 | 失敗處理 |
+| --- | --- | --- |
+| 建置期（`scripts/rive-build.mjs`） | `rive verify` 為 `0 errors, 0 warnings`；`rive inspect --json --all` 之 `problems` 為 `[]`；`referenced` `ImageAsset` 恰 17 個且 `name`／`assetId`／`uniqueName` 與 R-1 常數逐一相同、無契約外 `referenced` 資產；sidecar 檔恰為 `<槽位名稱>-<assetId>.png` 17 個；結構計數（舊 Input／Condition／`BlendState1DInput` 皆 `0`、`TransitionViewModelCondition` 與 `BlendState1DViewModel` 精確數量、`CatMainVM` 12 屬性名稱與型別）相符 | 任一不符即 exit 非 0，不得覆寫 `assets/rive/` 正式產物 |
+| 載入前（各端） | `.riv` SHA-256 與 manifest 相同（R-3）；槽位圖片存在且 PNG 結構有效 | SHA 不符時全部槽位判 `error` 且不注入；單一槽位失敗回報 `missing`／`error` 並附原因 |
+| 載入後（各端） | Web：17 槽皆 `requestedByRiv: true` 且 `status: 'loaded'`（`chest_ruff` 短毛可為 `fallback`）；Android：每個交給 Runtime 的鍵值皆有 `registered` 紀錄且無解碼失敗 | 任一不符即判換圖失敗，須於 UI 或日誌明確呈現 |
+| 測試期 | 單元測試鎖定 R-1 常數與本契約表格一致；E2E／實機以像素探針確認至少 1 個高對比槽位實際換圖 | 測試失敗即阻擋合併 |
+
+**R-3（manifest＋SHA-256，fail-closed）：**
+
+1. `scripts/rive-build.mjs` 於 `--publish` 成功後輸出 `assets/rive/shinuan_cat_core.manifest.json`，至少含 `file`、`versionedFile`／`version`、`sha256`、`size`、`riveCliVersion`、`watermarked`、`signed`、17 槽 `{ name, assetId, uniqueName }` 與 12 個 ViewModel 屬性 `{ name, type }`。
+2. **Web：** 僅於建置／測試期核對 `.riv` SHA-256（manifest 與實體檔逐位元組一致）；正式執行期不強制計算，改以**檔名帶版本號**（`shinuan_cat_core.<SHA-256 前 12 碼>.riv`，內容變動檔名必變）防止瀏覽器快取舊檔。
+3. **Android：** 維持載入前原生計算 SHA-256，不符即不注入。
+4. 多份 `.riv` 副本之 SHA-256 須一致；SHA 缺漏、格式錯誤或不一致一律判失敗，不得預設通過（fail-closed）。
+
 [↑ 回到頂部](#top)
 
 ---
@@ -224,16 +252,16 @@
 
 1. **鐵律 A — 眼眶 Clipping Path 裁切（嚴禁單色塊遮額頭）：**
    - `CatMainSM` 中所有眨眼（`blinkTrigger`）、瞇眼（`happy_squint`）、熟睡（`sleep_closed`）、斜眉／委屈眼皮，必須以 Rive **Vector Clipping Path（`eye_clip_L`、`eye_clip_R`）** 動態縮放 `slot_eye_socket_L/R` 與 `slot_eye_iris_L/R` 之可見區域，並於裁切邊緣僅疊加 `#3A281E` 線稿。
-   - **眨眼進度語意（跨端鎖定，2026-12-03 P1 定案）：** 眨眼過程以 `blinkProgress ∈ [0, 1]` 表示眼眶裁切的**閉合量**：`0` 為未眨（裁切視窗維持當前 `eyelidExprIndex` 的開合度），`1` 為全閉（`clipScaleY = 0`）；任一表情的實際開合度一律為 `表情開合度 × (1 − blinkProgress)`，超界或非有限值須 clamp 至 `[0, 1]`（`NaN` 歸 `0`）。`blinkProgress` **不是** `CatMainSM` Input（Rive 端由 `blinkTrigger` 驅動狀態機內部眨眼動畫），僅供渲染層契約模型、預覽工具及不經 Rive 自繪眼眶之平台共用，三端語意必須一致。`eyelidExprIndex === 2 (sleep_closed)` 時開合度恆為 `0`，`blinkTrigger` 不得使其重新張開。
+   - **眨眼進度語意（跨端鎖定，2026-12-03 P1 定案）：** 眨眼過程以 `blinkProgress ∈ [0, 1]` 表示眼眶裁切的**閉合量**：`0` 為未眨（裁切視窗維持當前 `eyelidExprIndex` 的開合度），`1` 為全閉（`clipScaleY = 0`）；任一表情的實際開合度一律為 `表情開合度 × (1 − blinkProgress)`，超界或非有限值須 clamp 至 `[0, 1]`（`NaN` 歸 `0`）。`blinkProgress` **不是** `CatMainVM` ViewModel 屬性（Rive 端由 `blinkTrigger` 屬性驅動狀態機內部眨眼動畫），僅供渲染層契約模型、預覽工具及不經 Rive 自繪眼眶之平台共用，三端語意必須一致。`eyelidExprIndex === 2 (sleep_closed)` 時開合度恆為 `0`，`blinkTrigger` 不得使其重新張開。
    - **禁止事項：** 嚴禁在額頭或眼眶上方擺放任何填色矩形／弧形遮罩去蓋住眼睛。
 2. **鐵律 B — 2.5D 球面視差轉身（嚴禁 `scaleX: +1 → 0 → -1` 紙片翻面）：**
    - 連續調整 `turnDir` 由 `-1.0` 至 `+1.0` 時：
      - `root`、`pelvis`、`torso`、`head` 之水平縮放 `scaleX` 必須恆滿足 **`scaleX >= 0.90`（永不壓扁至 `0` 或翻成負值）**。
      - 五官層依 `turnDir` 朝行進側前向平移（鼻嘴位移略大於眼眶，遠側眼眶寬度微縮約 `9%`）；`ear_L/R` 往反方向微退；`tail` 錨點於軀幹後方平滑繞移。
-     - **跨中線微蹲（Squash-Pop，跨端鎖定，2026-12-03 P2 定案）：** 當 `turnDir` 的**有效正負號**改變時觸發一次微蹲事件（有效正負號取 `−1`／`+1`；`turnDir = 0` 時沿用上一個非零正負號，故抵達或停留在 `0` 皆**不**觸發，越過 `0` 至另一側始觸發）。微蹲為**以時間計之單次回彈動畫**（非以影格計），**規格鎖定峰值目標為 `scaleX ≈ 1.07`、`scaleY ≈ 0.94`**，於固定時長內以彈性曲線回到 `1.0 / 1.0`（`.riv` 僅決定微蹲**時長與彈性曲線**，不更動鎖定峰值目標；見第 4 點真相來源規則）。判定與播放由 **Rive `CatMainSM` 內部**依 `turnDir` 變化執行，宿主端僅平滑寫入 `turnDir` 不另送微蹲 Input；微蹲期間再觸發則從頭重播、不疊加，作用於 `root` 疊乘後 `scaleX` 仍恆滿足 `>= 0.90`。
+     - **跨中線微蹲（Squash-Pop，跨端鎖定，2026-12-03 P2 定案）：** 當 `turnDir` 的**有效正負號**改變時觸發一次微蹲事件（有效正負號取 `−1`／`+1`；`turnDir = 0` 時沿用上一個非零正負號，故抵達或停留在 `0` 皆**不**觸發，越過 `0` 至另一側始觸發）。微蹲為**以時間計之單次回彈動畫**（非以影格計），**規格鎖定峰值目標為 `scaleX ≈ 1.07`、`scaleY ≈ 0.94`**，於固定時長內以彈性曲線回到 `1.0 / 1.0`（`.riv` 僅決定微蹲**時長與彈性曲線**，不更動鎖定峰值目標；見第 4 點真相來源規則）。判定與播放由 **Rive `CatMainSM` 內部**依 `turnDir` 變化執行，宿主端僅平滑寫入 `turnDir` ViewModel 屬性，不另送微蹲屬性；微蹲期間再觸發則從頭重播、不疊加，作用於 `root` 疊乘後 `scaleX` 仍恆滿足 `>= 0.90`。
      - **異色瞳不變量：** `slot_eye_iris_L`（左藍）與 `slot_eye_iris_R`（右金）在整個 `turnDir ∈ [-1, +1]` 區間內永遠維持各自槽位與顏色，絕不鏡像對調。
 3. **未知與空值安全降級：**
-   - 傳入未實作之 Phase C `coreAnimIndex`（`6..14`）或非法負值／超界值時，狀態機轉移規則必須安全回退至 `0 (idle)`，並保持 `tailStateIndex` 獨立運作不閃退。
+   - 於 ViewModel 寫入未實作之 Phase C `coreAnimIndex`（`6..14`）或非法負值／超界值時，狀態機轉移規則必須安全回退至 `0 (idle)`，並保持 `tailStateIndex` 獨立運作不閃退。
    - 若 `PetViewModel.behavior.iconIds` 為空陣列，`status_icon_anchor` 隱藏氣泡；若有值則依陣列順序呈現對應圖示，嚴禁 UI 層自判門檻補塞圖示。
 4. **視差與表情幅度之真相來源（2026-12-03 P3 定案）：**
    - 鐵律 B 的五官前向位移量、雙耳反向位移與旋傾、尾巴繞移半徑、`pelvis/torso/head` 透視縮短比例、**微蹲時長與彈性曲線（不含微蹲峰值）**，以及鐵律 A 各 `eyelidExprIndex` 的開合度，**以 `SHINUAN-B2-01b` 目視驗收通過的 `shinuan_cat_core.riv` 為唯一真相來源**，本規格不鎖定這些微調數值。
@@ -260,9 +288,9 @@
 | **`TC-B1-02B`** | `SHINUAN-B1-01b`（`B1-02` 只報告） | **白貓整體視覺效果（正式上線阻擋門檻，2026-12-03 PO 裁決定案）：** 量測純白（`#FAF6F0`、`coatPattern = 'solid'`）合成後內部純毛底像素（`a_fur8 === 255 ∧ a_line8 === 0` 且距邊緣 ≥ 羽化寬度；512／1024 分開量，每零件分母 ≥ 1,000，不足判 `INCONCLUSIVE`），於 `SHINUAN-B1-02` 僅輸出非阻擋報告；於 **`SHINUAN-B1-01b`（升級為自動化測試阻擋斷言）及所有玩家可見版本（`B2-01` 視覺驗收、Beta、商店截圖）為正式阻擋門檻**：純白輸出 `luma p50 >= 0.94`、`L_fur p50 ∈ [0.86, 0.88]`、`L_fur >= 0.88`（`L_fur8 >= 225`）面積比 `15%～35%`、`L_fur p5 ∈ [0.62, 0.72]`、`min / max ∈ [0.58, 0.94]`。*(註：線稿 `#3A281E` 核心色準門檻同步定案於 [PHASE-B-2D-ART-PIPELINE-SPEC.md](PHASE-B-2D-ART-PIPELINE-SPEC.md) §6：針對 `1024×1024` 原始母片 `*_linework.png` 逐件取樣 `{a_line8 === 255 ∧ luma8 <= 0.25}` 排除抗鋸齒與非墨色區，每零件分母 `N >= 20`、不足判 `INCONCLUSIVE` 不得判 PASS；通過門檻為 `ΔRGB` `p50 <= 10`、`p95 <= 25`、暖色序 `R >= G >= B >= 95%`。)* |
 | **`TC-B1-03`** | `SHINUAN-B1-02` | **七大圖層與異色瞳相容合成：** 依序合成 `solid`、`colorpoint`、`tabby_mackerel`、`bicolor_tuxedo`、`calico`、`tortoiseshell`、`starry_rare` 共 7 種花色與 `heterochromia_blue_gold`，驗證 `slot_eye_iris_L` 主色為 `#5C95C9`、`slot_eye_iris_R` 主色為 `#D89438`、高光點維持純白 `#FFFFFF`，且所有遮罩像素嚴格裁切於 `a_fur > 0` 範圍內。 |
 | **`TC-B1-04`** | `SHINUAN-B1-02` | **效能與快取基準（2026-12-07 `#136` PO 裁決對齊 §2.3）：** 完成單隻測試貓全部需合成之動態零件槽位（對齊 §2.1／§3.1 完整組裝組，純像素合成不含 PNG 編碼／解碼 I/O）：<br>• **`512×512` 演算法回歸基準（保留不放寬）：** 連續 20 次中位數耗時 **`< 20 ms`**；<br>• **`1024×1024` 正式 Rive 注入基準：** 連續 20 次中位數耗時 **`< 80 ms`**；<br>• 相同 `cacheKey` 重複呼叫命中快取且 `0 ms` 重新計算。 |
-| **`TC-B2-01`** | `SHINUAN-B2-01` | **鐵律 A（眼皮 Clipping Path）：** 於重點色、虎斑與三花 3 種多色額頭上切換 `eyelidExprIndex = 0..4` 與觸發 `blinkTrigger`，確認額頭花紋連續完整、零單色塊接縫。 |
-| **`TC-B2-02`** | `SHINUAN-B2-01` | **鐵律 B（2.5D 轉身＋異色瞳保護）：** 連續掃描 `turnDir` 自 `-1.0 → 0.0 → +1.0`，驗證全過程 `scaleX >= 0.90` 無紙片翻面，且藍金異色瞳左藍右金位置始終正確不對調。 |
-| **`TC-B2-03`** | `SHINUAN-B2-01` | **Phase B 動作範圍與安全降級：** 驗證 `coreAnimIndex = 0..5`（6 支 P0-B）與 `tailStateIndex = 0..7`（8 種尾巴軌）獨立平行運作流暢；傳入 Phase C 保留值 `6..14`（含 `8=drag`）時確定性安全回退 `0 (idle)` 零崩潰，且 `packages/contracts` 與 `packages/game-core` 零修改。 |
+| **`TC-B2-01`** | `SHINUAN-B2-01` | **鐵律 A（眼皮 Clipping Path）：** 於重點色、虎斑與三花 3 種多色額頭上以 ViewModel 屬性寫入切換 `eyelidExprIndex = 0..4` 並觸發 `blinkTrigger`，確認額頭花紋連續完整、零單色塊接縫。 |
+| **`TC-B2-02`** | `SHINUAN-B2-01` | **鐵律 B（2.5D 轉身＋異色瞳保護）：** 以 ViewModel 屬性連續掃描 `turnDir` 自 `-1.0 → 0.0 → +1.0`，驗證全過程 `scaleX >= 0.90` 無紙片翻面，且藍金異色瞳左藍右金位置始終正確不對調。 |
+| **`TC-B2-03`** | `SHINUAN-B2-01` | **Phase B 動作範圍與安全降級：** 驗證 `coreAnimIndex = 0..5`（6 支 P0-B）與 `tailStateIndex = 0..7`（8 種尾巴軌）以 ViewModel 屬性寫入後獨立平行運作流暢；寫入 Phase C 保留值 `6..14`（含 `8=drag`）時確定性安全回退 `0 (idle)` 零崩潰，且 `packages/contracts` 與 `packages/game-core` 零修改。 |
 | **`TC-B2-04`** | `SHINUAN-B2-01b` | **後腿 Rive 舞台實測驗證（2026-12-03 PO 裁決 `B1-01c D8` / `B2-01b D7` 補錄）：** 於 Rive 舞台實測 `leg_L`／`leg_R` 下列 3 項表現，並留存**截圖或錄影**證據（存放於對應任務之 `previews/`，不入主 Repo）：<br>1. **2.5D 轉身：** `turnDir` 變化過程中雙後腿視差與相對位置自然協調；<br>2. **轉身彈性微蹲（Squash-Pop）：** 跨中線觸發微蹲（鎖定峰值 `scaleX ≈ 1.07 / scaleY ≈ 0.94`）時腿部形變與回彈正常；<br>3. **大腿根骨骼旋轉與前手遮蔽：** 大腿根骨骼旋轉時無破口或露縫，且後腿對前手（`arm_L`／`arm_R`）的遮蔽關係合理。 |
 
 [↑ 回到頂部](#top) ｜ [← 回到 Phase B 拆解地圖](PHASE-B-SPEC-MAP.md)

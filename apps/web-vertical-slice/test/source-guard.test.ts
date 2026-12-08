@@ -2,7 +2,7 @@
  * 原始碼守門（靜態掃描 `apps/web-vertical-slice/src/`）：
  * - U-9：元件不得寫死色碼／尺寸（唯一例外為 token 注入器 `src/view-model/ui-tokens.ts`）；引用之文字＋底色配對須已宣告於 ui-tokens.v1.json。
  * - Q3 規則①：只有 `src/rive-stage/` 可 import `@shinuan/cat-rive-web`、`@rive-app/webgl2`。
- * - Q3 規則②：不呼叫 `writeInputs()`。
+ * - Q3 規則②：不呼叫 `writeProperties()`（舊 `writeInputs()` 亦禁）。
  * - E5：不使用隨機數；E1：不 import `apps/*`；核心只消費公開入口（不 import `/node` 子路徑）。
  * - U-8：字型 @font-face 與 assets/fonts/jf-openhuninn-2.1/SOURCE.md 之 SHA-256 一致。
  */
@@ -66,7 +66,7 @@ describe('U-9：不寫死色碼／尺寸', () => {
   });
 });
 
-describe('Q3：Rive 呼叫集中與不寫入 Input', () => {
+describe('Q3：Rive 呼叫集中與不寫入 ViewModel 屬性', () => {
   const RIVE_IMPORT = /from\s+['"](@shinuan\/cat-rive-web|@rive-app\/webgl2)(\/[^'"]*)?['"]|import\(\s*['"](@shinuan\/cat-rive-web|@rive-app\/webgl2)/;
 
   it('只有 src/rive-stage/ import @shinuan/cat-rive-web 或 @rive-app/webgl2', () => {
@@ -75,8 +75,8 @@ describe('Q3：Rive 呼叫集中與不寫入 Input', () => {
     expect(SOURCES.filter((s) => s.rel.startsWith('rive-stage/') && RIVE_IMPORT.test(s.text)).length).toBeGreaterThan(0);
   });
 
-  it('全 App 不呼叫 writeInputs()', () => {
-    const offenders = SOURCES.filter((s) => /\.writeInputs\s*\(|\bwriteCatMainSMInputs\s*\(/.test(stripComments(s.text))).map((s) => s.rel);
+  it('全 App 不呼叫 writeProperties()／writeCatMainVMProperties()（舊 writeInputs 亦不得出現）', () => {
+    const offenders = SOURCES.filter((s) => /\.writeProperties\s*\(|\bwriteCatMainVMProperties\s*\(|\.writeInputs\s*\(|\bwriteCatMainSMInputs\s*\(/.test(stripComments(s.text))).map((s) => s.rel);
     expect(offenders).toEqual([]);
   });
 });

@@ -1,29 +1,28 @@
 /**
  * Rive 舞台控制器：成功路徑與錯誤路徑（.riv 讀取失敗、Rive 載入失敗、槽位注入失敗）皆須釋放資源；
- * 全程不寫入任何 Input（Q3 規則②）。以假 Runtime 驗證（不需瀏覽器）。
+ * 全程不寫入任何 ViewModel 屬性（Q3 規則②）。以假 Runtime 驗證（不需瀏覽器）。
  */
 import { SLOT_NAMES } from '@shinuan/cat-compositor';
 import {
-  RUNTIME_INPUT_TYPE_NUMBERS,
   TRANSPARENT_1X1_PNG,
   type RiveCreateParams,
   type RiveInstanceLike,
   type RiveRuntimeFacade,
-  type StateMachineInputLike,
+  type ViewModelInstanceLike,
 } from '@shinuan/cat-rive-web';
-import { CAT_MAIN_SM_INPUTS } from '../../../packages/cat-rive-bridge/src/index';
+import { CAT_MAIN_VM_PROPERTIES } from '../../../packages/cat-rive-bridge/src/index';
 import { describe, expect, it } from 'vitest';
 import { RIVE_CONTROL_MODE_LABEL, StageError, liveStageCount, mountCatStage, type StageStats } from '../src/rive-stage/stage-controller';
 
-const TYPE = { Number: RUNTIME_INPUT_TYPE_NUMBERS.Number, Boolean: RUNTIME_INPUT_TYPE_NUMBERS.Boolean, Trigger: RUNTIME_INPUT_TYPE_NUMBERS.Trigger } as const;
+const RUNTIME_TYPE = { Number: 'number', Boolean: 'boolean', Trigger: 'trigger' } as const;
 
-class SpyInput implements StateMachineInputLike {
+/** 假 ViewModel 屬性：計數寫入與觸發（Q3 規則②：舞台控制器不得寫入）。 */
+class SpyProp {
   writes = 0;
   fires = 0;
   private v: number | boolean;
   constructor(
     readonly name: string,
-    readonly type: number,
     initial: number | boolean,
   ) {
     this.v = initial;
@@ -35,7 +34,7 @@ class SpyInput implements StateMachineInputLike {
     this.writes += 1;
     this.v = x;
   }
-  fire(): void {
+  trigger(): void {
     this.fires += 1;
   }
 }
@@ -43,8 +42,10 @@ class SpyInput implements StateMachineInputLike {
 interface FakeOptions {
   readonly loadError?: boolean;
   readonly coreAnimIndex?: number;
-  /** 省略這些名稱的 Input（模擬 .riv 缺 Input，契約不符）。 */
+  /** 省略這些名稱的 ViewModel 屬性（模擬 .riv 缺屬性，契約不符）。 */
   readonly omitInputs?: readonly string[];
+  /** 不綁定 viewModelInstance（autoBind 失敗）。 */
+  readonly noViewModel?: boolean;
   readonly artboard?: string;
   readonly stateMachines?: readonly string[];
   /** `.riv` 只請求這些槽位（預設全部 17 槽）。 */
@@ -55,9 +56,16 @@ function fake(opt: FakeOptions = {}) {
   const unrefs: number[] = [];
   let decoded = 0;
   let cleanups = 0;
-  const inputs = CAT_MAIN_SM_INPUTS.filter((s) => !(opt.omitInputs ?? []).includes(s.name)).map(
-    (s) => new SpyInput(s.name, TYPE[s.type], s.name === 'coreAnimIndex' ? (opt.coreAnimIndex ?? 0) : s.type === 'Boolean' ? false : 0),
-  );
+  const specs = CAT_MAIN_VM_PROPERTIES.filter((s) => !(opt.omitInputs ?? []).includes(s.name));
+  const inputs = specs.map((s) => new SpyProp(s.name, s.name === 'coreAnimIndex' ? (opt.coreAnimIndex ?? 0) : s.type === 'Boolean' ? false : 0));
+  const find = (path: string): SpyProp | null => inputs.find((p) => p.name === path) ?? null;
+  const vm: ViewModelInstanceLike = {
+    viewModelName: 'CatMainVM',
+    properties: specs.map((s) => ({ name: s.name, type: RUNTIME_TYPE[s.type] })),
+    number: (p) => find(p) as { value: number } | null,
+    boolean: (p) => find(p) as { value: boolean } | null,
+    trigger: (p) => find(p),
+  };
   const runtime: RiveRuntimeFacade = {
     packageName: 'fake-rive',
     version: '0.0.0-fake',
@@ -69,7 +77,7 @@ function fake(opt: FakeOptions = {}) {
       const inst: RiveInstanceLike = {
         activeArtboard: opt.artboard ?? 'ShinuanCatRoot',
         stateMachineNames: [...(opt.stateMachines ?? ['CatMainSM'])],
-        stateMachineInputs: () => inputs,
+        viewModelInstance: opt.noViewModel ? null : vm,
         cleanup: () => void (cleanups += 1),
       };
       setTimeout(() => {
@@ -177,7 +185,8 @@ describe('mountCatStage', () => {
   });
 
   it.each([
-    ['缺少契約 Input', { omitInputs: ['blinkTrigger'] }, 'blinkTrigger'],
+    ['缺少契約 ViewModel 屬性', { omitInputs: ['blinkTrigger'] }, 'blinkTrigger'],
+    ['autoBind 未取得 ViewModelInstance', { noViewModel: true }, 'autoBind 未取得 ViewModelInstance'],
     ['Artboard 名稱不符', { artboard: 'WrongArtboard' }, 'Artboard 名稱不符'],
     ['找不到 State Machine', { stateMachines: ['OtherSM'] }, '找不到 State Machine'],
   ] as const)('Rive 契約失敗（%s）：StageError(contract) 並 dispose，不進入 ready', async (_label, opt, expectedText) => {
@@ -195,6 +204,6 @@ describe('mountCatStage', () => {
   });
 
   it('診斷面板之 Rive 控制方式文字（Q3 規則③）', () => {
-    expect(RIVE_CONTROL_MODE_LABEL).toBe('State Machine Inputs（ADR-004 第 2a 單前）');
+    expect(RIVE_CONTROL_MODE_LABEL).toBe('ViewModel Data Binding（ADR-004 第 2a 單）');
   });
 });

@@ -56,7 +56,7 @@ export function DiagnosticsPanel({ fixture, flow, seeds, selectedSeed, seedEdita
     ['Rive 舞台', stage ? `${stage.phase}${stage.error ? `：${stage.error.phase} ${stage.error.message}` : ''}` : '未建立'],
     ['Runtime', stage?.runtimeVersion ? `@rive-app/webgl2 ${stage.runtimeVersion}` : '—'],
     ['Artboard／State Machine', stage?.artboard ? `${stage.artboard}／${stage.stateMachineFound ? 'CatMainSM 已找到' : '未找到'}` : '—'],
-    ['Input 契約', stage?.contractOk === null || stage === null ? '—' : stage.contractOk ? '通過' : '不符'],
+    ['ViewModel 契約', stage?.contractOk === null || stage === null ? '—' : stage.contractOk ? '通過' : '不符'],
     ['槽位注入', stage && stage.slotStatuses.length > 0 ? `${loaded}/${stage.slotStatuses.length} loaded` : '—'],
     ['coreAnimIndex（讀取）', stage?.coreAnimIndex === null || stage === null ? '—' : `${stage.coreAnimIndex}${stage.isIdle ? '（idle）' : ''}`],
     ['舞台耗時', stage?.mountMs ? `合成＋編碼 ${Math.round(stage.prepareMs ?? 0)} ms；Rive 載入 ${Math.round(stage.mountMs)} ms` : '—'],

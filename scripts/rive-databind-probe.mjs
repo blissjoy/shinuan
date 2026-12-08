@@ -14,11 +14,35 @@
 // 本檔之純函式（judgeInspect、sha256Hex、judgeSha256Match 等）可被單元測試直接呼叫，不需真實 Rive CLI。
 // 全部通過退出碼 0；驗證失敗 1；參數或環境錯誤（含 CLI 無法啟動）2。
 
+//
+// #169（SHINUAN-RIVE-DATABIND-MIGRATE-2A）擴充版 probe（獨立專案 assets/rive/databind-probe-ext-rml，不寫入任何 apps/ 路徑）：
+//   node scripts/rive-databind-probe.mjs ext-verify    # verify＋inspect（problems: []）＋ referenced 17 槽 assetId 1..17 ＋ 已入庫 .riv 檔頭
+//   node scripts/rive-databind-probe.mjs ext-build     # 前置 ext-verify 之專案檢核 → --publish（零腳本專案寫出未簽章 .riv，附浮水印）
+//                                                      #   → sidecar 檔名 <name>-<assetId>.png 精確 17 個 → 安裝 assets/rive/databind_probe_ext.riv
+//   node scripts/rive-databind-probe.mjs ext-runtime   # CLI Runtime 以 --data 驅動 ProbeExtVM，逐案擷取畫面並以像素斷言
+//                                                      #   （Boolean／Trigger／BlendState1DViewModel／運算子／非零 duration／多 Layer 共讀）
+// 擴充版 probe 證據一律寫入 test-results/_tmp/rive-databind-probe-ext/（既有 .gitignore 已忽略）。
+
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { RIV_MAGIC, REPO_ROOT, RiveLaunchError, judgeVerify, parseVerifySummary, resolveRiveCli, runRive } from './rive-build.mjs';
+import pngjs from 'pngjs';
+import {
+  RIV_MAGIC,
+  REPO_ROOT,
+  RiveLaunchError,
+  checkReferencedAssets,
+  checkSidecars,
+  judgePublish,
+  judgeVerify,
+  listImageAssets,
+  parsePublishOutput,
+  parseVerifySummary,
+  redactCliOutput,
+  resolveRiveCli,
+  runRive,
+} from './rive-build.mjs';
 
 export const PROBE_PROJECT_DIR = resolve(REPO_ROOT, 'assets', 'rive', 'databind-probe-rml');
 export const PROBE_BUILD_DIR = resolve(REPO_ROOT, 'test-results', '_tmp', 'rive-databind-probe');
@@ -160,6 +184,271 @@ export function installRivPair(builtFile, officialFile, androidFile, deps = {}) 
   }
 }
 
+// ---------------------------------------------------------------------------
+// #169 擴充版 probe
+// ---------------------------------------------------------------------------
+
+export const EXT_PROJECT_DIR = resolve(REPO_ROOT, 'assets', 'rive', 'databind-probe-ext-rml');
+export const EXT_BUILD_DIR = resolve(REPO_ROOT, 'test-results', '_tmp', 'rive-databind-probe-ext');
+export const EXT_NAME = 'databind_probe_ext';
+export const EXT_BUILT_RIV = resolve(EXT_BUILD_DIR, `${EXT_NAME}.riv`);
+export const EXT_OFFICIAL_RIV = resolve(REPO_ROOT, 'assets', 'rive', `${EXT_NAME}.riv`);
+export const EXT_RUNTIME_DIR = resolve(EXT_BUILD_DIR, 'runtime');
+
+/** 契約 §3.1 順序之 17 槽位（與 `@shinuan/cat-compositor` `SLOT_NAMES`／`SLOT_ASSET_IDS` 由單元測試逐項比對）。 */
+export const EXT_EXPECTED_SLOTS = Object.freeze(
+  [
+    'slot_head',
+    'slot_ear_L',
+    'slot_ear_R',
+    'slot_eye_socket_L',
+    'slot_eye_socket_R',
+    'slot_eye_iris_L',
+    'slot_eye_iris_R',
+    'slot_nose',
+    'slot_body_torso',
+    'slot_chest_ruff',
+    'slot_arm_L',
+    'slot_arm_R',
+    'slot_paw_pad_L',
+    'slot_paw_pad_R',
+    'slot_leg_L',
+    'slot_leg_R',
+    'slot_tail',
+  ].map((name, i) => Object.freeze({ name, assetId: i + 1 })),
+);
+
+/** 擴充版 probe 方塊（Artboard 256×256 座標中心）與顏色。 */
+export const EXT_BLOCKS = Object.freeze({
+  lt: { x: 36, y: 36, on: 'e53935' },
+  gte: { x: 100, y: 36, on: '43a047' },
+  ne: { x: 164, y: 36, on: '1e88e5' },
+  bool: { x: 228, y: 36, on: 'fdd835' },
+  trig: { x: 36, y: 116, on: '8e24aa' },
+  dur: { x: 100, y: 116, on: '00acc1' },
+});
+export const EXT_OFF = 'bdbdbd';
+export const EXT_BLEND_ROW_Y = 204;
+export const EXT_BLEND_RGB = 'ff6f00';
+
+/**
+ * CLI Runtime 驗證案例：`args` 為 `--data`／`--advance` 序列；`expect` 為方塊狀態（`on`／`off`／`mid`）與 blend 塊 x 座標。
+ * `mid` 表示非零 duration 過渡中：顏色須與 off、on 皆不同，且落在兩者之間。
+ * @type {ReadonlyArray<{ id: string, item: string, args: string[], expect: Partial<Record<keyof typeof EXT_BLOCKS, 'on' | 'off' | 'mid'>>, blendX?: number | [number, number] }>}
+ */
+export const EXT_CLI_CASES = Object.freeze([
+  { id: 'base', item: '基準：num=0、flag=false、blend=0', args: ['--advance=10'], expect: { lt: 'off', gte: 'off', ne: 'on', bool: 'off', trig: 'off', dur: 'off' }, blendX: 128 },
+  { id: 'op_lessThan', item: '運算子 lessThan／notEqual＋多 Layer 共讀（num=-1）', args: ['--data=num=-1', '--advance=10'], expect: { lt: 'on', gte: 'off', ne: 'on', dur: 'off' } },
+  { id: 'op_greaterThanOrEqual_6', item: '運算子 greaterThanOrEqual 邊界（num=6）', args: ['--data=num=6', '--advance=10'], expect: { lt: 'off', gte: 'on', ne: 'on' } },
+  { id: 'op_greaterThanOrEqual_7', item: '運算子 greaterThanOrEqual（num=7）', args: ['--data=num=7', '--advance=10'], expect: { lt: 'off', gte: 'on', ne: 'on' } },
+  { id: 'op_equal_1', item: '運算子 equal／notEqual 反向（num=1，三層皆 off）', args: ['--data=num=1', '--advance=10'], expect: { lt: 'off', gte: 'off', ne: 'off' } },
+  { id: 'op_back_from_lt', item: '運算子反向轉換：num=-1 → 0（greaterThanOrEqual 0 回 off）', args: ['--data=num=-1', '--advance=10', '--data=num=0', '--advance=10'], expect: { lt: 'off', ne: 'on' } },
+  { id: 'bool_true', item: 'Boolean equal true', args: ['--data=flag=true', '--advance=10'], expect: { bool: 'on' } },
+  { id: 'bool_back_false', item: 'Boolean notEqual true（true → false 回 off）', args: ['--data=flag=true', '--advance=10', '--data=flag=false', '--advance=10'], expect: { bool: 'off' } },
+  { id: 'trigger_fire', item: 'Trigger 觸發（flag=false、num≠2）', args: ['--advance=10', '--data=fire=1', '--advance=5'], expect: { trig: 'on' } },
+  { id: 'trigger_gated_flag', item: 'Trigger＋Boolean 組合：flag=true 時不觸發', args: ['--data=flag=true', '--advance=10', '--data=fire=1', '--advance=5'], expect: { trig: 'off', bool: 'on' } },
+  { id: 'trigger_gated_num2', item: 'Trigger＋Number notEqual 2 組合：num=2 時不觸發', args: ['--data=num=2', '--advance=10', '--data=fire=1', '--advance=5'], expect: { trig: 'off' } },
+  { id: 'trigger_returns', item: 'Trigger 單次：播畢（exitTime 100%）回 rest', args: ['--advance=10', '--data=fire=1', '--advance=80'], expect: { trig: 'off' } },
+  { id: 'trigger_refire', item: 'Trigger 連續兩次（回 rest 後再觸發）', args: ['--advance=10', '--data=fire=1', '--advance=80', '--data=fire=1', '--advance=5'], expect: { trig: 'on' } },
+  { id: 'duration_mid', item: '非零 duration（500 ms）過渡中', args: ['--advance=10', '--data=num=5', '--advance=15'], expect: { dur: 'mid' } },
+  { id: 'duration_end', item: '非零 duration 過渡完成', args: ['--advance=10', '--data=num=5', '--advance=60'], expect: { dur: 'on' } },
+  { id: 'duration_back_mid', item: '非零 duration 反向過渡中（num 5 → 0）', args: ['--advance=10', '--data=num=5', '--advance=60', '--data=num=0', '--advance=15'], expect: { dur: 'mid' } },
+  { id: 'blend_m1', item: 'BlendState1DViewModel blend=-1', args: ['--data=blend=-1', '--advance=10'], expect: {}, blendX: 32 },
+  { id: 'blend_m05', item: 'BlendState1DViewModel blend=-0.5', args: ['--data=blend=-0.5', '--advance=10'], expect: {}, blendX: [33, 127] },
+  { id: 'blend_0', item: 'BlendState1DViewModel blend=0', args: ['--data=blend=0', '--advance=10'], expect: {}, blendX: 128 },
+  { id: 'blend_05', item: 'BlendState1DViewModel blend=0.5', args: ['--data=blend=0.5', '--advance=10'], expect: {}, blendX: [129, 223] },
+  { id: 'blend_1', item: 'BlendState1DViewModel blend=1', args: ['--data=blend=1', '--advance=10'], expect: {}, blendX: 224 },
+  { id: 'blend_midrun', item: 'BlendState1DViewModel 執行中改值（0 → -1）', args: ['--advance=10', '--data=blend=-1', '--advance=10'], expect: {}, blendX: 32 },
+]);
+
+/** @param {string} hex */
+export function hexRgb(hex) {
+  return [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+}
+
+/**
+ * 判定方塊顏色狀態：與 on／off 色每通道差 ≤ `tol` 判 `on`／`off`；兩者皆不符但每通道落在兩者之間（含容差）判 `mid`；否則 `unknown`。
+ * @param {number[]} rgb
+ * @param {string} onHex
+ * @param {string} [offHex]
+ * @param {number} [tol]
+ * @returns {'on' | 'off' | 'mid' | 'unknown'}
+ */
+export function classifyBlockColor(rgb, onHex, offHex = EXT_OFF, tol = 10) {
+  const on = hexRgb(onHex);
+  const off = hexRgb(offHex);
+  const near = (/** @type {number[]} */ c) => c.every((v, i) => Math.abs(v - (rgb[i] ?? -999)) <= tol);
+  if (near(on)) return 'on';
+  if (near(off)) return 'off';
+  const between = rgb.every((v, i) => v >= Math.min(on[i], off[i]) - tol && v <= Math.max(on[i], off[i]) + tol);
+  return between ? 'mid' : 'unknown';
+}
+
+/**
+ * 讀取 PNG（Artboard 256 座標）：方塊中心色與 blend 塊 x 質心。
+ * @param {Buffer} pngBytes
+ */
+export function readExtProbePixels(pngBytes) {
+  const png = pngjs.PNG.sync.read(pngBytes);
+  const k = png.width / 256;
+  const at = (/** @type {number} */ x, /** @type {number} */ y) => {
+    const o = (Math.round(y * k) * png.width + Math.round(x * k)) * 4;
+    return [png.data[o] ?? 0, png.data[o + 1] ?? 0, png.data[o + 2] ?? 0];
+  };
+  /** @type {Record<string, number[]>} */
+  const blocks = {};
+  for (const [name, b] of Object.entries(EXT_BLOCKS)) blocks[name] = at(b.x, b.y);
+  const [br, bg, bb] = hexRgb(EXT_BLEND_RGB);
+  const yy = Math.round(EXT_BLEND_ROW_Y * k);
+  let sx = 0;
+  let n = 0;
+  for (let x = 0; x < png.width; x++) {
+    const o = (yy * png.width + x) * 4;
+    if (Math.abs((png.data[o] ?? 0) - br) <= 24 && Math.abs((png.data[o + 1] ?? 0) - bg) <= 24 && Math.abs((png.data[o + 2] ?? 0) - bb) <= 24) {
+      sx += x;
+      n++;
+    }
+  }
+  return { width: png.width, height: png.height, blocks, blendX: n ? (sx / n + 0.5) / k : null };
+}
+
+/**
+ * 判定單一 CLI 案例（fail-closed）。
+ * @param {(typeof EXT_CLI_CASES)[number]} c
+ * @param {ReturnType<typeof readExtProbePixels>} px
+ * @returns {{ ok: boolean, problems: string[], observed: Record<string, string> }}
+ */
+export function judgeExtCase(c, px) {
+  const problems = [];
+  /** @type {Record<string, string>} */
+  const observed = {};
+  for (const [name, b] of Object.entries(EXT_BLOCKS)) {
+    observed[name] = classifyBlockColor(px.blocks[name] ?? [], b.on);
+  }
+  for (const [name, want] of Object.entries(c.expect)) {
+    if (observed[name] !== want) problems.push(`${name} 應為 ${want}，實際 ${observed[name]}（rgb ${JSON.stringify(px.blocks[name])}）`);
+  }
+  if (c.blendX !== undefined) {
+    if (px.blendX === null) problems.push('找不到 blend 塊');
+    else if (Array.isArray(c.blendX)) {
+      if (px.blendX < c.blendX[0] || px.blendX > c.blendX[1]) problems.push(`blend x ${px.blendX.toFixed(1)} 不在 [${c.blendX[0]}, ${c.blendX[1]}]`);
+    } else if (Math.abs(px.blendX - c.blendX) > 3) problems.push(`blend x ${px.blendX.toFixed(1)}，預期 ${c.blendX}±3`);
+  }
+  return { ok: problems.length === 0, problems, observed };
+}
+
+/**
+ * 擴充版 probe 專案檢核：verify（0/0）＋ inspect（problems: []）＋ referenced 17 槽 assetId 1..17。
+ * @param {string} cli
+ * @returns {{ ok: boolean, inspect: any }}
+ */
+function checkExtProject(cli) {
+  let ok = checkProjectDir(cli, EXT_PROJECT_DIR);
+  const ins = runRive(cli, ['inspect', EXT_PROJECT_DIR, '--json', '--all']);
+  let json = null;
+  try {
+    json = JSON.parse(ins.stdout);
+  } catch {
+    json = null;
+  }
+  const refs = checkReferencedAssets(listImageAssets(json), EXT_EXPECTED_SLOTS);
+  if (!refs.ok) {
+    console.error(`✗ referenced 槽位檢核未通過：${refs.reason}`);
+    ok = false;
+  } else console.log(`✓ inspect：${refs.reason}（assetId 1..17）`);
+  return { ok, inspect: json };
+}
+
+/** @param {string} cli */
+function cmdExtVerify(cli) {
+  let { ok } = checkExtProject(cli);
+  const riv = inspectRivFile(EXT_OFFICIAL_RIV);
+  if (!riv.ok) {
+    console.error(`✗ ${EXT_OFFICIAL_RIV} ${riv.exists ? '檔頭非 RIVE 或為空' : '不存在（請先執行 pnpm rive:probe-ext:build）'}`);
+    ok = false;
+  } else console.log(`✓ assets/rive/${EXT_NAME}.riv：RIVE 檔頭、${riv.size} bytes、SHA-256 ${riv.sha256}`);
+  return ok ? 0 : 1;
+}
+
+/** @param {string} cli */
+function cmdExtBuild(cli) {
+  if (!checkExtProject(cli).ok) {
+    console.error('✗ 前置驗證未通過，停止 build');
+    return 1;
+  }
+  mkdirSync(EXT_BUILD_DIR, { recursive: true });
+  rmSync(EXT_BUILT_RIV, { force: true });
+  for (const f of readdirSync(EXT_BUILD_DIR)) if (/-\d+\.png$/.test(f)) rmSync(join(EXT_BUILD_DIR, f), { force: true });
+  const r = runRive(cli, [EXT_PROJECT_DIR, '--publish']);
+  const text = redactCliOutput(`${r.stdout}\n${r.stderr}`).trim();
+  process.stdout.write(`${text}\n`);
+  const parsed = parsePublishOutput(text);
+  const pub = judgePublish(r.status, parsed);
+  if (!pub.ok) {
+    console.error(`✗ rive --publish 未通過：${pub.reason}`);
+    return 1;
+  }
+  console.log(`✓ rive --publish：${pub.reason}；unsigned=${parsed.unsigned}、watermarked=${parsed.watermarked}`);
+  const files = readdirSync(EXT_BUILD_DIR);
+  const sc = checkSidecars(files, EXT_EXPECTED_SLOTS, (f) => statSync(join(EXT_BUILD_DIR, f)).size);
+  if (!sc.ok) {
+    console.error(`✗ sidecar 檢核未通過：${sc.reason}`);
+    return 1;
+  }
+  console.log(`✓ ${sc.reason}：${sc.sidecars.join(', ')}`);
+  const built = inspectRivFile(EXT_BUILT_RIV);
+  if (!built.ok) {
+    console.error(`✗ 建置產物 ${EXT_BUILT_RIV} 無效`);
+    return 1;
+  }
+  const tmp = `${EXT_OFFICIAL_RIV}.tmp`;
+  copyFileSync(EXT_BUILT_RIV, tmp);
+  const t = inspectRivFile(tmp);
+  if (!t.ok || t.sha256 !== built.sha256) {
+    rmSync(tmp, { force: true });
+    console.error('✗ 暫存檔與建置產物 SHA-256 不符，未覆寫正式檔');
+    return 1;
+  }
+  renameSync(tmp, EXT_OFFICIAL_RIV);
+  writeFileSync(
+    join(EXT_BUILD_DIR, 'build-evidence.json'),
+    JSON.stringify({ publish: { ...parsed, reason: pub.reason }, sidecars: sc.sidecars, riv: { size: built.size, sha256: built.sha256 } }, null, 2),
+    'utf8',
+  );
+  console.log(`✓ 已輸出 assets/rive/${EXT_NAME}.riv（${built.size} bytes，SHA-256 ${built.sha256}）`);
+  return 0;
+}
+
+/** @param {string} cli */
+function cmdExtRuntime(cli) {
+  mkdirSync(EXT_RUNTIME_DIR, { recursive: true });
+  const results = [];
+  let ok = true;
+  for (const c of EXT_CLI_CASES) {
+    const file = join(EXT_RUNTIME_DIR, `${c.id}.png`);
+    rmSync(file, { force: true });
+    const r = runRive(cli, [EXT_PROJECT_DIR, `--screenshot=${file}`, ...c.args]);
+    const log = redactCliOutput(`${r.stdout}\n${r.stderr}`)
+      .split('\n')
+      .filter((l) => /data:|error|warn/i.test(l))
+      .map((l) => l.replace(/^\[[^\]]*\]\s*/, '').trim());
+    if (r.status !== 0 || !existsSync(file)) {
+      results.push({ ...c, ok: false, problems: [`CLI 退出碼 ${r.status} 或未寫出擷取檔`], log });
+      ok = false;
+      console.error(`✗ ${c.id}：CLI 退出碼 ${r.status}`);
+      continue;
+    }
+    const px = readExtProbePixels(readFileSync(file));
+    const j = judgeExtCase(c, px);
+    results.push({ id: c.id, item: c.item, args: c.args, expect: c.expect, blendXExpected: c.blendX ?? null, ok: j.ok, observed: j.observed, blendX: px.blendX, rgb: px.blocks, problems: j.problems, log, screenshot: file });
+    if (!j.ok) ok = false;
+    console.log(`${j.ok ? '✓' : '✗'} ${c.id}（${c.item}）${j.ok ? '' : `：${j.problems.join('；')}`}`);
+  }
+  writeFileSync(join(EXT_RUNTIME_DIR, 'result.json'), JSON.stringify({ cases: results, ok }, null, 2), 'utf8');
+  console.log(`${ok ? '✓' : '✗'} CLI Runtime 擴充版 probe：${results.filter((x) => x.ok).length}/${results.length} 案通過（證據：${EXT_RUNTIME_DIR}）`);
+  return ok ? 0 : 1;
+}
+
 /**
  * @param {string[]} argv
  * @returns {{ command: string | undefined }}
@@ -168,6 +457,38 @@ export function parseArgs(argv) {
   const args = argv.filter((a) => a !== '--');
   if (args.length > 1) throw new Error(`未知參數：${args[1]}`);
   return { command: args[0] };
+}
+
+/**
+ * 指定專案之 `rive --verify` 與 `rive inspect --json --all` 雙重檢核。
+ * @param {string} cli
+ * @param {string} projectDir
+ * @returns {boolean}
+ */
+function checkProjectDir(cli, projectDir) {
+  let ok = true;
+  const v = runRive(cli, [projectDir, '--verify']);
+  const text = `${v.stdout}\n${v.stderr}`;
+  process.stdout.write(`${text.trim()}\n`);
+  const verdict = judgeVerify(v.status, parseVerifySummary(text));
+  if (!verdict.ok) {
+    console.error(`✗ rive --verify 未通過：${verdict.reason}`);
+    ok = false;
+  } else console.log(`✓ rive --verify：${verdict.reason}`);
+
+  const ins = runRive(cli, ['inspect', projectDir, '--json', '--all']);
+  let json = null;
+  try {
+    json = JSON.parse(ins.stdout);
+  } catch {
+    json = null;
+  }
+  const iv = judgeInspect(ins.status, json);
+  if (!iv.ok) {
+    console.error(`✗ rive inspect --json --all 未通過：${iv.reason}${ins.stderr ? `（${ins.stderr.trim()}）` : ''}`);
+    ok = false;
+  } else console.log(`✓ rive inspect --json --all：${iv.reason}`);
+  return ok;
 }
 
 /**
@@ -254,7 +575,7 @@ export function main(argv) {
     console.error(`參數錯誤：${/** @type {Error} */ (e).message}`);
     return 2;
   }
-  const commands = ['verify', 'build'];
+  const commands = ['verify', 'build', 'ext-verify', 'ext-build', 'ext-runtime'];
   if (!opts.command || !commands.includes(opts.command)) {
     console.error(`用法：node scripts/rive-databind-probe.mjs <${commands.join('|')}>`);
     return 2;
@@ -266,6 +587,9 @@ export function main(argv) {
   }
   console.log(`Rive CLI：${cli}`);
   try {
+    if (opts.command === 'ext-verify') return cmdExtVerify(cli);
+    if (opts.command === 'ext-build') return cmdExtBuild(cli);
+    if (opts.command === 'ext-runtime') return cmdExtRuntime(cli);
     return opts.command === 'verify' ? cmdVerify(cli) : cmdBuild(cli);
   } catch (e) {
     if (e instanceof RiveLaunchError) {

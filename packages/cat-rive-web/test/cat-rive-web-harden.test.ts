@@ -1,20 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { SLOT_NAMES } from '@shinuan/cat-compositor';
-import type { CatMainSMInputs } from '@shinuan/cat-rive-bridge';
+import type { CatMainVMProperties } from '@shinuan/cat-rive-bridge';
 import {
-  CatInputContractError,
+  CatVmContractError,
   CatRiveDisposedError,
   CatRiveLoadError,
   MAX_PNG_CHUNKS,
   MAX_PNG_INPUT_BYTES,
-  checkInputContract,
+  checkViewModelContract,
   createCatRiveWeb,
   parsePngInfo,
   prepareSlotInjection,
   safeAdd,
   safeMul,
   validatePng,
-  writeCatMainSMInputs,
+  writeCatMainVMProperties,
   type DecodedImageLike,
   type RiveCreateParams,
   type RiveInstanceLike,
@@ -23,12 +23,13 @@ import {
 } from '../src/index';
 import {
   FakeAsset,
-  FakeInput,
+  FakeVm,
   SIG,
-  TYPE_NUM,
+  TYPE_STR,
   chunk,
   concat,
-  contractInputs,
+  contractProps,
+  contractVm,
   expectRejected,
   fakeRuntime,
   fullSources,
@@ -42,7 +43,7 @@ import {
 // SHINUAN-CAT-RIVE-WEB-HARDEN-01（#137）：非阻擋安全與生命週期強化的回歸測試。
 // 含 QA 稽核探針 p2-m4-02（生命週期清理）、p2-m4-03（Input 契約）缺陷情境的正式回歸版本。
 
-function inputs12(over: Partial<CatMainSMInputs> = {}): CatMainSMInputs {
+function inputs12(over: Partial<CatMainVMProperties> = {}): CatMainVMProperties {
   return {
     coreAnimIndex: 1,
     isSleeping: false,
@@ -62,24 +63,24 @@ function inputs12(over: Partial<CatMainSMInputs> = {}): CatMainSMInputs {
 
 const iend = (): Uint8Array => chunk('IEND', new Uint8Array(0));
 
-describe('D-06 重複的 Runtime Input 名稱必須 fail-closed', () => {
-  it('不重複：行為不變，duplicateRuntimeInputs 為空陣列（契約全部欄位）', () => {
-    const r = checkInputContract(contractInputs());
+describe('D-06 重複的 Runtime ViewModel 屬性名稱必須 fail-closed', () => {
+  it('不重複：行為不變，duplicateRuntimeProperties 為空陣列（契約全部欄位）', () => {
+    const r = checkViewModelContract(contractVm());
     expect(r.ok).toBe(true);
     expect(r.entries).toHaveLength(12);
     expect(r.entries.every((e) => e.ok && e.reason === null && e.runtimeType === e.contractType)).toBe(true);
-    expect(r.extraRuntimeInputs).toEqual([]);
-    expect(r.duplicateRuntimeInputs).toEqual([]);
+    expect(r.extraRuntimeProperties).toEqual([]);
+    expect(r.duplicateRuntimeProperties).toEqual([]);
   });
 
-  it('探針 p2-m4-03：13 支、首支契約名稱重名 → ok=false、列入 duplicateRuntimeInputs、該項 entry 失敗', () => {
-    const base = contractInputs();
-    const dup = [...base, new FakeInput(base[0]!.name, base[0]!.type)];
+  it('探針 p2-m4-03：13 支、首支契約名稱重名 → ok=false、列入 duplicateRuntimeProperties、該項 entry 失敗', () => {
+    const base = contractProps();
+    const dup = [...base, { ...base[0]! }];
     expect(dup).toHaveLength(13);
-    const r = checkInputContract(dup);
+    const r = checkViewModelContract(new FakeVm(dup));
     expect(r.ok).toBe(false);
-    expect(r.duplicateRuntimeInputs).toEqual(['coreAnimIndex']);
-    expect(r.extraRuntimeInputs).toEqual([]);
+    expect(r.duplicateRuntimeProperties).toEqual(['coreAnimIndex']);
+    expect(r.extraRuntimeProperties).toEqual([]);
     expect(r.entries).toHaveLength(12);
     const e0 = r.entries[0]!;
     expect(e0.name).toBe('coreAnimIndex');
@@ -91,45 +92,44 @@ describe('D-06 重複的 Runtime Input 名稱必須 fail-closed', () => {
   });
 
   it('重複者即使型別不同、或重複三次，仍只列一次，依首次出現順序', () => {
-    const base = contractInputs();
+    const base = contractProps();
     const list = [
-      new FakeInput('zeta', TYPE_NUM.Number),
+      { name: 'zeta', type: TYPE_STR.Number },
       ...base,
-      new FakeInput('lookX', TYPE_NUM.Boolean),
-      new FakeInput('zeta', TYPE_NUM.Number),
-      new FakeInput('zeta', TYPE_NUM.Number),
-      new FakeInput('alpha', TYPE_NUM.Number),
-      new FakeInput('alpha', TYPE_NUM.Number),
+      { name: 'lookX', type: TYPE_STR.Boolean },
+      { name: 'zeta', type: TYPE_STR.Number },
+      { name: 'zeta', type: TYPE_STR.Number },
+      { name: 'alpha', type: TYPE_STR.Number },
+      { name: 'alpha', type: TYPE_STR.Number },
     ];
-    const r = checkInputContract(list);
+    const r = checkViewModelContract(new FakeVm(list));
     expect(r.ok).toBe(false);
-    expect(r.duplicateRuntimeInputs).toEqual(['zeta', 'lookX', 'alpha']);
+    expect(r.duplicateRuntimeProperties).toEqual(['zeta', 'lookX', 'alpha']);
   });
 
-  it('非契約名稱重複：ok=false，extraRuntimeInputs 照舊逐項列出，契約 entries 不受影響', () => {
-    const r = checkInputContract([...contractInputs(), new FakeInput('mystery', TYPE_NUM.Number), new FakeInput('mystery', TYPE_NUM.Number)]);
+  it('非契約名稱重複：ok=false，extraRuntimeProperties 照舊逐項列出，契約 entries 不受影響', () => {
+    const r = checkViewModelContract(
+      new FakeVm([...contractProps(), { name: 'mystery', type: TYPE_STR.Number }, { name: 'mystery', type: TYPE_STR.Number }]),
+    );
     expect(r.ok).toBe(false);
-    expect(r.duplicateRuntimeInputs).toEqual(['mystery']);
-    expect(r.extraRuntimeInputs).toEqual([
+    expect(r.duplicateRuntimeProperties).toEqual(['mystery']);
+    expect(r.extraRuntimeProperties).toEqual([
       { name: 'mystery', runtimeType: 'Number' },
       { name: 'mystery', runtimeType: 'Number' },
     ]);
     expect(r.entries.every((e) => e.ok)).toBe(true);
   });
 
-  it('writeCatMainSMInputs：契約名稱重複 → 該項 error、不寫入任何一支同名 Input；strict 預設拋 CatInputContractError', () => {
-    const base = contractInputs();
-    const dupA = new FakeInput('blinkTrigger', TYPE_NUM.Trigger);
-    const dupB = new FakeInput('coreAnimIndex', TYPE_NUM.Number);
-    const list = [...base, dupA, dupB];
+  it('writeCatMainVMProperties：契約名稱重複 → 該項 error、不寫入任何同名屬性；strict 預設拋 CatVmContractError', () => {
+    const vm = new FakeVm([...contractProps(), { name: 'blinkTrigger', type: TYPE_STR.Trigger }, { name: 'coreAnimIndex', type: TYPE_STR.Number }]);
     let thrown: unknown;
     try {
-      writeCatMainSMInputs(list, inputs12());
+      writeCatMainVMProperties(vm, inputs12());
     } catch (e) {
       thrown = e;
     }
-    expect(thrown).toBeInstanceOf(CatInputContractError);
-    const result = (thrown as CatInputContractError).result;
+    expect(thrown).toBeInstanceOf(CatVmContractError);
+    const result = (thrown as CatVmContractError).result;
     expect(result.ok).toBe(false);
     expect(result.entries).toHaveLength(12);
     expect(result.errors).toHaveLength(2);
@@ -141,27 +141,27 @@ describe('D-06 重複的 Runtime Input 名稱必須 fail-closed', () => {
       expect(e.readBack).toBeNull();
       expect(e.runtimeType).toBeNull();
     }
-    // 任何一支同名 Input 都沒被碰
-    expect(base.find((i) => i.name === 'blinkTrigger')!.fired).toBe(0);
-    expect(dupA.fired).toBe(0);
-    expect(base.find((i) => i.name === 'coreAnimIndex')!.value).toBe(0);
-    expect(dupB.value).toBe(0);
+    // 同名屬性都沒被碰
+    expect(vm.fired.get('blinkTrigger')).toBe(0);
+    expect(vm.numbers.get('coreAnimIndex')).toBe(0);
     // 其餘 10 項仍正常寫入
     expect(result.entries.filter((e) => e.status !== 'error')).toHaveLength(10);
-    expect(base.find((i) => i.name === 'lookX')!.value).toBe(0.5);
+    expect(vm.numbers.get('lookX')).toBe(0.5);
   });
 
-  it('writeCatMainSMInputs strict:false：回傳 ok=false 不拋出；非契約名稱重複不影響寫入', () => {
-    const base = contractInputs();
-    const res = writeCatMainSMInputs([...base, new FakeInput('coreAnimIndex', TYPE_NUM.Number)], inputs12(), { strict: false });
+  it('writeCatMainVMProperties strict:false：回傳 ok=false 不拋出；非契約名稱重複不影響寫入', () => {
+    const res = writeCatMainVMProperties(new FakeVm([...contractProps(), { name: 'coreAnimIndex', type: TYPE_STR.Number }]), inputs12(), { strict: false });
     expect(res.ok).toBe(false);
     expect(res.entries.find((e) => e.name === 'coreAnimIndex')!.status).toBe('error');
-    const extra = writeCatMainSMInputs([...contractInputs(), new FakeInput('mystery', TYPE_NUM.Number), new FakeInput('mystery', TYPE_NUM.Number)], inputs12());
+    const extra = writeCatMainVMProperties(
+      new FakeVm([...contractProps(), { name: 'mystery', type: TYPE_STR.Number }, { name: 'mystery', type: TYPE_STR.Number }]),
+      inputs12(),
+    );
     expect(extra.ok).toBe(true);
   });
 
   it('探針 p2-m4-03：值為 NaN／Infinity 仍回報錯誤（既有行為回歸）', () => {
-    const res = writeCatMainSMInputs(contractInputs(), { ...inputs12(), lookX: Number.NaN, lookY: Number.POSITIVE_INFINITY }, { strict: false });
+    const res = writeCatMainVMProperties(contractVm(), { ...inputs12(), lookX: Number.NaN, lookY: Number.POSITIVE_INFINITY }, { strict: false });
     expect(res.ok).toBe(false);
     expect(res.errors.join('|')).toMatch(/lookX：.*有限數字/);
     expect(res.errors.join('|')).toMatch(/lookY：.*有限數字/);
@@ -186,7 +186,7 @@ describe('N-3＝D-05 onLoad 同步觸發', () => {
       created = {
         activeArtboard: 'ShinuanCatRoot',
         stateMachineNames: ['CatMainSM'],
-        stateMachineInputs: () => contractInputs(),
+        viewModelInstance: contractVm(),
         cleanup: () => void (cleanups += 1),
       };
       return created;
@@ -203,7 +203,7 @@ describe('N-3＝D-05 onLoad 同步觸發', () => {
     const h = await createCatRiveWeb({ ...base, runtime: c.runtime });
     expect(h.instance).toBe(c.created());
     expect(h.diagnostics.contract.ok).toBe(true);
-    expect(h.writeInputs(inputs12()).ok).toBe(true);
+    expect(h.writeProperties(inputs12()).ok).toBe(true);
     expect(c.cleanups()).toBe(0);
     expect(c.unrefs).toHaveLength(0);
     h.dispose();
@@ -333,7 +333,7 @@ describe('N-3＝D-05 onLoad 同步觸發', () => {
       },
       createRive: (params) => {
         queueMicrotask(() => params.onLoadError('orig'));
-        return { activeArtboard: 'ShinuanCatRoot', stateMachineNames: ['CatMainSM'], stateMachineInputs: () => contractInputs(), cleanup: () => {} };
+        return { activeArtboard: 'ShinuanCatRoot', stateMachineNames: ['CatMainSM'], viewModelInstance: contractVm(), cleanup: () => {} };
       },
     };
     const p = createCatRiveWeb({ ...base, runtime });
@@ -359,7 +359,7 @@ describe('N-3＝D-05 onLoad 同步觸發', () => {
       },
       createRive: (params) => {
         queueMicrotask(() => params.onLoad());
-        return { activeArtboard: 'ShinuanCatRoot', stateMachineNames: ['CatMainSM'], stateMachineInputs: () => contractInputs(), cleanup: () => {} };
+        return { activeArtboard: 'ShinuanCatRoot', stateMachineNames: ['CatMainSM'], viewModelInstance: contractVm(), cleanup: () => {} };
       },
     };
     const h = await createCatRiveWeb({ ...base, runtime });
@@ -372,16 +372,18 @@ describe('N-3＝D-05 onLoad 同步觸發', () => {
   // 預審 NB-4：載入完成後讀取實例／建立診斷途中的任何例外 → CatRiveLoadError（載入後初始化失敗）
   const postLoadCases: Array<[string, (inst: RiveInstanceLike) => void, RegExp, (detail: unknown) => void]> = [
     [
-      'stateMachineInputs 不是函式',
-      (inst) => void ((inst as unknown as Record<string, unknown>).stateMachineInputs = 123),
-      /載入後初始化失敗：.*not a function/,
+      'viewModelInstance.properties 不可迭代（為數字）',
+      (inst) => void ((inst as unknown as Record<string, unknown>).viewModelInstance = { properties: 123 }),
+      /載入後初始化失敗：/,
       (d) => expect(d).toBeInstanceOf(TypeError),
     ],
     [
-      'stateMachineInputs() 拋錯',
+      'viewModelInstance 取值拋錯',
       (inst) =>
-        void ((inst as unknown as Record<string, unknown>).stateMachineInputs = () => {
-          throw new Error('smi boom');
+        void Object.defineProperty(inst, 'viewModelInstance', {
+          get() {
+            throw new Error('smi boom');
+          },
         }),
       /載入後初始化失敗：smi boom/,
       (d) => expect((d as Error).message).toBe('smi boom'),
@@ -432,9 +434,11 @@ describe('N-3＝D-05 onLoad 同步觸發', () => {
     const original = new CatRiveLoadError('原始載入錯誤', 'orig-detail');
     const c = syncRuntime((params) => {
       const inst = c.makeInstance();
-      (inst as unknown as Record<string, unknown>).stateMachineInputs = () => {
-        throw original;
-      };
+      Object.defineProperty(inst, 'viewModelInstance', {
+        get() {
+          throw original;
+        },
+      });
       queueMicrotask(() => params.onLoad());
       return inst;
     });
@@ -451,23 +455,21 @@ describe('N-3＝D-05 onLoad 同步觸發', () => {
   });
 });
 
-describe('N-4 dispose() 後阻擋 writeInputs()', () => {
-  it('dispose 之後 writeInputs 一律拋 CatRiveDisposedError（不論 strict），且不觸碰 Runtime Input', async () => {
-    const ins = contractInputs();
-    const { runtime } = fakeRuntime({ riveInputs: ins });
+describe('N-4 dispose() 後阻擋 writeProperties()', () => {
+  it('dispose 之後 writeProperties 一律拋 CatRiveDisposedError（不論 strict），且不觸碰 Runtime ViewModel', async () => {
+    const vm = contractVm();
+    const { runtime } = fakeRuntime({ vm });
     const h = await createCatRiveWeb({ canvas: {}, rivBytes: new ArrayBuffer(1), slotImages: { sources: fullSources() }, runtime });
-    expect(h.writeInputs(inputs12()).ok).toBe(true);
-    const lookX = ins.find((i) => i.name === 'lookX')!;
-    const blink = ins.find((i) => i.name === 'blinkTrigger')!;
-    expect(lookX.value).toBe(0.5);
-    expect(blink.fired).toBe(1);
+    expect(h.writeProperties(inputs12()).ok).toBe(true);
+    expect(vm.numbers.get('lookX')).toBe(0.5);
+    expect(vm.fired.get('blinkTrigger')).toBe(1);
     h.dispose();
     for (const opts of [undefined, { strict: true }, { strict: false }] as const) {
-      expect(() => h.writeInputs(inputs12({ lookX: 0.9 }), opts)).toThrow(CatRiveDisposedError);
+      expect(() => h.writeProperties(inputs12({ lookX: 0.9 }), opts)).toThrow(CatRiveDisposedError);
     }
-    expect(() => h.writeInputs(inputs12())).toThrow(/已釋放/);
-    expect(lookX.value).toBe(0.5);
-    expect(blink.fired).toBe(1);
+    expect(() => h.writeProperties(inputs12())).toThrow(/已釋放/);
+    expect(vm.numbers.get('lookX')).toBe(0.5);
+    expect(vm.fired.get('blinkTrigger')).toBe(1);
   });
 
   it('dispose 維持冪等：重複呼叫不拋錯，cleanup 與 unref 只執行一次', async () => {
@@ -479,7 +481,7 @@ describe('N-4 dispose() 後阻擋 writeInputs()', () => {
       decodeImage: async (b) => ({ unref: () => void unrefs.push(tagOf(b)) }),
       createRive: (params) => {
         queueMicrotask(() => params.onLoad());
-        return { stateMachineNames: ['CatMainSM'], stateMachineInputs: () => contractInputs(), cleanup: () => void (cleanups += 1) };
+        return { stateMachineNames: ['CatMainSM'], viewModelInstance: contractVm(), cleanup: () => void (cleanups += 1) };
       },
     };
     const h = await createCatRiveWeb({ canvas: {}, rivBytes: new ArrayBuffer(1), slotImages: { sources: fullSources() }, runtime });

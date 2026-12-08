@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "file": "shinuan_cat_core.riv",
+  "versionedFile": "shinuan_cat_core.de14d503cbc0.riv",
+  "version": "de14d503cbc0",
+  "sha256": "de14d503cbc08647b31717349a6b9c8a0b98c4112ec4135ef3b591c5f8c1624c",
+  "size": 877876,
+  "riveCliVersion": "1.12.0",
+  "watermarked": true,
+  "signed": false,
+  "viewModel": "CatMainVM",
+  "slots": [
+    {
+      "name": "slot_head",
+      "assetId": 1,
+      "uniqueName": "slot_head-1"
+    },
+    {
+      "name": "slot_ear_L",
+      "assetId": 2,
+      "uniqueName": "slot_ear_L-2"
+    },
+    {
+      "name": "slot_ear_R",
+      "assetId": 3,
+      "uniqueName": "slot_ear_R-3"
+    },
+    {
+      "name": "slot_eye_socket_L",
+      "assetId": 4,
+      "uniqueName": "slot_eye_socket_L-4"
+    },
+    {
+      "name": "slot_eye_socket_R",
+      "assetId": 5,
+      "uniqueName": "slot_eye_socket_R-5"
+    },
+    {
+      "name": "slot_eye_iris_L",
+      "assetId": 6,
+      "uniqueName": "slot_eye_iris_L-6"
+    },
+    {
+      "name": "slot_eye_iris_R",
+      "assetId": 7,
+      "uniqueName": "slot_eye_iris_R-7"
+    },
+    {
+      "name": "slot_nose",
+      "assetId": 8,
+      "uniqueName": "slot_nose-8"
+    },
+    {
+      "name": "slot_body_torso",
+      "assetId": 9,
+      "uniqueName": "slot_body_torso-9"
+    },
+    {
+      "name": "slot_chest_ruff",
+      "assetId": 10,
+      "uniqueName": "slot_chest_ruff-10"
+    },
+    {
+      "name": "slot_arm_L",
+      "assetId": 11,
+      "uniqueName": "slot_arm_L-11"
+    },
+    {
+      "name": "slot_arm_R",
+      "assetId": 12,
+      "uniqueName": "slot_arm_R-12"
+    },
+    {
+      "name": "slot_paw_pad_L",
+      "assetId": 13,
+      "uniqueName": "slot_paw_pad_L-13"
+    },
+    {
+      "name": "slot_paw_pad_R",
+      "assetId": 14,
+      "uniqueName": "slot_paw_pad_R-14"
+    },
+    {
+      "name": "slot_leg_L",
+      "assetId": 15,
+      "uniqueName": "slot_leg_L-15"
+    },
+    {
+      "name": "slot_leg_R",
+      "assetId": 16,
+      "uniqueName": "slot_leg_R-16"
+    },
+    {
+      "name": "slot_tail",
+      "assetId": 17,
+      "uniqueName": "slot_tail-17"
+    }
+  ],
+  "vmProperties": [
+    {
+      "name": "coreAnimIndex",
+      "type": "Number"
+    },
+    {
+      "name": "isSleeping",
+      "type": "Boolean"
+    },
+    {
+      "name": "isHealthCritical",
+      "type": "Boolean"
+    },
+    {
+      "name": "tailStateIndex",
+      "type": "Number"
+    },
+    {
+      "name": "eyelidExprIndex",
+      "type": "Number"
+    },
+    {
+      "name": "mouthExprIndex",
+      "type": "Number"
+    },
+    {
+      "name": "blinkTrigger",
+      "type": "Trigger"
+    },
+    {
+      "name": "lookX",
+      "type": "Number"
+    },
+    {
+      "name": "lookY",
+      "type": "Number"
+    },
+    {
+      "name": "turnDir",
+      "type": "Number"
+    },
+    {
+      "name": "petTilt",
+      "type": "Number"
+    },
+    {
+      "name": "localMotionIndex",
+      "type": "Number"
+    }
+  ]
+}

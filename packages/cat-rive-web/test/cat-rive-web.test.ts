@@ -1,34 +1,35 @@
 import { deflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { SLOT_NAMES } from '@shinuan/cat-compositor';
-import type { CatMainSMInputs } from '@shinuan/cat-rive-bridge';
+import type { CatMainVMProperties } from '@shinuan/cat-rive-bridge';
 import {
-  CatInputContractError,
+  CatVmContractError,
   CatRiveLoadError,
   MAX_INFLATED_BYTES,
   MAX_PIXEL_BYTES,
   MAX_SLOT_PNG_DIMENSION,
   TRANSPARENT_1X1_PNG,
-  checkInputContract,
+  checkViewModelContract,
   createCatRiveWeb,
   parsePngInfo,
   safeAdd,
   safeMul,
   validatePng,
   prepareSlotInjection,
-  writeCatMainSMInputs,
+  writeCatMainVMProperties,
   type RiveInstanceLike,
   type RiveRuntimeFacade,
 } from '../src/index';
 import {
   FakeAsset,
-  FakeInput,
+  FakeVm,
   SIG,
   TAG_PREFIX,
-  TYPE_NUM,
+  TYPE_STR,
   chunk,
   concat,
-  contractInputs,
+  contractProps,
+  contractVm,
   expectRejected,
   fakeRuntime,
   fullSources,
@@ -45,7 +46,7 @@ import {
 // ---------------------------------------------------------------------------
 
 
-function inputs12(over: Partial<CatMainSMInputs> = {}): CatMainSMInputs {
+function inputs12(over: Partial<CatMainVMProperties> = {}): CatMainVMProperties {
   return {
     coreAnimIndex: 1,
     isSleeping: false,
@@ -433,7 +434,7 @@ describe('載入失敗清理（B-02）', () => {
         return { unref: () => void unrefs.push(tag) };
       },
       createRive: (params) => {
-        const inst: RiveInstanceLike = { stateMachineNames: [], stateMachineInputs: () => [], cleanup: () => void (cleanups += 1) };
+        const inst: RiveInstanceLike = { stateMachineNames: [], viewModelInstance: null, cleanup: () => void (cleanups += 1) };
         if (mode === 'loadError') queueMicrotask(() => params.onLoadError('boom'));
         return inst;
       },
@@ -466,14 +467,14 @@ describe('載入失敗清理（B-02）', () => {
       decodeImage: async () => ({}),
       createRive: (params) => {
         params.onLoadError('sync boom');
-        return { stateMachineNames: [], stateMachineInputs: () => [], cleanup: () => void (cleanups += 1) };
+        return { stateMachineNames: [], viewModelInstance: null, cleanup: () => void (cleanups += 1) };
       },
     };
     await expect(createCatRiveWeb({ canvas: {}, rivBytes: new ArrayBuffer(1), slotImages: { sources: {} }, runtime })).rejects.toBeInstanceOf(CatRiveLoadError);
     expect(cleanups).toBe(1);
   });
 
-  it('載入後初始化失敗（stateMachineInputs 拋錯）：cleanup 並重新拋出', async () => {
+  it('載入後初始化失敗（viewModelInstance 取值拋錯）：cleanup 並重新拋出', async () => {
     let cleanups = 0;
     const runtime: RiveRuntimeFacade = {
       packageName: 'fake',
@@ -483,7 +484,7 @@ describe('載入失敗清理（B-02）', () => {
         queueMicrotask(() => params.onLoad());
         return {
           stateMachineNames: [],
-          stateMachineInputs: () => {
+          get viewModelInstance(): never {
             throw new Error('init fail');
           },
           cleanup: () => void (cleanups += 1),
@@ -503,7 +504,7 @@ describe('載入失敗清理（B-02）', () => {
       decodeImage: async (b) => ({ unref: () => void unrefs.push(tagOf(b)) }),
       createRive: (params) => {
         queueMicrotask(() => params.onLoad());
-        return { stateMachineNames: ['CatMainSM'], stateMachineInputs: () => [], cleanup: () => void (cleanups += 1) };
+        return { stateMachineNames: ['CatMainSM'], viewModelInstance: null, cleanup: () => void (cleanups += 1) };
       },
     };
     const h = await createCatRiveWeb({ canvas: {}, rivBytes: new ArrayBuffer(1), slotImages: { sources: fullSources() }, runtime });
@@ -518,86 +519,104 @@ describe('載入失敗清理（B-02）', () => {
 // Input 寫入
 // ---------------------------------------------------------------------------
 
-describe('Input 寫入 writeCatMainSMInputs', () => {
-  it('12 個 Input 依名稱與型別寫入並讀回；Trigger 被 fire', () => {
-    const ins = contractInputs();
-    const res = writeCatMainSMInputs(ins, inputs12());
+describe('ViewModel 屬性寫入 writeCatMainVMProperties', () => {
+  it('12 個 VM 屬性依名稱與型別寫入並讀回；Trigger 被 fire', () => {
+    const vm = contractVm();
+    const res = writeCatMainVMProperties(vm, inputs12());
     expect(res.ok).toBe(true);
     expect(res.entries).toHaveLength(12);
-    const by = new Map(ins.map((i) => [i.name, i]));
-    expect(by.get('coreAnimIndex')!.value).toBe(1);
-    expect(by.get('isHealthCritical')!.value).toBe(true);
-    expect(by.get('lookY')!.value).toBe(-0.25);
-    expect(by.get('blinkTrigger')!.fired).toBe(1);
+    expect(vm.numbers.get('coreAnimIndex')).toBe(1);
+    expect(vm.booleans.get('isHealthCritical')).toBe(true);
+    expect(vm.numbers.get('lookY')).toBe(-0.25);
+    expect(vm.fired.get('blinkTrigger')).toBe(1);
     expect(res.entries.find((e) => e.name === 'blinkTrigger')!.status).toBe('fired');
     expect(res.entries.find((e) => e.name === 'coreAnimIndex')!.readBack).toBe(1);
   });
 
   it('blinkTrigger=false 不 fire', () => {
-    const ins = contractInputs();
-    writeCatMainSMInputs(ins, inputs12({ blinkTrigger: false }));
-    expect(ins.find((i) => i.name === 'blinkTrigger')!.fired).toBe(0);
+    const vm = contractVm();
+    writeCatMainVMProperties(vm, inputs12({ blinkTrigger: false }));
+    expect(vm.fired.get('blinkTrigger')).toBe(0);
   });
 
-  it('負向：Runtime 缺少一個 Input 名稱 → 拋 CatInputContractError，訊息含名稱', () => {
-    const ins = contractInputs().filter((i) => i.name !== 'petTilt');
-    expect(() => writeCatMainSMInputs(ins, inputs12())).toThrow(CatInputContractError);
-    const res = writeCatMainSMInputs(ins, inputs12(), { strict: false });
+  it('負向：Runtime 缺少一個屬性名稱 → 拋 CatVmContractError，訊息含名稱', () => {
+    const vm = new FakeVm(contractProps().filter((p) => p.name !== 'petTilt'));
+    expect(() => writeCatMainVMProperties(vm, inputs12())).toThrow(CatVmContractError);
+    const res = writeCatMainVMProperties(vm, inputs12(), { strict: false });
     expect(res.ok).toBe(false);
     expect(res.errors.join('|')).toMatch(/petTilt：Runtime 找不到/);
     // 其餘 11 項仍照常寫入，並非整批靜默略過
     expect(res.entries.filter((e) => e.status !== 'error')).toHaveLength(11);
   });
 
-  it('負向：型別不符（isSleeping 在 Runtime 為 Number）→ 回報型別不符且不寫入', () => {
-    const ins = contractInputs().map((i) => (i.name === 'isSleeping' ? new FakeInput('isSleeping', TYPE_NUM.Number) : i));
-    const res = writeCatMainSMInputs(ins, inputs12(), { strict: false });
+  it('負向：viewModelInstance 未綁定（null）→ 全部 error 並拋錯', () => {
+    expect(() => writeCatMainVMProperties(null, inputs12())).toThrow(CatVmContractError);
+    const res = writeCatMainVMProperties(null, inputs12(), { strict: false });
+    expect(res.ok).toBe(false);
+    expect(res.entries.every((e) => e.status === 'error')).toBe(true);
+    expect(res.errors.join('|')).toMatch(/viewModelInstance 未綁定/);
+  });
+
+  it('負向：型別不符（isSleeping 在 Runtime 為 number）→ 回報型別不符且不寫入', () => {
+    const vm = new FakeVm(contractProps().map((p) => (p.name === 'isSleeping' ? { name: 'isSleeping', type: TYPE_STR.Number } : p)));
+    const res = writeCatMainVMProperties(vm, inputs12(), { strict: false });
     const e = res.entries.find((x) => x.name === 'isSleeping')!;
     expect(e.status).toBe('error');
     expect(e.runtimeType).toBe('Number');
     expect(e.reason).toMatch(/型別不符：契約 Boolean，Runtime Number/);
-    expect(ins.find((i) => i.name === 'isSleeping')!.value).toBe(0);
+    expect(vm.numbers.get('isSleeping')).toBe(0);
   });
 
   it('負向：值型別錯誤（NaN、布林給 Number）回報錯誤', () => {
-    const ins = contractInputs();
+    const vm = contractVm();
     const bad = { ...inputs12(), lookX: Number.NaN, coreAnimIndex: true as unknown as number };
-    const res = writeCatMainSMInputs(ins, bad, { strict: false });
+    const res = writeCatMainVMProperties(vm, bad, { strict: false });
     expect(res.errors.length).toBeGreaterThanOrEqual(2);
     expect(res.errors.join('|')).toMatch(/lookX.*有限數字/);
     expect(res.errors.join('|')).toMatch(/coreAnimIndex.*有限數字/);
   });
 
   it('讀回值不一致（Runtime 吞掉寫入）回報錯誤', () => {
-    class Stubborn extends FakeInput {
-      override set value(_x: number | boolean) {
-        /* 忽略寫入 */
-      }
-      override get value(): number | boolean {
-        return 99;
+    class Stubborn extends FakeVm {
+      override number(path: string): { value: number } | null {
+        const base = super.number(path);
+        if (!base || path !== 'tailStateIndex') return base;
+        return {
+          get value(): number {
+            return 99;
+          },
+          set value(_x: number) {
+            /* 忽略寫入 */
+          },
+        };
       }
     }
-    const ins = contractInputs().map((i) => (i.name === 'tailStateIndex' ? new Stubborn(i.name, i.type) : i));
-    const res = writeCatMainSMInputs(ins, inputs12(), { strict: false });
+    const vm = new Stubborn(contractProps());
+    const res = writeCatMainVMProperties(vm, inputs12(), { strict: false });
     expect(res.errors.join('|')).toMatch(/tailStateIndex：讀回值 99/);
   });
 });
 
-describe('契約比對 checkInputContract', () => {
-  it('完整 12 Inputs 通過', () => {
-    const r = checkInputContract(contractInputs());
+describe('契約比對 checkViewModelContract', () => {
+  it('完整 12 VM 屬性通過', () => {
+    const r = checkViewModelContract(contractVm());
     expect(r.ok).toBe(true);
     expect(r.entries).toHaveLength(12);
-    expect(r.extraRuntimeInputs).toEqual([]);
+    expect(r.extraRuntimeProperties).toEqual([]);
   });
-  it('多出未知 Input 或缺項均不通過', () => {
-    const extra = [...contractInputs(), new FakeInput('mystery', TYPE_NUM.Number)];
-    const r1 = checkInputContract(extra);
+  it('多出未知屬性或缺項均不通過', () => {
+    const extra = new FakeVm([...contractProps(), { name: 'mystery', type: TYPE_STR.Number }]);
+    const r1 = checkViewModelContract(extra);
     expect(r1.ok).toBe(false);
-    expect(r1.extraRuntimeInputs).toEqual([{ name: 'mystery', runtimeType: 'Number' }]);
-    const r2 = checkInputContract(contractInputs().slice(1));
+    expect(r1.extraRuntimeProperties).toEqual([{ name: 'mystery', runtimeType: 'Number' }]);
+    const r2 = checkViewModelContract(new FakeVm(contractProps().slice(1)));
     expect(r2.ok).toBe(false);
     expect(r2.entries[0]!.reason).toMatch(/找不到/);
+  });
+  it('viewModelInstance 為 null：整體不通過、12 項皆失敗', () => {
+    const r = checkViewModelContract(null);
+    expect(r.ok).toBe(false);
+    expect(r.entries.every((e) => !e.ok)).toBe(true);
   });
 });
 
@@ -606,7 +625,7 @@ describe('契約比對 checkInputContract', () => {
 // ---------------------------------------------------------------------------
 
 describe('createCatRiveWeb（假 Runtime）', () => {
-  it('載入成功：診斷含 Runtime 版本、Artboard、State Machine、Input 清單與槽位報告', async () => {
+  it('載入成功：診斷含 Runtime 版本、Artboard、State Machine、VM 屬性清單與槽位報告', async () => {
     const { runtime } = fakeRuntime();
     const h = await createCatRiveWeb({
       canvas: {},
@@ -619,11 +638,14 @@ describe('createCatRiveWeb（假 Runtime）', () => {
     expect(d.artboard).toBe('ShinuanCatRoot');
     expect(d.artboardMatches).toBe(true);
     expect(d.stateMachineFound).toBe(true);
-    expect(d.inputs).toHaveLength(12);
-    expect(d.inputs[0]).toEqual({ name: 'coreAnimIndex', type: 'Number', typeNumber: 56 });
+    expect(d.viewModelBound).toBe(true);
+    expect(d.viewModelName).toBe('CatMainVM');
+    expect(d.properties).toHaveLength(12);
+    expect(d.properties[0]).toEqual({ name: 'coreAnimIndex', type: 'Number', typeName: 'number' });
     expect(d.contract.ok).toBe(true);
     expect(d.slotInjection.slots.every((s) => s.status === 'loaded')).toBe(true);
-    expect(h.writeInputs(inputs12()).ok).toBe(true);
+    expect(h.writeProperties(inputs12()).ok).toBe(true);
+    expect(h.readProperties()['coreAnimIndex']).toBe(1);
     h.dispose();
   });
 
@@ -647,7 +669,7 @@ describe('createCatRiveWeb（假 Runtime）', () => {
       packageName: 'fake',
       version: '0',
       decodeImage: async () => ({}),
-      createRive: () => ({ stateMachineNames: [], stateMachineInputs: () => [] }),
+      createRive: () => ({ stateMachineNames: [], viewModelInstance: null }),
     };
     await expect(
       createCatRiveWeb({ canvas: {}, rivBytes: new ArrayBuffer(1), slotImages: { sources: {} }, runtime, loadTimeoutMs: 20 }),
