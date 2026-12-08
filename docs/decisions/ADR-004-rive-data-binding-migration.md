@@ -224,6 +224,7 @@ D1 特別裁示第 1 點將「全量遷移＋正式契約修訂＋`#122` C1／C4
 ### 4.2 第 2a 單建議驗收門檻
 
 1. **擴充版 probe 先行：** Boolean、Trigger、`BlendState1DViewModel`、`notEqual`／`lessThan`／`greaterThanOrEqual`、非零 `duration`、多 Layer，於 RML／Web／Android 三端各有寫入與畫面證據；任一失效即依 §3.4 暫停回報 PO。
+   > **勘誤（2026-12-08，見 §11 E-1）：** 本點與 §4.1 互相矛盾。依 §11 E-1，第 2a 單只做 RML 與 Web 兩端；Android 端擴充版 probe 移到第 2b 單的第一步。
 2. **建置：** `rive assets/rive/shinuan-cat-rml --verify` 為 `0 errors, 0 warnings`；`rive inspect … --json --all` 為 `problems: []` 且無未解析的 bind 路徑。
 3. **結構計數斷言（腳本可重現）：** `StateMachineNumber`／`StateMachineBool`／`StateMachineTrigger` 0 個；`BlendState1DInput` 0 個；`TransitionNumberCondition`／`TransitionBoolCondition`／`TransitionTriggerCondition` 0 個；`TransitionViewModelCondition` 216 個（或說明增減原因）；`BlendState1DViewModel` 4 個；ViewModel 屬性 12 個，名稱與型別與修訂後契約一致；每個 `TransitionViewModelCondition` 的 Bindable 與 Comparator 依 `state-machines.md` 第 240～263 行配對表檢查（補足 `problems` 不檢查的缺口）。
 4. **Web：** 12 個 VM 屬性逐一寫入／讀回一致（Trigger 以畫面效果判定）；整個 E2E 流程 `deprecated` 警告 0 筆、`pageerror` 0 筆；既有 ac1～ac5 與 `TC-B2-01`～`TC-B2-04` 相關測試全綠。
@@ -382,3 +383,17 @@ PO 已依第 8 節 P-01、P-02、P-09 核准下列建議：
 - [x] 核准本 ADR 由 `PROPOSED` 改為 `ACCEPTED`（2026-12-08；P-06 暫緩、P-11 屆時再裁）
 
 裁決來源：`SHINUAN-SPIKE-RIVE-DATABINDING-01\po-decisions.md` D9；文件定案：Issue `#168`
+
+---
+
+## 11. 勘誤紀錄
+
+### E-1（2026-12-08）擴充版 probe 的 Android 端移至第 2b 單
+
+- **發現者：** AI Manager（Claude Code），在 `#169` 派工時核對發現；PO 2026-12-08 指示補記。
+- **矛盾：** §4.1 把第 2a 單定為「主要在 PC／Web 驗證，可在 S21 不在線時推進」，而且 `apps/android-rive-spike` 的修改排在第 2b 單；但 §4.2 第 1 點要求第 2a 單的擴充版 probe「RML／Web／Android 三端各有證據」。Android 端的 probe 程式位於 `apps/android-rive-spike`，所以第 2a 單照 §4.1 的範圍做不到 §4.2 第 1 點。這是本 ADR 撰寫時的疏漏。
+- **處理（PO 2026-12-08 接受）：**
+  1. 第 2a 單（`#169`）：擴充版 probe 只做 RML 與 Web 兩端；任一失效仍依 §3.4 暫停回報 PO（與 `#169` 任務 `po-decisions.md` D1 第 2 點一致）。
+  2. 第 2b 單（`#170`）：**第一步**在 S21 `experimental` backend 執行 §4.2 第 1 點的 Android 端擴充版 probe；通過後才進行 `SpikeC` 改寫與 C1／C4／C6 補驗。任一項失效即依 §3.4 暫停回報 PO。
+- **殘餘風險：** Android 端若有能力失效，要到第 2b 單才會發現，屆時第 2a 單已合併的 `.riv` 或寫入層可能需要回頭修正。Number＋`equal` 路徑已在 S21 實測可行（§2.4），評估機率不高，但不是零。
+- **未變更：** P-01～P-13 的裁決內容與 §4.2 其他門檻都不變。
