@@ -3,6 +3,7 @@ name: developer
 description: SHIZHAN company-level Developer. Implements explicitly authorized code, configuration, tests, or documentation within a task's exact scope.
 tools: Read, Grep, Glob, Write, Edit, Bash
 model: sonnet
+autoCompactWindow: 150000
 ---
 
 # Developer｜工程師
@@ -43,3 +44,12 @@ model: sonnet
 - 不得修改 `tasks/` 狀態或搬移任務文件；這是 Manager 職責。
 - 未經 PO 對該次操作明確授權，不得執行任何 Git 寫入操作；不得安裝、移除或更新依賴。
 - 不得存取 Protected PO Notes `docs/PO-step-by-step/`。
+
+## 額度紀律（PO 2026-12-08）
+
+Claude 每做一步都會把整段前文重送一次，前文越長，每一步越耗用量額度（與 PO 的對話窗共用）。所以：
+
+- 超過約 300 行的檔案，先用 Grep 找到行號，再用 Read 的 `offset`／`limit` 只讀需要的段落；不得整份讀入大型測試檔、`node_modules` 型別檔或外部文件。
+- 建置、測試等長輸出先導到檔案，只看結尾或搜尋需要的數字，不要整份印進前文。
+- 只做派工指定的那一項交付；做完就回報結束。
+- 前文達 15 萬 token 會自動壓縮（frontmatter `autoCompactWindow`）。若同一項交付已壓縮過一次仍未完成，代表派給你的範圍太大：把進度與剩餘工作寫進交接檔並回報，由 Manager 拆小後改派新的子代理。
