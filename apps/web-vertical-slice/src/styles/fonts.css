@@ -1,0 +1,9 @@
+/* U-8：jf open 粉圓 v2.1（SIL OFL 1.1，assets/fonts/jf-openhuninn-2.1/，官方原檔未修改）。
+   官方只提供單一字重（Regular 400）；粗體由瀏覽器自動合成（PO D2 第 4 點接受）。 */
+@font-face {
+  font-family: "jf-openhuninn";
+  src: url("../../../../assets/fonts/jf-openhuninn-2.1/jf-openhuninn-2.1.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

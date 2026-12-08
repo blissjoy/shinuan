@@ -1,0 +1,304 @@
+/**
+ * 各畫面（只負責顯示與點擊；流程狀態由 App 透過 `@shinuan/adoption-flow` 派發）。
+ * 不 import `@shinuan/cat-rive-web`／`@rive-app/webgl2`（Q3 規則①）；Rive 一律經由 `RiveStage`。
+ */
+import type { KittenView, LitterView, PairingPreviewView, ParentPairView } from '@shinuan/adoption-flow';
+import { PET_NAME_MAX_LENGTH_HINT } from '../view-model/naming';
+import { Button, Chip, ErrorBanner } from '../components/ui';
+import { KittenCard } from '../components/KittenCard';
+import { RiveStage } from '../rive-stage/RiveStage';
+import { probabilitySegments } from '../view-model/flow';
+import { buildKittenCard } from '../view-model/kitten-card';
+import { buildParentList, isOfferedPair, parentName, type ParentCardModel } from '../view-model/parents';
+import { pairClass } from '../view-model/ui-tokens';
+
+// ---------------------------------------------------------------------------
+// 入口與佔位頁
+// ---------------------------------------------------------------------------
+
+export function EntryScreen({ onStart, onShop, onSettings }: { onStart: () => void; onShop: () => void; onSettings: () => void }): React.JSX.Element {
+  return (
+    <section className="screen" data-testid="screen-entry">
+      <p className={`lead ${pairClass('page.text')}`}>歡迎來到拾暖育種室！挑一對爸媽，看看會誕生哪些小寶貝。</p>
+      <p className={`caption ${pairClass('page.textSecondary')}`}>瀏覽器垂直切片預覽：資料來自固定 seed 夾具（FIXTURE-CORE），每次結果都可重現。</p>
+      <Button kind="primary" onClick={onStart} testId="btn-start">
+        開始領養 🐾
+      </Button>
+      <nav className="nav-row" aria-label="其他頁面">
+        <Button kind="secondary" onClick={onShop} testId="nav-shop">
+          商店
+        </Button>
+        <Button kind="secondary" onClick={onSettings} testId="nav-settings">
+          設定
+        </Button>
+      </nav>
+    </section>
+  );
+}
+
+export function PlaceholderScreen({ name, testId }: { name: string; testId: string }): React.JSX.Element {
+  return (
+    <section className="screen" data-testid={testId}>
+      <div className={`card placeholder-card ${pairClass('card.text')}`}>
+        <p className="heading">{name}（佔位頁）</p>
+        <p className={pairClass('card.textSecondary')}>本頁尚未開放，將於後續任務實作。</p>
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 選父母（F-2）
+// ---------------------------------------------------------------------------
+
+function ParentCard({ card, selected, onSelect }: { card: ParentCardModel; selected: boolean; onSelect: () => void }): React.JSX.Element {
+  if (!card.selectable) {
+    return (
+      <div className={`parent-card locked ${pairClass('card.text')}`} data-testid={`parent-card-${card.parentId}`} data-selectable="false" aria-disabled="true">
+        <span className={`lock-avatar ${pairClass('locked.text')}`}>🔒 {card.lockedLabel}</span>
+        <span className="parent-name">{card.name}</span>
+        <span className={`caption ${pairClass('card.textSecondary')}`}>{card.breedLabel}</span>
+      </div>
+    );
+  }
+  return (
+    <button
+      type="button"
+      className={`parent-card selectable ${selected ? 'selected' : ''} ${pairClass('card.text')}`}
+      onClick={onSelect}
+      aria-pressed={selected}
+      data-testid={`parent-card-${card.parentId}`}
+      data-selectable="true"
+      data-selected={selected}
+    >
+      <Chip pair={card.gender === 'female' ? 'chip.pink' : 'chip.sky'}>{card.roleLabel}</Chip>
+      {selected ? <span className={`check ${pairClass('chip.pinkStrong')}`} aria-label="已選取">✓</span> : null}
+      <span className="parent-name">{card.name}</span>
+      <span className={`caption ${pairClass('card.textSecondary')}`}>{card.breedLabel}</span>
+    </button>
+  );
+}
+
+interface SelectParentsProps {
+  readonly pairs: readonly ParentPairView[];
+  readonly fatherId: string | null;
+  readonly motherId: string | null;
+  readonly onPickFather: (id: string) => void;
+  readonly onPickMother: (id: string) => void;
+  readonly onNext: () => void;
+}
+
+export function SelectParentsScreen({ pairs, fatherId, motherId, onPickFather, onPickMother, onNext }: SelectParentsProps): React.JSX.Element {
+  const list = buildParentList(pairs);
+  const ready = isOfferedPair(pairs, fatherId, motherId);
+  return (
+    <section className="screen" data-testid="screen-select-parents">
+      <p className={`caption ${pairClass('page.textSecondary')}`}>第一版只開放「奶油加菲（公）× 玳瑁加菲（母）」，其他父母美術製作中。</p>
+      {pairs.length === 0 ? <ErrorBanner message="資料來源目前沒有可選的父母" testId="no-parents" /> : null}
+      <h2 className={`heading ${pairClass('page.text')}`}>爸爸</h2>
+      <div className="parent-grid" data-testid="fathers">
+        {list.fathers.map((c) => (
+          <ParentCard key={c.parentId} card={c} selected={c.parentId === fatherId} onSelect={() => onPickFather(c.parentId)} />
+        ))}
+      </div>
+      <h2 className={`heading ${pairClass('page.text')}`}>媽媽</h2>
+      <div className="parent-grid" data-testid="mothers">
+        {list.mothers.map((c) => (
+          <ParentCard key={c.parentId} card={c} selected={c.parentId === motherId} onSelect={() => onPickMother(c.parentId)} />
+        ))}
+      </div>
+      <div className="sticky-actions">
+        <Button kind="primary" onClick={onNext} disabled={!ready} testId="btn-next">
+          看看寶寶會長怎樣
+        </Button>
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 配對預覽
+// ---------------------------------------------------------------------------
+
+export function ConfirmPairingScreen({ preview, onBirth }: { preview: PairingPreviewView; onBirth: () => void }): React.JSX.Element {
+  const segments = probabilitySegments(preview);
+  return (
+    <section className="screen" data-testid="screen-confirm-pairing">
+      <div className="pair-row">
+        <div className={`card pair-parent ${pairClass('card.text')}`}>
+          <Chip pair="chip.sky">♂ 爸爸</Chip>
+          <span className="parent-name" data-testid="pair-father">
+            {parentName(preview.fatherParentId)}
+          </span>
+        </div>
+        <div className={`card pair-parent ${pairClass('card.text')}`}>
+          <Chip pair="chip.pink">♀ 媽媽</Chip>
+          <span className="parent-name" data-testid="pair-mother">
+            {parentName(preview.motherParentId)}
+          </span>
+        </div>
+      </div>
+      <h2 className={`heading ${pairClass('page.text')}`}>寶寶可能會長這樣 ✨</h2>
+      <div className="prob-bar" data-testid="prob-bar" role="img" aria-label={segments.map((s) => `${s.label} ${s.pct}%`).join('，')}>
+        {segments.map((s) => (
+          <span key={s.key} className={`prob-seg prob-${s.colorRole}`} style={{ flexGrow: s.pct }} data-pct={s.pct} />
+        ))}
+      </div>
+      <div className="prob-labels">
+        {segments.map((s) => (
+          <span key={s.key} className={`prob-label ${pairClass('page.text')}`} data-testid={`prob-${s.key}`}>
+            {s.label}
+            <br />
+            {s.pct}%
+          </span>
+        ))}
+      </div>
+      <div className="sticky-actions">
+        <Button kind="primary" onClick={onBirth} testId="btn-birth">
+          誕生這一胎 🐾
+        </Button>
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 一胎結果（F-5）
+// ---------------------------------------------------------------------------
+
+export function LitterScreen({ litter, onOpen, onBack }: { litter: LitterView; onOpen: (kittenId: string) => void; onBack: () => void }): React.JSX.Element {
+  return (
+    <section className="screen" data-testid="screen-litter">
+      <h2 className={`heading center ${pairClass('page.text')}`} data-testid="litter-count">
+        ✨ 誕生了 {litter.kittens.length} 隻小貓！
+      </h2>
+      <div className="kitten-grid">
+        {litter.kittens.map((k) => (
+          <KittenCard key={k.kitten.kittenId} view={k} onOpen={() => onOpen(k.kitten.kittenId)} />
+        ))}
+      </div>
+      <p className={`hint ${pairClass('sheet.text')}`}>點小貓看看牠的遺傳小知識 📖</p>
+      <div className="sticky-actions">
+        <Button kind="secondary" onClick={onBack} testId="btn-back-to-pairing">
+          放棄這胎，回到配對預覽
+        </Button>
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 單隻小貓（Rive 舞台）
+// ---------------------------------------------------------------------------
+
+export function ViewKittenScreen({ kitten, litter, onAdopt, onSwitch }: { kitten: KittenView; litter: LitterView; onAdopt: () => void; onSwitch: (id: string) => void }): React.JSX.Element {
+  const card = buildKittenCard(kitten);
+  return (
+    <section className="screen" data-testid="screen-view-kitten">
+      <RiveStage kitten={kitten} />
+      <div className={`card detail-card ${pairClass('card.text')}`}>
+        <div className="detail-head">
+          <Chip pair={card.genderPairId}>{card.genderLabel}</Chip>
+          <span className="heading" data-testid="kitten-title">
+            {card.title}
+          </span>
+          {card.rareLabel ? <Chip pair="chip.butter">🏅 {card.rareLabel}</Chip> : null}
+        </div>
+        {card.quirkLabel ? <Chip pair="chip.pink">{card.quirkLabel}</Chip> : null}
+        {card.placeholderLabel ? (
+          <p className={`placeholder-label ${pairClass('chip.butter')}`} data-testid="placeholder-label">
+            {card.placeholderLabel}
+          </p>
+        ) : null}
+        <p className={`caption ${pairClass('card.textSecondary')}`}>遺傳小知識</p>
+        <div className="chip-row" data-testid="summary-tags">
+          {card.summaryLabels.length === 0 ? <span className={pairClass('card.textSecondary')}>（沒有特別的遺傳線索）</span> : null}
+          {card.summaryLabels.map((l, i) => (
+            <Chip key={`${l}-${i}`} pair="chip.butter">
+              {l}
+            </Chip>
+          ))}
+        </div>
+      </div>
+      <div className="sibling-row" aria-label="同胎其他小貓">
+        {litter.kittens.map((k) => (
+          <button
+            key={k.kitten.kittenId}
+            type="button"
+            className={`sibling ${k.kitten.kittenId === kitten.kitten.kittenId ? 'current' : ''} ${pairClass('button.secondary')}`}
+            onClick={() => onSwitch(k.kitten.kittenId)}
+            data-testid={`sibling-${k.kitten.kittenIndex}`}
+            aria-pressed={k.kitten.kittenId === kitten.kitten.kittenId}
+          >
+            {k.kitten.kittenIndex + 1}
+          </button>
+        ))}
+      </div>
+      <div className="sticky-actions">
+        <Button kind="primary" onClick={onAdopt} testId="btn-adopt">
+          領養這隻 💕
+        </Button>
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 命名
+// ---------------------------------------------------------------------------
+
+interface NamingProps {
+  readonly kitten: KittenView;
+  readonly name: string;
+  readonly error: string | null;
+  readonly onName: (v: string) => void;
+  readonly onConfirm: () => void;
+}
+
+export function NamingScreen({ kitten, name, error, onName, onConfirm }: NamingProps): React.JSX.Element {
+  const card = buildKittenCard(kitten);
+  return (
+    <section className="screen" data-testid="screen-naming">
+      <p className={`lead ${pairClass('page.text')}`}>
+        要帶 <strong>{card.title}</strong> 的小{card.genderLabel.includes('女') ? '女寶' : '男寶'}回家囉！幫牠取個名字吧。
+      </p>
+      <label className={`field ${pairClass('card.text')}`}>
+        <span className="caption">名字（{PET_NAME_MAX_LENGTH_HINT}）</span>
+        <input className="text-input" value={name} onChange={(e) => onName(e.target.value)} data-testid="name-input" aria-invalid={error !== null} />
+      </label>
+      {error ? <ErrorBanner message={error} testId="name-error" /> : null}
+      <div className="sticky-actions">
+        <Button kind="primary" onClick={onConfirm} testId="btn-confirm-name">
+          就叫這個名字 🏠
+        </Button>
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Home（只播 idle；Q2）
+// ---------------------------------------------------------------------------
+
+export function HomeScreen({ name, kitten, onShop, onSettings }: { name: string; kitten: KittenView; onShop: () => void; onSettings: () => void }): React.JSX.Element {
+  const card = buildKittenCard(kitten);
+  return (
+    <section className="screen home" data-testid="screen-home">
+      <p className={`heading center ${pairClass('page.text')}`}>
+        歡迎回家，<span data-testid="adopted-name">{name}</span>！
+      </p>
+      <RiveStage kitten={kitten} />
+      <p className={`caption center ${pairClass('page.textSecondary')}`} data-testid="home-note">
+        {card.title}・{card.genderLabel}　｜　目前只播放待機（idle）動畫；摸頭、餵食、喝水、睡眠等照護互動將於後續任務提供。
+      </p>
+      <nav className="nav-row" aria-label="其他頁面">
+        <Button kind="secondary" onClick={onShop} testId="nav-shop">
+          商店
+        </Button>
+        <Button kind="secondary" onClick={onSettings} testId="nav-settings">
+          設定
+        </Button>
+      </nav>
+    </section>
+  );
+}

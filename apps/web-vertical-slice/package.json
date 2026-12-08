@@ -1,0 +1,21 @@
+{
+  "name": "@shinuan/web-vertical-slice",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SHINUAN-VS-WEB-01（Issue #124）：瀏覽器垂直切片——Adoption→Home 完整領養流程預覽宿主（React DOM＋Vite；Home 只播 idle）。",
+  "dependencies": {
+    "@rive-app/webgl2": "2.52.0",
+    "@shinuan/adoption-flow": "workspace:*",
+    "@shinuan/cat-compositor": "workspace:*",
+    "@shinuan/cat-rive-web": "workspace:*",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "vite": "8.3.8"
+  }
+}
