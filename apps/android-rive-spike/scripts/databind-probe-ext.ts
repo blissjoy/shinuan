@@ -442,15 +442,18 @@ async function run(): Promise<number> {
       const midIsBetween = midRgb !== null && midRgb[0] > 15 && midRgb[0] < 175;
       const startGray = start.counts.cyan <= OFF_MAX_PIXELS;
       const endCyan = end.counts.cyan >= ON_MIN_PIXELS;
-      const ok = ev.data.ok === true && startGray && endCyan;
-      add('5-duration', { attempt: a, startCyanPixels: start.counts.cyan, midCyanPixels: mid.counts.cyan, endCyanPixels: end.counts.cyan, startRgb, midRgb, endRgb, midIsBetween, ok, screenshots: [start.file, mid.file, end.file] });
-      if (!ok) failures.push(`[5-duration] 第 ${a} 輪：起始灰=${startGray} 完成青=${endCyan}（青像素 ${start.counts.cyan} → ${end.counts.cyan}）`);
-      if (midIsBetween) {
+      const stateOk = ev.data.ok === true && startGray && endCyan;
+      // 該次 ok 須同時取得過渡中畫面（證明使用非零 duration）
+      const ok = stateOk && midIsBetween;
+      add('5-duration', { attempt: a, startCyanPixels: start.counts.cyan, midCyanPixels: mid.counts.cyan, endCyanPixels: end.counts.cyan, startRgb, midRgb, endRgb, midIsBetween, stateOk, ok, screenshots: [start.file, mid.file, end.file] });
+      if (!stateOk) failures.push(`[5-duration] 第 ${a} 輪：起始灰=${startGray} 完成青=${endCyan}（青像素 ${start.counts.cyan} → ${end.counts.cyan}）`);
+      if (ok) {
         transitionSeen = true;
         break;
       }
     }
-    add('5-duration', { summary: true, transitionFrameCaptured: transitionSeen, note: transitionSeen ? '已擷取過渡中畫面（中心像素 R 介於灰與青之間）' : '未擷取到過渡中畫面（screencap 延遲大於 500 ms），僅以起始灰與完成青為證' });
+    add('5-duration', { summary: true, transitionFrameCaptured: transitionSeen, ok: transitionSeen, note: transitionSeen ? '已擷取過渡中畫面（中心像素 R 介於灰與青之間）' : '未擷取到過渡中畫面（3 輪皆失敗），無法證明非零 duration，判失敗' });
+    if (!transitionSeen) failures.push('[5-duration] 3 輪皆未取得過渡中畫面（或起訖狀態不符），非零 duration 無證據，判 FAIL');
     await cmd({ cmd: 'dbx-set', prop: 'num', v: 0 }, 'DBX_SET', 'final_reset');
     curNum = 0;
 
@@ -480,7 +483,9 @@ async function run(): Promise<number> {
   const notRegistered = expectedKeys.filter((k) => !assets.registered.includes(k));
   const unexpectedRegistered = [...new Set(assets.registered)].filter((k) => !expectedKeys.includes(k));
   const formatRecognized = assets.registered.length >= 17 && assets.registering.length >= 17;
-  const assetsOk = formatRecognized && notRegistered.length === 0 && assets.failed.length === 0 && assets.decodeFailures === 0;
+  const uniqueRegistered = new Set(assets.registered);
+  const exactly17Unique = assets.registered.length === 17 && uniqueRegistered.size === 17;
+  const assetsOk = formatRecognized && exactly17Unique && notRegistered.length === 0 && unexpectedRegistered.length === 0 && assets.failed.length === 0 && assets.decodeFailures === 0;
   add('7-assets', {
     summary: true,
     expectedKeys,
@@ -494,7 +499,7 @@ async function run(): Promise<number> {
     ok: assetsOk,
     visualEvidence: 'N/A：databind_probe_ext.riv 的 17 個 Image 於 scene.rml 設為 opacity=0、scale=0.02，畫面不可見，無法以截圖呈現換圖；僅有 Logcat registered 證據',
   });
-  if (!assetsOk) failures.push(`[7-assets] registered=${assets.registered.length} registering=${assets.registering.length} 未註冊=${JSON.stringify(notRegistered)} 載入失敗=${JSON.stringify(assets.failed)} 解碼失敗=${assets.decodeFailures}`);
+  if (!assetsOk) failures.push(`[7-assets] registered=${assets.registered.length} registering=${assets.registering.length} 未註冊=${JSON.stringify(notRegistered)} 多餘=${JSON.stringify(unexpectedRegistered)} 恰17且唯一=${exactly17Unique} 載入失敗=${JSON.stringify(assets.failed)} 解碼失敗=${assets.decodeFailures}`);
   result.fatalScan = fatal;
   result.nativeRive = { errorCount: nativeRive.errors.length, warningCount: nativeRive.warnings.length, errors: nativeRive.errors, warnings: nativeRive.warnings };
   if (nativeRive.errors.length > 0) failures.push(`原生 Rive 錯誤 ${nativeRive.errors.length} 筆（tag Rive、等級 E／F）`);

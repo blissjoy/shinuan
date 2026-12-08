@@ -388,8 +388,10 @@ corepack pnpm android-spike:c slots17 --serial 192.168.0.175:39331 --out <證據
 | --- | --- |
 | C1 | 12 屬性：11 個 Number／Boolean 讀回全一致；`blinkTrigger` 以 `vmtrig count=24 intervalMs=150` 連續觸發，判準為雙眼區深色像素（瞳孔）數：idle 範圍 38 px、門檻 76 px，觸發後最大減少 376 px（畫面變化成立）；App 範圍 `UnsupportedOperationException` 0、crash／fatal 0、PID 前後一致 |
 | C4 | `coreAnimIndex` 0..5 × 3 輪 18/18 讀回一致且皆有像素差異；host 模式 6／14／-1 回退 0（idle）；`tailStateIndex` 0..7 讀回一致且主動作維持 walk(1)；Android Runtime（react-native 0.5.18）無 `statechange` 事件，以讀回＋像素差異＋截圖佐證；raw 模式（不經宿主）寫入 6／14／-1 Runtime 原值接受、不 crash，故回退由宿主負責 |
-| C6 | 點擊觸發 `blinkTrigger`；6 組拖曳（含 2 組超界）全部讀回一致，超界 clamp 命中 90／96 次、applied 上限 1；直接寫入 ±5／±3／±9／±2 皆 clamp 至 ±1；`adb screenrecord` 已取得 |
+| C6（PO D3 口徑，2026-12-09） | 點擊（連續 8 次 tap，每次皆觸發 `blinkTrigger`）以雙眼區 ROI 深色像素數驗證眨眼：idle 範圍 30 px、門檻 60 px，burst 最大減少 414 px（`tap.screenChanged` 納入 PASS）；4 組水平拖曳（range 內左右＋超界左右）畫面位移納入 PASS（全舞台差異或頭部 ROI／雙眼區深色重心位移任一達門檻；`left-in-range` 重心位移 5.98 px，僅略高於門檻 5.16 px）；2 組純垂直拖曳（`lookY`）依 D3 不以像素差作 PASS 條件，改以讀回一致＋clamp[-1,1]＋`c6-screenrecord.mp4` 認定；6 組拖曳（含 2 組超界）全部讀回一致，超界 clamp 命中 90／96 次、applied 上限 1；直接寫入 ±5／±3／±9／±2 皆 clamp 至 ±1；`adb screenrecord` 已取得 |
 | slots17 | 4 組外觀皆 17/17 registered、解碼失敗 0，可見換圖像素差異 1.9–3.4%、外觀間差異 3.0–3.1% |
+
+**已知資產限制（D3）：** 現行 `.riv` 的 `lookY` 動畫位移幅度偏小（C1 直接寫入極值時全畫面差異即低於呼吸雜訊底，非程式碼缺陷），純垂直拖曳無法以自動像素差鑑別；本單依 PO D3 以讀回一致、clamp[-1,1] 與錄影佐證認定，建議後續資產優化放大 `lookY` 幅度。
 
 **判準注意：** 全畫面逐像素差異受 idle 呼吸（整隻貓數 px 位移）影響，雜訊底 1% 上下，微小位移（例如 lookX／lookY）可能低於門檻；判定以「讀回一致」為主、畫面為輔，`screenChanged` 欄位如實呈現。Logcat 的 `UnsupportedOperationException` 只計 App 範圍（PID 欄位或 com.shinuan／ReactNativeJS／Rive 相關行），其他程序（例如 Google Play 服務 NearbyMediums）另列於 `unsupportedOperationExceptionOtherProcesses`。
 

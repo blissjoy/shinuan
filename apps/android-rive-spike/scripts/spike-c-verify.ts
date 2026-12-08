@@ -84,6 +84,23 @@ function darkCount(p: string, r: Rect): number {
   return n;
 }
 
+/** 區域內深色像素（亮度<60）的水平重心 x；無深色像素回傳 NaN。水平注視／轉頭時瞳孔重心會位移，與呼吸（主要垂直）較無關。 */
+function darkCentroidX(p: string, r: Rect): number {
+  const A = readPng(p);
+  let n = 0;
+  let sx = 0;
+  for (let y = r.y; y < Math.min(A.height, r.y + r.h); y++) {
+    for (let x = r.x; x < Math.min(A.width, r.x + r.w); x++) {
+      const i = (y * A.width + x) * 4;
+      if (0.299 * A.data[i]! + 0.587 * A.data[i + 1]! + 0.114 * A.data[i + 2]! < 60) {
+        n++;
+        sx += x;
+      }
+    }
+  }
+  return n === 0 ? Number.NaN : sx / n;
+}
+
 const pct = (f: number) => Number((f * 100).toFixed(4));
 
 function shot(dir: string, name: string): string {
@@ -398,7 +415,7 @@ export async function c4(): Promise<void> {
     const coreVisible = rounds.every((r) => r.screenChanged === true);
     const invalidOk = invalid.every((r) => r.fallbackToIdle === true);
     const tailOk = tails.length === 8 && tails.every((r) => r.readBackMatch === true && r.mainUnaffected === true);
-    const verdict = pre.loadOk && coreOk && invalidOk && tailOk && health.crashFatal === 0 && health.unsupportedOperationException === 0 && health.pidSame;
+    const verdict = pre.loadOk && coreOk && coreVisible && invalidOk && tailOk && health.crashFatal === 0 && health.unsupportedOperationException === 0 && health.pidSame;
     const result = {
       case: 'C4',
       verdict: verdict ? 'PASS（開發自測，不等於獨立 QA 驗收）' : 'FAIL／需人工判讀',
@@ -458,6 +475,26 @@ export async function c6(): Promise<void> {
     const noise = await noiseFloor(dir);
     const thr = changedThreshold(noise.maxFrac);
     const base = shot(dir, 'base.png');
+    // D3：貓頭部 ROI（與 C1 同一區）；水平拖曳可用全舞台或頭部 ROI 任一達門檻；眨眼用雙眼區深色像素數
+    const headRoi: Rect = { x: 1069, y: 270, w: 311, h: 330 };
+    const eyeRoi: Rect = { x: 1115, y: 345, w: 170, h: 65 };
+    const roiNoise = Math.max(
+      diffFrac(abs(noise.shots[0]!), abs(noise.shots[1]!), 24, headRoi),
+      diffFrac(abs(noise.shots[1]!), abs(noise.shots[2]!), 24, headRoi),
+      diffFrac(abs(noise.shots[0]!), abs(noise.shots[2]!), 24, headRoi),
+    );
+    const roiThr = changedThreshold(roiNoise);
+    const idleShots: string[] = [];
+    for (let i = 0; i < 6; i++) {
+      idleShots.push(shot(dir, `tap-idle-${i}.png`));
+      await sleep(250);
+    }
+    const idleDark = idleShots.map((s) => darkCount(abs(s), eyeRoi));
+    const idleMin = Math.min(...idleDark);
+    const eyeThr = Math.max(1, (Math.max(...idleDark) - idleMin) * 2);
+    const idleCx = idleShots.map((s) => darkCentroidX(abs(s), eyeRoi));
+    const idleCxMean = idleCx.reduce((a, b) => a + b, 0) / idleCx.length;
+    const cxThr = Math.max(1, (Math.max(...idleCx) - Math.min(...idleCx)) * 2);
 
     // 螢幕錄影（背景）
     const devVideo = '/sdcard/shinuan_c6.mp4';
@@ -465,13 +502,34 @@ export async function c6(): Promise<void> {
 
     // 1) 點擊（舞台中心）：預期觸發 blinkTrigger
     let from = w.mark();
-    adb(['shell', `input tap ${Math.round(cx)} ${Math.round(cy)}`]);
+    // 加密 burst：連續 8 次點擊（間隔約 150ms，由裝置端 shell 迴圈送出，每次點擊皆走 tap → blinkTrigger）同時連拍；adb screencap 單張約數百 ms，單次點擊的眨眼太短易漏拍
+    const tx = Math.round(cx);
+    const ty = Math.round(cy);
+    const tapper = spawn(adbPath(), ['-s', serial(), 'shell', `for i in 1 2 3 4 5 6 7 8; do input tap ${tx} ${ty}; sleep 0.15; done`], { stdio: 'ignore' });
     const tapBurst: string[] = [];
-    for (let i = 0; i < 6; i++) tapBurst.push(shot(dir, `tap-burst-${i}.png`));
+    for (let i = 0; i < 10; i++) tapBurst.push(shot(dir, `tap-burst-${i}.png`));
+    await new Promise<void>((r) => {
+      tapper.on('close', () => r());
+      setTimeout(r, 8_000);
+    });
     await sleep(500);
     const tapEv = touchWrites(w, from);
     const tapDiffs = tapBurst.map((b) => diffFrac(abs(base), abs(b)));
-    const tap = { events: tapEv, blinkTriggered: flatWrites(tapEv).some((x) => x.name === 'blinkTrigger' && x.ok), burstMaxDiffPct: pct(Math.max(...tapDiffs)), screenChanged: Math.max(...tapDiffs) > thr, screenshots: tapBurst };
+    const tapDark = tapBurst.map((b) => darkCount(abs(b), eyeRoi));
+    const tapDrop = idleMin - Math.min(...tapDark);
+    const tap = {
+      events: tapEv,
+      blinkTriggered: flatWrites(tapEv).some((x) => x.name === 'blinkTrigger' && x.ok),
+      burstMaxDiffPct: pct(Math.max(...tapDiffs)),
+      method: 'D3：雙眼區 ROI（x1115-1285,y345-410）深色像素數；門檻＝max(1,2×idle 範圍)；判定＝burst 相對 idle 最小值最大減少量>門檻',
+      eyeRoi,
+      idleDarkCounts: idleDark,
+      burstDarkCounts: tapDark,
+      thresholdPx: eyeThr,
+      dropMaxPx: tapDrop,
+      screenChanged: tapDrop > eyeThr,
+      screenshots: tapBurst,
+    };
 
     // 2) 拖曳：每段在拖曳進行中連拍，結束後再拍一張
     const drags: Array<Record<string, unknown>> = [];
@@ -499,7 +557,21 @@ export async function c6(): Promise<void> {
       const maxReq = (n: string) => Math.max(0, ...ws.filter((x) => x.name === n && x.requested !== null).map((x) => Math.abs(x.requested!)));
       const clampHits = ws.filter((x) => x.rule === 'clamp[-1,1]').length;
       const middiffs = mid.map((m) => diffFrac(abs(base), abs(m)));
+      const roiDiffs = mid.map((m) => diffFrac(abs(base), abs(m), 24, headRoi));
+      const horizontal = d.dx !== 0 && d.dy === 0;
+      const fullChanged = Math.max(...middiffs) > thr;
+      const cxShifts = [...mid, end].map((m) => Math.abs(darkCentroidX(abs(m), eyeRoi) - idleCxMean));
+      const cxShiftMax = Math.max(0, ...cxShifts.filter((v) => !Number.isNaN(v)));
+      const roiChanged = Math.max(...roiDiffs) > roiThr || cxShiftMax > cxThr;
       drags.push({
+        horizontal,
+        gatedByVisible: horizontal,
+        fullStageChanged: fullChanged,
+        headRoiChanged: roiChanged,
+        headRoiDiffPct: roiDiffs.map(pct),
+        eyeCentroidShiftPxMax: Number(cxShiftMax.toFixed(2)),
+        eyeCentroidThresholdPx: Number(cxThr.toFixed(2)),
+        headRoiThresholdPct: pct(roiThr),
         name: d.name,
         writes: ws.length,
         readBackAllOk: ws.length > 0 && ws.every((x) => x.ok),
@@ -509,7 +581,7 @@ export async function c6(): Promise<void> {
         clampHits,
         clampExpectedAndHit: d.expectClamp ? clampHits > 0 : null,
         midDiffPct: middiffs.map(pct),
-        screenChanged: Math.max(...middiffs) > thr,
+        screenChanged: fullChanged || roiChanged,
         screenshots: [...mid, end],
         sampleEvents: evs.slice(0, 2).concat(evs.slice(-2)),
       });
@@ -541,8 +613,10 @@ export async function c6(): Promise<void> {
     const health = logHealth(raw, pre.pid, pidOf());
     const directOk = direct.every((r) => r.ok && typeof r.readBack === 'number' && Math.abs(r.readBack) === 1 && r.rule === 'clamp[-1,1]');
     const dragOk = drags.every((d) => d.readBackAllOk === true && d.withinContract === true && (d.clampExpectedAndHit === null || d.clampExpectedAndHit === true));
-    const dragVisible = drags.filter((d) => d.screenChanged === true).length;
-    const verdict = pre.loadOk && tap.blinkTriggered && dragOk && directOk && health.crashFatal === 0 && health.unsupportedOperationException === 0 && health.pidSame;
+    // D3：僅水平拖曳（lookX/petTilt/turnDir）的畫面位移為必要條件；純垂直（lookY）改以讀回一致＋clamp＋錄影佐證
+    const hDrags = drags.filter((d) => d.horizontal === true);
+    const dragVisible = hDrags.filter((d) => d.screenChanged === true).length;
+    const verdict = pre.loadOk && tap.blinkTriggered && tap.screenChanged && dragVisible === hDrags.length && dragOk && directOk && health.crashFatal === 0 && health.unsupportedOperationException === 0 && health.pidSame;
     const result = {
       case: 'C6',
       verdict: verdict ? 'PASS（開發自測，不等於獨立 QA 驗收）' : 'FAIL／需人工判讀',
@@ -552,7 +626,8 @@ export async function c6(): Promise<void> {
       changedThresholdPct: pct(thr),
       tap,
       drags,
-      dragsWithVisibleChange: `${dragVisible}/${drags.length}`,
+      dragsWithVisibleChange: `${dragVisible}/${hDrags.length}（水平拖曳必要條件；垂直拖曳不計入）`,
+      lookYNote: 'D3：.riv lookY 動畫位移幅度極小，純垂直拖曳不以全畫面像素差作 PASS 條件，改以讀回一致＋clamp[-1,1]＋c6-screenrecord.mp4 認定；供後續資產優化。',
       directOutOfRange: direct,
       clampShot,
       video,
