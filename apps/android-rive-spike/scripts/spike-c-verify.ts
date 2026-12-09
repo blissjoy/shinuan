@@ -7,7 +7,7 @@
  */
 
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import pngjs from 'pngjs';
 import { VM_PROPERTIES, VARIANT_IDS } from '../src/contract';
@@ -322,15 +322,26 @@ const BLINK_TRIGGER_COUNT = 40;
 const TAP_REC_SEC = 50;
 
 /** 螢幕錄影逐格取樣（C1、C6 共用）：影片縮放為與截圖相同尺寸，再依 ROI 裁切，逐格計深色像素數。 */
-function sampleVideoDark(videoPath: string, framesDir: string, ref: { width: number; height: number }, roi: Rect): number[] {
-  mkdirSync(framesDir, { recursive: true });
+function sampleVideoDark(videoPath: string, framesDir: string, ref: { width: number; height: number }, roi: Rect): { dark: number[]; ffmpegFrames: number; readFrames: number } {
+  // PO D11／PIT-011：取樣前清空專用影格目錄，確認 PNG 數為 0，只讀本次 ffmpeg 產生的影格（清空或建立失敗即 FAIL）。
+  try {
+    rmSync(framesDir, { recursive: true, force: true });
+    mkdirSync(framesDir, { recursive: true });
+  } catch (e) {
+    throw new Error('清空／建立影格目錄失敗：' + String((e as Error).message));
+  }
+  const leftover = readdirSync(framesDir).filter((n) => n.toLowerCase().endsWith('.png')).length;
+  if (leftover !== 0) throw new Error(`清空影格目錄後仍有 ${leftover} 個 PNG，無法確保只讀本次影格`);
   const ff = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', videoPath, '-vf', `fps=${BLINK_FPS},scale=${ref.width}:${ref.height},crop=${roi.w}:${roi.h}:${roi.x}:${roi.y}`, join(framesDir, 'f%03d.png')], { encoding: 'utf8' });
   if (ff.status !== 0) throw new Error('ffmpeg 擷取影格失敗：' + String(ff.stderr).slice(0, 300));
   const files = readdirSync(framesDir).filter((n) => n.endsWith('.png')).sort();
-  return files.map((n) => {
+  const ffmpegFrames = files.length; // 目錄剛清空，PNG 數即本次 ffmpeg 產生數
+  const dark = files.map((n) => {
     const A = readPng(join(framesDir, n));
     return darkCount(join(framesDir, n), { x: 0, y: 0, w: A.width, h: A.height });
   });
+  if (dark.length !== ffmpegFrames || ffmpegFrames === 0) throw new Error(`影格數不一致或為 0：ffmpeg 產生 ${ffmpegFrames}、實際讀取 ${dark.length}`);
+  return { dark, ffmpegFrames, readFrames: dark.length };
 }
 
 const changedThreshold =(noise: number) => Math.max(0.0005, noise * 2);
@@ -423,7 +434,8 @@ async function c1Inner(): Promise<void> {
     const imgRef = readPng(abs(noise.shots[0]!));
     const framesDir = join(OUT, dir, 'blink-frames');
     // 影片先縮放成與截圖相同尺寸，再依同一 ROI 裁切（ROI 仍由 artboard 座標換算）
-    const frameDark = sampleVideoDark(join(OUT, dir, 'blink-record.mp4'), framesDir, imgRef, head);
+    const blinkSample = sampleVideoDark(join(OUT, dir, 'blink-record.mp4'), framesDir, imgRef, head);
+    const frameDark = blinkSample.dark;
     const frameFiles = frameDark.map((_, i) => i);
     const skip = Math.round(BLINK_FPS * 0.7); // 略過錄影起始的不穩定格
     const idleN = Math.round(BLINK_FPS * (BLINK_IDLE_SEC - 0.5)) - skip; // 觸發前 idle 格
@@ -455,6 +467,8 @@ async function c1Inner(): Promise<void> {
       screenshots: [base],
       video: `${dir}/blink-record.mp4`,
       frames: frameFiles.length,
+      ffmpegFrames: blinkSample.ffmpegFrames,
+      readFrames: blinkSample.readFrames,
     };
     const raw = w.raw.slice(rawFrom);
     pidAfter = pidOf();
@@ -746,7 +760,8 @@ async function c6Inner(): Promise<void> {
     });
     await sleep(1500);
     adb(['pull', tapVid, join(OUT, dir, 'tap-record.mp4')], { timeoutMs: 120_000 });
-    const tapDarkAll = sampleVideoDark(join(OUT, dir, 'tap-record.mp4'), join(OUT, dir, 'tap-frames'), baseImg, eyeRoi);
+    const tapSample = sampleVideoDark(join(OUT, dir, 'tap-record.mp4'), join(OUT, dir, 'tap-frames'), baseImg, eyeRoi);
+    const tapDarkAll = tapSample.dark;
     const tSkip = Math.round(BLINK_FPS * 0.7);
     const tIdleN = Math.round(BLINK_FPS * (BLINK_IDLE_SEC - 0.5)) - tSkip;
     const idleDark = tapDarkAll.slice(tSkip, tSkip + tIdleN); // idle 與點擊取自同一支錄影
@@ -768,6 +783,8 @@ async function c6Inner(): Promise<void> {
       screenChanged: tapDrop > eyeThr,
       video: `${dir}/tap-record.mp4`,
       frames: tapDarkAll.length,
+      ffmpegFrames: tapSample.ffmpegFrames,
+      readFrames: tapSample.readFrames,
     };
 
     // 螢幕錄影（背景，拖曳段；與點擊錄影依序、不重疊）

@@ -419,6 +419,8 @@ px.w = roi.w * scale               px.h = roi.h * scale
 
 **眨眼取樣方式（取樣覆蓋調整，判準與門檻公式不變）：** `adb screencap` 單張約 1 秒，而眨眼僅數百毫秒；改版前以逐張連拍抓眨眼，在直向實測有偶發漏拍（見下）。C1 現改為 `screenrecord` 錄影 14 秒（前 3 秒靜止取 idle），送出 `blinkTrigger` 後以 `ffmpeg` 每秒 15 格、僅裁切雙眼區逐格計深色像素（亮度 < 60）；門檻仍為 `max(1, 2 × idle 範圍)`，判定仍為觸發後任一格相對 idle 最小值的減少量 > 門檻。需要電腦端有 `ffmpeg`（本次未安裝任何套件，使用機器既有版本）。C6 水平拖曳改為拖曳 4.5 秒並多取 1 張中段截圖，只增加取樣覆蓋。**C6 點擊眨眼（PO D10，R9）**同樣改為 `screenrecord`＋`ffmpeg` 逐格取樣，與 C1 共用同一個取樣函式（`sampleVideoDark`）：錄影 50 秒（前 3 秒靜止取 idle，之後由裝置端迴圈連續 60 次 tap，每次間隔約 150 ms，皆觸發 `blinkTrigger`），ffmpeg 每秒 15 格、縮放為截圖尺寸後僅裁切雙眼區（artboard 座標依 `STAGE_RECT` 換算，不寫死像素）；idle 與點擊影格取自同一支錄影，不混用截圖 PNG。判定區、深色像素判準、門檻 `max(1, 2 × idle 範圍)` 與判定式皆不變，未放寬、未改多數決。錄影順序：先錄點擊段（`tap-record.mp4`）並結束，再開始 C6 全程錄影（`c6-screenrecord.mp4`，涵蓋拖曳與超界寫入），兩支錄影不同時進行。
 
+**影格目錄處理（PO D11，R10）：** `sampleVideoDark` 每次取樣前先刪除並重建專用影格目錄（`blink-frames`、`tap-frames`），確認目錄內 PNG 數為 0，之後才執行 `ffmpeg`，只讀本次產生的影格；刪除、建立失敗或清空後仍有 PNG 即判 `FAIL`（錯誤寫入 `result.json`）。`result.json` 的 C1 `blinkTrigger` 與 C6 `tap` 各記錄 `ffmpegFrames`（ffmpeg 產生的影格數，即清空後目錄內 PNG 數）與 `readFrames`（實際讀取數），兩者不一致或為 0 即判 `FAIL`。重用同一個 `--out` 目錄重跑時，舊影格（含手放的哨兵檔）會被清除。判定區、判準與門檻皆不變。
+
 **直向實測（S21，2026-12-09，開發自測，不等於獨立 QA 驗收）：**
 
 | 項目 | 結果 |
