@@ -417,7 +417,7 @@ px.w = roi.w * scale               px.h = roi.h * scale
 
 **fail-fast 條件：** ① 截圖不是直向（高 > 寬）；② `STAGE_RECT` 或任何 ROI 超出截圖範圍；③ ROI 換算後面積為 0；④ 暫鎖直向後讀回 `accelerometer_rotation`、`user_rotation` 任一不是 `0`（鎖定讀回失敗，PO D9-1；先還原再中止，不繼續驗收）；⑤ 旋轉設定還原後讀回與原值不符。`result.json` 的 `rotation` 欄位記錄原值、鎖定後讀回值、還原後讀回值與是否相符。任一成立該項直接 FAIL 並於 `result.json` 的 `failFast` 與 `verdict` 寫明原因，不再以其他數值補判。
 
-**眨眼取樣方式（取樣覆蓋調整，判準與門檻公式不變）：** `adb screencap` 單張約 1 秒，而眨眼僅數百毫秒；改版前以逐張連拍抓眨眼，在直向實測有偶發漏拍（見下）。C1 現改為 `screenrecord` 錄影 14 秒（前 3 秒靜止取 idle），送出 `blinkTrigger` 後以 `ffmpeg` 每秒 15 格、僅裁切雙眼區逐格計深色像素（亮度 < 60）；門檻仍為 `max(1, 2 × idle 範圍)`，判定仍為觸發後任一格相對 idle 最小值的減少量 > 門檻。需要電腦端有 `ffmpeg`（本次未安裝任何套件，使用機器既有版本）。C6 水平拖曳改為拖曳 4.5 秒並多取 1 張中段截圖，C6 點擊迴圈改為 60 次，同樣只增加取樣覆蓋。
+**眨眼取樣方式（取樣覆蓋調整，判準與門檻公式不變）：** `adb screencap` 單張約 1 秒，而眨眼僅數百毫秒；改版前以逐張連拍抓眨眼，在直向實測有偶發漏拍（見下）。C1 現改為 `screenrecord` 錄影 14 秒（前 3 秒靜止取 idle），送出 `blinkTrigger` 後以 `ffmpeg` 每秒 15 格、僅裁切雙眼區逐格計深色像素（亮度 < 60）；門檻仍為 `max(1, 2 × idle 範圍)`，判定仍為觸發後任一格相對 idle 最小值的減少量 > 門檻。需要電腦端有 `ffmpeg`（本次未安裝任何套件，使用機器既有版本）。C6 水平拖曳改為拖曳 4.5 秒並多取 1 張中段截圖，只增加取樣覆蓋。**C6 點擊眨眼（PO D10，R9）**同樣改為 `screenrecord`＋`ffmpeg` 逐格取樣，與 C1 共用同一個取樣函式（`sampleVideoDark`）：錄影 50 秒（前 3 秒靜止取 idle，之後由裝置端迴圈連續 60 次 tap，每次間隔約 150 ms，皆觸發 `blinkTrigger`），ffmpeg 每秒 15 格、縮放為截圖尺寸後僅裁切雙眼區（artboard 座標依 `STAGE_RECT` 換算，不寫死像素）；idle 與點擊影格取自同一支錄影，不混用截圖 PNG。判定區、深色像素判準、門檻 `max(1, 2 × idle 範圍)` 與判定式皆不變，未放寬、未改多數決。錄影順序：先錄點擊段（`tap-record.mp4`）並結束，再開始 C6 全程錄影（`c6-screenrecord.mp4`，涵蓋拖曳與超界寫入），兩支錄影不同時進行。
 
 **直向實測（S21，2026-12-09，開發自測，不等於獨立 QA 驗收）：**
 
@@ -425,6 +425,8 @@ px.w = roi.w * scale               px.h = roi.h * scale
 | --- | --- |
 | C1 第 1／2 次 | PASS／PASS：idle 範圍 485／461 px、門檻 970／922 px、`dropMax` 4644／4572 px；`pidSame: true` |
 | C6 第 1／2 次 | PASS／PASS：點擊 `dropMax` 2282／2386 px（門檻 772／756 px）；水平拖曳 4/4 通過（眼區重心位移 22.4～66.3 px，門檻 10.5／11.3 px）；垂直拖曳不計入（D3） |
+| C6 R9（錄影逐格取樣）第 1～5 次 | 5/5 PASS：點擊 idle 範圍 460／465／458／477／484 px、門檻 920／930／916／954／968 px、`dropMax` 4584／4583／4652／4637／4655 px；水平拖曳 4/4；`pidSame: true`；直向 1080×2400；鎖定讀回 `accelerometer_rotation`＝0、`user_rotation`＝0 |
+| C1 R9 重跑第 1／2 次 | PASS／PASS：idle 範圍 470／459 px、門檻 940／918 px、`dropMax` 4430／4534 px；`pidSame: true` |
 | C4 | PASS：18/18 讀回、顯著動作 index 2/3/4 共 9/9 視覺通過；`burstThresholdPct` 9.287 |
 | slots17 | PASS：4 組外觀皆 17/17 registered；可見換圖差異 12.8–25.2%、外觀間差異 23.6–24.4% |
 

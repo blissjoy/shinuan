@@ -311,14 +311,27 @@ async function noiseFloor(dir: string): Promise<{ maxFrac: number; shots: string
 }
 
 /** C1 blinkTrigger 連拍張數（門檻不變，只調整取樣覆蓋）。 */
-/** C6 點擊連拍張數：單張 screencap 約 1 秒，點擊迴圈 60 次（約 20～30 秒）須涵蓋整段連拍；門檻不變。 */
-const TAP_BURST_N = 20;
 /** C1 眨眼改螢幕錄影取樣：錄影秒數、觸發前靜止秒數、取樣 fps。 */
 const BLINK_REC_SEC = 14;
 const BLINK_IDLE_SEC = 3;
 const BLINK_FPS = 15;
 /** 連續觸發次數：單張 screencap 約 1 秒，須讓觸發期間（count×150ms）涵蓋整段連拍（D8 實測：count=24 只涵蓋前 4 張，眨眼常漏拍）。 */
 const BLINK_TRIGGER_COUNT = 40;
+
+/** C6 點擊錄影：idle 靜止秒數沿用 BLINK_IDLE_SEC；錄影總秒數（idle＋60 次點擊約 20～35 秒，上限 180 秒）。 */
+const TAP_REC_SEC = 50;
+
+/** 螢幕錄影逐格取樣（C1、C6 共用）：影片縮放為與截圖相同尺寸，再依 ROI 裁切，逐格計深色像素數。 */
+function sampleVideoDark(videoPath: string, framesDir: string, ref: { width: number; height: number }, roi: Rect): number[] {
+  mkdirSync(framesDir, { recursive: true });
+  const ff = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', videoPath, '-vf', `fps=${BLINK_FPS},scale=${ref.width}:${ref.height},crop=${roi.w}:${roi.h}:${roi.x}:${roi.y}`, join(framesDir, 'f%03d.png')], { encoding: 'utf8' });
+  if (ff.status !== 0) throw new Error('ffmpeg 擷取影格失敗：' + String(ff.stderr).slice(0, 300));
+  const files = readdirSync(framesDir).filter((n) => n.endsWith('.png')).sort();
+  return files.map((n) => {
+    const A = readPng(join(framesDir, n));
+    return darkCount(join(framesDir, n), { x: 0, y: 0, w: A.width, h: A.height });
+  });
+}
 
 const changedThreshold =(noise: number) => Math.max(0.0005, noise * 2);
 
@@ -409,16 +422,9 @@ async function c1Inner(): Promise<void> {
     adb(['pull', devVid, join(OUT, dir, 'blink-record.mp4')], { timeoutMs: 120_000 });
     const imgRef = readPng(abs(noise.shots[0]!));
     const framesDir = join(OUT, dir, 'blink-frames');
-    mkdirSync(framesDir, { recursive: true });
     // 影片先縮放成與截圖相同尺寸，再依同一 ROI 裁切（ROI 仍由 artboard 座標換算）
-    const ff = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', join(OUT, dir, 'blink-record.mp4'), '-vf', `fps=${BLINK_FPS},scale=${imgRef.width}:${imgRef.height},crop=${head.w}:${head.h}:${head.x}:${head.y}`, join(framesDir, 'f%03d.png')], { encoding: 'utf8' });
-    if (ff.status !== 0) throw new Error('ffmpeg 擷取影格失敗：' + String(ff.stderr).slice(0, 300));
-    const frameFiles = readdirSync(framesDir).filter((n) => n.endsWith('.png')).sort();
-    const full = (p: string): Rect => {
-      const A = readPng(p);
-      return { x: 0, y: 0, w: A.width, h: A.height };
-    };
-    const frameDark = frameFiles.map((n) => darkCount(join(framesDir, n), full(join(framesDir, n))));
+    const frameDark = sampleVideoDark(join(OUT, dir, 'blink-record.mp4'), framesDir, imgRef, head);
+    const frameFiles = frameDark.map((_, i) => i);
     const skip = Math.round(BLINK_FPS * 0.7); // 略過錄影起始的不穩定格
     const idleN = Math.round(BLINK_FPS * (BLINK_IDLE_SEC - 0.5)) - skip; // 觸發前 idle 格
     const idleDark = frameDark.slice(skip, skip + idleN);
@@ -710,47 +716,63 @@ async function c6Inner(): Promise<void> {
       idleShots.push(shot(dir, `tap-idle-${i}.png`));
       await sleep(250);
     }
-    const idleDark = idleShots.map((s) => darkCount(abs(s), eyeRoi));
-    const idleMin = Math.min(...idleDark);
-    const eyeThr = Math.max(1, (Math.max(...idleDark) - idleMin) * 2);
     const idleCx = idleShots.map((s) => darkCentroidX(abs(s), eyeRoi));
     const idleCxMean = idleCx.reduce((a, b) => a + b, 0) / idleCx.length;
     const cxThr = Math.max(1, (Math.max(...idleCx) - Math.min(...idleCx)) * 2);
 
-    // 螢幕錄影（背景）
-    const devVideo = '/sdcard/shinuan_c6.mp4';
-    const rec = spawn(adbPath(), ['-s', serial(), 'shell', `screenrecord --time-limit 170 ${devVideo}`], { stdio: 'ignore' });
-
-    // 1) 點擊（舞台中心）：預期觸發 blinkTrigger
+    // 1) 點擊（舞台中心）：預期觸發 blinkTrigger。PO D10：改與 C1 相同的 screenrecord＋ffmpeg 逐格取樣。
+    // 錄影順序：先錄「idle 靜止段＋整段點擊」並結束，再開始 c6 全程錄影（拖曳段），兩支不同時進行。
+    const tapVid = '/sdcard/shinuan_c6_tap.mp4';
+    adb(['shell', `rm -f ${tapVid}`], { allowFail: true });
+    const tapRec = spawn(adbPath(), ['-s', serial(), 'shell', `screenrecord --time-limit ${TAP_REC_SEC} ${tapVid}`], { stdio: 'ignore' });
+    await sleep(BLINK_IDLE_SEC * 1000);
     let from = w.mark();
-    // 加密 burst：連續 8 次點擊（間隔約 150ms，由裝置端 shell 迴圈送出，每次點擊皆走 tap → blinkTrigger）同時連拍；adb screencap 單張約數百 ms，單次點擊的眨眼太短易漏拍
+    // 連續 60 次點擊（間隔約 150ms，由裝置端 shell 迴圈送出，每次點擊皆走 tap → blinkTrigger）
     const tx = Math.round(cx);
     const ty = Math.round(cy);
     const tapper = spawn(adbPath(), ['-s', serial(), 'shell', `i=0; while [ $i -lt 60 ]; do input tap ${tx} ${ty}; sleep 0.15; i=$((i+1)); done`], { stdio: 'ignore' });
-    const tapBurst: string[] = [];
-    for (let i = 0; i < TAP_BURST_N; i++) tapBurst.push(shot(dir, `tap-burst-${i}.png`));
     await new Promise<void>((r) => {
       tapper.on('close', () => r());
       setTimeout(r, 60_000);
     });
     await sleep(500);
     const tapEv = touchWrites(w, from);
-    const tapDiffs = tapBurst.map((b) => diffFrac(abs(base), abs(b)));
-    const tapDark = tapBurst.map((b) => darkCount(abs(b), eyeRoi));
+    await new Promise<void>((r) => {
+      const t = setTimeout(r, TAP_REC_SEC * 1000 + 15_000);
+      tapRec.on('close', () => {
+        clearTimeout(t);
+        r();
+      });
+    });
+    await sleep(1500);
+    adb(['pull', tapVid, join(OUT, dir, 'tap-record.mp4')], { timeoutMs: 120_000 });
+    const tapDarkAll = sampleVideoDark(join(OUT, dir, 'tap-record.mp4'), join(OUT, dir, 'tap-frames'), baseImg, eyeRoi);
+    const tSkip = Math.round(BLINK_FPS * 0.7);
+    const tIdleN = Math.round(BLINK_FPS * (BLINK_IDLE_SEC - 0.5)) - tSkip;
+    const idleDark = tapDarkAll.slice(tSkip, tSkip + tIdleN); // idle 與點擊取自同一支錄影
+    const tapDark = tapDarkAll.slice(Math.round(BLINK_FPS * (BLINK_IDLE_SEC + 0.3)));
+    const idleMin = Math.min(...idleDark);
+    const eyeThr = Math.max(1, (Math.max(...idleDark) - idleMin) * 2);
     const tapDrop = idleMin - Math.min(...tapDark);
     const tap = {
       events: tapEv,
       blinkTriggered: flatWrites(tapEv).some((x) => x.name === 'blinkTrigger' && x.ok),
-      burstMaxDiffPct: pct(Math.max(...tapDiffs)),
-      method: 'D3／D8：雙眼區 ROI（artboard 座標 x305,y321,w414,h158 依 STAGE_RECT 換算，實際像素見 eyeRoi）深色像素數；門檻＝max(1,2×idle 範圍)；判定＝burst 相對 idle 最小值最大減少量>門檻',
+      method: `D3／D8／D10：screenrecord 錄影（${TAP_REC_SEC} 秒；前 ${BLINK_IDLE_SEC} 秒靜止後連續 60 次點擊）＋ffmpeg ${BLINK_FPS}fps 逐格取樣（與 C1 共用 sampleVideoDark）；雙眼區 ROI（artboard 座標 x305,y321,w414,h158 依 STAGE_RECT 換算，實際像素見 eyeRoi）深色像素數；idle 與點擊取自同一支錄影；門檻＝max(1,2×idle 範圍)；判定＝點擊後任一格相對 idle 最小值最大減少量>門檻`,
       eyeRoi,
+      recordSec: TAP_REC_SEC,
+      idleRangePx: Math.max(...idleDark) - idleMin,
       idleDarkCounts: idleDark,
       burstDarkCounts: tapDark,
       thresholdPx: eyeThr,
       dropMaxPx: tapDrop,
       screenChanged: tapDrop > eyeThr,
-      screenshots: tapBurst,
+      video: `${dir}/tap-record.mp4`,
+      frames: tapDarkAll.length,
     };
+
+    // 螢幕錄影（背景，拖曳段；與點擊錄影依序、不重疊）
+    const devVideo = '/sdcard/shinuan_c6.mp4';
+    const rec = spawn(adbPath(), ['-s', serial(), 'shell', `screenrecord --time-limit 170 ${devVideo}`], { stdio: 'ignore' });
 
     // 2) 拖曳：每段在拖曳進行中連拍，結束後再拍一張
     const drags: Array<Record<string, unknown>> = [];
@@ -858,7 +880,7 @@ async function c6Inner(): Promise<void> {
     };
     writeJson(join(OUT, dir, 'result.json'), result);
     writeFileSync(join(OUT, dir, 'logcat-full.txt'), raw.join('\n'));
-    console.log(JSON.stringify({ verdict: result.verdict, tap: [tap.blinkTriggered, tap.burstMaxDiffPct, tap.screenChanged], drags: drags.map((d) => [d.name, d.writes, d.readBackAllOk, d.maxAbsRequested, d.maxAbsApplied, d.clampHits, d.midDiffPct, d.screenChanged]), direct: direct.map((r) => [r.name, r.requested, r.applied, r.readBack, r.rule]), video, logcat: health }, null, 1));
+    console.log(JSON.stringify({ verdict: result.verdict, tap: [tap.blinkTriggered, tap.idleRangePx, tap.dropMaxPx, tap.thresholdPx, tap.screenChanged], drags: drags.map((d) => [d.name, d.writes, d.readBackAllOk, d.maxAbsRequested, d.maxAbsApplied, d.clampHits, d.midDiffPct, d.screenChanged]), direct: direct.map((r) => [r.name, r.requested, r.applied, r.readBack, r.rule]), video, logcat: health }, null, 1));
   } finally {
     w.stop();
   }
