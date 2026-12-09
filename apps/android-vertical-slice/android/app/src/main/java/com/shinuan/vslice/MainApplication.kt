@@ -14,8 +14,8 @@ class MainApplication : Application(), ReactApplication {
       context = applicationContext,
       packageList =
         PackageList(this).packages.apply {
-          // Packages that cannot be autolinked yet can be added manually here, for example:
-          // add(MyReactNativePackage())
+          // 槽位 PNG 暫存檔（Rive 新 Runtime 只認 file:// sourceUrl，見 SlotFilesModule.kt）
+          add(SlotFilesPackage())
         },
     )
   }

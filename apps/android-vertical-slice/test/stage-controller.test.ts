@@ -32,6 +32,8 @@ interface Rig {
   liveAtFromBytes: number[];
   receivedKeys: string[][];
   receivedBufferLens: number[];
+  loadKeys: string[];
+  receivedAssets: Record<string, FakeImg>[];
   opts: {
     failImageAt: number | null;
     failFromBytes: boolean;
@@ -47,6 +49,8 @@ function makeRig(): Rig {
     liveAtFromBytes: [],
     receivedKeys: [],
     receivedBufferLens: [],
+    loadKeys: [],
+    receivedAssets: [],
     opts: {
       failImageAt: null,
       failFromBytes: false,
@@ -56,7 +60,8 @@ function makeRig(): Rig {
     factory: undefined as never,
   };
   rig.factory = {
-    async loadImage(bytes) {
+    async loadImage(bytes, uniqueName) {
+      rig.loadKeys.push(uniqueName);
       if (rig.opts.failImageAt === rig.images.length) throw new Error('decode boom');
       rig.receivedBufferLens.push(bytes.byteLength);
       const img: FakeImg = { id: rig.images.length, disposed: false, dispose() { this.disposed = true; } };
@@ -66,6 +71,7 @@ function makeRig(): Rig {
     async fromBytes(_bytes, assets) {
       rig.liveAtFromBytes.push(liveStageCount());
       rig.receivedKeys.push(Object.keys(assets));
+      rig.receivedAssets.push(assets);
       if (rig.opts.failFromBytes) throw new Error('riv boom');
       const store: { core: number; sleep: boolean } = { core: 0, sleep: false };
       const state = { disposed: false };
@@ -126,6 +132,9 @@ describe('mountStage', () => {
     expect(rig.images).toHaveLength(17);
     expect(rig.receivedKeys[0]).toEqual(SLOT_NAMES.map((s) => slotUniqueName(s)));
     expect(rig.receivedBufferLens.every((n) => n === 3)).toBe(true);
+    // R7：loadImage 收到該槽 uniqueName，fromBytes 收到工廠回傳的資產物件本身（不再包成 { image }）
+    expect(rig.loadKeys).toEqual(SLOT_NAMES.map((s) => slotUniqueName(s)));
+    expect(SLOT_NAMES.map((s) => rig.receivedAssets[0]?.[slotUniqueName(s)])).toEqual(rig.images);
     expect(STAGE_STATS).toEqual({ created: 1, disposed: 0, failed: 0 });
     expect(liveStageCount()).toBe(1);
     expect(await h.readState()).toEqual({ coreAnimIndex: 0, isSleeping: false });

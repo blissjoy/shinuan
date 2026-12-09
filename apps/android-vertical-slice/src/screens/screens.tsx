@@ -72,8 +72,10 @@ export function ConfirmPairingScreen(props: { preview: PairingPreviewView; onBir
           {parentName(props.preview.fatherParentId)} × {parentName(props.preview.motherParentId)}
         </Text>
         <View style={s.bar} testID="probability-bar">
-          {segs.map((g) => (
-            <View key={g.key} style={{ flex: Math.max(g.pct, 1), backgroundColor: bg[g.colorRole], justifyContent: 'center', alignItems: 'center' }}>
+          {segs
+            .filter((g) => g.pct > 0)
+            .map((g) => (
+            <View key={g.key} style={{ flex: g.pct, backgroundColor: bg[g.colorRole], justifyContent: 'center', alignItems: 'center' }}>
               <Text style={s.barText}>{g.pct}%</Text>
             </View>
           ))}

@@ -2,8 +2,8 @@
  * Rive 舞台控制器（純 TypeScript，不 import react-native／@rive-app/react-native；Rive 工廠由呼叫端注入）。
  *
  * 流程（mountStage）：
- * 1. 17 槽各以 `loadImage(獨立 ArrayBuffer)` 建立 RiveImage；
- * 2. `fromBytes(rivBytes, {[slotUniqueName(slot)]: {image}})` 建立 RiveFile；
+ * 1. 17 槽各以 `loadImage(獨立 ArrayBuffer, slotUniqueName(slot))` 建立槽位資產（形式由注入的工廠決定）；
+ * 2. `fromBytes(rivBytes, {[slotUniqueName(slot)]: 槽位資產})` 建立 RiveFile（referencedAssets 項目格式由工廠轉換）；
  * 3. `defaultArtboardViewModelAsync` → `createDefaultInstanceAsync`，並核對 ViewModel 屬性符合 VM_PROPERTIES（R-3 契約）。
  * 全站最多 1 個實例：mount 新的之前必須先 dispose 舊的（mount 以佇列序列化）；失敗時釋放已建立資源並拋 StageError(phase)。
  * 本檔不呼叫任何螢幕方向 API。
@@ -56,8 +56,10 @@ export interface StageFile<I extends StageInstance> {
   dispose(): void;
 }
 export interface StageFactory<Img extends StageDisposable, F extends StageFile<I>, I extends StageInstance> {
-  loadImage(bytes: ArrayBuffer): Promise<Img>;
-  fromBytes(bytes: ArrayBuffer, referencedAssets: Record<string, { image: Img }>): Promise<F>;
+  /** 建立單一槽位資產；uniqueName 為該槽在 .riv 中的 referenced asset 鍵值。 */
+  loadImage(bytes: ArrayBuffer, uniqueName: string): Promise<Img>;
+  /** referencedAssets 以 uniqueName 為鍵；工廠負責轉成 Runtime 實際解析的項目格式。 */
+  fromBytes(bytes: ArrayBuffer, referencedAssets: Record<string, Img>): Promise<F>;
 }
 
 export interface StageState {
@@ -163,14 +165,15 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
     // 1) 槽位注入：17 槽齊全且唯一
     const bySlot = new Map<string, EncodedSlot>();
     for (const s of input.slots) bySlot.set(s.slot, s);
-    const referenced: Record<string, { image: Img }> = {};
+    const referenced: Record<string, Img> = {};
     for (const slot of SLOT_NAMES) {
       const enc = bySlot.get(slot);
       if (!enc) throw new StageError('slot-injection', `缺少槽位 ${slot}`);
       try {
-        const img = await factory.loadImage(independentBuffer(enc.pngBytes));
+        const key = slotUniqueName(slot);
+        const img = await factory.loadImage(independentBuffer(enc.pngBytes), key);
         images.push(img);
-        referenced[slotUniqueName(slot)] = { image: img };
+        referenced[key] = img;
       } catch (e) {
         throw new StageError('slot-injection', `槽位 ${slot} 載入失敗：${errMsg(e)}`, e);
       }
