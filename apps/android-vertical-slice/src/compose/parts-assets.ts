@@ -1,0 +1,90 @@
+/**
+ * React Native 專屬：以 Metro 靜態 `require` 列出合成母片（`assets/cats/exotic_flat_face/*.png`，唯讀不複製），
+ * 並以 `Image.resolveAssetSource` + `fetch` 取得位元組。Metro 要求 `require` 為字面常數，故以對照表列出。
+ * 排除 `ANCHOR_01_master_grayscale_cat.png`（非合成器圖層，避免多打包大圖）與 `manifest.json`。
+ *
+ * 注意：需 `metro.config.js` 加入 assets 之 watchFolders 與 `assetExts`（子任務 C）。
+ * 風險：release 包的資產 URI 可能為 drawable 資源名而非 http／file URI，`fetch` 不一定可讀（待實機驗證）。
+ *
+ * 本檔 import react-native，不可在 Node 單元測試載入；其餘合成程式碼不依賴本檔。
+ */
+import { Image } from 'react-native';
+import { configureComposeEnv } from './compose-service';
+
+const DIR = '../../../../assets/cats/exotic_flat_face/';
+
+/** 檔名（含 `.png`）→ Metro 資產編號。 */
+export const PART_ASSETS: Readonly<Record<string, number>> = Object.freeze({
+  'head__flat_face__linework.png': require('../../../../assets/cats/exotic_flat_face/head__flat_face__linework.png'),
+  'head__flat_face__mask_colorpoint.png': require('../../../../assets/cats/exotic_flat_face/head__flat_face__mask_colorpoint.png'),
+  'head__flat_face__mask_tabby_mackerel.png': require('../../../../assets/cats/exotic_flat_face/head__flat_face__mask_tabby_mackerel.png'),
+  'head__flat_face__mask_bicolor_tuxedo.png': require('../../../../assets/cats/exotic_flat_face/head__flat_face__mask_bicolor_tuxedo.png'),
+  'head__flat_face__mask_calico_patch_a.png': require('../../../../assets/cats/exotic_flat_face/head__flat_face__mask_calico_patch_a.png'),
+  'head__flat_face__mask_calico_patch_b.png': require('../../../../assets/cats/exotic_flat_face/head__flat_face__mask_calico_patch_b.png'),
+  'head__flat_face__mask_starry_rare.png': require('../../../../assets/cats/exotic_flat_face/head__flat_face__mask_starry_rare.png'),
+  'head__flat_face__fur_base.png': require('../../../../assets/cats/exotic_flat_face/head__flat_face__fur_base.png'),
+  'eye_socket_L__big_round__linework.png': require('../../../../assets/cats/exotic_flat_face/eye_socket_L__big_round__linework.png'),
+  'eye_socket_R__big_round__linework.png': require('../../../../assets/cats/exotic_flat_face/eye_socket_R__big_round__linework.png'),
+  'eye_iris__standard__base.png': require('../../../../assets/cats/exotic_flat_face/eye_iris__standard__base.png'),
+  'eye_iris__standard__pupil_highlight.png': require('../../../../assets/cats/exotic_flat_face/eye_iris__standard__pupil_highlight.png'),
+  'nose__standard__base.png': require('../../../../assets/cats/exotic_flat_face/nose__standard__base.png'),
+  'nose__standard__linework.png': require('../../../../assets/cats/exotic_flat_face/nose__standard__linework.png'),
+  'mouth_expr__smile__linework.png': require('../../../../assets/cats/exotic_flat_face/mouth_expr__smile__linework.png'),
+  'mouth_expr__blep_tongue__linework.png': require('../../../../assets/cats/exotic_flat_face/mouth_expr__blep_tongue__linework.png'),
+  'mouth_expr__eat_open__linework.png': require('../../../../assets/cats/exotic_flat_face/mouth_expr__eat_open__linework.png'),
+  'mouth_expr__grumpy_frown__linework.png': require('../../../../assets/cats/exotic_flat_face/mouth_expr__grumpy_frown__linework.png'),
+  'whiskers__standard__linework.png': require('../../../../assets/cats/exotic_flat_face/whiskers__standard__linework.png'),
+  'paw_pad__standard__base.png': require('../../../../assets/cats/exotic_flat_face/paw_pad__standard__base.png'),
+  'paw_pad__standard__mottle_mask.png': require('../../../../assets/cats/exotic_flat_face/paw_pad__standard__mottle_mask.png'),
+  'ear_L__small_round__linework.png': require('../../../../assets/cats/exotic_flat_face/ear_L__small_round__linework.png'),
+  'ear_R__small_round__linework.png': require('../../../../assets/cats/exotic_flat_face/ear_R__small_round__linework.png'),
+  'ear_L__small_round__fur_base.png': require('../../../../assets/cats/exotic_flat_face/ear_L__small_round__fur_base.png'),
+  'ear_R__small_round__fur_base.png': require('../../../../assets/cats/exotic_flat_face/ear_R__small_round__fur_base.png'),
+  'eyelid_expr__neutral__linework.png': require('../../../../assets/cats/exotic_flat_face/eyelid_expr__neutral__linework.png'),
+  'eyelid_expr__happy_squint__linework.png': require('../../../../assets/cats/exotic_flat_face/eyelid_expr__happy_squint__linework.png'),
+  'eyelid_expr__sleep_closed__linework.png': require('../../../../assets/cats/exotic_flat_face/eyelid_expr__sleep_closed__linework.png'),
+  'eyelid_expr__angry_brow__linework.png': require('../../../../assets/cats/exotic_flat_face/eyelid_expr__angry_brow__linework.png'),
+  'eyelid_expr__sad_droopy__linework.png': require('../../../../assets/cats/exotic_flat_face/eyelid_expr__sad_droopy__linework.png'),
+  'body_torso__chubby__linework.png': require('../../../../assets/cats/exotic_flat_face/body_torso__chubby__linework.png'),
+  'body_torso__chubby__fur_base.png': require('../../../../assets/cats/exotic_flat_face/body_torso__chubby__fur_base.png'),
+  'body_torso__chubby__mask_tabby_mackerel.png': require('../../../../assets/cats/exotic_flat_face/body_torso__chubby__mask_tabby_mackerel.png'),
+  'body_torso__chubby__mask_bicolor_tuxedo.png': require('../../../../assets/cats/exotic_flat_face/body_torso__chubby__mask_bicolor_tuxedo.png'),
+  'body_torso__chubby__mask_calico_patch_a.png': require('../../../../assets/cats/exotic_flat_face/body_torso__chubby__mask_calico_patch_a.png'),
+  'body_torso__chubby__mask_calico_patch_b.png': require('../../../../assets/cats/exotic_flat_face/body_torso__chubby__mask_calico_patch_b.png'),
+  'body_torso__chubby__mask_starry_rare.png': require('../../../../assets/cats/exotic_flat_face/body_torso__chubby__mask_starry_rare.png'),
+  'arm_L__standard__linework.png': require('../../../../assets/cats/exotic_flat_face/arm_L__standard__linework.png'),
+  'arm_R__standard__linework.png': require('../../../../assets/cats/exotic_flat_face/arm_R__standard__linework.png'),
+  'arm_L__standard__fur_base.png': require('../../../../assets/cats/exotic_flat_face/arm_L__standard__fur_base.png'),
+  'arm_R__standard__fur_base.png': require('../../../../assets/cats/exotic_flat_face/arm_R__standard__fur_base.png'),
+  'tail__short_bobtail__linework.png': require('../../../../assets/cats/exotic_flat_face/tail__short_bobtail__linework.png'),
+  'tail__short_bobtail__fur_base.png': require('../../../../assets/cats/exotic_flat_face/tail__short_bobtail__fur_base.png'),
+  'chest_ruff__fluffy__linework.png': require('../../../../assets/cats/exotic_flat_face/chest_ruff__fluffy__linework.png'),
+  'chest_ruff__fluffy__fur_base.png': require('../../../../assets/cats/exotic_flat_face/chest_ruff__fluffy__fur_base.png'),
+  'leg_L__standard__linework.png': require('../../../../assets/cats/exotic_flat_face/leg_L__standard__linework.png'),
+  'leg_L__standard__fur_base.png': require('../../../../assets/cats/exotic_flat_face/leg_L__standard__fur_base.png'),
+  'leg_R__standard__linework.png': require('../../../../assets/cats/exotic_flat_face/leg_R__standard__linework.png'),
+  'leg_R__standard__fur_base.png': require('../../../../assets/cats/exotic_flat_face/leg_R__standard__fur_base.png'),
+});
+
+/** 檔名 → Metro 解析後之 URI（debug 為 Metro http URI）。 */
+export function resolvePartUris(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [file, id] of Object.entries(PART_ASSETS)) {
+    const src = Image.resolveAssetSource(id);
+    if (!src || typeof src.uri !== 'string') throw new Error(`無法解析母片資產：${DIR}${file}`);
+    out[file] = src.uri;
+  }
+  return out;
+}
+
+/** 以 `fetch` 讀取資產位元組（RN 可讀 Metro／打包資產）。 */
+export async function rnFetchBytes(uri: string): Promise<Uint8Array> {
+  const res = await fetch(uri);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return new Uint8Array(await res.arrayBuffer());
+}
+
+/** App 啟動時呼叫一次：把 Metro 母片與 fetch 注入合成服務。 */
+export function installRnComposeEnv(): void {
+  configureComposeEnv({ files: resolvePartUris(), fetchBytes: rnFetchBytes });
+}

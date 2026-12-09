@@ -1,0 +1,254 @@
+/** 垂直切片各步驟畫面（繁體中文）。流程狀態由 App 以 @shinuan/adoption-flow 派發；本檔只負責呈現。 */
+import React from 'react';
+import { ActivityIndicator, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import type { KittenView, LitterView, ParentPairView, PairingPreviewView } from '@shinuan/adoption-flow';
+import { CatStage, type CatStageController, type StageRect, type StageSnapshot } from '../rive-stage/CatStage';
+import type { HomeState } from '../home/home-actions';
+import { buildKittenCard } from '../view-model/kitten-card';
+import { PET_NAME_MAX_LENGTH_HINT } from '../view-model/naming';
+import { buildParentList, isOfferedPair, parentName, type ParentCardModel } from '../view-model/parents';
+import { probabilitySegments } from '../view-model/flow';
+import { useCardUri, useStageSlots } from './hooks';
+import { Button, COLORS, Chip, ErrorBox, styles as ui } from './ui';
+
+export function EntryScreen({ onStart }: { onStart: () => void }): React.JSX.Element {
+  return (
+    <View style={ui.card}>
+      <Text style={ui.heading}>歡迎來到拾暖伴伴</Text>
+      <Text style={ui.body}>挑選爸爸媽媽，迎接一窩小貓，領養一隻帶回家。</Text>
+      <Button label="開始育種" onPress={onStart} testID="btn-start" style={{ marginTop: 12 }} />
+    </View>
+  );
+}
+
+function ParentCard(props: { card: ParentCardModel; selected: boolean; onPick: (id: string) => void }): React.JSX.Element {
+  const { card, selected } = props;
+  return (
+    <Pressable
+      testID={`parent-${card.parentId}`}
+      disabled={!card.selectable}
+      onPress={() => props.onPick(card.parentId)}
+      style={[ui.card, selected ? { borderWidth: 2, borderColor: COLORS.pinkStrong } : null, !card.selectable ? { backgroundColor: COLORS.disabledBg } : null]}
+    >
+      <Text style={ui.heading}>{card.name}</Text>
+      <Text style={ui.body}>{card.breedLabel}</Text>
+      <Chip label={card.roleLabel} bg={card.gender === 'male' ? COLORS.sky : COLORS.pink} />
+      {card.lockedLabel ? <Text style={ui.secondary}>🔒 {card.lockedLabel}</Text> : selected ? <Text style={ui.secondary}>✔ 已選取</Text> : null}
+    </Pressable>
+  );
+}
+
+export function SelectParentsScreen(props: {
+  pairs: readonly ParentPairView[];
+  fatherId: string | null;
+  motherId: string | null;
+  onPickFather: (id: string) => void;
+  onPickMother: (id: string) => void;
+  onNext: () => void;
+}): React.JSX.Element {
+  const list = buildParentList(props.pairs);
+  return (
+    <View>
+      <Text style={ui.heading}>選爸爸</Text>
+      {list.fathers.map((c) => (
+        <ParentCard key={c.parentId} card={c} selected={props.fatherId === c.parentId} onPick={props.onPickFather} />
+      ))}
+      <Text style={ui.heading}>選媽媽</Text>
+      {list.mothers.map((c) => (
+        <ParentCard key={c.parentId} card={c} selected={props.motherId === c.parentId} onPick={props.onPickMother} />
+      ))}
+      <Button label="下一步" testID="btn-next" disabled={!isOfferedPair(props.pairs, props.fatherId, props.motherId)} onPress={props.onNext} />
+    </View>
+  );
+}
+
+export function ConfirmPairingScreen(props: { preview: PairingPreviewView; onBirth: () => void }): React.JSX.Element {
+  const segs = probabilitySegments(props.preview);
+  const bg = { likeFather: COLORS.card, likeMother: COLORS.butter, surprise: COLORS.pink } as const;
+  return (
+    <View>
+      <View style={ui.card}>
+        <Text style={ui.body}>
+          {parentName(props.preview.fatherParentId)} × {parentName(props.preview.motherParentId)}
+        </Text>
+        <View style={s.bar} testID="probability-bar">
+          {segs.map((g) => (
+            <View key={g.key} style={{ flex: Math.max(g.pct, 1), backgroundColor: bg[g.colorRole], justifyContent: 'center', alignItems: 'center' }}>
+              <Text style={s.barText}>{g.pct}%</Text>
+            </View>
+          ))}
+        </View>
+        {segs.map((g) => (
+          <Text key={g.key} style={ui.body}>
+            {g.label}：{g.pct}%
+          </Text>
+        ))}
+      </View>
+      <Button label="生一胎" testID="btn-birth" onPress={props.onBirth} />
+    </View>
+  );
+}
+
+function KittenCard({ view, onOpen }: { view: KittenView; onOpen: (id: string) => void }): React.JSX.Element {
+  const card = buildKittenCard(view);
+  const img = useCardUri(view);
+  return (
+    <Pressable style={ui.card} onPress={() => onOpen(card.kittenId)} testID={`kitten-${card.kittenIndex}`}>
+      <View style={s.cardImage}>
+        {img.status === 'ok' ? <Image source={{ uri: img.value }} style={s.cardImg} resizeMode="contain" /> : null}
+        {img.status === 'loading' ? <ActivityIndicator /> : null}
+        {img.status === 'error' ? <ErrorBox title="卡片合成失敗" message={img.message} /> : null}
+      </View>
+      <Text style={ui.heading}>
+        #{card.kittenIndex + 1} {card.title}
+      </Text>
+      <View style={s.row}>
+        <Chip label={card.genderLabel} bg={card.genderPairId === 'chip.pink' ? COLORS.pink : COLORS.sky} />
+        {card.rareLabel ? <Chip label={card.rareLabel} /> : null}
+        {card.quirkLabel ? <Chip label={card.quirkLabel} bg={COLORS.pink} /> : null}
+        {card.summaryLabels.map((l) => (
+          <Chip key={l} label={l} />
+        ))}
+      </View>
+      {card.placeholderLabel ? <Chip label={card.placeholderLabel} /> : null}
+    </Pressable>
+  );
+}
+
+export function LitterScreen({ litter, onOpen }: { litter: LitterView; onOpen: (id: string) => void }): React.JSX.Element {
+  return (
+    <View>
+      <Text style={ui.secondary}>
+        litterSeed：{litter.litterSeed}　共 {litter.kittens.length} 隻
+      </Text>
+      {litter.kittens.map((k) => (
+        <KittenCard key={k.kitten.kittenId} view={k} onOpen={onOpen} />
+      ))}
+    </View>
+  );
+}
+
+/** 單實例 Rive 舞台區塊：換貓（kittenKey 改變）時 CatStage 先卸載舊實例；合成／載入失敗顯示階段與訊息，不留白。 */
+export function StageBox(props: {
+  view: KittenView;
+  stageRef: React.Ref<CatStageController>;
+  snapshot: StageSnapshot | null;
+  onState: (s: StageSnapshot) => void;
+  onStageRect: (r: StageRect | null) => void;
+  onPress?: () => void;
+}): React.JSX.Element {
+  const { slots, error } = useStageSlots(props.view);
+  const kittenKey = props.view.kitten.kittenId;
+  const snap = props.snapshot && props.snapshot.kittenKey === kittenKey ? props.snapshot : null;
+  return (
+    <View>
+      <Pressable onPress={props.onPress} disabled={!props.onPress} style={s.stage} testID="stage">
+        <CatStage ref={props.stageRef} slots={slots} kittenKey={kittenKey} onState={props.onState} onStageRect={props.onStageRect} />
+        {!error && (snap === null || snap.status === 'loading' || snap.status === 'idle') ? (
+          <View style={s.overlay} pointerEvents="none">
+            <ActivityIndicator />
+            <Text style={ui.secondary}>載入小貓中…</Text>
+          </View>
+        ) : null}
+      </Pressable>
+      {error ? <ErrorBox title="合成失敗（compose）" message={error} testID="stage-error" /> : null}
+      {snap?.error ? <ErrorBox title={`Rive 載入失敗（階段：${snap.error.phase}）`} message={snap.error.message} testID="stage-error" /> : null}
+    </View>
+  );
+}
+
+export function ViewKittenScreen(props: {
+  litter: LitterView;
+  kitten: KittenView;
+  stageRef: React.Ref<CatStageController>;
+  snapshot: StageSnapshot | null;
+  onState: (s: StageSnapshot) => void;
+  onStageRect: (r: StageRect | null) => void;
+  onAdopt: () => void;
+  onSwitch: (id: string) => void;
+}): React.JSX.Element {
+  const card = buildKittenCard(props.kitten);
+  return (
+    <View>
+      <StageBox view={props.kitten} stageRef={props.stageRef} snapshot={props.snapshot} onState={props.onState} onStageRect={props.onStageRect} />
+      <Text style={ui.heading}>
+        #{card.kittenIndex + 1} {card.title}　{card.genderLabel}
+      </Text>
+      {card.placeholderLabel ? <Chip label={card.placeholderLabel} /> : null}
+      <View style={s.row}>
+        {props.litter.kittens.map((k) => (
+          <Button
+            key={k.kitten.kittenId}
+            label={`第 ${k.kitten.kittenIndex + 1} 隻`}
+            variant={k.kitten.kittenId === props.kitten.kitten.kittenId ? 'primary' : 'secondary'}
+            onPress={() => props.onSwitch(k.kitten.kittenId)}
+            testID={`switch-${k.kitten.kittenIndex}`}
+            style={{ marginRight: 6, marginTop: 6 }}
+          />
+        ))}
+      </View>
+      <Button label="就是牠了，領養" testID="btn-adopt" onPress={props.onAdopt} style={{ marginTop: 10 }} />
+    </View>
+  );
+}
+
+export function NamingScreen(props: { kitten: KittenView; name: string; error: string | null; onName: (v: string) => void; onConfirm: () => void }): React.JSX.Element {
+  const card = buildKittenCard(props.kitten);
+  return (
+    <View style={ui.card}>
+      <Text style={ui.body}>
+        {card.title}　{card.genderLabel}
+      </Text>
+      <Text style={ui.secondary}>名字需為 {PET_NAME_MAX_LENGTH_HINT}</Text>
+      <TextInput testID="input-name" value={props.name} onChangeText={props.onName} placeholder="輸入名字" style={s.input} />
+      {props.error ? <ErrorBox message={props.error} testID="naming-error" /> : null}
+      <Button label="確認領養" testID="btn-confirm-name" onPress={props.onConfirm} />
+    </View>
+  );
+}
+
+export function HomeScreen(props: {
+  name: string;
+  kitten: KittenView;
+  home: HomeState;
+  stageRef: React.Ref<CatStageController>;
+  snapshot: StageSnapshot | null;
+  onState: (s: StageSnapshot) => void;
+  onStageRect: (r: StageRect | null) => void;
+  onPet: () => void;
+  onEat: () => void;
+  onSleepToggle: () => void;
+  onWater: () => void;
+}): React.JSX.Element {
+  const { home } = props;
+  return (
+    <View>
+      <Text style={ui.heading} testID="home-name">
+        {props.name} 的家
+      </Text>
+      <StageBox view={props.kitten} stageRef={props.stageRef} snapshot={props.snapshot} onState={props.onState} onStageRect={props.onStageRect} onPress={props.onPet} />
+      <Text style={s.feedback} testID="home-feedback">
+        {home.feedback ?? (home.isSleeping ? '😴 呼嚕呼嚕…' : ' ')}
+      </Text>
+      <View style={s.row}>
+        <Button label="摸頭" testID="btn-pet" onPress={props.onPet} style={s.actionBtn} />
+        <Button label="餵食" testID="btn-eat" onPress={props.onEat} style={s.actionBtn} />
+        <Button label={home.isSleeping ? '醒來' : '睡覺'} testID="btn-sleep" onPress={props.onSleepToggle} style={s.actionBtn} />
+        <Button label="喝水" testID="btn-water" onPress={props.onWater} style={s.actionBtn} />
+      </View>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  bar: { flexDirection: 'row', height: 32, borderRadius: 8, overflow: 'hidden', borderWidth: 1, borderColor: COLORS.textSecondary, marginVertical: 8 },
+  barText: { fontSize: 13, color: COLORS.text },
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
+  cardImage: { height: 200, alignItems: 'center', justifyContent: 'center' },
+  cardImg: { width: '100%', height: '100%' },
+  stage: { height: 320, backgroundColor: COLORS.card, borderRadius: 14, overflow: 'hidden' },
+  overlay: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
+  input: { borderWidth: 1, borderColor: COLORS.textSecondary, borderRadius: 10, padding: 10, marginVertical: 8, fontSize: 18, color: COLORS.text, backgroundColor: COLORS.paper },
+  feedback: { fontSize: 16, color: COLORS.text, minHeight: 28, marginVertical: 6, textAlign: 'center' },
+  actionBtn: { marginRight: 8, marginTop: 6 },
+});

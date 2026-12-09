@@ -1,0 +1,274 @@
+/**
+ * Rive 舞台控制器（純 TypeScript，不 import react-native／@rive-app/react-native；Rive 工廠由呼叫端注入）。
+ *
+ * 流程（mountStage）：
+ * 1. 17 槽各以 `loadImage(獨立 ArrayBuffer)` 建立 RiveImage；
+ * 2. `fromBytes(rivBytes, {[slotUniqueName(slot)]: {image}})` 建立 RiveFile；
+ * 3. `defaultArtboardViewModelAsync` → `createDefaultInstanceAsync`，並核對 ViewModel 屬性符合 VM_PROPERTIES（R-3 契約）。
+ * 全站最多 1 個實例：mount 新的之前必須先 dispose 舊的（mount 以佇列序列化）；失敗時釋放已建立資源並拋 StageError(phase)。
+ * 本檔不呼叫任何螢幕方向 API。
+ */
+
+import { sha256Hex } from '@shinuan/cat-compositor';
+import type { EncodedSlot } from '../compose/kitten-compositor';
+import { RIV_SHA256, RIV_SIZE, SLOT_NAMES, VM_PROPERTIES, hostNormalize, slotUniqueName } from './contract';
+
+export type StagePhase = 'riv-sha' | 'slot-injection' | 'rive-load' | 'contract';
+
+export class StageError extends Error {
+  readonly phase: StagePhase;
+  override readonly cause?: unknown;
+  constructor(phase: StagePhase, message: string, cause?: unknown) {
+    super(message);
+    this.name = 'StageError';
+    this.phase = phase;
+    this.cause = cause;
+  }
+}
+
+function errMsg(e: unknown): string {
+  return e instanceof Error ? e.message : String(e);
+}
+
+// ---- 注入用的結構型別（真實 @rive-app/react-native 型別在 rive-factory.ts 結構相容地指派）----
+
+export interface StageDisposable {
+  dispose?: () => void;
+}
+export interface StageNumberProperty {
+  getValueAsync(): Promise<number>;
+  set(value: number): void;
+}
+export interface StageBooleanProperty {
+  getValueAsync(): Promise<boolean>;
+  set(value: boolean): void;
+}
+export interface StageInstance {
+  numberProperty(path: string): StageNumberProperty | undefined;
+  booleanProperty(path: string): StageBooleanProperty | undefined;
+}
+export interface StageViewModel<I extends StageInstance> {
+  getPropertiesAsync(): Promise<ReadonlyArray<{ readonly name: string; readonly type: unknown }>>;
+  createDefaultInstanceAsync(): Promise<I | undefined>;
+}
+export interface StageFile<I extends StageInstance> {
+  defaultArtboardViewModelAsync(): Promise<StageViewModel<I> | undefined>;
+  dispose(): void;
+}
+export interface StageFactory<Img extends StageDisposable, F extends StageFile<I>, I extends StageInstance> {
+  loadImage(bytes: ArrayBuffer): Promise<Img>;
+  fromBytes(bytes: ArrayBuffer, referencedAssets: Record<string, { image: Img }>): Promise<F>;
+}
+
+export interface StageState {
+  coreAnimIndex: number | null;
+  isSleeping: boolean | null;
+}
+export interface CoreAnimResult {
+  requested: number;
+  applied: number;
+  readBack: number | null;
+  rule: string | null;
+}
+
+export interface StageHandle<F, I> {
+  readonly file: F;
+  readonly instance: I;
+  readState(): Promise<StageState>;
+  setCoreAnim(index: number): Promise<CoreAnimResult>;
+  setSleeping(value: boolean): Promise<boolean | null>;
+  dispose(): Promise<void>;
+}
+
+// ---- 全站實例統計 ----
+
+export const STAGE_STATS = { created: 0, disposed: 0, failed: 0 };
+export function liveStageCount(): number {
+  return STAGE_STATS.created - STAGE_STATS.disposed;
+}
+/** 測試用：重置統計與目前實例（不處置資源）。 */
+export function resetStageStateForTest(): void {
+  STAGE_STATS.created = 0;
+  STAGE_STATS.disposed = 0;
+  STAGE_STATS.failed = 0;
+  current = null;
+  chain = Promise.resolve();
+}
+
+let current: { dispose(): Promise<void> } | null = null;
+let chain: Promise<unknown> = Promise.resolve();
+
+// ---- .riv 完整性核對 ----
+
+/** 以純 TS sha256 核對 .riv 位元組數與 SHA-256；不符拋 StageError('riv-sha')（fail-closed）。 */
+export function verifyRivBytes(
+  rivBytes: Uint8Array,
+  expected: { readonly sha256: string; readonly size: number } = { sha256: RIV_SHA256, size: RIV_SIZE },
+): void {
+  if (rivBytes.byteLength !== expected.size) {
+    throw new StageError('riv-sha', `.riv 大小不符：實際 ${rivBytes.byteLength}，預期 ${expected.size}`);
+  }
+  const actual = sha256Hex(rivBytes);
+  if (actual !== expected.sha256) {
+    throw new StageError('riv-sha', `.riv SHA-256 不符：實際 ${actual}，預期 ${expected.sha256}`);
+  }
+}
+
+function independentBuffer(bytes: Uint8Array): ArrayBuffer {
+  // 複製建構子配置剛好 byteLength 的獨立 ArrayBuffer（不帶原 buffer 的 offset／其餘內容）。
+  return new Uint8Array(bytes).buffer as ArrayBuffer;
+}
+
+function safeDispose(d: StageDisposable | undefined | null): void {
+  try {
+    d?.dispose?.();
+  } catch {
+    // 釋放失敗不遮蔽原始錯誤
+  }
+}
+
+function checkContract(props: ReadonlyArray<{ readonly name: string; readonly type: unknown }>): void {
+  const byName = new Map(props.map((p) => [p.name, String(p.type).toLowerCase()]));
+  const problems: string[] = [];
+  for (const spec of VM_PROPERTIES) {
+    const t = byName.get(spec.name);
+    if (t === undefined) problems.push(`缺少 ${spec.name}`);
+    else if (t !== spec.type.toLowerCase()) problems.push(`${spec.name} 型別 ${t} ≠ ${spec.type}`);
+  }
+  if (props.length !== VM_PROPERTIES.length) problems.push(`屬性數 ${props.length} ≠ ${VM_PROPERTIES.length}`);
+  if (problems.length > 0) throw new StageError('contract', `ViewModel 與 VM_PROPERTIES 契約不符：${problems.join('；')}`);
+}
+
+async function doMount<Img extends StageDisposable, F extends StageFile<I>, I extends StageInstance>(
+  input: { readonly rivBytes: Uint8Array; readonly slots: readonly EncodedSlot[] },
+  factory: StageFactory<Img, F, I>,
+): Promise<StageHandle<F, I>> {
+  // 全站單實例：先處置舊的。
+  if (current) {
+    const old = current;
+    current = null;
+    await old.dispose();
+  }
+
+  const images: Img[] = [];
+  let file: F | null = null;
+  const releaseAll = (): void => {
+    safeDispose(file);
+    for (const img of images) safeDispose(img);
+    images.length = 0;
+    file = null;
+  };
+
+  try {
+    // 1) 槽位注入：17 槽齊全且唯一
+    const bySlot = new Map<string, EncodedSlot>();
+    for (const s of input.slots) bySlot.set(s.slot, s);
+    const referenced: Record<string, { image: Img }> = {};
+    for (const slot of SLOT_NAMES) {
+      const enc = bySlot.get(slot);
+      if (!enc) throw new StageError('slot-injection', `缺少槽位 ${slot}`);
+      try {
+        const img = await factory.loadImage(independentBuffer(enc.pngBytes));
+        images.push(img);
+        referenced[slotUniqueName(slot)] = { image: img };
+      } catch (e) {
+        throw new StageError('slot-injection', `槽位 ${slot} 載入失敗：${errMsg(e)}`, e);
+      }
+    }
+
+    // 2) 建立 RiveFile
+    try {
+      file = await factory.fromBytes(independentBuffer(input.rivBytes), referenced);
+    } catch (e) {
+      throw new StageError('rive-load', `RiveFileFactory.fromBytes 失敗：${errMsg(e)}`, e);
+    }
+
+    // 3) ViewModel 契約核對
+    let instance: I;
+    try {
+      const vm = await file.defaultArtboardViewModelAsync();
+      if (!vm) throw new Error('defaultArtboardViewModelAsync 回傳 undefined（Artboard 未綁定 ViewModel）');
+      checkContract(await vm.getPropertiesAsync());
+      const inst = await vm.createDefaultInstanceAsync();
+      if (!inst) throw new Error('createDefaultInstanceAsync 回傳 undefined');
+      instance = inst;
+    } catch (e) {
+      if (e instanceof StageError) throw e;
+      throw new StageError('rive-load', `ViewModel 取得失敗：${errMsg(e)}`, e);
+    }
+    const coreProp = instance.numberProperty('coreAnimIndex');
+    const sleepProp = instance.booleanProperty('isSleeping');
+    if (!coreProp || !sleepProp) {
+      throw new StageError('contract', `instance 缺少屬性：coreAnimIndex=${!!coreProp} isSleeping=${!!sleepProp}`);
+    }
+
+    const mountedFile = file as F;
+    let disposed = false;
+    const handle: StageHandle<F, I> = {
+      file: mountedFile,
+      instance,
+      async readState() {
+        if (disposed) return { coreAnimIndex: null, isSleeping: null };
+        let coreAnimIndex: number | null = null;
+        let isSleeping: boolean | null = null;
+        try {
+          coreAnimIndex = await coreProp.getValueAsync();
+        } catch {
+          coreAnimIndex = null;
+        }
+        try {
+          isSleeping = await sleepProp.getValueAsync();
+        } catch {
+          isSleeping = null;
+        }
+        return { coreAnimIndex, isSleeping };
+      },
+      async setCoreAnim(index: number) {
+        const n = hostNormalize('coreAnimIndex', index);
+        let readBack: number | null = null;
+        if (!disposed) {
+          coreProp.set(n.value);
+          try {
+            readBack = await coreProp.getValueAsync();
+          } catch {
+            readBack = null;
+          }
+        }
+        return { requested: index, applied: n.value, readBack, rule: n.rule };
+      },
+      async setSleeping(value: boolean) {
+        if (disposed) return null;
+        sleepProp.set(value);
+        try {
+          return await sleepProp.getValueAsync();
+        } catch {
+          return null;
+        }
+      },
+      async dispose() {
+        if (disposed) return;
+        disposed = true;
+        if (current === handle) current = null;
+        releaseAll();
+        STAGE_STATS.disposed += 1;
+      },
+    };
+    STAGE_STATS.created += 1;
+    current = handle;
+    return handle;
+  } catch (e) {
+    releaseAll();
+    STAGE_STATS.failed += 1;
+    throw e instanceof StageError ? e : new StageError('rive-load', errMsg(e), e);
+  }
+}
+
+/** 掛載舞台；呼叫以佇列序列化，確保新的 mount 前舊實例已 dispose（liveStageCount ≤ 1）。 */
+export function mountStage<Img extends StageDisposable, F extends StageFile<I>, I extends StageInstance>(
+  input: { readonly rivBytes: Uint8Array; readonly slots: readonly EncodedSlot[] },
+  factory: StageFactory<Img, F, I>,
+): Promise<StageHandle<F, I>> {
+  const run = chain.then(() => doMount(input, factory));
+  chain = run.catch(() => undefined);
+  return run;
+}

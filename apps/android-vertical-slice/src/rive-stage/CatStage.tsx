@@ -1,0 +1,166 @@
+/**
+ * Rive Data Binding 單實例舞台元件。
+ *
+ * - slots 為 null 時不掛載；slots／kittenKey 改變或卸載時 dispose 舊實例（mountStage 另有單實例保證）。
+ * - 成功後 `<RiveView dataBind={instance} file={file} />`；以 onLayout＋measureInWindow 回報舞台螢幕座標。
+ * - 以 forwardRef 暴露 controller（setCoreAnim、setSleeping、readState）。
+ * - 不呼叫任何螢幕方向 API。
+ */
+
+import { forwardRef, type ComponentRef,useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Fit, RiveView, type RiveFile, type ViewModelInstance } from '@rive-app/react-native';
+import type { EncodedSlot } from '../compose/kitten-compositor';
+import { ARTBOARD_NAME, STATE_MACHINE_NAME } from './contract';
+import { loadRivBytes } from './rive-assets';
+import { riveFactory } from './rive-factory';
+import {
+  StageError,
+  mountStage,
+  type CoreAnimResult,
+  type StageHandle,
+  type StagePhase,
+  type StageState,
+} from './stage-controller';
+
+export interface StageRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface StageSnapshot {
+  kittenKey: string;
+  status: 'idle' | 'loading' | 'ready' | 'error';
+  coreAnimIndex: number | null;
+  isSleeping: boolean | null;
+  error: { phase: StagePhase | 'unknown'; message: string } | null;
+}
+
+export interface CatStageController {
+  setCoreAnim(index: number): Promise<CoreAnimResult | null>;
+  setSleeping(value: boolean): Promise<boolean | null>;
+  readState(): Promise<StageState | null>;
+}
+
+export interface CatStageProps {
+  slots: EncodedSlot[] | null;
+  kittenKey: string;
+  onState?: (s: StageSnapshot) => void;
+  onStageRect?: (rect: StageRect | null) => void;
+}
+
+type Handle = StageHandle<RiveFile, ViewModelInstance>;
+
+export const CatStage = forwardRef<CatStageController, CatStageProps>(function CatStage(
+  { slots, kittenKey, onState, onStageRect },
+  ref,
+) {
+  const [stage, setStage] = useState<Handle | null>(null);
+  const handleRef = useRef<Handle | null>(null);
+  const viewRef = useRef<ComponentRef<typeof View>>(null);
+  const onStateRef = useRef(onState);
+  const onRectRef = useRef(onStageRect);
+  onStateRef.current = onState;
+  onRectRef.current = onStageRect;
+
+  const emit = useCallback((s: StageSnapshot) => onStateRef.current?.(s), []);
+
+  useEffect(() => {
+    if (!slots) {
+      emit({ kittenKey, status: 'idle', coreAnimIndex: null, isSleeping: null, error: null });
+      return undefined;
+    }
+    let cancelled = false;
+    let mine: Handle | null = null;
+    emit({ kittenKey, status: 'loading', coreAnimIndex: null, isSleeping: null, error: null });
+    void (async () => {
+      try {
+        const rivBytes = await loadRivBytes();
+        const h = await mountStage({ rivBytes, slots }, riveFactory);
+        if (cancelled) {
+          await h.dispose();
+          return;
+        }
+        mine = h;
+        handleRef.current = h;
+        setStage(h);
+        const st = await h.readState();
+        if (!cancelled) emit({ kittenKey, status: 'ready', ...st, error: null });
+      } catch (e) {
+        if (cancelled) return;
+        const phase = e instanceof StageError ? e.phase : 'unknown';
+        const message = e instanceof Error ? e.message : String(e);
+        emit({ kittenKey, status: 'error', coreAnimIndex: null, isSleeping: null, error: { phase, message } });
+      }
+    })();
+    return () => {
+      cancelled = true;
+      setStage(null);
+      if (handleRef.current === mine) handleRef.current = null;
+      if (mine) void mine.dispose();
+    };
+  }, [slots, kittenKey, emit]);
+
+  useEffect(
+    () => () => {
+      onRectRef.current?.(null);
+    },
+    [],
+  );
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      async setCoreAnim(index) {
+        const h = handleRef.current;
+        if (!h) return null;
+        const r = await h.setCoreAnim(index);
+        const st = await h.readState();
+        emit({ kittenKey, status: 'ready', ...st, error: null });
+        return r;
+      },
+      async setSleeping(value) {
+        const h = handleRef.current;
+        if (!h) return null;
+        const r = await h.setSleeping(value);
+        const st = await h.readState();
+        emit({ kittenKey, status: 'ready', ...st, error: null });
+        return r;
+      },
+      async readState() {
+        const h = handleRef.current;
+        return h ? h.readState() : null;
+      },
+    }),
+    [emit, kittenKey],
+  );
+
+  const onLayout = useCallback(() => {
+    viewRef.current?.measureInWindow((x, y, width, height) => {
+      onRectRef.current?.({ x, y, width, height });
+    });
+  }, []);
+
+  return (
+    <View ref={viewRef} style={styles.root} onLayout={onLayout} collapsable={false}>
+      {stage ? (
+        <RiveView
+          file={stage.file}
+          dataBind={stage.instance}
+          artboardName={ARTBOARD_NAME}
+          stateMachineName={STATE_MACHINE_NAME}
+          autoPlay
+          fit={Fit.Contain}
+          style={styles.rive}
+        />
+      ) : null}
+    </View>
+  );
+});
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  rive: { flex: 1 },
+});

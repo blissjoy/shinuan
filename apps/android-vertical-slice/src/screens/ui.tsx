@@ -1,0 +1,102 @@
+/** 共用 UI 元件與色票（色票取自 content/ui/ui-tokens.v1.json；風格簡潔）。 */
+import React from 'react';
+import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import uiTokensJson from '../../../../content/ui/ui-tokens.v1.json';
+
+const tokenColors = (uiTokensJson as unknown as { colors: Record<string, string> }).colors;
+const c = (key: string, fallback: string): string => tokenColors[key] ?? fallback;
+
+export const COLORS = {
+  paper: c('color.bg.paper', '#FDF6E6'),
+  card: c('color.bg.card', '#FEF7EF'),
+  sheet: c('color.bg.sheet', '#FFF4E2'),
+  text: c('color.text.primary', '#3A281E'),
+  textSecondary: c('color.text.secondary', '#7A6355'),
+  coral: c('color.accent.coral', '#EFA091'),
+  coralPressed: c('color.accent.coral.pressed', '#CF8476'),
+  pink: c('color.accent.pink', '#F2C2BE'),
+  pinkStrong: c('color.accent.pink.strong', '#F99392'),
+  butter: c('color.accent.butter', '#FEE48B'),
+  sage: c('color.accent.sage', '#BFCEAD'),
+  sky: c('color.accent.sky', '#BCD4E8'),
+  disabledBg: c('color.disabled.bg', '#E1D8D1'),
+  disabledText: c('color.disabled.text', '#A89A90'),
+} as const;
+
+export function Button(props: {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  variant?: 'primary' | 'secondary';
+  testID?: string;
+  style?: StyleProp<ViewStyle>;
+}): React.JSX.Element {
+  const { label, onPress, disabled, variant = 'primary', testID, style } = props;
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.button,
+        variant === 'primary' ? { backgroundColor: pressed ? COLORS.coralPressed : COLORS.coral } : { backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.coral },
+        disabled ? { backgroundColor: COLORS.disabledBg, borderColor: COLORS.disabledBg } : null,
+        style,
+      ]}
+    >
+      <Text style={[styles.buttonText, disabled ? { color: COLORS.disabledText } : null]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function Chip(props: { label: string; bg?: string }): React.JSX.Element {
+  return (
+    <View style={[styles.chip, { backgroundColor: props.bg ?? COLORS.butter }]}>
+      <Text style={styles.chipText}>{props.label}</Text>
+    </View>
+  );
+}
+
+export function ErrorBox(props: { title?: string; message: string; testID?: string }): React.JSX.Element {
+  return (
+    <View style={styles.error} testID={props.testID}>
+      {props.title ? <Text style={styles.errorTitle}>{props.title}</Text> : null}
+      <Text style={styles.errorText}>{props.message}</Text>
+    </View>
+  );
+}
+
+export function TopBar(props: { title: string; dataSource: string; onBack: (() => void) | null; onReset: () => void }): React.JSX.Element {
+  return (
+    <View style={styles.topBar}>
+      <View style={styles.topSide}>{props.onBack ? <Button label="返回" variant="secondary" onPress={props.onBack} testID="btn-back" style={styles.small} /> : null}</View>
+      <View style={styles.topCenter}>
+        <Text style={styles.title}>{props.title}</Text>
+        <Chip label={props.dataSource} bg={COLORS.sage} />
+      </View>
+      <View style={styles.topSide}>
+        <Button label="重置" variant="secondary" onPress={props.onReset} testID="btn-reset" style={styles.small} />
+      </View>
+    </View>
+  );
+}
+
+export const styles = StyleSheet.create({
+  button: { minHeight: 48, paddingHorizontal: 16, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  buttonText: { fontSize: 18, fontWeight: '700', color: COLORS.text },
+  small: { minHeight: 40, paddingHorizontal: 12 },
+  chip: { alignSelf: 'flex-start', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 3, marginRight: 6, marginTop: 4 },
+  chipText: { fontSize: 13, color: COLORS.text },
+  error: { backgroundColor: COLORS.pink, borderRadius: 10, padding: 10, marginVertical: 8 },
+  errorTitle: { fontSize: 15, fontWeight: '700', color: COLORS.text },
+  errorText: { fontSize: 14, color: COLORS.text },
+  topBar: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, paddingHorizontal: 8, backgroundColor: COLORS.paper },
+  topSide: { width: 72 },
+  topCenter: { flex: 1, alignItems: 'center' },
+  title: { fontSize: 22, fontWeight: '700', color: COLORS.text },
+  card: { backgroundColor: COLORS.card, borderRadius: 14, padding: 12, marginVertical: 6 },
+  heading: { fontSize: 18, fontWeight: '700', color: COLORS.text, marginBottom: 6 },
+  body: { fontSize: 15, color: COLORS.text },
+  secondary: { fontSize: 13, color: COLORS.textSecondary },
+});
