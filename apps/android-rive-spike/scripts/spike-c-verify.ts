@@ -350,9 +350,12 @@ export async function c4(): Promise<void> {
       }
       return out;
     };
+    const roiImg = readPng(abs(noise.shots[0]!));
+    // PO D6：移除 R5 實驗性核心 ROI，恢復全畫面比對
+    const roiDiff = (a: string, b: string) => diffFrac(a, b);
     const minPairDiff = (A: string[], B: string[]): number => {
       let m = Number.POSITIVE_INFINITY;
-      for (const a of A) for (const b of B) m = Math.min(m, diffFrac(abs(a), abs(b)));
+      for (const a of A) for (const b of B) m = Math.min(m, roiDiff(abs(a), abs(b)));
       return m;
     };
     // 門檻（同一統計量的虛無假設）：在 idle 連續取兩組 burst，以相同的「最小兩兩差異」量測 idle 對 idle；
@@ -363,8 +366,22 @@ export async function c4(): Promise<void> {
     const idleA = await takeBurst('noise-burst-a');
     await sleep(800);
     const idleB = await takeBurst('noise-burst-b');
-    const nullPair = minPairDiff(idleA, idleB);
-    const thrBurst = changedThreshold(nullPair);
+    // R3 B1：最小值會低估 idle 雜訊；改取 idle 對 idle 全部兩兩差異（A×B 25 組＋A、B 各自組內 10 組）的「最大值」作為雜訊上界，
+    // 再乘安全係數 1.2（下限 0.05%，PO D4）。小於此上界的切換結果不會進入 PASS。
+    const pairDiffs = (A: string[], B: string[]): number[] => {
+      const out: number[] = [];
+      for (const a of A) for (const b of B) out.push(roiDiff(abs(a), abs(b)));
+      return out;
+    };
+    const withinDiffs = (A: string[]): number[] => {
+      const out: number[] = [];
+      for (let x = 0; x < A.length; x++) for (let y = x + 1; y < A.length; y++) out.push(roiDiff(abs(A[x]!), abs(A[y]!)));
+      return out;
+    };
+    const nullAll = [...pairDiffs(idleA, idleB), ...withinDiffs(idleA), ...withinDiffs(idleB)];
+    const nullPair = Math.min(...nullAll);
+    const nullMax = Math.max(...nullAll);
+    const thrBurst = Math.max(0.0005, nullMax * 1.2);
     // 第 1 輪 index 0 的前一狀態：先前已寫 0（idle），重寫 0 並非切換；故先切到 5（非 idle）取 burst 作為「前一動作」，
     // 使 3 輪 × 6 動作的每次寫入都是相鄰值不同的真正切換（不放寬門檻）。
     await vmSet(w, 'coreAnimIndex', 5, 'host');
@@ -386,7 +403,7 @@ export async function c4(): Promise<void> {
           readBack: r.readBack,
           readBackMatch: r.ok,
           diffVsPrevPct: pct(d),
-          diffVsIdleOfRoundPct: idleRef ? pct(diffFrac(idleRef, abs(s))) : null,
+          diffVsIdleOfRoundPct: idleRef ? pct(roiDiff(idleRef, abs(s))) : null,
           screenChanged: d > thrBurst,
           screenshot: s,
         });
@@ -402,7 +419,7 @@ export async function c4(): Promise<void> {
       const r = await vmSet(w, 'coreAnimIndex', v, 'host');
       await sleep(1800);
       const after = shot(dir, `invalid-${v}-1-after.png`);
-      const idleRef = abs(`${dir}/core-r1-i0.png`);
+      const idleRef = abs(`${dir}/core-r1-i0-b0.png`);
       invalid.push({
         value: v,
         mode: 'host',
@@ -446,19 +463,27 @@ export async function c4(): Promise<void> {
     const health = logHealth(raw, pre.pid, pidOf());
     const coreOk = rounds.length === 18 && rounds.every((r) => r.readBackMatch === true);
     const coreVisible = rounds.every((r) => r.screenChanged === true);
+    // PO D6：顯著動作 index 2/3/4（3 輪共 9/9）必過自動視覺；index 0/1/5 僅歸檔截圖與差異數值供目視佐證，不阻擋
+    const significantRuns = rounds.filter((r) => [2, 3, 4].includes(r.index as number));
+    const coreSignificantVisual9of9 = significantRuns.length === 9 && significantRuns.every((r) => r.screenChanged === true);
     const invalidOk = invalid.every((r) => r.fallbackToIdle === true);
     const tailOk = tails.length === 8 && tails.every((r) => r.readBackMatch === true && r.mainUnaffected === true);
-    const verdict = pre.loadOk && coreOk && coreVisible && invalidOk && tailOk && health.crashFatal === 0 && health.unsupportedOperationException === 0 && health.pidSame;
+    const verdict = pre.loadOk && coreOk && coreSignificantVisual9of9 && invalidOk && tailOk && health.crashFatal === 0 && health.unsupportedOperationException === 0 && health.pidSame;
     const result = {
       case: 'C4',
       verdict: verdict ? 'PASS（開發自測，不等於獨立 QA 驗收）' : 'FAIL／需人工判讀',
       coreReadBack18of18: coreOk,
-      coreAllScreenChanged: coreVisible,
+      coreSignificantVisual9of9,
+      coreAllScreenChanged18of18: coreVisible,
+      visualCriterionNote: 'PO D6：PASS 需 18/18 讀回＋顯著動作 coreAnimIndex 2/3/4（3 輪共 9/9）自動視覺 > burstThresholdPct；coreAnimIndex 0/1/5 因直向 idle 呼吸／頭部微擺幅度高於動作差，僅歸檔 burst 截圖並記錄 diffVsPrevPct 供目視佐證，不納入自動像素門檻阻擋項',
       noiseFloorPct: pct(noise.maxFrac),
       changedThresholdPct: pct(thr),
+      burstScope: { region: '全畫面', imageSize: { w: roiImg.width, h: roiImg.height }, note: '45 組 idle 上界 × 1.2（PO D4／D6）；共用 changedThreshold 不變（noise×2）' },
       burstNullMinPairPct: pct(nullPair),
+      burstNullMaxPairPct: pct(nullMax),
+      burstMinChangedDiffPct: pct(Math.min(...rounds.map((r) => Number(r.diffVsPrevPct) / 100))),
       burstThresholdPct: pct(thrBurst),
-      burstMethod: `每動作 ${BURST_N} 張 burst，與前一動作 burst 的全部兩兩組合取最小差異 > burstThresholdPct（idle 對 idle 同統計量的 2 倍，下限 0.05%）`,
+      burstMethod: `全畫面每動作 ${BURST_N} 張 burst，與前一動作 burst 的全部兩兩組合取最小差異 > burstThresholdPct（idle 對 idle 全部兩兩差異［A×B＋組內］的最大值之 1.2 倍，下限 0.05%）`,
       statechangeEvent: 'UNAVAILABLE：@rive-app/react-native 0.5.18 的 JS API 無 statechange 事件，改以讀回值＋像素差異＋截圖佐證',
       coreAnimIndexRuns: rounds,
       invalidHost: invalid,
@@ -468,7 +493,7 @@ export async function c4(): Promise<void> {
     };
     writeJson(join(OUT, dir, 'result.json'), result);
     writeFileSync(join(OUT, dir, 'logcat-full.txt'), raw.join('\n'));
-    console.log(JSON.stringify({ verdict: result.verdict, coreOk, coreVisible, invalid: invalid.map((r) => [r.value, r.readBack, r.fallbackToIdle]), tails: tails.map((r) => [r.tailStateIndex, r.readBack, r.mainUnaffected, r.diffVsPrevPct]), core: rounds.map((r) => [r.round, r.index, r.readBack, r.diffVsPrevPct, r.screenChanged]), logcat: health }, null, 1));
+    console.log(JSON.stringify({ verdict: result.verdict, coreOk, coreSignificantVisual9of9, coreVisible, invalid: invalid.map((r) => [r.value, r.readBack, r.fallbackToIdle]), tails: tails.map((r) => [r.tailStateIndex, r.readBack, r.mainUnaffected, r.diffVsPrevPct]), core: rounds.map((r) => [r.round, r.index, r.readBack, r.diffVsPrevPct, r.screenChanged]), logcat: health }, null, 1));
   } finally {
     w.stop();
   }
