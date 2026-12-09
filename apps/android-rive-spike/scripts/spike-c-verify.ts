@@ -26,6 +26,7 @@ import {
   lockPortrait,
   pidOf,
   restoreRotation,
+  RotationLockError,
   screencap,
   sendCommand,
   serial,
@@ -111,6 +112,7 @@ async function guarded(dir: string, fn: () => Promise<void>): Promise<void> {
     await fn();
   } catch (e) {
     err = e;
+    if (e instanceof RotationLockError) rot = e.record; // 已於 lockPortrait 內還原
   } finally {
     if (rot) await restoreRotation(rot);
   }
@@ -121,7 +123,10 @@ async function guarded(dir: string, fn: () => Promise<void>): Promise<void> {
   } catch {
     result = { case: dir, verdict: 'FAIL／需人工判讀' };
   }
-  if (err instanceof GuardError) {
+  if (err instanceof RotationLockError) {
+    result.verdict = 'FAIL（鎖定讀回失敗（PO D9-1），已中止驗收）';
+    result.failFast = { reason: err.message, lockedReadBack: err.record.lockedReadBack };
+  } else if (err instanceof GuardError) {
     result.verdict = 'FAIL（fail-fast：判定區／截圖方向檢核未過，PO D8-3）';
     result.failFast = { reason: err.message, details: err.details };
   } else if (err) {
@@ -129,7 +134,8 @@ async function guarded(dir: string, fn: () => Promise<void>): Promise<void> {
     result.error = String(err instanceof Error ? err.stack ?? err.message : err).slice(0, 600);
   }
   if (rot && rot.restoredMatchesOriginal !== true) {
-    result.verdict = 'FAIL（旋轉設定未能還原）';
+    result.verdict = err instanceof RotationLockError ? 'FAIL（鎖定讀回失敗（PO D9-1），且旋轉設定未能還原）' : 'FAIL（旋轉設定未能還原）';
+    result.restoreFailed = true;
   }
   // 佐證圖：於直向截圖上框出判定區（紅＝頭部、綠＝雙眼、藍＝STAGE_RECT）
   try {
@@ -149,6 +155,9 @@ async function guarded(dir: string, fn: () => Promise<void>): Promise<void> {
   } catch (e) {
     result.roiOverlay = `UNAVAILABLE：${String(e).slice(0, 120)}`;
   }
+  result.rotation = rot
+    ? { original: rot.original, lockedReadBack: rot.lockedReadBack, restoredReadBack: rot.restored, restoredMatchesOriginal: rot.restoredMatchesOriginal }
+    : 'UNAVAILABLE：鎖定直向失敗';
   result.rotationLock = rot ?? 'UNAVAILABLE：鎖定直向失敗';
   result.testEnvironment = { ...runCtx, note: 'PO D8：判定區依 artboard 座標 × Fit.Contain 置中換算至 STAGE_RECT；超出截圖／面積 0／方向非直向即 FAIL' };
   writeJson(resultPath, result);

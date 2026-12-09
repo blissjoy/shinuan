@@ -259,7 +259,18 @@ export function readRotation(): RotationSnapshot {
   return { accelerometerRotation: readRotationSetting('accelerometer_rotation'), userRotation: readRotationSetting('user_rotation') };
 }
 
-/** 記下原值後關閉自動旋轉並固定直向（user_rotation=0）。 */
+/** 鎖定直向後讀回不是 0（或鎖定途中失敗）：PO D9-1，該項直接 FAIL 並中止；record 為完整旋轉紀錄（已還原）。 */
+export class RotationLockError extends Error {
+  constructor(
+    message: string,
+    readonly record: RotationLockRecord,
+  ) {
+    super(message);
+    this.name = 'RotationLockError';
+  }
+}
+
+/** 記下原值後關閉自動旋轉並固定直向（user_rotation=0），讀回兩者須皆為 '0'，否則還原並丟 RotationLockError（PO D9-1）。 */
 export async function lockPortrait(): Promise<RotationLockRecord> {
   const rec: RotationLockRecord = { original: readRotation(), lockedTo: { accelerometerRotation: '0', userRotation: '0' }, lockedReadBack: { accelerometerRotation: null, userRotation: null }, restored: null, restoredMatchesOriginal: null };
   try {
@@ -269,7 +280,14 @@ export async function lockPortrait(): Promise<RotationLockRecord> {
     rec.lockedReadBack = readRotation();
   } catch (e) {
     await restoreRotation(rec); // 鎖定途中失敗也還原
-    throw e;
+    throw new RotationLockError(`鎖定讀回失敗（PO D9-1）：鎖定過程例外 ${String(e).slice(0, 200)}`, rec);
+  }
+  if (rec.lockedReadBack.accelerometerRotation !== '0' || rec.lockedReadBack.userRotation !== '0') {
+    await restoreRotation(rec);
+    throw new RotationLockError(
+      `鎖定讀回失敗（PO D9-1）：accelerometer_rotation=${rec.lockedReadBack.accelerometerRotation}、user_rotation=${rec.lockedReadBack.userRotation}，預期皆為 0`,
+      rec,
+    );
   }
   return rec;
 }
