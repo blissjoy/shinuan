@@ -347,6 +347,8 @@ async function runOnce(n, outDir, env) {
     result.metrics.meminfo = meminfo();
     result.metrics.compose = final.data?.compose ?? null;
     result.metrics.riveInstances = final.data?.riveInstances ?? null;
+    const liveFinal = final.data?.riveInstances?.live;
+    step('Rive 實例數 live <= 1（AC-4 單實例上限）', final.ok && Number.isInteger(liveFinal) && liveFinal <= 1, final.data?.riveInstances);
     step('compositor 耗時已回報', final.ok && final.data?.compose?.count > 0 && final.data.compose.last?.composeMs > 0, final.data?.compose);
 
     // 重置
