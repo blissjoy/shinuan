@@ -221,6 +221,105 @@ export function screencap(path: string): string {
   return path;
 }
 
+// ---------------------------------------------------------------------------
+// PO D8：測試時暫鎖直向（App 與 Manifest 不改）與判定區換算
+// ---------------------------------------------------------------------------
+
+/** 判定區／截圖方向等 fail-fast 檢核失敗（PO D8-3）：由驗收腳本包裝層捕捉並寫入 result.json，該項判 FAIL。 */
+export class GuardError extends Error {
+  constructor(
+    message: string,
+    readonly details: Record<string, unknown> = {},
+  ) {
+    super(message);
+    this.name = 'GuardError';
+  }
+}
+
+export interface RotationSnapshot {
+  /** 讀到的原值；系統未設定時為 null（還原時改以 settings delete）。 */
+  accelerometerRotation: string | null;
+  userRotation: string | null;
+}
+
+export interface RotationLockRecord {
+  original: RotationSnapshot;
+  lockedTo: { accelerometerRotation: '0'; userRotation: '0' };
+  lockedReadBack: RotationSnapshot;
+  restored: RotationSnapshot | null;
+  restoredMatchesOriginal: boolean | null;
+}
+
+function readRotationSetting(key: 'accelerometer_rotation' | 'user_rotation'): string | null {
+  const v = adb(['shell', `settings get system ${key}`], { allowFail: true }).trim();
+  return v === '' || v === 'null' ? null : v;
+}
+
+export function readRotation(): RotationSnapshot {
+  return { accelerometerRotation: readRotationSetting('accelerometer_rotation'), userRotation: readRotationSetting('user_rotation') };
+}
+
+/** 記下原值後關閉自動旋轉並固定直向（user_rotation=0）。 */
+export async function lockPortrait(): Promise<RotationLockRecord> {
+  const rec: RotationLockRecord = { original: readRotation(), lockedTo: { accelerometerRotation: '0', userRotation: '0' }, lockedReadBack: { accelerometerRotation: null, userRotation: null }, restored: null, restoredMatchesOriginal: null };
+  try {
+    adb(['shell', 'settings put system accelerometer_rotation 0']);
+    adb(['shell', 'settings put system user_rotation 0']);
+    await sleep(2500);
+    rec.lockedReadBack = readRotation();
+  } catch (e) {
+    await restoreRotation(rec); // 鎖定途中失敗也還原
+    throw e;
+  }
+  return rec;
+}
+
+/** 還原原值（先還原 user_rotation，再還原 accelerometer_rotation）並讀回確認；失敗不丟例外，結果記錄於回傳值。 */
+export async function restoreRotation(rec: RotationLockRecord): Promise<void> {
+  const put = (key: string, v: string | null) => adb(['shell', v === null ? `settings delete system ${key}` : `settings put system ${key} ${v}`], { allowFail: true });
+  put('user_rotation', rec.original.userRotation);
+  put('accelerometer_rotation', rec.original.accelerometerRotation);
+  await sleep(1500);
+  rec.restored = readRotation();
+  rec.restoredMatchesOriginal = rec.restored.accelerometerRotation === rec.original.accelerometerRotation && rec.restored.userRotation === rec.original.userRotation;
+}
+
+export interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** Rive artboard（ShinuanCatRoot）畫布尺寸：1024 × 1024（PHASE-B-RIVE-COMPOSITOR-CONTRACT）。 */
+export const ARTBOARD_SIZE = 1024;
+
+/**
+ * 將 artboard 座標的矩形換算為截圖像素。App 以 `Fit.Contain`、預設置中對齊（`apps/android-rive-spike/src/SpikeC.tsx` RiveView）：
+ * scale = min(stage.w, stage.h) / 1024；artboard 左上 = (stage.x + (stage.w − 1024·scale)/2, stage.y + (stage.h − 1024·scale)/2)；
+ * px = 左上 + artboard 座標 × scale。判定區超出截圖或面積為 0 時丟出 GuardError（PO D8-3）。
+ */
+export function artboardRectToPx(stage: Rect, imgW: number, imgH: number, roi: Rect, label: string): Rect {
+  const scale = Math.min(stage.w, stage.h) / ARTBOARD_SIZE;
+  const ox = stage.x + (stage.w - ARTBOARD_SIZE * scale) / 2;
+  const oy = stage.y + (stage.h - ARTBOARD_SIZE * scale) / 2;
+  const x1 = Math.round(ox + roi.x * scale);
+  const y1 = Math.round(oy + roi.y * scale);
+  const x2 = Math.round(ox + (roi.x + roi.w) * scale);
+  const y2 = Math.round(oy + (roi.y + roi.h) * scale);
+  const px: Rect = { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+  assertRectInImage(px, imgW, imgH, label, { artboardRoi: roi, stage, scale, artboardOrigin: { x: ox, y: oy } });
+  return px;
+}
+
+export function assertRectInImage(r: Rect, imgW: number, imgH: number, label: string, extra: Record<string, unknown> = {}): void {
+  const area = r.w * r.h;
+  if (!(r.w > 0 && r.h > 0) || area <= 0) throw new GuardError(`判定區 ${label} 面積為 0（w=${r.w}, h=${r.h}）`, { label, rect: r, imageSize: { w: imgW, h: imgH }, ...extra });
+  if (r.x < 0 || r.y < 0 || r.x + r.w > imgW || r.y + r.h > imgH) {
+    throw new GuardError(`判定區 ${label} 超出截圖範圍（rect=${JSON.stringify(r)}，截圖 ${imgW}x${imgH}）`, { label, rect: r, imageSize: { w: imgW, h: imgH }, ...extra });
+  }
+}
+
 export function pidOf(): number | null {
   const out = adb(['shell', `pidof ${PACKAGE}`], { allowFail: true }).trim();
   const n = Number(out.split(/\s+/)[0]);

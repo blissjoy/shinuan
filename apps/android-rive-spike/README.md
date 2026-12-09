@@ -315,7 +315,7 @@ assetId 由 Rive 匯出時指派，並已納入 `assets/rive/shinuan_cat_core.ma
 
 前置：Metro 已啟動（`corepack pnpm android-spike:start`）、`adb -s <序號> reverse tcp:8081 tcp:8081`、手機解鎖且 App 在前景、已完成 5.2。PowerShell 先設定 `$env:ANDROID_HOME = 'D:\Dev\Android\Sdk'`。
 
-驗證期間請把自動旋轉關閉並固定直向，結束後還原：
+驗證期間請把自動旋轉關閉並固定直向，結束後還原（`c1`、`c4`、`c6`、`slots17` 由腳本自動鎖定並還原，見 5.9.1）：
 
 ```powershell
 adb -s <序號> shell settings get system accelerometer_rotation   # 記下原值
@@ -398,6 +398,37 @@ corepack pnpm android-spike:c slots17 --serial 192.168.0.175:39331 --out <證據
 **已知資產限制（D3）：** 現行 `.riv` 的 `lookY` 動畫位移幅度偏小（C1 直接寫入極值時全畫面差異即低於呼吸雜訊底，非程式碼缺陷），純垂直拖曳無法以自動像素差鑑別；本單依 PO D3 以讀回一致、clamp[-1,1] 與錄影佐證認定，建議後續資產優化放大 `lookY` 幅度。
 
 **判準注意：** 全畫面逐像素差異受 idle 呼吸（整隻貓數 px 位移）影響，雜訊底 1% 上下，微小位移（例如 lookX／lookY）可能低於門檻；判定以「讀回一致」為主、畫面為輔，`screenChanged` 欄位如實呈現。Logcat 的 `UnsupportedOperationException` 只計 App 範圍（PID 欄位或 com.shinuan／ReactNativeJS／Rive 相關行），其他程序（例如 Google Play 服務 NearbyMediums）另列於 `unsupportedOperationExceptionOtherProcesses`。
+
+#### 5.9.1 R7：直向固定、判定區換算與 fail-fast（PO D8）
+
+**暫時直向鎖定與還原：** `c1`、`c4`、`c6`、`slots17` 每次執行前由腳本自動讀取 `settings get system accelerometer_rotation` 與 `user_rotation` 的原值，再把兩者設為 `0`（關閉自動旋轉、固定直向），並讀回確認；不論執行成功或失敗，`finally` 都會還原原值（原值為 `null` 時以 `settings delete` 還原）並讀回比對。原值、鎖定值、鎖定讀回、還原結果與 `restoredMatchesOriginal` 寫入各項 `result.json` 的 `rotationLock`；還原失敗則該項判 FAIL。App 與 `AndroidManifest.xml` 皆未修改。
+
+**判定區（ROI）不寫死像素：** 判定區以 artboard 座標定義（artboard `ShinuanCatRoot` 為 1024x1024，`RiveView` 使用 `Fit.Contain`、預設置中），再依 App 回報的 `STAGE_RECT` 換算為截圖像素：
+
+```
+scale  = min(stage.w, stage.h) / 1024
+originX = stage.x + (stage.w - 1024 * scale) / 2
+originY = stage.y + (stage.h - 1024 * scale) / 2
+px.x = originX + roi.x * scale     px.y = originY + roi.y * scale
+px.w = roi.w * scale               px.h = roi.h * scale
+```
+
+雙眼區 artboard 座標 `x305,y321,w414,h158`、頭部區 `x193,y139,w757,h802`。S21 直向實測：截圖 `1080x2400`、`STAGE_RECT` 為 `x0,y303,w1080,h1606`（scale 約 1.0547），雙眼區換算為 `x322,y905,w436,h166`。各項 `result.json` 的 `testEnvironment` 記錄截圖尺寸、方向、`STAGE_RECT` 與實際使用的 ROI（artboard 與像素）；每項另輸出 `roi-overlay.png`（藍＝舞台、紅＝頭部區、綠＝雙眼區，疊在直向截圖上）供目視核對。
+
+**fail-fast 條件：** ① 截圖不是直向（高 > 寬）；② `STAGE_RECT` 或任何 ROI 超出截圖範圍；③ ROI 換算後面積為 0；④ 旋轉鎖定未能讀回確認或未能還原。任一成立該項直接 FAIL 並於 `result.json` 的 `failFast` 與 `verdict` 寫明原因，不再以其他數值補判。
+
+**眨眼取樣方式（取樣覆蓋調整，判準與門檻公式不變）：** `adb screencap` 單張約 1 秒，而眨眼僅數百毫秒；改版前以逐張連拍抓眨眼，在直向實測有偶發漏拍（見下）。C1 現改為 `screenrecord` 錄影 14 秒（前 3 秒靜止取 idle），送出 `blinkTrigger` 後以 `ffmpeg` 每秒 15 格、僅裁切雙眼區逐格計深色像素（亮度 < 60）；門檻仍為 `max(1, 2 × idle 範圍)`，判定仍為觸發後任一格相對 idle 最小值的減少量 > 門檻。需要電腦端有 `ffmpeg`（本次未安裝任何套件，使用機器既有版本）。C6 水平拖曳改為拖曳 4.5 秒並多取 1 張中段截圖，C6 點擊迴圈改為 60 次，同樣只增加取樣覆蓋。
+
+**直向實測（S21，2026-12-09，開發自測，不等於獨立 QA 驗收）：**
+
+| 項目 | 結果 |
+| --- | --- |
+| C1 第 1／2 次 | PASS／PASS：idle 範圍 485／461 px、門檻 970／922 px、`dropMax` 4644／4572 px；`pidSame: true` |
+| C6 第 1／2 次 | PASS／PASS：點擊 `dropMax` 2282／2386 px（門檻 772／756 px）；水平拖曳 4/4 通過（眼區重心位移 22.4～66.3 px，門檻 10.5／11.3 px）；垂直拖曳不計入（D3） |
+| C4 | PASS：18/18 讀回、顯著動作 index 2/3/4 共 9/9 視覺通過；`burstThresholdPct` 9.287 |
+| slots17 | PASS：4 組外觀皆 17/17 registered；可見換圖差異 12.8–25.2%、外觀間差異 23.6–24.4% |
+
+**如實揭露的未通過紀錄（改取樣前）：** 同一程式碼以逐張連拍抓眨眼時，C1 在直向多次未通過（`dropMax` 41、450、320、169、236、244 px 對門檻約 640–800 px；亦有 2407、2589 px 的通過），判定為取樣漏拍而非功能缺陷，因此改為錄影取樣；另有 1 次因 App 程序在執行中途重啟（`pidSame: false`）判 FAIL，重跑後未再出現，原因未查明。C6 第 2 次曾因 `left-in-range` 眼區重心位移 7.21 px 低於門檻 9.19 px 而 3/4 FAIL，改為拖曳 4.5 秒並多取 1 張截圖後重跑 2 次皆 4/4。
 
 ## 6. 已知限制（階段 C）
 

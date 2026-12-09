@@ -6,26 +6,33 @@
  * Android Runtime（@rive-app/react-native 0.5.18）沒有 statechange 事件可訂閱，故以讀回值＋像素差異＋截圖佐證。
  */
 
-import { spawn } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import pngjs from 'pngjs';
 import { VM_PROPERTIES, VARIANT_IDS } from '../src/contract';
 import {
   BUILD_DIR,
+  GuardError,
   LogcatWatcher,
   PACKAGE,
   adb,
   adbPath,
   argValue,
+  artboardRectToPx,
+  assertRectInImage,
   deviceInfo,
   loadAndWait,
+  lockPortrait,
   pidOf,
+  restoreRotation,
   screencap,
   sendCommand,
   serial,
   sleep,
   writeJson,
+  type Rect,
+  type RotationLockRecord,
   type SpikeEvent,
 } from './spike-c-lib';
 
@@ -38,11 +45,114 @@ function readPng(p: string): Img {
   return PNG.sync.read(readFileSync(p));
 }
 
-interface Rect {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
+// ---------------------------------------------------------------------------
+// PO D8：測試時暫鎖直向、判定區依 STAGE_RECT 換算、fail-fast
+// ---------------------------------------------------------------------------
+
+/** 本次執行的環境紀錄（寫入 result.json 的 `testEnvironment`）。 */
+interface RunCtx {
+  screenshot: { w: number; h: number; orientation: 'portrait' | 'landscape' | 'square' } | null;
+  stage: Rect | null;
+  /** 實際使用的判定區：artboard 座標與換算後的像素。 */
+  rois: Record<string, { artboard: Rect; px: Rect }>;
+}
+let runCtx: RunCtx = { screenshot: null, stage: null, rois: {} };
+
+/** 貓頭部判定區（artboard 1024×1024 座標；由 R1 橫向舞台 2400×421 之像素 ROI 反推）。 */
+const HEAD_ROI_ARTBOARD: Rect = { x: 193, y: 139, w: 757, h: 802 };
+/** 貓雙眼判定區（artboard 座標，同上來源；眼睛錨點 eye_L/R (418,395)/(606,395)）。 */
+const EYE_ROI_ARTBOARD: Rect = { x: 305, y: 321, w: 414, h: 158 };
+
+function setPx(img: Img, x: number, y: number, rgb: [number, number, number]): void {
+  if (x < 0 || y < 0 || x >= img.width || y >= img.height) return;
+  const i = (y * img.width + x) * 4;
+  img.data[i] = rgb[0];
+  img.data[i + 1] = rgb[1];
+  img.data[i + 2] = rgb[2];
+  img.data[i + 3] = 255;
+}
+
+function orientationOf(w: number, h: number): 'portrait' | 'landscape' | 'square' {
+  return h > w ? 'portrait' : h < w ? 'landscape' : 'square';
+}
+
+/** 依 App 回報的 STAGE_RECT 與截圖尺寸換算 artboard 判定區；超出截圖或面積為 0 即丟 GuardError（D8-3）。 */
+function roiPx(name: string, img: Img, roi: Rect): Rect {
+  if (!stage) throw new GuardError('未取得 STAGE_RECT，無法換算判定區', { label: name });
+  const px = artboardRectToPx(stage, img.width, img.height, roi, name);
+  runCtx.rois[name] = { artboard: roi, px };
+  return px;
+}
+
+/** 截圖方向須為直向（高>寬），且 STAGE_RECT 須落在截圖內；否則 fail-fast（D8-3）。 */
+function checkLayout(dir: string): void {
+  const p = join(OUT, dir, 'orientation-check.png');
+  screencap(p);
+  const img = readPng(p);
+  const orientation = orientationOf(img.width, img.height);
+  runCtx.screenshot = { w: img.width, h: img.height, orientation };
+  runCtx.stage = stage ? { ...stage } : null;
+  if (orientation !== 'portrait') throw new GuardError(`截圖方向不符預期（預期直向，實測 ${img.width}x${img.height} ${orientation}）`, { imageSize: { w: img.width, h: img.height }, orientation });
+  if (!stage) throw new GuardError('未取得 STAGE_RECT', {});
+  assertRectInImage({ x: Math.round(stage.x), y: Math.round(stage.y), w: Math.round(stage.w), h: Math.round(stage.h) }, img.width, img.height, 'STAGE_RECT', { stage });
+}
+
+/**
+ * 包裝一次驗收：開跑前記下並鎖定直向，結束（含例外）一律還原並讀回；原值／鎖定值／還原結果、截圖尺寸與方向、判定區寫入 result.json。
+ * GuardError 時於 result.json 寫入 verdict FAIL 與原因。
+ */
+async function guarded(dir: string, fn: () => Promise<void>): Promise<void> {
+  runCtx = { screenshot: null, stage: null, rois: {} };
+  stage = null;
+  let rot: RotationLockRecord | null = null;
+  let err: unknown = null;
+  try {
+    rot = await lockPortrait();
+    await fn();
+  } catch (e) {
+    err = e;
+  } finally {
+    if (rot) await restoreRotation(rot);
+  }
+  const resultPath = join(OUT, dir, 'result.json');
+  let result: Record<string, unknown> = {};
+  try {
+    result = JSON.parse(readFileSync(resultPath, 'utf8')) as Record<string, unknown>;
+  } catch {
+    result = { case: dir, verdict: 'FAIL／需人工判讀' };
+  }
+  if (err instanceof GuardError) {
+    result.verdict = 'FAIL（fail-fast：判定區／截圖方向檢核未過，PO D8-3）';
+    result.failFast = { reason: err.message, details: err.details };
+  } else if (err) {
+    result.verdict = 'FAIL／需人工判讀';
+    result.error = String(err instanceof Error ? err.stack ?? err.message : err).slice(0, 600);
+  }
+  if (rot && rot.restoredMatchesOriginal !== true) {
+    result.verdict = 'FAIL（旋轉設定未能還原）';
+  }
+  // 佐證圖：於直向截圖上框出判定區（紅＝頭部、綠＝雙眼、藍＝STAGE_RECT）
+  try {
+    if (runCtx.screenshot && Object.keys(runCtx.rois).length > 0) {
+      const img = readPng(join(OUT, dir, 'orientation-check.png'));
+      const box = (r: Rect, rgb: [number, number, number]) => {
+        for (let t = 0; t < 4; t++) {
+          for (let x = r.x; x < r.x + r.w; x++) for (const y of [r.y + t, r.y + r.h - 1 - t]) setPx(img, x, y, rgb);
+          for (let y = r.y; y < r.y + r.h; y++) for (const x of [r.x + t, r.x + r.w - 1 - t]) setPx(img, x, y, rgb);
+        }
+      };
+      if (runCtx.stage) box({ x: Math.round(runCtx.stage.x), y: Math.round(runCtx.stage.y), w: Math.round(runCtx.stage.w), h: Math.round(runCtx.stage.h) }, [0, 0, 255]);
+      for (const [name, v] of Object.entries(runCtx.rois)) box(v.px, name.includes('head') ? [255, 0, 0] : [0, 200, 0]);
+      writeFileSync(join(OUT, dir, 'roi-overlay.png'), PNG.sync.write(img));
+      result.roiOverlay = `${dir}/roi-overlay.png`;
+    }
+  } catch (e) {
+    result.roiOverlay = `UNAVAILABLE：${String(e).slice(0, 120)}`;
+  }
+  result.rotationLock = rot ?? 'UNAVAILABLE：鎖定直向失敗';
+  result.testEnvironment = { ...runCtx, note: 'PO D8：判定區依 artboard 座標 × Fit.Contain 置中換算至 STAGE_RECT；超出截圖／面積 0／方向非直向即 FAIL' };
+  writeJson(resultPath, result);
+  if (err) throw err;
 }
 
 /** 舞台區域（預設：扣除上方資訊列與下方按鈕列的中間 84%）；之後以 App 回報的 STAGE_RECT 覆蓋。 */
@@ -59,6 +169,7 @@ function diffFrac(a: string, b: string, thresh = 24, region?: Rect): number {
   const B = readPng(b);
   if (A.width !== B.width || A.height !== B.height) return 1;
   const r = region ?? stageOf(A);
+  assertRectInImage(r, A.width, A.height, region ? 'diffFrac 區域' : 'diffFrac 舞台區域');
   let n = 0;
   let total = 0;
   for (let y = r.y; y < Math.min(A.height, r.y + r.h); y++) {
@@ -74,6 +185,7 @@ function diffFrac(a: string, b: string, thresh = 24, region?: Rect): number {
 /** 區域內「深色像素」（亮度<60，瞳孔）數量；對貓 idle 呼吸造成的數 px 位移不敏感（只要區域涵蓋雙眼）。 */
 function darkCount(p: string, r: Rect): number {
   const A = readPng(p);
+  assertRectInImage(r, A.width, A.height, 'darkCount 區域');
   let n = 0;
   for (let y = r.y; y < Math.min(A.height, r.y + r.h); y++) {
     for (let x = r.x; x < Math.min(A.width, r.x + r.w); x++) {
@@ -87,6 +199,7 @@ function darkCount(p: string, r: Rect): number {
 /** 區域內深色像素（亮度<60）的水平重心 x；無深色像素回傳 NaN。水平注視／轉頭時瞳孔重心會位移，與呼吸（主要垂直）較無關。 */
 function darkCentroidX(p: string, r: Rect): number {
   const A = readPng(p);
+  assertRectInImage(r, A.width, A.height, 'darkCentroidX 區域');
   let n = 0;
   let sx = 0;
   for (let y = r.y; y < Math.min(A.height, r.y + r.h); y++) {
@@ -159,6 +272,7 @@ async function prepare(w: LogcatWatcher, dir: string): Promise<{ pid: number | n
   writeJson(join(OUT, dir, 'env.json'), { device: deviceInfo(), serial: serial(), stage, backend: w.events.find((e) => e.event === 'LOAD_BEGIN')?.data.backend ?? null, load: r.fileOk.event });
   const loadOk = r.fileOk.event === 'LOAD_FILE_OK' && r.ready?.event === 'VIEW_READY';
   if (!loadOk) throw new Error(`SpikeC 載入失敗（不繼續補驗）：${JSON.stringify(r.fileOk.data).slice(0, 300)}`);
+  checkLayout(dir); // D8-3：截圖須為直向，STAGE_RECT 須在截圖內
   return { pid: pidOf(), loadOk };
 }
 
@@ -187,7 +301,17 @@ async function noiseFloor(dir: string): Promise<{ maxFrac: number; shots: string
   return { maxFrac: Math.max(...d), shots };
 }
 
-const changedThreshold = (noise: number) => Math.max(0.0005, noise * 2);
+/** C1 blinkTrigger 連拍張數（門檻不變，只調整取樣覆蓋）。 */
+/** C6 點擊連拍張數：單張 screencap 約 1 秒，點擊迴圈 60 次（約 20～30 秒）須涵蓋整段連拍；門檻不變。 */
+const TAP_BURST_N = 20;
+/** C1 眨眼改螢幕錄影取樣：錄影秒數、觸發前靜止秒數、取樣 fps。 */
+const BLINK_REC_SEC = 14;
+const BLINK_IDLE_SEC = 3;
+const BLINK_FPS = 15;
+/** 連續觸發次數：單張 screencap 約 1 秒，須讓觸發期間（count×150ms）涵蓋整段連拍（D8 實測：count=24 只涵蓋前 4 張，眨眼常漏拍）。 */
+const BLINK_TRIGGER_COUNT = 40;
+
+const changedThreshold =(noise: number) => Math.max(0.0005, noise * 2);
 
 // ---------------------------------------------------------------------------
 // C1：12 個 VM 屬性逐一寫入
@@ -207,7 +331,7 @@ const C1_VALUES: Record<string, number | boolean> = {
   localMotionIndex: 1,
 };
 
-export async function c1(): Promise<void> {
+async function c1Inner(): Promise<void> {
   const dir = 'c1';
   const w = new LogcatWatcher();
   w.start();
@@ -248,30 +372,53 @@ export async function c1(): Promise<void> {
       });
     }
     // Trigger：blinkTrigger（畫面效果判定）。只比對貓頭部裁切區（眼眶收合僅影響此區）。
-    // 先量頭部區 idle 雜訊底（6 張、兩兩最大差），再以 vmtrig count=24／intervalMs=150 連續觸發並同時連拍。
-    // 頭部區（x1069-1380,y270-600）實測 idle 呼吸擺動雜訊達 19%，無法鑑別；眨眼只影響眼眶，故進一步縮至雙眼區（貓頭部內）。
+    // 先量頭部區 idle 雜訊底（6 張、兩兩最大差），再以 vmtrig count=220／intervalMs=150 連續觸發並同時連拍。
+    // 頭部區（橫向舊像素 x1069-1380,y270-600，現改 artboard 換算）實測 idle 呼吸擺動雜訊達 19%，無法鑑別；眨眼只影響眼眶，故進一步縮至雙眼區（貓頭部內）。
     // 逐像素差異對呼吸位移（數 px）過敏，改以「雙眼區深色像素數（瞳孔）」判定：眨眼收合眼眶時瞳孔深色像素會明顯減少，與數 px 位移無關。
-    const head: Rect = { x: 1115, y: 345, w: 170, h: 65 };
-    const headNoiseShots: string[] = [];
-    for (let i = 0; i < 6; i++) {
-      headNoiseShots.push(shot(dir, `blink-headnoise-${i}.png`));
-      await sleep(300);
-    }
-    const idleDark = headNoiseShots.map((s) => darkCount(abs(s), head));
+    // PO D8-2：判定區不寫死像素；以雙眼區 artboard 座標依 STAGE_RECT 換算（直向、橫向皆適用），超出截圖即 FAIL
+    const head: Rect = roiPx('c1-eyeRoi', readPng(abs(noise.shots[0]!)), EYE_ROI_ARTBOARD);
+    const base = shot(dir, 'blinkTrigger-0-before.png');
+    // 螢幕錄影取樣（約 ${BLINK_FPS} fps）：adb screencap 單張約 1 秒，眨眼僅數百 ms，逐張連拍不可靠（見 README §5.5）。
+    // 錄影起始後先靜止 BLINK_IDLE_SEC 秒（idle 取樣），再送 blinkTrigger，錄影結束後以 ffmpeg 僅裁切雙眼區並逐格計深色像素。
+    const devVid = '/sdcard/shinuan_c1_blink.mp4';
+    adb(['shell', `rm -f ${devVid}`], { allowFail: true });
+    const rec = spawn(adbPath(), ['-s', serial(), 'shell', `screenrecord --time-limit ${BLINK_REC_SEC} ${devVid}`], { stdio: 'ignore' });
+    await sleep(BLINK_IDLE_SEC * 1000);
+    const trigTag = nextTag('s');
+    const trigFrom = w.mark();
+    sendCommand({ cmd: 'vmtrig', name: 'blinkTrigger', count: BLINK_TRIGGER_COUNT, intervalMs: 150, tag: trigTag });
+    const trigEv = await w.waitFor((x) => x.event === 'VM_SET' && x.data.tag === trigTag, 45_000, trigFrom);
+    const trig = trigEv.data as unknown as SetResult;
+    await new Promise<void>((r) => {
+      const t = setTimeout(r, BLINK_REC_SEC * 1000 + 15_000);
+      rec.on('close', () => {
+        clearTimeout(t);
+        r();
+      });
+    });
+    await sleep(1500);
+    adb(['pull', devVid, join(OUT, dir, 'blink-record.mp4')], { timeoutMs: 120_000 });
+    const imgRef = readPng(abs(noise.shots[0]!));
+    const framesDir = join(OUT, dir, 'blink-frames');
+    mkdirSync(framesDir, { recursive: true });
+    // 影片先縮放成與截圖相同尺寸，再依同一 ROI 裁切（ROI 仍由 artboard 座標換算）
+    const ff = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', join(OUT, dir, 'blink-record.mp4'), '-vf', `fps=${BLINK_FPS},scale=${imgRef.width}:${imgRef.height},crop=${head.w}:${head.h}:${head.x}:${head.y}`, join(framesDir, 'f%03d.png')], { encoding: 'utf8' });
+    if (ff.status !== 0) throw new Error('ffmpeg 擷取影格失敗：' + String(ff.stderr).slice(0, 300));
+    const frameFiles = readdirSync(framesDir).filter((n) => n.endsWith('.png')).sort();
+    const full = (p: string): Rect => {
+      const A = readPng(p);
+      return { x: 0, y: 0, w: A.width, h: A.height };
+    };
+    const frameDark = frameFiles.map((n) => darkCount(join(framesDir, n), full(join(framesDir, n))));
+    const skip = Math.round(BLINK_FPS * 0.7); // 略過錄影起始的不穩定格
+    const idleN = Math.round(BLINK_FPS * (BLINK_IDLE_SEC - 0.5)) - skip; // 觸發前 idle 格
+    const idleDark = frameDark.slice(skip, skip + idleN);
+    const burstDark = frameDark.slice(Math.round(BLINK_FPS * (BLINK_IDLE_SEC + 0.3)));
     const idleMin = Math.min(...idleDark);
     const idleMax = Math.max(...idleDark);
     const headNoise = idleMax - idleMin;
     const headThr = Math.max(1, headNoise * 2);
-    const base = shot(dir, 'blinkTrigger-0-before.png');
-    const trigTag = nextTag('s');
-    const trigFrom = w.mark();
-    sendCommand({ cmd: 'vmtrig', name: 'blinkTrigger', count: 24, intervalMs: 150, tag: trigTag });
-    const burst: string[] = [];
-    for (let i = 0; i < 8; i++) burst.push(shot(dir, `blinkTrigger-burst-${i}.png`));
-    const trigEv = await w.waitFor((x) => x.event === 'VM_SET' && x.data.tag === trigTag, 15_000, trigFrom);
-    const trig = trigEv.data as unknown as SetResult;
-    await sleep(1500);
-    const burstDark = burst.map((b) => darkCount(abs(b), head));
+    await sleep(500);
     const dropMax = idleMin - Math.min(...burstDark); // 相對 idle 最小值的最大減少量（保守）
     const diffs = burstDark.map((d) => Math.abs(d - (idleMin + idleMax) / 2) / Math.max(1, (idleMin + idleMax) / 2));
     const headThrFinal = headThr;
@@ -280,7 +427,7 @@ export async function c1(): Promise<void> {
       type: 'Trigger',
       triggerOk: trig.ok,
       error: trig.error,
-      method: 'vmtrig count=24 intervalMs=150；比對區＝貓雙眼區 x1115-1285,y345-410 的深色像素數（亮度<60）；idle 6 張取最小／最大；門檻＝max(1, 2×idle 範圍)；判定＝burst 中任一張相對 idle 最小值的減少量（dropMax）>門檻（頭部大區逐像素差異 idle 雜訊 19~43% 不可鑑別，見 blink-headnoise 截圖）',
+      method: `vmtrig count=${BLINK_TRIGGER_COUNT} intervalMs=150；改以 screenrecord 錄影（${BLINK_REC_SEC} 秒，前 ${BLINK_IDLE_SEC} 秒靜止）＋ffmpeg ${BLINK_FPS}fps 裁切雙眼區逐格取樣（adb screencap 單張約 1 秒會漏掉數百 ms 的眨眼）；比對區＝貓雙眼區（artboard 座標 x305,y321,w414,h158 依 STAGE_RECT 換算；實際像素見 headRegion）的深色像素數（亮度<60）；idle 格取最小／最大；門檻＝max(1, 2×idle 範圍)；判定＝觸發後任一格相對 idle 最小值的減少量（dropMax）>門檻，判準與門檻公式不變`,
       headRegion: head,
       idleDarkCounts: idleDark,
       burstDarkCounts: burstDark,
@@ -290,7 +437,9 @@ export async function c1(): Promise<void> {
       maxDiffPct: pct(Math.max(...diffs)),
       noiseFloorPct: pct(noise.maxFrac),
       screenChanged: dropMax > headThrFinal,
-      screenshots: [base, ...burst],
+      screenshots: [base],
+      video: `${dir}/blink-record.mp4`,
+      frames: frameFiles.length,
     };
     const raw = w.raw.slice(rawFrom);
     pidAfter = pidOf();
@@ -322,7 +471,7 @@ export async function c1(): Promise<void> {
 // C4：動作（coreAnimIndex／tailStateIndex）
 // ---------------------------------------------------------------------------
 
-export async function c4(): Promise<void> {
+async function c4Inner(): Promise<void> {
   const dir = 'c4';
   const w = new LogcatWatcher();
   w.start();
@@ -522,7 +671,7 @@ function flatWrites(evs: Array<Record<string, unknown>>): Write[] {
   return evs.flatMap((e) => (e.writes as Write[]) ?? []);
 }
 
-export async function c6(): Promise<void> {
+async function c6Inner(): Promise<void> {
   const dir = 'c6';
   const w = new LogcatWatcher();
   w.start();
@@ -537,8 +686,10 @@ export async function c6(): Promise<void> {
     const thr = changedThreshold(noise.maxFrac);
     const base = shot(dir, 'base.png');
     // D3：貓頭部 ROI（與 C1 同一區）；水平拖曳可用全舞台或頭部 ROI 任一達門檻；眨眼用雙眼區深色像素數
-    const headRoi: Rect = { x: 1069, y: 270, w: 311, h: 330 };
-    const eyeRoi: Rect = { x: 1115, y: 345, w: 170, h: 65 };
+    // PO D8-2：判定區以 artboard 座標依 STAGE_RECT 換算，不寫死像素；超出截圖／面積 0 即 FAIL
+    const baseImg = readPng(abs(base));
+    const headRoi: Rect = roiPx('c6-headRoi', baseImg, HEAD_ROI_ARTBOARD);
+    const eyeRoi: Rect = roiPx('c6-eyeRoi', baseImg, EYE_ROI_ARTBOARD);
     const roiNoise = Math.max(
       diffFrac(abs(noise.shots[0]!), abs(noise.shots[1]!), 24, headRoi),
       diffFrac(abs(noise.shots[1]!), abs(noise.shots[2]!), 24, headRoi),
@@ -559,19 +710,19 @@ export async function c6(): Promise<void> {
 
     // 螢幕錄影（背景）
     const devVideo = '/sdcard/shinuan_c6.mp4';
-    const rec = spawn(adbPath(), ['-s', serial(), 'shell', `screenrecord --time-limit 40 ${devVideo}`], { stdio: 'ignore' });
+    const rec = spawn(adbPath(), ['-s', serial(), 'shell', `screenrecord --time-limit 170 ${devVideo}`], { stdio: 'ignore' });
 
     // 1) 點擊（舞台中心）：預期觸發 blinkTrigger
     let from = w.mark();
     // 加密 burst：連續 8 次點擊（間隔約 150ms，由裝置端 shell 迴圈送出，每次點擊皆走 tap → blinkTrigger）同時連拍；adb screencap 單張約數百 ms，單次點擊的眨眼太短易漏拍
     const tx = Math.round(cx);
     const ty = Math.round(cy);
-    const tapper = spawn(adbPath(), ['-s', serial(), 'shell', `for i in 1 2 3 4 5 6 7 8; do input tap ${tx} ${ty}; sleep 0.15; done`], { stdio: 'ignore' });
+    const tapper = spawn(adbPath(), ['-s', serial(), 'shell', `i=0; while [ $i -lt 60 ]; do input tap ${tx} ${ty}; sleep 0.15; i=$((i+1)); done`], { stdio: 'ignore' });
     const tapBurst: string[] = [];
-    for (let i = 0; i < 10; i++) tapBurst.push(shot(dir, `tap-burst-${i}.png`));
+    for (let i = 0; i < TAP_BURST_N; i++) tapBurst.push(shot(dir, `tap-burst-${i}.png`));
     await new Promise<void>((r) => {
       tapper.on('close', () => r());
-      setTimeout(r, 8_000);
+      setTimeout(r, 60_000);
     });
     await sleep(500);
     const tapEv = touchWrites(w, from);
@@ -582,7 +733,7 @@ export async function c6(): Promise<void> {
       events: tapEv,
       blinkTriggered: flatWrites(tapEv).some((x) => x.name === 'blinkTrigger' && x.ok),
       burstMaxDiffPct: pct(Math.max(...tapDiffs)),
-      method: 'D3：雙眼區 ROI（x1115-1285,y345-410）深色像素數；門檻＝max(1,2×idle 範圍)；判定＝burst 相對 idle 最小值最大減少量>門檻',
+      method: 'D3／D8：雙眼區 ROI（artboard 座標 x305,y321,w414,h158 依 STAGE_RECT 換算，實際像素見 eyeRoi）深色像素數；門檻＝max(1,2×idle 範圍)；判定＝burst 相對 idle 最小值最大減少量>門檻',
       eyeRoi,
       idleDarkCounts: idleDark,
       burstDarkCounts: tapDark,
@@ -604,11 +755,12 @@ export async function c6(): Promise<void> {
     ];
     for (const d of defs) {
       from = w.mark();
-      const sw = inputSwipe(cx, cy, cx + d.dx * stage.w, cy + d.dy * stage.h, 2500);
+      const sw = inputSwipe(cx, cy, cx + d.dx * stage.w, cy + d.dy * stage.h, 4500);
       await sleep(900);
       const mid = [shot(dir, `drag-${d.name}-mid0.png`)];
       await sleep(400);
       mid.push(shot(dir, `drag-${d.name}-mid1.png`));
+      mid.push(shot(dir, `drag-${d.name}-mid2.png`)); // 拖曳拉長為 4.5 秒並多取 1 張中段截圖：單張 screencap 約 1 秒，增加取樣覆蓋，判準與門檻不變
       await sw;
       await sleep(900);
       const end = shot(dir, `drag-${d.name}-end.png`);
@@ -658,9 +810,10 @@ export async function c6(): Promise<void> {
     for (const n of ['lookX', 'lookY', 'turnDir', 'petTilt']) await vmSet(w, n, 0, 'host');
 
     await sleep(500);
+    adb(['shell', 'pkill -2 screenrecord'], { allowFail: true }); // 正常結束錄影（SIGINT）以寫出完整 mp4
     await new Promise<void>((r) => {
       rec.on('close', () => r());
-      setTimeout(r, 42_000);
+      setTimeout(r, 20_000);
     });
     let video: string | null = null;
     try {
@@ -706,7 +859,7 @@ export async function c6(): Promise<void> {
 // slots17：以正式 shinuan_cat_core.riv 在 SpikeC 實機驗證 17 槽「可見換圖」
 // ---------------------------------------------------------------------------
 
-export async function slots17(): Promise<void> {
+async function slots17Inner(): Promise<void> {
   const dir = 'slots17';
   const w = new LogcatWatcher();
   w.start();
@@ -734,6 +887,12 @@ export async function slots17(): Promise<void> {
     };
     // 負向對照：鍵值為資產名稱（17 張註冊但畫面不套用），作為「未換圖」基準
     await loadEvents('name-keys-no-apply', { variant: 'cream_tabby', keyMode: 'name' });
+    // D8-3：取得 STAGE_RECT 並檢核截圖方向（須直向）與舞台區域在截圖內
+    const rectFrom = w.mark();
+    sendCommand({ cmd: 'rect', tag: nextTag('r') });
+    const rectEv = await w.waitFor((e) => e.event === 'STAGE_RECT', 8000, rectFrom).catch(() => null);
+    if (rectEv) stage = { x: Number(rectEv.data.x), y: Number(rectEv.data.y), w: Number(rectEv.data.w), h: Number(rectEv.data.h) };
+    checkLayout(dir);
     for (const v of VARIANT_IDS) await loadEvents(`unique-${v}`, { variant: v });
     const noApply = abs(shots['name-keys-no-apply']!);
     const diffs = Object.fromEntries(VARIANT_IDS.map((v) => [v, pct(diffFrac(noApply, abs(shots[`unique-${v}`]!)))]));
@@ -762,3 +921,9 @@ export async function slots17(): Promise<void> {
     w.stop();
   }
 }
+
+// PO D8：C1／C4／C6／17 槽開跑前暫鎖直向，結束（含失敗）還原；判定區 fail-fast
+export const c1 = (): Promise<void> => guarded('c1', c1Inner);
+export const c4 = (): Promise<void> => guarded('c4', c4Inner);
+export const c6 = (): Promise<void> => guarded('c6', c6Inner);
+export const slots17 = (): Promise<void> => guarded('slots17', slots17Inner);
