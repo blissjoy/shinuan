@@ -228,7 +228,8 @@ async function runOnce(n, outDir, env) {
     return size;
   };
   let recorder = null;
-  const remoteVideo = `/sdcard/vslice-run${n}.mp4`;
+  // 輸出檔名含時間戳，使其可作為「本次錄影」的唯一識別（PIT-010：以 cmdline 確認 PID 歸屬）
+  const remoteVideo = `/sdcard/vslice-run${n}-${Date.now()}.mp4`;
   try {
     // 冷啟動
     shell(`am force-stop ${PACKAGE}`);
@@ -289,12 +290,13 @@ async function runOnce(n, outDir, env) {
     syncConsumed();
     step('Home 舞台載入（讀回 coreAnimIndex=0、isSleeping=false）', stage !== null, stage ?? '300s 內舞台未就緒');
     result.metrics.stageReadyAfterAdoptMs = Date.now() - t1;
-    const recPidsBefore = screenrecordPids();
     recorder = spawn(adbBin(), ['-s', SERIAL, 'shell', 'screenrecord', '--time-limit', '170', remoteVideo], { stdio: 'ignore' });
     recStart = Date.now();
     await sleep(1500);
-    // 只記錄本腳本啟動的 screenrecord PID（PIT-009／010：結束時不得波及其他錄影程序）
-    recorder.devicePids = screenrecordPids().filter((p) => !recPidsBefore.includes(p));
+    // 只記錄「cmdline 含本次專屬輸出檔路徑」的 screenrecord PID（PIT-009／010）；確認不了就不記，結束時不送任何訊號
+    recorder.devicePids = screenrecordPids().filter((p) =>
+      shell(`cat /proc/${p}/cmdline`, { allowFail: true }).replace(/\0/g, ' ').includes(remoteVideo),
+    );
 
     // 判定區（PIT-001／002）：舞台矩形（dp）→ 截圖像素，超界／面積 0 → FAIL
     const rect = await cmd('rect');
