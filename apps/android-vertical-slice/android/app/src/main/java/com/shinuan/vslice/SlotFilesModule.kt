@@ -31,7 +31,14 @@ class SlotFilesModule(context: ReactApplicationContext) : ReactContextBaseJavaMo
   @ReactMethod
   fun clear(promise: Promise) {
     try {
-      val failed = dir().listFiles()?.filter { it.exists() && !it.delete() }?.map { it.name } ?: emptyList()
+      val d = dir()
+      if (!d.exists()) return promise.resolve(null)
+      val files = d.listFiles()
+      if (files == null) {
+        promise.reject("E_SLOT_FILES", "clear 無法列舉目錄：${d.absolutePath}")
+        return
+      }
+      val failed = files.filter { it.exists() && !it.delete() }.map { it.name }
       if (failed.isNotEmpty()) {
         promise.reject("E_SLOT_FILES", "clear 無法刪除 ${failed.size} 個檔案：${failed.joinToString(",")}")
       } else {
