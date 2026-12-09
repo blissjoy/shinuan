@@ -236,9 +236,8 @@ S21 的 USB 充電孔資料接點異常（只能充電），故本單以**無線
 
 ## 5. 階段 C：Rive Runtime Spike（預設 backend，PO 決策 H1）
 
-> 任務：`SHINUAN-ENV-ANDROID-RIVE`（Issue #122）階段 C。依 PO 決策 H1，只用預設 backend（`experimental`）完成 C0、C2、C3（評估）、C5、C7、C8、C9。
-> **C1（Inputs）、C4（動作）、C6（觸控驅動 Input）本單不做**，延到 #130 事項 D（Data Binding）完成後補驗。legacy backend 只做過 C0 探測，不用於驗收。
-> **Input 只保留 C0 探測（H3）**：App 只提供單一 `probe` 命令，對 12 個 Input 各試寫一次、只記錄結果；沒有 Input 的設定、讀取、觸發命令，也沒有觸控／手勢驅動。C1、C4、C6 延至 #130 D。
+> 任務：`SHINUAN-ENV-ANDROID-RIVE`（Issue #122）階段 C。依 PO 決策 H1，只用預設 backend（`experimental`）完成 C0、C2、C3（評估）、C5、C7、C8、C9；C1、C4、C6 已於 Issue #170（第 2b 單）改以 ViewModel Data Binding 在 S21 補驗，見 5.9。legacy backend 只做過 C0 探測，不用於驗收。
+> **舊 State Machine Input 路線已移除**：Android `experimental` backend 不支援 SMI Input（`UnsupportedOperationException: SMI inputs not supported in experimental API`）；現行 App 以 `CatMainVM` ViewModel（`dataBind`）驅動 12 個屬性，並提供 `probe`／`vmset`／`vmget`／`vmtrig` 命令與觸控／拖曳手勢處理（見 5.6、5.9）。
 > 本節為開發自測紀錄與 QA 重現步驟，不等於 QA 驗收。
 
 ### 5.1 套件與建置設定
@@ -274,7 +273,7 @@ corepack pnpm android-spike:assets push --serial <S21 序號>
 
 預期：
 
-- `precompose`：第一行 `契約比對通過：17 槽、12 Inputs、ShinuanCatRoot／CatMainSM、4 組外觀`，接著 4 行 `<外觀> @1024: 17 槽（合成 … ms，PNG 編碼 … ms…）`，最後一行含 `.riv SHA-256 2c7c440c9b0eb9a2bfed986b9a8f515e32467d1906a400977d38d5dfbfb0082e`。
+- `precompose`：第一行 `契約比對通過：17 槽（assetId／uniqueName）、12 VM 屬性（CatMainVM）、ShinuanCatRoot／CatMainSM、4 組外觀、.riv SHA-256 de14d503cbc0…`，接著 4 行 `<外觀> @1024: 17 槽（合成 … ms，PNG 編碼 … ms…）`，最後一行含完整 `.riv SHA-256 de14d503cbc08647b31717349a6b9c8a0b98c4112ec4135ef3b591c5f8c1624c`（以 `assets/rive/shinuan_cat_core.manifest.json` 為準）。
 - 產物在 `apps/android-rive-spike/build/spike-c/device/`（已被本 App `.gitignore` 的 `build/` 忽略，不入庫）。
 - `push`：`已推送到 /storage/emulated/0/Android/data/com.shinuan.rivespike/files/spike-c（75 個檔案）`。若顯示「擁有者是 shell」或「不存在」，先執行 `adb -s <序號> shell rm -rf /storage/emulated/0/Android/data/com.shinuan.rivespike`，再啟動一次 App 後重推。
 
@@ -282,7 +281,7 @@ corepack pnpm android-spike:assets push --serial <S21 序號>
 
 ### 5.3 槽位鍵值（uniqueName）對照
 
-新 Runtime 以 uniqueName（`<名稱>-<assetId>`）比對 referenced assets；以資產名稱（`slot_head`）為鍵值時，Runtime 會顯示 registered 但**不套用、也不報錯**（C0 實測）。本 `.riv`（SHA-256 `2c7c440c…0082e`）的對照：
+新 Runtime 以 uniqueName（`<名稱>-<assetId>`）比對 referenced assets；以資產名稱（`slot_head`）為鍵值時，Runtime 會顯示 registered 但**不套用、也不報錯**（C0 實測）。本 `.riv`（SHA-256 `de14d503…1624c`，以 manifest 為準）的對照：
 
 | 槽位 | 鍵值 | 槽位 | 鍵值 |
 | --- | --- | --- | --- |
@@ -296,7 +295,7 @@ corepack pnpm android-spike:assets push --serial <S21 序號>
 | `slot_nose` | `slot_nose-8` | `slot_tail` | `slot_tail-17` |
 | `slot_body_torso` | `slot_body_torso-9` | | |
 
-assetId 由 Rive 匯出時指派，不在 #120 契約內（契約修訂併入 #130 D）。程式見 `src/contract.ts` 的 `slotUniqueName()`、`RIV_SHA256`。
+assetId 由 Rive 匯出時指派，並已納入 `assets/rive/shinuan_cat_core.manifest.json`（由 `rivManifest.generated.ts` 核對）。程式見 `src/contract.ts` 的 `slotUniqueName()`、`RIV_SHA256`。
 
 ### 5.4 換圖失敗偵測
 
@@ -316,7 +315,7 @@ assetId 由 Rive 匯出時指派，不在 #120 契約內（契約修訂併入 #1
 
 前置：Metro 已啟動（`corepack pnpm android-spike:start`）、`adb -s <序號> reverse tcp:8081 tcp:8081`、手機解鎖且 App 在前景、已完成 5.2。PowerShell 先設定 `$env:ANDROID_HOME = 'D:\Dev\Android\Sdk'`。
 
-驗證期間請把自動旋轉關閉並固定直向，結束後還原：
+驗證期間請把自動旋轉關閉並固定直向，結束後還原（`c1`、`c4`、`c6`、`slots17` 由腳本自動鎖定並還原，見 5.9.1）：
 
 ```powershell
 adb -s <序號> shell settings get system accelerometer_rotation   # 記下原值
@@ -340,7 +339,7 @@ adb -s <序號> shell settings put system user_rotation 0
 
 預期（開發自測結果，數值會有差異）：
 
-- `c0`：`positive.backend` 為 `experimental`；`artboardNames` 含 `ShinuanCatRoot`；`positive.riveErrors` 為 `[]`；`badStateMachine` 回報 `Could not create state machine with name "NoSuchSM"…`；`inputProbe` 由單一 `probe` 命令產生，須有 12 筆且皆 `ok: false`、錯誤為 `UnsupportedOperationException: SMI inputs not supported in experimental API`（Input 延至 #130 D）；`inputProbeSummary` 的 `expected`、`reported`、`appTotal` 皆為 12。
+- `c0`：`positive.backend` 為 `experimental`；`artboardNames` 含 `ShinuanCatRoot`；`positive.riveErrors` 為 `[]`；`badStateMachine` 回報 `Could not create state machine with name "NoSuchSM"…`；`vmProbe` 由單一 `probe` 命令產生，須有 12 筆（`VM_PROBE`；Number／Boolean 寫入後讀回一致、Trigger 觸發）；`vmProbeSummary` 的 `expected`、`reported`、`appTotal` 皆為 12。
 - `c2`：4 組外觀皆 `loaded 17`，`logcat.consistent: true`；6 個負向案例皆 `verdict: PASS`（`skip`→`missing`、檔案不存在→`missing`、損毀→`error`、組合案例 13／2／2、`.riv` 雜湊不符→全部 `error` 且 0 個注入、名稱鍵值→全部 `error`）。
 - `c5`：`pidStable: true`、`fatal: []`；背景／恢復與螢幕開關後同一個 PID、不重新載入；轉向不重新載入；重新載入 10 次每輪 `reload[].released` 皆為 `true`（逐輪判定：本輪載入開始後有收到釋放上一個檔案的 `RELEASED`），`totalPssKb` 約持平（不持續上升），`after-unload` 明顯下降。
 - `c7`、`c8`：只記錄，不比較門檻；`c8` 的 ①～⑦ 由人工檢視並排圖判定。
@@ -353,9 +352,14 @@ App 主畫面上方顯示 Runtime 版本與 backend、載入狀態、Artboard �
 | --- | --- | --- |
 | `load` | `variant`、`skip`、`absent`、`corrupt`（逗號分隔槽位）、`keyMode=name`、`expectRivSha`、`artboard`、`sm`、`runId` | 釋放目前的 Rive 檔案後重新載入 |
 | `unload` | — | 卸載 RiveView 並 `dispose()` Rive 檔案 |
-| `probe` | `tag`（只供電腦端對應結果） | C0 Input 能力探測：依 `src/contract.ts` 的 12 個 Input 各試寫一次（Number→0、Boolean→false、Trigger→觸發），逐筆以 `INPUT_PROBE` 事件記錄名稱、型別、成功與否、錯誤訊息第一行，最後 `INPUT_PROBE_DONE`。不接受外部指定的 Input 名稱或數值，不讀回，不提供操作 |
+| `probe` | `tag`（只供電腦端對應結果） | C0 ViewModel 屬性探測：依 `src/contract.ts` 的 12 個 `CatMainVM` 屬性各以安全預設值寫入（Number→0、Boolean→false、Trigger→觸發）並讀回，逐筆以 `VM_PROBE` 事件記錄名稱、型別、寫入值、讀回值、成功與否、錯誤訊息第一行，最後 `VM_PROBE_DONE`。不接受外部指定的屬性名稱或數值 |
+| `vmset` | `name`、`value`、`mode`（`raw`／`host`）、`tag` | 寫入單一 ViewModel 屬性並讀回，輸出 `VM_SET`；`host` 模式先經 `hostNormalize`（clamp／回退），`raw` 模式直接寫入 Runtime（C1／C4／C6 補驗用） |
+| `vmget` | `name`、`tag` | 讀回單一屬性，輸出 `VM_GET` |
+| `vmtrig` | `name`（`blinkTrigger`）、`tag` | 觸發 Trigger 屬性 |
+| `rect` | `tag` | 回報舞台區域，輸出 `STAGE_RECT`（供像素比對 ROI 換算） |
+| `spikec-mode` | — | 切回 SpikeC 畫面（App 可能停在 Databind Probe 畫面） |
 
-App 結果一律以 `[ShinuanSpikeC] <事件> <JSON>` 寫入 Logcat（tag `ReactNativeJS`），電腦端 `scripts/spike-c.ts` 解析這些事件。Input 只保留 C0 探測（`probe`）；App 沒有點擊、拖曳等觸控處理，C1、C4、C6 延至 #130 D。已移除的舊命令（`set`／`get`／`fire`／`pause`／`play`／`ping`）若再收到，App 只回報 `CMD_UNKNOWN`，不執行任何 Input 操作。
+App 結果一律以 `[ShinuanSpikeC] <事件> <JSON>` 寫入 Logcat（tag `ReactNativeJS`），電腦端 `scripts/spike-c.ts` 解析這些事件。App 具備觸控處理：點擊（tap）觸發 `blinkTrigger`，拖曳經宿主換算後寫入 `lookX`／`lookY`／`petTilt`／`turnDir`（start／move／end 串行化，放開後歸零），C1、C4、C6 實測見 5.9。已移除的舊命令（`set`／`get`／`fire`／`pause`／`play`／`ping`）若再收到，App 只回報 `CMD_UNKNOWN`，不執行任何操作。
 
 ### 5.7 錯誤處理與資源釋放
 
@@ -366,6 +370,69 @@ App 結果一律以 `[ShinuanSpikeC] <事件> <JSON>` 寫入 Logcat（tag `React
 ### 5.8 C0 的 legacy backend 探測（只作退路證據，不用於驗收）
 
 以 Gradle 屬性 `-PUSE_RIVE_LEGACY=true` 建置（同一套件與版本，須先 `:rive-app_react-native:clean :app:clean`，否則舊 dex 殘留、backend 仍為 experimental）時，12 個 Input 可寫入、事後可讀回（當時以 H3 之前的 `set`／`get` 命令實測，寫入下一個影格才生效；H3 已移除這些命令，現行 App 不再提供讀回）。套件文件說明 legacy backend 只供轉換期對照，未來版本會移除。
+
+### 5.9 ViewModel 綁定架構與 S21 補驗（Issue #170，第 2b 單；開發自測，不等於獨立 QA 驗收）
+
+**架構：** `src/SpikeC.tsx` 不再使用 State Machine Input；以 `CatMainVM` 的 `ViewModelInstance` 綁定（`dataBind={instance}`）驅動 12 個 ViewModel 屬性（契約 §3.2）。`src/contract.ts` 的 `uniqueName`（17 槽）與屬性名稱由 `rivManifest.generated.ts`（由 `assets/rive/shinuan_cat_core.manifest.json` 產生）核對，`.riv` SHA-256 於載入前由原生計算、不符即 fail-closed。`hostNormalize`：`lookX`／`lookY`／`turnDir`／`petTilt` clamp 至 [-1,1]（NaN→0）、`coreAnimIndex` 不在 0..5（Phase B 實作範圍，6..14 為 Phase C 保留槽）一律回退 0（idle）。觸控寫入（start／move／end）串行化，避免讀回競態。
+
+**執行指令（一律 S21，`--serial 192.168.0.175:39331`，不得用 Emulator／legacy backend；改 JS 後腳本會冷啟動 App 載入 Metro 最新 bundle）：**
+
+```powershell
+corepack pnpm android-spike:c c1 --serial 192.168.0.175:39331 --out <證據目錄>
+corepack pnpm android-spike:c c4 --serial 192.168.0.175:39331 --out <證據目錄>
+corepack pnpm android-spike:c c6 --serial 192.168.0.175:39331 --out <證據目錄>
+corepack pnpm android-spike:c slots17 --serial 192.168.0.175:39331 --out <證據目錄>
+```
+
+證據目錄（本次）：`D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-RIVE-DATABIND-S21-2B\dev\evidence\{c1,c4,c6,slots17}\result.json`。
+
+**實測摘要（S21，experimental backend）：**
+
+| 項目 | 結果 |
+| --- | --- |
+| C1 | 12 屬性：11 個 Number／Boolean 讀回全一致；`blinkTrigger` 以 `vmtrig count=24 intervalMs=150` 連續觸發，判準為雙眼區深色像素（瞳孔）數：idle 範圍 38 px、門檻 76 px，觸發後最大減少 376 px（畫面變化成立）；App 範圍 `UnsupportedOperationException` 0、crash／fatal 0、PID 前後一致 |
+| C4（PO D4／D6，2026-12-09；S21 直向 `1080x2400`） | `coreAnimIndex` 0..5 × 3 輪 18/18 讀回一致（必過）。畫面判準：全畫面每動作 5 張 burst，與前一動作 burst 全部兩兩組合取最小差異，需大於 `max(0.05%, 45 組 idle 對 idle 兩兩差異上界 × 1.2)`（45 組＝A×B 25＋A、B 組內各 10；共用 `changedThreshold` 仍為 `noise × 2`）。依 PO D6：顯著動作 `coreAnimIndex` 2／3／4（3 輪共 9/9）須全數通過自動視覺判定（`coreSignificantVisual9of9`，必過）；小幅度動作 `coreAnimIndex` 0／1／5 因直向 idle 呼吸／頭部微擺幅度（idle 上界約 6.8%～7.7%）高於或接近動作差，像素指標原理上無法區分，改以 burst 截圖歸檔與 `diffVsPrevPct` 數值記錄於 `c4/result.json` 供目視佐證，不納入自動像素門檻阻擋項（`coreAllScreenChanged18of18` 為 `false` 屬預期、僅供參考）。S21 直向連跑 2 次皆 PASS：run1 idle 上界 6.804%、`burstThresholdPct` 8.1648%，index 2／3／4 差異 9.84%～12.56%（9/9 通過）；run2 idle 上界 7.7174%、`burstThresholdPct` 9.2609%，index 2／3／4 差異 10.31%～12.55%（9/9 通過）；index 0／1／5 差異 run1 3.59%～6.67%、run2 3.69%～7.01%（僅目視佐證）。曾嘗試的核心 ROI（R5 實驗）已移除；舊單張比對受動畫相位影響，故採 burst 且第 1 輪 index 0 前先切到 5 以確保為真正切換。host 模式 6／14／-1 回退 0（idle）；`tailStateIndex` 0..7 讀回一致且主動作維持 walk(1)；Android Runtime（react-native 0.5.18）無 `statechange` 事件，以讀回＋像素差異＋截圖佐證；raw 模式（不經宿主）寫入 6／14／-1 Runtime 原值接受、不 crash，故回退由宿主負責 |
+| C6（PO D3 口徑，2026-12-09） | 點擊（連續 8 次 tap，每次皆觸發 `blinkTrigger`）以雙眼區 ROI 深色像素數驗證眨眼：idle 範圍 30 px、門檻 60 px，burst 最大減少 414 px（`tap.screenChanged` 納入 PASS）；4 組水平拖曳（range 內左右＋超界左右）畫面位移納入 PASS（全舞台差異或頭部 ROI／雙眼區深色重心位移任一達門檻；`left-in-range` 重心位移 5.98 px，僅略高於門檻 5.16 px）；2 組純垂直拖曳（`lookY`）依 D3 不以像素差作 PASS 條件，改以讀回一致＋clamp[-1,1]＋`c6-screenrecord.mp4` 認定；6 組拖曳（含 2 組超界）全部讀回一致，超界 clamp 命中 90／96 次、applied 上限 1；直接寫入 ±5／±3／±9／±2 皆 clamp 至 ±1；`adb screenrecord` 已取得 |
+| slots17 | 4 組外觀皆 17/17 registered、解碼失敗 0，可見換圖像素差異 1.9–3.4%、外觀間差異 3.0–3.1% |
+
+**已知資產限制（D3）：** 現行 `.riv` 的 `lookY` 動畫位移幅度偏小（C1 直接寫入極值時全畫面差異即低於呼吸雜訊底，非程式碼缺陷），純垂直拖曳無法以自動像素差鑑別；本單依 PO D3 以讀回一致、clamp[-1,1] 與錄影佐證認定，建議後續資產優化放大 `lookY` 幅度。
+
+**判準注意：** 全畫面逐像素差異受 idle 呼吸（整隻貓數 px 位移）影響，雜訊底 1% 上下，微小位移（例如 lookX／lookY）可能低於門檻；判定以「讀回一致」為主、畫面為輔，`screenChanged` 欄位如實呈現。Logcat 的 `UnsupportedOperationException` 只計 App 範圍（PID 欄位或 com.shinuan／ReactNativeJS／Rive 相關行），其他程序（例如 Google Play 服務 NearbyMediums）另列於 `unsupportedOperationExceptionOtherProcesses`。
+
+#### 5.9.1 R7：直向固定、判定區換算與 fail-fast（PO D8）
+
+**暫時直向鎖定與還原：** `c1`、`c4`、`c6`、`slots17` 每次執行前由腳本自動讀取 `settings get system accelerometer_rotation` 與 `user_rotation` 的原值，再把兩者設為 `0`（關閉自動旋轉、固定直向），並讀回確認；不論執行成功或失敗，`finally` 都會還原原值（原值為 `null` 時以 `settings delete` 還原）並讀回比對。原值、鎖定值、鎖定讀回、還原結果與 `restoredMatchesOriginal` 寫入各項 `result.json` 的 `rotationLock`；還原失敗則該項判 FAIL。App 與 `AndroidManifest.xml` 皆未修改。
+
+**判定區（ROI）不寫死像素：** 判定區以 artboard 座標定義（artboard `ShinuanCatRoot` 為 1024x1024，`RiveView` 使用 `Fit.Contain`、預設置中），再依 App 回報的 `STAGE_RECT` 換算為截圖像素：
+
+```
+scale  = min(stage.w, stage.h) / 1024
+originX = stage.x + (stage.w - 1024 * scale) / 2
+originY = stage.y + (stage.h - 1024 * scale) / 2
+px.x = originX + roi.x * scale     px.y = originY + roi.y * scale
+px.w = roi.w * scale               px.h = roi.h * scale
+```
+
+雙眼區 artboard 座標 `x305,y321,w414,h158`、頭部區 `x193,y139,w757,h802`。S21 直向實測：截圖 `1080x2400`、`STAGE_RECT` 為 `x0,y303,w1080,h1606`（scale 約 1.0547），雙眼區換算為 `x322,y905,w436,h166`。各項 `result.json` 的 `testEnvironment` 記錄截圖尺寸、方向、`STAGE_RECT` 與實際使用的 ROI（artboard 與像素）；每項另輸出 `roi-overlay.png`（藍＝舞台、紅＝頭部區、綠＝雙眼區，疊在直向截圖上）供目視核對。
+
+**fail-fast 條件：** ① 截圖不是直向（高 > 寬）；② `STAGE_RECT` 或任何 ROI 超出截圖範圍；③ ROI 換算後面積為 0；④ 暫鎖直向後讀回 `accelerometer_rotation`、`user_rotation` 任一不是 `0`（鎖定讀回失敗，PO D9-1；先還原再中止，不繼續驗收）；⑤ 旋轉設定還原後讀回與原值不符。`result.json` 的 `rotation` 欄位記錄原值、鎖定後讀回值、還原後讀回值與是否相符。任一成立該項直接 FAIL 並於 `result.json` 的 `failFast` 與 `verdict` 寫明原因，不再以其他數值補判。
+
+**眨眼取樣方式（取樣覆蓋調整，判準與門檻公式不變）：** `adb screencap` 單張約 1 秒，而眨眼僅數百毫秒；改版前以逐張連拍抓眨眼，在直向實測有偶發漏拍（見下）。C1 現改為 `screenrecord` 錄影 14 秒（前 3 秒靜止取 idle），送出 `blinkTrigger` 後以 `ffmpeg` 每秒 15 格、僅裁切雙眼區逐格計深色像素（亮度 < 60）；門檻仍為 `max(1, 2 × idle 範圍)`，判定仍為觸發後任一格相對 idle 最小值的減少量 > 門檻。需要電腦端有 `ffmpeg`（本次未安裝任何套件，使用機器既有版本）。C6 水平拖曳改為拖曳 4.5 秒並多取 1 張中段截圖，只增加取樣覆蓋。**C6 點擊眨眼（PO D10，R9）**同樣改為 `screenrecord`＋`ffmpeg` 逐格取樣，與 C1 共用同一個取樣函式（`sampleVideoDark`）：錄影 50 秒（前 3 秒靜止取 idle，之後由裝置端迴圈連續 60 次 tap，每次間隔約 150 ms，皆觸發 `blinkTrigger`），ffmpeg 每秒 15 格、縮放為截圖尺寸後僅裁切雙眼區（artboard 座標依 `STAGE_RECT` 換算，不寫死像素）；idle 與點擊影格取自同一支錄影，不混用截圖 PNG。判定區、深色像素判準、門檻 `max(1, 2 × idle 範圍)` 與判定式皆不變，未放寬、未改多數決。錄影順序：先錄點擊段（`tap-record.mp4`）並結束，再開始 C6 全程錄影（`c6-screenrecord.mp4`，涵蓋拖曳與超界寫入），兩支錄影不同時進行。
+
+**影格目錄處理（PO D11，R10）：** `sampleVideoDark` 每次取樣前先刪除並重建專用影格目錄（`blink-frames`、`tap-frames`），確認目錄內 PNG 數為 0，之後才執行 `ffmpeg`，只讀本次產生的影格；刪除、建立失敗或清空後仍有 PNG 即判 `FAIL`（錯誤寫入 `result.json`）。`result.json` 的 C1 `blinkTrigger` 與 C6 `tap` 各記錄 `ffmpegFrames`（ffmpeg 產生的影格數，即清空後目錄內 PNG 數）與 `readFrames`（實際讀取數），兩者不一致或為 0 即判 `FAIL`。重用同一個 `--out` 目錄重跑時，舊影格（含手放的哨兵檔）會被清除。判定區、判準與門檻皆不變。
+
+**直向實測（S21，2026-12-09，開發自測，不等於獨立 QA 驗收）：**
+
+| 項目 | 結果 |
+| --- | --- |
+| C1 第 1／2 次 | PASS／PASS：idle 範圍 485／461 px、門檻 970／922 px、`dropMax` 4644／4572 px；`pidSame: true` |
+| C6 第 1／2 次 | PASS／PASS：點擊 `dropMax` 2282／2386 px（門檻 772／756 px）；水平拖曳 4/4 通過（眼區重心位移 22.4～66.3 px，門檻 10.5／11.3 px）；垂直拖曳不計入（D3） |
+| C6 R9（錄影逐格取樣）第 1～5 次 | 5/5 PASS：點擊 idle 範圍 460／465／458／477／484 px、門檻 920／930／916／954／968 px、`dropMax` 4584／4583／4652／4637／4655 px；水平拖曳 4/4；`pidSame: true`；直向 1080×2400；鎖定讀回 `accelerometer_rotation`＝0、`user_rotation`＝0 |
+| C1 R9 重跑第 1／2 次 | PASS／PASS：idle 範圍 470／459 px、門檻 940／918 px、`dropMax` 4430／4534 px；`pidSame: true` |
+| C4 | PASS：18/18 讀回、顯著動作 index 2/3/4 共 9/9 視覺通過；`burstThresholdPct` 9.287 |
+| slots17 | PASS：4 組外觀皆 17/17 registered；可見換圖差異 12.8–25.2%、外觀間差異 23.6–24.4% |
+
+**如實揭露的未通過紀錄（改取樣前）：** 同一程式碼以逐張連拍抓眨眼時，C1 在直向多次未通過（`dropMax` 41、450、320、169、236、244 px 對門檻約 640–800 px；亦有 2407、2589 px 的通過），判定為取樣漏拍而非功能缺陷，因此改為錄影取樣；另有 1 次因 App 程序在執行中途重啟（`pidSame: false`）判 FAIL，重跑後未再出現，原因未查明。C6 第 2 次曾因 `left-in-range` 眼區重心位移 7.21 px 低於門檻 9.19 px 而 3/4 FAIL，改為拖曳 4.5 秒並多取 1 張截圖後重跑 2 次皆 4/4。
 
 ## 6. 已知限制（階段 C）
 

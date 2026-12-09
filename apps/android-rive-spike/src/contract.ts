@@ -2,78 +2,82 @@
  * 階段 C 驗證用的契約常數（App 端）。
  *
  * App 端（Metro／Hermes）只打包本 App 目錄與 node_modules，不把 workspace 套件原始碼納入 bundle，
- * 所以這裡以字面值列出；電腦端的 `scripts/prepare-assets.ts check-contract`（`precompose` 也會先執行）
- * 會與 `@shinuan/cat-compositor`、`@shinuan/cat-rive-bridge` 的公開匯出（`SLOT_NAMES`、`CAT_MAIN_SM_INPUTS`、
- * `RIVE_ARTBOARD_NAME`、`RIVE_STATE_MACHINE_NAME`）逐項比對，不一致即失敗。
+ * 所以 17 槽名稱／`assetId`／`uniqueName`、12 個 `CatMainVM` 屬性與 `.riv` SHA-256 一律來自
+ * `./rivManifest.generated.ts`——它是 `assets/rive/shinuan_cat_core.manifest.json` 的機器產生副本，
+ * 由 `scripts/prepare-assets.ts sync-manifest` 產生；`check-contract`（`precompose` 也會先執行）會：
+ * 1. 重新產生並逐字比對該檔（不一致即失敗）；
+ * 2. 以 `@shinuan/cat-compositor`（`SLOT_NAMES`、`SLOT_ASSET_IDS`、`slotUniqueName`）與
+ *    `@shinuan/cat-rive-bridge`（`CAT_MAIN_VM_PROPERTIES`、`RIVE_VIEW_MODEL_NAME`、`RIVE_ARTBOARD_NAME`、
+ *    `RIVE_STATE_MACHINE_NAME`）的公開匯出逐項比對；
+ * 3. 計算 `assets/rive/shinuan_cat_core.riv` 的 SHA-256 與 size 並與 manifest 比對（fail-closed）。
+ * 本檔不再手寫任何 SHA 或 `uniqueName`，也不含舊 State Machine Input 常數。
  *
  * 本檔只含常數，不 import React Native，電腦端腳本也能直接讀取。
  */
 
+import {
+  MANIFEST_SLOT_NAMES,
+  MANIFEST_SLOT_UNIQUE_NAMES,
+  MANIFEST_VIEW_MODEL,
+  MANIFEST_VM_PROPERTIES,
+  RIV_MANIFEST_SHA256,
+  RIV_MANIFEST_SIZE,
+} from './rivManifest.generated';
+
 export const ARTBOARD_NAME = 'ShinuanCatRoot';
 export const STATE_MACHINE_NAME = 'CatMainSM';
+/** 綁定用 ViewModel 名稱（manifest `viewModel`）。 */
+export const VIEW_MODEL_NAME = MANIFEST_VIEW_MODEL;
 
-/** 17 個 referenced 槽位（與 `@shinuan/cat-compositor` 的 `SLOT_NAMES` 同順序）。 */
-export const SLOT_NAMES = [
-  'slot_head',
-  'slot_ear_L',
-  'slot_ear_R',
-  'slot_eye_socket_L',
-  'slot_eye_socket_R',
-  'slot_eye_iris_L',
-  'slot_eye_iris_R',
-  'slot_nose',
-  'slot_body_torso',
-  'slot_chest_ruff',
-  'slot_arm_L',
-  'slot_arm_R',
-  'slot_paw_pad_L',
-  'slot_paw_pad_R',
-  'slot_leg_L',
-  'slot_leg_R',
-  'slot_tail',
-] as const;
+/** 17 個 referenced 槽位（與 `@shinuan/cat-compositor` 的 `SLOT_NAMES` 同順序；來源為 manifest）。 */
+export const SLOT_NAMES = MANIFEST_SLOT_NAMES;
 export type SlotName = (typeof SLOT_NAMES)[number];
 
 /**
  * `@rive-app/react-native` 0.5.18 新 Runtime（experimental，預設）以資產的 uniqueName
- * （`<名稱>-<assetId>`，即 uniqueFilename 去掉副檔名）比對 referenced assets，**不接受單純的資產名稱**
- * （C0 實測：以 `slot_head` 等名稱註冊 17 張圖都成功，但畫面完全沒有套用）。
- * 本 `.riv`（SHA-256 2c7c440c…0082e）的 assetId 依 RML 宣告順序為 1..17，與 SLOT_NAMES 順序一致
- * （C0 以 Rive Web Runtime 讀取 `.riv` 的 `uniqueFilename` 得知，並在 S21 以 17 張圖全部套用的畫面確認）。
- * assetId 由 Rive 匯出時指派，不在 #120 契約內；`.riv` 重新匯出後須重新確認。
+ * （`<名稱>-<assetId>`）比對 referenced assets，**不接受單純的資產名稱**（C0 實測：以名稱註冊畫面完全沒有套用）。
+ * `uniqueName` 取自 manifest（2a 單於 RML 明寫 `assetId` 1..17，經 `--publish` 浮水印後保留，階段 1 實測確認）。
  */
-/** uniqueName 對照表所依據的 `.riv`（`assets/rive/shinuan_cat_core.riv`）SHA-256；App 載入前比對，不符即不注入。 */
-export const RIV_SHA256 = '2c7c440c9b0eb9a2bfed986b9a8f515e32467d1906a400977d38d5dfbfb0082e';
-
 export function slotUniqueName(slot: SlotName): string {
-  return `${slot}-${SLOT_NAMES.indexOf(slot) + 1}`;
+  return MANIFEST_SLOT_UNIQUE_NAMES[slot];
 }
 
-export type InputType = 'Number' | 'Boolean' | 'Trigger';
+/** 載入前比對用的 `.riv` SHA-256（manifest `sha256`）；App 載入前以原生模組計算，不符即全部槽位判 error、不注入。 */
+export const RIV_SHA256 = RIV_MANIFEST_SHA256;
+/** `.riv` 位元組數（manifest `size`），供電腦端核對。 */
+export const RIV_SIZE = RIV_MANIFEST_SIZE;
 
-export interface InputSpec {
+export type VmPropertyType = 'Number' | 'Boolean' | 'Trigger';
+
+export interface VmPropertySpec {
   readonly name: string;
-  readonly type: InputType;
+  readonly type: VmPropertyType;
 }
+
+/** `CatMainVM` 12 個 ViewModel 屬性（與 `@shinuan/cat-rive-bridge` 的 `CAT_MAIN_VM_PROPERTIES` 同順序、同型別；來源為 manifest）。 */
+export const VM_PROPERTIES: readonly VmPropertySpec[] = MANIFEST_VM_PROPERTIES;
+
+/** 契約 §3.2「超出範圍強制 clamp」的 Number 屬性（值域 [-1,+1]）。 */
+export const CLAMPED_PROPERTIES = ['lookX', 'lookY', 'turnDir', 'petTilt'] as const;
+/** 契約 §3.2：Phase B 實作 `coreAnimIndex` 0..5；6..14 為 Phase C 保留槽位，Phase B 統一安全回退 0（idle）。 */
+export const CORE_ANIM_PHASE_B_MAX = 5;
 
 /**
- * `CatMainSM` 12 個 Input（與 `@shinuan/cat-rive-bridge` 的 `CAT_MAIN_SM_INPUTS` 同順序、同型別）。
- * 只供 C0 的 `probe` 探測與契約比對使用；C1、C4、C6 延至 #130 事項 D（H3）。
+ * 宿主端寫入前的值域正規化（契約 §3.2）：
+ * lookX／lookY／turnDir／petTilt clamp 至 [-1,1]（NaN→0）；coreAnimIndex 非 0..5 整數一律回退 0（idle）。
+ * 其餘屬性不改值（契約未定義宿主端正規化）。
  */
-export const INPUTS: readonly InputSpec[] = [
-  { name: 'coreAnimIndex', type: 'Number' },
-  { name: 'isSleeping', type: 'Boolean' },
-  { name: 'isHealthCritical', type: 'Boolean' },
-  { name: 'tailStateIndex', type: 'Number' },
-  { name: 'eyelidExprIndex', type: 'Number' },
-  { name: 'mouthExprIndex', type: 'Number' },
-  { name: 'blinkTrigger', type: 'Trigger' },
-  { name: 'lookX', type: 'Number' },
-  { name: 'lookY', type: 'Number' },
-  { name: 'turnDir', type: 'Number' },
-  { name: 'petTilt', type: 'Number' },
-  { name: 'localMotionIndex', type: 'Number' },
-];
+export function hostNormalize(name: string, value: number): { value: number; adjusted: boolean; rule: string | null } {
+  if ((CLAMPED_PROPERTIES as readonly string[]).includes(name)) {
+    const v = Number.isNaN(value) ? 0 : Math.max(-1, Math.min(1, value));
+    return { value: v, adjusted: v !== value, rule: v !== value ? 'clamp[-1,1]' : null };
+  }
+  if (name === 'coreAnimIndex') {
+    const ok = Number.isInteger(value) && value >= 0 && value <= CORE_ANIM_PHASE_B_MAX;
+    return { value: ok ? value : 0, adjusted: !ok, rule: ok ? null : 'fallback-idle(0)' };
+  }
+  return { value, adjusted: false, rule: null };
+}
 
 /** 4 組外觀 id（與 `@shinuan/cat-compositor/fixtures` 的 `SPIKE_VARIANT_IDS` 相同，由 `prepare-assets.ts check-contract` 檢核順序與內容）。 */
 export const VARIANT_IDS = ['cream_tabby', 'tortoiseshell', 'pure_white', 'hetero_blue_gold'] as const;
