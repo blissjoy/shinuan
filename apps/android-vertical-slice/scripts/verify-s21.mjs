@@ -20,6 +20,7 @@ import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:
 import { get as httpGet } from 'node:http';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isValidRiveLive } from './live-bound.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const APP_DIR = resolve(HERE, '..');
@@ -348,7 +349,7 @@ async function runOnce(n, outDir, env) {
     result.metrics.compose = final.data?.compose ?? null;
     result.metrics.riveInstances = final.data?.riveInstances ?? null;
     const liveFinal = final.data?.riveInstances?.live;
-    step('Rive 實例數 live <= 1（AC-4 單實例上限）', final.ok && Number.isInteger(liveFinal) && liveFinal <= 1, final.data?.riveInstances);
+    step('Rive 實例數 0 <= live <= 1 且為整數（AC-4 單實例上限）', final.ok && isValidRiveLive(liveFinal), final.data?.riveInstances);
     step('compositor 耗時已回報', final.ok && final.data?.compose?.count > 0 && final.data.compose.last?.composeMs > 0, final.data?.compose);
 
     // 重置
