@@ -394,8 +394,15 @@ async function finishRecording(recorder, remoteVideo, outDir, ffmpeg) {
   const rec = { file: null, frames: null, framesReportedByFfmpeg: null, ok: false, error: null };
   try {
     // 只對本腳本啟動的 screenrecord PID 送 SIGINT；找不到 PID 就不終止任何程序（靠 --time-limit 自然結束）
-    const pids = recorder?.devicePids ?? [];
-    if (pids.length > 0) shell(`kill -2 ${pids.join(' ')}`, { allowFail: true });
+    // 送訊號當下才在裝置端同一道 shell 內重新比對 /proc/<pid>/cmdline 仍含本次專屬輸出檔；
+    // 比對失敗（PID 已結束或被重用）或讀不到 cmdline 就不送訊號（PIT-010，Codex R3 B1）
+    const pids = (recorder?.devicePids ?? []).filter((p) => Number.isInteger(p) && p > 0);
+    if (pids.length > 0) {
+      shell(
+        `for p in ${pids.join(' ')}; do if tr '\\000' ' ' < /proc/$p/cmdline 2>/dev/null | grep -qF -- '${remoteVideo}'; then kill -2 $p; fi; done`,
+        { allowFail: true },
+      );
+    }
     if (recorder) await Promise.race([new Promise((r) => recorder.once('exit', r)), sleep(10_000)]);
     await sleep(1500);
     const local = join(outDir, 'run.mp4');
