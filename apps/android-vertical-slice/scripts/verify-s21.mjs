@@ -140,6 +140,13 @@ function pidOf() {
   const n = Number(shell(`pidof ${PACKAGE}`, { allowFail: true }).trim().split(/\s+/)[0]);
   return Number.isFinite(n) && n > 0 ? n : null;
 }
+function screenrecordPids() {
+  return shell('pidof screenrecord', { allowFail: true })
+    .trim()
+    .split(/\s+/)
+    .map(Number)
+    .filter((n) => Number.isFinite(n) && n > 0);
+}
 function meminfo() {
   const raw = shell(`dumpsys meminfo ${PACKAGE}`, { allowFail: true });
   const num = (re) => {
@@ -282,9 +289,12 @@ async function runOnce(n, outDir, env) {
     syncConsumed();
     step('Home 舞台載入（讀回 coreAnimIndex=0、isSleeping=false）', stage !== null, stage ?? '300s 內舞台未就緒');
     result.metrics.stageReadyAfterAdoptMs = Date.now() - t1;
+    const recPidsBefore = screenrecordPids();
     recorder = spawn(adbBin(), ['-s', SERIAL, 'shell', 'screenrecord', '--time-limit', '170', remoteVideo], { stdio: 'ignore' });
     recStart = Date.now();
     await sleep(1500);
+    // 只記錄本腳本啟動的 screenrecord PID（PIT-009／010：結束時不得波及其他錄影程序）
+    recorder.devicePids = screenrecordPids().filter((p) => !recPidsBefore.includes(p));
 
     // 判定區（PIT-001／002）：舞台矩形（dp）→ 截圖像素，超界／面積 0 → FAIL
     const rect = await cmd('rect');
@@ -365,6 +375,12 @@ async function runOnce(n, outDir, env) {
     // 結束錄影並抽影格（PIT-005／PIT-011）
     result.screenshots = shots;
     result.recording = await finishRecording(recorder, remoteVideo, outDir, env.ffmpeg);
+    // 錄影／抽格是必要證據（PIT-005）：失敗即整輪 FAIL，不得回報 PASS
+    if (!result.recording.ok) {
+      const why = `錄影／抽格失敗：${result.recording.error ?? '未知原因'}`;
+      result.failure = result.failure ? `${result.failure}；${why}` : why;
+      result.status = 'FAIL';
+    }
     result.finishedAt = new Date().toISOString();
     result.durationMs = Date.now() - t0;
     writeFileSync(join(outDir, 'result.json'), JSON.stringify(result, null, 2) + '\n');
@@ -375,7 +391,9 @@ async function runOnce(n, outDir, env) {
 async function finishRecording(recorder, remoteVideo, outDir, ffmpeg) {
   const rec = { file: null, frames: null, framesReportedByFfmpeg: null, ok: false, error: null };
   try {
-    shell('pkill -2 screenrecord', { allowFail: true });
+    // 只對本腳本啟動的 screenrecord PID 送 SIGINT；找不到 PID 就不終止任何程序（靠 --time-limit 自然結束）
+    const pids = recorder?.devicePids ?? [];
+    if (pids.length > 0) shell(`kill -2 ${pids.join(' ')}`, { allowFail: true });
     if (recorder) await Promise.race([new Promise((r) => recorder.once('exit', r)), sleep(10_000)]);
     await sleep(1500);
     const local = join(outDir, 'run.mp4');
