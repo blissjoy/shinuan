@@ -31,8 +31,12 @@ class SlotFilesModule(context: ReactApplicationContext) : ReactContextBaseJavaMo
   @ReactMethod
   fun clear(promise: Promise) {
     try {
-      dir().listFiles()?.forEach { it.delete() }
-      promise.resolve(null)
+      val failed = dir().listFiles()?.filter { it.exists() && !it.delete() }?.map { it.name } ?: emptyList()
+      if (failed.isNotEmpty()) {
+        promise.reject("E_SLOT_FILES", "clear 無法刪除 ${failed.size} 個檔案：${failed.joinToString(",")}")
+      } else {
+        promise.resolve(null)
+      }
     } catch (e: Exception) {
       promise.reject("E_SLOT_FILES", "clear 失敗：${e.message}", e)
     }
@@ -55,8 +59,12 @@ class SlotFilesModule(context: ReactApplicationContext) : ReactContextBaseJavaMo
   @ReactMethod
   fun remove(fileName: String, promise: Promise) {
     try {
-      safeFile(fileName)?.delete()
-      promise.resolve(null)
+      val f = safeFile(fileName)
+      if (f != null && f.exists() && !f.delete()) {
+        promise.reject("E_SLOT_FILES", "remove 無法刪除：$fileName")
+      } else {
+        promise.resolve(null)
+      }
     } catch (e: Exception) {
       promise.reject("E_SLOT_FILES", "remove 失敗：${e.message}", e)
     }

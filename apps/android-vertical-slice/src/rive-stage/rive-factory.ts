@@ -39,7 +39,11 @@ let seq = 0;
 
 /** 同一 App 行程第一次寫入前清空暫存目錄（清掉前次行程殘留檔）。 */
 function ensureCleared(m: SlotFilesNative): Promise<unknown> {
-  if (!cleared) cleared = m.clear().catch(() => null);
+  if (!cleared) cleared = m.clear().catch((e: unknown) => {
+      // 清除失敗只記錄、不阻擋掛載（暫存檔僅為渲染用途）
+      console.warn('[rive-factory] 槽位暫存清除失敗', e);
+      return null;
+    });
   return cleared;
 }
 
@@ -55,7 +59,9 @@ export const riveFactory: StageFactory<SlotFileAsset, RiveFile, ViewModelInstanc
       sourceUrl,
       fileName,
       dispose() {
-        void m.remove(fileName).catch(() => null);
+        void m.remove(fileName).catch((e: unknown) => {
+          console.warn('[rive-factory] 槽位暫存刪除失敗', fileName, e);
+        });
       },
     };
   },
