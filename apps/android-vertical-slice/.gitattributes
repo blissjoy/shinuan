@@ -1,0 +1,2 @@
+# gradlew.bat 為 Gradle wrapper 產物，依 Windows 慣例保留 CRLF；僅讓 git diff --check 不把行尾 CR 視為空白錯誤（不改變換行正規化）。
+android/gradlew.bat whitespace=cr-at-eol

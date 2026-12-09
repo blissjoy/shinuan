@@ -1,0 +1,18 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      電腦端以 adb 送出 shinuanvslice://c?cmd=... 驅動驗證（Stage 3 驗收腳本使用）。
+      只放在 debug 專用 manifest，由 manifest merge 併入 MainActivity；release 合併後的 manifest 不含此入口。
+      MainActivity 為 singleTask，已開啟時走 onNewIntent。
+      scheme 與原 spike（shinuanspike）刻意不同，避免兩 App 同時安裝時 VIEW intent 衝突。
+    -->
+    <application>
+      <activity android:name=".MainActivity">
+        <intent-filter>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <data android:scheme="shinuanvslice" android:host="c" />
+        </intent-filter>
+      </activity>
+    </application>
+</manifest>

@@ -1,0 +1,275 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { sha256Hex } from '@shinuan/cat-compositor';
+import {
+  STAGE_STATS,
+  StageError,
+  liveStageCount,
+  mountStage,
+  resetStageStateForTest,
+  verifyRivBytes,
+  type StageFactory,
+  type StageInstance,
+} from '../src/rive-stage/stage-controller';
+import { SLOT_NAMES, VM_PROPERTIES, hostNormalize, slotUniqueName } from '../src/rive-stage/contract';
+import type { EncodedSlot } from '../src/compose/kitten-compositor';
+
+interface FakeImg {
+  id: number;
+  disposed: boolean;
+  dispose(): void;
+}
+
+function makeSlots(): EncodedSlot[] {
+  return SLOT_NAMES.map((slot, i) => ({ slot, pngBytes: new Uint8Array([i, i + 1, i + 2]), origin: 'test' }));
+}
+
+const RIV = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]);
+
+interface Rig {
+  factory: StageFactory<FakeImg, any, StageInstance>;
+  images: FakeImg[];
+  files: { disposed: boolean }[];
+  liveAtFromBytes: number[];
+  receivedKeys: string[][];
+  receivedBufferLens: number[];
+  loadKeys: string[];
+  receivedAssets: Record<string, FakeImg>[];
+  opts: {
+    failImageAt: number | null;
+    failFromBytes: boolean;
+    props: { name: string; type: string }[];
+    noVm: boolean;
+  };
+}
+
+function makeRig(): Rig {
+  const rig: Rig = {
+    images: [],
+    files: [],
+    liveAtFromBytes: [],
+    receivedKeys: [],
+    receivedBufferLens: [],
+    loadKeys: [],
+    receivedAssets: [],
+    opts: {
+      failImageAt: null,
+      failFromBytes: false,
+      props: VM_PROPERTIES.map((p) => ({ name: p.name, type: p.type.toLowerCase() })),
+      noVm: false,
+    },
+    factory: undefined as never,
+  };
+  rig.factory = {
+    async loadImage(bytes, uniqueName) {
+      rig.loadKeys.push(uniqueName);
+      if (rig.opts.failImageAt === rig.images.length) throw new Error('decode boom');
+      rig.receivedBufferLens.push(bytes.byteLength);
+      const img: FakeImg = { id: rig.images.length, disposed: false, dispose() { this.disposed = true; } };
+      rig.images.push(img);
+      return img;
+    },
+    async fromBytes(_bytes, assets) {
+      rig.liveAtFromBytes.push(liveStageCount());
+      rig.receivedKeys.push(Object.keys(assets));
+      rig.receivedAssets.push(assets);
+      if (rig.opts.failFromBytes) throw new Error('riv boom');
+      const store: { core: number; sleep: boolean } = { core: 0, sleep: false };
+      const state = { disposed: false };
+      rig.files.push(state);
+      const instance: StageInstance = {
+        numberProperty: (n) => (n === 'coreAnimIndex' ? { getValueAsync: async () => store.core, set: (v: number) => { store.core = v; } } : undefined),
+        booleanProperty: (n) => (n === 'isSleeping' ? { getValueAsync: async () => store.sleep, set: (v: boolean) => { store.sleep = v; } } : undefined),
+      };
+      return {
+        defaultArtboardViewModelAsync: async () =>
+          rig.opts.noVm ? undefined : { getPropertiesAsync: async () => rig.opts.props, createDefaultInstanceAsync: async () => instance },
+        dispose: () => {
+          state.disposed = true;
+        },
+      };
+    },
+  };
+  return rig;
+}
+
+async function phaseOf(p: Promise<unknown>): Promise<string> {
+  try {
+    await p;
+  } catch (e) {
+    if (e instanceof StageError) return e.phase;
+    throw e;
+  }
+  return 'none';
+}
+
+beforeEach(() => resetStageStateForTest());
+
+describe('verifyRivBytes（riv-sha fail-closed）', () => {
+  it('SHA 與大小相符則通過', () => {
+    expect(() => verifyRivBytes(RIV, { sha256: sha256Hex(RIV), size: RIV.byteLength })).not.toThrow();
+  });
+  it('SHA 不符即拒絕，phase=riv-sha', () => {
+    try {
+      verifyRivBytes(RIV, { sha256: '0'.repeat(64), size: RIV.byteLength });
+      throw new Error('should throw');
+    } catch (e) {
+      expect(e).toBeInstanceOf(StageError);
+      expect((e as StageError).phase).toBe('riv-sha');
+    }
+  });
+  it('大小不符即拒絕', () => {
+    expect(() => verifyRivBytes(RIV, { sha256: sha256Hex(RIV), size: 1 })).toThrow(/大小不符/);
+  });
+  it('預設以 manifest 常數核對，隨意位元組必不符', () => {
+    expect(() => verifyRivBytes(RIV)).toThrow(StageError);
+  });
+});
+
+describe('mountStage', () => {
+  it('載入成功：17 槽以 uniqueName 注入、回傳 handle、統計正確', async () => {
+    const rig = makeRig();
+    const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
+    expect(rig.images).toHaveLength(17);
+    expect(rig.receivedKeys[0]).toEqual(SLOT_NAMES.map((s) => slotUniqueName(s)));
+    expect(rig.receivedBufferLens.every((n) => n === 3)).toBe(true);
+    // R7：loadImage 收到該槽 uniqueName，fromBytes 收到工廠回傳的資產物件本身（不再包成 { image }）
+    expect(rig.loadKeys).toEqual(SLOT_NAMES.map((s) => slotUniqueName(s)));
+    expect(SLOT_NAMES.map((s) => rig.receivedAssets[0]?.[slotUniqueName(s)])).toEqual(rig.images);
+    expect(STAGE_STATS).toEqual({ created: 1, disposed: 0, failed: 0 });
+    expect(liveStageCount()).toBe(1);
+    expect(await h.readState()).toEqual({ coreAnimIndex: 0, isSleeping: false });
+    await h.dispose();
+    expect(liveStageCount()).toBe(0);
+    expect(rig.files[0]?.disposed).toBe(true);
+    expect(rig.images.every((i) => i.disposed)).toBe(true);
+  });
+
+  it('PNG 切片為獨立 ArrayBuffer（不帶原 buffer 其餘內容）', async () => {
+    const rig = makeRig();
+    const big = new Uint8Array(100).map((_, i) => i);
+    const slots = SLOT_NAMES.map((slot) => ({ slot, pngBytes: big.subarray(10, 14), origin: 't' }));
+    await mountStage({ rivBytes: RIV, slots }, rig.factory);
+    expect(rig.receivedBufferLens.every((n) => n === 4)).toBe(true);
+  });
+
+  it('缺槽位：slot-injection，並釋放已建立資源', async () => {
+    const rig = makeRig();
+    const slots = makeSlots().slice(0, 10);
+    expect(await phaseOf(mountStage({ rivBytes: RIV, slots }, rig.factory))).toBe('slot-injection');
+    expect(STAGE_STATS.failed).toBe(1);
+    expect(liveStageCount()).toBe(0);
+    expect(rig.images.every((i) => i.disposed)).toBe(true);
+  });
+
+  it('第 5 槽載入失敗：slot-injection，已建立的 4 個 image 被釋放', async () => {
+    const rig = makeRig();
+    rig.opts.failImageAt = 4;
+    expect(await phaseOf(mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory))).toBe('slot-injection');
+    expect(rig.images).toHaveLength(4);
+    expect(rig.images.every((i) => i.disposed)).toBe(true);
+    expect(rig.files).toHaveLength(0);
+    expect(STAGE_STATS).toEqual({ created: 0, disposed: 0, failed: 1 });
+  });
+
+  it('fromBytes 失敗：rive-load，image 全數釋放', async () => {
+    const rig = makeRig();
+    rig.opts.failFromBytes = true;
+    expect(await phaseOf(mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory))).toBe('rive-load');
+    expect(rig.images.every((i) => i.disposed)).toBe(true);
+    expect(liveStageCount()).toBe(0);
+  });
+
+  it('ViewModel 屬性缺少或型別不符：contract，file 與 image 皆釋放', async () => {
+    const rig = makeRig();
+    rig.opts.props = rig.opts.props.filter((p) => p.name !== 'lookX');
+    expect(await phaseOf(mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory))).toBe('contract');
+    expect(rig.files[0]?.disposed).toBe(true);
+    expect(rig.images.every((i) => i.disposed)).toBe(true);
+
+    const rig2 = makeRig();
+    rig2.opts.props = rig2.opts.props.map((p) => (p.name === 'isSleeping' ? { ...p, type: 'number' } : p));
+    expect(await phaseOf(mountStage({ rivBytes: RIV, slots: makeSlots() }, rig2.factory))).toBe('contract');
+  });
+
+  it('額外屬性（數量不符）亦判契約不符', async () => {
+    const rig = makeRig();
+    rig.opts.props = [...rig.opts.props, { name: 'extra', type: 'number' }];
+    expect(await phaseOf(mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory))).toBe('contract');
+  });
+
+  it('Artboard 未綁定 ViewModel：rive-load 並釋放', async () => {
+    const rig = makeRig();
+    rig.opts.noVm = true;
+    expect(await phaseOf(mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory))).toBe('rive-load');
+    expect(rig.files[0]?.disposed).toBe(true);
+  });
+
+  it('換貓：mount 新的之前先 dispose 舊的，liveStageCount 始終 ≤ 1', async () => {
+    const rig = makeRig();
+    const a = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
+    const b = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
+    expect(rig.liveAtFromBytes).toEqual([0, 0]); // 第二次 fromBytes 呼叫時舊實例已 dispose
+    expect(rig.files[0]?.disposed).toBe(true);
+    expect(rig.files[1]?.disposed).toBe(false);
+    expect(liveStageCount()).toBe(1);
+    expect(STAGE_STATS).toEqual({ created: 2, disposed: 1, failed: 0 });
+    await a.dispose(); // 重複／過期 dispose 為冪等
+    expect(STAGE_STATS.disposed).toBe(1);
+    expect(await a.readState()).toEqual({ coreAnimIndex: null, isSleeping: null });
+    await b.dispose();
+    expect(liveStageCount()).toBe(0);
+  });
+
+  it('併發 mount 以佇列序列化，任何時刻存活實例 ≤ 1', async () => {
+    const rig = makeRig();
+    const ps = [1, 2, 3].map(() => mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory));
+    const hs = await Promise.all(ps);
+    expect(rig.liveAtFromBytes).toEqual([0, 0, 0]);
+    expect(liveStageCount()).toBe(1);
+    expect(hs).toHaveLength(3);
+  });
+
+  it('失敗的 mount 之前會先處置舊實例（舊的不殘留）', async () => {
+    const rig = makeRig();
+    await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
+    rig.opts.failFromBytes = true;
+    expect(await phaseOf(mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory))).toBe('rive-load');
+    expect(liveStageCount()).toBe(0);
+    expect(rig.files[0]?.disposed).toBe(true);
+  });
+});
+
+describe('handle 寫入與 hostNormalize', () => {
+  it('setCoreAnim：合法值直接寫入並讀回', async () => {
+    const rig = makeRig();
+    const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
+    expect(await h.setCoreAnim(3)).toEqual({ requested: 3, applied: 3, readBack: 3, rule: null });
+    expect((await h.readState()).coreAnimIndex).toBe(3);
+  });
+  it('setCoreAnim：非 0..5 整數回退 0（idle）', async () => {
+    const rig = makeRig();
+    const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
+    await h.setCoreAnim(4);
+    for (const bad of [6, 14, -1, 2.5, Number.NaN]) {
+      const r = await h.setCoreAnim(bad);
+      expect(r.applied).toBe(0);
+      expect(r.readBack).toBe(0);
+      expect(r.rule).toBe('fallback-idle(0)');
+    }
+  });
+  it('setSleeping 寫入並讀回', async () => {
+    const rig = makeRig();
+    const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
+    expect(await h.setSleeping(true)).toBe(true);
+    expect((await h.readState()).isSleeping).toBe(true);
+  });
+  it('hostNormalize 夾限 [-1,1]、NaN→0，未定義屬性不改值', () => {
+    expect(hostNormalize('lookX', 5)).toEqual({ value: 1, adjusted: true, rule: 'clamp[-1,1]' });
+    expect(hostNormalize('petTilt', -9)).toEqual({ value: -1, adjusted: true, rule: 'clamp[-1,1]' });
+    expect(hostNormalize('turnDir', Number.NaN).value).toBe(0);
+    expect(hostNormalize('lookY', 0.25)).toEqual({ value: 0.25, adjusted: false, rule: null });
+    expect(hostNormalize('tailStateIndex', 99)).toEqual({ value: 99, adjusted: false, rule: null });
+    expect(hostNormalize('coreAnimIndex', 5).value).toBe(5);
+    expect(hostNormalize('coreAnimIndex', 6).value).toBe(0);
+  });
+});

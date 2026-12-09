@@ -1,0 +1,32 @@
+{
+  "name": "@shinuan/android-vertical-slice",
+  "version": "0.0.0",
+  "private": true,
+  "description": "SHINUAN-VS-ANDROID-01（Issue #125）：Android 垂直切片宿主 App（React Native 0.88，本機 Gradle 建置，不使用 EAS／Expo）",
+  "scripts": {
+    "start": "react-native start",
+    "build:debug": "react-native build-android --mode=debug --tasks assembleDebug",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@rive-app/react-native": "0.5.18",
+    "@shinuan/adoption-flow": "workspace:*",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-nitro-modules": "0.36.5"
+  },
+  "devDependencies": {
+    "@babel/core": "7.29.13",
+    "@babel/runtime": "7.29.15",
+    "@react-native-community/cli": "20.2.0",
+    "@react-native-community/cli-platform-android": "20.2.0",
+    "@react-native/babel-preset": "0.88.1",
+    "@react-native/codegen": "0.88.1",
+    "@react-native/gradle-plugin": "0.88.1",
+    "@react-native/metro-config": "0.88.1",
+    "@react-native/typescript-config": "0.88.1",
+    "@shinuan/cat-compositor": "workspace:*",
+    "@shinuan/cat-rive-bridge": "workspace:*",
+    "@types/react": "19.3.0"
+  }
+}

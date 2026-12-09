@@ -1,0 +1,133 @@
+/**
+ * Android 合成服務純 TS 部分（Node 執行，不 import react-native）：
+ * 注入 fs 版 fetchBytes，以真實母片對 FIXTURE-CORE 前 3 隻小貓驗證 17 槽、快取只留最近 1 隻、release 清空。
+ * 解碼／編碼使用 `../src/codec/png`（子任務 A）。
+ */
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { createFixtureDataSource, parseFixtureCore, type KittenView } from '@shinuan/adoption-flow';
+import { SLOT_NAMES } from '@shinuan/cat-compositor';
+import { beforeAll, describe, expect, it } from 'vitest';
+import fixtureJson from '../../../packages/adoption-flow/fixtures/fixture-core.v1.json';
+import { bytesToBase64, pngToDataUri } from '../src/compose/base64';
+import {
+  COMPOSE_LOG,
+  POOL_TIMINGS,
+  configureComposeEnv,
+  getCardImageUri,
+  getPool,
+  getStageSlots,
+  releaseComposeCaches,
+  stageCachedKittenId,
+} from '../src/compose/compose-service';
+import { setFault } from '../src/compose/faults';
+import { INJECT_RESOLUTION, compositorLayerFiles } from '../src/compose/kitten-compositor';
+
+const ASSET_DIR = join(import.meta.dirname, '..', '..', '..', 'assets', 'cats', 'exotic_flat_face');
+// 與 parts-assets.ts 相同：排除 ANCHOR 母片
+const FILES: Record<string, string> = Object.fromEntries(
+  readdirSync(ASSET_DIR)
+    .filter((f) => f.endsWith('.png') && !f.startsWith('ANCHOR_'))
+    .map((f) => [f, join(ASSET_DIR, f)]),
+);
+
+async function fsFetch(path: string): Promise<Uint8Array> {
+  return new Uint8Array(readFileSync(path));
+}
+
+function firstKittens(n: number): KittenView[] {
+  const parsed = parseFixtureCore(fixtureJson);
+  if (!parsed.ok) throw new Error('FIXTURE-CORE 驗證失敗');
+  const source = createFixtureDataSource(parsed.fixture);
+  const out: KittenView[] = [];
+  for (const entry of parsed.fixture.entries) {
+    const litter = source.getLitter(entry.fatherParentId, entry.motherParentId, entry.seed);
+    if (!litter.ok) throw new Error(litter.error.message);
+    for (const v of litter.value.kittens) {
+      if (out.length < n) out.push(v);
+    }
+    if (out.length >= n) break;
+  }
+  return out;
+}
+
+describe('base64', () => {
+  it('與 Buffer 結果一致（含 0／1／2 位元組餘數）', () => {
+    for (const len of [0, 1, 2, 3, 4, 5, 100, 20000]) {
+      const b = new Uint8Array(len).map((_, i) => (i * 37 + 11) & 255);
+      expect(bytesToBase64(b)).toBe(Buffer.from(b).toString('base64'));
+    }
+    expect(pngToDataUri(new Uint8Array([1, 2, 3]))).toBe('data:image/png;base64,AQID');
+  });
+});
+
+describe('compose-service（注入 fs 版 fetchBytes）', () => {
+  beforeAll(() => {
+    configureComposeEnv({ files: FILES, fetchBytes: fsFetch });
+  });
+
+  it('注入後載入合成用母片並建立 1024 資產池', async () => {
+    expect(INJECT_RESOLUTION).toBe(1024);
+    const { pool, timings } = await getPool();
+    expect(pool.resolution).toBe(INJECT_RESOLUTION);
+    expect(timings.layerCount).toBe(compositorLayerFiles(FILES).length);
+    expect(POOL_TIMINGS?.layerCount).toBe(timings.layerCount);
+  }, 300_000);
+
+  it('前 3 隻小貓各產出 17 槽（槽名與 SLOT_NAMES 一致），快取只保留最近 1 隻，release 後清空', async () => {
+    const kittens = firstKittens(3);
+    expect(kittens.length).toBe(3);
+    for (const view of kittens) {
+      const slots = await getStageSlots(view);
+      expect(slots.map((s) => s.slot)).toEqual([...SLOT_NAMES]);
+      expect(slots.length).toBe(17);
+      for (const s of slots) {
+        expect(s.pngBytes.length).toBeGreaterThan(0);
+        // PNG 簽章
+        expect(Array.from(s.pngBytes.slice(0, 4))).toEqual([0x89, 0x50, 0x4e, 0x47]);
+      }
+      expect(stageCachedKittenId()).toBe(view.kitten.kittenId);
+    }
+    expect(COMPOSE_LOG.filter((l) => l.purpose === 'stage').length).toBe(3);
+
+    // 同一隻（最近 1 隻）命中快取，不再合成
+    const last = kittens[2]!;
+    expect(await getStageSlots(last)).toBe(await getStageSlots(last));
+    expect(COMPOSE_LOG.filter((l) => l.purpose === 'stage').length).toBe(3);
+
+    // 第 1 隻已被擠出，重新取得需再合成
+    await getStageSlots(kittens[0]!);
+    expect(COMPOSE_LOG.filter((l) => l.purpose === 'stage').length).toBe(4);
+    expect(stageCachedKittenId()).toBe(kittens[0]!.kitten.kittenId);
+
+    for (const l of COMPOSE_LOG) {
+      expect(l.composeMs).toBeGreaterThanOrEqual(0);
+      expect(l.comparison.equal, `${l.kittenId}`).toBe(true);
+    }
+
+    releaseComposeCaches();
+    expect(stageCachedKittenId()).toBeNull();
+    expect(COMPOSE_LOG.length).toBe(0);
+    // 資產池保留
+    expect(POOL_TIMINGS).not.toBeNull();
+  }, 600_000);
+
+  it('卡片靜態圖回傳 PNG data URI 並只合成一次', async () => {
+    const view = firstKittens(1)[0]!;
+    const a = await getCardImageUri(view);
+    expect(a.startsWith('data:image/png;base64,iVBORw0KGgo')).toBe(true);
+    expect(await getCardImageUri(view)).toBe(a);
+    expect(COMPOSE_LOG.filter((l) => l.purpose === 'card').length).toBe(1);
+    releaseComposeCaches();
+  }, 300_000);
+
+  it('診斷故障注入：compose 故障拋 CompositingError(compose)，且失敗不留快取', async () => {
+    const view = firstKittens(1)[0]!;
+    setFault('compose');
+    const err = await getStageSlots(view).catch((e: unknown) => e);
+    setFault(null);
+    expect((err as { phase?: string }).phase).toBe('compose');
+    expect(stageCachedKittenId()).toBeNull();
+    releaseComposeCaches();
+  }, 300_000);
+});

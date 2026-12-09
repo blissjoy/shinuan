@@ -1,0 +1,26 @@
+# apps/android-vertical-slice 專用忽略規則（僅涵蓋本 App 的建置產物）
+# 內容比照 apps/android-rive-spike/.gitignore（React Native 0.88.1 範本＋*.apk）。
+# 依 PO 決策 SHINUAN-VS-ANDROID-01 D3（2026-12-09，R3-B 逐次核准）新增；修改本檔須再申請。
+
+# Android／IntelliJ
+build/
+.idea
+.gradle
+local.properties
+*.iml
+*.hprof
+.cxx/
+*.keystore
+!debug.keystore
+.kotlin/
+*.apk
+
+# Node
+node_modules/
+npm-debug.log
+
+# Bundle 產物
+*.jsbundle
+
+# Metro 檔案監看健康檢查暫存檔
+.metro-health-check*
