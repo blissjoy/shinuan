@@ -22,6 +22,7 @@ import {
   type StageHandle,
   type StagePhase,
   type StageState,
+  type ExpressionState,
 } from './stage-controller';
 
 export interface StageRect {
@@ -43,6 +44,8 @@ export interface CatStageController {
   setCoreAnim(index: number): Promise<CoreAnimResult | null>;
   setSleeping(value: boolean): Promise<boolean | null>;
   readState(): Promise<StageState | null>;
+  /** 讀回 Track 3 eyelidExprIndex／mouthExprIndex（#183，供實機驗收）。 */
+  readExpression(): Promise<ExpressionState | null>;
 }
 
 export interface CatStageProps {
@@ -137,6 +140,10 @@ export const CatStage = forwardRef<CatStageController, CatStageProps>(function C
       async readState() {
         const h = handleRef.current;
         return h ? h.readState() : null;
+      },
+      async readExpression() {
+        const h = handleRef.current;
+        return h ? h.readExpression() : null;
       },
     }),
     [emit, kittenKey],

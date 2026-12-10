@@ -318,23 +318,23 @@ async function runOnce(n, outDir, env) {
     };
 
     // 摸頭 pet=5
-    expect('摸頭 pet（coreAnimIndex=5，Rive 讀回 5）', await cmd('home-pet'), { coreAnimIndex: 5, 'stage.coreAnimIndex': 5 });
+    expect('摸頭 pet（coreAnimIndex=5，Rive 讀回 5）', await cmd('home-pet'), { coreAnimIndex: 5, 'stage.coreAnimIndex': 5, 'stage.eyelidExprIndex': 1, 'stage.mouthExprIndex': 0 });
     shot('pet');
     await sleep(2300);
     const afterPet = await cmd('read');
     step('摸頭結束回 idle（讀回 0）', afterPet.ok && afterPet.data.coreAnimIndex === 0, afterPet.data);
     // 餵食 eat=4
-    expect('餵食 eat（coreAnimIndex=4，Rive 讀回 4）', await cmd('home-eat'), { coreAnimIndex: 4, 'stage.coreAnimIndex': 4 });
+    expect('餵食 eat（coreAnimIndex=4，Rive 讀回 4）', await cmd('home-eat'), { coreAnimIndex: 4, 'stage.coreAnimIndex': 4, 'stage.eyelidExprIndex': 0, 'stage.mouthExprIndex': 2 });
     shot('eat');
     await sleep(2800);
     const afterEat = await cmd('read');
     step('餵食結束回 idle（讀回 0）', afterEat.ok && afterEat.data.coreAnimIndex === 0, afterEat.data);
     // 睡眠 sleep=3、isSleeping=true
-    expect('睡眠 sleep（3／isSleeping=true，Rive 讀回一致）', await cmd('home-sleep'), { coreAnimIndex: 3, isSleeping: true, 'stage.coreAnimIndex': 3, 'stage.isSleeping': true });
+    expect('睡眠 sleep（3／isSleeping=true，Rive 讀回一致）', await cmd('home-sleep'), { coreAnimIndex: 3, isSleeping: true, 'stage.coreAnimIndex': 3, 'stage.isSleeping': true, 'stage.eyelidExprIndex': 2, 'stage.mouthExprIndex': 0 });
     await sleep(800);
     shot('sleep');
     // 醒來 idle=0、isSleeping=false
-    expect('醒來 wake（0／isSleeping=false，Rive 讀回一致）', await cmd('home-wake'), { coreAnimIndex: 0, isSleeping: false, 'stage.coreAnimIndex': 0, 'stage.isSleeping': false });
+    expect('醒來 wake（0／isSleeping=false，Rive 讀回一致）', await cmd('home-wake'), { coreAnimIndex: 0, isSleeping: false, 'stage.coreAnimIndex': 0, 'stage.isSleeping': false, 'stage.eyelidExprIndex': 0, 'stage.mouthExprIndex': 0 });
     await sleep(800);
     shot('wake');
     // 喝水：純文字回饋、維持 idle=0（D1 選項 1）

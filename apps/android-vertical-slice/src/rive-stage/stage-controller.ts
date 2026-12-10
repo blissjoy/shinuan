@@ -10,6 +10,7 @@
  */
 
 import { sha256Hex } from '@shinuan/cat-compositor';
+import { deriveExpressionIndices } from '@shinuan/cat-rive-bridge';
 import type { EncodedSlot } from '../compose/kitten-compositor';
 import { STAGE_TIMING, perfNow } from '../perf/stage-timing-runtime';
 import { RIV_SHA256, RIV_SIZE, SLOT_NAMES, VM_PROPERTIES, hostNormalize, slotUniqueName } from './contract';
@@ -67,6 +68,11 @@ export interface StageState {
   coreAnimIndex: number | null;
   isSleeping: boolean | null;
 }
+/** Track 3 表情屬性讀回（契約 §3.2）；屬性不存在或讀取失敗為 null。 */
+export interface ExpressionState {
+  eyelidExprIndex: number | null;
+  mouthExprIndex: number | null;
+}
 export interface CoreAnimResult {
   requested: number;
   applied: number;
@@ -78,6 +84,8 @@ export interface StageHandle<F, I> {
   readonly file: F;
   readonly instance: I;
   readState(): Promise<StageState>;
+  /** 讀回 Track 3 `eyelidExprIndex`／`mouthExprIndex`（#183）。 */
+  readExpression(): Promise<ExpressionState>;
   setCoreAnim(index: number): Promise<CoreAnimResult>;
   setSleeping(value: boolean): Promise<boolean | null>;
   dispose(): Promise<void>;
@@ -208,11 +216,35 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
       throw new StageError('contract', `instance 缺少屬性：coreAnimIndex=${!!coreProp} isSleeping=${!!sleepProp}`);
     }
 
+    // Track 3 表情（契約 §3.2，#183）：眼皮／嘴型由渲染層（本 App）依 coreAnimIndex／isSleeping 推導寫入。
+    // 本切片無 Game Core，isHealthCritical 恆為 false。屬性缺少時（不應發生，checkContract 已核對）略過寫入。
+    const eyelidProp = instance.numberProperty('eyelidExprIndex');
+    const mouthProp = instance.numberProperty('mouthExprIndex');
+    let curCore = 0;
+    let curSleeping = false;
+    const writeExpression = (): void => {
+      const expr = deriveExpressionIndices(curCore, curSleeping, false);
+      eyelidProp?.set(expr.eyelidExprIndex);
+      mouthProp?.set(expr.mouthExprIndex);
+    };
+    writeExpression(); // 初始 idle／清醒 → 0／0
+
     const mountedFile = file as F;
     let disposed = false;
     const handle: StageHandle<F, I> = {
       file: mountedFile,
       instance,
+      async readExpression() {
+        const read = async (p: StageNumberProperty | undefined): Promise<number | null> => {
+          if (disposed || !p) return null;
+          try {
+            return await p.getValueAsync();
+          } catch {
+            return null;
+          }
+        };
+        return { eyelidExprIndex: await read(eyelidProp), mouthExprIndex: await read(mouthProp) };
+      },
       async readState() {
         if (disposed) return { coreAnimIndex: null, isSleeping: null };
         let coreAnimIndex: number | null = null;
@@ -234,6 +266,8 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
         let readBack: number | null = null;
         if (!disposed) {
           coreProp.set(n.value);
+          curCore = n.value;
+          writeExpression();
           try {
             readBack = await coreProp.getValueAsync();
           } catch {
@@ -245,6 +279,8 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
       async setSleeping(value: boolean) {
         if (disposed) return null;
         sleepProp.set(value);
+        curSleeping = value === true;
+        writeExpression();
         try {
           return await sleepProp.getValueAsync();
         } catch {

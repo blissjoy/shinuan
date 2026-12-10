@@ -73,11 +73,16 @@ function makeRig(): Rig {
       rig.receivedKeys.push(Object.keys(assets));
       rig.receivedAssets.push(assets);
       if (rig.opts.failFromBytes) throw new Error('riv boom');
-      const store: { core: number; sleep: boolean } = { core: 0, sleep: false };
+      const store: { core: number; sleep: boolean; eyelid: number; mouth: number } = { core: 0, sleep: false, eyelid: -1, mouth: -1 };
       const state = { disposed: false };
       rig.files.push(state);
       const instance: StageInstance = {
-        numberProperty: (n) => (n === 'coreAnimIndex' ? { getValueAsync: async () => store.core, set: (v: number) => { store.core = v; } } : undefined),
+        numberProperty: (n) => {
+          if (n === 'coreAnimIndex') return { getValueAsync: async () => store.core, set: (v: number) => { store.core = v; } };
+          if (n === 'eyelidExprIndex') return { getValueAsync: async () => store.eyelid, set: (v: number) => { store.eyelid = v; } };
+          if (n === 'mouthExprIndex') return { getValueAsync: async () => store.mouth, set: (v: number) => { store.mouth = v; } };
+          return undefined;
+        },
         booleanProperty: (n) => (n === 'isSleeping' ? { getValueAsync: async () => store.sleep, set: (v: boolean) => { store.sleep = v; } } : undefined),
       };
       return {
@@ -262,6 +267,45 @@ describe('handle 寫入與 hostNormalize', () => {
     const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
     expect(await h.setSleeping(true)).toBe(true);
     expect((await h.readState()).isSleeping).toBe(true);
+  });
+  it('Track 3（#183）：mount 初始寫入 eyelid=0／mouth=0', async () => {
+    const rig = makeRig();
+    const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
+    expect(await h.readExpression()).toEqual({ eyelidExprIndex: 0, mouthExprIndex: 0 });
+  });
+  it('Track 3（#183）：睡眠 → eyelid=2（sleep_closed）、mouth=0；醒來 → 回 0／0', async () => {
+    const rig = makeRig();
+    const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
+    await h.setCoreAnim(3);
+    await h.setSleeping(true);
+    expect(await h.readExpression()).toEqual({ eyelidExprIndex: 2, mouthExprIndex: 0 });
+    await h.setCoreAnim(0);
+    expect(await h.readExpression()).toEqual({ eyelidExprIndex: 2, mouthExprIndex: 0 }); // isSleeping 仍 true，優先序第 1
+    await h.setSleeping(false);
+    expect(await h.readExpression()).toEqual({ eyelidExprIndex: 0, mouthExprIndex: 0 });
+  });
+  it('Track 3（#183）：coreAnimIndex=3 即使 isSleeping=false 亦 eyelid=2', async () => {
+    const rig = makeRig();
+    const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
+    await h.setCoreAnim(3);
+    expect((await h.readExpression()).eyelidExprIndex).toBe(2);
+  });
+  it('Track 3（#183）：pet → eyelid=1；eat → mouth=2、eyelid=0；結束回 idle 皆 0', async () => {
+    const rig = makeRig();
+    const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
+    await h.setCoreAnim(5);
+    expect(await h.readExpression()).toEqual({ eyelidExprIndex: 1, mouthExprIndex: 0 });
+    await h.setCoreAnim(4);
+    expect(await h.readExpression()).toEqual({ eyelidExprIndex: 0, mouthExprIndex: 2 });
+    await h.setCoreAnim(0);
+    expect(await h.readExpression()).toEqual({ eyelidExprIndex: 0, mouthExprIndex: 0 });
+  });
+  it('Track 3（#183）：非法 coreAnimIndex 回退 idle 後表情為 0／0', async () => {
+    const rig = makeRig();
+    const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
+    await h.setCoreAnim(5);
+    await h.setCoreAnim(99);
+    expect(await h.readExpression()).toEqual({ eyelidExprIndex: 0, mouthExprIndex: 0 });
   });
   it('hostNormalize 夾限 [-1,1]、NaN→0，未定義屬性不改值', () => {
     expect(hostNormalize('lookX', 5)).toEqual({ value: 1, adjusted: true, rule: 'clamp[-1,1]' });
