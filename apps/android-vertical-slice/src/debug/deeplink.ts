@@ -20,7 +20,9 @@ export const DEEPLINK_COMMANDS = [
   'read',
   'rect',
 ] as const;
-export type DeepLinkCommand = (typeof DEEPLINK_COMMANDS)[number];
+/** #190 spike 專用指令（與正式 DEEPLINK_COMMANDS 分開，spike 分支不合併）。 */
+export const SPIKE_COMMANDS = ['spike-decode', 'spike-encode'] as const;
+export type DeepLinkCommand = (typeof DEEPLINK_COMMANDS)[number] | (typeof SPIKE_COMMANDS)[number];
 
 export interface ParsedDeepLink {
   cmd: DeepLinkCommand;
@@ -51,7 +53,7 @@ export function parseDeepLink(url: string): ParsedDeepLink | null {
     return null; // 非法百分比編碼
   }
   const cmd = q.cmd;
-  if (!cmd || !(DEEPLINK_COMMANDS as readonly string[]).includes(cmd)) return null;
+  if (!cmd || !([...DEEPLINK_COMMANDS, ...SPIKE_COMMANDS] as readonly string[]).includes(cmd)) return null;
   const { cmd: _omit, ...params } = q;
   return { cmd: cmd as DeepLinkCommand, params };
 }

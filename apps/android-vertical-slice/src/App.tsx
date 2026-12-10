@@ -14,6 +14,7 @@ import { drive, type PlannedAction } from './app/flow-driver';
 import { COMPOSE_LOG, POOL_TIMINGS, releaseComposeCaches } from './compose/compose-service';
 import { installRnComposeEnv } from './compose/parts-assets';
 import { logEvent } from './debug/deeplink';
+import { spikeActions } from './spike/spike-actions';
 import { STAGE_TIMING, perfNow } from './perf/stage-timing-runtime';
 import { buildReadPayload } from './perf/read-payload';
 import { handleDeepLink, type ActionOutcome, type DeepLinkActions } from './debug/deeplink-handler';
@@ -214,6 +215,7 @@ function Main({ loaded }: { loaded: LoadedFixture }): React.JSX.Element {
       };
     },
     rect: () => (rectRef.current ? { ok: true, data: rectRef.current } : { ok: false, error: '目前沒有舞台座標（舞台未掛載）' }),
+    spike: spikeActions, // #190 spike（不合併）
   };
   useEffect(
     () =>

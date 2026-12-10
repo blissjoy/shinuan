@@ -16,6 +16,8 @@ class MainApplication : Application(), ReactApplication {
         PackageList(this).packages.apply {
           // 槽位 PNG 暫存檔（Rive 新 Runtime 只認 file:// sourceUrl，見 SlotFilesModule.kt）
           add(SlotFilesPackage())
+          // #190 spike：原生 PNG 解碼／編碼量測（僅 spike 分支，不合併）
+          add(SpikeCodecPackage())
         },
     )
   }

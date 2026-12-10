@@ -19,6 +19,11 @@ export interface DeepLinkActions {
   home(action: HomeCmd): ActionOutcome | Promise<ActionOutcome>;
   read(): ActionOutcome | Promise<ActionOutcome>;
   rect(): ActionOutcome | Promise<ActionOutcome>;
+  /** #190 spike（選用；正式路徑不提供）。 */
+  spike?: {
+    decode(): Promise<ActionOutcome>;
+    encode(method: string | undefined, count: number, level: number): Promise<ActionOutcome>;
+  };
 }
 
 export type DeepLinkLog = (event: string, data: unknown) => void;
@@ -54,6 +59,14 @@ export async function handleDeepLink(parsed: ParsedDeepLink, actions: DeepLinkAc
         break;
       case 'rect':
         outcome = await actions.rect();
+        break;
+      case 'spike-decode':
+        outcome = actions.spike ? await actions.spike.decode() : { ok: false, error: 'spike 未啟用' };
+        break;
+      case 'spike-encode':
+        outcome = actions.spike
+          ? await actions.spike.encode(params.method, Number(params.count ?? 17), Number(params.level ?? 6))
+          : { ok: false, error: 'spike 未啟用' };
         break;
       default:
         outcome = { ok: false, error: `未知指令 ${String(cmd)}` };
