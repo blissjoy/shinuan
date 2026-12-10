@@ -5,7 +5,11 @@
  * - `compose.last`（COMPOSE_LOG 最後一筆）之 `runtimeWarnings`／`comparison` 長度原本沒有上限，
  *   此處比照 `MAX_RUN_DEEPLINKS` 做法設上限（保留較早的 N 筆，其餘以 `*Dropped` 計數，無捨棄時不出現）。
  * - 其他欄位意義不變；verify-s21 使用之 `compose.count`、`compose.last.composeMs` 完整保留。
+ * - 長度上限以 UTF-8 bytes 為準（R2）：各字串欄位以「JSON 跳脫後 bytes」截斷（見 bounded-string.ts），
+ *   所以 CJK／emoji／跳脫字元不會使整行超過 logcat 單行 bytes 限制。下列 `*_CHARS` 常數同時是字元數與 bytes 上限。
  */
+
+import { cutJsonBytes } from './bounded-string';
 
 /** `runtimeWarnings` 保留筆數上限。 */
 export const MAX_READ_WARNINGS = 2;
@@ -21,9 +25,12 @@ export const MAX_READ_COMPARE_CHARS = 48;
 export const MAX_READ_ID_CHARS = 32;
 
 /**
- * 整個 `read` 回傳 `data` 的 `JSON.stringify` 長度設計上限（不含 logcat 前綴與 `DEEPLINK_RESULT` 外包）。
- * logcat 單行約 4068 bytes（LOGGER_ENTRY_MAX_PAYLOAD）；扣除前綴（保守 120）、事件名前綴與
- * cmd／ok 外包（約 65）後，data 3600 使整行 ≤ 約 3790（約 7% 餘裕）。JSON 跳脫已計入 JSON.stringify 長度。
+ * 整個 `read` 回傳 `data` 的 `JSON.stringify` 字元數設計上限（不含 logcat 前綴與 `DEEPLINK_RESULT` 外包）。
+ * logcat 限制是 UTF-8 **bytes**（約 4068，LOGGER_ENTRY_MAX_PAYLOAD），不是 JS 字元數：CJK 每字 3 bytes、
+ * emoji 每字 4 bytes。各字串欄位以字元（UTF-16 單元，不切開 surrogate pair）截斷，上限取保守值，
+ * 並由測試以 UTF-8 bytes（TextEncoder）驗證「完整 logcat 行」（保守前綴 120 + 事件前綴 + cmd／ok 外包）
+ * 在最壞組合（含 CJK、emoji、引號／反斜線跳脫）下仍低於 4068 且留 ≥5% 餘裕。
+ * 本常數僅為字元數檢查；真正的判準是測試中的 bytes。
  */
 export const READ_DATA_MAX_CHARS = 3600;
 
@@ -48,19 +55,27 @@ export interface ReadComposeEntryLike {
   };
 }
 
-const cut = (v: unknown, n: number): string => String(v).slice(0, n);
+/**
+ * 截斷：同時受字元數 n 與「JSON 跳脫後 UTF-8 bytes ≤ n」限制（n 同時作為字元上限與 bytes 上限，
+ * ASCII 無跳脫時與舊行為相同；CJK／emoji／跳脫字元則依 bytes 更早截斷，不切開 surrogate pair）。
+ */
+function safeSlice(s: string, n: number): string {
+  return cutJsonBytes(s, n, n);
+}
+
+const cut = (v: unknown, n: number): string => safeSlice(String(v), n);
 
 /** `requested` 為 unknown：數字／布林／null 原樣保留，其餘轉字串並截斷。 */
 function boundRequested(v: unknown): unknown {
   if (v === null || typeof v === 'number' || typeof v === 'boolean') return v;
-  if (typeof v === 'string') return v.slice(0, MAX_READ_FIELD_CHARS);
+  if (typeof v === 'string') return safeSlice(v, MAX_READ_FIELD_CHARS);
   let s: string;
   try {
     s = JSON.stringify(v) ?? String(v);
   } catch {
     s = String(v);
   }
-  return s.slice(0, MAX_READ_FIELD_CHARS);
+  return safeSlice(s, MAX_READ_FIELD_CHARS);
 }
 
 function boundStrings(list: readonly string[]): { items: string[]; dropped: number } {

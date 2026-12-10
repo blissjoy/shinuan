@@ -372,6 +372,33 @@ describe('#186 長度上限（最壞組合）', () => {
     expect(Object.keys(snap.runs[0] ?? {}).sort()).toEqual(['outcome', 'stageKey', 'stageReadyAfterAdoptMs']);
   });
 
+  // R2：logcat 限制是 UTF-8 bytes；cmd／stageKey 為使用者可控字串，以 CJK／emoji／跳脫／控制字元驗證完整行 bytes。
+  it.each([
+    ['ascii_escape', '"\\'.repeat(300)],
+    ['cjk', '貓'.repeat(300)],
+    ['emoji', '😀'.repeat(300)],
+    ['emoji_odd', 'a' + '😀'.repeat(300)],
+    ['control', '\u0001'.repeat(300)],
+  ])('STAGE_TIMING 完整 logcat 行 UTF-8 bytes（%s）低於單行限制並留 ≥5%% 餘裕', (_name, unit) => {
+    const c = fakeClock(1e7);
+    const logs: string[] = [];
+    const rec = createStageTimingRecorder({ now: c.now, log: (_e, d) => logs.push(JSON.stringify(d)) });
+    for (let i = 0; i < 25; i += 1) {
+      rec.beginStage(`${unit}${i}`);
+      for (const s of STAGE_SEGMENTS) for (let n = 0; n < 3; n += 1) rec.record(s, 99999999.99);
+      for (let n = 0; n < 500; n += 1) {
+        rec.recordDeepLink(unit, n % 2 === 0, 99999999.99);
+        c.advance(1);
+      }
+      rec.endStage('ready');
+    }
+    const enc = new TextEncoder();
+    const prefix = 120 + enc.encode('[ShinuanVS] STAGE_TIMING ').length;
+    const maxLine = Math.max(...logs.map((l) => prefix + enc.encode(l).length));
+    expect(logs.some((l) => /\\ud[89a-f][0-9a-f]{2}/i.test(l))).toBe(false); // 無孤立 surrogate
+    expect(maxLine).toBeLessThanOrEqual(Math.floor(4068 * 0.95));
+  });
+
   it('精簡快照保留 last 之 #182 量測欄位與意義不變', () => {
     const c = fakeClock();
     const rec = createStageTimingRecorder({ now: c.now });

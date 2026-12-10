@@ -18,17 +18,30 @@ const LOGCAT_LINE_LIMIT = 4068;
 const LOGCAT_PREFIX_RESERVE = 120;
 const LOG_PREFIX = '[ShinuanVS] DEEPLINK_RESULT ';
 
-/** 模擬 logEvent(DEEPLINK_RESULT, {cmd, ok, data}) 後之 logcat 整行長度（JSON.stringify 已含跳脫；加保守前綴）。 */
-function conservativeLineLength(data: unknown): number {
+const utf8 = new TextEncoder();
+/** UTF-8 bytes 長度（logcat 限制是 bytes，不是 JS 字元數）。 */
+const byteLen = (s: string): number => utf8.encode(s).length;
+
+/** 模擬 logEvent(DEEPLINK_RESULT, {cmd, ok, data}) 後之 logcat 整行 UTF-8 bytes（JSON.stringify 已含跳脫；加保守前綴）。 */
+function conservativeLineBytes(data: unknown): number {
   const json = JSON.stringify({ cmd: 'read', ok: true, data });
-  return LOGCAT_PREFIX_RESERVE + LOG_PREFIX.length + json.length;
+  return LOGCAT_PREFIX_RESERVE + byteLen(LOG_PREFIX) + byteLen(json);
 }
 
-function worstStageTiming() {
+/** 最壞字串樣式：跳脫最多的 ASCII、CJK（3 bytes/字）、emoji（4 bytes/字）、奇數前綴使截斷點落在 surrogate pair 中間。 */
+const PATTERNS: Record<string, string> = {
+  ascii_escape: '"\\'.repeat(300),
+  cjk: '貓'.repeat(300),
+  emoji: '😀'.repeat(300),
+  emoji_odd: 'a' + '😀'.repeat(300),
+  control: '\u0001'.repeat(300), // JSON 跳脫為 \u0001（6 bytes/字）
+};
+
+function worstStageTiming(unit: string) {
   let t = 1e7;
   const rec = createStageTimingRecorder({ now: () => t });
-  const longKey = 'k'.repeat(300);
-  const longCmd = 'c'.repeat(300);
+  const longKey = unit;
+  const longCmd = unit;
   for (let i = 0; i < 45; i += 1) {
     rec.beginStage(`${longKey}-${i}`);
     for (const s of STAGE_SEGMENTS) for (let n = 0; n < 3; n += 1) rec.record(s, 99999999.99);
@@ -44,8 +57,7 @@ function worstStageTiming() {
 }
 
 /** 最壞 compose 紀錄：大量警告、超長字串、含引號與反斜線（跳脫最多）、requested 為大型物件。 */
-function worstComposeEntry(): ReadComposeEntryLike {
-  const nasty = '"\\'.repeat(300);
+function worstComposeEntry(nasty: string): ReadComposeEntryLike {
   const warnings = Array.from({ length: 200 }, () => ({
     code: nasty,
     field: nasty,
@@ -64,30 +76,35 @@ function worstComposeEntry(): ReadComposeEntryLike {
   };
 }
 
-function worstPayload() {
+function worstPayload(unit: string = PATTERNS.ascii_escape!) {
   return buildReadPayload({
     stage: { coreAnimIndex: 99999, isSleeping: true },
     expression: { eyelidExprIndex: 99999, mouthExprIndex: 99999 },
-    home: { coreAnimIndex: 99999, isSleeping: true, feedback: '睡覺中，先叫醒牠' },
-    step: 'CONFIRM_PAIRING_LONG_STEP_NAME',
+    // home.feedback 為 App 內固定短字串（home-actions 常數），不經截斷；以 40 字 CJK＋emoji 之保守上界代入
+    home: { coreAnimIndex: 99999, isSleeping: true, feedback: '睡覺中，先叫醒牠😴'.repeat(4) },
+    step: 'CONFIRM_PAIRING_LONG_STEP_NAME', // 狀態機列舉，ASCII 固定
     composeCount: 99999,
-    composeLast: worstComposeEntry(),
+    composeLast: worstComposeEntry(unit),
     pool: { layerCount: 99999, fetchMs: 99999999.99, decodeMs: 99999999.99, poolMs: 99999999.99 },
-    stageTiming: worstStageTiming(),
+    stageTiming: worstStageTiming(unit),
     riveInstances: { created: 99999, disposed: 99999, failed: 99999, live: 99999 },
   });
 }
 
-describe('#186 D8 read payload 最壞長度', () => {
-  it('整個 read data（最壞組合）JSON 長度不超過設計上限，且保守估計之 logcat 整行低於單行限制', () => {
-    const data = worstPayload();
-    const dataLen = JSON.stringify(data).length;
-    const lineLen = conservativeLineLength(data);
-    console.info(`#186 D8 read worst: data=${dataLen} (limit ${READ_DATA_MAX_CHARS}), conservative line=${lineLen} (limit ${LOGCAT_LINE_LIMIT})`);
-    expect(dataLen).toBeLessThanOrEqual(READ_DATA_MAX_CHARS);
-    expect(lineLen).toBeLessThan(LOGCAT_LINE_LIMIT);
-    // 至少 5% 餘裕
-    expect(lineLen).toBeLessThanOrEqual(Math.floor(LOGCAT_LINE_LIMIT * 0.95));
+describe('#186 D8 read payload 最壞長度（UTF-8 bytes）', () => {
+  it.each(Object.keys(PATTERNS))('完整 logcat 行 UTF-8 bytes（最壞組合：%s）低於單行限制並留 ≥5%% 餘裕', (name) => {
+    const data = worstPayload(PATTERNS[name]!);
+    const json = JSON.stringify(data);
+    const lineBytes = conservativeLineBytes(data);
+    console.info(`#186 R2 read worst [${name}]: dataChars=${json.length}, dataBytes=${byteLen(json)}, lineBytes=${lineBytes} (limit ${LOGCAT_LINE_LIMIT})`);
+    // 無孤立 surrogate（JSON.stringify 會跳脫成 \udXXX，使 bytes 膨脹）
+    expect(json).not.toMatch(/\\ud[89a-f][0-9a-f]{2}/i);
+    expect(lineBytes).toBeLessThan(LOGCAT_LINE_LIMIT);
+    expect(lineBytes).toBeLessThanOrEqual(Math.floor(LOGCAT_LINE_LIMIT * 0.95));
+  });
+
+  it('ASCII 一般長字串：data 字元數不超過 READ_DATA_MAX_CHARS', () => {
+    expect(JSON.stringify(worstPayload('x'.repeat(300))).length).toBeLessThanOrEqual(READ_DATA_MAX_CHARS);
   });
 
   it('compose.last 的 runtimeWarnings／comparison 受筆數上限並記錄捨棄數', () => {

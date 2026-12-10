@@ -14,6 +14,8 @@
  *   並可經 deep link `read` 的 `data.stageTiming` 與診斷面板讀取。
  */
 
+import { cutJsonBytes } from './bounded-string';
+
 export type StageSegment =
   | 'fetch'
   | 'pngDecode'
@@ -89,6 +91,11 @@ export const COMPACT_RUNS = 3;
 /** #186：cmd／stageKey 字串長度上限（防止不受控輸入撐大單行）。 */
 export const MAX_CMD_CHARS = 24;
 export const MAX_KEY_CHARS = 64;
+/** #186 R2：logcat 限制為 UTF-8 bytes；cmd／stageKey 另以「JSON 跳脫後 bytes」截斷（CJK 3、emoji 4、跳脫 2～6）。 */
+export const MAX_CMD_JSON_BYTES = 24;
+export const MAX_KEY_JSON_BYTES = 64;
+const cutKey = (s: string): string => cutJsonBytes(s, MAX_KEY_JSON_BYTES, MAX_KEY_CHARS);
+const cutCmd = (s: string): string => cutJsonBytes(s, MAX_CMD_JSON_BYTES, MAX_CMD_CHARS);
 
 /** #186：`read` 回傳用精簡快照；`last` 為完整（deepLinks 已受上限）紀錄，runs 僅摘要且不重複序列化。 */
 export interface StageRunSummary {
@@ -264,7 +271,7 @@ export function createStageTimingRecorder(env: StageTimingRecorderEnv): StageTim
       sum += st.ms;
     }
     const run: StageRunTiming = {
-      stageKey: a.key.slice(0, MAX_KEY_CHARS),
+      stageKey: cutKey(a.key),
       outcome,
       stageReadyAfterAdoptMs: round(total),
       segments,
@@ -331,7 +338,7 @@ export function createStageTimingRecorder(env: StageTimingRecorderEnv): StageTim
       return finish(outcome);
     },
     recordDeepLink(cmd, ok, respondMs) {
-      const rec: DeepLinkRecord = { cmd: String(cmd).slice(0, MAX_CMD_CHARS), ok, respondMs: round(respondMs), duringStageLoad: active !== null };
+      const rec: DeepLinkRecord = { cmd: cutCmd(String(cmd)), ok, respondMs: round(respondMs), duringStageLoad: active !== null };
       if (active) {
         active.deepLinks.push(rec);
         if (active.deepLinks.length > MAX_RUN_DEEPLINKS) {
@@ -352,7 +359,7 @@ export function createStageTimingRecorder(env: StageTimingRecorderEnv): StageTim
     },
     snapshotCompact() {
       return {
-        active: active ? { stageKey: active.key.slice(0, MAX_KEY_CHARS), elapsedMs: round(env.now() - active.t0) } : null,
+        active: active ? { stageKey: cutKey(active.key), elapsedMs: round(env.now() - active.t0) } : null,
         runCount: runs.length,
         runs: runs.slice(-COMPACT_RUNS).map((r) => ({ stageKey: r.stageKey, outcome: r.outcome, stageReadyAfterAdoptMs: r.stageReadyAfterAdoptMs })),
         last: runs.length > 0 ? (runs[runs.length - 1] ?? null) : null,
