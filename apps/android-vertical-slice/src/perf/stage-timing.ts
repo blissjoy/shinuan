@@ -258,11 +258,12 @@ export function createStageTimingRecorder(env: StageTimingRecorderEnv): StageTim
       if (active) add(active.segs, segment, ms);
     },
     recordPool(t) {
-      poolSegs = {
-        fetch: { ms: t.fetchMs, count: 1 },
-        pngDecode: { ms: t.decodeMs, count: 1 },
-        poolBuild: { ms: t.poolMs, count: 1 },
-      };
+      const valid = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+      const next: Partial<Record<StageSegment, SegmentStat>> = {};
+      if (valid(t.fetchMs)) next.fetch = { ms: t.fetchMs, count: 1 };
+      if (valid(t.decodeMs)) next.pngDecode = { ms: t.decodeMs, count: 1 };
+      if (valid(t.poolMs)) next.poolBuild = { ms: t.poolMs, count: 1 };
+      poolSegs = next;
     },
     time(segment, fn) {
       const t0 = env.now();

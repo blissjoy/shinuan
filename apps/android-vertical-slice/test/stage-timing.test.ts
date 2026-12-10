@@ -142,6 +142,28 @@ describe('createStageTimingRecorder', () => {
     expect(rec.snapshot().runs).toHaveLength(2);
   });
 
+  it('recordPool 拒絕負值／NaN／Infinity，無效欄位不寫入、有效欄位照記', () => {
+    const { c, rec } = setup();
+    rec.recordPool({ fetchMs: -5, decodeMs: Number.NaN, poolMs: 40 });
+    rec.beginStage('bad-pool');
+    c.advance(100);
+    const run = rec.endStage('ready');
+    expect(run?.segments.fetch).toEqual({ ms: 0, count: 0 });
+    expect(run?.segments.pngDecode).toEqual({ ms: 0, count: 0 });
+    expect(run?.segments.poolBuild).toEqual({ ms: 40, count: 1 });
+    expect(run?.segmentSumMs).toBe(40);
+    expect(run?.unaccountedMs).toBe(60);
+
+    rec.recordPool({ fetchMs: Number.POSITIVE_INFINITY, decodeMs: 7, poolMs: Number.NEGATIVE_INFINITY });
+    rec.beginStage('bad-pool-2');
+    c.advance(50);
+    const run2 = rec.endStage('ready');
+    expect(run2?.segments.fetch.count).toBe(0);
+    expect(run2?.segments.pngDecode).toEqual({ ms: 7, count: 1 });
+    expect(run2?.segments.poolBuild.count).toBe(0);
+    expect(run2?.segmentSumMs).toBe(7);
+  });
+
   it('time() 同步／非同步皆計時，例外照拋仍記錄耗時', async () => {
     const { c, rec } = setup();
     rec.beginStage('t');
