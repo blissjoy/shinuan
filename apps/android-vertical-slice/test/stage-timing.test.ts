@@ -3,6 +3,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  COMPACT_DEEPLINKS,
+  COMPACT_RUNS,
+  MAX_RUN_DEEPLINKS,
   STAGE_SEGMENTS,
   createEventLoopMonitor,
   createStageTimingRecorder,
@@ -305,6 +308,82 @@ describe('createStageTimingRecorder', () => {
       rec.endStage('ready');
     }
     expect(rec.snapshot().runs.map((r) => r.stageKey)).toEqual(['b', 'c']);
+  });
+});
+
+/**
+ * #186 最壞組合：maxRuns（預設 20）次以上載入、每次載入數百次 recordDeepLink、
+ * 超長 cmd／stageKey、極大數值；證明 STAGE_TIMING 單行與 read 之 stageTiming 區段長度皆有固定上限。
+ * 上限：STAGE_TIMING run JSON ≤ 1300 字元；read 之 stageTiming（精簡版）JSON ≤ 2400 字元。
+ * logcat 單行約 4068 位元組，扣除 logcat 前綴（約 60）與 `[ShinuanVS] STAGE_TIMING ` 前綴（約 25）、
+ * JSON 跳脫（read 於 logEvent 內再序列化一次，雙引號以 `\"` 計，最壞 ×1.3）後，仍保留餘裕給 read 其他欄位。
+ */
+describe('#186 長度上限（最壞組合）', () => {
+  // 實測最壞組合：run 1173、compact 2163；上限留約 10% 餘裕
+  const RUN_LIMIT = 1300;
+  const COMPACT_LIMIT = 2400;
+
+  function worst() {
+    const c = fakeClock(1e7);
+    const logs: string[] = [];
+    const rec = createStageTimingRecorder({
+      now: c.now,
+      log: (_e, d) => logs.push(JSON.stringify(d)),
+    });
+    const longKey = 'k'.repeat(300);
+    const longCmd = 'c'.repeat(300);
+    for (let i = 0; i < 45; i += 1) {
+      rec.beginStage(`${longKey}-${i}`);
+      for (const s of STAGE_SEGMENTS) {
+        for (let n = 0; n < 3; n += 1) rec.record(s, 99999999.99);
+      }
+      for (let n = 0; n < 500; n += 1) {
+        rec.recordDeepLink(longCmd, n % 2 === 0, 99999999.99);
+        c.advance(1);
+      }
+      rec.endStage('ready');
+    }
+    rec.beginStage(longKey);
+    for (let n = 0; n < 500; n += 1) rec.recordDeepLink(longCmd, true, 99999999.99);
+    return { rec, logs };
+  }
+
+  it('每筆 STAGE_TIMING 事件行（run JSON）不超過上限，且 run 內 deepLinks 受筆數限制', () => {
+    const { rec, logs } = worst();
+    expect(logs).toHaveLength(45);
+    const maxLen = Math.max(...logs.map((l) => l.length));
+    const compactLen = JSON.stringify(rec.snapshotCompact()).length;
+    console.info(`#186 worst-case lengths: STAGE_TIMING run max=${maxLen}, snapshotCompact=${compactLen}`);
+    expect(maxLen).toBeLessThanOrEqual(RUN_LIMIT);
+    const last = rec.snapshotCompact().last;
+    expect(last?.deepLinks.length).toBe(MAX_RUN_DEEPLINKS);
+    expect(last?.deepLinksDropped).toBe(500 - MAX_RUN_DEEPLINKS);
+    expect(JSON.stringify(last).length).toBeLessThanOrEqual(RUN_LIMIT);
+  });
+
+  it('snapshotCompact（含進行中舞台）序列化長度不超過上限，且僅摘要不重複 last', () => {
+    const { rec } = worst();
+    const snap = rec.snapshotCompact();
+    expect(JSON.stringify(snap).length).toBeLessThanOrEqual(COMPACT_LIMIT);
+    expect(snap.runs.length).toBe(COMPACT_RUNS);
+    expect(snap.runCount).toBe(20);
+    expect(snap.deepLinks.length).toBe(COMPACT_DEEPLINKS);
+    expect(snap.active).not.toBeNull();
+    expect(Object.keys(snap.runs[0] ?? {}).sort()).toEqual(['outcome', 'stageKey', 'stageReadyAfterAdoptMs']);
+  });
+
+  it('精簡快照保留 last 之 #182 量測欄位與意義不變', () => {
+    const c = fakeClock();
+    const rec = createStageTimingRecorder({ now: c.now });
+    rec.beginStage('a');
+    rec.record('compose', 40);
+    c.advance(100);
+    rec.endStage('ready');
+    const full = rec.snapshot().last;
+    expect(rec.snapshotCompact().last).toEqual(full);
+    expect(full?.stageReadyAfterAdoptMs).toBe(100);
+    expect(full?.segmentSumMs).toBe(40);
+    expect(full?.unaccountedMs).toBe(60);
   });
 });
 

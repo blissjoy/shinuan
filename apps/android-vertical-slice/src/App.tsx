@@ -206,7 +206,7 @@ function Main({ loaded }: { loaded: LoadedFixture }): React.JSX.Element {
           home: homeRef.current?.getState() ?? null,
           step: flowRef.current.step,
           compose: { count: COMPOSE_LOG.length, last: COMPOSE_LOG[COMPOSE_LOG.length - 1] ?? null, pool: POOL_TIMINGS },
-          stageTiming: STAGE_TIMING.snapshot(),
+          stageTiming: STAGE_TIMING.snapshotCompact(), // #186：精簡版（長度有上限），避免 logcat 單行截斷
           riveInstances: { created: STAGE_STATS.created, disposed: STAGE_STATS.disposed, failed: STAGE_STATS.failed, live: liveStageCount() },
         },
       };
