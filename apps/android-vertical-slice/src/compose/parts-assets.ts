@@ -8,8 +8,11 @@
  *
  * 本檔 import react-native，不可在 Node 單元測試載入；其餘合成程式碼不依賴本檔。
  */
-import { Image } from 'react-native';
+import { Image, NativeModules } from 'react-native';
 import { configureComposeEnv } from './compose-service';
+
+// tsconfig 為 `types: []`；Hermes 內建全域 atob（D8 release 讀 drawable／raw 位元組用）。
+declare const atob: (data: string) => string;
 
 const DIR = '../../../../assets/cats/exotic_flat_face/';
 
@@ -79,6 +82,18 @@ export function resolvePartUris(): Record<string, string> {
 
 /** 以 `fetch` 讀取資產位元組（RN 可讀 Metro／打包資產）。 */
 export async function rnFetchBytes(uri: string): Promise<Uint8Array> {
+  // D8：release 包的資產 URI 為 drawable 資源名（無 scheme、非 http／file），fetch 會 Network request failed，
+  // 改由原生輔助 readDrawableBase64 讀出打包 PNG 原始位元組（不改解碼演算法）。
+  if (/^[a-z0-9_]+$/.test(uri)) {
+    const m = (NativeModules as Record<string, unknown>).ShinuanSlotFiles as
+      | { readDrawableBase64(resName: string): Promise<string> }
+      | undefined;
+    if (!m) throw new Error('原生模組 ShinuanSlotFiles 不存在（APK 需重新建置）');
+    const bin = atob(await m.readDrawableBase64(uri));
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
   const res = await fetch(uri);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return new Uint8Array(await res.arrayBuffer());

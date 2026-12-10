@@ -2,6 +2,8 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { COMPOSE_LOG, POOL_TIMINGS } from '../compose/compose-service';
+import { formatStageTimingLine } from '../perf/stage-timing';
+import { STAGE_TIMING } from '../perf/stage-timing-runtime';
 import type { StageRect } from '../rive-stage/CatStage';
 import { STAGE_STATS, liveStageCount } from '../rive-stage/stage-controller';
 import { COLORS } from './ui';
@@ -49,6 +51,7 @@ export function DiagnosticsPanel(props: DiagnosticsProps): React.JSX.Element {
             compositor 最近一筆：{last ? `${last.purpose} ${last.kittenId} compose ${last.composeMs.toFixed(1)}ms／編碼 ${last.snapshotOrEncodeMs.toFixed(1)}ms` : '—'}
           </Text>
           <Text style={styles.line}>POOL_TIMINGS：{POOL_TIMINGS ? JSON.stringify(POOL_TIMINGS) : '—'}</Text>
+          <Text style={styles.line}>舞台分段計時（#182）：{formatStageTimingLine(STAGE_TIMING.snapshot().last)}</Text>
           <Text style={styles.line}>
             舞台座標：{stageRect ? `x ${stageRect.x.toFixed(0)}, y ${stageRect.y.toFixed(0)}, ${stageRect.width.toFixed(0)}×${stageRect.height.toFixed(0)}` : '—'}
           </Text>

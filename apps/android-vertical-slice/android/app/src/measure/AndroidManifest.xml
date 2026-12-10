@@ -1,0 +1,17 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      SHINUAN-VS-ANDROID-PERF-01（D8）：只供 S21 效能量測的非正式 `measure` buildType 使用，
+      讓 measure-stage-load.mjs 能以 shinuanvslice://c?cmd=... 驅動 release 等級（Hermes 位元組碼、非 debuggable）的 App。
+      正式 release 的 manifest 刻意不含此入口（見 src/debug/AndroidManifest.xml 註解）。
+    -->
+    <application>
+      <activity android:name=".MainActivity">
+        <intent-filter>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <data android:scheme="shinuanvslice" android:host="c" />
+        </intent-filter>
+      </activity>
+    </application>
+</manifest>

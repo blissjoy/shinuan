@@ -11,6 +11,7 @@ import { forwardRef, type ComponentRef,useCallback, useEffect, useImperativeHand
 import { StyleSheet, View } from 'react-native';
 import { Fit, RiveView, type RiveFile, type ViewModelInstance } from '@rive-app/react-native';
 import type { EncodedSlot } from '../compose/kitten-compositor';
+import { STAGE_TIMING } from '../perf/stage-timing-runtime';
 import { ARTBOARD_NAME, STATE_MACHINE_NAME } from './contract';
 import { loadRivBytes } from './rive-assets';
 import { riveFactory } from './rive-factory';
@@ -87,9 +88,13 @@ export const CatStage = forwardRef<CatStageController, CatStageProps>(function C
         handleRef.current = h;
         setStage(h);
         const st = await h.readState();
-        if (!cancelled) emit({ kittenKey, status: 'ready', ...st, error: null });
+        if (!cancelled) {
+          STAGE_TIMING.endStage('ready', kittenKey); // #182：舞台就緒（stageReadyAfterAdoptMs 終點）
+          emit({ kittenKey, status: 'ready', ...st, error: null });
+        }
       } catch (e) {
         if (cancelled) return;
+        STAGE_TIMING.endStage('error', kittenKey);
         const phase = e instanceof StageError ? e.phase : 'unknown';
         const message = e instanceof Error ? e.message : String(e);
         emit({ kittenKey, status: 'error', coreAnimIndex: null, isSleeping: null, error: { phase, message } });

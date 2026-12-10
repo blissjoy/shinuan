@@ -60,6 +60,16 @@ android {
             signingConfig signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+            // D8：母片 PNG 由 JS 解碼器讀原始位元組（僅支援 color type 6、2）；aapt2 crunch 會把灰階＋alpha 的圖改成
+            // color type 4，故 release 不得 crunch PNG（measure 以 initWith 繼承）。
+            crunchPngs false
+        }
+        // SHINUAN-VS-ANDROID-PERF-01（D8）：非正式量測用 buildType。等同 release（非 debuggable、Hermes 位元組碼），
+        // 僅由 src/measure/AndroidManifest.xml 多帶 deep link intent-filter；正式 release 仍不含。
+        measure {
+            initWith release
+            matchingFallbacks = ['release']
+            manifestPlaceholders = [usesCleartextTraffic: "false"]
         }
     }
 }

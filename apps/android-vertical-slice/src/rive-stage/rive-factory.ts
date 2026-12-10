@@ -13,6 +13,7 @@
 import { NativeModules } from 'react-native';
 import { RiveFileFactory, type RiveFile, type ViewModelInstance } from '@rive-app/react-native';
 import { bytesToBase64 } from '../compose/base64';
+import { STAGE_TIMING } from '../perf/stage-timing-runtime';
 import type { StageFactory } from './stage-controller';
 
 interface SlotFilesNative {
@@ -39,7 +40,7 @@ let seq = 0;
 
 /** 同一 App 行程第一次寫入前清空暫存目錄（清掉前次行程殘留檔）。 */
 function ensureCleared(m: SlotFilesNative): Promise<unknown> {
-  if (!cleared) cleared = m.clear().catch((e: unknown) => {
+  if (!cleared) cleared = STAGE_TIMING.time('slotClear', () => m.clear()).catch((e: unknown) => {
       // 清除失敗只記錄、不阻擋掛載（暫存檔僅為渲染用途）
       console.warn('[rive-factory] 槽位暫存清除失敗', e);
       return null;
@@ -54,7 +55,9 @@ export const riveFactory: StageFactory<SlotFileAsset, RiveFile, ViewModelInstanc
     // 每次寫檔以遞增序號當檔名前綴：舊實例延後刪檔不會刪到新實例的檔案
     seq += 1;
     const fileName = `s${seq}-${uniqueName.replace(/[^A-Za-z0-9_-]/g, '_')}.png`;
-    const sourceUrl = await m.writeBase64(fileName, bytesToBase64(new Uint8Array(bytes)));
+    // #182：base64 轉換與原生寫檔分開計時（17 槽累加）
+    const b64 = STAGE_TIMING.time('base64', () => bytesToBase64(new Uint8Array(bytes)));
+    const sourceUrl = await STAGE_TIMING.time('slotWrite', () => m.writeBase64(fileName, b64));
     return {
       sourceUrl,
       fileName,
