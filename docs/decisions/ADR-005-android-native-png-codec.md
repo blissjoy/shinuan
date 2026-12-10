@@ -386,7 +386,7 @@ export interface ComposeCodec {
 
 ## 13. 風險
 
-1. `Promise<struct 內含 ArrayBuffer>` 的產生碼支援度（`UNVERIFIED`；備案見 §3.1，語意不變）。
+1. `Promise<struct 內含 ArrayBuffer>` 的產生碼支援度：實作階段已執行 `nitrogen@0.36.5` 產碼並完成 measure 建置，**採用原設計（`Promise<DecodedRgba>`，struct 內含 `ArrayBuffer`），不需備案**（`VERIFIED`：產碼與編譯；真機行為待 AC-2／AC-5）。另：`ComposeCodec` 實作新增 `removeCardFile`（清卡片檔）；`clear`／`writeBase64`／`remove` 於本任務後不再使用，`readDrawableBase64` 保留給 measure 比對工具。
 2. 母片未來若帶 `gAMA`／`iCCP` 色彩資訊，`BitmapFactory` 可能做色彩轉換，造成與 TS 不一致。由 §9 工具與 AC-2 攔截，屆時依停工條件處理。
 3. `Bitmap.compress` 的壓縮層級固定為平台行為（`quality` 對 PNG 無效），檔案大小與 spike 相同（約 67.5 MB／17 槽）；寫檔約 29 ms，不是瓶頸。
 4. S21 `heapgrowthlimit` 與實際記憶體高峰尚未量測（§5 第 4 點，由 AC-6 驗證）。

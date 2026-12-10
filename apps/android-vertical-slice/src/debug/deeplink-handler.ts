@@ -19,6 +19,10 @@ export interface DeepLinkActions {
   home(action: HomeCmd): ActionOutcome | Promise<ActionOutcome>;
   read(): ActionOutcome | Promise<ActionOutcome>;
   rect(): ActionOutcome | Promise<ActionOutcome>;
+  /** #190：原生解碼 vs TS decodePng 比對（params：from、count）。 */
+  verifyDecode?(params: Readonly<Record<string, string>>): ActionOutcome | Promise<ActionOutcome>;
+  /** #190：原生編碼寫檔讀回 vs 輸入 RGBA 比對（params：from、count）。 */
+  verifyEncode?(params: Readonly<Record<string, string>>): ActionOutcome | Promise<ActionOutcome>;
 }
 
 export type DeepLinkLog = (event: string, data: unknown) => void;
@@ -54,6 +58,12 @@ export async function handleDeepLink(parsed: ParsedDeepLink, actions: DeepLinkAc
         break;
       case 'rect':
         outcome = await actions.rect();
+        break;
+      case 'codec-verify-decode':
+        outcome = actions.verifyDecode ? await actions.verifyDecode(params) : { ok: false, error: '未提供 verifyDecode' };
+        break;
+      case 'codec-verify-encode':
+        outcome = actions.verifyEncode ? await actions.verifyEncode(params) : { ok: false, error: '未提供 verifyEncode' };
         break;
       default:
         outcome = { ok: false, error: `未知指令 ${String(cmd)}` };

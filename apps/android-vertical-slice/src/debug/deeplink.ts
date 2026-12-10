@@ -19,6 +19,9 @@ export const DEEPLINK_COMMANDS = [
   'home-water',
   'read',
   'rect',
+  // #190：原生 PNG 編解碼真機比對（指令名 ≤ 24 字元；分批 from／count）
+  'codec-verify-decode',
+  'codec-verify-encode',
 ] as const;
 export type DeepLinkCommand = (typeof DEEPLINK_COMMANDS)[number];
 

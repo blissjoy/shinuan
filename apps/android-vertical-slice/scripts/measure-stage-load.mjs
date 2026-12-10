@@ -12,7 +12,9 @@
  *
  * 用法：
  *   node apps/android-vertical-slice/scripts/measure-stage-load.mjs --variant debug|measure|release [--runs 3] [--out <目錄>]
- *        [--apk <路徑>] [--skip-install] [--metro-port 8081] [--timeout-s 420]
+ *        [--apk <路徑>] [--skip-install] [--metro-port 8081] [--timeout-s 420] [--mem [--mem-interval-ms 2000]]
+ * --mem：舞台載入期間定時取樣 `dumpsys meminfo`，每輪 memory 欄位記錄 TOTAL PSS／Java Heap／Native Heap 峰值與取樣間隔。
+ * 每輪一律記錄載入前後 PID（不一致即失敗，PIT-009）與 logcat 是否出現 OutOfMemoryError（出現即失敗）。
  * debug 版需 Metro 已在執行（本腳本只檢查、不啟動）；release 版不需 Metro。
  * 結束碼：0＝全部量測完成；1＝至少一輪失敗；2＝前置條件不符。
  */
@@ -21,6 +23,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { get as httpGet } from 'node:http';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createMemTracker, hasOom, parseMeminfo, parsePid, pidStable } from './mem-sample-lib.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const APP_DIR = resolve(HERE, '..');
@@ -40,6 +43,9 @@ const flag = (name) => process.argv.includes(`--${name}`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const VARIANT = arg('variant', 'debug');
 if (!['debug', 'release', 'measure'].includes(VARIANT)) throw new Error('--variant 必須是 debug、release 或 measure');
+const MEM = flag('mem'); // #190：載入期間取樣 dumpsys meminfo（不加旗標則不取樣）
+const MEM_INTERVAL_MS = Number(arg('mem-interval-ms', '2000'));
+if (!Number.isFinite(MEM_INTERVAL_MS) || MEM_INTERVAL_MS < 500) throw new Error('--mem-interval-ms 必須 ≥ 500');
 const RUNS = Number(arg('runs', '3'));
 const METRO_PORT = Number(arg('metro-port', '8081'));
 const TIMEOUT_S = Number(arg('timeout-s', '420'));
@@ -172,6 +178,15 @@ async function runOnce(n) {
   if (pair?.data?.data?.step !== 'CONFIRM_PAIRING') return fail(`pair 未到 CONFIRM_PAIRING：${JSON.stringify(pair?.data)}`);
 
   // 領養：記裝置時間，之後以 logcat epoch 計算外部口徑
+  const getPid = () => parsePid(shell(`pidof ${PACKAGE}`, { allowFail: true }));
+  res.pidBefore = getPid();
+  const tracker = MEM ? createMemTracker() : null;
+  let lastMem = 0;
+  const sampleMem = () => {
+    lastMem = Date.now();
+    tracker.add(parseMeminfo(shell(`dumpsys meminfo ${PACKAGE}`, { allowFail: true })), lastMem);
+  };
+  if (tracker) sampleMem(); // 載入前基準點
   const adoptSent = deviceNow();
   const adoptHost0 = Date.now();
   sendDeepLink('adopt', { name: '量測貓' });
@@ -185,6 +200,7 @@ async function runOnce(n) {
     const evs = readEvents();
     stageEv = evs.find((e) => e.event === 'STAGE_TIMING' && e.t >= adoptSent && e.data?.outcome === 'ready') ?? null;
     if (stageEv) break;
+    if (tracker && Date.now() - lastMem >= MEM_INTERVAL_MS) sampleMem();
     if (Date.now() - lastProbe >= 5000) {
       lastProbe = Date.now();
       const ps = deviceNow();
@@ -193,7 +209,14 @@ async function runOnce(n) {
     }
     await sleep(1500);
   }
-  if (!stageEv) return fail(`${TIMEOUT_S}s 內沒有 STAGE_TIMING ready`);
+  res.pidAfter = getPid();
+  res.pidStable = pidStable(res.pidBefore, res.pidAfter);
+  if (tracker) {
+    sampleMem(); // 載入結束點
+    res.memory = tracker.summary(MEM_INTERVAL_MS);
+  }
+  res.oom = hasOom(adb(['logcat', '-d'], { allowFail: true, timeoutMs: 120_000 }));
+  if (!stageEv) return fail(`${TIMEOUT_S}s 內沒有 STAGE_TIMING ready（pidStable=${res.pidStable} oom=${res.oom}）`);
 
   const evs = readEvents();
   const adoptRecv = evs.find((e) => e.event === 'DEEPLINK' && e.data?.cmd === 'adopt' && e.t >= adoptSent - 1000);
@@ -221,9 +244,9 @@ async function runOnce(n) {
   res.finalRead = finalRead?.data?.data ? { coreAnimIndex: finalRead.data.data.coreAnimIndex, isSleeping: finalRead.data.data.isSleeping } : null;
   res.adoptOk = adoptResult?.data?.ok === true;
   res.finalReadOk = finalRead?.data?.ok === true && res.finalRead !== null;
-  res.status = res.imageAssetOk && !res.fatal && res.adoptOk && res.finalReadOk ? 'OK' : 'FAIL';
+  res.status = res.imageAssetOk && !res.fatal && res.adoptOk && res.finalReadOk && res.pidStable && !res.oom ? 'OK' : 'FAIL';
   if (res.status !== 'OK') {
-    res.failure = `imageAssetOk=${res.imageAssetOk}(count=${res.registeringImageAssetCount}) fatal=${res.fatal} adoptOk=${res.adoptOk} finalReadOk=${res.finalReadOk}`;
+    res.failure = `imageAssetOk=${res.imageAssetOk}(count=${res.registeringImageAssetCount}) fatal=${res.fatal} adoptOk=${res.adoptOk} finalReadOk=${res.finalReadOk} pidStable=${res.pidStable}(${res.pidBefore}->${res.pidAfter}) oom=${res.oom}`;
   }
   return res;
 }
@@ -246,14 +269,14 @@ async function main() {
   // measure 繼承 release（非 debuggable），但帶 deep link intent-filter；正式 release 無入口，不可用於量測。
   if ((VARIANT === 'debug') !== debuggable) throw new Prereq(`已安裝 App debuggable=${debuggable} 與 --variant ${VARIANT} 不符`);
   mkdirSync(OUT, { recursive: true });
-  const meta = { variant: VARIANT, model, serial: SERIAL, versionName, versionCode, debuggable, startedAt: new Date().toISOString() };
+  const meta = { variant: VARIANT, model, serial: SERIAL, versionName, versionCode, debuggable, mem: MEM, memIntervalMs: MEM ? MEM_INTERVAL_MS : null, startedAt: new Date().toISOString() };
   console.log(JSON.stringify(meta));
   const runs = [];
   for (let n = 1; n <= RUNS; n++) {
     const r = await runOnce(n);
     runs.push(r);
     writeFileSync(join(OUT, `run-${n}.json`), JSON.stringify(r, null, 2));
-    console.log(`run ${n}: ${r.status} total=${r.stageTiming?.stageReadyAfterAdoptMs ?? '-'}ms maxLag=${r.stageTiming?.eventLoop?.maxLagMs ?? '-'} images=${r.registeringImageAssetCount ?? '-'} ${r.failure ?? ''}`);
+    console.log(`run ${n}: ${r.status} total=${r.stageTiming?.stageReadyAfterAdoptMs ?? '-'}ms maxLag=${r.stageTiming?.eventLoop?.maxLagMs ?? '-'} images=${r.registeringImageAssetCount ?? '-'} pid=${r.pidBefore ?? '-'}->${r.pidAfter ?? '-'} oom=${r.oom ?? '-'}${r.memory ? ` peakPssKb=${r.memory.peak.totalPssKb ?? '-'}` : ''} ${r.failure ?? ''}`);
   }
   writeFileSync(join(OUT, 'summary.json'), JSON.stringify({ meta, runs }, null, 2));
   console.log(`輸出：${OUT}`);
