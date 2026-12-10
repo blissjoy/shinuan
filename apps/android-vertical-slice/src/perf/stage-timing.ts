@@ -213,6 +213,8 @@ export function createStageTimingRecorder(env: StageTimingRecorderEnv): StageTim
   let deepLinkAll: DeepLinkRecord[] = [];
 
   const add = (segs: Record<StageSegment, SegmentStat>, seg: StageSegment, ms: number): void => {
+    // 只接受有限且非負之耗時；其餘忽略（不累加、不計 count）
+    if (typeof ms !== 'number' || !Number.isFinite(ms) || ms < 0) return;
     const cur = segs[seg];
     segs[seg] = { ms: cur.ms + ms, count: cur.count + 1 };
   };
@@ -264,8 +266,10 @@ export function createStageTimingRecorder(env: StageTimingRecorderEnv): StageTim
     },
     time(segment, fn) {
       const t0 = env.now();
+      // 記住啟動時之 stage 物件身分；完成時若已被 superseded／結束（active 不同）則忽略
+      const owner = active;
       const done = (): void => {
-        if (active) add(active.segs, segment, env.now() - t0);
+        if (owner && active === owner) add(owner.segs, segment, env.now() - t0);
       };
       let r: ReturnType<typeof fn>;
       try {

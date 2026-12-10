@@ -158,6 +158,68 @@ describe('createStageTimingRecorder', () => {
     expect(run?.outcome).toBe('error');
   });
 
+  it('record 只接受有限且非負 duration；負數／NaN／Infinity 忽略且不計 count', () => {
+    const { rec } = setup();
+    rec.beginStage('d');
+    rec.record('compose', -1);
+    rec.record('compose', Number.NaN);
+    rec.record('compose', Number.POSITIVE_INFINITY);
+    rec.record('compose', Number.NEGATIVE_INFINITY);
+    rec.record('compose', 0);
+    rec.record('compose', 4);
+    const run = rec.endStage('ready');
+    expect(run?.segments.compose).toEqual({ ms: 4, count: 2 });
+  });
+
+  it('time() 內部量測值非有限或為負（時鐘倒退）時忽略', () => {
+    const { c, rec } = setup();
+    rec.beginStage('neg');
+    rec.time('encode', () => { c.advance(-5); return 1; });
+    const run = rec.endStage('ready');
+    expect(run?.segments.encode).toEqual({ ms: 0, count: 0 });
+  });
+
+  it('time() 舊 stage 之非同步回呼（resolve／reject）不污染新 stage；同 stage 與同 key 重啟亦隔離', async () => {
+    const { c, rec } = setup();
+    rec.beginStage('old');
+    let release!: () => void;
+    const slow = rec.time('slotWrite', () => new Promise<number>((r) => { release = () => r(1); }));
+    let fail!: () => void;
+    const slowFail = rec.time('riveLoad', () => new Promise<number>((_, j) => { fail = () => j(new Error('x')); }));
+    c.advance(10);
+    rec.beginStage('old'); // 同 key 重啟，仍為新 stage
+    rec.record('compose', 2);
+    c.advance(100);
+    release();
+    fail();
+    await slow;
+    await expect(slowFail).rejects.toThrow('x');
+    // 同步路徑：stage 在 fn 內被換掉
+    rec.time('encode', () => { rec.beginStage('newer'); c.advance(9); });
+    const run = rec.endStage('ready', 'newer');
+    expect(run?.segments.slotWrite).toEqual({ ms: 0, count: 0 });
+    expect(run?.segments.riveLoad).toEqual({ ms: 0, count: 0 });
+    expect(run?.segments.encode).toEqual({ ms: 0, count: 0 });
+    const prev = rec.snapshot().runs.find((r) => r.stageKey === 'old' && r.outcome === 'ready');
+    expect(prev).toBeUndefined();
+  });
+
+  it('time() 同 stage 內非同步正常記錄；stage 已結束後完成則忽略', async () => {
+    const { c, rec } = setup();
+    rec.beginStage('s');
+    await rec.time('fetch', async () => { c.advance(8); });
+    const ended = rec.endStage('ready');
+    expect(ended?.segments.fetch).toEqual({ ms: 8, count: 1 });
+    let release!: () => void;
+    rec.beginStage('s2');
+    const p = rec.time('fetch', () => new Promise<void>((r) => { release = r; }));
+    const r2 = rec.endStage('ready');
+    release();
+    await p;
+    expect(r2?.segments.fetch.count).toBe(0);
+    expect(rec.snapshot().last?.segments.fetch.count).toBe(0);
+  });
+
   it('endStage 帶不符之 stageKey 不結束進行中的舞台；beginStage 重入會以 superseded 結算舊的', () => {
     const { c, rec } = setup();
     rec.beginStage('old');
