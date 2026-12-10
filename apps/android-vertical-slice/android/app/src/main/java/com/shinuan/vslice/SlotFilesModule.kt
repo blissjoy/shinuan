@@ -62,6 +62,26 @@ class SlotFilesModule(context: ReactApplicationContext) : ReactContextBaseJavaMo
     }
   }
 
+  /**
+   * D8 最小 release 相容：release 包的 Metro 資產 URI 是 drawable 資源名（無 scheme），`fetch` 讀不到
+   * （Network request failed）。此方法以資源名讀出打包 PNG 原始位元組，回傳 base64（不做任何解碼或優化）。
+   */
+  @ReactMethod
+  fun readDrawableBase64(resName: String, promise: Promise) {
+    try {
+      if (!RES_NAME.matches(resName)) return promise.reject("E_SLOT_FILES", "不合法的資源名：$resName")
+      val ctx = reactApplicationContext
+      // PNG 在 res/drawable；.riv 等非圖片資產在 res/raw。
+      var id = ctx.resources.getIdentifier(resName, "drawable", ctx.packageName)
+      if (id == 0) id = ctx.resources.getIdentifier(resName, "raw", ctx.packageName)
+      if (id == 0) return promise.reject("E_SLOT_FILES", "找不到 drawable／raw 資源：$resName")
+      val bytes = ctx.resources.openRawResource(id).use { it.readBytes() }
+      promise.resolve(Base64.encodeToString(bytes, Base64.NO_WRAP))
+    } catch (e: Exception) {
+      promise.reject("E_SLOT_FILES", "readDrawableBase64 失敗：${e.message}", e)
+    }
+  }
+
   /** 刪除單一暫存檔（不存在視為成功）。 */
   @ReactMethod
   fun remove(fileName: String, promise: Promise) {
@@ -80,6 +100,7 @@ class SlotFilesModule(context: ReactApplicationContext) : ReactContextBaseJavaMo
   companion object {
     const val NAME = "ShinuanSlotFiles"
     private val SAFE_NAME = Regex("^[A-Za-z0-9_-]+\\.png$")
+    private val RES_NAME = Regex("^[a-z0-9_]+$")
   }
 }
 

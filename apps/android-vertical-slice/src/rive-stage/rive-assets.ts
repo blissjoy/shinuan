@@ -8,6 +8,7 @@
  */
 
 import { Image } from 'react-native';
+import { rnFetchBytes } from '../compose/parts-assets';
 import { RIV_SHA256, RIV_SIZE } from './contract';
 import { StageError, verifyRivBytes } from './stage-controller';
 
@@ -32,9 +33,8 @@ async function loadOnce(): Promise<Uint8Array> {
   if (!source || !source.uri) throw new StageError('riv-sha', '無法解析 .riv asset（確認 metro.config.js assetExts 含 riv）');
   let bytes: Uint8Array;
   try {
-    const res = await fetch(source.uri);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    bytes = new Uint8Array(await res.arrayBuffer());
+    // D8：release 的 uri 為 res/raw 資源名，由 rnFetchBytes 走原生輔助；debug 仍為 Metro http（同一 fetch 路徑）。
+    bytes = await rnFetchBytes(source.uri);
   } catch (e) {
     throw new StageError('riv-sha', `讀取 .riv 失敗：${e instanceof Error ? e.message : String(e)}`, e);
   }

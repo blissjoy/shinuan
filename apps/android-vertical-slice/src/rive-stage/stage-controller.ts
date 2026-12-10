@@ -11,6 +11,7 @@
 
 import { sha256Hex } from '@shinuan/cat-compositor';
 import type { EncodedSlot } from '../compose/kitten-compositor';
+import { STAGE_TIMING, perfNow } from '../perf/stage-timing-runtime';
 import { RIV_SHA256, RIV_SIZE, SLOT_NAMES, VM_PROPERTIES, hostNormalize, slotUniqueName } from './contract';
 
 export type StagePhase = 'riv-sha' | 'slot-injection' | 'rive-load' | 'contract';
@@ -179,7 +180,8 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
       }
     }
 
-    // 2) 建立 RiveFile
+    // 2) 建立 RiveFile（#182：步驟 2＋3 合計為 riveLoad 分段）
+    const riveLoadT0 = perfNow();
     try {
       file = await factory.fromBytes(independentBuffer(input.rivBytes), referenced);
     } catch (e) {
@@ -199,6 +201,7 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
       if (e instanceof StageError) throw e;
       throw new StageError('rive-load', `ViewModel 取得失敗：${errMsg(e)}`, e);
     }
+    STAGE_TIMING.record('riveLoad', perfNow() - riveLoadT0);
     const coreProp = instance.numberProperty('coreAnimIndex');
     const sleepProp = instance.booleanProperty('isSleeping');
     if (!coreProp || !sleepProp) {

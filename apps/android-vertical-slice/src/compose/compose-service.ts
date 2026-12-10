@@ -13,6 +13,7 @@ import type { CompositorWarning, RgbaImage } from '@shinuan/cat-compositor';
 import { decodePng as defaultDecodePng, encodePng as defaultEncodePng } from '../codec/png';
 import { compareWarnings, type WarningComparison } from '../view-model/kitten-card';
 import { pngToDataUri } from './base64';
+import { STAGE_TIMING } from '../perf/stage-timing-runtime';
 import { activeFault } from './faults';
 import {
   CompositingError,
@@ -94,7 +95,10 @@ export function getPool(): Promise<LoadedPool> {
       now,
     ).then(
       (loaded) => {
-        if (poolPromise === p) POOL_TIMINGS = loaded.timings;
+        if (poolPromise === p) {
+          POOL_TIMINGS = loaded.timings;
+          STAGE_TIMING.recordPool(loaded.timings); // #182：fetch／pngDecode／poolBuild
+        }
         return loaded;
       },
       (err: unknown) => {
@@ -144,16 +148,20 @@ export function getStageSlots(view: KittenView): Promise<EncodedSlot[]> {
   const id = view.kitten.kittenId;
   if (stageCache && stageCache.kittenId === id) return stageCache.slots;
   const e = requireEnv();
+  STAGE_TIMING.beginStage(id); // #182：舞台載入計時起點（槽位開始合成）
   const slots = (async () => {
     const { composed, comparison } = await composeFor(view);
+    STAGE_TIMING.record('compose', composed.composeMs);
     const e0 = now();
     const encoded = await encodeSlots(composed, e.encodePng ?? defaultEncodePng);
+    STAGE_TIMING.record('encode', now() - e0);
     COMPOSE_LOG.push({ kittenId: id, purpose: 'stage', composeMs: composed.composeMs, snapshotOrEncodeMs: now() - e0, runtimeWarnings: composed.warnings, comparison });
     return encoded;
   })();
   stageCache = { kittenId: id, slots };
   slots.catch(() => {
     if (stageCache?.slots === slots) stageCache = null;
+    STAGE_TIMING.endStage('error', id);
   });
   return slots;
 }
