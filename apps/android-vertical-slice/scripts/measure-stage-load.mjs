@@ -11,7 +11,7 @@
  * App 內 stageReadyAfterAdoptMs，即「領養→開始合成」之未涵蓋轉場時間 transitionMs。
  *
  * 用法：
- *   node apps/android-vertical-slice/scripts/measure-stage-load.mjs --variant debug|release [--runs 3] [--out <目錄>]
+ *   node apps/android-vertical-slice/scripts/measure-stage-load.mjs --variant debug|measure|release [--runs 3] [--out <目錄>]
  *        [--apk <路徑>] [--skip-install] [--metro-port 8081] [--timeout-s 420]
  * debug 版需 Metro 已在執行（本腳本只檢查、不啟動）；release 版不需 Metro。
  * 結束碼：0＝全部量測完成；1＝至少一輪失敗；2＝前置條件不符。
@@ -39,7 +39,7 @@ function arg(name, fallback) {
 const flag = (name) => process.argv.includes(`--${name}`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const VARIANT = arg('variant', 'debug');
-if (VARIANT !== 'debug' && VARIANT !== 'release') throw new Error('--variant 必須是 debug 或 release');
+if (!['debug', 'release', 'measure'].includes(VARIANT)) throw new Error('--variant 必須是 debug、release 或 measure');
 const RUNS = Number(arg('runs', '3'));
 const METRO_PORT = Number(arg('metro-port', '8081'));
 const TIMEOUT_S = Number(arg('timeout-s', '420'));
@@ -215,12 +215,16 @@ async function runOnce(n) {
   // PIT-015：Registering IMAGE asset 數量
   const fullLog = adb(['logcat', '-d'], { allowFail: true, timeoutMs: 120_000 });
   res.registeringImageAssetCount = (fullLog.match(/Registering IMAGE asset/g) ?? []).length;
-  res.imageAssetOk = res.registeringImageAssetCount >= EXPECTED_IMAGE_SLOTS;
+  res.imageAssetOk = res.registeringImageAssetCount === EXPECTED_IMAGE_SLOTS;
   res.fatal = /FATAL EXCEPTION|ANR in /.test(fullLog);
   const finalRead = await cmd('read', {}, 20_000, deviceNow() - 500);
   res.finalRead = finalRead?.data?.data ? { coreAnimIndex: finalRead.data.data.coreAnimIndex, isSleeping: finalRead.data.data.isSleeping } : null;
-  res.status = res.imageAssetOk && !res.fatal ? 'OK' : 'FAIL';
-  if (res.status !== 'OK') res.failure = `imageAssetOk=${res.imageAssetOk} fatal=${res.fatal}`;
+  res.adoptOk = adoptResult?.data?.ok === true;
+  res.finalReadOk = finalRead?.data?.ok === true && res.finalRead !== null;
+  res.status = res.imageAssetOk && !res.fatal && res.adoptOk && res.finalReadOk ? 'OK' : 'FAIL';
+  if (res.status !== 'OK') {
+    res.failure = `imageAssetOk=${res.imageAssetOk}(count=${res.registeringImageAssetCount}) fatal=${res.fatal} adoptOk=${res.adoptOk} finalReadOk=${res.finalReadOk}`;
+  }
   return res;
 }
 
@@ -239,6 +243,7 @@ async function main() {
   const versionName = /versionName=(\S+)/.exec(pkg)?.[1] ?? 'UNKNOWN';
   const versionCode = /versionCode=(\d+)/.exec(pkg)?.[1] ?? 'UNKNOWN';
   const debuggable = /pkgFlags=\[[^\]]*DEBUGGABLE/.test(pkg);
+  // measure 繼承 release（非 debuggable），但帶 deep link intent-filter；正式 release 無入口，不可用於量測。
   if ((VARIANT === 'debug') !== debuggable) throw new Prereq(`已安裝 App debuggable=${debuggable} 與 --variant ${VARIANT} 不符`);
   mkdirSync(OUT, { recursive: true });
   const meta = { variant: VARIANT, model, serial: SERIAL, versionName, versionCode, debuggable, startedAt: new Date().toISOString() };
