@@ -164,6 +164,22 @@ describe('createStageTimingRecorder', () => {
     expect(run2?.segmentSumMs).toBe(7);
   });
 
+  it('recordPool 拒絕非 number 欄位（字串、null），無效欄位不寫入、有效欄位照記', () => {
+    const { c, rec } = setup();
+    rec.recordPool({
+      fetchMs: '12' as unknown as number,
+      decodeMs: null as unknown as number,
+      poolMs: 30,
+    });
+    rec.beginStage('non-number-pool');
+    c.advance(80);
+    const run = rec.endStage('ready');
+    expect(run?.segments.fetch).toEqual({ ms: 0, count: 0 });
+    expect(run?.segments.pngDecode).toEqual({ ms: 0, count: 0 });
+    expect(run?.segments.poolBuild).toEqual({ ms: 30, count: 1 });
+    expect(run?.segmentSumMs).toBe(30);
+  });
+
   it('time() 同步／非同步皆計時，例外照拋仍記錄耗時', async () => {
     const { c, rec } = setup();
     rec.beginStage('t');
