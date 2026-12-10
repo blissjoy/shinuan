@@ -6,7 +6,8 @@
  * 由 Logcat `[ShinuanVS] DEEPLINK_RESULT` 讀回結果。
  *
  * 用法（細節見 README.md）：
- *   node apps/android-vertical-slice/scripts/verify-s21.mjs [--runs 5] [--out <基底目錄>] [--apk <路徑>] [--skip-install] [--metro-port 8081]
+ *   node apps/android-vertical-slice/scripts/verify-s21.mjs [--runs 5] [--out <基底目錄>] [--apk <路徑>] [--skip-install] [--metro-port 8081] [--stress-reads N]
+ *   --stress-reads N：adopt 後立即連送 N 次 read（慢載入／密集輪詢壓力，Issue #186）；每輪自動記錄 read／STAGE_TIMING 行最大長度。
  *
  * 判定原則（PO D1）：動作切換以「讀回 coreAnimIndex／isSleeping 值」必過；錄影／截圖僅作目視佐證，不設像素差門檻（PIT-006）。
  * 防踩雷：PIT-001/002 判定區依截圖尺寸換算並 fail-fast；PIT-004 暫鎖直向並讀回、結束（含例外）還原；
@@ -41,6 +42,8 @@ const RUNS = Number(arg('runs', '1'));
 const METRO_PORT = Number(arg('metro-port', '8081'));
 const APK = resolve(arg('apk', join(APP_DIR, 'android', 'app', 'build', 'outputs', 'apk', 'debug', 'app-debug.apk')));
 const BASE_OUT = resolve(arg('out', join(APP_DIR, 'build', 'verify-s21', stamp())));
+const STRESS_READS = Number(arg('stress-reads', '0'));
+if (!Number.isInteger(STRESS_READS) || STRESS_READS < 0) throw new Error('--stress-reads 必須是 ≥ 0 的整數');
 if (!Number.isInteger(RUNS) || RUNS < 1) throw new Error('--runs 必須是 ≥ 1 的整數');
 
 function stamp() {
@@ -176,6 +179,27 @@ function syncConsumed() {
   consumed.n = log.split(/\r?\n/).filter((l) => l.includes(LOG_MARK)).length;
 }
 
+/**
+ * 掃描目前 Logcat（-d）中 `read` 結果行與 `STAGE_TIMING` 行，回報「完整一行含 logcat 前綴」的最大長度（字元數與 UTF-8 位元組）。
+ * Issue #186：長度數據由腳本自動記錄，不得手算；僅記錄、不改變任何既有判定。
+ */
+function logLineStats() {
+  const log = adb(['logcat', '-d'], { allowFail: true });
+  const stat = { count: 0, maxChars: 0, maxBytes: 0 };
+  const read = { ...stat };
+  const timing = { ...stat };
+  for (const line of log.split(/\r?\n/)) {
+    let s = null;
+    if (line.includes(LOG_MARK) && /DEEPLINK_RESULT\s+\{"cmd":"read"/.test(line)) s = read;
+    else if (line.includes('[ShinuanVS] STAGE_TIMING ')) s = timing;
+    if (!s) continue;
+    s.count += 1;
+    s.maxChars = Math.max(s.maxChars, line.length);
+    s.maxBytes = Math.max(s.maxBytes, Buffer.byteLength(line, 'utf8'));
+  }
+  return { read, stageTiming: timing };
+}
+
 /** deep link 指令 → 等 Logcat 出現對應 DEEPLINK_RESULT。 */
 async function cmd(name, params = {}, timeoutMs = 20_000) {
   const q = Object.entries({ cmd: name, ...params })
@@ -275,11 +299,18 @@ async function runOnce(n, outDir, env) {
     shot('pairing-preview');
     const adopt = await cmd('adopt', { name: '驗收貓' }, 40_000);
     step('生一胎→看小貓→命名領養（ADOPTED）', adopt.ok === true && adopt.data?.step === 'ADOPTED', adopt);
+    // 慢載入／密集輪詢壓力（Issue #186）：adopt 後立即不等回應連送 N 次 read，使舞台載入期間 deepLinks 紀錄大量累積
+    if (STRESS_READS > 0) {
+      for (let k = 0; k < STRESS_READS; k++) shell(`am start -a android.intent.action.VIEW -d 'shinuanvslice://c?cmd=read' ${PACKAGE}`, { allowFail: true });
+      result.metrics.stressReadsSent = STRESS_READS;
+    }
 
     // 等 Rive 舞台載入（coreAnimIndex／isSleeping 可讀回）
     const t1 = Date.now();
     let stage = null;
     while (Date.now() - t1 < 300_000) {
+      // 壓力模式：略過壓力 read 累積的積壓結果行，否則輪詢每次只消化一筆積壓、拖過 300s 逾時（腳本壓測手法問題，非產品）
+      if (STRESS_READS > 0) syncConsumed();
       const r = await cmd('read', {}, 8000).catch(() => null);
       if (r?.ok && r.data?.coreAnimIndex === 0 && r.data?.isSleeping === false) {
         stage = r;
@@ -386,6 +417,12 @@ async function runOnce(n, outDir, env) {
       result.failure = result.failure ? `${result.failure}；${why}` : why;
       result.status = 'FAIL';
     }
+    try {
+      result.metrics.logLineMax = logLineStats();
+      process.stdout.write(`[verify-s21] logcat 行最大長度 read=${result.metrics.logLineMax.read.maxChars} 字元／${result.metrics.logLineMax.read.maxBytes} B（${result.metrics.logLineMax.read.count} 行）；STAGE_TIMING=${result.metrics.logLineMax.stageTiming.maxChars} 字元／${result.metrics.logLineMax.stageTiming.maxBytes} B（${result.metrics.logLineMax.stageTiming.count} 行）\n`);
+    } catch (e) {
+      result.metrics.logLineMax = { error: String(e.message ?? e) };
+    }
     result.finishedAt = new Date().toISOString();
     result.durationMs = Date.now() - t0;
     writeFileSync(join(outDir, 'result.json'), JSON.stringify(result, null, 2) + '\n');
@@ -460,7 +497,7 @@ async function main() {
       const r = await runOnce(i, outDir, env);
       r.rotation = rotation;
       writeFileSync(join(outDir, 'result.json'), JSON.stringify(r, null, 2) + '\n');
-      session.runs.push({ run: i, status: r.status, failure: r.failure, outDir, coldStartMs: r.metrics.coldStartAmTotalTimeMs ?? null, appReadyMs: r.metrics.appReadyMs ?? null, stageReadyAfterAdoptMs: r.metrics.stageReadyAfterAdoptMs ?? null, composeLastMs: r.metrics.compose?.last?.composeMs ?? null, totalPssKb: r.metrics.meminfo?.totalPssKb ?? null, pidStart: r.metrics.pidStart ?? null, pidEnd: r.metrics.pidEnd ?? null });
+      session.runs.push({ run: i, status: r.status, failure: r.failure, outDir, coldStartMs: r.metrics.coldStartAmTotalTimeMs ?? null, appReadyMs: r.metrics.appReadyMs ?? null, stageReadyAfterAdoptMs: r.metrics.stageReadyAfterAdoptMs ?? null, composeLastMs: r.metrics.compose?.last?.composeMs ?? null, totalPssKb: r.metrics.meminfo?.totalPssKb ?? null, pidStart: r.metrics.pidStart ?? null, pidEnd: r.metrics.pidEnd ?? null, stressReadsSent: r.metrics.stressReadsSent ?? 0, logLineMax: r.metrics.logLineMax ?? null });
       process.stdout.write(`[verify-s21] 第 ${i} 輪 ${r.status}${r.failure ? `：${r.failure}` : ''}\n`);
     }
     session.status = session.runs.every((x) => x.status === 'PASS') ? 'PASS' : 'FAIL';

@@ -14,6 +14,8 @@
  *   並可經 deep link `read` 的 `data.stageTiming` 與診斷面板讀取。
  */
 
+import { cutJsonBytes } from './bounded-string';
+
 export type StageSegment =
   | 'fetch'
   | 'pngDecode'
@@ -74,6 +76,39 @@ export interface StageRunTiming {
   /** 總時間扣除分段加總，反映未被量到的空檔。 */
   readonly unaccountedMs: number;
   readonly eventLoop: EventLoopStats | null;
+  /** 載入期間之 deep link 回應；最多保留最近 {@link MAX_RUN_DEEPLINKS} 筆（#186，避免 logcat 單行被截斷）。 */
+  readonly deepLinks: readonly DeepLinkRecord[];
+  /** 因超過上限而捨棄之較早筆數；無捨棄時不出現此欄位。 */
+  readonly deepLinksDropped?: number;
+}
+
+/** #186：單筆 run 內 deepLinks 保留筆數上限（保留最近者）。 */
+export const MAX_RUN_DEEPLINKS = 6;
+/** #186：精簡版頂層 deepLinks 僅取最近此筆數（完整 snapshot() 仍維持最近 50 筆）。 */
+export const COMPACT_DEEPLINKS = 5;
+/** #186：精簡版 runs 摘要筆數。 */
+export const COMPACT_RUNS = 3;
+/** #186：cmd／stageKey 字串長度上限（防止不受控輸入撐大單行）。 */
+export const MAX_CMD_CHARS = 24;
+export const MAX_KEY_CHARS = 64;
+/** #186 R2：logcat 限制為 UTF-8 bytes；cmd／stageKey 另以「JSON 跳脫後 bytes」截斷（CJK 3、emoji 4、跳脫 2～6）。 */
+export const MAX_CMD_JSON_BYTES = 24;
+export const MAX_KEY_JSON_BYTES = 64;
+const cutKey = (s: string): string => cutJsonBytes(s, MAX_KEY_JSON_BYTES, MAX_KEY_CHARS);
+const cutCmd = (s: string): string => cutJsonBytes(s, MAX_CMD_JSON_BYTES, MAX_CMD_CHARS);
+
+/** #186：`read` 回傳用精簡快照；`last` 為完整（deepLinks 已受上限）紀錄，runs 僅摘要且不重複序列化。 */
+export interface StageRunSummary {
+  readonly stageKey: string;
+  readonly outcome: StageOutcome;
+  readonly stageReadyAfterAdoptMs: number;
+}
+
+export interface StageTimingCompactSnapshot {
+  readonly active: { readonly stageKey: string; readonly elapsedMs: number } | null;
+  readonly runCount: number;
+  readonly runs: readonly StageRunSummary[];
+  readonly last: StageRunTiming | null;
   readonly deepLinks: readonly DeepLinkRecord[];
 }
 
@@ -180,6 +215,8 @@ export interface StageTimingRecorder {
   recordDeepLink(cmd: string, ok: boolean, respondMs: number): void;
   isActive(): boolean;
   snapshot(): StageTimingSnapshot;
+  /** #186：長度有固定上限之精簡快照（deep link `read` 回傳用）。 */
+  snapshotCompact(): StageTimingCompactSnapshot;
   reset(): void;
 }
 
@@ -208,6 +245,7 @@ export function createStageTimingRecorder(env: StageTimingRecorderEnv): StageTim
     segs: Record<StageSegment, SegmentStat>;
     monitor: EventLoopMonitor | null;
     deepLinks: DeepLinkRecord[];
+    deepLinksDropped: number;
   } | null = null;
   let runs: StageRunTiming[] = [];
   let deepLinkAll: DeepLinkRecord[] = [];
@@ -233,7 +271,7 @@ export function createStageTimingRecorder(env: StageTimingRecorderEnv): StageTim
       sum += st.ms;
     }
     const run: StageRunTiming = {
-      stageKey: a.key,
+      stageKey: cutKey(a.key),
       outcome,
       stageReadyAfterAdoptMs: round(total),
       segments,
@@ -241,6 +279,7 @@ export function createStageTimingRecorder(env: StageTimingRecorderEnv): StageTim
       unaccountedMs: round(total - sum),
       eventLoop,
       deepLinks: a.deepLinks,
+      ...(a.deepLinksDropped > 0 ? { deepLinksDropped: a.deepLinksDropped } : {}),
     };
     runs = [...runs, run].slice(-maxRuns);
     env.log?.('STAGE_TIMING', run);
@@ -251,7 +290,7 @@ export function createStageTimingRecorder(env: StageTimingRecorderEnv): StageTim
     beginStage(stageKey) {
       if (active) finish('superseded');
       const monitor = env.createMonitor ? env.createMonitor() : null;
-      active = { key: stageKey, t0: env.now(), segs: emptySegments(), monitor, deepLinks: [] };
+      active = { key: stageKey, t0: env.now(), segs: emptySegments(), monitor, deepLinks: [], deepLinksDropped: 0 };
       monitor?.start();
     },
     record(segment, ms) {
@@ -299,8 +338,14 @@ export function createStageTimingRecorder(env: StageTimingRecorderEnv): StageTim
       return finish(outcome);
     },
     recordDeepLink(cmd, ok, respondMs) {
-      const rec: DeepLinkRecord = { cmd, ok, respondMs: round(respondMs), duringStageLoad: active !== null };
-      active?.deepLinks.push(rec);
+      const rec: DeepLinkRecord = { cmd: cutCmd(String(cmd)), ok, respondMs: round(respondMs), duringStageLoad: active !== null };
+      if (active) {
+        active.deepLinks.push(rec);
+        if (active.deepLinks.length > MAX_RUN_DEEPLINKS) {
+          active.deepLinks.shift();
+          active.deepLinksDropped += 1;
+        }
+      }
       deepLinkAll = [...deepLinkAll, rec].slice(-50);
     },
     isActive: () => active !== null,
@@ -310,6 +355,15 @@ export function createStageTimingRecorder(env: StageTimingRecorderEnv): StageTim
         runs,
         last: runs.length > 0 ? (runs[runs.length - 1] ?? null) : null,
         deepLinks: deepLinkAll,
+      };
+    },
+    snapshotCompact() {
+      return {
+        active: active ? { stageKey: cutKey(active.key), elapsedMs: round(env.now() - active.t0) } : null,
+        runCount: runs.length,
+        runs: runs.slice(-COMPACT_RUNS).map((r) => ({ stageKey: r.stageKey, outcome: r.outcome, stageReadyAfterAdoptMs: r.stageReadyAfterAdoptMs })),
+        last: runs.length > 0 ? (runs[runs.length - 1] ?? null) : null,
+        deepLinks: deepLinkAll.slice(-COMPACT_DEEPLINKS),
       };
     },
     reset() {
