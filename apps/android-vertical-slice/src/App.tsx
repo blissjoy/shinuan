@@ -182,15 +182,27 @@ function Main({ loaded }: { loaded: LoadedFixture }): React.JSX.Element {
       await ctrl[a]();
       // 動作剛完成即讀回 Rive 實際值（Stage 3 驗收主判定：讀回值，非 UI 狀態）
       const st = (await stageRef.current?.readState()) ?? null;
-      return { ok: true, data: { ...ctrl.getState(), stage: st ? { coreAnimIndex: st.coreAnimIndex, isSleeping: st.isSleeping } : null } };
+      const ex = (await stageRef.current?.readExpression()) ?? null;
+      return {
+        ok: true,
+        data: {
+          ...ctrl.getState(),
+          stage: st
+            ? { coreAnimIndex: st.coreAnimIndex, isSleeping: st.isSleeping, eyelidExprIndex: ex?.eyelidExprIndex ?? null, mouthExprIndex: ex?.mouthExprIndex ?? null }
+            : null,
+        },
+      };
     },
     read: async () => {
       const st = (await stageRef.current?.readState()) ?? null;
+      const ex = (await stageRef.current?.readExpression()) ?? null;
       return {
         ok: true,
         data: {
           coreAnimIndex: st?.coreAnimIndex ?? null,
           isSleeping: st?.isSleeping ?? null,
+          eyelidExprIndex: ex?.eyelidExprIndex ?? null,
+          mouthExprIndex: ex?.mouthExprIndex ?? null,
           home: homeRef.current?.getState() ?? null,
           step: flowRef.current.step,
           compose: { count: COMPOSE_LOG.length, last: COMPOSE_LOG[COMPOSE_LOG.length - 1] ?? null, pool: POOL_TIMINGS },
