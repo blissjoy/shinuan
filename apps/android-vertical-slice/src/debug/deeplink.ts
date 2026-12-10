@@ -21,7 +21,7 @@ export const DEEPLINK_COMMANDS = [
   'rect',
 ] as const;
 /** #190 spike 專用指令（與正式 DEEPLINK_COMMANDS 分開，spike 分支不合併）。 */
-export const SPIKE_COMMANDS = ['spike-decode', 'spike-encode'] as const;
+export const SPIKE_COMMANDS = ['spike-decode', 'spike-encode', 'spike-xfer'] as const;
 export type DeepLinkCommand = (typeof DEEPLINK_COMMANDS)[number] | (typeof SPIKE_COMMANDS)[number];
 
 export interface ParsedDeepLink {

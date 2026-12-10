@@ -6,10 +6,12 @@ import { NativeModules } from 'react-native';
 import { bytesToBase64 } from '../compose/base64';
 import { PART_ASSETS, resolvePartUris, rnFetchBytes } from '../compose/parts-assets';
 import type { ActionOutcome } from '../debug/deeplink-handler';
+import { runSpikeXfer, type XferNative } from './spike-xfer';
 import { runSpikeDecode, runSpikeEncode, type NativeSpike, type SpikeDeps } from './spike-codec';
 
 declare const atob: (data: string) => string;
 declare const performance: { now(): number };
+declare const require: (id: string) => unknown;
 
 function base64ToBytes(s: string): Uint8Array {
   const bin = atob(s);
@@ -48,5 +50,16 @@ export const spikeActions = {
       out[m] = { slots: r.total, match: r.match };
     }
     return { ok: true, data: { cmd: 'spike-encode', ...out } };
+  },
+  async xfer(impl: string | undefined, runs: number): Promise<ActionOutcome> {
+    if (impl !== 'T') return { ok: false, error: `spike-xfer 目前只支援 impl=T（收到 ${String(impl)}）` };
+    // 延遲載入：TurboModuleRegistry.get 於 require 時才查模組，其耗時另列一行，不混入冷啟第一次呼叫。
+    const t0 = performance.now();
+    const native = (require('./NativeShinuanSpikeXfer') as { default: XferNative | null }).default;
+    const lookup = performance.now() - t0;
+    if (!native) return { ok: false, error: 'TurboModule ShinuanSpikeXfer 不存在（需重新建置含 codegen 的 spike APK）' };
+    console.log(`SPIKE_XFER|impl=T|dir=lookup|ms=${lookup.toFixed(2)}`);
+    const r = runSpikeXfer('T', runs, { native, now: () => performance.now(), emit: (line) => console.log(line) });
+    return { ok: true, data: { cmd: 'spike-xfer', impl: 'T', ok: r.ok } };
   },
 };

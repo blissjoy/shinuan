@@ -18,6 +18,8 @@ class MainApplication : Application(), ReactApplication {
           add(SlotFilesPackage())
           // #190 spike：原生 PNG 解碼／編碼量測（僅 spike 分支，不合併）
           add(SpikeCodecPackage())
+          // #190 spike 方案 T：TurboModule ArrayBuffer 傳遞量測
+          add(SpikeXferPackage())
         },
     )
   }

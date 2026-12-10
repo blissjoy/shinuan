@@ -8,6 +8,14 @@
     "build:debug": "react-native build-android --mode=debug --tasks assembleDebug",
     "typecheck": "tsc -p ."
   },
+  "codegenConfig": {
+    "name": "ShinuanSpikeXferSpec",
+    "type": "modules",
+    "jsSrcsDir": "src/spike",
+    "android": {
+      "javaPackageName": "com.shinuan.vslice"
+    }
+  },
   "dependencies": {
     "@rive-app/react-native": "0.5.18",
     "@shinuan/adoption-flow": "workspace:*",

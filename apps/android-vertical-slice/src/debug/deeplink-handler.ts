@@ -23,6 +23,7 @@ export interface DeepLinkActions {
   spike?: {
     decode(): Promise<ActionOutcome>;
     encode(method: string | undefined, count: number, level: number): Promise<ActionOutcome>;
+    xfer(impl: string | undefined, runs: number): Promise<ActionOutcome>;
   };
 }
 
@@ -67,6 +68,9 @@ export async function handleDeepLink(parsed: ParsedDeepLink, actions: DeepLinkAc
         outcome = actions.spike
           ? await actions.spike.encode(params.method, Number(params.count ?? 17), Number(params.level ?? 6))
           : { ok: false, error: 'spike 未啟用' };
+        break;
+      case 'spike-xfer':
+        outcome = actions.spike ? await actions.spike.xfer(params.impl, Number(params.runs ?? 10)) : { ok: false, error: 'spike 未啟用' };
         break;
       default:
         outcome = { ok: false, error: `未知指令 ${String(cmd)}` };
