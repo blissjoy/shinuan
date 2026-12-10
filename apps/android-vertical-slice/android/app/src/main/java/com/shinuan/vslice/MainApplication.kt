@@ -20,6 +20,7 @@ class MainApplication : Application(), ReactApplication {
           add(SpikeCodecPackage())
           // #190 spike 方案 T：TurboModule ArrayBuffer 傳遞量測
           add(SpikeXferPackage())
+          add(com.margelo.nitro.shinuannitro.ShinuanNitroPackage())
         },
     )
   }

@@ -5,7 +5,8 @@
       讓 measure-stage-load.mjs 能以 shinuanvslice://c?cmd=... 驅動 release 等級（Hermes 位元組碼、非 debuggable）的 App。
       正式 release 的 manifest 刻意不含此入口（見 src/debug/AndroidManifest.xml 註解）。
     -->
-    <application>
+    <!-- #190 spike（方法 N）：Android 的 DirectByteBuffer 佔 Java 堆積；49×4 MiB 暫存會超過預設堆積上限而 OOM，故僅 measure 加 largeHeap。 -->
+    <application android:largeHeap="true">
       <activity android:name=".MainActivity">
         <intent-filter>
             <action android:name="android.intent.action.VIEW" />

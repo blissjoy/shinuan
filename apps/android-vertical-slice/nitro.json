@@ -1,0 +1,20 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "cxxNamespace": ["shinuannitro"],
+  "ios": {
+    "iosModuleName": "ShinuanNitro"
+  },
+  "android": {
+    "androidNamespace": ["shinuannitro"],
+    "androidCxxLibName": "ShinuanNitro"
+  },
+  "autolinking": {
+    "ShinuanNitroSpike": {
+      "android": {
+        "language": "kotlin",
+        "implementationClassName": "HybridShinuanNitroSpike"
+      }
+    }
+  },
+  "ignorePaths": ["node_modules", "android", "ios", "build"]
+}

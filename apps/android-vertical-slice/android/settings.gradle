@@ -3,4 +3,7 @@ plugins { id("com.facebook.react.settings") }
 extensions.configure(com.facebook.react.ReactSettingsExtension){ ex -> ex.autolinkLibrariesFromCommand() }
 rootProject.name = 'ShinuanVSlice'
 include ':app'
+// #190 spike（方法 N）：Nitro HybridObject 原生函式庫
+include(':shinuan-nitro-android')
+project(':shinuan-nitro-android').projectDir = file('../nitro-android')
 includeBuild('../node_modules/@react-native/gradle-plugin')

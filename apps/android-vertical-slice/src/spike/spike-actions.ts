@@ -52,7 +52,12 @@ export const spikeActions = {
     return { ok: true, data: { cmd: 'spike-encode', ...out } };
   },
   async xfer(impl: string | undefined, runs: number): Promise<ActionOutcome> {
-    if (impl !== 'T') return { ok: false, error: `spike-xfer 目前只支援 impl=T（收到 ${String(impl)}）` };
+    if (impl === 'N') {
+      // 方法 N（Nitro）：延遲載入，避免未使用時載入 react-native-nitro-modules
+      const { nitroActions } = require('../spike-nitro/nitro-actions') as typeof import('../spike-nitro/nitro-actions');
+      return nitroActions.xfer(runs);
+    }
+    if (impl !== 'T') return { ok: false, error: `spike-xfer 只支援 impl=T 或 N（收到 ${String(impl)}）` };
     // 延遲載入：TurboModuleRegistry.get 於 require 時才查模組，其耗時另列一行，不混入冷啟第一次呼叫。
     const t0 = performance.now();
     const native = (require('./NativeShinuanSpikeXfer') as { default: XferNative | null }).default;
