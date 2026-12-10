@@ -209,6 +209,18 @@ describe('writeSlotPng／writeCardPng／目錄清除', () => {
     expect(n2.files.has(`slot/${slot.fileName}`)).toBe(true);
   });
 
+  it('removeCardFile 只刪 card 目錄檔案，不動 slot 檔（D17.3）', async () => {
+    const native = createFakeNative();
+    const codec = createComposeCodec(() => native);
+    const slot = await codec.writeSlotPng(img(1), 's');
+    const cardUri = await codec.writeCardPng(img(2), 'k');
+    const cardName = cardUri.slice(cardUri.lastIndexOf('/') + 1);
+    await codec.removeCardFile(cardName);
+    expect(native.log).toContain(`remove:card/${cardName}`);
+    expect(native.files.has(`card/${cardName}`)).toBe(false);
+    expect(native.files.has(`slot/${slot.fileName}`)).toBe(true);
+  });
+
   it('clearDir 失敗只警告，仍寫檔', async () => {
     const native = createFakeNative();
     native.fail.clearDir = true;

@@ -151,6 +151,39 @@ describe('verifyEncode', () => {
     if (r.ok) expect(r.data.bad[0]!.why).toMatch(/px\d+ ch\d+ .* a=\d+|size/);
   });
 
+  it('D17.1：提供 composeActual 時以實際合成 17 槽＋卡片為輸入，並在最後一批釋放', async () => {
+    const { deps, native } = setup(20);
+    const slots = Array.from({ length: 17 }, (_, i) => [`slot_${i}`, img(100 + i, 8, 8)] as const);
+    const card = img(200, 16, 16);
+    const calls: boolean[] = [];
+    let dropped = 0;
+    const d: VerifyDeps = {
+      ...deps,
+      composeActual: async (fresh) => {
+        calls.push(fresh);
+        return { slots, card };
+      },
+      dropActual: () => {
+        dropped += 1;
+      },
+    };
+    const a = await verifyEncode(d, { from: '0', count: '12' });
+    const b = await verifyEncode(d, { from: '12', count: '12' });
+    expect(a).toMatchObject({ ok: true, data: { match: 12, next: 12 } });
+    expect(b).toMatchObject({ ok: true, data: { match: 6, bad: [], next: null } });
+    expect(calls).toEqual([true, false]);
+    expect(dropped).toBe(1);
+    expect(native.files.size).toBe(0);
+  });
+
+  it('D17.1：composeActual 失敗回報錯誤並釋放', async () => {
+    const { deps } = setup(20);
+    let dropped = 0;
+    const r = await verifyEncode({ ...deps, composeActual: async () => { throw new Error('boom'); }, dropActual: () => { dropped += 1; } }, {});
+    expect(r).toEqual({ ok: false, error: '實際合成失敗：boom' });
+    expect(dropped).toBe(1);
+  });
+
   it('母片不足 17 件則拒絕', async () => {
     const { deps } = setup(5);
     expect((await verifyEncode(deps, {})).ok).toBe(false);

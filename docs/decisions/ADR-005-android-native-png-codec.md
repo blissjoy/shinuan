@@ -204,7 +204,11 @@ type AssetSource = { kind: 'resource'; resName: string } | { kind: 'bytes'; png:
 1. `largeHeap` 只影響 ART Java heap 的上限（`dalvik.vm.heapgrowthlimit` → `heapsize`）。spike 的 OOM 發生在 ART（`allocateDirect` 累積到 512 MiB 上限）。本設計把 ART 端編解碼用量固定在約 24 MiB 以內，且不隨張數成長。
 2. Hermes 的 GC heap 與 Android 8 以後的 Bitmap 像素都在 native 記憶體，不受 `heapgrowthlimit` 限制，所以 `largeHeap` 對它們沒有幫助，拿掉也沒有影響。
 3. 現況 `master` 的 `measure`／`main` manifest 都沒有 `largeHeap`（派工包「現況定位」），且 Hermes 高峰比新設計高約 260 MB 以上。新設計在兩種堆積上都不高於現況。
-4. **待第二段實測（`UNVERIFIED`）：** S21 的 `dalvik.vm.heapgrowthlimit` 實際值（建議 `adb shell getprop dalvik.vm.heapgrowthlimit` 記錄於交付摘要），以及 AC-6 每輪的 `TOTAL PSS`／`Java Heap`／`Native Heap` 高峰。若實測 OOM，依派工包停工條件回報，不得加回 `largeHeap`／`relief`。
+4. **第二段實測（`VERIFIED`，2026-12-10，S21 SM_G9980）：** `getprop dalvik.vm.heapgrowthlimit`＝`256m`、`dalvik.vm.heapsize`＝`512m`。AC-6 `--mem` 共 6 輪（D16 後 3 輪＋D17.1 重建後 3 輪），`peakPssKb` 約 599,329～633,542（≈ 585～619 MiB），無 OOM、PID 不變。若日後 OOM，依派工包停工條件回報，不得加回 `largeHeap`／`relief`。
+
+**D16 分段預建（Manager 代決，待 PO 追認）：** AC-5 實測發現 `eventLoop.maxLagMs` 約 2.65 s（超過 1000 ms 上限），根因為合成器預建的 14 個 TintPlan 在同一個同步區塊內建完。`@shinuan/cat-compositor` 新增 `createCatCompositorAsync(pool, options, yieldFn)`，把預建切成 15 步、每步之間 `await yieldFn()`；App 端以 `setTimeout(0)` 讓出事件迴圈。同步版 `createCatCompositor` 行為不變，且測試證明兩者輸出逐位元組相同。改後 AC-5 `maxLagMs` 約 728～783 ms。
+
+**D17.1 比對輸入：** AC-3 編碼比對改用「實際合成出的 17 槽 RGBA＋實際卡牌靜態圖 RGBA」對照原生寫出 PNG 回讀結果，而非母片 RGBA。
 
 ---
 
@@ -389,5 +393,5 @@ export interface ComposeCodec {
 1. `Promise<struct 內含 ArrayBuffer>` 的產生碼支援度：實作階段已執行 `nitrogen@0.36.5` 產碼並完成 measure 建置，**採用原設計（`Promise<DecodedRgba>`，struct 內含 `ArrayBuffer`），不需備案**（`VERIFIED`：產碼與編譯；真機行為待 AC-2／AC-5）。另：`ComposeCodec` 實作新增 `removeCardFile`（清卡片檔）；`clear`／`writeBase64`／`remove` 於本任務後不再使用，`readDrawableBase64` 保留給 measure 比對工具。
 2. 母片未來若帶 `gAMA`／`iCCP` 色彩資訊，`BitmapFactory` 可能做色彩轉換，造成與 TS 不一致。由 §9 工具與 AC-2 攔截，屆時依停工條件處理。
 3. `Bitmap.compress` 的壓縮層級固定為平台行為（`quality` 對 PNG 無效），檔案大小與 spike 相同（約 67.5 MB／17 槽）；寫檔約 29 ms，不是瓶頸。
-4. S21 `heapgrowthlimit` 與實際記憶體高峰尚未量測（§5 第 4 點，由 AC-6 驗證）。
+4. S21 `heapgrowthlimit`＝256m、`heapsize`＝512m，AC-6 高峰 PSS 約 585～619 MiB 且無 OOM（已實測，見 §5 第 4 點）。
 5. 端到端時間：spike 公式估算約 12.1～12.3 s（`Bitmap.compress`）只是粗估，不是目標（D4 第 1 點）；以 AC-5 每輪 ≤ 20 s 實測為準。

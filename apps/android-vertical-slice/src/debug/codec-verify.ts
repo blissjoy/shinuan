@@ -40,6 +40,13 @@ export interface VerifyDeps {
   readonly files: Readonly<Record<string, string>>;
   /** 舞台載入中（STAGE_TIMING.isActive()）。 */
   readonly isStageBusy: () => boolean;
+  /**
+   * D17.1：實際合成輸出（17 槽 RGBA＋卡片靜態圖 RGBA）。提供時，編碼讀回比對以此為輸入（而非母片／合成卡片）；
+   * `fresh` 為 true（第一批）時重新合成，其餘批次沿用快取。
+   */
+  readonly composeActual?: (fresh: boolean) => Promise<{ slots: readonly (readonly [string, RgbaImage])[]; card: RgbaImage }>;
+  /** 最後一批結束後釋放 {@link composeActual} 的快取。 */
+  readonly dropActual?: () => void;
 }
 
 export interface VerifyBad {
@@ -170,13 +177,29 @@ export async function verifyEncode(deps: VerifyDeps, params: Readonly<Record<str
   const native = deps.native();
   let match = 0;
   const bad: VerifyBad[] = [];
+  let actual: Awaited<ReturnType<NonNullable<VerifyDeps['composeActual']>>> | null = null;
+  if (deps.composeActual) {
+    try {
+      actual = await deps.composeActual(b.from === 0);
+    } catch (e) {
+      deps.dropActual?.();
+      return { ok: false, error: `實際合成失敗：${errText(e)}` };
+    }
+  }
   for (let i = b.from; i < b.from + b.count; i += 1) {
     const isCard = i === ENCODE_SLOT_COUNT;
-    const label = isCard ? 'card-synthetic' : names[i]!;
+    const slotName = actual && !isCard ? actual.slots[i]?.[0] : undefined;
+    const label = isCard ? (actual ? 'card-actual' : 'card-synthetic') : (slotName ?? names[i]!);
     const target: CodecTarget = isCard ? 'card' : 'slot';
     const fileName = `vfy-${i}.png`;
     try {
-      const src = isCard ? syntheticCard() : deps.decodePng(await deps.fetchBytes(deps.files[names[i]!]!));
+      const src = actual
+        ? isCard
+          ? actual.card
+          : actual.slots[i]![1]
+        : isCard
+          ? syntheticCard()
+          : deps.decodePng(await deps.fetchBytes(deps.files[names[i]!]!));
       await native.encodePngToFile(toArrayBuffer(src.data), src.width, src.height, target, fileName);
       const back = deps.decodePng(new Uint8Array(await native.readOwnFile(target, fileName)));
       const d = diffRgba(src, back);
@@ -188,5 +211,6 @@ export async function verifyEncode(deps: VerifyDeps, params: Readonly<Record<str
       await native.removeFile(target, fileName).catch(() => undefined);
     }
   }
+  if (b.from + b.count >= ENCODE_TOTAL) deps.dropActual?.();
   return { ok: true, data: summarize(b.from, b.count, ENCODE_TOTAL, match, bad) };
 }
