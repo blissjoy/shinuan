@@ -175,6 +175,7 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
     const bySlot = new Map<string, EncodedSlot>();
     for (const s of input.slots) bySlot.set(s.slot, s);
     const referenced: Record<string, Img> = {};
+    const loadImgT0 = perfNow();
     for (const slot of SLOT_NAMES) {
       const enc = bySlot.get(slot);
       if (!enc) throw new StageError('slot-injection', `缺少槽位 ${slot}`);
@@ -187,6 +188,8 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
         throw new StageError('slot-injection', `槽位 ${slot} 載入失敗：${errMsg(e)}`, e);
       }
     }
+
+    STAGE_TIMING.record('rivLoadImage', perfNow() - loadImgT0);
 
     // 2) 建立 RiveFile（#182：步驟 2＋3 合計為 riveLoad 分段）
     const riveLoadT0 = perfNow();

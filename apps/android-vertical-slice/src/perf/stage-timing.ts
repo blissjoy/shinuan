@@ -24,6 +24,10 @@ export type StageSegment =
   | 'compose'
   | 'slotClear'
   | 'encodeWrite'
+  | 'rivFetch'
+  | 'rivVerify'
+  | 'rivLoadImage'
+  | 'compositorBuild'
   | 'riveLoad';
 
 export const STAGE_SEGMENTS: readonly StageSegment[] = [
@@ -33,6 +37,10 @@ export const STAGE_SEGMENTS: readonly StageSegment[] = [
   'compose',
   'slotClear',
   'encodeWrite',
+  'rivFetch',
+  'rivVerify',
+  'rivLoadImage',
+  'compositorBuild',
   'riveLoad',
 ];
 

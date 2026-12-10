@@ -11,7 +11,7 @@ import {
   SLOT_NAMES,
   composeStaticWidgetSnapshot,
   createCatAssetPool,
-  createCatCompositor,
+  createCatCompositorAsync,
   isCompositorLayerName,
   type CatAssetPool,
   type CatCompositor,
@@ -124,10 +124,12 @@ export interface ComposedKitten {
 
 export type Appearance = Parameters<CatCompositor['composeCatParts']>[0];
 
-export function createKittenCompositor(pool: CatAssetPool): CatCompositor {
+export async function createKittenCompositor(pool: CatAssetPool): Promise<CatCompositor> {
+  // D16：預建 14 份 TintPlan 改為分段，每步以 setTimeout(0) 讓出事件迴圈（JS maxLag ≤ 1 s，AC-5）。
+  const yieldFn = (): Promise<void> => new Promise<void>((resolve) => setTimeout(resolve, 0));
   // 暫代警告由回傳值 `warnings` 取得；onWarning 不另行輸出（避免 console 噪音）
   try {
-    return createCatCompositor(pool, { cacheCapacity: 0, onWarning: () => undefined });
+    return await createCatCompositorAsync(pool, { cacheCapacity: 0, onWarning: () => undefined }, yieldFn);
   } catch (e) {
     throw new CompositingError('asset-pool', `建立合成器失敗：${msg(e)}`, e);
   }

@@ -379,11 +379,11 @@ function defaultWarn(warning: CompositorWarning): void {
   c?.warn?.(`[cat-compositor] ${warning.message}`);
 }
 
-/**
- * 建立預合成器實例（預載資產池並預建全部著色計畫）。
- * 資產池缺少測試貓基準變體之必要圖層時立即拋錯（於預載階段失敗，不延遲至合成）。
- */
-export function createCatCompositor(pool: CatAssetPool, options: CreateCatCompositorOptions = {}): CatCompositor {
+/** 內部共用建構：回傳實例與尚未執行的預建步驟清單（呼叫端負責依序執行全部步驟）。 */
+function buildCatCompositor(
+  pool: CatAssetPool,
+  options: CreateCatCompositorOptions,
+): { compositor: CatCompositor; steps: ReadonlyArray<() => void> } {
   const cacheCapacity = options.cacheCapacity ?? 16;
   const onWarning = options.onWarning ?? defaultWarn;
   const layout = options.widgetSnapshotLayout ?? null;
@@ -449,13 +449,17 @@ export function createCatCompositor(pool: CatAssetPool, options: CreateCatCompos
     ['leg_R', FIXED_VARIANTS.limb],
     ['tail', BASELINE_VARIANTS.tail],
   ];
-  for (const [part, variant] of baselineFur) furPlan(part, variant);
-  if (hasAll('chest_ruff', FIXED_VARIANTS.chestRuff, FUR_REQUIRED)) furPlan('chest_ruff', FIXED_VARIANTS.chestRuff);
-  get('eye_socket_L', BASELINE_VARIANTS.eyes, 'linework');
-  get('eye_socket_R', BASELINE_VARIANTS.eyes, 'linework');
-  featurePlan('eye_iris');
-  featurePlan('nose');
-  featurePlan('paw_pad');
+  /** 預建步驟清單（順序即原同步預建順序；同步版一次跑完，非同步版逐步讓出）。 */
+  const steps: Array<() => void> = [];
+  for (const [part, variant] of baselineFur) steps.push(() => void furPlan(part, variant));
+  steps.push(() => {
+    if (hasAll('chest_ruff', FIXED_VARIANTS.chestRuff, FUR_REQUIRED)) furPlan('chest_ruff', FIXED_VARIANTS.chestRuff);
+  });
+  steps.push(() => void get('eye_socket_L', BASELINE_VARIANTS.eyes, 'linework'));
+  steps.push(() => void get('eye_socket_R', BASELINE_VARIANTS.eyes, 'linework'));
+  steps.push(() => void featurePlan('eye_iris'));
+  steps.push(() => void featurePlan('nose'));
+  steps.push(() => void featurePlan('paw_pad'));
 
   /** 解析品種變體：未產圖之變體記錄警告並確定性回退至測試貓基準（§2.1）。 */
   const resolveVariant = (
@@ -630,7 +634,7 @@ export function createCatCompositor(pool: CatAssetPool, options: CreateCatCompos
     });
   };
 
-  return {
+  const compositor: CatCompositor = {
     resolution: pool.resolution,
     composeCatParts(appearance: PetAppearance, visualOptions?: ExtendedVisualOptions): ComposedCatParts {
       const resolved = resolveVisualOptions(appearance, visualOptions);
@@ -663,4 +667,32 @@ export function createCatCompositor(pool: CatAssetPool, options: CreateCatCompos
       cache.clear();
     },
   };
+  return { compositor, steps };
+}
+
+/**
+ * 建立預合成器實例（預載資產池並預建全部著色計畫）。
+ * 資產池缺少測試貓基準變體之必要圖層時立即拋錯（於預載階段失敗，不延遲至合成）。
+ */
+export function createCatCompositor(pool: CatAssetPool, options: CreateCatCompositorOptions = {}): CatCompositor {
+  const { compositor, steps } = buildCatCompositor(pool, options);
+  for (const step of steps) step();
+  return compositor;
+}
+
+/**
+ * 非同步版 `createCatCompositor`：預建步驟與同步版相同且同序，每完成一步即 `await yieldFn()`
+ * （讓出方式由呼叫端注入；本套件不使用計時器）。缺基準圖層時以 rejected promise 呈現。
+ */
+export async function createCatCompositorAsync(
+  pool: CatAssetPool,
+  options: CreateCatCompositorOptions,
+  yieldFn: () => Promise<void>,
+): Promise<CatCompositor> {
+  const { compositor, steps } = buildCatCompositor(pool, options);
+  for (const step of steps) {
+    step();
+    await yieldFn();
+  }
+  return compositor;
 }

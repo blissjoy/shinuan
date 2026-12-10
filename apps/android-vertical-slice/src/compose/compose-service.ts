@@ -147,7 +147,9 @@ export function getPool(): Promise<LoadedPool> {
 async function composeFor(view: KittenView) {
   const { pool } = await getPool();
   if (activeFault() === 'compose') throw new CompositingError('compose', '合成失敗：診斷用故障注入（fault=compose）');
-  const compositor = createKittenCompositor(pool);
+  const cbT0 = now();
+  const compositor = await createKittenCompositor(pool);
+  STAGE_TIMING.record('compositorBuild', now() - cbT0);
   const composed = composeKitten(compositor, view.kitten.genetics.appearance, now);
   const comparison = compareWarnings(composed.warnings, view.placeholderWarnings);
   return { composed, comparison };

@@ -9,6 +9,7 @@
 
 import { Image } from 'react-native';
 import { rnFetchBytes } from '../compose/parts-assets';
+import { STAGE_TIMING, perfNow } from '../perf/stage-timing-runtime';
 import { RIV_SHA256, RIV_SIZE } from './contract';
 import { StageError, verifyRivBytes } from './stage-controller';
 
@@ -32,13 +33,17 @@ async function loadOnce(): Promise<Uint8Array> {
   const source = Image.resolveAssetSource(moduleId);
   if (!source || !source.uri) throw new StageError('riv-sha', '無法解析 .riv asset（確認 metro.config.js assetExts 含 riv）');
   let bytes: Uint8Array;
+  const fetchT0 = perfNow();
   try {
     // D8：release 的 uri 為 res/raw 資源名，由 rnFetchBytes 走原生輔助；debug 仍為 Metro http（同一 fetch 路徑）。
     bytes = await rnFetchBytes(source.uri);
   } catch (e) {
     throw new StageError('riv-sha', `讀取 .riv 失敗：${e instanceof Error ? e.message : String(e)}`, e);
   }
+  const verifyT0 = perfNow();
+  STAGE_TIMING.record('rivFetch', verifyT0 - fetchT0);
   verifyRivBytes(bytes, { sha256: manifest.sha256, size: manifest.size });
+  STAGE_TIMING.record('rivVerify', perfNow() - verifyT0);
   return bytes;
 }
 
