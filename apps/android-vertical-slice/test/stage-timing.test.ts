@@ -103,10 +103,8 @@ describe('createStageTimingRecorder', () => {
     rec.recordPool({ fetchMs: 100, decodeMs: 60000, poolMs: 500 });
     rec.beginStage('kitten-1');
     rec.record('compose', 800);
-    rec.record('encode', 1200);
     for (let i = 0; i < 17; i += 1) {
-      rec.record('base64', 10);
-      rec.record('slotWrite', 20);
+      rec.record('encodeWrite', 30);
     }
     rec.record('riveLoad', 3000);
     c.advance(70000);
@@ -115,11 +113,10 @@ describe('createStageTimingRecorder', () => {
     expect(run?.outcome).toBe('ready');
     expect(run?.stageReadyAfterAdoptMs).toBe(70000);
     expect(run?.segments.fetch).toEqual({ ms: 100, count: 1 });
-    expect(run?.segments.pngDecode.ms).toBe(60000);
+    expect(run?.segments.nativeDecode.ms).toBe(60000);
     expect(run?.segments.poolBuild.ms).toBe(500);
-    expect(run?.segments.base64).toEqual({ ms: 170, count: 17 });
-    expect(run?.segments.slotWrite).toEqual({ ms: 340, count: 17 });
-    const sum = 100 + 60000 + 500 + 800 + 1200 + 170 + 340 + 3000;
+    expect(run?.segments.encodeWrite).toEqual({ ms: 510, count: 17 });
+    const sum = 100 + 60000 + 500 + 800 + 510 + 3000;
     expect(run?.segmentSumMs).toBe(sum);
     expect(run?.unaccountedMs).toBe(70000 - sum);
     expect(Object.keys(run?.segments ?? {}).sort()).toEqual([...STAGE_SEGMENTS].sort());
@@ -141,7 +138,7 @@ describe('createStageTimingRecorder', () => {
     c.advance(20);
     const run = rec.endStage('ready');
     expect(run?.segments.compose.ms).toBe(5);
-    expect(run?.segments.pngDecode.ms).toBe(2);
+    expect(run?.segments.nativeDecode.ms).toBe(2);
     expect(rec.snapshot().runs).toHaveLength(2);
   });
 
@@ -152,7 +149,7 @@ describe('createStageTimingRecorder', () => {
     c.advance(100);
     const run = rec.endStage('ready');
     expect(run?.segments.fetch).toEqual({ ms: 0, count: 0 });
-    expect(run?.segments.pngDecode).toEqual({ ms: 0, count: 0 });
+    expect(run?.segments.nativeDecode).toEqual({ ms: 0, count: 0 });
     expect(run?.segments.poolBuild).toEqual({ ms: 40, count: 1 });
     expect(run?.segmentSumMs).toBe(40);
     expect(run?.unaccountedMs).toBe(60);
@@ -162,7 +159,7 @@ describe('createStageTimingRecorder', () => {
     c.advance(50);
     const run2 = rec.endStage('ready');
     expect(run2?.segments.fetch.count).toBe(0);
-    expect(run2?.segments.pngDecode).toEqual({ ms: 7, count: 1 });
+    expect(run2?.segments.nativeDecode).toEqual({ ms: 7, count: 1 });
     expect(run2?.segments.poolBuild.count).toBe(0);
     expect(run2?.segmentSumMs).toBe(7);
   });
@@ -178,7 +175,7 @@ describe('createStageTimingRecorder', () => {
     c.advance(80);
     const run = rec.endStage('ready');
     expect(run?.segments.fetch).toEqual({ ms: 0, count: 0 });
-    expect(run?.segments.pngDecode).toEqual({ ms: 0, count: 0 });
+    expect(run?.segments.nativeDecode).toEqual({ ms: 0, count: 0 });
     expect(run?.segments.poolBuild).toEqual({ ms: 30, count: 1 });
     expect(run?.segmentSumMs).toBe(30);
   });
@@ -186,15 +183,15 @@ describe('createStageTimingRecorder', () => {
   it('time() 同步／非同步皆計時，例外照拋仍記錄耗時', async () => {
     const { c, rec } = setup();
     rec.beginStage('t');
-    expect(rec.time('base64', () => { c.advance(7); return 'x'; })).toBe('x');
-    const v = await rec.time('slotWrite', async () => { c.advance(11); return 42; });
+    expect(rec.time('slotClear', () => { c.advance(7); return 'x'; })).toBe('x');
+    const v = await rec.time('encodeWrite', async () => { c.advance(11); return 42; });
     expect(v).toBe(42);
-    expect(() => rec.time('encode', () => { c.advance(3); throw new Error('boom'); })).toThrow('boom');
+    expect(() => rec.time('compose', () => { c.advance(3); throw new Error('boom'); })).toThrow('boom');
     await expect(rec.time('riveLoad', async () => { c.advance(5); throw new Error('async-boom'); })).rejects.toThrow('async-boom');
     const run = rec.endStage('error');
-    expect(run?.segments.base64.ms).toBe(7);
-    expect(run?.segments.slotWrite.ms).toBe(11);
-    expect(run?.segments.encode.ms).toBe(3);
+    expect(run?.segments.slotClear.ms).toBe(7);
+    expect(run?.segments.encodeWrite.ms).toBe(11);
+    expect(run?.segments.compose.ms).toBe(3);
     expect(run?.segments.riveLoad.ms).toBe(5);
     expect(run?.outcome).toBe('error');
   });
@@ -215,16 +212,16 @@ describe('createStageTimingRecorder', () => {
   it('time() 內部量測值非有限或為負（時鐘倒退）時忽略', () => {
     const { c, rec } = setup();
     rec.beginStage('neg');
-    rec.time('encode', () => { c.advance(-5); return 1; });
+    rec.time('encodeWrite', () => { c.advance(-5); return 1; });
     const run = rec.endStage('ready');
-    expect(run?.segments.encode).toEqual({ ms: 0, count: 0 });
+    expect(run?.segments.encodeWrite).toEqual({ ms: 0, count: 0 });
   });
 
   it('time() 舊 stage 之非同步回呼（resolve／reject）不污染新 stage；同 stage 與同 key 重啟亦隔離', async () => {
     const { c, rec } = setup();
     rec.beginStage('old');
     let release!: () => void;
-    const slow = rec.time('slotWrite', () => new Promise<number>((r) => { release = () => r(1); }));
+    const slow = rec.time('encodeWrite',() => new Promise<number>((r) => { release = () => r(1); }));
     let fail!: () => void;
     const slowFail = rec.time('riveLoad', () => new Promise<number>((_, j) => { fail = () => j(new Error('x')); }));
     c.advance(10);
@@ -236,11 +233,11 @@ describe('createStageTimingRecorder', () => {
     await slow;
     await expect(slowFail).rejects.toThrow('x');
     // 同步路徑：stage 在 fn 內被換掉
-    rec.time('encode', () => { rec.beginStage('newer'); c.advance(9); });
+    rec.time('slotClear', () => { rec.beginStage('newer'); c.advance(9); });
     const run = rec.endStage('ready', 'newer');
-    expect(run?.segments.slotWrite).toEqual({ ms: 0, count: 0 });
+    expect(run?.segments.encodeWrite).toEqual({ ms: 0, count: 0 });
     expect(run?.segments.riveLoad).toEqual({ ms: 0, count: 0 });
-    expect(run?.segments.encode).toEqual({ ms: 0, count: 0 });
+    expect(run?.segments.slotClear).toEqual({ ms: 0, count: 0 });
     const prev = rec.snapshot().runs.find((r) => r.stageKey === 'old' && r.outcome === 'ready');
     expect(prev).toBeUndefined();
   });

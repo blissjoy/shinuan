@@ -1,8 +1,8 @@
 /**
  * Android（React Native／Hermes）合成管線純 TS 部分，由 Web 版 `kitten-compositor.ts` 移植。
  *
- * 不 import react-native；下載、解碼、編碼一律由呼叫端注入（解碼／編碼預設使用 `../codec/png`），
- * 因此可在 Node 單元測試以真實母片驗證。合成輸入只用小貓之 `genetics.appearance`（不傳第二參數）。
+ * 不 import react-native；下載與原生編解碼（ADR-005）一律由呼叫端注入，
+ * 因此可在 Node 單元測試以 fake native 驗證。合成輸入只用小貓之 `genetics.appearance`（不傳第二參數）。
  * 注入解析度預設 1024×1024（`PHASE-B-RIVE-COMPOSITOR-CONTRACT.md` §2.3，#136）。
  *
  * Hermes 效能疑慮時可把 {@link INJECT_RESOLUTION} 改為 512（僅供實測對照，正式契約為 1024）。
@@ -20,6 +20,8 @@ import {
   type SlotName,
 } from '@shinuan/cat-compositor';
 import { buildCardSnapshotLayout } from '../view-model/snapshot-layout';
+import type { ComposeCodec, DecodeEachItem, DecodeEachTimings } from '../native/png-codec-core';
+import { SlotFileSet } from '../native/slot-file-set';
 
 /** 注入解析度（契約 §2.3 規定 1024；可切換為 512 做 Hermes 效能對照，預設不改）。 */
 export const INJECT_RESOLUTION = 1024 as 1024 | 512;
@@ -43,10 +45,11 @@ function msg(e: unknown): string {
 }
 
 export interface AssetPoolIo {
-  /** 母片檔名（不含路徑，含 `.png`）→ 可取得位元組之 URI／鍵。 */
+  /** 母片檔名（不含路徑，含 `.png`）→ 資源名（`/^[a-z0-9_]+$/`，原生直接解碼）或可取得位元組之 URI。 */
   readonly files: Readonly<Record<string, string>>;
   readonly fetchBytes: (uri: string) => Promise<Uint8Array>;
-  readonly decodePng: (bytes: Uint8Array) => RgbaImage | Promise<RgbaImage>;
+  /** 原生解碼（ADR-005）；不提供任何 TS 解碼退路。 */
+  readonly codec: Pick<ComposeCodec, 'decodeEach'>;
 }
 
 export interface AssetPoolTimings {
@@ -68,38 +71,48 @@ export function compositorLayerFiles(files: Readonly<Record<string, string>>): A
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
+const RESOURCE_NAME = /^[a-z0-9_]+$/;
+
 /** 讀取＋解碼母片並建立資產池；任一檔失敗即拋 {@link CompositingError}（不靜默略過）。 */
 export async function loadAssetPool(io: AssetPoolIo, now: () => number): Promise<LoadedPool> {
   const layers = compositorLayerFiles(io.files);
   if (layers.length === 0) throw new CompositingError('asset-fetch', '找不到任何合成用母片（assets/cats/exotic_flat_face）');
   const f0 = now();
-  const fetched: Array<readonly [string, Uint8Array]> = [];
+  const items: DecodeEachItem[] = [];
   for (const [file, uri] of layers) {
+    const layerName = file.replace(/\.png$/i, '');
+    if (RESOURCE_NAME.test(uri)) {
+      items.push({ layerName, source: { kind: 'resource', resName: uri } });
+      continue;
+    }
     try {
-      fetched.push([file, await io.fetchBytes(uri)] as const);
+      items.push({ layerName, source: { kind: 'bytes', png: await io.fetchBytes(uri) } });
     } catch (e) {
       throw new CompositingError('asset-fetch', `母片讀取失敗：${file}（${msg(e)}）`, e);
     }
   }
   const fetchMs = now() - f0;
-  const d0 = now();
-  const decoded: Array<readonly [string, RgbaImage]> = [];
-  for (const [file, bytes] of fetched) {
-    try {
-      decoded.push([file.replace(/\.png$/i, ''), await io.decodePng(bytes)] as const);
-    } catch (e) {
-      throw new CompositingError('asset-decode', `母片解碼失敗：${file}（${msg(e)}）`, e);
-    }
-  }
-  const decodeMs = now() - d0;
-  const p0 = now();
-  let pool: CatAssetPool;
+  const merged = new Map<string, RgbaImage>();
+  let poolMs = 0;
+  let timings: DecodeEachTimings;
   try {
-    pool = createCatAssetPool(decoded, { resolution: INJECT_RESOLUTION });
+    timings = await io.codec.decodeEach(items, (layerName, img) => {
+      const p0 = now();
+      try {
+        // createCatAssetPool 會深拷貝，故原生緩衝區可在 consume 返回後重用
+        const one = createCatAssetPool([[layerName, img]], { resolution: INJECT_RESOLUTION });
+        for (const [k, v] of one.layers) merged.set(k, v);
+      } catch (e) {
+        throw new CompositingError('asset-pool', `建立資產池失敗：${msg(e)}`, e);
+      }
+      poolMs += now() - p0;
+    });
   } catch (e) {
-    throw new CompositingError('asset-pool', `建立資產池失敗：${msg(e)}`, e);
+    if (e instanceof CompositingError) throw e;
+    throw new CompositingError('asset-decode', `母片解碼失敗：${msg(e)}`, e);
   }
-  return { pool, timings: { layerCount: decoded.length, fetchMs, decodeMs, poolMs: now() - p0 } };
+  const pool: CatAssetPool = { resolution: INJECT_RESOLUTION, layers: merged };
+  return { pool, timings: { layerCount: timings.count, fetchMs, decodeMs: timings.nativeDecodeMs, poolMs } };
 }
 
 export interface ComposedKitten {
@@ -143,22 +156,46 @@ export function composeCardSnapshot(kitten: ComposedKitten, outputSize: number):
 
 export interface EncodedSlot {
   readonly slot: SlotName;
-  readonly pngBytes: Uint8Array;
+  /** 原生寫入的 `file://` URI（Rive 以此載入，不再傳位元組）。 */
+  readonly fileUri: string;
+  readonly fileName: string;
   readonly origin: string;
+  /** 同一胎 17 個檔案的引用計數；刪檔時機見 {@link SlotFileSet}。 */
+  readonly fileSet: SlotFileSet;
 }
 
-/** 17 槽編碼為 PNG（供 Rive 注入）；`encodePng` 同步或非同步皆可。 */
+/** 17 槽經原生編碼寫檔（逐槽 await，在途 ≤ 1）；部分失敗時刪除已寫入檔案並拋 `encode` 錯誤。 */
 export async function encodeSlots(
   kitten: ComposedKitten,
-  encodePng: (img: RgbaImage) => Uint8Array | Promise<Uint8Array>,
+  codec: Pick<ComposeCodec, 'writeSlotPng' | 'removeSlotFile'>,
+  onSlotMs?: (ms: number) => void,
+  warn: (message: string, error: unknown) => void = () => undefined,
+  now: () => number = () => Date.now(),
 ): Promise<EncodedSlot[]> {
-  const out: EncodedSlot[] = [];
-  for (const slot of SLOT_NAMES) {
-    try {
-      out.push({ slot, pngBytes: await encodePng(kitten.slots[slot]), origin: `App 內合成 ${INJECT_RESOLUTION}px cacheKey=${kitten.cacheKey.slice(0, 12)}` });
-    } catch (e) {
-      throw new CompositingError('encode', `PNG 編碼失敗：${slot}（${msg(e)}）`, e);
+  const written: Array<{ slot: SlotName; fileUri: string; fileName: string }> = [];
+  const t0 = now();
+  try {
+    for (const slot of SLOT_NAMES) {
+      try {
+        const r = await codec.writeSlotPng(kitten.slots[slot], slot);
+        written.push({ slot, fileUri: r.fileUri, fileName: r.fileName });
+      } catch (e) {
+        if (e instanceof CompositingError && e.phase === 'encode') throw new CompositingError('encode', `PNG 編碼失敗：${slot}（${e.message}）`, e.detail);
+        throw new CompositingError('encode', `PNG 編碼失敗：${slot}（${msg(e)}）`, e);
+      }
     }
+  } catch (e) {
+    for (const w of written) {
+      try {
+        await codec.removeSlotFile(w.fileName);
+      } catch (re) {
+        warn(`清理已寫入槽位檔失敗：${w.fileName}`, re);
+      }
+    }
+    throw e;
   }
-  return out;
+  onSlotMs?.(now() - t0);
+  const fileSet = new SlotFileSet(written.map((w) => w.fileName), (n) => codec.removeSlotFile(n), warn);
+  const origin = `App 內合成 ${INJECT_RESOLUTION}px cacheKey=${kitten.cacheKey.slice(0, 12)}`;
+  return written.map((w) => ({ ...w, origin, fileSet }));
 }

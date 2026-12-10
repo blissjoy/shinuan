@@ -2,7 +2,7 @@
  * Rive 舞台控制器（純 TypeScript，不 import react-native／@rive-app/react-native；Rive 工廠由呼叫端注入）。
  *
  * 流程（mountStage）：
- * 1. 17 槽各以 `loadImage(獨立 ArrayBuffer, slotUniqueName(slot))` 建立槽位資產（形式由注入的工廠決定）；
+ * 1. 17 槽各以 `loadImage(EncodedSlot（原生已寫好的 file:// 檔）, slotUniqueName(slot))` 建立槽位資產（形式由注入的工廠決定）；
  * 2. `fromBytes(rivBytes, {[slotUniqueName(slot)]: 槽位資產})` 建立 RiveFile（referencedAssets 項目格式由工廠轉換）；
  * 3. `defaultArtboardViewModelAsync` → `createDefaultInstanceAsync`，並核對 ViewModel 屬性符合 VM_PROPERTIES（R-3 契約）。
  * 全站最多 1 個實例：mount 新的之前必須先 dispose 舊的（mount 以佇列序列化）；失敗時釋放已建立資源並拋 StageError(phase)。
@@ -59,7 +59,7 @@ export interface StageFile<I extends StageInstance> {
 }
 export interface StageFactory<Img extends StageDisposable, F extends StageFile<I>, I extends StageInstance> {
   /** 建立單一槽位資產；uniqueName 為該槽在 .riv 中的 referenced asset 鍵值。 */
-  loadImage(bytes: ArrayBuffer, uniqueName: string): Promise<Img>;
+  loadImage(slot: EncodedSlot, uniqueName: string): Promise<Img>;
   /** referencedAssets 以 uniqueName 為鍵；工廠負責轉成 Runtime 實際解析的項目格式。 */
   fromBytes(bytes: ArrayBuffer, referencedAssets: Record<string, Img>): Promise<F>;
 }
@@ -180,7 +180,7 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
       if (!enc) throw new StageError('slot-injection', `缺少槽位 ${slot}`);
       try {
         const key = slotUniqueName(slot);
-        const img = await factory.loadImage(independentBuffer(enc.pngBytes), key);
+        const img = await factory.loadImage(enc, key);
         images.push(img);
         referenced[key] = img;
       } catch (e) {

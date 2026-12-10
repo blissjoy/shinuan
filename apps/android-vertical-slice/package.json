@@ -6,7 +6,8 @@
   "scripts": {
     "start": "react-native start",
     "build:debug": "react-native build-android --mode=debug --tasks assembleDebug",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "nitrogen": "nitrogen"
   },
   "dependencies": {
     "@rive-app/react-native": "0.5.18",
@@ -27,6 +28,7 @@
     "@react-native/typescript-config": "0.88.1",
     "@shinuan/cat-compositor": "workspace:*",
     "@shinuan/cat-rive-bridge": "workspace:*",
-    "@types/react": "19.3.0"
+    "@types/react": "19.3.0",
+    "nitrogen": "0.36.5"
   }
 }

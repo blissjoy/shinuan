@@ -6,65 +6,33 @@
  * 的 Android AssetLoader 以 DataSourceResolver 解析 referencedAssets，只認 `sourceUrl`／`sourceAssetId`／
  * `sourceAsset`，`{ image: RiveImage }` 會被靜默略過（只有 legacy backend 處理 image 欄位），
  * 於是 17 個槽位 PNG 都沒有註冊，舞台只剩 .riv 內建的向量線條。
- * 改為與 PR #180 spike 已驗證相同的做法：槽位 PNG 先寫成 App 私有快取檔（原生模組 ShinuanSlotFiles），
- * 再以 `{ sourceUrl: 'file://…', type: 'image' }` 交給 Runtime；loadCdn 固定 false。
+ * 做法：槽位 PNG 以 `{ sourceUrl: 'file://…', type: 'image' }` 交給 Runtime；loadCdn 固定 false。
+ *
+ * #190（ADR-005）：槽位 PNG 已由原生模組（ShinuanPngCodec）在編碼時直接寫成 App 私有快取檔，
+ * 本工廠不再做任何位元組／base64 I/O，只負責以引用計數持有／釋放那組檔案（SlotFileSet）。
  */
 
-import { NativeModules } from 'react-native';
 import { RiveFileFactory, type RiveFile, type ViewModelInstance } from '@rive-app/react-native';
-import { bytesToBase64 } from '../compose/base64';
-import { STAGE_TIMING } from '../perf/stage-timing-runtime';
 import type { StageFactory } from './stage-controller';
 
-interface SlotFilesNative {
-  clear(): Promise<null>;
-  writeBase64(fileName: string, base64: string): Promise<string>;
-  remove(fileName: string): Promise<null>;
-}
-
-/** 單一槽位的暫存檔資產；dispose 時刪除暫存檔。 */
+/** 單一槽位的暫存檔資產；dispose 時釋放對該組檔案的引用（歸零才刪檔）。 */
 export interface SlotFileAsset {
   readonly sourceUrl: string;
   readonly fileName: string;
   dispose(): void;
 }
 
-function slotFiles(): SlotFilesNative {
-  const m = (NativeModules as Record<string, unknown>).ShinuanSlotFiles as SlotFilesNative | undefined;
-  if (!m) throw new Error('原生模組 ShinuanSlotFiles 不存在（APK 需重新建置）');
-  return m;
-}
-
-let cleared: Promise<unknown> | null = null;
-let seq = 0;
-
-/** 同一 App 行程第一次寫入前清空暫存目錄（清掉前次行程殘留檔）。 */
-function ensureCleared(m: SlotFilesNative): Promise<unknown> {
-  if (!cleared) cleared = STAGE_TIMING.time('slotClear', () => m.clear()).catch((e: unknown) => {
-      // 清除失敗只記錄、不阻擋掛載（暫存檔僅為渲染用途）
-      console.warn('[rive-factory] 槽位暫存清除失敗', e);
-      return null;
-    });
-  return cleared;
-}
-
 export const riveFactory: StageFactory<SlotFileAsset, RiveFile, ViewModelInstance> = {
-  async loadImage(bytes, uniqueName) {
-    const m = slotFiles();
-    await ensureCleared(m);
-    // 每次寫檔以遞增序號當檔名前綴：舊實例延後刪檔不會刪到新實例的檔案
-    seq += 1;
-    const fileName = `s${seq}-${uniqueName.replace(/[^A-Za-z0-9_-]/g, '_')}.png`;
-    // #182：base64 轉換與原生寫檔分開計時（17 槽累加）
-    const b64 = STAGE_TIMING.time('base64', () => bytesToBase64(new Uint8Array(bytes)));
-    const sourceUrl = await STAGE_TIMING.time('slotWrite', () => m.writeBase64(fileName, b64));
+  async loadImage(slot) {
+    slot.fileSet.retain();
+    let released = false;
     return {
-      sourceUrl,
-      fileName,
+      sourceUrl: slot.fileUri,
+      fileName: slot.fileName,
       dispose() {
-        void m.remove(fileName).catch((e: unknown) => {
-          console.warn('[rive-factory] 槽位暫存刪除失敗', fileName, e);
-        });
+        if (released) return;
+        released = true;
+        slot.fileSet.release();
       },
     };
   },

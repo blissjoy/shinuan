@@ -2,11 +2,12 @@
  * 首次舞台載入分段計時儀表（Issue #182 第一段：只量測、不優化）。
  *
  * - 純 TS、不 import react-native，時鐘與計時器全部可注入，Node 可單測。
- * - 分段（皆為毫秒）：fetch、pngDecode、poolBuild（資產池，行程內只做一次）、compose、encode、base64、
- *   slotWrite（含暫存目錄首次清除之 slotClear）、riveLoad（RiveFileFactory.fromBytes＋ViewModel 契約核對）。
+ * - 分段（皆為毫秒）：fetch、nativeDecode、poolBuild（資產池，行程內只做一次）、compose、slotClear、
+ *   encodeWrite（原生編碼＋寫檔，17 槽累加）、riveLoad（RiveFileFactory.fromBytes＋ViewModel 契約核對）。
+ *   ADR-005：原生解碼／編碼取代 TS pngDecode／encode 與 base64／slotWrite 往返。
  * - 總時間 `stageReadyAfterAdoptMs`：自 `beginStage`（舞台槽位開始合成）至 `endStage('ready')`（Rive 舞台就緒）。
  *   此為 App 內口徑；與 verify-s21 自 deep link adopt 起算之外部口徑差一段「領養→開始合成」的轉場時間。
- * - `base64`／`slotWrite` 為 17 槽累加值（另記次數）；`riveLoad` 為單次。
+ * - `encodeWrite` 為 17 槽累加值（另記次數）；`riveLoad` 為單次。
  * - JS 執行緒被佔住時間：以 {@link createEventLoopMonitor}（固定間隔計時器之延遲）估算，
  *   取載入期間最大延遲、延遲總和、超過門檻之次數。
  * - deep link 回應：每個指令記「接獲→結果」耗時、是否 ok、是否發生於舞台載入期間。
@@ -18,24 +19,20 @@ import { cutJsonBytes } from './bounded-string';
 
 export type StageSegment =
   | 'fetch'
-  | 'pngDecode'
+  | 'nativeDecode'
   | 'poolBuild'
   | 'compose'
-  | 'encode'
-  | 'base64'
   | 'slotClear'
-  | 'slotWrite'
+  | 'encodeWrite'
   | 'riveLoad';
 
 export const STAGE_SEGMENTS: readonly StageSegment[] = [
   'fetch',
-  'pngDecode',
+  'nativeDecode',
   'poolBuild',
   'compose',
-  'encode',
-  'base64',
   'slotClear',
-  'slotWrite',
+  'encodeWrite',
   'riveLoad',
 ];
 
@@ -300,7 +297,7 @@ export function createStageTimingRecorder(env: StageTimingRecorderEnv): StageTim
       const valid = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
       const next: Partial<Record<StageSegment, SegmentStat>> = {};
       if (valid(t.fetchMs)) next.fetch = { ms: t.fetchMs, count: 1 };
-      if (valid(t.decodeMs)) next.pngDecode = { ms: t.decodeMs, count: 1 };
+      if (valid(t.decodeMs)) next.nativeDecode ={ ms: t.decodeMs, count: 1 };
       if (valid(t.poolMs)) next.poolBuild = { ms: t.poolMs, count: 1 };
       poolSegs = next;
     },

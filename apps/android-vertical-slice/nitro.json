@@ -1,0 +1,20 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "cxxNamespace": ["shinuan", "pngcodec"],
+  "ios": {
+    "iosModuleName": "ShinuanPngCodec"
+  },
+  "android": {
+    "androidNamespace": ["shinuan", "pngcodec"],
+    "androidCxxLibName": "ShinuanPngCodec"
+  },
+  "autolinking": {
+    "ShinuanPngCodec": {
+      "android": {
+        "language": "kotlin",
+        "implementationClassName": "HybridShinuanPngCodec"
+      }
+    }
+  },
+  "ignorePaths": ["node_modules", "android", "ios", "build"]
+}
