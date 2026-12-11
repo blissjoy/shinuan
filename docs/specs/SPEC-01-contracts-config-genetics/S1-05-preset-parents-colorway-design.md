@@ -435,7 +435,9 @@ H1：42 個 parentId 互不重複——符合。H2：6 品種各至少 1 公 1 �
 | D16 | 接受現況：XXY 彩蛋名稱由 #201 文案說明「基因上是三花」；銀色抑制＋白斑以實作現況為準；兩項與 D7 併入另開的規格落差 Issue（#204），補 S1-04 文字 | 8.5 |
 | D17 | 24 色碼、42 隻名單以**暫名**核准；名字之後可改（只改 `name`，parentId 不得改） | 3.1 |
 | D18 | 布丁（`sys-exotic-m-seal-point`）、豆花（`sys-exotic-f-seal-point`）的 `coatLength` 由 `ll` 改為 `Ll`（短毛、帶長毛基因）；兩隻配對時子代 25% 長毛。英短金漸層用 `O`＋`I` 符合 S1-04:124，不改 | 2.3、3.1、3.2、3.5、4 |
-| D19 | 核准本設計的基因設計（24 色碼、42 隻）；R2 授權：任務分支 `docs/issue-199-parents-colorway-design`，僅新增本文件，PRD 不動；流程：結構檢核→Gemini 內審→外部複審→PO 合併 | 全文 |
+| D19 | 核准本設計的基因設計（24 色碼、42 隻）；R2 授權：任務分支 `docs/issue-199-parents-colorway-design`，僅新增本文件，PRD 不動；流程：結構檢核→外部審查→PO 合併（依 D21 調整） | 全文 |
+| D20 | 本文件登錄於 SPEC-01 索引（`docs/specs/SPEC-01-contracts-config-genetics/SPEC.md`）與文件網站導覽（`scripts/build-docs-site.mjs`） | — |
+| D21 | 本文件之審查略過 Gemini 第一段內審，由 Codex CLI 單段外部審查後交 PO 合併 | — |
 
 ---
 
