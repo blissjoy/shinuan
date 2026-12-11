@@ -545,7 +545,7 @@ function buildCatCompositor(
           field: 'appearance.coatPattern',
           requested: maskPattern,
           fallback: FALLBACK_COAT_PATTERN,
-          message: `appearance.coatPattern=${JSON.stringify(maskPattern)} 部分零件尚無花色遮罩，該零件呈純色`,
+          message: `appearance.coatPattern=${JSON.stringify(maskPattern)} 部分零件缺少花色遮罩，缺少的花紋區塊呈純色`,
         });
       }
     }

@@ -531,7 +531,7 @@
               "code": "pattern_mask_missing",
               "fallback": "solid",
               "field": "appearance.coatPattern",
-              "message": "appearance.coatPattern=\"tortoiseshell\" 部分零件尚無花色遮罩，該零件呈純色",
+              "message": "appearance.coatPattern=\"tortoiseshell\" 部分零件缺少花色遮罩，缺少的花紋區塊呈純色",
               "requested": "tortoiseshell"
             }
           ]
@@ -1033,7 +1033,7 @@
               "code": "pattern_mask_missing",
               "fallback": "solid",
               "field": "appearance.coatPattern",
-              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件尚無花色遮罩，該零件呈純色",
+              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件缺少花色遮罩，缺少的花紋區塊呈純色",
               "requested": "tabby_mackerel"
             }
           ]
@@ -1762,7 +1762,7 @@
               "code": "pattern_mask_missing",
               "fallback": "solid",
               "field": "appearance.coatPattern",
-              "message": "appearance.coatPattern=\"tortoiseshell\" 部分零件尚無花色遮罩，該零件呈純色",
+              "message": "appearance.coatPattern=\"tortoiseshell\" 部分零件缺少花色遮罩，缺少的花紋區塊呈純色",
               "requested": "tortoiseshell"
             }
           ]
@@ -2980,7 +2980,7 @@
               "code": "pattern_mask_missing",
               "fallback": "solid",
               "field": "appearance.coatPattern",
-              "message": "appearance.coatPattern=\"tortoiseshell\" 部分零件尚無花色遮罩，該零件呈純色",
+              "message": "appearance.coatPattern=\"tortoiseshell\" 部分零件缺少花色遮罩，缺少的花紋區塊呈純色",
               "requested": "tortoiseshell"
             }
           ]
@@ -2992,7 +2992,7 @@
               "code": "pattern_mask_missing",
               "fallback": "solid",
               "field": "appearance.coatPattern",
-              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件尚無花色遮罩，該零件呈純色",
+              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件缺少花色遮罩，缺少的花紋區塊呈純色",
               "requested": "tabby_mackerel"
             }
           ]
@@ -3004,7 +3004,7 @@
               "code": "pattern_mask_missing",
               "fallback": "solid",
               "field": "appearance.coatPattern",
-              "message": "appearance.coatPattern=\"tortoiseshell\" 部分零件尚無花色遮罩，該零件呈純色",
+              "message": "appearance.coatPattern=\"tortoiseshell\" 部分零件缺少花色遮罩，缺少的花紋區塊呈純色",
               "requested": "tortoiseshell"
             }
           ]
@@ -3724,7 +3724,7 @@
               "code": "pattern_mask_missing",
               "fallback": "solid",
               "field": "appearance.coatPattern",
-              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件尚無花色遮罩，該零件呈純色",
+              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件缺少花色遮罩，缺少的花紋區塊呈純色",
               "requested": "tabby_mackerel"
             }
           ]
@@ -3736,7 +3736,7 @@
               "code": "pattern_mask_missing",
               "fallback": "solid",
               "field": "appearance.coatPattern",
-              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件尚無花色遮罩，該零件呈純色",
+              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件缺少花色遮罩，缺少的花紋區塊呈純色",
               "requested": "tabby_mackerel"
             }
           ]
@@ -3752,7 +3752,7 @@
               "code": "pattern_mask_missing",
               "fallback": "solid",
               "field": "appearance.coatPattern",
-              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件尚無花色遮罩，該零件呈純色",
+              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件缺少花色遮罩，缺少的花紋區塊呈純色",
               "requested": "tabby_mackerel"
             }
           ]
@@ -5785,7 +5785,7 @@
               "code": "pattern_mask_missing",
               "fallback": "solid",
               "field": "appearance.coatPattern",
-              "message": "appearance.coatPattern=\"tortoiseshell\" 部分零件尚無花色遮罩，該零件呈純色",
+              "message": "appearance.coatPattern=\"tortoiseshell\" 部分零件缺少花色遮罩，缺少的花紋區塊呈純色",
               "requested": "tortoiseshell"
             }
           ]
@@ -7333,7 +7333,7 @@
               "code": "pattern_mask_missing",
               "fallback": "solid",
               "field": "appearance.coatPattern",
-              "message": "appearance.coatPattern=\"tortoiseshell\" 部分零件尚無花色遮罩，該零件呈純色",
+              "message": "appearance.coatPattern=\"tortoiseshell\" 部分零件缺少花色遮罩，缺少的花紋區塊呈純色",
               "requested": "tortoiseshell"
             }
           ]
@@ -7830,7 +7830,7 @@
               "code": "pattern_mask_missing",
               "fallback": "solid",
               "field": "appearance.coatPattern",
-              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件尚無花色遮罩，該零件呈純色",
+              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件缺少花色遮罩，缺少的花紋區塊呈純色",
               "requested": "tabby_mackerel"
             }
           ]
@@ -7846,7 +7846,7 @@
               "code": "pattern_mask_missing",
               "fallback": "solid",
               "field": "appearance.coatPattern",
-              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件尚無花色遮罩，該零件呈純色",
+              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件缺少花色遮罩，缺少的花紋區塊呈純色",
               "requested": "tabby_mackerel"
             }
           ]
@@ -7858,7 +7858,7 @@
               "code": "pattern_mask_missing",
               "fallback": "solid",
               "field": "appearance.coatPattern",
-              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件尚無花色遮罩，該零件呈純色",
+              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件缺少花色遮罩，缺少的花紋區塊呈純色",
               "requested": "tabby_mackerel"
             }
           ]
