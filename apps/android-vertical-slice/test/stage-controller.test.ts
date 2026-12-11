@@ -12,6 +12,7 @@ import {
 } from '../src/rive-stage/stage-controller';
 import { SLOT_NAMES, VM_PROPERTIES, hostNormalize, slotUniqueName } from '../src/rive-stage/contract';
 import type { EncodedSlot } from '../src/compose/kitten-compositor';
+import { SlotFileSet } from '../src/native/slot-file-set';
 
 interface FakeImg {
   id: number;
@@ -20,7 +21,8 @@ interface FakeImg {
 }
 
 function makeSlots(): EncodedSlot[] {
-  return SLOT_NAMES.map((slot, i) => ({ slot, pngBytes: new Uint8Array([i, i + 1, i + 2]), origin: 'test' }));
+  const fileSet = new SlotFileSet(SLOT_NAMES.map((s) => `s1-${s}.png`), async () => undefined);
+  return SLOT_NAMES.map((slot) => ({ slot, fileUri: `file:///cache/rive-slots/s1-${slot}.png`, fileName: `s1-${slot}.png`, origin: 'test', fileSet }));
 }
 
 const RIV = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]);
@@ -31,7 +33,7 @@ interface Rig {
   files: { disposed: boolean }[];
   liveAtFromBytes: number[];
   receivedKeys: string[][];
-  receivedBufferLens: number[];
+  receivedUris: string[];
   loadKeys: string[];
   receivedAssets: Record<string, FakeImg>[];
   opts: {
@@ -48,7 +50,7 @@ function makeRig(): Rig {
     files: [],
     liveAtFromBytes: [],
     receivedKeys: [],
-    receivedBufferLens: [],
+    receivedUris: [],
     loadKeys: [],
     receivedAssets: [],
     opts: {
@@ -60,10 +62,10 @@ function makeRig(): Rig {
     factory: undefined as never,
   };
   rig.factory = {
-    async loadImage(bytes, uniqueName) {
+    async loadImage(slot, uniqueName) {
       rig.loadKeys.push(uniqueName);
       if (rig.opts.failImageAt === rig.images.length) throw new Error('decode boom');
-      rig.receivedBufferLens.push(bytes.byteLength);
+      rig.receivedUris.push(slot.fileUri);
       const img: FakeImg = { id: rig.images.length, disposed: false, dispose() { this.disposed = true; } };
       rig.images.push(img);
       return img;
@@ -136,7 +138,7 @@ describe('mountStage', () => {
     const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
     expect(rig.images).toHaveLength(17);
     expect(rig.receivedKeys[0]).toEqual(SLOT_NAMES.map((s) => slotUniqueName(s)));
-    expect(rig.receivedBufferLens.every((n) => n === 3)).toBe(true);
+    expect(rig.receivedUris).toEqual(SLOT_NAMES.map((s) => `file:///cache/rive-slots/s1-${s}.png`));
     // R7：loadImage 收到該槽 uniqueName，fromBytes 收到工廠回傳的資產物件本身（不再包成 { image }）
     expect(rig.loadKeys).toEqual(SLOT_NAMES.map((s) => slotUniqueName(s)));
     expect(SLOT_NAMES.map((s) => rig.receivedAssets[0]?.[slotUniqueName(s)])).toEqual(rig.images);
@@ -147,14 +149,6 @@ describe('mountStage', () => {
     expect(liveStageCount()).toBe(0);
     expect(rig.files[0]?.disposed).toBe(true);
     expect(rig.images.every((i) => i.disposed)).toBe(true);
-  });
-
-  it('PNG 切片為獨立 ArrayBuffer（不帶原 buffer 其餘內容）', async () => {
-    const rig = makeRig();
-    const big = new Uint8Array(100).map((_, i) => i);
-    const slots = SLOT_NAMES.map((slot) => ({ slot, pngBytes: big.subarray(10, 14), origin: 't' }));
-    await mountStage({ rivBytes: RIV, slots }, rig.factory);
-    expect(rig.receivedBufferLens.every((n) => n === 4)).toBe(true);
   });
 
   it('缺槽位：slot-injection，並釋放已建立資源', async () => {

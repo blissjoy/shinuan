@@ -77,6 +77,7 @@ android {
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
+    implementation(project(":nitro-png-codec")) // #190 ADR-005
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")

@@ -297,6 +297,21 @@ async function runOnce(n, outDir, env) {
     step('配對預覽（CONFIRM_PAIRING）', pair.ok === true && pair.data?.step === 'CONFIRM_PAIRING', pair);
     await sleep(800);
     shot('pairing-preview');
+    // D21／AC-7：停在小貓卡牌畫面，輪詢 read.compose.cardsDone ≥ litter 小貓數（卡牌圖已合成寫檔），逾時判 FAIL，再截 kitten-card
+    const litter = await cmd('litter', {}, 40_000);
+    step('小貓卡牌畫面（LITTER_RESULT）', litter.ok === true && litter.data?.step === 'LITTER_RESULT' && Number(litter.data?.kittens) > 0, litter);
+    const cardsExpected = Number(litter.data.kittens);
+    const tCard = Date.now();
+    let cardsDone = 0;
+    while (Date.now() - tCard < 60_000 && cardsDone < cardsExpected) {
+      const r = await cmd('read', {}, 8000).catch(() => null);
+      cardsDone = Number(r?.data?.compose?.cardsDone ?? 0);
+      if (cardsDone < cardsExpected) await sleep(500);
+    }
+    step('卡牌圖已顯示（cardsDone ≥ 小貓數，60s 內）', cardsDone >= cardsExpected, { cardsDone, cardsExpected });
+    await sleep(800); // cardsDone 為寫檔完成；此為 RN Image 載入檔案並繪製的緩衝，判定已由 cardsDone 輪詢擔任
+    shot('kitten-card');
+    result.metrics.kittenCardReadyMs = Date.now() - tCard;
     const adopt = await cmd('adopt', { name: '驗收貓' }, 40_000);
     step('生一胎→看小貓→命名領養（ADOPTED）', adopt.ok === true && adopt.data?.step === 'ADOPTED', adopt);
     // 慢載入／密集輪詢壓力（Issue #186）：adopt 後立即不等回應連送 N 次 read，使舞台載入期間 deepLinks 紀錄大量累積

@@ -9,6 +9,7 @@
  * 本檔 import react-native，不可在 Node 單元測試載入；其餘合成程式碼不依賴本檔。
  */
 import { Image, NativeModules } from 'react-native';
+import { createRnComposeCodec } from '../native/png-codec-rn';
 import { configureComposeEnv } from './compose-service';
 
 // tsconfig 為 `types: []`；Hermes 內建全域 atob（D8 release 讀 drawable／raw 位元組用）。
@@ -101,5 +102,5 @@ export async function rnFetchBytes(uri: string): Promise<Uint8Array> {
 
 /** App 啟動時呼叫一次：把 Metro 母片與 fetch 注入合成服務。 */
 export function installRnComposeEnv(): void {
-  configureComposeEnv({ files: resolvePartUris(), fetchBytes: rnFetchBytes });
+  configureComposeEnv({ files: resolvePartUris(), fetchBytes: rnFetchBytes, codec: createRnComposeCodec() });
 }

@@ -1,7 +1,7 @@
 /**
  * Android 合成服務純 TS 部分（Node 執行，不 import react-native）：
  * 注入 fs 版 fetchBytes，以真實母片對 FIXTURE-CORE 前 3 隻小貓驗證 17 槽、快取只留最近 1 隻、release 清空。
- * 解碼／編碼使用 `../src/codec/png`（子任務 A）。
+ * 解碼／編碼走 fake native codec（`./helpers/fake-native-codec`，內部借用 `src/codec/png`）。
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -22,6 +22,8 @@ import {
 } from '../src/compose/compose-service';
 import { setFault } from '../src/compose/faults';
 import { INJECT_RESOLUTION, compositorLayerFiles } from '../src/compose/kitten-compositor';
+import { createComposeCodec } from '../src/native/png-codec-core';
+import { createFakeNative } from './helpers/fake-native-codec';
 
 const ASSET_DIR = join(import.meta.dirname, '..', '..', '..', 'assets', 'cats', 'exotic_flat_face');
 // 與 parts-assets.ts 相同：排除 ANCHOR 母片
@@ -61,9 +63,10 @@ describe('base64', () => {
   });
 });
 
-describe('compose-service（注入 fs 版 fetchBytes）', () => {
+describe('compose-service（注入 fs 版 fetchBytes ＋ fake native codec）', () => {
+  const native = createFakeNative();
   beforeAll(() => {
-    configureComposeEnv({ files: FILES, fetchBytes: fsFetch });
+    configureComposeEnv({ files: FILES, fetchBytes: fsFetch, codec: createComposeCodec(() => native) });
   });
 
   it('注入後載入合成用母片並建立 1024 資產池', async () => {
@@ -82,9 +85,11 @@ describe('compose-service（注入 fs 版 fetchBytes）', () => {
       expect(slots.map((s) => s.slot)).toEqual([...SLOT_NAMES]);
       expect(slots.length).toBe(17);
       for (const s of slots) {
-        expect(s.pngBytes.length).toBeGreaterThan(0);
+        expect(s.fileUri.startsWith('file:///')).toBe(true);
+        const stored = native.files.get(`slot/${s.fileName}`);
+        expect(stored?.length ?? 0).toBeGreaterThan(0);
         // PNG 簽章
-        expect(Array.from(s.pngBytes.slice(0, 4))).toEqual([0x89, 0x50, 0x4e, 0x47]);
+        expect(Array.from(stored!.slice(0, 4))).toEqual([0x89, 0x50, 0x4e, 0x47]);
       }
       expect(stageCachedKittenId()).toBe(view.kitten.kittenId);
     }
@@ -112,10 +117,11 @@ describe('compose-service（注入 fs 版 fetchBytes）', () => {
     expect(POOL_TIMINGS).not.toBeNull();
   }, 600_000);
 
-  it('卡片靜態圖回傳 PNG data URI 並只合成一次', async () => {
+  it('卡片靜態圖回傳 file:// URI（card 目錄）並只合成一次', async () => {
     const view = firstKittens(1)[0]!;
     const a = await getCardImageUri(view);
-    expect(a.startsWith('data:image/png;base64,iVBORw0KGgo')).toBe(true);
+    expect(a.startsWith('file:///cache/card-snapshots/c')).toBe(true);
+    expect(Array.from(native.files.get(`card/${a.slice(a.lastIndexOf('/') + 1)}`)!.slice(0, 4))).toEqual([0x89, 0x50, 0x4e, 0x47]);
     expect(await getCardImageUri(view)).toBe(a);
     expect(COMPOSE_LOG.filter((l) => l.purpose === 'card').length).toBe(1);
     releaseComposeCaches();

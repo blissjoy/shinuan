@@ -13,6 +13,8 @@ import fixtureJson from '../../../packages/adoption-flow/fixtures/fixture-core.v
 import { drive, type PlannedAction } from './app/flow-driver';
 import { COMPOSE_LOG, POOL_TIMINGS, releaseComposeCaches } from './compose/compose-service';
 import { installRnComposeEnv } from './compose/parts-assets';
+import { verifyDecode, verifyEncode, type VerifyDeps } from './debug/codec-verify';
+import { createRnVerifyDeps } from './debug/codec-verify-rn';
 import { logEvent } from './debug/deeplink';
 import { STAGE_TIMING, perfNow } from './perf/stage-timing-runtime';
 import { buildReadPayload } from './perf/read-payload';
@@ -25,6 +27,9 @@ import { DiagnosticsPanel } from './screens/DiagnosticsPanel';
 import { ConfirmPairingScreen, EntryScreen, HomeScreen, LitterScreen, NamingScreen, SelectParentsScreen, ViewKittenScreen } from './screens/screens';
 import { COLORS, ErrorBox, TopBar } from './screens/ui';
 import { SCREEN_TITLES, dispatch, flowErrorText, loadFixture, resetFlow, screenOf, seedsForPair, type LoadedFixture, type UiRoute } from './view-model/flow';
+
+let verifyDepsCache: VerifyDeps | null = null;
+const verifyDeps = (): VerifyDeps => (verifyDepsCache ??= createRnVerifyDeps()); // #190 debug 比對指令用（惰性建立）
 
 const DEFAULT_ADOPT_NAME = '小暖';
 const INITIAL_HOME: HomeState = { coreAnimIndex: 0, isSleeping: false, feedback: null };
@@ -144,7 +149,7 @@ function Main({ loaded }: { loaded: LoadedFixture }): React.JSX.Element {
     setSnap(null);
     if (r.error) return { ok: false, error: flowErrorText(r.error) };
     if (upTo === 'adopted' && r.state.step !== 'ADOPTED') return { ok: false, error: '流程未能走到領養完成' };
-    return { ok: true, data: { step: r.state.step } };
+    return { ok: true, data: upTo === 'litter' ? { step: r.state.step, kittens: r.state.litter?.kittens.length ?? 0 } : { step: r.state.step } };
   };
 
   const currentParents = (): Parents | null => flowRef.current.parents ?? (fatherId && motherId ? { fatherParentId: fatherId, motherParentId: motherId } : (pairs[0] ?? null));
@@ -177,6 +182,11 @@ function Main({ loaded }: { loaded: LoadedFixture }): React.JSX.Element {
       if (!parents) return { ok: false, error: '沒有可用的父母配對' };
       return rebuild(parents, 'adopted', seedRef.current, n && n !== '' ? n : DEFAULT_ADOPT_NAME);
     },
+    litter: () => {
+      const parents = currentParents();
+      if (!parents) return { ok: false, error: '沒有可用的父母配對' };
+      return rebuild(parents, 'litter', seedRef.current, name);
+    },
     home: async (a) => {
       const ctrl = homeRef.current;
       if (!ctrl) return { ok: false, error: '尚未進入 Home（尚無領養的小貓）' };
@@ -207,12 +217,15 @@ function Main({ loaded }: { loaded: LoadedFixture }): React.JSX.Element {
           step: flowRef.current.step,
           composeCount: COMPOSE_LOG.length,
           composeLast: COMPOSE_LOG[COMPOSE_LOG.length - 1] ?? null,
+          cardsDone: COMPOSE_LOG.filter((e) => e.purpose === 'card').length,
           pool: POOL_TIMINGS,
           stageTiming: STAGE_TIMING.snapshotCompact(),
           riveInstances: { created: STAGE_STATS.created, disposed: STAGE_STATS.disposed, failed: STAGE_STATS.failed, live: liveStageCount() },
         }),
       };
     },
+    verifyDecode: (p) => verifyDecode(verifyDeps(), p),
+    verifyEncode: (p) => verifyEncode(verifyDeps(), p),
     rect: () => (rectRef.current ? { ok: true, data: rectRef.current } : { ok: false, error: '目前沒有舞台座標（舞台未掛載）' }),
   };
   useEffect(
