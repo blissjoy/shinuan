@@ -3,6 +3,88 @@ apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
 
 /**
+ * Issue #192: pnpm 不會把 react-native 的間接依賴 hermes-compiler 連結到 App 的 node_modules，
+ * React Native Gradle 外掛預設路徑（<root>/node_modules/hermes-compiler/...）因此找不到 hermesc。
+ * 建置時以 node 從 react-native 的位置解析其依賴的 hermes-compiler，確保版本與 Hermes runtime 一致。
+ * 以 Provider 惰性求值：只有在 JS 打包任務（release／measure）計算輸入或執行時才會解析，
+ * debug、clean、sync 不會解析；同一次建置只解析一次（結果記憶於 hermescResolved）。
+ */
+def hermescResolved = null
+def resolveHermescPath = {
+    if (hermescResolved != null) {
+        return hermescResolved
+    }
+    // 與外掛執行 hermesc 的工作目錄（react.root）一致
+    def appDir = project.extensions.getByName("react").root.get().asFile
+    def osName = System.getProperty("os.name").toLowerCase()
+    def osArch = System.getProperty("os.arch").toLowerCase()
+    def relBin
+    if (osName.contains("windows")) {
+        relBin = "hermesc/win64-bin/hermesc.exe"
+    } else if (osName.contains("linux")) {
+        if (!(osArch == "amd64" || osArch == "x86_64")) {
+            throw new GradleException("hermesc 僅支援 Linux amd64，目前架構為 ${osArch}。")
+        }
+        relBin = "hermesc/linux64-bin/hermesc"
+    } else if (osName.contains("mac")) {
+        relBin = "hermesc/osx-bin/hermesc"
+    } else {
+        throw new GradleException("不支援的作業系統 '${osName}'，無法決定 hermesc 路徑。")
+    }
+    def script = "const p=require('path');" +
+        "const rn=require.resolve('react-native/package.json',{paths:[process.argv[1]]});" +
+        "const h=require.resolve('hermes-compiler/package.json',{paths:[p.dirname(rn)]});" +
+        "process.stdout.write(p.dirname(h));"
+    def output
+    def errOutput
+    def exitCode
+    def timedOut = false
+    try {
+        def proc = new ProcessBuilder("node", "-e", script, appDir.absolutePath)
+            .directory(appDir).start()
+        def outBuf = new StringBuffer()
+        def errBuf = new StringBuffer()
+        // stdout、stderr 各由一條執行緒讀完，避免緩衝區塞滿造成 node 卡住
+        def outThread = proc.consumeProcessOutputStream(outBuf)
+        def errThread = proc.consumeProcessErrorStream(errBuf)
+        if (!proc.waitFor(60, java.util.concurrent.TimeUnit.SECONDS)) {
+            timedOut = true
+            proc.destroyForcibly()
+        }
+        outThread.join(5000)
+        errThread.join(5000)
+        output = outBuf.toString().trim()
+        errOutput = errBuf.toString().trim()
+        exitCode = timedOut ? -1 : proc.exitValue()
+    } catch (Exception e) {
+        throw new GradleException("無法執行 node 解析 hermes-compiler（步驟：從 ${appDir} 解析 react-native/package.json，再從其所在目錄解析 hermes-compiler/package.json）：${e.message}。請確認 node 在 PATH 並先執行 corepack pnpm install --frozen-lockfile。", e)
+    }
+    if (timedOut) {
+        throw new GradleException("node 解析 hermes-compiler 逾時（超過 60 秒，已強制終止；步驟：從 ${appDir} 解析 react-native/package.json，再從其所在目錄解析 hermes-compiler/package.json；stderr：${errOutput}）。請確認 node 可正常執行。")
+    }
+    if (exitCode != 0 || output.isEmpty()) {
+        throw new GradleException("解析 hermes-compiler 失敗（步驟：從 ${appDir} 解析 react-native/package.json，再從其所在目錄解析 hermes-compiler/package.json；node 結束碼 ${exitCode}，stdout：${output}，stderr：${errOutput}）。請先執行 corepack pnpm install --frozen-lockfile。")
+    }
+    def hermesc = new File(output, relBin)
+    if (!hermesc.isFile()) {
+        throw new GradleException("hermes-compiler 套件目錄 ${output} 內找不到 ${relBin}（解析結果：${hermesc.absolutePath}）。請先執行 corepack pnpm install --frozen-lockfile。")
+    }
+    def result = hermesc.absolutePath
+    if (osName.contains("windows")) {
+        // 外掛在 Windows 以 cmd /c、工作目錄 react.root 執行 hermesc，絕對路徑含空白會被截斷；
+        // 與外掛 Os.kt cliPath 一致，回傳相對於 react.root 的路徑（D6）。
+        try {
+            result = appDir.toPath().toAbsolutePath().normalize().relativize(hermesc.toPath().toAbsolutePath().normalize()).toString()
+        } catch (IllegalArgumentException e) {
+            throw new GradleException("Windows 上無法求出 ${hermesc.absolutePath} 相對於 ${appDir.absolutePath} 的路徑（node_modules 與 App 可能不在同一磁碟）：${e.message}", e)
+        }
+    }
+    logger.lifecycle("hermesc resolved: ${hermesc.absolutePath} (passed to plugin: ${result})")
+    hermescResolved = result
+    return result
+}
+
+/**
  * This is the configuration block to customize your React Native Android app.
  * By default you don't need to apply any configuration, just uncomment the lines you need.
  */
@@ -46,6 +128,8 @@ react {
     /* Hermes Commands */
     //   The hermes compiler command to run. By default it is 'hermesc'
     // hermesCommand = "$rootDir/my-custom-hermesc/bin/hermesc"
+    //   Issue #192：以 node 從 react-native 解析 hermes-compiler（見上方 resolveHermescPath），Provider 惰性求值。
+    hermesCommand = providers.provider { resolveHermescPath() }
     //
     //   The list of flags to pass to the Hermes compiler. By default is "-O", "-output-source-map"
     // hermesFlags = ["-O", "-output-source-map"]
