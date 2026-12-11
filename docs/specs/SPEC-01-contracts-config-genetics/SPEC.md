@@ -64,6 +64,11 @@
   - **技術設計書：** [S1-04-preset-parents-litter-design.md](S1-04-preset-parents-litter-design.md)
   - **驗收與成果：** 通過 **`TC-10`** 且 `TC-01`/`TC-02` 零破壞回歸；開瀏覽器點色球即時換色挑爸媽，看「像爸爸色 % / 像媽媽色 %」，一胎生 3～5 隻挑寶貝領養。
 
+- **`SHINUAN-S1-05`（Issue #199 / PR #205 — 審查中）**
+  - **主題：** 父母清單色碼設計：每品種 4 色碼、每色碼展開公＋母（三花／玳瑁只有母），共 24 色碼、42 隻
+  - **技術設計書：** [S1-05-preset-parents-colorway-design.md](S1-05-preset-parents-colorway-design.md)
+  - **後續實作：** #200（U-7b）依本設計寫入 `content/genetics/preset-parents.v1.json`；規格落差另見 #204。
+
 ---
 
 [↑ 回到頂部](#top) ｜ [← 上一個：SPEC-00](../SPEC-00-foundation/SPEC.md) ｜ [下一個：SPEC-02 →](../SPEC-02-time-engine-health/SPEC.md)

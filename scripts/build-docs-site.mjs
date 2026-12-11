@@ -58,6 +58,7 @@ const NAV_TREE = [
       { id: 'docs/specs/SPEC-01-contracts-config-genetics/S1-02-config-loader-design.md', label: 'S1-02 設定載入與匯入驗證', badge: 'Design' },
       { id: 'docs/specs/SPEC-01-contracts-config-genetics/S1-03-genetics-engine-design.md', label: 'S1-03 純品種基因引擎設計', badge: 'Design' },
       { id: 'docs/specs/SPEC-01-contracts-config-genetics/S1-04-preset-parents-litter-design.md', label: 'S1-04 真實遺傳與一胎 3～5 隻', badge: 'Design' },
+      { id: 'docs/specs/SPEC-01-contracts-config-genetics/S1-05-preset-parents-colorway-design.md', label: 'S1-05 父母清單色碼設計', badge: 'Design' },
     ],
   },
   {
