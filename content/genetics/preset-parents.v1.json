@@ -777,6 +777,1563 @@
         ],
         "irisPigment": 1
       }
+    },
+    {
+      "parentId": "sys-domestic-f-ginger-tabby",
+      "name": "橘寶",
+      "breedId": "domestic",
+      "gender": "female",
+      "sourceType": "system",
+      "portraitAssetId": null,
+      "appearanceLayers": {
+        "head": "standard_round",
+        "ears": "pointed_medium",
+        "eyes": "almond",
+        "pupilColor": "amber",
+        "coatPattern": "tabby_mackerel",
+        "tail": "long_straight",
+        "body": "normal"
+      },
+      "coatGenotype": {
+        "orange": [
+          "O",
+          "O"
+        ],
+        "black": [
+          "B",
+          "B"
+        ],
+        "dilute": [
+          "D",
+          "D"
+        ],
+        "agouti": [
+          "A",
+          "a"
+        ],
+        "colorpoint": [
+          "C",
+          "C"
+        ],
+        "whiteSpotting": [
+          "s",
+          "s"
+        ],
+        "dominantWhite": [
+          "w",
+          "w"
+        ],
+        "silverInhibitor": [
+          "i",
+          "i"
+        ],
+        "coatLength": [
+          "L",
+          "l"
+        ],
+        "irisPigment": 1
+      }
+    },
+    {
+      "parentId": "sys-domestic-f-black-tuxedo",
+      "name": "奧利",
+      "breedId": "domestic",
+      "gender": "female",
+      "sourceType": "system",
+      "portraitAssetId": null,
+      "appearanceLayers": {
+        "head": "standard_round",
+        "ears": "pointed_medium",
+        "eyes": "almond",
+        "pupilColor": "copper",
+        "coatPattern": "bicolor_tuxedo",
+        "tail": "long_straight",
+        "body": "normal"
+      },
+      "coatGenotype": {
+        "orange": [
+          "o",
+          "o"
+        ],
+        "black": [
+          "B",
+          "b"
+        ],
+        "dilute": [
+          "D",
+          "d"
+        ],
+        "agouti": [
+          "a",
+          "a"
+        ],
+        "colorpoint": [
+          "C",
+          "C"
+        ],
+        "whiteSpotting": [
+          "S",
+          "s"
+        ],
+        "dominantWhite": [
+          "w",
+          "w"
+        ],
+        "silverInhibitor": [
+          "i",
+          "i"
+        ],
+        "coatLength": [
+          "L",
+          "L"
+        ],
+        "irisPigment": 2
+      }
+    },
+    {
+      "parentId": "sys-domestic-m-brown-tabby",
+      "name": "阿虎",
+      "breedId": "domestic",
+      "gender": "male",
+      "sourceType": "system",
+      "portraitAssetId": null,
+      "appearanceLayers": {
+        "head": "standard_round",
+        "ears": "pointed_medium",
+        "eyes": "almond",
+        "pupilColor": "emerald",
+        "coatPattern": "tabby_mackerel",
+        "tail": "long_straight",
+        "body": "normal"
+      },
+      "coatGenotype": {
+        "orange": [
+          "o"
+        ],
+        "black": [
+          "B",
+          "B"
+        ],
+        "dilute": [
+          "D",
+          "D"
+        ],
+        "agouti": [
+          "A",
+          "a"
+        ],
+        "colorpoint": [
+          "C",
+          "C"
+        ],
+        "whiteSpotting": [
+          "s",
+          "s"
+        ],
+        "dominantWhite": [
+          "w",
+          "w"
+        ],
+        "silverInhibitor": [
+          "i",
+          "i"
+        ],
+        "coatLength": [
+          "L",
+          "L"
+        ],
+        "irisPigment": 0
+      }
+    },
+    {
+      "parentId": "sys-munchkin-f-white",
+      "name": "湯圓",
+      "breedId": "munchkin",
+      "gender": "female",
+      "sourceType": "system",
+      "portraitAssetId": null,
+      "appearanceLayers": {
+        "head": "standard_round",
+        "ears": "small_round",
+        "eyes": "big_round",
+        "pupilColor": "sapphire",
+        "coatPattern": "solid",
+        "tail": "long_straight",
+        "body": "short_legs"
+      },
+      "coatGenotype": {
+        "orange": [
+          "o",
+          "o"
+        ],
+        "black": [
+          "B",
+          "B"
+        ],
+        "dilute": [
+          "D",
+          "d"
+        ],
+        "agouti": [
+          "a",
+          "a"
+        ],
+        "colorpoint": [
+          "C",
+          "C"
+        ],
+        "whiteSpotting": [
+          "s",
+          "s"
+        ],
+        "dominantWhite": [
+          "W",
+          "w"
+        ],
+        "silverInhibitor": [
+          "i",
+          "i"
+        ],
+        "coatLength": [
+          "L",
+          "l"
+        ],
+        "irisPigment": 1
+      }
+    },
+    {
+      "parentId": "sys-munchkin-m-cream-bicolor",
+      "name": "奶酥",
+      "breedId": "munchkin",
+      "gender": "male",
+      "sourceType": "system",
+      "portraitAssetId": null,
+      "appearanceLayers": {
+        "head": "standard_round",
+        "ears": "small_round",
+        "eyes": "big_round",
+        "pupilColor": "copper",
+        "coatPattern": "bicolor_tuxedo",
+        "tail": "long_straight",
+        "body": "short_legs"
+      },
+      "coatGenotype": {
+        "orange": [
+          "O"
+        ],
+        "black": [
+          "B",
+          "B"
+        ],
+        "dilute": [
+          "d",
+          "d"
+        ],
+        "agouti": [
+          "A",
+          "a"
+        ],
+        "colorpoint": [
+          "C",
+          "C"
+        ],
+        "whiteSpotting": [
+          "S",
+          "s"
+        ],
+        "dominantWhite": [
+          "w",
+          "w"
+        ],
+        "silverInhibitor": [
+          "i",
+          "i"
+        ],
+        "coatLength": [
+          "L",
+          "L"
+        ],
+        "irisPigment": 2
+      }
+    },
+    {
+      "parentId": "sys-ragdoll-f-seal-point",
+      "name": "可可",
+      "breedId": "ragdoll",
+      "gender": "female",
+      "sourceType": "system",
+      "portraitAssetId": null,
+      "appearanceLayers": {
+        "head": "standard_round",
+        "ears": "pointed_medium",
+        "eyes": "big_round",
+        "pupilColor": "sapphire",
+        "coatPattern": "colorpoint",
+        "tail": "fluffy_plume",
+        "body": "large_fluffy"
+      },
+      "coatGenotype": {
+        "orange": [
+          "o",
+          "o"
+        ],
+        "black": [
+          "B",
+          "B"
+        ],
+        "dilute": [
+          "D",
+          "D"
+        ],
+        "agouti": [
+          "a",
+          "a"
+        ],
+        "colorpoint": [
+          "cs",
+          "cs"
+        ],
+        "whiteSpotting": [
+          "s",
+          "s"
+        ],
+        "dominantWhite": [
+          "w",
+          "w"
+        ],
+        "silverInhibitor": [
+          "i",
+          "i"
+        ],
+        "coatLength": [
+          "l",
+          "l"
+        ],
+        "irisPigment": 1
+      }
+    },
+    {
+      "parentId": "sys-ragdoll-m-blue-bicolor-point",
+      "name": "藍調",
+      "breedId": "ragdoll",
+      "gender": "male",
+      "sourceType": "system",
+      "portraitAssetId": null,
+      "appearanceLayers": {
+        "head": "standard_round",
+        "ears": "pointed_medium",
+        "eyes": "big_round",
+        "pupilColor": "sapphire",
+        "coatPattern": "bicolor_tuxedo",
+        "tail": "fluffy_plume",
+        "body": "large_fluffy"
+      },
+      "coatGenotype": {
+        "orange": [
+          "o"
+        ],
+        "black": [
+          "B",
+          "b"
+        ],
+        "dilute": [
+          "d",
+          "d"
+        ],
+        "agouti": [
+          "a",
+          "a"
+        ],
+        "colorpoint": [
+          "cs",
+          "cs"
+        ],
+        "whiteSpotting": [
+          "S",
+          "s"
+        ],
+        "dominantWhite": [
+          "w",
+          "w"
+        ],
+        "silverInhibitor": [
+          "i",
+          "i"
+        ],
+        "coatLength": [
+          "l",
+          "l"
+        ],
+        "irisPigment": 1
+      }
+    },
+    {
+      "parentId": "sys-british-shorthair-f-blue",
+      "name": "藍妞",
+      "breedId": "british_shorthair",
+      "gender": "female",
+      "sourceType": "system",
+      "portraitAssetId": null,
+      "appearanceLayers": {
+        "head": "chubby_round",
+        "ears": "small_round",
+        "eyes": "big_round",
+        "pupilColor": "copper",
+        "coatPattern": "solid",
+        "tail": "short_bobtail",
+        "body": "chubby"
+      },
+      "coatGenotype": {
+        "orange": [
+          "o",
+          "o"
+        ],
+        "black": [
+          "B",
+          "B"
+        ],
+        "dilute": [
+          "d",
+          "d"
+        ],
+        "agouti": [
+          "a",
+          "a"
+        ],
+        "colorpoint": [
+          "C",
+          "C"
+        ],
+        "whiteSpotting": [
+          "s",
+          "s"
+        ],
+        "dominantWhite": [
+          "w",
+          "w"
+        ],
+        "silverInhibitor": [
+          "i",
+          "i"
+        ],
+        "coatLength": [
+          "L",
+          "L"
+        ],
+        "irisPigment": 2
+      }
+    },
+    {
+      "parentId": "sys-british-shorthair-m-silver-shaded",
+      "name": "銀河",
+      "breedId": "british_shorthair",
+      "gender": "male",
+      "sourceType": "system",
+      "portraitAssetId": null,
+      "appearanceLayers": {
+        "head": "chubby_round",
+        "ears": "small_round",
+        "eyes": "big_round",
+        "pupilColor": "emerald",
+        "coatPattern": "tabby_mackerel",
+        "tail": "short_bobtail",
+        "body": "chubby"
+      },
+      "coatGenotype": {
+        "orange": [
+          "o"
+        ],
+        "black": [
+          "B",
+          "B"
+        ],
+        "dilute": [
+          "D",
+          "d"
+        ],
+        "agouti": [
+          "A",
+          "A"
+        ],
+        "colorpoint": [
+          "C",
+          "C"
+        ],
+        "whiteSpotting": [
+          "s",
+          "s"
+        ],
+        "dominantWhite": [
+          "w",
+          "w"
+        ],
+        "silverInhibitor": [
+          "I",
+          "i"
+        ],
+        "coatLength": [
+          "L",
+          "L"
+        ],
+        "irisPigment": 0
+      }
+    },
+    {
+      "parentId": "sys-exotic-f-cream-tabby",
+      "name": "布蕾",
+      "breedId": "exotic",
+      "gender": "female",
+      "sourceType": "system",
+      "portraitAssetId": null,
+      "appearanceLayers": {
+        "head": "flat_face",
+        "ears": "small_round",
+        "eyes": "big_round",
+        "pupilColor": "copper",
+        "coatPattern": "tabby_mackerel",
+        "tail": "short_bobtail",
+        "body": "chubby"
+      },
+      "coatGenotype": {
+        "orange": [
+          "O",
+          "O"
+        ],
+        "black": [
+          "B",
+          "B"
+        ],
+        "dilute": [
+          "d",
+          "d"
+        ],
+        "agouti": [
+          "A",
+          "a"
+        ],
+        "colorpoint": [
+          "C",
+          "cs"
+        ],
+        "whiteSpotting": [
+          "s",
+          "s"
+        ],
+        "dominantWhite": [
+          "w",
+          "w"
+        ],
+        "silverInhibitor": [
+          "i",
+          "i"
+        ],
+        "coatLength": [
+          "L",
+          "L"
+        ],
+        "irisPigment": 2
+      }
+    },
+    {
+      "parentId": "sys-maine-coon-f-brown-tabby",
+      "name": "虎妞",
+      "breedId": "maine_coon",
+      "gender": "female",
+      "sourceType": "system",
+      "portraitAssetId": null,
+      "appearanceLayers": {
+        "head": "square_muzzle",
+        "ears": "tufted_large",
+        "eyes": "almond",
+        "pupilColor": "emerald",
+        "coatPattern": "tabby_mackerel",
+        "tail": "fluffy_plume",
+        "body": "giant_fluffy"
+      },
+      "coatGenotype": {
+        "orange": [
+          "o",
+          "o"
+        ],
+        "black": [
+          "B",
+          "B"
+        ],
+        "dilute": [
+          "D",
+          "d"
+        ],
+        "agouti": [
+          "A",
+          "A"
+        ],
+        "colorpoint": [
+          "C",
+          "C"
+        ],
+        "whiteSpotting": [
+          "s",
+          "s"
+        ],
+        "dominantWhite": [
+          "w",
+          "w"
+        ],
+        "silverInhibitor": [
+          "i",
+          "i"
+        ],
+        "coatLength": [
+          "l",
+          "l"
+        ],
+        "irisPigment": 0
+      }
+    },
+    {
+      "parentId": "sys-maine-coon-m-black-smoke",
+      "name": "黑煙",
+      "breedId": "maine_coon",
+      "gender": "male",
+      "sourceType": "system",
+      "portraitAssetId": null,
+      "appearanceLayers": {
+        "head": "square_muzzle",
+        "ears": "tufted_large",
+        "eyes": "almond",
+        "pupilColor": "amber",
+        "coatPattern": "solid",
+        "tail": "fluffy_plume",
+        "body": "giant_fluffy"
+      },
+      "coatGenotype": {
+        "orange": [
+          "o"
+        ],
+        "black": [
+          "B",
+          "B"
+        ],
+        "dilute": [
+          "D",
+          "D"
+        ],
+        "agouti": [
+          "a",
+          "a"
+        ],
+        "colorpoint": [
+          "C",
+          "C"
+        ],
+        "whiteSpotting": [
+          "s",
+          "s"
+        ],
+        "dominantWhite": [
+          "w",
+          "w"
+        ],
+        "silverInhibitor": [
+          "I",
+          "i"
+        ],
+        "coatLength": [
+          "l",
+          "l"
+        ],
+        "irisPigment": 1
+      }
+    },
+    {
+      "parentId": "sys-munchkin-m-blue-bicolor",
+      "name": "藍莓",
+      "breedId": "munchkin",
+      "gender": "male",
+      "sourceType": "system",
+      "portraitAssetId": null,
+      "appearanceLayers": {
+        "head": "standard_round",
+        "ears": "small_round",
+        "eyes": "big_round",
+        "pupilColor": "copper",
+        "coatPattern": "bicolor_tuxedo",
+        "tail": "long_straight",
+        "body": "short_legs"
+      },
+      "coatGenotype": {
+        "orange": [
+          "o"
+        ],
+        "black": [
+          "B",
+          "b"
+        ],
+        "dilute": [
+          "d",
+          "d"
+        ],
+        "agouti": [
+          "a",
+          "a"
+        ],
+        "colorpoint": [
+          "C",
+          "C"
+        ],
+        "whiteSpotting": [
+          "S",
+          "s"
+        ],
+        "dominantWhite": [
+          "w",
+          "w"
+        ],
+        "silverInhibitor": [
+          "i",
+          "i"
+        ],
+        "coatLength": [
+          "L",
+          "l"
+        ],
+        "irisPigment": 2
+      }
+    },
+    {
+      "parentId": "sys-munchkin-f-blue-bicolor",
+      "name": "莓莓",
+      "breedId": "munchkin",
+      "gender": "female",
+      "sourceType": "system",
+      "portraitAssetId": null,
+      "appearanceLayers": {
+        "head": "standard_round",
+        "ears": "small_round",
+        "eyes": "big_round",
+        "pupilColor": "copper",
+        "coatPattern": "bicolor_tuxedo",
+        "tail": "long_straight",
+        "body": "short_legs"
+      },
+      "coatGenotype": {
+        "orange": [
+          "o",
+          "o"
+        ],
+        "black": [
+          "B",
+          "b"
+        ],
+        "dilute": [
+          "d",
+          "d"
+        ],
+        "agouti": [
+          "a",
+          "a"
+        ],
+        "colorpoint": [
+          "C",
+          "C"
+        ],
+        "whiteSpotting": [
+          "S",
+          "s"
+        ],
+        "dominantWhite": [
+          "w",
+          "w"
+        ],
+        "silverInhibitor": [
+          "i",
+          "i"
+        ],
+        "coatLength": [
+          "L",
+          "l"
+        ],
+        "irisPigment": 2
+      }
+    },
+    {
+      "parentId": "sys-munchkin-f-calico",
+      "name": "麻糬",
+      "breedId": "munchkin",
+      "gender": "female",
+      "sourceType": "system",
+      "portraitAssetId": null,
+      "appearanceLayers": {
+        "head": "standard_round",
+        "ears": "small_round",
+        "eyes": "big_round",
+        "pupilColor": "amber",
+        "coatPattern": "calico",
+        "tail": "long_straight",
+        "body": "short_legs"
+      },
+      "coatGenotype": {
+        "orange": [
+          "O",
+          "o"
+        ],
+        "black": [
+          "B",
+          "b"
+        ],
+        "dilute": [
+          "D",
+          "d"
+        ],
+        "agouti": [
+          "a",
+          "a"
+        ],
+        "colorpoint": [
+          "C",
+          "C"
+        ],
+        "whiteSpotting": [
+          "S",
+          "s"
+        ],
+        "dominantWhite": [
+          "w",
+          "w"
+        ],
+        "silverInhibitor": [
+          "i",
+          "i"
+        ],
+        "coatLength": [
+          "L",
+          "l"
+        ],
+        "irisPigment": 1
+      }
+    },
+    {
+      "parentId": "sys-ragdoll-m-flame-point",
+      "name": "焦糖",
+      "breedId": "ragdoll",
+      "gender": "male",
+      "sourceType": "system",
+      "portraitAssetId": null,
+      "appearanceLayers": {
+        "head": "standard_round",
+        "ears": "pointed_medium",
+        "eyes": "big_round",
+        "pupilColor": "sapphire",
+        "coatPattern": "colorpoint",
+        "tail": "fluffy_plume",
+        "body": "large_fluffy"
+      },
+      "coatGenotype": {
+        "orange": [
+          "O"
+        ],
+        "black": [
+          "B",
+          "b"
+        ],
+        "dilute": [
+          "D",
+          "d"
+        ],
+        "agouti": [
+          "a",
+          "a"
+        ],
+        "colorpoint": [
+          "cs",
+          "cs"
+        ],
+        "whiteSpotting": [
+          "s",
+          "s"
+        ],
+        "dominantWhite": [
+          "w",
+          "w"
+        ],
+        "silverInhibitor": [
+          "i",
+          "i"
+        ],
+        "coatLength": [
+          "l",
+          "l"
+        ],
+        "irisPigment": 2
+      }
+    },
+    {
+      "parentId": "sys-ragdoll-f-flame-point",
+      "name": "太妃",
+      "breedId": "ragdoll",
+      "gender": "female",
+      "sourceType": "system",
+      "portraitAssetId": null,
+      "appearanceLayers": {
+        "head": "standard_round",
+        "ears": "pointed_medium",
+        "eyes": "big_round",
+        "pupilColor": "sapphire",
+        "coatPattern": "colorpoint",
+        "tail": "fluffy_plume",
+        "body": "large_fluffy"
+      },
+      "coatGenotype": {
+        "orange": [
+          "O",
+          "O"
+        ],
+        "black": [
+          "B",
+          "b"
+        ],
+        "dilute": [
+          "D",
+          "d"
+        ],
+        "agouti": [
+          "a",
+          "a"
+        ],
+        "colorpoint": [
+          "cs",
+          "cs"
+        ],
+        "whiteSpotting": [
+          "s",
+          "s"
+        ],
+        "dominantWhite": [
+          "w",
+          "w"
+        ],
+        "silverInhibitor": [
+          "i",
+          "i"
+        ],
+        "coatLength": [
+          "l",
+          "l"
+        ],
+        "irisPigment": 2
+      }
+    },
+    {
+      "parentId": "sys-ragdoll-f-tortie-point",
+      "name": "花捲",
+      "breedId": "ragdoll",
+      "gender": "female",
+      "sourceType": "system",
+      "portraitAssetId": null,
+      "appearanceLayers": {
+        "head": "standard_round",
+        "ears": "pointed_medium",
+        "eyes": "big_round",
+        "pupilColor": "sapphire",
+        "coatPattern": "colorpoint",
+        "tail": "fluffy_plume",
+        "body": "large_fluffy"
+      },
+      "coatGenotype": {
+        "orange": [
+          "O",
+          "o"
+        ],
+        "black": [
+          "B",
+          "b"
+        ],
+        "dilute": [
+          "D",
+          "d"
+        ],
+        "agouti": [
+          "a",
+          "a"
+        ],
+        "colorpoint": [
+          "cs",
+          "cs"
+        ],
+        "whiteSpotting": [
+          "s",
+          "s"
+        ],
+        "dominantWhite": [
+          "w",
+          "w"
+        ],
+        "silverInhibitor": [
+          "i",
+          "i"
+        ],
+        "coatLength": [
+          "l",
+          "l"
+        ],
+        "irisPigment": 0
+      }
+    },
+    {
+      "parentId": "sys-british-shorthair-m-golden-tabby",
+      "name": "金幣",
+      "breedId": "british_shorthair",
+      "gender": "male",
+      "sourceType": "system",
+      "portraitAssetId": null,
+      "appearanceLayers": {
+        "head": "chubby_round",
+        "ears": "small_round",
+        "eyes": "big_round",
+        "pupilColor": "copper",
+        "coatPattern": "tabby_mackerel",
+        "tail": "short_bobtail",
+        "body": "chubby"
+      },
+      "coatGenotype": {
+        "orange": [
+          "O"
+        ],
+        "black": [
+          "B",
+          "b"
+        ],
+        "dilute": [
+          "D",
+          "d"
+        ],
+        "agouti": [
+          "A",
+          "a"
+        ],
+        "colorpoint": [
+          "C",
+          "cs"
+        ],
+        "whiteSpotting": [
+          "s",
+          "s"
+        ],
+        "dominantWhite": [
+          "w",
+          "w"
+        ],
+        "silverInhibitor": [
+          "I",
+          "i"
+        ],
+        "coatLength": [
+          "L",
+          "l"
+        ],
+        "irisPigment": 2
+      }
+    },
+    {
+      "parentId": "sys-british-shorthair-f-golden-tabby",
+      "name": "金鈴",
+      "breedId": "british_shorthair",
+      "gender": "female",
+      "sourceType": "system",
+      "portraitAssetId": null,
+      "appearanceLayers": {
+        "head": "chubby_round",
+        "ears": "small_round",
+        "eyes": "big_round",
+        "pupilColor": "copper",
+        "coatPattern": "tabby_mackerel",
+        "tail": "short_bobtail",
+        "body": "chubby"
+      },
+      "coatGenotype": {
+        "orange": [
+          "O",
+          "O"
+        ],
+        "black": [
+          "B",
+          "b"
+        ],
+        "dilute": [
+          "D",
+          "d"
+        ],
+        "agouti": [
+          "A",
+          "a"
+        ],
+        "colorpoint": [
+          "C",
+          "cs"
+        ],
+        "whiteSpotting": [
+          "s",
+          "s"
+        ],
+        "dominantWhite": [
+          "w",
+          "w"
+        ],
+        "silverInhibitor": [
+          "I",
+          "i"
+        ],
+        "coatLength": [
+          "L",
+          "l"
+        ],
+        "irisPigment": 2
+      }
+    },
+    {
+      "parentId": "sys-british-shorthair-f-blue-cream",
+      "name": "奶霜",
+      "breedId": "british_shorthair",
+      "gender": "female",
+      "sourceType": "system",
+      "portraitAssetId": null,
+      "appearanceLayers": {
+        "head": "chubby_round",
+        "ears": "small_round",
+        "eyes": "big_round",
+        "pupilColor": "copper",
+        "coatPattern": "tortoiseshell",
+        "tail": "short_bobtail",
+        "body": "chubby"
+      },
+      "coatGenotype": {
+        "orange": [
+          "O",
+          "o"
+        ],
+        "black": [
+          "B",
+          "b"
+        ],
+        "dilute": [
+          "d",
+          "d"
+        ],
+        "agouti": [
+          "a",
+          "a"
+        ],
+        "colorpoint": [
+          "C",
+          "cs"
+        ],
+        "whiteSpotting": [
+          "s",
+          "s"
+        ],
+        "dominantWhite": [
+          "w",
+          "w"
+        ],
+        "silverInhibitor": [
+          "i",
+          "i"
+        ],
+        "coatLength": [
+          "L",
+          "l"
+        ],
+        "irisPigment": 2
+      }
+    },
+    {
+      "parentId": "sys-exotic-m-seal-point",
+      "name": "布丁",
+      "breedId": "exotic",
+      "gender": "male",
+      "sourceType": "system",
+      "portraitAssetId": null,
+      "appearanceLayers": {
+        "head": "flat_face",
+        "ears": "small_round",
+        "eyes": "big_round",
+        "pupilColor": "sapphire",
+        "coatPattern": "colorpoint",
+        "tail": "short_bobtail",
+        "body": "chubby"
+      },
+      "coatGenotype": {
+        "orange": [
+          "o"
+        ],
+        "black": [
+          "B",
+          "b"
+        ],
+        "dilute": [
+          "D",
+          "d"
+        ],
+        "agouti": [
+          "a",
+          "a"
+        ],
+        "colorpoint": [
+          "cs",
+          "cs"
+        ],
+        "whiteSpotting": [
+          "s",
+          "s"
+        ],
+        "dominantWhite": [
+          "w",
+          "w"
+        ],
+        "silverInhibitor": [
+          "i",
+          "i"
+        ],
+        "coatLength": [
+          "L",
+          "l"
+        ],
+        "irisPigment": 1
+      }
+    },
+    {
+      "parentId": "sys-exotic-f-seal-point",
+      "name": "豆花",
+      "breedId": "exotic",
+      "gender": "female",
+      "sourceType": "system",
+      "portraitAssetId": null,
+      "appearanceLayers": {
+        "head": "flat_face",
+        "ears": "small_round",
+        "eyes": "big_round",
+        "pupilColor": "sapphire",
+        "coatPattern": "colorpoint",
+        "tail": "short_bobtail",
+        "body": "chubby"
+      },
+      "coatGenotype": {
+        "orange": [
+          "o",
+          "o"
+        ],
+        "black": [
+          "B",
+          "b"
+        ],
+        "dilute": [
+          "D",
+          "d"
+        ],
+        "agouti": [
+          "a",
+          "a"
+        ],
+        "colorpoint": [
+          "cs",
+          "cs"
+        ],
+        "whiteSpotting": [
+          "s",
+          "s"
+        ],
+        "dominantWhite": [
+          "w",
+          "w"
+        ],
+        "silverInhibitor": [
+          "i",
+          "i"
+        ],
+        "coatLength": [
+          "L",
+          "l"
+        ],
+        "irisPigment": 1
+      }
+    },
+    {
+      "parentId": "sys-exotic-m-black-bicolor",
+      "name": "芝麻",
+      "breedId": "exotic",
+      "gender": "male",
+      "sourceType": "system",
+      "portraitAssetId": null,
+      "appearanceLayers": {
+        "head": "flat_face",
+        "ears": "small_round",
+        "eyes": "big_round",
+        "pupilColor": "copper",
+        "coatPattern": "bicolor_tuxedo",
+        "tail": "short_bobtail",
+        "body": "chubby"
+      },
+      "coatGenotype": {
+        "orange": [
+          "o"
+        ],
+        "black": [
+          "B",
+          "b"
+        ],
+        "dilute": [
+          "D",
+          "d"
+        ],
+        "agouti": [
+          "a",
+          "a"
+        ],
+        "colorpoint": [
+          "C",
+          "cs"
+        ],
+        "whiteSpotting": [
+          "S",
+          "s"
+        ],
+        "dominantWhite": [
+          "w",
+          "w"
+        ],
+        "silverInhibitor": [
+          "i",
+          "i"
+        ],
+        "coatLength": [
+          "L",
+          "l"
+        ],
+        "irisPigment": 2
+      }
+    },
+    {
+      "parentId": "sys-exotic-f-black-bicolor",
+      "name": "黑豆",
+      "breedId": "exotic",
+      "gender": "female",
+      "sourceType": "system",
+      "portraitAssetId": null,
+      "appearanceLayers": {
+        "head": "flat_face",
+        "ears": "small_round",
+        "eyes": "big_round",
+        "pupilColor": "copper",
+        "coatPattern": "bicolor_tuxedo",
+        "tail": "short_bobtail",
+        "body": "chubby"
+      },
+      "coatGenotype": {
+        "orange": [
+          "o",
+          "o"
+        ],
+        "black": [
+          "B",
+          "b"
+        ],
+        "dilute": [
+          "D",
+          "d"
+        ],
+        "agouti": [
+          "a",
+          "a"
+        ],
+        "colorpoint": [
+          "C",
+          "cs"
+        ],
+        "whiteSpotting": [
+          "S",
+          "s"
+        ],
+        "dominantWhite": [
+          "w",
+          "w"
+        ],
+        "silverInhibitor": [
+          "i",
+          "i"
+        ],
+        "coatLength": [
+          "L",
+          "l"
+        ],
+        "irisPigment": 2
+      }
+    },
+    {
+      "parentId": "sys-maine-coon-m-red-tabby",
+      "name": "楓糖",
+      "breedId": "maine_coon",
+      "gender": "male",
+      "sourceType": "system",
+      "portraitAssetId": null,
+      "appearanceLayers": {
+        "head": "square_muzzle",
+        "ears": "tufted_large",
+        "eyes": "almond",
+        "pupilColor": "amber",
+        "coatPattern": "tabby_mackerel",
+        "tail": "fluffy_plume",
+        "body": "giant_fluffy"
+      },
+      "coatGenotype": {
+        "orange": [
+          "O"
+        ],
+        "black": [
+          "B",
+          "B"
+        ],
+        "dilute": [
+          "D",
+          "d"
+        ],
+        "agouti": [
+          "A",
+          "a"
+        ],
+        "colorpoint": [
+          "C",
+          "C"
+        ],
+        "whiteSpotting": [
+          "s",
+          "s"
+        ],
+        "dominantWhite": [
+          "w",
+          "w"
+        ],
+        "silverInhibitor": [
+          "i",
+          "i"
+        ],
+        "coatLength": [
+          "l",
+          "l"
+        ],
+        "irisPigment": 1
+      }
+    },
+    {
+      "parentId": "sys-maine-coon-f-red-tabby",
+      "name": "蜜糖",
+      "breedId": "maine_coon",
+      "gender": "female",
+      "sourceType": "system",
+      "portraitAssetId": null,
+      "appearanceLayers": {
+        "head": "square_muzzle",
+        "ears": "tufted_large",
+        "eyes": "almond",
+        "pupilColor": "amber",
+        "coatPattern": "tabby_mackerel",
+        "tail": "fluffy_plume",
+        "body": "giant_fluffy"
+      },
+      "coatGenotype": {
+        "orange": [
+          "O",
+          "O"
+        ],
+        "black": [
+          "B",
+          "B"
+        ],
+        "dilute": [
+          "D",
+          "d"
+        ],
+        "agouti": [
+          "A",
+          "a"
+        ],
+        "colorpoint": [
+          "C",
+          "C"
+        ],
+        "whiteSpotting": [
+          "s",
+          "s"
+        ],
+        "dominantWhite": [
+          "w",
+          "w"
+        ],
+        "silverInhibitor": [
+          "i",
+          "i"
+        ],
+        "coatLength": [
+          "l",
+          "l"
+        ],
+        "irisPigment": 1
+      }
+    },
+    {
+      "parentId": "sys-maine-coon-f-calico",
+      "name": "花花",
+      "breedId": "maine_coon",
+      "gender": "female",
+      "sourceType": "system",
+      "portraitAssetId": null,
+      "appearanceLayers": {
+        "head": "square_muzzle",
+        "ears": "tufted_large",
+        "eyes": "almond",
+        "pupilColor": "emerald",
+        "coatPattern": "calico",
+        "tail": "fluffy_plume",
+        "body": "giant_fluffy"
+      },
+      "coatGenotype": {
+        "orange": [
+          "O",
+          "o"
+        ],
+        "black": [
+          "B",
+          "b"
+        ],
+        "dilute": [
+          "D",
+          "d"
+        ],
+        "agouti": [
+          "A",
+          "a"
+        ],
+        "colorpoint": [
+          "C",
+          "C"
+        ],
+        "whiteSpotting": [
+          "S",
+          "s"
+        ],
+        "dominantWhite": [
+          "w",
+          "w"
+        ],
+        "silverInhibitor": [
+          "i",
+          "i"
+        ],
+        "coatLength": [
+          "l",
+          "l"
+        ],
+        "irisPigment": 0
+      }
     }
   ]
 }

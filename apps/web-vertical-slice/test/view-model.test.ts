@@ -31,15 +31,15 @@ describe('選父母（F-2、E2）', () => {
   const pairs = getSelectableParentPairs(source);
   const list = buildParentList(pairs);
 
-  it('14 位預設父母依性別分列（7 公 7 母），名稱唯讀取自 preset-parents.v1.json', () => {
+  it('預設父母依性別分列，名稱唯讀取自 preset-parents.v1.json', () => {
     const raw = (presetParentsJson as unknown as { parents: Array<{ parentId: string; name: string; gender: string }> }).parents;
-    expect(PRESET_PARENTS.length).toBe(14);
+    expect(PRESET_PARENTS.length).toBe(raw.length);
     expect(list.fathers.map((c) => c.parentId)).toEqual(raw.filter((p) => p.gender === 'male').map((p) => p.parentId));
     expect(list.mothers.map((c) => c.parentId)).toEqual(raw.filter((p) => p.gender === 'female').map((p) => p.parentId));
     for (const c of [...list.fathers, ...list.mothers]) expect(c.name).toBe(raw.find((p) => p.parentId === c.parentId)!.name);
   });
 
-  it('只有奶油加菲（公）與玳瑁加菲（母）可選；其餘 12 位顯示「美術製作中」不可選', () => {
+  it('只有奶油加菲（公）與玳瑁加菲（母）可選；其餘顯示「美術製作中」不可選', () => {
     expect(list.selectableCount).toBe(2);
     const selectable = [...list.fathers, ...list.mothers].filter((c) => c.selectable);
     expect(selectable.map((c) => [c.parentId, c.name])).toEqual([
@@ -47,7 +47,8 @@ describe('選父母（F-2、E2）', () => {
       [MOTHER, '玳瑁加菲'],
     ]);
     const locked = [...list.fathers, ...list.mothers].filter((c) => !c.selectable);
-    expect(locked.length).toBe(12);
+    const rawTotal = (presetParentsJson as unknown as { parents: unknown[] }).parents.length;
+    expect(locked.length).toBe(rawTotal - list.selectableCount);
     for (const c of locked) expect(c.lockedLabel).toBe(LOCKED_LABEL);
     expect(LOCKED_LABEL).toBe('美術製作中');
   });

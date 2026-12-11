@@ -163,7 +163,7 @@ describe('Android 副本 App 單元測試', () => {
     expect(andNaming.PET_NAME_MAX_LENGTH_HINT).toBe('1～12 個字');
   });
 
-  it('選父母：僅奶油加菲（公）與玳瑁加菲（母）可選，其餘 12 位顯示「美術製作中」', () => {
+  it('選父母：僅奶油加菲（公）與玳瑁加菲（母）可選，其餘顯示「美術製作中」', () => {
     const list = andParents.buildParentList(getSelectableParentPairs(and.source));
     const selectable = [...list.fathers, ...list.mothers].filter((c) => c.selectable);
     expect(list.selectableCount).toBe(2);
@@ -172,7 +172,7 @@ describe('Android 副本 App 單元測試', () => {
       [MOTHER, '玳瑁加菲'],
     ]);
     const locked = [...list.fathers, ...list.mothers].filter((c) => !c.selectable);
-    expect(locked.length).toBe(12);
+    expect(locked.length).toBe(andParents.PRESET_PARENTS.length - list.selectableCount);
     for (const c of locked) expect(c.lockedLabel).toBe('美術製作中');
   });
 });
