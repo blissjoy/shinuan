@@ -206,6 +206,28 @@ describe('缺花色遮罩警告 pattern_mask_missing（AC-4）', () => {
     expect(parts.warnings[parts.warnings.length - 1]!.code).toBe('pattern_mask_missing');
   });
 
+  it('calico 部分缺漏（D7-R2）：基準兩遮罩都有、解析後只有其一時觸發 1 筆；兩遮罩齊全時不觸發', () => {
+    // 以加菲真實資產池複製 flat_face 頭為合成變體 head_partial：基準（flat_face）兩遮罩皆有。
+    const build = (dropB: boolean): CatAssetPool => {
+      const layers = new Map(exoticPool.layers);
+      for (const [key, img] of exoticPool.layers) {
+        if (!key.startsWith('head__flat_face__')) continue;
+        const name = key.slice('head__flat_face__'.length);
+        if (dropB && name === 'mask_calico_patch_b') continue;
+        layers.set(`head__head_partial__${name}`, img);
+      }
+      return { resolution: exoticPool.resolution, layers };
+    };
+    const run = (pool: CatAssetPool) =>
+      maskWarnings(pool, appearance({ head: 'head_partial', coatPattern: 'calico' }));
+    const partial = run(build(true));
+    expect(partial).toHaveLength(1);
+    expect(partial[0]!.field).toBe('appearance.coatPattern');
+    expect(partial[0]!.requested).toBe('calico');
+    expect(partial[0]!.fallback).toBe('solid');
+    expect(run(build(false))).toEqual([]);
+  });
+
   it('警告不改變像素：缺遮罩時與純色合成之 slot_head 相同', () => {
     const c = createCatCompositor(mergedPool, { onWarning: noop });
     const tabby = c.composeCatParts(appearance({ head: 'standard_round', coatPattern: 'tabby_mackerel' }));
