@@ -303,13 +303,15 @@ async function runOnce(n, outDir, env) {
     const cardsExpected = Number(litter.data.kittens);
     const tCard = Date.now();
     let cardsDone = 0;
-    while (Date.now() - tCard < 60_000 && cardsDone < cardsExpected) {
+    let cardsShown = 0;
+    // #194（PIT-018）：cardsDone 只代表寫檔完成；截圖前改以 compose.cardsShown（卡牌 Image 真正 onLoad 的不同小貓數）≥ 小貓數為判定，逾時 60s 判 FAIL
+    while (Date.now() - tCard < 60_000 && (cardsDone < cardsExpected || cardsShown < cardsExpected)) {
       const r = await cmd('read', {}, 8000).catch(() => null);
       cardsDone = Number(r?.data?.compose?.cardsDone ?? 0);
-      if (cardsDone < cardsExpected) await sleep(500);
+      cardsShown = Number(r?.data?.compose?.cardsShown ?? 0);
+      if (cardsDone < cardsExpected || cardsShown < cardsExpected) await sleep(500);
     }
-    step('卡牌圖已顯示（cardsDone ≥ 小貓數，60s 內）', cardsDone >= cardsExpected, { cardsDone, cardsExpected });
-    await sleep(800); // cardsDone 為寫檔完成；此為 RN Image 載入檔案並繪製的緩衝，判定已由 cardsDone 輪詢擔任
+    step('卡牌圖已顯示（cardsShown ≥ 小貓數，60s 內）', cardsDone >= cardsExpected && cardsShown >= cardsExpected, { cardsDone, cardsShown, cardsExpected });
     shot('kitten-card');
     result.metrics.kittenCardReadyMs = Date.now() - tCard;
     const adopt = await cmd('adopt', { name: '驗收貓' }, 40_000);

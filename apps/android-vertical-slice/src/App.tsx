@@ -18,6 +18,7 @@ import { createRnVerifyDeps } from './debug/codec-verify-rn';
 import { logEvent } from './debug/deeplink';
 import { STAGE_TIMING, perfNow } from './perf/stage-timing-runtime';
 import { buildReadPayload } from './perf/read-payload';
+import { CARDS_SHOWN } from './perf/card-shown-tracker';
 import { handleDeepLink, type ActionOutcome, type DeepLinkActions } from './debug/deeplink-handler';
 import { subscribeDeepLinks } from './debug/deeplink-listener';
 import { createHomeController, type HomeController, type HomeState } from './home/home-actions';
@@ -116,6 +117,7 @@ function Main({ loaded }: { loaded: LoadedFixture }): React.JSX.Element {
   const doReset = (): void => {
     setFlow(resetFlow(source, flowRef.current));
     releaseComposeCaches();
+    CARDS_SHOWN.reset();
     setRoute('ENTRY');
     setError(null);
     setFatherId(null);
@@ -218,6 +220,7 @@ function Main({ loaded }: { loaded: LoadedFixture }): React.JSX.Element {
           composeCount: COMPOSE_LOG.length,
           composeLast: COMPOSE_LOG[COMPOSE_LOG.length - 1] ?? null,
           cardsDone: COMPOSE_LOG.filter((e) => e.purpose === 'card').length,
+          cardsShown: CARDS_SHOWN.count(),
           pool: POOL_TIMINGS,
           stageTiming: STAGE_TIMING.snapshotCompact(),
           riveInstances: { created: STAGE_STATS.created, disposed: STAGE_STATS.disposed, failed: STAGE_STATS.failed, live: liveStageCount() },
