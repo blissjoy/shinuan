@@ -59,8 +59,16 @@ describe('content/genetics/preset-parents.v1.json 通用不變量', () => {
     }
   });
 
-  it('BUILT_IN_DEFAULT_PRESET_PARENTS 與真實檔案逐值一致且深凍結', () => {
-    expect(BUILT_IN_DEFAULT_PRESET_PARENTS).toStrictEqual(readContentJson(PRESET_PARENTS_FILE));
+  it('BUILT_IN_DEFAULT_PRESET_PARENTS 本身合法、每一筆都與真實檔案同 parentId 那筆逐值相同，且深凍結', () => {
+    const builtIn = validatePresetParentsConfig(BUILT_IN_DEFAULT_PRESET_PARENTS);
+    expect(builtIn.ok ? [] : builtIn.errors).toEqual([]);
+    const file = readContentJson(PRESET_PARENTS_FILE) as { parents: Array<{ parentId: string }> };
+    expect(BUILT_IN_DEFAULT_PRESET_PARENTS.parents.length).toBeGreaterThan(0);
+    for (const builtInParent of BUILT_IN_DEFAULT_PRESET_PARENTS.parents) {
+      const same = file.parents.find((p) => p.parentId === builtInParent.parentId);
+      expect(same, `JSON 缺少備援父母 ${builtInParent.parentId}`).toBeDefined();
+      expect(builtInParent, builtInParent.parentId).toStrictEqual(same);
+    }
     expect(Object.isFrozen(BUILT_IN_DEFAULT_PRESET_PARENTS)).toBe(true);
     expect(Object.isFrozen(BUILT_IN_DEFAULT_PRESET_PARENTS.parents[0]?.coatGenotype.black)).toBe(true);
   });
@@ -261,7 +269,7 @@ describe('loadGameConfig／loadPresetParentsConfig 整合', () => {
     const result = await loadGameConfig({ contentDir: REPO_CONTENT_DIR, includePresetParents: true });
     expect(result.ok && result.source).toBe('content');
     if (!result.ok) return;
-    expect(result.config.presetParents).toStrictEqual(BUILT_IN_DEFAULT_PRESET_PARENTS);
+    expect(result.config.presetParents).toStrictEqual(readContentJson(PRESET_PARENTS_FILE));
     expect(Object.isFrozen(result.config)).toBe(true);
   });
 

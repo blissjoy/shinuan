@@ -8517,7 +8517,7 @@
     "configSha256": {
       "appearance-compatibility.v1.json": "4f285de1595f470b5cf884df3cb557ff891b11849d0d42389b06ff5195103bb1",
       "breeds.v1.json": "127bad12b94708ba2db8b64aef05e5de0b1c6161f175e83755cc691e0bb66203",
-      "preset-parents.v1.json": "85b0f199ee57f3fe75f81bb4c30efe1050149016f4554c5711acb108bc575eb6"
+      "preset-parents.v1.json": "18d334e249521fc6107e92e585a1d26c766d52ac1539653982812b91c0b2dfff"
     },
     "fixtureId": "fixture-core.v1",
     "prngAlgorithmVersion": "mulberry32-v1",
