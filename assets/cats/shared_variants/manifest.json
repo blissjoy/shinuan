@@ -1,0 +1,1907 @@
+{
+  "schemaVersion": 2,
+  "task": "SHINUAN-ART-INTAKE-01",
+  "pipelineVersion": "shinuan-art-intake/v1",
+  "canvas": {
+    "width": 1024,
+    "height": 1024,
+    "format": "PNG RGBA 8-bit (colorType 6), sRGB, non-premultiplied"
+  },
+  "anchors": {
+    "pelvis": {
+      "x": 512,
+      "y": 690
+    },
+    "neck": {
+      "x": 512,
+      "y": 520
+    },
+    "ear_root_L": {
+      "x": 340,
+      "y": 225
+    },
+    "ear_root_R": {
+      "x": 684,
+      "y": 225
+    },
+    "eye_center_L": {
+      "x": 418,
+      "y": 395
+    },
+    "eye_center_R": {
+      "x": 606,
+      "y": 395
+    },
+    "nose_mouth_center": {
+      "x": 512,
+      "y": 445
+    },
+    "tail_root": {
+      "x": 675,
+      "y": 765
+    }
+  },
+  "catalog": {
+    "sources": 35,
+    "outputs": 47
+  },
+  "assets": [
+    {
+      "id": "arm_L__short_legs__fur_base",
+      "file": "arm_L__short_legs__fur_base.png",
+      "sha256": "b7eee16d35169a1b4eb029090a64462ffd88cf78274d16c68cbe227c5c954537",
+      "bytes": 178509,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "arm_L",
+      "variant": "short_legs",
+      "layer": "fur_base",
+      "contentBBox": {
+        "x": 106,
+        "y": 264,
+        "width": 275,
+        "height": 487
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1_parent_bone",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-05/cutouts/arm_pair__short_legs__fur_base.png",
+        "sha256": "57e402770b52cfff3d7cf45f8bcb6d70d3c21be0c7eae02907cf9063c4b9b374",
+        "split": "pair",
+        "index": 0
+      }
+    },
+    {
+      "id": "arm_L__short_legs__linework",
+      "file": "arm_L__short_legs__linework.png",
+      "sha256": "1a29ebc40adc78a090df7651ec197e0f966347404afaf9aa7bfa421457741f3c",
+      "bytes": 35989,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "arm_L",
+      "variant": "short_legs",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 113,
+        "y": 268,
+        "width": 265,
+        "height": 481
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1_parent_bone",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-05/cutouts/arm_pair__short_legs__linework.png",
+        "sha256": "6ed7da523e90186ac7e8507b232c12b2e55e33c0e949bb21a9ed7675513d1685",
+        "split": "pair",
+        "index": 0
+      }
+    },
+    {
+      "id": "arm_R__short_legs__fur_base",
+      "file": "arm_R__short_legs__fur_base.png",
+      "sha256": "c58c636f90f325e170c8584ec7eaef90447943a2422dae1503a2515805748081",
+      "bytes": 177881,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "arm_R",
+      "variant": "short_legs",
+      "layer": "fur_base",
+      "contentBBox": {
+        "x": 644,
+        "y": 264,
+        "width": 274,
+        "height": 487
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1_parent_bone",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-05/cutouts/arm_pair__short_legs__fur_base.png",
+        "sha256": "57e402770b52cfff3d7cf45f8bcb6d70d3c21be0c7eae02907cf9063c4b9b374",
+        "split": "pair",
+        "index": 1
+      }
+    },
+    {
+      "id": "arm_R__short_legs__linework",
+      "file": "arm_R__short_legs__linework.png",
+      "sha256": "a446692e9db760aa4729cbdaba4001c220e223ce7b91f4c1c59f60bf7cf8c7c5",
+      "bytes": 35674,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "arm_R",
+      "variant": "short_legs",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 646,
+        "y": 268,
+        "width": 265,
+        "height": 481
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1_parent_bone",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-05/cutouts/arm_pair__short_legs__linework.png",
+        "sha256": "6ed7da523e90186ac7e8507b232c12b2e55e33c0e949bb21a9ed7675513d1685",
+        "split": "pair",
+        "index": 1
+      }
+    },
+    {
+      "id": "body_torso__giant_fluffy__fur_base",
+      "file": "body_torso__giant_fluffy__fur_base.png",
+      "sha256": "9d065d9f092014de0b579516376c5b3e3f307ea682dd85aa06287e463d4cf7d6",
+      "bytes": 456506,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "giant_fluffy",
+      "layer": "fur_base",
+      "contentBBox": {
+        "x": 146,
+        "y": 108,
+        "width": 732,
+        "height": 811
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-05/cutouts/body_torso__giant_fluffy__fur_base.png",
+        "sha256": "9d065d9f092014de0b579516376c5b3e3f307ea682dd85aa06287e463d4cf7d6",
+        "split": "none"
+      }
+    },
+    {
+      "id": "body_torso__giant_fluffy__linework",
+      "file": "body_torso__giant_fluffy__linework.png",
+      "sha256": "bb9532a0ddc3f14e93f21a02a38e1bf71a88a4171020969ab8a8f0ff8f04559a",
+      "bytes": 200373,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "giant_fluffy",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 146,
+        "y": 108,
+        "width": 732,
+        "height": 812
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-05/cutouts/body_torso__giant_fluffy__linework.png",
+        "sha256": "bb9532a0ddc3f14e93f21a02a38e1bf71a88a4171020969ab8a8f0ff8f04559a",
+        "split": "none"
+      }
+    },
+    {
+      "id": "body_torso__large_fluffy__fur_base",
+      "file": "body_torso__large_fluffy__fur_base.png",
+      "sha256": "76379e5a4b07e4d86ca89a6d04cc069be716053ad56893b22c90314e2b7e4323",
+      "bytes": 621569,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "large_fluffy",
+      "layer": "fur_base",
+      "contentBBox": {
+        "x": 115,
+        "y": 95,
+        "width": 795,
+        "height": 844
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-05/cutouts/body_torso__large_fluffy__fur_base.png",
+        "sha256": "76379e5a4b07e4d86ca89a6d04cc069be716053ad56893b22c90314e2b7e4323",
+        "split": "none"
+      }
+    },
+    {
+      "id": "body_torso__large_fluffy__linework",
+      "file": "body_torso__large_fluffy__linework.png",
+      "sha256": "d88d79f0f03d5d6fbfad92e9f3d642776cdf72ee2e5b17a0eb838225286eed55",
+      "bytes": 237492,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "large_fluffy",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 114,
+        "y": 94,
+        "width": 796,
+        "height": 845
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-05/cutouts/body_torso__large_fluffy__linework.png",
+        "sha256": "d88d79f0f03d5d6fbfad92e9f3d642776cdf72ee2e5b17a0eb838225286eed55",
+        "split": "none"
+      }
+    },
+    {
+      "id": "body_torso__normal__fur_base",
+      "file": "body_torso__normal__fur_base.png",
+      "sha256": "fda190df26cb6b83e0f68d95eb84d60a8783cf1ff200d2033fe8ff7d4c8055c5",
+      "bytes": 546705,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "normal",
+      "layer": "fur_base",
+      "contentBBox": {
+        "x": 154,
+        "y": 95,
+        "width": 715,
+        "height": 844
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-05/cutouts/body_torso__normal__fur_base.png",
+        "sha256": "fda190df26cb6b83e0f68d95eb84d60a8783cf1ff200d2033fe8ff7d4c8055c5",
+        "split": "none"
+      }
+    },
+    {
+      "id": "body_torso__normal__linework",
+      "file": "body_torso__normal__linework.png",
+      "sha256": "bcb74f9a4b4728f100b05b1acdc8063d23ce700caadeb8377bded5684eb02da1",
+      "bytes": 115320,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "normal",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 156,
+        "y": 94,
+        "width": 712,
+        "height": 845
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-05/cutouts/body_torso__normal__linework.png",
+        "sha256": "bcb74f9a4b4728f100b05b1acdc8063d23ce700caadeb8377bded5684eb02da1",
+        "split": "none"
+      }
+    },
+    {
+      "id": "body_torso__short_legs__fur_base",
+      "file": "body_torso__short_legs__fur_base.png",
+      "sha256": "96bf0c9981fb7863fc09ca89305f3fedd142b3b964efea9b9b3b5a93a4db91b5",
+      "bytes": 628559,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "short_legs",
+      "layer": "fur_base",
+      "contentBBox": {
+        "x": 116,
+        "y": 95,
+        "width": 794,
+        "height": 844
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-05/cutouts/body_torso__short_legs__fur_base.png",
+        "sha256": "96bf0c9981fb7863fc09ca89305f3fedd142b3b964efea9b9b3b5a93a4db91b5",
+        "split": "none"
+      }
+    },
+    {
+      "id": "body_torso__short_legs__linework",
+      "file": "body_torso__short_legs__linework.png",
+      "sha256": "8cb98fc22bcf0ac76ab063630a42aefc75be99bd3d2b231fb62c63f0dd033110",
+      "bytes": 134150,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "short_legs",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 114,
+        "y": 94,
+        "width": 796,
+        "height": 845
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-05/cutouts/body_torso__short_legs__linework.png",
+        "sha256": "8cb98fc22bcf0ac76ab063630a42aefc75be99bd3d2b231fb62c63f0dd033110",
+        "split": "none"
+      }
+    },
+    {
+      "id": "ear_L__folded_tip__fur_base",
+      "file": "ear_L__folded_tip__fur_base.png",
+      "sha256": "df3bc763189a2634cdf8ff529144d1a52ced48534f9a308600b36b370b1f1ee9",
+      "bytes": 246244,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "ear_L",
+      "variant": "folded_tip",
+      "layer": "fur_base",
+      "contentBBox": {
+        "x": 57,
+        "y": 281,
+        "width": 361,
+        "height": 424
+      },
+      "targetAnchor": {
+        "name": "ear_root_L",
+        "x": 340,
+        "y": 225,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-03/cutouts/ear_pair__folded_tip__fur_base.png",
+        "sha256": "1a846593aaf4c01e76895ad02a62939774f4b1d3faf7c2abefb5dd9e1f7b60dc",
+        "split": "pair",
+        "index": 0
+      }
+    },
+    {
+      "id": "ear_L__folded_tip__linework",
+      "file": "ear_L__folded_tip__linework.png",
+      "sha256": "5e16ef9b77557266a21db0c633219d3bfd51d5540be326a28e1cb07b21255772",
+      "bytes": 62163,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "ear_L",
+      "variant": "folded_tip",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 57,
+        "y": 287,
+        "width": 362,
+        "height": 419
+      },
+      "targetAnchor": {
+        "name": "ear_root_L",
+        "x": 340,
+        "y": 225,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-03/cutouts/ear_pair__folded_tip__linework.png",
+        "sha256": "55a7c668162af3822b2545f16c964085bcc42a8672b767526104b91e3d03e248",
+        "split": "pair",
+        "index": 0
+      }
+    },
+    {
+      "id": "ear_L__pointed_medium__fur_base",
+      "file": "ear_L__pointed_medium__fur_base.png",
+      "sha256": "5525d5ee0defbe1e605b8b86cf760fa0d26ddb67830e1a61fb81a578ce965da6",
+      "bytes": 173540,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "ear_L",
+      "variant": "pointed_medium",
+      "layer": "fur_base",
+      "contentBBox": {
+        "x": 98,
+        "y": 263,
+        "width": 323,
+        "height": 415
+      },
+      "targetAnchor": {
+        "name": "ear_root_L",
+        "x": 340,
+        "y": 225,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-03/cutouts/ear_pair__pointed_medium__fur_base.png",
+        "sha256": "d0424c756686ec817ef0731dc3ca4cf75fe2411642b0820d680be610888693db",
+        "split": "pair",
+        "index": 0
+      }
+    },
+    {
+      "id": "ear_L__pointed_medium__linework",
+      "file": "ear_L__pointed_medium__linework.png",
+      "sha256": "cb16563dca92e88041ce53d616b0afe60fbdf4b3f64187f0badc5e18aa297509",
+      "bytes": 132136,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "ear_L",
+      "variant": "pointed_medium",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 97,
+        "y": 262,
+        "width": 324,
+        "height": 415
+      },
+      "targetAnchor": {
+        "name": "ear_root_L",
+        "x": 340,
+        "y": 225,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-03/cutouts/ear_pair__pointed_medium__linework.png",
+        "sha256": "53ae9d62a814ae7db52bc24c305f4d6c1615d47e915232e8ee262f2925370b7a",
+        "split": "pair",
+        "index": 0
+      }
+    },
+    {
+      "id": "ear_L__tufted_large__fur_base",
+      "file": "ear_L__tufted_large__fur_base.png",
+      "sha256": "6ce2e2d24a132064146eb86fbe415ed2f9940e63a6985c854d988373dfa45d4f",
+      "bytes": 430578,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "ear_L",
+      "variant": "tufted_large",
+      "layer": "fur_base",
+      "contentBBox": {
+        "x": 51,
+        "y": 55,
+        "width": 432,
+        "height": 894
+      },
+      "targetAnchor": {
+        "name": "ear_root_L",
+        "x": 340,
+        "y": 225,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-03/cutouts/ear_pair__tufted_large__fur_base.png",
+        "sha256": "43194974dc0eb8e23e910af7cc109f5102cdb36ae3521c4a598ca6940d4b13ae",
+        "split": "pair",
+        "index": 0
+      }
+    },
+    {
+      "id": "ear_L__tufted_large__linework",
+      "file": "ear_L__tufted_large__linework.png",
+      "sha256": "a567988f18ad08046d305a0e4ff7ba5f07ed044497841e904a09e802ae4570fd",
+      "bytes": 307629,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "ear_L",
+      "variant": "tufted_large",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 51,
+        "y": 55,
+        "width": 433,
+        "height": 894
+      },
+      "targetAnchor": {
+        "name": "ear_root_L",
+        "x": 340,
+        "y": 225,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-03/cutouts/ear_pair__tufted_large__linework.png",
+        "sha256": "37dce5340bf6f7a2f2c49d6751d02ea8d57e9d4ad579c90fb01e127a736f4d82",
+        "split": "pair",
+        "index": 0
+      }
+    },
+    {
+      "id": "ear_R__folded_tip__fur_base",
+      "file": "ear_R__folded_tip__fur_base.png",
+      "sha256": "1dfacd2dec51d2b44f550a1de9b5658718f7325d3a905b6afc828b0ab60fc36f",
+      "bytes": 248099,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "ear_R",
+      "variant": "folded_tip",
+      "layer": "fur_base",
+      "contentBBox": {
+        "x": 606,
+        "y": 281,
+        "width": 361,
+        "height": 424
+      },
+      "targetAnchor": {
+        "name": "ear_root_R",
+        "x": 684,
+        "y": 225,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-03/cutouts/ear_pair__folded_tip__fur_base.png",
+        "sha256": "1a846593aaf4c01e76895ad02a62939774f4b1d3faf7c2abefb5dd9e1f7b60dc",
+        "split": "pair",
+        "index": 1
+      }
+    },
+    {
+      "id": "ear_R__folded_tip__linework",
+      "file": "ear_R__folded_tip__linework.png",
+      "sha256": "1360be11aeee42251bc65c80ebad66facc75459c1b1214f60b1d414ac5620c3f",
+      "bytes": 62945,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "ear_R",
+      "variant": "folded_tip",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 606,
+        "y": 287,
+        "width": 361,
+        "height": 418
+      },
+      "targetAnchor": {
+        "name": "ear_root_R",
+        "x": 684,
+        "y": 225,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-03/cutouts/ear_pair__folded_tip__linework.png",
+        "sha256": "55a7c668162af3822b2545f16c964085bcc42a8672b767526104b91e3d03e248",
+        "split": "pair",
+        "index": 1
+      }
+    },
+    {
+      "id": "ear_R__pointed_medium__fur_base",
+      "file": "ear_R__pointed_medium__fur_base.png",
+      "sha256": "c7b1cd15f15f7d6d75464b368e80317acf05643078ac64e1b2b1b6440191087f",
+      "bytes": 178673,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "ear_R",
+      "variant": "pointed_medium",
+      "layer": "fur_base",
+      "contentBBox": {
+        "x": 603,
+        "y": 263,
+        "width": 323,
+        "height": 414
+      },
+      "targetAnchor": {
+        "name": "ear_root_R",
+        "x": 684,
+        "y": 225,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-03/cutouts/ear_pair__pointed_medium__fur_base.png",
+        "sha256": "d0424c756686ec817ef0731dc3ca4cf75fe2411642b0820d680be610888693db",
+        "split": "pair",
+        "index": 1
+      }
+    },
+    {
+      "id": "ear_R__pointed_medium__linework",
+      "file": "ear_R__pointed_medium__linework.png",
+      "sha256": "9ea2390a51dbe21997720b7ff8bd4d3d351cba2591f46afd77b9639a34a8ee68",
+      "bytes": 129177,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "ear_R",
+      "variant": "pointed_medium",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 603,
+        "y": 262,
+        "width": 324,
+        "height": 416
+      },
+      "targetAnchor": {
+        "name": "ear_root_R",
+        "x": 684,
+        "y": 225,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-03/cutouts/ear_pair__pointed_medium__linework.png",
+        "sha256": "53ae9d62a814ae7db52bc24c305f4d6c1615d47e915232e8ee262f2925370b7a",
+        "split": "pair",
+        "index": 1
+      }
+    },
+    {
+      "id": "ear_R__tufted_large__fur_base",
+      "file": "ear_R__tufted_large__fur_base.png",
+      "sha256": "574230c1edd5ae592f34a96ea0f428c49391b9ac734489ed3b715bdea919834a",
+      "bytes": 443080,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "ear_R",
+      "variant": "tufted_large",
+      "layer": "fur_base",
+      "contentBBox": {
+        "x": 541,
+        "y": 55,
+        "width": 432,
+        "height": 894
+      },
+      "targetAnchor": {
+        "name": "ear_root_R",
+        "x": 684,
+        "y": 225,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-03/cutouts/ear_pair__tufted_large__fur_base.png",
+        "sha256": "43194974dc0eb8e23e910af7cc109f5102cdb36ae3521c4a598ca6940d4b13ae",
+        "split": "pair",
+        "index": 1
+      }
+    },
+    {
+      "id": "ear_R__tufted_large__linework",
+      "file": "ear_R__tufted_large__linework.png",
+      "sha256": "073b4b935c0bde0a1c5f5eaae74c6a7c9d3b3e86e402020a9cc3a632d5b6e5aa",
+      "bytes": 298135,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "ear_R",
+      "variant": "tufted_large",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 540,
+        "y": 55,
+        "width": 432,
+        "height": 894
+      },
+      "targetAnchor": {
+        "name": "ear_root_R",
+        "x": 684,
+        "y": 225,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-03/cutouts/ear_pair__tufted_large__linework.png",
+        "sha256": "37dce5340bf6f7a2f2c49d6751d02ea8d57e9d4ad579c90fb01e127a736f4d82",
+        "split": "pair",
+        "index": 1
+      }
+    },
+    {
+      "id": "eye_socket_L__almond__linework",
+      "file": "eye_socket_L__almond__linework.png",
+      "sha256": "37ad15589022f147753dfb9b31b42cb5ed36ef92210d9dd3e4816e6a02a5aac1",
+      "bytes": 95576,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "eye_socket_L",
+      "variant": "almond",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 78,
+        "y": 392,
+        "width": 337,
+        "height": 241
+      },
+      "targetAnchor": {
+        "name": "eye_center_L",
+        "x": 418,
+        "y": 395,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-04/cutouts/eye_socket__almond__linework.png",
+        "sha256": "a4a9ec236afb75c6799f5a9e058d1fb49c1c53ef02dfdc22910d3e64609243c1",
+        "split": "pair",
+        "index": 0
+      }
+    },
+    {
+      "id": "eye_socket_L__droopy_cute__linework",
+      "file": "eye_socket_L__droopy_cute__linework.png",
+      "sha256": "a91c5768fa85a3658d384c67acc7860f428869e93ed17c89a6c7e85f665138f7",
+      "bytes": 109452,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "eye_socket_L",
+      "variant": "droopy_cute",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 80,
+        "y": 348,
+        "width": 348,
+        "height": 289
+      },
+      "targetAnchor": {
+        "name": "eye_center_L",
+        "x": 418,
+        "y": 395,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-04/cutouts/eye_socket__droopy_cute__linework.png",
+        "sha256": "0b1390481605cea6922c123c0baaa13e5b3b8ddc3ca26ef4b09f98e578a8f23b",
+        "split": "pair",
+        "index": 0
+      }
+    },
+    {
+      "id": "eye_socket_R__almond__linework",
+      "file": "eye_socket_R__almond__linework.png",
+      "sha256": "d9e3a8df64dc5d8ebb639ba475f272d1686b9082357090c68f526e4e8bd66cec",
+      "bytes": 95377,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "eye_socket_R",
+      "variant": "almond",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 609,
+        "y": 392,
+        "width": 338,
+        "height": 241
+      },
+      "targetAnchor": {
+        "name": "eye_center_R",
+        "x": 606,
+        "y": 395,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-04/cutouts/eye_socket__almond__linework.png",
+        "sha256": "a4a9ec236afb75c6799f5a9e058d1fb49c1c53ef02dfdc22910d3e64609243c1",
+        "split": "pair",
+        "index": 1
+      }
+    },
+    {
+      "id": "eye_socket_R__droopy_cute__linework",
+      "file": "eye_socket_R__droopy_cute__linework.png",
+      "sha256": "6fd308b59ae67bcbbb3b740505948616492688e366c07764aa4e120f281b14c1",
+      "bytes": 107267,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "eye_socket_R",
+      "variant": "droopy_cute",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 596,
+        "y": 348,
+        "width": 348,
+        "height": 288
+      },
+      "targetAnchor": {
+        "name": "eye_center_R",
+        "x": 606,
+        "y": 395,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-04/cutouts/eye_socket__droopy_cute__linework.png",
+        "sha256": "0b1390481605cea6922c123c0baaa13e5b3b8ddc3ca26ef4b09f98e578a8f23b",
+        "split": "pair",
+        "index": 1
+      }
+    },
+    {
+      "id": "eyelid_expr__sleepy_half__linework",
+      "file": "eyelid_expr__sleepy_half__linework.png",
+      "sha256": "6db02069109366454128ae88f0c4b1f00e3983ba2840c58d4d92f0479ac68a9c",
+      "bytes": 22757,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "eyelid_expr",
+      "variant": "sleepy_half",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 164,
+        "y": 498,
+        "width": 696,
+        "height": 30
+      },
+      "targetAnchor": {
+        "name": "eye_center_mid",
+        "x": 512,
+        "y": 395,
+        "basis": "section1_midpoint",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-05/cutouts/eyelid_expr__sleepy_half__linework.png",
+        "sha256": "6db02069109366454128ae88f0c4b1f00e3983ba2840c58d4d92f0479ac68a9c",
+        "split": "none"
+      }
+    },
+    {
+      "id": "head__chubby_round__fur_base",
+      "file": "head__chubby_round__fur_base.png",
+      "sha256": "d0677c4f7266d9b1de531ba45848195b02dc8b18f44813a634266c9d05a0650d",
+      "bytes": 681626,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "head",
+      "variant": "chubby_round",
+      "layer": "fur_base",
+      "contentBBox": {
+        "x": 67,
+        "y": 127,
+        "width": 890,
+        "height": 761
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-05/cutouts/head__chubby_round__fur_base.png",
+        "sha256": "d0677c4f7266d9b1de531ba45848195b02dc8b18f44813a634266c9d05a0650d",
+        "split": "none"
+      }
+    },
+    {
+      "id": "head__chubby_round__linework",
+      "file": "head__chubby_round__linework.png",
+      "sha256": "e5c019773cbbe1462ae3a89566f7961b536af19f678d56ef677f7d924c30ad77",
+      "bytes": 97335,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "head",
+      "variant": "chubby_round",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 70,
+        "y": 134,
+        "width": 883,
+        "height": 742
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-05/cutouts/head__chubby_round__linework.png",
+        "sha256": "e5c019773cbbe1462ae3a89566f7961b536af19f678d56ef677f7d924c30ad77",
+        "split": "none"
+      }
+    },
+    {
+      "id": "head__square_muzzle__fur_base",
+      "file": "head__square_muzzle__fur_base.png",
+      "sha256": "a533f1c48f2b3f195885ba526d9841d6c8ebd93c804e9c7fb65291b624749faf",
+      "bytes": 643995,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "head",
+      "variant": "square_muzzle",
+      "layer": "fur_base",
+      "contentBBox": {
+        "x": 51,
+        "y": 128,
+        "width": 922,
+        "height": 759
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-05/cutouts/head__square_muzzle__fur_base.png",
+        "sha256": "a533f1c48f2b3f195885ba526d9841d6c8ebd93c804e9c7fb65291b624749faf",
+        "split": "none"
+      }
+    },
+    {
+      "id": "head__square_muzzle__linework",
+      "file": "head__square_muzzle__linework.png",
+      "sha256": "33b862b838ac5619602953584a67920472209c7370d7bc65004df649d7cefdcc",
+      "bytes": 370275,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "head",
+      "variant": "square_muzzle",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 50,
+        "y": 125,
+        "width": 927,
+        "height": 758
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-05/cutouts/head__square_muzzle__linework.png",
+        "sha256": "33b862b838ac5619602953584a67920472209c7370d7bc65004df649d7cefdcc",
+        "split": "none"
+      }
+    },
+    {
+      "id": "head__standard_round__fur_base",
+      "file": "head__standard_round__fur_base.png",
+      "sha256": "c0c03080de2624805770d200fdc20855163d766cb9d36ecf3fbb15d9ab4b3193",
+      "bytes": 585857,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "head",
+      "variant": "standard_round",
+      "layer": "fur_base",
+      "contentBBox": {
+        "x": 67,
+        "y": 128,
+        "width": 890,
+        "height": 759
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-05/cutouts/head__standard_round__fur_base.png",
+        "sha256": "c0c03080de2624805770d200fdc20855163d766cb9d36ecf3fbb15d9ab4b3193",
+        "split": "none"
+      }
+    },
+    {
+      "id": "head__standard_round__linework",
+      "file": "head__standard_round__linework.png",
+      "sha256": "75662d5b6168e2dffad52fe96fc452998ebfa1c3eae57ddce6e5dbef393eaca3",
+      "bytes": 121252,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "head",
+      "variant": "standard_round",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 66,
+        "y": 128,
+        "width": 886,
+        "height": 755
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-05/cutouts/head__standard_round__linework.png",
+        "sha256": "75662d5b6168e2dffad52fe96fc452998ebfa1c3eae57ddce6e5dbef393eaca3",
+        "split": "none"
+      }
+    },
+    {
+      "id": "leg_L__short_legs__fur_base",
+      "file": "leg_L__short_legs__fur_base.png",
+      "sha256": "3828c2f69c1075581b4c1a3407fc156a0d5658e203ce88d21173c9c4472e929f",
+      "bytes": 207768,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "leg_L",
+      "variant": "short_legs",
+      "layer": "fur_base",
+      "contentBBox": {
+        "x": 96,
+        "y": 211,
+        "width": 303,
+        "height": 611
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1_parent_bone",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-05/cutouts/leg_pair__short_legs__fur_base.png",
+        "sha256": "fea7dbda4fd589c11097d48d8821d89b7b862badfdc175b398a1bf02795e2cdc",
+        "split": "pair",
+        "index": 0
+      }
+    },
+    {
+      "id": "leg_L__short_legs__linework",
+      "file": "leg_L__short_legs__linework.png",
+      "sha256": "36b9ab61bc1b8f10df824609b7c55a57af7ce76142aef99ec29d7a07d5c9b513",
+      "bytes": 65010,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "leg_L",
+      "variant": "short_legs",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 96,
+        "y": 211,
+        "width": 304,
+        "height": 611
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1_parent_bone",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-05/cutouts/leg_pair__short_legs__linework.png",
+        "sha256": "2426fdb7518d8fdd804fca8ce3f26b322a26c73893728f554aaaddeef3d1cd64",
+        "split": "pair",
+        "index": 0
+      }
+    },
+    {
+      "id": "leg_R__short_legs__fur_base",
+      "file": "leg_R__short_legs__fur_base.png",
+      "sha256": "69d9b496c67d0a10bdc51ff1e67afbf01aa0d8f62456987f8b94cd53bd10776e",
+      "bytes": 209399,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "leg_R",
+      "variant": "short_legs",
+      "layer": "fur_base",
+      "contentBBox": {
+        "x": 625,
+        "y": 212,
+        "width": 302,
+        "height": 610
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1_parent_bone",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-05/cutouts/leg_pair__short_legs__fur_base.png",
+        "sha256": "fea7dbda4fd589c11097d48d8821d89b7b862badfdc175b398a1bf02795e2cdc",
+        "split": "pair",
+        "index": 1
+      }
+    },
+    {
+      "id": "leg_R__short_legs__linework",
+      "file": "leg_R__short_legs__linework.png",
+      "sha256": "c2f6ebf43c92a8b59cebc7a69df740874803fdee3c89258199f1df87729af1e6",
+      "bytes": 65080,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "leg_R",
+      "variant": "short_legs",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 625,
+        "y": 211,
+        "width": 302,
+        "height": 611
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1_parent_bone",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-05/cutouts/leg_pair__short_legs__linework.png",
+        "sha256": "2426fdb7518d8fdd804fca8ce3f26b322a26c73893728f554aaaddeef3d1cd64",
+        "split": "pair",
+        "index": 1
+      }
+    },
+    {
+      "id": "mouth_expr__hiss_angry__linework",
+      "file": "mouth_expr__hiss_angry__linework.png",
+      "sha256": "97b11a95df45018a3e6485870e3d778a3ca649742d64b78755673b572bfddb0f",
+      "bytes": 84970,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "mouth_expr",
+      "variant": "hiss_angry",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 316,
+        "y": 411,
+        "width": 391,
+        "height": 201
+      },
+      "targetAnchor": {
+        "name": "nose_mouth_center",
+        "x": 512,
+        "y": 445,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-05/cutouts/mouth_expr__hiss_angry__linework.png",
+        "sha256": "97b11a95df45018a3e6485870e3d778a3ca649742d64b78755673b572bfddb0f",
+        "split": "none"
+      }
+    },
+    {
+      "id": "mouth_expr__yawn__linework",
+      "file": "mouth_expr__yawn__linework.png",
+      "sha256": "2cca9518cb1e626ccdf5e7478b20414b959ff12bee4e26a4475a04a5c98a7644",
+      "bytes": 350263,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "mouth_expr",
+      "variant": "yawn",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 266,
+        "y": 229,
+        "width": 491,
+        "height": 559
+      },
+      "targetAnchor": {
+        "name": "nose_mouth_center",
+        "x": 512,
+        "y": 445,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-05/cutouts/mouth_expr__yawn__linework.png",
+        "sha256": "2cca9518cb1e626ccdf5e7478b20414b959ff12bee4e26a4475a04a5c98a7644",
+        "split": "none"
+      }
+    },
+    {
+      "id": "tail__fluffy_plume__fur_base",
+      "file": "tail__fluffy_plume__fur_base.png",
+      "sha256": "545b4313c3de3970935aa98bfc006ab589e1d0c495cdf1503fcceeceb4a13904",
+      "bytes": 483970,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "tail",
+      "variant": "fluffy_plume",
+      "layer": "fur_base",
+      "contentBBox": {
+        "x": 124,
+        "y": 79,
+        "width": 794,
+        "height": 870
+      },
+      "targetAnchor": {
+        "name": "tail_root",
+        "x": 675,
+        "y": 765,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-04/cutouts/tail__fluffy_plume__fur_base.png",
+        "sha256": "545b4313c3de3970935aa98bfc006ab589e1d0c495cdf1503fcceeceb4a13904",
+        "split": "none"
+      }
+    },
+    {
+      "id": "tail__fluffy_plume__linework",
+      "file": "tail__fluffy_plume__linework.png",
+      "sha256": "49c119d0fd2f769a959bed274713a8619aab183e6b620af3497a0cd5b0f3252c",
+      "bytes": 321334,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "tail",
+      "variant": "fluffy_plume",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 123,
+        "y": 78,
+        "width": 795,
+        "height": 872
+      },
+      "targetAnchor": {
+        "name": "tail_root",
+        "x": 675,
+        "y": 765,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-04/cutouts/tail__fluffy_plume__linework.png",
+        "sha256": "49c119d0fd2f769a959bed274713a8619aab183e6b620af3497a0cd5b0f3252c",
+        "split": "none"
+      }
+    },
+    {
+      "id": "tail__kinked_kirin__fur_base",
+      "file": "tail__kinked_kirin__fur_base.png",
+      "sha256": "139354b8abe82e8f716857e966251a5f8a3063674e9e66d76267cd2659fbef41",
+      "bytes": 397940,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "tail",
+      "variant": "kinked_kirin",
+      "layer": "fur_base",
+      "contentBBox": {
+        "x": 266,
+        "y": 92,
+        "width": 520,
+        "height": 846
+      },
+      "targetAnchor": {
+        "name": "tail_root",
+        "x": 675,
+        "y": 765,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-04/cutouts/tail__kinked_kirin__fur_base.png",
+        "sha256": "139354b8abe82e8f716857e966251a5f8a3063674e9e66d76267cd2659fbef41",
+        "split": "none"
+      }
+    },
+    {
+      "id": "tail__kinked_kirin__linework",
+      "file": "tail__kinked_kirin__linework.png",
+      "sha256": "95e585be7dfeaab10fca03e03abd7f520e115acfb8357c5a33be4640d64dc43a",
+      "bytes": 165978,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "tail",
+      "variant": "kinked_kirin",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 266,
+        "y": 91,
+        "width": 520,
+        "height": 848
+      },
+      "targetAnchor": {
+        "name": "tail_root",
+        "x": 675,
+        "y": 765,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-04/cutouts/tail__kinked_kirin__linework.png",
+        "sha256": "95e585be7dfeaab10fca03e03abd7f520e115acfb8357c5a33be4640d64dc43a",
+        "split": "none"
+      }
+    },
+    {
+      "id": "tail__long_straight__fur_base",
+      "file": "tail__long_straight__fur_base.png",
+      "sha256": "a1b0f2e875ebaf1601f5c8f247211ab22f6895f99be422cc03ef8c2143b9745f",
+      "bytes": 306045,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "tail",
+      "variant": "long_straight",
+      "layer": "fur_base",
+      "contentBBox": {
+        "x": 118,
+        "y": 105,
+        "width": 787,
+        "height": 816
+      },
+      "targetAnchor": {
+        "name": "tail_root",
+        "x": 675,
+        "y": 765,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-04/cutouts/tail__long_straight__fur_base.png",
+        "sha256": "a1b0f2e875ebaf1601f5c8f247211ab22f6895f99be422cc03ef8c2143b9745f",
+        "split": "none"
+      }
+    },
+    {
+      "id": "tail__long_straight__linework",
+      "file": "tail__long_straight__linework.png",
+      "sha256": "68ca3628bc74ea4e698a81092b877319ce11f55b007598948954b7e2d1b9cd19",
+      "bytes": 170709,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "tail",
+      "variant": "long_straight",
+      "layer": "linework",
+      "contentBBox": {
+        "x": 117,
+        "y": 100,
+        "width": 788,
+        "height": 821
+      },
+      "targetAnchor": {
+        "name": "tail_root",
+        "x": 675,
+        "y": 765,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-04/cutouts/tail__long_straight__linework.png",
+        "sha256": "68ca3628bc74ea4e698a81092b877319ce11f55b007598948954b7e2d1b9cd19",
+        "split": "none"
+      }
+    }
+  ]
+}
