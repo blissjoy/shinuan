@@ -4,6 +4,8 @@
 - **決策日期：** 2026-11-26
 - **關聯規格：** `Master PRD v2.1.31`（§4.1、§4.2、§5.1、§5.2 `PetViewModel`、§10.1、§10.2）、`ADR-001`
 
+- **補註（依 PO 2026-12-04 裁決 S2，見 [`ADR-006`](ADR-006-phase-b-vertical-slice-delivery-strategy.md)）：** iOS 排在最後做（不是取消），Phase B 結案不必等 iOS；本 ADR 原決策本文不變。
+
 ---
 
 ## 1. 背景與核心約束

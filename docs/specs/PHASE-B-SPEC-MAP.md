@@ -9,9 +9,11 @@
 - **定案設計依據：**
   - [PHASE-B-2D-ART-PIPELINE-SPEC.md](PHASE-B-2D-ART-PIPELINE-SPEC.md)（2D 粉彩 12 零件拆圖 ＋ 3 層動態著色 ＋ 渲染雙鐵律）
   - [PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md](PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md)（手機 9:19.5 UI/UX ＋ Android 桌面 App 方塊跳台系統）
-  - [ADR-001 動畫引擎 Rive](../decisions/ADR-001-animation-engine-rive.md) ｜ [ADR-002 雙平台原生橋接](../decisions/ADR-002-mobile-native-bridge-architecture.md)
+  - [ADR-001 動畫引擎 Rive](../decisions/ADR-001-animation-engine-rive.md) ｜ [ADR-002 雙平台原生橋接](../decisions/ADR-002-mobile-native-bridge-architecture.md) ｜ [ADR-006 Phase B 垂直切片交付策略](../decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md)
 - **前置門檻：** 原則上待 **Phase A（`SHINUAN-S0-01` ～ `SHINUAN-S4-03`）封版**、且 `PetViewModel` 與 `packages/game-core` 通過 `TC-01`～`TC-10`／`TC-MH-01`～`TC-MH-12` 後正式開工；惟 **B1 美術產圖與 3 層著色離線試跑** 不依賴手機原生環境，可先行推進。
 - **追蹤原則：** 全 Phase B 共 **4 大工項 × 6 張精簡施工小單（`SHINUAN-B1-01` ～ `SHINUAN-B4-01`）**，比照 Phase A 落實拾戰 `P-08 v0.3`、`GOV-003 v0.1`、`MOS v0.3`（1 單 = 1 Issue + 1 Branch + 1 PR + 獨立 Code Review → 獨立 QA + PO R3-A 合併）。
+
+- **PO 裁決同步註記：** 依 PO 2026-12-04 裁決（`SHINUAN-STRATEGY-01` S1／S2，見 [ADR-006](../decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md)），PRD 待下次改版同步。S2：iOS 排在最後做（不是取消），Phase B 結案不必等 iOS；因此 `SHINUAN-B3-02` 標「排最後」、`SHINUAN-B4-01` 標「已由垂直切片部分取代」，下列依賴圖與封版條件已同步。
 
 ---
 
@@ -32,11 +34,12 @@
 ## 一、4 大工項 × 6 張小單大綱總覽
 
 ```text
+（依 PO 2026-12-04 裁決，PRD 待下次改版同步：B3-02 排最後、不阻擋 B4-01／Phase B 結案）
 SHINUAN-B1-01（12 零件＋5 遮罩透明資產與後製腳本）
    └──▶ SHINUAN-B1-02（3 層動態預合成器＋7 圖層換裝相容驗證）
            └──▶ SHINUAN-B2-01（Rive 共用骨架 .riv ＋ 6 支 P0-B 動作 ＋ 渲染雙鐵律）
-                   ├──▶ SHINUAN-B3-01（RN 宿主 ＋ Android Kotlin 懸浮窗與 Virtual Perch Grid 跳台 PoC）──┐
-                   └──▶ SHINUAN-B3-02（iOS SwiftUI WidgetKit ＋ App Groups 快照／App Intents Dry-Run Mock 佇列與三端一致性）──┴──▶（AND 匯聚）SHINUAN-B4-01（9:19.5 四大頁面固定 Mock 靜態 UI Prototype ＋ Phase B 結案報告）
+                   ├──▶ SHINUAN-B3-01（RN 宿主 ＋ Android Kotlin 懸浮窗與 Virtual Perch Grid 跳台 PoC）──▶ SHINUAN-B4-01（9:19.5 四大頁面固定 Mock 靜態 UI Prototype ＋ Phase B 結案報告；已由垂直切片部分取代）
+                   └──▶ SHINUAN-B3-02（iOS SwiftUI WidgetKit ＋ App Groups 快照／App Intents Dry-Run Mock 佇列與三端一致性；排最後，不再是 B4-01 前置）
 ```
 
 <a id="b1"></a>
@@ -102,7 +105,7 @@ SHINUAN-B1-01（12 零件＋5 遮罩透明資產與後製腳本）
       - 懸浮窗外圍透明區正常穿透點開底層 App；全時維持 `FLAG_NOT_FOCUSABLE`。
       - Android 懸浮窗消費之 `PetViewModel`（含 `behavior.iconIds`）與 RN 主畫面 100% 一致，UI／Kotlin 層零自算需求衰退或健康公式；高空掉落測試僅走 Mock／記憶體內回呼，零真實 `GameEngine.dispatch` 與零存檔寫入。
     - **PO 看得到的成果：** 實機／模擬器 Android 桌面上粉彩貓咪會在 App 方塊與 Dock 間拋物線跳躍停靠、可摸頭追指、可拎起掉落且不擋滑手機。
-  - **`SHINUAN-B3-02`（前置：`SHINUAN-B2-01` ＋ Phase A `PetViewModel` 契約）— iOS SwiftUI `WidgetKit` ＋ `App Groups` 快照、`App Intents` Dry-Run Mock 佇列與三端一致性驗證**
+  - **`SHINUAN-B3-02`（排最後；依 PO 2026-12-04 裁決（`SHINUAN-STRATEGY-01` S1／S2，見 [ADR-006](../decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md)），PRD 待下次改版同步。前置：`SHINUAN-B2-01` ＋ Phase A `PetViewModel` 契約）— iOS SwiftUI `WidgetKit` ＋ `App Groups` 快照、`App Intents` Dry-Run Mock 佇列與三端一致性驗證**
     - **技術設計書：** [PHASE-B-NATIVE-BRIDGE-UI-CONTRACT.md](PHASE-B-NATIVE-BRIDGE-UI-CONTRACT.md#sec-2)（`widget-snapshot.json` Schema、`App Intents` Dry-Run Mock 佇列契約、4 組三端一致性夾具與 `TC-B3-03`～`TC-B3-04`）
     - **核心交付：**
       1. 啟用 `App Groups`（`group.com.shizhan.shinuan`），由主 App 遵循「先寫版本化預合成靜態貓咪 PNG → 再原子發布 `widget-snapshot.json`」並呼叫 `WidgetCenter.shared.reloadAllTimelines()`。
@@ -122,7 +125,7 @@ SHINUAN-B1-01（12 零件＋5 遮罩透明資產與後製腳本）
 - **設計依據：** [PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md](PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md) §1～§2、§5.1；[Master PRD v2.1.31](../PRD/AI_虛擬桌寵專案規格與需求書%20%28Master%20PRD%29.md) §7 Phase B、§8.D
 - **核心目的：** 驗證手機 9:19.5 四大核心頁面的視覺版面、動線、非文字陪伴體驗與雙平台開通教學，並正式彙整 Phase B 驗收報告。
 - **包含小單：**
-  - **`SHINUAN-B4-01`（前置：`SHINUAN-B3-01`、`SHINUAN-B3-02`）— 四大核心頁面固定 Mock 靜態 UI Prototype 與 Phase B 結案報告**
+  - **`SHINUAN-B4-01`（前置：`SHINUAN-B3-01`；已由垂直切片部分取代，依 PO 2026-12-04 裁決（`SHINUAN-STRATEGY-01` S1／S2，見 [ADR-006](../decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md)），PRD 待下次改版同步。不再以 `SHINUAN-B3-02` 為前置，依 S2）— 四大核心頁面固定 Mock 靜態 UI Prototype 與 Phase B 結案報告**
     - **技術設計書：** [PHASE-B-NATIVE-BRIDGE-UI-CONTRACT.md](PHASE-B-NATIVE-BRIDGE-UI-CONTRACT.md#sec-3)（9:19.5 固定 Mock 禁寫契約與 `TC-B4-01`～`TC-B4-02`）
     - **核心交付：**
       1. 基準視口 `390×844 pt`（相容安全區 Safe Area）實作四頁靜態 UI Prototype（全部採固定 Mock Data）：
@@ -160,9 +163,9 @@ SHINUAN-B1-01（12 零件＋5 遮罩透明資產與後製腳本）
 
 須同時滿足以下全部條件，並經獨立 Code Review `APPROVED`、同一最終 Head SHA 獨立 QA 實測 `PASS` 與 PO 核准，始得宣告 Phase B 封版並啟動 Phase C：
 
-- [ ] `SHINUAN-B1-01` ～ `SHINUAN-B4-01` 全部 6 張小單對應之 PR 均已合併進 `master`。
+- [ ] `SHINUAN-B1-01` ～ `SHINUAN-B4-01` 之小單對應 PR 均已合併進 `master`；其中 `SHINUAN-B3-02`（iOS）排最後、不列為封版必要條件，`SHINUAN-B4-01` 已由垂直切片（#121～#125）部分取代（依 PO 2026-12-04 裁決（`SHINUAN-STRATEGY-01` S1／S2，見 [ADR-006](../decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md)），PRD 待下次改版同步）。
 - [ ] 單隻測試貓 12 零件透明資產 ＋ 5 組遮罩 ＋ `< 20 ms` 3 層預合成器 ＋ Rive 6 支 P0-B 動作＋8 尾巴軌，**100% 通過渲染雙鐵律 A／B**。
-- [ ] React Native、Android Kotlin 透明懸浮窗（含零無障礙權限 Virtual Perch Grid 跳台）與 iOS SwiftUI Widget 三端唯讀消費同一份 `PetViewModel` 驗證一致。
+- [ ] React Native、Android Kotlin 透明懸浮窗（含零無障礙權限 Virtual Perch Grid 跳台）唯讀消費同一份 `PetViewModel` 驗證一致；iOS SwiftUI Widget 排最後、不列為封版必要條件（依 PO 2026-12-04 裁決（`SHINUAN-STRATEGY-01` S1／S2，見 [ADR-006](../decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md)），PRD 待下次改版同步）。
 - [ ] 四大核心頁面固定 Mock 靜態 UI Prototype 通過動線與邊界檢查（零偷渡真實領養／經濟／SQLite）。
 - [ ] `node scripts/check-shinuan-integrity.mjs` 與既有 Phase A 全自動化測試套件（`TC-01`～`TC-10`、`TC-MH-01`～`TC-MH-12`）維持 100% 全綠無回歸。
 - [ ] 交付並核准 `docs/acceptance/PHASE-B-CLOSEOUT-REPORT.md`。
