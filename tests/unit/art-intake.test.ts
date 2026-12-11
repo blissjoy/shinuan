@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { createImage, splitMidline } from '../../scripts/art-pipeline/algorithms.mjs';
+import { splitMidline } from '../../scripts/art-pipeline/algorithms.mjs';
 import { OUTPUT_NAME_PATTERN } from '../../scripts/art-pipeline/catalog.mjs';
 import { encodePng, sha256 } from '../../scripts/art-pipeline/image-io.mjs';
 import {
@@ -35,6 +35,11 @@ function makeTemp(): string {
   const d = mkdtempSync(join(tmpdir(), 'shinuan-intake-'));
   tempDirs.push(d);
   return d;
+}
+
+/** 建立全透明空白 RGBA 影像。 */
+function createImage(width: number, height: number): Img {
+  return { width, height, data: new Uint8Array(width * height * 4) };
 }
 
 function setPx(img: Img, x: number, y: number, rgba: [number, number, number, number]): void {
@@ -234,6 +239,18 @@ describe('planIntake 單件', () => {
     expect(Buffer.compare(first.bytes, bytes)).toBe(0);
     expect(first.record.sha256).toBe(sha256(bytes));
   });
+
+  it('全透明單件列為阻擋錯誤並含檔名', () => {
+    const root = makeTemp();
+    const entry = SOURCE_CATALOG.find((s) => s.split === 'none')!;
+    const abs = join(root, ...entry.path.split('/'));
+    mkdirSync(join(abs, '..'), { recursive: true });
+    writeFileSync(abs, encodePng(createImage(1024, 1024)));
+    const plan = planIntake(root, { catalog: [entry] });
+    expect(plan.outputs).toHaveLength(0);
+    expect(plan.errors.length).toBeGreaterThan(0);
+    expect(plan.errors.some((e) => e.includes(`${entry.name}.png`) && e.includes('全透明'))).toBe(true);
+  });
 });
 
 describe('CLI main(argv)', () => {
@@ -258,6 +275,17 @@ describe('CLI main(argv)', () => {
     expect(main(['build', '--source', makeTemp(), '--out', outDir], io)).not.toBe(0);
     expect(readdirSync(outDir)).toEqual(['keep.txt']);
     expect(readFileSync(join(outDir, 'keep.txt'), 'utf8')).toBe('keep');
+  });
+
+  it('輸出路徑是既有檔案時 build 與 verify 皆回傳非零', () => {
+    const outFile = join(makeTemp(), 'out.txt');
+    writeFileSync(outFile, 'file');
+    for (const cmd of ['build', 'verify']) {
+      const { io, err } = silentIo();
+      expect(main([cmd, '--source', makeTemp(), '--out', outFile], io)).not.toBe(0);
+      expect(err.join('\n')).toContain('不是目錄');
+    }
+    expect(readFileSync(outFile, 'utf8')).toBe('file');
   });
 
   it('來源缺檔時回傳非零、列出缺少的檔名，且輸出目錄未寫出任何檔案', () => {

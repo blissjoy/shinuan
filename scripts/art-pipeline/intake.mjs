@@ -8,7 +8,7 @@
 // OUTPUT_NAME_PATTERN 與 image-io.mjs；不做任何去背、縮放、平移或對齊（D3-P3）。
 // 檢查邏輯皆為純函式，回傳錯誤字串陣列（空陣列＝通過），不呼叫 process.exit；結束碼由 main 回傳。
 
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { contentBBox, splitMidline } from './algorithms.mjs';
@@ -368,6 +368,10 @@ export function planIntake(sourceRoot, options = {}) {
     sourceHashes.set(entry.path, hash);
 
     if (entry.split === 'none') {
+      if (contentBBox(img) === null) {
+        errors.push(`${label}: 單件影像全透明（contentBBox 為 null）`);
+        continue;
+      }
       outputs.push(makeOutput(entry.outputs[0], bytes, img, entry, hash, null));
       continue;
     }
@@ -537,6 +541,10 @@ export function main(argv, io = {}) {
   const outDir = resolve(parsed.out ?? io.defaultOutDir ?? DEFAULT_OUT_DIR);
   const sourceRoot = resolve(parsed.source);
 
+  if (existsSync(outDir) && !statSync(outDir).isDirectory()) {
+    error(`錯誤：輸出路徑已存在但不是目錄：${outDir}`);
+    return 1;
+  }
   if (parsed.command === 'build' && existsSync(outDir) && readdirSync(outDir).length > 0) {
     error(`錯誤：輸出目錄已存在且非空，拒絕覆寫：${outDir}`);
     return 1;
@@ -567,9 +575,29 @@ export function main(argv, io = {}) {
     for (const e of stability) error(`  - ${e}`);
     return 1;
   }
-  mkdirSync(outDir, { recursive: true });
-  for (const o of plan.outputs) writeFileSync(join(outDir, o.file), o.bytes);
-  writeFileSync(join(outDir, MANIFEST_FILE), manifestText);
+  /** @type {string[]} */
+  const written = [];
+  try {
+    mkdirSync(outDir, { recursive: true });
+    for (const o of plan.outputs) {
+      const p = join(outDir, o.file);
+      written.push(p);
+      writeFileSync(p, o.bytes);
+    }
+    const mp = join(outDir, MANIFEST_FILE);
+    written.push(mp);
+    writeFileSync(mp, manifestText);
+  } catch (e) {
+    for (const p of written) {
+      try {
+        rmSync(p, { force: true });
+      } catch {
+        // 清理盡力而為
+      }
+    }
+    error(`寫出失敗，已刪除本次已寫出的檔案：${/** @type {Error} */ (e).message}`);
+    return 1;
+  }
   log(`build 完成：${plan.outputs.length} 張輸出與 ${MANIFEST_FILE} 已寫入 ${outDir}`);
   return 0;
 }
