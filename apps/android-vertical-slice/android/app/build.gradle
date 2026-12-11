@@ -6,10 +6,16 @@ apply plugin: "com.facebook.react"
  * Issue #192: pnpm 不會把 react-native 的間接依賴 hermes-compiler 連結到 App 的 node_modules，
  * React Native Gradle 外掛預設路徑（<root>/node_modules/hermes-compiler/...）因此找不到 hermesc。
  * 建置時以 node 從 react-native 的位置解析其依賴的 hermes-compiler，確保版本與 Hermes runtime 一致。
- * 以 Provider 惰性求值：只有真正需要 hermesc 的任務（release／measure 的 JS 打包）才會解析。
+ * 以 Provider 惰性求值：只有在 JS 打包任務（release／measure）計算輸入或執行時才會解析，
+ * debug、clean、sync 不會解析；同一次建置只解析一次（結果記憶於 hermescResolved）。
  */
+def hermescResolved = null
 def resolveHermescPath = {
-    def appDir = file("../..")
+    if (hermescResolved != null) {
+        return hermescResolved
+    }
+    // 與外掛執行 hermesc 的工作目錄（react.root）一致
+    def appDir = project.extensions.getByName("react").root.get().asFile
     def osName = System.getProperty("os.name").toLowerCase()
     def osArch = System.getProperty("os.arch").toLowerCase()
     def relBin
@@ -30,17 +36,34 @@ def resolveHermescPath = {
         "const h=require.resolve('hermes-compiler/package.json',{paths:[p.dirname(rn)]});" +
         "process.stdout.write(p.dirname(h));"
     def output
+    def errOutput
     def exitCode
+    def timedOut = false
     try {
         def proc = new ProcessBuilder("node", "-e", script, appDir.absolutePath)
-            .directory(appDir).redirectErrorStream(true).start()
-        output = proc.inputStream.getText("UTF-8").trim()
-        exitCode = proc.waitFor()
+            .directory(appDir).start()
+        def outBuf = new StringBuffer()
+        def errBuf = new StringBuffer()
+        // stdout、stderr 各由一條執行緒讀完，避免緩衝區塞滿造成 node 卡住
+        def outThread = proc.consumeProcessOutputStream(outBuf)
+        def errThread = proc.consumeProcessErrorStream(errBuf)
+        if (!proc.waitFor(60, java.util.concurrent.TimeUnit.SECONDS)) {
+            timedOut = true
+            proc.destroyForcibly()
+        }
+        outThread.join(5000)
+        errThread.join(5000)
+        output = outBuf.toString().trim()
+        errOutput = errBuf.toString().trim()
+        exitCode = timedOut ? -1 : proc.exitValue()
     } catch (Exception e) {
         throw new GradleException("無法執行 node 解析 hermes-compiler（步驟：從 ${appDir} 解析 react-native/package.json，再從其所在目錄解析 hermes-compiler/package.json）：${e.message}。請確認 node 在 PATH 並先執行 corepack pnpm install --frozen-lockfile。", e)
     }
+    if (timedOut) {
+        throw new GradleException("node 解析 hermes-compiler 逾時（超過 60 秒，已強制終止；步驟：從 ${appDir} 解析 react-native/package.json，再從其所在目錄解析 hermes-compiler/package.json；stderr：${errOutput}）。請確認 node 可正常執行。")
+    }
     if (exitCode != 0 || output.isEmpty()) {
-        throw new GradleException("解析 hermes-compiler 失敗（步驟：從 ${appDir} 解析 react-native/package.json，再從其所在目錄解析 hermes-compiler/package.json；node 結束碼 ${exitCode}，輸出：${output}）。請先執行 corepack pnpm install --frozen-lockfile。")
+        throw new GradleException("解析 hermes-compiler 失敗（步驟：從 ${appDir} 解析 react-native/package.json，再從其所在目錄解析 hermes-compiler/package.json；node 結束碼 ${exitCode}，stdout：${output}，stderr：${errOutput}）。請先執行 corepack pnpm install --frozen-lockfile。")
     }
     def hermesc = new File(output, relBin)
     if (!hermesc.isFile()) {
@@ -57,6 +80,7 @@ def resolveHermescPath = {
         }
     }
     logger.lifecycle("hermesc resolved: ${hermesc.absolutePath} (passed to plugin: ${result})")
+    hermescResolved = result
     return result
 }
 
