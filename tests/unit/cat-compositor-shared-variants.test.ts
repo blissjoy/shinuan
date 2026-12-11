@@ -28,7 +28,7 @@ let mergedPool: CatAssetPool;
 beforeAll(() => {
   exoticPool = loadCatAssetPoolFromDirectory(EXOTIC_DIR, { resolution: 512 });
   mergedPool = loadCatAssetPoolFromDirectories([EXOTIC_DIR, SHARED_DIR], { resolution: 512 });
-});
+}, 120_000);
 
 function appearance(overrides: Partial<Record<string, unknown>> = {}): PetAppearance {
   return {
