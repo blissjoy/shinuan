@@ -46,7 +46,8 @@
 | --- | --- |
 | 選定動畫引擎（已拍板 **Rive**，見 `ADR-001` 與 PRD v2.1.31 §7） | ✅ |
 | 單隻測試貓＋最少必要動畫（`idle`、`walk`、`sit`、`sleep`、`eat`、`pet`），驗證 7 大圖層換裝相容性（`B1-01` `#86`/`#88`、`B1-01b` `#94`/`#98`、`B1-01c` `#107`/`#108`、`B1-02` `#91`/`#92`、`B2-01a` `#100`/`#101`、`B2-01b` `#104`/`#106`、`B2-01c` `#105`/`#115`） | ✅ |
-| React Native、Android Kotlin 懸浮窗（含桌面 App 方塊跳台 PoC）、iOS SwiftUI Widget 讀取同一份 `PetViewModel` 的一致性驗證（`B3-01a` `#117` ✅ 已於 2026-12-04 關閉；iOS 排最後，依 `ADR-006` S2） | 🟡 |
+| `B3-01a` `#117`：React Native 宿主骨架與唯讀 `PetViewModel` 接入（`SHINUAN-B3-01` 的 RN 宿主部分；已於 2026-12-04 關閉） | ✅ |
+| 其餘 B3 驗證尚未完成：Android Kotlin 懸浮窗本體與桌面 App 方塊跳台 PoC、iOS SwiftUI Widget 讀取同一份 `PetViewModel` 的一致性驗證（iOS 排最後，依 `ADR-006` S2） | 🟡 |
 | 領養頁與商店／商品成分頁靜態 UI Prototype（固定 Mock Data，不含真實領養鎖定、購買與經濟結算；`B4-01` 已由垂直切片部分取代，見 `ADR-006`） | ⬜ |
 | Phase B 垂直切片（`#121`～`#125`、`#127`，依 `ADR-006`）：瀏覽器預覽 ＋ Android S21 實機「選父母 → 生小貓」第一版 | ✅ |
 
