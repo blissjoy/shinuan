@@ -39,7 +39,7 @@ const NAV_TREE = [
       { id: 'docs/specs/PHASE-A-SPEC-MAP.md', label: 'Phase A 規格拆解地圖', badge: '地圖' },
       { id: 'docs/acceptance/PHASE-A-CLOSEOUT-REPORT.md', label: 'Phase A 結案報告', badge: 'VERIFIED' },
       { id: 'ROADMAP.md', label: 'Phase A～E 進度看板', badge: '進度' },
-      { id: 'docs/PRD/AI_虛擬桌寵專案規格與需求書 (Master PRD).md', label: 'Master PRD v2.1.31', badge: '唯一正式' },
+      { id: 'docs/PRD/AI_虛擬桌寵專案規格與需求書 (Master PRD).md', label: 'Master PRD v2.1.32', badge: '唯一正式' },
     ],
   },
   {

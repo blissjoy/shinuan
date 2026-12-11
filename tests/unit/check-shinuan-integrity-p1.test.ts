@@ -208,7 +208,7 @@ describe('runIntegrityCheck：整合探針夾具（game-core 含繞過寫法 →
       JSON.stringify({ dependencies: { '@shinuan/contracts': 'workspace:*' } }),
     );
     writeFileSync(join(root, 'packages', 'game-core', 'probe.ts'), probeSource);
-    writeFileSync(join(root, PRD_RELATIVE_PATH), '# SHINUAN Master PRD v2.1.31\n');
+    writeFileSync(join(root, PRD_RELATIVE_PATH), '# SHINUAN Master PRD v2.1.32\n');
     return root;
   }
 
