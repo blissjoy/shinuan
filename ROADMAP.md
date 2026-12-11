@@ -40,7 +40,7 @@
 - **架構決策紀錄（ADR，PO 已拍板）：**
   - [`ADR-001`](docs/decisions/ADR-001-animation-engine-rive.md)：正式選定 **Rive** ＋ 一次性 3 層 PNG 預合成注入管線（已同步至 Master PRD v2.1.31 §7）
   - [`ADR-002`](docs/decisions/ADR-002-mobile-native-bridge-architecture.md)：React Native ＋ Android Kotlin `WindowManager` 懸浮窗（含 Virtual Perch Grid）＋ iOS `WidgetKit` + `App Groups` 冪等佇列橋接架構（iOS 排最後，依 `ADR-006`／S2）
-  - [`ADR-006`](docs/decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md)：Phase B 交付策略——先做垂直切片（PROPOSED，PO R3-A 合併即生效）
+  - [`ADR-006`](docs/decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md)：Phase B 交付策略——先做垂直切片（已生效，PR #196 合併並已同步至 Master PRD v2.1.32）
 
 | 項目 | 狀態 |
 | --- | --- |
