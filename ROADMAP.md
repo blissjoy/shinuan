@@ -39,14 +39,17 @@
 - **Phase B 實作技術契約（已定案合併）：** [`PHASE-B-RIVE-COMPOSITOR-CONTRACT.md`](docs/specs/PHASE-B-RIVE-COMPOSITOR-CONTRACT.md)（Issue `#47` / PR `#48` ✅）｜ [`PHASE-B-NATIVE-BRIDGE-UI-CONTRACT.md`](docs/specs/PHASE-B-NATIVE-BRIDGE-UI-CONTRACT.md)（Issue `#51` / PR `#52` ✅）
 - **架構決策紀錄（ADR，PO 已拍板）：**
   - [`ADR-001`](docs/decisions/ADR-001-animation-engine-rive.md)：正式選定 **Rive** ＋ 一次性 3 層 PNG 預合成注入管線（已同步至 Master PRD v2.1.31 §7）
-  - [`ADR-002`](docs/decisions/ADR-002-mobile-native-bridge-architecture.md)：React Native ＋ Android Kotlin `WindowManager` 懸浮窗（含 Virtual Perch Grid）＋ iOS `WidgetKit` + `App Groups` 冪等佇列橋接架構
+  - [`ADR-002`](docs/decisions/ADR-002-mobile-native-bridge-architecture.md)：React Native ＋ Android Kotlin `WindowManager` 懸浮窗（含 Virtual Perch Grid）＋ iOS `WidgetKit` + `App Groups` 冪等佇列橋接架構（iOS 排最後，依 `ADR-006`／S2）
+  - [`ADR-006`](docs/decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md)：Phase B 交付策略——先做垂直切片（PROPOSED，PO R3-A 合併即生效）
 
 | 項目 | 狀態 |
 | --- | --- |
 | 選定動畫引擎（已拍板 **Rive**，見 `ADR-001` 與 PRD v2.1.31 §7） | ✅ |
 | 單隻測試貓＋最少必要動畫（`idle`、`walk`、`sit`、`sleep`、`eat`、`pet`），驗證 7 大圖層換裝相容性（`B1-01` `#86`/`#88`、`B1-01b` `#94`/`#98`、`B1-01c` `#107`/`#108`、`B1-02` `#91`/`#92`、`B2-01a` `#100`/`#101`、`B2-01b` `#104`/`#106`、`B2-01c` `#105`/`#115`） | ✅ |
-| React Native、Android Kotlin 懸浮窗（含桌面 App 方塊跳台 PoC）、iOS SwiftUI Widget 讀取同一份 `PetViewModel` 的一致性驗證（`B3-01a` 進行中） | 🟡 |
-| 領養頁與商店／商品成分頁靜態 UI Prototype（固定 Mock Data，不含真實領養鎖定、購買與經濟結算） | ⬜ |
+| `B3-01a` `#117`：`@shinuan/mobile-overlay-core` 桌面跳台 Schema Fail-Closed、物理防呆與 Headless JS Mock 契約（純 TS 邏輯與契約層，`TC-B3-02`；已於 2026-12-04 關閉） | ✅ |
+| 其餘 B3 項目尚未完成：React Native 宿主骨架與唯讀 `PetViewModel` 接入、Android Kotlin 懸浮窗本體（含桌面 App 方塊跳台 PoC）、iOS SwiftUI Widget 讀取同一份 `PetViewModel` 的一致性驗證（iOS 排最後，依 `ADR-006` S2） | ⬜ |
+| 領養頁與商店／商品成分頁靜態 UI Prototype（固定 Mock Data，不含真實領養鎖定、購買與經濟結算；`B4-01` 已由垂直切片部分取代，見 `ADR-006`） | ⬜ |
+| Phase B 垂直切片（`#121`～`#125`、`#127`，依 `ADR-006`）：瀏覽器預覽 ＋ Android S21 實機「選父母 → 生小貓」第一版 | ✅ |
 
 ## Phase C：Pet MVP（雙平台單貓陪伴上線）
 
