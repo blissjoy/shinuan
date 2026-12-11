@@ -1,0 +1,156 @@
+// SHINUAN-ART-INTAKE-01（#179）PR-1｜A 組場景素材（房間背景、狀態圖示、互動小物）入庫清冊驗證。
+// 只驗 Repo 內一致（manifest 為基準）；不讀取 Dropbox 路徑。
+
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, posix } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { ICON_IDS } from '../../packages/contracts/src/index';
+import { readPngHeader, sha256 } from '../../scripts/art-pipeline/image-io.mjs';
+
+const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url));
+const SCENE_DIR = join(REPO_ROOT, 'assets', 'scene');
+const MANIFEST_PATH = join(SCENE_DIR, 'manifest.json');
+
+interface ManifestAsset {
+  path: string;
+  category: 'background' | 'status_icon' | 'prop';
+  sha256: string;
+  bytes: number;
+  width: number;
+  height: number;
+  bitDepth: number;
+  colorType: number;
+  hasTrns: boolean;
+  hasAlpha: boolean;
+  source: { path: string; sha256: string };
+}
+
+const manifestText = readFileSync(MANIFEST_PATH, 'utf8');
+const manifest = JSON.parse(manifestText) as { schemaVersion: number; assets: ManifestAsset[] };
+
+const EXPECTED_FILES: Record<string, string[]> = {
+  backgrounds: ['room_bg__cozy_night.png', 'room_bg__warm_day.png'],
+  'status-icons': [
+    'icon_angry.png',
+    'icon_ball.png',
+    'icon_fish.png',
+    'icon_heart.png',
+    'icon_hospital.png',
+    'icon_sleep_zzz.png',
+    'icon_sweat.png',
+    'icon_water.png',
+  ],
+  props: ['prop_feather_wand.png', 'prop_kibble_bowl.png', 'prop_water_bowl.png', 'prop_wet_can.png'],
+};
+
+const CATEGORY_DIR: Record<ManifestAsset['category'], string> = {
+  background: 'backgrounds',
+  status_icon: 'status-icons',
+  prop: 'props',
+};
+
+/** 掃 PNG chunk 判斷是否含 tRNS。 */
+function pngHasTrns(buf: Buffer): boolean {
+  let off = 8;
+  while (off + 8 <= buf.length) {
+    const len = buf.readUInt32BE(off);
+    if (buf.toString('ascii', off + 4, off + 8) === 'tRNS') return true;
+    off += 12 + len;
+  }
+  return false;
+}
+
+describe('assets/scene 檔案清冊（AC-1）', () => {
+  it('根目錄只有 manifest.json 與三個子目錄', () => {
+    const entries = readdirSync(SCENE_DIR, { withFileTypes: true });
+    const files = entries.filter((e) => e.isFile()).map((e) => e.name);
+    const dirs = entries.filter((e) => e.isDirectory()).map((e) => e.name).sort();
+    expect(files).toEqual(['manifest.json']);
+    expect(dirs).toEqual(['backgrounds', 'props', 'status-icons']);
+  });
+
+  it.each(Object.entries(EXPECTED_FILES))('%s 只含預期的 PNG（無其他檔案、子目錄或隱藏檔）', (dir, expected) => {
+    const entries = readdirSync(join(SCENE_DIR, dir), { withFileTypes: true });
+    expect(entries.every((e) => e.isFile())).toBe(true);
+    expect(entries.map((e) => e.name).sort()).toEqual([...expected].sort());
+  });
+
+  it('manifest 的 path 集合等於實際檔案集合（共 14 張）', () => {
+    const actual: string[] = [];
+    for (const [dir, names] of Object.entries(EXPECTED_FILES)) {
+      for (const n of names) actual.push(`assets/scene/${dir}/${n}`);
+    }
+    expect(manifest.assets.map((a) => a.path).sort()).toEqual(actual.sort());
+    expect(manifest.assets).toHaveLength(14);
+  });
+});
+
+describe('manifest 結構與格式（AC-3）', () => {
+  it('頂層 schemaVersion 為 1，assets 依 path 字典序排列', () => {
+    expect(manifest.schemaVersion).toBe(1);
+    expect(Object.keys(manifest).sort()).toEqual(['assets', 'schemaVersion']);
+    const paths = manifest.assets.map((a) => a.path);
+    const sorted = [...paths].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    expect(paths).toEqual(sorted);
+  });
+
+  it('格式：2 空白縮排、LF、結尾換行、無本機絕對路徑', () => {
+    expect(manifestText).not.toContain('\r');
+    expect(manifestText.endsWith('\n')).toBe(true);
+    expect(manifestText.endsWith('\n\n')).toBe(false);
+    expect(manifestText).toBe(JSON.stringify(manifest, null, 2) + '\n');
+    expect(manifestText).not.toMatch(/[A-Za-z]:\\/);
+    expect(manifestText).not.toMatch(/\\\\/);
+  });
+
+  it('每筆欄位完整且型別正確', () => {
+    const keys = ['bitDepth', 'bytes', 'category', 'colorType', 'hasAlpha', 'hasTrns', 'height', 'path', 'sha256', 'source', 'width'];
+    for (const a of manifest.assets) {
+      expect(Object.keys(a).sort()).toEqual(keys);
+      expect(Object.keys(a.source).sort()).toEqual(['path', 'sha256']);
+      expect(a.sha256).toMatch(/^[0-9a-f]{64}$/);
+      expect(a.source.sha256).toMatch(/^[0-9a-f]{64}$/);
+      expect(a.path).not.toContain('\\');
+      expect(a.source.path).not.toContain('\\');
+      expect(a.source.path).not.toMatch(/^[A-Za-z]:/);
+      expect(posix.dirname(a.path)).toBe(`assets/scene/${CATEGORY_DIR[a.category]}`);
+    }
+  });
+
+  it('位元組原樣入庫：source.sha256 等於 sha256', () => {
+    for (const a of manifest.assets) expect(a.source.sha256).toBe(a.sha256);
+  });
+});
+
+describe('逐檔驗證（AC-2、AC-5、AC-6）', () => {
+  it.each(manifest.assets.map((a) => [a.path, a] as const))('%s', (_p, a) => {
+    const buf = readFileSync(join(REPO_ROOT, a.path));
+    expect(sha256(buf)).toBe(a.sha256);
+    expect(buf.length).toBe(a.bytes);
+
+    const header = readPngHeader(buf);
+    expect(header).not.toBeNull();
+    expect(header).toEqual({ width: a.width, height: a.height, bitDepth: a.bitDepth, colorType: a.colorType });
+
+    const hasTrns = pngHasTrns(buf);
+    expect(hasTrns).toBe(a.hasTrns);
+    const hasAlpha = a.colorType === 4 || a.colorType === 6 || hasTrns;
+    expect(hasAlpha).toBe(a.hasAlpha);
+
+    if (a.category === 'status_icon' || a.category === 'prop') {
+      expect(a.hasAlpha).toBe(true);
+    }
+  });
+});
+
+describe('命名與契約（AC-4）', () => {
+  it('圖示檔名去掉 icon_ 前綴後等於 contracts 的 ICON_IDS', () => {
+    const ids = (EXPECTED_FILES['status-icons'] ?? []).map((n) => n.replace(/^icon_/, '').replace(/\.png$/, ''));
+    expect([...ids].sort()).toEqual([...ICON_IDS].sort());
+    const fromManifest = manifest.assets
+      .filter((a) => a.category === 'status_icon')
+      .map((a) => posix.basename(a.path).replace(/^icon_/, '').replace(/\.png$/, ''));
+    expect(fromManifest.sort()).toEqual([...ICON_IDS].sort());
+  });
+});

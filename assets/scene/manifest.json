@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "path": "assets/scene/backgrounds/room_bg__cozy_night.png",
+      "category": "background",
+      "sha256": "714b7d76dab3954b203112fce0c6effeb57b63109171099ab0224523aa08ef16",
+      "bytes": 1665266,
+      "width": 768,
+      "height": 1376,
+      "bitDepth": 8,
+      "colorType": 2,
+      "hasTrns": false,
+      "hasAlpha": false,
+      "source": {
+        "path": "art-assets/batches/batch-01/room_bg__cozy_night.png",
+        "sha256": "714b7d76dab3954b203112fce0c6effeb57b63109171099ab0224523aa08ef16"
+      }
+    },
+    {
+      "path": "assets/scene/backgrounds/room_bg__warm_day.png",
+      "category": "background",
+      "sha256": "0300b3df38a26874ae7717b585f240795fde3a5e11ef9b4ad85c33cc01c3e405",
+      "bytes": 1482632,
+      "width": 768,
+      "height": 1376,
+      "bitDepth": 8,
+      "colorType": 2,
+      "hasTrns": false,
+      "hasAlpha": false,
+      "source": {
+        "path": "art-assets/batches/batch-01/room_bg__warm_day.png",
+        "sha256": "0300b3df38a26874ae7717b585f240795fde3a5e11ef9b4ad85c33cc01c3e405"
+      }
+    },
+    {
+      "path": "assets/scene/props/prop_feather_wand.png",
+      "category": "prop",
+      "sha256": "c261d6afaf6e9204398aa276b44ec913fcf5c7e13f8dbdc399eb4bfaa8817830",
+      "bytes": 212532,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-02/cutouts/prop_feather_wand.png",
+        "sha256": "c261d6afaf6e9204398aa276b44ec913fcf5c7e13f8dbdc399eb4bfaa8817830"
+      }
+    },
+    {
+      "path": "assets/scene/props/prop_kibble_bowl.png",
+      "category": "prop",
+      "sha256": "a68e5db56f8517a44b4c40dafa2c79151f288ec1e03a7509b11190f1f5e247c4",
+      "bytes": 296760,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-02/cutouts/prop_kibble_bowl.png",
+        "sha256": "a68e5db56f8517a44b4c40dafa2c79151f288ec1e03a7509b11190f1f5e247c4"
+      }
+    },
+    {
+      "path": "assets/scene/props/prop_water_bowl.png",
+      "category": "prop",
+      "sha256": "e354b15e804de37e16c17bcde21db29efb735aa8348680195e61f115bab119e8",
+      "bytes": 295511,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-02/cutouts/prop_water_bowl.png",
+        "sha256": "e354b15e804de37e16c17bcde21db29efb735aa8348680195e61f115bab119e8"
+      }
+    },
+    {
+      "path": "assets/scene/props/prop_wet_can.png",
+      "category": "prop",
+      "sha256": "63782686b855da5a19153c60e1c0fd40c12635cc32a5225da6ed0d20a02aa980",
+      "bytes": 326879,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-02/cutouts/prop_wet_can.png",
+        "sha256": "63782686b855da5a19153c60e1c0fd40c12635cc32a5225da6ed0d20a02aa980"
+      }
+    },
+    {
+      "path": "assets/scene/status-icons/icon_angry.png",
+      "category": "status_icon",
+      "sha256": "36a8ba4e02e758bf1c810eead43dff2959fdf95f1c4130aaed9ecbc71c14e63f",
+      "bytes": 247508,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-02/cutouts/icon_angry.png",
+        "sha256": "36a8ba4e02e758bf1c810eead43dff2959fdf95f1c4130aaed9ecbc71c14e63f"
+      }
+    },
+    {
+      "path": "assets/scene/status-icons/icon_ball.png",
+      "category": "status_icon",
+      "sha256": "c83ade37ad72386bc8aa983b8fdbd4db28bf3bbece450353e9d31592dfd05cb1",
+      "bytes": 299848,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-02/cutouts/icon_ball.png",
+        "sha256": "c83ade37ad72386bc8aa983b8fdbd4db28bf3bbece450353e9d31592dfd05cb1"
+      }
+    },
+    {
+      "path": "assets/scene/status-icons/icon_fish.png",
+      "category": "status_icon",
+      "sha256": "7764bace438adb044834bf071f673907528025fd8e0eb5c01239cf2329a4303e",
+      "bytes": 270449,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-02/cutouts/icon_fish.png",
+        "sha256": "7764bace438adb044834bf071f673907528025fd8e0eb5c01239cf2329a4303e"
+      }
+    },
+    {
+      "path": "assets/scene/status-icons/icon_heart.png",
+      "category": "status_icon",
+      "sha256": "e6044723d475fa50f73f52140e0bf20acdfd45e08a5cfd0d528353790245a5b7",
+      "bytes": 252589,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-02/cutouts/icon_heart.png",
+        "sha256": "e6044723d475fa50f73f52140e0bf20acdfd45e08a5cfd0d528353790245a5b7"
+      }
+    },
+    {
+      "path": "assets/scene/status-icons/icon_hospital.png",
+      "category": "status_icon",
+      "sha256": "8d321dfce7dd4f2f74e959bd2326f908e2aed7f5d41f2740d26ae881de213e67",
+      "bytes": 239883,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-02/cutouts/icon_hospital.png",
+        "sha256": "8d321dfce7dd4f2f74e959bd2326f908e2aed7f5d41f2740d26ae881de213e67"
+      }
+    },
+    {
+      "path": "assets/scene/status-icons/icon_sleep_zzz.png",
+      "category": "status_icon",
+      "sha256": "d9ccd50c15282ab7b7e6266c9491fa5f46f58709a3eedeb9eb3c37d2f94f6da6",
+      "bytes": 240050,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-02/cutouts/icon_sleep_zzz.png",
+        "sha256": "d9ccd50c15282ab7b7e6266c9491fa5f46f58709a3eedeb9eb3c37d2f94f6da6"
+      }
+    },
+    {
+      "path": "assets/scene/status-icons/icon_sweat.png",
+      "category": "status_icon",
+      "sha256": "abb45a3d7b6333dacf590a42e929173cfe710fceeb716d9dfe032fe8e77247fa",
+      "bytes": 242052,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-02/cutouts/icon_sweat.png",
+        "sha256": "abb45a3d7b6333dacf590a42e929173cfe710fceeb716d9dfe032fe8e77247fa"
+      }
+    },
+    {
+      "path": "assets/scene/status-icons/icon_water.png",
+      "category": "status_icon",
+      "sha256": "a839d3157416179d1ef784a8fe73eededea85b4501dac7fb52192ff27bd14bc6",
+      "bytes": 253060,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-02/cutouts/icon_water.png",
+        "sha256": "a839d3157416179d1ef784a8fe73eededea85b4501dac7fb52192ff27bd14bc6"
+      }
+    }
+  ]
+}
