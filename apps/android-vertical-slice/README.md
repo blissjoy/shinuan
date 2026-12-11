@@ -28,6 +28,7 @@ node apps/android-vertical-slice/scripts/verify-s21.mjs --runs 5 --out <輸出�
 
 - 每輪輸出到獨立目錄 `<out>/run-NN/`（`result.json`、截圖、錄影、影格），另有 `<out>/summary.json`；失敗輪另存 `logcat-on-failure.txt`。
 - 流程：偵測裝置（必須恰好一台 `SM_G9980`）→ 檢查 Metro → 暫鎖直向並讀回、結束時還原 → 安裝 → 每輪冷啟動，依序驗證 reset／配對／領養／舞台載入／摸頭=5／餵食=4／睡眠=3／醒來=0／喝水（文字回饋、維持 0）／重置釋放，並比對前後 PID。
+- 小貓卡牌截圖（`kitten-card`）前不使用固定等待：App 於卡牌 `<Image>` 真正 `onLoad` 後回報 `read` 的 `compose.cardsShown`（以 kittenId 去重、`reset` 歸零、`onError` 不計入），腳本輪詢至其 ≥ 小貓數才截圖，60 秒逾時判 FAIL（#194）。
 - 結束碼：0 全部通過、1 有驗證項失敗、2 前置條件不足。
 - 不會呼叫 `adb kill-server`。
 

@@ -8,6 +8,7 @@ import { buildKittenCard } from '../view-model/kitten-card';
 import { PET_NAME_MAX_LENGTH_HINT } from '../view-model/naming';
 import { buildParentList, isOfferedPair, parentName, type ParentCardModel } from '../view-model/parents';
 import { probabilitySegments } from '../view-model/flow';
+import { CARDS_SHOWN } from '../perf/card-shown-tracker';
 import { useCardUri, useStageSlots } from './hooks';
 import { Button, COLORS, Chip, ErrorBox, styles as ui } from './ui';
 
@@ -97,7 +98,15 @@ function KittenCard({ view, onOpen }: { view: KittenView; onOpen: (id: string) =
   return (
     <Pressable style={ui.card} onPress={() => onOpen(card.kittenId)} testID={`kitten-${card.kittenIndex}`}>
       <View style={s.cardImage}>
-        {img.status === 'ok' ? <Image source={{ uri: img.value }} style={s.cardImg} resizeMode="contain" /> : null}
+        {img.status === 'ok' ? (
+          <Image
+            source={{ uri: img.value }}
+            style={s.cardImg}
+            resizeMode="contain"
+            onLoad={() => CARDS_SHOWN.markLoaded(card.kittenId)}
+            onError={() => CARDS_SHOWN.markError(card.kittenId)}
+          />
+        ) : null}
         {img.status === 'loading' ? <ActivityIndicator /> : null}
         {img.status === 'error' ? <ErrorBox title="卡片合成失敗" message={img.message} /> : null}
       </View>

@@ -85,6 +85,7 @@ function worstPayload(unit: string = PATTERNS.ascii_escape!) {
     step: 'CONFIRM_PAIRING_LONG_STEP_NAME', // 狀態機列舉，ASCII 固定
     composeCount: 99999,
     cardsDone: 99999, // D21
+    cardsShown: 99999, // #194
     composeLast: worstComposeEntry(unit),
     pool: { layerCount: 99999, fetchMs: 99999999.99, decodeMs: 99999999.99, poolMs: 99999999.99 },
     stageTiming: worstStageTiming(unit),
@@ -145,6 +146,8 @@ describe('#186 D8 read payload 最壞長度（UTF-8 bytes）', () => {
     expect(empty.compose.last).toBeNull();
     expect(empty.compose.cardsDone).toBe(0); // D21：缺省為 0
     expect((buildReadPayload({ ...base, composeLast: null, cardsDone: 3 }) as Record<string, any>).compose.cardsDone).toBe(3);
+    expect(empty.compose.cardsShown).toBe(0); // #194：缺省為 0
+    expect((buildReadPayload({ ...base, composeLast: null, cardsShown: 4 }) as Record<string, any>).compose.cardsShown).toBe(4);
     expect(empty.coreAnimIndex).toBeNull();
     expect(empty.eyelidExprIndex).toBeNull();
   });
