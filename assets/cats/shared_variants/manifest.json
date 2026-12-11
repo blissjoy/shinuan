@@ -1614,7 +1614,7 @@
         "x": 512,
         "y": 445,
         "basis": "section1",
-        "placement": "aligned"
+        "placement": "in_place"
       },
       "placement": {
         "rule": "none",
@@ -1653,7 +1653,7 @@
         "x": 512,
         "y": 445,
         "basis": "section1",
-        "placement": "aligned"
+        "placement": "in_place"
       },
       "placement": {
         "rule": "none",

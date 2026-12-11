@@ -6,10 +6,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { splitMidline } from '../../scripts/art-pipeline/algorithms.mjs';
-import { OUTPUT_NAME_PATTERN } from '../../scripts/art-pipeline/catalog.mjs';
+import { OUTPUT_NAME_PATTERN, targetAnchorFor } from '../../scripts/art-pipeline/catalog.mjs';
 import { encodePng, sha256 } from '../../scripts/art-pipeline/image-io.mjs';
 import {
   EXOTIC_DIR,
+  IN_PLACE_TARGET_ANCHOR_IDS,
   OUTPUT_IDS,
   SOURCE_CATALOG,
   analyzePair,
@@ -321,6 +322,13 @@ describe('CLI main(argv)', () => {
     expect(Object.keys(manifest)).toEqual(['schemaVersion', 'task', 'pipelineVersion', 'canvas', 'anchors', 'catalog', 'assets']);
     expect(manifest.catalog).toEqual({ sources: 35, outputs: 47 });
     expect(manifest.assets.map((x: { id: string }) => x.id)).toEqual([...OUTPUT_IDS]);
+    // PO D12：兩件 mouth_expr 記 in_place，其餘 45 件與 targetAnchorFor 深度相等
+    expect(IN_PLACE_TARGET_ANCHOR_IDS).toEqual(['mouth_expr__hiss_angry', 'mouth_expr__yawn']);
+    for (const x of manifest.assets as { id: string; targetAnchor: unknown }[]) {
+      const base = targetAnchorFor(x.id);
+      const isD12 = IN_PLACE_TARGET_ANCHOR_IDS.includes(x.id.split('__').slice(0, 2).join('__'));
+      expect(x.targetAnchor).toEqual(isD12 ? { ...base, placement: 'in_place' } : base);
+    }
 
     const b = silentIo();
     expect(main(['verify', '--source', src, '--out', outDir], b.io)).toBe(0);

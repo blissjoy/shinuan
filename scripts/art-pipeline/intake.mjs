@@ -265,6 +265,21 @@ function resolveSource(sourceRoot, relPath) {
 }
 
 /**
+ * PO D12：本單未對這兩件做任何對齊或平移，其 targetAnchor.placement 由 targetAnchorFor 的 aligned
+ * 改記 in_place；targetAnchor 其餘欄位仍等於 targetAnchorFor(id)。eyelid_expr__sleepy_half 不在此清單。
+ */
+export const IN_PLACE_TARGET_ANCHOR_IDS = Object.freeze(['mouth_expr__hiss_angry', 'mouth_expr__yawn']);
+
+/**
+ * @param {string} outputId
+ */
+export function intakeTargetAnchor(outputId) {
+  const base = targetAnchorFor(outputId);
+  const key = outputId.split('__').slice(0, 2).join('__');
+  return IN_PLACE_TARGET_ANCHOR_IDS.includes(key) ? { ...base, placement: 'in_place' } : base;
+}
+
+/**
  * @param {string} outputId
  * @param {Buffer} bytes
  * @param {{ width: number, height: number, data: Uint8Array }} img
@@ -274,6 +289,7 @@ function resolveSource(sourceRoot, relPath) {
  * @returns {PlannedOutput}
  */
 function makeOutput(outputId, bytes, img, entry, sourceHash, index) {
+  // 見下方 IN_PLACE_TARGET_ANCHOR_IDS（PO D12）
   const header = /** @type {NonNullable<ReturnType<typeof readPngHeader>>} */ (readPngHeader(bytes));
   const [part, variant, layer] = outputId.split('__');
   const bbox = contentBBox(img);
@@ -297,7 +313,7 @@ function makeOutput(outputId, bytes, img, entry, sourceHash, index) {
       variant,
       layer,
       contentBBox: bbox,
-      targetAnchor: targetAnchorFor(outputId),
+      targetAnchor: intakeTargetAnchor(outputId),
       placement: { rule: 'none', reference: null, offset: { dx: 0, dy: 0 } },
       source,
     },

@@ -16,6 +16,9 @@ import { contentBBox } from '../../scripts/art-pipeline/algorithms.mjs';
 import { OUTPUT_NAME_PATTERN, SECTION1_ANCHORS, targetAnchorFor } from '../../scripts/art-pipeline/catalog.mjs';
 import { decodeImage, readPngHeader, sha256 } from '../../scripts/art-pipeline/image-io.mjs';
 
+/** PO D12：這兩件 targetAnchor.placement 記 in_place（本單未平移）；其餘 45 件與 targetAnchorFor 深度相等。 */
+const D12_IN_PLACE_IDS = ['mouth_expr__hiss_angry__linework', 'mouth_expr__yawn__linework'];
+
 const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const DIR = join(REPO_ROOT, 'assets', 'cats', 'shared_variants');
 const EXOTIC_DIR = join(REPO_ROOT, 'assets', 'cats', 'exotic_flat_face');
@@ -234,7 +237,14 @@ describe('逐筆逐欄', () => {
       });
 
       it('targetAnchor 與 placement', () => {
-        expect(a.targetAnchor).toEqual(targetAnchorFor(a.id as string));
+        const base = targetAnchorFor(a.id as string);
+        if (D12_IN_PLACE_IDS.includes(a.id as string)) {
+          // PO D12：未平移，placement 改記 in_place，其餘欄位等於 targetAnchorFor
+          expect(base.placement).toBe('aligned');
+          expect(a.targetAnchor).toEqual({ ...base, placement: 'in_place' });
+        } else {
+          expect(a.targetAnchor).toEqual(base);
+        }
         expect(a.placement).toEqual({ rule: 'none', reference: null, offset: { dx: 0, dy: 0 } });
       });
 
