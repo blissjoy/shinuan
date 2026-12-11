@@ -47,3 +47,27 @@ export function loadCatAssetPoolFromDirectory(dir: string, options: CreateCatAss
   );
   return createCatAssetPool(entries, options);
 }
+
+/**
+ * 一次讀取多個資產目錄（例如 `exotic_flat_face/` 與 `shared_variants/`）並建立單一資產池。
+ * 不同目錄出現同名圖層（`<part>__<variant>__<layer>`，僅限預合成器圖層）時拋出明確錯誤，不靜默覆蓋。
+ */
+export function loadCatAssetPoolFromDirectories(
+  dirs: readonly string[],
+  options: CreateCatAssetPoolOptions = {},
+): CatAssetPool {
+  const seen = new Map<string, string>();
+  const entries: Array<readonly [string, RgbaImage]> = [];
+  for (const dir of dirs) {
+    for (const f of listCompositorAssetFiles(dir)) {
+      const name = basename(f, extname(f));
+      const previous = seen.get(name);
+      if (previous !== undefined) {
+        throw new Error(`cat-compositor：圖層 ${name} 在多個資產目錄重複（${previous}、${dir}）`);
+      }
+      seen.set(name, dir);
+      entries.push([name, decodePng(readFileSync(join(dir, f)))] as const);
+    }
+  }
+  return createCatAssetPool(entries, options);
+}

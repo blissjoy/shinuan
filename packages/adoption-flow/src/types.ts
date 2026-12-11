@@ -29,6 +29,7 @@ export const COMPOSITOR_WARNING_CODES = Object.freeze([
   'unknown_coat_pattern',
   'unknown_pupil_color',
   'invalid_coat_length',
+  'pattern_mask_missing',
 ] as const);
 export type CompositorWarningCode = (typeof COMPOSITOR_WARNING_CODES)[number];
 

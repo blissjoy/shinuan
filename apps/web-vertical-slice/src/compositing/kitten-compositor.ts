@@ -59,6 +59,19 @@ export interface LoadedPool {
   readonly timings: AssetPoolTimings;
 }
 
+/** 兩目錄合併為「檔名 → URL」；同名檔案（同名圖層）拋錯，不靜默覆蓋。 */
+export function mergePartUrls(...groups: ReadonlyArray<Readonly<Record<string, string>>>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const group of groups) {
+    for (const [path, url] of Object.entries(group)) {
+      const name = path.slice(path.lastIndexOf('/') + 1);
+      if (Object.prototype.hasOwnProperty.call(out, name)) throw new Error(`資產圖層名稱重複：${name}（兩個資產目錄不得有同名檔案）`);
+      out[name] = url;
+    }
+  }
+  return out;
+}
+
 /** 只取合成器需要之圖層（`isCompositorLayerName`）。 */
 export function compositorLayerFiles(files: Readonly<Record<string, string>>): Array<readonly [string, string]> {
   return Object.entries(files)
@@ -69,7 +82,7 @@ export function compositorLayerFiles(files: Readonly<Record<string, string>>): A
 /** 下載＋解碼母片並建立 1024 資產池；任一檔失敗即拋 {@link CompositingError}（不靜默略過）。 */
 export async function loadAssetPool(io: AssetPoolIo, now: () => number): Promise<LoadedPool> {
   const layers = compositorLayerFiles(io.files);
-  if (layers.length === 0) throw new CompositingError('asset-fetch', '找不到任何合成用母片（assets/cats/exotic_flat_face）');
+  if (layers.length === 0) throw new CompositingError('asset-fetch', '找不到任何合成用母片（assets/cats/exotic_flat_face、assets/cats/shared_variants）');
   const f0 = now();
   const fetched: Array<readonly [string, Uint8Array]> = [];
   for (const [file, url] of layers) {

@@ -14,6 +14,7 @@ import {
   composeCardSnapshot,
   composeKitten,
   compositorLayerFiles,
+  mergePartUrls,
   createKittenCompositor,
   encodeSlots,
   loadAssetPool,
@@ -22,8 +23,15 @@ import {
 import { loadFixture } from '../src/view-model/flow';
 import { compareWarnings } from '../src/view-model/kitten-card';
 
-const ASSET_DIR = join(import.meta.dirname, '..', '..', '..', 'assets', 'cats', 'exotic_flat_face');
-const FILES: Record<string, string> = Object.fromEntries(readdirSync(ASSET_DIR).filter((f) => f.endsWith('.png')).map((f) => [f, join(ASSET_DIR, f)]));
+// #209：與執行期 asset-urls.ts 相同，兩個目錄（加菲基準 exotic_flat_face ＋ B 組 shared_variants）合併為同一資產池
+const ASSET_DIRS = ['exotic_flat_face', 'shared_variants'].map((d) => join(import.meta.dirname, '..', '..', '..', 'assets', 'cats', d));
+const FILES: Record<string, string> = {};
+for (const dir of ASSET_DIRS) {
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.png'))) {
+    if (f in FILES) throw new Error(`兩目錄資產同名：${f}`);
+    FILES[f] = join(dir, f);
+  }
+}
 const now = (): number => performance.now();
 
 async function fsFetch(path: string): Promise<Uint8Array> {
@@ -103,6 +111,30 @@ describe('loadAssetPool（1024 注入解析度）', () => {
     } catch (e) {
       expect((e as CompositingError).phase).toBe('asset-pool');
     }
+  });
+});
+
+describe('B 組 shared_variants 於執行期資產池生效（#209 AC-7）', () => {
+  const base = { body: 'chubby', coatPattern: 'solid', ears: 'small_round', eyes: 'big_round', head: 'flat_face', pupilColor: 'amber', tail: 'short_bobtail' } as const;
+  const colorParams = { lightnessDelta: 0, primaryHex: '#808080', saturationDelta: 0, secondaryHex: null };
+  const appearance = (over: Record<string, string>): Parameters<typeof composeKitten>[1] => ({ ...base, colorParams, ...over }) as never;
+
+  it('資產池含 B 組圖層（head standard_round）', () => {
+    expect(loaded.pool.layers.has('head__standard_round__fur_base')).toBe(true);
+    expect(loaded.pool.layers.has('leg_L__short_legs__fur_base')).toBe(true);
+  });
+
+  it('head standard_round 不再 variant_fallback，且 slot_head 與加菲基準不同', () => {
+    const compositor = createKittenCompositor(loaded.pool);
+    const b = composeKitten(compositor, appearance({ head: 'standard_round' }), now);
+    const a = composeKitten(compositor, appearance({}), now);
+    expect(b.warnings.filter((w) => w.code === 'variant_fallback' && w.field === 'appearance.head')).toHaveLength(0);
+    expect(Buffer.compare(Buffer.from(b.slots.slot_head.data), Buffer.from(a.slots.slot_head.data))).not.toBe(0);
+  });
+
+  it('兩目錄同名檔案：mergePartUrls 拋錯', () => {
+    expect(() => mergePartUrls({ '/a/head__x__linework.png': 'u1' }, { '/b/head__x__linework.png': 'u2' })).toThrow(/重複/);
+    expect(mergePartUrls({ '/a/x.png': 'u1' }, { '/b/y.png': 'u2' })).toEqual({ 'x.png': 'u1', 'y.png': 'u2' });
   });
 });
 

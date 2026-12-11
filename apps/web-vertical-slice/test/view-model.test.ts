@@ -79,8 +79,13 @@ function selectableBreed(cards: readonly { selectable: boolean; breedLabel: stri
 
 describe('一胎卡片（F-5、E8）', () => {
   it('暫代標示文案：🎨 部分部位美術製作中（實際：部位 要求值…）', () => {
-    const k = litterOf('vs-core-001').kittens[4]!;
-    expect(placeholderLabel(k.placeholderWarnings)).toBe('🎨 部分部位美術製作中（實際：頭型 standard_round、眼型 droopy_cute、體型 normal）');
+    // 預期值由重產後夾具推導：vs-core-001 已無暫代警告；vs-core-002 第 5 隻為 pattern_mask_missing（花色 tortoiseshell）。
+    const clean = litterOf('vs-core-001').kittens[4]!;
+    expect(clean.placeholderWarnings).toEqual([]);
+    expect(placeholderLabel(clean.placeholderWarnings)).toBeNull();
+    const k = litterOf('vs-core-002').kittens[4]!;
+    expect(k.placeholderWarnings.map((w) => [w.code, w.field, w.requested])).toEqual([['pattern_mask_missing', 'appearance.coatPattern', 'tortoiseshell']]);
+    expect(placeholderLabel(k.placeholderWarnings)).toBe('🎨 部分部位美術製作中（實際：花色 tortoiseshell）');
     expect(PLACEHOLDER_LABEL_PREFIX).toBe('🎨 部分部位美術製作中');
     expect(placeholderLabel([])).toBeNull();
   });
@@ -126,7 +131,8 @@ describe('一胎卡片（F-5、E8）', () => {
   });
 
   it('compareWarnings：相同為一致；內容或順序不同為不一致', () => {
-    const w = litterOf('vs-core-001').kittens[4]!.placeholderWarnings;
+    const w = [...litterOf('vs-core-002').kittens[4]!.placeholderWarnings, ...litterOf('vs-core-003').kittens[2]!.placeholderWarnings]; // 夾具中兩筆不同花色的 pattern_mask_missing
+    expect(w.length).toBe(2);
     expect(compareWarnings(w, w).equal).toBe(true);
     expect(compareWarnings(w.slice(1), w).equal).toBe(false);
     expect(compareWarnings([...w].reverse(), w).equal).toBe(false);

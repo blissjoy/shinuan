@@ -3,11 +3,15 @@
  * 並套用 Q3 規則③（全程不放行任何警告，Rive 棄用警告數為 0）；AC-2 之 17 槽 loaded 與 ViewModel 契約亦在此驗證。
  * 本檔不讀取畫布像素（像素讀取會觸發 GPU 驅動警告，另於 ac2-stage-pixels.spec.ts 處理）。
  */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import {
   ConsoleWatch,
   FATHER,
+  FIXTURE,
   MOTHER,
+  REPO_ROOT,
   birthAndWaitCards,
   fixtureEntry,
   pickPairAndConfirm,
@@ -16,7 +20,7 @@ import {
   writeEvidence,
 } from './helpers';
 
-const FIELD = { 'appearance.head': '頭型', 'appearance.ears': '耳型', 'appearance.eyes': '眼型', 'appearance.body': '體型', 'appearance.tail': '尾型' } as Record<string, string>;
+const FIELD = { 'appearance.head': '頭型', 'appearance.ears': '耳型', 'appearance.eyes': '眼型', 'appearance.body': '體型', 'appearance.tail': '尾型', 'appearance.coatPattern': '花色' } as Record<string, string>;
 
 test('完整領養流程＋重置重現（預設 seed vs-core-001）', async ({ page }) => {
   const watch = new ConsoleWatch(page);
@@ -37,14 +41,22 @@ test('完整領養流程＋重置重現（預設 seed vs-core-001）', async ({ 
   await expect(diag).not.toHaveAttribute('open', '');
 
   watch.step = 'parents';
-  // 選父母（F-2）：14 位、7 公 7 母、只有 2 位可選、12 位「美術製作中」
+  // 選父母（F-2）：公／母卡數取自預設父母內容檔；可選父母＝夾具實際提供之配對所含父母（與 App createFixtureDataSource／buildParentList 同判定），其餘「美術製作中」
   await page.getByTestId('btn-start').click();
   await expect(page.getByTestId('screen-select-parents')).toBeVisible();
-  await expect(page.getByTestId('fathers').locator('[data-testid^="parent-card-"]')).toHaveCount(7);
-  await expect(page.getByTestId('mothers').locator('[data-testid^="parent-card-"]')).toHaveCount(7);
-  await expect(page.locator('[data-selectable="true"]')).toHaveCount(2);
-  await expect(page.locator('[data-selectable="false"]')).toHaveCount(12);
-  await expect(page.locator('[data-selectable="false"]', { hasText: '美術製作中' })).toHaveCount(12);
+  const presetParents = (JSON.parse(readFileSync(join(REPO_ROOT, 'content', 'genetics', 'preset-parents.v1.json'), 'utf8')) as { parents: Array<{ parentId: string; gender: string }> }).parents;
+  const fixtureEntries = FIXTURE.entries as unknown as Array<{ fatherParentId: string; motherParentId: string }>;
+  const offeredFathers = new Set(fixtureEntries.map((e) => e.fatherParentId));
+  const offeredMothers = new Set(fixtureEntries.map((e) => e.motherParentId));
+  const fatherCount = presetParents.filter((p) => p.gender === 'male').length;
+  const motherCount = presetParents.filter((p) => p.gender === 'female').length;
+  const selectableCount = presetParents.filter((p) => (p.gender === 'male' ? offeredFathers : offeredMothers).has(p.parentId)).length;
+  const lockedCount = presetParents.length - selectableCount;
+  await expect(page.getByTestId('fathers').locator('[data-testid^="parent-card-"]')).toHaveCount(fatherCount);
+  await expect(page.getByTestId('mothers').locator('[data-testid^="parent-card-"]')).toHaveCount(motherCount);
+  await expect(page.locator('[data-selectable="true"]')).toHaveCount(selectableCount);
+  await expect(page.locator('[data-selectable="false"]')).toHaveCount(lockedCount);
+  await expect(page.locator('[data-selectable="false"]', { hasText: '美術製作中' })).toHaveCount(lockedCount);
   await expect(page.getByTestId(`parent-card-${FATHER}`)).toContainText('奶油加菲');
   await expect(page.getByTestId(`parent-card-${MOTHER}`)).toContainText('玳瑁加菲');
   await expect(page.getByTestId('btn-next')).toBeDisabled();
@@ -87,12 +99,14 @@ test('完整領養流程＋重置重現（預設 seed vs-core-001）', async ({ 
   evidence['pool'] = await vs(page, (api) => api.getPoolTimings());
 
   watch.step = 'view-kitten';
-  // 單隻小貓：選有暫代警告者（vs-core-001#kitten-4），真實 Rive 舞台
-  const target = entry.litter.kittens.findIndex((_, i) => entry.kittenWarnings[i]!.warnings.length > 0);
+  // 單隻小貓：有暫代警告者優先，沒有就挑第 1 隻（index 0；#209 D5），真實 Rive 舞台
+  const warnedIndex = entry.litter.kittens.findIndex((_, i) => entry.kittenWarnings[i]!.warnings.length > 0);
+  const target = warnedIndex >= 0 ? warnedIndex : 0;
   expect(target).toBeGreaterThanOrEqual(0);
   await page.getByTestId(`kitten-card-${target}`).click();
   await expect(page.getByTestId('screen-view-kitten')).toBeVisible();
-  await expect(page.getByTestId('placeholder-label')).toBeVisible();
+  if (entry.kittenWarnings[target]!.warnings.length > 0) await expect(page.getByTestId('placeholder-label')).toBeVisible();
+  else await expect(page.getByTestId('placeholder-label')).toHaveCount(0);
   expect(await waitStageSettled(page)).toBe('ready');
   const stage1 = await vs(page, (api) => api.getStage());
   expect(stage1!.kittenId).toBe(entry.litter.kittens[target]!.kittenId);
@@ -116,9 +130,10 @@ test('完整領養流程＋重置重現（預設 seed vs-core-001）', async ({ 
 
   watch.step = 'switch';
   // 切換同胎其他小貓：舊實例釋放、同時只存活 1 個
-  await page.getByTestId('sibling-0').click();
+  const other = target === 0 ? 1 : 0;
+  await page.getByTestId(`sibling-${other}`).click();
   expect(await waitStageSettled(page)).toBe('ready');
-  expect((await vs(page, (api) => api.getStage()))!.kittenId).toBe(entry.litter.kittens[0]!.kittenId);
+  expect((await vs(page, (api) => api.getStage()))!.kittenId).toBe(entry.litter.kittens[other]!.kittenId);
   const statsSwitch = await vs(page, (api) => api.getStageStats());
   expect(statsSwitch.live).toBe(1);
   expect(statsSwitch.created).toBe(2);

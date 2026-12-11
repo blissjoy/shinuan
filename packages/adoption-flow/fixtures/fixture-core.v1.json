@@ -22,29 +22,7 @@
         },
         {
           "kittenId": "vs-core-001#kitten-4",
-          "warnings": [
-            {
-              "code": "variant_fallback",
-              "fallback": "flat_face",
-              "field": "appearance.head",
-              "message": "appearance.head=\"standard_round\" 尚無母片，確定性回退至測試貓基準變體 flat_face",
-              "requested": "standard_round"
-            },
-            {
-              "code": "variant_fallback",
-              "fallback": "big_round",
-              "field": "appearance.eyes",
-              "message": "appearance.eyes=\"droopy_cute\" 尚無母片，確定性回退至測試貓基準變體 big_round",
-              "requested": "droopy_cute"
-            },
-            {
-              "code": "variant_fallback",
-              "fallback": "chubby",
-              "field": "appearance.body",
-              "message": "appearance.body=\"normal\" 尚無母片，確定性回退至測試貓基準變體 chubby",
-              "requested": "normal"
-            }
-          ]
+          "warnings": []
         }
       ],
       "litter": {
@@ -536,15 +514,7 @@
         },
         {
           "kittenId": "vs-core-002#kitten-1",
-          "warnings": [
-            {
-              "code": "variant_fallback",
-              "fallback": "short_bobtail",
-              "field": "appearance.tail",
-              "message": "appearance.tail=\"long_straight\" 尚無母片，確定性回退至測試貓基準變體 short_bobtail",
-              "requested": "long_straight"
-            }
-          ]
+          "warnings": []
         },
         {
           "kittenId": "vs-core-002#kitten-2",
@@ -558,11 +528,11 @@
           "kittenId": "vs-core-002#kitten-4",
           "warnings": [
             {
-              "code": "variant_fallback",
-              "fallback": "chubby",
-              "field": "appearance.body",
-              "message": "appearance.body=\"normal\" 尚無母片，確定性回退至測試貓基準變體 chubby",
-              "requested": "normal"
+              "code": "pattern_mask_missing",
+              "fallback": "solid",
+              "field": "appearance.coatPattern",
+              "message": "appearance.coatPattern=\"tortoiseshell\" 部分零件尚無花色遮罩，該零件呈純色",
+              "requested": "tortoiseshell"
             }
           ]
         }
@@ -1050,22 +1020,7 @@
       "kittenWarnings": [
         {
           "kittenId": "vs-core-003#kitten-0",
-          "warnings": [
-            {
-              "code": "variant_fallback",
-              "fallback": "small_round",
-              "field": "appearance.ears",
-              "message": "appearance.ears=\"pointed_medium\" 尚無母片，確定性回退至測試貓基準變體 small_round",
-              "requested": "pointed_medium"
-            },
-            {
-              "code": "variant_fallback",
-              "fallback": "big_round",
-              "field": "appearance.eyes",
-              "message": "appearance.eyes=\"droopy_cute\" 尚無母片，確定性回退至測試貓基準變體 big_round",
-              "requested": "droopy_cute"
-            }
-          ]
+          "warnings": []
         },
         {
           "kittenId": "vs-core-003#kitten-1",
@@ -1075,32 +1030,17 @@
           "kittenId": "vs-core-003#kitten-2",
           "warnings": [
             {
-              "code": "variant_fallback",
-              "fallback": "chubby",
-              "field": "appearance.body",
-              "message": "appearance.body=\"normal\" 尚無母片，確定性回退至測試貓基準變體 chubby",
-              "requested": "normal"
-            },
-            {
-              "code": "variant_fallback",
-              "fallback": "short_bobtail",
-              "field": "appearance.tail",
-              "message": "appearance.tail=\"long_straight\" 尚無母片，確定性回退至測試貓基準變體 short_bobtail",
-              "requested": "long_straight"
+              "code": "pattern_mask_missing",
+              "fallback": "solid",
+              "field": "appearance.coatPattern",
+              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件尚無花色遮罩，該零件呈純色",
+              "requested": "tabby_mackerel"
             }
           ]
         },
         {
           "kittenId": "vs-core-003#kitten-3",
-          "warnings": [
-            {
-              "code": "variant_fallback",
-              "fallback": "small_round",
-              "field": "appearance.ears",
-              "message": "appearance.ears=\"folded_tip\" 尚無母片，確定性回退至測試貓基準變體 small_round",
-              "requested": "folded_tip"
-            }
-          ]
+          "warnings": []
         }
       ],
       "litter": {
@@ -1496,15 +1436,7 @@
       "kittenWarnings": [
         {
           "kittenId": "vs-core-004#kitten-0",
-          "warnings": [
-            {
-              "code": "variant_fallback",
-              "fallback": "small_round",
-              "field": "appearance.ears",
-              "message": "appearance.ears=\"folded_tip\" 尚無母片，確定性回退至測試貓基準變體 small_round",
-              "requested": "folded_tip"
-            }
-          ]
+          "warnings": []
         },
         {
           "kittenId": "vs-core-004#kitten-1",
@@ -1817,15 +1749,7 @@
         },
         {
           "kittenId": "vs-core-005#kitten-1",
-          "warnings": [
-            {
-              "code": "variant_fallback",
-              "fallback": "big_round",
-              "field": "appearance.eyes",
-              "message": "appearance.eyes=\"almond\" 尚無母片，確定性回退至測試貓基準變體 big_round",
-              "requested": "almond"
-            }
-          ]
+          "warnings": []
         },
         {
           "kittenId": "vs-core-005#kitten-2",
@@ -1835,11 +1759,11 @@
           "kittenId": "vs-core-005#kitten-3",
           "warnings": [
             {
-              "code": "variant_fallback",
-              "fallback": "flat_face",
-              "field": "appearance.head",
-              "message": "appearance.head=\"standard_round\" 尚無母片，確定性回退至測試貓基準變體 flat_face",
-              "requested": "standard_round"
+              "code": "pattern_mask_missing",
+              "fallback": "solid",
+              "field": "appearance.coatPattern",
+              "message": "appearance.coatPattern=\"tortoiseshell\" 部分零件尚無花色遮罩，該零件呈純色",
+              "requested": "tortoiseshell"
             }
           ]
         }
@@ -2244,15 +2168,7 @@
         },
         {
           "kittenId": "vs-core-006#kitten-2",
-          "warnings": [
-            {
-              "code": "variant_fallback",
-              "fallback": "short_bobtail",
-              "field": "appearance.tail",
-              "message": "appearance.tail=\"long_straight\" 尚無母片，確定性回退至測試貓基準變體 short_bobtail",
-              "requested": "long_straight"
-            }
-          ]
+          "warnings": []
         },
         {
           "kittenId": "vs-core-006#kitten-3",
@@ -3061,11 +2977,11 @@
           "kittenId": "vs-core-008#kitten-0",
           "warnings": [
             {
-              "code": "variant_fallback",
-              "fallback": "flat_face",
-              "field": "appearance.head",
-              "message": "appearance.head=\"standard_round\" 尚無母片，確定性回退至測試貓基準變體 flat_face",
-              "requested": "standard_round"
+              "code": "pattern_mask_missing",
+              "fallback": "solid",
+              "field": "appearance.coatPattern",
+              "message": "appearance.coatPattern=\"tortoiseshell\" 部分零件尚無花色遮罩，該零件呈純色",
+              "requested": "tortoiseshell"
             }
           ]
         },
@@ -3073,18 +2989,11 @@
           "kittenId": "vs-core-008#kitten-1",
           "warnings": [
             {
-              "code": "variant_fallback",
-              "fallback": "big_round",
-              "field": "appearance.eyes",
-              "message": "appearance.eyes=\"almond\" 尚無母片，確定性回退至測試貓基準變體 big_round",
-              "requested": "almond"
-            },
-            {
-              "code": "variant_fallback",
-              "fallback": "chubby",
-              "field": "appearance.body",
-              "message": "appearance.body=\"normal\" 尚無母片，確定性回退至測試貓基準變體 chubby",
-              "requested": "normal"
+              "code": "pattern_mask_missing",
+              "fallback": "solid",
+              "field": "appearance.coatPattern",
+              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件尚無花色遮罩，該零件呈純色",
+              "requested": "tabby_mackerel"
             }
           ]
         },
@@ -3092,32 +3001,17 @@
           "kittenId": "vs-core-008#kitten-2",
           "warnings": [
             {
-              "code": "variant_fallback",
-              "fallback": "flat_face",
-              "field": "appearance.head",
-              "message": "appearance.head=\"standard_round\" 尚無母片，確定性回退至測試貓基準變體 flat_face",
-              "requested": "standard_round"
+              "code": "pattern_mask_missing",
+              "fallback": "solid",
+              "field": "appearance.coatPattern",
+              "message": "appearance.coatPattern=\"tortoiseshell\" 部分零件尚無花色遮罩，該零件呈純色",
+              "requested": "tortoiseshell"
             }
           ]
         },
         {
           "kittenId": "vs-core-008#kitten-3",
-          "warnings": [
-            {
-              "code": "variant_fallback",
-              "fallback": "small_round",
-              "field": "appearance.ears",
-              "message": "appearance.ears=\"tufted_large\" 尚無母片，確定性回退至測試貓基準變體 small_round",
-              "requested": "tufted_large"
-            },
-            {
-              "code": "variant_fallback",
-              "fallback": "short_bobtail",
-              "field": "appearance.tail",
-              "message": "appearance.tail=\"long_straight\" 尚無母片，確定性回退至測試貓基準變體 short_bobtail",
-              "requested": "long_straight"
-            }
-          ]
+          "warnings": []
         }
       ],
       "litter": {
@@ -3514,15 +3408,7 @@
       "kittenWarnings": [
         {
           "kittenId": "vs-core-009#kitten-0",
-          "warnings": [
-            {
-              "code": "variant_fallback",
-              "fallback": "small_round",
-              "field": "appearance.ears",
-              "message": "appearance.ears=\"folded_tip\" 尚無母片，確定性回退至測試貓基準變體 small_round",
-              "requested": "folded_tip"
-            }
-          ]
+          "warnings": []
         },
         {
           "kittenId": "vs-core-009#kitten-1",
@@ -3835,11 +3721,11 @@
           "kittenId": "vs-core-010#kitten-0",
           "warnings": [
             {
-              "code": "variant_fallback",
-              "fallback": "flat_face",
-              "field": "appearance.head",
-              "message": "appearance.head=\"standard_round\" 尚無母片，確定性回退至測試貓基準變體 flat_face",
-              "requested": "standard_round"
+              "code": "pattern_mask_missing",
+              "fallback": "solid",
+              "field": "appearance.coatPattern",
+              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件尚無花色遮罩，該零件呈純色",
+              "requested": "tabby_mackerel"
             }
           ]
         },
@@ -3847,18 +3733,11 @@
           "kittenId": "vs-core-010#kitten-1",
           "warnings": [
             {
-              "code": "variant_fallback",
-              "fallback": "flat_face",
-              "field": "appearance.head",
-              "message": "appearance.head=\"standard_round\" 尚無母片，確定性回退至測試貓基準變體 flat_face",
-              "requested": "standard_round"
-            },
-            {
-              "code": "variant_fallback",
-              "fallback": "small_round",
-              "field": "appearance.ears",
-              "message": "appearance.ears=\"pointed_medium\" 尚無母片，確定性回退至測試貓基準變體 small_round",
-              "requested": "pointed_medium"
+              "code": "pattern_mask_missing",
+              "fallback": "solid",
+              "field": "appearance.coatPattern",
+              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件尚無花色遮罩，該零件呈純色",
+              "requested": "tabby_mackerel"
             }
           ]
         },
@@ -3870,18 +3749,11 @@
           "kittenId": "vs-core-010#kitten-3",
           "warnings": [
             {
-              "code": "variant_fallback",
-              "fallback": "chubby",
-              "field": "appearance.body",
-              "message": "appearance.body=\"normal\" 尚無母片，確定性回退至測試貓基準變體 chubby",
-              "requested": "normal"
-            },
-            {
-              "code": "variant_fallback",
-              "fallback": "short_bobtail",
-              "field": "appearance.tail",
-              "message": "appearance.tail=\"kinked_kirin\" 尚無母片，確定性回退至測試貓基準變體 short_bobtail",
-              "requested": "kinked_kirin"
+              "code": "pattern_mask_missing",
+              "fallback": "solid",
+              "field": "appearance.coatPattern",
+              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件尚無花色遮罩，該零件呈純色",
+              "requested": "tabby_mackerel"
             }
           ]
         }
@@ -5594,15 +5466,7 @@
         },
         {
           "kittenId": "vs-core-014#kitten-1",
-          "warnings": [
-            {
-              "code": "variant_fallback",
-              "fallback": "short_bobtail",
-              "field": "appearance.tail",
-              "message": "appearance.tail=\"long_straight\" 尚無母片，確定性回退至測試貓基準變體 short_bobtail",
-              "requested": "long_straight"
-            }
-          ]
+          "warnings": []
         },
         {
           "kittenId": "vs-core-014#kitten-2",
@@ -5918,11 +5782,11 @@
           "kittenId": "vs-core-015#kitten-2",
           "warnings": [
             {
-              "code": "variant_fallback",
-              "fallback": "flat_face",
-              "field": "appearance.head",
-              "message": "appearance.head=\"standard_round\" 尚無母片，確定性回退至測試貓基準變體 flat_face",
-              "requested": "standard_round"
+              "code": "pattern_mask_missing",
+              "fallback": "solid",
+              "field": "appearance.coatPattern",
+              "message": "appearance.coatPattern=\"tortoiseshell\" 部分零件尚無花色遮罩，該零件呈純色",
+              "requested": "tortoiseshell"
             }
           ]
         }
@@ -6243,15 +6107,7 @@
         },
         {
           "kittenId": "vs-core-016#kitten-4",
-          "warnings": [
-            {
-              "code": "variant_fallback",
-              "fallback": "big_round",
-              "field": "appearance.eyes",
-              "message": "appearance.eyes=\"almond\" 尚無母片，確定性回退至測試貓基準變體 big_round",
-              "requested": "almond"
-            }
-          ]
+          "warnings": []
         }
       ],
       "litter": {
@@ -6747,15 +6603,7 @@
         },
         {
           "kittenId": "vs-core-017#kitten-2",
-          "warnings": [
-            {
-              "code": "variant_fallback",
-              "fallback": "big_round",
-              "field": "appearance.eyes",
-              "message": "appearance.eyes=\"almond\" 尚無母片，確定性回退至測試貓基準變體 big_round",
-              "requested": "almond"
-            }
-          ]
+          "warnings": []
         },
         {
           "kittenId": "vs-core-017#kitten-3",
@@ -7472,15 +7320,7 @@
         },
         {
           "kittenId": "vs-core-019#kitten-2",
-          "warnings": [
-            {
-              "code": "variant_fallback",
-              "fallback": "big_round",
-              "field": "appearance.eyes",
-              "message": "appearance.eyes=\"almond\" 尚無母片，確定性回退至測試貓基準變體 big_round",
-              "requested": "almond"
-            }
-          ]
+          "warnings": []
         },
         {
           "kittenId": "vs-core-019#kitten-3",
@@ -7490,11 +7330,11 @@
           "kittenId": "vs-core-019#kitten-4",
           "warnings": [
             {
-              "code": "variant_fallback",
-              "fallback": "flat_face",
-              "field": "appearance.head",
-              "message": "appearance.head=\"standard_round\" 尚無母片，確定性回退至測試貓基準變體 flat_face",
-              "requested": "standard_round"
+              "code": "pattern_mask_missing",
+              "fallback": "solid",
+              "field": "appearance.coatPattern",
+              "message": "appearance.coatPattern=\"tortoiseshell\" 部分零件尚無花色遮罩，該零件呈純色",
+              "requested": "tortoiseshell"
             }
           ]
         }
@@ -7987,18 +7827,11 @@
           "kittenId": "vs-core-020#kitten-0",
           "warnings": [
             {
-              "code": "variant_fallback",
-              "fallback": "flat_face",
-              "field": "appearance.head",
-              "message": "appearance.head=\"standard_round\" 尚無母片，確定性回退至測試貓基準變體 flat_face",
-              "requested": "standard_round"
-            },
-            {
-              "code": "variant_fallback",
-              "fallback": "big_round",
-              "field": "appearance.eyes",
-              "message": "appearance.eyes=\"almond\" 尚無母片，確定性回退至測試貓基準變體 big_round",
-              "requested": "almond"
+              "code": "pattern_mask_missing",
+              "fallback": "solid",
+              "field": "appearance.coatPattern",
+              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件尚無花色遮罩，該零件呈純色",
+              "requested": "tabby_mackerel"
             }
           ]
         },
@@ -8010,11 +7843,11 @@
           "kittenId": "vs-core-020#kitten-2",
           "warnings": [
             {
-              "code": "variant_fallback",
-              "fallback": "flat_face",
-              "field": "appearance.head",
-              "message": "appearance.head=\"standard_round\" 尚無母片，確定性回退至測試貓基準變體 flat_face",
-              "requested": "standard_round"
+              "code": "pattern_mask_missing",
+              "fallback": "solid",
+              "field": "appearance.coatPattern",
+              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件尚無花色遮罩，該零件呈純色",
+              "requested": "tabby_mackerel"
             }
           ]
         },
@@ -8022,11 +7855,11 @@
           "kittenId": "vs-core-020#kitten-3",
           "warnings": [
             {
-              "code": "variant_fallback",
-              "fallback": "flat_face",
-              "field": "appearance.head",
-              "message": "appearance.head=\"standard_round\" 尚無母片，確定性回退至測試貓基準變體 flat_face",
-              "requested": "standard_round"
+              "code": "pattern_mask_missing",
+              "fallback": "solid",
+              "field": "appearance.coatPattern",
+              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件尚無花色遮罩，該零件呈純色",
+              "requested": "tabby_mackerel"
             }
           ]
         },

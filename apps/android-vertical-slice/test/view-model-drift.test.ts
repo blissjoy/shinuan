@@ -134,12 +134,14 @@ describe('Web / Android view-model 防漂移（FIXTURE-CORE 20 seed）', () => {
 });
 
 describe('Android 副本 App 單元測試', () => {
-  it('缺圖（placeholderWarnings）標示：vs-core-001 第 5 隻顯示暫代文案，無警告者為 null', () => {
-    const views = litter(and.source, 'vs-core-001').kittens;
+  it('缺圖（placeholderWarnings）標示：vs-core-002 第 5 隻（pattern_mask_missing）顯示暫代文案，無警告者為 null', () => {
+    // 預期值由重產後夾具推導：vs-core-001 已無警告；vs-core-002 第 5 隻為花色 tortoiseshell 缺遮罩。
+    const views = litter(and.source, 'vs-core-002').kittens;
     const k = views[4]!;
-    expect(k.placeholderWarnings.length).toBeGreaterThan(0);
+    expect(k.placeholderWarnings.map((w) => [w.code, w.field, w.requested])).toEqual([['pattern_mask_missing', 'appearance.coatPattern', 'tortoiseshell']]);
     const card = andCard.buildKittenCard(k);
-    expect(card.placeholderLabel).toBe('🎨 部分部位美術製作中（實際：頭型 standard_round、眼型 droopy_cute、體型 normal）');
+    expect(card.placeholderLabel).toBe('🎨 部分部位美術製作中（實際：花色 tortoiseshell）');
+    expect(litter(and.source, 'vs-core-001').kittens.every((v) => v.placeholderWarnings.length === 0)).toBe(true);
     expect(card.placeholderLabel?.startsWith(andCard.PLACEHOLDER_LABEL_PREFIX)).toBe(true);
     expect(andCard.placeholderLabel([])).toBeNull();
     const clean = views.find((v) => v.placeholderWarnings.length === 0);
