@@ -149,7 +149,7 @@ function Main({ loaded }: { loaded: LoadedFixture }): React.JSX.Element {
     setSnap(null);
     if (r.error) return { ok: false, error: flowErrorText(r.error) };
     if (upTo === 'adopted' && r.state.step !== 'ADOPTED') return { ok: false, error: '流程未能走到領養完成' };
-    return { ok: true, data: { step: r.state.step } };
+    return { ok: true, data: upTo === 'litter' ? { step: r.state.step, kittens: r.state.litter?.kittens.length ?? 0 } : { step: r.state.step } };
   };
 
   const currentParents = (): Parents | null => flowRef.current.parents ?? (fatherId && motherId ? { fatherParentId: fatherId, motherParentId: motherId } : (pairs[0] ?? null));
@@ -182,6 +182,11 @@ function Main({ loaded }: { loaded: LoadedFixture }): React.JSX.Element {
       if (!parents) return { ok: false, error: '沒有可用的父母配對' };
       return rebuild(parents, 'adopted', seedRef.current, n && n !== '' ? n : DEFAULT_ADOPT_NAME);
     },
+    litter: () => {
+      const parents = currentParents();
+      if (!parents) return { ok: false, error: '沒有可用的父母配對' };
+      return rebuild(parents, 'litter', seedRef.current, name);
+    },
     home: async (a) => {
       const ctrl = homeRef.current;
       if (!ctrl) return { ok: false, error: '尚未進入 Home（尚無領養的小貓）' };
@@ -212,6 +217,7 @@ function Main({ loaded }: { loaded: LoadedFixture }): React.JSX.Element {
           step: flowRef.current.step,
           composeCount: COMPOSE_LOG.length,
           composeLast: COMPOSE_LOG[COMPOSE_LOG.length - 1] ?? null,
+          cardsDone: COMPOSE_LOG.filter((e) => e.purpose === 'card').length,
           pool: POOL_TIMINGS,
           stageTiming: STAGE_TIMING.snapshotCompact(),
           riveInstances: { created: STAGE_STATS.created, disposed: STAGE_STATS.disposed, failed: STAGE_STATS.failed, live: liveStageCount() },

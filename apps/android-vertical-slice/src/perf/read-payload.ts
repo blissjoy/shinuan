@@ -126,6 +126,8 @@ export interface ReadPayloadInput {
   readonly step: string;
   readonly composeCount: number;
   readonly composeLast: ReadComposeEntryLike | null;
+  /** D21：COMPOSE_LOG 中 purpose='card' 的筆數（卡牌圖已合成並寫檔）；缺省視為 0。 */
+  readonly cardsDone?: number;
   readonly pool: unknown;
   readonly stageTiming: unknown;
   readonly riveInstances: unknown;
@@ -140,7 +142,7 @@ export function buildReadPayload(i: ReadPayloadInput): Record<string, unknown> {
     mouthExprIndex: i.expression?.mouthExprIndex ?? null,
     home: i.home ?? null,
     step: i.step,
-    compose: { count: i.composeCount, last: boundComposeEntry(i.composeLast), pool: i.pool },
+    compose: { count: i.composeCount, cardsDone: i.cardsDone ?? 0, last: boundComposeEntry(i.composeLast), pool: i.pool },
     stageTiming: i.stageTiming,
     riveInstances: i.riveInstances,
   };

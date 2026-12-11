@@ -14,6 +14,7 @@ function make() {
     home: (a) => (calls.push(['home', a]), ok),
     read: () => (calls.push(['read']), ok),
     rect: () => (calls.push(['rect']), ok),
+    litter: () => (calls.push(['litter']), ok),
   };
   const run = (url: string) => {
     const p = parseDeepLink(url);
@@ -33,6 +34,7 @@ describe('handleDeepLink', () => {
     for (const a of ['pet', 'eat', 'sleep', 'wake', 'water']) await run(`shinuanvslice://c?cmd=home-${a}`);
     await run('shinuanvslice://c?cmd=read');
     await run('shinuanvslice://c?cmd=rect');
+    await run('shinuanvslice://c?cmd=litter');
     expect(calls).toEqual([
       ['seed', 'vs-core-003'],
       ['pair', 'a', 'b'],
@@ -45,7 +47,19 @@ describe('handleDeepLink', () => {
       ['home', 'water'],
       ['read'],
       ['rect'],
+      ['litter'],
     ]);
+  });
+
+  it('D21：litter 回傳資料原樣輸出；未提供 litter 動作時 ok:false', async () => {
+    const { actions, logs } = make();
+    actions.litter = () => ({ ok: true, data: { step: 'LITTER_RESULT', kittens: 3 } });
+    const r = await handleDeepLink({ cmd: 'litter', params: {} }, actions, (e, d) => logs.push([e, d]));
+    expect(r).toEqual({ ok: true, data: { step: 'LITTER_RESULT', kittens: 3 } });
+    expect(logs[0]?.[1]).toEqual({ cmd: 'litter', ok: true, data: { step: 'LITTER_RESULT', kittens: 3 } });
+    delete actions.litter;
+    const r2 = await handleDeepLink({ cmd: 'litter', params: {} }, actions, () => undefined);
+    expect(r2).toEqual({ ok: false, error: '未提供 litter' });
   });
 
   it('成功與失敗都輸出 DEEPLINK_RESULT', async () => {

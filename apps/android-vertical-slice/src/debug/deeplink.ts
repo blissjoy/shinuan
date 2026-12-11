@@ -19,6 +19,8 @@ export const DEEPLINK_COMMANDS = [
   'home-water',
   'read',
   'rect',
+  // #190／D21：停在小貓卡牌畫面（LITTER_RESULT）
+  'litter',
   // #190：原生 PNG 編解碼真機比對（指令名 ≤ 24 字元；分批 from／count）
   'codec-verify-decode',
   'codec-verify-encode',

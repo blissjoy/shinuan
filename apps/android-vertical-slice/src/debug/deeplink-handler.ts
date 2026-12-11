@@ -19,6 +19,8 @@ export interface DeepLinkActions {
   home(action: HomeCmd): ActionOutcome | Promise<ActionOutcome>;
   read(): ActionOutcome | Promise<ActionOutcome>;
   rect(): ActionOutcome | Promise<ActionOutcome>;
+  /** #190／D21：重走流程停在小貓卡牌畫面（LITTER_RESULT），回傳 { step, kittens }；卡牌圖載入進度由 `read` 的 cardsDone 輪詢。 */
+  litter?(): ActionOutcome | Promise<ActionOutcome>;
   /** #190：原生解碼 vs TS decodePng 比對（params：from、count）。 */
   verifyDecode?(params: Readonly<Record<string, string>>): ActionOutcome | Promise<ActionOutcome>;
   /** #190：原生編碼寫檔讀回 vs 輸入 RGBA 比對（params：from、count）。 */
@@ -58,6 +60,9 @@ export async function handleDeepLink(parsed: ParsedDeepLink, actions: DeepLinkAc
         break;
       case 'rect':
         outcome = await actions.rect();
+        break;
+      case 'litter':
+        outcome = actions.litter ? await actions.litter() : { ok: false, error: '未提供 litter' };
         break;
       case 'codec-verify-decode':
         outcome = actions.verifyDecode ? await actions.verifyDecode(params) : { ok: false, error: '未提供 verifyDecode' };
