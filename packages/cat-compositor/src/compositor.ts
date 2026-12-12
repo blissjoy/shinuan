@@ -377,6 +377,115 @@ type VariantField = 'head' | 'ears' | 'eyes' | 'body' | 'tail';
 
 const FUR_REQUIRED = ['fur_base', 'linework'] as const;
 
+/** 圖層存在判定：`(part, variant, layer)` 對應之 `<part>__<variant>__<layer>` 圖層是否可用。 */
+export type LayerPresence = (part: string, variant: string, layer: string) => boolean;
+
+/** {@link resolveCompositorVariants} 之結果。 */
+export interface ResolvedCompositorVariants {
+  /** 解析後之品種變體（未產圖者已回退至測試貓基準）。 */
+  readonly variants: { head: string; ears: string; eyes: string; body: string; tail: string };
+  /** 四肢實際使用之變體。 */
+  readonly limbVariant: string;
+  /** 依序為 options 警告（`resolved.warnings`）→ 變體 → 四肢 → 遮罩；呼叫端可再附加。 */
+  readonly warnings: CompositorWarning[];
+}
+
+/**
+ * 變體、四肢與缺花色遮罩判定（純函式；不讀像素，只依圖層是否存在）。
+ * `composeCatParts` 與 `predictCompositorWarnings` 共用本實作，確保兩者警告內容與順序一致。
+ */
+export function resolveCompositorVariants(
+  appearance: PetAppearance,
+  resolved: ResolvedVisualOptions,
+  has: LayerPresence,
+): ResolvedCompositorVariants {
+  const hasAll = (part: string, variant: string, layers: readonly string[]): boolean =>
+    layers.every((layer) => has(part, variant, layer));
+  const warnings: CompositorWarning[] = [...resolved.warnings];
+
+  /** 解析品種變體：未產圖之變體記錄警告並確定性回退至測試貓基準（§2.1）。 */
+  const resolveVariant = (
+    field: VariantField,
+    requested: unknown,
+    probeParts: readonly string[],
+    requiredLayers: readonly string[],
+  ): string => {
+    const baseline = BASELINE_VARIANTS[field];
+    if (typeof requested === 'string' && probeParts.every((part) => hasAll(part, requested, requiredLayers))) {
+      return requested;
+    }
+    warnings.push({
+      code: 'variant_fallback',
+      field: `appearance.${field}`,
+      requested,
+      fallback: baseline,
+      message: `appearance.${field}=${JSON.stringify(requested)} 尚無母片，確定性回退至測試貓基準變體 ${baseline}`,
+    });
+    return baseline;
+  };
+
+  const variants = {
+    head: resolveVariant('head', appearance.head, ['head'], FUR_REQUIRED),
+    ears: resolveVariant('ears', appearance.ears, ['ear_L', 'ear_R'], FUR_REQUIRED),
+    eyes: resolveVariant('eyes', appearance.eyes, ['eye_socket_L', 'eye_socket_R'], ['linework']),
+    body: resolveVariant('body', appearance.body, ['body_torso'], FUR_REQUIRED),
+    tail: resolveVariant('tail', appearance.tail, ['tail'], FUR_REQUIRED),
+  };
+
+  // 四肢（AC-3）：解析後 body 為 short_legs 時用短腿四肢；資產缺漏則回退 standard 並發出至多 1 筆警告。
+  const limbParts = ['arm_L', 'arm_R', 'leg_L', 'leg_R'] as const;
+  let limbVariant: string = FIXED_VARIANTS.limb;
+  if (variants.body === SHORT_LEGS_BODY) {
+    if (limbParts.every((part) => hasAll(part, SHORT_LEGS_LIMB_VARIANT, FUR_REQUIRED))) {
+      limbVariant = SHORT_LEGS_LIMB_VARIANT;
+    } else {
+      warnings.push({
+        code: 'variant_fallback',
+        field: 'appearance.body',
+        requested: appearance.body,
+        fallback: FIXED_VARIANTS.limb,
+        message: `appearance.body=${JSON.stringify(appearance.body)} 尚無短腿四肢母片，四肢確定性回退至 ${FIXED_VARIANTS.limb}`,
+      });
+    }
+  }
+
+  // 缺花色遮罩（AC-4，D7-R2）：逐一比對遮罩；同零件基準變體有某遮罩而解析後變體沒有該遮罩時
+  // （含部分缺漏，如 calico 只缺 patch_a 或 patch_b），每次合成同一花色最多 1 筆警告。
+  const maskPattern = resolved.coatPattern;
+  const patternMaskNames = PATTERN_MASK_LAYERS[maskPattern];
+  if (patternMaskNames.length > 0) {
+    const partVariants: Readonly<Record<string, readonly [string, string]>> = {
+      head: [BASELINE_VARIANTS.head, variants.head],
+      ear_L: [BASELINE_VARIANTS.ears, variants.ears],
+      ear_R: [BASELINE_VARIANTS.ears, variants.ears],
+      body_torso: [BASELINE_VARIANTS.body, variants.body],
+      arm_L: [FIXED_VARIANTS.limb, limbVariant],
+      arm_R: [FIXED_VARIANTS.limb, limbVariant],
+      leg_L: [FIXED_VARIANTS.limb, limbVariant],
+      leg_R: [FIXED_VARIANTS.limb, limbVariant],
+      tail: [BASELINE_VARIANTS.tail, variants.tail],
+    };
+    const missing = PATTERN_APPLICABLE_PARTS[maskPattern].some((part) => {
+      const pair = partVariants[part];
+      return (
+        pair !== undefined &&
+        patternMaskNames.some((layer) => has(part, pair[0], layer) && !has(part, pair[1], layer))
+      );
+    });
+    if (missing) {
+      warnings.push({
+        code: 'pattern_mask_missing',
+        field: 'appearance.coatPattern',
+        requested: maskPattern,
+        fallback: FALLBACK_COAT_PATTERN,
+        message: `appearance.coatPattern=${JSON.stringify(maskPattern)} 部分零件缺少花色遮罩，缺少的花紋區塊呈純色`,
+      });
+    }
+  }
+
+  return { variants, limbVariant, warnings };
+}
+
 function defaultWarn(warning: CompositorWarning): void {
   const c = (globalThis as { console?: { warn?: (...args: unknown[]) => void } }).console;
   c?.warn?.(`[cat-compositor] ${warning.message}`);
@@ -464,91 +573,12 @@ function buildCatCompositor(
   steps.push(() => void featurePlan('nose'));
   steps.push(() => void featurePlan('paw_pad'));
 
-  /** 解析品種變體：未產圖之變體記錄警告並確定性回退至測試貓基準（§2.1）。 */
-  const resolveVariant = (
-    field: VariantField,
-    requested: unknown,
-    probeParts: readonly string[],
-    requiredLayers: readonly string[],
-    warnings: CompositorWarning[],
-  ): string => {
-    const baseline = BASELINE_VARIANTS[field];
-    if (typeof requested === 'string' && probeParts.every((part) => hasAll(part, requested, requiredLayers))) {
-      return requested;
-    }
-    warnings.push({
-      code: 'variant_fallback',
-      field: `appearance.${field}`,
-      requested,
-      fallback: baseline,
-      message: `appearance.${field}=${JSON.stringify(requested)} 尚無母片，確定性回退至測試貓基準變體 ${baseline}`,
-    });
-    return baseline;
-  };
-
   const computeKey = (appearance: PetAppearance, resolved: ResolvedVisualOptions): string =>
     sha256Utf8(canonicalJson(buildCacheKeyPayload(appearance, resolved)));
 
   const compose = (appearance: PetAppearance, resolved: ResolvedVisualOptions, cacheKey: string): ComposedCatParts => {
-    const warnings: CompositorWarning[] = [...resolved.warnings];
-    const variants = {
-      head: resolveVariant('head', appearance.head, ['head'], FUR_REQUIRED, warnings),
-      ears: resolveVariant('ears', appearance.ears, ['ear_L', 'ear_R'], FUR_REQUIRED, warnings),
-      eyes: resolveVariant('eyes', appearance.eyes, ['eye_socket_L', 'eye_socket_R'], ['linework'], warnings),
-      body: resolveVariant('body', appearance.body, ['body_torso'], FUR_REQUIRED, warnings),
-      tail: resolveVariant('tail', appearance.tail, ['tail'], FUR_REQUIRED, warnings),
-    };
-
-    // 四肢（AC-3）：解析後 body 為 short_legs 時用短腿四肢；資產缺漏則回退 standard 並發出至多 1 筆警告。
-    const limbParts = ['arm_L', 'arm_R', 'leg_L', 'leg_R'] as const;
-    let limbVariant: string = FIXED_VARIANTS.limb;
-    if (variants.body === SHORT_LEGS_BODY) {
-      if (limbParts.every((part) => hasAll(part, SHORT_LEGS_LIMB_VARIANT, FUR_REQUIRED))) {
-        limbVariant = SHORT_LEGS_LIMB_VARIANT;
-      } else {
-        warnings.push({
-          code: 'variant_fallback',
-          field: 'appearance.body',
-          requested: appearance.body,
-          fallback: FIXED_VARIANTS.limb,
-          message: `appearance.body=${JSON.stringify(appearance.body)} 尚無短腿四肢母片，四肢確定性回退至 ${FIXED_VARIANTS.limb}`,
-        });
-      }
-    }
-
-    // 缺花色遮罩（AC-4，D7-R2）：逐一比對遮罩；同零件基準變體有某遮罩而解析後變體沒有該遮罩時
-    // （含部分缺漏，如 calico 只缺 patch_a 或 patch_b），每次合成同一花色最多 1 筆警告。
-    const maskPattern = resolved.coatPattern;
-    const patternMaskNames = PATTERN_MASK_LAYERS[maskPattern];
-    if (patternMaskNames.length > 0) {
-      const partVariants: Readonly<Record<string, readonly [string, string]>> = {
-        head: [BASELINE_VARIANTS.head, variants.head],
-        ear_L: [BASELINE_VARIANTS.ears, variants.ears],
-        ear_R: [BASELINE_VARIANTS.ears, variants.ears],
-        body_torso: [BASELINE_VARIANTS.body, variants.body],
-        arm_L: [FIXED_VARIANTS.limb, limbVariant],
-        arm_R: [FIXED_VARIANTS.limb, limbVariant],
-        leg_L: [FIXED_VARIANTS.limb, limbVariant],
-        leg_R: [FIXED_VARIANTS.limb, limbVariant],
-        tail: [BASELINE_VARIANTS.tail, variants.tail],
-      };
-      const missing = PATTERN_APPLICABLE_PARTS[maskPattern].some((part) => {
-        const pair = partVariants[part];
-        return (
-          pair !== undefined &&
-          patternMaskNames.some((layer) => has(part, pair[0], layer) && !has(part, pair[1], layer))
-        );
-      });
-      if (missing) {
-        warnings.push({
-          code: 'pattern_mask_missing',
-          field: 'appearance.coatPattern',
-          requested: maskPattern,
-          fallback: FALLBACK_COAT_PATTERN,
-          message: `appearance.coatPattern=${JSON.stringify(maskPattern)} 部分零件缺少花色遮罩，缺少的花紋區塊呈純色`,
-        });
-      }
-    }
+    // 變體、四肢與缺遮罩判定與 `predictCompositorWarnings` 共用同一實作（#212 §6 W-A）。
+    const { variants, limbVariant, warnings } = resolveCompositorVariants(appearance, resolved, has);
 
     // 色彩（直接採用 colorParams HEX，嚴禁再次疊加 lightnessDelta／saturationDelta；§1.1）。
     const primary = parseHex(appearance.colorParams.primaryHex, 'colorParams.primaryHex');
