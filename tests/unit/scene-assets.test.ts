@@ -30,7 +30,13 @@ const manifestText = readFileSync(MANIFEST_PATH, 'utf8');
 const manifest = JSON.parse(manifestText) as { schemaVersion: number; assets: ManifestAsset[] };
 
 const EXPECTED_FILES: Record<string, string[]> = {
-  backgrounds: ['room_bg__cozy_night.png', 'room_bg__warm_day.png'],
+  backgrounds: [
+    'room_bg__cozy_night.png',
+    'room_bg__father_room.png',
+    'room_bg__litter_room.png',
+    'room_bg__mother_room.png',
+    'room_bg__warm_day.png',
+  ],
   'status-icons': [
     'icon_angry.png',
     'icon_ball.png',
@@ -76,13 +82,13 @@ describe('assets/scene 檔案清冊（AC-1）', () => {
     expect(entries.map((e) => e.name).sort()).toEqual([...expected].sort());
   });
 
-  it('manifest 的 path 集合等於實際檔案集合（共 14 張）', () => {
+  it('manifest 的 path 集合等於實際檔案集合（共 17 張）', () => {
     const actual: string[] = [];
     for (const [dir, names] of Object.entries(EXPECTED_FILES)) {
       for (const n of names) actual.push(`assets/scene/${dir}/${n}`);
     }
     expect(manifest.assets.map((a) => a.path).sort()).toEqual(actual.sort());
-    expect(manifest.assets).toHaveLength(14);
+    expect(manifest.assets).toHaveLength(17);
   });
 });
 
