@@ -79,13 +79,16 @@ function selectableBreed(cards: readonly { selectable: boolean; breedLabel: stri
 
 describe('一胎卡片（F-5、E8）', () => {
   it('暫代標示文案：🎨 部分部位美術製作中（實際：部位 要求值…）', () => {
-    // 預期值由重產後夾具推導：vs-core-001 已無暫代警告；vs-core-002 第 5 隻為 pattern_mask_missing（花色 tortoiseshell）。
+    // batch-06 遮罩入庫（#213）後夾具已無 pattern_mask_missing：vs-core-001／002 皆無暫代警告；
+    // 暫代文案改以合成警告驗證（欄位形狀與 cat-compositor 的 CompositorWarning 一致）。
     const clean = litterOf('vs-core-001').kittens[4]!;
     expect(clean.placeholderWarnings).toEqual([]);
     expect(placeholderLabel(clean.placeholderWarnings)).toBeNull();
     const k = litterOf('vs-core-002').kittens[4]!;
-    expect(k.placeholderWarnings.map((w) => [w.code, w.field, w.requested])).toEqual([['pattern_mask_missing', 'appearance.coatPattern', 'tortoiseshell']]);
-    expect(placeholderLabel(k.placeholderWarnings)).toBe('🎨 部分部位美術製作中（實際：花色 tortoiseshell）');
+    expect(k.placeholderWarnings).toEqual([]);
+    expect(placeholderLabel(k.placeholderWarnings)).toBeNull();
+    const synthetic = [{ code: 'pattern_mask_missing', field: 'appearance.coatPattern', requested: 'tortoiseshell', fallback: 'solid', message: 'synthetic' }] as unknown as KittenView['placeholderWarnings'];
+    expect(placeholderLabel(synthetic)).toBe('🎨 部分部位美術製作中（實際：花色 tortoiseshell）');
     expect(PLACEHOLDER_LABEL_PREFIX).toBe('🎨 部分部位美術製作中');
     expect(placeholderLabel([])).toBeNull();
   });
@@ -131,7 +134,11 @@ describe('一胎卡片（F-5、E8）', () => {
   });
 
   it('compareWarnings：相同為一致；內容或順序不同為不一致', () => {
-    const w = [...litterOf('vs-core-002').kittens[4]!.placeholderWarnings, ...litterOf('vs-core-003').kittens[2]!.placeholderWarnings]; // 夾具中兩筆不同花色的 pattern_mask_missing
+    // 夾具已無警告（#213）：以兩筆合成的不同花色 pattern_mask_missing 驗證比對邏輯
+    const w = [
+      { code: 'pattern_mask_missing', field: 'appearance.coatPattern', requested: 'tortoiseshell', fallback: 'solid', message: 'synthetic-1' },
+      { code: 'pattern_mask_missing', field: 'appearance.coatPattern', requested: 'calico', fallback: 'solid', message: 'synthetic-2' },
+    ] as unknown as KittenView['placeholderWarnings'][number][];
     expect(w.length).toBe(2);
     expect(compareWarnings(w, w).equal).toBe(true);
     expect(compareWarnings(w.slice(1), w).equal).toBe(false);

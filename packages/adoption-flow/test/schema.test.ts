@@ -127,12 +127,17 @@ describe('FIXTURE-CORE Schema', () => {
   });
 
   it('暫代警告：代碼、欄位與長度錯誤', () => {
-    const idx = cloneFixture()['entries'].findIndex((e: any) => e.kittenWarnings.some((k: any) => k.warnings.length > 0));
-    expect(idx).toBeGreaterThanOrEqual(0);
-    const kIdx = cloneFixture()['entries'][idx].kittenWarnings.findIndex((k: any) => k.warnings.length > 0);
-    expect(issuesOf((f) => (f['entries'][idx].kittenWarnings[kIdx].warnings[0].code = 'made_up'))).toContain('.code');
-    expect(issuesOf((f) => delete f['entries'][idx].kittenWarnings[kIdx].warnings[0].fallback)).toContain('.fallback');
-    expect(issuesOf((f) => delete f['entries'][idx].kittenWarnings[kIdx].warnings[0].requested)).toContain('.requested');
+    // 美術部位補齊後真實夾具已無警告；改為對 clone 注入一筆合成警告（斷言強度不變）。
+    const idx = 0;
+    const kIdx = 0;
+    const inject = (f: Record<string, any>): void => {
+      f['entries'][idx].kittenWarnings[kIdx].warnings = [
+        { code: 'pattern_mask_missing', field: 'coatPattern', requested: 'calico', fallback: 'solid', message: 'synthetic' },
+      ];
+    };
+    expect(issuesOf((f) => (inject(f), (f['entries'][idx].kittenWarnings[kIdx].warnings[0].code = 'made_up')))).toContain('.code');
+    expect(issuesOf((f) => (inject(f), delete f['entries'][idx].kittenWarnings[kIdx].warnings[0].fallback))).toContain('.fallback');
+    expect(issuesOf((f) => (inject(f), delete f['entries'][idx].kittenWarnings[kIdx].warnings[0].requested))).toContain('.requested');
     expect(issuesOf((f) => f['entries'][0].kittenWarnings.pop())).toContain('length must equal kittens length');
     expect(issuesOf((f) => (f['entries'][0].kittenWarnings[0].kittenId = 'zzz'))).toContain('kittenWarnings[0].kittenId');
     expect(issuesOf((f) => delete f['entries'][0].kittenWarnings)).toContain('kittenWarnings');

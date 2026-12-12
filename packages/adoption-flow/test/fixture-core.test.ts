@@ -129,8 +129,10 @@ describe('逐位元重現與過期偵測（E5；AC-2、AC-4）', () => {
     expect(result.upToDate).toBe(false);
   });
 
-  it('負向：暫代警告來源改變（美術部位補齊後警告消失）→ 過期偵測失敗', () => {
-    const result = checkFixtureStaleness(readFixtureText(), renderFixtureCoreText({ ...input, collectWarnings: () => [] }));
+  it('負向：暫代警告來源改變（注入合成警告）→ 過期偵測失敗', () => {
+    const synthetic = () =>
+      [{ code: 'pattern_mask_missing', field: 'coatPattern', requested: 'calico', fallback: 'solid', message: 'synthetic' }] as const;
+    const result = checkFixtureStaleness(readFixtureText(), renderFixtureCoreText({ ...input, collectWarnings: synthetic }));
     expect(result.upToDate).toBe(false);
   });
 

@@ -169,24 +169,45 @@ describe('缺花色遮罩警告 pattern_mask_missing（AC-4）', () => {
       .composeCatParts(app)
       .warnings.filter((w) => w.code === 'pattern_mask_missing');
 
-  it('B 組頭＋虎斑：觸發 1 筆', () => {
-    const w = maskWarnings(mergedPool, appearance({ head: 'standard_round', coatPattern: 'tabby_mackerel' }));
+  // batch-06 遮罩入庫（#213）後，真實資產池的 B 組頭／體不再缺遮罩；缺遮罩負向案例以合成資產池驗證。
+  // 以加菲真實資產池複製 flat_face 頭為合成變體 head_nomask，並剔除指定遮罩（基準 flat_face 兩遮罩皆有）。
+  const buildSynthetic = (drop: (name: string) => boolean): CatAssetPool => {
+    const layers = new Map(exoticPool.layers);
+    for (const [key, img] of exoticPool.layers) {
+      if (!key.startsWith('head__flat_face__')) continue;
+      const name = key.slice('head__flat_face__'.length);
+      if (drop(name)) continue;
+      layers.set(`head__head_nomask__${name}`, img);
+    }
+    return { resolution: exoticPool.resolution, layers };
+  };
+
+  it('合成資產池：變體缺虎斑遮罩＋虎斑：觸發 1 筆', () => {
+    const pool = buildSynthetic((n) => n === 'mask_tabby_mackerel');
+    const w = maskWarnings(pool, appearance({ head: 'head_nomask', coatPattern: 'tabby_mackerel' }));
     expect(w).toHaveLength(1);
     expect(w[0]!.field).toBe('appearance.coatPattern');
     expect(w[0]!.requested).toBe('tabby_mackerel');
     expect(w[0]!.fallback).toBe('solid');
   });
 
+  it('真實資產池：B 組頭＋各花色（standard_round／chubby_round）零警告', () => {
+    const patterns: CoatPatternTrait[] = ['tabby_mackerel', 'bicolor_tuxedo', 'calico', 'tortoiseshell', 'starry_rare', 'colorpoint'];
+    for (const head of ['standard_round', 'chubby_round', 'square_muzzle']) {
+      for (const p of patterns) {
+        expect(maskWarnings(mergedPool, appearance({ head, coatPattern: p })), `${head}/${p}`).toEqual([]);
+      }
+    }
+  });
+
   it('B 組頭＋純色：不觸發', () => {
     expect(maskWarnings(mergedPool, appearance({ head: 'standard_round', coatPattern: 'solid' }))).toEqual([]);
   });
 
-  it('B 組頭＋玳瑁：觸發', () => {
-    expect(maskWarnings(mergedPool, appearance({ head: 'standard_round', coatPattern: 'tortoiseshell' }))).toHaveLength(1);
-  });
-
-  it('B 組頭＋三花：觸發', () => {
-    expect(maskWarnings(mergedPool, appearance({ head: 'standard_round', coatPattern: 'calico' }))).toHaveLength(1);
+  it('合成資產池：變體缺全部遮罩＋玳瑁／三花：各觸發 1 筆', () => {
+    const pool = buildSynthetic((n) => n.startsWith('mask_'));
+    expect(maskWarnings(pool, appearance({ head: 'head_nomask', coatPattern: 'tortoiseshell' }))).toHaveLength(1);
+    expect(maskWarnings(pool, appearance({ head: 'head_nomask', coatPattern: 'calico' }))).toHaveLength(1);
   });
 
   it('加菲＋重點色：不觸發；加菲目錄下所有花色皆不觸發', () => {
@@ -197,11 +218,18 @@ describe('缺花色遮罩警告 pattern_mask_missing（AC-4）', () => {
     }
   });
 
-  it('全 B 組變體＋三花：同一花色最多 1 筆，且排在所有 variant_fallback 之後', () => {
+  it('全 B 組變體＋三花（真實資產池）：頭與體遮罩齊全，無 pattern_mask_missing', () => {
     const c = createCatCompositor(mergedPool, { onWarning: noop });
     const parts = c.composeCatParts(
       appearance({ head: 'chubby_round', ears: 'folded_tip', body: 'short_legs', tail: 'kinked_kirin', coatPattern: 'calico' }),
     );
+    expect(parts.warnings.filter((w) => w.code === 'pattern_mask_missing')).toHaveLength(0);
+  });
+
+  it('合成資產池：同一花色缺遮罩最多 1 筆，且排在所有 variant_fallback 之後', () => {
+    const pool = buildSynthetic((n) => n.startsWith('mask_'));
+    const c = createCatCompositor(pool, { onWarning: noop });
+    const parts = c.composeCatParts(appearance({ head: 'head_nomask', ears: 'no_such_ear', coatPattern: 'calico' }));
     expect(parts.warnings.filter((w) => w.code === 'pattern_mask_missing')).toHaveLength(1);
     expect(parts.warnings[parts.warnings.length - 1]!.code).toBe('pattern_mask_missing');
   });
@@ -228,10 +256,10 @@ describe('缺花色遮罩警告 pattern_mask_missing（AC-4）', () => {
     expect(run(build(false))).toEqual([]);
   });
 
-  it('警告不改變像素：缺遮罩時與純色合成之 slot_head 相同', () => {
-    const c = createCatCompositor(mergedPool, { onWarning: noop });
-    const tabby = c.composeCatParts(appearance({ head: 'standard_round', coatPattern: 'tabby_mackerel' }));
-    const solid = c.composeCatParts(appearance({ head: 'standard_round', coatPattern: 'solid' }));
+  it('警告不改變像素：缺遮罩時與純色合成之 slot_head 相同（合成資產池）', () => {
+    const c = createCatCompositor(buildSynthetic((n) => n === 'mask_tabby_mackerel'), { onWarning: noop });
+    const tabby = c.composeCatParts(appearance({ head: 'head_nomask', coatPattern: 'tabby_mackerel' }));
+    const solid = c.composeCatParts(appearance({ head: 'head_nomask', coatPattern: 'solid' }));
     expect(hash(tabby.slots.slot_head)).toBe(hash(solid.slots.slot_head));
   });
 });

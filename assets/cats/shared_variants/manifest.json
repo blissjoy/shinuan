@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "task": "SHINUAN-ART-INTAKE-01",
+  "task": "SHINUAN-ART-INTAKE-02",
   "pipelineVersion": "shinuan-art-intake/v1",
   "canvas": {
     "width": 1024,
@@ -42,8 +42,8 @@
     }
   },
   "catalog": {
-    "sources": 35,
-    "outputs": 47
+    "sources": 73,
+    "outputs": 85
   },
   "assets": [
     {
@@ -285,6 +285,201 @@
       }
     },
     {
+      "id": "body_torso__giant_fluffy__mask_bicolor_tuxedo",
+      "file": "body_torso__giant_fluffy__mask_bicolor_tuxedo.png",
+      "sha256": "e8b26c8482a62c2cec6bf59fcbf4cf8926e1feadf66069bdf815db1de5b0116a",
+      "bytes": 61309,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "giant_fluffy",
+      "layer": "mask_bicolor_tuxedo",
+      "contentBBox": {
+        "x": 241,
+        "y": 189,
+        "width": 542,
+        "height": 702
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/body_torso__giant_fluffy__mask_bicolor_tuxedo.png",
+        "sha256": "e8b26c8482a62c2cec6bf59fcbf4cf8926e1feadf66069bdf815db1de5b0116a",
+        "split": "none"
+      }
+    },
+    {
+      "id": "body_torso__giant_fluffy__mask_calico_patch_a",
+      "file": "body_torso__giant_fluffy__mask_calico_patch_a.png",
+      "sha256": "32e9952bcaded15b17fa929b9fba1446686fc41b387ba5aca84a4934715bd433",
+      "bytes": 101548,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "giant_fluffy",
+      "layer": "mask_calico_patch_a",
+      "contentBBox": {
+        "x": 190,
+        "y": 175,
+        "width": 687,
+        "height": 724
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/body_torso__giant_fluffy__mask_calico_patch_a.png",
+        "sha256": "32e9952bcaded15b17fa929b9fba1446686fc41b387ba5aca84a4934715bd433",
+        "split": "none"
+      }
+    },
+    {
+      "id": "body_torso__giant_fluffy__mask_calico_patch_b",
+      "file": "body_torso__giant_fluffy__mask_calico_patch_b.png",
+      "sha256": "5bcdd18a761d8400549cca78c57ddf4cf7b3eab1fe1df1c07781ebec2ef070d4",
+      "bytes": 74910,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "giant_fluffy",
+      "layer": "mask_calico_patch_b",
+      "contentBBox": {
+        "x": 187,
+        "y": 222,
+        "width": 508,
+        "height": 624
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/body_torso__giant_fluffy__mask_calico_patch_b.png",
+        "sha256": "5bcdd18a761d8400549cca78c57ddf4cf7b3eab1fe1df1c07781ebec2ef070d4",
+        "split": "none"
+      }
+    },
+    {
+      "id": "body_torso__giant_fluffy__mask_starry_rare",
+      "file": "body_torso__giant_fluffy__mask_starry_rare.png",
+      "sha256": "c335f1b3c3e7e5343e865b8f32431fdeff2be51e1ef3c57b85d1f44120b72770",
+      "bytes": 9919,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "giant_fluffy",
+      "layer": "mask_starry_rare",
+      "contentBBox": {
+        "x": 308,
+        "y": 312,
+        "width": 393,
+        "height": 516
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/body_torso__giant_fluffy__mask_starry_rare.png",
+        "sha256": "c335f1b3c3e7e5343e865b8f32431fdeff2be51e1ef3c57b85d1f44120b72770",
+        "split": "none"
+      }
+    },
+    {
+      "id": "body_torso__giant_fluffy__mask_tabby_mackerel",
+      "file": "body_torso__giant_fluffy__mask_tabby_mackerel.png",
+      "sha256": "d4e707a080d8a28a5fed1c6578eabc0eb3d003351ee2ba0606400e258a6bf7b7",
+      "bytes": 152202,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "giant_fluffy",
+      "layer": "mask_tabby_mackerel",
+      "contentBBox": {
+        "x": 147,
+        "y": 158,
+        "width": 730,
+        "height": 708
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/body_torso__giant_fluffy__mask_tabby_mackerel.png",
+        "sha256": "d4e707a080d8a28a5fed1c6578eabc0eb3d003351ee2ba0606400e258a6bf7b7",
+        "split": "none"
+      }
+    },
+    {
       "id": "body_torso__large_fluffy__fur_base",
       "file": "body_torso__large_fluffy__fur_base.png",
       "sha256": "76379e5a4b07e4d86ca89a6d04cc069be716053ad56893b22c90314e2b7e4323",
@@ -359,6 +554,201 @@
       "source": {
         "path": "art-assets/batches/batch-05/cutouts/body_torso__large_fluffy__linework.png",
         "sha256": "d88d79f0f03d5d6fbfad92e9f3d642776cdf72ee2e5b17a0eb838225286eed55",
+        "split": "none"
+      }
+    },
+    {
+      "id": "body_torso__large_fluffy__mask_bicolor_tuxedo",
+      "file": "body_torso__large_fluffy__mask_bicolor_tuxedo.png",
+      "sha256": "7ebed5d73f509d1764b89105ea13c962487c8f1bf34fdf2c14349fd280787cd4",
+      "bytes": 83123,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "large_fluffy",
+      "layer": "mask_bicolor_tuxedo",
+      "contentBBox": {
+        "x": 223,
+        "y": 189,
+        "width": 578,
+        "height": 726
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/body_torso__large_fluffy__mask_bicolor_tuxedo.png",
+        "sha256": "7ebed5d73f509d1764b89105ea13c962487c8f1bf34fdf2c14349fd280787cd4",
+        "split": "none"
+      }
+    },
+    {
+      "id": "body_torso__large_fluffy__mask_calico_patch_a",
+      "file": "body_torso__large_fluffy__mask_calico_patch_a.png",
+      "sha256": "3e48c21a33896edee195b405f361698765394c060ee28833d5e466a9c7cfb3f6",
+      "bytes": 115385,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "large_fluffy",
+      "layer": "mask_calico_patch_a",
+      "contentBBox": {
+        "x": 182,
+        "y": 165,
+        "width": 658,
+        "height": 683
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/body_torso__large_fluffy__mask_calico_patch_a.png",
+        "sha256": "3e48c21a33896edee195b405f361698765394c060ee28833d5e466a9c7cfb3f6",
+        "split": "none"
+      }
+    },
+    {
+      "id": "body_torso__large_fluffy__mask_calico_patch_b",
+      "file": "body_torso__large_fluffy__mask_calico_patch_b.png",
+      "sha256": "954d735f4729fa4184dbf5a7c78f9f8be35b2edad2820d9e5fff7c2c65ecedb0",
+      "bytes": 85994,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "large_fluffy",
+      "layer": "mask_calico_patch_b",
+      "contentBBox": {
+        "x": 234,
+        "y": 218,
+        "width": 415,
+        "height": 628
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/body_torso__large_fluffy__mask_calico_patch_b.png",
+        "sha256": "954d735f4729fa4184dbf5a7c78f9f8be35b2edad2820d9e5fff7c2c65ecedb0",
+        "split": "none"
+      }
+    },
+    {
+      "id": "body_torso__large_fluffy__mask_starry_rare",
+      "file": "body_torso__large_fluffy__mask_starry_rare.png",
+      "sha256": "ea493522d05e422246249521da2a07b86cb2c0f2b4b3fc2cd03a02cf48ca80bc",
+      "bytes": 10545,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "large_fluffy",
+      "layer": "mask_starry_rare",
+      "contentBBox": {
+        "x": 287,
+        "y": 287,
+        "width": 456,
+        "height": 545
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/body_torso__large_fluffy__mask_starry_rare.png",
+        "sha256": "ea493522d05e422246249521da2a07b86cb2c0f2b4b3fc2cd03a02cf48ca80bc",
+        "split": "none"
+      }
+    },
+    {
+      "id": "body_torso__large_fluffy__mask_tabby_mackerel",
+      "file": "body_torso__large_fluffy__mask_tabby_mackerel.png",
+      "sha256": "b34dff82f4fa07ebcee3f4f22c23977402a00f0f9f37398613def413002a921a",
+      "bytes": 202424,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "large_fluffy",
+      "layer": "mask_tabby_mackerel",
+      "contentBBox": {
+        "x": 129,
+        "y": 132,
+        "width": 766,
+        "height": 750
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/body_torso__large_fluffy__mask_tabby_mackerel.png",
+        "sha256": "b34dff82f4fa07ebcee3f4f22c23977402a00f0f9f37398613def413002a921a",
         "split": "none"
       }
     },
@@ -441,6 +831,201 @@
       }
     },
     {
+      "id": "body_torso__normal__mask_bicolor_tuxedo",
+      "file": "body_torso__normal__mask_bicolor_tuxedo.png",
+      "sha256": "bfc5b6927e35d465d9ec88e77040135fe77451c42cec185f390a58e776b16ce3",
+      "bytes": 201057,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "normal",
+      "layer": "mask_bicolor_tuxedo",
+      "contentBBox": {
+        "x": 233,
+        "y": 170,
+        "width": 568,
+        "height": 748
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/body_torso__normal__mask_bicolor_tuxedo.png",
+        "sha256": "bfc5b6927e35d465d9ec88e77040135fe77451c42cec185f390a58e776b16ce3",
+        "split": "none"
+      }
+    },
+    {
+      "id": "body_torso__normal__mask_calico_patch_a",
+      "file": "body_torso__normal__mask_calico_patch_a.png",
+      "sha256": "d41d393d9ce4535c4195e22a20640df8e2c90e3ef89b6d95fef7024952c9c46c",
+      "bytes": 143406,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "normal",
+      "layer": "mask_calico_patch_a",
+      "contentBBox": {
+        "x": 181,
+        "y": 119,
+        "width": 676,
+        "height": 820
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/body_torso__normal__mask_calico_patch_a.png",
+        "sha256": "d41d393d9ce4535c4195e22a20640df8e2c90e3ef89b6d95fef7024952c9c46c",
+        "split": "none"
+      }
+    },
+    {
+      "id": "body_torso__normal__mask_calico_patch_b",
+      "file": "body_torso__normal__mask_calico_patch_b.png",
+      "sha256": "9cba0929e4413f9d47ef91a0bf8db7ff7edfb5ffc32cfff42fa3028921f2ad2d",
+      "bytes": 134985,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "normal",
+      "layer": "mask_calico_patch_b",
+      "contentBBox": {
+        "x": 166,
+        "y": 218,
+        "width": 686,
+        "height": 719
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/body_torso__normal__mask_calico_patch_b.png",
+        "sha256": "9cba0929e4413f9d47ef91a0bf8db7ff7edfb5ffc32cfff42fa3028921f2ad2d",
+        "split": "none"
+      }
+    },
+    {
+      "id": "body_torso__normal__mask_starry_rare",
+      "file": "body_torso__normal__mask_starry_rare.png",
+      "sha256": "f02ec02b1d7a240b0af7b9f32852b4cdae81ad8a93c6353ad590648b7a302e32",
+      "bytes": 49552,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "normal",
+      "layer": "mask_starry_rare",
+      "contentBBox": {
+        "x": 187,
+        "y": 142,
+        "width": 651,
+        "height": 475
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/body_torso__normal__mask_starry_rare.png",
+        "sha256": "f02ec02b1d7a240b0af7b9f32852b4cdae81ad8a93c6353ad590648b7a302e32",
+        "split": "none"
+      }
+    },
+    {
+      "id": "body_torso__normal__mask_tabby_mackerel",
+      "file": "body_torso__normal__mask_tabby_mackerel.png",
+      "sha256": "2e52ad34e75013bf17ee1b794f516131600ebc6f3b86c0c7d5d3c8e21590cf0a",
+      "bytes": 194906,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "normal",
+      "layer": "mask_tabby_mackerel",
+      "contentBBox": {
+        "x": 154,
+        "y": 95,
+        "width": 715,
+        "height": 808
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/body_torso__normal__mask_tabby_mackerel.png",
+        "sha256": "2e52ad34e75013bf17ee1b794f516131600ebc6f3b86c0c7d5d3c8e21590cf0a",
+        "split": "none"
+      }
+    },
+    {
       "id": "body_torso__short_legs__fur_base",
       "file": "body_torso__short_legs__fur_base.png",
       "sha256": "96bf0c9981fb7863fc09ca89305f3fedd142b3b964efea9b9b3b5a93a4db91b5",
@@ -515,6 +1100,201 @@
       "source": {
         "path": "art-assets/batches/batch-05/cutouts/body_torso__short_legs__linework.png",
         "sha256": "8cb98fc22bcf0ac76ab063630a42aefc75be99bd3d2b231fb62c63f0dd033110",
+        "split": "none"
+      }
+    },
+    {
+      "id": "body_torso__short_legs__mask_bicolor_tuxedo",
+      "file": "body_torso__short_legs__mask_bicolor_tuxedo.png",
+      "sha256": "d34286e6c9a8bebda75d8bfb147849fb8c61dc043ff0291ddcbb367b364a48a8",
+      "bytes": 232329,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "short_legs",
+      "layer": "mask_bicolor_tuxedo",
+      "contentBBox": {
+        "x": 189,
+        "y": 195,
+        "width": 656,
+        "height": 723
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/body_torso__short_legs__mask_bicolor_tuxedo.png",
+        "sha256": "d34286e6c9a8bebda75d8bfb147849fb8c61dc043ff0291ddcbb367b364a48a8",
+        "split": "none"
+      }
+    },
+    {
+      "id": "body_torso__short_legs__mask_calico_patch_a",
+      "file": "body_torso__short_legs__mask_calico_patch_a.png",
+      "sha256": "f5716d22c6f82a8647c37bf7413af0a6d8b3ebc0b2518ad741109725c76bb62d",
+      "bytes": 169560,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "short_legs",
+      "layer": "mask_calico_patch_a",
+      "contentBBox": {
+        "x": 159,
+        "y": 213,
+        "width": 741,
+        "height": 670
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/body_torso__short_legs__mask_calico_patch_a.png",
+        "sha256": "f5716d22c6f82a8647c37bf7413af0a6d8b3ebc0b2518ad741109725c76bb62d",
+        "split": "none"
+      }
+    },
+    {
+      "id": "body_torso__short_legs__mask_calico_patch_b",
+      "file": "body_torso__short_legs__mask_calico_patch_b.png",
+      "sha256": "773a09b9a8bfe8e203eb412507cfbae13eaa674d3750f24adcba4cc0ed4d8237",
+      "bytes": 109835,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "short_legs",
+      "layer": "mask_calico_patch_b",
+      "contentBBox": {
+        "x": 138,
+        "y": 165,
+        "width": 542,
+        "height": 714
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/body_torso__short_legs__mask_calico_patch_b.png",
+        "sha256": "773a09b9a8bfe8e203eb412507cfbae13eaa674d3750f24adcba4cc0ed4d8237",
+        "split": "none"
+      }
+    },
+    {
+      "id": "body_torso__short_legs__mask_starry_rare",
+      "file": "body_torso__short_legs__mask_starry_rare.png",
+      "sha256": "40aa673e04586328e25cf76917ac28e9c79334ab6af3ef2000f7b4c5ad4e7894",
+      "bytes": 22570,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "short_legs",
+      "layer": "mask_starry_rare",
+      "contentBBox": {
+        "x": 264,
+        "y": 255,
+        "width": 483,
+        "height": 418
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/body_torso__short_legs__mask_starry_rare.png",
+        "sha256": "40aa673e04586328e25cf76917ac28e9c79334ab6af3ef2000f7b4c5ad4e7894",
+        "split": "none"
+      }
+    },
+    {
+      "id": "body_torso__short_legs__mask_tabby_mackerel",
+      "file": "body_torso__short_legs__mask_tabby_mackerel.png",
+      "sha256": "e061ce733d254af0a1d5395ebb4282d5107237cc4a04b9104d077b6710151300",
+      "bytes": 250987,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "body_torso",
+      "variant": "short_legs",
+      "layer": "mask_tabby_mackerel",
+      "contentBBox": {
+        "x": 116,
+        "y": 124,
+        "width": 793,
+        "height": 771
+      },
+      "targetAnchor": {
+        "name": "pelvis",
+        "x": 512,
+        "y": 690,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/body_torso__short_legs__mask_tabby_mackerel.png",
+        "sha256": "e061ce733d254af0a1d5395ebb4282d5107237cc4a04b9104d077b6710151300",
         "split": "none"
       }
     },
@@ -1276,6 +2056,240 @@
       }
     },
     {
+      "id": "head__chubby_round__mask_bicolor_tuxedo",
+      "file": "head__chubby_round__mask_bicolor_tuxedo.png",
+      "sha256": "9ebb2adcf07c1d6f3502e84a323660ccfacd900fe075eb7fc1985145017a51c5",
+      "bytes": 137295,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "head",
+      "variant": "chubby_round",
+      "layer": "mask_bicolor_tuxedo",
+      "contentBBox": {
+        "x": 83,
+        "y": 228,
+        "width": 850,
+        "height": 659
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/head__chubby_round__mask_bicolor_tuxedo.png",
+        "sha256": "9ebb2adcf07c1d6f3502e84a323660ccfacd900fe075eb7fc1985145017a51c5",
+        "split": "none"
+      }
+    },
+    {
+      "id": "head__chubby_round__mask_calico_patch_a",
+      "file": "head__chubby_round__mask_calico_patch_a.png",
+      "sha256": "0d705340d5fa9dab9ef3c58872f992d1d261b58f65285f35ba288377674f1f07",
+      "bytes": 153292,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "head",
+      "variant": "chubby_round",
+      "layer": "mask_calico_patch_a",
+      "contentBBox": {
+        "x": 67,
+        "y": 128,
+        "width": 850,
+        "height": 681
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/head__chubby_round__mask_calico_patch_a.png",
+        "sha256": "0d705340d5fa9dab9ef3c58872f992d1d261b58f65285f35ba288377674f1f07",
+        "split": "none"
+      }
+    },
+    {
+      "id": "head__chubby_round__mask_calico_patch_b",
+      "file": "head__chubby_round__mask_calico_patch_b.png",
+      "sha256": "3b1d38da0ec77c2aa8d0b1172b4893a2aee15444dc3897acd3d993f6ea981050",
+      "bytes": 111184,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "head",
+      "variant": "chubby_round",
+      "layer": "mask_calico_patch_b",
+      "contentBBox": {
+        "x": 88,
+        "y": 164,
+        "width": 835,
+        "height": 697
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/head__chubby_round__mask_calico_patch_b.png",
+        "sha256": "3b1d38da0ec77c2aa8d0b1172b4893a2aee15444dc3897acd3d993f6ea981050",
+        "split": "none"
+      }
+    },
+    {
+      "id": "head__chubby_round__mask_colorpoint",
+      "file": "head__chubby_round__mask_colorpoint.png",
+      "sha256": "a65ebe655712b43a62f8207781812510939f6ca816c56100288c1879f206233c",
+      "bytes": 169268,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "head",
+      "variant": "chubby_round",
+      "layer": "mask_colorpoint",
+      "contentBBox": {
+        "x": 137,
+        "y": 236,
+        "width": 741,
+        "height": 534
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/head__chubby_round__mask_colorpoint.png",
+        "sha256": "a65ebe655712b43a62f8207781812510939f6ca816c56100288c1879f206233c",
+        "split": "none"
+      }
+    },
+    {
+      "id": "head__chubby_round__mask_starry_rare",
+      "file": "head__chubby_round__mask_starry_rare.png",
+      "sha256": "9f9d739eb0a4590cb77aca9555e8bdcbbd0d8b93ff1d5434c25fe39469c18cd0",
+      "bytes": 96844,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "head",
+      "variant": "chubby_round",
+      "layer": "mask_starry_rare",
+      "contentBBox": {
+        "x": 132,
+        "y": 235,
+        "width": 760,
+        "height": 415
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/head__chubby_round__mask_starry_rare.png",
+        "sha256": "9f9d739eb0a4590cb77aca9555e8bdcbbd0d8b93ff1d5434c25fe39469c18cd0",
+        "split": "none"
+      }
+    },
+    {
+      "id": "head__chubby_round__mask_tabby_mackerel",
+      "file": "head__chubby_round__mask_tabby_mackerel.png",
+      "sha256": "d2ca212492457ccdf94319d6975c33553e83ee8e20d2229a4c000cc889e322de",
+      "bytes": 285125,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "head",
+      "variant": "chubby_round",
+      "layer": "mask_tabby_mackerel",
+      "contentBBox": {
+        "x": 67,
+        "y": 134,
+        "width": 890,
+        "height": 639
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/head__chubby_round__mask_tabby_mackerel.png",
+        "sha256": "d2ca212492457ccdf94319d6975c33553e83ee8e20d2229a4c000cc889e322de",
+        "split": "none"
+      }
+    },
+    {
       "id": "head__square_muzzle__fur_base",
       "file": "head__square_muzzle__fur_base.png",
       "sha256": "a533f1c48f2b3f195885ba526d9841d6c8ebd93c804e9c7fb65291b624749faf",
@@ -1354,6 +2368,240 @@
       }
     },
     {
+      "id": "head__square_muzzle__mask_bicolor_tuxedo",
+      "file": "head__square_muzzle__mask_bicolor_tuxedo.png",
+      "sha256": "5e9c0b7aa15c6d6d23b4438b86aaf38f9c0c57c039f226aabba0d6bb587da706",
+      "bytes": 123265,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "head",
+      "variant": "square_muzzle",
+      "layer": "mask_bicolor_tuxedo",
+      "contentBBox": {
+        "x": 83,
+        "y": 229,
+        "width": 850,
+        "height": 658
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/head__square_muzzle__mask_bicolor_tuxedo.png",
+        "sha256": "5e9c0b7aa15c6d6d23b4438b86aaf38f9c0c57c039f226aabba0d6bb587da706",
+        "split": "none"
+      }
+    },
+    {
+      "id": "head__square_muzzle__mask_calico_patch_a",
+      "file": "head__square_muzzle__mask_calico_patch_a.png",
+      "sha256": "ba925f6666244de9f69e33fdefe56aedec2a9514d76393cf47d2beddaadfd7a2",
+      "bytes": 168775,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "head",
+      "variant": "square_muzzle",
+      "layer": "mask_calico_patch_a",
+      "contentBBox": {
+        "x": 51,
+        "y": 131,
+        "width": 921,
+        "height": 750
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/head__square_muzzle__mask_calico_patch_a.png",
+        "sha256": "ba925f6666244de9f69e33fdefe56aedec2a9514d76393cf47d2beddaadfd7a2",
+        "split": "none"
+      }
+    },
+    {
+      "id": "head__square_muzzle__mask_calico_patch_b",
+      "file": "head__square_muzzle__mask_calico_patch_b.png",
+      "sha256": "23e8b3694d72c1960dc78ace7694b935660dc6c22834bc31129ad6ebb011e937",
+      "bytes": 128427,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "head",
+      "variant": "square_muzzle",
+      "layer": "mask_calico_patch_b",
+      "contentBBox": {
+        "x": 72,
+        "y": 134,
+        "width": 879,
+        "height": 743
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/head__square_muzzle__mask_calico_patch_b.png",
+        "sha256": "23e8b3694d72c1960dc78ace7694b935660dc6c22834bc31129ad6ebb011e937",
+        "split": "none"
+      }
+    },
+    {
+      "id": "head__square_muzzle__mask_colorpoint",
+      "file": "head__square_muzzle__mask_colorpoint.png",
+      "sha256": "6cc14b4335dafb3c2751eed9d1a3542d3f8fe532a0f024193639c5aab8995d44",
+      "bytes": 136848,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "head",
+      "variant": "square_muzzle",
+      "layer": "mask_colorpoint",
+      "contentBBox": {
+        "x": 137,
+        "y": 232,
+        "width": 745,
+        "height": 544
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/head__square_muzzle__mask_colorpoint.png",
+        "sha256": "6cc14b4335dafb3c2751eed9d1a3542d3f8fe532a0f024193639c5aab8995d44",
+        "split": "none"
+      }
+    },
+    {
+      "id": "head__square_muzzle__mask_starry_rare",
+      "file": "head__square_muzzle__mask_starry_rare.png",
+      "sha256": "234668601dd913a3ff449ff3a9d393817f474f4554ecaf60d8b5ea8a85290617",
+      "bytes": 113876,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "head",
+      "variant": "square_muzzle",
+      "layer": "mask_starry_rare",
+      "contentBBox": {
+        "x": 94,
+        "y": 216,
+        "width": 828,
+        "height": 441
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/head__square_muzzle__mask_starry_rare.png",
+        "sha256": "234668601dd913a3ff449ff3a9d393817f474f4554ecaf60d8b5ea8a85290617",
+        "split": "none"
+      }
+    },
+    {
+      "id": "head__square_muzzle__mask_tabby_mackerel",
+      "file": "head__square_muzzle__mask_tabby_mackerel.png",
+      "sha256": "ae56486f21a65416cb5acb62cacd62fb9d3de278a14795c670a9fc64f5b53e31",
+      "bytes": 285563,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "head",
+      "variant": "square_muzzle",
+      "layer": "mask_tabby_mackerel",
+      "contentBBox": {
+        "x": 54,
+        "y": 137,
+        "width": 916,
+        "height": 635
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/head__square_muzzle__mask_tabby_mackerel.png",
+        "sha256": "ae56486f21a65416cb5acb62cacd62fb9d3de278a14795c670a9fc64f5b53e31",
+        "split": "none"
+      }
+    },
+    {
       "id": "head__standard_round__fur_base",
       "file": "head__standard_round__fur_base.png",
       "sha256": "c0c03080de2624805770d200fdc20855163d766cb9d36ecf3fbb15d9ab4b3193",
@@ -1428,6 +2676,240 @@
       "source": {
         "path": "art-assets/batches/batch-05/cutouts/head__standard_round__linework.png",
         "sha256": "75662d5b6168e2dffad52fe96fc452998ebfa1c3eae57ddce6e5dbef393eaca3",
+        "split": "none"
+      }
+    },
+    {
+      "id": "head__standard_round__mask_bicolor_tuxedo",
+      "file": "head__standard_round__mask_bicolor_tuxedo.png",
+      "sha256": "d8e42e6ed759cf5c7aa8b126b0096cdd8d1bb3474e8e86a745f5dd4fe817b70c",
+      "bytes": 87421,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "head",
+      "variant": "standard_round",
+      "layer": "mask_bicolor_tuxedo",
+      "contentBBox": {
+        "x": 224,
+        "y": 306,
+        "width": 576,
+        "height": 581
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/head__standard_round__mask_bicolor_tuxedo.png",
+        "sha256": "d8e42e6ed759cf5c7aa8b126b0096cdd8d1bb3474e8e86a745f5dd4fe817b70c",
+        "split": "none"
+      }
+    },
+    {
+      "id": "head__standard_round__mask_calico_patch_a",
+      "file": "head__standard_round__mask_calico_patch_a.png",
+      "sha256": "25eba913667acb521e982de140e56fa1bc2dea7f49e34f6592610d7bdfdab49b",
+      "bytes": 74626,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "head",
+      "variant": "standard_round",
+      "layer": "mask_calico_patch_a",
+      "contentBBox": {
+        "x": 67,
+        "y": 128,
+        "width": 572,
+        "height": 636
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/head__standard_round__mask_calico_patch_a.png",
+        "sha256": "25eba913667acb521e982de140e56fa1bc2dea7f49e34f6592610d7bdfdab49b",
+        "split": "none"
+      }
+    },
+    {
+      "id": "head__standard_round__mask_calico_patch_b",
+      "file": "head__standard_round__mask_calico_patch_b.png",
+      "sha256": "3926cd59752b239e095a2e9daf33a9c29d1838194dc0149d8eaac457f0a44342",
+      "bytes": 104381,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "head",
+      "variant": "standard_round",
+      "layer": "mask_calico_patch_b",
+      "contentBBox": {
+        "x": 78,
+        "y": 157,
+        "width": 852,
+        "height": 708
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/head__standard_round__mask_calico_patch_b.png",
+        "sha256": "3926cd59752b239e095a2e9daf33a9c29d1838194dc0149d8eaac457f0a44342",
+        "split": "none"
+      }
+    },
+    {
+      "id": "head__standard_round__mask_colorpoint",
+      "file": "head__standard_round__mask_colorpoint.png",
+      "sha256": "90f4f4389be98689d0e0d885916be89fdaf94dc8629eb8017ffd1b688a18d524",
+      "bytes": 198367,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "head",
+      "variant": "standard_round",
+      "layer": "mask_colorpoint",
+      "contentBBox": {
+        "x": 134,
+        "y": 232,
+        "width": 749,
+        "height": 545
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/head__standard_round__mask_colorpoint.png",
+        "sha256": "90f4f4389be98689d0e0d885916be89fdaf94dc8629eb8017ffd1b688a18d524",
+        "split": "none"
+      }
+    },
+    {
+      "id": "head__standard_round__mask_starry_rare",
+      "file": "head__standard_round__mask_starry_rare.png",
+      "sha256": "3cacbb1f20f6c9eb3523fd5ce237b834e936fa6e845e39b260950ad5ac569501",
+      "bytes": 110373,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "head",
+      "variant": "standard_round",
+      "layer": "mask_starry_rare",
+      "contentBBox": {
+        "x": 128,
+        "y": 205,
+        "width": 797,
+        "height": 518
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/head__standard_round__mask_starry_rare.png",
+        "sha256": "3cacbb1f20f6c9eb3523fd5ce237b834e936fa6e845e39b260950ad5ac569501",
+        "split": "none"
+      }
+    },
+    {
+      "id": "head__standard_round__mask_tabby_mackerel",
+      "file": "head__standard_round__mask_tabby_mackerel.png",
+      "sha256": "30adac9051464fa8e5bf3801937f7e2b5d1c758eae8887871b3499c0fd094463",
+      "bytes": 170289,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "part": "head",
+      "variant": "standard_round",
+      "layer": "mask_tabby_mackerel",
+      "contentBBox": {
+        "x": 67,
+        "y": 131,
+        "width": 890,
+        "height": 641
+      },
+      "targetAnchor": {
+        "name": "neck",
+        "x": 512,
+        "y": 520,
+        "basis": "section1",
+        "placement": "in_place"
+      },
+      "placement": {
+        "rule": "none",
+        "reference": null,
+        "offset": {
+          "dx": 0,
+          "dy": 0
+        }
+      },
+      "source": {
+        "path": "art-assets/batches/batch-06/cutouts/head__standard_round__mask_tabby_mackerel.png",
+        "sha256": "30adac9051464fa8e5bf3801937f7e2b5d1c758eae8887871b3499c0fd094463",
         "split": "none"
       }
     },

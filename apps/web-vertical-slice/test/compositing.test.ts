@@ -159,7 +159,7 @@ describe('composeKitten：合成輸入只用 genetics.appearance', () => {
       }
     }
     expect(kittens).toBe(fixture.entries.reduce((n, e) => n + e.litter.kittens.length, 0));
-    expect(withWarnings).toBeGreaterThan(0);
+    expect(withWarnings).toBe(0); // 遮罩補齊後全數無警告；逐隻一致比對仍保留
   }, 300_000);
 
   it('合成器拋錯：CompositingError(compose)', () => {
