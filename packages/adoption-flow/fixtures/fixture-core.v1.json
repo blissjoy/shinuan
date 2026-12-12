@@ -526,15 +526,7 @@
         },
         {
           "kittenId": "vs-core-002#kitten-4",
-          "warnings": [
-            {
-              "code": "pattern_mask_missing",
-              "fallback": "solid",
-              "field": "appearance.coatPattern",
-              "message": "appearance.coatPattern=\"tortoiseshell\" 部分零件缺少花色遮罩，缺少的花紋區塊呈純色",
-              "requested": "tortoiseshell"
-            }
-          ]
+          "warnings": []
         }
       ],
       "litter": {
@@ -1028,15 +1020,7 @@
         },
         {
           "kittenId": "vs-core-003#kitten-2",
-          "warnings": [
-            {
-              "code": "pattern_mask_missing",
-              "fallback": "solid",
-              "field": "appearance.coatPattern",
-              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件缺少花色遮罩，缺少的花紋區塊呈純色",
-              "requested": "tabby_mackerel"
-            }
-          ]
+          "warnings": []
         },
         {
           "kittenId": "vs-core-003#kitten-3",
@@ -1757,15 +1741,7 @@
         },
         {
           "kittenId": "vs-core-005#kitten-3",
-          "warnings": [
-            {
-              "code": "pattern_mask_missing",
-              "fallback": "solid",
-              "field": "appearance.coatPattern",
-              "message": "appearance.coatPattern=\"tortoiseshell\" 部分零件缺少花色遮罩，缺少的花紋區塊呈純色",
-              "requested": "tortoiseshell"
-            }
-          ]
+          "warnings": []
         }
       ],
       "litter": {
@@ -2975,39 +2951,15 @@
       "kittenWarnings": [
         {
           "kittenId": "vs-core-008#kitten-0",
-          "warnings": [
-            {
-              "code": "pattern_mask_missing",
-              "fallback": "solid",
-              "field": "appearance.coatPattern",
-              "message": "appearance.coatPattern=\"tortoiseshell\" 部分零件缺少花色遮罩，缺少的花紋區塊呈純色",
-              "requested": "tortoiseshell"
-            }
-          ]
+          "warnings": []
         },
         {
           "kittenId": "vs-core-008#kitten-1",
-          "warnings": [
-            {
-              "code": "pattern_mask_missing",
-              "fallback": "solid",
-              "field": "appearance.coatPattern",
-              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件缺少花色遮罩，缺少的花紋區塊呈純色",
-              "requested": "tabby_mackerel"
-            }
-          ]
+          "warnings": []
         },
         {
           "kittenId": "vs-core-008#kitten-2",
-          "warnings": [
-            {
-              "code": "pattern_mask_missing",
-              "fallback": "solid",
-              "field": "appearance.coatPattern",
-              "message": "appearance.coatPattern=\"tortoiseshell\" 部分零件缺少花色遮罩，缺少的花紋區塊呈純色",
-              "requested": "tortoiseshell"
-            }
-          ]
+          "warnings": []
         },
         {
           "kittenId": "vs-core-008#kitten-3",
@@ -3719,27 +3671,11 @@
       "kittenWarnings": [
         {
           "kittenId": "vs-core-010#kitten-0",
-          "warnings": [
-            {
-              "code": "pattern_mask_missing",
-              "fallback": "solid",
-              "field": "appearance.coatPattern",
-              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件缺少花色遮罩，缺少的花紋區塊呈純色",
-              "requested": "tabby_mackerel"
-            }
-          ]
+          "warnings": []
         },
         {
           "kittenId": "vs-core-010#kitten-1",
-          "warnings": [
-            {
-              "code": "pattern_mask_missing",
-              "fallback": "solid",
-              "field": "appearance.coatPattern",
-              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件缺少花色遮罩，缺少的花紋區塊呈純色",
-              "requested": "tabby_mackerel"
-            }
-          ]
+          "warnings": []
         },
         {
           "kittenId": "vs-core-010#kitten-2",
@@ -3747,15 +3683,7 @@
         },
         {
           "kittenId": "vs-core-010#kitten-3",
-          "warnings": [
-            {
-              "code": "pattern_mask_missing",
-              "fallback": "solid",
-              "field": "appearance.coatPattern",
-              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件缺少花色遮罩，缺少的花紋區塊呈純色",
-              "requested": "tabby_mackerel"
-            }
-          ]
+          "warnings": []
         }
       ],
       "litter": {
@@ -5780,15 +5708,7 @@
         },
         {
           "kittenId": "vs-core-015#kitten-2",
-          "warnings": [
-            {
-              "code": "pattern_mask_missing",
-              "fallback": "solid",
-              "field": "appearance.coatPattern",
-              "message": "appearance.coatPattern=\"tortoiseshell\" 部分零件缺少花色遮罩，缺少的花紋區塊呈純色",
-              "requested": "tortoiseshell"
-            }
-          ]
+          "warnings": []
         }
       ],
       "litter": {
@@ -7328,15 +7248,7 @@
         },
         {
           "kittenId": "vs-core-019#kitten-4",
-          "warnings": [
-            {
-              "code": "pattern_mask_missing",
-              "fallback": "solid",
-              "field": "appearance.coatPattern",
-              "message": "appearance.coatPattern=\"tortoiseshell\" 部分零件缺少花色遮罩，缺少的花紋區塊呈純色",
-              "requested": "tortoiseshell"
-            }
-          ]
+          "warnings": []
         }
       ],
       "litter": {
@@ -7825,15 +7737,7 @@
       "kittenWarnings": [
         {
           "kittenId": "vs-core-020#kitten-0",
-          "warnings": [
-            {
-              "code": "pattern_mask_missing",
-              "fallback": "solid",
-              "field": "appearance.coatPattern",
-              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件缺少花色遮罩，缺少的花紋區塊呈純色",
-              "requested": "tabby_mackerel"
-            }
-          ]
+          "warnings": []
         },
         {
           "kittenId": "vs-core-020#kitten-1",
@@ -7841,27 +7745,11 @@
         },
         {
           "kittenId": "vs-core-020#kitten-2",
-          "warnings": [
-            {
-              "code": "pattern_mask_missing",
-              "fallback": "solid",
-              "field": "appearance.coatPattern",
-              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件缺少花色遮罩，缺少的花紋區塊呈純色",
-              "requested": "tabby_mackerel"
-            }
-          ]
+          "warnings": []
         },
         {
           "kittenId": "vs-core-020#kitten-3",
-          "warnings": [
-            {
-              "code": "pattern_mask_missing",
-              "fallback": "solid",
-              "field": "appearance.coatPattern",
-              "message": "appearance.coatPattern=\"tabby_mackerel\" 部分零件缺少花色遮罩，缺少的花紋區塊呈純色",
-              "requested": "tabby_mackerel"
-            }
-          ]
+          "warnings": []
         },
         {
           "kittenId": "vs-core-020#kitten-4",

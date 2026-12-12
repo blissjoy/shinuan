@@ -134,10 +134,13 @@ describe('Web / Android view-model 防漂移（FIXTURE-CORE 20 seed）', () => {
 });
 
 describe('Android 副本 App 單元測試', () => {
-  it('缺圖（placeholderWarnings）標示：vs-core-002 第 5 隻（pattern_mask_missing）顯示暫代文案，無警告者為 null', () => {
-    // 預期值由重產後夾具推導：vs-core-001 已無警告；vs-core-002 第 5 隻為花色 tortoiseshell 缺遮罩。
+  it('缺圖（placeholderWarnings）標示：帶 pattern_mask_missing 警告者顯示暫代文案，無警告者為 null', () => {
+    // batch-06 遮罩入庫（#213）後夾具已無警告：vs-core-002 第 5 隻無警告；暫代文案以合成警告注入驗證。
     const views = litter(and.source, 'vs-core-002').kittens;
-    const k = views[4]!;
+    expect(views[4]!.placeholderWarnings).toEqual([]);
+    expect(andCard.buildKittenCard(views[4]!).placeholderLabel).toBeNull();
+    const synthetic = [{ code: 'pattern_mask_missing', field: 'appearance.coatPattern', requested: 'tortoiseshell', fallback: 'solid', message: 'synthetic' }] as unknown as typeof views[number]['placeholderWarnings'];
+    const k = { ...views[4]!, placeholderWarnings: synthetic };
     expect(k.placeholderWarnings.map((w) => [w.code, w.field, w.requested])).toEqual([['pattern_mask_missing', 'appearance.coatPattern', 'tortoiseshell']]);
     const card = andCard.buildKittenCard(k);
     expect(card.placeholderLabel).toBe('🎨 部分部位美術製作中（實際：花色 tortoiseshell）');

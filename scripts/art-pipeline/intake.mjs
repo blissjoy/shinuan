@@ -15,7 +15,7 @@ import { contentBBox, splitMidline } from './algorithms.mjs';
 import { OUTPUT_NAME_PATTERN, SECTION1_ANCHORS, targetAnchorFor } from './catalog.mjs';
 import { decodeImage, encodePng, readPngHeader, sha256 } from './image-io.mjs';
 
-export const TASK_ID = 'SHINUAN-ART-INTAKE-01';
+export const TASK_ID = 'SHINUAN-ART-INTAKE-02';
 export const PIPELINE_VERSION = 'shinuan-art-intake/v1';
 export const CANVAS_SIZE = 1024;
 export const MIDLINE_CLEAR_K = 2;
@@ -32,6 +32,10 @@ export const EXOTIC_DIR = join(REPO_ROOT, 'assets', 'cats', 'exotic_flat_face');
 /** @typedef {{ name: string, batchDir: string, path: string, split: 'pair' | 'none', outputs: string[] }} SourceEntry */
 
 const FUR_LINE = Object.freeze(['fur_base', 'linework']);
+const MASKS_BODY = Object.freeze([
+  'mask_tabby_mackerel', 'mask_bicolor_tuxedo', 'mask_calico_patch_a', 'mask_calico_patch_b', 'mask_starry_rare',
+]);
+const MASKS_HEAD = Object.freeze(['mask_colorpoint', ...MASKS_BODY]);
 
 /**
  * 成對件輸出 part：`<part>_pair` 去掉 `_pair` 後加 `_L`／`_R`；`eye_socket` 直接加 `_L`／`_R`。
@@ -78,6 +82,8 @@ export const SOURCE_CATALOG = Object.freeze([
   ...group('batch-05', 'leg_pair', ['short_legs'], FUR_LINE, 'pair'), // B-6：2
   ...group('batch-05', 'eyelid_expr', ['sleepy_half'], ['linework'], 'none'), // B-7：1
   ...group('batch-05', 'mouth_expr', ['hiss_angry', 'yawn'], ['linework'], 'none'), // B-7：2
+  ...group('batch-06', 'head', ['standard_round', 'chubby_round', 'square_muzzle'], MASKS_HEAD, 'none'), // 遮罩：18
+  ...group('batch-06', 'body_torso', ['normal', 'short_legs', 'large_fluffy', 'giant_fluffy'], MASKS_BODY, 'none'), // 遮罩：20
 ]);
 
 /** 全部輸出 ID（依字典序）。 */
@@ -400,7 +406,67 @@ export function planIntake(sourceRoot, options = {}) {
     });
   }
   outputs.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  errors.push(...checkMaskOutputs(outputs));
   return { errors, outputs, sourceHashes };
+}
+
+/**
+ * batch-06 遮罩檢核（檔頭 1024×1024／8-bit／colorType 6 已由 checkSourceBytes 檢查）：
+ * ② 非空（alpha 非零像素 > 0）；③ 相對同變體 fur_base 零 Alpha 溢邊；
+ * ④ 同變體 mask_calico_patch_a／b 互斥（雙邊 alpha 皆 >= 128 之重疊像素為 0）。
+ * @param {readonly PlannedOutput[]} outputs
+ * @returns {string[]}
+ */
+export function checkMaskOutputs(outputs) {
+  /** @type {string[]} */
+  const errors = [];
+  const byId = new Map(outputs.map((o) => [o.id, o]));
+  /** @type {Map<string, Uint8Array>} */
+  const cache = new Map();
+  const alphaOf = (/** @type {PlannedOutput} */ o) => {
+    let d = cache.get(o.id);
+    if (!d) {
+      d = decodeImage(o.bytes).data;
+      cache.set(o.id, d);
+    }
+    return d;
+  };
+  for (const o of outputs) {
+    const [part, variant, layer] = o.id.split('__');
+    if (!layer.startsWith('mask_')) continue;
+    const label = `${o.id}.png`;
+    const header = readPngHeader(o.bytes);
+    if (!header || header.width !== CANVAS_SIZE || header.height !== CANVAS_SIZE
+      || header.bitDepth !== 8 || header.colorType !== 6) {
+      errors.push(`${label}: 遮罩須為 ${CANVAS_SIZE}x${CANVAS_SIZE}、8-bit、colorType 6`);
+      continue;
+    }
+    const data = alphaOf(o);
+    let nz = 0;
+    for (let i = 3; i < data.length; i += 4) if (data[i] !== 0) nz++;
+    if (nz === 0) errors.push(`${label}: 遮罩為空（nz = 0）`);
+    const fur = byId.get(`${part}__${variant}__fur_base`);
+    if (!fur) {
+      errors.push(`${label}: 找不到同變體 fur_base，無法檢核 Alpha 溢邊`);
+    } else {
+      const f = alphaOf(fur);
+      let over = 0;
+      for (let i = 3; i < data.length; i += 4) if (f[i] === 0 && data[i] !== 0) over++;
+      if (over > 0) errors.push(`${label}: 相對 ${fur.id}.png 有 ${over} 個 Alpha 溢邊像素（fur_base alpha 為 0 處遮罩 alpha 須為 0）`);
+    }
+    if (layer === 'mask_calico_patch_a') {
+      const b = byId.get(`${part}__${variant}__mask_calico_patch_b`);
+      if (!b) {
+        errors.push(`${label}: 缺少配對的 mask_calico_patch_b`);
+      } else {
+        const bd = alphaOf(b);
+        let overlap = 0;
+        for (let i = 3; i < data.length; i += 4) if (data[i] >= 128 && bd[i] >= 128) overlap++;
+        if (overlap > 0) errors.push(`${part}__${variant}: mask_calico_patch_a 與 b 有 ${overlap} 個重疊像素（雙邊 alpha >= 128）`);
+      }
+    }
+  }
+  return errors;
 }
 
 /**
@@ -561,16 +627,23 @@ export function main(argv, io = {}) {
     error(`錯誤：輸出路徑已存在但不是目錄：${outDir}`);
     return 1;
   }
-  if (parsed.command === 'build' && existsSync(outDir) && readdirSync(outDir).length > 0) {
-    error(`錯誤：輸出目錄已存在且非空，拒絕覆寫：${outDir}`);
-    return 1;
-  }
-
   const plan = planIntake(sourceRoot, { exoticDir: io.exoticDir });
   if (plan.errors.length > 0) {
     error(`檢查未通過（${plan.errors.length} 項），未寫出任何檔案：`);
     for (const e of plan.errors) error(`  - ${e}`);
     return 1;
+  }
+  if (parsed.command === 'build' && existsSync(outDir)) {
+    // 安全重建：僅允許目錄內全為本清冊預期檔名，且既有同名 PNG 位元組須與重新計算結果一致
+    const expected = new Map(plan.outputs.map((o) => [o.file, o.bytes]));
+    for (const name of readdirSync(outDir)) {
+      if (name === MANIFEST_FILE) continue;
+      const want = expected.get(name);
+      if (!want || !readFileSync(join(outDir, name)).equals(want)) {
+        error(`錯誤：輸出目錄已存在且含非預期或內容不同的檔案，拒絕覆寫：${outDir}（${name}）`);
+        return 1;
+      }
+    }
   }
   const manifestText = serializeManifest(buildManifestObject(plan.outputs));
 
