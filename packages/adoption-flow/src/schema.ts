@@ -15,7 +15,7 @@ import {
   ORANGE_ALLELES,
   PET_GENDERS,
 } from '../../contracts/src/index';
-import { COMPOSITOR_WARNING_CODES, DATA_SOURCE_TAGS, FIXTURE_SCHEMA_VERSION, type FixtureCore } from './types';
+import { COMPOSITOR_WARNING_CODES, FIXTURE_DATA_SOURCE_TAGS, FIXTURE_SCHEMA_VERSION, type FixtureCore } from './types';
 
 export interface SchemaIssue {
   readonly path: string;
@@ -324,8 +324,8 @@ function parseFixtureCoreUnsafe(input: unknown): FixtureParseResult {
   if (input['schemaVersion'] !== FIXTURE_SCHEMA_VERSION) {
     issues.push({ path: '$.schemaVersion', message: `must equal ${FIXTURE_SCHEMA_VERSION}.` });
   }
-  if (!(DATA_SOURCE_TAGS as readonly unknown[]).includes(input['dataSource'])) {
-    issues.push({ path: '$.dataSource', message: `must be one of ${DATA_SOURCE_TAGS.join(', ')}.` });
+  if (!(FIXTURE_DATA_SOURCE_TAGS as readonly unknown[]).includes(input['dataSource'])) {
+    issues.push({ path: '$.dataSource', message: `must be one of ${FIXTURE_DATA_SOURCE_TAGS.join(', ')}.` });
   }
   const entries = input['entries'];
   if (!Array.isArray(entries)) {

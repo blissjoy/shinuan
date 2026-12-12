@@ -9,13 +9,13 @@ import {
   calculatePairingPreviewProbability,
   generateLitterFromParents,
 } from '../../../game-core/src/index';
+import type { CollectWarnings } from '../ports';
 import { stableStringify } from '../stable-json';
 import {
   FIXTURE_SCHEMA_VERSION,
   type FixtureCore,
   type FixtureEntry,
   type KittenWarnings,
-  type PlaceholderWarning,
 } from '../types';
 
 /** F-2：第一版只開放一對加菲（奶油加菲公 × 玳瑁加菲母）。 */
@@ -28,8 +28,8 @@ export const FIXTURE_TASK_ID = 'SHINUAN-VS-CORE-01' as const;
 /** 產生工具版本（工具輸出格式或收集方式改變時遞增）。 */
 export const FIXTURE_TOOL_VERSION = 'adoption-flow-fixture-tool-1.0.0' as const;
 
-/** 由外觀取得暫代警告之函式（實際由 cat-compositor `composeCatParts(...).warnings` 提供）。 */
-export type CollectWarnings = (appearance: FixtureEntryKittenAppearance) => readonly PlaceholderWarning[];
+/** 由外觀取得暫代警告之函式（實際由 cat-compositor `composeCatParts(...).warnings` 提供）；型別定義移至 `../ports`，此處保留原匯出名稱。 */
+export type { CollectWarnings } from '../ports';
 export type FixtureEntryKittenAppearance = FixtureEntry['litter']['kittens'][number]['genetics']['appearance'];
 
 export interface BuildFixtureCoreInput {

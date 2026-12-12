@@ -13,4 +13,5 @@ export * from './sha256';
 export * from './options';
 export * from './asset-pool';
 export * from './compositor';
+export * from './warning-predictor';
 export * from './widget-snapshot';
