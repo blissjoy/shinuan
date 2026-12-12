@@ -27,6 +27,9 @@ const DROPPED_LAYERS = [
   'head__chubby_round__mask_colorpoint',
 ];
 
+/** 重負載測試案例（逐一實際合成）時限；預設 20 秒於全量並行執行時不足。 */
+const HEAVY_TIMEOUT = 120_000;
+
 let pool: CatAssetPool;
 let subsetPool: CatAssetPool;
 let compositor: CatCompositor;
@@ -87,7 +90,7 @@ describe('predictCompositorWarnings：夾具小貓（AC-10）', () => {
       });
     }
     expect(kittens).toBeGreaterThan(0);
-  });
+  }, HEAVY_TIMEOUT);
 });
 
 describe('predictCompositorWarnings：各分支與實際合成相同', () => {
@@ -120,7 +123,7 @@ describe('predictCompositorWarnings：各分支與實際合成相同', () => {
     }
     expect(codes.has('variant_fallback')).toBe(true);
     expect(codes.has('unknown_coat_pattern')).toBe(true);
-  });
+  }, HEAVY_TIMEOUT);
 
   it('缺圖層資產池（短腿四肢缺漏、部分遮罩缺漏）：全部相同，且觸發四肢與遮罩分支', () => {
     const subsetKeys = new Set(subsetPool.layers.keys());
@@ -134,7 +137,7 @@ describe('predictCompositorWarnings：各分支與實際合成相同', () => {
     }
     expect(limbFallback).toBeGreaterThan(0);
     expect(maskMissing).toBeGreaterThan(0);
-  });
+  }, HEAVY_TIMEOUT);
 
   it('警告順序：options 警告 → 變體 → 四肢 → 遮罩', () => {
     const subsetKeys = new Set(subsetPool.layers.keys());
