@@ -10,5 +10,8 @@ export * from './stable-json';
 export * from './staleness';
 export * from './fixture-source';
 export * from './flow';
+export * from './ports';
+export * from './parent-appearance';
+export * from './live-source';
 
 export const ADOPTION_FLOW_PACKAGE_NAME = '@shinuan/adoption-flow' as const;

@@ -6,7 +6,7 @@ SHINUAN-VS-CORE-01（Issue #123）：Adoption→Home 共用**流程狀態層**�
 本套件不含任何自製基因、胎數或遺傳公式；一切遺傳資料來自 `game-core` 的輸出（以夾具原樣承載）。
 
 - 規格依據：Master PRD v2.1.31 §8.A（遺傳與領養）、§5.1（Game Core 純淨度）。
-- 範圍：只做領養流程（F-2 只開放一對加菲；F-5 缺美術部位暫代並標示，不過濾、不重抽；U-7 維持現有父母清單）。
+- 範圍：只做領養流程（F-5 缺美術部位暫代並標示，不過濾、不重抽；U-7 維持現有父母清單）。F-2「只開放一對加菲」已依 PO 裁定 D2-Q3（#212）不再限制：執行期資料來源 `CORE-SIM` 開放全部預設父母與配對（含跨品種），規格補註詳見後續文件 PR；夾具 `FIXTURE-CORE` 仍只含原本一對加菲。
 - 純淨度：`src/`（不含 `src/node/`）比照 Game Core——純 TypeScript，不使用 DOM、`fs`、`Date.now()`、`Math.random()`、React／React Native，由測試掃描把關。
 - 只存在記憶體：不寫存檔、不寫 SQLite、不動帳號額度；**不模擬**每日免費額度與「待領養一胎」限制（E3）。
 
@@ -57,17 +57,17 @@ import { regenerateFixtureCoreText } from '@shinuan/adoption-flow/node';
 | --- | --- | --- |
 | `FIXTURE-CORE` | 由 `game-core` 以固定 seed 產生、提交於 `fixtures/fixture-core.v1.json` 的資料 | 第一版實作 |
 | `FIXTURE-STATIC` | 手寫靜態示意資料；目前僅保留標示（夾具檔可載入此標示） | 僅保留標示 |
-| `CORE-SIM` | 執行期直接呼叫 `game-core` 即時產生 | **只留型別（`ReservedDataSourceTag`）與本說明，不實作、不啟用** |
+| `CORE-SIM` | 執行期直接呼叫 `game-core` 即時產生（`createLiveDataSource`） | #212 起啟用（E7 更新）；夾具檔不得宣告此標示（`FIXTURE_DATA_SOURCE_TAGS` 不含它） |
 
-### FIXTURE-CORE 與未來 CORE-SIM 的差異
+### FIXTURE-CORE 與 CORE-SIM 的差異
 
-| 項目 | FIXTURE-CORE（本版） | CORE-SIM（未來，未實作） |
+| 項目 | FIXTURE-CORE（夾具，黃金樣本） | CORE-SIM（執行期，#212） |
 | --- | --- | --- |
 | 資料何時產生 | 開發時由 `pnpm fixture:core` 離線產生並提交 | 執行期每次呼叫 `game-core` |
 | 可重現性 | 固定 20 組 seed（`vs-core-001`～`vs-core-020`），逐位元可重現 | 取決於呼叫時給的 seed 與設定 |
-| 涵蓋範圍 | 只含 F-2 一對加菲；20 胎 | 由 `game-core` 與設定決定 |
+| 涵蓋範圍 | 只含原本一對加菲；20 胎 | 全部預設父母（公數 × 母數組配對）；父母清單另附 D1-Q1 顯示外觀（`buildParentDisplayAppearance`） |
 | 與規則的關係 | 規則改變時測試失敗，須人工更新夾具並交 PO 核准 | 直接反映最新規則 |
-| 暫代警告（F-5） | 夾具內記錄 `cat-compositor` 當時的警告 | 執行期即時取得 |
+| 暫代警告（F-5） | 夾具內記錄 `cat-compositor` 當時的警告 | 由注入的 `collectWarnings`（`predictCompositorWarnings` ＋母片檔名清單）即時取得 |
 | 每日額度、帳號名額 | 不模擬 | 另行決定（不在 #123 範圍） |
 
 ## 夾具內容（`fixtures/fixture-core.v1.json`）
