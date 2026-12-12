@@ -112,34 +112,6 @@ SCENE & LAYOUT (slightly elevated front dollhouse view, matching 05_father_room_
 
 ---
 
-##### 3. 育兒房／產房背景（`room_bg__litter_room.png`）
-
-- **原圖存檔：** `D:\Dropbox\ai-bridge\shinuan\art-assets\batches\batch-07\raw\room_bg__litter_room_raw.png`
-- **定稿存檔：** `D:\Dropbox\ai-bridge\shinuan\art-assets\batches\batch-07\room_bg__litter_room.png`
-- **上傳參考圖（完整路徑＋檔名）：**
-  1. `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-UI-STYLE-01\raw\06_litter_room_v1.png`（鎖定育兒房構圖、家具位置與透視角度）
-  2. `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-UI-STYLE-01\raw\4A.png`（鎖定色鉛筆手繪筆觸與午後暖光氛圍）
-
-```text
-Create a full-bleed vertical mobile game room background illustration (9:16 aspect ratio) for the cozy virtual pet cat app, strictly based on the nursery room layout, perspective, furniture placement, and warm hand-drawn colored-pencil picture-book art style of the uploaded reference image (06_litter_room_v1.png and 4A.png).
-
-CRITICAL REMOVAL RULES (EMPTY ROOM ONLY):
-- REMOVE ALL CATS completely. There must be ZERO adult cats, ZERO kittens, and ZERO animals anywhere in the room (leave the fluffy round nest bed, the low cat perch, and the entire wooden floor completely empty).
-- REMOVE ALL UI ELEMENTS completely. There must be ZERO text, ZERO Chinese or English characters, ZERO top bar, ZERO back arrow, ZERO pill badges, ZERO sparkles around text, ZERO bottom kitten avatar circles, ZERO bottom info sheet, ZERO buttons, ZERO pink glowing ring, ZERO floating hearts, ZERO "zzz", and ZERO motion lines.
-- Full-bleed room scene ONLY: NO smartphone frame, NO desk, NO hands, NO borders.
-
-SCENE & LAYOUT (slightly elevated front dollhouse view, matching 06_litter_room_v1.png):
-- Visual style: warm hand-drawn colored-pencil and dry-pastel picture-book texture, warm dark-brown pencil line work (#3A281E), creamy paper walls, warm honey-toned wooden plank floor, soft afternoon sunlight streaming diagonally from the window, subtle floating dust sparkles.
-- Upper-center/right wall: a sunlit wooden window with soft cream tied-back curtains and a potted green leafy plant in a terracotta pot resting on the windowsill.
-- Left side: a large, plush, fluffy round cream-white cat nest bed sitting empty against the wall.
-- Center-back along the wall: a pastel pink ceramic food bowl and a soft light-blue water bowl sitting neatly side by side.
-- Right side: a low single-tier sisal-rope cat scratching post with a round wooden top perch (empty), next to a small low wooden cubby box with a small fabric toy mouse resting on top.
-- Center/foreground wooden floor: clean open warm wooden plank floor with a small round yarn ball resting gently near the lower-right floor area, leaving ample uncluttered floor space for cats/kittens and bottom UI overlays.
-- Keep the upper wall area and the very bottom floor edge clean and uncluttered so app UI overlays can sit naturally over them.
-```
-
----
-
 ##### 2. 媽媽候選房背景（`room_bg__mother_room.png`）
 
 - **原圖存檔：** `D:\Dropbox\ai-bridge\shinuan\art-assets\batches\batch-07\raw\room_bg__mother_room_raw.png`
@@ -1145,7 +1117,7 @@ Show ONLY the phone screen content, full-bleed, no device frame, no desk, no han
 - **來源 Issue：** [#87](https://github.com/blissjoy/shinuan/issues/87)（狀態：`CLOSED`）
 - **說明：** 測試貓（`exotic_flat_face`）補齊項目，含實戰 3 鐵律與 18 組完整即貼即用 Prompt（`#1`、`#2` 標記已完成故未貼 Prompt；`#3`～`#8` 為選項 A 必備、`#9`～`#16` 為選配、`#17`～`#20` 為單件眼皮 `1.0x` 重繪）。
 
-# SHINUAN-B1-01 補圖子任務｜20 組即貼即用 Prompt 清單（選項 A 必備 8 組 ＋ 選配 8 組 ＋ 單件 1.0x 眼皮 4 組）
+### SHINUAN-B1-01 補圖子任務｜20 組即貼即用 Prompt 清單（選項 A 必備 8 組 ＋ 選配 8 組 ＋ 單件 1.0x 眼皮 4 組）
 
 - **關聯主單：** `#86`（`SHINUAN-B1-01`｜測試貓 `exotic_flat_face` 2D 粉彩透明資產包與後製腳本）｜規格勘誤：`#89` / PR `#90`
 - **規格依據：** `docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md`（§1、§2、§5.2～§5.5、§6）
