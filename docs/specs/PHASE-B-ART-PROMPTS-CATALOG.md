@@ -2,7 +2,7 @@
 
 # Phase B / C 美術與 UI 產圖 Prompt 總彙整技術文件
 
-> **導覽與追溯：** [← 回到規格入口](README.md#phase-b) ｜ [2D 美術管線規格書](PHASE-B-2D-ART-PIPELINE-SPEC.md) ｜ [手機 UI/UX 與桌面 App 跳台設計](PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md)
+> **導覽與追溯：** [← 回到規格入口](README.md#phase-b) ｜ [參考圖集中目錄（`docs/art-references/`）](../art-references/README.md) ｜ [2D 美術管線規格書](PHASE-B-2D-ART-PIPELINE-SPEC.md) ｜ [手機 UI/UX 與桌面 App 跳台設計](PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md)
 >
 > **文件性質：** GitHub Issues 產圖 Prompt 全量彙整技術參考文件（資料來源：`blissjoy/shinuan` Issues 搜尋關鍵字 `prompt` 之全數結果，共 116 筆 Issue 中命中 14 筆，其中 **5 筆** 含實際產圖 Prompt，整理日期：2026-12-12）
 
@@ -49,7 +49,8 @@
 
 #### 來源與目的
 
-- **承接：** `#201`（`[SHINUAN-CATROOM-01] U-6a 爸爸／媽媽候選貓房`）、`#202`（`[SHINUAN-CATROOM-02] U-6b 產房`）與 `UI-STYLE-01` 已採用之示意圖（`05_father_room_v1.png`、`06_litter_room_v1.png`）。
+- **承接：** `#201`（`[SHINUAN-CATROOM-01] U-6a 爸爸／媽媽候選貓房`）、`#202`（`[SHINUAN-CATROOM-02] U-6b 產房`）與 `UI-STYLE-01` 已採用之示意圖（`docs/art-references/05_father_room_v1.png`、`docs/art-references/06_litter_room_v1.png`）。
+- **交叉連結（原始產圖 Prompt）：** 上述兩張參考示意圖與 `docs/art-references/4A.png` 畫風基準之原始產圖 Prompt 與脈絡，詳見本文件 [§5.4 `05_father_room_v1` 爸爸候選貓房](#sec-127-54) 與 [§5.3 `06_litter_room_v1` 產房場景](#sec-127-53)。
 - **目的：** `#201`／`#202` 先行開發時暫用 `assets/scene/backgrounds/room_bg__warm_day.png`；本單產出專屬於「爸爸候選房」、「媽媽候選房」與「育兒房（產房）」的**純淨空房背景圖**（無貓咪、無 UI 文字與按鈕），後續經 `assets/scene/manifest.json` 接線替換。
 - **規格依據：** `Master PRD v2.1.32`（§8.A.5、§8.D）、`docs/decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md`（U-2、U-6）、`assets/scene/manifest.json`（既定場景背景格式）。
 - **角色分工（MOS3-07）：** `立案=Gemini（Antigravity，依 PO 指示） / 產圖執行=PO 或 image-generator / 後製裁切與規格檢核=待派工 / 入庫與接線=另立入庫單或併入 #201 後續`
@@ -89,9 +90,9 @@
 
 - **原圖存檔：** `D:\Dropbox\ai-bridge\shinuan\art-assets\batches\batch-07\raw\room_bg__father_room_raw.png`
 - **定稿存檔：** `D:\Dropbox\ai-bridge\shinuan\art-assets\batches\batch-07\room_bg__father_room.png`
-- **上傳參考圖（完整路徑＋檔名）：**
-  1. `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-UI-STYLE-01\raw\05_father_room_v1.png`（鎖定房間構圖、家具位置與透視角度）
-  2. `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-UI-STYLE-01\raw\4A.png`（鎖定色鉛筆手繪筆觸與午後暖光氛圍）
+- **上傳參考圖（Repo 集中目錄 `docs/art-references/`）：**
+  1. `docs/art-references/05_father_room_v1.png`（鎖定房間構圖、家具位置與透視角度；原始 Prompt 見 [§5.4](#sec-127-54)）
+  2. `docs/art-references/4A.png`（鎖定色鉛筆手繪筆觸與午後暖光氛圍）
 
 ```text
 Create a full-bleed vertical mobile game room background illustration (9:16 aspect ratio) for the cozy virtual pet cat app, strictly based on the room layout, perspective, furniture placement, and warm hand-drawn colored-pencil picture-book art style of the uploaded reference image (05_father_room_v1.png and 4A.png).
@@ -116,9 +117,9 @@ SCENE & LAYOUT (slightly elevated front dollhouse view, matching 05_father_room_
 
 - **原圖存檔：** `D:\Dropbox\ai-bridge\shinuan\art-assets\batches\batch-07\raw\room_bg__mother_room_raw.png`
 - **定稿存檔：** `D:\Dropbox\ai-bridge\shinuan\art-assets\batches\batch-07\room_bg__mother_room.png`
-- **上傳參考圖（完整路徑＋檔名）：**
-  1. `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-UI-STYLE-01\raw\05_father_room_v1.png`（鎖定相似的娃娃屋透視與安全空間配置）
-  2. `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-UI-STYLE-01\raw\4A.png`（鎖定色鉛筆手繪筆觸）
+- **上傳參考圖（Repo 集中目錄 `docs/art-references/`）：**
+  1. `docs/art-references/05_father_room_v1.png`（鎖定相似的娃娃屋透視與安全空間配置；原始 Prompt 見 [§5.4](#sec-127-54)）
+  2. `docs/art-references/4A.png`（鎖定色鉛筆手繪筆觸）
 
 ```text
 Create a full-bleed vertical mobile game room background illustration (9:16 aspect ratio) for the cozy virtual pet cat app, matching the exact same hand-drawn colored-pencil picture-book art style and slightly elevated front dollhouse perspective of the uploaded reference images (05_father_room_v1.png and 4A.png), designed as a gentle, cozy "mother cats' lounge room" companion to the father cats' room.
@@ -143,9 +144,9 @@ SCENE & LAYOUT (warm, gentle pastel-accented variation of the same cozy room str
 
 - **原圖存檔：** `D:\Dropbox\ai-bridge\shinuan\art-assets\batches\batch-07\raw\room_bg__litter_room_raw.png`
 - **定稿存檔：** `D:\Dropbox\ai-bridge\shinuan\art-assets\batches\batch-07\room_bg__litter_room.png`
-- **上傳參考圖（完整路徑＋檔名）：**
-  1. `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-UI-STYLE-01\raw\06_litter_room_v1.png`（鎖定育兒房構圖、家具位置與透視角度）
-  2. `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-UI-STYLE-01\raw\4A.png`（鎖定色鉛筆手繪筆觸與午後暖光氛圍）
+- **上傳參考圖（Repo 集中目錄 `docs/art-references/`）：**
+  1. `docs/art-references/06_litter_room_v1.png`（鎖定育兒房構圖、家具位置與透視角度；原始 Prompt 見 [§5.3](#sec-127-53)）
+  2. `docs/art-references/4A.png`（鎖定色鉛筆手繪筆觸與午後暖光氛圍）
 
 ```text
 Create a full-bleed vertical mobile game room background illustration (9:16 aspect ratio) for the cozy virtual pet cat app, strictly based on the nursery room layout, perspective, furniture placement, and warm hand-drawn colored-pencil picture-book art style of the uploaded reference image (06_litter_room_v1.png and 4A.png).
@@ -643,8 +644,8 @@ Create a 1:1 pure black-and-white grayscale alpha mask image using the reference
 #### 通用操作鐵律（每批產圖必讀）
 
 1. **固定參考圖路徑：**
-   - **`Ref A`（風格與線稿基準，暖深棕 `#3A281E` 手繪色鉛筆／乾粉彩繪本風）：** `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-S1-04\prototype\assets\mom_exotic_cream.jpg`
-   - **`Ref B`（比例與灰階總基準）：** `assets/cats/exotic_flat_face/ANCHOR_01_master_grayscale_cat.png`
+   - **`Ref A`（風格與線稿基準，暖深棕 `#3A281E` 手繪色鉛筆／乾粉彩繪本風）：** `docs/art-references/mom_exotic_cream.jpg`
+   - **`Ref B`（比例與灰階總基準）：** `assets/cats/exotic_flat_face/ANCHOR_01_master_grayscale_cat.png`（原始上傳參考檔另存於 `docs/art-references/ANCHOR_01_master_grayscale_cat.jpg`）
 2. **防鎖額度節奏：** 嚴格單張生成、每 10 分鐘最多 1 張、絕不並行、絕不重試；遇 `429` 依官方重置時間＋2 分鐘自動續排。
 3. **背景色三分法：**
    - 貓咪 `fur_base`、`linework`、深色線條表情件：一律 **純白底 `#FFFFFF`**。
@@ -846,9 +847,9 @@ Refs `#124`、`#125`、`#120`
 - **畫面比例：** 直式手機 9:19.5（基準視口 390×844 pt）。
 - **目標存檔目錄：** `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-UI-STYLE-01\raw\`
 - **Dropbox 同步檔：** `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-UI-STYLE-01\gemini-ui-style-prompts.md`
-- **貓形錨點（`Ref C`）：** `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-B2-01b\previews\shinuan_cat_core_idle_f000.png`（實際 Rive 貓的體型與五官：大圓眼、`ω` 嘴、短截尾。**畫面中的貓以這個造型為準**）
-- **筆觸錨點（`Ref A`）：** `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-S1-04\prototype\assets\mom_exotic_cream.jpg`（色鉛筆、粉彩手繪筆觸與暖棕線稿。**只取筆觸，不取牠的生氣表情**）
-- **配色錨點（`Ref D`）：** `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-B1-01\previews\preview_01_cream.png`（奶油毛色、粉紅耳窩與鼻頭、琥珀虹膜的實際色調）
+- **貓形錨點（`Ref C`）：** `docs/art-references/shinuan_cat_core_idle_f000.png`（實際 Rive 貓的體型與五官：大圓眼、`ω` 嘴、短截尾。**畫面中的貓以這個造型為準**）
+- **筆觸錨點（`Ref A`）：** `docs/art-references/mom_exotic_cream.jpg`（色鉛筆、粉彩手繪筆觸與暖棕線稿。**只取筆觸，不取牠的生氣表情**）
+- **配色錨點（`Ref D`）：** `docs/art-references/preview_01_cream.png`（奶油毛色、粉紅耳窩與鼻頭、琥珀虹膜的實際色調）
 
 > **實戰注意事項：**
 > 1. AI 生圖的中文字可能被畫成亂碼。只要**版面、配色、質感**正確即可採用，文字由 #124 以程式排版，不必為了修字反覆重畫。
@@ -859,7 +860,7 @@ Refs `#124`、`#125`、`#120`
 
 ##### 3 組 Prompt
 
-- [x] **1. `01_adoption_select_parents_v1.png`｜選父母頁**（上傳 `Ref C` `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-B2-01b\previews\shinuan_cat_core_idle_f000.png` ＋ `Ref A` `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-S1-04\prototype\assets\mom_exotic_cream.jpg` ＋ `Ref D` `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-B1-01\previews\preview_01_cream.png`）
+- [x] **1. `01_adoption_select_parents_v1.png`｜選父母頁**（上傳 `Ref C` `docs/art-references/shinuan_cat_core_idle_f000.png` ＋ `Ref A` `docs/art-references/mom_exotic_cream.jpg` ＋ `Ref D` `docs/art-references/preview_01_cream.png`）
 ```text
 Design a polished mobile app UI screen (tall vertical smartphone screenshot, 9:19.5, iOS/Android modern app quality) for a cozy virtual pet cat app called 「拾暖伴伴」. This is the "pick the parents" screen of the cat breeding & adoption room.
 
@@ -880,7 +881,7 @@ Layout from top to bottom:
 Show ONLY the phone screen content, full-bleed, no device frame, no desk, no hands.
 ```
 
-- [x] **2. `02_adoption_litter_result_v1.png`｜一胎結果頁**（上傳 `Ref C` `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-B2-01b\previews\shinuan_cat_core_idle_f000.png` ＋ `Ref A` `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-S1-04\prototype\assets\mom_exotic_cream.jpg` ＋ `Ref D` `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-B1-01\previews\preview_01_cream.png`；若在同一個 Gemini 對話中接續第 1 組，可另外上傳第 1 組選定的圖，以維持風格一致）
+- [x] **2. `02_adoption_litter_result_v1.png`｜一胎結果頁**（上傳 `Ref C` `docs/art-references/shinuan_cat_core_idle_f000.png` ＋ `Ref A` `docs/art-references/mom_exotic_cream.jpg` ＋ `Ref D` `docs/art-references/preview_01_cream.png`；若在同一個 Gemini 對話中接續第 1 組，可另外上傳第 1 組選定的圖，以維持風格一致）
 ```text
 Design a polished mobile app UI screen (tall vertical smartphone screenshot, 9:19.5, modern app quality) for the same cozy virtual pet cat app 「拾暖伴伴」, in EXACTLY the same visual style as the previous screen: warm cream paper background (#FBF4EA), warm dark-brown text (#3A281E), pastel pink accent (#E8A6A0), soft colored-pencil / dry-pastel picture-book texture, 24px rounded cards, soft shadows, no engineering look, no decimals, no technical English.
 
@@ -901,7 +902,7 @@ Layout from top to bottom:
 Show ONLY the phone screen content, full-bleed, no device frame, no desk, no hands.
 ```
 
-- [x] **3.（選配）`03_ui_kit_v1.png`｜精簡 UI Kit 一覽**（上傳 `Ref A` `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-S1-04\prototype\assets\mom_exotic_cream.jpg` ＋ `Ref D` `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-B1-01\previews\preview_01_cream.png` ＋ 第 1、2 組選定的設計稿，例如 `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-UI-STYLE-01\raw\01_adoption_select_parents_v1.png`）
+- [x] **3.（選配）`03_ui_kit_v1.png`｜精簡 UI Kit 一覽**（上傳 `Ref A` `docs/art-references/mom_exotic_cream.jpg` ＋ `Ref D` `docs/art-references/preview_01_cream.png` ＋ 第 1、2 組選定的設計稿，例如 `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-UI-STYLE-01\raw\01_adoption_select_parents_v1.png`）
 ```text
 Create a clean UI style-guide sheet (landscape 16:9) for the cozy virtual pet cat app 「拾暖伴伴」, in exactly the same visual language as the previous two screens: warm cream paper background (#FBF4EA), warm dark-brown text and lines (#3A281E), pastel pink (#E8A6A0), butter yellow, sage green, soft colored-pencil / pastel picture-book texture, 24px rounded corners, soft shadows.
 
@@ -964,7 +965,7 @@ No engineering terms, no code, no tables of numbers.
 
 ###### 4A. `04a_cat_home_pencil_v1.png`｜貓家・色鉛筆手繪（延續目前畫風，但要生動）
 
-**上傳：** `Ref C` `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-B2-01b\previews\shinuan_cat_core_idle_f000.png` ＋ `Ref A` `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-S1-04\prototype\assets\mom_exotic_cream.jpg` ＋ `Ref D` `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-B1-01\previews\preview_01_cream.png` ＋ `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-UI-STYLE-01\raw\01_adoption_select_parents_v1.png`
+**上傳：** `Ref C` `docs/art-references/shinuan_cat_core_idle_f000.png` ＋ `Ref A` `docs/art-references/mom_exotic_cream.jpg` ＋ `Ref D` `docs/art-references/preview_01_cream.png` ＋ `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-UI-STYLE-01\raw\01_adoption_select_parents_v1.png`
 
 ```text
 Design a polished mobile game screen (tall vertical smartphone screenshot, 9:19.5) for the cozy virtual pet cat app 「拾暖伴伴」. This is the "cat's home" main screen, where the player's single cat lives.
@@ -989,7 +990,7 @@ Show ONLY the phone screen content, full-bleed, no device frame, no desk, no han
 
 ###### 4B. `04b_cat_home_flat_v1.png`｜貓家・平塗粗線條 Q 版（新方向）
 
-**上傳：** `Ref C` `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-B2-01b\previews\shinuan_cat_core_idle_f000.png` ＋ `Ref D` `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-B1-01\previews\preview_01_cream.png`（**不要**上傳 `Ref A` 與前 3 張設計稿，以免被色鉛筆筆觸帶走）
+**上傳：** `Ref C` `docs/art-references/shinuan_cat_core_idle_f000.png` ＋ `Ref D` `docs/art-references/preview_01_cream.png`（**不要**上傳 `Ref A` 與前 3 張設計稿，以免被色鉛筆筆觸帶走）
 
 ```text
 Design a polished mobile game screen (tall vertical smartphone screenshot, 9:19.5) for a cozy virtual pet cat app called 「拾暖伴伴」. This is the "cat's home" main screen, where the player's single cat lives.
@@ -1019,6 +1020,8 @@ Show ONLY the phone screen content, full-bleed, no device frame, no desk, no han
 
 > 技術備註（AI Manager）：Rive 是向量動畫，B 的平塗風格做動態比較容易；A 的色鉛筆紋理動起來容易糊掉，需要另外處理。這只是供 PO 參考的取捨，最後由 PO 決定。
 
+<a id="sec-127-53"></a>
+
 ### 5.3 追加第 6 組：產房場景（`06_litter_room_v1`，來源：Issue Comment #3）
 
 ##### 追加第 6 組：產房（爸媽和小貓在房間裡玩，從場景中挑小貓）（PO 2026-12-04 同意補充）
@@ -1032,7 +1035,7 @@ Show ONLY the phone screen content, full-bleed, no device frame, no desk, no han
 > 依 PRD §8.A.5，一胎是 **3～5 隻**。本組故意畫最多的 **5 隻**，確認場景放得下。
 > 「05 爸爸候選貓房」暫不出圖：PO 提出的「貓房挑父母」與 PRD §8.A.5、§10「皮克敏式選色球換色選父母」的設計不同，待 PO 裁決後再補。
 
-**上傳：** `Ref C` `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-B2-01b\previews\shinuan_cat_core_idle_f000.png` ＋ `Ref A` `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-S1-04\prototype\assets\mom_exotic_cream.jpg` ＋ `Ref D` `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-B1-01\previews\preview_01_cream.png` ＋ `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-UI-STYLE-01\raw\4A.png`（PO 選定的畫風）
+**上傳：** `Ref C` `docs/art-references/shinuan_cat_core_idle_f000.png` ＋ `Ref A` `docs/art-references/mom_exotic_cream.jpg` ＋ `Ref D` `docs/art-references/preview_01_cream.png` ＋ `docs/art-references/4A.png`（PO 選定的畫風）
 
 ```text
 Design a polished mobile game screen (tall vertical smartphone screenshot, 9:19.5) for the cozy virtual pet cat app 「拾暖伴伴」. This is the "litter room" (nursery room) screen: a new litter of kittens has just been born, and the player picks ONE kitten to adopt directly from the living scene.
@@ -1063,6 +1066,8 @@ Show ONLY the phone screen content, full-bleed, no device frame, no desk, no han
 
 **看完後要回答的：** 這個方向對不對；要調整的地方（例如太擠、小貓太小、資訊卡太大）。
 
+<a id="sec-127-54"></a>
+
 ### 5.4 追加第 5 組：爸爸候選貓房（`05_father_room_v1`，來源：Issue Comment #4）
 
 ##### 追加第 5 組：爸爸候選貓房（從場景中挑父母）（PO 2026-12-04 核准 U-2）
@@ -1079,7 +1084,7 @@ Show ONLY the phone screen content, full-bleed, no device frame, no desk, no han
 > 目前父母清單裡，加菲公貓實際只有 1 隻（奶油加菲）。本圖**假設清單日後擴充**，畫 5 隻公貓，用來確認房間的擁擠程度與挑選方式。
 > 公貓不會是三花或玳瑁（X 染色體遺傳），圖中刻意避開這兩種花色。
 
-**上傳：** `Ref C` `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-B2-01b\previews\shinuan_cat_core_idle_f000.png` ＋ `Ref A` `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-S1-04\prototype\assets\mom_exotic_cream.jpg` ＋ `Ref D` `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-B1-01\previews\preview_01_cream.png` ＋ `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-UI-STYLE-01\raw\4A.png`（PO 選定的畫風）
+**上傳：** `Ref C` `docs/art-references/shinuan_cat_core_idle_f000.png` ＋ `Ref A` `docs/art-references/mom_exotic_cream.jpg` ＋ `Ref D` `docs/art-references/preview_01_cream.png` ＋ `docs/art-references/4A.png`（PO 選定的畫風）
 
 ```text
 Design a polished mobile game screen (tall vertical smartphone screenshot, 9:19.5) for the cozy virtual pet cat app 「拾暖伴伴」. This is the "father candidates room" screen: the player has picked a breed and now visits a cozy room where all the candidate FATHER cats of that breed live and play, and picks one to be the dad.
@@ -1123,8 +1128,8 @@ Show ONLY the phone screen content, full-bleed, no device frame, no desk, no han
 - **規格依據：** `docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md`（§1、§2、§5.2～§5.5、§6）
 - **統一輸出尺寸：** `1024 × 1024`（1:1 正方形 `.jpg` 或 `.png`；若模型輸出 `2048×2048` 正方形，階段 2 管線會自動以面積平均降採樣至 `1024×1024`）
 - **目標存檔目錄：** `D:\Dropbox\ai-bridge\shinuan\art-assets\phase-b-exotic-flat-face\raw\`
-- **固定風格錨點（`Ref A`）：** `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-S1-04\prototype\assets\mom_exotic_cream.jpg`
-- **固定比例／灰階錨點（`Ref B`）：** `D:\Dropbox\ai-bridge\shinuan\art-assets\phase-b-exotic-flat-face\raw\ANCHOR_01_master_grayscale_cat.jpg`
+- **固定風格錨點（`Ref A`）：** `docs/art-references/mom_exotic_cream.jpg`
+- **固定比例／灰階錨點（`Ref B`）：** `docs/art-references/ANCHOR_01_master_grayscale_cat.jpg`
 - **Dropbox 同步檔：** `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-B1-01\ART-PROMPTS-16-MISSING.md`
 
 > **關鍵實戰 3 鐵律（2026-12-02 經驗校正）：**
