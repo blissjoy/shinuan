@@ -21,17 +21,19 @@ import {
   stageCachedKittenId,
 } from '../src/compose/compose-service';
 import { setFault } from '../src/compose/faults';
-import { INJECT_RESOLUTION, compositorLayerFiles } from '../src/compose/kitten-compositor';
+import { INJECT_RESOLUTION, composeKitten, compositorLayerFiles, createKittenCompositor } from '../src/compose/kitten-compositor';
 import { createComposeCodec } from '../src/native/png-codec-core';
 import { createFakeNative } from './helpers/fake-native-codec';
 
-const ASSET_DIR = join(import.meta.dirname, '..', '..', '..', 'assets', 'cats', 'exotic_flat_face');
-// 與 parts-assets.ts 相同：排除 ANCHOR 母片
-const FILES: Record<string, string> = Object.fromEntries(
-  readdirSync(ASSET_DIR)
-    .filter((f) => f.endsWith('.png') && !f.startsWith('ANCHOR_'))
-    .map((f) => [f, join(ASSET_DIR, f)]),
-);
+const CATS_DIR = join(import.meta.dirname, '..', '..', '..', 'assets', 'cats');
+// #209：與 parts-assets.ts 相同——兩目錄（exotic_flat_face ＋ shared_variants）合併，排除 ANCHOR 母片；同名即拋錯
+const FILES: Record<string, string> = {};
+for (const d of ['exotic_flat_face', 'shared_variants']) {
+  for (const f of readdirSync(join(CATS_DIR, d)).filter((x) => x.endsWith('.png') && !x.startsWith('ANCHOR_'))) {
+    if (f in FILES) throw new Error(`兩目錄資產同名：${f}`);
+    FILES[f] = join(CATS_DIR, d, f);
+  }
+}
 
 async function fsFetch(path: string): Promise<Uint8Array> {
   return new Uint8Array(readFileSync(path));
@@ -76,6 +78,40 @@ describe('compose-service（注入 fs 版 fetchBytes ＋ fake native codec）', 
     expect(timings.layerCount).toBe(compositorLayerFiles(FILES).length);
     expect(POOL_TIMINGS?.layerCount).toBe(timings.layerCount);
   }, 300_000);
+
+  it('B 組 shared_variants 於執行期資產池生效：head standard_round 不再 variant_fallback（#209 AC-6①）', async () => {
+    const { pool } = await getPool();
+    expect(pool.layers.has('head__standard_round__fur_base')).toBe(true);
+    const compositor = await createKittenCompositor(pool);
+    const appearance = {
+      body: 'chubby',
+      coatPattern: 'solid',
+      colorParams: { lightnessDelta: 0, primaryHex: '#808080', saturationDelta: 0, secondaryHex: null },
+      ears: 'small_round',
+      eyes: 'big_round',
+      head: 'standard_round',
+      pupilColor: 'amber',
+      tail: 'short_bobtail',
+    } as never;
+    const c = composeKitten(compositor, appearance, () => 0);
+    expect(c.warnings.filter((w) => w.code === 'variant_fallback' && w.field === 'appearance.head')).toHaveLength(0);
+  }, 300_000);
+
+  it('parts-assets.ts 的 PART_ASSETS 涵蓋 B 組 47 張、與 exotic 檔名無重複（#209 AC-6②；該檔 import react-native，改讀原始碼文字）', () => {
+    const src = readFileSync(join(import.meta.dirname, '..', 'src', 'compose', 'parts-assets.ts'), 'utf8');
+    const keys = [...src.matchAll(/^\s+'([^']+\.png)': require\('([^']+)'\),\s*$/gm)].map((m) => ({ key: m[1]!, path: m[2]! }));
+    const names = keys.map((k) => k.key);
+    expect(new Set(names).size).toBe(names.length);
+    const shared = readdirSync(join(CATS_DIR, 'shared_variants')).filter((f) => f.endsWith('.png'));
+    expect(shared.length).toBe(47);
+    for (const f of shared) {
+      const entry = keys.find((k) => k.key === f);
+      expect(entry, f).toBeDefined();
+      expect(entry!.path).toBe(`../../../../assets/cats/shared_variants/${f}`);
+    }
+    // 與測試用 FILES（排除 ANCHOR）一致：Metro 對照表鍵集合 === 兩目錄合成檔名集合
+    expect([...names].sort()).toEqual(Object.keys(FILES).sort());
+  });
 
   it('前 3 隻小貓各產出 17 槽（槽名與 SLOT_NAMES 一致），快取只保留最近 1 隻，release 後清空', async () => {
     const kittens = firstKittens(3);

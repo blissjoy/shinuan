@@ -139,6 +139,10 @@ export const BASELINE_VARIANTS = Object.freeze({
   tail: 'short_bobtail',
 } as const);
 
+/** 曼赤肯短腿：解析後 `body` 為此值時，四肢改用短腿變體（PHASE-B-2D-ART-PIPELINE-SPEC §3.1 第 10、11 列）。 */
+export const SHORT_LEGS_BODY = 'short_legs' as const;
+export const SHORT_LEGS_LIMB_VARIANT = 'short_legs' as const;
+
 /** 固定變體零件（§2.1 表格）。 */
 export const FIXED_VARIANTS = Object.freeze({
   limb: 'standard',

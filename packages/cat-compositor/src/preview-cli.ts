@@ -1,8 +1,8 @@
 /**
  * SHINUAN-B1-02 PO 目視檢核圖產生器（Node 專用；輸出不入主 Repo）。
  *
- * 用法：`corepack pnpm compositor:preview -- <輸出目錄> [資產目錄]`
- * 預設資產目錄：`assets/cats/exotic_flat_face`。
+ * 用法：`corepack pnpm compositor:preview -- <輸出目錄> [資產目錄...]`（可指定一個或多個資產目錄）
+ * 預設資產目錄：`assets/cats/exotic_flat_face` 與 `assets/cats/shared_variants`（兩目錄合併為單一資產池）。
  *
  * 產出：7 大花色槽位總覽、藍金異色瞳、純白防發灰、4 色毛底耳窩／線稿羽化邊檢核圖與 README.md 索引。
  * 檢核圖為槽位個別陳列（非整貓組裝）：舞台組裝縮放由 B2-01 骨骼決定，不在本單範圍。
@@ -15,7 +15,7 @@ import { createCatCompositor, type ComposedCatParts } from './compositor';
 import { SLOT_NAMES, type SlotName } from './constants';
 import type { ExtendedVisualOptions } from './options';
 import { downsampleHalf, type RgbaImage } from './raster';
-import { loadCatAssetPoolFromDirectory, writePngFile } from './node';
+import { loadCatAssetPoolFromDirectories, writePngFile } from './node';
 
 const BG_A = [255, 255, 255] as const;
 const BG_B = [226, 226, 230] as const;
@@ -130,9 +130,9 @@ function fullTiles(parts: ComposedCatParts, slots: readonly SlotName[]): RgbaIma
   return slots.map((s) => parts.slots[s]);
 }
 
-export function generatePreviews(outDir: string, assetDir: string): string[] {
+export function generatePreviews(outDir: string, assetDirs: string | readonly string[]): string[] {
   mkdirSync(outDir, { recursive: true });
-  const pool = loadCatAssetPoolFromDirectory(assetDir, { resolution: 512 });
+  const pool = loadCatAssetPoolFromDirectories(typeof assetDirs === 'string' ? [assetDirs] : assetDirs, { resolution: 512 });
   const compositor = createCatCompositor(pool, { onWarning: () => undefined });
   const written: string[] = [];
   const readme: string[] = [
@@ -202,10 +202,10 @@ if (invokedDirectly) {
   const args = process.argv.slice(2).filter((a) => a !== '--');
   const outDir = args[0];
   if (!outDir) {
-    console.error('用法：corepack pnpm compositor:preview -- <輸出目錄> [資產目錄]');
+    console.error('用法：corepack pnpm compositor:preview -- <輸出目錄> [資產目錄...]（預設讀 exotic_flat_face 與 shared_variants）');
     process.exit(1);
   }
-  const assetDir = resolve(args[1] ?? 'assets/cats/exotic_flat_face');
-  const files = generatePreviews(resolve(outDir), assetDir);
+  const assetDirs = (args.length > 1 ? args.slice(1) : ['assets/cats/exotic_flat_face', 'assets/cats/shared_variants']).map((d) => resolve(d));
+  const files = generatePreviews(resolve(outDir), assetDirs);
   console.log(`已輸出 ${files.length} 個檢核檔至 ${resolve(outDir)}：${files.join(', ')}`);
 }

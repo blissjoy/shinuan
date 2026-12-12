@@ -71,7 +71,7 @@ test('AC-2：17 槽 loaded、ViewModel 契約通過、舞台非透明像素比�
     expect(stats.nonBackgroundRatio).toBeLessThan(0.9);
   };
 
-  // 有暫代警告之黑貓（kitten-4）與玳瑁（kitten-1）
+  // 取寫死 index 4 與 1 兩隻小貓（黑貓 kitten-4、玳瑁 kitten-1）；#209 起不再宣稱其有暫代警告，警告與否以夾具為準
   for (const idx of [4, 1]) {
     if (await page.getByTestId('screen-view-kitten').isVisible()) await page.getByTestId('btn-back').click();
     await expect(page.getByTestId('screen-litter')).toBeVisible();

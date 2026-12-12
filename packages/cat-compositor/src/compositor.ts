@@ -14,6 +14,7 @@ import { canonicalJson } from './canonical-json';
 import {
   BASELINE_VARIANTS,
   COMPOSITOR_VERSION,
+  FALLBACK_COAT_PATTERN,
   FIXED_VARIANTS,
   IRIS_COLOR_TABLE,
   L_REF,
@@ -22,6 +23,8 @@ import {
   PATTERN_MASK_LAYERS,
   PATTERN_STRENGTH,
   PATTERN_WHITE_HEX,
+  SHORT_LEGS_BODY,
+  SHORT_LEGS_LIMB_VARIANT,
   SLOT_NAMES,
   STARRY_SCREEN_HEX,
   TABBY_FALLBACK_FACTOR,
@@ -496,6 +499,57 @@ function buildCatCompositor(
       tail: resolveVariant('tail', appearance.tail, ['tail'], FUR_REQUIRED, warnings),
     };
 
+    // 四肢（AC-3）：解析後 body 為 short_legs 時用短腿四肢；資產缺漏則回退 standard 並發出至多 1 筆警告。
+    const limbParts = ['arm_L', 'arm_R', 'leg_L', 'leg_R'] as const;
+    let limbVariant: string = FIXED_VARIANTS.limb;
+    if (variants.body === SHORT_LEGS_BODY) {
+      if (limbParts.every((part) => hasAll(part, SHORT_LEGS_LIMB_VARIANT, FUR_REQUIRED))) {
+        limbVariant = SHORT_LEGS_LIMB_VARIANT;
+      } else {
+        warnings.push({
+          code: 'variant_fallback',
+          field: 'appearance.body',
+          requested: appearance.body,
+          fallback: FIXED_VARIANTS.limb,
+          message: `appearance.body=${JSON.stringify(appearance.body)} 尚無短腿四肢母片，四肢確定性回退至 ${FIXED_VARIANTS.limb}`,
+        });
+      }
+    }
+
+    // 缺花色遮罩（AC-4，D7-R2）：逐一比對遮罩；同零件基準變體有某遮罩而解析後變體沒有該遮罩時
+    // （含部分缺漏，如 calico 只缺 patch_a 或 patch_b），每次合成同一花色最多 1 筆警告。
+    const maskPattern = resolved.coatPattern;
+    const patternMaskNames = PATTERN_MASK_LAYERS[maskPattern];
+    if (patternMaskNames.length > 0) {
+      const partVariants: Readonly<Record<string, readonly [string, string]>> = {
+        head: [BASELINE_VARIANTS.head, variants.head],
+        ear_L: [BASELINE_VARIANTS.ears, variants.ears],
+        ear_R: [BASELINE_VARIANTS.ears, variants.ears],
+        body_torso: [BASELINE_VARIANTS.body, variants.body],
+        arm_L: [FIXED_VARIANTS.limb, limbVariant],
+        arm_R: [FIXED_VARIANTS.limb, limbVariant],
+        leg_L: [FIXED_VARIANTS.limb, limbVariant],
+        leg_R: [FIXED_VARIANTS.limb, limbVariant],
+        tail: [BASELINE_VARIANTS.tail, variants.tail],
+      };
+      const missing = PATTERN_APPLICABLE_PARTS[maskPattern].some((part) => {
+        const pair = partVariants[part];
+        return (
+          pair !== undefined &&
+          patternMaskNames.some((layer) => has(part, pair[0], layer) && !has(part, pair[1], layer))
+        );
+      });
+      if (missing) {
+        warnings.push({
+          code: 'pattern_mask_missing',
+          field: 'appearance.coatPattern',
+          requested: maskPattern,
+          fallback: FALLBACK_COAT_PATTERN,
+          message: `appearance.coatPattern=${JSON.stringify(maskPattern)} 部分零件缺少花色遮罩，缺少的花紋區塊呈純色`,
+        });
+      }
+    }
+
     // 色彩（直接採用 colorParams HEX，嚴禁再次疊加 lightnessDelta／saturationDelta；§1.1）。
     const primary = parseHex(appearance.colorParams.primaryHex, 'colorParams.primaryHex');
     const secondaryHex = appearance.colorParams.secondaryHex;
@@ -608,12 +662,12 @@ function buildCatCompositor(
       slot_nose: composeNose(),
       slot_body_torso: composeFur('body_torso', variants.body),
       slot_chest_ruff: chestRuff,
-      slot_arm_L: composeFur('arm_L', FIXED_VARIANTS.limb),
-      slot_arm_R: composeFur('arm_R', FIXED_VARIANTS.limb),
+      slot_arm_L: composeFur('arm_L', limbVariant),
+      slot_arm_R: composeFur('arm_R', limbVariant),
       slot_paw_pad_L: pawPad,
       slot_paw_pad_R: { width: pawPad.width, height: pawPad.height, data: pawPad.data.slice() },
-      slot_leg_L: composeFur('leg_L', FIXED_VARIANTS.limb),
-      slot_leg_R: composeFur('leg_R', FIXED_VARIANTS.limb),
+      slot_leg_L: composeFur('leg_L', limbVariant),
+      slot_leg_R: composeFur('leg_R', limbVariant),
       slot_tail: composeFur('tail', variants.tail),
     };
     // 防呆：槽位集合必須與 §3.1 鎖定清單完全一致。

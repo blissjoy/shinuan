@@ -1,6 +1,6 @@
 /**
  * FIXTURE-CORE Node 端產生流程：讀取 `content/` 設定（經 config-loader 驗證）、計算 `content/genetics/*.json` SHA-256、
- * 載入 cat-compositor 母片資產池，呼叫 {@link renderFixtureCoreText} 取得固定排序 JSON。
+ * 載入 cat-compositor 母片資產池（exotic_flat_face＋shared_variants 兩目錄），呼叫 {@link renderFixtureCoreText} 取得固定排序 JSON。
  * 本檔屬 `./node` 子路徑，可使用 `node:*`；核心（`../index`）不得 import 本檔。
  */
 import { createHash } from 'node:crypto';
@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { ValidatedGameConfig } from '../../../contracts/src/index';
 import { createCatCompositor } from '../../../cat-compositor/src/index';
-import { loadCatAssetPoolFromDirectory } from '../../../cat-compositor/src/node';
+import { loadCatAssetPoolFromDirectories } from '../../../cat-compositor/src/node';
 import { loadGameConfig } from '../../../config-loader/src/index';
 import { renderFixtureCoreText, type CollectWarnings } from './fixture-builder';
 
@@ -18,7 +18,11 @@ export const REPO_ROOT = fileURLToPath(new URL('../../../../', import.meta.url))
 export const FIXTURE_RELATIVE_PATH = 'packages/adoption-flow/fixtures/fixture-core.v1.json';
 export const FIXTURE_ABSOLUTE_PATH = join(REPO_ROOT, ...FIXTURE_RELATIVE_PATH.split('/'));
 const GENETICS_DIR = join(REPO_ROOT, 'content', 'genetics');
-const ASSET_DIR = join(REPO_ROOT, 'assets', 'cats', 'exotic_flat_face');
+/** 合成器母片目錄：加菲基準（exotic_flat_face）＋ B 組共用品種變體（shared_variants）。 */
+const ASSET_DIRS = [
+  join(REPO_ROOT, 'assets', 'cats', 'exotic_flat_face'),
+  join(REPO_ROOT, 'assets', 'cats', 'shared_variants'),
+];
 
 /** `content/genetics/*.json` 之 SHA-256（依檔名排序）。 */
 export function hashGeneticsContent(dir: string = GENETICS_DIR): Record<string, string> {
@@ -43,7 +47,7 @@ export async function loadGeneticsConfig(): Promise<ValidatedGameConfig> {
 
 /** 以真實母片資產池建立暫代警告收集器（只轉述 cat-compositor 輸出，不過濾）。 */
 export function createCompositorWarningCollector(): CollectWarnings {
-  const pool = loadCatAssetPoolFromDirectory(ASSET_DIR, { resolution: 512 });
+  const pool = loadCatAssetPoolFromDirectories(ASSET_DIRS, { resolution: 512 });
   const compositor = createCatCompositor(pool, { onWarning: () => undefined, cacheCapacity: 0 });
   return (appearance) => compositor.composeCatParts(appearance).warnings;
 }

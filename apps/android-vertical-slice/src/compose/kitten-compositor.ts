@@ -76,7 +76,7 @@ const RESOURCE_NAME = /^[a-z0-9_]+$/;
 /** 讀取＋解碼母片並建立資產池；任一檔失敗即拋 {@link CompositingError}（不靜默略過）。 */
 export async function loadAssetPool(io: AssetPoolIo, now: () => number): Promise<LoadedPool> {
   const layers = compositorLayerFiles(io.files);
-  if (layers.length === 0) throw new CompositingError('asset-fetch', '找不到任何合成用母片（assets/cats/exotic_flat_face）');
+  if (layers.length === 0) throw new CompositingError('asset-fetch', '找不到任何合成用母片（assets/cats/exotic_flat_face、assets/cats/shared_variants）');
   const f0 = now();
   const items: DecodeEachItem[] = [];
   for (const [file, uri] of layers) {

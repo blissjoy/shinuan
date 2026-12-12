@@ -53,7 +53,8 @@ export type CompositorWarningCode =
   | 'variant_fallback'
   | 'unknown_coat_pattern'
   | 'unknown_pupil_color'
-  | 'invalid_coat_length';
+  | 'invalid_coat_length'
+  | 'pattern_mask_missing';
 
 export interface CompositorWarning {
   readonly code: CompositorWarningCode;
