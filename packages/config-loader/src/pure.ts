@@ -1,7 +1,7 @@
 /**
  * @shinuan/config-loader/pure
  *
- * 純驗證入口（#212 設計草案 §10.1、Q15 C-1；Master PRD v2.1.29 §5.1、§10.2；S1-02 設計）。
+ * 純驗證入口（#212 設計草案 §10.1、Q15 C-1；Master PRD v2.1.32 §5.1、§10.2；S1-02 設計）。
  * 只重新匯出不讀檔、不依賴 Node 內建模組或平台 API 的驗證與組裝函式，供 App（Metro／Vite 打包）以靜態 import 之
  * content JSON 呼叫。整條相對 import 鏈的禁用模組與全域 API 由 `test/pure-entry.test.ts` 守門（#212 AC-5）。
  *
