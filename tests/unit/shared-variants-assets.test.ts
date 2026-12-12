@@ -16,7 +16,7 @@ import { contentBBox } from '../../scripts/art-pipeline/algorithms.mjs';
 import { OUTPUT_NAME_PATTERN, SECTION1_ANCHORS, targetAnchorFor } from '../../scripts/art-pipeline/catalog.mjs';
 import { decodeImage, readPngHeader, sha256 } from '../../scripts/art-pipeline/image-io.mjs';
 
-/** PO D12：這兩件 targetAnchor.placement 記 in_place（本單未平移）；其餘 45 件與 targetAnchorFor 深度相等。 */
+/** PO D12：這兩件 targetAnchor.placement 記 in_place（本單未平移）；其餘 83 件與 targetAnchorFor 深度相等。 */
 const D12_IN_PLACE_IDS = ['mouth_expr__hiss_angry__linework', 'mouth_expr__yawn__linework'];
 
 const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url));
@@ -42,6 +42,7 @@ const EYE_VARIANTS = ['almond', 'droopy_cute'] as const;
 const TAIL_VARIANTS = ['fluffy_plume', 'kinked_kirin', 'long_straight'] as const;
 const HEAD_VARIANTS = ['standard_round', 'chubby_round', 'square_muzzle'] as const;
 const BODY_VARIANTS = ['normal', 'short_legs', 'large_fluffy', 'giant_fluffy'] as const;
+const BODY_MASKS = ['mask_tabby_mackerel', 'mask_bicolor_tuxedo', 'mask_calico_patch_a', 'mask_calico_patch_b', 'mask_starry_rare'] as const;
 
 function deriveExpected(): ExpectedEntry[] {
   const list: ExpectedEntry[] = [];
@@ -83,6 +84,9 @@ function deriveExpected(): ExpectedEntry[] {
   addSingle('eyelid_expr', 'sleepy_half', 'linework', 'batch-05');
   addSingle('mouth_expr', 'hiss_angry', 'linework', 'batch-05');
   addSingle('mouth_expr', 'yawn', 'linework', 'batch-05');
+  // batch-06 花色遮罩（#213）：頭型 3 款 × 6 花色、體型 4 款 × 5 花色（無 colorpoint）
+  for (const v of HEAD_VARIANTS) for (const m of ['mask_colorpoint', ...BODY_MASKS]) addSingle('head', v, m, 'batch-06');
+  for (const v of BODY_VARIANTS) for (const m of BODY_MASKS) addSingle('body_torso', v, m, 'batch-06');
   return list;
 }
 
@@ -117,12 +121,12 @@ const CONTRACT_ENUMS: Record<string, readonly string[]> = {
 const sortedKeys = (o: object) => Object.keys(o).sort();
 
 describe('AC-1 檔案清冊', () => {
-  it('期望清冊為 47 個且不重複', () => {
-    expect(EXPECTED.length).toBe(47);
-    expect(EXPECTED_BY_ID.size).toBe(47);
+  it('期望清冊為 85 個且不重複', () => {
+    expect(EXPECTED.length).toBe(85);
+    expect(EXPECTED_BY_ID.size).toBe(85);
   });
 
-  it('目錄只有 47 張 PNG 與 manifest.json，無子目錄、隱藏檔', () => {
+  it('目錄只有 85 張 PNG 與 manifest.json，無子目錄、隱藏檔', () => {
     const entries = readdirSync(DIR, { withFileTypes: true });
     expect(entries.every((e) => e.isFile())).toBe(true);
     const names = entries.map((e) => e.name).sort();
@@ -137,7 +141,7 @@ describe('AC-3 manifest 頂層與格式', () => {
       ['anchors', 'assets', 'canvas', 'catalog', 'pipelineVersion', 'schemaVersion', 'task'],
     );
     expect(manifest.schemaVersion).toBe(2);
-    expect(manifest.task).toBe('SHINUAN-ART-INTAKE-01');
+    expect(manifest.task).toBe('SHINUAN-ART-INTAKE-02');
     expect(manifest.pipelineVersion).toBe('shinuan-art-intake/v1');
     expect(manifest.canvas).toEqual({
       width: 1024,
@@ -145,7 +149,7 @@ describe('AC-3 manifest 頂層與格式', () => {
       format: 'PNG RGBA 8-bit (colorType 6), sRGB, non-premultiplied',
     });
     expect(manifest.anchors).toEqual(SECTION1_ANCHORS);
-    expect(manifest.catalog).toEqual({ sources: 35, outputs: 47 });
+    expect(manifest.catalog).toEqual({ sources: 73, outputs: 85 });
   });
 
   it('assets 依 id 字典序且 id 集合等於期望清冊', () => {
@@ -162,8 +166,8 @@ describe('AC-3 manifest 頂層與格式', () => {
     expect(/\\/.test(manifestText)).toBe(false);
   });
 
-  it('來源張數為 35（不同 source.path 數）', () => {
-    expect(new Set(manifest.assets.map((a) => a.source.path)).size).toBe(35);
+  it('來源張數為 73（不同 source.path 數）', () => {
+    expect(new Set(manifest.assets.map((a) => a.source.path)).size).toBe(73);
   });
 });
 

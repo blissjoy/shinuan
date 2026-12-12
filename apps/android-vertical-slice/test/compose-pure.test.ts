@@ -97,13 +97,13 @@ describe('compose-service（注入 fs 版 fetchBytes ＋ fake native codec）', 
     expect(c.warnings.filter((w) => w.code === 'variant_fallback' && w.field === 'appearance.head')).toHaveLength(0);
   }, 300_000);
 
-  it('parts-assets.ts 的 PART_ASSETS 涵蓋 B 組 47 張、與 exotic 檔名無重複（#209 AC-6②；該檔 import react-native，改讀原始碼文字）', () => {
+  it('parts-assets.ts 的 PART_ASSETS 涵蓋 B 組 85 張（含 batch-06 遮罩 38 張）、與 exotic 檔名無重複（#209 AC-6②；該檔 import react-native，改讀原始碼文字）', () => {
     const src = readFileSync(join(import.meta.dirname, '..', 'src', 'compose', 'parts-assets.ts'), 'utf8');
     const keys = [...src.matchAll(/^\s+'([^']+\.png)': require\('([^']+)'\),\s*$/gm)].map((m) => ({ key: m[1]!, path: m[2]! }));
     const names = keys.map((k) => k.key);
     expect(new Set(names).size).toBe(names.length);
     const shared = readdirSync(join(CATS_DIR, 'shared_variants')).filter((f) => f.endsWith('.png'));
-    expect(shared.length).toBe(47);
+    expect(shared.length).toBe(85);
     for (const f of shared) {
       const entry = keys.find((k) => k.key === f);
       expect(entry, f).toBeDefined();

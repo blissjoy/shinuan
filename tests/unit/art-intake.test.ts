@@ -14,6 +14,7 @@ import {
   OUTPUT_IDS,
   SOURCE_CATALOG,
   analyzePair,
+  checkMaskOutputs,
   checkMidlineClear,
   checkOutputName,
   checkRecombine,
@@ -63,11 +64,12 @@ const ID_L = 'ear_L__folded_tip__fur_base';
 const ID_R = 'ear_R__folded_tip__fur_base';
 
 describe('清冊', () => {
-  it('35 張來源、47 張輸出，檔名唯一且符合規則、不與 exotic_flat_face 重複', () => {
-    expect(SOURCE_CATALOG).toHaveLength(35);
-    expect(OUTPUT_IDS).toHaveLength(47);
-    expect(new Set(OUTPUT_IDS).size).toBe(47);
+  it('73 張來源、85 張輸出，檔名唯一且符合規則、不與 exotic_flat_face 重複', () => {
+    expect(SOURCE_CATALOG).toHaveLength(73);
+    expect(OUTPUT_IDS).toHaveLength(85);
+    expect(new Set(OUTPUT_IDS).size).toBe(85);
     expect(SOURCE_CATALOG.filter((s) => s.split === 'pair')).toHaveLength(12);
+    expect(OUTPUT_IDS.filter((id) => id.split('__')[2]?.startsWith('mask_'))).toHaveLength(38);
     const exotic = new Set(readdirSync(EXOTIC_DIR));
     for (const id of OUTPUT_IDS) {
       expect(OUTPUT_NAME_PATTERN.test(id)).toBe(true);
@@ -254,6 +256,50 @@ describe('planIntake 單件', () => {
   });
 });
 
+describe('batch-06 遮罩檢核 checkMaskOutputs', () => {
+  const FUR = 'head__standard_round__fur_base';
+  const MASK = 'head__standard_round__mask_tabby_mackerel';
+  const CA = 'head__standard_round__mask_calico_patch_a';
+  const CB = 'head__standard_round__mask_calico_patch_b';
+  // checkMaskOutputs 只讀 id 與 bytes；其餘 PlannedOutput 欄位（file、record）此處不需要
+  const out = (id: string, img: Img) => ({ id, bytes: encodePng(img) }) as unknown as Parameters<typeof checkMaskOutputs>[0][number];
+  const block = (x0: number, x1: number): Img => {
+    const img = createImage(1024, 1024) as Img;
+    fillRect(img, x0, 200, x1, 400, [1, 2, 3, 255]);
+    return img;
+  };
+
+  it('合格遮罩（在 fur_base 範圍內、非空、a／b 互斥）無錯誤', () => {
+    expect(
+      checkMaskOutputs([out(FUR, block(100, 900)), out(MASK, block(100, 300)), out(CA, block(100, 300)), out(CB, block(700, 900))]),
+    ).toEqual([]);
+  });
+
+  it('① 尺寸不是 1024x1024 的遮罩被擋', () => {
+    const errors = checkMaskOutputs([out(FUR, block(100, 900)), out(MASK, createImage(8, 8) as Img)]);
+    expect(errors.some((e) => e.includes(`${MASK}.png`) && e.includes('1024x1024'))).toBe(true);
+  });
+
+  it('② 全透明（空）遮罩被擋', () => {
+    const errors = checkMaskOutputs([out(FUR, block(100, 900)), out(MASK, createImage(1024, 1024) as Img)]);
+    expect(errors.some((e) => e.includes(`${MASK}.png`) && e.includes('nz = 0'))).toBe(true);
+  });
+
+  it('③ 遮罩在 fur_base alpha 為 0 處有 alpha 則被擋；缺 fur_base 亦被擋', () => {
+    const errors = checkMaskOutputs([out(FUR, block(100, 300)), out(MASK, block(100, 400))]);
+    expect(errors.some((e) => e.includes(`${MASK}.png`) && e.includes('溢邊'))).toBe(true);
+    const missing = checkMaskOutputs([out(MASK, block(100, 300))]);
+    expect(missing.some((e) => e.includes('fur_base'))).toBe(true);
+  });
+
+  it('④ calico_patch_a 與 b 有 alpha>=128 重疊像素被擋；缺配對 b 亦被擋', () => {
+    const errors = checkMaskOutputs([out(FUR, block(100, 900)), out(CA, block(100, 400)), out(CB, block(300, 600))]);
+    expect(errors.some((e) => e.includes('重疊像素'))).toBe(true);
+    const missing = checkMaskOutputs([out(FUR, block(100, 900)), out(CA, block(100, 400))]);
+    expect(missing.some((e) => e.includes('mask_calico_patch_b'))).toBe(true);
+  });
+});
+
 describe('CLI main(argv)', () => {
   function silentIo() {
     const out: string[] = [];
@@ -303,16 +349,23 @@ describe('CLI main(argv)', () => {
   it('完整合成來源：build 成功、verify 通過；竄改輸出後 verify 失敗', () => {
     const src = makeTemp();
     const bytes = encodePng(goodPair());
+    // calico_patch_a／b 須互斥：a 只佔左塊、b 只佔右塊（皆落在 fur_base 內容範圍內）；其餘沿用合格成對件
+    const maskA = createImage(1024, 1024) as Img;
+    fillRect(maskA, 100, 200, 300, 400, [200, 100, 50, 255]);
+    const maskB = createImage(1024, 1024) as Img;
+    fillRect(maskB, 700, 200, 900, 400, [50, 100, 200, 255]);
+    const bytesA = encodePng(maskA);
+    const bytesB = encodePng(maskB);
     for (const s of SOURCE_CATALOG) {
       const abs = join(src, ...s.path.split('/'));
       mkdirSync(join(abs, '..'), { recursive: true });
-      writeFileSync(abs, bytes);
+      writeFileSync(abs, s.name.endsWith('__mask_calico_patch_a') ? bytesA : s.name.endsWith('__mask_calico_patch_b') ? bytesB : bytes);
     }
     const outDir = join(makeTemp(), 'out');
     const a = silentIo();
     expect(main(['build', '--source', src, '--out', outDir], a.io)).toBe(0);
     const files = readdirSync(outDir).sort();
-    expect(files).toHaveLength(48);
+    expect(files).toHaveLength(86);
     expect(files).toContain('manifest.json');
     const manifestText = readFileSync(join(outDir, 'manifest.json'), 'utf8');
     expect(manifestText.endsWith('\n')).toBe(true);
@@ -320,9 +373,10 @@ describe('CLI main(argv)', () => {
     expect(manifestText).not.toMatch(/[A-Za-z]:\\/);
     const manifest = JSON.parse(manifestText);
     expect(Object.keys(manifest)).toEqual(['schemaVersion', 'task', 'pipelineVersion', 'canvas', 'anchors', 'catalog', 'assets']);
-    expect(manifest.catalog).toEqual({ sources: 35, outputs: 47 });
+    expect(manifest.task).toBe('SHINUAN-ART-INTAKE-02');
+    expect(manifest.catalog).toEqual({ sources: 73, outputs: 85 });
     expect(manifest.assets.map((x: { id: string }) => x.id)).toEqual([...OUTPUT_IDS]);
-    // PO D12：兩件 mouth_expr 記 in_place，其餘 45 件與 targetAnchorFor 深度相等
+    // PO D12：兩件 mouth_expr 記 in_place，其餘 83 件與 targetAnchorFor 深度相等
     expect(IN_PLACE_TARGET_ANCHOR_IDS).toEqual(['mouth_expr__hiss_angry', 'mouth_expr__yawn']);
     for (const x of manifest.assets as { id: string; targetAnchor: unknown }[]) {
       const base = targetAnchorFor(x.id);
