@@ -18,6 +18,54 @@
       }
     },
     {
+      "path": "assets/scene/backgrounds/room_bg__father_room.png",
+      "category": "background",
+      "sha256": "e544708c561074def7ad2ae9b0314f231c949666ee4a56a29b6a06274256a220",
+      "bytes": 2110441,
+      "width": 768,
+      "height": 1376,
+      "bitDepth": 8,
+      "colorType": 2,
+      "hasTrns": false,
+      "hasAlpha": false,
+      "source": {
+        "path": "art-assets/batches/batch-07/room_bg__father_room.png",
+        "sha256": "e544708c561074def7ad2ae9b0314f231c949666ee4a56a29b6a06274256a220"
+      }
+    },
+    {
+      "path": "assets/scene/backgrounds/room_bg__litter_room.png",
+      "category": "background",
+      "sha256": "f7c6b5ba8e2753d0ba7c90aa3d177417e9e53cf96fd57386a74a75dc257c1194",
+      "bytes": 2092667,
+      "width": 768,
+      "height": 1376,
+      "bitDepth": 8,
+      "colorType": 2,
+      "hasTrns": false,
+      "hasAlpha": false,
+      "source": {
+        "path": "art-assets/batches/batch-07/room_bg__litter_room.png",
+        "sha256": "f7c6b5ba8e2753d0ba7c90aa3d177417e9e53cf96fd57386a74a75dc257c1194"
+      }
+    },
+    {
+      "path": "assets/scene/backgrounds/room_bg__mother_room.png",
+      "category": "background",
+      "sha256": "0665f6b81b2be7fedaf9a473fcb4fb8b05ef012bd81ddd4180cbb279dd7778a7",
+      "bytes": 2240167,
+      "width": 768,
+      "height": 1376,
+      "bitDepth": 8,
+      "colorType": 2,
+      "hasTrns": false,
+      "hasAlpha": false,
+      "source": {
+        "path": "art-assets/batches/batch-07/room_bg__mother_room.png",
+        "sha256": "0665f6b81b2be7fedaf9a473fcb4fb8b05ef012bd81ddd4180cbb279dd7778a7"
+      }
+    },
+    {
       "path": "assets/scene/backgrounds/room_bg__warm_day.png",
       "category": "background",
       "sha256": "0300b3df38a26874ae7717b585f240795fde3a5e11ef9b4ad85c33cc01c3e405",
