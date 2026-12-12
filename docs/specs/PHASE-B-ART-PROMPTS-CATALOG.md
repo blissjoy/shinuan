@@ -1303,8 +1303,8 @@ CRITICAL EXCLUSION: Do NOT draw the round lower eye socket outline, sclera, eye 
 ###### 驗收注意
 Dropbox 已確認檔案上傳成功；這只證明檔案已存入指定目錄，**不等於**已完成像素級差異檢查或視覺驗收。仍需依 `fur_base` 檢查 1024×1024 畫布上的耳朵座標、比例、間距及輪廓，以及純白背景與指定色彩要求。
 
-**交付檔名：** `ear_pair__small_round__linework.png`  
-**結論：** 已產製並上傳，等待使用者核可；目前不得勾選 #1。
+- **交付檔名：** `ear_pair__small_round__linework.png`
+- **結論：** 已產製並上傳，等待使用者核可；目前不得勾選 #1。
 
 ###### 補圖清單擴充同步（2026-12-02 PO 核准選項 `(c)`：追加 `#17`～`#20` 單件 `1.0x` 眼皮，共 20 組）
 
