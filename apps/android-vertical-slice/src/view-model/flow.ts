@@ -99,7 +99,9 @@ export function resetFlow(source: AdoptionDataSource, state: FlowState): FlowSta
     const r = dispatchFlowAction(source, state, { type: 'RESET' });
     if (r.ok) return r.state;
   }
-  return createInitialFlowState(source);
+  const fresh = createInitialFlowState(source);
+  // R1：UI 重置只回到起點，不清育種紀錄（每日胎數與待領養胎保留；清除只走測試工具的 CLEAR_BREEDING_RECORD）
+  return state.session === undefined ? fresh : Object.freeze({ ...fresh, session: state.session });
 }
 
 export interface ProbabilitySegment {

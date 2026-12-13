@@ -14,5 +14,9 @@ export function exposeDebugApi(): void {
     getComposeLog: () => COMPOSE_LOG.slice(),
     getPoolTimings: () => POOL_TIMINGS,
     getAdvanceCount: () => VS_DEBUG.advanceCount,
+    getBootInfo: () => VS_DEBUG.boot,
+    /** 待領養胎全部欄位（唯讀；未啟用 R1 或沒有時為 null）。 */
+    getPendingLitter: () => VS_DEBUG.flow?.session?.record.activePendingLitter ?? null,
+    getR1Record: () => VS_DEBUG.flow?.session?.record ?? null,
   };
 }

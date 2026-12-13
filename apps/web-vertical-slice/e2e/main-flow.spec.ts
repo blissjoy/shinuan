@@ -9,12 +9,12 @@ import { expect, test } from '@playwright/test';
 import {
   ConsoleWatch,
   FATHER,
-  FIXTURE,
   MOTHER,
   REPO_ROOT,
   birthAndWaitCards,
   fixtureEntry,
   pickPairAndConfirm,
+  selectSeed,
   vs,
   waitStageSettled,
   writeEvidence,
@@ -22,7 +22,7 @@ import {
 
 const FIELD = { 'appearance.head': '頭型', 'appearance.ears': '耳型', 'appearance.eyes': '眼型', 'appearance.body': '體型', 'appearance.tail': '尾型', 'appearance.coatPattern': '花色' } as Record<string, string>;
 
-test('完整領養流程＋重置重現（預設 seed vs-core-001）', async ({ page }) => {
+test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）', async ({ page }) => {
   const watch = new ConsoleWatch(page);
   const entry = fixtureEntry('vs-core-001');
   const evidence: Record<string, unknown> = {};
@@ -30,13 +30,13 @@ test('完整領養流程＋重置重現（預設 seed vs-core-001）', async ({ 
   // 入口：資料來源徽章、可收合診斷面板
   await page.goto('/');
   await expect(page.getByTestId('screen-entry')).toBeVisible();
-  await expect(page.getByTestId('data-source-badge')).toHaveText('資料來源：FIXTURE-CORE');
+  await expect(page.getByTestId('data-source-badge')).toHaveText('資料來源：CORE-SIM');
   const diag = page.getByTestId('diag-panel');
   await expect(diag).not.toHaveAttribute('open', '');
   await page.getByTestId('diag-toggle').click();
   await expect(diag).toHaveAttribute('open', '');
   await expect(page.locator('[data-diag="Rive 控制方式"]')).toHaveText('ViewModel Data Binding（ADR-004 第 2a 單）');
-  await expect(page.locator('[data-diag="資料來源"]')).toHaveText('FIXTURE-CORE');
+  await expect(page.locator('[data-diag="資料來源"]')).toHaveText('CORE-SIM');
   await page.getByTestId('diag-toggle').click();
   await expect(diag).not.toHaveAttribute('open', '');
 
@@ -45,13 +45,11 @@ test('完整領養流程＋重置重現（預設 seed vs-core-001）', async ({ 
   await page.getByTestId('btn-start').click();
   await expect(page.getByTestId('screen-select-parents')).toBeVisible();
   const presetParents = (JSON.parse(readFileSync(join(REPO_ROOT, 'content', 'genetics', 'preset-parents.v1.json'), 'utf8')) as { parents: Array<{ parentId: string; gender: string }> }).parents;
-  const fixtureEntries = FIXTURE.entries as unknown as Array<{ fatherParentId: string; motherParentId: string }>;
-  const offeredFathers = new Set(fixtureEntries.map((e) => e.fatherParentId));
-  const offeredMothers = new Set(fixtureEntries.map((e) => e.motherParentId));
   const fatherCount = presetParents.filter((p) => p.gender === 'male').length;
   const motherCount = presetParents.filter((p) => p.gender === 'female').length;
-  const selectableCount = presetParents.filter((p) => (p.gender === 'male' ? offeredFathers : offeredMothers).has(p.parentId)).length;
-  const lockedCount = presetParents.length - selectableCount;
+  // live（CORE-SIM）資料來源：全部預設父母皆可選（鎖定數 0）。
+  const selectableCount = presetParents.length;
+  const lockedCount = 0;
   await expect(page.getByTestId('fathers').locator('[data-testid^="parent-card-"]')).toHaveCount(fatherCount);
   await expect(page.getByTestId('mothers').locator('[data-testid^="parent-card-"]')).toHaveCount(motherCount);
   await expect(page.locator('[data-selectable="true"]')).toHaveCount(selectableCount);
@@ -60,12 +58,11 @@ test('完整領養流程＋重置重現（預設 seed vs-core-001）', async ({ 
   await expect(page.getByTestId(`parent-card-${FATHER}`)).toContainText('奶油加菲');
   await expect(page.getByTestId(`parent-card-${MOTHER}`)).toContainText('玳瑁加菲');
   await expect(page.getByTestId('btn-next')).toBeDisabled();
-  await page.locator('[data-selectable="false"]').first().click({ force: true });
-  await expect(page.getByTestId('btn-next')).toBeDisabled();
 
   watch.step = 'pairing';
   // 配對預覽：機率原樣轉述夾具
   await pickPairAndConfirm(page);
+  await selectSeed(page, 'vs-core-001');
   await expect(page.getByTestId('pair-father')).toHaveText('奶油加菲');
   await expect(page.getByTestId('pair-mother')).toHaveText('玳瑁加菲');
   await expect(page.getByTestId('prob-likeFather')).toContainText(`${entry.pairingPreview['likeFatherPct']}%`);
@@ -181,6 +178,7 @@ test('完整領養流程＋重置重現（預設 seed vs-core-001）', async ({ 
   // 重現：同樣操作得到同一胎
   await page.getByTestId('btn-start').click();
   await pickPairAndConfirm(page);
+  await selectSeed(page, 'vs-core-001');
   await birthAndWaitCards(page);
   for (let i = 0; i < entry.litter.litterSize; i++) {
     await expect(page.getByTestId(`kitten-card-${i}`)).toHaveAttribute('data-kitten-id', entry.litter.kittens[i]!.kittenId);

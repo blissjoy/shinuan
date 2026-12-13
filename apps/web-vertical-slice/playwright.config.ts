@@ -3,12 +3,14 @@ import { defineConfig } from '@playwright/test';
 
 const REPO_ROOT = resolve(import.meta.dirname, '..', '..');
 const PORT = 5200;
+/** 正式建置（vite build + vite preview）專用埠：驗證測試工具在正式版不渲染（#212 PR-3）。 */
+const PROD_PORT = 5201;
 const TMP = resolve(REPO_ROOT, 'test-results', '_tmp', 'web-vertical-slice');
 
 /**
  * WebGL 後端：Windows 預設以 ANGLE D3D11 使用實體 GPU（headless 亦可）。
  * 實測 SwiftShader 軟體 WebGL2 會在 Rive 繪製時輸出「GL Driver Message … GPU stall due to ReadPixels」效能警告，
- * 依 PO D2 Q3 規則③（只放行 Inputs 棄用警告）會判失敗；如需改用 SwiftShader，設定 `VS_GL=swiftshader`。
+ * 依 PO D2 Q3 規則③（E2E 不放行任何警告）會判失敗；如需改用 SwiftShader，設定 `VS_GL=swiftshader`。
  */
 const GL_ARGS =
   process.env['VS_GL'] === 'swiftshader' || process.platform !== 'win32'
@@ -34,11 +36,24 @@ export default defineConfig({
     deviceScaleFactor: 2,
     launchOptions: { args: GL_ARGS },
   },
-  webServer: {
-    command: 'node node_modules/vite/bin/vite.js --config vite.config.ts',
-    cwd: import.meta.dirname,
-    url: `http://127.0.0.1:${PORT}/`,
-    reuseExistingServer: false,
-    timeout: 60_000,
-  },
+  projects: [
+    { name: 'dev', testIgnore: /test-tools-prod\.spec\.ts/ },
+    { name: 'production', testMatch: /test-tools-prod\.spec\.ts/, use: { baseURL: `http://127.0.0.1:${PROD_PORT}` } },
+  ],
+  webServer: [
+    {
+      command: 'node node_modules/vite/bin/vite.js --config vite.config.ts',
+      cwd: import.meta.dirname,
+      url: `http://127.0.0.1:${PORT}/`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+    {
+      command: `node node_modules/vite/bin/vite.js build --config vite.config.ts && node node_modules/vite/bin/vite.js preview --config vite.config.ts --port ${PROD_PORT} --strictPort`,
+      cwd: import.meta.dirname,
+      url: `http://127.0.0.1:${PROD_PORT}/`,
+      reuseExistingServer: false,
+      timeout: 180_000,
+    },
+  ],
 });

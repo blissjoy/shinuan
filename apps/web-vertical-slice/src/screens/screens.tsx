@@ -2,6 +2,7 @@
  * 各畫面（只負責顯示與點擊；流程狀態由 App 透過 `@shinuan/adoption-flow` 派發）。
  * 不 import `@shinuan/cat-rive-web`／`@rive-app/webgl2`（Q3 規則①）；Rive 一律經由 `RiveStage`。
  */
+import type { ReactNode } from 'react';
 import type { KittenView, LitterView, PairingPreviewView, ParentPairView } from '@shinuan/adoption-flow';
 import { PET_NAME_MAX_LENGTH_HINT } from '../view-model/naming';
 import { Button, Chip, ErrorBanner } from '../components/ui';
@@ -16,11 +17,12 @@ import { pairClass } from '../view-model/ui-tokens';
 // 入口與佔位頁
 // ---------------------------------------------------------------------------
 
-export function EntryScreen({ onStart, onShop, onSettings }: { onStart: () => void; onShop: () => void; onSettings: () => void }): React.JSX.Element {
+export function EntryScreen({ onStart, onShop, onSettings, extra }: { onStart: () => void; onShop: () => void; onSettings: () => void; extra?: ReactNode }): React.JSX.Element {
   return (
     <section className="screen" data-testid="screen-entry">
       <p className={`lead ${pairClass('page.text')}`}>歡迎來到拾暖育種室！挑一對爸媽，看看會誕生哪些小寶貝。</p>
-      <p className={`caption ${pairClass('page.textSecondary')}`}>瀏覽器垂直切片預覽：資料來自固定 seed 夾具（FIXTURE-CORE），每次結果都可重現。</p>
+      <p className={`caption ${pairClass('page.textSecondary')}`}>瀏覽器垂直切片預覽：每一胎由即時產生的 seed 決定，診斷面板可改選固定 seed 重現結果。</p>
+      {extra}
       <Button kind="primary" onClick={onStart} testId="btn-start">
         開始領養 🐾
       </Button>
@@ -86,14 +88,16 @@ interface SelectParentsProps {
   readonly onPickFather: (id: string) => void;
   readonly onPickMother: (id: string) => void;
   readonly onNext: () => void;
+  readonly extra?: ReactNode;
 }
 
-export function SelectParentsScreen({ pairs, fatherId, motherId, onPickFather, onPickMother, onNext }: SelectParentsProps): React.JSX.Element {
+export function SelectParentsScreen({ pairs, fatherId, motherId, onPickFather, onPickMother, onNext, extra }: SelectParentsProps): React.JSX.Element {
   const list = buildParentList(pairs);
   const ready = isOfferedPair(pairs, fatherId, motherId);
   return (
     <section className="screen" data-testid="screen-select-parents">
-      <p className={`caption ${pairClass('page.textSecondary')}`}>第一版只開放「奶油加菲（公）× 玳瑁加菲（母）」，其他父母美術製作中。</p>
+      <p className={`caption ${pairClass('page.textSecondary')}`}>挑一隻爸爸和一隻媽媽配成一對；標示「美術製作中」的父母暫時不能選。</p>
+      {extra}
       {pairs.length === 0 ? <ErrorBanner message="資料來源目前沒有可選的父母" testId="no-parents" /> : null}
       <h2 className={`heading ${pairClass('page.text')}`}>爸爸</h2>
       <div className="parent-grid" data-testid="fathers">
@@ -120,7 +124,14 @@ export function SelectParentsScreen({ pairs, fatherId, motherId, onPickFather, o
 // 配對預覽
 // ---------------------------------------------------------------------------
 
-export function ConfirmPairingScreen({ preview, onBirth }: { preview: PairingPreviewView; onBirth: () => void }): React.JSX.Element {
+interface ConfirmPairingProps {
+  readonly preview: PairingPreviewView;
+  readonly onBirth: () => void;
+  readonly birthLabel?: string | undefined;
+  readonly extra?: ReactNode;
+}
+
+export function ConfirmPairingScreen({ preview, onBirth, birthLabel = '誕生這一胎 🐾', extra }: ConfirmPairingProps): React.JSX.Element {
   const segments = probabilitySegments(preview);
   return (
     <section className="screen" data-testid="screen-confirm-pairing">
@@ -153,9 +164,10 @@ export function ConfirmPairingScreen({ preview, onBirth }: { preview: PairingPre
           </span>
         ))}
       </div>
+      {extra}
       <div className="sticky-actions">
         <Button kind="primary" onClick={onBirth} testId="btn-birth">
-          誕生這一胎 🐾
+          {birthLabel}
         </Button>
       </div>
     </section>
@@ -166,7 +178,16 @@ export function ConfirmPairingScreen({ preview, onBirth }: { preview: PairingPre
 // 一胎結果（F-5）
 // ---------------------------------------------------------------------------
 
-export function LitterScreen({ litter, onOpen, onBack }: { litter: LitterView; onOpen: (kittenId: string) => void; onBack: () => void }): React.JSX.Element {
+interface LitterProps {
+  readonly litter: LitterView;
+  readonly onOpen: (kittenId: string) => void;
+  readonly onBack: () => void;
+  /** R1：放棄這一胎、換下一胎（先出確認框）；未啟用 R1 時不傳。 */
+  readonly onRedraw?: (() => void) | undefined;
+  readonly extra?: ReactNode;
+}
+
+export function LitterScreen({ litter, onOpen, onBack, onRedraw, extra }: LitterProps): React.JSX.Element {
   return (
     <section className="screen" data-testid="screen-litter">
       <h2 className={`heading center ${pairClass('page.text')}`} data-testid="litter-count">
@@ -178,10 +199,16 @@ export function LitterScreen({ litter, onOpen, onBack }: { litter: LitterView; o
         ))}
       </div>
       <p className={`hint ${pairClass('sheet.text')}`}>點小貓看看牠的遺傳小知識 📖</p>
+      {extra}
       <div className="sticky-actions">
         <Button kind="secondary" onClick={onBack} testId="btn-back-to-pairing">
-          放棄這胎，回到配對預覽
+          {onRedraw ? '回到配對預覽（保留這一胎）' : '放棄這胎，回到配對預覽'}
         </Button>
+        {onRedraw ? (
+          <Button kind="secondary" onClick={onRedraw} testId="btn-redraw">
+            放棄這胎，再抽一胎
+          </Button>
+        ) : null}
       </div>
     </section>
   );
@@ -253,9 +280,10 @@ interface NamingProps {
   readonly error: string | null;
   readonly onName: (v: string) => void;
   readonly onConfirm: () => void;
+  readonly extra?: ReactNode;
 }
 
-export function NamingScreen({ kitten, name, error, onName, onConfirm }: NamingProps): React.JSX.Element {
+export function NamingScreen({ kitten, name, error, onName, onConfirm, extra }: NamingProps): React.JSX.Element {
   const card = buildKittenCard(kitten);
   return (
     <section className="screen" data-testid="screen-naming">
@@ -267,6 +295,7 @@ export function NamingScreen({ kitten, name, error, onName, onConfirm }: NamingP
         <input className="text-input" value={name} onChange={(e) => onName(e.target.value)} data-testid="name-input" aria-invalid={error !== null} />
       </label>
       {error ? <ErrorBanner message={error} testId="name-error" /> : null}
+      {extra}
       <div className="sticky-actions">
         <Button kind="primary" onClick={onConfirm} testId="btn-confirm-name">
           就叫這個名字 🏠

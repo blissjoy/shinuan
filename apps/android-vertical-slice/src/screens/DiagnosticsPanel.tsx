@@ -11,9 +11,13 @@ import { COLORS } from './ui';
 export interface DiagnosticsProps {
   dataSource: string;
   seeds: readonly string[];
-  /** 空字串代表「預設（該配對第一筆）」。 */
+  /** 空字串代表「自動（live）」：由 seedProvider 產生；其餘為指定 seed（#212 PR-3：可選 FIXTURE_SEED_OPTIONS 或自訂）。 */
   selectedSeed: string;
   onSeedChange: (seed: string) => void;
+  /** 只有測試工具旗標開啟、且在選父母／配對確認步驟才可按 seed 按鈕（正式版停用；旗標停用只在 Android，Web 的 seed 下拉只看步驟）；按下只記住 seed，不重建流程（此點與 Web 一致）。 */
+  seedEditable?: boolean;
+  /** 測試工具區等額外內容（僅測試工具旗標開啟時由 App 提供）。 */
+  children?: React.ReactNode;
   readback: { coreAnimIndex: number | null; isSleeping: boolean | null } | null;
   stageStatus: string;
   stageRect: StageRect | null;
@@ -32,11 +36,17 @@ export function DiagnosticsPanel(props: DiagnosticsProps): React.JSX.Element {
       {open ? (
         <View>
           <Text style={styles.line}>資料來源（dataSource）：{props.dataSource}</Text>
-          <Text style={styles.line}>目前 seed：{props.selectedSeed === '' ? '（預設）' : props.selectedSeed}</Text>
+          <Text style={styles.line}>目前 seed：{props.selectedSeed === '' ? '（自動 live）' : props.selectedSeed}</Text>
           <ScrollView horizontal style={styles.seeds}>
-            {props.seeds.map((s) => (
-              <Pressable key={s} onPress={() => props.onSeedChange(s)} style={[styles.seedChip, s === props.selectedSeed ? styles.seedOn : null]} testID={`seed-${s}`}>
-                <Text style={styles.seedText}>{s}</Text>
+            {['', ...props.seeds].map((s) => (
+              <Pressable
+                key={s === '' ? 'auto' : s}
+                disabled={props.seedEditable === false}
+                onPress={() => props.onSeedChange(s)}
+                style={[styles.seedChip, s === props.selectedSeed ? styles.seedOn : null, props.seedEditable === false ? styles.seedOff : null]}
+                testID={s === '' ? 'seed-auto' : `seed-${s}`}
+              >
+                <Text style={styles.seedText}>{s === '' ? '自動（live）' : s}</Text>
               </Pressable>
             ))}
           </ScrollView>
@@ -58,6 +68,7 @@ export function DiagnosticsPanel(props: DiagnosticsProps): React.JSX.Element {
           <Pressable onPress={() => setTick((t) => t + 1)} style={styles.refresh} accessibilityRole="button">
             <Text style={styles.headerText}>更新數值</Text>
           </Pressable>
+          {props.children}
         </View>
       ) : null}
     </View>
@@ -72,6 +83,7 @@ const styles = StyleSheet.create({
   seeds: { marginTop: 6, flexGrow: 0 },
   seedChip: { paddingHorizontal: 10, paddingVertical: 6, marginRight: 6, borderRadius: 12, backgroundColor: COLORS.card },
   seedOn: { backgroundColor: COLORS.butter },
+  seedOff: { opacity: 0.5 },
   seedText: { fontSize: 12, color: COLORS.text },
   refresh: { marginTop: 8, paddingVertical: 4 },
 });

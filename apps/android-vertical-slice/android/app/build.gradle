@@ -120,6 +120,10 @@ android {
     compileSdk rootProject.ext.compileSdkVersion
 
     namespace "com.shinuan.vslice"
+    // #212：SHINUAN_TEST_TOOLS 以 BuildConfig 欄位提供（AGP 8+ 預設不產生 BuildConfig，故須明開）
+    buildFeatures {
+        buildConfig true
+    }
     defaultConfig {
         applicationId "com.shinuan.vslice"
         minSdkVersion rootProject.ext.minSdkVersion
@@ -138,6 +142,7 @@ android {
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
+            buildConfigField "boolean", "SHINUAN_TEST_TOOLS", "true"
         }
         release {
             // Caution! In production, you need to generate your own keystore file.
@@ -148,6 +153,7 @@ android {
             // D8：母片 PNG 由 JS 解碼器讀原始位元組（僅支援 color type 6、2）；aapt2 crunch 會把灰階＋alpha 的圖改成
             // color type 4，故 release 不得 crunch PNG（measure 以 initWith 繼承）。
             crunchPngs false
+            buildConfigField "boolean", "SHINUAN_TEST_TOOLS", "false"
         }
         // SHINUAN-VS-ANDROID-PERF-01（D8）：非正式量測用 buildType。等同 release（非 debuggable、Hermes 位元組碼），
         // 僅由 src/measure/AndroidManifest.xml 多帶 deep link intent-filter；正式 release 仍不含。
@@ -155,6 +161,8 @@ android {
             initWith release
             matchingFallbacks = ['release']
             manifestPlaceholders = [usesCleartextTraffic: "false"]
+            // #212：measure 為 initWith release，須明寫覆蓋；實機量測與驗收腳本需要測試工具（設計 §5.8）
+            buildConfigField "boolean", "SHINUAN_TEST_TOOLS", "true"
         }
     }
 }

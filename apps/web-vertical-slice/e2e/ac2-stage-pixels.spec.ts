@@ -8,7 +8,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import pngjs from 'pngjs';
-import { ConsoleWatch, birthAndWaitCards, evidencePath, fixtureEntry, openParents, pickPairAndConfirm, vs, waitStageSettled, writeEvidence } from './helpers';
+import { ConsoleWatch, birthAndWaitCards, evidencePath, fixtureEntry, openParents, pickPairAndConfirm, selectSeed, vs, waitStageSettled, writeEvidence } from './helpers';
 
 /** 建議門檻（開發實測值約 0.38～0.39，留安全餘裕；待 PO 確認）。 */
 const MIN_NON_TRANSPARENT_RATIO = 0.25;
@@ -56,6 +56,7 @@ test('AC-2：17 槽 loaded、ViewModel 契約通過、舞台非透明像素比�
 
   await openParents(page);
   await pickPairAndConfirm(page);
+  await selectSeed(page, 'vs-core-001');
   await birthAndWaitCards(page);
 
   const measure = async (label: string): Promise<void> => {

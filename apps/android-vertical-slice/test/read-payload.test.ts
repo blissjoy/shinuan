@@ -90,6 +90,14 @@ function worstPayload(unit: string = PATTERNS.ascii_escape!) {
     pool: { layerCount: 99999, fetchMs: 99999999.99, decodeMs: 99999999.99, poolMs: 99999999.99 },
     stageTiming: worstStageTiming(unit),
     riveInstances: { created: 99999, disposed: 99999, failed: 99999, live: 99999 },
+    // #212 PR-3：R1 區段最壞值（皆為數字、布林與固定列舉）
+    r1: {
+      sessionLoad: 'new-player',
+      sessionSaveCount: 99999,
+      sessionSaveLastMs: 99999999.99,
+      clockSampleLastMs: 99999999.99,
+      litterLastMs: 99999999.99,
+    },
   });
 }
 

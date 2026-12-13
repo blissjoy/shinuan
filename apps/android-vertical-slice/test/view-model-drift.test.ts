@@ -7,6 +7,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createInitialFlowState, getSelectableParentPairs, type FlowAction, type FlowState } from '@shinuan/adoption-flow';
 import { describe, expect, it } from 'vitest';
+import * as webR1 from '../../web-vertical-slice/src/view-model/r1';
+import * as andR1 from '../src/view-model/r1';
+import * as webLive from '../../web-vertical-slice/src/boot/live-source';
+import * as andLive from '../src/boot/live-source';
 import * as webFlow from '../../web-vertical-slice/src/view-model/flow';
 import * as webCard from '../../web-vertical-slice/src/view-model/kitten-card';
 import * as webLabels from '../../web-vertical-slice/src/view-model/labels';
@@ -179,5 +183,17 @@ describe('Android 副本 App 單元測試', () => {
     const locked = [...list.fathers, ...list.mothers].filter((c) => !c.selectable);
     expect(locked.length).toBe(andParents.PRESET_PARENTS.length - list.selectableCount);
     for (const c of locked) expect(c.lockedLabel).toBe('美術製作中');
+  });
+});
+
+describe('#212 PR-3 段 B：R1 共用邏輯與 Web 位元組一致（AC-17）', () => {
+  const read = (p: string): string => readFileSync(join(import.meta.dirname, '..', '..', p), 'utf8').replace(/\r\n/g, '\n');
+  it('view-model/r1.ts 與 Web 完全相同', () => {
+    expect(read('android-vertical-slice/src/view-model/r1.ts')).toBe(read('web-vertical-slice/src/view-model/r1.ts'));
+    expect(Object.keys(andR1).sort()).toEqual(Object.keys(webR1).sort());
+  });
+  it('boot/live-source.ts 與 Web 完全相同', () => {
+    expect(read('android-vertical-slice/src/boot/live-source.ts')).toBe(read('web-vertical-slice/src/boot/live-source.ts'));
+    expect(Object.keys(andLive).sort()).toEqual(Object.keys(webLive).sort());
   });
 });

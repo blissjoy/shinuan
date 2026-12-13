@@ -147,6 +147,11 @@ async function cmd(name, params, timeoutMs, since) {
   return null;
 }
 
+const testModeInfo = { original: undefined, set: null, readBack: null, restored: null };
+function deviceMsSince() {
+  return Number(shell('date +%s%3N').trim()) - 1000;
+}
+
 async function runOnce(n) {
   const res = { run: n, variant: VARIANT, status: 'FAIL', failure: null };
   const fail = (m) => {
@@ -171,6 +176,15 @@ async function runOnce(n) {
   if (!ready) return fail('240s 內 read 無回應（App 未就緒）');
   res.appReadyHostMs = Date.now() - tLaunch;
 
+  // R1 測試模式：量測前記錄原值、開啟並回讀（run 結束後由 main 還原）
+  const st0 = await cmd('r1-status', {}, 20_000, 0);
+  if (st0?.data?.ok !== true) return fail(`r1-status 失敗：${JSON.stringify(st0?.data)}`);
+  if (testModeInfo.original === undefined) testModeInfo.original = st0.data.data?.testMode === true;
+  const tm = await cmd('r1-test-mode', { value: 'on' }, 20_000, deviceMsSince());
+  const st1 = await cmd('r1-status', {}, 20_000, deviceMsSince());
+  testModeInfo.set = tm?.data?.ok === true;
+  testModeInfo.readBack = st1?.data?.data?.testMode === true;
+  if (!testModeInfo.set || !testModeInfo.readBack) return fail(`測試模式開啟或回讀失敗：${JSON.stringify(tm?.data)} ${JSON.stringify(st1?.data?.data?.testMode)}`);
   const r1 = await cmd('reset', {}, 20_000, 0);
   if (r1?.data?.ok !== true) return fail(`reset 失敗：${JSON.stringify(r1?.data)}`);
   const deviceNow = () => Number(shell('date +%s%3N').trim());
@@ -278,6 +292,14 @@ async function main() {
     writeFileSync(join(OUT, `run-${n}.json`), JSON.stringify(r, null, 2));
     console.log(`run ${n}: ${r.status} total=${r.stageTiming?.stageReadyAfterAdoptMs ?? '-'}ms maxLag=${r.stageTiming?.eventLoop?.maxLagMs ?? '-'} images=${r.registeringImageAssetCount ?? '-'} pid=${r.pidBefore ?? '-'}->${r.pidAfter ?? '-'} oom=${r.oom ?? '-'}${r.memory ? ` peakPssKb=${r.memory.peak.totalPssKb ?? '-'}` : ''} ${r.failure ?? ''}`);
   }
+  // 還原測試模式並回讀
+  if (testModeInfo.original !== undefined) {
+    const rv = await cmd('r1-test-mode', { value: testModeInfo.original ? 'on' : 'off' }, 20_000, deviceMsSince());
+    const rs = await cmd('r1-status', {}, 20_000, deviceMsSince());
+    testModeInfo.restored = rv?.data?.ok === true && (rs?.data?.data?.testMode === true) === testModeInfo.original;
+    if (!testModeInfo.restored) runs.push({ run: 'restore', status: 'FAIL', failure: '測試模式還原或回讀失敗' });
+  }
+  meta.testMode = testModeInfo;
   writeFileSync(join(OUT, 'summary.json'), JSON.stringify({ meta, runs }, null, 2));
   console.log(`輸出：${OUT}`);
   process.exit(runs.every((r) => r.status === 'OK') ? 0 : 1);

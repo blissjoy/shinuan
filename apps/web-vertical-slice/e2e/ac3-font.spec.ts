@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { ConsoleWatch, REPO_ROOT, birthAndWaitCards, evidencePath, pickPairAndConfirm, waitStageSettled, writeEvidence } from './helpers';
+import { ConsoleWatch, REPO_ROOT, birthAndWaitCards, evidencePath, pickPairAndConfirm, selectSeed, waitStageSettled, writeEvidence } from './helpers';
 
 const FONT_FILE = join(REPO_ROOT, 'assets', 'fonts', 'jf-openhuninn-2.1', 'jf-openhuninn-2.1.ttf');
 const STACK = '"jf-openhuninn", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
@@ -124,6 +124,7 @@ test('AC-3：字型 jf-openhuninn 實際載入並套用；漢字全數由該字�
   await page.getByTestId('btn-start').click();
   await collectText(page, chars);
   await pickPairAndConfirm(page);
+  await selectSeed(page, 'vs-core-001');
   await collectText(page, chars);
   await birthAndWaitCards(page);
   await collectText(page, chars);

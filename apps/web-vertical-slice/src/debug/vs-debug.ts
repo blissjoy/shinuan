@@ -20,10 +20,18 @@ export interface StageDebugInfo {
   readonly isIdle: boolean | null;
 }
 
+export interface BootDebugInfo {
+  readonly sessionLoad: 'new-player' | 'restored' | 'corrupt' | 'load-failed';
+  readonly corruptReason: string | null;
+  readonly testToolsAllowed: boolean;
+}
+
 export interface VsDebugState {
   flow: FlowState | null;
   stage: StageDebugInfo | null;
   advanceCount: number;
+  /** R1 啟動資訊（#212 PR-3）：紀錄載入結果；損壞時含 reason（正式版不輸出 console，只由此讀取）。 */
+  boot: BootDebugInfo | null;
   /** 每次狀態更新時呼叫（診斷面板重新整理）。 */
   listeners: Set<() => void>;
 }
@@ -32,6 +40,7 @@ export const VS_DEBUG: VsDebugState = {
   flow: null,
   stage: null,
   advanceCount: 0,
+  boot: null,
   listeners: new Set(),
 };
 
