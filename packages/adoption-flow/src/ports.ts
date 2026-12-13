@@ -18,3 +18,31 @@ export interface LitterSeedProvider {
  * 執行期用 `predictCompositorWarnings(appearance, availableLayerKeys)`。
  */
 export type CollectWarnings = (appearance: PetAppearance) => readonly PlaceholderWarning[];
+
+// ---------------------------------------------------------------------------
+// PR-2（R1）：時鐘樣本與 R1 紀錄存放介面（設計草案 §2.2）
+// ---------------------------------------------------------------------------
+
+/** 單調時鐘樣本：`bootId` 為開機識別（取不到為 `null`），`elapsedMs` 為開機後經過毫秒（含深度睡眠）。 */
+export interface MonotonicSample {
+  readonly bootId: string | null;
+  readonly elapsedMs: number;
+}
+
+/** App 在派發 R1 動作前取得的一次時鐘樣本。 */
+export interface ClockSample {
+  /** UTC 毫秒。 */
+  readonly wallMs: number;
+  /** 本地時區偏移分鐘（台北 +480，正負號同 game-core）。 */
+  readonly timezoneOffsetMinutes: number;
+  /** 平台取不到單調時鐘時為 `null`（不偵測時間調快）。 */
+  readonly monotonic: MonotonicSample | null;
+}
+
+/** R1 紀錄存放處（單一 key；實作屬 App 層）。 */
+export interface AdoptionSessionStore {
+  /** 讀取原始 JSON 文字；沒有紀錄時為 `null`。 */
+  load(): Promise<string | null>;
+  save(text: string): Promise<void>;
+  clear(): Promise<void>;
+}

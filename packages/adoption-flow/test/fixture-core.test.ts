@@ -211,7 +211,7 @@ describe('核心純淨度（AC-1、AC-5、AC-6）', () => {
   it('核心 src 不含寫入存檔／SQLite／帳號額度之符號（記憶體內流程）', () => {
     for (const file of coreFiles) {
       const text = stripComments(readFileSync(join(srcDir, file), 'utf8'));
-      for (const token of ['sqlite', 'writeFile', 'JsonGameRepository', 'accountMeta', 'ownedPetIds', 'confirmLitterAdoption', 'requestDailyLitter']) {
+      for (const token of ['sqlite', 'writeFile', 'JsonGameRepository', 'accountMeta', 'ownedPetIds', 'confirmLitterAdoption', 'async-storage', 'localStorage']) {
         expect(text.toLowerCase().includes(token.toLowerCase()), `${file} contains ${token}`).toBe(false);
       }
     }

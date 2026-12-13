@@ -68,6 +68,11 @@ const ERROR_TEXT: Readonly<Record<FlowErrorCode, string>> = Object.freeze({
   KITTEN_NOT_FOUND: '找不到這隻小貓',
   INVALID_NAME: `名字需為 ${PET_NAME_MAX_LENGTH_HINT}，不能只有空白或包含控制字元`,
   DATA_SOURCE_ERROR: '資料來源發生錯誤',
+  DAILY_LITTER_LIMIT_REACHED: '今天的 3 胎已用完，明天再來吧',
+  PENDING_LITTER_EXISTS: '還有一胎等待領養',
+  CLOCK_OR_DATE_ROLLBACK: '手機時間比上次育種更早，請確認時間設定',
+  CLOCK_FORWARD_JUMP: '手機時間被調快，請改回正確時間',
+  SESSION_PERSIST_FAILED: '育種紀錄儲存失敗，請再試一次',
 });
 
 export function flowErrorText(error: FlowError): string {
