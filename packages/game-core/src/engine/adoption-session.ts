@@ -436,3 +436,49 @@ export function confirmLitterAdoption<S extends LitterAdoptionState>(
     slotPolicy: calculateAdoptionSlotPolicy(nextAccountMeta),
   });
 }
+
+// ---------------------------------------------------------------------------
+// R1 時間調快偵測（#212 D3 方案 A；設計草案 §5.5；Q16 A、Q20 1 小時）
+// ---------------------------------------------------------------------------
+
+/** 牆上時鐘比單調時鐘多走超過此值（毫秒）即判定為時間被調快（1 小時）。 */
+export const CLOCK_FORWARD_JUMP_THRESHOLD_MS = 3_600_000;
+
+export type ClockForwardJumpAssessment =
+  | { readonly kind: 'NO_ANCHOR' | 'REBOOTED' | 'UNAVAILABLE' }
+  | { readonly kind: 'CONSISTENT'; readonly driftMs: number }
+  | { readonly kind: 'FORWARD_JUMP'; readonly driftMs: number };
+
+export interface ClockForwardJumpAnchor {
+  readonly bootId: string | null;
+  readonly elapsedMs: number;
+  readonly wallMs: number;
+}
+
+export interface ClockForwardJumpSample {
+  readonly wallMs: number;
+  readonly monotonic: { readonly bootId: string | null; readonly elapsedMs: number } | null;
+}
+
+/**
+ * 判定牆上時鐘是否在同一次開機中被調快（純函式，不讀主機時鐘；判定規則依序）：
+ * 1. `sample.monotonic === null` ➔ `UNAVAILABLE`；
+ * 2. `anchor === null` ➔ `NO_ANCHOR`；
+ * 3. 雙方 `bootId` 皆非 null 且不相等，或 `sample.monotonic.elapsedMs < anchor.elapsedMs` ➔ `REBOOTED`；
+ * 4. `driftMs = (sample.wallMs − anchor.wallMs) − (sample.monotonic.elapsedMs − anchor.elapsedMs)`；
+ * 5. `driftMs > thresholdMs` ➔ `FORWARD_JUMP`；其餘 ➔ `CONSISTENT`（負值交由既有回撥規則處理）。
+ */
+export function assessClockForwardJump(
+  anchor: ClockForwardJumpAnchor | null,
+  sample: ClockForwardJumpSample,
+  thresholdMs: number = CLOCK_FORWARD_JUMP_THRESHOLD_MS,
+): ClockForwardJumpAssessment {
+  const monotonic = sample.monotonic;
+  if (monotonic === null) return Object.freeze({ kind: 'UNAVAILABLE' });
+  if (anchor === null) return Object.freeze({ kind: 'NO_ANCHOR' });
+  const bootChanged = anchor.bootId !== null && monotonic.bootId !== null && anchor.bootId !== monotonic.bootId;
+  if (bootChanged || monotonic.elapsedMs < anchor.elapsedMs) return Object.freeze({ kind: 'REBOOTED' });
+  const driftMs = sample.wallMs - anchor.wallMs - (monotonic.elapsedMs - anchor.elapsedMs);
+  if (driftMs > thresholdMs) return Object.freeze({ kind: 'FORWARD_JUMP', driftMs });
+  return Object.freeze({ kind: 'CONSISTENT', driftMs });
+}

@@ -261,26 +261,40 @@ function validateEntry(value: unknown, path: string, issues: SchemaIssue[]): str
   if (litter['litterSeed'] !== seed) issues.push({ path: `${path}.litter.litterSeed`, message: 'must equal entry seed.' });
   if (litter['fatherParentId'] !== father) issues.push({ path: `${path}.litter.fatherParentId`, message: 'must equal entry fatherParentId.' });
   if (litter['motherParentId'] !== mother) issues.push({ path: `${path}.litter.motherParentId`, message: 'must equal entry motherParentId.' });
+  const kittenIds = validateLitterShape(litter, `${path}.litter`, issues);
+  validateWarnings(value['kittenWarnings'], `${path}.kittenWarnings`, kittenIds, issues);
+  return isNonEmptyString(seed) ? seed : null;
+}
+
+/**
+ * 一胎形狀驗證之共用部分（自 `validateEntry` 抽出，不含夾具專屬的 seed／父母比對；#212 PR-2 由 R1 紀錄重用）：
+ * `litterSize` 為 3..5 整數、`kittens` 為 3..5 項且長度等於 `litterSize`、逐隻小貓欄位、同胎 `kittenId` 唯一。
+ * 錯誤路徑以 `litterPath` 為前綴；回傳逐隻 `kittenId`（無效者為 `null`）。
+ */
+export function validateLitterShape(
+  litter: Record<string, unknown>,
+  litterPath: string,
+  issues: SchemaIssue[],
+): Array<string | null> {
   const kittens = litter['kittens'];
   const size = litter['litterSize'];
   if (!isInt(size) || size < 3 || size > 5) {
-    issues.push({ path: `${path}.litter.litterSize`, message: 'litterSize must be an integer within 3..5.' });
+    issues.push({ path: `${litterPath}.litterSize`, message: 'litterSize must be an integer within 3..5.' });
   }
   const kittenIds: Array<string | null> = [];
   if (!Array.isArray(kittens) || kittens.length < 3 || kittens.length > 5) {
-    issues.push({ path: `${path}.litter.kittens`, message: 'kittens must be an array of 3..5 items.' });
+    issues.push({ path: `${litterPath}.kittens`, message: 'kittens must be an array of 3..5 items.' });
   } else {
     if (kittens.length !== size) {
-      issues.push({ path: `${path}.litter.kittens`, message: 'kittens length must equal litterSize.' });
+      issues.push({ path: `${litterPath}.kittens`, message: 'kittens length must equal litterSize.' });
     }
-    kittens.forEach((k, i) => kittenIds.push(validateKitten(k, `${path}.litter.kittens[${i}]`, i, issues)));
+    kittens.forEach((k, i) => kittenIds.push(validateKitten(k, `${litterPath}.kittens[${i}]`, i, issues)));
     const ids = kittenIds.filter((id): id is string => id !== null);
     if (new Set(ids).size !== ids.length) {
-      issues.push({ path: `${path}.litter.kittens`, message: 'kittenId must be unique within a litter.' });
+      issues.push({ path: `${litterPath}.kittens`, message: 'kittenId must be unique within a litter.' });
     }
   }
-  validateWarnings(value['kittenWarnings'], `${path}.kittenWarnings`, kittenIds, issues);
-  return isNonEmptyString(seed) ? seed : null;
+  return kittenIds;
 }
 
 function validateMetadata(value: unknown, entryCount: number, issues: SchemaIssue[]): void {

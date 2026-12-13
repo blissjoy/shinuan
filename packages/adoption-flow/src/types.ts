@@ -10,6 +10,7 @@ import type {
   PairingPreviewProbability,
   PetAppearance,
   PresetParentCat,
+  ValidatedGameConfig,
 } from '../../contracts/src/index';
 
 // ---------------------------------------------------------------------------
@@ -103,7 +104,13 @@ export type FlowErrorCode =
   | 'LITTER_SEED_NOT_FOUND'
   | 'KITTEN_NOT_FOUND'
   | 'INVALID_NAME'
-  | 'DATA_SOURCE_ERROR';
+  | 'DATA_SOURCE_ERROR'
+  // #212 PR-2（R1 模式啟用時才會出現）
+  | 'DAILY_LITTER_LIMIT_REACHED'
+  | 'PENDING_LITTER_EXISTS'
+  | 'CLOCK_OR_DATE_ROLLBACK'
+  | 'CLOCK_FORWARD_JUMP'
+  | 'SESSION_PERSIST_FAILED';
 
 export interface FlowError {
   readonly code: FlowErrorCode;
@@ -173,4 +180,24 @@ export interface AdoptionDataSource {
   getLitter(fatherParentId: string, motherParentId: string, litterSeed?: string): DataResult<LitterView>;
   /** 預設父母清單（執行期來源提供；夾具來源不提供）。 */
   listParents?(): readonly ParentView[];
+  /** R1 模式所需能力（#212 PR-2；只有執行期來源提供，夾具來源不得提供）。 */
+  readonly r1?: R1SourceCapabilities;
+}
+
+/**
+ * R1 模式所需的資料來源能力（#212 PR-2，設計草案 §5.3、§5.4）：
+ * 由執行期來源提供 Game Core 設定與預設父母，供流程呼叫 `requestDailyLitter`／`generateLitterFromParents`。
+ */
+export interface R1SourceCapabilities {
+  /** 已通過 config-loader 驗證的設定（Game Core R1 函式的 `config` 參數）。 */
+  readonly config: ValidatedGameConfig;
+  /** 依 ID 取得一對預設父母（公 × 母）；不存在時為 `null`。 */
+  findParentPair(
+    fatherParentId: string,
+    motherParentId: string,
+  ): { readonly father: PresetParentCat; readonly mother: PresetParentCat } | null;
+  /** 向注入的 seed 產生器取一個新 seed。 */
+  nextLitterSeed(): string;
+  /** 由已保存的一胎重建畫面資料（重新附上暫代警告；不重新產生該胎）。 */
+  buildLitterView(litter: AdoptionLitter): LitterView;
 }

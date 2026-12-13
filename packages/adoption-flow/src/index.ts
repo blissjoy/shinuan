@@ -13,5 +13,6 @@ export * from './flow';
 export * from './ports';
 export * from './parent-appearance';
 export * from './live-source';
+export * from './session';
 
 export const ADOPTION_FLOW_PACKAGE_NAME = '@shinuan/adoption-flow' as const;

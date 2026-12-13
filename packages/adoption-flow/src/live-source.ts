@@ -24,7 +24,9 @@ import type {
   ParentPairView,
   ParentView,
   PlaceholderWarning,
+  R1SourceCapabilities,
 } from './types';
+import type { AdoptionLitter } from '../../contracts/src/index';
 
 export const LIVE_DATA_SOURCE_TAG = 'CORE-SIM' as const;
 
@@ -39,6 +41,8 @@ export interface CreateLiveDataSourceInput {
 export interface LiveAdoptionDataSource extends AdoptionDataSource {
   readonly dataSource: typeof LIVE_DATA_SOURCE_TAG;
   listParents(): readonly ParentView[];
+  /** R1 模式所需能力（#212 PR-2）。 */
+  readonly r1: R1SourceCapabilities;
 }
 
 function ok<T>(value: T): DataResult<T> {
@@ -165,5 +169,25 @@ export function createLiveDataSource(input: CreateLiveDataSourceInput): LiveAdop
         kittens,
       });
     },
+
+    r1: Object.freeze({
+      config,
+      findParentPair: (fatherParentId: string, motherParentId: string) => findPair(fatherParentId, motherParentId),
+      nextLitterSeed: () => seedProvider.next(),
+      buildLitterView(litter: AdoptionLitter): LitterView {
+        return {
+          dataSource: LIVE_DATA_SOURCE_TAG,
+          litterSeed: litter.litterSeed,
+          litterSize: litter.litterSize,
+          fatherParentId: litter.fatherParentId,
+          motherParentId: litter.motherParentId,
+          kittens: litter.kittens.map((kitten) => ({
+            dataSource: LIVE_DATA_SOURCE_TAG,
+            kitten,
+            placeholderWarnings: copyWarnings(collectWarnings(kitten.genetics.appearance)),
+          })),
+        };
+      },
+    }),
   };
 }
