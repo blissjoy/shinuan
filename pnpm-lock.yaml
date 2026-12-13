@@ -90,6 +90,9 @@ importers:
       '@shinuan/adoption-flow':
         specifier: workspace:*
         version: link:../../packages/adoption-flow
+      '@shinuan/config-loader':
+        specifier: workspace:*
+        version: link:../../packages/config-loader
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -206,6 +209,9 @@ importers:
       '@shinuan/cat-rive-web':
         specifier: workspace:*
         version: link:../../packages/cat-rive-web
+      '@shinuan/config-loader':
+        specifier: workspace:*
+        version: link:../../packages/config-loader
       react:
         specifier: 19.3.0
         version: 19.3.0

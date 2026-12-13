@@ -42,14 +42,16 @@ interface TopBarProps {
   readonly onBack: (() => void) | null;
   readonly dataSource: string;
   readonly onReset: () => void;
+  /** 存檔進行中停用（#212 AC-19）。 */
+  readonly disabled?: boolean;
 }
 
-export function TopBar({ title, onBack, dataSource, onReset }: TopBarProps): React.JSX.Element {
+export function TopBar({ title, onBack, dataSource, onReset, disabled = false }: TopBarProps): React.JSX.Element {
   return (
     <header className="topbar">
       <div className="topbar-row">
         {onBack ? (
-          <button type="button" className={`icon-btn ${pairClass('page.text')}`} onClick={onBack} aria-label="返回" data-testid="btn-back">
+          <button type="button" className={`icon-btn ${pairClass('page.text')}`} onClick={onBack} disabled={disabled} aria-label="返回" data-testid="btn-back">
             ←
           </button>
         ) : (
@@ -64,7 +66,7 @@ export function TopBar({ title, onBack, dataSource, onReset }: TopBarProps): Rea
         <span className={`badge ${pairClass('chip.sage')}`} data-testid="data-source-badge" title="資料來源">
           資料來源：{dataSource}
         </span>
-        <button type="button" className={`link-btn ${pairClass('page.textSecondary')}`} onClick={onReset} data-testid="btn-reset">
+        <button type="button" className={`link-btn ${pairClass('page.textSecondary')}`} onClick={onReset} disabled={disabled} data-testid="btn-reset">
           ↺ 重置回到起點
         </button>
       </div>

@@ -109,6 +109,9 @@ export interface VsApi {
   getComposeLog(): Array<{ kittenId: string; purpose: string; composeMs: number; snapshotOrEncodeMs: number; runtimeWarnings: unknown[]; comparison: { equal: boolean } }>;
   getPoolTimings(): { layerCount: number; fetchMs: number; decodeMs: number; poolMs: number } | null;
   getAdvanceCount(): number;
+  getBootInfo(): { sessionLoad: string; corruptReason: string | null; testToolsAllowed: boolean } | null;
+  getPendingLitter(): { litterSeed: string; fatherParentId: string; motherParentId: string } | null;
+  getR1Record(): { testMode: boolean; activePendingLitter: { litterSeed: string } | null } | null;
 }
 
 export function vs<T>(page: Page, fn: (api: VsApi) => T): Promise<T> {
@@ -143,3 +146,22 @@ export async function waitStageSettled(page: Page): Promise<string> {
   }, null, { timeout: 120_000 });
   return (await vs(page, (api) => api.getStage()!.phase)) as string;
 }
+
+/** 開啟診斷面板（若尚未開啟）並指定固定 seed（空字串＝自動 live）。需在配對預覽步驟呼叫。 */
+export async function selectSeed(page: Page, seed: string): Promise<void> {
+  const diag = page.getByTestId('diag-panel');
+  if ((await diag.getAttribute('open')) === null) await page.getByTestId('diag-toggle').click();
+  await page.getByTestId('diag-seed-select').selectOption(seed);
+}
+
+/** 放棄確認框：確認放棄現有待領養胎。 */
+export async function confirmAbandon(page: Page): Promise<void> {
+  await expect(page.getByTestId('abandon-confirm')).toBeVisible();
+  await page.getByTestId('abandon-confirm-confirm').click();
+}
+
+/** live seed 格式（`live-<36 進位>-<序號>`，長度 ≤ 64）。 */
+export const LIVE_SEED_PATTERN = /^live-[0-9a-z]+-\d+$/;
+
+/** 完整 E2E 用：直接讀取 R1 紀錄文字（localStorage 原文）。 */
+export const SESSION_STORAGE_KEY = 'shinuan.vslice.adoptionSession.v1';

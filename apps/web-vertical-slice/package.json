@@ -9,6 +9,7 @@
     "@shinuan/adoption-flow": "workspace:*",
     "@shinuan/cat-compositor": "workspace:*",
     "@shinuan/cat-rive-web": "workspace:*",
+    "@shinuan/config-loader": "workspace:*",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },

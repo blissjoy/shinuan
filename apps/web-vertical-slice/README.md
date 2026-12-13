@@ -11,7 +11,7 @@
 | 項目 | 作法 |
 | --- | --- |
 | UI 框架 | React DOM 19.3.0＋Vite 8.3.8（不使用 `@vitejs/plugin-react`；Vite 內建轉譯 `.tsx`，沒有 Fast Refresh，改元件會整頁重新載入） |
-| 流程狀態 | 只透過 `@shinuan/adoption-flow` 之 `dispatchFlowAction`；資料來源 `FIXTURE-CORE`（`packages/adoption-flow/fixtures/fixture-core.v1.json`，載入時 Schema 驗證）。UI 不計算遺傳、不重抽 seed |
+| 流程狀態 | 只透過 `@shinuan/adoption-flow` 之 `dispatchFlowAction`；資料來源 `CORE-SIM`（執行期由 `content/` 設定經 `@shinuan/config-loader/pure` 驗證後以 `createLiveDataSource` 產生；App 不載入 FIXTURE-CORE，夾具只在 `test/`、`e2e/` 使用）。育種紀錄（R1）以 `src/platform/session-store.ts` 存於 localStorage（鍵 `shinuan.vslice.adoptionSession.v1`），先存檔再生效。UI 不計算遺傳、不重抽 seed |
 | 檢視層 | `src/view-model/`：純 TypeScript（不依賴 React／DOM），畫面文字、標籤對照、F-5 標示、機率條、seed 清單、卡片版面、UI token 存取 |
 | 合成 | `src/compositing/`：瀏覽器內合成（比照 rive-web-spike 模式 B，於本 App 重新實作，不 import `apps/*`）。合成輸入只用小貓之 `genetics.appearance`；注入解析度 1024×1024 |
 | Rive | `src/rive-stage/`：全 App 唯一 import `@shinuan/cat-rive-web`、`@rive-app/webgl2` 的地方（Q3 規則①）。不呼叫 `writeInputs()`，依賴 State Machine 預設 idle（Q3 規則②）。全站只有 1 個 `RiveStage` 元件（單隻小貓頁與 Home 共用），同一時間最多 1 個 Rive 實例；換頁或換貓時先釋放（dispose）再建立 |
@@ -33,10 +33,10 @@ corepack pnpm vs:web            # 啟動開發伺服器 http://127.0.0.1:5200/
 
 ## 3. PO 驗收操作步驟
 
-1. **入口**：看到「拾暖伴伴」與「資料來源：FIXTURE-CORE」徽章；頁面底部「🔧 診斷面板」可點開／收合。按「商店」「設定」可進入佔位頁，左上 ← 返回。
+1. **入口**：看到「拾暖伴伴」與「資料來源：CORE-SIM」徽章，並顯示「今日剩餘 n／3 胎」；頁面底部「🔧 診斷面板」可點開／收合。按「商店」「設定」可進入佔位頁，左上 ← 返回。
 2. **選父母（F-2）**：按「開始領養 🐾」。爸爸、媽媽各 7 位；只有「奶油加菲」「玳瑁加菲」可點選，其餘 12 位顯示「🔒 美術製作中」不可選；父母卡片不顯示隱性特徵標籤。兩位都選好後按「看看寶寶會長怎樣」。
 3. **配對預覽**：三段機率條與「像爸爸色／像媽媽色／驚喜新色」百分比（夾具 `vs-core-001` 為 0%／26%／74%）。
-4. **（可選）指定 seed（E5）**：在診斷面板的「一胎 seed」下拉選 `vs-core-001`～`vs-core-020`（預設＝資料來源第一筆，即 `vs-core-001`）。出生後下拉鎖定。
+4. **（可選）指定 seed（E5）**：在診斷面板的「一胎 seed」下拉選 `vs-core-001`～`vs-core-020`（預設＝自動 live seed，格式 `live-<時間>-<序號>`；選固定 seed 後同父母需「放棄這一胎」確認才能換）。出生後下拉鎖定。
 5. **生一胎（F-5）**：按「誕生這一胎 🐾」。顯示「✨ 誕生了 N 隻小貓！」與 N 張卡片（3～5 隻，依夾具）。缺美術部位的小貓卡片顯示「🎨 部分部位美術製作中（實際：部位 要求值）」，例如 `vs-core-001` 第 5 隻：「🎨 部分部位美術製作中（實際：頭型 standard_round、眼型 droopy_cute、體型 normal）」。所有小貓都會顯示，不過濾、不重抽。
 6. **看小貓**：點任一卡片 → 上方為真實 Rive 貓咪（只播 idle），下方為性別、花色・毛長、暫代標示與遺傳小知識；下方 1～N 圓鈕可切換同胎其他小貓。
 7. **命名領養**：按「領養這隻 💕」→ 輸入名字（1～12 個字；只輸入空白會顯示錯誤）→「就叫這個名字 🏠」。

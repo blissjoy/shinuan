@@ -1,12 +1,23 @@
 /**
  * 垂直切片主程式：入口 → 選父母（F-2）→ 配對預覽 → 一胎（F-5）→ 單隻小貓（Rive）→ 命名 → Home（只播 idle）→ 重置。
  * 流程狀態只透過 `@shinuan/adoption-flow` 派發（核心單一真相）；UI 不計算遺傳、不重抽 seed。
+ * #212 PR-3：資料來源改為 live（CORE-SIM），R1 每日 3 胎／待領養胎／測試工具由 `view-model/r1.ts` 的提交佇列串接，
+ * 一律「先存檔、再生效」，存檔進行中停用操作（AC-19）。
  */
-import { createInitialFlowState, getSelectableParentPairs, type FlowAction, type FlowState } from '@shinuan/adoption-flow';
-import { useEffect, useMemo, useState } from 'react';
+import {
+  commitFlowResult,
+  getSelectableParentPairs,
+  type AdoptionSessionStore,
+  type ClockSample,
+  type FlowAction,
+  type FlowState,
+  type LiveAdoptionDataSource,
+} from '@shinuan/adoption-flow';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { releaseComposeCaches } from './compositing/compose-service';
 import { DiagnosticsPanel } from './components/DiagnosticsPanel';
-import { ErrorBanner, TopBar } from './components/ui';
+import { AbandonConfirm, CorruptRecordNotice, RemainingLitters, SiblingNotice, TestModeBanner, TestToolsSection } from './components/r1-ui';
+import { Button, ErrorBanner, TopBar } from './components/ui';
 import { VS_DEBUG, notifyDebug } from './debug/vs-debug';
 import {
   ConfirmPairingScreen,
@@ -18,41 +29,114 @@ import {
   SelectParentsScreen,
   ViewKittenScreen,
 } from './screens/screens';
-import { SCREEN_TITLES, dispatch, flowErrorText, resetFlow, screenOf, seedsForPair, type LoadedFixture, type UiRoute } from './view-model/flow';
+import { SCREEN_TITLES, flowErrorText, resetFlow, screenOf, type UiRoute } from './view-model/flow';
+import {
+  FIXTURE_SEED_OPTIONS,
+  birthIsResume,
+  birthNeedsAbandonConfirm,
+  canResumePendingLitter,
+  createFlowDriver,
+  remainingLittersText,
+  resumeActions,
+  showSiblingNotice,
+  statusOf,
+  type LiveSeedProvider,
+} from './view-model/r1';
 
-export function App({ loaded }: { loaded: LoadedFixture }): React.JSX.Element {
-  const { source, fixture } = loaded;
+interface AppProps {
+  readonly source: LiveAdoptionDataSource;
+  readonly initialFlow: FlowState;
+  readonly store: AdoptionSessionStore;
+  readonly seedProvider: LiveSeedProvider;
+  readonly sampleClock: () => ClockSample;
+  readonly testToolsAllowed: boolean;
+  /** 開發版遇到損壞紀錄時的 reason（顯示錯誤並可清除）；其他情況為 `null`。 */
+  readonly corruptReason: string | null;
+  /** 啟動寫入失敗等開機錯誤文字。 */
+  readonly initialError: string | null;
+}
+
+type ConfirmKind = 'redraw' | 'birth' | 'clear' | null;
+
+/** fieldset 以 inline style 去除預設外觀（`app.css` 不在本單授權範圍）。 */
+const BUSY_FIELDSET_STYLE = { border: 0, margin: 0, padding: 0, minWidth: 0, display: 'contents' } as const;
+
+export function App({ source, initialFlow, store, seedProvider, sampleClock, testToolsAllowed, corruptReason, initialError }: AppProps): React.JSX.Element {
   const [route, setRoute] = useState<UiRoute>('ENTRY');
   const [returnRoute, setReturnRoute] = useState<UiRoute>('ENTRY');
-  const [flow, setFlow] = useState<FlowState>(() => createInitialFlowState(source));
-  const [error, setError] = useState<string | null>(null);
+  const [flow, setFlow] = useState<FlowState>(initialFlow);
+  const flowRef = useRef<FlowState>(initialFlow);
+  const [error, setError] = useState<string | null>(initialError);
   const [fatherId, setFatherId] = useState<string | null>(null);
   const [motherId, setMotherId] = useState<string | null>(null);
   const [seed, setSeed] = useState('');
   const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [confirm, setConfirm] = useState<ConfirmKind>(null);
+  const [corrupt, setCorrupt] = useState<string | null>(corruptReason);
   const pairs = useMemo(() => getSelectableParentPairs(source), [source]);
+  const driver = useMemo(() => createFlowDriver({ source, store, seedProvider, sampleClock }), [source, store, seedProvider, sampleClock]);
+  const locked = busy || corrupt !== null;
 
   useEffect(() => {
     VS_DEBUG.flow = flow;
     notifyDebug();
   }, [flow]);
 
+  const apply = (state: FlowState, err: string | null): void => {
+    flowRef.current = state;
+    setFlow(state);
+    setError(err);
+  };
+
+  /** 依序派發動作並先存檔再生效；存檔進行中（busy）直接忽略。 */
+  const run = async (actions: readonly FlowAction[], afterOk?: () => void): Promise<void> => {
+    if (driver.isBusy() || corrupt !== null) return;
+    setBusy(true);
+    try {
+      const outcome = await driver.submit(flowRef.current, actions);
+      if (outcome.kind === 'busy') return;
+      if (outcome.kind === 'seed-invalid') {
+        setError(outcome.message);
+        return;
+      }
+      const r = outcome.result;
+      apply(r.state, r.ok ? null : flowErrorText(r.error));
+      if (r.ok) afterOk?.();
+    } finally {
+      setBusy(false);
+    }
+  };
   const act = (action: FlowAction): void => {
-    const r = dispatch(source, flow, action);
-    setFlow(r.state);
-    setError(r.error ? flowErrorText(r.error) : null);
+    void run([action]);
   };
 
   const reset = (): void => {
-    setFlow(resetFlow(source, flow));
+    if (driver.isBusy()) return;
+    apply(resetFlow(source, flowRef.current), null);
     releaseComposeCaches();
     setRoute('ENTRY');
     setReturnRoute('ENTRY');
-    setError(null);
+    setConfirm(null);
     setFatherId(null);
     setMotherId(null);
     setSeed('');
     setName('');
+  };
+
+  const clearCorrupt = async (): Promise<void> => {
+    if (driver.isBusy()) return;
+    setBusy(true);
+    try {
+      await store.clear();
+      const committed = await commitFlowResult({ ok: true, state: flowRef.current }, store, null);
+      apply(committed.state, committed.ok ? null : flowErrorText(committed.error));
+      if (committed.ok) setCorrupt(null);
+    } catch {
+      setError(flowErrorText({ code: 'SESSION_PERSIST_FAILED', message: '' }));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const openPlaceholder = (target: 'SHOP' | 'SETTINGS'): void => {
@@ -73,14 +157,48 @@ export function App({ loaded }: { loaded: LoadedFixture }): React.JSX.Element {
     ADOPTED: null,
   };
 
-  const seedPairs = flow.parents ?? (fatherId && motherId ? { fatherParentId: fatherId, motherParentId: motherId } : pairs[0] ?? null);
-  const seeds = seedPairs ? seedsForPair(fixture, seedPairs.fatherParentId, seedPairs.motherParentId) : [];
   const viewed = flow.litter?.kittens.find((k) => k.kitten.kittenId === flow.viewedKittenId) ?? null;
+  const remaining = remainingLittersText(statusOf(flow, sampleClock()));
+  const remainingNode = remaining === null ? null : <RemainingLitters text={remaining} />;
+  const resumeNode = canResumePendingLitter(flow) ? (
+    <Button
+      kind="primary"
+      testId="btn-resume-litter"
+      onClick={() => {
+        setRoute('FLOW');
+        void run(resumeActions(flowRef.current));
+      }}
+    >
+      繼續上次那一胎
+    </Button>
+  ) : null;
+  const testMode = flow.session?.record.testMode === true;
+
+  const confirmBirth = (): void => {
+    setConfirm(null);
+    void run([{ type: 'CONFIRM_PAIRING', ...(seed === '' ? {} : { litterSeed: seed }), abandonCurrentLitter: true }]);
+  };
+  const confirmRedraw = (): void => {
+    setConfirm(null);
+    void run([{ type: 'REDRAW', confirmAbandon: true }]);
+  };
 
   let body: React.JSX.Element;
   switch (screen) {
     case 'ENTRY':
-      body = <EntryScreen onStart={() => setRoute('FLOW')} onShop={() => openPlaceholder('SHOP')} onSettings={() => openPlaceholder('SETTINGS')} />;
+      body = (
+        <EntryScreen
+          onStart={() => setRoute('FLOW')}
+          onShop={() => openPlaceholder('SHOP')}
+          onSettings={() => openPlaceholder('SETTINGS')}
+          extra={
+            <>
+              {remainingNode}
+              {resumeNode}
+            </>
+          }
+        />
+      );
       break;
     case 'SHOP':
       body = <PlaceholderScreen name="商店" testId="screen-shop" />;
@@ -97,19 +215,39 @@ export function App({ loaded }: { loaded: LoadedFixture }): React.JSX.Element {
           onPickFather={setFatherId}
           onPickMother={setMotherId}
           onNext={() => fatherId && motherId && act({ type: 'SELECT_PARENTS', fatherParentId: fatherId, motherParentId: motherId })}
+          extra={
+            <>
+              {remainingNode}
+              {resumeNode}
+            </>
+          }
         />
       );
       break;
     case 'CONFIRM_PAIRING':
       body = flow.pairingPreview ? (
-        <ConfirmPairingScreen preview={flow.pairingPreview} onBirth={() => act(seed === '' ? { type: 'CONFIRM_PAIRING' } : { type: 'CONFIRM_PAIRING', litterSeed: seed })} />
+        <ConfirmPairingScreen
+          preview={flow.pairingPreview}
+          birthLabel={birthIsResume(flow, seed) ? '繼續上次那一胎' : undefined}
+          extra={remainingNode}
+          onBirth={() => {
+            if (birthNeedsAbandonConfirm(flow, seed)) setConfirm('birth');
+            else act(seed === '' ? { type: 'CONFIRM_PAIRING' } : { type: 'CONFIRM_PAIRING', litterSeed: seed });
+          }}
+        />
       ) : (
         <ErrorBanner message="缺少配對預覽資料" testId="missing-preview" />
       );
       break;
     case 'LITTER_RESULT':
       body = flow.litter ? (
-        <LitterScreen litter={flow.litter} onOpen={(id) => act({ type: 'VIEW_KITTEN', kittenId: id })} onBack={() => act({ type: 'BACK' })} />
+        <LitterScreen
+          litter={flow.litter}
+          extra={remainingNode}
+          onOpen={(id) => act({ type: 'VIEW_KITTEN', kittenId: id })}
+          onBack={() => act({ type: 'BACK' })}
+          onRedraw={flow.session ? () => setConfirm('redraw') : undefined}
+        />
       ) : (
         <ErrorBanner message="缺少一胎資料" testId="missing-litter" />
       );
@@ -124,7 +262,14 @@ export function App({ loaded }: { loaded: LoadedFixture }): React.JSX.Element {
       break;
     case 'NAMING':
       body = viewed ? (
-        <NamingScreen kitten={viewed} name={name} error={error} onName={setName} onConfirm={() => act({ type: 'CONFIRM_NAME', name })} />
+        <NamingScreen
+          kitten={viewed}
+          name={name}
+          error={error}
+          extra={showSiblingNotice(flow) ? <SiblingNotice /> : null}
+          onName={setName}
+          onConfirm={() => act({ type: 'CONFIRM_NAME', name })}
+        />
       ) : (
         <ErrorBanner message="找不到這隻小貓" testId="missing-kitten" />
       );
@@ -139,18 +284,46 @@ export function App({ loaded }: { loaded: LoadedFixture }): React.JSX.Element {
   }
 
   return (
-    <div className="app-column" data-testid="app" data-screen={screen}>
-      <TopBar title={SCREEN_TITLES[screen]} onBack={backAllowed[screen] ?? null} dataSource={flow.dataSource} onReset={reset} />
+    <div className="app-column" data-testid="app" data-screen={screen} data-busy={locked ? '1' : '0'}>
+      <TopBar title={SCREEN_TITLES[screen]} onBack={backAllowed[screen] ?? null} dataSource={flow.dataSource} onReset={reset} disabled={locked} />
+      {testToolsAllowed && testMode ? <TestModeBanner /> : null}
+      {corrupt !== null ? <CorruptRecordNotice reason={corrupt} disabled={busy} onClear={() => void clearCorrupt()} /> : null}
       {error && screen !== 'NAMING' ? <ErrorBanner message={error} testId="flow-error" /> : null}
-      <main className="app-main">{body}</main>
+      <main className="app-main">
+        <fieldset disabled={locked} style={BUSY_FIELDSET_STYLE}>
+          {confirm === 'redraw' ? <AbandonConfirm onConfirm={confirmRedraw} onCancel={() => setConfirm(null)} /> : null}
+          {confirm === 'birth' ? <AbandonConfirm onConfirm={confirmBirth} onCancel={() => setConfirm(null)} /> : null}
+          {body}
+        </fieldset>
+      </main>
       <DiagnosticsPanel
-        fixture={fixture}
         flow={flow}
-        seeds={seeds}
+        seeds={FIXTURE_SEED_OPTIONS}
         selectedSeed={seed}
         seedEditable={flow.step === 'SELECT_PARENTS' || flow.step === 'CONFIRM_PAIRING'}
         onSeedChange={setSeed}
-      />
+      >
+        {testToolsAllowed && flow.session !== undefined ? (
+          <fieldset disabled={locked} style={BUSY_FIELDSET_STYLE}>
+            <TestToolsSection
+              testMode={testMode}
+              confirmingClear={confirm === 'clear'}
+              onToggleTestMode={() => act({ type: 'SET_TEST_MODE', enabled: !testMode })}
+              onAskClear={() => setConfirm('clear')}
+              onCancelClear={() => setConfirm(null)}
+              onConfirmClear={() => {
+                setConfirm(null);
+                void run([{ type: 'CLEAR_BREEDING_RECORD' }], () => {
+                  setFatherId(null);
+                  setMotherId(null);
+                  setName('');
+                  releaseComposeCaches();
+                });
+              }}
+            />
+          </fieldset>
+        ) : null}
+      </DiagnosticsPanel>
     </div>
   );
 }

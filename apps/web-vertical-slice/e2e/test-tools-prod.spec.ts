@@ -1,0 +1,47 @@
+/**
+ * #212 PR-3 段 A：正式建置（vite build + vite preview，專案名稱 production）不得渲染測試工具與橫幅；
+ * 預寫入 testMode:true 的紀錄不顯示橫幅（AC-9）；損壞紀錄視為新玩家，reason 只能由 debug API 讀取，無 console warning／error。
+ */
+import { createSessionRecord, serializeSessionRecord } from '@shinuan/adoption-flow';
+import { expect, test } from '@playwright/test';
+import { ConsoleWatch, SESSION_STORAGE_KEY, vs } from './helpers';
+
+const RECORD_TEST_MODE = serializeSessionRecord(
+  createSessionRecord({ wallMs: Date.now(), timezoneOffsetMinutes: 0 - new Date().getTimezoneOffset(), monotonic: null }, true),
+);
+
+test.describe('正式建置', () => {
+  test('不渲染測試工具與測試模式橫幅', async ({ page }) => {
+    const watch = new ConsoleWatch(page);
+    await page.goto('/');
+    await expect(page.getByTestId('screen-entry')).toBeVisible();
+    await expect(page.getByTestId('test-tools')).toHaveCount(0);
+    await expect(page.getByTestId('test-mode-banner')).toHaveCount(0);
+    expect((await vs(page, (api) => api.getBootInfo()!.testToolsAllowed))).toBe(false);
+    watch.assertClean();
+  });
+
+  test('預寫入 testMode:true 的紀錄：不顯示橫幅、仍受每日上限（剩餘文字不是不限）', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(`localStorage.setItem(${JSON.stringify(SESSION_STORAGE_KEY)}, ${JSON.stringify(RECORD_TEST_MODE)})`);
+    await page.reload();
+    await expect(page.getByTestId('screen-entry')).toBeVisible();
+    await expect(page.getByTestId('test-mode-banner')).toHaveCount(0);
+    await expect(page.getByTestId('test-tools')).toHaveCount(0);
+    await expect(page.getByTestId('r1-remaining').first()).not.toContainText('不限');
+  });
+
+  test('損壞紀錄視為新玩家；reason 由 debug API 讀取；無 console warning／error', async ({ page }) => {
+    const watch = new ConsoleWatch(page);
+    await page.goto('/');
+    await page.evaluate(`localStorage.setItem(${JSON.stringify(SESSION_STORAGE_KEY)}, '{bad json')`);
+    await page.reload();
+    await expect(page.getByTestId('screen-entry')).toBeVisible();
+    await expect(page.getByTestId('record-corrupt')).toHaveCount(0);
+    await expect(page.getByTestId('r1-remaining').first()).toHaveText('今日剩餘 3／3 胎');
+    const boot = await vs(page, (api) => api.getBootInfo());
+    expect(boot!.sessionLoad).toBe('corrupt');
+    expect(boot!.corruptReason).toBe('MALFORMED_JSON');
+    watch.assertClean();
+  });
+});

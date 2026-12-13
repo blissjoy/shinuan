@@ -118,3 +118,28 @@ describe('其他邊界', () => {
     expect(existsSync(join(APP, 'public'))).toBe(false);
   });
 });
+
+describe('#212 PR-3：資料來源與儲存邊界（AC-18、AC-22）', () => {
+  it('localStorage 只出現在 src/platform/session-store.ts', () => {
+    const offenders = SOURCES.filter((s) => /\blocalStorage\b/.test(stripComments(s.text)) && s.rel !== 'platform/session-store.ts').map((s) => s.rel);
+    expect(offenders).toEqual([]);
+    expect(SOURCES.find((s) => s.rel === 'platform/session-store.ts')).toBeDefined();
+  });
+
+  it('src 不 import FIXTURE-CORE 夾具（App 執行期不載入夾具）', () => {
+    const offenders = SOURCES.filter((s) => /fixture-core\.v1\.json/.test(stripComments(s.text))).map((s) => s.rel);
+    expect(offenders).toEqual([]);
+  });
+
+  it('不以相對路徑引用 packages/config-loader／adoption-flow 原始碼，也不使用裸 @shinuan/config-loader（只准 /pure；naming.ts 既有的 game-core 相對引用不在此範圍）', () => {
+    const rel = SOURCES.filter((s) => /from\s+['"][^'"]*packages\/(config-loader|adoption-flow)\/src[^'"]*['"]/.test(s.text)).map((s) => s.rel);
+    expect(rel).toEqual([]);
+    const bare = SOURCES.filter((s) => /from\s+['"]@shinuan\/config-loader['"]/.test(s.text)).map((s) => s.rel);
+    expect(bare).toEqual([]);
+  });
+
+  it('src 內不使用 console.warn／console.error（正式版損壞紀錄不得新增 console 訊息）', () => {
+    const offenders = SOURCES.filter((s) => /console\s*\.\s*(warn|error)/.test(stripComments(s.text))).map((s) => s.rel);
+    expect(offenders).toEqual([]);
+  });
+});

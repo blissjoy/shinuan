@@ -3,9 +3,9 @@
  * Shop／Settings 佔位頁導覽；返回鍵走 adoption-flow `BACK`。
  */
 import { expect, test } from '@playwright/test';
-import { ConsoleWatch, birthAndWaitCards, fixtureEntry, openParents, pickPairAndConfirm, vs, waitStageSettled } from './helpers';
+import { ConsoleWatch, LIVE_SEED_PATTERN, birthAndWaitCards, confirmAbandon, fixtureEntry, openParents, pickPairAndConfirm, vs, waitStageSettled } from './helpers';
 
-test('E5：指定 seed vs-core-020 與 vs-core-008 之一胎與夾具一致；預設為 vs-core-001', async ({ page }) => {
+test('E5：指定 seed vs-core-020 與 vs-core-008 之一胎與夾具一致；預設為 live seed', async ({ page }) => {
   const watch = new ConsoleWatch(page);
   await openParents(page);
   await page.getByTestId('diag-toggle').click();
@@ -14,9 +14,19 @@ test('E5：指定 seed vs-core-020 與 vs-core-008 之一胎與夾具一致；�
   await expect(select).toHaveValue('');
   await pickPairAndConfirm(page);
 
+  let first = true;
   for (const seed of ['vs-core-020', 'vs-core-008']) {
     await select.selectOption(seed);
-    await birthAndWaitCards(page);
+    // 第二輪起：BACK 後同父母換 seed 會放棄現有待領養胎，需走放棄確認（D18）
+    if (!first) {
+      await page.getByTestId('btn-birth').click();
+      await confirmAbandon(page);
+      await expect(page.getByTestId('screen-litter')).toBeVisible();
+      await expect(page.locator('[data-image-state="loading"]')).toHaveCount(0, { timeout: 120_000 });
+    } else {
+      await birthAndWaitCards(page);
+    }
+    first = false;
     const entry = fixtureEntry(seed);
     expect((await vs(page, (api) => api.getFlowState())).litter!.litterSeed).toBe(seed);
     await expect(page.locator('[data-testid^="kitten-card-"]')).toHaveCount(entry.litter.litterSize);
@@ -33,9 +43,17 @@ test('E5：指定 seed vs-core-020 與 vs-core-008 之一胎與夾具一致；�
     await expect(select).toBeEnabled();
   }
 
-  await select.selectOption('');
+  watch.assertClean();
+});
+
+test('E5：預設（不指定 seed）使用 live seed，格式 live-<時間>-<序號> 且 ≤ 64 字元', async ({ page }) => {
+  const watch = new ConsoleWatch(page);
+  await openParents(page);
+  await pickPairAndConfirm(page);
   await birthAndWaitCards(page);
-  expect((await vs(page, (api) => api.getFlowState())).litter!.litterSeed).toBe('vs-core-001');
+  const seed = (await vs(page, (api) => api.getFlowState())).litter!.litterSeed;
+  expect(seed).toMatch(LIVE_SEED_PATTERN);
+  expect(seed.length).toBeLessThanOrEqual(64);
   watch.assertClean();
 });
 

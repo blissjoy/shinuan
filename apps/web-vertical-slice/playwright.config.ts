@@ -3,6 +3,8 @@ import { defineConfig } from '@playwright/test';
 
 const REPO_ROOT = resolve(import.meta.dirname, '..', '..');
 const PORT = 5200;
+/** 正式建置（vite build + vite preview）專用埠：驗證測試工具在正式版不渲染（#212 PR-3）。 */
+const PROD_PORT = 5201;
 const TMP = resolve(REPO_ROOT, 'test-results', '_tmp', 'web-vertical-slice');
 
 /**
@@ -34,11 +36,24 @@ export default defineConfig({
     deviceScaleFactor: 2,
     launchOptions: { args: GL_ARGS },
   },
-  webServer: {
-    command: 'node node_modules/vite/bin/vite.js --config vite.config.ts',
-    cwd: import.meta.dirname,
-    url: `http://127.0.0.1:${PORT}/`,
-    reuseExistingServer: false,
-    timeout: 60_000,
-  },
+  projects: [
+    { name: 'dev', testIgnore: /test-tools-prod\.spec\.ts/ },
+    { name: 'production', testMatch: /test-tools-prod\.spec\.ts/, use: { baseURL: `http://127.0.0.1:${PROD_PORT}` } },
+  ],
+  webServer: [
+    {
+      command: 'node node_modules/vite/bin/vite.js --config vite.config.ts',
+      cwd: import.meta.dirname,
+      url: `http://127.0.0.1:${PORT}/`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+    {
+      command: `node node_modules/vite/bin/vite.js build --config vite.config.ts && node node_modules/vite/bin/vite.js preview --config vite.config.ts --port ${PROD_PORT} --strictPort`,
+      cwd: import.meta.dirname,
+      url: `http://127.0.0.1:${PROD_PORT}/`,
+      reuseExistingServer: false,
+      timeout: 180_000,
+    },
+  ],
 });
