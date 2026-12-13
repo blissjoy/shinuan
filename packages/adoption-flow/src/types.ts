@@ -8,6 +8,7 @@ import type {
   AdoptionKittenPreview,
   AdoptionLitter,
   PairingPreviewProbability,
+  PairingTopCoatPreview,
   PetAppearance,
   PresetParentCat,
   ValidatedGameConfig,
@@ -136,6 +137,11 @@ export interface PairingPreviewView {
   readonly fatherParentId: string;
   readonly motherParentId: string;
   readonly probability: PairingPreviewProbability;
+  /**
+   * 寶寶最高機率前 3 種代表花色（#232 D2；`CORE-SIM` 由 game-core `calculatePairingTopCoats` 產生，1～3 筆）。
+   * `FIXTURE-CORE` 夾具不承載此欄位，一律為空凍結陣列（由前端 view-model 處理補格）。
+   */
+  readonly topCoats: readonly PairingTopCoatPreview[];
 }
 
 export interface KittenView {

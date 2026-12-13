@@ -12,11 +12,20 @@
 import type {
   AllelePair,
   CoatGenotype,
+  CoatPatternTrait,
   OrangeAllele,
   PairingPreviewProbability,
+  PairingTopCoatPreview,
   PresetParentCat,
 } from '@shinuan/contracts';
-import { resolveCoatColorFamilyUnchecked, type CoatColorFamily } from './coat-phenotype';
+import {
+  COAT_COLOR_KEYS,
+  COAT_COLOR_TABLE,
+  resolveCoatColorFamilyUnchecked,
+  resolveCoatPhenotypeUnchecked,
+  type CoatColorFamily,
+  type CoatColorKey,
+} from './coat-phenotype';
 import { assertPresetParent } from './preset-parent-guard';
 
 /** 7 個常染色體毛色基因座（不含毛長 `coatLength`）。 */
@@ -165,4 +174,124 @@ export function calculatePairingPreviewProbability(
     total,
   ) as [number, number, number];
   return Object.freeze({ sameFamily: false, likeFatherPct, likeMotherPct, surprisePct });
+}
+
+// ---------------------------------------------------------------------------
+// 寶寶最高機率前 N 種代表花色（SHINUAN-ADOPT-HUB-01 #232；PO 裁定 D2、D9）
+// ---------------------------------------------------------------------------
+
+/** `calculatePairingTopCoats` 預設回傳筆數（中控台前 3 格實線框）。 */
+export const PAIRING_TOP_COATS_DEFAULT_LIMIT = 3;
+
+interface FamilyAccumulator {
+  weight: number;
+  /** 鍵為 `${coatColorKey}|${coatPattern}`。 */
+  readonly representatives: Map<string, { readonly coatColorKey: CoatColorKey; readonly coatPattern: CoatPatternTrait; weight: number }>;
+}
+
+/**
+ * 與 `calculateOffspringColorFamilyWeights` 相同之 8 毛色基因座精確整數枚舉（同一組 `orangeBranches`／`locusStates`
+ * 分支與權重），逐葉節點回呼子代基因型與整數權重。既有函式不改動，本函式只供代表花色聚合使用。
+ */
+function forEachOffspringColorGenotype(
+  father: CoatGenotype,
+  mother: CoatGenotype,
+  visit: (genotype: CoatGenotype, weight: number) => void,
+): void {
+  const orange = orangeBranches(father, mother);
+  const loci = COLOR_AUTOSOMAL_LOCI.map((locus) => ({
+    locus,
+    states: locusStates(father[locus] as AllelePair<string>, mother[locus] as AllelePair<string>),
+  }));
+  const current: Partial<Record<ColorAutosomalLocus, AllelePair<string>>> = {};
+  const walk = (depth: number, weight: number, orangePair: readonly OrangeAllele[]): void => {
+    if (depth === loci.length) {
+      visit({ ...mother, ...current, orange: orangePair } as unknown as CoatGenotype, weight);
+      return;
+    }
+    const { locus, states } = loci[depth]!;
+    for (const state of states) {
+      current[locus] = state.value;
+      walk(depth + 1, weight * state.weight, orangePair);
+    }
+  };
+  for (const branch of orange) walk(0, branch.weight, branch.value);
+}
+
+function coatKeyIndex(key: CoatColorKey): number {
+  return COAT_COLOR_KEYS.indexOf(key);
+}
+
+/** 家族於 `COAT_COLOR_KEYS` 中首次出現之索引（家族權重平手之固定優先序，D2）。 */
+function familyFirstIndex(family: CoatColorFamily): number {
+  return COAT_COLOR_KEYS.findIndex((key) => COAT_COLOR_TABLE[key].family === family);
+}
+
+/**
+ * 寶寶最高機率前 `limit` 種代表花色（純確定性、0 次亂數；D2、D9）：
+ * 1. 於 8 毛色基因座精確枚舉（分母 `PAIRING_PREVIEW_TOTAL_WEIGHT`）中按 `CoatColorFamily` 聚合整數權重；
+ * 2. 每個家族取權重最高之 `(coatColorKey, coatPattern)` 為渲染代表，平手依 `COAT_COLOR_KEYS` 順序 → `coatPattern` 字典序；
+ * 3. 只納入權重 > 0 之家族，依家族權重降冪排序，平手依家族於 `COAT_COLOR_KEYS` 首次出現順序；
+ * 4. 取前 `limit` 筆（實際非零家族不足時只回傳實際筆數，不補齊），`colorParams` 之兩個 delta 固定為 0。
+ * 父母輸入驗證與 `calculatePairingPreviewProbability` 相同；`limit` 須為 `>= 1` 之安全整數，否則丟出 `RangeError`。
+ */
+export function calculatePairingTopCoats(
+  father: PresetParentCat,
+  mother: PresetParentCat,
+  limit: number = PAIRING_TOP_COATS_DEFAULT_LIMIT,
+): readonly PairingTopCoatPreview[] {
+  assertPresetParent(father, 'father', 'male');
+  assertPresetParent(mother, 'mother', 'female');
+  if (!Number.isSafeInteger(limit) || limit < 1) {
+    throw new RangeError(`limit must be a positive safe integer (received ${String(limit)}).`);
+  }
+
+  const families = new Map<CoatColorFamily, FamilyAccumulator>();
+  forEachOffspringColorGenotype(father.coatGenotype, mother.coatGenotype, (genotype, weight) => {
+    const phenotype = resolveCoatPhenotypeUnchecked(genotype);
+    const family = COAT_COLOR_TABLE[phenotype.coatColorKey].family;
+    let acc = families.get(family);
+    if (acc === undefined) {
+      acc = { weight: 0, representatives: new Map() };
+      families.set(family, acc);
+    }
+    acc.weight += weight;
+    const repKey = `${phenotype.coatColorKey}|${phenotype.coatPattern}`;
+    const rep = acc.representatives.get(repKey);
+    if (rep === undefined) {
+      acc.representatives.set(repKey, { coatColorKey: phenotype.coatColorKey, coatPattern: phenotype.coatPattern, weight });
+    } else {
+      rep.weight += weight;
+    }
+  });
+
+  const total = PAIRING_PREVIEW_TOTAL_WEIGHT;
+  const ranked = [...families.entries()]
+    .filter(([, acc]) => acc.weight > 0)
+    .sort(([famA, a], [famB, b]) => b.weight - a.weight || familyFirstIndex(famA) - familyFirstIndex(famB));
+
+  return Object.freeze(
+    ranked.slice(0, limit).map(([family, acc]) => {
+      const representative = [...acc.representatives.values()].sort(
+        (a, b) =>
+          b.weight - a.weight ||
+          coatKeyIndex(a.coatColorKey) - coatKeyIndex(b.coatColorKey) ||
+          (a.coatPattern === b.coatPattern ? 0 : a.coatPattern < b.coatPattern ? -1 : 1),
+      )[0]!;
+      const entry = COAT_COLOR_TABLE[representative.coatColorKey];
+      return Object.freeze({
+        family,
+        coatColorKey: representative.coatColorKey,
+        coatPattern: representative.coatPattern,
+        colorParams: Object.freeze({
+          primaryHex: entry.primaryHex,
+          secondaryHex: entry.secondaryHex,
+          lightnessDelta: 0,
+          saturationDelta: 0,
+        }),
+        familyWeight: acc.weight,
+        probability: acc.weight / total,
+      });
+    }),
+  );
 }
