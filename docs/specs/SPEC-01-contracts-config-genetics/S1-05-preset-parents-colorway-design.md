@@ -7,7 +7,7 @@
 
 > **導覽與追溯：** [← 回到規格入口](../README.md#entry-spec-01) ｜ [所屬規格 SPEC-01](./SPEC.md) ｜ [Phase A 規格地圖](../PHASE-A-SPEC-MAP.md#spec-01) ｜ [S1-04 預設父母與一胎 3～5 隻設計](./S1-04-preset-parents-litter-design.md) ｜ [Master PRD v2.1.33](../../PRD/AI_虛擬桌寵專案規格與需求書%20%28Master%20PRD%29.md) ｜ [GitHub Issue #199](https://github.com/blissjoy/shinuan/issues/199)
 
-> **狀態：APPROVED（PO 2026-12-11 核准，#199；2026-12-13 Issue #224 同步落地現況）**
+> **狀態：APPROVED（PO 2026-12-11 核准，#199；2026-12-13 Issue #224、#228 同步落地現況與歷史規則標註）**
 > 本文件對應 `Master PRD v2.1.33`（§3.1、§8.A.2～§8.A.5），補充 `docs/specs/SPEC-01-contracts-config-genetics/S1-04-preset-parents-litter-design.md` 的資料內容層設計；不修改 PRD，不新增或修改任何基因機率、Trait Pool、相容規則、PRNG 規則或驗收預期值。
 
 - **GitHub Issue：** #199（U-7a 各品種父母色碼與隱性基因設計）；實作屬後續 #200（U-7b）。
@@ -392,9 +392,9 @@ H1：42 個 parentId 互不重複——符合。H2：6 品種各至少 1 公 1 �
 | 加菲 | tabby（奶油加菲）、tortoiseshell（玳瑁加菲）、colorpoint（布丁）、bicolor（芝麻） | tabby：`head__flat_face`、`body_torso__chubby`、`tail__short_bobtail`；tortoiseshell：`head__flat_face`、`body_torso__chubby`、`ear_L／R__small_round`、`tail__short_bobtail`；colorpoint：`head__flat_face`、`ear_L／R__small_round`、`tail__short_bobtail`；bicolor：`head__flat_face`、`body_torso__chubby` | `head__flat_face__mask_tabby_mackerel.png`、`body_torso__chubby__mask_tabby_mackerel.png`、`head__flat_face__mask_calico_patch_b.png`、`body_torso__chubby__mask_calico_patch_b.png`、`head__flat_face__mask_colorpoint.png`、`head__flat_face__mask_bicolor_tuxedo.png`、`body_torso__chubby__mask_bicolor_tuxedo.png` | 7 檔：`tail__short_bobtail__mask_tabby_mackerel.png`、`ear_L／ear_R__small_round__mask_calico_patch_b.png`、`tail__short_bobtail__mask_calico_patch_b.png`、`ear_L／ear_R__small_round__mask_colorpoint.png`、`tail__short_bobtail__mask_colorpoint.png`（tabby、tortie 尾巴與英短共用；ear patch_b 與英短共用） |
 | 緬因 | tabby（大虎、楓糖）、solid（煙燻）、calico（花花） | tabby：`head__square_muzzle`、`body_torso__giant_fluffy`、`tail__fluffy_plume`；calico：同三部位＋`ear_L／R__tufted_large` 的 patch_a＋b | 無 | 13 檔 |
 
-### 5.5 為了「色碼可擴充」與 D14 需補齊的部分
+### 5.5 為了「色碼可擴充」與 D14（歷史前提）需補齊的部分
 
-- D14：品種開放給玩家前，須先補齊該品種色碼用到的全部花紋遮罩（5.2＋5.4），交 #165 產圖。
+- D14（**歷史前提，2026-12-12 解除限制**）：原要求品種開放給玩家前須先補齊該品種色碼用到的全部花紋遮罩（5.2＋5.4），交 #165 產圖；現行已依 [Master PRD v2.1.33](../../PRD/AI_虛擬桌寵專案規格與需求書%20%28Master%20PRD%29.md) §8.A.5 與 [ADR-007](../../decisions/ADR-007-adoption-live-source-and-r1-persistence.md) §2.1 全面開放全部 42 隻預設父母可選，缺美術部位依 [ADR-006](../../decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md) §2.2 第 7 點（F-5）暫代顯示，`#165` 補圖持續推進但不阻擋父母選配。
 - 為使日後新增色碼不需新圖（3.3 第 2 點），建議每品種的每個形狀變體補齊 5 種非稀有花紋（tabby、bicolor、colorpoint、calico、tortoiseshell）的全部遮罩；這也是子代會用到的（子代花紋由基因型決定，可能是任何一種）。此「補齊 5 種花紋」的範圍超過 5.4 的最小需求，是否一併交 #165 待 PO 於 #165 授權時決定（不屬本文件裁定項）。
 - 子代另會用到：米克斯、曼赤肯長毛子代的 `tail__fluffy_plume`；曼赤肯 1/3 子代的 `body_torso__normal`（G9）；加菲 10% 子代的 `head__standard_round`（G10）。
 - 英短、加菲長毛子代仍是短尾，長毛只表現在胸前蓬毛（`individual-genetics.ts:537-543`、`compositor.ts:592-595`）。
@@ -406,7 +406,7 @@ H1：42 個 parentId 互不重複——符合。H2：6 品種各至少 1 公 1 �
 ## 6. 與第一版的相容性
 
 1. **加菲一對完全保留、不改動**（D4）：`sys-exotic-m-cream-tabby`、`sys-exotic-f-tortoiseshell` 的 parentId、名字、外觀與基因型完全不變；這一對的子代推導結果不變。
-2. **新增的 `sys-exotic-f-cream-tabby`（奶油加菲色碼的母，暫名布蕾）**是新 ID，不影響第一版引用；第一版畫面仍只開放加菲那一對（`docs/decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md:29`、`:33`；可選與否由 adoption-flow 配對決定，`apps/web-vertical-slice/src/view-model/parents.ts:6-7`、`:64-67`）。
+2. **新增的 `sys-exotic-f-cream-tabby`（奶油加菲色碼的母，暫名布蕾）**是新 ID，不影響第一版引用。**【歷史裁定，2026-12-12 解除限制】** 原設計時第一版畫面只開放加菲那一對（見 [ADR-006](../../decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md) §2.2 第 5 點 F-2、第 9 點 U-7 歷史裁定標註）；現行正式規格已依 [Master PRD v2.1.33](../../PRD/AI_虛擬桌寵專案規格與需求書%20%28Master%20PRD%29.md) §8.A.5 與 [ADR-007](../../decisions/ADR-007-adoption-live-source-and-r1-persistence.md) §2.1 解除限制，Android／Web App 已於 `#212`（PR `#225`）全面開放全部 42 隻預設父母（18 公 × 24 母＝432 組配對）由執行期 Game Core `CORE-SIM` 選配。
 3. **新增資料會連動的既有檔案（只列出，不在本任務修改；處理方式見第 8 節）：**
    - `fixture-core.v1.json` 記錄的 `preset-parents.v1.json` 雜湊會過期，需重新產生（K2，`fixture-core.test.ts:57-63`）；第一版那一胎的子代內容是否完全不變：**未驗證**（每胎只用被選中的兩隻父母，`individual-genetics.ts:492-571`，推定不變）。
    - `defaults-preset-parents.ts` 與 JSON 逐值一致的測試（K1，`preset-parents.test.ts:62-63`）。
@@ -432,8 +432,8 @@ H1：42 個 parentId 互不重複——符合。H2：6 品種各至少 1 公 1 �
 | D11 | 同色碼公母**各取名**（不同名）；現有 14 隻名字不改 | 3.1 |
 | D12 | 擴充機制 X1：沿用每隻一筆格式；#200 一次處理 K1（子選項 b）、K3、K4；之後新增色碼只改 JSON＋重新產生 fixture；測試與 fixture 修改須於 #200 授權明列 | 3.3、8 |
 | D13 | #200 增加一致性測試（含色碼一致性：同色碼公母除 orange 外相同、三花／玳瑁只有母），不改驗證器 | 8.3 |
-| D14 | 品種開放給玩家前，須先補齊該品種色碼用到的全部花紋遮罩（交 #165 產圖） | 5.5、8.4 |
-| D15 | #200 一次寫入全部色碼；美術補齊前畫面顯示「美術製作中」不可選（現行機制） | 8.4 |
+| D14 | 【歷史前提，已由 2026-12-12 `ADR-007` 全面開放 42 隻父母＋`ADR-006` F-5 暫代取代】原要求品種開放給玩家前須先補齊該品種色碼用到的全部花紋遮罩（交 #165 產圖）；現行 `#165` 補圖持續推進但不封鎖父母選配 | 5.5、8.4 |
+| D15 | `#200` 一次寫入全部色碼（已於 PR `#206` 落地）；【歷史機制，已由 2026-12-12 `ADR-007` 全面開放 42 隻父母＋`ADR-006` F-5 暫代取代】原「美術補齊前畫面顯示『美術製作中』不可選」不再作為現行父母可選條件 | 8.1、8.4 |
 | D16 | 接受現況：XXY 彩蛋名稱由 #201 文案說明「基因上是三花」；銀色抑制＋白斑以實作現況為準；兩項與 D7 併入另開的規格落差 Issue（#204），補 S1-04 文字 | 8.5 |
 | D17 | 24 色碼、42 隻名單以**暫名**核准；名字之後可改（只改 `name`，parentId 不得改） | 3.1 |
 | D18 | 布丁（`sys-exotic-m-seal-point`）、豆花（`sys-exotic-f-seal-point`）的 `coatLength` 由 `ll` 改為 `Ll`（短毛、帶長毛基因）；兩隻配對時子代 25% 長毛。英短金漸層用 `O`＋`I` 符合 S1-04:124，不改 | 2.3、3.1、3.2、3.5、4 |
@@ -459,7 +459,7 @@ H1：42 個 parentId 互不重複——符合。H2：6 品種各至少 1 公 1 �
 | --- | --- |
 | K1-b | 內建備援清單（`defaults-preset-parents.ts`）**固定為現有 14 隻**；`preset-parents.test.ts` 改為「備援清單本身合法、且每一筆都與 JSON 同 `parentId` 那筆逐值相同」（子集逐值比對），不再要求整份相同；屬 config-loader 測試與備援語意變更 |
 | K3 | Web（`view-model.test.ts`）與 Android（`view-model-drift.test.ts`）寫死 14／7 公 7 母／其餘 12 位的斷言，改為依資料計數（屬測試修改） |
-| K4 | 美術母片清單：每品種補齊的遮罩加入 Android 靜態 `require` 清單（`parts-assets.ts`）；與 D14、D15 的美術進度配合 |
+| K4 | 美術母片清單：每品種補齊的遮罩加入 Android 靜態 `require` 清單（`parts-assets.ts`）；與 `#165` 美術補圖進度配合（註：原 D14／D15 缺圖鎖定機制已改為歷史，現行不因缺圖封鎖父母選配） |
 | K2 | JSON 一改，用既有 fixture 產生器重新產生 `fixture-core.v1.json`（雜湊會變；第一版那一胎內容是否不變：未驗證，須重產後比對）；產生指令**未驗證** |
 
 測試與 fixture 修改須於 #200 授權明列（D12）。
@@ -473,11 +473,18 @@ H1：42 個 parentId 互不重複——符合。H2：6 品種各至少 1 公 1 �
 3. 外觀與基因型一致：`coatPattern`、`pupilColor`、`tail` 與基因型對應（驗證器目前不檢查，`preset-parents.ts:136-184`）；依 S1-04 §2.3～§2.5、2.2 規則。
 4. 42 個 parentId 唯一且符合命名規則。
 
-### 8.4 美術與開放時機（D14、D15）
+### 8.4 美術與開放時機（現行規則與 D14／D15 歷史機制對照）
 
-1. 品種開放給玩家前，須先補齊該品種色碼用到的全部花紋遮罩（5.2＋5.4；缺 28 檔形狀零件另列，5.3），交 #165 產圖（D14）。
-2. 美術補齊前，畫面顯示「美術製作中」且不可選（現行機制，D15）；#200 不需為此改畫面機制。
-3. 第一版畫面仍只開放加菲那一對（`docs/decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md:29`、`:33`）。
+> **現行規格（2026-12-12 起生效，已同步至 [Master PRD v2.1.33](../../PRD/AI_虛擬桌寵專案規格與需求書%20%28Master%20PRD%29.md) §8.A.5 與 [ADR-007](../../decisions/ADR-007-adoption-live-source-and-r1-persistence.md) §2.1）：**
+> 1. **全部 42 隻預設父母（18 公 × 24 母＝432 組配對）全面開放可選**，已於 `#212`（PR `#225`）接入 Android／Web App（`CORE-SIM`）。
+> 2. **缺美術部位採 F-5 暫代政策**（見 [ADR-006](../../decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md) §2.2 第 7 點）：以最接近的已繪製部位暫代顯示並標示「部分部位美術製作中（實際：XX）」，**不得因美術缺件過濾父母、鎖定合法配對或重抽 seed**。
+> 3. `#165` 持續補齊 5.2～5.4 所列缺圖與花紋遮罩，不阻擋父母選配。
+
+以下為 `#199`／`#200` 設計當時（2026-12-11）之**歷史前提與歷史機制**（僅保留追溯，**不得再作為現行實作依據**）：
+
+1. ~~（歷史前提，D14）~~ 原規劃品種開放給玩家前須先補齊該品種色碼用到的全部花紋遮罩（5.2＋5.4；缺 28 檔形狀零件另列，5.3），交 #165 產圖。
+2. ~~（歷史機制，D15）~~ 原規劃美術補齊前畫面顯示「美術製作中」且不可選；`#200` 當時不為此改畫面機制。
+3. ~~（歷史裁定，F-2／U-7）~~ 原第一版畫面只開放加菲那一對（見 [ADR-006](../../decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md) §2.2 第 5、9 點歷史裁定標註，已於 2026-12-12 解除）。
 
 ### 8.5 規格落差：另案 Issue（不屬 #200）
 
