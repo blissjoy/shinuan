@@ -4,7 +4,8 @@
 // 可用圖層 key 取自與夾具產生器相同的母片目錄（只列檔名，不解碼像素）。
 import { basename, extname, join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { ValidatedGameConfig } from '../../contracts/src/index';
+import type { PresetParentCat, ValidatedGameConfig } from '../../contracts/src/index';
+import { calculatePairingTopCoats } from '../../game-core/src/index';
 import { predictCompositorWarnings } from '../../cat-compositor/src/index';
 import { listCompositorAssetFiles } from '../../cat-compositor/src/node';
 import {
@@ -46,10 +47,18 @@ function withoutDataSource(value: unknown): unknown {
   return value;
 }
 
+/** 僅排除 dataSource 與頂層 topCoats（D10-1；其餘欄位維持深度相等）。 */
+function withoutTopCoats(value: unknown): unknown {
+  const stripped = withoutDataSource(value) as Record<string, unknown>;
+  const { topCoats: _omitted, ...rest } = stripped;
+  return rest;
+}
+
 let config: ValidatedGameConfig;
 let fixture: FixtureCore;
 let fixtureSource: AdoptionDataSource;
 let collectWarnings: CollectWarnings;
+let parentsById: Map<string, PresetParentCat>;
 
 beforeAll(async () => {
   config = await loadGeneticsConfig();
@@ -57,6 +66,7 @@ beforeAll(async () => {
   if (!parsed.ok) throw new Error('fixture-core.v1.json failed schema validation');
   fixture = parsed.fixture;
   fixtureSource = createFixtureDataSource(fixture);
+  parentsById = new Map((config.presetParents?.parents ?? []).map((p) => [p.parentId, p as PresetParentCat]));
   const keys = availableLayerKeys();
   collectWarnings = (appearance) => predictCompositorWarnings(appearance, keys);
 }, HEAVY_TIMEOUT);
@@ -97,7 +107,7 @@ describe('CORE-SIM 與 FIXTURE-CORE 等價（AC-1）', () => {
     expect(warningCount).toBe(fixtureWarningCount);
   });
 
-  it('夾具配對：getPairingPreview 除 dataSource 外深度相等', () => {
+  it('夾具配對：getPairingPreview 除 dataSource、topCoats 外深度相等；topCoats 另行斷言（D10-1）', () => {
     const live = makeLive();
     const seen = new Set<string>();
     for (const entry of fixture.entries) {
@@ -109,7 +119,12 @@ describe('CORE-SIM 與 FIXTURE-CORE 等價（AC-1）', () => {
       expect(expected.ok && actual.ok).toBe(true);
       if (!expected.ok || !actual.ok) continue;
       expect(actual.value.dataSource).toBe('CORE-SIM');
-      expect(withoutDataSource(actual.value)).toEqual(withoutDataSource(expected.value));
+      expect(withoutTopCoats(actual.value)).toEqual(withoutTopCoats(expected.value));
+      expect(expected.value.topCoats).toEqual([]);
+      expect(Object.isFrozen(expected.value.topCoats)).toBe(true);
+      const father = parentsById.get(entry.fatherParentId)!;
+      const mother = parentsById.get(entry.motherParentId)!;
+      expect(actual.value.topCoats).toEqual(calculatePairingTopCoats(father, mother));
     }
     expect(seen.size).toBeGreaterThan(0);
   });

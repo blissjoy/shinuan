@@ -7,7 +7,15 @@
  */
 
 import type { BasePersonality } from './pet';
-import type { AppearanceLayers, BreedId, CoatGenotype, PetGender, PetGenetics } from './genetics';
+import type {
+  AppearanceLayers,
+  BreedId,
+  CoatGenotype,
+  CoatPatternTrait,
+  ColorParams,
+  PetGender,
+  PetGenetics,
+} from './genetics';
 
 // ---------------------------------------------------------------------------
 // preset-parents.v1.json（PRD §8.A.5 第 1 點）
@@ -84,6 +92,26 @@ export type PairingPreviewProbability =
       readonly likeMotherPct: number;
       readonly surprisePct: number;
     };
+
+/**
+ * 寶寶最高機率代表花色預覽（SHINUAN-ADOPT-HUB-01 #232；PO 裁定 D2、D9）。
+ * 由 game-core `calculatePairingTopCoats` 以 8 毛色基因座精確枚舉（0 次亂數）產生；
+ * 本契約不反向依賴 game-core，`family`／`coatColorKey` 以字串承載，字串域由 game-core 測試守住（D9 第 2 點）。
+ */
+export interface PairingTopCoatPreview {
+  /** 聚合色系名稱（對應 game-core `CoatColorFamily`）。 */
+  readonly family: string;
+  /** 該家族內權重最高之代表花色鍵（對應 game-core `CoatColorKey`）。 */
+  readonly coatColorKey: string;
+  /** 該代表花色之毛色花紋（供 7 層 2D 貓咪渲染器使用）。 */
+  readonly coatPattern: CoatPatternTrait;
+  /** 該代表花色之標準基準色（`lightnessDelta = 0`、`saturationDelta = 0`）。 */
+  readonly colorParams: ColorParams;
+  /** 該色系家族於 8 毛色基因座精確枚舉中之總整數權重（分母為 game-core `PAIRING_PREVIEW_TOTAL_WEIGHT = 3,276,800`）。 */
+  readonly familyWeight: number;
+  /** 該家族精確機率比例（`familyWeight / PAIRING_PREVIEW_TOTAL_WEIGHT`）。 */
+  readonly probability: number;
+}
 
 // ---------------------------------------------------------------------------
 // 帳號總免費擁有上限（PRD §8.A.5 第 5 點；S1-04 設計 §4）

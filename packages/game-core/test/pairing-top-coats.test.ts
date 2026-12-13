@@ -1,0 +1,189 @@
+/**
+ * SHINUAN-ADOPT-HUB-01（#232）`calculatePairingTopCoats` 寶寶前 3 代表花色預覽測試（PO 裁定 D2、D9；派工包 AC-1.1）。
+ * 純確定性精確枚舉：與 `calculateOffspringColorFamilyWeights` 數值逐筆一致、0 次亂數。
+ */
+import { describe, expect, it } from 'vitest';
+import type { PresetParentCat } from '@shinuan/contracts';
+import {
+  COAT_COLOR_KEYS,
+  COAT_COLOR_TABLE,
+  GeneticsError,
+  PAIRING_PREVIEW_TOTAL_WEIGHT,
+  PAIRING_TOP_COATS_DEFAULT_LIMIT,
+  calculateOffspringColorFamilyWeights,
+  calculatePairingTopCoats,
+  resolveCoatPhenotype,
+} from '../src/index';
+import { genotype, parent } from './individual-helpers';
+
+const FAMILY_DOMAIN = new Set<string>(Object.values(COAT_COLOR_TABLE).map((entry) => entry.family));
+const KEY_DOMAIN = new Set<string>(COAT_COLOR_KEYS);
+
+function familyFirstIndex(family: string): number {
+  return COAT_COLOR_KEYS.findIndex((key) => COAT_COLOR_TABLE[key].family === family);
+}
+
+/** 由 `calculateOffspringColorFamilyWeights` 獨立推得之家族排序（降冪；平手依 `COAT_COLOR_KEYS` 首次出現）。 */
+function expectedFamilyRanking(father: PresetParentCat, mother: PresetParentCat): [string, number][] {
+  const weights = calculateOffspringColorFamilyWeights(father.coatGenotype, mother.coatGenotype);
+  return [...weights.entries()]
+    .filter(([, w]) => w > 0)
+    .sort(([fa, a], [fb, b]) => b - a || familyFirstIndex(fa) - familyFirstIndex(fb));
+}
+
+/** 共用不變量：字串域、排序、與既有家族權重逐筆一致、colorParams 基準色、凍結。 */
+function expectInvariants(father: PresetParentCat, mother: PresetParentCat): void {
+  const top = calculatePairingTopCoats(father, mother);
+  const ranking = expectedFamilyRanking(father, mother);
+  expect(top.length).toBe(Math.min(PAIRING_TOP_COATS_DEFAULT_LIMIT, ranking.length));
+  expect(top.length).toBeGreaterThanOrEqual(1);
+  expect(Object.isFrozen(top)).toBe(true);
+  let sum = 0;
+  top.forEach((coat, index) => {
+    expect(Object.isFrozen(coat)).toBe(true);
+    expect(Object.isFrozen(coat.colorParams)).toBe(true);
+    expect(FAMILY_DOMAIN.has(coat.family)).toBe(true);
+    expect(KEY_DOMAIN.has(coat.coatColorKey)).toBe(true);
+    const entry = COAT_COLOR_TABLE[coat.coatColorKey as keyof typeof COAT_COLOR_TABLE];
+    expect(entry.family).toBe(coat.family);
+    expect(coat.colorParams).toEqual({
+      primaryHex: entry.primaryHex,
+      secondaryHex: entry.secondaryHex,
+      lightnessDelta: 0,
+      saturationDelta: 0,
+    });
+    expect([coat.family, coat.familyWeight]).toEqual(ranking[index]);
+    expect(Number.isInteger(coat.familyWeight)).toBe(true);
+    expect(coat.familyWeight).toBeGreaterThan(0);
+    expect(coat.probability).toBe(coat.familyWeight / PAIRING_PREVIEW_TOTAL_WEIGHT);
+    if (index > 0) expect(coat.familyWeight).toBeLessThanOrEqual(top[index - 1]!.familyWeight);
+    sum += coat.familyWeight;
+  });
+  expect(sum).toBeLessThanOrEqual(PAIRING_PREVIEW_TOTAL_WEIGHT);
+}
+
+describe('同色系配對', () => {
+  it('顯性純白 W/W 爸爸 → 僅回傳 1 色（白，solid，權重＝總分母）', () => {
+    const father = parent('male', { dominantWhite: ['W', 'W'] });
+    const mother = parent('female', { orange: ['O', 'o'] });
+    const top = calculatePairingTopCoats(father, mother);
+    expect(top).toHaveLength(1);
+    expect(top[0]).toMatchObject({
+      family: 'white',
+      coatColorKey: 'white',
+      coatPattern: 'solid',
+      familyWeight: PAIRING_PREVIEW_TOTAL_WEIGHT,
+      probability: 1,
+    });
+    expect(top[0]!.colorParams).toEqual({
+      primaryHex: resolveCoatPhenotype(genotype({ dominantWhite: ['W', 'W'] })).primaryHex,
+      secondaryHex: null,
+      lightnessDelta: 0,
+      saturationDelta: 0,
+    });
+    expectInvariants(father, mother);
+  });
+
+  it('非純白同色系（純黑 × 純黑）→ 僅 1 色，與 resolveCoatPhenotype 一致', () => {
+    const father = parent('male');
+    const mother = parent('female');
+    const top = calculatePairingTopCoats(father, mother);
+    const phenotype = resolveCoatPhenotype(father.coatGenotype);
+    expect(top).toEqual([
+      {
+        family: 'black',
+        coatColorKey: phenotype.coatColorKey,
+        coatPattern: phenotype.coatPattern,
+        colorParams: { primaryHex: phenotype.primaryHex, secondaryHex: phenotype.secondaryHex, lightnessDelta: 0, saturationDelta: 0 },
+        familyWeight: PAIRING_PREVIEW_TOTAL_WEIGHT,
+        probability: 1,
+      },
+    ]);
+  });
+
+  it('同色系攜稀釋（D/d × D/d）→ 2 色：黑 75%、藍 25%（不補齊至 3 筆）', () => {
+    const top = calculatePairingTopCoats(parent('male', { dilute: ['D', 'd'] }), parent('female', { dilute: ['D', 'd'] }));
+    expect(top.map((c) => [c.family, c.probability])).toEqual([
+      ['black', 0.75],
+      ['blue', 0.25],
+    ]);
+  });
+});
+
+describe('異色系配對（奶油 × 玳瑁）', () => {
+  const father = parent('male', { orange: ['O'], dilute: ['d', 'd'] }, 'exotic');
+  const mother = parent('female', { orange: ['O', 'o'], dilute: ['D', 'd'] }, 'exotic');
+
+  it('長度 <= 3、權重降冪、總和 <= 總分母，且與 calculateOffspringColorFamilyWeights 逐筆一致', () => {
+    const top = calculatePairingTopCoats(father, mother);
+    expect(top.length).toBeLessThanOrEqual(3);
+    const weights = calculateOffspringColorFamilyWeights(father.coatGenotype, mother.coatGenotype);
+    for (const coat of top) expect(coat.familyWeight).toBe(weights.get(coat.family as never));
+    expectInvariants(father, mother);
+  });
+
+  it('limit 參數：1 筆與大於實際種數時只回傳實際非零種數', () => {
+    expect(calculatePairingTopCoats(father, mother, 1)).toEqual(calculatePairingTopCoats(father, mother).slice(0, 1));
+    const all = calculatePairingTopCoats(father, mother, 99);
+    expect(all.length).toBe(expectedFamilyRanking(father, mother).length);
+  });
+});
+
+describe('雙色／三花／重點色／稀釋／銀色邊界', () => {
+  const cases: [string, PresetParentCat, PresetParentCat][] = [
+    ['三花（S/s 白斑 × 玳瑁）', parent('male', { whiteSpotting: ['S', 's'] }), parent('female', { orange: ['O', 'o'], whiteSpotting: ['S', 's'] })],
+    ['雙色賓士（S/S × s/s 虎斑）', parent('male', { whiteSpotting: ['S', 'S'] }), parent('female', { agouti: ['A', 'a'] })],
+    ['重點色（cs/cs × C/cs 稀釋）', parent('male', { colorpoint: ['cs', 'cs'] }), parent('female', { colorpoint: ['C', 'cs'], dilute: ['D', 'd'] })],
+    ['重點色玳瑁（cs/cs × cs/cs 玳瑁）', parent('male', { colorpoint: ['cs', 'cs'], orange: ['O'] }), parent('female', { colorpoint: ['cs', 'cs'], orange: ['O', 'o'] })],
+    ['稀釋巧克力（b/b d/d × B/b D/d）', parent('male', { black: ['b', 'b'], dilute: ['d', 'd'] }), parent('female', { black: ['B', 'b'], dilute: ['D', 'd'] })],
+    ['銀色煙燻／銀虎斑（I/i A/a × i/i）', parent('male', { silverInhibitor: ['I', 'i'], agouti: ['A', 'a'] }), parent('female')],
+    ['純白異型合子（W/w × 玳瑁）', parent('male', { dominantWhite: ['W', 'w'] }), parent('female', { orange: ['O', 'o'], whiteSpotting: ['S', 's'] })],
+    ['多基因座全異型合子', parent('male', { orange: ['O'], black: ['B', 'b'], dilute: ['D', 'd'], agouti: ['A', 'a'], colorpoint: ['C', 'cs'], whiteSpotting: ['S', 's'], silverInhibitor: ['I', 'i'] }), parent('female', { orange: ['O', 'o'], black: ['B', 'b'], dilute: ['D', 'd'], agouti: ['A', 'a'], colorpoint: ['C', 'cs'], whiteSpotting: ['S', 's'], dominantWhite: ['W', 'w'], silverInhibitor: ['I', 'i'] })],
+  ];
+
+  it.each(cases)('%s：不變量成立且多次呼叫深層相等', (_label, father, mother) => {
+    expectInvariants(father, mother);
+    expect(calculatePairingTopCoats(father, mother)).toEqual(calculatePairingTopCoats(father, mother));
+  });
+
+  it('三花情境：三花家族代表為 calico 花紋', () => {
+    const [, father, mother] = cases[0]!;
+    const calico = calculatePairingTopCoats(father, mother, 99).find((c) => c.family === 'calico');
+    expect(calico).toBeDefined();
+    expect(calico!.coatPattern).toBe('calico');
+  });
+});
+
+describe('確定性平手規則（D2）', () => {
+  it('家族權重平手（黑 50% vs 藍 50%）→ 依 COAT_COLOR_KEYS 首次出現順序：黑在前', () => {
+    const top = calculatePairingTopCoats(parent('male', { dilute: ['D', 'd'] }), parent('female', { dilute: ['d', 'd'] }));
+    expect(top.map((c) => c.family)).toEqual(['black', 'blue']);
+    expect(top[0]!.familyWeight).toBe(top[1]!.familyWeight);
+  });
+
+  it('同家族內代表平手（black_tabby 50% vs black 50%）→ 依 COAT_COLOR_KEYS 順序取 black_tabby', () => {
+    const top = calculatePairingTopCoats(parent('male', { agouti: ['A', 'a'] }), parent('female'));
+    expect(top).toHaveLength(1);
+    expect(COAT_COLOR_KEYS.indexOf('black_tabby')).toBeLessThan(COAT_COLOR_KEYS.indexOf('black'));
+    expect(top[0]).toMatchObject({ family: 'black', coatColorKey: 'black_tabby', coatPattern: 'tabby_mackerel' });
+  });
+
+  it('同色鍵不同花紋平手（black + bicolor_tuxedo 50% vs black + solid 50%）→ 依 coatPattern 字典序取 bicolor_tuxedo', () => {
+    const top = calculatePairingTopCoats(parent('male', { whiteSpotting: ['S', 's'] }), parent('female'));
+    expect(top).toHaveLength(1);
+    expect(top[0]).toMatchObject({ family: 'black', coatColorKey: 'black', coatPattern: 'bicolor_tuxedo' });
+  });
+});
+
+describe('輸入驗證（與 calculatePairingPreviewProbability 一致）', () => {
+  it('爸爸性別非 male 或媽媽性別非 female → GeneticsError', () => {
+    expect(() => calculatePairingTopCoats(parent('female'), parent('female'))).toThrow(GeneticsError);
+    expect(() => calculatePairingTopCoats(parent('male'), parent('male'))).toThrow(GeneticsError);
+  });
+
+  it('limit 非正整數 → RangeError', () => {
+    for (const bad of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(() => calculatePairingTopCoats(parent('male'), parent('female'), bad)).toThrow(RangeError);
+    }
+  });
+});

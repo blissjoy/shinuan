@@ -1,7 +1,8 @@
 /**
  * CORE-SIM 執行期資料來源（SHINUAN-ADOPT-LIVE-01／#212，設計草案 §2.2；PO 裁定 D2-Q3、D4）。
  *
- * 每次呼叫直接使用 game-core 公開匯出：配對預覽＝`calculatePairingPreviewProbability`（依配對快取）、
+ * 每次呼叫直接使用 game-core 公開匯出：配對預覽＝`calculatePairingPreviewProbability`＋代表花色
+ * `calculatePairingTopCoats`（#232 D2；兩者一併依配對快取）、
  * 一胎＝`generateLitterFromParents`。本檔不含任何自製基因、胎數或遺傳公式；
  * 暫代警告由注入的 `collectWarnings` 提供（F-5：只轉述，不過濾、不重抽）。
  * 父母清單＝設定檔全部預設父母（D2-Q3：不再只開放一組加菲），配對＝全部公 × 全部母。
@@ -11,6 +12,7 @@ import type { PresetParentCat, ValidatedGameConfig } from '../../contracts/src/i
 import {
   GeneticsError,
   calculatePairingPreviewProbability,
+  calculatePairingTopCoats,
   generateLitterFromParents,
 } from '../../game-core/src/index';
 import { buildParentDisplayAppearance } from './parent-appearance';
@@ -137,6 +139,7 @@ export function createLiveDataSource(input: CreateLiveDataSourceInput): LiveAdop
           fatherParentId,
           motherParentId,
           probability: calculatePairingPreviewProbability(pair.father, pair.mother),
+          topCoats: calculatePairingTopCoats(pair.father, pair.mother),
         };
         previewCache.set(key, view);
         return ok(view);

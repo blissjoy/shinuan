@@ -23,6 +23,9 @@ function fail<T>(code: 'PARENT_PAIR_NOT_FOUND' | 'LITTER_SEED_NOT_FOUND' | 'NO_L
   return { ok: false, error: { code, message } };
 }
 
+/** 夾具不承載代表花色（#232 D2）：一律回傳同一個空凍結陣列，既有夾具 JSON 與 Schema 不變。 */
+const EMPTY_TOP_COATS: PairingPreviewView['topCoats'] = Object.freeze([]);
+
 function toLitterView(fixture: FixtureCore, entry: FixtureEntry): LitterView {
   const kittens: KittenView[] = entry.litter.kittens.map((kitten, index) => ({
     dataSource: fixture.dataSource,
@@ -64,6 +67,7 @@ export function createFixtureDataSource(fixture: FixtureCore): AdoptionDataSourc
         fatherParentId: first.fatherParentId,
         motherParentId: first.motherParentId,
         probability: first.pairingPreview,
+        topCoats: EMPTY_TOP_COATS,
       });
     },
     getLitter(father, mother, litterSeed): DataResult<LitterView> {
