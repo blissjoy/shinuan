@@ -96,6 +96,8 @@
   - **目的：** 定義領養育種室（簡潔孟德爾 `%`）、拾暖小窩、商店 3 秒營養探索與雙平台設定頁面契約，以及零無障礙權限合規之 Android 桌面「App 方塊跳台系統（Virtual Perch Grid）」物理與校正設計。
 - **雙平台原生橋接與靜態 UI 契約（`B3-01`／`B3-02`／`B4-01`）：** [PHASE-B-NATIVE-BRIDGE-UI-CONTRACT.md](PHASE-B-NATIVE-BRIDGE-UI-CONTRACT.md)
   - **目的：** 鎖定 Android Virtual Perch Grid JSON Schema、Phase B Headless JS Mock Event 介面、iOS `App Groups` `widget-snapshot.json` 精確 Schema、四大頁面禁寫邊界與 `TC-B3-01`～`TC-B4-02` 驗收斷言。
+- **領養繁育流程操作手冊與 PM 功能規格書（`SPEC-ADOPT-01`）：** [SPEC-ADOPT-01-adoption-breeding-ux.md](SPEC-ADOPT-01-adoption-breeding-ux.md)
+  - **目的：** 定義「拾起你我緣分（配對中控台）⇄ 爸爸／媽媽貓屋 ➔ 暖暖育兒房 ➔ 成為我的伴伴（命名彈窗）」完整操作流程、功能規格、驗收標準與美術資源對照（對齊 Master PRD v2.1.33、`ADR-006`、`ADR-007`）。
 - **關聯架構決策（已拍板）：**
   - [ADR-001 動畫引擎選定 Rive](../decisions/ADR-001-animation-engine-rive.md)
   - [ADR-002 雙平台原生橋接（React Native / Android 懸浮窗 / iOS Widget）](../decisions/ADR-002-mobile-native-bridge-architecture.md)

@@ -2,6 +2,246 @@
   "schemaVersion": 1,
   "assets": [
     {
+      "path": "assets/scene/adoption-icons/ico_01_back_arrow.png",
+      "category": "adoption_icon",
+      "sha256": "e1323f2dba1c184f3573b754c73702c1637efeaa15660ecc1ba2477e0398bf57",
+      "bytes": 187036,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-08/cutouts/ico_01_back_arrow.png",
+        "sha256": "e1323f2dba1c184f3573b754c73702c1637efeaa15660ecc1ba2477e0398bf57"
+      }
+    },
+    {
+      "path": "assets/scene/adoption-icons/ico_02_room_chevron_left.png",
+      "category": "adoption_icon",
+      "sha256": "29561ff3d29dd86e1d65e0350972e44cd4edf0a7860e5864fcda1f1958f3665a",
+      "bytes": 215892,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-08/cutouts/ico_02_room_chevron_left.png",
+        "sha256": "29561ff3d29dd86e1d65e0350972e44cd4edf0a7860e5864fcda1f1958f3665a"
+      }
+    },
+    {
+      "path": "assets/scene/adoption-icons/ico_03_breed_dropdown.png",
+      "category": "adoption_icon",
+      "sha256": "f0bb3e1788a508b36785025cee71455a409993e5793aafa8c75359eec2ad8976",
+      "bytes": 178130,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-08/cutouts/ico_03_breed_dropdown.png",
+        "sha256": "f0bb3e1788a508b36785025cee71455a409993e5793aafa8c75359eec2ad8976"
+      }
+    },
+    {
+      "path": "assets/scene/adoption-icons/ico_04a_gender_male.png",
+      "category": "adoption_icon",
+      "sha256": "3270fd1f99d89a0307be687f57ceb232580b3af6351de4f2921018bcb362584f",
+      "bytes": 262850,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-08/cutouts/ico_04a_gender_male.png",
+        "sha256": "3270fd1f99d89a0307be687f57ceb232580b3af6351de4f2921018bcb362584f"
+      }
+    },
+    {
+      "path": "assets/scene/adoption-icons/ico_04b_gender_female.png",
+      "category": "adoption_icon",
+      "sha256": "5111a987eb75b9271ae56fccf4db8f7239ce6f2a128043ce2a5bde2c5b8cacb8",
+      "bytes": 257438,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-08/cutouts/ico_04b_gender_female.png",
+        "sha256": "5111a987eb75b9271ae56fccf4db8f7239ce6f2a128043ce2a5bde2c5b8cacb8"
+      }
+    },
+    {
+      "path": "assets/scene/adoption-icons/ico_05_selected_check.png",
+      "category": "adoption_icon",
+      "sha256": "dcc79583f7bf07d460cae2bc00f21ee2811ed94db240c17802674b7b8b2345e1",
+      "bytes": 255695,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-08/cutouts/ico_05_selected_check.png",
+        "sha256": "dcc79583f7bf07d460cae2bc00f21ee2811ed94db240c17802674b7b8b2345e1"
+      }
+    },
+    {
+      "path": "assets/scene/adoption-icons/ico_06_cat_paw.png",
+      "category": "adoption_icon",
+      "sha256": "fd4c9162a8c795148937f7a3060a6337857e5b65736254b72ed0a88b08ec7a23",
+      "bytes": 255022,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-08/cutouts/ico_06_cat_paw.png",
+        "sha256": "fd4c9162a8c795148937f7a3060a6337857e5b65736254b72ed0a88b08ec7a23"
+      }
+    },
+    {
+      "path": "assets/scene/adoption-icons/ico_07_double_heart.png",
+      "category": "adoption_icon",
+      "sha256": "e485893a5fd0c4d426c81924acdbd07a6447a17409e76f68f155ee292b95eb32",
+      "bytes": 201778,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-08/cutouts/ico_07_double_heart.png",
+        "sha256": "e485893a5fd0c4d426c81924acdbd07a6447a17409e76f68f155ee292b95eb32"
+      }
+    },
+    {
+      "path": "assets/scene/adoption-icons/ico_08_sparkle_stars.png",
+      "category": "adoption_icon",
+      "sha256": "f068abc08255f0c794673693784eda118a0cbab9c9d843d9f56e826328daaa84",
+      "bytes": 147143,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-08/cutouts/ico_08_sparkle_stars.png",
+        "sha256": "f068abc08255f0c794673693784eda118a0cbab9c9d843d9f56e826328daaa84"
+      }
+    },
+    {
+      "path": "assets/scene/adoption-icons/ico_09_mystery_question.png",
+      "category": "adoption_icon",
+      "sha256": "bfde5f920c5e4515f850db52e6ea4db303cf799554cab0044464414c4cdac46e",
+      "bytes": 161981,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-08/cutouts/ico_09_mystery_question.png",
+        "sha256": "bfde5f920c5e4515f850db52e6ea4db303cf799554cab0044464414c4cdac46e"
+      }
+    },
+    {
+      "path": "assets/scene/adoption-icons/ico_10_easter_egg_crown.png",
+      "category": "adoption_icon",
+      "sha256": "75d7ac2852a88c01cc5753ff85ce62316cd95b8424fb0c5e94f08c38082a5a91",
+      "bytes": 204448,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-08/cutouts/ico_10_easter_egg_crown.png",
+        "sha256": "75d7ac2852a88c01cc5753ff85ce62316cd95b8424fb0c5e94f08c38082a5a91"
+      }
+    },
+    {
+      "path": "assets/scene/adoption-icons/ico_11_random_dice.png",
+      "category": "adoption_icon",
+      "sha256": "50c66b542650a84a5b9930318ea08cbd238036d0345ff423bb7777eb26aa436c",
+      "bytes": 245105,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-08/cutouts/ico_11_random_dice.png",
+        "sha256": "50c66b542650a84a5b9930318ea08cbd238036d0345ff423bb7777eb26aa436c"
+      }
+    },
+    {
+      "path": "assets/scene/adoption-icons/ico_12_guide_book.png",
+      "category": "adoption_icon",
+      "sha256": "1164ddd4ab8556d5c662d30b1e36628aabbed4161e6e0fceb1db36f28eb8339c",
+      "bytes": 235230,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-08/cutouts/ico_12_guide_book.png",
+        "sha256": "1164ddd4ab8556d5c662d30b1e36628aabbed4161e6e0fceb1db36f28eb8339c"
+      }
+    },
+    {
+      "path": "assets/scene/adoption-icons/vfx_02_sleep_zzz.png",
+      "category": "adoption_icon",
+      "sha256": "e192c96ea515d4a4d64c30a50bd9cb29ccecde015a9af08d2d8249155a7eb72a",
+      "bytes": 134288,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-08/cutouts/vfx_02_sleep_zzz.png",
+        "sha256": "e192c96ea515d4a4d64c30a50bd9cb29ccecde015a9af08d2d8249155a7eb72a"
+      }
+    },
+    {
+      "path": "assets/scene/backgrounds/room_bg__breeding_hub.png",
+      "category": "background",
+      "sha256": "f7634ecaed643358f6bda615bb7c334c8728283c12d0977de66d7aea51662484",
+      "bytes": 1402175,
+      "width": 768,
+      "height": 1376,
+      "bitDepth": 8,
+      "colorType": 2,
+      "hasTrns": false,
+      "hasAlpha": false,
+      "source": {
+        "path": "art-assets/batches/batch-08/room_bg__breeding_hub.png",
+        "sha256": "f7634ecaed643358f6bda615bb7c334c8728283c12d0977de66d7aea51662484"
+      }
+    },
+    {
       "path": "assets/scene/backgrounds/room_bg__cozy_night.png",
       "category": "background",
       "sha256": "714b7d76dab3954b203112fce0c6effeb57b63109171099ab0224523aa08ef16",
