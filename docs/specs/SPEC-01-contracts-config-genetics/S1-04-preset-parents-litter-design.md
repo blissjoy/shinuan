@@ -1,11 +1,12 @@
 <a id="top"></a>
 
-# SHINUAN-S1-04 技術設計文件（Design Spec）：真實貓咪毛色遺傳學、皮克敏式 2D 換色選父母與一胎 3～5 隻領養系統
+# SHINUAN-S1-04 技術設計文件（Design Spec）：真實貓咪毛色遺傳學、預設父母選配（歷史 UI：皮克敏式 2D 換色，正式 UI 已改採 ADR-006 候選貓房／產房）與一胎 3～5 隻領養系統
 
-> **導覽與追溯：** [← 回到規格入口](../README.md#entry-spec-01) ｜ [所屬規格 SPEC-01](./SPEC.md) ｜ [Phase A 規格地圖](../PHASE-A-SPEC-MAP.md#spec-01) ｜ [Master PRD v2.1.31](../../PRD/AI_虛擬桌寵專案規格與需求書%20%28Master%20PRD%29.md) ｜ [GitHub Issue #12](https://github.com/blissjoy/shinuan/issues/12)
+> **導覽與追溯：** [← 回到規格入口](../README.md#entry-spec-01) ｜ [所屬規格 SPEC-01](./SPEC.md) ｜ [Phase A 規格地圖](../PHASE-A-SPEC-MAP.md#spec-01) ｜ [Master PRD v2.1.33](../../PRD/AI_虛擬桌寵專案規格與需求書%20%28Master%20PRD%29.md) ｜ [GitHub Issue #12](https://github.com/blissjoy/shinuan/issues/12)
 
-> **狀態：APPROVED（PO 已於 2026-11-26 定案，並於 2026-11-27 `SHINUAN-DOC-08` 依外部獨立審計補齊 `config-loader` 施工責任、R1 跨日與回撥契約、`calculatePairingPreviewProbability()`、`AdoptionSlotPolicy` 持久化及 `TC-10` 2% XXY 統計容許區間；實作開工排程於 `SHINUAN-S1-03` 合併之後）**
-> 本文件對應 `Master PRD v2.1.31`（§3.1、§3.2、§8.A.1、§8.A.5、§8.D、§8.E.2 `TC-10`、§11.2），納入 `docs/specs/SPEC-01-contracts-config-genetics/S1-04-preset-parents-litter-design.md`。
+> **狀態：APPROVED（PO 已於 2026-11-26 定案，2026-11-27 `SHINUAN-DOC-08` 審計補齊，2026-12-13 Issue #224 同步 Master PRD v2.1.33 與歷史 UI 標示；實作已完成合併）**
+> 本文件對應 `Master PRD v2.1.33`（§3.1、§3.2、§8.A.1、§8.A.5、§8.D、§8.E.2 `TC-10`、§11.2），納入 `docs/specs/SPEC-01-contracts-config-genetics/S1-04-preset-parents-litter-design.md`。
+> **歷史 UI 定位說明（2026-12-13 同步）：** 下文「皮克敏式 2D 換色選父母」為**歷史 UI 方案（僅保留於 Phase A `apps/local-sandbox` 驗收工具）**，正式產品 UI 已依 [ADR-006](../../decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md) 改為「爸爸／媽媽候選貓房 → 確認配對卡 → 產房」（第一版垂直切片先採卡片版）；本文件之 9 基因座遺傳模型、資料契約、R1 規則與 `TC-10` 完整保留為現行有效規格。
 
 - **預計 Task ID：** `SHINUAN-S1-04`（GitHub Issue `#12`，排程於 `SHINUAN-S1-03` PR 合併後開工）
 - **資料驅動原則（PO 2026-11-26 定案）：** 本設計與 PRD **僅定義 Schema、通用驗證不變量與 9 個孟德爾基因座遺傳演算法（8 毛色〔1 性聯 `O/o` ＋ 7 常染色體〕＋ 1 毛長 `L/l`；`irisPigment` 另屬多基因連續虹膜模型）**；所有系統內定父母之名字、隻數、花色與基因型一律由外部設定檔 `content/genetics/preset-parents.v1.json` 驅動，**隨時可自由增刪調整而無須修改 PRD、設計文件或程式碼**。
@@ -19,10 +20,10 @@
 
 ## 1. 產品核心體驗與低成本 UI 架構決策
 
-1. **皮克敏式「2D 紙娃娃即時換色」選父母（零額外立繪成本、全資料驅動）：**
+1. **皮克敏式「2D 紙娃娃即時換色」選父母（歷史 UI 方案，僅保留於 Phase A `apps/local-sandbox` 驗收工具；零額外立繪成本、全資料驅動）：**
    - **不需為父母池繪製獨立照片／立繪**，且父母名單（名字、隻數、花色、基因型）全部由 `content/genetics/preset-parents.v1.json` 動態載入，隨時可調整。
    - 領養選父母頁直接複用全專案唯一的 **7 大圖層 2D 貓咪渲染元件＋`colorParams` 動態著色器**（與主房間、懸浮窗、Widget 共用同一套素材）：
-     - 玩家選爸爸／媽媽品種（即時切換頭、耳、眼、尾、體型 2D 圖層）→ 點選該品種＋該性別於 JSON 中配置之毛色球 → 上方 2D 父母貓即時換毛色與花紋並依基因型自動推導「🧬 隱性基因線索」。
+     - （歷史 UI 方案，僅保留於 Phase A `apps/local-sandbox` 驗收工具；正式產品 UI 已依 [ADR-006](../../decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md) 改為候選貓房／產房，第一版垂直切片先採卡片版）玩家選爸爸／媽媽品種（即時切換頭、耳、眼、尾、體型 2D 圖層）→ 點選該品種＋該性別於 JSON 中配置之毛色球 → 上方 2D 父母貓即時換毛色與花紋並依基因型自動推導「🧬 隱性基因線索」。
    - Phase A 本機驗收看板（`apps/local-sandbox`）以純程式碼內建輕量 **7 圖層 SVG 向量貓咪預覽元件** 驗證此互動手感（零外部依賴、零畫師前置成本）。
    - `portraitAssetId` 維持選填（`null` 表示由 2D 圖層即時渲染），預留給未來 Phase D/E 的**網紅貓咪 IP 聯名**或**動保中途真實待領養浪浪**掛載真實照片。
 2. **商業與公益定位紀律（PO 2026-11-26 定案）：**
@@ -234,10 +235,10 @@ export interface PigmentedFeatureColor {
 
 ---
 
-## 5. `apps/local-sandbox` Tab 1 升級藍圖（皮克敏式 2D 換色體驗）
+## 5. `apps/local-sandbox` Tab 1 升級藍圖（歷史 UI 方案：皮克敏式 2D 換色，僅保留於 Phase A 驗收工具）
 
 - 保留原「品種級 1,000 隻分布驗證」子分頁（`S1-03` 驗收工具不動）。
-- 新增「**皮克敏式選爸媽 → 一胎 3～5 隻領養**」主子分頁：
+- 新增「**皮克敏式選爸媽 → 一胎 3～5 隻領養**」主子分頁（**僅為 Phase A `apps/local-sandbox` 開發期驗收工具**；正式產品 UI 已依 [ADR-006](../../decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md) 改為候選貓房／產房，第一版垂直切片先採卡片版）：
   - 上方左右並排「爸爸 ♂」與「媽媽 ♀」即時 7 層 SVG 2D 向量貓咪預覽。
   - 下方選品種＋點該品種於 JSON 配置之毛色球，2D 貓咪即時換毛色／換花紋並顯示由基因型自動推導之隱性基因線索。
   - 點「生一胎（3～5 隻）」→ 展開 3～5 張同胎小貓 2D 預覽卡（顯示性別 ♂/♀、外觀特徵、真實毛色＋遺傳小知識標籤、神秘怪癖提示「✨ 似乎藏著隱藏小怪癖」、中彩蛋時高亮祝賀橫幅！）。

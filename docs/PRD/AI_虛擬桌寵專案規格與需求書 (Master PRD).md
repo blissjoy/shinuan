@@ -1,13 +1,20 @@
-# 拾暖伴伴 (shinuan) AI 虛擬桌寵專案規格與需求書 (Master PRD v2.1.32)
+# 拾暖伴伴 (shinuan) AI 虛擬桌寵專案規格與需求書 (Master PRD v2.1.33)
 
-**【版本資訊】** Master PRD v2.1.32（2026-12-11 規格同步定版，承接 v2.1.31）
-**【本次修訂重點（v2.1.31 → v2.1.32，PO 2026-12-11 同步 `ADR-006` 與 `SHINUAN-STRATEGY-01` 裁決）】**
+**【版本資訊】** Master PRD v2.1.33（2026-12-13 規格同步定版，承接 v2.1.32）
+**【本次修訂重點（v2.1.32 → v2.1.33，PO 2026-12-13 同步 `ADR-007` 與 Issue #212／#224 稽核收尾）】**
+
+1. **同步執行期 Game Core（`CORE-SIM`）、全 42 隻預設父母開放與顯示色（§8.A.5、§11.2，對齊 `ADR-007` 與 `CATROOM-01` D1-Q1／D2-Q3）：** 解除第一版垂直切片僅開放一對加菲的限制，全數 42 隻預設父母（18 公 × 24 母＝432 組配對）改由執行期 Game Core（`CORE-SIM`）產生一胎；預設父母顯示色取自 `resolveCoatPhenotype(coatGenotype)` 主／副色，`lightnessDelta = saturationDelta = 0`（不套用 ±8% 微調）。
+2. **同步 R1 每日 3 胎跨重啟本機持久化與 Android 單調時鐘防調快保護（§8.A.5、§8.D，對齊 `ADR-007` 與 `ADOPT-LIVE-01` D1～D4）：** 垂直切片本機持久化保存當日胎數與未領養胎（`activePendingLitter`），App 重啟不重算（Android `AsyncStorage`／Web `localStorage`）；Android 以單調時鐘偵測同一次開機 `drift > 3,600,000` ms（1 小時）並回傳 `CLOCK_FORWARD_JUMP`；開發測試模式與已知限制 L-1～L-4 詳見 `ADR-007`。
+3. **釐清 §11.2 歷史 UI 定位：** 明註 `apps/local-sandbox` 之「皮克敏式 2D 換色選父母」僅為 Phase A 開發期可視化驗收工具，正式產品 UI 已依 `ADR-006` 改為候選貓房／產房（第一版垂直切片先採卡片版）。
+4. **【核心規則零更動聲明】** 本次修訂**完全未更動**任何遊戲數值、公式、基因機率、健康 40 / 10 保護地板、Recovery 速率、7 級商品定價與效果區間、每日積分上限、存檔 Schema（`schema_version = 2` 維持向後相容）或 `TC-01`～`TC-10`、`TC-MH-01`～`TC-MH-12` 預期驗收值。
+
+**【前次修訂摘要（v2.1.31 → v2.1.32，PO 2026-12-11 同步 `ADR-006` 與 `SHINUAN-STRATEGY-01` 裁決）】**
 
 1. **同步平台定位與 Phase B 交付／結案條件（§5.2、§7、§11.2，對齊已生效之 `ADR-006` S1／S2）：** 明載不另設 Windows 產品線（Windows 瀏覽器預覽僅用於驗證可帶至 Android 之垂直切片成果）；Phase B 採「先完成『選父母 → 生小貓』垂直切片與 Android 驗證，再推進 Android Kotlin 懸浮窗」順序；iOS（`WidgetKit`）排在最後執行（暫緩而非取消），**不阻擋 Phase B 結案**。
 2. **同步選父母與挑小貓目標 UI 動線（§0、§3.1、§8.A.5、§8.D，對齊 `ADR-006` U-2／U-3／U-4／U-6）：** 取代原「皮克敏式選色球」，將正式目標流程更新為「爸爸／媽媽候選貓房 → 確認配對卡 → 產房（爸媽與一胎 3～5 隻小貓同房互動，點小貓開啟資訊卡領養）」；第一版垂直切片先採卡片版，候選貓房與產房於第一版驗收後接續實作；維持複用 7 層 2D 貓咪渲染器＋`colorParams` 動態著色原則。
 3. **【核心規則零更動聲明】** 本次修訂**完全未更動**任何遊戲數值、公式、基因機率、健康 40 / 10 保護地板、Recovery 速率、7 級商品定價與效果區間、每日積分上限、存檔 Schema（`schema_version = 2` 維持向後相容）或 `TC-01`～`TC-10`、`TC-MH-01`～`TC-MH-12` 預期驗收值。
 
-**【前次修訂摘要（v2.1.30 → v2.1.31，PO 2026-11-27 針對外部獨立審計決議）】**
+**【歷史修訂摘要（v2.1.30 → v2.1.31，PO 2026-11-27 針對外部獨立審計決議）】**
 
 1. **同步 §7 Phase B 動畫引擎選型順序（對齊已核准之 `ADR-001`）：** PO 已於 Phase A 末期透過 `ADR-001` 正式提前選定 **Rive** 作為跨平台 2D 動畫引擎，§7 Phase B 調整為「以 Rive 實作單隻測試貓與 6 支 P0-B 動畫，並驗證三端消費同一份 `PetViewModel` 之一致性」。
 2. **統一基因座數量口徑（§0、§3.1、§8.A.5、§11.2）：** 統一明定為 **8 個毛色基因座（1 性聯 `O/o` ＋ 7 常染色體 `B/b`、`D/d`、`A/a`、`C/cs`、`S/s`、`W/w`、`I/i`）＋ 1 個毛長基因座（`L/l`, `FGF5`）＝ 共 9 個孟德爾基因座**；`irisPigment: 0 | 1 | 2` 另屬多基因連續虹膜色素模型。
@@ -462,7 +469,7 @@
      - `parentId` 全表唯一且非空；`breedId` 為合法 6 品種之一；6 品種各自至少包含 1 隻公貓（`male`）與 1 隻母貓（`female`）。
      - 內定公貓（`gender === "male"`）禁止配置 `coatPattern === "calico"` 或 `"tortoiseshell"`（對齊真實貓咪 X 染色體遺傳）。
      - 每隻父母之 7 層外觀不含 4 項稀有突變，且不得違反 §8.A.3 相容規則 1～3。
-   - **呈現與來源契約：** 系統父母預設 `portraitAssetId: null`，由平台端複用 7 層 2D 貓咪渲染器＋`colorParams` 即時換色繪製（目標採「爸爸／媽媽候選貓房」先選品種進房挑選並支援多間房左右切換，第一版垂直切片先採卡片版，取代原皮克敏式選色球，維持零額外寫真立繪美術成本；詳見 [ADR-006](../decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md) U-2／U-6）；每筆資料預留 `sourceType: "system" | "influencer_ip" | "rescue_shelter"` 與選填 `sourceMeta`（Phase A 全為 `"system"`，暫緩商業繁殖貓舍合作，保留未來網紅貓 IP 與動保中途待領養真貓免費公益合作介面）。
+   - **呈現與來源契約：** 系統父母預設 `portraitAssetId: null`，由平台端複用 7 層 2D 貓咪渲染器＋`colorParams` 即時換色繪製（預設父母顯示色取自 `resolveCoatPhenotype(coatGenotype)` 之主／副色，且 `lightnessDelta = saturationDelta = 0`〔不套用 ±8% 微調，`CATROOM-01` D1-Q1〕；目標採「爸爸／媽媽候選貓房」先選品種進房挑選並支援多間房左右切換，第一版垂直切片先採卡片版，取代原皮克敏式選色球，維持零額外寫真立繪美術成本；第一版垂直切片已解除僅開放一對加菲限制，全數 42 隻預設父母〔18 公 × 24 母＝432 組配對〕改由執行期 Game Core `CORE-SIM` 產生一胎；詳見 [ADR-006](../decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md) U-2／U-6 與 [ADR-007](../decisions/ADR-007-adoption-live-source-and-r1-persistence.md)）；每筆資料預留 `sourceType: "system" | "influencer_ip" | "rescue_shelter"` 與選填 `sourceMeta`（Phase A 全為 `"system"`，暫緩商業繁殖貓舍合作，保留未來網紅貓 IP 與動保中途待領養真貓免費公益合作介面）。
 2. **一胎 3～5 隻數量分布與獨立 Seed 派生：**
    - 輸入已驗證之爸爸（`male`）、媽媽（`female`）與 `litterSeed`：以 `litterRng` 抽 1 次決定每胎隻數 — **3 隻 `30%`（`< 0.30`）、4 隻 `40%`（`< 0.70`）、5 隻 `30%`（`>= 0.70`）**。
    - 同胎第 `i` 隻小貓固定派生獨立種子 `kittenSeed = "${litterSeed}#kitten-${i}"`，各自獨立初始化 `mulberry32-v1` PRNG 執行遺傳生成，並永久寫入 `fatherPetId = fatherParent.parentId`、`motherPetId = motherParent.parentId`。
@@ -491,7 +498,7 @@
 4. **領養預覽怪癖遮罩契約：**
    - 領養預覽物件（`AdoptionKittenPreview`）僅提供 `hasHiddenQuirks: boolean`（`quirks.length > 0`），嚴禁向預覽 UI 曝露 `quirks` 陣列內容與數量。
 5. **R1 每日免費繁育上限與帳號總免費擁有上限：**
-   - **R1 防短時間盲抽：** 每個本地日曆日最多免費繁育 **`3` 胎**（記錄於 `DailyLimits.littersGeneratedToday` 與 `lastLitterGeneratedAt`，受既有本地日期與防時鐘回撥保護）。當玩家放棄本胎換下一胎前，須明確提示 **「此胎貓咪將由其他玩家領養」** 以喚醒珍視感；用完第 3 胎時鎖定換下一胎，但保留當日最後一胎（3～5 隻）供玩家直接領養，不卡死新手。
+   - **R1 防短時間盲抽：** 每個本地日曆日最多免費繁育 **`3` 胎**（記錄於 `DailyLimits.littersGeneratedToday` 與 `lastLitterGeneratedAt`，受既有本地日期與防時鐘回撥保護；垂直切片並依 [ADR-007](../decisions/ADR-007-adoption-live-source-and-r1-persistence.md) 實作跨重啟本機持久化〔保存當日胎數與未領養胎 `activePendingLitter`，App 重啟不重算；Android 採 `AsyncStorage`、Web 採 `localStorage`〕與 Android 單調時鐘防調快保護〔同一次開機 `drift > 3,600,000` ms 即 1 小時回傳 `CLOCK_FORWARD_JUMP`；開發測試模式與已知限制 L-1～L-4 詳見 `ADR-007`〕）。當玩家放棄本胎換下一胎前，須明確提示 **「此胎貓咪將由其他玩家領養」** 以喚醒珍視感；用完第 3 胎時鎖定換下一胎，但保留當日最後一胎（3～5 隻）供玩家直接領養，不卡死新手。
    - **帳號總免費擁有上限（`AdoptionSlotPolicy`）：** 改以玩家帳號**總擁有貓咪數**控管（`totalAllowedPets = maxFreeOwnedPets + purchasedExtraPetSlots`；MVP 預設 `maxFreeOwnedPets = 1`、`purchasedExtraPetSlots = 0`，架構支援設為 `n` 並於未來階段提供付費解鎖額外領養名額）；確認領養且本胎仍有未選中小貓時，提示 **「若此次放棄多領養，其餘兄弟姊妹將被其他玩家領養」**。
 
 ---
@@ -655,7 +662,7 @@ MVP 階段不設自動營養換算公式，所有上架商品（含一般商品�
 ## 8.D UI/UX 介面與操作動線 (UI/UX Flow)
 
 1. **開局領養流程（MVP 預設帳號總免費擁有 1 隻，架構預留多養槽位）：**
-   - 父母挑選目標採「爸爸／媽媽候選貓房」（先選品種進入該品種貓房，父母清單中的貓各自在房內互動，點選貓咪或底部頭像挑選，一間房放不下時分成多間房左右切換）➔ 「確認配對」卡片頁 ➔ 誕生一胎 **3～5 隻**同胎小貓進入「產房」（爸媽與同胎小貓在房內互動，點小貓後顯示資訊卡與「領養這隻」；第一版垂直切片先採卡片版，候選貓房與產房於第一版驗收後接續實作，見 [ADR-006](../decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md) U-2／U-4／U-6；仍依 R1 每日免費上限 3 胎，放棄本胎重抽前提示「此胎貓咪將由其他玩家領養」，用完 3 胎保留最後一胎可領養）➔ 檢視同胎各貓外觀、性別、遺傳小知識、隱藏小怪癖提示（僅示有／無，不示數量與名稱）與罕見公三花彩蛋祝賀 ➔ 挑選有眼緣之小貓領養命名（1～12 字元；確認前提示其餘未領養兄弟姊妹將被其他玩家領養，確定領養後鎖定外觀、`seed` 與 `fatherPetId`/`motherPetId`）➔ 平台權限引導（Android 引導懸浮窗授權；iOS 桌面 Widget 教學待未來 iOS 階段一併實作，依 `ADR-006` S2 排最後）。
+   - 父母挑選目標採「爸爸／媽媽候選貓房」（先選品種進入該品種貓房，父母清單中的貓各自在房內互動，點選貓咪或底部頭像挑選，一間房放不下時分成多間房左右切換）➔ 「確認配對」卡片頁 ➔ 誕生一胎 **3～5 隻**同胎小貓進入「產房」（爸媽與同胎小貓在房內互動，點小貓後顯示資訊卡與「領養這隻」；第一版垂直切片先採卡片版，候選貓房與產房於第一版驗收後接續實作，見 [ADR-006](../decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md) U-2／U-4／U-6；仍依 R1 每日免費上限 3 胎，垂直切片並具跨重啟本機持久化與 Android 單調時鐘防調快保護，詳見 [ADR-007](../decisions/ADR-007-adoption-live-source-and-r1-persistence.md)；放棄本胎重抽前提示「此胎貓咪將由其他玩家領養」，用完 3 胎保留最後一胎可領養）➔ 檢視同胎各貓外觀、性別、遺傳小知識、隱藏小怪癖提示（僅示有／無，不示數量與名稱）與罕見公三花彩蛋祝賀 ➔ 挑選有眼緣之小貓領養命名（1～12 字元；確認前提示其餘未領養兄弟姊妹將被其他玩家領養，確定領養後鎖定外觀、`seed` 與 `fatherPetId`/`motherPetId`）➔ 平台權限引導（Android 引導懸浮窗授權；iOS 桌面 Widget 教學待未來 iOS 階段一併實作，依 `ADR-006` S2 排最後）。
 2. **主房間與控制選項 (`HomeScreen`)：**
    - 頂部顯示四大狀態條與積分；底部為「背包餵食」、「商店」、「圖鑑」與「設定」。
    - **照顧保護與顯示設定：** 支援「暫時隱藏懸浮窗至通知列」、「貓咪顯示尺寸調整（小／中／大）」以及「照護暫停保護模式 (Care Pause)」。
@@ -671,7 +678,7 @@ MVP 階段不設自動營養換算公式，所有上架商品（含一般商品�
 1. **時間戳單一權威來源：** `PetState.lastSimulatedAt` 為遊戲模擬時間的唯一權威來源；資料庫外層之 `created_at` 與 `updated_at` 僅供維運追蹤，寫入時由 Adapter 注入之 `Clock` 同步填入，不得與 `PetState.lastSimulatedAt` 產生雙頭馬車。
 2. **Phase A (Windows 本機)：** 採用防損 JSON 寫檔流程（先寫入 `save.tmp` ➔ 驗證 JSON 結構 ➔ 備份舊檔為 `save.bak` ➔ 原子替換為 `save.json`）。
 3. **Phase C (手機端 SQLite)：**
-   - `game_saves` 表包含：`id`、`schema_version`（目前為 `2`；此 Schema 版本於 Master PRD v2.1.4 引入，v2.1.5 ～ v2.1.32 維持向後相容，v2.1.30 新增欄位皆為可選或具預設值）、`game_core_version`、`pet_state_json`（完整序列化保存整個 `PetState`，明確包含 `microchipId`、`genetics`、`appearance`、`basePersonality`、`quirks`、`discoveredQuirks`、`memories`、`needs`、`health`、`recoveryState`、`recoveryBoostAccumulatedHours`、`lowMoodDuration`、`isCarePaused`、`coins`、`inventory`、`lastSimulatedAt`）、`daily_limits_json`、`created_at`、`updated_at`。
+   - `game_saves` 表包含：`id`、`schema_version`（目前為 `2`；此 Schema 版本於 Master PRD v2.1.4 引入，v2.1.5 ～ v2.1.33 維持向後相容，v2.1.30 新增欄位皆為可選或具預設值）、`game_core_version`、`pet_state_json`（完整序列化保存整個 `PetState`，明確包含 `microchipId`、`genetics`、`appearance`、`basePersonality`、`quirks`、`discoveredQuirks`、`memories`、`needs`、`health`、`recoveryState`、`recoveryBoostAccumulatedHours`、`lowMoodDuration`、`isCarePaused`、`coins`、`inventory`、`lastSimulatedAt`）、`daily_limits_json`、`created_at`、`updated_at`。
    - `game_events` 表僅作為行為追蹤與除錯日誌（非主存檔來源），定期清理超過 30 天之舊紀錄。
 4. **存檔升級遷移規則 (Migration)：** 每次 App 升級偵測到 `schema_version` 落後時，先自動備份原始存檔再執行漸進式遷移腳本（`v1 -> v2`），當載入 `schema_version = 1` 的舊存檔時，自動補齊 `microchipId: null`、`genetics.fatherPetId: null`、`genetics.motherPetId: null`、`recoveryBoostAccumulatedHours: 0`、`lowMoodDuration: { below40Hours: 0, below20Hours: 0 }` 與 `isCarePaused: false` 等預設值，**嚴禁因版本更新而重置或重新生成既有貓咪的外觀與個性**；若遷移失敗則安全回退至備份檔。
 
@@ -812,7 +819,7 @@ RD 完成 Phase A 時必須通過以下 10 項核心測試與照護負擔驗證�
 ## 11.2 Sprint 執行順序
 
 1. **Sprint 0（Phase A 前置 — 治理銜接與 Monorepo 底座）：** 導入拾戰公司制度（Branch/PR、R2/R3 授權、worktree QA、3 行回報）、補 `.gitignore`、安裝本機 `pre-push` hook、建立 pnpm Monorepo + TypeScript strict + Vitest + 自動純淨度檢核腳本與空白可視化看板骨架。
-2. **Sprint 1（Phase A - 契約、設定與基因引擎）：** 建立 `packages/contracts`、`packages/config-loader`（Local 模式＋三區塊商品 Schema＋資料驅動內定父母池驗證）、`content/` 靜態設定檔、`PetState` 模型與 `GeneticsEngine`（涵蓋純品種遺傳 `TC-01`/`TC-02` 及個體父母 9 基因座真實毛色與毛長遺傳、一胎 3～5 隻、E1 彩蛋與 R1 防盲抽 `TC-10`），並於 `apps/local-sandbox` 提供「皮克敏式 2D 換色選父母領養一胎 3～5 隻 ＋ 1,000 隻機率分布」可視化驗收。
+2. **Sprint 1（Phase A - 契約、設定與基因引擎）：** 建立 `packages/contracts`、`packages/config-loader`（Local 模式＋三區塊商品 Schema＋資料驅動內定父母池驗證）、`content/` 靜態設定檔、`PetState` 模型與 `GeneticsEngine`（涵蓋純品種遺傳 `TC-01`/`TC-02` 及個體父母 9 基因座真實毛色與毛長遺傳、一胎 3～5 隻、E1 彩蛋與 R1 防盲抽 `TC-10`），並於 `apps/local-sandbox` 提供「皮克敏式 2D 換色選父母領養一胎 3～5 隻 ＋ 1,000 隻機率分布」可視化驗收（此皮克敏式 2D 換色 UI 僅為 Phase A 開發期可視化驗收工具；正式產品 UI 已依 [ADR-006](../decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md) 改為候選貓房／產房，第一版垂直切片先採卡片版）。
 3. **Sprint 2（Phase A - 時間、健康救援與經濟存檔）：** 實作 `TimeEngine`（0.25 小時區段步進、精確交點切割、時區注入與時間倒退保護）、健康救援狀態機、`MoodHealthPenalty`、`EconomyEngine`、背包系統與防損 JSON 存檔（通過 `TC-03`、`TC-04`、`TC-07`、`TC-MH-01 ~ TC-MH-12`），並於 `apps/local-sandbox` 提供「時間快轉＋Care Pause＋模擬商店與存檔」可視化驗收。
 4. **Sprint 3（Phase A - 行為決策、CLI 與長時模擬驗收）：** 實作 `BehaviorEngine` 三層決策與同級仲裁、`apps/local-cli` 互動操作介面、365 天長時模擬與每日照護負擔驗證（通過 `TC-05`、`TC-06`、`TC-08`、`TC-09`），並於 `apps/local-sandbox` 提供「連戳互動冷卻＋60/365 天趨勢曲線」驗收。
-5. **Sprint 4（Phase B - 渲染與垂直切片／Android 懸浮窗 PoC）：** 依 [ADR-006](../decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md) 先完成「選父母 → 生小貓」垂直切片與 Android 實機驗證，再推進單隻測試貓與 Android Kotlin 懸浮窗消費同一份 `PetViewModel` 之一致性；不另設 Windows 產品線，iOS SwiftUI Widget 排在最後執行（不阻擋 Phase B 結案）。
+5. **Sprint 4（Phase B - 渲染與垂直切片／Android 懸浮窗 PoC）：** 依 [ADR-006](../decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md) 與 [ADR-007](../decisions/ADR-007-adoption-live-source-and-r1-persistence.md) 先完成「選父母 → 生小貓」垂直切片與 Android 實機驗證（含執行期 `CORE-SIM`、42 隻預設父母開放與垂直切片 R1 本機持久化），再推進單隻測試貓與 Android Kotlin 懸浮窗消費同一份 `PetViewModel` 之一致性；不另設 Windows 產品線，iOS SwiftUI Widget 排在最後執行（不阻擋 Phase B 結案）。
