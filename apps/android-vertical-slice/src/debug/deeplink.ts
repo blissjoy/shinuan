@@ -24,6 +24,11 @@ export const DEEPLINK_COMMANDS = [
   // #190：原生 PNG 編解碼真機比對（指令名 ≤ 24 字元；分批 from／count）
   'codec-verify-decode',
   'codec-verify-encode',
+  // #212 PR-3：R1 育種紀錄（指令名 ≤ 24 字元）。r1-test-mode／r1-clear 只在測試工具旗標為真的建置可用。
+  'r1-status',
+  'r1-test-mode',
+  'r1-clear',
+  'litter-digest',
 ] as const;
 export type DeepLinkCommand = (typeof DEEPLINK_COMMANDS)[number];
 

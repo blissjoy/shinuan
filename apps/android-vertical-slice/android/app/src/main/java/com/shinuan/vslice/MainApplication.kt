@@ -18,6 +18,8 @@ class MainApplication : Application(), ReactApplication {
           add(SlotFilesPackage())
           // #190 ADR-005：載入 Nitro ShinuanPngCodec 原生函式庫
           add(com.margelo.nitro.shinuan.pngcodec.ShinuanPngCodecPackage())
+          // #212 R1 時鐘樣本（wallMs／elapsedMs／bootId）與測試工具旗標，見 ClockModule.kt
+          add(ShinuanClockPackage())
         },
     )
   }

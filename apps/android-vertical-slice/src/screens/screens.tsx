@@ -12,11 +12,12 @@ import { CARDS_SHOWN } from '../perf/card-shown-tracker';
 import { useCardUri, useStageSlots } from './hooks';
 import { Button, COLORS, Chip, ErrorBox, styles as ui } from './ui';
 
-export function EntryScreen({ onStart }: { onStart: () => void }): React.JSX.Element {
+export function EntryScreen({ onStart, extra }: { onStart: () => void; extra?: React.ReactNode }): React.JSX.Element {
   return (
     <View style={ui.card}>
       <Text style={ui.heading}>歡迎來到拾暖伴伴</Text>
       <Text style={ui.body}>挑選爸爸媽媽，迎接一窩小貓，領養一隻帶回家。</Text>
+      {extra}
       <Button label="開始育種" onPress={onStart} testID="btn-start" style={{ marginTop: 12 }} />
     </View>
   );
@@ -46,10 +47,13 @@ export function SelectParentsScreen(props: {
   onPickFather: (id: string) => void;
   onPickMother: (id: string) => void;
   onNext: () => void;
+  /** R1：剩餘胎數、繼續上次那一胎等（由 App 提供）。 */
+  extra?: React.ReactNode;
 }): React.JSX.Element {
   const list = buildParentList(props.pairs);
   return (
     <View>
+      {props.extra}
       <Text style={ui.heading}>選爸爸</Text>
       {list.fathers.map((c) => (
         <ParentCard key={c.parentId} card={c} selected={props.fatherId === c.parentId} onPick={props.onPickFather} />
@@ -63,7 +67,13 @@ export function SelectParentsScreen(props: {
   );
 }
 
-export function ConfirmPairingScreen(props: { preview: PairingPreviewView; onBirth: () => void }): React.JSX.Element {
+export function ConfirmPairingScreen(props: {
+  preview: PairingPreviewView;
+  onBirth: () => void;
+  /** R1：有待領養的同配對一胎時顯示「繼續上次那一胎」。 */
+  birthLabel?: string;
+  extra?: React.ReactNode;
+}): React.JSX.Element {
   const segs = probabilitySegments(props.preview);
   const bg = { likeFather: COLORS.card, likeMother: COLORS.butter, surprise: COLORS.pink } as const;
   return (
@@ -87,7 +97,8 @@ export function ConfirmPairingScreen(props: { preview: PairingPreviewView; onBir
           </Text>
         ))}
       </View>
-      <Button label="生一胎" testID="btn-birth" onPress={props.onBirth} />
+      {props.extra}
+      <Button label={props.birthLabel ?? '生一胎'} testID="btn-birth" onPress={props.onBirth} />
     </View>
   );
 }
@@ -126,15 +137,28 @@ function KittenCard({ view, onOpen }: { view: KittenView; onOpen: (id: string) =
   );
 }
 
-export function LitterScreen({ litter, onOpen }: { litter: LitterView; onOpen: (id: string) => void }): React.JSX.Element {
+export function LitterScreen({
+  litter,
+  onOpen,
+  extra,
+  onRedraw,
+}: {
+  litter: LitterView;
+  onOpen: (id: string) => void;
+  extra?: React.ReactNode;
+  /** R1：重抽此胎（需確認放棄）；未啟用 R1 時不提供。 */
+  onRedraw?: () => void;
+}): React.JSX.Element {
   return (
     <View>
+      {extra}
       <Text style={ui.secondary}>
         litterSeed：{litter.litterSeed}　共 {litter.kittens.length} 隻
       </Text>
       {litter.kittens.map((k) => (
         <KittenCard key={k.kitten.kittenId} view={k} onOpen={onOpen} />
       ))}
+      {onRedraw ? <Button label="重抽這一胎" variant="secondary" testID="btn-redraw" onPress={onRedraw} /> : null}
     </View>
   );
 }
@@ -203,13 +227,22 @@ export function ViewKittenScreen(props: {
   );
 }
 
-export function NamingScreen(props: { kitten: KittenView; name: string; error: string | null; onName: (v: string) => void; onConfirm: () => void }): React.JSX.Element {
+export function NamingScreen(props: {
+  kitten: KittenView;
+  name: string;
+  error: string | null;
+  onName: (v: string) => void;
+  onConfirm: () => void;
+  /** R1：兄弟姊妹提示（S1-04:229）。 */
+  extra?: React.ReactNode;
+}): React.JSX.Element {
   const card = buildKittenCard(props.kitten);
   return (
     <View style={ui.card}>
       <Text style={ui.body}>
         {card.title}　{card.genderLabel}
       </Text>
+      {props.extra}
       <Text style={ui.secondary}>名字需為 {PET_NAME_MAX_LENGTH_HINT}</Text>
       <TextInput testID="input-name" value={props.name} onChangeText={props.onName} placeholder="輸入名字" style={s.input} />
       {props.error ? <ErrorBox message={props.error} testID="naming-error" /> : null}

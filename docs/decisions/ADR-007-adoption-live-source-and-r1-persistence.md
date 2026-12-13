@@ -1,6 +1,6 @@
 # ADR-007：領養資料來源改為執行期 Game Core，與 R1 本機持久化
 
-- **狀態：** `PROPOSED（待本文件 PR 經 PO R3-A 合併）`
+- **狀態：** `ACCEPTED（文件 PR #223 已合併；實作 PR-1、PR-2 已合併，PR-3 為本 PR）`
 - **決策日期：** 2026-12-12（PO 裁定）
 - **任務：** `SHINUAN-ADOPT-LIVE-01`（Issue #212）
 - **關聯規格：** [ADR-006](./ADR-006-phase-b-vertical-slice-delivery-strategy.md)；`docs/specs/SPEC-01-contracts-config-genetics/S1-04-preset-parents-litter-design.md` §3、§4、§6；[ADR-003](./ADR-003-save-storage-json-to-sqlite.md)；Master PRD v2.1.32
@@ -79,8 +79,9 @@ PO 在 CATROOM-01 裁定現在就納入全部預設父母（目前 42 隻，含�
 ### 2.7 實作狀態（截至 2026-12-13，照實記錄）
 
 - **PR-1（#216，執行期資料來源）：** 已合併（`8bada23`，ADOPT-LIVE-01 D9）。
-- **PR-2（#222，R1 每日 3 胎／手機存檔／調快偵測／測試工具）：** 審查通過、待合併；合併順序採 A：本文件 PR 先於 PR #222 合併（D13）。
-- **PR-3（App 接線、async-storage、`ShinuanClockModule`）：** 尚未開工。
+- **文件 PR（#223，本 ADR 與 SPEC-MAP 補註）：** 已合併（`94146cc`，D15）。
+- **PR-2（#222，R1 每日 3 胎／手機存檔／調快偵測／測試工具）：** 已合併（`cc9a7fc`，D16）。
+- **PR-3（App 接線、async-storage、`ShinuanClockModule`）：** 本 PR（#212 PR-3）；尚待審查、獨立 QA 與 PO 合併。
 - 依賴 `@react-native-async-storage/async-storage` 已獲授權安裝（D2 ②）；版本與 RN 0.88.1 的相容性 UNVERIFIED，開發時建置驗證，需改 Gradle 設定即停工（D4）。
 
 ## 3. 捨棄的方案與理由（僅列已記錄者）

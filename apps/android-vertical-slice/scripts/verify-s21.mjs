@@ -232,6 +232,27 @@ async function cmd(name, params = {}, timeoutMs = 20_000) {
   throw new Fail(`指令 ${name} 在 ${timeoutMs}ms 內沒有 DEEPLINK_RESULT`);
 }
 
+// ---------- #212 R1 測試模式（每輪會產生多胎，須先開啟測試模式，結束時還原並讀回） ----------
+/** 讀取 r1-status.testMode；回傳 true／false，失敗回 null。 */
+async function readTestMode() {
+  const r = await cmd('r1-status');
+  return r.ok === true && typeof r.data?.testMode === 'boolean' ? r.data.testMode : null;
+}
+/** 開跑前：記錄原值、設為 on、讀回；回傳 { original, set, readBack }。 */
+async function enableTestMode() {
+  const original = await readTestMode();
+  const set = await cmd('r1-test-mode', { value: 'on' });
+  const readBack = await readTestMode();
+  return { original, set: set.ok === true ? 'on' : `FAILED:${set.error ?? 'unknown'}`, readBack };
+}
+/** 結束時：還原為原值並讀回；原值為 null（讀不到）時不還原。 */
+async function restoreTestMode(rec) {
+  if (rec === null || rec.original === null) return { restoreTo: null, readBack: null, ok: false };
+  const r = await cmd('r1-test-mode', { value: rec.original ? 'on' : 'off' });
+  const readBack = await readTestMode();
+  return { restoreTo: rec.original, readBack, ok: r.ok === true && readBack === rec.original };
+}
+
 // ---------- 單輪驗收 ----------
 async function runOnce(n, outDir, env) {
   if (existsSync(outDir)) throw new Prereq(`輸出目錄已存在（PIT-011，每輪須唯一新目錄）：${outDir}`);
@@ -252,6 +273,7 @@ async function runOnce(n, outDir, env) {
     if (size.h <= size.w) throw new Fail(`截圖方向非直向（${size.w}x${size.h}，PIT-004）`);
     return size;
   };
+  let testModeRec = null;
   let recorder = null;
   // 輸出檔名含時間戳，使其可作為「本次錄影」的唯一識別（PIT-010：以 cmdline 確認 PID 歸屬）
   const remoteVideo = `/sdcard/vslice-run${n}-${Date.now()}.mp4`;
@@ -289,6 +311,11 @@ async function runOnce(n, outDir, env) {
     syncConsumed();
     step('App 就緒（read 可回應）', ready !== null, ready ?? '120s 內 read 無回應');
     result.metrics.appReadyMs = Date.now() - tStart;
+
+    // #212：每輪 reset→pair→litter→adopt 會超過每日 3 胎，先開啟測試模式（記錄原值、設定值、讀回值）
+    testModeRec = await enableTestMode();
+    result.testMode = { ...testModeRec };
+    step('開啟測試模式（r1-test-mode on，讀回為 true）', testModeRec.readBack === true, testModeRec);
 
     // 流程：reset → 配對預覽 → 領養
     const reset1 = await cmd('reset');
@@ -425,6 +452,15 @@ async function runOnce(n, outDir, env) {
       }
     }
   } finally {
+    // #212：還原測試模式原值並讀回（失敗只記錄於 result.json，不改變本輪其他判定，但會標示）
+    try {
+      const restored = await restoreTestMode(testModeRec);
+      result.testMode = { ...(testModeRec ?? {}), restored };
+      if (testModeRec !== null && !restored.ok) result.failure = result.failure ?? '測試模式未能還原為原值（見 result.json testMode.restored）';
+      if (testModeRec !== null && !restored.ok) result.status = 'FAIL';
+    } catch (e) {
+      result.testMode = { ...(testModeRec ?? {}), restored: { ok: false, error: String(e.message ?? e) } };
+    }
     // 結束錄影並抽影格（PIT-005／PIT-011）
     result.screenshots = shots;
     result.recording = await finishRecording(recorder, remoteVideo, outDir, env.ffmpeg);

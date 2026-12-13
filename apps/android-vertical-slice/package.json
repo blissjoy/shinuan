@@ -10,6 +10,7 @@
     "nitrogen": "nitrogen"
   },
   "dependencies": {
+    "@react-native-async-storage/async-storage": "2.2.0",
     "@rive-app/react-native": "0.5.18",
     "@shinuan/adoption-flow": "workspace:*",
     "@shinuan/config-loader": "workspace:*",

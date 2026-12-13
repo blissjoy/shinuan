@@ -10,6 +10,7 @@
   - [PHASE-B-2D-ART-PIPELINE-SPEC.md](PHASE-B-2D-ART-PIPELINE-SPEC.md)（2D 粉彩 12 零件拆圖 ＋ 3 層動態著色 ＋ 渲染雙鐵律）
   - [PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md](PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md)（手機 9:19.5 UI/UX ＋ Android 桌面 App 方塊跳台系統）
   - [ADR-001 動畫引擎 Rive](../decisions/ADR-001-animation-engine-rive.md) ｜ [ADR-002 雙平台原生橋接](../decisions/ADR-002-mobile-native-bridge-architecture.md) ｜ [ADR-006 Phase B 垂直切片交付策略](../decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md)
+  - [ADR-007 領養資料來源改為執行期 Game Core，與 R1 本機持久化](../decisions/ADR-007-adoption-live-source-and-r1-persistence.md)
 - **前置門檻：** 原則上待 **Phase A（`SHINUAN-S0-01` ～ `SHINUAN-S4-03`）封版**、且 `PetViewModel` 與 `packages/game-core` 通過 `TC-01`～`TC-10`／`TC-MH-01`～`TC-MH-12` 後正式開工；惟 **B1 美術產圖與 3 層著色離線試跑** 不依賴手機原生環境，可先行推進。
 - **追蹤原則：** 全 Phase B 共 **4 大工項 × 6 張精簡施工小單（`SHINUAN-B1-01` ～ `SHINUAN-B4-01`）**，比照 Phase A 落實拾戰 `P-08 v0.3`、`GOV-003 v0.1`、`MOS v0.3`（1 單 = 1 Issue + 1 Branch + 1 PR + 獨立 Code Review → 獨立 QA + PO R3-A 合併）。
 
@@ -148,6 +149,7 @@ SHINUAN-B1-01（12 零件＋5 遮罩透明資產與後製腳本）
 1. **Game Core 單一真相與零汙染：** `packages/game-core` 與 `packages/contracts` 維持純 TypeScript、零平台依賴；Phase B 渲染層本地物理過渡片段（`run_chase`、`jump_prep`、`jump_air`、`land_squash`、`turn_25d_parallax`）**嚴禁寫入或擴充 `AnimationId` 正式枚舉**。
 2. **嚴禁超前實作 Phase C／D 功能：**
    - **禁止於 Phase B 實作（屬 Phase C）：** 正式 P1 動畫（`drag`、`drop`、`landing`）與 Phase C 動作（`cat_loaf`、`play`）、正式 `GameEngine.dispatch(TriggerLanding)` 指令接線與數值／存檔寫入、正式接通 `generateLitter()` 領養寫入與 R1 每日 3 胎鎖定、SQLite 存檔與遷移（`ADR-003`）、正式 iOS Widget `App Intents` 寫入 `pending-widget-commands.json` 與 SQLite 原子冪等落盤（Phase B 僅做 `pending-widget-mock-commands.json` Dry-Run Mock 佇列通道驗證）、全 6 品種完整外觀擴充。
+     - 補註（#212 D19 ②）：垂直切片的 R1 每日 3 胎本機紀錄（非正式存檔）依 [ADR-007](../decisions/ADR-007-adoption-live-source-and-r1-persistence.md)（#212 D1、D2）於 Phase B 實作；正式存檔接線仍屬 Phase C。
    - **禁止於 Phase B 實作（屬 Phase D）：** 正式接通 `EconomyEngine`（`BuyItem`、`InspectProduct` 3 秒真實入帳、`ClaimDailyCheckIn`、背包消耗、Remote Config 商品熱更新）。
 3. **Android 零無障礙合規紅線：** 嚴禁申請 `AccessibilityService` 讀取第三方桌面 App 座標；所有桌面跳台一律透過 Virtual Perch Grid ＋ 使用者 5 秒校正實現。
 4. **渲染雙鐵律紅線：** 嚴禁眼皮單色塊蓋額頭、嚴禁 `scaleX: +1 → 0 → -1` 紙片翻面（詳見 [PHASE-B-2D-ART-PIPELINE-SPEC.md](PHASE-B-2D-ART-PIPELINE-SPEC.md) §4.3）。

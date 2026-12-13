@@ -113,6 +113,34 @@ export function boundComposeEntry(e: ReadComposeEntryLike | null): Record<string
   };
 }
 
+/** #212 PR-3：`read` 的 R1 區段（皆有界：數字、布林、固定列舉；配對預覽因 PIT-017 行長上限改由 `r1-status` 回傳）。 */
+
+export type R1SessionLoadKind = 'corrupt' | 'new-player' | 'restored' | 'load-failed';
+
+export interface R1ReadInput {
+  readonly sessionLoad: R1SessionLoadKind | null;
+  readonly sessionSaveCount: number;
+  readonly sessionSaveLastMs: number | null;
+  readonly clockSampleLastMs: number | null;
+  /** 最近一次「誕生」提交（含存檔）耗時。 */
+  readonly litterLastMs: number | null;
+}
+
+/** 毫秒欄位上限（約 100 秒）：超過視為異常，仍以上限呈現，確保 `read` 單行長度有界（PIT-017）。 */
+const R1_MS_CAP = 99999.9;
+const R1_COUNT_CAP = 9999;
+const r1ms = (v: number | null): number | null => (v === null || !Number.isFinite(v) ? null : Math.min(R1_MS_CAP, Math.round(v * 10) / 10));
+const r1n = (v: number): number => Math.min(R1_COUNT_CAP, Math.max(0, Math.trunc(v)));
+
+export function buildR1ReadSection(r: R1ReadInput): Record<string, unknown> {
+  return {
+    sessionLoad: r.sessionLoad,
+    sessionSave: { count: r1n(r.sessionSaveCount), lastMs: r1ms(r.sessionSaveLastMs) },
+    clockSample: { lastMs: r1ms(r.clockSampleLastMs) },
+    litterLastMs: r1ms(r.litterLastMs),
+  };
+}
+
 export interface ReadPayloadInput {
   readonly stage: {
     readonly coreAnimIndex: number | null;
@@ -133,6 +161,8 @@ export interface ReadPayloadInput {
   readonly pool: unknown;
   readonly stageTiming: unknown;
   readonly riveInstances: unknown;
+  /** #212 PR-3：R1 區段；缺省時 `read` 不含 `r1` 欄位（既有測試與呼叫端不受影響）。 */
+  readonly r1?: R1ReadInput;
 }
 
 /** 建構 `read` 指令回傳之 data；欄位名稱與意義同 #183／#186 前，僅 `compose.last` 的兩個欄位受上限。 */
@@ -147,5 +177,6 @@ export function buildReadPayload(i: ReadPayloadInput): Record<string, unknown> {
     compose: { count: i.composeCount, cardsDone: i.cardsDone ?? 0, cardsShown: i.cardsShown ?? 0, last: boundComposeEntry(i.composeLast), pool: i.pool },
     stageTiming: i.stageTiming,
     riveInstances: i.riveInstances,
+    ...(i.r1 ? { r1: buildR1ReadSection(i.r1) } : {}),
   };
 }
