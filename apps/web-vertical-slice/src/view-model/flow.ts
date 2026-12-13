@@ -2,7 +2,7 @@
  * 流程與畫面對應之純 TS 檢視層。
  *
  * 流程狀態一律由 `@shinuan/adoption-flow` 之 `dispatchFlowAction` 決定（#123 核心單一真相）；
- * 本檔只負責：載入 FIXTURE-CORE、畫面路由、錯誤碼中文化、機率條區段、seed 清單（E5）與重置。
+ * 本檔只負責：載入 FIXTURE-CORE（診斷 seed 用；預設資料來源為 live，見 boot/live-source.ts）、畫面路由、錯誤碼中文化、機率條區段、seed 清單（E5）與重置。
  */
 import {
   createFixtureDataSource,

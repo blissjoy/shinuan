@@ -10,7 +10,7 @@ const TMP = resolve(REPO_ROOT, 'test-results', '_tmp', 'web-vertical-slice');
 /**
  * WebGL 後端：Windows 預設以 ANGLE D3D11 使用實體 GPU（headless 亦可）。
  * 實測 SwiftShader 軟體 WebGL2 會在 Rive 繪製時輸出「GL Driver Message … GPU stall due to ReadPixels」效能警告，
- * 依 PO D2 Q3 規則③（只放行 Inputs 棄用警告）會判失敗；如需改用 SwiftShader，設定 `VS_GL=swiftshader`。
+ * 依 PO D2 Q3 規則③（E2E 不放行任何警告）會判失敗；如需改用 SwiftShader，設定 `VS_GL=swiftshader`。
  */
 const GL_ARGS =
   process.env['VS_GL'] === 'swiftshader' || process.platform !== 'win32'
