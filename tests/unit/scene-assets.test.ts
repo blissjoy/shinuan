@@ -14,7 +14,7 @@ const MANIFEST_PATH = join(SCENE_DIR, 'manifest.json');
 
 interface ManifestAsset {
   path: string;
-  category: 'background' | 'status_icon' | 'prop';
+  category: 'background' | 'status_icon' | 'prop' | 'adoption_icon';
   sha256: string;
   bytes: number;
   width: number;
@@ -30,7 +30,24 @@ const manifestText = readFileSync(MANIFEST_PATH, 'utf8');
 const manifest = JSON.parse(manifestText) as { schemaVersion: number; assets: ManifestAsset[] };
 
 const EXPECTED_FILES: Record<string, string[]> = {
+  'adoption-icons': [
+    'ico_01_back_arrow.png',
+    'ico_02_room_chevron_left.png',
+    'ico_03_breed_dropdown.png',
+    'ico_04a_gender_male.png',
+    'ico_04b_gender_female.png',
+    'ico_05_selected_check.png',
+    'ico_06_cat_paw.png',
+    'ico_07_double_heart.png',
+    'ico_08_sparkle_stars.png',
+    'ico_09_mystery_question.png',
+    'ico_10_easter_egg_crown.png',
+    'ico_11_random_dice.png',
+    'ico_12_guide_book.png',
+    'vfx_02_sleep_zzz.png',
+  ],
   backgrounds: [
+    'room_bg__breeding_hub.png',
     'room_bg__cozy_night.png',
     'room_bg__father_room.png',
     'room_bg__litter_room.png',
@@ -51,6 +68,7 @@ const EXPECTED_FILES: Record<string, string[]> = {
 };
 
 const CATEGORY_DIR: Record<ManifestAsset['category'], string> = {
+  adoption_icon: 'adoption-icons',
   background: 'backgrounds',
   status_icon: 'status-icons',
   prop: 'props',
@@ -68,12 +86,12 @@ function pngHasTrns(buf: Buffer): boolean {
 }
 
 describe('assets/scene 檔案清冊（AC-1）', () => {
-  it('根目錄只有 manifest.json 與三個子目錄', () => {
+  it('根目錄只有 manifest.json 與四個子目錄', () => {
     const entries = readdirSync(SCENE_DIR, { withFileTypes: true });
     const files = entries.filter((e) => e.isFile()).map((e) => e.name);
     const dirs = entries.filter((e) => e.isDirectory()).map((e) => e.name).sort();
     expect(files).toEqual(['manifest.json']);
-    expect(dirs).toEqual(['backgrounds', 'props', 'status-icons']);
+    expect(dirs).toEqual(['adoption-icons', 'backgrounds', 'props', 'status-icons']);
   });
 
   it.each(Object.entries(EXPECTED_FILES))('%s 只含預期的 PNG（無其他檔案、子目錄或隱藏檔）', (dir, expected) => {
@@ -82,13 +100,13 @@ describe('assets/scene 檔案清冊（AC-1）', () => {
     expect(entries.map((e) => e.name).sort()).toEqual([...expected].sort());
   });
 
-  it('manifest 的 path 集合等於實際檔案集合（共 17 張）', () => {
+  it('manifest 的 path 集合等於實際檔案集合（共 32 張）', () => {
     const actual: string[] = [];
     for (const [dir, names] of Object.entries(EXPECTED_FILES)) {
       for (const n of names) actual.push(`assets/scene/${dir}/${n}`);
     }
     expect(manifest.assets.map((a) => a.path).sort()).toEqual(actual.sort());
-    expect(manifest.assets).toHaveLength(17);
+    expect(manifest.assets).toHaveLength(32);
   });
 });
 
@@ -144,8 +162,20 @@ describe('逐檔驗證（AC-2、AC-5、AC-6）', () => {
     const hasAlpha = a.colorType === 4 || a.colorType === 6 || hasTrns;
     expect(hasAlpha).toBe(a.hasAlpha);
 
-    if (a.category === 'status_icon' || a.category === 'prop') {
+    if (a.category === 'status_icon' || a.category === 'prop' || a.category === 'adoption_icon') {
       expect(a.hasAlpha).toBe(true);
+    }
+    if (a.category === 'adoption_icon') {
+      expect(a.width).toBe(512);
+      expect(a.height).toBe(512);
+      expect(a.bitDepth).toBe(8);
+      expect(a.colorType).toBe(6);
+    }
+    if (a.category === 'background') {
+      expect(a.width).toBe(768);
+      expect(a.height).toBe(1376);
+      expect(a.bitDepth).toBe(8);
+      expect(a.colorType).toBe(2);
     }
   });
 });
