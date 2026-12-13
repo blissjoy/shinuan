@@ -7,7 +7,7 @@
  *
  * 做的事（以 deep link 驅動，Logcat 讀回）：
  *  1. 讀 r1-status 原測試模式，開啟後回讀；結束（含例外）還原並回讀（不留下測試模式）。
- *  2. 以同一 seed 連送兩次 litter-digest，兩次 digest 必須相同，且與本機 Node 以
+ *  2. 以同一 seed 連送兩次 litter（再以 litter-digest 讀 digest），兩次 digest 必須相同，且與本機 Node 以
  *     `@shinuan/adoption-flow`＋`@shinuan/config-loader/pure` 重算的 digest 相同（AC-7b、H-9）。
  *  3. 強制停止並重啟 App，r1-status 讀回測試模式與次數仍與重啟前一致（AC-11 本機存檔往返、H-10）。
  * digest 定義與 App 相同：FNV-1a 32 位元（JSON.stringify(kittens.map(k => k.kitten))）；seed 在輸出前截 16 字元。
@@ -160,6 +160,7 @@ async function main() {
       await cmd('reset');
       await cmd('seed', { value: SEED });
       const p = await cmd('pair', { father: FATHER, mother: MOTHER }, 40_000);
+      await cmd('litter');
       const l = await cmd('litter-digest');
       digests.push({ pairOk: p.ok === true, ...(l.data ?? {}) });
     }
