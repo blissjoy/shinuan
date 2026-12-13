@@ -2,7 +2,7 @@
 
 在瀏覽器完整走一次「入口 → 選父母 → 配對預覽 → 生一胎 → 看小貓（真實 Rive）→ 命名領養 → Home（只播待機 idle）→ 重置」。
 
-> 規格依據：Master PRD v2.1.31；`docs/specs/PHASE-B-RIVE-COMPOSITOR-CONTRACT.md` §2.3（1024×1024 正式注入解析度）；`docs/decisions/ADR-004-rive-data-binding-migration.md`；
+> 規格依據：Master PRD v2.1.32；`docs/specs/PHASE-B-RIVE-COMPOSITOR-CONTRACT.md` §2.3（1024×1024 正式注入解析度）；`docs/decisions/ADR-004-rive-data-binding-migration.md`；
 > `SHINUAN-UI-STYLE-01\ui-style-tokens.md` v1.0（U-8～U-11）；派工包與 PO 決策 `SHINUAN-VS-WEB-01\po-decisions.md` D2。
 > 本頁與自動化屬開發自測，**不等於獨立 QA 驗收**。
 
@@ -33,15 +33,15 @@ corepack pnpm vs:web            # 啟動開發伺服器 http://127.0.0.1:5200/
 
 ## 3. PO 驗收操作步驟
 
-1. **入口**：看到「拾暖伴伴」與「資料來源：CORE-SIM」徽章，並顯示「今日剩餘 n／3 胎」；頁面底部「🔧 診斷面板」可點開／收合。按「商店」「設定」可進入佔位頁，左上 ← 返回。
-2. **選父母（F-2）**：按「開始領養 🐾」。爸爸、媽媽各 7 位；只有「奶油加菲」「玳瑁加菲」可點選，其餘 12 位顯示「🔒 美術製作中」不可選；父母卡片不顯示隱性特徵標籤。兩位都選好後按「看看寶寶會長怎樣」。
-3. **配對預覽**：三段機率條與「像爸爸色／像媽媽色／驚喜新色」百分比（夾具 `vs-core-001` 為 0%／26%／74%）。
-4. **（可選）指定 seed（E5）**：在診斷面板的「一胎 seed」下拉選 `vs-core-001`～`vs-core-020`（預設＝自動 live seed，格式 `live-<時間>-<序號>`；選固定 seed 後同父母需「放棄這一胎」確認才能換）。出生後下拉鎖定。
-5. **生一胎（F-5）**：按「誕生這一胎 🐾」。顯示「✨ 誕生了 N 隻小貓！」與 N 張卡片（3～5 隻，依夾具）。缺美術部位的小貓卡片顯示「🎨 部分部位美術製作中（實際：部位 要求值）」，例如 `vs-core-001` 第 5 隻：「🎨 部分部位美術製作中（實際：頭型 standard_round、眼型 droopy_cute、體型 normal）」。所有小貓都會顯示，不過濾、不重抽。
+1. **入口**：看到「拾暖伴伴」與「資料來源：CORE-SIM」徽章，並顯示「今日剩餘 n／3 胎」（R1，見第 5 節）；頁面底部「🔧 診斷面板」可點開／收合。按「商店」「設定」可進入佔位頁，左上 ← 返回。
+2. **選父母（F-2）**：按「開始領養 🐾」。預設父母全部可點選（資料來源為 live，鎖定數 0；`e2e/main-flow.spec.ts` 驗證可選數等於 `preset-parents.v1.json` 全部筆數）；父母卡片不顯示隱性特徵標籤。兩位都選好後按「看看寶寶會長怎樣」。
+3. **配對預覽**：三段機率條與「像爸爸色／像媽媽色／驚喜新色」百分比，原樣轉述資料來源（E2E 於指定 `vs-core-001` 時與夾具逐項比對，見 `e2e/main-flow.spec.ts`）。
+4. **（可選）指定 seed（E5）**：在診斷面板的「一胎 seed」下拉選 `vs-core-001`～`vs-core-020`（預設＝自動 live seed，格式 `live-<時間>-<序號>`、長度 ≤ 64）。下拉只在「選父母」「配對預覽」步驟可用，出生後鎖定；選了 seed 只是記住，不會立即重建；已有待領養胎而指定了不同 seed 時，按「誕生」才會先出現放棄確認框。
+5. **生一胎（F-5）**：按「誕生這一胎 🐾」。顯示「✨ 誕生了 N 隻小貓！」與 N 張卡片（N 由資料來源依該胎結果決定）。缺美術部位的小貓卡片顯示「🎨 部分部位美術製作中（實際：部位 要求值）」，例如 `vs-core-001` 第 5 隻：「🎨 部分部位美術製作中（實際：頭型 standard_round、眼型 droopy_cute、體型 normal）」。所有小貓都會顯示，不過濾、不重抽。
 6. **看小貓**：點任一卡片 → 上方為真實 Rive 貓咪（只播 idle），下方為性別、花色・毛長、暫代標示與遺傳小知識；下方 1～N 圓鈕可切換同胎其他小貓。
 7. **命名領養**：按「領養這隻 💕」→ 輸入名字（1～12 個字；只輸入空白會顯示錯誤）→「就叫這個名字 🏠」。
 8. **Home**：顯示「歡迎回家，〈名字〉！」與 Rive 貓咪，**只播放待機（idle）動畫**；摸頭、餵食、喝水、睡眠等照護互動不在本單範圍（PO D2 Q2：延後至後續單）。
-9. **重置**：任何頁面按右上「↺ 重置回到起點」→ 回到入口；以相同操作重走一次，會得到完全相同的一胎。
+9. **重置**：任何頁面按右上「↺ 重置回到起點」→ 回到入口；若重走時於診斷面板指定同一個固定 seed（例如 `vs-core-001`）與同一對父母，會得到相同的一胎（`e2e/main-flow.spec.ts` 的「重現」段落；預設 live seed 每次不同）。
 10. **診斷面板**：可看到資料來源、流程步驟、目前 seed、「Rive 控制方式：State Machine Inputs（ADR-004 第 2a 單前）」、Runtime 版本、17 槽注入狀態、Input 契約、`coreAnimIndex`（讀取值）、Rive 實例建立／釋放數、資產池耗時、「暫代警告 vs 預測」是否一致、字型載入狀態。
 
 錯誤畫面可用診斷參數重現（只供驗證，正常使用不帶參數）：`?vsFault=riv-missing`（.riv 404）、`riv-corrupt`（.riv 損毀）、`part-missing`（母片 404）、`compose`（合成失敗）。進入單隻小貓頁時舞台位置會顯示「舞台載入失敗（階段）」與原因，並釋放 Rive 實例與圖片資源。
@@ -50,17 +50,19 @@ corepack pnpm vs:web            # 啟動開發伺服器 http://127.0.0.1:5200/
 
 ```bash
 corepack pnpm --filter @shinuan/web-vertical-slice exec playwright install chromium   # 首次（約 124 MB，存使用者快取目錄）
-corepack pnpm vs:web:e2e                                                             # 全部 E2E（headless）
-corepack pnpm vitest run apps/web-vertical-slice/test tests/unit/ui-tokens-contrast.test.ts
+corepack pnpm vs:web:e2e                                                             # 全部 E2E（headless；含 production 專案，playwright 設定會先 vite build 再 preview）
+corepack pnpm vitest run apps/web-vertical-slice/test tests/unit/ui-tokens-contrast.test.ts   # 含 test/r1-app.test.ts（時鐘樣本、live seed、createFlowDriver）
 ```
 
 | E2E 檔案 | 內容 |
 | --- | --- |
-| `e2e/main-flow.spec.ts` | 完整流程、F-2、F-5（與夾具逐張比對）、執行期暫代警告＝夾具、17 槽 loaded、Input 契約、預設 idle、換貓時舊實例釋放、命名錯誤、Home idle、重置與重現、console 規則 |
+| `e2e/main-flow.spec.ts` | 完整流程、F-2、F-5（指定固定 seed 時與夾具逐張比對）、執行期暫代警告＝夾具、17 槽 loaded、Input 契約、預設 idle、換貓時舊實例釋放、命名錯誤、Home idle、重置與重現、console 規則 |
 | `e2e/ac2-stage-pixels.spec.ts` | 舞台非透明像素比例（截圖量測）＋ 17 槽／契約 |
 | `e2e/ac3-font.spec.ts` | 字型 HTTP 200、FontFace loaded、計算後字型堆疊、全部畫面漢字由 jf-openhuninn 涵蓋 |
 | `e2e/errors.spec.ts` | 4 種故障注入之錯誤畫面與資源釋放 |
-| `e2e/seed-and-nav.spec.ts` | seed 下拉、佔位頁、返回鍵、Home 進出佔位頁後舞台重建 |
+| `e2e/seed-and-nav.spec.ts` | seed 下拉（指定固定 seed 與夾具一致、預設為 live seed）、佔位頁、返回鍵、Home 進出佔位頁後舞台重建 |
+| `e2e/r1.spec.ts` | R1：剩餘胎數、重新載入後繼續上次那一胎、重抽與放棄確認、每日上限、不同父母放棄確認、連點誕生只扣一胎、兄弟姊妹提示、測試模式與清除育種紀錄、損壞紀錄（開發版） |
+| `e2e/test-tools-prod.spec.ts` | 正式建置（`vite build` ＋ `vite preview`，playwright 專案 `production`，埠 5201）：不渲染測試工具與橫幅、預寫入 `testMode:true` 仍受每日上限、損壞紀錄視為新玩家 |
 
 **Console 規則（PO D2 Q3 規則③）**：E2E 收集全部 console warning／error、pageerror 與 HTTP ≥ 400；只放行 `@rive-app/webgl2@2.52.0` 之「state-machine-inputs 已棄用」警告（原文精確比對，見 `e2e/helpers.ts`；實測每次頁面載入只輸出 1 次），其餘一律判失敗。故障注入測試另外只容許該故障預期之 404 訊息。
 
@@ -70,15 +72,30 @@ corepack pnpm vitest run apps/web-vertical-slice/test tests/unit/ui-tokens-contr
 
 純 TS 單元測試（`test/*.test.ts`，由根目錄 `pnpm test` 執行）：檢視層、合成管線（以真實母片驗證全部 20 組 seed 之暫代警告＝夾具、各錯誤路徑）、Rive 舞台控制器（假 Runtime：成功與各錯誤路徑皆釋放資源、未寫入任何 Input）、原始碼守門（不寫死色碼／尺寸、Rive import 邊界、不呼叫 `writeInputs`、不用隨機數、字型 SHA-256）。
 
-## 5. 已知限制
+## 5. R1 每日 3 胎、本機存檔與測試工具（#212 PR-3）
+
+- **資料來源（live）**：`src/main.tsx` 以 `content/` 設定 JSON 經 `src/boot/live-source.ts`（`buildLiveSource`，內部使用 `@shinuan/config-loader/pure` 驗證）組成 `CORE-SIM`；驗證失敗顯示致命錯誤畫面（`data-testid="fatal-error"`）。預設 seed 由 `createSeedProvider()`（`src/view-model/r1.ts`）依本次時鐘樣本的 wallMs 產生 `live-<wallMs 36 進位>-<序號>`，不使用隨機數。
+- **R1 紀錄**：以 `src/platform/session-store.ts` 存於 localStorage（鍵 `ADOPTION_SESSION_STORAGE_KEY` ＝ `shinuan.vslice.adoptionSession.v1`）；每次動作經 `commitFlowResult` 先存檔再生效，存檔失敗以 `SESSION_PERSIST_FAILED` 顯示；存檔進行中 `createFlowDriver`（`src/view-model/r1.ts`）回 `busy`，不再派發下一個動作。這是垂直切片的 R1 紀錄，不是正式存檔，正式存檔屬 Phase C（ADR-007）。
+- **畫面**：「今日剩餘 n／3 胎」；有待領養胎時入口出現「繼續上次那一胎」（不扣次數）；換父母或重抽前顯示放棄確認框；領養命名步驟顯示兄弟姊妹提示。確認框與提示之原文取自 S1-04 §4 第 4 點（`src/view-model/r1.ts` `ABANDON_CONFIRM_TEXT`、`SIBLING_NOTICE_TEXT`）。
+- **測試工具旗標**（`src/platform/test-tools.ts`）：`import.meta.env.DEV` 為真（`corepack pnpm vs:web` 的開發伺服器），或建置時設定 `VITE_SHINUAN_TEST_TOOLS=1`，才允許測試工具；正式建置（`vite build`）兩者皆未設定時為假。
+- **測試工具使用方式**（旗標為真時）：展開頁面底部「🔧 診斷面板」→「測試工具」區有兩個按鈕。「開啟測試模式（不限胎數）」切換測試模式（再按一次關閉並恢復每日 3 胎），開啟時全畫面顯示橫幅「測試模式：不限胎數」；「清除育種紀錄」先出確認框，確認後清除今日胎數與待領養胎（E2E 驗證清除後測試模式旗標仍保留，見 `e2e/r1.spec.ts`）。旗標為假時，測試工具與橫幅不渲染，即使 localStorage 預先寫入 `testMode:true` 也不顯示橫幅、仍受每日上限（`e2e/test-tools-prod.spec.ts`）。
+- **紀錄損壞**：開發測試版顯示錯誤與「清除並重新開始」且不覆寫原文；非開發測試版視為新玩家，`reason` 只記入 debug 資訊（`window.__vs` 的 boot info），不輸出 console warning／error。`localStorage` 讀取本身拋錯時顯示「讀取育種紀錄失敗，請重新載入頁面再試。」與「重新載入」鈕（`src/main.tsx`；此行為屬 developer 擬定，待 PO 裁定）。
+- **已知限制（ADR-007「已知限制」）**：
+  - L-1 重開機後無法比對（D3 已接受）；之後調回正確時間會被既有回撥規則鎖住，直到真實時間追上。Web 沒有重開機識別資料，`monotonic` 恆為 `null`（`src/platform/clock.ts`）。
+  - L-2 Web 不偵測調快（Q18 A）：`sampleClock()` 只取 `Date.now()` 與時區，`monotonic: null`，沒有單調時鐘可比對。
+  - L-3 清除瀏覽器網站資料會清空育種紀錄；伺服器時間方案留待日後。
+  - L-4 Root 或其他修改儲存內容的手段（例如自行編輯 localStorage）不在防護範圍內。
+- 其他說明：診斷面板的 seed 下拉在存檔進行中或確認框開啟時仍可更動（只記住 seed，不即時重建）；`confirmBirth` 會使用當下所選 seed（PR-3 內部預審 NB4，列入交付摘要揭露、本 PR 不修）。
+
+## 6. 已知限制
 
 - 卡片靜態圖版面為本 App 推導值（見第 1 節），`.riv` 骨架改變時須人工同步。
 - 合成輸入只用 `genetics.appearance`（與夾具產生時相同，PO D2 第 5 點），因此鼻頭／肉球顏色使用合成器預設值，不使用 `genetics.noseColor`／`pawPadColor`。
 - Rive 控制仍為 State Machine Inputs（ADR-004 第 2a 單前），Runtime 會輸出 1 則棄用警告。
 - 部分符號（↺ ✧ 與 emoji）不在 jf open 粉圓字集內，由字型堆疊之備援字型顯示。
-- 開發伺服器（Vite dev）直接讀取 Repo 內唯讀資產；未提供正式建置與部署（不在本單範圍）。
+- 日常使用為開發伺服器（Vite dev，直接讀取 Repo 內唯讀資產）；`vite build` 僅供 E2E 的 production 專案驗證測試工具不渲染（`playwright.config.ts`），未提供部署（不在本單範圍）。
 
-## 6. 日後 Android（#125）成本紀錄（PO D2 E4）
+## 7. 日後 Android（#125）成本紀錄（PO D2 E4）
 
 本 App 採 React DOM，畫面層（`src/screens/`、`src/components/`、`src/App.tsx`、CSS）使用 DOM 元素與 CSS，**Android（React Native）須重寫畫面層**。可直接共用、無需重寫的部分：
 

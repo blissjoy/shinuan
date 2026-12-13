@@ -2,7 +2,7 @@ import { checkSpecifiedSeed } from '../view-model/r1';
 
 /**
  * 診斷面板 seed 選擇的純邏輯（#212 PR-3 D27、D28；本檔不依賴 react-native，可於 Node 載入以利單元測試）。
- * 只有測試工具旗標開啟、且步驟為選父母／配對確認時，seed 按鈕才可按（與 Web 一致）。
+ * 只有測試工具旗標開啟、且步驟為選父母／配對確認時，seed 按鈕才可按（旗標停用只在 Android；Web 的 seed 下拉只看步驟、不看測試工具旗標）。兩端一致的只有「按下只記住 seed，放棄待領養胎的確認於按「誕生」時才出現」。
  */
 export function seedButtonsEnabled(testToolsAllowed: boolean, step: string): boolean {
   return testToolsAllowed && (step === 'SELECT_PARENTS' || step === 'CONFIRM_PAIRING');
