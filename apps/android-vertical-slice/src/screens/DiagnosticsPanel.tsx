@@ -14,7 +14,7 @@ export interface DiagnosticsProps {
   /** 空字串代表「自動（live）」：由 seedProvider 產生；其餘為指定 seed（#212 PR-3：可選 FIXTURE_SEED_OPTIONS 或自訂）。 */
   selectedSeed: string;
   onSeedChange: (seed: string) => void;
-  /** 只有選父母／配對確認步驟可改 seed（與 Web 一致）；其餘步驟顯示但停用。 */
+  /** 只有測試工具旗標開啟、且在選父母／配對確認步驟才可按 seed 按鈕（正式版停用；與 Web 一致）；按下只記住 seed，不重建流程。 */
   seedEditable?: boolean;
   /** 測試工具區等額外內容（僅測試工具旗標開啟時由 App 提供）。 */
   children?: React.ReactNode;

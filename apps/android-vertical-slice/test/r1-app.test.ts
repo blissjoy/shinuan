@@ -24,11 +24,13 @@ import { buildLiveSource, layerKeysFromFileNames } from '../src/boot/live-source
 import { TEST_TOOLS_DISABLED, handleDeepLink, type DeepLinkActions } from '../src/debug/deeplink-handler';
 import { buildR1ReadSection } from '../src/perf/read-payload';
 import { composeClockSample, createClockSampler } from '../src/platform/clock';
+import { seedButtonsEnabled, selectDiagnosticSeed } from '../src/platform/diagnostic-seed';
 import { installStructuredCloneFallback } from '../src/platform/globals';
 import { createAsyncStorageSessionStore, instrumentSessionStore, type KeyValueStorage } from '../src/platform/session-store';
 import { testToolsAllowed } from '../src/platform/test-tools';
 import {
   ABANDON_CONFIRM_TEXT,
+  birthNeedsAbandonConfirm,
   FIXTURE_SEED_OPTIONS,
   MAX_SEED_LENGTH,
   SIBLING_NOTICE_TEXT,
@@ -419,5 +421,54 @@ describe('來源守門（AC-18／AC-22）', () => {
       .filter((l) => !/^\s*(\/\/|\/?\*)/.test(l))
       .join('\n');
     expect(code).not.toMatch(/__DEV__/);
+  });
+});
+
+describe('診斷面板 seed 按鈕（D27：只記住 seed，放棄確認留到按「誕生」）', () => {
+  it('有待領養胎回到配對預覽後切換 seed：不重建、不放棄、不扣額度、不寫檔；按誕生才需確認', async () => {
+    const store = new MemoryStore();
+    const driver = makeDriver(store);
+    const born = await driver.submit(freshFlow(), [SELECT, { type: 'CONFIRM_PAIRING' }]);
+    expect(born.kind === 'done' && born.result.ok).toBe(true);
+    if (born.kind !== 'done' || !born.result.ok) return;
+    const back = await driver.submit(born.result.state, [{ type: 'BACK' }]);
+    expect(back.kind === 'done' && back.result.ok).toBe(true);
+    if (back.kind !== 'done' || !back.result.ok) return;
+    const flow = back.result.state;
+    expect(flow.step).toBe('CONFIRM_PAIRING');
+    const pendingSeed = flow.litter?.litterSeed;
+    const savedText = store.text;
+    const savesBefore = store.saves;
+    const remainingBefore = flow.session?.record.dailyLimits;
+
+    const sel = selectDiagnosticSeed('vs-core-007', true, flow.step);
+    expect(sel).toEqual({ ok: true, seed: 'vs-core-007' });
+    // 切換 seed 只是記住：流程狀態、存檔文字、存檔次數、額度均不變。
+    expect(store.text).toBe(savedText);
+    expect(store.saves).toBe(savesBefore);
+    expect(flow.session?.record.dailyLimits).toEqual(remainingBefore);
+    expect(flow.litter?.litterSeed).toBe(pendingSeed);
+    // 按「誕生」時才判斷：同父母、指定不同 seed → 需確認；回到自動（live）→ 不需確認。
+    expect(birthNeedsAbandonConfirm(flow, 'vs-core-007')).toBe(true);
+    expect(birthNeedsAbandonConfirm(flow, '')).toBe(false);
+  }, HEAVY_TIMEOUT);
+
+  it('測試工具旗標 false（正式版）：seed 按鈕一律停用，且不接受選取', () => {
+    expect(seedButtonsEnabled(false, 'SELECT_PARENTS')).toBe(false);
+    expect(seedButtonsEnabled(false, 'CONFIRM_PAIRING')).toBe(false);
+    expect(selectDiagnosticSeed('vs-core-001', false, 'CONFIRM_PAIRING').ok).toBe(false);
+    expect(selectDiagnosticSeed('', false, 'SELECT_PARENTS').ok).toBe(false);
+  });
+
+  it('旗標開啟：只有選父母／配對確認步驟可按，其餘步驟停用', () => {
+    expect(seedButtonsEnabled(true, 'SELECT_PARENTS')).toBe(true);
+    expect(seedButtonsEnabled(true, 'CONFIRM_PAIRING')).toBe(true);
+    for (const step of ['LITTER_RESULT', 'VIEW_KITTEN', 'NAMING', 'ADOPTED']) expect(seedButtonsEnabled(true, step)).toBe(false);
+  });
+
+  it('「自動（live）」可從固定 seed 回到 live；不合格 seed 被拒絕', () => {
+    expect(selectDiagnosticSeed('vs-core-003', true, 'CONFIRM_PAIRING')).toEqual({ ok: true, seed: 'vs-core-003' });
+    expect(selectDiagnosticSeed('', true, 'CONFIRM_PAIRING')).toEqual({ ok: true, seed: '' });
+    expect(selectDiagnosticSeed('x'.repeat(65), true, 'CONFIRM_PAIRING').ok).toBe(false);
   });
 });

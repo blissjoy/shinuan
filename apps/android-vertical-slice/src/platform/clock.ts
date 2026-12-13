@@ -2,6 +2,7 @@
  * Android 時鐘取樣（#212 PR-3 段 B）：只在此讀取原生 `ShinuanClock.sample()` 與 JS 時區。
  * 原生回傳 `{wallMs, elapsedMs, bootId}`；時區由 JS 於同一 tick 取得，`monotonic` 由
  * `bootId` 與 `elapsedMs` 組成（任一缺漏即為 `null`）。
+ * 注意：JS 時區是在 `await sample()` 回來之後才取得，與原生讀數並非同一 tick（只在夏令時邊界有差，台灣不受影響）。
  * 本檔可在 Node 載入：`react-native` 只在預設綁定被呼叫時才延遲 require。
  */
 import type { ClockSample } from '@shinuan/adoption-flow';
@@ -46,7 +47,7 @@ export function createClockSampler(
 ): AsyncClockSampler {
   return async () => {
     const reading = await native().sample();
-    // JS 時區與原生讀數同一 tick 取得；符號轉換沿用 r1.ts（getTimezoneOffset 與 UTC 偏移相反）。
+    // JS 時區於 await 之後才取得（非同一 tick，N4）；符號轉換沿用 r1.ts（getTimezoneOffset 與 UTC 偏移相反）。
     return composeClockSample(reading, timezoneOffsetMinutesFromJs(getTimezoneOffset()));
   };
 }

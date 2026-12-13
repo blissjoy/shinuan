@@ -41,6 +41,7 @@ import { handleDeepLink, type ActionOutcome, type DeepLinkActions } from './debu
 import { subscribeDeepLinks } from './debug/deeplink-listener';
 import { createHomeController, type HomeController, type HomeState } from './home/home-actions';
 import { createClockSampler } from './platform/clock';
+import { seedButtonsEnabled, selectDiagnosticSeed } from './platform/diagnostic-seed';
 import { createAsyncStorageSessionStore, instrumentSessionStore } from './platform/session-store';
 import { testToolsAllowed } from './platform/test-tools';
 import type { CatStageController, StageRect, StageSnapshot } from './rive-stage/CatStage';
@@ -386,6 +387,12 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     return rebuild(parents, 'litter', value, name);
   };
 
+  /** 診斷面板 seed 按鈕（D27）：只記住 seed；放棄確認留到按「誕生」（birthNeedsAbandonConfirm）。 */
+  const rememberSeed = (value: string): void => {
+    const sel = selectDiagnosticSeed(value, allowed, flowRef.current.step);
+    if (sel.ok) setSeed(sel.seed);
+  };
+
   // Deep link：訂閱一次，經 ref 取最新動作。
   const actionsRef = useRef<DeepLinkActions | null>(null);
   actionsRef.current = {
@@ -684,8 +691,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           dataSource={flow.dataSource}
           seeds={FIXTURE_SEED_OPTIONS}
           selectedSeed={seed}
-          seedEditable={flow.step === 'SELECT_PARENTS' || flow.step === 'CONFIRM_PAIRING'}
-          onSeedChange={(v) => void switchSeed(v)}
+          seedEditable={seedButtonsEnabled(allowed, flow.step)}
+          onSeedChange={rememberSeed}
           readback={snap ? { coreAnimIndex: snap.coreAnimIndex, isSleeping: snap.isSleeping } : null}
           stageStatus={snap ? `${snap.status}（${snap.kittenKey}）` : '—'}
           stageRect={rect}
