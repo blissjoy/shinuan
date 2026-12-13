@@ -206,6 +206,8 @@ export interface PigmentedFeatureColor {
         - 範例 A（純黑〔攜帶稀釋基因〕公 `o, BB, Dd, aa, CC, ss, ww, ii` × 純藍母 `oo, BB, dd, aa, CC, ss, ww, ii`，異色系、無雙色 XXY 條件）：`Dd × dd` 精確產出 `50%` `Dd`（純黑＝像父）＋ `50%` `dd`（純藍＝像母）＋ `0%` 驚喜 → `{ sameFamily: false, likeFatherPct: 50, likeMotherPct: 50, surprisePct: 0 }`。
         - 範例 B（海豹重點公 `o, BB, DD, aa, cscs, ss, ww, ii` × 奶油虎斑母〔奶油色系，受橘色上位效應恆帶虎斑紋〕`OO, BB, dd, aa, Ccs, ss, ww, ii`，具雙色 XXY 條件）：母寶 `50%` 全為 `O/o` 玳瑁（`25%` 濃玳瑁、`25%` 玳瑁重點）、公寶 `1%` 為 XXY 玳瑁（`0.5%` 濃玳瑁、`0.5%` 玳瑁重點）、`49%` 為 `O/Y + Dd` 橘系（`24.5%` 濃橘、`24.5%` 火焰重點），皆異於父海豹重點與母奶油色 → `{ sameFamily: false, likeFatherPct: 0, likeMotherPct: 0, surprisePct: 100 }`。
 
+> **預設父母顯示色（PO 2026-12-12 CATROOM-01 D1-Q1）：** 系統父母 2D 顯示外觀＝該父母 `appearanceLayers` 加上 `colorParams = { primaryHex, secondaryHex }`。主色與副色取自 Game Core `resolveCoatPhenotype(coatGenotype)`，`lightnessDelta = saturationDelta = 0`（不套用 §3 步驟 5 的 ±8% 微調），同一隻父母每次相同；不新增色碼表或父母資料欄位（S1-05 H9）。
+
 ---
 
 ## 4. 防盲抽（R1）與帳號總免費貓咪數契約（`P0-02` / `P1-04` 完整閉環）
@@ -215,6 +217,12 @@ export interface PigmentedFeatureColor {
   2. **跨日重置與防時鐘回撥：** 呼叫繁育前先執行共用 `syncDailyLimitsForDate(dailyLimits, nowTimestamp, timezoneOffsetMinutes)`：
      - 正常本地跨日（`currentLocalDate > dailyLimits.localDate`）：自動將 `littersGeneratedToday` 重置為 `0`，**保留 `lastLitterGeneratedAt`**；
      - 時鐘或日期倒退（`currentLocalDate < dailyLimits.localDate` 或 `currentLocalDate < dailyLimits.lastActiveLocalDate` 或 `lastLitterGeneratedAt !== null && nowTimestamp < lastLitterGeneratedAt`）：**嚴格拒絕重置並回傳 `CLOCK_OR_DATE_ROLLBACK` 錯誤**，防止調錶繞過每日 3 胎限制。
+  2-1. **本機持久化與時間調快防護（PO 2026-12-12 #212 D1～D3）：**
+     1. `littersGeneratedToday`、`lastLitterGeneratedAt` 與未領養之 `activePendingLitter` 必須持久保存於玩家裝置，App 關閉或重啟後不得重算；成功產生一胎時，三者連同下述時鐘錨點於同一次寫入中更新，寫入失敗視為本次繁育失敗，不得部分生效。
+     2. **時間調快拒絕（單調時鐘比對）：** 裝置能提供「開機後經過時間」（單調時鐘，含睡眠時間）與開機識別時，記錄時鐘錨點 `{ bootId, elapsedMs, wallMs }`。同一次開機中，令 `drift = (現在 wallMs − 錨點 wallMs) − (現在 elapsedMs − 錨點 elapsedMs)`；`drift > CLOCK_FORWARD_JUMP_THRESHOLD_MS`（`3,600,000` ms，即 1 小時）時，以 `CLOCK_FORWARD_JUMP` 拒絕繁育，不得重置或遞增任何當日計數、不得更新錨點。開機識別不同或單調時鐘倒退時視為重新開機，重新錨定；裝置無法提供單調時鐘時不執行本項。成功繁育且 `|drift| ≤` 門檻時，錨點更新為本次時間。
+     3. 本項與第 2 點時鐘回撥規則並行：重新開機後無法比對（已知限制），但調快後產生之 `lastLitterGeneratedAt` 會使時間調回後觸發 `CLOCK_OR_DATE_ROLLBACK`，直到真實時間追上。
+     4. 已知限制：重新開機後無法比對；不支援單調時鐘之平台（如瀏覽器預覽）不偵測調快；清除 App 資料會清空紀錄。日後具伺服器時改以伺服器時間為權威。
+     5. **開發測試工具：** 僅開發測試建置可提供「測試無上限開關」（預設關閉；開關狀態可跨重啟保存，但僅限開發測試建置；開啟時不遞增計數、不執行時鐘檢查，並於所有畫面常駐「測試模式：不限胎數」）與「清除育種紀錄」；正式建置不得提供。
   3. **原子遞增與防重入：** 單次成功產生一胎後，連同當胎 `activePendingLitter` 一併原子寫入存檔，同步遞增 `littersGeneratedToday += 1` 並更新 `lastLitterGeneratedAt = nowTimestamp`；對同一 `litterSeed` 重複點擊或 App 重啟還原未領養之當胎時，直接回傳既有當胎且**不得重複扣減胎數**。
   4. **放棄與保底規則：**
      - 放棄整胎換下一胎前提示：「**此胎貓咪將由其他玩家領養，確定要放棄這一胎嗎？**」
@@ -246,4 +254,5 @@ export interface PigmentedFeatureColor {
    - 驗證 `calculatePairingPreviewProbability()` 固定配對案例（含同色系合併與異色系三分類加總恆為 `100%`）。
    - 驗證領養預覽物件不含 `quirks` 陣列與數量（僅 `hasHiddenQuirks`）。
    - 驗證 R1 每日 3 胎上限、跨日重置、時鐘回撥拒絕重置、重啟保留計數不重算，以及 `accountMeta` 帳號總免費貓咪數計算。
+   - 驗證 R1 時間調快防護（§4 第 2-1 點補述）：同一次開機時間調快超過 1 小時拒絕繁育、重新開機後重新錨定。
 3. **`preset-parents.v1.json` 通用驗證（由 `SHINUAN-S1-04` 增量實作於 `@shinuan/config-loader`，與具體名單解耦）：** 驗證器僅檢查通用不變量（`parentId` 唯一、6 品種各至少 1 爸 1 媽、合法 `coatGenotype`、公貓不含三花／玳瑁、外觀不違反相容規則 1～3 與無稀有突變）；測試不寫死具體父母名字、隻數或固定花色清單，確保日後自由編輯 JSON 不破壞測試。
