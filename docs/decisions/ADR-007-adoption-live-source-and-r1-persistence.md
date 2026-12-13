@@ -1,9 +1,9 @@
 # ADR-007：領養資料來源改為執行期 Game Core，與 R1 本機持久化
 
-- **狀態：** `ACCEPTED（文件 PR #223 已合併；實作 PR-1、PR-2 已合併，PR-3 為本 PR）`
+- **狀態：** `ACCEPTED（文件 PR #223、實作 PR-1 #216、PR-2 #222、PR-3 #225 均已合併，Issue #212 已結案）`
 - **決策日期：** 2026-12-12（PO 裁定）
 - **任務：** `SHINUAN-ADOPT-LIVE-01`（Issue #212）
-- **關聯規格：** [ADR-006](./ADR-006-phase-b-vertical-slice-delivery-strategy.md)；`docs/specs/SPEC-01-contracts-config-genetics/S1-04-preset-parents-litter-design.md` §3、§4、§6；[ADR-003](./ADR-003-save-storage-json-to-sqlite.md)；Master PRD v2.1.32
+- **關聯規格：** [ADR-006](./ADR-006-phase-b-vertical-slice-delivery-strategy.md)；`docs/specs/SPEC-01-contracts-config-genetics/S1-04-preset-parents-litter-design.md` §3、§4、§6；[ADR-003](./ADR-003-save-storage-json-to-sqlite.md)；Master PRD v2.1.33
 - **PO 裁定依據：** `SHINUAN-ADOPT-LIVE-01` `po-decisions.md` D1～D13（下稱「ADOPT-LIVE-01」）；承接 `SHINUAN-CATROOM-01` `po-decisions.md` D1-Q1、D2-Q3、D4（下稱「CATROOM-01」）；設計草案 r1 第 13 節待裁定題 Q 編號（以 ADOPT-LIVE-01 D4 裁定為準）
 - **性質：** 本 ADR 只記錄已由 PO 裁決的事實，不新增任何決策。
 
@@ -81,8 +81,8 @@ PO 在 CATROOM-01 裁定現在就納入全部預設父母（目前 42 隻，含�
 - **PR-1（#216，執行期資料來源）：** 已合併（`8bada23`，ADOPT-LIVE-01 D9）。
 - **文件 PR（#223，本 ADR 與 SPEC-MAP 補註）：** 已合併（`94146cc`，D15）。
 - **PR-2（#222，R1 每日 3 胎／手機存檔／調快偵測／測試工具）：** 已合併（`cc9a7fc`，D16）。
-- **PR-3（App 接線、async-storage、`ShinuanClockModule`）：** 本 PR（#212 PR-3）；依 D26 免做獨立 QA，尚待 Code Review 與 PO 合併。
-- 依賴 `@react-native-async-storage/async-storage` 已獲授權安裝（D2 ②）；版本與 RN 0.88.1 的相容性 UNVERIFIED，開發時建置驗證，需改 Gradle 設定即停工（D4）。
+- **PR-3（#225，App 接線、async-storage、`ShinuanClockModule`）：** 已合併（`8381306`），Issue `#212` 已結案。
+- 依賴 `@react-native-async-storage/async-storage` 已獲授權安裝（D2 ②），並已於 PR `#225` 鎖定於 `pnpm-lock.yaml` 且完成建置驗證。
 
 ## 3. 捨棄的方案與理由（僅列已記錄者）
 

@@ -5,10 +5,10 @@
 > **署名：** Dev 交付摘要｜Claude Code（developer 子代理）｜模型 claude-sonnet-5-5｜2026-12-11 16:52（台北時間）
 > 依 #199 architect 草案 R4（PO 2026-12-11 核准）整理。
 
-> **導覽與追溯：** [← 回到規格入口](../README.md#entry-spec-01) ｜ [所屬規格 SPEC-01](./SPEC.md) ｜ [Phase A 規格地圖](../PHASE-A-SPEC-MAP.md#spec-01) ｜ [S1-04 預設父母與一胎 3～5 隻設計](./S1-04-preset-parents-litter-design.md) ｜ [Master PRD v2.1.32](../../PRD/AI_虛擬桌寵專案規格與需求書%20%28Master%20PRD%29.md) ｜ [GitHub Issue #199](https://github.com/blissjoy/shinuan/issues/199)
+> **導覽與追溯：** [← 回到規格入口](../README.md#entry-spec-01) ｜ [所屬規格 SPEC-01](./SPEC.md) ｜ [Phase A 規格地圖](../PHASE-A-SPEC-MAP.md#spec-01) ｜ [S1-04 預設父母與一胎 3～5 隻設計](./S1-04-preset-parents-litter-design.md) ｜ [Master PRD v2.1.33](../../PRD/AI_虛擬桌寵專案規格與需求書%20%28Master%20PRD%29.md) ｜ [GitHub Issue #199](https://github.com/blissjoy/shinuan/issues/199)
 
-> **狀態：APPROVED（PO 2026-12-11 核准，#199）**
-> 本文件對應 `Master PRD v2.1.32`（§3.1、§8.A.2～§8.A.5），補充 `docs/specs/SPEC-01-contracts-config-genetics/S1-04-preset-parents-litter-design.md` 的資料內容層設計；不修改 PRD，不新增或修改任何基因機率、Trait Pool、相容規則、PRNG 規則或驗收預期值。
+> **狀態：APPROVED（PO 2026-12-11 核准，#199；2026-12-13 Issue #224 同步落地現況）**
+> 本文件對應 `Master PRD v2.1.33`（§3.1、§8.A.2～§8.A.5），補充 `docs/specs/SPEC-01-contracts-config-genetics/S1-04-preset-parents-litter-design.md` 的資料內容層設計；不修改 PRD，不新增或修改任何基因機率、Trait Pool、相容規則、PRNG 規則或驗收預期值。
 
 - **GitHub Issue：** #199（U-7a 各品種父母色碼與隱性基因設計）；實作屬後續 #200（U-7b）。
 - **基準 SHA：** `5a7bfb140b0b02a6eea1d26a6bd7546efaaed944`（`master`）。
@@ -34,11 +34,13 @@
 | H8 | 名字、隻數、外觀與基因型全部由 JSON 決定 | PRD:461；S1-04:11 |
 | H9 | 每隻父母的欄位只能是 `parentId、name、breedId、gender、sourceType、appearanceLayers、coatGenotype`（必填）與 `sourceMeta、portraitAssetId`（選填）；**沒有「色碼」欄位**，多加欄位會被驗證器拒絕 | `preset-parents.ts:61-72`、`:225`；`packages/contracts/src/adoption.ts:21-35` |
 
-### 1.2 現有 14 隻與色碼對應
+### 1.2 現有 14 隻與色碼對應（`#200` 擴充前之歷史基準）
 
-基因型順序：`orange｜black｜dilute｜agouti｜colorpoint｜whiteSpotting｜dominantWhite｜silverInhibitor｜coatLength｜irisPigment`。毛色鍵、鼻頭／肉球依 S1-04 §2.3、§2.5（S1-04:104-129、:163-174），逐隻一致性已核對（14 隻都符合 H1～H7，外觀與基因型一致）。
+> **落地現況補註（2026-12-13，Issue #224）：** 本節所列 14 隻為 `#200` 擴充前之歷史基準；本設計展開之 **42 隻（18 公、24 母＝432 組配對）**已於 `#200`（PR `#206`）寫入 `content/genetics/preset-parents.v1.json`，並已於 `#212`（PR `#225`）正式接入 Android／Web App（執行期 Game Core `CORE-SIM`，詳見 [ADR-007](../../decisions/ADR-007-adoption-live-source-and-r1-persistence.md)）。
 
-「色碼」＝現有那隻貓的體染色體基因型＋虹膜色素＋外觀；`orange` 依性別改寫（橘系：公 `[O]`／母 `[O,O]`；非橘：公 `[o]`／母 `[o,o]`；`O/o` 只有母）。依 D6 現有 12 隻（加菲一對以外）都不調整；依 D4、D11 現有 14 隻的 ID 與名字不改。
+基因型順序：`orange｜black｜dilute｜agouti｜colorpoint｜whiteSpotting｜dominantWhite｜silverInhibitor｜coatLength｜irisPigment`。毛色鍵、鼻頭／肉球依 S1-04 §2.3、§2.5（S1-04:104-129、:163-174），逐隻一致性已核對（原 14 隻均符合 H1～H7，外觀與基因型一致）。
+
+「色碼」＝原 14 隻歷史基準那隻貓的體染色體基因型＋虹膜色素＋外觀；`orange` 依性別改寫（橘系：公 `[O]`／母 `[O,O]`；非橘：公 `[o]`／母 `[o,o]`；`O/o` 只有母）。依 D6 原 12 隻（加菲一對以外）都不調整；依 D4、D11 原 14 隻的 ID 與名字不改。
 
 | # | parentId | 名字 | 品種／性別 | 7 層外觀（head／ears／eyes／pupil／coat／tail／body） | coatGenotype | 對應色碼 | 缺 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -59,9 +61,9 @@
 
 ★＝第一版固定的加菲一對，完全不動（D4）。
 
-**結論：** 現有 14 隻對應 14 個色碼；其中 2 個（三花、玳瑁）只有母，本來就完整；其餘 12 個色碼缺一筆（7 個缺母、5 個缺公），依 D10 全部補（見 3.2）。
+**結論（`#200` 擴充前之歷史基準）：** 原 14 隻對應 14 個色碼；其中 2 個（三花、玳瑁）只有母，本來就完整；其餘 12 個色碼缺一筆（7 個缺母、5 個缺公），依 D10 全部補（見 3.2；已於 `#200` PR `#206` 寫入 JSON 並於 `#212` PR `#225` 正式接入 Android／Web App `CORE-SIM`）。
 
-### 1.3 現況缺口（色碼模式下）
+### 1.3 現況缺口（色碼模式下，`#200` 擴充前盤點）
 
 1. 色碼展開後，「同色碼公×母」本身成為新配法：例如黑糖公×黑糖母（`Bb×Bb`、`Dd×Dd`）可讓米克斯房生出巧克力與丁香（不需調整虎斑咪）。
 2. 只靠補缺仍看不到的性狀：曼赤肯長毛以外的巧克力、布偶的巧克力／丁香／火焰重點、英短的金漸層與重點色、加菲的長毛與重點色同時出現、緬因的紅虎斑與三花；這些靠新增色碼達成（3.1）。
@@ -73,7 +75,7 @@
 
 ### 2.1 每品種 4 色碼（D9）
 
-每品種 4 色碼：米克斯維持現有 4 個；其他 5 品種各「現有 2＋新增 2」。共 24 色碼、展開 **42 隻**（18 公＋24 母），新增 28 筆（D10 補缺 12＋新色碼展開 16）。理由：
+每品種 4 色碼：米克斯維持現有 4 個；其他 5 品種各「現有 2＋新增 2」。共 24 色碼、展開 **42 隻**（18 公＋24 母＝432 組配對），新增 28 筆（D10 補缺 12＋新色碼展開 16；**已於 `#200` PR `#206` 寫入 `content/genetics/preset-parents.v1.json`，並於 `#212` PR `#225` 正式接入 Android／Web App `CORE-SIM`**）。理由：
 
 - 每房至少 3 公 × 4 母＝12 種配法，每個品種的主題隱性性狀（2.3）都有配法能浮現。
 - 美術以品種為單位（D8），色碼只是換色；新增色碼的美術成本只取決於「是否用到該品種還沒有的花紋」，見第 5 節。
@@ -445,9 +447,9 @@ H1：42 個 parentId 互不重複——符合。H2：6 品種各至少 1 公 1 �
 
 以下僅彙整 PO 已裁定事項對 #200 的要求；實際授權範圍（含測試與 fixture 的修改）須 PO 在 #200 授權中明列（D12）。
 
-### 8.1 資料寫入（D8、D10、D11、D12、D15）
+### 8.1 資料寫入（D8、D10、D11、D12、D15；已於 `#200` PR `#206` 完成寫入並於 `#212` PR `#225` 接入 Android／Web App `CORE-SIM`）
 
-1. 在 `content/genetics/preset-parents.v1.json` **一次寫入全部色碼**（D15）：新增 28 筆（補缺 12＋新增 16），現有 14 隻一字不改（D4、D6、D11）；依 3.2 命名／展開規則與 3.1 總表的 parentId、暫名、`coatGenotype`（含 D18：布丁、豆花 `coatLength` 為 `Ll`）。
+1. 在 `content/genetics/preset-parents.v1.json` **一次寫入全部色碼**（D15）：新增 28 筆（補缺 12＋新增 16），共 42 隻（18 公、24 母＝432 組配對），原 14 隻歷史基準一字不改（D4、D6、D11）；依 3.2 命名／展開規則與 3.1 總表的 parentId、暫名、`coatGenotype`（含 D18：布丁、豆花 `coatLength` 為 `Ll`）。（狀態：已於 `#200` PR `#206` 寫入並於 `#212` PR `#225` 正式接入 Android／Web App `CORE-SIM`。）
 2. 每筆欄位只用現有欄位（H9），`sourceType: "system"`、`portraitAssetId: null`；色碼 ID 不寫入 JSON。
 3. 全表須通過 `validatePresetParentsConfig`（H1～H7）。
 

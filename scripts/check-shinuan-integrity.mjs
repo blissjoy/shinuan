@@ -10,7 +10,7 @@
 //       字串與樣板字面值（含 `${...}` 內嵌表達式）一律原樣納入掃描，不剝除。
 //   (b2) packages/game-core/package.json 不得宣告外部 runtime 依賴：dependencies／peerDependencies／
 //       optionalDependencies 僅允許內部契約 `@shinuan/contracts`（且須為 `workspace:` 連結）（SHINUAN-S1-02C N-01）。
-//   (c) Master PRD 標題必為 `Master PRD v2.1.32`，且檔案為 UTF-8 無 BOM。
+//   (c) Master PRD 標題必為 `Master PRD v2.1.33`，且檔案為 UTF-8 無 BOM。
 //
 // 限制：本腳本為零依賴之字串／正規表示式掃描，非 TypeScript AST 分析；誤判方向設計為「多報」而非漏報。
 //   self／eval／Function 與 x.Date／x['Math'] 等經物件取得內建之寫法亦一律違規（R1 P1）。
@@ -35,7 +35,7 @@ export const REQUIRED_GITIGNORE_RULE = '/docs/PO-step-by-step/';
 export const PROTECTED_DIR_SEGMENTS = Object.freeze(['docs', 'PO-step-by-step']);
 export const GAME_CORE_DIR = join('packages', 'game-core');
 export const PRD_RELATIVE_PATH = join('docs', 'PRD', 'AI_虛擬桌寵專案規格與需求書 (Master PRD).md');
-export const REQUIRED_PRD_VERSION = 'v2.1.32';
+export const REQUIRED_PRD_VERSION = 'v2.1.33';
 
 const SOURCE_EXTENSIONS = new Set(['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs']);
 const SKIPPED_DIR_NAMES = new Set(['node_modules', 'dist', 'coverage', '.turbo']);
