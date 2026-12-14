@@ -8,7 +8,7 @@ import React, { useEffect, useState } from 'react';
 import { Image, ImageBackground, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { ParentPairView, ParentView, PairingPreviewView, R1LitterStatus } from '@shinuan/adoption-flow';
 import { getAppearanceCardUri } from '../compose/compose-service';
-import { birthDisabled, freeQuotaBadgeText } from '../hub/hub-logic';
+import { birthDisabled, canConfirmParent, freeQuotaBadgeText } from '../hub/hub-logic';
 import { CatRoomScreen } from './cat-room-ui';
 import { buildPreviewSlots, buildProbabilityBar, parentSummaryTagLabels } from '../view-model/hub';
 import { breedLabel, parentName } from '../view-model/parents';
@@ -178,6 +178,7 @@ export function AdoptHubScreen(props: {
         views={parentViews}
         currentParentId={picking === 'father' ? fatherId : motherId}
         onBack={() => setPicking(null)}
+        isOffered={(id) => canConfirmParent(props.pairs, picking, id, fatherId, motherId)}
         onConfirm={(id) => {
           setPicking(null);
           const f = picking === 'father' ? id : fatherId;

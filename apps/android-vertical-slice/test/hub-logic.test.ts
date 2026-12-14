@@ -1,7 +1,7 @@
 /** SCR-ADOPT-01 中控台（Android 專屬純邏輯）單元測試（#232 PR-2；不載入 react-native）。 */
 import type { FlowState, ParentPairView, ParentView, R1LitterStatus } from '@shinuan/adoption-flow';
 import { describe, expect, it } from 'vitest';
-import { birthDisabled, buildPickCandidates, freeQuotaBadgeText, hubReady } from '../src/hub/hub-logic';
+import { birthDisabled, buildPickCandidates, canConfirmParent, freeQuotaBadgeText, hubReady } from '../src/hub/hub-logic';
 
 const status = (remaining: number, testMode = false): R1LitterStatus => ({ remainingLitters: remaining, limit: 3, testMode }) as unknown as R1LitterStatus;
 const pv = (parentId: string, gender: 'male' | 'female'): ParentView => ({ parent: { parentId, gender, name: parentId, breedId: 'exotic' } }) as unknown as ParentView;
@@ -38,6 +38,20 @@ describe('buildPickCandidates（單一性別挑選）', () => {
       ['m1', true],
       ['m2', false],
     ]);
+  });
+});
+
+describe('canConfirmParent（貓屋確認鈕可用性，R1 Blocking 1）', () => {
+  const pairs = [pair('f1', 'm1'), pair('f2', 'm1')];
+  it('爸爸貓屋：選定爸爸與目前媽媽須為合法配對', () => {
+    expect(canConfirmParent(pairs, 'father', 'f1', 'f1', 'm1')).toBe(true);
+    expect(canConfirmParent(pairs, 'father', 'f2', 'f1', 'm1')).toBe(true);
+    expect(canConfirmParent(pairs, 'father', 'f3', 'f1', 'm1')).toBe(false);
+    expect(canConfirmParent(pairs, 'father', 'f2', 'f1', 'm2')).toBe(false);
+  });
+  it('媽媽貓屋：選定媽媽與目前爸爸須為合法配對', () => {
+    expect(canConfirmParent(pairs, 'mother', 'm1', 'f1', 'm1')).toBe(true);
+    expect(canConfirmParent(pairs, 'mother', 'm2', 'f1', 'm1')).toBe(false);
   });
 });
 

@@ -157,6 +157,8 @@ export function CatRoomScreen(props: {
   currentParentId: string | null;
   /** 確認：回傳選定之 parentId（呼叫端以 swapParentsActions 回中控台）。 */
   onConfirm: (parentId: string) => void;
+  /** 該貓與另一方是否為可配對；不可配對時確認鈕停用（與 Web isOffered 一致）。 */
+  isOffered: (parentId: string) => boolean;
   /** 返回中控台，不變更既有選擇。 */
   onBack: () => void;
 }): React.JSX.Element {
@@ -326,8 +328,12 @@ export function CatRoomScreen(props: {
               <Pressable
                 testID="catroom-confirm"
                 accessibilityRole="button"
-                onPress={() => props.onConfirm(info.parentId)}
-                style={({ pressed }) => [st.confirm, pressed ? { opacity: 0.8 } : null]}
+                disabled={!props.isOffered(info.parentId)}
+                accessibilityState={{ disabled: !props.isOffered(info.parentId) }}
+                onPress={() => {
+                  if (props.isOffered(info.parentId)) props.onConfirm(info.parentId);
+                }}
+                style={({ pressed }) => [st.confirm, !props.isOffered(info.parentId) ? { opacity: 0.4 } : pressed ? { opacity: 0.8 } : null]}
               >
                 <Image source={ICO_PAW} style={st.gender} resizeMode="contain" />
                 <Text style={st.confirmText}>{info.confirmLabel}</Text>
