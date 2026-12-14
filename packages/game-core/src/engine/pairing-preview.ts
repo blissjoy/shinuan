@@ -306,7 +306,9 @@ export function calculatePairingTopCoats(
         ears: layers.ears,
         eyes: layers.eyes,
         pupilColor: layers.pupilColor,
-        coatPattern: layers.coatPattern,
+        // AC-1.5.1：appearance.coatPattern 一律取代表花色 coatPattern，確保與 item.coatPattern 一致；
+        // 相容規則（applyCompatibilityRules）即使改寫 coatPattern 也不得使預覽花紋與代表花色分歧，其餘六層仍採規則結果。
+        coatPattern: representative.coatPattern,
         tail: layers.tail,
         body: layers.body,
         colorParams,
