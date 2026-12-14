@@ -14,6 +14,7 @@ import {
   COMPOSE_LOG,
   POOL_TIMINGS,
   configureComposeEnv,
+  getAppearanceCardUri,
   getCardImageUri,
   getPool,
   getStageSlots,
@@ -160,6 +161,34 @@ describe('compose-service（注入 fs 版 fetchBytes ＋ fake native codec）', 
     expect(Array.from(native.files.get(`card/${a.slice(a.lastIndexOf('/') + 1)}`)!.slice(0, 4))).toEqual([0x89, 0x50, 0x4e, 0x47]);
     expect(await getCardImageUri(view)).toBe(a);
     expect(COMPOSE_LOG.filter((l) => l.purpose === 'card').length).toBe(1);
+    releaseComposeCaches();
+  }, 300_000);
+
+  it('getAppearanceCardUri：以 PetAppearance 合成卡片靜態圖，相同 key 只合成一次，且不寫入 COMPOSE_LOG／不影響 getCardImageUri', async () => {
+    const view = firstKittens(1)[0]!;
+    const appearance = view.kitten.genetics.appearance;
+    const logBefore = COMPOSE_LOG.length;
+    const a = await getAppearanceCardUri('k-test', appearance);
+    expect(a.startsWith('file:///cache/card-snapshots/')).toBe(true);
+    expect(Array.from(native.files.get(`card/${a.slice(a.lastIndexOf('/') + 1)}`)!.slice(0, 4))).toEqual([0x89, 0x50, 0x4e, 0x47]);
+    const [b, c] = await Promise.all([getAppearanceCardUri('k-test', appearance), getAppearanceCardUri('k-test', appearance)]);
+    expect(b).toBe(a);
+    expect(c).toBe(a);
+    expect(COMPOSE_LOG.length).toBe(logBefore);
+    // 與同一隻小貓的 KittenView 卡片圖為不同快取鍵
+    const kittenUri = await getCardImageUri(view);
+    expect(kittenUri).not.toBe(a);
+    releaseComposeCaches();
+  }, 300_000);
+
+  it('getAppearanceCardUri：compose 故障時拋 CompositingError 且失敗不留快取（可重試）', async () => {
+    const appearance = firstKittens(1)[0]!.kitten.genetics.appearance;
+    setFault('compose');
+    const err = await getAppearanceCardUri('k-fail', appearance).catch((e: unknown) => e);
+    setFault(null);
+    expect((err as { phase?: string }).phase).toBe('compose');
+    const ok = await getAppearanceCardUri('k-fail', appearance);
+    expect(ok.startsWith('file:///cache/card-snapshots/')).toBe(true);
     releaseComposeCaches();
   }, 300_000);
 

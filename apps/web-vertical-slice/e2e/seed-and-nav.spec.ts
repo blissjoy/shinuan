@@ -39,7 +39,7 @@ test('E5：指定 seed vs-core-020 與 vs-core-008 之一胎與夾具一致；�
     // 一胎頁 seed 下拉鎖定（不可於出生後改 seed）
     await expect(select).toBeDisabled();
     await page.getByTestId('btn-back-to-pairing').click();
-    await expect(page.getByTestId('screen-confirm-pairing')).toBeVisible();
+    await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
     await expect(select).toBeEnabled();
   }
 
@@ -68,14 +68,15 @@ test('Shop／Settings 佔位頁與返回；Home 進出佔位頁後舞台重建�
   await expect(page.getByTestId('screen-settings')).toContainText('設定（佔位頁）');
   await page.getByTestId('btn-back').click();
 
-  // 返回鍵：選父母 → 入口；配對 → 選父母
+  // 返回鍵：中控台 → 入口（再進入仍預載配對）
   await page.getByTestId('btn-start').click();
   await page.getByTestId('btn-back').click();
   await expect(page.getByTestId('screen-entry')).toBeVisible();
-  await openParents(page);
+  await page.getByTestId('btn-start').click();
   await pickPairAndConfirm(page);
   await page.getByTestId('btn-back').click();
-  await expect(page.getByTestId('screen-select-parents')).toBeVisible();
+  await expect(page.getByTestId('screen-entry')).toBeVisible();
+  await page.getByTestId('btn-start').click();
   await pickPairAndConfirm(page);
   await birthAndWaitCards(page);
   await page.getByTestId('kitten-card-0').click();

@@ -7,6 +7,7 @@
 import {
   commitFlowResult,
   getSelectableParentPairs,
+  resolveHubEntryState,
   type AdoptionSessionStore,
   type ClockSample,
   type FlowAction,
@@ -19,17 +20,10 @@ import { DiagnosticsPanel } from './components/DiagnosticsPanel';
 import { AbandonConfirm, CorruptRecordNotice, RemainingLitters, SiblingNotice, TestModeBanner, TestToolsSection } from './components/r1-ui';
 import { Button, ErrorBanner, TopBar } from './components/ui';
 import { VS_DEBUG, notifyDebug } from './debug/vs-debug';
-import {
-  ConfirmPairingScreen,
-  EntryScreen,
-  HomeScreen,
-  LitterScreen,
-  NamingScreen,
-  PlaceholderScreen,
-  SelectParentsScreen,
-  ViewKittenScreen,
-} from './screens/screens';
+import { HubScreen } from './screens/hub';
+import { EntryScreen, HomeScreen, LitterScreen, NamingScreen, PlaceholderScreen, ViewKittenScreen } from './screens/screens';
 import { SCREEN_TITLES, flowErrorText, resetFlow, screenOf, type UiRoute } from './view-model/flow';
+import { swapParentsActions } from './view-model/hub';
 import {
   FIXTURE_SEED_OPTIONS,
   birthIsResume,
@@ -67,8 +61,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   const [flow, setFlow] = useState<FlowState>(initialFlow);
   const flowRef = useRef<FlowState>(initialFlow);
   const [error, setError] = useState<string | null>(initialError);
-  const [fatherId, setFatherId] = useState<string | null>(null);
-  const [motherId, setMotherId] = useState<string | null>(null);
+  const [picking, setPicking] = useState<'father' | 'mother' | null>(null);
   const [seed, setSeed] = useState('');
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
@@ -82,6 +75,16 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
     VS_DEBUG.flow = flow;
     notifyDebug();
   }, [flow]);
+
+  // 備援：位於流程但停在 SELECT_PARENTS（例如清除繁育紀錄後）時，自動預載預設推薦配對。
+  useEffect(() => {
+    if (route !== 'FLOW' || flow.step !== 'SELECT_PARENTS') return;
+    const next = resolveHubEntryState(source, flow, sampleClock());
+    if (next !== flow) {
+      flowRef.current = next;
+      setFlow(next);
+    }
+  }, [route, flow, source, sampleClock]);
 
   const apply = (state: FlowState, err: string | null): void => {
     flowRef.current = state;
@@ -118,10 +121,18 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
     setRoute('ENTRY');
     setReturnRoute('ENTRY');
     setConfirm(null);
-    setFatherId(null);
-    setMotherId(null);
+    setPicking(null);
     setSeed('');
     setName('');
+  };
+
+  /** 進入中控台：未領養胎直導 LITTER_RESULT，否則預載預設推薦配對（`resolveHubEntryState`）。 */
+  const enterHub = (): void => {
+    setRoute('FLOW');
+    const cur = flowRef.current;
+    if (cur.step !== 'SELECT_PARENTS' && cur.step !== 'CONFIRM_PAIRING') return;
+    const next = resolveHubEntryState(source, cur, sampleClock());
+    if (next !== cur) apply(next, null);
   };
 
   const clearCorrupt = async (): Promise<void> => {
@@ -150,7 +161,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
     SHOP: () => setRoute(returnRoute),
     SETTINGS: () => setRoute(returnRoute),
     SELECT_PARENTS: () => setRoute('ENTRY'),
-    CONFIRM_PAIRING: () => act({ type: 'BACK' }),
+    CONFIRM_PAIRING: () => (picking !== null ? setPicking(null) : setRoute('ENTRY')),
     LITTER_RESULT: () => act({ type: 'BACK' }),
     VIEW_KITTEN: () => act({ type: 'BACK' }),
     NAMING: () => act({ type: 'BACK' }),
@@ -159,7 +170,9 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
 
   const viewed = flow.litter?.kittens.find((k) => k.kitten.kittenId === flow.viewedKittenId) ?? null;
   const remaining = remainingLittersText(statusOf(flow, sampleClock()));
-  const remainingNode = remaining === null ? null : <RemainingLitters text={remaining} />;
+  const litterStatus = statusOf(flow, sampleClock());
+  const freeText = litterStatus === null || litterStatus.testMode ? null : `今日免費 ${litterStatus.remainingLitters}/${litterStatus.limit} 胎`;
+  const remainingNode =remaining === null ? null : <RemainingLitters text={remaining} />;
   const resumeNode = canResumePendingLitter(flow) ? (
     <Button
       kind="primary"
@@ -188,7 +201,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
     case 'ENTRY':
       body = (
         <EntryScreen
-          onStart={() => setRoute('FLOW')}
+          onStart={enterHub}
           onShop={() => openPlaceholder('SHOP')}
           onSettings={() => openPlaceholder('SETTINGS')}
           extra={
@@ -207,27 +220,30 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
       body = <PlaceholderScreen name="設定" testId="screen-settings" />;
       break;
     case 'SELECT_PARENTS':
-      body = (
-        <SelectParentsScreen
-          pairs={pairs}
-          fatherId={fatherId}
-          motherId={motherId}
-          onPickFather={setFatherId}
-          onPickMother={setMotherId}
-          onNext={() => fatherId && motherId && act({ type: 'SELECT_PARENTS', fatherParentId: fatherId, motherParentId: motherId })}
-          extra={
-            <>
-              {remainingNode}
-              {resumeNode}
-            </>
-          }
-        />
-      );
+      // 中控台沒有獨立的選父母頁；此處僅在沒有可預載配對時（例如資料來源無父母）出現。
+      body = <ErrorBanner message="資料來源目前沒有可選的父母" testId="no-parents" />;
       break;
     case 'CONFIRM_PAIRING':
       body = flow.pairingPreview ? (
-        <ConfirmPairingScreen
+        <HubScreen
           preview={flow.pairingPreview}
+          pairs={pairs}
+          parentViews={source.listParents?.()}
+          picking={picking}
+          onOpenPicker={setPicking}
+          onClosePicker={() => setPicking(null)}
+          onPick={(role, id) => {
+            const p = flow.pairingPreview;
+            if (!p) return;
+            const f = role === 'father' ? id : p.fatherParentId;
+            const m = role === 'mother' ? id : p.motherParentId;
+            if (f === p.fatherParentId && m === p.motherParentId) {
+              setPicking(null);
+              return;
+            }
+            void run(swapParentsActions(f, m), () => setPicking(null));
+          }}
+          freeText={freeText}
           birthLabel={birthIsResume(flow, seed) ? '繼續上次那一胎' : undefined}
           extra={remainingNode}
           onBirth={() => {
@@ -285,7 +301,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
 
   return (
     <div className="app-column" data-testid="app" data-screen={screen} data-busy={locked ? '1' : '0'}>
-      <TopBar title={SCREEN_TITLES[screen]} onBack={backAllowed[screen] ?? null} dataSource={flow.dataSource} onReset={reset} disabled={locked} />
+      <TopBar title={screen === 'CONFIRM_PAIRING' ? '拾起你我緣分' : SCREEN_TITLES[screen]} onBack={backAllowed[screen] ?? null} dataSource={flow.dataSource} onReset={reset} disabled={locked} />
       {testToolsAllowed && testMode ? <TestModeBanner /> : null}
       {corrupt !== null ? <CorruptRecordNotice reason={corrupt} disabled={busy} onClear={() => void clearCorrupt()} /> : null}
       {error && screen !== 'NAMING' ? <ErrorBanner message={error} testId="flow-error" /> : null}
@@ -314,8 +330,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
               onConfirmClear={() => {
                 setConfirm(null);
                 void run([{ type: 'CLEAR_BREEDING_RECORD' }], () => {
-                  setFatherId(null);
-                  setMotherId(null);
+                  setPicking(null);
                   setName('');
                   releaseComposeCaches();
                 });

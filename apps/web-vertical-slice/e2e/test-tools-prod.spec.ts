@@ -24,7 +24,9 @@ test.describe('正式建置', () => {
   test('預寫入 testMode:true 的紀錄：不顯示橫幅、仍受每日上限（剩餘文字不是不限）', async ({ page }) => {
     await page.goto('/');
     await page.evaluate(`localStorage.setItem(${JSON.stringify(SESSION_STORAGE_KEY)}, ${JSON.stringify(RECORD_TEST_MODE)})`);
+    await page.evaluate(() => document.fonts.ready);
     await page.reload();
+    await page.evaluate(() => document.fonts.ready);
     await expect(page.getByTestId('screen-entry')).toBeVisible();
     await expect(page.getByTestId('test-mode-banner')).toHaveCount(0);
     await expect(page.getByTestId('test-tools')).toHaveCount(0);
@@ -35,7 +37,9 @@ test.describe('正式建置', () => {
     const watch = new ConsoleWatch(page);
     await page.goto('/');
     await page.evaluate(`localStorage.setItem(${JSON.stringify(SESSION_STORAGE_KEY)}, '{bad json')`);
+    await page.evaluate(() => document.fonts.ready);
     await page.reload();
+    await page.evaluate(() => document.fonts.ready);
     await expect(page.getByTestId('screen-entry')).toBeVisible();
     await expect(page.getByTestId('record-corrupt')).toHaveCount(0);
     await expect(page.getByTestId('r1-remaining').first()).toHaveText('今日剩餘 3／3 胎');

@@ -8,8 +8,6 @@ import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import {
   ConsoleWatch,
-  FATHER,
-  MOTHER,
   REPO_ROOT,
   birthAndWaitCards,
   fixtureEntry,
@@ -43,21 +41,20 @@ test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）
   watch.step = 'parents';
   // 選父母（F-2）：公／母卡數取自預設父母內容檔；可選父母＝夾具實際提供之配對所含父母（與 App createFixtureDataSource／buildParentList 同判定），其餘「美術製作中」
   await page.getByTestId('btn-start').click();
-  await expect(page.getByTestId('screen-select-parents')).toBeVisible();
+  await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
   const presetParents = (JSON.parse(readFileSync(join(REPO_ROOT, 'content', 'genetics', 'preset-parents.v1.json'), 'utf8')) as { parents: Array<{ parentId: string; gender: string }> }).parents;
   const fatherCount = presetParents.filter((p) => p.gender === 'male').length;
   const motherCount = presetParents.filter((p) => p.gender === 'female').length;
-  // live（CORE-SIM）資料來源：全部預設父母皆可選（鎖定數 0）。
-  const selectableCount = presetParents.length;
-  const lockedCount = 0;
-  await expect(page.getByTestId('fathers').locator('[data-testid^="parent-card-"]')).toHaveCount(fatherCount);
-  await expect(page.getByTestId('mothers').locator('[data-testid^="parent-card-"]')).toHaveCount(motherCount);
-  await expect(page.locator('[data-selectable="true"]')).toHaveCount(selectableCount);
-  await expect(page.locator('[data-selectable="false"]')).toHaveCount(lockedCount);
-  await expect(page.locator('[data-selectable="false"]', { hasText: '美術製作中' })).toHaveCount(lockedCount);
-  await expect(page.getByTestId(`parent-card-${FATHER}`)).toContainText('奶油加菲');
-  await expect(page.getByTestId(`parent-card-${MOTHER}`)).toContainText('玳瑁加菲');
-  await expect(page.getByTestId('btn-next')).toBeDisabled();
+  // 中控台：點爸爸／媽媽卡開單一性別挑選視窗，清單數＝該性別預設父母數；取消保留原父母。
+  const fatherBefore = await page.getByTestId('hub-father-card').getAttribute('data-parent-id');
+  await page.getByTestId('hub-father-card').click();
+  await expect(page.getByTestId('parent-picker').locator('[data-testid^="parent-card-"]')).toHaveCount(fatherCount);
+  await page.getByTestId('btn-picker-cancel').click();
+  await expect(page.getByTestId('parent-picker')).toHaveCount(0);
+  await expect(page.getByTestId('hub-father-card')).toHaveAttribute('data-parent-id', fatherBefore ?? '');
+  await page.getByTestId('hub-mother-card').click();
+  await expect(page.getByTestId('parent-picker').locator('[data-testid^="parent-card-"]')).toHaveCount(motherCount);
+  await page.getByTestId('btn-picker-cancel').click();
 
   watch.step = 'pairing';
   // 配對預覽：機率原樣轉述夾具

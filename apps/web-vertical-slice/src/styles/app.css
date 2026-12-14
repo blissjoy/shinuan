@@ -233,6 +233,174 @@ select {
   border-color: var(--color-disabled-bg);
 }
 
+/* SCR-ADOPT-01 配對中控台（#232 PR-2）：背景圖為絕對定位 img 元素，不以 CSS 引用圖檔。 */
+.hub-screen {
+  position: relative;
+  overflow: hidden;
+}
+
+.hub-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.hub-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-unit) * 3);
+}
+
+.hub-pair-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--space-unit) * 3);
+  align-items: stretch;
+}
+
+.hub-heart {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--space-unit) * 10);
+  height: calc(var(--space-unit) * 10);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.hub-parent-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--space-unit) * 2);
+  padding: calc(var(--space-unit) * 3);
+  border: var(--stroke-outline);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+  text-align: center;
+}
+
+.hub-appearance {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-card-image);
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
+}
+
+.hub-appearance-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.hub-gender-badge {
+  position: absolute;
+  left: calc(var(--space-unit) * 2);
+  top: calc(var(--space-unit) * 2);
+  width: calc(var(--space-unit) * 6);
+  height: calc(var(--space-unit) * 6);
+}
+
+.hub-check {
+  position: absolute;
+  right: calc(var(--space-unit) * 2);
+  top: calc(var(--space-unit) * 2);
+  width: var(--size-check);
+  height: var(--size-check);
+}
+
+.hub-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-gap);
+}
+
+.hub-picker {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-unit) * 3);
+}
+
+.hub-picker-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--space-unit) * 3);
+}
+
+.hub-slots {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: calc(var(--space-unit) * 2);
+}
+
+.hub-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1 / 1;
+  border: var(--stroke-outline);
+  border-radius: var(--radius-card);
+}
+
+.hub-slot.solid .hub-appearance {
+  width: 100%;
+}
+
+.hub-slot.dashed {
+  border-style: dashed;
+  animation: hub-breathe 2s ease-in-out infinite;
+}
+
+.hub-mystery {
+  width: 60%;
+  height: 60%;
+  object-fit: contain;
+}
+
+@keyframes hub-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--color-accent-pink);
+  }
+  50% {
+    box-shadow: 0 0 calc(var(--space-unit) * 3) var(--color-accent-pink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-slot.dashed {
+    animation: none;
+  }
+}
+
+.hub-free {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-gap);
+  padding: var(--space-gap) calc(var(--space-unit) * 3);
+  border: var(--stroke-outline);
+  border-radius: var(--radius-pill);
+}
+
+.hub-free-icon,
+.hub-btn-icon {
+  width: calc(var(--space-unit) * 5);
+  height: calc(var(--space-unit) * 5);
+}
+
 .parent-name {
   font-size: var(--font-label-size);
   font-weight: var(--font-label-weight);

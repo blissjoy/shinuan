@@ -122,14 +122,23 @@ export async function openParents(page: Page, query = ''): Promise<void> {
   await page.goto(`/${query}`);
   await expect(page.getByTestId('screen-entry')).toBeVisible();
   await page.getByTestId('btn-start').click();
-  await expect(page.getByTestId('screen-select-parents')).toBeVisible();
+  await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
 }
 
+/** 中控台：確保目前配對為 FATHER／MOTHER（預設推薦配對不同時經挑選視窗換貓）。 */
 export async function pickPairAndConfirm(page: Page): Promise<void> {
-  await page.getByTestId(`parent-card-${FATHER}`).click();
-  await page.getByTestId(`parent-card-${MOTHER}`).click();
-  await page.getByTestId('btn-next').click();
-  await expect(page.getByTestId('screen-confirm-pairing')).toBeVisible();
+  await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
+  if ((await page.getByTestId('hub-father-card').getAttribute('data-parent-id')) !== FATHER) {
+    await page.getByTestId('hub-father-card').click();
+    await page.getByTestId(`parent-card-${FATHER}`).click();
+  }
+  await expect(page.getByTestId('hub-father-card')).toHaveAttribute('data-parent-id', FATHER);
+  if ((await page.getByTestId('hub-mother-card').getAttribute('data-parent-id')) !== MOTHER) {
+    await page.getByTestId('hub-mother-card').click();
+    await page.getByTestId(`parent-card-${MOTHER}`).click();
+  }
+  await expect(page.getByTestId('hub-mother-card')).toHaveAttribute('data-parent-id', MOTHER);
+  await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
 }
 
 export async function birthAndWaitCards(page: Page): Promise<void> {

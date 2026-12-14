@@ -14,6 +14,7 @@ import {
   calculatePairingPreviewProbability,
   calculatePairingTopCoats,
   generateLitterFromParents,
+  resolveGeneticsSummaryTags,
 } from '../../game-core/src/index';
 import { buildParentDisplayAppearance } from './parent-appearance';
 import type { CollectWarnings, LitterSeedProvider } from './ports';
@@ -120,6 +121,7 @@ export function createLiveDataSource(input: CreateLiveDataSourceInput): LiveAdop
               parent,
               displayAppearance,
               placeholderWarnings: copyWarnings(collectWarnings(displayAppearance)),
+              summaryTags: Object.freeze([...resolveGeneticsSummaryTags(parent.coatGenotype)]),
             };
           }),
         );
