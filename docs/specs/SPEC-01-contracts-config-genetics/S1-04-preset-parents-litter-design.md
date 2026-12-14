@@ -93,7 +93,7 @@ export interface PigmentedFeatureColor {
    - **若為母貓（`'female'`，XX）：** 從爸爸取唯一 X（`dad.orange[0]`）與 `momO` 組成 `[dad.orange[0], momO]`（若一 `O` 一 `o` 即表現三花／玳瑁！）。
    - **若為公貓（`'male'`，XY）：**
      - 檢查「是否具雙色 XXY 彩蛋條件」：當 `(mom.orange[0] !== mom.orange[1])`（三花／玳瑁媽）或 `(dad.orange[0] !== momO)`（爸媽色系互補）時，抽 1 次 `rXxy = nextRandom(rng)`：
-       - 若 **`rXxy < 0.02`**（2% 罕見 XXY 彩蛋！）：`orange = ['O', 'o']`，標記觸發公三花／公玳瑁彩蛋（依最終是否帶白斑 `S/-` 決定為 `'rare_male_calico'` 或 `'rare_male_tortoiseshell'`）。
+       - 若 **`rXxy < 0.02`**（2% 罕見 XXY 彩蛋！）：`orange = ['O', 'o']`，標記觸發公三花／公玳瑁彩蛋（依最終是否帶白斑 `S/-` 決定為 `'rare_male_calico'` 或 `'rare_male_tortoiseshell'`）。**註（`#204` D1）：** 本彩蛋標記僅反映基因型（`O/o` XXY 與是否攜帶白斑 `S`），不依顯性純白（`W/-`）或重點色（`cs/cs`）遮蓋後之最終外觀移除或改名；若同時表現純白或重點色，畫面層以「基因上攜帶三花／玳瑁」角度呈現。
        - 否則（98% 正常 XY 公貓）：`orange = [momO]`（**三花媽自然 50/50 拆出橘系公貓與黑棕系公貓**！）。
      - 若爸媽雙方皆純 `O` 或皆純 `o`（無雙色基因來源）：不觸發彩蛋，`orange = [momO]`。
 3. **8 個常染色體基因座（`black`、`dilute`、`agouti`、`colorpoint`、`whiteSpotting`、`dominantWhite`、`silverInhibitor`、`coatLength`）：**
@@ -124,7 +124,7 @@ export interface PigmentedFeatureColor {
    - 橘色上位效應恆帶虎斑紋：無白斑 `s/s` -> `'tabby_mackerel'`；帶白斑 `S/-` -> `'bicolor_tuxedo'`（橘白／奶油白雙色）。
    - 濃橘 `D/-`：一般 `#DF7D38`（帶漸層 `I/-` 呈現暖金漸層 `#D9A760`）；稀釋奶油 `d/d`：`#F0D6B4`。
 5. **黑／巧／藍／丁香系（純 `o`）：**
-   - 帶銀色抑制 `I/-`：`A/-` -> 銀漸層／銀虎斑（`#D8DEE3`，`tabby_mackerel`）；`a/a` -> 煙燻黑／藍煙燻（`#3A3D40` / `#6F7A85`，`solid`）。
+   - 帶銀色抑制 `I/-`：`A/-` -> 銀漸層／銀虎斑（`#D8DEE3`，`tabby_mackerel`）；`a/a` -> 煙燻黑／藍煙燻（`#3A3D40` / `#6F7A85`，`solid`）。**註（`#204` D1）：** 銀色抑制 `I/-` 分支不論是否攜帶白斑 `S/-`，表現型花紋皆固定為 `tabby_mackerel`（`A/-`）或 `solid`（`a/a`），不切換為 `bicolor_tuxedo`。
    - 一般 `i/i`：
      - `A/-` 虎斑（`tabby_mackerel`；若帶白斑 `S/-` 為虎斑加白 `bicolor_tuxedo`）：黑棕虎斑 `#7E6B5A`、藍虎斑 `#7B8794`、巧虎斑 `#6D5140`、丁香虎斑 `#9D919F`。
      - `a/a` 純色（`solid`；若帶白斑 `S/-` 為賓士雙色 `bicolor_tuxedo`）：純黑 `#2B2B2B`、經典藍灰 `#7C8690`、巧克力 `#523A2C`、丁香 `#958A98`。
@@ -184,7 +184,7 @@ export interface PigmentedFeatureColor {
      - **曼赤肯 `body`：** 雙親皆曼赤肯採真實孟德爾 `2:1`（`r < 2/3` -> `'short_legs'`，否則 `'normal'`）；單親曼赤肯維持真實 `50%` `short_legs` / `25%` 另一方體型 / `25%` `normal`。
      - **加菲 `head`：** 沿用雙親 90/10、單親 60/40。
    - **步驟 2（形狀圖層 `head`、`ears`、`eyes`、`tail`、`body` ＋ 折耳／麒麟尾／星空稀有驚喜）：**
-     - 沿用既有三配對來源權重（90/10、30/50/20、40/40/20；直接繼承具體父母之 `appearanceLayers[layer]`）與折耳／麒麟尾／星空 `2.5%～5%` 稀有突變驚喜。
+     - 沿用既有三配對來源權重（90/10、30/50/20、40/40/20；**註（`#204` D2）：** 實作上依所選父母對應品種 `father.breedId`／`mother.breedId` 自該品種之 Trait Pool 依權重抽選，不直接讀取具體父母之 `appearanceLayers[layer]`；現行 `preset-parents.v1.json` 形狀層與品種預設一致）與折耳／麒麟尾／星空 `2.5%～5%` 稀有突變驚喜。
      - **禁止無中生有短腿／扁臉：** 個體模式 `body` 通用變異白名單排除 `short_legs`（僅 `normal`/`chubby`/`large_fluffy`/`giant_fluffy`）；`head` 通用變異白名單排除 `flat_face`（僅 `standard_round`/`chubby_round`/`square_muzzle`）。
    - **步驟 3（真實 9 基因座孟德爾遺傳〔8 毛色＋1 毛長〕＋ 尾巴連動毛長 ＋ 真實眼色 ＋ 鼻頭與肉球 ＋ 性別 50/50 ＋ E1 2% XXY 彩蛋）：** 依 §2 計算 `gender`、`coatGenotype`、`coatLength`、`coatPattern`、`pupilColor`、連動非短／非麒麟尾之 `tail`、`noseColor`、`pawPadColor`、基準毛色與 `easterEggs`。
    - **步驟 4（相容性規則 1～4）：** 完全沿用既有 `applyCompatibilityRules`。
