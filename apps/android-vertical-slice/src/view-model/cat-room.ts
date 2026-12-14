@@ -135,8 +135,14 @@ export function selectCatInRoom(state: CatRoomState, parentId: string): CatRoomS
   return inRoom ? Object.freeze({ ...state, selectedParentId: parentId }) : state;
 }
 
+export interface CatRoomPageDot {
+  readonly index: number;
+  readonly active: boolean;
+}
+
 export interface CatRoomBreedOption {
   readonly breedId: string;
+  /** 下拉選項文案：僅品種中文名，不含隻數（SPEC-ADOPT-01 §2.2.2）。 */
   readonly label: string;
   readonly count: number;
   readonly active: boolean;
@@ -172,11 +178,15 @@ export interface CatRoomView {
   readonly page: number;
   readonly totalPages: number;
   readonly showRoomNavArrows: boolean;
+  /** 房間頁碼文字與點點指示器是否顯示（totalPages <= 1 時為 false，隱藏「房間 1/1」）。 */
+  readonly showRoomPagination: boolean;
+  /** 點點指示器資料（`● ○`）；totalPages <= 1 時為空陣列。 */
+  readonly pageDots: readonly CatRoomPageDot[];
   readonly canGoPrev: boolean;
   readonly canGoNext: boolean;
   readonly breedId: string;
   readonly breedName: string;
-  /** 品種膠囊文字：`品種名（N 隻）`。 */
+  /** 品種膠囊文字：僅品種中文名（不顯示隻數）。 */
   readonly breedCapsuleLabel: string;
   readonly breedOptions: readonly CatRoomBreedOption[];
   readonly slots: readonly CatRoomCatSlot[];
@@ -215,14 +225,16 @@ export function buildCatRoomView(state: CatRoomState): CatRoomView {
     page: state.page,
     totalPages,
     showRoomNavArrows: totalPages > 1,
+    showRoomPagination: totalPages > 1,
+    pageDots: totalPages > 1 ? Array.from({ length: totalPages }, (_, index) => ({ index, active: index === state.page })) : [],
     canGoPrev: state.page > 0,
     canGoNext: state.page < totalPages - 1,
     breedId: state.breedId,
     breedName,
-    breedCapsuleLabel: `${breedName}（${inBreed.length} 隻）`,
+    breedCapsuleLabel: breedName,
     breedOptions: BREEDS.map((b) => {
       const count = breedCats(state.cats, b.id).length;
-      return { breedId: b.id, label: `${b.displayName}（${count} 隻）`, count, active: b.id === state.breedId };
+      return { breedId: b.id, label: b.displayName, count, active: b.id === state.breedId };
     }),
     slots,
     selectedParentId: state.selectedParentId,

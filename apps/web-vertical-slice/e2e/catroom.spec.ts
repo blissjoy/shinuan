@@ -34,8 +34,24 @@ test('爸爸貓屋：預設聚焦原選爸爸之品種；6 大品種；單品種
   const fatherId = (await page.getByTestId('hub-father-card').getAttribute('data-parent-id')) ?? '';
   await page.getByTestId('hub-father-card').click();
   await expect(page.getByTestId('screen-catroom')).toHaveAttribute('data-screen-id', 'SCR-ADOPT-02A');
-  await expect(page.getByTestId('catroom-title')).toHaveText('爸爸貓屋');
+  await expect(page.getByTestId('catroom-title')).toHaveCount(0);
+  await expect(page.getByTestId('screen-catroom')).not.toContainText('貓屋');
+  await expect(page.getByTestId('catroom-role-badge')).toHaveAttribute('data-role-badge', 'male');
   await expect(page.getByTestId('catroom-bg')).toBeVisible();
+  // 抽屜資訊卡高度固定（切換貓咪不變）、確認鈕位於卡片右下
+  const infoBox = await page.getByTestId('catroom-info').boundingBox();
+  const btnBox = await page.getByTestId('catroom-confirm').boundingBox();
+  expect(btnBox!.height).toBeGreaterThanOrEqual(38);
+  expect(btnBox!.height).toBeLessThanOrEqual(46);
+  expect(btnBox!.x + btnBox!.width).toBeGreaterThan(infoBox!.x + infoBox!.width - 24);
+  expect(btnBox!.y + btnBox!.height).toBeGreaterThan(infoBox!.y + infoBox!.height - 24);
+  const ids = await roomCatIds(page);
+  if (ids.length > 1) {
+    await page.getByTestId(`catroom-avatar-${ids[1]}`).click();
+    const box2 = await page.getByTestId('catroom-info').boundingBox();
+    expect(Math.round(box2!.height)).toBe(Math.round(infoBox!.height));
+  }
+  await page.getByTestId(`catroom-avatar-${fatherId}`).click();
   // 進房預設聚焦原選爸爸（頭像與房內貓皆為選中態，資訊卡為該貓）
   await expect(page.getByTestId(`catroom-avatar-${fatherId}`)).toHaveAttribute('data-selected', 'true');
   await expect(page.getByTestId(`catroom-cat-${fatherId}`)).toHaveAttribute('data-selected', 'true');
@@ -49,7 +65,9 @@ test('爸爸貓屋：預設聚焦原選爸爸之品種；6 大品種；單品種
   for (const breedId of BREED_IDS) {
     expect(counts[breedId]).toBeLessThanOrEqual(5);
     await openBreed(page, breedId);
-    await expect(page.getByTestId('catroom-page')).toHaveText('房間 1/1');
+    await expect(page.getByTestId('catroom-page')).toHaveCount(0);
+    await expect(page.getByTestId('catroom-dots')).toHaveCount(0);
+    await expect(page.getByTestId('catroom-breed-label')).not.toContainText('隻');
     await expect(page.getByTestId('catroom-arrow-prev')).toHaveCount(0);
     await expect(page.getByTestId('catroom-arrow-next')).toHaveCount(0);
     expect(await roomCatIds(page)).toHaveLength(counts[breedId]!);
@@ -113,7 +131,9 @@ test('媽媽貓屋：標題、媽媽候選；點返回鍵不變更原選媽媽',
   const motherBefore = (await page.getByTestId('hub-mother-card').getAttribute('data-parent-id')) ?? '';
   await page.getByTestId('hub-mother-card').click();
   await expect(page.getByTestId('screen-catroom')).toHaveAttribute('data-screen-id', 'SCR-ADOPT-02B');
-  await expect(page.getByTestId('catroom-title')).toHaveText('媽媽貓屋');
+  await expect(page.getByTestId('catroom-title')).toHaveCount(0);
+  await expect(page.getByTestId('catroom-role-badge')).toHaveAttribute('data-role-badge', 'female');
+  await expect(page.getByTestId('screen-catroom')).not.toContainText('媽媽貓屋');
   await expect(page.getByTestId('catroom-confirm')).toHaveText('選牠當媽媽');
   await expect(page.getByTestId('catroom-info-role')).toContainText('♀ 媽媽候選');
   await expect(page.getByTestId(`catroom-avatar-${motherBefore}`)).toHaveAttribute('data-selected', 'true');
@@ -133,8 +153,11 @@ test('多房間（mock 7 隻）：房間 1/2 ⇄ 2/2 箭頭切換與第 2 間房
   await openParents(page, '?vsCatRoomMock=ragdoll:7');
   await page.getByTestId('hub-father-card').click();
   await openBreed(page, 'ragdoll');
-  await expect(page.getByTestId('catroom-breed-label')).toContainText('（7 隻）');
-  await expect(page.getByTestId('catroom-page')).toHaveText('房間 1/2');
+  await expect(page.getByTestId('catroom-breed-label')).not.toContainText('隻');
+  await expect(page.getByTestId('catroom-dots').locator('[data-testid^="catroom-dot-"]')).toHaveCount(2);
+  await expect(page.getByTestId('catroom-dot-0')).toHaveAttribute('data-active', 'true');
+  await expect(page.getByTestId('catroom-dot-1')).toHaveAttribute('data-active', 'false');
+  await expect(page.getByTestId('catroom-arrow-prev')).toHaveCount(1);
   await expect(page.getByTestId('catroom-arrow-prev')).toBeDisabled();
   await expect(page.getByTestId('catroom-arrow-next')).toBeEnabled();
   const room1 = await roomCatIds(page);
@@ -142,7 +165,7 @@ test('多房間（mock 7 隻）：房間 1/2 ⇄ 2/2 箭頭切換與第 2 間房
   await expect(page.getByTestId(`catroom-avatar-${room1[0]}`)).toHaveAttribute('data-selected', 'true');
 
   await page.getByTestId('catroom-arrow-next').click();
-  await expect(page.getByTestId('catroom-page')).toHaveText('房間 2/2');
+  await expect(page.getByTestId('catroom-dot-1')).toHaveAttribute('data-active', 'true');
   await expect(page.getByTestId('catroom-arrow-next')).toBeDisabled();
   await expect(page.getByTestId('catroom-arrow-prev')).toBeEnabled();
   const room2 = await roomCatIds(page);
@@ -157,13 +180,25 @@ test('多房間（mock 7 隻）：房間 1/2 ⇄ 2/2 箭頭切換與第 2 間房
   await expect(page.getByTestId('catroom-confirm')).toBeDisabled();
 
   await page.getByTestId('catroom-arrow-prev').click();
-  await expect(page.getByTestId('catroom-page')).toHaveText('房間 1/2');
+  await expect(page.getByTestId('catroom-dot-0')).toHaveAttribute('data-active', 'true');
   expect(await roomCatIds(page)).toEqual(room1);
   await expect(page.getByTestId(`catroom-avatar-${room1[0]}`)).toHaveAttribute('data-selected', 'true');
 
-  // 切換品種回到「房間 1/1」且隱藏箭頭
+  // 選中貓：光束、較高層級；未選中降透明度
+  const sel = room1[0]!;
+  const other = room1[1]!;
+  await expect(page.getByTestId(`catroom-beam-${sel}`)).toBeVisible();
+  await expect(page.getByTestId(`catroom-beam-${other}`)).toHaveCount(0);
+  const z = async (id: string) => Number(await page.getByTestId(`catroom-slot-${id}`).evaluate((e) => getComputedStyle(e).zIndex));
+  expect(await z(sel)).toBeGreaterThan(await z(other));
+  await expect(page.getByTestId(`catroom-slot-${other}`)).toHaveCSS('opacity', '0.78');
+  await expect(page.getByTestId(`catroom-slot-${sel}`)).toHaveCSS('opacity', '1');
+
+  // 切換品種回到單房：無頁碼、無箭頭、無點點
   await openBreed(page, 'exotic');
-  await expect(page.getByTestId('catroom-page')).toHaveText('房間 1/1');
+  await expect(page.getByTestId('catroom-dots')).toHaveCount(0);
   await expect(page.getByTestId('catroom-arrow-next')).toHaveCount(0);
+  await expect(page.getByTestId('catroom-arrow-prev')).toHaveCount(0);
+  await expect(page.getByText(/房間 \d+\/\d+/)).toHaveCount(0);
   watch.assertClean();
 });

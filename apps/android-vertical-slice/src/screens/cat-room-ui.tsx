@@ -5,7 +5,7 @@
  * 貓咪複用 compose-service.getAppearanceCardUri（7 層 2D 合成）；無外觀或合成失敗時退回色塊／名稱。
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ParentView } from '@shinuan/adoption-flow';
 import { getAppearanceCardUri } from '../compose/compose-service';
 import {
@@ -35,6 +35,8 @@ const VFX_ZZZ = require('../../../../assets/scene/adoption-icons/vfx_02_sleep_zz
 
 const DRAWER_BG = '#FBF4EA';
 const CONFIRM_BG = '#E8A6A0';
+const SPOT_GOLD = '#FFD98A';
+const DRAWER_HEIGHT = 152;
 
 type PetAppearance = ParentView['displayAppearance'];
 
@@ -120,12 +122,31 @@ function SelectionRing({ size }: { size: number }): React.JSX.Element {
         height: size * 0.26,
         borderRadius: size * 0.45,
         backgroundColor: COLORS.pink,
-        borderWidth: 3,
+        borderWidth: 5,
         borderColor: COLORS.pinkStrong,
         opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.55, 0.95] }),
         transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1.08] }) }],
       }}
     />
+  );
+}
+
+/** 暖金聚光燈光束：半透明漸層層疊 View（梯形近似，零新依賴）。 */
+function Spotlight({ size }: { size: number }): React.JSX.Element {
+  const layers = [
+    { w: 1.5, h: 1.9, o: 0.1 },
+    { w: 1.2, h: 1.6, o: 0.14 },
+    { w: 0.9, h: 1.3, o: 0.18 },
+  ];
+  return (
+    <View testID="catroom-spotlight" pointerEvents="none" style={{ position: 'absolute', bottom: 0, alignItems: 'center', justifyContent: 'flex-end', width: size * 1.5, height: size * 1.9 }}>
+      {layers.map((l, i) => (
+        <View
+          key={i}
+          style={{ position: 'absolute', bottom: 0, width: size * l.w, height: size * l.h, borderTopLeftRadius: size * l.w * 0.5, borderTopRightRadius: size * l.w * 0.5, borderBottomLeftRadius: size * 0.3, borderBottomRightRadius: size * 0.3, backgroundColor: SPOT_GOLD, opacity: l.o }}
+        />
+      ))}
+    </View>
   );
 }
 
@@ -200,9 +221,12 @@ export function CatRoomScreen(props: {
                   marginTop: -size,
                   alignItems: 'center',
                   justifyContent: 'flex-end',
-                  zIndex: Math.round(slot.anchor.yPct) + (slot.selected ? 100 : 0),
+                  zIndex: Math.round(slot.anchor.yPct) + (slot.selected ? 200 : 0),
+                  opacity: slot.selected ? 1 : 0.78,
+                  transform: [{ scale: slot.selected ? 1.12 : 1 }],
                 }}
               >
+                {slot.showSelectionFx ? <Spotlight size={size} /> : null}
                 {slot.showSelectionFx ? <SelectionRing size={size} /> : null}
                 <View style={{ transform: [{ scaleX: slot.anchor.flipX ? -1 : 1 }] }}>
                   <CatImage view={slot.view} size={size} testID={`catroom-cat-image-${slot.parentId}`} />
@@ -216,24 +240,17 @@ export function CatRoomScreen(props: {
           })
         : null}
 
-      {/* 頂部：返回、標題、房間頁碼 */}
+      {/* 頂部單行：← ＋中央品種下拉膠囊（不顯示「爸爸／媽媽貓屋」字樣） */}
       <View style={st.topRow}>
         <Pressable testID="catroom-back" accessibilityRole="button" accessibilityLabel="返回" onPress={props.onBack} style={st.iconBtn}>
           <Image source={ICO_BACK} style={st.iconImg} resizeMode="contain" />
         </Pressable>
-        <Text testID="catroom-title" style={st.title}>
-          {view.title}
-        </Text>
-        <View style={st.pageChip}>
-          <Text testID="catroom-page-label" style={st.small}>
-            {view.pageLabel}
-          </Text>
-        </View>
       </View>
 
       {/* 品種膠囊與下拉 */}
       <View style={st.breedWrap}>
         <Pressable testID="catroom-breed-capsule" accessibilityRole="button" onPress={() => setMenuOpen((o) => !o)} style={st.breedCapsule}>
+          <Image source={male ? ICO_MALE : ICO_FEMALE} style={st.gender} resizeMode="contain" />
           <Text style={st.small}>{view.breedCapsuleLabel}</Text>
           <Image source={ICO_DROPDOWN} style={st.dropdown} resizeMode="contain" />
         </Pressable>
@@ -283,6 +300,15 @@ export function CatRoomScreen(props: {
         </>
       ) : null}
 
+      {/* 多房間點點（單房不顯示） */}
+      {view.showRoomPagination ? (
+        <View testID="catroom-pagination" style={st.dots} pointerEvents="none">
+          {view.pageDots.map((d) => (
+            <View key={d.index} testID={`catroom-dot-${d.index}`} style={[st.dot, d.active ? st.dotOn : null]} />
+          ))}
+        </View>
+      ) : null}
+
       {/* 底部：5 頭像列＋抽屜資訊卡 */}
       <View style={st.bottom}>
         <View style={st.avatarRow} testID="catroom-avatars">
@@ -309,22 +335,22 @@ export function CatRoomScreen(props: {
               <Text testID="catroom-info-name" style={st.infoName}>
                 {info.name}　{info.breedLabel}
               </Text>
-              <View style={st.tagRow}>
+              <ScrollView testID="catroom-tags-scroll" style={st.tagScroll} contentContainerStyle={st.tagRow} nestedScrollEnabled>
                 {info.summaryTagLabels.map((label) => (
                   <View key={label} style={st.tag}>
                     <Text style={st.tagText}>{label}</Text>
                   </View>
                 ))}
-              </View>
-              {info.hasPlaceholderWarning ? (
-                <View testID="catroom-warning">
-                  {info.placeholderWarnings.map((w) => (
-                    <Text key={`${w.code}-${w.field}`} style={st.warning}>
-                      {w.message}
-                    </Text>
-                  ))}
-                </View>
-              ) : null}
+                {info.hasPlaceholderWarning ? (
+                  <View testID="catroom-warning" style={{ width: '100%' }}>
+                    {info.placeholderWarnings.map((w) => (
+                      <Text key={`${w.code}-${w.field}`} style={st.warning}>
+                        {w.message}
+                      </Text>
+                    ))}
+                  </View>
+                ) : null}
+              </ScrollView>
               <Pressable
                 testID="catroom-confirm"
                 accessibilityRole="button"
@@ -353,13 +379,15 @@ export function CatRoomScreen(props: {
 const st = StyleSheet.create({
   root: { width: '100%', aspectRatio: CAT_ROOM_BASE_ASPECT.width / CAT_ROOM_BASE_ASPECT.height, borderRadius: 14, overflow: 'hidden', backgroundColor: COLORS.paper },
   bg: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
-  topRow: { position: 'absolute', top: 8, left: 8, right: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', zIndex: 300 },
+  topRow: { position: 'absolute', top: 8, left: 8, flexDirection: 'row', alignItems: 'center', zIndex: 320 },
   iconBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: DRAWER_BG, alignItems: 'center', justifyContent: 'center' },
   iconImg: { width: 28, height: 28 },
-  title: { fontFamily: FONT, fontSize: 22, fontWeight: '700', color: COLORS.text },
-  pageChip: { backgroundColor: DRAWER_BG, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   small: { fontFamily: FONT, fontSize: 13, color: COLORS.text },
-  breedWrap: { position: 'absolute', top: 60, left: 0, right: 0, alignItems: 'center', zIndex: 310 },
+  dots: { position: 'absolute', left: 0, right: 0, bottom: DRAWER_HEIGHT + 78, flexDirection: 'row', justifyContent: 'center', zIndex: 300 },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#FFFFFF', opacity: 0.6, marginHorizontal: 3 },
+  dotOn: { backgroundColor: COLORS.pinkStrong, opacity: 1 },
+  tagScroll: { flex: 1, marginTop: 4, marginRight: 4 },
+  breedWrap: { position: 'absolute', top: 12, left: 0, right: 0, alignItems: 'center', zIndex: 310 },
   breedCapsule: { flexDirection: 'row', alignItems: 'center', backgroundColor: DRAWER_BG, borderRadius: 999, paddingHorizontal: 14, minHeight: 40 },
   dropdown: { width: 18, height: 18, marginLeft: 6 },
   menu: { marginTop: 4, backgroundColor: DRAWER_BG, borderRadius: 16, padding: 6, minWidth: 180 },
@@ -370,15 +398,15 @@ const st = StyleSheet.create({
   avatarRow: { flexDirection: 'row', justifyContent: 'center', marginBottom: 6 },
   avatar: { width: 54, height: 54, borderRadius: 27, borderWidth: 2, borderColor: '#FFFFFF', backgroundColor: DRAWER_BG, alignItems: 'center', justifyContent: 'center', marginHorizontal: 4 },
   avatarOn: { borderColor: COLORS.pinkStrong, borderWidth: 4, backgroundColor: COLORS.pink },
-  drawer: { backgroundColor: DRAWER_BG, borderRadius: 24, padding: 12 },
+  drawer: { backgroundColor: DRAWER_BG, borderRadius: 24, padding: 12, height: DRAWER_HEIGHT },
   infoHead: { flexDirection: 'row', alignItems: 'center' },
   gender: { width: 20, height: 20, marginRight: 4 },
   infoName: { fontFamily: FONT, fontSize: 18, fontWeight: '700', color: COLORS.text, marginTop: 2 },
-  tagRow: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 4 },
+  tagRow: { flexDirection: 'row', flexWrap: 'wrap', paddingBottom: 4 },
   tag: { backgroundColor: COLORS.butter, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, marginRight: 4, marginBottom: 2 },
   tagText: { fontFamily: FONT, fontSize: 12, color: COLORS.text },
   warning: { fontFamily: FONT, fontSize: 12, color: COLORS.textSecondary, marginTop: 2 },
-  confirm: { flexDirection: 'row', alignSelf: 'flex-end', minHeight: 48, borderRadius: 24, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: CONFIRM_BG, marginTop: 8 },
-  confirmText: { fontFamily: FONT, fontSize: 17, fontWeight: '700', color: COLORS.text },
+  confirm: { position: 'absolute', right: 12, bottom: 12, flexDirection: 'row', height: 42, borderRadius: 21, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: CONFIRM_BG },
+  confirmText: { fontFamily: FONT, fontSize: 15, fontWeight: '700', color: COLORS.text },
   fallbackName: { fontFamily: FONT, fontSize: 11, color: COLORS.text, position: 'absolute', bottom: 0 },
 });

@@ -304,12 +304,44 @@ select {
   object-fit: contain;
 }
 
-.hub-gender-badge {
+.hub-role-pill {
   position: absolute;
   left: calc(var(--space-unit) * 2);
   top: calc(var(--space-unit) * 2);
-  width: calc(var(--space-unit) * 6);
-  height: calc(var(--space-unit) * 6);
+  padding: calc(var(--space-unit) * 0.5) calc(var(--space-unit) * 2);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-primary);
+  font-size: var(--font-caption-size);
+  line-height: 1.4;
+}
+
+.hub-role-father {
+  background-color: var(--color-accent-sky);
+}
+
+.hub-role-mother {
+  background-color: var(--color-accent-pink);
+}
+
+.hub-change-hint {
+  font-size: var(--font-caption-size);
+  opacity: 0.7;
+}
+
+.hub-prob-title {
+  margin: 0;
+  text-align: center;
+  font-size: var(--font-label-size);
+  font-weight: var(--font-label-weight);
+}
+
+.hub-slot-frost {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background-color: var(--color-bg-card);
+  opacity: 0.35;
+  pointer-events: none;
 }
 
 .hub-check {
@@ -346,16 +378,22 @@ select {
 }
 
 .hub-slot {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   aspect-ratio: 1 / 1;
   border: var(--stroke-outline);
-  border-radius: var(--radius-card);
+  border-radius: 50%;
 }
 
 .hub-slot.solid .hub-appearance {
   width: 100%;
+}
+
+.hub-slot.solid .hub-appearance-img {
+  filter: blur(var(--space-unit));
 }
 
 .hub-slot.dashed {
@@ -386,16 +424,23 @@ select {
 }
 
 .hub-free {
-  align-self: center;
+  align-self: flex-end;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-gap);
-  padding: var(--space-gap) calc(var(--space-unit) * 3);
+  gap: var(--space-unit);
+  height: calc(var(--space-unit) * 5.5);
+  padding: 0 calc(var(--space-unit) * 2);
   border: var(--stroke-outline);
   border-radius: var(--radius-pill);
+  font-size: var(--font-caption-size);
+  line-height: 1;
 }
 
-.hub-free-icon,
+.hub-free-icon {
+  width: calc(var(--space-unit) * 3.5);
+  height: calc(var(--space-unit) * 3.5);
+}
+
 .hub-btn-icon {
   width: calc(var(--space-unit) * 5);
   height: calc(var(--space-unit) * 5);
@@ -433,7 +478,7 @@ select {
   left: 0;
   right: 0;
   top: 0;
-  z-index: 5;
+  z-index: 7;
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
@@ -473,10 +518,8 @@ select {
 }
 
 .catroom-breed {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 11%;
+  position: relative;
+  justify-self: center;
   z-index: 6;
   display: flex;
   flex-direction: column;
@@ -708,6 +751,10 @@ select {
 }
 
 .catroom-info {
+  position: relative;
+  box-sizing: border-box;
+  height: calc(var(--space-unit) * 38);
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: var(--space-gap);
@@ -741,13 +788,98 @@ select {
   font-size: var(--font-caption-size);
 }
 
+.catroom-info-tags {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: calc(var(--space-unit) * 16);
+  overflow-y: auto;
+  padding-right: calc(var(--space-unit) * 28);
+  scrollbar-width: thin;
+}
+
 .catroom-confirm {
-  align-self: flex-end;
+  position: absolute;
+  right: calc(var(--space-unit) * 3);
+  bottom: calc(var(--space-unit) * 3);
   width: auto;
+  height: calc(var(--space-unit) * 10.5);
+  min-height: 0;
   display: inline-flex;
   align-items: center;
   gap: var(--space-gap);
-  padding: 0 calc(var(--space-unit) * 5);
+  padding: 0 calc(var(--space-unit) * 4);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.catroom-confirm .hub-btn-icon {
+  width: calc(var(--space-unit) * 4.5);
+  height: calc(var(--space-unit) * 4.5);
+}
+
+/* 頂部單行：返回＋中央品種膠囊；性別徽章在膠囊左側 */
+.catroom-topbar-spacer {
+  width: calc(var(--space-unit) * 10);
+  height: calc(var(--space-unit) * 10);
+}
+
+.catroom-breed-gender {
+  width: calc(var(--space-unit) * 5);
+  height: calc(var(--space-unit) * 5);
+}
+
+.catroom-dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10%;
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+  gap: var(--space-gap);
+  pointer-events: none;
+}
+
+.catroom-dot {
+  width: calc(var(--space-unit) * 2);
+  height: calc(var(--space-unit) * 2);
+  border-radius: 50%;
+  background-color: var(--color-bg-card);
+  opacity: 0.6;
+}
+
+.catroom-dot.active {
+  background-color: var(--color-accent-pink-strong);
+  opacity: 1;
+}
+
+/* 選中貓：暖金聚光燈光束、放大、加粗腳底光圈；未選中降透明度 */
+.catroom-beam {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 90%;
+  height: 130%;
+  transform: translateX(-50%);
+  background: linear-gradient(to bottom, var(--color-accent-butter), transparent);
+  opacity: 0.8;
+  clip-path: polygon(35% 0, 65% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.catroom-slot[data-selected='true'] .catroom-cat {
+  transform-origin: bottom center;
+  scale: 1.12;
+}
+
+.catroom-slot[data-selected='false'] {
+  opacity: 0.78;
+}
+
+.catroom-ring {
+  height: 26%;
+  border: calc(var(--space-unit) * 1) solid var(--color-accent-pink-strong);
 }
 
 .lock-avatar {

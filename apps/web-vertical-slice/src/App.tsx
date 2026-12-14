@@ -172,7 +172,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   const viewed = flow.litter?.kittens.find((k) => k.kitten.kittenId === flow.viewedKittenId) ?? null;
   const remaining = remainingLittersText(statusOf(flow, sampleClock()));
   const litterStatus = statusOf(flow, sampleClock());
-  const freeText = litterStatus === null || litterStatus.testMode ? null : `今日免費 ${litterStatus.remainingLitters}/${litterStatus.limit} 胎`;
+  const freeText = litterStatus === null ? null : litterStatus.testMode ? '今日不限胎（測試）' : `今日 ${litterStatus.remainingLitters}/${litterStatus.limit} 胎`;
   const remainingNode =remaining === null ? null : <RemainingLitters text={remaining} />;
   const resumeNode = canResumePendingLitter(flow) ? (
     <Button
@@ -246,7 +246,6 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
           }}
           freeText={freeText}
           birthLabel={birthIsResume(flow, seed) ? '繼續上次那一胎' : undefined}
-          extra={remainingNode}
           onBirth={() => {
             if (birthNeedsAbandonConfirm(flow, seed)) setConfirm('birth');
             else act(seed === '' ? { type: 'CONFIRM_PAIRING' } : { type: 'CONFIRM_PAIRING', litterSeed: seed });

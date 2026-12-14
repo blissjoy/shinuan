@@ -17,9 +17,37 @@ test('進入中控台：預載預設推薦配對；5 格預覽＝3 實心＋2 �
   await expect(page.getByTestId('prob-likeFather')).toContainText('像爸爸色');
   await expect(page.getByTestId('prob-likeMother')).toContainText('像媽媽色');
   await expect(page.getByTestId('prob-surprise')).toContainText('驚喜新色');
-  await expect(page.getByTestId('free-badge')).toContainText('今日免費 3/3 胎');
+  await expect(page.getByTestId('free-badge')).toContainText('今日 3/3 胎');
   await expect(page.getByTestId('btn-birth')).toContainText('迎接一胎小貓');
   watch.assertClean();
+});
+
+test('D1 精修：爸媽身分標籤、單一標題與胎數膠囊、機率條在 5 格圓框之上、圓框正圓與柔霧', async ({ page }) => {
+  await openParents(page);
+  await expect(page.getByTestId('hub-father-role')).toHaveText('♂ 爸爸');
+  await expect(page.getByTestId('hub-mother-role')).toHaveText('♀ 媽媽');
+  await expect(page.getByTestId('hub-father-hint')).toHaveText('點此更換 ▾');
+  await expect(page.getByTestId('hub-mother-hint')).toHaveText('點此更換 ▾');
+  await expect(page.getByTestId('hub-prob-title')).toHaveText('這對爸媽的寶寶預測');
+  // 單一標題、單一胎數膠囊，且無第二行「今日剩餘」
+  await expect(page.getByText('拾起你我緣分')).toHaveCount(1);
+  await expect(page.getByTestId('free-badge')).toHaveCount(1);
+  await expect(page.getByText('今日剩餘')).toHaveCount(0);
+  await expect(page.getByText('今日免費')).toHaveCount(0);
+  const badge = await page.getByTestId('free-badge').boundingBox();
+  expect(badge!.height).toBeLessThanOrEqual(28);
+  // 機率條位於 5 格圓框之上
+  const bar = await page.getByTestId('prob-bar').boundingBox();
+  const slots = await page.getByTestId('hub-slots').boundingBox();
+  expect(bar!.y + bar!.height).toBeLessThanOrEqual(slots!.y);
+  // 前 3 格正圓與柔霧
+  for (const i of [0, 1, 2]) {
+    const slot = page.getByTestId(`hub-slot-${i}`);
+    await expect(slot).toHaveCSS('border-radius', '50%');
+    await expect(slot).toHaveCSS('overflow', 'hidden');
+    await expect(page.getByTestId(`hub-slot-frost-${i}`)).toHaveCount(1);
+  }
+  await expect(page.locator('.hub-slot.solid .hub-appearance-img').first()).toHaveCSS('filter', 'blur(4px)');
 });
 
 test('無「怎麼挑爸媽？」與 ico_12', async ({ page }) => {
