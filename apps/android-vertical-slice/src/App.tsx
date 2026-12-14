@@ -16,6 +16,7 @@ import { SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import {
   commitFlowResult,
   getSelectableParentPairs,
+  resolveHubEntryState,
   type AdoptionSessionStore,
   type ClockSample,
   type FlowAction,
@@ -56,7 +57,9 @@ import {
   TestModeBanner,
   TestToolsSection,
 } from './screens/r1-ui';
-import { ConfirmPairingScreen, EntryScreen, HomeScreen, LitterScreen, NamingScreen, SelectParentsScreen, ViewKittenScreen } from './screens/screens';
+import { AdoptHubScreen } from './screens/hub-ui';
+import { EntryScreen, HomeScreen, LitterScreen, NamingScreen, ViewKittenScreen } from './screens/screens';
+import { swapParentsActions } from './view-model/hub';
 import { Button, COLORS, ErrorBox, TopBar } from './screens/ui';
 import { SCREEN_TITLES, flowErrorText, resetFlow, screenOf, type UiRoute } from './view-model/flow';
 import {
@@ -151,7 +154,8 @@ async function startup(): Promise<BootState> {
   return {
     phase: 'ready',
     source,
-    flow: booted.flow,
+    // SCR-ADOPT-01：啟動即決定中控台入口（有未領養胎直導 LITTER_RESULT；否則預載預設推薦父母進 CONFIRM_PAIRING）
+    flow: resolveHubEntryState(source, booted.flow, clock),
     store,
     seedProvider,
     clock,
@@ -200,6 +204,7 @@ export default function App(): React.JSX.Element {
 function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const { source, store, seedProvider, allowed } = boot;
   const pairs = useMemo(() => getSelectableParentPairs(source), [source]);
+  const parentViews = useMemo(() => (typeof source.listParents === 'function' ? source.listParents() : null), [source]);
 
   const [route, setRoute] = useState<UiRoute>('ENTRY');
   const [flow, setFlowState] = useState<FlowState>(boot.flow);
@@ -532,11 +537,18 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     [],
   );
 
+  // SCR-ADOPT-01：進入流程且仍在 SELECT_PARENTS（重置後、首次進場）時，預載預設推薦父母（或直導未領養胎）
+  useEffect(() => {
+    if (route !== 'FLOW' || busy || flowRef.current.step !== 'SELECT_PARENTS') return;
+    const next = resolveHubEntryState(source, flowRef.current, clockRef.current);
+    if (next !== flowRef.current) setFlow(next);
+  }, [route, busy, flow.step]);
+
   const screen = screenOf(route, flow);
   const backAllowed: Record<string, (() => void) | null> = {
     ENTRY: null,
     SELECT_PARENTS: () => setRoute('ENTRY'),
-    CONFIRM_PAIRING: () => act({ type: 'BACK' }),
+    CONFIRM_PAIRING: () => setRoute('ENTRY'),
     LITTER_RESULT: () => act({ type: 'BACK' }),
     VIEW_KITTEN: () => act({ type: 'BACK' }),
     NAMING: () => act({ type: 'BACK' }),
@@ -584,29 +596,19 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       );
       break;
     case 'SELECT_PARENTS':
-      body = (
-        <SelectParentsScreen
-          pairs={pairs}
-          fatherId={fatherId}
-          motherId={motherId}
-          onPickFather={setFatherId}
-          onPickMother={setMotherId}
-          extra={
-            <>
-              {remainingNode}
-              {resumeNode}
-            </>
-          }
-          onNext={() => fatherId && motherId && act({ type: 'SELECT_PARENTS', fatherParentId: fatherId, motherParentId: motherId })}
-        />
-      );
+      // 中控台入口由 effect 預載；無合法配對（預載失敗）時留在此處顯示提示
+      body = missing(pairs.length === 0 ? '沒有可用的父母配對' : '正在準備配對中控台…');
       break;
     case 'CONFIRM_PAIRING':
       body = flow.pairingPreview ? (
-        <ConfirmPairingScreen
+        <AdoptHubScreen
           preview={flow.pairingPreview}
+          pairs={pairs}
+          parentViews={parentViews}
+          status={statusOf(flow, clockRef.current)}
+          canResume={canResumePendingLitter(flow)}
           birthLabel={birthIsResume(flow, seed) ? '繼續上次那一胎' : undefined}
-          extra={remainingNode}
+          onSwap={(f, m) => run(swapParentsActions(f, m))}
           onBirth={() => {
             if (birthNeedsAbandonConfirm(flow, seed)) setConfirm('birth');
             else act(seed === '' ? { type: 'CONFIRM_PAIRING' } : { type: 'CONFIRM_PAIRING', litterSeed: seed });

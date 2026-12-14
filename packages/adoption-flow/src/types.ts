@@ -168,6 +168,8 @@ export interface ParentView {
   readonly displayAppearance: PetAppearance;
   /** F-5：顯示外觀之暫代警告（原樣轉述 cat-compositor，可為空陣列）。 */
   readonly placeholderWarnings: readonly PlaceholderWarning[];
+  /** D20：關鍵基因標籤鍵（game-core `resolveGeneticsSummaryTags`），UI 只轉譯、不解讀基因型；無來源時為空陣列。 */
+  readonly summaryTags: readonly string[];
 }
 
 // ---------------------------------------------------------------------------

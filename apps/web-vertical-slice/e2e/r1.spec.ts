@@ -3,7 +3,7 @@
  * 涵蓋：剩餘胎數、重新載入後續玩／不扣次數、放棄確認、重抽、每日上限、測試模式、清除紀錄、損壞紀錄、兄弟姊妹提示、連點只扣一次。
  */
 import { expect, test, type Page } from '@playwright/test';
-import { ConsoleWatch, FATHER, MOTHER, SESSION_STORAGE_KEY, birthAndWaitCards, fixtureEntry, openParents, pickPairAndConfirm, selectSeed, vs, waitStageSettled } from './helpers';
+import { ConsoleWatch, FATHER, SESSION_STORAGE_KEY, birthAndWaitCards, fixtureEntry, openParents, pickPairAndConfirm, selectSeed, vs, waitStageSettled } from './helpers';
 
 const REMAINING = '[data-testid="r1-remaining"]';
 
@@ -79,18 +79,19 @@ test('不同父母時放棄現有待領養胎需確認；取消後停在配對�
   await pickPairAndConfirm(page);
   await birthAndWaitCards(page);
   await page.getByTestId('btn-back-to-pairing').click();
-  await page.getByTestId('btn-back').click();
-  await expect(page.getByTestId('screen-select-parents')).toBeVisible();
-  // 另選一組父母（不同於 FATHER／MOTHER）
-  const fathers = page.getByTestId('fathers').locator('[data-testid^="parent-card-"]:not([data-testid="parent-card-' + FATHER + '"])').first();
-  await fathers.click();
-  await page.getByTestId(`parent-card-${MOTHER}`).click();
-  await page.getByTestId('btn-next').click();
-  await expect(page.getByTestId('screen-confirm-pairing')).toBeVisible();
+  await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
+  // 換貓：另選一隻爸爸（不同於 FATHER），母親不變
+  await page.getByTestId('hub-father-card').click();
+  await page
+    .getByTestId('parent-picker')
+    .locator('[data-testid^="parent-card-"]:not([data-testid="parent-card-' + FATHER + '"]):not([disabled])')
+    .first()
+    .click();
+  await expect(page.getByTestId('hub-father-card')).not.toHaveAttribute('data-parent-id', FATHER);
   await page.getByTestId('btn-birth').click();
   await expect(page.getByTestId('abandon-confirm-message')).toHaveText('此胎貓咪將由其他玩家領養，確定要放棄這一胎嗎？');
   await page.getByTestId('abandon-confirm-cancel').click();
-  await expect(page.getByTestId('screen-confirm-pairing')).toBeVisible();
+  await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
   expect(await vs(page, (api) => api.getPendingLitter() !== null)).toBe(true);
   watch.assertClean();
 });
@@ -99,7 +100,11 @@ test('連點誕生只扣一胎（存檔進行中不再派發）', async ({ page 
   const watch = new ConsoleWatch(page);
   await openParents(page);
   await pickPairAndConfirm(page);
-  await page.getByTestId('btn-birth').dblclick();
+  // 同一事件迴圈連續兩次 click（存檔完成前），不受畫面切換後版面差異影響
+  await page.getByTestId('btn-birth').evaluate((el) => {
+    (el as HTMLButtonElement).click();
+    (el as HTMLButtonElement).click();
+  });
   await expect(page.getByTestId('screen-litter')).toBeVisible();
   await expect(page.locator('[data-image-state="loading"]')).toHaveCount(0, { timeout: 120_000 });
   await page.getByTestId('btn-back-to-pairing').click();

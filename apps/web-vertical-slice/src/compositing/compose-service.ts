@@ -13,6 +13,7 @@ import { decodePng, encodePng, fetchBytes, rgbaToObjectUrl } from './browser-cod
 import { activeFault } from './faults';
 import {
   CompositingError,
+  type Appearance,
   composeCardSnapshot,
   composeKitten,
   createKittenCompositor,
@@ -100,6 +101,32 @@ export function getCardImageUrl(view: KittenView): Promise<string> {
   return p;
 }
 
+const appearanceUrls = new Map<string, Promise<string>>();
+
+/**
+ * 以外觀（`PetAppearance`）為輸入之靜態圖（Object URL）：供 SCR-ADOPT-01 代表花色預覽與父母立繪使用
+ * （topCoats[i].appearance、父母 displayAppearance）。相同外觀只合成一次；既有 `KittenView` 路徑不變。
+ */
+export function getAppearanceImageUrl(appearance: Appearance): Promise<string> {
+  const key = JSON.stringify(appearance);
+  let p = appearanceUrls.get(key);
+  if (!p) {
+    p = (async () => {
+      const { pool } = await getPool();
+      if (activeFault() === 'compose') throw new CompositingError('compose', '合成失敗：診斷用故障注入（vsFault=compose）');
+      const compositor = createKittenCompositor(pool);
+      const composed = composeKitten(compositor, appearance, now);
+      const snap = composeCardSnapshot(composed, CARD_SNAPSHOT_SIZE);
+      const url = await rgbaToObjectUrl(snap);
+      resolvedCardUrls.add(url);
+      return url;
+    })();
+    p.catch(() => appearanceUrls.delete(key));
+    appearanceUrls.set(key, p);
+  }
+  return p;
+}
+
 let stageCache: { kittenId: string; slots: Promise<EncodedSlot[]> } | null = null;
 
 /** Rive 注入用 17 槽 PNG（1024）；只保留最近 1 隻。 */
@@ -125,6 +152,7 @@ export function releaseComposeCaches(): void {
   for (const url of resolvedCardUrls) URL.revokeObjectURL(url);
   resolvedCardUrls.clear();
   cardUrls.clear();
+  appearanceUrls.clear();
   stageCache = null;
   COMPOSE_LOG.length = 0;
 }

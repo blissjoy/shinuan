@@ -9,11 +9,14 @@ import {
   DATA_SOURCE_TAGS,
   FIXTURE_DATA_SOURCE_TAGS,
   buildParentDisplayAppearance,
+  createFixtureDataSource,
   createLiveDataSource,
+  parseFixtureCore,
   type CollectWarnings,
   type LitterSeedProvider,
   type PlaceholderWarning,
 } from '../src/index';
+import { resolveGeneticsSummaryTags } from '../../game-core/src/index';
 import { REPO_ROOT, loadGeneticsConfig } from '../src/node/generate';
 
 const HEAVY_TIMEOUT = 120_000;
@@ -129,6 +132,23 @@ describe('listParentPairs／listParents 數量（AC-3、AC-6b）', () => {
     // 第二次呼叫沿用同一份結果，不重複收集
     expect(source.listParents()).toBe(views);
     expect(collector.calls).toHaveLength(presetParents.length);
+  });
+
+  it('D20：listParents 每筆 summaryTags 等於 game-core resolveGeneticsSummaryTags(coatGenotype)，且已凍結（陣列非 null）', () => {
+    const { source } = makeSource();
+    const views = source.listParents();
+    for (const view of views) {
+      expect(view.summaryTags).toEqual(resolveGeneticsSummaryTags(view.parent.coatGenotype));
+      expect(Object.isFrozen(view.summaryTags)).toBe(true);
+    }
+    expect(views.some((v) => v.summaryTags.length > 0)).toBe(true);
+  });
+
+  it('D20：夾具資料來源不提供 listParents（UI 降級為文字卡，無標籤）', () => {
+    const parsed = parseFixtureCore(JSON.parse(readFileSync(join(REPO_ROOT, 'packages', 'adoption-flow', 'fixtures', 'fixture-core.v1.json'), 'utf8')));
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(createFixtureDataSource(parsed.fixture).listParents).toBeUndefined();
   });
 });
 
