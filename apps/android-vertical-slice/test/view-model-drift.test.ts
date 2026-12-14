@@ -225,4 +225,14 @@ describe('#201 貓屋：view-model/cat-room.ts 與 Web 位元組與行為一致'
       }
     }
   });
+  it('分頁旗標與品種選項文案雙端一致（不含隻數、單房隱藏頁碼）', () => {
+    const w = webCatRoom.buildCatRoomView(webCatRoom.createCatRoomState('father', cats, 'm0'));
+    const a = andCatRoom.buildCatRoomView(andCatRoom.createCatRoomState('father', cats, 'm0'));
+    expect([a.showRoomPagination, a.pageDots, a.canGoPrev, a.canGoNext]).toEqual([w.showRoomPagination, w.pageDots, w.canGoPrev, w.canGoNext]);
+    expect(a.showRoomPagination).toBe(true);
+    expect(a.breedOptions.map((o) => o.label)).toEqual(w.breedOptions.map((o) => o.label));
+    expect(a.breedOptions.some((o) => o.label.includes('隻'))).toBe(false);
+    const single = andCatRoom.buildCatRoomView(andCatRoom.selectCatRoomBreed(andCatRoom.createCatRoomState('father', cats, 'm0'), 'domestic'));
+    expect([single.showRoomPagination, single.pageDots]).toEqual([false, []]);
+  });
 });

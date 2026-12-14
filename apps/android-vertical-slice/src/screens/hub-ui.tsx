@@ -26,6 +26,10 @@ const ICO_HEART = require('../../../../assets/scene/adoption-icons/ico_07_double
 const ICO_SPARKLE = require('../../../../assets/scene/adoption-icons/ico_08_sparkle_stars.png');
 const ICO_MYSTERY = require('../../../../assets/scene/adoption-icons/ico_09_mystery_question.png');
 
+const ROLE_FATHER_BG = '#A9CBE3';
+const ROLE_MOTHER_BG = '#F7C8C4';
+const ROLE_TEXT = '#3A281E';
+
 const BAR_BG = { likeFather: COLORS.card, likeMother: COLORS.butter, surprise: COLORS.pink } as const;
 
 function Swatch({ hex, size, testID }: { hex: string | null; size: number; testID?: string }): React.JSX.Element {
@@ -116,6 +120,10 @@ function ParentCard(props: { role: 'father' | 'mother'; parentId: string; view: 
   const name = view?.parent.name ?? parentName(parentId);
   return (
     <Pressable testID={`hub-parent-${props.role}`} onPress={props.onPress} style={s.parentCard} accessibilityRole="button">
+      <View testID={`hub-role-capsule-${props.role}`} style={[s.roleCapsule, { backgroundColor: male ? ROLE_FATHER_BG : ROLE_MOTHER_BG }]}>
+        <Image source={male ? ICO_MALE : ICO_FEMALE} style={s.roleIcon} />
+        <Text style={s.roleText}>{male ? '爸爸' : '媽媽'}</Text>
+      </View>
       <Image source={ICO_CHECK} style={s.check} />
       {view ? (
         <AppearanceImage
@@ -143,6 +151,9 @@ function ParentCard(props: { role: 'father' | 'mother'; parentId: string; view: 
           ))}
         </View>
       ) : null}
+      <Text testID={`hub-change-${props.role}`} style={s.changeHint}>
+        點此更換 ▾
+      </Text>
     </Pressable>
   );
 }
@@ -195,8 +206,8 @@ export function AdoptHubScreen(props: {
         <Text style={s.title}>拾起你我緣分</Text>
         {badge ? (
           <View style={s.badge} testID="hub-quota-badge">
-            <Image source={ICO_PAW} style={s.gender} />
-            <Text style={s.small}>{badge}</Text>
+            <Image source={ICO_PAW} style={s.badgeIcon} />
+            <Text style={s.badgeText}>{badge}</Text>
           </View>
         ) : null}
       </View>
@@ -207,7 +218,7 @@ export function AdoptHubScreen(props: {
         <ParentCard role="mother" parentId={motherId} view={find(motherId)} onPress={() => parentViews !== null && setPicking('mother')} />
       </View>
       <View style={s.panel}>
-        <Text style={s.heading}>寶寶特徵預測</Text>
+        <Text style={s.heading} testID="hub-prob-title">這對爸媽的寶寶預測</Text>
         <View style={s.bar} testID="probability-bar">
           {bar
             .filter((g) => g.pct > 0)
@@ -262,7 +273,13 @@ const s = StyleSheet.create({
   root: { padding: 12, borderRadius: 14, overflow: 'hidden' },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
   title: { fontFamily: HUB_FONT, fontSize: 22, fontWeight: '700', color: COLORS.text },
-  badge: { flexDirection: 'row', alignItems: 'center', backgroundColor: COLORS.card, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  badge: { flexDirection: 'row', alignItems: 'center', backgroundColor: COLORS.card, borderRadius: 999, paddingHorizontal: 8, height: 26 },
+  badgeIcon: { width: 14, height: 14, marginRight: 3 },
+  badgeText: { fontFamily: HUB_FONT, fontSize: 12, color: COLORS.text },
+  roleCapsule: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', borderRadius: 999, paddingHorizontal: 10, height: 26, marginBottom: 4 },
+  roleIcon: { width: 16, height: 16, marginRight: 3 },
+  roleText: { fontFamily: HUB_FONT, fontSize: 14, fontWeight: '700', color: ROLE_TEXT },
+  changeHint: { fontFamily: HUB_FONT, fontSize: 12, color: ROLE_TEXT, marginTop: 6 },
   row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
   pairRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   parentCard: { flex: 1, backgroundColor: COLORS.card, borderRadius: 24, padding: 10, alignItems: 'center' },
@@ -278,7 +295,7 @@ const s = StyleSheet.create({
   heading: { fontFamily: HUB_FONT, fontSize: 18, fontWeight: '700', color: COLORS.text, marginBottom: 6 },
   bar: { flexDirection: 'row', height: 28, borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: COLORS.textSecondary, marginBottom: 6 },
   slotRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 10 },
-  slot: { width: 56, height: 56, borderRadius: 28, backgroundColor: COLORS.sheet, alignItems: 'center', justifyContent: 'center' },
+  slot: { width: 56, height: 56, borderRadius: 28, overflow: 'hidden', borderWidth: 2, borderColor: COLORS.card, backgroundColor: COLORS.sheet, alignItems: 'center', justifyContent: 'center' },
   slotMystery: { borderWidth: 2, borderStyle: 'dashed', borderColor: COLORS.textSecondary, backgroundColor: 'transparent' },
   mystery: { width: 28, height: 28 },
   birth: { flexDirection: 'row', minHeight: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', marginTop: 12 },

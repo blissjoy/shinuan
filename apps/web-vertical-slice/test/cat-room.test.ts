@@ -126,13 +126,26 @@ describe('品種切換與分頁（>5 隻 mock）', () => {
     const back = selectCatRoomBreed(createCatRoomState('father', ALL, 'm-ex-7'), 'exotic');
     expect(back).toMatchObject({ page: 0, selectedParentId: 'm-ex-1' });
   });
-  it('品種選項為 6 項並附中文名與隻數，不含「全部品種」', () => {
+  it('分頁顯示旗標與點點指示器：totalPages<=1 隱藏；多房顯示並標示當前頁與首末頁箭頭', () => {
+    const one = buildCatRoomView(createCatRoomState('father', ALL, 'm-dom-1'));
+    expect([one.showRoomPagination, one.showRoomNavArrows, one.pageDots, one.canGoPrev, one.canGoNext]).toEqual([false, false, [], false, false]);
+    let s = createCatRoomState('father', ALL, 'm-ex-1');
+    let v = buildCatRoomView(s);
+    expect([v.showRoomPagination, v.canGoPrev, v.canGoNext]).toEqual([true, false, true]);
+    expect(v.pageDots).toEqual([{ index: 0, active: true }, { index: 1, active: false }]);
+    s = changeCatRoomPage(s, 1);
+    v = buildCatRoomView(s);
+    expect([v.canGoPrev, v.canGoNext]).toEqual([true, false]);
+    expect(v.pageDots.map((d) => d.active)).toEqual([false, true]);
+  });
+  it('品種選項為 6 項、僅顯示中文名（不含隻數），不含「全部品種」', () => {
     const v = buildCatRoomView(createCatRoomState('father', ALL, 'm-ex-1'));
     expect(v.breedOptions).toHaveLength(6);
     expect(v.breedOptions.map((o) => o.count)).toEqual([3, 0, 0, 0, 7, 0]);
     expect(v.breedOptions.filter((o) => o.active).map((o) => o.breedId)).toEqual(['exotic']);
-    expect(v.breedOptions.every((o) => o.label.includes('隻'))).toBe(true);
-    expect(v.breedCapsuleLabel).toBe(`${v.breedName}（7 隻）`);
+    expect(v.breedOptions.some((o) => o.label.includes('隻'))).toBe(false);
+    expect(v.breedOptions.map((o) => o.label)).toEqual(BREEDS.map((b) => b.displayName));
+    expect(v.breedCapsuleLabel).toBe(v.breedName);
   });
 });
 

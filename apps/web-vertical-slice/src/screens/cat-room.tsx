@@ -86,15 +86,7 @@ export function CatRoomScreen({ role, views, currentId, isOffered, onConfirm, on
           <button type="button" className="catroom-back" onClick={onBack} data-testid="catroom-back" aria-label="返回">
             <img src={CAT_ROOM_ASSETS.back} alt="返回" />
           </button>
-          <h1 className={`heading catroom-title ${pairClass('card.text')}`} data-testid="catroom-title">
-            {view.title}
-          </h1>
-          <span className={`catroom-page ${pairClass('chip.butter')}`} data-testid="catroom-page">
-            {view.pageLabel}
-          </span>
-        </div>
-
-        <div className="catroom-breed">
+          <div className="catroom-breed">
           <button
             type="button"
             className={`catroom-breed-capsule ${pairClass('card.text')}`}
@@ -103,6 +95,14 @@ export function CatRoomScreen({ role, views, currentId, isOffered, onConfirm, on
             data-testid="catroom-breed-capsule"
             data-breed-id={view.breedId}
           >
+            <img
+              className="catroom-breed-gender"
+              src={isFather ? CAT_ROOM_ASSETS.genderMale : CAT_ROOM_ASSETS.genderFemale}
+              alt=""
+              aria-hidden="true"
+              data-testid="catroom-role-badge"
+              data-role-badge={isFather ? 'male' : 'female'}
+            />
             <span data-testid="catroom-breed-label">{view.breedCapsuleLabel}</span>
             <img className="catroom-breed-caret" src={CAT_ROOM_ASSETS.breedDropdown} alt="" aria-hidden="true" />
           </button>
@@ -127,7 +127,17 @@ export function CatRoomScreen({ role, views, currentId, isOffered, onConfirm, on
               ))}
             </ul>
           ) : null}
+          </div>
+          <span className="catroom-topbar-spacer" aria-hidden="true" />
         </div>
+
+        {view.showRoomPagination ? (
+          <div className="catroom-dots" data-testid="catroom-dots" aria-label={view.pageLabel}>
+            {view.pageDots.map((d) => (
+              <span key={d.index} className={`catroom-dot ${d.active ? 'active' : ''}`} data-testid={`catroom-dot-${d.index}`} data-active={d.active} />
+            ))}
+          </div>
+        ) : null}
 
         {view.showRoomNavArrows ? (
           <>
@@ -158,10 +168,12 @@ export function CatRoomScreen({ role, views, currentId, isOffered, onConfirm, on
           <div
             key={s.parentId}
             className="catroom-slot"
-            style={{ left: `${s.anchor.xPct}%`, top: `${s.anchor.yPct}%`, zIndex: s.selected ? 3 : 2 }}
+            style={{ left: `${s.anchor.xPct}%`, top: `${s.anchor.yPct}%`, zIndex: s.selected ? 4 : 2 }}
             data-testid={`catroom-slot-${s.parentId}`}
             data-anchor={s.anchor.id}
+            data-selected={s.selected}
           >
+            {s.showSelectionFx ? <span className="catroom-beam" aria-hidden="true" data-testid={`catroom-beam-${s.parentId}`} /> : null}
             {s.showSelectionFx ? <span className="catroom-ring" data-testid={`catroom-ring-${s.parentId}`} /> : null}
             {s.showSleepZzz ? <img className="catroom-zzz" src={CAT_ROOM_ASSETS.sleepZzz} alt="" aria-hidden="true" data-testid={`catroom-zzz-${s.parentId}`} /> : null}
             {s.showSelectionFx ? <img className="catroom-heart" src={CAT_ROOM_ASSETS.doubleHeart} alt="" aria-hidden="true" data-testid={`catroom-heart-${s.parentId}`} /> : null}
@@ -209,7 +221,7 @@ export function CatRoomScreen({ role, views, currentId, isOffered, onConfirm, on
                 </span>
               </div>
               {info.summaryTagLabels.length > 0 ? (
-                <span className="hub-tags" data-testid="catroom-info-tags">
+                <span className="hub-tags catroom-info-tags" data-testid="catroom-info-tags">
                   {info.summaryTagLabels.map((t) => (
                     <Chip key={t} pair={isFather ? 'chip.sky' : 'chip.pink'}>
                       {t}
