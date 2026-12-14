@@ -5,10 +5,11 @@
  * 不出現「怎麼挑爸媽？」入口與 ico_12。
  */
 import React, { useEffect, useState } from 'react';
-import { Image, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, ImageBackground, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { ParentPairView, ParentView, PairingPreviewView, R1LitterStatus } from '@shinuan/adoption-flow';
 import { getAppearanceCardUri } from '../compose/compose-service';
-import { buildPickCandidates, birthDisabled, freeQuotaBadgeText } from '../hub/hub-logic';
+import { birthDisabled, canConfirmParent, freeQuotaBadgeText } from '../hub/hub-logic';
+import { CatRoomScreen } from './cat-room-ui';
 import { buildPreviewSlots, buildProbabilityBar, parentSummaryTagLabels } from '../view-model/hub';
 import { breedLabel, parentName } from '../view-model/parents';
 import { parentRoleLabel } from '../view-model/labels';
@@ -146,43 +147,6 @@ function ParentCard(props: { role: 'father' | 'mother'; parentId: string; view: 
   );
 }
 
-function PickList(props: {
-  slot: 'father' | 'mother';
-  views: readonly ParentView[];
-  pairs: readonly ParentPairView[];
-  fatherId: string;
-  motherId: string;
-  onPick: (id: string) => void;
-  onCancel: () => void;
-}): React.JSX.Element {
-  const list = buildPickCandidates(props.views, props.pairs, props.slot, props.fatherId, props.motherId);
-  return (
-    <View style={s.pickPanel} testID="hub-pick-panel">
-      <Text style={s.heading}>{props.slot === 'father' ? '換一位爸爸' : '換一位媽媽'}</Text>
-      <ScrollView style={s.pickScroll}>
-        {list.map((c) => (
-          <Pressable
-            key={c.view.parent.parentId}
-            testID={`hub-pick-${c.view.parent.parentId}`}
-            disabled={!c.selectable}
-            onPress={() => props.onPick(c.view.parent.parentId)}
-            style={[s.pickRow, c.isCurrent ? { borderColor: COLORS.pinkStrong } : null, !c.selectable ? { backgroundColor: COLORS.disabledBg } : null]}
-          >
-            <Swatch hex={c.view.displayAppearance.colorParams.primaryHex} size={32} />
-            <Text style={s.pickName}>
-              {c.view.parent.name}　{breedLabel(c.view.parent.breedId)}
-            </Text>
-            {c.isCurrent ? <Image source={ICO_CHECK} style={s.gender} /> : null}
-          </Pressable>
-        ))}
-      </ScrollView>
-      <Pressable testID="hub-pick-cancel" onPress={props.onCancel} style={s.cancel} accessibilityRole="button">
-        <Text style={s.cancelText}>取消</Text>
-      </Pressable>
-    </View>
-  );
-}
-
 export function AdoptHubScreen(props: {
   preview: PairingPreviewView;
   pairs: readonly ParentPairView[];
@@ -206,6 +170,25 @@ export function AdoptHubScreen(props: {
   const badge = freeQuotaBadgeText(props.status);
   const disabled = birthDisabled(props.status, props.canResume);
 
+  if (picking !== null && parentViews !== null) {
+    // SCR-ADOPT-02A／02B：貓屋取代原平面挑選清單；確認後以 onSwap（swapParentsActions）回中控台。
+    return (
+      <CatRoomScreen
+        role={picking}
+        views={parentViews}
+        currentParentId={picking === 'father' ? fatherId : motherId}
+        onBack={() => setPicking(null)}
+        isOffered={(id) => canConfirmParent(props.pairs, picking, id, fatherId, motherId)}
+        onConfirm={(id) => {
+          setPicking(null);
+          const f = picking === 'father' ? id : fatherId;
+          const m = picking === 'mother' ? id : motherId;
+          if (f !== fatherId || m !== motherId) props.onSwap(f, m);
+        }}
+      />
+    );
+  }
+
   return (
     <ImageBackground source={BG} style={s.root} resizeMode="cover" testID="hub-root">
       <View style={s.topRow}>
@@ -223,23 +206,6 @@ export function AdoptHubScreen(props: {
         <Image source={ICO_HEART} style={s.heart} />
         <ParentCard role="mother" parentId={motherId} view={find(motherId)} onPress={() => parentViews !== null && setPicking('mother')} />
       </View>
-      {picking !== null && parentViews !== null ? (
-        <PickList
-          slot={picking}
-          views={parentViews}
-          pairs={props.pairs}
-          fatherId={fatherId}
-          motherId={motherId}
-          onCancel={() => setPicking(null)}
-          onPick={(id) => {
-            const slot = picking;
-            setPicking(null);
-            const f = slot === 'father' ? id : fatherId;
-            const m = slot === 'mother' ? id : motherId;
-            if (f !== fatherId || m !== motherId) props.onSwap(f, m);
-          }}
-        />
-      ) : null}
       <View style={s.panel}>
         <Text style={s.heading}>寶寶特徵預測</Text>
         <View style={s.bar} testID="probability-bar">

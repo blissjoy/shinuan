@@ -3,7 +3,7 @@
  * 涵蓋：剩餘胎數、重新載入後續玩／不扣次數、放棄確認、重抽、每日上限、測試模式、清除紀錄、損壞紀錄、兄弟姊妹提示、連點只扣一次。
  */
 import { expect, test, type Page } from '@playwright/test';
-import { ConsoleWatch, FATHER, SESSION_STORAGE_KEY, birthAndWaitCards, fixtureEntry, openParents, pickPairAndConfirm, selectSeed, vs, waitStageSettled } from './helpers';
+import { ConsoleWatch, FATHER, SESSION_STORAGE_KEY, birthAndWaitCards, catRoomPickOther, fixtureEntry, openParents, pickPairAndConfirm, selectSeed, vs, waitStageSettled } from './helpers';
 
 const REMAINING = '[data-testid="r1-remaining"]';
 
@@ -82,11 +82,7 @@ test('不同父母時放棄現有待領養胎需確認；取消後停在配對�
   await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
   // 換貓：另選一隻爸爸（不同於 FATHER），母親不變
   await page.getByTestId('hub-father-card').click();
-  await page
-    .getByTestId('parent-picker')
-    .locator('[data-testid^="parent-card-"]:not([data-testid="parent-card-' + FATHER + '"]):not([disabled])')
-    .first()
-    .click();
+  await catRoomPickOther(page, FATHER);
   await expect(page.getByTestId('hub-father-card')).not.toHaveAttribute('data-parent-id', FATHER);
   await page.getByTestId('btn-birth').click();
   await expect(page.getByTestId('abandon-confirm-message')).toHaveText('此胎貓咪將由其他玩家領養，確定要放棄這一胎嗎？');

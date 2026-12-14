@@ -10,6 +10,7 @@ import {
   ConsoleWatch,
   REPO_ROOT,
   birthAndWaitCards,
+  catRoomTotalCount,
   fixtureEntry,
   pickPairAndConfirm,
   selectSeed,
@@ -48,13 +49,15 @@ test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）
   // 中控台：點爸爸／媽媽卡開單一性別挑選視窗，清單數＝該性別預設父母數；取消保留原父母。
   const fatherBefore = await page.getByTestId('hub-father-card').getAttribute('data-parent-id');
   await page.getByTestId('hub-father-card').click();
-  await expect(page.getByTestId('parent-picker').locator('[data-testid^="parent-card-"]')).toHaveCount(fatherCount);
-  await page.getByTestId('btn-picker-cancel').click();
-  await expect(page.getByTestId('parent-picker')).toHaveCount(0);
+  await expect(page.getByTestId('catroom-title')).toHaveText('爸爸貓屋');
+  expect(await catRoomTotalCount(page)).toBe(fatherCount);
+  await page.getByTestId('catroom-back').click();
+  await expect(page.getByTestId('screen-catroom')).toHaveCount(0);
   await expect(page.getByTestId('hub-father-card')).toHaveAttribute('data-parent-id', fatherBefore ?? '');
   await page.getByTestId('hub-mother-card').click();
-  await expect(page.getByTestId('parent-picker').locator('[data-testid^="parent-card-"]')).toHaveCount(motherCount);
-  await page.getByTestId('btn-picker-cancel').click();
+  await expect(page.getByTestId('catroom-title')).toHaveText('媽媽貓屋');
+  expect(await catRoomTotalCount(page)).toBe(motherCount);
+  await page.getByTestId('catroom-back').click();
 
   watch.step = 'pairing';
   // 配對預覽：機率原樣轉述夾具

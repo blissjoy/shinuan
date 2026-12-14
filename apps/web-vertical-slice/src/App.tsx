@@ -19,6 +19,7 @@ import { releaseComposeCaches } from './compositing/compose-service';
 import { DiagnosticsPanel } from './components/DiagnosticsPanel';
 import { AbandonConfirm, CorruptRecordNotice, RemainingLitters, SiblingNotice, TestModeBanner, TestToolsSection } from './components/r1-ui';
 import { Button, ErrorBanner, TopBar } from './components/ui';
+import { withCatRoomMock } from './debug/cat-room-mock';
 import { VS_DEBUG, notifyDebug } from './debug/vs-debug';
 import { HubScreen } from './screens/hub';
 import { EntryScreen, HomeScreen, LitterScreen, NamingScreen, PlaceholderScreen, ViewKittenScreen } from './screens/screens';
@@ -228,7 +229,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
         <HubScreen
           preview={flow.pairingPreview}
           pairs={pairs}
-          parentViews={source.listParents?.()}
+          parentViews={withCatRoomMock(source.listParents?.(), window.location.search, testToolsAllowed)}
           picking={picking}
           onOpenPicker={setPicking}
           onClosePicker={() => setPicking(null)}

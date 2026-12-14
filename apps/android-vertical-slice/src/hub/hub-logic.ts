@@ -45,6 +45,17 @@ export function buildPickCandidates(
   );
 }
 
+/** 貓屋確認鈕可用性：選定該貓後與另一位父母組成的配對須為資料來源提供之合法配對（與 Web hub.tsx isOffered 一致）。 */
+export function canConfirmParent(
+  pairs: readonly ParentPairView[],
+  slot: 'father' | 'mother',
+  parentId: string,
+  fatherId: string,
+  motherId: string,
+): boolean {
+  return isOfferedPair(pairs, slot === 'father' ? parentId : fatherId, slot === 'mother' ? parentId : motherId);
+}
+
 /** 中控台是否已就緒（有配對預覽與目前父母）。 */
 export function hubReady(flow: FlowState): boolean {
   return flow.pairingPreview !== null && flow.parents !== null;
