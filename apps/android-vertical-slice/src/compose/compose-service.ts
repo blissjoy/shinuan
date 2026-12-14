@@ -180,6 +180,39 @@ export function getCardImageUri(view: KittenView): Promise<string> {
   return p;
 }
 
+/** 合成輸入之外觀型別（即 `PetAppearance`，見 kitten-compositor.composeKitten）。 */
+export type ComposeAppearance = Parameters<typeof composeKitten>[1];
+
+/**
+ * 以外觀（`PetAppearance`）為輸入之卡片靜態圖（#232 PR-2／D21）：供 SCR-ADOPT-01 父母卡 displayAppearance 與
+ * 前 3 格代表花色 topCoats[i].appearance。`cacheKey` 由呼叫端提供（相同外觀同 key，只合成一次）；
+ * 既有 {@link getCardImageUri}／{@link getStageSlots} 行為不變。失敗不留快取，呼叫端應降級為 Swatch。
+ */
+export function getAppearanceCardUri(cacheKey: string, appearance: ComposeAppearance): Promise<string> {
+  const id = `appearance:${cacheKey}`;
+  let p = cardUris.get(id);
+  if (!p) {
+    const e = requireEnv();
+    const codec = requireCodec(e, 'encode');
+    const created: Promise<string> = (async () => {
+      const { pool } = await getPool();
+      if (activeFault() === 'compose') throw new CompositingError('compose', '合成失敗：診斷用故障注入（fault=compose）');
+      const compositor = await createKittenCompositor(pool);
+      const composed = composeKitten(compositor, appearance, now);
+      const snap = composeCardSnapshot(composed, CARD_SNAPSHOT_SIZE);
+      const uri = await codec.writeCardPng(snap, id);
+      cardFiles.set(id, uri.slice(uri.lastIndexOf('/') + 1));
+      return uri;
+    })();
+    created.catch(() => {
+      if (cardUris.get(id) === created) cardUris.delete(id);
+    });
+    cardUris.set(id, created);
+    p = created;
+  }
+  return p;
+}
+
 /** Rive 注入用 17 槽 PNG；只保留最近 1 隻。 */
 export function getStageSlots(view: KittenView): Promise<EncodedSlot[]> {
   const id = view.kitten.kittenId;

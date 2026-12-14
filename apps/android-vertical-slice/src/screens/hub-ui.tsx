@@ -4,9 +4,10 @@
  * 圖示、底圖以 Metro 靜態 require（assets/ 已在 watchFolders）；字型 jf-openhuninn 由 android/app/src/main/assets/fonts 提供。
  * 不出現「怎麼挑爸媽？」入口與 ico_12。
  */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Image, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ParentPairView, ParentView, PairingPreviewView, R1LitterStatus } from '@shinuan/adoption-flow';
+import { getAppearanceCardUri } from '../compose/compose-service';
 import { buildPickCandidates, birthDisabled, freeQuotaBadgeText } from '../hub/hub-logic';
 import { buildPreviewSlots, buildProbabilityBar, parentSummaryTagLabels } from '../view-model/hub';
 import { breedLabel, parentName } from '../view-model/parents';
@@ -35,6 +36,79 @@ function Swatch({ hex, size, testID }: { hex: string | null; size: number; testI
   );
 }
 
+type PetAppearance = ParentView['displayAppearance'];
+type ImgState = 'pending' | 'ready' | 'failed';
+
+/** 外觀 → 穩定短鍵（djb2；僅作合成快取鍵／檔名，不解讀基因型）。 */
+export function appearanceKey(appearance: PetAppearance): string {
+  const str = JSON.stringify(appearance);
+  let h = 5381;
+  for (let i = 0; i < str.length; i += 1) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+}
+
+/**
+ * 以 PetAppearance 合成 7 層 2D 靜態圖（compose-service.getAppearanceCardUri）。
+ * 合成中以 `fallback` 佔位；失敗（或合成環境未注入）降級為 `fallback`，不崩潰。
+ * `frosted`：柔霧毛玻璃遮罩（blurRadius ＋ 淡奶油覆蓋），用於未解鎖感的代表花色預覽。
+ */
+function AppearanceImage(props: {
+  appearance: PetAppearance;
+  size: number;
+  fallback: React.JSX.Element;
+  testID: string;
+  frosted?: boolean;
+}): React.JSX.Element {
+  const { appearance, size } = props;
+  const [uri, setUri] = useState<string | null>(null);
+  const [state, setState] = useState<ImgState>('pending');
+  const key = appearanceKey(appearance);
+  useEffect(() => {
+    let alive = true;
+    setState('pending');
+    setUri(null);
+    let p: Promise<string>;
+    try {
+      p = getAppearanceCardUri(key, appearance);
+    } catch (e) {
+      p = Promise.reject(e);
+    }
+    p.then(
+      (u) => {
+        if (!alive) return;
+        setUri(u);
+        setState('ready');
+      },
+      () => {
+        if (alive) setState('failed');
+      },
+    );
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  if (state !== 'ready' || uri === null) {
+    return (
+      <View testID={props.testID} accessibilityState={{ busy: state === 'pending' }} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+        {state === 'pending' && props.frosted ? <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: COLORS.sheet }} /> : props.fallback}
+      </View>
+    );
+  }
+  return (
+    <View testID={props.testID} style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden' }}>
+      <Image
+        source={{ uri }}
+        style={{ width: size, height: size }}
+        resizeMode="contain"
+        blurRadius={props.frosted ? 6 : 0}
+        onError={() => setState('failed')}
+      />
+      {props.frosted ? <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: COLORS.sheet, opacity: 0.45 }} /> : null}
+    </View>
+  );
+}
+
 function ParentCard(props: { role: 'father' | 'mother'; parentId: string; view: ParentView | null; onPress: () => void }): React.JSX.Element {
   const { view, parentId } = props;
   const male = props.role === 'father';
@@ -42,7 +116,14 @@ function ParentCard(props: { role: 'father' | 'mother'; parentId: string; view: 
   return (
     <Pressable testID={`hub-parent-${props.role}`} onPress={props.onPress} style={s.parentCard} accessibilityRole="button">
       <Image source={ICO_CHECK} style={s.check} />
-      {view ? <Swatch hex={view.displayAppearance.colorParams.primaryHex} size={72} testID={`hub-parent-swatch-${props.role}`} /> : null}
+      {view ? (
+        <AppearanceImage
+          appearance={view.displayAppearance}
+          size={96}
+          testID={`hub-parent-image-${props.role}`}
+          fallback={<Swatch hex={view.displayAppearance.colorParams.primaryHex} size={72} testID={`hub-parent-swatch-${props.role}`} />}
+        />
+      ) : null}
       <Text style={s.parentName} numberOfLines={1}>
         {name}
       </Text>
@@ -181,7 +262,13 @@ export function AdoptHubScreen(props: {
           {slots.map((slot) =>
             slot.kind === 'coat' ? (
               <View key={slot.index} style={s.slot} testID={`hub-slot-${slot.index}`}>
-                <Swatch hex={slot.coat.colorParams.primaryHex} size={44} />
+                <AppearanceImage
+                  appearance={slot.coat.appearance}
+                  size={52}
+                  frosted
+                  testID={`hub-slot-image-${slot.index}`}
+                  fallback={<Swatch hex={slot.coat.colorParams.primaryHex} size={44} />}
+                />
               </View>
             ) : (
               <View key={slot.index} style={[s.slot, s.slotMystery]} testID={`hub-slot-${slot.index}`}>
