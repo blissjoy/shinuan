@@ -9,9 +9,10 @@ import type { ParentPairView, PairingPreviewView, ParentView } from '@shinuan/ad
 type PetAppearance = ParentView['displayAppearance'];
 import { Button, Chip } from '../components/ui';
 import { getAppearanceImageUrl } from '../compositing/compose-service';
-import { buildPreviewSlots, buildProbabilityBar, parentSummaryTagLabels, parentsByGender } from '../view-model/hub';
+import { buildPreviewSlots, buildProbabilityBar, parentSummaryTagLabels } from '../view-model/hub';
 import { isOfferedPair, parentName } from '../view-model/parents';
 import { pairClass } from '../view-model/ui-tokens';
+import { CatRoomScreen } from './cat-room';
 import { HUB_ASSETS } from './hub-assets';
 
 type ImgState = 'pending' | 'ready' | 'failed';
@@ -75,55 +76,6 @@ function HubParentCard({ role, parentId, view, onOpen }: ParentSlotProps): React
   );
 }
 
-interface PickerProps {
-  readonly gender: 'male' | 'female';
-  readonly views: readonly ParentView[] | undefined;
-  readonly pairs: readonly ParentPairView[];
-  readonly otherId: string;
-  readonly currentId: string;
-  readonly onPick: (parentId: string) => void;
-  readonly onCancel: () => void;
-}
-
-function ParentPicker({ gender, views, pairs, otherId, currentId, onPick, onCancel }: PickerProps): React.JSX.Element {
-  const isMale = gender === 'male';
-  const candidates =
-    views === undefined
-      ? []
-      : parentsByGender(views, gender).map((v) => ({ id: v.parent.parentId, name: v.parent.name, tags: parentSummaryTagLabels(v) }));
-  return (
-    <div className={`card hub-picker ${pairClass('card.text')}`} data-testid="parent-picker" data-gender={gender}>
-      <h2 className={`heading ${pairClass('page.text')}`}>{isMale ? '換一隻爸爸' : '換一隻媽媽'}</h2>
-      <div className="hub-picker-list">
-        {candidates.map((c) => {
-          const ok = isOfferedPair(pairs, isMale ? c.id : otherId, isMale ? otherId : c.id);
-          return (
-            <button
-              key={c.id}
-              type="button"
-              className={`parent-card selectable ${c.id === currentId ? 'selected' : ''} ${pairClass('card.text')}`}
-              disabled={!ok}
-              onClick={() => onPick(c.id)}
-              data-testid={`parent-card-${c.id}`}
-              data-selected={c.id === currentId}
-            >
-              <span className="parent-name">{c.name}</span>
-              {c.tags.map((t) => (
-                <Chip key={t} pair={isMale ? 'chip.sky' : 'chip.pink'}>
-                  {t}
-                </Chip>
-              ))}
-            </button>
-          );
-        })}
-      </div>
-      <Button kind="secondary" onClick={onCancel} testId="btn-picker-cancel">
-        取消
-      </Button>
-    </div>
-  );
-}
-
 export interface HubScreenProps {
   readonly preview: PreviewLike;
   readonly pairs: readonly ParentPairView[];
@@ -143,6 +95,21 @@ export interface HubScreenProps {
 type PreviewLike = PairingPreviewView;
 
 export function HubScreen({ preview, pairs, parentViews, picking, onOpenPicker, onClosePicker, onPick, onBirth, birthLabel = '迎接一胎小貓', freeText, extra }: HubScreenProps): React.JSX.Element {
+  if (picking !== null) {
+    // SCR-ADOPT-02A／02B：貓屋取代原平面挑選清單；返回不變更已選父母，確認才換貓（由 App 送 swapParentsActions）。
+    const isFather = picking === 'father';
+    const otherId = isFather ? preview.motherParentId : preview.fatherParentId;
+    return (
+      <CatRoomScreen
+        role={picking}
+        views={parentViews}
+        currentId={isFather ? preview.fatherParentId : preview.motherParentId}
+        isOffered={(id) => isOfferedPair(pairs, isFather ? id : otherId, isFather ? otherId : id)}
+        onConfirm={(id) => onPick(picking, id)}
+        onBack={onClosePicker}
+      />
+    );
+  }
   const slots = buildPreviewSlots(preview.topCoats);
   const bar = buildProbabilityBar(preview);
   const viewOf = (id: string): ParentView | undefined => parentViews?.find((v) => v.parent.parentId === id);
@@ -158,17 +125,6 @@ export function HubScreen({ preview, pairs, parentViews, picking, onOpenPicker, 
           <img className="hub-heart" src={HUB_ASSETS.doubleHeart} alt="" aria-hidden="true" />
           <HubParentCard role="mother" parentId={preview.motherParentId} view={viewOf(preview.motherParentId)} onOpen={() => onOpenPicker('mother')} />
         </div>
-        {picking !== null ? (
-          <ParentPicker
-            gender={picking === 'father' ? 'male' : 'female'}
-            views={parentViews}
-            pairs={pairs}
-            otherId={picking === 'father' ? preview.motherParentId : preview.fatherParentId}
-            currentId={picking === 'father' ? preview.fatherParentId : preview.motherParentId}
-            onPick={(id) => onPick(picking, id)}
-            onCancel={onClosePicker}
-          />
-        ) : null}
         <div className="hub-slots" data-testid="hub-slots">
           {slots.map((s) =>
             s.kind === 'coat' ? (

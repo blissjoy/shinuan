@@ -125,17 +125,69 @@ export async function openParents(page: Page, query = ''): Promise<void> {
   await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
 }
 
-/** 中控台：確保目前配對為 FATHER／MOTHER（預設推薦配對不同時經挑選視窗換貓）。 */
+/** 貓屋：切到指定品種（已是該品種則不動）。 */
+export async function catRoomSelectBreed(page: Page, breedId: string): Promise<void> {
+  await expect(page.getByTestId('screen-catroom')).toBeVisible();
+  if ((await page.getByTestId('catroom-breed-capsule').getAttribute('data-breed-id')) === breedId) return;
+  await page.getByTestId('catroom-breed-capsule').click();
+  await page.getByTestId(`catroom-breed-option-${breedId}`).click();
+  await expect(page.getByTestId('catroom-breed-capsule')).toHaveAttribute('data-breed-id', breedId);
+}
+
+/** 貓屋：於當前品種翻房找到指定貓並以底部頭像選取（找不到則失敗）。 */
+export async function catRoomSelectCat(page: Page, parentId: string): Promise<void> {
+  const avatar = page.getByTestId(`catroom-avatar-${parentId}`);
+  for (let i = 0; i < 8 && (await avatar.count()) === 0; i += 1) {
+    const next = page.getByTestId('catroom-arrow-next');
+    if ((await next.count()) === 0 || (await next.isDisabled())) break;
+    await next.click();
+  }
+  await avatar.click();
+  await expect(avatar).toHaveAttribute('data-selected', 'true');
+}
+
+/** 貓屋：加總 6 品種膠囊選單之候選隻數（data-count）；結束後選單收合。 */
+export async function catRoomTotalCount(page: Page): Promise<number> {
+  await page.getByTestId('catroom-breed-capsule').click();
+  const counts = await page.locator('[data-testid^="catroom-breed-option-"]').evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-count'))));
+  await page.getByTestId('catroom-breed-capsule').click();
+  return counts.reduce((a, b) => a + b, 0);
+}
+
+/** 貓屋：依序嘗試各品種當房貓，選到「不是 excludeId 且確認鈕可按」者後確認；回傳新選父母 id。 */
+export async function catRoomPickOther(page: Page, excludeId: string): Promise<string> {
+  await expect(page.getByTestId('screen-catroom')).toBeVisible();
+  const ids = await page.locator('[data-testid^="catroom-avatar-"]').evaluateAll((els) => els.map((e) => (e.getAttribute('data-testid') ?? '').replace('catroom-avatar-', '')));
+  for (const id of ids) {
+    if (id === excludeId || id.startsWith('mock-')) continue;
+    await page.getByTestId(`catroom-avatar-${id}`).click();
+    if (await page.getByTestId('catroom-confirm').isEnabled()) {
+      await page.getByTestId('catroom-confirm').click();
+      return id;
+    }
+  }
+  throw new Error('貓屋當房沒有可確認的其他貓');
+}
+
+/** 貓屋：選定指定品種之指定貓並按「選牠當…」返回中控台。 */
+async function catRoomPickParent(page: Page, breedId: string, parentId: string): Promise<void> {
+  await catRoomSelectBreed(page, breedId);
+  await catRoomSelectCat(page, parentId);
+  await page.getByTestId('catroom-confirm').click();
+  await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
+}
+
+/** 中控台：確保目前配對為 FATHER／MOTHER（預設推薦配對不同時經貓屋換貓；兩隻皆為 exotic 品種）。 */
 export async function pickPairAndConfirm(page: Page): Promise<void> {
   await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
   if ((await page.getByTestId('hub-father-card').getAttribute('data-parent-id')) !== FATHER) {
     await page.getByTestId('hub-father-card').click();
-    await page.getByTestId(`parent-card-${FATHER}`).click();
+    await catRoomPickParent(page, 'exotic', FATHER);
   }
   await expect(page.getByTestId('hub-father-card')).toHaveAttribute('data-parent-id', FATHER);
   if ((await page.getByTestId('hub-mother-card').getAttribute('data-parent-id')) !== MOTHER) {
     await page.getByTestId('hub-mother-card').click();
-    await page.getByTestId(`parent-card-${MOTHER}`).click();
+    await catRoomPickParent(page, 'exotic', MOTHER);
   }
   await expect(page.getByTestId('hub-mother-card')).toHaveAttribute('data-parent-id', MOTHER);
   await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();

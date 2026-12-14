@@ -5,12 +5,14 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createInitialFlowState, getSelectableParentPairs, type FlowAction, type FlowState } from '@shinuan/adoption-flow';
+import { createInitialFlowState, getSelectableParentPairs, type FlowAction, type FlowState, type ParentView } from '@shinuan/adoption-flow';
 import { describe, expect, it } from 'vitest';
 import * as webR1 from '../../web-vertical-slice/src/view-model/r1';
 import * as andR1 from '../src/view-model/r1';
 import * as webLive from '../../web-vertical-slice/src/boot/live-source';
 import * as andLive from '../src/boot/live-source';
+import * as webCatRoom from '../../web-vertical-slice/src/view-model/cat-room';
+import * as andCatRoom from '../src/view-model/cat-room';
 import * as webFlow from '../../web-vertical-slice/src/view-model/flow';
 import * as webCard from '../../web-vertical-slice/src/view-model/kitten-card';
 import * as webLabels from '../../web-vertical-slice/src/view-model/labels';
@@ -195,5 +197,32 @@ describe('#212 PR-3 段 B：R1 共用邏輯與 Web 位元組一致（AC-17）', 
   it('boot/live-source.ts 與 Web 完全相同', () => {
     expect(read('android-vertical-slice/src/boot/live-source.ts')).toBe(read('web-vertical-slice/src/boot/live-source.ts'));
     expect(Object.keys(andLive).sort()).toEqual(Object.keys(webLive).sort());
+  });
+});
+
+describe('#201 貓屋：view-model/cat-room.ts 與 Web 位元組與行為一致', () => {
+  const read = (p: string): string => readFileSync(join(import.meta.dirname, '..', '..', p), 'utf8').replace(/\r\n/g, '\n');
+  const mk = (parentId: string, breedId: string, gender: 'male' | 'female'): ParentView =>
+    ({ dataSource: 'CORE-SIM', parent: { parentId, name: parentId, breedId, gender }, displayAppearance: {}, placeholderWarnings: [], summaryTags: [] }) as unknown as ParentView;
+  const cats = [...Array.from({ length: 7 }, (_, i) => mk(`m${i}`, 'exotic', 'male')), mk('m-d', 'domestic', 'male'), mk('f-r', 'ragdoll', 'female')];
+  it('位元組一致且匯出鍵一致', () => {
+    expect(read('android-vertical-slice/src/view-model/cat-room.ts')).toBe(read('web-vertical-slice/src/view-model/cat-room.ts'));
+    expect(Object.keys(andCatRoom).sort()).toEqual(Object.keys(webCatRoom).sort());
+  });
+  it('常數、錨點、狀態轉移與畫面模型行為一致', () => {
+    expect(andCatRoom.FATHER_ROOM_ANCHORS).toEqual(webCatRoom.FATHER_ROOM_ANCHORS);
+    expect(andCatRoom.MOTHER_ROOM_ANCHORS).toEqual(webCatRoom.MOTHER_ROOM_ANCHORS);
+    expect(andCatRoom.CAT_ROOM_ASSET_PATHS).toEqual(webCatRoom.CAT_ROOM_ASSET_PATHS);
+    for (const role of ['father', 'mother'] as const) {
+      for (const cur of [null, 'm5', 'f-r', 'zzz']) {
+        const w = webCatRoom.createCatRoomState(role, cats, cur);
+        const a = andCatRoom.createCatRoomState(role, cats, cur);
+        expect(a).toEqual(w);
+        expect(andCatRoom.buildCatRoomView(a)).toEqual(webCatRoom.buildCatRoomView(w));
+        expect(andCatRoom.buildCatRoomView(andCatRoom.changeCatRoomPage(a, 1))).toEqual(webCatRoom.buildCatRoomView(webCatRoom.changeCatRoomPage(w, 1)));
+        expect(andCatRoom.buildCatRoomView(andCatRoom.selectCatRoomBreed(a, 'domestic'))).toEqual(webCatRoom.buildCatRoomView(webCatRoom.selectCatRoomBreed(w, 'domestic')));
+        expect(andCatRoom.selectCatInRoom(a, 'm1')).toEqual(webCatRoom.selectCatInRoom(w, 'm1'));
+      }
+    }
   });
 });
