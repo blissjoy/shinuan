@@ -882,6 +882,335 @@ select {
   border: calc(var(--space-unit) * 1) solid var(--color-accent-pink-strong);
 }
 
+/* SCR-ADOPT-03 暖暖育兒房／MOD-ADOPT-04 命名彈窗（#202）：沿用貓屋 catroom-* 樣式，以下為育兒房專屬補充。 */
+.litter-title {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: calc(var(--space-unit) * 1) calc(var(--space-unit) * 4);
+}
+
+.litter-title-text {
+  margin: 0;
+  font-size: var(--font-label-size);
+  font-weight: var(--font-label-weight);
+}
+
+.litter-subtitle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-gap);
+  font-size: var(--font-caption-size);
+}
+
+.litter-sparkle {
+  width: calc(var(--space-unit) * 4);
+  height: calc(var(--space-unit) * 4);
+}
+
+.litter-capsule {
+  background-color: var(--color-bg-card);
+  white-space: nowrap;
+}
+
+.litter-parent {
+  pointer-events: none;
+}
+
+.litter-parent-img {
+  display: block;
+  width: 100%;
+}
+
+.litter-kitten[data-selected='true'] .catroom-cat {
+  scale: 1;
+}
+
+.litter-info {
+  height: calc(var(--space-unit) * 46);
+}
+
+.litter-tags {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.litter-actions {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-gap);
+}
+
+.litter-next {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-unit) / 2);
+  min-width: 0;
+}
+
+.litter-locked-hint {
+  font-size: var(--font-caption-size);
+}
+
+.litter-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-gap);
+  white-space: nowrap;
+}
+
+.litter-avatar {
+  position: relative;
+  overflow: visible;
+}
+
+.litter-avatar .catroom-img-wrap {
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.litter-avatar-empty {
+  visibility: hidden;
+}
+
+.litter-avatar-crown {
+  position: absolute;
+  right: calc(var(--space-unit) * -1);
+  top: calc(var(--space-unit) * -1);
+  width: calc(var(--space-unit) * 5);
+  height: calc(var(--space-unit) * 5);
+}
+
+.litter-egg-badge,
+.litter-quirk {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--space-unit) / 2);
+  padding: 0 calc(var(--space-unit) * 2);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-caption-size);
+}
+
+.litter-egg-crown {
+  width: calc(var(--space-unit) * 4);
+  height: calc(var(--space-unit) * 4);
+}
+
+.litter-egg-banner {
+  position: absolute;
+  left: calc(var(--space-unit) * 3);
+  right: calc(var(--space-unit) * 3);
+  top: 14%;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-gap);
+  padding: var(--space-gap) calc(var(--space-unit) * 3);
+  border-radius: var(--radius-pill);
+  text-align: center;
+  animation: litter-banner-in 0.6s ease-out;
+}
+
+.litter-egg-particles {
+  position: absolute;
+  inset: -10%;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.litter-particle {
+  position: absolute;
+  width: 18%;
+  animation: litter-particle 1.6s ease-out infinite;
+}
+
+.litter-particle-a {
+  left: 6%;
+  top: 10%;
+}
+
+.litter-particle-b {
+  right: 6%;
+  top: 20%;
+  animation-delay: 0.3s;
+}
+
+.litter-particle-c {
+  left: 40%;
+  top: 0;
+  animation-delay: 0.6s;
+}
+
+@keyframes litter-particle {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.6);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-40%) scale(1.2);
+  }
+}
+
+@keyframes litter-banner-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-30%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.litter-birth-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  animation: litter-birth-fade ease-in-out both;
+}
+
+.litter-birth-glow {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-accent-butter);
+  opacity: 0.85;
+}
+
+.litter-birth-paw {
+  position: relative;
+  width: 18%;
+  margin: 0 2%;
+  animation: litter-particle 1.2s ease-out infinite;
+}
+
+.litter-birth-paw-b {
+  animation-delay: 0.2s;
+}
+
+.litter-birth-paw-c {
+  animation-delay: 0.4s;
+}
+
+@keyframes litter-birth-fade {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.litter-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--space-unit) * 4);
+  background-color: var(--color-accent-butter);
+  background-blend-mode: normal;
+}
+
+.litter-modal {
+  box-sizing: border-box;
+  width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-unit) * 2);
+  padding: calc(var(--space-unit) * 4);
+  border: var(--stroke-outline);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+  background-color: var(--color-bg-card);
+  font-family: var(--font-family);
+}
+
+.litter-modal-title {
+  margin: 0;
+  text-align: center;
+}
+
+.litter-modal-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--space-unit) * 3);
+}
+
+.litter-modal-avatar {
+  width: calc(var(--space-unit) * 20);
+  height: calc(var(--space-unit) * 20);
+  border-radius: 50%;
+  overflow: hidden;
+  border: var(--stroke-outline);
+}
+
+.litter-modal-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-gap);
+}
+
+.litter-name-row {
+  display: flex;
+  gap: var(--space-gap);
+  align-items: center;
+}
+
+.litter-modal-actions {
+  justify-content: space-between;
+}
+
+.litter-modal-actions .btn,
+.litter-name-row .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-gap);
+  white-space: nowrap;
+}
+
+/* 放棄確認／雙選項對話框蓋在育兒房上方（App 層渲染，故用 fixed） */
+.litter-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--space-unit) * 4);
+  background-color: var(--color-accent-butter);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .litter-particle,
+  .litter-birth-paw,
+  .litter-egg-banner {
+    animation: none;
+  }
+}
+
 .lock-avatar {
   display: flex;
   align-items: center;

@@ -21,24 +21,25 @@ test('E5：指定 seed vs-core-020 與 vs-core-008 之一胎與夾具一致；�
     if (!first) {
       await page.getByTestId('btn-birth').click();
       await confirmAbandon(page);
-      await expect(page.getByTestId('screen-litter')).toBeVisible();
+      await expect(page.getByTestId('screen-litter-room')).toBeVisible();
       await expect(page.locator('[data-image-state="loading"]')).toHaveCount(0, { timeout: 120_000 });
+      await expect(page.getByTestId('vfx-birth-transition')).toHaveCount(0, { timeout: 10_000 });
     } else {
       await birthAndWaitCards(page);
     }
     first = false;
     const entry = fixtureEntry(seed);
     expect((await vs(page, (api) => api.getFlowState())).litter!.litterSeed).toBe(seed);
-    await expect(page.locator('[data-testid^="kitten-card-"]')).toHaveCount(entry.litter.litterSize);
+    await expect(page.getByTestId('screen-litter-room')).toHaveAttribute('data-kitten-count', String(entry.litter.litterSize));
+    await expect(page.locator('[data-testid^="litter-cat-"]')).toHaveCount(entry.litter.litterSize);
     for (let i = 0; i < entry.litter.litterSize; i++) {
-      await expect(page.getByTestId(`kitten-card-${i}`)).toHaveAttribute('data-kitten-id', entry.litter.kittens[i]!.kittenId);
-      await expect(page.getByTestId(`kitten-card-${i}`).getByTestId('placeholder-label')).toHaveCount(entry.kittenWarnings[i]!.warnings.length > 0 ? 1 : 0);
+      await expect(page.getByTestId(`litter-cat-${i}`)).toHaveAttribute('data-kitten-id', entry.litter.kittens[i]!.kittenId);
     }
     const log = await vs(page, (api) => api.getComposeLog().filter((e) => e.purpose === 'card'));
     for (const e of log) expect(e.comparison.equal, e.kittenId).toBe(true);
     // 一胎頁 seed 下拉鎖定（不可於出生後改 seed）
     await expect(select).toBeDisabled();
-    await page.getByTestId('btn-back-to-pairing').click();
+    await page.getByTestId('litter-back').click();
     await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
     await expect(select).toBeEnabled();
   }
@@ -79,12 +80,12 @@ test('Shop／Settings 佔位頁與返回；Home 進出佔位頁後舞台重建�
   await page.getByTestId('btn-start').click();
   await pickPairAndConfirm(page);
   await birthAndWaitCards(page);
-  await page.getByTestId('kitten-card-0').click();
-  expect(await waitStageSettled(page)).toBe('ready');
+  await page.getByTestId('litter-avatar-0').click();
   await page.getByTestId('btn-adopt').click();
-  await page.getByTestId('btn-back').click();
-  await expect(page.getByTestId('screen-view-kitten')).toBeVisible();
-  expect(await waitStageSettled(page)).toBe('ready');
+  await expect(page.getByTestId('naming-modal')).toBeVisible();
+  await page.getByTestId('btn-naming-back').click();
+  await expect(page.getByTestId('naming-modal')).toHaveCount(0);
+  await expect(page.getByTestId('screen-litter-room')).toBeVisible();
   await page.getByTestId('btn-adopt').click();
   await page.getByTestId('name-input').fill('奶茶');
   await page.getByTestId('btn-confirm-name').click();

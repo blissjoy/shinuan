@@ -3,7 +3,7 @@
  * 涵蓋：預載預設配對、3 實心＋2 虛線預覽格、換貓重算、放棄重抽保留父母、重開未領養胎直導 LITTER_RESULT、無「怎麼挑爸媽？」、字型。
  */
 import { expect, test } from '@playwright/test';
-import { ConsoleWatch, FATHER, MOTHER, birthAndWaitCards, catRoomPickOther, openParents, pickPairAndConfirm } from './helpers';
+import { ConsoleWatch, FATHER, MOTHER, birthAndWaitCards, catRoomPickOther, litterRedrawSameParents, openParents, pickPairAndConfirm } from './helpers';
 
 test('進入中控台：預載預設推薦配對；5 格預覽＝3 實心＋2 虛線；父母卡與機率條就位', async ({ page }) => {
   const watch = new ConsoleWatch(page);
@@ -80,17 +80,16 @@ test('放棄重抽保留父母；重開頁面（未領養胎）進入中控台�
   await openParents(page);
   await pickPairAndConfirm(page);
   await birthAndWaitCards(page);
-  await page.getByTestId('btn-redraw').click();
-  await page.getByTestId('abandon-confirm-confirm').click();
-  await expect(page.getByTestId('screen-litter')).toBeVisible();
-  await page.getByTestId('btn-back-to-pairing').click();
+  await litterRedrawSameParents(page);
+  await expect(page.getByTestId('screen-litter-room')).toBeVisible();
+  await page.getByTestId('litter-back').click();
   await expect(page.getByTestId('hub-father-card')).toHaveAttribute('data-parent-id', FATHER);
   await expect(page.getByTestId('hub-mother-card')).toHaveAttribute('data-parent-id', MOTHER);
 
   await page.reload();
   await expect(page.getByTestId('screen-entry')).toBeVisible();
   await page.getByTestId('btn-start').click();
-  await expect(page.getByTestId('screen-litter')).toBeVisible();
+  await expect(page.getByTestId('screen-litter-room')).toBeVisible();
   watch.assertClean();
 });
 
