@@ -31,11 +31,11 @@ for (const c of CASES) {
     await openParents(page, `?vsFault=${c.fault}`);
     await pickPairAndConfirm(page);
     await birthAndWaitCards(page);
-    if (c.cardsFail) {
-      await expect(page.locator('[data-image-state="error"]').first()).toBeVisible();
-    } else {
-      await expect(page.locator('[data-image-state="ready"]').first()).toBeVisible();
-    }
+    // 全部小貓圖片狀態須一致（不只第一張）：error／ready 數量等於全部小貓卡片數
+    const total = await page.locator('[data-testid^="litter-avatar-"][data-kitten-id]').count();
+    expect(total).toBeGreaterThan(0);
+    const state = c.cardsFail ? 'error' : 'ready';
+    await expect(page.locator(`[data-testid^="litter-avatar-"][data-kitten-id] [data-image-state="${state}"]`)).toHaveCount(total);
     // 育兒房無舞台：領養後在 Home 才建立 Rive 舞台，故障於該處顯示
     await page.getByTestId('litter-avatar-0').click();
     await page.getByTestId('btn-adopt').click();

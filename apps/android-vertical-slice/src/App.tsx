@@ -45,6 +45,8 @@ import { createClockSampler } from './platform/clock';
 import { seedButtonsEnabled, selectDiagnosticSeed } from './platform/diagnostic-seed';
 import { createAsyncStorageSessionStore, instrumentSessionStore } from './platform/session-store';
 import { testToolsAllowed } from './platform/test-tools';
+import { ReduceMotionContext, useSystemReduceMotion } from './platform/reduce-motion';
+import { resolveIntroMs } from './platform/reduce-motion-core';
 import type { CatStageController, StageRect, StageSnapshot } from './rive-stage/CatStage';
 import { STAGE_STATS, liveStageCount } from './rive-stage/stage-controller';
 import { DiagnosticsPanel } from './screens/DiagnosticsPanel';
@@ -210,6 +212,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const pairs = useMemo(() => getSelectableParentPairs(source), [source]);
   const parentViews = useMemo(() => (typeof source.listParents === 'function' ? source.listParents() : null), [source]);
 
+  const reduceMotion = useSystemReduceMotion();
   const [route, setRoute] = useState<UiRoute>('ENTRY');
   const [flow, setFlowState] = useState<FlowState>(boot.flow);
   const [error, setError] = useState<string | null>(boot.initialError);
@@ -646,6 +649,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         body = missing('找不到這隻小貓');
       } else {
         body = (
+          <ReduceMotionContext.Provider value={reduceMotion}>
           <LitterRoomScreen
             key={flow.litter.litterSeed}
             litter={flow.litter}
@@ -673,8 +677,9 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
                 <NextLitterOptions onRedraw={flow.session ? confirmRedraw : null} onBackToHub={backToHub} onCancel={() => setConfirm(null)} />
               ) : null
             }
-            intro={intro ? <BirthTransition durationMs={allowed ? INTRO_MS_TEST : INTRO_MS} onDone={() => setIntro(false)} /> : null}
+            intro={intro ? <BirthTransition durationMs={resolveIntroMs(INTRO_MS, INTRO_MS_TEST, allowed, reduceMotion)} onDone={() => setIntro(false)} /> : null}
           />
+          </ReduceMotionContext.Provider>
         );
       }
       break;

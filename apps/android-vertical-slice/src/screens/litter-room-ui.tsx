@@ -21,6 +21,7 @@ import {
 } from '../view-model/litter-room';
 import { PET_NAME_MAX_LENGTH_HINT, getPetNameErrorMessage, pickNextRandomPetName } from '../view-model/naming';
 import { ABANDON_CONFIRM_TEXT, SIBLING_NOTICE_TEXT } from '../view-model/r1';
+import { useReduceMotion } from '../platform/reduce-motion';
 import { useCardUri } from './hooks';
 import { COLORS } from './ui';
 
@@ -136,7 +137,10 @@ function ParentImage({ view, size, testID }: { view: ParentView | undefined; siz
 
 function useLoop(durationMs: number): Animated.Value {
   const v = useRef(new Animated.Value(0)).current;
+  const reduce = useReduceMotion();
   useEffect(() => {
+    // 減少動態：不跑循環，停在靜態值（Web prefers-reduced-motion 同等降級）
+    if (reduce) { v.setValue(1); return undefined; }
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(v, { toValue: 1, duration: durationMs, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
@@ -145,7 +149,7 @@ function useLoop(durationMs: number): Animated.Value {
     );
     loop.start();
     return () => loop.stop();
-  }, [v, durationMs]);
+  }, [v, durationMs, reduce]);
   return v;
 }
 
@@ -205,11 +209,14 @@ function SleepZzz({ size }: { size: number }): React.JSX.Element {
 /** VFX-04 彩蛋慶祝：金色星星／愛心上飄。 */
 function EggParticles({ size }: { size: number }): React.JSX.Element {
   const v = useRef(new Animated.Value(0)).current;
+  const reduce = useReduceMotion();
   useEffect(() => {
+    // 減少動態：粒子靜止顯示於初始位置（不上飄、不循環）
+    if (reduce) { v.setValue(0.2); return undefined; }
     const a = Animated.loop(Animated.timing(v, { toValue: 1, duration: 1600, easing: Easing.out(Easing.ease), useNativeDriver: true }));
     a.start();
     return () => a.stop();
-  }, [v]);
+  }, [v, reduce]);
   const items = [
     { src: ICO_SPARKLE, left: -0.1 },
     { src: ICO_HEART, left: 0.35 },
@@ -240,11 +247,14 @@ function EggParticles({ size }: { size: number }): React.JSX.Element {
 /** VFX-03 誕生過場：暖光＋手繪貓爪印；時長由 App 決定。 */
 export function BirthTransition({ durationMs, onDone }: { durationMs: number; onDone: () => void }): React.JSX.Element {
   const v = useRef(new Animated.Value(0)).current;
+  const reduce = useReduceMotion();
   useEffect(() => {
-    Animated.timing(v, { toValue: 1, duration: durationMs, easing: Easing.inOut(Easing.ease), useNativeDriver: true }).start();
+    // 減少動態：不做淡入淡出動畫，靜態顯示後依（已縮短的）時長結束
+    if (reduce) v.setValue(0.5);
+    else Animated.timing(v, { toValue: 1, duration: durationMs, easing: Easing.inOut(Easing.ease), useNativeDriver: true }).start();
     const t = setTimeout(onDone, durationMs);
     return () => clearTimeout(t);
-  }, [v, durationMs, onDone]);
+  }, [v, durationMs, onDone, reduce]);
   const opacity = v.interpolate({ inputRange: [0, 0.25, 0.75, 1], outputRange: [0, 1, 1, 0] });
   return (
     <Animated.View testID="vfx-birth-transition" pointerEvents="none" style={[st.birth, { opacity }]}>
