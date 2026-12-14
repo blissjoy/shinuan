@@ -53,12 +53,12 @@ import {
   CorruptRecordNotice,
   LOAD_FAILED_TEXT,
   RemainingLitters,
-  SiblingNotice,
   TestModeBanner,
   TestToolsSection,
 } from './screens/r1-ui';
 import { AdoptHubScreen } from './screens/hub-ui';
-import { EntryScreen, HomeScreen, LitterScreen, NamingScreen, ViewKittenScreen } from './screens/screens';
+import { EntryScreen, HomeScreen } from './screens/screens';
+import { BirthTransition, LitterAbandonDialog, LitterRoomScreen, NamingModal, NextLitterOptions } from './screens/litter-room-ui';
 import { swapParentsActions } from './view-model/hub';
 import { Button, COLORS, ErrorBox, TopBar } from './screens/ui';
 import { SCREEN_TITLES, flowErrorText, resetFlow, screenOf, type UiRoute } from './view-model/flow';
@@ -85,7 +85,11 @@ const DEFAULT_ADOPT_NAME = '小暖';
 const INITIAL_HOME: HomeState = { coreAnimIndex: 0, isSleeping: false, feedback: null };
 
 type Parents = { fatherParentId: string; motherParentId: string };
-type ConfirmKind = 'redraw' | 'birth' | 'clear' | null;
+type ConfirmKind = 'redraw' | 'next-options' | 'birth' | 'clear' | null;
+
+/** VFX-03 誕生過場時長：測試工具開啟時縮短，避免拖慢自動化。 */
+const INTRO_MS = 1200;
+const INTRO_MS_TEST = 250;
 
 interface ReadyBoot {
   readonly phase: 'ready';
@@ -218,6 +222,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const [rect, setRect] = useState<StageRect | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState<ConfirmKind>(null);
+  const [intro, setIntro] = useState(false);
   const [corrupt, setCorrupt] = useState<string | null>(boot.corruptReason);
 
   const flowRef = useRef(flow);
@@ -571,11 +576,20 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const testMode = flow.session?.record.testMode === true;
   const confirmBirth = (): void => {
     setConfirm(null);
-    run([{ type: 'CONFIRM_PAIRING', ...(seed === '' ? {} : { litterSeed: seed }), abandonCurrentLitter: true }]);
+    run([{ type: 'CONFIRM_PAIRING', ...(seed === '' ? {} : { litterSeed: seed }), abandonCurrentLitter: true }], () => setIntro(true));
   };
+  /** 同對爸媽再生一胎：REDRAW 只在 LITTER_RESULT 合法，VIEW_KITTEN／NAMING 下先 BACK。 */
   const confirmRedraw = (): void => {
     setConfirm(null);
-    run([{ type: 'REDRAW', confirmAbandon: true }]);
+    const step = flowRef.current.step;
+    const back: readonly FlowAction[] = step === 'VIEW_KITTEN' ? [{ type: 'BACK' }] : step === 'NAMING' ? [{ type: 'BACK' }, { type: 'BACK' }] : [];
+    run([...back, { type: 'REDRAW', confirmAbandon: true }], () => setIntro(true));
+  };
+  /** 返回拾起你我緣分換爸媽：回中控台（保留待領養胎與已選父母）。 */
+  const backToHub = (): void => {
+    setConfirm(null);
+    const step = flowRef.current.step;
+    run(step === 'VIEW_KITTEN' ? [{ type: 'BACK' }, { type: 'BACK' }] : step === 'NAMING' ? [{ type: 'BACK' }, { type: 'BACK' }, { type: 'BACK' }] : [{ type: 'BACK' }]);
   };
   const viewed = flow.litter?.kittens.find((k) => k.kitten.kittenId === flow.viewedKittenId) ?? null;
   const missing = (msg: string): React.JSX.Element => <ErrorBox message={msg} testID="missing-data" />;
@@ -611,7 +625,11 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           onSwap={(f, m) => run(swapParentsActions(f, m))}
           onBirth={() => {
             if (birthNeedsAbandonConfirm(flow, seed)) setConfirm('birth');
-            else act(seed === '' ? { type: 'CONFIRM_PAIRING' } : { type: 'CONFIRM_PAIRING', litterSeed: seed });
+            else
+              run(
+                [seed === '' ? { type: 'CONFIRM_PAIRING' } : { type: 'CONFIRM_PAIRING', litterSeed: seed }],
+                birthIsResume(flow, seed) ? undefined : () => setIntro(true),
+              );
           }}
         />
       ) : (
@@ -619,39 +637,48 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       );
       break;
     case 'LITTER_RESULT':
-      body = flow.litter ? (
-        <LitterScreen
-          litter={flow.litter}
-          extra={remainingNode}
-          onRedraw={flow.session ? () => setConfirm('redraw') : undefined}
-          onOpen={(id) => act({ type: 'VIEW_KITTEN', kittenId: id })}
-        />
-      ) : missing('缺少一胎資料');
-      break;
     case 'VIEW_KITTEN':
-      body =
-        viewed && flow.litter ? (
-          <ViewKittenScreen
+    case 'NAMING': {
+      // 三個步驟渲染同一個暖暖育兒房（元件型別與位置相同，選取狀態得以保留）；NAMING 時疊命名彈窗。
+      if (!flow.litter) {
+        body = missing('缺少一胎資料');
+      } else if (screen === 'NAMING' && !viewed) {
+        body = missing('找不到這隻小貓');
+      } else {
+        body = (
+          <LitterRoomScreen
+            key={flow.litter.litterSeed}
             litter={flow.litter}
-            kitten={viewed}
-            stageRef={stageRef}
-            snapshot={snap}
-            onState={setSnap}
-            onStageRect={onStageRect}
-            onAdopt={() => act({ type: 'CHOOSE_KITTEN' })}
-            onSwitch={(id) => act({ type: 'VIEW_KITTEN', kittenId: id })}
+            parentViews={parentViews ?? undefined}
+            kittens={flow.litter.kittens}
+            status={statusOf(flow, clockRef.current)}
+            preferredKittenId={flow.viewedKittenId ?? null}
+            onBack={() => (screen === 'VIEW_KITTEN' ? run([{ type: 'BACK' }, { type: 'BACK' }]) : act({ type: 'BACK' }))}
+            onAdopt={(id) => run([{ type: 'VIEW_KITTEN', kittenId: id }, { type: 'CHOOSE_KITTEN' }])}
+            onFindNext={() => setConfirm('redraw')}
+            modal={
+              screen === 'NAMING' && viewed ? (
+                <NamingModal
+                  kitten={viewed}
+                  name={name}
+                  error={error}
+                  showSibling={showSiblingNotice(flow)}
+                  onName={setName}
+                  onBack={() => act({ type: 'BACK' })}
+                  onConfirm={() => act({ type: 'CONFIRM_NAME', name })}
+                />
+              ) : confirm === 'redraw' ? (
+                <LitterAbandonDialog onConfirm={() => setConfirm('next-options')} onCancel={() => setConfirm(null)} />
+              ) : confirm === 'next-options' ? (
+                <NextLitterOptions onRedraw={flow.session ? confirmRedraw : null} onBackToHub={backToHub} onCancel={() => setConfirm(null)} />
+              ) : null
+            }
+            intro={intro ? <BirthTransition durationMs={allowed ? INTRO_MS_TEST : INTRO_MS} onDone={() => setIntro(false)} /> : null}
           />
-        ) : (
-          missing('找不到這隻小貓')
         );
+      }
       break;
-    case 'NAMING':
-      body = viewed ? (
-        <NamingScreen kitten={viewed} name={name} error={error} extra={showSiblingNotice(flow) ? <SiblingNotice /> : null} onName={setName} onConfirm={() => act({ type: 'CONFIRM_NAME', name })} />
-      ) : (
-        missing('找不到這隻小貓')
-      );
-      break;
+    }
     case 'ADOPTED':
       body = flow.adopted ? (
         <HomeScreen
@@ -685,7 +712,6 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {error && screen !== 'NAMING' ? <ErrorBox message={error} testID="flow-error" /> : null}
         <View pointerEvents={locked ? 'none' : 'auto'} testID="body-lock" accessibilityState={{ busy: locked }}>
-          {confirm === 'redraw' ? <AbandonConfirm onConfirm={confirmRedraw} onCancel={() => setConfirm(null)} /> : null}
           {confirm === 'birth' ? <AbandonConfirm onConfirm={confirmBirth} onCancel={() => setConfirm(null)} /> : null}
           {body}
         </View>

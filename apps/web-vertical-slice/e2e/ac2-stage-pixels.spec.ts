@@ -72,14 +72,11 @@ test('AC-2：17 槽 loaded、ViewModel 契約通過、舞台非透明像素比�
     expect(stats.nonBackgroundRatio).toBeLessThan(0.9);
   };
 
-  // 取寫死 index 4 與 1 兩隻小貓（黑貓 kitten-4、玳瑁 kitten-1）；#209 起不再宣稱其有暫代警告，警告與否以夾具為準
-  for (const idx of [4, 1]) {
-    if (await page.getByTestId('screen-view-kitten').isVisible()) await page.getByTestId('btn-back').click();
-    await expect(page.getByTestId('screen-litter')).toBeVisible();
-    await page.getByTestId(`kitten-card-${idx}`).click();
-    await expect(page.getByTestId('screen-view-kitten')).toBeVisible();
-    await measure(`view-${entry.litter.kittens[idx]!.kittenId.replace('#', '_')}`);
-  }
+  // 暖暖育兒房（SCR-ADOPT-03）無 Rive 舞台（SPEC-ADOPT-01 §3.3）；舞台像素只在領養後的 Home 量測。
+  // 取寫死 index 1（玳瑁）領養；警告與否以夾具為準。
+  const idx = 1;
+  await page.getByTestId(`litter-avatar-${idx}`).click();
+  await expect(page.getByTestId(`litter-cat-${idx}`)).toHaveAttribute('data-kitten-id', entry.litter.kittens[idx]!.kittenId);
 
   // Home（只播 idle）
   await page.getByTestId('btn-adopt').click();

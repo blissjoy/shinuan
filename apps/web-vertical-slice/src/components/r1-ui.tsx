@@ -48,9 +48,31 @@ export function ConfirmDialog({ testId, message, confirmLabel, cancelLabel, onCo
   );
 }
 
-/** 放棄這一胎的確認框（文字為 S1-04:228 原文）。 */
+/** 尋找下一段緣分（放棄這一胎）的確認框（文字依 SPEC-ADOPT-01 §2.2.3）。 */
 export function AbandonConfirm({ onConfirm, onCancel }: { readonly onConfirm: () => void; readonly onCancel: () => void }): React.JSX.Element {
-  return <ConfirmDialog testId="abandon-confirm" message={ABANDON_CONFIRM_TEXT} confirmLabel="確定放棄" cancelLabel="先不要" onConfirm={onConfirm} onCancel={onCancel} />;
+  return <ConfirmDialog testId="abandon-confirm" message={ABANDON_CONFIRM_TEXT} confirmLabel="確定尋找下一段緣分" cancelLabel="先留著這胎" onConfirm={onConfirm} onCancel={onCancel} />;
+}
+
+/** 確認後之雙選項：同對爸媽再生一胎／返回拾起你我緣分換爸媽。 */
+export function NextLitterOptions({ onRedraw, onBackToHub, onCancel }: { readonly onRedraw: (() => void) | null; readonly onBackToHub: () => void; readonly onCancel: () => void }): React.JSX.Element {
+  return (
+    <div role="alertdialog" aria-modal="true" className={`card ${pairClass('sheet.text')}`} data-testid="next-options">
+      <p>要怎麼尋找下一段緣分呢？</p>
+      <div className="nav-row">
+        {onRedraw !== null ? (
+          <Button kind="primary" testId="next-option-redraw" onClick={onRedraw}>
+            同對爸媽再生一胎
+          </Button>
+        ) : null}
+        <Button kind="secondary" testId="next-option-hub" onClick={onBackToHub}>
+          返回拾起你我緣分換爸媽
+        </Button>
+        <Button kind="secondary" testId="next-option-cancel" onClick={onCancel}>
+          先留著這胎
+        </Button>
+      </div>
+    </div>
+  );
 }
 
 /** 兄弟姊妹提示（S1-04:229 原文；只是告知，不改狀態）。 */

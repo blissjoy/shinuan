@@ -1,0 +1,84 @@
+/**
+ * #202 交付項 2：暖暖育兒房 SCR-ADOPT-03 與命名彈窗 MOD-ADOPT-04（SPEC-ADOPT-01 §3.2／§3.3）。
+ * E1 彩蛋以測試模式查詢參數 `vsEasterEgg=<calico|tortoiseshell>[:<序號>]` 注入顯示用副本（不改遊戲規則）。
+ */
+import { expect, test } from '@playwright/test';
+import { ConsoleWatch, birthAndWaitCards, openParents, pickPairAndConfirm, selectSeed } from './helpers';
+
+test('E1 彩蛋（三花）：橫幅、皇冠、粒子與資訊卡徽章；重複點選不再重播', async ({ page }) => {
+  const watch = new ConsoleWatch(page);
+  await openParents(page, '?vsEasterEgg=calico:1');
+  await pickPairAndConfirm(page);
+  await selectSeed(page, 'vs-core-001');
+  await birthAndWaitCards(page);
+
+  // 預設選取第 0 隻（非彩蛋）：無橫幅、無粒子，但頭像列已標示彩蛋皇冠
+  await expect(page.getByTestId('litter-egg-banner')).toHaveCount(0);
+  await expect(page.getByTestId('vfx-egg-particles')).toHaveCount(0);
+  await expect(page.getByTestId('litter-avatar-crown-1')).toBeVisible();
+  await expect(page.getByTestId('litter-avatar-1')).toHaveAttribute('data-easter-egg', 'true');
+  await expect(page.getByTestId('litter-avatar-0')).toHaveAttribute('data-easter-egg', 'false');
+
+  // 首次點選彩蛋貓：祝賀橫幅＋粒子＋資訊卡「招財彩蛋」
+  await page.getByTestId('litter-avatar-1').click();
+  await expect(page.getByTestId('litter-egg-banner')).toHaveText(/幸運彩蛋！極罕見的招財公三花誕生了！/);
+  await expect(page.getByTestId('vfx-egg-particles')).toHaveCount(1);
+  await expect(page.getByTestId('litter-info-egg')).toBeVisible();
+
+  // 切到別隻再點回同一隻：不重播橫幅與粒子（資訊卡徽章仍在）
+  await page.getByTestId('litter-avatar-0').click();
+  await expect(page.getByTestId('litter-egg-banner')).toHaveCount(0);
+  await page.getByTestId('litter-avatar-1').click();
+  await expect(page.getByTestId('litter-egg-banner')).toHaveCount(0);
+  await expect(page.getByTestId('vfx-egg-particles')).toHaveCount(0);
+  await expect(page.getByTestId('litter-info-egg')).toBeVisible();
+  watch.assertClean();
+});
+
+test('E1 彩蛋（玳瑁）：文案為招財公玳瑁', async ({ page }) => {
+  const watch = new ConsoleWatch(page);
+  await openParents(page, '?vsEasterEgg=tortoiseshell:0');
+  await pickPairAndConfirm(page);
+  await selectSeed(page, 'vs-core-001');
+  await birthAndWaitCards(page);
+  await expect(page.getByTestId('litter-egg-banner')).toHaveText(/幸運彩蛋！極罕見的招財公玳瑁誕生了！/);
+  await expect(page.getByTestId('litter-avatar-crown-0')).toBeVisible();
+  watch.assertClean();
+});
+
+test('無測試參數時不出現彩蛋；命名彈窗：空白與超長被擋、隨機取名、先再看看、確定領養', async ({ page }) => {
+  const watch = new ConsoleWatch(page);
+  await openParents(page);
+  await pickPairAndConfirm(page);
+  await selectSeed(page, 'vs-core-001');
+  await birthAndWaitCards(page);
+  // 無測試參數時彩蛋只來自真實基因：皇冠數必須等於基因帶彩蛋的頭像數（不依賴種子是否巧合出彩蛋）
+  await expect(page.locator('[data-testid^="litter-avatar-crown-"]')).toHaveCount(
+    await page.locator('[data-testid^="litter-avatar-"][data-easter-egg="true"]').count(),
+  );
+
+  await page.getByTestId('btn-adopt').click();
+  await expect(page.getByTestId('naming-modal')).toBeVisible();
+  await expect(page.getByTestId('sibling-notice')).toBeVisible();
+
+  await page.getByTestId('name-input').fill('   ');
+  await page.getByTestId('btn-confirm-name').click();
+  await expect(page.getByTestId('name-error')).toBeVisible();
+  await page.getByTestId('name-input').fill('一二三四五六七八九十一二三');
+  await page.getByTestId('btn-confirm-name').click();
+  await expect(page.getByTestId('name-error')).toBeVisible();
+  await expect(page.getByTestId('naming-modal')).toBeVisible();
+
+  await page.getByTestId('btn-random-name').click();
+  expect((await page.getByTestId('name-input').inputValue()).trim().length).toBeGreaterThan(0);
+
+  await page.getByTestId('btn-naming-back').click();
+  await expect(page.getByTestId('naming-modal')).toHaveCount(0);
+  await expect(page.getByTestId('screen-litter-room')).toBeVisible();
+
+  await page.getByTestId('btn-adopt').click();
+  await page.getByTestId('name-input').fill('奶茶');
+  await page.getByTestId('btn-confirm-name').click();
+  await expect(page.getByTestId('screen-home')).toBeVisible();
+  watch.assertClean();
+});

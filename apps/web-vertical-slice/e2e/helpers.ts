@@ -195,8 +195,30 @@ export async function pickPairAndConfirm(page: Page): Promise<void> {
 
 export async function birthAndWaitCards(page: Page): Promise<void> {
   await page.getByTestId('btn-birth').click();
-  await expect(page.getByTestId('screen-litter')).toBeVisible();
+  await expect(page.getByTestId('screen-litter-room')).toBeVisible();
   await expect(page.locator('[data-image-state="loading"]')).toHaveCount(0, { timeout: 120_000 });
+  await expect(page.getByTestId('vfx-birth-transition')).toHaveCount(0, { timeout: 10_000 });
+}
+
+/** 育兒房：點選第 idx 隻貓（本地選取，不觸發 flow）。 */
+export async function litterSelectCat(page: Page, idx: number): Promise<void> {
+  await page.getByTestId(`litter-avatar-${idx}`).click();
+  await expect(page.getByTestId(`litter-avatar-${idx}`)).toHaveAttribute('data-selected', 'true');
+}
+
+/** 育兒房：點「找尋下一段緣分」並確認放棄，再選「同對爸媽再生一胎」。 */
+export async function litterRedrawSameParents(page: Page): Promise<void> {
+  await page.getByTestId('btn-find-next').click();
+  await confirmAbandon(page);
+  await page.getByTestId('next-option-redraw').click();
+  await expect(page.getByTestId('vfx-birth-transition')).toHaveCount(0, { timeout: 10_000 });
+}
+
+/** 育兒房：點「找尋下一段緣分」並確認放棄，再選「返回拾起你我緣分換爸媽」。 */
+export async function litterBackToHub(page: Page): Promise<void> {
+  await page.getByTestId('btn-find-next').click();
+  await confirmAbandon(page);
+  await page.getByTestId('next-option-hub').click();
 }
 
 /** 等待舞台進入 ready 或 error。 */

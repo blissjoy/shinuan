@@ -12,6 +12,8 @@ import * as andR1 from '../src/view-model/r1';
 import * as webLive from '../../web-vertical-slice/src/boot/live-source';
 import * as andLive from '../src/boot/live-source';
 import * as webCatRoom from '../../web-vertical-slice/src/view-model/cat-room';
+import * as webLitterRoom from '../../web-vertical-slice/src/view-model/litter-room';
+import * as andLitterRoom from '../src/view-model/litter-room';
 import * as andCatRoom from '../src/view-model/cat-room';
 import * as webFlow from '../../web-vertical-slice/src/view-model/flow';
 import * as webCard from '../../web-vertical-slice/src/view-model/kitten-card';
@@ -225,8 +227,7 @@ describe('#201 貓屋：view-model/cat-room.ts 與 Web 位元組與行為一致'
       }
     }
   });
-  it('分頁旗標與品種選項文案雙端一致（不含隻數、單房隱藏頁碼）', () => {
-    const w = webCatRoom.buildCatRoomView(webCatRoom.createCatRoomState('father', cats, 'm0'));
+  it('分頁旗標與品種選項文案雙端一致（不含隻數、單房隱藏頁碼）', () => {    const w = webCatRoom.buildCatRoomView(webCatRoom.createCatRoomState('father', cats, 'm0'));
     const a = andCatRoom.buildCatRoomView(andCatRoom.createCatRoomState('father', cats, 'm0'));
     expect([a.showRoomPagination, a.pageDots, a.canGoPrev, a.canGoNext]).toEqual([w.showRoomPagination, w.pageDots, w.canGoPrev, w.canGoNext]);
     expect(a.showRoomPagination).toBe(true);
@@ -234,5 +235,38 @@ describe('#201 貓屋：view-model/cat-room.ts 與 Web 位元組與行為一致'
     expect(a.breedOptions.some((o) => o.label.includes('隻'))).toBe(false);
     const single = andCatRoom.buildCatRoomView(andCatRoom.selectCatRoomBreed(andCatRoom.createCatRoomState('father', cats, 'm0'), 'domestic'));
     expect([single.showRoomPagination, single.pageDots]).toEqual([false, []]);
+  });
+});
+
+describe('#202 育兒房：litter-room.ts／naming.ts／r1.ts 與 Web 一致', () => {
+  const read = (p: string): string => readFileSync(join(import.meta.dirname, '..', '..', p), 'utf8').replace(/\r\n/g, '\n');
+  const kittenViews = litter(web.source, 'vs-core-001').kittens;
+  const andKittenViews = litter(and.source, 'vs-core-001').kittens;
+  const status = { limit: 3, localDate: '2026-12-14', littersGeneratedToday: 3, remainingLitters: 0, rollbackDetected: false, hasPendingLitter: true, canGenerateLitter: false, canAbandonPendingLitter: false, testMode: false };
+  it('litter-room.ts 與 Web 位元組一致且匯出鍵一致', () => {
+    expect(read('android-vertical-slice/src/view-model/litter-room.ts')).toBe(read('web-vertical-slice/src/view-model/litter-room.ts'));
+    expect(Object.keys(andLitterRoom).sort()).toEqual(Object.keys(webLitterRoom).sort());
+    expect(read('android-vertical-slice/src/view-model/r1.ts')).toBe(read('web-vertical-slice/src/view-model/r1.ts'));
+    expect(andR1.ABANDON_CONFIRM_TEXT).toBe('此胎貓咪將由其他玩家領養，確定要尋找下一段緣分嗎？');
+  });
+  it('常數、錨點、選取狀態與畫面模型行為一致', () => {
+    expect(andLitterRoom.LITTER_ROOM_PARENT_ANCHORS).toEqual(webLitterRoom.LITTER_ROOM_PARENT_ANCHORS);
+    expect(andLitterRoom.LITTER_ROOM_KITTEN_ANCHORS).toEqual(webLitterRoom.LITTER_ROOM_KITTEN_ANCHORS);
+    expect(andLitterRoom.LITTER_ROOM_ASSET_PATHS).toEqual(webLitterRoom.LITTER_ROOM_ASSET_PATHS);
+    expect(andLitterRoom.LITTER_ROOM_BASE_ASPECT).toEqual(webLitterRoom.LITTER_ROOM_BASE_ASPECT);
+    const ws = webLitterRoom.createLitterRoomState(kittenViews);
+    const as = andLitterRoom.createLitterRoomState(andKittenViews);
+    expect(as).toEqual(ws);
+    const last = kittenViews[kittenViews.length - 1]!.kitten.kittenId;
+    expect(andLitterRoom.selectLitterKitten(as, andKittenViews, last)).toEqual(webLitterRoom.selectLitterKitten(ws, kittenViews, last));
+    for (const s of [null, status, { ...status, remainingLitters: 2 }, { ...status, testMode: true }]) {
+      expect(andLitterRoom.buildLitterRoomView(as, andKittenViews, s)).toEqual(webLitterRoom.buildLitterRoomView(ws, kittenViews, s));
+    }
+  });
+  it('naming.ts 隨機字庫與輪換函式雙端一致', () => {
+    expect(andNaming.RANDOM_PET_NAMES).toEqual(webNaming.RANDOM_PET_NAMES);
+    for (const [cur, i] of [['', 0], ['麻糬', 0], ['布丁', 39], ['  奶酪 ', -3], ['', 123]] as const) {
+      expect(andNaming.pickNextRandomPetName(cur, i)).toBe(webNaming.pickNextRandomPetName(cur, i));
+    }
   });
 });

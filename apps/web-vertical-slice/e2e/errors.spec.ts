@@ -32,12 +32,16 @@ for (const c of CASES) {
     await pickPairAndConfirm(page);
     await birthAndWaitCards(page);
     if (c.cardsFail) {
-      await expect(page.getByTestId('card-image-error')).toHaveCount(await page.locator('[data-testid^="kitten-card-"]').count());
-      await expect(page.getByTestId('card-image-error').first()).toContainText('圖片產生失敗');
+      await expect(page.locator('[data-image-state="error"]').first()).toBeVisible();
     } else {
-      await expect(page.locator('[data-image-state="ready"]')).toHaveCount(await page.locator('[data-testid^="kitten-card-"]').count());
+      await expect(page.locator('[data-image-state="ready"]').first()).toBeVisible();
     }
-    await page.getByTestId('kitten-card-0').click();
+    // 育兒房無舞台：領養後在 Home 才建立 Rive 舞台，故障於該處顯示
+    await page.getByTestId('litter-avatar-0').click();
+    await page.getByTestId('btn-adopt').click();
+    await page.getByTestId('name-input').fill('故障測試');
+    await page.getByTestId('btn-confirm-name').click();
+    await expect(page.getByTestId('screen-home')).toBeVisible();
     expect(await waitStageSettled(page)).toBe('error');
     const err = page.getByTestId('stage-error');
     await expect(err).toBeVisible();

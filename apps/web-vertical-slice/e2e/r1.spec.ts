@@ -3,7 +3,7 @@
  * 涵蓋：剩餘胎數、重新載入後續玩／不扣次數、放棄確認、重抽、每日上限、測試模式、清除紀錄、損壞紀錄、兄弟姊妹提示、連點只扣一次。
  */
 import { expect, test, type Page } from '@playwright/test';
-import { ConsoleWatch, FATHER, SESSION_STORAGE_KEY, birthAndWaitCards, catRoomPickOther, fixtureEntry, openParents, pickPairAndConfirm, selectSeed, vs, waitStageSettled } from './helpers';
+import { ConsoleWatch, FATHER, SESSION_STORAGE_KEY, birthAndWaitCards, catRoomPickOther, fixtureEntry, litterRedrawSameParents, openParents, pickPairAndConfirm, selectSeed, vs } from './helpers';
 
 const REMAINING = '[data-testid="r1-remaining"]';
 
@@ -11,10 +11,10 @@ async function currentSeed(page: Page): Promise<string> {
   return (await vs(page, (api) => api.getFlowState())).litter!.litterSeed;
 }
 
+const ABANDON_TEXT = '此胎貓咪將由其他玩家領養，確定要尋找下一段緣分嗎？';
+
 async function redraw(page: Page): Promise<void> {
-  await page.getByTestId('btn-redraw').click();
-  await expect(page.getByTestId('abandon-confirm')).toBeVisible();
-  await page.getByTestId('abandon-confirm-confirm').click();
+  await litterRedrawSameParents(page);
 }
 
 test('新玩家：剩餘 3／3；誕生後 2／3；重新載入可繼續上次那一胎且不扣次數', async ({ page }) => {
@@ -35,9 +35,9 @@ test('新玩家：剩餘 3／3；誕生後 2／3；重新載入可繼續上次�
   await expect(page.getByTestId('screen-entry')).toBeVisible();
   await expect(page.locator(REMAINING).first()).toHaveText('今日剩餘 2／3 胎');
   await page.getByTestId('btn-resume-litter').click();
-  await expect(page.getByTestId('screen-litter')).toBeVisible();
+  await expect(page.getByTestId('screen-litter-room')).toBeVisible();
   expect(await currentSeed(page)).toBe(seed);
-  await page.getByTestId('btn-back-to-pairing').click();
+  await page.getByTestId('litter-back').click();
   await page.getByTestId('btn-back').click();
   await expect(page.locator(REMAINING).first()).toHaveText('今日剩餘 2／3 胎');
   watch.assertClean();
@@ -50,10 +50,18 @@ test('重抽：取消不變；確認放棄後換新 seed 並扣一胎；超過�
   await birthAndWaitCards(page);
   const first = await currentSeed(page);
 
-  await page.getByTestId('btn-redraw').click();
-  await expect(page.getByTestId('abandon-confirm-message')).toHaveText('此胎貓咪將由其他玩家領養，確定要放棄這一胎嗎？');
+  await page.getByTestId('btn-find-next').click();
+  await expect(page.getByTestId('abandon-confirm-message')).toHaveText(ABANDON_TEXT);
   await page.getByTestId('abandon-confirm-cancel').click();
   await expect(page.getByTestId('abandon-confirm')).toHaveCount(0);
+  expect(await currentSeed(page)).toBe(first);
+
+  // 確認後出現三選項；「先留著這胎」不變
+  await page.getByTestId('btn-find-next').click();
+  await page.getByTestId('abandon-confirm-confirm').click();
+  await expect(page.getByTestId('next-options')).toBeVisible();
+  await page.getByTestId('next-option-cancel').click();
+  await expect(page.getByTestId('next-options')).toHaveCount(0);
   expect(await currentSeed(page)).toBe(first);
 
   await redraw(page);
@@ -65,10 +73,10 @@ test('重抽：取消不變；確認放棄後換新 seed 並扣一胎；超過�
   const third = await currentSeed(page);
   expect(third).not.toBe(second);
 
-  // 第 4 次：已達每日上限
-  await redraw(page);
-  await expect(page.getByTestId('flow-error')).toContainText('DAILY_LITTER_LIMIT_REACHED');
-  await expect(page.getByTestId('screen-litter')).toBeVisible();
+  // 已達每日上限：按鈕鎖定並顯示提示，留在當胎
+  await expect(page.getByTestId('btn-find-next')).toBeDisabled();
+  await expect(page.getByTestId('litter-locked-hint')).toBeVisible();
+  await expect(page.getByTestId('screen-litter-room')).toBeVisible();
   expect(await currentSeed(page)).toBe(third);
   watch.assertClean();
 });
@@ -78,14 +86,14 @@ test('不同父母時放棄現有待領養胎需確認；取消後停在配對�
   await openParents(page);
   await pickPairAndConfirm(page);
   await birthAndWaitCards(page);
-  await page.getByTestId('btn-back-to-pairing').click();
+  await page.getByTestId('litter-back').click();
   await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
   // 換貓：另選一隻爸爸（不同於 FATHER），母親不變
   await page.getByTestId('hub-father-card').click();
   await catRoomPickOther(page, FATHER);
   await expect(page.getByTestId('hub-father-card')).not.toHaveAttribute('data-parent-id', FATHER);
   await page.getByTestId('btn-birth').click();
-  await expect(page.getByTestId('abandon-confirm-message')).toHaveText('此胎貓咪將由其他玩家領養，確定要放棄這一胎嗎？');
+  await expect(page.getByTestId('abandon-confirm-message')).toHaveText(ABANDON_TEXT);
   await page.getByTestId('abandon-confirm-cancel').click();
   await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
   expect(await vs(page, (api) => api.getPendingLitter() !== null)).toBe(true);
@@ -101,9 +109,10 @@ test('連點誕生只扣一胎（存檔進行中不再派發）', async ({ page 
     (el as HTMLButtonElement).click();
     (el as HTMLButtonElement).click();
   });
-  await expect(page.getByTestId('screen-litter')).toBeVisible();
+  await expect(page.getByTestId('screen-litter-room')).toBeVisible();
   await expect(page.locator('[data-image-state="loading"]')).toHaveCount(0, { timeout: 120_000 });
-  await page.getByTestId('btn-back-to-pairing').click();
+  await expect(page.getByTestId('vfx-birth-transition')).toHaveCount(0, { timeout: 10_000 });
+  await page.getByTestId('litter-back').click();
   await page.getByTestId('btn-back').click();
   await expect(page.locator(REMAINING).first()).toHaveText('今日剩餘 2／3 胎');
   watch.assertClean();
@@ -116,10 +125,9 @@ test('命名步驟：一胎多隻時顯示兄弟姊妹提示', async ({ page }) 
   await pickPairAndConfirm(page);
   await selectSeed(page, 'vs-core-001');
   await birthAndWaitCards(page);
-  await page.getByTestId('kitten-card-0').click();
-  expect(await waitStageSettled(page)).toBe('ready');
+  await page.getByTestId('litter-avatar-0').click();
   await page.getByTestId('btn-adopt').click();
-  await expect(page.getByTestId('screen-naming')).toBeVisible();
+  await expect(page.getByTestId('naming-modal')).toBeVisible();
   if (entry.litter.litterSize > 1) {
     await expect(page.getByTestId('sibling-notice')).toHaveText('若此次放棄多領養，其餘兄弟姊妹將被其他玩家領養');
   } else {

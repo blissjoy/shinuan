@@ -23,8 +23,8 @@ import {
   type R1LitterStatus,
 } from '@shinuan/adoption-flow';
 
-/** 放棄確認框原文（S1-04:228；不得改寫）。 */
-export const ABANDON_CONFIRM_TEXT = '此胎貓咪將由其他玩家領養，確定要放棄這一胎嗎？';
+/** 放棄確認框原文（SPEC-ADOPT-01 §2.2.3；D1-Q3，不得改寫）。 */
+export const ABANDON_CONFIRM_TEXT = '此胎貓咪將由其他玩家領養，確定要尋找下一段緣分嗎？';
 /** 兄弟姊妹提示原文（S1-04:229；不得改寫）。 */
 export const SIBLING_NOTICE_TEXT = '若此次放棄多領養，其餘兄弟姊妹將被其他玩家領養';
 

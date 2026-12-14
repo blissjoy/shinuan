@@ -17,12 +17,14 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { releaseComposeCaches } from './compositing/compose-service';
 import { DiagnosticsPanel } from './components/DiagnosticsPanel';
-import { AbandonConfirm, CorruptRecordNotice, RemainingLitters, SiblingNotice, TestModeBanner, TestToolsSection } from './components/r1-ui';
+import { AbandonConfirm, CorruptRecordNotice, NextLitterOptions, RemainingLitters, TestModeBanner, TestToolsSection } from './components/r1-ui';
 import { Button, ErrorBanner, TopBar } from './components/ui';
 import { withCatRoomMock } from './debug/cat-room-mock';
+import { withEasterEggMock } from './debug/litter-egg-mock';
 import { VS_DEBUG, notifyDebug } from './debug/vs-debug';
 import { HubScreen } from './screens/hub';
-import { EntryScreen, HomeScreen, LitterScreen, NamingScreen, PlaceholderScreen, ViewKittenScreen } from './screens/screens';
+import { BirthTransition, LitterRoomScreen, NamingModal } from './screens/litter-room';
+import { EntryScreen, HomeScreen, PlaceholderScreen } from './screens/screens';
 import { SCREEN_TITLES, flowErrorText, resetFlow, screenOf, type UiRoute } from './view-model/flow';
 import { swapParentsActions } from './view-model/hub';
 import {
@@ -51,7 +53,13 @@ interface AppProps {
   readonly initialError: string | null;
 }
 
-type ConfirmKind = 'redraw' | 'birth' | 'clear' | null;
+type ConfirmKind = 'redraw' | 'next-options' | 'birth' | 'clear' | null;
+
+/** VFX-03 誕生過場時長：一般 1.2 秒；prefers-reduced-motion 或測試工具開啟時縮短（保留可觀測）。 */
+function introDurationMs(testToolsAllowed: boolean): number {
+  const reduced = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return reduced || testToolsAllowed ? 350 : 1200;
+}
 
 /** fieldset 以 inline style 去除預設外觀（`app.css` 不在本單授權範圍）。 */
 const BUSY_FIELDSET_STYLE = { border: 0, margin: 0, padding: 0, minWidth: 0, display: 'contents' } as const;
@@ -67,10 +75,15 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState<ConfirmKind>(null);
+  const [intro, setIntro] = useState(false);
   const [corrupt, setCorrupt] = useState<string | null>(corruptReason);
   const pairs = useMemo(() => getSelectableParentPairs(source), [source]);
   const driver = useMemo(() => createFlowDriver({ source, store, seedProvider, sampleClock }), [source, store, seedProvider, sampleClock]);
   const locked = busy || corrupt !== null;
+  const roomKittens = useMemo(
+    () => (flow.litter ? withEasterEggMock(flow.litter.kittens, typeof window === 'undefined' ? '' : window.location.search, testToolsAllowed) : []),
+    [flow.litter, testToolsAllowed],
+  );
 
   useEffect(() => {
     VS_DEBUG.flow = flow;
@@ -164,7 +177,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
     SELECT_PARENTS: () => setRoute('ENTRY'),
     CONFIRM_PAIRING: () => (picking !== null ? setPicking(null) : setRoute('ENTRY')),
     LITTER_RESULT: () => act({ type: 'BACK' }),
-    VIEW_KITTEN: () => act({ type: 'BACK' }),
+    VIEW_KITTEN: () => void run([{ type: 'BACK' }, { type: 'BACK' }]),
     NAMING: () => act({ type: 'BACK' }),
     ADOPTED: null,
   };
@@ -190,11 +203,18 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
 
   const confirmBirth = (): void => {
     setConfirm(null);
-    void run([{ type: 'CONFIRM_PAIRING', ...(seed === '' ? {} : { litterSeed: seed }), abandonCurrentLitter: true }]);
+    void run([{ type: 'CONFIRM_PAIRING', ...(seed === '' ? {} : { litterSeed: seed }), abandonCurrentLitter: true }], () => setIntro(true));
   };
-  const confirmRedraw = (): void => {
+  /** 同對爸媽再生一胎：REDRAW 只在 LITTER_RESULT 合法，VIEW_KITTEN 下先 BACK。 */
+  const redrawSameParents = (): void => {
     setConfirm(null);
-    void run([{ type: 'REDRAW', confirmAbandon: true }]);
+    const back: readonly FlowAction[] = flowRef.current.step === 'VIEW_KITTEN' ? [{ type: 'BACK' }] : [];
+    void run([...back, { type: 'REDRAW', confirmAbandon: true }], () => setIntro(true));
+  };
+  /** 返回拾起你我緣分換爸媽：回中控台（保留待領養胎與已選父母）。 */
+  const backToHub = (): void => {
+    setConfirm(null);
+    void run(flowRef.current.step === 'VIEW_KITTEN' ? [{ type: 'BACK' }, { type: 'BACK' }] : [{ type: 'BACK' }]);
   };
 
   let body: React.JSX.Element;
@@ -248,7 +268,10 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
           birthLabel={birthIsResume(flow, seed) ? '繼續上次那一胎' : undefined}
           onBirth={() => {
             if (birthNeedsAbandonConfirm(flow, seed)) setConfirm('birth');
-            else act(seed === '' ? { type: 'CONFIRM_PAIRING' } : { type: 'CONFIRM_PAIRING', litterSeed: seed });
+            else {
+              const resume = birthIsResume(flow, seed);
+              void run([seed === '' ? { type: 'CONFIRM_PAIRING' } : { type: 'CONFIRM_PAIRING', litterSeed: seed }], resume ? undefined : () => setIntro(true));
+            }
           }}
         />
       ) : (
@@ -256,39 +279,42 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
       );
       break;
     case 'LITTER_RESULT':
-      body = flow.litter ? (
-        <LitterScreen
-          litter={flow.litter}
-          extra={remainingNode}
-          onOpen={(id) => act({ type: 'VIEW_KITTEN', kittenId: id })}
-          onBack={() => act({ type: 'BACK' })}
-          onRedraw={flow.session ? () => setConfirm('redraw') : undefined}
-        />
-      ) : (
-        <ErrorBanner message="缺少一胎資料" testId="missing-litter" />
-      );
-      break;
     case 'VIEW_KITTEN':
-      body =
-        viewed && flow.litter ? (
-          <ViewKittenScreen kitten={viewed} litter={flow.litter} onAdopt={() => act({ type: 'CHOOSE_KITTEN' })} onSwitch={(id) => act({ type: 'VIEW_KITTEN', kittenId: id })} />
-        ) : (
-          <ErrorBanner message="找不到這隻小貓" testId="missing-kitten" />
-        );
-      break;
     case 'NAMING':
-      body = viewed ? (
-        <NamingScreen
-          kitten={viewed}
-          name={name}
-          error={error}
-          extra={showSiblingNotice(flow) ? <SiblingNotice /> : null}
-          onName={setName}
-          onConfirm={() => act({ type: 'CONFIRM_NAME', name })}
-        />
-      ) : (
-        <ErrorBanner message="找不到這隻小貓" testId="missing-kitten" />
-      );
+      // 三個步驟渲染同一個暖暖育兒房（元件型別與位置相同，選取狀態得以保留）；NAMING 時疊命名彈窗。
+      if (!flow.litter) {
+        body = <ErrorBanner message="缺少一胎資料" testId="missing-litter" />;
+      } else if (screen === 'NAMING' && !viewed) {
+        body = <ErrorBanner message="找不到這隻小貓" testId="missing-kitten" />;
+      } else {
+        body = (
+          <LitterRoomScreen
+            key={flow.litter.litterSeed}
+            litter={flow.litter}
+            parentViews={source.listParents?.()}
+            kittens={roomKittens}
+            status={litterStatus}
+            preferredKittenId={flow.viewedKittenId}
+            onBack={() => (screen === 'VIEW_KITTEN' ? void run([{ type: 'BACK' }, { type: 'BACK' }]) : act({ type: 'BACK' }))}
+            onAdopt={(id) => void run([{ type: 'VIEW_KITTEN', kittenId: id }, { type: 'CHOOSE_KITTEN' }])}
+            onFindNext={() => setConfirm('redraw')}
+            modal={
+              screen === 'NAMING' && viewed ? (
+                <NamingModal
+                  kitten={viewed}
+                  name={name}
+                  error={error}
+                  showSibling={showSiblingNotice(flow)}
+                  onName={setName}
+                  onBack={() => act({ type: 'BACK' })}
+                  onConfirm={() => act({ type: 'CONFIRM_NAME', name })}
+                />
+              ) : null
+            }
+            intro={intro ? <BirthTransition durationMs={introDurationMs(testToolsAllowed)} onDone={() => setIntro(false)} /> : null}
+          />
+        );
+      }
       break;
     case 'ADOPTED':
       body = flow.adopted ? (
@@ -307,7 +333,16 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
       {error && screen !== 'NAMING' ? <ErrorBanner message={error} testId="flow-error" /> : null}
       <main className="app-main">
         <fieldset disabled={locked} style={BUSY_FIELDSET_STYLE}>
-          {confirm === 'redraw' ? <AbandonConfirm onConfirm={confirmRedraw} onCancel={() => setConfirm(null)} /> : null}
+          {confirm === 'redraw' ? (
+            <div className="litter-dialog-backdrop">
+              <AbandonConfirm onConfirm={() => setConfirm('next-options')} onCancel={() => setConfirm(null)} />
+            </div>
+          ) : null}
+          {confirm === 'next-options' ? (
+            <div className="litter-dialog-backdrop">
+              <NextLitterOptions onRedraw={flow.session ? redrawSameParents : null} onBackToHub={backToHub} onCancel={() => setConfirm(null)} />
+            </div>
+          ) : null}
           {confirm === 'birth' ? <AbandonConfirm onConfirm={confirmBirth} onCancel={() => setConfirm(null)} /> : null}
           {body}
         </fieldset>

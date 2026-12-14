@@ -19,8 +19,6 @@ import {
   writeEvidence,
 } from './helpers';
 
-const FIELD = { 'appearance.head': '頭型', 'appearance.ears': '耳型', 'appearance.eyes': '眼型', 'appearance.body': '體型', 'appearance.tail': '尾型', 'appearance.coatPattern': '花色' } as Record<string, string>;
-
 test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）', async ({ page }) => {
   const watch = new ConsoleWatch(page);
   const entry = fixtureEntry('vs-core-001');
@@ -75,18 +73,14 @@ test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）
   await birthAndWaitCards(page);
   evidence['cardsReadyMs'] = Date.now() - t0;
   await expect(page.getByTestId('litter-count')).toHaveText(`✨ 誕生了 ${entry.litter.litterSize} 隻小貓！`);
-  await expect(page.locator('[data-testid^="kitten-card-"]')).toHaveCount(entry.litter.litterSize);
-  await expect(page.locator('[data-image-state="ready"]')).toHaveCount(entry.litter.litterSize);
+  await expect(page.locator('[data-testid^="litter-cat-"]')).toHaveCount(entry.litter.litterSize);
+  await expect(page.locator('[data-testid^="litter-avatar-"][data-kitten-id]')).toHaveCount(entry.litter.litterSize);
   for (let i = 0; i < entry.litter.litterSize; i++) {
-    const card = page.getByTestId(`kitten-card-${i}`);
-    await expect(card).toHaveAttribute('data-kitten-id', entry.litter.kittens[i]!.kittenId);
-    const ws = entry.kittenWarnings[i]!.warnings;
-    if (ws.length === 0) {
-      await expect(card.getByTestId('placeholder-label')).toHaveCount(0);
-    } else {
-      const actual = ws.map((w) => `${FIELD[w.field] ?? w.field} ${String(w.requested)}`).join('、');
-      await expect(card.getByTestId('placeholder-label')).toHaveText(`🎨 部分部位美術製作中（實際：${actual}）`);
-    }
+    await expect(page.getByTestId(`litter-cat-${i}`)).toHaveAttribute('data-kitten-id', entry.litter.kittens[i]!.kittenId);
+    // 暫代標示：點選該貓後於資訊卡顯示（僅選取中的小貓）
+    await page.getByTestId(`litter-avatar-${i}`).click();
+    await expect(page.getByTestId(`litter-avatar-${i}`)).toHaveAttribute('data-selected', 'true');
+    await expect(page.getByTestId('placeholder-label')).toHaveCount(entry.kittenWarnings[i]!.warnings.length > 0 ? 1 : 0);
   }
   // E1：執行期暫代警告（卡片合成）與夾具 kittenWarnings 一致
   const cardLog = await vs(page, (api) => api.getComposeLog().filter((e) => e.purpose === 'card'));
@@ -100,52 +94,32 @@ test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）
   const warnedIndex = entry.litter.kittens.findIndex((_, i) => entry.kittenWarnings[i]!.warnings.length > 0);
   const target = warnedIndex >= 0 ? warnedIndex : 0;
   expect(target).toBeGreaterThanOrEqual(0);
-  await page.getByTestId(`kitten-card-${target}`).click();
-  await expect(page.getByTestId('screen-view-kitten')).toBeVisible();
+  // 育兒房無 Rive 舞台（SPEC-ADOPT-01 §3.3）：選取只改本地狀態，不觸發 flow
+  await page.getByTestId(`litter-avatar-${target}`).click();
+  await expect(page.getByTestId(`litter-avatar-${target}`)).toHaveAttribute('data-selected', 'true');
   if (entry.kittenWarnings[target]!.warnings.length > 0) await expect(page.getByTestId('placeholder-label')).toBeVisible();
   else await expect(page.getByTestId('placeholder-label')).toHaveCount(0);
-  expect(await waitStageSettled(page)).toBe('ready');
-  const stage1 = await vs(page, (api) => api.getStage());
-  expect(stage1!.kittenId).toBe(entry.litter.kittens[target]!.kittenId);
-  expect(stage1!.slotStatuses.length).toBe(17);
-  expect(stage1!.slotStatuses.every((s) => s.status === 'loaded')).toBe(true);
-  expect(stage1!.contractOk).toBe(true);
-  expect(stage1!.artboard).toBe('ShinuanCatRoot');
-  expect(stage1!.stateMachineFound).toBe(true);
-  expect(stage1!.runtimeVersion).toBe('2.52.0');
-  expect(stage1!.coreAnimIndex).toBe(0);
-  expect(stage1!.isIdle).toBe(true);
-  expect((await vs(page, (api) => api.getStageStats())).live).toBe(1);
-  const stageLog = await vs(page, (api) => api.getComposeLog().filter((e) => e.purpose === 'stage'));
-  expect(stageLog.length).toBe(1);
-  expect(stageLog[0]!.comparison.equal).toBe(true);
-  evidence['viewKittenStage'] = { ...stage1, composeMs: stageLog[0]!.composeMs, encodeMs: stageLog[0]!.snapshotOrEncodeMs };
-  // 狀態機持續前進（idle 動畫播放中）
-  const adv0 = await vs(page, (api) => api.getAdvanceCount());
-  await page.waitForTimeout(1000);
-  expect(await vs(page, (api) => api.getAdvanceCount())).toBeGreaterThan(adv0);
+  expect((await vs(page, (api) => api.getStageStats())).live).toBe(0);
 
   watch.step = 'switch';
-  // 切換同胎其他小貓：舊實例釋放、同時只存活 1 個
+  // 切換同胎其他小貓（本地選取）
   const other = target === 0 ? 1 : 0;
-  await page.getByTestId(`sibling-${other}`).click();
-  expect(await waitStageSettled(page)).toBe('ready');
-  expect((await vs(page, (api) => api.getStage()))!.kittenId).toBe(entry.litter.kittens[other]!.kittenId);
-  const statsSwitch = await vs(page, (api) => api.getStageStats());
-  expect(statsSwitch.live).toBe(1);
-  expect(statsSwitch.created).toBe(2);
-  expect(statsSwitch.disposed).toBe(1);
-  await page.getByTestId(`sibling-${target}`).click();
-  expect(await waitStageSettled(page)).toBe('ready');
+  if (entry.litter.litterSize > 1) {
+    await page.getByTestId(`litter-avatar-${other}`).click();
+    await expect(page.getByTestId(`litter-avatar-${other}`)).toHaveAttribute('data-selected', 'true');
+    await expect(page.getByTestId('litter-info')).toHaveAttribute('data-kitten-id', entry.litter.kittens[other]!.kittenId);
+    await page.getByTestId(`litter-avatar-${target}`).click();
+  }
+  await expect(page.getByTestId('litter-info')).toHaveAttribute('data-kitten-id', entry.litter.kittens[target]!.kittenId);
 
   watch.step = 'naming';
-  // 命名：非法名稱顯示錯誤、合法名稱 trim 後領養
+  // 命名彈窗：非法名稱顯示錯誤、合法名稱 trim 後領養
   await page.getByTestId('btn-adopt').click();
-  await expect(page.getByTestId('screen-naming')).toBeVisible();
+  await expect(page.getByTestId('naming-modal')).toBeVisible();
   expect((await vs(page, (api) => api.getStageStats())).live).toBe(0);
   await page.getByTestId('name-input').fill('   ');
   await page.getByTestId('btn-confirm-name').click();
-  await expect(page.getByTestId('name-error')).toContainText('INVALID_NAME');
+  await expect(page.getByTestId('name-error')).toBeVisible();
   await page.getByTestId('name-input').fill('  小黑糖  ');
   await page.getByTestId('btn-confirm-name').click();
 
@@ -158,7 +132,14 @@ test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）
   expect(home.flow.step).toBe('ADOPTED');
   expect(home.flow.adopted!.homeAnimation).toBe('idle');
   expect(home.stage!.isIdle).toBe(true);
+  expect(home.stage!.kittenId).toBe(entry.litter.kittens[target]!.kittenId);
+  expect(home.stage!.slotStatuses.length).toBe(17);
   expect(home.stage!.slotStatuses.every((s) => s.status === 'loaded')).toBe(true);
+  expect(home.stage!.contractOk).toBe(true);
+  expect(home.stage!.artboard).toBe('ShinuanCatRoot');
+  expect(home.stage!.stateMachineFound).toBe(true);
+  expect(home.stage!.runtimeVersion).toBe('2.52.0');
+  expect(home.stage!.coreAnimIndex).toBe(0);
   expect(home.stats.live).toBe(1);
   evidence['homeStage'] = home.stage;
   await page.waitForTimeout(3000);
@@ -181,7 +162,7 @@ test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）
   await selectSeed(page, 'vs-core-001');
   await birthAndWaitCards(page);
   for (let i = 0; i < entry.litter.litterSize; i++) {
-    await expect(page.getByTestId(`kitten-card-${i}`)).toHaveAttribute('data-kitten-id', entry.litter.kittens[i]!.kittenId);
+    await expect(page.getByTestId(`litter-cat-${i}`)).toHaveAttribute('data-kitten-id', entry.litter.kittens[i]!.kittenId);
   }
   expect((await vs(page, (api) => api.getFlowState())).litter!.litterSeed).toBe('vs-core-001');
 
