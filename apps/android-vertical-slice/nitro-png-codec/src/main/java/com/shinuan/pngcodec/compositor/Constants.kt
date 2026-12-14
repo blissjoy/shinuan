@@ -1,0 +1,92 @@
+package com.shinuan.pngcodec.compositor
+
+/**
+ * 固定常量（移植自 packages/cat-compositor/src/constants.ts；規格原文鎖定值，不得調整）。
+ */
+object CompositorConstants {
+  const val COMPOSITOR_VERSION = "v1"
+  const val L_REF = 0.88
+  const val PATTERN_WHITE_HEX = "#FAF6F0"
+  const val PATTERN_DARK_FALLBACK_HEX = "#2E2E2E"
+  const val STARRY_SCREEN_HEX = "#FFF7DC"
+  const val TABBY_FALLBACK_FACTOR = 0.72
+  const val FALLBACK_PUPIL_COLOR = "amber"
+  const val FALLBACK_COAT_PATTERN = "solid"
+  const val SHORT_LEGS_BODY = "short_legs"
+  const val SHORT_LEGS_LIMB_VARIANT = "short_legs"
+
+  val PATTERN_STRENGTH: Map<String, Double> = mapOf(
+    "colorpoint" to 0.85,
+    "tabby_mackerel" to 0.78,
+    "bicolor_tuxedo" to 0.95,
+    "calico" to 0.92,
+    "tortoiseshell" to 0.88,
+    "starry_rare" to 0.85,
+  )
+
+  /** 虹膜查表：[左眼, 右眼]；鍵集合即合法 pupilColor。 */
+  val IRIS_COLOR_TABLE: Map<String, Pair<String, String>> = mapOf(
+    "amber" to Pair("#D89438", "#D89438"),
+    "emerald" to Pair("#6EA86B", "#6EA86B"),
+    "sapphire" to Pair("#5C95C9", "#5C95C9"),
+    "copper" to Pair("#B86B32", "#B86B32"),
+    "heterochromia_blue_gold" to Pair("#5C95C9", "#D89438"),
+  )
+
+  val DEFAULT_NOSE_PINK = FeatureColor("default_pink", "#D98E88", null)
+  val DEFAULT_NOSE_SEAL = FeatureColor("default_seal", "#4A3728", null)
+
+  val SLOT_NAMES: List<String> = listOf(
+    "slot_head", "slot_ear_L", "slot_ear_R", "slot_eye_socket_L", "slot_eye_socket_R",
+    "slot_eye_iris_L", "slot_eye_iris_R", "slot_nose", "slot_body_torso", "slot_chest_ruff",
+    "slot_arm_L", "slot_arm_R", "slot_paw_pad_L", "slot_paw_pad_R", "slot_leg_L", "slot_leg_R", "slot_tail",
+  )
+
+  val COMPOSITOR_PART_IDS: Set<String> = setOf(
+    "head", "ear_L", "ear_R", "eye_socket_L", "eye_socket_R", "eye_iris", "nose", "body_torso",
+    "chest_ruff", "arm_L", "arm_R", "paw_pad", "leg_L", "leg_R", "tail",
+  )
+
+  val PATTERN_APPLICABLE_PARTS: Map<String, Set<String>> = mapOf(
+    "solid" to emptySet(),
+    "colorpoint" to setOf("head", "ear_L", "ear_R", "arm_L", "arm_R", "leg_L", "leg_R", "tail"),
+    "tabby_mackerel" to setOf("head", "body_torso", "arm_L", "arm_R", "leg_L", "leg_R", "tail"),
+    "bicolor_tuxedo" to setOf("head", "body_torso", "arm_L", "arm_R", "leg_L", "leg_R"),
+    "calico" to setOf("head", "body_torso", "ear_L", "ear_R", "tail"),
+    "tortoiseshell" to setOf("head", "body_torso", "ear_L", "ear_R", "tail"),
+    "starry_rare" to setOf("head", "body_torso", "tail"),
+  )
+
+  /** 各花色遮罩圖層（calico 依序為 patch_a、patch_b）；鍵集合即合法 coatPattern。 */
+  val PATTERN_MASK_LAYERS: Map<String, List<String>> = mapOf(
+    "solid" to emptyList(),
+    "colorpoint" to listOf("mask_colorpoint"),
+    "tabby_mackerel" to listOf("mask_tabby_mackerel"),
+    "bicolor_tuxedo" to listOf("mask_bicolor_tuxedo"),
+    "calico" to listOf("mask_calico_patch_a", "mask_calico_patch_b"),
+    "tortoiseshell" to listOf("mask_calico_patch_b"),
+    "starry_rare" to listOf("mask_starry_rare"),
+  )
+
+  val BASELINE_HEAD = "flat_face"
+  val BASELINE_EARS = "small_round"
+  val BASELINE_EYES = "big_round"
+  val BASELINE_BODY = "chubby"
+  val BASELINE_TAIL = "short_bobtail"
+
+  const val FIXED_LIMB = "standard"
+  const val FIXED_IRIS = "standard"
+  const val FIXED_NOSE = "standard"
+  const val FIXED_PAW_PAD = "standard"
+  const val FIXED_CHEST_RUFF = "fluffy"
+
+  /** 解析 `<part>__<variant>__<layer>`。 */
+  private val LAYER_NAME_PATTERN = Regex("^([A-Za-z]+(?:_[A-Za-z]+)*?)__([a-z0-9_]+)__([a-z0-9_]+)$")
+
+  fun layerKey(part: String, variant: String, layer: String): String = "${part}__${variant}__$layer"
+
+  fun isCompositorLayerName(name: String): Boolean {
+    val m = LAYER_NAME_PATTERN.find(name) ?: return false
+    return m.groupValues[1] in COMPOSITOR_PART_IDS
+  }
+}

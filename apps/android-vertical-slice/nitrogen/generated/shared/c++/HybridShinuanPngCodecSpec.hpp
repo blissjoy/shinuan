@@ -17,12 +17,22 @@
 namespace margelo::nitro::shinuan::pngcodec { struct DecodedRgba; }
 // Forward declaration of `CodecFileTarget` to properly resolve imports.
 namespace margelo::nitro::shinuan::pngcodec { enum class CodecFileTarget; }
+// Forward declaration of `ComposeCardResult` to properly resolve imports.
+namespace margelo::nitro::shinuan::pngcodec { struct ComposeCardResult; }
+// Forward declaration of `ComposeAppearance` to properly resolve imports.
+namespace margelo::nitro::shinuan::pngcodec { struct ComposeAppearance; }
+// Forward declaration of `ComposeStageResult` to properly resolve imports.
+namespace margelo::nitro::shinuan::pngcodec { struct ComposeStageResult; }
 
 #include "DecodedRgba.hpp"
 #include <NitroModules/Promise.hpp>
 #include <string>
 #include <NitroModules/ArrayBuffer.hpp>
 #include "CodecFileTarget.hpp"
+#include <vector>
+#include "ComposeCardResult.hpp"
+#include "ComposeAppearance.hpp"
+#include "ComposeStageResult.hpp"
 
 namespace margelo::nitro::shinuan::pngcodec {
 
@@ -62,6 +72,11 @@ namespace margelo::nitro::shinuan::pngcodec {
       virtual std::shared_ptr<Promise<void>> clearDir(CodecFileTarget target) = 0;
       virtual std::shared_ptr<Promise<void>> removeFile(CodecFileTarget target, const std::string& fileName) = 0;
       virtual std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> readOwnFile(CodecFileTarget target, const std::string& fileName) = 0;
+      virtual std::shared_ptr<Promise<void>> configureComposeMasters(const std::vector<std::string>& layerFiles, const std::vector<std::string>& sources) = 0;
+      virtual std::shared_ptr<Promise<ComposeCardResult>> composeCard(const std::string& groupId, const std::string& cacheKey, const ComposeAppearance& appearance) = 0;
+      virtual std::shared_ptr<Promise<ComposeStageResult>> composeStageSlots(const std::string& groupId, const std::string& cacheKey, const ComposeAppearance& appearance) = 0;
+      virtual std::shared_ptr<Promise<void>> cancelGroup(const std::string& groupId) = 0;
+      virtual std::shared_ptr<Promise<void>> prewarmCompose(double resolution) = 0;
 
     protected:
       // Hybrid Setup

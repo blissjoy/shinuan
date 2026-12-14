@@ -58,6 +58,26 @@ abstract class HybridShinuanPngCodecSpec: HybridObject() {
   @DoNotStrip
   @Keep
   abstract fun readOwnFile(target: CodecFileTarget, fileName: String): Promise<ArrayBuffer>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun configureComposeMasters(layerFiles: Array<String>, sources: Array<String>): Promise<Unit>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun composeCard(groupId: String, cacheKey: String, appearance: ComposeAppearance): Promise<ComposeCardResult>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun composeStageSlots(groupId: String, cacheKey: String, appearance: ComposeAppearance): Promise<ComposeStageResult>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun cancelGroup(groupId: String): Promise<Unit>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun prewarmCompose(resolution: Double): Promise<Unit>
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {

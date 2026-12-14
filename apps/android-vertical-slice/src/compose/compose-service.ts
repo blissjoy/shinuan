@@ -11,22 +11,47 @@
  * - 本檔屬 App 層（非 Game Core），可用 `Date.now()`／`performance.now()` 計時。
  */
 import type { KittenView } from '@shinuan/adoption-flow';
-import type { CompositorWarning } from '@shinuan/cat-compositor';
+import { SLOT_NAMES, type CompositorWarning } from '@shinuan/cat-compositor';
 import { compareWarnings, type WarningComparison } from '../view-model/kitten-card';
 import { isComposeCodec, type ComposeCodec } from '../native/png-codec-core';
+import { SlotFileSet } from '../native/slot-file-set';
+import type {
+  ComposeAppearance as NativeComposeAppearance,
+  ComposeCardResult,
+  ComposeStageResult,
+} from '../native/ShinuanPngCodec.nitro';
 import { STAGE_TIMING } from '../perf/stage-timing-runtime';
 import { activeFault } from './faults';
 import {
   CompositingError,
-  composeCardSnapshot,
-  composeKitten,
-  createKittenCompositor,
-  encodeSlots,
+  INJECT_RESOLUTION,
+  compositorLayerFiles,
   loadAssetPool,
   type AssetPoolTimings,
   type EncodedSlot,
   type LoadedPool,
+  type composeKitten,
 } from './kitten-compositor';
+
+/**
+ * 原生背景合成 API（SHINUAN-PERF-01；對應 Nitro `ShinuanPngCodec` 之合成方法）。
+ * 像素合成全在原生背景執行緒；JS 只傳外觀與 cacheKey（不透明字串）並取回 `file://` 路徑。
+ */
+export interface NativeComposeApi {
+  configureComposeMasters(layerFiles: string[], sources: string[]): Promise<void>;
+  composeCard(groupId: string, cacheKey: string, appearance: NativeComposeAppearance): Promise<ComposeCardResult>;
+  composeStageSlots(groupId: string, cacheKey: string, appearance: NativeComposeAppearance): Promise<ComposeStageResult>;
+  cancelGroup(groupId: string): Promise<void>;
+}
+
+/** 原生取消錯誤訊息前綴。 */
+export const COMPOSE_CANCELLED_PREFIX = 'ERR_COMPOSE_CANCELLED';
+
+/** 是否為原生協作式取消所致之拒絕（呼叫端應靜默吞掉，不顯示錯誤畫面）。 */
+export function isComposeCancelled(e: unknown): boolean {
+  const m = e instanceof Error ? e.message : typeof e === 'string' ? e : '';
+  return m.startsWith(COMPOSE_CANCELLED_PREFIX);
+}
 
 /** 卡片靜態圖輸出邊長（像素）。 */
 export const CARD_SNAPSHOT_SIZE = 256;
@@ -46,6 +71,8 @@ export interface ComposeEnv {
   readonly fetchBytes: (uri: string) => Promise<Uint8Array>;
   /** 原生 PNG 編解碼（ADR-005）；必填，缺失即丟 {@link CompositingError}，不退回 TS 編解碼。 */
   readonly codec: ComposeCodec;
+  /** 原生背景合成（PERF-01）；卡片與 17 槽合成必填，缺失即丟 {@link CompositingError}。 */
+  readonly native?: NativeComposeApi;
 }
 
 export const COMPOSE_LOG: ComposeLogEntry[] = [];
@@ -61,6 +88,91 @@ let poolPromise: Promise<LoadedPool> | null = null;
 let stageCache: { kittenId: string; slots: Promise<EncodedSlot[]> } | null = null;
 const cardUris = new Map<string, Promise<string>>();
 const cardFiles = new Map<string, string>();
+let mastersPromise: Promise<void> | null = null;
+let groupSeq = 0;
+
+/** 產生頁面／批次 groupId（每次呼叫唯一）。 */
+export function newComposeGroupId(prefix: string): string {
+  groupSeq += 1;
+  return `${prefix}#${groupSeq}`;
+}
+
+/** 取消 group：佇列中者立即拒絕、執行中者協作中止；原生缺失或失敗只警告。 */
+export function cancelComposeGroup(groupId: string): void {
+  const n = env?.native;
+  if (!n) return;
+  try {
+    n.cancelGroup(groupId).catch((e: unknown) => warnCleanup(`cancelGroup 失敗 ${groupId}`, e));
+  } catch (e) {
+    warnCleanup(`cancelGroup 失敗 ${groupId}`, e);
+  }
+}
+
+function requireNative(e: ComposeEnv, phase: 'compose' | 'encode' = 'compose'): NativeComposeApi {
+  if (!e.native) throw new CompositingError(phase, '未注入原生合成模組（ComposeEnv.native），不退回 JS 像素合成');
+  return e.native;
+}
+
+/** 母片只對原生注入一次（含重複呼叫防護）；失敗後清除記憶可重試。 */
+function ensureMasters(e: ComposeEnv): Promise<void> {
+  if (mastersPromise === null) {
+    const n = requireNative(e);
+    const layers = compositorLayerFiles(poolFiles(e));
+    const p: Promise<void> = n
+      .configureComposeMasters(
+        layers.map(([f]) => f),
+        layers.map(([, s]) => s),
+      )
+      .catch((err: unknown) => {
+        if (mastersPromise === p) mastersPromise = null;
+        throw new CompositingError('asset-pool', `原生母片注入失敗：${err instanceof Error ? err.message : String(err)}`, err);
+      });
+    mastersPromise = p;
+  }
+  return mastersPromise;
+}
+
+function toNativeAppearance(a: ComposeAppearance): NativeComposeAppearance {
+  const x = a as ComposeAppearance & {
+    coatLength?: string;
+    noseColor?: { id: string; hex: string; secondaryHex?: string | null };
+    pawPadColor?: { id: string; hex: string; secondaryHex?: string | null };
+  };
+  const feat = (f: { id: string; hex: string; secondaryHex?: string | null } | undefined) =>
+    f ? { id: f.id, hex: f.hex, ...(f.secondaryHex ? { secondaryHex: f.secondaryHex } : {}) } : undefined;
+  const out: NativeComposeAppearance = {
+    head: x.head,
+    ears: x.ears,
+    eyes: x.eyes,
+    body: x.body,
+    tail: x.tail,
+    coatPattern: x.coatPattern,
+    pupilColor: x.pupilColor,
+    primaryHex: x.colorParams.primaryHex,
+  };
+  if (x.colorParams.secondaryHex) out.secondaryHex = x.colorParams.secondaryHex;
+  if (x.coatLength) out.coatLength = x.coatLength;
+  const nose = feat(x.noseColor);
+  if (nose) out.noseColor = nose;
+  const paw = feat(x.pawPadColor);
+  if (paw) out.pawPadColor = paw;
+  return out;
+}
+
+/** 原生警告 `code:field` → 既有警告型別；以 fixture 警告補齊 requested／fallback／message（找不到則填空值）。 */
+function mapNativeWarnings(raw: readonly string[], fixture: KittenView['placeholderWarnings']): CompositorWarning[] {
+  return raw.map((w) => {
+    const i = w.indexOf(':');
+    const code = (i < 0 ? w : w.slice(0, i)) as CompositorWarning['code'];
+    const field = i < 0 ? '' : w.slice(i + 1);
+    const hit = fixture.find((f) => f.code === code && f.field === field);
+    return hit
+      ? ({ code, field, requested: hit.requested, fallback: hit.fallback, message: hit.message } as CompositorWarning)
+      : ({ code, field, requested: null, fallback: '', message: w } as CompositorWarning);
+  });
+}
+
+const baseName = (uri: string): string => uri.slice(uri.lastIndexOf('/') + 1);
 
 function warnCleanup(message: string, error: unknown): void {
   console.warn(`[compose] ${message}`, error);
@@ -94,6 +206,11 @@ export function configureComposeEnv(next: ComposeEnv): void {
   dropStageCache(stageCache);
   dropCardFiles(env?.codec);
   env = next;
+  mastersPromise = null;
+  if (next.native) {
+    // 啟動時注入母片一次（失敗不阻擋；首次合成時會重試）
+    ensureMasters(next).catch(() => undefined);
+  }
   poolPromise = null;
   POOL_TIMINGS = null;
   stageCache = null;
@@ -144,32 +261,35 @@ export function getPool(): Promise<LoadedPool> {
   return poolPromise;
 }
 
-async function composeFor(view: KittenView) {
-  const { pool } = await getPool();
+/** 預設 groupId（呼叫端未指定時；整批共用，離開時可由呼叫端取消）。 */
+const DEFAULT_GROUP = 'default';
+
+/** 原生合成前置：母片已注入（一次）＋診斷故障注入。 */
+async function prepareNative(e: ComposeEnv, phase: 'compose' | 'encode'): Promise<NativeComposeApi> {
+  const n = requireNative(e, phase);
+  await ensureMasters(e);
   if (activeFault() === 'compose') throw new CompositingError('compose', '合成失敗：診斷用故障注入（fault=compose）');
-  const cbT0 = now();
-  const compositor = await createKittenCompositor(pool);
-  STAGE_TIMING.record('compositorBuild', now() - cbT0);
-  const composed = composeKitten(compositor, view.kitten.genetics.appearance, now);
-  const comparison = compareWarnings(composed.warnings, view.placeholderWarnings);
-  return { composed, comparison };
+  return n;
 }
 
 /** 一胎卡片靜態圖（原生寫入 card 目錄之 `file://` URI，供 RN `<Image source={{ uri }}>`）；同一隻小貓只合成一次。 */
-export function getCardImageUri(view: KittenView): Promise<string> {
+export function getCardImageUri(view: KittenView, groupId: string = DEFAULT_GROUP): Promise<string> {
   const id = view.kitten.kittenId;
   let p = cardUris.get(id);
   if (!p) {
     const e = requireEnv();
-    const codec = requireCodec(e, 'encode');
+    requireCodec(e, 'encode');
+    requireNative(e, 'encode');
     const created: Promise<string> = (async () => {
-      const { composed, comparison } = await composeFor(view);
-      const s0 = now();
-      const snap = composeCardSnapshot(composed, CARD_SNAPSHOT_SIZE);
-      const uri = await codec.writeCardPng(snap, id);
-      cardFiles.set(id, uri.slice(uri.lastIndexOf('/') + 1));
-      COMPOSE_LOG.push({ kittenId: id, purpose: 'card', composeMs: composed.composeMs, snapshotOrEncodeMs: now() - s0, runtimeWarnings: composed.warnings, comparison });
-      return uri;
+      const n = await prepareNative(e, 'compose');
+      const t0 = now();
+      const r = await n.composeCard(groupId, id, toNativeAppearance(view.kitten.genetics.appearance));
+      const composeMs = now() - t0;
+      const warnings = mapNativeWarnings(r.warnings, view.placeholderWarnings);
+      const comparison = compareWarnings(warnings, view.placeholderWarnings);
+      cardFiles.set(id, baseName(r.uri));
+      COMPOSE_LOG.push({ kittenId: id, purpose: 'card', composeMs, snapshotOrEncodeMs: 0, runtimeWarnings: warnings, comparison });
+      return r.uri;
     })();
     created.catch(() => {
       if (cardUris.get(id) === created) cardUris.delete(id);
@@ -188,21 +308,18 @@ export type ComposeAppearance = Parameters<typeof composeKitten>[1];
  * 前 3 格代表花色 topCoats[i].appearance。`cacheKey` 由呼叫端提供（相同外觀同 key，只合成一次）；
  * 既有 {@link getCardImageUri}／{@link getStageSlots} 行為不變。失敗不留快取，呼叫端應降級為 Swatch。
  */
-export function getAppearanceCardUri(cacheKey: string, appearance: ComposeAppearance): Promise<string> {
+export function getAppearanceCardUri(cacheKey: string, appearance: ComposeAppearance, groupId: string = DEFAULT_GROUP): Promise<string> {
   const id = `appearance:${cacheKey}`;
   let p = cardUris.get(id);
   if (!p) {
     const e = requireEnv();
-    const codec = requireCodec(e, 'encode');
+    requireCodec(e, 'encode');
+    requireNative(e, 'encode');
     const created: Promise<string> = (async () => {
-      const { pool } = await getPool();
-      if (activeFault() === 'compose') throw new CompositingError('compose', '合成失敗：診斷用故障注入（fault=compose）');
-      const compositor = await createKittenCompositor(pool);
-      const composed = composeKitten(compositor, appearance, now);
-      const snap = composeCardSnapshot(composed, CARD_SNAPSHOT_SIZE);
-      const uri = await codec.writeCardPng(snap, id);
-      cardFiles.set(id, uri.slice(uri.lastIndexOf('/') + 1));
-      return uri;
+      const n = await prepareNative(e, 'compose');
+      const r = await n.composeCard(groupId, id, toNativeAppearance(appearance));
+      cardFiles.set(id, baseName(r.uri));
+      return r.uri;
     })();
     created.catch(() => {
       if (cardUris.get(id) === created) cardUris.delete(id);
@@ -214,18 +331,29 @@ export function getAppearanceCardUri(cacheKey: string, appearance: ComposeAppear
 }
 
 /** Rive 注入用 17 槽 PNG；只保留最近 1 隻。 */
-export function getStageSlots(view: KittenView): Promise<EncodedSlot[]> {
+export function getStageSlots(view: KittenView, groupId: string = DEFAULT_GROUP): Promise<EncodedSlot[]> {
   const id = view.kitten.kittenId;
   if (stageCache && stageCache.kittenId === id) return stageCache.slots;
   const e = requireEnv();
   const codec = requireCodec(e, 'encode');
+  requireNative(e, 'encode');
   STAGE_TIMING.beginStage(id); // #182：舞台載入計時起點（槽位開始合成）
   const slots = (async () => {
-    const { composed, comparison } = await composeFor(view);
-    STAGE_TIMING.record('compose', composed.composeMs);
-    const e0 = now();
-    const encoded = await encodeSlots(composed, codec, (ms) => STAGE_TIMING.record('encodeWrite', ms), warnCleanup, now);
-    COMPOSE_LOG.push({ kittenId: id, purpose: 'stage', composeMs: composed.composeMs, snapshotOrEncodeMs: now() - e0, runtimeWarnings: composed.warnings, comparison });
+    const n = await prepareNative(e, 'compose');
+    const t0 = now();
+    const r = await n.composeStageSlots(groupId, `stage:${id}`, toNativeAppearance(view.kitten.genetics.appearance));
+    const composeMs = now() - t0;
+    STAGE_TIMING.record('compose', composeMs);
+    if (r.slotUris.length !== SLOT_NAMES.length) {
+      throw new CompositingError('encode', `原生槽位數量不符：期望 ${SLOT_NAMES.length}，實得 ${r.slotUris.length}`);
+    }
+    const warnings = mapNativeWarnings(r.warnings, view.placeholderWarnings);
+    const comparison = compareWarnings(warnings, view.placeholderWarnings);
+    const names = r.slotUris.map(baseName);
+    const fileSet = new SlotFileSet(names, (n2) => codec.removeSlotFile(n2), warnCleanup);
+    const origin = `原生合成 ${INJECT_RESOLUTION}px cacheKey=stage:${id.slice(0, 12)}`;
+    const encoded: EncodedSlot[] = SLOT_NAMES.map((slot, i) => ({ slot, fileUri: r.slotUris[i]!, fileName: names[i]!, origin, fileSet }));
+    COMPOSE_LOG.push({ kittenId: id, purpose: 'stage', composeMs, snapshotOrEncodeMs: 0, runtimeWarnings: warnings, comparison });
     return encoded;
   })();
   dropStageCache(stageCache);

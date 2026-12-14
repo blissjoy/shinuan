@@ -21,6 +21,11 @@ namespace margelo::nitro::shinuan::pngcodec {
       prototype.registerHybridMethod("clearDir", &HybridShinuanPngCodecSpec::clearDir);
       prototype.registerHybridMethod("removeFile", &HybridShinuanPngCodecSpec::removeFile);
       prototype.registerHybridMethod("readOwnFile", &HybridShinuanPngCodecSpec::readOwnFile);
+      prototype.registerHybridMethod("configureComposeMasters", &HybridShinuanPngCodecSpec::configureComposeMasters);
+      prototype.registerHybridMethod("composeCard", &HybridShinuanPngCodecSpec::composeCard);
+      prototype.registerHybridMethod("composeStageSlots", &HybridShinuanPngCodecSpec::composeStageSlots);
+      prototype.registerHybridMethod("cancelGroup", &HybridShinuanPngCodecSpec::cancelGroup);
+      prototype.registerHybridMethod("prewarmCompose", &HybridShinuanPngCodecSpec::prewarmCompose);
     });
   }
 

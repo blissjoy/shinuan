@@ -1,0 +1,163 @@
+package com.shinuan.pngcodec.compositor
+
+import com.shinuan.pngcodec.compositor.CompositorConstants as C
+
+/** 單一外觀之預備結果（色彩查表、變體解析、警告）；逐槽位合成共用，不持有任何大型像素。 */
+class PreparedCat internal constructor(
+  val appearance: CatAppearance,
+  val resolved: ResolvedVisualOptions,
+  val variants: ResolvedVariants,
+  val limbVariant: String,
+  val warnings: List<CompositorWarning>,
+  internal val primaryLut: ColorLut,
+  internal val secondLut: ColorLut?,
+  internal val calico: CalicoLuts?,
+  internal val noseLut: ColorLut,
+  internal val noseSecondLut: ColorLut?,
+  internal val pawLut: ColorLut,
+  internal val pawSecondLut: ColorLut?,
+  internal val irisLeftHex: String,
+  internal val irisRightHex: String,
+)
+
+internal class CalicoLuts(val white: ColorLut, val a: ColorLut, val b: ColorLut)
+
+/**
+ * 3 層預合成核心（移植自 packages/cat-compositor/src/compositor.ts 之 `compose`）。
+ * 純 JVM；單一池對應單一解析度。逐槽位合成（[composeSlot]）以便呼叫端串流處理，不同時持有 17 張大圖。
+ */
+class CatCompositorCore(val pool: CatAssetPool) {
+
+  /** 解析輸入、色彩與警告（不讀像素；缺資產以 [CompositorException] 回報）。 */
+  fun prepare(a: CatAppearance): PreparedCat {
+    val resolved = resolveVisualOptions(a)
+    val rv = resolveCompositorVariants(a, resolved) { part, variant, layer -> pool.has(part, variant, layer) }
+
+    val primary = parseHex(a.primaryHex, "colorParams.primaryHex")
+    val secondary = a.secondaryHex?.let { parseHex(it, "colorParams.secondaryHex") }
+    val nose = parseHex(resolved.noseColor.hex, "noseColor.hex")
+    val noseSecondary = resolved.noseColor.secondaryHex?.let { parseHex(it, "noseColor.secondaryHex") }
+    val paw = parseHex(resolved.pawPadColor.hex, "pawPadColor.hex")
+    val pawSecondary = resolved.pawPadColor.secondaryHex?.let { parseHex(it, "pawPadColor.secondaryHex") }
+    val iris = C.IRIS_COLOR_TABLE.getValue(resolved.pupilColor)
+
+    val primaryLut = shadedLut(primary)
+    var secondLut: ColorLut? = null
+    var calico: CalicoLuts? = null
+    when (resolved.coatPattern) {
+      "solid" -> Unit
+      "colorpoint" -> secondLut = if (secondary != null) shadedLut(secondary) else primaryLut
+      "tabby_mackerel" -> secondLut = if (secondary != null) shadedLut(secondary) else shadedLut(primary, C.TABBY_FALLBACK_FACTOR)
+      "bicolor_tuxedo" -> secondLut = shadedLut(parseHex(C.PATTERN_WHITE_HEX, "PATTERN_WHITE_HEX"))
+      "calico" -> calico = CalicoLuts(
+        white = shadedLut(parseHex(C.PATTERN_WHITE_HEX, "PATTERN_WHITE_HEX")),
+        a = primaryLut,
+        b = shadedLut(secondary ?: parseHex(C.PATTERN_DARK_FALLBACK_HEX, "PATTERN_DARK_FALLBACK_HEX")),
+      )
+      "tortoiseshell" -> secondLut = shadedLut(secondary ?: parseHex(C.PATTERN_DARK_FALLBACK_HEX, "PATTERN_DARK_FALLBACK_HEX"))
+      "starry_rare" -> secondLut = screenLut(primaryLut, parseHex(C.STARRY_SCREEN_HEX, "STARRY_SCREEN_HEX"))
+    }
+    return PreparedCat(
+      a, resolved, rv.variants, rv.limbVariant, rv.warnings,
+      primaryLut, secondLut, calico,
+      shadedLut(nose), noseSecondary?.let { shadedLut(it) },
+      shadedLut(paw), pawSecondary?.let { shadedLut(it) },
+      iris.first, iris.second,
+    )
+  }
+
+  /** 預建測試貓基準變體之全部 TintPlan（可選；於背景執行緒暖機）。 */
+  fun prewarm(token: CancelToken = CancelToken.NONE) {
+    val baseline = listOf(
+      "head" to C.BASELINE_HEAD, "ear_L" to C.BASELINE_EARS, "ear_R" to C.BASELINE_EARS,
+      "body_torso" to C.BASELINE_BODY, "arm_L" to C.FIXED_LIMB, "arm_R" to C.FIXED_LIMB,
+      "leg_L" to C.FIXED_LIMB, "leg_R" to C.FIXED_LIMB, "tail" to C.BASELINE_TAIL,
+    )
+    for ((part, variant) in baseline) pool.furPlan(part, variant, token)
+    if (pool.hasAll("chest_ruff", C.FIXED_CHEST_RUFF, listOf("fur_base", "linework"))) pool.furPlan("chest_ruff", C.FIXED_CHEST_RUFF, token)
+    pool.eyeSocketLinework("eye_socket_L", C.BASELINE_EYES, token)
+    pool.eyeSocketLinework("eye_socket_R", C.BASELINE_EYES, token)
+    pool.featurePlan("eye_iris", token)
+    pool.featurePlan("nose", token)
+    pool.featurePlan("paw_pad", token)
+  }
+
+  private fun composeFur(p: PreparedCat, part: String, variant: String, token: CancelToken): RgbaImage {
+    val plan = pool.furPlan(part, variant, token)
+    val out = plan.template.copyOf()
+    val pattern = p.resolved.coatPattern
+    val maskLayers = C.PATTERN_MASK_LAYERS.getValue(pattern)
+    if (!C.PATTERN_APPLICABLE_PARTS.getValue(pattern).contains(part)) {
+      runSolid(plan, out, p.primaryLut)
+    } else if (p.calico != null) {
+      val maskA = plan.masks[maskLayers[0]]
+      val maskB = plan.masks[maskLayers[1]]
+      if (maskA == null && maskB == null) runSolid(plan, out, p.primaryLut)
+      else runCalico(plan, out, p.calico.white, p.calico.a, p.calico.b, maskA, maskB, C.PATTERN_STRENGTH.getValue("calico"))
+    } else {
+      val mask = plan.masks[maskLayers[0]]
+      val second = p.secondLut
+      if (mask == null || second == null || pattern == "solid") runSolid(plan, out, p.primaryLut)
+      else runLerp(plan, out, p.primaryLut, second, mask, C.PATTERN_STRENGTH.getValue(pattern))
+    }
+    return RgbaImage(plan.width, plan.height, out)
+  }
+
+  private fun composeIris(p: PreparedCat, hex: String, token: CancelToken): RgbaImage {
+    val plan = pool.featurePlan("eye_iris", token)
+    val out = plan.template.copyOf()
+    runSolid(plan, out, shadedLut(parseHex(hex, "iris")))
+    return RgbaImage(plan.width, plan.height, out)
+  }
+
+  private fun composeNose(p: PreparedCat, token: CancelToken): RgbaImage {
+    val plan = pool.featurePlan("nose", token)
+    val out = plan.template.copyOf()
+    val mask = plan.masks["mottle_mask"]
+    val sec = p.noseSecondLut
+    if (sec != null && mask != null) runLerp(plan, out, p.noseLut, sec, mask, 1.0) else runSolid(plan, out, p.noseLut)
+    return RgbaImage(plan.width, plan.height, out)
+  }
+
+  private fun composePaw(p: PreparedCat, token: CancelToken): RgbaImage {
+    val plan = pool.featurePlan("paw_pad", token)
+    val out = plan.template.copyOf()
+    val mask = plan.masks["mottle_mask"]
+    val sec = p.pawSecondLut
+    if (sec != null && mask != null) runLerp(plan, out, p.pawLut, sec, mask, 1.0) else runSolid(plan, out, p.pawLut)
+    return RgbaImage(plan.width, plan.height, out)
+  }
+
+  /**
+   * 合成單一槽位（回傳之影像由呼叫端擁有；眼框線稿為共用唯讀資料）。
+   * 每個槽位開始前檢查取消旗標（母片載入亦會檢查）。
+   */
+  fun composeSlot(p: PreparedCat, slot: String, token: CancelToken = CancelToken.NONE): RgbaImage {
+    token.throwIfCancelled()
+    val v = p.variants
+    return when (slot) {
+      "slot_head" -> composeFur(p, "head", v.head, token)
+      "slot_ear_L" -> composeFur(p, "ear_L", v.ears, token)
+      "slot_ear_R" -> composeFur(p, "ear_R", v.ears, token)
+      "slot_eye_socket_L" -> pool.eyeSocketLinework("eye_socket_L", v.eyes, token)
+      "slot_eye_socket_R" -> pool.eyeSocketLinework("eye_socket_R", v.eyes, token)
+      "slot_eye_iris_L" -> composeIris(p, p.irisLeftHex, token)
+      "slot_eye_iris_R" -> composeIris(p, p.irisRightHex, token)
+      "slot_nose" -> composeNose(p, token)
+      "slot_body_torso" -> composeFur(p, "body_torso", v.body, token)
+      "slot_chest_ruff" ->
+        if (p.resolved.coatLength == "long" && pool.hasAll("chest_ruff", C.FIXED_CHEST_RUFF, listOf("fur_base", "linework"))) {
+          composeFur(p, "chest_ruff", C.FIXED_CHEST_RUFF, token)
+        } else {
+          createTransparentPixel()
+        }
+      "slot_arm_L" -> composeFur(p, "arm_L", p.limbVariant, token)
+      "slot_arm_R" -> composeFur(p, "arm_R", p.limbVariant, token)
+      "slot_paw_pad_L", "slot_paw_pad_R" -> composePaw(p, token)
+      "slot_leg_L" -> composeFur(p, "leg_L", p.limbVariant, token)
+      "slot_leg_R" -> composeFur(p, "leg_R", p.limbVariant, token)
+      "slot_tail" -> composeFur(p, "tail", v.tail, token)
+      else -> throw CompositorException(CompositorErrorCodes.INVALID_INPUT, "未知槽位 $slot")
+    }
+  }
+}

@@ -6,6 +6,10 @@ import com.facebook.proguard.annotations.DoNotStrip
 import com.margelo.nitro.NitroModules
 import com.margelo.nitro.core.ArrayBuffer
 import com.margelo.nitro.core.Promise
+import com.shinuan.pngcodec.compositor.CompositorConstants
+import com.shinuan.pngcodec.compositor.CompositorErrorCodes
+import com.shinuan.pngcodec.compositor.CompositorException
+import com.shinuan.pngcodec.compositor.NativeCompositorEngine
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.ByteBuffer
@@ -204,6 +208,109 @@ class HybridShinuanPngCodec : HybridShinuanPngCodecSpec() {
     if (!f.isFile) throw CodecError("E_FILE_NOT_FOUND", fileName)
     if (f.length() > READ_MAX_BYTES) throw CodecError("E_READ_TOO_LARGE", "${f.length()}")
     ArrayBuffer.copy(f.readBytes())
+  }
+
+  // ---- SHINUAN-PERF-01：原生背景合成（核心見 com.shinuan.pngcodec.compositor） ----
+  @Volatile
+  private var engine: NativeCompositorEngine? = null
+  private val engineLock = Any()
+
+  private fun appContext(): android.content.Context =
+    NitroModules.applicationContext ?: throw CompositorException(CompositorErrorCodes.INTERNAL, "no application context")
+
+  private fun requireEngine(): NativeCompositorEngine =
+    engine ?: throw CompositorException(CompositorErrorCodes.INTERNAL, "configureComposeMasters 尚未呼叫")
+
+  /** 於呼叫執行緒以外的背景執行 [block]，成功 resolve、失敗以 `<CODE>: <reason>` reject。 */
+  private fun <T> failFast(block: () -> Promise<T>): Promise<T> =
+    try {
+      block()
+    } catch (e: Throwable) {
+      Promise.rejected(ComposeBridge.toError(e))
+    }
+
+  override fun configureComposeMasters(layerFiles: Array<String>, sources: Array<String>): Promise<Unit> = failFast {
+    val ctx = appContext()
+    val p = Promise<Unit>()
+    executor.execute {
+      try {
+        val next = ComposeBridge.buildEngine(ctx, layerFiles, sources)
+        val old = synchronized(engineLock) { engine.also { engine = next } }
+        old?.close()
+        p.resolve(Unit)
+      } catch (e: Throwable) {
+        p.reject(ComposeBridge.toError(e))
+      }
+    }
+    p
+  }
+
+  override fun composeCard(groupId: String, cacheKey: String, appearance: ComposeAppearance): Promise<ComposeCardResult> =
+    failFast {
+      val eng = requireEngine()
+      val ctx = appContext()
+      val p = Promise<ComposeCardResult>()
+      eng.submitCard(groupId, cacheKey, ComposeBridge.toCore(appearance)).whenComplete { r, t ->
+        try {
+          if (t != null) throw t
+          val uri = ComposeBridge.writePngAtomic(
+            r.image,
+            ComposeBridge.dir(ctx, "card-snapshots"),
+            ComposeBridge.cardFileName(cacheKey),
+          )
+          p.resolve(ComposeCardResult(r.cacheKey, uri, ComposeBridge.warningStrings(r.warnings)))
+        } catch (e: Throwable) {
+          p.reject(ComposeBridge.toError(e))
+        }
+      }
+      p
+    }
+
+  override fun composeStageSlots(groupId: String, cacheKey: String, appearance: ComposeAppearance): Promise<ComposeStageResult> =
+    failFast {
+      val eng = requireEngine()
+      val ctx = appContext()
+      val p = Promise<ComposeStageResult>()
+      val dir = ComposeBridge.dir(ctx, "rive-slots")
+      val written = ArrayList<File>()
+      val uris = ArrayList<String>()
+      eng.submitStageSlots(groupId, cacheKey, ComposeBridge.toCore(appearance)) { slot, img ->
+        val name = ComposeBridge.slotFileName(cacheKey, slot)
+        uris.add(ComposeBridge.writePngAtomic(img, dir, name))
+        written.add(File(dir, name))
+      }.whenComplete { r, t ->
+        try {
+          if (t != null) throw t
+          if (uris.size != CompositorConstants.SLOT_NAMES.size) {
+            throw CompositorException(CompositorErrorCodes.INTERNAL, "slot count ${uris.size}")
+          }
+          p.resolve(ComposeStageResult(r.cacheKey, uris.toTypedArray(), ComposeBridge.warningStrings(r.warnings)))
+        } catch (e: Throwable) {
+          for (f in written) f.delete() // 取消／失敗不留半套槽位
+          p.reject(ComposeBridge.toError(e))
+        }
+      }
+      p
+    }
+
+  override fun cancelGroup(groupId: String): Promise<Unit> = failFast {
+    engine?.cancelGroup(groupId)
+    Promise.resolved(Unit)
+  }
+
+  override fun prewarmCompose(resolution: Double): Promise<Unit> = failFast {
+    val eng = requireEngine()
+    val res = resolution.toInt()
+    val p = Promise<Unit>()
+    executor.execute {
+      try {
+        eng.prewarm(res)
+        p.resolve(Unit)
+      } catch (e: Throwable) {
+        p.reject(ComposeBridge.toError(e))
+      }
+    }
+    p
   }
 
   companion object {

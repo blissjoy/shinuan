@@ -6,6 +6,7 @@
 import { NitroModules } from 'react-native-nitro-modules';
 import { perfNow, STAGE_TIMING } from '../perf/stage-timing-runtime';
 import { createComposeCodec, type ComposeCodec, type NativePngCodecApi } from './png-codec-core';
+import type { NativeComposeApi } from '../compose/compose-service';
 import type { ShinuanPngCodec } from './ShinuanPngCodec.nitro';
 
 function getNative(): NativePngCodecApi {
@@ -15,6 +16,22 @@ function getNative(): NativePngCodecApi {
     const m = e instanceof Error ? e.message : String(e);
     throw new Error(`E_MODULE_MISSING: ShinuanPngCodec 原生模組不可用（${m}）`);
   }
+}
+
+let composeNative: ShinuanPngCodec | null = null;
+function getComposeNative(): ShinuanPngCodec {
+  if (composeNative === null) composeNative = getNative() as unknown as ShinuanPngCodec;
+  return composeNative;
+}
+
+/** 原生背景合成 API（PERF-01）；原生實體於第一次使用時才建立。 */
+export function createRnComposeNative(): NativeComposeApi {
+  return {
+    configureComposeMasters: (layerFiles, sources) => getComposeNative().configureComposeMasters(layerFiles, sources),
+    composeCard: (groupId, cacheKey, appearance) => getComposeNative().composeCard(groupId, cacheKey, appearance),
+    composeStageSlots: (groupId, cacheKey, appearance) => getComposeNative().composeStageSlots(groupId, cacheKey, appearance),
+    cancelGroup: (groupId) => getComposeNative().cancelGroup(groupId),
+  };
 }
 
 /** 建立 App 實際使用的 codec（原生實體於第一次使用時才建立）。 */

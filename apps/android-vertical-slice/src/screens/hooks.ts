@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import type { KittenView } from '@shinuan/adoption-flow';
 import type { EncodedSlot } from '../compose/kitten-compositor';
-import { getCardImageUri, getStageSlots } from '../compose/compose-service';
+import { cancelComposeGroup, getCardImageUri, getStageSlots, isComposeCancelled, newComposeGroupId } from '../compose/compose-service';
 
 export type AsyncValue<T> = { status: 'loading' } | { status: 'ok'; value: T } | { status: 'error'; message: string };
 
@@ -13,12 +13,22 @@ export function useCardUri(view: KittenView): AsyncValue<string> {
   const [res, setRes] = useState<{ id: string; v: AsyncValue<string> } | null>(null);
   useEffect(() => {
     let cancelled = false;
-    getCardImageUri(view).then(
-      (uri) => !cancelled && setRes({ id, v: { status: 'ok', value: uri } }),
-      (e: unknown) => !cancelled && setRes({ id, v: { status: 'error', message: msg(e) } }),
+    let settled = false;
+    const group = newComposeGroupId('card');
+    getCardImageUri(view, group).then(
+      (uri) => {
+        settled = true;
+        if (!cancelled) setRes({ id, v: { status: 'ok', value: uri } });
+      },
+      (e: unknown) => {
+        settled = true;
+        // 原生取消（ERR_COMPOSE_CANCELLED）靜默吞掉，不顯示錯誤畫面
+        if (!cancelled && !isComposeCancelled(e)) setRes({ id, v: { status: 'error', message: msg(e) } });
+      },
     );
     return () => {
       cancelled = true;
+      if (!settled) cancelComposeGroup(group);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
@@ -36,12 +46,21 @@ export function useStageSlots(view: KittenView | null): StageSlotsResult {
   useEffect(() => {
     if (!view || id === null) return undefined;
     let cancelled = false;
-    getStageSlots(view).then(
-      (slots) => !cancelled && setRes({ id, slots, error: null }),
-      (e: unknown) => !cancelled && setRes({ id, slots: null, error: `合成失敗：${msg(e)}` }),
+    let settled = false;
+    const group = newComposeGroupId('stage');
+    getStageSlots(view, group).then(
+      (slots) => {
+        settled = true;
+        if (!cancelled) setRes({ id, slots, error: null });
+      },
+      (e: unknown) => {
+        settled = true;
+        if (!cancelled && !isComposeCancelled(e)) setRes({ id, slots: null, error: `合成失敗：${msg(e)}` });
+      },
     );
     return () => {
       cancelled = true;
+      if (!settled) cancelComposeGroup(group);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
