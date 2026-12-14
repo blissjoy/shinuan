@@ -17,7 +17,7 @@ import {
   selectLitterKitten,
   type LitterRoomState,
 } from '../view-model/litter-room';
-import { PET_NAME_MAX_LENGTH_HINT, pickNextRandomPetName } from '../view-model/naming';
+import { PET_NAME_MAX_LENGTH_HINT, getPetNameErrorMessage, pickNextRandomPetName } from '../view-model/naming';
 import { SIBLING_NOTICE_TEXT } from '../view-model/r1';
 import { pairClass } from '../view-model/ui-tokens';
 import { LITTER_ROOM_ASSETS } from './litter-room-assets';
@@ -316,8 +316,7 @@ export interface NamingModalProps {
 /** MOD-ADOPT-04：疊在育兒房上的繪本風命名彈窗；0 字元／超過上限於前端阻擋送出。 */
 export function NamingModal({ kitten, name, error, showSibling, onName, onBack, onConfirm }: NamingModalProps): React.JSX.Element {
   const [diceIndex, setDiceIndex] = useState(0);
-  const trimmed = name.trim();
-  const lengthError = trimmed.length === 0 ? '名字不能是空的喔' : [...trimmed].length > 12 ? '名字最多 12 個字喔' : null;
+  const lengthError = getPetNameErrorMessage(name);
   const [tried, setTried] = useState(false);
   const shown = error ?? (tried ? lengthError : null);
   const card = { gender: kitten.kitten.genetics.gender };

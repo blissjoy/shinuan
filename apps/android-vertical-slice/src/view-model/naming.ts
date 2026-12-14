@@ -4,10 +4,29 @@
  * packages/game-core/src/engine/pet-name.ts 的 PET_NAME_MIN_LENGTH=1／PET_NAME_MAX_LENGTH=12，
  * 驗證本身由 `@shinuan/adoption-flow` 之 `CONFIRM_NAME` 執行）。與 Web 之一致性由 view-model-drift 測試守護。
  */
+import { validatePetName } from '@shinuan/adoption-flow';
+
 const PET_NAME_MIN_LENGTH = 1;
 const PET_NAME_MAX_LENGTH = 12;
 
 export const PET_NAME_MAX_LENGTH_HINT = `${PET_NAME_MIN_LENGTH}～${PET_NAME_MAX_LENGTH} 個字`;
+
+const NAME_CONTROL_RE = /[\u0000-\u001F\u007F-\u009F]/;
+const NAME_BIDI_RE = /[‪-‮⁦-⁩]/;
+
+/**
+ * 命名錯誤友善提示：合法性唯一真相為 `validatePetName`（回傳 null 代表合法）；
+ * 下列碼點分類只用於挑選中文訊息，不決定合法與否。
+ */
+export function getPetNameErrorMessage(name: string): string | null {
+  if (validatePetName(name) === null) return null;
+  const trimmed = name.trim();
+  if (NAME_CONTROL_RE.test(trimmed)) return '名字不能包含控制字元喔';
+  if (NAME_BIDI_RE.test(trimmed)) return '名字不能包含特殊方向字元喔';
+  if (/^[\s\p{Cf}]*$/u.test(trimmed)) return '名字不能是空的喔';
+  if (Array.from(trimmed).length > PET_NAME_MAX_LENGTH) return `名字最多 ${PET_NAME_MAX_LENGTH} 個字喔`;
+  return '這個名字不能用喔，請換一個';
+}
 
 /** 雙端共用之溫馨中文貓名（皆須通過 `isValidPetName`：1～12 字元，且彼此不重複；D1-Q4）。 */
 export const RANDOM_PET_NAMES: readonly string[] = Object.freeze([

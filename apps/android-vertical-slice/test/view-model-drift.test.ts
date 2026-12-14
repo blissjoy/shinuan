@@ -269,4 +269,13 @@ describe('#202 育兒房：litter-room.ts／naming.ts／r1.ts 與 Web 一致', (
       expect(andNaming.pickNextRandomPetName(cur, i)).toBe(webNaming.pickNextRandomPetName(cur, i));
     }
   });
+  it('naming.ts getPetNameErrorMessage 對同一組輸入雙端輸出相同', () => {
+    const inputs = ['', '   ', '麻糬', '  麻糬  ', '一二三四五六七八九十甲乙', '一二三四五六七八九十甲乙丙', '小\u0007貓', '小\u0000貓', '小‮貓', '⁦貓⁩', '​', '🐱🐱🐱🐱🐱🐱🐱🐱🐱🐱🐱🐱🐱'];
+    for (const s of inputs) {
+      expect(andNaming.getPetNameErrorMessage(s)).toBe(webNaming.getPetNameErrorMessage(s));
+    }
+    expect(andNaming.getPetNameErrorMessage('')).toBe('名字不能是空的喔');
+    expect(andNaming.getPetNameErrorMessage('一二三四五六七八九十甲乙丙')).toBe('名字最多 12 個字喔');
+    expect(andNaming.getPetNameErrorMessage('麻糬')).toBeNull();
+  });
 });

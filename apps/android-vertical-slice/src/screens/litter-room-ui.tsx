@@ -19,7 +19,7 @@ import {
   selectLitterKitten,
   type LitterRoomState,
 } from '../view-model/litter-room';
-import { PET_NAME_MAX_LENGTH_HINT, pickNextRandomPetName } from '../view-model/naming';
+import { PET_NAME_MAX_LENGTH_HINT, getPetNameErrorMessage, pickNextRandomPetName } from '../view-model/naming';
 import { ABANDON_CONFIRM_TEXT, SIBLING_NOTICE_TEXT } from '../view-model/r1';
 import { useCardUri } from './hooks';
 import { COLORS } from './ui';
@@ -53,25 +53,51 @@ function appearanceKey(appearance: unknown): string {
 function KittenImage({ view, size, round, testID }: { view: KittenView; size: number; round?: boolean; testID: string }): React.JSX.Element {
   const img = useCardUri(view);
   const id = view.kitten.kittenId;
+  const [loadFailed, setLoadFailed] = useState(false);
+  const failed = img.status === 'error' || loadFailed;
   return (
-    <View testID={testID} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderRadius: round ? size / 2 : 0 }}>
-      {img.status === 'ok' ? (
-        <Image source={{ uri: img.value }} style={{ width: size, height: size }} resizeMode="contain" onLoad={() => CARDS_SHOWN.markLoaded(id)} onError={() => CARDS_SHOWN.markError(id)} />
+    <View
+      testID={testID}
+      style={[
+        { width: size, height: size, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderRadius: round ? size / 2 : 0 },
+        failed ? FALLBACK_BOX : null,
+      ]}
+    >
+      {failed ? (
+        <Text style={st.small} testID={`${testID}-fallback`}>
+          圖片載入失敗
+        </Text>
+      ) : img.status === 'ok' ? (
+        <Image
+          source={{ uri: img.value }}
+          style={{ width: size, height: size }}
+          resizeMode="contain"
+          onLoad={() => CARDS_SHOWN.markLoaded(id)}
+          onError={() => {
+            CARDS_SHOWN.markError(id);
+            setLoadFailed(true);
+          }}
+        />
       ) : (
-        <Text style={st.small}>{img.status === 'error' ? '圖片失敗' : '上色中…'}</Text>
+        <Text style={st.small}>上色中…</Text>
       )}
     </View>
   );
 }
+
+/** 圖片載入失敗的降級佔位框（有邊框與底色，不留空白）。 */
+const FALLBACK_BOX = { borderWidth: 2, borderColor: '#E3C9A8', borderStyle: 'dashed', backgroundColor: '#FBF4EA' } as const;
 
 /** 背景陪伴父母（靜態、不可選）。 */
 function ParentImage({ view, size, testID }: { view: ParentView | undefined; size: number; testID: string }): React.JSX.Element {
   const appearance = view?.displayAppearance as Parameters<typeof getAppearanceCardUri>[1] | undefined;
   const key = appearance ? appearanceKey(appearance) : '';
   const [uri, setUri] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     let alive = true;
     setUri(null);
+    setFailed(false);
     if (!appearance) return undefined;
     let p: Promise<string>;
     try {
@@ -81,16 +107,29 @@ function ParentImage({ view, size, testID }: { view: ParentView | undefined; siz
     }
     p.then(
       (u) => alive && setUri(u),
-      () => undefined,
+      () => alive && setFailed(true),
     );
     return () => {
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
+  const showFallback = failed && uri === null;
   return (
-    <View testID={testID} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      {uri !== null ? <Image source={{ uri }} style={{ width: size, height: size }} resizeMode="contain" /> : <Text style={st.small}>{view?.parent.name ?? ''}</Text>}
+    <View
+      testID={testID}
+      style={[
+        { width: size, height: size, alignItems: 'center', justifyContent: 'center' },
+        showFallback ? [FALLBACK_BOX, { borderRadius: 12 }] : null,
+      ]}
+    >
+      {uri !== null ? (
+        <Image source={{ uri }} style={{ width: size, height: size }} resizeMode="contain" onError={() => { setUri(null); setFailed(true); }} />
+      ) : (
+        <Text style={st.small} testID={showFallback ? `${testID}-fallback` : undefined}>
+          {showFallback ? `${view?.parent.name ?? ''}（圖片載入失敗）` : (view?.parent.name ?? '')}
+        </Text>
+      )}
     </View>
   );
 }
@@ -505,8 +544,7 @@ export interface NamingModalProps {
 export function NamingModal({ kitten, name, error, showSibling, onName, onBack, onConfirm }: NamingModalProps): React.JSX.Element {
   const [diceIndex, setDiceIndex] = useState(0);
   const [tried, setTried] = useState(false);
-  const trimmed = name.trim();
-  const lengthError = trimmed.length === 0 ? '名字不能是空的喔' : [...trimmed].length > 12 ? '名字最多 12 個字喔' : null;
+  const lengthError = getPetNameErrorMessage(name);
   const shown = error ?? (tried ? lengthError : null);
   const isFemale = kitten.kitten.genetics.gender === 'female';
   return (

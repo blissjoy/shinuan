@@ -23,7 +23,8 @@ import {
   nextLitterControl,
   selectLitterKitten,
 } from '../src/view-model/litter-room';
-import { PET_NAME_MAX_LENGTH_HINT, RANDOM_PET_NAMES, pickNextRandomPetName } from '../src/view-model/naming';
+import { validatePetName } from '@shinuan/adoption-flow';
+import { PET_NAME_MAX_LENGTH_HINT, RANDOM_PET_NAMES, getPetNameErrorMessage, pickNextRandomPetName } from '../src/view-model/naming';
 import { ABANDON_CONFIRM_TEXT } from '../src/view-model/r1';
 
 type Egg = 'rare_male_calico' | 'rare_male_tortoiseshell';
@@ -185,6 +186,20 @@ describe('naming.ts 隨機取名字庫與 r1.ts 文案', () => {
       name = next;
     }
     expect(seen.size).toBeGreaterThan(10);
+  });
+  it('getPetNameErrorMessage：空白／超過 12 字／控制字元／Bidi 字元皆有中文提示，合法（含 12 字邊界）回傳 null', () => {
+    expect(getPetNameErrorMessage('')).toBe('名字不能是空的喔');
+    expect(getPetNameErrorMessage('   ')).toBe('名字不能是空的喔');
+    expect(getPetNameErrorMessage('一二三四五六七八九十甲乙丙')).toBe('名字最多 12 個字喔');
+    expect(getPetNameErrorMessage('小\u0007貓')).toBe('名字不能包含控制字元喔');
+    expect(getPetNameErrorMessage('小‮貓')).toBe('名字不能包含特殊方向字元喔');
+    expect(getPetNameErrorMessage('一二三四五六七八九十甲乙')).toBeNull();
+    expect(getPetNameErrorMessage('  麻糬  ')).toBeNull();
+    for (const n of RANDOM_PET_NAMES) expect(getPetNameErrorMessage(n)).toBeNull();
+    // 與 validatePetName 單一真相一致
+    for (const s of ['', ' ', 'a', '小‮貓', '小\u0000貓', '一二三四五六七八九十甲乙丙', '一二三四五六七八九十甲乙']) {
+      expect(getPetNameErrorMessage(s) === null).toBe(validatePetName(s) === null);
+    }
   });
   it('放棄確認框文案對齊 SPEC-ADOPT-01 §2.2.3', () => {
     expect(ABANDON_CONFIRM_TEXT).toBe('此胎貓咪將由其他玩家領養，確定要尋找下一段緣分嗎？');
