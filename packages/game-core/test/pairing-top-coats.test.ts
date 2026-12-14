@@ -3,8 +3,16 @@
  * 純確定性精確枚舉：與 `calculateOffspringColorFamilyWeights` 數值逐筆一致、0 次亂數。
  */
 import { describe, expect, it } from 'vitest';
-import type { PresetParentCat } from '@shinuan/contracts';
 import {
+  APPEARANCE_LAYER_NAMES,
+  APPEARANCE_LAYER_TRAITS,
+  COAT_PATTERN_TRAITS,
+  SAFE_DEFAULT_APPEARANCE_LAYERS,
+  type AppearanceCompatibilityConfig,
+  type PresetParentCat,
+} from '@shinuan/contracts';
+import {
+  applyCompatibilityRules,
   COAT_COLOR_KEYS,
   COAT_COLOR_TABLE,
   GeneticsError,
@@ -14,6 +22,7 @@ import {
   calculatePairingTopCoats,
   resolveCoatPhenotype,
 } from '../src/index';
+import { V1_CONFIG } from './helpers';
 import { genotype, parent } from './individual-helpers';
 
 const FAMILY_DOMAIN = new Set<string>(Object.values(COAT_COLOR_TABLE).map((entry) => entry.family));
@@ -97,6 +106,12 @@ describe('同色系配對', () => {
         colorParams: { primaryHex: phenotype.primaryHex, secondaryHex: phenotype.secondaryHex, lightnessDelta: 0, saturationDelta: 0 },
         familyWeight: PAIRING_PREVIEW_TOTAL_WEIGHT,
         probability: 1,
+        appearance: {
+          ...SAFE_DEFAULT_APPEARANCE_LAYERS,
+          pupilColor: 'sapphire',
+          coatPattern: phenotype.coatPattern,
+          colorParams: { primaryHex: phenotype.primaryHex, secondaryHex: phenotype.secondaryHex, lightnessDelta: 0, saturationDelta: 0 },
+        },
       },
     ]);
   });
@@ -172,6 +187,122 @@ describe('確定性平手規則（D2）', () => {
     const top = calculatePairingTopCoats(parent('male', { whiteSpotting: ['S', 's'] }), parent('female'));
     expect(top).toHaveLength(1);
     expect(top[0]).toMatchObject({ family: 'black', coatColorKey: 'black', coatPattern: 'bicolor_tuxedo' });
+  });
+});
+
+describe('代表花色中性預設外觀 appearance（PR-1.5；D14、D15）', () => {
+  // 真實 content/genetics/appearance-compatibility.v1.json（經 test/helpers 的 V1_CONFIG 載入，game-core 測試不得直接用 node:fs）
+  const config: AppearanceCompatibilityConfig = V1_CONFIG.appearanceCompatibility;
+
+  it('預設中性七層（pupilColor sapphire）搭全部 7 種 coatPattern 對真實規則零觸發', () => {
+    expect(COAT_PATTERN_TRAITS).toHaveLength(7);
+    for (const coatPattern of COAT_PATTERN_TRAITS) {
+      const result = applyCompatibilityRules(
+        { ...SAFE_DEFAULT_APPEARANCE_LAYERS, pupilColor: 'sapphire', coatPattern },
+        config,
+      );
+      expect(result.appliedRuleIds).toHaveLength(0);
+      expect(result.fallbackTriggered).toBe(false);
+    }
+  });
+
+  it('未傳入與傳入 compatibilityConfig 皆輸出凍結、七層齊全合法、與 item 一致之 appearance', () => {
+    const father = parent('male', { agouti: ['A', 'a'], whiteSpotting: ['S', 's'], colorpoint: ['cs', 'cs'] });
+    const mother = parent('female', { dilute: ['D', 'd'] });
+    for (const cfg of [undefined, config]) {
+      const top = calculatePairingTopCoats(father, mother, 50, cfg);
+      expect(top.length).toBeGreaterThan(0);
+      for (const item of top) {
+        const a = item.appearance;
+        expect(Object.isFrozen(a)).toBe(true);
+        expect(Object.isFrozen(a.colorParams)).toBe(true);
+        for (const layer of APPEARANCE_LAYER_NAMES) {
+          expect((APPEARANCE_LAYER_TRAITS[layer] as readonly string[]).includes(a[layer])).toBe(true);
+        }
+        expect(a.coatPattern).toBe(item.coatPattern);
+        expect(a.pupilColor).toBe('sapphire');
+        expect(a.colorParams).toEqual(item.colorParams);
+      }
+    }
+  });
+
+  it('有傳入 compatibilityConfig 時實際走 applyCompatibilityRules（自訂規則校正生效）', () => {
+    const custom: AppearanceCompatibilityConfig = {
+      ...config,
+      rules: [{ id: 'test_force_body', order: 1, when: { body: SAFE_DEFAULT_APPEARANCE_LAYERS.body }, set: { body: 'chubby' } }],
+    };
+    const top = calculatePairingTopCoats(parent('male'), parent('female'), 3, custom);
+    expect(top[0]!.appearance.body).toBe('chubby');
+    expect(calculatePairingTopCoats(parent('male'), parent('female'))[0]!.appearance.body).toBe(
+      SAFE_DEFAULT_APPEARANCE_LAYERS.body,
+    );
+  });
+
+  it('回歸（AC-1.5.1）：自訂規則改寫 coatPattern 時，appearance.coatPattern 仍與 item.coatPattern 一致', () => {
+    const custom: AppearanceCompatibilityConfig = {
+      ...config,
+      rules: [
+        {
+          id: 'test_rewrite_pattern',
+          order: 1,
+          when: { body: SAFE_DEFAULT_APPEARANCE_LAYERS.body },
+          set: { coatPattern: 'colorpoint', body: 'chubby' },
+        },
+      ],
+    };
+    const father = parent('male', { agouti: ['A', 'a'], whiteSpotting: ['S', 's'] });
+    const mother = parent('female', { dilute: ['D', 'd'] });
+    const top = calculatePairingTopCoats(father, mother, 50, custom);
+    expect(top.length).toBeGreaterThan(0);
+    for (const item of top) {
+      expect(item.appearance.coatPattern).toBe(item.coatPattern);
+      // 其餘層仍採規則結果（證明規則確實被套用）
+      expect(item.appearance.body).toBe('chubby');
+    }
+  });
+
+  it('真實 V1_CONFIG 下，可達花色之 appearance 七層合法且 coatPattern 與 item 一致（記錄實際涵蓋之花紋）', () => {
+    const combos: [PresetParentCat, PresetParentCat][] = [
+      [parent('male'), parent('female')],
+      [parent('male', { agouti: ['A', 'a'] }), parent('female')],
+      [parent('male', { whiteSpotting: ['S', 's'] }), parent('female')],
+      [parent('male', { colorpoint: ['cs', 'cs'] }), parent('female', { colorpoint: ['C', 'cs'], dilute: ['D', 'd'] })],
+      [parent('male', { whiteSpotting: ['S', 's'] }), parent('female', { orange: ['O', 'o'], whiteSpotting: ['S', 's'] })],
+      [parent('male', { colorpoint: ['cs', 'cs'], orange: ['O'] }), parent('female', { colorpoint: ['cs', 'cs'], orange: ['O', 'o'] })],
+      [parent('male', { silverInhibitor: ['I', 'i'], agouti: ['A', 'a'] }), parent('female')],
+      [parent('male', { dominantWhite: ['W', 'w'] }), parent('female', { orange: ['O', 'o'], whiteSpotting: ['S', 's'] })],
+      [parent('male', { orange: ['O'], black: ['B', 'b'], dilute: ['D', 'd'], agouti: ['A', 'a'], colorpoint: ['C', 'cs'], whiteSpotting: ['S', 's'], silverInhibitor: ['I', 'i'] }), parent('female', { orange: ['O', 'o'], black: ['B', 'b'], dilute: ['D', 'd'], agouti: ['A', 'a'], colorpoint: ['C', 'cs'], whiteSpotting: ['S', 's'], dominantWhite: ['W', 'w'], silverInhibitor: ['I', 'i'] })],
+    ];
+    const covered = new Set<string>();
+    for (const [father, mother] of combos) {
+      for (const item of calculatePairingTopCoats(father, mother, 99, config)) {
+        covered.add(item.coatPattern);
+        const a = item.appearance;
+        expect(Object.isFrozen(a)).toBe(true);
+        for (const layer of APPEARANCE_LAYER_NAMES) {
+          expect((APPEARANCE_LAYER_TRAITS[layer] as readonly string[]).includes(a[layer])).toBe(true);
+        }
+        expect(a.coatPattern).toBe(item.coatPattern);
+        expect(a.pupilColor).toBe('sapphire');
+        expect(a.colorParams).toEqual(item.colorParams);
+      }
+    }
+    // 實際涵蓋 6 種；starry_rare 為稀有花紋，不由父母毛色基因組合產出（非代表花色可達）。
+    expect([...covered].sort()).toEqual(
+      ['bicolor_tuxedo', 'calico', 'colorpoint', 'solid', 'tabby_mackerel', 'tortoiseshell'],
+    );
+  });
+
+  it('中性外觀不隨父母臉型體型改變；跨呼叫深層相等且確定', () => {
+    const a = calculatePairingTopCoats(parent('male'), parent('female'));
+    const b = calculatePairingTopCoats(parent('male'), parent('female'), 3, config);
+    const c = calculatePairingTopCoats(parent('male'), parent('female'));
+    expect(c).toEqual(a);
+    expect(b.map((x) => x.appearance)).toEqual(a.map((x) => x.appearance));
+    for (const item of a) {
+      expect(item.appearance.head).toBe(SAFE_DEFAULT_APPEARANCE_LAYERS.head);
+      expect(item.appearance.body).toBe(SAFE_DEFAULT_APPEARANCE_LAYERS.body);
+    }
   });
 });
 

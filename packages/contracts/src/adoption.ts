@@ -14,6 +14,7 @@ import type {
   CoatPatternTrait,
   ColorParams,
   PetGender,
+  PetAppearance,
   PetGenetics,
 } from './genetics';
 
@@ -107,6 +108,8 @@ export interface PairingTopCoatPreview {
   readonly coatPattern: CoatPatternTrait;
   /** 該代表花色之標準基準色（`lightnessDelta = 0`、`saturationDelta = 0`）。 */
   readonly colorParams: ColorParams;
+  /** 代表花色之完整七層外觀（中性預設臉型／體型＋該 `coatPattern`；D14、D15），供 7 層渲染器直接渲染。 */
+  readonly appearance: PetAppearance;
   /** 該色系家族於 8 毛色基因座精確枚舉中之總整數權重（分母為 game-core `PAIRING_PREVIEW_TOTAL_WEIGHT = 3,276,800`）。 */
   readonly familyWeight: number;
   /** 該家族精確機率比例（`familyWeight / PAIRING_PREVIEW_TOTAL_WEIGHT`）。 */

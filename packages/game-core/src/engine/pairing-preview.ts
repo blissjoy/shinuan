@@ -9,6 +9,11 @@
  * 性聯分支權重以 1/200 為單位（母寶 50、XXY 2、正常公寶 49 或 50），每個常染色體基因座以 1/4 為單位，
  * 總分母 `T = 200 × 4^7 = 3,276,800`；百分比之 floor 與餘數皆以整數運算求得（零浮點捨入誤差）。
  */
+import {
+  SAFE_DEFAULT_APPEARANCE_LAYERS,
+  type AppearanceCompatibilityConfig,
+  type PetAppearance,
+} from '@shinuan/contracts';
 import type {
   AllelePair,
   CoatGenotype,
@@ -26,6 +31,7 @@ import {
   type CoatColorFamily,
   type CoatColorKey,
 } from './coat-phenotype';
+import { applyCompatibilityRules } from './appearance-compatibility';
 import { assertPresetParent } from './preset-parent-guard';
 
 /** 7 個常染色體毛色基因座（不含毛長 `coatLength`）。 */
@@ -239,6 +245,7 @@ export function calculatePairingTopCoats(
   father: PresetParentCat,
   mother: PresetParentCat,
   limit: number = PAIRING_TOP_COATS_DEFAULT_LIMIT,
+  compatibilityConfig?: AppearanceCompatibilityConfig,
 ): readonly PairingTopCoatPreview[] {
   assertPresetParent(father, 'father', 'male');
   assertPresetParent(mother, 'mother', 'female');
@@ -279,16 +286,39 @@ export function calculatePairingTopCoats(
           (a.coatPattern === b.coatPattern ? 0 : a.coatPattern < b.coatPattern ? -1 : 1),
       )[0]!;
       const entry = COAT_COLOR_TABLE[representative.coatColorKey];
+      const colorParams = Object.freeze({
+        primaryHex: entry.primaryHex,
+        secondaryHex: entry.secondaryHex,
+        lightnessDelta: 0,
+        saturationDelta: 0,
+      });
+      const neutralLayers = {
+        ...SAFE_DEFAULT_APPEARANCE_LAYERS,
+        pupilColor: 'sapphire' as const,
+        coatPattern: representative.coatPattern,
+      };
+      // D15：有傳入設定時委派既有 applyCompatibilityRules（唯一規則來源）；否則直接輸出中性預設七層。
+      const layers = compatibilityConfig === undefined
+        ? neutralLayers
+        : applyCompatibilityRules(neutralLayers, compatibilityConfig).appearance;
+      const appearance: PetAppearance = Object.freeze({
+        head: layers.head,
+        ears: layers.ears,
+        eyes: layers.eyes,
+        pupilColor: layers.pupilColor,
+        // AC-1.5.1：appearance.coatPattern 一律取代表花色 coatPattern，確保與 item.coatPattern 一致；
+        // 相容規則（applyCompatibilityRules）即使改寫 coatPattern 也不得使預覽花紋與代表花色分歧，其餘六層仍採規則結果。
+        coatPattern: representative.coatPattern,
+        tail: layers.tail,
+        body: layers.body,
+        colorParams,
+      });
       return Object.freeze({
         family,
         coatColorKey: representative.coatColorKey,
         coatPattern: representative.coatPattern,
-        colorParams: Object.freeze({
-          primaryHex: entry.primaryHex,
-          secondaryHex: entry.secondaryHex,
-          lightnessDelta: 0,
-          saturationDelta: 0,
-        }),
+        colorParams,
+        appearance,
         familyWeight: acc.weight,
         probability: acc.weight / total,
       });
