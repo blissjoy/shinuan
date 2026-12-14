@@ -21,10 +21,15 @@ export interface ReduceMotionSource {
 /** 讀取初值並監聽變更；回傳取消訂閱函式。 */
 export function watchReduceMotion(source: ReduceMotionSource, onChange: (enabled: boolean) => void): () => void {
   let active = true;
+  let eventReceived = false; // 事件先於初值到達時，初值已過期，不得覆蓋
   source.isReduceMotionEnabled().then(
-    (v) => { if (active) onChange(v === true); },
+    (v) => { if (active && !eventReceived) onChange(v === true); },
     () => { /* 讀取失敗視為未開啟 */ },
   );
-  const sub = source.addEventListener('reduceMotionChanged', (v) => { if (active) onChange(v === true); });
+  const sub = source.addEventListener('reduceMotionChanged', (v) => {
+    if (!active) return;
+    eventReceived = true;
+    onChange(v === true);
+  });
   return () => { active = false; sub.remove(); };
 }

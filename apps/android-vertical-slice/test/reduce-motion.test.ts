@@ -30,4 +30,20 @@ describe('watchReduceMotion', () => {
     handler!(true);
     expect(seen).toEqual([true, false]);
   });
+
+  it('事件先於初值 resolve 到達時，不套用過期初值，最終值為事件值', async () => {
+    let handler: ((e: boolean) => void) | null = null;
+    let resolveInit: (v: boolean) => void = () => {};
+    const src: ReduceMotionSource = {
+      isReduceMotionEnabled: () => new Promise<boolean>((r) => { resolveInit = r; }),
+      addEventListener: (_n, h) => { handler = h; return { remove: () => {} }; },
+    };
+    const seen: boolean[] = [];
+    watchReduceMotion(src, (v) => seen.push(v));
+    handler!(true);
+    resolveInit(false);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(seen).toEqual([true]);
+  });
 });
