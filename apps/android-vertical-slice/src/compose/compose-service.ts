@@ -97,10 +97,47 @@ export function newComposeGroupId(prefix: string): string {
   return `${prefix}#${groupSeq}`;
 }
 
-/** 取消 group：佇列中者立即拒絕、執行中者協作中止；原生缺失或失敗只警告。 */
+/**
+ * 共享合成工作（同一 cacheKey 之並行呼叫共用同一 Promise）。原生任務掛在專屬 `nativeGroup` 下，
+ * 而非任一呼叫端的 group；`subs` 為仍在等待的呼叫端 group。全部訂閱者都取消才真正取消原生任務（R1 Blocking #1）。
+ */
+interface Inflight {
+  readonly nativeGroup: string;
+  readonly subs: Set<string>;
+  readonly abandon: () => void;
+}
+const inflight = new Map<string, Inflight>();
+
+/** 登記共享工作；完成（成功或失敗）後自動移除。 */
+function registerInflight(key: string, groupId: string, nativeGroup: string, p: Promise<unknown>, abandon: () => void): void {
+  const entry: Inflight = { nativeGroup, subs: new Set([groupId]), abandon };
+  inflight.set(key, entry);
+  const done = (): void => {
+    if (inflight.get(key) === entry) inflight.delete(key);
+  };
+  p.then(done, done);
+}
+
+/** 快取命中且工作尚未完成時，把新呼叫端納入訂閱者。 */
+function subscribeInflight(key: string, groupId: string): void {
+  inflight.get(key)?.subs.add(groupId);
+}
+
+/** 取消 group：佇列中者立即拒絕、執行中者協作中止；原生缺失或失敗只警告。共享工作須全部訂閱者取消才中止。 */
 export function cancelComposeGroup(groupId: string): void {
   const n = env?.native;
   if (!n) return;
+  for (const [key, entry] of [...inflight]) {
+    if (entry.subs.delete(groupId) && entry.subs.size === 0) {
+      inflight.delete(key);
+      entry.abandon(); // 立即清快取，避免取消後新呼叫命中即將被拒絕的 Promise
+      try {
+        n.cancelGroup(entry.nativeGroup).catch((e: unknown) => warnCleanup(`cancelGroup 失敗 ${entry.nativeGroup}`, e));
+      } catch (e) {
+        warnCleanup(`cancelGroup 失敗 ${entry.nativeGroup}`, e);
+      }
+    }
+  }
   try {
     n.cancelGroup(groupId).catch((e: unknown) => warnCleanup(`cancelGroup 失敗 ${groupId}`, e));
   } catch (e) {
@@ -278,14 +315,16 @@ async function prepareNative(e: ComposeEnv, phase: 'compose' | 'encode'): Promis
 export function getCardImageUri(view: KittenView, groupId: string = DEFAULT_GROUP): Promise<string> {
   const id = view.kitten.kittenId;
   let p = cardUris.get(id);
+  if (p) subscribeInflight(id, groupId);
   if (!p) {
     const e = requireEnv();
     requireCodec(e, 'encode');
     requireNative(e, 'encode');
+    const nativeGroup = newComposeGroupId('shared-card');
     const created: Promise<string> = (async () => {
       const n = await prepareNative(e, 'compose');
       const t0 = now();
-      const r = await n.composeCard(groupId, id, toNativeAppearance(view.kitten.genetics.appearance));
+      const r = await n.composeCard(nativeGroup, id, toNativeAppearance(view.kitten.genetics.appearance));
       const composeMs = now() - t0;
       const warnings = mapNativeWarnings(r.warnings, view.placeholderWarnings);
       const comparison = compareWarnings(warnings, view.placeholderWarnings);
@@ -297,6 +336,9 @@ export function getCardImageUri(view: KittenView, groupId: string = DEFAULT_GROU
       if (cardUris.get(id) === created) cardUris.delete(id);
     });
     cardUris.set(id, created);
+    registerInflight(id, groupId, nativeGroup, created, () => {
+      if (cardUris.get(id) === created) cardUris.delete(id);
+    });
     p = created;
   }
   return p;
@@ -313,13 +355,15 @@ export type ComposeAppearance = Parameters<typeof composeKitten>[1];
 export function getAppearanceCardUri(cacheKey: string, appearance: ComposeAppearance, groupId: string = DEFAULT_GROUP): Promise<string> {
   const id = `appearance:${cacheKey}`;
   let p = cardUris.get(id);
+  if (p) subscribeInflight(id, groupId);
   if (!p) {
     const e = requireEnv();
     requireCodec(e, 'encode');
     requireNative(e, 'encode');
+    const nativeGroup = newComposeGroupId('shared-card');
     const created: Promise<string> = (async () => {
       const n = await prepareNative(e, 'compose');
-      const r = await n.composeCard(groupId, id, toNativeAppearance(appearance));
+      const r = await n.composeCard(nativeGroup, id, toNativeAppearance(appearance));
       cardFiles.set(id, baseName(r.uri));
       return r.uri;
     })();
@@ -327,6 +371,9 @@ export function getAppearanceCardUri(cacheKey: string, appearance: ComposeAppear
       if (cardUris.get(id) === created) cardUris.delete(id);
     });
     cardUris.set(id, created);
+    registerInflight(id, groupId, nativeGroup, created, () => {
+      if (cardUris.get(id) === created) cardUris.delete(id);
+    });
     p = created;
   }
   return p;
@@ -335,15 +382,19 @@ export function getAppearanceCardUri(cacheKey: string, appearance: ComposeAppear
 /** Rive 注入用 17 槽 PNG；只保留最近 1 隻。 */
 export function getStageSlots(view: KittenView, groupId: string = DEFAULT_GROUP): Promise<EncodedSlot[]> {
   const id = view.kitten.kittenId;
-  if (stageCache && stageCache.kittenId === id) return stageCache.slots;
+  if (stageCache && stageCache.kittenId === id) {
+    subscribeInflight(`stage:${id}`, groupId);
+    return stageCache.slots;
+  }
   const e = requireEnv();
   const codec = requireCodec(e, 'encode');
   requireNative(e, 'encode');
   STAGE_TIMING.beginStage(id); // #182：舞台載入計時起點（槽位開始合成）
+  const nativeGroup = newComposeGroupId('shared-stage');
   const slots = (async () => {
     const n = await prepareNative(e, 'compose');
     const t0 = now();
-    const r = await n.composeStageSlots(groupId, `stage:${id}`, toNativeAppearance(view.kitten.genetics.appearance));
+    const r = await n.composeStageSlots(nativeGroup, `stage:${id}`, toNativeAppearance(view.kitten.genetics.appearance));
     const composeMs = now() - t0;
     STAGE_TIMING.record('compose', composeMs);
     if (r.slotUris.length !== SLOT_NAMES.length) {
@@ -360,6 +411,9 @@ export function getStageSlots(view: KittenView, groupId: string = DEFAULT_GROUP)
   })();
   dropStageCache(stageCache);
   stageCache = { kittenId: id, slots };
+  registerInflight(`stage:${id}`, groupId, nativeGroup, slots, () => {
+    if (stageCache?.slots === slots) stageCache = null;
+  });
   slots.catch(() => {
     if (stageCache?.slots === slots) stageCache = null;
     STAGE_TIMING.endStage('error', id);

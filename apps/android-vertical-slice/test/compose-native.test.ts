@@ -126,7 +126,7 @@ describe('getAppearanceCardUri（原生卡片）', () => {
     expect(uri.startsWith('file:///cache/card-snapshots/')).toBe(true);
     expect(native.card).toHaveBeenCalledTimes(1);
     const [g, key, a] = native.card.mock.calls[0] as [string, string, Record<string, unknown>];
-    expect(g).toBe('grp-1');
+    expect(g.startsWith('shared-card#')).toBe(true); // 原生任務掛專屬共享 group，不綁單一呼叫端
     expect(key).toBe('appearance:k1');
     expect(a['head']).toBe(app.head);
     expect(a['primaryHex']).toBe(app.colorParams.primaryHex);
@@ -196,7 +196,7 @@ describe('getCardImageUri／getStageSlots（原生）', () => {
       expect(s.fileUri.endsWith(s.fileName)).toBe(true);
     }
     expect(native.stage).toHaveBeenCalledTimes(1);
-    expect((native.stage.mock.calls[0] as unknown[])[0]).toBe('stage-g');
+    expect(((native.stage.mock.calls[0] as unknown[])[0] as string).startsWith('shared-stage#')).toBe(true);
     expect(await getStageSlots(view)).toBe(slots);
     expect(native.stage).toHaveBeenCalledTimes(1);
     expect(stageCachedKittenId()).toBe(view.kitten.kittenId);
@@ -229,6 +229,64 @@ describe('cancelGroup', () => {
     warn.mockRestore();
   });
 
+  it('共享快取（R1 Blocking #1）：卡片多 group 同 cacheKey，一組取消不影響另一組；全部取消才取消原生任務並清快取', async () => {
+    const app = firstKitten().kitten.genetics.appearance;
+    let resolveCard: (v: unknown) => void = () => undefined;
+    native.card.mockImplementationOnce(() => new Promise((res) => { resolveCard = res; }));
+    const pA = getAppearanceCardUri('shared', app, 'gA');
+    const pB = getAppearanceCardUri('shared', app, 'gB');
+    expect(pB).toBe(pA);
+    for (let i = 0; i < 5; i += 1) await Promise.resolve();
+    const nativeGroup = (native.card.mock.calls[0] as unknown[])[0] as string;
+    cancelComposeGroup('gA');
+    expect(native.cancel).not.toHaveBeenCalledWith(nativeGroup); // 仍有 gB 等待
+    resolveCard({ cacheKey: 'appearance:shared', uri: 'file:///cache/card-snapshots/s.png', warnings: [] });
+    await expect(pB).resolves.toBe('file:///cache/card-snapshots/s.png');
+    expect(native.card).toHaveBeenCalledTimes(1);
+
+    // 全部取消：取消共享原生任務，快取立即清除（新呼叫會重新合成）
+    native.cancel.mockClear();
+    native.card.mockImplementationOnce(() => new Promise(() => undefined));
+    const pC = getAppearanceCardUri('shared2', app, 'gC');
+    pC.catch(() => undefined);
+    const pD = getAppearanceCardUri('shared2', app, 'gD');
+    pD.catch(() => undefined);
+    for (let i = 0; i < 5; i += 1) await Promise.resolve();
+    const ng2 = (native.card.mock.calls[1] as unknown[])[0] as string;
+    cancelComposeGroup('gC');
+    expect(native.cancel).not.toHaveBeenCalledWith(ng2);
+    cancelComposeGroup('gD');
+    expect(native.cancel).toHaveBeenCalledWith(ng2);
+    await expect(getAppearanceCardUri('shared2', app, 'gE')).resolves.toMatch(/^file:\/\//);
+    expect(native.card).toHaveBeenCalledTimes(3);
+  });
+
+  it('共享快取（R1 Blocking #1）：getCardImageUri／getStageSlots 後到者命中快取時納入訂閱，先到者取消不影響', async () => {
+    const view = firstKitten();
+    let resolveCard: (v: unknown) => void = () => undefined;
+    native.card.mockImplementationOnce(() => new Promise((res) => { resolveCard = res; }));
+    let resolveStage: (v: unknown) => void = () => undefined;
+    native.stage.mockImplementationOnce(() => new Promise((res) => { resolveStage = res; }));
+    const c1 = getCardImageUri(view, 'g1');
+    const c2 = getCardImageUri(view, 'g2');
+    const s1 = getStageSlots(view, 'g1');
+    const s2 = getStageSlots(view, 'g2');
+    expect(c2).toBe(c1);
+    expect(s2).toBe(s1);
+    for (let i = 0; i < 5; i += 1) await Promise.resolve();
+    cancelComposeGroup('g1');
+    expect(native.cancel.mock.calls.some((c) => String(c[0]).startsWith('shared-'))).toBe(false);
+    resolveCard({ cacheKey: 'k', uri: 'file:///cache/card-snapshots/k.png', warnings: [] });
+    resolveStage({ cacheKey: 'k', slotUris: SLOT_NAMES.map((s) => `file:///x/${s}.png`), warnings: [] });
+    await expect(c2).resolves.toBe('file:///cache/card-snapshots/k.png');
+    await expect(s2).resolves.toHaveLength(17);
+
+    // 完成後的取消不再呼叫共享 group
+    native.cancel.mockClear();
+    cancelComposeGroup('g2');
+    expect(native.cancel.mock.calls.every((c) => !String(c[0]).startsWith('shared-'))).toBe(true);
+  });
+
   it('newComposeGroupId 每次唯一', () => {
     expect(newComposeGroupId('p')).not.toBe(newComposeGroupId('p'));
   });
@@ -241,10 +299,11 @@ describe('cancelGroup', () => {
     const cleanup = effects[0]!();
     await Promise.resolve();
     await Promise.resolve();
-    const groupId = (native.card.mock.calls[0] as unknown[])[0] as string;
-    expect(groupId.startsWith('card#')).toBe(true);
+    const nativeGroup = (native.card.mock.calls[0] as unknown[])[0] as string;
+    expect(nativeGroup.startsWith('shared-card#')).toBe(true);
     cleanup!();
-    expect(native.cancel).toHaveBeenCalledWith(groupId);
+    expect(native.cancel).toHaveBeenCalledWith(nativeGroup); // 唯一訂閱者取消 → 取消原生共享任務
+    expect(native.cancel.mock.calls.some((c) => String(c[0]).startsWith('card#'))).toBe(true);
     rejectCard(new Error('ERR_COMPOSE_CANCELLED: g'));
     await Promise.resolve();
     await Promise.resolve();
@@ -259,7 +318,7 @@ describe('cancelGroup', () => {
     await Promise.resolve();
     await Promise.resolve();
     cleanup!();
-    expect(native.cancel).toHaveBeenCalledTimes(1);
+    expect(native.cancel).toHaveBeenCalledTimes(2); // 共享 group ＋ 呼叫端 group
     resolveStage({ cacheKey: 'k', slotUris: SLOT_NAMES.map((s) => `file:///x/${s}.png`), warnings: [] });
 
     // 完成後 unmount：不再呼叫
