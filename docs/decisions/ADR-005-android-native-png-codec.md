@@ -7,6 +7,8 @@
 - **PO 裁定依據：** `po-decisions.md` D1～D14（本 ADR 直接落實 D2、D3、D5、D6、D7、D9）
 - **撰寫：** Architect 子代理（設計草案；本文件不代表已實作或已測試）
 
+> **補註（2026-12-15，依 [ADR-008](./ADR-008-android-native-background-compositor.md) 部分取代）：** `SHINUAN-PERF-01`（PR `#245`）已依 PO 裁定將 **Android 執行期像素合成**下沉至 `ShinuanPngCodec`（`nitro-png-codec`）之 Kotlin 原生背景執行緒池，**部分取代**本文件 §1 第 3 點與 §11「不得以 Kotlin 重寫合成公式」之限制，同時維持 `packages/cat-compositor`（TS）為單一演算法規格與黃金像素驗證基準（逐通道最大誤差 `<= 1`）。本文件原有之 PNG 解編碼介面、全非同步 Nitro 契約、環形緩衝區協議、`SlotFileSet`、禁用 `largeHeap`／`relief` 及不退回 TS 原則維持不變。
+
 ---
 
 ## 1. 背景與約束
@@ -14,7 +16,7 @@
 1. **現況瓶頸（S21 實機，`measure` 建置）：** 首次舞台載入約 46～48 s。主要耗時為 Hermes 上的 TS `decodePng`（49 張約 27.4 s）與 17 槽 TS `encodePng`＋`bytesToBase64`＋`writeBase64`（約 14.1 s）。出處：PERF-02 `dev\spike-report.md`「估算表」。
 2. **第一段已驗證：** `BitmapFactory` 解碼 49／49 與 TS 像素一致（約 1.66 s）；`Bitmap.compress(PNG)` 17 槽讀回 17／17 一致（約 2.83 s）；Nitro 原生→JS 非同步 49×4 MiB 約 1.2～1.4 s、maxLag 約 19 ms。
 3. **硬性約束：**
-   - 合成公式只在 TS `@shinuan/cat-compositor`，不得以 Kotlin／C++ 重寫（D1；AGENTS.md §2）。
+   - 合成公式只在 TS `@shinuan/cat-compositor`，不得以 Kotlin／C++ 重寫（D1；AGENTS.md §2）。*（註：Android 執行期像素合成已於 2026-12-15 依 [ADR-008](./ADR-008-android-native-background-compositor.md) 改由 Kotlin 原生背景執行緒池執行，TS 維持唯一規格來源與黃金基準。）*
    - 傳輸採 Nitro，雙向非同步，正式介面不得有同步 `ArrayBuffer` 方法（D2）。
    - 不得帶入 `relief`；原生端不得同時持有 49 份解碼緩衝區；三份 manifest 都不得有 `largeHeap`（D3）。
    - 編碼採 `Bitmap.compress(PNG)`，來源為不預乘 alpha 的 RGBA，讀回必須逐位元組一致（D5）。

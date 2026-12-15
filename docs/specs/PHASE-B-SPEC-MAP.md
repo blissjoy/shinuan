@@ -10,7 +10,7 @@
   - [PHASE-B-2D-ART-PIPELINE-SPEC.md](PHASE-B-2D-ART-PIPELINE-SPEC.md)（2D 粉彩 12 零件拆圖 ＋ 3 層動態著色 ＋ 渲染雙鐵律）
   - [PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md](PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md)（手機 9:19.5 UI/UX ＋ Android 桌面 App 方塊跳台系統）
   - [ADR-001 動畫引擎 Rive](../decisions/ADR-001-animation-engine-rive.md) ｜ [ADR-002 雙平台原生橋接](../decisions/ADR-002-mobile-native-bridge-architecture.md) ｜ [ADR-006 Phase B 垂直切片交付策略](../decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md)
-  - [ADR-007 領養資料來源改為執行期 Game Core，與 R1 本機持久化](../decisions/ADR-007-adoption-live-source-and-r1-persistence.md)
+  - [ADR-007 領養資料來源改為執行期 Game Core，與 R1 本機持久化](../decisions/ADR-007-adoption-live-source-and-r1-persistence.md) ｜ [ADR-008 Android 原生背景像素合成](../decisions/ADR-008-android-native-background-compositor.md)
 - **前置門檻：** 原則上待 **Phase A（`SHINUAN-S0-01` ～ `SHINUAN-S4-03`）封版**、且 `PetViewModel` 與 `packages/game-core` 通過 `TC-01`～`TC-10`／`TC-MH-01`～`TC-MH-12` 後正式開工；惟 **B1 美術產圖與 3 層著色離線試跑** 不依賴手機原生環境，可先行推進。
 - **追蹤原則：** 全 Phase B 共 **4 大工項 × 6 張精簡施工小單（`SHINUAN-B1-01` ～ `SHINUAN-B4-01`）**，比照 Phase A 落實拾戰 `P-08 v0.3`、`GOV-003 v0.1`、`MOS v0.3`（1 單 = 1 Issue + 1 Branch + 1 PR + 獨立 Code Review → 獨立 QA + PO R3-A 合併）。
 
