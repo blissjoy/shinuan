@@ -30,3 +30,29 @@ describe('懸浮窗 WindowManager 紅線（AC-6）', () => {
     expect(code).not.toContain('FLAG_NOT_TOUCHABLE');
   });
 });
+
+describe('旋轉／尺寸變更處理（PR #251 R1）', () => {
+  const engineSrc = readFileSync(join(overlayDir, 'DesktopBehaviorEngine.kt'), 'utf8');
+  const gridSrc = readFileSync(join(overlayDir, 'PerchGrid.kt'), 'utf8');
+
+  it('Service 覆寫 onConfigurationChanged 並更新引擎尺寸、視窗座標與格線預覽', () => {
+    expect(service).toMatch(/override fun onConfigurationChanged\(newConfig: Configuration\)/);
+    expect(service).toContain('import android.content.res.Configuration');
+    expect(service).toMatch(/e\.setScreen\(w\.toFloat\(\), h\.toFloat\(\), sizePx \* CAT_WIDTH_FRACTION\)/);
+    expect(service).toMatch(/touchController\?\.moveTo\(/);
+    expect(service).toMatch(/calibration\?\.dismiss\(\)/);
+  });
+
+  it('引擎於尺寸變更時重對齊，且 setScreen 拒絕非正數／非有限值（防除以零）', () => {
+    expect(engineSrc).toMatch(/private fun onScreenResized\(/);
+    expect(engineSrc).toMatch(/widthPx\.isFinite\(\) && widthPx > 0f/);
+    expect(engineSrc).toMatch(/heightPx\.isFinite\(\) && heightPx > 0f/);
+    expect(engineSrc).toMatch(/coerceIn\(0f, screenW\)/);
+    expect(engineSrc).toMatch(/coerceIn\(0f, screenH\)/);
+  });
+
+  it('PerchGrid 對非正尺寸安全回傳（橫向／直向皆無除以零）', () => {
+    expect(gridSrc).toMatch(/screenW <= 0f \|\| catW <= 0f/);
+    expect(gridSrc).toMatch(/!\(screenW > 0f\) \|\| !\(screenH > 0f\)/);
+  });
+});

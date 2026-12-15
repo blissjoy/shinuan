@@ -9,6 +9,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.os.Build
@@ -91,6 +92,8 @@ class CatOverlayService : Service() {
   private var lastTickNs = 0L
   private var sizePx = 0
   private var calibration: GridCalibrationOverlay? = null
+  private var lastScreenW = 0
+  private var lastScreenH = 0
 
   private val engineOutput = object : BehaviorOutput {
     override fun setNumber(name: String, value: Float) {
@@ -144,8 +147,42 @@ class CatOverlayService : Service() {
     touchController?.moveTo(x, y)
   }
 
+  override fun onConfigurationChanged(newConfig: Configuration) {
+    super.onConfigurationChanged(newConfig)
+    handleScreenChange()
+    // 部分機型 currentWindowMetrics 於回呼當下尚未更新：稍後再校正一次（尺寸未變時為 no-op）
+    mainHandler.postDelayed({ handleScreenChange() }, 350L)
+  }
+
+  /** 旋轉／可用尺寸變更：更新引擎尺寸、clamp 視窗座標，並關閉舊方向的格線預覽。 */
+  private fun handleScreenChange() {
+    if (!started || layoutParams == null) return
+    val b = screenBounds()
+    val w = b.width()
+    val h = b.height()
+    if (w <= 0 || h <= 0) return
+    if (w == lastScreenW && h == lastScreenH) return
+    lastScreenW = w
+    lastScreenH = h
+    calibration?.dismiss() // 避免殘留舊方向格線（下次預覽以新尺寸重建）
+    try {
+      val e = engine
+      if (e != null && engineActive) {
+        e.setScreen(w.toFloat(), h.toFloat(), sizePx * CAT_WIDTH_FRACTION)
+        applyEnginePosition(e)
+      }
+      // 無論引擎是否就緒（或拖曳中），都以新邊界 clamp 並更新視窗
+      val p = layoutParams
+      if (p != null) touchController?.moveTo(p.x, p.y)
+    } catch (ex: Exception) {
+      Log.w(TAG, "旋轉後重校正失敗：${ex.message}")
+    }
+  }
+
   private fun startEngine() {
     val b = screenBounds()
+    lastScreenW = b.width()
+    lastScreenH = b.height()
     val params = layoutParams ?: return
     val e = DesktopBehaviorEngine(engineOutput)
     e.setScreen(b.width().toFloat(), b.height().toFloat(), sizePx * CAT_WIDTH_FRACTION)
@@ -363,6 +400,7 @@ class CatOverlayService : Service() {
     receiver?.let { runCatching { unregisterReceiver(it) } }
     receiver = null
     engineActive = false
+    mainHandler.removeCallbacksAndMessages(null)
     pauseTick()
     engine = null
     calibration?.dismiss()

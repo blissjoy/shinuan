@@ -62,6 +62,7 @@ class DesktopBehaviorEngine(
   private var screenW = 1080f
   private var screenH = 2400f
   private var catW = 340f
+  private var engineStarted = false // start() 之後 setScreen 變更才觸發重對齊
   private var platforms: List<PerchPlatform> = PerchGrid.createPlatforms(PerchPreset.DEFAULT)
 
   private var stateTimer = 0f
@@ -87,9 +88,48 @@ class DesktopBehaviorEngine(
 
   /** 螢幕尺寸與貓寬變更（旋轉、換尺寸）。 */
   fun setScreen(widthPx: Float, heightPx: Float, catWidthPx: Float) {
-    if (widthPx > 0f) screenW = widthPx
-    if (heightPx > 0f) screenH = heightPx
-    if (catWidthPx > 0f) catW = catWidthPx
+    val oldW = screenW
+    val oldH = screenH
+    if (widthPx.isFinite() && widthPx > 0f) screenW = widthPx
+    if (heightPx.isFinite() && heightPx > 0f) screenH = heightPx
+    if (catWidthPx.isFinite() && catWidthPx > 0f) catW = catWidthPx
+    if (engineStarted && (screenW != oldW || screenH != oldH)) onScreenResized(oldW, oldH)
+  }
+
+  /**
+   * 尺寸變更（旋轉）後安全重對齊：座標依新舊比例縮放並 clamp 至可視範圍；
+   * 空中（跳躍）狀態改為安全回落；站立狀態貼齊目前跳台，跳台消失則回落。
+   * 跳台以 [0,1] 正規化座標儲存，故跳台像素位置於下一次計算時即採用新尺寸。
+   */
+  private fun onScreenResized(oldW: Float, oldH: Float) {
+    val rx = if (oldW > 0f) screenW / oldW else 1f
+    val ry = if (oldH > 0f) screenH / oldH else 1f
+    centerX = (centerX * rx).coerceIn(0f, screenW)
+    footY = (footY * ry).coerceIn(0f, screenH)
+    when (state) {
+      BehaviorState.DRAGGING -> {} // 拖曳中以手指為準，僅 clamp
+      BehaviorState.FALLING -> {
+        vy *= ry // 重力以螢幕高為基準，等比縮放速度避免速度失真
+        vx = 0f
+        if (footY >= (platforms.firstOrNull { it.enabled && it.kind == PerchKind.DOCK }?.yNorm ?: 1f) * screenH) startFalling()
+      }
+      BehaviorState.JUMP_PREP, BehaviorState.JUMP_AIR -> startFalling() // 目標座標已失效：垂直安全回落
+      else -> {
+        val cur = platformById(currentPlatformId)
+        if (cur == null) {
+          startFalling()
+        } else {
+          footY = cur.yNorm * screenH
+          val range = walkRange(cur)
+          centerX = if (range != null) {
+            centerX.coerceIn(range.first, range.second)
+          } else {
+            centerX.coerceIn(cur.x1Norm * screenW, cur.x2Norm * screenW)
+          }
+        }
+      }
+    }
+    output.onPosition(centerX, footY)
   }
 
   /** 更新格線（預設 4x6 Fail-Closed）。若目前站立的平台消失，下一幀改為 FALLING。 */
@@ -105,6 +145,7 @@ class DesktopBehaviorEngine(
   fun start(initialCenterX: Float, initialFootY: Float) {
     cache.clear()
     boolCache.clear()
+    engineStarted = true
     centerX = initialCenterX
     footY = initialFootY
     currentPlatformId = null
