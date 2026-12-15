@@ -42,8 +42,8 @@ object PerchGrid {
   const val WIDGET_ID = "widget_top"
   const val DOCK_ID = "dock"
   const val NARROW_TILE_MIN_WIDTH_RATIO = 1.35f
-  const val JUMP_PREP_MS = 130L
-  const val LAND_SQUASH_MS = 350L
+  const val JUMP_PREP_MS = 220L
+  const val LAND_SQUASH_MS = 420L
   private const val MARGIN_X = 0.05f
 
   private fun round4(n: Float): Float = Math.round(n * 10000f) / 10000f
