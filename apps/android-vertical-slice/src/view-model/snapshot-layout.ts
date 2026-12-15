@@ -67,13 +67,15 @@ export function buildCardSnapshotLayout(outputSize: number, slotResolution: numb
   if (!Number.isInteger(outputSize) || outputSize <= 0) throw new RangeError('outputSize 必須為正整數');
   if (!(slotResolution > 0)) throw new RangeError('slotResolution 必須為正數');
   const k = outputSize / ARTBOARD_SIZE;
+  const resRatio = ARTBOARD_SIZE / slotResolution;
   return {
     width: outputSize,
     height: outputSize,
     layers: REST_POSE_SLOTS.map((p) => {
-      // Rive 以圖片原生像素排版：Artboard 中之寬度 = slotResolution × scale
-      const half = (slotResolution * p.scale) / 2;
-      return { slot: p.slot, scale: k * p.scale, dx: k * (p.cx - half), dy: k * (p.cy - half) };
+      // 槽位圖在 Artboard 中之寬度恆為 ARTBOARD_SIZE × scale（Rive 以 1024 圖排版）；
+      // 取樣縮放須再乘 ARTBOARD_SIZE / slotResolution（D10；slotResolution=1024 時為 1）。
+      const half = (ARTBOARD_SIZE * p.scale) / 2;
+      return { slot: p.slot, scale: k * p.scale * resRatio, dx: k * (p.cx - half), dy: k * (p.cy - half) };
     }),
   };
 }

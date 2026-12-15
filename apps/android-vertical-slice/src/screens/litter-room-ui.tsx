@@ -8,7 +8,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { KittenView, LitterView, ParentView, R1LitterStatus } from '@shinuan/adoption-flow';
-import { getAppearanceCardUri } from '../compose/compose-service';
+import { cancelComposeGroup, getAppearanceCardUri, isComposeCancelled, newComposeGroupId } from '../compose/compose-service';
 import { CARDS_SHOWN } from '../perf/card-shown-tracker';
 import {
   LITTER_ROOM_BASE_ASPECT,
@@ -100,18 +100,27 @@ function ParentImage({ view, size, testID }: { view: ParentView | undefined; siz
     setUri(null);
     setFailed(false);
     if (!appearance) return undefined;
+    const group = newComposeGroupId('litter-room');
+    let settled = false;
     let p: Promise<string>;
     try {
-      p = getAppearanceCardUri(key, appearance);
+      p = getAppearanceCardUri(key, appearance, group);
     } catch (e) {
       p = Promise.reject(e);
     }
     p.then(
-      (u) => alive && setUri(u),
-      () => alive && setFailed(true),
+      (u) => {
+        settled = true;
+        if (alive) setUri(u);
+      },
+      (e: unknown) => {
+        settled = true;
+        if (alive && !isComposeCancelled(e)) setFailed(true);
+      },
     );
     return () => {
       alive = false;
+      if (!settled) cancelComposeGroup(group);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);

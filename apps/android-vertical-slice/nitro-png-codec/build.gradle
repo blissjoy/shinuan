@@ -61,11 +61,25 @@ android {
     sourceCompatibility JavaVersion.VERSION_17
     targetCompatibility JavaVersion.VERSION_17
   }
+
+  // SHINUAN-PERF-01 黃金像素比對：轉傳基準／母片目錄環境變數並放寬測試 JVM 記憶體
+  testOptions {
+    unitTests.all {
+      maxHeapSize = "3g"
+      ["SHINUAN_GOLDEN_DIR", "SHINUAN_ASSET_DIRS"].each { k ->
+        def v = System.getenv(k)
+        if (v != null) environment k, v
+      }
+      testLogging { showStandardStreams = true }
+    }
+  }
 }
 
 apply from: "../nitrogen/generated/android/ShinuanPngCodec+autolinking.gradle"
 
 dependencies {
   implementation "com.facebook.react:react-android"
+  // SHINUAN-PERF-01 D7：僅供 src/test 之純 JVM 合成核心單元測試
+  testImplementation 'junit:junit:4.13.2'
   implementation project(":react-native-nitro-modules")
 }

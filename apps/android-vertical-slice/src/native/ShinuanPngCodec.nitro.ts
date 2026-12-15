@@ -13,7 +13,54 @@ export interface DecodedRgba {
   seq: number;
 }
 
-/** 全部方法皆非同步（D2）；正式介面不得新增同步的 ArrayBuffer 方法。 */
+/** 鼻頭／肉球色（對應 Kotlin FeatureColor）。 */
+export interface ComposeFeatureColor {
+  id: string;
+  hex: string;
+  secondaryHex?: string;
+}
+
+/** 輕量外觀輸入（對應 CatAppearance／PetAppearance 與 §1.1 選配欄位；SHINUAN-PERF-01）。 */
+export interface ComposeAppearance {
+  head: string;
+  ears: string;
+  eyes: string;
+  body: string;
+  tail: string;
+  coatPattern: string;
+  pupilColor: string;
+  primaryHex: string;
+  secondaryHex?: string;
+  /** 與 TS `colorParams` 對齊之選填欄位（預設 0）；合成器不再次疊加（契約 §1.1，TS `compositor.ts` 同樣忽略）。 */
+  lightnessDelta?: number;
+  saturationDelta?: number;
+  coatLength?: string;
+  noseColor?: ComposeFeatureColor;
+  pawPadColor?: ComposeFeatureColor;
+}
+
+/** composeCard 結果；cacheKey 原樣回傳（原生視為不透明字串）。 */
+export interface ComposeCardResult {
+  cacheKey: string;
+  /** `file://` 絕對路徑（cacheDir/card-snapshots/，原子寫入） */
+  uri: string;
+  /** 合成警告碼訊息（`code:field`） */
+  warnings: string[];
+}
+
+/** composeStageSlots 結果。 */
+export interface ComposeStageResult {
+  cacheKey: string;
+  /** 17 個 `file://` 路徑（cacheDir/rive-slots/），順序同 SLOT_NAMES */
+  slotUris: string[];
+  warnings: string[];
+}
+
+/**
+ * 全部方法皆非同步（D2）；正式介面不得新增同步的 ArrayBuffer 方法。
+ * 合成類方法被取消時 Promise 以 `Error("ERR_COMPOSE_CANCELLED: ...")` 拒絕（ADR-005 §3.2 格式），
+ * JS 以訊息前綴辨識並靜默吞掉；其他錯誤碼 `ERR_COMPOSE_*`。
+ */
 export interface ShinuanPngCodec extends HybridObject<{ android: 'kotlin' }> {
   /** 以 APK 資源名讀原始 PNG 並解碼。 */
   decodeResource(resName: string): Promise<DecodedRgba>;
@@ -35,4 +82,19 @@ export interface ShinuanPngCodec extends HybridObject<{ android: 'kotlin' }> {
   removeFile(target: CodecFileTarget, fileName: string): Promise<void>;
   /** 實機比對工具專用：讀回 App 自己寫出的 PNG 原始位元組。 */
   readOwnFile(target: CodecFileTarget, fileName: string): Promise<ArrayBuffer>;
+
+  /**
+   * 注入母片來源（原生層保存；重呼叫會重建母片池與 TintPlan 單例）。
+   * layerFiles[i] 為母片檔名（含 `.png`），sources[i] 為其原生可讀來源：
+   * APK 資源名（release）、`http(s)://`（Metro debug）或 `file://` 路徑。兩陣列長度須相同。
+   */
+  configureComposeMasters(layerFiles: string[], sources: string[]): Promise<void>;
+  /** 背景合成 256×256 靜態卡片並原子寫入 card-snapshots/。 */
+  composeCard(groupId: string, cacheKey: string, appearance: ComposeAppearance): Promise<ComposeCardResult>;
+  /** 背景串流合成 1024×1024 的 17 槽並原子寫入 rive-slots/。 */
+  composeStageSlots(groupId: string, cacheKey: string, appearance: ComposeAppearance): Promise<ComposeStageResult>;
+  /** 取消 groupId：佇列中者立即以 ERR_COMPOSE_CANCELLED 拒絕，執行中者於母片層間中止。 */
+  cancelGroup(groupId: string): Promise<void>;
+  /** 預熱指定解析度（256 或 1024）之全部基準 TintPlan。 */
+  prewarmCompose(resolution: number): Promise<void>;
 }

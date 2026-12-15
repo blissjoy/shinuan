@@ -61,6 +61,11 @@ namespace margelo::nitro::shinuan::pngcodec {
     std::shared_ptr<Promise<void>> clearDir(CodecFileTarget target) override;
     std::shared_ptr<Promise<void>> removeFile(CodecFileTarget target, const std::string& fileName) override;
     std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> readOwnFile(CodecFileTarget target, const std::string& fileName) override;
+    std::shared_ptr<Promise<void>> configureComposeMasters(const std::vector<std::string>& layerFiles, const std::vector<std::string>& sources) override;
+    std::shared_ptr<Promise<ComposeCardResult>> composeCard(const std::string& groupId, const std::string& cacheKey, const ComposeAppearance& appearance) override;
+    std::shared_ptr<Promise<ComposeStageResult>> composeStageSlots(const std::string& groupId, const std::string& cacheKey, const ComposeAppearance& appearance) override;
+    std::shared_ptr<Promise<void>> cancelGroup(const std::string& groupId) override;
+    std::shared_ptr<Promise<void>> prewarmCompose(double resolution) override;
 
   private:
     jni::global_ref<JHybridShinuanPngCodecSpec::JavaPart> _javaPart;

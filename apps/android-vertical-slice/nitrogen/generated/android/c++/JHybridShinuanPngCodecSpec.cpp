@@ -9,8 +9,16 @@
 
 // Forward declaration of `DecodedRgba` to properly resolve imports.
 namespace margelo::nitro::shinuan::pngcodec { struct DecodedRgba; }
+// Forward declaration of `ComposeCardResult` to properly resolve imports.
+namespace margelo::nitro::shinuan::pngcodec { struct ComposeCardResult; }
+// Forward declaration of `ComposeStageResult` to properly resolve imports.
+namespace margelo::nitro::shinuan::pngcodec { struct ComposeStageResult; }
 // Forward declaration of `CodecFileTarget` to properly resolve imports.
 namespace margelo::nitro::shinuan::pngcodec { enum class CodecFileTarget; }
+// Forward declaration of `ComposeAppearance` to properly resolve imports.
+namespace margelo::nitro::shinuan::pngcodec { struct ComposeAppearance; }
+// Forward declaration of `ComposeFeatureColor` to properly resolve imports.
+namespace margelo::nitro::shinuan::pngcodec { struct ComposeFeatureColor; }
 
 #include "DecodedRgba.hpp"
 #include <NitroModules/Promise.hpp>
@@ -20,8 +28,18 @@ namespace margelo::nitro::shinuan::pngcodec { enum class CodecFileTarget; }
 #include <NitroModules/JArrayBuffer.hpp>
 #include <NitroModules/JUnit.hpp>
 #include <string>
+#include "ComposeCardResult.hpp"
+#include "JComposeCardResult.hpp"
+#include <vector>
+#include "ComposeStageResult.hpp"
+#include "JComposeStageResult.hpp"
 #include "CodecFileTarget.hpp"
 #include "JCodecFileTarget.hpp"
+#include "ComposeAppearance.hpp"
+#include "JComposeAppearance.hpp"
+#include <optional>
+#include "ComposeFeatureColor.hpp"
+#include "JComposeFeatureColor.hpp"
 
 namespace margelo::nitro::shinuan::pngcodec {
 
@@ -157,6 +175,101 @@ namespace margelo::nitro::shinuan::pngcodec {
       __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
         auto __result = jni::static_ref_cast<JArrayBuffer::javaobject>(__boxedResult);
         __promise->resolve(__result->cthis()->getArrayBuffer());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<void>> JHybridShinuanPngCodecSpec::configureComposeMasters(const std::vector<std::string>& layerFiles, const std::vector<std::string>& sources) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JArrayClass<jni::JString>> /* layerFiles */, jni::alias_ref<jni::JArrayClass<jni::JString>> /* sources */)>("configureComposeMasters");
+    auto __result = method(_javaPart, [&](auto&& __input) {
+      size_t __size = __input.size();
+      jni::local_ref<jni::JArrayClass<jni::JString>> __array = jni::JArrayClass<jni::JString>::newArray(__size);
+      for (size_t __i = 0; __i < __size; __i++) {
+        const auto& __element = __input[__i];
+        auto __elementJni = jni::make_jstring(__element);
+        __array->setElement(__i, *__elementJni);
+      }
+      return __array;
+    }(layerFiles), [&](auto&& __input) {
+      size_t __size = __input.size();
+      jni::local_ref<jni::JArrayClass<jni::JString>> __array = jni::JArrayClass<jni::JString>::newArray(__size);
+      for (size_t __i = 0; __i < __size; __i++) {
+        const auto& __element = __input[__i];
+        auto __elementJni = jni::make_jstring(__element);
+        __array->setElement(__i, *__elementJni);
+      }
+      return __array;
+    }(sources));
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<ComposeCardResult>> JHybridShinuanPngCodecSpec::composeCard(const std::string& groupId, const std::string& cacheKey, const ComposeAppearance& appearance) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* groupId */, jni::alias_ref<jni::JString> /* cacheKey */, jni::alias_ref<JComposeAppearance> /* appearance */)>("composeCard");
+    auto __result = method(_javaPart, jni::make_jstring(groupId), jni::make_jstring(cacheKey), JComposeAppearance::fromCpp(appearance));
+    return [&]() {
+      auto __promise = Promise<ComposeCardResult>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JComposeCardResult>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<ComposeStageResult>> JHybridShinuanPngCodecSpec::composeStageSlots(const std::string& groupId, const std::string& cacheKey, const ComposeAppearance& appearance) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* groupId */, jni::alias_ref<jni::JString> /* cacheKey */, jni::alias_ref<JComposeAppearance> /* appearance */)>("composeStageSlots");
+    auto __result = method(_javaPart, jni::make_jstring(groupId), jni::make_jstring(cacheKey), JComposeAppearance::fromCpp(appearance));
+    return [&]() {
+      auto __promise = Promise<ComposeStageResult>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JComposeStageResult>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<void>> JHybridShinuanPngCodecSpec::cancelGroup(const std::string& groupId) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* groupId */)>("cancelGroup");
+    auto __result = method(_javaPart, jni::make_jstring(groupId));
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<void>> JHybridShinuanPngCodecSpec::prewarmCompose(double resolution) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(double /* resolution */)>("prewarmCompose");
+    auto __result = method(_javaPart, resolution);
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
       });
       __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
         jni::JniException __jniError(__throwable);

@@ -7,7 +7,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ParentView } from '@shinuan/adoption-flow';
-import { getAppearanceCardUri } from '../compose/compose-service';
+import { cancelComposeGroup, getAppearanceCardUri, newComposeGroupId } from '../compose/compose-service';
 import {
   buildCatRoomView,
   changeCatRoomPage,
@@ -57,22 +57,27 @@ function CatImage(props: { view: ParentView; size: number; testID: string; round
     let alive = true;
     setUri(null);
     if (!appearance) return undefined;
+    const group = newComposeGroupId('cat-room');
+    let settled = false;
     let p: Promise<string>;
     try {
-      p = getAppearanceCardUri(key, appearance);
+      p = getAppearanceCardUri(key, appearance, group);
     } catch (e) {
       p = Promise.reject(e);
     }
     p.then(
       (u) => {
+        settled = true;
         if (alive) setUri(u);
       },
       () => {
+        settled = true;
         if (alive) setUri(null);
       },
     );
     return () => {
       alive = false;
+      if (!settled) cancelComposeGroup(group);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
@@ -222,7 +227,7 @@ export function CatRoomScreen(props: {
                   alignItems: 'center',
                   justifyContent: 'flex-end',
                   zIndex: Math.round(slot.anchor.yPct) + (slot.selected ? 200 : 0),
-                  opacity: slot.selected ? 1 : 0.78,
+                  opacity: 1,
                   transform: [{ scale: slot.selected ? 1.12 : 1 }],
                 }}
               >

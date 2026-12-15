@@ -1,0 +1,98 @@
+package com.shinuan.pngcodec.compositor
+
+import java.util.concurrent.CompletableFuture
+
+/** 卡片合成結果；[cacheKey] 為呼叫端提供之不透明字串，原樣回傳。 */
+class CardResult(val cacheKey: String, val image: RgbaImage, val warnings: List<CompositorWarning>)
+
+/** 舞台 17 槽位串流合成結果（槽位影像已透過回呼交出，不保留）。 */
+class StageResult(val cacheKey: String, val warnings: List<CompositorWarning>)
+
+/**
+ * 原生合成引擎（純 JVM，不綁 Android）：
+ * - 母片來源由外部注入 [MasterSource]（PNG 解碼函式／檔案清單）；
+ * - 256 與 1024 兩個母片池各自延遲建立，TintPlan 於池內為單例；
+ * - 卡片（256）與舞台（1024）皆逐槽位串流，不同時持有 17 張大圖；
+ * - 每個槽位與每張母片載入前檢查取消旗標；
+ * - 排程並發上限 2，依 groupId 取消。
+ */
+class NativeCompositorEngine(
+  private val source: MasterSource,
+  private val scheduler: CompositorScheduler = CompositorScheduler(),
+) : AutoCloseable {
+  companion object {
+    const val CARD_RESOLUTION = 256
+    const val STAGE_RESOLUTION = 1024
+    const val CARD_OUTPUT_SIZE = 256
+  }
+
+  private val pools = HashMap<Int, CatCompositorCore>()
+
+  @Synchronized
+  private fun core(resolution: Int): CatCompositorCore =
+    pools.getOrPut(resolution) { CatCompositorCore(CatAssetPool(resolution, source)) }
+
+  fun pool(resolution: Int): CatAssetPool = core(resolution).pool
+
+  /** 預熱指定解析度之全部基準 TintPlan（可於背景呼叫）。 */
+  fun prewarm(resolution: Int, token: CancelToken = CancelToken.NONE) = core(resolution).prewarm(token)
+
+  /** 同步合成卡片（256 槽位組裝成 outputSize 方圖）。 */
+  fun composeCard(
+    cacheKey: String,
+    appearance: CatAppearance,
+    outputSize: Int = CARD_OUTPUT_SIZE,
+    token: CancelToken = CancelToken.NONE,
+  ): CardResult {
+    val c = core(CARD_RESOLUTION)
+    val prepared = c.prepare(appearance)
+    val layout = CardLayout.build(outputSize, CARD_RESOLUTION)
+    val acc = SnapshotAccumulator(layout.width, layout.height)
+    for (layer in layout.layers) {
+      token.throwIfCancelled()
+      val img = c.composeSlot(prepared, layer.slot, token)
+      acc.blend(img, layer.scale, layer.dx, layer.dy)
+    }
+    token.throwIfCancelled()
+    return CardResult(cacheKey, acc.toRgba(), prepared.warnings)
+  }
+
+  /** 同步串流合成舞台 17 槽位（1024）；每個槽位完成即回呼，回呼後引擎不再持有該影像。 */
+  fun composeStageSlots(
+    cacheKey: String,
+    appearance: CatAppearance,
+    token: CancelToken = CancelToken.NONE,
+    onSlot: (slotName: String, image: RgbaImage) -> Unit,
+  ): StageResult {
+    val c = core(STAGE_RESOLUTION)
+    val prepared = c.prepare(appearance)
+    for (slot in CompositorConstants.SLOT_NAMES) {
+      token.throwIfCancelled()
+      onSlot(slot, c.composeSlot(prepared, slot, token))
+    }
+    return StageResult(cacheKey, prepared.warnings)
+  }
+
+  fun submitCard(
+    groupId: String,
+    cacheKey: String,
+    appearance: CatAppearance,
+    outputSize: Int = CARD_OUTPUT_SIZE,
+  ): CompletableFuture<CardResult> =
+    scheduler.submit(groupId) { token -> composeCard(cacheKey, appearance, outputSize, token) }
+
+  fun submitStageSlots(
+    groupId: String,
+    cacheKey: String,
+    appearance: CatAppearance,
+    onSlot: (slotName: String, image: RgbaImage) -> Unit,
+  ): CompletableFuture<StageResult> =
+    scheduler.submit(groupId) { token -> composeStageSlots(cacheKey, appearance, token, onSlot) }
+
+  /** 取消 groupId：佇列中者以 ERR_COMPOSE_CANCELLED 拒絕，執行中者於層間檢查點中止。 */
+  fun cancelGroup(groupId: String): Pair<Int, Int> = scheduler.cancelGroup(groupId)
+
+  override fun close() {
+    scheduler.close()
+  }
+}

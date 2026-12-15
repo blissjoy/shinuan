@@ -7,7 +7,7 @@
 import React, { useEffect, useState } from 'react';
 import { Image, ImageBackground, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { ParentPairView, ParentView, PairingPreviewView, R1LitterStatus } from '@shinuan/adoption-flow';
-import { getAppearanceCardUri } from '../compose/compose-service';
+import { cancelComposeGroup, getAppearanceCardUri, isComposeCancelled, newComposeGroupId } from '../compose/compose-service';
 import { birthDisabled, canConfirmParent, freeQuotaBadgeText } from '../hub/hub-logic';
 import { CatRoomScreen } from './cat-room-ui';
 import { buildPreviewSlots, buildProbabilityBar, parentSummaryTagLabels } from '../view-model/hub';
@@ -72,24 +72,29 @@ function AppearanceImage(props: {
     let alive = true;
     setState('pending');
     setUri(null);
+    const group = newComposeGroupId('hub');
+    let settled = false;
     let p: Promise<string>;
     try {
-      p = getAppearanceCardUri(key, appearance);
+      p = getAppearanceCardUri(key, appearance, group);
     } catch (e) {
       p = Promise.reject(e);
     }
     p.then(
       (u) => {
+        settled = true;
         if (!alive) return;
         setUri(u);
         setState('ready');
       },
-      () => {
-        if (alive) setState('failed');
+      (e: unknown) => {
+        settled = true;
+        if (alive && !isComposeCancelled(e)) setState('failed');
       },
     );
     return () => {
       alive = false;
+      if (!settled) cancelComposeGroup(group);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);

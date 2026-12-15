@@ -88,7 +88,7 @@ describe('同胎選取與畫面模型', () => {
       expect(v.slots.filter((x) => x.selected).map((x) => x.kittenId)).toEqual([`seed#kitten-${n - 1}`]);
       expect(v.avatarRow.filter((x) => x?.selected).map((x) => x!.kittenId)).toEqual([`seed#kitten-${n - 1}`]);
       expect(v.infoCard?.kittenId).toBe(`seed#kitten-${n - 1}`);
-      expect(v.slots.filter((x) => !x.selected).every((x) => x.opacity === 0.78)).toBe(true);
+      expect(v.slots.filter((x) => !x.selected).every((x) => x.opacity === 1)).toBe(true);
       expect(selectLitterKitten(s, ks, 'unknown')).toBe(s);
     }
   });
