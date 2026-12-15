@@ -1,0 +1,169 @@
+import { describe, expect, it } from 'vitest';
+import {
+  createOverlayController,
+  type OverlayDeps,
+  type OverlayNative,
+  type OverlayStateEvent,
+} from '../src/overlay/overlay-bridge';
+
+const KITTEN = { kittenId: 'k-1', kittenName: '小花' };
+
+function setup(opts: { canDraw?: boolean; notif?: boolean | 'throw'; status?: { running: boolean; kittenId: string | null } } = {}) {
+  const calls: string[] = [];
+  let canDraw = opts.canDraw ?? true;
+  let status = opts.status ?? { running: false, kittenId: null };
+  let listener: ((e: OverlayStateEvent) => void) | null = null;
+  let startError: unknown = null;
+  const native: OverlayNative = {
+    canDrawOverlays: async () => canDraw,
+    openOverlayPermissionSettings: async () => void calls.push('openSettings'),
+    moveAppToBackground: async () => void calls.push('background'),
+    prepareOverlayAssets: async (riv, json) => {
+      calls.push(`prepare:${riv}:${Object.keys(JSON.parse(json) as object).length}`);
+      return '/files/overlay-active';
+    },
+    startOverlay: async (json) => {
+      calls.push(`start:${(JSON.parse(json) as { kittenId: string }).kittenId}`);
+      if (startError) throw startError;
+      status = { running: true, kittenId: KITTEN.kittenId };
+    },
+    stopOverlay: async () => {
+      calls.push('stop');
+      status = { running: false, kittenId: null };
+    },
+    getOverlayStatus: async () => status,
+  };
+  const deps: OverlayDeps = {
+    native,
+    prepareAssets: async () => {
+      calls.push('assets');
+      return { rivSource: 'RIV', slotFileUris: { a: 'file:///a.png', b: 'file:///b.png' } };
+    },
+    requestNotificationPermission: async () => {
+      calls.push('notif');
+      if (opts.notif === 'throw') throw new Error('boom');
+      return opts.notif ?? true;
+    },
+    subscribe: (l) => {
+      listener = l;
+      return () => {
+        listener = null;
+      };
+    },
+  };
+  const ctrl = createOverlayController(deps);
+  return {
+    ctrl,
+    calls,
+    setCanDraw: (v: boolean) => void (canDraw = v),
+    setStatus: (s: { running: boolean; kittenId: string | null }) => void (status = s),
+    setStartError: (e: unknown) => void (startError = e),
+    emit: (e: OverlayStateEvent) => listener?.(e),
+  };
+}
+
+describe('overlay-bridge 狀態機（#248）', () => {
+  it('權限未開：降級為提示，不請求通知、不啟動；從設定返回 refresh 後清除提示', async () => {
+    const t = setup({ canDraw: false });
+    const r = await t.ctrl.start(KITTEN);
+    expect(r).toEqual({ ok: false, reason: 'permission' });
+    expect(t.ctrl.getState().permissionRequired).toBe(true);
+    expect(t.ctrl.getState().phase).toBe('idle');
+    expect(t.calls).toEqual([]);
+    await t.ctrl.openPermissionSettings();
+    expect(t.calls).toContain('openSettings');
+    t.setCanDraw(true);
+    await t.ctrl.refresh();
+    expect(t.ctrl.getState().permissionRequired).toBe(false);
+  });
+
+  it('原生 startOverlay 回 E_OVERLAY_PERMISSION：同樣降級為權限提示', async () => {
+    const t = setup();
+    t.setStartError(Object.assign(new Error('no perm'), { code: 'E_OVERLAY_PERMISSION' }));
+    const r = await t.ctrl.start(KITTEN);
+    expect(r).toEqual({ ok: false, reason: 'permission' });
+    expect(t.ctrl.getState()).toMatchObject({ phase: 'idle', permissionRequired: true });
+  });
+
+  it('啟動成功：順序為通知權限 → 資產 → prepare → start；D4 留在 App，不自動 moveAppToBackground', async () => {
+    const t = setup();
+    expect(await t.ctrl.start(KITTEN)).toEqual({ ok: true });
+    expect(t.calls).toEqual(['notif', 'assets', 'prepare:RIV:2', 'start:k-1']);
+    expect(t.ctrl.getState()).toMatchObject({ phase: 'running', kittenId: 'k-1', notificationDenied: false });
+    expect(t.calls).not.toContain('background');
+    await t.ctrl.goToDesktop();
+    expect(t.calls).toContain('background');
+  });
+
+  it('D7：POST_NOTIFICATIONS 被拒（或請求拋錯）仍可放養，並標記 notificationDenied', async () => {
+    for (const notif of [false, 'throw'] as const) {
+      const t = setup({ notif });
+      expect(await t.ctrl.start(KITTEN)).toEqual({ ok: true });
+      expect(t.ctrl.getState()).toMatchObject({ phase: 'running', notificationDenied: true });
+    }
+  });
+
+  it('D2：放養中不可再啟動（互斥）；叫回家後回 idle，且非放養時不可「去桌面」', async () => {
+    const t = setup();
+    await t.ctrl.goToDesktop();
+    expect(t.calls).toEqual([]);
+    await t.ctrl.start(KITTEN);
+    const again = await t.ctrl.start(KITTEN);
+    expect(again).toEqual({ ok: false, reason: 'busy' });
+    expect(t.calls.filter((c) => c.startsWith('start:'))).toHaveLength(1);
+    await t.ctrl.stop();
+    expect(t.ctrl.getState()).toMatchObject({ phase: 'idle', kittenId: null });
+    expect(t.calls.filter((c) => c === 'stop')).toHaveLength(1);
+  });
+
+  it('啟動失敗：回到 idle 並顯示錯誤，不殘留 running', async () => {
+    const t = setup();
+    t.setStartError(new Error('E_OVERLAY_ASSETS'));
+    const r = await t.ctrl.start(KITTEN);
+    expect(r.ok).toBe(false);
+    expect(t.ctrl.getState().phase).toBe('idle');
+    expect(t.ctrl.getState().error).toContain('放養失敗');
+  });
+
+  it('D7：冷啟動／回前景以原生狀態為單一真相（原生仍在放養 → running）', async () => {
+    const t = setup({ status: { running: true, kittenId: 'k-1' } });
+    await t.ctrl.refresh();
+    expect(t.ctrl.getState()).toMatchObject({ phase: 'running', kittenId: 'k-1' });
+    t.setStatus({ running: false, kittenId: null });
+    await t.ctrl.refresh();
+    expect(t.ctrl.getState().phase).toBe('idle');
+  });
+
+  it('通知列「叫牠回家」：原生事件回推後即時同步為 idle', async () => {
+    const t = setup();
+    await t.ctrl.start(KITTEN);
+    t.emit({ running: false, kittenId: null, reason: 'notification-stop' });
+    expect(t.ctrl.getState()).toMatchObject({ phase: 'idle', kittenId: null });
+    t.emit({ running: true, kittenId: 'k-1', reason: 'started' });
+    expect(t.ctrl.getState().phase).toBe('running');
+  });
+
+  it('重設／清除紀錄：放養中先 stopOverlay；未放養則不動作', async () => {
+    const t = setup();
+    expect(await t.ctrl.stopIfRunning()).toBe(false);
+    expect(t.calls).not.toContain('stop');
+    await t.ctrl.start(KITTEN);
+    expect(await t.ctrl.stopIfRunning()).toBe(true);
+    expect(t.calls).toContain('stop');
+    expect(t.ctrl.getState().phase).toBe('idle');
+  });
+
+  it('重設時 JS 狀態尚未同步但原生仍在放養：以原生實況補停', async () => {
+    const t = setup({ status: { running: true, kittenId: 'k-1' } });
+    expect(t.ctrl.getState().phase).toBe('idle');
+    expect(await t.ctrl.stopIfRunning()).toBe(true);
+    expect(t.calls).toContain('stop');
+  });
+
+  it('dispose 後不再處理原生事件', async () => {
+    const t = setup();
+    t.ctrl.dispose();
+    t.emit({ running: true, kittenId: 'x', reason: 'late' });
+    expect(t.ctrl.getState().phase).toBe('idle');
+  });
+});

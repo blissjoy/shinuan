@@ -1,0 +1,296 @@
+package com.shinuan.vslice.overlay
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.SurfaceTexture
+import android.util.Log
+import android.view.Choreographer
+import android.view.TextureView
+import android.view.View
+import android.widget.FrameLayout
+import app.rive.Artboard
+import app.rive.Fit
+import app.rive.ImageAsset
+import app.rive.RenderBackend
+import app.rive.RiveFile
+import app.rive.RiveFileSource
+import app.rive.RiveFramePacer
+import app.rive.RiveFrameRate
+import app.rive.RiveImplementationApi
+import app.rive.ViewModelInstance
+import app.rive.ViewModelSource
+import app.rive.core.ArtboardHandle
+import app.rive.core.CommandQueue
+import app.rive.core.RiveSurface
+import app.rive.core.StateMachineHandle
+import app.rive.core.SurfaceTextureSurface
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.nanoseconds
+
+/**
+ * 懸浮窗內的透明 Rive 畫面（#248 Stage 1，AC-6）。
+ *
+ * 作法對照 `@rive-app/react-native` 0.5.18 新 Runtime 的 `RiveReactNativeView.kt`＋`AssetLoader.kt`：
+ * 透明 TextureView（isOpaque=false）＋ CommandQueue ＋ RiveFile ＋ Artboard／StateMachine ＋
+ * ViewModelInstance（CatMainVM）＋ 17 槽以 uniqueName 註冊 ImageAsset。
+ *
+ * 與 RN 版的差異：
+ * - 使用本檔專屬 CommandQueue（不共用 RN 的 sharedWorker），因此資產註冊名稱不會與 App 內舞台互相覆蓋。
+ * - 沒有 ThemedReactContext／LifecycleOwner 依賴：全程只用 Service Context、Choreographer 與 TextureView。
+ * - 所有 Rive 呼叫都在主執行緒進行（與 RN 版相同）；View 不轉送觸控給 Rive（觸控由 OverlayTouchController 處理）。
+ */
+@OptIn(RiveImplementationApi::class)
+@SuppressLint("ViewConstructor")
+class OverlayRiveView(context: Context) : FrameLayout(context) {
+  companion object {
+    private const val TAG = "OverlayRiveView"
+    const val STATE_MACHINE_NAME = "CatMainSM"
+    const val SLOT_COUNT = 17
+
+    // 專屬 worker：整個 process 共用一個，不主動關閉（與 RN sharedWorker 生命週期相同）。
+    @Volatile private var worker: CommandQueue? = null
+
+    @Synchronized
+    private fun getWorker(): CommandQueue =
+      worker ?: CommandQueue(RenderBackend.OpenGL).also { worker = it }
+  }
+
+  private var riveWorker: CommandQueue? = null
+  private var riveFile: RiveFile? = null
+  private var artboard: Artboard? = null
+  private var artboardHandle: ArtboardHandle? = null
+  private var stateMachineHandle: StateMachineHandle? = null
+  private var riveSurface: RiveSurface? = null
+  private var boundInstance: ViewModelInstance? = null
+  private val registeredAssets = mutableListOf<Pair<String, ImageAsset>>()
+
+  private var surfaceTexture: SurfaceTexture? = null
+  private var surfaceWidth = 0
+  private var surfaceHeight = 0
+
+  private var framePacer = RiveFramePacer(RiveFrameRate.Unbounded)
+  private var frameScheduled = false
+  private var lastFrameTimeNs = 0L
+  private var needsRedraw = true
+  private var renderPaused = false
+  private var disposed = false
+
+  private val textureView = TextureView(context).apply {
+    isOpaque = false // 透明背景，貓咪以外的區域透出桌面
+    surfaceTextureListener = object : TextureView.SurfaceTextureListener {
+      override fun onSurfaceTextureAvailable(st: SurfaceTexture, w: Int, h: Int) {
+        this@OverlayRiveView.surfaceTexture = st
+        surfaceWidth = w
+        surfaceHeight = h
+        ensureSurface()
+        needsRedraw = true
+        postFrame()
+      }
+
+      override fun onSurfaceTextureDestroyed(st: SurfaceTexture): Boolean {
+        runCatching { riveSurface?.close() }
+        riveSurface = null
+        this@OverlayRiveView.surfaceTexture = null
+        return false
+      }
+
+      override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, w: Int, h: Int) {
+        surfaceWidth = w
+        surfaceHeight = h
+        riveSurface?.let { s -> runCatching { s.resize(w, h) } }
+        needsRedraw = true
+        postFrame()
+      }
+
+      override fun onSurfaceTextureUpdated(st: SurfaceTexture) {}
+    }
+  }
+
+  init {
+    addView(textureView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+  }
+
+  private fun ensureSurface() {
+    val w = riveWorker ?: return
+    val st = surfaceTexture ?: return
+    if (riveSurface == null && surfaceWidth > 0 && surfaceHeight > 0) {
+      riveSurface = w.createRiveSurface(SurfaceTextureSurface(st, surfaceWidth, surfaceHeight))
+    }
+  }
+
+  /**
+   * 載入 .riv、註冊 17 槽圖片（key＝uniqueName，例 `slot_head-1`）並綁定 CatMainVM。
+   * 必須在主執行緒呼叫（suspend 只在 RiveFile.fromSource 內切換）。任何失敗皆丟出例外，由 Service 中止放養。
+   */
+  suspend fun load(rivBytes: ByteArray, slotImages: Map<String, ByteArray>) {
+    val w = getWorker()
+    riveWorker = w
+    var registered = 0
+    for ((uniqueName, bytes) in slotImages) {
+      w.unregisterImage(uniqueName)
+      when (val r = ImageAsset.fromBytes(w, bytes)) {
+        is app.rive.Result.Success -> {
+          r.value.register(uniqueName)
+          registeredAssets.add(uniqueName to r.value)
+          registered++
+        }
+        else -> Log.e(TAG, "槽位圖片解碼失敗：$uniqueName")
+      }
+    }
+    Log.i(TAG, "已註冊槽位 $registered / ${slotImages.size}（預期 $SLOT_COUNT）")
+    if (registered != SLOT_COUNT) throw IllegalStateException("槽位註冊數不符：$registered / $SLOT_COUNT")
+
+    val file = when (val r = RiveFile.fromSource(RiveFileSource.Bytes(rivBytes), w)) {
+      is app.rive.Result.Success -> r.value
+      is app.rive.Result.Error -> throw IllegalStateException("載入 .riv 失敗：${r.throwable.message}", r.throwable)
+      else -> throw IllegalStateException("載入 .riv 失敗：未知結果")
+    }
+    riveFile = file
+    if (disposed) {
+      runCatching { file.close() }
+      return
+    }
+
+    val art = Artboard.fromFile(file)
+    artboard = art
+    artboardHandle = art.artboardHandle
+    stateMachineHandle =
+      runCatching { w.createStateMachineByName(art.artboardHandle, STATE_MACHINE_NAME) }
+        .getOrElse { w.createDefaultStateMachine(art.artboardHandle) }
+
+    // CatMainVM：artboard 預設 ViewModel 的預設 instance（與 RN BindData.Auto 相同路徑）
+    val vmi = ViewModelInstance.fromFile(file, ViewModelSource.DefaultForArtboard(art).defaultInstance())
+    boundInstance = vmi
+    w.bindViewModelInstance(stateMachineHandle!!, vmi.instanceHandle)
+
+    ensureSurface()
+    needsRedraw = true
+    postFrame()
+  }
+
+  /** 對 CatMainVM 寫入 Number 屬性（僅畫面，不寫存檔）。 */
+  fun setNumber(name: String, value: Float) {
+    val vmi = boundInstance ?: return
+    runCatching { vmi.setNumber(name, value) }.onFailure { Log.w(TAG, "setNumber($name) 失敗：${it.message}") }
+    needsRedraw = true
+    postFrame()
+  }
+
+  fun setFrameRateCap(fps: Float?) {
+    framePacer = RiveFramePacer(if (fps != null && fps > 0f) RiveFrameRate.Capped(fps) else RiveFrameRate.Unbounded)
+    if (frameScheduled) {
+      Choreographer.getInstance().removeFrameCallback(renderCallback)
+      frameScheduled = false
+    }
+    resetTimebase()
+    postFrame()
+  }
+
+  fun pauseRendering() {
+    renderPaused = true
+    cancelFrame()
+  }
+
+  fun resumeRendering() {
+    renderPaused = false
+    needsRedraw = true
+    postFrame()
+  }
+
+  private val renderCallback = object : Choreographer.FrameCallback {
+    override fun doFrame(frameTimeNanos: Long) {
+      frameScheduled = false
+      if (disposed || renderPaused || !isAttachedToWindow) {
+        resetTimebase()
+        return
+      }
+      if (!framePacer.tryScheduleFrame(frameTimeNanos)) {
+        postFrame()
+        return
+      }
+      val w = riveWorker
+      val art = artboardHandle
+      val sm = stateMachineHandle
+      val rs = riveSurface
+      if (w != null && art != null && sm != null && rs != null) {
+        val delta: Duration =
+          if (lastFrameTimeNs == 0L) Duration.ZERO else (frameTimeNanos - lastFrameTimeNs).nanoseconds
+        lastFrameTimeNs = frameTimeNanos
+        try {
+          w.advanceStateMachine(sm, delta)
+          w.draw(art, sm, rs, Fit.Contain())
+          needsRedraw = false
+        } catch (e: Exception) {
+          Log.e(TAG, "Render loop error", e)
+        }
+      }
+      postFrame() // 貓咪持續播放待機動畫，故每幀持續排程
+    }
+  }
+
+  private fun postFrame() {
+    if (disposed || renderPaused || frameScheduled || !isAttachedToWindow) return
+    frameScheduled = true
+    val delayMs = framePacer.delayBeforeNextFrame(System.nanoTime()).inWholeMilliseconds
+    Choreographer.getInstance().postFrameCallbackDelayed(renderCallback, delayMs)
+  }
+
+  private fun resetTimebase() {
+    lastFrameTimeNs = 0L
+    framePacer.reset()
+  }
+
+  private fun cancelFrame() {
+    if (frameScheduled) {
+      Choreographer.getInstance().removeFrameCallback(renderCallback)
+      frameScheduled = false
+    }
+    resetTimebase()
+  }
+
+  override fun onAttachedToWindow() {
+    super.onAttachedToWindow()
+    needsRedraw = true
+    postFrame()
+  }
+
+  override fun onDetachedFromWindow() {
+    cancelFrame()
+    super.onDetachedFromWindow()
+  }
+
+  override fun onVisibilityAggregated(isVisible: Boolean) {
+    super.onVisibilityAggregated(isVisible)
+    if (isVisible) {
+      needsRedraw = true
+      postFrame()
+    } else {
+      cancelFrame()
+    }
+  }
+
+  /** 釋放順序：停幀 → VMI → StateMachine → Artboard → Surface → RiveFile → 註冊圖片。可重複呼叫。 */
+  fun release() {
+    if (disposed) return
+    disposed = true
+    cancelFrame()
+    val w = riveWorker
+    runCatching { boundInstance?.close() }
+    boundInstance = null
+    stateMachineHandle?.let { sm -> if (w != null) runCatching { w.deleteStateMachine(sm) } }
+    stateMachineHandle = null
+    runCatching { artboard?.close() }
+    artboard = null
+    artboardHandle = null
+    runCatching { riveSurface?.close() }
+    riveSurface = null
+    runCatching { riveFile?.close() }
+    riveFile = null
+    for ((name, asset) in registeredAssets) {
+      runCatching { asset.unregister(name) }
+      runCatching { asset.close() }
+    }
+    registeredAssets.clear()
+    Log.i(TAG, "release 完成")
+  }
+}

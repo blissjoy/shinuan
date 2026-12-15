@@ -4,6 +4,7 @@ import { ActivityIndicator, Image, Pressable, StyleSheet, Text, TextInput, View 
 import type { KittenView, LitterView, ParentPairView, PairingPreviewView } from '@shinuan/adoption-flow';
 import { CatStage, type CatStageController, type StageRect, type StageSnapshot } from '../rive-stage/CatStage';
 import type { HomeState } from '../home/home-actions';
+import type { OverlayState } from '../overlay/overlay-bridge';
 import { buildKittenCard } from '../view-model/kitten-card';
 import { PET_NAME_MAX_LENGTH_HINT } from '../view-model/naming';
 import { buildParentList, isOfferedPair, parentName, type ParentCardModel } from '../view-model/parents';
@@ -263,8 +264,34 @@ export function HomeScreen(props: {
   onEat: () => void;
   onSleepToggle: () => void;
   onWater: () => void;
+  /** #248：放養到桌面；未提供（非 Android／模組缺）時不顯示入口。 */
+  overlay?: HomeOverlayProps;
 }): React.JSX.Element {
-  const { home } = props;
+  const { home, overlay } = props;
+  const away = overlay !== undefined && (overlay.state.phase === 'running' || overlay.state.phase === 'stopping');
+  if (away && overlay) {
+    // D2：放養中暫停室內舞台，同一隻貓不同時出現在室內與桌面。
+    return (
+      <View>
+        <Text style={ui.heading} testID="home-name">
+          {props.name} 的家
+        </Text>
+        <View style={s.awayBox}>
+          <Text style={ui.heading} testID="overlay-away-text">
+            {props.name} 正在手機桌面玩耍中
+          </Text>
+          {overlay.state.notificationDenied ? (
+            <Text style={ui.secondary} testID="overlay-notification-denied">
+              通知未授權，請回 App 點「叫牠回家」
+            </Text>
+          ) : null}
+        </View>
+        <Button label="叫牠回家" testID="btn-overlay-stop" onPress={overlay.onStop} disabled={overlay.state.phase === 'stopping'} style={s.bigBtn} />
+        <Button label="去桌面看牠" testID="btn-overlay-desktop" variant="secondary" onPress={overlay.onGoDesktop} style={s.actionBtn} />
+        {overlay.state.error ? <ErrorBox message={overlay.state.error} testID="overlay-error" /> : null}
+      </View>
+    );
+  }
   return (
     <View>
       <Text style={ui.heading} testID="home-name">
@@ -279,9 +306,28 @@ export function HomeScreen(props: {
         <Button label="餵食" testID="btn-eat" onPress={props.onEat} style={s.actionBtn} />
         <Button label={home.isSleeping ? '醒來' : '睡覺'} testID="btn-sleep" onPress={props.onSleepToggle} style={s.actionBtn} />
         <Button label="喝水" testID="btn-water" onPress={props.onWater} style={s.actionBtn} />
+        {overlay ? (
+          <Button label="放養到桌面" testID="btn-overlay-start" onPress={overlay.onStart} disabled={overlay.state.phase !== 'idle'} style={s.actionBtn} />
+        ) : null}
       </View>
+      {overlay?.state.permissionRequired ? (
+        <View testID="overlay-permission-hint">
+          <Text style={ui.secondary}>放養需要開啟「顯示在其他應用程式上層」權限，開啟後回到 App 即可再試一次。</Text>
+          <Button label="前往系統設定" testID="btn-overlay-settings" variant="secondary" onPress={overlay.onOpenSettings} style={s.actionBtn} />
+        </View>
+      ) : null}
+      {overlay?.state.error ? <ErrorBox message={overlay.state.error} testID="overlay-error" /> : null}
     </View>
   );
+}
+
+/** HomeScreen 放養區塊所需（純展示，狀態由 App 的 overlay controller 提供）。 */
+export interface HomeOverlayProps {
+  state: OverlayState;
+  onStart: () => void;
+  onStop: () => void;
+  onGoDesktop: () => void;
+  onOpenSettings: () => void;
 }
 
 const s = StyleSheet.create({
@@ -295,4 +341,6 @@ const s = StyleSheet.create({
   input: { borderWidth: 1, borderColor: COLORS.textSecondary, borderRadius: 10, padding: 10, marginVertical: 8, fontSize: 18, color: COLORS.text, backgroundColor: COLORS.paper },
   feedback: { fontSize: 16, color: COLORS.text, minHeight: 28, marginVertical: 6, textAlign: 'center' },
   actionBtn: { marginRight: 8, marginTop: 6 },
+  bigBtn: { marginTop: 12, paddingVertical: 18 },
+  awayBox: { height: 220, backgroundColor: COLORS.card, borderRadius: 14, alignItems: 'center', justifyContent: 'center', padding: 16 },
 });
