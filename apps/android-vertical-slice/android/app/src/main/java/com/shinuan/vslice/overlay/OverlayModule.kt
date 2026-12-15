@@ -1,0 +1,315 @@
+package com.shinuan.vslice.overlay
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import android.util.Base64
+import android.util.Log
+import androidx.core.content.ContextCompat
+import com.facebook.react.bridge.Arguments
+import com.facebook.react.bridge.Promise
+import com.facebook.react.bridge.ReactApplicationContext
+import com.facebook.react.bridge.ReactContextBaseJavaModule
+import com.facebook.react.bridge.ReactMethod
+import com.facebook.react.modules.core.DeviceEventManagerModule
+import org.json.JSONObject
+import java.io.File
+import java.lang.ref.WeakReference
+
+/**
+ * 桌面懸浮窗 JS 橋（#248 Stage 1）。模組名稱 `ShinuanOverlay`；事件 `ShinuanOverlayStateChanged`。
+ *
+ * 錯誤碼：E_OVERLAY_PERMISSION（未授權 SYSTEM_ALERT_WINDOW）、E_OVERLAY_ASSETS（資產準備失敗）、
+ * E_OVERLAY_RUNNING（放養中不可重新準備資產）、E_OVERLAY（其他）。
+ */
+class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBaseJavaModule(ctx) {
+  override fun getName(): String = NAME
+
+  override fun initialize() {
+    super.initialize()
+    reactContextRef = WeakReference(ctx)
+  }
+
+  private var standaloneCalibration: GridCalibrationOverlay? = null
+
+  override fun invalidate() {
+    standaloneCalibration?.dismiss()
+    standaloneCalibration = null
+    if (reactContextRef?.get() === ctx) reactContextRef = null
+    super.invalidate()
+  }
+
+  @ReactMethod
+  fun canDrawOverlays(promise: Promise) {
+    try {
+      promise.resolve(Settings.canDrawOverlays(ctx))
+    } catch (e: Exception) {
+      promise.reject("E_OVERLAY", "canDrawOverlays 失敗：${e.message}", e)
+    }
+  }
+
+  @ReactMethod
+  fun openOverlayPermissionSettings(promise: Promise) {
+    try {
+      val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + ctx.packageName))
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      ctx.startActivity(intent)
+      promise.resolve(null)
+    } catch (e: Exception) {
+      promise.reject("E_OVERLAY", "開啟權限設定失敗：${e.message}", e)
+    }
+  }
+
+  /** D4：把 App 移到背景（回桌面），不結束 Activity。 */
+  @ReactMethod
+  fun moveAppToBackground(promise: Promise) {
+    try {
+      val activity = ctx.currentActivity
+      if (activity == null) {
+        promise.reject("E_OVERLAY", "目前沒有 Activity")
+        return
+      }
+      activity.runOnUiThread { activity.moveTaskToBack(true) }
+      promise.resolve(null)
+    } catch (e: Exception) {
+      promise.reject("E_OVERLAY", "moveAppToBackground 失敗：${e.message}", e)
+    }
+  }
+
+  /**
+   * 原子複製 .riv 與 17 槽 PNG 至 `filesDir/overlay-active/`（`cat.riv`＋`<uniqueName>.png`）。
+   *
+   * @param rivSource 三種形式擇一：`file://<絕對路徑>`／絕對路徑（須位於 App filesDir 或 cacheDir 內）、
+   *   `res:<res/raw 或 drawable 資源名>`、其餘視為 base64 位元組。
+   * @param slotFileUrisJson JSON 物件 `{ "<uniqueName>": "file://<絕對路徑>" ×17 }`，
+   *   uniqueName 例 `slot_head-1`（僅允許 `[A-Za-z0-9_-]`），路徑須位於 App filesDir 或 cacheDir 內。
+   * @return overlay-active 目錄絕對路徑。
+   */
+  @ReactMethod
+  fun prepareOverlayAssets(rivSource: String, slotFileUrisJson: String, promise: Promise) {
+    Thread {
+      try {
+        if (CatOverlayService.running) {
+          promise.reject("E_OVERLAY_RUNNING", "懸浮窗執行中，不可重新準備資產")
+          return@Thread
+        }
+        val slots = JSONObject(slotFileUrisJson)
+        if (slots.length() != OverlayRiveView.SLOT_COUNT) {
+          promise.reject("E_OVERLAY_ASSETS", "槽位數量必須為 ${OverlayRiveView.SLOT_COUNT}，實際 ${slots.length()}")
+          return@Thread
+        }
+        val active = CatOverlayService.assetDir(ctx)
+        val tmp = File(ctx.filesDir, "${CatOverlayService.ASSET_DIR_NAME}.tmp")
+        tmp.deleteRecursively()
+        if (!tmp.mkdirs()) {
+          promise.reject("E_OVERLAY_ASSETS", "無法建立暫存目錄")
+          return@Thread
+        }
+        try {
+          File(tmp, CatOverlayService.RIV_FILE_NAME).writeBytes(readRiv(rivSource))
+          val keys = slots.keys()
+          while (keys.hasNext()) {
+            val uniqueName = keys.next()
+            if (!SAFE_UNIQUE_NAME.matches(uniqueName)) throw IllegalArgumentException("不合法的槽位名：$uniqueName")
+            val src = resolveInAppDir(slots.getString(uniqueName))
+            src.inputStream().use { i -> File(tmp, "$uniqueName.png").outputStream().use { o -> i.copyTo(o) } }
+          }
+          // 原子切換：先清舊目錄再 rename 暫存目錄
+          active.deleteRecursively()
+          if (!tmp.renameTo(active)) throw IllegalStateException("overlay-active 切換失敗")
+        } catch (e: Exception) {
+          tmp.deleteRecursively()
+          throw e
+        }
+        Log.i(TAG, "overlay-active 已準備：槽位 ${slots.length()}")
+        promise.resolve(active.absolutePath)
+      } catch (e: Exception) {
+        promise.reject("E_OVERLAY_ASSETS", "prepareOverlayAssets 失敗：${e.message}", e)
+      }
+    }.start()
+  }
+
+  /**
+   * @param configJson `{ "kittenId": string, "kittenName": string, "sizeDp"?: number(預設136，64..240), "initialCoreAnimIndex"?: number(預設0), "presetId"?: "4x5"|"4x6"|"5x6"(預設沿用目前，初始 4x6) }`
+   * 須先呼叫 prepareOverlayAssets。未授權 SYSTEM_ALERT_WINDOW 時 reject E_OVERLAY_PERMISSION。
+   */
+  @ReactMethod
+  fun startOverlay(configJson: String, promise: Promise) {
+    try {
+      if (!Settings.canDrawOverlays(ctx)) {
+        promise.reject("E_OVERLAY_PERMISSION", "尚未授權「顯示在其他應用程式上層」")
+        return
+      }
+      val cfg = JSONObject(configJson)
+      if (cfg.optString("kittenId").isEmpty()) {
+        promise.reject("E_OVERLAY", "config 缺少 kittenId")
+        return
+      }
+      if (!File(CatOverlayService.assetDir(ctx), CatOverlayService.RIV_FILE_NAME).isFile) {
+        promise.reject("E_OVERLAY_ASSETS", "尚未準備 overlay-active 資產")
+        return
+      }
+      if (CatOverlayService.running) {
+        promise.resolve(null) // 冪等：已在放養
+        return
+      }
+      val intent = Intent(ctx, CatOverlayService::class.java)
+        .setAction(CatOverlayService.ACTION_START)
+        .putExtra(CatOverlayService.EXTRA_CONFIG, configJson)
+      ContextCompat.startForegroundService(ctx, intent)
+      promise.resolve(null)
+    } catch (e: Exception) {
+      promise.reject("E_OVERLAY", "startOverlay 失敗：${e.message}", e)
+    }
+  }
+
+  @ReactMethod
+  fun stopOverlay(promise: Promise) {
+    try {
+      if (CatOverlayService.running) CatOverlayService.pendingStopReason = "js-stop"
+      ctx.stopService(Intent(ctx, CatOverlayService::class.java))
+      // 服務未在執行時也順便清理殘留資產
+      if (!CatOverlayService.running) runCatching { CatOverlayService.assetDir(ctx).deleteRecursively() }
+      promise.resolve(null)
+    } catch (e: Exception) {
+      promise.reject("E_OVERLAY", "stopOverlay 失敗：${e.message}", e)
+    }
+  }
+
+  /**
+   * 切換跳台格線預設（`4x5`／`4x6`／`5x6`）。放養中即時套用；未放養時記住供下次啟動使用。
+   * 未授權 SYSTEM_ALERT_WINDOW 時 reject E_OVERLAY_PERMISSION；presetId 不合法 reject E_OVERLAY。
+   */
+  @ReactMethod
+  fun updateGridPreset(presetId: String, promise: Promise) {
+    try {
+      if (!Settings.canDrawOverlays(ctx)) {
+        promise.reject("E_OVERLAY_PERMISSION", "尚未授權「顯示在其他應用程式上層」")
+        return
+      }
+      if (!PerchPreset.isValidId(presetId)) {
+        promise.reject("E_OVERLAY", "不合法的格線預設：$presetId")
+        return
+      }
+      CatOverlayService.presetId = presetId
+      if (CatOverlayService.running) {
+        ctx.startService(
+          Intent(ctx, CatOverlayService::class.java)
+            .setAction(CatOverlayService.ACTION_UPDATE_GRID)
+            .putExtra(CatOverlayService.EXTRA_PRESET_ID, presetId),
+        )
+      }
+      promise.resolve(null)
+    } catch (e: Exception) {
+      promise.reject("E_OVERLAY", "updateGridPreset 失敗：${e.message}", e)
+    }
+  }
+
+  /**
+   * 預覽格線 5 秒（半透明、非互動）。放養中交由 Service（ACTION_PREVIEW_GRID）；未放養時由本模組直接顯示。
+   * 未授權 SYSTEM_ALERT_WINDOW 時 reject E_OVERLAY_PERMISSION。
+   */
+  @ReactMethod
+  fun previewGrid(presetId: String, promise: Promise) {
+    try {
+      if (!Settings.canDrawOverlays(ctx)) {
+        promise.reject("E_OVERLAY_PERMISSION", "尚未授權「顯示在其他應用程式上層」")
+        return
+      }
+      if (!PerchPreset.isValidId(presetId)) {
+        promise.reject("E_OVERLAY", "不合法的格線預設：$presetId")
+        return
+      }
+      if (CatOverlayService.running) {
+        ctx.startService(
+          Intent(ctx, CatOverlayService::class.java)
+            .setAction(CatOverlayService.ACTION_PREVIEW_GRID)
+            .putExtra(CatOverlayService.EXTRA_PRESET_ID, presetId),
+        )
+        promise.resolve(null)
+      } else {
+        Handler(Looper.getMainLooper()).post {
+          try {
+            val c = standaloneCalibration ?: GridCalibrationOverlay(ctx.applicationContext).also { standaloneCalibration = it }
+            c.show(presetId)
+            promise.resolve(null)
+          } catch (e: Exception) {
+            promise.reject("E_OVERLAY", "previewGrid 失敗：${e.message}", e)
+          }
+        }
+      }
+    } catch (e: Exception) {
+      promise.reject("E_OVERLAY", "previewGrid 失敗：${e.message}", e)
+    }
+  }
+
+  /** 回傳 `{ running: boolean, kittenId: string | null }`。 */
+  @ReactMethod
+  fun getOverlayStatus(promise: Promise) {
+    val m = Arguments.createMap()
+    m.putBoolean("running", CatOverlayService.running)
+    val id = CatOverlayService.kittenId
+    if (id == null) m.putNull("kittenId") else m.putString("kittenId", id)
+    promise.resolve(m)
+  }
+
+  // NativeEventEmitter 需要
+  @ReactMethod
+  fun addListener(eventName: String) {}
+
+  @ReactMethod
+  fun removeListeners(count: Int) {}
+
+  private fun readRiv(src: String): ByteArray {
+    if (src.startsWith("res:")) {
+      val name = src.removePrefix("res:")
+      if (!RES_NAME.matches(name)) throw IllegalArgumentException("不合法的資源名：$name")
+      var id = ctx.resources.getIdentifier(name, "raw", ctx.packageName)
+      if (id == 0) id = ctx.resources.getIdentifier(name, "drawable", ctx.packageName)
+      if (id == 0) throw IllegalArgumentException("找不到資源：$name")
+      return ctx.resources.openRawResource(id).use { it.readBytes() }
+    }
+    if (src.startsWith("file://") || (src.startsWith("/") && src.length < 1024)) {
+      return resolveInAppDir(src).readBytes()
+    }
+    return Base64.decode(src, Base64.DEFAULT)
+  }
+
+  /** 只允許 App 私有 filesDir／cacheDir 內的檔案。 */
+  private fun resolveInAppDir(uriOrPath: String): File {
+    val path = if (uriOrPath.startsWith("file://")) Uri.parse(uriOrPath).path ?: "" else uriOrPath
+    val f = File(path).canonicalFile
+    val roots = listOf(ctx.filesDir.canonicalPath, ctx.cacheDir.canonicalPath)
+    if (roots.none { f.path.startsWith(it + File.separator) }) throw SecurityException("路徑不在 App 私有目錄：$path")
+    if (!f.isFile) throw IllegalArgumentException("檔案不存在：$path")
+    return f
+  }
+
+  companion object {
+    const val NAME = "ShinuanOverlay"
+    const val EVENT_STATE_CHANGED = "ShinuanOverlayStateChanged"
+    private const val TAG = "OverlayModule"
+    private val SAFE_UNIQUE_NAME = Regex("^[A-Za-z0-9_-]+$")
+    private val RES_NAME = Regex("^[a-z0-9_]+$")
+
+    @Volatile private var reactContextRef: WeakReference<ReactApplicationContext>? = null
+
+    /** 由 CatOverlayService 呼叫；JS 不在時靜默略過（JS 回前景以 getOverlayStatus 為準）。 */
+    fun emitState(running: Boolean, kittenId: String?, reason: String) {
+      val rc = reactContextRef?.get() ?: return
+      if (!rc.hasActiveReactInstance()) return
+      try {
+        val m = Arguments.createMap()
+        m.putBoolean("running", running)
+        if (kittenId == null) m.putNull("kittenId") else m.putString("kittenId", kittenId)
+        m.putString("reason", reason)
+        rc.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java).emit(EVENT_STATE_CHANGED, m)
+      } catch (e: Exception) {
+        Log.w(TAG, "emitState 失敗：${e.message}")
+      }
+    }
+  }
+}

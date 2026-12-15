@@ -171,6 +171,8 @@ dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
     implementation(project(":nitro-png-codec")) // #190 ADR-005
+    // #248 D1：懸浮窗原生 Rive Runtime，與 @rive-app/react-native@0.5.18 既有依賴同版本
+    implementation("app.rive:rive-android:11.16.3")
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")

@@ -1,6 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- #248 桌面懸浮貓（D6）：僅此四項；不宣告無障礙服務、開機自啟 -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
       android:name=".MainApplication"
@@ -24,5 +29,13 @@
         </intent-filter>
         <!-- 驗收用深層連結只在 debug 建置存在，見 src/debug/AndroidManifest.xml -->
       </activity>
+      <service
+        android:name=".overlay.CatOverlayService"
+        android:exported="false"
+        android:foregroundServiceType="specialUse">
+        <property
+          android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+          android:value="桌面寵物懸浮窗：玩家主動放養貓咪到手機桌面，以前景通知顯示並可一鍵叫回" />
+      </service>
     </application>
 </manifest>

@@ -20,6 +20,8 @@ class MainApplication : Application(), ReactApplication {
           add(com.margelo.nitro.shinuan.pngcodec.ShinuanPngCodecPackage())
           // #212 R1 時鐘樣本（wallMs／elapsedMs／bootId）與測試工具旗標，見 ClockModule.kt
           add(ShinuanClockPackage())
+          // #248 桌面懸浮貓（Android 原生 Service＋WindowManager），見 overlay/OverlayModule.kt
+          add(com.shinuan.vslice.overlay.OverlayPackage())
         },
     )
   }

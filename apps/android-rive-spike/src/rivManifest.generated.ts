@@ -4,8 +4,8 @@
  * `check-contract` 會重新產生並逐字比對本檔，並以 @shinuan/cat-compositor／@shinuan/cat-rive-bridge 公開匯出核對。
  */
 
-export const RIV_MANIFEST_SHA256 = "de14d503cbc08647b31717349a6b9c8a0b98c4112ec4135ef3b591c5f8c1624c";
-export const RIV_MANIFEST_SIZE = 877876;
+export const RIV_MANIFEST_SHA256 = "60fbd52d115cc9735e48721b9febd25f822a4c45c326ab138b80f50ab3cec9e9";
+export const RIV_MANIFEST_SIZE = 878991;
 export const MANIFEST_VIEW_MODEL = "CatMainVM";
 
 export const MANIFEST_SLOT_NAMES = [

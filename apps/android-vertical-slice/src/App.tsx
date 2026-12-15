@@ -12,7 +12,15 @@
  */
 import './platform/globals';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppState, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { prepareOverlayAssetsFor } from './overlay/overlay-assets';
+import {
+  INITIAL_OVERLAY_STATE,
+  createOverlayController,
+  createRnOverlayDeps,
+  type OverlayController,
+  type OverlayState,
+} from './overlay/overlay-bridge';
 import {
   commitFlowResult,
   getSelectableParentPairs,
@@ -275,6 +283,34 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     };
   }, [adoptedId]);
 
+  // #248：放養到桌面。原生服務為單一真相（D7）：初次掛載與 AppState 回前景皆 refresh()。
+  const adoptedView = flow.adopted ? flow.adopted.kitten : null;
+  const adoptedViewRef = useRef(adoptedView);
+  adoptedViewRef.current = adoptedView;
+  const overlayRef = useRef<OverlayController | null>(null);
+  const [overlayState, setOverlayState] = useState<OverlayState>(INITIAL_OVERLAY_STATE);
+  useEffect(() => {
+    const deps = createRnOverlayDeps(async (k) => {
+      const v = adoptedViewRef.current;
+      if (!v || v.kitten.kittenId !== k.kittenId) throw new Error('找不到目前領養的貓');
+      return prepareOverlayAssetsFor(v);
+    });
+    if (!deps) return undefined; // 非 Android 或 APK 未含模組：不顯示放養入口
+    const ctrl = createOverlayController(deps);
+    overlayRef.current = ctrl;
+    const unsub = ctrl.subscribe(setOverlayState);
+    void ctrl.refresh();
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'active') void ctrl.refresh();
+    });
+    return () => {
+      sub.remove();
+      unsub();
+      ctrl.dispose();
+      if (overlayRef.current === ctrl) overlayRef.current = null;
+    };
+  }, []);
+
   /**
    * 依序執行各階段（每階段派發後先存檔再生效；整段期間 busy）。UI 與 deep link 共用此入口。
    * 存檔進行中、紀錄損壞待處理時一律回錯誤（不排隊）；`start` 可指定起始狀態（rebuild 由重置後的狀態開始）。
@@ -332,6 +368,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
 
   const doReset = (): void => {
     if (busyRef.current) return;
+    void overlayRef.current?.stopIfRunning(); // #248：放養中重設須先關閉懸浮窗，避免孤兒視窗
     setFlow(resetFlow(source, flowRef.current));
     setError(null);
     clearUiState();
@@ -469,6 +506,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     },
     r1Clear: async () => {
       if (flowRef.current.session === undefined) return { ok: false, error: '未啟用 R1 育種紀錄' };
+      await overlayRef.current?.stopIfRunning(); // #248：清除紀錄前先關閉懸浮窗
       const out = await exec([() => [{ type: 'CLEAR_BREEDING_RECORD' }]], () => {
         setFatherId(null);
         setMotherId(null);
@@ -698,6 +736,19 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           onEat={() => void homeRef.current?.eat()}
           onSleepToggle={() => void (home.isSleeping ? homeRef.current?.wake() : homeRef.current?.sleep())}
           onWater={() => void homeRef.current?.water()}
+          overlay={
+            overlayRef.current
+              ? {
+                  state: overlayState,
+                  onStart: () => void overlayRef.current?.start({ kittenId: flow.adopted!.kitten.kitten.kittenId, kittenName: flow.adopted!.name }),
+                  onStop: () => void overlayRef.current?.stop(),
+                  onGoDesktop: () => void overlayRef.current?.goToDesktop(),
+                  onOpenSettings: () => void overlayRef.current?.openPermissionSettings(),
+                  onGridPreset: (p) => void overlayRef.current?.setGridPreset(p),
+                  onPreviewGrid: () => void overlayRef.current?.previewGrid(),
+                }
+              : undefined
+          }
         />
       ) : (
         missing('缺少領養資料')
