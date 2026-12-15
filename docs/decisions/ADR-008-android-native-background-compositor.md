@@ -25,7 +25,7 @@
 
 ---
 
-## 2. 核心決策與與 ADR-005 之演進關係
+## 2. 核心決策與 ADR-005 之演進關係
 
 ### 2.1 核心決策（D4、D5、D6、D8、D9、D10）
 
@@ -85,7 +85,7 @@
 
 1. **佇列中尚未開始（`QUEUED`）：** 透過 `AtomicReference<State>` 搶佔狀態並自佇列移除，立即以 `CompositorCancelledException(groupId, wasRunning = false)`（錯誤碼 `ERR_COMPOSE_CANCELLED`）拒絕 Promise。
 2. **已開始執行（`RUNNING`）：** 將該工作之 `CancelToken.cancel()` 設為已取消；`CatCompositorCore.composeSlot`、`CatAssetPool.loadLayer` 與 `NativeCompositorEngine.composeCard` 於每張母片層／每個槽位邊界呼叫 `token.throwIfCancelled()` 協作中止（`wasRunning = true`）。
-3. **JS 端處理：** 畫面端（`hooks.ts`、`hub-ui.tsx`、`cat-room-ui.tsx`、`litter-room-ui.tsx`）以 `isComposeCancelled(e)` 辨識取消錯誤並靜默吞掉，不顯示錯誤畫面。
+3. **JS 端處理：** 畫面端（`hooks.ts`、`hub-ui.tsx`、`litter-room-ui.tsx`）以 `isComposeCancelled(e)` 辨識取消錯誤並靜默吞掉（`cat-room-ui.tsx` 則以 `alive` 旗標忽略 unmount 後之回傳／錯誤），不顯示錯誤畫面。
 
 ### 4.3 共享快取與訂閱者計數（`compose-service.ts`，PR `#245` Codex R1 Blocking #1 修正）
 
@@ -101,7 +101,7 @@
 
 ## 5. 記憶體、單槽位串流與公式對齊策略
 
-1. **單例 `TintPlan` 與母片釋放：** `NativeCompositorEngine` 對 `256` 與 `1024` 兩套解析度各自延遲建池（`synchronized(buildLock)` 雙重檢查 ＋ `ConcurrentHashMap<String, TintPlan>`）；母片原始 RGBA 像素在建立 `TintPlan` 後立即釋放，常駐記憶體僅保留 `TintPlan` 與眼框線稿。
+1. **單例 `TintPlan` 與母片釋放：** `NativeCompositorEngine` 對 `256` 與 `1024` 兩套解析度各自延遲建立 `CatAssetPool`（內部於 `AssetPool.kt` 以 `synchronized(buildLock)` 雙重檢查 ＋ `ConcurrentHashMap<String, TintPlan>` 快取單例 `TintPlan`）；母片原始 RGBA 像素在建立 `TintPlan` 後立即釋放，常駐記憶體僅保留 `TintPlan` 與眼框線稿。
 2. **單槽位串流（D8 ②）：**
    - `composeStageSlots` 逐一合成 17 槽，每槽合成完畢即交由 `ComposeBridge.writePngAtomic` 寫入 `.part` 暫存檔再 `renameTo` 目標檔，不同時在記憶體持有 17 張 `1024×1024` RGBA 大圖；任一槽失敗或被取消時，清除本批已寫入的 `written` 檔案，不留下半套殘檔。
    - `composeCard` 透過 `SnapshotAccumulator` 逐槽合成並即時疊入單張 `256×256` 畫布後寫檔。
