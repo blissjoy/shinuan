@@ -18,6 +18,7 @@ import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
+import android.view.Choreographer
 import android.view.Gravity
 import android.view.WindowManager
 import androidx.core.app.NotificationCompat
@@ -50,9 +51,12 @@ class CatOverlayService : Service() {
     private const val NOTIFICATION_ID = 24801
     private const val DEFAULT_SIZE_DP = 136
     private const val POWER_SAVE_FPS = 20f
-    private const val PET_DURATION_MS = 1500L
-    private const val ANIM_IDLE = 0f
-    private const val ANIM_PET = 5f
+    const val ACTION_UPDATE_GRID = "com.shinuan.vslice.overlay.UPDATE_GRID"
+    const val ACTION_PREVIEW_GRID = "com.shinuan.vslice.overlay.PREVIEW_GRID"
+    const val EXTRA_PRESET_ID = "presetId"
+    private const val FOOT_FRACTION = 0.92f // 貓腳底位於視窗高度的比例
+    private const val CAT_WIDTH_FRACTION = 0.8f // 貓咪視覺寬度占視窗寬度比例（窄方塊防走空判定用）
+    private const val MAX_DT_SEC = 0.05f
     private const val FOREGROUND_SERVICE_TYPE_SPECIAL_USE = 0x40000000 // API 34 ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
 
     private const val FOREGROUND_SERVICE_TYPE_MANIFEST = -1 // ServiceInfo.FOREGROUND_SERVICE_TYPE_MANIFEST（API 29）
@@ -65,6 +69,9 @@ class CatOverlayService : Service() {
     /** 供 OverlayModule.stopOverlay／通知列停止時註記原因，onDestroy 讀取並回推 JS。 */
     @Volatile var pendingStopReason: String = "stopped"
 
+    /** 目前格線預設（Fail-Closed 預設 "4x6"）；JS 於未放養時更新，下次啟動沿用。 */
+    @Volatile var presetId: String = PerchPreset.DEFAULT.id
+
     fun assetDir(context: Context): File = File(context.filesDir, ASSET_DIR_NAME)
   }
 
@@ -75,12 +82,103 @@ class CatOverlayService : Service() {
   private var layoutParams: WindowManager.LayoutParams? = null
   private var touchController: OverlayTouchController? = null
   private var receiver: BroadcastReceiver? = null
-  private var petRestore: Runnable? = null
   private var started = false
+
+  // Step 2：桌面行為引擎（Choreographer 驅動）
+  private var engine: DesktopBehaviorEngine? = null
+  private var engineActive = false
+  private var tickScheduled = false
+  private var lastTickNs = 0L
+  private var sizePx = 0
+  private var calibration: GridCalibrationOverlay? = null
+
+  private val engineOutput = object : BehaviorOutput {
+    override fun setNumber(name: String, value: Float) {
+      rootView?.setNumber(name, value)
+    }
+
+    override fun setBoolean(name: String, value: Boolean) {
+      rootView?.setBoolean(name, value)
+    }
+
+    override fun fireTrigger(name: String) {
+      rootView?.fireTrigger(name)
+    }
+
+    override fun onPosition(centerX: Float, footY: Float) {
+      // 位置於 tick 結束時統一套用到視窗（拖曳中以手指為準）
+    }
+  }
+
+  private val tickCallback = object : Choreographer.FrameCallback {
+    override fun doFrame(frameTimeNanos: Long) {
+      tickScheduled = false
+      if (!engineActive) return
+      val dt = if (lastTickNs == 0L) 0f else ((frameTimeNanos - lastTickNs) / 1_000_000_000f).coerceIn(0f, MAX_DT_SEC)
+      lastTickNs = frameTimeNanos
+      val e = engine
+      if (e != null) {
+        e.tick(dt)
+        applyEnginePosition(e)
+      }
+      scheduleTick()
+    }
+  }
+
+  private fun scheduleTick() {
+    if (!engineActive || tickScheduled) return
+    tickScheduled = true
+    Choreographer.getInstance().postFrameCallback(tickCallback)
+  }
+
+  private fun pauseTick() {
+    if (tickScheduled) Choreographer.getInstance().removeFrameCallback(tickCallback)
+    tickScheduled = false
+    lastTickNs = 0L
+  }
+
+  private fun applyEnginePosition(e: DesktopBehaviorEngine) {
+    if (e.state == BehaviorState.DRAGGING) return
+    val x = (e.centerX - sizePx / 2f).toInt()
+    val y = (e.footY - sizePx * FOOT_FRACTION).toInt()
+    touchController?.moveTo(x, y)
+  }
+
+  private fun startEngine() {
+    val b = screenBounds()
+    val params = layoutParams ?: return
+    val e = DesktopBehaviorEngine(engineOutput)
+    e.setScreen(b.width().toFloat(), b.height().toFloat(), sizePx * CAT_WIDTH_FRACTION)
+    e.setPlatforms(PerchGrid.createPlatforms(PerchPreset.fromId(presetId)))
+    engine = e
+    engineActive = true
+    e.start(params.x + sizePx / 2f, params.y + sizePx * FOOT_FRACTION)
+    lastTickNs = 0L
+    scheduleTick()
+  }
 
   override fun onBind(intent: Intent?): IBinder? = null
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    when (intent?.action) {
+      ACTION_UPDATE_GRID, ACTION_PREVIEW_GRID -> {
+        if (!started) {
+          stopSelf()
+          return START_NOT_STICKY
+        }
+        val id = intent?.getStringExtra(EXTRA_PRESET_ID)
+        if (intent?.action == ACTION_UPDATE_GRID) {
+          if (PerchPreset.isValidId(id)) {
+            presetId = id!!
+            engine?.setPlatforms(PerchGrid.createPlatforms(PerchPreset.fromId(presetId)))
+          }
+        } else if (Settings.canDrawOverlays(this)) {
+          val c = calibration ?: GridCalibrationOverlay(this).also { calibration = it }
+          c.show(PerchPreset.fromId(id ?: presetId).id)
+        }
+        return START_NOT_STICKY
+      }
+    }
     if (intent?.action == ACTION_STOP) {
       pendingStopReason = "notification-stop"
       // 即使尚未 startForeground 也要先滿足前景服務時限，再結束
@@ -100,6 +198,7 @@ class CatOverlayService : Service() {
       name = cfg.optString("kittenName").ifEmpty { "貓咪" }
       sizeDp = cfg.optInt("sizeDp", DEFAULT_SIZE_DP).coerceIn(64, 240)
       initialAnim = cfg.optInt("initialCoreAnimIndex", 0)
+      cfg.optString("presetId").takeIf { PerchPreset.isValidId(it) }?.let { presetId = it }
     } catch (e: Exception) {
       Log.w(TAG, "config 解析失敗，使用預設值：${e.message}")
     }
@@ -142,6 +241,7 @@ class CatOverlayService : Service() {
         rootView?.load(riv, slots)
         if (initialAnim != 0) rootView?.setNumber("coreAnimIndex", initialAnim.toFloat())
         applyPowerSave()
+        startEngine()
       } catch (e: Exception) {
         Log.e(TAG, "載入 Rive 失敗，中止放養", e)
         pendingStopReason = "load-failed"
@@ -154,7 +254,7 @@ class CatOverlayService : Service() {
   private fun setUpWindow(sizeDp: Int) {
     val wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
     windowManager = wm
-    val sizePx = (sizeDp * resources.displayMetrics.density).toInt()
+    sizePx = (sizeDp * resources.displayMetrics.density).toInt()
     val params = WindowManager.LayoutParams(
       sizePx,
       sizePx,
@@ -174,7 +274,15 @@ class CatOverlayService : Service() {
     layoutParams = params
     val view = OverlayRiveView(this)
     rootView = view
-    touchController = OverlayTouchController(view, wm, params, { screenBounds() }, { playPetFeedback() }).also {
+    touchController = OverlayTouchController(
+      view, wm, params, { screenBounds() },
+      onTap = { if (engineActive) engine?.onTap() },
+      onDragStart = { if (engineActive) engine?.onDragStart() },
+      onDragMove = { x, y ->
+        if (engineActive) engine?.onDragMove(x + sizePx / 2f, y + sizePx * FOOT_FRACTION)
+      },
+      onDragEnd = { if (engineActive) engine?.onDragEnd() },
+    ).also {
       it.install()
     }
     wm.addView(view, params)
@@ -190,20 +298,6 @@ class CatOverlayService : Service() {
     }
   }
 
-  /** 輕點摸頭：coreAnimIndex=5(pet)＋petTilt（對齊 home-actions.ts），1.5 秒後回 idle；純視覺，不寫存檔。 */
-  private fun playPetFeedback() {
-    val v = rootView ?: return
-    petRestore?.let { mainHandler.removeCallbacks(it) }
-    v.setNumber("coreAnimIndex", ANIM_PET)
-    v.setNumber("petTilt", 0.5f)
-    val restore = Runnable {
-      rootView?.setNumber("coreAnimIndex", ANIM_IDLE)
-      rootView?.setNumber("petTilt", 0f)
-    }
-    petRestore = restore
-    mainHandler.postDelayed(restore, PET_DURATION_MS)
-  }
-
   private fun applyPowerSave() {
     val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
     rootView?.setFrameRateCap(if (pm.isPowerSaveMode) POWER_SAVE_FPS else null)
@@ -213,8 +307,14 @@ class CatOverlayService : Service() {
     val r = object : BroadcastReceiver() {
       override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
-          Intent.ACTION_SCREEN_OFF -> rootView?.pauseRendering()
-          Intent.ACTION_USER_PRESENT -> rootView?.resumeRendering()
+          Intent.ACTION_SCREEN_OFF -> {
+            pauseTick() // 鎖屏暫停物理 tick 與渲染
+            rootView?.pauseRendering()
+          }
+          Intent.ACTION_USER_PRESENT -> {
+            rootView?.resumeRendering()
+            scheduleTick() // lastTickNs 已歸零，恢復後首幀 dt=0，不會暴衝
+          }
           PowerManager.ACTION_POWER_SAVE_MODE_CHANGED -> applyPowerSave()
         }
       }
@@ -262,8 +362,11 @@ class CatOverlayService : Service() {
     // 依序：註銷 receiver → 停止協程與回饋計時 → 釋放 Rive → removeViewImmediate → 清理 overlay-active
     receiver?.let { runCatching { unregisterReceiver(it) } }
     receiver = null
-    petRestore?.let { mainHandler.removeCallbacks(it) }
-    petRestore = null
+    engineActive = false
+    pauseTick()
+    engine = null
+    calibration?.dismiss()
+    calibration = null
     scope.cancel()
     rootView?.release()
     rootView?.let { v ->

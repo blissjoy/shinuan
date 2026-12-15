@@ -4,7 +4,7 @@ import { ActivityIndicator, Image, Pressable, StyleSheet, Text, TextInput, View 
 import type { KittenView, LitterView, ParentPairView, PairingPreviewView } from '@shinuan/adoption-flow';
 import { CatStage, type CatStageController, type StageRect, type StageSnapshot } from '../rive-stage/CatStage';
 import type { HomeState } from '../home/home-actions';
-import type { OverlayState } from '../overlay/overlay-bridge';
+import type { OverlayState, PerchGridPresetId } from '../overlay/overlay-bridge';
 import { buildKittenCard } from '../view-model/kitten-card';
 import { PET_NAME_MAX_LENGTH_HINT } from '../view-model/naming';
 import { buildParentList, isOfferedPair, parentName, type ParentCardModel } from '../view-model/parents';
@@ -288,6 +288,7 @@ export function HomeScreen(props: {
         </View>
         <Button label="叫牠回家" testID="btn-overlay-stop" onPress={overlay.onStop} disabled={overlay.state.phase === 'stopping'} style={s.bigBtn} />
         <Button label="去桌面看牠" testID="btn-overlay-desktop" variant="secondary" onPress={overlay.onGoDesktop} style={s.actionBtn} />
+        <GridControls overlay={overlay} />
         {overlay.state.error ? <ErrorBox message={overlay.state.error} testID="overlay-error" /> : null}
       </View>
     );
@@ -310,6 +311,7 @@ export function HomeScreen(props: {
           <Button label="放養到桌面" testID="btn-overlay-start" onPress={overlay.onStart} disabled={overlay.state.phase !== 'idle'} style={s.actionBtn} />
         ) : null}
       </View>
+      {overlay ? <GridControls overlay={overlay} /> : null}
       {overlay?.state.permissionRequired ? (
         <View testID="overlay-permission-hint">
           <Text style={ui.secondary}>放養需要開啟「顯示在其他應用程式上層」權限，開啟後回到 App 即可再試一次。</Text>
@@ -321,6 +323,35 @@ export function HomeScreen(props: {
   );
 }
 
+const GRID_LABELS: ReadonlyArray<{ id: PerchGridPresetId; label: string }> = [
+  { id: '4x5', label: '4×5' },
+  { id: '4x6', label: '4×6' },
+  { id: '5x6', label: '5×6' },
+];
+
+/** 桌面跳台格線切換與 5 秒預覽（在家與放養中皆可）。 */
+function GridControls(props: { overlay: HomeOverlayProps }): React.JSX.Element {
+  const { overlay } = props;
+  return (
+    <View testID="overlay-grid-controls">
+      <Text style={ui.secondary}>桌面格線</Text>
+      <View style={s.row}>
+        {GRID_LABELS.map((g) => (
+          <Button
+            key={g.id}
+            label={g.label}
+            testID={`btn-grid-${g.id}`}
+            variant={overlay.state.gridPreset === g.id ? 'primary' : 'secondary'}
+            onPress={() => overlay.onGridPreset(g.id)}
+            style={s.actionBtn}
+          />
+        ))}
+        <Button label="預覽格線 5 秒" testID="btn-grid-preview" variant="secondary" onPress={overlay.onPreviewGrid} style={s.actionBtn} />
+      </View>
+    </View>
+  );
+}
+
 /** HomeScreen 放養區塊所需（純展示，狀態由 App 的 overlay controller 提供）。 */
 export interface HomeOverlayProps {
   state: OverlayState;
@@ -328,6 +359,8 @@ export interface HomeOverlayProps {
   onStop: () => void;
   onGoDesktop: () => void;
   onOpenSettings: () => void;
+  onGridPreset: (preset: PerchGridPresetId) => void;
+  onPreviewGrid: () => void;
 }
 
 const s = StyleSheet.create({

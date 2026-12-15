@@ -16,6 +16,11 @@ export const OVERLAY_MODULE_NAME = 'ShinuanOverlay';
 export const OVERLAY_EVENT = 'ShinuanOverlayStateChanged';
 export const ERR_OVERLAY_PERMISSION = 'E_OVERLAY_PERMISSION';
 
+/** 桌面跳台格線預設（Step 2 D2）：4x5 / 4x6（預設）/ 5x6。 */
+export type PerchGridPresetId = '4x5' | '4x6' | '5x6';
+export const DEFAULT_GRID_PRESET: PerchGridPresetId = '4x6';
+export const GRID_PRESET_IDS: readonly PerchGridPresetId[] = ['4x5', '4x6', '5x6'];
+
 export interface OverlayNativeStatus {
   readonly running: boolean;
   readonly kittenId: string | null;
@@ -34,6 +39,10 @@ export interface OverlayNative {
   startOverlay(configJson: string): Promise<void>;
   stopOverlay(): Promise<void>;
   getOverlayStatus(): Promise<OverlayNativeStatus>;
+  /** Step 2：放養中即時套用格線；未放養時原生記住供下次啟動。舊版 APK 可能不存在。 */
+  updateGridPreset?(presetId: string): Promise<void>;
+  /** Step 2：5 秒非互動格線預覽（未放養亦可）。舊版 APK 可能不存在。 */
+  previewGrid?(presetId: string): Promise<void>;
 }
 
 export interface OverlayAssetPayload {
@@ -68,6 +77,8 @@ export interface OverlayState {
   /** POST_NOTIFICATIONS 被拒：仍可放養，UI 附註回 App 點「叫牠回家」。 */
   readonly notificationDenied: boolean;
   readonly error: string | null;
+  /** 目前選擇的桌面跳台格線（預設 '4x6'）。 */
+  readonly gridPreset: PerchGridPresetId;
 }
 
 export type StartResult = { readonly ok: true } | { readonly ok: false; readonly reason: 'permission' | 'busy' | 'error'; readonly error?: string };
@@ -85,6 +96,10 @@ export interface OverlayController {
   openPermissionSettings(): Promise<void>;
   /** 重設／清除紀錄前呼叫：放養中才停止；回傳是否有執行停止。 */
   stopIfRunning(): Promise<boolean>;
+  /** 切換格線；原生存在則呼叫 updateGridPreset（放養中即時套用）。 */
+  setGridPreset(preset: PerchGridPresetId): Promise<void>;
+  /** 預覽格線 5 秒；權限未開時降級為授權提示。 */
+  previewGrid(): Promise<void>;
   dispose(): void;
 }
 
@@ -94,6 +109,7 @@ export const INITIAL_OVERLAY_STATE: OverlayState = {
   permissionRequired: false,
   notificationDenied: false,
   error: null,
+  gridPreset: DEFAULT_GRID_PRESET,
 };
 
 function msg(e: unknown): string {
@@ -168,7 +184,7 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
         set({ notificationDenied: !granted });
         const assets = await deps.prepareAssets(kitten);
         await deps.native.prepareOverlayAssets(assets.rivSource, JSON.stringify(assets.slotFileUris));
-        await deps.native.startOverlay(JSON.stringify({ kittenId: kitten.kittenId, kittenName: kitten.kittenName }));
+        await deps.native.startOverlay(JSON.stringify({ kittenId: kitten.kittenId, kittenName: kitten.kittenName, presetId: state.gridPreset }));
         set({ phase: 'running', kittenId: kitten.kittenId });
         return { ok: true };
       } catch (e) {
@@ -225,6 +241,40 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
       }
       await this.stop();
       return true;
+    },
+
+    async setGridPreset(preset) {
+      if (!GRID_PRESET_IDS.includes(preset)) return;
+      set({ gridPreset: preset });
+      if (!deps.native.updateGridPreset) return;
+      try {
+        await deps.native.updateGridPreset(preset);
+      } catch (e) {
+        // 未授權時原生拒絕；選擇已記錄於 JS，下次 startOverlay 以 presetId 傳入，不視為錯誤。
+        if (!isPermissionError(e) && !disposed) set({ error: `切換格線失敗：${msg(e)}` });
+      }
+    },
+
+    async previewGrid() {
+      if (!deps.native.previewGrid) {
+        set({ error: '此版本不支援格線預覽，請更新 App' });
+        return;
+      }
+      try {
+        const can = await deps.native.canDrawOverlays();
+        if (!can) {
+          set({ permissionRequired: true });
+          return;
+        }
+        set({ permissionRequired: false, error: null });
+        await deps.native.previewGrid(state.gridPreset);
+      } catch (e) {
+        if (isPermissionError(e)) {
+          set({ permissionRequired: true });
+          return;
+        }
+        set({ error: `預覽格線失敗：${msg(e)}` });
+      }
     },
 
     dispose() {

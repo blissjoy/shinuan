@@ -176,6 +176,22 @@ class OverlayRiveView(context: Context) : FrameLayout(context) {
     postFrame()
   }
 
+  /** 對 CatMainVM 寫入 Boolean 屬性（例 isSleeping；僅畫面，不寫存檔）。PIT-015：須 needsRedraw＋postFrame。 */
+  fun setBoolean(name: String, value: Boolean) {
+    val vmi = boundInstance ?: return
+    runCatching { vmi.setBoolean(name, value) }.onFailure { Log.w(TAG, "setBoolean($name) 失敗：${it.message}") }
+    needsRedraw = true
+    postFrame()
+  }
+
+  /** 觸發 CatMainVM Trigger 屬性（例 blinkTrigger）。 */
+  fun fireTrigger(name: String) {
+    val vmi = boundInstance ?: return
+    runCatching { vmi.fireTrigger(name) }.onFailure { Log.w(TAG, "fireTrigger($name) 失敗：${it.message}") }
+    needsRedraw = true
+    postFrame()
+  }
+
   fun setFrameRateCap(fps: Float?) {
     framePacer = RiveFramePacer(if (fps != null && fps > 0f) RiveFrameRate.Capped(fps) else RiveFrameRate.Unbounded)
     if (frameScheduled) {

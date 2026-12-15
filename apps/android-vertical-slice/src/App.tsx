@@ -744,6 +744,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
                   onStop: () => void overlayRef.current?.stop(),
                   onGoDesktop: () => void overlayRef.current?.goToDesktop(),
                   onOpenSettings: () => void overlayRef.current?.openPermissionSettings(),
+                  onGridPreset: (p) => void overlayRef.current?.setGridPreset(p),
+                  onPreviewGrid: () => void overlayRef.current?.previewGrid(),
                 }
               : undefined
           }

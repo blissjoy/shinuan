@@ -3,6 +3,8 @@ package com.shinuan.vslice.overlay
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.util.Base64
 import android.util.Log
@@ -31,7 +33,11 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
     reactContextRef = WeakReference(ctx)
   }
 
+  private var standaloneCalibration: GridCalibrationOverlay? = null
+
   override fun invalidate() {
+    standaloneCalibration?.dismiss()
+    standaloneCalibration = null
     if (reactContextRef?.get() === ctx) reactContextRef = null
     super.invalidate()
   }
@@ -127,7 +133,7 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
   }
 
   /**
-   * @param configJson `{ "kittenId": string, "kittenName": string, "sizeDp"?: number(預設136，64..240), "initialCoreAnimIndex"?: number(預設0) }`
+   * @param configJson `{ "kittenId": string, "kittenName": string, "sizeDp"?: number(預設136，64..240), "initialCoreAnimIndex"?: number(預設0), "presetId"?: "4x5"|"4x6"|"5x6"(預設沿用目前，初始 4x6) }`
    * 須先呼叫 prepareOverlayAssets。未授權 SYSTEM_ALERT_WINDOW 時 reject E_OVERLAY_PERMISSION。
    */
   @ReactMethod
@@ -170,6 +176,73 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
       promise.resolve(null)
     } catch (e: Exception) {
       promise.reject("E_OVERLAY", "stopOverlay 失敗：${e.message}", e)
+    }
+  }
+
+  /**
+   * 切換跳台格線預設（`4x5`／`4x6`／`5x6`）。放養中即時套用；未放養時記住供下次啟動使用。
+   * 未授權 SYSTEM_ALERT_WINDOW 時 reject E_OVERLAY_PERMISSION；presetId 不合法 reject E_OVERLAY。
+   */
+  @ReactMethod
+  fun updateGridPreset(presetId: String, promise: Promise) {
+    try {
+      if (!Settings.canDrawOverlays(ctx)) {
+        promise.reject("E_OVERLAY_PERMISSION", "尚未授權「顯示在其他應用程式上層」")
+        return
+      }
+      if (!PerchPreset.isValidId(presetId)) {
+        promise.reject("E_OVERLAY", "不合法的格線預設：$presetId")
+        return
+      }
+      CatOverlayService.presetId = presetId
+      if (CatOverlayService.running) {
+        ctx.startService(
+          Intent(ctx, CatOverlayService::class.java)
+            .setAction(CatOverlayService.ACTION_UPDATE_GRID)
+            .putExtra(CatOverlayService.EXTRA_PRESET_ID, presetId),
+        )
+      }
+      promise.resolve(null)
+    } catch (e: Exception) {
+      promise.reject("E_OVERLAY", "updateGridPreset 失敗：${e.message}", e)
+    }
+  }
+
+  /**
+   * 預覽格線 5 秒（半透明、非互動）。放養中交由 Service（ACTION_PREVIEW_GRID）；未放養時由本模組直接顯示。
+   * 未授權 SYSTEM_ALERT_WINDOW 時 reject E_OVERLAY_PERMISSION。
+   */
+  @ReactMethod
+  fun previewGrid(presetId: String, promise: Promise) {
+    try {
+      if (!Settings.canDrawOverlays(ctx)) {
+        promise.reject("E_OVERLAY_PERMISSION", "尚未授權「顯示在其他應用程式上層」")
+        return
+      }
+      if (!PerchPreset.isValidId(presetId)) {
+        promise.reject("E_OVERLAY", "不合法的格線預設：$presetId")
+        return
+      }
+      if (CatOverlayService.running) {
+        ctx.startService(
+          Intent(ctx, CatOverlayService::class.java)
+            .setAction(CatOverlayService.ACTION_PREVIEW_GRID)
+            .putExtra(CatOverlayService.EXTRA_PRESET_ID, presetId),
+        )
+        promise.resolve(null)
+      } else {
+        Handler(Looper.getMainLooper()).post {
+          try {
+            val c = standaloneCalibration ?: GridCalibrationOverlay(ctx.applicationContext).also { standaloneCalibration = it }
+            c.show(presetId)
+            promise.resolve(null)
+          } catch (e: Exception) {
+            promise.reject("E_OVERLAY", "previewGrid 失敗：${e.message}", e)
+          }
+        }
+      }
+    } catch (e: Exception) {
+      promise.reject("E_OVERLAY", "previewGrid 失敗：${e.message}", e)
     }
   }
 

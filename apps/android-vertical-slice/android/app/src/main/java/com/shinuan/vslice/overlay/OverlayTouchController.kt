@@ -24,6 +24,12 @@ class OverlayTouchController(
   /** 回傳目前螢幕可視範圍（px）；視窗左上角會被夾持在 [left, right - width] × [top, bottom - height]。 */
   private val boundsProvider: () -> Rect,
   private val onTap: () -> Unit,
+  /** 進入拖曳（越過 slop）時呼叫一次。 */
+  private val onDragStart: () -> Unit = {},
+  /** 拖曳中每次移動，傳入夾持後的視窗左上角 (x, y) px。 */
+  private val onDragMove: (x: Int, y: Int) -> Unit = { _, _ -> },
+  /** 拖曳結束（UP／CANCEL）時呼叫一次。 */
+  private val onDragEnd: () -> Unit = {},
 ) : View.OnTouchListener {
   private val slopPx: Float =
     max(ViewConfiguration.get(view.context).scaledTouchSlop.toFloat(), 8f * view.resources.displayMetrics.density)
@@ -51,16 +57,23 @@ class OverlayTouchController(
       MotionEvent.ACTION_MOVE -> {
         val dx = event.rawX - downRawX
         val dy = event.rawY - downRawY
-        if (!dragging && (abs(dx) > slopPx || abs(dy) > slopPx)) dragging = true
+        if (!dragging && (abs(dx) > slopPx || abs(dy) > slopPx)) {
+          dragging = true
+          onDragStart()
+        }
         if (dragging) {
           moveTo(startX + dx.toInt(), startY + dy.toInt())
+          onDragMove(params.x, params.y)
         }
       }
       MotionEvent.ACTION_UP -> {
-        if (!dragging) onTap()
+        if (dragging) onDragEnd() else onTap()
         dragging = false
       }
-      MotionEvent.ACTION_CANCEL -> dragging = false
+      MotionEvent.ACTION_CANCEL -> {
+        if (dragging) onDragEnd()
+        dragging = false
+      }
     }
     return true
   }

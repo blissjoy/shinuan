@@ -14,6 +14,8 @@ function setup(opts: { canDraw?: boolean; notif?: boolean | 'throw'; status?: { 
   let status = opts.status ?? { running: false, kittenId: null };
   let listener: ((e: OverlayStateEvent) => void) | null = null;
   let startError: unknown = null;
+  let previewError: unknown = null;
+  const startConfigs: Array<{ kittenId: string; presetId?: string }> = [];
   const native: OverlayNative = {
     canDrawOverlays: async () => canDraw,
     openOverlayPermissionSettings: async () => void calls.push('openSettings'),
@@ -23,7 +25,9 @@ function setup(opts: { canDraw?: boolean; notif?: boolean | 'throw'; status?: { 
       return '/files/overlay-active';
     },
     startOverlay: async (json) => {
-      calls.push(`start:${(JSON.parse(json) as { kittenId: string }).kittenId}`);
+      const cfg = JSON.parse(json) as { kittenId: string; presetId?: string };
+      startConfigs.push(cfg);
+      calls.push(`start:${cfg.kittenId}`);
       if (startError) throw startError;
       status = { running: true, kittenId: KITTEN.kittenId };
     },
@@ -32,6 +36,13 @@ function setup(opts: { canDraw?: boolean; notif?: boolean | 'throw'; status?: { 
       status = { running: false, kittenId: null };
     },
     getOverlayStatus: async () => status,
+    updateGridPreset: async (id) => {
+      calls.push(`grid:${id}`);
+    },
+    previewGrid: async (id) => {
+      calls.push(`preview:${id}`);
+      if (previewError) throw previewError;
+    },
   };
   const deps: OverlayDeps = {
     native,
@@ -58,6 +69,8 @@ function setup(opts: { canDraw?: boolean; notif?: boolean | 'throw'; status?: { 
     setCanDraw: (v: boolean) => void (canDraw = v),
     setStatus: (s: { running: boolean; kittenId: string | null }) => void (status = s),
     setStartError: (e: unknown) => void (startError = e),
+    setPreviewError: (e: unknown) => void (previewError = e),
+    startConfigs,
     emit: (e: OverlayStateEvent) => listener?.(e),
   };
 }
@@ -158,6 +171,52 @@ describe('overlay-bridge 狀態機（#248）', () => {
     expect(t.ctrl.getState().phase).toBe('idle');
     expect(await t.ctrl.stopIfRunning()).toBe(true);
     expect(t.calls).toContain('stop');
+  });
+
+  it('格線預設為 4x6；startOverlay 的 config 傳入 presetId', async () => {
+    const t = setup();
+    expect(t.ctrl.getState().gridPreset).toBe('4x6');
+    await t.ctrl.start(KITTEN);
+    expect(t.startConfigs[0]?.presetId).toBe('4x6');
+  });
+
+  it('切換格線：記錄狀態並呼叫原生 updateGridPreset；之後啟動傳入新 presetId', async () => {
+    const t = setup();
+    await t.ctrl.setGridPreset('5x6');
+    expect(t.ctrl.getState().gridPreset).toBe('5x6');
+    expect(t.calls).toEqual(['grid:5x6']);
+    await t.ctrl.start(KITTEN);
+    expect(t.startConfigs[0]?.presetId).toBe('5x6');
+    await t.ctrl.setGridPreset('4x5'); // 放養中即時同步
+    expect(t.calls).toContain('grid:4x5');
+    expect(t.ctrl.getState().gridPreset).toBe('4x5');
+  });
+
+  it('預覽格線：權限已開時以目前格線呼叫原生 previewGrid（在家與放養中皆可）', async () => {
+    const t = setup();
+    await t.ctrl.setGridPreset('4x5');
+    await t.ctrl.previewGrid();
+    expect(t.calls).toContain('preview:4x5');
+    await t.ctrl.start(KITTEN);
+    await t.ctrl.previewGrid();
+    expect(t.calls.filter((c) => c === 'preview:4x5')).toHaveLength(2);
+  });
+
+  it('預覽格線：權限未開降級為授權提示，不呼叫原生預覽', async () => {
+    const t = setup({ canDraw: false });
+    await t.ctrl.previewGrid();
+    expect(t.ctrl.getState().permissionRequired).toBe(true);
+    expect(t.calls.some((c) => c.startsWith('preview:'))).toBe(false);
+  });
+
+  it('預覽格線：原生回 E_OVERLAY_PERMISSION 同樣降級；其他錯誤顯示訊息', async () => {
+    const t = setup();
+    t.setPreviewError(Object.assign(new Error('no perm'), { code: 'E_OVERLAY_PERMISSION' }));
+    await t.ctrl.previewGrid();
+    expect(t.ctrl.getState().permissionRequired).toBe(true);
+    t.setPreviewError(new Error('boom'));
+    await t.ctrl.previewGrid();
+    expect(t.ctrl.getState().error).toContain('預覽格線失敗');
   });
 
   it('dispose 後不再處理原生事件', async () => {
