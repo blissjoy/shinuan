@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildOverlayAssets, buildSlotUriMap, SAFE_UNIQUE_NAME } from '../src/overlay/overlay-assets';
-import { POSE_SLOT_NAMES, SLOT_NAMES, slotUniqueName } from '../src/rive-stage/contract';
+import { BASE_SLOT_NAMES as SLOT_NAMES, POSE_SLOT_NAMES, slotUniqueName } from '../src/rive-stage/contract';
 
 const slots = SLOT_NAMES.map((slot) => ({ slot, fileUri: `file:///data/cache/${slot}.png` }));
 

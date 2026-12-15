@@ -10,7 +10,7 @@ import {
   type StageFactory,
   type StageInstance,
 } from '../src/rive-stage/stage-controller';
-import { SLOT_NAMES, VM_PROPERTIES, hostNormalize, slotUniqueName } from '../src/rive-stage/contract';
+import { BASE_SLOT_NAMES as SLOT_NAMES, VM_PROPERTIES, hostNormalize, slotUniqueName } from '../src/rive-stage/contract';
 import type { EncodedSlot } from '../src/compose/kitten-compositor';
 import { SlotFileSet } from '../src/native/slot-file-set';
 

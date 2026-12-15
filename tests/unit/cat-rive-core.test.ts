@@ -71,6 +71,12 @@ const DYNAMIC_SLOTS: ReadonlyArray<readonly [string, string, string]> = [
   ['slot_leg_R', 'leg_R__standard__fur_base.png', 'leg_R'],
   ['slot_tail', 'tail__short_bobtail__fur_base.png', 'tail_1'],
 ];
+/** 3 個姿勢槽位（Stage 1 命名，PIT-015）→ cats/poses 母片。 */
+const POSE_SLOTS: ReadonlyArray<readonly [string, string]> = [
+  ['slot_pose_sleep_curl', 'body_torso__pose_sleep_curl__fur_base.png'],
+  ['slot_pose_jump_leap', 'body_torso__pose_jump_leap__fur_base.png'],
+  ['slot_pose_belly_roll', 'body_torso__pose_belly_roll__fur_base.png'],
+];
 const EYELIDS = ['neutral', 'happy_squint', 'sleep_closed', 'angry_brow', 'sad_droopy'] as const;
 const MOUTHS = ['smile', 'blep_tongue', 'eat_open', 'grumpy_frown'] as const;
 const STATIC_ASSETS = [
@@ -127,7 +133,7 @@ const STAGE_ANCHORS: ReadonlyArray<readonly [string, number, number]> = [
 
 const CORE_ANIMS = ['idle', 'walk', 'sit', 'sleep', 'eat', 'pet'];
 const TAIL_ANIMS = ['neutral', 'question_mark', 'question_mark_tremble', 'slow_sway', 'fast_whip', 'tucked_drooped', 'curled_sleep', 'puffed_alert'].map((n) => `tail_${n}`);
-const LOCAL_ANIMS = ['local_none', 'local_run_chase', 'local_jump_prep', 'local_jump_air', 'local_land_squash'];
+const LOCAL_ANIMS = ['local_none', 'local_run_chase', 'local_jump_prep', 'local_jump_air', 'local_land_squash', 'local_belly_roll'];
 const NO_FLIP_NODES = ['root', 'pelvis', 'torso', 'head'];
 const TURN_MIN_SCALE_X = 0.9;
 const FAR_EYE_SCALE_X = 0.91;
@@ -559,9 +565,24 @@ describe('AC-2｜Artboard、CatMainSM、Image Asset 槽位與骨架樹命名', (
     }
   });
 
-  it('10 個靜態線稿為 embedded ImageAsset，且全部 Asset 恰為 27 個', () => {
+  it('3 個姿勢槽位為 referenced ImageAsset、指向 cats/poses 母片並掛於 torso（Stage 2）', () => {
     const assets = inspectJson.roots.filter((r) => r.type === 'ImageAsset');
-    expect(assets).toHaveLength(DYNAMIC_SLOTS.length + STATIC_ASSETS.length);
+    const rml = readFileSync(join(RML_PROJECT_DIR, 'assets.rml'), 'utf8');
+    for (const [slot, file] of POSE_SLOTS) {
+      const a = assets.filter((x) => x.name === slot);
+      expect(a, slot).toHaveLength(1);
+      expect((a[0]?.enums as Record<string, string>).exportTypeValue, slot).toBe('referenced');
+      expect(rml).toContain(`file="../../cats/poses/${file}"`);
+      const imgs = ofType('Image').filter((i) => i.assetId === a[0]?.id);
+      expect(imgs, `${slot} 應恰有 1 個 Image 使用`).toHaveLength(1);
+      expect(imgs[0]?.name).toBe(slot);
+      expect(ancestors(imgs[0] as RNode).map((p) => p.name), slot).toContain('torso');
+    }
+  });
+
+  it('10 個靜態線稿為 embedded ImageAsset，且全部 Asset 恰為 30 個（17 動態＋3 姿勢＋10 靜態）', () => {
+    const assets = inspectJson.roots.filter((r) => r.type === 'ImageAsset');
+    expect(assets).toHaveLength(DYNAMIC_SLOTS.length + POSE_SLOTS.length + STATIC_ASSETS.length);
     for (const name of STATIC_ASSETS) {
       const a = assets.filter((x) => x.name === name);
       expect(a, name).toHaveLength(1);
@@ -874,17 +895,17 @@ describe('AC-5｜CoreMotion 6 支 P0-B、TailTrack 8 態、LocalPhysics 0..4 與
     expect(tailConds.every((c) => c.prop === 'tailStateIndex')).toBe(true);
   });
 
-  it('LocalPhysics：0=none、1=run_chase、2=jump_prep、3=jump_air、4=land_squash，非法值回退 none', () => {
+  it('LocalPhysics：0=none、1=run_chase、2=jump_prep、3=jump_air、4=land_squash、5=belly_roll（C-POSE-01），非法值回退 none', () => {
     const l = layer('LocalPhysics');
     expect(states(l).map(stateAnimName)).toEqual(LOCAL_ANIMS);
     for (const [i, n] of LOCAL_ANIMS.entries()) expect(settleIndexLayer(l, 'localMotionIndex', i)).toBe(n);
-    for (const start of states(l)) for (const v of [-1, 5, 9, 1.5]) expect(settleIndexLayer(l, 'localMotionIndex', v, start)).toBe('local_none');
+    for (const start of states(l)) for (const v of [-1, 6, 9, 1.5]) expect(settleIndexLayer(l, 'localMotionIndex', v, start)).toBe('local_none');
     expect(keyedSet(animByName('local_none')).size).toBe(0);
   });
 
-  it('狀態機共 11 個平行 Layer，每層具 Entry／Any／Exit 且狀態座標互不重疊', () => {
+  it('狀態機共 12 個平行 Layer（11 + PoseAdjust，C-POSE-01），每層具 Entry／Any／Exit 且狀態座標互不重疊', () => {
     const layers = (sm.children ?? []).filter((c) => c.type === 'StateMachineLayer');
-    expect(layers.map((l) => l.name)).toEqual(['CoreMotion', 'TailTrack', 'EyelidExpr', 'MouthExpr', 'BlinkSubLayer', 'LookX', 'LookY', 'Turn25D', 'TurnSquash', 'PetTilt', 'LocalPhysics']);
+    expect(layers.map((l) => l.name)).toEqual(['CoreMotion', 'TailTrack', 'EyelidExpr', 'MouthExpr', 'BlinkSubLayer', 'LookX', 'LookY', 'Turn25D', 'TurnSquash', 'PetTilt', 'LocalPhysics', 'PoseAdjust']);
     for (const l of layers) {
       const kids = l.children ?? [];
       for (const t of ['EntryState', 'AnyState', 'ExitState']) expect(kids.filter((c) => c.type === t), `${l.name} ${t}`).toHaveLength(1);

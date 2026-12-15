@@ -5,8 +5,8 @@
  * 請勿手改；manifest 變更時由 Manager 重新同步。
  */
 
-export const RIV_MANIFEST_SHA256 = "60fbd52d115cc9735e48721b9febd25f822a4c45c326ab138b80f50ab3cec9e9";
-export const RIV_MANIFEST_SIZE = 878991;
+export const RIV_MANIFEST_SHA256 = "b67d604c1918703a4db0dca50fb5ea1911734535f2555feb7eda9d9a2802eb8d";
+export const RIV_MANIFEST_SIZE = 881981;
 export const MANIFEST_VIEW_MODEL = "CatMainVM";
 
 export const MANIFEST_SLOT_NAMES = [
@@ -27,6 +27,9 @@ export const MANIFEST_SLOT_NAMES = [
   "slot_leg_L",
   "slot_leg_R",
   "slot_tail",
+  "slot_pose_sleep_curl",
+  "slot_pose_jump_leap",
+  "slot_pose_belly_roll",
 ] as const;
 
 export const MANIFEST_SLOT_UNIQUE_NAMES: Readonly<Record<(typeof MANIFEST_SLOT_NAMES)[number], string>> = {
@@ -47,6 +50,9 @@ export const MANIFEST_SLOT_UNIQUE_NAMES: Readonly<Record<(typeof MANIFEST_SLOT_N
   "slot_leg_L": "slot_leg_L-15",
   "slot_leg_R": "slot_leg_R-16",
   "slot_tail": "slot_tail-17",
+  "slot_pose_sleep_curl": "slot_pose_sleep_curl-18",
+  "slot_pose_jump_leap": "slot_pose_jump_leap-19",
+  "slot_pose_belly_roll": "slot_pose_belly_roll-20",
 };
 
 export const MANIFEST_VM_PROPERTIES = [

@@ -435,7 +435,7 @@ export const RIV_MANIFEST_RELATIVE_PATH = 'assets/rive/shinuan_cat_core.manifest
 /**
  * 核對 `assets/rive/shinuan_cat_core.manifest.json` 與其對應的實體 `.riv`（`file`、`versionedFile`）：
  * manifest 必須存在且可解析；sha256 為 64 碼小寫十六進位；version 為 sha256 前 12 碼；
- * 兩個實體檔皆存在且 size／SHA-256 逐一相符；17 槽 assetId 為 1..17、uniqueName 為 `<name>-<assetId>`。
+ * 兩個實體檔皆存在且 size／SHA-256 逐一相符；20 槽（17 基本＋3 姿勢）assetId 為 1..20、uniqueName 為 `<name>-<assetId>`。
  * 任一不符一律失敗（fail-closed）。
  * @param {string} repoRoot
  * @returns {{ check: string, ok: boolean, details: string[] }}
@@ -470,8 +470,8 @@ export function checkRivManifest(repoRoot) {
     details.push('versionedFile must be "shinuan_cat_core.<version>.riv".');
   }
   const slots = manifest.slots;
-  if (!Array.isArray(slots) || slots.length !== 17) {
-    details.push('slots must contain exactly 17 entries.');
+  if (!Array.isArray(slots) || slots.length !== 20) {
+    details.push('slots must contain exactly 20 entries (17 base + 3 pose slots; #252).');
   } else {
     slots.forEach((s, i) => {
       if (!s || s.assetId !== i + 1 || s.uniqueName !== `${s.name}-${i + 1}`) {
