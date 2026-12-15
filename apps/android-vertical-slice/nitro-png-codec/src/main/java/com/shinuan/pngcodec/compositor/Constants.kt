@@ -42,6 +42,21 @@ object CompositorConstants {
     "slot_arm_L", "slot_arm_R", "slot_paw_pad_L", "slot_paw_pad_R", "slot_leg_L", "slot_leg_R", "slot_tail",
   )
 
+  /**
+   * 專用姿勢槽（SHINUAN-C-POSE-01；assetId 18..20，皆為 body_torso 姿勢變體）。
+   * 與 TS `POSE_SLOT_NAMES`／`POSE_SLOT_VARIANTS` 一致；僅姿勢母片齊備時由舞台合成額外寫出。
+   */
+  val POSE_SLOT_VARIANTS: Map<String, String> = linkedMapOf(
+    "slot_pose_sleep_curl" to "pose_sleep_curl",
+    "slot_pose_jump_leap" to "pose_jump_leap",
+    "slot_pose_belly_roll" to "pose_belly_roll",
+  )
+
+  val POSE_SLOT_NAMES: List<String> = POSE_SLOT_VARIANTS.keys.toList()
+
+  /** 全舞台 20 槽（17 基本槽 + 3 姿勢槽），順序即 assetId 1..20。 */
+  val ALL_STAGE_SLOT_NAMES: List<String> = SLOT_NAMES + POSE_SLOT_NAMES
+
   val COMPOSITOR_PART_IDS: Set<String> = setOf(
     "head", "ear_L", "ear_R", "eye_socket_L", "eye_socket_R", "eye_iris", "nose", "body_torso",
     "chest_ruff", "arm_L", "arm_R", "paw_pad", "leg_L", "leg_R", "tail",

@@ -11,7 +11,14 @@
  * - 本檔屬 App 層（非 Game Core），可用 `Date.now()`／`performance.now()` 計時。
  */
 import type { KittenView } from '@shinuan/adoption-flow';
-import { SLOT_NAMES, type CompositorWarning } from '@shinuan/cat-compositor';
+import {
+  ALL_STAGE_SLOT_NAMES,
+  POSE_SLOT_NAMES,
+  POSE_SLOT_VARIANTS,
+  SLOT_NAMES,
+  type CompositorWarning,
+  type StageSlotName,
+} from '@shinuan/cat-compositor';
 import { compareWarnings, type WarningComparison } from '../view-model/kitten-card';
 import { isComposeCodec, type ComposeCodec } from '../native/png-codec-core';
 import { SlotFileSet } from '../native/slot-file-set';
@@ -379,7 +386,17 @@ export function getAppearanceCardUri(cacheKey: string, appearance: ComposeAppear
   return p;
 }
 
-/** Rive 注入用 17 槽 PNG；只保留最近 1 隻。 */
+/** 母片檔名是否含全部 3 組姿勢素材（`body_torso__<pose>__{fur_base,linework}.png`）。 */
+export function hasPoseMasterFiles(files: Readonly<Record<string, string>>): boolean {
+  return POSE_SLOT_NAMES.every((s) => ['fur_base', 'linework'].every((layer) => `body_torso__${POSE_SLOT_VARIANTS[s]}__${layer}.png` in files));
+}
+
+/** 舞台槽位名稱序列：含姿勢母片＝20 槽（assetId 1..20），否則 17 槽。 */
+export function stageSlotNamesFor(files: Readonly<Record<string, string>>): readonly StageSlotName[] {
+  return hasPoseMasterFiles(files) ? ALL_STAGE_SLOT_NAMES : SLOT_NAMES;
+}
+
+/** Rive 注入用舞台槽位 PNG（含姿勢素材母片時 20 槽，否則 17 槽）；只保留最近 1 隻。育種室卡片仍為 17 槽。 */
 export function getStageSlots(view: KittenView, groupId: string = DEFAULT_GROUP): Promise<EncodedSlot[]> {
   const id = view.kitten.kittenId;
   if (stageCache && stageCache.kittenId === id) {
@@ -397,15 +414,17 @@ export function getStageSlots(view: KittenView, groupId: string = DEFAULT_GROUP)
     const r = await n.composeStageSlots(nativeGroup, `stage:${id}`, toNativeAppearance(view.kitten.genetics.appearance));
     const composeMs = now() - t0;
     STAGE_TIMING.record('compose', composeMs);
-    if (r.slotUris.length !== SLOT_NAMES.length) {
-      throw new CompositingError('encode', `原生槽位數量不符：期望 ${SLOT_NAMES.length}，實得 ${r.slotUris.length}`);
+    // 舞台合成 20 槽（母片含姿勢素材時）；育種室卡片不經此路徑，維持 17 槽。缺姿勢槽不靜默略過（PIT-015）。
+    const stageSlots = stageSlotNamesFor(poolFiles(e));
+    if (r.slotUris.length !== stageSlots.length) {
+      throw new CompositingError('encode', `原生槽位數量不符：期望 ${stageSlots.length}，實得 ${r.slotUris.length}`);
     }
     const warnings = mapNativeWarnings(r.warnings, view.placeholderWarnings);
     const comparison = compareWarnings(warnings, view.placeholderWarnings);
     const names = r.slotUris.map(baseName);
     const fileSet = new SlotFileSet(names, (n2) => codec.removeSlotFile(n2), warnCleanup);
     const origin = `原生合成 ${INJECT_RESOLUTION}px cacheKey=stage:${id.slice(0, 12)}`;
-    const encoded: EncodedSlot[] = SLOT_NAMES.map((slot, i) => ({ slot, fileUri: r.slotUris[i]!, fileName: names[i]!, origin, fileSet }));
+    const encoded: EncodedSlot[] = stageSlots.map((slot, i) => ({ slot, fileUri: r.slotUris[i]!, fileName: names[i]!, origin, fileSet }));
     COMPOSE_LOG.push({ kittenId: id, purpose: 'stage', composeMs, snapshotOrEncodeMs: 0, runtimeWarnings: warnings, comparison });
     return encoded;
   })();

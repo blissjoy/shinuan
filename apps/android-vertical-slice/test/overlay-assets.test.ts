@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildOverlayAssets, buildSlotUriMap, SAFE_UNIQUE_NAME } from '../src/overlay/overlay-assets';
-import { SLOT_NAMES, slotUniqueName } from '../src/rive-stage/contract';
+import { POSE_SLOT_NAMES, SLOT_NAMES, slotUniqueName } from '../src/rive-stage/contract';
 
 const slots = SLOT_NAMES.map((slot) => ({ slot, fileUri: `file:///data/cache/${slot}.png` }));
 
@@ -28,6 +28,27 @@ describe('overlay-assets（#248，PIT-015：17 槽 uniqueName 映射完整）', 
     });
     expect(payload.rivSource).toBe('SGk=');
     expect(Object.keys(payload.slotFileUris)).toHaveLength(17);
+  });
+
+  it('20 槽：姿勢槽 18/19/20 uniqueName 與 Kotlin 完全一致，17 槽舊流程不變（PIT-015）', () => {
+    const poseSlots = POSE_SLOT_NAMES.map((slot) => ({ slot, fileUri: `file:///data/cache/${slot}.png` }));
+    const map = buildSlotUriMap([...slots, ...poseSlots]);
+    expect(Object.keys(map)).toHaveLength(20);
+    expect(POSE_SLOT_NAMES.map((s) => slotUniqueName(s))).toEqual([
+      'slot_pose_sleep_curl-18',
+      'slot_pose_jump_leap-19',
+      'slot_pose_belly_roll-20',
+    ]);
+    for (const s of poseSlots) {
+      expect(SAFE_UNIQUE_NAME.test(slotUniqueName(s.slot))).toBe(true);
+      expect(map[slotUniqueName(s.slot)]).toBe(s.fileUri);
+    }
+    expect(Object.keys(buildSlotUriMap(slots))).toHaveLength(17);
+  });
+
+  it('姿勢槽只給部分時拋錯（不得靜默略過）', () => {
+    const partial = POSE_SLOT_NAMES.slice(0, 2).map((slot) => ({ slot, fileUri: `file:///x/${slot}.png` }));
+    expect(() => buildSlotUriMap([...slots, ...partial])).toThrow(/姿勢槽不齊全/);
   });
 
   it('資產載入失敗會向上拋出（由狀態機轉為放養失敗）', async () => {

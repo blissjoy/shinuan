@@ -40,6 +40,8 @@ export interface ExtendedVisualOptions {
   readonly coatLength?: CoatLengthPhenotype | undefined;
   readonly noseColor?: PigmentedFeatureColor | FeatureColorInput | undefined;
   readonly pawPadColor?: PigmentedFeatureColor | FeatureColorInput | undefined;
+  /** 為 `true` 時額外合成 3 張專用姿勢槽（`assetId` 18..20，共 20 槽）；預設 `false`（17 槽）。 */
+  readonly includePoseSlots?: boolean | undefined;
 }
 
 /** 正規化後之鼻頭／肉球色（`secondaryHex` 恆為 `string | null`）。 */
@@ -74,6 +76,8 @@ export interface ResolvedVisualOptions {
   /** 實際用於合成之虹膜（未知值已回退）。 */
   readonly pupilColor: PupilColorTrait;
   readonly warnings: readonly CompositorWarning[];
+  /** 是否額外合成 3 張姿勢槽（僅 `options.includePoseSlots === true` 時為 `true`）。 */
+  readonly includePoseSlots: boolean;
 }
 
 function includes<T extends string>(list: readonly T[], value: unknown): value is T {
@@ -155,18 +159,28 @@ export function resolveVisualOptions(
     });
   }
 
-  return { coatLength, noseColor, pawPadColor, coatPattern, pupilColor, warnings };
+  return {
+    coatLength,
+    noseColor,
+    pawPadColor,
+    coatPattern,
+    pupilColor,
+    warnings,
+    includePoseSlots: options?.includePoseSlots === true,
+  };
 }
 
 /** 快取鍵輸入物件（§2.3）：`appearance` 原樣保留，其餘取解析後值。 */
 export function buildCacheKeyPayload(appearance: PetAppearance, resolved: ResolvedVisualOptions): unknown {
-  return {
+  const payload = {
     appearance,
     coatLength: resolved.coatLength,
     noseColor: resolved.noseColor,
     pawPadColor: resolved.pawPadColor,
     compositorVersion: COMPOSITOR_VERSION,
   };
+  // 預設（17 槽）快取鍵維持不變；僅 20 槽模式加入旗標以區分快取項目。
+  return resolved.includePoseSlots ? { ...payload, includePoseSlots: true } : payload;
 }
 
 /** `cacheKey = sha256(canonicalJson({ appearance, coatLength, noseColor, pawPadColor, compositorVersion: 'v1' }))`。 */

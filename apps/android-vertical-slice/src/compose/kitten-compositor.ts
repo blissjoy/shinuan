@@ -18,6 +18,7 @@ import {
   type CompositorWarning,
   type RgbaImage,
   type SlotName,
+  type StageSlotName,
 } from '@shinuan/cat-compositor';
 import { buildCardSnapshotLayout } from '../view-model/snapshot-layout';
 import type { ComposeCodec, DecodeEachItem, DecodeEachTimings } from '../native/png-codec-core';
@@ -157,7 +158,8 @@ export function composeCardSnapshot(kitten: ComposedKitten, outputSize: number):
 }
 
 export interface EncodedSlot {
-  readonly slot: SlotName;
+  /** 17 基本槽或 3 姿勢槽（assetId 18..20；僅舞台 20 槽時出現）。 */
+  readonly slot: StageSlotName;
   /** 原生寫入的 `file://` URI（Rive 以此載入，不再傳位元組）。 */
   readonly fileUri: string;
   readonly fileName: string;

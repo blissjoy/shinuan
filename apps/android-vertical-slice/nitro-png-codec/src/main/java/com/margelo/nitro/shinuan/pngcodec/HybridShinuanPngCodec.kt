@@ -274,14 +274,17 @@ class HybridShinuanPngCodec : HybridShinuanPngCodecSpec() {
       val dir = ComposeBridge.dir(ctx, "rive-slots")
       val written = ArrayList<File>()
       val uris = ArrayList<String>()
-      eng.submitStageSlots(groupId, cacheKey, ComposeBridge.toCore(appearance)) { slot, img ->
+      // 母片池含 3 組姿勢母片（傳入姿勢素材路徑）→ 20 槽；全缺 → 17 槽；部分缺漏由 hasPoseMasters 拋 ASSET_MISSING
+      val includePose = eng.hasPoseMasters()
+      val expected = if (includePose) CompositorConstants.ALL_STAGE_SLOT_NAMES.size else CompositorConstants.SLOT_NAMES.size
+      eng.submitStageSlots(groupId, cacheKey, ComposeBridge.toCore(appearance), includePose) { slot, img ->
         val name = ComposeBridge.slotFileName(cacheKey, slot)
         uris.add(ComposeBridge.writePngAtomic(img, dir, name))
         written.add(File(dir, name))
       }.whenComplete { r, t ->
         try {
           if (t != null) throw t
-          if (uris.size != CompositorConstants.SLOT_NAMES.size) {
+          if (uris.size != expected) {
             throw CompositorException(CompositorErrorCodes.INTERNAL, "slot count ${uris.size}")
           }
           p.resolve(ComposeStageResult(r.cacheKey, uris.toTypedArray(), ComposeBridge.warningStrings(r.warnings)))

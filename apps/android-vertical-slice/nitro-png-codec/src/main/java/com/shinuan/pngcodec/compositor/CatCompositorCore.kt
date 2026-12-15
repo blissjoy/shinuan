@@ -157,6 +157,9 @@ class CatCompositorCore(val pool: CatAssetPool) {
       "slot_leg_L" -> composeFur(p, "leg_L", p.limbVariant, token)
       "slot_leg_R" -> composeFur(p, "leg_R", p.limbVariant, token)
       "slot_tail" -> composeFur(p, "tail", v.tail, token)
+      // 專用姿勢槽（assetId 18..20）：沿用 composeFur 與該貓毛色／花色（不可略過，缺母片由 furPlan 以 ASSET_MISSING 拋出）
+      "slot_pose_sleep_curl", "slot_pose_jump_leap", "slot_pose_belly_roll" ->
+        composeFur(p, "body_torso", C.POSE_SLOT_VARIANTS.getValue(slot), token)
       else -> throw CompositorException(CompositorErrorCodes.INVALID_INPUT, "未知槽位 $slot")
     }
   }
