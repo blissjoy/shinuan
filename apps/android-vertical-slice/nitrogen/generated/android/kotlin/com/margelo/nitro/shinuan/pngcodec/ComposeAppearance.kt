@@ -47,6 +47,12 @@ data class ComposeAppearance(
   val secondaryHex: String?,
   @DoNotStrip
   @Keep
+  val lightnessDelta: Double?,
+  @DoNotStrip
+  @Keep
+  val saturationDelta: Double?,
+  @DoNotStrip
+  @Keep
   val coatLength: String?,
   @DoNotStrip
   @Keep
@@ -69,6 +75,8 @@ data class ComposeAppearance(
       && Objects.deepEquals(this.pupilColor, other.pupilColor)
       && Objects.deepEquals(this.primaryHex, other.primaryHex)
       && Objects.deepEquals(this.secondaryHex, other.secondaryHex)
+      && Objects.deepEquals(this.lightnessDelta, other.lightnessDelta)
+      && Objects.deepEquals(this.saturationDelta, other.saturationDelta)
       && Objects.deepEquals(this.coatLength, other.coatLength)
       && Objects.deepEquals(this.noseColor, other.noseColor)
       && Objects.deepEquals(this.pawPadColor, other.pawPadColor)
@@ -85,6 +93,8 @@ data class ComposeAppearance(
       pupilColor,
       primaryHex,
       secondaryHex,
+      lightnessDelta,
+      saturationDelta,
       coatLength,
       noseColor,
       pawPadColor
@@ -99,8 +109,8 @@ data class ComposeAppearance(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(head: String, ears: String, eyes: String, body: String, tail: String, coatPattern: String, pupilColor: String, primaryHex: String, secondaryHex: String?, coatLength: String?, noseColor: ComposeFeatureColor?, pawPadColor: ComposeFeatureColor?): ComposeAppearance {
-      return ComposeAppearance(head, ears, eyes, body, tail, coatPattern, pupilColor, primaryHex, secondaryHex, coatLength, noseColor, pawPadColor)
+    private fun fromCpp(head: String, ears: String, eyes: String, body: String, tail: String, coatPattern: String, pupilColor: String, primaryHex: String, secondaryHex: String?, lightnessDelta: Double?, saturationDelta: Double?, coatLength: String?, noseColor: ComposeFeatureColor?, pawPadColor: ComposeFeatureColor?): ComposeAppearance {
+      return ComposeAppearance(head, ears, eyes, body, tail, coatPattern, pupilColor, primaryHex, secondaryHex, lightnessDelta, saturationDelta, coatLength, noseColor, pawPadColor)
     }
   }
 }

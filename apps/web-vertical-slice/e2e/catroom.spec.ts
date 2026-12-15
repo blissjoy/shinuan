@@ -191,7 +191,7 @@ test('多房間（mock 7 隻）：房間 1/2 ⇄ 2/2 箭頭切換與第 2 間房
   await expect(page.getByTestId(`catroom-beam-${other}`)).toHaveCount(0);
   const z = async (id: string) => Number(await page.getByTestId(`catroom-slot-${id}`).evaluate((e) => getComputedStyle(e).zIndex));
   expect(await z(sel)).toBeGreaterThan(await z(other));
-  await expect(page.getByTestId(`catroom-slot-${other}`)).toHaveCSS('opacity', '0.78');
+  await expect(page.getByTestId(`catroom-slot-${other}`)).toHaveCSS('opacity', '1');
   await expect(page.getByTestId(`catroom-slot-${sel}`)).toHaveCSS('opacity', '1');
 
   // 切換品種回到單房：無頁碼、無箭頭、無點點

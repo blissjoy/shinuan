@@ -35,6 +35,8 @@ internal object ComposeBridge {
     pupilColor = a.pupilColor,
     primaryHex = a.primaryHex,
     secondaryHex = a.secondaryHex,
+    lightnessDelta = a.lightnessDelta ?: 0.0,
+    saturationDelta = a.saturationDelta ?: 0.0,
     coatLength = a.coatLength,
     noseColor = a.noseColor?.let { FeatureColor(it.id, it.hex, it.secondaryHex) },
     pawPadColor = a.pawPadColor?.let { FeatureColor(it.id, it.hex, it.secondaryHex) },

@@ -19,6 +19,9 @@ data class CatAppearance(
   val pupilColor: String,
   val primaryHex: String,
   val secondaryHex: String?,
+  /** 對齊 TS `colorParams`；依契約 §1.1 合成器直接採用 HEX，不再次疊加（與 TS `compositor.ts` 一致，僅保留欄位）。 */
+  val lightnessDelta: Double = 0.0,
+  val saturationDelta: Double = 0.0,
   val coatLength: String? = null,
   val noseColor: FeatureColor? = null,
   val pawPadColor: FeatureColor? = null,

@@ -227,7 +227,7 @@ export function CatRoomScreen(props: {
                   alignItems: 'center',
                   justifyContent: 'flex-end',
                   zIndex: Math.round(slot.anchor.yPct) + (slot.selected ? 200 : 0),
-                  opacity: slot.selected ? 1 : 0.78,
+                  opacity: 1,
                   transform: [{ scale: slot.selected ? 1.12 : 1 }],
                 }}
               >

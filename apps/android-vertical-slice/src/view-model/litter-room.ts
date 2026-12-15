@@ -221,7 +221,7 @@ export interface LitterRoomView {
 }
 
 export const LITTER_ROOM_TITLE = '暖暖育兒房';
-export const LITTER_ROOM_UNSELECTED_OPACITY = 0.78;
+export const LITTER_ROOM_UNSELECTED_OPACITY = 1;
 export const LITTER_ROOM_SELECTED_SCALE = 1.12;
 
 export function buildLitterRoomView(state: LitterRoomState, kittens: readonly KittenView[], status: R1LitterStatus | null): LitterRoomView {

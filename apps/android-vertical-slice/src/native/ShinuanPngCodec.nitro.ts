@@ -31,6 +31,9 @@ export interface ComposeAppearance {
   pupilColor: string;
   primaryHex: string;
   secondaryHex?: string;
+  /** 與 TS `colorParams` 對齊之選填欄位（預設 0）；合成器不再次疊加（契約 §1.1，TS `compositor.ts` 同樣忽略）。 */
+  lightnessDelta?: number;
+  saturationDelta?: number;
   coatLength?: string;
   noseColor?: ComposeFeatureColor;
   pawPadColor?: ComposeFeatureColor;

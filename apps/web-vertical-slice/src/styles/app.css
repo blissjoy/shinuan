@@ -874,7 +874,7 @@ select {
 }
 
 .catroom-slot[data-selected='false'] {
-  opacity: 0.78;
+  opacity: 1;
 }
 
 .catroom-ring {

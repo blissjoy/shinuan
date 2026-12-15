@@ -39,11 +39,14 @@ object CardLayout {
     require(outputSize > 0) { "outputSize 必須為正整數" }
     require(slotResolution > 0) { "slotResolution 必須為正數" }
     val k = outputSize.toDouble() / ARTBOARD_SIZE
+    // 槽位圖在 Artboard 中的寬度恆為 ARTBOARD_SIZE × p.scale（與 slotResolution 無關），
+    // 故取樣縮放須再乘 ARTBOARD_SIZE / slotResolution（D10；slotResolution=1024 時為 1，與舊公式相同）。
+    val resRatio = ARTBOARD_SIZE.toDouble() / slotResolution
     return SnapshotLayout(
       outputSize, outputSize,
       REST_POSE_SLOTS.map { p ->
-        val half = (slotResolution * p.scale) / 2
-        SnapshotLayer(p.slot, k * p.scale, k * (p.cx - half), k * (p.cy - half))
+        val half = (ARTBOARD_SIZE * p.scale) / 2
+        SnapshotLayer(p.slot, k * p.scale * resRatio, k * (p.cx - half), k * (p.cy - half))
       },
     )
   }

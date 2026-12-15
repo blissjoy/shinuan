@@ -51,13 +51,15 @@ namespace margelo::nitro::shinuan::pngcodec {
     std::string pupilColor     SWIFT_PRIVATE;
     std::string primaryHex     SWIFT_PRIVATE;
     std::optional<std::string> secondaryHex     SWIFT_PRIVATE;
+    std::optional<double> lightnessDelta     SWIFT_PRIVATE;
+    std::optional<double> saturationDelta     SWIFT_PRIVATE;
     std::optional<std::string> coatLength     SWIFT_PRIVATE;
     std::optional<ComposeFeatureColor> noseColor     SWIFT_PRIVATE;
     std::optional<ComposeFeatureColor> pawPadColor     SWIFT_PRIVATE;
 
   public:
     ComposeAppearance() = default;
-    explicit ComposeAppearance(std::string head, std::string ears, std::string eyes, std::string body, std::string tail, std::string coatPattern, std::string pupilColor, std::string primaryHex, std::optional<std::string> secondaryHex, std::optional<std::string> coatLength, std::optional<ComposeFeatureColor> noseColor, std::optional<ComposeFeatureColor> pawPadColor): head(head), ears(ears), eyes(eyes), body(body), tail(tail), coatPattern(coatPattern), pupilColor(pupilColor), primaryHex(primaryHex), secondaryHex(secondaryHex), coatLength(coatLength), noseColor(noseColor), pawPadColor(pawPadColor) {}
+    explicit ComposeAppearance(std::string head, std::string ears, std::string eyes, std::string body, std::string tail, std::string coatPattern, std::string pupilColor, std::string primaryHex, std::optional<std::string> secondaryHex, std::optional<double> lightnessDelta, std::optional<double> saturationDelta, std::optional<std::string> coatLength, std::optional<ComposeFeatureColor> noseColor, std::optional<ComposeFeatureColor> pawPadColor): head(head), ears(ears), eyes(eyes), body(body), tail(tail), coatPattern(coatPattern), pupilColor(pupilColor), primaryHex(primaryHex), secondaryHex(secondaryHex), lightnessDelta(lightnessDelta), saturationDelta(saturationDelta), coatLength(coatLength), noseColor(noseColor), pawPadColor(pawPadColor) {}
 
   public:
     friend bool operator==(const ComposeAppearance& lhs, const ComposeAppearance& rhs) = default;
@@ -82,6 +84,8 @@ namespace margelo::nitro {
         JSIConverter<std::string>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "pupilColor"))),
         JSIConverter<std::string>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "primaryHex"))),
         JSIConverter<std::optional<std::string>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "secondaryHex"))),
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "lightnessDelta"))),
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "saturationDelta"))),
         JSIConverter<std::optional<std::string>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "coatLength"))),
         JSIConverter<std::optional<margelo::nitro::shinuan::pngcodec::ComposeFeatureColor>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "noseColor"))),
         JSIConverter<std::optional<margelo::nitro::shinuan::pngcodec::ComposeFeatureColor>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "pawPadColor")))
@@ -98,6 +102,8 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "pupilColor"), JSIConverter<std::string>::toJSI(runtime, arg.pupilColor));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "primaryHex"), JSIConverter<std::string>::toJSI(runtime, arg.primaryHex));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "secondaryHex"), JSIConverter<std::optional<std::string>>::toJSI(runtime, arg.secondaryHex));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "lightnessDelta"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.lightnessDelta));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "saturationDelta"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.saturationDelta));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "coatLength"), JSIConverter<std::optional<std::string>>::toJSI(runtime, arg.coatLength));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "noseColor"), JSIConverter<std::optional<margelo::nitro::shinuan::pngcodec::ComposeFeatureColor>>::toJSI(runtime, arg.noseColor));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "pawPadColor"), JSIConverter<std::optional<margelo::nitro::shinuan::pngcodec::ComposeFeatureColor>>::toJSI(runtime, arg.pawPadColor));
@@ -120,6 +126,8 @@ namespace margelo::nitro {
       if (!JSIConverter<std::string>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "pupilColor")))) return false;
       if (!JSIConverter<std::string>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "primaryHex")))) return false;
       if (!JSIConverter<std::optional<std::string>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "secondaryHex")))) return false;
+      if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "lightnessDelta")))) return false;
+      if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "saturationDelta")))) return false;
       if (!JSIConverter<std::optional<std::string>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "coatLength")))) return false;
       if (!JSIConverter<std::optional<margelo::nitro::shinuan::pngcodec::ComposeFeatureColor>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "noseColor")))) return false;
       if (!JSIConverter<std::optional<margelo::nitro::shinuan::pngcodec::ComposeFeatureColor>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "pawPadColor")))) return false;

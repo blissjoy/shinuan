@@ -149,6 +149,8 @@ function toNativeAppearance(a: ComposeAppearance): NativeComposeAppearance {
     coatPattern: x.coatPattern,
     pupilColor: x.pupilColor,
     primaryHex: x.colorParams.primaryHex,
+    lightnessDelta: x.colorParams.lightnessDelta ?? 0,
+    saturationDelta: x.colorParams.saturationDelta ?? 0,
   };
   if (x.colorParams.secondaryHex) out.secondaryHex = x.colorParams.secondaryHex;
   if (x.coatLength) out.coatLength = x.coatLength;

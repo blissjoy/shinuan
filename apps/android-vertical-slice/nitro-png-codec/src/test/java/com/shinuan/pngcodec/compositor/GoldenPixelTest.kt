@@ -81,6 +81,9 @@ class GoldenPixelTest(private val case: GoldenCase) {
       return RgbaImage(w, h, d)
     }
 
+    private fun num(json: String, key: String): Double =
+      Regex("\"$key\":\\s*(-?[0-9.eE+-]+)").find(json)?.groupValues?.get(1)?.toDouble() ?: 0.0
+
     private fun str(json: String, key: String): String? =
       Regex("\"$key\":\\s*(null|\"([^\"]*)\")").find(json)?.let { if (it.groupValues[1] == "null") null else it.groupValues[2] }
 
@@ -98,7 +101,8 @@ class GoldenPixelTest(private val case: GoldenCase) {
             CatAppearance(
               head = s("head"), ears = s("ears"), eyes = s("eyes"), body = s("body"), tail = s("tail"),
               coatPattern = s("coatPattern"), pupilColor = s("pupilColor"),
-              primaryHex = s("primaryHex"), secondaryHex = str(j, "secondaryHex"), coatLength = str(j, "coatLength"),
+              primaryHex = s("primaryHex"), secondaryHex = str(j, "secondaryHex"),
+              lightnessDelta = num(j, "lightnessDelta"), saturationDelta = num(j, "saturationDelta"), coatLength = str(j, "coatLength"),
             ),
           ),
         )
@@ -173,6 +177,34 @@ class GoldenPixelTest(private val case: GoldenCase) {
     val e = maxErr(r.image.data, exp.data)
     println("GOLDEN card256 ${case.id} maxErr=$e")
     assertTrue("${case.id} 卡片最大誤差 $e > $MAX_ERR", e <= MAX_ERR)
+  }
+
+  /**
+   * D10 防呆：卡片不透明像素外框須涵蓋頭、身體、耳朵之合理比例（避免兩邊同錯時「縮成 1/4 散開」的解體圖過關）。
+   * rest pose：耳朵頂端約 y≈0.1、腳掌約 y≈0.9、尾巴最右約 x≈0.85，整體外框寬高約為畫布的 0.5～0.9。
+   */
+  @Test(timeout = HEAVY_TIMEOUT)
+  fun card256BoundingBoxIsSane() {
+    assumeTrue(engine != null)
+    val r = engine!!.composeCard("golden-bbox", case.appearance).image
+    val w = r.width
+    val h = r.height
+    var minX = w; var minY = h; var maxX = -1; var maxY = -1
+    for (y in 0 until h) for (x in 0 until w) {
+      if ((r.data[(y * w + x) * 4 + 3].toInt() and 0xFF) > 8) {
+        if (x < minX) minX = x
+        if (x > maxX) maxX = x
+        if (y < minY) minY = y
+        if (y > maxY) maxY = y
+      }
+    }
+    assertTrue("${case.id} 卡片無不透明像素", maxX >= 0)
+    val bw = (maxX - minX + 1).toDouble() / w
+    val bh = (maxY - minY + 1).toDouble() / h
+    assertTrue("${case.id} 外框寬 $bw 不在 [0.5,0.95]", bw in 0.5..0.95)
+    assertTrue("${case.id} 外框高 $bh 不在 [0.6,0.95]", bh in 0.6..0.95)
+    assertTrue("${case.id} 耳朵頂端 minY=$minY 過低（零件縮小散開？）", minY < h * 0.2)
+    assertTrue("${case.id} 腳掌底端 maxY=$maxY 過高（零件縮小散開？）", maxY > h * 0.8)
   }
 
   /** linework 不被毛色汙染：眼框槽位（僅線稿）之輸出不得隨毛色／花色而變。 */

@@ -30,6 +30,8 @@ function app(
   primaryHex: string,
   secondaryHex: string | null,
   pupilColor: PetAppearance['pupilColor'],
+  lightnessDelta = 0,
+  saturationDelta = 0,
 ): PetAppearance {
   return {
     head: 'flat_face',
@@ -39,7 +41,7 @@ function app(
     coatPattern,
     tail: 'short_bobtail',
     body: 'chubby',
-    colorParams: { primaryHex, secondaryHex, lightnessDelta: 0, saturationDelta: 0 },
+    colorParams: { primaryHex, secondaryHex, lightnessDelta, saturationDelta },
   };
 }
 
@@ -58,6 +60,9 @@ const CASES: GoldenCase[] = [
   { id: 'tortoiseshell', appearance: app('tortoiseshell', '#D9822B', '#3B2A20', 'copper') },
   { id: 'bicolor_tuxedo', appearance: app('bicolor_tuxedo', '#2E2E2E', null, 'emerald') },
   { id: 'starry_hetero', appearance: app('starry_rare', '#9EABB8', null, 'heterochromia_blue_gold') },
+  // D10：非 0 微調值（TS 合成器依契約 §1.1 直接採用 HEX、不再疊加；原生須同樣忽略，輸出須與 TS 一致）
+  { id: 'delta_plus', appearance: app('tabby_mackerel', '#E89246', '#A8572A', 'emerald', 0.08, 0.08) },
+  { id: 'delta_minus', appearance: app('solid', '#F7E2BC', null, 'amber', -0.08, -0.08) },
 ];
 
 function loadPool256(): CatAssetPool {
@@ -99,6 +104,8 @@ for (const c of CASES) {
     pupilColor: p.pupilColor,
     primaryHex: p.colorParams.primaryHex,
     secondaryHex: p.colorParams.secondaryHex,
+    lightnessDelta: p.colorParams.lightnessDelta,
+    saturationDelta: p.colorParams.saturationDelta,
     coatLength: c.options?.coatLength ?? null,
     warnings: s.warnings.length,
   };
