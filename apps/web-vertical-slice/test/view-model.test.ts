@@ -14,7 +14,7 @@ import { PLACEHOLDER_LABEL_PREFIX, buildKittenCard, compareWarnings, placeholder
 import { SUMMARY_TAG_LABELS, kittenGenderLabel, summaryTagLabel } from '../src/view-model/labels';
 import { PET_NAME_MAX_LENGTH_HINT } from '../src/view-model/naming';
 import { LOCKED_LABEL, PRESET_PARENTS, buildParentList, isOfferedPair, parentName } from '../src/view-model/parents';
-import { REST_POSE_SLOTS, buildCardSnapshotLayout } from '../src/view-model/snapshot-layout';
+import { REST_POSE_SLOTS, buildCardSnapshotLayout, buildFaceOverlayLayers, resolveHeadVariant } from '../src/view-model/snapshot-layout';
 import { UI_TOKENS, buildCssVariables, buildTokenStylesheet, cssVarName, knownPairIds, pairClass, tokenVar } from '../src/view-model/ui-tokens';
 
 const { fixture, source } = loadFixture(fixtureJson);
@@ -238,6 +238,47 @@ describe('卡片靜態圖版面（scene.rml rest pose 推導）', () => {
     expect(layout.layers[0]!.slot).toBe('slot_tail');
     expect(layout.layers[layout.layers.length - 1]!.slot).toBe('slot_nose');
     expect(() => buildCardSnapshotLayout(0, 1024)).toThrow(RangeError);
+  });
+
+  it('頭型分流：預設與 flat_face 逐值等同舊座標', () => {
+    expect(buildCardSnapshotLayout(256, 1024, 'flat_face')).toEqual(buildCardSnapshotLayout(256, 1024));
+    const nose = buildCardSnapshotLayout(1024, 1024).layers.find((l) => l.slot === 'slot_nose')!;
+    expect(nose.scale).toBeCloseTo(0.137, 10);
+    expect(nose.dy).toBeCloseTo(435 - 512 * 0.137, 10);
+  });
+
+  it.each([
+    ['flat_face', 394, 397.5, 435, 0.137],
+    ['chubby_round', 384, 387.5, 462, 0.137],
+    ['standard_round', 380, 383.5, 472, 0.137],
+    ['square_muzzle', 374, 377.5, 486, 0.148],
+  ] as const)('頭型 %s：眼／眼眶／鼻座標（1024 輸出）', (head, eye, socket, noseCy, noseScale) => {
+    const L = buildCardSnapshotLayout(1024, 1024, head);
+    const by = (s: string) => L.layers.find((l) => l.slot === s)!;
+    expect(by('slot_eye_iris_L').dy).toBeCloseTo(eye - 512 * 0.106, 8);
+    expect(by('slot_eye_iris_R').dy).toBeCloseTo(eye - 512 * 0.106, 8);
+    expect(by('slot_eye_socket_L').dy).toBeCloseTo(socket - 512 * 0.359, 8);
+    expect(by('slot_nose').dy).toBeCloseTo(noseCy - 512 * noseScale, 8);
+    expect(by('slot_nose').scale).toBeCloseTo(noseScale, 10);
+    expect(by('slot_head').dy).toBeCloseTo(411 - 512 * 0.62, 8);
+  });
+
+  it('resolveHeadVariant：取自 appearance.head，缺值／未知值回 flat_face', () => {
+    expect(resolveHeadVariant({ head: 'square_muzzle' })).toBe('square_muzzle');
+    expect(resolveHeadVariant({ head: 'nope' })).toBe('flat_face');
+    expect(resolveHeadVariant(undefined)).toBe('flat_face');
+  });
+
+  it('嘴／鬍鬚疊加版面：嘴 cy=nose.cy+43 scale=0.24；鬍鬚 cy=nose.cy scale=0.55；cx=512', () => {
+    const [mouth, whiskers] = buildFaceOverlayLayers(1024, 1024, 'standard_round');
+    expect(mouth!.overlay).toBe('mouth');
+    expect(mouth!.scale).toBeCloseTo(0.24, 10);
+    expect(mouth!.dx).toBeCloseTo(512 - 512 * 0.24, 8);
+    expect(mouth!.dy).toBeCloseTo(472 + 43 - 512 * 0.24, 8);
+    expect(whiskers!.overlay).toBe('whiskers');
+    expect(whiskers!.scale).toBeCloseTo(0.55, 10);
+    expect(whiskers!.dy).toBeCloseTo(472 - 512 * 0.55, 8);
+    expect(() => buildFaceOverlayLayers(0, 1024)).toThrow(RangeError);
   });
 });
 

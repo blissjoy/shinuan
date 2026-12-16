@@ -20,7 +20,14 @@ import {
   type SlotName,
   type StageSlotName,
 } from '@shinuan/cat-compositor';
-import { buildCardSnapshotLayout } from '../view-model/snapshot-layout';
+import {
+  DEFAULT_HEAD_VARIANT,
+  FACE_OVERLAY_FILES,
+  buildCardSnapshotLayout,
+  buildFaceOverlayLayers,
+  type FaceOverlayName,
+  type HeadVariant,
+} from '../view-model/snapshot-layout';
 import type { ComposeCodec, DecodeEachItem, DecodeEachTimings } from '../native/png-codec-core';
 import { SlotFileSet } from '../native/slot-file-set';
 
@@ -147,11 +154,70 @@ export function composeKitten(compositor: CatCompositor, appearance: Appearance,
   }
 }
 
-/** 一胎卡片靜態圖（`composeStaticWidgetSnapshot`）。 */
-export function composeCardSnapshot(kitten: ComposedKitten, outputSize: number): RgbaImage {
+/** 靜態圖疊加用之嘴／鬍鬚線稿（解碼後 RGBA；不屬合成器 17／20 槽契約）。 */
+export type FaceOverlays = Readonly<Record<FaceOverlayName, RgbaImage>>;
+
+/**
+ * 另行載入嘴（smile）與鬍鬚（standard）線稿（原生 `decodeEach`，與資產池相同路徑）；
+ * 缺檔或失敗拋 {@link CompositingError}。解碼緩衝區於 consume 返回後會被重用，故此處深拷貝。
+ */
+export async function loadFaceOverlays(io: AssetPoolIo): Promise<FaceOverlays> {
+  const names = Object.keys(FACE_OVERLAY_FILES) as FaceOverlayName[];
+  const items: DecodeEachItem[] = [];
+  for (const name of names) {
+    const file = FACE_OVERLAY_FILES[name];
+    const uri = io.files[file];
+    if (uri === undefined) throw new CompositingError('asset-fetch', `找不到五官疊加線稿：${file}`);
+    const layerName = file.replace(/\.png$/i, '');
+    if (RESOURCE_NAME.test(uri)) {
+      items.push({ layerName, source: { kind: 'resource', resName: uri } });
+      continue;
+    }
+    try {
+      items.push({ layerName, source: { kind: 'bytes', png: await io.fetchBytes(uri) } });
+    } catch (e) {
+      throw new CompositingError('asset-fetch', `五官疊加線稿讀取失敗：${file}（${msg(e)}）`, e);
+    }
+  }
+  const byLayer = new Map<string, RgbaImage>();
+  try {
+    await io.codec.decodeEach(items, (layerName, img) => {
+      byLayer.set(layerName, { width: img.width, height: img.height, data: new Uint8Array(img.data) });
+    });
+  } catch (e) {
+    throw new CompositingError('asset-decode', `五官疊加線稿解碼失敗：${msg(e)}`, e);
+  }
+  const out: Partial<Record<FaceOverlayName, RgbaImage>> = {};
+  for (const name of names) {
+    const img = byLayer.get(FACE_OVERLAY_FILES[name].replace(/\.png$/i, ''));
+    if (!img) throw new CompositingError('asset-decode', `五官疊加線稿未解出：${FACE_OVERLAY_FILES[name]}`);
+    out[name] = img;
+  }
+  return out as FaceOverlays;
+}
+
+/**
+ * 一胎卡片靜態圖（`composeStaticWidgetSnapshot`）。
+ * `headVariant` 預設 `flat_face`（維持舊座標）；提供 `overlays` 時於最上層 alpha-over 疊加嘴與鬍鬚。
+ */
+export function composeCardSnapshot(
+  kitten: ComposedKitten,
+  outputSize: number,
+  headVariant: HeadVariant = DEFAULT_HEAD_VARIANT,
+  overlays?: FaceOverlays,
+): RgbaImage {
   try {
     const first = kitten.slots[SLOT_NAMES[0]];
-    return composeStaticWidgetSnapshot(kitten.slots, buildCardSnapshotLayout(outputSize, first.width));
+    const layout = buildCardSnapshotLayout(outputSize, first.width, headVariant);
+    if (!overlays) return composeStaticWidgetSnapshot(kitten.slots, layout);
+    // 疊加層以偽槽位鍵（`__overlay_*`）併入版面；composeStaticWidgetSnapshot 不驗證槽位名稱，只依鍵取圖。
+    const ext: Record<string, RgbaImage> = { ...kitten.slots };
+    const extra = buildFaceOverlayLayers(outputSize, overlays.mouth.width, headVariant).map((o) => {
+      const key = `__overlay_${o.overlay}`;
+      ext[key] = overlays[o.overlay];
+      return { slot: key as SlotName, scale: o.scale, dx: o.dx, dy: o.dy };
+    });
+    return composeStaticWidgetSnapshot(ext as Record<SlotName, RgbaImage>, { ...layout, layers: [...layout.layers, ...extra] });
   } catch (e) {
     throw new CompositingError('snapshot', `卡片靜態圖產生失敗：${msg(e)}`, e);
   }
