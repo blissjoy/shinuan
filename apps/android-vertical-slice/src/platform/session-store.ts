@@ -17,6 +17,13 @@ function defaultStorage(): KeyValueStorage {
   return mod.default;
 }
 
+/** #254 Stage 3：UX 偏好／已領養貓存檔共用的 AsyncStorage 鍵值儲存（惰性載入套件；與 `AsyncKeyValueStorage` 結構相同）。 */
+export const createUxKeyValueStorage = (): KeyValueStorage => ({
+  getItem: (k) => defaultStorage().getItem(k),
+  setItem: (k, v) => defaultStorage().setItem(k, v),
+  removeItem: (k) => defaultStorage().removeItem(k),
+});
+
 export function createAsyncStorageSessionStore(storage: () => KeyValueStorage = defaultStorage): AdoptionSessionStore {
   return {
     load: () => storage().getItem(ADOPTION_SESSION_STORAGE_KEY),

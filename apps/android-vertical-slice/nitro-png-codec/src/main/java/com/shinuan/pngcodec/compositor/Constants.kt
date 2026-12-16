@@ -100,6 +100,12 @@ object CompositorConstants {
 
   fun layerKey(part: String, variant: String, layer: String): String = "${part}__${variant}__$layer"
 
+  /** 靜態卡片另行疊加之線稿母片名（非合成器零件；由 [DecodingMasterSource] 額外放行）。 */
+  val FACE_OVERLAY_LAYER_NAMES: Set<String> = setOf(
+    "mouth_expr__smile__linework",
+    "whiskers__standard__linework",
+  )
+
   fun isCompositorLayerName(name: String): Boolean {
     val m = LAYER_NAME_PATTERN.find(name) ?: return false
     return m.groupValues[1] in COMPOSITOR_PART_IDS

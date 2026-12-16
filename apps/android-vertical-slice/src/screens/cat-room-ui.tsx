@@ -18,6 +18,17 @@ import {
   type CatRoomRole,
   type CatRoomState,
 } from '../view-model/cat-room';
+import {
+  CAT_ROOM_DRAWER_DEFAULT_COLLAPSED,
+  DOUBLE_TAP_WINDOW_MS,
+  EMPTY_PICK_STATE,
+  cancelFocus,
+  focusCat,
+  isDoubleTap,
+  togglePick,
+  type PickState,
+} from '../view-model/adoption-ux';
+import { BounceOnPick, Breathing, HeartBurst, ICO_CHECK_SHARED } from './motion';
 import { COLORS } from './ui';
 
 const FONT = 'jf-openhuninn';
@@ -29,8 +40,9 @@ const ICO_CHEVRON = require('../../../../assets/scene/adoption-icons/ico_02_room
 const ICO_DROPDOWN = require('../../../../assets/scene/adoption-icons/ico_03_breed_dropdown.png');
 const ICO_MALE = require('../../../../assets/scene/adoption-icons/ico_04a_gender_male.png');
 const ICO_FEMALE = require('../../../../assets/scene/adoption-icons/ico_04b_gender_female.png');
-const ICO_PAW = require('../../../../assets/scene/adoption-icons/ico_06_cat_paw.png');
+const ICO_CHECK = ICO_CHECK_SHARED;
 const ICO_HEART = require('../../../../assets/scene/adoption-icons/ico_07_double_heart.png');
+const ICO_PAW = require('../../../../assets/scene/adoption-icons/ico_06_cat_paw.png');
 const VFX_ZZZ = require('../../../../assets/scene/adoption-icons/vfx_02_sleep_zzz.png');
 
 const DRAWER_BG = '#FBF4EA';
@@ -192,7 +204,41 @@ export function CatRoomScreen(props: {
   const [state, setState] = useState<CatRoomState>(() => createCatRoomState(role, props.views, props.currentParentId));
   const [menuOpen, setMenuOpen] = useState(false);
   const [stageW, setStageW] = useState(0);
+  const [pick, setPick] = useState<PickState>(EMPTY_PICK_STATE);
+  const [collapsed, setCollapsed] = useState(CAT_ROOM_DRAWER_DEFAULT_COLLAPSED);
+  const lastTap = useRef<{ id: string; atMs: number } | null>(null);
+  const tapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (tapTimer.current !== null) clearTimeout(tapTimer.current);
+    },
+    [],
+  );
   const view = useMemo(() => buildCatRoomView(state), [state]);
+  const select = (id: string): void => setState((s) => selectCatInRoom(s, id));
+  /** 單擊＝（稍候）放大檢視；雙擊＝選取／取消選取（打 ✓）。 */
+  const tap = (id: string): void => {
+    const now = Date.now();
+    if (tapTimer.current !== null) {
+      clearTimeout(tapTimer.current);
+      tapTimer.current = null;
+    }
+    if (isDoubleTap(lastTap.current, id, now)) {
+      lastTap.current = null;
+      select(id);
+      setPick((p) => togglePick(p, id));
+      return;
+    }
+    lastTap.current = { id, atMs: now };
+    tapTimer.current = setTimeout(() => {
+      tapTimer.current = null;
+      lastTap.current = null;
+      select(id);
+      setPick((p) => focusCat(p, id));
+    }, DOUBLE_TAP_WINDOW_MS);
+  };
+  const focusedView = pick.focusedId === null ? null : (view.slots.find((sl) => sl.parentId === pick.focusedId)?.view ?? null);
+  const pickedOffered = pick.pickedId !== null && props.isOffered(pick.pickedId);
   const catSize = stageW * 0.3;
   const info = view.infoCard;
   const male = role === 'father';
@@ -207,15 +253,16 @@ export function CatRoomScreen(props: {
 
       {/* 房內候選貓（百分比錨點） */}
       {stageW > 0
-        ? view.slots.map((slot) => {
+        ? view.slots.map((slot, slotIndex) => {
             const size = catSize * slot.anchor.scale;
+            const isPicked = pick.pickedId === slot.parentId;
             return (
               <Pressable
                 key={slot.parentId}
                 testID={`catroom-cat-${slot.parentId}`}
                 accessibilityRole="button"
                 accessibilityState={{ selected: slot.selected }}
-                onPress={() => setState((s) => selectCatInRoom(s, slot.parentId))}
+                onPress={() => tap(slot.parentId)}
                 style={{
                   position: 'absolute',
                   left: `${slot.anchor.xPct}%`,
@@ -233,13 +280,16 @@ export function CatRoomScreen(props: {
               >
                 {slot.showSelectionFx ? <Spotlight size={size} /> : null}
                 {slot.showSelectionFx ? <SelectionRing size={size} /> : null}
-                <View style={{ transform: [{ scaleX: slot.anchor.flipX ? -1 : 1 }] }}>
-                  <CatImage view={slot.view} size={size} testID={`catroom-cat-image-${slot.parentId}`} />
-                </View>
+                <BounceOnPick active={isPicked}>
+                  <Breathing index={slotIndex}>
+                    <View style={{ transform: [{ scaleX: slot.anchor.flipX ? -1 : 1 }] }}>
+                      <CatImage view={slot.view} size={size} testID={`catroom-cat-image-${slot.parentId}`} />
+                    </View>
+                  </Breathing>
+                </BounceOnPick>
                 {slot.showSleepZzz ? <SleepZzz size={size} /> : null}
-                {slot.showSelectionFx ? (
-                  <Image testID="catroom-ico-heart" source={ICO_HEART} style={{ position: 'absolute', top: -size * 0.12, alignSelf: 'center', width: size * 0.3, height: size * 0.3 }} resizeMode="contain" />
-                ) : null}
+                <HeartBurst active={isPicked} size={size} testID={`catroom-burst-${slot.parentId}`} />
+                {isPicked ? <Text testID={`catroom-pick-check-${slot.parentId}`} style={st.pickCheck}>✓</Text> : null}
               </Pressable>
             );
           })
@@ -323,15 +373,25 @@ export function CatRoomScreen(props: {
               testID={`catroom-avatar-${slot.parentId}`}
               accessibilityRole="button"
               accessibilityState={{ selected: slot.selected }}
-              onPress={() => setState((s) => selectCatInRoom(s, slot.parentId))}
+              onPress={() => tap(slot.parentId)}
               style={[st.avatar, slot.selected ? st.avatarOn : null]}
             >
               <CatImage view={slot.view} size={48} round testID={`catroom-avatar-image-${slot.parentId}`} />
+              {pick.pickedId === slot.parentId ? <Image testID={`catroom-avatar-check-${slot.parentId}`} source={ICO_CHECK} style={st.avatarCheck} resizeMode="contain" /> : null}
             </Pressable>
           ))}
         </View>
-        <View style={st.drawer} testID="catroom-drawer">
-          {info ? (
+        <View style={[st.drawer, collapsed ? st.drawerCollapsed : null]} testID="catroom-drawer">
+          <Pressable
+            testID="catroom-drawer-toggle"
+            accessibilityRole="button"
+            accessibilityLabel={collapsed ? '展開' : '收合'}
+            onPress={() => setCollapsed((c) => !c)}
+            style={st.toggleBtn}
+          >
+            <Text style={st.toggleText}>{collapsed ? '▴' : '▾'}</Text>
+          </Pressable>
+          {collapsed ? null : info ? (
             <>
               <View style={st.infoHead}>
                 <Image source={male ? ICO_MALE : ICO_FEMALE} style={st.gender} resizeMode="contain" />
@@ -356,19 +416,6 @@ export function CatRoomScreen(props: {
                   </View>
                 ) : null}
               </ScrollView>
-              <Pressable
-                testID="catroom-confirm"
-                accessibilityRole="button"
-                disabled={!props.isOffered(info.parentId)}
-                accessibilityState={{ disabled: !props.isOffered(info.parentId) }}
-                onPress={() => {
-                  if (props.isOffered(info.parentId)) props.onConfirm(info.parentId);
-                }}
-                style={({ pressed }) => [st.confirm, !props.isOffered(info.parentId) ? { opacity: 0.4 } : pressed ? { opacity: 0.8 } : null]}
-              >
-                <Image source={ICO_PAW} style={st.gender} resizeMode="contain" />
-                <Text style={st.confirmText}>{info.confirmLabel}</Text>
-              </Pressable>
             </>
           ) : (
             <Text testID="catroom-empty" style={st.small}>
@@ -377,6 +424,46 @@ export function CatRoomScreen(props: {
           )}
         </View>
       </View>
+
+      {/* 雙擊選中且可配對：右下角小型「就選牠 →」（取代原確認大按鈕） */}
+      {pickedOffered ? (
+        <Pressable
+          testID="catroom-confirm"
+          accessibilityRole="button"
+          onPress={() => props.onConfirm(pick.pickedId as string)}
+          style={[st.goBtn, { bottom: (collapsed ? 40 : DRAWER_HEIGHT) + 78 }]}
+        >
+          <Image source={ICO_PAW} style={{ width: 18, height: 18, marginRight: 4 }} resizeMode="contain" />
+          <Text style={st.confirmText}>{male ? '就選牠當爸爸 →' : '就選牠當媽媽 →'}</Text>
+        </Pressable>
+      ) : null}
+
+      {/* 單擊：拉到畫面中央放大檢視（附極簡 ♡ 選這隻／取消） */}
+      {focusedView !== null && pick.focusedId !== null ? (
+        <View testID="catroom-focus" style={st.backdrop}>
+          <View style={st.focusCard}>
+            <CatImage view={focusedView} size={Math.max(stageW * 0.5, 120)} testID="catroom-focus-img" />
+            <View style={{ flexDirection: 'row', marginTop: 10 }}>
+              <Pressable
+                testID="btn-focus-pick"
+                accessibilityRole="button"
+                disabled={!props.isOffered(pick.focusedId)}
+                accessibilityState={{ disabled: !props.isOffered(pick.focusedId) }}
+                onPress={() => {
+                  if (pick.focusedId !== null && props.isOffered(pick.focusedId)) props.onConfirm(pick.focusedId);
+                }}
+                style={[st.primaryBtn, { marginRight: 8 }, !props.isOffered(pick.focusedId) ? { opacity: 0.4 } : null]}
+              >
+                <Image source={ICO_HEART} style={{ width: 16, height: 16, marginRight: 4 }} resizeMode="contain" />
+                <Text style={st.confirmText}>選這隻</Text>
+              </Pressable>
+              <Pressable testID="btn-focus-cancel" accessibilityRole="button" onPress={() => setPick((p) => cancelFocus(p))} style={st.secondaryBtn}>
+                <Text style={st.confirmText}>取消</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -411,7 +498,16 @@ const st = StyleSheet.create({
   tag: { backgroundColor: COLORS.butter, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, marginRight: 4, marginBottom: 2 },
   tagText: { fontFamily: FONT, fontSize: 12, color: COLORS.text },
   warning: { fontFamily: FONT, fontSize: 12, color: COLORS.textSecondary, marginTop: 2 },
-  confirm: { position: 'absolute', right: 12, bottom: 12, flexDirection: 'row', height: 42, borderRadius: 21, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: CONFIRM_BG },
+  drawerCollapsed: { height: 40, paddingVertical: 4 },
+  toggleBtn: { position: 'absolute', top: 4, right: 8, minWidth: 40, height: 26, borderRadius: 13, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: COLORS.pink, alignItems: 'center', justifyContent: 'center', zIndex: 5 },
+  toggleText: { fontFamily: FONT, fontSize: 14, color: COLORS.text },
+  pickCheck: { position: 'absolute', top: 0, right: 0, width: 26, height: 26, borderRadius: 13, backgroundColor: COLORS.pinkStrong, color: '#FFFFFF', textAlign: 'center', lineHeight: 26, fontSize: 16, fontWeight: '700', overflow: 'hidden' },
+  avatarCheck: { position: 'absolute', right: -4, bottom: -4, width: 20, height: 20 },
+  goBtn: { position: 'absolute', right: 12, height: 40, borderRadius: 20, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: CONFIRM_BG, zIndex: 330 },
+  backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.4)', alignItems: 'center', justifyContent: 'center', zIndex: 340 },
+  focusCard: { backgroundColor: DRAWER_BG, borderRadius: 24, padding: 14, alignItems: 'center', borderWidth: 3, borderColor: COLORS.pink },
+  primaryBtn: { minHeight: 40, borderRadius: 20, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: CONFIRM_BG },
+  secondaryBtn: { minHeight: 40, borderRadius: 20, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: CONFIRM_BG, backgroundColor: '#FFFFFF' },
   confirmText: { fontFamily: FONT, fontSize: 15, fontWeight: '700', color: COLORS.text },
   fallbackName: { fontFamily: FONT, fontSize: 11, color: COLORS.text, position: 'absolute', bottom: 0 },
 });

@@ -20,6 +20,7 @@ import {
   type StageSlotName,
 } from '@shinuan/cat-compositor';
 import { compareWarnings, type WarningComparison } from '../view-model/kitten-card';
+import { FACE_OVERLAY_FILES } from '../view-model/snapshot-layout';
 import { isComposeCodec, type ComposeCodec } from '../native/png-codec-core';
 import { SlotFileSet } from '../native/slot-file-set';
 import type {
@@ -161,7 +162,12 @@ function requireNative(e: ComposeEnv, phase: 'compose' | 'encode' = 'compose'): 
 function ensureMasters(e: ComposeEnv): Promise<void> {
   if (mastersPromise === null) {
     const n = requireNative(e);
-    const layers = compositorLayerFiles(poolFiles(e));
+    const files = poolFiles(e);
+    // 靜態卡片另疊嘴／鬍鬚線稿（非合成器零件；原生端 FACE_OVERLAY_LAYER_NAMES 額外放行），須一併注入。
+    const overlays = Object.values(FACE_OVERLAY_FILES)
+      .filter((f) => Object.prototype.hasOwnProperty.call(files, f))
+      .map((f) => [f, files[f]!] as const);
+    const layers = [...compositorLayerFiles(files), ...overlays].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
     const p: Promise<void> = n
       .configureComposeMasters(
         layers.map(([f]) => f),
@@ -356,7 +362,8 @@ export type ComposeAppearance = Parameters<typeof composeKitten>[1];
 
 /**
  * 以外觀（`PetAppearance`）為輸入之卡片靜態圖（#232 PR-2／D21）：供 SCR-ADOPT-01 父母卡 displayAppearance 與
- * 前 3 格代表花色 topCoats[i].appearance。`cacheKey` 由呼叫端提供（相同外觀同 key，只合成一次）；
+ * 前 3 格代表花色 topCoats[i].appearance。`cacheKey` 由呼叫端提供（相同外觀同 key，只合成一次；
+ * 外觀含 `head`＝頭型，原生端據此選五官座標並疊嘴／鬍鬚，故 key 須對應完整外觀，呼叫端不得跨頭型共用 key）；
  * 既有 {@link getCardImageUri}／{@link getStageSlots} 行為不變。失敗不留快取，呼叫端應降級為 Swatch。
  */
 export function getAppearanceCardUri(cacheKey: string, appearance: ComposeAppearance, groupId: string = DEFAULT_GROUP): Promise<string> {

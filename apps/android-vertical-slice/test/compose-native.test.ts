@@ -106,6 +106,23 @@ describe('母片注入（一次）', () => {
     expect(files).not.toContain('notes.txt');
   });
 
+  it('嘴／鬍鬚疊加線稿（非合成器零件）存在於母片集時一併注入並維持排序；缺少時不注入', async () => {
+    native = createMockNative();
+    configureComposeEnv({
+      files: { ...FILES, 'mouth_expr__smile__linework.png': 'mouth_smile', 'whiskers__standard__linework.png': 'whiskers_std', 'mouth_expr__yawn__linework.png': 'yawn' },
+      fetchBytes: async () => new Uint8Array(),
+      codec,
+      native,
+    });
+    await getAppearanceCardUri('ov', firstKitten().kitten.genetics.appearance);
+    const [files, sources] = native.configure.mock.calls[0] as [string[], string[]];
+    expect(files).toContain('mouth_expr__smile__linework.png');
+    expect(files).toContain('whiskers__standard__linework.png');
+    expect(files).not.toContain('mouth_expr__yawn__linework.png');
+    expect(files).toEqual([...files].sort());
+    expect(sources[files.indexOf('whiskers__standard__linework.png')]).toBe('whiskers_std');
+  });
+
   it('母片注入失敗：合成拋 asset-pool 錯誤，且下次呼叫會重試', async () => {
     native = createMockNative();
     native.configure.mockRejectedValueOnce(new Error('boom')).mockRejectedValueOnce(new Error('boom2'));
