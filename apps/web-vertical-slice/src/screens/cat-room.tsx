@@ -16,6 +16,15 @@ import {
   selectCatRoomBreed,
   type CatRoomRole,
 } from '../view-model/cat-room';
+import {
+  CAT_ROOM_DRAWER_DEFAULT_COLLAPSED,
+  EMPTY_PICK_STATE,
+  cancelFocus,
+  focusCat,
+  staggerDelaySeconds,
+  togglePick,
+  type PickState,
+} from '../view-model/adoption-ux';
 import { pairClass } from '../view-model/ui-tokens';
 import { CAT_ROOM_ASSETS } from './cat-room-assets';
 
@@ -76,7 +85,8 @@ export function CatRoomScreen({ role, views, currentId, isOffered, onConfirm, on
   const view = buildCatRoomView(state);
   const isFather = role === 'father';
   const info = view.infoCard;
-  const confirmOk = info !== null && isOffered(info.parentId);
+  const [pick, setPick] = useState<PickState>(EMPTY_PICK_STATE);
+  const [collapsed, setCollapsed] = useState(CAT_ROOM_DRAWER_DEFAULT_COLLAPSED);
   return (
     <section className="screen catroom-screen" data-testid="screen-catroom" data-role={role} data-screen-id={isFather ? 'SCR-ADOPT-02A' : 'SCR-ADOPT-02B'}>
       <div className="catroom-stage" style={{ aspectRatio: `${CAT_ROOM_BASE_ASPECT.width} / ${CAT_ROOM_BASE_ASPECT.height}` }}>
@@ -164,24 +174,57 @@ export function CatRoomScreen({ role, views, currentId, isOffered, onConfirm, on
           </>
         ) : null}
 
-        {view.slots.map((s) => (
+        {pick.focusedId !== null ? <div className="litter-focus-dim" data-testid="catroom-focus-dim" aria-hidden="true" /> : null}
+
+        {view.slots.map((s, slotIndex) => {
+          const focused = pick.focusedId === s.parentId;
+          const picked = pick.pickedId === s.parentId;
+          return (
           <div
             key={s.parentId}
-            className="catroom-slot"
-            style={{ left: `${s.anchor.xPct}%`, top: `${s.anchor.yPct}%`, zIndex: s.selected ? 4 : 2 }}
+            className={`catroom-slot${focused ? ' litter-kitten-focused' : ''}${picked ? ' litter-kitten-picked' : ''}`}
+            style={{
+              left: focused ? '50%' : `${s.anchor.xPct}%`,
+              top: focused ? '56%' : `${s.anchor.yPct}%`,
+              zIndex: focused ? 8 : s.selected ? 4 : 2,
+            }}
             data-testid={`catroom-slot-${s.parentId}`}
             data-anchor={s.anchor.id}
             data-selected={s.selected}
+            data-focused={focused}
+            data-picked={picked}
           >
-            {s.showSelectionFx ? <span className="catroom-beam" aria-hidden="true" data-testid={`catroom-beam-${s.parentId}`} /> : null}
-            {s.showSelectionFx ? <span className="catroom-ring" data-testid={`catroom-ring-${s.parentId}`} /> : null}
-            {s.showSleepZzz ? <img className="catroom-zzz" src={CAT_ROOM_ASSETS.sleepZzz} alt="" aria-hidden="true" data-testid={`catroom-zzz-${s.parentId}`} /> : null}
-            {s.showSelectionFx ? <img className="catroom-heart" src={CAT_ROOM_ASSETS.doubleHeart} alt="" aria-hidden="true" data-testid={`catroom-heart-${s.parentId}`} /> : null}
+            {picked ? (
+              <span className="pick-hearts" aria-hidden="true">
+                <img className="pick-heart pick-heart-a" src={CAT_ROOM_ASSETS.doubleHeart} alt="" />
+                <img className="pick-heart pick-heart-b" src={CAT_ROOM_ASSETS.doubleHeart} alt="" />
+                <img className="pick-heart pick-heart-c" src={CAT_ROOM_ASSETS.doubleHeart} alt="" />
+              </span>
+            ) : null}
+            {picked ? (
+              <span className="pick-check" data-testid={`catroom-pick-check-${s.parentId}`} aria-label="已選定">
+                ✓
+              </span>
+            ) : null}
+            {focused ? <span className="catroom-beam" aria-hidden="true" data-testid={`catroom-beam-${s.parentId}`} /> : null}
+            {focused ? <span className="catroom-ring" data-testid={`catroom-ring-${s.parentId}`} /> : null}
+            {s.showSleepZzz && !focused ? <img className="catroom-zzz" src={CAT_ROOM_ASSETS.sleepZzz} alt="" aria-hidden="true" data-testid={`catroom-zzz-${s.parentId}`} /> : null}
             <button
               type="button"
               className="catroom-cat"
-              style={{ width: `${Math.round(s.anchor.scale * 100)}%`, transform: s.anchor.flipX ? 'scaleX(-1)' : 'none' }}
-              onClick={() => setState(selectCatInRoom(state, s.parentId))}
+              style={{
+                width: `${Math.round(s.anchor.scale * 100 * (focused ? 1.3 : 1))}%`,
+                transform: s.anchor.flipX ? 'scaleX(-1)' : 'none',
+                animationDelay: `${staggerDelaySeconds(slotIndex)}s`,
+              }}
+              onClick={() => {
+                setState(selectCatInRoom(state, s.parentId));
+                setPick((p) => focusCat(p, s.parentId));
+              }}
+              onDoubleClick={() => {
+                setState(selectCatInRoom(state, s.parentId));
+                setPick((p) => togglePick(p, s.parentId));
+              }}
               data-testid={`catroom-cat-${s.parentId}`}
               data-selected={s.selected}
               aria-label={s.view.parent.name}
@@ -189,10 +232,43 @@ export function CatRoomScreen({ role, views, currentId, isOffered, onConfirm, on
             >
               <CatImage view={s.view} className="catroom-cat-img" testId={`catroom-catimg-${s.parentId}`} />
             </button>
+            {focused ? (
+              <div className="focus-actions" data-testid="catroom-focus-actions">
+                <button
+                  type="button"
+                  className={`btn btn-primary ${pairClass('button.primary')}`}
+                  disabled={!isOffered(s.parentId)}
+                  onClick={() => onConfirm(s.parentId)}
+                  data-testid="btn-focus-pick"
+                >
+                  ♡ 選這隻
+                </button>
+                <button type="button" className={`btn btn-secondary ${pairClass('button.secondary')}`} onClick={() => setPick((p) => cancelFocus(p))} data-testid="btn-focus-cancel">
+                  取消
+                </button>
+              </div>
+            ) : null}
           </div>
-        ))}
+          );
+        })}
 
-        <div className="catroom-drawer">
+        {pick.pickedId !== null && isOffered(pick.pickedId) ? (
+          <button type="button" className={`btn btn-primary litter-go-home ${pairClass('button.primary')}`} onClick={() => onConfirm(pick.pickedId as string)} data-testid="catroom-confirm">
+            {isFather ? '就選牠當爸爸 →' : '就選牠當媽媽 →'}
+          </button>
+        ) : null}
+
+        <div className={`catroom-drawer${collapsed ? ' is-collapsed' : ''}`} data-collapsed={collapsed}>
+          <button
+            type="button"
+            className="drawer-toggle"
+            onClick={() => setCollapsed((c) => !c)}
+            aria-expanded={!collapsed}
+            aria-label={collapsed ? '展開面板' : '收合面板'}
+            data-testid="catroom-drawer-toggle"
+          >
+            {collapsed ? '▲' : '▼'}
+          </button>
           <div className="catroom-avatars" data-testid="catroom-avatars">
             {view.slots.map((s) => (
               <button
@@ -236,16 +312,6 @@ export function CatRoomScreen({ role, views, currentId, isOffered, onConfirm, on
                   ))}
                 </ul>
               ) : null}
-              <button
-                type="button"
-                className={`btn btn-primary catroom-confirm ${pairClass('button.primary')}`}
-                disabled={!confirmOk}
-                onClick={() => onConfirm(info.parentId)}
-                data-testid="catroom-confirm"
-              >
-                {info.confirmLabel}
-                <img className="hub-btn-icon" src={CAT_ROOM_ASSETS.paw} alt="" aria-hidden="true" />
-              </button>
             </div>
           ) : (
             <div className={`catroom-info ${pairClass('sheet.text')}`} data-testid="catroom-empty">

@@ -1211,6 +1211,241 @@ select {
   }
 }
 
+/* ---- #254 領養流程 UX 改版（Stage 2）---- */
+
+/* 中控台父母相框：輕微呼吸搖擺，右上角 ↻ 小圖示（整張卡片可點）。 */
+.hub-photo-frame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--space-unit) * 1.5);
+  border: var(--stroke-outline);
+  border-radius: var(--radius-card);
+  background-color: var(--color-bg-card);
+  box-shadow: var(--shadow-soft);
+  transform-origin: bottom center;
+  animation: hub-photo-sway 4.2s ease-in-out infinite;
+}
+
+.hub-photo-frame-mother {
+  animation-delay: -2.1s;
+}
+
+.hub-swap-icon {
+  position: absolute;
+  right: calc(var(--space-unit) * -1);
+  top: calc(var(--space-unit) * -1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--space-unit) * 7);
+  height: calc(var(--space-unit) * 7);
+  border: var(--stroke-outline);
+  border-radius: 50%;
+  background-color: var(--color-accent-butter);
+  color: var(--color-text-primary);
+  font-size: var(--font-label-size);
+  line-height: 1;
+}
+
+@keyframes hub-photo-sway {
+  0%,
+  100% {
+    transform: rotate(-1.2deg) scale(1);
+  }
+  50% {
+    transform: rotate(1.2deg) scale(1.025);
+  }
+}
+
+/* 貓咪房／育兒房底部白色面板：右上角收合／展開鈕。 */
+.catroom-drawer .drawer-toggle {
+  position: absolute;
+  right: calc(var(--space-unit) * 3);
+  top: calc(var(--space-unit) * -8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--space-unit) * 8);
+  height: calc(var(--space-unit) * 8);
+  padding: 0;
+  border: var(--stroke-outline);
+  border-radius: 50%;
+  background-color: var(--color-bg-card);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+}
+
+.catroom-drawer.is-collapsed {
+  padding-top: 0;
+  padding-bottom: 0;
+  gap: 0;
+}
+
+.catroom-drawer.is-collapsed .catroom-avatars,
+.catroom-drawer.is-collapsed .catroom-info {
+  display: none;
+}
+
+/* 站立貓：輕微呼吸／搖擺（每隻以 inline animation-delay 錯開）。 */
+.litter-cat,
+.catroom-cat {
+  transform-origin: bottom center;
+  animation: cat-breathe-sway 3.6s ease-in-out infinite;
+}
+
+@keyframes cat-breathe-sway {
+  0%,
+  100% {
+    margin-top: 0;
+    rotate: -0.8deg;
+  }
+  50% {
+    margin-top: calc(var(--space-unit) * -0.75);
+    rotate: 0.8deg;
+  }
+}
+
+/* 單擊：拉到中央放大檢視，其餘暗下。 */
+.litter-focus-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  background-color: var(--color-accent-butter);
+  opacity: 0.55;
+}
+
+.litter-kitten-focused {
+  left: 50%;
+  transition:
+    left 0.25s ease,
+    top 0.25s ease,
+    width 0.25s ease;
+}
+
+.focus-actions {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  z-index: 9;
+  display: flex;
+  gap: calc(var(--space-unit) * 2);
+  margin-top: calc(var(--space-unit) * 2);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+/* 雙擊選取：右上 ✓、彈跳、飄愛心。 */
+.litter-kitten-picked .litter-cat,
+.litter-kitten-picked .catroom-cat {
+  animation: pick-bounce 0.6s ease-out 1;
+}
+
+.pick-check {
+  position: absolute;
+  right: 8%;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--space-unit) * 7);
+  height: calc(var(--space-unit) * 7);
+  border-radius: 50%;
+  background-color: var(--color-accent-pink);
+  color: var(--color-text-primary);
+  font-size: var(--font-label-size);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.pick-hearts {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.pick-heart {
+  position: absolute;
+  top: 0;
+  width: 16%;
+  opacity: 0;
+  animation: pick-heart-rise 1.6s ease-out infinite;
+}
+
+.pick-heart-a {
+  left: 20%;
+}
+
+.pick-heart-b {
+  left: 45%;
+  animation-delay: 0.5s;
+}
+
+.pick-heart-c {
+  left: 68%;
+  animation-delay: 1s;
+}
+
+@keyframes pick-bounce {
+  0% {
+    margin-top: 0;
+  }
+  30% {
+    margin-top: calc(var(--space-unit) * -5);
+  }
+  55% {
+    margin-top: 0;
+  }
+  75% {
+    margin-top: calc(var(--space-unit) * -2);
+  }
+  100% {
+    margin-top: 0;
+  }
+}
+
+@keyframes pick-heart-rise {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(calc(var(--space-unit) * -14));
+    opacity: 0;
+  }
+}
+
+/* 右下角「帶牠回家 →」。 */
+.litter-go-home {
+  position: absolute;
+  right: calc(var(--space-unit) * 3);
+  bottom: calc(var(--space-unit) * 14);
+  z-index: 9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-photo-frame,
+  .litter-cat,
+  .catroom-cat,
+  .pick-heart,
+  .litter-kitten-picked .litter-cat,
+  .litter-kitten-picked .catroom-cat {
+    animation: none;
+  }
+  .pick-heart {
+    opacity: 1;
+  }
+}
+
 .lock-avatar {
   display: flex;
   align-items: center;

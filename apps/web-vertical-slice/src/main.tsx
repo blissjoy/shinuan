@@ -24,10 +24,11 @@ import { LOAD_FAILED_TEXT } from './components/r1-ui';
 import { VS_DEBUG, type BootDebugInfo } from './debug/vs-debug';
 import { exposeDebugApi } from './debug/expose';
 import { sampleClock } from './platform/clock';
-import { createLocalStorageSessionStore } from './platform/session-store';
+import { createBrowserKeyValueStorage, createLocalStorageSessionStore } from './platform/session-store';
 import { testToolsAllowed } from './platform/test-tools';
 import './styles/fonts.css';
 import './styles/app.css';
+import { hasPendingLitter, loadPersistedUx } from './view-model/adoption-ux';
 import { flowErrorText } from './view-model/flow';
 import { createSeedProvider } from './view-model/r1';
 import { buildTokenStylesheet, pairClass } from './view-model/ui-tokens';
@@ -115,8 +116,17 @@ async function start(): Promise<void> {
   };
   VS_DEBUG.boot = boot;
 
+  // 已領養且沒有待領養胎：直接進貓咪首頁（領養的貓存在獨立 localStorage key）。
+  const kv = createBrowserKeyValueStorage();
+  const persisted = loadPersistedUx(kv);
+  if (!hasPendingLitter(flow) && persisted.adopted !== null) {
+    flow = { ...flow, step: 'ADOPTED', adopted: persisted.adopted };
+  }
+
   root.render(
     <App
+      kv={kv}
+      persisted={persisted}
       source={source}
       initialFlow={flow}
       store={store}

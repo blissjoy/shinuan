@@ -57,7 +57,12 @@ function HubParentCard({ role, parentId, view, onOpen }: ParentSlotProps): React
   const tags = view === undefined ? [] : parentSummaryTagLabels(view);
   return (
     <button type="button" className={`hub-parent-card ${pairClass('card.text')}`} onClick={onOpen} data-testid={`hub-${role}-card`} data-parent-id={parentId}>
-      {view !== undefined ? <AppearanceImage appearance={view.displayAppearance} testId={`hub-${role}-image`} alt={parentName(parentId)} /> : null}
+      <span className={`hub-photo-frame ${isFather ? 'hub-photo-frame-father' : 'hub-photo-frame-mother'}`} data-testid={`hub-${role}-frame`}>
+        {view !== undefined ? <AppearanceImage appearance={view.displayAppearance} testId={`hub-${role}-image`} alt={parentName(parentId)} /> : null}
+        <span className="hub-swap-icon" data-testid={`hub-${role}-swap`} aria-hidden="true">
+          ↻
+        </span>
+      </span>
       <span className={`hub-role-pill ${isFather ? 'hub-role-father' : 'hub-role-mother'}`} data-testid={`hub-${role}-role`}>
         {isFather ? '♂ 爸爸' : '♀ 媽媽'}
       </span>
@@ -74,9 +79,6 @@ function HubParentCard({ role, parentId, view, onOpen }: ParentSlotProps): React
           ))}
         </span>
       ) : null}
-      <span className="hub-change-hint" data-testid={`hub-${role}-hint`}>
-        點此更換 ▾
-      </span>
     </button>
   );
 }

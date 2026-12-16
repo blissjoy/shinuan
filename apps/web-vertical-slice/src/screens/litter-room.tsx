@@ -17,6 +17,17 @@ import {
   selectLitterKitten,
   type LitterRoomState,
 } from '../view-model/litter-room';
+import {
+  EMPTY_PICK_STATE,
+  LITTER_DRAWER_DEFAULT_COLLAPSED,
+  cancelFocus,
+  confirmFocus,
+  focusCat,
+  raisedAnchorOf,
+  staggerDelaySeconds,
+  togglePick,
+  type PickState,
+} from '../view-model/adoption-ux';
 import { PET_NAME_MAX_LENGTH_HINT, getPetNameErrorMessage, pickNextRandomPetName } from '../view-model/naming';
 import { SIBLING_NOTICE_TEXT } from '../view-model/r1';
 import { pairClass } from '../view-model/ui-tokens';
@@ -102,20 +113,28 @@ export interface LitterRoomScreenProps {
   readonly status: R1LitterStatus | null;
   /** 命名時之底層（流程步驟為 VIEW_KITTEN 回房時聚焦之小貓）。 */
   readonly preferredKittenId: string | null;
+  /** 左上 ←：由 App 依「是否已選定」決定開哪種確認框。 */
   readonly onBack: () => void;
+  /** 「帶牠回家 →」：以已選定（✓）的貓進入命名。 */
   readonly onAdopt: (kittenId: string) => void;
-  readonly onFindNext: () => void;
+  /** 回報目前已選定（✓）的貓，供 App 的 ← 確認框分流。 */
+  readonly onPickedChange?: (kittenId: string | null) => void;
   /** 命名彈窗（NAMING 時由 App 提供；彈窗疊在房間上方）。 */
   readonly modal?: React.ReactNode;
   /** VFX-03 過場節點（有值時疊在最上層）。 */
   readonly intro?: React.ReactNode;
 }
 
-export function LitterRoomScreen({ litter, parentViews, kittens, status, preferredKittenId, onBack, onAdopt, onFindNext, modal, intro }: LitterRoomScreenProps): React.JSX.Element {
+export function LitterRoomScreen({ litter, parentViews, kittens, status, preferredKittenId, onBack, onAdopt, onPickedChange, modal, intro }: LitterRoomScreenProps): React.JSX.Element {
   const [state, setState] = useState<LitterRoomState>(() => createLitterRoomState(kittens, preferredKittenId));
+  const [pick, setPick] = useState<PickState>(EMPTY_PICK_STATE);
+  const [collapsed, setCollapsed] = useState(LITTER_DRAWER_DEFAULT_COLLAPSED);
   const view = buildLitterRoomView(state, kittens, status);
   const info = view.infoCard;
   const select = (id: string): void => setState((s) => selectLitterKitten(s, kittens, id));
+  useEffect(() => {
+    onPickedChange?.(pick.pickedId);
+  }, [pick.pickedId, onPickedChange]);
   const fatherView = parentViews?.find((p) => p.parent.parentId === litter.fatherParentId);
   const motherView = parentViews?.find((p) => p.parent.parentId === litter.motherParentId);
   const celebration = view.celebration;
@@ -137,10 +156,6 @@ export function LitterRoomScreen({ litter, parentViews, kittens, status, preferr
             <h2 className="litter-title-text" data-testid="litter-title">
               {view.title}
             </h2>
-            <span className="litter-subtitle" data-testid="litter-count">
-              <img className="litter-sparkle" src={LITTER_ROOM_ASSETS.sparkleStars} alt="" aria-hidden="true" />
-              {view.subtitle}
-            </span>
           </div>
           {view.capsuleText !== null ? (
             <span className={`catroom-page litter-capsule ${pairClass('card.text')}`} data-testid="litter-capsule">
@@ -174,18 +189,40 @@ export function LitterRoomScreen({ litter, parentViews, kittens, status, preferr
           </div>
         ))}
 
-        {view.slots.map((s) => (
+        {pick.focusedId !== null ? <div className="litter-focus-dim" data-testid="litter-focus-dim" aria-hidden="true" /> : null}
+
+        {view.slots.map((s, slotIndex) => {
+          const raised = raisedAnchorOf(slotIndex);
+          const focused = pick.focusedId === s.kittenId;
+          const picked = pick.pickedId === s.kittenId;
+          const left = focused ? 50 : raised.xPct;
+          const top = focused ? 56 : raised.yPct;
+          const scale = focused ? 1.1 : raised.scale;
+          return (
           <div
             key={s.kittenId}
-            className="catroom-slot litter-kitten"
-            style={{ left: `${s.anchor.xPct}%`, top: `${s.anchor.yPct}%`, width: `${Math.round(s.anchor.scale * 40)}%`, zIndex: s.selected ? 4 : 2, opacity: s.opacity }}
+            className={`catroom-slot litter-kitten${focused ? ' litter-kitten-focused' : ''}${picked ? ' litter-kitten-picked' : ''}`}
+            style={{ left: `${left}%`, top: `${top}%`, width: `${Math.round(scale * 40)}%`, zIndex: focused ? 8 : s.selected ? 4 : 2, opacity: s.opacity }}
             data-testid={`litter-slot-${s.view.kitten.kittenIndex}`}
             data-anchor={s.anchor.id}
             data-selected={s.selected}
+            data-focused={focused}
+            data-picked={picked}
           >
-            {s.showSelectionFx ? <span className="catroom-beam" aria-hidden="true" data-testid={`litter-beam-${s.view.kitten.kittenIndex}`} /> : null}
-            {s.showSelectionFx ? <span className="catroom-ring" data-testid={`litter-ring-${s.view.kitten.kittenIndex}`} /> : null}
-            {s.showSelectionFx ? <img className="catroom-heart" src={LITTER_ROOM_ASSETS.doubleHeart} alt="" aria-hidden="true" data-testid={`litter-heart-${s.view.kitten.kittenIndex}`} /> : null}
+            {picked ? (
+              <span className="pick-hearts" aria-hidden="true" data-testid={`litter-pick-hearts-${s.view.kitten.kittenIndex}`}>
+                <img className="pick-heart pick-heart-a" src={LITTER_ROOM_ASSETS.doubleHeart} alt="" />
+                <img className="pick-heart pick-heart-b" src={LITTER_ROOM_ASSETS.doubleHeart} alt="" />
+                <img className="pick-heart pick-heart-c" src={LITTER_ROOM_ASSETS.doubleHeart} alt="" />
+              </span>
+            ) : null}
+            {picked ? (
+              <span className="pick-check" data-testid={`litter-pick-check-${s.view.kitten.kittenIndex}`} aria-label="已選定">
+                ✓
+              </span>
+            ) : null}
+            {focused ? <span className="catroom-beam" aria-hidden="true" data-testid={`litter-beam-${s.view.kitten.kittenIndex}`} /> : null}
+            {focused ? <span className="catroom-ring" data-testid={`litter-ring-${s.view.kitten.kittenIndex}`} /> : null}
             {celebration !== null && celebration.kittenId === s.kittenId ? (
               <span className="litter-egg-particles" aria-hidden="true" data-testid="vfx-egg-particles">
                 <img src={LITTER_ROOM_ASSETS.sparkleStars} alt="" className="litter-particle litter-particle-a" />
@@ -198,10 +235,18 @@ export function LitterRoomScreen({ litter, parentViews, kittens, status, preferr
               className="catroom-cat litter-cat"
               style={{
                 width: '100%',
-                transform: `${s.anchor.flipX ? 'scaleX(-1) ' : ''}${s.selected ? `scale(${LITTER_ROOM_SELECTED_SCALE})` : ''}`.trim() || 'none',
+                transform: `${s.anchor.flipX ? 'scaleX(-1) ' : ''}${focused ? `scale(${LITTER_ROOM_SELECTED_SCALE})` : ''}`.trim() || 'none',
                 transformOrigin: 'bottom center',
+                animationDelay: `${staggerDelaySeconds(slotIndex)}s`,
               }}
-              onClick={() => select(s.kittenId)}
+              onClick={() => {
+                select(s.kittenId);
+                setPick((p) => focusCat(p, s.kittenId));
+              }}
+              onDoubleClick={() => {
+                select(s.kittenId);
+                setPick((p) => togglePick(p, s.kittenId));
+              }}
               data-testid={`litter-cat-${s.view.kitten.kittenIndex}`}
               data-kitten-id={s.kittenId}
               data-selected={s.selected}
@@ -210,10 +255,37 @@ export function LitterRoomScreen({ litter, parentViews, kittens, status, preferr
             >
               <KittenImage view={s.view} className="catroom-cat-img" testId={`litter-catimg-${s.view.kitten.kittenIndex}`} />
             </button>
+            {focused ? (
+              <div className="focus-actions" data-testid="litter-focus-actions">
+                <button type="button" className={`btn btn-primary ${pairClass('button.primary')}`} onClick={() => setPick((p) => confirmFocus(p))} data-testid="btn-focus-pick">
+                  ♡ 選這隻
+                </button>
+                <button type="button" className={`btn btn-secondary ${pairClass('button.secondary')}`} onClick={() => setPick((p) => cancelFocus(p))} data-testid="btn-focus-cancel">
+                  取消
+                </button>
+              </div>
+            ) : null}
           </div>
-        ))}
+          );
+        })}
 
-        <div className="catroom-drawer">
+        {pick.pickedId !== null ? (
+          <button type="button" className={`btn btn-primary litter-go-home ${pairClass('button.primary')}`} onClick={() => onAdopt(pick.pickedId as string)} data-testid="btn-adopt">
+            帶牠回家 →
+          </button>
+        ) : null}
+
+        <div className={`catroom-drawer${collapsed ? ' is-collapsed' : ''}`} data-collapsed={collapsed}>
+          <button
+            type="button"
+            className="drawer-toggle"
+            onClick={() => setCollapsed((c) => !c)}
+            aria-expanded={!collapsed}
+            aria-label={collapsed ? '展開面板' : '收合面板'}
+            data-testid="litter-drawer-toggle"
+          >
+            {collapsed ? '▲' : '▼'}
+          </button>
           <div className="catroom-avatars" data-testid="litter-avatars">
             {view.avatarRow.map((a, i) => {
               if (a === null) return <span key={`empty-${i}`} className="catroom-avatar litter-avatar-empty" aria-hidden="true" />;
@@ -272,22 +344,6 @@ export function LitterRoomScreen({ litter, parentViews, kittens, status, preferr
                     {l}
                   </Chip>
                 ))}
-              </div>
-              <div className="litter-actions">
-                <div className="litter-next">
-                  <button type="button" className={`btn btn-secondary ${pairClass('button.secondary')}`} disabled={view.next.disabled} onClick={onFindNext} data-testid="btn-find-next">
-                    {view.next.label}
-                  </button>
-                  {view.next.lockedHint !== null ? (
-                    <span className="litter-locked-hint" role="status" data-testid="litter-locked-hint">
-                      {view.next.lockedHint}
-                    </span>
-                  ) : null}
-                </div>
-                <button type="button" className={`btn btn-primary ${pairClass('button.primary')}`} onClick={() => onAdopt(info.kittenId)} data-testid="btn-adopt">
-                  {view.adoptLabel}
-                  <img className="hub-btn-icon" src={LITTER_ROOM_ASSETS.doubleHeart} alt="" aria-hidden="true" />
-                </button>
               </div>
             </div>
           ) : (
