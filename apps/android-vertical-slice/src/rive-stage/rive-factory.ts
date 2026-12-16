@@ -5,7 +5,7 @@
  * R7 問題 1 根因與修正：`@rive-app/react-native` 0.5.18 新 Runtime（experimental，預設 backend）
  * 的 Android AssetLoader 以 DataSourceResolver 解析 referencedAssets，只認 `sourceUrl`／`sourceAssetId`／
  * `sourceAsset`，`{ image: RiveImage }` 會被靜默略過（只有 legacy backend 處理 image 欄位），
- * 於是 17 個槽位 PNG 都沒有註冊，舞台只剩 .riv 內建的向量線條。
+ * 於是 17（含姿勢槽時 20）個槽位 PNG 都沒有註冊，舞台只剩 .riv 內建的向量線條。
  * 做法：槽位 PNG 以 `{ sourceUrl: 'file://…', type: 'image' }` 交給 Runtime；loadCdn 固定 false。
  *
  * #190（ADR-005）：槽位 PNG 已由原生模組（ShinuanPngCodec）在編碼時直接寫成 App 私有快取檔，

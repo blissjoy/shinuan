@@ -15,7 +15,7 @@ import { configureComposeEnv } from './compose-service';
 // tsconfig 為 `types: []`；Hermes 內建全域 atob（D8 release 讀 drawable／raw 位元組用）。
 declare const atob: (data: string) => string;
 
-const DIR = '../../../../assets/cats/{exotic_flat_face,shared_variants}/';
+const DIR = '../../../../assets/cats/{exotic_flat_face,shared_variants,poses}/';
 
 /** 檔名（含 `.png`）→ Metro 資產編號。 */
 export const PART_ASSETS: Readonly<Record<string, number>> = Object.freeze({
@@ -155,6 +155,28 @@ export const PART_ASSETS: Readonly<Record<string, number>> = Object.freeze({
   'body_torso__giant_fluffy__mask_calico_patch_a.png': require('../../../../assets/cats/shared_variants/body_torso__giant_fluffy__mask_calico_patch_a.png'),
   'body_torso__giant_fluffy__mask_calico_patch_b.png': require('../../../../assets/cats/shared_variants/body_torso__giant_fluffy__mask_calico_patch_b.png'),
   'body_torso__giant_fluffy__mask_starry_rare.png': require('../../../../assets/cats/shared_variants/body_torso__giant_fluffy__mask_starry_rare.png'),
+  // 專用姿勢母片（21 張；SHINUAN-C-POSE-01／#252，assets/cats/poses：3 姿勢 × fur_base＋linework＋5 花色遮罩）
+  'body_torso__pose_sleep_curl__fur_base.png': require('../../../../assets/cats/poses/body_torso__pose_sleep_curl__fur_base.png'),
+  'body_torso__pose_sleep_curl__linework.png': require('../../../../assets/cats/poses/body_torso__pose_sleep_curl__linework.png'),
+  'body_torso__pose_sleep_curl__mask_tabby_mackerel.png': require('../../../../assets/cats/poses/body_torso__pose_sleep_curl__mask_tabby_mackerel.png'),
+  'body_torso__pose_sleep_curl__mask_bicolor_tuxedo.png': require('../../../../assets/cats/poses/body_torso__pose_sleep_curl__mask_bicolor_tuxedo.png'),
+  'body_torso__pose_sleep_curl__mask_calico_patch_a.png': require('../../../../assets/cats/poses/body_torso__pose_sleep_curl__mask_calico_patch_a.png'),
+  'body_torso__pose_sleep_curl__mask_calico_patch_b.png': require('../../../../assets/cats/poses/body_torso__pose_sleep_curl__mask_calico_patch_b.png'),
+  'body_torso__pose_sleep_curl__mask_starry_rare.png': require('../../../../assets/cats/poses/body_torso__pose_sleep_curl__mask_starry_rare.png'),
+  'body_torso__pose_jump_leap__fur_base.png': require('../../../../assets/cats/poses/body_torso__pose_jump_leap__fur_base.png'),
+  'body_torso__pose_jump_leap__linework.png': require('../../../../assets/cats/poses/body_torso__pose_jump_leap__linework.png'),
+  'body_torso__pose_jump_leap__mask_tabby_mackerel.png': require('../../../../assets/cats/poses/body_torso__pose_jump_leap__mask_tabby_mackerel.png'),
+  'body_torso__pose_jump_leap__mask_bicolor_tuxedo.png': require('../../../../assets/cats/poses/body_torso__pose_jump_leap__mask_bicolor_tuxedo.png'),
+  'body_torso__pose_jump_leap__mask_calico_patch_a.png': require('../../../../assets/cats/poses/body_torso__pose_jump_leap__mask_calico_patch_a.png'),
+  'body_torso__pose_jump_leap__mask_calico_patch_b.png': require('../../../../assets/cats/poses/body_torso__pose_jump_leap__mask_calico_patch_b.png'),
+  'body_torso__pose_jump_leap__mask_starry_rare.png': require('../../../../assets/cats/poses/body_torso__pose_jump_leap__mask_starry_rare.png'),
+  'body_torso__pose_belly_roll__fur_base.png': require('../../../../assets/cats/poses/body_torso__pose_belly_roll__fur_base.png'),
+  'body_torso__pose_belly_roll__linework.png': require('../../../../assets/cats/poses/body_torso__pose_belly_roll__linework.png'),
+  'body_torso__pose_belly_roll__mask_tabby_mackerel.png': require('../../../../assets/cats/poses/body_torso__pose_belly_roll__mask_tabby_mackerel.png'),
+  'body_torso__pose_belly_roll__mask_bicolor_tuxedo.png': require('../../../../assets/cats/poses/body_torso__pose_belly_roll__mask_bicolor_tuxedo.png'),
+  'body_torso__pose_belly_roll__mask_calico_patch_a.png': require('../../../../assets/cats/poses/body_torso__pose_belly_roll__mask_calico_patch_a.png'),
+  'body_torso__pose_belly_roll__mask_calico_patch_b.png': require('../../../../assets/cats/poses/body_torso__pose_belly_roll__mask_calico_patch_b.png'),
+  'body_torso__pose_belly_roll__mask_starry_rare.png': require('../../../../assets/cats/poses/body_torso__pose_belly_roll__mask_starry_rare.png'),
 });
 
 /** 檔名 → Metro 解析後之 URI（debug 為 Metro http URI）。 */

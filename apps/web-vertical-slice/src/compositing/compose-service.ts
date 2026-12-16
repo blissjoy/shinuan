@@ -73,7 +73,7 @@ async function composeFor(view: KittenView, purpose: 'card' | 'stage') {
   const { pool } = await getPool();
   if (activeFault() === 'compose') throw new CompositingError('compose', '合成失敗：診斷用故障注入（vsFault=compose）');
   const compositor = createKittenCompositor(pool);
-  const composed = composeKitten(compositor, view.kitten.genetics.appearance, now);
+  const composed = composeKitten(compositor, view.kitten.genetics.appearance, now, purpose === 'stage');
   const comparison = compareWarnings(composed.warnings, view.placeholderWarnings);
   return { composed, comparison, purpose };
 }

@@ -5,7 +5,7 @@
  * 並逐槽回報 `loaded`／`missing`／`fallback`／`error` 與原因；不得靜默略過。
  */
 
-import { SLOT_NAMES, type SlotName } from '@shinuan/cat-compositor';
+import { ALL_STAGE_SLOT_NAMES, SLOT_NAMES, type StageSlotName } from '@shinuan/cat-compositor';
 import { validatePngDetailed } from './png-validate';
 import type { DecodedImageLike, RiveFileAssetLike, RiveRuntimeFacade } from './types';
 
@@ -19,7 +19,7 @@ export interface SlotSource {
 }
 
 export interface SlotReport {
-  readonly slot: SlotName;
+  readonly slot: StageSlotName;
   readonly status: SlotStatus;
   /** 使用的圖檔或合成來源；`missing` 為 `null`。 */
   readonly origin: string | null;
@@ -42,13 +42,13 @@ export interface UnexpectedAssetReport {
 
 export interface SlotInjectionResult {
   readonly slots: readonly SlotReport[];
-  /** `.riv` 請求、但不在 17 槽位清單內的資產。 */
+  /** `.riv` 請求、但不在 20 槽位清單內的資產。 */
   readonly unexpectedAssets: readonly UnexpectedAssetReport[];
 }
 
 export interface SlotImageSet {
   /** 依槽位名稱提供來源；缺項視為該槽位缺圖。 */
-  readonly sources: Readonly<Partial<Record<SlotName, SlotSource>>>;
+  readonly sources: Readonly<Partial<Record<StageSlotName, SlotSource>>>;
   /**
    * 缺圖時是否以 1×1 全透明 PNG 暫代（契約 §3.1 `slot_chest_ruff` 短毛作法）。
    * 預設 `false`：缺圖即回報 `missing`，不暗中補圖。
@@ -62,9 +62,10 @@ export const TRANSPARENT_1X1_PNG: Uint8Array = Uint8Array.from(
   (c) => c.charCodeAt(0),
 );
 
-const SLOT_SET: ReadonlySet<string> = new Set(SLOT_NAMES);
+const BASE_SLOT_SET: ReadonlySet<string> = new Set(SLOT_NAMES);
+const SLOT_SET: ReadonlySet<string> = new Set(ALL_STAGE_SLOT_NAMES);
 
-export function isSlotName(name: string): name is SlotName {
+export function isSlotName(name: string): name is StageSlotName {
   return SLOT_SET.has(name);
 }
 
@@ -139,10 +140,10 @@ async function decodeOne(
  * Rive 的 `assetLoader` 必須同步回傳，因此解碼須在建立 Rive 實例前完成。
  */
 export async function prepareSlotInjection(runtime: Pick<RiveRuntimeFacade, 'decodeImage'>, set: SlotImageSet) {
-  const prepared = new Map<SlotName, Prepared>();
+  const prepared = new Map<StageSlotName, Prepared>();
 
   try {
-    for (const slot of SLOT_NAMES) {
+    for (const slot of ALL_STAGE_SLOT_NAMES) {
       const src = set.sources[slot];
       if (src !== undefined) {
         prepared.set(slot, await decodeOne(runtime, src.pngBytes, src.origin, false, null));
@@ -167,8 +168,8 @@ export async function prepareSlotInjection(runtime: Pick<RiveRuntimeFacade, 'dec
     throw e;
   }
 
-  const requested = new Set<SlotName>();
-  const injectErrors = new Map<SlotName, string>();
+  const requested = new Set<StageSlotName>();
+  const injectErrors = new Map<StageSlotName, string>();
   const unexpected: UnexpectedAssetReport[] = [];
 
   /** 傳給 Rive 的同步 assetLoader；回傳 `true` 表示已處理該資產。 */
@@ -178,7 +179,7 @@ export async function prepareSlotInjection(runtime: Pick<RiveRuntimeFacade, 'dec
       return false;
     }
     if (!isSlotName(asset.name)) {
-      unexpected.push({ assetName: asset.name, isImage: true, reason: '不在 17 個 slot_* 槽位清單內，轉接層不處理' });
+      unexpected.push({ assetName: asset.name, isImage: true, reason: '不在 20 個 slot_* 槽位清單內，轉接層不處理' });
       return false;
     }
     const slot = asset.name;
@@ -198,9 +199,12 @@ export async function prepareSlotInjection(runtime: Pick<RiveRuntimeFacade, 'dec
     }
   };
 
-  /** Rive 載入完成後呼叫，產出逐槽報告。 */
+  /** Rive 載入完成後呼叫，產出逐槽報告（17 基本槽永遠納入；3 個姿勢槽於提供來源或 .riv 請求時納入）。 */
   const finalize = (): SlotInjectionResult => {
-    const slots: SlotReport[] = SLOT_NAMES.map((slot) => {
+    const activeSlots = ALL_STAGE_SLOT_NAMES.filter(
+      (slot) => BASE_SLOT_SET.has(slot) || set.sources[slot] !== undefined || requested.has(slot),
+    );
+    const slots: SlotReport[] = activeSlots.map((slot) => {
       const p = prepared.get(slot)!;
       const requestedByRiv = requested.has(slot);
       const base = { slot, origin: p.origin, width: p.width, height: p.height, isPlaceholder: p.isPlaceholder, requestedByRiv };

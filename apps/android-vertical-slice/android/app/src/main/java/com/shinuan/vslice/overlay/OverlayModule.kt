@@ -80,11 +80,11 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
   }
 
   /**
-   * 原子複製 .riv 與 17 槽 PNG 至 `filesDir/overlay-active/`（`cat.riv`＋`<uniqueName>.png`）。
+   * 原子複製 .riv 與 17／20 槽 PNG 至 `filesDir/overlay-active/`（`cat.riv`＋`<uniqueName>.png`）。
    *
    * @param rivSource 三種形式擇一：`file://<絕對路徑>`／絕對路徑（須位於 App filesDir 或 cacheDir 內）、
    *   `res:<res/raw 或 drawable 資源名>`、其餘視為 base64 位元組。
-   * @param slotFileUrisJson JSON 物件 `{ "<uniqueName>": "file://<絕對路徑>" ×17 }`，
+   * @param slotFileUrisJson JSON 物件 `{ "<uniqueName>": "file://<絕對路徑>" ×17 或 ×20 }`，
    *   uniqueName 例 `slot_head-1`（僅允許 `[A-Za-z0-9_-]`），路徑須位於 App filesDir 或 cacheDir 內。
    * @return overlay-active 目錄絕對路徑。
    */
@@ -97,8 +97,26 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
           return@Thread
         }
         val slots = JSONObject(slotFileUrisJson)
-        if (slots.length() != OverlayRiveView.SLOT_COUNT) {
-          promise.reject("E_OVERLAY_ASSETS", "槽位數量必須為 ${OverlayRiveView.SLOT_COUNT}，實際 ${slots.length()}")
+        if (!OverlayRiveView.isValidSlotCount(slots.length())) {
+          promise.reject(
+            "E_OVERLAY_ASSETS",
+            "槽位數量必須為 ${OverlayRiveView.SLOT_COUNT} 或 ${OverlayRiveView.SLOT_COUNT + OverlayRiveView.POSE_SLOT_COUNT}，實際 ${slots.length()}",
+          )
+          return@Thread
+        }
+        // PIT-015：姿勢槽（18..20）須全有或全無，且 uniqueName 與 TS 完全一致，不得靜默略過。
+        val slotNames = mutableListOf<String>()
+        val nameIt = slots.keys()
+        while (nameIt.hasNext()) slotNames.add(nameIt.next())
+        val poseMissing = OverlayRiveView.missingPoseNames(slotNames)
+        if (poseMissing.isNotEmpty()) {
+          promise.reject("E_OVERLAY_ASSETS", "姿勢槽不齊全，缺少：${poseMissing.joinToString()}")
+          return@Thread
+        }
+        if (slots.length() == OverlayRiveView.SLOT_COUNT + OverlayRiveView.POSE_SLOT_COUNT &&
+          !slotNames.containsAll(OverlayRiveView.POSE_UNIQUE_NAMES)
+        ) {
+          promise.reject("E_OVERLAY_ASSETS", "20 槽但姿勢槽 uniqueName 不符：${OverlayRiveView.POSE_UNIQUE_NAMES.joinToString()}")
           return@Thread
         }
         val active = CatOverlayService.assetDir(ctx)

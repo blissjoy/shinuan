@@ -81,16 +81,43 @@ export const SLOT_NAMES = Object.freeze([
 export type SlotName = (typeof SLOT_NAMES)[number];
 
 /**
- * 17 槽 `assetId`（#120 R-1、ADR-004 P-09；單一真相來源）。
- * 順序即契約 §3.1 槽位順序，`assetId` 為 1..17；`assets.rml` 與 manifest 須逐一相符。
+ * 專用姿勢槽（SHINUAN-C-POSE-01 Stage 1；`assetId` 18..20，皆為 `body_torso` 姿勢變體）。
+ * 預設 `compose` 不產出；僅 `includePoseSlots: true` 時額外合成。
  */
+export const POSE_SLOT_NAMES = Object.freeze([
+  'slot_pose_sleep_curl',
+  'slot_pose_jump_leap',
+  'slot_pose_belly_roll',
+] as const);
+export type PoseSlotName = (typeof POSE_SLOT_NAMES)[number];
+
+/** 姿勢槽對應之 `body_torso` 變體 ID（資產檔名 `body_torso__<variant>__<layer>.png`）。 */
+export const POSE_SLOT_VARIANTS: Readonly<Record<PoseSlotName, string>> = Object.freeze({
+  slot_pose_sleep_curl: 'pose_sleep_curl',
+  slot_pose_jump_leap: 'pose_jump_leap',
+  slot_pose_belly_roll: 'pose_belly_roll',
+});
+
+/** 全舞台 20 槽（17 基本槽 + 3 姿勢槽），順序即 `assetId` 1..20。 */
+export const ALL_STAGE_SLOT_NAMES = Object.freeze([...SLOT_NAMES, ...POSE_SLOT_NAMES] as const);
+export type StageSlotName = SlotName | PoseSlotName;
+
+/**
+ * 20 槽 `assetId`（#120 R-1、ADR-004 P-09；單一真相來源）。
+ * 順序即契約 §3.1 槽位順序，`assetId` 1..17 為基本槽、18..20 為姿勢槽；`assets.rml` 與 manifest 須逐一相符。
+ */
+export const STAGE_SLOT_ASSET_IDS: Readonly<Record<StageSlotName, number>> = Object.freeze(
+  Object.fromEntries(ALL_STAGE_SLOT_NAMES.map((name, i) => [name, i + 1])) as Record<StageSlotName, number>,
+);
+
+/** 17 基本槽 `assetId`（1..17；向後相容匯出）。 */
 export const SLOT_ASSET_IDS: Readonly<Record<SlotName, number>> = Object.freeze(
   Object.fromEntries(SLOT_NAMES.map((name, i) => [name, i + 1])) as Record<SlotName, number>,
 );
 
-/** 槽位 `uniqueName`（`<name>-<assetId>`，例：`slot_head-1`..`slot_tail-17`）。 */
-export function slotUniqueName(slot: SlotName): string {
-  return `${slot}-${SLOT_ASSET_IDS[slot]}`;
+/** 槽位 `uniqueName`（`<name>-<assetId>`，例：`slot_head-1`..`slot_tail-17`、`slot_pose_belly_roll-20`）。 */
+export function slotUniqueName(slot: StageSlotName): string {
+  return `${slot}-${STAGE_SLOT_ASSET_IDS[slot]}`;
 }
 
 /** 帶毛零件（§2.2 A）。 */

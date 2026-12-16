@@ -15,7 +15,7 @@ import {
   type RiveRuntimeFacade,
   type SlotSource,
 } from '@shinuan/cat-rive-web';
-import type { SlotName } from '@shinuan/cat-compositor';
+import type { StageSlotName } from '@shinuan/cat-compositor';
 
 /** 診斷面板固定顯示之控制方式（Q3 規則③）。 */
 export const RIVE_CONTROL_MODE_LABEL = 'ViewModel Data Binding（ADR-004 第 2a 單）';
@@ -52,7 +52,7 @@ export function liveStageCount(stats: StageStats = STAGE_STATS): number {
 export interface MountStageOptions {
   readonly canvas: unknown;
   readonly loadRivBytes: () => Promise<Uint8Array>;
-  readonly slots: ReadonlyArray<{ readonly slot: SlotName; readonly pngBytes: Uint8Array; readonly origin: string }>;
+  readonly slots: ReadonlyArray<{ readonly slot: StageSlotName; readonly pngBytes: Uint8Array; readonly origin: string }>;
   readonly runtimeOptions?: LoadWebgl2RuntimeOptions;
   /** 測試注入之假 Runtime；未提供時載入真實 `@rive-app/webgl2`。 */
   readonly runtime?: RiveRuntimeFacade;
@@ -99,7 +99,7 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
     throw new StageError('riv-fetch', `.riv 讀取失敗：${msg(e)}`, e);
   }
 
-  const sources: Partial<Record<SlotName, SlotSource>> = {};
+  const sources: Partial<Record<StageSlotName, SlotSource>> = {};
   for (const s of options.slots) sources[s.slot] = { pngBytes: s.pngBytes, origin: s.origin };
 
   let handle: CatRiveWebHandle;

@@ -13,7 +13,7 @@ interface BehaviorOutput {
   fun onPosition(centerX: Float, footY: Float)
 }
 
-enum class BehaviorState { IDLE, SIT, WALK, PLAY, JUMP_PREP, JUMP_AIR, LAND_SQUASH, SLEEP, DRAGGING, FALLING, PET }
+enum class BehaviorState { IDLE, SIT, WALK, PLAY, JUMP_PREP, JUMP_AIR, LAND_SQUASH, SLEEP, DRAGGING, FALLING, PET, BELLY_ROLL }
 
 /**
  * 桌面自主行為狀態機（#248 Step 2，D1 重力垂直落下、D3 活潑節奏）。純 JVM Kotlin：
@@ -41,6 +41,8 @@ class DesktopBehaviorEngine(
     const val LOCAL_JUMP_PREP = 2f
     const val LOCAL_JUMP_AIR = 3f
     const val LOCAL_LAND_SQUASH = 4f
+    const val LOCAL_BELLY_ROLL = 5f
+    const val DOUBLE_TAP_WINDOW_SEC = 0.8f
 
     private const val GRAVITY_SCREENS_PER_SEC2 = 3.0f // g = screenH * 3.0（px/s²）
     private const val PEAK_CLEARANCE_RATIO = 0.06f // apex 高於較高端 6% 螢幕高
@@ -82,6 +84,7 @@ class DesktopBehaviorEngine(
   private var targetX = 0f
   private var targetFootY = 0f
 
+  private var tapWindow = 0f // 連點視窗剩餘秒數（>0 時再點一次即為雙擊）
   private var resumeStateAfterPet: BehaviorState = BehaviorState.IDLE
   private val cache = HashMap<String, Float>()
   private val boolCache = HashMap<String, Boolean>()
@@ -137,6 +140,7 @@ class DesktopBehaviorEngine(
     platforms = if (list.any { it.enabled && it.kind == PerchKind.DOCK }) list else PerchGrid.createPlatforms(PerchPreset.DEFAULT)
     val grounded = state == BehaviorState.IDLE || state == BehaviorState.SIT || state == BehaviorState.WALK ||
       state == BehaviorState.PLAY || state == BehaviorState.SLEEP || state == BehaviorState.PET ||
+      state == BehaviorState.BELLY_ROLL ||
       state == BehaviorState.LAND_SQUASH || state == BehaviorState.JUMP_PREP
     if (grounded && platformById(currentPlatformId) == null) startFalling()
   }
@@ -189,6 +193,13 @@ class DesktopBehaviorEngine(
       -> return
       else -> {}
     }
+    // 摸頭短時間內連點 2 次：進入露肚翻滾
+    if (state != BehaviorState.BELLY_ROLL && tapWindow > 0f) {
+      enterBellyRoll()
+      return
+    }
+    if (state == BehaviorState.BELLY_ROLL) return
+    tapWindow = DOUBLE_TAP_WINDOW_SEC
     if (state != BehaviorState.PET) resumeStateAfterPet = BehaviorState.IDLE
     state = BehaviorState.PET
     stateTimer = PET_DURATION_SEC
@@ -202,6 +213,7 @@ class DesktopBehaviorEngine(
   fun tick(dtSec: Float) {
     val dt = dtSec.coerceIn(0f, MAX_DT)
     if (dt <= 0f) return
+    if (tapWindow > 0f) tapWindow = (tapWindow - dt).coerceAtLeast(0f)
     when (state) {
       BehaviorState.IDLE, BehaviorState.SIT -> tickRest(dt)
       BehaviorState.WALK, BehaviorState.PLAY -> tickMove(dt)
@@ -222,6 +234,10 @@ class DesktopBehaviorEngine(
           setNum("petTilt", 0f)
           enterRest()
         }
+      }
+      BehaviorState.BELLY_ROLL -> {
+        stateTimer -= dt
+        if (stateTimer <= 0f) enterRest()
       }
       BehaviorState.DRAGGING -> {}
     }
@@ -253,6 +269,15 @@ class DesktopBehaviorEngine(
     setNum("turnDir", 0f)
   }
 
+  private fun enterBellyRoll() {
+    state = BehaviorState.BELLY_ROLL
+    stateTimer = 4f + rng.nextFloat() * 3f // 4～7 秒
+    tapWindow = 0f
+    drive(CORE_IDLE, LOCAL_BELLY_ROLL, sleeping = false, eyelid = 1f, mouth = 0f, tail = 1f)
+    setNum("petTilt", 0f)
+    setNum("turnDir", 0f)
+  }
+
   private fun enterWalk(play: Boolean) {
     state = if (play) BehaviorState.PLAY else BehaviorState.WALK
     stateTimer = 3f + rng.nextFloat() * 3f
@@ -275,11 +300,12 @@ class DesktopBehaviorEngine(
       return
     }
     val cur = platformById(currentPlatformId)
-    val options = ArrayList<Int>() // 0 walk,1 play,2 jump,3 rest
+    val options = ArrayList<Int>() // 0 walk,1 play,2 jump,3 rest,4 belly roll
     if (cur != null && PerchGrid.canWalkOnPlatform(cur, screenW, catW) && walkRange(cur) != null) {
       options.add(0)
       options.add(1)
     }
+    if (cur != null) options.add(4) // 玩耍／撒嬌循環：依機率露肚翻滾
     val targets = jumpTargets(cur)
     if (targets.isNotEmpty()) {
       options.add(2)
@@ -290,6 +316,7 @@ class DesktopBehaviorEngine(
       0 -> enterWalk(false)
       1 -> enterWalk(true)
       2 -> enterJumpPrep(targets[rng.nextInt(targets.size)])
+      4 -> enterBellyRoll()
       else -> enterRest()
     }
   }
@@ -397,6 +424,8 @@ class DesktopBehaviorEngine(
     state = BehaviorState.JUMP_AIR
     currentPlatformId = null
     drive(CORE_IDLE, LOCAL_JUMP_AIR, sleeping = false, eyelid = 0f, mouth = 0f, tail = 1f)
+    // 起跳姿勢圖鏡像：往左跳（targetX < 起點）turnDir=-1，否則 +1（PoseAdjust 層依此水平翻面）
+    setNum("turnDir", if (targetX < centerX) -1f else 1f)
   }
 
   private fun tickJumpAir(dt: Float) {

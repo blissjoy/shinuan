@@ -25,10 +25,13 @@ import {
   PATTERN_WHITE_HEX,
   SHORT_LEGS_BODY,
   SHORT_LEGS_LIMB_VARIANT,
+  POSE_SLOT_NAMES,
+  POSE_SLOT_VARIANTS,
   SLOT_NAMES,
   STARRY_SCREEN_HEX,
   TABBY_FALLBACK_FACTOR,
   type FurPartId,
+  type PoseSlotName,
   type SlotName,
 } from './constants';
 import {
@@ -342,7 +345,8 @@ export interface ComposedCatParts {
   readonly resolved: ResolvedVisualOptions;
   /** 實際使用之品種變體（未知變體已回退至測試貓基準）。 */
   readonly variants: Readonly<{ head: string; ears: string; eyes: string; body: string; tail: string }>;
-  readonly slots: Readonly<Record<SlotName, RgbaImage>>;
+  /** 預設 17 槽；`includePoseSlots: true` 時另含 3 張姿勢槽（共 20 槽）。 */
+  readonly slots: Readonly<Record<SlotName, RgbaImage>> & Readonly<Partial<Record<PoseSlotName, RgbaImage>>>;
   readonly warnings: readonly CompositorWarning[];
   /** 建立合成器時提供 `widgetSnapshotLayout` 才會同步輸出（§2.3 iOS Widget 靜態快照），否則為 `null`。 */
   readonly widgetSnapshot: RgbaImage | null;
@@ -703,9 +707,21 @@ function buildCatCompositor(
     // 防呆：槽位集合必須與 §3.1 鎖定清單完全一致。
     if (Object.keys(slots).length !== SLOT_NAMES.length) throw new Error('cat-compositor：槽位數量與 §3.1 不符');
 
+    // 專用姿勢槽（預設不合成，保護 TC-B1-04 < 20ms）：同一套 composeFur、同一貓毛色／花色。
+    const outSlots: Record<string, RgbaImage> = slots;
+    if (resolved.includePoseSlots) {
+      for (const poseSlot of POSE_SLOT_NAMES) {
+        const variant = POSE_SLOT_VARIANTS[poseSlot];
+        if (!hasAll('body_torso', variant, FUR_REQUIRED)) {
+          throw new Error(`cat-compositor：includePoseSlots 需要資產池含 body_torso__${variant}__{fur_base,linework}`);
+        }
+        outSlots[poseSlot] = composeFur('body_torso', variant);
+      }
+    }
+
     for (const w of warnings) onWarning(w);
 
-    const frozenSlots = Object.freeze(slots);
+    const frozenSlots = Object.freeze(slots) as ComposedCatParts['slots'];
     return Object.freeze({
       cacheKey,
       compositorVersion: COMPOSITOR_VERSION,

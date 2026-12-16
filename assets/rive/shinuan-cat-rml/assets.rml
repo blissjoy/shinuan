@@ -18,6 +18,11 @@
     <ImageAsset file="../../cats/exotic_flat_face/leg_R__standard__fur_base.png" exportTypeValue="referenced" assetId="16" name="slot_leg_R" id="0:1015"/>
     <ImageAsset file="../../cats/exotic_flat_face/tail__short_bobtail__fur_base.png" exportTypeValue="referenced" assetId="17" name="slot_tail" id="0:1016"/>
 
+    <!-- SHINUAN-C-POSE-01：3 個專用姿勢槽位（assetId 18..20；uniqueName = name-assetId，與 packages/cat-compositor 一致） -->
+    <ImageAsset file="../../cats/poses/body_torso__pose_sleep_curl__fur_base.png" exportTypeValue="referenced" assetId="18" name="slot_pose_sleep_curl" id="0:1027"/>
+    <ImageAsset file="../../cats/poses/body_torso__pose_jump_leap__fur_base.png" exportTypeValue="referenced" assetId="19" name="slot_pose_jump_leap" id="0:1028"/>
+    <ImageAsset file="../../cats/poses/body_torso__pose_belly_roll__fur_base.png" exportTypeValue="referenced" assetId="20" name="slot_pose_belly_roll" id="0:1029"/>
+
     <!-- 10 個靜態線稿件：預設 embedded 直接打包（eyelid_expr 5、mouth_expr 4、whiskers 1） -->
     <ImageAsset file="../../cats/exotic_flat_face/eyelid_expr__neutral__linework.png" name="eyelid_expr__neutral__linework" id="0:1017"/>
     <ImageAsset file="../../cats/exotic_flat_face/eyelid_expr__happy_squint__linework.png" name="eyelid_expr__happy_squint__linework" id="0:1018"/>

@@ -57,16 +57,36 @@ class NativeCompositorEngine(
     return CardResult(cacheKey, acc.toRgba(), prepared.warnings)
   }
 
-  /** 同步串流合成舞台 17 槽位（1024）；每個槽位完成即回呼，回呼後引擎不再持有該影像。 */
+  /**
+   * 姿勢母片是否齊備（3 個姿勢 body_torso 變體各含 fur_base＋linework）。
+   * 全缺回 false（維持 17 槽）；部分缺漏視為資產錯誤，拋 ASSET_MISSING（不靜默略過，PIT-015）。
+   */
+  fun hasPoseMasters(): Boolean {
+    val p = pool(STAGE_RESOLUTION)
+    val layers = listOf("fur_base", "linework")
+    val present = CompositorConstants.POSE_SLOT_VARIANTS.values.map { p.hasAll("body_torso", it, layers) }
+    if (present.none { it }) return false
+    if (!present.all { it }) {
+      throw CompositorException(CompositorErrorCodes.ASSET_MISSING, "姿勢母片不齊（需 3 個姿勢變體之 fur_base＋linework）")
+    }
+    return true
+  }
+
+  /**
+   * 同步串流合成舞台槽位（1024）：預設 17 槽；[includePoseSlots] 為 true 時額外串流合成 3 張姿勢槽（共 20 槽）。
+   * 每個槽位完成即回呼，回呼後引擎不再持有該影像。
+   */
   fun composeStageSlots(
     cacheKey: String,
     appearance: CatAppearance,
     token: CancelToken = CancelToken.NONE,
+    includePoseSlots: Boolean = false,
     onSlot: (slotName: String, image: RgbaImage) -> Unit,
   ): StageResult {
     val c = core(STAGE_RESOLUTION)
     val prepared = c.prepare(appearance)
-    for (slot in CompositorConstants.SLOT_NAMES) {
+    val slots = if (includePoseSlots) CompositorConstants.ALL_STAGE_SLOT_NAMES else CompositorConstants.SLOT_NAMES
+    for (slot in slots) {
       token.throwIfCancelled()
       onSlot(slot, c.composeSlot(prepared, slot, token))
     }
@@ -85,9 +105,10 @@ class NativeCompositorEngine(
     groupId: String,
     cacheKey: String,
     appearance: CatAppearance,
+    includePoseSlots: Boolean = false,
     onSlot: (slotName: String, image: RgbaImage) -> Unit,
   ): CompletableFuture<StageResult> =
-    scheduler.submit(groupId) { token -> composeStageSlots(cacheKey, appearance, token, onSlot) }
+    scheduler.submit(groupId) { token -> composeStageSlots(cacheKey, appearance, token, includePoseSlots, onSlot) }
 
   /** 取消 groupId：佇列中者以 ERR_COMPOSE_CANCELLED 拒絕，執行中者於層間檢查點中止。 */
   fun cancelGroup(groupId: String): Pair<Int, Int> = scheduler.cancelGroup(groupId)

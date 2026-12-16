@@ -1,0 +1,109 @@
+// SHINUAN-C-POSE-01（#252）Stage 1｜cat-compositor 專用姿勢槽：預設 17 槽不變、includePoseSlots:true 產出 20 槽。
+// 使用真實母片（exotic_flat_face + shared_variants + poses）；僅單元層斷言，不替代獨立 QA。
+
+import { resolve, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { beforeAll, describe, expect, it } from 'vitest';
+import type { PetAppearance } from '../../packages/contracts/src/index';
+import type { CatAssetPool } from '../../packages/cat-compositor/src/asset-pool';
+import { createCatCompositor } from '../../packages/cat-compositor/src/compositor';
+import {
+  ALL_STAGE_SLOT_NAMES,
+  POSE_SLOT_NAMES,
+  SLOT_NAMES,
+  slotUniqueName,
+} from '../../packages/cat-compositor/src/constants';
+import { loadCatAssetPoolFromDirectories, loadCatAssetPoolFromDirectory } from '../../packages/cat-compositor/src/node';
+
+const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
+const EXOTIC_DIR = join(ROOT, 'assets/cats/exotic_flat_face');
+const SHARED_DIR = join(ROOT, 'assets/cats/shared_variants');
+const POSES_DIR = join(ROOT, 'assets/cats/poses');
+
+let pool: CatAssetPool;
+
+beforeAll(() => {
+  pool = loadCatAssetPoolFromDirectories([EXOTIC_DIR, SHARED_DIR, POSES_DIR], { resolution: 512 });
+}, 120_000);
+
+function appearance(coatPattern = 'solid'): PetAppearance {
+  return {
+    head: 'flat_face',
+    ears: 'small_round',
+    eyes: 'big_round',
+    pupilColor: 'amber',
+    coatPattern,
+    tail: 'short_bobtail',
+    body: 'chubby',
+    colorParams: { primaryHex: '#E89246', secondaryHex: '#A8572A', lightnessDelta: 0, saturationDelta: 0 },
+  } as unknown as PetAppearance;
+}
+
+describe('槽位常數（20 槽）', () => {
+  it('SLOT_NAMES 仍為 17 槽；POSE 3 槽；ALL 為 20 槽且順序為 17+3', () => {
+    expect(SLOT_NAMES).toHaveLength(17);
+    expect(POSE_SLOT_NAMES).toEqual(['slot_pose_sleep_curl', 'slot_pose_jump_leap', 'slot_pose_belly_roll']);
+    expect(ALL_STAGE_SLOT_NAMES).toHaveLength(20);
+    expect(ALL_STAGE_SLOT_NAMES.slice(0, 17)).toEqual([...SLOT_NAMES]);
+  });
+
+  it('slotUniqueName 支援 1..20', () => {
+    expect(slotUniqueName('slot_head')).toBe('slot_head-1');
+    expect(slotUniqueName('slot_tail')).toBe('slot_tail-17');
+    expect(slotUniqueName('slot_pose_sleep_curl')).toBe('slot_pose_sleep_curl-18');
+    expect(slotUniqueName('slot_pose_jump_leap')).toBe('slot_pose_jump_leap-19');
+    expect(slotUniqueName('slot_pose_belly_roll')).toBe('slot_pose_belly_roll-20');
+  });
+});
+
+describe('compose includePoseSlots', () => {
+  it('資產池可載入 poses 目錄（3 姿勢變體 fur_base／linework）', () => {
+    for (const v of ['pose_sleep_curl', 'pose_jump_leap', 'pose_belly_roll']) {
+      expect(pool.layers.has(`body_torso__${v}__fur_base`)).toBe(true);
+      expect(pool.layers.has(`body_torso__${v}__linework`)).toBe(true);
+    }
+  });
+
+  it('預設（未傳或 false）維持 17 槽、不含姿勢槽，且快取鍵不受影響', () => {
+    const c = createCatCompositor(pool, { onWarning: () => undefined });
+    const a = appearance();
+    const def = c.composeCatParts(a);
+    expect(Object.keys(def.slots)).toEqual([...SLOT_NAMES]);
+    const off = c.composeCatParts(a, { includePoseSlots: false });
+    expect(off.cacheKey).toBe(def.cacheKey);
+    expect(Object.keys(off.slots)).toHaveLength(17);
+  });
+
+  it('includePoseSlots:true 產出 20 槽（前 17 槽與預設逐位元組相同、姿勢槽尺寸正確且非全透明）', () => {
+    const c = createCatCompositor(pool, { onWarning: () => undefined });
+    const a = appearance();
+    const def = c.composeCatParts(a);
+    const full = c.composeCatParts(a, { includePoseSlots: true });
+    expect(full.cacheKey).not.toBe(def.cacheKey);
+    expect(Object.keys(full.slots)).toEqual([...ALL_STAGE_SLOT_NAMES]);
+    for (const slot of SLOT_NAMES) expect(Buffer.from(full.slots[slot].data).equals(Buffer.from(def.slots[slot].data))).toBe(true);
+    for (const slot of POSE_SLOT_NAMES) {
+      const img = full.slots[slot]!;
+      expect(img.width).toBe(512);
+      expect(img.height).toBe(512);
+      let opaque = 0;
+      for (let i = 3; i < img.data.length; i += 4) if (img.data[i]! > 0) opaque++;
+      expect(opaque).toBeGreaterThan(0);
+    }
+  });
+
+  it('姿勢槽使用與 body_torso 相同毛色（花色基因生效：三花貓亦可合成）', () => {
+    const c = createCatCompositor(pool, { onWarning: () => undefined });
+    const solid = c.composeCatParts(appearance('solid'), { includePoseSlots: true });
+    const calico = c.composeCatParts(appearance('calico'), { includePoseSlots: true });
+    expect(Object.keys(calico.slots)).toHaveLength(20);
+    expect(Buffer.from(solid.slots.slot_pose_sleep_curl!.data).equals(Buffer.from(calico.slots.slot_pose_sleep_curl!.data))).toBe(false);
+  });
+
+  it('資產池缺姿勢母片時 includePoseSlots:true 拋出明確錯誤，預設仍可用', () => {
+    const noPose = loadCatAssetPoolFromDirectory(EXOTIC_DIR, { resolution: 512 });
+    const c = createCatCompositor(noPose, { onWarning: () => undefined });
+    expect(Object.keys(c.composeCatParts(appearance()).slots)).toHaveLength(17);
+    expect(() => c.composeCatParts(appearance(), { includePoseSlots: true })).toThrow(/includePoseSlots/);
+  });
+});

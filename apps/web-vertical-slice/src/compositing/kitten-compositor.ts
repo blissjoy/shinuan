@@ -6,6 +6,7 @@
  * 注入解析度 1024×1024（#136 正式注入解析度）。
  */
 import {
+  ALL_STAGE_SLOT_NAMES,
   SLOT_NAMES,
   composeStaticWidgetSnapshot,
   createCatAssetPool,
@@ -14,8 +15,10 @@ import {
   type CatAssetPool,
   type CatCompositor,
   type CompositorWarning,
+  type PoseSlotName,
   type RgbaImage,
   type SlotName,
+  type StageSlotName,
 } from '@shinuan/cat-compositor';
 import { buildCardSnapshotLayout } from '../view-model/snapshot-layout';
 
@@ -115,7 +118,7 @@ export async function loadAssetPool(io: AssetPoolIo, now: () => number): Promise
 
 export interface ComposedKitten {
   readonly cacheKey: string;
-  readonly slots: Readonly<Record<SlotName, RgbaImage>>;
+  readonly slots: Readonly<Record<SlotName, RgbaImage>> & Readonly<Partial<Record<PoseSlotName, RgbaImage>>>;
   readonly warnings: readonly CompositorWarning[];
   readonly composeMs: number;
 }
@@ -131,12 +134,24 @@ export function createKittenCompositor(pool: CatAssetPool): CatCompositor {
   }
 }
 
-/** 以 `appearance` 合成 17 槽（不傳第二參數，與夾具產生方式相同）。 */
-export function composeKitten(compositor: CatCompositor, appearance: Appearance, now: () => number): ComposedKitten {
+/** 以 `appearance` 合成（預設 17 槽；`includePoseSlots: true` 時為 20 槽）。 */
+export function composeKitten(
+  compositor: CatCompositor,
+  appearance: Appearance,
+  now: () => number,
+  includePoseSlots = false,
+): ComposedKitten {
   const t0 = now();
   try {
-    const parts = compositor.composeCatParts(appearance);
-    return { cacheKey: parts.cacheKey, slots: parts.slots, warnings: parts.warnings, composeMs: now() - t0 };
+    const parts = includePoseSlots
+      ? compositor.composeCatParts(appearance, { includePoseSlots: true })
+      : compositor.composeCatParts(appearance);
+    return {
+      cacheKey: parts.cacheKey,
+      slots: parts.slots,
+      warnings: parts.warnings,
+      composeMs: now() - t0,
+    };
   } catch (e) {
     throw new CompositingError('compose', `合成失敗：${msg(e)}`, e);
   }
@@ -153,20 +168,22 @@ export function composeCardSnapshot(kitten: ComposedKitten, outputSize: number):
 }
 
 export interface EncodedSlot {
-  readonly slot: SlotName;
+  readonly slot: StageSlotName;
   readonly pngBytes: Uint8Array;
   readonly origin: string;
 }
 
-/** 17 槽編碼為 PNG（供 Rive 注入）。 */
+/** 17 槽或 20 槽（含 `poseSlots`）編碼為 PNG（供 Rive 注入）。 */
 export async function encodeSlots(
   kitten: ComposedKitten,
   encodePng: (img: RgbaImage) => Promise<Uint8Array>,
 ): Promise<EncodedSlot[]> {
   const out: EncodedSlot[] = [];
-  for (const slot of SLOT_NAMES) {
+  for (const slot of ALL_STAGE_SLOT_NAMES) {
+    const img = kitten.slots[slot];
+    if (!img) continue;
     try {
-      out.push({ slot, pngBytes: await encodePng(kitten.slots[slot]), origin: `瀏覽器內合成 ${INJECT_RESOLUTION}px cacheKey=${kitten.cacheKey.slice(0, 12)}` });
+      out.push({ slot, pngBytes: await encodePng(img), origin: `瀏覽器內合成 ${INJECT_RESOLUTION}px cacheKey=${kitten.cacheKey.slice(0, 12)}` });
     } catch (e) {
       throw new CompositingError('encode', `PNG 編碼失敗：${slot}（${msg(e)}）`, e);
     }

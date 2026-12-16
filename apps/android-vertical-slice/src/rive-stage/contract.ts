@@ -8,6 +8,12 @@
  */
 
 import {
+  POSE_SLOT_NAMES as CC_POSE_SLOT_NAMES,
+  slotUniqueName as ccSlotUniqueName,
+  type PoseSlotName,
+  type StageSlotName,
+} from '@shinuan/cat-compositor';
+import {
   MANIFEST_SLOT_NAMES,
   MANIFEST_SLOT_UNIQUE_NAMES,
   MANIFEST_VIEW_MODEL,
@@ -23,9 +29,20 @@ export const VIEW_MODEL_NAME = MANIFEST_VIEW_MODEL;
 export const SLOT_NAMES = MANIFEST_SLOT_NAMES;
 export type SlotName = (typeof SLOT_NAMES)[number];
 
+/**
+ * 專用姿勢槽（SHINUAN-C-POSE-01；assetId 18..20，來源為 cat-compositor 單一真相）。
+ * 姿勢槽為「選配」：只傳 17 槽仍可運作；傳入則必須 3 槽齊全（部分缺漏即拋錯，PIT-015 不靜默略過）。
+ */
+export type { PoseSlotName };
+export const POSE_SLOT_NAMES: readonly PoseSlotName[] = CC_POSE_SLOT_NAMES;
+
+/** 必備基本槽（assetId 1..17）：manifest 槽名扣除姿勢槽（manifest 升為 20 槽後亦維持 17 必備）。 */
+export const BASE_SLOT_NAMES: readonly SlotName[] = SLOT_NAMES.filter((s) => !(POSE_SLOT_NAMES as readonly string[]).includes(s));
+
 /** 新 Runtime 以 uniqueName（`<名稱>-<assetId>`）比對 referenced assets，不接受單純名稱。 */
-export function slotUniqueName(slot: SlotName): string {
-  return MANIFEST_SLOT_UNIQUE_NAMES[slot];
+export function slotUniqueName(slot: SlotName | PoseSlotName): string {
+  const fromManifest = (MANIFEST_SLOT_UNIQUE_NAMES as Readonly<Record<string, string | undefined>>)[slot];
+  return fromManifest ?? ccSlotUniqueName(slot as StageSlotName);
 }
 
 export const RIV_SHA256 = RIV_MANIFEST_SHA256;

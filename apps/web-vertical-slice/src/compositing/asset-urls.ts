@@ -18,6 +18,7 @@ export const RIV_MANIFEST_URL: string = manifestUrl;
 
 const exoticUrls = import.meta.glob('../../../../assets/cats/exotic_flat_face/*.png', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
 const sharedUrls = import.meta.glob('../../../../assets/cats/shared_variants/*.png', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
+const poseUrls = import.meta.glob('../../../../assets/cats/poses/*.png', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
 
 /** 檔名（含 `.png`）→ URL。 */
-export const PART_FILE_URLS: Readonly<Record<string, string>> = Object.freeze(mergePartUrls(exoticUrls, sharedUrls));
+export const PART_FILE_URLS: Readonly<Record<string, string>> = Object.freeze(mergePartUrls(exoticUrls, sharedUrls, poseUrls));

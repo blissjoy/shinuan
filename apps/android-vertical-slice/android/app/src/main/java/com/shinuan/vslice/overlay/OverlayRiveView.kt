@@ -32,7 +32,7 @@ import kotlin.time.Duration.Companion.nanoseconds
  *
  * 作法對照 `@rive-app/react-native` 0.5.18 新 Runtime 的 `RiveReactNativeView.kt`＋`AssetLoader.kt`：
  * 透明 TextureView（isOpaque=false）＋ CommandQueue ＋ RiveFile ＋ Artboard／StateMachine ＋
- * ViewModelInstance（CatMainVM）＋ 17 槽以 uniqueName 註冊 ImageAsset。
+ * ViewModelInstance（CatMainVM）＋ 17 槽（含姿勢槽時 20 槽）以 uniqueName 註冊 ImageAsset。
  *
  * 與 RN 版的差異：
  * - 使用本檔專屬 CommandQueue（不共用 RN 的 sharedWorker），因此資產註冊名稱不會與 App 內舞台互相覆蓋。
@@ -45,7 +45,28 @@ class OverlayRiveView(context: Context) : FrameLayout(context) {
   companion object {
     private const val TAG = "OverlayRiveView"
     const val STATE_MACHINE_NAME = "CatMainSM"
+    /** 基本槽數（assetId 1..17，必備）。 */
     const val SLOT_COUNT = 17
+    /** 姿勢槽數（assetId 18..20，選配；有則 3 槽齊全）。 */
+    const val POSE_SLOT_COUNT = 3
+
+    /**
+     * 專用姿勢槽 uniqueName（`<名稱>-<assetId>`）；須與 TS cat-compositor `slotUniqueName(POSE_SLOT_NAMES)` 完全一致（PIT-015）。
+     */
+    val POSE_UNIQUE_NAMES: List<String> = listOf(
+      "slot_pose_sleep_curl-18",
+      "slot_pose_jump_leap-19",
+      "slot_pose_belly_roll-20",
+    )
+
+    /** 槽位數是否合法：17（僅基本槽）或 20（含全部姿勢槽）。 */
+    fun isValidSlotCount(n: Int): Boolean = n == SLOT_COUNT || n == SLOT_COUNT + POSE_SLOT_COUNT
+
+    /** 姿勢槽 uniqueName 在 [names] 中須全無或全有；部分缺漏回傳缺少的名稱（否則空清單）。 */
+    fun missingPoseNames(names: Collection<String>): List<String> {
+      val present = POSE_UNIQUE_NAMES.filter { names.contains(it) }
+      return if (present.isEmpty() || present.size == POSE_UNIQUE_NAMES.size) emptyList() else POSE_UNIQUE_NAMES.filter { !names.contains(it) }
+    }
 
     // 專屬 worker：整個 process 共用一個，不主動關閉（與 RN sharedWorker 生命週期相同）。
     @Volatile private var worker: CommandQueue? = null
@@ -119,10 +140,15 @@ class OverlayRiveView(context: Context) : FrameLayout(context) {
   }
 
   /**
-   * 載入 .riv、註冊 17 槽圖片（key＝uniqueName，例 `slot_head-1`）並綁定 CatMainVM。
+   * 載入 .riv、註冊 17／20 槽圖片（key＝uniqueName，例 `slot_head-1`）並綁定 CatMainVM。
    * 必須在主執行緒呼叫（suspend 只在 RiveFile.fromSource 內切換）。任何失敗皆丟出例外，由 Service 中止放養。
    */
   suspend fun load(rivBytes: ByteArray, slotImages: Map<String, ByteArray>) {
+    if (!isValidSlotCount(slotImages.size)) {
+      throw IllegalStateException("槽位數量必須為 $SLOT_COUNT 或 ${SLOT_COUNT + POSE_SLOT_COUNT}，實際 ${slotImages.size}")
+    }
+    val poseMissing = missingPoseNames(slotImages.keys)
+    if (poseMissing.isNotEmpty()) throw IllegalStateException("姿勢槽不齊全，缺少：${poseMissing.joinToString()}")
     val w = getWorker()
     riveWorker = w
     var registered = 0
@@ -137,8 +163,8 @@ class OverlayRiveView(context: Context) : FrameLayout(context) {
         else -> Log.e(TAG, "槽位圖片解碼失敗：$uniqueName")
       }
     }
-    Log.i(TAG, "已註冊槽位 $registered / ${slotImages.size}（預期 $SLOT_COUNT）")
-    if (registered != SLOT_COUNT) throw IllegalStateException("槽位註冊數不符：$registered / $SLOT_COUNT")
+    Log.i(TAG, "已註冊槽位 $registered / ${slotImages.size}（預期 $SLOT_COUNT 或 ${SLOT_COUNT + POSE_SLOT_COUNT}）")
+    if (registered != slotImages.size) throw IllegalStateException("槽位註冊數不符：$registered / ${slotImages.size}")
 
     val file = when (val r = RiveFile.fromSource(RiveFileSource.Bytes(rivBytes), w)) {
       is app.rive.Result.Success -> r.value

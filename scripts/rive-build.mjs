@@ -340,6 +340,8 @@ export const EXPECTED_SLOTS = Object.freeze(
   [
     'slot_head', 'slot_ear_L', 'slot_ear_R', 'slot_eye_socket_L', 'slot_eye_socket_R', 'slot_eye_iris_L', 'slot_eye_iris_R', 'slot_nose', 'slot_body_torso',
     'slot_chest_ruff', 'slot_arm_L', 'slot_arm_R', 'slot_paw_pad_L', 'slot_paw_pad_R', 'slot_leg_L', 'slot_leg_R', 'slot_tail',
+    // #252 Stage 2：3 個專用姿勢槽（assetId 18..20；PO D3）
+    'slot_pose_sleep_curl', 'slot_pose_jump_leap', 'slot_pose_belly_roll',
   ].map((name, i) => Object.freeze({ name, assetId: i + 1 })),
 );
 
@@ -362,7 +364,7 @@ export const EXPECTED_VM_PROPERTIES = Object.freeze(
  * 結構計數基準（P-07）。`TransitionViewModelCondition` 216 ＝ 舊 Number 214 ＋ Bool 1 ＋ Trigger 1（逐條 1:1 轉換，無增減）。
  */
 export const EXPECTED_COUNTS = Object.freeze({
-  TransitionViewModelCondition: 216,
+  TransitionViewModelCondition: 235, // #252 Stage 2：216 ＋ 19（local_belly_roll 與 PoseAdjust 層）
   BlendState1DViewModel: 4,
   vmProperties: 12,
 });

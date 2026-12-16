@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { SLOT_NAMES, SLOT_ASSET_IDS, slotUniqueName } from '@shinuan/cat-compositor';
+import { ALL_STAGE_SLOT_NAMES as SLOT_NAMES, STAGE_SLOT_ASSET_IDS as SLOT_ASSET_IDS, slotUniqueName } from '@shinuan/cat-compositor';
 import { CAT_MAIN_VM_PROPERTIES } from '@shinuan/cat-rive-bridge';
 import { RivIntegrityError, parseRivManifest, sha256Hex, verifyRivAgainstManifest } from '../src/index';
 
@@ -38,7 +38,7 @@ describe('parseRivManifest', () => {
     const m = goodManifest();
     const r = parseRivManifest(m);
     expect(r.sha256).toBe('ab'.repeat(32));
-    expect(r.slots).toHaveLength(17);
+    expect(r.slots).toHaveLength(20);
     expect(r.vmProperties).toHaveLength(12);
   });
 

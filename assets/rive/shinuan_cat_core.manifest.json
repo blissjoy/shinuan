@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "file": "shinuan_cat_core.riv",
-  "versionedFile": "shinuan_cat_core.60fbd52d115c.riv",
-  "version": "60fbd52d115c",
-  "sha256": "60fbd52d115cc9735e48721b9febd25f822a4c45c326ab138b80f50ab3cec9e9",
-  "size": 878991,
+  "versionedFile": "shinuan_cat_core.b67d604c1918.riv",
+  "version": "b67d604c1918",
+  "sha256": "b67d604c1918703a4db0dca50fb5ea1911734535f2555feb7eda9d9a2802eb8d",
+  "size": 881981,
   "riveCliVersion": "1.12.0",
   "watermarked": true,
   "signed": false,
@@ -94,6 +94,21 @@
       "name": "slot_tail",
       "assetId": 17,
       "uniqueName": "slot_tail-17"
+    },
+    {
+      "name": "slot_pose_sleep_curl",
+      "assetId": 18,
+      "uniqueName": "slot_pose_sleep_curl-18"
+    },
+    {
+      "name": "slot_pose_jump_leap",
+      "assetId": 19,
+      "uniqueName": "slot_pose_jump_leap-19"
+    },
+    {
+      "name": "slot_pose_belly_roll",
+      "assetId": 20,
+      "uniqueName": "slot_pose_belly_roll-20"
     }
   ],
   "vmProperties": [
