@@ -3,7 +3,7 @@
  * 涵蓋：預載預設配對、3 實心＋2 虛線預覽格、換貓重算、放棄重抽保留父母、重開未領養胎直導 LITTER_RESULT、無「怎麼挑爸媽？」、字型。
  */
 import { expect, test } from '@playwright/test';
-import { ConsoleWatch, FATHER, MOTHER, birthAndWaitCards, catRoomPickOther, litterRedrawSameParents, openParents, pickPairAndConfirm } from './helpers';
+import { ConsoleWatch, FATHER, MOTHER, birthAndWaitCards, catRoomPickOther, litterBackToHub, litterRedrawSameParents, openParents, pickPairAndConfirm } from './helpers';
 
 test('進入中控台：預載預設推薦配對；5 格預覽＝3 實心＋2 虛線；父母卡與機率條就位', async ({ page }) => {
   const watch = new ConsoleWatch(page);
@@ -26,8 +26,10 @@ test('D1 精修：爸媽身分標籤、單一標題與胎數膠囊、機率條�
   await openParents(page);
   await expect(page.getByTestId('hub-father-role')).toHaveText('♂ 爸爸');
   await expect(page.getByTestId('hub-mother-role')).toHaveText('♀ 媽媽');
-  await expect(page.getByTestId('hub-father-hint')).toHaveText('點此更換 ▾');
-  await expect(page.getByTestId('hub-mother-hint')).toHaveText('點此更換 ▾');
+  // 「點此更換 ▾」提示已移除；父母卡改以照片框右下的 ↻ 圖示示意可更換
+  await expect(page.getByTestId('hub-father-hint')).toHaveCount(0);
+  await expect(page.getByTestId('hub-father-swap')).toBeVisible();
+  await expect(page.getByTestId('hub-mother-swap')).toBeVisible();
   await expect(page.getByTestId('hub-prob-title')).toHaveText('這對爸媽的寶寶預測');
   // 單一標題、單一胎數膠囊，且無第二行「今日剩餘」
   await expect(page.getByText('拾起你我緣分')).toHaveCount(1);
@@ -82,13 +84,17 @@ test('放棄重抽保留父母；重開頁面（未領養胎）進入中控台�
   await birthAndWaitCards(page);
   await litterRedrawSameParents(page);
   await expect(page.getByTestId('screen-litter-room')).toBeVisible();
-  await page.getByTestId('litter-back').click();
+  // ←（未選定）→「要先離開育兒房嗎？」→「尋找下一段緣分」：放棄這胎回中控台並保留爸媽
+  await litterBackToHub(page);
   await expect(page.getByTestId('hub-father-card')).toHaveAttribute('data-parent-id', FATHER);
   await expect(page.getByTestId('hub-mother-card')).toHaveAttribute('data-parent-id', MOTHER);
 
+  // 再生一胎後重開頁面：直達「拾起你我緣分」，誕生鈕改為「繼續上次那一胎」，點下回到同一胎育兒房（不扣次數）
+  await birthAndWaitCards(page);
   await page.reload();
-  await expect(page.getByTestId('screen-entry')).toBeVisible();
-  await page.getByTestId('btn-start').click();
+  await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
+  await expect(page.getByTestId('btn-birth')).toContainText('繼續上次那一胎');
+  await page.getByTestId('btn-birth').click();
   await expect(page.getByTestId('screen-litter-room')).toBeVisible();
   watch.assertClean();
 });

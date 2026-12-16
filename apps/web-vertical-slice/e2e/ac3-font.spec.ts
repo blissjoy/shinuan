@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { ConsoleWatch, REPO_ROOT, birthAndWaitCards, evidencePath, pickPairAndConfirm, selectSeed, waitStageSettled, writeEvidence } from './helpers';
+import { ConsoleWatch, REPO_ROOT, birthAndWaitCards, evidencePath, litterOpenCard, pickPairAndConfirm, selectSeed, waitStageSettled, writeEvidence } from './helpers';
 
 const FONT_FILE = join(REPO_ROOT, 'assets', 'fonts', 'jf-openhuninn-2.1', 'jf-openhuninn-2.1.ttf');
 const STACK = '"jf-openhuninn", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
@@ -92,7 +92,7 @@ test('AC-3：字型 jf-openhuninn 實際載入並套用；漢字全數由該字�
   const chars = new Set<string>();
 
   await page.goto('/');
-  await expect(page.getByTestId('screen-entry')).toBeVisible();
+  await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
   const font = await page.evaluate(async () => {
     await document.fonts.ready;
     const faces = Array.from(document.fonts).filter((f) => f.family.replace(/"/g, '') === 'jf-openhuninn');
@@ -114,22 +114,15 @@ test('AC-3：字型 jf-openhuninn 實際載入並套用；漢字全數由該字�
   expect(families(STACK)).toEqual(['jf-openhuninn', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'sans-serif']);
   await collectText(page, chars);
 
-  await page.getByTestId('nav-shop').click();
-  await collectText(page, chars);
-  await page.getByTestId('btn-back').click();
-  await page.getByTestId('nav-settings').click();
-  await collectText(page, chars);
-  await page.getByTestId('btn-back').click();
-
-  await page.getByTestId('btn-start').click();
-  await collectText(page, chars);
+  // 商店／設定佔位頁僅能由領養後的 Home 進入，移到下方 Home 之後收集字元
   await pickPairAndConfirm(page);
   await selectSeed(page, 'vs-core-001');
   await collectText(page, chars);
   await birthAndWaitCards(page);
   await collectText(page, chars);
-  await page.getByTestId('litter-avatar-4').click();
+  await litterOpenCard(page, 4);
   await collectText(page, chars);
+  await page.getByTestId('btn-focus-pick').click();
   await page.getByTestId('btn-adopt').click();
   await expect(page.getByTestId('naming-modal')).toBeVisible();
   await page.getByTestId('name-input').fill(' ');
@@ -139,6 +132,13 @@ test('AC-3：字型 jf-openhuninn 實際載入並套用；漢字全數由該字�
   await page.getByTestId('btn-confirm-name').click();
   await waitStageSettled(page);
   await collectText(page, chars);
+  await page.getByTestId('nav-shop').click();
+  await collectText(page, chars);
+  await page.getByTestId('btn-back').click();
+  await page.getByTestId('nav-settings').click();
+  await collectText(page, chars);
+  await page.getByTestId('btn-back').click();
+  await waitStageSettled(page);
 
   // 粗體（font.title 700，字型僅 Regular 400 → 瀏覽器合成）證據截圖
   await page.getByTestId('screen-title').screenshot({ path: evidencePath('ac3', 'title-bold-synthesized.png') });

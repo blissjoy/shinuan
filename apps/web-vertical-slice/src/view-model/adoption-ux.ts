@@ -97,15 +97,24 @@ export function saveAdopted(kv: KeyValueStorage, a: PersistedAdopted): void {
   }
 }
 
-/** 「清除資料重來」：清掉育種紀錄、已領養貓與上次父母三個鍵。 */
-export function clearAllPersisted(kv: KeyValueStorage): void {
+export type ClearPersistedResult =
+  | { readonly ok: true }
+  | { readonly ok: false; readonly failedKeys: readonly string[]; readonly message: string };
+
+/** 「清除資料重來」：逐鍵嘗試清掉三個鍵，不吞錯；任一鍵失敗即回傳 ok:false 與失敗鍵／原因。 */
+export function clearAllPersisted(kv: KeyValueStorage): ClearPersistedResult {
+  const failedKeys: string[] = [];
+  const reasons: string[] = [];
   for (const key of [ADOPTION_SESSION_STORAGE_KEY, ADOPTED_STORAGE_KEY, LAST_PARENTS_STORAGE_KEY]) {
     try {
       kv.removeItem(key);
-    } catch {
-      /* 逐鍵嘗試 */
+    } catch (e) {
+      failedKeys.push(key);
+      reasons.push(`${key}：${e instanceof Error ? e.message : String(e)}`);
     }
   }
+  if (failedKeys.length === 0) return { ok: true };
+  return { ok: false, failedKeys, message: `存檔未能完全清除（${reasons.join('；')}）` };
 }
 
 export type StartupRoute = 'HOME' | 'LITTER_ROOM' | 'HUB';

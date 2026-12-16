@@ -119,9 +119,8 @@ export function vs<T>(page: Page, fn: (api: VsApi) => T): Promise<T> {
 }
 
 export async function openParents(page: Page, query = ''): Promise<void> {
+  // D1～D12：已移除「開始領養」過渡頁，啟動直達「拾起你我緣分」。
   await page.goto(`/${query}`);
-  await expect(page.getByTestId('screen-entry')).toBeVisible();
-  await page.getByTestId('btn-start').click();
   await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
 }
 
@@ -160,19 +159,22 @@ export async function catRoomPickOther(page: Page, excludeId: string): Promise<s
   const ids = await page.locator('[data-testid^="catroom-avatar-"]').evaluateAll((els) => els.map((e) => (e.getAttribute('data-testid') ?? '').replace('catroom-avatar-', '')));
   for (const id of ids) {
     if (id === excludeId || id.startsWith('mock-')) continue;
-    await page.getByTestId(`catroom-avatar-${id}`).click();
-    if (await page.getByTestId('catroom-confirm').isEnabled()) {
-      await page.getByTestId('catroom-confirm').click();
+    // 單擊房內貓開中央檢視卡；「♡ 選這隻」可按才代表是可確認的正式配對貓。
+    await page.getByTestId(`catroom-cat-${id}`).click();
+    if (await page.getByTestId('btn-focus-pick').isEnabled()) {
+      await page.getByTestId('btn-focus-pick').click();
       return id;
     }
+    await page.getByTestId('btn-focus-cancel').click();
   }
   throw new Error('貓屋當房沒有可確認的其他貓');
 }
 
-/** 貓屋：選定指定品種之指定貓並按「選牠當…」返回中控台。 */
+/** 貓屋：選定指定品種之指定貓（雙擊選定）並按「就選牠當…→」返回中控台。 */
 async function catRoomPickParent(page: Page, breedId: string, parentId: string): Promise<void> {
   await catRoomSelectBreed(page, breedId);
   await catRoomSelectCat(page, parentId);
+  await page.getByTestId(`catroom-cat-${parentId}`).dispatchEvent('dblclick');
   await page.getByTestId('catroom-confirm').click();
   await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
 }
@@ -200,25 +202,47 @@ export async function birthAndWaitCards(page: Page): Promise<void> {
   await expect(page.getByTestId('vfx-birth-transition')).toHaveCount(0, { timeout: 10_000 });
 }
 
+/** 育兒房：單擊房內第 idx 隻貓開中央檢視卡（litter-info 只在此時出現；本地選取，不觸發 flow）。 */
+export async function litterOpenCard(page: Page, idx: number): Promise<void> {
+  await page.getByTestId(`litter-cat-${idx}`).click();
+  await expect(page.getByTestId('litter-info')).toBeVisible();
+}
+
+/** 育兒房：關閉中央檢視卡（「取消選擇」）。 */
+export async function litterCloseCard(page: Page): Promise<void> {
+  await page.getByTestId('btn-focus-cancel').click();
+  await expect(page.getByTestId('litter-info')).toHaveCount(0);
+}
+
+/** 育兒房：單擊開檢視卡後按「♡ 選這隻」選定（✓）；選定後才出現「帶牠回家 →」（btn-adopt）。 */
+export async function litterPickCat(page: Page, idx: number): Promise<void> {
+  await litterOpenCard(page, idx);
+  await page.getByTestId('btn-focus-pick').click();
+  await expect(page.getByTestId(`litter-pick-check-${idx}`)).toBeVisible();
+  await expect(page.getByTestId('btn-adopt')).toBeVisible();
+}
+
 /** 育兒房：點選第 idx 隻貓（本地選取，不觸發 flow）。 */
 export async function litterSelectCat(page: Page, idx: number): Promise<void> {
   await page.getByTestId(`litter-avatar-${idx}`).click();
   await expect(page.getByTestId(`litter-avatar-${idx}`)).toHaveAttribute('data-selected', 'true');
 }
 
-/** 育兒房：點「找尋下一段緣分」並確認放棄，再選「同對爸媽再生一胎」。 */
-export async function litterRedrawSameParents(page: Page): Promise<void> {
-  await page.getByTestId('btn-find-next').click();
-  await confirmAbandon(page);
-  await page.getByTestId('next-option-redraw').click();
-  await expect(page.getByTestId('vfx-birth-transition')).toHaveCount(0, { timeout: 10_000 });
+/**
+ * 育兒房：按 ←（未選定→「要先離開育兒房嗎？」確認框）並點「尋找下一段緣分」（次數用完時文字為「明天繼續下一段緣分」，
+ * 兩者同為 btn-leave-next），放棄這胎並回「拾起你我緣分」（以上次父母為預設）。
+ */
+export async function litterBackToHub(page: Page): Promise<void> {
+  await page.getByTestId('litter-back').click();
+  await expect(page.getByTestId('leave-abandon-dialog')).toBeVisible();
+  await page.getByTestId('btn-leave-next').click();
+  await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
 }
 
-/** 育兒房：點「找尋下一段緣分」並確認放棄，再選「返回拾起你我緣分換爸媽」。 */
-export async function litterBackToHub(page: Page): Promise<void> {
-  await page.getByTestId('btn-find-next').click();
-  await confirmAbandon(page);
-  await page.getByTestId('next-option-hub').click();
+/** 育兒房：放棄這胎回中控台後，以同一對父母再按「誕生」（舊「同對爸媽再生一胎」選項已移除）。 */
+export async function litterRedrawSameParents(page: Page): Promise<void> {
+  await litterBackToHub(page);
+  await birthAndWaitCards(page);
 }
 
 /** 等待舞台進入 ready 或 error。 */

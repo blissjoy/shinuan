@@ -191,7 +191,11 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
     if (driver.isBusy()) return;
     setBusy(true);
     try {
-      clearAllPersisted(kv);
+      const cleared = clearAllPersisted(kv);
+      if (!cleared.ok) {
+        setError(cleared.message); // 存檔未清乾淨：中止重置，不回「拾起你我緣分」
+        return;
+      }
       const fresh = createInitialFlowState(source, { record: null, clock: sampleClock(), testToolsAllowed });
       const committed = await commitFlowResult({ ok: true, state: fresh }, store, null);
       const landed = resolveHubEntryState(source, committed.state, sampleClock());

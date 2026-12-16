@@ -12,6 +12,7 @@ import {
   backDialogKind,
   cancelFocus,
   clearAllPersisted,
+  stopThenClearAll,
   confirmFocus,
   findNextDecision,
   focusCat,
@@ -107,7 +108,50 @@ describe('序列化與存檔', () => {
     expect(await loadPersistedUx(bad)).toEqual({ lastParents: null, adopted: null });
     await expect(saveLastParents(bad, { fatherParentId: 'a', motherParentId: 'b' })).resolves.toBeUndefined();
     await expect(saveAdopted(bad, { name: 'a', kitten })).resolves.toBeUndefined();
-    await expect(clearAllPersisted(bad)).resolves.toBeUndefined();
+  });
+  it('clearAllPersisted：removeItem 拋錯時回傳失敗並列出全部失敗鍵，不吞錯', async () => {
+    const bad: AsyncKeyValueStorage = {
+      getItem: () => Promise.resolve(null),
+      setItem: () => Promise.resolve(),
+      removeItem: () => Promise.reject(new Error('boom')),
+    };
+    const r = await clearAllPersisted(bad);
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.failedKeys).toEqual([ADOPTION_SESSION_STORAGE_KEY, ADOPTED_STORAGE_KEY, LAST_PARENTS_STORAGE_KEY]);
+      expect(r.message).toContain('boom');
+    }
+  });
+  it('clearAllPersisted：全成功回 ok:true', async () => {
+    expect(await clearAllPersisted(fakeKv({}))).toEqual({ ok: true });
+  });
+  it('stopThenClearAll：stopIfRunning 失敗時中止且不呼叫 removeItem', async () => {
+    const kv = fakeKv({ [ADOPTION_SESSION_STORAGE_KEY]: 'rec' });
+    let removed = 0;
+    const spy: AsyncKeyValueStorage = {
+      getItem: kv.getItem,
+      setItem: kv.setItem,
+      removeItem: (k) => {
+        removed += 1;
+        return kv.removeItem(k);
+      },
+    };
+    const r = await stopThenClearAll(() => Promise.reject(new Error('stop fail')), spy);
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.stage).toBe('STOP');
+      expect(r.message).toContain('懸浮窗未能停止');
+    }
+    expect(removed).toBe(0);
+    expect(kv.data.has(ADOPTION_SESSION_STORAGE_KEY)).toBe(true);
+  });
+  it('stopThenClearAll：停止成功後清除；清除失敗回 CLEAR', async () => {
+    const kv = fakeKv({ [ADOPTION_SESSION_STORAGE_KEY]: 'rec' });
+    expect(await stopThenClearAll(() => Promise.resolve(true), kv)).toEqual({ ok: true });
+    expect(kv.data.size).toBe(0);
+    const bad: AsyncKeyValueStorage = { ...kv, removeItem: () => Promise.reject(new Error('x')) };
+    const r = await stopThenClearAll(() => undefined, bad);
+    expect(r.ok === false && r.stage).toBe('CLEAR');
   });
 });
 

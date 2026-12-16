@@ -24,9 +24,9 @@ test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）
   const entry = fixtureEntry('vs-core-001');
   const evidence: Record<string, unknown> = {};
 
-  // 入口：資料來源徽章、可收合診斷面板
+  // 啟動直達「拾起你我緣分」（已移除「開始領養」入口頁）：資料來源徽章、可收合診斷面板
   await page.goto('/');
-  await expect(page.getByTestId('screen-entry')).toBeVisible();
+  await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
   await expect(page.getByTestId('data-source-badge')).toHaveText('資料來源：CORE-SIM');
   const diag = page.getByTestId('diag-panel');
   await expect(diag).not.toHaveAttribute('open', '');
@@ -39,8 +39,6 @@ test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）
 
   watch.step = 'parents';
   // 選父母（F-2）：公／母卡數取自預設父母內容檔；可選父母＝夾具實際提供之配對所含父母（與 App createFixtureDataSource／buildParentList 同判定），其餘「美術製作中」
-  await page.getByTestId('btn-start').click();
-  await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
   const presetParents = (JSON.parse(readFileSync(join(REPO_ROOT, 'content', 'genetics', 'preset-parents.v1.json'), 'utf8')) as { parents: Array<{ parentId: string; gender: string }> }).parents;
   const fatherCount = presetParents.filter((p) => p.gender === 'male').length;
   const motherCount = presetParents.filter((p) => p.gender === 'female').length;
@@ -72,15 +70,16 @@ test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）
   const t0 = Date.now();
   await birthAndWaitCards(page);
   evidence['cardsReadyMs'] = Date.now() - t0;
-  await expect(page.getByTestId('litter-count')).toHaveText(`✨ 誕生了 ${entry.litter.litterSize} 隻小貓！`);
+  await expect(page.getByTestId('screen-litter-room')).toHaveAttribute('data-kitten-count', String(entry.litter.litterSize));
   await expect(page.locator('[data-testid^="litter-cat-"]')).toHaveCount(entry.litter.litterSize);
   await expect(page.locator('[data-testid^="litter-avatar-"][data-kitten-id]')).toHaveCount(entry.litter.litterSize);
   for (let i = 0; i < entry.litter.litterSize; i++) {
     await expect(page.getByTestId(`litter-cat-${i}`)).toHaveAttribute('data-kitten-id', entry.litter.kittens[i]!.kittenId);
-    // 暫代標示：點選該貓後於資訊卡顯示（僅選取中的小貓）
-    await page.getByTestId(`litter-avatar-${i}`).click();
+    // 暫代標示：單擊房內貓開中央檢視卡後於卡內顯示（僅聚焦中的小貓）
+    await page.getByTestId(`litter-cat-${i}`).click();
     await expect(page.getByTestId(`litter-avatar-${i}`)).toHaveAttribute('data-selected', 'true');
     await expect(page.getByTestId('placeholder-label')).toHaveCount(entry.kittenWarnings[i]!.warnings.length > 0 ? 1 : 0);
+    await page.getByTestId('btn-focus-cancel').click();
   }
   // E1：執行期暫代警告（卡片合成）與夾具 kittenWarnings 一致
   const cardLog = await vs(page, (api) => api.getComposeLog().filter((e) => e.purpose === 'card'));
@@ -95,22 +94,27 @@ test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）
   const target = warnedIndex >= 0 ? warnedIndex : 0;
   expect(target).toBeGreaterThanOrEqual(0);
   // 育兒房無 Rive 舞台（SPEC-ADOPT-01 §3.3）：選取只改本地狀態，不觸發 flow
-  await page.getByTestId(`litter-avatar-${target}`).click();
+  await page.getByTestId(`litter-cat-${target}`).click();
   await expect(page.getByTestId(`litter-avatar-${target}`)).toHaveAttribute('data-selected', 'true');
   if (entry.kittenWarnings[target]!.warnings.length > 0) await expect(page.getByTestId('placeholder-label')).toBeVisible();
   else await expect(page.getByTestId('placeholder-label')).toHaveCount(0);
   expect((await vs(page, (api) => api.getStageStats())).live).toBe(0);
+  await page.getByTestId('btn-focus-cancel').click();
 
   watch.step = 'switch';
-  // 切換同胎其他小貓（本地選取）
+  // 切換同胎其他小貓（本地選取；中央檢視卡跟著單擊的貓）
   const other = target === 0 ? 1 : 0;
   if (entry.litter.litterSize > 1) {
-    await page.getByTestId(`litter-avatar-${other}`).click();
+    await page.getByTestId(`litter-cat-${other}`).click();
     await expect(page.getByTestId(`litter-avatar-${other}`)).toHaveAttribute('data-selected', 'true');
     await expect(page.getByTestId('litter-info')).toHaveAttribute('data-kitten-id', entry.litter.kittens[other]!.kittenId);
-    await page.getByTestId(`litter-avatar-${target}`).click();
+    await page.getByTestId('btn-focus-cancel').click();
   }
+  await page.getByTestId(`litter-cat-${target}`).click();
   await expect(page.getByTestId('litter-info')).toHaveAttribute('data-kitten-id', entry.litter.kittens[target]!.kittenId);
+  // 「♡ 選這隻」選定後才出現「帶牠回家 →」
+  await page.getByTestId('btn-focus-pick').click();
+  await expect(page.getByTestId(`litter-pick-check-${target}`)).toBeVisible();
 
   watch.step = 'naming';
   // 命名彈窗：非法名稱顯示錯誤、合法名稱 trim 後領養
@@ -146,18 +150,17 @@ test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）
   expect((await vs(page, (api) => api.getStage()))!.coreAnimIndex).toBe(0);
 
   watch.step = 'reset';
-  // 重置：回到入口、Rive 實例全部釋放
+  // 重置：回到「拾起你我緣分」（預載預設配對）、Rive 實例全部釋放
   await page.getByTestId('btn-reset').click();
-  await expect(page.getByTestId('screen-entry')).toBeVisible();
+  await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
   const afterReset = await vs(page, (api) => ({ flow: api.getFlowState(), stats: api.getStageStats(), log: api.getComposeLog().length }));
-  expect(afterReset.flow.step).toBe('SELECT_PARENTS');
+  expect(afterReset.flow.step).toBe('CONFIRM_PAIRING');
   expect(afterReset.flow.litter).toBeNull();
   expect(afterReset.stats.live).toBe(0);
   expect(afterReset.log).toBe(0);
 
   watch.step = 'reproduce';
   // 重現：同樣操作得到同一胎
-  await page.getByTestId('btn-start').click();
   await pickPairAndConfirm(page);
   await selectSeed(page, 'vs-core-001');
   await birthAndWaitCards(page);
@@ -168,7 +171,7 @@ test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）
 
   // 中途重置（非 ADOPTED 步驟）亦回到起點
   await page.getByTestId('btn-reset').click();
-  await expect(page.getByTestId('screen-entry')).toBeVisible();
+  await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
 
   const stats = await vs(page, (api) => api.getStageStats());
   evidence['stageStats'] = stats;

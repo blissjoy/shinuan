@@ -3,7 +3,7 @@
  * E1 彩蛋以測試模式查詢參數 `vsEasterEgg=<calico|tortoiseshell>[:<序號>]` 注入顯示用副本（不改遊戲規則）。
  */
 import { expect, test } from '@playwright/test';
-import { ConsoleWatch, birthAndWaitCards, openParents, pickPairAndConfirm, selectSeed } from './helpers';
+import { ConsoleWatch, birthAndWaitCards, litterPickCat, openParents, pickPairAndConfirm, selectSeed } from './helpers';
 
 test('E1 彩蛋（三花）：橫幅、皇冠、粒子與資訊卡徽章；重複點選不再重播', async ({ page }) => {
   const watch = new ConsoleWatch(page);
@@ -20,17 +20,20 @@ test('E1 彩蛋（三花）：橫幅、皇冠、粒子與資訊卡徽章；重�
   await expect(page.getByTestId('litter-avatar-0')).toHaveAttribute('data-easter-egg', 'false');
 
   // 首次點選彩蛋貓：祝賀橫幅＋粒子＋資訊卡「招財彩蛋」
-  await page.getByTestId('litter-avatar-1').click();
+  // （常駐資訊卡已移除：單擊房內貓開中央檢視卡，徽章在檢視卡內）
+  await page.getByTestId('litter-cat-1').click();
   await expect(page.getByTestId('litter-egg-banner')).toHaveText(/幸運彩蛋！極罕見的招財公三花誕生了！/);
   await expect(page.getByTestId('vfx-egg-particles')).toHaveCount(1);
   await expect(page.getByTestId('litter-info-egg')).toBeVisible();
+  await page.getByTestId('btn-focus-cancel').click();
 
-  // 切到別隻再點回同一隻：不重播橫幅與粒子（資訊卡徽章仍在）
+  // 切到別隻再點回同一隻：不重播橫幅與粒子（檢視卡徽章仍在）
   await page.getByTestId('litter-avatar-0').click();
   await expect(page.getByTestId('litter-egg-banner')).toHaveCount(0);
   await page.getByTestId('litter-avatar-1').click();
   await expect(page.getByTestId('litter-egg-banner')).toHaveCount(0);
   await expect(page.getByTestId('vfx-egg-particles')).toHaveCount(0);
+  await page.getByTestId('litter-cat-1').click();
   await expect(page.getByTestId('litter-info-egg')).toBeVisible();
   watch.assertClean();
 });
@@ -57,6 +60,9 @@ test('無測試參數時不出現彩蛋；命名彈窗：空白與超長被擋�
     await page.locator('[data-testid^="litter-avatar-"][data-easter-egg="true"]').count(),
   );
 
+  // 未選定前沒有「帶牠回家 →」；單擊開檢視卡→「♡ 選這隻」選定後才出現
+  await expect(page.getByTestId('btn-adopt')).toHaveCount(0);
+  await litterPickCat(page, 0);
   await page.getByTestId('btn-adopt').click();
   await expect(page.getByTestId('naming-modal')).toBeVisible();
   await expect(page.getByTestId('sibling-notice')).toBeVisible();

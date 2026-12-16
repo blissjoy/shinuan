@@ -14,7 +14,7 @@ test.describe('正式建置', () => {
   test('不渲染測試工具與測試模式橫幅', async ({ page }) => {
     const watch = new ConsoleWatch(page);
     await page.goto('/');
-    await expect(page.getByTestId('screen-entry')).toBeVisible();
+    await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
     await expect(page.getByTestId('test-tools')).toHaveCount(0);
     await expect(page.getByTestId('test-mode-banner')).toHaveCount(0);
     expect((await vs(page, (api) => api.getBootInfo()!.testToolsAllowed))).toBe(false);
@@ -27,10 +27,10 @@ test.describe('正式建置', () => {
     await page.evaluate(() => document.fonts.ready);
     await page.reload();
     await page.evaluate(() => document.fonts.ready);
-    await expect(page.getByTestId('screen-entry')).toBeVisible();
+    await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
     await expect(page.getByTestId('test-mode-banner')).toHaveCount(0);
     await expect(page.getByTestId('test-tools')).toHaveCount(0);
-    await expect(page.getByTestId('r1-remaining').first()).not.toContainText('不限');
+    await expect(page.getByTestId('free-badge').first()).not.toContainText('不限');
   });
 
   test('損壞紀錄視為新玩家；reason 由 debug API 讀取；無 console warning／error', async ({ page }) => {
@@ -40,9 +40,9 @@ test.describe('正式建置', () => {
     await page.evaluate(() => document.fonts.ready);
     await page.reload();
     await page.evaluate(() => document.fonts.ready);
-    await expect(page.getByTestId('screen-entry')).toBeVisible();
+    await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
     await expect(page.getByTestId('record-corrupt')).toHaveCount(0);
-    await expect(page.getByTestId('r1-remaining').first()).toHaveText('今日剩餘 3／3 胎');
+    await expect(page.getByTestId('free-badge').first()).toContainText('今日 3/3 胎');
     const boot = await vs(page, (api) => api.getBootInfo());
     expect(boot!.sessionLoad).toBe('corrupt');
     expect(boot!.corruptReason).toBe('MALFORMED_JSON');

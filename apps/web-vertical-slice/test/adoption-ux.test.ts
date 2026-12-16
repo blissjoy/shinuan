@@ -113,7 +113,24 @@ describe('序列化與存檔', () => {
     };
     expect(loadPersistedUx(bad)).toEqual({ lastParents: null, adopted: null });
     expect(() => saveLastParents(bad, { fatherParentId: 'a', motherParentId: 'b' })).not.toThrow();
-    expect(() => clearAllPersisted(bad)).not.toThrow();
+  });
+  it('clearAllPersisted：removeItem 拋錯時回傳失敗並列出全部失敗鍵，不吞錯', () => {
+    const bad: KeyValueStorage = {
+      getItem: () => null,
+      setItem: () => undefined,
+      removeItem: () => {
+        throw new Error('boom');
+      },
+    };
+    const r = clearAllPersisted(bad);
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.failedKeys).toEqual([ADOPTION_SESSION_STORAGE_KEY, ADOPTED_STORAGE_KEY, LAST_PARENTS_STORAGE_KEY]);
+      expect(r.message).toContain('boom');
+    }
+  });
+  it('clearAllPersisted：全成功回 ok:true', () => {
+    expect(clearAllPersisted(fakeKv({}))).toEqual({ ok: true });
   });
 });
 

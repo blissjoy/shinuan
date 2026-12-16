@@ -55,7 +55,7 @@ import { createAsyncStorageSessionStore, createUxKeyValueStorage, instrumentSess
 import {
   ADOPTED_STORAGE_KEY,
   abandonPendingLitter,
-  clearAllPersisted,
+  stopThenClearAll,
   hasPendingLitter,
   lastParentsActions,
   loadPersistedUx,
@@ -409,12 +409,11 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
    */
   const clearAllAndRestart = async (): Promise<void> => {
     if (busyRef.current) return;
-    try {
-      await overlayRef.current?.stopIfRunning();
-    } catch {
-      /* 懸浮窗已不在或停止失敗不阻擋清除 */
+    const cleared = await stopThenClearAll(() => overlayRef.current?.stopIfRunning(), kv);
+    if (!cleared.ok) {
+      setError(cleared.message); // 停止或清除失敗：中止重置，存檔不動／不謊報
+      return;
     }
-    await clearAllPersisted(kv);
     lastParentsRef.current = null;
     const start = resetFlow(source, flowRef.current);
     if (start.session === undefined) {
