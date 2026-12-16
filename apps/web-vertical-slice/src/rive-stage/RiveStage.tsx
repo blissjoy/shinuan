@@ -17,7 +17,7 @@ import { CompositingError } from '../compositing/kitten-compositor';
 import { VS_DEBUG, notifyDebug, type StageDebugInfo } from '../debug/vs-debug';
 import { pairClass } from '../view-model/ui-tokens';
 import { INJECT_RESOLUTION } from '../compositing/kitten-compositor';
-import { StageError, mountCatStage, type CatStage } from './stage-controller';
+import { StageError, mountCatStage, type CatStage, type StageVmPatch } from './stage-controller';
 
 export const RIVE_RUNTIME_VERSION: string = runtimePackage.version;
 
@@ -56,12 +56,52 @@ function errorInfo(e: unknown): { phase: string; message: string } {
   return { phase: 'unknown', message: e instanceof Error ? e.message : String(e) };
 }
 
+export type HomeCatAction = 'idle' | 'pet' | 'eat' | 'sleep' | 'belly_roll';
+
 interface StageViewProps {
   readonly kitten: KittenView;
+  readonly actionCommand?: { readonly seq: number; readonly action: HomeCatAction } | null | undefined;
+  readonly autonomous?: boolean | undefined;
+  readonly onStageTap?: (() => void) | undefined;
 }
 
-function StageView({ kitten }: StageViewProps): React.JSX.Element {
+const BASE_INPUTS: StageVmPatch = {
+  coreAnimIndex: 0,
+  isSleeping: false,
+  isHealthCritical: false,
+  tailStateIndex: 0,
+  eyelidExprIndex: 0,
+  mouthExprIndex: 0,
+  blinkTrigger: false,
+  lookX: 0,
+  lookY: 0,
+  turnDir: 0,
+  petTilt: 0,
+  localMotionIndex: 0,
+};
+
+const ACTION_PATCHES: Readonly<Record<HomeCatAction, StageVmPatch>> = {
+  idle: { ...BASE_INPUTS },
+  pet: { ...BASE_INPUTS, coreAnimIndex: 5, eyelidExprIndex: 1, tailStateIndex: 1, petTilt: 0.5 },
+  eat: { ...BASE_INPUTS, coreAnimIndex: 4, mouthExprIndex: 2, tailStateIndex: 3 },
+  sleep: { ...BASE_INPUTS, coreAnimIndex: 3, isSleeping: true, eyelidExprIndex: 2, tailStateIndex: 6 },
+  belly_roll: { ...BASE_INPUTS, localMotionIndex: 5, eyelidExprIndex: 1, tailStateIndex: 1 },
+};
+
+const AUTONOMOUS_SCRIPT: ReadonlyArray<StageVmPatch> = [
+  { ...BASE_INPUTS, tailStateIndex: 3, lookX: 0.55, lookY: 0.1, blinkTrigger: true },
+  { ...BASE_INPUTS, coreAnimIndex: 2, lookX: -0.5, lookY: 0.15 },
+  { ...BASE_INPUTS, coreAnimIndex: 1, tailStateIndex: 1, turnDir: 0.7, lookX: 0.3 },
+  { ...BASE_INPUTS, eyelidExprIndex: 1, tailStateIndex: 1, blinkTrigger: true },
+  { ...BASE_INPUTS, coreAnimIndex: 3, isSleeping: true, eyelidExprIndex: 2, tailStateIndex: 6 },
+  { ...BASE_INPUTS, blinkTrigger: true },
+];
+
+function StageView({ kitten, actionCommand, autonomous = false, onStageTap }: StageViewProps): React.JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const stageRef = useRef<CatStage | null>(null);
+  const manualLockUntilRef = useRef<number>(0);
+  const sleepingRef = useRef<boolean>(false);
   const [info, setInfo] = useState<StageDebugInfo>(() => emptyInfo(kitten.kitten.kittenId));
 
   useEffect(() => {
@@ -101,6 +141,7 @@ function StageView({ kitten }: StageViewProps): React.JSX.Element {
           return;
         }
         stage = mounted;
+        stageRef.current = mounted;
         stage.resizeToCanvas();
         const d = stage.diagnostics;
         const idle = stage.idleCheck();
@@ -124,6 +165,7 @@ function StageView({ kitten }: StageViewProps): React.JSX.Element {
 
     return () => {
       cancelled = true;
+      stageRef.current = null;
       stage?.dispose();
       stage = null;
       VS_DEBUG.stage = null;
@@ -131,8 +173,36 @@ function StageView({ kitten }: StageViewProps): React.JSX.Element {
     };
   }, [kitten]);
 
+  useEffect(() => {
+    if (!actionCommand || info.phase !== 'ready' || !stageRef.current) return;
+    const patch = ACTION_PATCHES[actionCommand.action];
+    sleepingRef.current = actionCommand.action === 'sleep';
+    manualLockUntilRef.current = performance.now() + (actionCommand.action === 'sleep' ? 20000 : 4500);
+    stageRef.current.applyAction(patch);
+    if (actionCommand.action === 'pet' || actionCommand.action === 'eat' || actionCommand.action === 'belly_roll') {
+      const timer = window.setTimeout(() => {
+        if (!sleepingRef.current) stageRef.current?.applyAction(ACTION_PATCHES.idle);
+      }, 3600);
+      return () => window.clearTimeout(timer);
+    }
+    return undefined;
+  }, [actionCommand, info.phase]);
+
+  useEffect(() => {
+    if (!autonomous || info.phase !== 'ready') return undefined;
+    let step = 0;
+    const timer = window.setInterval(() => {
+      if (!stageRef.current || sleepingRef.current) return;
+      if (performance.now() < manualLockUntilRef.current) return;
+      const patch = AUTONOMOUS_SCRIPT[step % AUTONOMOUS_SCRIPT.length]!;
+      step += 1;
+      stageRef.current.applyAction(patch);
+    }, 4200);
+    return () => window.clearInterval(timer);
+  }, [autonomous, info.phase]);
+
   return (
-    <div className="stage" data-testid="rive-stage" data-phase={info.phase} data-kitten-id={info.kittenId}>
+    <div className="stage" data-testid="rive-stage" data-phase={info.phase} data-kitten-id={info.kittenId} onClick={onStageTap}>
       <canvas ref={canvasRef} className="stage-canvas" width={INJECT_RESOLUTION} height={INJECT_RESOLUTION} hidden={info.phase === 'error'} aria-label="Rive 貓咪舞台" />
       {info.phase === 'composing' || info.phase === 'loading' ? (
         <p className={`stage-status ${pairClass('page.textSecondary')}`} data-testid="stage-loading">
@@ -151,6 +221,6 @@ function StageView({ kitten }: StageViewProps): React.JSX.Element {
 }
 
 /** 依小貓切換時以 `key` 重建（先 dispose 舊實例再建立新實例）。 */
-export function RiveStage({ kitten }: StageViewProps): React.JSX.Element {
-  return <StageView key={kitten.kitten.kittenId} kitten={kitten} />;
+export function RiveStage(props: StageViewProps): React.JSX.Element {
+  return <StageView key={props.kitten.kitten.kittenId} {...props} />;
 }

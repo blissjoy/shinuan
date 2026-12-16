@@ -2,13 +2,13 @@
  * 各畫面（只負責顯示與點擊；流程狀態由 App 透過 `@shinuan/adoption-flow` 派發）。
  * 不 import `@shinuan/cat-rive-web`／`@rive-app/webgl2`（Q3 規則①）；Rive 一律經由 `RiveStage`。
  */
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { KittenView, LitterView, PairingPreviewView, ParentPairView } from '@shinuan/adoption-flow';
 import homeBgDayUrl from '../../../../assets/scene/backgrounds/room_bg__warm_day.png?url';
 import { PET_NAME_MAX_LENGTH_HINT } from '../view-model/naming';
 import { Button, Chip, ErrorBanner } from '../components/ui';
 import { KittenCard } from '../components/KittenCard';
-import { RiveStage } from '../rive-stage/RiveStage';
+import { RiveStage, type HomeCatAction } from '../rive-stage/RiveStage';
 import { probabilitySegments } from '../view-model/flow';
 import { buildKittenCard } from '../view-model/kitten-card';
 import { buildParentList, isOfferedPair, parentName, type ParentCardModel } from '../view-model/parents';
@@ -311,7 +311,12 @@ export function NamingScreen({ kitten, name, error, onName, onConfirm, extra }: 
 // ---------------------------------------------------------------------------
 
 export function HomeScreen({ name, kitten, onShop, onSettings }: { name: string; kitten: KittenView; onShop: () => void; onSettings: () => void }): React.JSX.Element {
-  const card = buildKittenCard(kitten);
+  const [sleeping, setSleeping] = useState(false);
+  const [cmd, setCmd] = useState<{ readonly seq: number; readonly action: HomeCatAction } | null>(null);
+  const trigger = (action: HomeCatAction): void => {
+    setSleeping(action === 'sleep');
+    setCmd((prev) => ({ seq: (prev?.seq ?? 0) + 1, action }));
+  };
   return (
     <section className="screen home home-room" data-testid="screen-home">
       <img className="home-bg" src={homeBgDayUrl} alt="" aria-hidden="true" data-testid="home-bg" />
@@ -319,10 +324,21 @@ export function HomeScreen({ name, kitten, onShop, onSettings }: { name: string;
         <p className={`heading center home-title ${pairClass('page.text')}`}>
           歡迎回家，<span data-testid="adopted-name">{name}</span>！
         </p>
-        <RiveStage kitten={kitten} />
-        <p className={`caption center home-note-pill ${pairClass('page.textSecondary')}`} data-testid="home-note">
-          {card.title}・{card.genderLabel}
-        </p>
+        <RiveStage kitten={kitten} actionCommand={cmd} autonomous onStageTap={() => trigger('pet')} />
+        <div className="nav-row" role="group" aria-label="照護互動">
+          <Button kind="secondary" onClick={() => trigger('pet')} testId="btn-home-pet">
+            摸頭
+          </Button>
+          <Button kind="secondary" onClick={() => trigger('eat')} testId="btn-home-eat">
+            吃飯
+          </Button>
+          <Button kind="secondary" onClick={() => trigger(sleeping ? 'idle' : 'sleep')} testId="btn-home-sleep">
+            {sleeping ? '叫醒' : '趴睡'}
+          </Button>
+          <Button kind="secondary" onClick={() => trigger('belly_roll')} testId="btn-home-belly">
+            翻肚撒嬌
+          </Button>
+        </div>
         <nav className="nav-row" aria-label="其他頁面">
           <Button kind="secondary" onClick={onShop} testId="nav-shop">
             商店
