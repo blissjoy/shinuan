@@ -185,6 +185,45 @@ describe('序列化與存檔', () => {
     ctrl.dispose();
   });
 
+  it('stopThenClearAll：串接 createOverlayController 且 stopOverlay 失敗時回 STOP 且不呼叫 removeItem', async () => {
+    const native: OverlayNative = {
+      canDrawOverlays: async () => true,
+      openOverlayPermissionSettings: async () => undefined,
+      prepareOverlayAssets: async () => '/files/overlay-active',
+      startOverlay: async () => undefined,
+      stopOverlay: async () => {
+        throw new Error('stop service failed');
+      },
+      getOverlayStatus: async () => ({ running: true, kittenId: 'k-1' }),
+      moveAppToBackground: async () => undefined,
+    };
+    const ctrl = createOverlayController({
+      native,
+      subscribe: () => () => undefined,
+      requestNotificationPermission: async () => true,
+      prepareAssets: async () => ({ rivSource: '', slotFileUris: {} }),
+    });
+    const kv = fakeKv({ [ADOPTION_SESSION_STORAGE_KEY]: 'rec' });
+    let removed = 0;
+    const spy: AsyncKeyValueStorage = {
+      getItem: kv.getItem,
+      setItem: kv.setItem,
+      removeItem: (k) => {
+        removed += 1;
+        return kv.removeItem(k);
+      },
+    };
+    const r = await stopThenClearAll(() => ctrl.stopIfRunning(), spy);
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.stage).toBe('STOP');
+      expect(r.message).toContain('叫回失敗');
+    }
+    expect(removed).toBe(0);
+    expect(kv.data.has(ADOPTION_SESSION_STORAGE_KEY)).toBe(true);
+    ctrl.dispose();
+  });
+
   it('stopThenClearAll：停止成功後清除；清除失敗回 CLEAR', async () => {
     const kv = fakeKv({ [ADOPTION_SESSION_STORAGE_KEY]: 'rec' });
     expect(await stopThenClearAll(() => Promise.resolve(true), kv)).toEqual({ ok: true });

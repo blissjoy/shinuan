@@ -394,15 +394,30 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     setHome(INITIAL_HOME);
   };
 
-  const doReset = (): void => {
+  const doReset = async (): Promise<void> => {
     if (busyRef.current) return;
-    void overlayRef.current?.stopIfRunning().catch((e: unknown) => {
-      setError(`懸浮窗未能停止（${e instanceof Error ? e.message : String(e)}）`);
-    }); // #248：放養中重設須先關閉懸浮窗，避免孤兒視窗
-    void kv.removeItem(ADOPTED_STORAGE_KEY).catch(() => undefined); // D1：重設後不應再還原已領養貓
-    setFlow(resetFlow(source, flowRef.current));
-    setError(null);
-    clearUiState();
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      try {
+        await overlayRef.current?.stopIfRunning(); // #248／D1：放養中重設須先確認關閉懸浮窗，失敗即中止
+      } catch (e: unknown) {
+        setError(`懸浮窗未能停止，未重置（${e instanceof Error ? e.message : String(e)}）`);
+        return;
+      }
+      try {
+        await kv.removeItem(ADOPTED_STORAGE_KEY); // D1：重設後不應再還原已領養貓，刪除失敗即中止
+      } catch (e: unknown) {
+        setError(`已領養存檔清除失敗，未重置（${e instanceof Error ? e.message : String(e)}）`);
+        return;
+      }
+      setFlow(resetFlow(source, flowRef.current));
+      setError(null);
+      clearUiState();
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
   };
 
   /**
@@ -828,7 +843,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   return (
     <View style={styles.root} testID="app">
       <View pointerEvents={locked ? 'none' : 'auto'}>
-        <TopBar title={SCREEN_TITLES[screen]} dataSource={flow.dataSource} onBack={backAllowed[screen] ?? null} onReset={doReset} />
+        <TopBar title={SCREEN_TITLES[screen]} dataSource={flow.dataSource} onBack={backAllowed[screen] ?? null} onReset={() => void doReset()} />
       </View>
       {allowed && testMode ? <TestModeBanner /> : null}
       {corrupt !== null ? <CorruptRecordNotice reason={corrupt} disabled={busy} onClear={() => void clearCorrupt()} /> : null}
