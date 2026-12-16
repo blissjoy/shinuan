@@ -17,8 +17,8 @@ import {
   type CatRoomRole,
 } from '../view-model/cat-room';
 import {
-  CAT_ROOM_DRAWER_DEFAULT_COLLAPSED,
   EMPTY_PICK_STATE,
+  FOCUS_CANCEL_LABEL,
   cancelFocus,
   focusCat,
   staggerDelaySeconds,
@@ -86,7 +86,6 @@ export function CatRoomScreen({ role, views, currentId, isOffered, onConfirm, on
   const isFather = role === 'father';
   const info = view.infoCard;
   const [pick, setPick] = useState<PickState>(EMPTY_PICK_STATE);
-  const [collapsed, setCollapsed] = useState(CAT_ROOM_DRAWER_DEFAULT_COLLAPSED);
   return (
     <section className="screen catroom-screen" data-testid="screen-catroom" data-role={role} data-screen-id={isFather ? 'SCR-ADOPT-02A' : 'SCR-ADOPT-02B'}>
       <div className="catroom-stage" style={{ aspectRatio: `${CAT_ROOM_BASE_ASPECT.width} / ${CAT_ROOM_BASE_ASPECT.height}` }}>
@@ -234,18 +233,49 @@ export function CatRoomScreen({ role, views, currentId, isOffered, onConfirm, on
             </button>
             {focused ? (
               <div className="focus-actions" data-testid="catroom-focus-actions">
-                <button
-                  type="button"
-                  className={`btn btn-primary ${pairClass('button.primary')}`}
-                  disabled={!isOffered(s.parentId)}
-                  onClick={() => onConfirm(s.parentId)}
-                  data-testid="btn-focus-pick"
-                >
-                  ♡ 選這隻
-                </button>
-                <button type="button" className={`btn btn-secondary ${pairClass('button.secondary')}`} onClick={() => setPick((p) => cancelFocus(p))} data-testid="btn-focus-cancel">
-                  取消
-                </button>
+                {info !== null && info.parentId === s.parentId ? (
+                  <div className={`catroom-info ${pairClass('sheet.text')}`} data-testid="catroom-info" data-parent-id={info.parentId}>
+                    <div className="catroom-info-head">
+                      <img className="catroom-gender" src={isFather ? CAT_ROOM_ASSETS.genderMale : CAT_ROOM_ASSETS.genderFemale} alt={info.roleLabel} />
+                      <span className="parent-name" data-testid="catroom-info-name">
+                        {info.name}
+                      </span>
+                      <span className="catroom-info-role" data-testid="catroom-info-role">
+                        {info.roleLabel}・{info.breedLabel}
+                      </span>
+                    </div>
+                    {info.summaryTagLabels.length > 0 ? (
+                      <span className="hub-tags catroom-info-tags" data-testid="catroom-info-tags">
+                        {info.summaryTagLabels.map((t) => (
+                          <Chip key={t} pair={isFather ? 'chip.sky' : 'chip.pink'}>
+                            {t}
+                          </Chip>
+                        ))}
+                      </span>
+                    ) : null}
+                    {info.hasPlaceholderWarning ? (
+                      <ul className="catroom-warnings" data-testid="catroom-info-warning">
+                        {info.placeholderWarnings.map((w) => (
+                          <li key={`${w.code}:${w.field}`}>{w.message}</li>
+                        ))}
+                      </ul>
+                    ) : null}
+                  </div>
+                ) : null}
+                <div className="focus-buttons">
+                  <button
+                    type="button"
+                    className={`btn btn-primary ${pairClass('button.primary')}`}
+                    disabled={!isOffered(s.parentId)}
+                    onClick={() => onConfirm(s.parentId)}
+                    data-testid="btn-focus-pick"
+                  >
+                    ♡ 選這隻
+                  </button>
+                  <button type="button" className={`btn btn-secondary ${pairClass('button.secondary')}`} onClick={() => setPick((p) => cancelFocus(p))} data-testid="btn-focus-cancel">
+                    {FOCUS_CANCEL_LABEL}
+                  </button>
+                </div>
               </div>
             ) : null}
           </div>
@@ -258,17 +288,7 @@ export function CatRoomScreen({ role, views, currentId, isOffered, onConfirm, on
           </button>
         ) : null}
 
-        <div className={`catroom-drawer${collapsed ? ' is-collapsed' : ''}`} data-collapsed={collapsed}>
-          <button
-            type="button"
-            className="drawer-toggle"
-            onClick={() => setCollapsed((c) => !c)}
-            aria-expanded={!collapsed}
-            aria-label={collapsed ? '展開面板' : '收合面板'}
-            data-testid="catroom-drawer-toggle"
-          >
-            {collapsed ? '▲' : '▼'}
-          </button>
+        <div className="catroom-drawer">
           <div className="catroom-avatars" data-testid="catroom-avatars">
             {view.slots.map((s) => (
               <button
@@ -285,39 +305,11 @@ export function CatRoomScreen({ role, views, currentId, isOffered, onConfirm, on
               </button>
             ))}
           </div>
-          {info !== null ? (
-            <div className={`catroom-info ${pairClass('sheet.text')}`} data-testid="catroom-info" data-parent-id={info.parentId}>
-              <div className="catroom-info-head">
-                <img className="catroom-gender" src={isFather ? CAT_ROOM_ASSETS.genderMale : CAT_ROOM_ASSETS.genderFemale} alt={info.roleLabel} />
-                <span className="parent-name" data-testid="catroom-info-name">
-                  {info.name}
-                </span>
-                <span className="catroom-info-role" data-testid="catroom-info-role">
-                  {info.roleLabel}・{info.breedLabel}
-                </span>
-              </div>
-              {info.summaryTagLabels.length > 0 ? (
-                <span className="hub-tags catroom-info-tags" data-testid="catroom-info-tags">
-                  {info.summaryTagLabels.map((t) => (
-                    <Chip key={t} pair={isFather ? 'chip.sky' : 'chip.pink'}>
-                      {t}
-                    </Chip>
-                  ))}
-                </span>
-              ) : null}
-              {info.hasPlaceholderWarning ? (
-                <ul className="catroom-warnings" data-testid="catroom-info-warning">
-                  {info.placeholderWarnings.map((w) => (
-                    <li key={`${w.code}:${w.field}`}>{w.message}</li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
-          ) : (
-            <div className={`catroom-info ${pairClass('sheet.text')}`} data-testid="catroom-empty">
+          {info === null ? (
+            <div className={`catroom-empty-note ${pairClass('card.text')}`} data-testid="catroom-empty">
               這個品種還沒有候選貓
             </div>
-          )}
+          ) : null}
         </div>
       </div>
     </section>

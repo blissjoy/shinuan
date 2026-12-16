@@ -1259,34 +1259,16 @@ select {
   }
 }
 
-/* 貓咪房／育兒房底部白色面板：右上角收合／展開鈕。 */
-.catroom-drawer .drawer-toggle {
-  position: absolute;
-  right: calc(var(--space-unit) * 3);
-  top: calc(var(--space-unit) * -8);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: calc(var(--space-unit) * 8);
-  height: calc(var(--space-unit) * 8);
-  padding: 0;
-  border: var(--stroke-outline);
-  border-radius: 50%;
-  background-color: var(--color-bg-card);
-  color: var(--color-text-primary);
-  box-shadow: var(--shadow-soft);
-  cursor: pointer;
+/* D11：底部不再有常駐白色面板；品種／外觀／性格介紹改放中央檢視卡（.focus-actions 內）。 */
+.catroom-empty-note {
+  text-align: center;
+  font-family: var(--font-family);
 }
 
-.catroom-drawer.is-collapsed {
-  padding-top: 0;
-  padding-bottom: 0;
-  gap: 0;
-}
-
-.catroom-drawer.is-collapsed .catroom-avatars,
-.catroom-drawer.is-collapsed .catroom-info {
-  display: none;
+.leave-kitten-img {
+  display: block;
+  width: calc(var(--space-unit) * 28);
+  margin: 0 auto;
 }
 
 /* 站立貓：輕微呼吸／搖擺（每隻以 inline animation-delay 錯開）。 */
@@ -1331,10 +1313,28 @@ select {
   top: 100%;
   z-index: 9;
   display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: calc(var(--space-unit) * 2);
   margin-top: calc(var(--space-unit) * 2);
   transform: translateX(-50%);
   white-space: nowrap;
+}
+
+.focus-actions .catroom-info {
+  width: calc(var(--space-unit) * 76);
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+}
+
+.focus-actions .catroom-info-tags {
+  padding-right: 0;
+}
+
+.focus-buttons {
+  display: flex;
+  gap: calc(var(--space-unit) * 2);
 }
 
 /* 雙擊選取：右上 ✓、彈跳、飄愛心。 */

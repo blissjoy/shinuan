@@ -5,7 +5,7 @@
  * 貓咪複用 compose-service.getAppearanceCardUri（7 層 2D 合成）；無外觀或合成失敗時退回色塊／名稱。
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { ParentView } from '@shinuan/adoption-flow';
 import { cancelComposeGroup, getAppearanceCardUri, newComposeGroupId } from '../compose/compose-service';
 import {
@@ -19,7 +19,6 @@ import {
   type CatRoomState,
 } from '../view-model/cat-room';
 import {
-  CAT_ROOM_DRAWER_DEFAULT_COLLAPSED,
   DOUBLE_TAP_WINDOW_MS,
   EMPTY_PICK_STATE,
   cancelFocus,
@@ -48,7 +47,6 @@ const VFX_ZZZ = require('../../../../assets/scene/adoption-icons/vfx_02_sleep_zz
 const DRAWER_BG = '#FBF4EA';
 const CONFIRM_BG = '#E8A6A0';
 const SPOT_GOLD = '#FFD98A';
-const DRAWER_HEIGHT = 152;
 
 type PetAppearance = ParentView['displayAppearance'];
 
@@ -205,7 +203,6 @@ export function CatRoomScreen(props: {
   const [menuOpen, setMenuOpen] = useState(false);
   const [stageW, setStageW] = useState(0);
   const [pick, setPick] = useState<PickState>(EMPTY_PICK_STATE);
-  const [collapsed, setCollapsed] = useState(CAT_ROOM_DRAWER_DEFAULT_COLLAPSED);
   const lastTap = useRef<{ id: string; atMs: number } | null>(null);
   const tapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
@@ -381,48 +378,11 @@ export function CatRoomScreen(props: {
             </Pressable>
           ))}
         </View>
-        <View style={[st.drawer, collapsed ? st.drawerCollapsed : null]} testID="catroom-drawer">
-          <Pressable
-            testID="catroom-drawer-toggle"
-            accessibilityRole="button"
-            accessibilityLabel={collapsed ? '展開' : '收合'}
-            onPress={() => setCollapsed((c) => !c)}
-            style={st.toggleBtn}
-          >
-            <Text style={st.toggleText}>{collapsed ? '▴' : '▾'}</Text>
-          </Pressable>
-          {collapsed ? null : info ? (
-            <>
-              <View style={st.infoHead}>
-                <Image source={male ? ICO_MALE : ICO_FEMALE} style={st.gender} resizeMode="contain" />
-                <Text style={st.small}>{info.roleLabel}</Text>
-              </View>
-              <Text testID="catroom-info-name" style={st.infoName}>
-                {info.name}　{info.breedLabel}
-              </Text>
-              <ScrollView testID="catroom-tags-scroll" style={st.tagScroll} contentContainerStyle={st.tagRow} nestedScrollEnabled>
-                {info.summaryTagLabels.map((label) => (
-                  <View key={label} style={st.tag}>
-                    <Text style={st.tagText}>{label}</Text>
-                  </View>
-                ))}
-                {info.hasPlaceholderWarning ? (
-                  <View testID="catroom-warning" style={{ width: '100%' }}>
-                    {info.placeholderWarnings.map((w) => (
-                      <Text key={`${w.code}-${w.field}`} style={st.warning}>
-                        {w.message}
-                      </Text>
-                    ))}
-                  </View>
-                ) : null}
-              </ScrollView>
-            </>
-          ) : (
-            <Text testID="catroom-empty" style={st.small}>
-              這個品種目前沒有貓咪
-            </Text>
-          )}
-        </View>
+        {info === null ? (
+          <Text testID="catroom-empty" style={st.small}>
+            這個品種目前沒有貓咪
+          </Text>
+        ) : null}
       </View>
 
       {/* 雙擊選中且可配對：右下角小型「就選牠 →」（取代原確認大按鈕） */}
@@ -431,7 +391,7 @@ export function CatRoomScreen(props: {
           testID="catroom-confirm"
           accessibilityRole="button"
           onPress={() => props.onConfirm(pick.pickedId as string)}
-          style={[st.goBtn, { bottom: (collapsed ? 40 : DRAWER_HEIGHT) + 78 }]}
+          style={[st.goBtn, { bottom: 78 }]}
         >
           <Image source={ICO_PAW} style={{ width: 18, height: 18, marginRight: 4 }} resizeMode="contain" />
           <Text style={st.confirmText}>{male ? '就選牠當爸爸 →' : '就選牠當媽媽 →'}</Text>
@@ -443,6 +403,33 @@ export function CatRoomScreen(props: {
         <View testID="catroom-focus" style={st.backdrop}>
           <View style={st.focusCard}>
             <CatImage view={focusedView} size={Math.max(stageW * 0.5, 120)} testID="catroom-focus-img" />
+            {info !== null && info.parentId === pick.focusedId ? (
+              <View testID="catroom-focus-info" style={{ alignItems: 'center', marginTop: 6, maxWidth: Math.max(stageW * 0.8, 200) }}>
+                <View style={st.infoHead}>
+                  <Image source={male ? ICO_MALE : ICO_FEMALE} style={st.gender} resizeMode="contain" />
+                  <Text style={st.small}>{info.roleLabel}</Text>
+                </View>
+                <Text testID="catroom-info-name" style={st.infoName}>
+                  {info.name}　{info.breedLabel}
+                </Text>
+                <View testID="catroom-tags" style={st.tagRow}>
+                  {info.summaryTagLabels.map((label) => (
+                    <View key={label} style={st.tag}>
+                      <Text style={st.tagText}>{label}</Text>
+                    </View>
+                  ))}
+                </View>
+                {info.hasPlaceholderWarning ? (
+                  <View testID="catroom-warning" style={{ width: '100%' }}>
+                    {info.placeholderWarnings.map((w) => (
+                      <Text key={`${w.code}-${w.field}`} style={st.warning}>
+                        {w.message}
+                      </Text>
+                    ))}
+                  </View>
+                ) : null}
+              </View>
+            ) : null}
             <View style={{ flexDirection: 'row', marginTop: 10 }}>
               <Pressable
                 testID="btn-focus-pick"
@@ -458,7 +445,7 @@ export function CatRoomScreen(props: {
                 <Text style={st.confirmText}>選這隻</Text>
               </Pressable>
               <Pressable testID="btn-focus-cancel" accessibilityRole="button" onPress={() => setPick((p) => cancelFocus(p))} style={st.secondaryBtn}>
-                <Text style={st.confirmText}>取消</Text>
+                <Text style={st.confirmText}>取消選擇</Text>
               </Pressable>
             </View>
           </View>
@@ -475,10 +462,9 @@ const st = StyleSheet.create({
   iconBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: DRAWER_BG, alignItems: 'center', justifyContent: 'center' },
   iconImg: { width: 28, height: 28 },
   small: { fontFamily: FONT, fontSize: 13, color: COLORS.text },
-  dots: { position: 'absolute', left: 0, right: 0, bottom: DRAWER_HEIGHT + 78, flexDirection: 'row', justifyContent: 'center', zIndex: 300 },
+  dots: { position: 'absolute', left: 0, right: 0, bottom: 84, flexDirection: 'row', justifyContent: 'center', zIndex: 300 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#FFFFFF', opacity: 0.6, marginHorizontal: 3 },
   dotOn: { backgroundColor: COLORS.pinkStrong, opacity: 1 },
-  tagScroll: { flex: 1, marginTop: 4, marginRight: 4 },
   breedWrap: { position: 'absolute', top: 12, left: 0, right: 0, alignItems: 'center', zIndex: 310 },
   breedCapsule: { flexDirection: 'row', alignItems: 'center', backgroundColor: DRAWER_BG, borderRadius: 999, paddingHorizontal: 14, minHeight: 40 },
   dropdown: { width: 18, height: 18, marginLeft: 6 },
@@ -490,7 +476,6 @@ const st = StyleSheet.create({
   avatarRow: { flexDirection: 'row', justifyContent: 'center', marginBottom: 6 },
   avatar: { width: 54, height: 54, borderRadius: 27, borderWidth: 2, borderColor: '#FFFFFF', backgroundColor: DRAWER_BG, alignItems: 'center', justifyContent: 'center', marginHorizontal: 4 },
   avatarOn: { borderColor: COLORS.pinkStrong, borderWidth: 4, backgroundColor: COLORS.pink },
-  drawer: { backgroundColor: DRAWER_BG, borderRadius: 24, padding: 12, height: DRAWER_HEIGHT },
   infoHead: { flexDirection: 'row', alignItems: 'center' },
   gender: { width: 20, height: 20, marginRight: 4 },
   infoName: { fontFamily: FONT, fontSize: 18, fontWeight: '700', color: COLORS.text, marginTop: 2 },
@@ -498,9 +483,6 @@ const st = StyleSheet.create({
   tag: { backgroundColor: COLORS.butter, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, marginRight: 4, marginBottom: 2 },
   tagText: { fontFamily: FONT, fontSize: 12, color: COLORS.text },
   warning: { fontFamily: FONT, fontSize: 12, color: COLORS.textSecondary, marginTop: 2 },
-  drawerCollapsed: { height: 40, paddingVertical: 4 },
-  toggleBtn: { position: 'absolute', top: 4, right: 8, minWidth: 40, height: 26, borderRadius: 13, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: COLORS.pink, alignItems: 'center', justifyContent: 'center', zIndex: 5 },
-  toggleText: { fontFamily: FONT, fontSize: 14, color: COLORS.text },
   pickCheck: { position: 'absolute', top: 0, right: 0, width: 26, height: 26, borderRadius: 13, backgroundColor: COLORS.pinkStrong, color: '#FFFFFF', textAlign: 'center', lineHeight: 26, fontSize: 16, fontWeight: '700', overflow: 'hidden' },
   avatarCheck: { position: 'absolute', right: -4, bottom: -4, width: 20, height: 20 },
   goBtn: { position: 'absolute', right: 12, height: 40, borderRadius: 20, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: CONFIRM_BG, zIndex: 330 },

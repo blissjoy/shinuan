@@ -18,6 +18,8 @@ import {
   hasPendingLitter,
   isDoubleTap,
   lastParentsActions,
+  leaveDialogCopy,
+  leaveRemainingText,
   loadPersistedUx,
   parseAdopted,
   parseLastParents,
@@ -141,6 +143,45 @@ describe('findNextDecision', () => {
   it('文案', () => {
     expect(NO_FREE_LITTER_REMINDER).toBe('今日免費緣分已用完，請明天再來喔');
     expect(ABANDON_ROOM_TEXT.length).toBeGreaterThan(0);
+  });
+});
+
+describe('D11 ← 確認框文案（與 Web 逐字一致）', () => {
+  const st = (remainingLitters: number, testMode: boolean): R1LitterStatus => ({ remainingLitters, limit: 3, testMode }) as unknown as R1LitterStatus;
+  it('剩餘次數文案：測試無上限／剩餘>0／剩餘 0', () => {
+    expect(leaveRemainingText(st(0, true))).toBe('測試模式：緣分無上限');
+    expect(leaveRemainingText(st(2, false))).toBe('今日還可尋找 2 次緣分');
+    expect(leaveRemainingText(st(0, false))).toBe('今日緣分次數已用完（0/3）');
+    expect(leaveRemainingText(null)).toBeNull();
+  });
+  it('已選中：標題與主按鈕', () => {
+    const c = leaveDialogCopy(true, st(2, false));
+    expect(c.title).toBe('要帶牠回家嗎？');
+    expect(c.primaryLabel).toBe('選牠當伴伴');
+    expect(c.secondaryLabel).toBe('尋找下一段緣分');
+  });
+  it('未選中：標題與主按鈕', () => {
+    const c = leaveDialogCopy(false, st(1, false));
+    expect(c.title).toBe('要先離開育兒房嗎？');
+    expect(c.primaryLabel).toBe('回暖暖育兒房');
+    expect(c.secondaryLabel).toBe('尋找下一段緣分');
+  });
+  it('次按鈕：測試無上限＝尋找下一段緣分；次數 0＝明天繼續下一段緣分（兩種情況皆同）', () => {
+    expect(leaveDialogCopy(true, st(0, true)).secondaryLabel).toBe('尋找下一段緣分');
+    expect(leaveDialogCopy(true, st(0, false)).secondaryLabel).toBe('明天繼續下一段緣分');
+    expect(leaveDialogCopy(false, st(0, false)).secondaryLabel).toBe('明天繼續下一段緣分');
+  });
+  it('次按鈕離開＝清除待選育兒房存檔（不保留本胎）', () => {
+    const flow = {
+      step: 'VIEW_LITTER',
+      litter: {},
+      pairingPreview: {},
+      viewedKittenId: 'k',
+      session: { record: { activePendingLitter: { x: 1 } } },
+    } as unknown as FlowState;
+    const next = abandonPendingLitter(flow);
+    expect(next.step).toBe('SELECT_PARENTS');
+    expect(hasPendingLitter(next)).toBe(false);
   });
 });
 

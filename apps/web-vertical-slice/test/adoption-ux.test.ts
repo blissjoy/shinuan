@@ -5,7 +5,11 @@ import {
   ABANDON_ROOM_TEXT,
   ADOPTED_STORAGE_KEY,
   EMPTY_PICK_STATE,
+  FOCUS_CANCEL_LABEL,
   LAST_PARENTS_STORAGE_KEY,
+  buildLeaveDialog,
+  leaveNextLabel,
+  leaveRemainingText,
   NO_FREE_LITTER_REMINDER,
   RAISED_KITTEN_ANCHORS,
   abandonPendingLitter,
@@ -166,6 +170,34 @@ describe('單擊聚焦／雙擊選取', () => {
     expect(backDialogKind(EMPTY_PICK_STATE)).toBe('abandon');
     expect(backDialogKind(togglePick(EMPTY_PICK_STATE, 'a'))).toBe('chosen');
   });
+});
+
+describe('D11 離開育兒房確認框文案', () => {
+  const st = (remainingLitters: number, testMode: boolean): R1LitterStatus => ({ remainingLitters, limit: 3, testMode }) as unknown as R1LitterStatus;
+  it('剩餘次數文字：測試無上限／>0／=0', () => {
+    expect(leaveRemainingText(st(0, true))).toBe('測試模式：緣分無上限');
+    expect(leaveRemainingText(st(2, false))).toBe('今日還可尋找 2 次緣分');
+    expect(leaveRemainingText(st(0, false))).toBe('今日緣分次數已用完（0/3）');
+    expect(leaveRemainingText(null)).toBeNull();
+  });
+  it('已選中：標題與主鈕', () => {
+    const m = buildLeaveDialog(true, st(2, false));
+    expect(m.title).toBe('要帶牠回家嗎？');
+    expect(m.primaryLabel).toBe('選牠當伴伴');
+    expect(m.nextLabel).toBe('尋找下一段緣分');
+  });
+  it('未選中：標題與主鈕；次數用完次鈕為明天繼續', () => {
+    const m = buildLeaveDialog(false, st(0, false));
+    expect(m.title).toBe('要先離開育兒房嗎？');
+    expect(m.primaryLabel).toBe('回暖暖育兒房');
+    expect(m.nextLabel).toBe('明天繼續下一段緣分');
+    expect(m.remainingText).toBe('今日緣分次數已用完（0/3）');
+  });
+  it('測試無上限即使 remaining=0 次鈕仍為尋找下一段緣分', () => {
+    expect(leaveNextLabel(st(0, true))).toBe('尋找下一段緣分');
+    expect(leaveNextLabel(null)).toBe('尋找下一段緣分');
+  });
+  it('取消鈕文字', () => expect(FOCUS_CANCEL_LABEL).toBe('取消選擇'));
 });
 
 describe('拉高站位', () => {

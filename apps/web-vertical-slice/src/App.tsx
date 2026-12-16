@@ -18,19 +18,18 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { releaseComposeCaches } from './compositing/compose-service';
 import { DiagnosticsPanel } from './components/DiagnosticsPanel';
-import { AbandonConfirm, ConfirmDialog, CorruptRecordNotice, NextLitterOptions, TestModeBanner, TestToolsSection } from './components/r1-ui';
+import { AbandonConfirm, CorruptRecordNotice, NextLitterOptions, TestModeBanner, TestToolsSection } from './components/r1-ui';
 import { Button, ErrorBanner, TopBar } from './components/ui';
 import { withCatRoomMock } from './debug/cat-room-mock';
 import { withEasterEggMock } from './debug/litter-egg-mock';
 import { VS_DEBUG, notifyDebug } from './debug/vs-debug';
 import { HubScreen } from './screens/hub';
-import { BirthTransition, LitterRoomScreen, NamingModal } from './screens/litter-room';
+import { BirthTransition, LeaveKittenImage, LitterRoomScreen, NamingModal } from './screens/litter-room';
 import { HomeScreen, PlaceholderScreen } from './screens/screens';
 import {
-  ABANDON_ROOM_TEXT,
   abandonPendingLitter,
+  buildLeaveDialog,
   clearAllPersisted,
-  findNextDecision,
   hasPendingLitter,
   lastParentsActions,
   saveAdopted,
@@ -88,7 +87,6 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   const pickedRef = useRef<string | null>(null);
   const lastParentsRef = useRef<LastParents | null>(persisted.lastParents);
   const startedRef = useRef(false);
-  const [reminder, setReminder] = useState<string | null>(null);
   const [flow, setFlow] = useState<FlowState>(initialFlow);
   const flowRef = useRef<FlowState>(initialFlow);
   const [error, setError] = useState<string | null>(initialError);
@@ -207,7 +205,6 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
       setPicking(null);
       setSeed('');
       setName('');
-      setReminder(null);
     } finally {
       setBusy(false);
     }
@@ -240,7 +237,6 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
 
   /** ←：已選定→「選牠當伴伴／尋找下一段緣分」；未選定→放棄確認。 */
   const leaveRoom = (): void => {
-    setReminder(null);
     setConfirm(pickedRef.current !== null ? 'leave-chosen' : 'leave-abandon');
   };
 
@@ -281,6 +277,8 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   const litterStatus = statusOf(flow, sampleClock());
   const freeText = litterStatus === null ? null : litterStatus.testMode ? '今日不限胎（測試）' : `今日 ${litterStatus.remainingLitters}/${litterStatus.limit} 胎`;
   const testMode = flow.session?.record.testMode === true;
+  const leaveDialog = confirm === 'leave-chosen' || confirm === 'leave-abandon' ? buildLeaveDialog(confirm === 'leave-chosen', litterStatus) : null;
+  const leavePickedKitten = roomKittens.find((k) => k.kitten.kittenId === pickedRef.current) ?? null;
 
   const confirmBirth = (): void => {
     setConfirm(null);
@@ -405,48 +403,36 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
       {error && screen !== 'NAMING' ? <ErrorBanner message={error} testId="flow-error" /> : null}
       <main className="app-main">
         <fieldset disabled={locked} style={BUSY_FIELDSET_STYLE}>
-          {confirm === 'leave-chosen' ? (
+          {confirm === 'leave-chosen' || confirm === 'leave-abandon' ? (
             <div className="litter-dialog-backdrop">
-              <div role="alertdialog" aria-modal="true" className={`card ${pairClass('sheet.text')}`} data-testid="leave-chosen-dialog">
-                <Button
-                  kind="primary"
-                  testId="btn-leave-choose"
-                  onClick={() => {
-                    const id = pickedRef.current;
-                    setConfirm(null);
-                    if (id !== null) void run([{ type: 'VIEW_KITTEN', kittenId: id }, { type: 'CHOOSE_KITTEN' }]);
-                  }}
-                >
-                  選牠當伴伴
-                </Button>
-                <Button
-                  kind="secondary"
-                  testId="btn-leave-next"
-                  onClick={() => {
-                    const d = findNextDecision(litterStatus);
-                    if (d.kind === 'blocked') setReminder(d.message);
-                    else setConfirm('redraw');
-                  }}
-                >
-                  尋找下一段緣分
-                </Button>
-                {reminder !== null ? <p data-testid="leave-reminder">{reminder}</p> : null}
-                <Button
-                  kind="secondary"
-                  testId="btn-leave-cancel"
-                  onClick={() => {
-                    setReminder(null);
-                    setConfirm(null);
-                  }}
-                >
-                  取消
-                </Button>
+              <div
+                role="alertdialog"
+                aria-modal="true"
+                className={`card ${pairClass('sheet.text')}`}
+                data-testid={confirm === 'leave-chosen' ? 'leave-chosen-dialog' : 'leave-abandon-dialog'}
+              >
+                {leaveDialog !== null ? (
+                  <>
+                    <h3 data-testid="leave-title">{leaveDialog.title}</h3>
+                    {confirm === 'leave-chosen' && leavePickedKitten !== null ? <LeaveKittenImage view={leavePickedKitten} /> : null}
+                    {leaveDialog.remainingText !== null ? <p data-testid="leave-remaining">{leaveDialog.remainingText}</p> : null}
+                    <Button
+                      kind="primary"
+                      testId={confirm === 'leave-chosen' ? 'btn-leave-choose' : 'btn-leave-stay'}
+                      onClick={() => {
+                        const id = pickedRef.current;
+                        setConfirm(null);
+                        if (confirm === 'leave-chosen' && id !== null) void run([{ type: 'VIEW_KITTEN', kittenId: id }, { type: 'CHOOSE_KITTEN' }]);
+                      }}
+                    >
+                      {leaveDialog.primaryLabel}
+                    </Button>
+                    <Button kind="secondary" testId="btn-leave-next" onClick={() => void abandonRoom()}>
+                      {leaveDialog.nextLabel}
+                    </Button>
+                  </>
+                ) : null}
               </div>
-            </div>
-          ) : null}
-          {confirm === 'leave-abandon' ? (
-            <div className="litter-dialog-backdrop">
-              <ConfirmDialog testId="leave-abandon-dialog" message={ABANDON_ROOM_TEXT} confirmLabel="確定離開" cancelLabel="留在育兒房" onConfirm={() => void abandonRoom()} onCancel={() => setConfirm(null)} />
             </div>
           ) : null}
           {confirm === 'redraw' ? (

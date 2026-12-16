@@ -214,6 +214,41 @@ export function staggerDelaySeconds(index: number): number {
   return -((index * 0.7) % 3.2);
 }
 
-/** 育兒房抽屜預設收合；貓咪房預設展開。 */
-export const LITTER_DRAWER_DEFAULT_COLLAPSED = true;
-export const CAT_ROOM_DRAWER_DEFAULT_COLLAPSED = false;
+// ---------------------------------------------------------------------------
+// D11：育兒房 ← 確認框文案（與 Web 逐字一致）
+// ---------------------------------------------------------------------------
+
+export const LEAVE_REMAINING_UNLIMITED_TEXT = '測試模式：緣分無上限';
+export const LEAVE_REMAINING_EXHAUSTED_TEXT = '今日緣分次數已用完（0/3）';
+export const LEAVE_TITLE_CHOSEN = '要帶牠回家嗎？';
+export const LEAVE_TITLE_UNCHOSEN = '要先離開育兒房嗎？';
+export const LEAVE_PRIMARY_CHOSEN = '選牠當伴伴';
+export const LEAVE_PRIMARY_UNCHOSEN = '回暖暖育兒房';
+export const LEAVE_SECONDARY_HAS_CHANCES = '尋找下一段緣分';
+export const LEAVE_SECONDARY_EXHAUSTED = '明天繼續下一段緣分';
+
+/** 剩餘次數文案：測試無上限／剩餘>0／剩餘===0；狀態不可得時回傳 null（不顯示）。 */
+export function leaveRemainingText(status: R1LitterStatus | null): string | null {
+  if (status === null) return null;
+  if (status.testMode) return LEAVE_REMAINING_UNLIMITED_TEXT;
+  if (status.remainingLitters > 0) return `今日還可尋找 ${status.remainingLitters} 次緣分`;
+  return LEAVE_REMAINING_EXHAUSTED_TEXT;
+}
+
+export interface LeaveDialogCopy {
+  readonly title: string;
+  readonly remainingText: string | null;
+  readonly primaryLabel: string;
+  readonly secondaryLabel: string;
+}
+
+/** ← 確認框完整文案。次按鈕只看次數；任一次按鈕皆直接清除待選育兒房存檔並回「拾起你我緣分」。 */
+export function leaveDialogCopy(chosen: boolean, status: R1LitterStatus | null): LeaveDialogCopy {
+  const exhausted = status !== null && !status.testMode && status.remainingLitters <= 0;
+  return {
+    title: chosen ? LEAVE_TITLE_CHOSEN : LEAVE_TITLE_UNCHOSEN,
+    remainingText: leaveRemainingText(status),
+    primaryLabel: chosen ? LEAVE_PRIMARY_CHOSEN : LEAVE_PRIMARY_UNCHOSEN,
+    secondaryLabel: exhausted ? LEAVE_SECONDARY_EXHAUSTED : LEAVE_SECONDARY_HAS_CHANCES,
+  };
+}

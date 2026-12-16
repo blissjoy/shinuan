@@ -766,7 +766,6 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
             preferredKittenId={flow.viewedKittenId ?? null}
             onAbandon={() => void abandonRoom()}
             onAdopt={(id) => run([{ type: 'VIEW_KITTEN', kittenId: id }, { type: 'CHOOSE_KITTEN' }])}
-            onFindNext={() => setConfirm('next-options')}
             modal={
               screen === 'NAMING' && viewed ? (
                 <NamingModal

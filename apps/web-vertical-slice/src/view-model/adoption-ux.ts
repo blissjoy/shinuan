@@ -209,6 +209,45 @@ export function staggerDelaySeconds(index: number): number {
   return -((index * 0.7) % 3.2);
 }
 
-/** 育兒房抽屜預設收合；貓咪房預設展開。 */
-export const LITTER_DRAWER_DEFAULT_COLLAPSED = true;
-export const CAT_ROOM_DRAWER_DEFAULT_COLLAPSED = false;
+/** 中央檢視卡的取消鈕文字（D11）。 */
+export const FOCUS_CANCEL_LABEL = '取消選擇';
+
+// ---------------------------------------------------------------------------
+// 育兒房「←」離開確認框文案（D11）
+// ---------------------------------------------------------------------------
+
+export const LEAVE_TITLE_CHOSEN = '要帶牠回家嗎？';
+export const LEAVE_TITLE_UNCHOSEN = '要先離開育兒房嗎？';
+export const LEAVE_PRIMARY_CHOSEN = '選牠當伴伴';
+export const LEAVE_PRIMARY_UNCHOSEN = '回暖暖育兒房';
+export const LEAVE_NEXT_AVAILABLE = '尋找下一段緣分';
+export const LEAVE_NEXT_EXHAUSTED = '明天繼續下一段緣分';
+
+/** 確認框內文：測試無上限／剩餘 >0／剩餘 0。狀態不可得時回傳 null（不顯示）。 */
+export function leaveRemainingText(status: R1LitterStatus | null): string | null {
+  if (status === null) return null;
+  if (status.testMode) return '測試模式：緣分無上限';
+  if (status.remainingLitters > 0) return `今日還可尋找 ${status.remainingLitters} 次緣分`;
+  return `今日緣分次數已用完（0/${status.limit}）`;
+}
+
+/** 次要按鈕文字：有次數或測試無上限＝尋找下一段緣分；次數=0＝明天繼續下一段緣分。 */
+export function leaveNextLabel(status: R1LitterStatus | null): string {
+  return status !== null && !status.testMode && status.remainingLitters <= 0 ? LEAVE_NEXT_EXHAUSTED : LEAVE_NEXT_AVAILABLE;
+}
+
+export interface LeaveDialogModel {
+  readonly title: string;
+  readonly remainingText: string | null;
+  readonly primaryLabel: string;
+  readonly nextLabel: string;
+}
+
+export function buildLeaveDialog(chosen: boolean, status: R1LitterStatus | null): LeaveDialogModel {
+  return {
+    title: chosen ? LEAVE_TITLE_CHOSEN : LEAVE_TITLE_UNCHOSEN,
+    remainingText: leaveRemainingText(status),
+    primaryLabel: chosen ? LEAVE_PRIMARY_CHOSEN : LEAVE_PRIMARY_UNCHOSEN,
+    nextLabel: leaveNextLabel(status),
+  };
+}

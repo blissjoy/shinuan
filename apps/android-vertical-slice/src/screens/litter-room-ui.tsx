@@ -6,7 +6,7 @@
  * VFX-01／03／04 以 RN Animated＋既有圖示呈現（無 PNG）；VFX-02 為 vfx_02_sleep_zzz.png。
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Easing, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { KittenView, LitterView, ParentView, R1LitterStatus } from '@shinuan/adoption-flow';
 import { cancelComposeGroup, getAppearanceCardUri, isComposeCancelled, newComposeGroupId } from '../compose/compose-service';
 import { CARDS_SHOWN } from '../perf/card-shown-tracker';
@@ -21,16 +21,14 @@ import {
 import { PET_NAME_MAX_LENGTH_HINT, getPetNameErrorMessage, pickNextRandomPetName } from '../view-model/naming';
 import { ABANDON_CONFIRM_TEXT, SIBLING_NOTICE_TEXT } from '../view-model/r1';
 import {
-  ABANDON_ROOM_TEXT,
   DOUBLE_TAP_WINDOW_MS,
   EMPTY_PICK_STATE,
-  LITTER_DRAWER_DEFAULT_COLLAPSED,
   backDialogKind,
   cancelFocus,
   confirmFocus,
-  findNextDecision,
   focusCat,
   isDoubleTap,
+  leaveDialogCopy,
   raisedAnchorOf,
   togglePick,
   type PickState,
@@ -57,7 +55,6 @@ const VFX_ZZZ = require('../../../../assets/scene/adoption-icons/vfx_02_sleep_zz
 const DRAWER_BG = '#FBF4EA';
 const CONFIRM_BG = '#E8A6A0';
 const SPOT_GOLD = '#FFD98A';
-const DRAWER_HEIGHT = 190;
 
 function appearanceKey(appearance: unknown): string {
   const str = JSON.stringify(appearance);
@@ -302,8 +299,6 @@ export interface LitterRoomScreenProps {
   readonly onAbandon: () => void;
   /** 帶牠回家／選牠當伴伴。 */
   readonly onAdopt: (kittenId: string) => void;
-  /** 「尋找下一段緣分」（次數 > 0 或測試無上限才會呼叫）。 */
-  readonly onFindNext: () => void;
   /** 命名彈窗或確認框（疊在房間上方）。 */
   readonly modal?: React.ReactNode;
   /** VFX-03 過場節點（有值時疊在最上層）。 */
@@ -312,13 +307,11 @@ export interface LitterRoomScreenProps {
 
 type BackDialog = 'none' | 'abandon' | 'chosen';
 
-/** #254 Stage 3：極簡暖暖育兒房（與 Web 對齊）：單擊中央放大檢視、雙擊選取 ✓、白框可收合（預設收合）、右下「帶牠回家 →」。 */
-export function LitterRoomScreen({ litter, parentViews, kittens, status, preferredKittenId, onAbandon, onAdopt, onFindNext, modal, intro }: LitterRoomScreenProps): React.JSX.Element {
+/** #254 Stage 3：極簡暖暖育兒房（與 Web 對齊）：單擊中央放大檢視（含品種／外觀／性格）、雙擊選取 ✓、無常駐白框、右下「帶牠回家 →」。 */
+export function LitterRoomScreen({ litter, parentViews, kittens, status, preferredKittenId, onAbandon, onAdopt, modal, intro }: LitterRoomScreenProps): React.JSX.Element {
   const [state, setState] = useState<LitterRoomState>(() => createLitterRoomState(kittens, preferredKittenId));
   const [pick, setPick] = useState<PickState>(() => (preferredKittenId !== null && kittens.some((k) => k.kitten.kittenId === preferredKittenId) ? { focusedId: null, pickedId: preferredKittenId } : EMPTY_PICK_STATE));
-  const [collapsed, setCollapsed] = useState(LITTER_DRAWER_DEFAULT_COLLAPSED);
   const [dialog, setDialog] = useState<BackDialog>('none');
-  const [notice, setNotice] = useState<string | null>(null);
   const [stageW, setStageW] = useState(0);
   const lastTap = useRef<{ id: string; atMs: number } | null>(null);
   const tapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -369,18 +362,9 @@ export function LitterRoomScreen({ litter, parentViews, kittens, status, preferr
   };
 
   const onBackPress = (): void => {
-    setNotice(null);
     setDialog(backDialogKind(pick));
   };
-  const onFindNextPress = (): void => {
-    const d = findNextDecision(status);
-    if (d.kind === 'blocked') {
-      setNotice(d.message);
-      return;
-    }
-    setDialog('none');
-    onFindNext();
-  };
+  const leave = leaveDialogCopy(dialog === 'chosen', status);
 
   return (
     <View testID="screen-litter-room" accessibilityLabel="SCR-ADOPT-03" style={st.root} onLayout={(e) => setStageW(e.nativeEvent.layout.width)}>
@@ -473,24 +457,15 @@ export function LitterRoomScreen({ litter, parentViews, kittens, status, preferr
           testID="btn-take-home"
           accessibilityRole="button"
           onPress={() => onAdopt(picked.kitten.kittenId)}
-          style={[st.takeHome, { bottom: collapsed ? 84 : DRAWER_HEIGHT + 84 }]}
+          style={[st.takeHome, { bottom: 84 }]}
         >
           <Text style={st.btnText}>帶牠回家 →</Text>
         </Pressable>
       ) : null}
 
-      {/* 底部：頭像列＋可收合白框（右上角收合鈕；預設收合） */}
+      {/* 底部：極簡頭像列（D11：無常駐白色面板與收合鈕；品種／外觀／性格改在單擊檢視卡） */}
       <View style={st.bottom}>
-        <View style={collapsed ? st.panelCollapsed : st.drawerWrap} testID="litter-drawer">
-          <Pressable
-            testID="litter-drawer-toggle"
-            accessibilityRole="button"
-            accessibilityLabel={collapsed ? '展開' : '收合'}
-            onPress={() => setCollapsed((c) => !c)}
-            style={st.toggleBtn}
-          >
-            <Text style={st.toggleText}>{collapsed ? '▴' : '▾'}</Text>
-          </Pressable>
+        <View>
           <View style={st.avatarRow} testID="litter-avatars">
             {view.avatarRow.map((a, i) => {
               if (a === null) return <View key={`empty-${i}`} style={st.avatarEmpty} />;
@@ -512,10 +487,23 @@ export function LitterRoomScreen({ litter, parentViews, kittens, status, preferr
               );
             })}
           </View>
-          {!collapsed ? (
-            info !== null ? (
-              <View style={{ height: DRAWER_HEIGHT - 80 }}>
-                <View style={st.infoHead} testID="litter-info">
+          {info === null ? (
+            <Text testID="litter-empty" style={st.small}>
+              這胎沒有小貓
+            </Text>
+          ) : null}
+        </View>
+      </View>
+
+      {/* 單擊：拉到畫面中央放大檢視（附極簡 ♡ 選這隻／取消） */}
+      {focused !== null ? (
+        <View testID="litter-focus" style={st.backdrop}>
+          <View style={st.focusCard}>
+            <Spotlight size={Math.max(stageW * 0.5, 120)} testID="litter-focus-beam" />
+            <KittenImage view={focused} size={Math.max(stageW * 0.5, 120)} testID="litter-focus-img" />
+            {info !== null && info.kittenId === focused.kitten.kittenId ? (
+              <View testID="litter-info" style={{ alignItems: 'center', marginTop: 6, maxWidth: Math.max(stageW * 0.8, 200) }}>
+                <View style={st.infoHead}>
                   <Image source={info.card.genderLabel.includes('女') ? ICO_FEMALE : ICO_MALE} style={st.gender} resizeMode="contain" />
                   <Text testID="litter-info-gender" style={st.small}>
                     {info.card.genderLabel}
@@ -524,6 +512,8 @@ export function LitterRoomScreen({ litter, parentViews, kittens, status, preferr
                     {' '}
                     {info.card.title}
                   </Text>
+                </View>
+                <View style={st.infoHead}>
                   {info.isEasterEgg ? (
                     <View testID="litter-info-egg" style={[st.pill, { backgroundColor: COLORS.butter }]}>
                       <Image source={ICO_CROWN} style={st.crown} resizeMode="contain" />
@@ -536,76 +526,57 @@ export function LitterRoomScreen({ litter, parentViews, kittens, status, preferr
                     </View>
                   ) : null}
                 </View>
-                <ScrollView testID="summary-tags" style={st.tagScroll} contentContainerStyle={st.tagRow} nestedScrollEnabled>
+                <View testID="summary-tags" style={st.tagRow}>
                   {info.card.summaryLabels.map((l, i) => (
                     <View key={`${l}-${i}`} style={st.tag}>
                       <Text style={st.tagText}>{l}</Text>
                     </View>
                   ))}
-                </ScrollView>
+                </View>
               </View>
-            ) : (
-              <Text testID="litter-empty" style={st.small}>
-                這胎沒有小貓
-              </Text>
-            )
-          ) : null}
-        </View>
-      </View>
-
-      {/* 單擊：拉到畫面中央放大檢視（附極簡 ♡ 選這隻／取消） */}
-      {focused !== null ? (
-        <View testID="litter-focus" style={st.backdrop}>
-          <View style={st.focusCard}>
-            <Spotlight size={Math.max(stageW * 0.5, 120)} testID="litter-focus-beam" />
-            <KittenImage view={focused} size={Math.max(stageW * 0.5, 120)} testID="litter-focus-img" />
+            ) : null}
             <View style={{ flexDirection: 'row', marginTop: 10 }}>
               <Pressable testID="btn-focus-pick" accessibilityRole="button" onPress={() => setPick((p) => confirmFocus(p))} style={[st.primaryBtn, { marginRight: 8 }]}>
                 <Text style={st.btnText}>♡ 選這隻</Text>
               </Pressable>
               <Pressable testID="btn-focus-cancel" accessibilityRole="button" onPress={() => setPick((p) => cancelFocus(p))} style={st.secondaryBtn}>
-                <Text style={st.btnText}>取消</Text>
+                <Text style={st.btnText}>取消選擇</Text>
               </Pressable>
             </View>
           </View>
         </View>
       ) : null}
 
-      {/* 左上 ←：未選定＝放棄確認；已選定＝選牠當伴伴／尋找下一段緣分 */}
-      {dialog === 'abandon' ? (
-        <Backdrop testID="litter-abandon-backdrop">
-          <View style={st.modal} testID="litter-abandon">
-            <Text style={st.modalText} testID="litter-abandon-message">
-              {ABANDON_ROOM_TEXT}
+      {/* 左上 ←（D11）：標題／剩餘次數／主按鈕（回育兒房或選牠當伴伴）／次按鈕（直接清存檔回「拾起你我緣分」） */}
+      {dialog !== 'none' && (dialog === 'abandon' || picked !== null) ? (
+        <Backdrop testID={dialog === 'chosen' ? 'litter-chosen-backdrop' : 'litter-abandon-backdrop'}>
+          <View style={st.modal} testID={dialog === 'chosen' ? 'litter-chosen' : 'litter-abandon'}>
+            {dialog === 'chosen' && picked !== null ? (
+              <View style={{ alignItems: 'center', marginBottom: 8 }}>
+                <KittenImage view={picked} size={96} round testID="litter-chosen-img" />
+              </View>
+            ) : null}
+            <Text style={st.modalText} testID="litter-leave-title">
+              {leave.title}
             </Text>
-            <Pressable testID="litter-abandon-confirm" accessibilityRole="button" onPress={() => { setDialog('none'); onAbandon(); }} style={st.primaryBtnFull}>
-              <Text style={st.btnText}>確定離開</Text>
-            </Pressable>
-            <Pressable testID="litter-abandon-cancel" accessibilityRole="button" onPress={() => setDialog('none')} style={[st.secondaryBtnFull, { marginTop: 8 }]}>
-              <Text style={st.btnText}>再看看</Text>
-            </Pressable>
-          </View>
-        </Backdrop>
-      ) : null}
-      {dialog === 'chosen' && picked !== null ? (
-        <Backdrop testID="litter-chosen-backdrop">
-          <View style={st.modal} testID="litter-chosen">
-            <View style={{ alignItems: 'center', marginBottom: 8 }}>
-              <KittenImage view={picked} size={96} round testID="litter-chosen-img" />
-            </View>
-            <Pressable testID="litter-chosen-adopt" accessibilityRole="button" onPress={() => { setDialog('none'); onAdopt(picked.kitten.kittenId); }} style={st.primaryBtnFull}>
-              <Text style={st.btnText}>選牠當伴伴</Text>
-            </Pressable>
-            <Pressable testID="litter-chosen-next" accessibilityRole="button" onPress={onFindNextPress} style={[st.secondaryBtnFull, { marginTop: 8 }]}>
-              <Text style={st.btnText}>尋找下一段緣分</Text>
-            </Pressable>
-            {notice !== null ? (
-              <Text testID="litter-chosen-notice" accessibilityRole="alert" style={st.errorText}>
-                {notice}
+            {leave.remainingText !== null ? (
+              <Text style={st.modalText} testID="litter-leave-remaining">
+                {leave.remainingText}
               </Text>
             ) : null}
-            <Pressable testID="litter-chosen-cancel" accessibilityRole="button" onPress={() => { setNotice(null); setDialog('none'); }} style={[st.secondaryBtnFull, { marginTop: 8 }]}>
-              <Text style={st.btnText}>再想想</Text>
+            <Pressable
+              testID="litter-leave-primary"
+              accessibilityRole="button"
+              onPress={() => {
+                setDialog('none');
+                if (dialog === 'chosen' && picked !== null) onAdopt(picked.kitten.kittenId);
+              }}
+              style={st.primaryBtnFull}
+            >
+              <Text style={st.btnText}>{leave.primaryLabel}</Text>
+            </Pressable>
+            <Pressable testID="litter-leave-secondary" accessibilityRole="button" onPress={() => { setDialog('none'); onAbandon(); }} style={[st.secondaryBtnFull, { marginTop: 8 }]}>
+              <Text style={st.btnText}>{leave.secondaryLabel}</Text>
             </Pressable>
           </View>
         </Backdrop>
@@ -766,10 +737,6 @@ const st = StyleSheet.create({
   avatarOn: { borderColor: COLORS.pinkStrong, borderWidth: 4, backgroundColor: COLORS.pink },
   avatarEmpty: { width: 54, height: 54, marginHorizontal: 3 },
   avatarCrown: { position: 'absolute', top: -4, right: -4, width: 20, height: 20 },
-  drawerWrap: { backgroundColor: DRAWER_BG, borderRadius: 24, padding: 12, paddingTop: 30 },
-  panelCollapsed: { backgroundColor: DRAWER_BG, borderRadius: 24, paddingHorizontal: 12, paddingBottom: 8, paddingTop: 30 },
-  toggleBtn: { position: 'absolute', top: 4, right: 8, minWidth: 40, height: 26, borderRadius: 13, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: COLORS.pink, alignItems: 'center', justifyContent: 'center', zIndex: 5 },
-  toggleText: { fontFamily: FONT, fontSize: 14, color: COLORS.text },
   avatarCheck: { position: 'absolute', bottom: -4, right: -4, width: 22, height: 22 },
   focusCard: { backgroundColor: DRAWER_BG, borderRadius: 24, padding: 14, alignItems: 'center', borderWidth: 3, borderColor: COLORS.pink },
   takeHome: { position: 'absolute', right: 12, minHeight: 44, borderRadius: 22, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: CONFIRM_BG, zIndex: 340 },
@@ -777,7 +744,6 @@ const st = StyleSheet.create({
   gender: { width: 20, height: 20, marginRight: 4 },
   infoName: { fontFamily: FONT, fontSize: 17, fontWeight: '700', color: COLORS.text },
   pill: { flexDirection: 'row', alignItems: 'center', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, marginLeft: 4 },
-  tagScroll: { flex: 1, marginTop: 4 },
   tagRow: { flexDirection: 'row', flexWrap: 'wrap', paddingBottom: 4 },
   tag: { backgroundColor: COLORS.butter, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, marginRight: 4, marginBottom: 2 },
   tagText: { fontFamily: FONT, fontSize: 12, color: COLORS.text },

@@ -19,7 +19,7 @@ import {
 } from '../view-model/litter-room';
 import {
   EMPTY_PICK_STATE,
-  LITTER_DRAWER_DEFAULT_COLLAPSED,
+  FOCUS_CANCEL_LABEL,
   cancelFocus,
   confirmFocus,
   focusCat,
@@ -61,6 +61,11 @@ function KittenImage({ view, className, testId }: { view: KittenView; className:
       {url !== null && state === 'ready' ? <img className="catroom-img" src={url} alt="小貓" /> : <span className="catroom-img-fallback">{state === 'failed' ? '圖片失敗' : '上色中…'}</span>}
     </span>
   );
+}
+
+/** 離開確認框內的小貓圖（已選中時顯示）。 */
+export function LeaveKittenImage({ view }: { view: KittenView }): React.JSX.Element {
+  return <KittenImage view={view} className="leave-kitten-img" testId="leave-kitten-img" />;
 }
 
 /** 背景陪伴父母（靜態、不可選）。 */
@@ -128,7 +133,6 @@ export interface LitterRoomScreenProps {
 export function LitterRoomScreen({ litter, parentViews, kittens, status, preferredKittenId, onBack, onAdopt, onPickedChange, modal, intro }: LitterRoomScreenProps): React.JSX.Element {
   const [state, setState] = useState<LitterRoomState>(() => createLitterRoomState(kittens, preferredKittenId));
   const [pick, setPick] = useState<PickState>(EMPTY_PICK_STATE);
-  const [collapsed, setCollapsed] = useState(LITTER_DRAWER_DEFAULT_COLLAPSED);
   const view = buildLitterRoomView(state, kittens, status);
   const info = view.infoCard;
   const select = (id: string): void => setState((s) => selectLitterKitten(s, kittens, id));
@@ -157,13 +161,7 @@ export function LitterRoomScreen({ litter, parentViews, kittens, status, preferr
               {view.title}
             </h2>
           </div>
-          {view.capsuleText !== null ? (
-            <span className={`catroom-page litter-capsule ${pairClass('card.text')}`} data-testid="litter-capsule">
-              {view.capsuleText}
-            </span>
-          ) : (
-            <span className="catroom-topbar-spacer" aria-hidden="true" />
-          )}
+          <span className="catroom-topbar-spacer" aria-hidden="true" />
         </div>
 
         {celebration !== null && bannerVisible ? (
@@ -257,12 +255,52 @@ export function LitterRoomScreen({ litter, parentViews, kittens, status, preferr
             </button>
             {focused ? (
               <div className="focus-actions" data-testid="litter-focus-actions">
-                <button type="button" className={`btn btn-primary ${pairClass('button.primary')}`} onClick={() => setPick((p) => confirmFocus(p))} data-testid="btn-focus-pick">
-                  ♡ 選這隻
-                </button>
-                <button type="button" className={`btn btn-secondary ${pairClass('button.secondary')}`} onClick={() => setPick((p) => cancelFocus(p))} data-testid="btn-focus-cancel">
-                  取消
-                </button>
+                {info !== null && info.kittenId === s.kittenId ? (
+                  <div className={`catroom-info litter-info ${pairClass('sheet.text')}`} data-testid="litter-info" data-kitten-id={info.kittenId}>
+                    <div className="catroom-info-head">
+                      <img className="catroom-gender" src={info.card.genderLabel.includes('女') ? LITTER_ROOM_ASSETS.genderFemale : LITTER_ROOM_ASSETS.genderMale} alt="" aria-hidden="true" />
+                      <Chip pair={info.card.genderPairId}>
+                        <span data-testid="litter-info-gender">{info.card.genderLabel}</span>
+                      </Chip>
+                      <span className="parent-name" data-testid="litter-info-title">
+                        {info.card.title}
+                      </span>
+                      {info.isEasterEgg ? (
+                        <span className={`litter-egg-badge ${pairClass('chip.butter')}`} data-testid="litter-info-egg">
+                          <img className="litter-egg-crown" src={LITTER_ROOM_ASSETS.easterEggCrown} alt="" aria-hidden="true" />
+                          招財彩蛋
+                        </span>
+                      ) : null}
+                      {info.quirkLabel !== null ? (
+                        <span className={`litter-quirk ${pairClass('chip.pink')}`} data-testid="litter-info-quirk">
+                          <img className="litter-sparkle" src={LITTER_ROOM_ASSETS.sparkleStars} alt="" aria-hidden="true" />
+                          {info.quirkLabel}
+                        </span>
+                      ) : null}
+                    </div>
+                    {info.card.placeholderLabel !== null ? (
+                      <p className={`placeholder-label ${pairClass('chip.butter')}`} data-testid="placeholder-label">
+                        {info.card.placeholderLabel}
+                      </p>
+                    ) : null}
+                    <div className="chip-row litter-tags" data-testid="summary-tags">
+                      {info.card.summaryLabels.length === 0 ? <span className={pairClass('card.textSecondary')}>（沒有特別的遺傳線索）</span> : null}
+                      {info.card.summaryLabels.map((l, i) => (
+                        <Chip key={`${l}-${i}`} pair="chip.butter">
+                          {l}
+                        </Chip>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+                <div className="focus-buttons">
+                  <button type="button" className={`btn btn-primary ${pairClass('button.primary')}`} onClick={() => setPick((p) => confirmFocus(p))} data-testid="btn-focus-pick">
+                    ♡ 選這隻
+                  </button>
+                  <button type="button" className={`btn btn-secondary ${pairClass('button.secondary')}`} onClick={() => setPick((p) => cancelFocus(p))} data-testid="btn-focus-cancel">
+                    {FOCUS_CANCEL_LABEL}
+                  </button>
+                </div>
               </div>
             ) : null}
           </div>
@@ -275,17 +313,7 @@ export function LitterRoomScreen({ litter, parentViews, kittens, status, preferr
           </button>
         ) : null}
 
-        <div className={`catroom-drawer${collapsed ? ' is-collapsed' : ''}`} data-collapsed={collapsed}>
-          <button
-            type="button"
-            className="drawer-toggle"
-            onClick={() => setCollapsed((c) => !c)}
-            aria-expanded={!collapsed}
-            aria-label={collapsed ? '展開面板' : '收合面板'}
-            data-testid="litter-drawer-toggle"
-          >
-            {collapsed ? '▲' : '▼'}
-          </button>
+        <div className="catroom-drawer">
           <div className="catroom-avatars" data-testid="litter-avatars">
             {view.avatarRow.map((a, i) => {
               if (a === null) return <span key={`empty-${i}`} className="catroom-avatar litter-avatar-empty" aria-hidden="true" />;
@@ -309,48 +337,11 @@ export function LitterRoomScreen({ litter, parentViews, kittens, status, preferr
               );
             })}
           </div>
-          {info !== null ? (
-            <div className={`catroom-info litter-info ${pairClass('sheet.text')}`} data-testid="litter-info" data-kitten-id={info.kittenId}>
-              <div className="catroom-info-head">
-                <img className="catroom-gender" src={info.card.genderLabel.includes('女') ? LITTER_ROOM_ASSETS.genderFemale : LITTER_ROOM_ASSETS.genderMale} alt="" aria-hidden="true" />
-                <Chip pair={info.card.genderPairId}>
-                  <span data-testid="litter-info-gender">{info.card.genderLabel}</span>
-                </Chip>
-                <span className="parent-name" data-testid="litter-info-title">
-                  {info.card.title}
-                </span>
-                {info.isEasterEgg ? (
-                  <span className={`litter-egg-badge ${pairClass('chip.butter')}`} data-testid="litter-info-egg">
-                    <img className="litter-egg-crown" src={LITTER_ROOM_ASSETS.easterEggCrown} alt="" aria-hidden="true" />
-                    招財彩蛋
-                  </span>
-                ) : null}
-                {info.quirkLabel !== null ? (
-                  <span className={`litter-quirk ${pairClass('chip.pink')}`} data-testid="litter-info-quirk">
-                    <img className="litter-sparkle" src={LITTER_ROOM_ASSETS.sparkleStars} alt="" aria-hidden="true" />
-                    {info.quirkLabel}
-                  </span>
-                ) : null}
-              </div>
-              {info.card.placeholderLabel !== null ? (
-                <p className={`placeholder-label ${pairClass('chip.butter')}`} data-testid="placeholder-label">
-                  {info.card.placeholderLabel}
-                </p>
-              ) : null}
-              <div className="chip-row litter-tags" data-testid="summary-tags">
-                {info.card.summaryLabels.length === 0 ? <span className={pairClass('card.textSecondary')}>（沒有特別的遺傳線索）</span> : null}
-                {info.card.summaryLabels.map((l, i) => (
-                  <Chip key={`${l}-${i}`} pair="chip.butter">
-                    {l}
-                  </Chip>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div className={`catroom-info ${pairClass('sheet.text')}`} data-testid="litter-empty">
+          {info === null ? (
+            <div className={`catroom-empty-note ${pairClass('card.text')}`} data-testid="litter-empty">
               這胎沒有小貓
             </div>
-          )}
+          ) : null}
         </div>
         {modal}
         {intro}
