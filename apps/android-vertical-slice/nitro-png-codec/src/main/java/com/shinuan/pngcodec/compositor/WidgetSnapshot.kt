@@ -34,20 +34,66 @@ object CardLayout {
     Placed("slot_nose", 512.0, 435.0, 0.137),
   )
 
-  /** `slotResolution` 為槽位圖片實際邊長（卡片為 256；舞台為 1024）。 */
-  fun build(outputSize: Int, slotResolution: Int): SnapshotLayout {
+  /** 頭型五官座標（與 snapshot-layout.ts `HEAD_FACE_LAYOUTS` 逐值一致；SHINUAN-UX-ADOPT-REVAMP D3／D10）。 */
+  class HeadFace(val eyeCy: Double, val socketCy: Double, val noseCy: Double, val noseScale: Double)
+
+  const val DEFAULT_HEAD_VARIANT = "flat_face"
+
+  private val HEAD_FACE_LAYOUTS: Map<String, HeadFace> = mapOf(
+    "flat_face" to HeadFace(394.0, 397.5, 435.0, 0.137),
+    "chubby_round" to HeadFace(384.0, 387.5, 462.0, 0.137),
+    "standard_round" to HeadFace(380.0, 383.5, 472.0, 0.137),
+    "square_muzzle" to HeadFace(374.0, 377.5, 486.0, 0.148),
+  )
+
+  /** 未知或缺值頭型一律回預設 `flat_face`（同 TS `isHeadVariant` 回退）。 */
+  fun resolveHeadVariant(head: String?): String =
+    if (head != null && HEAD_FACE_LAYOUTS.containsKey(head)) head else DEFAULT_HEAD_VARIANT
+
+  private fun placeForHead(p: Placed, face: HeadFace): Placed = when (p.slot) {
+    "slot_eye_iris_L", "slot_eye_iris_R" -> Placed(p.slot, p.cx, face.eyeCy, p.scale)
+    "slot_eye_socket_L", "slot_eye_socket_R" -> Placed(p.slot, p.cx, face.socketCy, p.scale)
+    "slot_nose" -> Placed(p.slot, p.cx, face.noseCy, face.noseScale)
+    else -> p
+  }
+
+  /** `slotResolution` 為槽位圖片實際邊長（卡片為 256；舞台為 1024）。`headVariant` 預設 `flat_face`（與舊座標逐值相同）。 */
+  fun build(outputSize: Int, slotResolution: Int, headVariant: String? = DEFAULT_HEAD_VARIANT): SnapshotLayout {
     require(outputSize > 0) { "outputSize 必須為正整數" }
     require(slotResolution > 0) { "slotResolution 必須為正數" }
+    val face = HEAD_FACE_LAYOUTS.getValue(resolveHeadVariant(headVariant))
     val k = outputSize.toDouble() / ARTBOARD_SIZE
     // 槽位圖在 Artboard 中的寬度恆為 ARTBOARD_SIZE × p.scale（與 slotResolution 無關），
     // 故取樣縮放須再乘 ARTBOARD_SIZE / slotResolution（D10；slotResolution=1024 時為 1，與舊公式相同）。
     val resRatio = ARTBOARD_SIZE.toDouble() / slotResolution
     return SnapshotLayout(
       outputSize, outputSize,
-      REST_POSE_SLOTS.map { p ->
+      REST_POSE_SLOTS.map { base ->
+        val p = placeForHead(base, face)
         val half = (ARTBOARD_SIZE * p.scale) / 2
         SnapshotLayer(p.slot, k * p.scale * resRatio, k * (p.cx - half), k * (p.cy - half))
       },
+    )
+  }
+
+  /** 靜態卡片另行疊加之線稿母片（part, variant, layer）；繪製順序：嘴在下、鬍鬚在上。 */
+  val OVERLAY_MOUTH = Triple("mouth_expr", "smile", "linework")
+  val OVERLAY_WHISKERS = Triple("whiskers", "standard", "linework")
+
+  /** 疊加線稿之版面；`layer.slot` 存母片名稱（`<part>__<variant>__<layer>`）。 */
+  fun buildFaceOverlayLayers(outputSize: Int, overlayResolution: Int, headVariant: String? = DEFAULT_HEAD_VARIANT): List<SnapshotLayer> {
+    require(outputSize > 0) { "outputSize 必須為正整數" }
+    require(overlayResolution > 0) { "overlayResolution 必須為正數" }
+    val noseCy = HEAD_FACE_LAYOUTS.getValue(resolveHeadVariant(headVariant)).noseCy
+    val k = outputSize.toDouble() / ARTBOARD_SIZE
+    val resRatio = ARTBOARD_SIZE.toDouble() / overlayResolution
+    fun place(key: String, cy: Double, scale: Double): SnapshotLayer {
+      val half = (ARTBOARD_SIZE * scale) / 2
+      return SnapshotLayer(key, k * scale * resRatio, k * (512.0 - half), k * (cy - half))
+    }
+    return listOf(
+      place(CompositorConstants.layerKey(OVERLAY_MOUTH.first, OVERLAY_MOUTH.second, OVERLAY_MOUTH.third), noseCy + 43, 0.24),
+      place(CompositorConstants.layerKey(OVERLAY_WHISKERS.first, OVERLAY_WHISKERS.second, OVERLAY_WHISKERS.third), noseCy, 0.55),
     )
   }
 }

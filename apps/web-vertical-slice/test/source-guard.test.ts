@@ -75,9 +75,11 @@ describe('Q3：Rive 呼叫集中與不寫入 ViewModel 屬性', () => {
     expect(SOURCES.filter((s) => s.rel.startsWith('rive-stage/') && RIVE_IMPORT.test(s.text)).length).toBeGreaterThan(0);
   });
 
-  it('全 App 不呼叫 writeProperties()／writeCatMainVMProperties()（舊 writeInputs 亦不得出現）', () => {
-    const offenders = SOURCES.filter((s) => /\.writeProperties\s*\(|\bwriteCatMainVMProperties\s*\(|\.writeInputs\s*\(|\bwriteCatMainSMInputs\s*\(/.test(stripComments(s.text))).map((s) => s.rel);
-    expect(offenders).toEqual([]);
+  it('只有 src/rive-stage/ 可呼叫 writeProperties()（PO D12 解鎖 Web 貓窩互動；仍禁止舊 writeInputs）', () => {
+    const outsideWrite = SOURCES.filter((s) => !s.rel.startsWith('rive-stage/') && /\.writeProperties\s*\(|\bwriteCatMainVMProperties\s*\(/.test(stripComments(s.text))).map((s) => s.rel);
+    const legacyWrite = SOURCES.filter((s) => /\.writeInputs\s*\(|\bwriteCatMainSMInputs\s*\(/.test(stripComments(s.text))).map((s) => s.rel);
+    expect(outsideWrite).toEqual([]);
+    expect(legacyWrite).toEqual([]);
   });
 });
 

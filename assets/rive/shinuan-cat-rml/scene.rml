@@ -3318,10 +3318,10 @@
             </KeyedObject>
             <KeyedObject objectId="0:13">
                 <KeyedProperty property="y">
-                    <KeyFrameDouble value="-202" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="-88" frame="0" interpolationType="hold"/>
                 </KeyedProperty>
                 <KeyedProperty property="rotation">
-                    <KeyFrameDouble value="-0.45" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="-0.24" frame="0" interpolationType="hold"/>
                 </KeyedProperty>
                 <KeyedProperty property="scaleY">
                     <KeyFrameDouble value="0.97" frame="0" interpolationType="cubic">
@@ -3332,7 +3332,7 @@
                     </KeyFrameDouble>
                     <KeyFrameDouble value="0.97" frame="180" interpolationType="linear"/>
                 </KeyedProperty>
-            <KeyedProperty property="x"><KeyFrameDouble value="-222" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedProperty property="x"><KeyFrameDouble value="-148" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
             <KeyedObject objectId="0:48">
                 <KeyedProperty property="scaleY">
                     <KeyFrameDouble value="0.92" frame="0" interpolationType="hold"/>
@@ -4905,7 +4905,7 @@
 <KeyedObject objectId="0:81"><KeyedProperty property="scaleX"><KeyFrameDouble value="0.59" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
         </LinearAnimation>
         <LinearAnimation loopValue="loop" fps="60" duration="180" name="pose_adjust_sleep" id="0:646">
-<KeyedObject objectId="0:68"><KeyedProperty property="x"><KeyFrameDouble value="290" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="y"><KeyFrameDouble value="-11" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:68"><KeyedProperty property="x"><KeyFrameDouble value="178" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="y"><KeyFrameDouble value="28" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
         </LinearAnimation>
         <LinearAnimation loopValue="loop" fps="60" duration="30" name="pose_adjust_jump_flip" id="0:647">
 <KeyedObject objectId="0:81"><KeyedProperty property="scaleX"><KeyFrameDouble value="-0.59" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>

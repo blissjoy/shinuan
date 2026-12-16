@@ -3,9 +3,10 @@
  * 涵蓋：剩餘胎數、重新載入後續玩／不扣次數、放棄確認、重抽、每日上限、測試模式、清除紀錄、損壞紀錄、兄弟姊妹提示、連點只扣一次。
  */
 import { expect, test, type Page } from '@playwright/test';
-import { ConsoleWatch, FATHER, SESSION_STORAGE_KEY, birthAndWaitCards, catRoomPickOther, fixtureEntry, litterRedrawSameParents, openParents, pickPairAndConfirm, selectSeed, vs } from './helpers';
+import { ConsoleWatch, FATHER, SESSION_STORAGE_KEY, birthAndWaitCards, catRoomPickOther, fixtureEntry, litterBackToHub, litterPickCat, litterRedrawSameParents, openParents, pickPairAndConfirm, selectSeed, vs } from './helpers';
 
-const REMAINING = '[data-testid="r1-remaining"]';
+// 剩餘胎數改顯示於「拾起你我緣分」的 free-badge（「今日 X/3 胎」）；舊 r1-remaining 已移除
+const REMAINING = '[data-testid="free-badge"]';
 
 async function currentSeed(page: Page): Promise<string> {
   return (await vs(page, (api) => api.getFlowState())).litter!.litterSeed;
@@ -20,48 +21,45 @@ async function redraw(page: Page): Promise<void> {
 test('新玩家：剩餘 3／3；誕生後 2／3；重新載入可繼續上次那一胎且不扣次數', async ({ page }) => {
   const watch = new ConsoleWatch(page);
   await page.goto('/');
-  await expect(page.getByTestId('screen-entry')).toBeVisible();
-  await expect(page.locator(REMAINING).first()).toHaveText('今日剩餘 3／3 胎');
+  await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
+  await expect(page.locator(REMAINING).first()).toContainText('今日 3/3 胎');
   await expect(page.getByTestId('test-mode-banner')).toHaveCount(0);
-  await expect(page.getByTestId('btn-resume-litter')).toHaveCount(0);
+  await expect(page.getByTestId('btn-birth')).not.toContainText('繼續上次那一胎');
 
-  await page.getByTestId('btn-start').click();
   await pickPairAndConfirm(page);
   await birthAndWaitCards(page);
   const seed = await currentSeed(page);
   expect(await vs(page, (api) => api.getPendingLitter()!.litterSeed)).toBe(seed);
 
+  // 重新載入後回到「拾起你我緣分」，按鈕改為「繼續上次那一胎」，不扣次數
   await page.reload();
-  await expect(page.getByTestId('screen-entry')).toBeVisible();
-  await expect(page.locator(REMAINING).first()).toHaveText('今日剩餘 2／3 胎');
-  await page.getByTestId('btn-resume-litter').click();
+  await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
+  await expect(page.locator(REMAINING).first()).toContainText('今日 2/3 胎');
+  await expect(page.getByTestId('btn-birth')).toContainText('繼續上次那一胎');
+  await page.getByTestId('btn-birth').click();
   await expect(page.getByTestId('screen-litter-room')).toBeVisible();
   expect(await currentSeed(page)).toBe(seed);
+  // 離開確認框的「回暖暖育兒房」＝留在當胎
   await page.getByTestId('litter-back').click();
-  await page.getByTestId('btn-back').click();
-  await expect(page.locator(REMAINING).first()).toHaveText('今日剩餘 2／3 胎');
+  await page.getByTestId('btn-leave-stay').click();
+  await expect(page.getByTestId('screen-litter-room')).toBeVisible();
+  expect(await currentSeed(page)).toBe(seed);
   watch.assertClean();
 });
 
-test('重抽：取消不變；確認放棄後換新 seed 並扣一胎；超過每日上限顯示錯誤並留在當胎', async ({ page }) => {
+test('重抽：留在育兒房不變；放棄後換新 seed 並扣一胎；次數用完時按鈕改為「明天繼續下一段緣分」', async ({ page }) => {
   const watch = new ConsoleWatch(page);
   await openParents(page);
   await pickPairAndConfirm(page);
   await birthAndWaitCards(page);
   const first = await currentSeed(page);
 
-  await page.getByTestId('btn-find-next').click();
-  await expect(page.getByTestId('abandon-confirm-message')).toHaveText(ABANDON_TEXT);
-  await page.getByTestId('abandon-confirm-cancel').click();
-  await expect(page.getByTestId('abandon-confirm')).toHaveCount(0);
-  expect(await currentSeed(page)).toBe(first);
-
-  // 確認後出現三選項；「先留著這胎」不變
-  await page.getByTestId('btn-find-next').click();
-  await page.getByTestId('abandon-confirm-confirm').click();
-  await expect(page.getByTestId('next-options')).toBeVisible();
-  await page.getByTestId('next-option-cancel').click();
-  await expect(page.getByTestId('next-options')).toHaveCount(0);
+  // 離開確認框：「回暖暖育兒房」不變
+  await page.getByTestId('litter-back').click();
+  await expect(page.getByTestId('leave-abandon-dialog')).toBeVisible();
+  await expect(page.getByTestId('btn-leave-next')).toContainText('尋找下一段緣分');
+  await page.getByTestId('btn-leave-stay').click();
+  await expect(page.getByTestId('leave-abandon-dialog')).toHaveCount(0);
   expect(await currentSeed(page)).toBe(first);
 
   await redraw(page);
@@ -73,11 +71,14 @@ test('重抽：取消不變；確認放棄後換新 seed 並扣一胎；超過�
   const third = await currentSeed(page);
   expect(third).not.toBe(second);
 
-  // 已達每日上限：按鈕鎖定並顯示提示，留在當胎
-  await expect(page.getByTestId('btn-find-next')).toBeDisabled();
-  await expect(page.getByTestId('litter-locked-hint')).toBeVisible();
-  await expect(page.getByTestId('screen-litter-room')).toBeVisible();
-  expect(await currentSeed(page)).toBe(third);
+  // 已達每日上限：離開確認框次要按鈕改為「明天繼續下一段緣分」，放棄後回中控台不能再迎接
+  await page.getByTestId('litter-back').click();
+  await expect(page.getByTestId('btn-leave-next')).toContainText('明天繼續下一段緣分');
+  await page.getByTestId('btn-leave-next').click();
+  await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
+  await expect(page.locator(REMAINING).first()).toContainText('今日 0/3 胎');
+  await page.getByTestId('btn-birth').click();
+  await expect(page.getByTestId('screen-litter-room')).toHaveCount(0);
   watch.assertClean();
 });
 
@@ -86,7 +87,8 @@ test('不同父母時放棄現有待領養胎需確認；取消後停在配對�
   await openParents(page);
   await pickPairAndConfirm(page);
   await birthAndWaitCards(page);
-  await page.getByTestId('litter-back').click();
+  // 離開育兒房一律放棄該胎；改以重新載入取得「回到中控台且仍有待領養胎」的狀態
+  await page.reload();
   await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
   // 換貓：另選一隻爸爸（不同於 FATHER），母親不變
   await page.getByTestId('hub-father-card').click();
@@ -112,9 +114,8 @@ test('連點誕生只扣一胎（存檔進行中不再派發）', async ({ page 
   await expect(page.getByTestId('screen-litter-room')).toBeVisible();
   await expect(page.locator('[data-image-state="loading"]')).toHaveCount(0, { timeout: 120_000 });
   await expect(page.getByTestId('vfx-birth-transition')).toHaveCount(0, { timeout: 10_000 });
-  await page.getByTestId('litter-back').click();
-  await page.getByTestId('btn-back').click();
-  await expect(page.locator(REMAINING).first()).toHaveText('今日剩餘 2／3 胎');
+  await litterBackToHub(page);
+  await expect(page.locator(REMAINING).first()).toContainText('今日 2/3 胎');
   watch.assertClean();
 });
 
@@ -125,7 +126,7 @@ test('命名步驟：一胎多隻時顯示兄弟姊妹提示', async ({ page }) 
   await pickPairAndConfirm(page);
   await selectSeed(page, 'vs-core-001');
   await birthAndWaitCards(page);
-  await page.getByTestId('litter-avatar-0').click();
+  await litterPickCat(page, 0);
   await page.getByTestId('btn-adopt').click();
   await expect(page.getByTestId('naming-modal')).toBeVisible();
   if (entry.litter.litterSize > 1) {
@@ -144,9 +145,8 @@ test('測試模式（開發版）：橫幅、不限胎數、可超過 3 胎；�
   await expect(page.getByTestId('test-mode-banner')).toHaveCount(0);
   await page.getByTestId('btn-test-mode-toggle').click();
   await expect(page.getByTestId('test-mode-banner')).toHaveText('測試模式：不限胎數');
-  await expect(page.locator(REMAINING).first()).toHaveText('今日胎數：不限（測試模式）');
+  await expect(page.locator(REMAINING).first()).toContainText('今日不限胎（測試）');
 
-  await page.getByTestId('btn-start').click();
   await pickPairAndConfirm(page);
   await birthAndWaitCards(page);
   for (let i = 0; i < 4; i += 1) {
@@ -169,7 +169,8 @@ test('測試模式（開發版）：橫幅、不限胎數、可超過 3 胎；�
   await expect(page.getByTestId('test-mode-banner')).toBeVisible();
   await page.getByTestId('btn-test-mode-toggle').click();
   await expect(page.getByTestId('test-mode-banner')).toHaveCount(0);
-  await expect(page.locator(REMAINING).first()).toHaveText('今日剩餘 3／3 胎');
+  await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
+  await expect(page.locator(REMAINING).first()).toContainText('今日 3/3 胎');
   watch.assertClean();
 });
 
@@ -183,5 +184,5 @@ test('開發版：損壞紀錄顯示錯誤並可清除；不覆寫原文', async
   expect(await page.evaluate(`localStorage.getItem(${JSON.stringify(SESSION_STORAGE_KEY)})`)).toBe('{bad json');
   await page.getByTestId('btn-clear-corrupt').click();
   await expect(page.getByTestId('record-corrupt')).toHaveCount(0);
-  await expect(page.locator(REMAINING).first()).toHaveText('今日剩餘 3／3 胎');
+  await expect(page.locator(REMAINING).first()).toContainText('今日 3/3 胎');
 });

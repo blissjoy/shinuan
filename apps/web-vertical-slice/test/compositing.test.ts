@@ -18,6 +18,7 @@ import {
   createKittenCompositor,
   encodeSlots,
   loadAssetPool,
+  loadFaceOverlays,
   type LoadedPool,
 } from '../src/compositing/kitten-compositor';
 import { loadFixture } from '../src/view-model/flow';
@@ -187,6 +188,23 @@ describe('卡片靜態圖與 PNG 編碼', () => {
     expect(ratio).toBeGreaterThan(0.2);
     expect(ratio).toBeLessThan(0.9);
     for (const [x, y] of [[0, 0], [255, 0], [0, 255], [255, 255]] as const) expect(snap.data[(y * 256 + x) * 4 + 3]).toBe(0);
+  });
+
+  it('loadFaceOverlays＋composeCardSnapshot：疊加嘴／鬍鬚後輸出不同且仍 256×256；缺檔拋 asset-fetch', async () => {
+    const { fixture } = loadFixture(fixtureJson);
+    const appearance = fixture.entries[0]!.litter.kittens[0]!.genetics.appearance;
+    const c = composeKitten(createKittenCompositor(loaded.pool), appearance, now);
+    const overlays = await loadFaceOverlays({ files: FILES, fetchBytes: fsFetch, decodePng: pngDecode });
+    expect(overlays.mouth.width).toBe(1024);
+    const plain = composeCardSnapshot(c, 256);
+    const withFace = composeCardSnapshot(c, 256, 'flat_face', overlays);
+    expect(withFace.width).toBe(256);
+    expect(withFace.height).toBe(256);
+    expect(Buffer.from(withFace.data).equals(Buffer.from(plain.data))).toBe(false);
+    const other = composeCardSnapshot(c, 256, 'square_muzzle', overlays);
+    expect(Buffer.from(other.data).equals(Buffer.from(withFace.data))).toBe(false);
+    const { 'whiskers__standard__linework.png': _w, ...rest } = FILES;
+    await expect(loadFaceOverlays({ files: rest, fetchBytes: fsFetch, decodePng: pngDecode })).rejects.toThrow(CompositingError);
   });
 
   it('composeCardSnapshot 版面不合法：CompositingError(snapshot)', () => {

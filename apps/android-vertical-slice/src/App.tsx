@@ -51,7 +51,20 @@ import { subscribeDeepLinks } from './debug/deeplink-listener';
 import { createHomeController, type HomeController, type HomeState } from './home/home-actions';
 import { createClockSampler } from './platform/clock';
 import { seedButtonsEnabled, selectDiagnosticSeed } from './platform/diagnostic-seed';
-import { createAsyncStorageSessionStore, instrumentSessionStore } from './platform/session-store';
+import { createAsyncStorageSessionStore, createUxKeyValueStorage, instrumentSessionStore } from './platform/session-store';
+import {
+  ADOPTED_STORAGE_KEY,
+  abandonPendingLitter,
+  stopThenClearAll,
+  hasPendingLitter,
+  lastParentsActions,
+  loadPersistedUx,
+  saveAdopted,
+  saveLastParents,
+  startupRoute,
+  type LastParents,
+  type PersistedUx,
+} from './view-model/adoption-ux';
 import { testToolsAllowed } from './platform/test-tools';
 import { ReduceMotionContext, useSystemReduceMotion } from './platform/reduce-motion';
 import { resolveIntroMs } from './platform/reduce-motion-core';
@@ -62,13 +75,12 @@ import {
   AbandonConfirm,
   CorruptRecordNotice,
   LOAD_FAILED_TEXT,
-  RemainingLitters,
   TestModeBanner,
   TestToolsSection,
 } from './screens/r1-ui';
 import { AdoptHubScreen } from './screens/hub-ui';
-import { EntryScreen, HomeScreen } from './screens/screens';
-import { BirthTransition, LitterAbandonDialog, LitterRoomScreen, NamingModal, NextLitterOptions } from './screens/litter-room-ui';
+import { HomeScreen } from './screens/screens';
+import { BirthTransition, LitterRoomScreen, NamingModal, NextLitterOptions } from './screens/litter-room-ui';
 import { swapParentsActions } from './view-model/hub';
 import { Button, COLORS, ErrorBox, TopBar } from './screens/ui';
 import { SCREEN_TITLES, flowErrorText, resetFlow, screenOf, type UiRoute } from './view-model/flow';
@@ -81,8 +93,6 @@ import {
   checkSpecifiedSeed,
   createSeedProvider,
   pendingLitterOf,
-  remainingLittersText,
-  resumeActions,
   showSiblingNotice,
   statusOf,
   type LiveSeedProvider,
@@ -111,6 +121,8 @@ interface ReadyBoot {
   readonly allowed: boolean;
   readonly corruptReason: string | null;
   readonly initialError: string | null;
+  /** #254：本機持久化的上次父母與已領養貓（D1／D2）。 */
+  readonly persisted: PersistedUx;
 }
 type BootState =
   | { readonly phase: 'loading' }
@@ -165,11 +177,16 @@ async function startup(): Promise<BootState> {
   const booted = await bootR1({ source, store, clock, testToolsAllowed: allowed });
   R1_TIMING.sessionLoad = booted.sessionLoad;
   if (booted.kind === 'load-failed') return { phase: 'load-failed' };
+  const persisted = await loadPersistedUx(createUxKeyValueStorage());
+  // SCR-ADOPT-01：啟動即決定入口（有未領養胎直導 LITTER_RESULT；否則預載推薦父母進 CONFIRM_PAIRING）
+  const hubFlow = resolveHubEntryState(source, booted.flow, clock);
+  const route = startupRoute({ hasPendingLitter: hasPendingLitter(hubFlow), hasAdopted: persisted.adopted !== null });
   return {
     phase: 'ready',
     source,
-    // SCR-ADOPT-01：啟動即決定中控台入口（有未領養胎直導 LITTER_RESULT；否則預載預設推薦父母進 CONFIRM_PAIRING）
-    flow: resolveHubEntryState(source, booted.flow, clock),
+    // D1：未有待選育兒房且已領養→直接回貓窩首頁（ADOPTED）；有待選育兒房→hubFlow 已直導 LITTER_RESULT
+    flow: route === 'HOME' && persisted.adopted !== null ? { ...booted.flow, step: 'ADOPTED', adopted: persisted.adopted } : hubFlow,
+    persisted,
     store,
     seedProvider,
     clock,
@@ -221,7 +238,11 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const parentViews = useMemo(() => (typeof source.listParents === 'function' ? source.listParents() : null), [source]);
 
   const reduceMotion = useSystemReduceMotion();
-  const [route, setRoute] = useState<UiRoute>('ENTRY');
+  // D1：移除開始領養過渡頁，啟動即進流程（依 startupRoute 已決定 flow.step）
+  const [route, setRoute] = useState<UiRoute>('FLOW');
+  const kv = useMemo(() => createUxKeyValueStorage(), []);
+  /** 最後一次選定的父母（D2）；僅在使用者換爸媽或按誕生時更新。 */
+  const lastParentsRef = useRef<LastParents | null>(boot.persisted.lastParents);
   const [flow, setFlowState] = useState<FlowState>(boot.flow);
   const [error, setError] = useState<string | null>(boot.initialError);
   const [fatherId, setFatherId] = useState<string | null>(null);
@@ -281,6 +302,13 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       ctrl.dispose();
       if (homeRef.current === ctrl) homeRef.current = null;
     };
+  }, [adoptedId]);
+
+  // D1：已領養貓持久化（AsyncStorage），下次啟動直接回貓窩首頁
+  useEffect(() => {
+    const a = flowRef.current.adopted;
+    if (adoptedId === null || !a) return;
+    void saveAdopted(kv, { name: a.name, kitten: a.kitten });
   }, [adoptedId]);
 
   // #248：放養到桌面。原生服務為單一真相（D7）：初次掛載與 AppState 回前景皆 refresh()。
@@ -356,7 +384,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const clearUiState = (): void => {
     releaseComposeCaches();
     CARDS_SHOWN.reset();
-    setRoute('ENTRY');
+    setRoute('FLOW');
     setConfirm(null);
     setFatherId(null);
     setMotherId(null);
@@ -366,12 +394,80 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     setHome(INITIAL_HOME);
   };
 
-  const doReset = (): void => {
+  const doReset = async (): Promise<ActionOutcome> => {
+    if (busyRef.current) return { ok: false, error: 'BUSY' };
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      try {
+        await overlayRef.current?.stopIfRunning(); // #248／D1：放養中重設須先確認關閉懸浮窗，失敗即中止
+      } catch (e: unknown) {
+        const msg = `懸浮窗未能停止，未重置（${e instanceof Error ? e.message : String(e)}）`;
+        setError(msg);
+        return { ok: false, error: msg };
+      }
+      try {
+        await kv.removeItem(ADOPTED_STORAGE_KEY); // D1：重設後不應再還原已領養貓，刪除失敗即中止
+      } catch (e: unknown) {
+        const msg = `已領養存檔清除失敗，未重置（${e instanceof Error ? e.message : String(e)}）`;
+        setError(msg);
+        return { ok: false, error: msg };
+      }
+      setFlow(resetFlow(source, flowRef.current));
+      setError(null);
+      clearUiState();
+      return { ok: true };
+    } catch (e: unknown) {
+      const msg = `重設失敗（${e instanceof Error ? e.message : String(e)}）`;
+      setError(msg);
+      return { ok: false, error: msg };
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  };
+
+  /**
+   * D1 測試版「清除資料重來」：先 await 停放養懸浮窗 → 清 AsyncStorage（育種紀錄／已領養／上次父母）
+   * → 以 CLEAR_BREEDING_RECORD 寫入乾淨紀錄並重置流程 → 導回「拾起你我緣分」。
+   */
+  const clearAllAndRestart = async (): Promise<void> => {
     if (busyRef.current) return;
-    void overlayRef.current?.stopIfRunning(); // #248：放養中重設須先關閉懸浮窗，避免孤兒視窗
-    setFlow(resetFlow(source, flowRef.current));
-    setError(null);
-    clearUiState();
+    const cleared = await stopThenClearAll(() => overlayRef.current?.stopIfRunning(), kv);
+    if (!cleared.ok) {
+      setError(cleared.message); // 停止或清除失敗：中止重置，存檔不動／不謊報
+      return;
+    }
+    lastParentsRef.current = null;
+    const start = resetFlow(source, flowRef.current);
+    if (start.session === undefined) {
+      setFlow(start);
+      setError(null);
+      clearUiState();
+      return;
+    }
+    await exec([() => [{ type: 'CLEAR_BREEDING_RECORD' }]], () => {
+      setError(null);
+      clearUiState();
+    }, start);
+  };
+
+  /** D4：放棄育兒房（已確認）→ 清待領養胎存檔並回「拾起你我緣分」，由預載 effect 套用上次父母（D2）。 */
+  const abandonRoom = async (): Promise<void> => {
+    if (busyRef.current || corruptRef.current !== null) return;
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      const committed = await commitFlowResult({ ok: true, state: abandonPendingLitter(flowRef.current) }, store, null);
+      setFlow(committed.state);
+      setError(committed.ok ? null : flowErrorText(committed.error));
+      setConfirm(null);
+    } catch {
+      setError(flowErrorText({ code: 'SESSION_PERSIST_FAILED', message: '' }));
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
   };
 
   const clearCorrupt = async (): Promise<void> => {
@@ -453,10 +549,9 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       if (!parents) return { ok: false, error: '沒有可用的父母配對' };
       return rebuild(parents, 'confirm', seedRef.current, name);
     },
-    reset: () => {
+    reset: async () => {
       if (busyRef.current) return { ok: false, error: 'BUSY' };
-      doReset();
-      return { ok: true };
+      return doReset();
     },
     adopt: (n) => {
       const parents = currentParents();
@@ -590,30 +685,26 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     if (next !== flowRef.current) setFlow(next);
   }, [route, busy, flow.step]);
 
+  // D2：回到「拾起你我緣分」且沒有待選育兒房時，預設為最後一次選擇的父母（無紀錄才用系統預設）
+  useEffect(() => {
+    const f = flowRef.current;
+    if (route !== 'FLOW' || busy || corrupt !== null || f.step !== 'CONFIRM_PAIRING' || pendingLitterOf(f) !== null) return;
+    const actions = lastParentsActions(f.parents ?? null, lastParentsRef.current, pairs);
+    if (actions.length > 0) run(actions);
+  }, [route, busy, flow.step, flow.session]);
+
   const screen = screenOf(route, flow);
+  // D1／D4：無「開始領養」頁；育兒房左上 ← 由 LitterRoomScreen 自行處理（確認框），故此處不提供上一步。
   const backAllowed: Record<string, (() => void) | null> = {
     ENTRY: null,
-    SELECT_PARENTS: () => setRoute('ENTRY'),
-    CONFIRM_PAIRING: () => setRoute('ENTRY'),
-    LITTER_RESULT: () => act({ type: 'BACK' }),
-    VIEW_KITTEN: () => act({ type: 'BACK' }),
-    NAMING: () => act({ type: 'BACK' }),
+    SELECT_PARENTS: null,
+    CONFIRM_PAIRING: null,
+    LITTER_RESULT: null,
+    VIEW_KITTEN: null,
+    NAMING: null,
     ADOPTED: null,
   };
 
-  const remainingText = remainingLittersText(statusOf(flow, clockRef.current));
-  const remainingNode = remainingText === null ? null : <RemainingLitters text={remainingText} />;
-  const resumeNode = canResumePendingLitter(flow) ? (
-    <Button
-      variant="primary"
-      testID="btn-resume-litter"
-      label="繼續上次那一胎"
-      onPress={() => {
-        setRoute('FLOW');
-        run(resumeActions(flowRef.current));
-      }}
-    />
-  ) : null;
   const testMode = flow.session?.record.testMode === true;
   const confirmBirth = (): void => {
     setConfirm(null);
@@ -638,17 +729,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   let body: React.JSX.Element;
   switch (screen) {
     case 'ENTRY':
-      body = (
-        <EntryScreen
-          onStart={() => setRoute('FLOW')}
-          extra={
-            <>
-              {remainingNode}
-              {resumeNode}
-            </>
-          }
-        />
-      );
+      // D1：已無入口頁；保險起見導入流程
+      body = missing('正在準備配對中控台…');
       break;
     case 'SELECT_PARENTS':
       // 中控台入口由 effect 預載；無合法配對（預載失敗）時留在此處顯示提示
@@ -663,8 +745,17 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           status={statusOf(flow, clockRef.current)}
           canResume={canResumePendingLitter(flow)}
           birthLabel={birthIsResume(flow, seed) ? '繼續上次那一胎' : undefined}
-          onSwap={(f, m) => run(swapParentsActions(f, m))}
+          onSwap={(f, m) => {
+            lastParentsRef.current = { fatherParentId: f, motherParentId: m };
+            void saveLastParents(kv, lastParentsRef.current);
+            run(swapParentsActions(f, m));
+          }}
           onBirth={() => {
+            const cp = currentParents();
+            if (cp) {
+              lastParentsRef.current = { fatherParentId: cp.fatherParentId, motherParentId: cp.motherParentId };
+              void saveLastParents(kv, lastParentsRef.current);
+            }
             if (birthNeedsAbandonConfirm(flow, seed)) setConfirm('birth');
             else
               run(
@@ -695,9 +786,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
             kittens={flow.litter.kittens}
             status={statusOf(flow, clockRef.current)}
             preferredKittenId={flow.viewedKittenId ?? null}
-            onBack={() => (screen === 'VIEW_KITTEN' ? run([{ type: 'BACK' }, { type: 'BACK' }]) : act({ type: 'BACK' }))}
+            onAbandon={() => void abandonRoom()}
             onAdopt={(id) => run([{ type: 'VIEW_KITTEN', kittenId: id }, { type: 'CHOOSE_KITTEN' }])}
-            onFindNext={() => setConfirm('redraw')}
             modal={
               screen === 'NAMING' && viewed ? (
                 <NamingModal
@@ -709,8 +799,6 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
                   onBack={() => act({ type: 'BACK' })}
                   onConfirm={() => act({ type: 'CONFIRM_NAME', name })}
                 />
-              ) : confirm === 'redraw' ? (
-                <LitterAbandonDialog onConfirm={() => setConfirm('next-options')} onCancel={() => setConfirm(null)} />
               ) : confirm === 'next-options' ? (
                 <NextLitterOptions onRedraw={flow.session ? confirmRedraw : null} onBackToHub={backToHub} onCancel={() => setConfirm(null)} />
               ) : null
@@ -761,7 +849,16 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   return (
     <View style={styles.root} testID="app">
       <View pointerEvents={locked ? 'none' : 'auto'}>
-        <TopBar title={SCREEN_TITLES[screen]} dataSource={flow.dataSource} onBack={backAllowed[screen] ?? null} onReset={doReset} />
+        <TopBar
+          title={SCREEN_TITLES[screen]}
+          dataSource={flow.dataSource}
+          onBack={backAllowed[screen] ?? null}
+          onReset={() => {
+            void doReset().catch((e: unknown) => {
+              setError(`重設失敗（${e instanceof Error ? e.message : String(e)}）`);
+            });
+          }}
+        />
       </View>
       {allowed && testMode ? <TestModeBanner /> : null}
       {corrupt !== null ? <CorruptRecordNotice reason={corrupt} disabled={busy} onClear={() => void clearCorrupt()} /> : null}
@@ -799,6 +896,11 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
                   });
                 }}
               />
+            </View>
+          ) : null}
+          {allowed ? (
+            <View pointerEvents={locked ? 'none' : 'auto'}>
+              <Button label="清除資料重來（測試版）" testID="btn-clear-all-restart" onPress={() => void clearAllAndRestart()} />
             </View>
           ) : null}
         </DiagnosticsPanel>

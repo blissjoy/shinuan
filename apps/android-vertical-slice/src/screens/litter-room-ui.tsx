@@ -6,14 +6,13 @@
  * VFX-01／03／04 以 RN Animated＋既有圖示呈現（無 PNG）；VFX-02 為 vfx_02_sleep_zzz.png。
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Easing, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { KittenView, LitterView, ParentView, R1LitterStatus } from '@shinuan/adoption-flow';
 import { cancelComposeGroup, getAppearanceCardUri, isComposeCancelled, newComposeGroupId } from '../compose/compose-service';
 import { CARDS_SHOWN } from '../perf/card-shown-tracker';
 import {
   LITTER_ROOM_BASE_ASPECT,
   LITTER_ROOM_PARENT_ANCHORS,
-  LITTER_ROOM_SELECTED_SCALE,
   buildLitterRoomView,
   createLitterRoomState,
   selectLitterKitten,
@@ -21,6 +20,20 @@ import {
 } from '../view-model/litter-room';
 import { PET_NAME_MAX_LENGTH_HINT, getPetNameErrorMessage, pickNextRandomPetName } from '../view-model/naming';
 import { ABANDON_CONFIRM_TEXT, SIBLING_NOTICE_TEXT } from '../view-model/r1';
+import {
+  DOUBLE_TAP_WINDOW_MS,
+  EMPTY_PICK_STATE,
+  backDialogKind,
+  cancelFocus,
+  confirmFocus,
+  focusCat,
+  isDoubleTap,
+  leaveDialogCopy,
+  raisedAnchorOf,
+  togglePick,
+  type PickState,
+} from '../view-model/adoption-ux';
+import { BounceOnPick, Breathing, HeartBurst } from './motion';
 import { useReduceMotion } from '../platform/reduce-motion';
 import { useCardUri } from './hooks';
 import { COLORS } from './ui';
@@ -31,6 +44,7 @@ const BG_LITTER = require('../../../../assets/scene/backgrounds/room_bg__litter_
 const ICO_BACK = require('../../../../assets/scene/adoption-icons/ico_01_back_arrow.png');
 const ICO_MALE = require('../../../../assets/scene/adoption-icons/ico_04a_gender_male.png');
 const ICO_FEMALE = require('../../../../assets/scene/adoption-icons/ico_04b_gender_female.png');
+const ICO_CHECK = require('../../../../assets/scene/adoption-icons/ico_05_selected_check.png');
 const ICO_PAW = require('../../../../assets/scene/adoption-icons/ico_06_cat_paw.png');
 const ICO_HEART = require('../../../../assets/scene/adoption-icons/ico_07_double_heart.png');
 const ICO_SPARKLE = require('../../../../assets/scene/adoption-icons/ico_08_sparkle_stars.png');
@@ -41,7 +55,6 @@ const VFX_ZZZ = require('../../../../assets/scene/adoption-icons/vfx_02_sleep_zz
 const DRAWER_BG = '#FBF4EA';
 const CONFIRM_BG = '#E8A6A0';
 const SPOT_GOLD = '#FFD98A';
-const DRAWER_HEIGHT = 190;
 
 function appearanceKey(appearance: unknown): string {
   const str = JSON.stringify(appearance);
@@ -280,20 +293,34 @@ export interface LitterRoomScreenProps {
   readonly parentViews: readonly ParentView[] | undefined;
   readonly kittens: readonly KittenView[];
   readonly status: R1LitterStatus | null;
-  /** 命名時之底層（流程步驟為 VIEW_KITTEN 回房時聚焦之小貓）。 */
+  /** 命名返回時之底層（流程步驟為 VIEW_KITTEN 回房時預先選定之小貓）。 */
   readonly preferredKittenId: string | null;
-  readonly onBack: () => void;
+  /** 放棄確認後離開育兒房（清存檔、回「拾起你我緣分」）。 */
+  readonly onAbandon: () => void;
+  /** 帶牠回家／選牠當伴伴。 */
   readonly onAdopt: (kittenId: string) => void;
-  readonly onFindNext: () => void;
   /** 命名彈窗或確認框（疊在房間上方）。 */
   readonly modal?: React.ReactNode;
   /** VFX-03 過場節點（有值時疊在最上層）。 */
   readonly intro?: React.ReactNode;
 }
 
-export function LitterRoomScreen({ litter, parentViews, kittens, status, preferredKittenId, onBack, onAdopt, onFindNext, modal, intro }: LitterRoomScreenProps): React.JSX.Element {
+type BackDialog = 'none' | 'abandon' | 'chosen';
+
+/** #254 Stage 3：極簡暖暖育兒房（與 Web 對齊）：單擊中央放大檢視（含品種／外觀／性格）、雙擊選取 ✓、無常駐白框、右下「帶牠回家 →」。 */
+export function LitterRoomScreen({ litter, parentViews, kittens, status, preferredKittenId, onAbandon, onAdopt, modal, intro }: LitterRoomScreenProps): React.JSX.Element {
   const [state, setState] = useState<LitterRoomState>(() => createLitterRoomState(kittens, preferredKittenId));
+  const [pick, setPick] = useState<PickState>(() => (preferredKittenId !== null && kittens.some((k) => k.kitten.kittenId === preferredKittenId) ? { focusedId: null, pickedId: preferredKittenId } : EMPTY_PICK_STATE));
+  const [dialog, setDialog] = useState<BackDialog>('none');
   const [stageW, setStageW] = useState(0);
+  const lastTap = useRef<{ id: string; atMs: number } | null>(null);
+  const tapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (tapTimer.current !== null) clearTimeout(tapTimer.current);
+    },
+    [],
+  );
   const view = useMemo(() => buildLitterRoomView(state, kittens, status), [state, kittens, status]);
   const info = view.infoCard;
   const select = (id: string): void => setState((s) => selectLitterKitten(s, kittens, id));
@@ -308,6 +335,36 @@ export function LitterRoomScreen({ litter, parentViews, kittens, status, preferr
     return () => clearTimeout(t);
   }, [celebration?.kittenId]);
   const base = stageW * 0.4;
+  const byId = (id: string | null): KittenView | null => (id === null ? null : (kittens.find((k) => k.kitten.kittenId === id) ?? null));
+  const focused = byId(pick.focusedId);
+  const picked = byId(pick.pickedId);
+
+  /** 單擊＝（稍候）放大檢視；雙擊＝選取／取消選取。 */
+  const tap = (id: string): void => {
+    const now = Date.now();
+    if (tapTimer.current !== null) {
+      clearTimeout(tapTimer.current);
+      tapTimer.current = null;
+    }
+    if (isDoubleTap(lastTap.current, id, now)) {
+      lastTap.current = null;
+      select(id);
+      setPick((p) => togglePick(p, id));
+      return;
+    }
+    lastTap.current = { id, atMs: now };
+    tapTimer.current = setTimeout(() => {
+      tapTimer.current = null;
+      lastTap.current = null;
+      select(id);
+      setPick((p) => focusCat(p, id));
+    }, DOUBLE_TAP_WINDOW_MS);
+  };
+
+  const onBackPress = (): void => {
+    setDialog(backDialogKind(pick));
+  };
+  const leave = leaveDialogCopy(dialog === 'chosen', status);
 
   return (
     <View testID="screen-litter-room" accessibilityLabel="SCR-ADOPT-03" style={st.root} onLayout={(e) => setStageW(e.nativeEvent.layout.width)}>
@@ -333,70 +390,58 @@ export function LitterRoomScreen({ litter, parentViews, kittens, status, preferr
         : null}
 
       {stageW > 0
-        ? view.slots.map((s) => {
-            const size = base * s.anchor.scale;
+        ? view.slots.map((s, i) => {
+            const anchor = raisedAnchorOf(i);
+            const size = base * anchor.scale;
             const idx = s.view.kitten.kittenIndex;
+            const isPicked = pick.pickedId === s.kittenId;
             return (
               <Pressable
                 key={s.kittenId}
                 testID={`litter-cat-${idx}`}
                 accessibilityRole="button"
-                accessibilityState={{ selected: s.selected }}
-                onPress={() => select(s.kittenId)}
+                accessibilityState={{ selected: isPicked }}
+                onPress={() => tap(s.kittenId)}
                 style={{
                   position: 'absolute',
-                  left: `${s.anchor.xPct}%`,
-                  top: `${s.anchor.yPct}%`,
+                  left: `${anchor.xPct}%`,
+                  top: `${anchor.yPct}%`,
                   width: size,
                   height: size,
                   marginLeft: -size / 2,
                   marginTop: -size,
                   alignItems: 'center',
                   justifyContent: 'flex-end',
-                  zIndex: Math.round(s.anchor.yPct) + (s.selected ? 200 : 0),
-                  opacity: s.opacity,
-                  transform: [{ scale: s.selected ? LITTER_ROOM_SELECTED_SCALE : 1 }],
+                  zIndex: Math.round(anchor.yPct) + (isPicked ? 200 : 0),
                 }}
               >
-                {s.showSelectionFx ? <Spotlight size={size} testID={`litter-beam-${idx}`} /> : null}
-                {s.showSelectionFx ? <SelectionRing size={size} testID={`litter-ring-${idx}`} /> : null}
-                <View style={{ transform: [{ scaleX: s.anchor.flipX ? -1 : 1 }] }}>
-                  <KittenImage view={s.view} size={size} testID={`litter-catimg-${idx}`} />
-                </View>
-                {s.showSelectionFx ? (
-                  <Image testID={`litter-heart-${idx}`} source={ICO_HEART} style={{ position: 'absolute', top: -size * 0.12, alignSelf: 'center', width: size * 0.3, height: size * 0.3 }} resizeMode="contain" />
-                ) : null}
+                {isPicked ? <SelectionRing size={size} testID={`litter-ring-${idx}`} /> : null}
+                <BounceOnPick active={isPicked}>
+                  <Breathing index={i}>
+                    <View style={{ transform: [{ scaleX: s.anchor.flipX ? -1 : 1 }] }}>
+                      <KittenImage view={s.view} size={size} testID={`litter-catimg-${idx}`} />
+                    </View>
+                  </Breathing>
+                </BounceOnPick>
+                {isPicked ? <Image testID={`litter-check-${idx}`} source={ICO_CHECK} style={{ position: 'absolute', top: size * 0.02, right: size * 0.08, width: size * 0.26, height: size * 0.26 }} resizeMode="contain" /> : null}
+                <HeartBurst active={isPicked} size={size} testID={`litter-burst-${idx}`} />
                 {celebration !== null && celebration.kittenId === s.kittenId ? <EggParticles size={size} /> : null}
               </Pressable>
             );
           })
         : null}
 
-      {/* 頂部列：返回＋標題／副標＋胎數膠囊 */}
+      {/* 頂部列：左上 ← ＋標題 */}
       <View style={st.topRow}>
-        <Pressable testID="litter-back" accessibilityRole="button" accessibilityLabel="返回" onPress={onBack} style={st.iconBtn}>
+        <Pressable testID="litter-back" accessibilityRole="button" accessibilityLabel="返回" onPress={onBackPress} style={st.iconBtn}>
           <Image source={ICO_BACK} style={st.iconImg} resizeMode="contain" />
         </Pressable>
         <View style={st.titleBox}>
           <Text testID="litter-title" style={st.title}>
             {view.title}
           </Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Image source={ICO_SPARKLE} style={st.sparkle} resizeMode="contain" />
-            <Text testID="litter-count" style={st.small}>
-              {view.subtitle}
-            </Text>
-          </View>
         </View>
-        {view.capsuleText !== null ? (
-          <View style={st.capsule}>
-            <Text testID="litter-capsule" style={st.small}>
-              {view.capsuleText}
-            </Text>
-          </View>
-        ) : (
-          <View style={{ width: 44 }} />
-        )}
+        <View style={{ width: 44 }} />
       </View>
 
       {celebration !== null && bannerVisible ? (
@@ -406,93 +451,136 @@ export function LitterRoomScreen({ litter, parentViews, kittens, status, preferr
         </View>
       ) : null}
 
-      {/* 底部：頭像列＋固定高度抽屜資訊卡 */}
+      {/* 右下：有選定時浮出「帶牠回家 →」 */}
+      {picked !== null ? (
+        <Pressable
+          testID="btn-take-home"
+          accessibilityRole="button"
+          onPress={() => onAdopt(picked.kitten.kittenId)}
+          style={[st.takeHome, { bottom: 84 }]}
+        >
+          <Text style={st.btnText}>帶牠回家 →</Text>
+        </Pressable>
+      ) : null}
+
+      {/* 底部：極簡頭像列（D11：無常駐白色面板與收合鈕；品種／外觀／性格改在單擊檢視卡） */}
       <View style={st.bottom}>
-        <View style={st.avatarRow} testID="litter-avatars">
-          {view.avatarRow.map((a, i) => {
-            if (a === null) return <View key={`empty-${i}`} style={st.avatarEmpty} />;
-            const kv = kittens.find((k) => k.kitten.kittenId === a.kittenId)!;
-            return (
-              <Pressable
-                key={a.kittenId}
-                testID={`litter-avatar-${kv.kitten.kittenIndex}`}
-                accessibilityRole="button"
-                accessibilityState={{ selected: a.selected }}
-                onPress={() => select(a.kittenId)}
-                style={[st.avatar, a.selected ? st.avatarOn : null]}
-              >
-                <KittenImage view={kv} size={48} round testID={`litter-avimg-${kv.kitten.kittenIndex}`} />
-                {a.isEasterEgg ? <Image testID={`litter-avatar-crown-${kv.kitten.kittenIndex}`} source={ICO_CROWN} style={st.avatarCrown} resizeMode="contain" /> : null}
-              </Pressable>
-            );
-          })}
-        </View>
-        <View style={st.drawer} testID="litter-drawer">
-          {info !== null ? (
-            <>
-              <View style={st.infoHead} testID="litter-info">
-                <Image source={info.card.genderLabel.includes('女') ? ICO_FEMALE : ICO_MALE} style={st.gender} resizeMode="contain" />
-                <Text testID="litter-info-gender" style={st.small}>
-                  {info.card.genderLabel}
-                </Text>
-                <Text testID="litter-info-title" style={st.infoName}>
-                  {' '}
-                  {info.card.title}
-                </Text>
-                {info.isEasterEgg ? (
-                  <View testID="litter-info-egg" style={[st.pill, { backgroundColor: COLORS.butter }]}>
-                    <Image source={ICO_CROWN} style={st.crown} resizeMode="contain" />
-                    <Text style={st.tagText}>招財彩蛋</Text>
-                  </View>
-                ) : null}
-                {info.quirkLabel !== null ? (
-                  <View testID="litter-info-quirk" style={[st.pill, { backgroundColor: COLORS.pink }]}>
-                    <Text style={st.tagText}>{info.quirkLabel}</Text>
-                  </View>
-                ) : null}
-              </View>
-              <ScrollView testID="summary-tags" style={st.tagScroll} contentContainerStyle={st.tagRow} nestedScrollEnabled>
-                {info.card.placeholderLabel !== null ? (
-                  <View testID="placeholder-label" style={[st.tag, { width: '100%' }]}>
-                    <Text style={st.tagText}>{info.card.placeholderLabel}</Text>
-                  </View>
-                ) : null}
-                {info.card.summaryLabels.length === 0 ? <Text style={st.tagText}>（沒有特別的遺傳線索）</Text> : null}
-                {info.card.summaryLabels.map((l, i) => (
-                  <View key={`${l}-${i}`} style={st.tag}>
-                    <Text style={st.tagText}>{l}</Text>
-                  </View>
-                ))}
-              </ScrollView>
-              {view.next.lockedHint !== null ? (
-                <Text testID="litter-locked-hint" accessibilityRole="alert" style={st.lockedHint}>
-                  {view.next.lockedHint}
-                </Text>
-              ) : null}
-              <View style={st.actions}>
+        <View>
+          <View style={st.avatarRow} testID="litter-avatars">
+            {view.avatarRow.map((a, i) => {
+              if (a === null) return <View key={`empty-${i}`} style={st.avatarEmpty} />;
+              const kv = kittens.find((k) => k.kitten.kittenId === a.kittenId)!;
+              const isPicked = pick.pickedId === a.kittenId;
+              return (
                 <Pressable
-                  testID="btn-find-next"
+                  key={a.kittenId}
+                  testID={`litter-avatar-${kv.kitten.kittenIndex}`}
                   accessibilityRole="button"
-                  disabled={view.next.disabled}
-                  accessibilityState={{ disabled: view.next.disabled }}
-                  onPress={onFindNext}
-                  style={[st.secondaryBtn, view.next.disabled ? { backgroundColor: COLORS.disabledBg } : null]}
+                  accessibilityState={{ selected: isPicked }}
+                  onPress={() => tap(a.kittenId)}
+                  style={[st.avatar, isPicked ? st.avatarOn : null]}
                 >
-                  <Text style={[st.btnText, view.next.disabled ? { color: COLORS.disabledText } : null]}>{view.next.label}</Text>
+                  <KittenImage view={kv} size={48} round testID={`litter-avimg-${kv.kitten.kittenIndex}`} />
+                  {isPicked ? <Image testID={`litter-avatar-check-${kv.kitten.kittenIndex}`} source={ICO_CHECK} style={st.avatarCheck} resizeMode="contain" /> : null}
+                  {a.isEasterEgg ? <Image testID={`litter-avatar-crown-${kv.kitten.kittenIndex}`} source={ICO_CROWN} style={st.avatarCrown} resizeMode="contain" /> : null}
                 </Pressable>
-                <Pressable testID="btn-adopt" accessibilityRole="button" onPress={() => onAdopt(info.kittenId)} style={st.primaryBtn}>
-                  <Text style={st.btnText}>{view.adoptLabel}</Text>
-                  <Image source={ICO_HEART} style={st.gender} resizeMode="contain" />
-                </Pressable>
-              </View>
-            </>
-          ) : (
+              );
+            })}
+          </View>
+          {info === null ? (
             <Text testID="litter-empty" style={st.small}>
               這胎沒有小貓
             </Text>
-          )}
+          ) : null}
         </View>
       </View>
+
+      {/* 單擊：拉到畫面中央放大檢視（附極簡 ♡ 選這隻／取消） */}
+      {focused !== null ? (
+        <View testID="litter-focus" style={st.backdrop}>
+          <View style={st.focusCard}>
+            <Spotlight size={Math.max(stageW * 0.5, 120)} testID="litter-focus-beam" />
+            <KittenImage view={focused} size={Math.max(stageW * 0.5, 120)} testID="litter-focus-img" />
+            {info !== null && info.kittenId === focused.kitten.kittenId ? (
+              <View testID="litter-info" style={{ alignItems: 'center', marginTop: 6, maxWidth: Math.max(stageW * 0.8, 200) }}>
+                <View style={st.infoHead}>
+                  <Image source={info.card.genderLabel.includes('女') ? ICO_FEMALE : ICO_MALE} style={st.gender} resizeMode="contain" />
+                  <Text testID="litter-info-gender" style={st.small}>
+                    {info.card.genderLabel}
+                  </Text>
+                  <Text testID="litter-info-title" style={st.infoName}>
+                    {' '}
+                    {info.card.title}
+                  </Text>
+                </View>
+                <View style={st.infoHead}>
+                  {info.isEasterEgg ? (
+                    <View testID="litter-info-egg" style={[st.pill, { backgroundColor: COLORS.butter }]}>
+                      <Image source={ICO_CROWN} style={st.crown} resizeMode="contain" />
+                      <Text style={st.tagText}>招財彩蛋</Text>
+                    </View>
+                  ) : null}
+                  {info.quirkLabel !== null ? (
+                    <View testID="litter-info-quirk" style={[st.pill, { backgroundColor: COLORS.pink }]}>
+                      <Text style={st.tagText}>{info.quirkLabel}</Text>
+                    </View>
+                  ) : null}
+                </View>
+                <View testID="summary-tags" style={st.tagRow}>
+                  {info.card.summaryLabels.map((l, i) => (
+                    <View key={`${l}-${i}`} style={st.tag}>
+                      <Text style={st.tagText}>{l}</Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            ) : null}
+            <View style={{ flexDirection: 'row', marginTop: 10 }}>
+              <Pressable testID="btn-focus-pick" accessibilityRole="button" onPress={() => setPick((p) => confirmFocus(p))} style={[st.primaryBtn, { marginRight: 8 }]}>
+                <Text style={st.btnText}>♡ 選這隻</Text>
+              </Pressable>
+              <Pressable testID="btn-focus-cancel" accessibilityRole="button" onPress={() => setPick((p) => cancelFocus(p))} style={st.secondaryBtn}>
+                <Text style={st.btnText}>取消選擇</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      ) : null}
+
+      {/* 左上 ←（D11）：標題／剩餘次數／主按鈕（回育兒房或選牠當伴伴）／次按鈕（直接清存檔回「拾起你我緣分」） */}
+      {dialog !== 'none' && (dialog === 'abandon' || picked !== null) ? (
+        <Backdrop testID={dialog === 'chosen' ? 'litter-chosen-backdrop' : 'litter-abandon-backdrop'}>
+          <View style={st.modal} testID={dialog === 'chosen' ? 'litter-chosen' : 'litter-abandon'}>
+            {dialog === 'chosen' && picked !== null ? (
+              <View style={{ alignItems: 'center', marginBottom: 8 }}>
+                <KittenImage view={picked} size={96} round testID="litter-chosen-img" />
+              </View>
+            ) : null}
+            <Text style={st.modalText} testID="litter-leave-title">
+              {leave.title}
+            </Text>
+            {leave.remainingText !== null ? (
+              <Text style={st.modalText} testID="litter-leave-remaining">
+                {leave.remainingText}
+              </Text>
+            ) : null}
+            <Pressable
+              testID="litter-leave-primary"
+              accessibilityRole="button"
+              onPress={() => {
+                setDialog('none');
+                if (dialog === 'chosen' && picked !== null) onAdopt(picked.kitten.kittenId);
+              }}
+              style={st.primaryBtnFull}
+            >
+              <Text style={st.btnText}>{leave.primaryLabel}</Text>
+            </Pressable>
+            <Pressable testID="litter-leave-secondary" accessibilityRole="button" onPress={() => { setDialog('none'); onAbandon(); }} style={[st.secondaryBtnFull, { marginTop: 8 }]}>
+              <Text style={st.btnText}>{leave.secondaryLabel}</Text>
+            </Pressable>
+          </View>
+        </Backdrop>
+      ) : null}
       {modal}
       {intro}
     </View>
@@ -649,12 +737,13 @@ const st = StyleSheet.create({
   avatarOn: { borderColor: COLORS.pinkStrong, borderWidth: 4, backgroundColor: COLORS.pink },
   avatarEmpty: { width: 54, height: 54, marginHorizontal: 3 },
   avatarCrown: { position: 'absolute', top: -4, right: -4, width: 20, height: 20 },
-  drawer: { backgroundColor: DRAWER_BG, borderRadius: 24, padding: 12, height: DRAWER_HEIGHT },
+  avatarCheck: { position: 'absolute', bottom: -4, right: -4, width: 22, height: 22 },
+  focusCard: { backgroundColor: DRAWER_BG, borderRadius: 24, padding: 14, alignItems: 'center', borderWidth: 3, borderColor: COLORS.pink },
+  takeHome: { position: 'absolute', right: 12, minHeight: 44, borderRadius: 22, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: CONFIRM_BG, zIndex: 340 },
   infoHead: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
   gender: { width: 20, height: 20, marginRight: 4 },
   infoName: { fontFamily: FONT, fontSize: 17, fontWeight: '700', color: COLORS.text },
   pill: { flexDirection: 'row', alignItems: 'center', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, marginLeft: 4 },
-  tagScroll: { flex: 1, marginTop: 4 },
   tagRow: { flexDirection: 'row', flexWrap: 'wrap', paddingBottom: 4 },
   tag: { backgroundColor: COLORS.butter, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, marginRight: 4, marginBottom: 2 },
   tagText: { fontFamily: FONT, fontSize: 12, color: COLORS.text },

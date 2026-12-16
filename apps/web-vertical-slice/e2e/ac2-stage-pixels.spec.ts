@@ -8,7 +8,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import pngjs from 'pngjs';
-import { ConsoleWatch, birthAndWaitCards, evidencePath, fixtureEntry, openParents, pickPairAndConfirm, selectSeed, vs, waitStageSettled, writeEvidence } from './helpers';
+import { ConsoleWatch, birthAndWaitCards, evidencePath, fixtureEntry, litterPickCat, openParents, pickPairAndConfirm, selectSeed, vs, waitStageSettled, writeEvidence } from './helpers';
 
 /** 建議門檻（開發實測值約 0.38～0.39，留安全餘裕；待 PO 確認）。 */
 const MIN_NON_TRANSPARENT_RATIO = 0.25;
@@ -75,8 +75,8 @@ test('AC-2：17 槽 loaded、ViewModel 契約通過、舞台非透明像素比�
   // 暖暖育兒房（SCR-ADOPT-03）無 Rive 舞台（SPEC-ADOPT-01 §3.3）；舞台像素只在領養後的 Home 量測。
   // 取寫死 index 1（玳瑁）領養；警告與否以夾具為準。
   const idx = 1;
-  await page.getByTestId(`litter-avatar-${idx}`).click();
   await expect(page.getByTestId(`litter-cat-${idx}`)).toHaveAttribute('data-kitten-id', entry.litter.kittens[idx]!.kittenId);
+  await litterPickCat(page, idx);
 
   // Home（只播 idle）
   await page.getByTestId('btn-adopt').click();

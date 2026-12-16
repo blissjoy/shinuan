@@ -6,6 +6,7 @@
  */
 import {
   commitFlowResult,
+  createInitialFlowState,
   getSelectableParentPairs,
   resolveHubEntryState,
   type AdoptionSessionStore,
@@ -17,28 +18,39 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { releaseComposeCaches } from './compositing/compose-service';
 import { DiagnosticsPanel } from './components/DiagnosticsPanel';
-import { AbandonConfirm, CorruptRecordNotice, NextLitterOptions, RemainingLitters, TestModeBanner, TestToolsSection } from './components/r1-ui';
+import { AbandonConfirm, CorruptRecordNotice, NextLitterOptions, TestModeBanner, TestToolsSection } from './components/r1-ui';
 import { Button, ErrorBanner, TopBar } from './components/ui';
 import { withCatRoomMock } from './debug/cat-room-mock';
 import { withEasterEggMock } from './debug/litter-egg-mock';
 import { VS_DEBUG, notifyDebug } from './debug/vs-debug';
 import { HubScreen } from './screens/hub';
-import { BirthTransition, LitterRoomScreen, NamingModal } from './screens/litter-room';
-import { EntryScreen, HomeScreen, PlaceholderScreen } from './screens/screens';
-import { SCREEN_TITLES, flowErrorText, resetFlow, screenOf, type UiRoute } from './view-model/flow';
+import { BirthTransition, LeaveKittenImage, LitterRoomScreen, NamingModal } from './screens/litter-room';
+import { HomeScreen, PlaceholderScreen } from './screens/screens';
+import {
+  abandonPendingLitter,
+  buildLeaveDialog,
+  clearAllPersisted,
+  hasPendingLitter,
+  lastParentsActions,
+  saveAdopted,
+  saveLastParents,
+  type KeyValueStorage,
+  type LastParents,
+  type PersistedUx,
+} from './view-model/adoption-ux';
+import { SCREEN_TITLES, flowErrorText, screenOf, type UiRoute } from './view-model/flow';
 import { swapParentsActions } from './view-model/hub';
 import {
   FIXTURE_SEED_OPTIONS,
   birthIsResume,
   birthNeedsAbandonConfirm,
-  canResumePendingLitter,
   createFlowDriver,
-  remainingLittersText,
   resumeActions,
   showSiblingNotice,
   statusOf,
   type LiveSeedProvider,
 } from './view-model/r1';
+import { pairClass } from './view-model/ui-tokens';
 
 interface AppProps {
   readonly source: LiveAdoptionDataSource;
@@ -51,9 +63,13 @@ interface AppProps {
   readonly corruptReason: string | null;
   /** 啟動寫入失敗等開機錯誤文字。 */
   readonly initialError: string | null;
+  /** 注入式鍵值儲存（上次父母、已領養貓）。 */
+  readonly kv: KeyValueStorage;
+  /** 啟動時讀到的上次父母與已領養貓（已領養貓的還原在 main 完成）。 */
+  readonly persisted: PersistedUx;
 }
 
-type ConfirmKind = 'redraw' | 'next-options' | 'birth' | 'clear' | null;
+type ConfirmKind = 'redraw' | 'next-options' | 'birth' | 'clear' | 'leave-chosen' | 'leave-abandon' | null;
 
 /** VFX-03 誕生過場時長：一般 1.2 秒；prefers-reduced-motion 或測試工具開啟時縮短（保留可觀測）。 */
 function introDurationMs(testToolsAllowed: boolean): number {
@@ -64,9 +80,13 @@ function introDurationMs(testToolsAllowed: boolean): number {
 /** fieldset 以 inline style 去除預設外觀（`app.css` 不在本單授權範圍）。 */
 const BUSY_FIELDSET_STYLE = { border: 0, margin: 0, padding: 0, minWidth: 0, display: 'contents' } as const;
 
-export function App({ source, initialFlow, store, seedProvider, sampleClock, testToolsAllowed, corruptReason, initialError }: AppProps): React.JSX.Element {
-  const [route, setRoute] = useState<UiRoute>('ENTRY');
-  const [returnRoute, setReturnRoute] = useState<UiRoute>('ENTRY');
+export function App({ source, initialFlow, store, seedProvider, sampleClock, testToolsAllowed, corruptReason, initialError, kv, persisted }: AppProps): React.JSX.Element {
+  // 啟動分流（#254）：不再有「開始領養」入口頁；未領養→拾起你我緣分，已領養→貓咪首頁，待領養胎→育兒房。
+  const [route, setRoute] = useState<UiRoute>('FLOW');
+  const [returnRoute, setReturnRoute] = useState<UiRoute>('FLOW');
+  const pickedRef = useRef<string | null>(null);
+  const lastParentsRef = useRef<LastParents | null>(persisted.lastParents);
+  const startedRef = useRef(false);
   const [flow, setFlow] = useState<FlowState>(initialFlow);
   const flowRef = useRef<FlowState>(initialFlow);
   const [error, setError] = useState<string | null>(initialError);
@@ -92,7 +112,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
 
   // 備援：位於流程但停在 SELECT_PARENTS（例如清除繁育紀錄後）時，自動預載預設推薦配對。
   useEffect(() => {
-    if (route !== 'FLOW' || flow.step !== 'SELECT_PARENTS') return;
+    if (!startedRef.current || route !== 'FLOW' || flow.step !== 'SELECT_PARENTS') return;
     const next = resolveHubEntryState(source, flow, sampleClock());
     if (next !== flow) {
       flowRef.current = next;
@@ -105,6 +125,44 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
     setFlow(state);
     setError(err);
   };
+
+  /** 以上次父母為預設（僅在該配對仍可選且與目前不同時換上）。 */
+  const applyLastParents = (state: FlowState): void => {
+    const current = state.pairingPreview ?? state.parents;
+    if (lastParentsActions(current, lastParentsRef.current, pairs).length === 0) return;
+    const last = lastParentsRef.current;
+    if (last === null || state.step !== 'CONFIRM_PAIRING') return;
+    void run(swapParentsActions(last.fatherParentId, last.motherParentId));
+  };
+
+  // 啟動只跑一次：待領養胎→育兒房（測試模式用 resumeActions，不扣次數）；否則預載推薦配對並套上次父母。
+  useEffect(() => {
+    if (startedRef.current) return;
+    startedRef.current = true;
+    const cur = flowRef.current;
+    if (cur.step !== 'SELECT_PARENTS' && cur.step !== 'CONFIRM_PAIRING') return;
+    if (hasPendingLitter(cur) && cur.session?.record.testMode === true) {
+      void run(resumeActions(cur));
+      return;
+    }
+    const next = resolveHubEntryState(source, cur, sampleClock());
+    if (next !== cur) apply(next, null);
+    if (next.step === 'CONFIRM_PAIRING') applyLastParents(next);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // 存「上次父母」：只在實際生了一胎（育兒房以後）才記，預載的推薦配對不覆寫。
+  useEffect(() => {
+    if (flow.step === 'SELECT_PARENTS' || flow.step === 'CONFIRM_PAIRING' || flow.litter === null) return;
+    const last = { fatherParentId: flow.litter.fatherParentId, motherParentId: flow.litter.motherParentId };
+    lastParentsRef.current = last;
+    saveLastParents(kv, last);
+  }, [flow.step, flow.litter, kv]);
+
+  // 存已領養的貓（下次啟動直接進貓咪首頁）。
+  useEffect(() => {
+    if (flow.step === 'ADOPTED' && flow.adopted) saveAdopted(kv, { name: flow.adopted.name, kitten: flow.adopted.kitten });
+  }, [flow.step, flow.adopted, kv]);
 
   /** 依序派發動作並先存檔再生效；存檔進行中（busy）直接忽略。 */
   const run = async (actions: readonly FlowAction[], afterOk?: () => void): Promise<void> => {
@@ -128,25 +186,62 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
     void run([action]);
   };
 
-  const reset = (): void => {
+  /** 清除資料重來：清掉全部存檔（待領養胎、次數、已領養貓、上次父母），回到「拾起你我緣分」。 */
+  const reset = async (): Promise<void> => {
     if (driver.isBusy()) return;
-    apply(resetFlow(source, flowRef.current), null);
-    releaseComposeCaches();
-    setRoute('ENTRY');
-    setReturnRoute('ENTRY');
-    setConfirm(null);
-    setPicking(null);
-    setSeed('');
-    setName('');
+    setBusy(true);
+    try {
+      const cleared = clearAllPersisted(kv);
+      if (!cleared.ok) {
+        setError(cleared.message); // 存檔未清乾淨：中止重置，不回「拾起你我緣分」
+        return;
+      }
+      const fresh = createInitialFlowState(source, { record: null, clock: sampleClock(), testToolsAllowed });
+      const committed = await commitFlowResult({ ok: true, state: fresh }, store, null);
+      const landed = resolveHubEntryState(source, committed.state, sampleClock());
+      apply(landed, committed.ok ? null : flowErrorText(committed.error));
+      releaseComposeCaches();
+      lastParentsRef.current = null;
+      pickedRef.current = null;
+      setRoute('FLOW');
+      setReturnRoute('FLOW');
+      setConfirm(null);
+      setPicking(null);
+      setSeed('');
+      setName('');
+    } finally {
+      setBusy(false);
+    }
   };
 
-  /** 進入中控台：未領養胎直導 LITTER_RESULT，否則預載預設推薦配對（`resolveHubEntryState`）。 */
-  const enterHub = (): void => {
-    setRoute('FLOW');
-    const cur = flowRef.current;
-    if (cur.step !== 'SELECT_PARENTS' && cur.step !== 'CONFIRM_PAIRING') return;
-    const next = resolveHubEntryState(source, cur, sampleClock());
-    if (next !== cur) apply(next, null);
+  /**
+   * 放棄育兒房（←、沒有選定任何貓、已確認）：清掉待領養胎存檔（今日次數不動），回到「拾起你我緣分」並以上次父母為預設。
+   */
+  const abandonRoom = async (): Promise<void> => {
+    setConfirm(null);
+    if (driver.isBusy()) return;
+    setBusy(true);
+    let landed: FlowState | null = null;
+    try {
+      const prev = flowRef.current;
+      const committed = await commitFlowResult({ ok: true, state: abandonPendingLitter(prev) }, store, prev);
+      if (!committed.ok) {
+        apply(committed.state, flowErrorText(committed.error));
+        return;
+      }
+      landed = resolveHubEntryState(source, committed.state, sampleClock());
+      apply(landed, null);
+      setPicking(null);
+      pickedRef.current = null;
+    } finally {
+      setBusy(false);
+    }
+    if (landed !== null && landed.step === 'CONFIRM_PAIRING') applyLastParents(landed);
+  };
+
+  /** ←：已選定→「選牠當伴伴／尋找下一段緣分」；未選定→放棄確認。 */
+  const leaveRoom = (): void => {
+    setConfirm(pickedRef.current !== null ? 'leave-chosen' : 'leave-abandon');
   };
 
   const clearCorrupt = async (): Promise<void> => {
@@ -174,32 +269,20 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
     ENTRY: null,
     SHOP: () => setRoute(returnRoute),
     SETTINGS: () => setRoute(returnRoute),
-    SELECT_PARENTS: () => setRoute('ENTRY'),
-    CONFIRM_PAIRING: () => (picking !== null ? setPicking(null) : setRoute('ENTRY')),
-    LITTER_RESULT: () => act({ type: 'BACK' }),
+    SELECT_PARENTS: null,
+    CONFIRM_PAIRING: picking !== null ? () => setPicking(null) : null,
+    LITTER_RESULT: leaveRoom,
     VIEW_KITTEN: () => void run([{ type: 'BACK' }, { type: 'BACK' }]),
     NAMING: () => act({ type: 'BACK' }),
     ADOPTED: null,
   };
 
   const viewed = flow.litter?.kittens.find((k) => k.kitten.kittenId === flow.viewedKittenId) ?? null;
-  const remaining = remainingLittersText(statusOf(flow, sampleClock()));
   const litterStatus = statusOf(flow, sampleClock());
   const freeText = litterStatus === null ? null : litterStatus.testMode ? '今日不限胎（測試）' : `今日 ${litterStatus.remainingLitters}/${litterStatus.limit} 胎`;
-  const remainingNode =remaining === null ? null : <RemainingLitters text={remaining} />;
-  const resumeNode = canResumePendingLitter(flow) ? (
-    <Button
-      kind="primary"
-      testId="btn-resume-litter"
-      onClick={() => {
-        setRoute('FLOW');
-        void run(resumeActions(flowRef.current));
-      }}
-    >
-      繼續上次那一胎
-    </Button>
-  ) : null;
   const testMode = flow.session?.record.testMode === true;
+  const leaveDialog = confirm === 'leave-chosen' || confirm === 'leave-abandon' ? buildLeaveDialog(confirm === 'leave-chosen', litterStatus) : null;
+  const leavePickedKitten = roomKittens.find((k) => k.kitten.kittenId === pickedRef.current) ?? null;
 
   const confirmBirth = (): void => {
     setConfirm(null);
@@ -220,19 +303,8 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   let body: React.JSX.Element;
   switch (screen) {
     case 'ENTRY':
-      body = (
-        <EntryScreen
-          onStart={enterHub}
-          onShop={() => openPlaceholder('SHOP')}
-          onSettings={() => openPlaceholder('SETTINGS')}
-          extra={
-            <>
-              {remainingNode}
-              {resumeNode}
-            </>
-          }
-        />
-      );
+      // 已移除「開始領養」頁；保留列舉分支僅為型別完整，實際不會進入（route 起點為 FLOW）。
+      body = <ErrorBanner message="入口頁已移除" testId="entry-removed" />;
       break;
     case 'SHOP':
       body = <PlaceholderScreen name="商店" testId="screen-shop" />;
@@ -295,9 +367,11 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
             kittens={roomKittens}
             status={litterStatus}
             preferredKittenId={flow.viewedKittenId}
-            onBack={() => (screen === 'VIEW_KITTEN' ? void run([{ type: 'BACK' }, { type: 'BACK' }]) : act({ type: 'BACK' }))}
+            onBack={leaveRoom}
             onAdopt={(id) => void run([{ type: 'VIEW_KITTEN', kittenId: id }, { type: 'CHOOSE_KITTEN' }])}
-            onFindNext={() => setConfirm('redraw')}
+            onPickedChange={(id) => {
+              pickedRef.current = id;
+            }}
             modal={
               screen === 'NAMING' && viewed ? (
                 <NamingModal
@@ -327,12 +401,44 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
 
   return (
     <div className="app-column" data-testid="app" data-screen={screen} data-busy={locked ? '1' : '0'}>
-      <TopBar title={screen === 'CONFIRM_PAIRING' ? '拾起你我緣分' : SCREEN_TITLES[screen]} onBack={backAllowed[screen] ?? null} dataSource={flow.dataSource} onReset={reset} disabled={locked} />
+      <TopBar title={screen === 'CONFIRM_PAIRING' ? '拾起你我緣分' : SCREEN_TITLES[screen]} onBack={backAllowed[screen] ?? null} dataSource={flow.dataSource} {...(testToolsAllowed ? { onReset: () => void reset() } : {})} disabled={locked} />
       {testToolsAllowed && testMode ? <TestModeBanner /> : null}
       {corrupt !== null ? <CorruptRecordNotice reason={corrupt} disabled={busy} onClear={() => void clearCorrupt()} /> : null}
       {error && screen !== 'NAMING' ? <ErrorBanner message={error} testId="flow-error" /> : null}
       <main className="app-main">
         <fieldset disabled={locked} style={BUSY_FIELDSET_STYLE}>
+          {confirm === 'leave-chosen' || confirm === 'leave-abandon' ? (
+            <div className="litter-dialog-backdrop">
+              <div
+                role="alertdialog"
+                aria-modal="true"
+                className={`card ${pairClass('sheet.text')}`}
+                data-testid={confirm === 'leave-chosen' ? 'leave-chosen-dialog' : 'leave-abandon-dialog'}
+              >
+                {leaveDialog !== null ? (
+                  <>
+                    <h3 data-testid="leave-title">{leaveDialog.title}</h3>
+                    {confirm === 'leave-chosen' && leavePickedKitten !== null ? <LeaveKittenImage view={leavePickedKitten} /> : null}
+                    {leaveDialog.remainingText !== null ? <p data-testid="leave-remaining">{leaveDialog.remainingText}</p> : null}
+                    <Button
+                      kind="primary"
+                      testId={confirm === 'leave-chosen' ? 'btn-leave-choose' : 'btn-leave-stay'}
+                      onClick={() => {
+                        const id = pickedRef.current;
+                        setConfirm(null);
+                        if (confirm === 'leave-chosen' && id !== null) void run([{ type: 'VIEW_KITTEN', kittenId: id }, { type: 'CHOOSE_KITTEN' }]);
+                      }}
+                    >
+                      {leaveDialog.primaryLabel}
+                    </Button>
+                    <Button kind="secondary" testId="btn-leave-next" onClick={() => void abandonRoom()}>
+                      {leaveDialog.nextLabel}
+                    </Button>
+                  </>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
           {confirm === 'redraw' ? (
             <div className="litter-dialog-backdrop">
               <AbandonConfirm onConfirm={() => setConfirm('next-options')} onCancel={() => setConfirm(null)} />

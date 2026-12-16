@@ -59,19 +59,112 @@ export interface SnapshotLayout {
   readonly layers: readonly SnapshotLayer[];
 }
 
+/** 頭型變體（對應 `PetAppearance.head`；SHINUAN-UX-ADOPT-REVAMP D3）。 */
+export type HeadVariant = 'flat_face' | 'chubby_round' | 'standard_round' | 'square_muzzle';
+
+/** 預設頭型：維持原有（加菲臉）座標，保持向後相容。 */
+export const DEFAULT_HEAD_VARIANT: HeadVariant = 'flat_face';
+
+export interface HeadFaceLayout {
+  /** 眼（虹膜）cy。 */
+  readonly eyeCy: number;
+  /** 眼眶 cy。 */
+  readonly socketCy: number;
+  /** 鼻 cy（嘴／鬍鬚疊圖以此為基準）。 */
+  readonly noseCy: number;
+  readonly noseScale: number;
+}
+
+/** 依頭型分流之五官座標（1024×1024 Artboard 座標；僅供本 App 靜態圖顯示）。 */
+export const HEAD_FACE_LAYOUTS: Readonly<Record<HeadVariant, HeadFaceLayout>> = Object.freeze({
+  flat_face: { eyeCy: 394, socketCy: 397.5, noseCy: 435, noseScale: 0.137 },
+  chubby_round: { eyeCy: 384, socketCy: 387.5, noseCy: 462, noseScale: 0.137 },
+  standard_round: { eyeCy: 380, socketCy: 383.5, noseCy: 472, noseScale: 0.137 },
+  square_muzzle: { eyeCy: 374, socketCy: 377.5, noseCy: 486, noseScale: 0.148 },
+});
+
+export function isHeadVariant(v: unknown): v is HeadVariant {
+  return typeof v === 'string' && Object.prototype.hasOwnProperty.call(HEAD_FACE_LAYOUTS, v);
+}
+
+/** 自 `appearance`（或任何含 `head` 之物件）取得頭型；缺值或未知值回預設 `flat_face`。 */
+export function resolveHeadVariant(appearance: { readonly head?: unknown } | null | undefined): HeadVariant {
+  const h = appearance?.head;
+  return isHeadVariant(h) ? h : DEFAULT_HEAD_VARIANT;
+}
+
+function placeForHead(p: PlacedSlot, face: HeadFaceLayout): PlacedSlot {
+  switch (p.slot) {
+    case 'slot_eye_iris_L':
+    case 'slot_eye_iris_R':
+      return { ...p, cy: face.eyeCy };
+    case 'slot_eye_socket_L':
+    case 'slot_eye_socket_R':
+      return { ...p, cy: face.socketCy };
+    case 'slot_nose':
+      return { ...p, cy: face.noseCy, scale: face.noseScale };
+    default:
+      return p;
+  }
+}
+
+/** 靜態圖另行疊加之線稿（不屬 17／20 槽合成器契約）。 */
+export type FaceOverlayName = 'mouth' | 'whiskers';
+
+/** 疊加線稿之母片檔名（`assets/cats/exotic_flat_face/`）。 */
+export const FACE_OVERLAY_FILES: Readonly<Record<FaceOverlayName, string>> = Object.freeze({
+  mouth: 'mouth_expr__smile__linework.png',
+  whiskers: 'whiskers__standard__linework.png',
+});
+
+export interface FaceOverlayLayer {
+  readonly overlay: FaceOverlayName;
+  readonly scale: number;
+  readonly dx: number;
+  readonly dy: number;
+}
+
+/**
+ * 嘴／鬍鬚疊加版面（D9：採 scene.rml 比例；隨頭型 `nose.cy` 位移）。
+ * 嘴 cx=512, cy=nose.cy+43, scale=0.24；鬍鬚 cx=512, cy=nose.cy, scale=0.55。繪製順序：嘴在下、鬍鬚在上。
+ */
+export function buildFaceOverlayLayers(
+  outputSize: number,
+  overlayResolution: number,
+  headVariant: HeadVariant = DEFAULT_HEAD_VARIANT,
+): readonly FaceOverlayLayer[] {
+  if (!Number.isInteger(outputSize) || outputSize <= 0) throw new RangeError('outputSize 必須為正整數');
+  if (!(overlayResolution > 0)) throw new RangeError('overlayResolution 必須為正數');
+  const noseCy = HEAD_FACE_LAYOUTS[isHeadVariant(headVariant) ? headVariant : DEFAULT_HEAD_VARIANT].noseCy;
+  const k = outputSize / ARTBOARD_SIZE;
+  const resRatio = ARTBOARD_SIZE / overlayResolution;
+  const place = (overlay: FaceOverlayName, cy: number, scale: number): FaceOverlayLayer => {
+    const half = (ARTBOARD_SIZE * scale) / 2;
+    return { overlay, scale: k * scale * resRatio, dx: k * (512 - half), dy: k * (cy - half) };
+  };
+  return [place('mouth', noseCy + 43, 0.24), place('whiskers', noseCy, 0.55)];
+}
+
 /**
  * 產生 `composeStaticWidgetSnapshot` 版面：輸出 `outputSize`×`outputSize`，涵蓋整個 Artboard。
  * `slotResolution` 為槽位圖片實際邊長（本 App 一律 1024）。
+ * `headVariant` 預設 `flat_face`（與舊版座標逐值相同）。
  */
-export function buildCardSnapshotLayout(outputSize: number, slotResolution: number): SnapshotLayout {
+export function buildCardSnapshotLayout(
+  outputSize: number,
+  slotResolution: number,
+  headVariant: HeadVariant = DEFAULT_HEAD_VARIANT,
+): SnapshotLayout {
   if (!Number.isInteger(outputSize) || outputSize <= 0) throw new RangeError('outputSize 必須為正整數');
   if (!(slotResolution > 0)) throw new RangeError('slotResolution 必須為正數');
+  const face = HEAD_FACE_LAYOUTS[isHeadVariant(headVariant) ? headVariant : DEFAULT_HEAD_VARIANT];
   const k = outputSize / ARTBOARD_SIZE;
   const resRatio = ARTBOARD_SIZE / slotResolution;
   return {
     width: outputSize,
     height: outputSize,
-    layers: REST_POSE_SLOTS.map((p) => {
+    layers: REST_POSE_SLOTS.map((base) => {
+      const p = placeForHead(base, face);
       // 槽位圖在 Artboard 中之寬度恆為 ARTBOARD_SIZE × scale（Rive 以 1024 圖排版）；
       // 取樣縮放須再乘 ARTBOARD_SIZE / slotResolution（D10；slotResolution=1024 時為 1）。
       const half = (ARTBOARD_SIZE * p.scale) / 2;

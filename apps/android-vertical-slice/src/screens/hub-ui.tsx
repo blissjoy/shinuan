@@ -10,7 +10,8 @@ import type { ParentPairView, ParentView, PairingPreviewView, R1LitterStatus } f
 import { cancelComposeGroup, getAppearanceCardUri, isComposeCancelled, newComposeGroupId } from '../compose/compose-service';
 import { birthDisabled, canConfirmParent, freeQuotaBadgeText } from '../hub/hub-logic';
 import { CatRoomScreen } from './cat-room-ui';
-import { buildPreviewSlots, buildProbabilityBar, parentSummaryTagLabels } from '../view-model/hub';
+import { Breathing } from './motion';
+import { buildPreviewSlots, buildProbabilityBar } from '../view-model/hub';
 import { breedLabel, parentName } from '../view-model/parents';
 import { parentRoleLabel } from '../view-model/labels';
 import { COLORS } from './ui';
@@ -130,13 +131,25 @@ function ParentCard(props: { role: 'father' | 'mother'; parentId: string; view: 
         <Text style={s.roleText}>{male ? '爸爸' : '媽媽'}</Text>
       </View>
       <Image source={ICO_CHECK} style={s.check} />
+      <Pressable
+        testID={`hub-change-${props.role}`}
+        accessibilityRole="button"
+        accessibilityLabel={male ? '更換爸爸' : '更換媽媽'}
+        onPress={props.onPress}
+        hitSlop={8}
+        style={s.swapBtn}
+      >
+        <Text style={s.swapText}>↻</Text>
+      </Pressable>
       {view ? (
-        <AppearanceImage
-          appearance={view.displayAppearance}
-          size={96}
-          testID={`hub-parent-image-${props.role}`}
-          fallback={<Swatch hex={view.displayAppearance.colorParams.primaryHex} size={72} testID={`hub-parent-swatch-${props.role}`} />}
-        />
+        <Breathing index={male ? 0 : 1}>
+          <AppearanceImage
+            appearance={view.displayAppearance}
+            size={96}
+            testID={`hub-parent-image-${props.role}`}
+            fallback={<Swatch hex={view.displayAppearance.colorParams.primaryHex} size={72} testID={`hub-parent-swatch-${props.role}`} />}
+          />
+        </Breathing>
       ) : null}
       <Text style={s.parentName} numberOfLines={1}>
         {name}
@@ -147,18 +160,6 @@ function ParentCard(props: { role: 'father' | 'mother'; parentId: string; view: 
           {view ? breedLabel(view.parent.breedId) : parentRoleLabel(male ? 'male' : 'female')}
         </Text>
       </View>
-      {view ? (
-        <View style={s.tagRow}>
-          {parentSummaryTagLabels(view).map((label) => (
-            <View key={label} style={s.tag}>
-              <Text style={s.tagText}>{label}</Text>
-            </View>
-          ))}
-        </View>
-      ) : null}
-      <Text testID={`hub-change-${props.role}`} style={s.changeHint}>
-        點此更換 ▾
-      </Text>
     </Pressable>
   );
 }
@@ -284,7 +285,8 @@ const s = StyleSheet.create({
   roleCapsule: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', borderRadius: 999, paddingHorizontal: 10, height: 26, marginBottom: 4 },
   roleIcon: { width: 16, height: 16, marginRight: 3 },
   roleText: { fontFamily: HUB_FONT, fontSize: 14, fontWeight: '700', color: ROLE_TEXT },
-  changeHint: { fontFamily: HUB_FONT, fontSize: 12, color: ROLE_TEXT, marginTop: 6 },
+  swapBtn: { position: 'absolute', bottom: 6, right: 6, width: 26, height: 26, borderRadius: 13, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: COLORS.pink, alignItems: 'center', justifyContent: 'center', zIndex: 3 },
+  swapText: { fontFamily: HUB_FONT, fontSize: 15, color: ROLE_TEXT },
   row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
   pairRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   parentCard: { flex: 1, backgroundColor: COLORS.card, borderRadius: 24, padding: 10, alignItems: 'center' },

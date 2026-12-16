@@ -19,7 +19,7 @@ class DecodingMasterSource(files: Collection<String>, private val decoder: (laye
   override val layerNames: List<String> = files
     .filter { it.lowercase().endsWith(".png") }
     .map { it.substring(0, it.length - 4) }
-    .filter { C.isCompositorLayerName(it) }
+    .filter { C.isCompositorLayerName(it) || it in C.FACE_OVERLAY_LAYER_NAMES }
     .sorted()
 
   override fun loadRgba(layerName: String): RgbaImage = decoder(layerName)
@@ -123,6 +123,13 @@ class CatAssetPool(val resolution: Int, private val source: MasterSource) {
       plans[key] = plan
       return plan
     }
+  }
+
+  /** 五官疊加線稿（嘴／鬍鬚；直接輸出，不染色）；依母片名稱快取且唯讀。 */
+  fun overlayLinework(layerName: String, token: CancelToken): RgbaImage {
+    images[layerName]?.let { return it }
+    val img = loadLayer(layerName, token)
+    return images.putIfAbsent(layerName, img) ?: img
   }
 
   /** 眼框線稿（直接輸出，不染色）；快取且唯讀。 */

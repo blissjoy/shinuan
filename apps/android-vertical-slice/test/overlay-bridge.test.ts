@@ -65,6 +65,7 @@ function setup(opts: { canDraw?: boolean; notif?: boolean | 'throw'; status?: { 
   const ctrl = createOverlayController(deps);
   return {
     ctrl,
+    native,
     calls,
     setCanDraw: (v: boolean) => void (canDraw = v),
     setStatus: (s: { running: boolean; kittenId: string | null }) => void (status = s),
@@ -171,6 +172,23 @@ describe('overlay-bridge 狀態機（#248）', () => {
     expect(t.ctrl.getState().phase).toBe('idle');
     expect(await t.ctrl.stopIfRunning()).toBe(true);
     expect(t.calls).toContain('stop');
+  });
+
+  it('stopIfRunning：原生 getOverlayStatus 查詢失敗時拋錯，不誤回 false', async () => {
+    const t = setup();
+    t.native.getOverlayStatus = async () => {
+      throw new Error('binder dead');
+    };
+    await expect(t.ctrl.stopIfRunning()).rejects.toThrow('無法確認放養狀態');
+  });
+
+  it('stopIfRunning：原生 stopOverlay 失敗時拋錯，不誤回 true', async () => {
+    const t = setup();
+    await t.ctrl.start(KITTEN);
+    t.native.stopOverlay = async () => {
+      throw new Error('stop failed');
+    };
+    await expect(t.ctrl.stopIfRunning()).rejects.toThrow('叫回失敗');
   });
 
   it('格線預設為 4x6；startOverlay 的 config 傳入 presetId', async () => {

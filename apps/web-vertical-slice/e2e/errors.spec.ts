@@ -4,7 +4,7 @@
  * 除「預期之 404」與放行之 Rive 棄用警告外，其他 warning／error 一律判失敗。
  */
 import { expect, test } from '@playwright/test';
-import { ConsoleWatch, birthAndWaitCards, openParents, pickPairAndConfirm, vs, waitStageSettled, writeEvidence } from './helpers';
+import { ConsoleWatch, birthAndWaitCards, litterPickCat, openParents, pickPairAndConfirm, vs, waitStageSettled, writeEvidence } from './helpers';
 
 const HTTP_404_CONSOLE = 'Failed to load resource: the server responded with a status of 404 (Not Found)';
 
@@ -37,7 +37,7 @@ for (const c of CASES) {
     const state = c.cardsFail ? 'error' : 'ready';
     await expect(page.locator(`[data-testid^="litter-avatar-"][data-kitten-id] [data-image-state="${state}"]`)).toHaveCount(total);
     // 育兒房無舞台：領養後在 Home 才建立 Rive 舞台，故障於該處顯示
-    await page.getByTestId('litter-avatar-0').click();
+    await litterPickCat(page, 0);
     await page.getByTestId('btn-adopt').click();
     await page.getByTestId('name-input').fill('故障測試');
     await page.getByTestId('btn-confirm-name').click();
@@ -59,7 +59,7 @@ for (const c of CASES) {
     await expect(page.locator('[data-diag="Rive 舞台"]')).toContainText(`error：${c.stagePhase}`);
     // 重置後回到起點、無殘留
     await page.getByTestId('btn-reset').click();
-    await expect(page.getByTestId('screen-entry')).toBeVisible();
+    await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
     expect((await vs(page, (api) => api.getStageStats())).live).toBe(0);
 
     const unexpected = watch.records.filter(

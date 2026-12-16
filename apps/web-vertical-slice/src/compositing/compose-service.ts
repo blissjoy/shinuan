@@ -8,6 +8,7 @@
 import type { KittenView } from '@shinuan/adoption-flow';
 import type { CompositorWarning } from '@shinuan/cat-compositor';
 import { compareWarnings, type WarningComparison } from '../view-model/kitten-card';
+import { resolveHeadVariant } from '../view-model/snapshot-layout';
 import { PART_FILE_URLS } from './asset-urls';
 import { decodePng, encodePng, fetchBytes, rgbaToObjectUrl } from './browser-codec';
 import { activeFault } from './faults';
@@ -19,8 +20,10 @@ import {
   createKittenCompositor,
   encodeSlots,
   loadAssetPool,
+  loadFaceOverlays,
   type AssetPoolTimings,
   type EncodedSlot,
+  type FaceOverlays,
   type LoadedPool,
 } from './kitten-compositor';
 
@@ -69,6 +72,19 @@ export function getPool(): Promise<LoadedPool> {
   return poolPromise;
 }
 
+let overlayPromise: Promise<FaceOverlays> | null = null;
+
+/** 取得（必要時載入）嘴／鬍鬚疊加線稿單例；失敗後清除記憶，下次呼叫會重試。 */
+function getFaceOverlays(): Promise<FaceOverlays> {
+  if (overlayPromise === null) {
+    overlayPromise = loadFaceOverlays({ files: PART_FILE_URLS, fetchBytes, decodePng }).catch((e: unknown) => {
+      overlayPromise = null;
+      throw e;
+    });
+  }
+  return overlayPromise;
+}
+
 async function composeFor(view: KittenView, purpose: 'card' | 'stage') {
   const { pool } = await getPool();
   if (activeFault() === 'compose') throw new CompositingError('compose', '合成失敗：診斷用故障注入（vsFault=compose）');
@@ -89,7 +105,8 @@ export function getCardImageUrl(view: KittenView): Promise<string> {
     p = (async () => {
       const { composed, comparison } = await composeFor(view, 'card');
       const s0 = now();
-      const snap = composeCardSnapshot(composed, CARD_SNAPSHOT_SIZE);
+      const overlays = await getFaceOverlays();
+      const snap = composeCardSnapshot(composed, CARD_SNAPSHOT_SIZE, resolveHeadVariant(view.kitten.genetics.appearance), overlays);
       const url = await rgbaToObjectUrl(snap);
       COMPOSE_LOG.push({ kittenId: id, purpose: 'card', composeMs: composed.composeMs, snapshotOrEncodeMs: now() - s0, runtimeWarnings: composed.warnings, comparison });
       resolvedCardUrls.add(url);
@@ -116,7 +133,8 @@ export function getAppearanceImageUrl(appearance: Appearance): Promise<string> {
       if (activeFault() === 'compose') throw new CompositingError('compose', '合成失敗：診斷用故障注入（vsFault=compose）');
       const compositor = createKittenCompositor(pool);
       const composed = composeKitten(compositor, appearance, now);
-      const snap = composeCardSnapshot(composed, CARD_SNAPSHOT_SIZE);
+      const overlays = await getFaceOverlays();
+      const snap = composeCardSnapshot(composed, CARD_SNAPSHOT_SIZE, resolveHeadVariant(appearance), overlays);
       const url = await rgbaToObjectUrl(snap);
       resolvedCardUrls.add(url);
       return url;

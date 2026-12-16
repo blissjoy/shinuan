@@ -46,12 +46,30 @@ class NativeCompositorEngine(
   ): CardResult {
     val c = core(CARD_RESOLUTION)
     val prepared = c.prepare(appearance)
-    val layout = CardLayout.build(outputSize, CARD_RESOLUTION)
+    // 頭型五官分流（與 snapshot-layout.ts 一致）；未知頭型回退 flat_face。
+    val headVariant = CardLayout.resolveHeadVariant(appearance.head)
+    val layout = CardLayout.build(outputSize, CARD_RESOLUTION, headVariant)
     val acc = SnapshotAccumulator(layout.width, layout.height)
     for (layer in layout.layers) {
       token.throwIfCancelled()
       val img = c.composeSlot(prepared, layer.slot, token)
       acc.blend(img, layer.scale, layer.dx, layer.dy)
+    }
+    // 最上層疊加嘴（下）與鬍鬚（上）；兩者皆缺（舊母片集）則略過，部分缺漏視為資產錯誤。
+    val pool = c.pool
+    val overlayNames = CompositorConstants.FACE_OVERLAY_LAYER_NAMES.toList()
+    val overlayPresent = overlayNames.map { name ->
+      val parts = name.split("__")
+      pool.has(parts[0], parts[1], parts[2])
+    }
+    if (overlayPresent.any { it }) {
+      if (!overlayPresent.all { it }) {
+        throw CompositorException(CompositorErrorCodes.ASSET_MISSING, "五官疊加母片不齊（需 mouth_expr smile 與 whiskers standard 線稿）")
+      }
+      for (layer in CardLayout.buildFaceOverlayLayers(outputSize, CARD_RESOLUTION, headVariant)) {
+        token.throwIfCancelled()
+        acc.blend(pool.overlayLinework(layer.slot, token), layer.scale, layer.dx, layer.dy)
+      }
     }
     token.throwIfCancelled()
     return CardResult(cacheKey, acc.toRgba(), prepared.warnings)

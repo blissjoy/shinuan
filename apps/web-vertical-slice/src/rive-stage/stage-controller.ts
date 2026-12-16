@@ -17,6 +17,8 @@ import {
 } from '@shinuan/cat-rive-web';
 import type { StageSlotName } from '@shinuan/cat-compositor';
 
+export type StageVmPatch = Parameters<CatRiveWebHandle['writeProperties']>[0];
+
 /** 診斷面板固定顯示之控制方式（Q3 規則③）。 */
 export const RIVE_CONTROL_MODE_LABEL = 'ViewModel Data Binding（ADR-004 第 2a 單）';
 
@@ -73,6 +75,7 @@ export interface CatStage {
   readonly loadedSlotCount: number;
   readonly contractOk: boolean;
   readInputs(): Record<string, number | boolean | null>;
+  applyAction(patch: StageVmPatch): void;
   idleCheck(): StageIdleCheck;
   resizeToCanvas(): void;
   dispose(): void;
@@ -160,6 +163,9 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
     loadedSlotCount: summary.loaded,
     contractOk,
     readInputs,
+    applyAction: (patch: StageVmPatch) => {
+      if (!disposed) handle.writeProperties(patch);
+    },
     idleCheck: () => {
       const v = readInputs()['coreAnimIndex'];
       const n = typeof v === 'number' ? v : null;
