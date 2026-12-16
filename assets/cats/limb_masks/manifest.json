@@ -1,0 +1,332 @@
+{
+  "schemaVersion": 2,
+  "task": "SHINUAN-ART-POSE-01",
+  "batch": "batch-10",
+  "pipelineVersion": "shinuan-art-intake/v1",
+  "canvas": {
+    "width": 1024,
+    "height": 1024,
+    "format": "PNG RGBA 8-bit (colorType 6), sRGB, non-premultiplied"
+  },
+  "parts": [
+    "arm_L",
+    "arm_R",
+    "leg_L",
+    "leg_R"
+  ],
+  "variants": [
+    "short_legs",
+    "standard"
+  ],
+  "layers": [
+    "mask_calico_patch_a",
+    "mask_calico_patch_b"
+  ],
+  "filesCount": 16,
+  "files": [
+    {
+      "file": "arm_L__short_legs__mask_calico_patch_a.png",
+      "partId": "arm_L",
+      "variantId": "short_legs",
+      "layer": "mask_calico_patch_a",
+      "referenceFurBase": "assets/cats/shared_variants/arm_L__short_legs__fur_base.png",
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "bytes": 27462,
+      "sha256": "395873d541436df457b5739dbf1010ca3bde838ef0a4799f93b42011791fcfca",
+      "contentBBox": {
+        "x": 106,
+        "y": 264,
+        "width": 227,
+        "height": 314
+      }
+    },
+    {
+      "file": "arm_L__short_legs__mask_calico_patch_b.png",
+      "partId": "arm_L",
+      "variantId": "short_legs",
+      "layer": "mask_calico_patch_b",
+      "referenceFurBase": "assets/cats/shared_variants/arm_L__short_legs__fur_base.png",
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "bytes": 18490,
+      "sha256": "8ce26740e3d52b8e872a7b8928979db0afa5c4a6c287091d222f440b23e376e7",
+      "contentBBox": {
+        "x": 239,
+        "y": 394,
+        "width": 137,
+        "height": 219
+      }
+    },
+    {
+      "file": "arm_L__standard__mask_calico_patch_a.png",
+      "partId": "arm_L",
+      "variantId": "standard",
+      "layer": "mask_calico_patch_a",
+      "referenceFurBase": "assets/cats/exotic_flat_face/arm_L__standard__fur_base.png",
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "bytes": 42519,
+      "sha256": "88f7059eb7199b6cef45b017d2a26333e1246d7720c19edee740127ab0ca8e5f",
+      "contentBBox": {
+        "x": 78,
+        "y": 105,
+        "width": 252,
+        "height": 456
+      }
+    },
+    {
+      "file": "arm_L__standard__mask_calico_patch_b.png",
+      "partId": "arm_L",
+      "variantId": "standard",
+      "layer": "mask_calico_patch_b",
+      "referenceFurBase": "assets/cats/exotic_flat_face/arm_L__standard__fur_base.png",
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "bytes": 26399,
+      "sha256": "d44394da72a564a8816e5868f6b580775e23c3336f4bd4cb6da14082d7ab9d54",
+      "contentBBox": {
+        "x": 262,
+        "y": 362,
+        "width": 123,
+        "height": 352
+      }
+    },
+    {
+      "file": "arm_R__short_legs__mask_calico_patch_a.png",
+      "partId": "arm_R",
+      "variantId": "short_legs",
+      "layer": "mask_calico_patch_a",
+      "referenceFurBase": "assets/cats/shared_variants/arm_R__short_legs__fur_base.png",
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "bytes": 31864,
+      "sha256": "70ad3f630bd99e05e49397648770cb22f229e4217f9d91bbe28e1d4348e88936",
+      "contentBBox": {
+        "x": 739,
+        "y": 294,
+        "width": 179,
+        "height": 335
+      }
+    },
+    {
+      "file": "arm_R__short_legs__mask_calico_patch_b.png",
+      "partId": "arm_R",
+      "variantId": "short_legs",
+      "layer": "mask_calico_patch_b",
+      "referenceFurBase": "assets/cats/shared_variants/arm_R__short_legs__fur_base.png",
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "bytes": 22253,
+      "sha256": "2b716292777bf6d82358a66e744e9c5140ef94c3a2fb01f876ea1893565011de",
+      "contentBBox": {
+        "x": 647,
+        "y": 264,
+        "width": 224,
+        "height": 188
+      }
+    },
+    {
+      "file": "arm_R__standard__mask_calico_patch_a.png",
+      "partId": "arm_R",
+      "variantId": "standard",
+      "layer": "mask_calico_patch_a",
+      "referenceFurBase": "assets/cats/exotic_flat_face/arm_R__standard__fur_base.png",
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "bytes": 28036,
+      "sha256": "40dc3f1ec4c67ed192350d77d886aa38fa25fb08f187bd8e10a1ac6536973847",
+      "contentBBox": {
+        "x": 763,
+        "y": 363,
+        "width": 177,
+        "height": 307
+      }
+    },
+    {
+      "file": "arm_R__standard__mask_calico_patch_b.png",
+      "partId": "arm_R",
+      "variantId": "standard",
+      "layer": "mask_calico_patch_b",
+      "referenceFurBase": "assets/cats/exotic_flat_face/arm_R__standard__fur_base.png",
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "bytes": 27562,
+      "sha256": "c75ed893d73d96dfcf628219b9e6c74b0369b460fd33ad4be49e00eb545de32e",
+      "contentBBox": {
+        "x": 641,
+        "y": 107,
+        "width": 229,
+        "height": 276
+      }
+    },
+    {
+      "file": "leg_L__short_legs__mask_calico_patch_a.png",
+      "partId": "leg_L",
+      "variantId": "short_legs",
+      "layer": "mask_calico_patch_a",
+      "referenceFurBase": "assets/cats/shared_variants/leg_L__short_legs__fur_base.png",
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "bytes": 28234,
+      "sha256": "ab66ab76862ab2bde26e6f57c97ca8f30e22879567d36d4f0ca520d60857008f",
+      "contentBBox": {
+        "x": 96,
+        "y": 211,
+        "width": 246,
+        "height": 326
+      }
+    },
+    {
+      "file": "leg_L__short_legs__mask_calico_patch_b.png",
+      "partId": "leg_L",
+      "variantId": "short_legs",
+      "layer": "mask_calico_patch_b",
+      "referenceFurBase": "assets/cats/shared_variants/leg_L__short_legs__fur_base.png",
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "bytes": 16703,
+      "sha256": "132bc70cd7ff8172facca7133f34a5746f90b3314a043121c36ae9e13efe2bb7",
+      "contentBBox": {
+        "x": 114,
+        "y": 501,
+        "width": 135,
+        "height": 196
+      }
+    },
+    {
+      "file": "leg_L__standard__mask_calico_patch_a.png",
+      "partId": "leg_L",
+      "variantId": "standard",
+      "layer": "mask_calico_patch_a",
+      "referenceFurBase": "assets/cats/exotic_flat_face/leg_L__standard__fur_base.png",
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "bytes": 38960,
+      "sha256": "3a2063d1baa313ade0633a221754728b68dc4f338691c33b42f251c3db2ae8c7",
+      "contentBBox": {
+        "x": 67,
+        "y": 190,
+        "width": 348,
+        "height": 440
+      }
+    },
+    {
+      "file": "leg_L__standard__mask_calico_patch_b.png",
+      "partId": "leg_L",
+      "variantId": "standard",
+      "layer": "mask_calico_patch_b",
+      "referenceFurBase": "assets/cats/exotic_flat_face/leg_L__standard__fur_base.png",
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "bytes": 27186,
+      "sha256": "26d2c112af98f18582ee1cfeea78e48481cdba075e0678025e3f5608a7b84072",
+      "contentBBox": {
+        "x": 37,
+        "y": 482,
+        "width": 191,
+        "height": 269
+      }
+    },
+    {
+      "file": "leg_R__short_legs__mask_calico_patch_a.png",
+      "partId": "leg_R",
+      "variantId": "short_legs",
+      "layer": "mask_calico_patch_a",
+      "referenceFurBase": "assets/cats/shared_variants/leg_R__short_legs__fur_base.png",
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "bytes": 29197,
+      "sha256": "7b9aa63cf96a4b6a14faa3eb7dc34f2e5b37c86481355cb7e9df7f2df51f9080",
+      "contentBBox": {
+        "x": 733,
+        "y": 381,
+        "width": 191,
+        "height": 319
+      }
+    },
+    {
+      "file": "leg_R__short_legs__mask_calico_patch_b.png",
+      "partId": "leg_R",
+      "variantId": "short_legs",
+      "layer": "mask_calico_patch_b",
+      "referenceFurBase": "assets/cats/shared_variants/leg_R__short_legs__fur_base.png",
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "bytes": 29767,
+      "sha256": "15a709d5b5f1e40ae69ff7adbd608ef3491410499cc79e2903bbc3a50920a381",
+      "contentBBox": {
+        "x": 626,
+        "y": 212,
+        "width": 290,
+        "height": 232
+      }
+    },
+    {
+      "file": "leg_R__standard__mask_calico_patch_a.png",
+      "partId": "leg_R",
+      "variantId": "standard",
+      "layer": "mask_calico_patch_a",
+      "referenceFurBase": "assets/cats/exotic_flat_face/leg_R__standard__fur_base.png",
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "bytes": 48973,
+      "sha256": "7ae45199138783ea760c8116f9f021e6f168802a9a711b2327fc8df20fe4eb17",
+      "contentBBox": {
+        "x": 660,
+        "y": 368,
+        "width": 328,
+        "height": 390
+      }
+    },
+    {
+      "file": "leg_R__standard__mask_calico_patch_b.png",
+      "partId": "leg_R",
+      "variantId": "standard",
+      "layer": "mask_calico_patch_b",
+      "referenceFurBase": "assets/cats/exotic_flat_face/leg_R__standard__fur_base.png",
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "bytes": 39737,
+      "sha256": "ac1a78e87dbb3fa9f7be07e138e40e7f0b34eaac7e0b765dc62018a0b66ccf38",
+      "contentBBox": {
+        "x": 610,
+        "y": 192,
+        "width": 319,
+        "height": 320
+      }
+    }
+  ]
+}
