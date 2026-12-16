@@ -1717,12 +1717,15 @@ select {
 
 .home-room {
   position: relative;
-  min-height: 100dvh;
+  width: 100%;
+  min-height: var(--layout-viewport-height);
+  border-radius: var(--radius-card);
   overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   padding: calc(var(--space-unit) * 3) calc(var(--space-unit) * 2);
+  box-sizing: border-box;
 }
 
 .home-bg {
