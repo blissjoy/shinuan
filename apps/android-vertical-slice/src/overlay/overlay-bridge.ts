@@ -230,16 +230,22 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
 
     async stopIfRunning() {
       if (state.phase === 'idle') {
-        // 事件可能尚未到：再以原生實況確認一次，避免孤兒懸浮窗
+        // 事件可能尚未到：再以原生實況確認一次，避免孤兒懸浮窗；查詢失敗時向上拋錯，不得誤判為「未執行」
+        let st: { readonly running: boolean };
         try {
-          const st = await deps.native.getOverlayStatus();
-          if (!st.running) return false;
-        } catch {
-          return false;
+          st = await deps.native.getOverlayStatus();
+        } catch (e) {
+          const error = `無法確認放養狀態：${msg(e)}`;
+          set({ error });
+          throw new Error(error);
         }
+        if (!st.running) return false;
         set({ phase: 'running' });
       }
       await this.stop();
+      if (state.error !== null || state.phase !== 'idle') {
+        throw new Error(state.error ?? '懸浮窗未能停止');
+      }
       return true;
     },
 

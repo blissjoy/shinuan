@@ -396,7 +396,9 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
 
   const doReset = (): void => {
     if (busyRef.current) return;
-    void overlayRef.current?.stopIfRunning(); // #248：放養中重設須先關閉懸浮窗，避免孤兒視窗
+    void overlayRef.current?.stopIfRunning().catch((e: unknown) => {
+      setError(`懸浮窗未能停止（${e instanceof Error ? e.message : String(e)}）`);
+    }); // #248：放養中重設須先關閉懸浮窗，避免孤兒視窗
     void kv.removeItem(ADOPTED_STORAGE_KEY).catch(() => undefined); // D1：重設後不應再還原已領養貓
     setFlow(resetFlow(source, flowRef.current));
     setError(null);

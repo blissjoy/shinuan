@@ -1,6 +1,7 @@
 import { ADOPTION_SESSION_STORAGE_KEY } from '@shinuan/adoption-flow';
 import type { FlowState, KittenView, ParentPairView, R1LitterStatus } from '@shinuan/adoption-flow';
 import { describe, expect, it } from 'vitest';
+import { createOverlayController, type OverlayNative } from '../src/overlay/overlay-bridge';
 import {
   ABANDON_ROOM_TEXT,
   ADOPTED_STORAGE_KEY,
@@ -145,6 +146,45 @@ describe('序列化與存檔', () => {
     expect(removed).toBe(0);
     expect(kv.data.has(ADOPTION_SESSION_STORAGE_KEY)).toBe(true);
   });
+  it('stopThenClearAll：串接 createOverlayController 且 getOverlayStatus 失敗時回 STOP 且不呼叫 removeItem', async () => {
+    const native: OverlayNative = {
+      canDrawOverlays: async () => true,
+      openOverlayPermissionSettings: async () => undefined,
+      prepareOverlayAssets: async () => '/files/overlay-active',
+      startOverlay: async () => undefined,
+      stopOverlay: async () => undefined,
+      getOverlayStatus: async () => {
+        throw new Error('native status error');
+      },
+      moveAppToBackground: async () => undefined,
+    };
+    const ctrl = createOverlayController({
+      native,
+      subscribe: () => () => undefined,
+      requestNotificationPermission: async () => true,
+      prepareAssets: async () => ({ rivSource: '', slotFileUris: {} }),
+    });
+    const kv = fakeKv({ [ADOPTION_SESSION_STORAGE_KEY]: 'rec' });
+    let removed = 0;
+    const spy: AsyncKeyValueStorage = {
+      getItem: kv.getItem,
+      setItem: kv.setItem,
+      removeItem: (k) => {
+        removed += 1;
+        return kv.removeItem(k);
+      },
+    };
+    const r = await stopThenClearAll(() => ctrl.stopIfRunning(), spy);
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.stage).toBe('STOP');
+      expect(r.message).toContain('無法確認放養狀態');
+    }
+    expect(removed).toBe(0);
+    expect(kv.data.has(ADOPTION_SESSION_STORAGE_KEY)).toBe(true);
+    ctrl.dispose();
+  });
+
   it('stopThenClearAll：停止成功後清除；清除失敗回 CLEAR', async () => {
     const kv = fakeKv({ [ADOPTION_SESSION_STORAGE_KEY]: 'rec' });
     expect(await stopThenClearAll(() => Promise.resolve(true), kv)).toEqual({ ok: true });
