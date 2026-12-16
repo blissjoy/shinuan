@@ -5,6 +5,7 @@
  */
 
 import {
+  ALL_STAGE_SLOT_NAMES,
   SLOT_NAMES,
   createCatAssetPool,
   createCatCompositor,
@@ -12,6 +13,7 @@ import {
   type CatAssetPool,
   type RgbaImage,
   type SlotName,
+  type StageSlotName,
 } from '@shinuan/cat-compositor';
 import type { SlotImageSet, SlotSource } from '@shinuan/cat-rive-web';
 import { getVariant } from './variants';
@@ -79,7 +81,7 @@ export async function loadModeA(variantId: string, skip: ReadonlySet<string>, re
 // 用來把「Runtime 渲染差異」與「合成上色差異」分開比對；不屬於 PO D4 的 A／B 兩種正式注入模式。
 // ---------------------------------------------------------------------------
 
-const RAW_FILES: Readonly<Record<SlotName, string>> = {
+const RAW_FILES: Readonly<Record<StageSlotName, string>> = {
   slot_head: 'head__flat_face__fur_base.png',
   slot_ear_L: 'ear_L__small_round__fur_base.png',
   slot_ear_R: 'ear_R__small_round__fur_base.png',
@@ -97,13 +99,16 @@ const RAW_FILES: Readonly<Record<SlotName, string>> = {
   slot_leg_L: 'leg_L__standard__fur_base.png',
   slot_leg_R: 'leg_R__standard__fur_base.png',
   slot_tail: 'tail__short_bobtail__fur_base.png',
+  slot_pose_sleep_curl: 'body_torso__pose_sleep_curl__fur_base.png',
+  slot_pose_jump_leap: 'body_torso__pose_jump_leap__fur_base.png',
+  slot_pose_belly_roll: 'body_torso__pose_belly_roll__fur_base.png',
 };
 
 export async function loadModeRaw(skip: ReadonlySet<string>): Promise<SlotSourceResult> {
   const t0 = performance.now();
-  const sources: Partial<Record<SlotName, SlotSource>> = {};
+  const sources: Partial<Record<StageSlotName, SlotSource>> = {};
   await Promise.all(
-    SLOT_NAMES.map(async (slot) => {
+    ALL_STAGE_SLOT_NAMES.map(async (slot) => {
       if (skip.has(slot)) return;
       const url = `/_parts/${RAW_FILES[slot]}`;
       try {
@@ -179,14 +184,16 @@ export async function loadModeB(variantId: string, skip: ReadonlySet<string>, re
   const warnings: string[] = [];
   const compositor = createCatCompositor(pool, { cacheCapacity: 0, onWarning: (w) => warnings.push(w.message) });
   const c0 = performance.now();
-  const parts = compositor.composeCatParts(variant.appearance, variant.options);
+  const parts = compositor.composeCatParts(variant.appearance, { ...variant.options, includePoseSlots: true });
   const composeMs = performance.now() - c0;
 
   const e0 = performance.now();
-  const sources: Partial<Record<SlotName, SlotSource>> = {};
-  for (const slot of SLOT_NAMES) {
+  const sources: Partial<Record<StageSlotName, SlotSource>> = {};
+  for (const slot of ALL_STAGE_SLOT_NAMES) {
     if (skip.has(slot)) continue;
-    sources[slot] = { pngBytes: await encodeToPng(parts.slots[slot]), origin: `B:瀏覽器內合成 cacheKey=${parts.cacheKey.slice(0, 12)}` };
+    const img = parts.slots[slot];
+    if (!img) continue;
+    sources[slot] = { pngBytes: await encodeToPng(img), origin: `B:瀏覽器內合成 cacheKey=${parts.cacheKey.slice(0, 12)}` };
   }
   const encodeMs = performance.now() - e0;
   const totalMs = performance.now() - t0;

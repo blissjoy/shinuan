@@ -6,11 +6,16 @@ const APP_DIR = import.meta.dirname;
 const REPO_ROOT = resolve(APP_DIR, '..', '..');
 export const SPIKE_PORT = 5199;
 
-/** 驗證頁專用靜態資料：只對映 3 個唯讀來源，拒絕路徑穿越。 */
-const MOUNTS: ReadonlyArray<{ prefix: string; dir: string }> = [
-  { prefix: '/_riv/', dir: resolve(REPO_ROOT, 'assets', 'rive') },
-  { prefix: '/_parts/', dir: resolve(REPO_ROOT, 'assets', 'cats', 'exotic_flat_face') },
-  { prefix: '/_slots/', dir: resolve(REPO_ROOT, 'test-results', '_tmp', 'rive-web-spike', 'slots') },
+/** 驗證頁專用靜態資料：只對映唯讀來源，拒絕路徑穿越。 */
+const PARTS_DIRS: readonly string[] = [
+  resolve(REPO_ROOT, 'assets', 'cats', 'exotic_flat_face'),
+  resolve(REPO_ROOT, 'assets', 'cats', 'shared_variants'),
+  resolve(REPO_ROOT, 'assets', 'cats', 'poses'),
+];
+const MOUNTS: ReadonlyArray<{ prefix: string; dirs: readonly string[] }> = [
+  { prefix: '/_riv/', dirs: [resolve(REPO_ROOT, 'assets', 'rive')] },
+  { prefix: '/_parts/', dirs: PARTS_DIRS },
+  { prefix: '/_slots/', dirs: [resolve(REPO_ROOT, 'test-results', '_tmp', 'rive-web-spike', 'slots')] },
 ];
 
 const MIME: Record<string, string> = {
@@ -30,13 +35,26 @@ function staticMounts(): Plugin {
         const rel = decodeURIComponent(url.slice(mount.prefix.length));
         // 列出 _parts 內可供預合成的 PNG（瀏覽器內合成模式使用）
         if (mount.prefix === '/_parts/' && rel === 'index.json') {
-          const names = readdirSync(mount.dir).filter((f) => f.toLowerCase().endsWith('.png')).sort();
+          const allNames = new Set<string>();
+          for (const d of mount.dirs) {
+            if (!existsSync(d)) continue;
+            for (const f of readdirSync(d)) {
+              if (f.toLowerCase().endsWith('.png')) allNames.add(f);
+            }
+          }
           res.setHeader('Content-Type', MIME['.json']!);
-          res.end(JSON.stringify(names));
+          res.end(JSON.stringify([...allNames].sort()));
           return;
         }
-        const target = normalize(join(mount.dir, rel));
-        if (!target.startsWith(mount.dir + sep) || !existsSync(target) || !statSync(target).isFile()) {
+        let target: string | null = null;
+        for (const d of mount.dirs) {
+          const candidate = normalize(join(d, rel));
+          if (candidate.startsWith(d + sep) && existsSync(candidate) && statSync(candidate).isFile()) {
+            target = candidate;
+            break;
+          }
+        }
+        if (!target) {
           res.statusCode = 404;
           res.end(`not found: ${url}`);
           return;

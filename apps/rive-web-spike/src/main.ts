@@ -466,6 +466,25 @@ function buildPanel(): void {
   variantBox.append(selV, ' ', selM);
   panel.append(variantBox);
 
+  const poseBox = document.createElement('fieldset');
+  poseBox.innerHTML = '<legend>專用姿勢一鍵驗收（batch-08 + batch-09）</legend>';
+  const presets: ReadonlyArray<{ label: string; patch: Partial<CatMainSMInputs> }> = [
+    { label: '回站立 (idle)', patch: { coreAnimIndex: 0, localMotionIndex: 0, isSleeping: false, eyelidExprIndex: 0, tailStateIndex: 0, turnDir: 0 } },
+    { label: '側面蜷縮趴睡 (sleep)', patch: { coreAnimIndex: 3, localMotionIndex: 0, isSleeping: true, eyelidExprIndex: 2, tailStateIndex: 6, turnDir: 0 } },
+    { label: '往右騰空飛跳 (jump R)', patch: { coreAnimIndex: 0, localMotionIndex: 3, isSleeping: false, eyelidExprIndex: 0, tailStateIndex: 1, turnDir: 1 } },
+    { label: '往左騰空飛跳 (jump L)', patch: { coreAnimIndex: 0, localMotionIndex: 3, isSleeping: false, eyelidExprIndex: 0, tailStateIndex: 1, turnDir: -1 } },
+    { label: '翻肚撒嬌 (belly_roll)', patch: { coreAnimIndex: 0, localMotionIndex: 5, isSleeping: false, eyelidExprIndex: 1, tailStateIndex: 1, turnDir: 0 } },
+  ];
+  for (const preset of presets) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.style.margin = '2px 4px 2px 0';
+    btn.textContent = preset.label;
+    btn.onclick = () => apply(preset.patch);
+    poseBox.append(btn);
+  }
+  panel.append(poseBox);
+
   const box = document.createElement('fieldset');
   box.innerHTML = '<legend>CatMainVM 12 屬性</legend>';
   const addRange = (name: keyof CatMainSMInputs, min: number, max: number, step: number, labels?: readonly string[]): void => {
@@ -511,7 +530,7 @@ function buildPanel(): void {
   addRange('lookY', -1, 1, 0.05);
   addRange('turnDir', -1, 1, 0.05);
   addRange('petTilt', -1, 1, 0.05);
-  addRange('localMotionIndex', 0, 4, 1, ['none', 'run_chase', 'jump_prep', 'jump_air', 'land_squash']);
+  addRange('localMotionIndex', 0, 5, 1, ['none', 'run_chase', 'jump_prep', 'jump_air', 'land_squash', 'belly_roll']);
   addCheck('isSleeping');
   addCheck('isHealthCritical');
   const blink = document.createElement('button');
