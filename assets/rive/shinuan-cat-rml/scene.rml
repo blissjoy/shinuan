@@ -7,6 +7,7 @@
     <Artboard defaultStateMachineId="0:300" viewModelId="0:900" viewModelInstanceId="0:901" styleId="0:3" width="1024" height="1024" name="ShinuanCatRoot" id="0:2">
         <LayoutComponentStyle name="ShinuanCatRoot Style" id="0:3"/>
         <StateMachine name="CatMainSM" id="0:300">
+            <!-- #260 Cut between incompatible silhouettes and mirror signs to avoid double limbs and a zero-width torso. -->
             <StateMachineLayer name="CoreMotion" id="0:326">
                 <EntryState x="0" y="0">
                     <StateTransition stateToId="0:320"/>
@@ -34,7 +35,7 @@
                             <TransitionValueNumberComparator value="2"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:323" duration="200">
+                    <StateTransition stateToId="0:323" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -86,7 +87,7 @@
                             <TransitionValueNumberComparator value="2"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:323" duration="200">
+                    <StateTransition stateToId="0:323" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -168,7 +169,7 @@
                             <TransitionValueNumberComparator value="1"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:323" duration="200">
+                    <StateTransition stateToId="0:323" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -230,7 +231,7 @@
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="840" y="140" animationId="0:603" id="0:323">
-                    <StateTransition stateToId="0:320" duration="200">
+                    <StateTransition stateToId="0:320" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -240,7 +241,7 @@
                             <TransitionValueNumberComparator value="0"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:321" duration="200">
+                    <StateTransition stateToId="0:321" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -250,7 +251,7 @@
                             <TransitionValueNumberComparator value="1"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:322" duration="200">
+                    <StateTransition stateToId="0:322" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -260,7 +261,7 @@
                             <TransitionValueNumberComparator value="2"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:324" duration="200">
+                    <StateTransition stateToId="0:324" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -270,7 +271,7 @@
                             <TransitionValueNumberComparator value="4"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:325" duration="200">
+                    <StateTransition stateToId="0:325" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -280,7 +281,7 @@
                             <TransitionValueNumberComparator value="5"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:320" duration="200">
+                    <StateTransition stateToId="0:320" duration="0">
                         <TransitionViewModelCondition opValue="lessThan">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -290,7 +291,7 @@
                             <TransitionValueNumberComparator value="0"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:320" duration="200">
+                    <StateTransition stateToId="0:320" duration="0">
                         <TransitionViewModelCondition opValue="greaterThanOrEqual">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -300,7 +301,7 @@
                             <TransitionValueNumberComparator value="6"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:320" duration="200">
+                    <StateTransition stateToId="0:320" duration="0">
                         <TransitionViewModelCondition opValue="notEqual">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -342,7 +343,7 @@
                             <TransitionValueNumberComparator value="2"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:323" duration="200">
+                    <StateTransition stateToId="0:323" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -424,7 +425,7 @@
                             <TransitionValueNumberComparator value="2"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:323" duration="200">
+                    <StateTransition stateToId="0:323" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2035,7 +2036,7 @@
                             <TransitionValueNumberComparator value="2"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:367" duration="50">
+                    <StateTransition stateToId="0:367" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2055,7 +2056,7 @@
                             <TransitionValueNumberComparator value="4"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:371" duration="50">
+                    <StateTransition stateToId="0:371" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2087,7 +2088,7 @@
                             <TransitionValueNumberComparator value="2"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:367" duration="50">
+                    <StateTransition stateToId="0:367" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2107,7 +2108,7 @@
                             <TransitionValueNumberComparator value="4"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:371" duration="50">
+                    <StateTransition stateToId="0:371" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2169,7 +2170,7 @@
                             <TransitionValueNumberComparator value="1"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:367" duration="50">
+                    <StateTransition stateToId="0:367" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2189,7 +2190,7 @@
                             <TransitionValueNumberComparator value="4"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:371" duration="50">
+                    <StateTransition stateToId="0:371" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2231,7 +2232,7 @@
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="840" y="140" animationId="0:642" reset="true" id="0:367">
-                    <StateTransition stateToId="0:364" duration="50">
+                    <StateTransition stateToId="0:364" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2241,7 +2242,7 @@
                             <TransitionValueNumberComparator value="0"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:365" duration="50">
+                    <StateTransition stateToId="0:365" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2251,7 +2252,7 @@
                             <TransitionValueNumberComparator value="1"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:366" duration="50">
+                    <StateTransition stateToId="0:366" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2261,7 +2262,7 @@
                             <TransitionValueNumberComparator value="2"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:368" duration="50">
+                    <StateTransition stateToId="0:368" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2271,7 +2272,7 @@
                             <TransitionValueNumberComparator value="4"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:371" duration="50">
+                    <StateTransition stateToId="0:371" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2281,7 +2282,7 @@
                             <TransitionValueNumberComparator value="5"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:364" duration="50">
+                    <StateTransition stateToId="0:364" duration="0">
                         <TransitionViewModelCondition opValue="lessThan">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2291,7 +2292,7 @@
                             <TransitionValueNumberComparator value="0"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:364" duration="50">
+                    <StateTransition stateToId="0:364" duration="0">
                         <TransitionViewModelCondition opValue="greaterThanOrEqual">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2301,7 +2302,7 @@
                             <TransitionValueNumberComparator value="6"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:364" duration="50">
+                    <StateTransition stateToId="0:364" duration="0">
                         <TransitionViewModelCondition opValue="notEqual">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2343,7 +2344,7 @@
                             <TransitionValueNumberComparator value="2"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:367" duration="50">
+                    <StateTransition stateToId="0:367" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2353,7 +2354,7 @@
                             <TransitionValueNumberComparator value="3"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:371" duration="50">
+                    <StateTransition stateToId="0:371" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2395,7 +2396,7 @@
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="1240" y="140" animationId="0:644" reset="true" id="0:371">
-                    <StateTransition stateToId="0:364" duration="50">
+                    <StateTransition stateToId="0:364" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2405,7 +2406,7 @@
                             <TransitionValueNumberComparator value="0"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:365" duration="50">
+                    <StateTransition stateToId="0:365" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2415,7 +2416,7 @@
                             <TransitionValueNumberComparator value="1"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:366" duration="50">
+                    <StateTransition stateToId="0:366" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2425,7 +2426,7 @@
                             <TransitionValueNumberComparator value="2"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:367" duration="50">
+                    <StateTransition stateToId="0:367" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2435,7 +2436,7 @@
                             <TransitionValueNumberComparator value="3"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:368" duration="50">
+                    <StateTransition stateToId="0:368" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2445,7 +2446,7 @@
                             <TransitionValueNumberComparator value="4"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:364" duration="50">
+                    <StateTransition stateToId="0:364" duration="0">
                         <TransitionViewModelCondition opValue="lessThan">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2455,7 +2456,7 @@
                             <TransitionValueNumberComparator value="0"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:364" duration="50">
+                    <StateTransition stateToId="0:364" duration="0">
                         <TransitionViewModelCondition opValue="greaterThanOrEqual">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2465,7 +2466,7 @@
                             <TransitionValueNumberComparator value="6"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:364" duration="50">
+                    <StateTransition stateToId="0:364" duration="0">
                         <TransitionViewModelCondition opValue="notEqual">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2484,7 +2485,7 @@
                 <AnyState x="0" y="-160"/>
                 <ExitState x="0" y="160"/>
                 <AnimationState x="240" y="0" animationId="0:645" id="0:373">
-                    <StateTransition stateToId="0:374" duration="50">
+                    <StateTransition stateToId="0:374" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2494,7 +2495,7 @@
                             <TransitionValueNumberComparator value="3"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:375" duration="50">
+                    <StateTransition stateToId="0:375" duration="0">
                         <TransitionViewModelCondition opValue="equal">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2514,7 +2515,7 @@
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="440" y="-140" animationId="0:646" id="0:374">
-                    <StateTransition stateToId="0:373" duration="50">
+                    <StateTransition stateToId="0:373" duration="0">
                         <TransitionViewModelCondition opValue="notEqual">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2526,7 +2527,7 @@
                     </StateTransition>
                 </AnimationState>
                 <AnimationState x="440" y="140" animationId="0:647" id="0:375">
-                    <StateTransition stateToId="0:373" duration="50">
+                    <StateTransition stateToId="0:373" duration="0">
                         <TransitionViewModelCondition opValue="notEqual">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2536,7 +2537,7 @@
                             <TransitionValueNumberComparator value="3"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
-                    <StateTransition stateToId="0:373" duration="50">
+                    <StateTransition stateToId="0:373" duration="0">
                         <TransitionViewModelCondition opValue="greaterThanOrEqual">
                             <TransitionPropertyViewModelComparator>
                                 <BindablePropertyNumber>
@@ -2640,257 +2641,258 @@
                         <Bone length="80" rotation="-0.9" name="tail_3" id="0:70"/>
                     </Bone>
                     <Image x="130.32" y="-11.88" scaleX="0.36" scaleY="0.36" assetId="0:1016" name="slot_tail" id="0:73">
+                        <!-- #260 Cover the complete tail texture, including non-bobtail variants. -->
                         <Mesh triangleIndexBytes="AAE5ADk4ODk3OTY3AQI5Ajo5OTo1OTU2AgM7Ajs6Ojs1OzQ1AwQ7BDw7OzwzOzM0BAU9BD08PD0zPTIzBQY9Bj49PT4xPTEyBgc/Bj8+Pj8xPzAxBwg/CEA/P0AvPy8wCAlBCEFAQEEvQS4vCQpBCkJBQUItQS0uCgtDCkNCQkMtQywtCwxDDERDQ0QrQyssDA1FDEVEREUrRSorDQ5FDkZFRUYpRSkqDg9HDkdGRkcpRygpDxBHEEhHR0gnRycoEBFJEElISEknSSYnERJJEkpJSUolSSUmEhNLEktKSkslSyQlExRLFExLS0wjSyMkFBVNFE1MTE0jTSIjFRZNFk5NTU4hTSEiFhdPFk9OTk8hTyAhFxhPGFBPT1AfTx8gGBlRGFFQUFEfUR4fGRpRGlJRUVIdUR0eGhtTGlNSUlMdUxwd" name="slot_tail_mesh" id="0:71">
-                            <ContourMeshVertex x="-436" y="-46" u="0.0742" v="0.4551" name="tv0">
+                            <ContourMeshVertex x="-512" y="-512" u="0" v="0" name="tv0">
                                 <Weight values="255" indices="1"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="-392" y="-88" u="0.1172" v="0.4141" name="tv1">
+                            <ContourMeshVertex x="-392" y="-512" u="0.117188" v="0" name="tv1">
                                 <Weight values="255" indices="1"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="-362" y="-115" u="0.1465" v="0.3877" name="tv2">
+                            <ContourMeshVertex x="-362" y="-512" u="0.146484" v="0" name="tv2">
                                 <Weight values="255" indices="1"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="-332" y="-118" u="0.1758" v="0.3848" name="tv3">
+                            <ContourMeshVertex x="-332" y="-512" u="0.175781" v="0" name="tv3">
                                 <Weight values="255" indices="1"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="-302" y="-126" u="0.2051" v="0.377" name="tv4">
+                            <ContourMeshVertex x="-302" y="-512" u="0.205078" v="0" name="tv4">
                                 <Weight values="255" indices="1"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="-272" y="-123" u="0.2344" v="0.3799" name="tv5">
+                            <ContourMeshVertex x="-272" y="-512" u="0.234375" v="0" name="tv5">
                                 <Weight values="255" indices="1"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="-242" y="-124" u="0.2637" v="0.3789" name="tv6">
+                            <ContourMeshVertex x="-242" y="-512" u="0.263672" v="0" name="tv6">
                                 <Weight values="255" indices="1"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="-212" y="-115" u="0.293" v="0.3877" name="tv7">
+                            <ContourMeshVertex x="-212" y="-512" u="0.292969" v="0" name="tv7">
                                 <Weight values="255" indices="1"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="-182" y="-100" u="0.3223" v="0.4023" name="tv8">
+                            <ContourMeshVertex x="-182" y="-512" u="0.322266" v="0" name="tv8">
                                 <Weight values="255" indices="1"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="-152" y="-92" u="0.3516" v="0.4102" name="tv9">
+                            <ContourMeshVertex x="-152" y="-512" u="0.351562" v="0" name="tv9">
                                 <Weight values="2550" indices="513"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="-122" y="-71" u="0.3809" v="0.4307" name="tv10">
+                            <ContourMeshVertex x="-122" y="-512" u="0.380859" v="0" name="tv10">
                                 <Weight values="16830" indices="513"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="-92" y="-62" u="0.4102" v="0.4395" name="tv11">
+                            <ContourMeshVertex x="-92" y="-512" u="0.410156" v="0" name="tv11">
                                 <Weight values="16065" indices="258"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="-62" y="-41" u="0.4395" v="0.46" name="tv12">
+                            <ContourMeshVertex x="-62" y="-512" u="0.439453" v="0" name="tv12">
                                 <Weight values="3825" indices="258"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="-32" y="-33" u="0.4688" v="0.4678" name="tv13">
+                            <ContourMeshVertex x="-32" y="-512" u="0.46875" v="0" name="tv13">
                                 <Weight values="255" indices="2"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="-2" y="-32" u="0.498" v="0.4688" name="tv14">
+                            <ContourMeshVertex x="-2" y="-512" u="0.498047" v="0" name="tv14">
                                 <Weight values="255" indices="2"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="28" y="-30" u="0.5273" v="0.4707" name="tv15">
+                            <ContourMeshVertex x="28" y="-512" u="0.527344" v="0" name="tv15">
                                 <Weight values="255" indices="2"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="58" y="-45" u="0.5566" v="0.4561" name="tv16">
+                            <ContourMeshVertex x="58" y="-512" u="0.556641" v="0" name="tv16">
                                 <Weight values="2805" indices="770"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="88" y="-69" u="0.5859" v="0.4326" name="tv17">
+                            <ContourMeshVertex x="88" y="-512" u="0.585938" v="0" name="tv17">
                                 <Weight values="9180" indices="515"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="118" y="-118" u="0.6152" v="0.3848" name="tv18">
+                            <ContourMeshVertex x="118" y="-512" u="0.615234" v="0" name="tv18">
                                 <Weight values="255" indices="3"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="148" y="-194" u="0.6445" v="0.3105" name="tv19">
+                            <ContourMeshVertex x="148" y="-512" u="0.644531" v="0" name="tv19">
                                 <Weight values="255" indices="3"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="178" y="-229" u="0.6738" v="0.2764" name="tv20">
+                            <ContourMeshVertex x="178" y="-512" u="0.673828" v="0" name="tv20">
                                 <Weight values="255" indices="3"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="208" y="-244" u="0.7031" v="0.2617" name="tv21">
+                            <ContourMeshVertex x="208" y="-512" u="0.703125" v="0" name="tv21">
                                 <Weight values="255" indices="3"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="238" y="-252" u="0.7324" v="0.2539" name="tv22">
+                            <ContourMeshVertex x="238" y="-512" u="0.732422" v="0" name="tv22">
                                 <Weight values="255" indices="3"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="268" y="-257" u="0.7617" v="0.249" name="tv23">
+                            <ContourMeshVertex x="268" y="-512" u="0.761719" v="0" name="tv23">
                                 <Weight values="255" indices="3"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="298" y="-257" u="0.791" v="0.249" name="tv24">
+                            <ContourMeshVertex x="298" y="-512" u="0.791016" v="0" name="tv24">
                                 <Weight values="255" indices="3"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="328" y="-251" u="0.8203" v="0.2549" name="tv25">
+                            <ContourMeshVertex x="328" y="-512" u="0.820312" v="0" name="tv25">
                                 <Weight values="255" indices="3"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="358" y="-231" u="0.8496" v="0.2744" name="tv26">
+                            <ContourMeshVertex x="358" y="-512" u="0.849609" v="0" name="tv26">
                                 <Weight values="255" indices="3"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="402" y="-193" u="0.8926" v="0.3115" name="tv27">
+                            <ContourMeshVertex x="512" y="-512" u="1" v="0" name="tv27">
                                 <Weight values="255" indices="3"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="402" y="67" u="0.8926" v="0.5654" name="tv28">
+                            <ContourMeshVertex x="512" y="512" u="1" v="1" name="tv28">
                                 <Weight values="1530" indices="515"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="358" y="112" u="0.8496" v="0.6094" name="tv29">
+                            <ContourMeshVertex x="358" y="512" u="0.849609" v="1" name="tv29">
                                 <Weight values="32895" indices="770"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="328" y="154" u="0.8203" v="0.6504" name="tv30">
+                            <ContourMeshVertex x="328" y="512" u="0.820312" v="1" name="tv30">
                                 <Weight values="32895" indices="770"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="298" y="177" u="0.791" v="0.6729" name="tv31">
+                            <ContourMeshVertex x="298" y="512" u="0.791016" v="1" name="tv31">
                                 <Weight values="32895" indices="770"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="268" y="195" u="0.7617" v="0.6904" name="tv32">
+                            <ContourMeshVertex x="268" y="512" u="0.761719" v="1" name="tv32">
                                 <Weight values="32895" indices="770"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="238" y="217" u="0.7324" v="0.7119" name="tv33">
+                            <ContourMeshVertex x="238" y="512" u="0.732422" v="1" name="tv33">
                                 <Weight values="32895" indices="770"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="208" y="231" u="0.7031" v="0.7256" name="tv34">
+                            <ContourMeshVertex x="208" y="512" u="0.703125" v="1" name="tv34">
                                 <Weight values="32895" indices="770"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="178" y="245" u="0.6738" v="0.7393" name="tv35">
+                            <ContourMeshVertex x="178" y="512" u="0.673828" v="1" name="tv35">
                                 <Weight values="32895" indices="770"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="148" y="248" u="0.6445" v="0.7422" name="tv36">
+                            <ContourMeshVertex x="148" y="512" u="0.644531" v="1" name="tv36">
                                 <Weight values="16830" indices="770"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="118" y="255" u="0.6152" v="0.749" name="tv37">
+                            <ContourMeshVertex x="118" y="512" u="0.615234" v="1" name="tv37">
                                 <Weight values="2550" indices="770"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="88" y="265" u="0.5859" v="0.7588" name="tv38">
+                            <ContourMeshVertex x="88" y="512" u="0.585938" v="1" name="tv38">
                                 <Weight values="255" indices="2"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="58" y="265" u="0.5566" v="0.7588" name="tv39">
+                            <ContourMeshVertex x="58" y="512" u="0.556641" v="1" name="tv39">
                                 <Weight values="255" indices="2"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="28" y="268" u="0.5273" v="0.7617" name="tv40">
+                            <ContourMeshVertex x="28" y="512" u="0.527344" v="1" name="tv40">
                                 <Weight values="255" indices="2"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="-2" y="270" u="0.498" v="0.7637" name="tv41">
+                            <ContourMeshVertex x="-2" y="512" u="0.498047" v="1" name="tv41">
                                 <Weight values="4845" indices="258"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="-32" y="261" u="0.4688" v="0.7549" name="tv42">
+                            <ContourMeshVertex x="-32" y="512" u="0.46875" v="1" name="tv42">
                                 <Weight values="19635" indices="258"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="-62" y="257" u="0.4395" v="0.751" name="tv43">
+                            <ContourMeshVertex x="-62" y="512" u="0.439453" v="1" name="tv43">
                                 <Weight values="32895" indices="513"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="-92" y="256" u="0.4102" v="0.75" name="tv44">
+                            <ContourMeshVertex x="-92" y="512" u="0.410156" v="1" name="tv44">
                                 <Weight values="32895" indices="513"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="-122" y="243" u="0.3809" v="0.7373" name="tv45">
+                            <ContourMeshVertex x="-122" y="512" u="0.380859" v="1" name="tv45">
                                 <Weight values="16830" indices="513"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="-152" y="232" u="0.3516" v="0.7266" name="tv46">
+                            <ContourMeshVertex x="-152" y="512" u="0.351562" v="1" name="tv46">
                                 <Weight values="2550" indices="513"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="-182" y="225" u="0.3223" v="0.7197" name="tv47">
+                            <ContourMeshVertex x="-182" y="512" u="0.322266" v="1" name="tv47">
                                 <Weight values="255" indices="1"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="-212" y="203" u="0.293" v="0.6982" name="tv48">
+                            <ContourMeshVertex x="-212" y="512" u="0.292969" v="1" name="tv48">
                                 <Weight values="255" indices="1"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="-242" y="186" u="0.2637" v="0.6816" name="tv49">
+                            <ContourMeshVertex x="-242" y="512" u="0.263672" v="1" name="tv49">
                                 <Weight values="255" indices="1"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="-272" y="177" u="0.2344" v="0.6729" name="tv50">
+                            <ContourMeshVertex x="-272" y="512" u="0.234375" v="1" name="tv50">
                                 <Weight values="255" indices="1"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="-302" y="167" u="0.2051" v="0.6631" name="tv51">
+                            <ContourMeshVertex x="-302" y="512" u="0.205078" v="1" name="tv51">
                                 <Weight values="255" indices="1"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="-332" y="149" u="0.1758" v="0.6455" name="tv52">
+                            <ContourMeshVertex x="-332" y="512" u="0.175781" v="1" name="tv52">
                                 <Weight values="255" indices="1"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="-362" y="142" u="0.1465" v="0.6387" name="tv53">
+                            <ContourMeshVertex x="-362" y="512" u="0.146484" v="1" name="tv53">
                                 <Weight values="255" indices="1"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="-392" y="133" u="0.1172" v="0.6299" name="tv54">
+                            <ContourMeshVertex x="-392" y="512" u="0.117188" v="1" name="tv54">
                                 <Weight values="255" indices="1"/>
                             </ContourMeshVertex>
-                            <ContourMeshVertex x="-436" y="89" u="0.0742" v="0.5869" name="tv55">
+                            <ContourMeshVertex x="-512" y="512" u="0" v="1" name="tv55">
                                 <Weight values="255" indices="1"/>
                             </ContourMeshVertex>
-                            <MeshVertex x="-436" y="21.5" u="0.0742" v="0.521" name="tv56">
+                            <MeshVertex x="-512" y="0" u="0" v="0.5" name="tv56">
                                 <Weight values="255" indices="1"/>
                             </MeshVertex>
-                            <MeshVertex x="-392" y="22.5" u="0.1172" v="0.522" name="tv57">
+                            <MeshVertex x="-392" y="0" u="0.117188" v="0.5" name="tv57">
                                 <Weight values="255" indices="1"/>
                             </MeshVertex>
-                            <MeshVertex x="-362" y="13.5" u="0.1465" v="0.5132" name="tv58">
+                            <MeshVertex x="-362" y="0" u="0.146484" v="0.5" name="tv58">
                                 <Weight values="255" indices="1"/>
                             </MeshVertex>
-                            <MeshVertex x="-332" y="15.5" u="0.1758" v="0.5151" name="tv59">
+                            <MeshVertex x="-332" y="0" u="0.175781" v="0.5" name="tv59">
                                 <Weight values="255" indices="1"/>
                             </MeshVertex>
-                            <MeshVertex x="-302" y="20.5" u="0.2051" v="0.52" name="tv60">
+                            <MeshVertex x="-302" y="0" u="0.205078" v="0.5" name="tv60">
                                 <Weight values="255" indices="1"/>
                             </MeshVertex>
-                            <MeshVertex x="-272" y="27" u="0.2344" v="0.5264" name="tv61">
+                            <MeshVertex x="-272" y="0" u="0.234375" v="0.5" name="tv61">
                                 <Weight values="255" indices="1"/>
                             </MeshVertex>
-                            <MeshVertex x="-242" y="31" u="0.2637" v="0.5303" name="tv62">
+                            <MeshVertex x="-242" y="0" u="0.263672" v="0.5" name="tv62">
                                 <Weight values="255" indices="1"/>
                             </MeshVertex>
-                            <MeshVertex x="-212" y="44" u="0.293" v="0.543" name="tv63">
+                            <MeshVertex x="-212" y="0" u="0.292969" v="0.5" name="tv63">
                                 <Weight values="255" indices="1"/>
                             </MeshVertex>
-                            <MeshVertex x="-182" y="62.5" u="0.3223" v="0.561" name="tv64">
+                            <MeshVertex x="-182" y="0" u="0.322266" v="0.5" name="tv64">
                                 <Weight values="255" indices="1"/>
                             </MeshVertex>
-                            <MeshVertex x="-152" y="70" u="0.3516" v="0.5684" name="tv65">
+                            <MeshVertex x="-152" y="0" u="0.351562" v="0.5" name="tv65">
                                 <Weight values="2550" indices="513"/>
                             </MeshVertex>
-                            <MeshVertex x="-122" y="86" u="0.3809" v="0.584" name="tv66">
+                            <MeshVertex x="-122" y="0" u="0.380859" v="0.5" name="tv66">
                                 <Weight values="16830" indices="513"/>
                             </MeshVertex>
-                            <MeshVertex x="-92" y="97" u="0.4102" v="0.5947" name="tv67">
+                            <MeshVertex x="-92" y="0" u="0.410156" v="0.5" name="tv67">
                                 <Weight values="32895" indices="513"/>
                             </MeshVertex>
-                            <MeshVertex x="-62" y="108" u="0.4395" v="0.6055" name="tv68">
+                            <MeshVertex x="-62" y="0" u="0.439453" v="0.5" name="tv68">
                                 <Weight values="18870" indices="258"/>
                             </MeshVertex>
-                            <MeshVertex x="-32" y="114" u="0.4688" v="0.6113" name="tv69">
+                            <MeshVertex x="-32" y="0" u="0.46875" v="0.5" name="tv69">
                                 <Weight values="4335" indices="258"/>
                             </MeshVertex>
-                            <MeshVertex x="-2" y="119" u="0.498" v="0.6162" name="tv70">
+                            <MeshVertex x="-2" y="0" u="0.498047" v="0.5" name="tv70">
                                 <Weight values="255" indices="2"/>
                             </MeshVertex>
-                            <MeshVertex x="28" y="119" u="0.5273" v="0.6162" name="tv71">
+                            <MeshVertex x="28" y="0" u="0.527344" v="0.5" name="tv71">
                                 <Weight values="255" indices="2"/>
                             </MeshVertex>
-                            <MeshVertex x="58" y="110" u="0.5566" v="0.6074" name="tv72">
+                            <MeshVertex x="58" y="0" u="0.556641" v="0.5" name="tv72">
                                 <Weight values="255" indices="2"/>
                             </MeshVertex>
-                            <MeshVertex x="88" y="98" u="0.5859" v="0.5957" name="tv73">
+                            <MeshVertex x="88" y="0" u="0.585938" v="0.5" name="tv73">
                                 <Weight values="3060" indices="770"/>
                             </MeshVertex>
-                            <MeshVertex x="118" y="68.5" u="0.6152" v="0.5669" name="tv74">
+                            <MeshVertex x="118" y="0" u="0.615234" v="0.5" name="tv74">
                                 <Weight values="20910" indices="770"/>
                             </MeshVertex>
-                            <MeshVertex x="148" y="27" u="0.6445" v="0.5264" name="tv75">
+                            <MeshVertex x="148" y="0" u="0.644531" v="0.5" name="tv75">
                                 <Weight values="32895" indices="770"/>
                             </MeshVertex>
-                            <MeshVertex x="178" y="8" u="0.6738" v="0.5078" name="tv76">
+                            <MeshVertex x="178" y="0" u="0.673828" v="0.5" name="tv76">
                                 <Weight values="26265" indices="515"/>
                             </MeshVertex>
-                            <MeshVertex x="208" y="-6.5" u="0.7031" v="0.4937" name="tv77">
+                            <MeshVertex x="208" y="0" u="0.703125" v="0.5" name="tv77">
                                 <Weight values="9945" indices="515"/>
                             </MeshVertex>
-                            <MeshVertex x="238" y="-17.5" u="0.7324" v="0.4829" name="tv78">
+                            <MeshVertex x="238" y="0" u="0.732422" v="0.5" name="tv78">
                                 <Weight values="1275" indices="515"/>
                             </MeshVertex>
-                            <MeshVertex x="268" y="-31" u="0.7617" v="0.4697" name="tv79">
+                            <MeshVertex x="268" y="0" u="0.761719" v="0.5" name="tv79">
                                 <Weight values="255" indices="3"/>
                             </MeshVertex>
-                            <MeshVertex x="298" y="-40" u="0.791" v="0.4609" name="tv80">
+                            <MeshVertex x="298" y="0" u="0.791016" v="0.5" name="tv80">
                                 <Weight values="255" indices="3"/>
                             </MeshVertex>
-                            <MeshVertex x="328" y="-48.5" u="0.8203" v="0.4526" name="tv81">
+                            <MeshVertex x="328" y="0" u="0.820312" v="0.5" name="tv81">
                                 <Weight values="255" indices="3"/>
                             </MeshVertex>
-                            <MeshVertex x="358" y="-59.5" u="0.8496" v="0.4419" name="tv82">
+                            <MeshVertex x="358" y="0" u="0.849609" v="0.5" name="tv82">
                                 <Weight values="255" indices="3"/>
                             </MeshVertex>
-                            <MeshVertex x="402" y="-63" u="0.8926" v="0.4385" name="tv83">
+                            <MeshVertex x="512" y="0" u="1" v="0.5" name="tv83">
                                 <Weight values="255" indices="3"/>
                             </MeshVertex>
                             <Skin xx="0.36" xy="0" yx="0" yy="0.36" tx="805.32" ty="753.12" name="slot_tail_skin" id="0:72">
@@ -3798,13 +3800,13 @@
         <LinearAnimation loopValue="loop" fps="60" duration="240" name="tail_curled_sleep" id="0:612">
             <KeyedObject objectId="0:68">
                 <KeyedProperty property="rotation">
-                    <KeyFrameDouble value="0" frame="0" interpolationType="cubic">
+                    <KeyFrameDouble value="0.15" frame="0" interpolationType="cubic">
                         <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
                     </KeyFrameDouble>
-                    <KeyFrameDouble value="-0.03" frame="120" interpolationType="cubic">
+                    <KeyFrameDouble value="0.12" frame="120" interpolationType="cubic">
                         <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
                     </KeyFrameDouble>
-                    <KeyFrameDouble value="0" frame="240" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.15" frame="240" interpolationType="linear"/>
                 </KeyedProperty>
                 <KeyedProperty property="scaleX">
                     <KeyFrameDouble value="1" frame="0" interpolationType="hold"/>
@@ -3815,12 +3817,12 @@
             </KeyedObject>
             <KeyedObject objectId="0:69">
                 <KeyedProperty property="rotation">
-                    <KeyFrameDouble value="0.5" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="-0.1" frame="0" interpolationType="hold"/>
                 </KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:70">
                 <KeyedProperty property="rotation">
-                    <KeyFrameDouble value="0.9" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="-0.75" frame="0" interpolationType="hold"/>
                 </KeyedProperty>
             </KeyedObject>
         </LinearAnimation>
@@ -4631,7 +4633,7 @@
                     <KeyFrameDouble value="1" frame="0" interpolationType="cubic">
                         <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
                     </KeyFrameDouble>
-                    <KeyFrameDouble value="1.22" frame="18" interpolationType="linear"/>
+                    <KeyFrameDouble value="1.10" frame="18" interpolationType="linear"/>
                 </KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:12">
@@ -4703,31 +4705,31 @@
         <LinearAnimation loopValue="loop" fps="60" duration="30" name="local_jump_air" id="0:642">
             <KeyedObject objectId="0:11">
                 <KeyedProperty property="y">
-                    <KeyFrameDouble value="-260" frame="0" interpolationType="cubic">
+                    <KeyFrameDouble value="-180" frame="0" interpolationType="cubic">
                         <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
                     </KeyFrameDouble>
-                    <KeyFrameDouble value="-272" frame="15" interpolationType="cubic">
+                    <KeyFrameDouble value="-190" frame="15" interpolationType="cubic">
                         <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
                     </KeyFrameDouble>
-                    <KeyFrameDouble value="-260" frame="30" interpolationType="linear"/>
+                    <KeyFrameDouble value="-180" frame="30" interpolationType="linear"/>
                 </KeyedProperty>
                 <KeyedProperty property="scaleY">
-                    <KeyFrameDouble value="1" frame="0" interpolationType="cubic">
+                    <KeyFrameDouble value="0.95" frame="0" interpolationType="cubic">
                         <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
                     </KeyFrameDouble>
-                    <KeyFrameDouble value="1.03" frame="15" interpolationType="cubic">
+                    <KeyFrameDouble value="0.97" frame="15" interpolationType="cubic">
                         <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
                     </KeyFrameDouble>
-                    <KeyFrameDouble value="1" frame="30" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.95" frame="30" interpolationType="linear"/>
                 </KeyedProperty>
                 <KeyedProperty property="scaleX">
-                    <KeyFrameDouble value="1" frame="0" interpolationType="cubic">
+                    <KeyFrameDouble value="0.95" frame="0" interpolationType="cubic">
                         <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
                     </KeyFrameDouble>
-                    <KeyFrameDouble value="1" frame="15" interpolationType="cubic">
+                    <KeyFrameDouble value="0.95" frame="15" interpolationType="cubic">
                         <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
                     </KeyFrameDouble>
-                    <KeyFrameDouble value="1" frame="30" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.95" frame="30" interpolationType="linear"/>
                 </KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:12">
@@ -4805,7 +4807,7 @@
                     <KeyFrameDouble value="-185" frame="0" interpolationType="cubic">
                         <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
                     </KeyFrameDouble>
-                    <KeyFrameDouble value="-238" frame="12" interpolationType="cubic">
+                    <KeyFrameDouble value="-230" frame="12" interpolationType="cubic">
                         <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
                     </KeyFrameDouble>
                     <KeyFrameDouble value="-230" frame="30" interpolationType="linear"/>
@@ -4814,13 +4816,13 @@
                     <KeyFrameDouble value="0.74" frame="0" interpolationType="cubic">
                         <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
                     </KeyFrameDouble>
-                    <KeyFrameDouble value="1.05" frame="12" interpolationType="cubic">
+                    <KeyFrameDouble value="1.03" frame="12" interpolationType="cubic">
                         <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
                     </KeyFrameDouble>
                     <KeyFrameDouble value="1" frame="30" interpolationType="linear"/>
                 </KeyedProperty>
                 <KeyedProperty property="scaleX">
-                    <KeyFrameDouble value="1.22" frame="0" interpolationType="cubic">
+                    <KeyFrameDouble value="1.10" frame="0" interpolationType="cubic">
                         <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
                     </KeyFrameDouble>
                     <KeyFrameDouble value="0.96" frame="12" interpolationType="cubic">
@@ -4885,10 +4887,10 @@
 <KeyedObject objectId="0:82"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 </LinearAnimation>
         <LinearAnimation loopValue="loop" fps="60" duration="120" name="local_belly_roll" id="0:644">
-<KeyedObject objectId="0:11"><KeyedProperty property="y"><KeyFrameDouble value="-180" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="scaleY"><KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1.015" frame="60" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1" frame="120" interpolationType="linear"/></KeyedProperty><KeyedProperty property="rotation"><KeyFrameDouble value="-0.05" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="0.05" frame="60" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="-0.05" frame="120" interpolationType="linear"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:11"><KeyedProperty property="scaleX"><KeyFrameDouble value="0.91" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="y"><KeyFrameDouble value="-205" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="scaleY"><KeyFrameDouble value="0.86" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="0.875" frame="60" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="0.86" frame="120" interpolationType="linear"/></KeyedProperty><KeyedProperty property="rotation"><KeyFrameDouble value="-0.05" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="0.05" frame="60" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="-0.05" frame="120" interpolationType="linear"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:12"><KeyedProperty property="rotation"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:13"><KeyedProperty property="x"><KeyFrameDouble value="-2" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="y"><KeyFrameDouble value="-290" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="rotation"><KeyFrameDouble value="0.12" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="0.04" frame="60" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="0.12" frame="120" interpolationType="linear"/></KeyedProperty></KeyedObject>
-<KeyedObject objectId="0:68"><KeyedProperty property="x"><KeyFrameDouble value="67" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="y"><KeyFrameDouble value="161" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="rotation"><KeyFrameDouble value="1.2" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1.5" frame="60" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1.2" frame="120" interpolationType="linear"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:68"><KeyedProperty property="x"><KeyFrameDouble value="67" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="y"><KeyFrameDouble value="116" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="rotation"><KeyFrameDouble value="0.95" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="1.25" frame="60" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble><KeyFrameDouble value="0.95" frame="120" interpolationType="linear"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:53"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:54"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:56"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>

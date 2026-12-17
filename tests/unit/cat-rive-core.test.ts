@@ -992,3 +992,102 @@ describe('B-01｜Windows .cmd／.bat Rive CLI 啟動策略（解析與執行一�
     });
   });
 });
+
+describe('#260 pose transitions', () => {
+  it('covers all four UV corners of the shared tail atlas', () => {
+    const mesh = component('slot_tail').children?.find(n => n.type === 'Mesh');
+    const corners = mesh?.children?.filter(n => n.type === 'ContourMeshVertex')
+      .map(n => [Number(n.u ?? 0), Number(n.v ?? 0)]);
+    expect(corners).toEqual(expect.arrayContaining([[0, 0], [0, 1], [1, 0], [1, 1]]));
+  });
+
+  it('does not blend mutually exclusive poses or interpolate through scaleX zero', () => {
+    const ids = new Set(ofType('LinearAnimation')
+      .filter(n => ['sleep', 'local_jump_air', 'local_belly_roll', 'pose_adjust_sleep', 'pose_adjust_jump_flip'].includes(String(n.name)))
+      .map(n => n.id));
+    const states = ofType('AnimationState');
+    const cut = new Set(states.filter(n => ids.has(str(n, 'animationId'))).map(n => n.id));
+    expect(cut.size).toBe(5);
+    let checked = 0;
+    for (const state of states) {
+      for (const t of state.children ?? []) {
+        if (t.type !== 'StateTransition' || !(cut.has(state.id) || cut.has(str(t, 'stateToId')))) continue;
+        expect(t.duration ?? 0).toBe(0);
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+});
+
+// #260: skinning in tail-root coordinates. A shared rotation of the root
+// preserves winding, so only the two child angles affect this check.
+it('preserves every tail triangle through neutral / curled sleep blends', () => {
+  const mesh = component('slot_tail_mesh');
+  const skin = ofType('Skin', mesh)[0]!;
+  const binds = ofType('Tendon', skin);
+  const triangles = (mesh.rig as { triangles: [number, number, number][] }).triangles;
+  const vertices = mesh.children!.filter(v => v.type.endsWith('MeshVertex'));
+  expect(triangles).toHaveLength(108);
+  expect(vertices).toHaveLength(84);
+  const local = vertices.map(v => {
+    const w = ofType('Weight', v)[0]!;
+    const x = num(v, 'x'), y = num(v, 'y');
+    const px = x * num(skin, 'xx') + y * num(skin, 'yx') + num(skin, 'tx');
+    const py = x * num(skin, 'xy') + y * num(skin, 'yy') + num(skin, 'ty');
+    let indices = num(w, 'indices'), weights = num(w, 'values');
+    const influences = [];
+    while (weights) {
+      const bone = (indices & 255) - 1;
+      const bind = binds[bone]!;
+      const dx = px - num(bind, 'tx'), dy = py - num(bind, 'ty');
+      const a = num(bind, 'xx'), b = num(bind, 'xy'), c = num(bind, 'yx'), d = num(bind, 'yy');
+      const det = a * d - b * c;
+      influences.push({ bone, weight: (weights & 255) / 255,
+        x: (d * dx - c * dy) / det, y: (a * dy - b * dx) / det });
+      weights >>>= 8;
+      indices >>>= 8;
+    }
+    return influences;
+  });
+  const l1 = num(component('tail_1'), 'length'), l2 = num(component('tail_2'), 'length');
+  const angles = (clip: string, bone: string) => keyValues(animByName(clip), bone, 'rotation');
+  const sleep = ['tail_2', 'tail_3'].map(b => angles('tail_curled_sleep', b));
+  // Constant child tracks cover the entire loop. Sample both extremes
+  // of the neutral motion and the interpolation on entry and exit.
+  for (const track of sleep) expect(track).toHaveLength(1);
+  const mid = angles('tail_neutral', 'tail_2'), tip = angles('tail_neutral', 'tail_3');
+  expect(mid.length).toBeGreaterThan(0);
+  for (const [i, start] of mid.entries()) {
+    for (let step = 0; step <= 24; step++) {
+      const t = step / 24;
+      const a = start * (1 - t) + sleep[0]![0]! * t;
+      const b = tip[i]! * (1 - t) + sleep[1]![0]! * t;
+      const joints = [[0, 0, 0], [l1, 0, a], [l1 + l2 * Math.cos(a), l2 * Math.sin(a), a + b]] as const;
+      const points = local.map(parts => {
+        let x = 0, y = 0;
+        for (const p of parts) {
+          const [tx, ty, angle] = joints[p.bone]!;
+          const cos = Math.cos(angle), sin = Math.sin(angle);
+          x += p.weight * (tx + p.x * cos - p.y * sin);
+          y += p.weight * (ty + p.x * sin + p.y * cos);
+        }
+        return { x, y };
+      });
+      for (const [u, v, w] of triangles) {
+        const p = points[u]!, q = points[v]!, r = points[w]!;
+        const area2 = (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+        if (!(area2 > 0)) throw new Error(`Folded tail ${u},${v},${w} at neutral key ${i}, blend ${t}`);
+      }
+    }
+  }
+});
+
+it('keeps the tested air-pose envelope for the largest tufted ears on both headings', () => {
+  const jump = animByName('local_jump_air');
+  for (const axis of ['scaleX', 'scaleY']) {
+    const scales = keyValues(jump, 'pelvis', axis);
+    expect(scales.length).toBeGreaterThan(0);
+    expect(Math.max(...scales)).toBeLessThanOrEqual(0.971);
+  }
+});

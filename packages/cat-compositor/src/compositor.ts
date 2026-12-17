@@ -702,7 +702,7 @@ function buildCatCompositor(
       slot_paw_pad_R: { width: pawPad.width, height: pawPad.height, data: pawPad.data.slice() },
       slot_leg_L: composeFur('leg_L', limbVariant),
       slot_leg_R: composeFur('leg_R', limbVariant),
-      slot_tail: composeFur('tail', variants.tail),
+      slot_tail: fitSlot(composeFur('tail', variants.tail), variants.tail, true),
     };
     // 防呆：槽位集合必須與 §3.1 鎖定清單完全一致。
     if (Object.keys(slots).length !== SLOT_NAMES.length) throw new Error('cat-compositor：槽位數量與 §3.1 不符');
@@ -715,7 +715,7 @@ function buildCatCompositor(
         if (!hasAll('body_torso', variant, FUR_REQUIRED)) {
           throw new Error(`cat-compositor：includePoseSlots 需要資產池含 body_torso__${variant}__{fur_base,linework}`);
         }
-        outSlots[poseSlot] = composeFur('body_torso', variant);
+        outSlots[poseSlot] = fitSlot(composeFur('body_torso', variant), variants.body, false);
       }
     }
 
@@ -795,4 +795,43 @@ export async function createCatCompositorAsync(
     await yieldFn();
   }
   return compositor;
+}
+
+// #260. Map the painted tail root to (116,512) in the rig's 1024px
+// texture. Coefficients are inverse rotation / scale, shared with Android.
+// Pose scaling is about the torso centre, after tint, masks and linework.
+function fitSlot(src: RgbaImage, variant: string, tail: boolean): RgbaImage {
+  let xx = 1, xy = 0, yy = 1, rootX = 512, rootY = 512;
+  if (tail) {
+    switch (variant) {
+      case 'long_straight': xx = yy = 0.94; xy = 0.85; rootX = 148; rootY = 830; break;
+      case 'fluffy_plume': xx = yy = 1.00; xy = 0.89; rootX = 172; rootY = 790; break;
+      case 'kinked_kirin': xx = yy = 0.38; xy = 1.04; rootX = 325; rootY = 870; break;
+      default: return src;
+    }
+  } else {
+    switch (variant) {
+      case 'chubby': xx = 0.94; break;
+      case 'large_fluffy': xx = 0.96; yy = 0.96; break;
+      case 'giant_fluffy': xx = 0.93; yy = 0.94; break;
+      case 'short_legs': yy = 1.08; break;
+      default: return src;
+    }
+  }
+  const { width, height } = src;
+  const data = new Uint8Array(src.data.length);
+  const unit = width / 1024;
+  for (let y = 0; y < height; y++) {
+    const dy = y + 0.5 - height / 2;
+    for (let x = 0; x < width; x++) {
+      const dx = x + 0.5 - (tail ? 116 : 512) * unit;
+      const sx = Math.floor(rootX * unit + xx * dx + xy * dy);
+      const sy = Math.floor(rootY * unit - xy * dx + yy * dy);
+      if (sx < 0 || sx >= width || sy < 0 || sy >= height) continue;
+      const from = (sy * width + sx) * 4;
+      const to = (y * width + x) * 4;
+      for (let c = 0; c < 4; c++) data[to + c] = src.data[from + c]!;
+    }
+  }
+  return { width, height, data };
 }
