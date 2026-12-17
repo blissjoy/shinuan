@@ -20,7 +20,13 @@ interface ExpectedError {
   keyword: string;
   /** keyword 為 required 時，可指定缺少的屬性名稱（params.missingProperty）。 */
   missingProperty?: string;
+  /** 可指定錯誤的 schemaPath 結尾，用來分辨同一位置、同一 keyword 的不同條件。 */
+  schemaPathSuffix?: string;
 }
+
+/** AI 產圖授權證據四類，順序與 schema 內 evidence 的 allOf 索引一致。 */
+const AI_EVIDENCE_KINDS = ['terms-version', 'account-plan', 'generation-date', 'prompt-record'] as const;
+const aiEvidenceSuffix = (i: number): string => `/license/properties/evidence/allOf/${i}/contains`;
 
 /** 48 份 invalid 的預期（依各檔 notes 與設計 §9、§18）。 */
 const INVALID_EXPECTED: Record<string, ExpectedError | ExpectedError[]> = {
@@ -48,7 +54,10 @@ const INVALID_EXPECTED: Record<string, ExpectedError | ExpectedError[]> = {
   'i22-output-file-dotdot.json': { instancePath: '/assets/0/output/file', keyword: 'pattern' },
   'i23-manifest-posix-absolute.json': { instancePath: '/assets/0/runtimeRef/manifest', keyword: 'pattern' },
   'i24-license-verified-incomplete.json': [
-    { instancePath: '/assets/0/license/evidence', keyword: 'contains' },
+    // 樣例只提供 terms-version，缺 account-plan、generation-date、prompt-record 三類，須逐類命中。
+    { instancePath: '/assets/0/license/evidence', keyword: 'contains', schemaPathSuffix: aiEvidenceSuffix(1) },
+    { instancePath: '/assets/0/license/evidence', keyword: 'contains', schemaPathSuffix: aiEvidenceSuffix(2) },
+    { instancePath: '/assets/0/license/evidence', keyword: 'contains', schemaPathSuffix: aiEvidenceSuffix(3) },
     { instancePath: '/assets/0/license/evidence/0', keyword: 'required', missingProperty: 'statedBy' },
     { instancePath: '/assets/0/license/evidence/1/ref/type', keyword: 'enum' },
   ],
@@ -136,14 +145,43 @@ describe('asset-registry schema（ajv Draft 2020-12，strict）', () => {
               e.instancePath === exp.instancePath &&
               e.keyword === exp.keyword &&
               (exp.missingProperty === undefined ||
-                (e.params as { missingProperty?: string }).missingProperty === exp.missingProperty),
+                (e.params as { missingProperty?: string }).missingProperty === exp.missingProperty) &&
+              (exp.schemaPathSuffix === undefined || e.schemaPath.endsWith(exp.schemaPathSuffix)),
           );
           expect(
             hit,
-            `預期 ${exp.instancePath}｜${exp.keyword}${exp.missingProperty ? `（${exp.missingProperty}）` : ''}，實際 ${summary.join(' ; ')}`,
+            `預期 ${exp.instancePath}｜${exp.keyword}${exp.missingProperty ? `（${exp.missingProperty}）` : ''}${exp.schemaPathSuffix ? `（${exp.schemaPathSuffix}）` : ''}，實際 ${summary.join(' ; ')}`,
           ).toBe(true);
         }
       });
     }
+  });
+
+  describe('AI 產圖授權證據四類各自必備（由 valid 樣例逐類移除）', () => {
+    const BASE = 'license-verified-after-the-fact.registry.json';
+    type Evidence = { kind?: string };
+    type Registry = { assets: { license: { evidence: Evidence[] } }[] };
+
+    it('基準樣例四類齊全且通過', () => {
+      const base = loadFixture('valid', BASE) as Registry;
+      expect(base.assets[0]!.license.evidence.map((e) => e.kind)).toEqual([...AI_EVIDENCE_KINDS]);
+      expect(validate(base), JSON.stringify(validate.errors)).toBe(true);
+    });
+
+    AI_EVIDENCE_KINDS.forEach((kind, i) => {
+      it(`缺 ${kind} 時失敗，且只命中該類的 contains`, () => {
+        const reg = loadFixture('valid', BASE) as Registry;
+        const asset = reg.assets[0]!;
+        asset.license.evidence = asset.license.evidence.filter((e) => e.kind !== kind);
+        expect(validate(reg)).toBe(false);
+        const containsErrors = (validate.errors ?? []).filter(
+          (e) => e.instancePath === '/assets/0/license/evidence' && e.keyword === 'contains',
+        );
+        const hits = AI_EVIDENCE_KINDS.map((_, j) => containsErrors.some((e) => e.schemaPath.endsWith(aiEvidenceSuffix(j))));
+        expect(hits, JSON.stringify(containsErrors.map((e) => e.schemaPath))).toEqual(
+          AI_EVIDENCE_KINDS.map((_, j) => j === i),
+        );
+      });
+    });
   });
 });
