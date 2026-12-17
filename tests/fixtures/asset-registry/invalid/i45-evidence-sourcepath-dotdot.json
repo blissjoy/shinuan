@@ -1,0 +1,15 @@
+{
+  "kind": "evidence-index", "registrySchemaVersion": 1, "sourceRoot": "rawPathPolicy.approvedPrefix",
+  "files": [
+    {
+      "id": "art-dev1.gemini-antigravity-probe",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-DEV1/gemini-antigravity-probe.md",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "role": "verification-report", "task": "SHINUAN-ART-DEV1", "sourceKind": "dropbox",
+      "sourcePath": "tasks\\..\\..\\..\\Users\\x\\.gemini\\oauth_creds.json",
+      "copyMode": "verbatim", "copiedAt": "2026-12-17",
+      "secretScan": { "result": "no-findings", "method": "樣例", "date": "2026-12-17" }
+    }
+  ],
+  "notes": "反例 i45：sourcePath 不得含 .. 段落（避免指向核准前綴以外，例如 .gemini 根目錄憑證檔）"
+}

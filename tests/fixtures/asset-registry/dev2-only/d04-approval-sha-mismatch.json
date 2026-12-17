@@ -1,0 +1,21 @@
+{
+  "kind": "collection", "registrySchemaVersion": 1, "collection": "scene", "runtimeManifest": "assets/scene/manifest.json",
+  "assets": [
+    {
+      "assetId": "scene:room_bg__cozy_night", "version": 1, "status": "approved", "classification": "formal",
+      "runtimeRef": { "manifest": "assets/scene/manifest.json", "keyField": "path", "key": "assets/scene/backgrounds/room_bg__cozy_night.png" },
+      "output": { "file": "assets/scene/backgrounds/room_bg__cozy_night.png", "sha256": "714b7d76dab3954b203112fce0c6effeb57b63109171099ab0224523aa08ef16" },
+      "source": { "origin": "ai-generated", "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-01\\room_bg__cozy_night.png", "rawSha256": "714b7d76dab3954b203112fce0c6effeb57b63109171099ab0224523aa08ef16", "rawStage": { "state": "unknown", "reason": "樣例" }, "prompt": { "state": "unknown", "reason": "樣例" }, "generator": { "state": "unknown", "reason": "樣例" }, "references": { "state": "unknown", "reason": "樣例" }, "retouch": { "state": "unknown", "reason": "樣例" } },
+      "processing": { "state": "unknown", "reason": "樣例" }, "dependsOn": { "state": "na", "reason": "樣例" },
+      "license": { "status": "provisional", "evidence": { "state": "unknown", "reason": "樣例" } },
+      "approvals": {
+        "qa": { "state": "unknown", "reason": "樣例" },
+        "po": [
+          { "decision": "approved", "approver": "PO", "date": "2026-12-17", "basis": [{ "type": "pr", "number": 217 }], "boundSha256": "1111111111111111111111111111111111111111111111111111111111111111", "assetVersion": 1 }
+        ]
+      },
+      "history": { "state": "na", "reason": "樣例" },
+      "notes": "DEV-2 專用 d04（ART-01-73、DEV-4 核准後改檔失效）：schema 通過；綁定雜湊不等於 output.sha256，核准無效，status=approved 須判 FAIL"
+    }
+  ]
+}

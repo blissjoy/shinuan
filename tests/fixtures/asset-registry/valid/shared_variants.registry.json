@@ -1,0 +1,90 @@
+{
+  "kind": "collection",
+  "registrySchemaVersion": 1,
+  "collection": "shared_variants",
+  "runtimeManifest": "assets/cats/shared_variants/manifest.json",
+  "assets": [
+    {
+      "assetId": "shared_variants:arm_L__short_legs__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "arm_L__short_legs__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/arm_L__short_legs__fur_base.png",
+        "sha256": "b7eee16d35169a1b4eb029090a64462ffd88cf78274d16c68cbe227c5c954537"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-05\\cutouts\\arm_pair__short_legs__fur_base.png",
+        "rawSha256": "57e402770b52cfff3d7cf45f8bcb6d70d3c21be0c7eae02907cf9063c4b9b374",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "catalog-heuristic",
+          "ref": { "type": "repo-file", "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md" }
+        },
+        "generator": {
+          "service": "gemini-web",
+          "model": { "state": "unknown", "reason": "逐圖模型版本無紀錄（WP-A S03.2）" },
+          "parameters": { "state": "unknown", "reason": "逐圖生成參數無紀錄（WP-A S03.2）" },
+          "basis": [
+            { "type": "po-decision", "task": "SHINUAN-ART-01", "decision": "D9" },
+            { "type": "po-decision", "task": "SHINUAN-ART-DEV1", "decision": "D3" }
+          ]
+        },
+        "references": { "state": "unknown", "reason": "逐圖 Reference 欄位不存在（WP-A S03.2）" },
+        "retouch": { "state": "unknown", "reason": "無逐資產人工修圖紀錄（WP-A S03.2）" }
+      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": { "state": "unknown", "reason": "batch 去背、縮放、轉檔工具找不到可重跑腳本（WP-A S03.2）" },
+          "parameters": { "state": "unknown", "reason": "同上，參數無紀錄" },
+          "linkage": { "state": "unknown", "reason": "生成原檔到 cutout 只有名稱鏈（WP-A S03.2、S04），未做位元組或像素比對" }
+        },
+        {
+          "stage": "cutout-to-output",
+          "tool": {
+            "name": "shinuan-art-intake",
+            "version": "v1",
+            "ref": { "type": "repo-file", "path": "scripts/art-pipeline/intake.mjs" }
+          },
+          "parameters": {
+            "values": { "split": "pair", "index": 0 }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              { "type": "repo-file", "path": "scripts/art-pipeline/intake.mjs" }
+            ],
+            "note": "示意：intake 由 cutout 切出左右件；是否可重跑得到相同位元組須由 DEV-3 實跑確認，未確認就改填標記"
+          }
+        }
+      ],
+      "dependsOn": { "state": "na", "reason": "fur_base 為基底層，無上游資產依賴" },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 聲明未標示之 AI 圖由 PO 以 Gemini 網頁版產生；此為來源聲明，不是條款或帳號方案證據（D9、D15）",
+            "ref": { "type": "po-decision", "task": "SHINUAN-ART-01", "decision": "D9" },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": { "state": "unknown", "reason": "QA 證據為 PR 層級，未綁逐資產雜湊（WP-B 1.4）" },
+        "po": { "state": "unknown", "reason": "批次核准未綁雜湊；待 DEV-3 依證據回填" }
+      },
+      "history": { "state": "na", "reason": "登錄起始版本；登錄前變更見 Git 歷史" },
+      "notes": "DEV-1 設計樣例，非回填資料；rawPath 由 runtime 清冊 source.path 加核准前綴換算；原圖名 arm_pair__short_legs__fur_base 在 gemini-genimg.csv 查無 Antigravity 呼叫，故維持 gemini-web"
+    }
+  ]
+}

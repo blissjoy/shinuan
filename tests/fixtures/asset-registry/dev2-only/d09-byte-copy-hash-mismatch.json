@@ -1,0 +1,17 @@
+{
+  "kind": "collection", "registrySchemaVersion": 1, "collection": "rive", "runtimeManifest": "assets/rive/shinuan_cat_core.manifest.json",
+  "assets": [
+    {
+      "assetId": "rive:android_rive_spike__databind_probe", "version": 1, "status": "processed", "classification": "test",
+      "runtimeRef": { "state": "na", "reason": "樣例" },
+      "output": { "file": "apps/android-rive-spike/android/app/src/main/res/raw/databind_probe.riv", "sha256": "cb926c43a51248df3097acf046dff3360b83c656a2200f71ac6cd85433372a90" },
+      "source": { "origin": { "state": "na", "reason": "樣例" }, "rawPath": { "state": "na", "reason": "樣例" }, "rawSha256": { "state": "na", "reason": "樣例" }, "rawStage": { "state": "na", "reason": "樣例" }, "prompt": { "state": "na", "reason": "樣例" }, "generator": { "state": "na", "reason": "樣例" }, "references": { "state": "na", "reason": "樣例" }, "retouch": { "state": "na", "reason": "樣例" } },
+      "processing": { "state": "unknown", "reason": "樣例" },
+      "dependsOn": [ { "assetId": "rive:databind_probe", "relation": "byte-identical-copy", "boundSha256": "4c53bc3e99861e7fa2c94dc8689aa22facbfb2fdca98d764b115cd00a60e9b50" } ],
+      "license": { "status": "unknown", "evidence": { "state": "unknown", "reason": "樣例" } },
+      "approvals": { "qa": { "state": "na", "reason": "樣例" }, "po": { "state": "na", "reason": "樣例" } },
+      "history": { "state": "na", "reason": "樣例" },
+      "notes": "dev2-only d09：schema 通過；byte-identical-copy 的 boundSha256 必須等於本條 output.sha256 且等於目標現值，此處填了 databind_probe_ext 的雜湊，DEV-2 應判 FAIL"
+    }
+  ]
+}

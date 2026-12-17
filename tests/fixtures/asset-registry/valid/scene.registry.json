@@ -1,0 +1,215 @@
+{
+  "kind": "collection",
+  "registrySchemaVersion": 1,
+  "collection": "scene",
+  "runtimeManifest": "assets/scene/manifest.json",
+  "assets": [
+    {
+      "assetId": "scene:room_bg__cozy_night",
+      "version": 1,
+      "status": "reserved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/backgrounds/room_bg__cozy_night.png"
+      },
+      "output": {
+        "file": "assets/scene/backgrounds/room_bg__cozy_night.png",
+        "sha256": "714b7d76dab3954b203112fce0c6effeb57b63109171099ab0224523aa08ef16"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-01\\room_bg__cozy_night.png",
+        "rawSha256": "714b7d76dab3954b203112fce0c6effeb57b63109171099ab0224523aa08ef16",
+        "rawStage": { "state": "unknown", "reason": "Antigravity 輸出 JPG 與此 PNG 只有圖名對應，尚未像素比對，不能確認此檔是否為生成原檔的無損轉存" },
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "antigravity.f1e283c9-5c4c-40fb-b2ee-00f92eb7da28.transcript",
+            "anchor": "generate_image ImageName=room_bg__cozy_night 呼叫時間 2026-12-07 09:24:58（gemini-genimg.csv 第 446 行）"
+          }
+        },
+        "generator": {
+          "service": "antigravity-generate-image",
+          "model": "gemini-3.1-flash-image",
+          "parameters": {
+            "values": {
+              "aspectRatio": "9:16",
+              "plannerModel": "gemini-4-hydrogen-tiered-high",
+              "calledAtLocal": "2026-12-07 09:24:58"
+            }
+          },
+          "basis": [
+            { "type": "evidence", "id": "antigravity.f1e283c9-5c4c-40fb-b2ee-00f92eb7da28.transcript" },
+            { "type": "evidence", "id": "art-dev1.gemini-antigravity-probe" },
+            { "type": "po-decision", "task": "SHINUAN-ART-DEV1", "decision": "D3" }
+          ]
+        },
+        "references": [
+          { "type": "content-hash", "sha256": "43dc1d1763b7c17cfc0965fc4208228f998f3c68df8895a6df54055881b7d59d", "label": "repo 內參考圖 mom_exotic_cream.jpg 的 SHA256（參考圖 JPG 不登錄，D4 R2-Q1）；生圖上傳的任務副本是否與此位元組相同未比對" }
+        ],
+        "retouch": { "state": "unknown", "reason": "無逐資產人工修圖紀錄（WP-A S03.2）" }
+      },
+      "processing": [
+        {
+          "stage": "format-convert",
+          "tool": { "state": "unknown", "reason": "JPG 轉 PNG 的工具無紀錄" },
+          "parameters": { "values": { "from": "jpg", "to": "png" } },
+          "linkage": {
+            "method": "name-only",
+            "basis": [
+              { "type": "evidence", "id": "art-dev1.gemini-antigravity-probe" }
+            ],
+            "note": "候選生成原檔為備份內 room_bg_cozy_night_1796635514935.jpg（SHA256 028a1118…）；像素比對前 rawPath 不前移"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": { "state": "unknown", "reason": "scene 無 builder（WP-A S05 第 29 項）" },
+          "parameters": { "state": "na", "reason": "來源與正式檔位元組相同，無轉換" },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              { "type": "content-hash", "sha256": "714b7d76dab3954b203112fce0c6effeb57b63109171099ab0224523aa08ef16", "label": "batch-01 原檔與正式檔 SHA256 相同（runtime 清冊 source.sha256）" }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "scene:room_bg__warm_day",
+          "relation": "generation-reference",
+          "boundSha256": "0300b3df38a26874ae7717b585f240795fde3a5e11ef9b4ad85c33cc01c3e405"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "generation-date",
+            "summary": "Antigravity 生圖紀錄的呼叫時間（只依圖名對應到此圖）",
+            "ref": { "type": "evidence", "id": "antigravity.f1e283c9-5c4c-40fb-b2ee-00f92eb7da28.transcript" },
+            "recordedAt": "2026-12-07",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": { "state": "unknown", "reason": "PR 217 無獨立 QA 報告（WP-B 1.4），逐資產紀錄待 DEV-3 回填" },
+        "po": { "state": "unknown", "reason": "CATROOM-BG 裁定未綁逐檔雜湊；待 DEV-3 依證據回填" }
+      },
+      "reserved": {
+        "reason": "正式圖目前沒有 runtime 引用，標待用保留，日後由對應功能的 Issue 接線",
+        "basis": [
+          { "type": "po-decision", "task": "SHINUAN-ART-01", "decision": "D8" }
+        ],
+        "wiring": { "state": "unknown", "reason": "接線 Issue 尚未立案" }
+      },
+      "history": { "state": "na", "reason": "登錄起始版本；登錄前變更見 Git 歷史" },
+      "notes": "DEV-1 設計樣例，非回填資料；示範 Antigravity 圖名對應（name-only）時 service 依 D3(3) 改記、但 Prompt 等級與 rawPath 不升級"
+    },
+    {
+      "assetId": "scene:room_bg__warm_day",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/backgrounds/room_bg__warm_day.png"
+      },
+      "output": {
+        "file": "assets/scene/backgrounds/room_bg__warm_day.png",
+        "sha256": "0300b3df38a26874ae7717b585f240795fde3a5e11ef9b4ad85c33cc01c3e405"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-01\\room_bg__warm_day.png",
+        "rawSha256": "0300b3df38a26874ae7717b585f240795fde3a5e11ef9b4ad85c33cc01c3e405",
+        "rawStage": { "state": "unknown", "reason": "Antigravity 輸出 JPG 與此 PNG 只做過抽樣像素比對（未達全圖差 0），依 D4 R2-Q6 rawPath 不前移，無法確認此檔是否為生成原檔的無損轉存" },
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "antigravity.006958ec-046a-45e3-88af-96ad2f314c20.transcript",
+            "anchor": "generate_image ImageName=room_bg__warm_day 呼叫時間 2026-12-07 09:18:22（gemini-genimg.csv 第 2 行；結果列存檔名 room_bg_warm_day_1796635117991.jpg）"
+          }
+        },
+        "generator": {
+          "service": "antigravity-generate-image",
+          "model": "gemini-3.1-flash-image",
+          "parameters": {
+            "values": {
+              "aspectRatio": "9:16",
+              "plannerModel": "gemini-4-hydrogen-tiered-high",
+              "calledAtLocal": "2026-12-07 09:18:22"
+            }
+          },
+          "basis": [
+            { "type": "evidence", "id": "antigravity.006958ec-046a-45e3-88af-96ad2f314c20.transcript" },
+            { "type": "evidence", "id": "art-dev1.gemini-antigravity-probe" },
+            { "type": "po-decision", "task": "SHINUAN-ART-DEV1", "decision": "D3" }
+          ]
+        },
+        "references": [
+          { "type": "content-hash", "sha256": "43dc1d1763b7c17cfc0965fc4208228f998f3c68df8895a6df54055881b7d59d", "label": "repo 內參考圖 mom_exotic_cream.jpg 的 SHA256（參考圖 JPG 不登錄，D4 R2-Q1）；生圖上傳的任務副本是否與此位元組相同未比對" }
+        ],
+        "retouch": { "state": "unknown", "reason": "無逐資產人工修圖紀錄（WP-A S03.2）" }
+      },
+      "processing": [
+        {
+          "stage": "format-convert",
+          "tool": { "state": "unknown", "reason": "JPG 轉 PNG 的工具無紀錄" },
+          "parameters": { "values": { "from": "jpg", "to": "png" } },
+          "linkage": {
+            "method": "pixel-identical-sampled",
+            "basis": [
+              { "type": "evidence", "id": "art-dev1.gemini-antigravity-probe" },
+              { "type": "evidence", "id": "art-dev1.pixel-compare-script" }
+            ],
+            "note": "每 4px 取樣 66,048 點像素差 0（probe 抽樣驗證），不是全圖比對；候選生成原檔為備份內 room_bg_warm_day_1796635117991.jpg（SHA256 b11450aa…）。須逐張全圖像素比對差 0（或位元組相同）才可改記 pixel-identical 並前移 rawPath（D4 R2-Q6）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": { "state": "unknown", "reason": "scene 無 builder（WP-A S05 第 29 項）" },
+          "parameters": { "state": "na", "reason": "batch-01 PNG 與正式檔位元組相同，無轉換" },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              { "type": "content-hash", "sha256": "0300b3df38a26874ae7717b585f240795fde3a5e11ef9b4ad85c33cc01c3e405", "label": "batch-01 PNG 與正式檔 SHA256 相同（runtime 清冊 source.sha256）" }
+            ]
+          }
+        }
+      ],
+      "dependsOn": { "state": "na", "reason": "上傳參考圖 mom_exotic_cream.jpg 不登錄（D4 R2-Q1），改記在 source.references；無其他已登錄上游資產" },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "prompt-record",
+            "summary": "Antigravity 生圖紀錄內的 Prompt 全文（原樣副本；只依圖名對應到此圖）",
+            "ref": { "type": "evidence", "id": "antigravity.006958ec-046a-45e3-88af-96ad2f314c20.transcript" },
+            "recordedAt": "2026-12-07",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "Antigravity 生圖紀錄的呼叫時間",
+            "ref": { "type": "evidence", "id": "antigravity.006958ec-046a-45e3-88af-96ad2f314c20.transcript" },
+            "recordedAt": "2026-12-07",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": { "state": "unknown", "reason": "PR 217 無獨立 QA 報告（WP-B 1.4），逐資產紀錄待 DEV-3 回填" },
+        "po": { "state": "unknown", "reason": "CATROOM-BG 裁定未綁逐檔雜湊；待 DEV-3 依證據回填" }
+      },
+      "history": { "state": "na", "reason": "登錄起始版本；登錄前變更見 Git 歷史" },
+      "notes": "DEV-1 設計樣例，非回填資料；示範只有抽樣像素比對時 rawPath 不前移（D4 R2-Q6）、Prompt 記 name-matched-record。備份內候選檔是否存在 UNVERIFIED。缺條款版本與帳號方案，故仍為 provisional"
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "kind": "collection",
+  "registrySchemaVersion": 1,
+  "collection": "fonts",
+  "runtimeManifest": { "state": "na", "reason": "字型沒有 JSON runtime 清冊，來源紀錄為 assets/fonts/jf-openhuninn-2.1/SOURCE.md" },
+  "assets": [
+    {
+      "assetId": "fonts:android_vertical_slice__jf_openhuninn",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": { "state": "na", "reason": "字型無 JSON runtime 清冊" },
+      "output": {
+        "file": "apps/android-vertical-slice/android/app/src/main/assets/fonts/jf-openhuninn.ttf",
+        "sha256": "9d5bf4932d31fe94c18cd8cfddc98bc1b14ce10f4e354c682179db290a99c825"
+      },
+      "source": {
+        "origin": "third-party",
+        "rawPath": { "state": "na", "reason": "位元組副本，來源見 dependsOn 目標" },
+        "rawSha256": { "state": "na", "reason": "同上" },
+        "rawStage": { "state": "na", "reason": "同上" },
+        "prompt": { "state": "na", "reason": "第三方字型，非生成" },
+        "generator": { "state": "na", "reason": "第三方字型，非生成" },
+        "references": { "state": "na", "reason": "同上" },
+        "retouch": { "state": "na", "reason": "位元組副本" }
+      },
+      "processing": [
+        {
+          "stage": "import-copy",
+          "tool": { "state": "unknown", "reason": "複製方式無紀錄" },
+          "parameters": { "state": "na", "reason": "位元組原樣複製（改檔名）" },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              { "type": "content-hash", "sha256": "9d5bf4932d31fe94c18cd8cfddc98bc1b14ce10f4e354c682179db290a99c825", "label": "與 assets/fonts 版本相同（WP-A S02.1）" }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        { "assetId": "fonts:jf_openhuninn_2_1", "relation": "byte-identical-copy", "boundSha256": "9d5bf4932d31fe94c18cd8cfddc98bc1b14ce10f4e354c682179db290a99c825" }
+      ],
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "license-text",
+            "summary": "SIL Open Font License 1.1 全文，取自官方 v2.1 標籤（SHA256 5df6de36…，與 SOURCE.md 一致）",
+            "ref": { "type": "repo-file", "path": "assets/fonts/jf-openhuninn-2.1/LICENSE" },
+            "recordedAt": "2026-12-08",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": { "state": "unknown", "reason": "逐資產 QA 紀錄未查證" },
+        "po": { "state": "unknown", "reason": "逐資產核准紀錄未查證" }
+      },
+      "history": { "state": "na", "reason": "登錄起始版本；登錄前變更見 Git 歷史" },
+      "notes": "DEV-1 設計樣例，非回填資料；OFL 要求隨 App 散布附 LICENSE 全文，是否已附屬 DEV-4 發布閘門檢查"
+    },
+    {
+      "assetId": "fonts:jf_openhuninn_2_1",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": { "state": "na", "reason": "字型無 JSON runtime 清冊" },
+      "output": {
+        "file": "assets/fonts/jf-openhuninn-2.1/jf-openhuninn-2.1.ttf",
+        "sha256": "9d5bf4932d31fe94c18cd8cfddc98bc1b14ce10f4e354c682179db290a99c825"
+      },
+      "source": {
+        "origin": "third-party",
+        "rawPath": { "state": "na", "reason": "原檔取自官方 Release 網址，不在本機核准前綴下；見 references" },
+        "rawSha256": { "state": "na", "reason": "官方原檔未修改即入庫（SOURCE.md），雜湊見 output.sha256" },
+        "rawStage": "delivered",
+        "prompt": { "state": "na", "reason": "第三方字型，非生成" },
+        "generator": { "state": "na", "reason": "第三方字型，非生成" },
+        "references": [
+          { "type": "url", "url": "https://github.com/justfont/open-huninn-font/releases/tag/v2.1", "retrievedAt": "2026-12-08" },
+          { "type": "repo-file", "path": "assets/fonts/jf-openhuninn-2.1/SOURCE.md" }
+        ],
+        "retouch": {
+          "performed": false,
+          "basis": [
+            { "type": "repo-file", "path": "assets/fonts/jf-openhuninn-2.1/SOURCE.md", "anchor": "兩檔皆為官方原檔：未修改、未子集化、未轉檔" }
+          ]
+        }
+      },
+      "processing": [
+        {
+          "stage": "import-copy",
+          "tool": { "state": "na", "reason": "人工下載官方檔" },
+          "parameters": { "state": "na", "reason": "未修改" },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              { "type": "content-hash", "sha256": "9d5bf4932d31fe94c18cd8cfddc98bc1b14ce10f4e354c682179db290a99c825", "label": "SOURCE.md 記載的官方檔 SHA256 與 repo 檔相同（WP-A S02.1 VERIFIED）" }
+            ]
+          }
+        }
+      ],
+      "dependsOn": { "state": "na", "reason": "第三方原檔，無上游登錄資產" },
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "license-text",
+            "summary": "SIL Open Font License 1.1 全文，取自官方 v2.1 標籤（SHA256 5df6de36…，與 SOURCE.md 一致）",
+            "ref": { "type": "repo-file", "path": "assets/fonts/jf-openhuninn-2.1/LICENSE" },
+            "recordedAt": "2026-12-08",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": { "state": "unknown", "reason": "逐資產 QA 紀錄未查證" },
+        "po": { "state": "unknown", "reason": "SHINUAN-VS-WEB-01 相關裁定未綁逐檔雜湊，待 DEV-3 查證" }
+      },
+      "history": { "state": "na", "reason": "登錄起始版本；登錄前變更見 Git 歷史" },
+      "notes": "DEV-1 設計樣例，非回填資料；示範 third-party＋license-text 可通過 R5，但 status 非 approved，推導 productionEligible 仍為 false"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "kind": "collection", "registrySchemaVersion": 1, "collection": "fonts", "runtimeManifest": { "state": "na", "reason": "樣例" },
+  "assets": [
+    {
+      "assetId": "fonts:jf_openhuninn_2_1", "version": 1, "status": "processed", "classification": "formal",
+      "runtimeRef": { "state": "na", "reason": "樣例" },
+      "output": { "file": "assets/fonts/jf-openhuninn-2.1/jf-openhuninn-2.1.ttf", "sha256": "9d5bf4932d31fe94c18cd8cfddc98bc1b14ce10f4e354c682179db290a99c825" },
+      "source": { "origin": "third-party", "rawPath": { "state": "na", "reason": "樣例" }, "rawSha256": { "state": "na", "reason": "樣例" }, "rawStage": "delivered", "prompt": { "state": "na", "reason": "樣例" }, "generator": { "state": "na", "reason": "樣例" }, "references": { "state": "na", "reason": "樣例" }, "retouch": { "state": "na", "reason": "樣例" } },
+      "processing": { "state": "unknown", "reason": "樣例" }, "dependsOn": { "state": "na", "reason": "樣例" },
+      "license": {
+        "status": "verified",
+        "evidence": [
+          { "kind": "other", "summary": "官方 Release 頁面", "ref": { "type": "url", "url": "https://github.com/justfont/open-huninn-font/releases/tag/v2.1" }, "recordedAt": "2026-12-08", "capturedFrom": "archived-copy" }
+        ]
+      },
+      "approvals": { "qa": { "state": "unknown", "reason": "樣例" }, "po": { "state": "unknown", "reason": "樣例" } },
+      "history": { "state": "na", "reason": "樣例" },
+      "notes": "反例 i46（R5，D2 Q13 字型）：第三方素材標 verified 但沒有 license-text 或 contract"
+    }
+  ]
+}

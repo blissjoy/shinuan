@@ -1,0 +1,18 @@
+{
+  "kind": "index",
+  "registrySchemaVersion": 1,
+  "rawPathPolicy": {
+    "approvedPrefix": "D:\\Dropbox\\ai-bridge\\shinuan\\",
+    "rootEnvVar": "SHINUAN_ART_RAW_ROOT",
+    "comparison": "windows-case-insensitive-with-trailing-separator"
+  },
+  "collections": [
+    {
+      "collection": "fonts",
+      "registryFile": "assets/registry/fonts.registry.json",
+      "runtimeManifest": { "state": "na", "reason": "樣例" }
+    }
+  ],
+  "evidenceIndexFile": "assets/registry/evidence/index.json",
+  "exclusions": { "state": "na", "reason": "樣例" }
+}

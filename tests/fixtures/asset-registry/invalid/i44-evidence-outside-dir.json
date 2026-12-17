@@ -1,0 +1,15 @@
+{
+  "kind": "evidence-index", "registrySchemaVersion": 1, "sourceRoot": "rawPathPolicy.approvedPrefix",
+  "files": [
+    {
+      "id": "art-dev1.gemini-antigravity-probe",
+      "file": "docs/art-evidence/gemini-antigravity-probe.md",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "role": "verification-report", "task": "SHINUAN-ART-DEV1", "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-DEV1\\evidence\\gemini-antigravity-probe.md",
+      "copyMode": "verbatim", "copiedAt": "2026-12-17",
+      "secretScan": { "result": "no-findings", "method": "樣例", "date": "2026-12-17" }
+    }
+  ],
+  "notes": "反例 i44：證據副本必須放在 assets/registry/evidence/ 之下"
+}

@@ -1,0 +1,84 @@
+{
+  "kind": "evidence-index",
+  "registrySchemaVersion": 1,
+  "sourceRoot": "rawPathPolicy.approvedPrefix",
+  "files": [
+    {
+      "id": "antigravity.006958ec-046a-45e3-88af-96ad2f314c20.transcript",
+      "file": "assets/registry/evidence/antigravity/006958ec-046a-45e3-88af-96ad2f314c20/transcript_full.jsonl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "art-assets\\evidence\\antigravity-brain-20261217\\006958ec-046a-45e3-88af-96ad2f314c20\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": { "result": "no-findings", "method": "示意值：掃描尚未執行", "date": "2026-12-17" },
+      "notes": "DEV-1 設計樣例：sha256 為全零示意值，DEV-2 實跑應判 FAIL（雜湊不符）；備份目錄結構假設與 brain 相同，UNVERIFIED"
+    },
+    {
+      "id": "antigravity.f1e283c9-5c4c-40fb-b2ee-00f92eb7da28.transcript",
+      "file": "assets/registry/evidence/antigravity/f1e283c9-5c4c-40fb-b2ee-00f92eb7da28/transcript_full.jsonl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "art-assets\\evidence\\antigravity-brain-20261217\\f1e283c9-5c4c-40fb-b2ee-00f92eb7da28\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": { "result": "no-findings", "method": "示意值：掃描尚未執行", "date": "2026-12-17" },
+      "notes": "DEV-1 設計樣例：sha256 為全零示意值"
+    },
+    {
+      "id": "art-dev1.gemini-antigravity-probe",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-DEV1/gemini-antigravity-probe.md",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "role": "verification-report",
+      "task": "SHINUAN-ART-DEV1",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-DEV1\\evidence\\gemini-antigravity-probe.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": { "result": "no-findings", "method": "示意值：掃描尚未執行", "date": "2026-12-17" },
+      "notes": "DEV-1 設計樣例：sha256 為全零示意值"
+    },
+    {
+      "id": "art-dev1.pixel-compare-script",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-DEV1/pixel-compare.ps1",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "role": "verification-script",
+      "task": "SHINUAN-ART-DEV1",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-DEV1\\evidence\\pixel-compare.ps1",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": { "result": "no-findings", "method": "示意值：掃描尚未執行", "date": "2026-12-17" },
+      "notes": "DEV-1 設計樣例：sha256 為全零示意值"
+    },
+    {
+      "id": "po-decisions.shinuan-art-01.20261217",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-01/po-decisions.20261217.md",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "role": "po-decisions",
+      "task": "SHINUAN-ART-01",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-01\\po-decisions.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": { "result": "no-findings", "method": "示意值：掃描尚未執行", "date": "2026-12-17" },
+      "notes": "DEV-1 設計樣例：快照檔名帶日期，原檔日後增修時另存新快照，不覆寫舊副本"
+    },
+    {
+      "id": "po-decisions.shinuan-art-dev1.20261217",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-DEV1/po-decisions.20261217.md",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "role": "po-decisions",
+      "task": "SHINUAN-ART-DEV1",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-DEV1\\po-decisions.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": { "result": "no-findings", "method": "示意值：掃描尚未執行", "date": "2026-12-17" },
+      "notes": "DEV-1 設計樣例：sha256 為全零示意值"
+    }
+  ],
+  "notes": "DEV-1 設計樣例，非回填資料。所有 sha256 與 secretScan 皆為示意，不代表已複製或已掃描"
+}

@@ -1,0 +1,919 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:shinuan:art:asset-registry:schema:1",
+  "title": "SHINUAN 統一美術資產登錄檔（registry）Schema 草案 v1（R4 修訂）",
+  "description": "DEV-1（#270）設計草案 R2，依 SHINUAN-ART-DEV1 po-decisions D2、D3 與 SHINUAN-ART-01 D20 修訂；尚未實作、尚未經機器驗證。驗證器依 D2 Q10 採 ajv（Draft 2020-12 入口）。只使用 Draft 2020-12 關鍵字子集：type、enum、const、required、properties、additionalProperties、items、minItems、maxItems、uniqueItems、minLength、maxLength、minimum、minProperties、propertyNames、pattern、allOf、anyOf、oneOf、not、if/then/else、contains、$ref/$defs；不使用 format。一份文件只能是 index、collection、evidence-index 三者之一（以 kind 區分）。",
+  "oneOf": [
+    { "$ref": "#/$defs/indexDocument" },
+    { "$ref": "#/$defs/collectionDocument" },
+    { "$ref": "#/$defs/evidenceIndexDocument" }
+  ],
+  "$defs": {
+    "marker": {
+      "description": "明確標示缺證或不適用（D2 Q8）。state=unknown（應有但找不到證據）、na（不適用）；reason 必填。任何欄位不得以空字串、null、空陣列代替本標記。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "reason"],
+      "properties": {
+        "state": { "enum": ["unknown", "na"] },
+        "reason": { "$ref": "#/$defs/safeText" }
+      }
+    },
+    "safeText": {
+      "description": "自由文字。不得為空、不得前後空白、不得含絕對路徑（磁碟代號、UNC、/home、/Users）、控制字元與常見權杖樣式（§3.1.6）。R2 加入 Google OAuth 存取權杖與 API 金鑰樣式。",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "allOf": [
+        { "not": { "pattern": "(^|[^A-Za-z0-9])[A-Za-z]:[\\\\/]" } },
+        { "not": { "pattern": "\\\\\\\\" } },
+        { "not": { "pattern": "(^|[^A-Za-z0-9.])/(home|Users|root)/" } },
+        { "not": { "pattern": "[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F]" } },
+        { "not": { "pattern": "^\\s|\\s$" } },
+        { "not": { "pattern": "(ghp_|gho_|ghs_|github_pat_|xox[bp]-|AKIA[0-9A-Z]{16}|-----BEGIN|ya29\\.|AIza[0-9A-Za-z_\\-]{35})" } }
+      ]
+    },
+    "idToken": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.\\-]{0,127}$"
+    },
+    "positiveInt": { "type": "integer", "minimum": 1 },
+    "sha256": {
+      "description": "小寫 16 進位 SHA-256。",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "gitSha": {
+      "description": "完整 40 碼小寫 Git commit SHA。",
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "date": {
+      "description": "YYYY-MM-DD（台北日期）。",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "assetRelPath": {
+      "description": "repo 根相對路徑（資產與清冊用，嚴格 ASCII）：只用 /，不得以 / 開頭，段落不得以 . 開頭或結尾，不得有 ..、反斜線、冒號、~、保留裝置名。",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 260,
+      "allOf": [
+        { "pattern": "^[A-Za-z0-9_][A-Za-z0-9_\\-]*(\\.[A-Za-z0-9_\\-]+)*(/[A-Za-z0-9_][A-Za-z0-9_\\-]*(\\.[A-Za-z0-9_\\-]+)*)*$" },
+        { "not": { "pattern": "(^|/)([Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][0-9]|[Ll][Pp][Tt][0-9])(\\.|/|$)" } }
+      ]
+    },
+    "docRelPath": {
+      "description": "repo 根相對路徑（文件類證據，允許中文、空白、括號）：只用 /，不得以 / 或 . 開頭，不得有 ..、反斜線、冒號、萬用字元、控制字元；段落不得以句點或空白結尾；不得含 8.3 短檔名與保留裝置名。",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "allOf": [
+        { "pattern": "^[^\\\\/:*?\"<>|\\x00-\\x1F. ][^\\\\/:*?\"<>|\\x00-\\x1F]*(/[^\\\\/:*?\"<>|\\x00-\\x1F. ][^\\\\/:*?\"<>|\\x00-\\x1F]*)*$" },
+        { "not": { "pattern": "[. ](/|$)" } },
+        { "not": { "pattern": "~[0-9]" } },
+        { "not": { "pattern": "(^|/)([Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][0-9]|[Ll][Pp][Tt][0-9])(\\.[^/]*)?(/|$)" } }
+      ]
+    },
+    "evidenceRelPath": {
+      "description": "R2（D2 Q4、D3(2)）：複製進 repo 的證據檔位置，必須在 assets/registry/evidence/ 之下；其餘限制同 docRelPath。",
+      "type": "string",
+      "allOf": [
+        { "$ref": "#/$defs/docRelPath" },
+        { "pattern": "^assets/registry/evidence/" }
+      ]
+    },
+    "prefixRelPath": {
+      "description": "R2：相對於 index.rawPathPolicy.approvedPrefix 的路徑（只用反斜線），用來記錄證據副本的原始位置，不是絕對路徑（§3.1.1 仍只允許 rawPath 寫絕對路徑）。允許段落以句點開頭（例如 .system_generated），但不得為 . 或 .. 段落、不得以句點或空白結尾、不得含冒號、8.3 短檔名與保留裝置名。",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "allOf": [
+        { "pattern": "^[^\\\\/:*?\"<>|\\x00-\\x1F]+(\\\\[^\\\\/:*?\"<>|\\x00-\\x1F]+)*$" },
+        { "not": { "pattern": "(^|\\\\)\\.{1,2}(\\\\|$)" } },
+        { "not": { "pattern": "[. ](\\\\|$)" } },
+        { "not": { "pattern": "~[0-9]" } },
+        { "not": { "pattern": "(^|\\\\)([Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][0-9¹²³]|[Ll][Pp][Tt][0-9¹²³]|[Cc][Oo][Nn][Ii][Nn]\\$|[Cc][Oo][Nn][Oo][Uu][Tt]\\$)(\\.[^\\\\]*)?(\\\\|$)" } }
+      ]
+    },
+    "repoGlob": {
+      "description": "repo 根相對 glob（用於 index.exclusions 與 collections[].coverageGlobs）。",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 260,
+      "allOf": [
+        { "pattern": "^[A-Za-z0-9_*][A-Za-z0-9_.*\\-]*(/[A-Za-z0-9_*][A-Za-z0-9_.*\\-]*)*$" },
+        { "not": { "pattern": "\\.\\." } }
+      ]
+    },
+    "absRawPath": {
+      "description": "source.rawPath 專用（#270 §3.1）：Windows 磁碟絕對路徑、只用反斜線（D2 Q15）。schema 擋下 §3.1.4 全部字面禁止項；『必須以唯一核准前綴開頭（含結尾分隔符、不分大小寫；大小寫不同通過但警告，D2 Q9）』由 DEV-2 讀 index.rawPathPolicy 檢查，schema 不寫死前綴。",
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 400,
+      "allOf": [
+        { "pattern": "^[A-Za-z]:\\\\(?:[^\\\\/:*?\"<>|\\x00-\\x1F]+\\\\)*[^\\\\/:*?\"<>|\\x00-\\x1F]+$" },
+        { "not": { "pattern": "[. ](\\\\|$)" } },
+        { "not": { "pattern": "~[0-9]" } },
+        { "not": { "pattern": "(^|\\\\)([Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][0-9¹²³]|[Ll][Pp][Tt][0-9¹²³]|[Cc][Oo][Nn][Ii][Nn]\\$|[Cc][Oo][Nn][Oo][Uu][Tt]\\$)(\\.[^\\\\]*)?(\\\\|$)" } },
+        { "not": { "pattern": "^[A-Za-z]:\\\\([Uu][Ss][Ee][Rr][Ss]|[Dd][Oo][Cc][Uu][Mm][Ee][Nn][Tt][Ss] [Aa][Nn][Dd] [Ss][Ee][Tt][Tt][Ii][Nn][Gg][Ss])(\\\\|$)" } }
+      ]
+    },
+    "absPrefix": {
+      "description": "核准前綴：Windows 磁碟絕對路徑，必須以反斜線結尾；其餘字面限制同 absRawPath。",
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 260,
+      "allOf": [
+        { "pattern": "^[A-Za-z]:\\\\(?:[^\\\\/:*?\"<>|\\x00-\\x1F]+\\\\)*$" },
+        { "not": { "pattern": "[. ]\\\\" } },
+        { "not": { "pattern": "~[0-9]" } },
+        { "not": { "pattern": "^[A-Za-z]:\\\\([Uu][Ss][Ee][Rr][Ss]|[Dd][Oo][Cc][Uu][Mm][Ee][Nn][Tt][Ss] [Aa][Nn][Dd] [Ss][Ee][Tt][Tt][Ii][Nn][Gg][Ss])\\\\" } }
+      ]
+    },
+    "httpsUrl": {
+      "description": "只允許 https，且不得含查詢字串或錨點（降低權杖外洩風險）。",
+      "type": "string",
+      "maxLength": 500,
+      "pattern": "^https://[A-Za-z0-9.\\-]+(/[A-Za-z0-9._~%!$&'()*+,;=:@/\\-]*)?$"
+    },
+    "collectionName": {
+      "description": "R2（D2 Q13）：v1 收錄 5 份 PNG runtime 清冊對應集合，加上參考圖（art_references）、Rive .riv（rive）、字型（fonts）。啟動圖示依 D12 不收錄。",
+      "enum": ["exotic_flat_face", "shared_variants", "poses", "limb_masks", "scene", "art_references", "rive", "fonts"]
+    },
+    "assetId": {
+      "description": "<collection>:<key>（D2 Q3）；key 規則見設計文件 §5.1。",
+      "type": "string",
+      "maxLength": 160,
+      "pattern": "^(exotic_flat_face|shared_variants|poses|limb_masks|scene|art_references|rive|fonts):[A-Za-z0-9][A-Za-z0-9_]{0,127}$"
+    },
+    "evidenceId": {
+      "description": "R2：證據副本 ID（evidence-index 內唯一，DEV-2 檢查）。",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.\\-]{2,159}$"
+    },
+    "basisRef": {
+      "description": "核准與決策依據。",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "number"],
+          "properties": {
+            "type": { "const": "pr" },
+            "number": { "$ref": "#/$defs/positiveInt" },
+            "mergeCommit": { "$ref": "#/$defs/gitSha" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "sha"],
+          "properties": {
+            "type": { "const": "commit" },
+            "sha": { "$ref": "#/$defs/gitSha" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "issue", "commentId"],
+          "properties": {
+            "type": { "const": "issue-comment" },
+            "issue": { "$ref": "#/$defs/positiveInt" },
+            "commentId": { "$ref": "#/$defs/positiveInt" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "task", "decision"],
+          "properties": {
+            "type": { "const": "po-decision" },
+            "task": { "type": "string", "pattern": "^SHINUAN-[A-Z0-9][A-Z0-9\\-]{0,63}$" },
+            "decision": { "type": "string", "pattern": "^D[0-9]{1,3}$" }
+          }
+        }
+      ]
+    },
+    "basisList": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/basisRef" }
+    },
+    "evidenceRef": {
+      "description": "證據參照：basisRef 四種，加 repo-file、content-hash、url、evidence。R2（D2 Q4）刪除 dropbox-relative；Dropbox 證據一律複製進 repo，以 evidence{id} 參照 evidence-index。repo-file 不得指向 assets/registry/evidence/（副本必須經由 evidence-index 參照，才能核對雜湊）。",
+      "anyOf": [
+        { "$ref": "#/$defs/basisRef" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "path"],
+          "properties": {
+            "type": { "const": "repo-file" },
+            "path": {
+              "type": "string",
+              "allOf": [
+                { "$ref": "#/$defs/docRelPath" },
+                { "not": { "pattern": "^assets/registry/evidence/" } }
+              ]
+            },
+            "anchor": { "$ref": "#/$defs/safeText" },
+            "commit": { "$ref": "#/$defs/gitSha" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "sha256", "label"],
+          "properties": {
+            "type": { "const": "content-hash" },
+            "sha256": { "$ref": "#/$defs/sha256" },
+            "label": { "$ref": "#/$defs/safeText" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "url"],
+          "properties": {
+            "type": { "const": "url" },
+            "url": { "$ref": "#/$defs/httpsUrl" },
+            "retrievedAt": { "$ref": "#/$defs/date" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "id"],
+          "properties": {
+            "type": { "const": "evidence" },
+            "id": { "$ref": "#/$defs/evidenceId" },
+            "anchor": { "$ref": "#/$defs/safeText" }
+          }
+        }
+      ]
+    },
+    "paramsKnown": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ref"],
+          "properties": { "ref": { "$ref": "#/$defs/evidenceRef" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["values"],
+          "properties": {
+            "values": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": { "pattern": "^[A-Za-z][A-Za-z0-9_.\\-]{0,63}$" },
+              "additionalProperties": {
+                "oneOf": [
+                  { "$ref": "#/$defs/safeText" },
+                  { "type": "number" },
+                  { "type": "boolean" }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "runtimeRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["manifest", "keyField", "key"],
+      "properties": {
+        "manifest": { "$ref": "#/$defs/assetRelPath" },
+        "keyField": { "enum": ["id", "file", "path", "versionedFile"] },
+        "key": { "anyOf": [{ "$ref": "#/$defs/idToken" }, { "$ref": "#/$defs/assetRelPath" }] }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "sha256"],
+      "properties": {
+        "file": { "$ref": "#/$defs/assetRelPath" },
+        "sha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "promptRef": {
+      "description": "fidelity：verbatim＝原文且能對到產出此圖的那一次呼叫；name-matched-record＝原文紀錄存在，但只靠圖名對應，尚未以位元組或像素確認是哪一次呼叫的產出（R2）；catalog-heuristic＝規格目錄的啟發式對應。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fidelity", "ref"],
+      "properties": {
+        "fidelity": { "enum": ["verbatim", "name-matched-record", "catalog-heuristic"] },
+        "ref": { "$ref": "#/$defs/evidenceRef" }
+      }
+    },
+    "generator": {
+      "description": "R2（D3(3)，修正 ART-01 D9）：service 改為列舉，逐張依紀錄記錄。有 Antigravity generate_image 紀錄者記 antigravity-generate-image，model 必須已知、basis 必須含 evidence 副本；其餘維持 gemini-web（依 PO 聲明 D9）。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["service", "model", "parameters", "basis"],
+      "properties": {
+        "service": { "enum": ["gemini-web", "antigravity-generate-image", "other"] },
+        "serviceDetail": { "$ref": "#/$defs/safeText" },
+        "model": { "oneOf": [{ "$ref": "#/$defs/safeText" }, { "$ref": "#/$defs/marker" }] },
+        "parameters": { "oneOf": [{ "$ref": "#/$defs/paramsKnown" }, { "$ref": "#/$defs/marker" }] },
+        "basis": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/evidenceRef" } }
+      },
+      "allOf": [
+        {
+          "description": "G1：antigravity-generate-image ⇒ model 為已知字串，且 basis 至少含一筆 evidence 副本（生圖紀錄）。",
+          "if": { "required": ["service"], "properties": { "service": { "const": "antigravity-generate-image" } } },
+          "then": {
+            "properties": {
+              "model": { "type": "string" },
+              "basis": { "type": "array", "contains": { "type": "object", "required": ["type"], "properties": { "type": { "const": "evidence" } } } }
+            }
+          }
+        },
+        {
+          "description": "G2：gemini-web ⇒ basis 必須含 SHINUAN-ART-01 D9（PO 聲明）。",
+          "if": { "required": ["service"], "properties": { "service": { "const": "gemini-web" } } },
+          "then": {
+            "properties": {
+              "basis": {
+                "type": "array",
+                "contains": {
+                  "type": "object",
+                  "required": ["type", "task", "decision"],
+                  "properties": { "type": { "const": "po-decision" }, "task": { "const": "SHINUAN-ART-01" }, "decision": { "const": "D9" } }
+                }
+              }
+            }
+          }
+        },
+        {
+          "description": "G3：other ⇒ serviceDetail 必填。",
+          "if": { "required": ["service"], "properties": { "service": { "const": "other" } } },
+          "then": { "required": ["serviceDetail"], "properties": { "serviceDetail": {} } }
+        }
+      ]
+    },
+    "retouchDone": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["performed", "records"],
+      "properties": {
+        "performed": { "const": true },
+        "records": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["date", "by", "description", "basis"],
+            "properties": {
+              "date": { "oneOf": [{ "$ref": "#/$defs/date" }, { "$ref": "#/$defs/marker" }] },
+              "by": { "oneOf": [{ "$ref": "#/$defs/safeText" }, { "$ref": "#/$defs/marker" }] },
+              "description": { "$ref": "#/$defs/safeText" },
+              "basis": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/evidenceRef" } }
+            }
+          }
+        }
+      }
+    },
+    "retouchNone": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["performed", "basis"],
+      "properties": {
+        "performed": { "const": false },
+        "basis": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/evidenceRef" } }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origin", "rawPath", "rawSha256", "rawStage", "prompt", "generator", "references", "retouch"],
+      "properties": {
+        "origin": { "oneOf": [{ "enum": ["ai-generated", "outsourced", "human-made", "third-party"] }, { "$ref": "#/$defs/marker" }] },
+        "rawPath": { "oneOf": [{ "$ref": "#/$defs/absRawPath" }, { "$ref": "#/$defs/marker" }] },
+        "rawSha256": { "oneOf": [{ "$ref": "#/$defs/sha256" }, { "$ref": "#/$defs/marker" }] },
+        "rawStage": { "oneOf": [{ "enum": ["generated-raw", "cutout", "delivered"] }, { "$ref": "#/$defs/marker" }] },
+        "prompt": { "oneOf": [{ "$ref": "#/$defs/promptRef" }, { "$ref": "#/$defs/marker" }] },
+        "generator": { "oneOf": [{ "$ref": "#/$defs/generator" }, { "$ref": "#/$defs/marker" }] },
+        "references": {
+          "oneOf": [
+            { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/evidenceRef" } },
+            { "$ref": "#/$defs/marker" }
+          ]
+        },
+        "retouch": { "oneOf": [{ "$ref": "#/$defs/retouchDone" }, { "$ref": "#/$defs/retouchNone" }, { "$ref": "#/$defs/marker" }] }
+      },
+      "allOf": [
+        {
+          "description": "有原圖路徑就必須有原圖雜湊（路徑不是證據，雜湊才是）。",
+          "if": { "required": ["rawPath"], "properties": { "rawPath": { "type": "string" } } },
+          "then": { "properties": { "rawSha256": { "type": "string" } } }
+        }
+      ]
+    },
+    "linkage": {
+      "description": "R2：本步驟輸入與輸出的對應強度。byte-identical＝位元組雜湊相同；pixel-identical＝全圖像素比對相同；pixel-identical-sampled＝抽樣像素比對相同；reproducible-rerun＝重跑工具得到相同位元組；name-only＝只有檔名對應。",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["method", "basis"],
+          "properties": {
+            "method": { "enum": ["byte-identical", "pixel-identical", "pixel-identical-sampled", "reproducible-rerun", "name-only"] },
+            "basis": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/evidenceRef" } },
+            "note": { "$ref": "#/$defs/safeText" }
+          }
+        },
+        { "$ref": "#/$defs/marker" }
+      ]
+    },
+    "processingStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stage", "tool", "parameters", "linkage"],
+      "properties": {
+        "stage": { "enum": ["raw-to-cutout", "format-convert", "cutout-to-output", "raw-to-output", "import-copy", "build"] },
+        "tool": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "version"],
+              "properties": {
+                "name": { "$ref": "#/$defs/idToken" },
+                "version": { "$ref": "#/$defs/safeText" },
+                "ref": { "$ref": "#/$defs/evidenceRef" }
+              }
+            },
+            { "$ref": "#/$defs/marker" }
+          ]
+        },
+        "parameters": { "oneOf": [{ "$ref": "#/$defs/paramsKnown" }, { "$ref": "#/$defs/marker" }] },
+        "linkage": { "$ref": "#/$defs/linkage" }
+      }
+    },
+    "dependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["assetId", "relation", "boundSha256"],
+      "properties": {
+        "assetId": { "$ref": "#/$defs/assetId" },
+        "relation": { "enum": ["reference-fur-base", "base-layer", "paired-layer", "alignment-reference", "generation-reference", "byte-identical-copy"] },
+        "boundSha256": { "oneOf": [{ "$ref": "#/$defs/sha256" }, { "$ref": "#/$defs/marker" }] }
+      }
+    },
+    "licenseEvidence": {
+      "description": "R2（ART-01 D20 修改 D15）：PO 具名的事後聲明可作為使用權證據，但必須標 capturedFrom=after-the-fact-statement、statedBy=PO，且 ref 只能指向 PO 裁定、Issue 留言或 repo 內證據副本；非事後聲明不得帶 statedBy。recordedAt 一律寫聲明或紀錄實際產生的日期，不得回填成生成當時的日期。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "summary", "ref", "recordedAt", "capturedFrom"],
+      "properties": {
+        "kind": { "enum": ["terms-version", "account-plan", "generation-date", "prompt-record", "contract", "license-text", "po-statement", "other"] },
+        "summary": { "$ref": "#/$defs/safeText" },
+        "ref": { "$ref": "#/$defs/evidenceRef" },
+        "recordedAt": { "$ref": "#/$defs/date" },
+        "capturedFrom": { "enum": ["original-record", "archived-copy", "after-the-fact-statement"] },
+        "statedBy": { "const": "PO" }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["capturedFrom"], "properties": { "capturedFrom": { "const": "after-the-fact-statement" } } },
+          "then": {
+            "required": ["statedBy"],
+            "properties": {
+              "statedBy": {},
+              "ref": { "type": "object", "required": ["type"], "properties": { "type": { "enum": ["po-decision", "issue-comment", "evidence"] } } }
+            }
+          },
+          "else": { "not": { "required": ["statedBy"], "properties": { "statedBy": {} } } }
+        }
+      ]
+    },
+    "license": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "evidence"],
+      "properties": {
+        "status": { "enum": ["provisional", "verified", "unknown"] },
+        "evidence": {
+          "oneOf": [
+            { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/licenseEvidence" } },
+            { "$ref": "#/$defs/marker" }
+          ]
+        }
+      }
+    },
+    "qaRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["result", "method", "actor", "date", "basis", "boundSha256", "assetVersion"],
+      "properties": {
+        "result": { "enum": ["PASS", "FAIL", "EXCEPTION", "NOT_PERFORMED"] },
+        "method": { "enum": ["independent-qa", "code-review", "internal-review", "integrity-gate", "po-visual"] },
+        "actor": { "oneOf": [{ "$ref": "#/$defs/safeText" }, { "$ref": "#/$defs/marker" }] },
+        "date": { "oneOf": [{ "$ref": "#/$defs/date" }, { "$ref": "#/$defs/marker" }] },
+        "basis": { "$ref": "#/$defs/basisList" },
+        "boundSha256": { "oneOf": [{ "$ref": "#/$defs/sha256" }, { "$ref": "#/$defs/marker" }] },
+        "assetVersion": { "$ref": "#/$defs/positiveInt" },
+        "note": { "$ref": "#/$defs/safeText" }
+      }
+    },
+    "poRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision", "approver", "date", "basis", "boundSha256", "assetVersion"],
+      "properties": {
+        "decision": { "enum": ["approved", "rejected", "exception"] },
+        "approver": { "const": "PO" },
+        "date": { "$ref": "#/$defs/date" },
+        "basis": { "$ref": "#/$defs/basisList" },
+        "boundSha256": { "oneOf": [{ "$ref": "#/$defs/sha256" }, { "$ref": "#/$defs/marker" }] },
+        "assetVersion": { "$ref": "#/$defs/positiveInt" },
+        "note": { "$ref": "#/$defs/safeText" }
+      }
+    },
+    "approvals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["qa", "po"],
+      "properties": {
+        "qa": {
+          "oneOf": [
+            { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/qaRecord" } },
+            { "$ref": "#/$defs/marker" }
+          ]
+        },
+        "po": {
+          "oneOf": [
+            { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/poRecord" } },
+            { "$ref": "#/$defs/marker" }
+          ]
+        }
+      }
+    },
+    "reservedInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reason", "basis", "wiring"],
+      "properties": {
+        "reason": { "$ref": "#/$defs/safeText" },
+        "basis": { "$ref": "#/$defs/basisList" },
+        "wiring": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["issue"],
+              "properties": { "issue": { "$ref": "#/$defs/positiveInt" } }
+            },
+            { "$ref": "#/$defs/marker" }
+          ]
+        }
+      }
+    },
+    "legacyInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reason", "since", "basis", "replacedBy"],
+      "properties": {
+        "reason": { "$ref": "#/$defs/safeText" },
+        "since": { "oneOf": [{ "$ref": "#/$defs/date" }, { "$ref": "#/$defs/marker" }] },
+        "basis": { "$ref": "#/$defs/basisList" },
+        "replacedBy": { "oneOf": [{ "$ref": "#/$defs/assetId" }, { "$ref": "#/$defs/marker" }] }
+      }
+    },
+    "historyRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "sha256", "retiredAt", "reason", "basis"],
+      "properties": {
+        "version": { "$ref": "#/$defs/positiveInt" },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "retiredAt": { "oneOf": [{ "$ref": "#/$defs/date" }, { "$ref": "#/$defs/marker" }] },
+        "reason": { "$ref": "#/$defs/safeText" },
+        "basis": { "$ref": "#/$defs/basisList" }
+      }
+    },
+    "assetEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["assetId", "version", "status", "classification", "runtimeRef", "output", "source", "processing", "dependsOn", "license", "approvals", "history"],
+      "properties": {
+        "assetId": { "$ref": "#/$defs/assetId" },
+        "version": { "$ref": "#/$defs/positiveInt" },
+        "status": { "enum": ["raw", "processed", "qa", "approved", "production", "reserved", "legacy"] },
+        "classification": { "enum": ["formal", "reference", "preview", "test", "historical"] },
+        "runtimeRef": { "oneOf": [{ "$ref": "#/$defs/runtimeRef" }, { "$ref": "#/$defs/marker" }] },
+        "output": { "$ref": "#/$defs/output" },
+        "source": { "$ref": "#/$defs/source" },
+        "processing": {
+          "oneOf": [
+            { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/processingStep" } },
+            { "$ref": "#/$defs/marker" }
+          ]
+        },
+        "dependsOn": {
+          "oneOf": [
+            { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/dependency" } },
+            { "$ref": "#/$defs/marker" }
+          ]
+        },
+        "license": { "$ref": "#/$defs/license" },
+        "productionEligible": false,
+        "approvals": { "$ref": "#/$defs/approvals" },
+        "reserved": { "$ref": "#/$defs/reservedInfo" },
+        "legacy": { "$ref": "#/$defs/legacyInfo" },
+        "history": {
+          "oneOf": [
+            { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/historyRecord" } },
+            { "$ref": "#/$defs/marker" }
+          ]
+        },
+        "notes": { "$ref": "#/$defs/safeText" }
+      },
+      "allOf": [
+        {
+          "description": "R1：approved／production 必須有 PO approved 紀錄且綁定 SHA256（值是否等於 output.sha256 由 DEV-2 檢查）。",
+          "if": { "required": ["status"], "properties": { "status": { "enum": ["approved", "production"] } } },
+          "then": {
+            "properties": {
+              "approvals": {
+                "type": "object",
+                "properties": {
+                  "po": {
+                    "type": "array",
+                    "contains": {
+                      "type": "object",
+                      "required": ["decision", "boundSha256"],
+                      "properties": {
+                        "decision": { "const": "approved" },
+                        "boundSha256": { "$ref": "#/$defs/sha256" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "description": "R2：status=legacy 時必須有 legacy 區塊，否則不得出現。",
+          "if": { "required": ["status"], "properties": { "status": { "const": "legacy" } } },
+          "then": { "required": ["legacy"], "properties": { "legacy": {} } },
+          "else": { "not": { "required": ["legacy"], "properties": { "legacy": {} } } }
+        },
+        {
+          "description": "R3：status=reserved（待用，D8）時必須有 reserved 區塊，否則不得出現。",
+          "if": { "required": ["status"], "properties": { "status": { "const": "reserved" } } },
+          "then": { "required": ["reserved"], "properties": { "reserved": {} } },
+          "else": { "not": { "required": ["reserved"], "properties": { "reserved": {} } } }
+        },
+        {
+          "description": "R4：version=1 時 history 必須是標記；version>1 時 history 必須是陣列（筆數＝version−1 由 DEV-2 檢查）。",
+          "if": { "required": ["version"], "properties": { "version": { "const": 1 } } },
+          "then": { "properties": { "history": { "$ref": "#/$defs/marker" } } },
+          "else": { "properties": { "history": { "type": "array" } } }
+        },
+        {
+          "description": "R5（D15＋D20）：license.status=verified 必須有證據陣列、來源類型已知。AI 素材四類證據（條款版本、帳號方案、生成日期、Prompt 紀錄）各至少一筆，可為當時紀錄、存檔副本或已標示的 PO 事後聲明；第三方授權素材須有 license-text 或 contract（不得為事後聲明）；外包／人工素材須有 contract。事後聲明的標示規則由 licenseEvidence 自身強制。",
+          "if": {
+            "required": ["license"],
+            "properties": { "license": { "type": "object", "required": ["status"], "properties": { "status": { "const": "verified" } } } }
+          },
+          "then": {
+            "allOf": [
+              { "properties": { "license": { "type": "object", "properties": { "evidence": { "type": "array" } } } } },
+              { "properties": { "source": { "type": "object", "properties": { "origin": { "enum": ["ai-generated", "outsourced", "human-made", "third-party"] } } } } },
+              {
+                "if": { "properties": { "source": { "type": "object", "properties": { "origin": { "const": "ai-generated" } } } } },
+                "then": {
+                  "properties": {
+                    "license": {
+                      "type": "object",
+                      "properties": {
+                        "evidence": {
+                          "type": "array",
+                          "allOf": [
+                            { "contains": { "type": "object", "required": ["kind"], "properties": { "kind": { "const": "terms-version" } } } },
+                            { "contains": { "type": "object", "required": ["kind"], "properties": { "kind": { "const": "account-plan" } } } },
+                            { "contains": { "type": "object", "required": ["kind"], "properties": { "kind": { "const": "generation-date" } } } },
+                            { "contains": { "type": "object", "required": ["kind"], "properties": { "kind": { "const": "prompt-record" } } } }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": { "properties": { "source": { "type": "object", "properties": { "origin": { "const": "third-party" } } } } },
+                "then": {
+                  "properties": {
+                    "license": {
+                      "type": "object",
+                      "properties": {
+                        "evidence": {
+                          "type": "array",
+                          "contains": { "type": "object", "required": ["kind", "capturedFrom"], "properties": { "kind": { "enum": ["license-text", "contract"] }, "capturedFrom": { "enum": ["original-record", "archived-copy"] } } }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": { "properties": { "source": { "type": "object", "properties": { "origin": { "enum": ["outsourced", "human-made"] } } } } },
+                "then": {
+                  "properties": {
+                    "license": {
+                      "type": "object",
+                      "properties": {
+                        "evidence": {
+                          "type": "array",
+                          "contains": { "type": "object", "required": ["kind"], "properties": { "kind": { "const": "contract" } } }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "description": "R6：classification=formal 且屬有 runtime 清冊的集合（5 份 PNG 集合與 rive）時，runtimeRef 不得為標記。art_references、fonts 沒有 JSON runtime 清冊，以 coverageGlobs 覆蓋。",
+          "if": {
+            "required": ["classification", "assetId"],
+            "properties": {
+              "classification": { "const": "formal" },
+              "assetId": { "type": "string", "pattern": "^(exotic_flat_face|shared_variants|poses|limb_masks|scene|rive):" }
+            }
+          },
+          "then": { "properties": { "runtimeRef": { "type": "object", "required": ["manifest"], "properties": { "manifest": {} } } } }
+        },
+        {
+          "description": "R7：status=production 只允許 classification=formal。",
+          "if": { "required": ["status"], "properties": { "status": { "const": "production" } } },
+          "then": { "properties": { "classification": { "const": "formal" } } }
+        }
+      ]
+    },
+    "exclusion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pathGlob", "reason", "basis"],
+      "properties": {
+        "pathGlob": { "$ref": "#/$defs/repoGlob" },
+        "reason": { "$ref": "#/$defs/safeText" },
+        "basis": { "$ref": "#/$defs/basisList" }
+      }
+    },
+    "indexDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "registrySchemaVersion", "rawPathPolicy", "collections", "evidenceIndexFile", "exclusions"],
+      "properties": {
+        "kind": { "const": "index" },
+        "registrySchemaVersion": { "const": 1 },
+        "rawPathPolicy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["approvedPrefix", "rootEnvVar", "comparison"],
+          "properties": {
+            "approvedPrefix": { "$ref": "#/$defs/absPrefix" },
+            "rootEnvVar": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{2,63}$" },
+            "comparison": { "const": "windows-case-insensitive-with-trailing-separator" }
+          }
+        },
+        "collections": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["collection", "registryFile", "runtimeManifest", "coverageGlobs"],
+            "properties": {
+              "collection": { "$ref": "#/$defs/collectionName" },
+              "registryFile": { "$ref": "#/$defs/assetRelPath" },
+              "runtimeManifest": { "oneOf": [{ "$ref": "#/$defs/assetRelPath" }, { "$ref": "#/$defs/marker" }] },
+              "coverageGlobs": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/repoGlob" } }
+            }
+          }
+        },
+        "evidenceIndexFile": { "$ref": "#/$defs/assetRelPath" },
+        "exclusions": {
+          "oneOf": [
+            { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/exclusion" } },
+            { "$ref": "#/$defs/marker" }
+          ]
+        }
+      }
+    },
+    "collectionDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "registrySchemaVersion", "collection", "runtimeManifest", "assets"],
+      "properties": {
+        "kind": { "const": "collection" },
+        "registrySchemaVersion": { "const": 1 },
+        "collection": { "$ref": "#/$defs/collectionName" },
+        "runtimeManifest": { "oneOf": [{ "$ref": "#/$defs/assetRelPath" }, { "$ref": "#/$defs/marker" }] },
+        "assets": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/assetEntry" } }
+      },
+      "allOf": [
+        {
+          "description": "5 份 PNG 集合與 rive 必須指向 JSON runtime 清冊。",
+          "if": { "required": ["collection"], "properties": { "collection": { "enum": ["exotic_flat_face", "shared_variants", "poses", "limb_masks", "scene", "rive"] } } },
+          "then": { "properties": { "runtimeManifest": { "type": "string" } } }
+        },
+        {
+          "if": { "properties": { "collection": { "const": "exotic_flat_face" } } },
+          "then": { "properties": { "assets": { "type": "array", "items": { "type": "object", "properties": { "assetId": { "type": "string", "pattern": "^exotic_flat_face:" } } } } } }
+        },
+        {
+          "if": { "properties": { "collection": { "const": "shared_variants" } } },
+          "then": { "properties": { "assets": { "type": "array", "items": { "type": "object", "properties": { "assetId": { "type": "string", "pattern": "^shared_variants:" } } } } } }
+        },
+        {
+          "if": { "properties": { "collection": { "const": "poses" } } },
+          "then": { "properties": { "assets": { "type": "array", "items": { "type": "object", "properties": { "assetId": { "type": "string", "pattern": "^poses:" } } } } } }
+        },
+        {
+          "if": { "properties": { "collection": { "const": "limb_masks" } } },
+          "then": { "properties": { "assets": { "type": "array", "items": { "type": "object", "properties": { "assetId": { "type": "string", "pattern": "^limb_masks:" } } } } } }
+        },
+        {
+          "if": { "properties": { "collection": { "const": "scene" } } },
+          "then": { "properties": { "assets": { "type": "array", "items": { "type": "object", "properties": { "assetId": { "type": "string", "pattern": "^scene:" } } } } } }
+        },
+        {
+          "if": { "properties": { "collection": { "const": "art_references" } } },
+          "then": { "properties": { "assets": { "type": "array", "items": { "type": "object", "properties": { "assetId": { "type": "string", "pattern": "^art_references:" } } } } } }
+        },
+        {
+          "if": { "properties": { "collection": { "const": "rive" } } },
+          "then": { "properties": { "assets": { "type": "array", "items": { "type": "object", "properties": { "assetId": { "type": "string", "pattern": "^rive:" } } } } } }
+        },
+        {
+          "if": { "properties": { "collection": { "const": "fonts" } } },
+          "then": { "properties": { "assets": { "type": "array", "items": { "type": "object", "properties": { "assetId": { "type": "string", "pattern": "^fonts:" } } } } } }
+        }
+      ]
+    },
+    "evidenceFile": {
+      "description": "R2（D2 Q4、D3(2)）：一份原樣複製進 repo 的證據檔。sha256 為 repo 副本的雜湊；sourcePath 為原檔相對於核准前綴的位置。只有機密掃描無發現者才可登錄並入庫；有發現者不得入庫，須另報 PO。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "file", "sha256", "role", "sourceKind", "sourcePath", "copyMode", "copiedAt", "secretScan"],
+      "properties": {
+        "id": { "$ref": "#/$defs/evidenceId" },
+        "file": { "$ref": "#/$defs/evidenceRelPath" },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "role": { "enum": ["prompt-record", "generation-transcript", "po-decisions", "qa-report", "review-report", "verification-report", "verification-script", "license-text", "po-statement", "other"] },
+        "task": { "type": "string", "pattern": "^SHINUAN-[A-Z0-9][A-Z0-9\\-]{0,63}$" },
+        "sourceKind": { "enum": ["dropbox", "antigravity-brain-backup"] },
+        "sourcePath": { "$ref": "#/$defs/prefixRelPath" },
+        "copyMode": { "const": "verbatim" },
+        "copiedAt": { "$ref": "#/$defs/date" },
+        "secretScan": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["result", "method", "date"],
+          "properties": {
+            "result": { "const": "no-findings" },
+            "method": { "$ref": "#/$defs/safeText" },
+            "date": { "$ref": "#/$defs/date" }
+          }
+        },
+        "notes": { "$ref": "#/$defs/safeText" }
+      },
+      "allOf": [
+        {
+          "description": "po-decisions 副本必須標明所屬任務，供 po-decision 依據解析。",
+          "if": { "required": ["role"], "properties": { "role": { "const": "po-decisions" } } },
+          "then": { "required": ["task"], "properties": { "task": {} } }
+        }
+      ]
+    },
+    "evidenceIndexDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "registrySchemaVersion", "sourceRoot", "files"],
+      "properties": {
+        "kind": { "const": "evidence-index" },
+        "registrySchemaVersion": { "const": 1 },
+        "sourceRoot": { "const": "rawPathPolicy.approvedPrefix" },
+        "files": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/evidenceFile" } },
+        "notes": { "$ref": "#/$defs/safeText" }
+      }
+    }
+  }
+}
