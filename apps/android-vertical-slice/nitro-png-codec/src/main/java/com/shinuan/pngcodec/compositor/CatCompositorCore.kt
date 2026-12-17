@@ -87,7 +87,11 @@ class CatCompositorCore(val pool: CatAssetPool) {
     val out = plan.template.copyOf()
     val pattern = p.resolved.coatPattern
     val maskLayers = C.PATTERN_MASK_LAYERS.getValue(pattern)
-    if (!C.PATTERN_APPLICABLE_PARTS.getValue(pattern).contains(part)) {
+    val paws = if (pattern == "colorpoint" && part == "body_torso") posePaws[variant] else null
+    if (paws != null) {
+      val socks = plan.masks.getValue("mask_bicolor_tuxedo")
+      runLerp(plan, out, p.primaryLut, requireNotNull(p.secondLut), pawMask(plan, socks, paws), C.PATTERN_STRENGTH.getValue(pattern))
+    } else if (!C.PATTERN_APPLICABLE_PARTS.getValue(pattern).contains(part)) {
       runSolid(plan, out, p.primaryLut)
     } else if (p.calico != null) {
       val maskA = plan.masks[maskLayers[0]]
@@ -208,3 +212,26 @@ private fun fitSlot(src: RgbaImage, variant: String, tail: Boolean, token: Cance
   }
   return RgbaImage(w, h, data)
 }
+
+// #260. Keep these 300-unit paw regions and falloff in sync with compositor.ts.
+private val posePaws = mapOf(
+  "pose_belly_roll" to arrayOf(intArrayOf(114, 131, 23, 30), intArrayOf(186, 131, 23, 30), intArrayOf(96, 238, 35, 49), intArrayOf(204, 238, 35, 49)),
+  "pose_jump_leap" to arrayOf(intArrayOf(32, 225, 26, 30), intArrayOf(78, 237, 24, 27), intArrayOf(231, 171, 31, 20), intArrayOf(266, 132, 28, 22)),
+  "pose_sleep_curl" to arrayOf(intArrayOf(75, 209, 28, 21), intArrayOf(120, 213, 29, 19), intArrayOf(190, 215, 34, 19)),
+)
+
+private fun pawMask(plan: TintPlan, socks: ByteArray, paws: Array<IntArray>): ByteArray =
+  ByteArray(socks.size) { i ->
+    val alpha = socks[i].toInt() and 255
+    if (alpha == 0) return@ByteArray 0
+    val pixel = plan.offsets[i] / 4
+    val x = (pixel % plan.width + 0.5) * 300 / plan.width
+    val y = (pixel / plan.width + 0.5) * 300 / plan.height
+    var weight = 0.0
+    for ((cx, cy, rx, ry) in paws) {
+      val dx = (x - cx) / rx
+      val dy = (y - cy) / ry
+      weight = maxOf(weight, 1 - dx * dx - dy * dy)
+    }
+    (alpha * minOf(1.0, weight * 1.5) + 0.5).toInt().toByte()
+  }

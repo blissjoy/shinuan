@@ -313,7 +313,7 @@ class CatOverlayService : Service() {
     rootView = view
     touchController = OverlayTouchController(
       view, wm, params, { screenBounds() },
-      onTap = { if (engineActive) engine?.onTap() },
+      onTap = { x, y -> if (engineActive) engine?.onTap(x, y) },
       onDragStart = { if (engineActive) engine?.onDragStart() },
       onDragMove = { x, y ->
         if (engineActive) engine?.onDragMove(x + sizePx / 2f, y + sizePx * FOOT_FRACTION)

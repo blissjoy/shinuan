@@ -7,6 +7,7 @@
  * - 不呼叫任何螢幕方向 API。
  */
 
+import type { TouchRegion } from '../../../../packages/cat-rive-bridge/src/touch';
 import { forwardRef, type ComponentRef,useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Fit, RiveView, type RiveFile, type ViewModelInstance } from '@rive-app/react-native';
@@ -41,7 +42,7 @@ export interface StageSnapshot {
 }
 
 export interface CatStageController {
-  setCoreAnim(index: number): Promise<CoreAnimResult | null>;
+  setCoreAnim(index: number, region?: TouchRegion): Promise<CoreAnimResult | null>;
   setSleeping(value: boolean): Promise<boolean | null>;
   readState(): Promise<StageState | null>;
   /** 讀回 Track 3 eyelidExprIndex／mouthExprIndex（#183，供實機驗收）。 */
@@ -121,10 +122,10 @@ export const CatStage = forwardRef<CatStageController, CatStageProps>(function C
   useImperativeHandle(
     ref,
     () => ({
-      async setCoreAnim(index) {
+      async setCoreAnim(index, region) {
         const h = handleRef.current;
         if (!h) return null;
-        const r = await h.setCoreAnim(index);
+        const r = await h.setCoreAnim(index, region);
         const st = await h.readState();
         emit({ kittenKey, status: 'ready', ...st, error: null });
         return r;

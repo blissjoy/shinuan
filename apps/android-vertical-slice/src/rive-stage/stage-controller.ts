@@ -9,6 +9,7 @@
  * 本檔不呼叫任何螢幕方向 API。
  */
 
+import { TOUCH_REACTIONS, type TouchRegion } from '../../../../packages/cat-rive-bridge/src/touch';
 import { sha256Hex } from '@shinuan/cat-compositor';
 import { deriveExpressionIndices } from '@shinuan/cat-rive-bridge';
 import type { EncodedSlot } from '../compose/kitten-compositor';
@@ -96,7 +97,7 @@ export interface StageHandle<F, I> {
   readState(): Promise<StageState>;
   /** 讀回 Track 3 `eyelidExprIndex`／`mouthExprIndex`（#183）。 */
   readExpression(): Promise<ExpressionState>;
-  setCoreAnim(index: number): Promise<CoreAnimResult>;
+  setCoreAnim(index: number, region?: TouchRegion): Promise<CoreAnimResult>;
   setSleeping(value: boolean): Promise<boolean | null>;
   dispose(): Promise<void>;
 }
@@ -281,12 +282,19 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
         }
         return { coreAnimIndex, isSleeping };
       },
-      async setCoreAnim(index: number) {
+      async setCoreAnim(index: number, region?: TouchRegion) {
         const n = hostNormalize('coreAnimIndex', index);
         let readBack: number | null = null;
+        // Tail touch looks back without triggering the pet squint.
+        const visualCore = n.value === 5 && region === 'tail' ? 0 : n.value;
         if (!disposed) {
-          coreProp.set(n.value);
-          curCore = n.value;
+          coreProp.set(visualCore);
+          curCore = visualCore;
+          const reaction = n.value === 5 ? TOUCH_REACTIONS[region ?? 'head'] : undefined;
+          instance.numberProperty('lookX')?.set(reaction?.lookX ?? 0);
+          instance.numberProperty('lookY')?.set(reaction?.lookY ?? 0);
+          instance.numberProperty('petTilt')?.set(reaction?.petTilt ?? 0);
+          instance.numberProperty('tailStateIndex')?.set(reaction?.tailStateIndex ?? (curCore === 3 ? 6 : 0));
           writeExpression();
           try {
             readBack = await coreProp.getValueAsync();
@@ -294,7 +302,7 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
             readBack = null;
           }
         }
-        return { requested: index, applied: n.value, readBack, rule: n.rule };
+        return { requested: index, applied: visualCore, readBack, rule: n.rule };
       },
       async setSleeping(value: boolean) {
         if (disposed) return null;

@@ -78,8 +78,12 @@ function makeRig(): Rig {
       const store: { core: number; sleep: boolean; eyelid: number; mouth: number } = { core: 0, sleep: false, eyelid: -1, mouth: -1 };
       const state = { disposed: false };
       rig.files.push(state);
+      const local = new Map<string, number>();
       const instance: StageInstance = {
         numberProperty: (n) => {
+          if (['lookX', 'lookY', 'petTilt', 'tailStateIndex'].includes(n)) {
+            return { getValueAsync: async () => local.get(n) ?? 0, set: v => { local.set(n, v); } };
+          }
           if (n === 'coreAnimIndex') return { getValueAsync: async () => store.core, set: (v: number) => { store.core = v; } };
           if (n === 'eyelidExprIndex') return { getValueAsync: async () => store.eyelid, set: (v: number) => { store.eyelid = v; } };
           if (n === 'mouthExprIndex') return { getValueAsync: async () => store.mouth, set: (v: number) => { store.mouth = v; } };
@@ -239,6 +243,20 @@ describe('mountStage', () => {
 });
 
 describe('handle 寫入與 hostNormalize', () => {
+  it('clears region-specific gaze and tail values on idle', async () => {
+    const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, makeRig().factory);
+    const value = (name: string) => h.instance.numberProperty(name)!.getValueAsync();
+    await h.setCoreAnim(5, 'back');
+    expect(await value('lookX')).toBeLessThan(0);
+    expect(await value('tailStateIndex')).toBe(3);
+    await h.setCoreAnim(5, 'tail');
+    expect(await value('lookX')).toBeGreaterThan(0);
+    expect(await value('tailStateIndex')).toBe(2);
+    expect(await value('eyelidExprIndex')).toBe(0);
+    await h.setCoreAnim(0);
+    for (const name of ['lookX', 'lookY', 'petTilt', 'tailStateIndex']) expect(await value(name)).toBe(0);
+  });
+
   it('setCoreAnim：合法值直接寫入並讀回', async () => {
     const rig = makeRig();
     const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);

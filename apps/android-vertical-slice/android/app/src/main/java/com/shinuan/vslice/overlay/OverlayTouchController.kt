@@ -23,7 +23,7 @@ class OverlayTouchController(
   private val params: WindowManager.LayoutParams,
   /** 回傳目前螢幕可視範圍（px）；視窗左上角會被夾持在 [left, right - width] × [top, bottom - height]。 */
   private val boundsProvider: () -> Rect,
-  private val onTap: () -> Unit,
+  private val onTap: (Float, Float) -> Unit,
   /** 進入拖曳（越過 slop）時呼叫一次。 */
   private val onDragStart: () -> Unit = {},
   /** 拖曳中每次移動，傳入夾持後的視窗左上角 (x, y) px。 */
@@ -67,7 +67,8 @@ class OverlayTouchController(
         }
       }
       MotionEvent.ACTION_UP -> {
-        if (dragging) onDragEnd() else onTap()
+        if (dragging) onDragEnd()
+        else if (v.width > 0 && v.height > 0) onTap(event.x / v.width, event.y / v.height)
         dragging = false
       }
       MotionEvent.ACTION_CANCEL -> {

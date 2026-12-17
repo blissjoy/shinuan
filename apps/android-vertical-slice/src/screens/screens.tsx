@@ -3,6 +3,8 @@ import React from 'react';
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { KittenView, LitterView, ParentPairView, PairingPreviewView } from '@shinuan/adoption-flow';
 import { CatStage, type CatStageController, type StageRect, type StageSnapshot } from '../rive-stage/CatStage';
+import { touchRegion, type TouchRegion } from '../../../../packages/cat-rive-bridge/src/touch';
+import { WATER_FEEDBACK } from '../home/home-actions';
 import type { HomeState } from '../home/home-actions';
 import type { OverlayState, PerchGridPresetId } from '../overlay/overlay-bridge';
 import { buildKittenCard } from '../view-model/kitten-card';
@@ -171,15 +173,35 @@ export function StageBox(props: {
   snapshot: StageSnapshot | null;
   onState: (s: StageSnapshot) => void;
   onStageRect: (r: StageRect | null) => void;
-  onPress?: () => void;
+  onPress?: (region: TouchRegion) => void;
+  home?: HomeState;
 }): React.JSX.Element {
+  const frame = React.useRef({ width: 0, height: 0 });
+  const { home } = props;
+  const cue = home?.isSleeping ? require('../../../../assets/scene/status-icons/icon_sleep_zzz.png')
+    : home?.region === 'tail' ? require('../../../../assets/scene/status-icons/icon_ball.png')
+    : home?.coreAnimIndex === 5 ? require('../../../../assets/scene/status-icons/icon_heart.png')
+    : home?.coreAnimIndex === 4 ? require('../../../../assets/scene/props/prop_kibble_bowl.png')
+    : home?.feedback === WATER_FEEDBACK ? require('../../../../assets/scene/props/prop_water_bowl.png') : null;
   const { slots, error } = useStageSlots(props.view);
   const kittenKey = props.view.kitten.kittenId;
   const snap = props.snapshot && props.snapshot.kittenKey === kittenKey ? props.snapshot : null;
   return (
     <View>
-      <Pressable onPress={props.onPress} disabled={!props.onPress} style={s.stage} testID="stage">
+      <Pressable disabled={!props.onPress} style={s.stage} testID="stage"
+        onLayout={e => { frame.current = e.nativeEvent.layout; }}
+        onPress={e => {
+          const { locationX, locationY } = e.nativeEvent;
+          const part = touchRegion(locationX, locationY, frame.current.width, frame.current.height);
+          if (part) props.onPress?.(part);
+        }}>
+        {home && <Image style={s.room} resizeMode="cover" source={home.isSleeping
+          ? require('../../../../assets/scene/backgrounds/room_bg__cozy_night.png')
+          : require('../../../../assets/scene/backgrounds/room_bg__warm_day.png')} />}
         <CatStage ref={props.stageRef} slots={slots} kittenKey={kittenKey} onState={props.onState} onStageRect={props.onStageRect} />
+        {cue && <View pointerEvents="none" style={home?.isSleeping || home?.coreAnimIndex === 5 ? s.cue : s.prop}>
+          <Image source={cue} style={s.cueImage} resizeMode="contain" />
+        </View>}
         {!error && (snap === null || snap.status === 'loading' || snap.status === 'idle') ? (
           <View style={s.overlay} pointerEvents="none">
             <ActivityIndicator />
@@ -260,7 +282,7 @@ export function HomeScreen(props: {
   snapshot: StageSnapshot | null;
   onState: (s: StageSnapshot) => void;
   onStageRect: (r: StageRect | null) => void;
-  onPet: () => void;
+  onPet: (region?: TouchRegion) => void;
   onEat: () => void;
   onSleepToggle: () => void;
   onWater: () => void;
@@ -298,12 +320,12 @@ export function HomeScreen(props: {
       <Text style={ui.heading} testID="home-name">
         {props.name} 的家
       </Text>
-      <StageBox view={props.kitten} stageRef={props.stageRef} snapshot={props.snapshot} onState={props.onState} onStageRect={props.onStageRect} onPress={props.onPet} />
+      <StageBox view={props.kitten} stageRef={props.stageRef} snapshot={props.snapshot} onState={props.onState} onStageRect={props.onStageRect} onPress={props.onPet} home={home} />
       <Text style={s.feedback} testID="home-feedback">
         {home.feedback ?? (home.isSleeping ? '😴 呼嚕呼嚕…' : ' ')}
       </Text>
       <View style={s.row}>
-        <Button label="摸頭" testID="btn-pet" onPress={props.onPet} style={s.actionBtn} />
+        <Button label="摸頭" testID="btn-pet" onPress={() => props.onPet()} style={s.actionBtn} />
         <Button label="餵食" testID="btn-eat" onPress={props.onEat} style={s.actionBtn} />
         <Button label={home.isSleeping ? '醒來' : '睡覺'} testID="btn-sleep" onPress={props.onSleepToggle} style={s.actionBtn} />
         <Button label="喝水" testID="btn-water" onPress={props.onWater} style={s.actionBtn} />
@@ -369,6 +391,10 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
   cardImage: { height: 200, alignItems: 'center', justifyContent: 'center' },
   cardImg: { width: '100%', height: '100%' },
+  room: { position: 'absolute', bottom: 0, width: '100%', aspectRatio: 9 / 16, minHeight: 320 },
+  cue: { position: 'absolute', top: 10, right: '7%' },
+  prop: { position: 'absolute', bottom: 4, left: '8%' },
+  cueImage: { width: 60, height: 60 },
   stage: { height: 320, backgroundColor: COLORS.card, borderRadius: 14, overflow: 'hidden' },
   overlay: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   input: { borderWidth: 1, borderColor: COLORS.textSecondary, borderRadius: 10, padding: 10, marginVertical: 8, fontSize: 18, color: COLORS.text, backgroundColor: COLORS.paper },

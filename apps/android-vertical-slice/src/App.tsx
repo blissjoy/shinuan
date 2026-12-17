@@ -290,7 +290,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   useEffect(() => {
     if (adoptedId === null) return undefined;
     const ctrl = createHomeController({
-      apply: (i) => stageRef.current?.setCoreAnim(i) ?? Promise.resolve(null),
+      apply: (i, region) => stageRef.current?.setCoreAnim(i, region) ?? Promise.resolve(null),
       setSleeping: (v) => stageRef.current?.setSleeping(v) ?? Promise.resolve(null),
       setTimer: (fn, ms) => setTimeout(fn, ms),
       clearTimer: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
@@ -820,7 +820,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           snapshot={snap}
           onState={setSnap}
           onStageRect={onStageRect}
-          onPet={() => void homeRef.current?.pet()}
+          onPet={region => void homeRef.current?.pet(region)}
           onEat={() => void homeRef.current?.eat()}
           onSleepToggle={() => void (home.isSleeping ? homeRef.current?.wake() : homeRef.current?.sleep())}
           onWater={() => void homeRef.current?.water()}
