@@ -1,0 +1,110 @@
+{
+  "kind": "collection",
+  "registrySchemaVersion": 1,
+  "collection": "limb_masks",
+  "runtimeManifest": "assets/cats/limb_masks/manifest.json",
+  "assets": [
+    {
+      "assetId": "limb_masks:arm_L__short_legs__mask_calico_patch_a",
+      "version": 1,
+      "status": "reserved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/limb_masks/manifest.json",
+        "keyField": "file",
+        "key": "arm_L__short_legs__mask_calico_patch_a.png"
+      },
+      "output": {
+        "file": "assets/cats/limb_masks/arm_L__short_legs__mask_calico_patch_a.png",
+        "sha256": "395873d541436df457b5739dbf1010ca3bde838ef0a4799f93b42011791fcfca"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-10\\cutouts\\arm_L__short_legs__mask_calico_patch_a.png",
+        "rawSha256": "395873d541436df457b5739dbf1010ca3bde838ef0a4799f93b42011791fcfca",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": { "type": "issue-comment", "issue": 250, "commentId": 7758433577 }
+        },
+        "generator": {
+          "service": "gemini-web",
+          "model": { "state": "unknown", "reason": "逐圖模型版本無紀錄（WP-A S03.2）" },
+          "parameters": { "state": "unknown", "reason": "逐圖生成參數無紀錄（WP-A S03.2）" },
+          "basis": [
+            { "type": "po-decision", "task": "SHINUAN-ART-01", "decision": "D9" },
+            { "type": "po-decision", "task": "SHINUAN-ART-DEV1", "decision": "D3" }
+          ]
+        },
+        "references": { "state": "na", "reason": "上傳參考 fur_base 為已登錄資產，改以 dependsOn 記錄並綁雜湊" },
+        "retouch": { "state": "unknown", "reason": "無逐資產人工修圖紀錄（WP-A S03.2）" }
+      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": { "state": "unknown", "reason": "batch-10 去背縮放工具與參數不明（WP-A S04）" },
+          "parameters": { "state": "unknown", "reason": "同上" },
+          "linkage": { "state": "unknown", "reason": "生成原檔未登錄，無法比對" }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:arm_L__short_legs__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "b7eee16d35169a1b4eb029090a64462ffd88cf78274d16c68cbe227c5c954537"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 聲明未標示之 AI 圖由 PO 以 Gemini 網頁版產生；此為來源聲明，不是條款或帳號方案證據（D9、D15）",
+            "ref": { "type": "po-decision", "task": "SHINUAN-ART-01", "decision": "D9" },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": [
+          {
+            "result": "NOT_PERFORMED",
+            "method": "independent-qa",
+            "actor": { "state": "na", "reason": "純素材 PR 未執行獨立 QA" },
+            "date": { "state": "na", "reason": "未執行" },
+            "basis": [
+              { "type": "pr", "number": 266, "mergeCommit": "bcc8956699bf85bdcea0a58571950c89adc1c9a4" }
+            ],
+            "boundSha256": { "state": "na", "reason": "未執行" },
+            "assetVersion": 1,
+            "note": "WP-B 1.4：POSE-01（PR 266）無獨立 QA 報告，以守門指令代替"
+          }
+        ],
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              { "type": "po-decision", "task": "SHINUAN-ART-POSE-01", "decision": "D1" },
+              { "type": "pr", "number": 266, "mergeCommit": "bcc8956699bf85bdcea0a58571950c89adc1c9a4" }
+            ],
+            "boundSha256": { "state": "unknown", "reason": "D1 為總覽圖批次核准，未記逐檔雜湊（WP-B 1.5）" },
+            "assetVersion": 1
+          }
+        ]
+      },
+      "reserved": {
+        "reason": "正式圖目前沒有 runtime 引用，標待用保留，日後由對應功能的 Issue 接線",
+        "basis": [
+          { "type": "po-decision", "task": "SHINUAN-ART-01", "decision": "D8" }
+        ],
+        "wiring": { "state": "unknown", "reason": "接線 Issue 尚未立案" }
+      },
+      "history": { "state": "na", "reason": "登錄起始版本；登錄前變更見 Git 歷史" },
+      "notes": "DEV-1 設計樣例，非回填資料；本圖名在 gemini-genimg.csv 查無 Antigravity 呼叫（同部位 body_torso 的 calico 遮罩有呼叫，由 DEV-3 逐張判定）"
+    }
+  ]
+}

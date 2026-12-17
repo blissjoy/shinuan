@@ -1,0 +1,84 @@
+{
+  "kind": "collection",
+  "registrySchemaVersion": 1,
+  "collection": "exotic_flat_face",
+  "runtimeManifest": "assets/cats/exotic_flat_face/manifest.json",
+  "assets": [
+    {
+      "assetId": "exotic_flat_face:head__flat_face__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "head__flat_face__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/head__flat_face__fur_base.png",
+        "sha256": "eb41ebace628775cadaba458903906165833cc691958c9a66636a0b37fac6ea3"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\head__flat_face__fur_base.jpg",
+        "rawSha256": "d7d2b6481998ee0ceb1be32ec789babc048da4954d5f4860ea1fa2f4bff1eee1",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "catalog-heuristic",
+          "ref": { "type": "repo-file", "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md" }
+        },
+        "generator": {
+          "service": "gemini-web",
+          "model": { "state": "unknown", "reason": "逐圖模型版本無紀錄（WP-A S03.2：0/204）" },
+          "parameters": { "state": "unknown", "reason": "逐圖生成參數與 seed 無紀錄（WP-A S03.2）" },
+          "basis": [
+            { "type": "po-decision", "task": "SHINUAN-ART-01", "decision": "D9" },
+            { "type": "po-decision", "task": "SHINUAN-ART-DEV1", "decision": "D3" }
+          ]
+        },
+        "references": { "state": "unknown", "reason": "exotic 逐圖 Reference 欄位不存在（WP-A S03.2）" },
+        "retouch": { "state": "unknown", "reason": "無逐資產人工修圖紀錄（WP-A S03.2）" }
+      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2",
+            "ref": { "type": "repo-file", "path": "scripts/art-pipeline/pipeline.mjs" }
+          },
+          "parameters": {
+            "ref": { "type": "repo-file", "path": "assets/cats/exotic_flat_face/manifest.json", "anchor": "thresholds" }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              { "type": "repo-file", "path": "scripts/art-pipeline/pipeline.mjs" }
+            ],
+            "note": "S13 ART-01-16 記載 exotic 後製可重跑且決定性；DEV-3 回填時須實跑重驗，未重驗就改填標記"
+          }
+        }
+      ],
+      "dependsOn": { "state": "na", "reason": "fur_base 為基底層，無上游資產依賴" },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 聲明未標示之 AI 圖由 PO 以 Gemini 網頁版產生；此為來源聲明，不是條款或帳號方案證據（D9、D15）",
+            "ref": { "type": "po-decision", "task": "SHINUAN-ART-01", "decision": "D9" },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": { "state": "unknown", "reason": "QA 證據為 PR 層級，未綁逐資產雜湊（WP-B 1.4）" },
+        "po": { "state": "unknown", "reason": "批次核准未綁雜湊；待 DEV-3 依證據回填" }
+      },
+      "history": { "state": "na", "reason": "登錄起始版本；登錄前變更見 Git 歷史" },
+      "notes": "DEV-1 設計樣例，非回填資料；本圖名在 gemini-genimg.csv 查無 Antigravity 呼叫，故維持 gemini-web（D3(3)）"
+    }
+  ]
+}

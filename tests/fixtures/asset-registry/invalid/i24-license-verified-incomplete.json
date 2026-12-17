@@ -1,0 +1,23 @@
+{
+  "kind": "collection", "registrySchemaVersion": 1, "collection": "scene", "runtimeManifest": "assets/scene/manifest.json",
+  "assets": [
+    {
+      "assetId": "scene:room_bg__cozy_night", "version": 1, "status": "reserved", "classification": "formal",
+      "runtimeRef": { "manifest": "assets/scene/manifest.json", "keyField": "path", "key": "assets/scene/backgrounds/room_bg__cozy_night.png" },
+      "output": { "file": "assets/scene/backgrounds/room_bg__cozy_night.png", "sha256": "714b7d76dab3954b203112fce0c6effeb57b63109171099ab0224523aa08ef16" },
+      "source": { "origin": "ai-generated", "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-01\\room_bg__cozy_night.png", "rawSha256": "714b7d76dab3954b203112fce0c6effeb57b63109171099ab0224523aa08ef16", "rawStage": { "state": "unknown", "reason": "樣例" }, "prompt": { "state": "unknown", "reason": "樣例" }, "generator": { "state": "unknown", "reason": "樣例" }, "references": { "state": "unknown", "reason": "樣例" }, "retouch": { "state": "unknown", "reason": "樣例" } },
+      "processing": { "state": "unknown", "reason": "樣例" }, "dependsOn": { "state": "na", "reason": "樣例" },
+      "license": {
+        "status": "verified",
+        "evidence": [
+          { "kind": "po-statement", "summary": "PO 聲明來源為 Gemini 網頁版", "ref": { "type": "po-decision", "task": "SHINUAN-ART-01", "decision": "D9" }, "recordedAt": "2026-12-17", "capturedFrom": "after-the-fact-statement" },
+          { "kind": "terms-version", "summary": "條款版本", "ref": { "type": "url", "url": "https://example.com/terms" }, "recordedAt": "2026-12-17", "capturedFrom": "after-the-fact-statement" }
+        ]
+      },
+      "approvals": { "qa": { "state": "unknown", "reason": "樣例" }, "po": { "state": "unknown", "reason": "樣例" } },
+      "reserved": { "reason": "D8 待用", "basis": [{ "type": "po-decision", "task": "SHINUAN-ART-01", "decision": "D8" }], "wiring": { "state": "unknown", "reason": "樣例" } },
+      "history": { "state": "na", "reason": "樣例" },
+      "notes": "反例 i24（D15＋D20，R2 修訂說明）：AI 素材標 verified，但缺帳號方案、生成日期、Prompt 紀錄（R5）；另兩筆事後聲明沒有 statedBy=PO，且條款版本的事後聲明指向 url（licenseEvidence 規則）。R2 起事後聲明本身不再是違規理由"
+    }
+  ]
+}

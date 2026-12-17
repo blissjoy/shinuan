@@ -1,0 +1,66 @@
+{
+  "kind": "collection",
+  "registrySchemaVersion": 1,
+  "collection": "scene",
+  "runtimeManifest": "assets/scene/manifest.json",
+  "assets": [
+    {
+      "assetId": "scene:room_bg__warm_day",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": { "manifest": "assets/scene/manifest.json", "keyField": "path", "key": "assets/scene/backgrounds/room_bg__warm_day.png" },
+      "output": { "file": "assets/scene/backgrounds/room_bg__warm_day.png", "sha256": "0300b3df38a26874ae7717b585f240795fde3a5e11ef9b4ad85c33cc01c3e405" },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": { "state": "unknown", "reason": "情境樣例，略" },
+        "rawSha256": { "state": "unknown", "reason": "情境樣例，略" },
+        "rawStage": { "state": "unknown", "reason": "情境樣例，略" },
+        "prompt": { "state": "unknown", "reason": "情境樣例，略" },
+        "generator": { "state": "unknown", "reason": "情境樣例，略" },
+        "references": { "state": "unknown", "reason": "情境樣例，略" },
+        "retouch": { "state": "unknown", "reason": "情境樣例，略" }
+      },
+      "processing": { "state": "unknown", "reason": "情境樣例，略" },
+      "dependsOn": { "state": "unknown", "reason": "情境樣例，略" },
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "terms-version",
+            "summary": "情境：PO 具名事後聲明生成期間適用的服務條款版本",
+            "ref": { "type": "evidence", "id": "po-statement.license.scenario-only" },
+            "recordedAt": "2026-12-20",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "情境：PO 具名事後聲明生成期間使用的帳號方案",
+            "ref": { "type": "evidence", "id": "po-statement.license.scenario-only" },
+            "recordedAt": "2026-12-20",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "Antigravity 生圖紀錄的呼叫時間",
+            "ref": { "type": "evidence", "id": "antigravity.006958ec-046a-45e3-88af-96ad2f314c20.transcript" },
+            "recordedAt": "2026-12-07",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "Antigravity 生圖紀錄內的 Prompt 全文（原樣副本）",
+            "ref": { "type": "evidence", "id": "antigravity.006958ec-046a-45e3-88af-96ad2f314c20.transcript" },
+            "recordedAt": "2026-12-07",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": { "qa": { "state": "unknown", "reason": "情境樣例，略" }, "po": { "state": "unknown", "reason": "情境樣例，略" } },
+      "history": { "state": "na", "reason": "情境樣例" },
+      "notes": "D20 情境樣例：示範 PO 具名事後聲明如何標示並通過 R5。所引用的 PO 聲明與日期 2026-12-20 都是假設，實際尚不存在，不得當作回填資料；即使通過 R5，status 非 approved，推導 productionEligible 仍為 false"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "kind": "collection", "registrySchemaVersion": 1, "collection": "scene", "runtimeManifest": "assets/scene/manifest.json",
+  "assets": [
+    {
+      "assetId": "scene:room_bg__cozy_night", "version": 1, "status": "legacy", "classification": "formal",
+      "runtimeRef": { "manifest": "assets/scene/manifest.json", "keyField": "path", "key": "assets/scene/backgrounds/room_bg__cozy_night.png" },
+      "output": { "file": "assets/scene/backgrounds/room_bg__cozy_night.png", "sha256": "714b7d76dab3954b203112fce0c6effeb57b63109171099ab0224523aa08ef16" },
+      "source": { "origin": "ai-generated", "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-01\\room_bg__cozy_night.png", "rawSha256": "714b7d76dab3954b203112fce0c6effeb57b63109171099ab0224523aa08ef16", "rawStage": { "state": "unknown", "reason": "樣例" }, "prompt": { "state": "unknown", "reason": "樣例" }, "generator": { "state": "unknown", "reason": "樣例" }, "references": { "state": "unknown", "reason": "樣例" }, "retouch": { "state": "unknown", "reason": "樣例" } },
+      "processing": { "state": "unknown", "reason": "樣例" }, "dependsOn": { "state": "na", "reason": "樣例" },
+      "license": { "status": "provisional", "evidence": { "state": "unknown", "reason": "樣例" } },
+      "approvals": { "qa": { "state": "unknown", "reason": "樣例" }, "po": { "state": "unknown", "reason": "樣例" } },
+      "history": { "state": "na", "reason": "樣例" },
+      "notes": "反例 i26（R2）：status=legacy 但沒有 legacy 區塊（理由、起始日、依據、取代者）"
+    }
+  ]
+}

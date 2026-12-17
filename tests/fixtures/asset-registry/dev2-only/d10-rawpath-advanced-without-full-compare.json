@@ -1,0 +1,37 @@
+{
+  "kind": "collection", "registrySchemaVersion": 1, "collection": "scene", "runtimeManifest": "assets/scene/manifest.json",
+  "assets": [
+    {
+      "assetId": "scene:room_bg__warm_day", "version": 1, "status": "processed", "classification": "formal",
+      "runtimeRef": { "manifest": "assets/scene/manifest.json", "keyField": "path", "key": "assets/scene/backgrounds/room_bg__warm_day.png" },
+      "output": { "file": "assets/scene/backgrounds/room_bg__warm_day.png", "sha256": "0300b3df38a26874ae7717b585f240795fde3a5e11ef9b4ad85c33cc01c3e405" },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\evidence\\antigravity-brain-20261217\\f1034287-a124-42dd-8556-84bd123c2161\\room_bg_warm_day_1796635117991.jpg",
+        "rawSha256": "b11450aa40bfa5aeeedebd5162599503caa6565a0a6ab90e42dfda2af1b4acd4",
+        "rawStage": "generated-raw",
+        "prompt": { "fidelity": "verbatim", "ref": { "type": "evidence", "id": "antigravity.006958ec-046a-45e3-88af-96ad2f314c20.transcript", "anchor": "generate_image ImageName=room_bg__warm_day" } },
+        "generator": {
+          "service": "antigravity-generate-image", "model": "gemini-3.1-flash-image",
+          "parameters": { "values": { "aspectRatio": "9:16" } },
+          "basis": [ { "type": "evidence", "id": "antigravity.006958ec-046a-45e3-88af-96ad2f314c20.transcript" } ]
+        },
+        "references": { "state": "na", "reason": "樣例" },
+        "retouch": { "state": "unknown", "reason": "樣例" }
+      },
+      "processing": [
+        {
+          "stage": "format-convert",
+          "tool": { "state": "unknown", "reason": "樣例" },
+          "parameters": { "values": { "from": "jpg", "to": "png" } },
+          "linkage": { "method": "pixel-identical-sampled", "basis": [ { "type": "evidence", "id": "art-dev1.gemini-antigravity-probe" } ], "note": "只做過抽樣像素比對" }
+        }
+      ],
+      "dependsOn": { "state": "na", "reason": "樣例" },
+      "license": { "status": "provisional", "evidence": { "state": "unknown", "reason": "樣例" } },
+      "approvals": { "qa": { "state": "na", "reason": "樣例" }, "po": { "state": "na", "reason": "樣例" } },
+      "history": { "state": "na", "reason": "樣例" },
+      "notes": "dev2-only d10：schema 通過；rawPath 已前移到 Antigravity 輸出，但連到 Dropbox 原圖的 format-convert 只有 pixel-identical-sampled，未達 byte-identical 或全圖 pixel-identical（D4 R2-Q6），DEV-2 應判 FAIL"
+    }
+  ]
+}

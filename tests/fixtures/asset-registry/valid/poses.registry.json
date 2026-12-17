@@ -1,0 +1,102 @@
+{
+  "kind": "collection",
+  "registrySchemaVersion": 1,
+  "collection": "poses",
+  "runtimeManifest": "assets/cats/poses/manifest.json",
+  "assets": [
+    {
+      "assetId": "poses:body_torso__pose_sleep_curl__mask_tabby_mackerel",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_sleep_curl__mask_tabby_mackerel.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_sleep_curl__mask_tabby_mackerel.png",
+        "sha256": "18b4e650814e169d773ffb7228c28a495374f3259b3a725cd19904e357e839cd"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_sleep_curl_body__mask_tabby_mackerel.png",
+        "rawSha256": "18b4e650814e169d773ffb7228c28a495374f3259b3a725cd19904e357e839cd",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": { "type": "issue-comment", "issue": 250, "commentId": 7735302315 }
+        },
+        "generator": {
+          "service": "gemini-web",
+          "model": { "state": "unknown", "reason": "逐圖模型版本無紀錄（WP-A S03.2）" },
+          "parameters": { "state": "unknown", "reason": "逐圖生成參數無紀錄（WP-A S03.2）" },
+          "basis": [
+            { "type": "po-decision", "task": "SHINUAN-ART-01", "decision": "D9" },
+            { "type": "po-decision", "task": "SHINUAN-ART-DEV1", "decision": "D3" }
+          ]
+        },
+        "references": { "state": "unknown", "reason": "Prompt 文件記載的上傳參考不是機器欄位，待 DEV-3 依證據回填" },
+        "retouch": { "state": "unknown", "reason": "無逐資產人工修圖紀錄（WP-A S03.2）" }
+      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": { "state": "unknown", "reason": "2048 轉 1024、JPEG 轉 PNG、遮罩轉 alpha 的工具與參數不明（WP-A S04）" },
+          "parameters": { "state": "unknown", "reason": "同上" },
+          "linkage": { "state": "unknown", "reason": "生成原檔未登錄，無法比對" }
+        },
+        {
+          "stage": "import-copy",
+          "tool": { "state": "unknown", "reason": "poses 無 builder，清冊為手工或一次性產生（WP-A S05 第 29 項）" },
+          "parameters": { "state": "na", "reason": "cutout 與正式檔位元組相同（WP-A S04），無轉換參數" },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              { "type": "content-hash", "sha256": "18b4e650814e169d773ffb7228c28a495374f3259b3a725cd19904e357e839cd", "label": "cutout 與正式檔 SHA256 相同（WP-A S04：37/37）" }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "poses:body_torso__pose_sleep_curl__fur_base",
+          "relation": "base-layer",
+          "boundSha256": "28108f8c0f3422828eaa770b836ddb50f276a1166cf7b6423aa5978751a635df"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 聲明未標示之 AI 圖由 PO 以 Gemini 網頁版產生；此為來源聲明，不是條款或帳號方案證據（D9、D15）",
+            "ref": { "type": "po-decision", "task": "SHINUAN-ART-01", "decision": "D9" },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": { "state": "unknown", "reason": "PR 253 的逐資產 QA 紀錄未查證" },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              { "type": "pr", "number": 253, "mergeCommit": "dde21fbe787f6174794488c6e813a74bf1ec73ad" },
+              { "type": "po-decision", "task": "SHINUAN-ART-01", "decision": "D13" }
+            ],
+            "boundSha256": "18b4e650814e169d773ffb7228c28a495374f3259b3a725cd19904e357e839cd",
+            "assetVersion": 1,
+            "note": "D13：以 PR 253 合併視為 PO 核准；綁定值須由 DEV-3 以合併 commit 時的 blob 重算，此處僅示意"
+          }
+        ]
+      },
+      "history": { "state": "na", "reason": "登錄起始版本；登錄前變更見 Git 歷史" },
+      "notes": "DEV-1 設計樣例，非回填資料；rawPath 檔名依 WP-A S04 命名映射推定，DEV-3 須以實檔核對。本圖名在 gemini-genimg.csv 查無 Antigravity 呼叫；同姿勢的 pose_sleep_curl_fur_base 有一筆呼叫（第 316 行），由 DEV-3 逐張判定"
+    }
+  ]
+}

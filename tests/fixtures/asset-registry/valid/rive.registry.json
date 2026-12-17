@@ -1,0 +1,189 @@
+{
+  "kind": "collection",
+  "registrySchemaVersion": 1,
+  "collection": "rive",
+  "runtimeManifest": "assets/rive/shinuan_cat_core.manifest.json",
+  "assets": [
+    {
+      "assetId": "rive:android_rive_spike__databind_probe",
+      "version": 1,
+      "status": "processed",
+      "classification": "test",
+      "runtimeRef": { "state": "na", "reason": "probe 不在 Rive 清冊範圍（WP-A 報告：databind_probe 不在該 manifest 範圍）" },
+      "output": {
+        "file": "apps/android-rive-spike/android/app/src/main/res/raw/databind_probe.riv",
+        "sha256": "cb926c43a51248df3097acf046dff3360b83c656a2200f71ac6cd85433372a90"
+      },
+      "source": {
+        "origin": { "state": "na", "reason": "位元組副本，來源見 dependsOn 目標" },
+        "rawPath": { "state": "na", "reason": "位元組副本，來源見 dependsOn 目標" },
+        "rawSha256": { "state": "na", "reason": "同上" },
+        "rawStage": { "state": "na", "reason": "同上" },
+        "prompt": { "state": "na", "reason": "非 AI 生圖" },
+        "generator": { "state": "na", "reason": "非 AI 生圖" },
+        "references": { "state": "na", "reason": "同上" },
+        "retouch": { "state": "na", "reason": "位元組副本" }
+      },
+      "processing": [
+        {
+          "stage": "import-copy",
+          "tool": { "state": "unknown", "reason": "複製方式無紀錄" },
+          "parameters": { "state": "na", "reason": "位元組原樣複製" },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              { "type": "content-hash", "sha256": "cb926c43a51248df3097acf046dff3360b83c656a2200f71ac6cd85433372a90", "label": "與 assets/rive/databind_probe.riv SHA256 相同（ART-01 hash-report 重複群組）" }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        { "assetId": "rive:databind_probe", "relation": "byte-identical-copy", "boundSha256": "cb926c43a51248df3097acf046dff3360b83c656a2200f71ac6cd85433372a90" }
+      ],
+      "license": { "status": "unknown", "evidence": { "state": "unknown", "reason": "同 dependsOn 目標" } },
+      "approvals": {
+        "qa": { "state": "na", "reason": "spike 測試檔" },
+        "po": { "state": "na", "reason": "spike 測試檔" }
+      },
+      "history": { "state": "na", "reason": "登錄起始版本；登錄前變更見 Git 歷史" },
+      "notes": "DEV-1 設計樣例，非回填資料"
+    },
+    {
+      "assetId": "rive:databind_probe",
+      "version": 1,
+      "status": "processed",
+      "classification": "test",
+      "runtimeRef": { "state": "na", "reason": "probe 不在 Rive 清冊範圍（WP-A 報告：databind_probe 不在該 manifest 範圍）" },
+      "output": {
+        "file": "assets/rive/databind_probe.riv",
+        "sha256": "cb926c43a51248df3097acf046dff3360b83c656a2200f71ac6cd85433372a90"
+      },
+      "source": {
+        "origin": { "state": "unknown", "reason": ".rml 原始碼作者與編譯紀錄未查證" },
+        "rawPath": { "state": "na", "reason": "來源為 repo 內 .rml 原始碼，以 references 記錄；不在 Dropbox" },
+        "rawSha256": { "state": "na", "reason": "同上" },
+        "rawStage": { "state": "na", "reason": "同上" },
+        "prompt": { "state": "na", "reason": "非 AI 生圖" },
+        "generator": { "state": "na", "reason": "非 AI 生圖，由 Rive CLI 編譯" },
+        "references": [
+          { "type": "repo-file", "path": "assets/rive/databind-probe-rml/scene.rml" },
+          { "type": "repo-file", "path": "assets/rive/databind-probe-rml/rive.yaml" }
+        ],
+        "retouch": { "state": "na", "reason": "編譯產物" }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": { "state": "unknown", "reason": "probe 的 Rive CLI 版本無紀錄" },
+          "parameters": { "ref": { "type": "repo-file", "path": "assets/rive/databind-probe-rml/rive.yaml" } },
+          "linkage": { "state": "unknown", "reason": "未重跑編譯驗證位元組" }
+        }
+      ],
+      "dependsOn": { "state": "na", "reason": "probe 不引用其他登錄資產" },
+      "license": { "status": "unknown", "evidence": { "state": "unknown", "reason": "Rive 工具授權方案未查證" } },
+      "approvals": {
+        "qa": { "state": "na", "reason": "測試檔" },
+        "po": { "state": "na", "reason": "測試檔" }
+      },
+      "history": { "state": "na", "reason": "登錄起始版本；登錄前變更見 Git 歷史" },
+      "notes": "DEV-1 設計樣例，非回填資料"
+    },
+    {
+      "assetId": "rive:shinuan_cat_core",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/rive/shinuan_cat_core.manifest.json",
+        "keyField": "file",
+        "key": "shinuan_cat_core.riv"
+      },
+      "output": {
+        "file": "assets/rive/shinuan_cat_core.riv",
+        "sha256": "db04119936845944d71175192e3b50a59223cbb34dd857cac76321eea333e067"
+      },
+      "source": {
+        "origin": { "state": "unknown", "reason": ".rml 原始碼作者與編譯紀錄未查證" },
+        "rawPath": { "state": "na", "reason": "來源為 repo 內 .rml 原始碼，以 references 記錄；不在 Dropbox" },
+        "rawSha256": { "state": "na", "reason": "同上" },
+        "rawStage": { "state": "na", "reason": "同上" },
+        "prompt": { "state": "na", "reason": "非 AI 生圖" },
+        "generator": { "state": "na", "reason": "非 AI 生圖，由 Rive CLI 編譯" },
+        "references": [
+          { "type": "repo-file", "path": "assets/rive/shinuan-cat-rml/scene.rml" },
+          { "type": "repo-file", "path": "assets/rive/shinuan-cat-rml/assets.rml" },
+          { "type": "repo-file", "path": "assets/rive/shinuan-cat-rml/rive.yaml" }
+        ],
+        "retouch": { "state": "na", "reason": "編譯產物" }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "rive-cli",
+            "version": "1.12.0",
+            "ref": { "type": "repo-file", "path": "assets/rive/shinuan_cat_core.manifest.json", "anchor": "riveCliVersion" }
+          },
+          "parameters": { "ref": { "type": "repo-file", "path": "assets/rive/shinuan-cat-rml/rive.yaml" } },
+          "linkage": { "state": "unknown", "reason": "未重跑編譯驗證位元組" }
+        }
+      ],
+      "dependsOn": { "state": "unknown", "reason": "assets.rml 內嵌圖檔與登錄資產的對應待 DEV-3 查證" },
+      "license": { "status": "unknown", "evidence": { "state": "unknown", "reason": "Rive 清冊記載 watermarked=true、signed=false；Rive 工具授權方案與內嵌圖使用權未查證" } },
+      "approvals": {
+        "qa": { "state": "unknown", "reason": "逐資產 QA 紀錄未查證" },
+        "po": { "state": "unknown", "reason": "逐資產核准紀錄未查證" }
+      },
+      "history": { "state": "na", "reason": "登錄起始版本；登錄前變更見 Git 歷史" },
+      "notes": "DEV-1 設計樣例，非回填資料"
+    },
+    {
+      "assetId": "rive:shinuan_cat_core_db0411993684",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/rive/shinuan_cat_core.manifest.json",
+        "keyField": "versionedFile",
+        "key": "shinuan_cat_core.db0411993684.riv"
+      },
+      "output": {
+        "file": "assets/rive/shinuan_cat_core.db0411993684.riv",
+        "sha256": "db04119936845944d71175192e3b50a59223cbb34dd857cac76321eea333e067"
+      },
+      "source": {
+        "origin": { "state": "na", "reason": "帶版本號的位元組副本，來源見 dependsOn 目標" },
+        "rawPath": { "state": "na", "reason": "同上" },
+        "rawSha256": { "state": "na", "reason": "同上" },
+        "rawStage": { "state": "na", "reason": "同上" },
+        "prompt": { "state": "na", "reason": "非 AI 生圖" },
+        "generator": { "state": "na", "reason": "非 AI 生圖" },
+        "references": { "state": "na", "reason": "同上" },
+        "retouch": { "state": "na", "reason": "位元組副本" }
+      },
+      "processing": [
+        {
+          "stage": "import-copy",
+          "tool": { "state": "unknown", "reason": "副本產生方式無紀錄" },
+          "parameters": { "state": "na", "reason": "位元組原樣複製" },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              { "type": "content-hash", "sha256": "db04119936845944d71175192e3b50a59223cbb34dd857cac76321eea333e067", "label": "與 shinuan_cat_core.riv 及 Rive 清冊 sha256 相同（WP-A S02.1 VERIFIED）" }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        { "assetId": "rive:shinuan_cat_core", "relation": "byte-identical-copy", "boundSha256": "db04119936845944d71175192e3b50a59223cbb34dd857cac76321eea333e067" }
+      ],
+      "license": { "status": "unknown", "evidence": { "state": "unknown", "reason": "同 dependsOn 目標" } },
+      "approvals": {
+        "qa": { "state": "unknown", "reason": "同 dependsOn 目標" },
+        "po": { "state": "unknown", "reason": "同 dependsOn 目標" }
+      },
+      "history": { "state": "na", "reason": "登錄起始版本；登錄前變更見 Git 歷史" },
+      "notes": "DEV-1 設計樣例，非回填資料"
+    }
+  ]
+}

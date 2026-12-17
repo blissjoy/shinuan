@@ -1,0 +1,50 @@
+{
+  "kind": "collection",
+  "registrySchemaVersion": 1,
+  "collection": "art_references",
+  "runtimeManifest": { "state": "na", "reason": "參考圖沒有 JSON runtime 清冊，人讀清冊為 docs/art-references/README.md" },
+  "assets": [
+    {
+      "assetId": "art_references:4A",
+      "version": 1,
+      "status": "raw",
+      "classification": "reference",
+      "runtimeRef": { "state": "na", "reason": "參考圖不被 app 載入，無 runtime 清冊" },
+      "output": {
+        "file": "docs/art-references/4A.png",
+        "sha256": "9dbd7a311b7502bc0503e8dfcfff01b613c47fffc0b301e9298e763dbf36bc5a"
+      },
+      "source": {
+        "origin": { "state": "unknown", "reason": "README 只記載畫風基準由 PO 選定，產生方式無紀錄；gemini-genimg.csv 查無同名呼叫" },
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\tasks\\SHINUAN-UI-STYLE-01\\raw\\4A.png",
+        "rawSha256": "9dbd7a311b7502bc0503e8dfcfff01b613c47fffc0b301e9298e763dbf36bc5a",
+        "rawStage": { "state": "unknown", "reason": "任務 raw 資料夾內的檔，無法確認是否為生成原檔" },
+        "prompt": { "state": "unknown", "reason": "無逐圖 Prompt 紀錄" },
+        "generator": { "state": "unknown", "reason": "產生服務無紀錄" },
+        "references": { "state": "unknown", "reason": "無紀錄" },
+        "retouch": { "state": "unknown", "reason": "無紀錄" }
+      },
+      "processing": [
+        {
+          "stage": "import-copy",
+          "tool": { "state": "unknown", "reason": "入庫方式無紀錄（commit ec22c17，#221）" },
+          "parameters": { "state": "na", "reason": "位元組原樣入庫，無轉換" },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              { "type": "content-hash", "sha256": "9dbd7a311b7502bc0503e8dfcfff01b613c47fffc0b301e9298e763dbf36bc5a", "label": "任務 raw 檔與 repo 參考圖 SHA256 相同（ART-01 asset-inventory R0236／T0840）" }
+            ]
+          }
+        }
+      ],
+      "dependsOn": { "state": "na", "reason": "參考圖本身無上游資產依賴" },
+      "license": { "status": "unknown", "evidence": { "state": "unknown", "reason": "來源不明，無使用權證據" } },
+      "approvals": {
+        "qa": { "state": "na", "reason": "參考圖不經素材 QA" },
+        "po": { "state": "unknown", "reason": "README 記載 PO 選定，逐檔核准紀錄與雜湊綁定待 DEV-3 查證" }
+      },
+      "history": { "state": "na", "reason": "登錄起始版本；登錄前變更見 Git 歷史" },
+      "notes": "DEV-1 設計樣例，非回填資料；參考圖初始 status 由 DEV-3 依 D2 Q11 照實際判定。依 D4 R2-Q1，v1 只收 PNG 6 張，docs/art-references 內 2 張 JPG（含 mom_exotic_cream）不登錄"
+    }
+  ]
+}
