@@ -19,10 +19,7 @@
         "sha256": "395873d541436df457b5739dbf1010ca3bde838ef0a4799f93b42011791fcfca"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-10\\cutouts\\arm_L__short_legs__mask_calico_patch_a.png",
         "rawSha256": "395873d541436df457b5739dbf1010ca3bde838ef0a4799f93b42011791fcfca",
         "rawStage": "cutout",
@@ -31,8 +28,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -140,10 +156,7 @@
         "sha256": "8ce26740e3d52b8e872a7b8928979db0afa5c4a6c287091d222f440b23e376e7"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-10\\cutouts\\arm_L__short_legs__mask_calico_patch_b.png",
         "rawSha256": "8ce26740e3d52b8e872a7b8928979db0afa5c4a6c287091d222f440b23e376e7",
         "rawStage": "cutout",
@@ -152,8 +165,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -261,10 +293,7 @@
         "sha256": "88f7059eb7199b6cef45b017d2a26333e1246d7720c19edee740127ab0ca8e5f"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-10\\cutouts\\arm_L__standard__mask_calico_patch_a.png",
         "rawSha256": "88f7059eb7199b6cef45b017d2a26333e1246d7720c19edee740127ab0ca8e5f",
         "rawStage": "cutout",
@@ -273,8 +302,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -382,10 +430,7 @@
         "sha256": "d44394da72a564a8816e5868f6b580775e23c3336f4bd4cb6da14082d7ab9d54"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-10\\cutouts\\arm_L__standard__mask_calico_patch_b.png",
         "rawSha256": "d44394da72a564a8816e5868f6b580775e23c3336f4bd4cb6da14082d7ab9d54",
         "rawStage": "cutout",
@@ -394,8 +439,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -503,10 +567,7 @@
         "sha256": "70ad3f630bd99e05e49397648770cb22f229e4217f9d91bbe28e1d4348e88936"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-10\\cutouts\\arm_R__short_legs__mask_calico_patch_a.png",
         "rawSha256": "70ad3f630bd99e05e49397648770cb22f229e4217f9d91bbe28e1d4348e88936",
         "rawStage": "cutout",
@@ -515,8 +576,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -624,10 +704,7 @@
         "sha256": "2b716292777bf6d82358a66e744e9c5140ef94c3a2fb01f876ea1893565011de"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-10\\cutouts\\arm_R__short_legs__mask_calico_patch_b.png",
         "rawSha256": "2b716292777bf6d82358a66e744e9c5140ef94c3a2fb01f876ea1893565011de",
         "rawStage": "cutout",
@@ -636,8 +713,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -745,10 +841,7 @@
         "sha256": "40dc3f1ec4c67ed192350d77d886aa38fa25fb08f187bd8e10a1ac6536973847"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-10\\cutouts\\arm_R__standard__mask_calico_patch_a.png",
         "rawSha256": "40dc3f1ec4c67ed192350d77d886aa38fa25fb08f187bd8e10a1ac6536973847",
         "rawStage": "cutout",
@@ -757,8 +850,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -866,10 +978,7 @@
         "sha256": "c75ed893d73d96dfcf628219b9e6c74b0369b460fd33ad4be49e00eb545de32e"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-10\\cutouts\\arm_R__standard__mask_calico_patch_b.png",
         "rawSha256": "c75ed893d73d96dfcf628219b9e6c74b0369b460fd33ad4be49e00eb545de32e",
         "rawStage": "cutout",
@@ -878,8 +987,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -987,10 +1115,7 @@
         "sha256": "ab66ab76862ab2bde26e6f57c97ca8f30e22879567d36d4f0ca520d60857008f"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-10\\cutouts\\leg_L__short_legs__mask_calico_patch_a.png",
         "rawSha256": "ab66ab76862ab2bde26e6f57c97ca8f30e22879567d36d4f0ca520d60857008f",
         "rawStage": "cutout",
@@ -999,8 +1124,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -1108,10 +1252,7 @@
         "sha256": "132bc70cd7ff8172facca7133f34a5746f90b3314a043121c36ae9e13efe2bb7"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-10\\cutouts\\leg_L__short_legs__mask_calico_patch_b.png",
         "rawSha256": "132bc70cd7ff8172facca7133f34a5746f90b3314a043121c36ae9e13efe2bb7",
         "rawStage": "cutout",
@@ -1120,8 +1261,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -1229,10 +1389,7 @@
         "sha256": "3a2063d1baa313ade0633a221754728b68dc4f338691c33b42f251c3db2ae8c7"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-10\\cutouts\\leg_L__standard__mask_calico_patch_a.png",
         "rawSha256": "3a2063d1baa313ade0633a221754728b68dc4f338691c33b42f251c3db2ae8c7",
         "rawStage": "cutout",
@@ -1241,8 +1398,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -1350,10 +1526,7 @@
         "sha256": "26d2c112af98f18582ee1cfeea78e48481cdba075e0678025e3f5608a7b84072"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-10\\cutouts\\leg_L__standard__mask_calico_patch_b.png",
         "rawSha256": "26d2c112af98f18582ee1cfeea78e48481cdba075e0678025e3f5608a7b84072",
         "rawStage": "cutout",
@@ -1362,8 +1535,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -1471,10 +1663,7 @@
         "sha256": "7b9aa63cf96a4b6a14faa3eb7dc34f2e5b37c86481355cb7e9df7f2df51f9080"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-10\\cutouts\\leg_R__short_legs__mask_calico_patch_a.png",
         "rawSha256": "7b9aa63cf96a4b6a14faa3eb7dc34f2e5b37c86481355cb7e9df7f2df51f9080",
         "rawStage": "cutout",
@@ -1483,8 +1672,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -1592,10 +1800,7 @@
         "sha256": "15a709d5b5f1e40ae69ff7adbd608ef3491410499cc79e2903bbc3a50920a381"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-10\\cutouts\\leg_R__short_legs__mask_calico_patch_b.png",
         "rawSha256": "15a709d5b5f1e40ae69ff7adbd608ef3491410499cc79e2903bbc3a50920a381",
         "rawStage": "cutout",
@@ -1604,8 +1809,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -1713,10 +1937,7 @@
         "sha256": "7ae45199138783ea760c8116f9f021e6f168802a9a711b2327fc8df20fe4eb17"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-10\\cutouts\\leg_R__standard__mask_calico_patch_a.png",
         "rawSha256": "7ae45199138783ea760c8116f9f021e6f168802a9a711b2327fc8df20fe4eb17",
         "rawStage": "cutout",
@@ -1725,8 +1946,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -1834,10 +2074,7 @@
         "sha256": "ac1a78e87dbb3fa9f7be07e138e40e7f0b34eaac7e0b765dc62018a0b66ccf38"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-10\\cutouts\\leg_R__standard__mask_calico_patch_b.png",
         "rawSha256": "ac1a78e87dbb3fa9f7be07e138e40e7f0b34eaac7e0b765dc62018a0b66ccf38",
         "rawStage": "cutout",
@@ -1846,8 +2083,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",

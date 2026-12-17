@@ -611,5 +611,31 @@
       "riveUnknownReason": "Rive 清冊記載 watermarked=true、signed=false，授權狀態無法確認",
       "referenceUnknownReason": "參考圖來源不明，無法判定授權"
     }
+  },
+  "s3b": {
+    "provenance": "DEV-3 S3b：封存 zip SHA-256 取自 SHINUAN-ART-DEV1 D10；CSV 為 DEV1 evidence/gemini-genimg.csv（只用來對帳，不當事實）；模型分界依 SHINUAN-ART-DEV3 D5、D6；像素比對範圍依 Q18 A；gemini-web 依據 ART-01 D9 與 DEV1 D3。",
+    "archiveZipSha256": "5ed4095d96acbb233e8543f6690593b6a9e91f9ec5daf7911efb54d930388ff7",
+    "csvPath": "tasks\\SHINUAN-ART-DEV1\\evidence\\gemini-genimg.csv",
+    "modelRule": {
+      "boundaryModel": "gemini-nano-banana-3",
+      "beforeModel": "gemini-3.1-flash-image",
+      "afterModel": "gemini-nano-banana-3",
+      "expectedBoundaryCalledAt": "2026-12-11T10:29:59Z",
+      "serviceDetailPrefix": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型",
+      "decisions": [
+        { "task": "SHINUAN-ART-DEV3", "decision": "D5" },
+        { "task": "SHINUAN-ART-DEV3", "decision": "D6" }
+      ]
+    },
+    "serviceBasis": { "task": "SHINUAN-ART-DEV1", "decision": "D3" },
+    "pixelCollections": ["exotic_flat_face", "scene"],
+    "geminiWeb": {
+      "modelUnknownReason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）",
+      "parametersUnknownReason": "Gemini 網頁版生圖未留存參數紀錄",
+      "basis": [
+        { "task": "SHINUAN-ART-01", "decision": "D9" },
+        { "task": "SHINUAN-ART-DEV1", "decision": "D3" }
+      ]
+    }
   }
 }

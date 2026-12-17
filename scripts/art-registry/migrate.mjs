@@ -10,7 +10,7 @@
 //
 // S2a 範圍：build 由 runtime 清冊與實際檔案匯入；有 --dropbox-root（或環境變數 SHINUAN_ART_RAW_ROOT）時，
 // 再以 Dropbox 原圖雜湊索引回填 rawPath／rawSha256／rawStage，並把比對報告寫到 --report-dir（migrate-report.md）。
-// 沒有 Dropbox 根時維持 S1 行為（來源欄位全標 unknown）。--antigravity-* 目前只做參數與圍堵檢查（S3 才使用）。
+// 沒有 Dropbox 根時維持 S1 行為（來源欄位全標 unknown）。有 --antigravity-extract 時一併解析 Antigravity 封存並套用 S3b（須同時給 --antigravity-zip、--antigravity-sha256-list、--dropbox-root），另寫 antigravity-linkage-report.md。
 
 import { execFile } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -30,6 +30,7 @@ import {
   literalCheck,
 } from './fs-safe.mjs';
 import { buildPlan } from './build-plan.mjs';
+import { renderLinkageReport } from './s3b.mjs';
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_REPO_ROOT = resolve(SCRIPT_DIR, '..', '..');
@@ -85,10 +86,11 @@ export function parseArgs(argv) {
 }
 
 const REPORT_NAME = 'migrate-report.md';
+const LINKAGE_REPORT_NAME = 'antigravity-linkage-report.md';
 
 /**
  * 工具報告（內容只取決於輸入，不含時間；連跑兩次位元組相同）。
- * @param {{ s2b?: any, counts: Record<string, number>, findings: string[], rawStats: Record<string, { total: number, matched: number }>, rawNotes: string[], rawUnreferenced: string[] }} plan
+ * @param {{ s2b?: any, s3b?: any, counts: Record<string, number>, findings: string[], rawStats: Record<string, { total: number, matched: number }>, rawNotes: string[], rawUnreferenced: string[] }} plan
  */
 function renderReport(plan) {
   const L = ['# DEV-3 遷移工具報告（S2a 原圖雜湊索引＋S2b 狀態／授權／核准）', '', '本檔由 `scripts/art-registry/migrate.mjs build` 產生，內容只取決於輸入，不含時間。', ''];
@@ -161,8 +163,20 @@ export async function main(argv, deps = {}) {
       if (flag !== '--report-dir') readRoots.push(resolve(String(v)));
     }
     for (const flag of ['--antigravity-zip', '--antigravity-sha256-list']) {
-      if (opts[flag] !== undefined) literalCheck(String(opts[flag]), flag);
+      if (opts[flag] === undefined) continue;
+      literalCheck(String(opts[flag]), flag);
+      const dir = dirname(resolve(String(opts[flag])));
+      await assertRootSafe(io, dir, `${flag} 所在目錄`, { allowUserProfile: false, mustExist: true });
+      readRoots.push(dir);
     }
+    const agFlags = ['--antigravity-extract', '--antigravity-zip', '--antigravity-sha256-list'].filter((f) => opts[f] !== undefined);
+    if (agFlags.length > 0 && (agFlags.length !== 3 || dropbox === undefined)) {
+      throw new ExitError(EXIT_INPUT, '--antigravity-extract、--antigravity-zip、--antigravity-sha256-list 必須同時指定，且須搭配 --dropbox-root');
+    }
+    const antigravity =
+      agFlags.length === 3
+        ? { extractRoot: resolve(String(opts['--antigravity-extract'])), zipPath: resolve(String(opts['--antigravity-zip'])), shaListPath: resolve(String(opts['--antigravity-sha256-list'])) }
+        : null;
 
     const registryRoot = join(repoRoot, 'assets', 'registry');
     const reportDir = opts['--report-dir'] !== undefined ? resolve(String(opts['--report-dir'])) : null;
@@ -171,7 +185,7 @@ export async function main(argv, deps = {}) {
       readRoots,
       writeRules: [
         { root: registryRoot, allow: (rel) => /^(index|[a-z_]+\.registry)\.json$/.test(rel) || /^evidence\//.test(rel) },
-        ...(reportDir ? [{ root: reportDir, allow: (/** @type {string} */ rel) => rel === REPORT_NAME }] : []),
+        ...(reportDir ? [{ root: reportDir, allow: (/** @type {string} */ rel) => rel === REPORT_NAME || rel === LINKAGE_REPORT_NAME }] : []),
       ],
     });
 
@@ -179,7 +193,7 @@ export async function main(argv, deps = {}) {
     const loaded = loadStatic();
     const { schema, ajv, validate } = loaded;
     const curated = deps.curated ?? loaded.curated;
-    const plan = await buildPlan({ fs, repoRoot, schema, curated, dropboxRoot: dropbox === undefined ? null : resolve(String(dropbox)), gitShow: deps.gitShow ?? realGitShow(repoRoot) });
+    const plan = await buildPlan({ fs, repoRoot, schema, curated, dropboxRoot: dropbox === undefined ? null : resolve(String(dropbox)), gitShow: deps.gitShow ?? realGitShow(repoRoot), antigravity });
     const validateDoc = (/** @type {string} */ name, /** @type {any} */ doc) => {
       if (!validate(doc)) throw new ExitError(EXIT_FINDING, `${name} 未通過 schema 驗證：${ajv.errorsText(validate.errors, { dataVar: 'doc' }).slice(0, 600)}`);
     };
@@ -189,7 +203,9 @@ export async function main(argv, deps = {}) {
     /** @param {number | null} faultK */
     const writeReport = async (faultK) => {
       if (command !== 'build' || !reportDir || dropbox === undefined) return;
-      await applyPlan({ fs, plan: [{ path: join(reportDir, REPORT_NAME), bytes: Buffer.from(renderReport(plan), 'utf8') }], faultAfterRenames: faultK });
+      const reports = [{ path: join(reportDir, REPORT_NAME), bytes: Buffer.from(renderReport(plan), 'utf8') }];
+      if (plan.s3b) reports.push({ path: join(reportDir, LINKAGE_REPORT_NAME), bytes: Buffer.from(renderLinkageReport(plan.s3b), 'utf8') });
+      await applyPlan({ fs, plan: reports, faultAfterRenames: faultK });
     };
 
     if (plan.findings.length > 0) {

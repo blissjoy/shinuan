@@ -6,6 +6,9 @@ import { createCanonicalizer } from './canonical-json.mjs';
 import { sha256Hex } from './fs-safe.mjs';
 import { createRawResolver } from './dropbox-index.mjs';
 import { applyS2b } from './s2b.mjs';
+import { loadArchive, parseCsv } from './antigravity.mjs';
+import { applyS3b } from './s3b.mjs';
+import { ExitError, EXIT_INPUT } from './fs-safe.mjs';
 
 const REGISTRY_DIR = 'assets/registry';
 const INDEX_FILE = `${REGISTRY_DIR}/index.json`;
@@ -110,9 +113,10 @@ function makeEntry({ assetId, status, classification, runtimeRef, file, sha256, 
  * @param {any} cfg.curated curated-sources.json 內容
  * @param {string | null} [cfg.dropboxRoot] 有值才回填 rawPath／rawSha256／rawStage（S2a）；null 維持 S1 標記
  * @param {((commit: string, path: string) => Promise<Buffer | null>) | null} [cfg.gitShow] S2b：以 git 讀取指定 commit 的檔案位元組（D13），不存在回 null
- * @returns {Promise<{ s2b: any, files: { path: string, rel: string, bytes: Buffer }[], findings: string[], counts: Record<string, number>, rawStats: Record<string, { total: number, matched: number }>, rawNotes: string[], rawUnreferenced: string[] }>}
+ * @param {{ extractRoot: string, zipPath: string, shaListPath: string } | null} [cfg.antigravity] S3b：有值才解析封存並套用 Antigravity 來源鏈（需 dropboxRoot 與 curated.s3b）
+ * @returns {Promise<{ s2b: any, s3b: any, files: { path: string, rel: string, bytes: Buffer }[], findings: string[], counts: Record<string, number>, rawStats: Record<string, { total: number, matched: number }>, rawNotes: string[], rawUnreferenced: string[] }>}
  */
-export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = null, gitShow = null }) {
+export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = null, gitShow = null, antigravity = null }) {
   const canon = createCanonicalizer(schema);
   const resolver = dropboxRoot
     ? await createRawResolver({ fs, dropboxRoot, approvedPrefix: curated.index.rawPathPolicy.approvedPrefix, sources: curated.dropboxSources })
@@ -242,6 +246,35 @@ export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = n
   // S2b 回填（curated 有 s2b 區塊才套用）
   const s2bResult = curated.s2b ? await applyS2b({ byCollection, s2b: curated.s2b, repoRoot, fs, gitShow, findings }) : null;
 
+  // S3b 回填（有 --antigravity-* 才套用）
+  let s3bResult = null;
+  if (antigravity) {
+    if (!curated.s3b) throw new ExitError(EXIT_INPUT, '策展表缺 s3b 區塊，無法套用 Antigravity 來源鏈');
+    if (!dropboxRoot) throw new ExitError(EXIT_INPUT, '--antigravity-* 必須搭配 --dropbox-root');
+    const archive = await loadArchive({ fs, ...antigravity, expectedZipSha256: curated.s3b.archiveZipSha256 });
+    let csvBytes;
+    try {
+      csvBytes = await fs.readFile(join(dropboxRoot, ...curated.s3b.csvPath.split('\\')));
+    } catch (e) {
+      if (/** @type {any} */ (e)?.code === 'ENOENT') throw new ExitError(EXIT_INPUT, `對帳 CSV 不存在：${curated.s3b.csvPath}`);
+      throw e;
+    }
+    const prefix = curated.index.rawPathPolicy.approvedPrefix;
+    const readRaw = async (/** @type {string} */ rawPath) => {
+      if (!rawPath.toLowerCase().startsWith(prefix.toLowerCase())) throw new ExitError(EXIT_INPUT, `rawPath 不在核准前綴下：${rawPath}`);
+      return fs.readFile(join(dropboxRoot, ...rawPath.slice(prefix.length).split('\\')));
+    };
+    s3bResult = await applyS3b({
+      byCollection,
+      s3b: curated.s3b,
+      aiCollections: curated.s2b?.license?.aiCollections ?? [],
+      archive,
+      csvRows: parseCsv(csvBytes.toString('utf8')),
+      readRaw,
+      findings,
+    });
+  }
+
   // 組成各份文件
   /** @type {{ rel: string, doc: any }[]} */
   const docs = [];
@@ -266,6 +299,7 @@ export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = n
   if (resolver) findings.push(...resolver.findings);
   return {
     s2b: s2bResult,
+    s3b: s3bResult,
     files,
     findings,
     counts,

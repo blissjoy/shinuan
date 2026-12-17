@@ -19,10 +19,7 @@
         "sha256": "248ba8da4d64c97278fafb5ce12eb76585aba2dbee2baf30505ae80ef86b6008"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\ANCHOR_01_master_grayscale_cat.jpg",
         "rawSha256": "601e264473385d6160536781e5a1ece7c83599cbd49dfc7d4c5e50cb538d8acc",
         "rawStage": "generated-raw",
@@ -31,8 +28,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -98,10 +114,7 @@
         "sha256": "a09b271257a96c831c42a168f732ed847a4fbb8317c2511b4fbcb71b77c4c1a1"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\arm_pair__standard__fur_base.jpg",
         "rawSha256": "46534167ad5ba437f749b5cfe13798cddfd4e014459b4c5a8d0565dd263b553d",
         "rawStage": "generated-raw",
@@ -110,8 +123,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -192,20 +224,52 @@
         "sha256": "df3d13be03b9980aaae24d4f69e2cdc6b10567bc6f9e01e0b1644e46777cc46e"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\arm_pair__standard__linework.jpg",
         "rawSha256": "1660b984a308cb8ad95663921f0fce70daac39a7526bd6b131d7fd3308037962",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "antigravity.d20964dd-ca79-4ede-bfc4-afeefa78ef9a.transcript",
+            "anchor": "候選 1 筆（只依圖名對應，未經位元組或像素確認）：d20964dd-ca79-4ede-bfc4-afeefa78ef9a step 4 2026-12-02T11:10:16Z ImageName=arm_pair__standard__linework"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "antigravity-generate-image",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "model": "gemini-3.1-flash-image",
+          "parameters": {
+            "values": {
+              "aspectRatio": "1:1",
+              "calledAt": "2026-12-02T11:10:16Z",
+              "candidateCount": 1,
+              "plannerModel": "gemini-4-hydrogen-tiered-high",
+              "referenceImageNames": "arm_pair__standard__fur_base.jpg、mom_exotic_cream.jpg"
+            }
+          },
+          "basis": [
+            {
+              "type": "evidence",
+              "id": "antigravity.d20964dd-ca79-4ede-bfc4-afeefa78ef9a.transcript"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV3",
+              "decision": "D5"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV3",
+              "decision": "D6"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -238,6 +302,27 @@
             "recordedAt": "2026-12-17",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "Antigravity generate_image 呼叫的 Prompt 原文（name-matched-record，候選 1 筆）",
+            "ref": {
+              "type": "evidence",
+              "id": "antigravity.d20964dd-ca79-4ede-bfc4-afeefa78ef9a.transcript",
+              "anchor": "候選 1 筆（只依圖名對應，未經位元組或像素確認）：d20964dd-ca79-4ede-bfc4-afeefa78ef9a step 4 2026-12-02T11:10:16Z ImageName=arm_pair__standard__linework"
+            },
+            "recordedAt": "2026-12-02",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "Antigravity 生圖紀錄的呼叫時間（只依圖名對應；最早 2026-12-02T11:10:16Z）",
+            "ref": {
+              "type": "evidence",
+              "id": "antigravity.d20964dd-ca79-4ede-bfc4-afeefa78ef9a.transcript"
+            },
+            "recordedAt": "2026-12-02",
+            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -286,10 +371,7 @@
         "sha256": "fb6d6925388f3f833058036ecc20f4dee37e3809cef9ec3ad8d5b882048c8198"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\arm_pair__standard__fur_base.jpg",
         "rawSha256": "46534167ad5ba437f749b5cfe13798cddfd4e014459b4c5a8d0565dd263b553d",
         "rawStage": "generated-raw",
@@ -298,8 +380,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -380,20 +481,52 @@
         "sha256": "21e6723950c89e8af245cf30055ad70940295a860511ceeb354f7d7144b6d1f2"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\arm_pair__standard__linework.jpg",
         "rawSha256": "1660b984a308cb8ad95663921f0fce70daac39a7526bd6b131d7fd3308037962",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "antigravity.d20964dd-ca79-4ede-bfc4-afeefa78ef9a.transcript",
+            "anchor": "候選 1 筆（只依圖名對應，未經位元組或像素確認）：d20964dd-ca79-4ede-bfc4-afeefa78ef9a step 4 2026-12-02T11:10:16Z ImageName=arm_pair__standard__linework"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "antigravity-generate-image",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "model": "gemini-3.1-flash-image",
+          "parameters": {
+            "values": {
+              "aspectRatio": "1:1",
+              "calledAt": "2026-12-02T11:10:16Z",
+              "candidateCount": 1,
+              "plannerModel": "gemini-4-hydrogen-tiered-high",
+              "referenceImageNames": "arm_pair__standard__fur_base.jpg、mom_exotic_cream.jpg"
+            }
+          },
+          "basis": [
+            {
+              "type": "evidence",
+              "id": "antigravity.d20964dd-ca79-4ede-bfc4-afeefa78ef9a.transcript"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV3",
+              "decision": "D5"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV3",
+              "decision": "D6"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -426,6 +559,27 @@
             "recordedAt": "2026-12-17",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "Antigravity generate_image 呼叫的 Prompt 原文（name-matched-record，候選 1 筆）",
+            "ref": {
+              "type": "evidence",
+              "id": "antigravity.d20964dd-ca79-4ede-bfc4-afeefa78ef9a.transcript",
+              "anchor": "候選 1 筆（只依圖名對應，未經位元組或像素確認）：d20964dd-ca79-4ede-bfc4-afeefa78ef9a step 4 2026-12-02T11:10:16Z ImageName=arm_pair__standard__linework"
+            },
+            "recordedAt": "2026-12-02",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "Antigravity 生圖紀錄的呼叫時間（只依圖名對應；最早 2026-12-02T11:10:16Z）",
+            "ref": {
+              "type": "evidence",
+              "id": "antigravity.d20964dd-ca79-4ede-bfc4-afeefa78ef9a.transcript"
+            },
+            "recordedAt": "2026-12-02",
+            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -474,10 +628,7 @@
         "sha256": "c3b81356a3451b8c41b93259269db08f49d47df4fdb768cce21add6b44bb012b"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\body_torso__chubby__fur_base.jpg",
         "rawSha256": "7554245f6b594f5557768eb7945f6c9e5e829cef4e076e3219e64fb5cf7acf84",
         "rawStage": "generated-raw",
@@ -486,8 +637,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -568,20 +738,52 @@
         "sha256": "b7a2b907c6e6ead43be408ad7b8c81e1523393c8750469b0fbc62cee984551ab"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\body_torso__chubby__linework.jpg",
         "rawSha256": "d5604fa3fc1a341091bf1f4972dc62cb0a94cbf4afa717efffca52822a6a3819",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "antigravity.8d0073c4-5ad3-4a66-8d0a-543fcd8be25d.transcript",
+            "anchor": "候選 1 筆（只依圖名對應，未經位元組或像素確認）：8d0073c4-5ad3-4a66-8d0a-543fcd8be25d step 4 2026-12-02T11:10:15Z ImageName=body_torso__chubby__linework"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "antigravity-generate-image",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "model": "gemini-3.1-flash-image",
+          "parameters": {
+            "values": {
+              "aspectRatio": "1:1",
+              "calledAt": "2026-12-02T11:10:15Z",
+              "candidateCount": 1,
+              "plannerModel": "gemini-4-hydrogen-tiered-high",
+              "referenceImageNames": "body_torso__chubby__fur_base.jpg、mom_exotic_cream.jpg"
+            }
+          },
+          "basis": [
+            {
+              "type": "evidence",
+              "id": "antigravity.8d0073c4-5ad3-4a66-8d0a-543fcd8be25d.transcript"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV3",
+              "decision": "D5"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV3",
+              "decision": "D6"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -614,6 +816,27 @@
             "recordedAt": "2026-12-17",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "Antigravity generate_image 呼叫的 Prompt 原文（name-matched-record，候選 1 筆）",
+            "ref": {
+              "type": "evidence",
+              "id": "antigravity.8d0073c4-5ad3-4a66-8d0a-543fcd8be25d.transcript",
+              "anchor": "候選 1 筆（只依圖名對應，未經位元組或像素確認）：8d0073c4-5ad3-4a66-8d0a-543fcd8be25d step 4 2026-12-02T11:10:15Z ImageName=body_torso__chubby__linework"
+            },
+            "recordedAt": "2026-12-02",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "Antigravity 生圖紀錄的呼叫時間（只依圖名對應；最早 2026-12-02T11:10:15Z）",
+            "ref": {
+              "type": "evidence",
+              "id": "antigravity.8d0073c4-5ad3-4a66-8d0a-543fcd8be25d.transcript"
+            },
+            "recordedAt": "2026-12-02",
+            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -662,10 +885,7 @@
         "sha256": "a1ba964718420aade1504090cb08d13bba90cf586e5f7685bcd5ae20192a6b26"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\body_torso__chubby__mask_bicolor_tuxedo.jpg",
         "rawSha256": "9d8a11d0703aee58f3d80865f37fc6e48b4c4f69890545f14f1e5421c343f9e1",
         "rawStage": "generated-raw",
@@ -674,8 +894,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -756,10 +995,7 @@
         "sha256": "b938e8d2ee10afc78f7b1b99003696d747bbe3cf845f6f5a208c30d1785ff301"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\body_torso__chubby__mask_calico_patch_a.jpg",
         "rawSha256": "409e28c26310158d576c91f1d7aaebf30996473cb7116b8f434758a594931757",
         "rawStage": "generated-raw",
@@ -768,8 +1004,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -850,10 +1105,7 @@
         "sha256": "1fcdb5907809cbcd720320c0ebe7f5a11c2e940580d738642ae9c4efc682cd01"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\body_torso__chubby__mask_calico_patch_b.jpg",
         "rawSha256": "65aa7fb3d7db5f06c0dfe7cef86bcf228afa632d7693f8fd1af48b76fe43d4e9",
         "rawStage": "generated-raw",
@@ -862,8 +1114,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -944,10 +1215,7 @@
         "sha256": "58ae8f97a1c72bfd668a11b787977e0d1909f64c64adc8681e38a5aedd6977ba"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\body_torso__chubby__mask_starry_rare.jpg",
         "rawSha256": "639d72f5186dbd48d7f9e5bb2a67c344d7d6dedfd8a76767818cb12112a0133f",
         "rawStage": "generated-raw",
@@ -956,8 +1224,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -1038,10 +1325,7 @@
         "sha256": "57b3dc6a1a3eb636137631947285005c387cc0e821ab41fe10f3133faf790b24"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\body_torso__chubby__mask_tabby_mackerel.jpg",
         "rawSha256": "2699258a1c35ceaf89610d99aeabb3e8cf2ab0581fc8bedda9b6ce6abd090acd",
         "rawStage": "generated-raw",
@@ -1050,8 +1334,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -1132,10 +1435,7 @@
         "sha256": "64ed049b6bf6b8aa1999a91b1b0ec09ff3ca1967d752026158a6af492edd371b"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\chest_ruff__fluffy__fur_base.jpg",
         "rawSha256": "acc650db94f953110dd934ab7303eb3eb35c47c02f980267c4dd615b05c1cad0",
         "rawStage": "generated-raw",
@@ -1144,8 +1444,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -1226,10 +1545,7 @@
         "sha256": "a297745507dd93fccd54e00d9fe1a8d01ecb7765f81dbd7898a43b4f68ccd95e"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\chest_ruff__fluffy__linework.jpg",
         "rawSha256": "72a426047d110c49dcc64ae62595c927f533cdf5780627fc5d7279261aaa598a",
         "rawStage": "generated-raw",
@@ -1238,8 +1554,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -1320,10 +1655,7 @@
         "sha256": "78b3f06c7b2061a35c7ec845e3bf13dcf9e8785426a87543f801b86b3a3d179a"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\ear_pair__small_round__fur_base.jpg",
         "rawSha256": "f2bc7b05973a4d7f2becc43e579d500b47d7ae84351e8df88b89927fa6684a1e",
         "rawStage": "generated-raw",
@@ -1332,8 +1664,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -1414,20 +1765,52 @@
         "sha256": "c7ab8bdd02b2b231de185806bc8d0f33fac9fc9de824a07af24094d4b59b1172"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\ear_pair__small_round__linework.jpg",
         "rawSha256": "2d7127f8ecae52697e1584b040f87b7bc9a6e1da48acf1d5c4839469e5c66c8e",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "evidence",
+            "id": "antigravity.f9922973-16c7-46cb-a2e4-793f4d087299.transcript",
+            "anchor": "generate_image 呼叫 f9922973-16c7-46cb-a2e4-793f4d087299 step 4 2026-12-02T13:06:40Z ImageName=ear_pair__small_round__linework（輸出與 rawPath 原圖位元組相同）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "antigravity-generate-image",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "model": "gemini-3.1-flash-image",
+          "parameters": {
+            "values": {
+              "aspectRatio": "1:1",
+              "calledAt": "2026-12-02T13:06:40Z",
+              "candidateCount": 1,
+              "plannerModel": "gemini-4-hydrogen-tiered-high",
+              "referenceImageNames": "ear_pair__small_round__fur_base.jpg、mom_exotic_cream.jpg"
+            }
+          },
+          "basis": [
+            {
+              "type": "evidence",
+              "id": "antigravity.f9922973-16c7-46cb-a2e4-793f4d087299.transcript"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV3",
+              "decision": "D5"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV3",
+              "decision": "D6"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -1460,6 +1843,27 @@
             "recordedAt": "2026-12-17",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "Antigravity generate_image 呼叫的 Prompt 原文（verbatim，候選 1 筆）",
+            "ref": {
+              "type": "evidence",
+              "id": "antigravity.f9922973-16c7-46cb-a2e4-793f4d087299.transcript",
+              "anchor": "generate_image 呼叫 f9922973-16c7-46cb-a2e4-793f4d087299 step 4 2026-12-02T13:06:40Z ImageName=ear_pair__small_round__linework（輸出與 rawPath 原圖位元組相同）"
+            },
+            "recordedAt": "2026-12-02",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "Antigravity 生圖紀錄的呼叫時間（位元組比對確認；最早 2026-12-02T13:06:40Z）",
+            "ref": {
+              "type": "evidence",
+              "id": "antigravity.f9922973-16c7-46cb-a2e4-793f4d087299.transcript"
+            },
+            "recordedAt": "2026-12-02",
+            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -1508,10 +1912,7 @@
         "sha256": "b1d19533327b37b84dcd9d7b72bce712c765fa8d831d3c86e9cdd3ce9e029740"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\ear_pair__small_round__fur_base.jpg",
         "rawSha256": "f2bc7b05973a4d7f2becc43e579d500b47d7ae84351e8df88b89927fa6684a1e",
         "rawStage": "generated-raw",
@@ -1520,8 +1921,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -1602,20 +2022,52 @@
         "sha256": "9400936040ef6ba6c02f69517dedf7341e93907c2f500c747b59cedc925b74d9"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\ear_pair__small_round__linework.jpg",
         "rawSha256": "2d7127f8ecae52697e1584b040f87b7bc9a6e1da48acf1d5c4839469e5c66c8e",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "evidence",
+            "id": "antigravity.f9922973-16c7-46cb-a2e4-793f4d087299.transcript",
+            "anchor": "generate_image 呼叫 f9922973-16c7-46cb-a2e4-793f4d087299 step 4 2026-12-02T13:06:40Z ImageName=ear_pair__small_round__linework（輸出與 rawPath 原圖位元組相同）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "antigravity-generate-image",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "model": "gemini-3.1-flash-image",
+          "parameters": {
+            "values": {
+              "aspectRatio": "1:1",
+              "calledAt": "2026-12-02T13:06:40Z",
+              "candidateCount": 1,
+              "plannerModel": "gemini-4-hydrogen-tiered-high",
+              "referenceImageNames": "ear_pair__small_round__fur_base.jpg、mom_exotic_cream.jpg"
+            }
+          },
+          "basis": [
+            {
+              "type": "evidence",
+              "id": "antigravity.f9922973-16c7-46cb-a2e4-793f4d087299.transcript"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV3",
+              "decision": "D5"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV3",
+              "decision": "D6"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -1648,6 +2100,27 @@
             "recordedAt": "2026-12-17",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "Antigravity generate_image 呼叫的 Prompt 原文（verbatim，候選 1 筆）",
+            "ref": {
+              "type": "evidence",
+              "id": "antigravity.f9922973-16c7-46cb-a2e4-793f4d087299.transcript",
+              "anchor": "generate_image 呼叫 f9922973-16c7-46cb-a2e4-793f4d087299 step 4 2026-12-02T13:06:40Z ImageName=ear_pair__small_round__linework（輸出與 rawPath 原圖位元組相同）"
+            },
+            "recordedAt": "2026-12-02",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "Antigravity 生圖紀錄的呼叫時間（位元組比對確認；最早 2026-12-02T13:06:40Z）",
+            "ref": {
+              "type": "evidence",
+              "id": "antigravity.f9922973-16c7-46cb-a2e4-793f4d087299.transcript"
+            },
+            "recordedAt": "2026-12-02",
+            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -1696,10 +2169,7 @@
         "sha256": "7a7516eddef82500e8b4c649f69376f48ac137bffe7c2430dd7ad55692646a39"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\eye_iris__standard__base.jpg",
         "rawSha256": "6b9fe58eb9b276341caba45fe29f91920359d3c336ef0b437f1b9eddb7e30c4c",
         "rawStage": "generated-raw",
@@ -1708,8 +2178,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -1790,20 +2279,52 @@
         "sha256": "fb49e9342dbea2db060eaea3eb9afe1d204e84a0e9a714ee496adbf0048bfe65"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\eye_iris__standard__pupil_highlight.png",
         "rawSha256": "24b01f24c47c3b653ffa219198ae88e9369b9aaf4865036535b962b19d9295d7",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "antigravity.493eb44f-cd02-4526-9b92-5079f944ae70.transcript",
+            "anchor": "候選 1 筆（只依圖名對應，未經位元組或像素確認）：493eb44f-cd02-4526-9b92-5079f944ae70 step 4 2026-12-02T11:10:13Z ImageName=eye_iris__standard__pupil_highlight"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "antigravity-generate-image",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "model": "gemini-3.1-flash-image",
+          "parameters": {
+            "values": {
+              "aspectRatio": "1:1",
+              "calledAt": "2026-12-02T11:10:13Z",
+              "candidateCount": 1,
+              "plannerModel": "gemini-4-hydrogen-tiered-high",
+              "referenceImageNames": "eye_iris__standard__base.jpg、mom_exotic_cream.jpg"
+            }
+          },
+          "basis": [
+            {
+              "type": "evidence",
+              "id": "antigravity.493eb44f-cd02-4526-9b92-5079f944ae70.transcript"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV3",
+              "decision": "D5"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV3",
+              "decision": "D6"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -1836,6 +2357,27 @@
             "recordedAt": "2026-12-17",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "Antigravity generate_image 呼叫的 Prompt 原文（name-matched-record，候選 1 筆）",
+            "ref": {
+              "type": "evidence",
+              "id": "antigravity.493eb44f-cd02-4526-9b92-5079f944ae70.transcript",
+              "anchor": "候選 1 筆（只依圖名對應，未經位元組或像素確認）：493eb44f-cd02-4526-9b92-5079f944ae70 step 4 2026-12-02T11:10:13Z ImageName=eye_iris__standard__pupil_highlight"
+            },
+            "recordedAt": "2026-12-02",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "Antigravity 生圖紀錄的呼叫時間（只依圖名對應；最早 2026-12-02T11:10:13Z）",
+            "ref": {
+              "type": "evidence",
+              "id": "antigravity.493eb44f-cd02-4526-9b92-5079f944ae70.transcript"
+            },
+            "recordedAt": "2026-12-02",
+            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -1884,10 +2426,7 @@
         "sha256": "18efe56123ec92f44868821f9c93cd267143c07a4c1904ae5b42af06745de25c"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\eye_socket__big_round__linework.jpg",
         "rawSha256": "3cd8cb50323a74d927cb687b0c07a64b26e69cd82124276657b8f3ab6b9ea18a",
         "rawStage": "generated-raw",
@@ -1896,8 +2435,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -1978,10 +2536,7 @@
         "sha256": "f5c7c049b66452b0b5ea0a57ac403a28250ddc09d6a51d789c407dab3c5af5aa"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\eye_socket__big_round__linework.jpg",
         "rawSha256": "3cd8cb50323a74d927cb687b0c07a64b26e69cd82124276657b8f3ab6b9ea18a",
         "rawStage": "generated-raw",
@@ -1990,8 +2545,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -2072,10 +2646,7 @@
         "sha256": "517db2a2f14d6115de76ffac96b8ba785912fd9a43a0695f3a0128910dd1b54a"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\eyelid_expr__angry_brow__linework.jpg",
         "rawSha256": "9eda3cf72663b356772bdd4f15a19bac99a32e582dc1b78465b0877d7d32b7e5",
         "rawStage": "generated-raw",
@@ -2084,8 +2655,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -2166,10 +2756,7 @@
         "sha256": "e75d6036f9a64e62e914fba038e5aacbf7d9fc71b9ecd5e93cc8134b4418986c"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\eyelid_expr__happy_squint__linework.jpg",
         "rawSha256": "f5b13a6d1b00a48c00d1c235e04af5c53ea6f2e464f1960e4660683854dd2be6",
         "rawStage": "generated-raw",
@@ -2178,8 +2765,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -2260,20 +2866,52 @@
         "sha256": "d0738f5ed32a73ca15992175fe86d67a8990beac78e0e32c02e9f84f8a74fc67"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\eyelid_expr__neutral__linework.jpg",
         "rawSha256": "d0ed1cd5fa9594e549e9a384fc55975c01491a8f728c546909120b03412d1d62",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "antigravity.0f1fb9b7-37e8-4d0f-aeb6-cc17287888b9.transcript",
+            "anchor": "候選 1 筆（只依圖名對應，未經位元組或像素確認）：0f1fb9b7-37e8-4d0f-aeb6-cc17287888b9 step 4 2026-12-02T11:10:14Z ImageName=eyelid_expr__neutral__linework"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "antigravity-generate-image",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "model": "gemini-3.1-flash-image",
+          "parameters": {
+            "values": {
+              "aspectRatio": "1:1",
+              "calledAt": "2026-12-02T11:10:14Z",
+              "candidateCount": 1,
+              "plannerModel": "gemini-4-hydrogen-tiered-high",
+              "referenceImageNames": "eye_socket__big_round__linework.jpg、mom_exotic_cream.jpg"
+            }
+          },
+          "basis": [
+            {
+              "type": "evidence",
+              "id": "antigravity.0f1fb9b7-37e8-4d0f-aeb6-cc17287888b9.transcript"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV3",
+              "decision": "D5"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV3",
+              "decision": "D6"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -2306,6 +2944,27 @@
             "recordedAt": "2026-12-17",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "Antigravity generate_image 呼叫的 Prompt 原文（name-matched-record，候選 1 筆）",
+            "ref": {
+              "type": "evidence",
+              "id": "antigravity.0f1fb9b7-37e8-4d0f-aeb6-cc17287888b9.transcript",
+              "anchor": "候選 1 筆（只依圖名對應，未經位元組或像素確認）：0f1fb9b7-37e8-4d0f-aeb6-cc17287888b9 step 4 2026-12-02T11:10:14Z ImageName=eyelid_expr__neutral__linework"
+            },
+            "recordedAt": "2026-12-02",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "Antigravity 生圖紀錄的呼叫時間（只依圖名對應；最早 2026-12-02T11:10:14Z）",
+            "ref": {
+              "type": "evidence",
+              "id": "antigravity.0f1fb9b7-37e8-4d0f-aeb6-cc17287888b9.transcript"
+            },
+            "recordedAt": "2026-12-02",
+            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -2354,10 +3013,7 @@
         "sha256": "48d7b7e51039fdcb50117bc191c3c2025e7f752b27b152cb76ebcb78287349ce"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\eyelid_expr__sad_droopy__linework.jpg",
         "rawSha256": "5661c5817a385d6c49c63711c05d223b745d5f897d8869eb189ae791084ad3af",
         "rawStage": "generated-raw",
@@ -2366,8 +3022,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -2448,10 +3123,7 @@
         "sha256": "a1288693f996d81340354c74a3ecaea329a9274958aa5e384c6945e2122553c1"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\eyelid_expr__sleep_closed__linework.jpg",
         "rawSha256": "0ea7e799c9dfe9706dba62dc55ab6d1e26eeb677093cd73b4ec0cf0fd9b697e5",
         "rawStage": "generated-raw",
@@ -2460,8 +3132,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -2542,10 +3233,7 @@
         "sha256": "eb41ebace628775cadaba458903906165833cc691958c9a66636a0b37fac6ea3"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\head__flat_face__fur_base.jpg",
         "rawSha256": "d7d2b6481998ee0ceb1be32ec789babc048da4954d5f4860ea1fa2f4bff1eee1",
         "rawStage": "generated-raw",
@@ -2554,8 +3242,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -2636,10 +3343,7 @@
         "sha256": "e5db05f6ccb67b3421ac1ca59248a3cbeaf7416109d05d43703ab819ac549138"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\head__flat_face__linework.jpg",
         "rawSha256": "c5d5e8136393f664b65ba3c7599ce077ad02d46690b157b459b58056ad281303",
         "rawStage": "generated-raw",
@@ -2648,8 +3352,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -2730,10 +3453,7 @@
         "sha256": "249dde02ca38c76ad6a8fc2aec4d6ca540d51959af4538715559fbade2ef5273"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\head__flat_face__mask_bicolor_tuxedo.jpg",
         "rawSha256": "a63e1a44b1dcdd8d14a6f3b170bf6478d787702a439ef820285c8af3c2d30ee8",
         "rawStage": "generated-raw",
@@ -2742,8 +3462,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -2824,10 +3563,7 @@
         "sha256": "d4e29db4d3b58d11c23a860163ab2defae1026bbd2bb07fad4ff1d65727f0dca"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\head__flat_face__mask_calico_patch_a.jpg",
         "rawSha256": "585dc2b75072db4da40bdfaf3df4e4028e09e21258212af9d2383e49021b56fe",
         "rawStage": "generated-raw",
@@ -2836,8 +3572,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -2918,10 +3673,7 @@
         "sha256": "16ff55ff7a6d83b3be8d2a8aec866e50bc2a4bc3cc8413bd5cce74f80e622f4a"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\head__flat_face__mask_calico_patch_b.jpg",
         "rawSha256": "d93267910fba65028ef5dd7a00a52d6300fb803f917d70b83ec98fe00b2fb187",
         "rawStage": "generated-raw",
@@ -2930,8 +3682,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -3012,10 +3783,7 @@
         "sha256": "3e6fa14ba763f818fb72ca048cc9b6841150f1aa54de2ee11ce3f80a63867227"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\head__flat_face__mask_colorpoint.jpg",
         "rawSha256": "fc2655763eaacf9b006d7cb9f61782b2967eb513161eab87ee19d895268ed82d",
         "rawStage": "generated-raw",
@@ -3024,8 +3792,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -3106,10 +3893,7 @@
         "sha256": "9e8691bef8cc14ec8646f6fd3bc970cf850b1f7cb1a9315604673295fb4008f7"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\head__flat_face__mask_starry_rare.jpg",
         "rawSha256": "1bc6eb653a8b142e97be4e0f8e534ce2ed492b9479c4a7f9e400aee648a9f1f8",
         "rawStage": "generated-raw",
@@ -3118,8 +3902,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -3200,10 +4003,7 @@
         "sha256": "90463988a99bae6a137fb9b973f30fc30f3be2bc2126aaacde429227b10090d1"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\head__flat_face__mask_tabby_mackerel.jpg",
         "rawSha256": "e74ab6bc7835ab42a1a5eabdff53b63405906064cbe1df57311ec66a4a05c0e4",
         "rawStage": "generated-raw",
@@ -3212,8 +4012,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -3294,10 +4113,7 @@
         "sha256": "a91fd06d7cdf75439ef2a2477ff9c40e320e838158d36c6d32fab7696fa2dfee"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\tasks\\SHINUAN-B1-01c\\raw\\leg_pair__standard__fur_base.jpg",
         "rawSha256": "6754e94ba3cfe1bb6039f5db5b85601d4df083be04f6e5705c6b4fb69f6f3ead",
         "rawStage": "generated-raw",
@@ -3306,8 +4122,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -3388,10 +4223,7 @@
         "sha256": "a2f4ef9af2c8385a1988ce54335f7cf0166fc7179562ca78c5792bd65f9bba4b"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\tasks\\SHINUAN-B1-01c\\raw\\leg_pair__standard__linework.jpg",
         "rawSha256": "6498c0143edae4894c110242359960111c698a56d4332d2d8b2cac0a3ce745c8",
         "rawStage": "generated-raw",
@@ -3400,8 +4232,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -3482,10 +4333,7 @@
         "sha256": "41e3c68368acbcc4c621cf5827b6258fec6891c9dd3cc4ec9b0143c84e474b08"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\tasks\\SHINUAN-B1-01c\\raw\\leg_pair__standard__fur_base.jpg",
         "rawSha256": "6754e94ba3cfe1bb6039f5db5b85601d4df083be04f6e5705c6b4fb69f6f3ead",
         "rawStage": "generated-raw",
@@ -3494,8 +4342,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -3576,10 +4443,7 @@
         "sha256": "297b40a1d730038cd68b93abb8dcf2f15918b50ac29adb2a4df10bf7c40c0351"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\tasks\\SHINUAN-B1-01c\\raw\\leg_pair__standard__linework.jpg",
         "rawSha256": "6498c0143edae4894c110242359960111c698a56d4332d2d8b2cac0a3ce745c8",
         "rawStage": "generated-raw",
@@ -3588,8 +4452,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -3670,10 +4553,7 @@
         "sha256": "2d37243219a7f91d3750a5d57860638baa5228037a710c62ac9786bd62373579"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\mouth_expr__4pack__linework.jpg",
         "rawSha256": "022c99be8a4e7c423d1e5f75a2914831f8762d74702c6aa7b59bae98b24a270e",
         "rawStage": "generated-raw",
@@ -3682,8 +4562,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -3764,10 +4663,7 @@
         "sha256": "5e3f21a12b3a33740c79d5d09e3553577eb6fa0e630e1df044a7ce0fdd827e2e"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\mouth_expr__4pack__linework.jpg",
         "rawSha256": "022c99be8a4e7c423d1e5f75a2914831f8762d74702c6aa7b59bae98b24a270e",
         "rawStage": "generated-raw",
@@ -3776,8 +4672,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -3858,10 +4773,7 @@
         "sha256": "738ce68203694fb5af3175bf28076aa563f4065d867993430bb666cf9bb77ee8"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\mouth_expr__4pack__linework.jpg",
         "rawSha256": "022c99be8a4e7c423d1e5f75a2914831f8762d74702c6aa7b59bae98b24a270e",
         "rawStage": "generated-raw",
@@ -3870,8 +4782,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -3952,10 +4883,7 @@
         "sha256": "3114a1c68464856c148e8aed2905794928259dfd6b45d65e20b5074f039f1b0f"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\mouth_expr__4pack__linework.jpg",
         "rawSha256": "022c99be8a4e7c423d1e5f75a2914831f8762d74702c6aa7b59bae98b24a270e",
         "rawStage": "generated-raw",
@@ -3964,8 +4892,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -4046,10 +4993,7 @@
         "sha256": "8c94eaf73789fea3f8ef7aa02587d75b6a2c1cd9ebfcdeff9ec23b7e83885799"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\nose__standard__base.jpg",
         "rawSha256": "4a4446ea4c8a641c731e1337e5e5be863aa9a8112281143ec0bfeba4dde02048",
         "rawStage": "generated-raw",
@@ -4058,8 +5002,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -4140,20 +5103,52 @@
         "sha256": "e934efa9ded8f58c04feea6b66484e0f0c60d8efaa929525914ffe589a38ea68"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\nose__standard__linework.jpg",
         "rawSha256": "f2f2dac3219f7d563a3c6e833298e3a34c135bb429baec8b1c5640c27ea405da",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "antigravity.b0bdc220-13b1-4a3f-a95f-7ea3b950cd81.transcript",
+            "anchor": "候選 1 筆（只依圖名對應，未經位元組或像素確認）：b0bdc220-13b1-4a3f-a95f-7ea3b950cd81 step 4 2026-12-02T11:10:14Z ImageName=nose__standard__linework"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "antigravity-generate-image",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "model": "gemini-3.1-flash-image",
+          "parameters": {
+            "values": {
+              "aspectRatio": "1:1",
+              "calledAt": "2026-12-02T11:10:14Z",
+              "candidateCount": 1,
+              "plannerModel": "gemini-4-hydrogen-tiered-high",
+              "referenceImageNames": "mom_exotic_cream.jpg、nose__standard__base.jpg"
+            }
+          },
+          "basis": [
+            {
+              "type": "evidence",
+              "id": "antigravity.b0bdc220-13b1-4a3f-a95f-7ea3b950cd81.transcript"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV3",
+              "decision": "D5"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV3",
+              "decision": "D6"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -4186,6 +5181,27 @@
             "recordedAt": "2026-12-17",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "Antigravity generate_image 呼叫的 Prompt 原文（name-matched-record，候選 1 筆）",
+            "ref": {
+              "type": "evidence",
+              "id": "antigravity.b0bdc220-13b1-4a3f-a95f-7ea3b950cd81.transcript",
+              "anchor": "候選 1 筆（只依圖名對應，未經位元組或像素確認）：b0bdc220-13b1-4a3f-a95f-7ea3b950cd81 step 4 2026-12-02T11:10:14Z ImageName=nose__standard__linework"
+            },
+            "recordedAt": "2026-12-02",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "Antigravity 生圖紀錄的呼叫時間（只依圖名對應；最早 2026-12-02T11:10:14Z）",
+            "ref": {
+              "type": "evidence",
+              "id": "antigravity.b0bdc220-13b1-4a3f-a95f-7ea3b950cd81.transcript"
+            },
+            "recordedAt": "2026-12-02",
+            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -4234,10 +5250,7 @@
         "sha256": "d01df946cef263550fa6fd382f4d3eda7ed5bb56fa50e1f4b19ed1060598a9d5"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\paw_pad__standard__base.jpg",
         "rawSha256": "3d0acdd379aa67a348a9f4b0514222f739c699be28257dc44e8b042fd86cd437",
         "rawStage": "generated-raw",
@@ -4246,8 +5259,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -4328,10 +5360,7 @@
         "sha256": "dc5e438e5828a8082bd13f90b2633661f4ccf54f586eb1c3513082a103a81717"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\paw_pad__standard__mottle_mask.jpg",
         "rawSha256": "ae78b4d7f7bd7f74136330803d908c449e908b512364f4c265b0e110f266daa2",
         "rawStage": "generated-raw",
@@ -4340,8 +5369,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -4422,10 +5470,7 @@
         "sha256": "e92f82bac0a023be60d434a0768b545ae2bde4e2baaf0e1357781fec8148d0cb"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\tail__short_bobtail__fur_base.jpg",
         "rawSha256": "e67f1b90bf50f83b4e3e936176493545dbac7a36fae607a7617b3ad039c6f6c3",
         "rawStage": "generated-raw",
@@ -4434,8 +5479,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -4516,10 +5580,7 @@
         "sha256": "da42215fccb0dda6b24cce7bab0aaded39f3be865192f0bbcb37943267a6b116"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\tail__short_bobtail__linework.jpg",
         "rawSha256": "a29676a2bbcf8a96bdd6c38cdc901f3f1ef3e8a938555f1ea349c3fb34a6391e",
         "rawStage": "generated-raw",
@@ -4528,8 +5589,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -4610,10 +5690,7 @@
         "sha256": "eefdaf8d0997afb256f0a77762cab1d6a36aca55fbe98ba2ebff8e0bdbf1146f"
       },
       "source": {
-        "origin": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "origin": "ai-generated",
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\phase-b-exotic-flat-face\\raw\\whiskers__standard__linework.jpg",
         "rawSha256": "5fd638613a5e1fb8111ee83e7a54daf382cd38db438e52739265449ed8b9a2c8",
         "rawStage": "generated-raw",
@@ -4622,8 +5699,27 @@
           "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
         },
         "references": {
           "state": "unknown",

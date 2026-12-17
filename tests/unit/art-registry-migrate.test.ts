@@ -429,3 +429,32 @@ describe('S2b 回填', () => {
     expect(b.res.err).toContain('待用預期 2 筆');
   }, HEAVY_TIMEOUT);
 });
+
+// S3b｜PO DEV3 D5／D6：模型以第一筆 nano-banana-3 失敗紀錄的呼叫列送出時間為分界（同秒記 after）。
+import { findBoundary, modelFor } from '../../scripts/art-registry/antigravity.mjs';
+
+describe('S3b 模型分界（DEV3 D5／D6）', () => {
+  const rule = {
+    boundaryModel: 'gemini-nano-banana-3',
+    beforeModel: 'gemini-3.1-flash-image',
+    afterModel: 'gemini-nano-banana-3',
+  };
+  const calls = [
+    { calledAt: '2026-12-11T10:40:00Z', status: 'error', error: 'No capacity available for model gemini-nano-banana-3' },
+    { calledAt: '2026-12-11T10:00:00Z', status: 'ok', error: null },
+    { calledAt: '2026-12-11T09:00:00Z', status: 'error', error: 'other failure' },
+    { calledAt: '2026-12-11T10:29:59Z', status: 'error', error: 'No capacity available for model gemini-nano-banana-3' },
+  ];
+
+  it('取最早一筆含分界模型的失敗呼叫', () => {
+    expect(findBoundary(calls, rule)?.calledAt).toBe('2026-12-11T10:29:59Z');
+    expect(findBoundary(calls.filter((c) => c.status === 'ok'), rule)).toBeFalsy();
+  }, HEAVY_TIMEOUT);
+
+  it('早於分界記 before；同秒與之後記 after', () => {
+    const at = '2026-12-11T10:29:59Z';
+    expect(modelFor('2026-12-11T10:29:58Z', at, rule)).toBe('gemini-3.1-flash-image');
+    expect(modelFor(at, at, rule)).toBe('gemini-nano-banana-3');
+    expect(modelFor('2026-12-12T00:00:00Z', at, rule)).toBe('gemini-nano-banana-3');
+  }, HEAVY_TIMEOUT);
+});
