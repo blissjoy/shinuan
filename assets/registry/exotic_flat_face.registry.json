@@ -1,0 +1,3908 @@
+{
+  "kind": "collection",
+  "registrySchemaVersion": 1,
+  "collection": "exotic_flat_face",
+  "runtimeManifest": "assets/cats/exotic_flat_face/manifest.json",
+  "assets": [
+    {
+      "assetId": "exotic_flat_face:ANCHOR_01_master_grayscale_cat",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "ANCHOR_01_master_grayscale_cat"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/ANCHOR_01_master_grayscale_cat.png",
+        "sha256": "248ba8da4d64c97278fafb5ce12eb76585aba2dbee2baf30505ae80ef86b6008"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:arm_L__standard__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "arm_L__standard__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/arm_L__standard__fur_base.png",
+        "sha256": "a09b271257a96c831c42a168f732ed847a4fbb8317c2511b4fbcb71b77c4c1a1"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:arm_L__standard__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "arm_L__standard__linework"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/arm_L__standard__linework.png",
+        "sha256": "df3d13be03b9980aaae24d4f69e2cdc6b10567bc6f9e01e0b1644e46777cc46e"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:arm_R__standard__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "arm_R__standard__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/arm_R__standard__fur_base.png",
+        "sha256": "fb6d6925388f3f833058036ecc20f4dee37e3809cef9ec3ad8d5b882048c8198"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:arm_R__standard__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "arm_R__standard__linework"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/arm_R__standard__linework.png",
+        "sha256": "21e6723950c89e8af245cf30055ad70940295a860511ceeb354f7d7144b6d1f2"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:body_torso__chubby__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__chubby__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/body_torso__chubby__fur_base.png",
+        "sha256": "c3b81356a3451b8c41b93259269db08f49d47df4fdb768cce21add6b44bb012b"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:body_torso__chubby__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__chubby__linework"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/body_torso__chubby__linework.png",
+        "sha256": "b7a2b907c6e6ead43be408ad7b8c81e1523393c8750469b0fbc62cee984551ab"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:body_torso__chubby__mask_bicolor_tuxedo",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__chubby__mask_bicolor_tuxedo"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/body_torso__chubby__mask_bicolor_tuxedo.png",
+        "sha256": "a1ba964718420aade1504090cb08d13bba90cf586e5f7685bcd5ae20192a6b26"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:body_torso__chubby__mask_calico_patch_a",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__chubby__mask_calico_patch_a"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/body_torso__chubby__mask_calico_patch_a.png",
+        "sha256": "b938e8d2ee10afc78f7b1b99003696d747bbe3cf845f6f5a208c30d1785ff301"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:body_torso__chubby__mask_calico_patch_b",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__chubby__mask_calico_patch_b"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/body_torso__chubby__mask_calico_patch_b.png",
+        "sha256": "1fcdb5907809cbcd720320c0ebe7f5a11c2e940580d738642ae9c4efc682cd01"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:body_torso__chubby__mask_starry_rare",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__chubby__mask_starry_rare"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/body_torso__chubby__mask_starry_rare.png",
+        "sha256": "58ae8f97a1c72bfd668a11b787977e0d1909f64c64adc8681e38a5aedd6977ba"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:body_torso__chubby__mask_tabby_mackerel",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__chubby__mask_tabby_mackerel"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/body_torso__chubby__mask_tabby_mackerel.png",
+        "sha256": "57b3dc6a1a3eb636137631947285005c387cc0e821ab41fe10f3133faf790b24"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:chest_ruff__fluffy__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "chest_ruff__fluffy__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/chest_ruff__fluffy__fur_base.png",
+        "sha256": "64ed049b6bf6b8aa1999a91b1b0ec09ff3ca1967d752026158a6af492edd371b"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:chest_ruff__fluffy__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "chest_ruff__fluffy__linework"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/chest_ruff__fluffy__linework.png",
+        "sha256": "a297745507dd93fccd54e00d9fe1a8d01ecb7765f81dbd7898a43b4f68ccd95e"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:ear_L__small_round__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "ear_L__small_round__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/ear_L__small_round__fur_base.png",
+        "sha256": "78b3f06c7b2061a35c7ec845e3bf13dcf9e8785426a87543f801b86b3a3d179a"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:ear_L__small_round__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "ear_L__small_round__linework"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/ear_L__small_round__linework.png",
+        "sha256": "c7ab8bdd02b2b231de185806bc8d0f33fac9fc9de824a07af24094d4b59b1172"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:ear_R__small_round__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "ear_R__small_round__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/ear_R__small_round__fur_base.png",
+        "sha256": "b1d19533327b37b84dcd9d7b72bce712c765fa8d831d3c86e9cdd3ce9e029740"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:ear_R__small_round__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "ear_R__small_round__linework"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/ear_R__small_round__linework.png",
+        "sha256": "9400936040ef6ba6c02f69517dedf7341e93907c2f500c747b59cedc925b74d9"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:eye_iris__standard__base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "eye_iris__standard__base"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/eye_iris__standard__base.png",
+        "sha256": "7a7516eddef82500e8b4c649f69376f48ac137bffe7c2430dd7ad55692646a39"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:eye_iris__standard__pupil_highlight",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "eye_iris__standard__pupil_highlight"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/eye_iris__standard__pupil_highlight.png",
+        "sha256": "fb49e9342dbea2db060eaea3eb9afe1d204e84a0e9a714ee496adbf0048bfe65"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:eye_socket_L__big_round__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "eye_socket_L__big_round__linework"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/eye_socket_L__big_round__linework.png",
+        "sha256": "18efe56123ec92f44868821f9c93cd267143c07a4c1904ae5b42af06745de25c"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:eye_socket_R__big_round__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "eye_socket_R__big_round__linework"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/eye_socket_R__big_round__linework.png",
+        "sha256": "f5c7c049b66452b0b5ea0a57ac403a28250ddc09d6a51d789c407dab3c5af5aa"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:eyelid_expr__angry_brow__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "eyelid_expr__angry_brow__linework"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/eyelid_expr__angry_brow__linework.png",
+        "sha256": "517db2a2f14d6115de76ffac96b8ba785912fd9a43a0695f3a0128910dd1b54a"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:eyelid_expr__happy_squint__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "eyelid_expr__happy_squint__linework"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/eyelid_expr__happy_squint__linework.png",
+        "sha256": "e75d6036f9a64e62e914fba038e5aacbf7d9fc71b9ecd5e93cc8134b4418986c"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:eyelid_expr__neutral__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "eyelid_expr__neutral__linework"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/eyelid_expr__neutral__linework.png",
+        "sha256": "d0738f5ed32a73ca15992175fe86d67a8990beac78e0e32c02e9f84f8a74fc67"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:eyelid_expr__sad_droopy__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "eyelid_expr__sad_droopy__linework"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/eyelid_expr__sad_droopy__linework.png",
+        "sha256": "48d7b7e51039fdcb50117bc191c3c2025e7f752b27b152cb76ebcb78287349ce"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:eyelid_expr__sleep_closed__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "eyelid_expr__sleep_closed__linework"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/eyelid_expr__sleep_closed__linework.png",
+        "sha256": "a1288693f996d81340354c74a3ecaea329a9274958aa5e384c6945e2122553c1"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:head__flat_face__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "head__flat_face__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/head__flat_face__fur_base.png",
+        "sha256": "eb41ebace628775cadaba458903906165833cc691958c9a66636a0b37fac6ea3"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:head__flat_face__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "head__flat_face__linework"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/head__flat_face__linework.png",
+        "sha256": "e5db05f6ccb67b3421ac1ca59248a3cbeaf7416109d05d43703ab819ac549138"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:head__flat_face__mask_bicolor_tuxedo",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "head__flat_face__mask_bicolor_tuxedo"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/head__flat_face__mask_bicolor_tuxedo.png",
+        "sha256": "249dde02ca38c76ad6a8fc2aec4d6ca540d51959af4538715559fbade2ef5273"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:head__flat_face__mask_calico_patch_a",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "head__flat_face__mask_calico_patch_a"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/head__flat_face__mask_calico_patch_a.png",
+        "sha256": "d4e29db4d3b58d11c23a860163ab2defae1026bbd2bb07fad4ff1d65727f0dca"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:head__flat_face__mask_calico_patch_b",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "head__flat_face__mask_calico_patch_b"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/head__flat_face__mask_calico_patch_b.png",
+        "sha256": "16ff55ff7a6d83b3be8d2a8aec866e50bc2a4bc3cc8413bd5cce74f80e622f4a"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:head__flat_face__mask_colorpoint",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "head__flat_face__mask_colorpoint"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/head__flat_face__mask_colorpoint.png",
+        "sha256": "3e6fa14ba763f818fb72ca048cc9b6841150f1aa54de2ee11ce3f80a63867227"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:head__flat_face__mask_starry_rare",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "head__flat_face__mask_starry_rare"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/head__flat_face__mask_starry_rare.png",
+        "sha256": "9e8691bef8cc14ec8646f6fd3bc970cf850b1f7cb1a9315604673295fb4008f7"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:head__flat_face__mask_tabby_mackerel",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "head__flat_face__mask_tabby_mackerel"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/head__flat_face__mask_tabby_mackerel.png",
+        "sha256": "90463988a99bae6a137fb9b973f30fc30f3be2bc2126aaacde429227b10090d1"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:leg_L__standard__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "leg_L__standard__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/leg_L__standard__fur_base.png",
+        "sha256": "a91fd06d7cdf75439ef2a2477ff9c40e320e838158d36c6d32fab7696fa2dfee"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:leg_L__standard__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "leg_L__standard__linework"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/leg_L__standard__linework.png",
+        "sha256": "a2f4ef9af2c8385a1988ce54335f7cf0166fc7179562ca78c5792bd65f9bba4b"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:leg_R__standard__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "leg_R__standard__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/leg_R__standard__fur_base.png",
+        "sha256": "41e3c68368acbcc4c621cf5827b6258fec6891c9dd3cc4ec9b0143c84e474b08"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:leg_R__standard__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "leg_R__standard__linework"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/leg_R__standard__linework.png",
+        "sha256": "297b40a1d730038cd68b93abb8dcf2f15918b50ac29adb2a4df10bf7c40c0351"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:mouth_expr__blep_tongue__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "mouth_expr__blep_tongue__linework"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/mouth_expr__blep_tongue__linework.png",
+        "sha256": "2d37243219a7f91d3750a5d57860638baa5228037a710c62ac9786bd62373579"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:mouth_expr__eat_open__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "mouth_expr__eat_open__linework"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/mouth_expr__eat_open__linework.png",
+        "sha256": "5e3f21a12b3a33740c79d5d09e3553577eb6fa0e630e1df044a7ce0fdd827e2e"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:mouth_expr__grumpy_frown__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "mouth_expr__grumpy_frown__linework"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/mouth_expr__grumpy_frown__linework.png",
+        "sha256": "738ce68203694fb5af3175bf28076aa563f4065d867993430bb666cf9bb77ee8"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:mouth_expr__smile__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "mouth_expr__smile__linework"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/mouth_expr__smile__linework.png",
+        "sha256": "3114a1c68464856c148e8aed2905794928259dfd6b45d65e20b5074f039f1b0f"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:nose__standard__base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "nose__standard__base"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/nose__standard__base.png",
+        "sha256": "8c94eaf73789fea3f8ef7aa02587d75b6a2c1cd9ebfcdeff9ec23b7e83885799"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:nose__standard__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "nose__standard__linework"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/nose__standard__linework.png",
+        "sha256": "e934efa9ded8f58c04feea6b66484e0f0c60d8efaa929525914ffe589a38ea68"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:paw_pad__standard__base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "paw_pad__standard__base"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/paw_pad__standard__base.png",
+        "sha256": "d01df946cef263550fa6fd382f4d3eda7ed5bb56fa50e1f4b19ed1060598a9d5"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:paw_pad__standard__mottle_mask",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "paw_pad__standard__mottle_mask"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/paw_pad__standard__mottle_mask.png",
+        "sha256": "dc5e438e5828a8082bd13f90b2633661f4ccf54f586eb1c3513082a103a81717"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:tail__short_bobtail__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "tail__short_bobtail__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/tail__short_bobtail__fur_base.png",
+        "sha256": "e92f82bac0a023be60d434a0768b545ae2bde4e2baaf0e1357781fec8148d0cb"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:tail__short_bobtail__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "tail__short_bobtail__linework"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/tail__short_bobtail__linework.png",
+        "sha256": "da42215fccb0dda6b24cce7bab0aaded39f3be865192f0bbcb37943267a6b116"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "exotic_flat_face:whiskers__standard__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/exotic_flat_face/manifest.json",
+        "keyField": "id",
+        "key": "whiskers__standard__linework"
+      },
+      "output": {
+        "file": "assets/cats/exotic_flat_face/whiskers__standard__linework.png",
+        "sha256": "eefdaf8d0997afb256f0a77762cab1d6a36aca55fbe98ba2ebff8e0bdbf1146f"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    }
+  ]
+}

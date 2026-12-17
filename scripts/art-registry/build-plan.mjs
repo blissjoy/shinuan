@@ -1,0 +1,248 @@
+// SHINUAN-ART-DEV3（#272）S1｜由 runtime 清冊與實際檔案在記憶體內建出完整寫入計畫（純函式，不寫檔）。
+// 來源欄位（source／processing／license 證據等）一律先標 unknown／na 標記，S2～S4 再回填；不產生任何假資料。
+
+import { join, posix } from 'node:path';
+import { createCanonicalizer } from './canonical-json.mjs';
+import { sha256Hex } from './fs-safe.mjs';
+
+const REGISTRY_DIR = 'assets/registry';
+const INDEX_FILE = `${REGISTRY_DIR}/index.json`;
+
+const unknown = (/** @type {string} */ reason) => ({ state: 'unknown', reason });
+const na = (/** @type {string} */ reason) => ({ state: 'na', reason });
+
+const R_PENDING = 'DEV-3 S1 初始匯入尚未取證，待後續回填段落處理';
+
+/** @param {string} repoRoot @param {string} rel */
+const abs = (repoRoot, rel) => join(repoRoot, ...rel.split('/'));
+
+/** @param {string} s */
+const sanitize = (s) => s.replace(/[^A-Za-z0-9_]/g, '_');
+
+/** 路徑（含位置前綴）轉 assetId 的 key：apps/<app>/… 加 `<app>__` 前綴。 */
+function pathKey(/** @type {string} */ rel) {
+  const m = /^apps\/([^/]+)\//.exec(rel);
+  const stem = posix.basename(rel).replace(/\.[^.]+$/, '');
+  return (m ? `${sanitize(m[1])}__` : '') + sanitize(stem);
+}
+
+/** 以 readdir 逐段展開含 `*` 的 glob（回傳排序後的 repo 相對路徑，只含檔案）。 */
+async function expandGlob(fs, repoRoot, pattern) {
+  let current = [''];
+  const segs = pattern.split('/');
+  for (let i = 0; i < segs.length; i++) {
+    const seg = segs[i];
+    const last = i === segs.length - 1;
+    /** @type {string[]} */
+    const next = [];
+    for (const base of current) {
+      if (!seg.includes('*')) {
+        next.push(base ? `${base}/${seg}` : seg);
+        continue;
+      }
+      const re = new RegExp(`^${seg.split('*').map((p) => p.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*')}$`);
+      let ents;
+      try {
+        ents = await fs.readdir(base ? abs(repoRoot, base) : repoRoot);
+      } catch (e) {
+        if (/** @type {any} */ (e)?.code === 'ENOENT') continue;
+        throw e;
+      }
+      for (const ent of ents) {
+        if (!re.test(ent.name)) continue;
+        if (last ? !ent.isFile() : !ent.isDirectory()) continue;
+        next.push(base ? `${base}/${ent.name}` : ent.name);
+      }
+    }
+    current = next;
+  }
+  // 非 glob 的固定路徑需確認存在
+  const out = [];
+  for (const p of current) {
+    try {
+      const st = await fs.lstat(abs(repoRoot, p));
+      if (st.isFile()) out.push(p);
+    } catch (e) {
+      if (/** @type {any} */ (e)?.code !== 'ENOENT') throw e;
+    }
+  }
+  return out.sort();
+}
+
+async function readJson(fs, repoRoot, rel) {
+  return JSON.parse((await fs.readFile(abs(repoRoot, rel))).toString('utf8'));
+}
+
+/** 建立單一資產條目（來源欄位全標記）。 */
+function makeEntry({ assetId, status, classification, runtimeRef, file, sha256 }) {
+  return {
+    assetId,
+    version: 1,
+    status,
+    classification,
+    runtimeRef,
+    output: { file, sha256 },
+    source: {
+      origin: unknown(R_PENDING),
+      rawPath: unknown(R_PENDING),
+      rawSha256: unknown(R_PENDING),
+      rawStage: unknown(R_PENDING),
+      prompt: unknown(R_PENDING),
+      generator: unknown(R_PENDING),
+      references: unknown(R_PENDING),
+      retouch: unknown('沒有人工修圖紀錄（WP-A S03 第 146 行）'),
+    },
+    processing: unknown(R_PENDING),
+    dependsOn: unknown(R_PENDING),
+    license: { status: 'unknown', evidence: unknown('授權證據尚未取證，S1 不聲明任何授權狀態') },
+    approvals: { qa: unknown(R_PENDING), po: unknown(R_PENDING) },
+    history: na('登錄前歷史不回推（DEV1 D2 Q11）'),
+  };
+}
+
+/**
+ * @param {object} cfg
+ * @param {{ readFile(p: string): Promise<Buffer>, readdir(p: string): Promise<any[]>, lstat(p: string): Promise<any> }} cfg.fs
+ * @param {string} cfg.repoRoot
+ * @param {any} cfg.schema
+ * @param {any} cfg.curated curated-sources.json 內容
+ * @returns {Promise<{ files: { path: string, rel: string, bytes: Buffer }[], findings: string[], counts: Record<string, number> }>}
+ */
+export async function buildPlan({ fs, repoRoot, schema, curated }) {
+  const canon = createCanonicalizer(schema);
+  /** @type {string[]} */
+  const findings = [];
+  /** @type {Record<string, any[]>} */
+  const byCollection = {};
+  /** @type {Map<string, string>} */
+  const seen = new Map();
+  /** @type {Record<string, Buffer>} */
+  const hashCache = {};
+
+  async function realSha(/** @type {string} */ rel) {
+    if (!hashCache[rel]) hashCache[rel] = sha256Hex(await fs.readFile(abs(repoRoot, rel)));
+    return hashCache[rel];
+  }
+
+  /** 加入條目並檢查：assetId 不重複、雜湊與 runtime 清冊一致。 */
+  async function add(collection, spec, runtimeSha) {
+    const real = await realSha(spec.file);
+    if (runtimeSha && runtimeSha !== real) findings.push(`${collection}：${spec.file} 實際雜湊與 runtime 清冊不一致`);
+    const assetId = `${collection}:${spec.key}`;
+    if (seen.has(assetId)) findings.push(`assetId 衝突：${assetId}（${seen.get(assetId)} 與 ${spec.file}）`);
+    seen.set(assetId, spec.file);
+    (byCollection[collection] ??= []).push(
+      makeEntry({ assetId, status: spec.status, classification: spec.classification, runtimeRef: spec.runtimeRef, file: spec.file, sha256: real }),
+    );
+  }
+
+  const idx = curated.index;
+  /** @param {string} name */
+  const globsOf = (name) => idx.collections.find((c) => c.collection === name).coverageGlobs;
+
+  /** @param {string} collection @param {string[]} manifestFiles */
+  async function checkCoverage(collection, manifestFiles) {
+    /** @type {Set<string>} */
+    const onDisk = new Set();
+    for (const g of globsOf(collection)) for (const f of await expandGlob(fs, repoRoot, g)) onDisk.add(f);
+    const inManifest = new Set(manifestFiles);
+    for (const f of onDisk) if (!inManifest.has(f)) findings.push(`${collection}：${f} 在 coverageGlobs 內但不在 runtime 清冊`);
+    for (const f of inManifest) if (!onDisk.has(f)) findings.push(`${collection}：${f} 在 runtime 清冊內但不在 coverageGlobs`);
+  }
+
+  // 五份 PNG runtime 清冊
+  const pngSpecs = [
+    { collection: 'exotic_flat_face', manifest: 'assets/cats/exotic_flat_face/manifest.json', list: 'assets', keyField: 'id' },
+    { collection: 'shared_variants', manifest: 'assets/cats/shared_variants/manifest.json', list: 'assets', keyField: 'id' },
+    { collection: 'poses', manifest: 'assets/cats/poses/manifest.json', list: 'files', keyField: 'file' },
+    { collection: 'limb_masks', manifest: 'assets/cats/limb_masks/manifest.json', list: 'files', keyField: 'file' },
+    { collection: 'scene', manifest: 'assets/scene/manifest.json', list: 'assets', keyField: 'path' },
+  ];
+  for (const s of pngSpecs) {
+    const m = await readJson(fs, repoRoot, s.manifest);
+    const dir = posix.dirname(s.manifest);
+    /** @type {string[]} */
+    const files = [];
+    for (const it of m[s.list]) {
+      const file = s.keyField === 'path' ? it.path : `${dir}/${it.file}`;
+      files.push(file);
+      const keyValue = it[s.keyField];
+      const key = s.keyField === 'id' ? keyValue : sanitize(posix.basename(file).replace(/\.png$/, ''));
+      await add(
+        s.collection,
+        {
+          key,
+          file,
+          status: 'processed',
+          classification: 'formal',
+          runtimeRef: { manifest: s.manifest, keyField: s.keyField, key: keyValue },
+        },
+        it.sha256,
+      );
+    }
+    await checkCoverage(s.collection, files);
+  }
+
+  // Rive
+  const riveManifestPath = 'assets/rive/shinuan_cat_core.manifest.json';
+  const rm = await readJson(fs, repoRoot, riveManifestPath);
+  const riveFormal = new Map([
+    [`assets/rive/${rm.file}`, 'file'],
+    [`assets/rive/${rm.versionedFile}`, 'versionedFile'],
+  ]);
+  const riveFiles = [];
+  for (const g of globsOf('rive')) riveFiles.push(...(await expandGlob(fs, repoRoot, g)));
+  for (const f of riveFormal.keys()) if (!riveFiles.includes(f)) findings.push(`rive：runtime 清冊的 ${f} 不在 coverageGlobs`);
+  for (const f of riveFiles.sort()) {
+    const keyField = riveFormal.get(f);
+    await add(
+      'rive',
+      {
+        key: pathKey(f),
+        file: f,
+        status: 'processed',
+        classification: keyField ? 'formal' : 'test',
+        runtimeRef: keyField
+          ? { manifest: riveManifestPath, keyField, key: posix.basename(f) }
+          : na('Rive 探針或 spike 副本不在 runtime 清冊內（DEV-3 S1 分類為 test）'),
+      },
+      keyField ? rm.sha256 : null,
+    );
+  }
+
+  // 參考圖與字型（沒有 JSON runtime 清冊）
+  for (const [collection, status, classification, why] of [
+    ['art_references', 'raw', 'reference', '參考圖沒有 JSON runtime 清冊'],
+    ['fonts', 'processed', 'formal', '字型沒有 JSON runtime 清冊'],
+  ]) {
+    /** @type {string[]} */
+    const list = [];
+    for (const g of globsOf(collection)) list.push(...(await expandGlob(fs, repoRoot, g)));
+    for (const f of list.sort()) {
+      await add(collection, { key: pathKey(f), file: f, status, classification, runtimeRef: na(why) }, null);
+    }
+  }
+
+  // 組成各份文件
+  /** @type {{ rel: string, doc: any }[]} */
+  const docs = [];
+  for (const c of idx.collections) {
+    docs.push({
+      rel: c.registryFile,
+      doc: {
+        kind: 'collection',
+        registrySchemaVersion: 1,
+        collection: c.collection,
+        runtimeManifest: c.runtimeManifest,
+        assets: byCollection[c.collection] ?? [],
+      },
+    });
+  }
+  docs.push({ rel: INDEX_FILE, doc: idx });
+
+  const files = docs.map(({ rel, doc }) => ({ rel, path: abs(repoRoot, rel), bytes: Buffer.from(canon.serialize(doc), 'utf8'), doc }));
+  /** @type {Record<string, number>} */
+  const counts = {};
+  for (const [k, v] of Object.entries(byCollection)) counts[k] = v.length;
+  return { files, findings, counts };
+}

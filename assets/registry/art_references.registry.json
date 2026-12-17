@@ -1,0 +1,473 @@
+{
+  "kind": "collection",
+  "registrySchemaVersion": 1,
+  "collection": "art_references",
+  "runtimeManifest": {
+    "state": "na",
+    "reason": "參考圖沒有 JSON runtime 清冊，人讀清冊為 docs/art-references/README.md；覆蓋範圍以 coverageGlobs 判定（只收 PNG，JPG 不收，D4 R2-Q1）"
+  },
+  "assets": [
+    {
+      "assetId": "art_references:01_adoption_select_parents_v2",
+      "version": 1,
+      "status": "raw",
+      "classification": "reference",
+      "runtimeRef": {
+        "state": "na",
+        "reason": "參考圖沒有 JSON runtime 清冊"
+      },
+      "output": {
+        "file": "docs/art-references/01_adoption_select_parents_v2.png",
+        "sha256": "7b394de9e65904108f5866e5f321b7575c4c6cc8af0040be0adedd1572557cc2"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "art_references:05_father_room_v1",
+      "version": 1,
+      "status": "raw",
+      "classification": "reference",
+      "runtimeRef": {
+        "state": "na",
+        "reason": "參考圖沒有 JSON runtime 清冊"
+      },
+      "output": {
+        "file": "docs/art-references/05_father_room_v1.png",
+        "sha256": "21f7752e20f248e68b5203411d941e5c7a8b98ac7e66edcb82446089073cdcc8"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "art_references:06_litter_room_v1",
+      "version": 1,
+      "status": "raw",
+      "classification": "reference",
+      "runtimeRef": {
+        "state": "na",
+        "reason": "參考圖沒有 JSON runtime 清冊"
+      },
+      "output": {
+        "file": "docs/art-references/06_litter_room_v1.png",
+        "sha256": "9c1d9613be9c3c96459777afd315fb38c1ad3f941b730827f1f84424d7290fc2"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "art_references:4A",
+      "version": 1,
+      "status": "raw",
+      "classification": "reference",
+      "runtimeRef": {
+        "state": "na",
+        "reason": "參考圖沒有 JSON runtime 清冊"
+      },
+      "output": {
+        "file": "docs/art-references/4A.png",
+        "sha256": "9dbd7a311b7502bc0503e8dfcfff01b613c47fffc0b301e9298e763dbf36bc5a"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "art_references:preview_01_cream",
+      "version": 1,
+      "status": "raw",
+      "classification": "reference",
+      "runtimeRef": {
+        "state": "na",
+        "reason": "參考圖沒有 JSON runtime 清冊"
+      },
+      "output": {
+        "file": "docs/art-references/preview_01_cream.png",
+        "sha256": "74b6ea2fbe395b8dc3e098e812e7d4af575930e5a6add2367330ccc75914c8eb"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "art_references:shinuan_cat_core_idle_f000",
+      "version": 1,
+      "status": "raw",
+      "classification": "reference",
+      "runtimeRef": {
+        "state": "na",
+        "reason": "參考圖沒有 JSON runtime 清冊"
+      },
+      "output": {
+        "file": "docs/art-references/shinuan_cat_core_idle_f000.png",
+        "sha256": "0923c3eaa69607d6fb73f294783c8cd034f926c950df21ed65c89dcf2e9bb59a"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    }
+  ]
+}

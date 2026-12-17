@@ -20,6 +20,8 @@
     "art:process": "node scripts/art-pipeline/cli.mjs process",
     "art:verify": "node scripts/art-pipeline/cli.mjs verify",
     "art:preview": "node scripts/art-pipeline/cli.mjs preview",
+    "art:registry:migrate": "node scripts/art-registry/migrate.mjs build",
+    "art:registry:check": "node scripts/art-registry/migrate.mjs check",
     "compositor:preview": "tsx packages/cat-compositor/src/preview-cli.ts",
     "rive:pack": "tsx packages/cat-rive-bridge/src/rive-pack-cli.ts",
     "rive:verify": "node scripts/rive-build.mjs verify",

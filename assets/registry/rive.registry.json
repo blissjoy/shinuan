@@ -1,0 +1,472 @@
+{
+  "kind": "collection",
+  "registrySchemaVersion": 1,
+  "collection": "rive",
+  "runtimeManifest": "assets/rive/shinuan_cat_core.manifest.json",
+  "assets": [
+    {
+      "assetId": "rive:android_rive_spike__databind_probe",
+      "version": 1,
+      "status": "processed",
+      "classification": "test",
+      "runtimeRef": {
+        "state": "na",
+        "reason": "Rive 探針或 spike 副本不在 runtime 清冊內（DEV-3 S1 分類為 test）"
+      },
+      "output": {
+        "file": "apps/android-rive-spike/android/app/src/main/res/raw/databind_probe.riv",
+        "sha256": "cb926c43a51248df3097acf046dff3360b83c656a2200f71ac6cd85433372a90"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "rive:android_rive_spike__databind_probe_ext",
+      "version": 1,
+      "status": "processed",
+      "classification": "test",
+      "runtimeRef": {
+        "state": "na",
+        "reason": "Rive 探針或 spike 副本不在 runtime 清冊內（DEV-3 S1 分類為 test）"
+      },
+      "output": {
+        "file": "apps/android-rive-spike/android/app/src/main/res/raw/databind_probe_ext.riv",
+        "sha256": "4c53bc3e99861e7fa2c94dc8689aa22facbfb2fdca98d764b115cd00a60e9b50"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "rive:databind_probe",
+      "version": 1,
+      "status": "processed",
+      "classification": "test",
+      "runtimeRef": {
+        "state": "na",
+        "reason": "Rive 探針或 spike 副本不在 runtime 清冊內（DEV-3 S1 分類為 test）"
+      },
+      "output": {
+        "file": "assets/rive/databind_probe.riv",
+        "sha256": "cb926c43a51248df3097acf046dff3360b83c656a2200f71ac6cd85433372a90"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "rive:databind_probe_ext",
+      "version": 1,
+      "status": "processed",
+      "classification": "test",
+      "runtimeRef": {
+        "state": "na",
+        "reason": "Rive 探針或 spike 副本不在 runtime 清冊內（DEV-3 S1 分類為 test）"
+      },
+      "output": {
+        "file": "assets/rive/databind_probe_ext.riv",
+        "sha256": "4c53bc3e99861e7fa2c94dc8689aa22facbfb2fdca98d764b115cd00a60e9b50"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "rive:shinuan_cat_core",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/rive/shinuan_cat_core.manifest.json",
+        "keyField": "file",
+        "key": "shinuan_cat_core.riv"
+      },
+      "output": {
+        "file": "assets/rive/shinuan_cat_core.riv",
+        "sha256": "e75b16a852159e28b561499c00599ae087a7668f8981b2cbf1bb3d9402798277"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "rive:shinuan_cat_core_e75b16a85215",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/rive/shinuan_cat_core.manifest.json",
+        "keyField": "versionedFile",
+        "key": "shinuan_cat_core.e75b16a85215.riv"
+      },
+      "output": {
+        "file": "assets/rive/shinuan_cat_core.e75b16a85215.riv",
+        "sha256": "e75b16a852159e28b561499c00599ae087a7668f8981b2cbf1bb3d9402798277"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    }
+  ]
+}

@@ -1,0 +1,6638 @@
+{
+  "kind": "collection",
+  "registrySchemaVersion": 1,
+  "collection": "shared_variants",
+  "runtimeManifest": "assets/cats/shared_variants/manifest.json",
+  "assets": [
+    {
+      "assetId": "shared_variants:arm_L__short_legs__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "arm_L__short_legs__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/arm_L__short_legs__fur_base.png",
+        "sha256": "b7eee16d35169a1b4eb029090a64462ffd88cf78274d16c68cbe227c5c954537"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:arm_L__short_legs__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "arm_L__short_legs__linework"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/arm_L__short_legs__linework.png",
+        "sha256": "1a29ebc40adc78a090df7651ec197e0f966347404afaf9aa7bfa421457741f3c"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:arm_R__short_legs__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "arm_R__short_legs__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/arm_R__short_legs__fur_base.png",
+        "sha256": "c58c636f90f325e170c8584ec7eaef90447943a2422dae1503a2515805748081"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:arm_R__short_legs__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "arm_R__short_legs__linework"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/arm_R__short_legs__linework.png",
+        "sha256": "a446692e9db760aa4729cbdaba4001c220e223ce7b91f4c1c59f60bf7cf8c7c5"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:body_torso__giant_fluffy__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__giant_fluffy__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/body_torso__giant_fluffy__fur_base.png",
+        "sha256": "9d065d9f092014de0b579516376c5b3e3f307ea682dd85aa06287e463d4cf7d6"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:body_torso__giant_fluffy__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__giant_fluffy__linework"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/body_torso__giant_fluffy__linework.png",
+        "sha256": "bb9532a0ddc3f14e93f21a02a38e1bf71a88a4171020969ab8a8f0ff8f04559a"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:body_torso__giant_fluffy__mask_bicolor_tuxedo",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__giant_fluffy__mask_bicolor_tuxedo"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/body_torso__giant_fluffy__mask_bicolor_tuxedo.png",
+        "sha256": "e8b26c8482a62c2cec6bf59fcbf4cf8926e1feadf66069bdf815db1de5b0116a"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:body_torso__giant_fluffy__mask_calico_patch_a",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__giant_fluffy__mask_calico_patch_a"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/body_torso__giant_fluffy__mask_calico_patch_a.png",
+        "sha256": "32e9952bcaded15b17fa929b9fba1446686fc41b387ba5aca84a4934715bd433"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:body_torso__giant_fluffy__mask_calico_patch_b",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__giant_fluffy__mask_calico_patch_b"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/body_torso__giant_fluffy__mask_calico_patch_b.png",
+        "sha256": "5bcdd18a761d8400549cca78c57ddf4cf7b3eab1fe1df1c07781ebec2ef070d4"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:body_torso__giant_fluffy__mask_starry_rare",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__giant_fluffy__mask_starry_rare"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/body_torso__giant_fluffy__mask_starry_rare.png",
+        "sha256": "c335f1b3c3e7e5343e865b8f32431fdeff2be51e1ef3c57b85d1f44120b72770"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:body_torso__giant_fluffy__mask_tabby_mackerel",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__giant_fluffy__mask_tabby_mackerel"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/body_torso__giant_fluffy__mask_tabby_mackerel.png",
+        "sha256": "d4e707a080d8a28a5fed1c6578eabc0eb3d003351ee2ba0606400e258a6bf7b7"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:body_torso__large_fluffy__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__large_fluffy__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/body_torso__large_fluffy__fur_base.png",
+        "sha256": "76379e5a4b07e4d86ca89a6d04cc069be716053ad56893b22c90314e2b7e4323"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:body_torso__large_fluffy__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__large_fluffy__linework"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/body_torso__large_fluffy__linework.png",
+        "sha256": "d88d79f0f03d5d6fbfad92e9f3d642776cdf72ee2e5b17a0eb838225286eed55"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:body_torso__large_fluffy__mask_bicolor_tuxedo",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__large_fluffy__mask_bicolor_tuxedo"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/body_torso__large_fluffy__mask_bicolor_tuxedo.png",
+        "sha256": "7ebed5d73f509d1764b89105ea13c962487c8f1bf34fdf2c14349fd280787cd4"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:body_torso__large_fluffy__mask_calico_patch_a",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__large_fluffy__mask_calico_patch_a"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/body_torso__large_fluffy__mask_calico_patch_a.png",
+        "sha256": "3e48c21a33896edee195b405f361698765394c060ee28833d5e466a9c7cfb3f6"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:body_torso__large_fluffy__mask_calico_patch_b",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__large_fluffy__mask_calico_patch_b"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/body_torso__large_fluffy__mask_calico_patch_b.png",
+        "sha256": "954d735f4729fa4184dbf5a7c78f9f8be35b2edad2820d9e5fff7c2c65ecedb0"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:body_torso__large_fluffy__mask_starry_rare",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__large_fluffy__mask_starry_rare"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/body_torso__large_fluffy__mask_starry_rare.png",
+        "sha256": "ea493522d05e422246249521da2a07b86cb2c0f2b4b3fc2cd03a02cf48ca80bc"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:body_torso__large_fluffy__mask_tabby_mackerel",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__large_fluffy__mask_tabby_mackerel"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/body_torso__large_fluffy__mask_tabby_mackerel.png",
+        "sha256": "b34dff82f4fa07ebcee3f4f22c23977402a00f0f9f37398613def413002a921a"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:body_torso__normal__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__normal__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/body_torso__normal__fur_base.png",
+        "sha256": "fda190df26cb6b83e0f68d95eb84d60a8783cf1ff200d2033fe8ff7d4c8055c5"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:body_torso__normal__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__normal__linework"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/body_torso__normal__linework.png",
+        "sha256": "bcb74f9a4b4728f100b05b1acdc8063d23ce700caadeb8377bded5684eb02da1"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:body_torso__normal__mask_bicolor_tuxedo",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__normal__mask_bicolor_tuxedo"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/body_torso__normal__mask_bicolor_tuxedo.png",
+        "sha256": "bfc5b6927e35d465d9ec88e77040135fe77451c42cec185f390a58e776b16ce3"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:body_torso__normal__mask_calico_patch_a",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__normal__mask_calico_patch_a"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/body_torso__normal__mask_calico_patch_a.png",
+        "sha256": "d41d393d9ce4535c4195e22a20640df8e2c90e3ef89b6d95fef7024952c9c46c"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:body_torso__normal__mask_calico_patch_b",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__normal__mask_calico_patch_b"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/body_torso__normal__mask_calico_patch_b.png",
+        "sha256": "9cba0929e4413f9d47ef91a0bf8db7ff7edfb5ffc32cfff42fa3028921f2ad2d"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:body_torso__normal__mask_starry_rare",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__normal__mask_starry_rare"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/body_torso__normal__mask_starry_rare.png",
+        "sha256": "f02ec02b1d7a240b0af7b9f32852b4cdae81ad8a93c6353ad590648b7a302e32"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:body_torso__normal__mask_tabby_mackerel",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__normal__mask_tabby_mackerel"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/body_torso__normal__mask_tabby_mackerel.png",
+        "sha256": "2e52ad34e75013bf17ee1b794f516131600ebc6f3b86c0c7d5d3c8e21590cf0a"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:body_torso__short_legs__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__short_legs__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/body_torso__short_legs__fur_base.png",
+        "sha256": "96bf0c9981fb7863fc09ca89305f3fedd142b3b964efea9b9b3b5a93a4db91b5"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:body_torso__short_legs__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__short_legs__linework"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/body_torso__short_legs__linework.png",
+        "sha256": "8cb98fc22bcf0ac76ab063630a42aefc75be99bd3d2b231fb62c63f0dd033110"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:body_torso__short_legs__mask_bicolor_tuxedo",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__short_legs__mask_bicolor_tuxedo"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/body_torso__short_legs__mask_bicolor_tuxedo.png",
+        "sha256": "d34286e6c9a8bebda75d8bfb147849fb8c61dc043ff0291ddcbb367b364a48a8"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:body_torso__short_legs__mask_calico_patch_a",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__short_legs__mask_calico_patch_a"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/body_torso__short_legs__mask_calico_patch_a.png",
+        "sha256": "f5716d22c6f82a8647c37bf7413af0a6d8b3ebc0b2518ad741109725c76bb62d"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:body_torso__short_legs__mask_calico_patch_b",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__short_legs__mask_calico_patch_b"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/body_torso__short_legs__mask_calico_patch_b.png",
+        "sha256": "773a09b9a8bfe8e203eb412507cfbae13eaa674d3750f24adcba4cc0ed4d8237"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:body_torso__short_legs__mask_starry_rare",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__short_legs__mask_starry_rare"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/body_torso__short_legs__mask_starry_rare.png",
+        "sha256": "40aa673e04586328e25cf76917ac28e9c79334ab6af3ef2000f7b4c5ad4e7894"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:body_torso__short_legs__mask_tabby_mackerel",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "body_torso__short_legs__mask_tabby_mackerel"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/body_torso__short_legs__mask_tabby_mackerel.png",
+        "sha256": "e061ce733d254af0a1d5395ebb4282d5107237cc4a04b9104d077b6710151300"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:ear_L__folded_tip__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "ear_L__folded_tip__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/ear_L__folded_tip__fur_base.png",
+        "sha256": "df3bc763189a2634cdf8ff529144d1a52ced48534f9a308600b36b370b1f1ee9"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:ear_L__folded_tip__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "ear_L__folded_tip__linework"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/ear_L__folded_tip__linework.png",
+        "sha256": "5e16ef9b77557266a21db0c633219d3bfd51d5540be326a28e1cb07b21255772"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:ear_L__pointed_medium__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "ear_L__pointed_medium__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/ear_L__pointed_medium__fur_base.png",
+        "sha256": "5525d5ee0defbe1e605b8b86cf760fa0d26ddb67830e1a61fb81a578ce965da6"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:ear_L__pointed_medium__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "ear_L__pointed_medium__linework"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/ear_L__pointed_medium__linework.png",
+        "sha256": "cb16563dca92e88041ce53d616b0afe60fbdf4b3f64187f0badc5e18aa297509"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:ear_L__tufted_large__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "ear_L__tufted_large__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/ear_L__tufted_large__fur_base.png",
+        "sha256": "6ce2e2d24a132064146eb86fbe415ed2f9940e63a6985c854d988373dfa45d4f"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:ear_L__tufted_large__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "ear_L__tufted_large__linework"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/ear_L__tufted_large__linework.png",
+        "sha256": "a567988f18ad08046d305a0e4ff7ba5f07ed044497841e904a09e802ae4570fd"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:ear_R__folded_tip__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "ear_R__folded_tip__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/ear_R__folded_tip__fur_base.png",
+        "sha256": "1dfacd2dec51d2b44f550a1de9b5658718f7325d3a905b6afc828b0ab60fc36f"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:ear_R__folded_tip__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "ear_R__folded_tip__linework"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/ear_R__folded_tip__linework.png",
+        "sha256": "1360be11aeee42251bc65c80ebad66facc75459c1b1214f60b1d414ac5620c3f"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:ear_R__pointed_medium__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "ear_R__pointed_medium__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/ear_R__pointed_medium__fur_base.png",
+        "sha256": "c7b1cd15f15f7d6d75464b368e80317acf05643078ac64e1b2b1b6440191087f"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:ear_R__pointed_medium__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "ear_R__pointed_medium__linework"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/ear_R__pointed_medium__linework.png",
+        "sha256": "9ea2390a51dbe21997720b7ff8bd4d3d351cba2591f46afd77b9639a34a8ee68"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:ear_R__tufted_large__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "ear_R__tufted_large__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/ear_R__tufted_large__fur_base.png",
+        "sha256": "574230c1edd5ae592f34a96ea0f428c49391b9ac734489ed3b715bdea919834a"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:ear_R__tufted_large__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "ear_R__tufted_large__linework"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/ear_R__tufted_large__linework.png",
+        "sha256": "073b4b935c0bde0a1c5f5eaae74c6a7c9d3b3e86e402020a9cc3a632d5b6e5aa"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:eye_socket_L__almond__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "eye_socket_L__almond__linework"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/eye_socket_L__almond__linework.png",
+        "sha256": "37ad15589022f147753dfb9b31b42cb5ed36ef92210d9dd3e4816e6a02a5aac1"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:eye_socket_L__droopy_cute__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "eye_socket_L__droopy_cute__linework"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/eye_socket_L__droopy_cute__linework.png",
+        "sha256": "a91c5768fa85a3658d384c67acc7860f428869e93ed17c89a6c7e85f665138f7"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:eye_socket_R__almond__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "eye_socket_R__almond__linework"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/eye_socket_R__almond__linework.png",
+        "sha256": "d9e3a8df64dc5d8ebb639ba475f272d1686b9082357090c68f526e4e8bd66cec"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:eye_socket_R__droopy_cute__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "eye_socket_R__droopy_cute__linework"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/eye_socket_R__droopy_cute__linework.png",
+        "sha256": "6fd308b59ae67bcbbb3b740505948616492688e366c07764aa4e120f281b14c1"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:eyelid_expr__sleepy_half__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "eyelid_expr__sleepy_half__linework"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/eyelid_expr__sleepy_half__linework.png",
+        "sha256": "6db02069109366454128ae88f0c4b1f00e3983ba2840c58d4d92f0479ac68a9c"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:head__chubby_round__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "head__chubby_round__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/head__chubby_round__fur_base.png",
+        "sha256": "d0677c4f7266d9b1de531ba45848195b02dc8b18f44813a634266c9d05a0650d"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:head__chubby_round__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "head__chubby_round__linework"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/head__chubby_round__linework.png",
+        "sha256": "e5c019773cbbe1462ae3a89566f7961b536af19f678d56ef677f7d924c30ad77"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:head__chubby_round__mask_bicolor_tuxedo",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "head__chubby_round__mask_bicolor_tuxedo"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/head__chubby_round__mask_bicolor_tuxedo.png",
+        "sha256": "9ebb2adcf07c1d6f3502e84a323660ccfacd900fe075eb7fc1985145017a51c5"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:head__chubby_round__mask_calico_patch_a",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "head__chubby_round__mask_calico_patch_a"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/head__chubby_round__mask_calico_patch_a.png",
+        "sha256": "0d705340d5fa9dab9ef3c58872f992d1d261b58f65285f35ba288377674f1f07"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:head__chubby_round__mask_calico_patch_b",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "head__chubby_round__mask_calico_patch_b"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/head__chubby_round__mask_calico_patch_b.png",
+        "sha256": "3b1d38da0ec77c2aa8d0b1172b4893a2aee15444dc3897acd3d993f6ea981050"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:head__chubby_round__mask_colorpoint",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "head__chubby_round__mask_colorpoint"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/head__chubby_round__mask_colorpoint.png",
+        "sha256": "a65ebe655712b43a62f8207781812510939f6ca816c56100288c1879f206233c"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:head__chubby_round__mask_starry_rare",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "head__chubby_round__mask_starry_rare"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/head__chubby_round__mask_starry_rare.png",
+        "sha256": "9f9d739eb0a4590cb77aca9555e8bdcbbd0d8b93ff1d5434c25fe39469c18cd0"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:head__chubby_round__mask_tabby_mackerel",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "head__chubby_round__mask_tabby_mackerel"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/head__chubby_round__mask_tabby_mackerel.png",
+        "sha256": "d2ca212492457ccdf94319d6975c33553e83ee8e20d2229a4c000cc889e322de"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:head__square_muzzle__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "head__square_muzzle__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/head__square_muzzle__fur_base.png",
+        "sha256": "a533f1c48f2b3f195885ba526d9841d6c8ebd93c804e9c7fb65291b624749faf"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:head__square_muzzle__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "head__square_muzzle__linework"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/head__square_muzzle__linework.png",
+        "sha256": "33b862b838ac5619602953584a67920472209c7370d7bc65004df649d7cefdcc"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:head__square_muzzle__mask_bicolor_tuxedo",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "head__square_muzzle__mask_bicolor_tuxedo"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/head__square_muzzle__mask_bicolor_tuxedo.png",
+        "sha256": "5e9c0b7aa15c6d6d23b4438b86aaf38f9c0c57c039f226aabba0d6bb587da706"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:head__square_muzzle__mask_calico_patch_a",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "head__square_muzzle__mask_calico_patch_a"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/head__square_muzzle__mask_calico_patch_a.png",
+        "sha256": "ba925f6666244de9f69e33fdefe56aedec2a9514d76393cf47d2beddaadfd7a2"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:head__square_muzzle__mask_calico_patch_b",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "head__square_muzzle__mask_calico_patch_b"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/head__square_muzzle__mask_calico_patch_b.png",
+        "sha256": "23e8b3694d72c1960dc78ace7694b935660dc6c22834bc31129ad6ebb011e937"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:head__square_muzzle__mask_colorpoint",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "head__square_muzzle__mask_colorpoint"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/head__square_muzzle__mask_colorpoint.png",
+        "sha256": "6cc14b4335dafb3c2751eed9d1a3542d3f8fe532a0f024193639c5aab8995d44"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:head__square_muzzle__mask_starry_rare",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "head__square_muzzle__mask_starry_rare"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/head__square_muzzle__mask_starry_rare.png",
+        "sha256": "234668601dd913a3ff449ff3a9d393817f474f4554ecaf60d8b5ea8a85290617"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:head__square_muzzle__mask_tabby_mackerel",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "head__square_muzzle__mask_tabby_mackerel"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/head__square_muzzle__mask_tabby_mackerel.png",
+        "sha256": "ae56486f21a65416cb5acb62cacd62fb9d3de278a14795c670a9fc64f5b53e31"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:head__standard_round__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "head__standard_round__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/head__standard_round__fur_base.png",
+        "sha256": "c0c03080de2624805770d200fdc20855163d766cb9d36ecf3fbb15d9ab4b3193"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:head__standard_round__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "head__standard_round__linework"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/head__standard_round__linework.png",
+        "sha256": "75662d5b6168e2dffad52fe96fc452998ebfa1c3eae57ddce6e5dbef393eaca3"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:head__standard_round__mask_bicolor_tuxedo",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "head__standard_round__mask_bicolor_tuxedo"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/head__standard_round__mask_bicolor_tuxedo.png",
+        "sha256": "d8e42e6ed759cf5c7aa8b126b0096cdd8d1bb3474e8e86a745f5dd4fe817b70c"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:head__standard_round__mask_calico_patch_a",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "head__standard_round__mask_calico_patch_a"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/head__standard_round__mask_calico_patch_a.png",
+        "sha256": "25eba913667acb521e982de140e56fa1bc2dea7f49e34f6592610d7bdfdab49b"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:head__standard_round__mask_calico_patch_b",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "head__standard_round__mask_calico_patch_b"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/head__standard_round__mask_calico_patch_b.png",
+        "sha256": "3926cd59752b239e095a2e9daf33a9c29d1838194dc0149d8eaac457f0a44342"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:head__standard_round__mask_colorpoint",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "head__standard_round__mask_colorpoint"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/head__standard_round__mask_colorpoint.png",
+        "sha256": "90f4f4389be98689d0e0d885916be89fdaf94dc8629eb8017ffd1b688a18d524"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:head__standard_round__mask_starry_rare",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "head__standard_round__mask_starry_rare"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/head__standard_round__mask_starry_rare.png",
+        "sha256": "3cacbb1f20f6c9eb3523fd5ce237b834e936fa6e845e39b260950ad5ac569501"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:head__standard_round__mask_tabby_mackerel",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "head__standard_round__mask_tabby_mackerel"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/head__standard_round__mask_tabby_mackerel.png",
+        "sha256": "30adac9051464fa8e5bf3801937f7e2b5d1c758eae8887871b3499c0fd094463"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:leg_L__short_legs__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "leg_L__short_legs__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/leg_L__short_legs__fur_base.png",
+        "sha256": "3828c2f69c1075581b4c1a3407fc156a0d5658e203ce88d21173c9c4472e929f"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:leg_L__short_legs__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "leg_L__short_legs__linework"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/leg_L__short_legs__linework.png",
+        "sha256": "36b9ab61bc1b8f10df824609b7c55a57af7ce76142aef99ec29d7a07d5c9b513"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:leg_R__short_legs__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "leg_R__short_legs__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/leg_R__short_legs__fur_base.png",
+        "sha256": "69d9b496c67d0a10bdc51ff1e67afbf01aa0d8f62456987f8b94cd53bd10776e"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:leg_R__short_legs__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "leg_R__short_legs__linework"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/leg_R__short_legs__linework.png",
+        "sha256": "c2f6ebf43c92a8b59cebc7a69df740874803fdee3c89258199f1df87729af1e6"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:mouth_expr__hiss_angry__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "mouth_expr__hiss_angry__linework"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/mouth_expr__hiss_angry__linework.png",
+        "sha256": "97b11a95df45018a3e6485870e3d778a3ca649742d64b78755673b572bfddb0f"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:mouth_expr__yawn__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "mouth_expr__yawn__linework"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/mouth_expr__yawn__linework.png",
+        "sha256": "2cca9518cb1e626ccdf5e7478b20414b959ff12bee4e26a4475a04a5c98a7644"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:tail__fluffy_plume__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "tail__fluffy_plume__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/tail__fluffy_plume__fur_base.png",
+        "sha256": "545b4313c3de3970935aa98bfc006ab589e1d0c495cdf1503fcceeceb4a13904"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:tail__fluffy_plume__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "tail__fluffy_plume__linework"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/tail__fluffy_plume__linework.png",
+        "sha256": "49c119d0fd2f769a959bed274713a8619aab183e6b620af3497a0cd5b0f3252c"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:tail__kinked_kirin__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "tail__kinked_kirin__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/tail__kinked_kirin__fur_base.png",
+        "sha256": "139354b8abe82e8f716857e966251a5f8a3063674e9e66d76267cd2659fbef41"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:tail__kinked_kirin__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "tail__kinked_kirin__linework"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/tail__kinked_kirin__linework.png",
+        "sha256": "95e585be7dfeaab10fca03e03abd7f520e115acfb8357c5a33be4640d64dc43a"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:tail__long_straight__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "tail__long_straight__fur_base"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/tail__long_straight__fur_base.png",
+        "sha256": "a1b0f2e875ebaf1601f5c8f247211ab22f6895f99be422cc03ef8c2143b9745f"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "shared_variants:tail__long_straight__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/shared_variants/manifest.json",
+        "keyField": "id",
+        "key": "tail__long_straight__linework"
+      },
+      "output": {
+        "file": "assets/cats/shared_variants/tail__long_straight__linework.png",
+        "sha256": "68ca3628bc74ea4e698a81092b877319ce11f55b007598948954b7e2d1b9cd19"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    }
+  ]
+}
