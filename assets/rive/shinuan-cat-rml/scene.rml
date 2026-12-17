@@ -3800,13 +3800,13 @@
         <LinearAnimation loopValue="loop" fps="60" duration="240" name="tail_curled_sleep" id="0:612">
             <KeyedObject objectId="0:68">
                 <KeyedProperty property="rotation">
-                    <KeyFrameDouble value="0" frame="0" interpolationType="cubic">
+                    <KeyFrameDouble value="0.15" frame="0" interpolationType="cubic">
                         <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
                     </KeyFrameDouble>
-                    <KeyFrameDouble value="-0.03" frame="120" interpolationType="cubic">
+                    <KeyFrameDouble value="0.12" frame="120" interpolationType="cubic">
                         <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
                     </KeyFrameDouble>
-                    <KeyFrameDouble value="0" frame="240" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.15" frame="240" interpolationType="linear"/>
                 </KeyedProperty>
                 <KeyedProperty property="scaleX">
                     <KeyFrameDouble value="1" frame="0" interpolationType="hold"/>
@@ -3817,12 +3817,12 @@
             </KeyedObject>
             <KeyedObject objectId="0:69">
                 <KeyedProperty property="rotation">
-                    <KeyFrameDouble value="0.5" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="-0.1" frame="0" interpolationType="hold"/>
                 </KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:70">
                 <KeyedProperty property="rotation">
-                    <KeyFrameDouble value="0.9" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="-0.75" frame="0" interpolationType="hold"/>
                 </KeyedProperty>
             </KeyedObject>
         </LinearAnimation>
@@ -4714,22 +4714,22 @@
                     <KeyFrameDouble value="-180" frame="30" interpolationType="linear"/>
                 </KeyedProperty>
                 <KeyedProperty property="scaleY">
-                    <KeyFrameDouble value="1" frame="0" interpolationType="cubic">
+                    <KeyFrameDouble value="0.95" frame="0" interpolationType="cubic">
                         <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
                     </KeyFrameDouble>
-                    <KeyFrameDouble value="1.03" frame="15" interpolationType="cubic">
+                    <KeyFrameDouble value="0.97" frame="15" interpolationType="cubic">
                         <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
                     </KeyFrameDouble>
-                    <KeyFrameDouble value="1" frame="30" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.95" frame="30" interpolationType="linear"/>
                 </KeyedProperty>
                 <KeyedProperty property="scaleX">
-                    <KeyFrameDouble value="1" frame="0" interpolationType="cubic">
+                    <KeyFrameDouble value="0.95" frame="0" interpolationType="cubic">
                         <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
                     </KeyFrameDouble>
-                    <KeyFrameDouble value="1" frame="15" interpolationType="cubic">
+                    <KeyFrameDouble value="0.95" frame="15" interpolationType="cubic">
                         <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
                     </KeyFrameDouble>
-                    <KeyFrameDouble value="1" frame="30" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.95" frame="30" interpolationType="linear"/>
                 </KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:12">

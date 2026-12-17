@@ -4,7 +4,7 @@
  * 不含任何像素運算（原生行為由 Kotlin 單元／實機測試負責）；開發自測不等於獨立 QA 驗收。
  */
 import { createFixtureDataSource, parseFixtureCore, type KittenView } from '@shinuan/adoption-flow';
-import { SLOT_NAMES } from '@shinuan/cat-compositor';
+import { ALL_STAGE_SLOT_NAMES, POSE_SLOT_VARIANTS, SLOT_NAMES } from '@shinuan/cat-compositor';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import fixtureJson from '../../../packages/adoption-flow/fixtures/fixture-core.v1.json';
 import {
@@ -201,6 +201,32 @@ describe('getCardImageUri／getStageSlots（原生）', () => {
     expect(COMPOSE_LOG[0]!.purpose).toBe('card');
     expect(COMPOSE_LOG[0]!.runtimeWarnings.map((w) => `${w.code}:${w.field}`)).toEqual(view.placeholderWarnings.map((w) => `${w.code}:${w.field}`));
     expect(COMPOSE_LOG[0]!.comparison.equal).toBe(true);
+  });
+
+  it('#260 rebuilds cached cards and stage slots for the same kitten after a 17 to 20 slot upgrade', async () => {
+    const view = firstKitten();
+    const prior = await getStageSlots(view);
+    expect(prior).toHaveLength(17);
+    await getCardImageUri(view);
+    const files: Record<string, string> = { ...FILES };
+    for (const variant of Object.values(POSE_SLOT_VARIANTS)) {
+      for (const layer of ['fur_base', 'linework']) {
+        const name = `body_torso__${variant}__${layer}`;
+        files[name + '.png'] = name;
+      }
+    }
+    const next = createMockNative();
+    next.stage.mockImplementation(async (_group: string, cacheKey: string) => ({
+      cacheKey, warnings: [], slotUris: ALL_STAGE_SLOT_NAMES.map(slot => `file:///new/${slot}.png`),
+    }));
+    configureComposeEnv({ files, fetchBytes: async () => new Uint8Array(), codec, native: next });
+    const rebuilt = await getStageSlots(view);
+    expect(rebuilt.map(s => s.slot)).toEqual([...ALL_STAGE_SLOT_NAMES]);
+    expect(rebuilt.every(s => s.fileUri.startsWith('file:///new/'))).toBe(true);
+    expect(await getStageSlots(view)).toBe(rebuilt);
+    await getCardImageUri(view);
+    expect(next.card).toHaveBeenCalledTimes(1);
+    expect(next.stage).toHaveBeenCalledTimes(1);
   });
 
   it('getStageSlots：17 槽依 SLOT_NAMES 排序、`file://` 契約（PIT-015）、快取只留最近 1 隻、release 清空', async () => {
