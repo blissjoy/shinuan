@@ -107,3 +107,39 @@ describe('compose includePoseSlots', () => {
     expect(() => c.composeCatParts(appearance(), { includePoseSlots: true })).toThrow(/includePoseSlots/);
   });
 });
+
+describe('#260 pose registration', () => {
+  it('retains five distinct body silhouettes for each embedded-limb pose', () => {
+    const c = createCatCompositor(pool);
+    const bodies = ['normal', 'chubby', 'large_fluffy', 'giant_fluffy', 'short_legs'] as const;
+    const variants = bodies.map(body =>
+      c.composeCatParts({ ...appearance(), body }, { includePoseSlots: true }).slots);
+    for (const slot of POSE_SLOT_NAMES) {
+      const areas = variants.map(slots => {
+        const { data } = slots[slot]!;
+        let area = 0;
+        for (let i = 3; i < data.length; i += 4) if (data[i]! >= 128) area++;
+        return area;
+      });
+      expect(new Set(areas).size, slot).toBe(bodies.length);
+      expect(areas[4]).toBeLessThan(areas[0]!);
+      expect(areas[3]).toBeGreaterThan(areas[2]!);
+    }
+  }, 120_000);
+
+  it('all tail silhouettes reach the shared root without clipping the texture', () => {
+    const c = createCatCompositor(pool);
+    for (const tail of ['short_bobtail', 'long_straight', 'kinked_kirin', 'fluffy_plume'] as const) {
+      const { data, width } = c.composeCatParts({ ...appearance(), tail }).slots.slot_tail;
+      let root = 0, border = 0;
+      for (let i = 3; i < data.length; i += 4) {
+        if (data[i]! < 128) continue;
+        const x = (i >> 2) % width, y = Math.floor((i >> 2) / width);
+        if (x === 0 || y === 0 || x === width - 1 || y === width - 1) border++;
+        if (Math.abs(x - 75) <= 25 && Math.abs(y - 256) <= 25) root++;
+      }
+      expect(root, tail).toBeGreaterThan(0);
+      expect(border, tail).toBe(0);
+    }
+  }, 120_000);
+});

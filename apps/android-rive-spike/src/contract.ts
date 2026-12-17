@@ -2,11 +2,11 @@
  * 階段 C 驗證用的契約常數（App 端）。
  *
  * App 端（Metro／Hermes）只打包本 App 目錄與 node_modules，不把 workspace 套件原始碼納入 bundle，
- * 所以 17 槽名稱／`assetId`／`uniqueName`、12 個 `CatMainVM` 屬性與 `.riv` SHA-256 一律來自
+ * 所以 20 槽名稱／`assetId`／`uniqueName`、12 個 `CatMainVM` 屬性與 `.riv` SHA-256 一律來自
  * `./rivManifest.generated.ts`——它是 `assets/rive/shinuan_cat_core.manifest.json` 的機器產生副本，
  * 由 `scripts/prepare-assets.ts sync-manifest` 產生；`check-contract`（`precompose` 也會先執行）會：
  * 1. 重新產生並逐字比對該檔（不一致即失敗）；
- * 2. 以 `@shinuan/cat-compositor`（`SLOT_NAMES`、`SLOT_ASSET_IDS`、`slotUniqueName`）與
+ * 2. 以 `@shinuan/cat-compositor`（`ALL_STAGE_SLOT_NAMES`、`STAGE_SLOT_ASSET_IDS`、`slotUniqueName`）與
  *    `@shinuan/cat-rive-bridge`（`CAT_MAIN_VM_PROPERTIES`、`RIVE_VIEW_MODEL_NAME`、`RIVE_ARTBOARD_NAME`、
  *    `RIVE_STATE_MACHINE_NAME`）的公開匯出逐項比對；
  * 3. 計算 `assets/rive/shinuan_cat_core.riv` 的 SHA-256 與 size 並與 manifest 比對（fail-closed）。
@@ -29,14 +29,14 @@ export const STATE_MACHINE_NAME = 'CatMainSM';
 /** 綁定用 ViewModel 名稱（manifest `viewModel`）。 */
 export const VIEW_MODEL_NAME = MANIFEST_VIEW_MODEL;
 
-/** 17 個 referenced 槽位（與 `@shinuan/cat-compositor` 的 `SLOT_NAMES` 同順序；來源為 manifest）。 */
+/** 20 個 referenced 槽位（與 `@shinuan/cat-compositor` 的 `ALL_STAGE_SLOT_NAMES` 同順序；來源為 manifest）。 */
 export const SLOT_NAMES = MANIFEST_SLOT_NAMES;
 export type SlotName = (typeof SLOT_NAMES)[number];
 
 /**
  * `@rive-app/react-native` 0.5.18 新 Runtime（experimental，預設）以資產的 uniqueName
  * （`<名稱>-<assetId>`）比對 referenced assets，**不接受單純的資產名稱**（C0 實測：以名稱註冊畫面完全沒有套用）。
- * `uniqueName` 取自 manifest（2a 單於 RML 明寫 `assetId` 1..17，經 `--publish` 浮水印後保留，階段 1 實測確認）。
+ * `uniqueName` 取自 manifest（2a 單於 RML 明寫 `assetId` 1..20，經 `--publish` 浮水印後保留，階段 1 實測確認）。
  */
 export function slotUniqueName(slot: SlotName): string {
   return MANIFEST_SLOT_UNIQUE_NAMES[slot];

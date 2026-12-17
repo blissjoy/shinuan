@@ -992,3 +992,30 @@ describe('B-01｜Windows .cmd／.bat Rive CLI 啟動策略（解析與執行一�
     });
   });
 });
+
+describe('#260 pose transitions', () => {
+  it('covers all four UV corners of the shared tail atlas', () => {
+    const mesh = component('slot_tail').children?.find(n => n.type === 'Mesh');
+    const corners = mesh?.children?.filter(n => n.type === 'ContourMeshVertex')
+      .map(n => [Number(n.u ?? 0), Number(n.v ?? 0)]);
+    expect(corners).toEqual(expect.arrayContaining([[0, 0], [0, 1], [1, 0], [1, 1]]));
+  });
+
+  it('does not blend mutually exclusive poses or interpolate through scaleX zero', () => {
+    const ids = new Set(ofType('LinearAnimation')
+      .filter(n => ['sleep', 'local_jump_air', 'local_belly_roll', 'pose_adjust_sleep', 'pose_adjust_jump_flip'].includes(String(n.name)))
+      .map(n => n.id));
+    const states = ofType('AnimationState');
+    const cut = new Set(states.filter(n => ids.has(str(n, 'animationId'))).map(n => n.id));
+    expect(cut.size).toBe(5);
+    let checked = 0;
+    for (const state of states) {
+      for (const t of state.children ?? []) {
+        if (t.type !== 'StateTransition' || !(cut.has(state.id) || cut.has(str(t, 'stateToId')))) continue;
+        expect(t.duration ?? 0).toBe(0);
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+});

@@ -156,11 +156,55 @@ class CatCompositorCore(val pool: CatAssetPool) {
       "slot_paw_pad_L", "slot_paw_pad_R" -> composePaw(p, token)
       "slot_leg_L" -> composeFur(p, "leg_L", p.limbVariant, token)
       "slot_leg_R" -> composeFur(p, "leg_R", p.limbVariant, token)
-      "slot_tail" -> composeFur(p, "tail", v.tail, token)
+      "slot_tail" -> fitSlot(composeFur(p, "tail", v.tail, token), v.tail, true, token)
       // 專用姿勢槽（assetId 18..20）：沿用 composeFur 與該貓毛色／花色（不可略過，缺母片由 furPlan 以 ASSET_MISSING 拋出）
       "slot_pose_sleep_curl", "slot_pose_jump_leap", "slot_pose_belly_roll" ->
-        composeFur(p, "body_torso", C.POSE_SLOT_VARIANTS.getValue(slot), token)
+        fitSlot(composeFur(p, "body_torso", C.POSE_SLOT_VARIANTS.getValue(slot), token), v.body, false, token)
       else -> throw CompositorException(CompositorErrorCodes.INVALID_INPUT, "未知槽位 $slot")
     }
   }
+}
+
+// Keep the inverse transforms in sync with cat-compositor/src/compositor.ts.
+// Tail roots use the rig's 1024px coordinates. Scale poses around their centre.
+private fun fitSlot(src: RgbaImage, variant: String, tail: Boolean, token: CancelToken): RgbaImage {
+  var xx = 1.0
+  var xy = 0.0
+  var yy = 1.0
+  var rootX = 512.0
+  var rootY = 512.0
+  if (tail) {
+    when (variant) {
+      "long_straight" -> { xx = 0.94; yy = xx; xy = 0.85; rootX = 148.0; rootY = 830.0 }
+      "fluffy_plume" -> { xx = 1.00; yy = xx; xy = 0.89; rootX = 172.0; rootY = 790.0 }
+      "kinked_kirin" -> { xx = 0.38; yy = xx; xy = 1.04; rootX = 325.0; rootY = 870.0 }
+      else -> return src
+    }
+  } else {
+    when (variant) {
+      "chubby" -> xx = 0.94
+      "large_fluffy" -> { xx = 0.96; yy = 0.96 }
+      "giant_fluffy" -> { xx = 0.93; yy = 0.94 }
+      "short_legs" -> yy = 1.08
+      else -> return src
+    }
+  }
+  val w = src.width
+  val h = src.height
+  val data = ByteArray(src.data.size)
+  val unit = w / 1024.0
+  for (y in 0 until h) {
+    if (y % 32 == 0) token.throwIfCancelled()
+    val dy = y + 0.5 - h / 2.0
+    for (x in 0 until w) {
+      val dx = x + 0.5 - (if (tail) 116 else 512) * unit
+      val sx = Math.floor(rootX * unit + xx * dx + xy * dy).toInt()
+      val sy = Math.floor(rootY * unit - xy * dx + yy * dy).toInt()
+      if (sx !in 0 until w || sy !in 0 until h) continue
+      val from = (sy * w + sx) * 4
+      val to = (y * w + x) * 4
+      for (c in 0..3) data[to + c] = src.data[from + c]
+    }
+  }
+  return RgbaImage(w, h, data)
 }

@@ -1,5 +1,5 @@
 /**
- * 階段 C 模式 A：在電腦端預合成 4 組外觀 × 17 槽 PNG，並（可選）推送到 S21。
+ * 階段 C 模式 A：在電腦端預合成 4 組外觀 × 20 槽 PNG，並（可選）推送到 S21。
  *
  * 用法（Repo 根目錄）：
  *   corepack pnpm exec tsx apps/android-rive-spike/scripts/prepare-assets.ts sync-manifest   # manifest → src/rivManifest.generated.ts
@@ -8,7 +8,7 @@
  *   corepack pnpm exec tsx apps/android-rive-spike/scripts/prepare-assets.ts push --serial <序號>
  *
  * - 合成：`@shinuan/cat-compositor` 與其 `./node` 子路徑的公開匯出（`createCatCompositor`、
- *   `loadCatAssetPoolFromDirectory`、`encodePng`）；契約比對使用 `@shinuan/cat-rive-bridge` 的公開匯出。
+ *   `loadCatAssetPoolFromDirectories`、`encodePng`）；契約比對使用 `@shinuan/cat-rive-bridge` 的公開匯出。
  *   兩者以 `workspace:*` 宣告於本 App 的 package.json（PO 決策 H1 ④）。不匯入任何 `apps/rive-web-spike` 程式碼。
  * - 外觀參數：由 `@shinuan/cat-compositor/fixtures` 公開匯出讀取（Web／Android 共用單一來源；H1 ④、#134）。
  * - 解析度：1024（Web Spike 實測此 `.riv` 依影像原始像素排版，512 會讓貓縮小一半；見其 README §3）。
@@ -18,9 +18,9 @@
 import { createHash } from 'node:crypto';
 import { copyFileSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SLOT_ASSET_IDS, SLOT_NAMES as PKG_SLOT_NAMES, createCatCompositor, slotUniqueName as pkgSlotUniqueName } from '@shinuan/cat-compositor';
+import { STAGE_SLOT_ASSET_IDS, ALL_STAGE_SLOT_NAMES as PKG_SLOT_NAMES, createCatCompositor, slotUniqueName as pkgSlotUniqueName } from '@shinuan/cat-compositor';
 import { SPIKE_COMPOSITOR_RESOLUTION, SPIKE_VARIANTS, SPIKE_VARIANT_IDS } from '@shinuan/cat-compositor/fixtures';
-import { encodePng, loadCatAssetPoolFromDirectory } from '@shinuan/cat-compositor/node';
+import { encodePng, loadCatAssetPoolFromDirectories } from '@shinuan/cat-compositor/node';
 import { CAT_MAIN_VM_PROPERTIES, RIVE_ARTBOARD_NAME, RIVE_STATE_MACHINE_NAME, RIVE_VIEW_MODEL_NAME } from '@shinuan/cat-rive-bridge';
 import {
   ARTBOARD_NAME,
@@ -37,7 +37,7 @@ import {
 import { DEVICE_STAGE_DIR, REPO_ROOT, adb, ensureDir, writeJson } from './spike-c-lib';
 
 const RESOLUTION = 1024 as const;
-const PARTS_DIR = join(REPO_ROOT, 'assets', 'cats', 'exotic_flat_face');
+const PARTS_DIRS = ['exotic_flat_face', 'poses'].map(dir => join(REPO_ROOT, 'assets', 'cats', dir));
 const RIV_PATH = join(REPO_ROOT, 'assets', 'rive', 'shinuan_cat_core.riv');
 const MANIFEST_PATH = join(REPO_ROOT, 'assets', 'rive', 'shinuan_cat_core.manifest.json');
 const GENERATED_PATH = join(REPO_ROOT, 'apps', 'android-rive-spike', 'src', 'rivManifest.generated.ts');
@@ -124,10 +124,10 @@ function checkContract(): void {
     if (riv.length !== manifest.size) problems.push(`assets/rive/shinuan_cat_core.riv size ${riv.length} 與 manifest ${manifest.size} 不符`);
     if (manifest.sha256 !== RIV_SHA256 || manifest.size !== RIV_SIZE) problems.push('contract RIV_SHA256／RIV_SIZE 與 manifest 不一致');
     if (manifest.viewModel !== VIEW_MODEL_NAME) problems.push('contract VIEW_MODEL_NAME 與 manifest.viewModel 不一致');
-    // 3. manifest 17 槽與公開匯出（SLOT_ASSET_IDS／slotUniqueName）一致
+    // 3. manifest 20 槽與公開匯出（STAGE_SLOT_ASSET_IDS／slotUniqueName）一致
     manifest.slots.forEach((s, i) => {
       const n = PKG_SLOT_NAMES[i];
-      if (!n || s.name !== n || s.assetId !== SLOT_ASSET_IDS[n] || s.uniqueName !== pkgSlotUniqueName(n)) problems.push(`manifest.slots[${i}] 與 @shinuan/cat-compositor 公開匯出不一致`);
+      if (!n || s.name !== n || s.assetId !== STAGE_SLOT_ASSET_IDS[n] || s.uniqueName !== pkgSlotUniqueName(n)) problems.push(`manifest.slots[${i}] 與 @shinuan/cat-compositor 公開匯出不一致`);
     });
   }
   if (JSON.stringify([...SLOT_NAMES]) !== JSON.stringify([...PKG_SLOT_NAMES])) problems.push('SLOT_NAMES 與 @shinuan/cat-compositor 不一致');
@@ -149,7 +149,7 @@ function checkContract(): void {
     console.error(`[prepare-assets] 契約比對失敗：\n- ${problems.join('\n- ')}`);
     process.exit(1);
   }
-  console.log(`[prepare-assets] 契約比對通過：17 槽（assetId／uniqueName）、12 VM 屬性（${VIEW_MODEL_NAME}）、${ARTBOARD_NAME}／${STATE_MACHINE_NAME}、4 組外觀、.riv SHA-256 ${RIV_SHA256.slice(0, 12)}…`);
+  console.log(`[prepare-assets] 契約比對通過：20 槽（assetId／uniqueName）、12 VM 屬性（${VIEW_MODEL_NAME}）、${ARTBOARD_NAME}／${STATE_MACHINE_NAME}、4 組外觀、.riv SHA-256 ${RIV_SHA256.slice(0, 12)}…`);
 }
 
 function precompose(): void {
@@ -157,7 +157,7 @@ function precompose(): void {
   const fixturesBytes = Buffer.from(JSON.stringify({ compositorResolution: SPIKE_COMPOSITOR_RESOLUTION, variants: SPIKE_VARIANTS }), 'utf8');
   const warnings: string[] = [];
   const t0 = performance.now();
-  const pool = loadCatAssetPoolFromDirectory(PARTS_DIR, { resolution: RESOLUTION });
+  const pool = loadCatAssetPoolFromDirectories(PARTS_DIRS, { resolution: RESOLUTION });
   const poolMs = performance.now() - t0;
   const compositor = createCatCompositor(pool, { cacheCapacity: 0, onWarning: (w) => warnings.push(w.message) });
   const variants: unknown[] = [];
@@ -165,12 +165,13 @@ function precompose(): void {
     const dir = join(DEVICE_STAGE_DIR, 'slots', v.id);
     ensureDir(dir);
     const c0 = performance.now();
-    const parts = compositor.composeCatParts(v.appearance, v.options);
+    const parts = compositor.composeCatParts(v.appearance, { ...v.options, includePoseSlots: true });
     const composeMs = performance.now() - c0;
     const files: Record<string, { bytes: number; sha256: string; width: number; height: number }> = {};
     const e0 = performance.now();
     for (const slot of SLOT_NAMES) {
       const img = parts.slots[slot];
+      if (!img) throw new Error(`Missing stage slot: ${slot}`);
       const png = encodePng(img);
       writeFileSync(join(dir, `${slot}.png`), png);
       files[slot] = { bytes: png.length, sha256: sha256(png), width: img.width, height: img.height };
@@ -179,7 +180,7 @@ function precompose(): void {
     const manifest = { variant: v.id, label: v.label, cacheKey: parts.cacheKey, resolution: parts.resolution, composeMs, encodeMs, files };
     writeJson(join(dir, 'manifest.json'), manifest);
     variants.push({ variant: v.id, cacheKey: parts.cacheKey, composeMs, encodeMs });
-    console.log(`[prepare-assets] ${v.id} @${RESOLUTION}: 17 槽（合成 ${composeMs.toFixed(1)} ms，PNG 編碼 ${encodeMs.toFixed(1)} ms，cacheKey ${parts.cacheKey.slice(0, 12)}…）`);
+    console.log(`[prepare-assets] ${v.id} @${RESOLUTION}: 20 槽（合成 ${composeMs.toFixed(1)} ms，PNG 編碼 ${encodeMs.toFixed(1)} ms，cacheKey ${parts.cacheKey.slice(0, 12)}…）`);
   }
 
   // 負向測試：保留合法簽章與 IHDR，其後改為固定花樣的無效位元組（IDAT／CRC 皆無效）
