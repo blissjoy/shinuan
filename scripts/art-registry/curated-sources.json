@@ -13,49 +13,73 @@
         "collection": "exotic_flat_face",
         "registryFile": "assets/registry/exotic_flat_face.registry.json",
         "runtimeManifest": "assets/cats/exotic_flat_face/manifest.json",
-        "coverageGlobs": ["assets/cats/exotic_flat_face/*.png"]
+        "coverageGlobs": [
+          "assets/cats/exotic_flat_face/*.png"
+        ]
       },
       {
         "collection": "shared_variants",
         "registryFile": "assets/registry/shared_variants.registry.json",
         "runtimeManifest": "assets/cats/shared_variants/manifest.json",
-        "coverageGlobs": ["assets/cats/shared_variants/*.png"]
+        "coverageGlobs": [
+          "assets/cats/shared_variants/*.png"
+        ]
       },
       {
         "collection": "poses",
         "registryFile": "assets/registry/poses.registry.json",
         "runtimeManifest": "assets/cats/poses/manifest.json",
-        "coverageGlobs": ["assets/cats/poses/*.png"]
+        "coverageGlobs": [
+          "assets/cats/poses/*.png"
+        ]
       },
       {
         "collection": "limb_masks",
         "registryFile": "assets/registry/limb_masks.registry.json",
         "runtimeManifest": "assets/cats/limb_masks/manifest.json",
-        "coverageGlobs": ["assets/cats/limb_masks/*.png"]
+        "coverageGlobs": [
+          "assets/cats/limb_masks/*.png"
+        ]
       },
       {
         "collection": "scene",
         "registryFile": "assets/registry/scene.registry.json",
         "runtimeManifest": "assets/scene/manifest.json",
-        "coverageGlobs": ["assets/scene/*/*.png"]
+        "coverageGlobs": [
+          "assets/scene/*/*.png"
+        ]
       },
       {
         "collection": "art_references",
         "registryFile": "assets/registry/art_references.registry.json",
-        "runtimeManifest": { "state": "na", "reason": "參考圖沒有 JSON runtime 清冊，人讀清冊為 docs/art-references/README.md；覆蓋範圍以 coverageGlobs 判定（只收 PNG，JPG 不收，D4 R2-Q1）" },
-        "coverageGlobs": ["docs/art-references/*.png"]
+        "runtimeManifest": {
+          "state": "na",
+          "reason": "參考圖沒有 JSON runtime 清冊，人讀清冊為 docs/art-references/README.md；覆蓋範圍以 coverageGlobs 判定（只收 PNG，JPG 不收，D4 R2-Q1）"
+        },
+        "coverageGlobs": [
+          "docs/art-references/*.png"
+        ]
       },
       {
         "collection": "rive",
         "registryFile": "assets/registry/rive.registry.json",
         "runtimeManifest": "assets/rive/shinuan_cat_core.manifest.json",
-        "coverageGlobs": ["assets/rive/*.riv", "apps/android-rive-spike/android/app/src/main/res/raw/*.riv"]
+        "coverageGlobs": [
+          "assets/rive/*.riv",
+          "apps/android-rive-spike/android/app/src/main/res/raw/*.riv"
+        ]
       },
       {
         "collection": "fonts",
         "registryFile": "assets/registry/fonts.registry.json",
-        "runtimeManifest": { "state": "na", "reason": "字型沒有 JSON runtime 清冊，來源紀錄為 assets/fonts/jf-openhuninn-2.1/SOURCE.md；覆蓋範圍以 coverageGlobs 判定" },
-        "coverageGlobs": ["assets/fonts/*/*.ttf", "apps/android-vertical-slice/android/app/src/main/assets/fonts/*.ttf"]
+        "runtimeManifest": {
+          "state": "na",
+          "reason": "字型沒有 JSON runtime 清冊，來源紀錄為 assets/fonts/jf-openhuninn-2.1/SOURCE.md；覆蓋範圍以 coverageGlobs 判定"
+        },
+        "coverageGlobs": [
+          "assets/fonts/*/*.ttf",
+          "apps/android-vertical-slice/android/app/src/main/assets/fonts/*.ttf"
+        ]
       }
     ],
     "evidenceIndexFile": "assets/registry/evidence/index.json",
@@ -64,15 +88,528 @@
         "pathGlob": "apps/*/android/app/src/main/res/mipmap-*/*.png",
         "reason": "兩個 Android app 的啟動圖示 20 張不納入資產治理，標 N/A",
         "basis": [
-          { "type": "po-decision", "task": "SHINUAN-ART-01", "decision": "D12" }
+          {
+            "type": "po-decision",
+            "task": "SHINUAN-ART-01",
+            "decision": "D12"
+          }
         ]
       }
     ]
   },
   "dropboxSources": {
     "provenance": "DEV-3 S2a｜設計 DEV3-design.md §4.2、§4.4、§4.5：原圖／cutout 的候選目錄（Dropbox 根相對、/ 分隔），工具以 SHA256 為準，不信任檔名。",
-    "exoticRawDirs": ["art-assets/phase-b-exotic-flat-face/raw", "tasks/SHINUAN-B1-01c/raw"],
-    "poseCutoutDirs": ["art-assets/batches/batch-08/cutouts", "art-assets/batches/batch-09/cutouts"],
-    "limbCutoutDirs": ["art-assets/batches/batch-10/cutouts"]
+    "exoticRawDirs": [
+      "art-assets/phase-b-exotic-flat-face/raw",
+      "tasks/SHINUAN-B1-01c/raw"
+    ],
+    "poseCutoutDirs": [
+      "art-assets/batches/batch-08/cutouts",
+      "art-assets/batches/batch-09/cutouts"
+    ],
+    "limbCutoutDirs": [
+      "art-assets/batches/batch-10/cutouts"
+    ]
+  },
+  "s2b": {
+    "provenance": "Q13 B 批次核准分組取自 ART-01 盤點 asset-inventory.csv（SHA-256 7efbef66d97b26db7867200e48a9fb3ed621498e594fd6172b17bf90d8a3230a）的 path 與 approval_evidence、intro_commit 欄，加 WP-A-report 第 148 行；各任務決議日期取自對應 po-decisions.md。檔案清單由腳本依 CSV 產生，非手抄。CSV 的 approval_evidence 為 N/A 者（ANCHOR_01）不回填。",
+    "poApprovals": [
+      {
+        "id": "b1-01-exotic",
+        "date": "2026-12-02",
+        "files": [
+          "assets/cats/exotic_flat_face/arm_L__standard__fur_base.png",
+          "assets/cats/exotic_flat_face/arm_L__standard__linework.png",
+          "assets/cats/exotic_flat_face/arm_R__standard__fur_base.png",
+          "assets/cats/exotic_flat_face/arm_R__standard__linework.png",
+          "assets/cats/exotic_flat_face/body_torso__chubby__fur_base.png",
+          "assets/cats/exotic_flat_face/body_torso__chubby__linework.png",
+          "assets/cats/exotic_flat_face/body_torso__chubby__mask_bicolor_tuxedo.png",
+          "assets/cats/exotic_flat_face/body_torso__chubby__mask_calico_patch_a.png",
+          "assets/cats/exotic_flat_face/body_torso__chubby__mask_calico_patch_b.png",
+          "assets/cats/exotic_flat_face/body_torso__chubby__mask_starry_rare.png",
+          "assets/cats/exotic_flat_face/body_torso__chubby__mask_tabby_mackerel.png",
+          "assets/cats/exotic_flat_face/chest_ruff__fluffy__fur_base.png",
+          "assets/cats/exotic_flat_face/chest_ruff__fluffy__linework.png",
+          "assets/cats/exotic_flat_face/ear_L__small_round__fur_base.png",
+          "assets/cats/exotic_flat_face/ear_L__small_round__linework.png",
+          "assets/cats/exotic_flat_face/ear_R__small_round__fur_base.png",
+          "assets/cats/exotic_flat_face/ear_R__small_round__linework.png",
+          "assets/cats/exotic_flat_face/eye_iris__standard__base.png",
+          "assets/cats/exotic_flat_face/eye_iris__standard__pupil_highlight.png",
+          "assets/cats/exotic_flat_face/eye_socket_L__big_round__linework.png",
+          "assets/cats/exotic_flat_face/eye_socket_R__big_round__linework.png",
+          "assets/cats/exotic_flat_face/eyelid_expr__angry_brow__linework.png",
+          "assets/cats/exotic_flat_face/eyelid_expr__happy_squint__linework.png",
+          "assets/cats/exotic_flat_face/eyelid_expr__neutral__linework.png",
+          "assets/cats/exotic_flat_face/eyelid_expr__sad_droopy__linework.png",
+          "assets/cats/exotic_flat_face/eyelid_expr__sleep_closed__linework.png",
+          "assets/cats/exotic_flat_face/head__flat_face__fur_base.png",
+          "assets/cats/exotic_flat_face/head__flat_face__linework.png",
+          "assets/cats/exotic_flat_face/head__flat_face__mask_bicolor_tuxedo.png",
+          "assets/cats/exotic_flat_face/head__flat_face__mask_calico_patch_a.png",
+          "assets/cats/exotic_flat_face/head__flat_face__mask_calico_patch_b.png",
+          "assets/cats/exotic_flat_face/head__flat_face__mask_colorpoint.png",
+          "assets/cats/exotic_flat_face/head__flat_face__mask_starry_rare.png",
+          "assets/cats/exotic_flat_face/head__flat_face__mask_tabby_mackerel.png",
+          "assets/cats/exotic_flat_face/leg_L__standard__fur_base.png",
+          "assets/cats/exotic_flat_face/leg_L__standard__linework.png",
+          "assets/cats/exotic_flat_face/leg_R__standard__fur_base.png",
+          "assets/cats/exotic_flat_face/leg_R__standard__linework.png",
+          "assets/cats/exotic_flat_face/mouth_expr__blep_tongue__linework.png",
+          "assets/cats/exotic_flat_face/mouth_expr__eat_open__linework.png",
+          "assets/cats/exotic_flat_face/mouth_expr__grumpy_frown__linework.png",
+          "assets/cats/exotic_flat_face/mouth_expr__smile__linework.png",
+          "assets/cats/exotic_flat_face/nose__standard__base.png",
+          "assets/cats/exotic_flat_face/nose__standard__linework.png",
+          "assets/cats/exotic_flat_face/paw_pad__standard__base.png",
+          "assets/cats/exotic_flat_face/paw_pad__standard__mottle_mask.png",
+          "assets/cats/exotic_flat_face/tail__short_bobtail__fur_base.png",
+          "assets/cats/exotic_flat_face/tail__short_bobtail__linework.png",
+          "assets/cats/exotic_flat_face/whiskers__standard__linework.png"
+        ],
+        "records": [
+          {
+            "decision": "approved",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
+      },
+      {
+        "id": "intake-01-shared-b",
+        "date": "2026-12-11",
+        "files": [
+          "assets/cats/shared_variants/arm_L__short_legs__fur_base.png",
+          "assets/cats/shared_variants/arm_L__short_legs__linework.png",
+          "assets/cats/shared_variants/arm_R__short_legs__fur_base.png",
+          "assets/cats/shared_variants/arm_R__short_legs__linework.png",
+          "assets/cats/shared_variants/body_torso__giant_fluffy__fur_base.png",
+          "assets/cats/shared_variants/body_torso__giant_fluffy__linework.png",
+          "assets/cats/shared_variants/body_torso__large_fluffy__fur_base.png",
+          "assets/cats/shared_variants/body_torso__large_fluffy__linework.png",
+          "assets/cats/shared_variants/body_torso__normal__fur_base.png",
+          "assets/cats/shared_variants/body_torso__normal__linework.png",
+          "assets/cats/shared_variants/body_torso__short_legs__fur_base.png",
+          "assets/cats/shared_variants/body_torso__short_legs__linework.png",
+          "assets/cats/shared_variants/ear_L__folded_tip__fur_base.png",
+          "assets/cats/shared_variants/ear_L__folded_tip__linework.png",
+          "assets/cats/shared_variants/ear_L__pointed_medium__fur_base.png",
+          "assets/cats/shared_variants/ear_L__pointed_medium__linework.png",
+          "assets/cats/shared_variants/ear_L__tufted_large__fur_base.png",
+          "assets/cats/shared_variants/ear_L__tufted_large__linework.png",
+          "assets/cats/shared_variants/ear_R__folded_tip__fur_base.png",
+          "assets/cats/shared_variants/ear_R__folded_tip__linework.png",
+          "assets/cats/shared_variants/ear_R__pointed_medium__fur_base.png",
+          "assets/cats/shared_variants/ear_R__pointed_medium__linework.png",
+          "assets/cats/shared_variants/ear_R__tufted_large__fur_base.png",
+          "assets/cats/shared_variants/ear_R__tufted_large__linework.png",
+          "assets/cats/shared_variants/eye_socket_L__almond__linework.png",
+          "assets/cats/shared_variants/eye_socket_L__droopy_cute__linework.png",
+          "assets/cats/shared_variants/eye_socket_R__almond__linework.png",
+          "assets/cats/shared_variants/eye_socket_R__droopy_cute__linework.png",
+          "assets/cats/shared_variants/eyelid_expr__sleepy_half__linework.png",
+          "assets/cats/shared_variants/head__chubby_round__fur_base.png",
+          "assets/cats/shared_variants/head__chubby_round__linework.png",
+          "assets/cats/shared_variants/head__square_muzzle__fur_base.png",
+          "assets/cats/shared_variants/head__square_muzzle__linework.png",
+          "assets/cats/shared_variants/head__standard_round__fur_base.png",
+          "assets/cats/shared_variants/head__standard_round__linework.png",
+          "assets/cats/shared_variants/leg_L__short_legs__fur_base.png",
+          "assets/cats/shared_variants/leg_L__short_legs__linework.png",
+          "assets/cats/shared_variants/leg_R__short_legs__fur_base.png",
+          "assets/cats/shared_variants/leg_R__short_legs__linework.png",
+          "assets/cats/shared_variants/mouth_expr__hiss_angry__linework.png",
+          "assets/cats/shared_variants/mouth_expr__yawn__linework.png",
+          "assets/cats/shared_variants/tail__fluffy_plume__fur_base.png",
+          "assets/cats/shared_variants/tail__fluffy_plume__linework.png",
+          "assets/cats/shared_variants/tail__kinked_kirin__fur_base.png",
+          "assets/cats/shared_variants/tail__kinked_kirin__linework.png",
+          "assets/cats/shared_variants/tail__long_straight__fur_base.png",
+          "assets/cats/shared_variants/tail__long_straight__linework.png"
+        ],
+        "records": [
+          {
+            "decision": "approved",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-01",
+                "decision": "D10"
+              },
+              {
+                "type": "pr",
+                "number": 208
+              }
+            ],
+            "note": "B 組 47 張依現況入庫；任務層級核准，雜湊未綁定"
+          },
+          {
+            "decision": "exception",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-01",
+                "decision": "D15"
+              },
+              {
+                "type": "pr",
+                "number": 208
+              }
+            ],
+            "note": "D15 揭露：品質未達 exotic 門檻者依現況入庫，記為例外"
+          }
+        ]
+      },
+      {
+        "id": "intake-02-shared-batch06",
+        "date": "2026-12-12",
+        "files": [
+          "assets/cats/shared_variants/body_torso__giant_fluffy__mask_bicolor_tuxedo.png",
+          "assets/cats/shared_variants/body_torso__giant_fluffy__mask_calico_patch_a.png",
+          "assets/cats/shared_variants/body_torso__giant_fluffy__mask_calico_patch_b.png",
+          "assets/cats/shared_variants/body_torso__giant_fluffy__mask_starry_rare.png",
+          "assets/cats/shared_variants/body_torso__giant_fluffy__mask_tabby_mackerel.png",
+          "assets/cats/shared_variants/body_torso__large_fluffy__mask_bicolor_tuxedo.png",
+          "assets/cats/shared_variants/body_torso__large_fluffy__mask_calico_patch_a.png",
+          "assets/cats/shared_variants/body_torso__large_fluffy__mask_calico_patch_b.png",
+          "assets/cats/shared_variants/body_torso__large_fluffy__mask_starry_rare.png",
+          "assets/cats/shared_variants/body_torso__large_fluffy__mask_tabby_mackerel.png",
+          "assets/cats/shared_variants/body_torso__normal__mask_bicolor_tuxedo.png",
+          "assets/cats/shared_variants/body_torso__normal__mask_calico_patch_a.png",
+          "assets/cats/shared_variants/body_torso__normal__mask_calico_patch_b.png",
+          "assets/cats/shared_variants/body_torso__normal__mask_starry_rare.png",
+          "assets/cats/shared_variants/body_torso__normal__mask_tabby_mackerel.png",
+          "assets/cats/shared_variants/body_torso__short_legs__mask_bicolor_tuxedo.png",
+          "assets/cats/shared_variants/body_torso__short_legs__mask_calico_patch_a.png",
+          "assets/cats/shared_variants/body_torso__short_legs__mask_calico_patch_b.png",
+          "assets/cats/shared_variants/body_torso__short_legs__mask_starry_rare.png",
+          "assets/cats/shared_variants/body_torso__short_legs__mask_tabby_mackerel.png",
+          "assets/cats/shared_variants/head__chubby_round__mask_bicolor_tuxedo.png",
+          "assets/cats/shared_variants/head__chubby_round__mask_calico_patch_a.png",
+          "assets/cats/shared_variants/head__chubby_round__mask_calico_patch_b.png",
+          "assets/cats/shared_variants/head__chubby_round__mask_colorpoint.png",
+          "assets/cats/shared_variants/head__chubby_round__mask_starry_rare.png",
+          "assets/cats/shared_variants/head__chubby_round__mask_tabby_mackerel.png",
+          "assets/cats/shared_variants/head__square_muzzle__mask_bicolor_tuxedo.png",
+          "assets/cats/shared_variants/head__square_muzzle__mask_calico_patch_a.png",
+          "assets/cats/shared_variants/head__square_muzzle__mask_calico_patch_b.png",
+          "assets/cats/shared_variants/head__square_muzzle__mask_colorpoint.png",
+          "assets/cats/shared_variants/head__square_muzzle__mask_starry_rare.png",
+          "assets/cats/shared_variants/head__square_muzzle__mask_tabby_mackerel.png",
+          "assets/cats/shared_variants/head__standard_round__mask_bicolor_tuxedo.png",
+          "assets/cats/shared_variants/head__standard_round__mask_calico_patch_a.png",
+          "assets/cats/shared_variants/head__standard_round__mask_calico_patch_b.png",
+          "assets/cats/shared_variants/head__standard_round__mask_colorpoint.png",
+          "assets/cats/shared_variants/head__standard_round__mask_starry_rare.png",
+          "assets/cats/shared_variants/head__standard_round__mask_tabby_mackerel.png"
+        ],
+        "records": [
+          {
+            "decision": "approved",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-02",
+                "decision": "D3"
+              },
+              {
+                "type": "pr",
+                "number": 214
+              }
+            ],
+            "note": "batch-06 入庫；任務層級核准，雜湊未綁定"
+          }
+        ]
+      },
+      {
+        "id": "c-pose-01-poses",
+        "date": "2026-12-15",
+        "files": [
+          "assets/cats/poses/body_torso__pose_belly_roll__fur_base.png",
+          "assets/cats/poses/body_torso__pose_belly_roll__linework.png",
+          "assets/cats/poses/body_torso__pose_belly_roll__mask_bicolor_tuxedo.png",
+          "assets/cats/poses/body_torso__pose_belly_roll__mask_calico_patch_a.png",
+          "assets/cats/poses/body_torso__pose_belly_roll__mask_calico_patch_b.png",
+          "assets/cats/poses/body_torso__pose_belly_roll__mask_starry_rare.png",
+          "assets/cats/poses/body_torso__pose_belly_roll__mask_tabby_mackerel.png",
+          "assets/cats/poses/body_torso__pose_jump_leap__fur_base.png",
+          "assets/cats/poses/body_torso__pose_jump_leap__linework.png",
+          "assets/cats/poses/body_torso__pose_jump_leap__mask_bicolor_tuxedo.png",
+          "assets/cats/poses/body_torso__pose_jump_leap__mask_calico_patch_a.png",
+          "assets/cats/poses/body_torso__pose_jump_leap__mask_calico_patch_b.png",
+          "assets/cats/poses/body_torso__pose_jump_leap__mask_starry_rare.png",
+          "assets/cats/poses/body_torso__pose_jump_leap__mask_tabby_mackerel.png",
+          "assets/cats/poses/body_torso__pose_sleep_curl__fur_base.png",
+          "assets/cats/poses/body_torso__pose_sleep_curl__linework.png",
+          "assets/cats/poses/body_torso__pose_sleep_curl__mask_bicolor_tuxedo.png",
+          "assets/cats/poses/body_torso__pose_sleep_curl__mask_calico_patch_a.png",
+          "assets/cats/poses/body_torso__pose_sleep_curl__mask_calico_patch_b.png",
+          "assets/cats/poses/body_torso__pose_sleep_curl__mask_starry_rare.png",
+          "assets/cats/poses/body_torso__pose_sleep_curl__mask_tabby_mackerel.png"
+        ],
+        "records": [
+          {
+            "decision": "approved",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-C-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "pr",
+                "number": 253
+              }
+            ],
+            "note": "21 張已驗收入庫；任務層級核准，雜湊未綁定（另見 D13 綁定紀錄）"
+          }
+        ]
+      },
+      {
+        "id": "art-pose-01-limb",
+        "date": "2026-12-16",
+        "files": [
+          "assets/cats/limb_masks/arm_L__short_legs__mask_calico_patch_a.png",
+          "assets/cats/limb_masks/arm_L__short_legs__mask_calico_patch_b.png",
+          "assets/cats/limb_masks/arm_L__standard__mask_calico_patch_a.png",
+          "assets/cats/limb_masks/arm_L__standard__mask_calico_patch_b.png",
+          "assets/cats/limb_masks/arm_R__short_legs__mask_calico_patch_a.png",
+          "assets/cats/limb_masks/arm_R__short_legs__mask_calico_patch_b.png",
+          "assets/cats/limb_masks/arm_R__standard__mask_calico_patch_a.png",
+          "assets/cats/limb_masks/arm_R__standard__mask_calico_patch_b.png",
+          "assets/cats/limb_masks/leg_L__short_legs__mask_calico_patch_a.png",
+          "assets/cats/limb_masks/leg_L__short_legs__mask_calico_patch_b.png",
+          "assets/cats/limb_masks/leg_L__standard__mask_calico_patch_a.png",
+          "assets/cats/limb_masks/leg_L__standard__mask_calico_patch_b.png",
+          "assets/cats/limb_masks/leg_R__short_legs__mask_calico_patch_a.png",
+          "assets/cats/limb_masks/leg_R__short_legs__mask_calico_patch_b.png",
+          "assets/cats/limb_masks/leg_R__standard__mask_calico_patch_a.png",
+          "assets/cats/limb_masks/leg_R__standard__mask_calico_patch_b.png"
+        ],
+        "records": [
+          {
+            "decision": "approved",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D2"
+              },
+              {
+                "type": "pr",
+                "number": 266
+              }
+            ],
+            "note": "任務層級核准，雜湊未綁定"
+          }
+        ]
+      },
+      {
+        "id": "intake-03-scene",
+        "date": "2026-12-13",
+        "files": [
+          "assets/scene/adoption-icons/ico_01_back_arrow.png",
+          "assets/scene/adoption-icons/ico_02_room_chevron_left.png",
+          "assets/scene/adoption-icons/ico_03_breed_dropdown.png",
+          "assets/scene/adoption-icons/ico_04a_gender_male.png",
+          "assets/scene/adoption-icons/ico_04b_gender_female.png",
+          "assets/scene/adoption-icons/ico_05_selected_check.png",
+          "assets/scene/adoption-icons/ico_06_cat_paw.png",
+          "assets/scene/adoption-icons/ico_07_double_heart.png",
+          "assets/scene/adoption-icons/ico_08_sparkle_stars.png",
+          "assets/scene/adoption-icons/ico_09_mystery_question.png",
+          "assets/scene/adoption-icons/ico_10_easter_egg_crown.png",
+          "assets/scene/adoption-icons/ico_11_random_dice.png",
+          "assets/scene/adoption-icons/ico_12_guide_book.png",
+          "assets/scene/adoption-icons/vfx_02_sleep_zzz.png",
+          "assets/scene/backgrounds/room_bg__breeding_hub.png"
+        ],
+        "records": [
+          {
+            "decision": "approved",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-03",
+                "decision": "D1"
+              },
+              {
+                "type": "pr",
+                "number": 233
+              }
+            ],
+            "note": "batch-08 驗收入庫；任務層級核准，雜湊未綁定"
+          }
+        ]
+      },
+      {
+        "id": "intake-01-scene-a",
+        "date": "2026-12-11",
+        "files": [
+          "assets/scene/backgrounds/room_bg__cozy_night.png",
+          "assets/scene/backgrounds/room_bg__warm_day.png",
+          "assets/scene/props/prop_feather_wand.png",
+          "assets/scene/props/prop_kibble_bowl.png",
+          "assets/scene/props/prop_water_bowl.png",
+          "assets/scene/props/prop_wet_can.png",
+          "assets/scene/status-icons/icon_angry.png",
+          "assets/scene/status-icons/icon_ball.png",
+          "assets/scene/status-icons/icon_fish.png",
+          "assets/scene/status-icons/icon_heart.png",
+          "assets/scene/status-icons/icon_hospital.png",
+          "assets/scene/status-icons/icon_sleep_zzz.png",
+          "assets/scene/status-icons/icon_sweat.png",
+          "assets/scene/status-icons/icon_water.png"
+        ],
+        "records": [
+          {
+            "decision": "approved",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-01",
+                "decision": "D3"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-01",
+                "decision": "D4"
+              },
+              {
+                "type": "pr",
+                "number": 207
+              }
+            ],
+            "note": "A 組 14 張入庫；任務層級核准，雜湊未綁定"
+          }
+        ]
+      },
+      {
+        "id": "catroom-bg-scene",
+        "date": "2026-12-12",
+        "files": [
+          "assets/scene/backgrounds/room_bg__father_room.png",
+          "assets/scene/backgrounds/room_bg__litter_room.png",
+          "assets/scene/backgrounds/room_bg__mother_room.png"
+        ],
+        "records": [
+          {
+            "decision": "approved",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 217
+              }
+            ],
+            "note": "SHINUAN-ART-CATROOM-BG（Issue 215）PO 裁定，該文件無 D 編號，故僅以 PR 參照；任務層級核准，雜湊未綁定"
+          }
+        ]
+      }
+    ],
+    "reserved": {
+      "provenance": "ART-01 D8（PO 2026-12-16 前後裁定，見 SHINUAN-ART-01 po-decisions.md D8）：30 張沒有程式引用的資產標待用。名單規則：limb_masks 全部 16、scene 的 icon_ 與 prop_ 開頭共 12、加 ico_12_guide_book 與 room_bg__cozy_night。",
+      "reason": "沒有程式引用，待對應功能 Issue 接線",
+      "basis": [
+        {
+          "type": "po-decision",
+          "task": "SHINUAN-ART-01",
+          "decision": "D8"
+        }
+      ],
+      "rules": [
+        {
+          "collection": "limb_masks"
+        },
+        {
+          "collection": "scene",
+          "keyPrefixes": [
+            "icon_",
+            "prop_"
+          ]
+        },
+        {
+          "collection": "scene",
+          "keys": [
+            "ico_12_guide_book",
+            "room_bg__cozy_night"
+          ]
+        }
+      ],
+      "expectedCount": 30
+    },
+    "d13": {
+      "provenance": "ART-01 D13（PO 2026-12-17 追認 PR #253 合併 commit 的 poses 21 張）；位元組 SHA-256 由 git show 實查，不抄寫。",
+      "collection": "poses",
+      "commit": "dde21fbe787f6174794488c6e813a74bf1ec73ad",
+      "prNumber": 253,
+      "recordDate": "2026-12-16",
+      "task": "SHINUAN-ART-01",
+      "decision": "D13",
+      "expectedCount": 21,
+      "note": "依 ART-01 D13（2026-12-17）追認；雜湊綁定 PR 253 合併 commit 內的位元組"
+    },
+    "dependsOn": {
+      "provenance": "Q22 A：limb_masks 由 runtime 清冊 referenceFurBase 指向毛色底圖；Rive 與字型的 Android 副本與正本位元組相同（已用 cmp 比對）。",
+      "limbReferenceFurBase": {
+        "collection": "limb_masks",
+        "manifestField": "referenceFurBase"
+      },
+      "byteIdenticalCopies": [
+        {
+          "copy": "rive:android_rive_spike__databind_probe",
+          "original": "rive:databind_probe"
+        },
+        {
+          "copy": "rive:android_rive_spike__databind_probe_ext",
+          "original": "rive:databind_probe_ext"
+        },
+        {
+          "copy": "fonts:android_vertical_slice__jf_openhuninn",
+          "original": "fonts:jf_openhuninn_2_1"
+        }
+      ]
+    },
+    "license": {
+      "provenance": "Q12 A：AI 素材一律 provisional，證據為 ART-01 D9 的 PO 事後聲明；字型為 OFL 1.1 第三方授權；Rive 與參考圖保持未知。",
+      "aiCollections": [
+        "exotic_flat_face",
+        "shared_variants",
+        "poses",
+        "limb_masks",
+        "scene"
+      ],
+      "d9": {
+        "kind": "po-statement",
+        "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+        "recordedAt": "2026-12-17",
+        "task": "SHINUAN-ART-01",
+        "decision": "D9"
+      },
+      "font": {
+        "collection": "fonts",
+        "key": "jf_openhuninn_2_1",
+        "copyKey": "android_vertical_slice__jf_openhuninn",
+        "evidence": {
+          "kind": "license-text",
+          "summary": "jf-openhuninn-2.1 隨附 SIL Open Font License 1.1 授權全文，存放於 repo",
+          "path": "assets/fonts/jf-openhuninn-2.1/LICENSE",
+          "recordedAt": "2026-12-08",
+          "capturedFrom": "archived-copy"
+        }
+      },
+      "riveUnknownReason": "Rive 清冊記載 watermarked=true、signed=false，授權狀態無法確認",
+      "referenceUnknownReason": "參考圖來源不明，無法判定授權"
+    }
   }
 }

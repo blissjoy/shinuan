@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { main } from '../../scripts/art-registry/migrate.mjs';
-import { createRealIo, createSafeFs } from '../../scripts/art-registry/fs-safe.mjs';
+import { createRealIo, createSafeFs, sha256Hex } from '../../scripts/art-registry/fs-safe.mjs';
 
 const HEAVY_TIMEOUT = 120_000;
 const MINI = resolve(__dirname, '..', 'fixtures', 'art-registry-migrate', 'mini-repo');
@@ -26,10 +26,17 @@ const ALL_FILES = [...REGISTRY_FILES, 'assets/registry/index.json'];
 let work: string;
 const cleanBytes: Record<string, string> = {};
 
-async function run(args: string[], io = createRealIo()) {
+// S1／S2a 測試用的策展表：真實策展表去掉 S2b 區塊（S2b 名單綁定真實資產，不適用於 mini 範例）
+const curatedNoS2b = (() => {
+  const c = JSON.parse(readFileSync(resolve(__dirname, '..', '..', 'scripts', 'art-registry', 'curated-sources.json'), 'utf8'));
+  delete c.s2b;
+  return c;
+})();
+
+async function run(args: string[], io = createRealIo(), extra: Record<string, unknown> = {}) {
   const out: string[] = [];
   const err: string[] = [];
-  const code: number = await main(args, { io, out: (s: string) => out.push(s), err: (s: string) => err.push(s) });
+  const code: number = await main(args, { io, curated: curatedNoS2b, ...extra, out: (s: string) => out.push(s), err: (s: string) => err.push(s) });
   return { code, out: out.join('\n'), err: err.join('\n') };
 }
 
@@ -323,5 +330,102 @@ describe.skipIf(userProfileTmp())('S2a Dropbox 回填 rawPath／rawSha256／rawS
     const r = await run(s2aArgs(repo, dropbox, join(work, 's2a-nodir-report')));
     expect(r.code).toBe(2);
     expect(existsSync(join(repo, 'assets/registry/index.json'))).toBe(false);
+  }, HEAVY_TIMEOUT);
+});
+
+// ---- S2b：status／待用 D8／D13 雜湊綁定／授權 D9／dependsOn／批次核准 Q13 B（設計 §4、§5、§15） ----
+describe('S2b 回填', () => {
+  const D13_COMMIT = 'dde21fbe787f6174794488c6e813a74bf1ec73ad';
+
+  // 先以無 S2b 建一次，取得 mini 範例的實際 assetId／檔案，再動態組出 S2b 策展區塊（不手抄範例名單）
+  async function buildS2b(name: string, mutate: (s2b: any, ids: any) => void = () => {}, gitShow?: (c: string, p: string) => Promise<Buffer | null>) {
+    const repo = freshRepo(name);
+    expect((await run(['build', '--as-of', AS_OF, '--repo-root', repo])).code).toBe(0);
+    const poses = readAssets(repo, 'poses');
+    const exotic = readAssets(repo, 'exotic_flat_face');
+    const scene = readAssets(repo, 'scene');
+    const ids = { poses, exotic, scene };
+    const s2b: any = {
+      provenance: '測試用',
+      poApprovals: [
+        {
+          id: 'g1',
+          date: '2026-12-02',
+          files: [exotic[0].output.file],
+          records: [{ decision: 'approved', basis: [{ type: 'pr', number: 88 }], note: '測試用' }],
+        },
+      ],
+      reserved: {
+        provenance: '測試用',
+        reason: '沒有程式引用，待對應功能 Issue 接線',
+        basis: [{ type: 'po-decision', task: 'SHINUAN-ART-01', decision: 'D8' }],
+        rules: [{ collection: 'scene', keys: [scene[0].assetId.split(':')[1]] }],
+        expectedCount: 1,
+      },
+      d13: { provenance: '測試用', collection: 'poses', commit: D13_COMMIT, prNumber: 253, recordDate: '2026-12-16', task: 'SHINUAN-ART-01', decision: 'D13', expectedCount: poses.length, note: '依 ART-01 D13 追認' },
+      dependsOn: { provenance: '測試用', limbReferenceFurBase: { collection: 'none', manifestField: 'referenceFurBase' }, byteIdenticalCopies: [] },
+      license: {
+        provenance: '測試用',
+        aiCollections: ['exotic_flat_face', 'shared_variants', 'poses', 'limb_masks', 'scene'],
+        d9: { kind: 'po-statement', summary: 'PO 事後聲明（測試）', recordedAt: '2026-12-17', task: 'SHINUAN-ART-01', decision: 'D9' },
+        font: { collection: 'fonts', evidence: { kind: 'license-text', summary: 'OFL 授權全文（測試）', path: 'assets/fonts/mini-font/LICENSE', recordedAt: '2026-12-08', capturedFrom: 'archived-copy' } },
+        riveUnknownReason: 'Rive 授權未知（測試）',
+        referenceUnknownReason: '參考圖授權未知（測試）',
+      },
+    };
+    mutate(s2b, ids);
+    const git = gitShow ?? (async (_c: string, p: string) => readFileSync(join(repo, p)));
+    const res = await run(['build', '--as-of', AS_OF, '--repo-root', repo], createRealIo(), { curated: { ...curatedNoS2b, s2b }, gitShow: git });
+    return { repo, res };
+  }
+
+  it('D13 位元組相符：poses 為 approved 並綁定雜湊；待用、批次核准、授權依策展區塊回填', async () => {
+    const { repo, res } = await buildS2b('s2b-ok');
+    expect(res.code, res.err).toBe(0);
+    const poses = readAssets(repo, 'poses');
+    for (const p of poses) {
+      expect(p.status).toBe('approved');
+      const rec = p.approvals.po.at(-1);
+      expect(rec.boundSha256).toBe(p.output.sha256);
+      expect(rec.basis).toEqual([{ type: 'pr', number: 253, mergeCommit: D13_COMMIT }, { type: 'po-decision', task: 'SHINUAN-ART-01', decision: 'D13' }]);
+    }
+    const scene = readAssets(repo, 'scene');
+    expect(scene.filter((a) => a.status === 'reserved')).toHaveLength(1);
+    expect(scene.find((a) => a.status === 'reserved').reserved.wiring.state).toBe('unknown');
+    const exotic = readAssets(repo, 'exotic_flat_face');
+    expect(exotic[0].approvals.po[0]).toMatchObject({ decision: 'approved', approver: 'PO', date: '2026-12-02' });
+    expect(readAssets(repo, 'shared_variants')[0].approvals.po.state).toBe('unknown');
+    expect(exotic[0].license.status).toBe('provisional');
+    expect(exotic[0].license.evidence[0]).toMatchObject({ capturedFrom: 'after-the-fact-statement', statedBy: 'PO' });
+    const fonts = readAssets(repo, 'fonts');
+    expect(fonts[0].license.status).toBe('verified');
+    expect(fonts[0].source.origin).toBe('third-party');
+    expect(readAssets(repo, 'rive')[0].license.status).toBe('unknown');
+  }, HEAVY_TIMEOUT);
+
+  it('D13 位元組不符：該檔維持 processed，且不造新核准', async () => {
+    let first: string | null = null;
+    const { repo, res } = await buildS2b('s2b-mismatch', undefined, async (_c, p) => {
+      first ??= p;
+      return p === first ? Buffer.from('不同的位元組') : readFileSync(join(MINI, p));
+    });
+    expect(res.code, res.err).toBe(0);
+    const poses = readAssets(repo, 'poses');
+    const bad = poses.find((p) => p.output.file === first);
+    expect(bad.status).toBe('processed');
+    expect(sha256Hex(Buffer.from('不同的位元組'))).not.toBe(bad.output.sha256);
+    expect(Array.isArray(bad.approvals.po)).toBe(false);
+    expect(poses.filter((p) => p.status === 'approved')).toHaveLength(poses.length - 1);
+  }, HEAVY_TIMEOUT);
+
+  it('D13 檔案在 commit 不存在：結束碼 1；待用數與預期不符：結束碼 1', async () => {
+    const a = await buildS2b('s2b-missing', undefined, async () => null);
+    expect(a.res.code).toBe(1);
+    expect(a.res.err).toContain('不存在');
+    const b = await buildS2b('s2b-count', (s2b) => {
+      s2b.reserved.expectedCount = 2;
+    });
+    expect(b.res.code).toBe(1);
+    expect(b.res.err).toContain('待用預期 2 筆');
   }, HEAVY_TIMEOUT);
 });

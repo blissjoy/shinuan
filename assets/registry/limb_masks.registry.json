@@ -7,7 +7,7 @@
     {
       "assetId": "limb_masks:arm_L__short_legs__mask_calico_patch_a",
       "version": 1,
-      "status": "processed",
+      "status": "reserved",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/limb_masks/manifest.json",
@@ -47,25 +47,77 @@
         "state": "unknown",
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
-      "dependsOn": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
-      "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:arm_L__short_legs__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "b7eee16d35169a1b4eb029090a64462ffd88cf78274d16c68cbe227c5c954537"
         }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D2"
+              },
+              {
+                "type": "pr",
+                "number": 266
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "任務層級核准，雜湊未綁定"
+          }
+        ]
+      },
+      "reserved": {
+        "reason": "沒有程式引用，待對應功能 Issue 接線",
+        "basis": [
+          {
+            "type": "po-decision",
+            "task": "SHINUAN-ART-01",
+            "decision": "D8"
+          }
+        ],
+        "wiring": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "尚無對應功能 Issue 編號，待接線時指定"
         }
       },
       "history": {
@@ -76,7 +128,7 @@
     {
       "assetId": "limb_masks:arm_L__short_legs__mask_calico_patch_b",
       "version": 1,
-      "status": "processed",
+      "status": "reserved",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/limb_masks/manifest.json",
@@ -116,25 +168,77 @@
         "state": "unknown",
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
-      "dependsOn": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
-      "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:arm_L__short_legs__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "b7eee16d35169a1b4eb029090a64462ffd88cf78274d16c68cbe227c5c954537"
         }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D2"
+              },
+              {
+                "type": "pr",
+                "number": 266
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "任務層級核准，雜湊未綁定"
+          }
+        ]
+      },
+      "reserved": {
+        "reason": "沒有程式引用，待對應功能 Issue 接線",
+        "basis": [
+          {
+            "type": "po-decision",
+            "task": "SHINUAN-ART-01",
+            "decision": "D8"
+          }
+        ],
+        "wiring": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "尚無對應功能 Issue 編號，待接線時指定"
         }
       },
       "history": {
@@ -145,7 +249,7 @@
     {
       "assetId": "limb_masks:arm_L__standard__mask_calico_patch_a",
       "version": 1,
-      "status": "processed",
+      "status": "reserved",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/limb_masks/manifest.json",
@@ -185,25 +289,77 @@
         "state": "unknown",
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
-      "dependsOn": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
-      "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:arm_L__standard__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "a09b271257a96c831c42a168f732ed847a4fbb8317c2511b4fbcb71b77c4c1a1"
         }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D2"
+              },
+              {
+                "type": "pr",
+                "number": 266
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "任務層級核准，雜湊未綁定"
+          }
+        ]
+      },
+      "reserved": {
+        "reason": "沒有程式引用，待對應功能 Issue 接線",
+        "basis": [
+          {
+            "type": "po-decision",
+            "task": "SHINUAN-ART-01",
+            "decision": "D8"
+          }
+        ],
+        "wiring": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "尚無對應功能 Issue 編號，待接線時指定"
         }
       },
       "history": {
@@ -214,7 +370,7 @@
     {
       "assetId": "limb_masks:arm_L__standard__mask_calico_patch_b",
       "version": 1,
-      "status": "processed",
+      "status": "reserved",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/limb_masks/manifest.json",
@@ -254,25 +410,77 @@
         "state": "unknown",
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
-      "dependsOn": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
-      "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:arm_L__standard__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "a09b271257a96c831c42a168f732ed847a4fbb8317c2511b4fbcb71b77c4c1a1"
         }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D2"
+              },
+              {
+                "type": "pr",
+                "number": 266
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "任務層級核准，雜湊未綁定"
+          }
+        ]
+      },
+      "reserved": {
+        "reason": "沒有程式引用，待對應功能 Issue 接線",
+        "basis": [
+          {
+            "type": "po-decision",
+            "task": "SHINUAN-ART-01",
+            "decision": "D8"
+          }
+        ],
+        "wiring": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "尚無對應功能 Issue 編號，待接線時指定"
         }
       },
       "history": {
@@ -283,7 +491,7 @@
     {
       "assetId": "limb_masks:arm_R__short_legs__mask_calico_patch_a",
       "version": 1,
-      "status": "processed",
+      "status": "reserved",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/limb_masks/manifest.json",
@@ -323,25 +531,77 @@
         "state": "unknown",
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
-      "dependsOn": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
-      "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:arm_R__short_legs__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "c58c636f90f325e170c8584ec7eaef90447943a2422dae1503a2515805748081"
         }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D2"
+              },
+              {
+                "type": "pr",
+                "number": 266
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "任務層級核准，雜湊未綁定"
+          }
+        ]
+      },
+      "reserved": {
+        "reason": "沒有程式引用，待對應功能 Issue 接線",
+        "basis": [
+          {
+            "type": "po-decision",
+            "task": "SHINUAN-ART-01",
+            "decision": "D8"
+          }
+        ],
+        "wiring": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "尚無對應功能 Issue 編號，待接線時指定"
         }
       },
       "history": {
@@ -352,7 +612,7 @@
     {
       "assetId": "limb_masks:arm_R__short_legs__mask_calico_patch_b",
       "version": 1,
-      "status": "processed",
+      "status": "reserved",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/limb_masks/manifest.json",
@@ -392,25 +652,77 @@
         "state": "unknown",
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
-      "dependsOn": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
-      "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:arm_R__short_legs__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "c58c636f90f325e170c8584ec7eaef90447943a2422dae1503a2515805748081"
         }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D2"
+              },
+              {
+                "type": "pr",
+                "number": 266
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "任務層級核准，雜湊未綁定"
+          }
+        ]
+      },
+      "reserved": {
+        "reason": "沒有程式引用，待對應功能 Issue 接線",
+        "basis": [
+          {
+            "type": "po-decision",
+            "task": "SHINUAN-ART-01",
+            "decision": "D8"
+          }
+        ],
+        "wiring": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "尚無對應功能 Issue 編號，待接線時指定"
         }
       },
       "history": {
@@ -421,7 +733,7 @@
     {
       "assetId": "limb_masks:arm_R__standard__mask_calico_patch_a",
       "version": 1,
-      "status": "processed",
+      "status": "reserved",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/limb_masks/manifest.json",
@@ -461,25 +773,77 @@
         "state": "unknown",
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
-      "dependsOn": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
-      "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:arm_R__standard__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "fb6d6925388f3f833058036ecc20f4dee37e3809cef9ec3ad8d5b882048c8198"
         }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D2"
+              },
+              {
+                "type": "pr",
+                "number": 266
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "任務層級核准，雜湊未綁定"
+          }
+        ]
+      },
+      "reserved": {
+        "reason": "沒有程式引用，待對應功能 Issue 接線",
+        "basis": [
+          {
+            "type": "po-decision",
+            "task": "SHINUAN-ART-01",
+            "decision": "D8"
+          }
+        ],
+        "wiring": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "尚無對應功能 Issue 編號，待接線時指定"
         }
       },
       "history": {
@@ -490,7 +854,7 @@
     {
       "assetId": "limb_masks:arm_R__standard__mask_calico_patch_b",
       "version": 1,
-      "status": "processed",
+      "status": "reserved",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/limb_masks/manifest.json",
@@ -530,25 +894,77 @@
         "state": "unknown",
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
-      "dependsOn": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
-      "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:arm_R__standard__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "fb6d6925388f3f833058036ecc20f4dee37e3809cef9ec3ad8d5b882048c8198"
         }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D2"
+              },
+              {
+                "type": "pr",
+                "number": 266
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "任務層級核准，雜湊未綁定"
+          }
+        ]
+      },
+      "reserved": {
+        "reason": "沒有程式引用，待對應功能 Issue 接線",
+        "basis": [
+          {
+            "type": "po-decision",
+            "task": "SHINUAN-ART-01",
+            "decision": "D8"
+          }
+        ],
+        "wiring": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "尚無對應功能 Issue 編號，待接線時指定"
         }
       },
       "history": {
@@ -559,7 +975,7 @@
     {
       "assetId": "limb_masks:leg_L__short_legs__mask_calico_patch_a",
       "version": 1,
-      "status": "processed",
+      "status": "reserved",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/limb_masks/manifest.json",
@@ -599,25 +1015,77 @@
         "state": "unknown",
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
-      "dependsOn": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
-      "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:leg_L__short_legs__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "3828c2f69c1075581b4c1a3407fc156a0d5658e203ce88d21173c9c4472e929f"
         }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D2"
+              },
+              {
+                "type": "pr",
+                "number": 266
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "任務層級核准，雜湊未綁定"
+          }
+        ]
+      },
+      "reserved": {
+        "reason": "沒有程式引用，待對應功能 Issue 接線",
+        "basis": [
+          {
+            "type": "po-decision",
+            "task": "SHINUAN-ART-01",
+            "decision": "D8"
+          }
+        ],
+        "wiring": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "尚無對應功能 Issue 編號，待接線時指定"
         }
       },
       "history": {
@@ -628,7 +1096,7 @@
     {
       "assetId": "limb_masks:leg_L__short_legs__mask_calico_patch_b",
       "version": 1,
-      "status": "processed",
+      "status": "reserved",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/limb_masks/manifest.json",
@@ -668,25 +1136,77 @@
         "state": "unknown",
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
-      "dependsOn": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
-      "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:leg_L__short_legs__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "3828c2f69c1075581b4c1a3407fc156a0d5658e203ce88d21173c9c4472e929f"
         }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D2"
+              },
+              {
+                "type": "pr",
+                "number": 266
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "任務層級核准，雜湊未綁定"
+          }
+        ]
+      },
+      "reserved": {
+        "reason": "沒有程式引用，待對應功能 Issue 接線",
+        "basis": [
+          {
+            "type": "po-decision",
+            "task": "SHINUAN-ART-01",
+            "decision": "D8"
+          }
+        ],
+        "wiring": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "尚無對應功能 Issue 編號，待接線時指定"
         }
       },
       "history": {
@@ -697,7 +1217,7 @@
     {
       "assetId": "limb_masks:leg_L__standard__mask_calico_patch_a",
       "version": 1,
-      "status": "processed",
+      "status": "reserved",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/limb_masks/manifest.json",
@@ -737,25 +1257,77 @@
         "state": "unknown",
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
-      "dependsOn": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
-      "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:leg_L__standard__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "a91fd06d7cdf75439ef2a2477ff9c40e320e838158d36c6d32fab7696fa2dfee"
         }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D2"
+              },
+              {
+                "type": "pr",
+                "number": 266
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "任務層級核准，雜湊未綁定"
+          }
+        ]
+      },
+      "reserved": {
+        "reason": "沒有程式引用，待對應功能 Issue 接線",
+        "basis": [
+          {
+            "type": "po-decision",
+            "task": "SHINUAN-ART-01",
+            "decision": "D8"
+          }
+        ],
+        "wiring": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "尚無對應功能 Issue 編號，待接線時指定"
         }
       },
       "history": {
@@ -766,7 +1338,7 @@
     {
       "assetId": "limb_masks:leg_L__standard__mask_calico_patch_b",
       "version": 1,
-      "status": "processed",
+      "status": "reserved",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/limb_masks/manifest.json",
@@ -806,25 +1378,77 @@
         "state": "unknown",
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
-      "dependsOn": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
-      "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:leg_L__standard__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "a91fd06d7cdf75439ef2a2477ff9c40e320e838158d36c6d32fab7696fa2dfee"
         }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D2"
+              },
+              {
+                "type": "pr",
+                "number": 266
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "任務層級核准，雜湊未綁定"
+          }
+        ]
+      },
+      "reserved": {
+        "reason": "沒有程式引用，待對應功能 Issue 接線",
+        "basis": [
+          {
+            "type": "po-decision",
+            "task": "SHINUAN-ART-01",
+            "decision": "D8"
+          }
+        ],
+        "wiring": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "尚無對應功能 Issue 編號，待接線時指定"
         }
       },
       "history": {
@@ -835,7 +1459,7 @@
     {
       "assetId": "limb_masks:leg_R__short_legs__mask_calico_patch_a",
       "version": 1,
-      "status": "processed",
+      "status": "reserved",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/limb_masks/manifest.json",
@@ -875,25 +1499,77 @@
         "state": "unknown",
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
-      "dependsOn": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
-      "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:leg_R__short_legs__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "69d9b496c67d0a10bdc51ff1e67afbf01aa0d8f62456987f8b94cd53bd10776e"
         }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D2"
+              },
+              {
+                "type": "pr",
+                "number": 266
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "任務層級核准，雜湊未綁定"
+          }
+        ]
+      },
+      "reserved": {
+        "reason": "沒有程式引用，待對應功能 Issue 接線",
+        "basis": [
+          {
+            "type": "po-decision",
+            "task": "SHINUAN-ART-01",
+            "decision": "D8"
+          }
+        ],
+        "wiring": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "尚無對應功能 Issue 編號，待接線時指定"
         }
       },
       "history": {
@@ -904,7 +1580,7 @@
     {
       "assetId": "limb_masks:leg_R__short_legs__mask_calico_patch_b",
       "version": 1,
-      "status": "processed",
+      "status": "reserved",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/limb_masks/manifest.json",
@@ -944,25 +1620,77 @@
         "state": "unknown",
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
-      "dependsOn": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
-      "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:leg_R__short_legs__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "69d9b496c67d0a10bdc51ff1e67afbf01aa0d8f62456987f8b94cd53bd10776e"
         }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D2"
+              },
+              {
+                "type": "pr",
+                "number": 266
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "任務層級核准，雜湊未綁定"
+          }
+        ]
+      },
+      "reserved": {
+        "reason": "沒有程式引用，待對應功能 Issue 接線",
+        "basis": [
+          {
+            "type": "po-decision",
+            "task": "SHINUAN-ART-01",
+            "decision": "D8"
+          }
+        ],
+        "wiring": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "尚無對應功能 Issue 編號，待接線時指定"
         }
       },
       "history": {
@@ -973,7 +1701,7 @@
     {
       "assetId": "limb_masks:leg_R__standard__mask_calico_patch_a",
       "version": 1,
-      "status": "processed",
+      "status": "reserved",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/limb_masks/manifest.json",
@@ -1013,25 +1741,77 @@
         "state": "unknown",
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
-      "dependsOn": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
-      "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:leg_R__standard__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "41e3c68368acbcc4c621cf5827b6258fec6891c9dd3cc4ec9b0143c84e474b08"
         }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D2"
+              },
+              {
+                "type": "pr",
+                "number": 266
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "任務層級核准，雜湊未綁定"
+          }
+        ]
+      },
+      "reserved": {
+        "reason": "沒有程式引用，待對應功能 Issue 接線",
+        "basis": [
+          {
+            "type": "po-decision",
+            "task": "SHINUAN-ART-01",
+            "decision": "D8"
+          }
+        ],
+        "wiring": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "尚無對應功能 Issue 編號，待接線時指定"
         }
       },
       "history": {
@@ -1042,7 +1822,7 @@
     {
       "assetId": "limb_masks:leg_R__standard__mask_calico_patch_b",
       "version": 1,
-      "status": "processed",
+      "status": "reserved",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/limb_masks/manifest.json",
@@ -1082,25 +1862,77 @@
         "state": "unknown",
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
-      "dependsOn": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
-      "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:leg_R__standard__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "41e3c68368acbcc4c621cf5827b6258fec6891c9dd3cc4ec9b0143c84e474b08"
         }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D2"
+              },
+              {
+                "type": "pr",
+                "number": 266
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "任務層級核准，雜湊未綁定"
+          }
+        ]
+      },
+      "reserved": {
+        "reason": "沒有程式引用，待對應功能 Issue 接線",
+        "basis": [
+          {
+            "type": "po-decision",
+            "task": "SHINUAN-ART-01",
+            "decision": "D8"
+          }
+        ],
+        "wiring": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "尚無對應功能 Issue 編號，待接線時指定"
         }
       },
       "history": {

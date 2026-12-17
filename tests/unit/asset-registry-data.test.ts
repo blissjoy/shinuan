@@ -60,13 +60,20 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
     expect([count('rive'), count('art_references'), count('fonts')]).toEqual([6, 6, 2]);
   });
 
-  it('assetId 全域唯一、不含 productionEligible、沒有 verified 授權與 approved／production 狀態', () => {
+  it('assetId 全域唯一、不含 productionEligible、S2b 後的狀態與授權分布', () => {
     const all = docs.filter((d) => d.doc.kind === 'collection').flatMap((d) => d.doc.assets ?? []);
     expect(new Set(all.map((a) => a.assetId)).size).toBe(all.length);
-    for (const a of all) {
-      expect('productionEligible' in a).toBe(false);
-      expect(a.license.status).not.toBe('verified');
-      expect(['approved', 'production']).not.toContain(a.status);
+    for (const a of all) expect('productionEligible' in a).toBe(false);
+    // 沒有 production；approved 只有 D13 的 poses 21 張；verified 授權只有字型 2 筆（OFL 1.1）；reserved 30 張（D8）
+    const dist = (key: (a: any) => string) => all.reduce((m: Record<string, number>, a) => ((m[key(a)] = (m[key(a)] ?? 0) + 1), m), {});
+    expect(dist((a) => a.status)).toEqual({ approved: 21, processed: 161, raw: 6, reserved: 30 });
+    expect(all.filter((a) => a.status === 'approved').every((a) => a.assetId.startsWith('poses:'))).toBe(true);
+    const verified = all.filter((a) => a.license.status === 'verified');
+    expect(verified.map((a) => a.assetId.split(':')[0])).toEqual(['fonts', 'fonts']);
+    expect(all.filter((a) => a.license.status === 'provisional')).toHaveLength(204);
+    // approved 的雜湊綁定必須等於目前 output.sha256（D13）
+    for (const a of all.filter((x) => x.status === 'approved')) {
+      expect(a.approvals.po.some((r: any) => r.decision === 'approved' && r.boundSha256 === a.output.sha256)).toBe(true);
     }
   });
 });

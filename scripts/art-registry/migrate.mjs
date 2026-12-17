@@ -12,6 +12,7 @@
 // 再以 Dropbox 原圖雜湊索引回填 rawPath／rawSha256／rawStage，並把比對報告寫到 --report-dir（migrate-report.md）。
 // 沒有 Dropbox 根時維持 S1 行為（來源欄位全標 unknown）。--antigravity-* 目前只做參數與圍堵檢查（S3 才使用）。
 
+import { execFile } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -87,14 +88,23 @@ const REPORT_NAME = 'migrate-report.md';
 
 /**
  * 工具報告（內容只取決於輸入，不含時間；連跑兩次位元組相同）。
- * @param {{ counts: Record<string, number>, findings: string[], rawStats: Record<string, { total: number, matched: number }>, rawNotes: string[], rawUnreferenced: string[] }} plan
+ * @param {{ s2b?: any, counts: Record<string, number>, findings: string[], rawStats: Record<string, { total: number, matched: number }>, rawNotes: string[], rawUnreferenced: string[] }} plan
  */
 function renderReport(plan) {
-  const L = ['# DEV-3 遷移工具報告（S2a：Dropbox 原圖雜湊索引）', '', '本檔由 `scripts/art-registry/migrate.mjs build` 產生，內容只取決於輸入，不含時間。', ''];
+  const L = ['# DEV-3 遷移工具報告（S2a 原圖雜湊索引＋S2b 狀態／授權／核准）', '', '本檔由 `scripts/art-registry/migrate.mjs build` 產生，內容只取決於輸入，不含時間。', ''];
   L.push('## 每集合筆數與 rawPath 相符數', '', '| 集合 | 登錄筆數 | 納入比對 | rawPath 相符 | rawPath 未相符（unknown） |', '| --- | --- | --- | --- | --- |');
   for (const [c, n] of Object.entries(plan.counts)) {
     const s = plan.rawStats[c];
     L.push(s ? `| ${c} | ${n} | ${s.total} | ${s.matched} | ${s.total - s.matched} |` : `| ${c} | ${n} | 0（S2a 不處理） | 0 | ${n} |`);
+  }
+  if (plan.s2b) {
+    const s = plan.s2b;
+    L.push('', '## S2b 狀態分布', '', '| status | 筆數 |', '| --- | --- |');
+    for (const [k, v] of Object.entries(s.statusCounts).sort()) L.push(`| ${k} | ${v} |`);
+    L.push('', `批次核准（Q13 B）回填筆數：${s.poFilled}；待用（D8）：${s.reservedCount}；dependsOn 回填：${s.depCount}`);
+    const ok = s.d13Rows.filter((/** @type {any} */ r) => r.match).length;
+    L.push('', `## D13 雜湊綁定（${s.d13Rows.length} 筆；相符 ${ok}、不符 ${s.d13Rows.length - ok}）`, '', '| 檔案 | 目前 output.sha256 | commit 內位元組 SHA-256 | 結果 |', '| --- | --- | --- | --- |');
+    for (const r of s.d13Rows) L.push(`| ${r.file} | ${r.outputSha} | ${r.commitSha} | ${r.match ? '相符→approved' : '不符→processed'} |`);
   }
   L.push('', `## FINDING（${plan.findings.length} 筆）`, '');
   L.push(...(plan.findings.length ? plan.findings.map((f) => `- ${f}`) : ['無']));
@@ -103,6 +113,14 @@ function renderReport(plan) {
   L.push('', `## 候選目錄內沒有任何條目引用的檔案（${plan.rawUnreferenced.length} 檔，僅供參考）`, '');
   L.push(...(plan.rawUnreferenced.length ? plan.rawUnreferenced.map((f) => `- ${f}`) : ['無']));
   return `${L.join('\n')}\n`;
+}
+
+/** 以 git 讀取指定 commit 內檔案的位元組；不存在回 null。 */
+function realGitShow(/** @type {string} */ repoRoot) {
+  return (/** @type {string} */ commit, /** @type {string} */ path) =>
+    new Promise((res) => {
+      execFile('git', ['show', `${commit}:${path}`], { cwd: repoRoot, encoding: 'buffer', maxBuffer: 64 * 1024 * 1024 }, (e, stdout) => res(e ? null : stdout));
+    });
 }
 
 /** 由 schema 與 curated 取得驗證器。 */
@@ -116,7 +134,7 @@ function loadStatic() {
 
 /**
  * @param {string[]} argv
- * @param {{ io?: ReturnType<typeof createRealIo>, out?: (s: string) => void, err?: (s: string) => void }} [deps]
+ * @param {{ io?: ReturnType<typeof createRealIo>, out?: (s: string) => void, err?: (s: string) => void, curated?: any, gitShow?: (commit: string, path: string) => Promise<Buffer | null> }} [deps]
  * @returns {Promise<number>} 結束碼
  */
 export async function main(argv, deps = {}) {
@@ -158,8 +176,10 @@ export async function main(argv, deps = {}) {
     });
 
     // 2) 建立計畫（記憶體內）
-    const { schema, curated, ajv, validate } = loadStatic();
-    const plan = await buildPlan({ fs, repoRoot, schema, curated, dropboxRoot: dropbox === undefined ? null : resolve(String(dropbox)) });
+    const loaded = loadStatic();
+    const { schema, ajv, validate } = loaded;
+    const curated = deps.curated ?? loaded.curated;
+    const plan = await buildPlan({ fs, repoRoot, schema, curated, dropboxRoot: dropbox === undefined ? null : resolve(String(dropbox)), gitShow: deps.gitShow ?? realGitShow(repoRoot) });
     const validateDoc = (/** @type {string} */ name, /** @type {any} */ doc) => {
       if (!validate(doc)) throw new ExitError(EXIT_FINDING, `${name} 未通過 schema 驗證：${ajv.errorsText(validate.errors, { dataVar: 'doc' }).slice(0, 600)}`);
     };

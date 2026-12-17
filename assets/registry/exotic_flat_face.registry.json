@@ -52,20 +52,30 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
         "po": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "Q13 B 未涵蓋：盤點沒有任務層級或逐資產的 PO 核准紀錄可回填"
         }
       },
       "history": {
@@ -121,21 +131,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -190,21 +225,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -259,21 +319,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -328,21 +413,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -397,21 +507,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -466,21 +601,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -535,21 +695,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -604,21 +789,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -673,21 +883,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -742,21 +977,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -811,21 +1071,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -880,21 +1165,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -949,21 +1259,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -1018,21 +1353,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -1087,21 +1447,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -1156,21 +1541,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -1225,21 +1635,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -1294,21 +1729,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -1363,21 +1823,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -1432,21 +1917,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -1501,21 +2011,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -1570,21 +2105,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -1639,21 +2199,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -1708,21 +2293,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -1777,21 +2387,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -1846,21 +2481,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -1915,21 +2575,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -1984,21 +2669,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -2053,21 +2763,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -2122,21 +2857,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -2191,21 +2951,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -2260,21 +3045,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -2329,21 +3139,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -2398,21 +3233,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -2467,21 +3327,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -2536,21 +3421,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -2605,21 +3515,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -2674,21 +3609,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -2743,21 +3703,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -2812,21 +3797,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -2881,21 +3891,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -2950,21 +3985,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -3019,21 +4079,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -3088,21 +4173,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -3157,21 +4267,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -3226,21 +4361,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -3295,21 +4455,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -3364,21 +4549,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -3433,21 +4643,46 @@
         "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "授權證據尚未取證，S1 不聲明任何授權狀態"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-02",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
       },
       "history": {
         "state": "na",

@@ -5,6 +5,7 @@ import { join, posix } from 'node:path';
 import { createCanonicalizer } from './canonical-json.mjs';
 import { sha256Hex } from './fs-safe.mjs';
 import { createRawResolver } from './dropbox-index.mjs';
+import { applyS2b } from './s2b.mjs';
 
 const REGISTRY_DIR = 'assets/registry';
 const INDEX_FILE = `${REGISTRY_DIR}/index.json`;
@@ -108,9 +109,10 @@ function makeEntry({ assetId, status, classification, runtimeRef, file, sha256, 
  * @param {any} cfg.schema
  * @param {any} cfg.curated curated-sources.json 內容
  * @param {string | null} [cfg.dropboxRoot] 有值才回填 rawPath／rawSha256／rawStage（S2a）；null 維持 S1 標記
- * @returns {Promise<{ files: { path: string, rel: string, bytes: Buffer }[], findings: string[], counts: Record<string, number>, rawStats: Record<string, { total: number, matched: number }>, rawNotes: string[], rawUnreferenced: string[] }>}
+ * @param {((commit: string, path: string) => Promise<Buffer | null>) | null} [cfg.gitShow] S2b：以 git 讀取指定 commit 的檔案位元組（D13），不存在回 null
+ * @returns {Promise<{ s2b: any, files: { path: string, rel: string, bytes: Buffer }[], findings: string[], counts: Record<string, number>, rawStats: Record<string, { total: number, matched: number }>, rawNotes: string[], rawUnreferenced: string[] }>}
  */
-export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = null }) {
+export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = null, gitShow = null }) {
   const canon = createCanonicalizer(schema);
   const resolver = dropboxRoot
     ? await createRawResolver({ fs, dropboxRoot, approvedPrefix: curated.index.rawPathPolicy.approvedPrefix, sources: curated.dropboxSources })
@@ -237,6 +239,9 @@ export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = n
     }
   }
 
+  // S2b 回填（curated 有 s2b 區塊才套用）
+  const s2bResult = curated.s2b ? await applyS2b({ byCollection, s2b: curated.s2b, repoRoot, fs, gitShow, findings }) : null;
+
   // 組成各份文件
   /** @type {{ rel: string, doc: any }[]} */
   const docs = [];
@@ -260,6 +265,7 @@ export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = n
   for (const [k, v] of Object.entries(byCollection)) counts[k] = v.length;
   if (resolver) findings.push(...resolver.findings);
   return {
+    s2b: s2bResult,
     files,
     findings,
     counts,
