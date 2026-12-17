@@ -136,6 +136,8 @@ UTF-8 無 BOM、LF、2 空白縮排、檔尾 1 個換行。`assets` 依 `assetId
 
 ## 5. 欄位定義
 
+> 列舉值以 `docs/architecture/asset-registry.schema.json` 為準；本文與 schema 不一致時，以 schema 為準。
+
 ### 5.1 共通規則
 
 - 不得空字串、`null`、空陣列，不得省略必填欄位。
@@ -151,21 +153,21 @@ UTF-8 無 BOM、LF、2 空白縮排、檔尾 1 個換行。`assets` 依 `assetId
 | `version` | 正整數 | 是 | 第 4.2 節 |
 | `status` | `raw`／`processed`／`qa`／`approved`／`production`／`reserved`／`legacy` | 是 | 初始值照實際標（D2 Q11） |
 | `classification` | `formal`／`reference`／`preview`／`test`／`historical` | 是 | 參考圖記 `reference`；Rive probe 與 spike 副本記 `test` |
-| `runtimeRef` | `{manifest, keyField, key}` 或標記 | 是 | `keyField` 含 `versionedFile`；R6 範圍見第 3.2 節 |
+| `runtimeRef` | `{manifest, keyField, key}` 或標記 | 是 | `keyField` ∈ `id`、`file`、`path`、`versionedFile`；R6 範圍見第 3.2 節 |
 | `output.file`、`output.sha256` | repo 相對路徑；小寫 hex64 | 是 | |
 | `source.origin` | `ai-generated`／`outsourced`／`human-made`／`third-party` 或標記 | 是 | `third-party` 用於字型 |
 | `source.rawPath` | absRawPath 或標記 | 是 | 最早能驗證的來源檔（D2 Q5）；只准反斜線（D2 Q15） |
 | `source.rawSha256` | hex64 或標記 | 是 | 有 rawPath 字串就必須有雜湊字串 |
 | `source.rawStage` | `generated-raw`／`cutout`／`delivered` 或標記 | 是 | D2 Q5、Q14 |
-| `source.prompt` | `{fidelity, ref}` 或標記 | 是 | `fidelity` 含 `verbatim`、`name-matched-record`（原文紀錄存在，但只靠圖名對應）、`catalog-heuristic` |
+| `source.prompt` | `{fidelity, ref}` 或標記 | 是 | `fidelity` ∈ `verbatim`、`name-matched-record`（原文紀錄存在，但只靠圖名對應）、`catalog-heuristic` |
 | `source.generator` | `{service, serviceDetail?, model, parameters, basis[]}` 或標記 | 是 | `service`：`gemini-web`／`antigravity-generate-image`／`other`；G1～G3 見第 5.6 節 |
 | `source.references` | evidenceRef[≥1] 或標記 | 是 | 參考輸入若是已登錄資產，改用 `dependsOn` 的 `generation-reference` 並綁雜湊；若是未登錄的檔（例如 JPG 參考圖），用 `content-hash{sha256, label}` 記在這裡 |
 | `source.retouch` | 做過＋紀錄／沒做過＋依據 或標記 | 是 | |
-| `processing` | step[≥1] 或標記；step=`{stage, tool, parameters, linkage}` | 是 | `stage` 含 `format-convert`、`build` |
+| `processing` | step[≥1] 或標記；step=`{stage, tool, parameters, linkage}` | 是 | `stage` ∈ `raw-to-cutout`、`format-convert`、`cutout-to-output`、`raw-to-output`、`import-copy`、`build`；`linkage.method` ∈ `byte-identical`、`pixel-identical`、`pixel-identical-sampled`、`reproducible-rerun`、`name-only` |
 | `processing[].linkage` | `{method, basis[≥1], note?}` 或標記 | 是 | method＝`byte-identical`／`pixel-identical`／`pixel-identical-sampled`／`reproducible-rerun`／`name-only` |
-| `dependsOn` | `{assetId, relation, boundSha256}`[≥1] 或標記 | 是 | `relation` 含 `generation-reference`、`byte-identical-copy` |
+| `dependsOn` | `{assetId, relation, boundSha256}`[≥1] 或標記 | 是 | `relation` ∈ `reference-fur-base`、`base-layer`、`paired-layer`、`alignment-reference`、`generation-reference`、`byte-identical-copy` |
 | `license.status` | `provisional`／`verified`／`unknown` | 是 | ART-01 D15 |
-| `license.evidence` | licenseEvidence[≥1] 或標記 | 是 | `kind` 含 `license-text`；含 `statedBy`（第 5.6 節） |
+| `license.evidence` | licenseEvidence[≥1] 或標記 | 是 | `kind` ∈ `terms-version`、`account-plan`、`generation-date`、`prompt-record`、`contract`、`license-text`、`po-statement`、`other`；事後聲明須含 `statedBy`（第 5.6 節） |
 | `productionEligible` | **禁止出現** | — | schema 定義為 `false`，出現即拒絕 |
 | `approvals.qa`、`approvals.po` | 紀錄陣列或標記 | 是 | |
 | `reserved`、`legacy`、`history`、`notes` | — | 依狀態 | 見第 5.6 節跨欄位規則 |
@@ -192,7 +194,7 @@ UTF-8 無 BOM、LF、2 空白縮排、檔尾 1 個換行。`assets` 依 `assetId
 | `sha256` | hex64 | repo 副本的雜湊 |
 | `role` | `prompt-record`／`generation-transcript`／`po-decisions`／`qa-report`／`review-report`／`verification-report`／`verification-script`／`license-text`／`po-statement`／`other` | `po-decisions` 必填 `task` |
 | `task` | `SHINUAN-…` | 選填 |
-| `sourceKind` | 外部原圖區檔案／Antigravity 備份 | 列舉值見 schema |
+| `sourceKind` | 外部原圖區檔案／Antigravity 備份 | ∈ `dropbox`、`antigravity-brain-backup` |
 | `sourcePath` | 相對核准前綴（反斜線） | 不得含 `..` |
 | `copyMode` | `const "verbatim"` | D3(2) |
 | `copiedAt` | 日期 | |

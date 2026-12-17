@@ -14,19 +14,21 @@ const SCHEMA_PATH = join(REPO_ROOT, 'docs', 'architecture', 'asset-registry.sche
 const FIXTURE_ROOT = join(REPO_ROOT, 'tests', 'fixtures', 'asset-registry');
 
 interface ExpectedError {
-  /** 實際錯誤的 instancePath 須包含此片段。 */
+  /** 實際錯誤的 instancePath 須與此完全相同。 */
   instancePath: string;
-  /** 實際錯誤中，instancePath 符合者須有此 keyword。 */
+  /** 同一 instancePath 的錯誤須有此 keyword。 */
   keyword: string;
+  /** keyword 為 required 時，可指定缺少的屬性名稱（params.missingProperty）。 */
+  missingProperty?: string;
 }
 
 /** 48 份 invalid 的預期（依各檔 notes 與設計 §9、§18）。 */
-const INVALID_EXPECTED: Record<string, ExpectedError> = {
+const INVALID_EXPECTED: Record<string, ExpectedError | ExpectedError[]> = {
   'i01-production-eligible-true.json': { instancePath: '/assets/0/productionEligible', keyword: 'false schema' },
   'i02-production-eligible-false.json': { instancePath: '/assets/0/productionEligible', keyword: 'false schema' },
   'i03-empty-string.json': { instancePath: '/assets/0/source/rawSha256', keyword: 'pattern' },
   'i04-null-value.json': { instancePath: '/assets/0/source/rawPath', keyword: 'type' },
-  'i05-missing-license.json': { instancePath: '/assets/0', keyword: 'required' },
+  'i05-missing-license.json': { instancePath: '/assets/0', keyword: 'required', missingProperty: 'license' },
   'i06-empty-array.json': { instancePath: '/assets/0/dependsOn', keyword: 'minItems' },
   'i07-marker-without-reason.json': { instancePath: '/assets/0/source/retouch', keyword: 'required' },
   'i08-marker-bad-state.json': { instancePath: '/assets/0/source/prompt/state', keyword: 'enum' },
@@ -45,9 +47,13 @@ const INVALID_EXPECTED: Record<string, ExpectedError> = {
   'i21-output-file-absolute.json': { instancePath: '/assets/0/output/file', keyword: 'pattern' },
   'i22-output-file-dotdot.json': { instancePath: '/assets/0/output/file', keyword: 'pattern' },
   'i23-manifest-posix-absolute.json': { instancePath: '/assets/0/runtimeRef/manifest', keyword: 'pattern' },
-  'i24-license-verified-incomplete.json': { instancePath: '/assets/0/license/evidence', keyword: 'contains' },
+  'i24-license-verified-incomplete.json': [
+    { instancePath: '/assets/0/license/evidence', keyword: 'contains' },
+    { instancePath: '/assets/0/license/evidence/0', keyword: 'required', missingProperty: 'statedBy' },
+    { instancePath: '/assets/0/license/evidence/1/ref/type', keyword: 'enum' },
+  ],
   'i25-approved-without-po.json': { instancePath: '/assets/0/approvals/po', keyword: 'type' },
-  'i26-legacy-without-block.json': { instancePath: '/assets/0', keyword: 'required' },
+  'i26-legacy-without-block.json': { instancePath: '/assets/0', keyword: 'required', missingProperty: 'legacy' },
   'i27-reserved-block-wrong-status.json': { instancePath: '/assets/0', keyword: 'not' },
   'i28-launcher-icon.json': { instancePath: '/collection', keyword: 'enum' },
   'i29-assetid-collection-mismatch.json': { instancePath: '/assets/0/assetId', keyword: 'pattern' },
@@ -124,11 +130,19 @@ describe('asset-registry schema（ajv Draft 2020-12，strict）', () => {
         expect(ok).toBe(false);
         const errors = validate.errors ?? [];
         const summary = [...new Set(errors.map((e) => `${e.instancePath}｜${e.keyword}`))];
-        console.log(`[invalid] ${file} => ${summary.join(' ; ')}`);
-        const hit = errors.some(
-          (e) => e.instancePath.includes(expected!.instancePath) && e.keyword === expected!.keyword,
-        );
-        expect(hit, `預期 ${expected!.instancePath}｜${expected!.keyword}，實際 ${summary.join(' ; ')}`).toBe(true);
+        for (const exp of Array.isArray(expected) ? expected : [expected!]) {
+          const hit = errors.some(
+            (e) =>
+              e.instancePath === exp.instancePath &&
+              e.keyword === exp.keyword &&
+              (exp.missingProperty === undefined ||
+                (e.params as { missingProperty?: string }).missingProperty === exp.missingProperty),
+          );
+          expect(
+            hit,
+            `預期 ${exp.instancePath}｜${exp.keyword}${exp.missingProperty ? `（${exp.missingProperty}）` : ''}，實際 ${summary.join(' ; ')}`,
+          ).toBe(true);
+        }
       });
     }
   });
