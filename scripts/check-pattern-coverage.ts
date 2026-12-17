@@ -22,7 +22,7 @@ const variants: Record<FurPartId, string[]> = {
   tail: ['short_bobtail', 'fluffy_plume', 'kinked_kirin', 'long_straight'],
 };
 
-for (const dir of ['exotic_flat_face', 'shared_variants', 'poses', 'limb_masks']) {
+for (const dir of ['exotic_flat_face', 'shared_variants', 'poses', 'limb_masks', 'pattern_masks']) {
   const manifest = JSON.parse(readFileSync(join(root, dir, 'manifest.json'), 'utf8'));
   for (const { file, sha256 } of manifest.assets ?? manifest.files) {
     if (!/^[a-zA-Z0-9_]+\.png$/.test(file)) throw new Error('Invalid file name: ' + file);

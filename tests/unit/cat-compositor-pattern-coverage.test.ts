@@ -1,15 +1,16 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { beforeAll, expect, it } from 'vitest';
 import { createCatCompositor } from '../../packages/cat-compositor/src/compositor';
-import { loadCatAssetPoolFromDirectories } from '../../packages/cat-compositor/src/node';
+import { decodePng, loadCatAssetPoolFromDirectories } from '../../packages/cat-compositor/src/node';
 import { SPIKE_VARIANTS } from '../../packages/cat-compositor/src/fixtures';
 import type { CatAssetPool } from '../../packages/cat-compositor/src/asset-pool';
 
 let pool: CatAssetPool;
 beforeAll(() => {
   pool = loadCatAssetPoolFromDirectories(
-    ['exotic_flat_face', 'shared_variants', 'poses', 'limb_masks'].map(dir => join(import.meta.dirname, '../../assets/cats', dir)),
+    ['exotic_flat_face', 'shared_variants', 'poses', 'limb_masks', 'pattern_masks'].map(dir => join(import.meta.dirname, '../../assets/cats', dir)),
   );
 });
 
@@ -65,3 +66,61 @@ it('batch-09: every individual pose mask affects its own slot', () => {
     }
   }
 });
+
+// Compare each slot with only the selected layer removed, including both calico roles.
+it('batch-11 to batch-14: all 68 masks affect the intended slots', () => {
+  const patterns = {
+    mask_colorpoint: 'colorpoint', mask_tabby_mackerel: 'tabby_mackerel',
+    mask_bicolor_tuxedo: 'bicolor_tuxedo', mask_starry_rare: 'starry_rare',
+    mask_calico_patch_a: 'calico', mask_calico_patch_b: 'calico',
+  } as const;
+  const complete = createCatCompositor(pool);
+  const files = readdirSync(join(import.meta.dirname, '../../assets/cats/pattern_masks')).filter(f => f.endsWith('.png'));
+  expect(files).toHaveLength(68);
+  for (const file of files) {
+    const key = file.slice(0, -4);
+    const [part, variant, layer] = key.split('__') as [string, string, keyof typeof patterns];
+    const appearance = { ...SPIKE_VARIANTS[0]!.appearance, coatPattern: patterns[layer] };
+    if (part.startsWith('ear_')) appearance.ears = variant as typeof appearance.ears;
+    else if (part === 'tail') appearance.tail = variant as typeof appearance.tail;
+    else appearance.body = variant === 'short_legs' ? 'short_legs' : 'chubby';
+    const reduced = new Map(pool.layers);
+    expect(reduced.delete(key), key).toBe(true);
+    const full = complete.composeCatParts(appearance).slots;
+    const without = createCatCompositor({ ...pool, layers: reduced }).composeCatParts(appearance).slots;
+    const slot = ('slot_' + part) as keyof typeof full;
+    expect(hash(full[slot]!.data), key).not.toBe(hash(without[slot]!.data));
+  }
+}, 120_000);
+
+// Check full-resolution output, including faint feathering lost at runtime resolution.
+it('keeps opaque white ink with variable alpha inside the fur and separates A/B', () => {
+  const root = join(import.meta.dirname, '../../assets/cats');
+  const dir = join(root, 'pattern_masks');
+  const read = (file: string) => decodePng(readFileSync(join(dir, file)));
+  for (const file of readdirSync(dir).filter(name => name.endsWith('.png'))) {
+    const [part, variant, layer] = file.slice(0, -4).split('__');
+    const baseName = [part, variant, 'fur_base'].join('__') + '.png';
+    const bases = ['exotic_flat_face', 'shared_variants'].map(d => join(root, d, baseName)).filter(p => existsSync(p));
+    expect(bases, file).toHaveLength(1);
+    const base = decodePng(readFileSync(bases[0]!));
+    const { width, height, data } = read(file);
+    expect([width, height], file).toEqual([1024, 1024]);
+    const a = layer === 'mask_calico_patch_b' ? read(file.replace('patch_b', 'patch_a')).data : null;
+    const gap = variant === 'small_round' ? 12 : 0;
+    for (let i = 3; i < data.length; i += 4) {
+      if (!data[i]) continue;
+      if (data[i]! > base.data[i]! || data[i - 3] !== 255 || data[i - 2] !== 255 || data[i - 1] !== 255) {
+        throw new Error('Invalid white mask or spill in ' + file);
+      }
+      if (!a) continue;
+      const x = (i >> 2) % width;
+      const y = Math.floor((i >> 2) / width);
+      for (let row = Math.max(0, y - gap); row <= Math.min(height - 1, y + gap); row++) {
+        for (let col = Math.max(0, x - gap); col <= Math.min(width - 1, x + gap); col++) {
+          if (a[4 * (row * width + col) + 3]) throw new Error('Patch separation failed in ' + file);
+        }
+      }
+    }
+  }
+}, 60_000);

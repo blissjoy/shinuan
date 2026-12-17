@@ -1,5 +1,6 @@
 // #259. Redirect stdout to a PNG. Rows: standard before/after, short legs before/after.
 // Columns: solid, colorpoint, tabby, bicolor, calico, tortoiseshell, starry.
+import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { buildCardSnapshotLayout } from '../apps/web-vertical-slice/src/view-model/snapshot-layout';
 import { createCatCompositor } from '../packages/cat-compositor/src/compositor';
@@ -9,13 +10,13 @@ import { composeStaticWidgetSnapshot } from '../packages/cat-compositor/src/widg
 
 const patterns = ['solid', 'colorpoint', 'tabby_mackerel', 'bicolor_tuxedo', 'calico', 'tortoiseshell', 'starry_rare'] as const;
 const pool = loadCatAssetPoolFromDirectories(
-  ['exotic_flat_face', 'shared_variants', 'poses', 'limb_masks'].map(dir =>
+  ['exotic_flat_face', 'shared_variants', 'poses', 'limb_masks', 'pattern_masks'].map(dir =>
     fileURLToPath(new URL(`../assets/cats/${dir}/`, import.meta.url))),
   { resolution: 1024 },
 );
 const before = new Map(pool.layers);
-for (const key of before.keys()) {
-  if (/^(arm|leg)_[LR]__.*__mask_calico_patch_[ab]$/.test(key)) before.delete(key);
+for (const file of readdirSync(new URL('../assets/cats/pattern_masks/', import.meta.url))) {
+  if (file.endsWith('.png')) before.delete(file.slice(0, -4));
 }
 const size = 256;
 const width = size * patterns.length;
