@@ -68,5 +68,11 @@
         ]
       }
     ]
+  },
+  "dropboxSources": {
+    "provenance": "DEV-3 S2a｜設計 DEV3-design.md §4.2、§4.4、§4.5：原圖／cutout 的候選目錄（Dropbox 根相對、/ 分隔），工具以 SHA256 為準，不信任檔名。",
+    "exoticRawDirs": ["art-assets/phase-b-exotic-flat-face/raw", "tasks/SHINUAN-B1-01c/raw"],
+    "poseCutoutDirs": ["art-assets/batches/batch-08/cutouts", "art-assets/batches/batch-09/cutouts"],
+    "limbCutoutDirs": ["art-assets/batches/batch-10/cutouts"]
   }
 }

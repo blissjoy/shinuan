@@ -3,7 +3,11 @@
     {
       "id": "head__mini__fur_base",
       "file": "head__mini__fur_base.png",
-      "sha256": "d8fa92fb3e7ad5ccc0c9283af926c0ba6f32fc5913f0cf37be3b85a280136a32"
+      "sha256": "d8fa92fb3e7ad5ccc0c9283af926c0ba6f32fc5913f0cf37be3b85a280136a32",
+      "source": {
+        "rawFile": "head__mini__fur_base.jpg",
+        "rawSha256": "ddd739202a8e55bbb674779894b1d3016a751c54f0eadc236ccb906b638603e6"
+      }
     }
   ]
 }

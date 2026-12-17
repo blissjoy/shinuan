@@ -4,6 +4,7 @@
 import { join, posix } from 'node:path';
 import { createCanonicalizer } from './canonical-json.mjs';
 import { sha256Hex } from './fs-safe.mjs';
+import { createRawResolver } from './dropbox-index.mjs';
 
 const REGISTRY_DIR = 'assets/registry';
 const INDEX_FILE = `${REGISTRY_DIR}/index.json`;
@@ -74,7 +75,7 @@ async function readJson(fs, repoRoot, rel) {
 }
 
 /** 建立單一資產條目（來源欄位全標記）。 */
-function makeEntry({ assetId, status, classification, runtimeRef, file, sha256 }) {
+function makeEntry({ assetId, status, classification, runtimeRef, file, sha256, raw }) {
   return {
     assetId,
     version: 1,
@@ -84,9 +85,9 @@ function makeEntry({ assetId, status, classification, runtimeRef, file, sha256 }
     output: { file, sha256 },
     source: {
       origin: unknown(R_PENDING),
-      rawPath: unknown(R_PENDING),
-      rawSha256: unknown(R_PENDING),
-      rawStage: unknown(R_PENDING),
+      rawPath: raw?.rawPath ?? unknown(R_PENDING),
+      rawSha256: raw?.rawSha256 ?? unknown(R_PENDING),
+      rawStage: raw?.rawStage ?? unknown(R_PENDING),
       prompt: unknown(R_PENDING),
       generator: unknown(R_PENDING),
       references: unknown(R_PENDING),
@@ -106,10 +107,14 @@ function makeEntry({ assetId, status, classification, runtimeRef, file, sha256 }
  * @param {string} cfg.repoRoot
  * @param {any} cfg.schema
  * @param {any} cfg.curated curated-sources.json 內容
- * @returns {Promise<{ files: { path: string, rel: string, bytes: Buffer }[], findings: string[], counts: Record<string, number> }>}
+ * @param {string | null} [cfg.dropboxRoot] 有值才回填 rawPath／rawSha256／rawStage（S2a）；null 維持 S1 標記
+ * @returns {Promise<{ files: { path: string, rel: string, bytes: Buffer }[], findings: string[], counts: Record<string, number>, rawStats: Record<string, { total: number, matched: number }>, rawNotes: string[], rawUnreferenced: string[] }>}
  */
-export async function buildPlan({ fs, repoRoot, schema, curated }) {
+export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = null }) {
   const canon = createCanonicalizer(schema);
+  const resolver = dropboxRoot
+    ? await createRawResolver({ fs, dropboxRoot, approvedPrefix: curated.index.rawPathPolicy.approvedPrefix, sources: curated.dropboxSources })
+    : null;
   /** @type {string[]} */
   const findings = [];
   /** @type {Record<string, any[]>} */
@@ -132,7 +137,7 @@ export async function buildPlan({ fs, repoRoot, schema, curated }) {
     if (seen.has(assetId)) findings.push(`assetId 衝突：${assetId}（${seen.get(assetId)} 與 ${spec.file}）`);
     seen.set(assetId, spec.file);
     (byCollection[collection] ??= []).push(
-      makeEntry({ assetId, status: spec.status, classification: spec.classification, runtimeRef: spec.runtimeRef, file: spec.file, sha256: real }),
+      makeEntry({ assetId, status: spec.status, classification: spec.classification, runtimeRef: spec.runtimeRef, file: spec.file, sha256: real, raw: spec.raw }),
     );
   }
 
@@ -168,6 +173,14 @@ export async function buildPlan({ fs, repoRoot, schema, curated }) {
       files.push(file);
       const keyValue = it[s.keyField];
       const key = s.keyField === 'id' ? keyValue : sanitize(posix.basename(file).replace(/\.png$/, ''));
+      const assetId = `${s.collection}:${key}`;
+      /** @type {any} */
+      let raw = null;
+      if (resolver) {
+        if (s.collection === 'exotic_flat_face') raw = resolver.exotic(assetId, it.source);
+        else if (s.collection === 'shared_variants' || s.collection === 'scene') raw = await resolver.byPath(s.collection, assetId, it.source);
+        else raw = resolver.cutoutByOutput(/** @type {'poses'|'limb_masks'} */ (s.collection), assetId, it.sha256);
+      }
       await add(
         s.collection,
         {
@@ -176,6 +189,7 @@ export async function buildPlan({ fs, repoRoot, schema, curated }) {
           status: 'processed',
           classification: 'formal',
           runtimeRef: { manifest: s.manifest, keyField: s.keyField, key: keyValue },
+          raw,
         },
         it.sha256,
       );
@@ -244,5 +258,13 @@ export async function buildPlan({ fs, repoRoot, schema, curated }) {
   /** @type {Record<string, number>} */
   const counts = {};
   for (const [k, v] of Object.entries(byCollection)) counts[k] = v.length;
-  return { files, findings, counts };
+  if (resolver) findings.push(...resolver.findings);
+  return {
+    files,
+    findings,
+    counts,
+    rawStats: resolver?.stats ?? {},
+    rawNotes: resolver?.notes ?? [],
+    rawUnreferenced: resolver?.unreferenced() ?? [],
+  };
 }

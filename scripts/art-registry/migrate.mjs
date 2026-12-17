@@ -8,8 +8,9 @@
 //        2 參數、路徑圍堵或輸入缺漏（此時尚未讀寫任何檔案）；
 //        3 僅限測試：--fault-after-renames 注入的中斷。
 //
-// S1 範圍：build 只由 runtime 清冊與實際檔案匯入；--dropbox-root、--antigravity-*、--report-dir
-// 目前只做參數與圍堵檢查，不讀取其內容（S2～S4 才會使用）。
+// S2a 範圍：build 由 runtime 清冊與實際檔案匯入；有 --dropbox-root（或環境變數 SHINUAN_ART_RAW_ROOT）時，
+// 再以 Dropbox 原圖雜湊索引回填 rawPath／rawSha256／rawStage，並把比對報告寫到 --report-dir（migrate-report.md）。
+// 沒有 Dropbox 根時維持 S1 行為（來源欄位全標 unknown）。--antigravity-* 目前只做參數與圍堵檢查（S3 才使用）。
 
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -82,6 +83,28 @@ export function parseArgs(argv) {
   return { command, opts, fault };
 }
 
+const REPORT_NAME = 'migrate-report.md';
+
+/**
+ * 工具報告（內容只取決於輸入，不含時間；連跑兩次位元組相同）。
+ * @param {{ counts: Record<string, number>, findings: string[], rawStats: Record<string, { total: number, matched: number }>, rawNotes: string[], rawUnreferenced: string[] }} plan
+ */
+function renderReport(plan) {
+  const L = ['# DEV-3 遷移工具報告（S2a：Dropbox 原圖雜湊索引）', '', '本檔由 `scripts/art-registry/migrate.mjs build` 產生，內容只取決於輸入，不含時間。', ''];
+  L.push('## 每集合筆數與 rawPath 相符數', '', '| 集合 | 登錄筆數 | 納入比對 | rawPath 相符 | rawPath 未相符（unknown） |', '| --- | --- | --- | --- | --- |');
+  for (const [c, n] of Object.entries(plan.counts)) {
+    const s = plan.rawStats[c];
+    L.push(s ? `| ${c} | ${n} | ${s.total} | ${s.matched} | ${s.total - s.matched} |` : `| ${c} | ${n} | 0（S2a 不處理） | 0 | ${n} |`);
+  }
+  L.push('', `## FINDING（${plan.findings.length} 筆）`, '');
+  L.push(...(plan.findings.length ? plan.findings.map((f) => `- ${f}`) : ['無']));
+  L.push('', `## 多重相符（取第一個，其餘不寫進登錄；${plan.rawNotes.length} 筆）`, '');
+  L.push(...(plan.rawNotes.length ? plan.rawNotes.map((f) => `- ${f}`) : ['無']));
+  L.push('', `## 候選目錄內沒有任何條目引用的檔案（${plan.rawUnreferenced.length} 檔，僅供參考）`, '');
+  L.push(...(plan.rawUnreferenced.length ? plan.rawUnreferenced.map((f) => `- ${f}`) : ['無']));
+  return `${L.join('\n')}\n`;
+}
+
 /** 由 schema 與 curated 取得驗證器。 */
 function loadStatic() {
   const schema = JSON.parse(readFileSync(join(DEFAULT_REPO_ROOT, 'docs', 'architecture', 'asset-registry.schema.json'), 'utf8'));
@@ -124,21 +147,33 @@ export async function main(argv, deps = {}) {
     }
 
     const registryRoot = join(repoRoot, 'assets', 'registry');
+    const reportDir = opts['--report-dir'] !== undefined ? resolve(String(opts['--report-dir'])) : null;
     const fs = createSafeFs({
       io,
       readRoots,
-      writeRules: [{ root: registryRoot, allow: (rel) => /^(index|[a-z_]+\.registry)\.json$/.test(rel) || /^evidence\//.test(rel) }],
+      writeRules: [
+        { root: registryRoot, allow: (rel) => /^(index|[a-z_]+\.registry)\.json$/.test(rel) || /^evidence\//.test(rel) },
+        ...(reportDir ? [{ root: reportDir, allow: (/** @type {string} */ rel) => rel === REPORT_NAME }] : []),
+      ],
     });
 
     // 2) 建立計畫（記憶體內）
     const { schema, curated, ajv, validate } = loadStatic();
-    const plan = await buildPlan({ fs, repoRoot, schema, curated });
+    const plan = await buildPlan({ fs, repoRoot, schema, curated, dropboxRoot: dropbox === undefined ? null : resolve(String(dropbox)) });
     const validateDoc = (/** @type {string} */ name, /** @type {any} */ doc) => {
       if (!validate(doc)) throw new ExitError(EXIT_FINDING, `${name} 未通過 schema 驗證：${ajv.errorsText(validate.errors, { dataVar: 'doc' }).slice(0, 600)}`);
     };
     for (const f of plan.files) validateDoc(f.rel, f.doc);
 
+    // 報告（build 才寫；有 FINDING 也要寫，方便回報 Manager）
+    /** @param {number | null} faultK */
+    const writeReport = async (faultK) => {
+      if (command !== 'build' || !reportDir || dropbox === undefined) return;
+      await applyPlan({ fs, plan: [{ path: join(reportDir, REPORT_NAME), bytes: Buffer.from(renderReport(plan), 'utf8') }], faultAfterRenames: faultK });
+    };
+
     if (plan.findings.length > 0) {
+      await writeReport(null);
       for (const f of plan.findings) err(`發現問題：${f}`);
       return EXIT_FINDING;
     }
@@ -176,6 +211,7 @@ export async function main(argv, deps = {}) {
       },
       faultAfterRenames: fault,
     });
+    await writeReport(null);
     out(`build 完成：${total} 筆資產（${Object.entries(plan.counts).map(([k, v]) => `${k}=${v}`).join('、')}）；寫入 ${result.written.length} 份、未變動 ${result.unchanged.length} 份`);
     return EXIT_OK;
   } catch (e) {

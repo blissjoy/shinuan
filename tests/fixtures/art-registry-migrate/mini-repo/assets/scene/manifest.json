@@ -2,7 +2,11 @@
   "assets": [
     {
       "path": "assets/scene/props/prop_mini.png",
-      "sha256": "e88c6143da4b1685d1b0824141c9f789b2dadfd426311ba1377aefdec43fbd6e"
+      "sha256": "e88c6143da4b1685d1b0824141c9f789b2dadfd426311ba1377aefdec43fbd6e",
+      "source": {
+        "path": "art-assets/batches/batch-02/cutouts/prop_mini.png",
+        "sha256": "e88c6143da4b1685d1b0824141c9f789b2dadfd426311ba1377aefdec43fbd6e"
+      }
     }
   ]
 }

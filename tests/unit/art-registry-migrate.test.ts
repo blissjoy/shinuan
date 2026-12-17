@@ -1,5 +1,5 @@
 // SHINUAN-ART-DEV3（#272）S1｜遷移工具測試：T1 重跑一致、T2 中斷續跑、T3 --as-of 無關、T5 圍堵、check、參數。
-// T4（證據副本竄改）屬 S4，不在本檔。
+// T4（證據副本竄改）屬 S4，不在本檔。S2a（Dropbox 雜湊索引、exotic rawPath、cutout 鏈）見檔尾。
 // 開發自測，不等於獨立 QA 驗收。
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -203,5 +203,125 @@ describe('T5 路徑圍堵', () => {
     expect(() => fs.writeFile(join(work, 'outside.json'), Buffer.from('x'), { flag: 'wx' })).toThrow();
     await fs.writeFile(join(root, 'ok.json'), Buffer.from('x'), { flag: 'wx' });
     expect(readFileSync(join(root, 'ok.json'), 'utf8')).toBe('x');
+  }, HEAVY_TIMEOUT);
+});
+
+// ---- S2a：Dropbox 原圖雜湊索引、exotic rawPath、cutout 鏈（設計 §4.2、§4.4、§4.5、§5） ----
+const MINI_DROPBOX = resolve(__dirname, '..', 'fixtures', 'art-registry-migrate', 'mini-dropbox');
+const PREFIX = 'D:\\Dropbox\\ai-bridge\\shinuan\\';
+// 使用者設定檔目錄下的 Dropbox 根會被圍堵規則拒絕（設計 §2.2），此時略過本節
+const userProfileTmp = () => /^[A-Za-z]:[\\/]Users[\\/]/i.test(tmpdir());
+
+function s2aArgs(repo: string, dropbox: string, report: string, asOf = AS_OF) {
+  return ['build', '--as-of', asOf, '--repo-root', repo, '--dropbox-root', dropbox, '--report-dir', report];
+}
+
+function readAssets(repo: string, collection: string) {
+  return JSON.parse(readFileSync(join(repo, `assets/registry/${collection}.registry.json`), 'utf8')).assets as any[];
+}
+
+describe.skipIf(userProfileTmp())('S2a Dropbox 回填 rawPath／rawSha256／rawStage', () => {
+  it('五個 PNG 集合回填：exotic 以雜湊選目錄（排除同名誘餌）、cutout 鏈依輸出雜湊', async () => {
+    const repo = freshRepo('s2a-fill');
+    const dropbox = join(work, 's2a-fill-dropbox');
+    cpSync(MINI_DROPBOX, dropbox, { recursive: true });
+    const report = join(work, 's2a-fill-report');
+    const r = await run(s2aArgs(repo, dropbox, report));
+    expect(r.code).toBe(0);
+
+    const exotic = readAssets(repo, 'exotic_flat_face')[0];
+    expect(exotic.source.rawPath).toBe(`${PREFIX}tasks\\SHINUAN-B1-01c\\raw\\head__mini__fur_base.jpg`);
+    expect(exotic.source.rawSha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(exotic.source.rawStage).toBe('generated-raw');
+
+    const pose = readAssets(repo, 'poses')[0];
+    expect(pose.source.rawPath).toBe(`${PREFIX}art-assets\\batches\\batch-08\\cutouts\\pose_mini_body__fur_base.png`);
+    expect(pose.source.rawSha256).toBe(pose.output.sha256);
+    expect(pose.source.rawStage).toBe('cutout');
+
+    const limb = readAssets(repo, 'limb_masks')[0];
+    expect(limb.source.rawPath).toBe(`${PREFIX}art-assets\\batches\\batch-10\\cutouts\\arm_L__mini__mask_a.png`);
+    expect(limb.source.rawStage).toBe('cutout');
+
+    const shared = readAssets(repo, 'shared_variants')[0];
+    expect(shared.source.rawPath).toBe(`${PREFIX}art-assets\\batches\\batch-05\\cutouts\\arm_L__mini__fur_base.png`);
+    expect(shared.source.rawStage).toBe('cutout');
+
+    const scene = readAssets(repo, 'scene')[0];
+    expect(scene.source.rawPath).toBe(`${PREFIX}art-assets\\batches\\batch-02\\cutouts\\prop_mini.png`);
+    expect(scene.source.rawStage).toBe('cutout');
+
+    // 未處理的欄位維持 unknown 標記，不捏造
+    expect(exotic.source.origin.state).toBe('unknown');
+    expect(exotic.license.status).toBe('unknown');
+    // rive／fonts／art_references 不在 S2a 範圍
+    expect(readAssets(repo, 'fonts')[0].source.rawPath.state).toBe('unknown');
+
+    const md = readFileSync(join(report, 'migrate-report.md'), 'utf8');
+    expect(md).toContain('| exotic_flat_face | 1 | 1 | 1 | 0 |');
+    expect(md).toContain('## FINDING（0 筆）');
+    expect(md).toContain('unused__mini.jpg');
+    expect(md).not.toContain('\r');
+  }, HEAVY_TIMEOUT);
+
+  it('連跑兩次、換 --as-of 重跑：登錄與報告位元組相同；check 通過', async () => {
+    const repo = freshRepo('s2a-idem');
+    const dropbox = join(work, 's2a-idem-dropbox');
+    cpSync(MINI_DROPBOX, dropbox, { recursive: true });
+    const report = join(work, 's2a-idem-report');
+    expect((await run(s2aArgs(repo, dropbox, report))).code).toBe(0);
+    const first = snapshot(repo);
+    const rep1 = readFileSync(join(report, 'migrate-report.md'));
+    const second = await run(s2aArgs(repo, dropbox, report, '2026-12-30'));
+    expect(second.code).toBe(0);
+    expect(second.out).toContain('寫入 0 份');
+    expect(snapshot(repo)).toEqual(first);
+    expect(readFileSync(join(report, 'migrate-report.md')).equals(rep1)).toBe(true);
+    expect((await run(['check', '--repo-root', repo, '--dropbox-root', dropbox])).code).toBe(0);
+    // 沒有 Dropbox 根的 check 會得到 S1 標記而不一致
+    expect((await run(['check', '--repo-root', repo])).code).toBe(1);
+  }, HEAVY_TIMEOUT);
+
+  it('S2a 回填結果通過 schema，且 S1 無 Dropbox 時輸出仍與先前相同', async () => {
+    const repo = freshRepo('s2a-noDropbox');
+    expect((await run(['build', '--as-of', AS_OF, '--repo-root', repo])).code).toBe(0);
+    expect(snapshot(repo)).toEqual(cleanBytes);
+  }, HEAVY_TIMEOUT);
+
+  it('雜湊不符：回報 FINDING、結束碼 1、不寫登錄，但仍寫出報告', async () => {
+    const repo = freshRepo('s2a-bad');
+    const dropbox = join(work, 's2a-bad-dropbox');
+    cpSync(MINI_DROPBOX, dropbox, { recursive: true });
+    writeFileSync(join(dropbox, 'tasks', 'SHINUAN-B1-01c', 'raw', 'head__mini__fur_base.jpg'), Buffer.from([1, 2, 3]));
+    const report = join(work, 's2a-bad-report');
+    const r = await run(s2aArgs(repo, dropbox, report));
+    expect(r.code).toBe(1);
+    expect(r.err).toContain('Dropbox 候選目錄無 SHA256 相符檔');
+    expect(existsSync(join(repo, 'assets/registry/index.json'))).toBe(false);
+    const md = readFileSync(join(report, 'migrate-report.md'), 'utf8');
+    expect(md).toContain('| exotic_flat_face | 1 | 1 | 0 | 1 |');
+    expect(md).toContain('## FINDING（1 筆）');
+  }, HEAVY_TIMEOUT);
+
+  it('cutout 缺檔與 source.path 檔案缺漏皆列 FINDING', async () => {
+    const repo = freshRepo('s2a-missing');
+    const dropbox = join(work, 's2a-missing-dropbox');
+    cpSync(MINI_DROPBOX, dropbox, { recursive: true });
+    rmSync(join(dropbox, 'art-assets', 'batches', 'batch-08', 'cutouts', 'pose_mini_body__fur_base.png'));
+    rmSync(join(dropbox, 'art-assets', 'batches', 'batch-05', 'cutouts', 'arm_L__mini__fur_base.png'));
+    const r = await run(s2aArgs(repo, dropbox, join(work, 's2a-missing-report')));
+    expect(r.code).toBe(1);
+    expect(r.err).toContain('Dropbox cutout 目錄無位元組相同檔');
+    expect(r.err).toContain('Dropbox 找不到');
+  }, HEAVY_TIMEOUT);
+
+  it('必要候選目錄不存在：結束碼 2，不寫任何檔', async () => {
+    const repo = freshRepo('s2a-nodir');
+    const dropbox = join(work, 's2a-nodir-dropbox');
+    cpSync(MINI_DROPBOX, dropbox, { recursive: true });
+    rmSync(join(dropbox, 'art-assets', 'batches', 'batch-10'), { recursive: true });
+    const r = await run(s2aArgs(repo, dropbox, join(work, 's2a-nodir-report')));
+    expect(r.code).toBe(2);
+    expect(existsSync(join(repo, 'assets/registry/index.json'))).toBe(false);
   }, HEAVY_TIMEOUT);
 });
