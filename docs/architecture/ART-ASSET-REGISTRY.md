@@ -3,7 +3,7 @@
 - **狀態：** 定版（GitHub #270 DEV-1；母單 #258、#257）。本文件隨 schema、fixtures 與驗證入口一併交付。
 - **固定基準：** `89afca04480d44e692fc65b365bea267e19e5703`。
 - **正式規格：** Master PRD v2.1.33。本設計不涉及 PRD 核心數值、公式、基因、Health、經濟，也不涉及 Game Core（`packages/game-core`）。
-- **決策依據：** 本文的「D2」「D3」「D4」「D5」「D6」指 SHINUAN-ART-DEV1 的 PO 裁定；「ART-01 D15」「ART-01 D20」等指 SHINUAN-ART-01 的裁定。登錄檔內的依據一律用 `{ "type": "po-decision", "task": "...", "decision": "..." }` 寫出任務代號，避免兩者混淆。
+- **決策依據：** 本文的「D2」「D3」「D4」「D5」「D6」「D10」「D11」指 SHINUAN-ART-DEV1 的 PO 裁定（D10、D11 為 Antigravity 封存 zip 與其後的 DEV-3 說明勘誤）；「ART-01 D15」「ART-01 D20」等指 SHINUAN-ART-01 的裁定。登錄檔內的依據一律用 `{ "type": "po-decision", "task": "...", "decision": "..." }` 寫出任務代號，避免兩者混淆。
 - **配套檔案：** `docs/architecture/asset-registry.schema.json`（單一 schema）、`tests/fixtures/asset-registry/`（valid 12、invalid 48、dev2-only 10，共 70 份）、`tests/unit/asset-registry-schema.test.ts`（驗證入口）。
 
 ---
@@ -107,7 +107,7 @@ UTF-8 無 BOM、LF、2 空白縮排、檔尾 1 個換行。`assets` 依 `assetId
 1. **範圍：** 只複製登記冊實際引用到的證據：Prompt 紀錄、被引用任務的 `po-decisions.md` 快照、被引用的 QA／審查報告、驗證報告與腳本、被引用的 Antigravity 對話紀錄 `transcript_full.jsonl`（只複製登記冊有引用的對話，D4 R2-Q3）。
 2. **不複製圖檔：** 原圖仍依 D5 放在核准前綴下的外部原圖區，以 `rawPath` 指過去；證據副本只收文字類檔案。
 3. **原樣：** 位元組不改、不去識別化（D3(2)，PO 已知含本機路徑與內部流程）。檔名或目錄層級可以重整，原始位置記在 `sourcePath`。
-4. **來源位置：** `sourcePath` 是相對於核准前綴的路徑（只用反斜線，可含以句點開頭的段落，不得有 `..`）。Antigravity 紀錄一律從 D3(4) 的備份複製，不從使用者目錄直接複製；schema 因為只接受核准前綴下的相對路徑，自然擋住使用者目錄下的設定根目錄。
+4. **來源位置：** `sourcePath` 是相對於來源根目錄的路徑，依 `sourceKind` 分根：`dropbox` 為核准前綴；`antigravity-brain-backup` 為封存 brain 根目錄（zip 內頂層 antigravity-brain-20261217 之下）（`.sha256.txt` 所列路徑，`/` 換成 `\`，例：`f1e283c9-5c4c-40fb-b2ee-00f92eb7da28\.system_generated\logs\transcript_full.jsonl`）。只用反斜線，可含以句點開頭的段落，不得有 `..`。Antigravity 封存位於核准前綴外（DEV1 D10）；取證一律從 zip 取出並以封存的 `.sha256.txt` 逐檔核對雜湊，不從使用者目錄直接複製；schema 只接受相對路徑，使用者目錄（`C:\Users\…`）無法表示，自然被擋住。
 5. **機密掃描（入庫前，必做）：** 依 AGENTS.md §4.2 第 8 點，掃描金鑰、權杖、憑證樣式（至少：`ghp_`／`gho_`／`ghs_`／`github_pat_`、`xoxb-`／`xoxp-`、`AKIA…`、`-----BEGIN`、`ya29.`、`AIza…`、`refresh_token`、`client_secret`、`access_token`、`.env` 形式的 `*_KEY=`）。有任何發現的檔**不得入庫**，也不得改成遮罩版入庫（會違反「原樣」），要另報 PO。schema 只允許 `secretScan.result = "no-findings"`。
 6. **內嵌圖檔：** 掃描時若發現對話紀錄內嵌圖片資料（例如 base64 影像），入庫等於把原圖放進 repo，與 D5 衝突，要停下報 PO。
 7. **不可覆寫：** 副本一經入庫不得改寫。原檔之後有增修，另存新快照（檔名帶日期，例如 `po-decisions.20261217.md`），新增一筆 evidence-index。
@@ -185,7 +185,7 @@ UTF-8 無 BOM、LF、2 空白縮排、檔尾 1 個換行。`assets` 依 `assetId
 
 ### 5.5 evidence-index 文件
 
-`{kind:"evidence-index", registrySchemaVersion:1, sourceRoot:"rawPathPolicy.approvedPrefix", files[≥1], notes?}`；每筆 `files[]`：
+`{kind:"evidence-index", registrySchemaVersion:1, sourceRoot:"rawPathPolicy.approvedPrefix", files[≥1], notes?}`；`sourceRoot` 是 `sourceKind=dropbox` 條目的根；`sourceKind=antigravity-brain-backup` 條目以封存 brain 根目錄（zip 內頂層 antigravity-brain-20261217 之下）為根（DEV1 D10）。每筆 `files[]`：
 
 | 欄位 | 型別 | 說明 |
 | --- | --- | --- |
@@ -194,8 +194,8 @@ UTF-8 無 BOM、LF、2 空白縮排、檔尾 1 個換行。`assets` 依 `assetId
 | `sha256` | hex64 | repo 副本的雜湊 |
 | `role` | `prompt-record`／`generation-transcript`／`po-decisions`／`qa-report`／`review-report`／`verification-report`／`verification-script`／`license-text`／`po-statement`／`other` | `po-decisions` 必填 `task` |
 | `task` | `SHINUAN-…` | 選填 |
-| `sourceKind` | 外部原圖區檔案／Antigravity 備份 | ∈ `dropbox`、`antigravity-brain-backup` |
-| `sourcePath` | 相對核准前綴（反斜線） | 不得含 `..` |
+| `sourceKind` | 外部原圖區檔案／Antigravity 封存 zip（DEV1 D10） | ∈ `dropbox`、`antigravity-brain-backup` |
+| `sourcePath` | 依 sourceKind：相對核准前綴，或相對封存 brain 根目錄（zip 內頂層 antigravity-brain-20261217 之下）（反斜線） | 不得含 `..` |
 | `copyMode` | `const "verbatim"` | D3(2) |
 | `copiedAt` | 日期 | |
 | `secretScan` | `{result:"no-findings", method, date}` | |
@@ -257,14 +257,14 @@ productionEligible(asset) =
 
 ### 7.1 schema 擋下的（`$defs/absRawPath`）
 
-使用者目錄、POSIX 路徑、UNC 與裝置路徑、磁碟機相對、資料流、保留裝置名、8.3 短檔名、段落以句點或空白結尾、NUL、只准反斜線（D2 Q15），以及其他欄位不得寫絕對路徑。evidence-index 的 `sourcePath` 是相對核准前綴的路徑，不是絕對路徑，因此「只有 rawPath 能寫絕對路徑」仍然成立。
+使用者目錄、POSIX 路徑、UNC 與裝置路徑、磁碟機相對、資料流、保留裝置名、8.3 短檔名、段落以句點或空白結尾、NUL、只准反斜線（D2 Q15），以及其他欄位不得寫絕對路徑。evidence-index 的 `sourcePath` 是相對路徑（相對核准前綴或封存 brain 根目錄（zip 內頂層 antigravity-brain-20261217 之下）），不是絕對路徑，因此「只有 rawPath 能寫絕對路徑」仍然成立。
 
 ### 7.2 DEV-2 程式檢查的
 
 - 核准前綴比對包含結尾分隔符；**大小寫不同時判定等同、通過但出 WARN**（D2 Q9）。
 - 不合格路徑一律 FAIL **只套用新登記冊**（D2 Q6）。5 份既有 runtime 清冊的 117 筆 `source.path` 不套用嚴格規則，只做字面安全檢查（不得是絕對路徑、不得有 `..`）。
 - **證據副本的內容不做路徑檢查**：副本原樣含本機路徑（D3(2) 已接受），DEV-2 只檢查 evidence-index 這份文件本身。
-- rawPath 指向 Antigravity 備份內的輸出時，重驗流程相同；備份不存在就標 `UNAVAILABLE`。
+- Antigravity 封存位於核准前綴外且為 zip 內檔，`rawPath` 不得指向封存（DEV1 D10）；Antigravity 輸出只以 `processing[].linkage` 與證據副本記錄，不作為 rawPath 重驗對象。
 
 ---
 
@@ -287,7 +287,7 @@ productionEligible(asset) =
 | `byte-identical-copy`：boundSha256＝本條 output＝目標 output | — | 是 |
 | evidence id 存在且唯一、副本實檔雜湊＝`sha256` | — | 是 |
 | `po-decision` 依據都有同 task 的 po-decisions 快照 | — | 是 |
-| `rawPath` 位於 Antigravity 備份時，連到原圖的處理步驟 `linkage.method` 必須是 `byte-identical` 或 `pixel-identical`，否則 FAIL；`pixel-identical-sampled`、`name-only` 且 rawPath 未前移者只出 WARN | — | 是 |
+| `rawPath` 不得位於 Antigravity 封存或已刪除的舊 Dropbox 備份路徑（路徑含 `antigravity-brain-`），否則 FAIL（DEV1 D10）；`pixel-identical-sampled`、`name-only` 且 rawPath 未前移者只出 WARN | — | 是 |
 | 證據副本權杖樣式重掃（第二道防線） | — | 是（建議；結果只報檔名與樣式名稱，不回顯內容） |
 | `history` 筆數、版本遞增 | 型別 | 是 |
 | 正規序列化 | — | 是（`--check-format`） |
@@ -350,19 +350,19 @@ fixtures 的 `dev2-only/` 共 10 份：schema 應通過，由 DEV-2 另行判定
 
 - 輸出必須通過 schema 並符合第 3.3 節；不得產生 `productionEligible`、沒有依據的 `verified` 或 `boundSha256`、捏造的日期或模型。
 - **生成服務（D3(3)）逐張判定：**
-  1. 以生圖呼叫紀錄（或對備份重跑比對腳本）找出圖名對應的 `generate_image` 呼叫。圖名對應規則（`__` 與 `_`、`_v2` 後綴、pair 件拆左右等）要寫成程式並列在交付摘要。
+  1. 以生圖呼叫紀錄（或對封存 zip 解壓的本機暫存副本重跑比對腳本，逐檔核對 `.sha256.txt`）找出圖名對應的 `generate_image` 呼叫。圖名對應規則（`__` 與 `_`、`_v2` 後綴、pair 件拆左右等）要寫成程式並列在交付摘要。
   2. 有呼叫則 `service=antigravity-generate-image`、`model` 取紀錄字樣（`gemini-3.1-flash-image`）、`parameters.values` 至少記 `aspectRatio`、`plannerModel`、`calledAtLocal`；`basis` 放生圖紀錄副本、調查報告副本、`po-decision{SHINUAN-ART-DEV1, D3}`。
   3. 沒有呼叫則 `service=gemini-web`，`basis` 放 `D9`（G2 強制）與 `D3`。
 - **Antigravity 來源鏈（K-A）：**
   1. 先比對 Antigravity 輸出與原圖：位元組雜湊相同記 `byte-identical`；否則**逐張做全圖像素比對**，差 0 記 `pixel-identical`。只有抽樣結果者記 `pixel-identical-sampled`，**不得**據此前移（D4 R2-Q6）。
-  2. 只有 `byte-identical` 或全圖 `pixel-identical`，`rawPath` 才前移到備份內的 Antigravity 輸出、`rawStage=generated-raw`、`rawSha256` 用輸出檔雜湊、Prompt 記 `verbatim`，錨點指向產出該檔的那一次呼叫。
+  2. 依比對結果（DEV1 D10 後不再前移 `rawPath`）：`byte-identical` 時 Dropbox 檔即為輸出，免前移；`pixel-identical` 只記 `processing[].linkage`，不前移 `rawPath`（封存在核准前綴外，DEV1 D10；rawPath 不指向封存）。Prompt 等級依生圖呼叫紀錄對應結果記錄，錨點指向產出該檔的那一次呼叫。
   3. 其他情形（只有圖名對應、沒輸出檔、比對不相同、只做過抽樣或尚未比對），`rawPath` 不前移，`rawStage` 填 unknown 標記，Prompt 記 `name-matched-record`，錨點列出所有候選呼叫時間；`format-convert` 步驟 `linkage.method` 為實際做過的 `pixel-identical-sampled` 或 `name-only`，並在 `note` 寫明未達全圖比對。
   4. 一張圖有多次呼叫時，以比對成功那次為準；都不成功就全部列為候選，不自行挑選。
   5. 生圖上傳的參考圖若是已登錄資產，記 `dependsOn generation-reference`；上傳檔是任務副本時，先比對是否與 repo 檔位元組相同，不同或未比對就把 `boundSha256` 填標記。參考圖若是未登錄的 JPG，不得用 `dependsOn`（沒有 asset ID），改在 `source.references` 以 `content-hash` 記 repo 檔 SHA256，`label` 寫明上傳副本是否已比對。
 - **證據複製：** 依第 3.4 節。交付摘要要列：複製檔數、總位元組、機密掃描方法與結果、被排除的檔（只列檔名與原因，不列內容）。總量**不設停止門檻**（D4 R2-Q9），但仍須回報實際總位元組。
 - **既有回填值：** 30 張 `reserved`＋D8；21 張 poses 用 PR #253＋D13 綁合併當時 blob；Gemini 網頁版與 Antigravity 素材 `license.status` 皆為 `provisional`（ART-01 D15）；D9 來源聲明以 `po-statement`＋`statedBy=PO` 登錄。
 - **初始 status：** 照實際標（D2 Q11）。
-- **前置條件：** Antigravity 備份是否已完成、目錄結構是否與原目錄相同，DEV-3 開工前要先確認（UNVERIFIED）。
+- **前置條件：** 封存已完成（DEV1 D10），結構為 brain 根目錄下 `<對話ID>/…`（以封存的 `.sha256.txt` 確認）。
 
 ### 11.3 DEV-4（#273）生命週期與發布閘門
 
@@ -390,10 +390,10 @@ fixtures 的 `dev2-only/` 共 10 份：schema 應通過，由 DEV-2 另行判定
 | 對話紀錄內嵌圖片資料 | 與 D5「原圖不進 repo」衝突 | 掃描時偵測，發現即停下報 PO（第 3.4 節第 6 點） |
 | 證據副本體積 | repo 變大；PO 已裁定不設停止門檻（D4 R2-Q9） | DEV-3 在交付摘要回報實際總位元組（只回報，不因超過某數字而停工） |
 | Git 換行轉換改變副本位元組 | DEV-2 雜湊檢查在部分電腦失敗 | 新增根目錄 `.gitattributes`（D4 R2-Q7，隨 DEV-3） |
-| Antigravity 備份未完成或結構不同 | rawPath 與 `sourcePath` 失效 | DEV-3 前置確認；DEV-2 標 UNAVAILABLE 或 FAIL |
+| 封存 zip 或雜湊清單遺失／不符 | `sourcePath` 無法回溯取證 | DEV-3 中止；DEV-2 對證據副本仍可重算 repo 內雜湊 |
 | 圖名對應錯誤（同名多次呼叫、命名規則不一） | 把錯的 Prompt 掛到錯的圖 | 名稱對應只給 `name-matched-record`；升級到 `verbatim` 必須有位元組或像素比對 |
 | 事後聲明大量取代當時紀錄 | 使用權證據強度下降 | L1 強制標示；`licenseBasis` 在報告與發布閘門可見 |
-| `pixel-identical-sampled` 被當成全量比對而前移 rawPath | 抽樣漏掉差異，把非原檔寫成最早來源 | sampled 不得前移 rawPath；DEV-2 對「rawPath 在 Antigravity 備份但連結不是 byte／全圖 pixel」判 FAIL；DEV-3 須逐張全圖比對才前移 |
+| `pixel-identical-sampled` 被當成全量比對而前移 rawPath | 抽樣漏掉差異，把非原檔寫成最早來源 | sampled 不得前移 rawPath；DEV-2 對「rawPath 位於 Antigravity 封存或舊備份路徑」判 FAIL（DEV1 D10）；DEV-3 須逐張全圖比對才前移 |
 | JPG 參考圖不登錄，缺少雜湊綁定的資產 ID | 這 2 張 JPG 的修改不會被登記冊偵測 | `content-hash` 記 SHA256；DEV-2 可選擇性重算 repo 檔雜湊（建議，不列必做） |
 | R6 對 art_references／fonts 放寬 | 正式字型沒有清冊對照 | 以 coverageGlobs 與 `output.sha256` 實檔比對替代 |
 | 正規表示式在不同驗證器的差異 | 驗證結果不一致 | 統一用 ajv；70 份樣例當回歸測試 |
@@ -437,7 +437,7 @@ fixtures 的 `dev2-only/` 共 10 份：schema 應通過，由 DEV-2 另行判定
 
 | 項目 | 狀態 |
 | --- | --- |
-| Antigravity 備份是否已完成、目錄結構是否與原目錄相同（樣例 `rawPath`、`sourcePath` 依此假設） | UNVERIFIED |
+| Antigravity 封存是否已完成、目錄結構（樣例 `sourcePath` 依 .sha256.txt 所列路徑） | 已確認：DEV1 D10 封存 zip，結構為 brain 根目錄下 `<對話ID>/…`（以 `.sha256.txt` 確認）；舊樣例 `rawPath` 所指舊 Dropbox 備份路徑已不存在 |
 | Antigravity 對話紀錄的大小、是否含權杖、是否內嵌圖片資料 | UNKNOWN |
 | 生圖呼叫紀錄的呼叫時間時區（樣例記為 `calledAtLocal`） | UNVERIFIED |
 | `room_bg__warm_day` 的 Antigravity 輸出與原圖是否全圖像素相同 | UNKNOWN（只有抽樣；依 D4 R2-Q6 在全圖比對前 rawPath 不前移） |
@@ -446,4 +446,4 @@ fixtures 的 `dev2-only/` 共 10 份：schema 應通過，由 DEV-2 另行判定
 | 字型 Android 副本與正本位元組相同 | 依 WP-A 記載，未重算 |
 | `assets/registry/` 與證據副本對 Android 資產準備腳本、全量測試的影響 | UNVERIFIED |
 | 本機 Git `core.autocrlf` 設定 | UNVERIFIED（與 `.gitattributes` 必要性有關） |
-| schema 是否需要加機器可驗的「rawPath 在 Antigravity 備份則 linkage 為 byte／全圖 pixel」規則 | 目前交 DEV-2 程式檢查，schema 未加；若 PO 或 Reviewer 要求 schema 層擋下，屬後續調整 |
+| schema 是否需要加機器可驗的「rawPath 不得位於 Antigravity 封存或舊備份路徑」規則 | 目前交 DEV-2 程式檢查，schema 未加；若 PO 或 Reviewer 要求 schema 層擋下，屬後續調整 |

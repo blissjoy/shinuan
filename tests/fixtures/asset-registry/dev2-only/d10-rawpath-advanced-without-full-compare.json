@@ -31,7 +31,7 @@
       "license": { "status": "provisional", "evidence": { "state": "unknown", "reason": "樣例" } },
       "approvals": { "qa": { "state": "na", "reason": "樣例" }, "po": { "state": "na", "reason": "樣例" } },
       "history": { "state": "na", "reason": "樣例" },
-      "notes": "dev2-only d10：schema 通過；rawPath 已前移到 Antigravity 輸出，但連到 Dropbox 原圖的 format-convert 只有 pixel-identical-sampled，未達 byte-identical 或全圖 pixel-identical（D4 R2-Q6），DEV-2 應判 FAIL"
+      "notes": "dev2-only d10：schema 通過；rawPath 已前移到 Antigravity 輸出，但連到 Dropbox 原圖的 format-convert 只有 pixel-identical-sampled，未達 byte-identical 或全圖 pixel-identical（D4 R2-Q6），DEV-2 應判 FAIL。另：DEV1 D10 後 Antigravity 輸出只存在於封存 zip（核准前綴外），此 rawPath 所指的舊 Dropbox 備份路徑已不存在，作為「指向已刪除舊備份路徑」的負例，DEV-2 同樣應判 FAIL"
     }
   ]
 }
