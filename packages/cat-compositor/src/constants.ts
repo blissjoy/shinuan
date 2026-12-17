@@ -141,7 +141,7 @@ export const PATTERN_APPLICABLE_PARTS: Readonly<Record<CoatPatternTrait, readonl
   colorpoint: Object.freeze(['head', 'ear_L', 'ear_R', 'arm_L', 'arm_R', 'leg_L', 'leg_R', 'tail'] as FurPartId[]),
   tabby_mackerel: Object.freeze(['head', 'body_torso', 'arm_L', 'arm_R', 'leg_L', 'leg_R', 'tail'] as FurPartId[]),
   bicolor_tuxedo: Object.freeze(['head', 'body_torso', 'arm_L', 'arm_R', 'leg_L', 'leg_R'] as FurPartId[]),
-  calico: Object.freeze(['head', 'body_torso', 'ear_L', 'ear_R', 'tail'] as FurPartId[]),
+  calico: Object.freeze(['head', 'body_torso', 'ear_L', 'ear_R', 'tail', 'arm_L', 'arm_R', 'leg_L', 'leg_R'] as FurPartId[]),
   tortoiseshell: Object.freeze(['head', 'body_torso', 'ear_L', 'ear_R', 'tail'] as FurPartId[]),
   starry_rare: Object.freeze(['head', 'body_torso', 'tail'] as FurPartId[]),
 });

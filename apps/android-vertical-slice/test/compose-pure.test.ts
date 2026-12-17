@@ -85,6 +85,8 @@ describe('compose-service 資產池（注入 fs 版 fetchBytes ＋ fake native c
     const poses = readdirSync(join(CATS_DIR, 'poses')).filter((f) => f.endsWith('.png'));
     expect(poses.length).toBe(21);
     for (const f of poses) expect(names).toContain(f);
-    expect([...names].sort()).toEqual([...Object.keys(FILES), ...poses].sort());
+    const limbs = readdirSync(join(CATS_DIR, 'limb_masks')).filter((f) => f.endsWith('.png'));
+    expect(limbs).toHaveLength(16);
+    expect([...names].sort()).toEqual([...Object.keys(FILES), ...poses, ...limbs].sort());
   });
 });
