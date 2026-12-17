@@ -111,7 +111,7 @@ export interface VsApi {
   getAdvanceCount(): number;
   getBootInfo(): { sessionLoad: string; corruptReason: string | null; testToolsAllowed: boolean } | null;
   getPendingLitter(): { litterSeed: string; fatherParentId: string; motherParentId: string } | null;
-  getR1Record(): { testMode: boolean; activePendingLitter: { litterSeed: string } | null } | null;
+  getR1Record(): { testMode: boolean; activePendingLitter: { litterSeed: string } | null; dailyLimits: unknown } | null;
 }
 
 export function vs<T>(page: Page, fn: (api: VsApi) => T): Promise<T> {

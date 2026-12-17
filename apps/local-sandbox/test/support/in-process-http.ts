@@ -142,10 +142,10 @@ const NULL_BODY_STATUSES = new Set([101, 103, 204, 205, 304]);
 export function inProcessFetch(input: string | URL, init: RequestInit = {}): Promise<Response> {
   return new Promise<Response>((resolve, reject) => {
     try {
-      const url = new URL(input);
+      const url = new URL(String(input)); // 僅型別修正（SHINUAN-WEB-E2E-01 D5）：避免 undici-types 與 node:url 的 URL 型別不相容
       const rawMethod = init.method ?? 'GET';
       const method = NORMALIZED_METHODS.has(rawMethod.toUpperCase()) ? rawMethod.toUpperCase() : rawMethod;
-      const headers = new Headers(init.headers);
+      const headers = new Headers(init.headers as ConstructorParameters<typeof Headers>[0]); // 僅型別修正（D5）
       const body = init.body ?? undefined;
       if (body !== undefined && body !== null && typeof body !== 'string') {
         throw new TypeError('inProcessFetch only supports string request bodies.');

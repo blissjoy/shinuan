@@ -34,6 +34,8 @@ export default defineConfig({
     headless: process.env['VS_HEADED'] !== '1',
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
+    /** #267：無限 CSS 動畫會讓 Playwright 可操作性（穩定）檢查長時間等待；僅影響 e2e，不改產品程式。 */
+    reducedMotion: 'reduce',
     launchOptions: { args: GL_ARGS },
   },
   projects: [
