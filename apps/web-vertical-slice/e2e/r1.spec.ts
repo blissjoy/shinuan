@@ -3,7 +3,7 @@
  * 涵蓋：剩餘胎數、重新載入後續玩／不扣次數、放棄確認、重抽、每日上限、測試模式、清除紀錄、損壞紀錄、兄弟姊妹提示、連點只扣一次。
  */
 import { expect, test, type Page } from '@playwright/test';
-import { ConsoleWatch, FATHER, SESSION_STORAGE_KEY, birthAndWaitCards, catRoomPickOther, fixtureEntry, litterBackToHub, litterPickCat, litterRedrawSameParents, openParents, pickPairAndConfirm, selectSeed, vs } from './helpers';
+import { ConsoleWatch, SESSION_STORAGE_KEY, birthAndWaitCards, fixtureEntry, litterBackToHub, litterPickCat, litterRedrawSameParents, openParents, pickPairAndConfirm, selectSeed, vs } from './helpers';
 
 // 剩餘胎數改顯示於「拾起你我緣分」的 free-badge（「今日 X/3 胎」）；舊 r1-remaining 已移除
 const REMAINING = '[data-testid="free-badge"]';
@@ -12,13 +12,11 @@ async function currentSeed(page: Page): Promise<string> {
   return (await vs(page, (api) => api.getFlowState())).litter!.litterSeed;
 }
 
-const ABANDON_TEXT = '此胎貓咪將由其他玩家領養，確定要尋找下一段緣分嗎？';
-
 async function redraw(page: Page): Promise<void> {
   await litterRedrawSameParents(page);
 }
 
-test('新玩家：剩餘 3／3；誕生後 2／3；重新載入可繼續上次那一胎且不扣次數', async ({ page }) => {
+test('新玩家：剩餘 3／3；誕生後 2／3；重新載入直導育兒房且為同一胎、不扣次數', async ({ page }) => {
   const watch = new ConsoleWatch(page);
   await page.goto('/');
   await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
@@ -30,15 +28,15 @@ test('新玩家：剩餘 3／3；誕生後 2／3；重新載入可繼續上次�
   await birthAndWaitCards(page);
   const seed = await currentSeed(page);
   expect(await vs(page, (api) => api.getPendingLitter()!.litterSeed)).toBe(seed);
+  const limitsBefore = await vs(page, (api) => api.getR1Record()!.dailyLimits as { littersGeneratedToday: number });
+  expect(limitsBefore.littersGeneratedToday).toBe(1);
 
-  // 重新載入後回到「拾起你我緣分」，按鈕改為「繼續上次那一胎」，不扣次數
+  // 重新載入後直導育兒房（#232 D8-rev：有待領養胎直導 LITTER_RESULT；PO 裁定 D4），同一胎、不扣次數
   await page.reload();
-  await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
-  await expect(page.locator(REMAINING).first()).toContainText('今日 2/3 胎');
-  await expect(page.getByTestId('btn-birth')).toContainText('繼續上次那一胎');
-  await page.getByTestId('btn-birth').click();
   await expect(page.getByTestId('screen-litter-room')).toBeVisible();
   expect(await currentSeed(page)).toBe(seed);
+  // 不扣次數：中控台已不顯示，改以唯讀診斷 API 比對每日次數紀錄於 reload 前後完全相同（#267 預審 Non-blocking 1）
+  expect(await vs(page, (api) => api.getR1Record()!.dailyLimits)).toEqual(limitsBefore);
   // 離開確認框的「回暖暖育兒房」＝留在當胎
   await page.getByTestId('litter-back').click();
   await page.getByTestId('btn-leave-stay').click();
@@ -82,22 +80,18 @@ test('重抽：留在育兒房不變；放棄後換新 seed 並扣一胎；次�
   watch.assertClean();
 });
 
-test('不同父母時放棄現有待領養胎需確認；取消後停在配對預覽', async ({ page }) => {
+test('有待領養胎時重新載入直導育兒房（保留同一胎）；放棄確認框不再經中控台觸發', async ({ page }) => {
   const watch = new ConsoleWatch(page);
   await openParents(page);
   await pickPairAndConfirm(page);
   await birthAndWaitCards(page);
-  // 離開育兒房一律放棄該胎；改以重新載入取得「回到中控台且仍有待領養胎」的狀態
+  const seed = await currentSeed(page);
+  // 產品現行（#232 D8-rev；PO 裁定 D4）：重新載入有待領養胎直導 LITTER_RESULT，不會停在中控台；
+  // 離開育兒房一律放棄該胎，故「中控台仍有待領養胎→換貓→放棄確認框」之路徑已無法由 UI 抵達。
   await page.reload();
-  await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
-  // 換貓：另選一隻爸爸（不同於 FATHER），母親不變
-  await page.getByTestId('hub-father-card').click();
-  await catRoomPickOther(page, FATHER);
-  await expect(page.getByTestId('hub-father-card')).not.toHaveAttribute('data-parent-id', FATHER);
-  await page.getByTestId('btn-birth').click();
-  await expect(page.getByTestId('abandon-confirm-message')).toHaveText(ABANDON_TEXT);
-  await page.getByTestId('abandon-confirm-cancel').click();
-  await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
+  await expect(page.getByTestId('screen-litter-room')).toBeVisible();
+  await expect(page.getByTestId('screen-adopt-hub')).toHaveCount(0);
+  expect(await currentSeed(page)).toBe(seed);
   expect(await vs(page, (api) => api.getPendingLitter() !== null)).toBe(true);
   watch.assertClean();
 });

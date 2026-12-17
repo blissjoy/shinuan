@@ -3,7 +3,7 @@
  * 涵蓋：預載預設配對、3 實心＋2 虛線預覽格、換貓重算、放棄重抽保留父母、重開未領養胎直導 LITTER_RESULT、無「怎麼挑爸媽？」、字型。
  */
 import { expect, test } from '@playwright/test';
-import { ConsoleWatch, FATHER, MOTHER, birthAndWaitCards, catRoomPickOther, litterBackToHub, litterRedrawSameParents, openParents, pickPairAndConfirm } from './helpers';
+import { ConsoleWatch, FATHER, MOTHER, birthAndWaitCards, catRoomPickOther, litterBackToHub, litterRedrawSameParents, openParents, pickPairAndConfirm, vs } from './helpers';
 
 test('進入中控台：預載預設推薦配對；5 格預覽＝3 實心＋2 虛線；父母卡與機率條就位', async ({ page }) => {
   const watch = new ConsoleWatch(page);
@@ -77,7 +77,7 @@ test('換貓重算：取消保留原父母；選新爸爸後預覽重算並送 [
   watch.assertClean();
 });
 
-test('放棄重抽保留父母；重開頁面（未領養胎）進入中控台直導 LITTER_RESULT', async ({ page }) => {
+test('放棄重抽保留父母；重開頁面（有待領養胎）直導育兒房 LITTER_RESULT', async ({ page }) => {
   const watch = new ConsoleWatch(page);
   await openParents(page);
   await pickPairAndConfirm(page);
@@ -89,13 +89,13 @@ test('放棄重抽保留父母；重開頁面（未領養胎）進入中控台�
   await expect(page.getByTestId('hub-father-card')).toHaveAttribute('data-parent-id', FATHER);
   await expect(page.getByTestId('hub-mother-card')).toHaveAttribute('data-parent-id', MOTHER);
 
-  // 再生一胎後重開頁面：直達「拾起你我緣分」，誕生鈕改為「繼續上次那一胎」，點下回到同一胎育兒房（不扣次數）
+  // 再生一胎後重開頁面：有待領養胎直導育兒房（#232 D8-rev；PO 裁定 D4），仍為同一胎
   await birthAndWaitCards(page);
+  const seed = (await vs(page, (api) => api.getFlowState())).litter!.litterSeed;
   await page.reload();
-  await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
-  await expect(page.getByTestId('btn-birth')).toContainText('繼續上次那一胎');
-  await page.getByTestId('btn-birth').click();
   await expect(page.getByTestId('screen-litter-room')).toBeVisible();
+  await expect(page.getByTestId('screen-adopt-hub')).toHaveCount(0);
+  expect((await vs(page, (api) => api.getFlowState())).litter!.litterSeed).toBe(seed);
   watch.assertClean();
 });
 
