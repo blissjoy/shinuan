@@ -806,7 +806,7 @@
     },
     {
       "assetId": "limb_masks:arm_R__short_legs__mask_calico_patch_a",
-      "version": 1,
+      "version": 2,
       "status": "reserved",
       "classification": "formal",
       "runtimeRef": {
@@ -816,7 +816,7 @@
       },
       "output": {
         "file": "assets/cats/limb_masks/arm_R__short_legs__mask_calico_patch_a.png",
-        "sha256": "70ad3f630bd99e05e49397648770cb22f229e4217f9d91bbe28e1d4348e88936"
+        "sha256": "28b5da2fb0cb1f366041f0e09312620f863db985acbc7b6a88036c4d1870ab4d"
       },
       "source": {
         "origin": "ai-generated",
@@ -999,14 +999,25 @@
           "reason": "尚無對應功能 Issue 編號，待接線時指定"
         }
       },
-      "history": {
-        "state": "na",
-        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
-      }
+      "history": [
+        {
+          "version": 1,
+          "sha256": "70ad3f630bd99e05e49397648770cb22f229e4217f9d91bbe28e1d4348e88936",
+          "retiredAt": "2026-12-18",
+          "reason": "資產位元組於 PR #274 合併後更新；保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "pr",
+              "number": 274,
+              "mergeCommit": "e7642ebeb17b584d8716ae8f831bcdbc862dd63f"
+            }
+          ]
+        }
+      ]
     },
     {
       "assetId": "limb_masks:arm_R__short_legs__mask_calico_patch_b",
-      "version": 1,
+      "version": 2,
       "status": "reserved",
       "classification": "formal",
       "runtimeRef": {
@@ -1016,7 +1027,7 @@
       },
       "output": {
         "file": "assets/cats/limb_masks/arm_R__short_legs__mask_calico_patch_b.png",
-        "sha256": "2b716292777bf6d82358a66e744e9c5140ef94c3a2fb01f876ea1893565011de"
+        "sha256": "c30c8e13c3e7a2305587b8fbf7cb854b1608b1a5e22a06190081b47637182084"
       },
       "source": {
         "origin": "ai-generated",
@@ -1199,10 +1210,21 @@
           "reason": "尚無對應功能 Issue 編號，待接線時指定"
         }
       },
-      "history": {
-        "state": "na",
-        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
-      }
+      "history": [
+        {
+          "version": 1,
+          "sha256": "2b716292777bf6d82358a66e744e9c5140ef94c3a2fb01f876ea1893565011de",
+          "retiredAt": "2026-12-18",
+          "reason": "資產位元組於 PR #274 合併後更新；保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "pr",
+              "number": 274,
+              "mergeCommit": "e7642ebeb17b584d8716ae8f831bcdbc862dd63f"
+            }
+          ]
+        }
+      ]
     },
     {
       "assetId": "limb_masks:arm_R__standard__mask_calico_patch_a",
@@ -1606,7 +1628,7 @@
     },
     {
       "assetId": "limb_masks:leg_L__short_legs__mask_calico_patch_a",
-      "version": 1,
+      "version": 2,
       "status": "reserved",
       "classification": "formal",
       "runtimeRef": {
@@ -1616,7 +1638,7 @@
       },
       "output": {
         "file": "assets/cats/limb_masks/leg_L__short_legs__mask_calico_patch_a.png",
-        "sha256": "ab66ab76862ab2bde26e6f57c97ca8f30e22879567d36d4f0ca520d60857008f"
+        "sha256": "51d8d4667b941a649456f8385256e4645d51ffb27933a006855d97baaab70f82"
       },
       "source": {
         "origin": "ai-generated",
@@ -1799,14 +1821,25 @@
           "reason": "尚無對應功能 Issue 編號，待接線時指定"
         }
       },
-      "history": {
-        "state": "na",
-        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
-      }
+      "history": [
+        {
+          "version": 1,
+          "sha256": "ab66ab76862ab2bde26e6f57c97ca8f30e22879567d36d4f0ca520d60857008f",
+          "retiredAt": "2026-12-18",
+          "reason": "資產位元組於 PR #274 合併後更新；保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "pr",
+              "number": 274,
+              "mergeCommit": "e7642ebeb17b584d8716ae8f831bcdbc862dd63f"
+            }
+          ]
+        }
+      ]
     },
     {
       "assetId": "limb_masks:leg_L__short_legs__mask_calico_patch_b",
-      "version": 1,
+      "version": 2,
       "status": "reserved",
       "classification": "formal",
       "runtimeRef": {
@@ -1816,7 +1849,7 @@
       },
       "output": {
         "file": "assets/cats/limb_masks/leg_L__short_legs__mask_calico_patch_b.png",
-        "sha256": "132bc70cd7ff8172facca7133f34a5746f90b3314a043121c36ae9e13efe2bb7"
+        "sha256": "5f4dde49383289beed5e179709a94286573ae4880dc7ebbc590dd33a336b4e27"
       },
       "source": {
         "origin": "ai-generated",
@@ -1999,14 +2032,25 @@
           "reason": "尚無對應功能 Issue 編號，待接線時指定"
         }
       },
-      "history": {
-        "state": "na",
-        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
-      }
+      "history": [
+        {
+          "version": 1,
+          "sha256": "132bc70cd7ff8172facca7133f34a5746f90b3314a043121c36ae9e13efe2bb7",
+          "retiredAt": "2026-12-18",
+          "reason": "資產位元組於 PR #274 合併後更新；保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "pr",
+              "number": 274,
+              "mergeCommit": "e7642ebeb17b584d8716ae8f831bcdbc862dd63f"
+            }
+          ]
+        }
+      ]
     },
     {
       "assetId": "limb_masks:leg_L__standard__mask_calico_patch_a",
-      "version": 1,
+      "version": 2,
       "status": "reserved",
       "classification": "formal",
       "runtimeRef": {
@@ -2016,7 +2060,7 @@
       },
       "output": {
         "file": "assets/cats/limb_masks/leg_L__standard__mask_calico_patch_a.png",
-        "sha256": "3a2063d1baa313ade0633a221754728b68dc4f338691c33b42f251c3db2ae8c7"
+        "sha256": "50c9c91852b469e09062377e648276afef20e1b8b3169141f325f3cfb3554cf2"
       },
       "source": {
         "origin": "ai-generated",
@@ -2199,14 +2243,25 @@
           "reason": "尚無對應功能 Issue 編號，待接線時指定"
         }
       },
-      "history": {
-        "state": "na",
-        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
-      }
+      "history": [
+        {
+          "version": 1,
+          "sha256": "3a2063d1baa313ade0633a221754728b68dc4f338691c33b42f251c3db2ae8c7",
+          "retiredAt": "2026-12-18",
+          "reason": "資產位元組於 PR #274 合併後更新；保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "pr",
+              "number": 274,
+              "mergeCommit": "e7642ebeb17b584d8716ae8f831bcdbc862dd63f"
+            }
+          ]
+        }
+      ]
     },
     {
       "assetId": "limb_masks:leg_L__standard__mask_calico_patch_b",
-      "version": 1,
+      "version": 2,
       "status": "reserved",
       "classification": "formal",
       "runtimeRef": {
@@ -2216,7 +2271,7 @@
       },
       "output": {
         "file": "assets/cats/limb_masks/leg_L__standard__mask_calico_patch_b.png",
-        "sha256": "26d2c112af98f18582ee1cfeea78e48481cdba075e0678025e3f5608a7b84072"
+        "sha256": "ad7153380c22dbce4894525dee2beec7d753c09e7f60ce461ab341102966664f"
       },
       "source": {
         "origin": "ai-generated",
@@ -2399,10 +2454,21 @@
           "reason": "尚無對應功能 Issue 編號，待接線時指定"
         }
       },
-      "history": {
-        "state": "na",
-        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
-      }
+      "history": [
+        {
+          "version": 1,
+          "sha256": "26d2c112af98f18582ee1cfeea78e48481cdba075e0678025e3f5608a7b84072",
+          "retiredAt": "2026-12-18",
+          "reason": "資產位元組於 PR #274 合併後更新；保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "pr",
+              "number": 274,
+              "mergeCommit": "e7642ebeb17b584d8716ae8f831bcdbc862dd63f"
+            }
+          ]
+        }
+      ]
     },
     {
       "assetId": "limb_masks:leg_R__short_legs__mask_calico_patch_a",
@@ -2806,7 +2872,7 @@
     },
     {
       "assetId": "limb_masks:leg_R__standard__mask_calico_patch_a",
-      "version": 1,
+      "version": 2,
       "status": "reserved",
       "classification": "formal",
       "runtimeRef": {
@@ -2816,7 +2882,7 @@
       },
       "output": {
         "file": "assets/cats/limb_masks/leg_R__standard__mask_calico_patch_a.png",
-        "sha256": "7ae45199138783ea760c8116f9f021e6f168802a9a711b2327fc8df20fe4eb17"
+        "sha256": "5b1cfe8c8b24f1b3645b539a5f4b62d67f2f53b6c558a683f9931f949adedd3d"
       },
       "source": {
         "origin": "ai-generated",
@@ -2999,14 +3065,25 @@
           "reason": "尚無對應功能 Issue 編號，待接線時指定"
         }
       },
-      "history": {
-        "state": "na",
-        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
-      }
+      "history": [
+        {
+          "version": 1,
+          "sha256": "7ae45199138783ea760c8116f9f021e6f168802a9a711b2327fc8df20fe4eb17",
+          "retiredAt": "2026-12-18",
+          "reason": "資產位元組於 PR #274 合併後更新；保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "pr",
+              "number": 274,
+              "mergeCommit": "e7642ebeb17b584d8716ae8f831bcdbc862dd63f"
+            }
+          ]
+        }
+      ]
     },
     {
       "assetId": "limb_masks:leg_R__standard__mask_calico_patch_b",
-      "version": 1,
+      "version": 2,
       "status": "reserved",
       "classification": "formal",
       "runtimeRef": {
@@ -3016,7 +3093,7 @@
       },
       "output": {
         "file": "assets/cats/limb_masks/leg_R__standard__mask_calico_patch_b.png",
-        "sha256": "ac1a78e87dbb3fa9f7be07e138e40e7f0b34eaac7e0b765dc62018a0b66ccf38"
+        "sha256": "6ea8af3feaf40469cfd0f4aa2dc921e6d6a608980486d1908df0b19930c5b82a"
       },
       "source": {
         "origin": "ai-generated",
@@ -3199,10 +3276,21 @@
           "reason": "尚無對應功能 Issue 編號，待接線時指定"
         }
       },
-      "history": {
-        "state": "na",
-        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
-      }
+      "history": [
+        {
+          "version": 1,
+          "sha256": "ac1a78e87dbb3fa9f7be07e138e40e7f0b34eaac7e0b765dc62018a0b66ccf38",
+          "retiredAt": "2026-12-18",
+          "reason": "資產位元組於 PR #274 合併後更新；保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "pr",
+              "number": 274,
+              "mergeCommit": "e7642ebeb17b584d8716ae8f831bcdbc862dd63f"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

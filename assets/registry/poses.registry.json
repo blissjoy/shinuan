@@ -540,8 +540,8 @@
     },
     {
       "assetId": "poses:body_torso__pose_belly_roll__mask_calico_patch_a",
-      "version": 1,
-      "status": "approved",
+      "version": 2,
+      "status": "processed",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/poses/manifest.json",
@@ -550,7 +550,7 @@
       },
       "output": {
         "file": "assets/cats/poses/body_torso__pose_belly_roll__mask_calico_patch_a.png",
-        "sha256": "908f1203294b20e054d7dd6bbf8a3ee27f5717a19855f139dd3c193f3fda05d3"
+        "sha256": "4600306e1996bb4335baa2ec5ae641a3b3f6f4a56f984d96608673ce93764430"
       },
       "source": {
         "origin": "ai-generated",
@@ -711,15 +711,26 @@
           }
         ]
       },
-      "history": {
-        "state": "na",
-        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
-      }
+      "history": [
+        {
+          "version": 1,
+          "sha256": "908f1203294b20e054d7dd6bbf8a3ee27f5717a19855f139dd3c193f3fda05d3",
+          "retiredAt": "2026-12-18",
+          "reason": "資產位元組於 PR #274 合併後更新；保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "pr",
+              "number": 274,
+              "mergeCommit": "e7642ebeb17b584d8716ae8f831bcdbc862dd63f"
+            }
+          ]
+        }
+      ]
     },
     {
       "assetId": "poses:body_torso__pose_belly_roll__mask_calico_patch_b",
-      "version": 1,
-      "status": "approved",
+      "version": 2,
+      "status": "processed",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/poses/manifest.json",
@@ -728,7 +739,7 @@
       },
       "output": {
         "file": "assets/cats/poses/body_torso__pose_belly_roll__mask_calico_patch_b.png",
-        "sha256": "c170becd8a7583168330688cdb180df65659ff20ff34bab993cdfb0f6b646efa"
+        "sha256": "478c4e6d761ddf55b509aebc6a00eaeceb00ca56ef12d30f35facd99305091ed"
       },
       "source": {
         "origin": "ai-generated",
@@ -889,10 +900,21 @@
           }
         ]
       },
-      "history": {
-        "state": "na",
-        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
-      }
+      "history": [
+        {
+          "version": 1,
+          "sha256": "c170becd8a7583168330688cdb180df65659ff20ff34bab993cdfb0f6b646efa",
+          "retiredAt": "2026-12-18",
+          "reason": "資產位元組於 PR #274 合併後更新；保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "pr",
+              "number": 274,
+              "mergeCommit": "e7642ebeb17b584d8716ae8f831bcdbc862dd63f"
+            }
+          ]
+        }
+      ]
     },
     {
       "assetId": "poses:body_torso__pose_belly_roll__mask_starry_rare",
@@ -1786,8 +1808,8 @@
     },
     {
       "assetId": "poses:body_torso__pose_jump_leap__mask_calico_patch_a",
-      "version": 1,
-      "status": "approved",
+      "version": 2,
+      "status": "processed",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/poses/manifest.json",
@@ -1796,7 +1818,7 @@
       },
       "output": {
         "file": "assets/cats/poses/body_torso__pose_jump_leap__mask_calico_patch_a.png",
-        "sha256": "f5c6161e8ff2cef4ee8d756f8b02756946023bfd9c150dd52194351e05efc19c"
+        "sha256": "6389669ac30e9bf02e0ba8c25058f2a12f4edd9f3512b9b311dc1fd6289ab534"
       },
       "source": {
         "origin": "ai-generated",
@@ -1957,15 +1979,26 @@
           }
         ]
       },
-      "history": {
-        "state": "na",
-        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
-      }
+      "history": [
+        {
+          "version": 1,
+          "sha256": "f5c6161e8ff2cef4ee8d756f8b02756946023bfd9c150dd52194351e05efc19c",
+          "retiredAt": "2026-12-18",
+          "reason": "資產位元組於 PR #274 合併後更新；保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "pr",
+              "number": 274,
+              "mergeCommit": "e7642ebeb17b584d8716ae8f831bcdbc862dd63f"
+            }
+          ]
+        }
+      ]
     },
     {
       "assetId": "poses:body_torso__pose_jump_leap__mask_calico_patch_b",
-      "version": 1,
-      "status": "approved",
+      "version": 2,
+      "status": "processed",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/poses/manifest.json",
@@ -1974,7 +2007,7 @@
       },
       "output": {
         "file": "assets/cats/poses/body_torso__pose_jump_leap__mask_calico_patch_b.png",
-        "sha256": "9ee008e8449e10dabbebf66b05855666ecd9cca159e632e73a289d3265a6a8f5"
+        "sha256": "03b20d315e2d68f7202b020e82426a4bea20631d1b6bb9c01f7cec56e2b83779"
       },
       "source": {
         "origin": "ai-generated",
@@ -2135,10 +2168,21 @@
           }
         ]
       },
-      "history": {
-        "state": "na",
-        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
-      }
+      "history": [
+        {
+          "version": 1,
+          "sha256": "9ee008e8449e10dabbebf66b05855666ecd9cca159e632e73a289d3265a6a8f5",
+          "retiredAt": "2026-12-18",
+          "reason": "資產位元組於 PR #274 合併後更新；保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "pr",
+              "number": 274,
+              "mergeCommit": "e7642ebeb17b584d8716ae8f831bcdbc862dd63f"
+            }
+          ]
+        }
+      ]
     },
     {
       "assetId": "poses:body_torso__pose_jump_leap__mask_starry_rare",
@@ -3032,8 +3076,8 @@
     },
     {
       "assetId": "poses:body_torso__pose_sleep_curl__mask_calico_patch_a",
-      "version": 1,
-      "status": "approved",
+      "version": 2,
+      "status": "processed",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/poses/manifest.json",
@@ -3042,7 +3086,7 @@
       },
       "output": {
         "file": "assets/cats/poses/body_torso__pose_sleep_curl__mask_calico_patch_a.png",
-        "sha256": "be17ef73bf6b450f697c52d905d18d59f48e4f39a42e88ab33512a35ef21f97b"
+        "sha256": "19d307c501a065a254a72a30701854dda09ddeab422878dbd5b7984d03038977"
       },
       "source": {
         "origin": "ai-generated",
@@ -3203,15 +3247,26 @@
           }
         ]
       },
-      "history": {
-        "state": "na",
-        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
-      }
+      "history": [
+        {
+          "version": 1,
+          "sha256": "be17ef73bf6b450f697c52d905d18d59f48e4f39a42e88ab33512a35ef21f97b",
+          "retiredAt": "2026-12-18",
+          "reason": "資產位元組於 PR #274 合併後更新；保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "pr",
+              "number": 274,
+              "mergeCommit": "e7642ebeb17b584d8716ae8f831bcdbc862dd63f"
+            }
+          ]
+        }
+      ]
     },
     {
       "assetId": "poses:body_torso__pose_sleep_curl__mask_calico_patch_b",
-      "version": 1,
-      "status": "approved",
+      "version": 2,
+      "status": "processed",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/poses/manifest.json",
@@ -3220,7 +3275,7 @@
       },
       "output": {
         "file": "assets/cats/poses/body_torso__pose_sleep_curl__mask_calico_patch_b.png",
-        "sha256": "b1b4ad16dce7523fe96643511aed4a489265953accf22cc4eaff87600a7ac3af"
+        "sha256": "b522d8660dbd04144018ea23f435b83b75253cec15fd1aad02c1061e4984eeec"
       },
       "source": {
         "origin": "ai-generated",
@@ -3381,10 +3436,21 @@
           }
         ]
       },
-      "history": {
-        "state": "na",
-        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
-      }
+      "history": [
+        {
+          "version": 1,
+          "sha256": "b1b4ad16dce7523fe96643511aed4a489265953accf22cc4eaff87600a7ac3af",
+          "retiredAt": "2026-12-18",
+          "reason": "資產位元組於 PR #274 合併後更新；保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "pr",
+              "number": 274,
+              "mergeCommit": "e7642ebeb17b584d8716ae8f831bcdbc862dd63f"
+            }
+          ]
+        }
+      ]
     },
     {
       "assetId": "poses:body_torso__pose_sleep_curl__mask_starry_rare",

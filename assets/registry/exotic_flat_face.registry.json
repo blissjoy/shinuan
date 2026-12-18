@@ -1313,7 +1313,7 @@
     },
     {
       "assetId": "exotic_flat_face:body_torso__chubby__mask_bicolor_tuxedo",
-      "version": 1,
+      "version": 2,
       "status": "processed",
       "classification": "formal",
       "runtimeRef": {
@@ -1323,7 +1323,7 @@
       },
       "output": {
         "file": "assets/cats/exotic_flat_face/body_torso__chubby__mask_bicolor_tuxedo.png",
-        "sha256": "a1ba964718420aade1504090cb08d13bba90cf586e5f7685bcd5ae20192a6b26"
+        "sha256": "5f84de49a5fa409c396ece335ec840f6697ea8403e30fdd92cd19701d7eebddf"
       },
       "source": {
         "origin": "ai-generated",
@@ -1465,14 +1465,25 @@
           }
         ]
       },
-      "history": {
-        "state": "na",
-        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
-      }
+      "history": [
+        {
+          "version": 1,
+          "sha256": "a1ba964718420aade1504090cb08d13bba90cf586e5f7685bcd5ae20192a6b26",
+          "retiredAt": "2026-12-18",
+          "reason": "資產位元組於 PR #282 合併後更新；保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "pr",
+              "number": 282,
+              "mergeCommit": "f133b452cebbe0ab7fad8c956fb5f135a95a774e"
+            }
+          ]
+        }
+      ]
     },
     {
       "assetId": "exotic_flat_face:body_torso__chubby__mask_calico_patch_a",
-      "version": 1,
+      "version": 2,
       "status": "processed",
       "classification": "formal",
       "runtimeRef": {
@@ -1482,7 +1493,7 @@
       },
       "output": {
         "file": "assets/cats/exotic_flat_face/body_torso__chubby__mask_calico_patch_a.png",
-        "sha256": "b938e8d2ee10afc78f7b1b99003696d747bbe3cf845f6f5a208c30d1785ff301"
+        "sha256": "edfc35ff8b97535415634a154ddddc769ccf04344d2c3c60e95e8726ac63623c"
       },
       "source": {
         "origin": "ai-generated",
@@ -1624,14 +1635,25 @@
           }
         ]
       },
-      "history": {
-        "state": "na",
-        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
-      }
+      "history": [
+        {
+          "version": 1,
+          "sha256": "b938e8d2ee10afc78f7b1b99003696d747bbe3cf845f6f5a208c30d1785ff301",
+          "retiredAt": "2026-12-18",
+          "reason": "資產位元組於 PR #274 合併後更新；保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "pr",
+              "number": 274,
+              "mergeCommit": "e7642ebeb17b584d8716ae8f831bcdbc862dd63f"
+            }
+          ]
+        }
+      ]
     },
     {
       "assetId": "exotic_flat_face:body_torso__chubby__mask_calico_patch_b",
-      "version": 1,
+      "version": 2,
       "status": "processed",
       "classification": "formal",
       "runtimeRef": {
@@ -1641,7 +1663,7 @@
       },
       "output": {
         "file": "assets/cats/exotic_flat_face/body_torso__chubby__mask_calico_patch_b.png",
-        "sha256": "1fcdb5907809cbcd720320c0ebe7f5a11c2e940580d738642ae9c4efc682cd01"
+        "sha256": "feaf515cea649550d636ad1e336945a824098d6f9c5483cc65c3ca8f1b893d22"
       },
       "source": {
         "origin": "ai-generated",
@@ -1783,10 +1805,21 @@
           }
         ]
       },
-      "history": {
-        "state": "na",
-        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
-      }
+      "history": [
+        {
+          "version": 1,
+          "sha256": "1fcdb5907809cbcd720320c0ebe7f5a11c2e940580d738642ae9c4efc682cd01",
+          "retiredAt": "2026-12-18",
+          "reason": "資產位元組於 PR #274 合併後更新；保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "pr",
+              "number": 274,
+              "mergeCommit": "e7642ebeb17b584d8716ae8f831bcdbc862dd63f"
+            }
+          ]
+        }
+      ]
     },
     {
       "assetId": "exotic_flat_face:body_torso__chubby__mask_starry_rare",
@@ -1949,7 +1982,7 @@
     },
     {
       "assetId": "exotic_flat_face:body_torso__chubby__mask_tabby_mackerel",
-      "version": 1,
+      "version": 2,
       "status": "processed",
       "classification": "formal",
       "runtimeRef": {
@@ -1959,7 +1992,7 @@
       },
       "output": {
         "file": "assets/cats/exotic_flat_face/body_torso__chubby__mask_tabby_mackerel.png",
-        "sha256": "57b3dc6a1a3eb636137631947285005c387cc0e821ab41fe10f3133faf790b24"
+        "sha256": "9c0a8340a5bb4f9264bc0a095eb75897217175eda2683d6f3a39b2a31d73f7bb"
       },
       "source": {
         "origin": "ai-generated",
@@ -2101,10 +2134,21 @@
           }
         ]
       },
-      "history": {
-        "state": "na",
-        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
-      }
+      "history": [
+        {
+          "version": 1,
+          "sha256": "57b3dc6a1a3eb636137631947285005c387cc0e821ab41fe10f3133faf790b24",
+          "retiredAt": "2026-12-18",
+          "reason": "資產位元組於 PR #282 合併後更新；保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "pr",
+              "number": 282,
+              "mergeCommit": "f133b452cebbe0ab7fad8c956fb5f135a95a774e"
+            }
+          ]
+        }
+      ]
     },
     {
       "assetId": "exotic_flat_face:chest_ruff__fluffy__fur_base",
@@ -5135,7 +5179,7 @@
     },
     {
       "assetId": "exotic_flat_face:head__flat_face__mask_bicolor_tuxedo",
-      "version": 1,
+      "version": 2,
       "status": "processed",
       "classification": "formal",
       "runtimeRef": {
@@ -5145,7 +5189,7 @@
       },
       "output": {
         "file": "assets/cats/exotic_flat_face/head__flat_face__mask_bicolor_tuxedo.png",
-        "sha256": "249dde02ca38c76ad6a8fc2aec4d6ca540d51959af4538715559fbade2ef5273"
+        "sha256": "5f3a88db90324ca0e26aafbb7a1620e35bef3f7f02631816c4ba98a493dee9eb"
       },
       "source": {
         "origin": "ai-generated",
@@ -5287,14 +5331,25 @@
           }
         ]
       },
-      "history": {
-        "state": "na",
-        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
-      }
+      "history": [
+        {
+          "version": 1,
+          "sha256": "249dde02ca38c76ad6a8fc2aec4d6ca540d51959af4538715559fbade2ef5273",
+          "retiredAt": "2026-12-18",
+          "reason": "資產位元組於 PR #282 合併後更新；保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "pr",
+              "number": 282,
+              "mergeCommit": "f133b452cebbe0ab7fad8c956fb5f135a95a774e"
+            }
+          ]
+        }
+      ]
     },
     {
       "assetId": "exotic_flat_face:head__flat_face__mask_calico_patch_a",
-      "version": 1,
+      "version": 2,
       "status": "processed",
       "classification": "formal",
       "runtimeRef": {
@@ -5304,7 +5359,7 @@
       },
       "output": {
         "file": "assets/cats/exotic_flat_face/head__flat_face__mask_calico_patch_a.png",
-        "sha256": "d4e29db4d3b58d11c23a860163ab2defae1026bbd2bb07fad4ff1d65727f0dca"
+        "sha256": "edaad13eca7d7f921aea7cb85090785fd993e619d454019cbc906e53f166ff2e"
       },
       "source": {
         "origin": "ai-generated",
@@ -5446,14 +5501,25 @@
           }
         ]
       },
-      "history": {
-        "state": "na",
-        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
-      }
+      "history": [
+        {
+          "version": 1,
+          "sha256": "d4e29db4d3b58d11c23a860163ab2defae1026bbd2bb07fad4ff1d65727f0dca",
+          "retiredAt": "2026-12-18",
+          "reason": "資產位元組於 PR #274 合併後更新；保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "pr",
+              "number": 274,
+              "mergeCommit": "e7642ebeb17b584d8716ae8f831bcdbc862dd63f"
+            }
+          ]
+        }
+      ]
     },
     {
       "assetId": "exotic_flat_face:head__flat_face__mask_calico_patch_b",
-      "version": 1,
+      "version": 2,
       "status": "processed",
       "classification": "formal",
       "runtimeRef": {
@@ -5463,7 +5529,7 @@
       },
       "output": {
         "file": "assets/cats/exotic_flat_face/head__flat_face__mask_calico_patch_b.png",
-        "sha256": "16ff55ff7a6d83b3be8d2a8aec866e50bc2a4bc3cc8413bd5cce74f80e622f4a"
+        "sha256": "2c5c2e8e6fe4e8d24cc36ce4c54f7708cf9c95df7443626aafbc3fd0491297e2"
       },
       "source": {
         "origin": "ai-generated",
@@ -5605,10 +5671,21 @@
           }
         ]
       },
-      "history": {
-        "state": "na",
-        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
-      }
+      "history": [
+        {
+          "version": 1,
+          "sha256": "16ff55ff7a6d83b3be8d2a8aec866e50bc2a4bc3cc8413bd5cce74f80e622f4a",
+          "retiredAt": "2026-12-18",
+          "reason": "資產位元組於 PR #274 合併後更新；保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "pr",
+              "number": 274,
+              "mergeCommit": "e7642ebeb17b584d8716ae8f831bcdbc862dd63f"
+            }
+          ]
+        }
+      ]
     },
     {
       "assetId": "exotic_flat_face:head__flat_face__mask_colorpoint",
@@ -5930,7 +6007,7 @@
     },
     {
       "assetId": "exotic_flat_face:head__flat_face__mask_tabby_mackerel",
-      "version": 1,
+      "version": 2,
       "status": "processed",
       "classification": "formal",
       "runtimeRef": {
@@ -5940,7 +6017,7 @@
       },
       "output": {
         "file": "assets/cats/exotic_flat_face/head__flat_face__mask_tabby_mackerel.png",
-        "sha256": "90463988a99bae6a137fb9b973f30fc30f3be2bc2126aaacde429227b10090d1"
+        "sha256": "bf8e943793d057814d9aa583bb45b42929f5dd152b7ee3fa1de2aba6b24d80e2"
       },
       "source": {
         "origin": "ai-generated",
@@ -6082,10 +6159,21 @@
           }
         ]
       },
-      "history": {
-        "state": "na",
-        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
-      }
+      "history": [
+        {
+          "version": 1,
+          "sha256": "90463988a99bae6a137fb9b973f30fc30f3be2bc2126aaacde429227b10090d1",
+          "retiredAt": "2026-12-18",
+          "reason": "資產位元組於 PR #282 合併後更新；保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "pr",
+              "number": 282,
+              "mergeCommit": "f133b452cebbe0ab7fad8c956fb5f135a95a774e"
+            }
+          ]
+        }
+      ]
     },
     {
       "assetId": "exotic_flat_face:leg_L__standard__fur_base",
