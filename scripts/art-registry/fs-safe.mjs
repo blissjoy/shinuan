@@ -49,7 +49,7 @@ export function createRealIo() {
   };
 }
 
-/** 路徑字面檢查（S14 §3.3）：只允許 Windows 磁碟絕對路徑，不得有 `..`、NUL、控制字元、UNC／裝置路徑、資料流。 */
+/** 路徑字面檢查（S14 §3.3）：只允許 Windows 磁碟絕對路徑，不得有 `..`、NUL、控制字元、UNC／裝置路徑、資料流。8.3 alias 由 realpath 核對，不以 `~N` 字串猜測。 */
 export function literalCheck(/** @type {unknown} */ p, /** @type {string} */ label) {
   if (typeof p !== 'string' || p.length === 0) throw new ExitError(EXIT_INPUT, `${label}：路徑不得為空`);
   if (/[\u0000-\u001F]/.test(p)) throw new ExitError(EXIT_INPUT, `${label}：路徑含 NUL 或控制字元`);
@@ -60,7 +60,6 @@ export function literalCheck(/** @type {unknown} */ p, /** @type {string} */ lab
   for (const seg of p.split(/[\\/]+/)) {
     if (seg === '..' || seg === '.') throw new ExitError(EXIT_INPUT, `${label}：路徑含 . 或 .. 段落`);
     if (seg.length > 0 && /[. ]$/.test(seg)) throw new ExitError(EXIT_INPUT, `${label}：路徑段落以句點或空白結尾`);
-    if (/~[0-9]/.test(seg)) throw new ExitError(EXIT_INPUT, `${label}：路徑含 8.3 短檔名`);
   }
 }
 
@@ -116,7 +115,7 @@ export async function assertRootSafe(io, root, label, opts = {}) {
   }
   const real = await io.realpath(abs);
   if (lower(real.replace(/[\\/]+$/, '')) !== lower(abs.replace(/[\\/]+$/, ''))) {
-    throw new ExitError(EXIT_INPUT, `${label}：realpath 與指定路徑不同（疑似 junction）`);
+    throw new ExitError(EXIT_INPUT, `${label}：realpath 與指定路徑不同（疑似 junction 或 8.3 短檔名）`);
   }
   return abs;
 }
@@ -149,6 +148,10 @@ async function assertNoSymlinkComponents(io, root, target, label) {
       throw new ExitError(EXIT_INPUT, `${label}：無法檢查路徑元件（${/** @type {any} */ (e)?.code ?? 'ERR'}）`);
     }
     if (st.isSymbolicLink()) throw new ExitError(EXIT_INPUT, `${label}：路徑含巢狀 junction 或 symbolic link`);
+    const real = await io.realpath(p);
+    if (lower(real.replace(/[\\/]+$/, '')) !== lower(resolve(p).replace(/[\\/]+$/, ''))) {
+      throw new ExitError(EXIT_INPUT, `${label}：路徑元件 realpath 不同（疑似 junction 或 8.3 短檔名）`);
+    }
   }
 }
 

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { main } from '../../scripts/art-registry/migrate.mjs';
-import { createRealIo, createSafeFs, sha256Hex } from '../../scripts/art-registry/fs-safe.mjs';
+import { assertRootSafe, createRealIo, createSafeFs, sha256Hex } from '../../scripts/art-registry/fs-safe.mjs';
 import { decodeCandidates, scanBuffer } from '../../scripts/art-registry/secret-scan.mjs';
 import { applyQa, buildEvidence, buildLegacy, renderBlockedReport } from '../../scripts/art-registry/evidence.mjs';
 import { applyS4b, computeTrace, findPromptAnchor, sweepPending } from '../../scripts/art-registry/s4b.mjs';
@@ -76,7 +76,6 @@ beforeAll(async () => {
   work = mkdtempSync(join(resolve(__dirname, '..', '..'), '.art-registry-migrate-'));
   const repo = freshRepo('clean');
   const r = await run(['build', '--as-of', AS_OF, '--repo-root', repo]);
-  console.log('ART_REGISTRY_TEST_PATH_DIAGNOSTIC', JSON.stringify({ repo, work, cwd: process.cwd(), err: r.err }));
   expect(r.code, r.err).toBe(0);
   Object.assign(cleanBytes, snapshot(repo));
 }, HEAVY_TIMEOUT);
@@ -207,6 +206,41 @@ describe('T5 路徑圍堵', () => {
       expect(calls).toEqual({ readFile: 0, writeFile: 0, rename: 0, mkdir: 0, unlink: 0 });
     }
     expect(existsSync(join(repo, 'assets/registry'))).toBe(false);
+  }, HEAVY_TIMEOUT);
+
+  it('一般波浪號路徑合法；realpath 解析成 8.3 alias 時仍拒絕', async () => {
+    const root = join(work, 'tilde~2026-root');
+    const sub = join(root, 'foo~2bar');
+    mkdirSync(sub, { recursive: true });
+    const file = join(sub, 'art~2026.json');
+    writeFileSync(file, '{"ok":true}');
+    const fs = createSafeFs({ io: createRealIo(), readRoots: [work], writeRules: [{ root: work, allow: () => true }] });
+    expect((await fs.readFile(file)).toString('utf8')).toBe('{"ok":true}');
+
+    const aliasRoot = join(work, 'RUNNER~1');
+    const fakeIo = {
+      ...createRealIo(),
+      lstat: async () => ({ isSymbolicLink: () => false }),
+      realpath: async () => join(work, 'RUNNER-LONG'),
+    };
+    await expect(assertRootSafe(fakeIo as any, aliasRoot, 'repo 根目錄', { allowUserProfile: true, mustExist: true }))
+      .rejects.toThrow(/realpath.*8\.3/);
+  }, HEAVY_TIMEOUT);
+
+  it('巢狀 8.3 alias 即使不是 symlink，也不得跨出安全根目錄', async () => {
+    const root = join(work, 'alias-root');
+    const alias = join(root, 'assets', 'RUNNER~1');
+    mkdirSync(alias, { recursive: true });
+    writeFileSync(join(alias, 'secret.json'), 'secret');
+    const outside = join(work, 'outside-alias-target');
+    mkdirSync(outside, { recursive: true });
+    const real = createRealIo();
+    const io = {
+      ...real,
+      realpath: async (p: string) => resolve(p) === resolve(alias) ? outside : real.realpath(p),
+    };
+    const fs = createSafeFs({ io, readRoots: [root], writeRules: [{ root, allow: () => true }] });
+    await expect(fs.readFile(join(alias, 'secret.json'))).rejects.toThrow(/realpath.*8\.3/);
   }, HEAVY_TIMEOUT);
 
   it('允許根目錄內的巢狀 junction／symlink 一律拒絕讀寫', async () => {
