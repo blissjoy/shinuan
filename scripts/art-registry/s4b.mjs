@@ -10,7 +10,7 @@
 
 import { join, posix } from 'node:path';
 import { sha256Hex, ExitError, EXIT_INPUT } from './fs-safe.mjs';
-import { SAVED_PREFIX } from './antigravity.mjs';
+import { savedBrainRel } from './antigravity.mjs';
 import { transcriptEvidenceId } from './s3b.mjs';
 
 const isMarker = (/** @type {any} */ v) => v !== null && typeof v === 'object' && !Array.isArray(v) && (v.state === 'unknown' || v.state === 'na') && typeof v.reason === 'string';
@@ -172,9 +172,9 @@ export async function applyS4b({ byCollection, s4b, s4Files, runtimeItems, riveM
     const refs = new Map();
     /** @type {Map<string, any>} */
     const deps = new Map();
-    const lowerSaved = SAVED_PREFIX.toLowerCase();
     const lowerApproved = approvedPrefix.toLowerCase();
-    const lowerRepo = s4b.repoUploadPrefix.toLowerCase();
+    // 預審 R1 N7：repo 上傳路徑以後綴標記（s4b.repoUploadMarker）比對，不寫死本機 repo 路徑
+    const lowerMarker = s4b.repoUploadMarker.toLowerCase();
     const candidateNote = L.kind === 'name-only' ? '（候選呼叫只依圖名對應）' : '';
     /** @param {string} sha @param {'out'|'raw'} kind @param {any} bound @param {string} how */
     const addDeps = (sha, kind, bound, how) => {
@@ -189,8 +189,10 @@ export async function applyS4b({ byCollection, s4b, s4Files, runtimeItems, riveM
       for (const p of c.imagePaths) {
         const lower = p.toLowerCase();
         const tAnchor = { type: 'evidence', id: transcriptEvidenceId(c.conv), anchor: `上傳參考圖 ${fileName(p)}：${c.conv} step ${c.stepIndex} 的 ImagePaths（上傳檔未保存）` };
-        if (lower.startsWith(lowerSaved)) {
-          const rel = p.slice(SAVED_PREFIX.length).split('\\').join('/');
+        const brainRel = savedBrainRel(p);
+        const markerAt = lower.indexOf(lowerMarker);
+        if (brainRel !== null) {
+          const rel = brainRel;
           const sha = archive.list.get(rel);
           if (!sha) {
             if (!refs.has(`t:${p}`)) refs.set(`t:${p}`, tAnchor);
@@ -217,8 +219,8 @@ export async function applyS4b({ byCollection, s4b, s4Files, runtimeItems, riveM
           }
           addDeps(sha, 'out', unknown(R.boundUploadUnsaved), 'dropbox-output');
           addDeps(sha, 'raw', unknown(R.boundRawMatch), 'dropbox-raw');
-        } else if (lower.startsWith(lowerRepo)) {
-          const repoRel = p.slice(s4b.repoUploadPrefix.length).split('\\').join('/');
+        } else if (/^[a-z]:\\/.test(lower) && markerAt > 0) {
+          const repoRel = p.slice(markerAt + lowerMarker.length).split('\\').join('/');
           const target = byFile.get(repoRel.toLowerCase());
           if (target && target !== e.assetId && !deps.has(target)) {
             deps.set(target, { assetId: target, relation: 'generation-reference', boundSha256: unknown(R.boundRepoPath) });

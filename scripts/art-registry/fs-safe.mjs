@@ -126,13 +126,15 @@ export async function assertRootSafe(io, root, label, opts = {}) {
  * @param {object} cfg
  * @param {ReturnType<typeof createRealIo>} cfg.io
  * @param {string[]} cfg.readRoots 讀取允許根目錄
+ * @param {string[]} [cfg.readFiles] 讀取允許的確切檔案（不放行所在目錄；預審 R1 N8）
  * @param {{ root: string, allow: (relPosix: string) => boolean }[]} cfg.writeRules 寫入白名單（根目錄＋相對路徑判斷）
  */
-export function createSafeFs({ io, readRoots, writeRules }) {
+export function createSafeFs({ io, readRoots, readFiles = [], writeRules }) {
+  const exactFiles = new Set(readFiles.map((f) => lower(resolve(f))));
   /** @param {string} p */
   function assertReadable(p) {
     literalCheck(p, '讀取目標');
-    const ok = readRoots.some((r) => isWithin(r, p)) || writeRules.some((w) => isWithin(w.root, p));
+    const ok = exactFiles.has(lower(resolve(p))) || readRoots.some((r) => isWithin(r, p)) || writeRules.some((w) => isWithin(w.root, p));
     if (!ok) throw new ExitError(EXIT_INPUT, '讀取目標不在允許根目錄內');
   }
   /** @param {string} p */

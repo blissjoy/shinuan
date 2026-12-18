@@ -115,8 +115,16 @@ function renderReport(plan) {
   }
   if (plan.s4?.qa) {
     const s = plan.s4;
-    L.push('', '## S4 證據副本與 approvals.qa 回填', '', `證據副本：${s.evidence.count} 檔、${s.evidence.bytes} bytes（其中 generation-transcript ${s.evidence.transcripts} 檔）；機密掃描與內嵌圖片偵測無命中。`);
+    L.push('', '## S4 證據副本與 approvals.qa 回填', '', `證據副本：本次來源 ${s.evidence.count} 檔、${s.evidence.bytes} bytes；evidence-index 共 ${s.evidence.indexed} 筆（其中 generation-transcript ${s.evidence.transcripts} 筆、沿用未變動的既有舊快照 ${s.evidence.carried} 筆）；機密掃描無命中，內嵌圖片偵測除下列 PO 例外外無命中。`);
     for (const x of s.exceptions ?? []) L.push('', `掃描例外（${x.decision}）：${x.source}｜${x.pattern}｜${x.count} 次｜${x.reason}`);
+    if (s.excluded) {
+      L.push('', `### 證據排除清單（只列名稱與原因）`, '');
+      L.push(`- 封存內未被任何條目引用的 transcript，不複製（設計 §7.1 第 2 點：transcript 由實際被引用的對話決定）：${s.excluded.transcripts.length} 份`);
+      L.push(...s.excluded.transcripts.map((/** @type {string} */ x) => `  - ${x}`));
+      L.push(`- 策展表列出但沒有條目、qa 分組或 po-decision 引用的檔案：${s.excluded.curatedUnreferenced.length} 份${s.excluded.curatedUnreferenced.length ? '（目前仍複製，見交付摘要）' : ''}`);
+      L.push(...s.excluded.curatedUnreferenced.map((/** @type {string} */ x) => `  - ${x}`));
+      L.push('- 機密掃描或內嵌圖片偵測擋下的檔案：0 份（有命中時整批停止並另寫中止報告）');
+    }
     L.push('', '| qa 分組 | 回填資產數 |', '| --- | --- |');
     for (const [k, v] of Object.entries(s.qa.perGroup)) L.push(`| ${k} | ${v} |`);
     L.push('', `approvals.qa 已回填 ${s.qa.filled} 筆；仍為 unknown ${s.qa.stillUnknown.length} 筆（查無 QA／審查報告）：`, '');
@@ -182,12 +190,15 @@ export async function main(argv, deps = {}) {
       await assertRootSafe(io, String(v), label, { allowUserProfile: false, mustExist: flag !== '--report-dir' });
       if (flag !== '--report-dir') readRoots.push(resolve(String(v)));
     }
+    // 預審 R1 N8：zip 與 .sha256.txt 只放行這兩個確切檔案；所在目錄仍做圍堵檢查，但不加入讀取根
+    /** @type {string[]} */
+    const readFiles = [];
     for (const flag of ['--antigravity-zip', '--antigravity-sha256-list']) {
       if (opts[flag] === undefined) continue;
       literalCheck(String(opts[flag]), flag);
-      const dir = dirname(resolve(String(opts[flag])));
-      await assertRootSafe(io, dir, `${flag} 所在目錄`, { allowUserProfile: false, mustExist: true });
-      readRoots.push(dir);
+      const file = resolve(String(opts[flag]));
+      await assertRootSafe(io, dirname(file), `${flag} 所在目錄`, { allowUserProfile: false, mustExist: true });
+      readFiles.push(file);
     }
     const agFlags = ['--antigravity-extract', '--antigravity-zip', '--antigravity-sha256-list'].filter((f) => opts[f] !== undefined);
     if (agFlags.length > 0 && (agFlags.length !== 3 || dropbox === undefined)) {
@@ -203,6 +214,7 @@ export async function main(argv, deps = {}) {
     const fs = createSafeFs({
       io,
       readRoots,
+      readFiles,
       writeRules: [
         { root: registryRoot, allow: (rel) => /^(index|[a-z_]+\.registry)\.json$/.test(rel) || /^evidence\//.test(rel) },
         ...(reportDir ? [{ root: reportDir, allow: (/** @type {string} */ rel) => rel === REPORT_NAME || rel === LINKAGE_REPORT_NAME || rel === BLOCKED_REPORT_NAME || rel === TRACE_REPORT_NAME }] : []),
@@ -214,7 +226,7 @@ export async function main(argv, deps = {}) {
     const loaded = loadStatic();
     const { schema, ajv, validate } = loaded;
     const curated = deps.curated ?? loaded.curated;
-    const plan = await buildPlan({ fs, repoRoot, schema, curated, dropboxRoot: dropbox === undefined ? null : resolve(String(dropbox)), gitShow: deps.gitShow ?? realGitShow(repoRoot), antigravity });
+    const plan = await buildPlan({ fs, repoRoot, schema, curated, dropboxRoot: dropbox === undefined ? null : resolve(String(dropbox)), gitShow: deps.gitShow ?? realGitShow(repoRoot), antigravity, asOf: opts['--as-of'] === undefined ? null : String(opts['--as-of']) });
     const validateDoc = (/** @type {string} */ name, /** @type {any} */ doc) => {
       if (!validate(doc)) throw new ExitError(EXIT_FINDING, `${name} 未通過 schema 驗證：${ajv.errorsText(validate.errors, { dataVar: 'doc' }).slice(0, 600)}`);
     };

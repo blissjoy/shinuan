@@ -159,7 +159,7 @@ export async function applyS3b({ byCollection, s3b, aiCollections, archive, csvR
 
       e.source.generator = {
         service: 'antigravity-generate-image',
-        serviceDetail: `${rule.serviceDetailPrefix}（D6 分界：第一筆 ${rule.boundaryModel} 失敗呼叫的送出時間 ${boundary.calledAt}；早於此記 ${rule.beforeModel}，等於或晚於記 ${rule.afterModel}）`,
+        serviceDetail: `${rule.serviceDetailPrefix}（D6 分界：第一筆 ${rule.boundaryModel} 失敗呼叫的送出時間 ${boundary.calledAt}；早於此記 ${rule.beforeModel}，等於或晚於記 ${rule.afterModel}）${linkageKind === 'name-only' ? '；本條目與呼叫僅依圖名對應、未經位元組或像素確認' : ''}`,
         model,
         parameters: { values },
         basis: [...convs.map((cv) => ({ type: 'evidence', id: transcriptEvidenceId(cv) })), ...rule.decisions.map(ref), ref(s3b.serviceBasis)],

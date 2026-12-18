@@ -1,6 +1,7 @@
 // SHINUAN-ART-DEV3（#272）S1／S4b｜登錄資料測試（T8）：真實 assets/registry 檔案的 schema、正規序列化、筆數與禁止項；
 // S4b 補段：不得殘留 S1 初始匯入占位、dependsOn 目標存在且不指向自身。
 // 開發自測，不等於獨立 QA 驗收。
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
@@ -108,5 +109,16 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
       }
     }
     expect(edges).toBeGreaterThan(0);
+  }, HEAVY_TIMEOUT);
+
+  it('218 筆 output.sha256 與 repo 實檔位元組雜湊一致（預審 R1 N9）', () => {
+    const all = docs.filter((d) => d.doc.kind === 'collection').flatMap((d) => d.doc.assets ?? []);
+    expect(all.length).toBe(218);
+    const bad: string[] = [];
+    for (const a of all) {
+      const actual = createHash('sha256').update(readFileSync(join(ROOT, a.output.file))).digest('hex');
+      if (actual !== a.output.sha256) bad.push(a.assetId);
+    }
+    expect(bad).toEqual([]);
   }, HEAVY_TIMEOUT);
 });

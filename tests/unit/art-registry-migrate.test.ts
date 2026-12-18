@@ -1,5 +1,5 @@
 // SHINUAN-ART-DEV3（#272）S1｜遷移工具測試：T1 重跑一致、T2 中斷續跑、T3 --as-of 無關、T5 圍堵、check、參數；S4b 回填與 L1～L7 判定見檔尾。
-// T4（證據副本竄改）屬 S4，不在本檔。S2a（Dropbox 雜湊索引、exotic rawPath、cutout 鏈）見檔尾。
+// T4（證據副本竄改不得覆寫）見 S4「證據日期與不可覆寫」。S2a（Dropbox 雜湊索引、exotic rawPath、cutout 鏈）見檔尾。
 // 開發自測，不等於獨立 QA 驗收。
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -472,7 +472,7 @@ describe.skipIf(userProfileTmp())('S3b 端對端（合成 mini 封存）', () =>
   const CONV = 'aaaaaaaa-0000-4000-8000-000000000001';
   const BOUNDARY_AT = '2026-12-11T10:29:59Z';
   const SAVED_AT = '2026-12-10T08:00:00Z';
-  const BRAIN_PREFIX = 'C:\\Users\\Joy\\.gemini\\antigravity\\brain\\';
+  const BRAIN_PREFIX = 'C:\\Users\\someone\\.gemini\\antigravity\\brain\\';
   const POSE_PNG = join(MINI_DROPBOX, 'art-assets', 'batches', 'batch-08', 'cutouts', 'pose_mini_body__fur_base.png');
 
   const csvTime = (iso: string) => {
@@ -620,6 +620,9 @@ describe('S4 證據掃描與回填', () => {
   });
   const ROOT = resolve('X:/mem-dropbox');
   const at = (rel: string) => join(ROOT, ...rel.split('\\'));
+  const REPO = resolve('X:/mem-repo');
+  const inRepo = (rel: string) => join(REPO, ...rel.split('/'));
+  const AS_OF_R1 = '2026-12-18';
 
   it('scanBuffer：命中只回報樣式名稱與次數，不回傳內容', () => {
     const secret = 'ghp_' + 'a'.repeat(36);
@@ -633,14 +636,14 @@ describe('S4 證據掃描與回填', () => {
   }, HEAVY_TIMEOUT);
 
   it('buildEvidence：無命中產出索引；有命中放進 blocked 且報告不含命中內容', async () => {
-    const s4 = { copiedAt: '2026-12-17', files: [
+    const s4 = { files: [
       { id: 'qa-report.a', role: 'qa-report', source: 'tasks\\A\\qa.md', dest: 'tasks/A/qa.md' },
       { id: 'qa-report.b', role: 'qa-report', source: 'tasks\\B\\qa.md', dest: 'tasks/B/qa.md' },
     ] };
     const secret = 'AKIA' + 'B'.repeat(16);
     const fs = memFs({ [at('tasks\\A\\qa.md')]: 'clean A', [at('tasks\\B\\qa.md')]: `leak ${secret}` });
     const findings: string[] = [];
-    const ev = await buildEvidence({ s4, byCollection: {}, archive: null, dropboxRoot: ROOT, fs, findings });
+    const ev = await buildEvidence({ s4, byCollection: {}, archive: null, dropboxRoot: ROOT, repoRoot: REPO, asOf: AS_OF_R1, fs, findings });
     expect(findings).toEqual([]);
     expect(ev.stats.count).toBe(2);
     expect(ev.blocked).toHaveLength(1);
@@ -653,8 +656,7 @@ describe('S4 證據掃描與回填', () => {
   it('buildEvidence：D7 例外只對指定檔＋指定內嵌圖片樣式生效，其他檔同樣式與機密樣式仍命中', async () => {
     const text = '文字敘述 data:image/ 不含圖片資料';
     const s4 = {
-      copiedAt: '2026-12-17',
-      scanExceptions: [{ source: 'tasks\\A\\qa.md', patterns: ['data:image/ URI'], reason: '誤判', decision: 'SHINUAN-ART-DEV3 D7' }],
+      scanExceptions: [{ source: 'tasks\\A\\qa.md', sha256: sha256Hex(Buffer.from(text)), patterns: ['data:image/ URI'], reason: '誤判', decision: 'SHINUAN-ART-DEV3 D7' }],
       files: [
         { id: 'qa-report.a', role: 'qa-report', source: 'tasks\\A\\qa.md', dest: 'tasks/A/qa.md' },
         { id: 'qa-report.b', role: 'qa-report', source: 'tasks\\B\\qa.md', dest: 'tasks/B/qa.md' },
@@ -662,11 +664,17 @@ describe('S4 證據掃描與回填', () => {
     };
     const ghp = 'ghp_' + 'c'.repeat(36);
     const run1 = async (a: string, b: string) =>
-      buildEvidence({ s4, byCollection: {}, archive: null, dropboxRoot: ROOT, fs: memFs({ [at('tasks\\A\\qa.md')]: a, [at('tasks\\B\\qa.md')]: b }), findings: [] });
+      buildEvidence({ s4, byCollection: {}, archive: null, dropboxRoot: ROOT, repoRoot: REPO, asOf: AS_OF_R1, fs: memFs({ [at('tasks\\A\\qa.md')]: a, [at('tasks\\B\\qa.md')]: b }), findings: [] });
     const r1 = await run1(text, 'clean');
     expect(r1.blocked).toEqual([]);
     expect(r1.exceptions).toHaveLength(1);
     expect(r1.exceptions[0]).toMatchObject({ source: 'tasks\\A\\qa.md', decision: 'SHINUAN-ART-DEV3 D7' });
+    // 例外條目 notes 註明例外（預審 R1 B2）
+    expect(r1.indexDoc!.files.find((f: any) => f.id === 'qa-report.a').notes).toContain('SHINUAN-ART-DEV3 D7 例外放行');
+    // 來源檔內容變了（sha256 不符釘住值）→ 例外失效、照樣擋下（預審 R1 N3）
+    const r5 = await run1(`${text} 增修`, 'clean');
+    expect(r5.exceptions).toEqual([]);
+    expect(r5.blocked.some((b) => b.source === 'tasks\\A\\qa.md' && b.kind === 'embedded')).toBe(true);
     const r2 = await run1(text, text);
     expect(r2.blocked.map((b) => b.source)).toEqual(['tasks\\B\\qa.md']);
     const r3 = await run1(`${text} ${ghp}`, 'clean');
@@ -676,13 +684,93 @@ describe('S4 證據掃描與回填', () => {
   }, HEAVY_TIMEOUT);
 
   it('buildEvidence：來源不存在與條目引用無副本的證據都是 FINDING', async () => {
-    const s4 = { copiedAt: '2026-12-17', files: [{ id: 'x', role: 'qa-report', source: 'tasks\\Z\\none.md', dest: 'tasks/Z/none.md' }] };
+    const s4 = { files: [{ id: 'x', role: 'qa-report', source: 'tasks\\Z\\none.md', dest: 'tasks/Z/none.md' }] };
     const byCollection = { c: [{ assetId: 'c:1', source: { prompt: { ref: { type: 'evidence', id: 'ghost.id' } } } }] };
     const findings: string[] = [];
-    await buildEvidence({ s4, byCollection, archive: null, dropboxRoot: ROOT, fs: memFs({}), findings });
+    await buildEvidence({ s4, byCollection, archive: null, dropboxRoot: ROOT, repoRoot: REPO, asOf: AS_OF_R1, fs: memFs({}), findings });
     expect(findings.some((f) => f.includes('證據來源不存在'))).toBe(true);
     expect(findings.some((f) => f.includes('ghost.id'))).toBe(true);
   }, HEAVY_TIMEOUT);
+
+  // 預審 R1 B1／B2：日期取 --as-of、同 sha256 沿用舊值、來源增修另存新快照、副本不可覆寫
+  describe('證據日期與不可覆寫', () => {
+    const s4 = {
+      files: [{ id: 'po-decisions.a.{date}', role: 'po-decisions', task: 'A', source: 'tasks\\A\\po-decisions.md', dest: 'tasks/A/po-decisions.{date}.md' }],
+      qaApprovals: [],
+    };
+    const byCollection = { c: [{ assetId: 'c:1', approvals: { po: { ref: { type: 'po-decision', task: 'A' } } } }] };
+    const go = async (files: Record<string, Buffer | string>, asOf: string | null = AS_OF_R1) => {
+      const findings: string[] = [];
+      const ev = await buildEvidence({ s4, byCollection, archive: null, dropboxRoot: ROOT, repoRoot: REPO, asOf, fs: memFs(files), findings });
+      return { ev, findings };
+    };
+    /** 模擬上一次 build 的結果寫進記憶體 repo */
+    const persist = (ev: any) => ({
+      [inRepo('assets/registry/evidence/index.json')]: JSON.stringify(ev.indexDoc),
+      ...Object.fromEntries(ev.copies.map((c: any) => [inRepo(c.rel), c.bytes])),
+    });
+
+    it('新增副本：{date} 代入 --as-of，copiedAt 與 secretScan.date 取 --as-of', async () => {
+      const { ev, findings } = await go({ [at('tasks\\A\\po-decisions.md')]: 'v1' });
+      expect(findings).toEqual([]);
+      const e = ev.indexDoc!.files[0];
+      expect(e).toMatchObject({ id: 'po-decisions.a.20261218', file: 'assets/registry/evidence/tasks/A/po-decisions.20261218.md', copiedAt: '2026-12-18', secretScan: { date: '2026-12-18' } });
+      expect(ev.idMap.get('po-decisions.a.{date}')).toBe('po-decisions.a.20261218');
+    }, HEAVY_TIMEOUT);
+
+    it('同來源同 sha256：換一天重跑仍沿用舊 id、檔名、copiedAt 與 secretScan.date', async () => {
+      const first = await go({ [at('tasks\\A\\po-decisions.md')]: 'v1' });
+      const again = await go({ ...persist(first.ev), [at('tasks\\A\\po-decisions.md')]: 'v1' }, '2026-12-25');
+      expect(again.findings).toEqual([]);
+      expect(again.ev.indexDoc).toEqual(first.ev.indexDoc);
+      expect(again.ev.stats.carried).toBe(0);
+    }, HEAVY_TIMEOUT);
+
+    it('來源增修：以新的 --as-of 另存新快照，舊快照條目原樣保留', async () => {
+      const first = await go({ [at('tasks\\A\\po-decisions.md')]: 'v1' });
+      const next = await go({ ...persist(first.ev), [at('tasks\\A\\po-decisions.md')]: 'v2' }, '2026-12-20');
+      expect(next.findings).toEqual([]);
+      expect(next.ev.indexDoc!.files.map((f: any) => [f.id, f.copiedAt])).toEqual([
+        ['po-decisions.a.20261218', '2026-12-18'],
+        ['po-decisions.a.20261220', '2026-12-20'],
+      ]);
+      expect(next.ev.stats.carried).toBe(1);
+      expect(next.ev.copies.map((c: any) => c.rel)).toEqual(['assets/registry/evidence/tasks/A/po-decisions.20261220.md']);
+    }, HEAVY_TIMEOUT);
+
+    it('來源增修但沿用同一天：同 id／同檔名已存在 → FINDING，不覆寫', async () => {
+      const first = await go({ [at('tasks\\A\\po-decisions.md')]: 'v1' });
+      const same = await go({ ...persist(first.ev), [at('tasks\\A\\po-decisions.md')]: 'v2' });
+      expect(same.findings.some((f) => f.includes('不得覆寫'))).toBe(true);
+      expect(same.ev.copies).toEqual([]);
+    }, HEAVY_TIMEOUT);
+
+    it('T4（B1）：既有副本被竄改 → FINDING、不放進 copies（不覆寫）', async () => {
+      const first = await go({ [at('tasks\\A\\po-decisions.md')]: 'v1' });
+      const tampered = { ...persist(first.ev), [inRepo(first.ev.copies[0]!.rel)]: 'tampered', [at('tasks\\A\\po-decisions.md')]: 'v1' };
+      const r = await go(tampered);
+      expect(r.findings.some((f) => f.includes('不得覆寫'))).toBe(true);
+      expect(r.ev.copies).toEqual([]);
+      // 沒有 evidence-index、但目標檔已存在且內容不同，同樣不得覆寫
+      const orphan = await go({ [inRepo('assets/registry/evidence/tasks/A/po-decisions.20261218.md')]: 'other', [at('tasks\\A\\po-decisions.md')]: 'v1' });
+      expect(orphan.findings.some((f) => f.includes('不得覆寫'))).toBe(true);
+      expect(orphan.ev.copies).toEqual([]);
+    }, HEAVY_TIMEOUT);
+
+    it('沒有 --as-of（check）時需要新增副本 → FINDING', async () => {
+      const r = await go({ [at('tasks\\A\\po-decisions.md')]: 'v1' }, null);
+      expect(r.findings.some((f) => f.includes('未提供 --as-of'))).toBe(true);
+    }, HEAVY_TIMEOUT);
+
+    it('頂層 notes 寫入封存 zip 檔名與 SHA256（預審 R1 B3）', async () => {
+      const findings: string[] = [];
+      const ev = await buildEvidence({
+        s4, byCollection, archive: null, archiveInfo: { zipName: 'brain.zip', zipSha256: 'f'.repeat(64) },
+        dropboxRoot: ROOT, repoRoot: REPO, asOf: AS_OF_R1, fs: memFs({ [at('tasks\\A\\po-decisions.md')]: 'v1' }), findings,
+      });
+      expect(ev.indexDoc!.notes).toContain(`brain.zip（SHA256 ${'f'.repeat(64)}）`);
+    }, HEAVY_TIMEOUT);
+  });
 
   it('applyQa：回填有紀錄者、沒有紀錄者維持 unknown、重複歸屬為 FINDING', () => {
     const mk = (file: string) => ({ assetId: `c:${file}`, version: 1, output: { file }, approvals: {} as any });
@@ -705,6 +793,15 @@ describe('S4 證據掃描與回填', () => {
     applyQa({ byCollection: { c: [mk('a.png')] }, s4: { ...s4, qaApprovals: [s4.qaApprovals[0], { ...s4.qaApprovals[0], id: 'g2' }] }, poGroups: [], haveIds: new Set(), findings: f2 });
     expect(f2.some((x) => x.includes('沒有副本'))).toBe(true);
     expect(f2.some((x) => x.includes('重複'))).toBe(true);
+    // 樣板 id（{date}）經 idMap 解析成實際 id 後才比對副本與寫入 note（預審 R1 B2）
+    const c = mk('a.png');
+    const g0 = s4.qaApprovals[0]!;
+    const s4d = { ...s4, qaApprovals: [{ ...g0, records: [{ ...g0.records[0]!, evidenceIds: ['po.{date}'] }] }] };
+    const f3: string[] = [];
+    applyQa({ byCollection: { c: [c] }, s4: s4d, poGroups: [], haveIds: new Set(['po.20261218']), idMap: new Map([['po.{date}', 'po.20261218']]), findings: f3 });
+    expect(f3).toEqual([]);
+    expect(c.approvals.qa[0].note).toContain('po.20261218');
+    expect(c.approvals.qa[0].note).not.toContain('{date}');
   }, HEAVY_TIMEOUT);
 
   it('buildLegacy：依種類排序、LF、雜湊不符為 FINDING', async () => {

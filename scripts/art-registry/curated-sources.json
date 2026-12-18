@@ -641,7 +641,7 @@
   "s4b": {
     "provenance": "DEV-3 S4b（task-package §7.6 第 13 點）：依設計 §4、§6、§11 與 PO 裁定 SHINUAN-ART-DEV3 D3（Q7 A、Q8 A、Q9 A、Q18 A、Q22 A）回填 source.references、processing、source.prompt、dependsOn 與其餘 S1 占位；行號出處為 SHINUAN-ART-01 WP-A-report.md、WP-D-report.md 證據副本與各批 Prompt 文件證據副本。",
     "pendingReason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理",
-    "repoUploadPrefix": "D:\\Joy codes\\shinuan\\",
+    "repoUploadMarker": "\\shinuan\\",
     "decision": { "task": "SHINUAN-ART-DEV3", "decision": "D3" },
     "wpA": "verification.wp-a-report",
     "wpD": "verification.wp-d-report",
@@ -688,11 +688,11 @@
     }
   },
   "s4": {
-    "provenance": "DEV-3 S4｜設計 DEV3-design.md §7（證據副本）、§9（legacy 清冊）、§15 Q13／Q14／Q15；PO 裁定 Q16 A（機密掃描有命中即整批停止）。來源檔路徑相對核准前綴；日期常數固定，不隨 --as-of 變動。",
-    "copiedAt": "2026-12-17",
+    "provenance": "DEV-3 S4｜設計 DEV3-design.md §7（證據副本）、§9（legacy 清冊）、§15 Q13／Q14／Q15；PO 裁定 Q16 A（機密掃描有命中即整批停止）。來源檔路徑相對核准前綴。id／dest 的 {date} 於新增副本時以 --as-of（YYYYMMDD）代入；同來源同 sha256 的既有副本沿用舊 id、檔名、copiedAt 與 secretScan.date（設計 §2.3 第 2 點；預審 R1 B2）。",
     "scanExceptions": [
       {
         "source": "tasks\\SHINUAN-ART-INTAKE-03\\review\\internal-review-report.md",
+        "sha256": "b25f823ac3f5edf14018f243416b02586a0f4522d0e51e4f1491c340a92468e0",
         "patterns": ["data:image/ URI"],
         "reason": "第 44 行為文字敘述「0 處 base64 圖片資料」，不含圖片資料，屬誤判；僅此檔此樣式例外，機密樣式不得例外",
         "decision": "SHINUAN-ART-DEV3 D7"
@@ -700,67 +700,67 @@
     ],
     "files": [
       {
-        "id": "po-decisions.shinuan-art-01.20261217",
+        "id": "po-decisions.shinuan-art-01.{date}",
         "role": "po-decisions",
         "task": "SHINUAN-ART-01",
         "source": "tasks\\SHINUAN-ART-01\\po-decisions.md",
-        "dest": "tasks/SHINUAN-ART-01/po-decisions.20261217.md",
+        "dest": "tasks/SHINUAN-ART-01/po-decisions.{date}.md",
         "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
       },
       {
-        "id": "po-decisions.shinuan-art-dev1.20261217",
+        "id": "po-decisions.shinuan-art-dev1.{date}",
         "role": "po-decisions",
         "task": "SHINUAN-ART-DEV1",
         "source": "tasks\\SHINUAN-ART-DEV1\\po-decisions.md",
-        "dest": "tasks/SHINUAN-ART-DEV1/po-decisions.20261217.md",
+        "dest": "tasks/SHINUAN-ART-DEV1/po-decisions.{date}.md",
         "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
       },
       {
-        "id": "po-decisions.shinuan-art-dev3.20261217",
+        "id": "po-decisions.shinuan-art-dev3.{date}",
         "role": "po-decisions",
         "task": "SHINUAN-ART-DEV3",
         "source": "tasks\\SHINUAN-ART-DEV3\\po-decisions.md",
-        "dest": "tasks/SHINUAN-ART-DEV3/po-decisions.20261217.md",
+        "dest": "tasks/SHINUAN-ART-DEV3/po-decisions.{date}.md",
         "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
       },
       {
-        "id": "po-decisions.shinuan-art-pose-01.20261217",
+        "id": "po-decisions.shinuan-art-pose-01.{date}",
         "role": "po-decisions",
         "task": "SHINUAN-ART-POSE-01",
         "source": "tasks\\SHINUAN-ART-POSE-01\\po-decisions.md",
-        "dest": "tasks/SHINUAN-ART-POSE-01/po-decisions.20261217.md",
+        "dest": "tasks/SHINUAN-ART-POSE-01/po-decisions.{date}.md",
         "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
       },
       {
-        "id": "po-decisions.shinuan-c-pose-01.20261217",
+        "id": "po-decisions.shinuan-c-pose-01.{date}",
         "role": "po-decisions",
         "task": "SHINUAN-C-POSE-01",
         "source": "tasks\\SHINUAN-C-POSE-01\\po-decisions.md",
-        "dest": "tasks/SHINUAN-C-POSE-01/po-decisions.20261217.md",
+        "dest": "tasks/SHINUAN-C-POSE-01/po-decisions.{date}.md",
         "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
       },
       {
-        "id": "po-decisions.shinuan-art-intake-01.20261217",
+        "id": "po-decisions.shinuan-art-intake-01.{date}",
         "role": "po-decisions",
         "task": "SHINUAN-ART-INTAKE-01",
         "source": "tasks\\SHINUAN-ART-INTAKE-01\\po-decisions.md",
-        "dest": "tasks/SHINUAN-ART-INTAKE-01/po-decisions.20261217.md",
+        "dest": "tasks/SHINUAN-ART-INTAKE-01/po-decisions.{date}.md",
         "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
       },
       {
-        "id": "po-decisions.shinuan-art-intake-02.20261217",
+        "id": "po-decisions.shinuan-art-intake-02.{date}",
         "role": "po-decisions",
         "task": "SHINUAN-ART-INTAKE-02",
         "source": "tasks\\SHINUAN-ART-INTAKE-02\\po-decisions.md",
-        "dest": "tasks/SHINUAN-ART-INTAKE-02/po-decisions.20261217.md",
+        "dest": "tasks/SHINUAN-ART-INTAKE-02/po-decisions.{date}.md",
         "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
       },
       {
-        "id": "po-decisions.shinuan-art-intake-03.20261217",
+        "id": "po-decisions.shinuan-art-intake-03.{date}",
         "role": "po-decisions",
         "task": "SHINUAN-ART-INTAKE-03",
         "source": "tasks\\SHINUAN-ART-INTAKE-03\\po-decisions.md",
-        "dest": "tasks/SHINUAN-ART-INTAKE-03/po-decisions.20261217.md",
+        "dest": "tasks/SHINUAN-ART-INTAKE-03/po-decisions.{date}.md",
         "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
       },
       {
@@ -1043,7 +1043,7 @@
               }
             ],
             "evidenceIds": [
-              "po-decisions.shinuan-art-intake-01.20261217"
+              "po-decisions.shinuan-art-intake-01.{date}"
             ],
             "note": "PO 書面例外裁定（INTAKE-01 D8）：獨立 QA FAIL 後仍准入庫"
           }
@@ -1130,7 +1130,7 @@
               }
             ],
             "evidenceIds": [
-              "po-decisions.shinuan-art-intake-01.20261217"
+              "po-decisions.shinuan-art-intake-01.{date}"
             ],
             "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收"
           }

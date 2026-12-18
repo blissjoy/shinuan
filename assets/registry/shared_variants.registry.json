@@ -209,7 +209,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -469,7 +469,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -729,7 +729,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -989,7 +989,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -1248,7 +1248,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -1507,7 +1507,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -1591,7 +1591,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-nano-banana-3",
           "parameters": {
             "values": {
@@ -1866,7 +1866,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-nano-banana-3",
           "parameters": {
             "values": {
@@ -2141,7 +2141,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-nano-banana-3",
           "parameters": {
             "values": {
@@ -2421,7 +2421,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-nano-banana-3",
           "parameters": {
             "values": {
@@ -2696,7 +2696,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-nano-banana-3",
           "parameters": {
             "values": {
@@ -2971,7 +2971,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -3204,7 +3204,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -3288,7 +3288,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -3515,7 +3515,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -3599,7 +3599,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-nano-banana-3",
           "parameters": {
             "values": {
@@ -3874,7 +3874,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-nano-banana-3",
           "parameters": {
             "values": {
@@ -4149,7 +4149,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-nano-banana-3",
           "parameters": {
             "values": {
@@ -4429,7 +4429,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-nano-banana-3",
           "parameters": {
             "values": {
@@ -4704,7 +4704,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-nano-banana-3",
           "parameters": {
             "values": {
@@ -4979,7 +4979,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -5212,7 +5212,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -5296,7 +5296,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -5523,7 +5523,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -5607,7 +5607,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-nano-banana-3",
           "parameters": {
             "values": {
@@ -5893,7 +5893,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-nano-banana-3",
           "parameters": {
             "values": {
@@ -6179,7 +6179,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-nano-banana-3",
           "parameters": {
             "values": {
@@ -6470,7 +6470,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-nano-banana-3",
           "parameters": {
             "values": {
@@ -6756,7 +6756,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-nano-banana-3",
           "parameters": {
             "values": {
@@ -7042,7 +7042,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -7275,7 +7275,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -7359,7 +7359,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -7586,7 +7586,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -7670,7 +7670,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-nano-banana-3",
           "parameters": {
             "values": {
@@ -7956,7 +7956,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-nano-banana-3",
           "parameters": {
             "values": {
@@ -8242,7 +8242,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-nano-banana-3",
           "parameters": {
             "values": {
@@ -8533,7 +8533,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-nano-banana-3",
           "parameters": {
             "values": {
@@ -8808,7 +8808,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-nano-banana-3",
           "parameters": {
             "values": {
@@ -9099,7 +9099,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -9333,7 +9333,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -9417,7 +9417,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -9645,7 +9645,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -9729,7 +9729,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -9963,7 +9963,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -10047,7 +10047,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -10275,7 +10275,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -10359,7 +10359,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -10593,7 +10593,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -10677,7 +10677,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -10909,7 +10909,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -10993,7 +10993,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -11227,7 +11227,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -11311,7 +11311,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -11539,7 +11539,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -11623,7 +11623,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -11857,7 +11857,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -11941,7 +11941,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -12169,7 +12169,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -12253,7 +12253,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -12487,7 +12487,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -12571,7 +12571,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -12803,7 +12803,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -12887,7 +12887,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -13121,7 +13121,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -13205,7 +13205,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -13443,7 +13443,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -13527,7 +13527,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -13761,7 +13761,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -13845,7 +13845,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -14083,7 +14083,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -14342,7 +14342,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -14426,7 +14426,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -14659,7 +14659,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -14743,7 +14743,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -14970,7 +14970,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -15054,7 +15054,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -15340,7 +15340,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -15626,7 +15626,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -15917,7 +15917,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -16203,7 +16203,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -16483,7 +16483,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -16769,7 +16769,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -17002,7 +17002,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -17086,7 +17086,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -17313,7 +17313,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -17397,7 +17397,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-nano-banana-3",
           "parameters": {
             "values": {
@@ -17677,7 +17677,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-nano-banana-3",
           "parameters": {
             "values": {
@@ -17957,7 +17957,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-nano-banana-3",
           "parameters": {
             "values": {
@@ -18237,7 +18237,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-nano-banana-3",
           "parameters": {
             "values": {
@@ -18517,7 +18517,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-nano-banana-3",
           "parameters": {
             "values": {
@@ -18797,7 +18797,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-nano-banana-3",
           "parameters": {
             "values": {
@@ -19077,7 +19077,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -19327,7 +19327,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -19411,7 +19411,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -19638,7 +19638,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -19722,7 +19722,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -20016,7 +20016,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -20306,7 +20306,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -20601,7 +20601,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -20887,7 +20887,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -21173,7 +21173,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -21635,7 +21635,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -21895,7 +21895,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -22155,7 +22155,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -22415,7 +22415,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -22674,7 +22674,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -22933,7 +22933,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -23017,7 +23017,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -23250,7 +23250,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -23334,7 +23334,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -23561,7 +23561,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -23645,7 +23645,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -23878,7 +23878,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -23962,7 +23962,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -24189,7 +24189,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -24273,7 +24273,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -24506,7 +24506,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [
@@ -24590,7 +24590,7 @@
         },
         "generator": {
           "service": "antigravity-generate-image",
-          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）",
+          "serviceDetail": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型（D6 分界：第一筆 gemini-nano-banana-3 失敗呼叫的送出時間 2026-12-11T10:29:59Z；早於此記 gemini-3.1-flash-image，等於或晚於記 gemini-nano-banana-3）；本條目與呼叫僅依圖名對應、未經位元組或像素確認",
           "model": "gemini-3.1-flash-image",
           "parameters": {
             "values": {
@@ -24817,7 +24817,7 @@
               "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
             },
             "assetVersion": 1,
-            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收；證據副本：po-decisions.shinuan-art-intake-01.20261218"
           }
         ],
         "po": [

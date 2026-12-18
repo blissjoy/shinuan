@@ -1,7 +1,7 @@
 // SHINUAN-ART-DEV3（#272）S1｜由 runtime 清冊與實際檔案在記憶體內建出完整寫入計畫（純函式，不寫檔）。
 // 來源欄位（source／processing／license 證據等）一律先標 unknown／na 標記，S2～S4 再回填；不產生任何假資料。
 
-import { join, posix } from 'node:path';
+import { basename, join, posix } from 'node:path';
 import { createCanonicalizer } from './canonical-json.mjs';
 import { sha256Hex } from './fs-safe.mjs';
 import { createRawResolver } from './dropbox-index.mjs';
@@ -116,9 +116,10 @@ function makeEntry({ assetId, status, classification, runtimeRef, file, sha256, 
  * @param {string | null} [cfg.dropboxRoot] 有值才回填 rawPath／rawSha256／rawStage（S2a）；null 維持 S1 標記
  * @param {((commit: string, path: string) => Promise<Buffer | null>) | null} [cfg.gitShow] S2b：以 git 讀取指定 commit 的檔案位元組（D13），不存在回 null
  * @param {{ extractRoot: string, zipPath: string, shaListPath: string } | null} [cfg.antigravity] S3b：有值才解析封存並套用 Antigravity 來源鏈（需 dropboxRoot 與 curated.s3b）
+ * @param {string | null} [cfg.asOf] --as-of（YYYY-MM-DD）；S4 新增證據副本的 copiedAt／secretScan.date／快照檔名日期（預審 R1 B2）
  * @returns {Promise<{ s2b: any, s3b: any, files: { path: string, rel: string, bytes: Buffer }[], findings: string[], counts: Record<string, number>, rawStats: Record<string, { total: number, matched: number }>, rawNotes: string[], rawUnreferenced: string[] }>}
  */
-export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = null, gitShow = null, antigravity = null }) {
+export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = null, gitShow = null, antigravity = null, asOf = null }) {
   const canon = createCanonicalizer(schema);
   const resolver = dropboxRoot
     ? await createRawResolver({ fs, dropboxRoot, approvedPrefix: curated.index.rawPathPolicy.approvedPrefix, sources: curated.dropboxSources })
@@ -317,12 +318,22 @@ export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = n
   let evidenceIndexDoc = null;
   if (curated.s4) {
     if (!dropboxRoot) throw new ExitError(EXIT_INPUT, 'curated 含 s4 區塊時必須指定 --dropbox-root');
-    const ev = await buildEvidence({ s4: curated.s4, byCollection, archive, dropboxRoot, fs, findings });
-    s4Result = { evidence: ev.stats, blocked: ev.blocked, exceptions: ev.exceptions, qa: null, legacy: null };
+    const ev = await buildEvidence({
+      s4: curated.s4,
+      byCollection,
+      archive,
+      archiveInfo: antigravity ? { zipName: basename(antigravity.zipPath), zipSha256: curated.s3b.archiveZipSha256 } : null,
+      dropboxRoot,
+      repoRoot,
+      asOf,
+      fs,
+      findings,
+    });
+    s4Result = { evidence: ev.stats, blocked: ev.blocked, exceptions: ev.exceptions, excluded: ev.excluded, qa: null, legacy: null };
     if (ev.blocked.length === 0) {
       for (const c of ev.copies) extra.push({ rel: c.rel, path: abs(repoRoot, c.rel), bytes: c.bytes });
       evidenceIndexDoc = ev.indexDoc;
-      s4Result.qa = applyQa({ byCollection, s4: curated.s4, poGroups: curated.s2b?.poApprovals ?? [], haveIds: new Set((ev.indexDoc?.files ?? []).map((/** @type {any} */ f) => f.id)), findings });
+      s4Result.qa = applyQa({ byCollection, s4: curated.s4, poGroups: curated.s2b?.poApprovals ?? [], haveIds: new Set((ev.indexDoc?.files ?? []).map((/** @type {any} */ f) => f.id)), idMap: ev.idMap, findings });
       const lg = curated.s4.legacy;
       let csvBytes;
       try {

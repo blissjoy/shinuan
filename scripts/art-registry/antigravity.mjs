@@ -12,8 +12,17 @@
 import { basename, join } from 'node:path';
 import { EXIT_FINDING, EXIT_INPUT, ExitError, sha256Hex } from './fs-safe.mjs';
 
-/** Antigravity 存檔路徑前綴（transcript 結果列原文）；換成 brain 相對路徑後到解壓目錄取檔。 */
-export const SAVED_PREFIX = 'C:\\Users\\Joy\\.gemini\\antigravity\\brain\\';
+/**
+ * Antigravity 存檔路徑（transcript 結果列原文）形如 `<磁碟>:\Users\<帳號>\.gemini\antigravity\brain\<相對路徑>`；
+ * 以結構與後綴比對取出 brain 相對路徑，程式不寫死使用者帳號目錄（預審 R1 N7）。
+ */
+const SAVED_PATH_RE = /^[A-Za-z]:\\Users\\[^\\]+\\\.gemini\\antigravity\\brain\\(.+)$/i;
+
+/** 存檔路徑 → brain 相對路徑（`/` 分隔）；不是 Antigravity 存檔路徑回 null。 */
+export function savedBrainRel(/** @type {string} */ p) {
+  const m = SAVED_PATH_RE.exec(p);
+  return m ? m[1].split('\\').join('/') : null;
+}
 
 const TRANSCRIPT_RE = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/\.system_generated\/logs\/transcript_full\.jsonl$/;
 const LINE_FILTER = /generate_image|Generated image is saved at|image failed to generate/i;
@@ -259,8 +268,9 @@ export async function loadArchive({ fs, extractRoot, zipPath, shaListPath, expec
     c.outSha256 = '';
     c.outExists = false;
     if (c.status !== 'saved') continue;
-    if (!c.outPath.startsWith(SAVED_PREFIX)) continue;
-    c.outRel = c.outPath.slice(SAVED_PREFIX.length).split('\\').join('/');
+    const rel = savedBrainRel(c.outPath);
+    if (rel === null) continue;
+    c.outRel = rel;
     const want = list.get(c.outRel);
     if (!want) continue;
     c.outSha256 = want;
