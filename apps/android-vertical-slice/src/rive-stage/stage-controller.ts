@@ -267,6 +267,9 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
     };
     const tilt = instance.numberProperty('petTilt');
     const blink = instance.triggerProperty?.('blinkTrigger');
+    if (!blink || typeof blink.trigger !== 'function') {
+      throw new StageError('contract', 'instance 缺少 blinkTrigger.trigger');
+    }
     const last: Partial<MotionFrame> = {};
     const write = (frame: MotionFrame) => {
       for (const key of Object.keys(channels) as (keyof MotionFrame)[]) {
@@ -275,13 +278,25 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
         last[key] = frame[key];
       }
     };
-    const life = new LifeMotion(write, () => blink?.trigger(), Math.random);
+    const life = new LifeMotion(write, () => {
+      try {
+        blink.trigger();
+      } catch (error) {
+        throw new StageError('contract', 'blinkTrigger: ' + errMsg(error), error);
+      }
+    }, Math.random);
+    let ambientEnabled = false;
+    let ambientReduced = false;
     const syncMotion = () => {
       const sleeping = curSleeping || requestedCore === 3;
       const reaction = !sleeping && requestedCore === 5 ? TOUCH_REACTIONS[touch] : undefined;
       // Tail touch renders core 0 but still owns the entire interaction window.
       const ambient = foreground && !sleeping && (requestedCore === 0 || requestedCore === 2);
-      life.reset(ambient, reduced);
+      if (ambient !== ambientEnabled || reduced !== ambientReduced) {
+        ambientEnabled = ambient;
+        ambientReduced = reduced;
+        life.reset(ambient, reduced);
+      }
       tilt?.set(reaction?.petTilt ?? 0);
       if (!ambient) write({
         lookX: reaction?.lookX ?? 0,

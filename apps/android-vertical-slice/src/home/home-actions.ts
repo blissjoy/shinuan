@@ -47,6 +47,7 @@ export interface HomeController {
   sleep(): Promise<void>;
   wake(): Promise<void>;
   water(): Promise<void>;
+  syncStage(): Promise<void>;
   dispose(): void;
 }
 
@@ -90,6 +91,18 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     }
   };
 
+  // Dispatch the first write immediately. A later command cannot reach the
+  // native VM until the previous write and its readback have settled.
+  let pending: Promise<void> | null = null;
+  const enqueue = (write: () => Promise<unknown>): Promise<void> => {
+    const run = () => disposed ? Promise.resolve() : safe(write);
+    const job = pending ? pending.then(run) : run();
+    pending = job;
+    return job.finally(() => {
+      if (pending === job) pending = null;
+    });
+  };
+
   const playTimed = async (index: number, ms: number, region?: TouchRegion): Promise<void> => {
     if (state.coreAnimIndex !== ANIM_IDLE || actionTimer !== null) return; // 播放中：忽略
     emit({ coreAnimIndex: index, region });
@@ -97,10 +110,10 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       if (actionTimer !== h) return;
       actionTimer = null;
       emit({ coreAnimIndex: ANIM_IDLE, region: undefined });
-      void safe(() => deps.apply(ANIM_IDLE));
+      void enqueue(() => deps.apply(ANIM_IDLE));
     }, ms);
     actionTimer = h;
-    await safe(() => region ? deps.apply(index, region) : deps.apply(index));
+    await enqueue(() => region ? deps.apply(index, region) : deps.apply(index));
   };
 
   const blockedBySleep = (): boolean => {
@@ -124,7 +137,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       clearAction();
       const generation = ++transition;
       emit({ coreAnimIndex: ANIM_SLEEP, isSleeping: true, region: undefined });
-      await safe(async () => {
+      await enqueue(async () => {
         await deps.apply(ANIM_SLEEP);
         if (!disposed && transition === generation) await deps.setSleeping(true);
       });
@@ -134,7 +147,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       clearAction();
       const generation = ++transition;
       emit({ coreAnimIndex: ANIM_IDLE, isSleeping: false });
-      await safe(async () => {
+      await enqueue(async () => {
         await deps.setSleeping(false);
         if (!disposed && transition === generation && state.coreAnimIndex === ANIM_IDLE) await deps.apply(ANIM_IDLE);
       });
@@ -142,6 +155,13 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     async water() {
       if (disposed || blockedBySleep()) return;
       showFeedback(WATER_FEEDBACK, WATER_MS); // 只出現 feedback，不借用 eat，coreAnimIndex 不變
+    },
+    syncStage() {
+      return enqueue(async () => {
+        const { coreAnimIndex, region, isSleeping } = state;
+        await deps.apply(coreAnimIndex, region);
+        if (!disposed) await deps.setSleeping(isSleeping);
+      });
     },
     dispose() {
       disposed = true;

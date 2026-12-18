@@ -8,8 +8,8 @@
  */
 
 import type { TouchRegion } from '@shinuan/cat-rive-bridge';
-import { forwardRef, type ComponentRef,useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
-import { useReduceMotion } from '../platform/reduce-motion';
+import { forwardRef, type ComponentRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { useSystemReduceMotion } from '../platform/reduce-motion';
 import { AppState, StyleSheet, View } from 'react-native';
 import { Fit, RiveView, type RiveFile, type ViewModelInstance } from '@rive-app/react-native';
 import type { EncodedSlot } from '../compose/kitten-compositor';
@@ -36,6 +36,7 @@ export interface StageRect {
 
 export interface StageSnapshot {
   kittenKey: string;
+  justMounted?: boolean;
   status: 'idle' | 'loading' | 'ready' | 'error';
   coreAnimIndex: number | null;
   isSleeping: boolean | null;
@@ -64,20 +65,32 @@ export const CatStage = forwardRef<CatStageController, CatStageProps>(function C
   ref,
 ) {
   const [stage, setStage] = useState<Handle | null>(null);
-  const reduced = useReduceMotion();
+  const reduced = useSystemReduceMotion();
   useEffect(() => {
     if (!stage) return;
+    let running: boolean | undefined;
     let timer: ReturnType<typeof setInterval> | undefined;
     const update = (state: string | null | undefined) => {
-      clearInterval(timer);
       const active = state === 'active';
+      if (running === active) return;
+      running = active;
+      clearInterval(timer);
       stage.setMotionMode(active, reduced);
       if (!active) return;
       let previous = perfNow();
       timer = setInterval(() => {
         const now = perfNow();
-        stage.tickMotion(now - previous);
-        previous = now;
+        try {
+          stage.tickMotion(now - previous);
+          previous = now;
+        } catch (error) {
+          clearInterval(timer);
+          const message = error instanceof Error ? error.message : String(error);
+          onStateRef.current?.({
+            kittenKey, status: 'error', coreAnimIndex: null, isSleeping: null,
+            error: { phase: 'contract', message: 'LifeMotion VM: ' + message },
+          });
+        }
       }, reduced ? 250 : 50);
     };
     const subscription = AppState.addEventListener('change', update);
@@ -87,7 +100,7 @@ export const CatStage = forwardRef<CatStageController, CatStageProps>(function C
       clearInterval(timer);
       stage.setMotionMode(false, reduced);
     };
-  }, [stage, reduced]);
+  }, [stage, reduced, kittenKey]);
   const handleRef = useRef<Handle | null>(null);
   const viewRef = useRef<ComponentRef<typeof View>>(null);
   const onStateRef = useRef(onState);
@@ -119,7 +132,7 @@ export const CatStage = forwardRef<CatStageController, CatStageProps>(function C
         const st = await h.readState();
         if (!cancelled) {
           STAGE_TIMING.endStage('ready', kittenKey); // #182：舞台就緒（stageReadyAfterAdoptMs 終點）
-          emit({ kittenKey, status: 'ready', ...st, error: null });
+          emit({ kittenKey, status: 'ready', justMounted: true, ...st, error: null });
         }
       } catch (e) {
         if (cancelled) return;
@@ -151,16 +164,18 @@ export const CatStage = forwardRef<CatStageController, CatStageProps>(function C
         const h = handleRef.current;
         if (!h) return null;
         const r = await h.setCoreAnim(index, region);
+        if (handleRef.current !== h) return null;
         const st = await h.readState();
-        emit({ kittenKey, status: 'ready', ...st, error: null });
+        if (handleRef.current === h) emit({ kittenKey, status: 'ready', ...st, error: null });
         return r;
       },
       async setSleeping(value) {
         const h = handleRef.current;
         if (!h) return null;
         const r = await h.setSleeping(value);
+        if (handleRef.current !== h) return null;
         const st = await h.readState();
-        emit({ kittenKey, status: 'ready', ...st, error: null });
+        if (handleRef.current === h) emit({ kittenKey, status: 'ready', ...st, error: null });
         return r;
       },
       async readState() {

@@ -12,7 +12,12 @@ const ease = (t: number) => t * t * (3 - 2 * t);
 
 export class LifeMotion {
   private elapsed = 0;
-  private blinkAt = 0;
+  private untilBlink = 0;
+
+  // Reserve one full scheduler step for crossing a non-aligned deadline.
+  private blinkDelay() {
+    return Math.min(5750, 3000 + Math.floor(this.sample() * 3000));
+  }
   private glanceAt = 0;
   private x = 0;
   private y = 0;
@@ -40,7 +45,7 @@ export class LifeMotion {
     this.x = this.y = 0;
     if (!active) return;
     this.write(rest);
-    this.blinkAt = 3000 + Math.floor(this.sample() * 3000);
+    this.untilBlink = this.blinkDelay();
     this.glanceAt = 1500 + this.sample() * 2000;
   }
 
@@ -56,9 +61,12 @@ export class LifeMotion {
     }
     // Drop stale frames after a stall. Never replay missed blinks.
     this.elapsed += Math.min(ms, 250);
-    if (this.elapsed >= this.blinkAt) {
+    // Count actual foreground time independently of the pose easing cap.
+    // A blocked JS thread can only deliver one overdue blink on resumption.
+    this.untilBlink -= ms;
+    if (this.untilBlink <= 0) {
       this.blink();
-      this.blinkAt = this.elapsed + 3000 + Math.floor(this.sample() * 3000);
+      this.untilBlink = this.blinkDelay();
     }
     const age = this.elapsed - this.glanceAt;
     if (this.reduced || age < 0) return;

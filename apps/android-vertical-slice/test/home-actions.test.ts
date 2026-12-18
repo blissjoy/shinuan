@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { createRequire } from 'node:module';
+import { act, createElement } from 'react';
+import { describe, expect, it, vi } from 'vitest';
 import {
   EAT_MS,
   PET_MS,
@@ -143,4 +145,68 @@ it('快速睡醒與撫摸時，舊的非同步睡眠指令不得覆寫最新互�
   expect(applied).toEqual([3, 5]);
   expect(sleeps).toEqual([false]);
   expect(c.getState()).toMatchObject({ coreAnimIndex: 5, isSleeping: false });
+});
+
+// Use the workspace's React DOM renderer with a hostless native View.
+it('CatStage subscribes without a nursery Provider and changes live cadence', async () => {
+  const webRequire = createRequire(new URL('../../web-vertical-slice/package.json', import.meta.url));
+  const { createRoot } = webRequire('react-dom/client');
+  let change!: (v: boolean) => void;
+  let app!: (s: string) => void;
+  const remove = vi.fn();
+  const stage = {
+    setMotionMode: vi.fn(), tickMotion: vi.fn(), dispose: vi.fn(), readState: async () => ({}),
+  };
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  vi.stubGlobal('window', { HTMLIFrameElement: class {}, document: {} });
+  vi.doMock('react-native', () => ({
+    View: () => null, StyleSheet: { create: (s: unknown) => s },
+    AccessibilityInfo: {
+      isReduceMotionEnabled: async () => true,
+      addEventListener: (_: string, fn: typeof change) => { change = fn; return { remove }; },
+    },
+    AppState: {
+      currentState: 'active',
+      addEventListener: (_: string, fn: typeof app) => { app = fn; return { remove }; },
+    },
+  }));
+  vi.doMock('@rive-app/react-native', () => ({ Fit: {}, RiveView: () => null }));
+  vi.doMock('../src/rive-stage/rive-assets', () => ({ loadRivBytes: async () => [] }));
+  vi.doMock('../src/rive-stage/rive-factory', () => ({ riveFactory: {} }));
+  vi.doMock('../src/rive-stage/stage-controller', () => ({ mountStage: async () => stage }));
+  vi.doMock('../src/perf/stage-timing-runtime', () => ({ perfNow: Date.now, STAGE_TIMING: { endStage() {} } }));
+  const root = createRoot({ nodeType: 1, tagName: 'DIV', addEventListener() {}, ownerDocument: { addEventListener() {} } });
+  try {
+    const { CatStage } = await import('../src/rive-stage/CatStage');
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    const onState = vi.fn();
+    await act(async () => root.render(createElement(CatStage, { kittenKey: 'a', slots: [], onState })));
+    expect(onState).toHaveBeenCalledWith(expect.objectContaining({ justMounted: true }));
+    expect(stage.setMotionMode).toHaveBeenLastCalledWith(true, true);
+    vi.advanceTimersByTime(250);
+    expect(stage.tickMotion).toHaveBeenCalledTimes(1);
+    await act(async () => change(false));
+    expect(stage.setMotionMode).toHaveBeenLastCalledWith(true, false);
+    vi.advanceTimersByTime(250);
+    expect(stage.tickMotion).toHaveBeenCalledTimes(6);
+    app('background');
+    vi.advanceTimersByTime(500);
+    expect(stage.tickMotion).toHaveBeenCalledTimes(6);
+    app('active');
+    await act(async () => change(true));
+    vi.advanceTimersByTime(250);
+    expect(stage.tickMotion).toHaveBeenCalledTimes(7);
+    stage.tickMotion.mockImplementationOnce(() => { throw new Error('blinkTrigger failed'); });
+    vi.advanceTimersByTime(1000);
+    expect(stage.tickMotion).toHaveBeenCalledTimes(8);
+    expect(onState).toHaveBeenLastCalledWith(expect.objectContaining({
+      status: 'error', error: { phase: 'contract', message: 'LifeMotion VM: blinkTrigger failed' },
+    }));
+  } finally {
+    await act(async () => root.unmount());
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  }
+  expect(remove).toHaveBeenCalled();
+  expect(stage.dispose).toHaveBeenCalledOnce();
 });

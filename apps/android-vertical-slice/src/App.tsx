@@ -818,7 +818,11 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           home={home}
           stageRef={stageRef}
           snapshot={snap}
-          onState={setSnap}
+          onState={snapshot => {
+            setSnap(snapshot);
+            // A replacement VM starts at idle even when Home is asleep.
+            if (snapshot.justMounted) void homeRef.current?.syncStage();
+          }}
           onStageRect={onStageRect}
           onPet={region => void homeRef.current?.pet(region)}
           onEat={() => void homeRef.current?.eat()}
