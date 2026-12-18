@@ -76,7 +76,7 @@ beforeAll(async () => {
   work = mkdtempSync(join(tmpdir(), 'art-registry-migrate-'));
   const repo = freshRepo('clean');
   const r = await run(['build', '--as-of', AS_OF, '--repo-root', repo]);
-  expect(r.code).toBe(0);
+  expect(r.code, r.err).toBe(0);
   Object.assign(cleanBytes, snapshot(repo));
 }, HEAVY_TIMEOUT);
 
