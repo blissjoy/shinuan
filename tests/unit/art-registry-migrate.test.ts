@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { main } from '../../scripts/art-registry/migrate.mjs';
 import { createRealIo, createSafeFs, sha256Hex } from '../../scripts/art-registry/fs-safe.mjs';
-import { scanBuffer } from '../../scripts/art-registry/secret-scan.mjs';
+import { decodeCandidates, scanBuffer } from '../../scripts/art-registry/secret-scan.mjs';
 import { applyQa, buildEvidence, buildLegacy, renderBlockedReport } from '../../scripts/art-registry/evidence.mjs';
 import { applyS4b, computeTrace, findPromptAnchor, sweepPending } from '../../scripts/art-registry/s4b.mjs';
 
@@ -633,6 +633,31 @@ describe('S4 證據掃描與回填', () => {
     const e = scanBuffer(Buffer.from('<img src="data:image/png;base64,AAAA">', 'utf8'));
     expect(e.embedded.length).toBeGreaterThan(0);
     expect(scanBuffer(Buffer.from('一般文字報告，沒有任何機密。', 'utf8'))).toEqual({ secrets: [], embedded: [] });
+  }, HEAVY_TIMEOUT);
+
+  it('scanBuffer：UTF-16 LE／BE（有無 BOM、奇數位移）的機密與內嵌圖片樣式都會命中（Codex R1 B1）', () => {
+    const secret = 'ghp_' + 'b'.repeat(36);
+    const text = `報告 token=${secret}\n<img src="data:image/png;base64,AAAA">`;
+    const le = Buffer.from(text, 'utf16le');
+    const be = Buffer.from(le).swap16();
+    const variants = [
+      le,
+      be,
+      Buffer.concat([Buffer.from([0xff, 0xfe]), le]),
+      Buffer.concat([Buffer.from([0xfe, 0xff]), be]),
+      Buffer.concat([Buffer.from([0x41]), le]),
+      Buffer.concat([Buffer.from([0x41]), be]),
+    ];
+    for (const v of variants) {
+      const r = scanBuffer(v);
+      expect(r.secrets.map((h) => h.pattern)).toEqual(['github-token（ghp_／gho_／ghs_／github_pat_）']);
+      expect(r.secrets[0]?.count).toBe(1);
+      expect(r.embedded.map((h) => h.pattern)).toContain('data:image/ URI');
+      expect(JSON.stringify(r)).not.toContain(secret);
+    }
+    // 不含 NUL 的 UTF-8 文字只解碼一次；同一命中不因多種解碼而重複計數
+    expect(decodeCandidates(Buffer.from('abc', 'utf8'))).toHaveLength(1);
+    expect(scanBuffer(Buffer.from(`${secret}\0`, 'utf8')).secrets[0]?.count).toBe(1);
   }, HEAVY_TIMEOUT);
 
   it('buildEvidence：無命中產出索引；有命中放進 blocked 且報告不含命中內容', async () => {
