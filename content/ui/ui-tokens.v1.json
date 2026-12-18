@@ -57,7 +57,17 @@
     "size.card.image": 136,
     "size.lock.avatar": 72,
     "size.check": 24,
-    "size.diag.maxHeight": 320
+    "size.diag.maxHeight": 320,
+    "layout.home.minHeight": 540,
+    "layout.home.chromeOffset": 112
+  },
+  "literals": {
+    "size.home.navButtonMinWidth": "4.25em",
+    "effect.home.glow": "rgb(77 45 25 / 24%)"
+  },
+  "literalNotes": {
+    "size.home.navButtonMinWidth": "本單新增（#289）：首頁導覽按鈕最小寬度（em 單位，非 px）",
+    "effect.home.glow": "本單新增（#289）：首頁互動區光暈色（含透明度，非 #RRGGBB，故不放 colors）"
   },
   "dimensionNotes": {
     "layout.viewport.width": "本單新增（E7）：基準視口 390×844，電腦瀏覽器以置中手機寬度欄位呈現",

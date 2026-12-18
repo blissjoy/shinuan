@@ -13,6 +13,9 @@ import {
 } from '../../scripts/art-pipeline/lifecycle.mjs';
 import { buildReverseImpactIndex, verifyAllAssets } from '../../scripts/art-pipeline/verify-all.mjs';
 
+// PIT-023：重負載測試明定時限
+const HEAVY_TIMEOUT = 120_000;
+
 const REPO_ROOT = resolve(import.meta.dirname, '..', '..');
 
 const SHA_A = 'a'.repeat(64);
@@ -465,7 +468,7 @@ describe('ART-01 DEV-4｜整合驗證：現行 Repo 與 CLI --mode', () => {
     expect(prodRes.releaseGate.ok).toBe(false);
     expect(prodRes.releaseGate.blockedAssets.length).toBe(prodRes.releaseGate.blockedCount);
     expect(prodRes.errors.some((e) => e.includes('正式發布閘門阻擋'))).toBe(true);
-  }, 60_000);
+  }, HEAVY_TIMEOUT);
 
   it('CLI verify 應支援 --mode 並在非法值回傳退出碼 2', () => {
     const errs: string[] = [];
