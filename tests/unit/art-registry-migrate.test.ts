@@ -19,6 +19,7 @@ const REGISTRY_FILES = [
   'shared_variants',
   'poses',
   'limb_masks',
+  'pattern_masks',
   'scene',
   'art_references',
   'rive',
@@ -233,7 +234,7 @@ function readAssets(repo: string, collection: string) {
 }
 
 describe.skipIf(userProfileTmp())('S2a Dropbox 回填 rawPath／rawSha256／rawStage', () => {
-  it('五個 PNG 集合回填：exotic 以雜湊選目錄（排除同名誘餌）、cutout 鏈依輸出雜湊', async () => {
+  it('六個 PNG 集合回填：exotic 以雜湊選目錄（排除同名誘餌）、cutout 鏈依輸出雜湊', async () => {
     const repo = freshRepo('s2a-fill');
     const dropbox = join(work, 's2a-fill-dropbox');
     cpSync(MINI_DROPBOX, dropbox, { recursive: true });

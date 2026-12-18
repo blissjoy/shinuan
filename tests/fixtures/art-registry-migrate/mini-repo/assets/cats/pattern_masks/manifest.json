@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 2,
+  "task": "SHINUAN-ART-02",
+  "pipelineVersion": "shinuan-art-intake/v1",
+  "mode": "black_mask",
+  "filesCount": 1,
+  "files": [
+    {
+      "file": "arm_L__mini__mask_pattern.png",
+      "partId": "arm_L",
+      "variantId": "mini",
+      "layer": "mask_pattern",
+      "source": "batch-11/arm_L__mini__mask_pattern.png",
+      "sourceFormat": "jpeg",
+      "sourceSha256": "4ee68fba8375e09bc2bc793744448d81867acef3d4b5d483a4d131687b3eb66f",
+      "referenceFurBase": "assets/cats/shared_variants/arm_L__mini__fur_base.png",
+      "referenceSha256": "cb17fc7f1dcbdaa22c63185b9c157a30f47c42cbec02eea302b2d756b21fa7ff",
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "bytes": 1,
+      "sha256": "4ee68fba8375e09bc2bc793744448d81867acef3d4b5d483a4d131687b3eb66f",
+      "contentBBox": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+      }
+    }
+  ]
+}

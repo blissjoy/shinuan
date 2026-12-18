@@ -99,6 +99,27 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
     }
   }, HEAVY_TIMEOUT);
 
+
+  it('pattern_masks：逐筆輸出雜湊、runtimeRef 與 referenceFurBase 雜湊綁定一致', () => {
+    const manifest = JSON.parse(readFileSync(join(ROOT, 'assets/cats/pattern_masks/manifest.json'), 'utf8'));
+    const collection = docs.find((d) => d.doc.kind === 'collection' && d.doc.collection === 'pattern_masks')?.doc;
+    expect(collection).toBeDefined();
+    expect(collection.assets).toHaveLength(manifest.files.length);
+    const all = docs.filter((d) => d.doc.kind === 'collection').flatMap((d) => d.doc.assets ?? []);
+    const byFile = new Map(all.map((a) => [a.output.file, a]));
+    for (const item of manifest.files) {
+      const file = `assets/cats/pattern_masks/${item.file}`;
+      const asset = byFile.get(file);
+      expect(asset, file).toBeDefined();
+      expect(asset.output.sha256).toBe(item.sha256);
+      expect(asset.runtimeRef).toEqual({ manifest: 'assets/cats/pattern_masks/manifest.json', keyField: 'file', key: item.file });
+      const base = byFile.get(item.referenceFurBase);
+      expect(base, item.referenceFurBase).toBeDefined();
+      expect(base.output.sha256).toBe(item.referenceSha256);
+      expect(asset.dependsOn).toEqual([{ assetId: base.assetId, relation: 'reference-fur-base', boundSha256: item.referenceSha256 }]);
+    }
+  }, HEAVY_TIMEOUT);
+
   it('S4b：不殘留「S1 初始匯入尚未取證」占位', () => {
     const pending = JSON.parse(readFileSync(join(ROOT, 'scripts/art-registry/curated-sources.json'), 'utf8')).s4b.pendingReason as string;
     expect(pending).toContain('S1 初始匯入尚未取證');

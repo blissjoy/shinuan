@@ -42,6 +42,14 @@
         ]
       },
       {
+        "collection": "pattern_masks",
+        "registryFile": "assets/registry/pattern_masks.registry.json",
+        "runtimeManifest": "assets/cats/pattern_masks/manifest.json",
+        "coverageGlobs": [
+          "assets/cats/pattern_masks/*.png"
+        ]
+      },
+      {
         "collection": "scene",
         "registryFile": "assets/registry/scene.registry.json",
         "runtimeManifest": "assets/scene/manifest.json",
@@ -623,18 +631,36 @@
       "expectedBoundaryCalledAt": "2026-12-11T10:29:59Z",
       "serviceDetailPrefix": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型",
       "decisions": [
-        { "task": "SHINUAN-ART-DEV3", "decision": "D5" },
-        { "task": "SHINUAN-ART-DEV3", "decision": "D6" }
+        {
+          "task": "SHINUAN-ART-DEV3",
+          "decision": "D5"
+        },
+        {
+          "task": "SHINUAN-ART-DEV3",
+          "decision": "D6"
+        }
       ]
     },
-    "serviceBasis": { "task": "SHINUAN-ART-DEV1", "decision": "D3" },
-    "pixelCollections": ["exotic_flat_face", "scene"],
+    "serviceBasis": {
+      "task": "SHINUAN-ART-DEV1",
+      "decision": "D3"
+    },
+    "pixelCollections": [
+      "exotic_flat_face",
+      "scene"
+    ],
     "geminiWeb": {
       "modelUnknownReason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）",
       "parametersUnknownReason": "Gemini 網頁版生圖未留存參數紀錄",
       "basis": [
-        { "task": "SHINUAN-ART-01", "decision": "D9" },
-        { "task": "SHINUAN-ART-DEV1", "decision": "D3" }
+        {
+          "task": "SHINUAN-ART-01",
+          "decision": "D9"
+        },
+        {
+          "task": "SHINUAN-ART-DEV1",
+          "decision": "D3"
+        }
       ]
     }
   },
@@ -642,7 +668,10 @@
     "provenance": "DEV-3 S4b（task-package §7.6 第 13 點）：依設計 §4、§6、§11 與 PO 裁定 SHINUAN-ART-DEV3 D3（Q7 A、Q8 A、Q9 A、Q18 A、Q22 A）回填 source.references、processing、source.prompt、dependsOn 與其餘 S1 占位；行號出處為 SHINUAN-ART-01 WP-A-report.md、WP-D-report.md 證據副本與各批 Prompt 文件證據副本。",
     "pendingReason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理",
     "repoUploadMarker": "\\shinuan\\",
-    "decision": { "task": "SHINUAN-ART-DEV3", "decision": "D3" },
+    "decision": {
+      "task": "SHINUAN-ART-DEV3",
+      "decision": "D3"
+    },
     "wpA": "verification.wp-a-report",
     "wpD": "verification.wp-d-report",
     "anchors": {
@@ -655,15 +684,36 @@
       "riveBuildScript": "第 541～551 行：runtime 清冊的 riveCliVersion 由本腳本寫入"
     },
     "promptDocs": [
-      { "rawDir": "art-assets\\batches\\batch-06\\cutouts\\", "evidenceId": "prompts.batch-06", "use": "license-second", "recordedAt": "2026-12-12", "summary": "batch-06 既有 Prompt 紀錄（prompts-log.md 第 3 行整理時間 2026-12-12 09:56 台北時間；PO 裁定 SHINUAN-ART-DEV3 D3 採 Q9 A 列為第二筆 prompt-record）" },
-      { "rawDir": "art-assets\\batches\\batch-08\\cutouts\\", "evidenceId": "prompts.batch-08", "use": "source" },
-      { "rawDir": "art-assets\\batches\\batch-10\\cutouts\\", "evidenceId": "prompts.batch-10", "use": "source" }
+      {
+        "rawDir": "art-assets\\batches\\batch-06\\cutouts\\",
+        "evidenceId": "prompts.batch-06",
+        "use": "license-second",
+        "recordedAt": "2026-12-12",
+        "summary": "batch-06 既有 Prompt 紀錄（prompts-log.md 第 3 行整理時間 2026-12-12 09:56 台北時間；PO 裁定 SHINUAN-ART-DEV3 D3 採 Q9 A 列為第二筆 prompt-record）"
+      },
+      {
+        "rawDir": "art-assets\\batches\\batch-08\\cutouts\\",
+        "evidenceId": "prompts.batch-08",
+        "use": "source"
+      },
+      {
+        "rawDir": "art-assets\\batches\\batch-10\\cutouts\\",
+        "evidenceId": "prompts.batch-10",
+        "use": "source"
+      }
     ],
     "promptComments": [
-      { "rawDir": "art-assets\\batches\\batch-09\\cutouts\\", "issue": 250, "commentId": 7735302315 }
+      {
+        "rawDir": "art-assets\\batches\\batch-09\\cutouts\\",
+        "issue": 250,
+        "commentId": 7735302315
+      }
     ],
     "promptUnknownDirs": [
-      { "rawDir": "art-assets\\batches\\batch-02\\cutouts\\", "reason": "scene 道具 4、狀態圖示 8 的 Prompt 未存檔（WP-A-report 第 142 行）" }
+      {
+        "rawDir": "art-assets\\batches\\batch-02\\cutouts\\",
+        "reason": "scene 道具 4、狀態圖示 8 的 Prompt 未存檔（WP-A-report 第 142 行）"
+      }
     ],
     "reasons": {
       "promptDocNoEntry": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown",
@@ -693,7 +743,9 @@
       {
         "source": "tasks\\SHINUAN-ART-INTAKE-03\\review\\internal-review-report.md",
         "sha256": "b25f823ac3f5edf14018f243416b02586a0f4522d0e51e4f1491c340a92468e0",
-        "patterns": ["data:image/ URI"],
+        "patterns": [
+          "data:image/ URI"
+        ],
         "reason": "第 44 行為文字敘述「0 處 base64 圖片資料」，不含圖片資料，屬誤判；僅此檔此樣式例外，機密樣式不得例外",
         "decision": "SHINUAN-ART-DEV3 D7"
       }
