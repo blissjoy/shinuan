@@ -646,10 +646,10 @@ export function computeDownstreamInvalidations(assets, reverseImpact, opts = {})
 }
 
 /**
- * 判斷單一資產是否屬於「runtime 引用中的正式／遺留素材」（發布閘門檢查對象）。
- * - `classification === 'formal'` 且 `status !== 'reserved'`：一律屬引用中素材（包含 fonts 等無 JSON 清冊之正式素材）。
- * - `status === 'legacy'` 且仍具非標記之 `runtimeRef`：屬未解除引用之 legacy 素材，必須納入發布閘門擋下（ART-01-27）。
- * - `status === 'reserved'`（D8 待用、未接線）與 `classification ∈ {'reference', 'preview', 'test', 'historical'}`（且無 runtimeRef）：不觸發發布閘門阻擋。
+ * 判斷單一資產是否屬於「runtime 引用中的素材」（發布閘門檢查對象）。
+ * - `status === 'reserved'`（D8 待用、未接線）：不觸發發布閘門阻擋。
+ * - 其餘狀態（含 `legacy` 與非 `formal`）：凡 `classification === 'formal'` 或具備非標記之 `runtimeRef`（實際被 runtime 清冊引用），一律納入發布閘門檢查。
+ * - 僅「非 `formal` 且無 `runtimeRef`」（`reference`／`preview`／`test`／`historical`）與 `reserved` 不觸發發布閘門。
  * @param {any} asset
  * @returns {boolean}
  */
@@ -659,8 +659,7 @@ export function isReferencedForRelease(asset) {
   const hasRuntimeRef = Boolean(asset?.runtimeRef && !isMarker(asset.runtimeRef) && typeof asset.runtimeRef.manifest === 'string');
 
   if (status === 'reserved') return false;
-  if (status === 'legacy') return hasRuntimeRef || cls === 'formal';
-  return cls === 'formal';
+  return hasRuntimeRef || cls === 'formal';
 }
 
 /**

@@ -345,30 +345,48 @@ describe('ART-01 DEV-4｜正式發布閘門（驗收條件 3；ART-01-17、27、
         wiring: { state: 'unknown', reason: '待排程' },
       },
     });
+    const nonFormalReferenced = makeBaseAsset({
+      assetId: 'rive:test_probe_referenced',
+      status: 'approved',
+      classification: 'test',
+      runtimeRef: {
+        manifest: 'assets/rive/shinuan_cat_core.manifest.json',
+        keyField: 'file',
+        key: 'test_probe_referenced.riv',
+      },
+    });
+    const nonFormalUnreferenced = makeBaseAsset({
+      assetId: 'art_references:ref_sheet_01',
+      status: 'raw',
+      classification: 'reference',
+      runtimeRef: { state: 'na', reason: '參考圖無 runtime 清冊' },
+    });
 
-    const assets = [validProd, provisionalAsset, legacyReferenced, reservedAsset];
+    const assets = [validProd, provisionalAsset, legacyReferenced, reservedAsset, nonFormalReferenced, nonFormalUnreferenced];
 
     // dev / internal：只警告不阻擋
     const devGate = evaluateReleaseGate(assets, { mode: 'dev' });
     expect(devGate.ok).toBe(true);
-    expect(devGate.evaluatedReferencedCount).toBe(3); // reserved 不計入引用
+    expect(devGate.evaluatedReferencedCount).toBe(4); // reserved 與無 runtimeRef 的 reference 不計入引用
     expect(devGate.eligibleCount).toBe(1);
-    expect(devGate.blockedCount).toBe(2);
+    expect(devGate.blockedCount).toBe(3);
     expect(devGate.warnings.length).toBeGreaterThan(0);
 
     const internalGate = evaluateReleaseGate(assets, { mode: 'internal' });
     expect(internalGate.ok).toBe(true);
-    expect(internalGate.blockedCount).toBe(2);
+    expect(internalGate.blockedCount).toBe(3);
 
-    // production：阻擋並列出清單
+    // production：阻擋並列出清單（含非 formal 但具 runtimeRef 之資產）
     const prodGate = evaluateReleaseGate(assets, { mode: 'production' });
     expect(prodGate.ok).toBe(false);
     expect(prodGate.blockedAssets.map((b) => b.assetId)).toEqual([
       'poses:body_torso__provisional__fur_base',
+      'rive:test_probe_referenced',
       'scene:old_room_bg',
     ]);
     expect(prodGate.legacyReferencedAssets).toEqual(['scene:old_room_bg']);
     expect(prodGate.errors.some((e) => e.includes('poses:body_torso__provisional__fur_base'))).toBe(true);
+    expect(prodGate.errors.some((e) => e.includes('rive:test_probe_referenced'))).toBe(true);
     expect(prodGate.errors.some((e) => e.includes('scene:old_room_bg'))).toBe(true);
   });
 
