@@ -1,7 +1,7 @@
 /**
- * React Native 專屬：以 Metro 靜態 `require` 列出合成母片（`assets/cats/exotic_flat_face/*.png` 與 `assets/cats/shared_variants/*.png`，唯讀不複製），
+ * React Native 專屬：以 Metro 靜態 `require` 列出合成母片（`assets/cats/exotic_flat_face/*.png` 、`shared_variants`、`poses`、`limb_masks` / `pattern_masks`，唯讀不複製），
  * 並以 `Image.resolveAssetSource` + `fetch` 取得位元組。Metro 要求 `require` 為字面常數，故以對照表列出。
- * 兩目錄圖層名稱不得重複（鍵為檔名）。排除 `ANCHOR_01_master_grayscale_cat.png`（非合成器圖層，避免多打包大圖）與兩目錄的 `manifest.json`。
+ * 各目錄圖層名稱不得重複（鍵為檔名）。排除 `ANCHOR_01_master_grayscale_cat.png`（非合成器圖層，避免多打包大圖）與各目錄的 `manifest.json`。
  *
  * 注意：需 `metro.config.js` 加入 assets 之 watchFolders 與 `assetExts`（子任務 C）。
  * 風險：release 包的資產 URI 可能為 drawable 資源名而非 http／file URI，`fetch` 不一定可讀（待實機驗證）。
@@ -15,7 +15,7 @@ import { configureComposeEnv } from './compose-service';
 // tsconfig 為 `types: []`；Hermes 內建全域 atob（D8 release 讀 drawable／raw 位元組用）。
 declare const atob: (data: string) => string;
 
-const DIR = '../../../../assets/cats/{exotic_flat_face,shared_variants,poses}/';
+const DIR = '../../../../assets/cats/{exotic_flat_face,shared_variants,poses,limb_masks,pattern_masks}/';
 
 /** 檔名（含 `.png`）→ Metro 資產編號。 */
 export const PART_ASSETS: Readonly<Record<string, number>> = Object.freeze({
@@ -177,6 +177,92 @@ export const PART_ASSETS: Readonly<Record<string, number>> = Object.freeze({
   'body_torso__pose_belly_roll__mask_calico_patch_a.png': require('../../../../assets/cats/poses/body_torso__pose_belly_roll__mask_calico_patch_a.png'),
   'body_torso__pose_belly_roll__mask_calico_patch_b.png': require('../../../../assets/cats/poses/body_torso__pose_belly_roll__mask_calico_patch_b.png'),
   'body_torso__pose_belly_roll__mask_starry_rare.png': require('../../../../assets/cats/poses/body_torso__pose_belly_roll__mask_starry_rare.png'),
+  // #259 batch-10：四肢三花 A/B，兩種腿型。
+  'arm_L__short_legs__mask_calico_patch_a.png': require('../../../../assets/cats/limb_masks/arm_L__short_legs__mask_calico_patch_a.png'),
+  'arm_L__short_legs__mask_calico_patch_b.png': require('../../../../assets/cats/limb_masks/arm_L__short_legs__mask_calico_patch_b.png'),
+  'arm_L__standard__mask_calico_patch_a.png': require('../../../../assets/cats/limb_masks/arm_L__standard__mask_calico_patch_a.png'),
+  'arm_L__standard__mask_calico_patch_b.png': require('../../../../assets/cats/limb_masks/arm_L__standard__mask_calico_patch_b.png'),
+  'arm_R__short_legs__mask_calico_patch_a.png': require('../../../../assets/cats/limb_masks/arm_R__short_legs__mask_calico_patch_a.png'),
+  'arm_R__short_legs__mask_calico_patch_b.png': require('../../../../assets/cats/limb_masks/arm_R__short_legs__mask_calico_patch_b.png'),
+  'arm_R__standard__mask_calico_patch_a.png': require('../../../../assets/cats/limb_masks/arm_R__standard__mask_calico_patch_a.png'),
+  'arm_R__standard__mask_calico_patch_b.png': require('../../../../assets/cats/limb_masks/arm_R__standard__mask_calico_patch_b.png'),
+  'leg_L__short_legs__mask_calico_patch_a.png': require('../../../../assets/cats/limb_masks/leg_L__short_legs__mask_calico_patch_a.png'),
+  'leg_L__short_legs__mask_calico_patch_b.png': require('../../../../assets/cats/limb_masks/leg_L__short_legs__mask_calico_patch_b.png'),
+  'leg_L__standard__mask_calico_patch_a.png': require('../../../../assets/cats/limb_masks/leg_L__standard__mask_calico_patch_a.png'),
+  'leg_L__standard__mask_calico_patch_b.png': require('../../../../assets/cats/limb_masks/leg_L__standard__mask_calico_patch_b.png'),
+  'leg_R__short_legs__mask_calico_patch_a.png': require('../../../../assets/cats/limb_masks/leg_R__short_legs__mask_calico_patch_a.png'),
+  'leg_R__short_legs__mask_calico_patch_b.png': require('../../../../assets/cats/limb_masks/leg_R__short_legs__mask_calico_patch_b.png'),
+  'leg_R__standard__mask_calico_patch_a.png': require('../../../../assets/cats/limb_masks/leg_R__standard__mask_calico_patch_a.png'),
+  'leg_R__standard__mask_calico_patch_b.png': require('../../../../assets/cats/limb_masks/leg_R__standard__mask_calico_patch_b.png'),
+  // #259 batch-11 through batch-14
+  'arm_L__short_legs__mask_bicolor_tuxedo.png': require('../../../../assets/cats/pattern_masks/arm_L__short_legs__mask_bicolor_tuxedo.png'),
+  'arm_L__short_legs__mask_colorpoint.png': require('../../../../assets/cats/pattern_masks/arm_L__short_legs__mask_colorpoint.png'),
+  'arm_L__short_legs__mask_tabby_mackerel.png': require('../../../../assets/cats/pattern_masks/arm_L__short_legs__mask_tabby_mackerel.png'),
+  'arm_L__standard__mask_bicolor_tuxedo.png': require('../../../../assets/cats/pattern_masks/arm_L__standard__mask_bicolor_tuxedo.png'),
+  'arm_L__standard__mask_colorpoint.png': require('../../../../assets/cats/pattern_masks/arm_L__standard__mask_colorpoint.png'),
+  'arm_L__standard__mask_tabby_mackerel.png': require('../../../../assets/cats/pattern_masks/arm_L__standard__mask_tabby_mackerel.png'),
+  'arm_R__short_legs__mask_bicolor_tuxedo.png': require('../../../../assets/cats/pattern_masks/arm_R__short_legs__mask_bicolor_tuxedo.png'),
+  'arm_R__short_legs__mask_colorpoint.png': require('../../../../assets/cats/pattern_masks/arm_R__short_legs__mask_colorpoint.png'),
+  'arm_R__short_legs__mask_tabby_mackerel.png': require('../../../../assets/cats/pattern_masks/arm_R__short_legs__mask_tabby_mackerel.png'),
+  'arm_R__standard__mask_bicolor_tuxedo.png': require('../../../../assets/cats/pattern_masks/arm_R__standard__mask_bicolor_tuxedo.png'),
+  'arm_R__standard__mask_colorpoint.png': require('../../../../assets/cats/pattern_masks/arm_R__standard__mask_colorpoint.png'),
+  'arm_R__standard__mask_tabby_mackerel.png': require('../../../../assets/cats/pattern_masks/arm_R__standard__mask_tabby_mackerel.png'),
+  'ear_L__folded_tip__mask_calico_patch_a.png': require('../../../../assets/cats/pattern_masks/ear_L__folded_tip__mask_calico_patch_a.png'),
+  'ear_L__folded_tip__mask_calico_patch_b.png': require('../../../../assets/cats/pattern_masks/ear_L__folded_tip__mask_calico_patch_b.png'),
+  'ear_L__folded_tip__mask_colorpoint.png': require('../../../../assets/cats/pattern_masks/ear_L__folded_tip__mask_colorpoint.png'),
+  'ear_L__pointed_medium__mask_calico_patch_a.png': require('../../../../assets/cats/pattern_masks/ear_L__pointed_medium__mask_calico_patch_a.png'),
+  'ear_L__pointed_medium__mask_calico_patch_b.png': require('../../../../assets/cats/pattern_masks/ear_L__pointed_medium__mask_calico_patch_b.png'),
+  'ear_L__pointed_medium__mask_colorpoint.png': require('../../../../assets/cats/pattern_masks/ear_L__pointed_medium__mask_colorpoint.png'),
+  'ear_L__small_round__mask_calico_patch_a.png': require('../../../../assets/cats/pattern_masks/ear_L__small_round__mask_calico_patch_a.png'),
+  'ear_L__small_round__mask_calico_patch_b.png': require('../../../../assets/cats/pattern_masks/ear_L__small_round__mask_calico_patch_b.png'),
+  'ear_L__small_round__mask_colorpoint.png': require('../../../../assets/cats/pattern_masks/ear_L__small_round__mask_colorpoint.png'),
+  'ear_L__tufted_large__mask_calico_patch_a.png': require('../../../../assets/cats/pattern_masks/ear_L__tufted_large__mask_calico_patch_a.png'),
+  'ear_L__tufted_large__mask_calico_patch_b.png': require('../../../../assets/cats/pattern_masks/ear_L__tufted_large__mask_calico_patch_b.png'),
+  'ear_L__tufted_large__mask_colorpoint.png': require('../../../../assets/cats/pattern_masks/ear_L__tufted_large__mask_colorpoint.png'),
+  'ear_R__folded_tip__mask_calico_patch_a.png': require('../../../../assets/cats/pattern_masks/ear_R__folded_tip__mask_calico_patch_a.png'),
+  'ear_R__folded_tip__mask_calico_patch_b.png': require('../../../../assets/cats/pattern_masks/ear_R__folded_tip__mask_calico_patch_b.png'),
+  'ear_R__folded_tip__mask_colorpoint.png': require('../../../../assets/cats/pattern_masks/ear_R__folded_tip__mask_colorpoint.png'),
+  'ear_R__pointed_medium__mask_calico_patch_a.png': require('../../../../assets/cats/pattern_masks/ear_R__pointed_medium__mask_calico_patch_a.png'),
+  'ear_R__pointed_medium__mask_calico_patch_b.png': require('../../../../assets/cats/pattern_masks/ear_R__pointed_medium__mask_calico_patch_b.png'),
+  'ear_R__pointed_medium__mask_colorpoint.png': require('../../../../assets/cats/pattern_masks/ear_R__pointed_medium__mask_colorpoint.png'),
+  'ear_R__small_round__mask_calico_patch_a.png': require('../../../../assets/cats/pattern_masks/ear_R__small_round__mask_calico_patch_a.png'),
+  'ear_R__small_round__mask_calico_patch_b.png': require('../../../../assets/cats/pattern_masks/ear_R__small_round__mask_calico_patch_b.png'),
+  'ear_R__small_round__mask_colorpoint.png': require('../../../../assets/cats/pattern_masks/ear_R__small_round__mask_colorpoint.png'),
+  'ear_R__tufted_large__mask_calico_patch_a.png': require('../../../../assets/cats/pattern_masks/ear_R__tufted_large__mask_calico_patch_a.png'),
+  'ear_R__tufted_large__mask_calico_patch_b.png': require('../../../../assets/cats/pattern_masks/ear_R__tufted_large__mask_calico_patch_b.png'),
+  'ear_R__tufted_large__mask_colorpoint.png': require('../../../../assets/cats/pattern_masks/ear_R__tufted_large__mask_colorpoint.png'),
+  'leg_L__short_legs__mask_bicolor_tuxedo.png': require('../../../../assets/cats/pattern_masks/leg_L__short_legs__mask_bicolor_tuxedo.png'),
+  'leg_L__short_legs__mask_colorpoint.png': require('../../../../assets/cats/pattern_masks/leg_L__short_legs__mask_colorpoint.png'),
+  'leg_L__short_legs__mask_tabby_mackerel.png': require('../../../../assets/cats/pattern_masks/leg_L__short_legs__mask_tabby_mackerel.png'),
+  'leg_L__standard__mask_bicolor_tuxedo.png': require('../../../../assets/cats/pattern_masks/leg_L__standard__mask_bicolor_tuxedo.png'),
+  'leg_L__standard__mask_colorpoint.png': require('../../../../assets/cats/pattern_masks/leg_L__standard__mask_colorpoint.png'),
+  'leg_L__standard__mask_tabby_mackerel.png': require('../../../../assets/cats/pattern_masks/leg_L__standard__mask_tabby_mackerel.png'),
+  'leg_R__short_legs__mask_bicolor_tuxedo.png': require('../../../../assets/cats/pattern_masks/leg_R__short_legs__mask_bicolor_tuxedo.png'),
+  'leg_R__short_legs__mask_colorpoint.png': require('../../../../assets/cats/pattern_masks/leg_R__short_legs__mask_colorpoint.png'),
+  'leg_R__short_legs__mask_tabby_mackerel.png': require('../../../../assets/cats/pattern_masks/leg_R__short_legs__mask_tabby_mackerel.png'),
+  'leg_R__standard__mask_bicolor_tuxedo.png': require('../../../../assets/cats/pattern_masks/leg_R__standard__mask_bicolor_tuxedo.png'),
+  'leg_R__standard__mask_colorpoint.png': require('../../../../assets/cats/pattern_masks/leg_R__standard__mask_colorpoint.png'),
+  'leg_R__standard__mask_tabby_mackerel.png': require('../../../../assets/cats/pattern_masks/leg_R__standard__mask_tabby_mackerel.png'),
+  'tail__fluffy_plume__mask_calico_patch_a.png': require('../../../../assets/cats/pattern_masks/tail__fluffy_plume__mask_calico_patch_a.png'),
+  'tail__fluffy_plume__mask_calico_patch_b.png': require('../../../../assets/cats/pattern_masks/tail__fluffy_plume__mask_calico_patch_b.png'),
+  'tail__fluffy_plume__mask_colorpoint.png': require('../../../../assets/cats/pattern_masks/tail__fluffy_plume__mask_colorpoint.png'),
+  'tail__fluffy_plume__mask_starry_rare.png': require('../../../../assets/cats/pattern_masks/tail__fluffy_plume__mask_starry_rare.png'),
+  'tail__fluffy_plume__mask_tabby_mackerel.png': require('../../../../assets/cats/pattern_masks/tail__fluffy_plume__mask_tabby_mackerel.png'),
+  'tail__kinked_kirin__mask_calico_patch_a.png': require('../../../../assets/cats/pattern_masks/tail__kinked_kirin__mask_calico_patch_a.png'),
+  'tail__kinked_kirin__mask_calico_patch_b.png': require('../../../../assets/cats/pattern_masks/tail__kinked_kirin__mask_calico_patch_b.png'),
+  'tail__kinked_kirin__mask_colorpoint.png': require('../../../../assets/cats/pattern_masks/tail__kinked_kirin__mask_colorpoint.png'),
+  'tail__kinked_kirin__mask_starry_rare.png': require('../../../../assets/cats/pattern_masks/tail__kinked_kirin__mask_starry_rare.png'),
+  'tail__kinked_kirin__mask_tabby_mackerel.png': require('../../../../assets/cats/pattern_masks/tail__kinked_kirin__mask_tabby_mackerel.png'),
+  'tail__long_straight__mask_calico_patch_a.png': require('../../../../assets/cats/pattern_masks/tail__long_straight__mask_calico_patch_a.png'),
+  'tail__long_straight__mask_calico_patch_b.png': require('../../../../assets/cats/pattern_masks/tail__long_straight__mask_calico_patch_b.png'),
+  'tail__long_straight__mask_colorpoint.png': require('../../../../assets/cats/pattern_masks/tail__long_straight__mask_colorpoint.png'),
+  'tail__long_straight__mask_starry_rare.png': require('../../../../assets/cats/pattern_masks/tail__long_straight__mask_starry_rare.png'),
+  'tail__long_straight__mask_tabby_mackerel.png': require('../../../../assets/cats/pattern_masks/tail__long_straight__mask_tabby_mackerel.png'),
+  'tail__short_bobtail__mask_calico_patch_a.png': require('../../../../assets/cats/pattern_masks/tail__short_bobtail__mask_calico_patch_a.png'),
+  'tail__short_bobtail__mask_calico_patch_b.png': require('../../../../assets/cats/pattern_masks/tail__short_bobtail__mask_calico_patch_b.png'),
+  'tail__short_bobtail__mask_colorpoint.png': require('../../../../assets/cats/pattern_masks/tail__short_bobtail__mask_colorpoint.png'),
+  'tail__short_bobtail__mask_starry_rare.png': require('../../../../assets/cats/pattern_masks/tail__short_bobtail__mask_starry_rare.png'),
+  'tail__short_bobtail__mask_tabby_mackerel.png': require('../../../../assets/cats/pattern_masks/tail__short_bobtail__mask_tabby_mackerel.png'),
 });
 
 /** 檔名 → Metro 解析後之 URI（debug 為 Metro http URI）。 */

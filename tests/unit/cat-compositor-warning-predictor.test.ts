@@ -1,5 +1,5 @@
 // SHINUAN-ADOPT-LIVE-01（#212）｜暫代警告預測器：predictCompositorWarnings 與 composeCatParts(appearance).warnings 逐筆相同（AC-10 套件層）。
-// 使用真實母片（assets/cats/exotic_flat_face 與 assets/cats/shared_variants，與 adoption-flow/src/node/generate.ts ASSET_DIRS 相同）；
+// 使用真實母片（含四肢與花色遮罩，與 adoption-flow/src/node/generate.ts ASSET_DIRS 相同）；
 // 僅單元層斷言，不替代獨立 QA。42 隻父母顯示外觀之比對屬 adoption-flow 段（parent-appearance）測試。
 
 import { readFileSync, readdirSync } from 'node:fs';
@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { COAT_PATTERN_TRAITS, type PetAppearance } from '../../packages/contracts/src/index';
+import { ASSET_DIRS } from '../../packages/adoption-flow/src/node/generate';
 import type { FixtureCore } from '../../packages/adoption-flow/src/types';
 import type { CatAssetPool } from '../../packages/cat-compositor/src/asset-pool';
 import { createCatCompositor, type CatCompositor } from '../../packages/cat-compositor/src/compositor';
@@ -15,8 +16,6 @@ import { loadCatAssetPoolFromDirectories } from '../../packages/cat-compositor/s
 import { predictCompositorWarnings } from '../../packages/cat-compositor/src/warning-predictor';
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
-/** 與 packages/adoption-flow/src/node/generate.ts:22-25 ASSET_DIRS 相同之兩個母片目錄。 */
-const ASSET_DIRS = [join(ROOT, 'assets/cats/exotic_flat_face'), join(ROOT, 'assets/cats/shared_variants')];
 const FIXTURE_PATH = join(ROOT, 'packages/adoption-flow/fixtures/fixture-core.v1.json');
 
 /** 移除後可觸發「短腿四肢缺漏」「部分缺遮罩」分支之圖層。 */
@@ -173,7 +172,7 @@ describe('predictCompositorWarnings：輸入形式', () => {
     }
   });
 
-  it('不需像素：空集合時五個變體全部回退且不產生遮罩警告；結果凍結；不拋例外', () => {
+  it('不需像素：空集合時五個變體全部回退並產生一筆遮罩警告；結果凍結；不拋例外', () => {
     const predicted = predictCompositorWarnings(
       appearance({ coatPattern: 'calico', colorParams: { primaryHex: 'bad', secondaryHex: null } }),
       new Set<string>(),
@@ -184,6 +183,7 @@ describe('predictCompositorWarnings：輸入形式', () => {
       'appearance.eyes',
       'appearance.body',
       'appearance.tail',
+      'appearance.coatPattern',
     ]);
     expect(Object.isFrozen(predicted)).toBe(true);
   });

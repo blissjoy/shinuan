@@ -122,6 +122,7 @@ private val FUR_REQUIRED = listOf("fur_base", "linework")
 fun resolveCompositorVariants(
   a: CatAppearance,
   resolved: ResolvedVisualOptions,
+  includePoseSlots: Boolean = false,
   has: (part: String, variant: String, layer: String) -> Boolean,
 ): ResolvedCompositorVariants {
   fun hasAll(part: String, variant: String, layers: List<String>) = layers.all { has(part, variant, it) }
@@ -164,20 +165,23 @@ fun resolveCompositorVariants(
   val maskPattern = resolved.coatPattern
   val maskNames = C.PATTERN_MASK_LAYERS.getValue(maskPattern)
   if (maskNames.isNotEmpty()) {
-    val partVariants: Map<String, Pair<String, String>> = mapOf(
-      "head" to Pair(C.BASELINE_HEAD, variants.head),
-      "ear_L" to Pair(C.BASELINE_EARS, variants.ears),
-      "ear_R" to Pair(C.BASELINE_EARS, variants.ears),
-      "body_torso" to Pair(C.BASELINE_BODY, variants.body),
-      "arm_L" to Pair(C.FIXED_LIMB, limbVariant),
-      "arm_R" to Pair(C.FIXED_LIMB, limbVariant),
-      "leg_L" to Pair(C.FIXED_LIMB, limbVariant),
-      "leg_R" to Pair(C.FIXED_LIMB, limbVariant),
-      "tail" to Pair(C.BASELINE_TAIL, variants.tail),
+    val partVariants: Map<String, String> = mapOf(
+      "head" to variants.head,
+      "ear_L" to variants.ears,
+      "ear_R" to variants.ears,
+      "body_torso" to variants.body,
+      "arm_L" to limbVariant,
+      "arm_R" to limbVariant,
+      "leg_L" to limbVariant,
+      "leg_R" to limbVariant,
+      "tail" to variants.tail,
     )
     val missing = C.PATTERN_APPLICABLE_PARTS.getValue(maskPattern).any { part ->
-      val pair = partVariants[part]
-      pair != null && maskNames.any { layer -> has(part, pair.first, layer) && !has(part, pair.second, layer) }
+      val variant = partVariants.getValue(part)
+      maskNames.any { layer -> !has(part, variant, layer) } ||
+        (part == "body_torso" && includePoseSlots && C.POSE_SLOT_VARIANTS.values.any { pose ->
+          maskNames.any { layer -> !has(part, pose, layer) }
+        })
     }
     if (missing) {
       warnings.add(

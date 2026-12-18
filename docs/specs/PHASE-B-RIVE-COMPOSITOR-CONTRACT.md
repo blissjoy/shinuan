@@ -119,7 +119,7 @@
    | `'colorpoint'` | `C_sec = (secondaryRGB ?? primaryRGB) * shade`<br>`C_out = lerp(C_out, C_sec, a_mask(colorpoint) * 0.85)` | `head`、`ear_L/R`、`arm_L/R`、`leg_L/R`、`tail` |
    | `'tabby_mackerel'` | `C_stripe = (secondaryRGB ?? primaryRGB * 0.72) * shade`<br>`C_out = lerp(C_out, C_stripe, a_mask(tabby_mackerel) * 0.78)` | `head`、`body_torso`、`arm_L/R`、`leg_L/R`、`tail` |
    | `'bicolor_tuxedo'` | `C_white = hex(#FAF6F0) * shade`<br>`C_out = lerp(C_out, C_white, a_mask(bicolor_tuxedo) * 0.95)` | `head`、`body_torso`、`arm_L/R`、`leg_L/R` |
-   | `'calico'` | `C_base_w = hex(#FAF6F0) * shade`<br>`C_a = primaryRGB * shade`；`C_b = (secondaryRGB ?? hex(#2E2E2E)) * shade`<br>`C_out = lerp(C_base_w, C_a, a_mask(calico_patch_a) * 0.92)`<br>`C_out = lerp(C_out, C_b, a_mask(calico_patch_b) * 0.92)`<br>*(註：`patch_a` 與 `patch_b` 依規格互不重疊；未覆蓋處呈現柔和白底 `#FAF6F0`)* | `head`、`body_torso`、`ear_L/R`、`tail` |
+   | `'calico'` | `C_base_w = hex(#FAF6F0) * shade`<br>`C_a = primaryRGB * shade`；`C_b = (secondaryRGB ?? hex(#2E2E2E)) * shade`<br>`C_out = lerp(C_base_w, C_a, a_mask(calico_patch_a) * 0.92)`<br>`C_out = lerp(C_out, C_b, a_mask(calico_patch_b) * 0.92)`<br>*(註：`patch_a` 與 `patch_b` 依規格互不重疊；未覆蓋處呈現柔和白底 `#FAF6F0`)* | `head`、`body_torso`、`ear_L/R`、`tail`、`arm_L/R`、`leg_L/R`（#259 D01，standard / short_legs） |
    | `'tortoiseshell'` | `C_b = (secondaryRGB ?? hex(#2E2E2E)) * shade`<br>`C_out = lerp(C_out, C_b, a_mask(calico_patch_b) * 0.88)`<br>*(不鋪白底，直接以主色與互補深色交織)* | `head`、`body_torso`、`ear_L/R`、`tail` |
    | `'starry_rare'` | 保留既有底色 `C_out`，疊加星塵微光 `C_star = hex(#FFF7DC)`：<br>`C_out = lerp(C_out, 1 - (1 - C_out) * (1 - C_star), a_mask(starry_rare) * 0.85)`（Screen 濾色） | `head`、`body_torso`、`tail` |
 

@@ -27,7 +27,7 @@ let mergedPool: CatAssetPool;
 
 beforeAll(() => {
   exoticPool = loadCatAssetPoolFromDirectory(EXOTIC_DIR, { resolution: 512 });
-  mergedPool = loadCatAssetPoolFromDirectories([EXOTIC_DIR, SHARED_DIR], { resolution: 512 });
+  mergedPool = loadCatAssetPoolFromDirectories([EXOTIC_DIR, SHARED_DIR, join(ROOT, 'assets/cats/limb_masks'), join(ROOT, 'assets/cats/pattern_masks')], { resolution: 512 });
 }, 120_000);
 
 function appearance(overrides: Partial<Record<string, unknown>> = {}): PetAppearance {
@@ -172,7 +172,7 @@ describe('缺花色遮罩警告 pattern_mask_missing（AC-4）', () => {
   // batch-06 遮罩入庫（#213）後，真實資產池的 B 組頭／體不再缺遮罩；缺遮罩負向案例以合成資產池驗證。
   // 以加菲真實資產池複製 flat_face 頭為合成變體 head_nomask，並剔除指定遮罩（基準 flat_face 兩遮罩皆有）。
   const buildSynthetic = (drop: (name: string) => boolean): CatAssetPool => {
-    const layers = new Map(exoticPool.layers);
+    const layers = new Map(mergedPool.layers);
     for (const [key, img] of exoticPool.layers) {
       if (!key.startsWith('head__flat_face__')) continue;
       const name = key.slice('head__flat_face__'.length);
@@ -210,11 +210,11 @@ describe('缺花色遮罩警告 pattern_mask_missing（AC-4）', () => {
     expect(maskWarnings(pool, appearance({ head: 'head_nomask', coatPattern: 'calico' }))).toHaveLength(1);
   });
 
-  it('加菲＋重點色：不觸發；加菲目錄下所有花色皆不觸發', () => {
+  it('完整池重點色無警告，僅加菲目錄時所有缺件花色皆警告', () => {
     expect(maskWarnings(mergedPool, appearance({ coatPattern: 'colorpoint' }))).toEqual([]);
     const patterns: CoatPatternTrait[] = ['solid', 'colorpoint', 'tabby_mackerel', 'bicolor_tuxedo', 'calico', 'tortoiseshell', 'starry_rare'];
     for (const p of patterns) {
-      expect(maskWarnings(exoticPool, appearance({ coatPattern: p, head: 'standard_round', body: 'short_legs' }))).toEqual([]);
+      expect(maskWarnings(exoticPool, appearance({ coatPattern: p, head: 'standard_round', body: 'short_legs' }))).toHaveLength(p === 'solid' ? 0 : 1);
     }
   });
 
@@ -237,7 +237,7 @@ describe('缺花色遮罩警告 pattern_mask_missing（AC-4）', () => {
   it('calico 部分缺漏（D7-R2）：基準兩遮罩都有、解析後只有其一時觸發 1 筆；兩遮罩齊全時不觸發', () => {
     // 以加菲真實資產池複製 flat_face 頭為合成變體 head_partial：基準（flat_face）兩遮罩皆有。
     const build = (dropB: boolean): CatAssetPool => {
-      const layers = new Map(exoticPool.layers);
+      const layers = new Map(mergedPool.layers);
       for (const [key, img] of exoticPool.layers) {
         if (!key.startsWith('head__flat_face__')) continue;
         const name = key.slice('head__flat_face__'.length);

@@ -67,7 +67,7 @@ object CompositorConstants {
     "colorpoint" to setOf("head", "ear_L", "ear_R", "arm_L", "arm_R", "leg_L", "leg_R", "tail"),
     "tabby_mackerel" to setOf("head", "body_torso", "arm_L", "arm_R", "leg_L", "leg_R", "tail"),
     "bicolor_tuxedo" to setOf("head", "body_torso", "arm_L", "arm_R", "leg_L", "leg_R"),
-    "calico" to setOf("head", "body_torso", "ear_L", "ear_R", "tail"),
+    "calico" to setOf("head", "body_torso", "ear_L", "ear_R", "tail", "arm_L", "arm_R", "leg_L", "leg_R"),
     "tortoiseshell" to setOf("head", "body_torso", "ear_L", "ear_R", "tail"),
     "starry_rare" to setOf("head", "body_torso", "tail"),
   )

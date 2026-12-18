@@ -507,6 +507,11 @@ if (isDirectRun()) {
   const defaultRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const repoRoot = resolve(process.argv[2] ?? defaultRoot);
   const results = [...runIntegrityCheck(repoRoot), checkRivManifest(repoRoot)];
+  const { tsImport } = await import('tsx/esm/api');
+  const { checkPatternCoverage } = await tsImport('./check-pattern-coverage.ts', import.meta.url);
+  const { missing, failures, matrix } = checkPatternCoverage(join(repoRoot, 'assets', 'cats'));
+  const details = [...missing, ...failures];
+  results.push({ check: `pattern coverage (${matrix.length} combinations)`, ok: details.length === 0, details });
   for (const r of results) {
     console.log(`[${r.ok ? 'PASS' : 'FAIL'}] ${r.check}`);
     for (const d of r.details) console.log(`       - ${d}`);

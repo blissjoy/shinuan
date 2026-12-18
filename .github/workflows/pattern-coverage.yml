@@ -1,0 +1,19 @@
+name: Pattern coverage
+on:
+  pull_request:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  pattern-coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify required layers and PNG hashes
+        run: node scripts/check-pattern-coverage.ts

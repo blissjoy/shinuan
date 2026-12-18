@@ -20,6 +20,9 @@ import { decodeImage, readPngHeader, sha256 } from '../../scripts/art-pipeline/i
 const D12_IN_PLACE_IDS = ['mouth_expr__hiss_angry__linework', 'mouth_expr__yawn__linework'];
 
 const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url));
+const repaired: Record<string, [string, string]> = JSON.parse(
+  readFileSync(join(REPO_ROOT, 'scripts/art-pipeline/calico-shared-hashes.json'), 'utf8'),
+);
 const DIR = join(REPO_ROOT, 'assets', 'cats', 'shared_variants');
 const EXOTIC_DIR = join(REPO_ROOT, 'assets', 'cats', 'exotic_flat_face');
 
@@ -272,7 +275,9 @@ describe('逐筆逐欄', () => {
           else expect(s.sha256).toBe(prev);
         } else {
           expect('index' in s).toBe(false);
-          expect(s.sha256).toBe(a.sha256);
+          const hashes = repaired[e.id];
+          if (hashes) expect([s.sha256, a.sha256]).toEqual(hashes);
+          else expect(s.sha256).toBe(a.sha256);
         }
         expect(s.path).toBe(`art-assets/batches/${e.batch}/cutouts/${e.sourceName}`);
         // D5

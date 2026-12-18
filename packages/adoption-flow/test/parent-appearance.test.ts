@@ -7,18 +7,11 @@ import { resolveCoatPhenotype } from '../../game-core/src/index';
 import { createCatCompositor, predictCompositorWarnings } from '../../cat-compositor/src/index';
 import { listCompositorAssetFiles, loadCatAssetPoolFromDirectories } from '../../cat-compositor/src/node';
 import { buildParentDisplayAppearance, createLiveDataSource } from '../src/index';
-import { REPO_ROOT, loadGeneticsConfig } from '../src/node/generate';
+import { ASSET_DIRS, REPO_ROOT, loadGeneticsConfig } from '../src/node/generate';
 
 const HEAVY_TIMEOUT = 120_000;
 
-/**
- * 母片目錄：與 `packages/adoption-flow/src/node/generate.ts` 的 `ASSET_DIRS` 相同的兩個目錄
- * （exotic_flat_face＋shared_variants）。`generate.ts` 未匯出該常數且本 PR 不修改它，故在此另行宣告。
- */
-const ASSET_DIRS = [
-  join(REPO_ROOT, 'assets', 'cats', 'exotic_flat_face'),
-  join(REPO_ROOT, 'assets', 'cats', 'shared_variants'),
-];
+
 
 /** 動態讀取 content 的預設父母數（目前 42），不寫死。 */
 const presetParentCount = (

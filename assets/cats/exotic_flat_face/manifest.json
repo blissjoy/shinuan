@@ -445,8 +445,8 @@
     {
       "id": "head__flat_face__mask_calico_patch_a",
       "file": "head__flat_face__mask_calico_patch_a.png",
-      "sha256": "d4e29db4d3b58d11c23a860163ab2defae1026bbd2bb07fad4ff1d65727f0dca",
-      "bytes": 165103,
+      "sha256": "edaad13eca7d7f921aea7cb85090785fd993e619d454019cbc906e53f166ff2e",
+      "bytes": 162284,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -455,10 +455,10 @@
       "variant": "flat_face",
       "layer": "mask_calico_patch_a",
       "contentBBox": {
-        "x": 63,
-        "y": 124,
-        "width": 854,
-        "height": 684
+        "x": 67,
+        "y": 125,
+        "width": 850,
+        "height": 683
       },
       "targetAnchor": {
         "name": "neck",
@@ -491,7 +491,7 @@
       "stats": {
         "width": 1024,
         "height": 1024,
-        "nonTransparentPixels": 215714,
+        "nonTransparentPixels": 213286,
         "cornerAlpha": [
           0,
           0,
@@ -507,8 +507,8 @@
     {
       "id": "head__flat_face__mask_calico_patch_b",
       "file": "head__flat_face__mask_calico_patch_b.png",
-      "sha256": "16ff55ff7a6d83b3be8d2a8aec866e50bc2a4bc3cc8413bd5cce74f80e622f4a",
-      "bytes": 127679,
+      "sha256": "2c5c2e8e6fe4e8d24cc36ce4c54f7708cf9c95df7443626aafbc3fd0491297e2",
+      "bytes": 124310,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -517,10 +517,10 @@
       "variant": "flat_face",
       "layer": "mask_calico_patch_b",
       "contentBBox": {
-        "x": 77,
+        "x": 78,
         "y": 152,
-        "width": 854,
-        "height": 719
+        "width": 853,
+        "height": 715
       },
       "targetAnchor": {
         "name": "neck",
@@ -553,7 +553,7 @@
       "stats": {
         "width": 1024,
         "height": 1024,
-        "nonTransparentPixels": 154208,
+        "nonTransparentPixels": 152229,
         "cornerAlpha": [
           0,
           0,
@@ -2823,8 +2823,8 @@
     {
       "id": "body_torso__chubby__mask_calico_patch_a",
       "file": "body_torso__chubby__mask_calico_patch_a.png",
-      "sha256": "b938e8d2ee10afc78f7b1b99003696d747bbe3cf845f6f5a208c30d1785ff301",
-      "bytes": 184339,
+      "sha256": "edfc35ff8b97535415634a154ddddc769ccf04344d2c3c60e95e8726ac63623c",
+      "bytes": 152264,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -2833,10 +2833,10 @@
       "variant": "chubby",
       "layer": "mask_calico_patch_a",
       "contentBBox": {
-        "x": 134,
-        "y": 118,
-        "width": 776,
-        "height": 825
+        "x": 139,
+        "y": 133,
+        "width": 771,
+        "height": 806
       },
       "targetAnchor": {
         "name": "pelvis",
@@ -2869,7 +2869,7 @@
       "stats": {
         "width": 1024,
         "height": 1024,
-        "nonTransparentPixels": 244837,
+        "nonTransparentPixels": 214377,
         "cornerAlpha": [
           0,
           0,
@@ -2885,8 +2885,8 @@
     {
       "id": "body_torso__chubby__mask_calico_patch_b",
       "file": "body_torso__chubby__mask_calico_patch_b.png",
-      "sha256": "1fcdb5907809cbcd720320c0ebe7f5a11c2e940580d738642ae9c4efc682cd01",
-      "bytes": 146414,
+      "sha256": "feaf515cea649550d636ad1e336945a824098d6f9c5483cc65c3ca8f1b893d22",
+      "bytes": 126814,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -2895,10 +2895,10 @@
       "variant": "chubby",
       "layer": "mask_calico_patch_b",
       "contentBBox": {
-        "x": 113,
+        "x": 114,
         "y": 95,
-        "width": 713,
-        "height": 844
+        "width": 711,
+        "height": 840
       },
       "targetAnchor": {
         "name": "pelvis",
@@ -2931,7 +2931,7 @@
       "stats": {
         "width": 1024,
         "height": 1024,
-        "nonTransparentPixels": 195528,
+        "nonTransparentPixels": 179183,
         "cornerAlpha": [
           0,
           0,
