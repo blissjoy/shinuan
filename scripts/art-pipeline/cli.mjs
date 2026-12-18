@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// SHINUAN-B1-01／ART-01 DEV-2（#271）｜美術後製管線與全資產驗證 CLI。
+// SHINUAN-B1-01／ART-01 DEV-2（#271）／DEV-4（#273）｜美術後製管線、全資產驗證與發布閘門 CLI。
 //
 // 用法：
 //   node scripts/art-pipeline/cli.mjs process [--raw-dir <dir>] [--out-dir <dir>] [--allow-partial] [--only <partOrId>]... [--exclude <partOrId>]... [--force]
 //   node scripts/art-pipeline/cli.mjs verify  [--out-dir <dir>] [--allow-partial] [--expect-count <n>]
-//                                             [--raw-root <dir>] [--strict-raw] [--report-json <path>] [--report-md <path>] [--force] [--impact <assetId>]
+//                                             [--raw-root <dir>] [--strict-raw] [--mode <dev|internal|production>]
+//                                             [--report-json <path>] [--report-md <path>] [--force] [--impact <assetId>]
 //   node scripts/art-pipeline/cli.mjs preview --out-dir <dir> [--assets-dir <dir>]
 //
 // pnpm 入口：pnpm art:process ／ pnpm art:verify ／ pnpm art:preview -- --out-dir <dir>
@@ -14,6 +15,7 @@
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { isValidReleaseMode, RELEASE_MODES } from './lifecycle.mjs';
 import {
   defaultFsOps,
   isPathWithin,
@@ -56,6 +58,7 @@ export const DEFAULT_ASSETS_DIR = resolve(REPO_ROOT, 'assets', 'cats', 'exotic_f
  *   reportJson?: string,
  *   reportMd?: string,
  *   impact?: string,
+ *   mode: import('./lifecycle.mjs').ReleaseMode,
  *   allowPartial: boolean,
  *   strictRaw: boolean,
  *   force: boolean,
@@ -67,7 +70,7 @@ export const DEFAULT_ASSETS_DIR = resolve(REPO_ROOT, 'assets', 'cats', 'exotic_f
 export function parseArgs(argv) {
   const args = argv.filter((a) => a !== '--');
   /** @type {ReturnType<typeof parseArgs>} */
-  const out = { command: args[0], allowPartial: false, strictRaw: false, force: false, only: [], exclude: [] };
+  const out = { command: args[0], mode: 'dev', allowPartial: false, strictRaw: false, force: false, only: [], exclude: [] };
   for (let i = 1; i < args.length; i++) {
     const a = args[i];
     const next = () => {
@@ -86,6 +89,11 @@ export function parseArgs(argv) {
     else if (a === '--report-json') out.reportJson = next();
     else if (a === '--report-md') out.reportMd = next();
     else if (a === '--impact') out.impact = next();
+    else if (a === '--mode') {
+      const m = next();
+      if (!isValidReleaseMode(m)) throw new Error(`--mode 須為 ${RELEASE_MODES.join(' | ')}（收到：${m}）`);
+      out.mode = m;
+    }
     else if (a === '--only') out.only.push(...next().split(',').map((s) => s.trim()).filter(Boolean));
     else if (a === '--exclude') out.exclude.push(...next().split(',').map((s) => s.trim()).filter(Boolean));
     else if (a === '--expect-count') {
@@ -212,13 +220,14 @@ export function main(argv, io = {}) {
         return 0;
       }
 
-      // 預設：全正式 PNG 清冊（或 --manifest 指定清冊）+ 登錄冊 Schema + 跨清冊完整性 + 路徑安全 + rawSha256 重驗
+      // 預設：全正式 PNG 清冊（或 --manifest 指定清冊）+ 登錄冊 Schema + 跨清冊完整性 + 路徑安全 + rawSha256 重驗 + 生命週期與發布閘門
       const r = verifyAllAssets({
         repoRoot,
         rawRoot: opts.rawRoot,
         strictRaw: opts.strictRaw,
         allowPartial: opts.allowPartial,
         manifestPath: verifiedManifestPath,
+        mode: opts.mode,
         env,
         fsOps,
       });
@@ -243,6 +252,15 @@ export function main(argv, io = {}) {
       log(
         `  [cross-manifest] 登錄冊 ${r.registryAssetsTotal} 筆、循環 ${r.crossManifest.cycles.length} 環、斷鏈 ${r.crossManifest.brokenReferences.length}、重複 SHA ${r.crossManifest.duplicateShaGroups.length} 組、反向影響節點 ${r.crossManifest.reverseImpactCount}`,
       );
+      log(
+        `  [lifecycle] 檢核 ${r.lifecycle.checkedCount} 筆（失敗 ${r.lifecycle.failedAssetIds.length}）、下游失效標記 ${r.downstreamInvalidations.invalidatedAssets.length} 筆`,
+      );
+      log(
+        `  [release-gate] mode=${r.releaseGate.mode}、結果=${r.releaseGate.ok ? 'PASS' : 'BLOCKED'}、可正式發布=${r.releaseGate.eligibleCount}/${r.releaseGate.evaluatedReferencedCount}、阻擋／警告=${r.releaseGate.blockedCount}、事後聲明=${r.releaseGate.afterTheFactAssets.length}`,
+      );
+      if (r.releaseGate.mode !== 'production' && r.releaseGate.warnings.length > 0) {
+        for (const w of r.releaseGate.warnings) log(`  ⚠ ${w}`);
+      }
 
       if (opts.impact) {
         const q = queryReverseImpact(r.reverseImpact, opts.impact);

@@ -22,6 +22,12 @@ import {
   validateRelativeRepoPath,
 } from './path-safety.mjs';
 import { verifyAssets } from './pipeline.mjs';
+import {
+  computeDownstreamInvalidations,
+  evaluateReleaseGate,
+  isValidReleaseMode,
+  validateAssetLifecycleState,
+} from './lifecycle.mjs';
 
 /**
  * @typedef {import('./path-safety.mjs').FsOps} FsOps
@@ -40,6 +46,7 @@ import { verifyAssets } from './pipeline.mjs';
  * }} ReverseImpactQueryResult
  * @typedef {{
  *   ok: boolean,
+ *   mode: import('./lifecycle.mjs').ReleaseMode,
  *   strictRaw: boolean,
  *   formalPngTotal: number,
  *   formalPngVerified: number,
@@ -65,6 +72,16 @@ import { verifyAssets } from './pipeline.mjs';
  *     duplicateShaGroups: Array<{ sha256: string, assetIds: string[], hasFormalPng: boolean }>,
  *     reverseImpactCount: number,
  *   },
+ *   lifecycle: {
+ *     checkedCount: number,
+ *     failedAssetIds: string[],
+ *     productionEligibleCount: number,
+ *     afterTheFactCount: number,
+ *     byStatus: Record<string, number>,
+ *   },
+ *   derived: Array<ReturnType<import('./lifecycle.mjs').deriveAssetGovernance>>,
+ *   downstreamInvalidations: ReturnType<typeof computeDownstreamInvalidations>,
+ *   releaseGate: ReturnType<typeof evaluateReleaseGate>,
  *   reverseImpact: Record<string, string[]>,
  *   forceOverwrites: string[],
  *   warnings: string[],
@@ -314,11 +331,12 @@ function listPngFiles(dirAbs, repoRoot, io, recursive) {
  *   fsOps: FsOps,
  *   allowPartial?: boolean,
  *   decodedCache: Map<string, import('./algorithms.mjs').RgbaImage>,
+ *   actualOutputShasByFile: Map<string, string>,
  * }} ctx
  * @returns {{ summary: CollectionVerifySummary, runtimeMap: Map<string, { sha256: string, relFile: string }> }}
  */
 function verifyFormalPngCollection(ctx) {
-  const { collection, runtimeManifestRel, repoRoot, fsOps: io, decodedCache } = ctx;
+  const { collection, runtimeManifestRel, repoRoot, fsOps: io, decodedCache, actualOutputShasByFile } = ctx;
   /** @type {string[]} */
   const errors = [];
   /** @type {Record<string, import('./algorithms.mjs').BBox | null>} */
@@ -428,6 +446,7 @@ function verifyFormalPngCollection(ctx) {
 
     // SHA-256 與檔案大小
     const actualSha = sha256(bytes);
+    actualOutputShasByFile.set(relFile, actualSha);
     if (actualSha !== item.sha256) {
       errors.push(`${assetLabel}: 輸出 SHA-256 不符（清冊 ${item.sha256} ≠ 實測 ${actualSha}）`);
       itemOk = false;
@@ -611,6 +630,7 @@ function verifyFormalPngCollection(ctx) {
  *   strictRaw?: boolean,
  *   allowPartial?: boolean,
  *   manifestPath?: string,
+ *   mode?: import('./lifecycle.mjs').ReleaseMode,
  *   env?: Record<string, string | undefined>,
  *   fsOps?: FsOps,
  * }} opts
@@ -621,6 +641,10 @@ export function verifyAllAssets(opts) {
   const repoRoot = resolve(opts.repoRoot);
   const env = opts.env ?? process.env;
   const strictRaw = Boolean(opts.strictRaw);
+  const mode = opts.mode ?? 'dev';
+  if (!isValidReleaseMode(mode)) {
+    throw new Error(`不支援的驗證模式：${String(mode)}（允許值：dev、internal、production）`);
+  }
   /** @type {string[]} */
   const errors = [];
   /** @type {string[]} */
@@ -657,6 +681,7 @@ export function verifyAllAssets(opts) {
       errors.push(mCheck.message);
       return {
         ok: false,
+        mode,
         strictRaw,
         formalPngTotal: 0,
         formalPngVerified: 0,
@@ -681,6 +706,27 @@ export function verifyAllAssets(opts) {
           cycles: [],
           duplicateShaGroups: [],
           reverseImpactCount: 0,
+        },
+        lifecycle: {
+          checkedCount: 0,
+          failedAssetIds: [],
+          productionEligibleCount: 0,
+          afterTheFactCount: 0,
+          byStatus: {},
+        },
+        derived: [],
+        downstreamInvalidations: { invalidatedAssets: [], byUpstream: {} },
+        releaseGate: {
+          mode,
+          ok: false,
+          evaluatedReferencedCount: 0,
+          eligibleCount: 0,
+          blockedCount: 0,
+          blockedAssets: [],
+          legacyReferencedAssets: [],
+          afterTheFactAssets: [],
+          warnings: [],
+          errors: [],
         },
         reverseImpact: {},
         forceOverwrites: [],
@@ -717,6 +763,8 @@ export function verifyAllAssets(opts) {
   const runtimeMapsByCollection = new Map();
   /** @type {Map<string, import('./algorithms.mjs').RgbaImage>} */
   const decodedCache = new Map();
+  /** @type {Map<string, string>} */
+  const actualOutputShasByFile = new Map();
 
   // 1. 驗證正式 PNG runtime 清冊（若指定 targetRuntimeManifestRel 則僅驗該清冊）
   let formalPngTotal = 0;
@@ -739,6 +787,7 @@ export function verifyAllAssets(opts) {
       fsOps: io,
       allowPartial: opts.allowPartial,
       decodedCache,
+      actualOutputShasByFile,
     });
     collectionSummaries.push(summary);
     runtimeMapsByCollection.set(col.collection, runtimeMap);
@@ -839,6 +888,7 @@ export function verifyAllAssets(opts) {
       } else if (!isFormalPng) {
         // 非正式 PNG（rive / fonts / art_references）亦重驗 output.sha256
         const actualSha = sha256(/** @type {Buffer} */ (io.readFileSync(cont.realPath)));
+        actualOutputShasByFile.set(outCheck.normalized, actualSha);
         if (actualSha !== asset.output?.sha256) {
           errors.push(`${id}: 輸出檔案 SHA-256 與登錄冊不符`);
         }
@@ -976,8 +1026,52 @@ export function verifyAllAssets(opts) {
     errors.push(`嚴格原圖模式（--strict-raw）：有 ${rawUnavailableItems.length} 筆原圖 rawSha256 為 UNAVAILABLE`);
   }
 
+  // 9. 生命週期狀態、核准有效性推導、下游失效標記與發布閘門（ART-01 DEV-4 / #273）
+  const rawAssetList = allRegistryAssets.map((x) => x.asset);
+  /** @type {Array<ReturnType<import('./lifecycle.mjs').deriveAssetGovernance>>} */
+  const derived = [];
+  /** @type {Map<string, ReturnType<import('./lifecycle.mjs').deriveAssetGovernance>>} */
+  const derivedMap = new Map();
+  /** @type {string[]} */
+  const lifecycleFailedAssetIds = [];
+  /** @type {Record<string, number>} */
+  const byStatus = {};
+  let productionEligibleCount = 0;
+  let afterTheFactCount = 0;
+
+  for (const asset of rawAssetList) {
+    const id = String(asset.assetId ?? '');
+    const st = String(asset.status ?? 'unknown');
+    byStatus[st] = (byStatus[st] ?? 0) + 1;
+    const outFileNorm = typeof asset.output?.file === 'string' ? asset.output.file.replace(/\\/g, '/') : '';
+    const actualOutputSha256 = outFileNorm ? actualOutputShasByFile.get(outFileNorm) : undefined;
+    const lc = validateAssetLifecycleState(asset, { actualOutputSha256 });
+    derived.push(lc.derived);
+    derivedMap.set(id, lc.derived);
+    if (lc.derived.productionEligible) productionEligibleCount++;
+    if (lc.derived.licenseBasis === 'includes-after-the-fact-statement') afterTheFactCount++;
+    if (!lc.ok) {
+      lifecycleFailedAssetIds.push(id);
+      errors.push(...lc.errors);
+    }
+    warnings.push(...lc.warnings);
+  }
+
+  const downstreamInvalidations = computeDownstreamInvalidations(rawAssetList, reverseImpact, {
+    invalidAssetIds: lifecycleFailedAssetIds,
+  });
+  for (const inv of downstreamInvalidations.invalidatedAssets) {
+    const msg = `[downstream-invalid] ${inv.assetId}（${inv.depth}）受上游 ${inv.triggerUpstreamIds.join(', ')} 影響須標記失效重驗（${inv.reasons.join('、')}）`;
+    warnings.push(msg);
+  }
+
+  const releaseGate = evaluateReleaseGate(rawAssetList, { mode, derivedMap });
+  warnings.push(...releaseGate.warnings);
+  errors.push(...releaseGate.errors);
+
   return {
     ok: errors.length === 0,
+    mode,
     strictRaw,
     formalPngTotal,
     formalPngVerified,
@@ -1003,6 +1097,16 @@ export function verifyAllAssets(opts) {
       duplicateShaGroups,
       reverseImpactCount: Object.keys(reverseImpact).length,
     },
+    lifecycle: {
+      checkedCount: rawAssetList.length,
+      failedAssetIds: lifecycleFailedAssetIds,
+      productionEligibleCount,
+      afterTheFactCount,
+      byStatus,
+    },
+    derived,
+    downstreamInvalidations,
+    releaseGate,
     reverseImpact,
     forceOverwrites: [],
     warnings,
@@ -1029,12 +1133,19 @@ export function formatVerifyReportJson(result) {
  * @returns {string}
  */
 export function formatVerifyReportMarkdown(result) {
+  const modeLabel = result.mode ?? 'dev';
   const lines = [
     '# 拾暖伴伴 `art:verify` 資產驗證報告',
     '',
     `- **總結果：** ${result.ok ? 'PASS' : 'FAIL'}`,
+    `- **驗證模式：** \`${modeLabel}\``,
     `- **正式 PNG 驗證：** ${result.formalPngVerified}/${result.formalPngTotal} 張（排除規則：${result.excludedPatterns.join('、') || '無'}）`,
     `- **登錄冊總資產數：** ${result.registryAssetsTotal} 筆`,
+    ...(result.releaseGate
+      ? [
+          `- **生命週期與發布閘門：** 閘門=${result.releaseGate.ok ? 'PASS' : 'BLOCKED'}、引用素材可正式發布=${result.releaseGate.eligibleCount}/${result.releaseGate.evaluatedReferencedCount}、阻擋／警告數=${result.releaseGate.blockedCount}、依賴事後聲明=${result.releaseGate.afterTheFactAssets.length}、下游失效標記=${result.downstreamInvalidations?.invalidatedAssets?.length ?? 0}`,
+        ]
+      : []),
     `- **原圖 rawSha256 重驗狀態：** \`${result.rawVerification.status}\`（已驗證 ${result.rawVerification.checked}、相符 ${result.rawVerification.matched}、失配 ${result.rawVerification.mismatched}、UNAVAILABLE ${result.rawVerification.unavailableCount}、不適用 ${result.rawVerification.notApplicableCount}；嚴格模式=${result.strictRaw}）`,
     `- **跨清冊檢查：** ID 唯一=${result.crossManifest.duplicateIds.length === 0 ? 'PASS' : 'FAIL'}、版本唯一=${result.crossManifest.duplicateVersionKeys.length === 0 ? 'PASS' : 'FAIL'}、引用完整=${result.crossManifest.brokenReferences.length === 0 ? 'PASS' : 'FAIL'}、循環依賴=${result.crossManifest.cycles.length === 0 ? 'PASS（0 環）' : `FAIL（${result.crossManifest.cycles.length} 環）`}、反向影響節點=${result.crossManifest.reverseImpactCount}、重複 SHA 組數=${result.crossManifest.duplicateShaGroups.length}`,
     '',
@@ -1047,6 +1158,20 @@ export function formatVerifyReportMarkdown(result) {
     ),
     '',
   ];
+
+  if ((result.downstreamInvalidations?.invalidatedAssets?.length ?? 0) > 0) {
+    lines.push('## 下游失效標記', '');
+    for (const inv of result.downstreamInvalidations.invalidatedAssets) {
+      lines.push(`- \`${inv.assetId}\`（${inv.depth}）：上游 ${inv.triggerUpstreamIds.join(', ')}（${inv.reasons.join('、')}）`);
+    }
+    lines.push('');
+  }
+
+  if ((result.releaseGate?.afterTheFactAssets?.length ?? 0) > 0) {
+    lines.push('## 依賴 PO 事後聲明之引用素材（ART-01 D20）', '');
+    for (const id of result.releaseGate.afterTheFactAssets) lines.push(`- \`${id}\``);
+    lines.push('');
+  }
 
   if (result.forceOverwrites.length > 0) {
     lines.push('## `--force` 覆寫紀錄', '');
