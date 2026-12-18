@@ -339,7 +339,7 @@ fixtures 的 `dev2-only/` 共 10 份：schema 應通過，由 DEV-2 另行判定
 
 ### 11.1 DEV-2（#271）驗證 CLI
 
-- **輸入：** `assets/registry/index.json`、8 份 collection、`assets/registry/evidence/index.json`、證據副本、`docs/architecture/asset-registry.schema.json`、6 份有清冊集合的 runtime 清冊、coverageGlobs 列出的實檔；環境變數 `rootEnvVar`。
+- **輸入：** `assets/registry/index.json`、9 份 collection、`assets/registry/evidence/index.json`、證據副本、`docs/architecture/asset-registry.schema.json`、6 份有清冊集合的 runtime 清冊、coverageGlobs 列出的實檔；環境變數 `rootEnvVar`。
 - **驗證器：** ajv，使用 Draft 2020-12 入口，`strict: true`、`allErrors: true`（本任務 schema 已通過 strict 編譯）。schema 錯誤訊息會回顯原值，DEV-2 必須自己產生遮罩後的報告。
 - **檢查順序：** (1) JSON 解析，(2) schema，(3) 路徑檢查（任何讀檔之前），(4) 跨檔、跨條目、證據副本雜湊，(5) 第 6 節推導。
 - **報告：** JSON＋Markdown。JSON 建議 `{reportSchemaVersion, baseSha, summary{registryTotal, formalPngDenominator:204, byCollection{}, pass, fail, warn, unavailable, productionEligibleTrue, licenseBasisAfterTheFact}, findings[{code, severity, assetId|evidenceId, field}], derived[{assetId, productionEligible, licenseBasis, reasons[]}]}`。findings 不放路徑全文、不放證據內容。
