@@ -24,8 +24,12 @@
         "rawSha256": "395873d541436df457b5739dbf1010ca3bde838ef0a4799f93b42011791fcfca",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "prompts.batch-10",
+            "anchor": "第 103 行：10-5-A arm_L__short_legs__mask_calico_patch_a.png"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -52,17 +56,56 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "395873d541436df457b5739dbf1010ca3bde838ef0a4799f93b42011791fcfca",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": [
         {
           "assetId": "shared_variants:arm_L__short_legs__fur_base",
@@ -181,8 +224,12 @@
         "rawSha256": "8ce26740e3d52b8e872a7b8928979db0afa5c4a6c287091d222f440b23e376e7",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "prompts.batch-10",
+            "anchor": "第 113 行：10-5-B arm_L__short_legs__mask_calico_patch_b.png"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -209,17 +256,56 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "8ce26740e3d52b8e872a7b8928979db0afa5c4a6c287091d222f440b23e376e7",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": [
         {
           "assetId": "shared_variants:arm_L__short_legs__fur_base",
@@ -338,8 +424,12 @@
         "rawSha256": "88f7059eb7199b6cef45b017d2a26333e1246d7720c19edee740127ab0ca8e5f",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "prompts.batch-10",
+            "anchor": "第 15 行：10-1-A arm_L__standard__mask_calico_patch_a.png"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -366,17 +456,56 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "88f7059eb7199b6cef45b017d2a26333e1246d7720c19edee740127ab0ca8e5f",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": [
         {
           "assetId": "exotic_flat_face:arm_L__standard__fur_base",
@@ -495,8 +624,12 @@
         "rawSha256": "d44394da72a564a8816e5868f6b580775e23c3336f4bd4cb6da14082d7ab9d54",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "prompts.batch-10",
+            "anchor": "第 25 行：10-1-B arm_L__standard__mask_calico_patch_b.png"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -523,17 +656,56 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "d44394da72a564a8816e5868f6b580775e23c3336f4bd4cb6da14082d7ab9d54",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": [
         {
           "assetId": "exotic_flat_face:arm_L__standard__fur_base",
@@ -652,8 +824,12 @@
         "rawSha256": "70ad3f630bd99e05e49397648770cb22f229e4217f9d91bbe28e1d4348e88936",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "prompts.batch-10",
+            "anchor": "第 124 行：10-6-A arm_R__short_legs__mask_calico_patch_a.png"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -680,17 +856,56 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "70ad3f630bd99e05e49397648770cb22f229e4217f9d91bbe28e1d4348e88936",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": [
         {
           "assetId": "shared_variants:arm_R__short_legs__fur_base",
@@ -809,8 +1024,12 @@
         "rawSha256": "2b716292777bf6d82358a66e744e9c5140ef94c3a2fb01f876ea1893565011de",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "prompts.batch-10",
+            "anchor": "第 134 行：10-6-B arm_R__short_legs__mask_calico_patch_b.png"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -837,17 +1056,56 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "2b716292777bf6d82358a66e744e9c5140ef94c3a2fb01f876ea1893565011de",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": [
         {
           "assetId": "shared_variants:arm_R__short_legs__fur_base",
@@ -966,8 +1224,12 @@
         "rawSha256": "40dc3f1ec4c67ed192350d77d886aa38fa25fb08f187bd8e10a1ac6536973847",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "prompts.batch-10",
+            "anchor": "第 36 行：10-2-A arm_R__standard__mask_calico_patch_a.png"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -994,17 +1256,56 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "40dc3f1ec4c67ed192350d77d886aa38fa25fb08f187bd8e10a1ac6536973847",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": [
         {
           "assetId": "exotic_flat_face:arm_R__standard__fur_base",
@@ -1123,8 +1424,12 @@
         "rawSha256": "c75ed893d73d96dfcf628219b9e6c74b0369b460fd33ad4be49e00eb545de32e",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "prompts.batch-10",
+            "anchor": "第 46 行：10-2-B arm_R__standard__mask_calico_patch_b.png"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -1151,17 +1456,56 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "c75ed893d73d96dfcf628219b9e6c74b0369b460fd33ad4be49e00eb545de32e",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": [
         {
           "assetId": "exotic_flat_face:arm_R__standard__fur_base",
@@ -1280,8 +1624,12 @@
         "rawSha256": "ab66ab76862ab2bde26e6f57c97ca8f30e22879567d36d4f0ca520d60857008f",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "prompts.batch-10",
+            "anchor": "第 145 行：10-7-A leg_L__short_legs__mask_calico_patch_a.png"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -1308,17 +1656,56 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "ab66ab76862ab2bde26e6f57c97ca8f30e22879567d36d4f0ca520d60857008f",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": [
         {
           "assetId": "shared_variants:leg_L__short_legs__fur_base",
@@ -1437,8 +1824,12 @@
         "rawSha256": "132bc70cd7ff8172facca7133f34a5746f90b3314a043121c36ae9e13efe2bb7",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "prompts.batch-10",
+            "anchor": "第 155 行：10-7-B leg_L__short_legs__mask_calico_patch_b.png"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -1465,17 +1856,56 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "132bc70cd7ff8172facca7133f34a5746f90b3314a043121c36ae9e13efe2bb7",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": [
         {
           "assetId": "shared_variants:leg_L__short_legs__fur_base",
@@ -1594,8 +2024,12 @@
         "rawSha256": "3a2063d1baa313ade0633a221754728b68dc4f338691c33b42f251c3db2ae8c7",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "prompts.batch-10",
+            "anchor": "第 57 行：10-3-A leg_L__standard__mask_calico_patch_a.png"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -1622,17 +2056,56 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "3a2063d1baa313ade0633a221754728b68dc4f338691c33b42f251c3db2ae8c7",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": [
         {
           "assetId": "exotic_flat_face:leg_L__standard__fur_base",
@@ -1751,8 +2224,12 @@
         "rawSha256": "26d2c112af98f18582ee1cfeea78e48481cdba075e0678025e3f5608a7b84072",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "prompts.batch-10",
+            "anchor": "第 67 行：10-3-B leg_L__standard__mask_calico_patch_b.png"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -1779,17 +2256,56 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "26d2c112af98f18582ee1cfeea78e48481cdba075e0678025e3f5608a7b84072",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": [
         {
           "assetId": "exotic_flat_face:leg_L__standard__fur_base",
@@ -1908,8 +2424,12 @@
         "rawSha256": "7b9aa63cf96a4b6a14faa3eb7dc34f2e5b37c86481355cb7e9df7f2df51f9080",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "prompts.batch-10",
+            "anchor": "第 166 行：10-8-A leg_R__short_legs__mask_calico_patch_a.png"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -1936,17 +2456,56 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "7b9aa63cf96a4b6a14faa3eb7dc34f2e5b37c86481355cb7e9df7f2df51f9080",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": [
         {
           "assetId": "shared_variants:leg_R__short_legs__fur_base",
@@ -2065,8 +2624,12 @@
         "rawSha256": "15a709d5b5f1e40ae69ff7adbd608ef3491410499cc79e2903bbc3a50920a381",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "prompts.batch-10",
+            "anchor": "第 176 行：10-8-B leg_R__short_legs__mask_calico_patch_b.png"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -2093,17 +2656,56 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "15a709d5b5f1e40ae69ff7adbd608ef3491410499cc79e2903bbc3a50920a381",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": [
         {
           "assetId": "shared_variants:leg_R__short_legs__fur_base",
@@ -2222,8 +2824,12 @@
         "rawSha256": "7ae45199138783ea760c8116f9f021e6f168802a9a711b2327fc8df20fe4eb17",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "prompts.batch-10",
+            "anchor": "第 78 行：10-4-A leg_R__standard__mask_calico_patch_a.png"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -2250,17 +2856,56 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "7ae45199138783ea760c8116f9f021e6f168802a9a711b2327fc8df20fe4eb17",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": [
         {
           "assetId": "exotic_flat_face:leg_R__standard__fur_base",
@@ -2379,8 +3024,12 @@
         "rawSha256": "ac1a78e87dbb3fa9f7be07e138e40e7f0b34eaac7e0b765dc62018a0b66ccf38",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "prompts.batch-10",
+            "anchor": "第 88 行：10-4-B leg_R__standard__mask_calico_patch_b.png"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -2407,17 +3056,56 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "ac1a78e87dbb3fa9f7be07e138e40e7f0b34eaac7e0b765dc62018a0b66ccf38",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": [
         {
           "assetId": "exotic_flat_face:leg_R__standard__fur_base",

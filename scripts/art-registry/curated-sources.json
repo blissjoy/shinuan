@@ -638,6 +638,55 @@
       ]
     }
   },
+  "s4b": {
+    "provenance": "DEV-3 S4b（task-package §7.6 第 13 點）：依設計 §4、§6、§11 與 PO 裁定 SHINUAN-ART-DEV3 D3（Q7 A、Q8 A、Q9 A、Q18 A、Q22 A）回填 source.references、processing、source.prompt、dependsOn 與其餘 S1 占位；行號出處為 SHINUAN-ART-01 WP-A-report.md、WP-D-report.md 證據副本與各批 Prompt 文件證據副本。",
+    "pendingReason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理",
+    "repoUploadPrefix": "D:\\Joy codes\\shinuan\\",
+    "decision": { "task": "SHINUAN-ART-DEV3", "decision": "D3" },
+    "wpA": "verification.wp-a-report",
+    "wpD": "verification.wp-d-report",
+    "anchors": {
+      "wpaRawCutoutTool": "第 131 行：raw→cutout 的後製工具 UNKNOWN",
+      "wpaS04": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37",
+      "wpaScene": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品",
+      "wpaRive": "第 129 行：啟動圖示與 riv 的來源 UNKNOWN",
+      "wpdShared": "§1 第 13～16 行：shared_variants 85 張重建後 SHA-256 全數相同",
+      "wpdExotic": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同",
+      "riveBuildScript": "第 541～551 行：runtime 清冊的 riveCliVersion 由本腳本寫入"
+    },
+    "promptDocs": [
+      { "rawDir": "art-assets\\batches\\batch-06\\cutouts\\", "evidenceId": "prompts.batch-06", "use": "license-second", "recordedAt": "2026-12-12", "summary": "batch-06 既有 Prompt 紀錄（prompts-log.md 第 3 行整理時間 2026-12-12 09:56 台北時間；PO 裁定 SHINUAN-ART-DEV3 D3 採 Q9 A 列為第二筆 prompt-record）" },
+      { "rawDir": "art-assets\\batches\\batch-08\\cutouts\\", "evidenceId": "prompts.batch-08", "use": "source" },
+      { "rawDir": "art-assets\\batches\\batch-10\\cutouts\\", "evidenceId": "prompts.batch-10", "use": "source" }
+    ],
+    "promptComments": [
+      { "rawDir": "art-assets\\batches\\batch-09\\cutouts\\", "issue": 250, "commentId": 7735302315 }
+    ],
+    "promptUnknownDirs": [
+      { "rawDir": "art-assets\\batches\\batch-02\\cutouts\\", "reason": "scene 道具 4、狀態圖示 8 的 Prompt 未存檔（WP-A-report 第 142 行）" }
+    ],
+    "reasons": {
+      "promptDocNoEntry": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown",
+      "promptQ8": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown",
+      "rawCutoutTool": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）",
+      "copyTool": "副本複製的工具與參數未留存紀錄；與正本位元組相同由 DEV-3 工具重算確認",
+      "importTool": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）",
+      "upstreamTool": "Antigravity 輸出到 Dropbox 原圖之間的轉檔或去背工具與參數未留存紀錄",
+      "upstreamNameOnlyNote": "只依圖名對應；輸出與 Dropbox 原圖位元組不同，全圖像素比對未相符或未執行（像素比對只限 exotic_flat_face、scene，Q18 A）",
+      "riveParams": "Rive 建置的實際呼叫參數未留存；runtime 清冊只記 watermarked=true、signed=false",
+      "riveLinkage": "未重跑建置；Rive 原始專案輸入未登錄，來源 UNKNOWN（WP-A-report 第 129 行）",
+      "riveSource": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）",
+      "fontsNa": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）",
+      "artRefSource": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）",
+      "artRefRawPath": "設計 §4.7 的任務副本雜湊索引未在 DEV-3 實作，原圖路徑未回填（WP-A-report 第 128 行）",
+      "referencesNonAntigravity": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填",
+      "referencesNoUpload": "Antigravity 候選呼叫沒有上傳參考圖（ImagePaths 為空）",
+      "dependsOnNone": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）",
+      "boundUploadUnsaved": "上傳當時的位元組未保存，無法綁定雜湊（現存檔與該資產 output 位元組相同）",
+      "boundRepoPath": "上傳路徑即該資產的 repo 檔；上傳當時的位元組未保存，無法綁定雜湊",
+      "boundRawMatch": "上傳檔與該資產的原圖（rawSha256）位元組相同，不是 output 位元組"
+    }
+  },
   "s4": {
     "provenance": "DEV-3 S4｜設計 DEV3-design.md §7（證據副本）、§9（legacy 清冊）、§15 Q13／Q14／Q15；PO 裁定 Q16 A（機密掃描有命中即整批停止）。來源檔路徑相對核准前綴；日期常數固定，不隨 --as-of 變動。",
     "copiedAt": "2026-12-17",

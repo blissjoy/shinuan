@@ -25,7 +25,7 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown（prompts.batch-08）"
         },
         "generator": {
           "service": "gemini-web",
@@ -52,20 +52,59 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "e1323f2dba1c184f3573b754c73702c1637efeaa15660ecc1ba2477e0398bf57",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -182,7 +221,7 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown（prompts.batch-08）"
         },
         "generator": {
           "service": "gemini-web",
@@ -209,20 +248,59 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "29561ff3d29dd86e1d65e0350972e44cd4edf0a7860e5864fcda1f1958f3665a",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -339,7 +417,7 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown（prompts.batch-08）"
         },
         "generator": {
           "service": "gemini-web",
@@ -366,20 +444,59 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "f0bb3e1788a508b36785025cee71455a409993e5793aafa8c75359eec2ad8976",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -496,7 +613,7 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown（prompts.batch-08）"
         },
         "generator": {
           "service": "gemini-web",
@@ -523,20 +640,59 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "3270fd1f99d89a0307be687f57ceb232580b3af6351de4f2921018bcb362584f",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -653,7 +809,7 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown（prompts.batch-08）"
         },
         "generator": {
           "service": "gemini-web",
@@ -680,20 +836,59 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "5111a987eb75b9271ae56fccf4db8f7239ce6f2a128043ce2a5bde2c5b8cacb8",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -810,7 +1005,7 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown（prompts.batch-08）"
         },
         "generator": {
           "service": "gemini-web",
@@ -837,20 +1032,59 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "dcc79583f7bf07d460cae2bc00f21ee2811ed94db240c17802674b7b8b2345e1",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -967,7 +1201,7 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown（prompts.batch-08）"
         },
         "generator": {
           "service": "gemini-web",
@@ -994,20 +1228,59 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "fd4c9162a8c795148937f7a3060a6337857e5b65736254b72ed0a88b08ec7a23",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -1124,7 +1397,7 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown（prompts.batch-08）"
         },
         "generator": {
           "service": "gemini-web",
@@ -1151,20 +1424,59 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "e485893a5fd0c4d426c81924acdbd07a6447a17409e76f68f155ee292b95eb32",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -1281,7 +1593,7 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown（prompts.batch-08）"
         },
         "generator": {
           "service": "gemini-web",
@@ -1308,20 +1620,59 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "f068abc08255f0c794673693784eda118a0cbab9c9d843d9f56e826328daaa84",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -1438,7 +1789,7 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown（prompts.batch-08）"
         },
         "generator": {
           "service": "gemini-web",
@@ -1465,20 +1816,59 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "bfde5f920c5e4515f850db52e6ea4db303cf799554cab0044464414c4cdac46e",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -1595,7 +1985,7 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown（prompts.batch-08）"
         },
         "generator": {
           "service": "gemini-web",
@@ -1622,20 +2012,59 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "75d7ac2852a88c01cc5753ff85ce62316cd95b8424fb0c5e94f08c38082a5a91",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -1752,7 +2181,7 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown（prompts.batch-08）"
         },
         "generator": {
           "service": "gemini-web",
@@ -1779,20 +2208,59 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "50c66b542650a84a5b9930318ea08cbd238036d0345ff423bb7777eb26aa436c",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -1909,7 +2377,7 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown（prompts.batch-08）"
         },
         "generator": {
           "service": "gemini-web",
@@ -1936,20 +2404,59 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "1164ddd4ab8556d5c662d30b1e36628aabbed4161e6e0fceb1db36f28eb8339c",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -2080,7 +2587,7 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "scene 道具 4、狀態圖示 8 的 Prompt 未存檔（WP-A-report 第 142 行）"
         },
         "generator": {
           "service": "gemini-web",
@@ -2107,20 +2614,59 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "36a8ba4e02e758bf1c810eead43dff2959fdf95f1c4130aaed9ecbc71c14e63f",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -2279,7 +2825,7 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "scene 道具 4、狀態圖示 8 的 Prompt 未存檔（WP-A-report 第 142 行）"
         },
         "generator": {
           "service": "gemini-web",
@@ -2306,20 +2852,59 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "c83ade37ad72386bc8aa983b8fdbd4db28bf3bbece450353e9d31592dfd05cb1",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -2478,7 +3063,7 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "scene 道具 4、狀態圖示 8 的 Prompt 未存檔（WP-A-report 第 142 行）"
         },
         "generator": {
           "service": "gemini-web",
@@ -2505,20 +3090,59 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "7764bace438adb044834bf071f673907528025fd8e0eb5c01239cf2329a4303e",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -2677,7 +3301,7 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "scene 道具 4、狀態圖示 8 的 Prompt 未存檔（WP-A-report 第 142 行）"
         },
         "generator": {
           "service": "gemini-web",
@@ -2704,20 +3328,59 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "e6044723d475fa50f73f52140e0bf20acdfd45e08a5cfd0d528353790245a5b7",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -2876,7 +3539,7 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "scene 道具 4、狀態圖示 8 的 Prompt 未存檔（WP-A-report 第 142 行）"
         },
         "generator": {
           "service": "gemini-web",
@@ -2903,20 +3566,59 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "8d321dfce7dd4f2f74e959bd2326f908e2aed7f5d41f2740d26ae881de213e67",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -3075,7 +3777,7 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "scene 道具 4、狀態圖示 8 的 Prompt 未存檔（WP-A-report 第 142 行）"
         },
         "generator": {
           "service": "gemini-web",
@@ -3102,20 +3804,59 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "d9ccd50c15282ab7b7e6266c9491fa5f46f58709a3eedeb9eb3c37d2f94f6da6",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -3274,7 +4015,7 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "scene 道具 4、狀態圖示 8 的 Prompt 未存檔（WP-A-report 第 142 行）"
         },
         "generator": {
           "service": "gemini-web",
@@ -3301,20 +4042,59 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "abb45a3d7b6333dacf590a42e929173cfe710fceeb716d9dfe032fe8e77247fa",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -3473,7 +4253,7 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "scene 道具 4、狀態圖示 8 的 Prompt 未存檔（WP-A-report 第 142 行）"
         },
         "generator": {
           "service": "gemini-web",
@@ -3500,20 +4280,59 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "a839d3157416179d1ef784a8fe73eededea85b4501dac7fb52192ff27bd14bc6",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -3672,7 +4491,7 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "scene 道具 4、狀態圖示 8 的 Prompt 未存檔（WP-A-report 第 142 行）"
         },
         "generator": {
           "service": "gemini-web",
@@ -3699,20 +4518,59 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "c261d6afaf6e9204398aa276b44ec913fcf5c7e13f8dbdc399eb4bfaa8817830",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -3871,7 +4729,7 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "scene 道具 4、狀態圖示 8 的 Prompt 未存檔（WP-A-report 第 142 行）"
         },
         "generator": {
           "service": "gemini-web",
@@ -3898,20 +4756,59 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "a68e5db56f8517a44b4c40dafa2c79151f288ec1e03a7509b11190f1f5e247c4",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -4070,7 +4967,7 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "scene 道具 4、狀態圖示 8 的 Prompt 未存檔（WP-A-report 第 142 行）"
         },
         "generator": {
           "service": "gemini-web",
@@ -4097,20 +4994,59 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "e354b15e804de37e16c17bcde21db29efb735aa8348680195e61f115bab119e8",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -4269,7 +5205,7 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "scene 道具 4、狀態圖示 8 的 Prompt 未存檔（WP-A-report 第 142 行）"
         },
         "generator": {
           "service": "gemini-web",
@@ -4296,20 +5232,59 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "63782686b855da5a19153c60e1c0fd40c12635cc32a5225da6ed0d20a02aa980",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -4471,7 +5446,7 @@
         },
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -4498,20 +5473,44 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "f7634ecaed643358f6bda615bb7c334c8728283c12d0977de66d7aea51662484",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -4672,23 +5671,83 @@
             }
           ]
         },
-        "references": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "references": [
+          {
+            "type": "content-hash",
+            "sha256": "43dc1d1763b7c17cfc0965fc4208228f998f3c68df8895a6df54055881b7d59d",
+            "label": "上傳參考 tasks/SHINUAN-S1-04/prototype/assets/mom_exotic_cream.jpg（現存檔雜湊，上傳當時位元組未保存）"
+          },
+          {
+            "type": "content-hash",
+            "sha256": "0300b3df38a26874ae7717b585f240795fde3a5e11ef9b4ad85c33cc01c3e405",
+            "label": "上傳參考 art-assets/batches/batch-01/room_bg__warm_day.png（現存檔雜湊，上傳當時位元組未保存）"
+          }
+        ],
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
-      "dependsOn": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "format-convert",
+          "tool": {
+            "state": "unknown",
+            "reason": "Antigravity 輸出到 Dropbox 原圖之間的轉檔或去背工具與參數未留存紀錄"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Antigravity 輸出到 Dropbox 原圖之間的轉檔或去背工具與參數未留存紀錄"
+          },
+          "linkage": {
+            "method": "name-only",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "antigravity.f1e283c9-5c4c-40fb-b2ee-00f92eb7da28.transcript",
+                "anchor": "generate_image 呼叫 f1e283c9-5c4c-40fb-b2ee-00f92eb7da28 step 1"
+              }
+            ],
+            "note": "只依圖名對應；輸出與 Dropbox 原圖位元組不同，全圖像素比對未相符或未執行（像素比對只限 exotic_flat_face、scene，Q18 A）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "714b7d76dab3954b203112fce0c6effeb57b63109171099ab0224523aa08ef16",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "scene:room_bg__warm_day",
+          "relation": "generation-reference",
+          "boundSha256": {
+            "state": "unknown",
+            "reason": "上傳當時的位元組未保存，無法綁定雜湊（現存檔與該資產 output 位元組相同）"
+          }
+        }
+      ],
       "license": {
         "status": "provisional",
         "evidence": [
@@ -4870,7 +5929,7 @@
         },
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -4897,20 +5956,44 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "e544708c561074def7ad2ae9b0314f231c949666ee4a56a29b6a06274256a220",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -5025,7 +6108,7 @@
         },
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -5052,20 +6135,44 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "f7c6b5ba8e2753d0ba7c90aa3d177417e9e53cf96fd57386a74a75dc257c1194",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -5180,7 +6287,7 @@
         },
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -5207,20 +6314,44 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "0665f6b81b2be7fedaf9a473fcb4fb8b05ef012bd81ddd4180cbb279dd7778a7",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -5376,22 +6507,71 @@
             }
           ]
         },
-        "references": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "references": [
+          {
+            "type": "content-hash",
+            "sha256": "43dc1d1763b7c17cfc0965fc4208228f998f3c68df8895a6df54055881b7d59d",
+            "label": "上傳參考 tasks/SHINUAN-S1-04/prototype/assets/mom_exotic_cream.jpg（現存檔雜湊，上傳當時位元組未保存）"
+          }
+        ],
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "format-convert",
+          "tool": {
+            "state": "unknown",
+            "reason": "Antigravity 輸出到 Dropbox 原圖之間的轉檔或去背工具與參數未留存紀錄"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Antigravity 輸出到 Dropbox 原圖之間的轉檔或去背工具與參數未留存紀錄"
+          },
+          "linkage": {
+            "method": "name-only",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "antigravity.006958ec-046a-45e3-88af-96ad2f314c20.transcript",
+                "anchor": "generate_image 呼叫 006958ec-046a-45e3-88af-96ad2f314c20 step 3"
+              }
+            ],
+            "note": "只依圖名對應；輸出與 Dropbox 原圖位元組不同，全圖像素比對未相符或未執行（像素比對只限 exotic_flat_face、scene，Q18 A）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "0300b3df38a26874ae7717b585f240795fde3a5e11ef9b4ad85c33cc01c3e405",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -5557,7 +6737,7 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown（prompts.batch-08）"
         },
         "generator": {
           "service": "gemini-web",
@@ -5584,20 +6764,59 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "e192c96ea515d4a4d64c30a50bd9cb29ccecde015a9af08d2d8249155a7eb72a",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",

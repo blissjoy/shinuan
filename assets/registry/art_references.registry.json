@@ -23,31 +23,31 @@
       "source": {
         "origin": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "rawPath": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "設計 §4.7 的任務副本雜湊索引未在 DEV-3 實作，原圖路徑未回填（WP-A-report 第 128 行）"
         },
         "rawSha256": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "設計 §4.7 的任務副本雜湊索引未在 DEV-3 實作，原圖路徑未回填（WP-A-report 第 128 行）"
         },
         "rawStage": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "generator": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "retouch": {
           "state": "unknown",
@@ -56,11 +56,11 @@
       },
       "processing": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
       },
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
       },
       "license": {
         "status": "unknown",
@@ -100,31 +100,31 @@
       "source": {
         "origin": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "rawPath": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "設計 §4.7 的任務副本雜湊索引未在 DEV-3 實作，原圖路徑未回填（WP-A-report 第 128 行）"
         },
         "rawSha256": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "設計 §4.7 的任務副本雜湊索引未在 DEV-3 實作，原圖路徑未回填（WP-A-report 第 128 行）"
         },
         "rawStage": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "generator": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "retouch": {
           "state": "unknown",
@@ -133,11 +133,11 @@
       },
       "processing": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
       },
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
       },
       "license": {
         "status": "unknown",
@@ -177,31 +177,31 @@
       "source": {
         "origin": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "rawPath": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "設計 §4.7 的任務副本雜湊索引未在 DEV-3 實作，原圖路徑未回填（WP-A-report 第 128 行）"
         },
         "rawSha256": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "設計 §4.7 的任務副本雜湊索引未在 DEV-3 實作，原圖路徑未回填（WP-A-report 第 128 行）"
         },
         "rawStage": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "generator": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "retouch": {
           "state": "unknown",
@@ -210,11 +210,11 @@
       },
       "processing": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
       },
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
       },
       "license": {
         "status": "unknown",
@@ -254,31 +254,31 @@
       "source": {
         "origin": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "rawPath": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "設計 §4.7 的任務副本雜湊索引未在 DEV-3 實作，原圖路徑未回填（WP-A-report 第 128 行）"
         },
         "rawSha256": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "設計 §4.7 的任務副本雜湊索引未在 DEV-3 實作，原圖路徑未回填（WP-A-report 第 128 行）"
         },
         "rawStage": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "generator": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "retouch": {
           "state": "unknown",
@@ -287,11 +287,11 @@
       },
       "processing": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
       },
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
       },
       "license": {
         "status": "unknown",
@@ -331,31 +331,31 @@
       "source": {
         "origin": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "rawPath": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "設計 §4.7 的任務副本雜湊索引未在 DEV-3 實作，原圖路徑未回填（WP-A-report 第 128 行）"
         },
         "rawSha256": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "設計 §4.7 的任務副本雜湊索引未在 DEV-3 實作，原圖路徑未回填（WP-A-report 第 128 行）"
         },
         "rawStage": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "generator": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "retouch": {
           "state": "unknown",
@@ -364,11 +364,11 @@
       },
       "processing": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
       },
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
       },
       "license": {
         "status": "unknown",
@@ -408,31 +408,31 @@
       "source": {
         "origin": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "rawPath": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "設計 §4.7 的任務副本雜湊索引未在 DEV-3 實作，原圖路徑未回填（WP-A-report 第 128 行）"
         },
         "rawSha256": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "設計 §4.7 的任務副本雜湊索引未在 DEV-3 實作，原圖路徑未回填（WP-A-report 第 128 行）"
         },
         "rawStage": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "generator": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "retouch": {
           "state": "unknown",
@@ -441,11 +441,11 @@
       },
       "processing": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
       },
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
       },
       "license": {
         "status": "unknown",

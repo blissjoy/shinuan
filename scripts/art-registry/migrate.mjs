@@ -31,6 +31,7 @@ import {
 } from './fs-safe.mjs';
 import { buildPlan } from './build-plan.mjs';
 import { renderLinkageReport } from './s3b.mjs';
+import { renderTraceReport } from './s4b.mjs';
 import { renderBlockedReport } from './evidence.mjs';
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
@@ -89,11 +90,12 @@ export function parseArgs(argv) {
 const REPORT_NAME = 'migrate-report.md';
 const LINKAGE_REPORT_NAME = 'antigravity-linkage-report.md';
 const BLOCKED_REPORT_NAME = 'evidence-scan-blocked.md';
+const TRACE_REPORT_NAME = 'traceability-report.md';
 const LEGACY_FILE = 'ART-LEGACY-INVENTORY.md';
 
 /**
  * 工具報告（內容只取決於輸入，不含時間；連跑兩次位元組相同）。
- * @param {{ s2b?: any, s3b?: any, s4?: any, counts: Record<string, number>, findings: string[], rawStats: Record<string, { total: number, matched: number }>, rawNotes: string[], rawUnreferenced: string[] }} plan
+ * @param {{ s2b?: any, s3b?: any, s4?: any, trace?: any, counts: Record<string, number>, findings: string[], rawStats: Record<string, { total: number, matched: number }>, rawNotes: string[], rawUnreferenced: string[] }} plan
  */
 function renderReport(plan) {
   const L = ['# DEV-3 遷移工具報告（S2a 原圖雜湊索引＋S2b 狀態／授權／核准）', '', '本檔由 `scripts/art-registry/migrate.mjs build` 產生，內容只取決於輸入，不含時間。', ''];
@@ -120,6 +122,11 @@ function renderReport(plan) {
     L.push('', `approvals.qa 已回填 ${s.qa.filled} 筆；仍為 unknown ${s.qa.stillUnknown.length} 筆（查無 QA／審查報告）：`, '');
     L.push(...(s.qa.stillUnknown.length ? s.qa.stillUnknown.map((/** @type {string} */ x) => `- ${x}`) : ['無']));
     if (s.legacy) L.push('', `legacy 清冊：${s.legacy.count} 筆（${Object.entries(s.legacy.byKind).map(([k, v]) => `${k}=${v}`).join('、')}）`);
+  }
+  if (plan.trace) {
+    const pngRows = plan.trace.rows.filter((/** @type {any} */ r) => r.png);
+    L.push('', '## S4b 回填與追溯分級', '', `references／processing／prompt／dependsOn 回填明細與 L1～L7 見 ${TRACE_REPORT_NAME}；殘留 S1 占位 ${plan.trace.pending.length} 處。`);
+    L.push('', `分母 ${pngRows.length}：${['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7'].map((k) => `${k} ${pngRows.filter((/** @type {any} */ r) => r[k]).length}`).join('、')}`);
   }
   L.push('', `## FINDING（${plan.findings.length} 筆）`, '');
   L.push(...(plan.findings.length ? plan.findings.map((f) => `- ${f}`) : ['無']));
@@ -198,7 +205,7 @@ export async function main(argv, deps = {}) {
       readRoots,
       writeRules: [
         { root: registryRoot, allow: (rel) => /^(index|[a-z_]+\.registry)\.json$/.test(rel) || /^evidence\//.test(rel) },
-        ...(reportDir ? [{ root: reportDir, allow: (/** @type {string} */ rel) => rel === REPORT_NAME || rel === LINKAGE_REPORT_NAME || rel === BLOCKED_REPORT_NAME }] : []),
+        ...(reportDir ? [{ root: reportDir, allow: (/** @type {string} */ rel) => rel === REPORT_NAME || rel === LINKAGE_REPORT_NAME || rel === BLOCKED_REPORT_NAME || rel === TRACE_REPORT_NAME }] : []),
         { root: join(repoRoot, 'docs', 'architecture'), allow: (/** @type {string} */ rel) => rel === LEGACY_FILE },
       ],
     });
@@ -230,6 +237,7 @@ export async function main(argv, deps = {}) {
       if (command !== 'build' || !reportDir || dropbox === undefined) return;
       const reports = [{ path: join(reportDir, REPORT_NAME), bytes: Buffer.from(renderReport(plan), 'utf8') }];
       if (plan.s3b) reports.push({ path: join(reportDir, LINKAGE_REPORT_NAME), bytes: Buffer.from(renderLinkageReport(plan.s3b), 'utf8') });
+      if (plan.trace) reports.push({ path: join(reportDir, TRACE_REPORT_NAME), bytes: Buffer.from(renderTraceReport(plan.trace), 'utf8') });
       await applyPlan({ fs, plan: reports, faultAfterRenames: faultK });
     };
 

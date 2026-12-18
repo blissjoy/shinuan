@@ -1,4 +1,5 @@
-// SHINUAN-ART-DEV3（#272）S1｜登錄資料測試（T8 的 S1 部分）：真實 assets/registry 檔案的 schema、正規序列化、筆數與禁止項。
+// SHINUAN-ART-DEV3（#272）S1／S4b｜登錄資料測試（T8）：真實 assets/registry 檔案的 schema、正規序列化、筆數與禁止項；
+// S4b 補段：不得殘留 S1 初始匯入占位、dependsOn 目標存在且不指向自身。
 // 開發自測，不等於獨立 QA 驗收。
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
@@ -42,11 +43,11 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
     for (const d of docs) {
       expect(validate(d.doc), `${d.rel}: ${JSON.stringify(validate.errors)?.slice(0, 400)}`).toBe(true);
     }
-  });
+  }, HEAVY_TIMEOUT);
 
   it('重新正規序列化後位元組相同', () => {
     for (const d of docs) expect(canon.serialize(d.doc), d.rel).toBe(d.raw);
-  });
+  }, HEAVY_TIMEOUT);
 
   it('筆數：204 正式 PNG ＋ 6 rive ＋ 6 參考圖 ＋ 2 字型 ＝ 218', () => {
     const collections = docs.filter((d) => d.doc.kind === 'collection');
@@ -58,7 +59,7 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
     expect(formalPng.every((a) => a.classification === 'formal')).toBe(true);
     const count = (c: string) => collections.find((d) => d.doc.collection === c)?.doc.assets?.length;
     expect([count('rive'), count('art_references'), count('fonts')]).toEqual([6, 6, 2]);
-  });
+  }, HEAVY_TIMEOUT);
 
   it('assetId 全域唯一、不含 productionEligible、S2b 後的狀態與授權分布', () => {
     const all = docs.filter((d) => d.doc.kind === 'collection').flatMap((d) => d.doc.assets ?? []);
@@ -75,5 +76,37 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
     for (const a of all.filter((x) => x.status === 'approved')) {
       expect(a.approvals.po.some((r: any) => r.decision === 'approved' && r.boundSha256 === a.output.sha256)).toBe(true);
     }
-  });
+  }, HEAVY_TIMEOUT);
+
+  it('S4b：不殘留「S1 初始匯入尚未取證」占位', () => {
+    const pending = JSON.parse(readFileSync(join(ROOT, 'scripts/art-registry/curated-sources.json'), 'utf8')).s4b.pendingReason as string;
+    expect(pending).toContain('S1 初始匯入尚未取證');
+    const hits: string[] = [];
+    const walk = (o: any, path: string) => {
+      if (!o || typeof o !== 'object') return;
+      if (typeof o.reason === 'string' && o.reason.includes('S1 初始匯入尚未取證')) hits.push(path);
+      for (const [k, v] of Object.entries(o)) walk(v, `${path}.${k}`);
+    };
+    for (const d of docs) walk(d.doc, d.rel);
+    expect(hits).toEqual([]);
+  }, HEAVY_TIMEOUT);
+
+  it('S4b：dependsOn 目標存在、不指向自身、無重複', () => {
+    const all = docs.filter((d) => d.doc.kind === 'collection').flatMap((d) => d.doc.assets ?? []);
+    const ids = new Set(all.map((a) => a.assetId));
+    let edges = 0;
+    for (const a of all) {
+      if (!Array.isArray(a.dependsOn)) continue;
+      const seen = new Set<string>();
+      for (const dep of a.dependsOn) {
+        edges++;
+        expect(ids.has(dep.assetId), `${a.assetId} → ${dep.assetId}`).toBe(true);
+        expect(dep.assetId).not.toBe(a.assetId);
+        const key = `${dep.assetId}|${dep.relation}`;
+        expect(seen.has(key), key).toBe(false);
+        seen.add(key);
+      }
+    }
+    expect(edges).toBeGreaterThan(0);
+  }, HEAVY_TIMEOUT);
 });

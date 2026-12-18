@@ -25,7 +25,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -52,20 +52,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "white_fur",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -120,7 +143,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -147,20 +170,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "white_fur",
+              "resampled": false,
+              "split": "pair"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -297,23 +343,90 @@
             }
           ]
         },
-        "references": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "references": [
+          {
+            "type": "content-hash",
+            "sha256": "46534167ad5ba437f749b5cfe13798cddfd4e014459b4c5a8d0565dd263b553d",
+            "label": "上傳參考 art-assets/phase-b-exotic-flat-face/raw/arm_pair__standard__fur_base.jpg（現存檔雜湊，上傳當時位元組未保存）"
+          },
+          {
+            "type": "content-hash",
+            "sha256": "43dc1d1763b7c17cfc0965fc4208228f998f3c68df8895a6df54055881b7d59d",
+            "label": "上傳參考 tasks/SHINUAN-S1-04/prototype/assets/mom_exotic_cream.jpg（現存檔雜湊，上傳當時位元組未保存）"
+          }
+        ],
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
-      "dependsOn": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "Antigravity 輸出到 Dropbox 原圖之間的轉檔或去背工具與參數未留存紀錄"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Antigravity 輸出到 Dropbox 原圖之間的轉檔或去背工具與參數未留存紀錄"
+          },
+          "linkage": {
+            "method": "name-only",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "antigravity.d20964dd-ca79-4ede-bfc4-afeefa78ef9a.transcript",
+                "anchor": "generate_image 呼叫 d20964dd-ca79-4ede-bfc4-afeefa78ef9a step 4"
+              }
+            ],
+            "note": "只依圖名對應；輸出與 Dropbox 原圖位元組不同，全圖像素比對未相符或未執行（像素比對只限 exotic_flat_face、scene，Q18 A）"
+          }
+        },
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "white_line",
+              "resampled": false,
+              "split": "pair"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:arm_L__standard__fur_base",
+          "relation": "generation-reference",
+          "boundSha256": {
+            "state": "unknown",
+            "reason": "上傳檔與該資產的原圖（rawSha256）位元組相同，不是 output 位元組"
+          }
+        },
+        {
+          "assetId": "exotic_flat_face:arm_R__standard__fur_base",
+          "relation": "generation-reference",
+          "boundSha256": {
+            "state": "unknown",
+            "reason": "上傳檔與該資產的原圖（rawSha256）位元組相同，不是 output 位元組"
+          }
+        }
+      ],
       "license": {
         "status": "provisional",
         "evidence": [
@@ -429,7 +542,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -456,20 +569,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 1,
+              "mode": "white_fur",
+              "resampled": false,
+              "split": "pair"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -606,23 +742,90 @@
             }
           ]
         },
-        "references": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "references": [
+          {
+            "type": "content-hash",
+            "sha256": "46534167ad5ba437f749b5cfe13798cddfd4e014459b4c5a8d0565dd263b553d",
+            "label": "上傳參考 art-assets/phase-b-exotic-flat-face/raw/arm_pair__standard__fur_base.jpg（現存檔雜湊，上傳當時位元組未保存）"
+          },
+          {
+            "type": "content-hash",
+            "sha256": "43dc1d1763b7c17cfc0965fc4208228f998f3c68df8895a6df54055881b7d59d",
+            "label": "上傳參考 tasks/SHINUAN-S1-04/prototype/assets/mom_exotic_cream.jpg（現存檔雜湊，上傳當時位元組未保存）"
+          }
+        ],
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
-      "dependsOn": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "Antigravity 輸出到 Dropbox 原圖之間的轉檔或去背工具與參數未留存紀錄"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Antigravity 輸出到 Dropbox 原圖之間的轉檔或去背工具與參數未留存紀錄"
+          },
+          "linkage": {
+            "method": "name-only",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "antigravity.d20964dd-ca79-4ede-bfc4-afeefa78ef9a.transcript",
+                "anchor": "generate_image 呼叫 d20964dd-ca79-4ede-bfc4-afeefa78ef9a step 4"
+              }
+            ],
+            "note": "只依圖名對應；輸出與 Dropbox 原圖位元組不同，全圖像素比對未相符或未執行（像素比對只限 exotic_flat_face、scene，Q18 A）"
+          }
+        },
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 1,
+              "mode": "white_line",
+              "resampled": false,
+              "split": "pair"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:arm_L__standard__fur_base",
+          "relation": "generation-reference",
+          "boundSha256": {
+            "state": "unknown",
+            "reason": "上傳檔與該資產的原圖（rawSha256）位元組相同，不是 output 位元組"
+          }
+        },
+        {
+          "assetId": "exotic_flat_face:arm_R__standard__fur_base",
+          "relation": "generation-reference",
+          "boundSha256": {
+            "state": "unknown",
+            "reason": "上傳檔與該資產的原圖（rawSha256）位元組相同，不是 output 位元組"
+          }
+        }
+      ],
       "license": {
         "status": "provisional",
         "evidence": [
@@ -738,7 +941,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -765,20 +968,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "white_fur",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -915,23 +1141,82 @@
             }
           ]
         },
-        "references": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "references": [
+          {
+            "type": "content-hash",
+            "sha256": "7554245f6b594f5557768eb7945f6c9e5e829cef4e076e3219e64fb5cf7acf84",
+            "label": "上傳參考 art-assets/phase-b-exotic-flat-face/raw/body_torso__chubby__fur_base.jpg（現存檔雜湊，上傳當時位元組未保存）"
+          },
+          {
+            "type": "content-hash",
+            "sha256": "43dc1d1763b7c17cfc0965fc4208228f998f3c68df8895a6df54055881b7d59d",
+            "label": "上傳參考 tasks/SHINUAN-S1-04/prototype/assets/mom_exotic_cream.jpg（現存檔雜湊，上傳當時位元組未保存）"
+          }
+        ],
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
-      "dependsOn": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "Antigravity 輸出到 Dropbox 原圖之間的轉檔或去背工具與參數未留存紀錄"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Antigravity 輸出到 Dropbox 原圖之間的轉檔或去背工具與參數未留存紀錄"
+          },
+          "linkage": {
+            "method": "name-only",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "antigravity.8d0073c4-5ad3-4a66-8d0a-543fcd8be25d.transcript",
+                "anchor": "generate_image 呼叫 8d0073c4-5ad3-4a66-8d0a-543fcd8be25d step 4"
+              }
+            ],
+            "note": "只依圖名對應；輸出與 Dropbox 原圖位元組不同，全圖像素比對未相符或未執行（像素比對只限 exotic_flat_face、scene，Q18 A）"
+          }
+        },
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "white_line",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:body_torso__chubby__fur_base",
+          "relation": "generation-reference",
+          "boundSha256": {
+            "state": "unknown",
+            "reason": "上傳檔與該資產的原圖（rawSha256）位元組相同，不是 output 位元組"
+          }
+        }
+      ],
       "license": {
         "status": "provisional",
         "evidence": [
@@ -1047,7 +1332,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -1074,20 +1359,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "black_mask",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -1183,7 +1491,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -1210,20 +1518,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "black_mask",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -1319,7 +1650,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -1346,20 +1677,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "black_mask",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -1455,7 +1809,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -1482,20 +1836,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "black_mask",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -1591,7 +1968,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -1618,20 +1995,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "black_mask",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -1727,7 +2127,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -1754,20 +2154,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "white_fur",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -1863,7 +2286,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -1890,20 +2313,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "white_line",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -1999,7 +2445,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -2026,20 +2472,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "white_fur",
+              "resampled": false,
+              "split": "pair"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -2176,23 +2645,94 @@
             }
           ]
         },
-        "references": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "references": [
+          {
+            "type": "content-hash",
+            "sha256": "f2bc7b05973a4d7f2becc43e579d500b47d7ae84351e8df88b89927fa6684a1e",
+            "label": "上傳參考 art-assets/phase-b-exotic-flat-face/raw/ear_pair__small_round__fur_base.jpg（現存檔雜湊，上傳當時位元組未保存）"
+          },
+          {
+            "type": "content-hash",
+            "sha256": "43dc1d1763b7c17cfc0965fc4208228f998f3c68df8895a6df54055881b7d59d",
+            "label": "上傳參考 tasks/SHINUAN-S1-04/prototype/assets/mom_exotic_cream.jpg（現存檔雜湊，上傳當時位元組未保存）"
+          }
+        ],
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
-      "dependsOn": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "Antigravity 輸出到 Dropbox 原圖之間的轉檔或去背工具與參數未留存紀錄"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Antigravity 輸出到 Dropbox 原圖之間的轉檔或去背工具與參數未留存紀錄"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "2d7127f8ecae52697e1584b040f87b7bc9a6e1da48acf1d5c4839469e5c66c8e",
+                "label": "Antigravity 輸出檔與 Dropbox 原圖 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "antigravity.f9922973-16c7-46cb-a2e4-793f4d087299.transcript",
+                "anchor": "generate_image 呼叫 f9922973-16c7-46cb-a2e4-793f4d087299 step 4"
+              }
+            ]
+          }
+        },
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "white_line",
+              "resampled": false,
+              "split": "pair"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:ear_L__small_round__fur_base",
+          "relation": "generation-reference",
+          "boundSha256": {
+            "state": "unknown",
+            "reason": "上傳檔與該資產的原圖（rawSha256）位元組相同，不是 output 位元組"
+          }
+        },
+        {
+          "assetId": "exotic_flat_face:ear_R__small_round__fur_base",
+          "relation": "generation-reference",
+          "boundSha256": {
+            "state": "unknown",
+            "reason": "上傳檔與該資產的原圖（rawSha256）位元組相同，不是 output 位元組"
+          }
+        }
+      ],
       "license": {
         "status": "provisional",
         "evidence": [
@@ -2308,7 +2848,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -2335,20 +2875,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 1,
+              "mode": "white_fur",
+              "resampled": false,
+              "split": "pair"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -2485,23 +3048,94 @@
             }
           ]
         },
-        "references": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "references": [
+          {
+            "type": "content-hash",
+            "sha256": "f2bc7b05973a4d7f2becc43e579d500b47d7ae84351e8df88b89927fa6684a1e",
+            "label": "上傳參考 art-assets/phase-b-exotic-flat-face/raw/ear_pair__small_round__fur_base.jpg（現存檔雜湊，上傳當時位元組未保存）"
+          },
+          {
+            "type": "content-hash",
+            "sha256": "43dc1d1763b7c17cfc0965fc4208228f998f3c68df8895a6df54055881b7d59d",
+            "label": "上傳參考 tasks/SHINUAN-S1-04/prototype/assets/mom_exotic_cream.jpg（現存檔雜湊，上傳當時位元組未保存）"
+          }
+        ],
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
-      "dependsOn": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "Antigravity 輸出到 Dropbox 原圖之間的轉檔或去背工具與參數未留存紀錄"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Antigravity 輸出到 Dropbox 原圖之間的轉檔或去背工具與參數未留存紀錄"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "2d7127f8ecae52697e1584b040f87b7bc9a6e1da48acf1d5c4839469e5c66c8e",
+                "label": "Antigravity 輸出檔與 Dropbox 原圖 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "antigravity.f9922973-16c7-46cb-a2e4-793f4d087299.transcript",
+                "anchor": "generate_image 呼叫 f9922973-16c7-46cb-a2e4-793f4d087299 step 4"
+              }
+            ]
+          }
+        },
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 1,
+              "mode": "white_line",
+              "resampled": false,
+              "split": "pair"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:ear_L__small_round__fur_base",
+          "relation": "generation-reference",
+          "boundSha256": {
+            "state": "unknown",
+            "reason": "上傳檔與該資產的原圖（rawSha256）位元組相同，不是 output 位元組"
+          }
+        },
+        {
+          "assetId": "exotic_flat_face:ear_R__small_round__fur_base",
+          "relation": "generation-reference",
+          "boundSha256": {
+            "state": "unknown",
+            "reason": "上傳檔與該資產的原圖（rawSha256）位元組相同，不是 output 位元組"
+          }
+        }
+      ],
       "license": {
         "status": "provisional",
         "evidence": [
@@ -2617,7 +3251,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -2644,20 +3278,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "white_fur",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -2794,23 +3451,82 @@
             }
           ]
         },
-        "references": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "references": [
+          {
+            "type": "content-hash",
+            "sha256": "43dc1d1763b7c17cfc0965fc4208228f998f3c68df8895a6df54055881b7d59d",
+            "label": "上傳參考 tasks/SHINUAN-S1-04/prototype/assets/mom_exotic_cream.jpg（現存檔雜湊，上傳當時位元組未保存）"
+          },
+          {
+            "type": "content-hash",
+            "sha256": "6b9fe58eb9b276341caba45fe29f91920359d3c336ef0b437f1b9eddb7e30c4c",
+            "label": "上傳參考 art-assets/phase-b-exotic-flat-face/raw/eye_iris__standard__base.jpg（現存檔雜湊，上傳當時位元組未保存）"
+          }
+        ],
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
-      "dependsOn": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "format-convert",
+          "tool": {
+            "state": "unknown",
+            "reason": "Antigravity 輸出到 Dropbox 原圖之間的轉檔或去背工具與參數未留存紀錄"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Antigravity 輸出到 Dropbox 原圖之間的轉檔或去背工具與參數未留存紀錄"
+          },
+          "linkage": {
+            "method": "name-only",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "antigravity.493eb44f-cd02-4526-9b92-5079f944ae70.transcript",
+                "anchor": "generate_image 呼叫 493eb44f-cd02-4526-9b92-5079f944ae70 step 4"
+              }
+            ],
+            "note": "只依圖名對應；輸出與 Dropbox 原圖位元組不同，全圖像素比對未相符或未執行（像素比對只限 exotic_flat_face、scene，Q18 A）"
+          }
+        },
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "green_key",
+              "resampled": true,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:eye_iris__standard__base",
+          "relation": "generation-reference",
+          "boundSha256": {
+            "state": "unknown",
+            "reason": "上傳檔與該資產的原圖（rawSha256）位元組相同，不是 output 位元組"
+          }
+        }
+      ],
       "license": {
         "status": "provisional",
         "evidence": [
@@ -2926,7 +3642,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -2953,20 +3669,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "green_key",
+              "resampled": false,
+              "split": "pair"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -3062,7 +3801,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -3089,20 +3828,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 1,
+              "mode": "green_key",
+              "resampled": false,
+              "split": "pair"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -3198,7 +3960,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -3225,20 +3987,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "white_line",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -3334,7 +4119,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -3361,20 +4146,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "white_line",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -3511,23 +4319,90 @@
             }
           ]
         },
-        "references": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "references": [
+          {
+            "type": "content-hash",
+            "sha256": "3cd8cb50323a74d927cb687b0c07a64b26e69cd82124276657b8f3ab6b9ea18a",
+            "label": "上傳參考 art-assets/phase-b-exotic-flat-face/raw/eye_socket__big_round__linework.jpg（現存檔雜湊，上傳當時位元組未保存）"
+          },
+          {
+            "type": "content-hash",
+            "sha256": "43dc1d1763b7c17cfc0965fc4208228f998f3c68df8895a6df54055881b7d59d",
+            "label": "上傳參考 tasks/SHINUAN-S1-04/prototype/assets/mom_exotic_cream.jpg（現存檔雜湊，上傳當時位元組未保存）"
+          }
+        ],
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
-      "dependsOn": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "Antigravity 輸出到 Dropbox 原圖之間的轉檔或去背工具與參數未留存紀錄"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Antigravity 輸出到 Dropbox 原圖之間的轉檔或去背工具與參數未留存紀錄"
+          },
+          "linkage": {
+            "method": "name-only",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "antigravity.0f1fb9b7-37e8-4d0f-aeb6-cc17287888b9.transcript",
+                "anchor": "generate_image 呼叫 0f1fb9b7-37e8-4d0f-aeb6-cc17287888b9 step 4"
+              }
+            ],
+            "note": "只依圖名對應；輸出與 Dropbox 原圖位元組不同，全圖像素比對未相符或未執行（像素比對只限 exotic_flat_face、scene，Q18 A）"
+          }
+        },
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "white_line",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:eye_socket_L__big_round__linework",
+          "relation": "generation-reference",
+          "boundSha256": {
+            "state": "unknown",
+            "reason": "上傳檔與該資產的原圖（rawSha256）位元組相同，不是 output 位元組"
+          }
+        },
+        {
+          "assetId": "exotic_flat_face:eye_socket_R__big_round__linework",
+          "relation": "generation-reference",
+          "boundSha256": {
+            "state": "unknown",
+            "reason": "上傳檔與該資產的原圖（rawSha256）位元組相同，不是 output 位元組"
+          }
+        }
+      ],
       "license": {
         "status": "provisional",
         "evidence": [
@@ -3643,7 +4518,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -3670,20 +4545,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "white_line",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -3779,7 +4677,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -3806,20 +4704,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "white_line",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -3915,7 +4836,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -3942,20 +4863,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "white_fur",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -4051,7 +4995,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -4078,20 +5022,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "white_line",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -4187,7 +5154,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -4214,20 +5181,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "black_mask",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -4323,7 +5313,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -4350,20 +5340,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "black_mask",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -4459,7 +5472,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -4486,20 +5499,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "black_mask",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -4595,7 +5631,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -4622,20 +5658,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "black_mask",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -4731,7 +5790,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -4758,20 +5817,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "black_mask",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -4867,7 +5949,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -4894,20 +5976,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "black_mask",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -5003,7 +6108,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -5030,20 +6135,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "white_fur",
+              "resampled": false,
+              "split": "pair"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -5164,7 +6292,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -5191,20 +6319,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "white_line",
+              "resampled": false,
+              "split": "pair"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -5325,7 +6476,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -5352,20 +6503,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 1,
+              "mode": "white_fur",
+              "resampled": false,
+              "split": "pair"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -5486,7 +6660,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -5513,20 +6687,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 1,
+              "mode": "white_line",
+              "resampled": false,
+              "split": "pair"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -5647,7 +6844,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -5674,20 +6871,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 1,
+              "mode": "white_line",
+              "resampled": false,
+              "split": "quad"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -5783,7 +7003,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -5810,20 +7030,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 2,
+              "mode": "white_line",
+              "resampled": false,
+              "split": "quad"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -5919,7 +7162,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -5946,20 +7189,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 3,
+              "mode": "white_line",
+              "resampled": false,
+              "split": "quad"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -6055,7 +7321,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -6082,20 +7348,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "white_line",
+              "resampled": false,
+              "split": "quad"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -6191,7 +7480,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -6218,20 +7507,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "white_fur",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -6368,23 +7680,82 @@
             }
           ]
         },
-        "references": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-        },
+        "references": [
+          {
+            "type": "content-hash",
+            "sha256": "4a4446ea4c8a641c731e1337e5e5be863aa9a8112281143ec0bfeba4dde02048",
+            "label": "上傳參考 art-assets/phase-b-exotic-flat-face/raw/nose__standard__base.jpg（現存檔雜湊，上傳當時位元組未保存）"
+          },
+          {
+            "type": "content-hash",
+            "sha256": "43dc1d1763b7c17cfc0965fc4208228f998f3c68df8895a6df54055881b7d59d",
+            "label": "上傳參考 tasks/SHINUAN-S1-04/prototype/assets/mom_exotic_cream.jpg（現存檔雜湊，上傳當時位元組未保存）"
+          }
+        ],
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
-      "dependsOn": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "Antigravity 輸出到 Dropbox 原圖之間的轉檔或去背工具與參數未留存紀錄"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Antigravity 輸出到 Dropbox 原圖之間的轉檔或去背工具與參數未留存紀錄"
+          },
+          "linkage": {
+            "method": "name-only",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "antigravity.b0bdc220-13b1-4a3f-a95f-7ea3b950cd81.transcript",
+                "anchor": "generate_image 呼叫 b0bdc220-13b1-4a3f-a95f-7ea3b950cd81 step 4"
+              }
+            ],
+            "note": "只依圖名對應；輸出與 Dropbox 原圖位元組不同，全圖像素比對未相符或未執行（像素比對只限 exotic_flat_face、scene，Q18 A）"
+          }
+        },
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "white_line",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:nose__standard__base",
+          "relation": "generation-reference",
+          "boundSha256": {
+            "state": "unknown",
+            "reason": "上傳檔與該資產的原圖（rawSha256）位元組相同，不是 output 位元組"
+          }
+        }
+      ],
       "license": {
         "status": "provisional",
         "evidence": [
@@ -6500,7 +7871,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -6527,20 +7898,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "white_fur",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -6636,7 +8030,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -6663,20 +8057,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "black_mask",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -6772,7 +8189,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -6799,20 +8216,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "white_fur",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -6908,7 +8348,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -6935,20 +8375,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "white_line",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",
@@ -7044,7 +8507,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
         },
         "generator": {
           "service": "gemini-web",
@@ -7071,20 +8534,43 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "shinuan-art-pipeline",
+            "version": "v2"
+          },
+          "parameters": {
+            "values": {
+              "index": 0,
+              "mode": "white_line",
+              "resampled": false,
+              "split": "none"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "evidence",
+                "id": "verification.wp-d-report",
+                "anchor": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": {
         "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
         "status": "provisional",

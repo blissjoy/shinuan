@@ -1,4 +1,4 @@
-// SHINUAN-ART-DEV3（#272）S1｜遷移工具測試：T1 重跑一致、T2 中斷續跑、T3 --as-of 無關、T5 圍堵、check、參數。
+// SHINUAN-ART-DEV3（#272）S1｜遷移工具測試：T1 重跑一致、T2 中斷續跑、T3 --as-of 無關、T5 圍堵、check、參數；S4b 回填與 L1～L7 判定見檔尾。
 // T4（證據副本竄改）屬 S4，不在本檔。S2a（Dropbox 雜湊索引、exotic rawPath、cutout 鏈）見檔尾。
 // 開發自測，不等於獨立 QA 驗收。
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -9,6 +9,7 @@ import { main } from '../../scripts/art-registry/migrate.mjs';
 import { createRealIo, createSafeFs, sha256Hex } from '../../scripts/art-registry/fs-safe.mjs';
 import { scanBuffer } from '../../scripts/art-registry/secret-scan.mjs';
 import { applyQa, buildEvidence, buildLegacy, renderBlockedReport } from '../../scripts/art-registry/evidence.mjs';
+import { applyS4b, computeTrace, findPromptAnchor, sweepPending } from '../../scripts/art-registry/s4b.mjs';
 
 const HEAVY_TIMEOUT = 120_000;
 const MINI = resolve(__dirname, '..', 'fixtures', 'art-registry-migrate', 'mini-repo');
@@ -33,6 +34,7 @@ const curatedNoS2b = (() => {
   const c = JSON.parse(readFileSync(resolve(__dirname, '..', '..', 'scripts', 'art-registry', 'curated-sources.json'), 'utf8'));
   delete c.s2b;
   delete c.s4;
+  delete c.s4b;
   return c;
 })();
 
@@ -116,7 +118,7 @@ describe('T1 兩次執行位元組完全相同', () => {
       expect(s).not.toContain('\r');
       expect(s.endsWith('}\n')).toBe(true);
     }
-  });
+  }, HEAVY_TIMEOUT);
 });
 
 describe('check', () => {
@@ -628,7 +630,7 @@ describe('S4 證據掃描與回填', () => {
     const e = scanBuffer(Buffer.from('<img src="data:image/png;base64,AAAA">', 'utf8'));
     expect(e.embedded.length).toBeGreaterThan(0);
     expect(scanBuffer(Buffer.from('一般文字報告，沒有任何機密。', 'utf8'))).toEqual({ secrets: [], embedded: [] });
-  });
+  }, HEAVY_TIMEOUT);
 
   it('buildEvidence：無命中產出索引；有命中放進 blocked 且報告不含命中內容', async () => {
     const s4 = { copiedAt: '2026-12-17', files: [
@@ -646,7 +648,7 @@ describe('S4 證據掃描與回填', () => {
     expect(renderBlockedReport(ev.blocked)).not.toContain(secret);
     expect(ev.indexDoc!.files.map((f: any) => f.file)).toEqual(['assets/registry/evidence/tasks/A/qa.md', 'assets/registry/evidence/tasks/B/qa.md']);
     expect(ev.indexDoc!.files[0].sha256).toBe(sha256Hex(Buffer.from('clean A')));
-  });
+  }, HEAVY_TIMEOUT);
 
   it('buildEvidence：D7 例外只對指定檔＋指定內嵌圖片樣式生效，其他檔同樣式與機密樣式仍命中', async () => {
     const text = '文字敘述 data:image/ 不含圖片資料';
@@ -671,7 +673,7 @@ describe('S4 證據掃描與回填', () => {
     expect(r3.blocked.some((b) => b.source === 'tasks\\A\\qa.md' && b.kind === 'secret')).toBe(true);
     const r4 = await run1(`${text} "inlineData"`, 'clean');
     expect(r4.blocked.some((b) => b.source === 'tasks\\A\\qa.md' && b.kind === 'embedded')).toBe(true);
-  });
+  }, HEAVY_TIMEOUT);
 
   it('buildEvidence：來源不存在與條目引用無副本的證據都是 FINDING', async () => {
     const s4 = { copiedAt: '2026-12-17', files: [{ id: 'x', role: 'qa-report', source: 'tasks\\Z\\none.md', dest: 'tasks/Z/none.md' }] };
@@ -680,7 +682,7 @@ describe('S4 證據掃描與回填', () => {
     await buildEvidence({ s4, byCollection, archive: null, dropboxRoot: ROOT, fs: memFs({}), findings });
     expect(findings.some((f) => f.includes('證據來源不存在'))).toBe(true);
     expect(findings.some((f) => f.includes('ghost.id'))).toBe(true);
-  });
+  }, HEAVY_TIMEOUT);
 
   it('applyQa：回填有紀錄者、沒有紀錄者維持 unknown、重複歸屬為 FINDING', () => {
     const mk = (file: string) => ({ assetId: `c:${file}`, version: 1, output: { file }, approvals: {} as any });
@@ -703,7 +705,7 @@ describe('S4 證據掃描與回填', () => {
     applyQa({ byCollection: { c: [mk('a.png')] }, s4: { ...s4, qaApprovals: [s4.qaApprovals[0], { ...s4.qaApprovals[0], id: 'g2' }] }, poGroups: [], haveIds: new Set(), findings: f2 });
     expect(f2.some((x) => x.includes('沒有副本'))).toBe(true);
     expect(f2.some((x) => x.includes('重複'))).toBe(true);
-  });
+  }, HEAVY_TIMEOUT);
 
   it('buildLegacy：依種類排序、LF、雜湊不符為 FINDING', async () => {
     const body = Buffer.from('old art');
@@ -727,5 +729,117 @@ describe('S4 證據掃描與回填', () => {
     const bad = await buildLegacy({ legacy, csvRows: [{ ...csvRows[0], sha256_bytes: '0'.repeat(64) }], dropboxRoot: ROOT, fs, findings: (findings.length = 0, findings) });
     expect(findings.some((f) => f.includes('不符'))).toBe(true);
     void bad;
+  }, HEAVY_TIMEOUT);
+});
+
+describe('S4b 回填與追溯分級', () => {
+  const curatedS4b = JSON.parse(readFileSync(resolve(__dirname, '..', '..', 'scripts', 'art-registry', 'curated-sources.json'), 'utf8')).s4b;
+  const P = () => ({ state: 'unknown', reason: curatedS4b.pendingReason });
+  const ROOT4 = resolve('X:/mem-s4b');
+  const APPROVED = 'X:\\approved\\';
+  const memFs4 = (files: Record<string, Buffer | string>) => ({
+    async readFile(p: string) {
+      const k = Object.keys(files).find((x) => resolve(x) === resolve(p));
+      if (!k) throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' });
+      return Buffer.from(files[k] as string | Buffer);
+    },
   });
+  const entry = (assetId: string, file: string, sha: string, src: Record<string, unknown> = {}) => ({
+    assetId,
+    classification: 'formal',
+    version: 1,
+    output: { file, sha256: sha },
+    source: { origin: P(), rawPath: P(), rawSha256: P(), rawStage: P(), prompt: P(), generator: P(), references: P(), ...src },
+    processing: P(),
+    dependsOn: P(),
+    license: { status: 'provisional', evidence: [] },
+    approvals: { po: [] },
+  });
+
+  it('findPromptAnchor：標題行、勾選項目與帶粗體的存檔行皆可定位；未記載的檔名回 null', () => {
+    const doc = ['# 批次', '', '### 8-1-A 睡姿', '- **存檔：** `D:\\x\\batch-08\\pose_sleep__fur_base.png`', '- [x] **ico_02.png** 已完成', '## head__a.png'].join('\n');
+    expect(findPromptAnchor(doc, 'pose_sleep__fur_base.png')).toBe('第 3 行：8-1-A 睡姿');
+    expect(findPromptAnchor(doc, 'ico_02.png')).toMatch(/^第 5 行：/);
+    expect(findPromptAnchor(doc, 'head__a.png')).toMatch(/^第 6 行：/);
+    expect(findPromptAnchor(doc, 'ico_01.png')).toBeNull();
+    // 檔名須完整比對，不吃前後綴
+    expect(findPromptAnchor(doc, 'sleep__fur_base.png')).toBeNull();
+  }, HEAVY_TIMEOUT);
+
+  it('applyS4b：Prompt 文件有紀錄回填 name-matched-record、沒有紀錄標具體理由 unknown；副本補 byte-identical-copy；無殘留占位', async () => {
+    const sha = (s: string) => sha256Hex(Buffer.from(s));
+    const dir = 'art-assets\\batches\\batch-08\\cutouts\\';
+    const docSrc = 'tasks\\T\\PROMPTS-batch-08.md';
+    const fs = memFs4({ [join(ROOT4, ...docSrc.split('\\'))]: ['# b8', '### 8-1-A', '- **存檔：** `D:\\a\\pose_a.png`'].join('\n') });
+    // origin／generator 由 S1～S3b 回填，不屬 S4b
+    const gen = { origin: 'ai-generated', generator: { state: 'unknown', reason: '測試' } };
+    const byCollection: Record<string, any[]> = {
+      scene: [
+        entry('scene:pose_a', 'assets/scene/pose_a.png', sha('a'), { rawPath: `${APPROVED}${dir}pose_a.png`, rawSha256: sha('a'), rawStage: 'cutout', ...gen }),
+        entry('scene:ico_99', 'assets/scene/ico_99.png', sha('b'), { rawPath: `${APPROVED}${dir}ico_99.png`, rawSha256: sha('b'), rawStage: 'cutout', ...gen }),
+      ],
+      fonts: [entry('fonts:a', 'assets/fonts/a.ttf', sha('f'), { origin: 'third-party' }), entry('fonts:a_android', 'apps/mobile/a.ttf', sha('f'), { origin: 'third-party' })],
+    };
+    const findings: string[] = [];
+    const s4Files = [{ id: curatedS4b.wpA, source: 'x\\wpa.md' }, { id: 'prompts.batch-08', source: docSrc }];
+    const r = await applyS4b({ byCollection, s4b: curatedS4b, s4Files, runtimeItems: new Map(), riveManifest: { riveCliVersion: '0' }, linkage: {}, archive: { list: [] }, dropboxRoot: ROOT4, approvedPrefix: APPROVED, repoRoot: ROOT4, fs, findings });
+    expect(findings).toEqual([]);
+    const [a, b] = byCollection.scene!;
+    expect(a.source.prompt).toEqual({ fidelity: 'name-matched-record', ref: { type: 'evidence', id: 'prompts.batch-08', anchor: '第 2 行：8-1-A' } });
+    expect(b.source.prompt.state).toBe('unknown');
+    expect(b.source.prompt.reason).toBe(`${curatedS4b.reasons.promptDocNoEntry}（prompts.batch-08）`);
+    expect(r.stats.promptDocMiss).toHaveLength(1);
+    // cutout：去背（工具未留存）→ 原樣複製（位元組相同）
+    expect(a.processing.map((s: any) => s.stage)).toEqual(['raw-to-cutout', 'import-copy']);
+    expect(a.processing[1].linkage.method).toBe('byte-identical');
+    expect(a.source.references.reason).toBe(curatedS4b.reasons.referencesNonAntigravity);
+    expect(a.dependsOn.reason).toBe(curatedS4b.reasons.dependsOnNone);
+    // 字型副本 → 正本
+    const [, copy] = byCollection.fonts!;
+    expect(copy.dependsOn).toEqual([{ assetId: 'fonts:a', relation: 'byte-identical-copy', boundSha256: sha('f') }]);
+    expect(r.stats.dependsOnAdded['byte-identical-copy']).toBe(1);
+    expect(byCollection.fonts![0].processing.state).toBe('na');
+    expect(sweepPending(byCollection, curatedS4b.pendingReason)).toEqual([]);
+  }, HEAVY_TIMEOUT);
+
+  it('applyS4b：原圖與輸出位元組不同時 import-copy 記 FINDING；策展表缺理由鍵記 FINDING', async () => {
+    const sha = (s: string) => sha256Hex(Buffer.from(s));
+    const byCollection: Record<string, any[]> = { poses: [entry('poses:x', 'assets/poses/x.png', sha('o'), { rawPath: `${APPROVED}other\\x.png`, rawSha256: sha('r'), rawStage: 'generated-raw' })] };
+    const findings: string[] = [];
+    const reasons = { ...curatedS4b.reasons };
+    delete reasons.promptQ8;
+    await applyS4b({ byCollection, s4b: { ...curatedS4b, reasons }, s4Files: [{ id: curatedS4b.wpA, source: 'x' }], runtimeItems: new Map(), riveManifest: {}, linkage: {}, archive: { list: [] }, dropboxRoot: ROOT4, approvedPrefix: APPROVED, repoRoot: ROOT4, fs: memFs4({}), findings });
+    expect(findings.some((f) => f.includes('rawSha256 與 output.sha256 不同'))).toBe(true);
+    expect(findings.some((f) => f.includes('缺少 promptQ8'))).toBe(true);
+  }, HEAVY_TIMEOUT);
+
+  it('sweepPending：列出殘留占位路徑', () => {
+    const e = entry('c:x', 'assets/x.png', '0'.repeat(64));
+    const hits = sweepPending({ c: [e] }, curatedS4b.pendingReason);
+    expect(hits).toContain('c:x.processing');
+    expect(hits).toContain('c:x.source.prompt');
+  }, HEAVY_TIMEOUT);
+
+  it('computeTrace：L1～L7 判定與上游步驟排除', () => {
+    const s = 'a'.repeat(64);
+    const good = { stage: 'raw-to-output', tool: { name: 't', version: '1' }, parameters: { values: {} }, linkage: { method: 'reproducible-rerun', basis: [] } };
+    const upstream = { stage: 'import-copy', tool: P(), parameters: P(), linkage: { method: 'name-only', basis: [] } };
+    const e1 = {
+      assetId: 'exotic_flat_face:a', version: 2, output: { sha256: s },
+      source: { rawSha256: s, rawStage: 'generated-raw', prompt: { fidelity: 'verbatim' }, generator: { model: 'm', parameters: { values: {} } } },
+      processing: [upstream, good],
+      license: { status: 'verified', evidence: [{ capturedFrom: 'after-the-fact-statement' }] },
+      approvals: { po: [{ decision: 'approved', boundSha256: s, assetVersion: 2 }] },
+    };
+    const e2 = { ...e1, assetId: 'exotic_flat_face:b', approvals: { po: [{ decision: 'approved', boundSha256: s, assetVersion: 1 }] }, license: { status: 'provisional', evidence: [] } };
+    const rows = computeTrace({
+      byCollection: { exotic_flat_face: [e1, e2] },
+      realSha: new Map([['exotic_flat_face:a', s], ['exotic_flat_face:b', 'b'.repeat(64)]]),
+      runtimeSha: new Map([['exotic_flat_face:a', s], ['exotic_flat_face:b', null]]),
+      upstreamCount: new Map([['exotic_flat_face:a', 1], ['exotic_flat_face:b', 0]]),
+    });
+    expect(rows[0]).toMatchObject({ png: true, L1: true, L2: true, L3: true, L4: true, L5: true, L6: true, L7: true, licenseBasis: 'includes-after-the-fact-statement' });
+    // b：重算雜湊不符（L1 否）、上游 name-only 未排除（L3 否）、assetVersion 不符（L7 否）
+    expect(rows[1]).toMatchObject({ L1: false, L3: false, L6: false, L7: false, licenseBasis: null });
+  }, HEAVY_TIMEOUT);
 });

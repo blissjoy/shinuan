@@ -23,38 +23,57 @@
       "source": {
         "origin": "third-party",
         "rawPath": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "state": "na",
+          "reason": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）"
         },
         "rawSha256": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "state": "na",
+          "reason": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）"
         },
         "rawStage": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "state": "na",
+          "reason": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）"
         },
         "prompt": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "state": "na",
+          "reason": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "state": "na",
+          "reason": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）"
         },
         "references": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "state": "na",
+          "reason": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）"
         },
         "retouch": {
           "state": "unknown",
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
-      },
+      "processing": [
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "副本複製的工具與參數未留存紀錄；與正本位元組相同由 DEV-3 工具重算確認"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "副本複製的工具與參數未留存紀錄；與正本位元組相同由 DEV-3 工具重算確認"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "9d5bf4932d31fe94c18cd8cfddc98bc1b14ce10f4e354c682179db290a99c825",
+                "label": "與 assets/fonts/jf-openhuninn-2.1/jf-openhuninn-2.1.ttf 位元組相同（DEV-3 工具重算）"
+              }
+            ]
+          }
+        }
+      ],
       "dependsOn": [
         {
           "assetId": "fonts:jf_openhuninn_2_1",
@@ -108,28 +127,28 @@
       "source": {
         "origin": "third-party",
         "rawPath": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "state": "na",
+          "reason": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）"
         },
         "rawSha256": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "state": "na",
+          "reason": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）"
         },
         "rawStage": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "state": "na",
+          "reason": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）"
         },
         "prompt": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "state": "na",
+          "reason": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "state": "na",
+          "reason": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）"
         },
         "references": {
-          "state": "unknown",
-          "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+          "state": "na",
+          "reason": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）"
         },
         "retouch": {
           "state": "unknown",
@@ -137,12 +156,12 @@
         }
       },
       "processing": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "state": "na",
+        "reason": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）"
       },
       "dependsOn": {
-        "state": "unknown",
-        "reason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理"
+        "state": "na",
+        "reason": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）"
       },
       "license": {
         "status": "verified",

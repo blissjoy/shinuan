@@ -8,6 +8,7 @@ import { createRawResolver } from './dropbox-index.mjs';
 import { applyS2b } from './s2b.mjs';
 import { loadArchive, parseCsv } from './antigravity.mjs';
 import { applyS3b } from './s3b.mjs';
+import { applyS4b, computeTrace, fieldStats, sweepPending } from './s4b.mjs';
 import { applyQa, buildEvidence, buildLegacy } from './evidence.mjs';
 import { ExitError, EXIT_INPUT } from './fs-safe.mjs';
 
@@ -128,8 +129,12 @@ export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = n
   const byCollection = {};
   /** @type {Map<string, string>} */
   const seen = new Map();
-  /** @type {Record<string, Buffer>} */
+  /** @type {Record<string, string>} */
   const hashCache = {};
+  /** @type {Map<string, { it: any, top: any }>} */
+  const runtimeItems = new Map();
+  /** @type {Map<string, string | null>} */
+  const runtimeShaMap = new Map();
 
   async function realSha(/** @type {string} */ rel) {
     if (!hashCache[rel]) hashCache[rel] = sha256Hex(await fs.readFile(abs(repoRoot, rel)));
@@ -143,6 +148,7 @@ export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = n
     const assetId = `${collection}:${spec.key}`;
     if (seen.has(assetId)) findings.push(`assetId 衝突：${assetId}（${seen.get(assetId)} 與 ${spec.file}）`);
     seen.set(assetId, spec.file);
+    runtimeShaMap.set(assetId, runtimeSha ?? null);
     (byCollection[collection] ??= []).push(
       makeEntry({ assetId, status: spec.status, classification: spec.classification, runtimeRef: spec.runtimeRef, file: spec.file, sha256: real, raw: spec.raw }),
     );
@@ -181,6 +187,7 @@ export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = n
       const keyValue = it[s.keyField];
       const key = s.keyField === 'id' ? keyValue : sanitize(posix.basename(file).replace(/\.png$/, ''));
       const assetId = `${s.collection}:${key}`;
+      runtimeItems.set(assetId, { it, top: m });
       /** @type {any} */
       let raw = null;
       if (resolver) {
@@ -278,6 +285,29 @@ export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = n
     });
   }
 
+  // S4b：references／processing／prompt／dependsOn 與其餘 S1 占位回填（curated 有 s4b 區塊才套用；需 S3b 與 S4）
+  /** @type {any} */
+  let s4bResult = null;
+  if (curated.s4b) {
+    if (!antigravity || !s3bResult || !dropboxRoot) throw new ExitError(EXIT_INPUT, 'curated 含 s4b 區塊時必須指定 --dropbox-root 與 --antigravity-*');
+    if (!curated.s4) throw new ExitError(EXIT_INPUT, 'curated 含 s4b 區塊時必須同時有 s4 區塊（證據 id 來源）');
+    if (curated.s4b.pendingReason !== R_PENDING) throw new ExitError(EXIT_INPUT, 'curated s4b.pendingReason 與 S1 占位理由不一致');
+    s4bResult = await applyS4b({
+      byCollection,
+      s4b: curated.s4b,
+      s4Files: curated.s4.files,
+      runtimeItems,
+      riveManifest: rm,
+      linkage: s3bResult.linkage,
+      archive,
+      dropboxRoot,
+      approvedPrefix: curated.index.rawPathPolicy.approvedPrefix,
+      repoRoot,
+      fs,
+      findings,
+    });
+  }
+
   // S4：證據副本、approvals.qa 回填、legacy 清冊（curated 有 s4 區塊才套用）
   /** @type {{ rel: string, path: string, bytes: Buffer }[]} */
   const extra = [];
@@ -307,6 +337,18 @@ export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = n
     }
   }
 
+  // S4b 最終掃描（S4 applyQa 之後）與 L1～L7 追溯計算
+  /** @type {any} */
+  let trace = null;
+  if (s4bResult) {
+    const pending = sweepPending(byCollection, curated.s4b.pendingReason);
+    for (const p of pending) findings.push(`S4b 之後仍有 S1 占位：${p}`);
+    /** @type {Map<string, string>} */
+    const realShaMap = new Map();
+    for (const list of Object.values(byCollection)) for (const e of list) realShaMap.set(e.assetId, await realSha(e.output.file));
+    trace = { rows: computeTrace({ byCollection, realSha: realShaMap, runtimeSha: runtimeShaMap, upstreamCount: s4bResult.upstreamCount }), fields: fieldStats(byCollection), s4b: s4bResult, pending };
+  }
+
   // 組成各份文件
   /** @type {{ rel: string, doc: any }[]} */
   const docs = [];
@@ -334,6 +376,8 @@ export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = n
     s2b: s2bResult,
     s3b: s3bResult,
     s4: s4Result,
+    s4b: s4bResult,
+    trace,
     extra,
     files,
     findings,

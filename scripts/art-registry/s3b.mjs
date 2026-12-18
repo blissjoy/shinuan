@@ -4,7 +4,7 @@
 // - 有 Antigravity 成功呼叫依圖名對應者：generator=antigravity-generate-image，model 依 D5／D6 時間分界；prompt 依比對結果記 verbatim 或 name-matched-record；
 //   license.evidence 追加 prompt-record 與 generation-date（archived-copy，ref 指 transcript 副本）。
 // - 其餘：generator=gemini-web（ART-01 D9、DEV1 D3）。
-// - processing（import-copy／format-convert linkage）不在本段寫入，比對結果以 result.linkage 交給 S4。
+// - processing（import-copy／format-convert linkage）不在本段寫入，比對結果以 result.linkage 交給 S4b（含有效候選的 ImagePaths）。
 // - 非 Antigravity 的 Prompt（Q7 Dropbox 紀錄）與 Q9 第二筆 prompt-record 由 S4 策展表回填，本段不動 prompt 欄。
 
 import { posix } from 'node:path';
@@ -183,7 +183,7 @@ export async function applyS3b({ byCollection, s3b, aiCollections, archive, csvR
         );
       }
       result.distribution[`antigravity:${model}`] = (result.distribution[`antigravity:${model}`] ?? 0) + 1;
-      result.linkage[e.assetId] = { kind: linkageKind, decoder: linkageKind === 'pixel-identical' ? result.decoder : null, rawSha256: rawSha, calls: matched.map((r) => ({ conv: r.call.conv, stepIndex: r.call.stepIndex, outRel: r.call.outRel, outSha256: r.call.outSha256 })) };
+      result.linkage[e.assetId] = { kind: linkageKind, decoder: linkageKind === 'pixel-identical' ? result.decoder : null, rawSha256: rawSha, calls: matched.map((r) => ({ conv: r.call.conv, stepIndex: r.call.stepIndex, outRel: r.call.outRel, outSha256: r.call.outSha256 })), candidates: eff.map((c) => ({ conv: c.conv, stepIndex: c.stepIndex, outRel: c.outRel, imagePaths: [...c.imagePaths] })) };
       result.assets.push({ assetId: e.assetId, collection, fidelity, model, linkageKind, rows: rows.map((r) => ({ id: callId(r.call), calledAt: r.call.calledAt, imageName: r.call.imageName, outRel: r.call.outRel, cmp: r.cmp, inEff: eff.includes(r.call) })) });
     }
   }
