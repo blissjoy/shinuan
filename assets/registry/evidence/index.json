@@ -1189,54 +1189,6 @@
       }
     },
     {
-      "id": "art-dev1.gemini-antigravity-probe",
-      "file": "assets/registry/evidence/tasks/SHINUAN-ART-DEV1/gemini-antigravity-probe.md",
-      "sha256": "1b489f1fdcbe8adeaa0e0139beeb328c76ef9175056f33507b68388dac99f4b3",
-      "role": "verification-report",
-      "task": "SHINUAN-ART-DEV1",
-      "sourceKind": "dropbox",
-      "sourcePath": "tasks\\SHINUAN-ART-DEV1\\evidence\\gemini-antigravity-probe.md",
-      "copyMode": "verbatim",
-      "copiedAt": "2026-12-18",
-      "secretScan": {
-        "result": "no-findings",
-        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
-        "date": "2026-12-18"
-      }
-    },
-    {
-      "id": "art-dev1.gemini-genimg-script",
-      "file": "assets/registry/evidence/tasks/SHINUAN-ART-DEV1/gemini-genimg.ps1",
-      "sha256": "2cd6852ce7350b5fa784c960d4bea93d2cc3235345b7608926d8b1d010d5e009",
-      "role": "verification-script",
-      "task": "SHINUAN-ART-DEV1",
-      "sourceKind": "dropbox",
-      "sourcePath": "tasks\\SHINUAN-ART-DEV1\\evidence\\gemini-genimg.ps1",
-      "copyMode": "verbatim",
-      "copiedAt": "2026-12-18",
-      "secretScan": {
-        "result": "no-findings",
-        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
-        "date": "2026-12-18"
-      }
-    },
-    {
-      "id": "art-dev1.pixel-compare-script",
-      "file": "assets/registry/evidence/tasks/SHINUAN-ART-DEV1/pixel-compare.ps1",
-      "sha256": "c627a7d021763ae07beffba1d48c6993729cc6f47af6a4d6430b2c505ce00837",
-      "role": "verification-script",
-      "task": "SHINUAN-ART-DEV1",
-      "sourceKind": "dropbox",
-      "sourcePath": "tasks\\SHINUAN-ART-DEV1\\evidence\\pixel-compare.ps1",
-      "copyMode": "verbatim",
-      "copiedAt": "2026-12-18",
-      "secretScan": {
-        "result": "no-findings",
-        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
-        "date": "2026-12-18"
-      }
-    },
-    {
       "id": "po-decisions.shinuan-art-01.20261218",
       "file": "assets/registry/evidence/tasks/SHINUAN-ART-01/po-decisions.20261218.md",
       "sha256": "7a74a4d8581f183d7af65f7482fd06753a8f306be1bbf7a4934e3da586ff5221",
@@ -1273,7 +1225,7 @@
     {
       "id": "po-decisions.shinuan-art-dev3.20261218",
       "file": "assets/registry/evidence/tasks/SHINUAN-ART-DEV3/po-decisions.20261218.md",
-      "sha256": "6f678fae30c15db0f5deaf0a723ee842f7ae940cd230e6a6d2c2e91684fcd286",
+      "sha256": "b4e5e861a61b9b1335dcaa7c3670ebf7612805fdd5b6ff0fe817d7f0073ba042",
       "role": "po-decisions",
       "task": "SHINUAN-ART-DEV3",
       "sourceKind": "dropbox",

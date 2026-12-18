@@ -796,27 +796,6 @@
         "dest": "tasks/SHINUAN-ART-01/WP-D-report.md"
       },
       {
-        "id": "art-dev1.gemini-antigravity-probe",
-        "role": "verification-report",
-        "task": "SHINUAN-ART-DEV1",
-        "source": "tasks\\SHINUAN-ART-DEV1\\evidence\\gemini-antigravity-probe.md",
-        "dest": "tasks/SHINUAN-ART-DEV1/gemini-antigravity-probe.md"
-      },
-      {
-        "id": "art-dev1.gemini-genimg-script",
-        "role": "verification-script",
-        "task": "SHINUAN-ART-DEV1",
-        "source": "tasks\\SHINUAN-ART-DEV1\\evidence\\gemini-genimg.ps1",
-        "dest": "tasks/SHINUAN-ART-DEV1/gemini-genimg.ps1"
-      },
-      {
-        "id": "art-dev1.pixel-compare-script",
-        "role": "verification-script",
-        "task": "SHINUAN-ART-DEV1",
-        "source": "tasks\\SHINUAN-ART-DEV1\\evidence\\pixel-compare.ps1",
-        "dest": "tasks/SHINUAN-ART-DEV1/pixel-compare.ps1"
-      },
-      {
         "id": "qa-report.shinuan-b1-01",
         "role": "qa-report",
         "task": "SHINUAN-B1-01",
