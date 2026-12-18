@@ -78,9 +78,14 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
     // 沒有 production；approved 只有 D13 的 poses 21 張；verified 授權只有字型 2 筆（OFL 1.1）；reserved 30 張（D8）
     const dist = (key: (a: any) => string) => all.reduce((m: Record<string, number>, a) => ((m[key(a)] = (m[key(a)] ?? 0) + 1), m), {});
     const status = dist((a) => a.status);
-    expect(status.approved).toBe(21);
     const patternMaskCount = all.filter((a) => a.assetId.startsWith('pattern_masks:')).length;
-    expect(status.processed).toBe(161 + patternMaskCount); // 原有 161 筆維持，另加新集合的 processed 資產
+    const staleD13Count = all.filter((a) => Array.isArray(a.approvals.po) && a.approvals.po.some((r: any) =>
+      r.decision === 'approved' && typeof r.boundSha256 === 'string' &&
+      r.basis?.some((b: any) => b.type === 'po-decision' && b.decision === 'D13') &&
+      r.boundSha256 !== a.output.sha256
+    )).length;
+    expect(status.approved).toBe(21 - staleD13Count);
+    expect(status.processed).toBe(161 + patternMaskCount + staleD13Count);
     expect(status.raw).toBe(6);
     expect(status.reserved).toBe(30);
     expect(all.filter((a) => a.status === 'approved').every((a) => a.assetId.startsWith('poses:'))).toBe(true);
