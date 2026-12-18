@@ -53,8 +53,13 @@ export function decodeImage(bytes) {
   const buf = Buffer.from(bytes);
   const format = detectImageFormat(buf);
   if (format === 'png') {
-    const png = PNG.sync.read(buf);
-    return { width: png.width, height: png.height, data: new Uint8Array(png.data) };
+    try {
+      const png = PNG.sync.read(buf);
+      return { width: png.width, height: png.height, data: new Uint8Array(png.data) };
+    } catch (e) {
+      const detail = e instanceof Error ? e.message : String(e);
+      throw new Error(`損壞或無效的 PNG 檔案（解碼失敗：${detail}）`);
+    }
   }
   if (format === 'jpeg') {
     const img = jpeg.decode(buf, { useTArray: true, formatAsRGBA: true, maxMemoryUsageInMB: 1024 });

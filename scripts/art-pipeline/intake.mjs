@@ -627,12 +627,19 @@ function describeManifestDiff(text, outputs) {
 
 /**
  * @param {string[]} argv 不含 node 與腳本路徑
- * @param {{ log?: (m: string) => void, error?: (m: string) => void, exoticDir?: string, defaultOutDir?: string }} [io]
+ * @param {{
+ *   log?: (m: string) => void,
+ *   error?: (m: string) => void,
+ *   exoticDir?: string,
+ *   defaultOutDir?: string,
+ *   writeFileSync?: typeof writeFileSync,
+ * }} [io]
  * @returns {number} 結束碼
  */
 export function main(argv, io = {}) {
   const log = io.log ?? ((m) => console.log(m));
   const error = io.error ?? ((m) => console.error(m));
+  const writeFile = io.writeFileSync ?? writeFileSync;
   const parsed = parseArgs(argv);
   if (parsed.error) {
     error(`錯誤：${parsed.error}`);
@@ -663,9 +670,14 @@ export function main(argv, io = {}) {
     // 安全重建：僅允許目錄內全為本清冊預期檔名，且既有同名 PNG 位元組須與重新計算結果一致
     const expected = new Map(plan.outputs.map((o) => [o.file, o.bytes]));
     for (const name of readdirSync(outDir)) {
+      const entryPath = join(outDir, name);
+      if (statSync(entryPath).isDirectory()) {
+        error(`錯誤：輸出目錄已存在同名子目錄，拒絕覆寫：${outDir}（${name}）`);
+        return 1;
+      }
       if (name === MANIFEST_FILE) continue;
       const want = expected.get(name);
-      if (!want || !readFileSync(join(outDir, name)).equals(want)) {
+      if (!want || !readFileSync(entryPath).equals(want)) {
         error(`錯誤：輸出目錄已存在且含非預期或內容不同的檔案，拒絕覆寫：${outDir}（${name}）`);
         return 1;
       }
@@ -697,11 +709,11 @@ export function main(argv, io = {}) {
     for (const o of plan.outputs) {
       const p = join(outDir, o.file);
       written.push(p);
-      writeFileSync(p, o.bytes);
+      writeFile(p, o.bytes);
     }
     const mp = join(outDir, MANIFEST_FILE);
     written.push(mp);
-    writeFileSync(mp, manifestText);
+    writeFile(mp, manifestText);
   } catch (e) {
     for (const p of written) {
       try {

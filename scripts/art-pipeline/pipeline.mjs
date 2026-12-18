@@ -1,7 +1,8 @@
 // SHINUAN-B1-01｜後製流程（process）與資產清冊驗證（verify）。
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { basename, join, resolve } from 'node:path';
+import { defaultFsOps, validateContainedPath, validateRelativeRepoPath } from './path-safety.mjs';
 import {
   ALIGN_MAX_ERROR,
   ALIGN_OPEN_CONTAINMENT_MIN,
@@ -568,7 +569,7 @@ export function processAssets(opts) {
 }
 
 /**
- * @typedef {{ allowPartial?: boolean, expectCount?: number }} VerifyOptions
+ * @typedef {{ allowPartial?: boolean, expectCount?: number, repoRoot?: string, fsOps?: import('./path-safety.mjs').FsOps }} VerifyOptions
  * @typedef {{
  *   ok: boolean, errors: string[], checkedAssets: number, alignment: ManifestAlignment[], complete: boolean,
  *   furTone: FurToneCheck[], linework: LineworkCheck[],
@@ -578,17 +579,28 @@ export function processAssets(opts) {
 /**
  * 資產清冊驗證（不信任 manifest 內數值，一律自磁碟重新解碼與量測）。
  * 嚴格完整模式：50 張全數到位且 11 組輪廓對齊全數 < 1%；`allowPartial` 僅驗已入庫子集。
+ * 所有 manifest `file` 欄位先經 §3.1／§3.3 路徑驗證，通過後才讀檔。
  * @param {string} outDir
  * @param {VerifyOptions} [opts]
  * @returns {VerifyResult}
  */
 export function verifyAssets(outDir, opts = {}) {
+  const io = opts.fsOps ?? defaultFsOps();
+  const absOutDir = resolve(outDir);
+  const allowedRoots = opts.repoRoot ? [resolve(opts.repoRoot), absOutDir] : [absOutDir];
   /** @type {string[]} */
   const errors = [];
-  const manifest = readManifest(outDir);
-  if (!manifest) {
-    return { ok: false, errors: [`找不到 ${join(outDir, MANIFEST_FILE)}`], checkedAssets: 0, alignment: [], complete: false, furTone: [], linework: [] };
+  const manifestPath = join(absOutDir, MANIFEST_FILE);
+  const mCheck = validateContainedPath(manifestPath, allowedRoots, {
+    label: MANIFEST_FILE,
+    allowUserProfile: true,
+    mustExist: true,
+    fsOps: io,
+  });
+  if (!mCheck.ok) {
+    return { ok: false, errors: [`找不到或路徑不安全：${MANIFEST_FILE}（${mCheck.message}）`], checkedAssets: 0, alignment: [], complete: false, furTone: [], linework: [] };
   }
+  const manifest = JSON.parse(/** @type {string} */ (io.readFileSync(mCheck.realPath, 'utf8')));
   if (manifest.schemaVersion !== MANIFEST_SCHEMA_VERSION) errors.push(`manifest schemaVersion ${manifest.schemaVersion} ≠ ${MANIFEST_SCHEMA_VERSION}`);
   if (manifest.catalog?.rawSpecs !== RAW_SPECS.length || manifest.catalog?.outputs !== ALL_OUTPUT_IDS.length) {
     errors.push(`manifest catalog 與清冊不符（應為 ${RAW_SPECS.length} 組原圖 → ${ALL_OUTPUT_IDS.length} 張）`);
@@ -597,6 +609,8 @@ export function verifyAssets(outDir, opts = {}) {
   if (JSON.stringify(manifest.anchors) !== JSON.stringify(SECTION1_ANCHORS)) errors.push('manifest.anchors 與 §1 錨點基準框不符');
 
   const seen = new Set();
+  /** @type {Set<string>} */
+  const verifiedOnDisk = new Set();
   /** @type {Map<string, BBox>} 自磁碟重算之 contentBBox */
   const boxes = new Map();
   for (const a of manifest.assets) {
@@ -604,7 +618,14 @@ export function verifyAssets(outDir, opts = {}) {
     seen.add(a.id);
     if (!ALL_OUTPUT_IDS.includes(a.id)) errors.push(`${a.id}: 不在 50 張清冊內`);
     if (!isValidOutputName(a.id)) errors.push(`${a.id}: 檔名不符 <part_id>__<variant_id>__<layer>.png`);
-    if (a.file !== `${a.id}.png`) errors.push(`${a.id}: file 欄位 ${a.file} 不符`);
+
+    // 先做 §3.1 與 §3.3 路徑安全驗證，通過前絕不呼叫 readFileSync（WP-C §1）
+    const relCheck = validateRelativeRepoPath(a.file, { field: 'file', assetId: a.id });
+    if (!relCheck.ok) {
+      errors.push(relCheck.message);
+      continue;
+    }
+    if (a.file !== `${a.id}.png`) errors.push(`${a.id}: file 欄位與 id 不符`);
     const spec = specForOutput(a.id);
     if (spec && (a.source?.rawId !== spec.rawId || a.source?.mode !== spec.mode)) errors.push(`${a.id}: 來源原圖／模式與清冊不符`);
     if (ALL_OUTPUT_IDS.includes(a.id)) {
@@ -612,16 +633,30 @@ export function verifyAssets(outDir, opts = {}) {
       const rule = placementRuleFor(a.id);
       if ((a.placement?.rule ?? null) !== (rule ? rule.rule : 'none')) errors.push(`${a.id}: placement.rule 與方案一定位規則不符`);
     }
-    const p = join(outDir, a.file);
-    if (!existsSync(p)) {
-      errors.push(`${a.id}: 檔案不存在`);
+    const p = join(absOutDir, relCheck.normalized);
+    const cont = validateContainedPath(p, [absOutDir], {
+      field: 'file',
+      assetId: a.id,
+      allowUserProfile: true,
+      mustExist: true,
+      fsOps: io,
+    });
+    if (!cont.ok) {
+      errors.push(cont.code === 'PATH_NOT_FOUND' ? `${a.id}: 檔案不存在` : cont.message);
       continue;
     }
-    const bytes = readFileSync(p);
+    const bytes = /** @type {Buffer} */ (io.readFileSync(cont.realPath));
     if (sha256(bytes) !== a.sha256) errors.push(`${a.id}: SHA-256 與 manifest 不符`);
     const header = readPngHeader(bytes);
     if (!header || header.colorType !== 6 || header.bitDepth !== 8) errors.push(`${a.id}: 非 32-bit RGBA PNG（colorType 6／bitDepth 8）`);
-    const img = decodeImage(bytes);
+    let img;
+    try {
+      img = decodeImage(bytes);
+    } catch (e) {
+      errors.push(`${a.id}: ${/** @type {Error} */ (e).message}`);
+      continue;
+    }
+    verifiedOnDisk.add(a.id);
     errors.push(...qualityIssues(a.id, computeStats(img)));
     const box = contentBBox(img);
     if (box) boxes.set(a.id, box);
@@ -633,8 +668,8 @@ export function verifyAssets(outDir, opts = {}) {
   // 定位／套合：eyelid_expr 與 eye_socket_L/R 1.0x 同尺度套合；mouth_expr 中心 = §1 (512, 445)。
   errors.push(...placementIssues(boxes));
 
-  const pngOnDisk = existsSync(outDir) ? readdirSync(outDir).filter((f) => f.toLowerCase().endsWith('.png')) : [];
-  for (const f of pngOnDisk) if (!seen.has(f.replace(/\.png$/i, ''))) errors.push(`${f}: 未列於 manifest 之多餘檔案`);
+  const pngOnDisk = io.existsSync(absOutDir) ? io.readdirSync(absOutDir).filter((f) => String(f).toLowerCase().endsWith('.png')) : [];
+  for (const f of pngOnDisk) if (!seen.has(String(f).replace(/\.png$/i, ''))) errors.push(`${f}: 未列於 manifest 之多餘檔案`);
 
   const complete = ALL_OUTPUT_IDS.every((id) => seen.has(id));
   if (manifest.complete !== complete) errors.push(`manifest.complete=${manifest.complete} 與實際 ${complete} 不符`);
@@ -646,8 +681,8 @@ export function verifyAssets(outDir, opts = {}) {
     errors.push(`入庫張數 ${manifest.assets.length} ≠ 預期 ${opts.expectCount}`);
   }
 
-  const presentOnDisk = new Set([...seen].filter((id) => existsSync(join(outDir, `${id}.png`))));
-  const alignment = computeAlignment(outDir, presentOnDisk);
+  const presentOnDisk = verifiedOnDisk;
+  const alignment = computeAlignment(absOutDir, presentOnDisk);
   for (const a of alignment) {
     if (a.status === 'fail') errors.push(describeAlignment(a));
     if (a.status === 'skipped_missing' && !opts.allowPartial) errors.push(`輪廓對齊 ${a.part}: 缺件無法檢核（嚴格完整模式）`);
@@ -665,7 +700,7 @@ export function verifyAssets(outDir, opts = {}) {
   }
 
   // §6 步驟 2（SHINUAN-B1-01b）：fur_base 亮度分佈與 linework 墨色核心色準；阻擋零件 FAIL／INCONCLUSIVE 一律不得通過。
-  const { furTone, linework } = computeToneAndInk(outDir, presentOnDisk);
+  const { furTone, linework } = computeToneAndInk(absOutDir, presentOnDisk);
   for (const c of [...furTone, ...linework]) {
     if (c.gated && (c.status === 'fail' || c.status === 'inconclusive')) errors.push(describeToneOrInk(c));
   }
