@@ -38,7 +38,6 @@ beforeAll(() => {
   }
 }, HEAVY_TIMEOUT);
 
-const formalPngCount = () => docs.filter((d) => d.doc.kind === 'collection' && ['exotic_flat_face','shared_variants','poses','limb_masks','pattern_masks','scene'].includes(d.doc.collection ?? '')).reduce((n,d)=>n+(d.doc.assets?.length ?? 0),0);
 
 describe('assets/registry 資料（T8 S1 部分）', () => {
   it('每份檔案都通過 schema', () => {
@@ -104,7 +103,7 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
     const manifest = JSON.parse(readFileSync(join(ROOT, 'assets/cats/pattern_masks/manifest.json'), 'utf8'));
     const collection = docs.find((d) => d.doc.kind === 'collection' && d.doc.collection === 'pattern_masks')?.doc;
     expect(collection).toBeDefined();
-    expect(collection.assets).toHaveLength(manifest.files.length);
+    expect(collection!.assets).toHaveLength(manifest.files.length);
     const all = docs.filter((d) => d.doc.kind === 'collection').flatMap((d) => d.doc.assets ?? []);
     const byFile = new Map(all.map((a) => [a.output.file, a]));
     for (const item of manifest.files) {

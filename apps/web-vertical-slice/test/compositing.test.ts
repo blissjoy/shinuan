@@ -24,12 +24,12 @@ import {
 import { loadFixture } from '../src/view-model/flow';
 import { compareWarnings } from '../src/view-model/kitten-card';
 
-// #209：與執行期 asset-urls.ts 相同，兩個目錄（加菲基準 exotic_flat_face ＋ B 組 shared_variants）合併為同一資產池
-const ASSET_DIRS = ['exotic_flat_face', 'shared_variants'].map((d) => join(import.meta.dirname, '..', '..', '..', 'assets', 'cats', d));
+// #209：與執行期 asset-urls.ts 相同，五個目錄（exotic_flat_face、shared_variants、poses、limb_masks、pattern_masks）合併為同一資產池
+const ASSET_DIRS = ['exotic_flat_face', 'shared_variants', 'poses', 'limb_masks', 'pattern_masks'].map((d) => join(import.meta.dirname, '..', '..', '..', 'assets', 'cats', d));
 const FILES: Record<string, string> = {};
 for (const dir of ASSET_DIRS) {
   for (const f of readdirSync(dir).filter((x) => x.endsWith('.png'))) {
-    if (f in FILES) throw new Error(`兩目錄資產同名：${f}`);
+    if (f in FILES) throw new Error(`跨目錄資產同名：${f}`);
     FILES[f] = join(dir, f);
   }
 }

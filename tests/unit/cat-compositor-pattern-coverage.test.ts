@@ -9,12 +9,15 @@ import { decodePng, encodePng, loadCatAssetPoolFromDirectories } from '../../pac
 import { SPIKE_VARIANTS } from '../../packages/cat-compositor/src/fixtures';
 import type { CatAssetPool } from '../../packages/cat-compositor/src/asset-pool';
 
+// PIT-023：重負載測試明定時限
+const HEAVY_TIMEOUT = 120_000;
+
 let pool: CatAssetPool;
 beforeAll(() => {
   pool = loadCatAssetPoolFromDirectories(
     ['exotic_flat_face', 'shared_variants', 'poses', 'limb_masks', 'pattern_masks'].map(dir => join(import.meta.dirname, '../../assets/cats', dir)),
   );
-});
+}, HEAVY_TIMEOUT);
 
 const hash = (data: Uint8Array) => createHash('sha256').update(data).digest('hex');
 
@@ -45,7 +48,7 @@ it.each(['chubby', 'short_legs'] as const)('batch-10 affects both patches on eac
     if (hash(full[key]!.data) !== hash(oldCalico[key]!.data)) changed.push(key);
   }
   expect(changed.sort()).toEqual(['slot_arm_L', 'slot_arm_R', 'slot_leg_L', 'slot_leg_R']);
-});
+}, HEAVY_TIMEOUT);
 
 it('batch-09: every individual pose mask affects its own slot', () => {
   const patterns = {
@@ -67,7 +70,7 @@ it('batch-09: every individual pose mask affects its own slot', () => {
       expect(hash(actual.slots[slot]!.data)).not.toBe(hash(expected.slots[slot]!.data));
     }
   }
-});
+}, HEAVY_TIMEOUT);
 
 // Compare each slot with only the selected layer removed, including both calico roles.
 it('batch-11 to batch-14: all 68 masks affect the intended slots', () => {
@@ -93,7 +96,7 @@ it('batch-11 to batch-14: all 68 masks affect the intended slots', () => {
     const slot = ('slot_' + part) as keyof typeof full;
     expect(hash(full[slot]!.data), key).not.toBe(hash(without[slot]!.data));
   }
-}, 120_000);
+}, HEAVY_TIMEOUT);
 
 // Check full-resolution output, including faint feathering lost at runtime resolution.
 it('keeps opaque white ink with variable alpha inside the fur and separates A/B', () => {
@@ -125,7 +128,7 @@ it('keeps opaque white ink with variable alpha inside the fur and separates A/B'
       }
     }
   }
-}, 60_000);
+}, HEAVY_TIMEOUT);
 
 it('rejects missing, corrupted and hash-valid but defective masks and accepts restoration', () => {
   const dir = mkdtempSync(join(tmpdir(), 'shinuan-259-'));
@@ -191,7 +194,7 @@ it('rejects missing, corrupted and hash-valid but defective masks and accepts re
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-}, 120_000);
+}, HEAVY_TIMEOUT);
 
 it('warns once when baseline and selected masks are both absent', () => {
   const layers = new Map(pool.layers);
@@ -231,4 +234,4 @@ it('all 32 master calico pairs are disjoint and bounded by fur alpha at 1024', (
     }
     expect(Math.min(peakA, peakB), prefix).toBeGreaterThanOrEqual(128);
   }
-}, 60000);
+}, HEAVY_TIMEOUT);
