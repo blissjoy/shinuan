@@ -586,7 +586,13 @@
           "copy": "fonts:android_vertical_slice__jf_openhuninn",
           "original": "fonts:jf_openhuninn_2_1"
         }
-      ]
+      ],
+      "patternMaskReferenceFurBase": {
+        "collection": "pattern_masks",
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "manifestField": "referenceFurBase",
+        "referenceShaField": "referenceSha256"
+      }
     },
     "license": {
       "provenance": "Q12 A：AI 素材一律 provisional，證據為 ART-01 D9 的 PO 事後聲明；字型為 OFL 1.1 第三方授權；Rive 與參考圖保持未知。",

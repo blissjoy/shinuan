@@ -123,7 +123,7 @@ export async function applyS2b({ byCollection, s2b, repoRoot, fs, gitShow, findi
   const dep = s2b.dependsOn;
   const depSpecs = [
     { collection: dep.limbReferenceFurBase.collection, manifest: null, manifestField: dep.limbReferenceFurBase.manifestField, referenceShaField: null },
-    { collection: 'pattern_masks', manifest: 'assets/cats/pattern_masks/manifest.json', manifestField: 'referenceFurBase', referenceShaField: 'referenceSha256' },
+    ...(dep.patternMaskReferenceFurBase ? [dep.patternMaskReferenceFurBase] : []),
   ];
   for (const spec of depSpecs) {
     const entries = byCollection[spec.collection] ?? [];
