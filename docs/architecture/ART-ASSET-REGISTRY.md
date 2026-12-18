@@ -217,7 +217,7 @@ UTF-8 無 BOM、LF、2 空白縮排、檔尾 1 個換行。`assets` 依 `assetId
 | G2 | `service=gemini-web` 則 `basis` 含 `po-decision{SHINUAN-ART-01, D9}` |
 | G3 | `service=other` 則必填 `serviceDetail` |
 | source | `rawPath` 為字串則 `rawSha256` 也必須為字串 |
-| 文件 | 條目前綴須等於文件 `collection`；6 個有清冊的集合 `runtimeManifest` 必須是字串 |
+| 文件 | 條目前綴須等於文件 `collection`；7 個有清冊的集合 `runtimeManifest` 必須是字串 |
 | 證據 | `role=po-decisions` 則必填 `task` |
 
 `recordedAt` 統一定義為「這份證據內容實際產生的日期」：當時紀錄與存檔副本寫原紀錄日期，事後聲明寫聲明日期，**不得回填成生成當時的日期**（ART-01 D15「不得補寫或捏造」仍有效）。schema 無法檢查日期是否為真，由 DEV-3 驗收與 Code Review 把關。
@@ -278,7 +278,7 @@ productionEligible(asset) =
 | R1～R7、L1、G1～G3 | 是 | 狀態轉換合法性（DEV-4 規則） |
 | assetId 前綴＝collection | 是 | — |
 | assetId、(assetId, version) 唯一 | — | 是 |
-| runtime 清冊雙向一致 | — | 是（6 個有清冊的集合） |
+| runtime 清冊雙向一致 | — | 是（7 個有清冊的集合） |
 | coverageGlobs 覆蓋（實檔與登錄雙向） | — | 是 |
 | `output.sha256`＝清冊＝實檔 | — | 是 |
 | rawSha256 重驗 | — | 是，或 UNAVAILABLE |

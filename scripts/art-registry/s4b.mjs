@@ -307,7 +307,7 @@ export async function applyS4b({ byCollection, s4b, s4Files, runtimeItems, riveM
     };
   };
 
-  // ── PNG 五集合
+  // ── PNG 六集合
   for (const collection of PNG_COLLECTIONS) {
     for (const e of byCollection[collection] ?? []) {
       if (collection === 'pattern_masks') {
