@@ -1,0 +1,58 @@
+{
+  "body_torso__giant_fluffy__mask_calico_patch_a": [
+    "32e9952bcaded15b17fa929b9fba1446686fc41b387ba5aca84a4934715bd433",
+    "a71e06ef489ccd69e4683802c3f2c841f64e4c4d15eba897f9d1b3b52f97479a"
+  ],
+  "body_torso__giant_fluffy__mask_calico_patch_b": [
+    "5bcdd18a761d8400549cca78c57ddf4cf7b3eab1fe1df1c07781ebec2ef070d4",
+    "2b2ee16634c932e1d860a63643fe1f41abe283cc7927540f8b2a7eec5b1cfac5"
+  ],
+  "body_torso__large_fluffy__mask_calico_patch_a": [
+    "3e48c21a33896edee195b405f361698765394c060ee28833d5e466a9c7cfb3f6",
+    "864db1a0c98d9e40f92d22490a097db48f780e8b5426f23845f5b96e3334c91c"
+  ],
+  "body_torso__large_fluffy__mask_calico_patch_b": [
+    "954d735f4729fa4184dbf5a7c78f9f8be35b2edad2820d9e5fff7c2c65ecedb0",
+    "b3248aedc34687f7a6e62514dd8a6dc190c30f6281ce1f2ebccb0654241409dc"
+  ],
+  "body_torso__normal__mask_calico_patch_a": [
+    "d41d393d9ce4535c4195e22a20640df8e2c90e3ef89b6d95fef7024952c9c46c",
+    "ae76b03c7486f57deaf336b5215c0f520141a3d780c3c7b8b5e53627444e6262"
+  ],
+  "body_torso__normal__mask_calico_patch_b": [
+    "9cba0929e4413f9d47ef91a0bf8db7ff7edfb5ffc32cfff42fa3028921f2ad2d",
+    "4c3dcfa08ae2a455ed0f999153f4bc178b83a95c95704f1f05890fa9c421288f"
+  ],
+  "body_torso__short_legs__mask_calico_patch_a": [
+    "f5716d22c6f82a8647c37bf7413af0a6d8b3ebc0b2518ad741109725c76bb62d",
+    "4a51ce05d9854d8cfdd711381149f857bdeb1de2f501f6c7f5093da7fe04f6b0"
+  ],
+  "body_torso__short_legs__mask_calico_patch_b": [
+    "773a09b9a8bfe8e203eb412507cfbae13eaa674d3750f24adcba4cc0ed4d8237",
+    "7a59d9140f47c2bd3b913361877f1f2aa30a4ff8f1c7485ac8c77b614ffc877b"
+  ],
+  "head__chubby_round__mask_calico_patch_a": [
+    "0d705340d5fa9dab9ef3c58872f992d1d261b58f65285f35ba288377674f1f07",
+    "113c6de22de967c5179b0b9a21878f4b8da9553dd97afd1e8cfe2bcc1e7a9413"
+  ],
+  "head__chubby_round__mask_calico_patch_b": [
+    "3b1d38da0ec77c2aa8d0b1172b4893a2aee15444dc3897acd3d993f6ea981050",
+    "81aeaeef34727174d2d24527048398b1f8c0b565ba813cd81c3c76f929553915"
+  ],
+  "head__square_muzzle__mask_calico_patch_a": [
+    "ba925f6666244de9f69e33fdefe56aedec2a9514d76393cf47d2beddaadfd7a2",
+    "9b470f92836eb2c64ceb7a9046f0719d3d456e4552a8148b8f0396c030a72bd1"
+  ],
+  "head__square_muzzle__mask_calico_patch_b": [
+    "23e8b3694d72c1960dc78ace7694b935660dc6c22834bc31129ad6ebb011e937",
+    "b7f88cde513b998779fd18afc96cf26315b5c0272314c169cca256a008a92293"
+  ],
+  "head__standard_round__mask_calico_patch_a": [
+    "25eba913667acb521e982de140e56fa1bc2dea7f49e34f6592610d7bdfdab49b",
+    "d073a74c94506c6739f5d63657e58d7dc5a157d5acf1b4bbb581525b96c589e0"
+  ],
+  "head__standard_round__mask_calico_patch_b": [
+    "3926cd59752b239e095a2e9daf33a9c29d1838194dc0149d8eaac457f0a44342",
+    "1cfc321a5646f3216e42916796593e9fc0df6589fd619d9893c8db0e358897c9"
+  ]
+}

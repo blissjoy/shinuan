@@ -11,6 +11,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { separateCalico } from './calico-alpha.mjs';
 import { contentBBox, splitMidline } from './algorithms.mjs';
 import { OUTPUT_NAME_PATTERN, SECTION1_ANCHORS, targetAnchorFor } from './catalog.mjs';
 import { decodeImage, encodePng, readPngHeader, sha256 } from './image-io.mjs';
@@ -406,6 +407,31 @@ export function planIntake(sourceRoot, options = {}) {
     });
   }
   outputs.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  // #259: only the seven known batch-06 pairs get this postprocess.
+  // Preserve provenance. Unrelated complete pairs follow normal intake validation.
+  const pinned = JSON.parse(readFileSync(new URL('./calico-shared-hashes.json', import.meta.url), 'utf8'));
+  const byId = new Map(outputs.map(o => [o.id, o]));
+  for (const a of outputs) {
+    if (!pinned[a.id] || !a.id.endsWith('__mask_calico_patch_a')) continue;
+    const prefix = a.id.split('__mask_')[0];
+    const b = byId.get(prefix + '__mask_calico_patch_b');
+    const base = byId.get(prefix + '__fur_base');
+    if (!b || !base) continue; // checkMaskOutputs reports missing companions.
+    if ([a, b].every(o => o.record.sha256 !== pinned[o.id][0])) continue;
+    if ([a, b].some(o => o.record.sha256 !== pinned[o.id][0])) {
+      errors.push('Unexpected calico source: ' + prefix);
+      continue;
+    }
+    const left = decodeImage(a.bytes), right = decodeImage(b.bytes);
+    separateCalico(left, right, decodeImage(base.bytes));
+    for (const [output, image] of [[a, left], [b, right]]) {
+      output.bytes = encodePng(image);
+      output.record.bytes = output.bytes.length;
+      output.record.sha256 = sha256(output.bytes);
+      output.record.contentBBox = contentBBox(image);
+      if (output.record.sha256 !== pinned[output.id][1]) errors.push('Unexpected calico output: ' + output.id);
+    }
+  }
   errors.push(...checkMaskOutputs(outputs));
   return { errors, outputs, sourceHashes };
 }

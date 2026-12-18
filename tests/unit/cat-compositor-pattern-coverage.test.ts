@@ -165,3 +165,33 @@ it('warns once when baseline and selected masks are both absent', () => {
   const result = c.composeCatParts({ ...SPIKE_VARIANTS[0]!.appearance, body: 'short_legs', coatPattern: 'colorpoint' });
   expect(result.warnings.map(w => w.code)).toEqual(['pattern_mask_missing']);
 });
+
+it('all 32 master calico pairs are disjoint and bounded by fur alpha at 1024', () => {
+  const paths = new Map<string, string>();
+  for (const name of ['exotic_flat_face', 'shared_variants', 'poses', 'limb_masks', 'pattern_masks']) {
+    const dir = join(import.meta.dirname, '../../assets/cats', name);
+    for (const file of readdirSync(dir)) {
+      if (file.endsWith('.png')) paths.set(file, join(dir, file));
+    }
+  }
+  const pairs = [...paths.keys()].filter(file => file.endsWith('__mask_calico_patch_a.png'));
+  expect(pairs).toHaveLength(32);
+  for (const file of pairs) {
+    const prefix = file.split('__mask_')[0]!;
+    const read = (layer: string) => {
+      const image = decodePng(readFileSync(paths.get(prefix + '__' + layer + '.png')!));
+      expect([image.width, image.height], prefix).toEqual([1024, 1024]);
+      return image.data;
+    };
+    const a = read('mask_calico_patch_a'), b = read('mask_calico_patch_b'), base = read('fur_base');
+    let peakA = 0, peakB = 0;
+    for (let i = 3; i < base.length; i += 4) {
+      if ((a[i] && b[i]) || a[i]! > base[i]! || b[i]! > base[i]!) {
+        throw new Error(prefix + ' overlap or spill at pixel ' + (i >> 2));
+      }
+      peakA = Math.max(peakA, a[i]!);
+      peakB = Math.max(peakB, b[i]!);
+    }
+    expect(Math.min(peakA, peakB), prefix).toBeGreaterThanOrEqual(128);
+  }
+}, 60000);

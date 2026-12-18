@@ -1,12 +1,15 @@
 // #259. Redirect stdout to a PNG. Rows: standard before/after, short legs before/after.
 // Columns: solid, colorpoint, tabby, bicolor, calico, tortoiseshell, starry.
+import { execFileSync } from 'node:child_process';
+import { POSE_SLOT_NAMES } from '../packages/cat-compositor/src/constants';
+import type { RgbaImage } from '../packages/cat-compositor/src/raster';
 import { join } from 'node:path';
 import { readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { buildCardSnapshotLayout } from '../apps/web-vertical-slice/src/view-model/snapshot-layout';
 import { createCatCompositor } from '../packages/cat-compositor/src/compositor';
 import { SPIKE_VARIANTS } from '../packages/cat-compositor/src/fixtures';
-import { encodePng, loadCatAssetPoolFromDirectories } from '../packages/cat-compositor/src/node';
+import { decodePng, encodePng, loadCatAssetPoolFromDirectories } from '../packages/cat-compositor/src/node';
 import { composeStaticWidgetSnapshot } from '../packages/cat-compositor/src/widget-snapshot';
 
 const patterns = ['solid', 'colorpoint', 'tabby_mackerel', 'bicolor_tuxedo', 'calico', 'tortoiseshell', 'starry_rare'] as const;
@@ -46,6 +49,49 @@ if (evidence) {
     ['chubby_round', 'tufted_large', 'large_fluffy', 'fluffy_plume'],
     ['flat_face', 'folded_tip', 'giant_fluffy', 'long_straight'],
   ] as const;
+  // --repair compares the actual R2 masters with this checkout, including shared tortie B.
+  if (process.argv.includes('--repair')) {
+    const old = new Map(pool.layers);
+    for (const dir of ['exotic_flat_face', 'shared_variants', 'limb_masks', 'poses']) {
+      for (const file of readdirSync(new URL(`../assets/cats/${dir}/`, import.meta.url))) {
+        if (!/__mask_calico_patch_[ab]\.png$/.test(file)) continue;
+        const path = 'assets/cats/' + dir + '/' + file;
+        old.set(file.slice(0, -4), decodePng(execFileSync('git', ['show', 'c167eb9d817c12d55e53a632df878ddee8fdfa45:' + path])));
+      }
+    }
+    const renderers = [old, pool.layers].map(layers =>
+      createCatCompositor({ ...pool, layers }, { cacheCapacity: 0 }));
+    function compare(name: string, images: readonly RgbaImage[]) {
+      const width = 4096, height = 1024;
+      const data = new Uint8Array(width * height * 4);
+      // Original / repaired on light, repaired / mirrored repaired on dark.
+      for (const [col, image] of [images[0]!, images[1]!, images[1]!, images[1]!].entries()) {
+        const bg = col < 2 ? 248 : 32;
+        for (let y = 0; y < height; y++) for (let x = 0; x < 1024; x++) {
+          const src = (y * 1024 + (col === 3 ? 1023 - x : x)) * 4;
+          const dst = (y * width + col * 1024 + x) * 4;
+          const alpha = image.data[src + 3]! / 255;
+          for (let channel = 0; channel < 3; channel++) {
+            data[dst + channel] = Math.round(image.data[src + channel]! * alpha + bg * (1 - alpha));
+          }
+          data[dst + 3] = 255;
+        }
+      }
+      writeFileSync(join(evidence, name + '.png'), encodePng({ width, height, data }));
+    }
+    for (const [index, [head, ears, body, tail]] of looks.entries()) {
+      for (const coatPattern of patterns) {
+        const appearance = { ...SPIKE_VARIANTS[0]!.appearance, head, ears, body, tail, coatPattern };
+        const poses = index === 0 && coatPattern === 'calico';
+        const results = renderers.map(c => c.composeCatParts(appearance, { includePoseSlots: poses }));
+        for (const result of results) if (result.warnings.length) throw new Error(JSON.stringify(result.warnings));
+        const layout = buildCardSnapshotLayout(1024, 1024, head);
+        compare(`${index + 1}-${coatPattern}`, results.map(r => composeStaticWidgetSnapshot(r.slots, layout)));
+        if (poses) for (const slot of POSE_SLOT_NAMES) compare(slot, results.map(r => r.slots[slot]!));
+      }
+    }
+    process.exit(0);
+  }
   // Simulate pre-#274 by withholding both batch-10 and batches 11–14.
   for (const file of readdirSync(new URL('../assets/cats/limb_masks/', import.meta.url))) {
     if (file.endsWith('.png')) before.delete(file.slice(0, -4));

@@ -61,8 +61,8 @@
       "layer": "mask_calico_patch_a",
       "width": 1024,
       "height": 1024,
-      "bytes": 62808,
-      "sha256": "be17ef73bf6b450f697c52d905d18d59f48e4f39a42e88ab33512a35ef21f97b"
+      "bytes": 55521,
+      "sha256": "19d307c501a065a254a72a30701854dda09ddeab422878dbd5b7984d03038977"
     },
     {
       "file": "body_torso__pose_sleep_curl__mask_calico_patch_b.png",
@@ -71,8 +71,8 @@
       "layer": "mask_calico_patch_b",
       "width": 1024,
       "height": 1024,
-      "bytes": 56789,
-      "sha256": "b1b4ad16dce7523fe96643511aed4a489265953accf22cc4eaff87600a7ac3af"
+      "bytes": 48463,
+      "sha256": "b522d8660dbd04144018ea23f435b83b75253cec15fd1aad02c1061e4984eeec"
     },
     {
       "file": "body_torso__pose_sleep_curl__mask_starry_rare.png",
@@ -131,8 +131,8 @@
       "layer": "mask_calico_patch_a",
       "width": 1024,
       "height": 1024,
-      "bytes": 50993,
-      "sha256": "f5c6161e8ff2cef4ee8d756f8b02756946023bfd9c150dd52194351e05efc19c"
+      "bytes": 44851,
+      "sha256": "6389669ac30e9bf02e0ba8c25058f2a12f4edd9f3512b9b311dc1fd6289ab534"
     },
     {
       "file": "body_torso__pose_jump_leap__mask_calico_patch_b.png",
@@ -141,8 +141,8 @@
       "layer": "mask_calico_patch_b",
       "width": 1024,
       "height": 1024,
-      "bytes": 30529,
-      "sha256": "9ee008e8449e10dabbebf66b05855666ecd9cca159e632e73a289d3265a6a8f5"
+      "bytes": 23394,
+      "sha256": "03b20d315e2d68f7202b020e82426a4bea20631d1b6bb9c01f7cec56e2b83779"
     },
     {
       "file": "body_torso__pose_jump_leap__mask_starry_rare.png",
@@ -201,8 +201,8 @@
       "layer": "mask_calico_patch_a",
       "width": 1024,
       "height": 1024,
-      "bytes": 73869,
-      "sha256": "908f1203294b20e054d7dd6bbf8a3ee27f5717a19855f139dd3c193f3fda05d3"
+      "bytes": 65409,
+      "sha256": "4600306e1996bb4335baa2ec5ae641a3b3f6f4a56f984d96608673ce93764430"
     },
     {
       "file": "body_torso__pose_belly_roll__mask_calico_patch_b.png",
@@ -211,8 +211,8 @@
       "layer": "mask_calico_patch_b",
       "width": 1024,
       "height": 1024,
-      "bytes": 52527,
-      "sha256": "c170becd8a7583168330688cdb180df65659ff20ff34bab993cdfb0f6b646efa"
+      "bytes": 44195,
+      "sha256": "478c4e6d761ddf55b509aebc6a00eaeceb00ca56ef12d30f35facd99305091ed"
     },
     {
       "file": "body_torso__pose_belly_roll__mask_starry_rare.png",
