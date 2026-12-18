@@ -4,6 +4,7 @@
  * Q3 規則①：本目錄（`src/rive-stage/`）是全 App 唯一 import `@shinuan/cat-rive-web`、`@rive-app/webgl2` 的地方。
  * 錯誤（合成失敗、資產讀取失敗、`.riv` 讀取失敗、Rive 載入失敗、槽位注入失敗）一律於畫面顯示並釋放資源。
  */
+import { touchRegion, TOUCH_REACTIONS, type TouchRegion } from '../../../../packages/cat-rive-bridge/src/touch';
 import runtimePackage from '@rive-app/webgl2/package.json';
 import wasmUrl from '@rive-app/webgl2/rive.wasm?url';
 import type { KittenView } from '@shinuan/adoption-flow';
@@ -19,9 +20,10 @@ import { pairClass } from '../view-model/ui-tokens';
 import { INJECT_RESOLUTION } from '../compositing/kitten-compositor';
 import { StageError, mountCatStage, type CatStage, type StageVmPatch } from './stage-controller';
 
+export { wasmUrl };
 export const RIVE_RUNTIME_VERSION: string = runtimePackage.version;
 
-async function loadRivBytes(): Promise<Uint8Array> {
+export async function loadRivBytes(): Promise<Uint8Array> {
   const fault = activeFault();
   // ADR-004 P-10：先讀 manifest，載入帶版本號檔名，並以 SHA-256／size fail-closed 核對。
   const manifest = parseRivManifest(JSON.parse(new TextDecoder().decode(await fetchBytes(RIV_MANIFEST_URL))));
@@ -56,13 +58,13 @@ function errorInfo(e: unknown): { phase: string; message: string } {
   return { phase: 'unknown', message: e instanceof Error ? e.message : String(e) };
 }
 
-export type HomeCatAction = 'idle' | 'pet' | 'eat' | 'sleep' | 'belly_roll';
+export type HomeCatAction = 'idle' | 'pet' | 'back' | 'tail' | 'water' | 'eat' | 'sleep' | 'belly_roll';
 
 interface StageViewProps {
   readonly kitten: KittenView;
   readonly actionCommand?: { readonly seq: number; readonly action: HomeCatAction } | null | undefined;
   readonly autonomous?: boolean | undefined;
-  readonly onStageTap?: (() => void) | undefined;
+  readonly onStageTap?: ((region: TouchRegion) => void) | undefined;
 }
 
 const BASE_INPUTS: StageVmPatch = {
@@ -82,7 +84,10 @@ const BASE_INPUTS: StageVmPatch = {
 
 const ACTION_PATCHES: Readonly<Record<HomeCatAction, StageVmPatch>> = {
   idle: { ...BASE_INPUTS },
-  pet: { ...BASE_INPUTS, coreAnimIndex: 5, eyelidExprIndex: 1, tailStateIndex: 1, petTilt: 0.5 },
+  pet: { ...BASE_INPUTS, coreAnimIndex: 5, eyelidExprIndex: 1, ...TOUCH_REACTIONS.head },
+  back: { ...BASE_INPUTS, coreAnimIndex: 5, eyelidExprIndex: 1, ...TOUCH_REACTIONS.back },
+  tail: { ...BASE_INPUTS, ...TOUCH_REACTIONS.tail, blinkTrigger: true },
+  water: { ...BASE_INPUTS, lookY: 0.65, tailStateIndex: 3 },
   eat: { ...BASE_INPUTS, coreAnimIndex: 4, mouthExprIndex: 2, tailStateIndex: 3 },
   sleep: { ...BASE_INPUTS, coreAnimIndex: 3, isSleeping: true, eyelidExprIndex: 2, tailStateIndex: 6 },
   belly_roll: { ...BASE_INPUTS, localMotionIndex: 5, eyelidExprIndex: 1, tailStateIndex: 1 },
@@ -102,6 +107,14 @@ function StageView({ kitten, actionCommand, autonomous = false, onStageTap }: St
   const stageRef = useRef<CatStage | null>(null);
   const manualLockUntilRef = useRef<number>(0);
   const sleepingRef = useRef<boolean>(false);
+  const tracking = useRef(false);
+  const restoreGaze = () => {
+    if (!tracking.current) return;
+    tracking.current = false;
+    const { lookX, lookY } = currentPose.current;
+    stageRef.current?.setGaze(lookX, lookY);
+  };
+  const currentPose = useRef<StageVmPatch>(BASE_INPUTS);
   const [info, setInfo] = useState<StageDebugInfo>(() => emptyInfo(kitten.kitten.kittenId));
 
   useEffect(() => {
@@ -142,6 +155,9 @@ function StageView({ kitten, actionCommand, autonomous = false, onStageTap }: St
         }
         stage = mounted;
         stageRef.current = mounted;
+        currentPose.current = BASE_INPUTS;
+        tracking.current = false;
+        if (import.meta.env.DEV) Object.assign(canvas, { readVm: mounted.readInputs });
         stage.resizeToCanvas();
         const d = stage.diagnostics;
         const idle = stage.idleCheck();
@@ -165,6 +181,7 @@ function StageView({ kitten, actionCommand, autonomous = false, onStageTap }: St
 
     return () => {
       cancelled = true;
+      if (import.meta.env.DEV) Reflect.deleteProperty(canvas, 'readVm');
       stageRef.current = null;
       stage?.dispose();
       stage = null;
@@ -178,10 +195,15 @@ function StageView({ kitten, actionCommand, autonomous = false, onStageTap }: St
     const patch = ACTION_PATCHES[actionCommand.action];
     sleepingRef.current = actionCommand.action === 'sleep';
     manualLockUntilRef.current = performance.now() + (actionCommand.action === 'sleep' ? 20000 : 4500);
+    tracking.current = false;
+    currentPose.current = patch;
     stageRef.current.applyAction(patch);
-    if (actionCommand.action === 'pet' || actionCommand.action === 'eat' || actionCommand.action === 'belly_roll') {
+    if (actionCommand.action !== 'sleep' && actionCommand.action !== 'idle') {
       const timer = window.setTimeout(() => {
-        if (!sleepingRef.current) stageRef.current?.applyAction(ACTION_PATCHES.idle);
+        if (!sleepingRef.current) {
+          currentPose.current = ACTION_PATCHES.idle;
+          stageRef.current?.applyAction(ACTION_PATCHES.idle);
+        }
       }, 3600);
       return () => window.clearTimeout(timer);
     }
@@ -196,13 +218,34 @@ function StageView({ kitten, actionCommand, autonomous = false, onStageTap }: St
       if (performance.now() < manualLockUntilRef.current) return;
       const patch = AUTONOMOUS_SCRIPT[step % AUTONOMOUS_SCRIPT.length]!;
       step += 1;
+      tracking.current = false;
+      currentPose.current = patch;
       stageRef.current.applyAction(patch);
     }, 4200);
     return () => window.clearInterval(timer);
   }, [autonomous, info.phase]);
 
   return (
-    <div className="stage" data-testid="rive-stage" data-phase={info.phase} data-kitten-id={info.kittenId} onClick={onStageTap}>
+    <div className="stage" data-testid="rive-stage" data-phase={info.phase} data-kitten-id={info.kittenId} onClick={event => {
+      if (!onStageTap || info.phase !== 'ready' || sleepingRef.current) return;
+      const rect = canvasRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const region = touchRegion(event.clientX - rect.left, event.clientY - rect.top, rect.width, rect.height);
+      if (region) onStageTap(region);
+    }} onPointerLeave={restoreGaze} onPointerCancel={restoreGaze} onPointerMove={event => {
+      if (!onStageTap || event.pointerType !== 'mouse' || sleepingRef.current ||
+          performance.now() < manualLockUntilRef.current) return;
+      const rect = canvasRef.current?.getBoundingClientRect();
+      if (!rect?.width || !rect.height) return;
+      const clamp = (n: number) => Math.max(-1, Math.min(1, n));
+      const pose = currentPose.current;
+      if (!stageRef.current || pose.isSleeping || pose.coreAnimIndex !== 0 || pose.localMotionIndex !== 0) return;
+      tracking.current = true;
+      stageRef.current.setGaze(
+        clamp(2 * (event.clientX - rect.left) / rect.width - 1),
+        clamp(2 * (event.clientY - rect.top) / rect.height - 1),
+      );
+    }}>
       <canvas ref={canvasRef} className="stage-canvas" width={INJECT_RESOLUTION} height={INJECT_RESOLUTION} hidden={info.phase === 'error'} aria-label="Rive 貓咪舞台" />
       {info.phase === 'composing' || info.phase === 'loading' ? (
         <p className={`stage-status ${pairClass('page.textSecondary')}`} data-testid="stage-loading">

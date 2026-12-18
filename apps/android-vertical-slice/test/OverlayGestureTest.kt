@@ -1,0 +1,136 @@
+package com.shinuan.vslice.overlay
+
+import android.view.MotionEvent.*
+import com.shinuan.vslice.overlay.OverlayGesture.Result
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class OverlayGestureTest {
+  private val gesture = OverlayGesture(10f)
+  private fun up(id: Int) = gesture.update(id, 0f, 0f, true)
+
+  @Test fun hitTestsArtboardRegions() {
+    assertEquals(TouchRegion.HEAD, touchRegion(.5f, .36f))
+    assertEquals(TouchRegion.BACK, touchRegion(.5f, .66f))
+    assertEquals(TouchRegion.TAIL, touchRegion(.84f, .7f))
+    assertNull(touchRegion(.01f, .01f))
+  }
+
+  @Test fun secondPointerCancelsUntilFreshDown() {
+    gesture.down(7)
+    assertEquals(Result.CANCEL, gesture.cancel())
+    assertEquals(Result.NONE, gesture.update(7, 12f, 0f, false))
+    assertEquals(Result.NONE, up(7))
+    gesture.down(7)
+    assertEquals(Result.TAP, up(7))
+  }
+
+  @Test fun pointerMismatchCannotTransferTapOrDrag() {
+    gesture.down(7)
+    assertEquals(Result.CANCEL, gesture.update(8, 99f, 0f, false))
+    assertEquals(Result.NONE, up(8))
+    assertEquals(Result.NONE, up(7))
+    gesture.down(7)
+    assertEquals(Result.START, gesture.update(7, 12f, 0f, false))
+    assertEquals(Result.CANCEL_DRAG, up(8))
+    assertEquals(Result.NONE, up(7))
+  }
+
+  @Test fun slopUsesEuclideanDistanceAndIncludesBoundary() {
+    gesture.down(2)
+    assertEquals(Result.CANCEL, gesture.update(2, 8f, 8f, true))
+    gesture.down(5)
+    assertEquals(Result.NONE, gesture.update(5, 6f, 8f, false))
+    assertEquals(Result.TAP, gesture.update(5, 6f, 8f, true))
+    assertEquals(Result.NONE, up(5))
+  }
+
+  @Test fun dragEndsExactlyOnceOnCancelOrUp() {
+    gesture.down(3)
+    assertEquals(Result.START, gesture.update(3, 11f, 0f, false))
+    assertEquals(Result.MOVE, gesture.update(3, 0f, 0f, false))
+    assertEquals(Result.CANCEL_DRAG, gesture.cancel())
+    assertEquals(Result.NONE, gesture.cancel())
+    assertEquals(Result.NONE, up(3))
+    gesture.down(4)
+    assertEquals(Result.START, gesture.update(4, 12f, 0f, false))
+    assertEquals(Result.END, up(4))
+  }
+
+  private val output = object : BehaviorOutput {
+    override fun setNumber(name: String, value: Float) {}
+    override fun setBoolean(name: String, value: Boolean) {}
+    override fun fireTrigger(name: String) {}
+    override fun onPosition(centerX: Float, footY: Float) {}
+  }
+
+  @Test fun interruptedDragBreaksHeadTapSequence() {
+    for ((action, count, id) in listOf(
+      Triple(ACTION_POINTER_DOWN, 2, 7), Triple(ACTION_POINTER_UP, 2, 7),
+      Triple(ACTION_CANCEL, 1, 7), Triple(ACTION_MOVE, 2, 7),
+      Triple(ACTION_MOVE, 1, 8), Triple(ACTION_UP, 1, 8), Triple(ACTION_DOWN, 1, 8),
+    )) {
+      val engine = DesktopBehaviorEngine(output)
+      val calls = mutableListOf<String>()
+      // Service gates drag start on engineActive. Keep the first tap live
+      // so onDragStart's reset cannot mask a missing cancellation.
+      val stream = OverlayTouchStream(10f,
+        { calls.add("cancel"); engine.cancelTapSequence() },
+        { calls.add("start") }, { calls.add("end"); engine.onDragEnd() })
+      fun send(a: Int, n: Int = 1, pointer: Int = 7) {
+        stream.handle(a, n, pointer, if (a == ACTION_MOVE) 12f else 0f, 0f,
+          { calls.add("move") }, { calls.add("tap"); engine.onTap() })
+      }
+      send(ACTION_DOWN)
+      send(ACTION_UP)
+      assertEquals(BehaviorState.PET, engine.state)
+      send(ACTION_DOWN)
+      send(ACTION_MOVE)
+      send(action, count, id)
+      if (action != ACTION_DOWN) {
+        send(ACTION_MOVE)
+        send(ACTION_UP)
+        send(ACTION_DOWN, 1, 8)
+      }
+      assertEquals(listOf("tap", "start", "move", "cancel", "end"), calls)
+      send(ACTION_UP, 1, 8)
+      assertEquals(BehaviorState.PET, engine.state)
+      assertEquals(2, calls.count { it == "tap" })
+      send(ACTION_DOWN)
+      send(ACTION_UP)
+      assertEquals(BehaviorState.BELLY_ROLL, engine.state)
+    }
+  }
+
+  @Test fun activeEngineEndsDragOnceAndAcceptsFreshTapAfterLanding() {
+    for (action in listOf(ACTION_UP, ACTION_CANCEL, ACTION_POINTER_DOWN)) {
+      val engine = DesktopBehaviorEngine(output, kotlin.random.Random(1))
+      var ends = 0
+      var cancels = 0
+      var taps = 0
+      val stream = OverlayTouchStream(10f,
+        { cancels++; engine.cancelTapSequence() }, engine::onDragStart,
+        { ends++; engine.onDragEnd() })
+      fun send(a: Int) = stream.handle(a, if (a == ACTION_POINTER_DOWN) 2 else 1, 7,
+        if (a == ACTION_MOVE) 12f else 0f, 0f,
+        { engine.onDragMove(540f, 2200f) }, { taps++; engine.onTap() })
+      send(ACTION_DOWN)
+      send(ACTION_UP)
+      send(ACTION_DOWN)
+      send(ACTION_MOVE)
+      assertEquals(BehaviorState.DRAGGING, engine.state)
+      send(action)
+      send(ACTION_UP)
+      assertEquals(BehaviorState.FALLING, engine.state)
+      assertEquals(1, ends)
+      assertEquals(if (action == ACTION_UP) 0 else 1, cancels)
+      assertEquals(1, taps)
+      repeat(14) { engine.tick(.05f) } // 700 ms: landed, within the 800 ms double-tap window
+      send(ACTION_DOWN)
+      send(ACTION_UP)
+      assertEquals(2, taps)
+      assertEquals(BehaviorState.PET, engine.state)
+    }
+  }
+}

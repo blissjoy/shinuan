@@ -163,6 +163,9 @@ class DesktopBehaviorEngine(
 
   fun onDragStart() {
     if (state == BehaviorState.DRAGGING) return
+    tapWindow = 0f
+    setNum("lookX", 0f)
+    setNum("lookY", 0f)
     state = BehaviorState.DRAGGING
     vx = 0f
     vy = 0f
@@ -185,8 +188,12 @@ class DesktopBehaviorEngine(
     startFalling()
   }
 
+  fun cancelTapSequence() {
+    tapWindow = 0f
+  }
+
   /** 輕點：若 SLEEP 先喚醒；進入 PET 1.5 秒後恢復自主行為。空中／拖曳／落地中忽略。 */
-  fun onTap() {
+  fun onTap(x: Float = 0.5f, y: Float = 0.36f) {
     when (state) {
       BehaviorState.JUMP_PREP, BehaviorState.JUMP_AIR, BehaviorState.FALLING,
       BehaviorState.DRAGGING, BehaviorState.LAND_SQUASH,
@@ -194,17 +201,23 @@ class DesktopBehaviorEngine(
       else -> {}
     }
     // 摸頭短時間內連點 2 次：進入露肚翻滾
-    if (state != BehaviorState.BELLY_ROLL && tapWindow > 0f) {
+    if (state == BehaviorState.BELLY_ROLL) return
+    val region = touchRegion(x, y) ?: return
+    if (region == TouchRegion.HEAD && tapWindow > 0f) {
       enterBellyRoll()
       return
     }
-    if (state == BehaviorState.BELLY_ROLL) return
-    tapWindow = DOUBLE_TAP_WINDOW_SEC
+    tapWindow = if (region == TouchRegion.HEAD) DOUBLE_TAP_WINDOW_SEC else 0f
     if (state != BehaviorState.PET) resumeStateAfterPet = BehaviorState.IDLE
     state = BehaviorState.PET
     stateTimer = PET_DURATION_SEC
-    drive(CORE_PET, LOCAL_NONE, sleeping = false, eyelid = 1f, mouth = 0f, tail = 1f)
-    setNum("petTilt", if (rng.nextBoolean()) 0.5f else -0.5f)
+    val tailTouch = region == TouchRegion.TAIL
+    drive(if (tailTouch) CORE_IDLE else CORE_PET, LOCAL_NONE, sleeping = false,
+      eyelid = if (tailTouch) 0f else 1f, mouth = 0f, tail = region.tail)
+    setNum("lookX", region.lookX)
+    setNum("lookY", region.lookY)
+    setNum("petTilt", region.tilt)
+    if (tailTouch) output.fireTrigger("blinkTrigger")
     setNum("turnDir", 0f)
   }
 
@@ -246,6 +259,8 @@ class DesktopBehaviorEngine(
   // ---- 狀態進入 ----
 
   private fun enterRest() {
+    setNum("lookX", 0f)
+    setNum("lookY", 0f)
     val sit = rng.nextBoolean()
     state = if (sit) BehaviorState.SIT else BehaviorState.IDLE
     stateTimer = 3f + rng.nextFloat() * 3f // 停留 3～6 秒

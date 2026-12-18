@@ -1718,7 +1718,7 @@ select {
 .home-room {
   position: relative;
   width: 100%;
-  min-height: var(--layout-viewport-height);
+  min-height: clamp(540px, calc(100svh - 112px), var(--layout-viewport-height));
   border-radius: var(--radius-card);
   overflow: hidden;
   display: flex;
@@ -1747,8 +1747,52 @@ select {
   align-items: center;
   gap: calc(var(--space-unit) * 2);
   flex: 1;
-  justify-content: space-between;
+  justify-content: flex-start;
 }
+
+.home-room .nav-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-unit);
+}
+.home-room .nav-row .btn {
+  width: auto;
+  min-width: 4.25em;
+  padding-inline: calc(var(--space-unit) * 2);
+}
+.home-interaction {
+  position: relative;
+  order: 1;
+  margin-top: auto;
+  margin-bottom: 3%;
+  width: min(100%, var(--size-stage));
+}
+.home-interaction .stage, .home-interaction .stage-canvas {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1;
+}
+.home-interaction::before {
+  content: '';
+  position: absolute;
+  left: 20%;
+  bottom: 7%;
+  width: 60%;
+  height: 11%;
+  background: radial-gradient(ellipse, rgb(77 45 25 / 24%), transparent 70%);
+}
+.home-interaction .stage { cursor: pointer; }
+.home-cue, .home-prop {
+  position: absolute;
+  pointer-events: none;
+  object-fit: contain;
+  width: 19%;
+  height: 19%;
+}
+.home-cue { right: 2%; top: 4%; }
+.home-prop { left: 7%; bottom: 3%; width: 24%; }
 
 .home-title,
 .home-note-pill {

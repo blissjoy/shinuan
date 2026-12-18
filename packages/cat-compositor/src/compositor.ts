@@ -632,7 +632,12 @@ function buildCatCompositor(
     const composeFur = (part: FurPartId, variant: string): RgbaImage => {
       const plan = furPlan(part, variant);
       const out = plan.template.slice();
-      if (!applicable.includes(part)) {
+      const paws = pattern === 'colorpoint' && part === 'body_torso' ? POSE_PAWS[variant] : undefined;
+      if (paws && secondLut) {
+        const socks = plan.masks.get('mask_bicolor_tuxedo');
+        if (!socks) throw new Error('Missing pose sock mask: ' + variant);
+        runLerp(plan, out, primaryLut, secondLut, pawMask(plan, socks, paws), PATTERN_STRENGTH.colorpoint);
+      } else if (!applicable.includes(part)) {
         runSolid(plan, out, primaryLut);
       } else if (calicoLuts) {
         const maskA = plan.masks.get(maskLayers[0]!) ?? null;
@@ -834,4 +839,29 @@ function fitSlot(src: RgbaImage, variant: string, tail: boolean): RgbaImage {
     }
   }
   return { width, height, data };
+}
+
+// #260. Paw centres and feather radii in a 300-unit square, before pose fitting.
+// Limit the existing sock alpha to visible feet so chest and neck stay untouched.
+type Paw = readonly [number, number, number, number];
+const POSE_PAWS: Readonly<Record<string, readonly Paw[]>> = {
+  pose_belly_roll: [[114, 131, 23, 30], [186, 131, 23, 30], [96, 238, 35, 49], [204, 238, 35, 49]],
+  pose_jump_leap: [[32, 225, 26, 30], [78, 237, 24, 27], [231, 171, 31, 20], [266, 132, 28, 22]],
+  pose_sleep_curl: [[75, 209, 28, 21], [120, 213, 29, 19], [190, 215, 34, 19]],
+};
+
+function pawMask(plan: TintPlan, socks: Uint8Array, paws: readonly Paw[]): Uint8Array {
+  return socks.map((alpha, i) => {
+    if (!alpha) return 0;
+    const pixel = plan.offsets[i]! / 4;
+    const x = ((pixel % plan.width) + 0.5) * 300 / plan.width;
+    const y = (Math.floor(pixel / plan.width) + 0.5) * 300 / plan.height;
+    let weight = 0;
+    for (const [cx, cy, rx, ry] of paws) {
+      const dx = (x - cx) / rx;
+      const dy = (y - cy) / ry;
+      weight = Math.max(weight, 1 - dx * dx - dy * dy);
+    }
+    return Math.round(alpha * Math.min(1, weight * 1.5));
+  });
 }

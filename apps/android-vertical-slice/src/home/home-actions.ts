@@ -9,6 +9,7 @@
  * sleep 於 pet／eat 播放中觸發：取消該動作計時並直接進入睡眠。
  */
 
+import type { TouchRegion } from '../../../../packages/cat-rive-bridge/src/touch';
 export const PET_MS = 1500;
 export const EAT_MS = 2000;
 export const WATER_MS = 2000;
@@ -26,12 +27,13 @@ export interface HomeState {
   readonly coreAnimIndex: number;
   readonly isSleeping: boolean;
   readonly feedback: string | null;
+  readonly region?: TouchRegion | undefined;
 }
 
 export type HomeActionName = 'pet' | 'eat' | 'sleep' | 'wake' | 'water';
 
 export interface HomeControllerDeps {
-  apply: (index: number) => Promise<unknown>;
+  apply: (index: number, region?: TouchRegion) => Promise<unknown>;
   setSleeping: (value: boolean) => Promise<unknown>;
   setTimer: (fn: () => void, ms: number) => unknown;
   clearTimer: (handle: unknown) => void;
@@ -40,7 +42,7 @@ export interface HomeControllerDeps {
 
 export interface HomeController {
   getState(): HomeState;
-  pet(): Promise<void>;
+  pet(region?: TouchRegion): Promise<void>;
   eat(): Promise<void>;
   sleep(): Promise<void>;
   wake(): Promise<void>;
@@ -87,17 +89,17 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     }
   };
 
-  const playTimed = async (index: number, ms: number): Promise<void> => {
+  const playTimed = async (index: number, ms: number, region?: TouchRegion): Promise<void> => {
     if (state.coreAnimIndex !== ANIM_IDLE || actionTimer !== null) return; // 播放中：忽略
-    emit({ coreAnimIndex: index });
+    emit({ coreAnimIndex: index, region });
     const h = deps.setTimer(() => {
       if (actionTimer !== h) return;
       actionTimer = null;
-      emit({ coreAnimIndex: ANIM_IDLE });
+      emit({ coreAnimIndex: ANIM_IDLE, region: undefined });
       void safe(() => deps.apply(ANIM_IDLE));
     }, ms);
     actionTimer = h;
-    await safe(() => deps.apply(index));
+    await safe(() => region ? deps.apply(index, region) : deps.apply(index));
   };
 
   const blockedBySleep = (): boolean => {
@@ -108,9 +110,9 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
 
   return {
     getState: () => state,
-    async pet() {
+    async pet(region) {
       if (disposed || blockedBySleep()) return;
-      await playTimed(ANIM_PET, PET_MS);
+      await playTimed(ANIM_PET, PET_MS, region);
     },
     async eat() {
       if (disposed || blockedBySleep()) return;
@@ -119,7 +121,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     async sleep() {
       if (disposed || state.isSleeping) return;
       clearAction();
-      emit({ coreAnimIndex: ANIM_SLEEP, isSleeping: true });
+      emit({ coreAnimIndex: ANIM_SLEEP, isSleeping: true, region: undefined });
       await safe(async () => {
         await deps.apply(ANIM_SLEEP);
         await deps.setSleeping(true);
