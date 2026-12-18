@@ -1,0 +1,6 @@
+# DEV-3 S4（Q15 B）：登錄 JSON 與 legacy 清冊固定 LF；證據副本為原樣位元組，不做換行轉換。
+# 後面的規則優先：evidence/** 先宣告 -text，再讓 evidence/index.json 回到 text eol=lf。
+assets/registry/*.json text eol=lf
+assets/registry/evidence/** -text
+assets/registry/evidence/index.json text eol=lf
+docs/architecture/ART-LEGACY-INVENTORY.md text eol=lf

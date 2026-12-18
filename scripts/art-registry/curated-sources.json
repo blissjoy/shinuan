@@ -637,5 +637,699 @@
         { "task": "SHINUAN-ART-DEV1", "decision": "D3" }
       ]
     }
+  },
+  "s4": {
+    "provenance": "DEV-3 S4｜設計 DEV3-design.md §7（證據副本）、§9（legacy 清冊）、§15 Q13／Q14／Q15；PO 裁定 Q16 A（機密掃描有命中即整批停止）。來源檔路徑相對核准前綴；日期常數固定，不隨 --as-of 變動。",
+    "copiedAt": "2026-12-17",
+    "scanExceptions": [
+      {
+        "source": "tasks\\SHINUAN-ART-INTAKE-03\\review\\internal-review-report.md",
+        "patterns": ["data:image/ URI"],
+        "reason": "第 44 行為文字敘述「0 處 base64 圖片資料」，不含圖片資料，屬誤判；僅此檔此樣式例外，機密樣式不得例外",
+        "decision": "SHINUAN-ART-DEV3 D7"
+      }
+    ],
+    "files": [
+      {
+        "id": "po-decisions.shinuan-art-01.20261217",
+        "role": "po-decisions",
+        "task": "SHINUAN-ART-01",
+        "source": "tasks\\SHINUAN-ART-01\\po-decisions.md",
+        "dest": "tasks/SHINUAN-ART-01/po-decisions.20261217.md",
+        "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
+      },
+      {
+        "id": "po-decisions.shinuan-art-dev1.20261217",
+        "role": "po-decisions",
+        "task": "SHINUAN-ART-DEV1",
+        "source": "tasks\\SHINUAN-ART-DEV1\\po-decisions.md",
+        "dest": "tasks/SHINUAN-ART-DEV1/po-decisions.20261217.md",
+        "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
+      },
+      {
+        "id": "po-decisions.shinuan-art-dev3.20261217",
+        "role": "po-decisions",
+        "task": "SHINUAN-ART-DEV3",
+        "source": "tasks\\SHINUAN-ART-DEV3\\po-decisions.md",
+        "dest": "tasks/SHINUAN-ART-DEV3/po-decisions.20261217.md",
+        "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
+      },
+      {
+        "id": "po-decisions.shinuan-art-pose-01.20261217",
+        "role": "po-decisions",
+        "task": "SHINUAN-ART-POSE-01",
+        "source": "tasks\\SHINUAN-ART-POSE-01\\po-decisions.md",
+        "dest": "tasks/SHINUAN-ART-POSE-01/po-decisions.20261217.md",
+        "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
+      },
+      {
+        "id": "po-decisions.shinuan-c-pose-01.20261217",
+        "role": "po-decisions",
+        "task": "SHINUAN-C-POSE-01",
+        "source": "tasks\\SHINUAN-C-POSE-01\\po-decisions.md",
+        "dest": "tasks/SHINUAN-C-POSE-01/po-decisions.20261217.md",
+        "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
+      },
+      {
+        "id": "po-decisions.shinuan-art-intake-01.20261217",
+        "role": "po-decisions",
+        "task": "SHINUAN-ART-INTAKE-01",
+        "source": "tasks\\SHINUAN-ART-INTAKE-01\\po-decisions.md",
+        "dest": "tasks/SHINUAN-ART-INTAKE-01/po-decisions.20261217.md",
+        "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
+      },
+      {
+        "id": "po-decisions.shinuan-art-intake-02.20261217",
+        "role": "po-decisions",
+        "task": "SHINUAN-ART-INTAKE-02",
+        "source": "tasks\\SHINUAN-ART-INTAKE-02\\po-decisions.md",
+        "dest": "tasks/SHINUAN-ART-INTAKE-02/po-decisions.20261217.md",
+        "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
+      },
+      {
+        "id": "po-decisions.shinuan-art-intake-03.20261217",
+        "role": "po-decisions",
+        "task": "SHINUAN-ART-INTAKE-03",
+        "source": "tasks\\SHINUAN-ART-INTAKE-03\\po-decisions.md",
+        "dest": "tasks/SHINUAN-ART-INTAKE-03/po-decisions.20261217.md",
+        "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
+      },
+      {
+        "id": "prompts.batch-06",
+        "role": "prompt-record",
+        "source": "art-assets\\batches\\batch-06\\prompts-log.md",
+        "dest": "prompts/batch-06/prompts-log.md"
+      },
+      {
+        "id": "prompts.batch-08",
+        "role": "prompt-record",
+        "source": "art-assets\\batches\\batch-08\\PROMPTS-batch-08.md",
+        "dest": "prompts/batch-08/PROMPTS-batch-08.md"
+      },
+      {
+        "id": "prompts.batch-10",
+        "role": "prompt-record",
+        "source": "art-assets\\batches\\batch-10\\PROMPTS-batch-10.md",
+        "dest": "prompts/batch-10/PROMPTS-batch-10.md"
+      },
+      {
+        "id": "verification.wp-a-report",
+        "role": "verification-report",
+        "task": "SHINUAN-ART-01",
+        "source": "tasks\\SHINUAN-ART-01\\inventory\\WP-A-report.md",
+        "dest": "tasks/SHINUAN-ART-01/WP-A-report.md"
+      },
+      {
+        "id": "verification.wp-d-report",
+        "role": "verification-report",
+        "task": "SHINUAN-ART-01",
+        "source": "tasks\\SHINUAN-ART-01\\inventory\\WP-D-report.md",
+        "dest": "tasks/SHINUAN-ART-01/WP-D-report.md"
+      },
+      {
+        "id": "art-dev1.gemini-antigravity-probe",
+        "role": "verification-report",
+        "task": "SHINUAN-ART-DEV1",
+        "source": "tasks\\SHINUAN-ART-DEV1\\evidence\\gemini-antigravity-probe.md",
+        "dest": "tasks/SHINUAN-ART-DEV1/gemini-antigravity-probe.md"
+      },
+      {
+        "id": "art-dev1.gemini-genimg-script",
+        "role": "verification-script",
+        "task": "SHINUAN-ART-DEV1",
+        "source": "tasks\\SHINUAN-ART-DEV1\\evidence\\gemini-genimg.ps1",
+        "dest": "tasks/SHINUAN-ART-DEV1/gemini-genimg.ps1"
+      },
+      {
+        "id": "art-dev1.pixel-compare-script",
+        "role": "verification-script",
+        "task": "SHINUAN-ART-DEV1",
+        "source": "tasks\\SHINUAN-ART-DEV1\\evidence\\pixel-compare.ps1",
+        "dest": "tasks/SHINUAN-ART-DEV1/pixel-compare.ps1"
+      },
+      {
+        "id": "qa-report.shinuan-b1-01",
+        "role": "qa-report",
+        "task": "SHINUAN-B1-01",
+        "source": "tasks\\SHINUAN-B1-01\\qa\\qa-report.md",
+        "dest": "tasks/SHINUAN-B1-01/qa-report.md"
+      },
+      {
+        "id": "qa-report.shinuan-b1-01c",
+        "role": "qa-report",
+        "source": "tasks\\SHINUAN-B1-01c\\qa\\qa-report.md",
+        "dest": "tasks/SHINUAN-B1-01c/qa-report.md"
+      },
+      {
+        "id": "review-report.intake-01.codex-r1",
+        "role": "review-report",
+        "task": "SHINUAN-ART-INTAKE-01",
+        "source": "tasks\\SHINUAN-ART-INTAKE-01\\review\\codex-review-r1.md",
+        "dest": "tasks/SHINUAN-ART-INTAKE-01/codex-review-r1.md"
+      },
+      {
+        "id": "qa-report.intake-01.r1",
+        "role": "qa-report",
+        "task": "SHINUAN-ART-INTAKE-01",
+        "source": "tasks\\SHINUAN-ART-INTAKE-01\\qa\\qa-report-r1.md",
+        "dest": "tasks/SHINUAN-ART-INTAKE-01/qa-report-r1.md"
+      },
+      {
+        "id": "review-report.intake-01.codex-pr2-r1",
+        "role": "review-report",
+        "task": "SHINUAN-ART-INTAKE-01",
+        "source": "tasks\\SHINUAN-ART-INTAKE-01\\review\\codex-review-pr2-r1.md",
+        "dest": "tasks/SHINUAN-ART-INTAKE-01/codex-review-pr2-r1.md"
+      },
+      {
+        "id": "review-report.intake-01.codex-pr2-r2",
+        "role": "review-report",
+        "task": "SHINUAN-ART-INTAKE-01",
+        "source": "tasks\\SHINUAN-ART-INTAKE-01\\review\\codex-review-pr2-r2.md",
+        "dest": "tasks/SHINUAN-ART-INTAKE-01/codex-review-pr2-r2.md"
+      },
+      {
+        "id": "qa-report.intake-01.pr2-r1",
+        "role": "qa-report",
+        "task": "SHINUAN-ART-INTAKE-01",
+        "source": "tasks\\SHINUAN-ART-INTAKE-01\\qa\\qa-report-pr2-r1.md",
+        "dest": "tasks/SHINUAN-ART-INTAKE-01/qa-report-pr2-r1.md"
+      },
+      {
+        "id": "review-report.intake-02.codex-r1",
+        "role": "review-report",
+        "task": "SHINUAN-ART-INTAKE-02",
+        "source": "tasks\\SHINUAN-ART-INTAKE-02\\review\\codex-review-r1.md",
+        "dest": "tasks/SHINUAN-ART-INTAKE-02/codex-review-r1.md"
+      },
+      {
+        "id": "review-report.intake-02.codex-r2",
+        "role": "review-report",
+        "task": "SHINUAN-ART-INTAKE-02",
+        "source": "tasks\\SHINUAN-ART-INTAKE-02\\review\\codex-review-r2.md",
+        "dest": "tasks/SHINUAN-ART-INTAKE-02/codex-review-r2.md"
+      },
+      {
+        "id": "qa-report.intake-02",
+        "role": "qa-report",
+        "task": "SHINUAN-ART-INTAKE-02",
+        "source": "tasks\\SHINUAN-ART-INTAKE-02\\qa\\qa-report.md",
+        "dest": "tasks/SHINUAN-ART-INTAKE-02/qa-report.md"
+      },
+      {
+        "id": "review-report.intake-03.internal",
+        "role": "review-report",
+        "task": "SHINUAN-ART-INTAKE-03",
+        "source": "tasks\\SHINUAN-ART-INTAKE-03\\review\\internal-review-report.md",
+        "dest": "tasks/SHINUAN-ART-INTAKE-03/internal-review-report.md"
+      },
+      {
+        "id": "review-report.intake-03.codex-r1",
+        "role": "review-report",
+        "task": "SHINUAN-ART-INTAKE-03",
+        "source": "tasks\\SHINUAN-ART-INTAKE-03\\review\\codex-review-r1.md",
+        "dest": "tasks/SHINUAN-ART-INTAKE-03/codex-review-r1.md"
+      },
+      {
+        "id": "review-report.art-pose-01.codex-pr266-r1",
+        "role": "review-report",
+        "task": "SHINUAN-ART-POSE-01",
+        "source": "tasks\\SHINUAN-ART-POSE-01\\review\\codex-review-pr266-r1.md",
+        "dest": "tasks/SHINUAN-ART-POSE-01/codex-review-pr266-r1.md"
+      },
+      {
+        "id": "review-report.catroom-bg.internal",
+        "role": "review-report",
+        "source": "tasks\\SHINUAN-ART-CATROOM-BG\\review-report-internal.md",
+        "dest": "tasks/SHINUAN-ART-CATROOM-BG/review-report-internal.md"
+      },
+      {
+        "id": "review-report.catroom-bg.codex-r1",
+        "role": "review-report",
+        "source": "tasks\\SHINUAN-ART-CATROOM-BG\\review\\codex-review-r1.md",
+        "dest": "tasks/SHINUAN-ART-CATROOM-BG/codex-review-r1.md"
+      }
+    ],
+    "qaNoHashReason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定",
+    "qaActorUnknownReason": "報告未署名執行者",
+    "qaDateUnknownReason": "報告未載明日期",
+    "qaNotFoundReason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）",
+    "qaApprovals": [
+      {
+        "id": "b1-01-exotic",
+        "poGroup": "b1-01-exotic",
+        "records": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": null,
+            "date": null,
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "evidenceIds": [
+              "qa-report.shinuan-b1-01"
+            ],
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）"
+          }
+        ]
+      },
+      {
+        "id": "b1-01c-rear-legs",
+        "append": true,
+        "files": [
+          "assets/cats/exotic_flat_face/leg_L__standard__fur_base.png",
+          "assets/cats/exotic_flat_face/leg_L__standard__linework.png",
+          "assets/cats/exotic_flat_face/leg_R__standard__fur_base.png",
+          "assets/cats/exotic_flat_face/leg_R__standard__linework.png"
+        ],
+        "records": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": "GitHub Copilot Free",
+            "date": null,
+            "basis": [
+              {
+                "type": "pr",
+                "number": 108
+              },
+              {
+                "type": "commit",
+                "sha": "28939a17da4c5c708cb60c30d113098b5c145a2c"
+              }
+            ],
+            "evidenceIds": [
+              "qa-report.shinuan-b1-01c"
+            ],
+            "note": "B1-01c 後腿補圖獨立 QA PASS（報告未載明日期）"
+          }
+        ]
+      },
+      {
+        "id": "intake-01-scene-a",
+        "poGroup": "intake-01-scene-a",
+        "records": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "evidenceIds": [
+              "review-report.intake-01.codex-r1"
+            ],
+            "note": "Codex Code Review APPROVED"
+          },
+          {
+            "result": "FAIL",
+            "method": "independent-qa",
+            "actor": "GitHub Copilot",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "evidenceIds": [
+              "qa-report.intake-01.r1"
+            ],
+            "note": "獨立 QA R1 FAIL"
+          },
+          {
+            "result": "EXCEPTION",
+            "method": "po-visual",
+            "actor": "PO",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-01",
+                "decision": "D8"
+              },
+              {
+                "type": "pr",
+                "number": 207
+              }
+            ],
+            "evidenceIds": [
+              "po-decisions.shinuan-art-intake-01.20261217"
+            ],
+            "note": "PO 書面例外裁定（INTAKE-01 D8）：獨立 QA FAIL 後仍准入庫"
+          }
+        ]
+      },
+      {
+        "id": "intake-01-shared-b",
+        "poGroup": "intake-01-shared-b",
+        "records": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 208
+              },
+              {
+                "type": "commit",
+                "sha": "af3d0bd8bdd22ee6b28df841fce7663d63bf8695"
+              }
+            ],
+            "evidenceIds": [
+              "review-report.intake-01.codex-pr2-r1"
+            ],
+            "note": "Codex Code Review R1 APPROVED"
+          },
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 208
+              },
+              {
+                "type": "commit",
+                "sha": "1f9fc5c3f3071b5d5d7a86627d60cdc5906b435b"
+              }
+            ],
+            "evidenceIds": [
+              "review-report.intake-01.codex-pr2-r2"
+            ],
+            "note": "Codex Code Review R2 APPROVED"
+          },
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": "GitHub Copilot",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 208
+              },
+              {
+                "type": "commit",
+                "sha": "1f9fc5c3f3071b5d5d7a86627d60cdc5906b435b"
+              }
+            ],
+            "evidenceIds": [
+              "qa-report.intake-01.pr2-r1"
+            ],
+            "note": "獨立 QA PASS"
+          },
+          {
+            "result": "EXCEPTION",
+            "method": "po-visual",
+            "actor": "PO",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-01",
+                "decision": "D15"
+              },
+              {
+                "type": "pr",
+                "number": 208
+              }
+            ],
+            "evidenceIds": [
+              "po-decisions.shinuan-art-intake-01.20261217"
+            ],
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收"
+          }
+        ]
+      },
+      {
+        "id": "intake-02-shared-batch06",
+        "poGroup": "intake-02-shared-batch06",
+        "records": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": null,
+            "basis": [
+              {
+                "type": "pr",
+                "number": 214
+              },
+              {
+                "type": "commit",
+                "sha": "4317b3eb8711d9908680c11bb4066d54c8583a66"
+              }
+            ],
+            "evidenceIds": [
+              "review-report.intake-02.codex-r1"
+            ],
+            "note": "Codex Code Review R1 APPROVED（報告未載明日期）"
+          },
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-12",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 214
+              },
+              {
+                "type": "commit",
+                "sha": "e659c69dfe39279ce60b929571efff90ce116a00"
+              }
+            ],
+            "evidenceIds": [
+              "review-report.intake-02.codex-r2"
+            ],
+            "note": "Codex Code Review R2 APPROVED"
+          },
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": "GitHub Copilot",
+            "date": "2026-12-12",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 214
+              },
+              {
+                "type": "commit",
+                "sha": "e659c69dfe39279ce60b929571efff90ce116a00"
+              }
+            ],
+            "evidenceIds": [
+              "qa-report.intake-02"
+            ],
+            "note": "獨立 QA PASS"
+          }
+        ]
+      },
+      {
+        "id": "intake-03-scene",
+        "poGroup": "intake-03-scene",
+        "records": [
+          {
+            "result": "PASS",
+            "method": "internal-review",
+            "actor": "Gemini",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "evidenceIds": [
+              "review-report.intake-03.internal"
+            ],
+            "note": "Gemini 內部審查 APPROVED；無獨立 QA 報告"
+          },
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "evidenceIds": [
+              "review-report.intake-03.codex-r1"
+            ],
+            "note": "Codex Code Review APPROVED"
+          }
+        ]
+      },
+      {
+        "id": "art-pose-01-limb",
+        "poGroup": "art-pose-01-limb",
+        "records": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 266
+              },
+              {
+                "type": "commit",
+                "sha": "8ee974f2a7fa4a01c277e6acb17e823aa648d4a4"
+              }
+            ],
+            "evidenceIds": [
+              "review-report.art-pose-01.codex-pr266-r1"
+            ],
+            "note": "Codex Code Review APPROVED；無獨立 QA 報告"
+          }
+        ]
+      },
+      {
+        "id": "catroom-bg-scene",
+        "poGroup": "catroom-bg-scene",
+        "records": [
+          {
+            "result": "PASS",
+            "method": "internal-review",
+            "actor": "Gemini",
+            "date": "2026-12-12",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 217
+              },
+              {
+                "type": "commit",
+                "sha": "fee26cc49e60fe0c59895272fff952af7b0b159c"
+              }
+            ],
+            "evidenceIds": [
+              "review-report.catroom-bg.internal"
+            ],
+            "note": "Gemini 內部審查 APPROVED"
+          },
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-12",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 217
+              },
+              {
+                "type": "commit",
+                "sha": "fee26cc49e60fe0c59895272fff952af7b0b159c"
+              }
+            ],
+            "evidenceIds": [
+              "review-report.catroom-bg.codex-r1"
+            ],
+            "note": "Codex Code Review APPROVED"
+          }
+        ]
+      }
+    ],
+    "legacy": {
+      "csvPath": "tasks\\SHINUAN-ART-01\\inventory\\asset-inventory.csv",
+      "output": "docs/architecture/ART-LEGACY-INVENTORY.md",
+      "csvClass": "歷史",
+      "pilotPrefix": "tasks/SHINUAN-ART-PILOT/",
+      "excludePathContains": [
+        "3d-poc"
+      ],
+      "explicit": [
+        {
+          "inventoryId": "D0595",
+          "kind": "superseded-raw",
+          "replacedBy": [
+            "exotic_flat_face:leg_L__standard__fur_base",
+            "exotic_flat_face:leg_R__standard__fur_base"
+          ],
+          "basis": "manager-note-leg-raw.md；被 B1-01c raw/leg_pair__standard__fur_base.jpg（T0762）取代",
+          "note": "Phase B 舊後腿 raw"
+        },
+        {
+          "inventoryId": "D0596",
+          "kind": "superseded-raw",
+          "replacedBy": [
+            "exotic_flat_face:leg_L__standard__linework",
+            "exotic_flat_face:leg_R__standard__linework"
+          ],
+          "basis": "manager-note-leg-raw.md；被 B1-01c raw/leg_pair__standard__linework.jpg（T0763）取代",
+          "note": "Phase B 舊後腿 raw"
+        },
+        {
+          "inventoryId": "D0578",
+          "kind": "abandoned",
+          "replacedBy": [],
+          "basis": "WP-B 第 118 行；#86 放棄",
+          "note": "eyelid_expr 4 合 1 原圖，已放棄"
+        },
+        {
+          "inventoryId": "D0272",
+          "kind": "superseded-raw",
+          "replacedBy": [],
+          "basis": "WP-B 第 144 行（__v1_* 備份）",
+          "note": "v1 備份，被後續版本取代"
+        },
+        {
+          "inventoryId": "D0285",
+          "kind": "superseded-raw",
+          "replacedBy": [],
+          "basis": "WP-B 第 144 行（__v1_* 備份）",
+          "note": "v1 備份，被後續版本取代"
+        },
+        {
+          "inventoryId": "D0330",
+          "kind": "abandoned",
+          "replacedBy": [],
+          "basis": "WP-B 第 144 行；#165",
+          "note": "v1_with_ears 備份，已放棄"
+        }
+      ]
+    }
   }
 }

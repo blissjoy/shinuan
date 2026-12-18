@@ -88,10 +88,30 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 266
+              },
+              {
+                "type": "commit",
+                "sha": "8ee974f2a7fa4a01c277e6acb17e823aa648d4a4"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；無獨立 QA 報告；證據副本：review-report.art-pose-01.codex-pr266-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -225,10 +245,30 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 266
+              },
+              {
+                "type": "commit",
+                "sha": "8ee974f2a7fa4a01c277e6acb17e823aa648d4a4"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；無獨立 QA 報告；證據副本：review-report.art-pose-01.codex-pr266-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -362,10 +402,30 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 266
+              },
+              {
+                "type": "commit",
+                "sha": "8ee974f2a7fa4a01c277e6acb17e823aa648d4a4"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；無獨立 QA 報告；證據副本：review-report.art-pose-01.codex-pr266-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -499,10 +559,30 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 266
+              },
+              {
+                "type": "commit",
+                "sha": "8ee974f2a7fa4a01c277e6acb17e823aa648d4a4"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；無獨立 QA 報告；證據副本：review-report.art-pose-01.codex-pr266-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -636,10 +716,30 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 266
+              },
+              {
+                "type": "commit",
+                "sha": "8ee974f2a7fa4a01c277e6acb17e823aa648d4a4"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；無獨立 QA 報告；證據副本：review-report.art-pose-01.codex-pr266-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -773,10 +873,30 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 266
+              },
+              {
+                "type": "commit",
+                "sha": "8ee974f2a7fa4a01c277e6acb17e823aa648d4a4"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；無獨立 QA 報告；證據副本：review-report.art-pose-01.codex-pr266-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -910,10 +1030,30 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 266
+              },
+              {
+                "type": "commit",
+                "sha": "8ee974f2a7fa4a01c277e6acb17e823aa648d4a4"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；無獨立 QA 報告；證據副本：review-report.art-pose-01.codex-pr266-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -1047,10 +1187,30 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 266
+              },
+              {
+                "type": "commit",
+                "sha": "8ee974f2a7fa4a01c277e6acb17e823aa648d4a4"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；無獨立 QA 報告；證據副本：review-report.art-pose-01.codex-pr266-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -1184,10 +1344,30 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 266
+              },
+              {
+                "type": "commit",
+                "sha": "8ee974f2a7fa4a01c277e6acb17e823aa648d4a4"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；無獨立 QA 報告；證據副本：review-report.art-pose-01.codex-pr266-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -1321,10 +1501,30 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 266
+              },
+              {
+                "type": "commit",
+                "sha": "8ee974f2a7fa4a01c277e6acb17e823aa648d4a4"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；無獨立 QA 報告；證據副本：review-report.art-pose-01.codex-pr266-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -1458,10 +1658,30 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 266
+              },
+              {
+                "type": "commit",
+                "sha": "8ee974f2a7fa4a01c277e6acb17e823aa648d4a4"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；無獨立 QA 報告；證據副本：review-report.art-pose-01.codex-pr266-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -1595,10 +1815,30 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 266
+              },
+              {
+                "type": "commit",
+                "sha": "8ee974f2a7fa4a01c277e6acb17e823aa648d4a4"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；無獨立 QA 報告；證據副本：review-report.art-pose-01.codex-pr266-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -1732,10 +1972,30 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 266
+              },
+              {
+                "type": "commit",
+                "sha": "8ee974f2a7fa4a01c277e6acb17e823aa648d4a4"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；無獨立 QA 報告；證據副本：review-report.art-pose-01.codex-pr266-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -1869,10 +2129,30 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 266
+              },
+              {
+                "type": "commit",
+                "sha": "8ee974f2a7fa4a01c277e6acb17e823aa648d4a4"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；無獨立 QA 報告；證據副本：review-report.art-pose-01.codex-pr266-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -2006,10 +2286,30 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 266
+              },
+              {
+                "type": "commit",
+                "sha": "8ee974f2a7fa4a01c277e6acb17e823aa648d4a4"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；無獨立 QA 報告；證據副本：review-report.art-pose-01.codex-pr266-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -2143,10 +2443,30 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 266
+              },
+              {
+                "type": "commit",
+                "sha": "8ee974f2a7fa4a01c277e6acb17e823aa648d4a4"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；無獨立 QA 報告；證據副本：review-report.art-pose-01.codex-pr266-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",

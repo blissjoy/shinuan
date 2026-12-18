@@ -1,0 +1,1691 @@
+{
+  "kind": "evidence-index",
+  "registrySchemaVersion": 1,
+  "sourceRoot": "rawPathPolicy.approvedPrefix",
+  "files": [
+    {
+      "id": "antigravity.006958ec-046a-45e3-88af-96ad2f314c20.transcript",
+      "file": "assets/registry/evidence/antigravity/006958ec-046a-45e3-88af-96ad2f314c20/transcript_full.jsonl",
+      "sha256": "506c4186df9a0865d35d69d3445004b0b08fc3d6096ec5ae455b04be2dc3d001",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "006958ec-046a-45e3-88af-96ad2f314c20\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.06848bdd-aae8-47e8-8f3d-b5054d789bef.transcript",
+      "file": "assets/registry/evidence/antigravity/06848bdd-aae8-47e8-8f3d-b5054d789bef/transcript_full.jsonl",
+      "sha256": "5e7a1a1498c8c398ba5fc61677ea2fbbcf76a184db3488a2c2cf7712f0066544",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "06848bdd-aae8-47e8-8f3d-b5054d789bef\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.0c8437b9-d066-4764-91d3-3153810d73ac.transcript",
+      "file": "assets/registry/evidence/antigravity/0c8437b9-d066-4764-91d3-3153810d73ac/transcript_full.jsonl",
+      "sha256": "f5cd67dc2a3467e9abfc9d7dddcb79c61ed0a7cce359ecf3dd96865a70dd65b5",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "0c8437b9-d066-4764-91d3-3153810d73ac\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.0cb0f30b-6d19-4269-a2cc-22cff0a13c9f.transcript",
+      "file": "assets/registry/evidence/antigravity/0cb0f30b-6d19-4269-a2cc-22cff0a13c9f/transcript_full.jsonl",
+      "sha256": "afadec47c171dda6d85c9cfb455c0ba6abbdd34f8d9d3573786e20e3f6841139",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "0cb0f30b-6d19-4269-a2cc-22cff0a13c9f\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.0d75ad67-46a4-4ebc-8883-1c497ba5947a.transcript",
+      "file": "assets/registry/evidence/antigravity/0d75ad67-46a4-4ebc-8883-1c497ba5947a/transcript_full.jsonl",
+      "sha256": "8f567ceeb4aa447b8b24ea448e9ba50f7a93882257f4852e5f1ca0ea513b9f5c",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "0d75ad67-46a4-4ebc-8883-1c497ba5947a\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.0e28a649-8b0d-41e1-9f08-9ed4a83e0056.transcript",
+      "file": "assets/registry/evidence/antigravity/0e28a649-8b0d-41e1-9f08-9ed4a83e0056/transcript_full.jsonl",
+      "sha256": "36a7015e7c04154da248a63da10adbe01afa505aeebf7e0a3010ca3a5a554b1c",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "0e28a649-8b0d-41e1-9f08-9ed4a83e0056\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.0f1fb9b7-37e8-4d0f-aeb6-cc17287888b9.transcript",
+      "file": "assets/registry/evidence/antigravity/0f1fb9b7-37e8-4d0f-aeb6-cc17287888b9/transcript_full.jsonl",
+      "sha256": "e5c706e5df7bd317e6517efd27890d53954655e736a4e385ed3c55c8854d95c6",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "0f1fb9b7-37e8-4d0f-aeb6-cc17287888b9\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.12d9b562-0d93-4ecd-a71b-9e66321a368e.transcript",
+      "file": "assets/registry/evidence/antigravity/12d9b562-0d93-4ecd-a71b-9e66321a368e/transcript_full.jsonl",
+      "sha256": "6604a9dd8c600724baba93c3bb99b5a221f91f238d1e67fe6b64697be04eaad0",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "12d9b562-0d93-4ecd-a71b-9e66321a368e\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.19188906-e0d3-430a-b3ee-1786c8f4dfa5.transcript",
+      "file": "assets/registry/evidence/antigravity/19188906-e0d3-430a-b3ee-1786c8f4dfa5/transcript_full.jsonl",
+      "sha256": "372f1d060e61c07e01fe0d0ff0be5cb7a55179697bf46f1a7e1208c4bd989713",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "19188906-e0d3-430a-b3ee-1786c8f4dfa5\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.29d20737-34fd-4603-98dc-2d80d568cb0f.transcript",
+      "file": "assets/registry/evidence/antigravity/29d20737-34fd-4603-98dc-2d80d568cb0f/transcript_full.jsonl",
+      "sha256": "b0ef3e0d098a8559bd52313aba0a13ed194c301e53a479f4f61f0b0ff46b1e1a",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "29d20737-34fd-4603-98dc-2d80d568cb0f\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.2b139b98-bd9f-4681-9f31-f1c08b071110.transcript",
+      "file": "assets/registry/evidence/antigravity/2b139b98-bd9f-4681-9f31-f1c08b071110/transcript_full.jsonl",
+      "sha256": "9bbdacf034169c6e25e16c43f6280baad2ed8f3a37c2e7f5edcc905eb5fa7998",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "2b139b98-bd9f-4681-9f31-f1c08b071110\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.2b5be9ad-925c-4f5e-91a9-9d6129c3d0ba.transcript",
+      "file": "assets/registry/evidence/antigravity/2b5be9ad-925c-4f5e-91a9-9d6129c3d0ba/transcript_full.jsonl",
+      "sha256": "edeef2b21e52ac44b5f73010c829bc6e09588dc8d3d95f2930ea806d91190139",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "2b5be9ad-925c-4f5e-91a9-9d6129c3d0ba\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.2d11d57d-432f-45b2-83c9-d30894a08a2b.transcript",
+      "file": "assets/registry/evidence/antigravity/2d11d57d-432f-45b2-83c9-d30894a08a2b/transcript_full.jsonl",
+      "sha256": "1205f44723724a631f8f48eacedbb1491a948395b5e1b32544933cde53d329be",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "2d11d57d-432f-45b2-83c9-d30894a08a2b\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.312fc840-5089-4bb2-97f7-c1f03596333c.transcript",
+      "file": "assets/registry/evidence/antigravity/312fc840-5089-4bb2-97f7-c1f03596333c/transcript_full.jsonl",
+      "sha256": "0f5feb055d3773fa09d70442464a64cafe030bef9751df5aada4487ad6f4b27f",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "312fc840-5089-4bb2-97f7-c1f03596333c\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.34294a71-ee61-4aea-92a7-aad482dcab9f.transcript",
+      "file": "assets/registry/evidence/antigravity/34294a71-ee61-4aea-92a7-aad482dcab9f/transcript_full.jsonl",
+      "sha256": "4f596785e3ddc1ca1d08c3739de0352ed0467cd7774c4bcf5304f389a83df263",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "34294a71-ee61-4aea-92a7-aad482dcab9f\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.357abe8b-cf89-4383-8c66-584777a2c4ca.transcript",
+      "file": "assets/registry/evidence/antigravity/357abe8b-cf89-4383-8c66-584777a2c4ca/transcript_full.jsonl",
+      "sha256": "37ee118ca1993407e5e724cd890ba8f4945a1a30aa0dbc209a844ab42d6d851e",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "357abe8b-cf89-4383-8c66-584777a2c4ca\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.35d0cb8e-7217-4259-a98e-098007abeff8.transcript",
+      "file": "assets/registry/evidence/antigravity/35d0cb8e-7217-4259-a98e-098007abeff8/transcript_full.jsonl",
+      "sha256": "b3da79d4d3b22acf3044771db45b4cb3c64bd50e49e77983ede9a50f65d4ca10",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "35d0cb8e-7217-4259-a98e-098007abeff8\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.35d690eb-d06e-455c-8f98-588895ab6375.transcript",
+      "file": "assets/registry/evidence/antigravity/35d690eb-d06e-455c-8f98-588895ab6375/transcript_full.jsonl",
+      "sha256": "a9aa85067b60a318e9811e30e10840d7d8df5876d2f17f8a850537c2980d8c38",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "35d690eb-d06e-455c-8f98-588895ab6375\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.36005e92-22eb-4389-87e5-ab890a6c8b15.transcript",
+      "file": "assets/registry/evidence/antigravity/36005e92-22eb-4389-87e5-ab890a6c8b15/transcript_full.jsonl",
+      "sha256": "a180078ea666b7af5a994c7a6ba7db8f68878b5d16f5c2e30d05237c647fa491",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "36005e92-22eb-4389-87e5-ab890a6c8b15\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.372dae95-8953-4274-8bfa-65d35813b5bb.transcript",
+      "file": "assets/registry/evidence/antigravity/372dae95-8953-4274-8bfa-65d35813b5bb/transcript_full.jsonl",
+      "sha256": "2a33db34713cf36a0e040b0f0223f265299031d3943995d8d0a9dddb4a6786c7",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "372dae95-8953-4274-8bfa-65d35813b5bb\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.37f337b7-7f50-44ad-be24-06a11dbe094d.transcript",
+      "file": "assets/registry/evidence/antigravity/37f337b7-7f50-44ad-be24-06a11dbe094d/transcript_full.jsonl",
+      "sha256": "c0b5266e7b91d4442c4ad112a06cd41503c04c923469c8f559c5188fc1232b1d",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "37f337b7-7f50-44ad-be24-06a11dbe094d\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.43991e98-ddb9-44f4-8fa0-f46aa942601b.transcript",
+      "file": "assets/registry/evidence/antigravity/43991e98-ddb9-44f4-8fa0-f46aa942601b/transcript_full.jsonl",
+      "sha256": "1fc2ca2c7e178618338b06e839b7658add3c05857aae0ffccd482deea2420dbd",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "43991e98-ddb9-44f4-8fa0-f46aa942601b\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.484b0b97-a9aa-4954-9549-84455070109a.transcript",
+      "file": "assets/registry/evidence/antigravity/484b0b97-a9aa-4954-9549-84455070109a/transcript_full.jsonl",
+      "sha256": "6a986b27b237324f6d9222f37c5cee47733fe20296c351647a00af00a00b4f27",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "484b0b97-a9aa-4954-9549-84455070109a\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.493eb44f-cd02-4526-9b92-5079f944ae70.transcript",
+      "file": "assets/registry/evidence/antigravity/493eb44f-cd02-4526-9b92-5079f944ae70/transcript_full.jsonl",
+      "sha256": "cf1fc19ad66c01a9b54f1936a2d4eee484130ad1f2e453389692c6f133f63a36",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "493eb44f-cd02-4526-9b92-5079f944ae70\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.4d3a44f0-5ade-4cef-8788-bd74dc37984c.transcript",
+      "file": "assets/registry/evidence/antigravity/4d3a44f0-5ade-4cef-8788-bd74dc37984c/transcript_full.jsonl",
+      "sha256": "dc78aca4c7d7518dc788f04e0028853afc7b3c4746bce2c91ab41ad969d20627",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "4d3a44f0-5ade-4cef-8788-bd74dc37984c\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.4e757328-401e-4dbe-a96a-274019b9eb63.transcript",
+      "file": "assets/registry/evidence/antigravity/4e757328-401e-4dbe-a96a-274019b9eb63/transcript_full.jsonl",
+      "sha256": "ccc87c499296d78c7ad9d80924b3adc3d6953c05f36790bcd3e1439e775fed73",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "4e757328-401e-4dbe-a96a-274019b9eb63\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.51cfb6fe-b7bc-42a1-83d4-101886b79901.transcript",
+      "file": "assets/registry/evidence/antigravity/51cfb6fe-b7bc-42a1-83d4-101886b79901/transcript_full.jsonl",
+      "sha256": "3963048153365d6f67b91aedf759249fd596a1e03d942f884b8a51511964a1be",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "51cfb6fe-b7bc-42a1-83d4-101886b79901\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.53e26d36-cca1-40e3-befa-3e712abbcb9b.transcript",
+      "file": "assets/registry/evidence/antigravity/53e26d36-cca1-40e3-befa-3e712abbcb9b/transcript_full.jsonl",
+      "sha256": "50ba3c28372a69595888105291f00bab1b010cb5b88486cb031485ddbe14217b",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "53e26d36-cca1-40e3-befa-3e712abbcb9b\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.54130e07-2f47-45f7-9b4c-5c3056f0506c.transcript",
+      "file": "assets/registry/evidence/antigravity/54130e07-2f47-45f7-9b4c-5c3056f0506c/transcript_full.jsonl",
+      "sha256": "29ef7f57fb4a14b524a320257c51a3c9306a4853ba30bd8e64e7b33c6c78228b",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "54130e07-2f47-45f7-9b4c-5c3056f0506c\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.554dde29-66c0-4b6b-acd8-0177e59e3a51.transcript",
+      "file": "assets/registry/evidence/antigravity/554dde29-66c0-4b6b-acd8-0177e59e3a51/transcript_full.jsonl",
+      "sha256": "fc6e5da6b6ff5f46f6da807a76f6e7d0a9109b38e1a12b1c361027259a52efdd",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "554dde29-66c0-4b6b-acd8-0177e59e3a51\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.5636bc35-7ae0-4d3e-ac9d-d725df6ea4c5.transcript",
+      "file": "assets/registry/evidence/antigravity/5636bc35-7ae0-4d3e-ac9d-d725df6ea4c5/transcript_full.jsonl",
+      "sha256": "68002f1f890e9093376300ac2f05adec4d790438a60a4ccf27487ebc2ec46e4f",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "5636bc35-7ae0-4d3e-ac9d-d725df6ea4c5\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.57a1581c-28a1-44f0-a5bb-ba6d77a86db6.transcript",
+      "file": "assets/registry/evidence/antigravity/57a1581c-28a1-44f0-a5bb-ba6d77a86db6/transcript_full.jsonl",
+      "sha256": "5a022f7be75f4aab4effda363a0c0be3431e062e2d2125d2bc579699b26593ac",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "57a1581c-28a1-44f0-a5bb-ba6d77a86db6\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.57bd312d-0d9a-4f44-af99-2d9bf3f6a627.transcript",
+      "file": "assets/registry/evidence/antigravity/57bd312d-0d9a-4f44-af99-2d9bf3f6a627/transcript_full.jsonl",
+      "sha256": "d40b01e37fdf1b903f63f24bf2db5c1dfc2c70eb92b80af1f328d1a1c7ce4561",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "57bd312d-0d9a-4f44-af99-2d9bf3f6a627\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.5be133f6-72f4-4e1d-b451-47e0c38375f3.transcript",
+      "file": "assets/registry/evidence/antigravity/5be133f6-72f4-4e1d-b451-47e0c38375f3/transcript_full.jsonl",
+      "sha256": "f5d6c75affe4f1d9923f65002bc59cdf4a1c733e63dcd31d05a2fbb1391daf99",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "5be133f6-72f4-4e1d-b451-47e0c38375f3\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.5d8f0b0a-b208-41e1-b168-3a5ddfa7f4e7.transcript",
+      "file": "assets/registry/evidence/antigravity/5d8f0b0a-b208-41e1-b168-3a5ddfa7f4e7/transcript_full.jsonl",
+      "sha256": "3760063d68d80cb988359ce1e6b55f70254cda6276ddd6aeae67f6ae464245ed",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "5d8f0b0a-b208-41e1-b168-3a5ddfa7f4e7\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.61d6f6a9-78b3-42bf-8f12-b936ea3529d1.transcript",
+      "file": "assets/registry/evidence/antigravity/61d6f6a9-78b3-42bf-8f12-b936ea3529d1/transcript_full.jsonl",
+      "sha256": "1f872953ba4e866445aab8bb7f23cd8dc20272359f0e7325bbf371540b2b00dc",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "61d6f6a9-78b3-42bf-8f12-b936ea3529d1\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.64fcc483-ecb2-4f7a-ac3c-e449819a4300.transcript",
+      "file": "assets/registry/evidence/antigravity/64fcc483-ecb2-4f7a-ac3c-e449819a4300/transcript_full.jsonl",
+      "sha256": "c7d81bf0d46a5c8cf5937c037dc13321aeaca3a9407f76d5e39a9b550c656f4f",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "64fcc483-ecb2-4f7a-ac3c-e449819a4300\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.728fb382-8026-4cb4-9816-38d1823eaefe.transcript",
+      "file": "assets/registry/evidence/antigravity/728fb382-8026-4cb4-9816-38d1823eaefe/transcript_full.jsonl",
+      "sha256": "15c1065eb171523c0c8086d5d13df9f1707a0178de64df083f47667509590a4a",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "728fb382-8026-4cb4-9816-38d1823eaefe\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.7a5848ef-7e0f-498f-87f2-8457c0112598.transcript",
+      "file": "assets/registry/evidence/antigravity/7a5848ef-7e0f-498f-87f2-8457c0112598/transcript_full.jsonl",
+      "sha256": "1017cf3c474cd2a7c21755ea466712f7380df970715f907226ea216ab2e06dac",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "7a5848ef-7e0f-498f-87f2-8457c0112598\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.7bd6a240-b509-44b1-8b65-71da1848cbfc.transcript",
+      "file": "assets/registry/evidence/antigravity/7bd6a240-b509-44b1-8b65-71da1848cbfc/transcript_full.jsonl",
+      "sha256": "fbf1260b823555099310c4030da83345c2fd6e35f9e0132ac42caf6e0e4ebfdc",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "7bd6a240-b509-44b1-8b65-71da1848cbfc\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.7c536cb0-bb9d-40d4-a120-2abf76020327.transcript",
+      "file": "assets/registry/evidence/antigravity/7c536cb0-bb9d-40d4-a120-2abf76020327/transcript_full.jsonl",
+      "sha256": "772dbf6104b10c9b32844c5c9de410471e6eb3258a60d3913ec4fda894d16750",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "7c536cb0-bb9d-40d4-a120-2abf76020327\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.8113c78f-3304-4b53-8de4-6ca508796cae.transcript",
+      "file": "assets/registry/evidence/antigravity/8113c78f-3304-4b53-8de4-6ca508796cae/transcript_full.jsonl",
+      "sha256": "7bfd3e73c4ac4818c2037a13beea18925085851a2fa31a24ef43e5dad8dfcd10",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "8113c78f-3304-4b53-8de4-6ca508796cae\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.85e6bf29-1a69-4ab9-b138-0ab11a0640ef.transcript",
+      "file": "assets/registry/evidence/antigravity/85e6bf29-1a69-4ab9-b138-0ab11a0640ef/transcript_full.jsonl",
+      "sha256": "e1a77056c820b6c464afb9d3b4213b91e14a296dd152d1496d10591a9ea9c1f9",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "85e6bf29-1a69-4ab9-b138-0ab11a0640ef\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.8be83bdf-9999-46aa-8040-3dcf835a228e.transcript",
+      "file": "assets/registry/evidence/antigravity/8be83bdf-9999-46aa-8040-3dcf835a228e/transcript_full.jsonl",
+      "sha256": "b0ecb3071852647a641b43a37c37fa17079ce1f52645e13c42030721e5443c2b",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "8be83bdf-9999-46aa-8040-3dcf835a228e\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.8d0073c4-5ad3-4a66-8d0a-543fcd8be25d.transcript",
+      "file": "assets/registry/evidence/antigravity/8d0073c4-5ad3-4a66-8d0a-543fcd8be25d/transcript_full.jsonl",
+      "sha256": "391bee2850e4ed7d0270e9249deca29ce5cff20f37851e93228ccfcfb8fd8784",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "8d0073c4-5ad3-4a66-8d0a-543fcd8be25d\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.930bd81f-2aa0-483a-b623-756e5bb8af05.transcript",
+      "file": "assets/registry/evidence/antigravity/930bd81f-2aa0-483a-b623-756e5bb8af05/transcript_full.jsonl",
+      "sha256": "fb0c8eae97fbbafd26b0d891f4d6fae5b0dd1fb33d5df484a98f763a163d98b8",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "930bd81f-2aa0-483a-b623-756e5bb8af05\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.9780ef1b-c709-46a4-82c6-37efb7aece3f.transcript",
+      "file": "assets/registry/evidence/antigravity/9780ef1b-c709-46a4-82c6-37efb7aece3f/transcript_full.jsonl",
+      "sha256": "e8a5ce557f85dfbae774d4248280f7a5f151ee7a4c0b62a2211ac976c6e5e0bf",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "9780ef1b-c709-46a4-82c6-37efb7aece3f\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.9e6dde91-3907-4874-9b89-f3a835e67fb5.transcript",
+      "file": "assets/registry/evidence/antigravity/9e6dde91-3907-4874-9b89-f3a835e67fb5/transcript_full.jsonl",
+      "sha256": "47623ff86f57c4880b61e4fdfde287f51e4d6aa5fdef0652f4f37263c7041fa8",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "9e6dde91-3907-4874-9b89-f3a835e67fb5\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.a1058d7d-263b-4f59-ad26-a9ca162cc7e9.transcript",
+      "file": "assets/registry/evidence/antigravity/a1058d7d-263b-4f59-ad26-a9ca162cc7e9/transcript_full.jsonl",
+      "sha256": "6373009aeca5d2d917dc2551a62ae2b21130b482532dc1d19ee4d9b9246c90ef",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "a1058d7d-263b-4f59-ad26-a9ca162cc7e9\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.a805192e-1d0f-475a-89e0-c3de6aee6c88.transcript",
+      "file": "assets/registry/evidence/antigravity/a805192e-1d0f-475a-89e0-c3de6aee6c88/transcript_full.jsonl",
+      "sha256": "5e0a77c70be9408e56f4f310b02de990f1ac969c882ece94ff60661b85352076",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "a805192e-1d0f-475a-89e0-c3de6aee6c88\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.aacd30d4-0aaf-40aa-a9e5-ababc187c227.transcript",
+      "file": "assets/registry/evidence/antigravity/aacd30d4-0aaf-40aa-a9e5-ababc187c227/transcript_full.jsonl",
+      "sha256": "1631981cfe97463d93de49a2f657204b8c23cf13165d6ebb641cf7fc0630b411",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "aacd30d4-0aaf-40aa-a9e5-ababc187c227\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.aadc8731-161f-43ca-bb79-bd92fa001780.transcript",
+      "file": "assets/registry/evidence/antigravity/aadc8731-161f-43ca-bb79-bd92fa001780/transcript_full.jsonl",
+      "sha256": "d45e145ba9fbff1cf2b916123799e8fbbd8cdca4f086d0c9dceba3039007ea52",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "aadc8731-161f-43ca-bb79-bd92fa001780\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.acb08502-1de4-4802-81de-51c4dafad03d.transcript",
+      "file": "assets/registry/evidence/antigravity/acb08502-1de4-4802-81de-51c4dafad03d/transcript_full.jsonl",
+      "sha256": "51011982de90950162ecd7bfc523fbce8c959512ae01cba1e351722f0f0adf40",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "acb08502-1de4-4802-81de-51c4dafad03d\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.b05d3ef4-bcaa-4cae-9c5b-3cdaeade06e8.transcript",
+      "file": "assets/registry/evidence/antigravity/b05d3ef4-bcaa-4cae-9c5b-3cdaeade06e8/transcript_full.jsonl",
+      "sha256": "5ffb9c9eeaa538e7538b137b6c42226f3ae6d3dae952a22e8d134b5ff70c3ab4",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "b05d3ef4-bcaa-4cae-9c5b-3cdaeade06e8\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.b0bdc220-13b1-4a3f-a95f-7ea3b950cd81.transcript",
+      "file": "assets/registry/evidence/antigravity/b0bdc220-13b1-4a3f-a95f-7ea3b950cd81/transcript_full.jsonl",
+      "sha256": "a59f80c7d7f01d97c1888df979546632c7f9150d7d22f9ad26baf3dfffcb7a30",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "b0bdc220-13b1-4a3f-a95f-7ea3b950cd81\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.b24d1f3a-026e-47ac-8f91-b766b1809fdb.transcript",
+      "file": "assets/registry/evidence/antigravity/b24d1f3a-026e-47ac-8f91-b766b1809fdb/transcript_full.jsonl",
+      "sha256": "477a633528496c69adc6bc889b26e04c9db9a3ff046cf1f8c57627c169ff6a2d",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "b24d1f3a-026e-47ac-8f91-b766b1809fdb\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.b6c7d3c8-d701-4e1e-9f16-8101e797428d.transcript",
+      "file": "assets/registry/evidence/antigravity/b6c7d3c8-d701-4e1e-9f16-8101e797428d/transcript_full.jsonl",
+      "sha256": "be4f8f392d3cb133a3aba591ecf6c182095348535650fdadd88b5b7ef352ecb4",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "b6c7d3c8-d701-4e1e-9f16-8101e797428d\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.b9202b87-4698-4a06-a9fb-7e982c63db45.transcript",
+      "file": "assets/registry/evidence/antigravity/b9202b87-4698-4a06-a9fb-7e982c63db45/transcript_full.jsonl",
+      "sha256": "f4530fed0541e271487afc5655c96cc553e0989d4d7ebfc710d781ac9a1b3871",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "b9202b87-4698-4a06-a9fb-7e982c63db45\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.bcb1d5ed-ff09-4f74-bdb0-af16a233e5d1.transcript",
+      "file": "assets/registry/evidence/antigravity/bcb1d5ed-ff09-4f74-bdb0-af16a233e5d1/transcript_full.jsonl",
+      "sha256": "3dfc248baf876d94c7b591919718815790f5d03eb8016d4ca996418c2a758ffa",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "bcb1d5ed-ff09-4f74-bdb0-af16a233e5d1\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.bf3484df-1e2b-4cf8-92f4-145227425e3e.transcript",
+      "file": "assets/registry/evidence/antigravity/bf3484df-1e2b-4cf8-92f4-145227425e3e/transcript_full.jsonl",
+      "sha256": "5cd8e7215ac821c9c04e48012d6e35ab147a8f541e6ac11f6a3fd93e38f433a4",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "bf3484df-1e2b-4cf8-92f4-145227425e3e\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.c0a5dee7-e4a6-4eb5-a3b6-3fe6eb875284.transcript",
+      "file": "assets/registry/evidence/antigravity/c0a5dee7-e4a6-4eb5-a3b6-3fe6eb875284/transcript_full.jsonl",
+      "sha256": "5a0ac42f07c9304673252b423d7ee1e91b2e18c75fa096cb36d097f250a33a9b",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "c0a5dee7-e4a6-4eb5-a3b6-3fe6eb875284\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.d14d70ab-180d-4e64-a148-983c692032c7.transcript",
+      "file": "assets/registry/evidence/antigravity/d14d70ab-180d-4e64-a148-983c692032c7/transcript_full.jsonl",
+      "sha256": "99564b551f04b7ab497a6926f7b77ba94927b092c4b4e91b4db5691b303ed4b3",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "d14d70ab-180d-4e64-a148-983c692032c7\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.d20964dd-ca79-4ede-bfc4-afeefa78ef9a.transcript",
+      "file": "assets/registry/evidence/antigravity/d20964dd-ca79-4ede-bfc4-afeefa78ef9a/transcript_full.jsonl",
+      "sha256": "095f6f4165d39e9492656286271141beed7de63b513007680c9430b4417fe277",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "d20964dd-ca79-4ede-bfc4-afeefa78ef9a\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.dc591cf4-6bad-495c-9864-34c6fb66dfdb.transcript",
+      "file": "assets/registry/evidence/antigravity/dc591cf4-6bad-495c-9864-34c6fb66dfdb/transcript_full.jsonl",
+      "sha256": "3692185da7d14e1b13925f1ccd1a50fd66f0db693541612550fecf1e2aa346b0",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "dc591cf4-6bad-495c-9864-34c6fb66dfdb\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.de86457b-59f5-4fd4-a405-5a98cd2ca2b1.transcript",
+      "file": "assets/registry/evidence/antigravity/de86457b-59f5-4fd4-a405-5a98cd2ca2b1/transcript_full.jsonl",
+      "sha256": "1f1fbfdaa87404e217234b4818207128320f243f5a87d0c110822328c9f2f97f",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "de86457b-59f5-4fd4-a405-5a98cd2ca2b1\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.df3df1ba-14b3-4bec-b732-b431f34299b5.transcript",
+      "file": "assets/registry/evidence/antigravity/df3df1ba-14b3-4bec-b732-b431f34299b5/transcript_full.jsonl",
+      "sha256": "8c9f6fb04a2d8cefb5a59e9057a691d1f29b2ce08e10558bca4275aaa89df357",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "df3df1ba-14b3-4bec-b732-b431f34299b5\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.e33f8a27-55b6-4d60-8af5-9f65f18f7de7.transcript",
+      "file": "assets/registry/evidence/antigravity/e33f8a27-55b6-4d60-8af5-9f65f18f7de7/transcript_full.jsonl",
+      "sha256": "c9dbcee0128efe40aefc9830f3fce72e1046dd98bc7f96573437c89e0e202ae6",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "e33f8a27-55b6-4d60-8af5-9f65f18f7de7\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.e50c3f9f-987c-4b08-8d78-e5255bec6432.transcript",
+      "file": "assets/registry/evidence/antigravity/e50c3f9f-987c-4b08-8d78-e5255bec6432/transcript_full.jsonl",
+      "sha256": "4e57c5adf7816d3e170eddb5fe9153ddccacaf36961747f56ee6a8c0efb89196",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "e50c3f9f-987c-4b08-8d78-e5255bec6432\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.e7400b42-1a17-4067-a291-11c5ca5d8304.transcript",
+      "file": "assets/registry/evidence/antigravity/e7400b42-1a17-4067-a291-11c5ca5d8304/transcript_full.jsonl",
+      "sha256": "b678805ad972c65b2ba3b43002ff70fbbe7a937aa7ad68a3162f25f85aec761b",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "e7400b42-1a17-4067-a291-11c5ca5d8304\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.e7c39e6f-752a-4b8f-8971-12bfa146b4f8.transcript",
+      "file": "assets/registry/evidence/antigravity/e7c39e6f-752a-4b8f-8971-12bfa146b4f8/transcript_full.jsonl",
+      "sha256": "26b0b36866d15ef9e1738fd7ae84d245ca17aa7174780729f25bf652c138e85b",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "e7c39e6f-752a-4b8f-8971-12bfa146b4f8\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.e803b79e-1a95-4e72-94f7-dcdfd2ad2758.transcript",
+      "file": "assets/registry/evidence/antigravity/e803b79e-1a95-4e72-94f7-dcdfd2ad2758/transcript_full.jsonl",
+      "sha256": "3643c363463182a0728cb48e0a773f396b3821e27b85b09f09d30a763614ff94",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "e803b79e-1a95-4e72-94f7-dcdfd2ad2758\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.e946e173-d568-46f4-882d-5496902407b7.transcript",
+      "file": "assets/registry/evidence/antigravity/e946e173-d568-46f4-882d-5496902407b7/transcript_full.jsonl",
+      "sha256": "608c69e035e08aeee09675f0653ac054d1b121b5885863c0081d1762eeff6e60",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "e946e173-d568-46f4-882d-5496902407b7\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.eec44d2c-b194-4c40-8075-76356ecf91b4.transcript",
+      "file": "assets/registry/evidence/antigravity/eec44d2c-b194-4c40-8075-76356ecf91b4/transcript_full.jsonl",
+      "sha256": "7da4497f7d77d7fa2dfff11d3224498af87551f84a1d310531ba5ca935dc903b",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "eec44d2c-b194-4c40-8075-76356ecf91b4\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.f018dd6d-2473-4e08-a5c8-4b14193c49c3.transcript",
+      "file": "assets/registry/evidence/antigravity/f018dd6d-2473-4e08-a5c8-4b14193c49c3/transcript_full.jsonl",
+      "sha256": "bcd12f0c37fe8d65d1aba8caf06ef951dcf293e1415b5bd14c2c7510d26e2c39",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "f018dd6d-2473-4e08-a5c8-4b14193c49c3\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.f1c12762-570e-4536-b148-b9090a48fb75.transcript",
+      "file": "assets/registry/evidence/antigravity/f1c12762-570e-4536-b148-b9090a48fb75/transcript_full.jsonl",
+      "sha256": "6b014140ac42448149dafb2b72cd8bf1075bb5dcab5522185d2f16c3d1e678ba",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "f1c12762-570e-4536-b148-b9090a48fb75\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.f1e283c9-5c4c-40fb-b2ee-00f92eb7da28.transcript",
+      "file": "assets/registry/evidence/antigravity/f1e283c9-5c4c-40fb-b2ee-00f92eb7da28/transcript_full.jsonl",
+      "sha256": "461ab2c4bf03f91ef004ed96264fcb97f27700857ab3f5078313f17033f9e4d1",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "f1e283c9-5c4c-40fb-b2ee-00f92eb7da28\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.f656bcb1-05ad-4c3f-aa13-ed140ede7ea0.transcript",
+      "file": "assets/registry/evidence/antigravity/f656bcb1-05ad-4c3f-aa13-ed140ede7ea0/transcript_full.jsonl",
+      "sha256": "2457905a12f6dd6bc896c21a8d58990f35fe690830fc29589effd6b38c546468",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "f656bcb1-05ad-4c3f-aa13-ed140ede7ea0\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.f9922973-16c7-46cb-a2e4-793f4d087299.transcript",
+      "file": "assets/registry/evidence/antigravity/f9922973-16c7-46cb-a2e4-793f4d087299/transcript_full.jsonl",
+      "sha256": "90de2df9dee6391e06653f73766fcbee9296eb8ee9d8a5485ccaa3eebda3fd7d",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "f9922973-16c7-46cb-a2e4-793f4d087299\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "antigravity.fe884d81-1925-4c72-903b-76cf057b8080.transcript",
+      "file": "assets/registry/evidence/antigravity/fe884d81-1925-4c72-903b-76cf057b8080/transcript_full.jsonl",
+      "sha256": "408473bc21f2a63d063a2bba8bbf88f39b2b02d44d430db6cb539a221e1320e8",
+      "role": "generation-transcript",
+      "sourceKind": "antigravity-brain-backup",
+      "sourcePath": "fe884d81-1925-4c72-903b-76cf057b8080\\.system_generated\\logs\\transcript_full.jsonl",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "art-dev1.gemini-antigravity-probe",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-DEV1/gemini-antigravity-probe.md",
+      "sha256": "1b489f1fdcbe8adeaa0e0139beeb328c76ef9175056f33507b68388dac99f4b3",
+      "role": "verification-report",
+      "task": "SHINUAN-ART-DEV1",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-DEV1\\evidence\\gemini-antigravity-probe.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "art-dev1.gemini-genimg-script",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-DEV1/gemini-genimg.ps1",
+      "sha256": "2cd6852ce7350b5fa784c960d4bea93d2cc3235345b7608926d8b1d010d5e009",
+      "role": "verification-script",
+      "task": "SHINUAN-ART-DEV1",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-DEV1\\evidence\\gemini-genimg.ps1",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "art-dev1.pixel-compare-script",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-DEV1/pixel-compare.ps1",
+      "sha256": "c627a7d021763ae07beffba1d48c6993729cc6f47af6a4d6430b2c505ce00837",
+      "role": "verification-script",
+      "task": "SHINUAN-ART-DEV1",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-DEV1\\evidence\\pixel-compare.ps1",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "po-decisions.shinuan-art-01.20261217",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-01/po-decisions.20261217.md",
+      "sha256": "7a74a4d8581f183d7af65f7482fd06753a8f306be1bbf7a4934e3da586ff5221",
+      "role": "po-decisions",
+      "task": "SHINUAN-ART-01",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-01\\po-decisions.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      },
+      "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
+    },
+    {
+      "id": "po-decisions.shinuan-art-dev1.20261217",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-DEV1/po-decisions.20261217.md",
+      "sha256": "bb1daee6b2034020a125c9fea8b480919e6a226502717eefddf8815ea9092532",
+      "role": "po-decisions",
+      "task": "SHINUAN-ART-DEV1",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-DEV1\\po-decisions.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      },
+      "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
+    },
+    {
+      "id": "po-decisions.shinuan-art-dev3.20261217",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-DEV3/po-decisions.20261217.md",
+      "sha256": "4a0f5fad2ee8cd3393c7c0cbdbb7a2ee1743b2aa4a4ebd65ac45860a70274569",
+      "role": "po-decisions",
+      "task": "SHINUAN-ART-DEV3",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-DEV3\\po-decisions.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      },
+      "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
+    },
+    {
+      "id": "po-decisions.shinuan-art-intake-01.20261217",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-INTAKE-01/po-decisions.20261217.md",
+      "sha256": "50ba9165e2a00e55444e706cf14e54c6acf7ebbaa05b51f6e88cb889d67cf0f3",
+      "role": "po-decisions",
+      "task": "SHINUAN-ART-INTAKE-01",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-INTAKE-01\\po-decisions.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      },
+      "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
+    },
+    {
+      "id": "po-decisions.shinuan-art-intake-02.20261217",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-INTAKE-02/po-decisions.20261217.md",
+      "sha256": "30561c069fbd79f326115dc21fb014e1910e724d450747024838df8d327aa589",
+      "role": "po-decisions",
+      "task": "SHINUAN-ART-INTAKE-02",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-INTAKE-02\\po-decisions.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      },
+      "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
+    },
+    {
+      "id": "po-decisions.shinuan-art-intake-03.20261217",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-INTAKE-03/po-decisions.20261217.md",
+      "sha256": "064386cd71cbcc9c1a040fd8f46db89554852be289ea8cb8fbc911ef17a5f369",
+      "role": "po-decisions",
+      "task": "SHINUAN-ART-INTAKE-03",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-INTAKE-03\\po-decisions.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      },
+      "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
+    },
+    {
+      "id": "po-decisions.shinuan-art-pose-01.20261217",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-POSE-01/po-decisions.20261217.md",
+      "sha256": "43b3f558b4584ae84b34e0fe87a8843671e3a66c6fb2931a88150a92f73890b2",
+      "role": "po-decisions",
+      "task": "SHINUAN-ART-POSE-01",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-POSE-01\\po-decisions.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      },
+      "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
+    },
+    {
+      "id": "po-decisions.shinuan-c-pose-01.20261217",
+      "file": "assets/registry/evidence/tasks/SHINUAN-C-POSE-01/po-decisions.20261217.md",
+      "sha256": "8043d910fd77f8216f84cac3e3f2a929a8726d6f38a77a98c749412e7b745073",
+      "role": "po-decisions",
+      "task": "SHINUAN-C-POSE-01",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-C-POSE-01\\po-decisions.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      },
+      "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
+    },
+    {
+      "id": "prompts.batch-06",
+      "file": "assets/registry/evidence/prompts/batch-06/prompts-log.md",
+      "sha256": "3c41513d0e6eb25914662fe6b1ad9273ed1df6b6456460169a61e4dbee970a40",
+      "role": "prompt-record",
+      "sourceKind": "dropbox",
+      "sourcePath": "art-assets\\batches\\batch-06\\prompts-log.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "prompts.batch-08",
+      "file": "assets/registry/evidence/prompts/batch-08/PROMPTS-batch-08.md",
+      "sha256": "8f988b2410a33d93b84701a8b2e69c6419bbdda1a1c43f3755e4aa47688cf8ab",
+      "role": "prompt-record",
+      "sourceKind": "dropbox",
+      "sourcePath": "art-assets\\batches\\batch-08\\PROMPTS-batch-08.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "prompts.batch-10",
+      "file": "assets/registry/evidence/prompts/batch-10/PROMPTS-batch-10.md",
+      "sha256": "3f3d2b7f1b4eeec3edb5ee0f4cb8e4000bbb12086787392074cef2f0b459d067",
+      "role": "prompt-record",
+      "sourceKind": "dropbox",
+      "sourcePath": "art-assets\\batches\\batch-10\\PROMPTS-batch-10.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "qa-report.intake-01.pr2-r1",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-INTAKE-01/qa-report-pr2-r1.md",
+      "sha256": "3f9e660fcd23ac66837263bf254c525cb5cc1a19e860bd15ea115c31b1a2c117",
+      "role": "qa-report",
+      "task": "SHINUAN-ART-INTAKE-01",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-INTAKE-01\\qa\\qa-report-pr2-r1.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "qa-report.intake-01.r1",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-INTAKE-01/qa-report-r1.md",
+      "sha256": "de02ab74fb58caee544e581a47b7701e4d8cae4b7867a79d64f1fdbcad8d09a6",
+      "role": "qa-report",
+      "task": "SHINUAN-ART-INTAKE-01",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-INTAKE-01\\qa\\qa-report-r1.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "qa-report.intake-02",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-INTAKE-02/qa-report.md",
+      "sha256": "31f0a415a99381faa454bb4d26e075cf7d296413b50be2923a0af086d27c4215",
+      "role": "qa-report",
+      "task": "SHINUAN-ART-INTAKE-02",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-INTAKE-02\\qa\\qa-report.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "qa-report.shinuan-b1-01",
+      "file": "assets/registry/evidence/tasks/SHINUAN-B1-01/qa-report.md",
+      "sha256": "9d1d79c247840dcb449ef3f561883145cfd751567ac428f93d42b5f3373c4411",
+      "role": "qa-report",
+      "task": "SHINUAN-B1-01",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-B1-01\\qa\\qa-report.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "qa-report.shinuan-b1-01c",
+      "file": "assets/registry/evidence/tasks/SHINUAN-B1-01c/qa-report.md",
+      "sha256": "ce2151394599ff80154f57e91c4139f46a47ce1bbd669b3a3ef5f13edca38673",
+      "role": "qa-report",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-B1-01c\\qa\\qa-report.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "review-report.art-pose-01.codex-pr266-r1",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-POSE-01/codex-review-pr266-r1.md",
+      "sha256": "152d237cb27cbbbc7eb6c8103ca2dddcd9c4583b1c1036d16589b29cf6089718",
+      "role": "review-report",
+      "task": "SHINUAN-ART-POSE-01",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-POSE-01\\review\\codex-review-pr266-r1.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "review-report.catroom-bg.codex-r1",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-CATROOM-BG/codex-review-r1.md",
+      "sha256": "76d3a59a5afda1740482f0c74e52b7813eb752038a635761ae2d930321bb99ff",
+      "role": "review-report",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-CATROOM-BG\\review\\codex-review-r1.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "review-report.catroom-bg.internal",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-CATROOM-BG/review-report-internal.md",
+      "sha256": "de4e4f997770baa0314d694643c86d36f3cb56bc0868531f3e1fed4fcba42692",
+      "role": "review-report",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-CATROOM-BG\\review-report-internal.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "review-report.intake-01.codex-pr2-r1",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-INTAKE-01/codex-review-pr2-r1.md",
+      "sha256": "0b34cc26721f2a1c2783eeeb71ad8436d7b032b4bcb61d778a797f02c207e094",
+      "role": "review-report",
+      "task": "SHINUAN-ART-INTAKE-01",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-INTAKE-01\\review\\codex-review-pr2-r1.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "review-report.intake-01.codex-pr2-r2",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-INTAKE-01/codex-review-pr2-r2.md",
+      "sha256": "f935eba006270d5360f5a7e3ee7f4254444107714c1768c3cd9acdd99a0ea800",
+      "role": "review-report",
+      "task": "SHINUAN-ART-INTAKE-01",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-INTAKE-01\\review\\codex-review-pr2-r2.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "review-report.intake-01.codex-r1",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-INTAKE-01/codex-review-r1.md",
+      "sha256": "161af25a545af76ba9b164dfb48b1cf5eff2c57a7cbda4f04832123b8b3d0569",
+      "role": "review-report",
+      "task": "SHINUAN-ART-INTAKE-01",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-INTAKE-01\\review\\codex-review-r1.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "review-report.intake-02.codex-r1",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-INTAKE-02/codex-review-r1.md",
+      "sha256": "4da54a24edf3786e33e049a49f04f49f9573ed1ca00e19ffbe6e70986499b9aa",
+      "role": "review-report",
+      "task": "SHINUAN-ART-INTAKE-02",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-INTAKE-02\\review\\codex-review-r1.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "review-report.intake-02.codex-r2",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-INTAKE-02/codex-review-r2.md",
+      "sha256": "42eb982f1f366ce34dcd5a532b9f0aa136ad5f1c0d63cca370df8eeebbaa6b13",
+      "role": "review-report",
+      "task": "SHINUAN-ART-INTAKE-02",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-INTAKE-02\\review\\codex-review-r2.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "review-report.intake-03.codex-r1",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-INTAKE-03/codex-review-r1.md",
+      "sha256": "164c72f40e3e9cff0d66841af569a29d7e1c3890e96c2fba7c47eadaa5af38d5",
+      "role": "review-report",
+      "task": "SHINUAN-ART-INTAKE-03",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-INTAKE-03\\review\\codex-review-r1.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "review-report.intake-03.internal",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-INTAKE-03/internal-review-report.md",
+      "sha256": "b25f823ac3f5edf14018f243416b02586a0f4522d0e51e4f1491c340a92468e0",
+      "role": "review-report",
+      "task": "SHINUAN-ART-INTAKE-03",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-INTAKE-03\\review\\internal-review-report.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "verification.wp-a-report",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-01/WP-A-report.md",
+      "sha256": "cf2f413ce3b8eff216c83896c7d9332239bdec565eede55bc05d0bb3b5c3820b",
+      "role": "verification-report",
+      "task": "SHINUAN-ART-01",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-01\\inventory\\WP-A-report.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    },
+    {
+      "id": "verification.wp-d-report",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-01/WP-D-report.md",
+      "sha256": "96e69f2eb8e67567dfae29f7eb6c853a4d528c63f3b35da7dd3a99c659e1749a",
+      "role": "verification-report",
+      "task": "SHINUAN-ART-01",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-01\\inventory\\WP-D-report.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-17",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-17"
+      }
+    }
+  ],
+  "notes": "DEV-3 S4 原樣複製的證據副本；sha256 為 repo 副本雜湊；入庫前已通過機密掃描與內嵌圖片偵測（無發現）。"
+}

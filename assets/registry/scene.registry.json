@@ -85,10 +85,52 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "internal-review",
+            "actor": "Gemini",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Gemini 內部審查 APPROVED；無獨立 QA 報告；證據副本：review-report.intake-03.internal"
+          },
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.intake-03.codex-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -200,10 +242,52 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "internal-review",
+            "actor": "Gemini",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Gemini 內部審查 APPROVED；無獨立 QA 報告；證據副本：review-report.intake-03.internal"
+          },
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.intake-03.codex-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -315,10 +399,52 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "internal-review",
+            "actor": "Gemini",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Gemini 內部審查 APPROVED；無獨立 QA 報告；證據副本：review-report.intake-03.internal"
+          },
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.intake-03.codex-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -430,10 +556,52 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "internal-review",
+            "actor": "Gemini",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Gemini 內部審查 APPROVED；無獨立 QA 報告；證據副本：review-report.intake-03.internal"
+          },
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.intake-03.codex-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -545,10 +713,52 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "internal-review",
+            "actor": "Gemini",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Gemini 內部審查 APPROVED；無獨立 QA 報告；證據副本：review-report.intake-03.internal"
+          },
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.intake-03.codex-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -660,10 +870,52 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "internal-review",
+            "actor": "Gemini",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Gemini 內部審查 APPROVED；無獨立 QA 報告；證據副本：review-report.intake-03.internal"
+          },
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.intake-03.codex-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -775,10 +1027,52 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "internal-review",
+            "actor": "Gemini",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Gemini 內部審查 APPROVED；無獨立 QA 報告；證據副本：review-report.intake-03.internal"
+          },
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.intake-03.codex-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -890,10 +1184,52 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "internal-review",
+            "actor": "Gemini",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Gemini 內部審查 APPROVED；無獨立 QA 報告；證據副本：review-report.intake-03.internal"
+          },
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.intake-03.codex-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -1005,10 +1341,52 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "internal-review",
+            "actor": "Gemini",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Gemini 內部審查 APPROVED；無獨立 QA 報告；證據副本：review-report.intake-03.internal"
+          },
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.intake-03.codex-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -1120,10 +1498,52 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "internal-review",
+            "actor": "Gemini",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Gemini 內部審查 APPROVED；無獨立 QA 報告；證據副本：review-report.intake-03.internal"
+          },
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.intake-03.codex-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -1235,10 +1655,52 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "internal-review",
+            "actor": "Gemini",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Gemini 內部審查 APPROVED；無獨立 QA 報告；證據副本：review-report.intake-03.internal"
+          },
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.intake-03.codex-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -1350,10 +1812,52 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "internal-review",
+            "actor": "Gemini",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Gemini 內部審查 APPROVED；無獨立 QA 報告；證據副本：review-report.intake-03.internal"
+          },
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.intake-03.codex-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -1465,10 +1969,52 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "internal-review",
+            "actor": "Gemini",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Gemini 內部審查 APPROVED；無獨立 QA 報告；證據副本：review-report.intake-03.internal"
+          },
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.intake-03.codex-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -1594,10 +2140,75 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.intake-01.codex-r1"
+          },
+          {
+            "result": "FAIL",
+            "method": "independent-qa",
+            "actor": "GitHub Copilot",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "獨立 QA R1 FAIL；證據副本：qa-report.intake-01.r1"
+          },
+          {
+            "result": "EXCEPTION",
+            "method": "po-visual",
+            "actor": "PO",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-01",
+                "decision": "D8"
+              },
+              {
+                "type": "pr",
+                "number": 207
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "PO 書面例外裁定（INTAKE-01 D8）：獨立 QA FAIL 後仍准入庫；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -1728,10 +2339,75 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.intake-01.codex-r1"
+          },
+          {
+            "result": "FAIL",
+            "method": "independent-qa",
+            "actor": "GitHub Copilot",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "獨立 QA R1 FAIL；證據副本：qa-report.intake-01.r1"
+          },
+          {
+            "result": "EXCEPTION",
+            "method": "po-visual",
+            "actor": "PO",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-01",
+                "decision": "D8"
+              },
+              {
+                "type": "pr",
+                "number": 207
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "PO 書面例外裁定（INTAKE-01 D8）：獨立 QA FAIL 後仍准入庫；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -1862,10 +2538,75 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.intake-01.codex-r1"
+          },
+          {
+            "result": "FAIL",
+            "method": "independent-qa",
+            "actor": "GitHub Copilot",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "獨立 QA R1 FAIL；證據副本：qa-report.intake-01.r1"
+          },
+          {
+            "result": "EXCEPTION",
+            "method": "po-visual",
+            "actor": "PO",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-01",
+                "decision": "D8"
+              },
+              {
+                "type": "pr",
+                "number": 207
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "PO 書面例外裁定（INTAKE-01 D8）：獨立 QA FAIL 後仍准入庫；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -1996,10 +2737,75 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.intake-01.codex-r1"
+          },
+          {
+            "result": "FAIL",
+            "method": "independent-qa",
+            "actor": "GitHub Copilot",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "獨立 QA R1 FAIL；證據副本：qa-report.intake-01.r1"
+          },
+          {
+            "result": "EXCEPTION",
+            "method": "po-visual",
+            "actor": "PO",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-01",
+                "decision": "D8"
+              },
+              {
+                "type": "pr",
+                "number": 207
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "PO 書面例外裁定（INTAKE-01 D8）：獨立 QA FAIL 後仍准入庫；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -2130,10 +2936,75 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.intake-01.codex-r1"
+          },
+          {
+            "result": "FAIL",
+            "method": "independent-qa",
+            "actor": "GitHub Copilot",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "獨立 QA R1 FAIL；證據副本：qa-report.intake-01.r1"
+          },
+          {
+            "result": "EXCEPTION",
+            "method": "po-visual",
+            "actor": "PO",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-01",
+                "decision": "D8"
+              },
+              {
+                "type": "pr",
+                "number": 207
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "PO 書面例外裁定（INTAKE-01 D8）：獨立 QA FAIL 後仍准入庫；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -2264,10 +3135,75 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.intake-01.codex-r1"
+          },
+          {
+            "result": "FAIL",
+            "method": "independent-qa",
+            "actor": "GitHub Copilot",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "獨立 QA R1 FAIL；證據副本：qa-report.intake-01.r1"
+          },
+          {
+            "result": "EXCEPTION",
+            "method": "po-visual",
+            "actor": "PO",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-01",
+                "decision": "D8"
+              },
+              {
+                "type": "pr",
+                "number": 207
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "PO 書面例外裁定（INTAKE-01 D8）：獨立 QA FAIL 後仍准入庫；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -2398,10 +3334,75 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.intake-01.codex-r1"
+          },
+          {
+            "result": "FAIL",
+            "method": "independent-qa",
+            "actor": "GitHub Copilot",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "獨立 QA R1 FAIL；證據副本：qa-report.intake-01.r1"
+          },
+          {
+            "result": "EXCEPTION",
+            "method": "po-visual",
+            "actor": "PO",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-01",
+                "decision": "D8"
+              },
+              {
+                "type": "pr",
+                "number": 207
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "PO 書面例外裁定（INTAKE-01 D8）：獨立 QA FAIL 後仍准入庫；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -2532,10 +3533,75 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.intake-01.codex-r1"
+          },
+          {
+            "result": "FAIL",
+            "method": "independent-qa",
+            "actor": "GitHub Copilot",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "獨立 QA R1 FAIL；證據副本：qa-report.intake-01.r1"
+          },
+          {
+            "result": "EXCEPTION",
+            "method": "po-visual",
+            "actor": "PO",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-01",
+                "decision": "D8"
+              },
+              {
+                "type": "pr",
+                "number": 207
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "PO 書面例外裁定（INTAKE-01 D8）：獨立 QA FAIL 後仍准入庫；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -2666,10 +3732,75 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.intake-01.codex-r1"
+          },
+          {
+            "result": "FAIL",
+            "method": "independent-qa",
+            "actor": "GitHub Copilot",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "獨立 QA R1 FAIL；證據副本：qa-report.intake-01.r1"
+          },
+          {
+            "result": "EXCEPTION",
+            "method": "po-visual",
+            "actor": "PO",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-01",
+                "decision": "D8"
+              },
+              {
+                "type": "pr",
+                "number": 207
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "PO 書面例外裁定（INTAKE-01 D8）：獨立 QA FAIL 後仍准入庫；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -2800,10 +3931,75 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.intake-01.codex-r1"
+          },
+          {
+            "result": "FAIL",
+            "method": "independent-qa",
+            "actor": "GitHub Copilot",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "獨立 QA R1 FAIL；證據副本：qa-report.intake-01.r1"
+          },
+          {
+            "result": "EXCEPTION",
+            "method": "po-visual",
+            "actor": "PO",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-01",
+                "decision": "D8"
+              },
+              {
+                "type": "pr",
+                "number": 207
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "PO 書面例外裁定（INTAKE-01 D8）：獨立 QA FAIL 後仍准入庫；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -2934,10 +4130,75 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.intake-01.codex-r1"
+          },
+          {
+            "result": "FAIL",
+            "method": "independent-qa",
+            "actor": "GitHub Copilot",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "獨立 QA R1 FAIL；證據副本：qa-report.intake-01.r1"
+          },
+          {
+            "result": "EXCEPTION",
+            "method": "po-visual",
+            "actor": "PO",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-01",
+                "decision": "D8"
+              },
+              {
+                "type": "pr",
+                "number": 207
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "PO 書面例外裁定（INTAKE-01 D8）：獨立 QA FAIL 後仍准入庫；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -3068,10 +4329,75 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.intake-01.codex-r1"
+          },
+          {
+            "result": "FAIL",
+            "method": "independent-qa",
+            "actor": "GitHub Copilot",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "獨立 QA R1 FAIL；證據副本：qa-report.intake-01.r1"
+          },
+          {
+            "result": "EXCEPTION",
+            "method": "po-visual",
+            "actor": "PO",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-01",
+                "decision": "D8"
+              },
+              {
+                "type": "pr",
+                "number": 207
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "PO 書面例外裁定（INTAKE-01 D8）：獨立 QA FAIL 後仍准入庫；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -3205,10 +4531,52 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "internal-review",
+            "actor": "Gemini",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Gemini 內部審查 APPROVED；無獨立 QA 報告；證據副本：review-report.intake-03.internal"
+          },
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.intake-03.codex-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -3360,10 +4728,75 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.intake-01.codex-r1"
+          },
+          {
+            "result": "FAIL",
+            "method": "independent-qa",
+            "actor": "GitHub Copilot",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "獨立 QA R1 FAIL；證據副本：qa-report.intake-01.r1"
+          },
+          {
+            "result": "EXCEPTION",
+            "method": "po-visual",
+            "actor": "PO",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-01",
+                "decision": "D8"
+              },
+              {
+                "type": "pr",
+                "number": 207
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "PO 書面例外裁定（INTAKE-01 D8）：獨立 QA FAIL 後仍准入庫；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -3497,10 +4930,52 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "internal-review",
+            "actor": "Gemini",
+            "date": "2026-12-12",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 217
+              },
+              {
+                "type": "commit",
+                "sha": "fee26cc49e60fe0c59895272fff952af7b0b159c"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Gemini 內部審查 APPROVED；證據副本：review-report.catroom-bg.internal"
+          },
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-12",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 217
+              },
+              {
+                "type": "commit",
+                "sha": "fee26cc49e60fe0c59895272fff952af7b0b159c"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.catroom-bg.codex-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -3610,10 +5085,52 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "internal-review",
+            "actor": "Gemini",
+            "date": "2026-12-12",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 217
+              },
+              {
+                "type": "commit",
+                "sha": "fee26cc49e60fe0c59895272fff952af7b0b159c"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Gemini 內部審查 APPROVED；證據副本：review-report.catroom-bg.internal"
+          },
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-12",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 217
+              },
+              {
+                "type": "commit",
+                "sha": "fee26cc49e60fe0c59895272fff952af7b0b159c"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.catroom-bg.codex-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -3723,10 +5240,52 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "internal-review",
+            "actor": "Gemini",
+            "date": "2026-12-12",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 217
+              },
+              {
+                "type": "commit",
+                "sha": "fee26cc49e60fe0c59895272fff952af7b0b159c"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Gemini 內部審查 APPROVED；證據副本：review-report.catroom-bg.internal"
+          },
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-12",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 217
+              },
+              {
+                "type": "commit",
+                "sha": "fee26cc49e60fe0c59895272fff952af7b0b159c"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.catroom-bg.codex-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -3873,10 +5432,75 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.intake-01.codex-r1"
+          },
+          {
+            "result": "FAIL",
+            "method": "independent-qa",
+            "actor": "GitHub Copilot",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "獨立 QA R1 FAIL；證據副本：qa-report.intake-01.r1"
+          },
+          {
+            "result": "EXCEPTION",
+            "method": "po-visual",
+            "actor": "PO",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-01",
+                "decision": "D8"
+              },
+              {
+                "type": "pr",
+                "number": 207
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "PO 書面例外裁定（INTAKE-01 D8）：獨立 QA FAIL 後仍准入庫；證據副本：po-decisions.shinuan-art-intake-01.20261217"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -3993,10 +5617,52 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "internal-review",
+            "actor": "Gemini",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Gemini 內部審查 APPROVED；無獨立 QA 報告；證據副本：review-report.intake-03.internal"
+          },
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "Codex Code Review APPROVED；證據副本：review-report.intake-03.codex-r1"
+          }
+        ],
         "po": [
           {
             "decision": "approved",

@@ -31,6 +31,7 @@ import {
 } from './fs-safe.mjs';
 import { buildPlan } from './build-plan.mjs';
 import { renderLinkageReport } from './s3b.mjs';
+import { renderBlockedReport } from './evidence.mjs';
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_REPO_ROOT = resolve(SCRIPT_DIR, '..', '..');
@@ -87,10 +88,12 @@ export function parseArgs(argv) {
 
 const REPORT_NAME = 'migrate-report.md';
 const LINKAGE_REPORT_NAME = 'antigravity-linkage-report.md';
+const BLOCKED_REPORT_NAME = 'evidence-scan-blocked.md';
+const LEGACY_FILE = 'ART-LEGACY-INVENTORY.md';
 
 /**
  * 工具報告（內容只取決於輸入，不含時間；連跑兩次位元組相同）。
- * @param {{ s2b?: any, s3b?: any, counts: Record<string, number>, findings: string[], rawStats: Record<string, { total: number, matched: number }>, rawNotes: string[], rawUnreferenced: string[] }} plan
+ * @param {{ s2b?: any, s3b?: any, s4?: any, counts: Record<string, number>, findings: string[], rawStats: Record<string, { total: number, matched: number }>, rawNotes: string[], rawUnreferenced: string[] }} plan
  */
 function renderReport(plan) {
   const L = ['# DEV-3 遷移工具報告（S2a 原圖雜湊索引＋S2b 狀態／授權／核准）', '', '本檔由 `scripts/art-registry/migrate.mjs build` 產生，內容只取決於輸入，不含時間。', ''];
@@ -107,6 +110,16 @@ function renderReport(plan) {
     const ok = s.d13Rows.filter((/** @type {any} */ r) => r.match).length;
     L.push('', `## D13 雜湊綁定（${s.d13Rows.length} 筆；相符 ${ok}、不符 ${s.d13Rows.length - ok}）`, '', '| 檔案 | 目前 output.sha256 | commit 內位元組 SHA-256 | 結果 |', '| --- | --- | --- | --- |');
     for (const r of s.d13Rows) L.push(`| ${r.file} | ${r.outputSha} | ${r.commitSha} | ${r.match ? '相符→approved' : '不符→processed'} |`);
+  }
+  if (plan.s4?.qa) {
+    const s = plan.s4;
+    L.push('', '## S4 證據副本與 approvals.qa 回填', '', `證據副本：${s.evidence.count} 檔、${s.evidence.bytes} bytes（其中 generation-transcript ${s.evidence.transcripts} 檔）；機密掃描與內嵌圖片偵測無命中。`);
+    for (const x of s.exceptions ?? []) L.push('', `掃描例外（${x.decision}）：${x.source}｜${x.pattern}｜${x.count} 次｜${x.reason}`);
+    L.push('', '| qa 分組 | 回填資產數 |', '| --- | --- |');
+    for (const [k, v] of Object.entries(s.qa.perGroup)) L.push(`| ${k} | ${v} |`);
+    L.push('', `approvals.qa 已回填 ${s.qa.filled} 筆；仍為 unknown ${s.qa.stillUnknown.length} 筆（查無 QA／審查報告）：`, '');
+    L.push(...(s.qa.stillUnknown.length ? s.qa.stillUnknown.map((/** @type {string} */ x) => `- ${x}`) : ['無']));
+    if (s.legacy) L.push('', `legacy 清冊：${s.legacy.count} 筆（${Object.entries(s.legacy.byKind).map(([k, v]) => `${k}=${v}`).join('、')}）`);
   }
   L.push('', `## FINDING（${plan.findings.length} 筆）`, '');
   L.push(...(plan.findings.length ? plan.findings.map((f) => `- ${f}`) : ['無']));
@@ -185,7 +198,8 @@ export async function main(argv, deps = {}) {
       readRoots,
       writeRules: [
         { root: registryRoot, allow: (rel) => /^(index|[a-z_]+\.registry)\.json$/.test(rel) || /^evidence\//.test(rel) },
-        ...(reportDir ? [{ root: reportDir, allow: (/** @type {string} */ rel) => rel === REPORT_NAME || rel === LINKAGE_REPORT_NAME }] : []),
+        ...(reportDir ? [{ root: reportDir, allow: (/** @type {string} */ rel) => rel === REPORT_NAME || rel === LINKAGE_REPORT_NAME || rel === BLOCKED_REPORT_NAME }] : []),
+        { root: join(repoRoot, 'docs', 'architecture'), allow: (/** @type {string} */ rel) => rel === LEGACY_FILE },
       ],
     });
 
@@ -198,6 +212,17 @@ export async function main(argv, deps = {}) {
       if (!validate(doc)) throw new ExitError(EXIT_FINDING, `${name} 未通過 schema 驗證：${ajv.errorsText(validate.errors, { dataVar: 'doc' }).slice(0, 600)}`);
     };
     for (const f of plan.files) validateDoc(f.rel, f.doc);
+
+    // S4 機密掃描／內嵌圖片命中：整批停止（Q16 A），只寫中止報告
+    if (plan.s4?.blocked.length > 0) {
+      if (command === 'build' && reportDir && dropbox !== undefined) {
+        await applyPlan({ fs, plan: [{ path: join(reportDir, BLOCKED_REPORT_NAME), bytes: Buffer.from(renderBlockedReport(plan.s4.blocked), 'utf8') }] });
+      }
+      for (const b of plan.s4.blocked) err(`證據掃描命中（${b.kind}）：${b.source}｜${b.pattern}｜${b.count} 次`);
+      err('S4 整批停止：未寫入任何登錄或證據檔（PO 裁定 Q16 A）');
+      return EXIT_FINDING;
+    }
+    const allOut = [...plan.files, ...plan.extra];
 
     // 報告（build 才寫；有 FINDING 也要寫，方便回報 Manager）
     /** @param {number | null} faultK */
@@ -219,7 +244,7 @@ export async function main(argv, deps = {}) {
     if (command === 'check') {
       /** @type {string[]} */
       const diffs = [];
-      for (const f of plan.files) {
+      for (const f of allOut) {
         let cur = null;
         try {
           cur = await fs.readFile(f.path);
@@ -232,23 +257,23 @@ export async function main(argv, deps = {}) {
         for (const d of diffs) err(`check 差異：${d}`);
         return EXIT_FINDING;
       }
-      out(`check 通過：${plan.files.length} 份檔案、${total} 筆資產與重新產生結果完全一致`);
+      out(`check 通過：${allOut.length} 份檔案、${total} 筆資產與重新產生結果完全一致`);
       return EXIT_OK;
     }
 
     // 3) build：暫存 → 讀回驗證 → 固定順序 rename
     const result = await applyPlan({
       fs,
-      plan: plan.files.map((f) => ({ path: f.path, bytes: f.bytes })),
+      plan: allOut.map((f) => ({ path: f.path, bytes: f.bytes })),
       cleanDirs: [registryRoot],
       validate: (path, bytes) => {
-        const rel = plan.files.find((f) => f.path === path)?.rel ?? path;
-        validateDoc(rel, JSON.parse(bytes.toString('utf8')));
+        const hit = plan.files.find((f) => f.path === path);
+        if (hit) validateDoc(hit.rel, JSON.parse(bytes.toString('utf8')));
       },
       faultAfterRenames: fault,
     });
     await writeReport(null);
-    out(`build 完成：${total} 筆資產（${Object.entries(plan.counts).map(([k, v]) => `${k}=${v}`).join('、')}）；寫入 ${result.written.length} 份、未變動 ${result.unchanged.length} 份`);
+    out(`build 完成：${total} 筆資產（${Object.entries(plan.counts).map(([k, v]) => `${k}=${v}`).join('、')}）；寫入 ${result.written.length} 份、未變動 ${result.unchanged.length} 份${plan.s4 ? `；證據 ${plan.s4.evidence.count} 檔／${plan.s4.evidence.bytes} bytes` : ''}`);
     return EXIT_OK;
   } catch (e) {
     if (e instanceof ExitError) {

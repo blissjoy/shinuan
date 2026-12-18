@@ -7,6 +7,8 @@ import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { main } from '../../scripts/art-registry/migrate.mjs';
 import { createRealIo, createSafeFs, sha256Hex } from '../../scripts/art-registry/fs-safe.mjs';
+import { scanBuffer } from '../../scripts/art-registry/secret-scan.mjs';
+import { applyQa, buildEvidence, buildLegacy, renderBlockedReport } from '../../scripts/art-registry/evidence.mjs';
 
 const HEAVY_TIMEOUT = 120_000;
 const MINI = resolve(__dirname, '..', 'fixtures', 'art-registry-migrate', 'mini-repo');
@@ -30,6 +32,7 @@ const cleanBytes: Record<string, string> = {};
 const curatedNoS2b = (() => {
   const c = JSON.parse(readFileSync(resolve(__dirname, '..', '..', 'scripts', 'art-registry', 'curated-sources.json'), 'utf8'));
   delete c.s2b;
+  delete c.s4;
   return c;
 })();
 
@@ -457,4 +460,272 @@ describe('S3b 模型分界（DEV3 D5／D6）', () => {
     expect(modelFor(at, at, rule)).toBe('gemini-nano-banana-3');
     expect(modelFor('2026-12-12T00:00:00Z', at, rule)).toBe('gemini-nano-banana-3');
   }, HEAVY_TIMEOUT);
+});
+
+// ---------------------------------------------------------------------------------------------
+// S3b 整合測試（§7.6 第 12 點）：以合成的 mini 封存（無真實 transcript 內容）端對端驗證
+// verbatim／gemini-web 判定、linkage 報告、連跑兩次 0 寫入，以及四種錯誤情境的結束碼。
+// ---------------------------------------------------------------------------------------------
+describe.skipIf(userProfileTmp())('S3b 端對端（合成 mini 封存）', () => {
+  const CONV = 'aaaaaaaa-0000-4000-8000-000000000001';
+  const BOUNDARY_AT = '2026-12-11T10:29:59Z';
+  const SAVED_AT = '2026-12-10T08:00:00Z';
+  const BRAIN_PREFIX = 'C:\\Users\\Joy\\.gemini\\antigravity\\brain\\';
+  const POSE_PNG = join(MINI_DROPBOX, 'art-assets', 'batches', 'batch-08', 'cutouts', 'pose_mini_body__fur_base.png');
+
+  const csvTime = (iso: string) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})Z$/.exec(iso)!;
+    const h = Number(m[4]);
+    const ap = h >= 12 ? '下午' : '上午';
+    return `${m[1]}/${Number(m[2])}/${Number(m[3])} ${ap} ${h % 12 === 0 ? 12 : h % 12}:${m[5]}:${m[6]}`;
+  };
+  const jl = (o: unknown) => JSON.stringify(o);
+
+  function makeTranscript(boundaryError: string): string {
+    return [
+      jl({ step_index: 1, created_at: SAVED_AT, model: 'planner-x', tool_calls: [{ name: 'generate_image', args: { ImageName: 'pose_mini_body__fur_base', AspectRatio: '1:1', ImagePaths: [], Prompt: '合成提示詞（測試）' } }] }),
+      jl({ step_index: 2, created_at: '2026-12-10T08:00:09Z', type: 'GENERIC', content: `Generated image is saved at ${BRAIN_PREFIX}${CONV}\\gen1.png` }),
+      jl({ step_index: 3, created_at: BOUNDARY_AT, model: 'planner-x', tool_calls: [{ name: 'generate_image', args: { ImageName: 'failed_one', AspectRatio: '1:1', ImagePaths: [], Prompt: '合成失敗呼叫' } }] }),
+      jl({ step_index: 4, created_at: '2026-12-11T10:30:05Z', type: 'GENERIC', error: boundaryError }),
+    ].join('\n') + '\n';
+  }
+
+  // 組出一份 mini 封存＋mini Dropbox＋策展覆寫；mutate 可竄改以製造錯誤情境
+  async function setup(name: string, opts: { boundaryError?: string; csvSha?: string; zipShaOverride?: string } = {}) {
+    const repo = freshRepo(name);
+    expect((await run(['build', '--as-of', AS_OF, '--repo-root', repo])).code).toBe(0);
+    const dropbox = join(work, `${name}-dropbox`);
+    cpSync(MINI_DROPBOX, dropbox, { recursive: true });
+    const poseBytes = readFileSync(POSE_PNG);
+    const ag = join(work, `${name}-ag`);
+    const brain = join(ag, 'brain');
+    mkdirSync(join(brain, CONV, '.system_generated', 'logs'), { recursive: true });
+    const transcript = Buffer.from(makeTranscript(opts.boundaryError ?? 'image failed to generate: model gemini-nano-banana-3 unavailable'), 'utf8');
+    writeFileSync(join(brain, CONV, '.system_generated', 'logs', 'transcript_full.jsonl'), transcript);
+    writeFileSync(join(brain, CONV, 'gen1.png'), poseBytes);
+    const zipPath = join(ag, 'mini-archive.zip');
+    writeFileSync(zipPath, Buffer.from('合成 zip 占位（測試）', 'utf8'));
+    const shaPath = join(ag, 'mini-archive.sha256.txt');
+    writeFileSync(
+      shaPath,
+      `${sha256Hex(transcript)}  ${CONV}/.system_generated/logs/transcript_full.jsonl\n${sha256Hex(poseBytes)}  ${CONV}/gen1.png\n`,
+    );
+    const csvDir = join(dropbox, 'tasks', 'SHINUAN-ART-DEV1', 'evidence');
+    mkdirSync(csvDir, { recursive: true });
+    const csv = [
+      'conv,called_at,image_name,status,out_sha256',
+      `${CONV},${csvTime(SAVED_AT)},pose_mini_body__fur_base,saved,${opts.csvSha ?? sha256Hex(poseBytes)}`,
+      `${CONV},${csvTime(BOUNDARY_AT)},failed_one,error,`,
+    ].join('\n') + '\n';
+    writeFileSync(join(csvDir, 'gemini-genimg.csv'), csv, 'utf8');
+
+    const real = JSON.parse(readFileSync(resolve(__dirname, '..', '..', 'scripts', 'art-registry', 'curated-sources.json'), 'utf8'));
+    const s3b = { ...real.s3b, archiveZipSha256: sha256Hex(readFileSync(zipPath)) };
+    s3b.modelRule = { ...real.s3b.modelRule, expectedBoundaryCalledAt: BOUNDARY_AT };
+    const s2b = {
+      provenance: '測試用',
+      poApprovals: [],
+      reserved: { provenance: '測試用', reason: '測試用待用原因', basis: [{ type: 'po-decision', task: 'SHINUAN-ART-01', decision: 'D8' }], rules: [], expectedCount: 0 },
+      d13: { provenance: '測試用', collection: 'none', commit: 'dde21fbe787f6174794488c6e813a74bf1ec73ad', prNumber: 253, recordDate: '2026-12-16', task: 'SHINUAN-ART-01', decision: 'D13', expectedCount: 0, note: '測試用' },
+      dependsOn: { provenance: '測試用', limbReferenceFurBase: { collection: 'none', manifestField: 'referenceFurBase' }, byteIdenticalCopies: [] },
+      license: {
+        provenance: '測試用',
+        aiCollections: ['exotic_flat_face', 'shared_variants', 'poses', 'limb_masks', 'scene'],
+        d9: { kind: 'po-statement', summary: 'PO 事後聲明（測試）', recordedAt: '2026-12-17', task: 'SHINUAN-ART-01', decision: 'D9' },
+        font: { collection: 'fonts', evidence: { kind: 'license-text', summary: 'OFL 授權全文（測試）', path: 'assets/fonts/mini-font/LICENSE', recordedAt: '2026-12-08', capturedFrom: 'archived-copy' } },
+        riveUnknownReason: 'Rive 授權未知（測試）',
+        referenceUnknownReason: '參考圖授權未知（測試）',
+      },
+    };
+    const curated = { ...curatedNoS2b, s2b, s3b };
+    const report = join(work, `${name}-report`);
+    const args = [...s2aArgs(repo, dropbox, report), '--antigravity-extract', brain, '--antigravity-zip', zipPath, '--antigravity-sha256-list', shaPath];
+    const go = (a = args) => run(a, createRealIo(), { curated, gitShow: async () => null });
+    return { repo, report, args, go, zipPath };
+  }
+
+  it('verbatim／gemini-web 判定、linkage 報告寫出、再跑一次 0 寫入', async () => {
+    const t = await setup('s3b-e2e-ok');
+    const r1 = await t.go();
+    expect(r1.code, r1.err).toBe(0);
+    const pose = readAssets(t.repo, 'poses')[0];
+    expect(pose.source.generator.service).toBe('antigravity-generate-image');
+    expect(pose.source.generator.model).toBe('gemini-3.1-flash-image');
+    expect(pose.source.prompt.fidelity).toBe('verbatim');
+    expect(pose.source.generator.basis.some((b: any) => b.type === 'evidence' && b.id === `antigravity.${CONV}.transcript`)).toBe(true);
+    const exotic = readAssets(t.repo, 'exotic_flat_face')[0];
+    expect(exotic.source.generator.service).toBe('gemini-web');
+    expect(exotic.source.generator.model.state).toBe('unknown');
+    expect(exotic.source.origin).toBe('ai-generated');
+    const linkage = readFileSync(join(t.report, 'antigravity-linkage-report.md'), 'utf8');
+    expect(linkage).toContain(pose.assetId);
+    expect(linkage).toContain('byte-identical');
+  }, HEAVY_TIMEOUT);
+
+  it('第二次連跑：registry 與報告 0 個檔案被寫入', async () => {
+    const t = await setup('s3b-e2e-idem');
+    expect((await t.go()).code).toBe(0);
+    const files = [...ALL_FILES.map((f) => join(t.repo, f)), join(t.report, 'migrate-report.md'), join(t.report, 'antigravity-linkage-report.md')];
+    const stat = () => files.map((f) => readFileSync(f).toString('base64'));
+    const before = stat();
+    const r2 = await t.go();
+    expect(r2.code, r2.err).toBe(0);
+    expect(r2.out).toContain('寫入 0 份');
+    expect(stat()).toEqual(before);
+  }, HEAVY_TIMEOUT);
+
+  it('CSV 對帳不符 → 結束碼 1', async () => {
+    const t = await setup('s3b-e2e-csv', { csvSha: 'f'.repeat(64) });
+    const r = await t.go();
+    expect(r.code).toBe(1);
+    expect(r.err).toContain('CSV 對帳不一致');
+  }, HEAVY_TIMEOUT);
+
+  it('分界不符（失敗呼叫不含分界模型）→ 結束碼 1', async () => {
+    const t = await setup('s3b-e2e-boundary', { boundaryError: 'image failed to generate: quota exceeded' });
+    const r = await t.go();
+    expect(r.code).toBe(1);
+    expect(r.err).toContain('分界');
+  }, HEAVY_TIMEOUT);
+
+  it('zip SHA-256 與策展表不符 → 結束碼 2', async () => {
+    const t = await setup('s3b-e2e-zip');
+    writeFileSync(t.zipPath, Buffer.from('被竄改的 zip', 'utf8'));
+    const r = await t.go();
+    expect(r.code).toBe(2);
+    expect(r.err).toContain('zip SHA-256');
+  }, HEAVY_TIMEOUT);
+
+  it('只給部分 --antigravity-* 參數 → 結束碼 2', async () => {
+    const t = await setup('s3b-e2e-partial');
+    const partial = t.args.filter((_, i, a) => !(a[i] === '--antigravity-zip' || a[i - 1] === '--antigravity-zip'));
+    const r = await t.go(partial);
+    expect(r.code).toBe(2);
+    expect(r.err).toContain('必須同時指定');
+  }, HEAVY_TIMEOUT);
+});
+
+// ---------------------------------------------------------------------------------------------
+// S4 單元測試：機密／內嵌圖片掃描、證據副本與擋下、qa 回填、legacy 清冊
+// ---------------------------------------------------------------------------------------------
+describe('S4 證據掃描與回填', () => {
+  const memFs = (files: Record<string, Buffer | string>) => ({
+    async readFile(p: string) {
+      const k = Object.keys(files).find((x) => resolve(x) === resolve(p));
+      if (!k) throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' });
+      return Buffer.from(files[k] as string | Buffer);
+    },
+  });
+  const ROOT = resolve('X:/mem-dropbox');
+  const at = (rel: string) => join(ROOT, ...rel.split('\\'));
+
+  it('scanBuffer：命中只回報樣式名稱與次數，不回傳內容', () => {
+    const secret = 'ghp_' + 'a'.repeat(36);
+    const r = scanBuffer(Buffer.from(`token=${secret}\nfoo`, 'utf8'));
+    expect(r.secrets).toHaveLength(1);
+    expect(JSON.stringify(r)).not.toContain(secret);
+    expect(r.embedded).toEqual([]);
+    const e = scanBuffer(Buffer.from('<img src="data:image/png;base64,AAAA">', 'utf8'));
+    expect(e.embedded.length).toBeGreaterThan(0);
+    expect(scanBuffer(Buffer.from('一般文字報告，沒有任何機密。', 'utf8'))).toEqual({ secrets: [], embedded: [] });
+  });
+
+  it('buildEvidence：無命中產出索引；有命中放進 blocked 且報告不含命中內容', async () => {
+    const s4 = { copiedAt: '2026-12-17', files: [
+      { id: 'qa-report.a', role: 'qa-report', source: 'tasks\\A\\qa.md', dest: 'tasks/A/qa.md' },
+      { id: 'qa-report.b', role: 'qa-report', source: 'tasks\\B\\qa.md', dest: 'tasks/B/qa.md' },
+    ] };
+    const secret = 'AKIA' + 'B'.repeat(16);
+    const fs = memFs({ [at('tasks\\A\\qa.md')]: 'clean A', [at('tasks\\B\\qa.md')]: `leak ${secret}` });
+    const findings: string[] = [];
+    const ev = await buildEvidence({ s4, byCollection: {}, archive: null, dropboxRoot: ROOT, fs, findings });
+    expect(findings).toEqual([]);
+    expect(ev.stats.count).toBe(2);
+    expect(ev.blocked).toHaveLength(1);
+    expect(ev.blocked[0]!.source).toBe('tasks\\B\\qa.md');
+    expect(renderBlockedReport(ev.blocked)).not.toContain(secret);
+    expect(ev.indexDoc!.files.map((f: any) => f.file)).toEqual(['assets/registry/evidence/tasks/A/qa.md', 'assets/registry/evidence/tasks/B/qa.md']);
+    expect(ev.indexDoc!.files[0].sha256).toBe(sha256Hex(Buffer.from('clean A')));
+  });
+
+  it('buildEvidence：D7 例外只對指定檔＋指定內嵌圖片樣式生效，其他檔同樣式與機密樣式仍命中', async () => {
+    const text = '文字敘述 data:image/ 不含圖片資料';
+    const s4 = {
+      copiedAt: '2026-12-17',
+      scanExceptions: [{ source: 'tasks\\A\\qa.md', patterns: ['data:image/ URI'], reason: '誤判', decision: 'SHINUAN-ART-DEV3 D7' }],
+      files: [
+        { id: 'qa-report.a', role: 'qa-report', source: 'tasks\\A\\qa.md', dest: 'tasks/A/qa.md' },
+        { id: 'qa-report.b', role: 'qa-report', source: 'tasks\\B\\qa.md', dest: 'tasks/B/qa.md' },
+      ],
+    };
+    const ghp = 'ghp_' + 'c'.repeat(36);
+    const run1 = async (a: string, b: string) =>
+      buildEvidence({ s4, byCollection: {}, archive: null, dropboxRoot: ROOT, fs: memFs({ [at('tasks\\A\\qa.md')]: a, [at('tasks\\B\\qa.md')]: b }), findings: [] });
+    const r1 = await run1(text, 'clean');
+    expect(r1.blocked).toEqual([]);
+    expect(r1.exceptions).toHaveLength(1);
+    expect(r1.exceptions[0]).toMatchObject({ source: 'tasks\\A\\qa.md', decision: 'SHINUAN-ART-DEV3 D7' });
+    const r2 = await run1(text, text);
+    expect(r2.blocked.map((b) => b.source)).toEqual(['tasks\\B\\qa.md']);
+    const r3 = await run1(`${text} ${ghp}`, 'clean');
+    expect(r3.blocked.some((b) => b.source === 'tasks\\A\\qa.md' && b.kind === 'secret')).toBe(true);
+    const r4 = await run1(`${text} "inlineData"`, 'clean');
+    expect(r4.blocked.some((b) => b.source === 'tasks\\A\\qa.md' && b.kind === 'embedded')).toBe(true);
+  });
+
+  it('buildEvidence：來源不存在與條目引用無副本的證據都是 FINDING', async () => {
+    const s4 = { copiedAt: '2026-12-17', files: [{ id: 'x', role: 'qa-report', source: 'tasks\\Z\\none.md', dest: 'tasks/Z/none.md' }] };
+    const byCollection = { c: [{ assetId: 'c:1', source: { prompt: { ref: { type: 'evidence', id: 'ghost.id' } } } }] };
+    const findings: string[] = [];
+    await buildEvidence({ s4, byCollection, archive: null, dropboxRoot: ROOT, fs: memFs({}), findings });
+    expect(findings.some((f) => f.includes('證據來源不存在'))).toBe(true);
+    expect(findings.some((f) => f.includes('ghost.id'))).toBe(true);
+  });
+
+  it('applyQa：回填有紀錄者、沒有紀錄者維持 unknown、重複歸屬為 FINDING', () => {
+    const mk = (file: string) => ({ assetId: `c:${file}`, version: 1, output: { file }, approvals: {} as any });
+    const a = mk('a.png');
+    const b = mk('b.png');
+    const s4 = {
+      qaNoHashReason: '報告未綁定雜湊', qaActorUnknownReason: '未署名', qaDateUnknownReason: '未記日期', qaNotFoundReason: '查無 QA 報告',
+      qaApprovals: [{ id: 'g1', files: ['a.png'], records: [{ result: 'PASS', method: 'independent-qa', actor: null, date: '2026-12-02', basis: [], evidenceIds: ['qa.x'], note: '測試 QA' }] }],
+    };
+    const findings: string[] = [];
+    const r = applyQa({ byCollection: { c: [a, b] }, s4, poGroups: [], haveIds: new Set(['qa.x']), findings });
+    expect(findings).toEqual([]);
+    expect(r.perGroup).toEqual({ g1: 1 });
+    expect(r.stillUnknown).toEqual(['c:b.png']);
+    expect(a.approvals.qa[0]).toMatchObject({ result: 'PASS', date: '2026-12-02', boundSha256: { state: 'unknown', reason: '報告未綁定雜湊' }, actor: { state: 'unknown' } });
+    expect(a.approvals.qa[0].note).toContain('qa.x');
+    expect(b.approvals.qa).toMatchObject({ state: 'unknown', reason: '查無 QA 報告' });
+    // 證據 id 沒有副本、同一檔屬多組
+    const f2: string[] = [];
+    applyQa({ byCollection: { c: [mk('a.png')] }, s4: { ...s4, qaApprovals: [s4.qaApprovals[0], { ...s4.qaApprovals[0], id: 'g2' }] }, poGroups: [], haveIds: new Set(), findings: f2 });
+    expect(f2.some((x) => x.includes('沒有副本'))).toBe(true);
+    expect(f2.some((x) => x.includes('重複'))).toBe(true);
+  });
+
+  it('buildLegacy：依種類排序、LF、雜湊不符為 FINDING', async () => {
+    const body = Buffer.from('old art');
+    const csvRows = [
+      { inventory_id: 'D1', path: 'art-assets/batches/b1/x.png', class: '歷史', subclass: 'batch', sha256_bytes: sha256Hex(body) },
+      { inventory_id: 'D2', path: 'tasks/SHINUAN-ART-PILOT/p.png', class: '歷史', subclass: 'pilot', sha256_bytes: sha256Hex(body) },
+      { inventory_id: 'D3', path: 'art-assets/batches/b1/3d-poc/y.png', class: '歷史', subclass: 'poc', sha256_bytes: 'x' },
+      { inventory_id: 'D4', path: 'art-assets/old/z.png', class: '現行', subclass: 'cur', sha256_bytes: sha256Hex(body) },
+    ];
+    const legacy = { csvClass: '歷史', pilotPrefix: 'tasks/SHINUAN-ART-PILOT/', excludePathContains: ['3d-poc'], explicit: [{ inventoryId: 'D4', kind: 'superseded-raw', replacedBy: ['c:new'], basis: '測試依據' }] };
+    const fs = memFs({ [at('art-assets\\batches\\b1\\x.png')]: body, [at('tasks\\SHINUAN-ART-PILOT\\p.png')]: body, [at('art-assets\\old\\z.png')]: body });
+    const findings: string[] = [];
+    const r = await buildLegacy({ legacy, csvRows, dropboxRoot: ROOT, fs, findings });
+    expect(findings).toEqual([]);
+    expect(r.count).toBe(3);
+    const text = r.bytes.toString('utf8');
+    expect(text).not.toContain('\r');
+    expect(text.indexOf('superseded-raw')).toBeLessThan(text.indexOf('historical-batch'));
+    expect(text.indexOf('historical-batch')).toBeLessThan(text.indexOf('| pilot |'));
+    expect(text).toContain('LEG-0003');
+    const bad = await buildLegacy({ legacy, csvRows: [{ ...csvRows[0], sha256_bytes: '0'.repeat(64) }], dropboxRoot: ROOT, fs, findings: (findings.length = 0, findings) });
+    expect(findings.some((f) => f.includes('不符'))).toBe(true);
+    void bad;
+  });
 });

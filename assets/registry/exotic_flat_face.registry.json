@@ -87,7 +87,7 @@
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
         },
         "po": {
           "state": "unknown",
@@ -180,10 +180,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -327,10 +353,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -437,10 +489,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -584,10 +662,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -694,10 +798,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -841,10 +971,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -951,10 +1107,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -1061,10 +1243,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -1171,10 +1379,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -1281,10 +1515,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -1391,10 +1651,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -1501,10 +1787,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -1611,10 +1923,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -1721,10 +2059,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -1868,10 +2232,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -1978,10 +2368,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -2125,10 +2541,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -2235,10 +2677,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -2382,10 +2850,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -2492,10 +2986,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -2602,10 +3122,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -2712,10 +3258,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -2822,10 +3394,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -2969,10 +3567,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -3079,10 +3703,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -3189,10 +3839,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -3299,10 +3975,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -3409,10 +4111,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -3519,10 +4247,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -3629,10 +4383,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -3739,10 +4519,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -3849,10 +4655,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -3959,10 +4791,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -4069,10 +4927,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -4179,10 +5063,61 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          },
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": "GitHub Copilot Free",
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 108
+              },
+              {
+                "type": "commit",
+                "sha": "28939a17da4c5c708cb60c30d113098b5c145a2c"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01c 後腿補圖獨立 QA PASS（報告未載明日期）；證據副本：qa-report.shinuan-b1-01c"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -4289,10 +5224,61 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          },
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": "GitHub Copilot Free",
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 108
+              },
+              {
+                "type": "commit",
+                "sha": "28939a17da4c5c708cb60c30d113098b5c145a2c"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01c 後腿補圖獨立 QA PASS（報告未載明日期）；證據副本：qa-report.shinuan-b1-01c"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -4399,10 +5385,61 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          },
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": "GitHub Copilot Free",
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 108
+              },
+              {
+                "type": "commit",
+                "sha": "28939a17da4c5c708cb60c30d113098b5c145a2c"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01c 後腿補圖獨立 QA PASS（報告未載明日期）；證據副本：qa-report.shinuan-b1-01c"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -4509,10 +5546,61 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          },
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": "GitHub Copilot Free",
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 108
+              },
+              {
+                "type": "commit",
+                "sha": "28939a17da4c5c708cb60c30d113098b5c145a2c"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01c 後腿補圖獨立 QA PASS（報告未載明日期）；證據副本：qa-report.shinuan-b1-01c"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -4619,10 +5707,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -4729,10 +5843,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -4839,10 +5979,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -4949,10 +6115,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -5059,10 +6251,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -5206,10 +6424,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -5316,10 +6560,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -5426,10 +6696,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -5536,10 +6832,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -5646,10 +6968,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",
@@ -5756,10 +7104,36 @@
         ]
       },
       "approvals": {
-        "qa": {
-          "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
-        },
+        "qa": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": {
+              "state": "unknown",
+              "reason": "報告未署名執行者"
+            },
+            "date": {
+              "state": "unknown",
+              "reason": "報告未載明日期"
+            },
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定"
+            },
+            "assetVersion": 1,
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）；證據副本：qa-report.shinuan-b1-01"
+          }
+        ],
         "po": [
           {
             "decision": "approved",

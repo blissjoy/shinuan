@@ -87,7 +87,7 @@
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
         },
         "po": [
           {
@@ -222,7 +222,7 @@
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
         },
         "po": [
           {
@@ -357,7 +357,7 @@
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
         },
         "po": [
           {
@@ -492,7 +492,7 @@
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
         },
         "po": [
           {
@@ -627,7 +627,7 @@
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
         },
         "po": [
           {
@@ -762,7 +762,7 @@
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
         },
         "po": [
           {
@@ -897,7 +897,7 @@
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
         },
         "po": [
           {
@@ -1032,7 +1032,7 @@
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
         },
         "po": [
           {
@@ -1167,7 +1167,7 @@
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
         },
         "po": [
           {
@@ -1302,7 +1302,7 @@
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
         },
         "po": [
           {
@@ -1437,7 +1437,7 @@
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
         },
         "po": [
           {
@@ -1572,7 +1572,7 @@
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
         },
         "po": [
           {
@@ -1707,7 +1707,7 @@
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
         },
         "po": [
           {
@@ -1842,7 +1842,7 @@
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
         },
         "po": [
           {
@@ -1977,7 +1977,7 @@
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
         },
         "po": [
           {
@@ -2112,7 +2112,7 @@
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
         },
         "po": [
           {
@@ -2247,7 +2247,7 @@
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
         },
         "po": [
           {
@@ -2382,7 +2382,7 @@
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
         },
         "po": [
           {
@@ -2517,7 +2517,7 @@
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
         },
         "po": [
           {
@@ -2652,7 +2652,7 @@
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
         },
         "po": [
           {
@@ -2787,7 +2787,7 @@
       "approvals": {
         "qa": {
           "state": "unknown",
-          "reason": "逐資產 QA 紀錄未回填：QA 報告副本屬 DEV-3 S4 證據，待 PO 裁定是否補登"
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
         },
         "po": [
           {

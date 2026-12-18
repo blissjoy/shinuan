@@ -8,6 +8,7 @@ import { createRawResolver } from './dropbox-index.mjs';
 import { applyS2b } from './s2b.mjs';
 import { loadArchive, parseCsv } from './antigravity.mjs';
 import { applyS3b } from './s3b.mjs';
+import { applyQa, buildEvidence, buildLegacy } from './evidence.mjs';
 import { ExitError, EXIT_INPUT } from './fs-safe.mjs';
 
 const REGISTRY_DIR = 'assets/registry';
@@ -248,10 +249,12 @@ export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = n
 
   // S3b 回填（有 --antigravity-* 才套用）
   let s3bResult = null;
+  /** @type {any} */
+  let archive = null;
   if (antigravity) {
     if (!curated.s3b) throw new ExitError(EXIT_INPUT, '策展表缺 s3b 區塊，無法套用 Antigravity 來源鏈');
     if (!dropboxRoot) throw new ExitError(EXIT_INPUT, '--antigravity-* 必須搭配 --dropbox-root');
-    const archive = await loadArchive({ fs, ...antigravity, expectedZipSha256: curated.s3b.archiveZipSha256 });
+    archive = await loadArchive({ fs, ...antigravity, expectedZipSha256: curated.s3b.archiveZipSha256 });
     let csvBytes;
     try {
       csvBytes = await fs.readFile(join(dropboxRoot, ...curated.s3b.csvPath.split('\\')));
@@ -275,6 +278,35 @@ export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = n
     });
   }
 
+  // S4：證據副本、approvals.qa 回填、legacy 清冊（curated 有 s4 區塊才套用）
+  /** @type {{ rel: string, path: string, bytes: Buffer }[]} */
+  const extra = [];
+  /** @type {any} */
+  let s4Result = null;
+  /** @type {any} */
+  let evidenceIndexDoc = null;
+  if (curated.s4) {
+    if (!dropboxRoot) throw new ExitError(EXIT_INPUT, 'curated 含 s4 區塊時必須指定 --dropbox-root');
+    const ev = await buildEvidence({ s4: curated.s4, byCollection, archive, dropboxRoot, fs, findings });
+    s4Result = { evidence: ev.stats, blocked: ev.blocked, exceptions: ev.exceptions, qa: null, legacy: null };
+    if (ev.blocked.length === 0) {
+      for (const c of ev.copies) extra.push({ rel: c.rel, path: abs(repoRoot, c.rel), bytes: c.bytes });
+      evidenceIndexDoc = ev.indexDoc;
+      s4Result.qa = applyQa({ byCollection, s4: curated.s4, poGroups: curated.s2b?.poApprovals ?? [], haveIds: new Set((ev.indexDoc?.files ?? []).map((/** @type {any} */ f) => f.id)), findings });
+      const lg = curated.s4.legacy;
+      let csvBytes;
+      try {
+        csvBytes = await fs.readFile(join(dropboxRoot, ...lg.csvPath.split('\\')));
+      } catch (e) {
+        if (/** @type {any} */ (e)?.code === 'ENOENT') throw new ExitError(EXIT_INPUT, `legacy 盤點 CSV 不存在：${lg.csvPath}`);
+        throw e;
+      }
+      const legacy = await buildLegacy({ legacy: lg, csvRows: parseCsv(csvBytes.toString('utf8')), dropboxRoot, fs, findings });
+      extra.push({ rel: lg.output, path: abs(repoRoot, lg.output), bytes: legacy.bytes });
+      s4Result.legacy = { count: legacy.count, byKind: legacy.byKind };
+    }
+  }
+
   // 組成各份文件
   /** @type {{ rel: string, doc: any }[]} */
   const docs = [];
@@ -290,6 +322,7 @@ export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = n
       },
     });
   }
+  if (evidenceIndexDoc) docs.push({ rel: idx.evidenceIndexFile, doc: evidenceIndexDoc });
   docs.push({ rel: INDEX_FILE, doc: idx });
 
   const files = docs.map(({ rel, doc }) => ({ rel, path: abs(repoRoot, rel), bytes: Buffer.from(canon.serialize(doc), 'utf8'), doc }));
@@ -300,6 +333,8 @@ export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = n
   return {
     s2b: s2bResult,
     s3b: s3bResult,
+    s4: s4Result,
+    extra,
     files,
     findings,
     counts,
