@@ -94,7 +94,7 @@ docs/architecture/asset-registry.schema.json      單一 schema；以 kind 區�
 | fonts | 沒有 JSON 清冊 | `runtimeRef` 填 `na` 標記 | — |
 
 - **覆蓋範圍：** index 每個集合都有 `coverageGlobs`。DEV-2 以 glob 列出實檔，要求每個實檔剛好對到 1 筆登錄，每筆登錄的 `output.file` 都在 glob 範圍內。有 runtime 清冊的集合另外做清冊雙向檢查。
-- **R6 範圍：** 有 runtime 清冊的 6 個集合（6 份 PNG＋rive），`classification=formal` 的條目 `runtimeRef` 不得為標記；art_references 與 fonts 沒有清冊，不受此限。
+- **R6 範圍：** 有 runtime 清冊的 7 個集合（6 份 PNG＋rive），`classification=formal` 的條目 `runtimeRef` 不得為標記；art_references 與 fonts 沒有清冊，不受此限。
 - **Rive probe：** `databind_probe*.riv` 不在 Rive 清冊範圍，登錄為 `classification=test`，`runtimeRef` 填 `na`。
 - 位元組數、寬高、Anchor 只保留在 runtime 清冊，登錄檔不重複存。
 
@@ -210,7 +210,7 @@ UTF-8 無 BOM、LF、2 空白縮排、檔尾 1 個換行。`assets` 依 `assetId
 | R3 | `status=reserved` 若且唯若有 `reserved` 區塊 |
 | R4 | `version=1` 則 `history` 為標記；否則為陣列 |
 | R5 | `license.status=verified` 則 evidence 為陣列、origin 已知；AI 素材 4 類（條款版本、帳號方案、生成日期、Prompt 紀錄）各至少 1 筆，**可為當時紀錄、存檔副本或已標示的 PO 事後聲明**（ART-01 D20）；`third-party` 要有 `license-text` 或 `contract`（當時紀錄或存檔副本）；外包或人工要有 `contract` |
-| R6 | 有 runtime 清冊的 6 個集合中，`classification=formal` 則 `runtimeRef` 不是標記 |
+| R6 | 有 runtime 清冊的 7 個集合中，`classification=formal` 則 `runtimeRef` 不是標記 |
 | R7 | `status=production` 則 `classification=formal` |
 | L1 | `capturedFrom=after-the-fact-statement` 則必填 `statedBy:"PO"`，且 `ref.type ∈ {po-decision, issue-comment, evidence}`；其他 `capturedFrom` 不得有 `statedBy` |
 | G1 | `service=antigravity-generate-image` 則 `model` 為已知字串，且 `basis` 至少 1 筆 `evidence` |
@@ -339,7 +339,7 @@ fixtures 的 `dev2-only/` 共 10 份：schema 應通過，由 DEV-2 另行判定
 
 ### 11.1 DEV-2（#271）驗證 CLI
 
-- **輸入：** `assets/registry/index.json`、9 份 collection、`assets/registry/evidence/index.json`、證據副本、`docs/architecture/asset-registry.schema.json`、6 份有清冊集合的 runtime 清冊、coverageGlobs 列出的實檔；環境變數 `rootEnvVar`。
+- **輸入：** `assets/registry/index.json`、9 份 collection、`assets/registry/evidence/index.json`、證據副本、`docs/architecture/asset-registry.schema.json`、7 份有清冊集合的 runtime 清冊、coverageGlobs 列出的實檔；環境變數 `rootEnvVar`。
 - **驗證器：** ajv，使用 Draft 2020-12 入口，`strict: true`、`allErrors: true`（本任務 schema 已通過 strict 編譯）。schema 錯誤訊息會回顯原值，DEV-2 必須自己產生遮罩後的報告。
 - **檢查順序：** (1) JSON 解析，(2) schema，(3) 路徑檢查（任何讀檔之前），(4) 跨檔、跨條目、證據副本雜湊，(5) 第 6 節推導。
 - **報告：** JSON＋Markdown。JSON 建議 `{reportSchemaVersion, baseSha, summary{registryTotal, formalPngDenominator:204, byCollection{}, pass, fail, warn, unavailable, productionEligibleTrue, licenseBasisAfterTheFact}, findings[{code, severity, assetId|evidenceId, field}], derived[{assetId, productionEligible, licenseBasis, reasons[]}]}`。findings 不放路徑全文、不放證據內容。

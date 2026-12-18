@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:shinuan:art:asset-registry:schema:1",
   "title": "SHINUAN 統一美術資產登錄檔（registry）Schema v1（R4＋DEV-3 說明勘誤）",
-  "description": "DEV-1（#270）設計 R4 定稿，另於 DEV-3（#272）依 DEV1 D10、D11 勘誤說明字串（資料規則未變）；依 SHINUAN-ART-DEV1 po-decisions D2～D6 與 SHINUAN-ART-01 D20；已由 tests/unit/asset-registry-schema.test.ts 以 ajv strict:true 編譯驗證。驗證器依 D2 Q10 採 ajv（Draft 2020-12 入口）。只使用 Draft 2020-12 關鍵字子集：type、enum、const、required、properties、additionalProperties、items、minItems、maxItems、uniqueItems、minLength、maxLength、minimum、minProperties、propertyNames、pattern、allOf、anyOf、oneOf、not、if/then/else、contains、$ref/$defs；不使用 format。一份文件只能是 index、collection、evidence-index 三者之一（以 kind 區分）。",
+  "description": "DEV-1（#270）設計 R4 定稿，另於 DEV-3（#272）依 DEV1 D10、D11 勘誤說明字串，並依 PO D12 納入 pattern_masks 集合及其識別碼、清冊與驗證規則；依 SHINUAN-ART-DEV1 po-decisions D2～D6 與 SHINUAN-ART-01 D20；已由 tests/unit/asset-registry-schema.test.ts 以 ajv strict:true 編譯驗證。驗證器依 D2 Q10 採 ajv（Draft 2020-12 入口）。只使用 Draft 2020-12 關鍵字子集：type、enum、const、required、properties、additionalProperties、items、minItems、maxItems、uniqueItems、minLength、maxLength、minimum、minProperties、propertyNames、pattern、allOf、anyOf、oneOf、not、if/then/else、contains、$ref/$defs；不使用 format。一份文件只能是 index、collection、evidence-index 三者之一（以 kind 區分）。",
   "oneOf": [
     { "$ref": "#/$defs/indexDocument" },
     { "$ref": "#/$defs/collectionDocument" },

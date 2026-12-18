@@ -21,7 +21,7 @@ const extOf = (/** @type {string} */ p) => {
   const m = /\.([A-Za-z0-9]+)$/.exec(fileName(p));
   return m ? m[1].toLowerCase() : '';
 };
-const PNG_COLLECTIONS = ['exotic_flat_face', 'shared_variants', 'poses', 'limb_masks', 'scene'];
+const PNG_COLLECTIONS = ['exotic_flat_face', 'shared_variants', 'poses', 'limb_masks', 'pattern_masks', 'scene'];
 
 /** 文件行轉安全錨點文字：去 Markdown 記號、絕對路徑改寫為檔名、壓縮空白、限長。 */
 function cleanLine(/** @type {string} */ s) {
@@ -310,6 +310,25 @@ export async function applyS4b({ byCollection, s4b, s4Files, runtimeItems, riveM
   // ── PNG 五集合
   for (const collection of PNG_COLLECTIONS) {
     for (const e of byCollection[collection] ?? []) {
+      if (collection === 'pattern_masks') {
+        // ART-02 只證實 cutout 雜湊及毛底依賴，不能推論生成來源或上傳參考。
+        upstreamCount.set(e.assetId, 0);
+        const reasons = {
+          origin: '來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊',
+          rawPath: 'pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑',
+          prompt: '未取得可逐資產對應的原始 Prompt 證據',
+          generator: '未取得可逐資產驗證的生成器紀錄',
+          references: 'runtime manifest 僅提供毛底參照，不代表生成時上傳參考',
+        };
+        for (const [key, reason] of Object.entries(reasons)) {
+          if (isPending(e.source[key])) e.source[key] = unknown(reason);
+        }
+        e.source.retouch = unknown('未取得逐資產人工修圖紀錄');
+        if (isPending(e.processing)) e.processing = unknown('pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據');
+        if (isPending(e.dependsOn)) e.dependsOn = unknown(R.dependsOnNone);
+        e.license = { status: 'unknown', evidence: unknown('pattern_masks 原始來源授權證據尚未完成核驗') };
+        continue;
+      }
       const L = linkage[e.assetId] ?? null;
       const rt = runtimeItems.get(e.assetId);
       const rawPath = typeof e.source.rawPath === 'string' ? e.source.rawPath : null;
@@ -600,11 +619,11 @@ export function renderTraceReport(/** @type {{ rows: any[], fields: any, s4b: an
   L.push('- L5：`generator.model` 與 `generator.parameters` 皆已知（非標記）。');
   L.push('- L6：`license.status=verified`；另列 `licenseBasis`。');
   L.push('- L7：`approvals.po` 有 `decision=approved`、`boundSha256`＝`output.sha256`、`assetVersion`＝`version` 的紀錄。');
-  L.push('', '## 2. 分母 204（5 份 PNG runtime 清冊，依 D3 與 S13／#258 同口徑）', '');
+  L.push('', '## 2. 分母 ' + png.length + '（PNG runtime 清冊，WP-A 欄保留原始基準）', '');
   L.push(`分母實數：${png.length}。`, '');
   L.push('| 等級 | 分子／分母 | 比率 | WP-A 原值（SHINUAN-ART-01 WP-A-report.md 第 162～168 行） |', '| --- | --- | --- | --- |');
   for (const k of LV) L.push(`| ${k} | ${count(png, k)}／${png.length} | ${pct(count(png, k), png.length)} | ${/** @type {any} */ (WPA)[k]}／204 |`);
-  L.push('', '## 3. 分母 218（登記冊全部條目）', '');
+  L.push('', '## 3. 分母 ' + t.rows.length + '（登記冊全部條目）', '');
   L.push(`分母實數：${all.length}。`, '');
   L.push('| 等級 | 分子／分母 | 比率 |', '| --- | --- | --- |');
   for (const k of LV) L.push(`| ${k} | ${count(all, k)}／${all.length} | ${pct(count(all, k), all.length)} |`);
@@ -620,7 +639,7 @@ export function renderTraceReport(/** @type {{ rows: any[], fields: any, s4b: an
   for (const r of all) if (r.licenseBasis) lb[r.licenseBasis] = (lb[r.licenseBasis] ?? 0) + 1;
   if (Object.keys(lb).length === 0) L.push('- 無 verified 條目');
   for (const [k, v] of Object.entries(lb).sort()) L.push(`- ${k}：${v}`);
-  L.push('', '## 6. 欄位回填統計（分母 218）', '');
+  L.push('', '## 6. 欄位回填統計（分母 ' + t.rows.length + '）', '');
   for (const [name, s] of Object.entries(t.fields)) {
     const mk = Object.entries(/** @type {any} */ (s).markers).sort();
     const mTotal = mk.reduce((a, [, v]) => a + /** @type {number} */ (v), 0);

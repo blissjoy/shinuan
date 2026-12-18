@@ -37,6 +37,11 @@ export async function applyS2b({ byCollection, s2b, repoRoot, fs, gitShow, findi
     e.approvals.qa = unknown(R_QA_PENDING);
   }
 
+  for (const e of byCollection.pattern_masks ?? []) {
+    e.approvals.po = unknown('尚無逐資產 PO 核准紀錄');
+    e.approvals.qa = unknown('本次整合尚無獨立 QA 紀錄');
+  }
+
   // Q13 B 批次核准
   let poFilled = 0;
   for (const g of s2b.poApprovals) {
@@ -56,7 +61,7 @@ export async function applyS2b({ byCollection, s2b, repoRoot, fs, gitShow, findi
         date: g.date,
         basis: r.basis,
         boundSha256: unknown(R_NO_HASH_BIND),
-        assetVersion: e.version,
+        assetVersion: 1, // Q13 B 只涵蓋原始批次
         note: r.note,
       }));
       poFilled++;
@@ -79,8 +84,10 @@ export async function applyS2b({ byCollection, s2b, repoRoot, fs, gitShow, findi
     const commitSha = sha256Hex(blob);
     const match = commitSha === e.output.sha256;
     d13Rows.push({ file: e.output.file, assetId: e.assetId, outputSha: e.output.sha256, commitSha, match });
-    if (!match) continue;
-    e.status = 'approved';
+    // D13 僅追認原版。即使換版後又還原相同位元組，也不能沿用舊核准。
+    const original = e.version === 1 ? e.output : e.history[0];
+    if (original.sha256 !== commitSha) continue;
+    if (e.version === 1) e.status = 'approved';
     const po = Array.isArray(e.approvals.po) ? e.approvals.po : [];
     po.push({
       decision: 'approved',
@@ -91,7 +98,7 @@ export async function applyS2b({ byCollection, s2b, repoRoot, fs, gitShow, findi
         { type: 'po-decision', task: d.task, decision: d.decision },
       ],
       boundSha256: commitSha,
-      assetVersion: e.version,
+      assetVersion: 1,
       note: d.note,
     });
     e.approvals.po = po;

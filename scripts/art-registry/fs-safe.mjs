@@ -167,7 +167,7 @@ function safeCheckRoot(p, roots, fallback) {
  * @param {ReturnType<typeof createRealIo>} cfg.io
  * @param {string[]} cfg.readRoots 讀取允許根目錄
  * @param {string[]} [cfg.readFiles] 讀取允許的確切檔案（不放行所在目錄；預審 R1 N8）
- * @param {{ root: string, allow: (relPosix: string) => boolean }[]} cfg.writeRules 寫入白名單（根目錄＋相對路徑判斷）
+ * @param {{ root: string, allow: (relPosix: string) => boolean, allowDir?: (relPosix: string) => boolean }[]} cfg.writeRules 寫入白名單（根目錄＋相對路徑判斷）
  */
 export function createSafeFs({ io, readRoots, readFiles = [], writeRules }) {
   const exactFiles = new Set(readFiles.map((f) => lower(resolve(f))));
@@ -228,7 +228,11 @@ export function createSafeFs({ io, readRoots, readFiles = [], writeRules }) {
     },
     mkdir: (/** @type {string} */ p, /** @type {any} */ o) => {
       literalCheck(p, '建立目錄目標');
-      if (!writeRules.some((w) => isWithin(w.root, p))) throw new ExitError(EXIT_INPUT, '建立目錄目標不在白名單內');
+      if (!writeRules.some((w) => {
+        if (!isWithin(w.root, p)) return false;
+        const rel = resolve(p).slice(resolve(w.root).length + 1).split(sep).join('/');
+        return !rel || w.allowDir?.(rel);
+      })) throw new ExitError(EXIT_INPUT, '建立目錄目標不在白名單內');
       const root = safeCheckRoot(p, [...readRoots, ...writeRules.map((w) => w.root)], null);
       if (!root) throw new ExitError(EXIT_INPUT, '建立目錄目標不在安全根目錄內');
       return (async () => { await assertNoSymlinkComponents(io, root, p, '建立目錄目標'); return io.mkdir(p, o); })();

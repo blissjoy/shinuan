@@ -254,6 +254,49 @@ export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = n
     }
   }
 
+  for (const e of byCollection.pattern_masks ?? []) {
+    e.history = na('首次納入資產登錄，沒有可回推的登錄前版本歷史');
+  }
+
+  // 只繼承版本鏈。來源、狀態與核准仍由策展資料及 Git 證據重建。
+  for (const c of idx.collections) {
+    let prior;
+    try {
+      prior = await readJson(fs, repoRoot, c.registryFile);
+    } catch (err) {
+      if (/** @type {any} */ (err)?.code === 'ENOENT') continue;
+      throw err;
+    }
+    if (prior.collection !== c.collection || !Array.isArray(prior.assets)) {
+      throw new ExitError(EXIT_INPUT, `既有清冊結構不符：${c.registryFile}`);
+    }
+    const previous = new Map();
+    for (const old of prior.assets) {
+      const chain = Array.isArray(old.history) ? old.history : [];
+      if (previous.has(old.assetId) || old.version !== chain.length + 1 ||
+          chain.some((/** @type {any} */ h, /** @type {number} */ i) => h.version !== i + 1) ||
+          !/^[a-f0-9]{64}$/.test(old.output?.sha256)) {
+        throw new ExitError(EXIT_INPUT, `既有清冊版本鏈不符：${old.assetId}`);
+      }
+      previous.set(old.assetId, old);
+    }
+    for (const e of byCollection[c.collection] ?? []) {
+      const old = previous.get(e.assetId);
+      if (!old) continue;
+      e.version = old.version;
+      if (old.version > 1) e.history = old.history;
+      if (old.output.sha256 === e.output.sha256) continue;
+      e.history = [...(Array.isArray(old.history) ? old.history : []), {
+        version: old.version,
+        sha256: old.output.sha256,
+        retiredAt: asOf ?? unknown('未指定換版日期'),
+        reason: '重建時輸出 SHA-256 與前版不同，保留前版雜湊供追溯。',
+        basis: [{ type: 'po-decision', task: 'SHINUAN-ART-DEV3', decision: 'D12' }],
+      }];
+      e.version++;
+    }
+  }
+
   // S2b 回填（curated 有 s2b 區塊才套用）
   const s2bResult = curated.s2b ? await applyS2b({ byCollection, s2b: curated.s2b, repoRoot, fs, gitShow, findings }) : null;
 
@@ -348,6 +391,19 @@ export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = n
       extra.push({ rel: lg.output, path: abs(repoRoot, lg.output), bytes: legacy.bytes });
       s4Result.legacy = { count: legacy.count, byKind: legacy.byKind };
     }
+  }
+
+  // S4 策展的舊批次 QA 僅適用首次登錄版本。
+  if (s4Result) {
+    for (const e of Object.values(byCollection).flat()) {
+      if (e.version > 1 && Array.isArray(e.approvals.qa)) {
+        for (const record of e.approvals.qa) record.assetVersion = 1;
+      }
+    }
+  }
+
+  for (const e of byCollection.pattern_masks ?? []) {
+    if (s4Result && !Array.isArray(e.approvals.qa)) e.approvals.qa = unknown('本次整合尚無獨立 QA 紀錄');
   }
 
   // S4b 最終掃描（S4 applyQa 之後）與 L1～L7 追溯計算

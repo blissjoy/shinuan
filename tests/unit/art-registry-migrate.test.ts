@@ -265,6 +265,7 @@ describe('T5 路徑圍堵', () => {
     const fs = createSafeFs({ io: createRealIo(), readRoots: [root], writeRules: [{ root, allow: (rel: string) => rel === 'ok.json' }] });
     expect(() => fs.writeFile(join(root, 'bad.json'), Buffer.from('x'), { flag: 'wx' })).toThrow();
     expect(() => fs.writeFile(join(work, 'outside.json'), Buffer.from('x'), { flag: 'wx' })).toThrow();
+    expect(() => fs.mkdir(join(root, 'arbitrary'), { recursive: true })).toThrow(/白名單/);
     await fs.writeFile(join(root, 'ok.json'), Buffer.from('x'), { flag: 'wx' });
     expect(readFileSync(join(root, 'ok.json'), 'utf8')).toBe('x');
   }, HEAVY_TIMEOUT);
@@ -282,6 +283,10 @@ function s2aArgs(repo: string, dropbox: string, report: string, asOf = AS_OF) {
 
 function readAssets(repo: string, collection: string) {
   return JSON.parse(readFileSync(join(repo, `assets/registry/${collection}.registry.json`), 'utf8')).assets as any[];
+}
+
+if (userProfileTmp()) {
+  console.warn('略過 S2a 與 S3b 遷移測試，請將 TEMP 和 TMP 設為使用者目錄外的安全路徑（例如 D:/Temp）後重跑。');
 }
 
 describe.skipIf(userProfileTmp())('S2a Dropbox 回填 rawPath／rawSha256／rawStage', () => {
@@ -433,8 +438,33 @@ describe('S2b 回填', () => {
     mutate(s2b, ids);
     const git = gitShow ?? (async (_c: string, p: string) => readFileSync(join(repo, p)));
     const res = await run(['build', '--as-of', AS_OF, '--repo-root', repo], createRealIo(), { curated: { ...curatedNoS2b, s2b }, gitShow: git });
-    return { repo, res };
+    return { repo, res, curated: { ...curatedNoS2b, s2b } };
   }
+
+  it('換版保留 D13 原版核准，重建與 check 冪等', async () => {
+    const { repo, res, curated } = await buildS2b('s2b-history');
+    expect(res.code, res.err).toBe(0);
+    const path = join(repo, 'assets/registry/poses.registry.json');
+    const prior = JSON.parse(readFileSync(path, 'utf8'));
+    const pose = prior.assets[0];
+    const oldBytes = Buffer.from('D13 original');
+    const oldSha = sha256Hex(oldBytes);
+    pose.output.sha256 = oldSha;
+    pose.approvals.po.at(-1).boundSha256 = oldSha;
+    writeFileSync(path, JSON.stringify(prior));
+    const gitShow = async (_c: string, file: string) => file === pose.output.file ? oldBytes : readFileSync(join(repo, file));
+    const invoke = (args: string[]) => run([...args, '--repo-root', repo], createRealIo(), { curated, gitShow });
+    const build = ['build', '--as-of', AS_OF];
+    const result = await invoke(build);
+    expect(result.code, result.err).toBe(0);
+    const updated = readAssets(repo, 'poses')[0];
+    expect(updated).toMatchObject({ version: 2, status: 'processed', history: [{ version: 1, sha256: oldSha, retiredAt: AS_OF }] });
+    expect(updated.approvals.po).toEqual(pose.approvals.po);
+    const first = snapshot(repo);
+    expect((await invoke(['build', '--as-of', '2026-12-18'])).code).toBe(0);
+    expect(snapshot(repo)).toEqual(first);
+    expect((await invoke(['check'])).code).toBe(0);
+  }, HEAVY_TIMEOUT);
 
   it('D13 位元組相符：poses 為 approved 並綁定雜湊；待用、批次核准、授權依策展區塊回填', async () => {
     const { repo, res } = await buildS2b('s2b-ok');
@@ -929,6 +959,32 @@ describe('S4b 回填與追溯分級', () => {
     license: { status: 'provisional', evidence: [] },
     approvals: { po: [] },
   });
+
+  it('六份 PNG 集合重建後無占位，pattern_masks 只計入有證據的追溯層級', async () => {
+    const byCollection: Record<string, any[]> = {};
+    const runtimeItems = new Map();
+    const realSha = new Map();
+    for (const c of ['exotic_flat_face', 'shared_variants', 'poses', 'limb_masks', 'pattern_masks', 'scene']) {
+      const id = c + ':sample';
+      const sha = sha256Hex(Buffer.from(id));
+      const src = c === 'pattern_masks' ? {} : { origin: 'ai-generated', generator: { state: 'unknown', reason: '測試' }, rawPath: { state: 'unknown', reason: '測試' } };
+      byCollection[c] = [entry(id, c + '.png', sha, { ...src, rawSha256: sha, rawStage: 'cutout' })];
+      runtimeItems.set(id, { top: { pipelineVersion: 'tool/1' }, it: { source: {} } });
+      realSha.set(id, sha);
+    }
+    const mask = byCollection.pattern_masks![0];
+    mask.dependsOn = [{ assetId: 'shared_variants:sample', relation: 'reference-fur-base' }];
+    const findings: string[] = [];
+    const s4Files = [curatedS4b.wpA, curatedS4b.wpD].map((id) => ({ id, source: 'x' }));
+    const { upstreamCount } = await applyS4b({ byCollection, s4b: curatedS4b, s4Files, runtimeItems, riveManifest: {}, linkage: {}, archive: { list: [] }, dropboxRoot: ROOT4, approvedPrefix: APPROVED, repoRoot: ROOT4, fs: memFs4({}), findings });
+    expect(findings).toEqual([]);
+    expect(sweepPending(byCollection, curatedS4b.pendingReason)).toEqual([]);
+    expect(mask.dependsOn[0].relation).toBe('reference-fur-base');
+    expect(mask.license.status).toBe('unknown');
+    const rows = computeTrace({ byCollection, realSha, runtimeSha: realSha, upstreamCount });
+    expect(rows.filter((row) => row.png)).toHaveLength(6);
+    expect(rows.find((row) => row.collection === 'pattern_masks')).toMatchObject({ L1: true, L2: true, L3: false, L4: false, L5: false, L6: false, L7: false });
+  }, HEAVY_TIMEOUT);
 
   it('findPromptAnchor：標題行、勾選項目與帶粗體的存檔行皆可定位；未記載的檔名回 null', () => {
     const doc = ['# 批次', '', '### 8-1-A 睡姿', '- **存檔：** `D:\\x\\batch-08\\pose_sleep__fur_base.png`', '- [x] **ico_02.png** 已完成', '## head__a.png'].join('\n');

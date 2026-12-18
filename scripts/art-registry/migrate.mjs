@@ -216,7 +216,7 @@ export async function main(argv, deps = {}) {
       readRoots,
       readFiles,
       writeRules: [
-        { root: registryRoot, allow: (rel) => /^(index|[a-z_]+\.registry)\.json$/.test(rel) || /^evidence\//.test(rel) },
+        { root: registryRoot, allowDir: (rel) => rel === 'evidence' || rel.startsWith('evidence/'), allow: (rel) => /^(index|[a-z_]+\.registry)\.json$/.test(rel) || /^evidence\//.test(rel) },
         ...(reportDir ? [{ root: reportDir, allow: (/** @type {string} */ rel) => rel === REPORT_NAME || rel === LINKAGE_REPORT_NAME || rel === BLOCKED_REPORT_NAME || rel === TRACE_REPORT_NAME }] : []),
         { root: join(repoRoot, 'docs', 'architecture'), allow: (/** @type {string} */ rel) => rel === LEGACY_FILE },
       ],
@@ -241,7 +241,7 @@ export async function main(argv, deps = {}) {
       err('S4 整批停止：未寫入任何登錄或證據檔（PO 裁定 Q16 A）');
       return EXIT_FINDING;
     }
-    const allOut = [...plan.files, ...plan.extra];
+    const allOut = [...plan.extra, ...plan.files];
 
     // 報告（build 才寫；有 FINDING 也要寫，方便回報 Manager）
     /** @param {number | null} faultK */

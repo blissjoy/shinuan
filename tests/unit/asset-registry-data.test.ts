@@ -52,7 +52,7 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
     for (const d of docs) expect(canon.serialize(d.doc), d.rel).toBe(d.raw);
   }, HEAVY_TIMEOUT);
 
-  it('筆數：204 正式 PNG ＋ 6 rive ＋ 6 參考圖 ＋ 2 字型 ＝ 218', () => {
+  it('筆數：六份正式 PNG 清冊、rive、參考圖與字型總數', () => {
     const collections = docs.filter((d) => d.doc.kind === 'collection');
     const all = collections.flatMap((d) => d.doc.assets ?? []);
     const index = JSON.parse(readFileSync(join(ROOT, 'assets/registry/index.json'), 'utf8'));
@@ -152,7 +152,7 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
     expect(edges).toBeGreaterThan(0);
   }, HEAVY_TIMEOUT);
 
-  it('218 筆 output.sha256 與 repo 實檔位元組雜湊一致（預審 R1 N9）', () => {
+  it('全部條目的 output.sha256 與 repo 實檔位元組雜湊一致（預審 R1 N9）', () => {
     const all = docs.filter((d) => d.doc.kind === 'collection').flatMap((d) => d.doc.assets ?? []);
     expect(all.length).toBeGreaterThan(218);
     const bad: string[] = [];
