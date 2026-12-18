@@ -208,6 +208,22 @@ describe('T5 路徑圍堵', () => {
     expect(existsSync(join(repo, 'assets/registry'))).toBe(false);
   }, HEAVY_TIMEOUT);
 
+  it('允許根目錄內的巢狀 junction／symlink 一律拒絕讀寫', async () => {
+    const root = join(work, 'nested-root');
+    const outside = join(work, 'nested-outside');
+    mkdirSync(join(root, 'assets', 'registry'), { recursive: true });
+    mkdirSync(outside, { recursive: true });
+    const link = join(root, 'assets', 'registry', 'evidence');
+    symlinkSync(outside, link, 'junction');
+    const { io, calls } = spyIo();
+    const fs = createSafeFs({ io, readRoots: [root], writeRules: [{ root, allow: () => true }] });
+    const target = join(link, 'secret.json');
+    await expect(fs.readFile(target)).rejects.toThrow(/junction|symbolic link/i);
+    await expect(fs.writeFile(target, Buffer.from('x'), { flag: 'wx' })).rejects.toThrow(/junction|symbolic link/i);
+    expect(calls.readFile).toBe(0);
+    expect(calls.writeFile).toBe(0);
+  }, HEAVY_TIMEOUT);
+
   it('白名單外寫入被擋下', async () => {
     const root = join(work, 'wl');
     mkdirSync(root, { recursive: true });

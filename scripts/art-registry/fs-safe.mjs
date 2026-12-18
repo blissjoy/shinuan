@@ -122,6 +122,43 @@ export async function assertRootSafe(io, root, label, opts = {}) {
 }
 
 /**
+ * 檢查允許根目錄內的每一個既存路徑元件，拒絕根目錄下的 junction／symlink。
+ * 不讀寫檔案內容；遇到尚未建立的尾端路徑即交由後續 I/O 回報。
+ * @param {ReturnType<typeof createRealIo>} io
+ * @param {string} root
+ * @param {string} target
+ * @param {string} label
+ */
+async function assertNoSymlinkComponents(io, root, target, label) {
+  const absRoot = resolve(root);
+  const absTarget = resolve(target);
+  if (!isWithin(absRoot, absTarget)) throw new ExitError(EXIT_INPUT, `${label}：目標不在安全根目錄內`);
+  const rel = absTarget.slice(absRoot.length).split(sep).filter(Boolean);
+  let cur = absRoot;
+  const paths = [cur];
+  for (const segment of rel) {
+    cur = join(cur, segment);
+    paths.push(cur);
+  }
+  for (const p of paths) {
+    let st;
+    try {
+      st = await io.lstat(p);
+    } catch (e) {
+      if (/** @type {any} */ (e)?.code === 'ENOENT') return;
+      throw new ExitError(EXIT_INPUT, `${label}：無法檢查路徑元件（${/** @type {any} */ (e)?.code ?? 'ERR'}）`);
+    }
+    if (st.isSymbolicLink()) throw new ExitError(EXIT_INPUT, `${label}：路徑含巢狀 junction 或 symbolic link`);
+  }
+}
+
+/** 找出涵蓋目標且最上層的已授權根目錄，避免略過根目錄與目標之間的中間元件。 */
+function safeCheckRoot(p, roots, fallback) {
+  const matches = roots.filter((r) => isWithin(r, p)).sort((a, b) => resolve(a).length - resolve(b).length);
+  return matches[0] ?? fallback;
+}
+
+/**
  * 建立受圍堵的 I/O。
  * @param {object} cfg
  * @param {ReturnType<typeof createRealIo>} cfg.io
@@ -134,35 +171,68 @@ export function createSafeFs({ io, readRoots, readFiles = [], writeRules }) {
   /** @param {string} p */
   function assertReadable(p) {
     literalCheck(p, '讀取目標');
-    const ok = exactFiles.has(lower(resolve(p))) || readRoots.some((r) => isWithin(r, p)) || writeRules.some((w) => isWithin(w.root, p));
-    if (!ok) throw new ExitError(EXIT_INPUT, '讀取目標不在允許根目錄內');
+    const exact = exactFiles.has(lower(resolve(p)));
+    const roots = [...readRoots, ...writeRules.map((w) => w.root)];
+    const root = exact ? dirname(resolve(p)) : safeCheckRoot(p, roots, null);
+    if (!exact && !root) throw new ExitError(EXIT_INPUT, '讀取目標不在允許根目錄內');
+    return root;
   }
   /** @param {string} p */
   function assertWritable(p) {
     literalCheck(p, '寫入目標');
     const abs = resolve(p);
+    let matched = false;
     for (const rule of writeRules) {
       if (!isWithin(rule.root, abs)) continue;
       const rel = abs.slice(resolve(rule.root).length + 1).split(sep).join('/');
       // 暫存檔 `.<名>.dev3tmp` 以其目的檔名判斷白名單
       const name = basename(rel);
       const targetRel = TMP_PATTERN.test(name) ? [...rel.split('/').slice(0, -1), name.slice(1, -TMP_SUFFIX.length)].join('/') : rel;
-      if (rule.allow(targetRel)) return;
+      if (rule.allow(targetRel)) { matched = true; break; }
     }
-    throw new ExitError(EXIT_INPUT, '寫入目標不在白名單內');
+    if (!matched) throw new ExitError(EXIT_INPUT, '寫入目標不在白名單內');
+    const roots = [...readRoots, ...writeRules.map((w) => w.root)];
+    const root = safeCheckRoot(abs, roots, null);
+    if (!root) throw new ExitError(EXIT_INPUT, '寫入目標不在安全根目錄內');
+    return root;
   }
   return {
-    readFile: (/** @type {string} */ p) => (assertReadable(p), io.readFile(p)),
-    readdir: (/** @type {string} */ p) => (assertReadable(p), io.readdir(p)),
-    lstat: (/** @type {string} */ p) => (assertReadable(p), io.lstat(p)),
-    writeFile: (/** @type {string} */ p, /** @type {Buffer} */ d, /** @type {any} */ o) => (assertWritable(p), io.writeFile(p, d, o)),
-    rename: (/** @type {string} */ a, /** @type {string} */ b) => (assertWritable(a), assertWritable(b), io.rename(a, b)),
+    readFile: (/** @type {string} */ p) => {
+      const root = assertReadable(p);
+      return (async () => { await assertNoSymlinkComponents(io, root, p, '讀取目標'); return io.readFile(p); })();
+    },
+    readdir: (/** @type {string} */ p) => {
+      const root = assertReadable(p);
+      return (async () => { await assertNoSymlinkComponents(io, root, p, '列舉目標'); return io.readdir(p); })();
+    },
+    lstat: (/** @type {string} */ p) => {
+      const root = assertReadable(p);
+      return (async () => { await assertNoSymlinkComponents(io, root, p, '檢查目標'); return io.lstat(p); })();
+    },
+    writeFile: (/** @type {string} */ p, /** @type {Buffer} */ d, /** @type {any} */ o) => {
+      const root = assertWritable(p);
+      return (async () => { await assertNoSymlinkComponents(io, root, p, '寫入目標'); return io.writeFile(p, d, o); })();
+    },
+    rename: (/** @type {string} */ a, /** @type {string} */ b) => {
+      const rootA = assertWritable(a);
+      const rootB = assertWritable(b);
+      return (async () => {
+        await assertNoSymlinkComponents(io, rootA, a, '重新命名來源');
+        await assertNoSymlinkComponents(io, rootB, b, '重新命名目標');
+        return io.rename(a, b);
+      })();
+    },
     mkdir: (/** @type {string} */ p, /** @type {any} */ o) => {
       literalCheck(p, '建立目錄目標');
       if (!writeRules.some((w) => isWithin(w.root, p))) throw new ExitError(EXIT_INPUT, '建立目錄目標不在白名單內');
-      return io.mkdir(p, o);
+      const root = safeCheckRoot(p, [...readRoots, ...writeRules.map((w) => w.root)], null);
+      if (!root) throw new ExitError(EXIT_INPUT, '建立目錄目標不在安全根目錄內');
+      return (async () => { await assertNoSymlinkComponents(io, root, p, '建立目錄目標'); return io.mkdir(p, o); })();
     },
-    unlink: (/** @type {string} */ p) => (assertWritable(p), io.unlink(p)),
+    unlink: (/** @type {string} */ p) => {
+      const root = assertWritable(p);
+      return (async () => { await assertNoSymlinkComponents(io, root, p, '刪除目標'); return io.unlink(p); })();
+    },
   };
 }
 
