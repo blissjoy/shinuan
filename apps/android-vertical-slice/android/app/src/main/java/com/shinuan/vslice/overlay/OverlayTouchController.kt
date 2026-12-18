@@ -6,7 +6,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
-import kotlin.math.abs
+import com.shinuan.vslice.overlay.OverlayGesture.Result
 import kotlin.math.max
 
 /**
@@ -23,6 +23,7 @@ class OverlayTouchController(
   private val params: WindowManager.LayoutParams,
   /** 回傳目前螢幕可視範圍（px）；視窗左上角會被夾持在 [left, right - width] × [top, bottom - height]。 */
   private val boundsProvider: () -> Rect,
+  private val onCancel: () -> Unit,
   private val onTap: (Float, Float) -> Unit,
   /** 進入拖曳（越過 slop）時呼叫一次。 */
   private val onDragStart: () -> Unit = {},
@@ -38,7 +39,7 @@ class OverlayTouchController(
   private var downRawY = 0f
   private var startX = 0
   private var startY = 0
-  private var dragging = false
+  private val gesture = OverlayGesture(slopPx)
 
   fun install() {
     view.setOnTouchListener(this)
@@ -46,35 +47,35 @@ class OverlayTouchController(
 
   @SuppressLint("ClickableViewAccessibility")
   override fun onTouch(v: View, event: MotionEvent): Boolean {
-    when (event.actionMasked) {
-      MotionEvent.ACTION_DOWN -> {
+    val action = event.actionMasked
+    val dx = event.rawX - downRawX
+    val dy = event.rawY - downRawY
+    val result = when {
+      event.pointerCount != 1 || action == MotionEvent.ACTION_POINTER_DOWN ||
+        action == MotionEvent.ACTION_POINTER_UP || action == MotionEvent.ACTION_CANCEL -> gesture.cancel()
+      action == MotionEvent.ACTION_DOWN -> {
+        val previous = gesture.cancel()
         downRawX = event.rawX
         downRawY = event.rawY
         startX = params.x
         startY = params.y
-        dragging = false
+        gesture.down(event.getPointerId(0))
+        previous
       }
-      MotionEvent.ACTION_MOVE -> {
-        val dx = event.rawX - downRawX
-        val dy = event.rawY - downRawY
-        if (!dragging && (abs(dx) > slopPx || abs(dy) > slopPx)) {
-          dragging = true
-          onDragStart()
-        }
-        if (dragging) {
-          moveTo(startX + dx.toInt(), startY + dy.toInt())
-          onDragMove(params.x, params.y)
-        }
+      action == MotionEvent.ACTION_MOVE || action == MotionEvent.ACTION_UP ->
+        gesture.update(event.getPointerId(0), dx, dy, action == MotionEvent.ACTION_UP)
+      else -> gesture.cancel()
+    }
+    when (result) {
+      Result.START, Result.MOVE -> {
+        if (result == Result.START) onDragStart()
+        moveTo(startX + dx.toInt(), startY + dy.toInt())
+        onDragMove(params.x, params.y)
       }
-      MotionEvent.ACTION_UP -> {
-        if (dragging) onDragEnd()
-        else if (v.width > 0 && v.height > 0) onTap(event.x / v.width, event.y / v.height)
-        dragging = false
-      }
-      MotionEvent.ACTION_CANCEL -> {
-        if (dragging) onDragEnd()
-        dragging = false
-      }
+      Result.END -> onDragEnd()
+      Result.TAP -> if (v.width > 0 && v.height > 0) onTap(event.x / v.width, event.y / v.height)
+      Result.CANCEL -> onCancel()
+      Result.NONE -> Unit
     }
     return true
   }

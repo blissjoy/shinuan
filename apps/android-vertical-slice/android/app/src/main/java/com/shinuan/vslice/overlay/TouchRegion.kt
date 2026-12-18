@@ -18,3 +18,35 @@ internal fun touchRegion(x: Float, y: Float): TouchRegion? {
     else -> null
   }
 }
+
+/** A cancelled stream stays inert until a fresh DOWN, even if one finger remains. */
+internal class OverlayGesture(private val slop: Float) {
+  enum class Result { NONE, START, MOVE, END, TAP, CANCEL }
+  private var active: Int? = null
+  private var dragging = false
+
+  fun down(id: Int) {
+    active = id
+    dragging = false
+  }
+
+  fun cancel(): Result {
+    if (active == null) return Result.NONE
+    active = null
+    return if (dragging) Result.END else Result.CANCEL
+  }
+
+  fun update(id: Int, dx: Float, dy: Float, up: Boolean): Result {
+    if (id != active) return cancel()
+    val moved = dx * dx + dy * dy > slop * slop
+    if (up) {
+      if (dragging || moved) return cancel()
+      active = null
+      return Result.TAP
+    }
+    if (dragging) return Result.MOVE
+    if (!moved) return Result.NONE
+    dragging = true
+    return Result.START
+  }
+}

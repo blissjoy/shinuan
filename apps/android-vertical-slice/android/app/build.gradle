@@ -120,6 +120,7 @@ android {
     compileSdk rootProject.ext.compileSdkVersion
 
     namespace "com.shinuan.vslice"
+    sourceSets.test.java.srcDir("../../test")
     // #212：SHINUAN_TEST_TOOLS 以 BuildConfig 欄位提供（AGP 8+ 預設不產生 BuildConfig，故須明開）
     buildFeatures {
         buildConfig true
@@ -170,6 +171,7 @@ android {
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
+    testImplementation 'junit:junit:4.13.2'
     implementation(project(":nitro-png-codec")) // #190 ADR-005
     // #248 D1：懸浮窗原生 Rive Runtime，與 @rive-app/react-native@0.5.18 既有依賴同版本
     implementation("app.rive:rive-android:11.16.3")

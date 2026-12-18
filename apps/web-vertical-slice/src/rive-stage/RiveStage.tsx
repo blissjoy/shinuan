@@ -107,6 +107,13 @@ function StageView({ kitten, actionCommand, autonomous = false, onStageTap }: St
   const stageRef = useRef<CatStage | null>(null);
   const manualLockUntilRef = useRef<number>(0);
   const sleepingRef = useRef<boolean>(false);
+  const tracking = useRef(false);
+  const restoreGaze = () => {
+    if (!tracking.current) return;
+    tracking.current = false;
+    const { lookX, lookY } = currentPose.current;
+    stageRef.current?.setGaze(lookX, lookY);
+  };
   const currentPose = useRef<StageVmPatch>(BASE_INPUTS);
   const [info, setInfo] = useState<StageDebugInfo>(() => emptyInfo(kitten.kitten.kittenId));
 
@@ -148,6 +155,9 @@ function StageView({ kitten, actionCommand, autonomous = false, onStageTap }: St
         }
         stage = mounted;
         stageRef.current = mounted;
+        currentPose.current = BASE_INPUTS;
+        tracking.current = false;
+        if (import.meta.env.DEV) Object.assign(canvas, { readVm: mounted.readInputs });
         stage.resizeToCanvas();
         const d = stage.diagnostics;
         const idle = stage.idleCheck();
@@ -171,6 +181,7 @@ function StageView({ kitten, actionCommand, autonomous = false, onStageTap }: St
 
     return () => {
       cancelled = true;
+      if (import.meta.env.DEV) Reflect.deleteProperty(canvas, 'readVm');
       stageRef.current = null;
       stage?.dispose();
       stage = null;
@@ -184,6 +195,7 @@ function StageView({ kitten, actionCommand, autonomous = false, onStageTap }: St
     const patch = ACTION_PATCHES[actionCommand.action];
     sleepingRef.current = actionCommand.action === 'sleep';
     manualLockUntilRef.current = performance.now() + (actionCommand.action === 'sleep' ? 20000 : 4500);
+    tracking.current = false;
     currentPose.current = patch;
     stageRef.current.applyAction(patch);
     if (actionCommand.action !== 'sleep' && actionCommand.action !== 'idle') {
@@ -206,6 +218,7 @@ function StageView({ kitten, actionCommand, autonomous = false, onStageTap }: St
       if (performance.now() < manualLockUntilRef.current) return;
       const patch = AUTONOMOUS_SCRIPT[step % AUTONOMOUS_SCRIPT.length]!;
       step += 1;
+      tracking.current = false;
       currentPose.current = patch;
       stageRef.current.applyAction(patch);
     }, 4200);
@@ -219,18 +232,19 @@ function StageView({ kitten, actionCommand, autonomous = false, onStageTap }: St
       if (!rect) return;
       const region = touchRegion(event.clientX - rect.left, event.clientY - rect.top, rect.width, rect.height);
       if (region) onStageTap(region);
-    }} onPointerMove={event => {
+    }} onPointerLeave={restoreGaze} onPointerCancel={restoreGaze} onPointerMove={event => {
       if (!onStageTap || event.pointerType !== 'mouse' || sleepingRef.current ||
           performance.now() < manualLockUntilRef.current) return;
       const rect = canvasRef.current?.getBoundingClientRect();
       if (!rect?.width || !rect.height) return;
       const clamp = (n: number) => Math.max(-1, Math.min(1, n));
-      if (currentPose.current.isSleeping) return;
-      stageRef.current?.applyAction({
-        ...currentPose.current, blinkTrigger: false,
-        lookX: clamp(2 * (event.clientX - rect.left) / rect.width - 1),
-        lookY: clamp(2 * (event.clientY - rect.top) / rect.height - 1),
-      });
+      const pose = currentPose.current;
+      if (!stageRef.current || pose.isSleeping || pose.coreAnimIndex !== 0 || pose.localMotionIndex !== 0) return;
+      tracking.current = true;
+      stageRef.current.setGaze(
+        clamp(2 * (event.clientX - rect.left) / rect.width - 1),
+        clamp(2 * (event.clientY - rect.top) / rect.height - 1),
+      );
     }}>
       <canvas ref={canvasRef} className="stage-canvas" width={INJECT_RESOLUTION} height={INJECT_RESOLUTION} hidden={info.phase === 'error'} aria-label="Rive 貓咪舞台" />
       {info.phase === 'composing' || info.phase === 'loading' ? (

@@ -188,6 +188,10 @@ class DesktopBehaviorEngine(
     startFalling()
   }
 
+  fun cancelTapSequence() {
+    tapWindow = 0f
+  }
+
   /** 輕點：若 SLEEP 先喚醒；進入 PET 1.5 秒後恢復自主行為。空中／拖曳／落地中忽略。 */
   fun onTap(x: Float = 0.5f, y: Float = 0.36f) {
     when (state) {

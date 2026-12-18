@@ -75,6 +75,7 @@ export interface CatStage {
   readonly loadedSlotCount: number;
   readonly contractOk: boolean;
   readInputs(): Record<string, number | boolean | null>;
+  setGaze(x: number, y: number): void;
   applyAction(patch: StageVmPatch): void;
   idleCheck(): StageIdleCheck;
   resizeToCanvas(): void;
@@ -163,6 +164,14 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
     loadedSlotCount: summary.loaded,
     contractOk,
     readInputs,
+    setGaze: (x, y) => {
+      if (disposed) return;
+      const horizontal = handle.viewModelInstance?.number('lookX');
+      const vertical = handle.viewModelInstance?.number('lookY');
+      if (!horizontal || !vertical) return;
+      horizontal.value = x;
+      vertical.value = y;
+    },
     applyAction: (patch: StageVmPatch) => {
       if (!disposed) handle.writeProperties(patch);
     },

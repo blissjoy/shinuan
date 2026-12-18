@@ -31,6 +31,7 @@ for (const head of ['flat_face', 'standard_round', 'chubby_round', 'square_muzzl
       }, { head, eye, coat: coats[i], id });
       expect(slots).toBe(20);
       await page.waitForTimeout(3500);
+      const frames: Buffer[] = [];
       for (const [name, lid, mouth] of [['curious', 0, 0], ['relaxed', 1, 0], ['grumpy', 3, 3],
         ['sad', 4, 1], ['eat', 0, 2], ['sleep', 2, 0]] as const) {
         await page.evaluate(({ name, lid, mouth }) => {
@@ -41,14 +42,34 @@ for (const head of ['flat_face', 'standard_round', 'chubby_round', 'square_muzzl
             lookY: 0, turnDir: 0, petTilt: 0, localMotionIndex: 0 });
         }, { name, lid, mouth });
         await page.waitForTimeout(450);
+        const vm = await page.evaluate(() => (window as unknown as { preview: CatStage }).preview.readInputs());
+        expect(vm).toMatchObject({ eyelidExprIndex: lid, mouthExprIndex: mouth, isSleeping: name === 'sleep',
+          coreAnimIndex: name === 'sleep' ? 3 : name === 'eat' ? 4 : 0,
+          tailStateIndex: name === 'sleep' ? 6 : 0, isHealthCritical: false, lookY: 0,
+          turnDir: 0, petTilt: 0, localMotionIndex: 0 });
+        expect(vm['lookX']).toBeCloseTo(name === 'curious' ? 0.7 : 0);
         const shot = await page.screenshot({ path: info.outputPath(id + '-' + name + '.png') });
         const { data } = pngjs.PNG.sync.read(shot);
+        for (const prior of frames) expect(data.equals(prior), name).toBe(false);
+        frames.push(data);
         let ink = 0;
         for (let p = 0; p < data.length; p += 4) if (data[p]! < 200) ink++;
         expect(ink, name).toBeGreaterThan(500);
         expect(ink, name).toBeLessThan(320 * 320 * 0.8);
       }
-      await page.evaluate(() => (window as unknown as { preview: CatStage }).preview.dispose());
+      const restored = await page.evaluate(async () => {
+        const stage = (window as unknown as { preview: CatStage }).preview;
+        stage.applyAction({ coreAnimIndex: 0, isSleeping: false, isHealthCritical: false, tailStateIndex: 0,
+          eyelidExprIndex: 0, mouthExprIndex: 0, blinkTrigger: false, lookX: 0, lookY: 0,
+          turnDir: 0, petTilt: 0, localMotionIndex: 0 });
+        await new Promise(requestAnimationFrame);
+        const vm = stage.readInputs();
+        stage.dispose();
+        return vm;
+      });
+      expect(restored).toMatchObject({ coreAnimIndex: 0, eyelidExprIndex: 0, mouthExprIndex: 0,
+        lookX: 0, lookY: 0, isSleeping: false, tailStateIndex: 0, isHealthCritical: false,
+        turnDir: 0, petTilt: 0, localMotionIndex: 0 });
     });
   }
 }

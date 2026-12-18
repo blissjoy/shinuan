@@ -1,6 +1,7 @@
 // SHINUAN-C-POSE-01（#252）Stage 1｜cat-compositor 專用姿勢槽：預設 17 槽不變、includePoseSlots:true 產出 20 槽。
 // 使用真實母片（exotic_flat_face + shared_variants + poses）；僅單元層斷言，不替代獨立 QA。
 
+import { writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -110,7 +111,9 @@ describe('compose includePoseSlots', () => {
 
 describe('#260 pose registration', () => {
   it('tints only visible socks for colorpoint poses and preserves all alpha', () => {
-    const c = createCatCompositor(pool);
+    const output = process.env['SHINUAN_POINT_REFERENCE'];
+    const masters = output ? loadCatAssetPoolFromDirectories([EXOTIC_DIR, SHARED_DIR, POSES_DIR], { resolution: 1024 }) : pool;
+    const c = createCatCompositor(masters);
     const render = (coatPattern: string) => c.composeCatParts(
       { ...appearance(coatPattern), body: 'normal' }, { includePoseSlots: true }).slots;
     const plain = render('solid');
@@ -124,11 +127,12 @@ describe('#260 pose registration', () => {
       const { data, width } = pointed[slot]!;
       const before = plain[slot]!.data;
       const hits = paws[slot].map(() => 0);
-      const socks = pool.layers.get('body_torso__' + slot.slice(5) + '__mask_bicolor_tuxedo')!;
+      if (output) writeFileSync(join(output, slot + '.rgba'), data);
+      const socks = masters.layers.get('body_torso__' + slot.slice(5) + '__mask_bicolor_tuxedo')!;
       let invalid = 0;
       for (let i = 0; i < data.length; i += 4) {
         if (data[i + 3] !== before[i + 3]) invalid++;
-        if (data[i] === before[i]) continue;
+        if (data[i] === before[i] && data[i + 1] === before[i + 1] && data[i + 2] === before[i + 2]) continue;
         if (!socks.data[i + 3]) invalid++;
         const x = ((i / 4) % width) * 300 / width;
         const y = Math.floor(i / 4 / width) * 300 / width;

@@ -313,6 +313,7 @@ class CatOverlayService : Service() {
     rootView = view
     touchController = OverlayTouchController(
       view, wm, params, { screenBounds() },
+      onCancel = { engine?.cancelTapSequence() },
       onTap = { x, y -> if (engineActive) engine?.onTap(x, y) },
       onDragStart = { if (engineActive) engine?.onDragStart() },
       onDragMove = { x, y ->

@@ -329,6 +329,7 @@ export function HomeScreen({ name, kitten, onShop, onSettings }: { name: string;
     return () => window.clearTimeout(timer);
   }, [cmd]);
   const trigger = (action: HomeCatAction): void => {
+    if (sleeping && action !== 'idle') return;
     setSleeping(action === 'sleep');
     setCmd((prev) => ({ seq: (prev?.seq ?? 0) + 1, action }));
   };
@@ -337,6 +338,7 @@ export function HomeScreen({ name, kitten, onShop, onSettings }: { name: string;
       <img className="home-bg" src={sleeping ? homeBgNightUrl : homeBgDayUrl} alt="" aria-hidden="true" data-testid="home-bg" />
       <div className="home-content">
         <p className={`heading center home-title ${pairClass('page.text')}`}>
+          {sleeping && <span role="status">請先叫醒小貓。</span>}
           歡迎回家，<span data-testid="adopted-name">{name}</span>！
         </p>
         <div className="home-interaction">

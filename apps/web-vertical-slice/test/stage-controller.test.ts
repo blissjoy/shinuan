@@ -121,6 +121,19 @@ describe('mountCatStage', () => {
     expect(stage.readInputs()).toEqual({});
   });
 
+  it('追視只寫入兩個視線欄位，不重送姿勢或觸發眨眼，釋放後停止寫入', async () => {
+    const f = fake();
+    const stage = await mountCatStage({ canvas: {}, loadRivBytes: rivOk, slots: allSlots, runtime: f.runtime, stats: newStats() });
+    for (let i = 0; i < 80; i++) stage.setGaze(i / 100, -0.25);
+    expect(stage.readInputs()).toMatchObject({ lookX: 0.79, lookY: -0.25 });
+    stage.dispose();
+    stage.setGaze(0, 0);
+    for (const prop of f.inputs) {
+      expect(prop.writes, prop.name).toBe(['lookX', 'lookY'].includes(prop.name) ? 80 : 0);
+      expect(prop.fires, prop.name).toBe(0);
+    }
+  });
+
   it('預設狀態非 idle 時如實回報（不寫入修正）', async () => {
     const f = fake({ coreAnimIndex: 3 });
     const stage = await mountCatStage({ canvas: {}, loadRivBytes: rivOk, slots: allSlots, runtime: f.runtime, stats: newStats() });

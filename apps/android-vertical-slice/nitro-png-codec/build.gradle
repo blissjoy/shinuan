@@ -65,6 +65,12 @@ android {
   // SHINUAN-PERF-01 黃金像素比對：轉傳基準／母片目錄環境變數並放寬測試 JVM 記憶體
   testOptions {
     unitTests.all {
+      // PosePointTest invokes this worktree's TypeScript compositor.
+      inputs.dir(file('../../../packages/cat-compositor/src'))
+      inputs.file(file('../../../tests/unit/cat-compositor-pose-slots.test.ts'))
+      ['exotic_flat_face', 'shared_variants', 'poses'].each { name ->
+        inputs.dir(file("../../../assets/cats/${name}"))
+      }
       maxHeapSize = "3g"
       ["SHINUAN_GOLDEN_DIR", "SHINUAN_ASSET_DIRS"].each { k ->
         def v = System.getenv(k)
