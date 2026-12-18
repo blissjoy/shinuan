@@ -172,9 +172,10 @@ export function createSafeFs({ io, readRoots, readFiles = [], writeRules }) {
   function assertReadable(p) {
     literalCheck(p, '讀取目標');
     const exact = exactFiles.has(lower(resolve(p)));
-    const roots = [...readRoots, ...writeRules.map((w) => w.root)];
-    const root = exact ? dirname(resolve(p)) : safeCheckRoot(p, roots, null);
+    const roots = [...readRoots, ...writeRules.map((w) => w.root), ...(exact ? [dirname(resolve(p))] : [])];
+    const root = safeCheckRoot(p, roots, null);
     if (!exact && !root) throw new ExitError(EXIT_INPUT, '讀取目標不在允許根目錄內');
+    if (exact && !root) throw new ExitError(EXIT_INPUT, '精確讀取目標不在安全根目錄內');
     return root;
   }
   /** @param {string} p */
