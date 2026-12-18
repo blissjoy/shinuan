@@ -5,6 +5,7 @@ on:
     branches: [fix/issue-272-master-pattern-masks-integration]
   pull_request:
     branches: [master]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
