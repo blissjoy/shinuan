@@ -136,3 +136,11 @@ describe('home-actions', () => {
     expect(applied).toEqual([5]);
   });
 });
+
+it('快速睡醒與撫摸時，舊的非同步睡眠指令不得覆寫最新互動', async () => {
+  const { c, applied, sleeps } = setup();
+  await Promise.all([c.sleep(), c.wake(), c.pet()]);
+  expect(applied).toEqual([3, 5]);
+  expect(sleeps).toEqual([false]);
+  expect(c.getState()).toMatchObject({ coreAnimIndex: 5, isSleeping: false });
+});

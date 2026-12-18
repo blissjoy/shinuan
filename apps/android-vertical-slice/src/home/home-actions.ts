@@ -9,7 +9,7 @@
  * sleep 於 pet／eat 播放中觸發：取消該動作計時並直接進入睡眠。
  */
 
-import type { TouchRegion } from '../../../../packages/cat-rive-bridge/src/touch';
+import type { TouchRegion } from '@shinuan/cat-rive-bridge';
 export const PET_MS = 1500;
 export const EAT_MS = 2000;
 export const WATER_MS = 2000;
@@ -55,6 +55,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
   let actionTimer: unknown = null;
   let feedbackTimer: unknown = null;
   let disposed = false;
+  let transition = 0;
 
   const emit = (patch: Partial<HomeState>): void => {
     state = { ...state, ...patch };
@@ -121,19 +122,21 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     async sleep() {
       if (disposed || state.isSleeping) return;
       clearAction();
+      const generation = ++transition;
       emit({ coreAnimIndex: ANIM_SLEEP, isSleeping: true, region: undefined });
       await safe(async () => {
         await deps.apply(ANIM_SLEEP);
-        await deps.setSleeping(true);
+        if (!disposed && transition === generation) await deps.setSleeping(true);
       });
     },
     async wake() {
       if (disposed || !state.isSleeping) return;
       clearAction();
+      const generation = ++transition;
       emit({ coreAnimIndex: ANIM_IDLE, isSleeping: false });
       await safe(async () => {
         await deps.setSleeping(false);
-        await deps.apply(ANIM_IDLE);
+        if (!disposed && transition === generation && state.coreAnimIndex === ANIM_IDLE) await deps.apply(ANIM_IDLE);
       });
     },
     async water() {

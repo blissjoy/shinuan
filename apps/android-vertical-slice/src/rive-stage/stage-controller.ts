@@ -1,3 +1,4 @@
+import { LifeMotion, type MotionFrame } from './life-motion';
 /**
  * Rive 舞台控制器（純 TypeScript，不 import react-native／@rive-app/react-native；Rive 工廠由呼叫端注入）。
  *
@@ -9,9 +10,8 @@
  * 本檔不呼叫任何螢幕方向 API。
  */
 
-import { TOUCH_REACTIONS, type TouchRegion } from '../../../../packages/cat-rive-bridge/src/touch';
 import { sha256Hex } from '@shinuan/cat-compositor';
-import { deriveExpressionIndices } from '@shinuan/cat-rive-bridge';
+import { deriveExpressionIndices, TOUCH_REACTIONS, type TouchRegion } from '@shinuan/cat-rive-bridge';
 import type { EncodedSlot } from '../compose/kitten-compositor';
 import { STAGE_TIMING, perfNow } from '../perf/stage-timing-runtime';
 import {
@@ -57,6 +57,7 @@ export interface StageBooleanProperty {
   set(value: boolean): void;
 }
 export interface StageInstance {
+  triggerProperty?(path: string): { trigger(): void } | undefined;
   numberProperty(path: string): StageNumberProperty | undefined;
   booleanProperty(path: string): StageBooleanProperty | undefined;
 }
@@ -94,6 +95,8 @@ export interface CoreAnimResult {
 export interface StageHandle<F, I> {
   readonly file: F;
   readonly instance: I;
+  setMotionMode(foreground: boolean, reduced: boolean): void;
+  tickMotion(ms: number): void;
   readState(): Promise<StageState>;
   /** 讀回 Track 3 `eyelidExprIndex`／`mouthExprIndex`（#183）。 */
   readExpression(): Promise<ExpressionState>;
@@ -252,9 +255,53 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
 
     const mountedFile = file as F;
     let disposed = false;
+    let foreground = false;
+    let reduced = false;
+    let requestedCore = 0;
+    let touch: TouchRegion = 'head';
+    const channels = {
+      lookX: instance.numberProperty('lookX'),
+      lookY: instance.numberProperty('lookY'),
+      turnDir: instance.numberProperty('turnDir'),
+      tailStateIndex: instance.numberProperty('tailStateIndex'),
+    };
+    const tilt = instance.numberProperty('petTilt');
+    const blink = instance.triggerProperty?.('blinkTrigger');
+    const last: Partial<MotionFrame> = {};
+    const write = (frame: MotionFrame) => {
+      for (const key of Object.keys(channels) as (keyof MotionFrame)[]) {
+        if (last[key] === frame[key]) continue;
+        channels[key]?.set(frame[key]);
+        last[key] = frame[key];
+      }
+    };
+    const life = new LifeMotion(write, () => blink?.trigger(), Math.random);
+    const syncMotion = () => {
+      const sleeping = curSleeping || requestedCore === 3;
+      const reaction = !sleeping && requestedCore === 5 ? TOUCH_REACTIONS[touch] : undefined;
+      // Tail touch renders core 0 but still owns the entire interaction window.
+      const ambient = foreground && !sleeping && (requestedCore === 0 || requestedCore === 2);
+      life.reset(ambient, reduced);
+      tilt?.set(reaction?.petTilt ?? 0);
+      if (!ambient) write({
+        lookX: reaction?.lookX ?? 0,
+        lookY: reaction?.lookY ?? 0,
+        turnDir: 0,
+        tailStateIndex: reaction?.tailStateIndex ?? (sleeping ? 6 : 0),
+      });
+    };
     const handle: StageHandle<F, I> = {
       file: mountedFile,
       instance,
+      setMotionMode(active, lowMotion) {
+        if (disposed) return;
+        foreground = active;
+        reduced = lowMotion;
+        syncMotion();
+      },
+      tickMotion(ms) {
+        if (!disposed) life.tick(ms);
+      },
       async readExpression() {
         const read = async (p: StageNumberProperty | undefined): Promise<number | null> => {
           if (disposed || !p) return null;
@@ -290,11 +337,9 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
         if (!disposed) {
           coreProp.set(visualCore);
           curCore = visualCore;
-          const reaction = n.value === 5 ? TOUCH_REACTIONS[region ?? 'head'] : undefined;
-          instance.numberProperty('lookX')?.set(reaction?.lookX ?? 0);
-          instance.numberProperty('lookY')?.set(reaction?.lookY ?? 0);
-          instance.numberProperty('petTilt')?.set(reaction?.petTilt ?? 0);
-          instance.numberProperty('tailStateIndex')?.set(reaction?.tailStateIndex ?? (curCore === 3 ? 6 : 0));
+          requestedCore = n.value;
+          touch = region ?? 'head';
+          syncMotion();
           writeExpression();
           try {
             readBack = await coreProp.getValueAsync();
@@ -308,6 +353,7 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
         if (disposed) return null;
         sleepProp.set(value);
         curSleeping = value === true;
+        syncMotion();
         writeExpression();
         try {
           return await sleepProp.getValueAsync();

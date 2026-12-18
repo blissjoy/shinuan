@@ -11,3 +11,4 @@ export * from './constants';
 export * from './state-machine';
 export * from './iron-laws';
 export * from './rive-pack';
+export * from './touch';

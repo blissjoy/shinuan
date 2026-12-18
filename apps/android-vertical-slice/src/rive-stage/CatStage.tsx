@@ -7,12 +7,13 @@
  * - 不呼叫任何螢幕方向 API。
  */
 
-import type { TouchRegion } from '../../../../packages/cat-rive-bridge/src/touch';
+import type { TouchRegion } from '@shinuan/cat-rive-bridge';
 import { forwardRef, type ComponentRef,useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useReduceMotion } from '../platform/reduce-motion';
+import { AppState, StyleSheet, View } from 'react-native';
 import { Fit, RiveView, type RiveFile, type ViewModelInstance } from '@rive-app/react-native';
 import type { EncodedSlot } from '../compose/kitten-compositor';
-import { STAGE_TIMING } from '../perf/stage-timing-runtime';
+import { STAGE_TIMING, perfNow } from '../perf/stage-timing-runtime';
 import { ARTBOARD_NAME, STATE_MACHINE_NAME } from './contract';
 import { loadRivBytes } from './rive-assets';
 import { riveFactory } from './rive-factory';
@@ -63,6 +64,30 @@ export const CatStage = forwardRef<CatStageController, CatStageProps>(function C
   ref,
 ) {
   const [stage, setStage] = useState<Handle | null>(null);
+  const reduced = useReduceMotion();
+  useEffect(() => {
+    if (!stage) return;
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const update = (state: string | null | undefined) => {
+      clearInterval(timer);
+      const active = state === 'active';
+      stage.setMotionMode(active, reduced);
+      if (!active) return;
+      let previous = perfNow();
+      timer = setInterval(() => {
+        const now = perfNow();
+        stage.tickMotion(now - previous);
+        previous = now;
+      }, reduced ? 250 : 50);
+    };
+    const subscription = AppState.addEventListener('change', update);
+    update(AppState.currentState);
+    return () => {
+      subscription.remove();
+      clearInterval(timer);
+      stage.setMotionMode(false, reduced);
+    };
+  }, [stage, reduced]);
   const handleRef = useRef<Handle | null>(null);
   const viewRef = useRef<ComponentRef<typeof View>>(null);
   const onStateRef = useRef(onState);
