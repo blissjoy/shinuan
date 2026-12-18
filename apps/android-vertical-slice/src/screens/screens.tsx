@@ -73,8 +73,6 @@ export function SelectParentsScreen(props: {
 export function ConfirmPairingScreen(props: {
   preview: PairingPreviewView;
   onBirth: () => void;
-  /** 按鈕文案（預設「生一胎」）。 */
-  birthLabel?: string;
   extra?: React.ReactNode;
 }): React.JSX.Element {
   const segs = probabilitySegments(props.preview);
@@ -101,7 +99,7 @@ export function ConfirmPairingScreen(props: {
         ))}
       </View>
       {props.extra}
-      <Button label={props.birthLabel ?? '生一胎'} testID="btn-birth" onPress={props.onBirth} />
+      <Button label="生一胎" testID="btn-birth" onPress={props.onBirth} />
     </View>
   );
 }
@@ -144,13 +142,10 @@ export function LitterScreen({
   litter,
   onOpen,
   extra,
-  onRedraw,
 }: {
   litter: LitterView;
   onOpen: (id: string) => void;
   extra?: React.ReactNode;
-  /** R1：重抽此胎（需確認放棄）；未啟用 R1 時不提供。 */
-  onRedraw?: () => void;
 }): React.JSX.Element {
   return (
     <View>
@@ -161,7 +156,6 @@ export function LitterScreen({
       {litter.kittens.map((k) => (
         <KittenCard key={k.kitten.kittenId} view={k} onOpen={onOpen} />
       ))}
-      {onRedraw ? <Button label="重抽這一胎" variant="secondary" testID="btn-redraw" onPress={onRedraw} /> : null}
     </View>
   );
 }

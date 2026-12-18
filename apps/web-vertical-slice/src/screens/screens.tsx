@@ -134,11 +134,10 @@ export function SelectParentsScreen({ pairs, fatherId, motherId, onPickFather, o
 interface ConfirmPairingProps {
   readonly preview: PairingPreviewView;
   readonly onBirth: () => void;
-  readonly birthLabel?: string | undefined;
   readonly extra?: ReactNode;
 }
 
-export function ConfirmPairingScreen({ preview, onBirth, birthLabel = '誕生這一胎 🐾', extra }: ConfirmPairingProps): React.JSX.Element {
+export function ConfirmPairingScreen({ preview, onBirth, extra }: ConfirmPairingProps): React.JSX.Element {
   const segments = probabilitySegments(preview);
   return (
     <section className="screen" data-testid="screen-confirm-pairing">
@@ -174,7 +173,7 @@ export function ConfirmPairingScreen({ preview, onBirth, birthLabel = '誕生這
       {extra}
       <div className="sticky-actions">
         <Button kind="primary" onClick={onBirth} testId="btn-birth">
-          {birthLabel}
+          誕生這一胎 🐾
         </Button>
       </div>
     </section>
@@ -189,12 +188,10 @@ interface LitterProps {
   readonly litter: LitterView;
   readonly onOpen: (kittenId: string) => void;
   readonly onBack: () => void;
-  /** R1：放棄這一胎、換下一胎（先出確認框）；未啟用 R1 時不傳。 */
-  readonly onRedraw?: (() => void) | undefined;
   readonly extra?: ReactNode;
 }
 
-export function LitterScreen({ litter, onOpen, onBack, onRedraw, extra }: LitterProps): React.JSX.Element {
+export function LitterScreen({ litter, onOpen, onBack, extra }: LitterProps): React.JSX.Element {
   return (
     <section className="screen" data-testid="screen-litter">
       <h2 className={`heading center ${pairClass('page.text')}`} data-testid="litter-count">
@@ -209,13 +206,8 @@ export function LitterScreen({ litter, onOpen, onBack, onRedraw, extra }: Litter
       {extra}
       <div className="sticky-actions">
         <Button kind="secondary" onClick={onBack} testId="btn-back-to-pairing">
-          {onRedraw ? '回到配對預覽（保留這一胎）' : '放棄這胎，回到配對預覽'}
+          放棄這胎，回到配對預覽
         </Button>
-        {onRedraw ? (
-          <Button kind="secondary" onClick={onRedraw} testId="btn-redraw">
-            放棄這胎，再抽一胎
-          </Button>
-        ) : null}
       </div>
     </section>
   );
