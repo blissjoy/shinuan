@@ -408,15 +408,22 @@ it('duplicate mode and pose writes preserve cooldown and stall fallback', async 
   await h.dispose();
 });
 
+function deferred(): { promise: Promise<void>; resolve: () => void; reject: (e?: unknown) => void } {
+  let resolve!: () => void;
+  let reject!: (e?: unknown) => void;
+  const promise = new Promise<void>((res, rej) => { resolve = res; reject = rej; });
+  return { promise, resolve, reject };
+}
+
 it('serializes slow VM writes across sleep/wake/pet, expiry, replacement and disposal', async () => {
   const rig = makeRig();
   const mount = () => mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
   let h = await mount();
   let expire!: () => void;
-  const older = Promise.withResolvers<void>();
-  const newer = Promise.withResolvers<void>();
-  const delayedWake = Promise.withResolvers<void>();
-  const delayedIdle = Promise.withResolvers<void>();
+  const older = deferred();
+  const newer = deferred();
+  const delayedWake = deferred();
+  const delayedIdle = deferred();
   const writes: (number | boolean)[] = [];
   let holdIdle = false;
   const c = createHomeController({

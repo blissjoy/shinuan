@@ -3,7 +3,8 @@
   "compilerOptions": {
     "types": ["node"],
     "allowJs": true,
-    "checkJs": false
+    "checkJs": false,
+    "jsx": "react-jsx"
   },
   "include": [
     "./**/*.ts",
