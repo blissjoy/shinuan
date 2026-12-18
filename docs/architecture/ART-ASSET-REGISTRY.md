@@ -78,7 +78,7 @@ assets/registry/evidence/<來源>/...               證據原樣副本
 docs/architecture/asset-registry.schema.json      單一 schema；以 kind 區分三種文件
 ```
 
-**數量（D3）：** 5 份 PNG 集合合計 204，是 S13 與 #258 的正式圖分母，**維持不改**。第一版登記冊另計：204＋參考圖 6（只收 PNG）＋.riv 6＋字型 2＝**218**。`docs/art-references/` 內的 JPG 2 張（`mom_exotic_cream`、`ANCHOR_01_master_grayscale_cat`）不登錄、不列入 `coverageGlobs`，也不屬 `index.exclusions`；若被其他條目引用，以 `content-hash` 參照記錄（第 12.2 節）。DEV-2 報告要把兩個數字分開列。啟動圖示 20 張依 D12 寫在 `index.exclusions`。
+**數量（D3）：** 6 份 PNG 集合合計 204，是 S13 與 #258 的正式圖分母，**維持不改**。第一版登記冊另計：204＋參考圖 6（只收 PNG）＋.riv 6＋字型 2＝**218**。`docs/art-references/` 內的 JPG 2 張（`mom_exotic_cream`、`ANCHOR_01_master_grayscale_cat`）不登錄、不列入 `coverageGlobs`，也不屬 `index.exclusions`；若被其他條目引用，以 `content-hash` 參照記錄（第 12.2 節）。DEV-2 報告要把兩個數字分開列。啟動圖示 20 張依 D12 寫在 `index.exclusions`。
 
 ### 3.2 關聯規則（runtime 清冊不改格式）
 
@@ -94,7 +94,7 @@ docs/architecture/asset-registry.schema.json      單一 schema；以 kind 區�
 | fonts | 沒有 JSON 清冊 | `runtimeRef` 填 `na` 標記 | — |
 
 - **覆蓋範圍：** index 每個集合都有 `coverageGlobs`。DEV-2 以 glob 列出實檔，要求每個實檔剛好對到 1 筆登錄，每筆登錄的 `output.file` 都在 glob 範圍內。有 runtime 清冊的集合另外做清冊雙向檢查。
-- **R6 範圍：** 有 runtime 清冊的 6 個集合（5 份 PNG＋rive），`classification=formal` 的條目 `runtimeRef` 不得為標記；art_references 與 fonts 沒有清冊，不受此限。
+- **R6 範圍：** 有 runtime 清冊的 6 個集合（6 份 PNG＋rive），`classification=formal` 的條目 `runtimeRef` 不得為標記；art_references 與 fonts 沒有清冊，不受此限。
 - **Rive probe：** `databind_probe*.riv` 不在 Rive 清冊範圍，登錄為 `classification=test`，`runtimeRef` 填 `na`。
 - 位元組數、寬高、Anchor 只保留在 runtime 清冊，登錄檔不重複存。
 

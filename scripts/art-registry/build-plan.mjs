@@ -192,10 +192,10 @@ export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = n
       runtimeItems.set(assetId, { it, top: m });
       /** @type {any} */
       let raw = null;
-      if (resolver) {
+      if (s.collection === 'pattern_masks') raw = { rawSha256: it.sourceSha256, rawStage: 'cutout' };
+      else if (resolver) {
         if (s.collection === 'exotic_flat_face') raw = resolver.exotic(assetId, it.source);
         else if (s.collection === 'shared_variants' || s.collection === 'scene') raw = await resolver.byPath(s.collection, assetId, it.source);
-        else if (s.collection === 'pattern_masks') raw = { rawSha256: it.sourceSha256, rawStage: 'cutout' };
         else raw = resolver.cutoutByOutput(/** @type {'poses'|'limb_masks'} */ (s.collection), assetId, it.sha256);
       }
       await add(

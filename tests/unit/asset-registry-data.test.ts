@@ -79,7 +79,8 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
     const dist = (key: (a: any) => string) => all.reduce((m: Record<string, number>, a) => ((m[key(a)] = (m[key(a)] ?? 0) + 1), m), {});
     const status = dist((a) => a.status);
     expect(status.approved).toBe(21);
-    expect(status.processed).toBe(formalPngCount() - 21 + 6); // PNG 與既有 scene 皆 processed；不固定資產總數
+    const patternMaskCount = all.filter((a) => a.assetId.startsWith('pattern_masks:')).length;
+    expect(status.processed).toBe(161 + patternMaskCount); // 原有 161 筆維持，另加新集合的 processed 資產
     expect(status.raw).toBe(6);
     expect(status.reserved).toBe(30);
     expect(all.filter((a) => a.status === 'approved').every((a) => a.assetId.startsWith('poses:'))).toBe(true);
