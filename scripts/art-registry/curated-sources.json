@@ -1,5 +1,5 @@
 {
-  "provenance": "index 區塊內容取自 DEV-1 樣例 tests/fixtures/asset-registry/valid/index.json（PR #277，Gate A 放行 D18）；DEV-3 S1 原樣沿用，不新增或刪除覆蓋範圍。",
+  "provenance": "index 區塊沿用 DEV-1 樣例 tests/fixtures/asset-registry/valid/index.json（PR #277，Gate A 放行 D18）；R2 整合新增 ART-02 pattern_masks runtime 清冊與 coverageGlobs，其餘原集合及既有覆蓋範圍保留。",
   "index": {
     "kind": "index",
     "registrySchemaVersion": 1,

@@ -11,7 +11,7 @@
 ## 1. 設計摘要
 
 1. 新增一層**治理登錄檔（registry）**，和 runtime 清冊分開存放。runtime 清冊的格式、位置、內容都不動，兩邊只靠 asset ID 與 `runtimeRef` 關聯。
-2. 登錄檔是 **1 份 index＋8 份 collection＋1 份 evidence-index**，全部放在 `assets/registry/`（D2 Q2）。index 存 schema 版本、集合清單與覆蓋範圍、`source.rawPath` 的核准前綴設定、D12 排除範圍，以及 evidence-index 的位置。
+2. 登錄檔是 **1 份 index＋9 份 collection＋1 份 evidence-index**，全部放在 `assets/registry/`（D2 Q2）。index 存 schema 版本、集合清單與覆蓋範圍、`source.rawPath` 的核准前綴設定、D12 排除範圍，以及 evidence-index 的位置。
 3. asset ID 用 `<collection>:<key>`（D2 Q3）。既有 id／檔名主幹原樣沿用；asset ID 發出後不改、不重用。
 4. 缺證一律填 `{ "state": "unknown" | "na", "reason": "…" }`（D2 Q8）。禁止空字串、null、空陣列。
 5. `productionEligible` **不存在登錄檔裡**（D2 Q7），schema 只要看到這個欄位就拒絕；由 DEV-2 依第 7 節推導並寫進報告。
@@ -78,7 +78,7 @@ assets/registry/evidence/<來源>/...               證據原樣副本
 docs/architecture/asset-registry.schema.json      單一 schema；以 kind 區分三種文件
 ```
 
-**數量（D3）：** 6 份 PNG 集合合計 204，是 S13 與 #258 的正式圖分母，**維持不改**。第一版登記冊另計：204＋參考圖 6（只收 PNG）＋.riv 6＋字型 2＝**218**。`docs/art-references/` 內的 JPG 2 張（`mom_exotic_cream`、`ANCHOR_01_master_grayscale_cat`）不登錄、不列入 `coverageGlobs`，也不屬 `index.exclusions`；若被其他條目引用，以 `content-hash` 參照記錄（第 12.2 節）。DEV-2 報告要把兩個數字分開列。啟動圖示 20 張依 D12 寫在 `index.exclusions`。
+**數量（D3）：** 六份 PNG 集合合計 272（原五份 204 張，加上 ART-02 的 pattern_masks 68 張）；原 S13／#258 的 204 張正式圖分母仍是原始五集合範圍，不因新增遮罩而改寫。原 DEV-3 第一版登記冊基準為 204＋參考圖 6（只收 PNG）＋.riv 6＋字型 2＝218；整合 ART-02 後現行總數為 272＋6＋6＋2＝286。`docs/art-references/` 內的 JPG 2 張（`mom_exotic_cream`、`ANCHOR_01_master_grayscale_cat`）不登錄、不列入 `coverageGlobs`，也不屬 `index.exclusions`；若被其他條目引用，以 `content-hash` 參照記錄（第 12.2 節）。DEV-2 報告要把兩個數字分開列。啟動圖示 20 張依 D12 寫在 `index.exclusions`。
 
 ### 3.2 關聯規則（runtime 清冊不改格式）
 
