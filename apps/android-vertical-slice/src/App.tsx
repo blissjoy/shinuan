@@ -85,7 +85,6 @@ import { Button, COLORS, ErrorBox, TopBar } from './screens/ui';
 import { SCREEN_TITLES, flowErrorText, resetFlow, screenOf, type UiRoute } from './view-model/flow';
 import {
   FIXTURE_SEED_OPTIONS,
-  birthNeedsAbandonConfirm,
   createFlowDriver,
   checkSpecifiedSeed,
   createSeedProvider,
@@ -94,6 +93,7 @@ import {
   statusOf,
   type LiveSeedProvider,
 } from './view-model/r1';
+import { birthNeedsAbandonConfirm } from './view-model/abandon-confirm';
 
 let verifyDepsCache: VerifyDeps | null = null;
 const verifyDeps = (): VerifyDeps => (verifyDepsCache ??= createRnVerifyDeps()); // #190 debug 比對指令用（惰性建立）

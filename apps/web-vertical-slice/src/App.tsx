@@ -43,11 +43,11 @@ import { swapParentsActions } from './view-model/hub';
 import {
   FIXTURE_SEED_OPTIONS,
   createFlowDriver,
-  resumeActions,
   showSiblingNotice,
   statusOf,
   type LiveSeedProvider,
 } from './view-model/r1';
+import { resumeActions } from './view-model/resume';
 import { pairClass } from './view-model/ui-tokens';
 
 interface AppProps {

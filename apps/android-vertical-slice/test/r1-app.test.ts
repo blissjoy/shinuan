@@ -30,7 +30,6 @@ import { createAsyncStorageSessionStore, instrumentSessionStore, type KeyValueSt
 import { testToolsAllowed } from '../src/platform/test-tools';
 import {
   ABANDON_CONFIRM_TEXT,
-  birthNeedsAbandonConfirm,
   FIXTURE_SEED_OPTIONS,
   MAX_SEED_LENGTH,
   SIBLING_NOTICE_TEXT,
@@ -43,6 +42,7 @@ import {
   timezoneOffsetMinutesFromJs,
   withClock,
 } from '../src/view-model/r1';
+import { birthNeedsAbandonConfirm } from '../src/view-model/abandon-confirm';
 
 const HEAVY_TIMEOUT = 120_000;
 const CLOCK = buildClockSample(1_700_000_000_000, -480);
