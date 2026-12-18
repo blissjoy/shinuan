@@ -73,7 +73,7 @@ function spyIo() {
 }
 
 beforeAll(async () => {
-  work = mkdtempSync(join(tmpdir(), 'art-registry-migrate-'));
+  work = mkdtempSync(join(resolve(__dirname, '..', '..'), '.art-registry-migrate-'));
   const repo = freshRepo('clean');
   const r = await run(['build', '--as-of', AS_OF, '--repo-root', repo]);
   expect(r.code, r.err).toBe(0);
