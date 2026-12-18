@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "registryIndexPath": "assets/registry/index.json",
+  "registrySchemaPath": "docs/architecture/asset-registry.schema.json",
+  "exoticAssetsSubpath": "assets/cats/exotic_flat_face",
+  "exoticRawSubpath": "art-assets/phase-b-exotic-flat-face/raw",
+  "formalPngCollections": [
+    "exotic_flat_face",
+    "shared_variants",
+    "poses",
+    "limb_masks",
+    "pattern_masks",
+    "scene"
+  ]
+}
