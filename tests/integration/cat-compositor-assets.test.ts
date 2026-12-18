@@ -22,7 +22,7 @@ import {
   type RgbaImage,
   type SlotName,
 } from '../../packages/cat-compositor/src/index';
-import { decodePng, listCompositorAssetFiles, loadCatAssetPoolFromDirectory } from '../../packages/cat-compositor/src/node';
+import { decodePng, listCompositorAssetFiles, loadCatAssetPoolFromDirectories, loadCatAssetPoolFromDirectory } from '../../packages/cat-compositor/src/node';
 import { generatePreviews } from '../../packages/cat-compositor/src/preview-cli';
 
 const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -823,7 +823,10 @@ describe('TC-B1-03 七大花色＋藍金異色瞳相容合成', () => {
 
   it('未知品種變體（square_muzzle／folded_tip／giant_fluffy 等）以真實資產確定性回退且不拋例外', () => {
     const warnings: string[] = [];
-    const comp = createCatCompositor(pool512, { onWarning: (w) => warnings.push(w.field) });
+    const baselinePool = loadCatAssetPoolFromDirectories([
+      ASSET_DIR, join(ASSET_DIR, '../limb_masks'), join(ASSET_DIR, '../pattern_masks'),
+    ]);
+    const comp = createCatCompositor(baselinePool, { onWarning: (w) => warnings.push(w.field) });
     const odd = appearance('calico', '#E89246', '#2E2E2E', {
       head: 'square_muzzle',
       ears: 'folded_tip',

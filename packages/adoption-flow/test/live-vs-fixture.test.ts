@@ -2,7 +2,7 @@
 // 夾具 20 個 seed：live 的 getLitter／getPairingPreview 與 createFixtureDataSource 輸出，除 dataSource 外全部欄位深度相等
 // （含 kittens[].kitten 與 placeholderWarnings）。live 的暫代警告由 cat-compositor 預測器提供，
 // 可用圖層 key 取自與夾具產生器相同的母片目錄（只列檔名，不解碼像素）。
-import { basename, extname, join } from 'node:path';
+import { basename, extname } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { PresetParentCat, ValidatedGameConfig } from '../../contracts/src/index';
 import { calculatePairingTopCoats } from '../../game-core/src/index';
@@ -16,19 +16,12 @@ import {
   type CollectWarnings,
   type FixtureCore,
 } from '../src/index';
-import { REPO_ROOT, loadGeneticsConfig } from '../src/node/generate';
+import { ASSET_DIRS, loadGeneticsConfig } from '../src/node/generate';
 import { readFixtureJson } from './support';
 
 const HEAVY_TIMEOUT = 120_000;
 
-/**
- * 母片目錄：與 `packages/adoption-flow/src/node/generate.ts` 的 `ASSET_DIRS` 相同的兩個目錄
- * （exotic_flat_face＋shared_variants）。`generate.ts` 未匯出該常數且本 PR 不修改它，故在此另行宣告。
- */
-const ASSET_DIRS = [
-  join(REPO_ROOT, 'assets', 'cats', 'exotic_flat_face'),
-  join(REPO_ROOT, 'assets', 'cats', 'shared_variants'),
-];
+
 
 function availableLayerKeys(): Set<string> {
   const keys = new Set<string>();

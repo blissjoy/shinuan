@@ -453,29 +453,20 @@ export function resolveCompositorVariants(
     }
   }
 
-  // 缺花色遮罩（AC-4，D7-R2）：逐一比對遮罩；同零件基準變體有某遮罩而解析後變體沒有該遮罩時
-  // （含部分缺漏，如 calico 只缺 patch_a 或 patch_b），每次合成同一花色最多 1 筆警告。
+  // #259 依實際使用的變體判斷，基準也缺件時仍須警告。每次合成最多一筆。
   const maskPattern = resolved.coatPattern;
   const patternMaskNames = PATTERN_MASK_LAYERS[maskPattern];
   if (patternMaskNames.length > 0) {
-    const partVariants: Readonly<Record<string, readonly [string, string]>> = {
-      head: [BASELINE_VARIANTS.head, variants.head],
-      ear_L: [BASELINE_VARIANTS.ears, variants.ears],
-      ear_R: [BASELINE_VARIANTS.ears, variants.ears],
-      body_torso: [BASELINE_VARIANTS.body, variants.body],
-      arm_L: [FIXED_VARIANTS.limb, limbVariant],
-      arm_R: [FIXED_VARIANTS.limb, limbVariant],
-      leg_L: [FIXED_VARIANTS.limb, limbVariant],
-      leg_R: [FIXED_VARIANTS.limb, limbVariant],
-      tail: [BASELINE_VARIANTS.tail, variants.tail],
+    const partVariants: Record<FurPartId, string> = {
+      head: variants.head, ear_L: variants.ears, ear_R: variants.ears,
+      body_torso: variants.body, chest_ruff: FIXED_VARIANTS.chestRuff,
+      arm_L: limbVariant, arm_R: limbVariant, leg_L: limbVariant, leg_R: limbVariant,
+      tail: variants.tail,
     };
-    const missing = PATTERN_APPLICABLE_PARTS[maskPattern].some((part) => {
-      const pair = partVariants[part];
-      return (
-        pair !== undefined &&
-        patternMaskNames.some((layer) => has(part, pair[0], layer) && !has(part, pair[1], layer))
-      );
-    });
+    const missing = PATTERN_APPLICABLE_PARTS[maskPattern].some(part =>
+      patternMaskNames.some(layer => !has(part, partVariants[part], layer)) ||
+      (part === 'body_torso' && resolved.includePoseSlots && POSE_SLOT_NAMES.some(slot =>
+        patternMaskNames.some(layer => !has(part, POSE_SLOT_VARIANTS[slot], layer)))));
     if (missing) {
       warnings.push({
         code: 'pattern_mask_missing',

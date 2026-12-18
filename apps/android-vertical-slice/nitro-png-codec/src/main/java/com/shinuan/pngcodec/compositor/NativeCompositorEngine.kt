@@ -102,7 +102,7 @@ class NativeCompositorEngine(
     onSlot: (slotName: String, image: RgbaImage) -> Unit,
   ): StageResult {
     val c = core(STAGE_RESOLUTION)
-    val prepared = c.prepare(appearance)
+    val prepared = c.prepare(appearance, includePoseSlots)
     val slots = if (includePoseSlots) CompositorConstants.ALL_STAGE_SLOT_NAMES else CompositorConstants.SLOT_NAMES
     for (slot in slots) {
       token.throwIfCancelled()

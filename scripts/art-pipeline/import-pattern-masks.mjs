@@ -1,5 +1,5 @@
 // #259 / #275. Run from repo root with the Dropbox batches directory as argument.
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createImage, contentBBox, processBlackMask, removeIsolatedLowAlpha } from './algorithms.mjs';
 import { readImageFile, encodePng, sha256 } from './image-io.mjs';
@@ -7,6 +7,7 @@ import { readImageFile, encodePng, sha256 } from './image-io.mjs';
 const size = 1024;
 const root = 'assets/cats';
 const target = root + '/pattern_masks';
+const verify = process.argv.includes('--verify');
 const batches = process.argv[2];
 if (!batches) throw new Error('Pass the batches directory');
 const limbs = ['bicolor_tuxedo', 'colorpoint', 'tabby_mackerel'];
@@ -92,9 +93,18 @@ for (const [batch, parts, variants, patterns] of catalog) {
   }
 }
 if (outputs.size !== 68) throw new Error('Incomplete batch');
-mkdirSync(target, { recursive: true });
-for (const [file, bytes] of outputs) writeFileSync(join(target, file), bytes);
 const manifest = { schemaVersion: 2, task: 'SHINUAN-ART-02', pipelineVersion: 'shinuan-art-intake/v1',
   mode: 'black_mask', filesCount: files.length, files };
-writeFileSync(join(target, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
-console.log('Imported', files.length, 'masks');
+if (verify) {
+  const saved = JSON.parse(readFileSync(join(target, 'manifest.json'), 'utf8'));
+  if (JSON.stringify(saved) !== JSON.stringify(manifest)) throw new Error('Rebuilt manifest differs');
+  for (const [file, bytes] of outputs) {
+    if (!bytes.equals(readFileSync(join(target, file)))) throw new Error(file);
+  }
+  console.log('Verified', files.length, 'masks');
+} else {
+  mkdirSync(target, { recursive: true });
+  for (const [file, bytes] of outputs) writeFileSync(join(target, file), bytes);
+  writeFileSync(join(target, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+  console.log('Imported', files.length, 'masks');
+}

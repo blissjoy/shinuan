@@ -1,4 +1,6 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { cpSync, mkdtempSync, rmSync, writeFileSync, existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { beforeAll, expect, it } from 'vitest';
@@ -124,3 +126,42 @@ it('keeps opaque white ink with variable alpha inside the fur and separates A/B'
     }
   }
 }, 60_000);
+
+it('rejects a deleted or corrupted batch-11 mask and accepts restoration', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'shinuan-259-'));
+  const root = join(import.meta.dirname, '../..');
+  const file = 'arm_L__short_legs__mask_colorpoint.png';
+  const target = join(dir, 'pattern_masks', file);
+  const check = (status: number) => {
+    const result = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/check-pattern-coverage.ts', dir],
+      { cwd: root, encoding: 'utf8' });
+    expect(result.status, result.stderr).toBe(status);
+    const report = JSON.parse(result.stdout);
+    expect(report.matrix).toHaveLength(231);
+    expect(report.failures).toEqual(status ? ['missing or invalid hash: ' + file] : []);
+  };
+  try {
+    for (const name of ['exotic_flat_face', 'shared_variants', 'poses', 'limb_masks', 'pattern_masks']) {
+      cpSync(join(root, 'assets/cats', name), join(dir, name), { recursive: true });
+    }
+    const original = readFileSync(target);
+    rmSync(target);
+    check(1);
+    writeFileSync(target, 'bad hash');
+    check(1);
+    writeFileSync(target, original);
+    check(0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}, 30000);
+
+it('warns once when baseline and selected masks are both absent', () => {
+  const layers = new Map(pool.layers);
+  for (const variant of ['standard', 'short_legs']) {
+    expect(layers.delete('arm_L__' + variant + '__mask_colorpoint')).toBe(true);
+  }
+  const c = createCatCompositor({ ...pool, layers }, { onWarning: () => {} });
+  const result = c.composeCatParts({ ...SPIKE_VARIANTS[0]!.appearance, body: 'short_legs', coatPattern: 'colorpoint' });
+  expect(result.warnings.map(w => w.code)).toEqual(['pattern_mask_missing']);
+});

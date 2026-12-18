@@ -29,9 +29,9 @@ internal class CalicoLuts(val white: ColorLut, val a: ColorLut, val b: ColorLut)
 class CatCompositorCore(val pool: CatAssetPool) {
 
   /** 解析輸入、色彩與警告（不讀像素；缺資產以 [CompositorException] 回報）。 */
-  fun prepare(a: CatAppearance): PreparedCat {
+  fun prepare(a: CatAppearance, includePoseSlots: Boolean = false): PreparedCat {
     val resolved = resolveVisualOptions(a)
-    val rv = resolveCompositorVariants(a, resolved) { part, variant, layer -> pool.has(part, variant, layer) }
+    val rv = resolveCompositorVariants(a, resolved, includePoseSlots) { part, variant, layer -> pool.has(part, variant, layer) }
 
     val primary = parseHex(a.primaryHex, "colorParams.primaryHex")
     val secondary = a.secondaryHex?.let { parseHex(it, "colorParams.secondaryHex") }
