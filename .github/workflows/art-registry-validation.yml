@@ -1,0 +1,24 @@
+name: Asset registry validation
+# Windows runner is intentional: path-safety tests exercise Windows drive and junction semantics.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  registry-validation:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+      - name: Install locked root dependencies
+        run: pnpm --filter shinuan install --frozen-lockfile
+      - name: Validate registry schema, data, migration and filesystem guard
+        env:
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+        run: pnpm exec vitest run tests/unit/asset-registry-schema.test.ts tests/unit/asset-registry-data.test.ts tests/unit/art-registry-migrate.test.ts --maxWorkers=1 --no-file-parallelism

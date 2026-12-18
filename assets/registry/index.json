@@ -1,0 +1,105 @@
+{
+  "kind": "index",
+  "registrySchemaVersion": 1,
+  "rawPathPolicy": {
+    "approvedPrefix": "D:\\Dropbox\\ai-bridge\\shinuan\\",
+    "rootEnvVar": "SHINUAN_ART_RAW_ROOT",
+    "comparison": "windows-case-insensitive-with-trailing-separator"
+  },
+  "collections": [
+    {
+      "collection": "exotic_flat_face",
+      "registryFile": "assets/registry/exotic_flat_face.registry.json",
+      "runtimeManifest": "assets/cats/exotic_flat_face/manifest.json",
+      "coverageGlobs": [
+        "assets/cats/exotic_flat_face/*.png"
+      ]
+    },
+    {
+      "collection": "shared_variants",
+      "registryFile": "assets/registry/shared_variants.registry.json",
+      "runtimeManifest": "assets/cats/shared_variants/manifest.json",
+      "coverageGlobs": [
+        "assets/cats/shared_variants/*.png"
+      ]
+    },
+    {
+      "collection": "poses",
+      "registryFile": "assets/registry/poses.registry.json",
+      "runtimeManifest": "assets/cats/poses/manifest.json",
+      "coverageGlobs": [
+        "assets/cats/poses/*.png"
+      ]
+    },
+    {
+      "collection": "limb_masks",
+      "registryFile": "assets/registry/limb_masks.registry.json",
+      "runtimeManifest": "assets/cats/limb_masks/manifest.json",
+      "coverageGlobs": [
+        "assets/cats/limb_masks/*.png"
+      ]
+    },
+    {
+      "collection": "pattern_masks",
+      "registryFile": "assets/registry/pattern_masks.registry.json",
+      "runtimeManifest": "assets/cats/pattern_masks/manifest.json",
+      "coverageGlobs": [
+        "assets/cats/pattern_masks/*.png"
+      ]
+    },
+    {
+      "collection": "scene",
+      "registryFile": "assets/registry/scene.registry.json",
+      "runtimeManifest": "assets/scene/manifest.json",
+      "coverageGlobs": [
+        "assets/scene/*/*.png"
+      ]
+    },
+    {
+      "collection": "art_references",
+      "registryFile": "assets/registry/art_references.registry.json",
+      "runtimeManifest": {
+        "state": "na",
+        "reason": "參考圖沒有 JSON runtime 清冊，人讀清冊為 docs/art-references/README.md；覆蓋範圍以 coverageGlobs 判定（只收 PNG，JPG 不收，D4 R2-Q1）"
+      },
+      "coverageGlobs": [
+        "docs/art-references/*.png"
+      ]
+    },
+    {
+      "collection": "rive",
+      "registryFile": "assets/registry/rive.registry.json",
+      "runtimeManifest": "assets/rive/shinuan_cat_core.manifest.json",
+      "coverageGlobs": [
+        "assets/rive/*.riv",
+        "apps/android-rive-spike/android/app/src/main/res/raw/*.riv"
+      ]
+    },
+    {
+      "collection": "fonts",
+      "registryFile": "assets/registry/fonts.registry.json",
+      "runtimeManifest": {
+        "state": "na",
+        "reason": "字型沒有 JSON runtime 清冊，來源紀錄為 assets/fonts/jf-openhuninn-2.1/SOURCE.md；覆蓋範圍以 coverageGlobs 判定"
+      },
+      "coverageGlobs": [
+        "assets/fonts/*/*.ttf",
+        "apps/android-vertical-slice/android/app/src/main/assets/fonts/*.ttf"
+      ]
+    }
+  ],
+  "evidenceIndexFile": "assets/registry/evidence/index.json",
+  "exclusions": [
+    {
+      "pathGlob": "apps/*/android/app/src/main/res/mipmap-*/*.png",
+      "reason": "兩個 Android app 的啟動圖示 20 張不納入資產治理，標 N/A",
+      "basis": [
+        {
+          "type": "po-decision",
+          "task": "SHINUAN-ART-01",
+          "decision": "D12"
+        }
+      ]
+    }
+  ]
+}

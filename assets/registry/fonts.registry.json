@@ -1,0 +1,197 @@
+{
+  "kind": "collection",
+  "registrySchemaVersion": 1,
+  "collection": "fonts",
+  "runtimeManifest": {
+    "state": "na",
+    "reason": "字型沒有 JSON runtime 清冊，來源紀錄為 assets/fonts/jf-openhuninn-2.1/SOURCE.md；覆蓋範圍以 coverageGlobs 判定"
+  },
+  "assets": [
+    {
+      "assetId": "fonts:android_vertical_slice__jf_openhuninn",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "state": "na",
+        "reason": "字型沒有 JSON runtime 清冊"
+      },
+      "output": {
+        "file": "apps/android-vertical-slice/android/app/src/main/assets/fonts/jf-openhuninn.ttf",
+        "sha256": "9d5bf4932d31fe94c18cd8cfddc98bc1b14ce10f4e354c682179db290a99c825"
+      },
+      "source": {
+        "origin": "third-party",
+        "rawPath": {
+          "state": "na",
+          "reason": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）"
+        },
+        "rawSha256": {
+          "state": "na",
+          "reason": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）"
+        },
+        "rawStage": {
+          "state": "na",
+          "reason": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）"
+        },
+        "prompt": {
+          "state": "na",
+          "reason": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）"
+        },
+        "references": {
+          "state": "na",
+          "reason": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": [
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "副本複製的工具與參數未留存紀錄；與正本位元組相同由 DEV-3 工具重算確認"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "副本複製的工具與參數未留存紀錄；與正本位元組相同由 DEV-3 工具重算確認"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "9d5bf4932d31fe94c18cd8cfddc98bc1b14ce10f4e354c682179db290a99c825",
+                "label": "與 assets/fonts/jf-openhuninn-2.1/jf-openhuninn-2.1.ttf 位元組相同（DEV-3 工具重算）"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "fonts:jf_openhuninn_2_1",
+          "relation": "byte-identical-copy",
+          "boundSha256": "9d5bf4932d31fe94c18cd8cfddc98bc1b14ce10f4e354c682179db290a99c825"
+        }
+      ],
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "license-text",
+            "summary": "jf-openhuninn-2.1 隨附 SIL Open Font License 1.1 授權全文，存放於 repo",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/fonts/jf-openhuninn-2.1/LICENSE"
+            },
+            "recordedAt": "2026-12-08",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "Q13 B 未涵蓋：盤點沒有任務層級或逐資產的 PO 核准紀錄可回填"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "fonts:jf_openhuninn_2_1",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "state": "na",
+        "reason": "字型沒有 JSON runtime 清冊"
+      },
+      "output": {
+        "file": "assets/fonts/jf-openhuninn-2.1/jf-openhuninn-2.1.ttf",
+        "sha256": "9d5bf4932d31fe94c18cd8cfddc98bc1b14ce10f4e354c682179db290a99c825"
+      },
+      "source": {
+        "origin": "third-party",
+        "rawPath": {
+          "state": "na",
+          "reason": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）"
+        },
+        "rawSha256": {
+          "state": "na",
+          "reason": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）"
+        },
+        "rawStage": {
+          "state": "na",
+          "reason": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）"
+        },
+        "prompt": {
+          "state": "na",
+          "reason": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）"
+        },
+        "references": {
+          "state": "na",
+          "reason": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "na",
+        "reason": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）"
+      },
+      "dependsOn": {
+        "state": "na",
+        "reason": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）"
+      },
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "license-text",
+            "summary": "jf-openhuninn-2.1 隨附 SIL Open Font License 1.1 授權全文，存放於 repo",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/fonts/jf-openhuninn-2.1/LICENSE"
+            },
+            "recordedAt": "2026-12-08",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "Q13 B 未涵蓋：盤點沒有任務層級或逐資產的 PO 核准紀錄可回填"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    }
+  ]
+}

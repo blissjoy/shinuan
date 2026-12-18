@@ -1,0 +1,5108 @@
+{
+  "kind": "collection",
+  "registrySchemaVersion": 1,
+  "collection": "pattern_masks",
+  "runtimeManifest": "assets/cats/pattern_masks/manifest.json",
+  "assets": [
+    {
+      "assetId": "pattern_masks:arm_L__short_legs__mask_bicolor_tuxedo",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "arm_L__short_legs__mask_bicolor_tuxedo.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/arm_L__short_legs__mask_bicolor_tuxedo.png",
+        "sha256": "4765f0aa191aea31cfe7bfb396f69d2b73454fd18b0dd97e64fd5fecba3ca33c"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "54c15f40412268e3b4d076744b56960cf79d3aa4f7074401095a09306b40c39e",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:arm_L__short_legs__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "b7eee16d35169a1b4eb029090a64462ffd88cf78274d16c68cbe227c5c954537"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:arm_L__short_legs__mask_colorpoint",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "arm_L__short_legs__mask_colorpoint.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/arm_L__short_legs__mask_colorpoint.png",
+        "sha256": "f6d260443a047939b78e0597ace9c4e046317b956be25ec87aaa862cd4f8c30e"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "5fa9974d41dff72232826d4f44dc79e7027c6a79d608855267c22b5c62dc8875",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:arm_L__short_legs__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "b7eee16d35169a1b4eb029090a64462ffd88cf78274d16c68cbe227c5c954537"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:arm_L__short_legs__mask_tabby_mackerel",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "arm_L__short_legs__mask_tabby_mackerel.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/arm_L__short_legs__mask_tabby_mackerel.png",
+        "sha256": "3cbe8f08ef89fcc2b00aeb81f00a01ad34f2aaa1d0892b96e245db13836d8919"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "eac35a6249a4a7170d801710c12aff4b343368f17b2256e3065533e806ccab5d",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:arm_L__short_legs__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "b7eee16d35169a1b4eb029090a64462ffd88cf78274d16c68cbe227c5c954537"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:arm_L__standard__mask_bicolor_tuxedo",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "arm_L__standard__mask_bicolor_tuxedo.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/arm_L__standard__mask_bicolor_tuxedo.png",
+        "sha256": "71501db8fecb9ce10fa94720d060977c039ad1c7f2d343d67da302f38f5d4601"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "abb9949f7a175fb87ddf0712a5a83258037e1fdd6bdd8bb20436ec73b3cfe272",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:arm_L__standard__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "a09b271257a96c831c42a168f732ed847a4fbb8317c2511b4fbcb71b77c4c1a1"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:arm_L__standard__mask_colorpoint",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "arm_L__standard__mask_colorpoint.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/arm_L__standard__mask_colorpoint.png",
+        "sha256": "f6bbb591e5f3cc2d66ad71e20608baf82fdbead27c92630f667a23f41fd8bf11"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "5bd6bf9f324a96967d18af67d3005b1c48ff67a36bd667351281d8bc5639ae07",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:arm_L__standard__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "a09b271257a96c831c42a168f732ed847a4fbb8317c2511b4fbcb71b77c4c1a1"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:arm_L__standard__mask_tabby_mackerel",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "arm_L__standard__mask_tabby_mackerel.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/arm_L__standard__mask_tabby_mackerel.png",
+        "sha256": "d6eaa3fc42dcbd474c548e7c9d9778c8f644009bb9dcd8c6306d113872138a61"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "0d338db6bc693dfeea2a876e870f7c9e822d3a3ef50e450643568ff6376dc4f5",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:arm_L__standard__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "a09b271257a96c831c42a168f732ed847a4fbb8317c2511b4fbcb71b77c4c1a1"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:arm_R__short_legs__mask_bicolor_tuxedo",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "arm_R__short_legs__mask_bicolor_tuxedo.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/arm_R__short_legs__mask_bicolor_tuxedo.png",
+        "sha256": "41571da684b1540b0aaef2930ce621eceda0a47d4c135741ffff30fd7db8b39e"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "5f972b18ce0f26b99bdc5e2bd2a96ece05535882966d09bdf566f946eacc5150",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:arm_R__short_legs__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "c58c636f90f325e170c8584ec7eaef90447943a2422dae1503a2515805748081"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:arm_R__short_legs__mask_colorpoint",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "arm_R__short_legs__mask_colorpoint.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/arm_R__short_legs__mask_colorpoint.png",
+        "sha256": "3309aeb7fdc46fe856bff726886e02526a4f48c80017597ece514004177d7f3c"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "16f49fbd5f38d6881151f8c675b847a21299de7e68df47eae608ec935c8cf79c",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:arm_R__short_legs__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "c58c636f90f325e170c8584ec7eaef90447943a2422dae1503a2515805748081"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:arm_R__short_legs__mask_tabby_mackerel",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "arm_R__short_legs__mask_tabby_mackerel.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/arm_R__short_legs__mask_tabby_mackerel.png",
+        "sha256": "6792d2fb5691ebebe27206ff7980dcf4118565e203db30184c7dfad1029884c4"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "8a71ff0201df11c0c30f4cc52b4672099eb01079de11c537b94f222d8b10c6f3",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:arm_R__short_legs__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "c58c636f90f325e170c8584ec7eaef90447943a2422dae1503a2515805748081"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:arm_R__standard__mask_bicolor_tuxedo",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "arm_R__standard__mask_bicolor_tuxedo.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/arm_R__standard__mask_bicolor_tuxedo.png",
+        "sha256": "754d7bfd2ee5f04266503aadfa949b5e7735834e4edc65313227e9cc7a86f9ad"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "7c993a359c67fd2f2e0f1098b5f83c7c9fc5abb262d73a9b9db3ade9681ac604",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:arm_R__standard__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "fb6d6925388f3f833058036ecc20f4dee37e3809cef9ec3ad8d5b882048c8198"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:arm_R__standard__mask_colorpoint",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "arm_R__standard__mask_colorpoint.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/arm_R__standard__mask_colorpoint.png",
+        "sha256": "11a0aecb853b5da349d459e15f45051ffc4e66972571317efc8015c6f39213a2"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "9d2bade62c65a7ee3d2e44aaa46b435fbf0764e1682170784e8d8eab49a64e25",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:arm_R__standard__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "fb6d6925388f3f833058036ecc20f4dee37e3809cef9ec3ad8d5b882048c8198"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:arm_R__standard__mask_tabby_mackerel",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "arm_R__standard__mask_tabby_mackerel.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/arm_R__standard__mask_tabby_mackerel.png",
+        "sha256": "7cc34afd5a7fe79ad4120af19509b88810da43d51e7fe4e68fff00f2c5381457"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "c87de87a1ae1ae69139cedd89431185c9ceaaefb384c99089743d7b9adf87a24",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:arm_R__standard__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "fb6d6925388f3f833058036ecc20f4dee37e3809cef9ec3ad8d5b882048c8198"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:ear_L__folded_tip__mask_calico_patch_a",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "ear_L__folded_tip__mask_calico_patch_a.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/ear_L__folded_tip__mask_calico_patch_a.png",
+        "sha256": "72de0786762e735ad9ebd40312fcf711c5c8b62c0ad98a443d2230723e8e9b34"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "fad6bf3772d30b2a6c3e067b5245f0c31a82d17dd70231abd49259db6e443608",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:ear_L__folded_tip__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "df3bc763189a2634cdf8ff529144d1a52ced48534f9a308600b36b370b1f1ee9"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:ear_L__folded_tip__mask_calico_patch_b",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "ear_L__folded_tip__mask_calico_patch_b.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/ear_L__folded_tip__mask_calico_patch_b.png",
+        "sha256": "732a6a2dc502da29682a04d48ab96e6c4434236cc0adcfedaafbb7d4559d6660"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "0c29ebb12143e1dfc90bac797b21566c9a34aca6a76237eaca7781d6f4a9547e",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:ear_L__folded_tip__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "df3bc763189a2634cdf8ff529144d1a52ced48534f9a308600b36b370b1f1ee9"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:ear_L__folded_tip__mask_colorpoint",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "ear_L__folded_tip__mask_colorpoint.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/ear_L__folded_tip__mask_colorpoint.png",
+        "sha256": "427e205758966c2f44304094e551ec8da9ae65a4579558ed00c21e8a6fb7eb43"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "199b0ad9277fa126953a9b90deb430e55ba242cf5782e46317bd09214dd08ea8",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:ear_L__folded_tip__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "df3bc763189a2634cdf8ff529144d1a52ced48534f9a308600b36b370b1f1ee9"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:ear_L__pointed_medium__mask_calico_patch_a",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "ear_L__pointed_medium__mask_calico_patch_a.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/ear_L__pointed_medium__mask_calico_patch_a.png",
+        "sha256": "a6a1770a37f648c46ce3cc86b073f9bbea5f59e74921b2d73cf7ec8f51a2b0c2"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "d015b6ac34dcede3139a63a620ecd8e2b716f0d3fc49991b48d7f8854d339eb3",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:ear_L__pointed_medium__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "5525d5ee0defbe1e605b8b86cf760fa0d26ddb67830e1a61fb81a578ce965da6"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:ear_L__pointed_medium__mask_calico_patch_b",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "ear_L__pointed_medium__mask_calico_patch_b.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/ear_L__pointed_medium__mask_calico_patch_b.png",
+        "sha256": "f5092a2bda725439130e142a97945ac417d05cd8dc1aba6d5b6c4b3a80c08ba3"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "451b1b1cd95a59710a01388ff8e9f1d425bc7edf3d7703b47cbaf0562a60337f",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:ear_L__pointed_medium__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "5525d5ee0defbe1e605b8b86cf760fa0d26ddb67830e1a61fb81a578ce965da6"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:ear_L__pointed_medium__mask_colorpoint",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "ear_L__pointed_medium__mask_colorpoint.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/ear_L__pointed_medium__mask_colorpoint.png",
+        "sha256": "715c468bf052cd6d211f9d1935e3e859dff9ea66bf898eb57477022ea24be465"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "5cec639e4e3858b0bd09d85c9296aac6c76696f9192c2daaf90899f499523eea",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:ear_L__pointed_medium__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "5525d5ee0defbe1e605b8b86cf760fa0d26ddb67830e1a61fb81a578ce965da6"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:ear_L__small_round__mask_calico_patch_a",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "ear_L__small_round__mask_calico_patch_a.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/ear_L__small_round__mask_calico_patch_a.png",
+        "sha256": "23c378c1dd933921b6bd2a1c5dc3ec2c1f032ceef229fd1b57f6a5021a8029b5"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "7c6d9c83a929fbee5fc2a8cd0f3b7952ead0ae68b5ef5923545637979fabb922",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:ear_L__small_round__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "78b3f06c7b2061a35c7ec845e3bf13dcf9e8785426a87543f801b86b3a3d179a"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:ear_L__small_round__mask_calico_patch_b",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "ear_L__small_round__mask_calico_patch_b.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/ear_L__small_round__mask_calico_patch_b.png",
+        "sha256": "88992a42f252343fc2978679b80027384e67d6901ad942d6c2326126fa6bca4b"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "837439df4bc573bbafae56c63e267fe2789ea26f0dfae70d52d3fa446ccbb138",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:ear_L__small_round__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "78b3f06c7b2061a35c7ec845e3bf13dcf9e8785426a87543f801b86b3a3d179a"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:ear_L__small_round__mask_colorpoint",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "ear_L__small_round__mask_colorpoint.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/ear_L__small_round__mask_colorpoint.png",
+        "sha256": "8f084a6811ad0cd13233e6f2c3abd0dd1cf9497f8bb9abb1f2c9e199d59b502d"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "68238c04eb26f2b1bc68b660f19333b73b454c692eecb3f95809e955ccc98b61",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:ear_L__small_round__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "78b3f06c7b2061a35c7ec845e3bf13dcf9e8785426a87543f801b86b3a3d179a"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:ear_L__tufted_large__mask_calico_patch_a",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "ear_L__tufted_large__mask_calico_patch_a.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/ear_L__tufted_large__mask_calico_patch_a.png",
+        "sha256": "b1055ed8b7e64e898711887fae59819c759741865cfd446d7d2ddb9a02b89f1d"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "c8668ddb844a2a7a71b13e32e328e2dc6406ebcfe060f96115619a75e931fdda",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:ear_L__tufted_large__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "6ce2e2d24a132064146eb86fbe415ed2f9940e63a6985c854d988373dfa45d4f"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:ear_L__tufted_large__mask_calico_patch_b",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "ear_L__tufted_large__mask_calico_patch_b.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/ear_L__tufted_large__mask_calico_patch_b.png",
+        "sha256": "fde4a2c5361fcec722068c2f234bf892b24aa3e2b31a56ae7aecb7b1364b75fc"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "f9d42a0c4abad0f55bb67ac9aba6bfe964cdb5c55972587648f59e65baa14003",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:ear_L__tufted_large__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "6ce2e2d24a132064146eb86fbe415ed2f9940e63a6985c854d988373dfa45d4f"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:ear_L__tufted_large__mask_colorpoint",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "ear_L__tufted_large__mask_colorpoint.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/ear_L__tufted_large__mask_colorpoint.png",
+        "sha256": "35221f7137532381915d5a25bb577e91cff984f64017dcf023900564e9bdbd3d"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "bc51c65bbd15f00d56dd9a75c7889ffd6acb0ce5e3e8af43f2d7de6607471c2e",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:ear_L__tufted_large__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "6ce2e2d24a132064146eb86fbe415ed2f9940e63a6985c854d988373dfa45d4f"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:ear_R__folded_tip__mask_calico_patch_a",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "ear_R__folded_tip__mask_calico_patch_a.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/ear_R__folded_tip__mask_calico_patch_a.png",
+        "sha256": "44911eb55b7ddf5da1ad722ccb870e3a4e0df47e35ff031ab32c1308b5324232"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "3b4e09cf552e6de6b0f687f4f2ec0de6216890d3675bae4e190b53272314d227",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:ear_R__folded_tip__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "1dfacd2dec51d2b44f550a1de9b5658718f7325d3a905b6afc828b0ab60fc36f"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:ear_R__folded_tip__mask_calico_patch_b",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "ear_R__folded_tip__mask_calico_patch_b.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/ear_R__folded_tip__mask_calico_patch_b.png",
+        "sha256": "758a0ab4e014124b6620f856e9d1c58cbcb4029dc6cf72f319c6eb1ca826e153"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "c2af23549cefc08f2f55f1379e328df725578342c916e88f4658c610c7e8ce1b",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:ear_R__folded_tip__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "1dfacd2dec51d2b44f550a1de9b5658718f7325d3a905b6afc828b0ab60fc36f"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:ear_R__folded_tip__mask_colorpoint",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "ear_R__folded_tip__mask_colorpoint.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/ear_R__folded_tip__mask_colorpoint.png",
+        "sha256": "fbfbc2365624237e6155f0eae2430032fd42a1548af833ef9cff546e24380144"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "18a88863f2fc5453e9524174dbb89df1fb37366f1cdf1385eeb1b5055b91ec98",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:ear_R__folded_tip__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "1dfacd2dec51d2b44f550a1de9b5658718f7325d3a905b6afc828b0ab60fc36f"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:ear_R__pointed_medium__mask_calico_patch_a",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "ear_R__pointed_medium__mask_calico_patch_a.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/ear_R__pointed_medium__mask_calico_patch_a.png",
+        "sha256": "ff020fa0b1651349df88b2304d7d302ea8a8ceb8e3f3cae3105e56e5fba3a352"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "639ac1efbfd5625e6a3267fa61e8fd5bea6ecef9afb8ddf9ea1c894295b0e58e",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:ear_R__pointed_medium__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "c7b1cd15f15f7d6d75464b368e80317acf05643078ac64e1b2b1b6440191087f"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:ear_R__pointed_medium__mask_calico_patch_b",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "ear_R__pointed_medium__mask_calico_patch_b.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/ear_R__pointed_medium__mask_calico_patch_b.png",
+        "sha256": "4147ab0639de12daaf5025e181569b68bac47296a7bdb79eac9488a9c7981acb"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "9e8e0216403845a98180ae5afbd6d23525c72824df03f5f00dbd563dbb537b0d",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:ear_R__pointed_medium__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "c7b1cd15f15f7d6d75464b368e80317acf05643078ac64e1b2b1b6440191087f"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:ear_R__pointed_medium__mask_colorpoint",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "ear_R__pointed_medium__mask_colorpoint.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/ear_R__pointed_medium__mask_colorpoint.png",
+        "sha256": "8f5f7a3d39771b2ed5f5418f2cae50a53b97cae8b10e0c4106b1b88b643e1f12"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "7f4eb351046ba0e671ace0c3c46b3c0b0edf53da6115b2e5dd79cc103a7dda49",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:ear_R__pointed_medium__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "c7b1cd15f15f7d6d75464b368e80317acf05643078ac64e1b2b1b6440191087f"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:ear_R__small_round__mask_calico_patch_a",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "ear_R__small_round__mask_calico_patch_a.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/ear_R__small_round__mask_calico_patch_a.png",
+        "sha256": "f806a74a9c029b2e4a12214eec8b111b7357e2a9a7a04450b7050d19301c7aa4"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "4e5e3b88396a6d87596056de4128b1e3f5675f4e383793f648876ef0eac9d485",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:ear_R__small_round__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "b1d19533327b37b84dcd9d7b72bce712c765fa8d831d3c86e9cdd3ce9e029740"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:ear_R__small_round__mask_calico_patch_b",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "ear_R__small_round__mask_calico_patch_b.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/ear_R__small_round__mask_calico_patch_b.png",
+        "sha256": "de73acba962070241e1a83e6d8b5a6f5dd03a3b731e7127337943628ea52dd8f"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "414b3bd2de9caeed641022c1d8988ed89520aaa2761d8e060292a14eb7fe36b0",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:ear_R__small_round__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "b1d19533327b37b84dcd9d7b72bce712c765fa8d831d3c86e9cdd3ce9e029740"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:ear_R__small_round__mask_colorpoint",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "ear_R__small_round__mask_colorpoint.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/ear_R__small_round__mask_colorpoint.png",
+        "sha256": "669111a2f25c7e0bd05276151d5808497edc3551c279365686f93d355d76345f"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "5b34c73c98eb8bc95499c19d2da18e1c88d5258d696c11432bb272dbe95b67c9",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:ear_R__small_round__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "b1d19533327b37b84dcd9d7b72bce712c765fa8d831d3c86e9cdd3ce9e029740"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:ear_R__tufted_large__mask_calico_patch_a",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "ear_R__tufted_large__mask_calico_patch_a.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/ear_R__tufted_large__mask_calico_patch_a.png",
+        "sha256": "eca7e46bf7069a04b082fa31754742ae6ec03bb6d98e85507a6669f4a901042a"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "2a5f535193f7f8f6eb94b4878b7fc4cf49493898cc10cf7f74ef7732824142af",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:ear_R__tufted_large__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "574230c1edd5ae592f34a96ea0f428c49391b9ac734489ed3b715bdea919834a"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:ear_R__tufted_large__mask_calico_patch_b",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "ear_R__tufted_large__mask_calico_patch_b.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/ear_R__tufted_large__mask_calico_patch_b.png",
+        "sha256": "cb5b2401dfbe3c70918814424a6d9e19168331acc0ac67c67ff4927242ed2dbe"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "ffa4dc56c7d58f44334177384f741a298731322ef434fc8d96791d3cdac85964",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:ear_R__tufted_large__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "574230c1edd5ae592f34a96ea0f428c49391b9ac734489ed3b715bdea919834a"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:ear_R__tufted_large__mask_colorpoint",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "ear_R__tufted_large__mask_colorpoint.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/ear_R__tufted_large__mask_colorpoint.png",
+        "sha256": "c9023c52442ac549df47c0e174faf0b75b5fd0e11b01164c173224d821f578b8"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "e15093e2b5053917a42fcb769bd9b10f7d31ce7cf4d73c0c939e1a8a36f15ee8",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:ear_R__tufted_large__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "574230c1edd5ae592f34a96ea0f428c49391b9ac734489ed3b715bdea919834a"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:leg_L__short_legs__mask_bicolor_tuxedo",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "leg_L__short_legs__mask_bicolor_tuxedo.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/leg_L__short_legs__mask_bicolor_tuxedo.png",
+        "sha256": "4f436aa0d04870d41edd06dbe4b42c91b14f92c7aeae7bccc0e67ee375832bf4"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "680221d6235c55c46e91219f922c11775e3a93da40d835841f8edc9c14da6c6b",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:leg_L__short_legs__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "3828c2f69c1075581b4c1a3407fc156a0d5658e203ce88d21173c9c4472e929f"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:leg_L__short_legs__mask_colorpoint",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "leg_L__short_legs__mask_colorpoint.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/leg_L__short_legs__mask_colorpoint.png",
+        "sha256": "1fcbe82712a2ee269563678c4605a8cbfe21863e4b308fb383af990beeb200be"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "743f3a20468d1895c6750242a5671789ddfdf17d360171b1ce01e03bde7aa23b",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:leg_L__short_legs__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "3828c2f69c1075581b4c1a3407fc156a0d5658e203ce88d21173c9c4472e929f"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:leg_L__short_legs__mask_tabby_mackerel",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "leg_L__short_legs__mask_tabby_mackerel.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/leg_L__short_legs__mask_tabby_mackerel.png",
+        "sha256": "83a222d891810e452523c22d1e4125e4dc996afc39793860f736ecdf3ec6accc"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "e5cefffaa7425e950726b9013c6178cf43ec9516fc5180f487f3e978070f2236",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:leg_L__short_legs__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "3828c2f69c1075581b4c1a3407fc156a0d5658e203ce88d21173c9c4472e929f"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:leg_L__standard__mask_bicolor_tuxedo",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "leg_L__standard__mask_bicolor_tuxedo.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/leg_L__standard__mask_bicolor_tuxedo.png",
+        "sha256": "bb70e2e0bd62b1d3149a5f4c709de922c45110560f15f44fc38596da7a1ea736"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "d9d0135816bbe5d2f89c025ab64271ca0ad146a63e977eee3b75f16fe2b31e5c",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:leg_L__standard__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "a91fd06d7cdf75439ef2a2477ff9c40e320e838158d36c6d32fab7696fa2dfee"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:leg_L__standard__mask_colorpoint",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "leg_L__standard__mask_colorpoint.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/leg_L__standard__mask_colorpoint.png",
+        "sha256": "2e54a2ae4ce002966268a6a0cd58e199b701c05e8efaa875b88f8d8e55a9ea14"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "abbbdc485bb9fa99a891591dfe74b3b21618bc139b35c990d9db31c186998645",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:leg_L__standard__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "a91fd06d7cdf75439ef2a2477ff9c40e320e838158d36c6d32fab7696fa2dfee"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:leg_L__standard__mask_tabby_mackerel",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "leg_L__standard__mask_tabby_mackerel.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/leg_L__standard__mask_tabby_mackerel.png",
+        "sha256": "521006bc6d48b96b2edb95f8be9afc2db37bd5a6b01af27bcdbfcdfac496d9ea"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "16ac1ececbb208a2a87160065571970d0f96744e11d6c9aa5f0699d60fc8b135",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:leg_L__standard__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "a91fd06d7cdf75439ef2a2477ff9c40e320e838158d36c6d32fab7696fa2dfee"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:leg_R__short_legs__mask_bicolor_tuxedo",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "leg_R__short_legs__mask_bicolor_tuxedo.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/leg_R__short_legs__mask_bicolor_tuxedo.png",
+        "sha256": "7b5c1056838a925c94a6a1810f6b7bd98c8d48143762c639a199462c82635c8b"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "c486a69584debb4995d3f29b1ec6176e79559bc494dff152c68cb206db16fe88",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:leg_R__short_legs__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "69d9b496c67d0a10bdc51ff1e67afbf01aa0d8f62456987f8b94cd53bd10776e"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:leg_R__short_legs__mask_colorpoint",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "leg_R__short_legs__mask_colorpoint.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/leg_R__short_legs__mask_colorpoint.png",
+        "sha256": "f7d76b612128f8b6dd7eb81590cef7d9a6d50d299838ca3e6dfce963ed689d72"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "7f66a3b4c4a6a550a4e25169e810e7f1c7d1751772e49103506e9bf997207611",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:leg_R__short_legs__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "69d9b496c67d0a10bdc51ff1e67afbf01aa0d8f62456987f8b94cd53bd10776e"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:leg_R__short_legs__mask_tabby_mackerel",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "leg_R__short_legs__mask_tabby_mackerel.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/leg_R__short_legs__mask_tabby_mackerel.png",
+        "sha256": "6d7677820ebb09cf881a382e2fe4cb24a4033a8fc47a4b15739a4e381374bbeb"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "4d042dbd0a59fac93fed366ab804a31be616fe311f81dcd637129549513c0168",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:leg_R__short_legs__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "69d9b496c67d0a10bdc51ff1e67afbf01aa0d8f62456987f8b94cd53bd10776e"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:leg_R__standard__mask_bicolor_tuxedo",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "leg_R__standard__mask_bicolor_tuxedo.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/leg_R__standard__mask_bicolor_tuxedo.png",
+        "sha256": "28d5ddc0ced055bac63df7053fb26546ed824651463d86e1c199dfbba4219e9e"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "c21a82161547c31b1fac17c1c82e009873555b1bb614032f8935eece4654a67f",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:leg_R__standard__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "41e3c68368acbcc4c621cf5827b6258fec6891c9dd3cc4ec9b0143c84e474b08"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:leg_R__standard__mask_colorpoint",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "leg_R__standard__mask_colorpoint.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/leg_R__standard__mask_colorpoint.png",
+        "sha256": "ab7793219bb4e1cafbb7e82a1b2c5742ba86a576dd2eb0db385def7023358424"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "2ded5943ec041934d8107025671d735fa832a156c5499de719b4ded6d6dcc9af",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:leg_R__standard__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "41e3c68368acbcc4c621cf5827b6258fec6891c9dd3cc4ec9b0143c84e474b08"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:leg_R__standard__mask_tabby_mackerel",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "leg_R__standard__mask_tabby_mackerel.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/leg_R__standard__mask_tabby_mackerel.png",
+        "sha256": "a990adcf2516978c63e21b90d83e34ed848b7183b85d39b159bf861ef02dfe0e"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "d72b78493e66d54dc90897d68dfffd9e673a20a537303d14716b609182c114d2",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:leg_R__standard__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "41e3c68368acbcc4c621cf5827b6258fec6891c9dd3cc4ec9b0143c84e474b08"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:tail__fluffy_plume__mask_calico_patch_a",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "tail__fluffy_plume__mask_calico_patch_a.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/tail__fluffy_plume__mask_calico_patch_a.png",
+        "sha256": "f4064abdb63886bd65d588c529fc19de12af7d615638633f109a1d1c48b9ef96"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "677c6a27abf18737d0c7cd05201eae52f7f7e31ac7523f57f1b8d29510bff194",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:tail__fluffy_plume__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "545b4313c3de3970935aa98bfc006ab589e1d0c495cdf1503fcceeceb4a13904"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:tail__fluffy_plume__mask_calico_patch_b",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "tail__fluffy_plume__mask_calico_patch_b.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/tail__fluffy_plume__mask_calico_patch_b.png",
+        "sha256": "8be1aa7c14df521c9d0f2ceb1e530f9d5abed16781c3ec72edc4abd5c0df639f"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "b013c08d838ca813ec60b66f72521b156752c67aead98b69e2dce98c24690a90",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:tail__fluffy_plume__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "545b4313c3de3970935aa98bfc006ab589e1d0c495cdf1503fcceeceb4a13904"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:tail__fluffy_plume__mask_colorpoint",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "tail__fluffy_plume__mask_colorpoint.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/tail__fluffy_plume__mask_colorpoint.png",
+        "sha256": "4af5602de3fee1c2395d058ad5e9881448503fbd734db5e3bb47ac3b22e17114"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "5447f216f7e3d9e8aa873dc9b1792170ad9444f7e4bded16c6e6552e0acb8861",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:tail__fluffy_plume__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "545b4313c3de3970935aa98bfc006ab589e1d0c495cdf1503fcceeceb4a13904"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:tail__fluffy_plume__mask_starry_rare",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "tail__fluffy_plume__mask_starry_rare.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/tail__fluffy_plume__mask_starry_rare.png",
+        "sha256": "ed45d6412f94aade097c0e9db62d67016ca3777e9a883f7543d51d9a8240cb1a"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "8d240b0aa37ecb0df46a388d09745a5930e7746603974285fd18007f854edf21",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:tail__fluffy_plume__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "545b4313c3de3970935aa98bfc006ab589e1d0c495cdf1503fcceeceb4a13904"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:tail__fluffy_plume__mask_tabby_mackerel",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "tail__fluffy_plume__mask_tabby_mackerel.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/tail__fluffy_plume__mask_tabby_mackerel.png",
+        "sha256": "610a5ebed1c8cc2f4f0f57ad226dcce26676e31489aee66fbbb1ad2d0865fd64"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "b9cb16af288a685a43d9bf037a3cc72178b8b246fa07b299c57975732399a77e",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:tail__fluffy_plume__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "545b4313c3de3970935aa98bfc006ab589e1d0c495cdf1503fcceeceb4a13904"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:tail__kinked_kirin__mask_calico_patch_a",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "tail__kinked_kirin__mask_calico_patch_a.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/tail__kinked_kirin__mask_calico_patch_a.png",
+        "sha256": "532be57ea77a0fdeed90d6a6fc17306523b6c591c556e32d584c60f2301b6e03"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "f18514f03021e26c773f3c9a1ecfdb78dcd3c17233b8f07961ed702e7cfac8d6",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:tail__kinked_kirin__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "139354b8abe82e8f716857e966251a5f8a3063674e9e66d76267cd2659fbef41"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:tail__kinked_kirin__mask_calico_patch_b",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "tail__kinked_kirin__mask_calico_patch_b.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/tail__kinked_kirin__mask_calico_patch_b.png",
+        "sha256": "a94170af5badb35ed43f0f505275c38abd6346396225493a8d5312336f1c0a4d"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "a6dead32c02d7be14ec1b197ddbd9beb10ce07f2e44f4287d7ac337b2b82848f",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:tail__kinked_kirin__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "139354b8abe82e8f716857e966251a5f8a3063674e9e66d76267cd2659fbef41"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:tail__kinked_kirin__mask_colorpoint",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "tail__kinked_kirin__mask_colorpoint.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/tail__kinked_kirin__mask_colorpoint.png",
+        "sha256": "cc8c3191fa8a284bcd459eee4b533d7bc757a037201b3fa11051c9fb11a449ae"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "60ee2f31b79c344a185dadfea886415e38600dda3a3bbe15f392f1cc7cdf43f6",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:tail__kinked_kirin__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "139354b8abe82e8f716857e966251a5f8a3063674e9e66d76267cd2659fbef41"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:tail__kinked_kirin__mask_starry_rare",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "tail__kinked_kirin__mask_starry_rare.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/tail__kinked_kirin__mask_starry_rare.png",
+        "sha256": "bae5e322a5672a4081e07969852973953405a1f9276e42fd9c1b51bf1edcc868"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "e865a2117be5fd7b37fcaed75965d69e7b1a7e07a8066055e928be1fd75c6682",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:tail__kinked_kirin__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "139354b8abe82e8f716857e966251a5f8a3063674e9e66d76267cd2659fbef41"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:tail__kinked_kirin__mask_tabby_mackerel",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "tail__kinked_kirin__mask_tabby_mackerel.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/tail__kinked_kirin__mask_tabby_mackerel.png",
+        "sha256": "77817dbe1b62ddebec1d035b2944f261a54f8639b674f6e325421db39887008e"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "42d32a0de18bd773197cc4afe2a5284cf612b47876854a8f040ea669481b8fb9",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:tail__kinked_kirin__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "139354b8abe82e8f716857e966251a5f8a3063674e9e66d76267cd2659fbef41"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:tail__long_straight__mask_calico_patch_a",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "tail__long_straight__mask_calico_patch_a.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/tail__long_straight__mask_calico_patch_a.png",
+        "sha256": "2b803c037a38f8fb3c7d715205dcbe8fd429e89b811223ba441d64a5c63592ed"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "06f2e90595ed88151c9cb2c9a4c7ad70695864479ddf2baaf250c0df17af8657",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:tail__long_straight__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "a1b0f2e875ebaf1601f5c8f247211ab22f6895f99be422cc03ef8c2143b9745f"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:tail__long_straight__mask_calico_patch_b",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "tail__long_straight__mask_calico_patch_b.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/tail__long_straight__mask_calico_patch_b.png",
+        "sha256": "2ee6138d3440bc10a4aba423c4ab4363ca6547e5f7c60063421ee2aadec3eae4"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "a8eecbaa9bb704e2a9df1672f82567f64fc76ffb6022f69d72792af5b120f8aa",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:tail__long_straight__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "a1b0f2e875ebaf1601f5c8f247211ab22f6895f99be422cc03ef8c2143b9745f"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:tail__long_straight__mask_colorpoint",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "tail__long_straight__mask_colorpoint.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/tail__long_straight__mask_colorpoint.png",
+        "sha256": "8a749c5f8ce08b84981fde80df6af692b879ab0a49b8e9eb1ffcb542c0fe4569"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "90cea2f255cf85bff98f97ed77a81d1e68269fca10cada6ed8ceb6532fdfa1c7",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:tail__long_straight__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "a1b0f2e875ebaf1601f5c8f247211ab22f6895f99be422cc03ef8c2143b9745f"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:tail__long_straight__mask_starry_rare",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "tail__long_straight__mask_starry_rare.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/tail__long_straight__mask_starry_rare.png",
+        "sha256": "d33f6c863f8ee21d206e43728c1c17e4a6dab11258029c48dd6e90c0e3443e20"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "25ca3b9b28ea49d6a2b4632a75b047eaa5722fcd035cc8fef64bd144d53e34b2",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:tail__long_straight__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "a1b0f2e875ebaf1601f5c8f247211ab22f6895f99be422cc03ef8c2143b9745f"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:tail__long_straight__mask_tabby_mackerel",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "tail__long_straight__mask_tabby_mackerel.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/tail__long_straight__mask_tabby_mackerel.png",
+        "sha256": "4ded427bc045d52e22431019c03545954582dced00c474e3e59132f0d531fb31"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "a64342433fa066935025c914b63b75f480eaf568314a99ff86aaf09491d451b0",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "shared_variants:tail__long_straight__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "a1b0f2e875ebaf1601f5c8f247211ab22f6895f99be422cc03ef8c2143b9745f"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:tail__short_bobtail__mask_calico_patch_a",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "tail__short_bobtail__mask_calico_patch_a.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/tail__short_bobtail__mask_calico_patch_a.png",
+        "sha256": "1bf68953ebd7d79abdceb87d3712760a4a48fec387949140f8f66290fa3feb81"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "bd172a71b10563d0f6cf3f73debe80145759a5ec311fd8c6d857b30d261b4a55",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:tail__short_bobtail__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "e92f82bac0a023be60d434a0768b545ae2bde4e2baaf0e1357781fec8148d0cb"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:tail__short_bobtail__mask_calico_patch_b",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "tail__short_bobtail__mask_calico_patch_b.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/tail__short_bobtail__mask_calico_patch_b.png",
+        "sha256": "299abb92d033c5aab41bea91e79e34a94be0026df4016b86e6f389ddf1773b0f"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "5db2d0ad0472678aa8aeadc1e982f47fb9109bf184a04916f6654a64b9e14967",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:tail__short_bobtail__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "e92f82bac0a023be60d434a0768b545ae2bde4e2baaf0e1357781fec8148d0cb"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:tail__short_bobtail__mask_colorpoint",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "tail__short_bobtail__mask_colorpoint.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/tail__short_bobtail__mask_colorpoint.png",
+        "sha256": "dbe3ef1cdb24f06826c0028a936bbd745df7dade500017e0276291aab51a3bad"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "cff3f51052e953610102d3be15490f2d70ac59daa23cf30f85d695dfe7c593f8",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:tail__short_bobtail__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "e92f82bac0a023be60d434a0768b545ae2bde4e2baaf0e1357781fec8148d0cb"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:tail__short_bobtail__mask_starry_rare",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "tail__short_bobtail__mask_starry_rare.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/tail__short_bobtail__mask_starry_rare.png",
+        "sha256": "eedea873439c675aec7aac571078405f9515110d58e1331294342ddb913b99dc"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "8e7367e910f39441aedc98dc1a634e743d153e5c76535cfb58f1869edb5f5ebd",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:tail__short_bobtail__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "e92f82bac0a023be60d434a0768b545ae2bde4e2baaf0e1357781fec8148d0cb"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "pattern_masks:tail__short_bobtail__mask_tabby_mackerel",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "keyField": "file",
+        "key": "tail__short_bobtail__mask_tabby_mackerel.png"
+      },
+      "output": {
+        "file": "assets/cats/pattern_masks/tail__short_bobtail__mask_tabby_mackerel.png",
+        "sha256": "c8cf45fa1f8937e940f729de398fe05c9522219bf79ee26f16377e7583be3338"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "來源原始素材類型未經獨立取證；僅保留 runtime manifest 的來源檔名與雜湊"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "pattern_masks runtime manifest 未提供可核驗的 Dropbox 絕對來源路徑"
+        },
+        "rawSha256": "81056f1ebf69cfc005a6318a47fa6f896b6a4d2bd3c90a30de527e661b8702ed",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "未取得可逐資產對應的原始 Prompt 證據"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "未取得可逐資產驗證的生成器紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "runtime manifest 僅提供毛底參照，不代表生成時上傳參考"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "pattern_masks 的匯入與遮罩產製程序由 ART-02 工具管理；尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": [
+        {
+          "assetId": "exotic_flat_face:tail__short_bobtail__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "e92f82bac0a023be60d434a0768b545ae2bde4e2baaf0e1357781fec8148d0cb"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "pattern_masks 原始來源授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次整合尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1421 @@
+{
+  "provenance": "index 區塊沿用 DEV-1 樣例 tests/fixtures/asset-registry/valid/index.json（PR #277，Gate A 放行 D18）；R2 整合新增 ART-02 pattern_masks runtime 清冊與 coverageGlobs，其餘原集合及既有覆蓋範圍保留。",
+  "index": {
+    "kind": "index",
+    "registrySchemaVersion": 1,
+    "rawPathPolicy": {
+      "approvedPrefix": "D:\\Dropbox\\ai-bridge\\shinuan\\",
+      "rootEnvVar": "SHINUAN_ART_RAW_ROOT",
+      "comparison": "windows-case-insensitive-with-trailing-separator"
+    },
+    "collections": [
+      {
+        "collection": "exotic_flat_face",
+        "registryFile": "assets/registry/exotic_flat_face.registry.json",
+        "runtimeManifest": "assets/cats/exotic_flat_face/manifest.json",
+        "coverageGlobs": [
+          "assets/cats/exotic_flat_face/*.png"
+        ]
+      },
+      {
+        "collection": "shared_variants",
+        "registryFile": "assets/registry/shared_variants.registry.json",
+        "runtimeManifest": "assets/cats/shared_variants/manifest.json",
+        "coverageGlobs": [
+          "assets/cats/shared_variants/*.png"
+        ]
+      },
+      {
+        "collection": "poses",
+        "registryFile": "assets/registry/poses.registry.json",
+        "runtimeManifest": "assets/cats/poses/manifest.json",
+        "coverageGlobs": [
+          "assets/cats/poses/*.png"
+        ]
+      },
+      {
+        "collection": "limb_masks",
+        "registryFile": "assets/registry/limb_masks.registry.json",
+        "runtimeManifest": "assets/cats/limb_masks/manifest.json",
+        "coverageGlobs": [
+          "assets/cats/limb_masks/*.png"
+        ]
+      },
+      {
+        "collection": "pattern_masks",
+        "registryFile": "assets/registry/pattern_masks.registry.json",
+        "runtimeManifest": "assets/cats/pattern_masks/manifest.json",
+        "coverageGlobs": [
+          "assets/cats/pattern_masks/*.png"
+        ]
+      },
+      {
+        "collection": "scene",
+        "registryFile": "assets/registry/scene.registry.json",
+        "runtimeManifest": "assets/scene/manifest.json",
+        "coverageGlobs": [
+          "assets/scene/*/*.png"
+        ]
+      },
+      {
+        "collection": "art_references",
+        "registryFile": "assets/registry/art_references.registry.json",
+        "runtimeManifest": {
+          "state": "na",
+          "reason": "參考圖沒有 JSON runtime 清冊，人讀清冊為 docs/art-references/README.md；覆蓋範圍以 coverageGlobs 判定（只收 PNG，JPG 不收，D4 R2-Q1）"
+        },
+        "coverageGlobs": [
+          "docs/art-references/*.png"
+        ]
+      },
+      {
+        "collection": "rive",
+        "registryFile": "assets/registry/rive.registry.json",
+        "runtimeManifest": "assets/rive/shinuan_cat_core.manifest.json",
+        "coverageGlobs": [
+          "assets/rive/*.riv",
+          "apps/android-rive-spike/android/app/src/main/res/raw/*.riv"
+        ]
+      },
+      {
+        "collection": "fonts",
+        "registryFile": "assets/registry/fonts.registry.json",
+        "runtimeManifest": {
+          "state": "na",
+          "reason": "字型沒有 JSON runtime 清冊，來源紀錄為 assets/fonts/jf-openhuninn-2.1/SOURCE.md；覆蓋範圍以 coverageGlobs 判定"
+        },
+        "coverageGlobs": [
+          "assets/fonts/*/*.ttf",
+          "apps/android-vertical-slice/android/app/src/main/assets/fonts/*.ttf"
+        ]
+      }
+    ],
+    "evidenceIndexFile": "assets/registry/evidence/index.json",
+    "exclusions": [
+      {
+        "pathGlob": "apps/*/android/app/src/main/res/mipmap-*/*.png",
+        "reason": "兩個 Android app 的啟動圖示 20 張不納入資產治理，標 N/A",
+        "basis": [
+          {
+            "type": "po-decision",
+            "task": "SHINUAN-ART-01",
+            "decision": "D12"
+          }
+        ]
+      }
+    ]
+  },
+  "dropboxSources": {
+    "provenance": "DEV-3 S2a｜設計 DEV3-design.md §4.2、§4.4、§4.5：原圖／cutout 的候選目錄（Dropbox 根相對、/ 分隔），工具以 SHA256 為準，不信任檔名。",
+    "exoticRawDirs": [
+      "art-assets/phase-b-exotic-flat-face/raw",
+      "tasks/SHINUAN-B1-01c/raw"
+    ],
+    "poseCutoutDirs": [
+      "art-assets/batches/batch-08/cutouts",
+      "art-assets/batches/batch-09/cutouts"
+    ],
+    "limbCutoutDirs": [
+      "art-assets/batches/batch-10/cutouts"
+    ]
+  },
+  "s2b": {
+    "provenance": "Q13 B 批次核准分組取自 ART-01 盤點 asset-inventory.csv（SHA-256 7efbef66d97b26db7867200e48a9fb3ed621498e594fd6172b17bf90d8a3230a）的 path 與 approval_evidence、intro_commit 欄，加 WP-A-report 第 148 行；各任務決議日期取自對應 po-decisions.md。檔案清單由腳本依 CSV 產生，非手抄。CSV 的 approval_evidence 為 N/A 者（ANCHOR_01）不回填。",
+    "poApprovals": [
+      {
+        "id": "b1-01-exotic",
+        "date": "2026-12-02",
+        "files": [
+          "assets/cats/exotic_flat_face/arm_L__standard__fur_base.png",
+          "assets/cats/exotic_flat_face/arm_L__standard__linework.png",
+          "assets/cats/exotic_flat_face/arm_R__standard__fur_base.png",
+          "assets/cats/exotic_flat_face/arm_R__standard__linework.png",
+          "assets/cats/exotic_flat_face/body_torso__chubby__fur_base.png",
+          "assets/cats/exotic_flat_face/body_torso__chubby__linework.png",
+          "assets/cats/exotic_flat_face/body_torso__chubby__mask_bicolor_tuxedo.png",
+          "assets/cats/exotic_flat_face/body_torso__chubby__mask_calico_patch_a.png",
+          "assets/cats/exotic_flat_face/body_torso__chubby__mask_calico_patch_b.png",
+          "assets/cats/exotic_flat_face/body_torso__chubby__mask_starry_rare.png",
+          "assets/cats/exotic_flat_face/body_torso__chubby__mask_tabby_mackerel.png",
+          "assets/cats/exotic_flat_face/chest_ruff__fluffy__fur_base.png",
+          "assets/cats/exotic_flat_face/chest_ruff__fluffy__linework.png",
+          "assets/cats/exotic_flat_face/ear_L__small_round__fur_base.png",
+          "assets/cats/exotic_flat_face/ear_L__small_round__linework.png",
+          "assets/cats/exotic_flat_face/ear_R__small_round__fur_base.png",
+          "assets/cats/exotic_flat_face/ear_R__small_round__linework.png",
+          "assets/cats/exotic_flat_face/eye_iris__standard__base.png",
+          "assets/cats/exotic_flat_face/eye_iris__standard__pupil_highlight.png",
+          "assets/cats/exotic_flat_face/eye_socket_L__big_round__linework.png",
+          "assets/cats/exotic_flat_face/eye_socket_R__big_round__linework.png",
+          "assets/cats/exotic_flat_face/eyelid_expr__angry_brow__linework.png",
+          "assets/cats/exotic_flat_face/eyelid_expr__happy_squint__linework.png",
+          "assets/cats/exotic_flat_face/eyelid_expr__neutral__linework.png",
+          "assets/cats/exotic_flat_face/eyelid_expr__sad_droopy__linework.png",
+          "assets/cats/exotic_flat_face/eyelid_expr__sleep_closed__linework.png",
+          "assets/cats/exotic_flat_face/head__flat_face__fur_base.png",
+          "assets/cats/exotic_flat_face/head__flat_face__linework.png",
+          "assets/cats/exotic_flat_face/head__flat_face__mask_bicolor_tuxedo.png",
+          "assets/cats/exotic_flat_face/head__flat_face__mask_calico_patch_a.png",
+          "assets/cats/exotic_flat_face/head__flat_face__mask_calico_patch_b.png",
+          "assets/cats/exotic_flat_face/head__flat_face__mask_colorpoint.png",
+          "assets/cats/exotic_flat_face/head__flat_face__mask_starry_rare.png",
+          "assets/cats/exotic_flat_face/head__flat_face__mask_tabby_mackerel.png",
+          "assets/cats/exotic_flat_face/leg_L__standard__fur_base.png",
+          "assets/cats/exotic_flat_face/leg_L__standard__linework.png",
+          "assets/cats/exotic_flat_face/leg_R__standard__fur_base.png",
+          "assets/cats/exotic_flat_face/leg_R__standard__linework.png",
+          "assets/cats/exotic_flat_face/mouth_expr__blep_tongue__linework.png",
+          "assets/cats/exotic_flat_face/mouth_expr__eat_open__linework.png",
+          "assets/cats/exotic_flat_face/mouth_expr__grumpy_frown__linework.png",
+          "assets/cats/exotic_flat_face/mouth_expr__smile__linework.png",
+          "assets/cats/exotic_flat_face/nose__standard__base.png",
+          "assets/cats/exotic_flat_face/nose__standard__linework.png",
+          "assets/cats/exotic_flat_face/paw_pad__standard__base.png",
+          "assets/cats/exotic_flat_face/paw_pad__standard__mottle_mask.png",
+          "assets/cats/exotic_flat_face/tail__short_bobtail__fur_base.png",
+          "assets/cats/exotic_flat_face/tail__short_bobtail__linework.png",
+          "assets/cats/exotic_flat_face/whiskers__standard__linework.png"
+        ],
+        "records": [
+          {
+            "decision": "approved",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              }
+            ],
+            "note": "依 SHINUAN-B1-01 PO 裁定「正式核准事項」第 1 至 12 項（該文件無 D 編號，故僅以 PR 參照）；逐版本個別核准紀錄不存在，雜湊未綁定"
+          }
+        ]
+      },
+      {
+        "id": "intake-01-shared-b",
+        "date": "2026-12-11",
+        "files": [
+          "assets/cats/shared_variants/arm_L__short_legs__fur_base.png",
+          "assets/cats/shared_variants/arm_L__short_legs__linework.png",
+          "assets/cats/shared_variants/arm_R__short_legs__fur_base.png",
+          "assets/cats/shared_variants/arm_R__short_legs__linework.png",
+          "assets/cats/shared_variants/body_torso__giant_fluffy__fur_base.png",
+          "assets/cats/shared_variants/body_torso__giant_fluffy__linework.png",
+          "assets/cats/shared_variants/body_torso__large_fluffy__fur_base.png",
+          "assets/cats/shared_variants/body_torso__large_fluffy__linework.png",
+          "assets/cats/shared_variants/body_torso__normal__fur_base.png",
+          "assets/cats/shared_variants/body_torso__normal__linework.png",
+          "assets/cats/shared_variants/body_torso__short_legs__fur_base.png",
+          "assets/cats/shared_variants/body_torso__short_legs__linework.png",
+          "assets/cats/shared_variants/ear_L__folded_tip__fur_base.png",
+          "assets/cats/shared_variants/ear_L__folded_tip__linework.png",
+          "assets/cats/shared_variants/ear_L__pointed_medium__fur_base.png",
+          "assets/cats/shared_variants/ear_L__pointed_medium__linework.png",
+          "assets/cats/shared_variants/ear_L__tufted_large__fur_base.png",
+          "assets/cats/shared_variants/ear_L__tufted_large__linework.png",
+          "assets/cats/shared_variants/ear_R__folded_tip__fur_base.png",
+          "assets/cats/shared_variants/ear_R__folded_tip__linework.png",
+          "assets/cats/shared_variants/ear_R__pointed_medium__fur_base.png",
+          "assets/cats/shared_variants/ear_R__pointed_medium__linework.png",
+          "assets/cats/shared_variants/ear_R__tufted_large__fur_base.png",
+          "assets/cats/shared_variants/ear_R__tufted_large__linework.png",
+          "assets/cats/shared_variants/eye_socket_L__almond__linework.png",
+          "assets/cats/shared_variants/eye_socket_L__droopy_cute__linework.png",
+          "assets/cats/shared_variants/eye_socket_R__almond__linework.png",
+          "assets/cats/shared_variants/eye_socket_R__droopy_cute__linework.png",
+          "assets/cats/shared_variants/eyelid_expr__sleepy_half__linework.png",
+          "assets/cats/shared_variants/head__chubby_round__fur_base.png",
+          "assets/cats/shared_variants/head__chubby_round__linework.png",
+          "assets/cats/shared_variants/head__square_muzzle__fur_base.png",
+          "assets/cats/shared_variants/head__square_muzzle__linework.png",
+          "assets/cats/shared_variants/head__standard_round__fur_base.png",
+          "assets/cats/shared_variants/head__standard_round__linework.png",
+          "assets/cats/shared_variants/leg_L__short_legs__fur_base.png",
+          "assets/cats/shared_variants/leg_L__short_legs__linework.png",
+          "assets/cats/shared_variants/leg_R__short_legs__fur_base.png",
+          "assets/cats/shared_variants/leg_R__short_legs__linework.png",
+          "assets/cats/shared_variants/mouth_expr__hiss_angry__linework.png",
+          "assets/cats/shared_variants/mouth_expr__yawn__linework.png",
+          "assets/cats/shared_variants/tail__fluffy_plume__fur_base.png",
+          "assets/cats/shared_variants/tail__fluffy_plume__linework.png",
+          "assets/cats/shared_variants/tail__kinked_kirin__fur_base.png",
+          "assets/cats/shared_variants/tail__kinked_kirin__linework.png",
+          "assets/cats/shared_variants/tail__long_straight__fur_base.png",
+          "assets/cats/shared_variants/tail__long_straight__linework.png"
+        ],
+        "records": [
+          {
+            "decision": "approved",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-01",
+                "decision": "D10"
+              },
+              {
+                "type": "pr",
+                "number": 208
+              }
+            ],
+            "note": "B 組 47 張依現況入庫；任務層級核准，雜湊未綁定"
+          },
+          {
+            "decision": "exception",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-01",
+                "decision": "D15"
+              },
+              {
+                "type": "pr",
+                "number": 208
+              }
+            ],
+            "note": "D15 揭露：品質未達 exotic 門檻者依現況入庫，記為例外"
+          }
+        ]
+      },
+      {
+        "id": "intake-02-shared-batch06",
+        "date": "2026-12-12",
+        "files": [
+          "assets/cats/shared_variants/body_torso__giant_fluffy__mask_bicolor_tuxedo.png",
+          "assets/cats/shared_variants/body_torso__giant_fluffy__mask_calico_patch_a.png",
+          "assets/cats/shared_variants/body_torso__giant_fluffy__mask_calico_patch_b.png",
+          "assets/cats/shared_variants/body_torso__giant_fluffy__mask_starry_rare.png",
+          "assets/cats/shared_variants/body_torso__giant_fluffy__mask_tabby_mackerel.png",
+          "assets/cats/shared_variants/body_torso__large_fluffy__mask_bicolor_tuxedo.png",
+          "assets/cats/shared_variants/body_torso__large_fluffy__mask_calico_patch_a.png",
+          "assets/cats/shared_variants/body_torso__large_fluffy__mask_calico_patch_b.png",
+          "assets/cats/shared_variants/body_torso__large_fluffy__mask_starry_rare.png",
+          "assets/cats/shared_variants/body_torso__large_fluffy__mask_tabby_mackerel.png",
+          "assets/cats/shared_variants/body_torso__normal__mask_bicolor_tuxedo.png",
+          "assets/cats/shared_variants/body_torso__normal__mask_calico_patch_a.png",
+          "assets/cats/shared_variants/body_torso__normal__mask_calico_patch_b.png",
+          "assets/cats/shared_variants/body_torso__normal__mask_starry_rare.png",
+          "assets/cats/shared_variants/body_torso__normal__mask_tabby_mackerel.png",
+          "assets/cats/shared_variants/body_torso__short_legs__mask_bicolor_tuxedo.png",
+          "assets/cats/shared_variants/body_torso__short_legs__mask_calico_patch_a.png",
+          "assets/cats/shared_variants/body_torso__short_legs__mask_calico_patch_b.png",
+          "assets/cats/shared_variants/body_torso__short_legs__mask_starry_rare.png",
+          "assets/cats/shared_variants/body_torso__short_legs__mask_tabby_mackerel.png",
+          "assets/cats/shared_variants/head__chubby_round__mask_bicolor_tuxedo.png",
+          "assets/cats/shared_variants/head__chubby_round__mask_calico_patch_a.png",
+          "assets/cats/shared_variants/head__chubby_round__mask_calico_patch_b.png",
+          "assets/cats/shared_variants/head__chubby_round__mask_colorpoint.png",
+          "assets/cats/shared_variants/head__chubby_round__mask_starry_rare.png",
+          "assets/cats/shared_variants/head__chubby_round__mask_tabby_mackerel.png",
+          "assets/cats/shared_variants/head__square_muzzle__mask_bicolor_tuxedo.png",
+          "assets/cats/shared_variants/head__square_muzzle__mask_calico_patch_a.png",
+          "assets/cats/shared_variants/head__square_muzzle__mask_calico_patch_b.png",
+          "assets/cats/shared_variants/head__square_muzzle__mask_colorpoint.png",
+          "assets/cats/shared_variants/head__square_muzzle__mask_starry_rare.png",
+          "assets/cats/shared_variants/head__square_muzzle__mask_tabby_mackerel.png",
+          "assets/cats/shared_variants/head__standard_round__mask_bicolor_tuxedo.png",
+          "assets/cats/shared_variants/head__standard_round__mask_calico_patch_a.png",
+          "assets/cats/shared_variants/head__standard_round__mask_calico_patch_b.png",
+          "assets/cats/shared_variants/head__standard_round__mask_colorpoint.png",
+          "assets/cats/shared_variants/head__standard_round__mask_starry_rare.png",
+          "assets/cats/shared_variants/head__standard_round__mask_tabby_mackerel.png"
+        ],
+        "records": [
+          {
+            "decision": "approved",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-02",
+                "decision": "D3"
+              },
+              {
+                "type": "pr",
+                "number": 214
+              }
+            ],
+            "note": "batch-06 入庫；任務層級核准，雜湊未綁定"
+          }
+        ]
+      },
+      {
+        "id": "c-pose-01-poses",
+        "date": "2026-12-15",
+        "files": [
+          "assets/cats/poses/body_torso__pose_belly_roll__fur_base.png",
+          "assets/cats/poses/body_torso__pose_belly_roll__linework.png",
+          "assets/cats/poses/body_torso__pose_belly_roll__mask_bicolor_tuxedo.png",
+          "assets/cats/poses/body_torso__pose_belly_roll__mask_calico_patch_a.png",
+          "assets/cats/poses/body_torso__pose_belly_roll__mask_calico_patch_b.png",
+          "assets/cats/poses/body_torso__pose_belly_roll__mask_starry_rare.png",
+          "assets/cats/poses/body_torso__pose_belly_roll__mask_tabby_mackerel.png",
+          "assets/cats/poses/body_torso__pose_jump_leap__fur_base.png",
+          "assets/cats/poses/body_torso__pose_jump_leap__linework.png",
+          "assets/cats/poses/body_torso__pose_jump_leap__mask_bicolor_tuxedo.png",
+          "assets/cats/poses/body_torso__pose_jump_leap__mask_calico_patch_a.png",
+          "assets/cats/poses/body_torso__pose_jump_leap__mask_calico_patch_b.png",
+          "assets/cats/poses/body_torso__pose_jump_leap__mask_starry_rare.png",
+          "assets/cats/poses/body_torso__pose_jump_leap__mask_tabby_mackerel.png",
+          "assets/cats/poses/body_torso__pose_sleep_curl__fur_base.png",
+          "assets/cats/poses/body_torso__pose_sleep_curl__linework.png",
+          "assets/cats/poses/body_torso__pose_sleep_curl__mask_bicolor_tuxedo.png",
+          "assets/cats/poses/body_torso__pose_sleep_curl__mask_calico_patch_a.png",
+          "assets/cats/poses/body_torso__pose_sleep_curl__mask_calico_patch_b.png",
+          "assets/cats/poses/body_torso__pose_sleep_curl__mask_starry_rare.png",
+          "assets/cats/poses/body_torso__pose_sleep_curl__mask_tabby_mackerel.png"
+        ],
+        "records": [
+          {
+            "decision": "approved",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-C-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "pr",
+                "number": 253
+              }
+            ],
+            "note": "21 張已驗收入庫；任務層級核准，雜湊未綁定（另見 D13 綁定紀錄）"
+          }
+        ]
+      },
+      {
+        "id": "art-pose-01-limb",
+        "date": "2026-12-16",
+        "files": [
+          "assets/cats/limb_masks/arm_L__short_legs__mask_calico_patch_a.png",
+          "assets/cats/limb_masks/arm_L__short_legs__mask_calico_patch_b.png",
+          "assets/cats/limb_masks/arm_L__standard__mask_calico_patch_a.png",
+          "assets/cats/limb_masks/arm_L__standard__mask_calico_patch_b.png",
+          "assets/cats/limb_masks/arm_R__short_legs__mask_calico_patch_a.png",
+          "assets/cats/limb_masks/arm_R__short_legs__mask_calico_patch_b.png",
+          "assets/cats/limb_masks/arm_R__standard__mask_calico_patch_a.png",
+          "assets/cats/limb_masks/arm_R__standard__mask_calico_patch_b.png",
+          "assets/cats/limb_masks/leg_L__short_legs__mask_calico_patch_a.png",
+          "assets/cats/limb_masks/leg_L__short_legs__mask_calico_patch_b.png",
+          "assets/cats/limb_masks/leg_L__standard__mask_calico_patch_a.png",
+          "assets/cats/limb_masks/leg_L__standard__mask_calico_patch_b.png",
+          "assets/cats/limb_masks/leg_R__short_legs__mask_calico_patch_a.png",
+          "assets/cats/limb_masks/leg_R__short_legs__mask_calico_patch_b.png",
+          "assets/cats/limb_masks/leg_R__standard__mask_calico_patch_a.png",
+          "assets/cats/limb_masks/leg_R__standard__mask_calico_patch_b.png"
+        ],
+        "records": [
+          {
+            "decision": "approved",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-POSE-01",
+                "decision": "D2"
+              },
+              {
+                "type": "pr",
+                "number": 266
+              }
+            ],
+            "note": "任務層級核准，雜湊未綁定"
+          }
+        ]
+      },
+      {
+        "id": "intake-03-scene",
+        "date": "2026-12-13",
+        "files": [
+          "assets/scene/adoption-icons/ico_01_back_arrow.png",
+          "assets/scene/adoption-icons/ico_02_room_chevron_left.png",
+          "assets/scene/adoption-icons/ico_03_breed_dropdown.png",
+          "assets/scene/adoption-icons/ico_04a_gender_male.png",
+          "assets/scene/adoption-icons/ico_04b_gender_female.png",
+          "assets/scene/adoption-icons/ico_05_selected_check.png",
+          "assets/scene/adoption-icons/ico_06_cat_paw.png",
+          "assets/scene/adoption-icons/ico_07_double_heart.png",
+          "assets/scene/adoption-icons/ico_08_sparkle_stars.png",
+          "assets/scene/adoption-icons/ico_09_mystery_question.png",
+          "assets/scene/adoption-icons/ico_10_easter_egg_crown.png",
+          "assets/scene/adoption-icons/ico_11_random_dice.png",
+          "assets/scene/adoption-icons/ico_12_guide_book.png",
+          "assets/scene/adoption-icons/vfx_02_sleep_zzz.png",
+          "assets/scene/backgrounds/room_bg__breeding_hub.png"
+        ],
+        "records": [
+          {
+            "decision": "approved",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-03",
+                "decision": "D1"
+              },
+              {
+                "type": "pr",
+                "number": 233
+              }
+            ],
+            "note": "batch-08 驗收入庫；任務層級核准，雜湊未綁定"
+          }
+        ]
+      },
+      {
+        "id": "intake-01-scene-a",
+        "date": "2026-12-11",
+        "files": [
+          "assets/scene/backgrounds/room_bg__cozy_night.png",
+          "assets/scene/backgrounds/room_bg__warm_day.png",
+          "assets/scene/props/prop_feather_wand.png",
+          "assets/scene/props/prop_kibble_bowl.png",
+          "assets/scene/props/prop_water_bowl.png",
+          "assets/scene/props/prop_wet_can.png",
+          "assets/scene/status-icons/icon_angry.png",
+          "assets/scene/status-icons/icon_ball.png",
+          "assets/scene/status-icons/icon_fish.png",
+          "assets/scene/status-icons/icon_heart.png",
+          "assets/scene/status-icons/icon_hospital.png",
+          "assets/scene/status-icons/icon_sleep_zzz.png",
+          "assets/scene/status-icons/icon_sweat.png",
+          "assets/scene/status-icons/icon_water.png"
+        ],
+        "records": [
+          {
+            "decision": "approved",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-01",
+                "decision": "D3"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-01",
+                "decision": "D4"
+              },
+              {
+                "type": "pr",
+                "number": 207
+              }
+            ],
+            "note": "A 組 14 張入庫；任務層級核准，雜湊未綁定"
+          }
+        ]
+      },
+      {
+        "id": "catroom-bg-scene",
+        "date": "2026-12-12",
+        "files": [
+          "assets/scene/backgrounds/room_bg__father_room.png",
+          "assets/scene/backgrounds/room_bg__litter_room.png",
+          "assets/scene/backgrounds/room_bg__mother_room.png"
+        ],
+        "records": [
+          {
+            "decision": "approved",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 217
+              }
+            ],
+            "note": "SHINUAN-ART-CATROOM-BG（Issue 215）PO 裁定，該文件無 D 編號，故僅以 PR 參照；任務層級核准，雜湊未綁定"
+          }
+        ]
+      }
+    ],
+    "reserved": {
+      "provenance": "ART-01 D8（PO 2026-12-16 前後裁定，見 SHINUAN-ART-01 po-decisions.md D8）：30 張沒有程式引用的資產標待用。名單規則：limb_masks 全部 16、scene 的 icon_ 與 prop_ 開頭共 12、加 ico_12_guide_book 與 room_bg__cozy_night。",
+      "reason": "沒有程式引用，待對應功能 Issue 接線",
+      "basis": [
+        {
+          "type": "po-decision",
+          "task": "SHINUAN-ART-01",
+          "decision": "D8"
+        }
+      ],
+      "rules": [
+        {
+          "collection": "limb_masks"
+        },
+        {
+          "collection": "scene",
+          "keyPrefixes": [
+            "icon_",
+            "prop_"
+          ]
+        },
+        {
+          "collection": "scene",
+          "keys": [
+            "ico_12_guide_book",
+            "room_bg__cozy_night"
+          ]
+        }
+      ],
+      "expectedCount": 30
+    },
+    "d13": {
+      "provenance": "ART-01 D13（PO 2026-12-17 追認 PR #253 合併 commit 的 poses 21 張）；位元組 SHA-256 由 git show 實查，不抄寫。",
+      "collection": "poses",
+      "commit": "dde21fbe787f6174794488c6e813a74bf1ec73ad",
+      "prNumber": 253,
+      "recordDate": "2026-12-16",
+      "task": "SHINUAN-ART-01",
+      "decision": "D13",
+      "expectedCount": 21,
+      "note": "依 ART-01 D13（2026-12-17）追認；雜湊綁定 PR 253 合併 commit 內的位元組"
+    },
+    "dependsOn": {
+      "provenance": "Q22 A：limb_masks 由 runtime 清冊 referenceFurBase 指向毛色底圖；Rive 與字型的 Android 副本與正本位元組相同（已用 cmp 比對）。",
+      "limbReferenceFurBase": {
+        "collection": "limb_masks",
+        "manifestField": "referenceFurBase"
+      },
+      "byteIdenticalCopies": [
+        {
+          "copy": "rive:android_rive_spike__databind_probe",
+          "original": "rive:databind_probe"
+        },
+        {
+          "copy": "rive:android_rive_spike__databind_probe_ext",
+          "original": "rive:databind_probe_ext"
+        },
+        {
+          "copy": "fonts:android_vertical_slice__jf_openhuninn",
+          "original": "fonts:jf_openhuninn_2_1"
+        }
+      ],
+      "patternMaskReferenceFurBase": {
+        "collection": "pattern_masks",
+        "manifest": "assets/cats/pattern_masks/manifest.json",
+        "manifestField": "referenceFurBase",
+        "referenceShaField": "referenceSha256"
+      }
+    },
+    "license": {
+      "provenance": "Q12 A：AI 素材一律 provisional，證據為 ART-01 D9 的 PO 事後聲明；字型為 OFL 1.1 第三方授權；Rive 與參考圖保持未知。",
+      "aiCollections": [
+        "exotic_flat_face",
+        "shared_variants",
+        "poses",
+        "limb_masks",
+        "scene"
+      ],
+      "d9": {
+        "kind": "po-statement",
+        "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+        "recordedAt": "2026-12-17",
+        "task": "SHINUAN-ART-01",
+        "decision": "D9"
+      },
+      "font": {
+        "collection": "fonts",
+        "key": "jf_openhuninn_2_1",
+        "copyKey": "android_vertical_slice__jf_openhuninn",
+        "evidence": {
+          "kind": "license-text",
+          "summary": "jf-openhuninn-2.1 隨附 SIL Open Font License 1.1 授權全文，存放於 repo",
+          "path": "assets/fonts/jf-openhuninn-2.1/LICENSE",
+          "recordedAt": "2026-12-08",
+          "capturedFrom": "archived-copy"
+        }
+      },
+      "riveUnknownReason": "Rive 清冊記載 watermarked=true、signed=false，授權狀態無法確認",
+      "referenceUnknownReason": "參考圖來源不明，無法判定授權"
+    }
+  },
+  "s3b": {
+    "provenance": "DEV-3 S3b：封存 zip SHA-256 取自 SHINUAN-ART-DEV1 D10；CSV 為 DEV1 evidence/gemini-genimg.csv（只用來對帳，不當事實）；模型分界依 SHINUAN-ART-DEV3 D5、D6；像素比對範圍依 Q18 A；gemini-web 依據 ART-01 D9 與 DEV1 D3。",
+    "archiveZipSha256": "5ed4095d96acbb233e8543f6690593b6a9e91f9ec5daf7911efb54d930388ff7",
+    "csvPath": "tasks\\SHINUAN-ART-DEV1\\evidence\\gemini-genimg.csv",
+    "modelRule": {
+      "boundaryModel": "gemini-nano-banana-3",
+      "beforeModel": "gemini-3.1-flash-image",
+      "afterModel": "gemini-nano-banana-3",
+      "expectedBoundaryCalledAt": "2026-12-11T10:29:59Z",
+      "serviceDetailPrefix": "模型係依 PO D5 時間分界判定、成功呼叫本身未記錄生圖模型",
+      "decisions": [
+        {
+          "task": "SHINUAN-ART-DEV3",
+          "decision": "D5"
+        },
+        {
+          "task": "SHINUAN-ART-DEV3",
+          "decision": "D6"
+        }
+      ]
+    },
+    "serviceBasis": {
+      "task": "SHINUAN-ART-DEV1",
+      "decision": "D3"
+    },
+    "pixelCollections": [
+      "exotic_flat_face",
+      "scene"
+    ],
+    "geminiWeb": {
+      "modelUnknownReason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）",
+      "parametersUnknownReason": "Gemini 網頁版生圖未留存參數紀錄",
+      "basis": [
+        {
+          "task": "SHINUAN-ART-01",
+          "decision": "D9"
+        },
+        {
+          "task": "SHINUAN-ART-DEV1",
+          "decision": "D3"
+        }
+      ]
+    }
+  },
+  "s4b": {
+    "provenance": "DEV-3 S4b（task-package §7.6 第 13 點）：依設計 §4、§6、§11 與 PO 裁定 SHINUAN-ART-DEV3 D3（Q7 A、Q8 A、Q9 A、Q18 A、Q22 A）回填 source.references、processing、source.prompt、dependsOn 與其餘 S1 占位；行號出處為 SHINUAN-ART-01 WP-A-report.md、WP-D-report.md 證據副本與各批 Prompt 文件證據副本。",
+    "pendingReason": "DEV-3 S1 初始匯入尚未取證，待後續回填段落處理",
+    "repoUploadMarker": "\\shinuan\\",
+    "decision": {
+      "task": "SHINUAN-ART-DEV3",
+      "decision": "D3"
+    },
+    "wpA": "verification.wp-a-report",
+    "wpD": "verification.wp-d-report",
+    "anchors": {
+      "wpaRawCutoutTool": "第 131 行：raw→cutout 的後製工具 UNKNOWN",
+      "wpaS04": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37",
+      "wpaScene": "第 125 行：scene source.sha256＝自身 sha256（原樣複製），背景來源即 batch 頂層成品",
+      "wpaRive": "第 129 行：啟動圖示與 riv 的來源 UNKNOWN",
+      "wpdShared": "§1 第 13～16 行：shared_variants 85 張重建後 SHA-256 全數相同",
+      "wpdExotic": "§2 第 20～24 行：exotic_flat_face 50 張重跑後 SHA-256 全部相同",
+      "riveBuildScript": "第 541～551 行：runtime 清冊的 riveCliVersion 由本腳本寫入"
+    },
+    "promptDocs": [
+      {
+        "rawDir": "art-assets\\batches\\batch-06\\cutouts\\",
+        "evidenceId": "prompts.batch-06",
+        "use": "license-second",
+        "recordedAt": "2026-12-12",
+        "summary": "batch-06 既有 Prompt 紀錄（prompts-log.md 第 3 行整理時間 2026-12-12 09:56 台北時間；PO 裁定 SHINUAN-ART-DEV3 D3 採 Q9 A 列為第二筆 prompt-record）"
+      },
+      {
+        "rawDir": "art-assets\\batches\\batch-08\\cutouts\\",
+        "evidenceId": "prompts.batch-08",
+        "use": "source"
+      },
+      {
+        "rawDir": "art-assets\\batches\\batch-10\\cutouts\\",
+        "evidenceId": "prompts.batch-10",
+        "use": "source"
+      }
+    ],
+    "promptComments": [
+      {
+        "rawDir": "art-assets\\batches\\batch-09\\cutouts\\",
+        "issue": 250,
+        "commentId": 7735302315
+      }
+    ],
+    "promptUnknownDirs": [
+      {
+        "rawDir": "art-assets\\batches\\batch-02\\cutouts\\",
+        "reason": "scene 道具 4、狀態圖示 8 的 Prompt 未存檔（WP-A-report 第 142 行）"
+      }
+    ],
+    "reasons": {
+      "promptDocNoEntry": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown",
+      "promptQ8": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown",
+      "rawCutoutTool": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）",
+      "copyTool": "副本複製的工具與參數未留存紀錄；與正本位元組相同由 DEV-3 工具重算確認",
+      "importTool": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）",
+      "upstreamTool": "Antigravity 輸出到 Dropbox 原圖之間的轉檔或去背工具與參數未留存紀錄",
+      "upstreamNameOnlyNote": "只依圖名對應；輸出與 Dropbox 原圖位元組不同，全圖像素比對未相符或未執行（像素比對只限 exotic_flat_face、scene，Q18 A）",
+      "riveParams": "Rive 建置的實際呼叫參數未留存；runtime 清冊只記 watermarked=true、signed=false",
+      "riveLinkage": "未重跑建置；Rive 原始專案輸入未登錄，來源 UNKNOWN（WP-A-report 第 129 行）",
+      "riveSource": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）",
+      "fontsNa": "第三方字型發行檔原樣入庫，不是生成素材，沒有原圖、Prompt、生成服務、參考圖或後製流程（assets/fonts/jf-openhuninn-2.1/SOURCE.md）",
+      "artRefSource": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）",
+      "artRefRawPath": "設計 §4.7 的任務副本雜湊索引未在 DEV-3 實作，原圖路徑未回填（WP-A-report 第 128 行）",
+      "referencesNonAntigravity": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填",
+      "referencesNoUpload": "Antigravity 候選呼叫沒有上傳參考圖（ImagePaths 為空）",
+      "dependsOnNone": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）",
+      "boundUploadUnsaved": "上傳當時的位元組未保存，無法綁定雜湊（現存檔與該資產 output 位元組相同）",
+      "boundRepoPath": "上傳路徑即該資產的 repo 檔；上傳當時的位元組未保存，無法綁定雜湊",
+      "boundRawMatch": "上傳檔與該資產的原圖（rawSha256）位元組相同，不是 output 位元組"
+    }
+  },
+  "s4": {
+    "provenance": "DEV-3 S4｜設計 DEV3-design.md §7（證據副本）、§9（legacy 清冊）、§15 Q13／Q14／Q15；PO 裁定 Q16 A（機密掃描有命中即整批停止）。來源檔路徑相對核准前綴。id／dest 的 {date} 於新增副本時以 --as-of（YYYYMMDD）代入；同來源同 sha256 的既有副本沿用舊 id、檔名、copiedAt 與 secretScan.date（設計 §2.3 第 2 點；預審 R1 B2）。",
+    "scanExceptions": [
+      {
+        "source": "tasks\\SHINUAN-ART-INTAKE-03\\review\\internal-review-report.md",
+        "sha256": "b25f823ac3f5edf14018f243416b02586a0f4522d0e51e4f1491c340a92468e0",
+        "patterns": [
+          "data:image/ URI"
+        ],
+        "reason": "第 44 行為文字敘述「0 處 base64 圖片資料」，不含圖片資料，屬誤判；僅此檔此樣式例外，機密樣式不得例外",
+        "decision": "SHINUAN-ART-DEV3 D7"
+      }
+    ],
+    "files": [
+      {
+        "id": "po-decisions.shinuan-art-01.{date}",
+        "role": "po-decisions",
+        "task": "SHINUAN-ART-01",
+        "source": "tasks\\SHINUAN-ART-01\\po-decisions.md",
+        "dest": "tasks/SHINUAN-ART-01/po-decisions.{date}.md",
+        "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
+      },
+      {
+        "id": "po-decisions.shinuan-art-dev1.{date}",
+        "role": "po-decisions",
+        "task": "SHINUAN-ART-DEV1",
+        "source": "tasks\\SHINUAN-ART-DEV1\\po-decisions.md",
+        "dest": "tasks/SHINUAN-ART-DEV1/po-decisions.{date}.md",
+        "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
+      },
+      {
+        "id": "po-decisions.shinuan-art-dev3.{date}",
+        "role": "po-decisions",
+        "task": "SHINUAN-ART-DEV3",
+        "source": "tasks\\SHINUAN-ART-DEV3\\po-decisions.md",
+        "dest": "tasks/SHINUAN-ART-DEV3/po-decisions.{date}.md",
+        "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
+      },
+      {
+        "id": "po-decisions.shinuan-art-pose-01.{date}",
+        "role": "po-decisions",
+        "task": "SHINUAN-ART-POSE-01",
+        "source": "tasks\\SHINUAN-ART-POSE-01\\po-decisions.md",
+        "dest": "tasks/SHINUAN-ART-POSE-01/po-decisions.{date}.md",
+        "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
+      },
+      {
+        "id": "po-decisions.shinuan-c-pose-01.{date}",
+        "role": "po-decisions",
+        "task": "SHINUAN-C-POSE-01",
+        "source": "tasks\\SHINUAN-C-POSE-01\\po-decisions.md",
+        "dest": "tasks/SHINUAN-C-POSE-01/po-decisions.{date}.md",
+        "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
+      },
+      {
+        "id": "po-decisions.shinuan-art-intake-01.{date}",
+        "role": "po-decisions",
+        "task": "SHINUAN-ART-INTAKE-01",
+        "source": "tasks\\SHINUAN-ART-INTAKE-01\\po-decisions.md",
+        "dest": "tasks/SHINUAN-ART-INTAKE-01/po-decisions.{date}.md",
+        "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
+      },
+      {
+        "id": "po-decisions.shinuan-art-intake-02.{date}",
+        "role": "po-decisions",
+        "task": "SHINUAN-ART-INTAKE-02",
+        "source": "tasks\\SHINUAN-ART-INTAKE-02\\po-decisions.md",
+        "dest": "tasks/SHINUAN-ART-INTAKE-02/po-decisions.{date}.md",
+        "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
+      },
+      {
+        "id": "po-decisions.shinuan-art-intake-03.{date}",
+        "role": "po-decisions",
+        "task": "SHINUAN-ART-INTAKE-03",
+        "source": "tasks\\SHINUAN-ART-INTAKE-03\\po-decisions.md",
+        "dest": "tasks/SHINUAN-ART-INTAKE-03/po-decisions.{date}.md",
+        "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
+      },
+      {
+        "id": "prompts.batch-06",
+        "role": "prompt-record",
+        "source": "art-assets\\batches\\batch-06\\prompts-log.md",
+        "dest": "prompts/batch-06/prompts-log.md"
+      },
+      {
+        "id": "prompts.batch-08",
+        "role": "prompt-record",
+        "source": "art-assets\\batches\\batch-08\\PROMPTS-batch-08.md",
+        "dest": "prompts/batch-08/PROMPTS-batch-08.md"
+      },
+      {
+        "id": "prompts.batch-10",
+        "role": "prompt-record",
+        "source": "art-assets\\batches\\batch-10\\PROMPTS-batch-10.md",
+        "dest": "prompts/batch-10/PROMPTS-batch-10.md"
+      },
+      {
+        "id": "verification.wp-a-report",
+        "role": "verification-report",
+        "task": "SHINUAN-ART-01",
+        "source": "tasks\\SHINUAN-ART-01\\inventory\\WP-A-report.md",
+        "dest": "tasks/SHINUAN-ART-01/WP-A-report.md"
+      },
+      {
+        "id": "verification.wp-d-report",
+        "role": "verification-report",
+        "task": "SHINUAN-ART-01",
+        "source": "tasks\\SHINUAN-ART-01\\inventory\\WP-D-report.md",
+        "dest": "tasks/SHINUAN-ART-01/WP-D-report.md"
+      },
+      {
+        "id": "qa-report.shinuan-b1-01",
+        "role": "qa-report",
+        "task": "SHINUAN-B1-01",
+        "source": "tasks\\SHINUAN-B1-01\\qa\\qa-report.md",
+        "dest": "tasks/SHINUAN-B1-01/qa-report.md"
+      },
+      {
+        "id": "qa-report.shinuan-b1-01c",
+        "role": "qa-report",
+        "source": "tasks\\SHINUAN-B1-01c\\qa\\qa-report.md",
+        "dest": "tasks/SHINUAN-B1-01c/qa-report.md"
+      },
+      {
+        "id": "review-report.intake-01.codex-r1",
+        "role": "review-report",
+        "task": "SHINUAN-ART-INTAKE-01",
+        "source": "tasks\\SHINUAN-ART-INTAKE-01\\review\\codex-review-r1.md",
+        "dest": "tasks/SHINUAN-ART-INTAKE-01/codex-review-r1.md"
+      },
+      {
+        "id": "qa-report.intake-01.r1",
+        "role": "qa-report",
+        "task": "SHINUAN-ART-INTAKE-01",
+        "source": "tasks\\SHINUAN-ART-INTAKE-01\\qa\\qa-report-r1.md",
+        "dest": "tasks/SHINUAN-ART-INTAKE-01/qa-report-r1.md"
+      },
+      {
+        "id": "review-report.intake-01.codex-pr2-r1",
+        "role": "review-report",
+        "task": "SHINUAN-ART-INTAKE-01",
+        "source": "tasks\\SHINUAN-ART-INTAKE-01\\review\\codex-review-pr2-r1.md",
+        "dest": "tasks/SHINUAN-ART-INTAKE-01/codex-review-pr2-r1.md"
+      },
+      {
+        "id": "review-report.intake-01.codex-pr2-r2",
+        "role": "review-report",
+        "task": "SHINUAN-ART-INTAKE-01",
+        "source": "tasks\\SHINUAN-ART-INTAKE-01\\review\\codex-review-pr2-r2.md",
+        "dest": "tasks/SHINUAN-ART-INTAKE-01/codex-review-pr2-r2.md"
+      },
+      {
+        "id": "qa-report.intake-01.pr2-r1",
+        "role": "qa-report",
+        "task": "SHINUAN-ART-INTAKE-01",
+        "source": "tasks\\SHINUAN-ART-INTAKE-01\\qa\\qa-report-pr2-r1.md",
+        "dest": "tasks/SHINUAN-ART-INTAKE-01/qa-report-pr2-r1.md"
+      },
+      {
+        "id": "review-report.intake-02.codex-r1",
+        "role": "review-report",
+        "task": "SHINUAN-ART-INTAKE-02",
+        "source": "tasks\\SHINUAN-ART-INTAKE-02\\review\\codex-review-r1.md",
+        "dest": "tasks/SHINUAN-ART-INTAKE-02/codex-review-r1.md"
+      },
+      {
+        "id": "review-report.intake-02.codex-r2",
+        "role": "review-report",
+        "task": "SHINUAN-ART-INTAKE-02",
+        "source": "tasks\\SHINUAN-ART-INTAKE-02\\review\\codex-review-r2.md",
+        "dest": "tasks/SHINUAN-ART-INTAKE-02/codex-review-r2.md"
+      },
+      {
+        "id": "qa-report.intake-02",
+        "role": "qa-report",
+        "task": "SHINUAN-ART-INTAKE-02",
+        "source": "tasks\\SHINUAN-ART-INTAKE-02\\qa\\qa-report.md",
+        "dest": "tasks/SHINUAN-ART-INTAKE-02/qa-report.md"
+      },
+      {
+        "id": "review-report.intake-03.internal",
+        "role": "review-report",
+        "task": "SHINUAN-ART-INTAKE-03",
+        "source": "tasks\\SHINUAN-ART-INTAKE-03\\review\\internal-review-report.md",
+        "dest": "tasks/SHINUAN-ART-INTAKE-03/internal-review-report.md"
+      },
+      {
+        "id": "review-report.intake-03.codex-r1",
+        "role": "review-report",
+        "task": "SHINUAN-ART-INTAKE-03",
+        "source": "tasks\\SHINUAN-ART-INTAKE-03\\review\\codex-review-r1.md",
+        "dest": "tasks/SHINUAN-ART-INTAKE-03/codex-review-r1.md"
+      },
+      {
+        "id": "review-report.art-pose-01.codex-pr266-r1",
+        "role": "review-report",
+        "task": "SHINUAN-ART-POSE-01",
+        "source": "tasks\\SHINUAN-ART-POSE-01\\review\\codex-review-pr266-r1.md",
+        "dest": "tasks/SHINUAN-ART-POSE-01/codex-review-pr266-r1.md"
+      },
+      {
+        "id": "review-report.catroom-bg.internal",
+        "role": "review-report",
+        "source": "tasks\\SHINUAN-ART-CATROOM-BG\\review-report-internal.md",
+        "dest": "tasks/SHINUAN-ART-CATROOM-BG/review-report-internal.md"
+      },
+      {
+        "id": "review-report.catroom-bg.codex-r1",
+        "role": "review-report",
+        "source": "tasks\\SHINUAN-ART-CATROOM-BG\\review\\codex-review-r1.md",
+        "dest": "tasks/SHINUAN-ART-CATROOM-BG/codex-review-r1.md"
+      }
+    ],
+    "qaNoHashReason": "QA／審查報告為任務層級，沒有逐版本雜湊綁定",
+    "qaActorUnknownReason": "報告未署名執行者",
+    "qaDateUnknownReason": "報告未載明日期",
+    "qaNotFoundReason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）",
+    "qaApprovals": [
+      {
+        "id": "b1-01-exotic",
+        "poGroup": "b1-01-exotic",
+        "records": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": null,
+            "date": null,
+            "basis": [
+              {
+                "type": "pr",
+                "number": 88
+              },
+              {
+                "type": "commit",
+                "sha": "2b4091829ea6b1d3953757f0a7d074701434aa43"
+              }
+            ],
+            "evidenceIds": [
+              "qa-report.shinuan-b1-01"
+            ],
+            "note": "B1-01 獨立 QA PASS（報告未署名執行者與日期）"
+          }
+        ]
+      },
+      {
+        "id": "b1-01c-rear-legs",
+        "append": true,
+        "files": [
+          "assets/cats/exotic_flat_face/leg_L__standard__fur_base.png",
+          "assets/cats/exotic_flat_face/leg_L__standard__linework.png",
+          "assets/cats/exotic_flat_face/leg_R__standard__fur_base.png",
+          "assets/cats/exotic_flat_face/leg_R__standard__linework.png"
+        ],
+        "records": [
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": "GitHub Copilot Free",
+            "date": null,
+            "basis": [
+              {
+                "type": "pr",
+                "number": 108
+              },
+              {
+                "type": "commit",
+                "sha": "28939a17da4c5c708cb60c30d113098b5c145a2c"
+              }
+            ],
+            "evidenceIds": [
+              "qa-report.shinuan-b1-01c"
+            ],
+            "note": "B1-01c 後腿補圖獨立 QA PASS（報告未載明日期）"
+          }
+        ]
+      },
+      {
+        "id": "intake-01-scene-a",
+        "poGroup": "intake-01-scene-a",
+        "records": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "evidenceIds": [
+              "review-report.intake-01.codex-r1"
+            ],
+            "note": "Codex Code Review APPROVED"
+          },
+          {
+            "result": "FAIL",
+            "method": "independent-qa",
+            "actor": "GitHub Copilot",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 207
+              },
+              {
+                "type": "commit",
+                "sha": "6b08e11a7cccb5cdaf9a567c86a0165b21dd1051"
+              }
+            ],
+            "evidenceIds": [
+              "qa-report.intake-01.r1"
+            ],
+            "note": "獨立 QA R1 FAIL"
+          },
+          {
+            "result": "EXCEPTION",
+            "method": "po-visual",
+            "actor": "PO",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-01",
+                "decision": "D8"
+              },
+              {
+                "type": "pr",
+                "number": 207
+              }
+            ],
+            "evidenceIds": [
+              "po-decisions.shinuan-art-intake-01.{date}"
+            ],
+            "note": "PO 書面例外裁定（INTAKE-01 D8）：獨立 QA FAIL 後仍准入庫"
+          }
+        ]
+      },
+      {
+        "id": "intake-01-shared-b",
+        "poGroup": "intake-01-shared-b",
+        "records": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 208
+              },
+              {
+                "type": "commit",
+                "sha": "af3d0bd8bdd22ee6b28df841fce7663d63bf8695"
+              }
+            ],
+            "evidenceIds": [
+              "review-report.intake-01.codex-pr2-r1"
+            ],
+            "note": "Codex Code Review R1 APPROVED"
+          },
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 208
+              },
+              {
+                "type": "commit",
+                "sha": "1f9fc5c3f3071b5d5d7a86627d60cdc5906b435b"
+              }
+            ],
+            "evidenceIds": [
+              "review-report.intake-01.codex-pr2-r2"
+            ],
+            "note": "Codex Code Review R2 APPROVED"
+          },
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": "GitHub Copilot",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 208
+              },
+              {
+                "type": "commit",
+                "sha": "1f9fc5c3f3071b5d5d7a86627d60cdc5906b435b"
+              }
+            ],
+            "evidenceIds": [
+              "qa-report.intake-01.pr2-r1"
+            ],
+            "note": "獨立 QA PASS"
+          },
+          {
+            "result": "EXCEPTION",
+            "method": "po-visual",
+            "actor": "PO",
+            "date": "2026-12-11",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-INTAKE-01",
+                "decision": "D15"
+              },
+              {
+                "type": "pr",
+                "number": 208
+              }
+            ],
+            "evidenceIds": [
+              "po-decisions.shinuan-art-intake-01.{date}"
+            ],
+            "note": "PO 裁定（INTAKE-01 D15）：B 組品質未達標準仍照收"
+          }
+        ]
+      },
+      {
+        "id": "intake-02-shared-batch06",
+        "poGroup": "intake-02-shared-batch06",
+        "records": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": null,
+            "basis": [
+              {
+                "type": "pr",
+                "number": 214
+              },
+              {
+                "type": "commit",
+                "sha": "4317b3eb8711d9908680c11bb4066d54c8583a66"
+              }
+            ],
+            "evidenceIds": [
+              "review-report.intake-02.codex-r1"
+            ],
+            "note": "Codex Code Review R1 APPROVED（報告未載明日期）"
+          },
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-12",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 214
+              },
+              {
+                "type": "commit",
+                "sha": "e659c69dfe39279ce60b929571efff90ce116a00"
+              }
+            ],
+            "evidenceIds": [
+              "review-report.intake-02.codex-r2"
+            ],
+            "note": "Codex Code Review R2 APPROVED"
+          },
+          {
+            "result": "PASS",
+            "method": "independent-qa",
+            "actor": "GitHub Copilot",
+            "date": "2026-12-12",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 214
+              },
+              {
+                "type": "commit",
+                "sha": "e659c69dfe39279ce60b929571efff90ce116a00"
+              }
+            ],
+            "evidenceIds": [
+              "qa-report.intake-02"
+            ],
+            "note": "獨立 QA PASS"
+          }
+        ]
+      },
+      {
+        "id": "intake-03-scene",
+        "poGroup": "intake-03-scene",
+        "records": [
+          {
+            "result": "PASS",
+            "method": "internal-review",
+            "actor": "Gemini",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "evidenceIds": [
+              "review-report.intake-03.internal"
+            ],
+            "note": "Gemini 內部審查 APPROVED；無獨立 QA 報告"
+          },
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-13",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 233
+              },
+              {
+                "type": "commit",
+                "sha": "d9da57a5ade515dca1aca84e577ddb08c171315a"
+              }
+            ],
+            "evidenceIds": [
+              "review-report.intake-03.codex-r1"
+            ],
+            "note": "Codex Code Review APPROVED"
+          }
+        ]
+      },
+      {
+        "id": "art-pose-01-limb",
+        "poGroup": "art-pose-01-limb",
+        "records": [
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 266
+              },
+              {
+                "type": "commit",
+                "sha": "8ee974f2a7fa4a01c277e6acb17e823aa648d4a4"
+              }
+            ],
+            "evidenceIds": [
+              "review-report.art-pose-01.codex-pr266-r1"
+            ],
+            "note": "Codex Code Review APPROVED；無獨立 QA 報告"
+          }
+        ]
+      },
+      {
+        "id": "catroom-bg-scene",
+        "poGroup": "catroom-bg-scene",
+        "records": [
+          {
+            "result": "PASS",
+            "method": "internal-review",
+            "actor": "Gemini",
+            "date": "2026-12-12",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 217
+              },
+              {
+                "type": "commit",
+                "sha": "fee26cc49e60fe0c59895272fff952af7b0b159c"
+              }
+            ],
+            "evidenceIds": [
+              "review-report.catroom-bg.internal"
+            ],
+            "note": "Gemini 內部審查 APPROVED"
+          },
+          {
+            "result": "PASS",
+            "method": "code-review",
+            "actor": "Codex CLI",
+            "date": "2026-12-12",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 217
+              },
+              {
+                "type": "commit",
+                "sha": "fee26cc49e60fe0c59895272fff952af7b0b159c"
+              }
+            ],
+            "evidenceIds": [
+              "review-report.catroom-bg.codex-r1"
+            ],
+            "note": "Codex Code Review APPROVED"
+          }
+        ]
+      }
+    ],
+    "legacy": {
+      "csvPath": "tasks\\SHINUAN-ART-01\\inventory\\asset-inventory.csv",
+      "output": "docs/architecture/ART-LEGACY-INVENTORY.md",
+      "csvClass": "歷史",
+      "pilotPrefix": "tasks/SHINUAN-ART-PILOT/",
+      "excludePathContains": [
+        "3d-poc"
+      ],
+      "explicit": [
+        {
+          "inventoryId": "D0595",
+          "kind": "superseded-raw",
+          "replacedBy": [
+            "exotic_flat_face:leg_L__standard__fur_base",
+            "exotic_flat_face:leg_R__standard__fur_base"
+          ],
+          "basis": "manager-note-leg-raw.md；被 B1-01c raw/leg_pair__standard__fur_base.jpg（T0762）取代",
+          "note": "Phase B 舊後腿 raw"
+        },
+        {
+          "inventoryId": "D0596",
+          "kind": "superseded-raw",
+          "replacedBy": [
+            "exotic_flat_face:leg_L__standard__linework",
+            "exotic_flat_face:leg_R__standard__linework"
+          ],
+          "basis": "manager-note-leg-raw.md；被 B1-01c raw/leg_pair__standard__linework.jpg（T0763）取代",
+          "note": "Phase B 舊後腿 raw"
+        },
+        {
+          "inventoryId": "D0578",
+          "kind": "abandoned",
+          "replacedBy": [],
+          "basis": "WP-B 第 118 行；#86 放棄",
+          "note": "eyelid_expr 4 合 1 原圖，已放棄"
+        },
+        {
+          "inventoryId": "D0272",
+          "kind": "superseded-raw",
+          "replacedBy": [],
+          "basis": "WP-B 第 144 行（__v1_* 備份）",
+          "note": "v1 備份，被後續版本取代"
+        },
+        {
+          "inventoryId": "D0285",
+          "kind": "superseded-raw",
+          "replacedBy": [],
+          "basis": "WP-B 第 144 行（__v1_* 備份）",
+          "note": "v1 備份，被後續版本取代"
+        },
+        {
+          "inventoryId": "D0330",
+          "kind": "abandoned",
+          "replacedBy": [],
+          "basis": "WP-B 第 144 行；#165",
+          "note": "v1_with_ears 備份，已放棄"
+        }
+      ]
+    }
+  }
+}

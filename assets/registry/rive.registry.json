@@ -1,0 +1,552 @@
+{
+  "kind": "collection",
+  "registrySchemaVersion": 1,
+  "collection": "rive",
+  "runtimeManifest": "assets/rive/shinuan_cat_core.manifest.json",
+  "assets": [
+    {
+      "assetId": "rive:android_rive_spike__databind_probe",
+      "version": 1,
+      "status": "processed",
+      "classification": "test",
+      "runtimeRef": {
+        "state": "na",
+        "reason": "Rive 探針或 spike 副本不在 runtime 清冊內（DEV-3 S1 分類為 test）"
+      },
+      "output": {
+        "file": "apps/android-rive-spike/android/app/src/main/res/raw/databind_probe.riv",
+        "sha256": "cb926c43a51248df3097acf046dff3360b83c656a2200f71ac6cd85433372a90"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": [
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "副本複製的工具與參數未留存紀錄；與正本位元組相同由 DEV-3 工具重算確認"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "副本複製的工具與參數未留存紀錄；與正本位元組相同由 DEV-3 工具重算確認"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "cb926c43a51248df3097acf046dff3360b83c656a2200f71ac6cd85433372a90",
+                "label": "與 assets/rive/databind_probe.riv 位元組相同（DEV-3 工具重算）"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "rive:databind_probe",
+          "relation": "byte-identical-copy",
+          "boundSha256": "cb926c43a51248df3097acf046dff3360b83c656a2200f71ac6cd85433372a90"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "Rive 清冊記載 watermarked=true、signed=false，授權狀態無法確認"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "Q13 B 未涵蓋：盤點沒有任務層級或逐資產的 PO 核准紀錄可回填"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "rive:android_rive_spike__databind_probe_ext",
+      "version": 1,
+      "status": "processed",
+      "classification": "test",
+      "runtimeRef": {
+        "state": "na",
+        "reason": "Rive 探針或 spike 副本不在 runtime 清冊內（DEV-3 S1 分類為 test）"
+      },
+      "output": {
+        "file": "apps/android-rive-spike/android/app/src/main/res/raw/databind_probe_ext.riv",
+        "sha256": "4c53bc3e99861e7fa2c94dc8689aa22facbfb2fdca98d764b115cd00a60e9b50"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": [
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "副本複製的工具與參數未留存紀錄；與正本位元組相同由 DEV-3 工具重算確認"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "副本複製的工具與參數未留存紀錄；與正本位元組相同由 DEV-3 工具重算確認"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "4c53bc3e99861e7fa2c94dc8689aa22facbfb2fdca98d764b115cd00a60e9b50",
+                "label": "與 assets/rive/databind_probe_ext.riv 位元組相同（DEV-3 工具重算）"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "rive:databind_probe_ext",
+          "relation": "byte-identical-copy",
+          "boundSha256": "4c53bc3e99861e7fa2c94dc8689aa22facbfb2fdca98d764b115cd00a60e9b50"
+        }
+      ],
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "Rive 清冊記載 watermarked=true、signed=false，授權狀態無法確認"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "Q13 B 未涵蓋：盤點沒有任務層級或逐資產的 PO 核准紀錄可回填"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "rive:databind_probe",
+      "version": 1,
+      "status": "processed",
+      "classification": "test",
+      "runtimeRef": {
+        "state": "na",
+        "reason": "Rive 探針或 spike 副本不在 runtime 清冊內（DEV-3 S1 分類為 test）"
+      },
+      "output": {
+        "file": "assets/rive/databind_probe.riv",
+        "sha256": "cb926c43a51248df3097acf046dff3360b83c656a2200f71ac6cd85433372a90"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "Rive 清冊記載 watermarked=true、signed=false，授權狀態無法確認"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "Q13 B 未涵蓋：盤點沒有任務層級或逐資產的 PO 核准紀錄可回填"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "rive:databind_probe_ext",
+      "version": 1,
+      "status": "processed",
+      "classification": "test",
+      "runtimeRef": {
+        "state": "na",
+        "reason": "Rive 探針或 spike 副本不在 runtime 清冊內（DEV-3 S1 分類為 test）"
+      },
+      "output": {
+        "file": "assets/rive/databind_probe_ext.riv",
+        "sha256": "4c53bc3e99861e7fa2c94dc8689aa22facbfb2fdca98d764b115cd00a60e9b50"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "Rive 清冊記載 watermarked=true、signed=false，授權狀態無法確認"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "Q13 B 未涵蓋：盤點沒有任務層級或逐資產的 PO 核准紀錄可回填"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "rive:shinuan_cat_core",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/rive/shinuan_cat_core.manifest.json",
+        "keyField": "file",
+        "key": "shinuan_cat_core.riv"
+      },
+      "output": {
+        "file": "assets/rive/shinuan_cat_core.riv",
+        "sha256": "e75b16a852159e28b561499c00599ae087a7668f8981b2cbf1bb3d9402798277"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "rive-cli",
+            "version": "1.12.0",
+            "ref": {
+              "type": "repo-file",
+              "path": "scripts/rive-build.mjs",
+              "anchor": "第 541～551 行：runtime 清冊的 riveCliVersion 由本腳本寫入"
+            }
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Rive 建置的實際呼叫參數未留存；runtime 清冊只記 watermarked=true、signed=false"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "未重跑建置；Rive 原始專案輸入未登錄，來源 UNKNOWN（WP-A-report 第 129 行）"
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "Rive 清冊記載 watermarked=true、signed=false，授權狀態無法確認"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "Q13 B 未涵蓋：盤點沒有任務層級或逐資產的 PO 核准紀錄可回填"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "rive:shinuan_cat_core_e75b16a85215",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/rive/shinuan_cat_core.manifest.json",
+        "keyField": "versionedFile",
+        "key": "shinuan_cat_core.e75b16a85215.riv"
+      },
+      "output": {
+        "file": "assets/rive/shinuan_cat_core.e75b16a85215.riv",
+        "sha256": "e75b16a852159e28b561499c00599ae087a7668f8981b2cbf1bb3d9402798277"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "rawPath": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "rawSha256": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "rawStage": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "prompt": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "Rive 檔的來源與製作紀錄 UNKNOWN（WP-A-report 第 129 行）"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "rive-cli",
+            "version": "1.12.0",
+            "ref": {
+              "type": "repo-file",
+              "path": "scripts/rive-build.mjs",
+              "anchor": "第 541～551 行：runtime 清冊的 riveCliVersion 由本腳本寫入"
+            }
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Rive 建置的實際呼叫參數未留存；runtime 清冊只記 watermarked=true、signed=false"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "未重跑建置；Rive 原始專案輸入未登錄，來源 UNKNOWN（WP-A-report 第 129 行）"
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "Rive 清冊記載 watermarked=true、signed=false，授權狀態無法確認"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "Q13 B 未涵蓋：盤點沒有任務層級或逐資產的 PO 核准紀錄可回填"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    }
+  ]
+}

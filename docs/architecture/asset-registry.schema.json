@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:shinuan:art:asset-registry:schema:1",
-  "title": "SHINUAN 統一美術資產登錄檔（registry）Schema v1（R4 定稿）",
-  "description": "DEV-1（#270）設計 R4 定稿，依 SHINUAN-ART-DEV1 po-decisions D2～D6 與 SHINUAN-ART-01 D20；已由 tests/unit/asset-registry-schema.test.ts 以 ajv strict:true 編譯驗證。驗證器依 D2 Q10 採 ajv（Draft 2020-12 入口）。只使用 Draft 2020-12 關鍵字子集：type、enum、const、required、properties、additionalProperties、items、minItems、maxItems、uniqueItems、minLength、maxLength、minimum、minProperties、propertyNames、pattern、allOf、anyOf、oneOf、not、if/then/else、contains、$ref/$defs；不使用 format。一份文件只能是 index、collection、evidence-index 三者之一（以 kind 區分）。",
+  "title": "SHINUAN 統一美術資產登錄檔（registry）Schema v1（R4＋DEV-3 說明勘誤）",
+  "description": "DEV-1（#270）設計 R4 定稿，另於 DEV-3（#272）依 DEV1 D10、D11 勘誤說明字串，並依 PO D12 納入 pattern_masks 集合及其識別碼、清冊與驗證規則；依 SHINUAN-ART-DEV1 po-decisions D2～D6 與 SHINUAN-ART-01 D20；已由 tests/unit/asset-registry-schema.test.ts 以 ajv strict:true 編譯驗證。驗證器依 D2 Q10 採 ajv（Draft 2020-12 入口）。只使用 Draft 2020-12 關鍵字子集：type、enum、const、required、properties、additionalProperties、items、minItems、maxItems、uniqueItems、minLength、maxLength、minimum、minProperties、propertyNames、pattern、allOf、anyOf、oneOf、not、if/then/else、contains、$ref/$defs；不使用 format。一份文件只能是 index、collection、evidence-index 三者之一（以 kind 區分）。",
   "oneOf": [
     { "$ref": "#/$defs/indexDocument" },
     { "$ref": "#/$defs/collectionDocument" },
@@ -84,7 +84,7 @@
       ]
     },
     "prefixRelPath": {
-      "description": "R2：相對於 index.rawPathPolicy.approvedPrefix 的路徑（只用反斜線），用來記錄證據副本的原始位置，不是絕對路徑（§3.1.1 仍只允許 rawPath 寫絕對路徑）。允許段落以句點開頭（例如 .system_generated），但不得為 . 或 .. 段落、不得以句點或空白結尾、不得含冒號、8.3 短檔名與保留裝置名。",
+      "description": "R2：相對於來源根目錄的路徑：sourceKind=dropbox 為核准前綴（index.rawPathPolicy.approvedPrefix）；antigravity-brain-backup 為封存 brain 根目錄（zip 內頂層 antigravity-brain-20261217 之下）（.sha256.txt 所列路徑轉反斜線，DEV1 D10）（只用反斜線），用來記錄證據副本的原始位置，不是絕對路徑（§3.1.1 仍只允許 rawPath 寫絕對路徑）。允許段落以句點開頭（例如 .system_generated），但不得為 . 或 .. 段落、不得以句點或空白結尾、不得含冒號、8.3 短檔名與保留裝置名。",
       "type": "string",
       "minLength": 1,
       "maxLength": 400,
@@ -138,14 +138,14 @@
       "pattern": "^https://[A-Za-z0-9.\\-]+(/[A-Za-z0-9._~%!$&'()*+,;=:@/\\-]*)?$"
     },
     "collectionName": {
-      "description": "R2（D2 Q13）：v1 收錄 5 份 PNG runtime 清冊對應集合，加上參考圖（art_references）、Rive .riv（rive）、字型（fonts）。啟動圖示依 D12 不收錄。",
-      "enum": ["exotic_flat_face", "shared_variants", "poses", "limb_masks", "scene", "art_references", "rive", "fonts"]
+      "description": "R2（D2 Q13）：v1 收錄 6 份 PNG runtime 清冊對應集合，加上參考圖（art_references）、Rive .riv（rive）、字型（fonts）。啟動圖示依 D12 不收錄。",
+      "enum": ["exotic_flat_face", "shared_variants", "poses", "limb_masks", "scene", "art_references", "rive", "fonts", "pattern_masks"]
     },
     "assetId": {
       "description": "<collection>:<key>（D2 Q3）；key 規則見設計文件 §5.1。",
       "type": "string",
       "maxLength": 160,
-      "pattern": "^(exotic_flat_face|shared_variants|poses|limb_masks|scene|art_references|rive|fonts):[A-Za-z0-9][A-Za-z0-9_]{0,127}$"
+      "pattern": "^(exotic_flat_face|shared_variants|poses|limb_masks|scene|art_references|rive|fonts|pattern_masks):[A-Za-z0-9][A-Za-z0-9_]{0,127}$"
     },
     "evidenceId": {
       "description": "R2：證據副本 ID（evidence-index 內唯一，DEV-2 檢查）。",
@@ -747,12 +747,12 @@
           }
         },
         {
-          "description": "R6：classification=formal 且屬有 runtime 清冊的集合（5 份 PNG 集合與 rive）時，runtimeRef 不得為標記。art_references、fonts 沒有 JSON runtime 清冊，以 coverageGlobs 覆蓋。",
+          "description": "R6：classification=formal 且屬有 runtime 清冊的集合（6 份 PNG 集合與 rive）時，runtimeRef 不得為標記。art_references、fonts 沒有 JSON runtime 清冊，以 coverageGlobs 覆蓋。",
           "if": {
             "required": ["classification", "assetId"],
             "properties": {
               "classification": { "const": "formal" },
-              "assetId": { "type": "string", "pattern": "^(exotic_flat_face|shared_variants|poses|limb_masks|scene|rive):" }
+              "assetId": { "type": "string", "pattern": "^(exotic_flat_face|shared_variants|poses|limb_masks|scene|pattern_masks|rive):" }
             }
           },
           "then": { "properties": { "runtimeRef": { "type": "object", "required": ["manifest"], "properties": { "manifest": {} } } } }
@@ -794,7 +794,7 @@
         "collections": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 8,
+          "maxItems": 9,
           "uniqueItems": true,
           "items": {
             "type": "object",
@@ -830,8 +830,8 @@
       },
       "allOf": [
         {
-          "description": "5 份 PNG 集合與 rive 必須指向 JSON runtime 清冊。",
-          "if": { "required": ["collection"], "properties": { "collection": { "enum": ["exotic_flat_face", "shared_variants", "poses", "limb_masks", "scene", "rive"] } } },
+          "description": "6 份 PNG 集合與 rive 必須指向 JSON runtime 清冊。",
+          "if": { "required": ["collection"], "properties": { "collection": { "enum": ["exotic_flat_face", "shared_variants", "poses", "limb_masks", "scene", "pattern_masks", "rive"] } } },
           "then": { "properties": { "runtimeManifest": { "type": "string" } } }
         },
         {
@@ -849,6 +849,10 @@
         {
           "if": { "properties": { "collection": { "const": "limb_masks" } } },
           "then": { "properties": { "assets": { "type": "array", "items": { "type": "object", "properties": { "assetId": { "type": "string", "pattern": "^limb_masks:" } } } } } }
+        },
+        {
+          "if": { "properties": { "collection": { "const": "pattern_masks" } } },
+          "then": { "properties": { "assets": { "type": "array", "items": { "type": "object", "properties": { "assetId": { "type": "string", "pattern": "^pattern_masks:" } } } } } }
         },
         {
           "if": { "properties": { "collection": { "const": "scene" } } },
@@ -869,7 +873,7 @@
       ]
     },
     "evidenceFile": {
-      "description": "R2（D2 Q4、D3(2)）：一份原樣複製進 repo 的證據檔。sha256 為 repo 副本的雜湊；sourcePath 為原檔相對於核准前綴的位置。只有機密掃描無發現者才可登錄並入庫；有發現者不得入庫，須另報 PO。",
+      "description": "R2（D2 Q4、D3(2)）：一份原樣複製進 repo 的證據檔。sha256 為 repo 副本的雜湊；sourcePath 為原檔相對於來源根目錄的位置（sourceKind=dropbox 為核准前綴；antigravity-brain-backup 為封存 brain 根目錄（zip 內頂層 antigravity-brain-20261217 之下），DEV1 D10）。只有機密掃描無發現者才可登錄並入庫；有發現者不得入庫，須另報 PO。",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "file", "sha256", "role", "sourceKind", "sourcePath", "copyMode", "copiedAt", "secretScan"],
@@ -879,8 +883,8 @@
         "sha256": { "$ref": "#/$defs/sha256" },
         "role": { "enum": ["prompt-record", "generation-transcript", "po-decisions", "qa-report", "review-report", "verification-report", "verification-script", "license-text", "po-statement", "other"] },
         "task": { "type": "string", "pattern": "^SHINUAN-[A-Z0-9][A-Z0-9\\-]{0,63}$" },
-        "sourceKind": { "enum": ["dropbox", "antigravity-brain-backup"] },
-        "sourcePath": { "$ref": "#/$defs/prefixRelPath" },
+        "sourceKind": { "description": "證據原檔來源：dropbox＝核准前綴下的 Dropbox 檔；antigravity-brain-backup＝Antigravity 封存 zip（DEV1 D10）內的檔。", "enum": ["dropbox", "antigravity-brain-backup"] },
+        "sourcePath": { "description": "依 sourceKind：dropbox 為相對核准前綴的路徑；antigravity-brain-backup 為相對封存 brain 根目錄（zip 內頂層 antigravity-brain-20261217 之下）的路徑（.sha256.txt 所列路徑，/ 換成反斜線）。不是絕對路徑。", "$ref": "#/$defs/prefixRelPath" },
         "copyMode": { "const": "verbatim" },
         "copiedAt": { "$ref": "#/$defs/date" },
         "secretScan": {
@@ -910,7 +914,7 @@
       "properties": {
         "kind": { "const": "evidence-index" },
         "registrySchemaVersion": { "const": 1 },
-        "sourceRoot": { "const": "rawPathPolicy.approvedPrefix" },
+        "sourceRoot": { "description": "sourceKind=dropbox 條目的根；antigravity-brain-backup 條目以封存 brain 根目錄（zip 內頂層 antigravity-brain-20261217 之下）為根（DEV1 D10）。", "const": "rawPathPolicy.approvedPrefix" },
         "files": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/evidenceFile" } },
         "notes": { "$ref": "#/$defs/safeText" }
       }

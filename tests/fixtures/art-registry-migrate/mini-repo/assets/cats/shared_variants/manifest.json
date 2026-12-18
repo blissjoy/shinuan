@@ -1,0 +1,13 @@
+{
+  "assets": [
+    {
+      "id": "arm_L__mini__fur_base",
+      "file": "arm_L__mini__fur_base.png",
+      "sha256": "cb17fc7f1dcbdaa22c63185b9c157a30f47c42cbec02eea302b2d756b21fa7ff",
+      "source": {
+        "path": "art-assets/batches/batch-05/cutouts/arm_L__mini__fur_base.png",
+        "sha256": "cb17fc7f1dcbdaa22c63185b9c157a30f47c42cbec02eea302b2d756b21fa7ff"
+      }
+    }
+  ]
+}

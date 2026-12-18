@@ -1,0 +1,2 @@
+# Hash-bound fixtures must keep their committed bytes on Windows.
+** -text

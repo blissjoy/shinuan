@@ -1,0 +1,3812 @@
+{
+  "kind": "collection",
+  "registrySchemaVersion": 1,
+  "collection": "poses",
+  "runtimeManifest": "assets/cats/poses/manifest.json",
+  "assets": [
+    {
+      "assetId": "poses:body_torso__pose_belly_roll__fur_base",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_belly_roll__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_belly_roll__fur_base.png",
+        "sha256": "c7713e9b01856fbedb7ae31a051d4e7b0f2c4382c776c8bcad923127fad475e8"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-08\\cutouts\\pose_belly_roll_body__fur_base.png",
+        "rawSha256": "c7713e9b01856fbedb7ae31a051d4e7b0f2c4382c776c8bcad923127fad475e8",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "prompts.batch-08",
+            "anchor": "第 56 行：8-3-A｜仰躺翻肚撒嬌身體 — 灰階毛底"
+          }
+        },
+        "generator": {
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "c7713e9b01856fbedb7ae31a051d4e7b0f2c4382c776c8bcad923127fad475e8",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-15",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-C-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "pr",
+                "number": 253
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "21 張已驗收入庫；任務層級核准，雜湊未綁定（另見 D13 綁定紀錄）"
+          },
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 253,
+                "mergeCommit": "dde21fbe787f6174794488c6e813a74bf1ec73ad"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-01",
+                "decision": "D13"
+              }
+            ],
+            "boundSha256": "c7713e9b01856fbedb7ae31a051d4e7b0f2c4382c776c8bcad923127fad475e8",
+            "assetVersion": 1,
+            "note": "依 ART-01 D13（2026-12-17）追認；雜湊綁定 PR 253 合併 commit 內的位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_belly_roll__linework",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_belly_roll__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_belly_roll__linework.png",
+        "sha256": "0f1689674da9642feec1d53c0ce3a52100df9bdca030556e890c892c9ef1153b"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-08\\cutouts\\pose_belly_roll_body__linework.png",
+        "rawSha256": "0f1689674da9642feec1d53c0ce3a52100df9bdca030556e890c892c9ef1153b",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "prompts.batch-08",
+            "anchor": "第 68 行：8-3-B｜仰躺翻肚撒嬌身體 — 純線稿"
+          }
+        },
+        "generator": {
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "0f1689674da9642feec1d53c0ce3a52100df9bdca030556e890c892c9ef1153b",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-15",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-C-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "pr",
+                "number": 253
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "21 張已驗收入庫；任務層級核准，雜湊未綁定（另見 D13 綁定紀錄）"
+          },
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 253,
+                "mergeCommit": "dde21fbe787f6174794488c6e813a74bf1ec73ad"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-01",
+                "decision": "D13"
+              }
+            ],
+            "boundSha256": "0f1689674da9642feec1d53c0ce3a52100df9bdca030556e890c892c9ef1153b",
+            "assetVersion": 1,
+            "note": "依 ART-01 D13（2026-12-17）追認；雜湊綁定 PR 253 合併 commit 內的位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_belly_roll__mask_bicolor_tuxedo",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_belly_roll__mask_bicolor_tuxedo.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_belly_roll__mask_bicolor_tuxedo.png",
+        "sha256": "d49e6746be04460e2053bd6d24aa4645051b2de3235b3814c2a081e8e6c14d30"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_belly_roll_body__mask_bicolor_tuxedo.png",
+        "rawSha256": "d49e6746be04460e2053bd6d24aa4645051b2de3235b3814c2a081e8e6c14d30",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "issue-comment",
+            "issue": 250,
+            "commentId": 7735302315
+          }
+        },
+        "generator": {
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "d49e6746be04460e2053bd6d24aa4645051b2de3235b3814c2a081e8e6c14d30",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-15",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-C-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "pr",
+                "number": 253
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "21 張已驗收入庫；任務層級核准，雜湊未綁定（另見 D13 綁定紀錄）"
+          },
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 253,
+                "mergeCommit": "dde21fbe787f6174794488c6e813a74bf1ec73ad"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-01",
+                "decision": "D13"
+              }
+            ],
+            "boundSha256": "d49e6746be04460e2053bd6d24aa4645051b2de3235b3814c2a081e8e6c14d30",
+            "assetVersion": 1,
+            "note": "依 ART-01 D13（2026-12-17）追認；雜湊綁定 PR 253 合併 commit 內的位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_belly_roll__mask_calico_patch_a",
+      "version": 2,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_belly_roll__mask_calico_patch_a.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_belly_roll__mask_calico_patch_a.png",
+        "sha256": "4600306e1996bb4335baa2ec5ae641a3b3f6f4a56f984d96608673ce93764430"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_belly_roll_body__mask_calico_patch_a.png",
+        "rawSha256": "908f1203294b20e054d7dd6bbf8a3ee27f5717a19855f139dd3c193f3fda05d3",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "issue-comment",
+            "issue": 250,
+            "commentId": 7735302315
+          }
+        },
+        "generator": {
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "908f1203294b20e054d7dd6bbf8a3ee27f5717a19855f139dd3c193f3fda05d3",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-15",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-C-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "pr",
+                "number": 253
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "21 張已驗收入庫；任務層級核准，雜湊未綁定（另見 D13 綁定紀錄）"
+          },
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 253,
+                "mergeCommit": "dde21fbe787f6174794488c6e813a74bf1ec73ad"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-01",
+                "decision": "D13"
+              }
+            ],
+            "boundSha256": "908f1203294b20e054d7dd6bbf8a3ee27f5717a19855f139dd3c193f3fda05d3",
+            "assetVersion": 1,
+            "note": "依 ART-01 D13（2026-12-17）追認；雜湊綁定 PR 253 合併 commit 內的位元組"
+          }
+        ]
+      },
+      "history": [
+        {
+          "version": 1,
+          "sha256": "908f1203294b20e054d7dd6bbf8a3ee27f5717a19855f139dd3c193f3fda05d3",
+          "retiredAt": "2026-12-18",
+          "reason": "資產位元組於 PR #274 合併後更新；保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "pr",
+              "number": 274,
+              "mergeCommit": "e7642ebeb17b584d8716ae8f831bcdbc862dd63f"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "assetId": "poses:body_torso__pose_belly_roll__mask_calico_patch_b",
+      "version": 2,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_belly_roll__mask_calico_patch_b.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_belly_roll__mask_calico_patch_b.png",
+        "sha256": "478c4e6d761ddf55b509aebc6a00eaeceb00ca56ef12d30f35facd99305091ed"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_belly_roll_body__mask_calico_patch_b.png",
+        "rawSha256": "c170becd8a7583168330688cdb180df65659ff20ff34bab993cdfb0f6b646efa",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "issue-comment",
+            "issue": 250,
+            "commentId": 7735302315
+          }
+        },
+        "generator": {
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "c170becd8a7583168330688cdb180df65659ff20ff34bab993cdfb0f6b646efa",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-15",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-C-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "pr",
+                "number": 253
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "21 張已驗收入庫；任務層級核准，雜湊未綁定（另見 D13 綁定紀錄）"
+          },
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 253,
+                "mergeCommit": "dde21fbe787f6174794488c6e813a74bf1ec73ad"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-01",
+                "decision": "D13"
+              }
+            ],
+            "boundSha256": "c170becd8a7583168330688cdb180df65659ff20ff34bab993cdfb0f6b646efa",
+            "assetVersion": 1,
+            "note": "依 ART-01 D13（2026-12-17）追認；雜湊綁定 PR 253 合併 commit 內的位元組"
+          }
+        ]
+      },
+      "history": [
+        {
+          "version": 1,
+          "sha256": "c170becd8a7583168330688cdb180df65659ff20ff34bab993cdfb0f6b646efa",
+          "retiredAt": "2026-12-18",
+          "reason": "資產位元組於 PR #274 合併後更新；保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "pr",
+              "number": 274,
+              "mergeCommit": "e7642ebeb17b584d8716ae8f831bcdbc862dd63f"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "assetId": "poses:body_torso__pose_belly_roll__mask_starry_rare",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_belly_roll__mask_starry_rare.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_belly_roll__mask_starry_rare.png",
+        "sha256": "9ee7233c53dc662b63196121ca2ee4d4cc619d7b6ed5e3c14b2d333149f29687"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_belly_roll_body__mask_starry_rare.png",
+        "rawSha256": "9ee7233c53dc662b63196121ca2ee4d4cc619d7b6ed5e3c14b2d333149f29687",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "issue-comment",
+            "issue": 250,
+            "commentId": 7735302315
+          }
+        },
+        "generator": {
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "9ee7233c53dc662b63196121ca2ee4d4cc619d7b6ed5e3c14b2d333149f29687",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-15",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-C-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "pr",
+                "number": 253
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "21 張已驗收入庫；任務層級核准，雜湊未綁定（另見 D13 綁定紀錄）"
+          },
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 253,
+                "mergeCommit": "dde21fbe787f6174794488c6e813a74bf1ec73ad"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-01",
+                "decision": "D13"
+              }
+            ],
+            "boundSha256": "9ee7233c53dc662b63196121ca2ee4d4cc619d7b6ed5e3c14b2d333149f29687",
+            "assetVersion": 1,
+            "note": "依 ART-01 D13（2026-12-17）追認；雜湊綁定 PR 253 合併 commit 內的位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_belly_roll__mask_tabby_mackerel",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_belly_roll__mask_tabby_mackerel.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_belly_roll__mask_tabby_mackerel.png",
+        "sha256": "f04f2d0982588d6e073eeb56d78fa7ea0be269b9b4d7b9ccd5229e95209bb34b"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_belly_roll_body__mask_tabby_mackerel.png",
+        "rawSha256": "f04f2d0982588d6e073eeb56d78fa7ea0be269b9b4d7b9ccd5229e95209bb34b",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "issue-comment",
+            "issue": 250,
+            "commentId": 7735302315
+          }
+        },
+        "generator": {
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "f04f2d0982588d6e073eeb56d78fa7ea0be269b9b4d7b9ccd5229e95209bb34b",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-15",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-C-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "pr",
+                "number": 253
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "21 張已驗收入庫；任務層級核准，雜湊未綁定（另見 D13 綁定紀錄）"
+          },
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 253,
+                "mergeCommit": "dde21fbe787f6174794488c6e813a74bf1ec73ad"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-01",
+                "decision": "D13"
+              }
+            ],
+            "boundSha256": "f04f2d0982588d6e073eeb56d78fa7ea0be269b9b4d7b9ccd5229e95209bb34b",
+            "assetVersion": 1,
+            "note": "依 ART-01 D13（2026-12-17）追認；雜湊綁定 PR 253 合併 commit 內的位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_jump_leap__fur_base",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_jump_leap__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_jump_leap__fur_base.png",
+        "sha256": "56e8e210736c22541bb72d8dc7684429b3541dc16506262c787a611b335653fa"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-08\\cutouts\\pose_jump_leap_body__fur_base.png",
+        "rawSha256": "56e8e210736c22541bb72d8dc7684429b3541dc16506262c787a611b335653fa",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "prompts.batch-08",
+            "anchor": "第 32 行：8-2-A｜側身躍起／飛躍身體 — 灰階毛底（向右飛躍）"
+          }
+        },
+        "generator": {
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "56e8e210736c22541bb72d8dc7684429b3541dc16506262c787a611b335653fa",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-15",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-C-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "pr",
+                "number": 253
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "21 張已驗收入庫；任務層級核准，雜湊未綁定（另見 D13 綁定紀錄）"
+          },
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 253,
+                "mergeCommit": "dde21fbe787f6174794488c6e813a74bf1ec73ad"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-01",
+                "decision": "D13"
+              }
+            ],
+            "boundSha256": "56e8e210736c22541bb72d8dc7684429b3541dc16506262c787a611b335653fa",
+            "assetVersion": 1,
+            "note": "依 ART-01 D13（2026-12-17）追認；雜湊綁定 PR 253 合併 commit 內的位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_jump_leap__linework",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_jump_leap__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_jump_leap__linework.png",
+        "sha256": "2c365e20a1842cb257ed0347f4ee9fc000d98eb4cd1ea6a590a68e7c60495972"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-08\\cutouts\\pose_jump_leap_body__linework.png",
+        "rawSha256": "2c365e20a1842cb257ed0347f4ee9fc000d98eb4cd1ea6a590a68e7c60495972",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "prompts.batch-08",
+            "anchor": "第 44 行：8-2-B｜側身躍起／飛躍身體 — 純線稿"
+          }
+        },
+        "generator": {
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "2c365e20a1842cb257ed0347f4ee9fc000d98eb4cd1ea6a590a68e7c60495972",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-15",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-C-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "pr",
+                "number": 253
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "21 張已驗收入庫；任務層級核准，雜湊未綁定（另見 D13 綁定紀錄）"
+          },
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 253,
+                "mergeCommit": "dde21fbe787f6174794488c6e813a74bf1ec73ad"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-01",
+                "decision": "D13"
+              }
+            ],
+            "boundSha256": "2c365e20a1842cb257ed0347f4ee9fc000d98eb4cd1ea6a590a68e7c60495972",
+            "assetVersion": 1,
+            "note": "依 ART-01 D13（2026-12-17）追認；雜湊綁定 PR 253 合併 commit 內的位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_jump_leap__mask_bicolor_tuxedo",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_jump_leap__mask_bicolor_tuxedo.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_jump_leap__mask_bicolor_tuxedo.png",
+        "sha256": "b6532241f73f509208fc89476411f5fa5416a420552171fd30fe3cb9f223fa6c"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_jump_leap_body__mask_bicolor_tuxedo.png",
+        "rawSha256": "b6532241f73f509208fc89476411f5fa5416a420552171fd30fe3cb9f223fa6c",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "issue-comment",
+            "issue": 250,
+            "commentId": 7735302315
+          }
+        },
+        "generator": {
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "b6532241f73f509208fc89476411f5fa5416a420552171fd30fe3cb9f223fa6c",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-15",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-C-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "pr",
+                "number": 253
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "21 張已驗收入庫；任務層級核准，雜湊未綁定（另見 D13 綁定紀錄）"
+          },
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 253,
+                "mergeCommit": "dde21fbe787f6174794488c6e813a74bf1ec73ad"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-01",
+                "decision": "D13"
+              }
+            ],
+            "boundSha256": "b6532241f73f509208fc89476411f5fa5416a420552171fd30fe3cb9f223fa6c",
+            "assetVersion": 1,
+            "note": "依 ART-01 D13（2026-12-17）追認；雜湊綁定 PR 253 合併 commit 內的位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_jump_leap__mask_calico_patch_a",
+      "version": 2,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_jump_leap__mask_calico_patch_a.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_jump_leap__mask_calico_patch_a.png",
+        "sha256": "6389669ac30e9bf02e0ba8c25058f2a12f4edd9f3512b9b311dc1fd6289ab534"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_jump_leap_body__mask_calico_patch_a.png",
+        "rawSha256": "f5c6161e8ff2cef4ee8d756f8b02756946023bfd9c150dd52194351e05efc19c",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "issue-comment",
+            "issue": 250,
+            "commentId": 7735302315
+          }
+        },
+        "generator": {
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "f5c6161e8ff2cef4ee8d756f8b02756946023bfd9c150dd52194351e05efc19c",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-15",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-C-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "pr",
+                "number": 253
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "21 張已驗收入庫；任務層級核准，雜湊未綁定（另見 D13 綁定紀錄）"
+          },
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 253,
+                "mergeCommit": "dde21fbe787f6174794488c6e813a74bf1ec73ad"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-01",
+                "decision": "D13"
+              }
+            ],
+            "boundSha256": "f5c6161e8ff2cef4ee8d756f8b02756946023bfd9c150dd52194351e05efc19c",
+            "assetVersion": 1,
+            "note": "依 ART-01 D13（2026-12-17）追認；雜湊綁定 PR 253 合併 commit 內的位元組"
+          }
+        ]
+      },
+      "history": [
+        {
+          "version": 1,
+          "sha256": "f5c6161e8ff2cef4ee8d756f8b02756946023bfd9c150dd52194351e05efc19c",
+          "retiredAt": "2026-12-18",
+          "reason": "資產位元組於 PR #274 合併後更新；保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "pr",
+              "number": 274,
+              "mergeCommit": "e7642ebeb17b584d8716ae8f831bcdbc862dd63f"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "assetId": "poses:body_torso__pose_jump_leap__mask_calico_patch_b",
+      "version": 2,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_jump_leap__mask_calico_patch_b.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_jump_leap__mask_calico_patch_b.png",
+        "sha256": "03b20d315e2d68f7202b020e82426a4bea20631d1b6bb9c01f7cec56e2b83779"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_jump_leap_body__mask_calico_patch_b.png",
+        "rawSha256": "9ee008e8449e10dabbebf66b05855666ecd9cca159e632e73a289d3265a6a8f5",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "issue-comment",
+            "issue": 250,
+            "commentId": 7735302315
+          }
+        },
+        "generator": {
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "9ee008e8449e10dabbebf66b05855666ecd9cca159e632e73a289d3265a6a8f5",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-15",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-C-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "pr",
+                "number": 253
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "21 張已驗收入庫；任務層級核准，雜湊未綁定（另見 D13 綁定紀錄）"
+          },
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 253,
+                "mergeCommit": "dde21fbe787f6174794488c6e813a74bf1ec73ad"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-01",
+                "decision": "D13"
+              }
+            ],
+            "boundSha256": "9ee008e8449e10dabbebf66b05855666ecd9cca159e632e73a289d3265a6a8f5",
+            "assetVersion": 1,
+            "note": "依 ART-01 D13（2026-12-17）追認；雜湊綁定 PR 253 合併 commit 內的位元組"
+          }
+        ]
+      },
+      "history": [
+        {
+          "version": 1,
+          "sha256": "9ee008e8449e10dabbebf66b05855666ecd9cca159e632e73a289d3265a6a8f5",
+          "retiredAt": "2026-12-18",
+          "reason": "資產位元組於 PR #274 合併後更新；保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "pr",
+              "number": 274,
+              "mergeCommit": "e7642ebeb17b584d8716ae8f831bcdbc862dd63f"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "assetId": "poses:body_torso__pose_jump_leap__mask_starry_rare",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_jump_leap__mask_starry_rare.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_jump_leap__mask_starry_rare.png",
+        "sha256": "086bcf2a60db653a31d51c3e4ac2e9ebe50717c87cb9228439c291258322f83d"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_jump_leap_body__mask_starry_rare.png",
+        "rawSha256": "086bcf2a60db653a31d51c3e4ac2e9ebe50717c87cb9228439c291258322f83d",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "issue-comment",
+            "issue": 250,
+            "commentId": 7735302315
+          }
+        },
+        "generator": {
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "086bcf2a60db653a31d51c3e4ac2e9ebe50717c87cb9228439c291258322f83d",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-15",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-C-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "pr",
+                "number": 253
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "21 張已驗收入庫；任務層級核准，雜湊未綁定（另見 D13 綁定紀錄）"
+          },
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 253,
+                "mergeCommit": "dde21fbe787f6174794488c6e813a74bf1ec73ad"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-01",
+                "decision": "D13"
+              }
+            ],
+            "boundSha256": "086bcf2a60db653a31d51c3e4ac2e9ebe50717c87cb9228439c291258322f83d",
+            "assetVersion": 1,
+            "note": "依 ART-01 D13（2026-12-17）追認；雜湊綁定 PR 253 合併 commit 內的位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_jump_leap__mask_tabby_mackerel",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_jump_leap__mask_tabby_mackerel.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_jump_leap__mask_tabby_mackerel.png",
+        "sha256": "b7e580b9953f6796293b17676d3804b69048c6faeb7fcb7a8f598b1c07bad78d"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_jump_leap_body__mask_tabby_mackerel.png",
+        "rawSha256": "b7e580b9953f6796293b17676d3804b69048c6faeb7fcb7a8f598b1c07bad78d",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "issue-comment",
+            "issue": 250,
+            "commentId": 7735302315
+          }
+        },
+        "generator": {
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "b7e580b9953f6796293b17676d3804b69048c6faeb7fcb7a8f598b1c07bad78d",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-15",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-C-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "pr",
+                "number": 253
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "21 張已驗收入庫；任務層級核准，雜湊未綁定（另見 D13 綁定紀錄）"
+          },
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 253,
+                "mergeCommit": "dde21fbe787f6174794488c6e813a74bf1ec73ad"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-01",
+                "decision": "D13"
+              }
+            ],
+            "boundSha256": "b7e580b9953f6796293b17676d3804b69048c6faeb7fcb7a8f598b1c07bad78d",
+            "assetVersion": 1,
+            "note": "依 ART-01 D13（2026-12-17）追認；雜湊綁定 PR 253 合併 commit 內的位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_sleep_curl__fur_base",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_sleep_curl__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_sleep_curl__fur_base.png",
+        "sha256": "28108f8c0f3422828eaa770b836ddb50f276a1166cf7b6423aa5978751a635df"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-08\\cutouts\\pose_sleep_curl_body__fur_base.png",
+        "rawSha256": "28108f8c0f3422828eaa770b836ddb50f276a1166cf7b6423aa5978751a635df",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "prompts.batch-08",
+            "anchor": "第 8 行：8-1-A｜側面蜷縮趴睡身體 — 灰階毛底"
+          }
+        },
+        "generator": {
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "28108f8c0f3422828eaa770b836ddb50f276a1166cf7b6423aa5978751a635df",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-15",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-C-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "pr",
+                "number": 253
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "21 張已驗收入庫；任務層級核准，雜湊未綁定（另見 D13 綁定紀錄）"
+          },
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 253,
+                "mergeCommit": "dde21fbe787f6174794488c6e813a74bf1ec73ad"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-01",
+                "decision": "D13"
+              }
+            ],
+            "boundSha256": "28108f8c0f3422828eaa770b836ddb50f276a1166cf7b6423aa5978751a635df",
+            "assetVersion": 1,
+            "note": "依 ART-01 D13（2026-12-17）追認；雜湊綁定 PR 253 合併 commit 內的位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_sleep_curl__linework",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_sleep_curl__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_sleep_curl__linework.png",
+        "sha256": "6a6f7c26f6458607ff4baead715ae702da0ff1c77b92a6335f7cbef24c6479e1"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-08\\cutouts\\pose_sleep_curl_body__linework.png",
+        "rawSha256": "6a6f7c26f6458607ff4baead715ae702da0ff1c77b92a6335f7cbef24c6479e1",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "evidence",
+            "id": "prompts.batch-08",
+            "anchor": "第 20 行：8-1-B｜側面蜷縮趴睡身體 — 純線稿"
+          }
+        },
+        "generator": {
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "6a6f7c26f6458607ff4baead715ae702da0ff1c77b92a6335f7cbef24c6479e1",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-15",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-C-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "pr",
+                "number": 253
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "21 張已驗收入庫；任務層級核准，雜湊未綁定（另見 D13 綁定紀錄）"
+          },
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 253,
+                "mergeCommit": "dde21fbe787f6174794488c6e813a74bf1ec73ad"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-01",
+                "decision": "D13"
+              }
+            ],
+            "boundSha256": "6a6f7c26f6458607ff4baead715ae702da0ff1c77b92a6335f7cbef24c6479e1",
+            "assetVersion": 1,
+            "note": "依 ART-01 D13（2026-12-17）追認；雜湊綁定 PR 253 合併 commit 內的位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_sleep_curl__mask_bicolor_tuxedo",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_sleep_curl__mask_bicolor_tuxedo.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_sleep_curl__mask_bicolor_tuxedo.png",
+        "sha256": "391b3ba76ab03ce7cbafa36886066f7385eb2ad7a3976615c289160b5bd98d7d"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_sleep_curl_body__mask_bicolor_tuxedo.png",
+        "rawSha256": "391b3ba76ab03ce7cbafa36886066f7385eb2ad7a3976615c289160b5bd98d7d",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "issue-comment",
+            "issue": 250,
+            "commentId": 7735302315
+          }
+        },
+        "generator": {
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "391b3ba76ab03ce7cbafa36886066f7385eb2ad7a3976615c289160b5bd98d7d",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-15",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-C-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "pr",
+                "number": 253
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "21 張已驗收入庫；任務層級核准，雜湊未綁定（另見 D13 綁定紀錄）"
+          },
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 253,
+                "mergeCommit": "dde21fbe787f6174794488c6e813a74bf1ec73ad"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-01",
+                "decision": "D13"
+              }
+            ],
+            "boundSha256": "391b3ba76ab03ce7cbafa36886066f7385eb2ad7a3976615c289160b5bd98d7d",
+            "assetVersion": 1,
+            "note": "依 ART-01 D13（2026-12-17）追認；雜湊綁定 PR 253 合併 commit 內的位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_sleep_curl__mask_calico_patch_a",
+      "version": 2,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_sleep_curl__mask_calico_patch_a.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_sleep_curl__mask_calico_patch_a.png",
+        "sha256": "19d307c501a065a254a72a30701854dda09ddeab422878dbd5b7984d03038977"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_sleep_curl_body__mask_calico_patch_a.png",
+        "rawSha256": "be17ef73bf6b450f697c52d905d18d59f48e4f39a42e88ab33512a35ef21f97b",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "issue-comment",
+            "issue": 250,
+            "commentId": 7735302315
+          }
+        },
+        "generator": {
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "be17ef73bf6b450f697c52d905d18d59f48e4f39a42e88ab33512a35ef21f97b",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-15",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-C-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "pr",
+                "number": 253
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "21 張已驗收入庫；任務層級核准，雜湊未綁定（另見 D13 綁定紀錄）"
+          },
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 253,
+                "mergeCommit": "dde21fbe787f6174794488c6e813a74bf1ec73ad"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-01",
+                "decision": "D13"
+              }
+            ],
+            "boundSha256": "be17ef73bf6b450f697c52d905d18d59f48e4f39a42e88ab33512a35ef21f97b",
+            "assetVersion": 1,
+            "note": "依 ART-01 D13（2026-12-17）追認；雜湊綁定 PR 253 合併 commit 內的位元組"
+          }
+        ]
+      },
+      "history": [
+        {
+          "version": 1,
+          "sha256": "be17ef73bf6b450f697c52d905d18d59f48e4f39a42e88ab33512a35ef21f97b",
+          "retiredAt": "2026-12-18",
+          "reason": "資產位元組於 PR #274 合併後更新；保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "pr",
+              "number": 274,
+              "mergeCommit": "e7642ebeb17b584d8716ae8f831bcdbc862dd63f"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "assetId": "poses:body_torso__pose_sleep_curl__mask_calico_patch_b",
+      "version": 2,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_sleep_curl__mask_calico_patch_b.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_sleep_curl__mask_calico_patch_b.png",
+        "sha256": "b522d8660dbd04144018ea23f435b83b75253cec15fd1aad02c1061e4984eeec"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_sleep_curl_body__mask_calico_patch_b.png",
+        "rawSha256": "b1b4ad16dce7523fe96643511aed4a489265953accf22cc4eaff87600a7ac3af",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "issue-comment",
+            "issue": 250,
+            "commentId": 7735302315
+          }
+        },
+        "generator": {
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "b1b4ad16dce7523fe96643511aed4a489265953accf22cc4eaff87600a7ac3af",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-15",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-C-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "pr",
+                "number": 253
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "21 張已驗收入庫；任務層級核准，雜湊未綁定（另見 D13 綁定紀錄）"
+          },
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 253,
+                "mergeCommit": "dde21fbe787f6174794488c6e813a74bf1ec73ad"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-01",
+                "decision": "D13"
+              }
+            ],
+            "boundSha256": "b1b4ad16dce7523fe96643511aed4a489265953accf22cc4eaff87600a7ac3af",
+            "assetVersion": 1,
+            "note": "依 ART-01 D13（2026-12-17）追認；雜湊綁定 PR 253 合併 commit 內的位元組"
+          }
+        ]
+      },
+      "history": [
+        {
+          "version": 1,
+          "sha256": "b1b4ad16dce7523fe96643511aed4a489265953accf22cc4eaff87600a7ac3af",
+          "retiredAt": "2026-12-18",
+          "reason": "資產位元組於 PR #274 合併後更新；保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "pr",
+              "number": 274,
+              "mergeCommit": "e7642ebeb17b584d8716ae8f831bcdbc862dd63f"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "assetId": "poses:body_torso__pose_sleep_curl__mask_starry_rare",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_sleep_curl__mask_starry_rare.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_sleep_curl__mask_starry_rare.png",
+        "sha256": "9ed652263591d0599f528043fd243b2f106efcf812ffca36d109389845408bc2"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_sleep_curl_body__mask_starry_rare.png",
+        "rawSha256": "9ed652263591d0599f528043fd243b2f106efcf812ffca36d109389845408bc2",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "issue-comment",
+            "issue": 250,
+            "commentId": 7735302315
+          }
+        },
+        "generator": {
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "9ed652263591d0599f528043fd243b2f106efcf812ffca36d109389845408bc2",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-15",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-C-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "pr",
+                "number": 253
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "21 張已驗收入庫；任務層級核准，雜湊未綁定（另見 D13 綁定紀錄）"
+          },
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 253,
+                "mergeCommit": "dde21fbe787f6174794488c6e813a74bf1ec73ad"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-01",
+                "decision": "D13"
+              }
+            ],
+            "boundSha256": "9ed652263591d0599f528043fd243b2f106efcf812ffca36d109389845408bc2",
+            "assetVersion": 1,
+            "note": "依 ART-01 D13（2026-12-17）追認；雜湊綁定 PR 253 合併 commit 內的位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_sleep_curl__mask_tabby_mackerel",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_sleep_curl__mask_tabby_mackerel.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_sleep_curl__mask_tabby_mackerel.png",
+        "sha256": "18b4e650814e169d773ffb7228c28a495374f3259b3a725cd19904e357e839cd"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_sleep_curl_body__mask_tabby_mackerel.png",
+        "rawSha256": "18b4e650814e169d773ffb7228c28a495374f3259b3a725cd19904e357e839cd",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "issue-comment",
+            "issue": 250,
+            "commentId": 7735302315
+          }
+        },
+        "generator": {
+          "service": "gemini-web",
+          "model": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "Gemini 網頁版生圖未留存參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV1",
+              "decision": "D3"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
+        }
+      },
+      "processing": [
+        {
+          "stage": "raw-to-cutout",
+          "tool": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "content-hash",
+                "sha256": "18b4e650814e169d773ffb7228c28a495374f3259b3a725cd19904e357e839cd",
+                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
+              },
+              {
+                "type": "evidence",
+                "id": "verification.wp-a-report",
+                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-15",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-C-POSE-01",
+                "decision": "D1"
+              },
+              {
+                "type": "pr",
+                "number": 253
+              }
+            ],
+            "boundSha256": {
+              "state": "unknown",
+              "reason": "任務層級核准，沒有逐版本雜湊綁定（WP-A-report 第 148 行）"
+            },
+            "assetVersion": 1,
+            "note": "21 張已驗收入庫；任務層級核准，雜湊未綁定（另見 D13 綁定紀錄）"
+          },
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-16",
+            "basis": [
+              {
+                "type": "pr",
+                "number": 253,
+                "mergeCommit": "dde21fbe787f6174794488c6e813a74bf1ec73ad"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-01",
+                "decision": "D13"
+              }
+            ],
+            "boundSha256": "18b4e650814e169d773ffb7228c28a495374f3259b3a725cd19904e357e839cd",
+            "assetVersion": 1,
+            "note": "依 ART-01 D13（2026-12-17）追認；雜湊綁定 PR 253 合併 commit 內的位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    }
+  ]
+}
