@@ -261,12 +261,6 @@ export async function selectSeed(page: Page, seed: string): Promise<void> {
   await page.getByTestId('diag-seed-select').selectOption(seed);
 }
 
-/** 放棄確認框：確認放棄現有待領養胎。 */
-export async function confirmAbandon(page: Page): Promise<void> {
-  await expect(page.getByTestId('abandon-confirm')).toBeVisible();
-  await page.getByTestId('abandon-confirm-confirm').click();
-}
-
 /** live seed 格式（`live-<36 進位>-<序號>`，長度 ≤ 64）。 */
 export const LIVE_SEED_PATTERN = /^live-[0-9a-z]+-\d+$/;
 

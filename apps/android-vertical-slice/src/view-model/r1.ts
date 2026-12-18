@@ -141,11 +141,6 @@ export function birthNeedsAbandonConfirm(flow: FlowState, specifiedSeed: string)
   return specifiedSeed !== '' && specifiedSeed !== pending.litterSeed;
 }
 
-/** 配對預覽按「誕生」時使用「繼續上次那一胎」文案（同父母、未指定其他 seed）。 */
-export function birthIsResume(flow: FlowState, specifiedSeed: string): boolean {
-  return pendingLitterOf(flow) !== null && !birthNeedsAbandonConfirm(flow, specifiedSeed);
-}
-
 /** 兄弟姊妹提示只在命名步驟、且該胎不只一隻時顯示（列入待 PO 裁定）。 */
 export function showSiblingNotice(flow: FlowState): boolean {
   return flow.step === 'NAMING' && flow.litter !== null && flow.litter.kittens.length > 1;

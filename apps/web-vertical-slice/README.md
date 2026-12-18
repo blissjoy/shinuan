@@ -36,7 +36,7 @@ corepack pnpm vs:web            # 啟動開發伺服器 http://127.0.0.1:5200/
 1. **入口**：看到「拾暖伴伴」與「資料來源：CORE-SIM」徽章，並顯示「今日剩餘 n／3 胎」（測試模式開啟時改為「今日胎數：不限（測試模式）」；R1，見第 5 節）；頁面底部「🔧 診斷面板」可點開／收合。按「商店」「設定」可進入佔位頁，左上 ← 返回。
 2. **選父母（F-2）**：按「開始領養 🐾」。預設父母全部可點選（資料來源為 live，鎖定數 0；`e2e/main-flow.spec.ts` 驗證可選數等於 `preset-parents.v1.json` 全部筆數）；父母卡片不顯示隱性特徵標籤。兩位都選好後按「看看寶寶會長怎樣」。
 3. **配對預覽**：機率條與百分比；父母同色系時為兩段「像爸媽色／驚喜新色」，否則為三段「像爸爸色／像媽媽色／驚喜新色」，原樣轉述資料來源（E2E 於指定 `vs-core-001` 時與夾具逐項比對，見 `e2e/main-flow.spec.ts`）。
-4. **（可選）指定 seed（E5）**：在診斷面板的「一胎 seed」下拉選 `vs-core-001`～`vs-core-020`（預設＝自動 live seed，格式 `live-<時間>-<序號>`、長度 ≤ 64）。下拉只在「選父母」「配對預覽」步驟可用，出生後鎖定；選了 seed 只是記住，不會立即重建；已有待領養胎而指定了不同 seed 時，按「誕生」才會先出現放棄確認框。
+4. **（可選）指定 seed（E5）**：在診斷面板的「一胎 seed」下拉選 `vs-core-001`～`vs-core-020`（預設＝自動 live seed，格式 `live-<時間>-<序號>`、長度 ≤ 64）。下拉只在「選父母」「配對預覽」步驟可用，出生後鎖定；選了 seed 只是記住，不會立即重建；有待領養胎時直導育兒房，中控台不會同時存在待領養胎，因此按「誕生」不再出放棄確認框。
 5. **生一胎（F-5）**：按「誕生這一胎 🐾」。顯示「✨ 誕生了 N 隻小貓！」與 N 張卡片（N 由資料來源依該胎結果決定）。缺美術部位的小貓卡片顯示「🎨 部分部位美術製作中（實際：部位 要求值）」；只有資料來源標出暫代警告（`placeholderWarnings`）的小貓才會顯示（`src/view-model/kitten-card.ts`；目前夾具 20 組 seed 皆無暫代警告）。所有小貓都會顯示，不過濾、不重抽。
 6. **看小貓**：點任一卡片 → 上方為真實 Rive 貓咪（只播 idle），下方為性別、花色・毛長、暫代標示與遺傳小知識；下方 1～N 圓鈕可切換同胎其他小貓。
 7. **命名領養**：按「領養這隻 💕」→ 輸入名字（1～12 個字；只輸入空白會顯示錯誤）→「就叫這個名字 🏠」。
@@ -61,7 +61,7 @@ corepack pnpm vitest run apps/web-vertical-slice/test tests/unit/ui-tokens-contr
 | `e2e/ac3-font.spec.ts` | 字型 HTTP 200、FontFace loaded、計算後字型堆疊、全部畫面漢字由 jf-openhuninn 涵蓋 |
 | `e2e/errors.spec.ts` | 4 種故障注入之錯誤畫面與資源釋放 |
 | `e2e/seed-and-nav.spec.ts` | seed 下拉（指定固定 seed 與夾具一致、預設為 live seed）、佔位頁、返回鍵、Home 進出佔位頁後舞台重建 |
-| `e2e/r1.spec.ts` | R1：剩餘胎數、重新載入後繼續上次那一胎、重抽與放棄確認、每日上限、不同父母放棄確認、連點誕生只扣一胎、兄弟姊妹提示、測試模式與清除育種紀錄、損壞紀錄（開發版） |
+| `e2e/r1.spec.ts` | R1：剩餘胎數、重新載入後直導育兒房（同一胎、不扣次數）、重抽與離開育兒房確認、每日上限、連點誕生只扣一胎、兄弟姊妹提示、測試模式與清除育種紀錄、損壞紀錄（開發版） |
 | `e2e/test-tools-prod.spec.ts` | 正式建置（`vite build` ＋ `vite preview`，playwright 專案 `production`，埠 5201）：不渲染測試工具與橫幅、預寫入 `testMode:true` 仍受每日上限、損壞紀錄視為新玩家 |
 
 **Console 規則（PO D2 Q3 規則③）**：E2E 收集全部 console warning／error、pageerror 與 HTTP ≥ 400，不放行任何警告（Rive 棄用警告放行數為 0，`e2e/main-flow.spec.ts` 斷言 `allowedCount` 為 0；見 `e2e/helpers.ts`），出現即判失敗。故障注入測試另外只容許該故障預期之訊息（`riv-corrupt` 為 Runtime 的 `Bad header`／`The file failed to load`，其餘為 404）。
@@ -76,7 +76,7 @@ corepack pnpm vitest run apps/web-vertical-slice/test tests/unit/ui-tokens-contr
 
 - **資料來源（live）**：`src/main.tsx` 以 `content/` 設定 JSON 經 `src/boot/live-source.ts`（`buildLiveSource`，內部使用 `@shinuan/config-loader/pure` 驗證）組成 `CORE-SIM`；驗證失敗顯示致命錯誤畫面（`data-testid="fatal-error"`）。預設 seed 由 `createSeedProvider()`（`src/view-model/r1.ts`）依本次時鐘樣本的 wallMs 產生 `live-<wallMs 36 進位>-<序號>`，不使用隨機數。
 - **R1 紀錄**：以 `src/platform/session-store.ts` 存於 localStorage（鍵 `ADOPTION_SESSION_STORAGE_KEY` ＝ `shinuan.vslice.adoptionSession.v1`）；每次動作經 `commitFlowResult` 先存檔再生效，存檔失敗以 `SESSION_PERSIST_FAILED` 顯示；存檔進行中 `createFlowDriver`（`src/view-model/r1.ts`）回 `busy`，不再派發下一個動作。這是垂直切片的 R1 紀錄，不是正式存檔；不改正式存檔格式，與正式存檔的併入留待後續（ADR-007）。
-- **畫面**：「今日剩餘 n／3 胎」（測試模式時為「今日胎數：不限（測試模式）」）；有待領養胎時，入口與選父母畫面出現「繼續上次那一胎」（不扣次數）；按「重抽」一律先顯示放棄確認框；按「誕生」時，若有待領養胎且所選父母不同（或指定的 seed 與待領養胎不同），先顯示放棄確認框；命名步驟在該胎超過 1 隻時顯示兄弟姊妹提示。確認框與提示之原文取自 S1-04 §4 第 4 點（`src/view-model/r1.ts` `ABANDON_CONFIRM_TEXT`、`SIBLING_NOTICE_TEXT`）。
+- **畫面**：「今日剩餘 n／3 胎」（測試模式時為「今日胎數：不限（測試模式）」）；有待領養胎時，啟動直接導向育兒房（同一胎、不扣次數）；離開育兒房先出「離開育兒房」確認框，確認後該胎即放棄，因此中控台不會同時存在待領養胎、按「誕生」也不再出放棄確認框；命名步驟在該胎超過 1 隻時顯示兄弟姊妹提示。確認框與提示之原文取自 S1-04 §4 第 4 點（`src/view-model/r1.ts` `ABANDON_CONFIRM_TEXT`、`SIBLING_NOTICE_TEXT`）。
 - **測試工具旗標**（`src/platform/test-tools.ts`）：`import.meta.env.DEV` 為真（`corepack pnpm vs:web` 的開發伺服器），或建置時設定 `VITE_SHINUAN_TEST_TOOLS=1`，才允許測試工具；正式建置（`vite build`）兩者皆未設定時為假。
 - **測試工具使用方式**（旗標為真時）：展開頁面底部「🔧 診斷面板」→「測試工具」區有兩個按鈕。「開啟測試模式（不限胎數）」切換測試模式（再按一次關閉並恢復每日 3 胎），開啟時全畫面顯示橫幅「測試模式：不限胎數」；「清除育種紀錄」先出確認框，確認後清除今日胎數與待領養胎（E2E 驗證清除後測試模式旗標仍保留，見 `e2e/r1.spec.ts`）。旗標為假時，測試工具與橫幅不渲染，即使 localStorage 預先寫入 `testMode:true` 也不顯示橫幅、仍受每日上限（`e2e/test-tools-prod.spec.ts`）。
 - **紀錄損壞**：開發測試版顯示錯誤與「清除並重新開始」且不覆寫原文；非開發測試版視為新玩家，`reason` 只記入 debug 資訊（`window.__vs` 的 boot info），不輸出 console warning／error。`localStorage` 讀取本身拋錯時顯示「讀取育種紀錄失敗，請重新載入頁面再試。」與「重新載入」鈕（`src/main.tsx`）。
@@ -85,7 +85,7 @@ corepack pnpm vitest run apps/web-vertical-slice/test tests/unit/ui-tokens-contr
   - L-2 Web 不偵測調快（Q18 A）：`sampleClock()` 只取 `Date.now()` 與時區，`monotonic: null`，沒有單調時鐘可比對。
   - L-3 清除瀏覽器網站資料會清空育種紀錄；伺服器時間方案留待日後。
   - L-4 Root 或其他修改儲存內容的手段（例如自行編輯 localStorage）不在防護範圍內。
-- 其他說明：診斷面板的 seed 下拉在存檔進行中或確認框開啟時仍可更動（只記住 seed，不即時重建）；確認框按「確定放棄」後，誕生使用當下所選的 seed。
+- 其他說明：診斷面板的 seed 下拉在存檔進行中或確認框開啟時仍可更動（只記住 seed，不即時重建）。
 
 ## 6. 已知限制
 

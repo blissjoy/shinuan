@@ -50,7 +50,7 @@ export function SelectParentsScreen(props: {
   onPickFather: (id: string) => void;
   onPickMother: (id: string) => void;
   onNext: () => void;
-  /** R1：剩餘胎數、繼續上次那一胎等（由 App 提供）。 */
+  /** R1：剩餘胎數等（由 App 提供）。 */
   extra?: React.ReactNode;
 }): React.JSX.Element {
   const list = buildParentList(props.pairs);
@@ -73,7 +73,7 @@ export function SelectParentsScreen(props: {
 export function ConfirmPairingScreen(props: {
   preview: PairingPreviewView;
   onBirth: () => void;
-  /** R1：有待領養的同配對一胎時顯示「繼續上次那一胎」。 */
+  /** 按鈕文案（預設「生一胎」）。 */
   birthLabel?: string;
   extra?: React.ReactNode;
 }): React.JSX.Element {
