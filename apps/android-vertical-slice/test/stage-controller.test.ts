@@ -1,3 +1,4 @@
+import { createHomeController } from '../src/home/home-actions';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { sha256Hex } from '@shinuan/cat-compositor';
 import {
@@ -31,6 +32,7 @@ interface Rig {
   factory: StageFactory<FakeImg, any, StageInstance>;
   images: FakeImg[];
   files: { disposed: boolean }[];
+  blinks: number;
   liveAtFromBytes: number[];
   receivedKeys: string[][];
   receivedUris: string[];
@@ -41,6 +43,7 @@ interface Rig {
     failFromBytes: boolean;
     props: { name: string; type: string }[];
     noVm: boolean;
+    noTrigger?: boolean;
   };
 }
 
@@ -48,6 +51,7 @@ function makeRig(): Rig {
   const rig: Rig = {
     images: [],
     files: [],
+    blinks: 0,
     liveAtFromBytes: [],
     receivedKeys: [],
     receivedUris: [],
@@ -80,8 +84,9 @@ function makeRig(): Rig {
       rig.files.push(state);
       const local = new Map<string, number>();
       const instance: StageInstance = {
+        triggerProperty: n => !rig.opts.noTrigger && n === 'blinkTrigger' ? { trigger: () => { rig.blinks++; } } : undefined,
         numberProperty: (n) => {
-          if (['lookX', 'lookY', 'petTilt', 'tailStateIndex'].includes(n)) {
+          if (['lookX', 'lookY', 'turnDir', 'petTilt', 'tailStateIndex'].includes(n)) {
             return { getValueAsync: async () => local.get(n) ?? 0, set: v => { local.set(n, v); } };
           }
           if (n === 'coreAnimIndex') return { getValueAsync: async () => store.core, set: (v: number) => { store.core = v; } };
@@ -254,7 +259,7 @@ describe('handle 寫入與 hostNormalize', () => {
     expect(await value('tailStateIndex')).toBe(2);
     expect(await value('eyelidExprIndex')).toBe(0);
     await h.setCoreAnim(0);
-    for (const name of ['lookX', 'lookY', 'petTilt', 'tailStateIndex']) expect(await value(name)).toBe(0);
+    for (const name of ['lookX', 'lookY', 'turnDir', 'petTilt', 'tailStateIndex']) expect(await value(name)).toBe(0);
   });
 
   it('setCoreAnim：合法值直接寫入並讀回', async () => {
@@ -328,4 +333,145 @@ describe('handle 寫入與 hostNormalize', () => {
     expect(hostNormalize('coreAnimIndex', 5).value).toBe(5);
     expect(hostNormalize('coreAnimIndex', 6).value).toBe(0);
   });
+});
+
+describe('ART-05 Android 動畫分層', () => {
+  it('尾巴互動即使顯示 idle 仍獨占，睡眠與背景暫停，回前景不補發，卸載後停止', async () => {
+    const rig = makeRig();
+    const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
+    const read = (key: string) => h.instance.numberProperty(key)!.getValueAsync();
+    const advance = (ms: number) => {
+      for (let t = 0; t < ms; t += 50) h.tickMotion(50);
+    };
+    h.setMotionMode(true, false);
+    advance(3800);
+    expect(await read('tailStateIndex')).toBe(3);
+    expect(Math.abs(await read('turnDir'))).toBeGreaterThan(0);
+    const before = rig.blinks;
+    await h.setCoreAnim(5, 'tail');
+    advance(12000);
+    expect(rig.blinks).toBe(before);
+    expect(await read('coreAnimIndex')).toBe(0);
+    expect(await read('lookX')).toBe(0.9);
+    expect(await read('tailStateIndex')).toBe(2);
+    await h.setCoreAnim(0);
+    advance(3800);
+    expect(await read('tailStateIndex')).toBe(3);
+    advance(2300);
+    expect(rig.blinks).toBeGreaterThan(before);
+    await h.setSleeping(true);
+    advance(3800);
+    expect(await read('lookX')).toBe(0);
+    expect(await read('tailStateIndex')).toBe(6);
+    await h.setSleeping(false);
+    h.setMotionMode(false, false);
+    advance(3800);
+    expect(await read('tailStateIndex')).toBe(0);
+    h.setMotionMode(true, false);
+    h.tickMotion(3600000);
+    expect(await read('tailStateIndex')).toBe(0);
+    await h.setCoreAnim(2);
+    advance(3800);
+    expect(await read('tailStateIndex')).toBe(3);
+    await h.dispose();
+    advance(4000);
+    expect(await read('tailStateIndex')).toBe(3);
+  });
+});
+
+it('rejects an unbound blinkTrigger even if the VM declaration matches', async () => {
+  const rig = makeRig();
+  rig.opts.noTrigger = true;
+  await expect(mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory))
+    .rejects.toMatchObject({ phase: 'contract', message: expect.stringContaining('blinkTrigger') });
+  expect(rig.files[0]?.disposed).toBe(true);
+});
+
+it('duplicate mode and pose writes preserve cooldown and stall fallback', async () => {
+  const rig = makeRig();
+  const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
+  const tail = () => h.instance.numberProperty('tailStateIndex')!.getValueAsync();
+  h.setMotionMode(true, false);
+  for (let i = 0; i < 3; i++) h.tickMotion(160);
+  for (let i = 0; i < 120; i++) {
+    h.setMotionMode(true, false);
+    await h.setSleeping(false);
+    await h.setCoreAnim(0);
+    h.tickMotion(50);
+    expect(await tail()).toBe(0);
+  }
+  expect(rig.blinks).toBeGreaterThan(0);
+  h.setMotionMode(false, false);
+  h.setMotionMode(true, false);
+  for (let i = 0; i < 76; i++) h.tickMotion(50);
+  expect(await tail()).toBe(3);
+  await h.dispose();
+});
+
+it('serializes slow VM writes across sleep/wake/pet, expiry, replacement and disposal', async () => {
+  const rig = makeRig();
+  const mount = () => mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
+  let h = await mount();
+  let expire!: () => void;
+  const older = Promise.withResolvers<void>();
+  const newer = Promise.withResolvers<void>();
+  const delayedWake = Promise.withResolvers<void>();
+  const delayedIdle = Promise.withResolvers<void>();
+  const writes: (number | boolean)[] = [];
+  let holdIdle = false;
+  const c = createHomeController({
+    async apply(index, region) {
+      const target = h;
+      writes.push(index);
+      if (index === 3) await older.promise;
+      if (index === 5) await newer.promise;
+      if (index === 0 && holdIdle) await delayedIdle.promise;
+      return target.setCoreAnim(index, region);
+    },
+    async setSleeping(value) {
+      const target = h;
+      writes.push(value);
+      if (!value && writes.length > 3) await delayedWake.promise;
+      return target.setSleeping(value);
+    },
+    setTimer(fn) { expire = fn; return fn; },
+    clearTimer() {}, onChange() {},
+  });
+  const check = async (coreAnimIndex: number, isSleeping: boolean, eyelidExprIndex: number) => {
+    expect(await h.readState()).toEqual({ coreAnimIndex, isSleeping });
+    expect(await h.readExpression()).toEqual({ eyelidExprIndex, mouthExprIndex: 0 });
+  };
+  const first = [c.sleep(), c.wake(), c.pet()];
+  newer.resolve();
+  await newer.promise;
+  expect(writes).toEqual([3]);
+  older.resolve();
+  await Promise.all(first);
+  await check(5, false, 1);
+  await c.sleep();
+  expire(); // cancelled pet callback already posted by the host
+  await check(3, true, 2);
+  const second = [c.wake(), c.sleep()];
+  expect(writes.at(-1)).toBe(false);
+  delayedWake.resolve();
+  await Promise.all(second);
+  await check(3, true, 2);
+  h = await mount();
+  await c.syncStage();
+  await check(3, true, 2);
+  await c.wake();
+  await c.pet();
+  holdIdle = true;
+  expire();
+  const sleeping = c.sleep();
+  expect(writes.at(-1)).toBe(0);
+  delayedIdle.resolve();
+  await sleeping;
+  await check(3, true, 2);
+  const final = [c.wake(), c.pet()];
+  c.dispose();
+  h = await mount();
+  await Promise.all(final);
+  await check(0, false, 0);
+  await h.dispose();
 });

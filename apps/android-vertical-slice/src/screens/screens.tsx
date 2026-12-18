@@ -3,7 +3,7 @@ import React from 'react';
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { KittenView, LitterView, ParentPairView, PairingPreviewView } from '@shinuan/adoption-flow';
 import { CatStage, type CatStageController, type StageRect, type StageSnapshot } from '../rive-stage/CatStage';
-import { touchRegion, type TouchRegion } from '../../../../packages/cat-rive-bridge/src/touch';
+import { touchRegion, type TouchRegion } from '@shinuan/cat-rive-bridge';
 import { WATER_FEEDBACK } from '../home/home-actions';
 import type { HomeState } from '../home/home-actions';
 import type { OverlayState, PerchGridPresetId } from '../overlay/overlay-bridge';
