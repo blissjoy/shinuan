@@ -9,11 +9,11 @@
       "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
       "role": "generation-transcript",
       "sourceKind": "antigravity-brain-backup",
-      "sourcePath": "art-assets\\evidence\\antigravity-brain-20261217\\006958ec-046a-45e3-88af-96ad2f314c20\\.system_generated\\logs\\transcript_full.jsonl",
+      "sourcePath": "006958ec-046a-45e3-88af-96ad2f314c20\\.system_generated\\logs\\transcript_full.jsonl",
       "copyMode": "verbatim",
       "copiedAt": "2026-12-17",
       "secretScan": { "result": "no-findings", "method": "示意值：掃描尚未執行", "date": "2026-12-17" },
-      "notes": "DEV-1 設計樣例：sha256 為全零示意值，DEV-2 實跑應判 FAIL（雜湊不符）；備份目錄結構假設與 brain 相同，UNVERIFIED"
+      "notes": "DEV-1 設計樣例：sha256 為全零示意值，DEV-2 實跑應判 FAIL（雜湊不符）；sourcePath 為相對 Antigravity 封存 brain 根目錄（zip 內頂層 antigravity-brain-20261217 之下）的 .sha256.txt 所列路徑（DEV1 D10，封存在核准前綴外）"
     },
     {
       "id": "antigravity.f1e283c9-5c4c-40fb-b2ee-00f92eb7da28.transcript",
@@ -21,7 +21,7 @@
       "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
       "role": "generation-transcript",
       "sourceKind": "antigravity-brain-backup",
-      "sourcePath": "art-assets\\evidence\\antigravity-brain-20261217\\f1e283c9-5c4c-40fb-b2ee-00f92eb7da28\\.system_generated\\logs\\transcript_full.jsonl",
+      "sourcePath": "f1e283c9-5c4c-40fb-b2ee-00f92eb7da28\\.system_generated\\logs\\transcript_full.jsonl",
       "copyMode": "verbatim",
       "copiedAt": "2026-12-17",
       "secretScan": { "result": "no-findings", "method": "示意值：掃描尚未執行", "date": "2026-12-17" },
