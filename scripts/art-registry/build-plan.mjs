@@ -169,12 +169,13 @@ export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = n
     for (const f of inManifest) if (!onDisk.has(f)) findings.push(`${collection}：${f} 在 runtime 清冊內但不在 coverageGlobs`);
   }
 
-  // 五份 PNG runtime 清冊
+  // 六份 PNG runtime 清冊（含 ART-02 pattern_masks）
   const pngSpecs = [
     { collection: 'exotic_flat_face', manifest: 'assets/cats/exotic_flat_face/manifest.json', list: 'assets', keyField: 'id' },
     { collection: 'shared_variants', manifest: 'assets/cats/shared_variants/manifest.json', list: 'assets', keyField: 'id' },
     { collection: 'poses', manifest: 'assets/cats/poses/manifest.json', list: 'files', keyField: 'file' },
     { collection: 'limb_masks', manifest: 'assets/cats/limb_masks/manifest.json', list: 'files', keyField: 'file' },
+    { collection: 'pattern_masks', manifest: 'assets/cats/pattern_masks/manifest.json', list: 'files', keyField: 'file' },
     { collection: 'scene', manifest: 'assets/scene/manifest.json', list: 'assets', keyField: 'path' },
   ];
   for (const s of pngSpecs) {
@@ -194,6 +195,7 @@ export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = n
       if (resolver) {
         if (s.collection === 'exotic_flat_face') raw = resolver.exotic(assetId, it.source);
         else if (s.collection === 'shared_variants' || s.collection === 'scene') raw = await resolver.byPath(s.collection, assetId, it.source);
+        else if (s.collection === 'pattern_masks') raw = { rawSha256: it.sourceSha256, rawStage: 'cutout' };
         else raw = resolver.cutoutByOutput(/** @type {'poses'|'limb_masks'} */ (s.collection), assetId, it.sha256);
       }
       await add(

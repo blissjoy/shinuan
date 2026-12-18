@@ -40,6 +40,14 @@
       ]
     },
     {
+      "collection": "pattern_masks",
+      "registryFile": "assets/registry/pattern_masks.registry.json",
+      "runtimeManifest": "assets/cats/pattern_masks/manifest.json",
+      "coverageGlobs": [
+        "assets/cats/pattern_masks/*.png"
+      ]
+    },
+    {
       "collection": "scene",
       "registryFile": "assets/registry/scene.registry.json",
       "runtimeManifest": "assets/scene/manifest.json",

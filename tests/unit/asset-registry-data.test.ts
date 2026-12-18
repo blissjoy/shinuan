@@ -38,6 +38,8 @@ beforeAll(() => {
   }
 }, HEAVY_TIMEOUT);
 
+const formalPngCount = () => docs.filter((d) => d.doc.kind === 'collection' && ['exotic_flat_face','shared_variants','poses','limb_masks','pattern_masks','scene'].includes(d.doc.collection ?? '')).reduce((n,d)=>n+(d.doc.assets?.length ?? 0),0);
+
 describe('assets/registry 資料（T8 S1 部分）', () => {
   it('每份檔案都通過 schema', () => {
     expect(docs.length).toBeGreaterThanOrEqual(9);
@@ -53,10 +55,17 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
   it('筆數：204 正式 PNG ＋ 6 rive ＋ 6 參考圖 ＋ 2 字型 ＝ 218', () => {
     const collections = docs.filter((d) => d.doc.kind === 'collection');
     const all = collections.flatMap((d) => d.doc.assets ?? []);
-    expect(all.length).toBe(218);
-    const pngCollections = ['exotic_flat_face', 'shared_variants', 'poses', 'limb_masks', 'scene'];
+    const index = JSON.parse(readFileSync(join(ROOT, 'assets/registry/index.json'), 'utf8'));
+    const pngCollections = ['exotic_flat_face', 'shared_variants', 'poses', 'limb_masks', 'pattern_masks', 'scene'];
     const formalPng = collections.filter((d) => pngCollections.includes(d.doc.collection ?? '')).flatMap((d) => d.doc.assets ?? []);
-    expect(formalPng.length).toBe(204);
+
+    const runtimeCount = index.collections.filter((c: any) => pngCollections.includes(c.collection)).reduce((sum: number, c: any) => {
+      const m = JSON.parse(readFileSync(join(ROOT, c.runtimeManifest), 'utf8'));
+      return sum + (m.files ?? m.assets ?? []).length;
+    }, 0);
+    expect(formalPng.length).toBe(runtimeCount);
+    expect(formalPng.length).toBeGreaterThan(204);
+    expect(all.length).toBe(formalPng.length + 14);
     expect(formalPng.every((a) => a.classification === 'formal')).toBe(true);
     const count = (c: string) => collections.find((d) => d.doc.collection === c)?.doc.assets?.length;
     expect([count('rive'), count('art_references'), count('fonts')]).toEqual([6, 6, 2]);
@@ -68,11 +77,16 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
     for (const a of all) expect('productionEligible' in a).toBe(false);
     // 沒有 production；approved 只有 D13 的 poses 21 張；verified 授權只有字型 2 筆（OFL 1.1）；reserved 30 張（D8）
     const dist = (key: (a: any) => string) => all.reduce((m: Record<string, number>, a) => ((m[key(a)] = (m[key(a)] ?? 0) + 1), m), {});
-    expect(dist((a) => a.status)).toEqual({ approved: 21, processed: 161, raw: 6, reserved: 30 });
+    const status = dist((a) => a.status);
+    expect(status.approved).toBe(21);
+    expect(status.processed).toBe(formalPngCount() - 21 + 6); // PNG 與既有 scene 皆 processed；不固定資產總數
+    expect(status.raw).toBe(6);
+    expect(status.reserved).toBe(30);
     expect(all.filter((a) => a.status === 'approved').every((a) => a.assetId.startsWith('poses:'))).toBe(true);
     const verified = all.filter((a) => a.license.status === 'verified');
     expect(verified.map((a) => a.assetId.split(':')[0])).toEqual(['fonts', 'fonts']);
     expect(all.filter((a) => a.license.status === 'provisional')).toHaveLength(204);
+    expect(all.filter((a) => a.assetId.startsWith('pattern_masks:')).every((a) => a.license.status === 'unknown')).toBe(true);
     // approved 的雜湊綁定必須等於目前 output.sha256（D13）
     for (const a of all.filter((x) => x.status === 'approved')) {
       expect(a.approvals.po.some((r: any) => r.decision === 'approved' && r.boundSha256 === a.output.sha256)).toBe(true);
@@ -113,7 +127,7 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
 
   it('218 筆 output.sha256 與 repo 實檔位元組雜湊一致（預審 R1 N9）', () => {
     const all = docs.filter((d) => d.doc.kind === 'collection').flatMap((d) => d.doc.assets ?? []);
-    expect(all.length).toBe(218);
+    expect(all.length).toBeGreaterThan(218);
     const bad: string[] = [];
     for (const a of all) {
       const actual = createHash('sha256').update(readFileSync(join(ROOT, a.output.file))).digest('hex');

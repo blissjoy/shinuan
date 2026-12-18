@@ -118,22 +118,35 @@ export async function applyS2b({ byCollection, s2b, repoRoot, fs, gitShow, findi
   }
   if (reservedCount !== rs.expectedCount) findings.push(`S2b D8：待用預期 ${rs.expectedCount} 筆，實際 ${reservedCount} 筆`);
 
-  // dependsOn
+  // dependsOn：既有 limb_masks 與 ART-02 pattern_masks 均以 runtime manifest 的 referenceFurBase 綁定。
   let depCount = 0;
   const dep = s2b.dependsOn;
-  const limbs = byCollection[dep.limbReferenceFurBase.collection] ?? [];
-  if (limbs.length > 0) {
-    const first = limbs[0].runtimeRef;
-    const manifest = JSON.parse((await fs.readFile(join(repoRoot, ...first.manifest.split('/')))).toString('utf8'));
-    const dir = posix.dirname(first.manifest);
-    /** @type {Map<string, string>} */
+  const depSpecs = [
+    { collection: dep.limbReferenceFurBase.collection, manifest: null, manifestField: dep.limbReferenceFurBase.manifestField, referenceShaField: null },
+    { collection: 'pattern_masks', manifest: 'assets/cats/pattern_masks/manifest.json', manifestField: 'referenceFurBase', referenceShaField: 'referenceSha256' },
+  ];
+  for (const spec of depSpecs) {
+    const entries = byCollection[spec.collection] ?? [];
+    if (entries.length === 0) continue;
+    const manifestPath = spec.manifest ?? entries[0].runtimeRef.manifest;
+    const manifest = JSON.parse((await fs.readFile(join(repoRoot, ...manifestPath.split('/')))).toString('utf8'));
+    const dir = posix.dirname(manifestPath);
     const refByFile = new Map();
-    for (const it of manifest.files) refByFile.set(`${dir}/${it.file}`, it[dep.limbReferenceFurBase.manifestField]);
-    for (const e of limbs) {
-      const refFile = refByFile.get(e.output.file);
-      const target = refFile ? byFile.get(refFile) : undefined;
+    for (const it of manifest.files ?? []) {
+      refByFile.set(`${dir}/${it.file}`, {
+        file: it[spec.manifestField],
+        sha256: spec.referenceShaField ? it[spec.referenceShaField] : null,
+      });
+    }
+    for (const e of entries) {
+      const ref = refByFile.get(e.output.file);
+      const target = ref?.file ? byFile.get(ref.file) : undefined;
       if (!target) {
-        findings.push(`S2b dependsOn：${e.assetId} 的 ${dep.limbReferenceFurBase.manifestField}（${refFile}）不在登錄內`);
+        findings.push(`S2b dependsOn：${e.assetId} 的 ${spec.manifestField}（${ref?.file}）不在登錄內`);
+        continue;
+      }
+      if (ref.sha256 && ref.sha256 !== target.output.sha256) {
+        findings.push(`S2b dependsOn：${e.assetId} 的 referenceSha256 與目標 ${target.assetId} output SHA-256 不一致`);
         continue;
       }
       e.dependsOn = [{ assetId: target.assetId, relation: 'reference-fur-base', boundSha256: target.output.sha256 }];
