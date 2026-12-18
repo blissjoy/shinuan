@@ -19,7 +19,7 @@ import {
   type LitterRoomState,
 } from '../view-model/litter-room';
 import { PET_NAME_MAX_LENGTH_HINT, getPetNameErrorMessage, pickNextRandomPetName } from '../view-model/naming';
-import { ABANDON_CONFIRM_TEXT, SIBLING_NOTICE_TEXT } from '../view-model/r1';
+import { SIBLING_NOTICE_TEXT } from '../view-model/r1';
 import {
   DOUBLE_TAP_WINDOW_MS,
   EMPTY_PICK_STATE,
@@ -593,47 +593,6 @@ function Backdrop({ testID, children }: { testID: string; children: React.ReactN
     <View testID={testID} style={st.backdrop}>
       {children}
     </View>
-  );
-}
-
-/** R1 放棄確認（繪本風）：文案取自 ABANDON_CONFIRM_TEXT。 */
-export function LitterAbandonDialog({ onConfirm, onCancel }: { onConfirm: () => void; onCancel: () => void }): React.JSX.Element {
-  return (
-    <Backdrop testID="abandon-confirm-backdrop">
-      <View style={st.modal} testID="abandon-confirm">
-        <Text style={st.modalText} testID="abandon-confirm-message">
-          {ABANDON_CONFIRM_TEXT}
-        </Text>
-        <Pressable testID="abandon-confirm-confirm" accessibilityRole="button" onPress={onConfirm} style={st.primaryBtnFull}>
-          <Text style={st.btnText}>確定尋找下一段緣分</Text>
-        </Pressable>
-        <Pressable testID="abandon-confirm-cancel" accessibilityRole="button" onPress={onCancel} style={[st.secondaryBtnFull, { marginTop: 8 }]}>
-          <Text style={st.btnText}>先留著這胎</Text>
-        </Pressable>
-      </View>
-    </Backdrop>
-  );
-}
-
-/** 確認放棄後的雙選項：同對爸媽再生一胎／返回拾起你我緣分換爸媽。 */
-export function NextLitterOptions({ onRedraw, onBackToHub, onCancel }: { onRedraw: (() => void) | null; onBackToHub: () => void; onCancel: () => void }): React.JSX.Element {
-  return (
-    <Backdrop testID="next-options-backdrop">
-      <View style={st.modal} testID="next-options">
-        <Text style={st.modalText}>要怎麼尋找下一段緣分呢？</Text>
-        {onRedraw !== null ? (
-          <Pressable testID="next-option-redraw" accessibilityRole="button" onPress={onRedraw} style={st.primaryBtnFull}>
-            <Text style={st.btnText}>同對爸媽再生一胎</Text>
-          </Pressable>
-        ) : null}
-        <Pressable testID="next-option-hub" accessibilityRole="button" onPress={onBackToHub} style={[st.secondaryBtnFull, { marginTop: 8 }]}>
-          <Text style={st.btnText}>返回拾起你我緣分換爸媽</Text>
-        </Pressable>
-        <Pressable testID="next-option-cancel" accessibilityRole="button" onPress={onCancel} style={[st.secondaryBtnFull, { marginTop: 8 }]}>
-          <Text style={st.btnText}>先留著這胎</Text>
-        </Pressable>
-      </View>
-    </Backdrop>
   );
 }
 

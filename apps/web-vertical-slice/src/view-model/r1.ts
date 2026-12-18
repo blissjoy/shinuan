@@ -24,7 +24,7 @@ import {
 } from '@shinuan/adoption-flow';
 
 /** 放棄確認框原文（SPEC-ADOPT-01 §2.2.3；D1-Q3，不得改寫）。 */
-export const ABANDON_CONFIRM_TEXT = '此胎貓咪將由其他玩家領養，確定要尋找下一段緣分嗎？';
+export const ABANDON_CONFIRM_TEXT = '此胎貓咪將由其他玩家領養，確定要尋找下一段緣份嗎？';
 /** 兄弟姊妹提示原文（S1-04:229；不得改寫）。 */
 export const SIBLING_NOTICE_TEXT = '若此次放棄多領養，其餘兄弟姊妹將被其他玩家領養';
 
@@ -109,11 +109,6 @@ export function pendingLitterOf(flow: FlowState): PendingLitterInfo | null {
   const pending = flow.session?.record.activePendingLitter ?? null;
   if (pending === null) return null;
   return { litterSeed: pending.litterSeed, fatherParentId: pending.fatherParentId, motherParentId: pending.motherParentId };
-}
-
-/** 是否顯示「繼續上次那一胎」：有待領養胎、且目前不在一胎之後的步驟（SELECT_PARENTS／CONFIRM_PAIRING）。 */
-export function canResumePendingLitter(flow: FlowState): boolean {
-  return pendingLitterOf(flow) !== null && (flow.step === 'SELECT_PARENTS' || flow.step === 'CONFIRM_PAIRING');
 }
 
 /** 「繼續上次那一胎」的動作序列：回到該胎父母的配對預覽，再不指定 seed 確認（重用待領養胎、不扣次數）。 */

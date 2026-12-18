@@ -16,12 +16,11 @@ describe('freeQuotaBadgeText', () => {
 });
 
 describe('birthDisabled', () => {
-  it('額度 0 且無待領養胎可續時禁用；可續、測試模式、未啟用 R1 不禁用', () => {
-    expect(birthDisabled(status(0), false)).toBe(true);
-    expect(birthDisabled(status(0), true)).toBe(false);
-    expect(birthDisabled(status(0, true), false)).toBe(false);
-    expect(birthDisabled(status(1), false)).toBe(false);
-    expect(birthDisabled(null, false)).toBe(false);
+  it('額度 0 禁用；測試模式、未啟用 R1（status=null）、仍有額度不禁用', () => {
+    expect(birthDisabled(status(0))).toBe(true);
+    expect(birthDisabled(status(0, true))).toBe(false);
+    expect(birthDisabled(status(1))).toBe(false);
+    expect(birthDisabled(null)).toBe(false);
   });
 });
 

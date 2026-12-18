@@ -2,7 +2,7 @@
  * R1 專用元件（#212 PR-3 段 A）：測試模式橫幅、剩餘胎數、確認框、測試工具區、開機提示。
  * 顏色一律透過 ui-tokens 已宣告之文字＋底色配對（`pairClass`）。新文字為 developer 擬稿，待 PO 裁定（見交付摘要）。
  */
-import { ABANDON_CONFIRM_TEXT, SIBLING_NOTICE_TEXT, TEST_MODE_BANNER_TEXT } from '../view-model/r1';
+import { SIBLING_NOTICE_TEXT, TEST_MODE_BANNER_TEXT } from '../view-model/r1';
 import { pairClass } from '../view-model/ui-tokens';
 import { Button } from './ui';
 
@@ -42,33 +42,6 @@ export function ConfirmDialog({ testId, message, confirmLabel, cancelLabel, onCo
         </Button>
         <Button kind="secondary" testId={`${testId}-cancel`} onClick={onCancel}>
           {cancelLabel}
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-/** 尋找下一段緣分（放棄這一胎）的確認框（文字依 SPEC-ADOPT-01 §2.2.3）。 */
-export function AbandonConfirm({ onConfirm, onCancel }: { readonly onConfirm: () => void; readonly onCancel: () => void }): React.JSX.Element {
-  return <ConfirmDialog testId="abandon-confirm" message={ABANDON_CONFIRM_TEXT} confirmLabel="確定尋找下一段緣分" cancelLabel="先留著這胎" onConfirm={onConfirm} onCancel={onCancel} />;
-}
-
-/** 確認後之雙選項：同對爸媽再生一胎／返回拾起你我緣分換爸媽。 */
-export function NextLitterOptions({ onRedraw, onBackToHub, onCancel }: { readonly onRedraw: (() => void) | null; readonly onBackToHub: () => void; readonly onCancel: () => void }): React.JSX.Element {
-  return (
-    <div role="alertdialog" aria-modal="true" className={`card ${pairClass('sheet.text')}`} data-testid="next-options">
-      <p>要怎麼尋找下一段緣分呢？</p>
-      <div className="nav-row">
-        {onRedraw !== null ? (
-          <Button kind="primary" testId="next-option-redraw" onClick={onRedraw}>
-            同對爸媽再生一胎
-          </Button>
-        ) : null}
-        <Button kind="secondary" testId="next-option-hub" onClick={onBackToHub}>
-          返回拾起你我緣分換爸媽
-        </Button>
-        <Button kind="secondary" testId="next-option-cancel" onClick={onCancel}>
-          先留著這胎
         </Button>
       </div>
     </div>

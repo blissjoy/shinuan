@@ -173,7 +173,7 @@ describe('文字與判斷', () => {
     expect(remainingLittersText({ testMode: false, remainingLitters: 2, limit: 3 } as never)).toBe('今日剩餘 2／3 胎');
   });
   it('PO 核准原文（AC-7h／AC-7i）', () => {
-    expect(ABANDON_CONFIRM_TEXT).toBe('此胎貓咪將由其他玩家領養，確定要尋找下一段緣分嗎？');
+    expect(ABANDON_CONFIRM_TEXT).toBe('此胎貓咪將由其他玩家領養，確定要尋找下一段緣份嗎？');
     expect(SIBLING_NOTICE_TEXT).toBe('若此次放棄多領養，其餘兄弟姊妹將被其他玩家領養');
     expect(TEST_MODE_BANNER_TEXT).toBe('測試模式：不限胎數');
   });

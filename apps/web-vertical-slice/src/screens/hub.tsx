@@ -93,7 +93,6 @@ export interface HubScreenProps {
   readonly onClosePicker: () => void;
   readonly onPick: (role: 'father' | 'mother', parentId: string) => void;
   readonly onBirth: () => void;
-  readonly birthLabel?: string | undefined;
   /** 今日免費 X/3 胎文字；null 不顯示。 */
   readonly freeText: string | null;
   readonly extra?: ReactNode;
@@ -101,7 +100,7 @@ export interface HubScreenProps {
 
 type PreviewLike = PairingPreviewView;
 
-export function HubScreen({ preview, pairs, parentViews, picking, onOpenPicker, onClosePicker, onPick, onBirth, birthLabel = '迎接一胎小貓', freeText, extra }: HubScreenProps): React.JSX.Element {
+export function HubScreen({ preview, pairs, parentViews, picking, onOpenPicker, onClosePicker, onPick, onBirth, freeText, extra }: HubScreenProps): React.JSX.Element {
   if (picking !== null) {
     // SCR-ADOPT-02A／02B：貓屋取代原平面挑選清單；返回不變更已選父母，確認才換貓（由 App 送 swapParentsActions）。
     const isFather = picking === 'father';
@@ -170,7 +169,7 @@ export function HubScreen({ preview, pairs, parentViews, picking, onOpenPicker, 
         <div className="sticky-actions">
           <Button kind="primary" onClick={onBirth} testId="btn-birth">
             <img className="hub-btn-icon" src={HUB_ASSETS.sparkleStars} alt="" aria-hidden="true" />
-            {birthLabel}
+            迎接一胎小貓
           </Button>
         </div>
       </div>

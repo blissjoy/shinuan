@@ -202,7 +202,7 @@ describe('naming.ts 隨機取名字庫與 r1.ts 文案', () => {
     }
   });
   it('放棄確認框文案對齊 SPEC-ADOPT-01 §2.2.3', () => {
-    expect(ABANDON_CONFIRM_TEXT).toBe('此胎貓咪將由其他玩家領養，確定要尋找下一段緣分嗎？');
+    expect(ABANDON_CONFIRM_TEXT).toBe('此胎貓咪將由其他玩家領養，確定要尋找下一段緣份嗎？');
   });
 });
 

@@ -18,7 +18,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { releaseComposeCaches } from './compositing/compose-service';
 import { DiagnosticsPanel } from './components/DiagnosticsPanel';
-import { AbandonConfirm, CorruptRecordNotice, NextLitterOptions, TestModeBanner, TestToolsSection } from './components/r1-ui';
+import { CorruptRecordNotice, TestModeBanner, TestToolsSection } from './components/r1-ui';
 import { Button, ErrorBanner, TopBar } from './components/ui';
 import { withCatRoomMock } from './debug/cat-room-mock';
 import { withEasterEggMock } from './debug/litter-egg-mock';
@@ -67,7 +67,7 @@ interface AppProps {
   readonly persisted: PersistedUx;
 }
 
-type ConfirmKind = 'redraw' | 'next-options' | 'clear' | 'leave-chosen' | 'leave-abandon' | null;
+type ConfirmKind = 'clear' | 'leave-chosen' | 'leave-abandon' | null;
 
 /** VFX-03 誕生過場時長：一般 1.2 秒；prefers-reduced-motion 或測試工具開啟時縮短（保留可觀測）。 */
 function introDurationMs(testToolsAllowed: boolean): number {
@@ -282,18 +282,6 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   const leaveDialog = confirm === 'leave-chosen' || confirm === 'leave-abandon' ? buildLeaveDialog(confirm === 'leave-chosen', litterStatus) : null;
   const leavePickedKitten = roomKittens.find((k) => k.kitten.kittenId === pickedRef.current) ?? null;
 
-  /** 同對爸媽再生一胎：REDRAW 只在 LITTER_RESULT 合法，VIEW_KITTEN 下先 BACK。 */
-  const redrawSameParents = (): void => {
-    setConfirm(null);
-    const back: readonly FlowAction[] = flowRef.current.step === 'VIEW_KITTEN' ? [{ type: 'BACK' }] : [];
-    void run([...back, { type: 'REDRAW', confirmAbandon: true }], () => setIntro(true));
-  };
-  /** 返回拾起你我緣分換爸媽：回中控台（保留待領養胎與已選父母）。 */
-  const backToHub = (): void => {
-    setConfirm(null);
-    void run(flowRef.current.step === 'VIEW_KITTEN' ? [{ type: 'BACK' }, { type: 'BACK' }] : [{ type: 'BACK' }]);
-  };
-
   let body: React.JSX.Element;
   switch (screen) {
     case 'ENTRY':
@@ -424,16 +412,6 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
                   </>
                 ) : null}
               </div>
-            </div>
-          ) : null}
-          {confirm === 'redraw' ? (
-            <div className="litter-dialog-backdrop">
-              <AbandonConfirm onConfirm={() => setConfirm('next-options')} onCancel={() => setConfirm(null)} />
-            </div>
-          ) : null}
-          {confirm === 'next-options' ? (
-            <div className="litter-dialog-backdrop">
-              <NextLitterOptions onRedraw={flow.session ? redrawSameParents : null} onBackToHub={backToHub} onCancel={() => setConfirm(null)} />
             </div>
           ) : null}
           {body}

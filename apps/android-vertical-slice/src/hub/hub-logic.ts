@@ -13,9 +13,9 @@ export function freeQuotaBadgeText(status: R1LitterStatus | null): string | null
   return `今日免費 ${status.remainingLitters}/${status.limit} 胎`;
 }
 
-/** 主按鈕是否因額度用盡而禁用（無待領養胎可續且剩餘 0 胎；測試模式不禁用）。 */
-export function birthDisabled(status: R1LitterStatus | null, canResume: boolean): boolean {
-  if (status === null || status.testMode || canResume) return false;
+/** 主按鈕是否因額度用盡而禁用（剩餘 0 胎；測試模式不禁用）。 */
+export function birthDisabled(status: R1LitterStatus | null): boolean {
+  if (status === null || status.testMode) return false;
   return status.remainingLitters <= 0;
 }
 
