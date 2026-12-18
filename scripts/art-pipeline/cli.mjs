@@ -168,7 +168,7 @@ export function main(argv, io = {}) {
             fsOps,
           })
         : resolve(repoRoot, 'assets', 'cats', 'exotic_flat_face');
-      const r = processAssets({ rawDir, outDir, allowPartial: opts.allowPartial, only: opts.only, exclude: opts.exclude, log });
+      const r = processAssets({ rawDir, outDir, allowPartial: opts.allowPartial, only: opts.only, exclude: opts.exclude, log, fsOps });
       log(`處理原圖 ${r.processedRaw.length} 組 → 寫入 ${r.writtenOutputs.length} 張；manifest 現有 ${r.manifest.presentOutputs}/${r.manifest.catalog.outputs} 張（complete=${r.manifest.complete}）`);
       if (r.missingRaw.length > 0) log(`⚠ 階段性略過缺件原圖 ${r.missingRaw.length} 組：${r.missingRaw.join(', ')}`);
       for (const a of r.manifest.alignment) {
@@ -181,8 +181,9 @@ export function main(argv, io = {}) {
       return 0;
     }
     if (opts.command === 'verify') {
+      let verifiedManifestPath;
       if (opts.manifest) {
-        assertCliPath(opts.manifest, [repoRoot], {
+        verifiedManifestPath = assertCliPath(opts.manifest, [repoRoot], {
           label: '--manifest',
           mustExist: true,
           baseDir: repoRoot,
@@ -211,12 +212,13 @@ export function main(argv, io = {}) {
         return 0;
       }
 
-      // 預設：全正式 PNG 清冊 + 登錄冊 Schema + 跨清冊完整性 + 路徑安全 + rawSha256 重驗
+      // 預設：全正式 PNG 清冊（或 --manifest 指定清冊）+ 登錄冊 Schema + 跨清冊完整性 + 路徑安全 + rawSha256 重驗
       const r = verifyAllAssets({
         repoRoot,
         rawRoot: opts.rawRoot,
         strictRaw: opts.strictRaw,
         allowPartial: opts.allowPartial,
+        manifestPath: verifiedManifestPath,
         env,
         fsOps,
       });

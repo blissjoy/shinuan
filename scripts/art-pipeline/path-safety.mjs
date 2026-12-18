@@ -178,11 +178,12 @@ export function validateRelativeRepoPath(rawValue, info = {}) {
 }
 
 /**
- * 驗證 `source.rawPath`（§3.1 第 2、3、4、5 點）：
- * 必須以設定檔定義的唯一核准前綴（含結尾分隔符）開頭，Windows 不分大小寫。
+ * 驗證 `source.rawPath`（§3.1 第 2、3、4、5 點；ART-ASSET-REGISTRY.md §7 L264）：
+ * 必須以設定檔定義的唯一核准前綴（含結尾分隔符）開頭，Windows 不分大小寫；
+ * 大小寫與設定不符時判定等同、通過但標記 `caseMismatch: true` 供呼叫端產出 WARN。
  * @param {unknown} rawValue
  * @param {{ approvedPrefix: string, caseInsensitive?: boolean, field?: string, assetId?: string, label?: string }} opts
- * @returns {{ ok: true, relativeTail: string } | { ok: false, code: string, message: string }}
+ * @returns {{ ok: true, relativeTail: string, caseMismatch: boolean } | { ok: false, code: string, message: string }}
  */
 export function validateApprovedRawPath(rawValue, opts) {
   const context = formatContext(opts);
@@ -200,11 +201,12 @@ export function validateApprovedRawPath(rawValue, opts) {
   if (!normCase(valueNorm, ci).startsWith(normCase(prefixNorm, ci))) {
     return { ok: false, code: 'PATH_PREFIX_MISMATCH', message: `${context}：原圖路徑未以核准前綴（含結尾分隔符）開頭` };
   }
+  const caseMismatch = !valueNorm.startsWith(prefixNorm);
   const tail = valueNorm.slice(prefixNorm.length);
   if (!tail || tail.startsWith('\\')) {
     return { ok: false, code: 'PATH_PREFIX_EMPTY_TAIL', message: `${context}：核准前綴之後缺少相對路徑` };
   }
-  return { ok: true, relativeTail: tail.replace(/\\/g, '/') };
+  return { ok: true, relativeTail: tail.replace(/\\/g, '/'), caseMismatch };
 }
 
 /**

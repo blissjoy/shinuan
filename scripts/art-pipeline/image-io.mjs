@@ -14,12 +14,23 @@ export const RAW_EXTENSIONS = Object.freeze(['.png', '.jpg', '.jpeg']);
 /**
  * @param {string} rawDir
  * @param {string} rawId
+ * @param {{ existsSync?: typeof existsSync, lstatSync?: typeof import('node:fs').lstatSync }} [io]
  * @returns {string | null}
  */
-export function findRawFile(rawDir, rawId) {
+export function findRawFile(rawDir, rawId, io) {
+  const exists = io?.existsSync ?? existsSync;
+  const lstat = io?.lstatSync;
   for (const ext of RAW_EXTENSIONS) {
     const p = join(rawDir, rawId + ext);
-    if (existsSync(p)) return p;
+    if (lstat) {
+      try {
+        lstat(p);
+        return p;
+      } catch {
+        continue;
+      }
+    }
+    if (exists(p)) return p;
   }
   return null;
 }
@@ -71,10 +82,12 @@ export function decodeImage(bytes) {
 
 /**
  * @param {string} path
+ * @param {{ readFileSync?: typeof readFileSync }} [io]
  * @returns {{ image: import('./algorithms.mjs').RgbaImage, sha256: string, format: 'png' | 'jpeg' }}
  */
-export function readImageFile(path) {
-  const bytes = readFileSync(path);
+export function readImageFile(path, io) {
+  const read = io?.readFileSync ?? readFileSync;
+  const bytes = read(path);
   const format = detectImageFormat(bytes);
   let image;
   try {

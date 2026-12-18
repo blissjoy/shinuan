@@ -601,11 +601,16 @@ function verifyFormalPngCollection(ctx) {
 
 /**
  * 執行完整 `art:verify` 驗證（全正式 PNG 清冊 + 登錄冊 Schema + 跨清冊完整性 + 路徑安全 + rawSha256 重驗）。
+ * 若指定 `manifestPath`：
+ * - 若為登錄冊索引（`kind === 'index'`），改以該檔作為登錄冊索引執行全庫驗證；
+ * - 若為任一正式 PNG 清冊的 `runtimeManifest`，僅針對該清冊執行驗證；
+ * - 若不在已登記清冊中，判定錯誤並回報。
  * @param {{
  *   repoRoot: string,
  *   rawRoot?: string | null,
  *   strictRaw?: boolean,
  *   allowPartial?: boolean,
+ *   manifestPath?: string,
  *   env?: Record<string, string | undefined>,
  *   fsOps?: FsOps,
  * }} opts
@@ -637,8 +642,62 @@ export function verifyAllAssets(opts) {
   const schema = JSON.parse(schemaText);
   const validateSchema = new Ajv2020({ allErrors: true, strict: true }).compile(schema);
 
+  // 若呼叫端指定 --manifest，先檢查是否為自訂登錄冊索引或單一 runtimeManifest
+  let indexAbsPath = resolve(repoRoot, cfg.registryIndexPath);
+  /** @type {string | null} */
+  let targetRuntimeManifestRel = null;
+  if (opts.manifestPath) {
+    const absManifest = resolve(repoRoot, opts.manifestPath);
+    const mCheck = validateContainedPath(absManifest, [repoRoot], {
+      label: '--manifest',
+      mustExist: true,
+      fsOps: io,
+    });
+    if (!mCheck.ok) {
+      errors.push(mCheck.message);
+      return {
+        ok: false,
+        strictRaw,
+        formalPngTotal: 0,
+        formalPngVerified: 0,
+        registryAssetsTotal: 0,
+        excludedPatterns: [],
+        collections: [],
+        rawVerification: {
+          status: 'FAIL',
+          rawRootConfigured,
+          checked: 0,
+          matched: 0,
+          mismatched: 0,
+          unavailableCount: 0,
+          notApplicableCount: 0,
+          unavailableItems: [],
+        },
+        crossManifest: {
+          uniqueIdChecked: 0,
+          duplicateIds: [],
+          duplicateVersionKeys: [],
+          brokenReferences: [],
+          cycles: [],
+          duplicateShaGroups: [],
+          reverseImpactCount: 0,
+        },
+        reverseImpact: {},
+        forceOverwrites: [],
+        warnings,
+        errors,
+      };
+    }
+    const probeDoc = JSON.parse(/** @type {string} */ (io.readFileSync(mCheck.realPath, 'utf8')));
+    if (probeDoc?.kind === 'index') {
+      indexAbsPath = mCheck.realPath;
+    } else {
+      targetRuntimeManifestRel = mCheck.resolvedPath.slice(repoRoot.length + 1).replace(/\\/g, '/');
+    }
+  }
+
   const indexText = /** @type {string} */ (
-    safeReadFileSync(resolve(repoRoot, cfg.registryIndexPath), [repoRoot], {
+    safeReadFileSync(indexAbsPath, [repoRoot], {
       label: 'assets/registry/index.json',
       encoding: 'utf8',
       fsOps: io,
@@ -659,15 +718,20 @@ export function verifyAllAssets(opts) {
   /** @type {Map<string, import('./algorithms.mjs').RgbaImage>} */
   const decodedCache = new Map();
 
-  // 1. 驗證全部正式 PNG runtime 清冊
+  // 1. 驗證正式 PNG runtime 清冊（若指定 targetRuntimeManifestRel 則僅驗該清冊）
   let formalPngTotal = 0;
   let formalPngVerified = 0;
+  let matchedTargetManifest = false;
   for (const col of indexDoc.collections ?? []) {
     if (!formalPngSet.has(col.collection)) continue;
     if (typeof col.runtimeManifest !== 'string') {
       errors.push(`${col.collection}: 正式 PNG 清冊缺少 runtimeManifest 路徑`);
       continue;
     }
+    if (targetRuntimeManifestRel && col.runtimeManifest.replace(/\\/g, '/').toLowerCase() !== targetRuntimeManifestRel.toLowerCase()) {
+      continue;
+    }
+    matchedTargetManifest = true;
     const { summary, runtimeMap } = verifyFormalPngCollection({
       collection: col.collection,
       runtimeManifestRel: col.runtimeManifest,
@@ -681,6 +745,9 @@ export function verifyAllAssets(opts) {
     formalPngTotal += summary.expectedCount;
     formalPngVerified += summary.verifiedCount;
     errors.push(...summary.errors);
+  }
+  if (targetRuntimeManifestRel && !matchedTargetManifest) {
+    errors.push(`--manifest 指定之清冊不在登錄索引正式 PNG 清冊範圍內：${targetRuntimeManifestRel}`);
   }
 
   // 2. 載入並以 Schema 驗證全部登錄冊，同時收集跨清冊資料
@@ -802,7 +869,7 @@ export function verifyAllAssets(opts) {
       deps.map((/** @type {any} */ d) => String(d.assetId ?? '')).filter(Boolean),
     );
 
-    // 驗證 source.rawPath（§3.1）與重驗 rawSha256（§3.2）
+    // 驗證 source.rawPath（§3.1；ART-ASSET-REGISTRY.md §7 L264 大小寫不同通過但出 WARN）與重驗 rawSha256（§3.2）
     const rawPath = asset.source?.rawPath;
     const rawSha = asset.source?.rawSha256;
     if (typeof rawPath === 'string') {
@@ -813,35 +880,40 @@ export function verifyAllAssets(opts) {
       });
       if (!rpValid.ok) {
         errors.push(rpValid.message);
-      } else if (typeof rawSha === 'string') {
-        const resolved = resolveRawPathForRead(rawPath, {
-          approvedPrefix,
-          localRawRoot,
-          field: 'source.rawPath',
-          assetId: id,
-          fsOps: io,
-        });
-        if (resolved.status === 'FAIL') {
-          rawMismatched++;
-          errors.push(resolved.message);
-        } else if (resolved.status === 'UNAVAILABLE') {
-          rawUnavailableItems.push({
-            assetId: id,
-            reason: resolved.reason,
-            relativeTail: resolved.relativeTail,
-          });
-        } else {
-          rawChecked++;
-          const actualRawSha = sha256(/** @type {Buffer} */ (io.readFileSync(resolved.realPath)));
-          if (actualRawSha === rawSha) {
-            rawMatched++;
-          } else {
-            rawMismatched++;
-            errors.push(`${id}: 原圖 rawSha256 不符（登錄冊 ${rawSha} ≠ 實測 ${actualRawSha}；相對路徑 ${redactRawPath(rawPath, approvedPrefix)}）`);
-          }
-        }
       } else {
-        rawNotApplicable++;
+        if (rpValid.caseMismatch) {
+          warnings.push(`${id}: source.rawPath 核准前綴大小寫與設定不符（Windows 判定等同但出 WARN；相對路徑 ${rpValid.relativeTail}）`);
+        }
+        if (typeof rawSha === 'string') {
+          const resolved = resolveRawPathForRead(rawPath, {
+            approvedPrefix,
+            localRawRoot,
+            field: 'source.rawPath',
+            assetId: id,
+            fsOps: io,
+          });
+          if (resolved.status === 'FAIL') {
+            rawMismatched++;
+            errors.push(resolved.message);
+          } else if (resolved.status === 'UNAVAILABLE') {
+            rawUnavailableItems.push({
+              assetId: id,
+              reason: resolved.reason,
+              relativeTail: resolved.relativeTail,
+            });
+          } else {
+            rawChecked++;
+            const actualRawSha = sha256(/** @type {Buffer} */ (io.readFileSync(resolved.realPath)));
+            if (actualRawSha === rawSha) {
+              rawMatched++;
+            } else {
+              rawMismatched++;
+              errors.push(`${id}: 原圖 rawSha256 不符（登錄冊 ${rawSha} ≠ 實測 ${actualRawSha}；相對路徑 ${redactRawPath(rawPath, approvedPrefix)}）`);
+            }
+          }
+        } else {
+          rawNotApplicable++;
+        }
       }
     } else {
       rawNotApplicable++;

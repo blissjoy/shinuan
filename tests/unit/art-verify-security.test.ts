@@ -20,7 +20,7 @@ import {
   validateContainedPath,
   validateRelativeRepoPath,
 } from '../../scripts/art-pipeline/path-safety.mjs';
-import { MANIFEST_FILE, verifyAssets } from '../../scripts/art-pipeline/pipeline.mjs';
+import { MANIFEST_FILE, processAssets, verifyAssets } from '../../scripts/art-pipeline/pipeline.mjs';
 import {
   buildReverseImpactIndex,
   detectDependencyCycles,
@@ -181,8 +181,101 @@ describe('§3.4 路徑安全負向測試（N-01 ～ N-10）', () => {
       field: 'source.rawPath',
     });
     expect(caseVariant.ok).toBe(true);
-    if (caseVariant.ok) expect(caseVariant.relativeTail).toBe('art-assets/a.png');
+    if (caseVariant.ok) {
+      expect(caseVariant.relativeTail).toBe('art-assets/a.png');
+      expect(caseVariant.caseMismatch).toBe(true);
+    }
+    const exactMatch = validateApprovedRawPath(`${APPROVED_PREFIX}art-assets\\a.png`, {
+      approvedPrefix: APPROVED_PREFIX,
+      assetId: 'exotic_flat_face:test',
+      field: 'source.rawPath',
+    });
+    expect(exactMatch.ok).toBe(true);
+    if (exactMatch.ok) expect(exactMatch.caseMismatch).toBe(false);
   });
+
+  it('R1-B1：processAssets 原圖目錄內含指向外部之 symlink → 拒絕且零 readFileSync', () => {
+    const rawDir = makeTemp('shinuan-r1b1-raw-');
+    const outDir = makeTemp('shinuan-r1b1-out-');
+    const fakeRaw = join(rawDir, 'ANCHOR_01_master_grayscale_cat.png');
+    writeFileSync(fakeRaw, 'dummy');
+
+    const base = defaultFsOps();
+    const readSpy = vi.fn(base.readFileSync);
+    const fakeFs = {
+      ...base,
+      readFileSync: readSpy as any,
+      lstatSync: ((p: any) => {
+        const st = base.lstatSync(p);
+        if (resolve(String(p)) === resolve(fakeRaw)) {
+          return { ...st, isSymbolicLink: () => true, isDirectory: () => false };
+        }
+        return st;
+      }) as any,
+    };
+
+    expect(() =>
+      processAssets({
+        rawDir,
+        outDir,
+        allowPartial: true,
+        only: ['ANCHOR_01_master_grayscale_cat'],
+        fsOps: fakeFs,
+      }),
+    ).toThrow(/symlink|junction/);
+    expect(readSpy).not.toHaveBeenCalled();
+  });
+
+  it('R1-B2：source.rawPath 核准前綴大小寫不同時通過但產出 WARN（ART-ASSET-REGISTRY.md §7 L264）', () => {
+    const base = defaultFsOps();
+    const patchedFs = {
+      ...base,
+      readFileSync: ((p: any, enc?: any) => {
+        const res = base.readFileSync(p, enc) as Buffer | string;
+        if (String(p).endsWith('poses.registry.json') && typeof res === 'string') {
+          return res.replace('D:\\\\Dropbox\\\\ai-bridge\\\\shinuan\\\\', 'd:\\\\dropbox\\\\AI-BRIDGE\\\\SHINUAN\\\\');
+        }
+        return res;
+      }) as any,
+    };
+    const r = verifyAllAssets({
+      repoRoot: REPO_ROOT,
+      rawRoot: null,
+      strictRaw: false,
+      manifestPath: 'assets/cats/poses/manifest.json',
+      fsOps: patchedFs,
+    });
+    expect(r.ok).toBe(true);
+    expect(r.warnings.some((w) => w.includes('核准前綴大小寫與設定不符') && w.includes('WARN'))).toBe(true);
+  }, HEAVY_TIMEOUT);
+
+  it('R1-NB1：--manifest 實際用於鎖定驗證清冊；越界路徑直接拒絕且零讀檔', () => {
+    const logs: string[] = [];
+    const errs: string[] = [];
+    const code = cliMain(['verify', '--manifest', 'assets/cats/poses/manifest.json'], {
+      repoRoot: REPO_ROOT,
+      log: (m) => logs.push(m),
+      error: (m) => errs.push(m),
+      env: {},
+    });
+    expect(code).toBe(0);
+    expect(errs).toEqual([]);
+    expect(logs.some((l) => l.includes('[poses] 21/21 張'))).toBe(true);
+    expect(logs.some((l) => l.includes('[exotic_flat_face]'))).toBe(false);
+
+    const base = defaultFsOps();
+    const readSpy = vi.fn(base.readFileSync);
+    const badErrs: string[] = [];
+    const badCode = cliMain(['verify', '--manifest', '../outside.json'], {
+      repoRoot: REPO_ROOT,
+      log: () => {},
+      error: (m) => badErrs.push(m),
+      env: {},
+      fsOps: { ...base, readFileSync: readSpy as any },
+    });
+    expect(badCode).toBe(1);
+    expect(readSpy).not.toHaveBeenCalled();
+  }, HEAVY_TIMEOUT);
 
   it('N-04：--out-dir 為 ../x、根目錄外絕對路徑、指向根目錄外 junction → FAIL，零寫檔', () => {
     const root = makeTemp('shinuan-n04-root-');

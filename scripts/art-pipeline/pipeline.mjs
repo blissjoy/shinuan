@@ -376,6 +376,7 @@ export function processRawImage(spec, raw) {
  *   only?: string[],
  *   exclude?: string[],
  *   log?: (msg: string) => void,
+ *   fsOps?: import('./path-safety.mjs').FsOps,
  * }} ProcessOptions
  * @typedef {{
  *   ok: boolean,
@@ -414,6 +415,9 @@ function resolveKeys(keys, flag) {
  */
 export function processAssets(opts) {
   const log = opts.log ?? (() => {});
+  const io = opts.fsOps ?? defaultFsOps();
+  const absRawDir = resolve(opts.rawDir);
+  const absOutDir = resolve(opts.outDir);
   const onlyKeys = (opts.only ?? []).filter((k) => String(k).trim() !== '');
   const excludeKeys = (opts.exclude ?? []).filter((k) => String(k).trim() !== '');
   if (excludeKeys.length > 0 && onlyKeys.length === 0 && !opts.allowPartial) {
@@ -431,14 +435,28 @@ export function processAssets(opts) {
   const excludedRaw = specs.filter((s) => excluded.has(s)).map((s) => s.rawId);
   specs = specs.filter((s) => !excluded.has(s));
 
-  /** @type {{ spec: RawSpec, file: string }[]} */
+  /** @type {{ spec: RawSpec, file: string, realFile: string }[]} */
   const jobs = [];
   /** @type {string[]} */
   const missingRaw = [];
   for (const spec of specs) {
-    const file = findRawFile(opts.rawDir, spec.rawId);
-    if (file) jobs.push({ spec, file });
-    else missingRaw.push(spec.rawId);
+    const file = findRawFile(absRawDir, spec.rawId, io);
+    if (file) {
+      // §3.3 逐檔圍堵：讀取原圖前驗證位於 absRawDir 內且非 symlink／junction
+      const cont = validateContainedPath(file, [absRawDir], {
+        field: 'rawFile',
+        assetId: spec.rawId,
+        allowUserProfile: true,
+        mustExist: true,
+        fsOps: io,
+      });
+      if (!cont.ok) {
+        throw new Error(cont.message);
+      }
+      jobs.push({ spec, file, realFile: cont.realPath });
+    } else {
+      missingRaw.push(spec.rawId);
+    }
   }
   if (onlyKeys.length > 0) {
     // --only：每個指定鍵至少須命中 1 組現存原圖；同零件下尚未補圖之其他圖層僅列為略過（不影響既有條目）。
@@ -451,8 +469,19 @@ export function processAssets(opts) {
     throw new Error(`原圖缺件 ${missingRaw.length} 組（嚴格完整模式；階段性執行請加 --allow-partial）：\n  - ${missingRaw.join('\n  - ')}`);
   }
 
-  mkdirSync(opts.outDir, { recursive: true });
-  const previous = onlyKeys.length > 0 ? readManifest(opts.outDir) : null;
+  // §3.3 輸出目錄圍堵（拒絕經過既有 symlink／junction 寫入）
+  const outDirCheck = validateContainedPath(absOutDir, [absOutDir], {
+    label: '--out-dir',
+    allowUserProfile: true,
+    allowRootSymlink: false,
+    mustExist: false,
+    fsOps: io,
+  });
+  if (!outDirCheck.ok && outDirCheck.code !== 'ROOT_UNAVAILABLE') {
+    throw new Error(outDirCheck.message);
+  }
+  mkdirSync(absOutDir, { recursive: true });
+  const previous = onlyKeys.length > 0 ? readManifest(absOutDir) : null;
   /** @type {Map<string, ManifestAsset>} */
   const entries = new Map();
   if (previous) for (const a of previous.assets) entries.set(a.id, a);
@@ -461,13 +490,22 @@ export function processAssets(opts) {
   const issues = [];
   /** @type {string[]} */
   const writtenOutputs = [];
-  for (const { spec, file } of jobs) {
-    const { image, sha256: rawSha, format } = readImageFile(file);
+  for (const { spec, file, realFile } of jobs) {
+    const { image, sha256: rawSha, format } = readImageFile(realFile, io);
     const outs = processRawImage(spec, image);
     const resampled = image.width !== CANVAS_SIZE || image.height !== CANVAS_SIZE;
     outs.forEach(({ image: img, placement }, index) => {
       const id = spec.outputs[index];
-      const bytes = writePngFile(join(opts.outDir, `${id}.png`), img);
+      const outPath = join(absOutDir, `${id}.png`);
+      const outFileCheck = validateContainedPath(outPath, [absOutDir], {
+        field: 'outFile',
+        assetId: id,
+        allowUserProfile: true,
+        mustExist: false,
+        fsOps: io,
+      });
+      if (!outFileCheck.ok) throw new Error(outFileCheck.message);
+      const bytes = writePngFile(outFileCheck.resolvedPath, img);
       const header = readPngHeader(bytes);
       const stats = computeStats(img);
       issues.push(...qualityIssues(id, stats));
