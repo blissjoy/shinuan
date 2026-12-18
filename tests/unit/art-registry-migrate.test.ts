@@ -256,7 +256,7 @@ describe.skipIf(userProfileTmp())('S2a Dropbox 回填 rawPath／rawSha256／rawS
     cpSync(MINI_DROPBOX, dropbox, { recursive: true });
     const report = join(work, 's2a-fill-report');
     const r = await run(s2aArgs(repo, dropbox, report));
-    expect(r.code).toBe(0);
+    expect(r.code, r.err).toBe(0);
 
     const exotic = readAssets(repo, 'exotic_flat_face')[0];
     expect(exotic.source.rawPath).toBe(`${PREFIX}tasks\\SHINUAN-B1-01c\\raw\\head__mini__fur_base.jpg`);
