@@ -39,7 +39,7 @@ class OverlayTouchController(
   private var downRawY = 0f
   private var startX = 0
   private var startY = 0
-  private val gesture = OverlayGesture(slopPx)
+  private val stream = OverlayTouchStream(slopPx, onCancel, onDragStart, onDragEnd)
 
   fun install() {
     view.setOnTouchListener(this)
@@ -50,33 +50,20 @@ class OverlayTouchController(
     val action = event.actionMasked
     val dx = event.rawX - downRawX
     val dy = event.rawY - downRawY
-    val result = when {
-      event.pointerCount != 1 || action == MotionEvent.ACTION_POINTER_DOWN ||
-        action == MotionEvent.ACTION_POINTER_UP || action == MotionEvent.ACTION_CANCEL -> gesture.cancel()
-      action == MotionEvent.ACTION_DOWN -> {
-        val previous = gesture.cancel()
-        downRawX = event.rawX
-        downRawY = event.rawY
-        startX = params.x
-        startY = params.y
-        gesture.down(event.getPointerId(0))
-        previous
-      }
-      action == MotionEvent.ACTION_MOVE || action == MotionEvent.ACTION_UP ->
-        gesture.update(event.getPointerId(0), dx, dy, action == MotionEvent.ACTION_UP)
-      else -> gesture.cancel()
+    val count = event.pointerCount
+    if (action == MotionEvent.ACTION_DOWN && count == 1) {
+      downRawX = event.rawX
+      downRawY = event.rawY
+      startX = params.x
+      startY = params.y
     }
-    when (result) {
-      Result.START, Result.MOVE -> {
-        if (result == Result.START) onDragStart()
+    stream.handle(action, count, if (count == 1) event.getPointerId(0) else -1, dx, dy,
+      onMove = {
         moveTo(startX + dx.toInt(), startY + dy.toInt())
         onDragMove(params.x, params.y)
-      }
-      Result.END -> onDragEnd()
-      Result.TAP -> if (v.width > 0 && v.height > 0) onTap(event.x / v.width, event.y / v.height)
-      Result.CANCEL -> onCancel()
-      Result.NONE -> Unit
-    }
+      },
+      onTap = { if (v.width > 0 && v.height > 0) onTap(event.x / v.width, event.y / v.height) },
+    )
     return true
   }
 
@@ -89,6 +76,41 @@ class OverlayTouchController(
     params.y = y.coerceIn(b.top, maxY)
     if (view.isAttachedToWindow) {
       runCatching { windowManager.updateViewLayout(view, params) }
+    }
+  }
+}
+
+/** Dispatch masked Android actions without a View or MotionEvent in JVM tests. */
+internal class OverlayTouchStream(
+  slop: Float,
+  private val onCancel: () -> Unit,
+  private val onDragStart: () -> Unit,
+  private val onDragEnd: () -> Unit,
+) {
+  private val gesture = OverlayGesture(slop)
+
+  fun handle(action: Int, count: Int, id: Int, dx: Float, dy: Float,
+             onMove: () -> Unit, onTap: () -> Unit) {
+    val result = when {
+      count != 1 -> gesture.cancel()
+      action == MotionEvent.ACTION_DOWN -> gesture.cancel().also { gesture.down(id) }
+      action == MotionEvent.ACTION_MOVE || action == MotionEvent.ACTION_UP ->
+        gesture.update(id, dx, dy, action == MotionEvent.ACTION_UP)
+      else -> gesture.cancel()
+    }
+    when (result) {
+      Result.START, Result.MOVE -> {
+        if (result == Result.START) onDragStart()
+        onMove()
+      }
+      Result.END -> onDragEnd()
+      Result.CANCEL_DRAG -> {
+        onCancel()
+        onDragEnd()
+      }
+      Result.TAP -> onTap()
+      Result.CANCEL -> onCancel()
+      Result.NONE -> Unit
     }
   }
 }
