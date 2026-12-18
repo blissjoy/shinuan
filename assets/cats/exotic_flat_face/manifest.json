@@ -321,8 +321,8 @@
     {
       "id": "head__flat_face__mask_tabby_mackerel",
       "file": "head__flat_face__mask_tabby_mackerel.png",
-      "sha256": "90463988a99bae6a137fb9b973f30fc30f3be2bc2126aaacde429227b10090d1",
-      "bytes": 170261,
+      "sha256": "bf8e943793d057814d9aa583bb45b42929f5dd152b7ee3fa1de2aba6b24d80e2",
+      "bytes": 169720,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -331,9 +331,9 @@
       "variant": "flat_face",
       "layer": "mask_tabby_mackerel",
       "contentBBox": {
-        "x": 62,
+        "x": 66,
         "y": 136,
-        "width": 900,
+        "width": 891,
         "height": 637
       },
       "targetAnchor": {
@@ -367,7 +367,7 @@
       "stats": {
         "width": 1024,
         "height": 1024,
-        "nonTransparentPixels": 122032,
+        "nonTransparentPixels": 121431,
         "cornerAlpha": [
           0,
           0,
@@ -383,8 +383,8 @@
     {
       "id": "head__flat_face__mask_bicolor_tuxedo",
       "file": "head__flat_face__mask_bicolor_tuxedo.png",
-      "sha256": "249dde02ca38c76ad6a8fc2aec4d6ca540d51959af4538715559fbade2ef5273",
-      "bytes": 147398,
+      "sha256": "5f3a88db90324ca0e26aafbb7a1620e35bef3f7f02631816c4ba98a493dee9eb",
+      "bytes": 147003,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -396,7 +396,7 @@
         "x": 84,
         "y": 228,
         "width": 853,
-        "height": 661
+        "height": 660
       },
       "targetAnchor": {
         "name": "neck",
@@ -429,7 +429,7 @@
       "stats": {
         "width": 1024,
         "height": 1024,
-        "nonTransparentPixels": 262597,
+        "nonTransparentPixels": 262064,
         "cornerAlpha": [
           0,
           0,
@@ -2699,8 +2699,8 @@
     {
       "id": "body_torso__chubby__mask_tabby_mackerel",
       "file": "body_torso__chubby__mask_tabby_mackerel.png",
-      "sha256": "57b3dc6a1a3eb636137631947285005c387cc0e821ab41fe10f3133faf790b24",
-      "bytes": 279153,
+      "sha256": "9c0a8340a5bb4f9264bc0a095eb75897217175eda2683d6f3a39b2a31d73f7bb",
+      "bytes": 278074,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -2745,7 +2745,7 @@
       "stats": {
         "width": 1024,
         "height": 1024,
-        "nonTransparentPixels": 161278,
+        "nonTransparentPixels": 158969,
         "cornerAlpha": [
           0,
           0,
@@ -2761,8 +2761,8 @@
     {
       "id": "body_torso__chubby__mask_bicolor_tuxedo",
       "file": "body_torso__chubby__mask_bicolor_tuxedo.png",
-      "sha256": "a1ba964718420aade1504090cb08d13bba90cf586e5f7685bcd5ae20192a6b26",
-      "bytes": 246476,
+      "sha256": "5f84de49a5fa409c396ece335ec840f6697ea8403e30fdd92cd19701d7eebddf",
+      "bytes": 246382,
       "width": 1024,
       "height": 1024,
       "bitDepth": 8,
@@ -2807,7 +2807,7 @@
       "stats": {
         "width": 1024,
         "height": 1024,
-        "nonTransparentPixels": 338182,
+        "nonTransparentPixels": 337993,
         "cornerAlpha": [
           0,
           0,
