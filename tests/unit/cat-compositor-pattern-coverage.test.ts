@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { beforeAll, expect, it } from 'vitest';
 import { createCatCompositor } from '../../packages/cat-compositor/src/compositor';
-import { decodePng, loadCatAssetPoolFromDirectories } from '../../packages/cat-compositor/src/node';
+import { decodePng, encodePng, loadCatAssetPoolFromDirectories } from '../../packages/cat-compositor/src/node';
 import { SPIKE_VARIANTS } from '../../packages/cat-compositor/src/fixtures';
 import type { CatAssetPool } from '../../packages/cat-compositor/src/asset-pool';
 
@@ -127,18 +127,18 @@ it('keeps opaque white ink with variable alpha inside the fur and separates A/B'
   }
 }, 60_000);
 
-it('rejects a deleted or corrupted batch-11 mask and accepts restoration', () => {
+it('rejects missing, corrupted and hash-valid but defective masks and accepts restoration', () => {
   const dir = mkdtempSync(join(tmpdir(), 'shinuan-259-'));
   const root = join(import.meta.dirname, '../..');
   const file = 'arm_L__short_legs__mask_colorpoint.png';
   const target = join(dir, 'pattern_masks', file);
-  const check = (status: number) => {
+  const check = (failures: string[]) => {
     const result = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/check-pattern-coverage.ts', dir],
       { cwd: root, encoding: 'utf8' });
-    expect(result.status, result.stderr).toBe(status);
+    expect(result.status, result.stderr).toBe(failures.length ? 1 : 0);
     const report = JSON.parse(result.stdout);
     expect(report.matrix).toHaveLength(231);
-    expect(report.failures).toEqual(status ? ['missing or invalid hash: ' + file] : []);
+    expect(report.failures.sort()).toEqual([...failures].sort());
   };
   try {
     for (const name of ['exotic_flat_face', 'shared_variants', 'poses', 'limb_masks', 'pattern_masks']) {
@@ -146,15 +146,52 @@ it('rejects a deleted or corrupted batch-11 mask and accepts restoration', () =>
     }
     const original = readFileSync(target);
     rmSync(target);
-    check(1);
+    check(['missing or invalid hash: ' + file]);
     writeFileSync(target, 'bad hash');
-    check(1);
+    check(['missing or invalid hash: ' + file]);
     writeFileSync(target, original);
-    check(0);
+    check([]);
+
+    // Refresh hashes so these defects must be caught by the 1024px checks alone.
+    const folder = join(dir, 'exotic_flat_face');
+    const manifestPath = join(folder, 'manifest.json');
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+    const prefix = 'head__flat_face__';
+    const read = (layer: string) => decodePng(readFileSync(join(folder, prefix + layer + '.png')));
+    const replace = (layer: string, image: ReturnType<typeof decodePng>) => {
+      const name = prefix + layer + '.png';
+      const bytes = encodePng(image);
+      writeFileSync(join(folder, name), bytes);
+      const entry = manifest.assets.find((asset: { file: string }) => asset.file === name);
+      entry.sha256 = hash(bytes);
+      entry.bytes = bytes.length;
+    };
+    const base = read('fur_base');
+    const edge = base.data.findIndex((v, i) => i % 4 === 3 && v > 0 && v < 255);
+    expect(edge).toBeGreaterThan(0);
+    const tabby = read('mask_tabby_mackerel');
+    tabby.data[edge] = base.data[edge]! + 1;
+    replace('mask_tabby_mackerel', tabby);
+    const empty = read('mask_bicolor_tuxedo');
+    empty.data.fill(0);
+    replace('mask_bicolor_tuxedo', empty);
+    for (const layer of ['mask_calico_patch_a', 'mask_calico_patch_b']) {
+      const patch = read(layer);
+      patch.data[edge] = 1;
+      replace(layer, patch);
+    }
+    replace('mask_colorpoint', { width: 1, height: 1, data: new Uint8Array(4) });
+    writeFileSync(manifestPath, JSON.stringify(manifest));
+    check([
+      'alpha exceeds fur: head__flat_face__mask_tabby_mackerel.png (pixels: 1)',
+      'empty mask: head__flat_face__mask_bicolor_tuxedo.png',
+      'calico overlap: head__flat_face__mask_calico_patch_a/b (pixels: 1)',
+      'expected 1024x1024: head__flat_face__mask_colorpoint.png',
+    ]);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-}, 30000);
+}, 120_000);
 
 it('warns once when baseline and selected masks are both absent', () => {
   const layers = new Map(pool.layers);

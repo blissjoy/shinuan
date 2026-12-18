@@ -50,13 +50,19 @@ if (evidence) {
     ['flat_face', 'folded_tip', 'giant_fluffy', 'long_straight'],
   ] as const;
   // --repair compares the actual R2 masters with this checkout, including shared tortie B.
-  if (process.argv.includes('--repair')) {
+  // --d04 isolates the tabby and bicolor fixes from the earlier calico changes.
+  const d04 = process.argv.includes('--d04');
+  if (d04 || process.argv.includes('--repair')) {
+    const source = d04 ? 'e7642ebeb17b584d8716ae8f831bcdbc862dd63f' : 'c167eb9d817c12d55e53a632df878ddee8fdfa45';
+    const selected = d04
+      ? /^(head__flat_face|body_torso__chubby)__mask_(tabby_mackerel|bicolor_tuxedo)\.png$/
+      : /__mask_(calico_patch_[ab]|tabby_mackerel|bicolor_tuxedo)\.png$/;
     const old = new Map(pool.layers);
     for (const dir of ['exotic_flat_face', 'shared_variants', 'limb_masks', 'poses']) {
       for (const file of readdirSync(new URL(`../assets/cats/${dir}/`, import.meta.url))) {
-        if (!/__mask_calico_patch_[ab]\.png$/.test(file)) continue;
+        if (!selected.test(file)) continue;
         const path = 'assets/cats/' + dir + '/' + file;
-        old.set(file.slice(0, -4), decodePng(execFileSync('git', ['show', 'c167eb9d817c12d55e53a632df878ddee8fdfa45:' + path])));
+        old.set(file.slice(0, -4), decodePng(execFileSync('git', ['show', source + ':' + path])));
       }
     }
     const renderers = [old, pool.layers].map(layers =>
@@ -101,7 +107,7 @@ if (evidence) {
   for (const [stage, layers] of [before, pool.layers].entries()) {
     const compositor = createCatCompositor({ ...pool, layers }, { cacheCapacity: 0, onWarning: () => {} });
     for (const [row, [head, ears, body, tail]] of looks.entries()) {
-      const appearance = { ...SPIKE_VARIANTS[0]!.appearance, head, ears, body, tail, coatPattern: 'calico' };
+      const appearance = { ...SPIKE_VARIANTS[0]!.appearance, head, ears, body, tail, coatPattern: 'calico' as const };
       const { slots, warnings } = compositor.composeCatParts(appearance);
       if (stage && warnings.length) throw new Error(JSON.stringify(warnings));
       const card = composeStaticWidgetSnapshot(slots, buildCardSnapshotLayout(1024, 1024, head));

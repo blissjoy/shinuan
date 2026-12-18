@@ -7,10 +7,55 @@ import { fileURLToPath } from 'node:url';
 import {
   PATTERN_APPLICABLE_PARTS, PATTERN_MASK_LAYERS, POSE_SLOT_VARIANTS, type FurPartId,
 } from '../packages/cat-compositor/src/constants.ts';
+import { decodePng } from '../packages/cat-compositor/src/node.ts';
+
+// D04 applies to the 1024 masters. Runtime downsampling can hide faint spills and overlaps.
+function checkMaskPixels(prefix: string, masks: Set<string>, paths: Map<string, string>, failures: string[]) {
+  function read(layer: string) {
+    const file = prefix + layer + '.png';
+    const path = paths.get(file);
+    if (!path) return; // Already reported by the manifest or matrix checks.
+    try {
+      const image = decodePng(readFileSync(path));
+      if (image.width === 1024 && image.height === 1024) return image.data;
+      failures.push('expected 1024x1024: ' + file);
+    } catch {
+      failures.push('invalid PNG: ' + file);
+    }
+  }
+
+  const base = read('fur_base');
+  if (!base) return;
+  let patchA: Uint8Array | undefined;
+  let patchB: Uint8Array | undefined;
+  for (const layer of masks) {
+    const mask = read(layer);
+    if (!mask) continue;
+    const file = prefix + layer + '.png';
+    let spill = 0;
+    let nonempty = false;
+    for (let i = 3; i < mask.length; i += 4) {
+      if (mask[i]) nonempty = true;
+      if (mask[i]! > base[i]!) spill++;
+    }
+    if (!nonempty) failures.push('empty mask: ' + file);
+    if (spill) failures.push('alpha exceeds fur: ' + file + ' (pixels: ' + spill + ')');
+    if (layer === 'mask_calico_patch_a') patchA = mask;
+    if (layer === 'mask_calico_patch_b') patchB = mask;
+  }
+  if (patchA && patchB) {
+    let overlap = 0;
+    for (let i = 3; i < patchA.length; i += 4) {
+      if (patchA[i] && patchB[i]) overlap++;
+    }
+    if (overlap) failures.push('calico overlap: ' + prefix + 'mask_calico_patch_a/b (pixels: ' + overlap + ')');
+  }
+}
 
 const root = fileURLToPath(new URL('../assets/cats/', import.meta.url));
 export function checkPatternCoverage(root: string) {
   const files = new Set<string>();
+  const paths = new Map<string, string>();
   const failures: string[] = [];
   const variants: Record<FurPartId, string[]> = {
     head: ['flat_face', 'standard_round', 'square_muzzle', 'chubby_round'],
@@ -31,6 +76,8 @@ export function checkPatternCoverage(root: string) {
       if (files.has(file)) failures.push('duplicate: ' + file);
       if (!existsSync(path) || createHash('sha256').update(readFileSync(path)).digest('hex') !== sha256) {
         failures.push('missing or invalid hash: ' + file);
+      } else {
+        paths.set(file, path);
       }
       files.add(file);
     }
@@ -40,13 +87,16 @@ export function checkPatternCoverage(root: string) {
   const matrix = [];
   for (const part of Object.keys(variants) as FurPartId[]) {
     for (const variant of variants[part]) {
+      const requiredMasks = new Set<string>();
       for (const pattern of Object.keys(PATTERN_MASK_LAYERS) as Array<keyof typeof PATTERN_MASK_LAYERS>) {
         const masks = PATTERN_APPLICABLE_PARTS[pattern].includes(part) ? PATTERN_MASK_LAYERS[pattern] : [];
+        for (const mask of masks) requiredMasks.add(mask);
         const layers = ['fur_base', 'linework', ...masks];
         const absent = layers.map(layer => [part, variant, layer].join('__') + '.png').filter(file => !files.has(file));
         for (const file of absent) missing.add(file);
         matrix.push({ part, variant, pattern, masks, absent });
       }
+      checkMaskPixels(part + '__' + variant + '__', requiredMasks, paths, failures);
     }
   }
   return { matrix, missing: [...missing].sort(), failures };

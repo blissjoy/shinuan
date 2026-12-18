@@ -1,6 +1,6 @@
 import { separateCalico } from './calico-alpha.mjs';
 // #259. Run from repo root. Default verifies derived outputs against the R2 input commit.
-// --write only accepts unmodified R2 inputs. No Dropbox raw files are read or written.
+// --write accepts R2 inputs or the merged #274 derivatives. No Dropbox raw files are read or written.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { computeStats, contentBBox } from './algorithms.mjs';
@@ -31,20 +31,28 @@ function load(file) {
   return { entry, path, image, input: entry.sha256, changed: 0 };
 }
 for (const file of layers.keys()) {
-  if (!file.endsWith('__mask_calico_patch_a.png')) continue;
+  const calico = file.endsWith('__mask_calico_patch_a.png');
+  // D04 also applies to the four non-calico masks on the original exotic masters.
+  const single = /^(head__flat_face|body_torso__chubby)__mask_(tabby_mackerel|bicolor_tuxedo)\.png$/.test(file);
+  if (!calico && !single) continue;
   const prefix = file.split('__mask_')[0];
-  const a = load(file);
-  const b = load(prefix + '__mask_calico_patch_b.png');
   const base = load(prefix + '__fur_base.png');
   if (sha256(readFileSync(base.path)) !== base.input) throw new Error(base.path);
-  const pixels = [a, b].map(layer => layer.image.data.slice());
-  separateCalico(a.image, b.image, base.image);
-  for (const [index, layer] of [a, b].entries()) {
+  const group = [load(file)];
+  if (calico) group.push(load(prefix + '__mask_calico_patch_b.png'));
+  const pixels = group.map(layer => Uint8Array.from(layer.image.data));
+  if (calico) {
+    separateCalico(group[0].image, group[1].image, base.image);
+  } else {
+    const data = group[0].image.data;
+    for (let i = 3; i < data.length; i += 4) {
+      data[i] = Math.min(data[i], base.image.data[i]);
+    }
+  }
+  for (const [index, layer] of group.entries()) {
     for (let i = 3; i < base.image.data.length; i += 4) {
       if (pixels[index][i] !== layer.image.data[i]) layer.changed++;
     }
-  }
-  for (const layer of [a, b]) {
     const { entry, path, image, input, changed } = layer;
     if (changed) {
       if (!contentBBox(image, 128)) throw new Error('Empty patch: ' + path);
@@ -62,7 +70,13 @@ for (const [root, manifest] of manifests) {
   outputs.set(root + 'manifest.json', Buffer.from(JSON.stringify(manifest, null, 2) + '\n'));
 }
 for (const [path, bytes] of outputs) {
-  if (!readFileSync(path).equals(write ? original(path) : bytes)) throw new Error('Unexpected file: ' + path);
+  const current = readFileSync(path);
+  if (current.equals(bytes)) continue;
+  if (write && (current.equals(original(path)) || current.equals(execFileSync('git',
+    ['show', 'e7642ebeb17b584d8716ae8f831bcdbc862dd63f:' + path])))) continue;
+  throw new Error('Unexpected file: ' + path);
 }
-if (write) for (const [path, bytes] of outputs) writeFileSync(path, bytes);
+if (write) for (const [path, bytes] of outputs) {
+  if (!readFileSync(path).equals(bytes)) writeFileSync(path, bytes);
+}
 console.log(reports.join('\n'));

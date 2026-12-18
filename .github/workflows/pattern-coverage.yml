@@ -15,5 +15,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - uses: pnpm/action-setup@v4
+      - name: Install locked root dependencies
+        run: pnpm --filter shinuan install --frozen-lockfile --ignore-scripts
       - name: Verify required layers and PNG hashes
-        run: node scripts/check-pattern-coverage.ts
+        run: node --import tsx scripts/check-pattern-coverage.ts
