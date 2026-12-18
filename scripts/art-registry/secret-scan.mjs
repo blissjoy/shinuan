@@ -50,7 +50,8 @@ export function decodeCandidates(bytes) {
 
 /**
  * 掃描範圍與限制（Codex R1 NB1）：只偵測 SECRET_PATTERNS 與 EMBEDDED_IMAGE_PATTERNS 列出的樣式。
- * 內嵌圖片只認 data:image URI、inlineData／mimeType 欄位、帶圖片檔頭的 base64（至少 1000 字元），
+ * 內嵌圖片只認 data:image URI、inlineData／mimeType 欄位、帶圖片檔頭的 base64（JPEG「/9j/」、PNG「iVBORw0KGgo」、
+ * WebP／RIFF「UklGR」，其後至少 1000 個 base64 字元；GIF、BMP、AVIF 等其他格式檔頭不在此列），
  * 以及連續至少 20000 個 base64 字元；低於門檻、其他編碼或壓縮後的嵌入資料不會命中。
  * 因此「無命中」只代表未見上述樣式，不證明檔案不含機密或嵌入影像。
  * @param {Buffer} bytes
