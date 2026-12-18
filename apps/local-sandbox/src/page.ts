@@ -598,7 +598,7 @@ const LITTER_SCRIPT = `
       if (d.ok) { renderSession(d); return; }
       if (d.dailyLitter) renderSession(d);
       if (d.code === 'PENDING_LITTER_EXISTS') {
-        if (window.confirm('此胎貓咪將由其他玩家領養，確定要放棄這一胎嗎？')) generate(true);
+        if (window.confirm('此胎貓咪將由其他玩家領養，確定要尋找下一段緣份嗎？')) generate(true);
         return;
       }
       if (d.code === 'DAILY_LITTER_LIMIT_REACHED') { showError('今日 3 胎免費繁育已用完，第 3 胎小貓仍可直接領養。'); return; }

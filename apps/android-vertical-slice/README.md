@@ -38,7 +38,7 @@ node apps/android-vertical-slice/scripts/verify-s21.mjs --runs 5 --out <輸出�
 - 領養資料來源為執行期 Game Core（`CORE-SIM`），不再使用夾具；畫面顯示「今日剩餘 n／3 胎」（測試模式時為「今日胎數：不限（測試模式）」），有待領養胎時可由「繼續上次那一胎」接續。
 - 育種紀錄存在手機本機（`@react-native-async-storage/async-storage` 2.2.0，鍵值見 `ADOPTION_SESSION_STORAGE_KEY`）。這是垂直切片的 R1 紀錄，不是正式存檔；不改正式存檔格式，與正式存檔的併入留待後續（ADR-007）。
 - 時間取樣由 Kotlin `ShinuanClockModule`（`NativeModules.ShinuanClock.sample()`：牆鐘、開機後經過時間、bootId）提供，JS 於 `await sample()` 回來之後才取得時區（非同一 tick，只在夏令時邊界有差，台灣不受影響）；用於調快偵測（ADR-007 §2.4）。
-- 測試工具（測試模式、清除育種紀錄；診斷面板的 seed 按鈕只在測試工具旗標開啟、且位於選父母或配對預覽步驟時可按，按下只記住 seed；按「誕生」時，若有待領養胎且父母不同或所選 seed 與待領養胎不同，才出現放棄確認）只在 debug 與 measure 建置可用，旗標為 `BuildConfig.SHINUAN_TEST_TOOLS`（release 為 false）；測試模式開啟時全 App 顯示橫幅。不使用 `__DEV__` 判斷。
+- 測試工具（測試模式、清除育種紀錄；診斷面板的 seed 按鈕只在測試工具旗標開啟、且位於選父母或配對預覽步驟時可按，按下只記住 seed；有待領養胎時直導育兒房，中控台不會同時存在待領養胎）只在 debug 與 measure 建置可用，旗標為 `BuildConfig.SHINUAN_TEST_TOOLS`（release 為 false）；測試模式開啟時全 App 顯示橫幅。不使用 `__DEV__` 判斷。
 - 新增 deep link：`r1-status`（唯讀）、`r1-test-mode`（`value=on|off`）、`r1-clear`、`litter-digest`；`r1-test-mode`、`r1-clear` 在測試工具旗標為假時回 `TEST_TOOLS_DISABLED`（deep link 入口只在 debug 與 measure 建置的 manifest 註冊，正式 release 沒有入口）。非測試模式下 deep link 產生的一胎也會消耗當日額度，腳本需先開啟測試模式（`verify-s21.mjs`、`measure-stage-load.mjs` 會自動開啟並於結束還原、回讀）。
 - `scripts/verify-r1-s21.mjs`：以 `tsx` 執行的輔助腳本，比對裝置 `litter-digest` 與 Node 重算值並驗證強制停止、重啟後存檔往返（需實機；結束碼 0 通過、1 失敗、2 前置條件不足）。
 - 已知限制（ADR-007）：

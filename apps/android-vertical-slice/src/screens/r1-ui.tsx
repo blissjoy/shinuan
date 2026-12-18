@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { ABANDON_CONFIRM_TEXT, SIBLING_NOTICE_TEXT, TEST_MODE_BANNER_TEXT } from '../view-model/r1';
+import { SIBLING_NOTICE_TEXT, TEST_MODE_BANNER_TEXT } from '../view-model/r1';
 import { Button, COLORS } from './ui';
 
 /** 測試模式橫幅：TopBar 正下方常駐；只有測試工具旗標開啟且紀錄 testMode 為真時才渲染。 */
@@ -43,11 +43,6 @@ export function ConfirmDialog({ testID, message, confirmLabel, cancelLabel, onCo
       <Button label={cancelLabel} variant="secondary" testID={`${testID}-cancel`} onPress={onCancel} style={{ marginTop: 6 }} />
     </View>
   );
-}
-
-/** 放棄這一胎的確認框（文字為 S1-04:228 原文）。 */
-export function AbandonConfirm({ onConfirm, onCancel }: { readonly onConfirm: () => void; readonly onCancel: () => void }): React.JSX.Element {
-  return <ConfirmDialog testID="abandon-confirm" message={ABANDON_CONFIRM_TEXT} confirmLabel="確定放棄" cancelLabel="先不要" onConfirm={onConfirm} onCancel={onCancel} />;
 }
 
 /** 兄弟姊妹提示（S1-04:229 原文；只是告知，不改狀態）。 */

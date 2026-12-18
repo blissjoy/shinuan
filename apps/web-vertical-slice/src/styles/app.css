@@ -89,14 +89,6 @@ select {
   font-weight: var(--font-caption-weight);
 }
 
-.hint {
-  margin: 0;
-  padding: calc(var(--space-unit) * 2) var(--space-gap);
-  border-radius: var(--radius-pill);
-  text-align: center;
-  font-size: var(--font-label-size);
-}
-
 .icon-btn {
   min-width: var(--size-button-secondary);
   min-height: var(--size-button-secondary);
@@ -199,38 +191,6 @@ select {
   display: flex;
   flex-direction: column;
   gap: calc(var(--space-unit) * 2);
-}
-
-/* 父母卡（F-2） */
-.parent-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: calc(var(--space-unit) * 3);
-}
-
-.parent-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: calc(var(--space-unit) * 2);
-  padding: calc(var(--space-unit) * 3);
-  border: var(--stroke-outline);
-  border-radius: var(--radius-card);
-  text-align: center;
-}
-
-.parent-card.selectable {
-  cursor: pointer;
-  box-shadow: var(--shadow-soft);
-}
-
-.parent-card.selected {
-  box-shadow: 0 0 0 calc(var(--space-unit) * 1.5) var(--color-accent-pink);
-}
-
-.parent-card.locked {
-  border-color: var(--color-disabled-bg);
 }
 
 /* SCR-ADOPT-01 配對中控台（#232 PR-2）：背景圖為絕對定位 img 元素，不以 CSS 引用圖檔。 */
@@ -1446,44 +1406,6 @@ select {
   }
 }
 
-.lock-avatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--size-lock-avatar);
-  height: var(--size-lock-avatar);
-  border-radius: var(--radius-pill);
-  font-size: var(--font-caption-size);
-  text-align: center;
-}
-
-.check {
-  position: absolute;
-  top: calc(var(--space-unit) * 2);
-  right: calc(var(--space-unit) * 2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--size-check);
-  height: var(--size-check);
-  border-radius: var(--radius-pill);
-  font-size: var(--font-label-size);
-}
-
-/* 配對預覽 */
-.pair-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: calc(var(--space-unit) * 3);
-}
-
-.pair-parent {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: calc(var(--space-unit) * 2);
-}
-
 .prob-bar {
   display: flex;
   min-height: var(--size-button-secondary);
@@ -1520,60 +1442,6 @@ select {
   font-size: var(--font-label-size);
   font-weight: var(--font-label-weight);
   background-color: transparent;
-}
-
-/* 一胎卡片（F-5） */
-.kitten-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: calc(var(--space-unit) * 3);
-}
-
-.kitten-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: calc(var(--space-unit) * 2);
-  padding: calc(var(--space-unit) * 3);
-  min-width: 0;
-  cursor: pointer;
-  text-align: center;
-}
-
-.card-chips-top {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-unit);
-}
-
-.card-image-box {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--size-card-image);
-  height: var(--size-card-image);
-  overflow: hidden;
-}
-
-.card-image {
-  width: var(--size-card-image);
-  height: var(--size-card-image);
-}
-
-.card-image-status {
-  font-size: var(--font-caption-size);
-  padding: var(--space-unit);
-  border-radius: var(--space-unit);
-  max-width: 100%;
-  max-height: 100%;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-}
-
-.card-title {
-  font-size: var(--font-label-size);
-  font-weight: var(--font-label-weight);
 }
 
 .placeholder-label {
@@ -1619,37 +1487,6 @@ select {
   border: var(--stroke-outline);
   border-radius: calc(var(--space-unit) * 3);
   font-size: var(--font-label-size);
-}
-
-.detail-card {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--space-unit) * 2);
-}
-
-.detail-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: calc(var(--space-unit) * 2);
-}
-
-.sibling-row {
-  display: flex;
-  justify-content: center;
-  gap: calc(var(--space-unit) * 2);
-}
-
-.sibling {
-  width: var(--size-button-secondary);
-  height: var(--size-button-secondary);
-  border: var(--stroke-outline);
-  border-radius: var(--radius-pill);
-  cursor: pointer;
-}
-
-.sibling.current {
-  box-shadow: 0 0 0 calc(var(--space-unit) * 1) var(--color-accent-pink-strong);
 }
 
 /* 命名 */

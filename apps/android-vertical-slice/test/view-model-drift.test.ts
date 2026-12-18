@@ -247,7 +247,7 @@ describe('#202 育兒房：litter-room.ts／naming.ts／r1.ts 與 Web 一致', (
     expect(read('android-vertical-slice/src/view-model/litter-room.ts')).toBe(read('web-vertical-slice/src/view-model/litter-room.ts'));
     expect(Object.keys(andLitterRoom).sort()).toEqual(Object.keys(webLitterRoom).sort());
     expect(read('android-vertical-slice/src/view-model/r1.ts')).toBe(read('web-vertical-slice/src/view-model/r1.ts'));
-    expect(andR1.ABANDON_CONFIRM_TEXT).toBe('此胎貓咪將由其他玩家領養，確定要尋找下一段緣分嗎？');
+    expect(andR1.ABANDON_CONFIRM_TEXT).toBe('此胎貓咪將由其他玩家領養，確定要尋找下一段緣份嗎？');
   });
   it('常數、錨點、選取狀態與畫面模型行為一致', () => {
     expect(andLitterRoom.LITTER_ROOM_PARENT_ANCHORS).toEqual(webLitterRoom.LITTER_ROOM_PARENT_ANCHORS);

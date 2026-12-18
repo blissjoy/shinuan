@@ -3,7 +3,7 @@
  *
  * 全部為不碰 DOM 的純函式與小型狀態機，可在 Node 單元測試：
  * - 時區換算、live seed 產生與長度檢查；
- * - 剩餘胎數文字、R1 畫面狀態判斷（繼續上次那一胎、是否需要放棄確認）；
+ * - 剩餘胎數文字、R1 畫面狀態判斷（待領養胎資訊）；
  * - R1 提交／序列化佇列（{@link createFlowDriver}）：存檔進行中不得再派發下一個 R1 動作（AC-19），
  *   並固定「先 `commitFlowResult`（先存檔）、再讓呼叫端 `setFlow`」的順序。
  *
@@ -24,7 +24,7 @@ import {
 } from '@shinuan/adoption-flow';
 
 /** 放棄確認框原文（SPEC-ADOPT-01 §2.2.3；D1-Q3，不得改寫）。 */
-export const ABANDON_CONFIRM_TEXT = '此胎貓咪將由其他玩家領養，確定要尋找下一段緣分嗎？';
+export const ABANDON_CONFIRM_TEXT = '此胎貓咪將由其他玩家領養，確定要尋找下一段緣份嗎？';
 /** 兄弟姊妹提示原文（S1-04:229；不得改寫）。 */
 export const SIBLING_NOTICE_TEXT = '若此次放棄多領養，其餘兄弟姊妹將被其他玩家領養';
 
@@ -109,41 +109,6 @@ export function pendingLitterOf(flow: FlowState): PendingLitterInfo | null {
   const pending = flow.session?.record.activePendingLitter ?? null;
   if (pending === null) return null;
   return { litterSeed: pending.litterSeed, fatherParentId: pending.fatherParentId, motherParentId: pending.motherParentId };
-}
-
-/** 是否顯示「繼續上次那一胎」：有待領養胎、且目前不在一胎之後的步驟（SELECT_PARENTS／CONFIRM_PAIRING）。 */
-export function canResumePendingLitter(flow: FlowState): boolean {
-  return pendingLitterOf(flow) !== null && (flow.step === 'SELECT_PARENTS' || flow.step === 'CONFIRM_PAIRING');
-}
-
-/** 「繼續上次那一胎」的動作序列：回到該胎父母的配對預覽，再不指定 seed 確認（重用待領養胎、不扣次數）。 */
-export function resumeActions(flow: FlowState): readonly FlowAction[] {
-  const pending = pendingLitterOf(flow);
-  if (pending === null) return [];
-  const actions: FlowAction[] = [];
-  const sameParents = flow.parents?.fatherParentId === pending.fatherParentId && flow.parents?.motherParentId === pending.motherParentId;
-  if (!(flow.step === 'CONFIRM_PAIRING' && sameParents)) {
-    actions.push({ type: 'SELECT_PARENTS', fatherParentId: pending.fatherParentId, motherParentId: pending.motherParentId });
-  }
-  actions.push({ type: 'CONFIRM_PAIRING' });
-  return actions;
-}
-
-/**
- * 在配對預覽按「誕生」時，是否會放棄現有待領養胎（需先出放棄確認框）：
- * 有待領養胎，且父母不同，或指定的 seed 與待領養胎不同。
- */
-export function birthNeedsAbandonConfirm(flow: FlowState, specifiedSeed: string): boolean {
-  const pending = pendingLitterOf(flow);
-  if (pending === null || flow.parents === null) return false;
-  const sameParents = flow.parents.fatherParentId === pending.fatherParentId && flow.parents.motherParentId === pending.motherParentId;
-  if (!sameParents) return true;
-  return specifiedSeed !== '' && specifiedSeed !== pending.litterSeed;
-}
-
-/** 配對預覽按「誕生」時使用「繼續上次那一胎」文案（同父母、未指定其他 seed）。 */
-export function birthIsResume(flow: FlowState, specifiedSeed: string): boolean {
-  return pendingLitterOf(flow) !== null && !birthNeedsAbandonConfirm(flow, specifiedSeed);
 }
 
 /** 兄弟姊妹提示只在命名步驟、且該胎不只一隻時顯示（列入待 PO 裁定）。 */

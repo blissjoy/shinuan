@@ -72,7 +72,6 @@ import type { CatStageController, StageRect, StageSnapshot } from './rive-stage/
 import { STAGE_STATS, liveStageCount } from './rive-stage/stage-controller';
 import { DiagnosticsPanel } from './screens/DiagnosticsPanel';
 import {
-  AbandonConfirm,
   CorruptRecordNotice,
   LOAD_FAILED_TEXT,
   TestModeBanner,
@@ -80,15 +79,12 @@ import {
 } from './screens/r1-ui';
 import { AdoptHubScreen } from './screens/hub-ui';
 import { HomeScreen } from './screens/screens';
-import { BirthTransition, LitterRoomScreen, NamingModal, NextLitterOptions } from './screens/litter-room-ui';
+import { BirthTransition, LitterRoomScreen, NamingModal } from './screens/litter-room-ui';
 import { swapParentsActions } from './view-model/hub';
 import { Button, COLORS, ErrorBox, TopBar } from './screens/ui';
 import { SCREEN_TITLES, flowErrorText, resetFlow, screenOf, type UiRoute } from './view-model/flow';
 import {
   FIXTURE_SEED_OPTIONS,
-  birthIsResume,
-  birthNeedsAbandonConfirm,
-  canResumePendingLitter,
   createFlowDriver,
   checkSpecifiedSeed,
   createSeedProvider,
@@ -97,6 +93,7 @@ import {
   statusOf,
   type LiveSeedProvider,
 } from './view-model/r1';
+import { birthNeedsAbandonConfirm } from './view-model/abandon-confirm';
 
 let verifyDepsCache: VerifyDeps | null = null;
 const verifyDeps = (): VerifyDeps => (verifyDepsCache ??= createRnVerifyDeps()); // #190 debug 比對指令用（惰性建立）
@@ -105,7 +102,7 @@ const DEFAULT_ADOPT_NAME = '小暖';
 const INITIAL_HOME: HomeState = { coreAnimIndex: 0, isSleeping: false, feedback: null };
 
 type Parents = { fatherParentId: string; motherParentId: string };
-type ConfirmKind = 'redraw' | 'next-options' | 'birth' | 'clear' | null;
+type ConfirmKind = 'clear' | null;
 
 /** VFX-03 誕生過場時長：測試工具開啟時縮短，避免拖慢自動化。 */
 const INTRO_MS = 1200;
@@ -533,7 +530,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     return rebuild(parents, 'litter', value, name);
   };
 
-  /** 診斷面板 seed 按鈕（D27）：只記住 seed；放棄確認留到按「誕生」（birthNeedsAbandonConfirm）。 */
+  /** 診斷面板 seed 按鈕（D27）：只記住 seed；不放棄待領養胎（中控台不會同時有待領養胎）。 */
   const rememberSeed = (value: string): void => {
     const sel = selectDiagnosticSeed(value, allowed, flowRef.current.step);
     if (sel.ok) setSeed(sel.seed);
@@ -706,23 +703,6 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   };
 
   const testMode = flow.session?.record.testMode === true;
-  const confirmBirth = (): void => {
-    setConfirm(null);
-    run([{ type: 'CONFIRM_PAIRING', ...(seed === '' ? {} : { litterSeed: seed }), abandonCurrentLitter: true }], () => setIntro(true));
-  };
-  /** 同對爸媽再生一胎：REDRAW 只在 LITTER_RESULT 合法，VIEW_KITTEN／NAMING 下先 BACK。 */
-  const confirmRedraw = (): void => {
-    setConfirm(null);
-    const step = flowRef.current.step;
-    const back: readonly FlowAction[] = step === 'VIEW_KITTEN' ? [{ type: 'BACK' }] : step === 'NAMING' ? [{ type: 'BACK' }, { type: 'BACK' }] : [];
-    run([...back, { type: 'REDRAW', confirmAbandon: true }], () => setIntro(true));
-  };
-  /** 返回拾起你我緣分換爸媽：回中控台（保留待領養胎與已選父母）。 */
-  const backToHub = (): void => {
-    setConfirm(null);
-    const step = flowRef.current.step;
-    run(step === 'VIEW_KITTEN' ? [{ type: 'BACK' }, { type: 'BACK' }] : step === 'NAMING' ? [{ type: 'BACK' }, { type: 'BACK' }, { type: 'BACK' }] : [{ type: 'BACK' }]);
-  };
   const viewed = flow.litter?.kittens.find((k) => k.kitten.kittenId === flow.viewedKittenId) ?? null;
   const missing = (msg: string): React.JSX.Element => <ErrorBox message={msg} testID="missing-data" />;
 
@@ -743,8 +723,6 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           pairs={pairs}
           parentViews={parentViews}
           status={statusOf(flow, clockRef.current)}
-          canResume={canResumePendingLitter(flow)}
-          birthLabel={birthIsResume(flow, seed) ? '繼續上次那一胎' : undefined}
           onSwap={(f, m) => {
             lastParentsRef.current = { fatherParentId: f, motherParentId: m };
             void saveLastParents(kv, lastParentsRef.current);
@@ -756,12 +734,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
               lastParentsRef.current = { fatherParentId: cp.fatherParentId, motherParentId: cp.motherParentId };
               void saveLastParents(kv, lastParentsRef.current);
             }
-            if (birthNeedsAbandonConfirm(flow, seed)) setConfirm('birth');
-            else
-              run(
-                [seed === '' ? { type: 'CONFIRM_PAIRING' } : { type: 'CONFIRM_PAIRING', litterSeed: seed }],
-                birthIsResume(flow, seed) ? undefined : () => setIntro(true),
-              );
+            run([seed === '' ? { type: 'CONFIRM_PAIRING' } : { type: 'CONFIRM_PAIRING', litterSeed: seed }], () => setIntro(true));
           }}
         />
       ) : (
@@ -799,8 +772,6 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
                   onBack={() => act({ type: 'BACK' })}
                   onConfirm={() => act({ type: 'CONFIRM_NAME', name })}
                 />
-              ) : confirm === 'next-options' ? (
-                <NextLitterOptions onRedraw={flow.session ? confirmRedraw : null} onBackToHub={backToHub} onCancel={() => setConfirm(null)} />
               ) : null
             }
             intro={intro ? <BirthTransition durationMs={resolveIntroMs(INTRO_MS, INTRO_MS_TEST, allowed, reduceMotion)} onDone={() => setIntro(false)} /> : null}
@@ -869,7 +840,6 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {error && screen !== 'NAMING' ? <ErrorBox message={error} testID="flow-error" /> : null}
         <View pointerEvents={locked ? 'none' : 'auto'} testID="body-lock" accessibilityState={{ busy: locked }}>
-          {confirm === 'birth' ? <AbandonConfirm onConfirm={confirmBirth} onCancel={() => setConfirm(null)} /> : null}
           {body}
         </View>
         <DiagnosticsPanel

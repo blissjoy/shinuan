@@ -170,8 +170,6 @@ export function AdoptHubScreen(props: {
   /** 無 listParents（mock／夾具）時為 null：父母卡降級為文字卡。 */
   parentViews: readonly ParentView[] | null;
   status: R1LitterStatus | null;
-  canResume: boolean;
-  birthLabel?: string;
   onBirth: () => void;
   /** 換貓：呼叫端送 [BACK, SELECT_PARENTS(新配對)]。 */
   onSwap: (fatherId: string, motherId: string) => void;
@@ -185,7 +183,7 @@ export function AdoptHubScreen(props: {
   const bar = buildProbabilityBar(preview);
   const slots = buildPreviewSlots(preview.topCoats);
   const badge = freeQuotaBadgeText(props.status);
-  const disabled = birthDisabled(props.status, props.canResume);
+  const disabled = birthDisabled(props.status);
 
   if (picking !== null && parentViews !== null) {
     // SCR-ADOPT-02A／02B：貓屋取代原平面挑選清單；確認後以 onSwap（swapParentsActions）回中控台。
@@ -269,7 +267,7 @@ export function AdoptHubScreen(props: {
         style={({ pressed }) => [s.birth, { backgroundColor: pressed ? COLORS.coralPressed : COLORS.coral }, disabled ? { backgroundColor: COLORS.disabledBg } : null]}
       >
         <Image source={ICO_SPARKLE} style={s.gender} />
-        <Text style={[s.birthText, disabled ? { color: COLORS.disabledText } : null]}>{props.birthLabel ?? '迎接一胎小貓'}</Text>
+        <Text style={[s.birthText, disabled ? { color: COLORS.disabledText } : null]}>迎接一胎小貓</Text>
       </Pressable>
     </ImageBackground>
   );

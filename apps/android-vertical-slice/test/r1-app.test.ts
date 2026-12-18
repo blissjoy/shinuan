@@ -30,7 +30,6 @@ import { createAsyncStorageSessionStore, instrumentSessionStore, type KeyValueSt
 import { testToolsAllowed } from '../src/platform/test-tools';
 import {
   ABANDON_CONFIRM_TEXT,
-  birthNeedsAbandonConfirm,
   FIXTURE_SEED_OPTIONS,
   MAX_SEED_LENGTH,
   SIBLING_NOTICE_TEXT,
@@ -43,6 +42,7 @@ import {
   timezoneOffsetMinutesFromJs,
   withClock,
 } from '../src/view-model/r1';
+import { birthNeedsAbandonConfirm } from '../src/view-model/abandon-confirm';
 
 const HEAVY_TIMEOUT = 120_000;
 const CLOCK = buildClockSample(1_700_000_000_000, -480);
@@ -173,7 +173,7 @@ describe('文字與判斷', () => {
     expect(remainingLittersText({ testMode: false, remainingLitters: 2, limit: 3 } as never)).toBe('今日剩餘 2／3 胎');
   });
   it('PO 核准原文（AC-7h／AC-7i）', () => {
-    expect(ABANDON_CONFIRM_TEXT).toBe('此胎貓咪將由其他玩家領養，確定要尋找下一段緣分嗎？');
+    expect(ABANDON_CONFIRM_TEXT).toBe('此胎貓咪將由其他玩家領養，確定要尋找下一段緣份嗎？');
     expect(SIBLING_NOTICE_TEXT).toBe('若此次放棄多領養，其餘兄弟姊妹將被其他玩家領養');
     expect(TEST_MODE_BANNER_TEXT).toBe('測試模式：不限胎數');
   });
@@ -448,7 +448,7 @@ describe('診斷面板 seed 按鈕（D27：只記住 seed，放棄確認留到�
     expect(store.saves).toBe(savesBefore);
     expect(flow.session?.record.dailyLimits).toEqual(remainingBefore);
     expect(flow.litter?.litterSeed).toBe(pendingSeed);
-    // 按「誕生」時才判斷：同父母、指定不同 seed → 需確認；回到自動（live）→ 不需確認。
+    // 按「誕生」不再有放棄確認；birthNeedsAbandonConfirm 仍由 rebuild（deep link 重走）使用。
     expect(birthNeedsAbandonConfirm(flow, 'vs-core-007')).toBe(true);
     expect(birthNeedsAbandonConfirm(flow, '')).toBe(false);
   }, HEAVY_TIMEOUT);
