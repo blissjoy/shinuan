@@ -1,4 +1,5 @@
 name: Asset registry validation
+# Windows runner is intentional: path-safety tests exercise Windows drive and junction semantics.
 on:
   push:
     branches: [fix/issue-272-master-pattern-masks-integration]
