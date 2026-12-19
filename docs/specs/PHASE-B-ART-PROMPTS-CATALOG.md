@@ -1570,7 +1570,6 @@ SCENE & LAYOUT (warm, gentle pastel-accented variation of the same cozy room str
 - **來源素材：** `art-assets/batches/batch-07/room_bg__litter_room.png`
 - **Repo 路徑：** `assets/scene/backgrounds/room_bg__litter_room.png`
 - **參考圖：** `docs/art-references/06_litter_room_v1.png`、`docs/art-references/4A.png`
-- **Prompt 備註：** `docs/specs/SPEC-ADOPT-01-adoption-breeding-ux.md` §5.4 原文未附 `P-05` 英文 Prompt 段落，僅載明上述素材、Repo 入庫路徑與參考圖。
 
 ```text
 Create a full-bleed vertical mobile game room background illustration (9:16 aspect ratio) for the cozy virtual pet cat app, strictly based on the nursery room layout, perspective, furniture placement, and warm hand-drawn colored-pencil picture-book art style of the uploaded reference image (06_litter_room_v1.png and 4A.png).
@@ -1597,6 +1596,7 @@ SCENE & LAYOUT (slightly elevated front dollhouse view, matching 06_litter_room_
 - **來源素材：** `art-assets/batches/batch-08/cutouts/`（8 張獨立 `512×512` 透明 RGBA PNG）
 - **Repo 路徑：** `assets/scene/adoption-icons/`（`ico_06_cat_paw.png`、`ico_07_double_heart.png`、`ico_08_sparkle_stars.png`、`ico_09_mystery_question.png`、`ico_10_easter_egg_crown.png`、`ico_11_random_dice.png`、`ico_12_guide_book.png`、`vfx_02_sleep_zzz.png`）
 - **參考圖：** `docs/art-references/06_litter_room_v1.png`、`docs/art-references/4A.png`
+- **Prompt 備註：** `docs/specs/SPEC-ADOPT-01-adoption-breeding-ux.md` §5.4 原文未附 `P-05` 英文 Prompt 段落，僅載明上述素材、Repo 入庫路徑與參考圖。
 
 #### `P-06`｜`ICO-01`～`ICO-05` 導覽與基礎徽章 6 合 1（`batch-08`）
 
