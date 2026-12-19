@@ -2,26 +2,32 @@
 
 # Phase B / C 美術與 UI 產圖 Prompt 總彙整技術文件
 
-> **導覽與追溯：** [← 回到規格入口](README.md#phase-b) ｜ [參考圖集中目錄（`docs/art-references/`）](../art-references/README.md) ｜ [2D 美術管線規格書](PHASE-B-2D-ART-PIPELINE-SPEC.md) ｜ [手機 UI/UX 與桌面 App 跳台設計](PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md)
+> **導覽與追溯：** [← 回到規格入口](README.md#phase-b) ｜ [參考圖集中目錄（`docs/art-references/`）](../art-references/README.md) ｜ [2D 美術管線規格書](PHASE-B-2D-ART-PIPELINE-SPEC.md) ｜ [手機 UI/UX 與桌面 App 跳台設計](PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md) ｜ [領養繁育 UX 規格書](SPEC-ADOPT-01-adoption-breeding-ux.md)
 >
-> **文件性質：** GitHub Issues 產圖 Prompt 全量彙整技術參考文件（資料來源：`blissjoy/shinuan` Issues 搜尋關鍵字 `prompt` 之全數結果，共 116 筆 Issue 中命中 14 筆，其中 **5 筆** 含實際產圖 Prompt，整理日期：2026-12-12）
+> **文件性質：** Phase B / C 美術與 UI 產圖 Prompt **單一最終確定版**（涵蓋全部現行有效定稿批次，版本基準：**Master PRD v2.1.33**，最後整編日期：**2026-12-19**）
+>
+> **路徑約定：** 本文件已移除所有本機絕對路徑；`docs/...` 與 `assets/...` 為本 Repo 相對路徑，`art-assets/...` 與 `tasks/...` 為內部交接目錄相對路徑。
 
 ---
 
 ## 一、盤點總覽與索引
 
-本文件從 GitHub Issues（含 `OPEN` 與 `CLOSED`）搜尋關鍵字 `prompt`，自 14 筆命中之 Issue 單中篩選出 **5 筆實際包含產圖（Image Generation）Prompt** 之 Issue，保留完整規格前提、參考圖（Reference Anchors）、負面排除規則（Negative / Removal Rules）與逐項即貼即用 Prompt 原文：
+本文件整編 `blissjoy/shinuan` 所有現行有效之美術與 UI 產圖（Image Generation）定稿批次（依批次由新到舊排列），逐字保留完整英文 Prompt、參考圖（Reference Anchors）與負面排除規則（Negative / Removal Rules）；已廢棄之舊版草案（例如 `#250` 舊 `batch-08`/`batch-09`）已由正式重繪版取代，不重複收錄。
 
-| 章節 | Issue | 狀態 | 主題與產出範圍 | Prompt 數量 |
+| 章節 | 來源 Issue / 規格 | 狀態 | 主題與產出範圍 | Prompt 數量 |
 | --- | --- | --- | --- | --- |
-| [§2](#sec-215) | [#215](https://github.com/blissjoy/shinuan/issues/215) | `CLOSED` | 爸爸／媽媽候選房與育兒房純背景圖（`768×1376` 9:16 滿版） | 3 組不重複背景 |
-| [§3](#sec-211) | [#211](https://github.com/blissjoy/shinuan/issues/211) | `CLOSED` | 第 6 批（`batch-06`）新頭型／新體型花色遮罩（`mask_*`） | 38 組（含 `idx 38` `v2` 定版） |
-| [§4](#sec-165) | [#165](https://github.com/blissjoy/shinuan/issues/165) | `OPEN` | Phase B/C 分批產圖通用鐵律與第 5 批（`batch-05`）零件＋表情線稿 | 21 組（`batch-05` 完整 Prompt） |
-| [§5](#sec-127) | [#127](https://github.com/blissjoy/shinuan/issues/127) | `CLOSED` | 拾暖手機 App 畫面視覺基準與貓房場景示意（`9:19.5`） | 7 組（含留言追加 `4A/4B/05/06`） |
-| [§6](#sec-87) | [#87](https://github.com/blissjoy/shinuan/issues/87) | `CLOSED` | `SHINUAN-B1-01` 測試貓補圖清單（選項 A ＋ 選配 ＋ 單件眼皮 `1.0x`） | 18 組全文（清單共 20 項） |
+| [二、`#260`](#sec-260) | [#260](https://github.com/blissjoy/shinuan/issues/260) | 定稿收錄 | 三大桌面姿勢重繪毛底／線稿（`batch-08-redraw`，6 張）與花色遮罩（`batch-09-redraw`，15 張）；**正式取代已廢棄之 `#250` 舊 `batch-08`/`batch-09`** | 21 張（含 3 組 Step 1→Step 2 完整譜系，共 24 段 Prompt） |
+| [三、`#275`](#sec-275) | [#275](https://github.com/blissjoy/shinuan/issues/275) | `CLOSED` / 定稿 | 全系統耳／四肢／尾補齊花色遮罩（`batch-11` 前肢 12 ＋ `batch-12` 耳朵 24 ＋ `batch-13` 後肢 12 ＋ `batch-14` 尾巴 20） | 68 張（68 段 Prompt） |
+| [四、`#250`](#sec-250) | [#250](https://github.com/blissjoy/shinuan/issues/250) | 定稿沿用 | 四肢三花遮罩（`batch-10`，`standard` 8 ＋ `short_legs` 8；註：同 Issue 舊 `batch-08`/`batch-09` 已廢棄並由 `#260` 取代） | 16 張（16 段 Prompt） |
+| [五、`#230`/`#231`](#sec-230) | [#230](https://github.com/blissjoy/shinuan/issues/230) / [#231](https://github.com/blissjoy/shinuan/issues/231) | `CLOSED` / 定稿 | 領養與育種 UI 背景與 14 Icon（唯一來源：`docs/specs/SPEC-ADOPT-01-adoption-breeding-ux.md` §5） | 7 項清冊（6 段 Prompt，`P-05` 原 §5.4 未附全文） |
+| [六、`#215`](#sec-215) | [#215](https://github.com/blissjoy/shinuan/issues/215) | `CLOSED` / 定稿 | 爸爸／媽媽候選房與育兒房純背景圖（`batch-07`，`768×1376` 9:16 滿版） | 3 張（3 段 Prompt） |
+| [七、`#211`](#sec-211) | [#211](https://github.com/blissjoy/shinuan/issues/211) | `CLOSED` / 定稿 | 第 6 批（`batch-06`）新頭型（3×6）與新體型（4×5）花色遮罩 `mask_*`（`6-38` 已原地採用 `v2` 定版） | 38 張（38 段 Prompt） |
+| [八、`#165`](#sec-165) | [#165](https://github.com/blissjoy/shinuan/issues/165) | 定稿收錄 | Phase B/C 分批產圖通用鐵律與 `batch-01`～`batch-05`（含第 5 批 21 張完整 Prompt；第 6 批已併入第七章 `#211`） | 21 張（21 段 Prompt） |
+| [九、`#127`](#sec-127) | [#127](https://github.com/blissjoy/shinuan/issues/127) | `CLOSED` / 基準 | 拾暖手機 App 畫面視覺基準與貓房場景（含 `01`～`03`、`4A`/`4B`、`05_father_room_v1`、`06_litter_room_v1`） | 7 組（7 段 Prompt） |
+| [十、`#87`](#sec-87) | [#87](https://github.com/blissjoy/shinuan/issues/87) | `CLOSED` / 定稿 | `SHINUAN-B1-01` 測試貓補圖清單（選項 A ＋ 選配 ＋ 單件眼皮 `1.0x`） | 20 組清單（18 段 Prompt） |
 
-> **附註 — 其餘 9 筆命中 `prompt` 但不含產圖指令之 Issue（僅供稽核追溯）：**
-> - `#143`（QA 歷史紀錄稽核派工範本 `TEMPLATE-prompt-copilot-qa.md`）、`#120`（Phase A 後架構決策引用 `#127`/`#165`）、`#109`（純文件補錄 `leg_L/R` 追蹤單，Prompt 本體已入 `PHASE-B-2D-ART-PIPELINE-SPEC.md` §5.4）、`#104`（提及 `prompt-claude-dev.md`）、`#86`（`SHINUAN-B1-01` 主單，引用 `#87`）、`#59`／`#19`／`#18`／`#17`（僅提及開發或 QA 派工檔名）。
+> **附註 — 其餘曾於早期索引命中 `prompt` 但不含產圖指令之 Issue（僅供稽核追溯）：**
+> `#143`（QA 歷史紀錄稽核派工範本 `TEMPLATE-prompt-copilot-qa.md`）、`#120`（Phase A 後架構決策引用 `#127`/`#165`）、`#109`（純文件補錄 `leg_L/R` 追蹤單，Prompt 本體已入 `PHASE-B-2D-ART-PIPELINE-SPEC.md` §5.4）、`#104`（提及 `prompt-claude-dev.md`）、`#86`（`SHINUAN-B1-01` 主單，引用 `#87`）、`#59`／`#19`／`#18`／`#17`（僅提及開發或 QA 派工檔名）。
 
 ---
 
@@ -29,28 +35,1627 @@
 
 1. **背景色三分法（嚴禁寫 `transparent background` 或棋盤格）：**
    - **毛底灰階（`fur_base`）／純線稿（`linework`）／深色表情件：** 使用純白底 `#FFFFFF`。
-   - **含白色區域之零件（如白眼高光、含白毛區域）：** 使用純綠幕 `#00FF00`（或依批次指定）。
+   - **含白色區域之零件（如白眼高光、含白毛區域、UI 小 Icon）：** 使用純綠幕 `#00FF00`（或依批次指定）。
    - **花色遮罩（`mask_*`）：** 使用純黑底 `#000000` ＋ 純白柔邊毛觸 `#FFFFFF`（0% 飽和度純灰階，禁止外框線與灰底光暈）。
 2. **毛皮兩段分離法（像素鎖定）：**
-   - 先產 A 版 `fur_base`（純無彩色灰階 `#969696`～`#EFEFEF`，`L = 0.58~0.94`，無外框線），再將 A 版作為參考圖回傳 AI 產出 B 版 `linework`（像素鎖定輪廓，僅暖深棕 `#3A281E` 手繪色鉛筆線稿）。
-3. **手機 UI 與場景圖防呆：**
+   - 先產 A 版 `fur_base`（純無彩色灰階，0% 飽和度，無外框線），再將 A 版作為參考圖回傳 AI 產出 B 版 `linework`（像素鎖定輪廓，僅暖深棕 `#3A281E` 細線稿）。
+3. **柔和粉彩厚塗去排線規範（`#260` 定版）：**
+   - 統一採柔和粉彩與水粉厚塗繪本質感（`soft velvety painterly dry-pastel and gouache storybook rendering`），毛底灰階落於中高明度中灰調（`#9E9E9E`～`#E2E2E2`，平均約 `#C8C8C8`，確保動態著色飽和度豐富不死白），線稿採極細暖深棕 `#3A281E` 輪廓。
+   - **嚴禁**素描排線（`NO pen-and-ink`、`NO colored-pencil hatching`、`NO cross-hatching`）、過粗黑框與過白亮毛底。
+4. **姿勢構造與部位純淨鐵律（`#260` 定版）：**
+   - **實心圓潤肩頸：** 頭部重疊處（如 `sleep_curl`）必須為閉合實心圓潤蓬鬆肩頸輪廓，嚴禁雙層中空領口、圓筒領圈或毛外浮動橢圓線。
+   - **圓潤無尾屁股：** 所有身體姿勢（含 `jump_leap`、`belly_roll`）須維持平滑圓潤無尾臀部，嚴禁畫出短球尾、尾樁或毛球（尾巴由獨立圖層組裝）。
+   - **無裸露灰白肉球：** 貓掌一律採蓬鬆毛絨團狀或側面／背面視角呈現，嚴禁畫出裸露掌墊與灰白肉球（`NO exposed bare soles`、`NO paw pads`、`NO toe beans`）。
+5. **三花 Patch B 雙圖上傳防重疊鐵律（`#275` / `#260`）：**
+   - 產製 `mask_calico_patch_b` 時，**必須同時上傳 2 張參考圖**：`上傳 1` 為該部位最終定稿 `fur_base`，`上傳 2` 為同部位剛定稿之 `mask_calico_patch_a` 作為互斥遮罩（`EXCLUSION mask`），確保 A/B 色塊維持純黑 `#000000` 間隙不重疊（`B` 同時供玳瑁深色斑共用）。
+6. **手機 UI 與場景圖防呆：**
    - 若 AI 誤畫出手機外框、桌面或手部，需加註 `Show ONLY the phone screen content, full-bleed, no device frame, no desk, no hands.`；純空房背景須明定 `ZERO cats / kittens / animals` 與 `ZERO UI text / icons / buttons`。
+
+---
+
+<a id="sec-260"></a>
+
+## 二、#260｜三大桌面姿勢重繪毛底／線稿（`batch-08-redraw`）與花色遮罩（`batch-09-redraw`）
+
+- **來源 Issue：** [#260](https://github.com/blissjoy/shinuan/issues/260)（整合定稿留言）
+- **替代聲明：** 本章正式取代已廢棄之 `#250` 舊 `batch-08`（姿勢毛底／線稿）與舊 `batch-09`（姿勢花色遮罩）。
+
+### 2.1 第 8 批重繪（`batch-08-redraw`）完整產圖與局部修圖 Prompt（單一權威清單，2026-12-19 18:06 整合）
+
+- **關聯裁定：** 依 PO 2026-12-18 裁定重繪 `sleep_curl`、`jump_leap`、`belly_roll` 三組毛底與線稿，修正：① 畫風統一為柔和粉彩厚塗（去除素描排線、過粗黑框、過白亮毛底）；② `sleep_curl` 實心圓潤肩頸（去除雙層中空領口與毛外浮動橢圓線）；③ `jump_leap` 圓潤無尾屁股（去除短球尾）；④ 貓掌採蓬鬆毛絨團狀、不畫裸露灰白肉球。
+- **規則：** 全部 `1024×1024`（1:1 正方形，若工具產 `2048×2048` 由管線無損降採樣）、**純白底 `#FFFFFF`**（不需綠幕）；下載若為 `.jpg` 直接以同主檔名存 `.jpg` 即可。
+- **產出譜系：** 下方保留全部 6 張 **初版（v1）基礎 Prompt**，並於有局部修圖之 3 張下方緊接附上 **第二段局部修圖（v2）Prompt**，確保每張定稿皆可完整追溯重現。
+- **連動提醒：** 本批 3 組全數定稿後，對應之 `batch-09` 15 張姿勢花色遮罩須依最終 `fur_base` 輪廓同步重製。
+
+---
+
+#### 8R-1-A｜側面蜷縮趴睡身體 — 灰階毛底（v1 定稿 ✅）
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `docs/art-references/ANCHOR_01_master_grayscale_cat.jpg`
+- **存檔：** `art-assets/batches/batch-08-redraw/pose_sleep_curl_body__fur_base.png`
+
+```text
+Generate a 1024x1024 square 2D game modular character part: ONLY the isolated cozy curled-up side-lying sleeping cat BODY torso with softly tucked plump furry paws (warm chubby rounded loaf-curl silhouette seen from a gentle 3/4 side view, ready for a separate head layer to overlap on the upper-left shoulder and a separate tail layer to wrap at the lower-right). STYLE MATCH: Match the soft velvety painterly dry-pastel and gouache storybook rendering and chubby plush proportions of mom_exotic_cream.jpg and ANCHOR_01_master_grayscale_cat.jpg—smooth blended fur volume with soft cloudy shading and delicate fluffy edge softness. STRICTLY NO pen-and-ink style, NO colored-pencil hatching, NO cross-hatching, NO sketchy hair strokes, NO dark outline border. STRICT ANATOMY RULES: Include ONLY the solid curled furry body and tucked fluffy paws. COMPLETELY REMOVE the head, face, ears, eyes, nose, mouth, whiskers, and tail. At the upper-left neck/shoulder area, render a CLOSED, SOLID, softly rounded fluffy fur shoulder contour (like a plush doll body—STRICTLY NO hollow neck opening, NO cylindrical collar rim, NO double-layered neck ring, NO dark inner cavity, NO floating oval line above the fur). Tucked paws must be fluffy fur-covered rounded mittens with NO exposed bare soles or paw pads. COLOR & BACKGROUND: STRICTLY NEUTRAL GRAYSCALE ONLY (0% saturation), medium-light tonal range (#9E9E9E to #E2E2E2, average mid-light gray around #C8C8C8 so coat tinting stays rich—NO washed-out pure white fur interior, NO pure black). Centered on 100% pure solid flat white background (#FFFFFF) with generous margin. NO ground shadow, NO checkerboard, NO text.
+```
+
+---
+
+#### 8R-1-B｜側面蜷縮趴睡身體 — 純線稿（v1 定稿 ✅）
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-08-redraw/pose_sleep_curl_body__fur_base.png`
+- **存檔：** `art-assets/batches/batch-08-redraw/pose_sleep_curl_body__linework.png`
+
+```text
+Using the uploaded grayscale curled sleeping cat body (pose_sleep_curl_body__fur_base.png) as an EXACT pixel-locked silhouette guide, generate a 1024x1024 2D linework-only overlay layer. Trace ONLY an ultra-thin, soft, delicate warm dark-brown (#3A281E) storybook outer contour and minimal gentle tucked-paw crease hints matching mom_exotic_cream.jpg's finest soft stroke weight—position, scale, and shape must align 100% identically without moving or resizing. STRICTLY NO dense fur hatching, NO cross-hatching, NO sketchy inner hair lines, NO thick black ink outlines, NO hollow neck collar ring, NO floating oval line above the shoulder, NO paw pads. NO fur fill, NO gray shading—interior and background must be 100% pure solid flat white (#FFFFFF). Still NO head, ears, face, or tail. NO checkerboard, NO shadows.
+```
+
+---
+
+#### 8R-2-A｜側身躍起／飛躍身體 — 灰階毛底（向右飛躍；向左由 Rive `scaleX=-1` 鏡像共用）
+
+##### Step 1（v1 基礎產圖）
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `docs/art-references/ANCHOR_01_master_grayscale_cat.jpg`
+- **存檔：** `art-assets/batches/batch-08-redraw/pose_jump_leap_body__fur_base.png`
+
+```text
+Generate a 1024x1024 square 2D game modular character part: ONLY the isolated mid-leap jumping cat BODY torso with 4 outstretched fluffy legs/paws in a playful 3/4 side view leaping toward the right (front paws reaching forward and slightly upward, hind legs stretched smoothly behind, chubby body gently arched in mid-air, ready for a separate head layer to overlap at the front-right shoulder). STYLE MATCH: Match the soft velvety painterly dry-pastel and gouache storybook rendering and chubby plush proportions of mom_exotic_cream.jpg and ANCHOR_01_master_grayscale_cat.jpg—smooth blended fur volume with soft cloudy shading and delicate fluffy edge softness. STRICTLY NO pen-and-ink style, NO colored-pencil hatching, NO cross-hatching, NO sketchy hair strokes, NO dark outline border. STRICT ANATOMY RULES: Include ONLY the leaping furry torso and 4 outstretched legs/paws. COMPLETELY REMOVE the head, face, ears, eyes, nose, mouth, whiskers, and tail. At the front-right shoulder, render a CLOSED, SOLID softly rounded fluffy fur contour (NO hollow neck opening or collar rim). At the rear-left hip/rump, render a SMOOTH, CLEAN, ROUND fluffy rump curve with ZERO tail, ZERO bobtail, ZERO stub, ZERO pom-pom, ZERO nub (a separate modular tail will be placed behind the rump). All 4 paws (especially the front-right paw) must be plump fluffy fur-covered rounded paws viewed from the side/dorsal angle—STRICTLY NO exposed bare soles, NO visible paw pads, NO toe beans. COLOR & BACKGROUND: STRICTLY NEUTRAL GRAYSCALE ONLY (0% saturation), medium-light tonal range (#9E9E9E to #E2E2E2, average mid-light gray around #C8C8C8—NO washed-out pure white fur interior, NO pure black). Centered on 100% pure solid flat white background (#FFFFFF) with generous margin. NO ground shadow, NO checkerboard, NO text.
+```
+
+##### Step 2（v2 局部修圖：移除右前掌 5 顆灰色肉球）
+- **上傳 1：** `art-assets/batches/batch-08-redraw/pose_jump_leap_body__fur_base.png`
+- **存檔：** `art-assets/batches/batch-08-redraw/pose_jump_leap_body__fur_base_v2.png`
+
+```text
+Perform a STRICTLY pixel-locked surgical edit on the uploaded grayscale leaping cat body (pose_jump_leap_body__fur_base.png). Keep 99% of the image—pose, outer silhouette, proportions, neck contour, smooth tail-free rump, hind legs, closer front paw, soft velvety neutral grayscale fur shading, and 100% pure solid flat white background (#FFFFFF)—EXACTLY IDENTICAL without shifting, scaling, or redrawing. Edit ONLY the underside of the extended far/upper front-right paw: completely remove the 5 small gray paw pads / toe beans and seamlessly replace that area with soft, smooth, fluffy neutral grayscale fur (#A8A8A8 to #DEDEDE) matching the surrounding paw fur texture. Keep the outer contour of that paw 100% unchanged so it remains perfectly pixel-aligned with the existing linework. STRICTLY NEUTRAL GRAYSCALE ONLY (0% saturation), NO dark outline, NO shadows, NO text.
+```
+
+---
+
+#### 8R-2-B｜側身躍起／飛躍身體 — 純線稿（v1 定稿 ✅）
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-08-redraw/pose_jump_leap_body__fur_base.png`
+- **存檔：** `art-assets/batches/batch-08-redraw/pose_jump_leap_body__linework.png`
+
+```text
+Using the uploaded grayscale leaping cat body (pose_jump_leap_body__fur_base.png) as an EXACT pixel-locked silhouette guide, generate a 1024x1024 2D linework-only overlay layer. Trace ONLY an ultra-thin, soft, delicate warm dark-brown (#3A281E) storybook outer contour and minimal gentle limb/toe-divider hints matching mom_exotic_cream.jpg's finest soft stroke weight—position, scale, and shape must align 100% identically without moving or resizing. STRICTLY NO dense fur hatching, NO cross-hatching, NO sketchy belly/fur strokes, NO thick black ink outlines, NO tail stub or pom-pom at the rump, NO paw pads or toe beans on any paw. NO fur fill, NO gray shading—interior and background must be 100% pure solid flat white (#FFFFFF). Still NO head, ears, face, or tail. NO checkerboard, NO shadows.
+```
+
+---
+
+#### 8R-3-A｜仰躺翻肚撒嬌身體 — 灰階毛底
+
+##### Step 1（v1 基礎產圖）
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `docs/art-references/ANCHOR_01_master_grayscale_cat.jpg`
+- **存檔：** `art-assets/batches/batch-08-redraw/pose_belly_roll_body__fur_base.png`
+
+```text
+Generate a 1024x1024 square 2D game modular character part: ONLY the isolated playful belly-up lying cat BODY torso with 4 cute plump curled paws tucked softly near the round fluffy belly (cozy supine roll silhouette ready for a separate head layer to overlap at the upper-center/slightly tilted shoulder). STYLE MATCH: Match the soft velvety painterly dry-pastel and gouache storybook rendering and chubby plush proportions of mom_exotic_cream.jpg and ANCHOR_01_master_grayscale_cat.jpg—smooth blended fur volume with soft cloudy shading and delicate fluffy edge softness. STRICTLY NO pen-and-ink style, NO colored-pencil hatching, NO cross-hatching, NO sketchy hair strokes, NO dark outline border. STRICT ANATOMY RULES: Include ONLY the fluffy belly-up torso and 4 curled paws. COMPLETELY REMOVE the head, face, ears, eyes, nose, mouth, whiskers, and tail. At the upper neck/shoulder area, render a CLOSED, SOLID softly rounded fluffy fur contour (NO hollow neck opening or collar rim). All 4 curled paws (especially both hind paws) must be plump fluffy fur-covered rounded mittens curled inward so the furry backs/sides of the paws face the viewer—STRICTLY NO exposed bare paw soles, NO visible paw pads, NO gray toe beans. COLOR & BACKGROUND: STRICTLY NEUTRAL GRAYSCALE ONLY (0% saturation), medium-light tonal range (#9E9E9E to #E2E2E2, average mid-light gray around #C8C8C8—NO washed-out pure white fur interior, NO pure black). Centered on 100% pure solid flat white background (#FFFFFF) with generous margin. NO ground shadow, NO checkerboard, NO text.
+```
+
+##### Step 2（v2 局部修圖：移除右下圓球短尾＋移除雙後腳灰色肉球）
+- **上傳 1：** `art-assets/batches/batch-08-redraw/pose_belly_roll_body__fur_base.png`
+- **存檔：** `art-assets/batches/batch-08-redraw/pose_belly_roll_body__fur_base_v2.png`
+
+```text
+Perform a STRICTLY pixel-locked surgical edit on the uploaded grayscale belly-up cat body (pose_belly_roll_body__fur_base.png). Keep the torso, upper neck contour, both curled front paws, overall proportions, soft velvety neutral grayscale fur shading, and 100% pure solid flat white background (#FFFFFF) EXACTLY IDENTICAL without shifting, scaling, or redrawing. Make ONLY TWO clean surgical edits: (1) COMPLETELY REMOVE the round stubby bobtail / fluffy ball protruding behind the lower-right rump, leaving a smooth, clean, continuous rounded furry rump/hip curve against pure solid white (#FFFFFF) with ZERO tail, ZERO stub, and ZERO nub; (2) on BOTH hind paws, completely remove the exposed gray paw pads / toe beans and seamlessly replace them with soft, smooth, fluffy neutral grayscale fur (#A8A8A8 to #DEDEDE) matching the surrounding paw fur texture, keeping the outer contours of both hind paws unchanged. STRICTLY NEUTRAL GRAYSCALE ONLY (0% saturation), NO dark outline, NO shadows, NO text.
+```
+
+---
+
+#### 8R-3-B｜仰躺翻肚撒嬌身體 — 純線稿
+
+##### Step 1（v1 基礎產圖）
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-08-redraw/pose_belly_roll_body__fur_base.png`
+- **存檔：** `art-assets/batches/batch-08-redraw/pose_belly_roll_body__linework.png`
+
+```text
+Using the uploaded grayscale belly-up cat body (pose_belly_roll_body__fur_base.png) as an EXACT pixel-locked silhouette guide, generate a 1024x1024 2D linework-only overlay layer. Trace ONLY an ultra-thin, soft, delicate warm dark-brown (#3A281E) storybook outer contour and minimal gentle curled-paw crease/toe-divider hints matching mom_exotic_cream.jpg's finest soft stroke weight—position, scale, and shape must align 100% identically without moving or resizing. STRICTLY NO dense fur hatching, NO cross-hatching, NO sketchy belly tuft lines, NO thick black ink outlines, NO paw pads or toe-bean outlines on any paw. NO fur fill, NO gray shading—interior and background must be 100% pure solid flat white (#FFFFFF). Still NO head, ears, face, or tail. NO checkerboard, NO shadows.
+```
+
+##### Step 2（v2 局部修圖：移除右下圓球短尾並對齊 `v2` 毛底）
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-08-redraw/pose_belly_roll_body__linework.png`
+- **上傳 3：** `art-assets/batches/batch-08-redraw/pose_belly_roll_body__fur_base_v2.png`
+- **存檔：** `art-assets/batches/batch-08-redraw/pose_belly_roll_body__linework_v2.png`
+
+```text
+Perform a STRICTLY pixel-locked surgical edit on the uploaded linework layer (pose_belly_roll_body__linework.png), aligned 100% identically to pose_belly_roll_body__fur_base_v2.png. Keep all existing ultra-thin warm dark-brown (#3A281E) outer contours of the torso, front paws, hind paws, and open top neck area EXACTLY IDENTICAL without moving, resizing, or thickening any stroke (matching mom_exotic_cream.jpg's finest soft stroke weight). Make ONLY ONE edit: COMPLETELY REMOVE the round stubby bobtail / ball outline at the lower-right rump and smoothly continue the rump's thin outer contour to match pose_belly_roll_body__fur_base_v2.png's tail-free rounded hip curve exactly. Leave interior and background 100% pure solid flat white (#FFFFFF). NO gray fill, NO shading, NO paw pads, NO extra lines, NO shadows, NO checkerboard.
+```
+
+
+---
+
+### 2.2 第 9 批重繪（`batch-09-redraw`）：三大桌面姿勢體型花色遮罩（5 款 × 3 姿勢 ＝ 15 張，2026-12-19 18:10 補入）
+
+- **規則（對齊 `#211`、`#250` 與 `#275` 最新遮罩規範；體型不含 `mask_colorpoint`）：**
+  - 全部 `1024×1024`（1:1 正方形，若工具產 `2048×2048` 由管線無損降採樣）、**純黑底 `#000000` ＋ 純白柔邊毛觸 `#FFFFFF`**（0% 飽和度純灰階，嚴禁外框線、灰霧溢邊、五官與文字；白色區域嚴格限定在 `fur_base` 輪廓內）。
+  - 一般花色（`tabby_mackerel`、`bicolor_tuxedo`、`calico_patch_a`、`starry_rare`）只上傳對應的 **1 張定稿 `fur_base`**。
+  - **三花副色塊 B（`calico_patch_b`）依 `#275` 規範同時上傳 2 張**：`上傳 1` 為定稿 `fur_base`、`上傳 2` 為同姿勢剛產出的 `mask_calico_patch_a.png`，確保 A/B 色塊維持純黑間隙不重疊。
+  - 下載若為 `.jpg` 直接以同主檔名存 `.jpg` 即可。
+
+---
+
+#### 9R-1-1｜趴睡身體 — 虎斑遮罩（`pose_sleep_curl_body__mask_tabby_mackerel.png`）
+- **上傳 1：** `art-assets/batches/batch-08-redraw/pose_sleep_curl_body__fur_base.png`
+- **存檔：** `art-assets/batches/batch-09-redraw/pose_sleep_curl_body__mask_tabby_mackerel.png`
+
+```text
+Using the uploaded grayscale curled sleeping cat body (pose_sleep_curl_body__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY soft-edged painterly mackerel tabby stripes curving naturally across the curled back, flank, and tucked legs in pure white (#FFFFFF) with soft feathered dry-pastel fur brush edges, STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray background halo, NO face, NO text.
+```
+
+---
+
+#### 9R-1-2｜趴睡身體 — 賓士白塊遮罩（`pose_sleep_curl_body__mask_bicolor_tuxedo.png`）
+- **上傳 1：** `art-assets/batches/batch-08-redraw/pose_sleep_curl_body__fur_base.png`
+- **存檔：** `art-assets/batches/batch-09-redraw/pose_sleep_curl_body__mask_bicolor_tuxedo.png`
+
+```text
+Using the uploaded grayscale curled sleeping cat body (pose_sleep_curl_body__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY the tuxedo/bicolor white fur areas (chest bib, lower belly, and tucked front/hind paws) in clean soft-feathered pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Keep the back, upper sides, and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+---
+
+#### 9R-1-3｜趴睡身體 — 三花主色塊 A（`pose_sleep_curl_body__mask_calico_patch_a.png`）
+- **上傳 1：** `art-assets/batches/batch-08-redraw/pose_sleep_curl_body__fur_base.png`
+- **存檔：** `art-assets/batches/batch-09-redraw/pose_sleep_curl_body__mask_calico_patch_a.png`
+
+```text
+Using the uploaded grayscale curled sleeping cat body (pose_sleep_curl_body__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY 2 large organic rounded calico patches (Patch A: one on the upper-left shoulder/back and one on the rear-right haunch) in soft-feathered pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Leave ample pure black (#000000) space on the mid-back saddle and lower flank for Patch B. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+---
+
+#### 9R-1-4｜趴睡身體 — 三花副色塊 B（`pose_sleep_curl_body__mask_calico_patch_b.png`）
+- **上傳 1：** `art-assets/batches/batch-08-redraw/pose_sleep_curl_body__fur_base.png`
+- **上傳 2：** `art-assets/batches/batch-09-redraw/pose_sleep_curl_body__mask_calico_patch_a.png`
+- **存檔：** `art-assets/batches/batch-09-redraw/pose_sleep_curl_body__mask_calico_patch_b.png`
+
+```text
+Using pose_sleep_curl_body__fur_base.png as an EXACT pixel-locked silhouette guide and pose_sleep_curl_body__mask_calico_patch_a.png as an EXCLUSION mask (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask for Calico Patch B on a 100% solid pure black (#000000) background. Paint ONLY 2 secondary organic rounded calico patches (Patch B: positioned on the mid-back saddle and lower flank) in soft-feathered pure white (#FFFFFF), STRICTLY confined inside the body silhouette and COMPLETELY NON-OVERLAPPING with Patch A—leave a clean pure black (#000000) gap around all white regions of Patch A so Patch A and Patch B NEVER touch or overlap. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+---
+
+#### 9R-1-5｜趴睡身體 — 星空微光遮罩（`pose_sleep_curl_body__mask_starry_rare.png`）
+- **上傳 1：** `art-assets/batches/batch-08-redraw/pose_sleep_curl_body__fur_base.png`
+- **存檔：** `art-assets/batches/batch-09-redraw/pose_sleep_curl_body__mask_starry_rare.png`
+
+```text
+Using the uploaded grayscale curled sleeping cat body (pose_sleep_curl_body__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY delicate dreamy starry sparkles, tiny soft nebula flecks, and gentle constellation dots scattered naturally across the curled back and flank in pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO dots or spillover outside the edge. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+---
+
+#### 9R-2-1｜飛躍身體 — 虎斑遮罩（`pose_jump_leap_body__mask_tabby_mackerel.png`）
+- **上傳 1：** `art-assets/batches/batch-08-redraw/pose_jump_leap_body__fur_base_v2.png`
+- **存檔：** `art-assets/batches/batch-09-redraw/pose_jump_leap_body__mask_tabby_mackerel.png`
+
+```text
+Using the uploaded grayscale leaping cat body (pose_jump_leap_body__fur_base_v2.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY soft-edged painterly mackerel tabby stripes curving naturally across the arched back, flank, and outstretched legs in pure white (#FFFFFF) with soft feathered dry-pastel fur brush edges, STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray background halo, NO face, NO text.
+```
+
+---
+
+#### 9R-2-2｜飛躍身體 — 賓士白塊遮罩（`pose_jump_leap_body__mask_bicolor_tuxedo.png`）
+- **上傳 1：** `art-assets/batches/batch-08-redraw/pose_jump_leap_body__fur_base_v2.png`
+- **存檔：** `art-assets/batches/batch-09-redraw/pose_jump_leap_body__mask_bicolor_tuxedo.png`
+
+```text
+Using the uploaded grayscale leaping cat body (pose_jump_leap_body__fur_base_v2.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY the tuxedo/bicolor white fur areas (chest bib, underside belly strip, and all 4 paw socks) in clean soft-feathered pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Keep the arched back, upper sides, and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+---
+
+#### 9R-2-3｜飛躍身體 — 三花主色塊 A（`pose_jump_leap_body__mask_calico_patch_a.png`）
+- **上傳 1：** `art-assets/batches/batch-08-redraw/pose_jump_leap_body__fur_base_v2.png`
+- **存檔：** `art-assets/batches/batch-09-redraw/pose_jump_leap_body__mask_calico_patch_a.png`
+
+```text
+Using the uploaded grayscale leaping cat body (pose_jump_leap_body__fur_base_v2.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY 2 large organic rounded calico patches (Patch A: one on the front-right shoulder/upper back and one on the rear-left hip/thigh) in soft-feathered pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Leave ample pure black (#000000) space on the mid-back and lower flank for Patch B. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+---
+
+#### 9R-2-4｜飛躍身體 — 三花副色塊 B（`pose_jump_leap_body__mask_calico_patch_b.png`）
+- **上傳 1：** `art-assets/batches/batch-08-redraw/pose_jump_leap_body__fur_base_v2.png`
+- **上傳 2：** `art-assets/batches/batch-09-redraw/pose_jump_leap_body__mask_calico_patch_a.png`
+- **存檔：** `art-assets/batches/batch-09-redraw/pose_jump_leap_body__mask_calico_patch_b.png`
+
+```text
+Using pose_jump_leap_body__fur_base_v2.png as an EXACT pixel-locked silhouette guide and pose_jump_leap_body__mask_calico_patch_a.png as an EXCLUSION mask (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask for Calico Patch B on a 100% solid pure black (#000000) background. Paint ONLY 2 secondary organic rounded calico patches (Patch B: positioned on the mid-back saddle and lower-mid flank) in soft-feathered pure white (#FFFFFF), STRICTLY confined inside the body silhouette and COMPLETELY NON-OVERLAPPING with Patch A—leave a clean pure black (#000000) gap around all white regions of Patch A so Patch A and Patch B NEVER touch or overlap. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+---
+
+#### 9R-2-5｜飛躍身體 — 星空微光遮罩（`pose_jump_leap_body__mask_starry_rare.png`）
+- **上傳 1：** `art-assets/batches/batch-08-redraw/pose_jump_leap_body__fur_base_v2.png`
+- **存檔：** `art-assets/batches/batch-09-redraw/pose_jump_leap_body__mask_starry_rare.png`
+
+```text
+Using the uploaded grayscale leaping cat body (pose_jump_leap_body__fur_base_v2.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY delicate dreamy starry sparkles, tiny soft nebula flecks, and gentle constellation dots scattered naturally along the arched back and flank in pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO dots or spillover outside the edge. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+---
+
+#### 9R-3-1｜翻肚身體 — 虎斑遮罩（`pose_belly_roll_body__mask_tabby_mackerel.png`）
+- **上傳 1：** `art-assets/batches/batch-08-redraw/pose_belly_roll_body__fur_base_v2.png`
+- **存檔：** `art-assets/batches/batch-09-redraw/pose_belly_roll_body__mask_tabby_mackerel.png`
+
+```text
+Using the uploaded grayscale belly-up cat body (pose_belly_roll_body__fur_base_v2.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY soft-edged painterly mackerel tabby stripes along the outer sides/flanks, legs, and subtle soft spotted belly markings in pure white (#FFFFFF) with soft feathered dry-pastel fur brush edges, STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray background halo, NO face, NO text.
+```
+
+---
+
+#### 9R-3-2｜翻肚身體 — 賓士白塊遮罩（`pose_belly_roll_body__mask_bicolor_tuxedo.png`）
+- **上傳 1：** `art-assets/batches/batch-08-redraw/pose_belly_roll_body__fur_base_v2.png`
+- **存檔：** `art-assets/batches/batch-09-redraw/pose_belly_roll_body__mask_bicolor_tuxedo.png`
+
+```text
+Using the uploaded grayscale belly-up cat body (pose_belly_roll_body__fur_base_v2.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY the tuxedo/bicolor white fur areas (large soft central chest and round fluffy belly plus all 4 paws/socks) in clean soft-feathered pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Keep the outer side flanks and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+---
+
+#### 9R-3-3｜翻肚身體 — 三花主色塊 A（`pose_belly_roll_body__mask_calico_patch_a.png`）
+- **上傳 1：** `art-assets/batches/batch-08-redraw/pose_belly_roll_body__fur_base_v2.png`
+- **存檔：** `art-assets/batches/batch-09-redraw/pose_belly_roll_body__mask_calico_patch_a.png`
+
+```text
+Using the uploaded grayscale belly-up cat body (pose_belly_roll_body__fur_base_v2.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY 2 organic rounded calico patches (Patch A: one wrapping onto the upper-left side/arm and one on the lower-right hip) in soft-feathered pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Leave ample pure black (#000000) space on the upper-right shoulder and lower-left flank for Patch B. Keep the rest of the belly and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+---
+
+#### 9R-3-4｜翻肚身體 — 三花副色塊 B（`pose_belly_roll_body__mask_calico_patch_b.png`）
+- **上傳 1：** `art-assets/batches/batch-08-redraw/pose_belly_roll_body__fur_base_v2.png`
+- **上傳 2：** `art-assets/batches/batch-09-redraw/pose_belly_roll_body__mask_calico_patch_a.png`
+- **存檔：** `art-assets/batches/batch-09-redraw/pose_belly_roll_body__mask_calico_patch_b.png`
+
+```text
+Using pose_belly_roll_body__fur_base_v2.png as an EXACT pixel-locked silhouette guide and pose_belly_roll_body__mask_calico_patch_a.png as an EXCLUSION mask (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask for Calico Patch B on a 100% solid pure black (#000000) background. Paint ONLY 2 secondary organic rounded calico patches (Patch B: wrapping onto the upper-right shoulder and lower-left flank) in soft-feathered pure white (#FFFFFF), STRICTLY confined inside the body silhouette and COMPLETELY NON-OVERLAPPING with Patch A—leave a clean pure black (#000000) gap around all white regions of Patch A so Patch A and Patch B NEVER touch or overlap. Keep the rest of the belly and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+---
+
+#### 9R-3-5｜翻肚身體 — 星空微光遮罩（`pose_belly_roll_body__mask_starry_rare.png`）
+- **上傳 1：** `art-assets/batches/batch-08-redraw/pose_belly_roll_body__fur_base_v2.png`
+- **存檔：** `art-assets/batches/batch-09-redraw/pose_belly_roll_body__mask_starry_rare.png`
+
+```text
+Using the uploaded grayscale belly-up cat body (pose_belly_roll_body__fur_base_v2.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY delicate dreamy starry sparkles, tiny soft nebula flecks, and gentle constellation dots scattered softly across the outer flanks and lower belly in pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO dots or spillover outside the edge. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+---
+
+<a id="sec-275"></a>
+
+## 三、#275｜全系統耳／四肢／尾補齊花色遮罩（`batch-11`～`batch-14`，68 張）
+
+- **來源 Issue：** [#275](https://github.com/blissjoy/shinuan/issues/275)（狀態：`CLOSED`）
+
+> 關聯 #257、#259、PR #274。沿用 #250 的生圖格式。編號與 [#259 缺件清單](https://github.com/blissjoy/shinuan/issues/259#issuecomment-7796678551) 及 `gaps.md` 一致。
+
+### 3.1 工作範圍
+
+本單收集 68 張花色遮罩原稿。只需生圖、存檔、勾選，工程端另在 #259 處理轉 Alpha、登錄、接入與整貓驗收。#250 的 batch-08～10 全部沿用，無須重畫。（註：此為 `#275` 立案時狀態；後續 `#250` 舊 `batch-08`/`batch-09` 已由 `#260` 重繪版取代，見第二章；`batch-10` 仍沿用，見第四章。）
+
+| 批次 | #259 編號 | 部位 | 張數 |
+|---|---|---|---:|
+| batch-11 | 01–12 | 左右前肢，標準及短腿 | 12 |
+| batch-12 | 13–36 | 左右耳，四種耳型 | 24 |
+| batch-13 | 37–48 | 左右後肢，標準及短腿 | 12 |
+| batch-14 | 49–68 | 四種尾型 | 20 |
+
+### 3.2 每張操作方式
+
+1. 先建立下列各批的輸出資料夾。這次以每題的 Dropbox 存檔完整路徑為準，取代 `gaps.md` 原先暫列的 `ART-02/raw/`。請勿覆蓋 Repo 毛底。
+2. 每次只生成一張。上傳該題列出的圖片，再複製該題的英文 Prompt。56 題只傳毛底，12 題三花 B 需依序傳毛底及同組 A。A 尚未生成時先完成上一題。
+3. 輸出 **1024 × 1024、純黑底、純白毛觸**，僅柔邊及漸層可含灰階。橘斑、深色斑是日後程式上色的用途，兩張遮罩都用白色畫。禁止鏡射、位移、裁切、透明底或畫出整隻貓。
+4. 優先下載 PNG。若下載為 JPG，保留真實副檔名並使用相同主檔名，後續 B 題請上傳實際存下的 A。確認尺寸、方向、輪廓及 A/B 互斥後勾選本單。#259 的核取方塊留待工程驗收。
+
+### 3.3 第 11 批（`batch-11`）｜前肢遮罩，共 12 張
+
+**輸出目錄**　`art-assets/batches/batch-11/`  
+左右件及兩種腿型分開產出。雙色白襪用清楚的毛邊，重點色用漸層，虎斑保留條紋間距。四肢三花沿用 #250 batch-10。
+
+#### 11-01｜左前肢・短腿・雙色白襪（#259 第 01 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/arm_L__short_legs__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-11/arm_L__short_legs__mask_bicolor_tuxedo.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for arm_L (short_legs). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a clean white sock over the paw with an irregular soft fur edge at the ankle inside the silhouette. Fit the markings to this short limb without stretching it. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 11-02｜左前肢・短腿・重點色（#259 第 02 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/arm_L__short_legs__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-11/arm_L__short_legs__mask_colorpoint.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for arm_L (short_legs). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a graduated white point over the paw and lower limb, fading upward toward the body inside the silhouette. Fit the markings to this short limb without stretching it. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 11-03｜左前肢・短腿・虎斑（#259 第 03 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/arm_L__short_legs__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-11/arm_L__short_legs__mask_tabby_mackerel.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for arm_L (short_legs). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint two tapered curved white mackerel bands wrapping the limb above the paw, with open gaps inside the silhouette. Fit the markings to this short limb without stretching it. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 11-04｜左前肢・標準・雙色白襪（#259 第 04 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/exotic_flat_face/arm_L__standard__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-11/arm_L__standard__mask_bicolor_tuxedo.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for arm_L (standard). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a clean white sock over the paw with an irregular soft fur edge at the ankle inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 11-05｜左前肢・標準・重點色（#259 第 05 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/exotic_flat_face/arm_L__standard__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-11/arm_L__standard__mask_colorpoint.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for arm_L (standard). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a graduated white point over the paw and lower limb, fading upward toward the body inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 11-06｜左前肢・標準・虎斑（#259 第 06 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/exotic_flat_face/arm_L__standard__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-11/arm_L__standard__mask_tabby_mackerel.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for arm_L (standard). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint two tapered curved white mackerel bands wrapping the limb above the paw, with open gaps inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 11-07｜右前肢・短腿・雙色白襪（#259 第 07 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/arm_R__short_legs__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-11/arm_R__short_legs__mask_bicolor_tuxedo.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for arm_R (short_legs). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a clean white sock over the paw with an irregular soft fur edge at the ankle inside the silhouette. Fit the markings to this short limb without stretching it. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 11-08｜右前肢・短腿・重點色（#259 第 08 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/arm_R__short_legs__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-11/arm_R__short_legs__mask_colorpoint.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for arm_R (short_legs). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a graduated white point over the paw and lower limb, fading upward toward the body inside the silhouette. Fit the markings to this short limb without stretching it. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 11-09｜右前肢・短腿・虎斑（#259 第 09 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/arm_R__short_legs__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-11/arm_R__short_legs__mask_tabby_mackerel.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for arm_R (short_legs). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint two tapered curved white mackerel bands wrapping the limb above the paw, with open gaps inside the silhouette. Fit the markings to this short limb without stretching it. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 11-10｜右前肢・標準・雙色白襪（#259 第 10 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/exotic_flat_face/arm_R__standard__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-11/arm_R__standard__mask_bicolor_tuxedo.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for arm_R (standard). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a clean white sock over the paw with an irregular soft fur edge at the ankle inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 11-11｜右前肢・標準・重點色（#259 第 11 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/exotic_flat_face/arm_R__standard__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-11/arm_R__standard__mask_colorpoint.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for arm_R (standard). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a graduated white point over the paw and lower limb, fading upward toward the body inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 11-12｜右前肢・標準・虎斑（#259 第 12 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/exotic_flat_face/arm_R__standard__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-11/arm_R__standard__mask_tabby_mackerel.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for arm_R (standard). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint two tapered curved white mackerel bands wrapping the limb above the paw, with open gaps inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+### 3.4 第 12 批（`batch-12`）｜耳朵遮罩，共 24 張
+
+**輸出目錄**　`art-assets/batches/batch-12/`  
+三花 A、B 依序製作。B 須上傳該組毛底及剛存好的 A，兩片白色區域不得重疊。B 同時供玳瑁使用。
+
+#### 12-01｜左耳・折耳・三花 A（橘斑）（#259 第 13 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/ear_L__folded_tip__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-12/ear_L__folded_tip__mask_calico_patch_a.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for ear_L (folded_tip). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint one organic white patch along the outer ear edge, leaving room for patch B inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 12-02｜左耳・折耳・三花 B（深色斑，玳瑁共用）（#259 第 14 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/ear_L__folded_tip__fur_base.png`
+- **上傳 2（同部件 Patch A）：** `art-assets/batches/batch-12/ear_L__folded_tip__mask_calico_patch_a.png`
+- **存檔完整路徑：** `art-assets/batches/batch-12/ear_L__folded_tip__mask_calico_patch_b.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for ear_L (folded_tip). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a complementary white patch toward the inner tip, strictly outside the second reference patch A including feathered edges inside the silhouette. Show only B. Leave a black gap from A. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 12-03｜左耳・折耳・重點色（#259 第 15 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/ear_L__folded_tip__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-12/ear_L__folded_tip__mask_colorpoint.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for ear_L (folded_tip). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a soft dark-point gradient represented in white, strongest at the ear tip and fading toward the root inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 12-04｜左耳・中尖耳・三花 A（橘斑）（#259 第 16 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/ear_L__pointed_medium__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-12/ear_L__pointed_medium__mask_calico_patch_a.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for ear_L (pointed_medium). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint one organic white patch along the outer ear edge, leaving room for patch B inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 12-05｜左耳・中尖耳・三花 B（深色斑，玳瑁共用）（#259 第 17 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/ear_L__pointed_medium__fur_base.png`
+- **上傳 2（同部件 Patch A）：** `art-assets/batches/batch-12/ear_L__pointed_medium__mask_calico_patch_a.png`
+- **存檔完整路徑：** `art-assets/batches/batch-12/ear_L__pointed_medium__mask_calico_patch_b.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for ear_L (pointed_medium). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a complementary white patch toward the inner tip, strictly outside the second reference patch A including feathered edges inside the silhouette. Show only B. Leave a black gap from A. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 12-06｜左耳・中尖耳・重點色（#259 第 18 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/ear_L__pointed_medium__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-12/ear_L__pointed_medium__mask_colorpoint.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for ear_L (pointed_medium). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a soft dark-point gradient represented in white, strongest at the ear tip and fading toward the root inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 12-07｜左耳・小圓耳・三花 A（橘斑）（#259 第 19 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/exotic_flat_face/ear_L__small_round__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-12/ear_L__small_round__mask_calico_patch_a.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for ear_L (small_round). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint one organic white patch along the outer ear edge, leaving room for patch B inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 12-08｜左耳・小圓耳・三花 B（深色斑，玳瑁共用）（#259 第 20 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/exotic_flat_face/ear_L__small_round__fur_base.png`
+- **上傳 2（同部件 Patch A）：** `art-assets/batches/batch-12/ear_L__small_round__mask_calico_patch_a.png`
+- **存檔完整路徑：** `art-assets/batches/batch-12/ear_L__small_round__mask_calico_patch_b.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for ear_L (small_round). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a complementary white patch toward the inner tip, strictly outside the second reference patch A including feathered edges inside the silhouette. Show only B. On the 1024x1024 canvas, leave at least 12 pixels of pure black (#000000) between the outermost feathered edges of Patch A and Patch B. If space is tight, paint a smaller Patch B while keeping it entirely inside the ear silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 12-09｜左耳・小圓耳・重點色（#259 第 21 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/exotic_flat_face/ear_L__small_round__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-12/ear_L__small_round__mask_colorpoint.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for ear_L (small_round). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a soft dark-point gradient represented in white, strongest at the ear tip and fading toward the root inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 12-10｜左耳・大簇毛耳・三花 A（橘斑）（#259 第 22 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/ear_L__tufted_large__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-12/ear_L__tufted_large__mask_calico_patch_a.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for ear_L (tufted_large). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint one organic white patch along the outer ear edge, leaving room for patch B inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 12-11｜左耳・大簇毛耳・三花 B（深色斑，玳瑁共用）（#259 第 23 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/ear_L__tufted_large__fur_base.png`
+- **上傳 2（同部件 Patch A）：** `art-assets/batches/batch-12/ear_L__tufted_large__mask_calico_patch_a.png`
+- **存檔完整路徑：** `art-assets/batches/batch-12/ear_L__tufted_large__mask_calico_patch_b.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for ear_L (tufted_large). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a complementary white patch toward the inner tip, strictly outside the second reference patch A including feathered edges inside the silhouette. Show only B. Leave a black gap from A. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 12-12｜左耳・大簇毛耳・重點色（#259 第 24 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/ear_L__tufted_large__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-12/ear_L__tufted_large__mask_colorpoint.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for ear_L (tufted_large). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a soft dark-point gradient represented in white, strongest at the ear tip and fading toward the root inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 12-13｜右耳・折耳・三花 A（橘斑）（#259 第 25 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/ear_R__folded_tip__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-12/ear_R__folded_tip__mask_calico_patch_a.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for ear_R (folded_tip). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint one organic white patch along the outer ear edge, leaving room for patch B inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 12-14｜右耳・折耳・三花 B（深色斑，玳瑁共用）（#259 第 26 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/ear_R__folded_tip__fur_base.png`
+- **上傳 2（同部件 Patch A）：** `art-assets/batches/batch-12/ear_R__folded_tip__mask_calico_patch_a.png`
+- **存檔完整路徑：** `art-assets/batches/batch-12/ear_R__folded_tip__mask_calico_patch_b.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for ear_R (folded_tip). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a complementary white patch toward the inner tip, strictly outside the second reference patch A including feathered edges inside the silhouette. Show only B. Leave a black gap from A. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 12-15｜右耳・折耳・重點色（#259 第 27 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/ear_R__folded_tip__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-12/ear_R__folded_tip__mask_colorpoint.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for ear_R (folded_tip). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a soft dark-point gradient represented in white, strongest at the ear tip and fading toward the root inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 12-16｜右耳・中尖耳・三花 A（橘斑）（#259 第 28 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/ear_R__pointed_medium__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-12/ear_R__pointed_medium__mask_calico_patch_a.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for ear_R (pointed_medium). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint one organic white patch along the outer ear edge, leaving room for patch B inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 12-17｜右耳・中尖耳・三花 B（深色斑，玳瑁共用）（#259 第 29 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/ear_R__pointed_medium__fur_base.png`
+- **上傳 2（同部件 Patch A）：** `art-assets/batches/batch-12/ear_R__pointed_medium__mask_calico_patch_a.png`
+- **存檔完整路徑：** `art-assets/batches/batch-12/ear_R__pointed_medium__mask_calico_patch_b.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for ear_R (pointed_medium). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a complementary white patch toward the inner tip, strictly outside the second reference patch A including feathered edges inside the silhouette. Show only B. Leave a black gap from A. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 12-18｜右耳・中尖耳・重點色（#259 第 30 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/ear_R__pointed_medium__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-12/ear_R__pointed_medium__mask_colorpoint.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for ear_R (pointed_medium). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a soft dark-point gradient represented in white, strongest at the ear tip and fading toward the root inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 12-19｜右耳・小圓耳・三花 A（橘斑）（#259 第 31 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/exotic_flat_face/ear_R__small_round__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-12/ear_R__small_round__mask_calico_patch_a.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for ear_R (small_round). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint one organic white patch along the outer ear edge, leaving room for patch B inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 12-20｜右耳・小圓耳・三花 B（深色斑，玳瑁共用）（#259 第 32 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/exotic_flat_face/ear_R__small_round__fur_base.png`
+- **上傳 2（同部件 Patch A）：** `art-assets/batches/batch-12/ear_R__small_round__mask_calico_patch_a.png`
+- **存檔完整路徑：** `art-assets/batches/batch-12/ear_R__small_round__mask_calico_patch_b.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for ear_R (small_round). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a complementary white patch toward the inner tip, strictly outside the second reference patch A including feathered edges inside the silhouette. Show only B. On the 1024x1024 canvas, leave at least 12 pixels of pure black (#000000) between the outermost feathered edges of Patch A and Patch B. If space is tight, paint a smaller Patch B while keeping it entirely inside the ear silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 12-21｜右耳・小圓耳・重點色（#259 第 33 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/exotic_flat_face/ear_R__small_round__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-12/ear_R__small_round__mask_colorpoint.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for ear_R (small_round). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a soft dark-point gradient represented in white, strongest at the ear tip and fading toward the root inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 12-22｜右耳・大簇毛耳・三花 A（橘斑）（#259 第 34 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/ear_R__tufted_large__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-12/ear_R__tufted_large__mask_calico_patch_a.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for ear_R (tufted_large). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint one organic white patch along the outer ear edge, leaving room for patch B inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 12-23｜右耳・大簇毛耳・三花 B（深色斑，玳瑁共用）（#259 第 35 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/ear_R__tufted_large__fur_base.png`
+- **上傳 2（同部件 Patch A）：** `art-assets/batches/batch-12/ear_R__tufted_large__mask_calico_patch_a.png`
+- **存檔完整路徑：** `art-assets/batches/batch-12/ear_R__tufted_large__mask_calico_patch_b.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for ear_R (tufted_large). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a complementary white patch toward the inner tip, strictly outside the second reference patch A including feathered edges inside the silhouette. Show only B. Leave a black gap from A. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 12-24｜右耳・大簇毛耳・重點色（#259 第 36 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/ear_R__tufted_large__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-12/ear_R__tufted_large__mask_colorpoint.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for ear_R (tufted_large). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a soft dark-point gradient represented in white, strongest at the ear tip and fading toward the root inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+### 3.5 第 13 批（`batch-13`）｜後肢遮罩，共 12 張
+
+**輸出目錄**　`art-assets/batches/batch-13/`  
+左右件及兩種腿型分開產出。雙色白襪用清楚的毛邊，重點色用漸層，虎斑保留條紋間距。四肢三花沿用 #250 batch-10。
+
+#### 13-01｜左後肢・短腿・雙色白襪（#259 第 37 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/leg_L__short_legs__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-13/leg_L__short_legs__mask_bicolor_tuxedo.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for leg_L (short_legs). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a clean white sock over the paw with an irregular soft fur edge at the ankle inside the silhouette. Fit the markings to this short limb without stretching it. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 13-02｜左後肢・短腿・重點色（#259 第 38 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/leg_L__short_legs__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-13/leg_L__short_legs__mask_colorpoint.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for leg_L (short_legs). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a graduated white point over the paw and lower limb, fading upward toward the body inside the silhouette. Fit the markings to this short limb without stretching it. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 13-03｜左後肢・短腿・虎斑（#259 第 39 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/leg_L__short_legs__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-13/leg_L__short_legs__mask_tabby_mackerel.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for leg_L (short_legs). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint two tapered curved white mackerel bands wrapping the limb above the paw, with open gaps inside the silhouette. Fit the markings to this short limb without stretching it. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 13-04｜左後肢・標準・雙色白襪（#259 第 40 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/exotic_flat_face/leg_L__standard__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-13/leg_L__standard__mask_bicolor_tuxedo.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for leg_L (standard). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a clean white sock over the paw with an irregular soft fur edge at the ankle inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 13-05｜左後肢・標準・重點色（#259 第 41 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/exotic_flat_face/leg_L__standard__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-13/leg_L__standard__mask_colorpoint.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for leg_L (standard). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a graduated white point over the paw and lower limb, fading upward toward the body inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 13-06｜左後肢・標準・虎斑（#259 第 42 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/exotic_flat_face/leg_L__standard__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-13/leg_L__standard__mask_tabby_mackerel.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for leg_L (standard). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint two tapered curved white mackerel bands wrapping the limb above the paw, with open gaps inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 13-07｜右後肢・短腿・雙色白襪（#259 第 43 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/leg_R__short_legs__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-13/leg_R__short_legs__mask_bicolor_tuxedo.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for leg_R (short_legs). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a clean white sock over the paw with an irregular soft fur edge at the ankle inside the silhouette. Fit the markings to this short limb without stretching it. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 13-08｜右後肢・短腿・重點色（#259 第 44 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/leg_R__short_legs__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-13/leg_R__short_legs__mask_colorpoint.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for leg_R (short_legs). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a graduated white point over the paw and lower limb, fading upward toward the body inside the silhouette. Fit the markings to this short limb without stretching it. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 13-09｜右後肢・短腿・虎斑（#259 第 45 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/leg_R__short_legs__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-13/leg_R__short_legs__mask_tabby_mackerel.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for leg_R (short_legs). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint two tapered curved white mackerel bands wrapping the limb above the paw, with open gaps inside the silhouette. Fit the markings to this short limb without stretching it. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 13-10｜右後肢・標準・雙色白襪（#259 第 46 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/exotic_flat_face/leg_R__standard__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-13/leg_R__standard__mask_bicolor_tuxedo.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for leg_R (standard). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a clean white sock over the paw with an irregular soft fur edge at the ankle inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 13-11｜右後肢・標準・重點色（#259 第 47 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/exotic_flat_face/leg_R__standard__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-13/leg_R__standard__mask_colorpoint.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for leg_R (standard). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a graduated white point over the paw and lower limb, fading upward toward the body inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 13-12｜右後肢・標準・虎斑（#259 第 48 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/exotic_flat_face/leg_R__standard__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-13/leg_R__standard__mask_tabby_mackerel.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for leg_R (standard). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint two tapered curved white mackerel bands wrapping the limb above the paw, with open gaps inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+### 3.6 第 14 批（`batch-14`）｜尾巴遮罩，共 20 張
+
+**輸出目錄**　`art-assets/batches/batch-14/`  
+三花 A、B 依序製作。B 須上傳該組毛底及剛存好的 A，兩片白色區域不得重疊。B 同時供玳瑁使用。
+
+#### 14-01｜尾巴・蓬鬆羽尾・三花 A（橘斑）（#259 第 49 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/tail__fluffy_plume__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-14/tail__fluffy_plume__mask_calico_patch_a.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for tail (fluffy_plume). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint one organic white patch near the tail root, leaving the distal area free for patch B inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 14-02｜尾巴・蓬鬆羽尾・三花 B（深色斑，玳瑁共用）（#259 第 50 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/tail__fluffy_plume__fur_base.png`
+- **上傳 2（同部件 Patch A）：** `art-assets/batches/batch-14/tail__fluffy_plume__mask_calico_patch_a.png`
+- **存檔完整路徑：** `art-assets/batches/batch-14/tail__fluffy_plume__mask_calico_patch_b.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for tail (fluffy_plume). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a complementary distal white patch, strictly outside the second reference patch A including feathered edges inside the silhouette. Show only B. Leave a black gap from A. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 14-03｜尾巴・蓬鬆羽尾・重點色（#259 第 51 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/tail__fluffy_plume__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-14/tail__fluffy_plume__mask_colorpoint.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for tail (fluffy_plume). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a soft white gradient strongest at the distal tail tip, fading along its curve toward the root inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 14-04｜尾巴・蓬鬆羽尾・星空（#259 第 52 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/tail__fluffy_plume__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-14/tail__fluffy_plume__mask_starry_rare.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for tail (fluffy_plume). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a sparse trail of delicate white four-point stars and tiny specks along the tail curve, leaving clear space between stars inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 14-05｜尾巴・蓬鬆羽尾・虎斑（#259 第 53 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/tail__fluffy_plume__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-14/tail__fluffy_plume__mask_tabby_mackerel.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for tail (fluffy_plume). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint three tapered, separated white tabby bands perpendicular to the local tail curve, fitting the available length inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 14-06｜尾巴・麒麟尾・三花 A（橘斑）（#259 第 54 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/tail__kinked_kirin__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-14/tail__kinked_kirin__mask_calico_patch_a.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for tail (kinked_kirin). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint one organic white patch near the tail root, leaving the distal area free for patch B inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 14-07｜尾巴・麒麟尾・三花 B（深色斑，玳瑁共用）（#259 第 55 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/tail__kinked_kirin__fur_base.png`
+- **上傳 2（同部件 Patch A）：** `art-assets/batches/batch-14/tail__kinked_kirin__mask_calico_patch_a.png`
+- **存檔完整路徑：** `art-assets/batches/batch-14/tail__kinked_kirin__mask_calico_patch_b.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for tail (kinked_kirin). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a complementary distal white patch, strictly outside the second reference patch A including feathered edges inside the silhouette. Show only B. Leave a black gap from A. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 14-08｜尾巴・麒麟尾・重點色（#259 第 56 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/tail__kinked_kirin__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-14/tail__kinked_kirin__mask_colorpoint.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for tail (kinked_kirin). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a soft white gradient strongest at the distal tail tip, fading along its curve toward the root inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 14-09｜尾巴・麒麟尾・星空（#259 第 57 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/tail__kinked_kirin__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-14/tail__kinked_kirin__mask_starry_rare.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for tail (kinked_kirin). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a sparse trail of delicate white four-point stars and tiny specks along the tail curve, leaving clear space between stars inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 14-10｜尾巴・麒麟尾・虎斑（#259 第 58 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/tail__kinked_kirin__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-14/tail__kinked_kirin__mask_tabby_mackerel.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for tail (kinked_kirin). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint three tapered, separated white tabby bands perpendicular to the local tail curve, fitting the available length inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 14-11｜尾巴・長直尾・三花 A（橘斑）（#259 第 59 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/tail__long_straight__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-14/tail__long_straight__mask_calico_patch_a.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for tail (long_straight). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint one organic white patch near the tail root, leaving the distal area free for patch B inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 14-12｜尾巴・長直尾・三花 B（深色斑，玳瑁共用）（#259 第 60 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/tail__long_straight__fur_base.png`
+- **上傳 2（同部件 Patch A）：** `art-assets/batches/batch-14/tail__long_straight__mask_calico_patch_a.png`
+- **存檔完整路徑：** `art-assets/batches/batch-14/tail__long_straight__mask_calico_patch_b.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for tail (long_straight). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a complementary distal white patch, strictly outside the second reference patch A including feathered edges inside the silhouette. Show only B. Leave a black gap from A. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 14-13｜尾巴・長直尾・重點色（#259 第 61 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/tail__long_straight__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-14/tail__long_straight__mask_colorpoint.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for tail (long_straight). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a soft white gradient strongest at the distal tail tip, fading along its curve toward the root inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 14-14｜尾巴・長直尾・星空（#259 第 62 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/tail__long_straight__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-14/tail__long_straight__mask_starry_rare.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for tail (long_straight). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a sparse trail of delicate white four-point stars and tiny specks along the tail curve, leaving clear space between stars inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 14-15｜尾巴・長直尾・虎斑（#259 第 63 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/shared_variants/tail__long_straight__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-14/tail__long_straight__mask_tabby_mackerel.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for tail (long_straight). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint three tapered, separated white tabby bands perpendicular to the local tail curve, fitting the available length inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 14-16｜尾巴・短尾・三花 A（橘斑）（#259 第 64 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/exotic_flat_face/tail__short_bobtail__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-14/tail__short_bobtail__mask_calico_patch_a.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for tail (short_bobtail). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint one organic white patch near the tail root, leaving the distal area free for patch B inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 14-17｜尾巴・短尾・三花 B（深色斑，玳瑁共用）（#259 第 65 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/exotic_flat_face/tail__short_bobtail__fur_base.png`
+- **上傳 2（同部件 Patch A）：** `art-assets/batches/batch-14/tail__short_bobtail__mask_calico_patch_a.png`
+- **存檔完整路徑：** `art-assets/batches/batch-14/tail__short_bobtail__mask_calico_patch_b.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for tail (short_bobtail). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a complementary distal white patch, strictly outside the second reference patch A including feathered edges inside the silhouette. Show only B. Leave a black gap from A. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 14-18｜尾巴・短尾・重點色（#259 第 66 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/exotic_flat_face/tail__short_bobtail__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-14/tail__short_bobtail__mask_colorpoint.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for tail (short_bobtail). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a soft white gradient strongest at the distal tail tip, fading along its curve toward the root inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 14-19｜尾巴・短尾・星空（#259 第 67 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/exotic_flat_face/tail__short_bobtail__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-14/tail__short_bobtail__mask_starry_rare.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for tail (short_bobtail). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint a sparse trail of delicate white four-point stars and tiny specks along the tail curve, leaving clear space between stars inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+#### 14-20｜尾巴・短尾・虎斑（#259 第 68 張）
+
+- [x] 已產出並存檔
+- **上傳 1（毛底）：** `assets/cats/exotic_flat_face/tail__short_bobtail__fur_base.png`
+- **存檔完整路徑：** `art-assets/batches/batch-14/tail__short_bobtail__mask_tabby_mackerel.png`
+- **Prompt：**
+
+```text
+Create ONE 1024x1024 grayscale fur mask for tail (short_bobtail). Pixel-lock the silhouette to reference 1. No shifting, resizing, mirroring, rotation or cropping. Paint three tapered, separated white tabby bands perpendicular to the local tail curve, fitting the available length inside the silhouette. Pure white (#FFFFFF) marks on opaque black (#000000), grayscale only for soft fur edges or gradients. Keep all other pixels black. No base art, color, outline, text or transparency.
+```
+
+---
+
+<a id="sec-250"></a>
+
+## 四、#250｜四肢三花遮罩（`batch-10`，16 張）
+
+- **來源 Issue：** [#250](https://github.com/blissjoy/shinuan/issues/250)（有效保留部分：`batch-10` 留言）
+- **保留範圍聲明：** 同 Issue 舊版 `batch-08`（姿勢毛底／線稿）與舊版 `batch-09`（姿勢花色遮罩）已廢棄，並由 `#260`（見[第二章](#sec-260)）正式取代；本節僅保留現行有效之 `batch-10` 四肢三花遮罩（16 張）。
+
+- **用途：** 解決三花貓（`calico`）在站／坐姿四肢（`arm_L`、`arm_R`、`leg_L`、`leg_R`，含 `standard` 與 `short_legs` 兩變體）無遮罩導致與趴睡／翻肚手腳花色不一致的問題。
+- **規範（對齊 `docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md`）：**
+  - 一律 **純黑底 `#000000` ＋ 柔和白色毛刷 `#FFFFFF`**（不畫線稿、不畫陰影、不畫肉球、不溢出輪廓）。
+  - 每一組的 **`patch_a`（橘斑）** 與 **`patch_b`（黑／藍灰斑）** 區域互補不重疊，且四隻手腳的腳掌下緣保持純黑（留白毛襪子），上方臂／腿外側帶自然柔和斑塊。
+- **輸出目錄：** `art-assets/batches/batch-10/`
+
+---
+
+### 4.1 標準四肢 `standard`（8 張）
+
+#### 10-1-A `arm_L__standard__mask_calico_patch_a.png`
+- **上傳圖片（1 張）：**
+  - `assets/cats/exotic_flat_face/arm_L__standard__fur_base.png`
+- **存檔完整路徑：**
+  - `art-assets/batches/batch-10/arm_L__standard__mask_calico_patch_a.png`
+- **Prompt：**
+```text
+Create a strict black-and-white fur pattern mask aligned pixel-for-pixel to the uploaded left front cat arm silhouette (arm_L__standard__fur_base.png), 1:1 square canvas. Pure solid black background (#000000) everywhere outside the painted patch. Paint ONE organic soft-edged calico ginger patch in pure white (#FFFFFF) using soft feathery colored-pencil fur brush strokes on the upper-outer shoulder/forearm area only, covering about 35% of the arm. Leave the lower paw and toes completely pure black (#000000) for a cute white sock. No outlines, no grayscale shading, no paw pads, no text, strictly #000000 and #FFFFFF only, exact silhouette alignment.
+```
+
+#### 10-1-B `arm_L__standard__mask_calico_patch_b.png`
+- **上傳圖片（2 張）：**
+  - `assets/cats/exotic_flat_face/arm_L__standard__fur_base.png`
+  - `art-assets/batches/batch-10/arm_L__standard__mask_calico_patch_a.png`
+- **存檔完整路徑：**
+  - `art-assets/batches/batch-10/arm_L__standard__mask_calico_patch_b.png`
+- **Prompt：**
+```text
+Create a strict black-and-white complementary calico patch B mask aligned pixel-for-pixel to the uploaded arm_L silhouette, 1:1 square canvas. Pure solid black background (#000000). Paint ONE small organic soft-edged patch in pure white (#FFFFFF) using soft feathery fur brush strokes on the mid-inner side of the forearm (about 20% area), strictly NOT overlapping the white area of the uploaded patch_a mask. Leave the lower paw completely pure black (#000000). No outlines, no shading, strictly #000000 and #FFFFFF only.
+```
+
+#### 10-2-A `arm_R__standard__mask_calico_patch_a.png`
+- **上傳圖片（1 張）：**
+  - `assets/cats/exotic_flat_face/arm_R__standard__fur_base.png`
+- **存檔完整路徑：**
+  - `art-assets/batches/batch-10/arm_R__standard__mask_calico_patch_a.png`
+- **Prompt：**
+```text
+Create a strict black-and-white fur pattern mask aligned pixel-for-pixel to the uploaded right front cat arm silhouette (arm_R__standard__fur_base.png), 1:1 square canvas. Pure solid black background (#000000). Paint ONE organic soft-edged calico patch in pure white (#FFFFFF) using soft feathery fur brush strokes on the mid-outer forearm (about 28% area, asymmetric from the left arm). Leave the lower paw completely pure black (#000000). No outlines, no shading, strictly #000000 and #FFFFFF only.
+```
+
+#### 10-2-B `arm_R__standard__mask_calico_patch_b.png`
+- **上傳圖片（2 張）：**
+  - `assets/cats/exotic_flat_face/arm_R__standard__fur_base.png`
+  - `art-assets/batches/batch-10/arm_R__standard__mask_calico_patch_a.png`
+- **存檔完整路徑：**
+  - `art-assets/batches/batch-10/arm_R__standard__mask_calico_patch_b.png`
+- **Prompt：**
+```text
+Create a strict black-and-white complementary calico patch B mask aligned pixel-for-pixel to the uploaded arm_R silhouette, 1:1 square canvas. Pure solid black background (#000000). Paint ONE organic soft-edged patch in pure white (#FFFFFF) using soft feathery fur brush strokes on the upper shoulder area (about 25% area), strictly NOT overlapping the uploaded patch_a mask. Leave the lower paw completely pure black (#000000). No outlines, no shading, strictly #000000 and #FFFFFF only.
+```
+
+#### 10-3-A `leg_L__standard__mask_calico_patch_a.png`
+- **上傳圖片（1 張）：**
+  - `assets/cats/exotic_flat_face/leg_L__standard__fur_base.png`
+- **存檔完整路徑：**
+  - `art-assets/batches/batch-10/leg_L__standard__mask_calico_patch_a.png`
+- **Prompt：**
+```text
+Create a strict black-and-white fur pattern mask aligned pixel-for-pixel to the uploaded left hind cat leg silhouette (leg_L__standard__fur_base.png), 1:1 square canvas. Pure solid black background (#000000). Paint ONE organic soft-edged calico patch in pure white (#FFFFFF) using soft feathery fur brush strokes on the upper-outer thigh (about 38% area). Leave the lower foot and toes completely pure black (#000000) for a white sock. No outlines, no shading, strictly #000000 and #FFFFFF only.
+```
+
+#### 10-3-B `leg_L__standard__mask_calico_patch_b.png`
+- **上傳圖片（2 張）：**
+  - `assets/cats/exotic_flat_face/leg_L__standard__fur_base.png`
+  - `art-assets/batches/batch-10/leg_L__standard__mask_calico_patch_a.png`
+- **存檔完整路徑：**
+  - `art-assets/batches/batch-10/leg_L__standard__mask_calico_patch_b.png`
+- **Prompt：**
+```text
+Create a strict black-and-white complementary calico patch B mask aligned pixel-for-pixel to the uploaded leg_L silhouette, 1:1 square canvas. Pure solid black background (#000000). Paint ONE small organic soft-edged patch in pure white (#FFFFFF) using soft feathery fur brush strokes on the lower-outer thigh/knee area (about 20% area), strictly NOT overlapping the uploaded patch_a mask. Leave the foot completely pure black (#000000). No outlines, no shading, strictly #000000 and #FFFFFF only.
+```
+
+#### 10-4-A `leg_R__standard__mask_calico_patch_a.png`
+- **上傳圖片（1 張）：**
+  - `assets/cats/exotic_flat_face/leg_R__standard__fur_base.png`
+- **存檔完整路徑：**
+  - `art-assets/batches/batch-10/leg_R__standard__mask_calico_patch_a.png`
+- **Prompt：**
+```text
+Create a strict black-and-white fur pattern mask aligned pixel-for-pixel to the uploaded right hind cat leg silhouette (leg_R__standard__fur_base.png), 1:1 square canvas. Pure solid black background (#000000). Paint ONE organic soft-edged calico patch in pure white (#FFFFFF) using soft feathery fur brush strokes on the lower-outer thigh/hip curve (about 30% area, asymmetric from leg_L). Leave the foot completely pure black (#000000). No outlines, no shading, strictly #000000 and #FFFFFF only.
+```
+
+#### 10-4-B `leg_R__standard__mask_calico_patch_b.png`
+- **上傳圖片（2 張）：**
+  - `assets/cats/exotic_flat_face/leg_R__standard__fur_base.png`
+  - `art-assets/batches/batch-10/leg_R__standard__mask_calico_patch_a.png`
+- **存檔完整路徑：**
+  - `art-assets/batches/batch-10/leg_R__standard__mask_calico_patch_b.png`
+- **Prompt：**
+```text
+Create a strict black-and-white complementary calico patch B mask aligned pixel-for-pixel to the uploaded leg_R silhouette, 1:1 square canvas. Pure solid black background (#000000). Paint ONE organic soft-edged patch in pure white (#FFFFFF) using soft feathery fur brush strokes on the upper thigh/hip area (about 28% area), strictly NOT overlapping the uploaded patch_a mask. Leave the foot completely pure black (#000000). No outlines, no shading, strictly #000000 and #FFFFFF only.
+```
+
+---
+
+### 4.2 短腿四肢 `short_legs`（8 張）
+
+#### 10-5-A `arm_L__short_legs__mask_calico_patch_a.png`
+- **上傳圖片（1 張）：**
+  - `assets/cats/shared_variants/arm_L__short_legs__fur_base.png`
+- **存檔完整路徑：**
+  - `art-assets/batches/batch-10/arm_L__short_legs__mask_calico_patch_a.png`
+- **Prompt：**
+```text
+Create a strict black-and-white fur pattern mask aligned pixel-for-pixel to the uploaded short-legged left front cat arm silhouette (arm_L__short_legs__fur_base.png), 1:1 square canvas. Pure solid black background (#000000). Paint ONE organic soft-edged calico patch in pure white (#FFFFFF) using soft feathery fur brush strokes on the upper-outer arm (about 35% area). Leave the lower paw completely pure black (#000000). No outlines, no shading, strictly #000000 and #FFFFFF only.
+```
+
+#### 10-5-B `arm_L__short_legs__mask_calico_patch_b.png`
+- **上傳圖片（2 張）：**
+  - `assets/cats/shared_variants/arm_L__short_legs__fur_base.png`
+  - `art-assets/batches/batch-10/arm_L__short_legs__mask_calico_patch_a.png`
+- **存檔完整路徑：**
+  - `art-assets/batches/batch-10/arm_L__short_legs__mask_calico_patch_b.png`
+- **Prompt：**
+```text
+Create a strict black-and-white complementary calico patch B mask aligned pixel-for-pixel to the uploaded short-legged arm_L silhouette, 1:1 square canvas. Pure solid black background (#000000). Paint ONE small organic soft-edged patch in pure white (#FFFFFF) using soft feathery fur brush strokes on the mid-inner side (about 20% area), strictly NOT overlapping the uploaded patch_a mask. Leave the lower paw completely pure black (#000000). No outlines, no shading, strictly #000000 and #FFFFFF only.
+```
+
+#### 10-6-A `arm_R__short_legs__mask_calico_patch_a.png`
+- **上傳圖片（1 張）：**
+  - `assets/cats/shared_variants/arm_R__short_legs__fur_base.png`
+- **存檔完整路徑：**
+  - `art-assets/batches/batch-10/arm_R__short_legs__mask_calico_patch_a.png`
+- **Prompt：**
+```text
+Create a strict black-and-white fur pattern mask aligned pixel-for-pixel to the uploaded short-legged right front cat arm silhouette (arm_R__short_legs__fur_base.png), 1:1 square canvas. Pure solid black background (#000000). Paint ONE organic soft-edged calico patch in pure white (#FFFFFF) using soft feathery fur brush strokes on the mid-outer arm (about 28% area). Leave the lower paw completely pure black (#000000). No outlines, no shading, strictly #000000 and #FFFFFF only.
+```
+
+#### 10-6-B `arm_R__short_legs__mask_calico_patch_b.png`
+- **上傳圖片（2 張）：**
+  - `assets/cats/shared_variants/arm_R__short_legs__fur_base.png`
+  - `art-assets/batches/batch-10/arm_R__short_legs__mask_calico_patch_a.png`
+- **存檔完整路徑：**
+  - `art-assets/batches/batch-10/arm_R__short_legs__mask_calico_patch_b.png`
+- **Prompt：**
+```text
+Create a strict black-and-white complementary calico patch B mask aligned pixel-for-pixel to the uploaded short-legged arm_R silhouette, 1:1 square canvas. Pure solid black background (#000000). Paint ONE organic soft-edged patch in pure white (#FFFFFF) using soft feathery fur brush strokes on the upper shoulder area (about 25% area), strictly NOT overlapping the uploaded patch_a mask. Leave the lower paw completely pure black (#000000). No outlines, no shading, strictly #000000 and #FFFFFF only.
+```
+
+#### 10-7-A `leg_L__short_legs__mask_calico_patch_a.png`
+- **上傳圖片（1 張）：**
+  - `assets/cats/shared_variants/leg_L__short_legs__fur_base.png`
+- **存檔完整路徑：**
+  - `art-assets/batches/batch-10/leg_L__short_legs__mask_calico_patch_a.png`
+- **Prompt：**
+```text
+Create a strict black-and-white fur pattern mask aligned pixel-for-pixel to the uploaded short-legged left hind cat leg silhouette (leg_L__short_legs__fur_base.png), 1:1 square canvas. Pure solid black background (#000000). Paint ONE organic soft-edged calico patch in pure white (#FFFFFF) using soft feathery fur brush strokes on the upper-outer thigh (about 35% area). Leave the foot completely pure black (#000000). No outlines, no shading, strictly #000000 and #FFFFFF only.
+```
+
+#### 10-7-B `leg_L__short_legs__mask_calico_patch_b.png`
+- **上傳圖片（2 張）：**
+  - `assets/cats/shared_variants/leg_L__short_legs__fur_base.png`
+  - `art-assets/batches/batch-10/leg_L__short_legs__mask_calico_patch_a.png`
+- **存檔完整路徑：**
+  - `art-assets/batches/batch-10/leg_L__short_legs__mask_calico_patch_b.png`
+- **Prompt：**
+```text
+Create a strict black-and-white complementary calico patch B mask aligned pixel-for-pixel to the uploaded short-legged leg_L silhouette, 1:1 square canvas. Pure solid black background (#000000). Paint ONE small organic soft-edged patch in pure white (#FFFFFF) using soft feathery fur brush strokes on the lower-outer thigh (about 20% area), strictly NOT overlapping the uploaded patch_a mask. Leave the foot completely pure black (#000000). No outlines, no shading, strictly #000000 and #FFFFFF only.
+```
+
+#### 10-8-A `leg_R__short_legs__mask_calico_patch_a.png`
+- **上傳圖片（1 張）：**
+  - `assets/cats/shared_variants/leg_R__short_legs__fur_base.png`
+- **存檔完整路徑：**
+  - `art-assets/batches/batch-10/leg_R__short_legs__mask_calico_patch_a.png`
+- **Prompt：**
+```text
+Create a strict black-and-white fur pattern mask aligned pixel-for-pixel to the uploaded short-legged right hind cat leg silhouette (leg_R__short_legs__fur_base.png), 1:1 square canvas. Pure solid black background (#000000). Paint ONE organic soft-edged calico patch in pure white (#FFFFFF) using soft feathery fur brush strokes on the lower-outer thigh (about 30% area). Leave the foot completely pure black (#000000). No outlines, no shading, strictly #000000 and #FFFFFF only.
+```
+
+#### 10-8-B `leg_R__short_legs__mask_calico_patch_b.png`
+- **上傳圖片（2 張）：**
+  - `assets/cats/shared_variants/leg_R__short_legs__fur_base.png`
+  - `art-assets/batches/batch-10/leg_R__short_legs__mask_calico_patch_a.png`
+- **存檔完整路徑：**
+  - `art-assets/batches/batch-10/leg_R__short_legs__mask_calico_patch_b.png`
+- **Prompt：**
+```text
+Create a strict black-and-white complementary calico patch B mask aligned pixel-for-pixel to the uploaded short-legged leg_R silhouette, 1:1 square canvas. Pure solid black background (#000000). Paint ONE organic soft-edged patch in pure white (#FFFFFF) using soft feathery fur brush strokes on the upper thigh/hip area (about 28% area), strictly NOT overlapping the uploaded patch_a mask. Leave the foot completely pure black (#000000). No outlines, no shading, strictly #000000 and #FFFFFF only.
+```
+
+---
+
+<a id="sec-230"></a>
+
+## 五、#230／#231｜領養與育種 UI 背景與 14 Icon（`SPEC-ADOPT-01` §5）
+
+- **唯一來源：** [`docs/specs/SPEC-ADOPT-01-adoption-breeding-ux.md`](SPEC-ADOPT-01-adoption-breeding-ux.md) §5（追蹤總單 [#230](https://github.com/blissjoy/shinuan/issues/230)／美術入庫與規格歸檔 [#231](https://github.com/blissjoy/shinuan/issues/231)，狀態：`CLOSED`）
+
+**規格對齊：** 本章比照 `docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md`（含 `#215`、`#165`、`#127` 產圖鐵律）整理 `SPEC-ADOPT-01` 領養繁育流程所需 AI 產圖項目與英文 Prompt。  
+**免產圖項目說明：** `CAT-01`～`CAT-03` 複用全專案 7 層 2D 貓咪渲染器（Batch 01–06 資產）；`UI-01`～`UI-08` 卡片／按鈕／膠囊／機率條／頭像實虛線框及 `VFX-01`（光圈）、`VFX-03`（過場）、`VFX-04`（彩蛋粒子）、`VFX-05`（柔霧／微馬賽克濾鏡）由前端 CSS/SVG/Canvas 實作，均不額外消耗生圖額度。
+
+### 5.1 產圖共通鐵律
+
+1. **背景色規範（嚴禁寫 `transparent background` 或棋盤格）：**
+   - **純空房／配對中控台背景（`BG-01`～`BG-04`）：** `768 × 1376 px` 8-bit RGB PNG（9:16 滿版，無透明通道），嚴禁出現任何貓咪、動物、UI 文字、按鈕或手機外框。
+   - **手繪小 Icon 與微互動貼紙（`P-05` / `P-06`）：** 採純綠幕 `#00FF00` 單色無陰影背景，以利批次去背切割為 `512 × 512` 透明 RGBA PNG。
+2. **固定畫風錨點（`docs/art-references/`）：**
+   - `4A.png`（色鉛筆／乾粉彩繪本筆觸、暖深棕 `#3A281E` 線稿、午後暖光基準）
+   - `05_father_room_v1.png`、`06_litter_room_v1.png`、`01_adoption_select_parents_v2.png`（構圖與配色基準）
+3. **防鎖額度節奏：** 嚴格單張生成、每 10 分鐘最多 1 張、絕不並行。
+
+### 5.2 產圖總覽清冊（進度：7/7 ✅ 全部完成並入庫）
+
+| 編號 | 對應 Spec 項目 | 目標檔名／入庫路徑 | 規格 | 狀態／來源 |
+| :--- | :--- | :--- | :--- | :--- |
+| `P-01` | `BG-01` 配對中控台底紋 | `assets/scene/backgrounds/room_bg__breeding_hub.png` | `768×1376` 8-bit RGB | ✅ 已入庫（`batch-08`／`#231`） |
+| `P-02` | `BG-02` 爸爸貓屋 | `assets/scene/backgrounds/room_bg__father_room.png` | `768×1376` 8-bit RGB | ✅ 已入庫（`batch-07`／`#215`） |
+| `P-03` | `BG-03` 媽媽貓屋 | `assets/scene/backgrounds/room_bg__mother_room.png` | `768×1376` 8-bit RGB | ✅ 已入庫（`batch-07`／`#215`） |
+| `P-04` | `BG-04` 暖暖育兒房背景 | `assets/scene/backgrounds/room_bg__litter_room.png` | `768×1376` 8-bit RGB | ✅ 已入庫（`batch-07`／`#215`） |
+| `P-05` | `ICO-06`～`ICO-12`＋`VFX-02`（8 顆） | `assets/scene/adoption-icons/`（8 張獨立 PNG） | `512×512` 8-bit RGBA | ✅ 已入庫（`batch-08`／`#231`） |
+| `P-06` | `ICO-01`～`ICO-05`（6 顆導覽與性別徽章） | `assets/scene/adoption-icons/`（6 張獨立 PNG） | `512×512` 8-bit RGBA | ✅ 已入庫（`batch-08`／`#231`） |
+| `P-07` | 方案 B 中控台基準圖 | `docs/art-references/01_adoption_select_parents_v2.png` | 9:19.5 UI 視覺基準 | ✅ 已入庫（`#231`） |
+
+### 5.3 場景與背景純底圖（`P-01`～`P-04`）
+
+#### `P-01`｜`BG-01` 拾起你我緣分暖奶油底紋（`room_bg__breeding_hub.png`｜`batch-08`）
+
+- **來源素材：** `art-assets/batches/batch-08/room_bg__breeding_hub.png`（`768 × 1376` 8-bit RGB PNG）
+- **Repo 路徑：** `assets/scene/backgrounds/room_bg__breeding_hub.png`
+- **參考圖：** `01_adoption_select_parents_v1.png`、`docs/art-references/4A.png`
+
+```text
+Create a full-bleed vertical mobile app background illustration (9:16 aspect ratio) for the cozy virtual pet cat app's breeding hub screen, matching the exact warm hand-drawn colored-pencil and dry-pastel picture-book texture of the uploaded reference images (01_adoption_select_parents_v1.png and 4A.png).
+
+CRITICAL REMOVAL RULES (CLEAN PAPER BACKDROP ONLY):
+- REMOVE ALL CATS completely. There must be ZERO cats, ZERO kittens, and ZERO animals.
+- REMOVE ALL UI ELEMENTS completely. There must be ZERO text, ZERO Chinese or English characters, ZERO cards, ZERO probability bars, ZERO circles, ZERO buttons, ZERO icons, ZERO arrows, and ZERO borders.
+- Full-bleed background texture ONLY: NO smartphone frame, NO desk, NO hands.
+
+VISUAL DESIGN:
+- Warm soft cream watercolor-paper background (#FBF4EA) with subtle organic fine paper grain and very gentle sunlit warmth glowing softly from the upper corners.
+- Very sparse, delicate, low-contrast hand-drawn colored-pencil corner doodles along the outer margins ONLY (keeping the entire central 85% area completely clean and uncluttered for app UI cards and buttons): two tiny soft pastel-pink cat paw prints (#E8A6A0) near the mid-right and lower-left edges, and a few tiny hand-drawn butter-yellow four-pointed sparkle stars near the lower-right edge, outlined gently in warm dark brown (#3A281E) at low visual weight.
+```
+
+#### `P-02`｜`BG-02` 爸爸貓屋純背景（`room_bg__father_room.png`｜`batch-07` 沿用 `#215`）
+
+- **來源素材：** `art-assets/batches/batch-07/room_bg__father_room.png`
+- **Repo 路徑：** `assets/scene/backgrounds/room_bg__father_room.png`
+- **參考圖：** `docs/art-references/05_father_room_v1.png`、`docs/art-references/4A.png`
+
+```text
+Create a full-bleed vertical mobile game room background illustration (9:16 aspect ratio) for the cozy virtual pet cat app, strictly based on the room layout, perspective, furniture placement, and warm hand-drawn colored-pencil picture-book art style of the uploaded reference image (05_father_room_v1.png and 4A.png).
+
+CRITICAL REMOVAL RULES (EMPTY ROOM ONLY):
+- REMOVE ALL CATS completely. There must be ZERO cats, ZERO kittens, and ZERO animals anywhere in the room (leave the window cushion, the cardboard box, the cat tree, and the round rug completely empty).
+- REMOVE ALL UI ELEMENTS completely. There must be ZERO text, ZERO Chinese or English characters, ZERO top bar, ZERO back arrow, ZERO pill badges, ZERO left/right navigation arrows, ZERO bottom avatar circles, ZERO bottom info sheet, ZERO buttons, ZERO pink glowing ring, ZERO floating hearts, ZERO "zzz", and ZERO motion lines.
+- Full-bleed room scene ONLY: NO smartphone frame, NO desk, NO hands, NO borders.
+
+SCENE & LAYOUT (slightly elevated front dollhouse view, matching 05_father_room_v1.png):
+- Visual style: warm hand-drawn colored-pencil and dry-pastel picture-book texture, warm dark-brown pencil line work (#3A281E), creamy honey and warm wooden tones, soft afternoon sunlight streaming in, subtle floating dust sparkles.
+- Left side: a tall wooden window with soft cream-colored tied-back curtains, warm sunlit garden foliage softly visible outside, and a cozy built-in window seat with a light cream tufted cushion and soft pastel coral/butter-yellow throw pillows.
+- Lower-left corner: an open brown cardboard box sitting empty on the floor, plus a small feather-wand toy lying nearby.
+- Center: warm honey-toned wooden plank floor with a large soft round butter-yellow fluffy rug in the center, and a small yarn ball + pom-pom toy resting near the right edge of the rug.
+- Right side: a tall multi-tier wooden and sisal-rope cat tree with cozy platforms, an empty cubby house, and a hanging fuzzy ball toy.
+- Keep the upper wall area and the very bottom floor edge clean and uncluttered so app UI overlays can sit naturally over them.
+```
+
+#### `P-03`｜`BG-03` 媽媽貓屋純背景（`room_bg__mother_room.png`｜`batch-07` 沿用 `#215`）
+
+- **來源素材：** `art-assets/batches/batch-07/room_bg__mother_room.png`
+- **Repo 路徑：** `assets/scene/backgrounds/room_bg__mother_room.png`
+- **參考圖：** `docs/art-references/05_father_room_v1.png`、`docs/art-references/4A.png`
+
+```text
+Create a full-bleed vertical mobile game room background illustration (9:16 aspect ratio) for the cozy virtual pet cat app, matching the exact same hand-drawn colored-pencil picture-book art style and slightly elevated front dollhouse perspective of the uploaded reference images (05_father_room_v1.png and 4A.png), designed as a gentle, cozy "mother cats' lounge room" companion to the father cats' room.
+
+CRITICAL REMOVAL RULES (EMPTY ROOM ONLY):
+- REMOVE ALL CATS completely. There must be ZERO cats, ZERO kittens, and ZERO animals anywhere in the room.
+- REMOVE ALL UI ELEMENTS completely. There must be ZERO text, ZERO characters, ZERO top bar, ZERO arrows, ZERO buttons, ZERO avatar circles, ZERO info cards, ZERO pink glowing rings, ZERO hearts, ZERO "zzz", and ZERO motion lines.
+- Full-bleed room scene ONLY: NO smartphone frame, NO desk, NO hands, NO borders.
+
+SCENE & LAYOUT (warm, gentle pastel-accented variation of the same cozy room structure):
+- Visual style: warm hand-drawn colored-pencil and dry-pastel picture-book texture, warm dark-brown pencil line work (#3A281E), soft cream paper walls, warm light-oak wooden floor, gentle afternoon sunlight, subtle floating dust sparkles.
+- Left side: a tall sunlit window with soft sheer cream-and-blush curtains, a small potted green plant on the sill, and a cozy window seat with a soft pastel pink-cream cushion and round floral/pastel throw pillows.
+- Lower-left corner: a cozy round woven wicker basket lined with a soft sage-green folded blanket (empty, ready for a cat to nap in), plus a pastel feather toy nearby.
+- Center: warm light wooden plank floor with a large soft round pastel blush-cream fluffy rug in the center, and a small pastel yarn ball resting near the edge.
+- Right side: a cozy multi-tier rounded wooden and sisal-rope cat tree with soft plush platforms, an empty round nest bed on top, and a hanging pastel pom-pom toy.
+- Keep the upper wall area and the very bottom floor edge clean and uncluttered so app UI overlays can sit naturally over them.
+```
+
+#### `P-04`｜`BG-04` 暖暖育兒房純背景（`room_bg__litter_room.png`｜`batch-07` 沿用 `#215`）
+
+- **來源素材：** `art-assets/batches/batch-07/room_bg__litter_room.png`
+- **Repo 路徑：** `assets/scene/backgrounds/room_bg__litter_room.png`
+- **參考圖：** `docs/art-references/06_litter_room_v1.png`、`docs/art-references/4A.png`
+
+```text
+Create a full-bleed vertical mobile game room background illustration (9:16 aspect ratio) for the cozy virtual pet cat app, strictly based on the nursery room layout, perspective, furniture placement, and warm hand-drawn colored-pencil picture-book art style of the uploaded reference image (06_litter_room_v1.png and 4A.png).
+
+CRITICAL REMOVAL RULES (EMPTY ROOM ONLY):
+- REMOVE ALL CATS completely. There must be ZERO adult cats, ZERO kittens, and ZERO animals anywhere in the room (leave the fluffy round nest bed, the low cat perch, and the entire wooden floor completely empty).
+- REMOVE ALL UI ELEMENTS completely. There must be ZERO text, ZERO Chinese or English characters, ZERO top bar, ZERO back arrow, ZERO pill badges, ZERO sparkles around text, ZERO bottom kitten avatar circles, ZERO bottom info sheet, ZERO buttons, ZERO pink glowing ring, ZERO floating hearts, ZERO "zzz", and ZERO motion lines.
+- Full-bleed room scene ONLY: NO smartphone frame, NO desk, NO hands, NO borders.
+
+SCENE & LAYOUT (slightly elevated front dollhouse view, matching 06_litter_room_v1.png):
+- Visual style: warm hand-drawn colored-pencil and dry-pastel picture-book texture, warm dark-brown pencil line work (#3A281E), creamy paper walls, warm honey-toned wooden plank floor, soft afternoon sunlight streaming diagonally from the window, subtle floating dust sparkles.
+- Upper-center/right wall: a sunlit wooden window with soft cream tied-back curtains and a potted green leafy plant in a terracotta pot resting on the windowsill.
+- Left side: a large, plush, fluffy round cream-white cat nest bed sitting empty against the wall.
+- Center-back along the wall: a pastel pink ceramic food bowl and a soft light-blue water bowl sitting neatly side by side.
+- Right side: a low single-tier sisal-rope cat scratching post with a round wooden top perch (empty), next to a small low wooden cubby box with a small fabric toy mouse resting on top.
+- Center/foreground wooden floor: clean open warm wooden plank floor with a small round yarn ball resting gently near the lower-right floor area, leaving ample uncluttered floor space for cats/kittens and bottom UI overlays.
+- Keep the upper wall area and the very bottom floor edge clean and uncluttered so app UI overlays can sit naturally over them.
+```
+
+### 5.4 手繪小 Icon、徽章與微互動貼紙（`P-05`～`P-06`，純綠幕 `#00FF00`）
+
+#### `P-05`｜`ICO-06`～`ICO-12`＋`VFX-02` 繪本特色徽章與特效 8 合 1（`batch-08`）
+
+- **來源素材：** `art-assets/batches/batch-08/cutouts/`（8 張獨立 `512×512` 透明 RGBA PNG）
+- **Repo 路徑：** `assets/scene/adoption-icons/`（`ico_06_cat_paw.png`、`ico_07_double_heart.png`、`ico_08_sparkle_stars.png`、`ico_09_mystery_question.png`、`ico_10_easter_egg_crown.png`、`ico_11_random_dice.png`、`ico_12_guide_book.png`、`vfx_02_sleep_zzz.png`）
+- **參考圖：** `docs/art-references/06_litter_room_v1.png`、`docs/art-references/4A.png`
+- **Prompt 備註：** `docs/specs/SPEC-ADOPT-01-adoption-breeding-ux.md` §5.4 原文未附 `P-05` 英文 Prompt 段落，僅載明上述素材、Repo 入庫路徑與參考圖。
+
+#### `P-06`｜`ICO-01`～`ICO-05` 導覽與基礎徽章 6 合 1（`batch-08`）
+
+- **來源素材：** `art-assets/batches/batch-08/cutouts/`（6 張獨立 `512×512` 透明 RGBA PNG）
+- **Repo 路徑：** `assets/scene/adoption-icons/`（`ico_01_back_arrow.png`、`ico_02_room_chevron_left.png`、`ico_03_breed_dropdown.png`、`ico_04a_gender_male.png`、`ico_04b_gender_female.png`、`ico_05_selected_check.png`）
+- **參考圖：** `01_adoption_select_parents_v1.png`、`docs/art-references/4A.png`
+
+```text
+Create a 1024x1024 square 2D mobile game UI navigation icon sprite sheet arranged in a clean, evenly spaced 3-column by 2-row grid (6 isolated hand-drawn icons total, with generous empty green space between every icon so each can be cleanly cropped into individual sprites).
+
+VISUAL STYLE & CHROMA-KEY RULES:
+- Match the exact warm hand-drawn colored-pencil and dry-pastel picture-book style of the uploaded reference images: soft rounded warm dark-brown pencil outlines (#3A281E), subtle cream sticker outer rim, pastel coral-pink (#E8A6A0), soft sky-blue (#A9CBE3), blush pink (#F7C8C4), warm cream (#FBF4EA), and gentle colored-pencil shading.
+- Background MUST be 100% flat, uniform, solid bright chroma-key green (#00FF00) everywhere behind and between the icons. NO grid lines, NO borders, NO boxes, NO text labels, NO drop shadows, NO green color spill on the icons, NO checkerboard.
+
+EXACT 6 ICONS (left to right, top row then bottom row):
+Row 1:
+1. Back arrow (ICO-01): a chunky, friendly hand-drawn left-pointing arrow (←) in warm dark brown (#3A281E) with a subtle cream sticker outer rim.
+2. Room switch chevron (ICO-02): a soft cream circular button (#FBF4EA) outlined in warm dark brown (#3A281E) with a hand-drawn left chevron (<) centered inside (can be mirrored for right).
+3. Breed dropdown triangle (ICO-03): a small cute rounded downward-pointing triangle caret (▾) in warm dark brown (#3A281E) with a subtle cream sticker outer rim.
+
+Row 2:
+4. Male badge (ICO-04a): a soft pastel sky-blue circle (#A9CBE3) outlined in warm dark brown (#3A281E) with a hand-drawn male symbol (♂) centered inside.
+5. Female badge (ICO-04b): a soft pastel blush-pink circle (#F7C8C4) outlined in warm dark brown (#3A281E) with a hand-drawn female symbol (♀) centered inside.
+6. Selected checkmark badge (ICO-05): a warm pastel coral-pink circle (#E8A6A0) outlined in warm dark brown (#3A281E) with a crisp cream-white hand-drawn checkmark (✓) centered inside.
+```
+
+### 5.5 方案 B 視覺基準示意圖更新（`P-07`）
+
+#### `P-07`｜`01_adoption_select_parents_v2.png` 拾起你我緣分方案 B 視覺基準圖（3 實框柔霧＋2 虛線問號）
+
+- **Repo 路徑：** `docs/art-references/01_adoption_select_parents_v2.png`
+- **用途：** 更新 `#127` 舊版 4 格鎖頭初稿，作為前端實作 `SPEC-ADOPT-01` 方案 B（5 格橫排：3 實線柔霧花色＋2 虛線問號槽）與定案 UI 名詞之視覺驗收基準（註：圖面底部之「怎麼挑爸媽？」連結於本輪依 PO 2026-12-13 裁定暫時隱藏）。
+- **參考圖：** `01_adoption_select_parents_v1.png`、`docs/art-references/4A.png`
+
+```text
+Refine the uploaded mobile app UI screen (01_adoption_select_parents_v1.png) for the cozy virtual pet cat app 「拾暖伴伴」 into v2 (tall vertical smartphone screenshot, 9:19.5), keeping the exact same warm colored-pencil / dry-pastel picture-book visual style (#FBF4EA cream paper background, #3A281E warm dark-brown text and lines, #E8A6A0 pastel coral-pink primary button), top bar (「拾起你我緣分」 and 「今日 3/3 胎 🐾」), side-by-side parent cards (「♂ 爸爸 奶油加菲」 and 「♀ 媽媽 玳瑁加菲」), and the three-segment colored-pencil probability bar (「寶寶可能會長這樣」 with 「像爸爸色 0%」 「像媽媽色 26%」 「驚喜新色 74%」).
+
+KEY LAYOUT UPDATE (replace the old 4 locked grey circles below the probability bar):
+- Replace the 4 locked circles with ONE clean horizontal row of FIVE equal-sized round preview circles (matching the 5-avatar bottom rhythm of the cat rooms):
+  - First 3 circles (left to right): solid warm cream-bordered circles displaying softly blurred / frosted-glass pastel cat-face color silhouettes (cream-orange, tortoiseshell brown-orange, and warm cream) so players can vaguely sense the top 3 likely coat colors without revealing crisp facial details.
+  - Last 2 circles (4th and 5th): soft light-brown DASHED-outline empty cream circles, each with a gentle hand-drawn question mark (?) and tiny butter-yellow sparkles inside, visually communicating that each litter guarantees 3 kittens with a chance for a 4th or 5th surprise kitten.
+- Keep the bottom pastel coral-pink primary button 「迎接新生命 🐾」 and the text link 「怎麼挑爸媽？」 clean and unchanged.
+
+Show ONLY the phone screen content, full-bleed, no device frame, no desk, no hands.
+```
 
 ---
 
 <a id="sec-215"></a>
 
-## 二、#215｜爸爸／媽媽候選房與育兒房純背景圖（`SHINUAN-ART-CATROOM-BG`）
+## 六、#215｜爸爸／媽媽候選房與育兒房純背景圖（`SHINUAN-ART-CATROOM-BG`）
 
 - **來源 Issue：** [#215](https://github.com/blissjoy/shinuan/issues/215)（狀態：`CLOSED`）
 - **規格與用途：** `768 × 1376 px` 8-bit RGB PNG（9:16 直式滿版，無透明通道），供 `U-6a` 候選貓房與 `U-6b` 育兒房純場景底圖使用。
 
-> **署名：** Issue 立案｜Gemini（Antigravity）｜模型 Gemini 4 Hydrogen (Medium)｜2026-12-12 12:25（台北時間）
-
 #### 來源與目的
 
 - **承接：** `#201`（`[SHINUAN-CATROOM-01] U-6a 爸爸／媽媽候選貓房`）、`#202`（`[SHINUAN-CATROOM-02] U-6b 產房`）與 `UI-STYLE-01` 已採用之示意圖（`docs/art-references/05_father_room_v1.png`、`docs/art-references/06_litter_room_v1.png`）。
-- **交叉連結（原始產圖 Prompt）：** 上述兩張參考示意圖與 `docs/art-references/4A.png` 畫風基準之原始產圖 Prompt 與脈絡，詳見本文件 [§5.4 `05_father_room_v1` 爸爸候選貓房](#sec-127-54) 與 [§5.3 `06_litter_room_v1` 產房場景](#sec-127-53)。
+- **交叉連結（原始產圖 Prompt）：** 上述兩張參考示意圖與 `docs/art-references/4A.png` 畫風基準之原始產圖 Prompt 與脈絡，詳見本文件 [§9.4 `05_father_room_v1` 爸爸候選貓房](#sec-127-54) 與 [§9.3 `06_litter_room_v1` 產房場景](#sec-127-53)。
 - **目的：** `#201`／`#202` 先行開發時暫用 `assets/scene/backgrounds/room_bg__warm_day.png`；本單產出專屬於「爸爸候選房」、「媽媽候選房」與「育兒房（產房）」的**純淨空房背景圖**（無貓咪、無 UI 文字與按鈕），後續經 `assets/scene/manifest.json` 接線替換。
 - **規格依據：** `Master PRD v2.1.32`（§8.A.5、§8.D）、`docs/decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md`（U-2、U-6）、`assets/scene/manifest.json`（既定場景背景格式）。
 - **角色分工（MOS3-07）：** `立案=Gemini（Antigravity，依 PO 指示） / 產圖執行=PO 或 image-generator / 後製裁切與規格檢核=待派工 / 入庫與接線=另立入庫單或併入 #201 後續`
@@ -60,11 +1665,11 @@
 #### 產圖規格與驗收標準
 
 1. **存檔位置與命名規範：**
-   - **原始生圖（未裁切／未縮放）：** 存至 `D:\Dropbox\ai-bridge\shinuan\art-assets\batches\batch-07\raw\`
+   - **原始生圖（未裁切／未縮放）：** 存至 `art-assets/batches/batch-07/raw/`
      - `room_bg__father_room_raw.png`（爸爸候選房原圖）
      - `room_bg__mother_room_raw.png`（媽媽候選房原圖）
      - `room_bg__litter_room_raw.png`（育兒房／產房原圖）
-   - **後製定稿（裁切縮放對齊 `768 × 1376 px` 8-bit RGB PNG）：** 存至 `D:\Dropbox\ai-bridge\shinuan\art-assets\batches\batch-07\`
+   - **後製定稿（裁切縮放對齊 `768 × 1376 px` 8-bit RGB PNG）：** 存至 `art-assets/batches/batch-07/`
      - `room_bg__father_room.png`
      - `room_bg__mother_room.png`
      - `room_bg__litter_room.png`
@@ -88,10 +1693,10 @@
 
 ##### 1. 爸爸候選房背景（`room_bg__father_room.png`）
 
-- **原圖存檔：** `D:\Dropbox\ai-bridge\shinuan\art-assets\batches\batch-07\raw\room_bg__father_room_raw.png`
-- **定稿存檔：** `D:\Dropbox\ai-bridge\shinuan\art-assets\batches\batch-07\room_bg__father_room.png`
+- **原圖存檔：** `art-assets/batches/batch-07/raw/room_bg__father_room_raw.png`
+- **定稿存檔：** `art-assets/batches/batch-07/room_bg__father_room.png`
 - **上傳參考圖（Repo 集中目錄 `docs/art-references/`）：**
-  1. `docs/art-references/05_father_room_v1.png`（鎖定房間構圖、家具位置與透視角度；原始 Prompt 見 [§5.4](#sec-127-54)）
+  1. `docs/art-references/05_father_room_v1.png`（鎖定房間構圖、家具位置與透視角度；原始 Prompt 見 [§9.4](#sec-127-54)）
   2. `docs/art-references/4A.png`（鎖定色鉛筆手繪筆觸與午後暖光氛圍）
 
 ```text
@@ -115,10 +1720,10 @@ SCENE & LAYOUT (slightly elevated front dollhouse view, matching 05_father_room_
 
 ##### 2. 媽媽候選房背景（`room_bg__mother_room.png`）
 
-- **原圖存檔：** `D:\Dropbox\ai-bridge\shinuan\art-assets\batches\batch-07\raw\room_bg__mother_room_raw.png`
-- **定稿存檔：** `D:\Dropbox\ai-bridge\shinuan\art-assets\batches\batch-07\room_bg__mother_room.png`
+- **原圖存檔：** `art-assets/batches/batch-07/raw/room_bg__mother_room_raw.png`
+- **定稿存檔：** `art-assets/batches/batch-07/room_bg__mother_room.png`
 - **上傳參考圖（Repo 集中目錄 `docs/art-references/`）：**
-  1. `docs/art-references/05_father_room_v1.png`（鎖定相似的娃娃屋透視與安全空間配置；原始 Prompt 見 [§5.4](#sec-127-54)）
+  1. `docs/art-references/05_father_room_v1.png`（鎖定相似的娃娃屋透視與安全空間配置；原始 Prompt 見 [§9.4](#sec-127-54)）
   2. `docs/art-references/4A.png`（鎖定色鉛筆手繪筆觸）
 
 ```text
@@ -142,10 +1747,10 @@ SCENE & LAYOUT (warm, gentle pastel-accented variation of the same cozy room str
 
 ##### 3. 育兒房／產房背景（`room_bg__litter_room.png`）
 
-- **原圖存檔：** `D:\Dropbox\ai-bridge\shinuan\art-assets\batches\batch-07\raw\room_bg__litter_room_raw.png`
-- **定稿存檔：** `D:\Dropbox\ai-bridge\shinuan\art-assets\batches\batch-07\room_bg__litter_room.png`
+- **原圖存檔：** `art-assets/batches/batch-07/raw/room_bg__litter_room_raw.png`
+- **定稿存檔：** `art-assets/batches/batch-07/room_bg__litter_room.png`
 - **上傳參考圖（Repo 集中目錄 `docs/art-references/`）：**
-  1. `docs/art-references/06_litter_room_v1.png`（鎖定育兒房構圖、家具位置與透視角度；原始 Prompt 見 [§5.3](#sec-127-53)）
+  1. `docs/art-references/06_litter_room_v1.png`（鎖定育兒房構圖、家具位置與透視角度；原始 Prompt 見 [§9.3](#sec-127-53)）
   2. `docs/art-references/4A.png`（鎖定色鉛筆手繪筆觸與午後暖光氛圍）
 
 ```text
@@ -168,16 +1773,16 @@ SCENE & LAYOUT (slightly elevated front dollhouse view, matching 06_litter_room_
 
 ---
 
+---
+
 <a id="sec-211"></a>
 
-## 三、#211｜第 6 批（`batch-06`）38 張花色遮罩 `mask_*`（`SHINUAN-ART-BATCH-06`）
+## 七、#211｜第 6 批（`batch-06`）38 張花色遮罩 `mask_*`（`SHINUAN-ART-BATCH-06`）
 
 - **來源 Issue：** [#211](https://github.com/blissjoy/shinuan/issues/211)（狀態：`CLOSED`）
-- **規格與用途：** `1024 × 1024` 8-bit RGB PNG，純黑底 `#000000` ＋ 純白柔邊毛觸 `#FFFFFF`，涵蓋 3 種新頭型 × 6 花色（`6-01`～`6-18`）與 4 種新體型 × 5 花色（`6-19`～`6-38`）。注意 `6-38` 於留言區已更新為 `v2` 定版。
+- **規格與用途：** `1024 × 1024` 8-bit RGB PNG，純黑底 `#000000` ＋ 純白柔邊毛觸 `#FFFFFF`，涵蓋 3 種新頭型 × 6 花色（`6-01`～`6-18`）與 4 種新體型 × 5 花色（`6-19`～`6-38`）；`6-38` 已直接於本節原地採用 `v2` 定版 Prompt，全批 `38 / 38` 完成驗收。
 
-### 3.1 頭型遮罩（`6A`：`6-01`～`6-18`，來源：Issue 主文）
-
-> **署名：** Issue 立案｜Gemini（Antigravity 子代理）｜模型 gemini-4-hydrogen-tiered-high｜2026-12-12 09:56（台北時間）
+### 7.1 頭型遮罩（`6A`：`6-01`～`6-18`，來源：Issue 主文）
 
 ##### 來源與目的
 
@@ -191,9 +1796,9 @@ SCENE & LAYOUT (slightly elevated front dollhouse view, matching 06_litter_room_
 
 1. **產出規格：** 全批共 **38 張** `1024×1024` 8-bit RGB PNG 花色遮罩（3 款新頭型 × 6 花色 ＝ 18 張；4 款新體型 × 5 花色 ＝ 20 張，體型不含 `mask_colorpoint`）。
 2. **背景與像素規範：** 一律 **純黑底 `#000000` ＋ 純白 `#FFFFFF` 手繪柔邊毛觸**（0% 飽和度純灰階，嚴禁外框線、五官與文字）；每張皆以 `batch-05` 對應已驗收 `fur_base.png` 鎖定像素輪廓。
-3. **目前進度（37/38 ✅ 完成；1/38 ⏳ 待產）：**
-   - `idx 1–37` 已完成原圖產出、轉檔為 `1024×1024` PNG、透明去背輸出至 `art-assets/batches/batch-06/cutouts/`，並產出 7 張分類預覽總覽圖（`preview-batch-06-*.png`）。
-   - `idx 38`（`body_torso__giant_fluffy__mask_starry_rare`）因 2026-12-12 09:47 觸發 `HTTP 429 RESOURCE_EXHAUSTED`（配額約 4h51m 後重置）暫列 `pending`，本文保留該次實際送出之原始 Prompt 供配額恢復後直接續產。
+3. **目前進度（38/38 ✅ 全數完成並通過 PO 驗收，`0` pending）：**
+   - `idx 1–38` 全數完成原圖產出、轉檔為 `1024×1024` PNG、透明去背輸出至 `art-assets/batches/batch-06/cutouts/`，並產出 7 張分類預覽總覽圖（`preview-batch-06-*.png`）。
+   - `idx 38`（`body_torso__giant_fluffy__mask_starry_rare`）已於配額恢復後補產 `v2` 定版並獲 PO 驗收通過（`1024×1024 RGBA`，`BP=16`、`nz=2697 (0.26%)`、`overflow=0`），已原地取代初版 `v1`。
 4. **去背注意事項（供後續接線／入庫參考）：** `6-03`（`head__standard_round__mask_bicolor_tuxedo`）原圖為「白頭＋黑倒 V」反極性結構，已於預覽與去背腳本以 `invert_tuxedo` 反相處理；`calico_patch_b` 預覽時亦扣除對應 `patch_a` 區域（`subtract`）。
 
 ---
@@ -239,7 +1844,7 @@ SCENE & LAYOUT (slightly elevated front dollhouse view, matching 06_litter_room_
 | 35 | `body_torso__giant_fluffy` | `mask_bicolor_tuxedo` | ✅ done | v2 採用（同輪第 3 次生成） |
 | 36 | `body_torso__giant_fluffy` | `mask_calico_patch_a` | ✅ done | v1 採用 |
 | 37 | `body_torso__giant_fluffy` | `mask_calico_patch_b` | ✅ done | v2 採用（第 3 版 final 遇 HTTP 429） |
-| 38 | `body_torso__giant_fluffy` | `mask_starry_rare` | ⏳ pending | 待產（pending）：2026-12-12 09:47 執行時遇 HTTP 429 RESOURCE_EXHAUSTED（配額約 4h51m 後重置），此為該次實際送出之原始 prompt |
+| 38 | `body_torso__giant_fluffy` | `mask_starry_rare` | ✅ done | v2 採用（2026-12-12 補產完成並獲 PO 驗收；v1 星點過於集中下腹未採用） |
 
 ---
 
@@ -439,9 +2044,7 @@ MASK CONTENT & STRICT PLACEMENT (aligned to Image 1's square-muzzle cat head):
 
 > 註：因 GitHub 單則留言 65,536 字元上限，後半部 **6B｜體型遮罩（idx 19–38）** 接續張貼於本 Issue 第 1 則留言。
 
-### 3.2 體型遮罩（`6B`：`6-19`～`6-38`，來源：Issue Comment #1）
-
-> **署名：** Issue 立案｜Gemini（Antigravity 子代理）｜模型 gemini-4-hydrogen-tiered-high｜2026-12-12 09:56（台北時間）
+### 7.2 體型遮罩（`6B`：`6-19`～`6-38`，來源：Issue Comment #1）
 
 ##### 6B｜體型遮罩（20 張：4 體型 × 5 花色）
 
@@ -566,7 +2169,7 @@ STRICT VISUAL REQUIREMENTS:
 Create a 1:1 square black-and-white alpha mask image based on the spatial silhouette and proportions of the large fluffy cat torso in the reference image. Do NOT render the cat torso, fur, gray shading, silhouette fill, or any outline at all—use the reference torso purely as an invisible safe boundary. The entire background and canvas must be 100% uniform, solid pure black (#000000), with zero gray haze, zero fog, zero gradients, and zero contour lines. Strictly inside the central chest and belly zone of the reference torso (keeping a generous safe inset margin away from the neck opening at the top and the outer fur edges), place a sparse, delicate, ethereal constellation pattern in pure white (#FFFFFF): exactly 4 to 5 small, refined, delicate four-pointed sparkles/stars with tiny, subtle soft halos, accompanied by about 12 to 16 tiny circular glowing star dots of varying small sizes. Keep the arrangement airy, sparse, elegant, and balanced across the chest and lower belly area, never crowded or dense. No cat face, no head, no limbs, no tail, no moon, no text, no frame, no outlines, and no gray background patches—only crisp, luminous pure white stars and tiny dots floating on an absolute pure black (#000000) background.
 ```
 
-###### 6B-4 巨型蓬鬆緬因身形（`body_torso__giant_fluffy`｜緬因貓｜idx 34–38，含 idx 38 待產）
+###### 6B-4 巨型蓬鬆緬因身形（`body_torso__giant_fluffy`｜緬因貓｜idx 34–38）
 
 - [x] **6-34 `batch-06/body_torso__giant_fluffy__mask_tabby_mackerel.png`**（`body_torso__giant_fluffy` × `mask_tabby_mackerel`｜v1 採用）
   - **參考圖（`ImagePaths`）：** `art-assets/batches/batch-05/body_torso__giant_fluffy__fur_base.png`
@@ -592,8 +2195,9 @@ A clean 1:1 square black-and-white grayscale alpha mask image based strictly on 
 Create a 1:1 square black-and-white alpha mask image for a giant fluffy cat torso's calico patch layer B. Use Image 1 (white fluffy cat torso) strictly for exact body contour, scale, and downward-flowing long fur direction. Use Image 2 ONLY as a strict exclusion map: DO NOT copy Image 2's patches, and DO NOT place any white pixels anywhere that Image 2 already has white pixels. Pure uniform solid black #000000 background only (no gray background, no body outline, no shadows, no gradients, no face, no head, no limbs, no tail, no text). Draw ONLY 3 separate, independent, irregular organic cloud-like patches in pure white #FFFFFF with soft, fine, fluffy long-fur feathered edges (soft fluffy fur-edge patches), strictly inside Image 1's torso contour and completely non-overlapping with Image 2: (1) Lower-left belly: one medium-sized fluffy irregular cloud patch positioned in the lower-left belly area (roughly 20% to 48% from left, 58% to 85% from top), staying strictly below Image 2's upper-left patch and cleanly left of Image 2's lower-right patch; (2) Upper-center / slightly upper-right chest: one small-to-medium horizontally-angled organic fluffy cloud patch tucked high on the upper chest just below the neck rim (roughly 48% to 70% from left, 20% to 30% from top), staying strictly ABOVE Image 2's small mid-right patch (which starts at ~31% from top) and to the right of Image 2's upper-left patch; (3) Center slightly right accent: one smaller rounded organic fluffy accent patch tucked into the empty center pocket (roughly 46% to 56% from left, 47% to 57% from top), cleanly separated from all three patches in Image 2 with natural black gaps around it. Total white area of the 3 patches should be ~18% to 28% of the torso. Pure #000000 black background and #FFFFFF white fur-edged patches only.
 ```
 
-- [x] **6-38 `batch-06/body_torso__giant_fluffy__mask_starry_rare.png`**（`body_torso__giant_fluffy` × `mask_starry_rare`｜v2 採用）
+- [x] **6-38 `batch-06/body_torso__giant_fluffy__mask_starry_rare.png`**（`body_torso__giant_fluffy` × `mask_starry_rare`｜**v2 最終採用，已通過 PO 驗收**）
   - **參考圖（`ImagePaths`）：** `art-assets/batches/batch-05/body_torso__giant_fluffy__fur_base.png`
+  - **後製與版本迭代說明（`v1` → `v2`）：** `1024×1024 RGBA`（`BP=16`、`nz=2697 (0.26%)`、`overflow=0`）；初版 `v1` 星點過於集中下腹呈月牙形故捨棄，`v2` 明確劃分上中胸（`y: 28%–52%, x: 35%–65%`）與中腹（`y: 52%–78%, x: 30%–70%`）雙區配置，均衡疏朗且零溢邊。
 ```text
 Create a 1:1 pure black-and-white grayscale alpha mask image using the reference image strictly as a hidden spatial boundary guide for placement. The entire background MUST be 100% uniform, flat, solid pure black (#000000) with NO gray background, NO foggy large gray patches, NO fur texture, and NO body outline or contour lines whatsoever. Distribute the white (#FFFFFF) starry pattern gracefully across BOTH the upper-central chest area (from 28% to 52% from top, 35% to 65% horizontally) AND the central belly area (from 52% to 78% from top, 30% to 70% horizontally) of the reference fluffy cat torso, keeping a safe inward margin from the neck opening and outer fur edges. Place exactly 5 delicate, small pure white four-pointed sparkle stars with very subtle soft white glow/rays, well-spaced across both the chest and belly (for example, 2 on the chest and 3 across the mid-to-lower belly), plus about 14 tiny circular white shimmer dots of varying small sizes scattered sparsely and airily throughout the chest and belly. Keep the whole composition sparse, clean, balanced, and dreamy, never dense or cluttered. Do NOT draw any cat body, fur, outline, face, head, limbs, tail, moon, text, or border.
 ```
@@ -602,33 +2206,11 @@ Create a 1:1 pure black-and-white grayscale alpha mask image using the reference
 
 Refs `#165`、`#179`、`#120`
 
-### 3.3 `6-38` 定版補充（`idx 38` `v2` Prompt，來源：Issue Comment #2）
-
-> **署名：** Issue 立案｜Gemini（Antigravity 子代理）｜模型 gemini-4-hydrogen-tiered-high｜2026-12-12 10:04（台北時間）
-
-##### 進度補記（2026-12-12｜`idx 38` 完成並通過 PO 驗收，`batch-06` 全數 `38 / 38` 完成）
-
-- **完成項目：** `6-38` `batch-06/body_torso__giant_fluffy__mask_starry_rare.png`（`body_torso__giant_fluffy` × `mask_starry_rare`）已於配額恢復後補產完成。
-- **批次進度更新：** **`38 / 38` 全數 `done`（`0` pending）**；`giant_fluffy (5/5)` 總覽圖已獲 **PO 驗收通過**。
-- **後製去背與檢核數據：**
-  - 輸出規格：`1024×1024 RGBA`
-  - 去背參數與統計：`BP=16`、`nz=2697 (0.26%)`、`overflow=0`
-- **參考圖（`ImagePaths`）：** `art-assets/batches/batch-05/body_torso__giant_fluffy__fur_base.png`
-- **版本迭代說明（`v1` → `v2`）：**
-  - 一試（`v1`）雖為純黑 `#000000` 底，但星點過度集中於下腹呈月牙形分佈，未採用。
-  - 修正版（**`v2` 最終採用**）明確劃分上中胸（`y: 28%–52%, x: 35%–65%`）與中腹（`y: 52%–78%, x: 30%–70%`）雙區配置，共分佈 5 顆柔和微光四芒小星與 16 顆細小圓形微光星點，均衡疏朗且零溢邊。
-
-###### `6-38` 最終採用 Prompt（`v2`）
-
-```text
-Create a 1:1 pure black-and-white grayscale alpha mask image using the reference image strictly as a hidden spatial boundary guide for placement. The entire background MUST be 100% uniform, flat, solid pure black (#000000) with NO gray background, NO foggy large gray patches, NO fur texture, and NO body outline or contour lines whatsoever. Distribute the white (#FFFFFF) starry pattern gracefully across BOTH the upper-central chest area (from 28% to 52% from top, 35% to 65% horizontally) AND the central belly area (from 52% to 78% from top, 30% to 70% horizontally) of the reference fluffy cat torso, keeping a safe inward margin from the neck opening and outer fur edges. Place exactly 5 delicate, small pure white four-pointed sparkle stars with very subtle soft white glow/rays, well-spaced across both the chest and belly (for example, 2 on the chest and 3 across the mid-to-lower belly), plus about 14 tiny circular white shimmer dots of varying small sizes scattered sparsely and airily throughout the chest and belly. Keep the whole composition sparse, clean, balanced, and dreamy, never dense or cluttered. Do NOT draw any cat body, fur, outline, face, head, limbs, tail, moon, text, or border.
-```
-
 ---
 
 <a id="sec-165"></a>
 
-## 四、#165｜Phase B/C 美術素材分批產圖通用鐵律與第 5 批（`SHINUAN-ART-BATCH-01`）
+## 八、#165｜Phase B/C 美術素材分批產圖通用鐵律與第 1～5 批（`SHINUAN-ART-BATCH-01`）
 
 - **來源 Issue：** [#165](https://github.com/blissjoy/shinuan/issues/165)（狀態：`OPEN`）
 - **說明：** Issue 主文包含每批產圖必讀「通用操作鐵律」，以及第 5 批（`batch-05`）共 21 組完整 Prompt（新頭型 A/B × 6、新體型 A/B × 8、曼赤肯短腿前後肢 A/B × 4、Phase C 表情線稿 × 3）。第 1～4 批為進度清單（未於本 Issue 貼出個別 Prompt）。
@@ -652,7 +2234,7 @@ Create a 1:1 pure black-and-white grayscale alpha mask image using the reference
    - 含白色區域件（`eye_socket` 眼白、白色氣泡／小物圖示）：一律 **純綠幕 `#00FF00`**。
    - 花色遮罩（`mask_*`，第 6 批）：一律 **純黑底 `#000000` ＋ 純白柔邊毛觸 `#FFFFFF`**。
 4. **毛皮零件兩段分離法：** 先產 **A 版 `fur_base`**（純灰階 `#969696`～`#EFEFEF`、0% 飽和度、無外框）→ 驗收後**將該 A 版回傳 AI** 下 **B 版 `linework`** 指令（像素鎖定輪廓、僅描 `#3A281E` 暖深棕細線稿，嚴禁塗實深棕色塊）。
-5. **原圖暫存路徑：** `D:\Dropbox\ai-bridge\shinuan\art-assets\batches\batch-0X\`（透明去背預覽放同層 `cutouts\`）。
+5. **原圖暫存路徑：** `art-assets/batches/batch-0X/`（透明去背預覽放同層 `cutouts/`）。
 
 ---
 
@@ -696,7 +2278,7 @@ Create a 1:1 pure black-and-white grayscale alpha mask image using the reference
 
 #### 第 5 批：頭型（3 款）＋ 體型（4 款）＋ 短腿四肢（2 對）＋ 補完表情（3 款）（21/21 ✅ 完成，2026-12-08 PO 驗收核可）
 
-> 對應 `PHASE-B-2D-ART-PIPELINE-SPEC.md` §3.1 全 6 品種剩餘本體零件。全部 `1024×1024`、純白底 `#FFFFFF`（不需綠幕）。**花色遮罩 `mask_*` 留待第 5 批本體全部驗收後再開第 6 批鎖輪廓產出，避免重調浪費額度。**
+> 對應 `PHASE-B-2D-ART-PIPELINE-SPEC.md` §3.1 全 6 品種剩餘本體零件。全部 `1024×1024`、純白底 `#FFFFFF`（不需綠幕）。註：對應之第 6 批花色遮罩 `mask_*`（`batch-06` 38 張）已完成定稿並收錄於[第七章（#211）](#sec-211)。
 
 ##### 5A｜頭型變體 3 款（6 張）
 
@@ -810,34 +2392,34 @@ Generate a 1024x1024 square 2D game modular facial expression asset centered in 
 
 ---
 
-#### 第 6 批（後續規劃）：新頭型／新體型之花色遮罩（`mask_*`）
+#### 第 6 批（已定稿歸檔）：新頭型／新體型之花色遮罩（`mask_*`）
 
-> 待第 5 批 3 款新頭型（`standard_round`、`chubby_round`、`square_muzzle`）與 4 款新體型（`normal`、`short_legs`、`large_fluffy`、`giant_fluffy`）之 A/B 本體全部驗收後，再鎖定各款 `fur_base` 輪廓批次產出對應之純黑底白毛柔邊遮罩（`mask_colorpoint`、`mask_tabby_mackerel`、`mask_bicolor_tuxedo`、`mask_calico_patch_a/b`、`mask_starry_rare`），確保 100% 對齊零浪費。
+> 第 6 批（`batch-06` 共 38 張花色遮罩）已於 `#211` 完成產製與 PO 驗收，完整清冊與 Prompt 見[第七章（#211）](#sec-211)。
 
 ---
 
 Refs `#124`、`#125`、`#120`
 
-### 4.1 驗收與後製補充紀錄（來源：Issue Comment #1）
+### 8.1 驗收與後製補充紀錄（來源：Issue Comment #1）
 
 ##### 進度更新（2026-12-08｜Batch 05 驗收歸檔）
 
-- **`batch-05` 完成驗收：** 21/21 張正式素材去背完成（已排除廢案 `head__standard_round__fur_base__v1_with_ears.png`），總覽圖 `D:\Dropbox\ai-bridge\shinuan\art-assets\batches\batch-05\cutouts\preview-batch-05.png` 已獲 PO 驗收核可（2026-12-08）。
+- **`batch-05` 完成驗收：** 21/21 張正式素材去背完成（已排除廢案 `head__standard_round__fur_base__v1_with_ears.png`），總覽圖 `art-assets/batches/batch-05/cutouts/preview-batch-05.png` 已獲 PO 驗收核可（2026-12-08）。
 - **補齊 `batch-03` / `batch-04` 勾選狀態：** 確認 `3-2-B v2`（`batch-03/cutouts/ear_pair__tufted_large__linework.png`）與 `4-1-B v2`（`batch-04/cutouts/eye_socket__droopy_cute__linework.png`）皆已完成去背並產出總覽圖（`preview-batch-03.png`、`preview-batch-04.png`），同步於內文勾選完成。
 - **特殊去背處理紀錄：** `mouth_expr__hiss_angry__linework.png` 與 `mouth_expr__yawn__linework.png` 採外圍 Flood-Fill 去白底，保留白色尖牙與 `#3A281E` 外框 2px 柔邊。
 - **入庫整合 Issue 已立案：** Batch 01–05 已驗收之 49 張正式素材已整理開立入庫整合 Issue `#179`（https://github.com/blissjoy/shinuan/issues/179 ）。
-- **下一步：** 準備啟動第 6 批（`batch-06`）38 張新頭型／新體型花色遮罩（`mask_*`，3 頭×6 花色＋4 體×5 花色）。
+- **後續進度：** 第 6 批（`batch-06`）38 張花色遮罩已完成定稿，見[第七章（#211）](#sec-211)。
 
 ---
 
 <a id="sec-127"></a>
 
-## 五、#127｜拾暖手機 App 畫面視覺基準與貓房場景 Prompt（`SHINUAN-UI-STYLE-01`）
+## 九、#127｜拾暖手機 App 畫面視覺基準與貓房場景 Prompt（`SHINUAN-UI-STYLE-01`）
 
 - **來源 Issue：** [#127](https://github.com/blissjoy/shinuan/issues/127)（狀態：`CLOSED`）
 - **說明：** 包含手機 App 畫面基準 3 組（`01` 選父母頁、`02` 一胎結果頁、`03` UI Kit）及留言追加 4 組（`4A` 貓家色鉛筆生動版 [PO 選定畫風]、`4B` 平塗 Q 版對照組、`05` 爸爸候選貓房、`06` 產房場景）。
 
-### 5.1 視覺基準與首批 3 組 Prompt（來源：Issue 主文）
+### 9.1 視覺基準與首批 3 組 Prompt（來源：Issue 主文）
 
 #### SHINUAN-UI-STYLE-01｜拾暖手機 App 畫面視覺基準：3 組即貼即用 Gemini Prompt（選父母頁＋一胎結果頁＋選配 UI Kit）
 
@@ -845,8 +2427,8 @@ Refs `#124`、`#125`、`#120`
 - **來源：** [#120 收斂聲明](https://github.com/blissjoy/shinuan/issues/120#issuecomment-7401203574) ；PO 2026-12-04 核准開立（F-1）。
 - **製作工具：** Gemini 網頁版生圖（由 PO 操作）；Prompt 由 AI Manager 準備。
 - **畫面比例：** 直式手機 9:19.5（基準視口 390×844 pt）。
-- **目標存檔目錄：** `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-UI-STYLE-01\raw\`
-- **Dropbox 同步檔：** `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-UI-STYLE-01\gemini-ui-style-prompts.md`
+- **目標存檔目錄：** `tasks/SHINUAN-UI-STYLE-01/raw/`
+- **Dropbox 同步檔：** `tasks/SHINUAN-UI-STYLE-01/gemini-ui-style-prompts.md`
 - **貓形錨點（`Ref C`）：** `docs/art-references/shinuan_cat_core_idle_f000.png`（實際 Rive 貓的體型與五官：大圓眼、`ω` 嘴、短截尾。**畫面中的貓以這個造型為準**）
 - **筆觸錨點（`Ref A`）：** `docs/art-references/mom_exotic_cream.jpg`（色鉛筆、粉彩手繪筆觸與暖棕線稿。**只取筆觸，不取牠的生氣表情**）
 - **配色錨點（`Ref D`）：** `docs/art-references/preview_01_cream.png`（奶油毛色、粉紅耳窩與鼻頭、琥珀虹膜的實際色調）
@@ -902,7 +2484,7 @@ Layout from top to bottom:
 Show ONLY the phone screen content, full-bleed, no device frame, no desk, no hands.
 ```
 
-- [x] **3.（選配）`03_ui_kit_v1.png`｜精簡 UI Kit 一覽**（上傳 `Ref A` `docs/art-references/mom_exotic_cream.jpg` ＋ `Ref D` `docs/art-references/preview_01_cream.png` ＋ 第 1、2 組選定的設計稿，例如 `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-UI-STYLE-01\raw\01_adoption_select_parents_v1.png`）
+- [x] **3.（選配）`03_ui_kit_v1.png`｜精簡 UI Kit 一覽**（上傳 `Ref A` `docs/art-references/mom_exotic_cream.jpg` ＋ `Ref D` `docs/art-references/preview_01_cream.png` ＋ 第 1、2 組選定的設計稿，例如 `tasks/SHINUAN-UI-STYLE-01/raw/01_adoption_select_parents_v1.png`）
 ```text
 Create a clean UI style-guide sheet (landscape 16:9) for the cozy virtual pet cat app 「拾暖伴伴」, in exactly the same visual language as the previous two screens: warm cream paper background (#FBF4EA), warm dark-brown text and lines (#3A281E), pastel pink (#E8A6A0), butter yellow, sage green, soft colored-pencil / pastel picture-book texture, 24px rounded corners, soft shadows.
 
@@ -922,7 +2504,7 @@ No engineering terms, no code, no tables of numbers.
 
 ##### PO 選圖紀錄
 
-挑完後，在 `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-UI-STYLE-01\raw\PO-PICK.md` 寫下：
+挑完後，在 `tasks/SHINUAN-UI-STYLE-01/raw/PO-PICK.md` 寫下：
 1. 選哪一張（第 1 組、第 2 組各選一張；第 3 組有做才選）。
 2. 「這像不像一個我會想打開的手機 App？」：像／不像，原因一句話。
 3. 想調整的地方，例如顏色太淡、按鈕太大、貓太小。
@@ -931,7 +2513,7 @@ No engineering terms, no code, no tables of numbers.
 
 | 角色 | 工作 |
 | --- | --- |
-| AI Manager | 準備本 Prompt（已完成）；設計稿選定後，整理 UI 基準規格（色票、字級、圓角、間距、元件清單），寫入 `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-UI-STYLE-01\ui-style-tokens.md` |
+| AI Manager | 準備本 Prompt（已完成）；設計稿選定後，整理 UI 基準規格（色票、字級、圓角、間距、元件清單），寫入 `tasks/SHINUAN-UI-STYLE-01/ui-style-tokens.md` |
 | PO | 以 Gemini 網頁版產生設計稿、挑選，並寫下簡短喜好 |
 
 ##### 限制
@@ -949,7 +2531,7 @@ No engineering terms, no code, no tables of numbers.
 - 下游：#124（瀏覽器垂直切片，以本單作為視覺驗收依據）
 - 與 #121（Rive Web Spike）、#123（共用流程層）可並行
 
-### 5.2 追加第 4 組：貓家畫風 A/B 比較（`4A`／`4B`，來源：Issue Comment #2）
+### 9.2 追加第 4 組：貓家畫風 A/B 比較（`4A`／`4B`，來源：Issue Comment #2）
 
 ##### 追加第 4 組：貓家場景 A／B 兩種畫風比較（PO 2026-12-04 要求補充）
 
@@ -965,7 +2547,7 @@ No engineering terms, no code, no tables of numbers.
 
 ###### 4A. `04a_cat_home_pencil_v1.png`｜貓家・色鉛筆手繪（延續目前畫風，但要生動）
 
-**上傳：** `Ref C` `docs/art-references/shinuan_cat_core_idle_f000.png` ＋ `Ref A` `docs/art-references/mom_exotic_cream.jpg` ＋ `Ref D` `docs/art-references/preview_01_cream.png` ＋ `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-UI-STYLE-01\raw\01_adoption_select_parents_v1.png`
+**上傳：** `Ref C` `docs/art-references/shinuan_cat_core_idle_f000.png` ＋ `Ref A` `docs/art-references/mom_exotic_cream.jpg` ＋ `Ref D` `docs/art-references/preview_01_cream.png` ＋ `tasks/SHINUAN-UI-STYLE-01/raw/01_adoption_select_parents_v1.png`
 
 ```text
 Design a polished mobile game screen (tall vertical smartphone screenshot, 9:19.5) for the cozy virtual pet cat app 「拾暖伴伴」. This is the "cat's home" main screen, where the player's single cat lives.
@@ -1013,7 +2595,7 @@ Show ONLY the phone screen content, full-bleed, no device frame, no desk, no han
 
 ---
 
-###### 第 4 組看完後要回答的 2 件事（同樣寫在 `raw\PO-PICK.md`，或直接回覆 AI Manager 代寫）
+###### 第 4 組看完後要回答的 2 件事（同樣寫在 `tasks/SHINUAN-UI-STYLE-01/raw/PO-PICK.md`，或直接回覆 AI Manager 代寫）
 
 1. **A 還是 B？** 或者「都不要」，說一句原因。
 2. 選定的方向要不要回頭套用到第 1、2 組（選父母、一胎結果頁）。若要，AI Manager 會重寫第 1、2 組的提示詞。
@@ -1022,11 +2604,11 @@ Show ONLY the phone screen content, full-bleed, no device frame, no desk, no han
 
 <a id="sec-127-53"></a>
 
-### 5.3 追加第 6 組：產房場景（`06_litter_room_v1`，來源：Issue Comment #3）
+### 9.3 追加第 6 組：產房場景（`06_litter_room_v1`，來源：Issue Comment #3）
 
 ##### 追加第 6 組：產房（爸媽和小貓在房間裡玩，從場景中挑小貓）（PO 2026-12-04 同意補充）
 
-**存檔目錄：** `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-UI-STYLE-01\raw\`
+**存檔目錄：** `tasks/SHINUAN-UI-STYLE-01/raw/`
 **檔名：** `06_litter_room_v1.png`（第二版存成 `06_litter_room_v2.png`）
 
 **背景：** PO 選定第 4 組的 A 方向（色鉛筆手繪、有場景、貓在做事），並決定挑小貓的畫面改成「爸媽和小貓一起在產房裡玩」。本組的產房預定取代第 2 組的卡片版結果頁，作為畫風目標。
@@ -1068,14 +2650,14 @@ Show ONLY the phone screen content, full-bleed, no device frame, no desk, no han
 
 <a id="sec-127-54"></a>
 
-### 5.4 追加第 5 組：爸爸候選貓房（`05_father_room_v1`，來源：Issue Comment #4）
+### 9.4 追加第 5 組：爸爸候選貓房（`05_father_room_v1`，來源：Issue Comment #4）
 
 ##### 追加第 5 組：爸爸候選貓房（從場景中挑父母）（PO 2026-12-04 核准 U-2）
 
-**存檔目錄：** `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-UI-STYLE-01\raw\`
+**存檔目錄：** `tasks/SHINUAN-UI-STYLE-01/raw/`
 **檔名：** `05_father_room_v1.png`（第二版存成 `05_father_room_v2.png`）
 
-**背景：** PO 決定不做 PRD §8.A.5、§10 的「皮克敏式選色球」，改以「候選貓房」為目標（決策 U-2，PRD 於下次改版時更新，見 `SHINUAN-STRATEGY-01\po-decisions.md`）。
+**背景：** PO 決定不做 PRD §8.A.5、§10 的「皮克敏式選色球」，改以「候選貓房」為目標（決策 U-2，PRD 於下次改版時更新，見 `tasks/SHINUAN-STRATEGY-01/po-decisions.md`）。
 
 **流程：** 選品種 → 進入該品種的「爸爸候選貓房」挑爸爸 → 「媽媽候選貓房」挑媽媽 → 確認配對卡片（第 1 組）→ 產房挑小貓（第 6 組）。
 一間房放不下時分成多間房，左右切換，不擠在同一間。媽媽房的畫法相同，不另外出圖。
@@ -1117,7 +2699,7 @@ Show ONLY the phone screen content, full-bleed, no device frame, no desk, no han
 
 <a id="sec-87"></a>
 
-## 六、#87｜`SHINUAN-B1-01` 測試貓補圖清單 20 組 Prompt
+## 十、#87｜`SHINUAN-B1-01` 測試貓補圖清單 20 組 Prompt
 
 - **來源 Issue：** [#87](https://github.com/blissjoy/shinuan/issues/87)（狀態：`CLOSED`）
 - **說明：** 測試貓（`exotic_flat_face`）補齊項目，含實戰 3 鐵律與 18 組完整即貼即用 Prompt（`#1`、`#2` 標記已完成故未貼 Prompt；`#3`～`#8` 為選項 A 必備、`#9`～`#16` 為選配、`#17`～`#20` 為單件眼皮 `1.0x` 重繪）。
@@ -1127,10 +2709,10 @@ Show ONLY the phone screen content, full-bleed, no device frame, no desk, no han
 - **關聯主單：** `#86`（`SHINUAN-B1-01`｜測試貓 `exotic_flat_face` 2D 粉彩透明資產包與後製腳本）｜規格勘誤：`#89` / PR `#90`
 - **規格依據：** `docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md`（§1、§2、§5.2～§5.5、§6）
 - **統一輸出尺寸：** `1024 × 1024`（1:1 正方形 `.jpg` 或 `.png`；若模型輸出 `2048×2048` 正方形，階段 2 管線會自動以面積平均降採樣至 `1024×1024`）
-- **目標存檔目錄：** `D:\Dropbox\ai-bridge\shinuan\art-assets\phase-b-exotic-flat-face\raw\`
+- **目標存檔目錄：** `art-assets/phase-b-exotic-flat-face/raw/`
 - **固定風格錨點（`Ref A`）：** `docs/art-references/mom_exotic_cream.jpg`
 - **固定比例／灰階錨點（`Ref B`）：** `docs/art-references/ANCHOR_01_master_grayscale_cat.jpg`
-- **Dropbox 同步檔：** `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-B1-01\ART-PROMPTS-16-MISSING.md`
+- **Dropbox 同步檔：** `tasks/SHINUAN-B1-01/ART-PROMPTS-16-MISSING.md`
 
 > **關鍵實戰 3 鐵律（2026-12-02 經驗校正）：**
 > 1. **像素鎖定類圖（線稿／遮罩／單件眼皮）優先使用 Gemini（網頁版或內建生圖），嚴禁使用 Python／OpenCV 邊緣偵測濾鏡或向量多邊形平塗假描線。**
@@ -1281,7 +2863,7 @@ Draw ONLY: (1) a symmetrical pair of softly slanted pleading droopy upper eyelid
 CRITICAL EXCLUSION: Do NOT draw the round lower eye socket outline, sclera, eye white, iris, pupil, fur, or any solid color fill block. NO edge-detection filter. Background MUST be 100% pure solid flat white (#FFFFFF). NO shadows, NO checkerboard.
 ```
 
-### 6.1 留言補充說明（來源：Issue Comment #1 & #2）
+### 10.1 留言補充說明（來源：Issue Comment #1 & #2）
 
 ##### SHINUAN-B1-01｜#1 產製過程紀錄（待使用者核可）
 
@@ -1295,7 +2877,7 @@ CRITICAL EXCLUSION: Do NOT draw the round lower eye socket outline, sclera, eye 
 3. 第一輪生成結果未符合像素鎖定及底圖限制：耳朵輪廓／尺寸位置未能確認與 fur_base 完全一致，且外耳毛區出現額外填色與陰影。該版判定不合格，未作為交付品。
 4. 依使用者要求重新製作 #1，並以指定檔名輸出 PNG。
 5. 已將產出檔上傳至本 Issue 指定 Dropbox 目錄：
-   `/ai-bridge/shinuan/art-assets/phase-b-exotic-flat-face/raw/ear_pair__small_round__linework.png`
+   `art-assets/phase-b-exotic-flat-face/raw/ear_pair__small_round__linework.png`
    - Dropbox file ID：`id:YR_mO4HBJWQAAAAAAABCyw`
    - Dropbox 回報檔案大小：26,046 bytes
    - 上傳狀態：completed
@@ -1322,4 +2904,4 @@ Dropbox 已確認檔案上傳成功；這只證明檔案已存入指定目錄，
   - `#18` `eyelid_expr__sleep_closed__linework.jpg`
   - `#19` `eyelid_expr__angry_brow__linework.jpg`
   - `#20` `eyelid_expr__sad_droopy__linework.jpg`
-- **完整 20 組即貼 Prompt 已更新於：** `D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-B1-01\ART-PROMPTS-16-MISSING.md`
+- **完整 20 組即貼 Prompt 已更新於：** `tasks/SHINUAN-B1-01/ART-PROMPTS-16-MISSING.md`
