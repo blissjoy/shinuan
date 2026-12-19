@@ -20,6 +20,8 @@ export interface UiTokens {
   readonly probabilityBar: Readonly<Record<'likeFather' | 'likeMother' | 'surprise', string>>;
   readonly font: { readonly 'font.family': string; readonly styles: Readonly<Record<string, { readonly size: number; readonly weight: number }>> };
   readonly dimensions: Readonly<Record<string, number>>;
+  /** 非 px／非 #RRGGBB 之字面值 token（如 em 長度、含透明度之 rgb()）。 */
+  readonly literals: Readonly<Record<string, string>>;
   readonly stroke: Readonly<Record<string, { readonly width: string; readonly color: string }>>;
   readonly shadow: Readonly<Record<string, { readonly x: number; readonly y: number; readonly blur: number; readonly color: string }>>;
   readonly contrast: { readonly minimumRatio: number; readonly pairs: readonly ContrastPairSpec[]; readonly exemptions: readonly ContrastPairSpec[] };
@@ -37,6 +39,7 @@ export function knownTokenNames(tokens: UiTokens = UI_TOKENS): ReadonlySet<strin
   const names = new Set<string>();
   for (const k of Object.keys(tokens.colors)) names.add(k);
   for (const k of Object.keys(tokens.dimensions)) names.add(k);
+  for (const k of Object.keys(tokens.literals)) names.add(k);
   for (const k of Object.keys(tokens.font.styles)) names.add(k);
   for (const k of Object.keys(tokens.stroke)) names.add(k);
   for (const k of Object.keys(tokens.shadow)) names.add(k);
@@ -81,6 +84,7 @@ export function buildCssVariables(tokens: UiTokens = UI_TOKENS): Record<string, 
   };
   for (const [k, v] of Object.entries(tokens.colors)) set(cssVarName(k), v);
   for (const [k, v] of Object.entries(tokens.dimensions)) set(cssVarName(k), px(v));
+  for (const [k, v] of Object.entries(tokens.literals)) set(cssVarName(k), v);
   for (const [k, v] of Object.entries(tokens.font.styles)) {
     set(`${cssVarName(k)}-size`, px(v.size));
     set(`${cssVarName(k)}-weight`, String(v.weight));

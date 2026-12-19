@@ -1555,7 +1555,7 @@ select {
 .home-room {
   position: relative;
   width: 100%;
-  min-height: clamp(540px, calc(100svh - 112px), var(--layout-viewport-height));
+  min-height: clamp(var(--layout-home-minHeight), calc(100svh - var(--layout-home-chromeOffset)), var(--layout-viewport-height));
   border-radius: var(--radius-card);
   overflow: hidden;
   display: flex;
@@ -1595,7 +1595,7 @@ select {
 }
 .home-room .nav-row .btn {
   width: auto;
-  min-width: 4.25em;
+  min-width: var(--size-home-navButtonMinWidth);
   padding-inline: calc(var(--space-unit) * 2);
 }
 .home-interaction {
@@ -1618,7 +1618,7 @@ select {
   bottom: 7%;
   width: 60%;
   height: 11%;
-  background: radial-gradient(ellipse, rgb(77 45 25 / 24%), transparent 70%);
+  background: radial-gradient(ellipse, var(--effect-home-glow), transparent 70%);
 }
 .home-interaction .stage { cursor: pointer; }
 .home-cue, .home-prop {

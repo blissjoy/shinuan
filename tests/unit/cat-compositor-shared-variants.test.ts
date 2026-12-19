@@ -22,13 +22,16 @@ const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const EXOTIC_DIR = join(ROOT, 'assets/cats/exotic_flat_face');
 const SHARED_DIR = join(ROOT, 'assets/cats/shared_variants');
 
+// PIT-023：重負載測試明定時限
+const HEAVY_TIMEOUT = 120_000;
+
 let exoticPool: CatAssetPool;
 let mergedPool: CatAssetPool;
 
 beforeAll(() => {
   exoticPool = loadCatAssetPoolFromDirectory(EXOTIC_DIR, { resolution: 512 });
   mergedPool = loadCatAssetPoolFromDirectories([EXOTIC_DIR, SHARED_DIR, join(ROOT, 'assets/cats/limb_masks'), join(ROOT, 'assets/cats/pattern_masks')], { resolution: 512 });
-}, 120_000);
+}, HEAVY_TIMEOUT);
 
 function appearance(overrides: Partial<Record<string, unknown>> = {}): PetAppearance {
   return {
@@ -109,7 +112,7 @@ describe('B 組 15 個變體生效（AC-2）', () => {
     expect(parts.warnings.filter((w) => w.code === 'variant_fallback')).toEqual([]);
     expect((parts.variants as Record<string, string>)[field]).toBe(variant);
     expect(hash(parts.slots[slot])).not.toBe(hash(baseline.slots[slot]));
-  });
+  }, HEAVY_TIMEOUT);
 
   it('只載入加菲目錄時仍回退基準並發出 variant_fallback', () => {
     const exotic = createCatCompositor(exoticPool, { onWarning: noop });
@@ -198,7 +201,7 @@ describe('缺花色遮罩警告 pattern_mask_missing（AC-4）', () => {
         expect(maskWarnings(mergedPool, appearance({ head, coatPattern: p })), `${head}/${p}`).toEqual([]);
       }
     }
-  });
+  }, HEAVY_TIMEOUT);
 
   it('B 組頭＋純色：不觸發', () => {
     expect(maskWarnings(mergedPool, appearance({ head: 'standard_round', coatPattern: 'solid' }))).toEqual([]);
@@ -216,7 +219,7 @@ describe('缺花色遮罩警告 pattern_mask_missing（AC-4）', () => {
     for (const p of patterns) {
       expect(maskWarnings(exoticPool, appearance({ coatPattern: p, head: 'standard_round', body: 'short_legs' }))).toHaveLength(p === 'solid' ? 0 : 1);
     }
-  });
+  }, HEAVY_TIMEOUT);
 
   it('全 B 組變體＋三花（真實資產池）：頭與體遮罩齊全，無 pattern_mask_missing', () => {
     const c = createCatCompositor(mergedPool, { onWarning: noop });
