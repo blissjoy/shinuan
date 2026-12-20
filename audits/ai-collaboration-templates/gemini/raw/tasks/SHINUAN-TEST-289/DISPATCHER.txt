@@ -1,0 +1,1 @@
+CLOSED 2026-12-19 11:25（PO D12 R3-A 授權合併 PR #293 → master 36facb7；Issue #289 CLOSED；PARTIALLY VERIFIED；已歸檔並清理 worktree）
