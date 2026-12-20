@@ -7,7 +7,7 @@
     {
       "assetId": "poses:body_torso__pose_belly_roll__fur_base",
       "version": 1,
-      "status": "approved",
+      "status": "processed",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/poses/manifest.json",
@@ -16,13 +16,13 @@
       },
       "output": {
         "file": "assets/cats/poses/body_torso__pose_belly_roll__fur_base.png",
-        "sha256": "c7713e9b01856fbedb7ae31a051d4e7b0f2c4382c776c8bcad923127fad475e8"
+        "sha256": "af244d28421a4e9517c0e25b087af571f1de9e1282a39215a29f748e3ffba188"
       },
       "source": {
         "origin": "ai-generated",
-        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-08\\cutouts\\pose_belly_roll_body__fur_base.png",
-        "rawSha256": "c7713e9b01856fbedb7ae31a051d4e7b0f2c4382c776c8bcad923127fad475e8",
-        "rawStage": "cutout",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-08-redraw\\pose_belly_roll_body__fur_base_v2.png",
+        "rawSha256": "41618283eea1fe48183bd396d5f77d00c7b158f0b70fe0dc62845a0eb223d371",
+        "rawStage": "generated-raw",
         "prompt": {
           "fidelity": "name-matched-record",
           "ref": {
@@ -63,49 +63,10 @@
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": [
-        {
-          "stage": "raw-to-cutout",
-          "tool": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "linkage": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          }
-        },
-        {
-          "stage": "import-copy",
-          "tool": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "linkage": {
-            "method": "byte-identical",
-            "basis": [
-              {
-                "type": "content-hash",
-                "sha256": "c7713e9b01856fbedb7ae31a051d4e7b0f2c4382c776c8bcad923127fad475e8",
-                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
-              },
-              {
-                "type": "evidence",
-                "id": "verification.wp-a-report",
-                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
-              }
-            ]
-          }
-        }
-      ],
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-03-REDRAW（#260）重繪原稿經 2x2 區塊平均降採樣至 1024 後走 art-pipeline 去背（white_fur／white_line／black_mask；三花經 calico-alpha）入庫；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
       "dependsOn": {
         "state": "unknown",
         "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
@@ -185,7 +146,7 @@
     {
       "assetId": "poses:body_torso__pose_belly_roll__linework",
       "version": 1,
-      "status": "approved",
+      "status": "processed",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/poses/manifest.json",
@@ -194,13 +155,13 @@
       },
       "output": {
         "file": "assets/cats/poses/body_torso__pose_belly_roll__linework.png",
-        "sha256": "0f1689674da9642feec1d53c0ce3a52100df9bdca030556e890c892c9ef1153b"
+        "sha256": "c006bc9f3923d5a0c65edbdd24e4f7a20066c9405af89a030d4b7791ef64fc60"
       },
       "source": {
         "origin": "ai-generated",
-        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-08\\cutouts\\pose_belly_roll_body__linework.png",
-        "rawSha256": "0f1689674da9642feec1d53c0ce3a52100df9bdca030556e890c892c9ef1153b",
-        "rawStage": "cutout",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-08-redraw\\pose_belly_roll_body__linework_v2.png",
+        "rawSha256": "e443ff697201c533e39de3e12de9a786f7d70c9028a21661cf6cee3ec1988e81",
+        "rawStage": "generated-raw",
         "prompt": {
           "fidelity": "name-matched-record",
           "ref": {
@@ -241,49 +202,10 @@
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": [
-        {
-          "stage": "raw-to-cutout",
-          "tool": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "linkage": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          }
-        },
-        {
-          "stage": "import-copy",
-          "tool": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "linkage": {
-            "method": "byte-identical",
-            "basis": [
-              {
-                "type": "content-hash",
-                "sha256": "0f1689674da9642feec1d53c0ce3a52100df9bdca030556e890c892c9ef1153b",
-                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
-              },
-              {
-                "type": "evidence",
-                "id": "verification.wp-a-report",
-                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
-              }
-            ]
-          }
-        }
-      ],
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-03-REDRAW（#260）重繪原稿經 2x2 區塊平均降採樣至 1024 後走 art-pipeline 去背（white_fur／white_line／black_mask；三花經 calico-alpha）入庫；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
       "dependsOn": {
         "state": "unknown",
         "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
@@ -363,7 +285,7 @@
     {
       "assetId": "poses:body_torso__pose_belly_roll__mask_bicolor_tuxedo",
       "version": 1,
-      "status": "approved",
+      "status": "processed",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/poses/manifest.json",
@@ -372,13 +294,13 @@
       },
       "output": {
         "file": "assets/cats/poses/body_torso__pose_belly_roll__mask_bicolor_tuxedo.png",
-        "sha256": "d49e6746be04460e2053bd6d24aa4645051b2de3235b3814c2a081e8e6c14d30"
+        "sha256": "c0b2498d66f5056a1b82060d54cfd6cc588564b5af3c21bf6dd49eef5ac5942d"
       },
       "source": {
         "origin": "ai-generated",
-        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_belly_roll_body__mask_bicolor_tuxedo.png",
-        "rawSha256": "d49e6746be04460e2053bd6d24aa4645051b2de3235b3814c2a081e8e6c14d30",
-        "rawStage": "cutout",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09-redraw\\pose_belly_roll_body__mask_bicolor_tuxedo.png",
+        "rawSha256": "1f169b75969df783348bcdc2b1a4f5fd131dc90312273edadd2eb6f8d9fcba69",
+        "rawStage": "generated-raw",
         "prompt": {
           "fidelity": "name-matched-record",
           "ref": {
@@ -419,49 +341,10 @@
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": [
-        {
-          "stage": "raw-to-cutout",
-          "tool": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "linkage": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          }
-        },
-        {
-          "stage": "import-copy",
-          "tool": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "linkage": {
-            "method": "byte-identical",
-            "basis": [
-              {
-                "type": "content-hash",
-                "sha256": "d49e6746be04460e2053bd6d24aa4645051b2de3235b3814c2a081e8e6c14d30",
-                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
-              },
-              {
-                "type": "evidence",
-                "id": "verification.wp-a-report",
-                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
-              }
-            ]
-          }
-        }
-      ],
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-03-REDRAW（#260）重繪原稿經 2x2 區塊平均降採樣至 1024 後走 art-pipeline 去背（white_fur／white_line／black_mask；三花經 calico-alpha）入庫；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
       "dependsOn": {
         "state": "unknown",
         "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
@@ -550,13 +433,13 @@
       },
       "output": {
         "file": "assets/cats/poses/body_torso__pose_belly_roll__mask_calico_patch_a.png",
-        "sha256": "4600306e1996bb4335baa2ec5ae641a3b3f6f4a56f984d96608673ce93764430"
+        "sha256": "ace73bbc48c66eaee0e18a7c1e2d8d33af3782571a28c622731fc58bfcfbde1c"
       },
       "source": {
         "origin": "ai-generated",
-        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_belly_roll_body__mask_calico_patch_a.png",
-        "rawSha256": "908f1203294b20e054d7dd6bbf8a3ee27f5717a19855f139dd3c193f3fda05d3",
-        "rawStage": "cutout",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09-redraw\\pose_belly_roll_body__mask_calico_patch_a.png",
+        "rawSha256": "981f389f3b1cf113314d6b9bedbeea6f07b77c629784f287d5b6e31a0ae28fee",
+        "rawStage": "generated-raw",
         "prompt": {
           "fidelity": "name-matched-record",
           "ref": {
@@ -597,49 +480,10 @@
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": [
-        {
-          "stage": "raw-to-cutout",
-          "tool": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "linkage": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          }
-        },
-        {
-          "stage": "import-copy",
-          "tool": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "linkage": {
-            "method": "byte-identical",
-            "basis": [
-              {
-                "type": "content-hash",
-                "sha256": "908f1203294b20e054d7dd6bbf8a3ee27f5717a19855f139dd3c193f3fda05d3",
-                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
-              },
-              {
-                "type": "evidence",
-                "id": "verification.wp-a-report",
-                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
-              }
-            ]
-          }
-        }
-      ],
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-03-REDRAW（#260）重繪原稿經 2x2 區塊平均降採樣至 1024 後走 art-pipeline 去背（white_fur／white_line／black_mask；三花經 calico-alpha）入庫；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
       "dependsOn": {
         "state": "unknown",
         "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
@@ -739,13 +583,13 @@
       },
       "output": {
         "file": "assets/cats/poses/body_torso__pose_belly_roll__mask_calico_patch_b.png",
-        "sha256": "478c4e6d761ddf55b509aebc6a00eaeceb00ca56ef12d30f35facd99305091ed"
+        "sha256": "46042718369d7e4c9f4bfbc2b92e3a8ac21b1ea2b529c09a26731922010b686d"
       },
       "source": {
         "origin": "ai-generated",
-        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_belly_roll_body__mask_calico_patch_b.png",
-        "rawSha256": "c170becd8a7583168330688cdb180df65659ff20ff34bab993cdfb0f6b646efa",
-        "rawStage": "cutout",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09-redraw\\pose_belly_roll_body__mask_calico_patch_b.png",
+        "rawSha256": "25c5c036796ea6ebafa5c702201caa71138006723bcf53a4f6c6c63bab767267",
+        "rawStage": "generated-raw",
         "prompt": {
           "fidelity": "name-matched-record",
           "ref": {
@@ -786,49 +630,10 @@
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": [
-        {
-          "stage": "raw-to-cutout",
-          "tool": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "linkage": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          }
-        },
-        {
-          "stage": "import-copy",
-          "tool": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "linkage": {
-            "method": "byte-identical",
-            "basis": [
-              {
-                "type": "content-hash",
-                "sha256": "c170becd8a7583168330688cdb180df65659ff20ff34bab993cdfb0f6b646efa",
-                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
-              },
-              {
-                "type": "evidence",
-                "id": "verification.wp-a-report",
-                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
-              }
-            ]
-          }
-        }
-      ],
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-03-REDRAW（#260）重繪原稿經 2x2 區塊平均降採樣至 1024 後走 art-pipeline 去背（white_fur／white_line／black_mask；三花經 calico-alpha）入庫；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
       "dependsOn": {
         "state": "unknown",
         "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
@@ -919,7 +724,7 @@
     {
       "assetId": "poses:body_torso__pose_belly_roll__mask_starry_rare",
       "version": 1,
-      "status": "approved",
+      "status": "processed",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/poses/manifest.json",
@@ -928,13 +733,13 @@
       },
       "output": {
         "file": "assets/cats/poses/body_torso__pose_belly_roll__mask_starry_rare.png",
-        "sha256": "9ee7233c53dc662b63196121ca2ee4d4cc619d7b6ed5e3c14b2d333149f29687"
+        "sha256": "64d9617c78322458422ebdf795f1d7777c9400db0e7b8b956a8a84d804eca27b"
       },
       "source": {
         "origin": "ai-generated",
-        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_belly_roll_body__mask_starry_rare.png",
-        "rawSha256": "9ee7233c53dc662b63196121ca2ee4d4cc619d7b6ed5e3c14b2d333149f29687",
-        "rawStage": "cutout",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09-redraw\\pose_belly_roll_body__mask_starry_rare.png",
+        "rawSha256": "786cdffb89a52d7bc0e9eca9cd04cc4781e8936d3b110d9d3298255800bc65e0",
+        "rawStage": "generated-raw",
         "prompt": {
           "fidelity": "name-matched-record",
           "ref": {
@@ -975,49 +780,10 @@
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": [
-        {
-          "stage": "raw-to-cutout",
-          "tool": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "linkage": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          }
-        },
-        {
-          "stage": "import-copy",
-          "tool": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "linkage": {
-            "method": "byte-identical",
-            "basis": [
-              {
-                "type": "content-hash",
-                "sha256": "9ee7233c53dc662b63196121ca2ee4d4cc619d7b6ed5e3c14b2d333149f29687",
-                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
-              },
-              {
-                "type": "evidence",
-                "id": "verification.wp-a-report",
-                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
-              }
-            ]
-          }
-        }
-      ],
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-03-REDRAW（#260）重繪原稿經 2x2 區塊平均降採樣至 1024 後走 art-pipeline 去背（white_fur／white_line／black_mask；三花經 calico-alpha）入庫；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
       "dependsOn": {
         "state": "unknown",
         "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
@@ -1097,7 +863,7 @@
     {
       "assetId": "poses:body_torso__pose_belly_roll__mask_tabby_mackerel",
       "version": 1,
-      "status": "approved",
+      "status": "processed",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/poses/manifest.json",
@@ -1106,13 +872,13 @@
       },
       "output": {
         "file": "assets/cats/poses/body_torso__pose_belly_roll__mask_tabby_mackerel.png",
-        "sha256": "f04f2d0982588d6e073eeb56d78fa7ea0be269b9b4d7b9ccd5229e95209bb34b"
+        "sha256": "c9514346a7ef1dfec0f07d2292877ee5365a0ed1b2d0cb8cef58eeba6680cb73"
       },
       "source": {
         "origin": "ai-generated",
-        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_belly_roll_body__mask_tabby_mackerel.png",
-        "rawSha256": "f04f2d0982588d6e073eeb56d78fa7ea0be269b9b4d7b9ccd5229e95209bb34b",
-        "rawStage": "cutout",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09-redraw\\pose_belly_roll_body__mask_tabby_mackerel.png",
+        "rawSha256": "00f3e35420692dfb4f2692994ce58a5aa66225cef2d37da473f0869241013b64",
+        "rawStage": "generated-raw",
         "prompt": {
           "fidelity": "name-matched-record",
           "ref": {
@@ -1153,49 +919,10 @@
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": [
-        {
-          "stage": "raw-to-cutout",
-          "tool": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "linkage": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          }
-        },
-        {
-          "stage": "import-copy",
-          "tool": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "linkage": {
-            "method": "byte-identical",
-            "basis": [
-              {
-                "type": "content-hash",
-                "sha256": "f04f2d0982588d6e073eeb56d78fa7ea0be269b9b4d7b9ccd5229e95209bb34b",
-                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
-              },
-              {
-                "type": "evidence",
-                "id": "verification.wp-a-report",
-                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
-              }
-            ]
-          }
-        }
-      ],
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-03-REDRAW（#260）重繪原稿經 2x2 區塊平均降採樣至 1024 後走 art-pipeline 去背（white_fur／white_line／black_mask；三花經 calico-alpha）入庫；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
       "dependsOn": {
         "state": "unknown",
         "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
@@ -1275,7 +1002,7 @@
     {
       "assetId": "poses:body_torso__pose_jump_leap__fur_base",
       "version": 1,
-      "status": "approved",
+      "status": "processed",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/poses/manifest.json",
@@ -1284,13 +1011,13 @@
       },
       "output": {
         "file": "assets/cats/poses/body_torso__pose_jump_leap__fur_base.png",
-        "sha256": "56e8e210736c22541bb72d8dc7684429b3541dc16506262c787a611b335653fa"
+        "sha256": "dd1df8fd9d1d850f27d3640fbafc7d564e042ddfc6f76e1cdec3bbc91d355620"
       },
       "source": {
         "origin": "ai-generated",
-        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-08\\cutouts\\pose_jump_leap_body__fur_base.png",
-        "rawSha256": "56e8e210736c22541bb72d8dc7684429b3541dc16506262c787a611b335653fa",
-        "rawStage": "cutout",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-08-redraw\\pose_jump_leap_body__fur_base_v2.png",
+        "rawSha256": "f8fde20ea0db39cd2e9f8ddb7629d872c9c5fa89bc93689f20a3c0126c434d9f",
+        "rawStage": "generated-raw",
         "prompt": {
           "fidelity": "name-matched-record",
           "ref": {
@@ -1331,49 +1058,10 @@
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": [
-        {
-          "stage": "raw-to-cutout",
-          "tool": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "linkage": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          }
-        },
-        {
-          "stage": "import-copy",
-          "tool": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "linkage": {
-            "method": "byte-identical",
-            "basis": [
-              {
-                "type": "content-hash",
-                "sha256": "56e8e210736c22541bb72d8dc7684429b3541dc16506262c787a611b335653fa",
-                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
-              },
-              {
-                "type": "evidence",
-                "id": "verification.wp-a-report",
-                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
-              }
-            ]
-          }
-        }
-      ],
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-03-REDRAW（#260）重繪原稿經 2x2 區塊平均降採樣至 1024 後走 art-pipeline 去背（white_fur／white_line／black_mask；三花經 calico-alpha）入庫；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
       "dependsOn": {
         "state": "unknown",
         "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
@@ -1453,7 +1141,7 @@
     {
       "assetId": "poses:body_torso__pose_jump_leap__linework",
       "version": 1,
-      "status": "approved",
+      "status": "processed",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/poses/manifest.json",
@@ -1462,13 +1150,13 @@
       },
       "output": {
         "file": "assets/cats/poses/body_torso__pose_jump_leap__linework.png",
-        "sha256": "2c365e20a1842cb257ed0347f4ee9fc000d98eb4cd1ea6a590a68e7c60495972"
+        "sha256": "3be750dacdf6c675198c349d15654b64a8e66ed69847a94610875103c89e5a89"
       },
       "source": {
         "origin": "ai-generated",
-        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-08\\cutouts\\pose_jump_leap_body__linework.png",
-        "rawSha256": "2c365e20a1842cb257ed0347f4ee9fc000d98eb4cd1ea6a590a68e7c60495972",
-        "rawStage": "cutout",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-08-redraw\\pose_jump_leap_body__linework.png",
+        "rawSha256": "3f5d914972b2f9a9fe5eb0d46a9e3f692fcef377db92198584a0c34cfaa1e861",
+        "rawStage": "generated-raw",
         "prompt": {
           "fidelity": "name-matched-record",
           "ref": {
@@ -1509,49 +1197,10 @@
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": [
-        {
-          "stage": "raw-to-cutout",
-          "tool": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "linkage": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          }
-        },
-        {
-          "stage": "import-copy",
-          "tool": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "linkage": {
-            "method": "byte-identical",
-            "basis": [
-              {
-                "type": "content-hash",
-                "sha256": "2c365e20a1842cb257ed0347f4ee9fc000d98eb4cd1ea6a590a68e7c60495972",
-                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
-              },
-              {
-                "type": "evidence",
-                "id": "verification.wp-a-report",
-                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
-              }
-            ]
-          }
-        }
-      ],
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-03-REDRAW（#260）重繪原稿經 2x2 區塊平均降採樣至 1024 後走 art-pipeline 去背（white_fur／white_line／black_mask；三花經 calico-alpha）入庫；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
       "dependsOn": {
         "state": "unknown",
         "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
@@ -1631,7 +1280,7 @@
     {
       "assetId": "poses:body_torso__pose_jump_leap__mask_bicolor_tuxedo",
       "version": 1,
-      "status": "approved",
+      "status": "processed",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/poses/manifest.json",
@@ -1640,13 +1289,13 @@
       },
       "output": {
         "file": "assets/cats/poses/body_torso__pose_jump_leap__mask_bicolor_tuxedo.png",
-        "sha256": "b6532241f73f509208fc89476411f5fa5416a420552171fd30fe3cb9f223fa6c"
+        "sha256": "f02079a6f8507ee846fc2192366960cf0586dd390f1361f508d93b86d141221b"
       },
       "source": {
         "origin": "ai-generated",
-        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_jump_leap_body__mask_bicolor_tuxedo.png",
-        "rawSha256": "b6532241f73f509208fc89476411f5fa5416a420552171fd30fe3cb9f223fa6c",
-        "rawStage": "cutout",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09-redraw\\pose_jump_leap_body__mask_bicolor_tuxedo.png",
+        "rawSha256": "cc6eb2b1a887dcebcdf030f66d6c863af35df21dea62e3d8ede819615f7a5d4c",
+        "rawStage": "generated-raw",
         "prompt": {
           "fidelity": "name-matched-record",
           "ref": {
@@ -1687,49 +1336,10 @@
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": [
-        {
-          "stage": "raw-to-cutout",
-          "tool": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "linkage": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          }
-        },
-        {
-          "stage": "import-copy",
-          "tool": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "linkage": {
-            "method": "byte-identical",
-            "basis": [
-              {
-                "type": "content-hash",
-                "sha256": "b6532241f73f509208fc89476411f5fa5416a420552171fd30fe3cb9f223fa6c",
-                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
-              },
-              {
-                "type": "evidence",
-                "id": "verification.wp-a-report",
-                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
-              }
-            ]
-          }
-        }
-      ],
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-03-REDRAW（#260）重繪原稿經 2x2 區塊平均降採樣至 1024 後走 art-pipeline 去背（white_fur／white_line／black_mask；三花經 calico-alpha）入庫；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
       "dependsOn": {
         "state": "unknown",
         "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
@@ -1818,13 +1428,13 @@
       },
       "output": {
         "file": "assets/cats/poses/body_torso__pose_jump_leap__mask_calico_patch_a.png",
-        "sha256": "6389669ac30e9bf02e0ba8c25058f2a12f4edd9f3512b9b311dc1fd6289ab534"
+        "sha256": "525d894440af6d57fcf5236b77fc80bf40de6f2c884509d132716d9f5afbc670"
       },
       "source": {
         "origin": "ai-generated",
-        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_jump_leap_body__mask_calico_patch_a.png",
-        "rawSha256": "f5c6161e8ff2cef4ee8d756f8b02756946023bfd9c150dd52194351e05efc19c",
-        "rawStage": "cutout",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09-redraw\\pose_jump_leap_body__mask_calico_patch_a.png",
+        "rawSha256": "98b20640d0b97d5d2de327b5494f95579e0dee26ef0b94fc93613b065f320ba5",
+        "rawStage": "generated-raw",
         "prompt": {
           "fidelity": "name-matched-record",
           "ref": {
@@ -1865,49 +1475,10 @@
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": [
-        {
-          "stage": "raw-to-cutout",
-          "tool": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "linkage": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          }
-        },
-        {
-          "stage": "import-copy",
-          "tool": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "linkage": {
-            "method": "byte-identical",
-            "basis": [
-              {
-                "type": "content-hash",
-                "sha256": "f5c6161e8ff2cef4ee8d756f8b02756946023bfd9c150dd52194351e05efc19c",
-                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
-              },
-              {
-                "type": "evidence",
-                "id": "verification.wp-a-report",
-                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
-              }
-            ]
-          }
-        }
-      ],
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-03-REDRAW（#260）重繪原稿經 2x2 區塊平均降採樣至 1024 後走 art-pipeline 去背（white_fur／white_line／black_mask；三花經 calico-alpha）入庫；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
       "dependsOn": {
         "state": "unknown",
         "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
@@ -2007,13 +1578,13 @@
       },
       "output": {
         "file": "assets/cats/poses/body_torso__pose_jump_leap__mask_calico_patch_b.png",
-        "sha256": "03b20d315e2d68f7202b020e82426a4bea20631d1b6bb9c01f7cec56e2b83779"
+        "sha256": "498392d2bbb5ccd321bfb3ae4125544d29b95840854a069cfce187326b99e62e"
       },
       "source": {
         "origin": "ai-generated",
-        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_jump_leap_body__mask_calico_patch_b.png",
-        "rawSha256": "9ee008e8449e10dabbebf66b05855666ecd9cca159e632e73a289d3265a6a8f5",
-        "rawStage": "cutout",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09-redraw\\pose_jump_leap_body__mask_calico_patch_b.png",
+        "rawSha256": "90ce7d1015983f398a08ee524a3b6d884a2fd5ca74ddb165ebd6c0415513ffd7",
+        "rawStage": "generated-raw",
         "prompt": {
           "fidelity": "name-matched-record",
           "ref": {
@@ -2054,49 +1625,10 @@
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": [
-        {
-          "stage": "raw-to-cutout",
-          "tool": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "linkage": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          }
-        },
-        {
-          "stage": "import-copy",
-          "tool": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "linkage": {
-            "method": "byte-identical",
-            "basis": [
-              {
-                "type": "content-hash",
-                "sha256": "9ee008e8449e10dabbebf66b05855666ecd9cca159e632e73a289d3265a6a8f5",
-                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
-              },
-              {
-                "type": "evidence",
-                "id": "verification.wp-a-report",
-                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
-              }
-            ]
-          }
-        }
-      ],
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-03-REDRAW（#260）重繪原稿經 2x2 區塊平均降採樣至 1024 後走 art-pipeline 去背（white_fur／white_line／black_mask；三花經 calico-alpha）入庫；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
       "dependsOn": {
         "state": "unknown",
         "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
@@ -2187,7 +1719,7 @@
     {
       "assetId": "poses:body_torso__pose_jump_leap__mask_starry_rare",
       "version": 1,
-      "status": "approved",
+      "status": "processed",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/poses/manifest.json",
@@ -2196,13 +1728,13 @@
       },
       "output": {
         "file": "assets/cats/poses/body_torso__pose_jump_leap__mask_starry_rare.png",
-        "sha256": "086bcf2a60db653a31d51c3e4ac2e9ebe50717c87cb9228439c291258322f83d"
+        "sha256": "6dd5f139a89dedf70f71222c563b95c6f6c8711cbda6b746381a73f0e1c6def8"
       },
       "source": {
         "origin": "ai-generated",
-        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_jump_leap_body__mask_starry_rare.png",
-        "rawSha256": "086bcf2a60db653a31d51c3e4ac2e9ebe50717c87cb9228439c291258322f83d",
-        "rawStage": "cutout",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09-redraw\\pose_jump_leap_body__mask_starry_rare.png",
+        "rawSha256": "9a9e4d51f793b3bc0eb5b28a3d337395023c3cf028ee0ec24c311ea41a8c9e22",
+        "rawStage": "generated-raw",
         "prompt": {
           "fidelity": "name-matched-record",
           "ref": {
@@ -2243,49 +1775,10 @@
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": [
-        {
-          "stage": "raw-to-cutout",
-          "tool": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "linkage": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          }
-        },
-        {
-          "stage": "import-copy",
-          "tool": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "linkage": {
-            "method": "byte-identical",
-            "basis": [
-              {
-                "type": "content-hash",
-                "sha256": "086bcf2a60db653a31d51c3e4ac2e9ebe50717c87cb9228439c291258322f83d",
-                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
-              },
-              {
-                "type": "evidence",
-                "id": "verification.wp-a-report",
-                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
-              }
-            ]
-          }
-        }
-      ],
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-03-REDRAW（#260）重繪原稿經 2x2 區塊平均降採樣至 1024 後走 art-pipeline 去背（white_fur／white_line／black_mask；三花經 calico-alpha）入庫；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
       "dependsOn": {
         "state": "unknown",
         "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
@@ -2365,7 +1858,7 @@
     {
       "assetId": "poses:body_torso__pose_jump_leap__mask_tabby_mackerel",
       "version": 1,
-      "status": "approved",
+      "status": "processed",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/poses/manifest.json",
@@ -2374,13 +1867,13 @@
       },
       "output": {
         "file": "assets/cats/poses/body_torso__pose_jump_leap__mask_tabby_mackerel.png",
-        "sha256": "b7e580b9953f6796293b17676d3804b69048c6faeb7fcb7a8f598b1c07bad78d"
+        "sha256": "d9befb85856f3342efeea93b4fc618418fe26308a6fcd1ec0f53741c59d520ad"
       },
       "source": {
         "origin": "ai-generated",
-        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_jump_leap_body__mask_tabby_mackerel.png",
-        "rawSha256": "b7e580b9953f6796293b17676d3804b69048c6faeb7fcb7a8f598b1c07bad78d",
-        "rawStage": "cutout",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09-redraw\\pose_jump_leap_body__mask_tabby_mackerel.png",
+        "rawSha256": "7b472796e46a0e2b85be8d9ee3618d31db16a47f790adfe2ebe36fa4414c39d9",
+        "rawStage": "generated-raw",
         "prompt": {
           "fidelity": "name-matched-record",
           "ref": {
@@ -2421,49 +1914,10 @@
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": [
-        {
-          "stage": "raw-to-cutout",
-          "tool": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "linkage": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          }
-        },
-        {
-          "stage": "import-copy",
-          "tool": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "linkage": {
-            "method": "byte-identical",
-            "basis": [
-              {
-                "type": "content-hash",
-                "sha256": "b7e580b9953f6796293b17676d3804b69048c6faeb7fcb7a8f598b1c07bad78d",
-                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
-              },
-              {
-                "type": "evidence",
-                "id": "verification.wp-a-report",
-                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
-              }
-            ]
-          }
-        }
-      ],
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-03-REDRAW（#260）重繪原稿經 2x2 區塊平均降採樣至 1024 後走 art-pipeline 去背（white_fur／white_line／black_mask；三花經 calico-alpha）入庫；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
       "dependsOn": {
         "state": "unknown",
         "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
@@ -2543,7 +1997,7 @@
     {
       "assetId": "poses:body_torso__pose_sleep_curl__fur_base",
       "version": 1,
-      "status": "approved",
+      "status": "processed",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/poses/manifest.json",
@@ -2552,13 +2006,13 @@
       },
       "output": {
         "file": "assets/cats/poses/body_torso__pose_sleep_curl__fur_base.png",
-        "sha256": "28108f8c0f3422828eaa770b836ddb50f276a1166cf7b6423aa5978751a635df"
+        "sha256": "caca4d5e84a8dff5ca0d6542f1324f0b0cfc9484a083b7249c824ee690df2e3e"
       },
       "source": {
         "origin": "ai-generated",
-        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-08\\cutouts\\pose_sleep_curl_body__fur_base.png",
-        "rawSha256": "28108f8c0f3422828eaa770b836ddb50f276a1166cf7b6423aa5978751a635df",
-        "rawStage": "cutout",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-08-redraw\\pose_sleep_curl_body__fur_base.png",
+        "rawSha256": "2300c4af976b6c6373e178a0843c22514a549a7854551402b784edf543ef8e70",
+        "rawStage": "generated-raw",
         "prompt": {
           "fidelity": "name-matched-record",
           "ref": {
@@ -2599,49 +2053,10 @@
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": [
-        {
-          "stage": "raw-to-cutout",
-          "tool": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "linkage": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          }
-        },
-        {
-          "stage": "import-copy",
-          "tool": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "linkage": {
-            "method": "byte-identical",
-            "basis": [
-              {
-                "type": "content-hash",
-                "sha256": "28108f8c0f3422828eaa770b836ddb50f276a1166cf7b6423aa5978751a635df",
-                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
-              },
-              {
-                "type": "evidence",
-                "id": "verification.wp-a-report",
-                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
-              }
-            ]
-          }
-        }
-      ],
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-03-REDRAW（#260）重繪原稿經 2x2 區塊平均降採樣至 1024 後走 art-pipeline 去背（white_fur／white_line／black_mask；三花經 calico-alpha）入庫；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
       "dependsOn": {
         "state": "unknown",
         "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
@@ -2721,7 +2136,7 @@
     {
       "assetId": "poses:body_torso__pose_sleep_curl__linework",
       "version": 1,
-      "status": "approved",
+      "status": "processed",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/poses/manifest.json",
@@ -2730,13 +2145,13 @@
       },
       "output": {
         "file": "assets/cats/poses/body_torso__pose_sleep_curl__linework.png",
-        "sha256": "6a6f7c26f6458607ff4baead715ae702da0ff1c77b92a6335f7cbef24c6479e1"
+        "sha256": "279c30cecd60c3a7ffe848719daf05aaa443e7dda4da12176ceac572480df904"
       },
       "source": {
         "origin": "ai-generated",
-        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-08\\cutouts\\pose_sleep_curl_body__linework.png",
-        "rawSha256": "6a6f7c26f6458607ff4baead715ae702da0ff1c77b92a6335f7cbef24c6479e1",
-        "rawStage": "cutout",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-08-redraw\\pose_sleep_curl_body__linework.png",
+        "rawSha256": "d041d184794c326b55973a4ed6aa039f359c4cc23199d24e3f69e860dc5831cd",
+        "rawStage": "generated-raw",
         "prompt": {
           "fidelity": "name-matched-record",
           "ref": {
@@ -2777,49 +2192,10 @@
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": [
-        {
-          "stage": "raw-to-cutout",
-          "tool": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "linkage": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          }
-        },
-        {
-          "stage": "import-copy",
-          "tool": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "linkage": {
-            "method": "byte-identical",
-            "basis": [
-              {
-                "type": "content-hash",
-                "sha256": "6a6f7c26f6458607ff4baead715ae702da0ff1c77b92a6335f7cbef24c6479e1",
-                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
-              },
-              {
-                "type": "evidence",
-                "id": "verification.wp-a-report",
-                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
-              }
-            ]
-          }
-        }
-      ],
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-03-REDRAW（#260）重繪原稿經 2x2 區塊平均降採樣至 1024 後走 art-pipeline 去背（white_fur／white_line／black_mask；三花經 calico-alpha）入庫；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
       "dependsOn": {
         "state": "unknown",
         "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
@@ -2899,7 +2275,7 @@
     {
       "assetId": "poses:body_torso__pose_sleep_curl__mask_bicolor_tuxedo",
       "version": 1,
-      "status": "approved",
+      "status": "processed",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/poses/manifest.json",
@@ -2908,13 +2284,13 @@
       },
       "output": {
         "file": "assets/cats/poses/body_torso__pose_sleep_curl__mask_bicolor_tuxedo.png",
-        "sha256": "391b3ba76ab03ce7cbafa36886066f7385eb2ad7a3976615c289160b5bd98d7d"
+        "sha256": "53cb764647e5bef62647481faf36677186578c83da1c975f83d7c36a8491b868"
       },
       "source": {
         "origin": "ai-generated",
-        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_sleep_curl_body__mask_bicolor_tuxedo.png",
-        "rawSha256": "391b3ba76ab03ce7cbafa36886066f7385eb2ad7a3976615c289160b5bd98d7d",
-        "rawStage": "cutout",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09-redraw\\pose_sleep_curl_body__mask_bicolor_tuxedo.png",
+        "rawSha256": "603fe8f1489d114d34203ec3277bc7161d79513dc7aa39d0fd4f236b70e9d6a2",
+        "rawStage": "generated-raw",
         "prompt": {
           "fidelity": "name-matched-record",
           "ref": {
@@ -2955,49 +2331,10 @@
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": [
-        {
-          "stage": "raw-to-cutout",
-          "tool": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "linkage": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          }
-        },
-        {
-          "stage": "import-copy",
-          "tool": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "linkage": {
-            "method": "byte-identical",
-            "basis": [
-              {
-                "type": "content-hash",
-                "sha256": "391b3ba76ab03ce7cbafa36886066f7385eb2ad7a3976615c289160b5bd98d7d",
-                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
-              },
-              {
-                "type": "evidence",
-                "id": "verification.wp-a-report",
-                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
-              }
-            ]
-          }
-        }
-      ],
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-03-REDRAW（#260）重繪原稿經 2x2 區塊平均降採樣至 1024 後走 art-pipeline 去背（white_fur／white_line／black_mask；三花經 calico-alpha）入庫；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
       "dependsOn": {
         "state": "unknown",
         "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
@@ -3086,13 +2423,13 @@
       },
       "output": {
         "file": "assets/cats/poses/body_torso__pose_sleep_curl__mask_calico_patch_a.png",
-        "sha256": "19d307c501a065a254a72a30701854dda09ddeab422878dbd5b7984d03038977"
+        "sha256": "04832aac428b2dda58b18ca932193e4edd9d0e283e8a3847b0675f67714b51bc"
       },
       "source": {
         "origin": "ai-generated",
-        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_sleep_curl_body__mask_calico_patch_a.png",
-        "rawSha256": "be17ef73bf6b450f697c52d905d18d59f48e4f39a42e88ab33512a35ef21f97b",
-        "rawStage": "cutout",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09-redraw\\pose_sleep_curl_body__mask_calico_patch_a.png",
+        "rawSha256": "1cc330f7a056be99a80d58961375f8ab770e2dcb7ca5610193c7ca3dfc670d4c",
+        "rawStage": "generated-raw",
         "prompt": {
           "fidelity": "name-matched-record",
           "ref": {
@@ -3133,49 +2470,10 @@
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": [
-        {
-          "stage": "raw-to-cutout",
-          "tool": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "linkage": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          }
-        },
-        {
-          "stage": "import-copy",
-          "tool": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "linkage": {
-            "method": "byte-identical",
-            "basis": [
-              {
-                "type": "content-hash",
-                "sha256": "be17ef73bf6b450f697c52d905d18d59f48e4f39a42e88ab33512a35ef21f97b",
-                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
-              },
-              {
-                "type": "evidence",
-                "id": "verification.wp-a-report",
-                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
-              }
-            ]
-          }
-        }
-      ],
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-03-REDRAW（#260）重繪原稿經 2x2 區塊平均降採樣至 1024 後走 art-pipeline 去背（white_fur／white_line／black_mask；三花經 calico-alpha）入庫；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
       "dependsOn": {
         "state": "unknown",
         "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
@@ -3275,13 +2573,13 @@
       },
       "output": {
         "file": "assets/cats/poses/body_torso__pose_sleep_curl__mask_calico_patch_b.png",
-        "sha256": "b522d8660dbd04144018ea23f435b83b75253cec15fd1aad02c1061e4984eeec"
+        "sha256": "3a3f12dd4d0f0fbf2b58d58984135e6191fca29a152e03ebf331599fe944a446"
       },
       "source": {
         "origin": "ai-generated",
-        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_sleep_curl_body__mask_calico_patch_b.png",
-        "rawSha256": "b1b4ad16dce7523fe96643511aed4a489265953accf22cc4eaff87600a7ac3af",
-        "rawStage": "cutout",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09-redraw\\pose_sleep_curl_body__mask_calico_patch_b.png",
+        "rawSha256": "04c419bedb18ba1bdb9748d1fa042ca6f59c7131037edc310b23f4929ffaa0f5",
+        "rawStage": "generated-raw",
         "prompt": {
           "fidelity": "name-matched-record",
           "ref": {
@@ -3322,49 +2620,10 @@
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": [
-        {
-          "stage": "raw-to-cutout",
-          "tool": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "linkage": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          }
-        },
-        {
-          "stage": "import-copy",
-          "tool": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "linkage": {
-            "method": "byte-identical",
-            "basis": [
-              {
-                "type": "content-hash",
-                "sha256": "b1b4ad16dce7523fe96643511aed4a489265953accf22cc4eaff87600a7ac3af",
-                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
-              },
-              {
-                "type": "evidence",
-                "id": "verification.wp-a-report",
-                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
-              }
-            ]
-          }
-        }
-      ],
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-03-REDRAW（#260）重繪原稿經 2x2 區塊平均降採樣至 1024 後走 art-pipeline 去背（white_fur／white_line／black_mask；三花經 calico-alpha）入庫；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
       "dependsOn": {
         "state": "unknown",
         "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
@@ -3455,7 +2714,7 @@
     {
       "assetId": "poses:body_torso__pose_sleep_curl__mask_starry_rare",
       "version": 1,
-      "status": "approved",
+      "status": "processed",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/poses/manifest.json",
@@ -3464,13 +2723,13 @@
       },
       "output": {
         "file": "assets/cats/poses/body_torso__pose_sleep_curl__mask_starry_rare.png",
-        "sha256": "9ed652263591d0599f528043fd243b2f106efcf812ffca36d109389845408bc2"
+        "sha256": "a919efb67bcb1a50415a96f0f9199ec0adfbef059b5676b74f88393491a11519"
       },
       "source": {
         "origin": "ai-generated",
-        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_sleep_curl_body__mask_starry_rare.png",
-        "rawSha256": "9ed652263591d0599f528043fd243b2f106efcf812ffca36d109389845408bc2",
-        "rawStage": "cutout",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09-redraw\\pose_sleep_curl_body__mask_starry_rare.png",
+        "rawSha256": "f5d30d69f8c2fa6132a3f71b2481a176374b4bf5f7369056746a61275c577444",
+        "rawStage": "generated-raw",
         "prompt": {
           "fidelity": "name-matched-record",
           "ref": {
@@ -3511,49 +2770,10 @@
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": [
-        {
-          "stage": "raw-to-cutout",
-          "tool": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "linkage": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          }
-        },
-        {
-          "stage": "import-copy",
-          "tool": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "linkage": {
-            "method": "byte-identical",
-            "basis": [
-              {
-                "type": "content-hash",
-                "sha256": "9ed652263591d0599f528043fd243b2f106efcf812ffca36d109389845408bc2",
-                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
-              },
-              {
-                "type": "evidence",
-                "id": "verification.wp-a-report",
-                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
-              }
-            ]
-          }
-        }
-      ],
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-03-REDRAW（#260）重繪原稿經 2x2 區塊平均降採樣至 1024 後走 art-pipeline 去背（white_fur／white_line／black_mask；三花經 calico-alpha）入庫；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
       "dependsOn": {
         "state": "unknown",
         "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
@@ -3633,7 +2853,7 @@
     {
       "assetId": "poses:body_torso__pose_sleep_curl__mask_tabby_mackerel",
       "version": 1,
-      "status": "approved",
+      "status": "processed",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/cats/poses/manifest.json",
@@ -3642,13 +2862,13 @@
       },
       "output": {
         "file": "assets/cats/poses/body_torso__pose_sleep_curl__mask_tabby_mackerel.png",
-        "sha256": "18b4e650814e169d773ffb7228c28a495374f3259b3a725cd19904e357e839cd"
+        "sha256": "9805a20ad5fa1cd2885bf0fc86d531a53b0b97008d3879784ab121522c6cdad3"
       },
       "source": {
         "origin": "ai-generated",
-        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09\\cutouts\\pose_sleep_curl_body__mask_tabby_mackerel.png",
-        "rawSha256": "18b4e650814e169d773ffb7228c28a495374f3259b3a725cd19904e357e839cd",
-        "rawStage": "cutout",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-09-redraw\\pose_sleep_curl_body__mask_tabby_mackerel.png",
+        "rawSha256": "bd0c2a3c31d8013b6c3f660298b41b4bf884aae928dcceb1008600c9ef8583c8",
+        "rawStage": "generated-raw",
         "prompt": {
           "fidelity": "name-matched-record",
           "ref": {
@@ -3689,49 +2909,10 @@
           "reason": "沒有人工修圖紀錄（WP-A S03 第 146 行）"
         }
       },
-      "processing": [
-        {
-          "stage": "raw-to-cutout",
-          "tool": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          },
-          "linkage": {
-            "state": "unknown",
-            "reason": "batch 去背／縮放工具與參數 UNKNOWN（WP-A-report 第 131 行）"
-          }
-        },
-        {
-          "stage": "import-copy",
-          "tool": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "複製入庫的工具與參數未留存紀錄（WP-A-report 第 125～127 行：位元組相同為推導鏈，非清冊記載）"
-          },
-          "linkage": {
-            "method": "byte-identical",
-            "basis": [
-              {
-                "type": "content-hash",
-                "sha256": "18b4e650814e169d773ffb7228c28a495374f3259b3a725cd19904e357e839cd",
-                "label": "Dropbox 原圖與 repo 輸出 SHA-256 相同（DEV-3 工具重算）"
-              },
-              {
-                "type": "evidence",
-                "id": "verification.wp-a-report",
-                "anchor": "S04 第 178～196 行：#250 batch-08／09／10 輸出→cutout 雜湊鏈 37/37"
-              }
-            ]
-          }
-        }
-      ],
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-03-REDRAW（#260）重繪原稿經 2x2 區塊平均降採樣至 1024 後走 art-pipeline 去背（white_fur／white_line／black_mask；三花經 calico-alpha）入庫；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
       "dependsOn": {
         "state": "unknown",
         "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"

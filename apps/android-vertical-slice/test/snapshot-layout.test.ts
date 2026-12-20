@@ -12,8 +12,10 @@ import {
 } from '../src/view-model/snapshot-layout';
 
 describe('頭型五官分流', () => {
-  it('涵蓋 17 槽；預設與 flat_face 逐值相同（向後相容）', () => {
-    expect([...REST_POSE_SLOTS.map((p) => p.slot)].sort()).toEqual([...SLOT_NAMES].sort());
+  it('涵蓋 17 槽扣除預設隱藏的 slot_paw_pad_L/R（特寫專用）；預設與 flat_face 逐值相同（向後相容）', () => {
+    expect([...REST_POSE_SLOTS.map((p) => p.slot)].sort()).toEqual(
+      [...SLOT_NAMES].filter((s) => s !== 'slot_paw_pad_L' && s !== 'slot_paw_pad_R').sort(),
+    );
     expect(buildCardSnapshotLayout(256, 1024, 'flat_face')).toEqual(buildCardSnapshotLayout(256, 1024));
     const nose = buildCardSnapshotLayout(1024, 1024).layers.find((l) => l.slot === 'slot_nose')!;
     expect(nose.dy).toBeCloseTo(435 - 512 * 0.137, 10);
