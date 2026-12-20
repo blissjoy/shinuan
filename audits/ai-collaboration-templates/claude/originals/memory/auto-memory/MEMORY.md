@@ -1,0 +1,3 @@
+- [Temp files on D drive](temp-files-on-d-drive.md) — all temp/staging files go to D:\temp_claude, never C: scratchpad
+- [ChatGPT review handoff as .md](chatgpt-review-handoff-md.md) — review material must be .md files; list submitted filenames at end of reply
+- [一律使用繁體中文](always-traditional-chinese.md) — 所有回覆、報告、派工及 Agent 交接都用繁體中文（台灣），不得自行切換英文
