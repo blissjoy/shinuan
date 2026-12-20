@@ -1,0 +1,1 @@
+CLOSED 2026-12-18 21:49（PO D06 R3-A 授權 squash 合併 PR #290 → master 2677a8b；Issue #288 CLOSED；PARTIALLY VERIFIED；已歸檔並清理 worktree）

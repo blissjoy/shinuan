@@ -1,0 +1,7 @@
+DEV-TASK: SHINUAN-TEST-288
+DEV-RESULT: DONE
+DEV-PR: 290
+DEV-HEAD: c43f577bc1540d02e1d6f453d2735ff826f01966
+DEV-PR-URL: https://github.com/blissjoy/shinuan/pull/290
+DEV-SUMMARY-COMMENT: https://github.com/blissjoy/shinuan/pull/290#issuecomment-7841836344
+DEV-END
