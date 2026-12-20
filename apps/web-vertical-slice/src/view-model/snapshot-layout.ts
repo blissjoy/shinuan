@@ -25,10 +25,10 @@ interface PlacedSlot {
 /** 由下而上之繪製順序（index 0 最底層）；座標為 scene.rml rest pose 推導值。 */
 export const REST_POSE_SLOTS: readonly PlacedSlot[] = Object.freeze([
   { slot: 'slot_tail', cx: 805.32, cy: 753.12, scale: 0.36 },
-  { slot: 'slot_body_torso', cx: 512, cy: 668, scale: 0.59 },
+  { slot: 'slot_body_torso', cx: 512, cy: 624, scale: 0.59 },
   { slot: 'slot_leg_R', cx: 552, cy: 668, scale: 0.59 },
   { slot: 'slot_leg_L', cx: 472, cy: 668, scale: 0.59 },
-  { slot: 'slot_chest_ruff', cx: 512, cy: 668, scale: 0.59 },
+  { slot: 'slot_chest_ruff', cx: 512, cy: 624, scale: 0.59 },
   { slot: 'slot_arm_R', cx: 456, cy: 688, scale: 0.54 },
   { slot: 'slot_arm_L', cx: 568, cy: 688, scale: 0.54 },
   { slot: 'slot_ear_R', cx: 574, cy: 230, scale: 0.42 },
