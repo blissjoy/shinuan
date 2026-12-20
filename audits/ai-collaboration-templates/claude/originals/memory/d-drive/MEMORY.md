@@ -1,0 +1,39 @@
+- [一律使用繁體中文](always-traditional-chinese.md) — 所有回覆（含工具呼叫之間的說明與結尾回報）一律繁體中文，不得切英文
+- [AI 協作入口檔](ai-bridge-start-here.md) — 手冊與腳本總入口 D:\Dropbox\ai-bridge\shinuan\00-START-HERE.md；公開 Repo 不放手冊
+- [總結須註明規格／Design 異動](summary-must-state-spec-design-changes.md) — 交付總結須聲明是否改到 docs/specs、PRD、Design，並列連帶勘誤
+- [URL 後須留空格](url-must-be-followed-by-space.md) — URL 後不得直接接「，」等全形字，否則連結失效
+- [PO 平台意圖 2026-12-04](po-platform-intent-2026-12-04.md) — Windows 非產品線、iOS 暫緩＝排最後
+- [放養模式 PO 初步決定](po-roam-mode-decisions-2026-12-04.md) — 家／放養單一位置、上鎖、平移不生氣、回家手勢
+- [美術待玩法定案後外包](po-art-outsource-later.md) — 目前 AI 產圖為暫用；風格可換，但素材介面要先固定
+- [派工須禁止 Git 還原指令](dev-prompt-forbidden-git-ops.md) — developer 派工指令要明列禁用 checkout/restore/stash 等與換行規則
+- [派工品質規則 G-1～G-3](dispatch-quality-rules-g1-g3.md) — 派工包寫明完整度、共用套件用 opus、送外部 Code Review 前先 reviewer 預審
+- [小修正改派新子代理](subagent-cost-fresh-for-small-fixes.md) — 審查小修正派新 sonnet 子代理，不接續大脈絡（G-4/G-5 已完成）
+- [派工單須用 Dropbox 範本並上 GitHub](use-dropbox-templates-for-dispatch.md) — 開發、Code Review、QA（含第二部分）一律從 templates 範本產生，全文留言到 PR
+- [android.exe 會下載到 C 槽](android-cli-redownloads-to-c.md) — 執行 SDK CLI 後要刪 C:\Users\Joy\.android\bin、cli；adbkey 不可刪
+- [重負載工作不可並行](no-concurrent-heavy-jobs.md) — QA E2E 期間不得同時建置或跑全量測試，重疊須揭露
+- [基準同步後 frozen install](frozen-install-after-base-sync.md) — PO 長期授權：同步 master 後一律 corepack pnpm install --frozen-lockfile，lockfile 不得變；本機無全域 pnpm，所有 pnpm 指令一律經 corepack 呼叫
+- [QA 執行隔離等級 G-6](qa-isolation-level-g6.md) — QA 派工單必填隔離等級，依 runbook §0.5 Q1～Q4 判定，QA 開工前複核
+- [派工送出前對照實況自查](dispatch-self-check-against-reality.md) — 限制要對照實際檔案與環境，預期值須有出處，送出前 reviewer 審派工包
+- [送審前一次做對](deliver-right-first-time.md) — PO 批評 #212 PR-3 一退再退；建 PR 前預審逐條掃全部 AC，VERIFIED 須附證據，同類問題一次修完
+- [#212 PR-3 效率檢討](session-efficiency-212-pr3.md) — 文件整份重寫×4、預審 3 輪、小事派子代理、授權拆五次；改法：小修自己做、摘要精簡、授權一次問齊
+- [Issue 主文展開並同步](issue-body-expand-and-sync.md) — 引用的 md 全文放進 Issue；來源一改就 gh issue edit 同步
+- [不要一再建議改派 Claude qa](no-suggest-claude-qa-fallback.md) — Copilot QA 卡關時只提修 Copilot 流程的方案
+- [Copilot 額度與模型](copilot-quota-and-model.md) — 下月不一定續買；指定模型禁 Auto；成本在第二部分，腳本 v5 digest 縮小讀取
+- [派工單固定區塊與一致性檢查](dispatch-fixed-blocks.md) — 共用規則只在 FIXED-BLOCKS.md；QA 第二部分用 QA-PARTB-READ；派工前跑 --two-part 檢查
+- [環境變更須重跑全部畫面項目](env-change-rerun-all-visual.md) — 方向／裝置一變，所有截圖驗收都重跑；判定區不得寫死像素（D8、ENV-RERUN 區塊）
+- [踩雷檔 grep 進派工單](pitfalls-grep-into-dispatch.md) — 派工前 grep pitfalls\PITFALLS.md 貼進「相關踩雷」並上鏈 PR；退件 ≥2 次要新增條目
+- [待 PO 裁定須獨立一節](po-pending-section-in-delivery.md) — 交付摘要／PR 固定「## 待 PO 裁定」；總指揮送審前必查（#181 Q6）
+- [Issue／PR 也要署名](sign-issues-and-pr-bodies.md) — 我建立的 Issue 主文、PR 內文、PR 留言第一行都要署名行
+- [省 context：工具輸出精簡](minimize-tool-output-context.md) — 只取需要的行；長流程交背景／子代理；不重讀、不輪詢
+- [A1 任務 #190](pending-perf-a1-after-184.md) — 已結案（PR #191 合併 d87e322）；#192 hermesc 已結案（PR #193 合併 018f789，PIT-019 已修）；剩 PIT-018 800 ms
+- [CARDLOAD-01 任務 #194](task-cardload-01-pit018.md) — 已結案（PR #195 合併 0a8c644，PIT-018 已修）
+- [#120 收尾](task-120-closeout.md) — 已結案；#199 S1-05 已合併 d37e063（PR #205）；下一步 #200；F-3 暫緩
+- [署名時間先查時鐘](sign-time-from-clock.md) — 署名 HH:mm 一律先 Get-Date，不得估算（#200 曾錯 6 處並誤指 Codex 時間錯）
+- [#200 任務](task-200-preset-parents.md) — 已結案（PR #206 合併 1654583）；K4 餘項隨美術入庫單
+- [#179 美術入庫](task-179-art-intake.md) — PR-1 已合併 e5f2a21；已結案：PR-2 #208 合併 ac55565（D16），#179 已關閉；B 組接線 #209 已結案（PR #210 合併 37b9b2f，2026-12-12）
+- [#212 執行期資料來源](task-212-adopt-live.md) — 已結案（PR-3 #225 合併 8381306，2026-12-13）
+- [#258 ART-01 盤點](task-258-art01.md) — 已結案（Gate A 放行 D18，2026-12-17）；DEV-1 #270 PR #277 已合併 c3c4115（第一批已勾）；DEV-2～4 #271～#273 未開工
+- [#267 Web e2e](task-267-web-e2e.md) — PR #268 Codex APPROVED；PO 指示暫不做 Copilot QA；整理單 #269 待開工
+- [設計後先列全部待裁定](design-pending-first.md) — architect 設計完成先完整列出所有待 PO 裁定題，不挑重點、不同時請求開工
+- [大型任務先問值不值得](value-check-before-large-work.md) — 開工前白話說明效益與成本；PO 不懂用途先停（DEV 系列暫緩 D11）
+- [Codex 全域 md 位置](codex-global-md-location.md) — Codex 規則放 D:\Temp\.codex\，C 槽 AGENTS.md 只轉址
