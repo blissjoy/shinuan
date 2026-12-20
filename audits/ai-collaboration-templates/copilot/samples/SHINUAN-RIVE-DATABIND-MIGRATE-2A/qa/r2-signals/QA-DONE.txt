@@ -1,0 +1,7 @@
+QA-TASK: SHINUAN-RIVE-DATABIND-MIGRATE-2A R2
+QA-HEAD: 960e97670aaa459f5767c9796d47030f5c568e01
+QA-RESULT: PASS
+QA-REPORT: D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-RIVE-DATABIND-MIGRATE-2A\qa\qa-report-r2.md
+QA-PR-COMMENT: https://github.com/blissjoy/shinuan/pull/178#issuecomment-7518379258
+QA-NOTE: 兩支 Node 探針通過；worktree cleanup 在 sandbox 內失敗（Invalid argument），依派工留待沙盒外清理且不改判
+QA-END

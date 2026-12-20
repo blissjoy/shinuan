@@ -1,0 +1,7 @@
+QA-TASK: SHINUAN-RIVE-DATABIND-MIGRATE-2A R1
+QA-HEAD: ba6036386df9b39ce934639e68188febc86fad15
+QA-RESULT: FAIL
+QA-REPORT: D:\Dropbox\ai-bridge\shinuan\tasks\SHINUAN-RIVE-DATABIND-MIGRATE-2A\qa\qa-report-r1.md
+QA-PR-COMMENT: https://github.com/blissjoy/shinuan/pull/178#issuecomment-7517045536
+QA-NOTE: Blocking 1: pnpm typecheck TS6133 INPUT_TYPE unused; sandbox worktree cleanup failed with Invalid argument and requires coordinator cleanup
+QA-END
