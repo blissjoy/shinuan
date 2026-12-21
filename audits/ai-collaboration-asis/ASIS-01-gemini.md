@@ -47,7 +47,7 @@
 | **是否可自主執行多步驟任務** | **是。** 可在單一輪次內自主規劃、平行呼叫工具、等待背景指令或子代理通知後接續執行。但實際上受限於「治理暫停點（須等 PO 裁定）」「單一對話視窗上下文膨脹」及「帳號額度耗盡」。 |
 | **是否可啟動 Subagent** | **是。** 實務上常用於：① `flash` / `flash_lite`（`self` 型）進行大量唯讀掃描、PR 查核與套範本產檔；② 全新獨立 `conversationId`（`inherit` 模型）擔任 Gemini 純文件 PR 第一段內審；③ `image-generator` 批次生圖與快檢。 |
 | **跨 AI 溝通方式** | **無法原生直連其他 AI 對話視窗。** 實際上透過三種中介：<br>1. **Dropbox `ai-bridge` 檔案交接**（`task-package.md`、`po-decisions.md`、`prompt-*.md`、`delivery-summary.md`、`review/`、`qa/`）。<br>2. **GitHub Issue / PR 留言上鏈**。<br>3. **CLI 腳本背景觸發**（總指揮模式下透過 `claude.exe -p`、`run-codex-review.ps1`、`run-two-part-qa.ps1` 背景啟動 Claude／Codex／Copilot，不輪詢、等結束通知），或由 **PO 複製貼上**啟動指令。 |
-| **Context、額度、對話延續與帳號切換限制** | - **無跨視窗記憶：** 開新對話或切換帳號時，完全不繼承前次對話記憶，必須重讀入口檔、規則檔、任務檔與 PR 歷史重建上下文。<br>- **雙帳號為序列切換、非平行：** PO 的兩個 Gemini 帳號僅在額度不足時切換接手，無法作為兩個獨立平行 Agent 協作。<br>- **額度觸頂無預警 API：** 無法透過工具查詢剩餘額度；批次生圖曾頻繁觸及 `HTTP 429 RESOURCE_EXHAUSTED`（實證：`SHINUAN-ART-PILOT`）。 |
+| **Context、額度、對話延續與帳號切換限制** | - **無跨視窗記憶，但同視窗切帳號不遺失上下文（2026-12-21 實測勘誤）：** Antigravity 對話紀錄保存於本機磁碟；在**同一對話視窗**於空閒時切換 Gemini 帳號，**不會**遺失上下文，可直接接續對話（但首輪可能觸發雲端 Prompt Cache Miss，屬 `UNKNOWN`，且受新帳號方案可用模型限制）。僅在**開啟新對話視窗**（或跨電腦）時不繼承前次對話記憶，必須重讀入口檔、規則檔、任務檔與 PR 歷史重建上下文。<br>- **雙帳號為序列切換、非平行：** PO 的兩個 Gemini 帳號僅在額度不足時切換接手，無法作為兩個獨立平行 Agent 協作。<br>- **額度觸頂無預警 API：** 無法透過工具查詢剩餘額度；批次生圖曾頻繁觸及 `HTTP 429 RESOURCE_EXHAUSTED`（實證：`SHINUAN-ART-PILOT`）。 |
 | **無法確認的能力與限制** | 1. 精確 Token 用量與剩餘額度數值（無工具可讀，`UNKNOWN`）。<br>2. 後端模型確切版本號與底層上下文視窗硬上限。<br>3. Claude Code、Codex CLI、Copilot、ChatGPT 網頁版各自的內部系統限制與真實耗點細節。 |
 
 ---
@@ -118,7 +118,7 @@
 以下為 Gemini 在典型「功能開發／修正任務」中實際執行的 7 個步驟：
 
 ### 步驟 1：新工作階段開工與上下文重建
-- **觸發條件：** PO 開啟新視窗或切換帳號並貼入 Issue／任務指示。
+- **觸發條件：** PO 開啟新對話視窗（或跨電腦接手）並貼入 Issue／任務指示。（註：同視窗內空閒切換帳號可直接接續，不觸發本冷啟動步驟。）
 - **實際動作：** 讀取 `<local-temp>/.gemini/GEMINI.md`、`<Dropbox>/ai-bridge/shinuan/00-START-HERE.md`、核對 Master PRD 標題列版本（僅前 3～5 行）、查詢目標 Issue／PR 與相關 `po-decisions.md`／`DISPATCHER.txt`。
 - **必讀文件：** `GEMINI.md`（系統自動載入）、`AGENTS.md`（自動載入）、`00-START-HERE.md`、目標任務 `po-decisions.md`（按需讀手冊對應章節）。
 - **使用工具：** `read_file`、`run_command`（`gh issue/pr view`、`git rev-parse`）、`invoke_subagent`（`flash`）。
@@ -126,7 +126,7 @@
 - **驗證條件：** Master PRD 為 `v2.1.33`；確認 `DISPATCHER.txt` 無雙派工人衝突。
 - **不符處理：** PRD 版本不符或手冊未定義情況立即停工回報 PO。
 - **是否需其他 AI／PO 介入：** 若資訊缺漏需 PO 補充。
-- **重複現象：** **存在明顯重複讀取。** 每次開新視窗或切換帳號皆須重新載入規則並重掃 PR 留言與任務目錄。
+- **重複現象：** **存在明顯重複讀取。** 每次開啟新視窗皆須重新載入規則並重掃 PR 留言與任務目錄。
 
 ### 步驟 2：需求澄清與規格／派工包編製
 - **觸發條件：** 新功能或規格缺口需要落地。
@@ -216,7 +216,7 @@
 | 12 | **外部 Review（Codex CLI / ChatGPT）** | **A** | `FIXED-BLOCKS.md` ROLES v2、`GUIDE-codex-cli-review.md`、`run-codex-review.ps1`。近期 PR（`#180`、`#284`、`#286`、`#290`、`#293`、`#295`）皆有自動上鏈之外部審查實證與實際攔截缺陷紀錄。 |
 | 13 | **Blocking 管理** | **A** | `FIXED-BLOCKS.md` `REVIEW-COMPLETE v1`、`GUIDE-gemini-orchestrator.md` §4（任何 Blocking 或 Non-blocking 皆不送 QA，回 Claude 修正最多 3 輪，除非 Claude 附理由反駁呈 PO；修碼致 SHA 變更須重走 Review→QA）。在 `#180`、`#286`、`#293`、`#295` 均有嚴格執行紀錄。 |
 | 14 | **PO 驗收（R3-A Merge 核准與目視把關）** | **A** | `AGENTS.md` §4.1、`GUIDE-gemini-orchestrator.md` §5.1（含「授權合併」＋PR 編號＋Head 前 7 碼）。所有合併 PR 均經 PO 核准；美術重繪（`#296` R1～R3）亦由 PO 目視把關。 |
-| 15 | **帳號切換與工作交接** | **B** | 有 `DISPATCHER.txt`（雙派工互斥）與檔案交接制（`po-decisions.md`、`00-START-HERE.md`）；**但對「Gemini 雙帳號切換時的工作階段狀態接續」無專責自動快照機制**，實務上靠手動開新視窗重讀入口檔與任務目錄，容易遺漏對話脈絡。 |
+| 15 | **帳號切換與工作交接** | **B** | 有 `DISPATCHER.txt`（雙派工互斥）與檔案交接制（`po-decisions.md`、`00-START-HERE.md`）。**2026-12-21 實測勘誤：** 本機同對話視窗內切換 Gemini 帳號可延續本機對話紀錄不失憶；但**跨對話視窗交接**仍無專責自動快照機制，開新視窗時須手動重讀入口檔與任務目錄，容易遺漏未入檔的討論脈絡。 |
 | 16 | **上下文恢復** | **B** | 有 `00-START-HERE.md`「用到才讀」規則、`<Dropbox>/tasks/<TASK-ID>/` 檔案沉澱與 `GEMINI.md` §8 Pre-Flight Checklists；但實際恢復高度依賴人工／Agent 重讀大量長檔，且一旦某項裁定只留對話未同步進 `task-package.md`（如 `SHINUAN-ART-03-REDRAW` SHA 落差），新視窗即可能讀到舊基準。 |
 | 17 | **模型選擇及額度管理** | **B** | 正式規定完整：Gemini 分流（`flash`/`flash_lite`/`inherit`）、Claude `--model sonnet`＋15 萬 token 自動壓縮（`settings-fix.json`）、Copilot `mai-code-2-flash`/`mai-code-2`＋`copilot-quota.md`＋`QUOTA-ALERT.txt`。**但執行與觀測不完整**：Gemini 本身無 Token／額度計量紀錄（`UNKNOWN`），且 Claude 仍發生週額度耗盡導致中途須由 Gemini 依 D10 補位（PR `#293`）或改派（PR `#286`）。 |
 
@@ -244,7 +244,7 @@
 | 14 | **PRD／SPEC／Design 一致性稽核** | 強（長文件交叉對照與條文比對） | 支援 | 具備（可同時讀 PRD、SPEC、ADR、程式碼） | PR `#295` 整編全批次 Prompt 目錄；多次規格勘誤 PR（`#37`、`#45`、`#67`、`#79`、`#204`、`#238`） | 偶有修訂後漏同步衍生文件（`SHINUAN-ART-03-REDRAW` `task-package.md` 未更新 SHA） | 需 Codex 外審作第二道獨立交叉核對 | **適合主責** | 中 | `docs/specs/`、PR `#295`（**高**） |
 | 15 | **實際 App 操作及視覺驗證** | 弱～中（只能判讀靜態截圖，無法親自滑動感受延遲、動畫節奏或裝置相容性） | 弱（Web 可透過 `browser` 子代理但未常態用；**Android S21 實機無法直接視覺操作**） | 無 Android 互動 UI 操控工具 | 僅檢視 Playwright／`art:preview` 靜態預覽圖集 | PR `#180` 實機直橫向與呼吸雜訊、PR `#296` 3 輪姿勢視覺瑕疵皆無法靠 Gemini 單獨事前排雷 | **必須依賴** Playwright、S21 實機測試腳本、Copilot QA 與 **PO 目視** | **不適合主責** | 高 | PR `#180`、`#296`、`PITFALLS.md`（**高**） |
 | 16 | **GitHub Issue／PR 管理** | 強 | 支援 | 具備 `gh` CLI（單帳號 `blissjoy`，受 R2/R3-A 授權規範） | 大量建立 Issue、張貼派工單上鏈、於 PO 授權後執行 `--match-head-commit` Merge | 曾有本機 UTF-8 編碼陷阱（已用 `<local-temp>/.gemini/scratch/` `--body-file` 規避） | Merge 必須由 PO 授權 | **適合主責**（配合腳本自動化） | 低～中（派 `flash` 查核更省） | `GEMINI.md` §6、§7（**高**） |
-| 17 | **專案進度管理** | 中（單次盤點準確，但**跨工作階段無持久記憶**） | 部分支援（靠 GitHub 與 Dropbox 檔案重建） | 具備（查 `gh`、讀 `tasks/`） | Phase A/B 任務拆解與多輪推進紀錄 | 跨日／換帳號需重讀大量紀錄，易遺忘未寫入檔案的口頭共識 | 需 PO 掌握最終優先序與方向 | **適合協助彙整，不宜單獨充當持久 PM** | 中（重建上下文耗額度） | `00-START-HERE.md`、`tasks/`（**高**） |
+| 17 | **專案進度管理** | 中（單次盤點準確，但**跨工作階段無持久記憶**） | 部分支援（靠 GitHub 與 Dropbox 檔案重建） | 具備（查 `gh`、讀 `tasks/`） | Phase A/B 任務拆解與多輪推進紀錄 | 跨日／開新視窗需重讀大量紀錄，易遺忘未寫入檔案的口頭共識 | 需 PO 掌握最終優先序與方向 | **適合協助彙整，不宜單獨充當持久 PM** | 中（重建上下文耗額度） | `00-START-HERE.md`、`tasks/`（**高**） |
 | 18 | **文件管理** | 強 | 支援 | 具備（讀寫、守門腳本、雙段審查流程） | `PHASE-B-ART-PROMPTS-CATALOG.md`（PR `#295`）、`PHASE-A/B-SPEC-MAP.md`、多份勘誤 PR | 曾發生文件與現況飄移（如 `CLAUDE.md` 仍寫 ChatGPT 預設 Reviewer 而 Dropbox 已改 Codex；`task-package.md` 未隨 D07 更新） | 純文件 PR 需 Codex 外審 | **適合主責** | 低～中 | PR `#284`/`#295`、`CLAUDE.md` 對照（**高**） |
 | 19 | **自動化及例行工作** | 中（能設計與呼叫自動化腳本，但**由 LLM 親自跑例行瑣事極不划算**） | 支援（PowerShell／Node 腳本） | 具備（`run_command` 呼叫 `scripts/*.ps1` / `*.mjs`） | `run-codex-review.ps1`、`run-two-part-qa.ps1`、`check-dispatch-consistency.mjs` 串接（PR `#175` `VERIFIED`） | 人工反覆套範本、貼留言、對 SHA 仍耗掉大量主模型回合；PR `#286` 人工填派工單出錯 | 應儘量下沉給確定性 Script / CI | **適合設計腳本，不適合用主模型人工重複執行** | 高（若未腳本化） | `00-START-HERE.md`、`GUIDE-gemini-orchestrator.md`（**高**） |
 | 20 | **長時間自主執行** | 中（受限於上下文膨脹、額度與治理人工中斷點） | 部分支援（背景指令通知機制可行，不輪詢） | 具備（`run_command` 背景執行＋系統喚醒通知） | PR `#175` 正常路徑串接 `VERIFIED` | `GUIDE-gemini-orchestrator.md` 頁首仍標記「QA FAIL → 修正 → 重審」循環僅 `PARTIALLY VERIFIED`；遇額度上限、PO 裁定或異常退出碼即中斷 | 需 PO 在每個異常／裁定節點介入 | **僅適合有限度自動串接（上限 3 輪），不適合無人看守長跑** | 高 | `GUIDE-gemini-orchestrator.md` §0（**高**） |
@@ -279,12 +279,12 @@
 
 | 維度 | AS-IS 實際情況與證據 |
 | --- | --- |
-| **1. 哪些工作最消耗額度** | ① **長對話與多輪跨 AI 協調**（每輪審查／QA 退件皆須重組派工單、讀長報告、整理摘要回報 PO，如 PR `#180` 27 則留言）；② **跨視窗／換帳號冷啟動**（每次開新視窗須重載規則與任務上下文）；③ **大量美術檢圖與重繪迭代**（讀原圖極吃上下文；2026-12-08 後已改為子代理快檢＋主視窗只看 1 張總覽聯絡表）；④ **人工撰寫規格定位表與維護多份重疊交接檔**（`task-package.md`、`prompt-claude-dev.md`、`prompt-code-review.md`、`prompt-copilot-qa*.md`）。 |
-| **2. 哪些工作存在重複分析或重複讀取** | ① **跨 AI 重複跑同一批檢查：** Dev 自測、Codex Review、Copilot QA Part A 常重複執行相同測試與守門指令；② **規格與 D 項重複抄錄：** `po-decisions.md`、`task-package.md`、`prompt-*.md`、PR 內文與 `delivery-summary.md` 的 D 對照表多次重述同一套需求；③ **跨視窗重讀：** 新對話／切換帳號時須重讀規則、PR 留言與任務紀錄；④ **修碼後全鏈重跑：** 任何 1 行修正致 Head SHA 變更即重走完整 Review→QA 派工流程。 |
+| **1. 哪些工作最消耗額度** | ① **長對話與多輪跨 AI 協調**（每輪審查／QA 退件皆須重組派工單、讀長報告、整理摘要回報 PO，如 PR `#180` 27 則留言）；② **開新視窗冷啟動**（每次開新視窗須重載規則與任務上下文；同視窗切帳號不失憶但長歷史會續帶給新帳號計費）；③ **大量美術檢圖與重繪迭代**（讀原圖極吃上下文；2026-12-08 後已改為子代理快檢＋主視窗只看 1 張總覽聯絡表）；④ **人工撰寫規格定位表與維護多份重疊交接檔**（`task-package.md`、`prompt-claude-dev.md`、`prompt-code-review.md`、`prompt-copilot-qa*.md`）。 |
+| **2. 哪些工作存在重複分析或重複讀取** | ① **跨 AI 重複跑同一批檢查：** Dev 自測、Codex Review、Copilot QA Part A 常重複執行相同測試與守門指令；② **規格與 D 項重複抄錄：** `po-decisions.md`、`task-package.md`、`prompt-*.md`、PR 內文與 `delivery-summary.md` 的 D 對照表多次重述同一套需求；③ **跨視窗重讀：** 開啟新對話視窗時須重讀規則、PR 留言與任務紀錄；④ **修碼後全鏈重跑：** 任何 1 行修正致 Head SHA 變更即重走完整 Review→QA 派工流程。 |
 | **3. 哪些工作因其他角色交付不完整而增加成本** | ① AI Manager 開工前未確實檢查基準測試或規格衝突（`#288`、`#289`、`SHINUAN-BUG-QA-P1-01`），導致開發後段停工或 Codex 退件重來；② 開發修正時未更新 `delivery-summary.md` 的 D 對照表或漏上鏈（`#293` Codex R2 B1）；③ Claude 週額度中途耗盡，迫使 Gemini 接手補附錄（`#293`）或接手寫碼（`#286`）；④ Codex 改任 Dev 時超範圍改 Schema／新增未授權 CI（`#283` B3）導致 3 輪審查。 |
 | **4. 哪些工作因自身執行缺陷而造成返工** | ① 派工單引用不存在檔案且自述驗收條件與規格自相矛盾（PR `#286` Codex R2 B1/NB1）；② 派工包基準 SHA 與派工單不一致，且 PO 裁定後未回頭同步更新 `task-package.md`（`SHINUAN-ART-03-REDRAW`）；③ 拆單時漏查既有程式碼死碼與跨模組測試（`#269` PR `#281` 4 輪整理；`#288` 未先查基準 7 筆 `tsc` 錯）；④ 早期將禁讀 `dev/` 與需核對 `dev/` 的 AC 同時寫入 QA 派工單致自鎖；⑤ 純文件編修漏看段落貼錯位置（PR `#295` 內審 R1 B-01）。 |
 | **5. 哪些工作可直接由 Script、CI 或非 LLM 工具完成** | ① 派工單變數替換、固定區塊注入、規格定位表行號擷取、Head SHA 同步與一致性檢核（目前僅檢核已腳本化，產生端仍多靠 LLM 手填）；② `PITFALLS.md` 關鍵字自動匹配貼入；③ GitHub PR 上鏈留言、D 對照表存在性檢查、署名格式與本機路徑檢查（部分已由 `check-dispatch-consistency.mjs` 與 `run-codex-review.ps1` 實作）；④ 美術像素去背、亮度／墨色／BBox／覆蓋率／三花零交集檢查與總覽聯絡表拼圖（已大部分由 `scripts/art-pipeline/` 與 `check-pattern-coverage.ts` 完成）；⑤ 基準測試、`tsc`、守門腳本與回歸檢查（可放入 GitHub Actions CI，減少人工／AI 派工前才踩雷）。 |
-| **6. 帳號切換是否造成上下文遺失** | **是。** 兩個 Gemini 帳號為序列切換且彼此無記憶同步；切換時僅能靠讀取 Dropbox 檔案與 GitHub 紀錄重建。凡未即時寫入 `po-decisions.md` 或 `task-package.md` 的討論細節、美感微調脈絡與排除選項，在切換帳號後皆會遺失。 |
+| **6. 帳號切換是否造成上下文遺失** | **視是否沿用同一對話視窗而定（2026-12-21 實測勘誤）：** ① **同對話視窗切換帳號：不會遺失上下文。** 因對話紀錄保存於本機磁碟，空閒時切換帳號可直接延續完整上下文（但長對話歷史會帶給新帳號計費，且首輪可能觸發雲端 Cache Miss）；② **開啟新對話視窗（或跨電腦）：會遺失上下文。** 僅能靠讀取 Dropbox 檔案與 GitHub 紀錄重建，凡未即時寫入 `po-decisions.md` 或 `task-package.md` 的討論細節與美感微調脈絡皆會遺失。 |
 | **7. 是否具備實際 Token 或額度使用紀錄** | **`UNKNOWN`。** Antigravity IDE 與工具層不提供 Gemini 自身的 Token 消耗統計或剩餘額度紀錄檔（僅 Copilot QA 端有 `qa/copilot-quota.md` 透過 `gh api copilot_internal/user` 記錄扣點，如 `#290` 耗 2.2 點）。 |
 
 ---
@@ -492,7 +492,7 @@ PO 的兩個 Gemini 帳號是**額度不足時的序列切換備援，不是兩�
    - 產品規格討論與 ADR 設計需要深度推理與長上下文；
    - 美術生圖與多輪重繪把關（即使改看總覽圖）高度耗費配額且極易觸發 429；
    - 總指揮串接（套範本、核對 SHA、收發 3 個 AI 的多輪報告）產生大量機械性長文字。
-   - 四者綁在同一條序列帳號資源上，導致高價值的規格思考與低價值的機械對帳互相搶額度，一旦觸頂切換帳號又立即丟失隱性上下文。
+   - 四者綁在同一條序列帳號資源上，導致高價值的規格思考與低價值的機械對帳互相搶額度；同視窗切換帳號雖可保留上下文不失憶，但累積的長歷史仍會持續消耗新帳號額度，而另開新視窗又會付出冷啟動重讀成本。
 2. **角色本質互相衝突，導致品質與效率雙輸：**
    - **「寫規格／派工」vs「總指揮調度」：** 當 Gemini 忙於維護大量派工單格式與串接多輪審查時，派工前的深層程式碼查核被壓縮，進而埋下基準錯誤（`#288`、`#289`）、死碼遺漏（`#269`）與派工單自相矛盾（`#286`）。
    - **「規格／派工」vs「例外救火 Dev」：** 當他方額度耗盡由 Gemini 臨時跳下來寫碼或補摘要（`#286`、`#293`），直接打破總指揮「不寫程式、不審查」的邊界，也讓單一帳號負擔更重。
@@ -528,9 +528,9 @@ PO 的兩個 Gemini 帳號是**額度不足時的序列切換備援，不是兩�
 - **收斂 Non-blocking 退件循環：** 嚴格區分「影響正確性／紅線（Blocking，必改）」與「風格／可選改善（Non-blocking，記錄另案或由 PO 決定是否處理）」，不再因輕微 Non-blocking 觸發改碼 → Head 變更 → 全鏈重審重測。
 - **把獨立 QA 額度留給 CI 做不到的事：** 補齊目前等級 `E`（不存在）的**探索性測試、邊界破壞性測試與實機視覺驗收**，而非重複驗證 CI 已覆蓋的單元測試。
 
-### 4. 修補跨帳號切換失憶與規則多頭飄移
+### 4. 修補跨視窗失憶與規則多頭飄移
 - **規則單一事實來源（SSOT）：** 精簡 `CLAUDE.md` 與 `GEMINI.md` 中容易過期的流程細則（例如預設 Reviewer 名稱、派工細節），統一改為指向 `00-START-HERE.md` 與 `FIXED-BLOCKS.md`，避免兩端規則版本飄移。
-- **每任務固定維護 30 行 `STATUS.md`：** 強制規定每次 PO 裁定、SHA 更新或階段切換後，只更新該任務資料夾內 1 份不超過 30 行的 `STATUS.md`（基準 SHA、目前階段、最新 D 號、未解阻塞、下一步）。Gemini 切換帳號或開新視窗時先讀此檔即可快速接手，大幅降低冷啟動耗點與語境遺失。
+- **每任務固定維護 30 行 `STATUS.md`：** 強制規定每次 PO 裁定、SHA 更新或階段切換後，只更新該任務資料夾內 1 份不超過 30 行的 `STATUS.md`（基準 SHA、目前階段、最新 D 號、未解阻塞、下一步）。Gemini 開啟新視窗時先讀此檔即可快速接手，大幅降低冷啟動耗點與語境遺失（同視窗切帳號則可搭配 `/compact` 壓縮長歷史）。
 
 ### 5. 美術管線務實止血（正視 2D AI 生圖硬極限）
 - **停止用 AI 反覆重繪追求量產級關節一致性：** 實證已顯示 AI 2D 生圖無法穩定維持跨圖一致性與關節零穿幫（PR `#296` 三輪退件、遮罩重疊 44,035 px、目前 `production` 商用授權資產仍為 0）。
