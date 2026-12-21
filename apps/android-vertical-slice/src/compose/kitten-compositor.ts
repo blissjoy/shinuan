@@ -24,6 +24,8 @@ import {
   DEFAULT_HEAD_VARIANT,
   FACE_OVERLAY_FILES,
   buildCardSnapshotLayout,
+  resolveBodyVariant,
+  type BodyVariant,
   buildFaceOverlayLayers,
   type FaceOverlayName,
   type HeadVariant,
@@ -128,6 +130,8 @@ export interface ComposedKitten {
   readonly slots: Readonly<Record<SlotName, RgbaImage>>;
   readonly warnings: readonly CompositorWarning[];
   readonly composeMs: number;
+  /** 體型（取自 `appearance.body`，供卡片版面調整前後腳；缺值視為預設 `normal`）。 */
+  readonly bodyVariant?: BodyVariant;
 }
 
 export type Appearance = Parameters<CatCompositor['composeCatParts']>[0];
@@ -148,7 +152,7 @@ export function composeKitten(compositor: CatCompositor, appearance: Appearance,
   const t0 = now();
   try {
     const parts = compositor.composeCatParts(appearance);
-    return { cacheKey: parts.cacheKey, slots: parts.slots, warnings: parts.warnings, composeMs: now() - t0 };
+    return { cacheKey: parts.cacheKey, slots: parts.slots, warnings: parts.warnings, composeMs: now() - t0, bodyVariant: resolveBodyVariant(appearance) };
   } catch (e) {
     throw new CompositingError('compose', `合成失敗：${msg(e)}`, e);
   }
@@ -208,7 +212,7 @@ export function composeCardSnapshot(
 ): RgbaImage {
   try {
     const first = kitten.slots[SLOT_NAMES[0]];
-    const layout = buildCardSnapshotLayout(outputSize, first.width, headVariant);
+    const layout = buildCardSnapshotLayout(outputSize, first.width, headVariant, kitten.bodyVariant);
     if (!overlays) return composeStaticWidgetSnapshot(kitten.slots, layout);
     // 疊加層以偽槽位鍵（`__overlay_*`）併入版面；composeStaticWidgetSnapshot 不驗證槽位名稱，只依鍵取圖。
     const ext: Record<string, RgbaImage> = { ...kitten.slots };

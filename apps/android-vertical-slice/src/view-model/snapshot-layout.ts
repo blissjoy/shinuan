@@ -143,26 +143,68 @@ export function buildFaceOverlayLayers(
   return [place('mouth', noseCy + 43, 0.24), place('whiskers', noseCy, 0.55)];
 }
 
+/** 體型變體（對應 `PetAppearance.body`；SHINUAN-FIX-287）。 */
+export type BodyVariant = 'chubby' | 'short_legs' | 'normal' | 'large_fluffy' | 'giant_fluffy';
+
+/** 預設體型：版面輸出與體型分流前逐值相同。 */
+export const DEFAULT_BODY_VARIANT: BodyVariant = 'normal';
+
+/** 依體型之前腳（slot_arm）／後腳（slot_leg）cy 位移（Artboard 座標；僅 short_legs 非 0，軀幹、胸毛、頭、尾不動）。 */
+export const BODY_LIMB_OFFSETS: Readonly<Record<BodyVariant, { readonly armDy: number; readonly legDy: number }>> = Object.freeze({
+  chubby: { armDy: 0, legDy: 0 },
+  short_legs: { armDy: 95.5, legDy: 10.6 },
+  normal: { armDy: 0, legDy: 0 },
+  large_fluffy: { armDy: 0, legDy: 0 },
+  giant_fluffy: { armDy: 0, legDy: 0 },
+});
+
+export function isBodyVariant(v: unknown): v is BodyVariant {
+  return typeof v === 'string' && Object.prototype.hasOwnProperty.call(BODY_LIMB_OFFSETS, v);
+}
+
+/** 自 `appearance`（或任何含 `body` 之物件）取得體型；缺值或未知值回預設 `normal`。 */
+export function resolveBodyVariant(appearance: { readonly body?: unknown } | null | undefined): BodyVariant {
+  const b = appearance?.body;
+  return isBodyVariant(b) ? b : DEFAULT_BODY_VARIANT;
+}
+
+function placeForBody(p: PlacedSlot, body: BodyVariant): PlacedSlot {
+  const o = BODY_LIMB_OFFSETS[body];
+  switch (p.slot) {
+    case 'slot_arm_L':
+    case 'slot_arm_R':
+      return o.armDy === 0 ? p : { ...p, cy: p.cy + o.armDy };
+    case 'slot_leg_L':
+    case 'slot_leg_R':
+      return o.legDy === 0 ? p : { ...p, cy: p.cy + o.legDy };
+    default:
+      return p;
+  }
+}
+
 /**
  * 產生 `composeStaticWidgetSnapshot` 版面：輸出 `outputSize`×`outputSize`，涵蓋整個 Artboard。
  * `slotResolution` 為槽位圖片實際邊長（本 App 一律 1024）。
  * `headVariant` 預設 `flat_face`（與舊版座標逐值相同）。
+ * `bodyVariant` 預設 `normal`；僅 `short_legs` 下移前後腳，其餘體型與未傳入時逐值相同，未知值退回預設。
  */
 export function buildCardSnapshotLayout(
   outputSize: number,
   slotResolution: number,
   headVariant: HeadVariant = DEFAULT_HEAD_VARIANT,
+  bodyVariant: BodyVariant = DEFAULT_BODY_VARIANT,
 ): SnapshotLayout {
   if (!Number.isInteger(outputSize) || outputSize <= 0) throw new RangeError('outputSize 必須為正整數');
   if (!(slotResolution > 0)) throw new RangeError('slotResolution 必須為正數');
   const face = HEAD_FACE_LAYOUTS[isHeadVariant(headVariant) ? headVariant : DEFAULT_HEAD_VARIANT];
+  const body = isBodyVariant(bodyVariant) ? bodyVariant : DEFAULT_BODY_VARIANT;
   const k = outputSize / ARTBOARD_SIZE;
   const resRatio = ARTBOARD_SIZE / slotResolution;
   return {
     width: outputSize,
     height: outputSize,
     layers: REST_POSE_SLOTS.map((base) => {
-      const p = placeForHead(base, face);
+      const p = placeForBody(placeForHead(base, face), body);
       // 槽位圖在 Artboard 中之寬度恆為 ARTBOARD_SIZE × scale（Rive 以 1024 圖排版）；
       // 取樣縮放須再乘 ARTBOARD_SIZE / slotResolution（D10；slotResolution=1024 時為 1）。
       const half = (ARTBOARD_SIZE * p.scale) / 2;

@@ -14,7 +14,7 @@ import { PLACEHOLDER_LABEL_PREFIX, buildKittenCard, compareWarnings, placeholder
 import { SUMMARY_TAG_LABELS, kittenGenderLabel, summaryTagLabel } from '../src/view-model/labels';
 import { PET_NAME_MAX_LENGTH_HINT } from '../src/view-model/naming';
 import { LOCKED_LABEL, PRESET_PARENTS, buildParentList, isOfferedPair, parentName } from '../src/view-model/parents';
-import { REST_POSE_SLOTS, buildCardSnapshotLayout, buildFaceOverlayLayers, resolveHeadVariant } from '../src/view-model/snapshot-layout';
+import { REST_POSE_SLOTS, buildCardSnapshotLayout, buildFaceOverlayLayers, resolveBodyVariant, resolveHeadVariant } from '../src/view-model/snapshot-layout';
 import { UI_TOKENS, buildCssVariables, buildTokenStylesheet, cssVarName, knownPairIds, pairClass, tokenVar } from '../src/view-model/ui-tokens';
 
 const { fixture, source } = loadFixture(fixtureJson);
@@ -269,6 +269,22 @@ describe('卡片靜態圖版面（scene.rml rest pose 推導）', () => {
     expect(resolveHeadVariant({ head: 'square_muzzle' })).toBe('square_muzzle');
     expect(resolveHeadVariant({ head: 'nope' })).toBe('flat_face');
     expect(resolveHeadVariant(undefined)).toBe('flat_face');
+  });
+
+  it('體型前後腳（SHINUAN-FIX-287）：short_legs 前腳 +95.5／後腳 +10.6，軀幹與頭不動；其餘體型與未傳入逐值相同', () => {
+    const base = buildCardSnapshotLayout(1024, 1024);
+    const sl = buildCardSnapshotLayout(1024, 1024, undefined, 'short_legs');
+    const by = (L: typeof base, s: string) => L.layers.find((l) => l.slot === s)!;
+    for (const s of ['slot_arm_L', 'slot_arm_R']) expect(by(sl, s).dy - by(base, s).dy).toBeCloseTo(95.5, 8);
+    for (const s of ['slot_leg_L', 'slot_leg_R']) expect(by(sl, s).dy - by(base, s).dy).toBeCloseTo(10.6, 8);
+    expect(by(sl, 'slot_body_torso')).toEqual(by(base, 'slot_body_torso'));
+    expect(by(sl, 'slot_head')).toEqual(by(base, 'slot_head'));
+    for (const b of ['chubby', 'normal', 'large_fluffy', 'giant_fluffy', 'bogus'] as const) {
+      expect(buildCardSnapshotLayout(1024, 1024, undefined, b as never)).toEqual(base);
+    }
+    expect(resolveBodyVariant({ body: 'short_legs' })).toBe('short_legs');
+    expect(resolveBodyVariant({ body: 'x' })).toBe('normal');
+    expect(resolveBodyVariant(null)).toBe('normal');
   });
 
   it('嘴／鬍鬚疊加版面：嘴 cy=nose.cy+43 scale=0.24；鬍鬚 cy=nose.cy scale=0.55；cx=512', () => {

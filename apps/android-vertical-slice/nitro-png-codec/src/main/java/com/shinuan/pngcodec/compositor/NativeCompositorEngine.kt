@@ -48,7 +48,8 @@ class NativeCompositorEngine(
     val prepared = c.prepare(appearance)
     // 頭型五官分流（與 snapshot-layout.ts 一致）；未知頭型回退 flat_face。
     val headVariant = CardLayout.resolveHeadVariant(appearance.head)
-    val layout = CardLayout.build(outputSize, CARD_RESOLUTION, headVariant)
+    val bodyVariant = CardLayout.resolveBodyVariant(appearance.body)
+    val layout = CardLayout.build(outputSize, CARD_RESOLUTION, headVariant, bodyVariant)
     val acc = SnapshotAccumulator(layout.width, layout.height)
     for (layer in layout.layers) {
       token.throwIfCancelled()

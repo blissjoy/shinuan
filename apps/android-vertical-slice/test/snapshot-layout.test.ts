@@ -8,6 +8,7 @@ import {
   REST_POSE_SLOTS,
   buildCardSnapshotLayout,
   buildFaceOverlayLayers,
+  resolveBodyVariant,
   resolveHeadVariant,
 } from '../src/view-model/snapshot-layout';
 
@@ -35,6 +36,22 @@ describe('頭型五官分流', () => {
     expect(by('slot_nose').dy).toBeCloseTo(noseCy - 512 * noseScale, 8);
     expect(by('slot_nose').scale).toBeCloseTo(noseScale, 10);
     expect(by('slot_head').dy).toBeCloseTo(411 - 512 * 0.62, 8);
+  });
+
+  it('體型前後腳（SHINUAN-FIX-287）：short_legs 前腳 +95.5／後腳 +10.6，軀幹與頭不動；其餘體型與未傳入逐值相同', () => {
+    const base = buildCardSnapshotLayout(1024, 1024);
+    const sl = buildCardSnapshotLayout(1024, 1024, undefined, 'short_legs');
+    const by = (L: typeof base, s: string) => L.layers.find((l) => l.slot === s)!;
+    for (const s of ['slot_arm_L', 'slot_arm_R']) expect(by(sl, s).dy - by(base, s).dy).toBeCloseTo(95.5, 8);
+    for (const s of ['slot_leg_L', 'slot_leg_R']) expect(by(sl, s).dy - by(base, s).dy).toBeCloseTo(10.6, 8);
+    expect(by(sl, 'slot_body_torso')).toEqual(by(base, 'slot_body_torso'));
+    expect(by(sl, 'slot_head')).toEqual(by(base, 'slot_head'));
+    for (const b of ['chubby', 'normal', 'large_fluffy', 'giant_fluffy', 'bogus'] as const) {
+      expect(buildCardSnapshotLayout(1024, 1024, undefined, b as never)).toEqual(base);
+    }
+    expect(resolveBodyVariant({ body: 'short_legs' })).toBe('short_legs');
+    expect(resolveBodyVariant({ body: 'x' })).toBe('normal');
+    expect(resolveBodyVariant(null)).toBe('normal');
   });
 
   it('resolveHeadVariant：取自 appearance.head，缺值／未知值回 flat_face', () => {
