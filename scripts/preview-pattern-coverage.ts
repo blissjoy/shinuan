@@ -91,7 +91,7 @@ if (evidence) {
         const poses = index === 0 && coatPattern === 'calico';
         const results = renderers.map(c => c.composeCatParts(appearance, { includePoseSlots: poses }));
         for (const result of results) if (result.warnings.length) throw new Error(JSON.stringify(result.warnings));
-        const layout = buildCardSnapshotLayout(1024, 1024, head);
+        const layout = buildCardSnapshotLayout(1024, 1024, head, body);
         compare(`${index + 1}-${coatPattern}`, results.map(r => composeStaticWidgetSnapshot(r.slots, layout)));
         if (poses) for (const slot of POSE_SLOT_NAMES) compare(slot, results.map(r => r.slots[slot]!));
       }
@@ -110,7 +110,7 @@ if (evidence) {
       const appearance = { ...SPIKE_VARIANTS[0]!.appearance, head, ears, body, tail, coatPattern: 'calico' as const };
       const { slots, warnings } = compositor.composeCatParts(appearance);
       if (stage && warnings.length) throw new Error(JSON.stringify(warnings));
-      const card = composeStaticWidgetSnapshot(slots, buildCardSnapshotLayout(1024, 1024, head));
+      const card = composeStaticWidgetSnapshot(slots, buildCardSnapshotLayout(1024, 1024, head, body));
       // Before, after, mirrored after, ear/head and torso/limb/tail details at native scale.
       const tiles: [number, number, number, number][] = stage ? [[1, 0, 0, 2], [2, 1023, 0, -2], [3, 256, 64, 1], [4, 384, 480, 1]] : [[0, 0, 0, 2]];
       for (const [col, left, top, step] of tiles) {
@@ -129,10 +129,10 @@ const size = 256;
 const width = size * patterns.length;
 const height = size * 4;
 const data = new Uint8Array(width * height * 4);
-const layout = buildCardSnapshotLayout(size, pool.resolution);
 for (const [index, layers] of [before, pool.layers].entries()) {
   const compositor = createCatCompositor({ ...pool, layers }, { cacheCapacity: 0 });
   for (const [bodyIndex, body] of (['chubby', 'short_legs'] as const).entries()) {
+    const layout = buildCardSnapshotLayout(size, pool.resolution, undefined, body);
     for (const [col, coatPattern] of patterns.entries()) {
       const { slots } = compositor.composeCatParts({ ...SPIKE_VARIANTS[0]!.appearance, body, coatPattern });
       const card = composeStaticWidgetSnapshot(slots, layout);

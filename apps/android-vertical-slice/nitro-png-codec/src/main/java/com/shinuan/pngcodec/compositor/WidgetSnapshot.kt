@@ -55,11 +55,52 @@ object CardLayout {
     else -> p
   }
 
-  /** `slotResolution` 為槽位圖片實際邊長（卡片為 256；舞台為 1024）。`headVariant` 預設 `flat_face`（與舊座標逐值相同）。 */
-  fun build(outputSize: Int, slotResolution: Int, headVariant: String? = DEFAULT_HEAD_VARIANT): SnapshotLayout {
+  /**
+   * 體型 cy 位移（與 snapshot-layout.ts `BODY_LAYOUT_OFFSETS` 逐值一致；SHINUAN-FIX-287 D-287-04 候選 C2）：
+   * 前腳、後腳、軀幹與胸毛、其餘槽位、臉部疊圖（嘴、鬍鬚）。
+   */
+  class BodyOffsets(val armDy: Double, val legDy: Double, val torsoDy: Double, val otherDy: Double, val overlayDy: Double)
+
+  const val DEFAULT_BODY_VARIANT = "normal"
+
+  private val NO_BODY_OFFSET = BodyOffsets(0.0, 0.0, 0.0, 0.0, 0.0)
+
+  private val BODY_LAYOUT_OFFSETS: Map<String, BodyOffsets> = mapOf(
+    "chubby" to NO_BODY_OFFSET,
+    "short_legs" to BodyOffsets(95.0, 61.0, 35.0, 95.0, 95.0),
+    "normal" to NO_BODY_OFFSET,
+    "large_fluffy" to NO_BODY_OFFSET,
+    "giant_fluffy" to NO_BODY_OFFSET,
+  )
+
+  /** 未知或缺值體型一律回預設 `normal`（同 TS `isBodyVariant` 回退）。 */
+  fun resolveBodyVariant(body: String?): String =
+    if (body != null && BODY_LAYOUT_OFFSETS.containsKey(body)) body else DEFAULT_BODY_VARIANT
+
+  private fun placeForBody(p: Placed, o: BodyOffsets): Placed {
+    val dy = when (p.slot) {
+      "slot_arm_L", "slot_arm_R" -> o.armDy
+      "slot_leg_L", "slot_leg_R" -> o.legDy
+      "slot_body_torso", "slot_chest_ruff" -> o.torsoDy
+      else -> o.otherDy
+    }
+    return if (dy == 0.0) p else Placed(p.slot, p.cx, p.cy + dy, p.scale)
+  }
+
+  /**
+   * `slotResolution` 為槽位圖片實際邊長（卡片為 256；舞台為 1024）。`headVariant` 預設 `flat_face`（與舊座標逐值相同）。
+   * `bodyVariant` 預設 `normal`；僅 `short_legs` 依 C2 位移（前腳 +95、後腳 +61、軀幹／胸毛 +35、其餘 +95），其餘體型與未傳入時逐值相同。
+   */
+  fun build(
+    outputSize: Int,
+    slotResolution: Int,
+    headVariant: String? = DEFAULT_HEAD_VARIANT,
+    bodyVariant: String? = DEFAULT_BODY_VARIANT,
+  ): SnapshotLayout {
     require(outputSize > 0) { "outputSize 必須為正整數" }
     require(slotResolution > 0) { "slotResolution 必須為正數" }
     val face = HEAD_FACE_LAYOUTS.getValue(resolveHeadVariant(headVariant))
+    val limb = BODY_LAYOUT_OFFSETS.getValue(resolveBodyVariant(bodyVariant))
     val k = outputSize.toDouble() / ARTBOARD_SIZE
     // 槽位圖在 Artboard 中的寬度恆為 ARTBOARD_SIZE × p.scale（與 slotResolution 無關），
     // 故取樣縮放須再乘 ARTBOARD_SIZE / slotResolution（D10；slotResolution=1024 時為 1，與舊公式相同）。
@@ -67,7 +108,7 @@ object CardLayout {
     return SnapshotLayout(
       outputSize, outputSize,
       REST_POSE_SLOTS.map { base ->
-        val p = placeForHead(base, face)
+        val p = placeForBody(placeForHead(base, face), limb)
         val half = (ARTBOARD_SIZE * p.scale) / 2
         SnapshotLayer(p.slot, k * p.scale * resRatio, k * (p.cx - half), k * (p.cy - half))
       },
@@ -79,10 +120,16 @@ object CardLayout {
   val OVERLAY_WHISKERS = Triple("whiskers", "standard", "linework")
 
   /** 疊加線稿之版面；`layer.slot` 存母片名稱（`<part>__<variant>__<layer>`）。 */
-  fun buildFaceOverlayLayers(outputSize: Int, overlayResolution: Int, headVariant: String? = DEFAULT_HEAD_VARIANT): List<SnapshotLayer> {
+  fun buildFaceOverlayLayers(
+    outputSize: Int,
+    overlayResolution: Int,
+    headVariant: String? = DEFAULT_HEAD_VARIANT,
+    bodyVariant: String? = DEFAULT_BODY_VARIANT,
+  ): List<SnapshotLayer> {
     require(outputSize > 0) { "outputSize 必須為正整數" }
     require(overlayResolution > 0) { "overlayResolution 必須為正數" }
-    val noseCy = HEAD_FACE_LAYOUTS.getValue(resolveHeadVariant(headVariant)).noseCy
+    val noseCy = HEAD_FACE_LAYOUTS.getValue(resolveHeadVariant(headVariant)).noseCy +
+      BODY_LAYOUT_OFFSETS.getValue(resolveBodyVariant(bodyVariant)).overlayDy
     val k = outputSize.toDouble() / ARTBOARD_SIZE
     val resRatio = ARTBOARD_SIZE.toDouble() / overlayResolution
     fun place(key: String, cy: Double, scale: Double): SnapshotLayer {

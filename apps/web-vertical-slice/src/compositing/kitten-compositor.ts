@@ -25,6 +25,8 @@ import {
   FACE_OVERLAY_FILES,
   buildCardSnapshotLayout,
   buildFaceOverlayLayers,
+  resolveBodyVariant,
+  type BodyVariant,
   type FaceOverlayName,
   type HeadVariant,
 } from '../view-model/snapshot-layout';
@@ -128,6 +130,8 @@ export interface ComposedKitten {
   readonly slots: Readonly<Record<SlotName, RgbaImage>> & Readonly<Partial<Record<PoseSlotName, RgbaImage>>>;
   readonly warnings: readonly CompositorWarning[];
   readonly composeMs: number;
+  /** 體型（取自 `appearance.body`，供卡片版面調整前後腳；缺值視為預設 `normal`）。 */
+  readonly bodyVariant?: BodyVariant;
 }
 
 export type Appearance = Parameters<CatCompositor['composeCatParts']>[0];
@@ -158,6 +162,7 @@ export function composeKitten(
       slots: parts.slots,
       warnings: parts.warnings,
       composeMs: now() - t0,
+      bodyVariant: resolveBodyVariant(appearance),
     };
   } catch (e) {
     throw new CompositingError('compose', `合成失敗：${msg(e)}`, e);
@@ -201,11 +206,11 @@ export function composeCardSnapshot(
 ): RgbaImage {
   try {
     const first = kitten.slots[SLOT_NAMES[0]];
-    const layout = buildCardSnapshotLayout(outputSize, first.width, headVariant);
+    const layout = buildCardSnapshotLayout(outputSize, first.width, headVariant, kitten.bodyVariant);
     if (!overlays) return composeStaticWidgetSnapshot(kitten.slots, layout);
     // 疊加層以偽槽位鍵（`__overlay_*`）併入版面；composeStaticWidgetSnapshot 不驗證槽位名稱，只依鍵取圖。
     const ext: Record<string, RgbaImage> = { ...kitten.slots };
-    const extra = buildFaceOverlayLayers(outputSize, overlays.mouth.width, headVariant).map((o) => {
+    const extra = buildFaceOverlayLayers(outputSize, overlays.mouth.width, headVariant, kitten.bodyVariant).map((o) => {
       const key = `__overlay_${o.overlay}`;
       ext[key] = overlays[o.overlay];
       return { slot: key as SlotName, scale: o.scale, dx: o.dx, dy: o.dy };

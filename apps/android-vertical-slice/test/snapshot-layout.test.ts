@@ -8,6 +8,7 @@ import {
   REST_POSE_SLOTS,
   buildCardSnapshotLayout,
   buildFaceOverlayLayers,
+  resolveBodyVariant,
   resolveHeadVariant,
 } from '../src/view-model/snapshot-layout';
 
@@ -35,6 +36,28 @@ describe('頭型五官分流', () => {
     expect(by('slot_nose').dy).toBeCloseTo(noseCy - 512 * noseScale, 8);
     expect(by('slot_nose').scale).toBeCloseTo(noseScale, 10);
     expect(by('slot_head').dy).toBeCloseTo(411 - 512 * 0.62, 8);
+  });
+
+  it('體型位移（SHINUAN-FIX-287 C2）：short_legs 前腳 +95／後腳 +61／軀幹與胸毛 +35／其餘 +95、疊圖 +95；其餘體型與未傳入逐值相同', () => {
+    const base = buildCardSnapshotLayout(1024, 1024);
+    const sl = buildCardSnapshotLayout(1024, 1024, undefined, 'short_legs');
+    const by = (L: typeof base, s: string) => L.layers.find((l) => l.slot === s)!;
+    for (const s of ['slot_arm_L', 'slot_arm_R']) expect(by(sl, s).dy - by(base, s).dy).toBeCloseTo(95, 8);
+    for (const s of ['slot_leg_L', 'slot_leg_R']) expect(by(sl, s).dy - by(base, s).dy).toBeCloseTo(61, 8);
+    for (const s of ['slot_body_torso', 'slot_chest_ruff']) expect(by(sl, s).dy - by(base, s).dy).toBeCloseTo(35, 8);
+    for (const s of ['slot_tail', 'slot_ear_L', 'slot_ear_R', 'slot_head', 'slot_eye_socket_L', 'slot_eye_iris_R', 'slot_nose']) {
+      expect(by(sl, s).dy - by(base, s).dy).toBeCloseTo(95, 8);
+    }
+    const ob = buildFaceOverlayLayers(1024, 1024);
+    const os = buildFaceOverlayLayers(1024, 1024, undefined, 'short_legs');
+    for (let i = 0; i < ob.length; i++) expect(os[i]!.dy - ob[i]!.dy).toBeCloseTo(95, 8);
+    for (const b of ['chubby', 'normal', 'large_fluffy', 'giant_fluffy', 'bogus'] as const) {
+      expect(buildCardSnapshotLayout(1024, 1024, undefined, b as never)).toEqual(base);
+      expect(buildFaceOverlayLayers(1024, 1024, undefined, b as never)).toEqual(ob);
+    }
+    expect(resolveBodyVariant({ body: 'short_legs' })).toBe('short_legs');
+    expect(resolveBodyVariant({ body: 'x' })).toBe('normal');
+    expect(resolveBodyVariant(null)).toBe('normal');
   });
 
   it('resolveHeadVariant：取自 appearance.head，缺值／未知值回 flat_face', () => {
