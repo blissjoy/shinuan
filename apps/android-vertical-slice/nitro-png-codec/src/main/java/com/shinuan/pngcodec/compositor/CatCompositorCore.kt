@@ -215,9 +215,9 @@ private fun fitSlot(src: RgbaImage, variant: String, tail: Boolean, token: Cance
 
 // #260. Keep these 300-unit paw regions and falloff in sync with compositor.ts.
 private val posePaws = mapOf(
-  "pose_belly_roll" to arrayOf(intArrayOf(114, 131, 23, 30), intArrayOf(186, 131, 23, 30), intArrayOf(96, 238, 35, 49), intArrayOf(204, 238, 35, 49)),
-  "pose_jump_leap" to arrayOf(intArrayOf(32, 225, 26, 30), intArrayOf(78, 237, 24, 27), intArrayOf(231, 171, 31, 20), intArrayOf(266, 132, 28, 22)),
-  "pose_sleep_curl" to arrayOf(intArrayOf(75, 209, 28, 21), intArrayOf(120, 213, 29, 19), intArrayOf(190, 215, 34, 19)),
+  "pose_belly_roll" to arrayOf(intArrayOf(113, 134, 24, 28), intArrayOf(157, 112, 22, 24), intArrayOf(251, 176, 26, 32), intArrayOf(183, 212, 22, 33)),
+  "pose_jump_leap" to arrayOf(intArrayOf(33, 228, 22, 30), intArrayOf(77, 237, 24, 28), intArrayOf(228, 176, 27, 20), intArrayOf(265, 153, 22, 19)),
+  "pose_sleep_curl" to arrayOf(intArrayOf(60, 214, 22, 18), intArrayOf(92, 224, 26, 16), intArrayOf(192, 217, 36, 18)),
 )
 
 private fun pawMask(plan: TintPlan, socks: ByteArray, paws: Array<IntArray>): ByteArray =

@@ -190,7 +190,7 @@
 | `slot_body_torso` | `9` | `slot_body_torso-9` | 合成後 `body_torso` RGBA | 掛載於 `torso` 骨骼 |
 | `slot_chest_ruff` | `10` | `slot_chest_ruff-10` | 長毛時注入 `chest_ruff` RGBA；短毛注入 `1×1` 全透明 PNG | 避免短毛模型需維護第二套 `.riv` |
 | `slot_arm_L` / `slot_arm_R` | `11` / `12` | `slot_arm_L-11` / `slot_arm_R-12` | 合成後 `arm_L` / `arm_R` RGBA | 掛載於 `arm_L` / `arm_R` 骨骼 |
-| `slot_paw_pad_L` / `slot_paw_pad_R` | `13` / `14` | `slot_paw_pad_L-13` / `slot_paw_pad_R-14` | 染色後 `paw_pad_L` / `R` RGBA | 掛載於前掌底部（揮爪／抱胸／坐姿切換顯隱） |
+| `slot_paw_pad_L` / `slot_paw_pad_R` | `13` / `14` | `slot_paw_pad_L-13` / `slot_paw_pad_R-14` | 染色後 `paw_pad_L` / `R` RGBA | 掛載於前掌底部；一般姿勢與靜態快照預設隱藏（`scene.rml` 各動畫 opacity 為 0，`REST_POSE_SLOTS` 不繪製），保留槽位（17/20 槽契約不變）供後續特寫／舉掌互動使用 |
 | `slot_leg_L` / `slot_leg_R` | `15` / `16` | `slot_leg_L-15` / `slot_leg_R-16` | 合成後 `leg_L` / `leg_R` RGBA | 掛載於 `leg_L` / `leg_R` 骨骼 |
 | `slot_tail` | `17` | `slot_tail-17` | 合成後 `tail` RGBA | 綁定 `tail_1 → tail_2 → tail_3` 3 節骨骼（Track 2 獨立運作） |
 

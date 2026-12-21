@@ -119,9 +119,9 @@ describe('#260 pose registration', () => {
     const plain = render('solid');
     const pointed = render('colorpoint');
     const paws = {
-      slot_pose_sleep_curl: [[75, 209], [120, 213], [190, 215]],
-      slot_pose_jump_leap: [[32, 225], [78, 237], [231, 171], [266, 132]],
-      slot_pose_belly_roll: [[115, 131], [185, 131], [96, 238], [204, 238]],
+      slot_pose_sleep_curl: [[60, 214], [92, 224], [192, 217]],
+      slot_pose_jump_leap: [[33, 228], [77, 237], [228, 176], [265, 153]],
+      slot_pose_belly_roll: [[113, 134], [157, 112], [251, 176], [183, 212]],
     } as const;
     for (const slot of POSE_SLOT_NAMES) {
       const { data, width } = pointed[slot]!;

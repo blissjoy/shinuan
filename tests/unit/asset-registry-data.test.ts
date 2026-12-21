@@ -83,7 +83,7 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
       r.basis?.some((b: any) => b.type === 'po-decision' && b.decision === 'D13') &&
       r.boundSha256 !== a.output.sha256
     )).length;
-    expect(status.approved).toBe(21 - staleD13Count);
+    expect(status.approved ?? 0).toBe(21 - staleD13Count);
     expect(status.processed).toBe(161 + patternMaskCount + staleD13Count);
     expect(status.raw).toBe(6);
     expect(status.reserved).toBe(30);

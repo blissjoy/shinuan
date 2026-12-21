@@ -836,9 +836,9 @@ function fitSlot(src: RgbaImage, variant: string, tail: boolean): RgbaImage {
 // Limit the existing sock alpha to visible feet so chest and neck stay untouched.
 type Paw = readonly [number, number, number, number];
 const POSE_PAWS: Readonly<Record<string, readonly Paw[]>> = {
-  pose_belly_roll: [[114, 131, 23, 30], [186, 131, 23, 30], [96, 238, 35, 49], [204, 238, 35, 49]],
-  pose_jump_leap: [[32, 225, 26, 30], [78, 237, 24, 27], [231, 171, 31, 20], [266, 132, 28, 22]],
-  pose_sleep_curl: [[75, 209, 28, 21], [120, 213, 29, 19], [190, 215, 34, 19]],
+  pose_belly_roll: [[113, 134, 24, 28], [157, 112, 22, 24], [251, 176, 26, 32], [183, 212, 22, 33]],
+  pose_jump_leap: [[33, 228, 22, 30], [77, 237, 24, 28], [228, 176, 27, 20], [265, 153, 22, 19]],
+  pose_sleep_curl: [[60, 214, 22, 18], [92, 224, 26, 16], [192, 217, 36, 18]],
 };
 
 function pawMask(plan: TintPlan, socks: Uint8Array, paws: readonly Paw[]): Uint8Array {

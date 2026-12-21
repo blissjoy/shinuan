@@ -16,13 +16,11 @@ object CardLayout {
 
   private val REST_POSE_SLOTS = listOf(
     Placed("slot_tail", 805.32, 753.12, 0.36),
-    Placed("slot_body_torso", 512.0, 668.0, 0.59),
+    Placed("slot_body_torso", 512.0, 624.0, 0.59),
     Placed("slot_leg_R", 552.0, 668.0, 0.59),
     Placed("slot_leg_L", 472.0, 668.0, 0.59),
-    Placed("slot_chest_ruff", 512.0, 668.0, 0.59),
-    Placed("slot_paw_pad_R", 593.0, 882.0, 0.073),
+    Placed("slot_chest_ruff", 512.0, 624.0, 0.59),
     Placed("slot_arm_R", 456.0, 688.0, 0.54),
-    Placed("slot_paw_pad_L", 431.0, 882.0, 0.073),
     Placed("slot_arm_L", 568.0, 688.0, 0.54),
     Placed("slot_ear_R", 574.0, 230.0, 0.42),
     Placed("slot_ear_L", 450.0, 230.0, 0.42),

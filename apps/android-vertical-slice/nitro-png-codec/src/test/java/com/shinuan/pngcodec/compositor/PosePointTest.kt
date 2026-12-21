@@ -34,9 +34,9 @@ class PosePointTest {
     val log = process.inputStream.bufferedReader().readText()
     assertEquals(log, 0, process.waitFor())
     val paws = mapOf(
-      "slot_pose_sleep_curl" to listOf(75 to 209, 120 to 213, 190 to 215),
-      "slot_pose_jump_leap" to listOf(32 to 225, 78 to 237, 231 to 171, 266 to 132),
-      "slot_pose_belly_roll" to listOf(115 to 131, 185 to 131, 96 to 238, 204 to 238),
+      "slot_pose_sleep_curl" to listOf(60 to 214, 92 to 224, 192 to 217),
+      "slot_pose_jump_leap" to listOf(33 to 228, 77 to 237, 228 to 176, 265 to 153),
+      "slot_pose_belly_roll" to listOf(113 to 134, 157 to 112, 251 to 176, 183 to 212),
     )
     val dirs = listOf("exotic_flat_face", "shared_variants", "poses").map {
       File("../../../assets/cats/$it").absoluteFile.normalize()

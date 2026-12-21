@@ -225,8 +225,10 @@ describe('流程、重置與 seed（E5）', () => {
 });
 
 describe('卡片靜態圖版面（scene.rml rest pose 推導）', () => {
-  it('涵蓋 17 槽且每槽恰好一次', () => {
-    expect([...REST_POSE_SLOTS.map((p) => p.slot)].sort()).toEqual([...SLOT_NAMES].sort());
+  it('涵蓋 17 槽扣除預設隱藏的 slot_paw_pad_L/R（特寫專用）且每槽恰好一次', () => {
+    expect([...REST_POSE_SLOTS.map((p) => p.slot)].sort()).toEqual(
+      [...SLOT_NAMES].filter((s) => s !== 'slot_paw_pad_L' && s !== 'slot_paw_pad_R').sort(),
+    );
   });
 
   it('座標換算：Artboard 1024 → 輸出 256（k=0.25），圖片以原生像素 × scale 置中', () => {
