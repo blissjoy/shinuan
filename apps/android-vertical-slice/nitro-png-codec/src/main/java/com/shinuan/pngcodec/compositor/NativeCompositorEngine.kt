@@ -67,7 +67,7 @@ class NativeCompositorEngine(
       if (!overlayPresent.all { it }) {
         throw CompositorException(CompositorErrorCodes.ASSET_MISSING, "五官疊加母片不齊（需 mouth_expr smile 與 whiskers standard 線稿）")
       }
-      for (layer in CardLayout.buildFaceOverlayLayers(outputSize, CARD_RESOLUTION, headVariant)) {
+      for (layer in CardLayout.buildFaceOverlayLayers(outputSize, CARD_RESOLUTION, headVariant, bodyVariant)) {
         token.throwIfCancelled()
         acc.blend(pool.overlayLinework(layer.slot, token), layer.scale, layer.dx, layer.dy)
       }

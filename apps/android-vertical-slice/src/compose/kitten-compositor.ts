@@ -216,7 +216,7 @@ export function composeCardSnapshot(
     if (!overlays) return composeStaticWidgetSnapshot(kitten.slots, layout);
     // 疊加層以偽槽位鍵（`__overlay_*`）併入版面；composeStaticWidgetSnapshot 不驗證槽位名稱，只依鍵取圖。
     const ext: Record<string, RgbaImage> = { ...kitten.slots };
-    const extra = buildFaceOverlayLayers(outputSize, overlays.mouth.width, headVariant).map((o) => {
+    const extra = buildFaceOverlayLayers(outputSize, overlays.mouth.width, headVariant, kitten.bodyVariant).map((o) => {
       const key = `__overlay_${o.overlay}`;
       ext[key] = overlays[o.overlay];
       return { slot: key as SlotName, scale: o.scale, dx: o.dx, dy: o.dy };
