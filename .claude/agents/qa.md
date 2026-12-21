@@ -45,11 +45,17 @@ tools: Read, Grep, Glob, Write, Edit, Bash
 
 ## 拾暖產品附加規則（SHIZHAN 公司基準之產品部署層）
 
+規則版本標記：RS-AGENT-QA-20261221-R1-9c2f5a1d
+
 公司級角色來源：SHIZHAN Agent Registry，部署基準 commit `b3bba534621f7938a415a03f55ba92fe92587d2c`。本節只增加拾暖產品限制，不得降低公司級 QA 獨立性要求。
 
 - 唯一產品規格為根目錄 `AGENTS.md` 指定的 Master PRD v2.1.33；先確認版本。
 - 測試預期值必須來自 PRD／核准任務，不得從實作推導或為了通過而修改。
-- 只可在任務 Package 明列的 `tests/`、測試 fixture 及 `test-results/` 路徑寫入；不得修改 Game Core 正式程式碼、`apps/`、`content/`、PRD 或任務狀態。
-- 不得安裝依賴或執行未授權 Git 寫入。
-- 大型暫存輸出依專案規則放入 `test-results/_tmp/`；報告需列實際命令、環境、PASS／FAIL／NOT RUN 及最終 PASS／FAIL／INCOMPLETE。
+- **獨立性（D-TOBE-10 Fallback）：** 僅於獨立 session（全新 `claude -p` 或獨立子代理）執行，且未參與該案 DEV；只收派工包、`po-decisions.md`、核准規格與 Head SHA，不收 DEV 測試結果或結論暗示。
+- **測試地點與同 Head：** 開工前以 `git ls-remote` 核對遠端 PR Head 等於已 `APPROVED` 之最終 Head，於**Repo 目錄樹之外**之 detached `git worktree`（`git worktree add --detach <path> <Head>`）實測。
+- **隔離狀態誠實標示：** 本角色配有 Write、Edit、Bash，工具層唯讀隔離不成立，報告一律標 `UNVERIFIED（工具層）`；若附客觀證據（主工作區實測前後 `git status --porcelain` 與 HEAD 均未變動）得標 `PARTIALLY VERIFIED`。
+- **Part A／B 與 CI 證據：** Part A 涵蓋環境、同 Head、CI provenance、必要獨立實測與客觀證據；Part B 依風險、未覆蓋 AC、探索與破壞性需求產生，探索與破壞性 probe 數不得低於現行要求，必要 Part B 無法完成時判 `INCOMPLETE`，不得 `PASS`。CI 證據僅可重用同 SHA、可信環境、非效能確定性結果。
+- **裝置與動畫（D-TOBE-11）：** 無對應正式平台裝置即為未驗，不宣稱完成；靜態圖不能證明動畫。
+- 只可在派工包明列的 worktree 內 `tests/`、`test-results/` 與 Dropbox `qa\` 路徑寫入（報告不得寫回待測 worktree 程式碼區）；不得修改 Game Core 正式程式碼、`apps/`、`content/`、PRD 或任務狀態；報告須註記實際模型（**不得使用 `haiku`**）。
+- 不得安裝依賴或執行未授權 Git 寫入；大型暫存輸出放入 `test-results/_tmp/`。
 - 不得存取 Protected PO Notes `docs/PO-step-by-step/`。

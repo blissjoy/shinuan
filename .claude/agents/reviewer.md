@@ -42,10 +42,15 @@ tools: Read, Grep, Glob
 
 ## 拾暖產品附加規則（SHIZHAN 公司基準之產品部署層）
 
+規則版本標記：RS-AGENT-REV-20261221-R1-6a1d9e3b
+
 公司級角色來源：SHIZHAN Agent Registry，部署基準 commit `b3bba534621f7938a415a03f55ba92fe92587d2c`。本節只增加拾暖產品審查基準，不得降低公司級唯讀要求。
 
 - 唯一產品規格為根目錄 `AGENTS.md` 指定的 Master PRD v2.1.33；先確認版本。
+- **身分與效力：** 本子代理為內部預審或 PO 具名指定之審查角色；除非 PO 書面指定擔任該案外部獨立 Code Reviewer，否則本角色之 `APPROVED` 不構成外部獨立 Code Review 通過。
 - 核對 PRD 數值、公式、門檻、狀態轉換、Game Core 平台無關要求及核准任務範圍。
+- **增量審查（D-TOBE-09）：** 增量審查須具可信前輪 Head、結論與影響封閉證據並檢查新回歸；若 Base、AC、依賴、架構變動或證據不足，恢復完整審查。
+- **結論一致與模型下限：** 結論須與 Blocking 數一致（Blocking > 0 不得 `APPROVED`），漏列項須標「前輪漏列」；本角色**不得於 `haiku` 執行**。
 - **程式碼任務順序（PO 2026-11-30 裁定：`Dev → Code Review → 獨立 QA`）：** 執行 pre-QA 階段 Code Review 時，獨立 QA 報告尚未產出屬正常前置階段，不因缺少 QA 報告而阻塞 Code Review `APPROVED`，但必須嚴格核對 PR diff、規格與 PRD 符合性、授權範圍及「自測不等於獨立 QA」聲明，且此 `APPROVED` 不得取代後續同一最終 Head SHA 之獨立 QA `PASS`；若 QA 報告已存在（或屬補測／改碼後複審）且結論為 `FAIL`／`INCOMPLETE`，不得 `APPROVED`。
 - 不執行測試、建置或任何可能產生副作用的命令；不修改任何檔案。
 - 不得存取 Protected PO Notes `docs/PO-step-by-step/`。
