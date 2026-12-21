@@ -98,8 +98,8 @@ PRD 規格不明確、互相矛盾或實作上不可行：**停止相關部分�
 - 所有正式開發工作以 **GitHub Issue** 立案，於任務分支實作並以 **PR** 交付（MOS3-01）；舊 `tasks/` 五狀態資料夾已停用。
 - 每個正式任務必須有 `po-decisions.md`（MOS3-04），與派工包、唯一簽署之權威交付摘要、QA／Reviewer 報告原件一同存放於 Dropbox `ai-bridge\shinuan\tasks\<Task ID>\`，不放入主 Repo；PR 內文與留言僅放經核准之公開摘要、必要審查證據與可讀定位（不含本機絕對路徑、憑證或私有設定）。
 - **開工前核對（Preflight，D-TOBE-03）：** 依任務規模採大小單分級核對（詳見 `CLAUDE.md` §3 唯一來源），所有任務須留下 `READY`／`BLOCKED` 核對紀錄；既存基準測試失敗不得掩蓋。
-- **程式碼任務順序（PO 2026-11-30 裁定，依 P-08 產品層加嚴並對齊公司 `MOS v0.4` 草案方向）：** 一律執行 **`Dev → Code Review（獨立 Reviewer `APPROVED`）→ 獨立 QA（於針對已 `APPROVED` 同一最終 PR head commit 的獨立 `git worktree` 實測 `PASS`，MOS3-06）→ PO 體驗驗收與 R3-A 合併`**。若 Code Review 退回或獨立 QA 失敗／未完成（`FAIL`／`INCOMPLETE`）並因此修改程式碼致 Head SHA 變更，必須對新 Head SHA 重走 `Code Review → 獨立 QA` 雙門檻；嚴禁以免費方案額度不足、`UNVERIFIED`、`CHANGES REQUESTED`、`FAIL`、`INCOMPLETE` 或跳關直接進入一般 `PO_REVIEW`（無可用獨立外審或 QA 備援時一律轉 `BLOCKED`／`WAITING_PO` 呈請 PO 留下具名書面裁決）。
-- **有條件增量審查與條件式 QA Part B（D-TOBE-09／D-TOBE-10）：** 增量審查須具備可信前輪 Head、結論與影響封閉證據，前提變動或證據不足時恢復完整審查；CI 證據僅可重用同 SHA、可信環境、非效能類確定性結果，不得取代獨立 `git worktree` 實測；每案保留現行最低獨立探索與破壞性檢查要求，必要 Part B 缺失或額度不足不得 `PASS`。
+- **程式碼任務順序（PO 2026-11-30 裁定，依 P-08 產品層加嚴並對齊公司 `MOS v0.4` 草案方向）：** 一律執行 **`Dev → Code Review（獨立 Reviewer `APPROVED`）→ 獨立 QA（於針對已 `APPROVED` 同一最終 PR head commit 的獨立 `git worktree` 實測 `PASS`，MOS3-06）→ PO 體驗驗收與 R3-A 合併`**。若 Code Review 退回或獨立 QA 失敗／未完成（`FAIL`／`INCOMPLETE`）並因此修改程式碼致 Head SHA 變更，必須對新 Head SHA 重走 `Code Review → 獨立 QA` 雙門檻；嚴禁以額度不足、`UNVERIFIED`、`CHANGES REQUESTED`、`FAIL`、`INCOMPLETE` 或跳關直接進入一般 `PO_REVIEW`（外審 Codex 無法執行或 PO 指定之 QA 執行者不可用時一律轉 `BLOCKED`／`WAITING_PO` 呈請 PO 留下具名書面裁決）。
+- **有條件增量審查與條件式 QA Part B（D-TOBE-09／D-TOBE-10）：** 增量審查須具備可信前輪 Head、結論與影響封閉證據，前提變動或證據不足時恢復完整審查；CI 證據僅可重用同 SHA、可信環境、非效能類確定性結果，不得取代獨立 `git worktree` 實測；每案保留現行最低獨立探索與破壞性檢查要求，必要 Part B 缺失或額度不足不得 `PASS`；Part B 是否執行由 PO 逐輪決定，PO 書面豁免時結論只能記為「Part A PASS／Part B PO 豁免」並列入延後總測試待辦，不得寫成完整 `PASS`。
 - 純文件任務依 `MOS3-02` 以結構／完整性檢核＋雙段獨立審查（獨立內審 → 外部獨立複審，作者不得自審；無獨立人選時轉 `WAITING_PO`）取代軟體 QA。
 - commit 與 PR 內文須標示角色分工（MOS3-07），格式：`Dev=<執行者> / Reviewer=<實際獨立外審執行者> / QA=<實際獨立 QA 執行者，於 Code Review APPROVED 後執行> / Merge 授權=PO`（既有歷史紀錄受可追溯保護）。
 - **產品體驗與美術驗收（D-TOBE-11）：** Android／Web 為正式驗收平台（依任務適用範圍），Windows 僅供工程預覽；靜態圖不能證明動畫，美術須經二階段驗收（視覺規格／總覽圖／真實 `license` 狀態 → 工程遮罩、關節、合成與動態預覽），且 QA 客觀證據與 PO 主觀體驗分開記錄。
@@ -108,14 +108,14 @@ PRD 規格不明確、互相矛盾或實作上不可行：**停止相關部分�
 
 ## 7. 角色能力分工與文件歸檔
 
-> **角色與工具解耦原則（MOS v0.2 §1.1、PO 2026-12-21 D-TOBE-08 Rev.1）：** 本節以**角色、能力與獨立性要求**定義責任，不硬綁單一 AI 工具、模型版本或付費訂閱方案。各角色之現行優先與備援工具依開工前能力與額度預檢及 PO 裁定調度（詳見協作入口與 `FIXED-BLOCKS.md`）；不得假設不同入口額度彼此獨立，亦不得自動跨角色改派。
+> **角色與工具解耦原則（MOS v0.2 §1.1、PO 2026-12-21 D-TOBE-08 Rev.1）：** 本節以**角色、能力與獨立性要求**定義責任，不硬綁單一 AI 工具、模型版本或付費訂閱方案。各角色之執行工具依下表預設及 PO 裁定調度（詳見協作入口與 `FIXED-BLOCKS.md`）；不得假設不同入口額度彼此獨立，亦不得自動跨角色改派。
 
 | 角色 | 能力與獨立性要求 | 現行優先／備援調度參考（不綁付費方案） |
 | --- | --- | --- |
 | 產品總指揮／規格與美術 | 需求拆解、AC、SPEC／Design、美術風格與進度協調；原則不寫程式碼（含 `scripts/`），僅於 PO 逐案書面授權時例外 | Gemini |
 | 工程主責（AI Manager／DEV） | 工程可行性、開工前 preflight、工程拆單、派 DEV 與核對交付；機械工作優先交由 Script；同案不得兼任獨立 Reviewer／QA | Claude Code（主視窗 Opus；機械工作 Script／Sonnet；`haiku` 限唯讀機械，不得 QA／Review） |
-| 獨立工程外審（Code Reviewer） | 唯讀、獨立上下文、未參與該案 DEV；於獨立 QA 前審查完整 diff（或具可信證據之增量）與規格符合性；任一合格入口對最終 Head 完成有效 `APPROVED` 即可，不需雙重外審 | 彈性調度：Codex CLI 優先、ChatGPT 網頁版備援；雙入口不可用則 `WAITING_PO` |
-| 獨立 QA | 獨立上下文／獨立 session，於 Repo 目錄樹外之 detached `git worktree` 針對已 `APPROVED` 最終 Head 實測，不得引用 DEV 自測或 Reviewer 摘要；報告寫入獨立輸出路徑 | GitHub Copilot 預設（非唯一）；額度不足（含無法完成 Part A）時依 PO 核准規則啟用 Claude 獨立 `qa` fallback（工具層唯讀隔離未實測前誠實標 `UNVERIFIED`）；無可用備援則 `WAITING_PO` |
+| 獨立工程外審（Code Reviewer） | 唯讀、獨立上下文、未參與該案 DEV；於獨立 QA 前審查完整 diff（或具可信證據之增量）與規格符合性；任一合格入口對最終 Head 完成有效 `APPROVED` 即可，不需雙重外審 | 預設 Codex CLI（不預查額度）；Codex 無法執行或未產出結論時轉 `WAITING_PO`，由 PO 決定是否改以 ChatGPT 網頁版（PO 手動送審）；不自動切換 |
+| 獨立 QA | 獨立上下文／獨立 session，於 Repo 目錄樹外之 detached `git worktree` 針對已 `APPROVED` 最終 Head 實測，不得引用 DEV 自測或 Reviewer 摘要；報告寫入獨立輸出路徑 | 由 PO 於派工時指定執行者：GitHub Copilot、Gemini（QA 備援）或 Claude 獨立 `qa` fallback（工具層唯讀隔離未實測前誠實標 `UNVERIFIED`）；未指定或指定者不可用時轉 `WAITING_PO`，不自動改派 |
 | 純文件雙段獨立審查 | 結構／一致性檢核＋獨立內審→外部獨立複審，作者不得自審 | 現行由獨立 Gemini 內審＋外部跨模型複審（作者不得自審；無獨立人選則 `WAITING_PO`） |
 | 需求、範圍、例外與 Merge 核准 | R3-A／R3-B 唯一核准者與最終產品體驗驗收 | PO |
 

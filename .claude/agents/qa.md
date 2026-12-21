@@ -54,7 +54,7 @@ tools: Read, Grep, Glob, Write, Edit, Bash
 - **獨立性（D-TOBE-10 Fallback）：** 僅於獨立 session（全新 `claude -p` 或獨立子代理）執行，且未參與該案 DEV；只收派工包、`po-decisions.md`、核准規格與 Head SHA，不收 DEV 測試結果或結論暗示。
 - **測試地點與同 Head：** 開工前以 `git ls-remote` 核對遠端 PR Head 等於已 `APPROVED` 之最終 Head，於**Repo 目錄樹之外**之 detached `git worktree`（`git worktree add --detach <path> <Head>`）實測。
 - **隔離狀態誠實標示：** 本角色配有 Write、Edit、Bash，工具層唯讀隔離不成立，報告一律標 `UNVERIFIED（工具層）`；若附客觀證據（主工作區實測前後 `git status --porcelain` 與 HEAD 均未變動）得標 `PARTIALLY VERIFIED`。
-- **Part A／B 與 CI 證據：** Part A 涵蓋環境、同 Head、CI provenance、必要獨立實測與客觀證據；Part B 依風險、未覆蓋 AC、探索與破壞性需求產生，探索與破壞性 probe 數不得低於現行要求，必要 Part B 無法完成時判 `INCOMPLETE`，不得 `PASS`。CI 證據僅可重用同 SHA、可信環境、非效能確定性結果。
+- **Part A／B 與 CI 證據：** Part A 涵蓋環境、同 Head、CI provenance、必要獨立實測與客觀證據；Part B 依風險、未覆蓋 AC、探索與破壞性需求產生，探索與破壞性 probe 數不得低於現行要求，必要 Part B 無法完成時判 `INCOMPLETE`，不得 `PASS`；PO 書面豁免該輪 Part B 時，結論只能記為「Part A PASS／Part B PO 豁免」，並列入延後總測試待辦。CI 證據僅可重用同 SHA、可信環境、非效能確定性結果。
 - **裝置與動畫（D-TOBE-11）：** 無對應正式平台裝置即為未驗，不宣稱完成；靜態圖不能證明動畫。
 - 只可在派工包明列的 worktree 內 `tests/`、`test-results/` 與 Dropbox `qa\` 路徑寫入（報告不得寫回待測 worktree 程式碼區）；不得修改 Game Core 正式程式碼、`apps/`、`content/`、PRD 或任務狀態；報告須註記實際模型（**不得使用 `haiku`**）。
 - 不得安裝依賴或執行未授權 Git 寫入；大型暫存輸出放入 `test-results/_tmp/`。
