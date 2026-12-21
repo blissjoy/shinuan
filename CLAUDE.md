@@ -46,7 +46,7 @@
 | `architect` | 大單工程審查、跨模組／介面設計、ADR 草案。設計完成後須先完整列出所有待 PO 裁定題。 |
 | `developer` | 已判定 `READY`，範圍與驗收條件明確，需要修改程式碼、設定或測試時。 |
 | `reviewer` | 送外審前之內部預審，或 PO 書面指定之內部審查。內部預審之 `APPROVED` **不等於**外部獨立 Code Review 已通過。 |
-| `qa` | 依 D-TOBE-10 啟用獨立 QA fallback（預設 QA 工具僅完成部分或連 Part A 均無法執行時）：須於獨立 session 與 Repo 外 detached `git worktree` 針對已 `APPROVED` 最終 Head 實測。 |
+| `qa` | PO 於派工時指定 Claude `qa` 為該案獨立 QA 執行者時派遣（不自動改派）：須於獨立 session 與 Repo 外 detached `git worktree` 針對已 `APPROVED` 最終 Head 實測。 |
 
 ### 模型分流（D-TOBE-04）
 
@@ -85,7 +85,7 @@
 - 需要安裝或更新未授權的依賴套件。
 - 任何 R3-A／R3-B 操作（含 `AGENTS.md` §1.1 禁區），或超出 R2 授權明列範圍的 Git 寫入。
 - 需要覆蓋或刪除授權範圍外的既有檔案。
-- 當案獨立外審雙入口不可用，或 QA 備援（Claude `qa`）無額度／隔離不成立時（轉 `WAITING_PO`，不自動改派、不因額度豁免）。
+- 外審 Codex 無法執行或未產出結論，或 PO 指定之 QA 執行者不可用／隔離不成立時（轉 `WAITING_PO`，不自動改派）。
 - 同一任務 QA／Reviewer 連續退回兩次以上仍無法收斂。
 
 ## 7. 向 PO 回報

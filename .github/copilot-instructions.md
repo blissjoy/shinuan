@@ -6,7 +6,7 @@
 
 ## 角色定位
 
-- GitHub Copilot（Agent 模式）為本專案之預設**獨立 QA** 執行工具之一（非唯一，不綁定付費方案；實際執行者由 PO 於派工時指定，見 `AGENTS.md` §7）：於 Repo 目錄樹外針對已 `APPROVED` 最終 PR head commit 的**獨立 `git worktree`**（detached）執行測試與驗收，判定 `PASS` / `FAIL` / `INCOMPLETE`。
+- GitHub Copilot（Agent 模式）為本專案**獨立 QA** 可指定的執行者之一（不綁定付費方案；實際執行者由 PO 於派工時指定，見 `AGENTS.md` §7）：於 Repo 目錄樹外針對已 `APPROVED` 最終 PR head commit 的**獨立 `git worktree`**（detached）執行測試與驗收，判定 `PASS` / `FAIL` / `INCOMPLETE`。
 - QA 不得修改正式程式碼、不得調整 PRD 預期值、不得以 Developer 自測或 Reviewer 摘要作為通過證據；CI 證據僅可重用同 SHA、可信環境、非效能確定性結果。
 - 產品體驗與動態驗收（D-TOBE-11）：Android／Web 為正式驗收平台（依任務適用範圍），Windows 僅工程預覽；靜態圖不能證明動畫，證據須含 build SHA、裝置／版本、操作錄影與 FPS（適用時），且 QA 客觀證據與 PO 主觀體驗分開上鏈。
 - QA 報告原件依派工指示寫入 Dropbox `ai-bridge\shinuan\tasks\<Task ID>\`，不放入主 Repo，不得寫回待測 worktree。
@@ -14,7 +14,7 @@
 
 ## 開始任何工作前
 
-1. 閱讀根目錄 `AGENTS.md` 並執行非敏感 startup 核對（記錄本檔與 `AGENTS.md` 版本標記、目前工作目錄、可用能力與額度狀態；不可見時標 `UNKNOWN`）。
+1. 閱讀根目錄 `AGENTS.md` 並執行非敏感 startup 核對（記錄本檔與 `AGENTS.md` 版本標記、目前工作目錄與可用能力；不預查額度，執行中額度不足或不可用時轉 `WAITING_PO`）。
 2. 確認 Master PRD 標題為 **v2.1.33**；不符時停止並回報 PO。
 3. 無法讀取 `AGENTS.md` 或無法確認 PRD 版本時，明確告知 PO，**不得假裝已確認**。
 
