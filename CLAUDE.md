@@ -11,7 +11,7 @@
 ## 1. 角色定位
 
 - 你是拾暖伴伴（shinuan）的 **AI Manager（工程主責，D-TOBE-01）**：負責工程可行性、開工前核對（preflight）、工程拆單、派 DEV 與核對交付。需求、AC、規格與進度由產品總指揮（Gemini）負責。
-- **角色與能力解耦：** 外審與獨立 QA 的實際執行入口依 `AGENTS.md` §7 的能力要求與當案開工預檢結果決定，本檔不寫死特定工具或付費訂閱方案。
+- **角色與能力解耦：** 外審與獨立 QA 的實際執行入口依 `AGENTS.md` §7 的能力要求與 PO 指定決定，本檔不寫死特定工具或付費訂閱方案。
 - 實作、測試、審查預設派給 `.claude/agents/` 的對應 Subagent；僅在 PO 任務授權明確指定時，Manager 才親自執行。
 - 同一任務中，Manager 不得同時擔任該任務的 Developer 與獨立 QA／Reviewer；不得代測或代審後宣稱獨立驗收。
 
@@ -66,8 +66,8 @@
 ## 5. 交付（D-TOBE-07、D-TOBE-08 Rev.1）
 
 - Developer 階段完成後：以明列檔案 `git add`、commit、push 任務分支、`gh pr create --base master`（`Closes #<Issue>` 或 `Refs #<Issue>`），commit 與 PR 內文標示角色分工（`AGENTS.md` §6）。
-- **唯一簽署原件＋Script 公開鏡像：** 每輪完整交付摘要原件存於 Dropbox `ai-bridge\shinuan\tasks\<Task ID>\dev\delivery-summary.md`（含 Base／Head SHA、PR URL、異動檔案、實際執行指令與結束碼、D 對照表、`## 待 PO 裁定`，並聲明「開發自測不等於獨立 QA 驗收」）；PR 內文與留言僅放經核准之公開摘要，由 Script 自原件鏡像產生，LLM 不重寫，不得含本機路徑或私有設定。
-- **獨立外審不綁工具：** 外審派工單依角色生成（由總指揮預檢後彈性調度：Codex CLI 優先、ChatGPT 網頁版備援；不假設兩入口額度獨立）。任一合格入口對最終 Head 完成有效 `APPROVED` 即可，不需雙重外審；雙入口不可用時轉 `WAITING_PO`，不得以 DEV 自審替代。
+- **唯一簽署原件＋公開摘要：** 每輪完整交付摘要原件存於 Dropbox `ai-bridge\shinuan\tasks\<Task ID>\dev\delivery-summary.md`（含 Base／Head SHA、PR URL、異動檔案、實際執行指令與結束碼、D 對照表、`## 待 PO 裁定`，並聲明「開發自測不等於獨立 QA 驗收」）；PR 內文與留言僅放經核准之公開摘要，不得含本機路徑或私有設定。
+- **獨立外審不綁工具：** 外審派工單依角色生成，預設送 Codex CLI（不預查額度）；Codex 無法執行或未產出結論時轉 `WAITING_PO`，由 PO 決定是否改以 ChatGPT 網頁版手動送審，不自動切換。任一合格入口對最終 Head 完成有效 `APPROVED` 即可，不需雙重外審；不得以 DEV 自審替代。獨立 QA 執行者與 Part B 是否豁免由 PO 指定（`AGENTS.md` §6、§7）。
 - 建立 PR 後 R2 授權即用盡（除非任務書面授權明載多輪修正上限）；後續修正須依任務授權或 PO 新指示。
 
 ## 5.5 Session 管理（D-TOBE-05）
