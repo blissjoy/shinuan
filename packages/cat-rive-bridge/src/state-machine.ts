@@ -213,7 +213,8 @@ export interface ExpressionIndices {
  * 6. 其他 → `0 (smile)`
  *
  * `3=angry_brow`／`3=grumpy_frown` 留待 Phase C，目前不產生。
- * `coreAnimIndex` 應為已消毒值；未消毒值仍會先經 `sanitizeCoreAnimIndex`（Phase C／非法值視同 `0 idle`）。
+ * `coreAnimIndex` 未消毒值會先經 `sanitizeCoreAnimIndex`（Phase C／非法值視同 `0 idle`）；
+ * 唯臥息判定使用消毒前原值 `6 (cat_loaf)`，主軌未啟用前仍可呈現 `sleepy_half`。
  */
 export function deriveExpressionIndices(
   coreAnimIndex: number,
@@ -222,6 +223,7 @@ export function deriveExpressionIndices(
   signals: ExpressionSignals = {},
 ): ExpressionIndices {
   const core = sanitizeCoreAnimIndex(coreAnimIndex).index;
+  const loaf = coreAnimIndex === CORE_LOAF;
   const sleeping = isSleeping === true || core === CORE_SLEEP;
   const critical = isHealthCritical === true;
   const hissing = signals.hissing === true;
@@ -232,7 +234,7 @@ export function deriveExpressionIndices(
   const eyelidExprIndex =
     mouthExprIndex === MOUTH_EXPR_INDEX_MAP.yawn
       ? EYELID_EXPR_INDEX_MAP.happy_squint
-      : deriveEyelidExprIndex(core, sleeping, critical, drowsy);
+      : deriveEyelidExprIndex(core, sleeping, critical, drowsy || loaf);
   return { eyelidExprIndex, mouthExprIndex };
 }
 
@@ -240,7 +242,7 @@ function deriveEyelidExprIndex(core: number, sleeping: boolean, critical: boolea
   if (sleeping) return EYELID_EXPR_INDEX_MAP.sleep_closed;
   if (critical) return EYELID_EXPR_INDEX_MAP.sad_droopy;
   if (core === CORE_PET) return EYELID_EXPR_INDEX_MAP.happy_squint;
-  if (drowsy || core === CORE_LOAF) return EYELID_EXPR_INDEX_MAP.sleepy_half;
+  if (drowsy) return EYELID_EXPR_INDEX_MAP.sleepy_half;
   return EYELID_EXPR_INDEX_MAP.neutral;
 }
 
@@ -318,7 +320,9 @@ export function mapViewModelToRiveInputs(viewModel: PetViewModel, local: LocalIn
   const tail = resolveTailStateIndex(tailState);
   const isSleeping = rawSleeping === true;
   const isHealthCritical = rawCritical === true;
-  const expr = deriveExpressionIndices(core.index, isSleeping, isHealthCritical, {
+  // 臥息以原始 animationId 判定，不受 Phase C 主軌回退影響（Codex R1 Blocking 1）。
+  const exprCore = animationId === 'cat_loaf' ? CORE_LOAF : core.index;
+  const expr = deriveExpressionIndices(exprCore, isSleeping, isHealthCritical, {
     hissing: rawSound === 'hiss',
     drowsyTransition: rawDrowsy === true,
     yawnRequested: rawYawn === true,

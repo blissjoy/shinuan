@@ -654,8 +654,11 @@ describe('§3.2 狀態旗標透傳、表情推導、本地互動 clamp 與眨眼
     expect(deriveExpressionIndices(0, true, false, { drowsyTransition: true }).eyelidExprIndex).toBe(E.sleep_closed);
     expect(deriveExpressionIndices(0, false, true, { drowsyTransition: true }).eyelidExprIndex).toBe(E.sad_droopy);
     expect(deriveExpressionIndices(5, false, false, { drowsyTransition: true }).eyelidExprIndex).toBe(E.happy_squint);
-    // 臥息（coreAnimIndex 6）：PR-B 啟用前 sanitize 回退 0，不產生 sleepy_half
-    expect(deriveExpressionIndices(6, false, false).eyelidExprIndex).toBe(E.neutral);
+    // 臥息（coreAnimIndex 6）：以原值判定 → sleepy_half；睡眠／危急／打哈欠仍優先
+    expect(deriveExpressionIndices(6, false, false).eyelidExprIndex).toBe(E.sleepy_half);
+    expect(deriveExpressionIndices(6, false, true).eyelidExprIndex).toBe(E.sad_droopy);
+    expect(deriveExpressionIndices(6, true, false).eyelidExprIndex).toBe(E.sleep_closed);
+    expect(deriveExpressionIndices(6, false, false, { yawnRequested: true }).eyelidExprIndex).toBe(E.happy_squint);
     // 嘴型：hiss 僅次於睡眠，高於進食／打哈欠／危急
     expect(deriveExpressionIndices(0, false, false, { hissing: true }).mouthExprIndex).toBe(M.hiss_angry);
     expect(deriveExpressionIndices(4, false, true, { hissing: true }).mouthExprIndex).toBe(M.hiss_angry);
@@ -683,6 +686,10 @@ describe('§3.2 狀態旗標透傳、表情推導、本地互動 clamp 與眨眼
     const idle = makeViewModel({ animationId: 'idle' });
     expect(mapViewModelToRiveInputs(idle, { drowsyTransition: true }).eyelidExprIndex).toBe(E.sleepy_half);
     expect(mapViewModelToRiveInputs(idle, { yawnRequested: true }).mouthExprIndex).toBe(M.yawn);
+    // 臥息經 mapViewModel：主軌仍回退 0（Phase C 未啟用），眼皮 sleepy_half
+    const loaf = mapViewModelToRiveInputs(makeViewModel({ animationId: 'cat_loaf' }));
+    expect(loaf.coreAnimIndex).toBe(0);
+    expect(loaf.eyelidExprIndex).toBe(E.sleepy_half);
     expect(mapViewModelToRiveInputs(idle, { yawnRequested: false, drowsyTransition: false })).toMatchObject({ eyelidExprIndex: 0, mouthExprIndex: 0 });
     // 超界值消毒：iron-laws 眼皮 6 起回退 0
     for (const bad of [6, 99, -1, 2.5, Number.NaN]) expect(computeEyelidClipState(bad).eyelidExprIndex).toBe(0);
