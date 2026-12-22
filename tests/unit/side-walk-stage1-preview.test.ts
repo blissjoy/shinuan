@@ -14,6 +14,55 @@ const preview: any = previewModule;
 const tmp = mkdtempSync(join(tmpdir(), 'side-walk-stage1-'));
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
+// ---- 獨立的標準 GIF89a 解碼器（解碼端：加入條目後表長到達 1<<size 才升寬） ----
+interface DecodedGif { width: number; height: number; frames: Uint8Array[]; maxCodeSize: number; clears: number }
+function decodeGif(buf: Buffer): DecodedGif {
+  let p = 6;
+  const width = buf.readUInt16LE(p), height = buf.readUInt16LE(p + 2);
+  const flags = buf[p + 4] as number;
+  p += 7;
+  p += 3 * (1 << ((flags & 7) + 1));
+  const frames: Uint8Array[] = [];
+  let maxCodeSize = 0, clears = 0;
+  for (;;) {
+    const t = buf[p++] as number;
+    if (t === 0x3b) break;
+    if (t === 0x21) { p++; for (let n = buf[p++] as number; n !== 0; n = buf[p++] as number) p += n; continue; }
+    if (t !== 0x2c) throw new Error(`非法區塊 0x${t.toString(16)} @${p - 1}`);
+    p += 9; // 左、上、寬、高、flags（本編碼器無區域色盤）
+    const minCode = buf[p++] as number;
+    const bytes: number[] = [];
+    for (let n = buf[p++] as number; n !== 0; n = buf[p++] as number) { for (let i = 0; i < n; i++) bytes.push(buf[p + i] as number); p += n; }
+    const clear = 1 << minCode, eoi = clear + 1;
+    const out: number[] = [];
+    let table: number[][] = [];
+    const reset = () => { table = []; for (let i = 0; i < clear; i++) table.push([i]); table.push([]); table.push([]); };
+    reset();
+    let size = minCode + 1, bitPos = 0, prev: number[] | null = null;
+    for (;;) {
+      if (bitPos + size > bytes.length * 8) throw new Error('LZW 串流在 EOI 前結束');
+      let code = 0;
+      for (let b = 0; b < size; b++) code |= (((bytes[(bitPos + b) >> 3] as number) >>((bitPos + b) & 7)) & 1) << b;
+      bitPos += size;
+      maxCodeSize = Math.max(maxCodeSize, size);
+      if (code === clear) { reset(); size = minCode + 1; prev = null; clears++; continue; }
+      if (code === eoi) break;
+      let entry: number[];
+      if (code < table.length) entry = table[code] as number[];
+      else if (code === table.length && prev) entry = [...prev, prev[0] as number];
+      else throw new Error(`非法碼字 ${code}（表長 ${table.length}，碼寬 ${size}）`);
+      for (const v of entry) out.push(v);
+      if (prev && table.length < 4096) {
+        table.push([...prev, entry[0] as number]);
+        if (table.length === 1 << size && size < 12) size++;
+      }
+      prev = entry;
+    }
+    frames.push(Uint8Array.from(out));
+  }
+  return { width, height, frames, maxCodeSize, clears };
+}
+
 const sideManifest = JSON.parse(readFileSync(new URL('../../assets/cats/side_walk/manifest.json', import.meta.url), 'utf8'));
 
 describe('階段 1 入庫資產（AC-1）', () => {
@@ -110,5 +159,56 @@ describe('合成預覽腳本端到端（AC-2／AC-3）', () => {
     expect(m.sequence.slice(0, 6).map((s: { label: string }) => s.label)).toEqual(['front', 'turn_15', 'turn_34', 'turn_profile', 'side_crouch', 'side_stand']);
     // 側面站立腳底與 layout 基準線（926）差距不超過輸出高度 3%
     expect(Math.abs(m.footBaseline.sideStandDeltaFromLayoutFoot)).toBeLessThan(256 * 0.03);
+  }, 180000);
+});
+
+describe('GIF89a＋LZW 完整解碼驗證（Codex R1 Blocking #1）', () => {
+  const mkCanvas = (w: number, h: number, fill: (x: number, y: number) => [number, number, number]) => {
+    const data = new Uint8Array(w * h * 4);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) data.set([...fill(x, y), 255], (y * w + x) * 4);
+    return { width: w, height: h, data };
+  };
+  const expectIdx = (c: { width: number; height: number; data: Uint8Array }) => {
+    const e = new Uint8Array(c.width * c.height);
+    for (let i = 0; i < e.length; i++) e[i] = preview.quantize(c.data[i * 4], c.data[i * 4 + 1], c.data[i * 4 + 2]);
+    return e;
+  };
+  it('偽隨機高熵影格：跨越 9→10→…→12 bit 升寬與 4096 碼字 clear 後，逐像素解碼一致', () => {
+    let seed = 12345;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed >> 8; };
+    const noisy = mkCanvas(160, 120, () => [rnd() % 256, rnd() % 256, rnd() % 256]);
+    // encodeGif 以第一幀尺寸為全域畫布，故各幀尺寸一致
+    const flat = mkCanvas(160, 120, () => [10, 200, 30]);
+    const gradient = mkCanvas(160, 120, (x, y) => [(x * 7) % 256, (y * 11) % 256, ((x + y) * 3) % 256]);
+    const frames = [noisy, flat, gradient];
+    const d = decodeGif(preview.encodeGif(frames.map((canvas) => ({ canvas, delayCs: 5 }))));
+    expect(d.frames).toHaveLength(3);
+    expect(d.maxCodeSize).toBe(12);
+    expect(d.clears).toBeGreaterThan(3); // 每幀起始 clear ＋ 至少一次碼表滿的 clear
+    frames.forEach((c, i) => {
+      expect((d.frames[i] as Uint8Array).length).toBe(c.width * c.height);
+      expect(Buffer.from(d.frames[i] as Uint8Array).equals(Buffer.from(expectIdx(c)))).toBe(true);
+    });
+  });
+  it('剛好跨過 9-bit 上限（碼字 511→512）附近的各長度影格皆可正確解碼', () => {
+    let seed = 7;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed >> 8; };
+    for (let n = 480; n <= 560; n++) {
+      const c = mkCanvas(n, 1, () => [rnd() % 256, rnd() % 256, rnd() % 256]);
+      const d = decodeGif(preview.encodeGif([{ canvas: c, delayCs: 2 }]));
+      expect(Buffer.from(d.frames[0] as Uint8Array).equals(Buffer.from(expectIdx(c))), `n=${n}`).toBe(true);
+    }
+  });
+  it('runPreview 輸出之 0.35x GIF：22 幀逐幀完整解碼，像素數＝寬×高，索引皆合法', () => {
+    const dir = mkdtempSync(join(tmp, 'gif-'));
+    preview.runPreview({ out: dir, size: 192 });
+    const buf = readFileSync(join(dir, 'slowmo-0.35x.gif'));
+    expect(buf.subarray(0, 6).toString('ascii')).toBe('GIF89a');
+    const d = decodeGif(buf);
+    expect(d.frames).toHaveLength(22);
+    for (const f of d.frames) {
+      expect(f.length).toBe(d.width * d.height);
+      expect(Math.max(...f)).toBeLessThan(256);
+    }
   }, 180000);
 });
