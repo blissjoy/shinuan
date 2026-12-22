@@ -85,9 +85,9 @@
 | `ear_L` / `ear_R` | `ear_root_L` / `ear_root_R` | `(340, 225)` / `(684, 225)` | `section1` | `in_place` |
 | `eye_socket_L` / `eye_socket_R` | `eye_center_L` / `eye_center_R` | `(418, 395)` / `(606, 395)` | `section1` | `in_place`（母片維持 `y≈505` 高解析 `1.0x` 原座標） |
 | `eye_iris` | `eye_center_L`（附 `mirror: eye_center_R`） | `(418, 395)` / `(606, 395)` | `section1` | `closeup` |
-| `eyelid_expr`（5 款單件） | `eye_center_mid` | `(512, 395)` | `section1_midpoint` | `in_place`（5 款母片與 `eye_socket` `1.0x` 原座標精確重合，未平移，由 `eye_socket_fit` 驗證套合；2026-12-03 Q1 定案） |
+| `eyelid_expr`（6 款單件） | `eye_center_mid` | `(512, 395)` | `section1_midpoint` | `in_place`（5 款母片與 `eye_socket` `1.0x` 原座標精確重合，未平移，由 `eye_socket_fit` 驗證套合；2026-12-03 Q1 定案） |
 | `nose` | `nose_mouth_center` | `(512, 445)` | `section1` | `closeup` |
-| `mouth_expr`（4 款） | `nose_mouth_center` | `(512, 445)` | `section1` | `aligned` |
+| `mouth_expr`（6 款） | `nose_mouth_center` | `(512, 445)` | `section1` | `aligned` |
 | `whiskers` | `nose_mouth_center` | `(512, 445)` | `section1` | `in_place` |
 | `tail` | `tail_root` | `(675, 765)` | `section1` | `in_place` |
 
@@ -194,7 +194,7 @@
 | `slot_leg_L` / `slot_leg_R` | `15` / `16` | `slot_leg_L-15` / `slot_leg_R-16` | 合成後 `leg_L` / `leg_R` RGBA | 掛載於 `leg_L` / `leg_R` 骨骼 |
 | `slot_tail` | `17` | `slot_tail-17` | 合成後 `tail` RGBA | 綁定 `tail_1 → tail_2 → tail_3` 3 節骨骼（Track 2 獨立運作） |
 
-- **內建靜態線稿件（直接打包於 `.riv` 內，不走毛色預合成）：** `eyelid_expr` 5 款線稿（`neutral`、`happy_squint`、`sleep_closed`、`angry_brow`、`sad_droopy`）、`mouth_expr` 4 款（`smile`、`blep_tongue`、`eat_open`、`grumpy_frown`）、`whiskers` 1 組。
+- **內建靜態線稿件（直接打包於 `.riv` 內，不走毛色預合成）：** `eyelid_expr` 6 款線稿（`neutral`、`happy_squint`、`sleep_closed`、`angry_brow`、`sad_droopy`、`sleepy_half`）、`mouth_expr` 6 款（`smile`、`blep_tongue`、`eat_open`、`grumpy_frown`、`hiss_angry`、`yawn`）、`whiskers` 1 組。
 - **頭頂圖示錨點：** 導出 Bone / Node 名稱 `status_icon_anchor`，供前端依 `PetViewModel.behavior.iconIds`（`ICON_IDS` 8 種）掛載狀態氣泡。
 
 #### 3.1.1 各端鍵值規則與 R-1（`uniqueName` 單一真相來源）
@@ -213,8 +213,8 @@
 | **Track 1（狀態旗標）** | `isSleeping` | `Boolean` | `true` / `false` | 唯讀映射 `PetViewModel.display.isSleeping` |
 | **Track 1（狀態旗標）** | `isHealthCritical` | `Boolean` | `true` / `false` | 唯讀映射 `PetViewModel.display.isHealthCritical`（僅切委屈眼皮與嘴型，不自算數值） |
 | **Track 2（獨立尾巴）** | `tailStateIndex` | `Number` | `0=neutral`, `1=question_mark`, `2=question_mark_tremble`, `3=slow_sway`, `4=fast_whip`, `5=tucked_drooped`, `6=curled_sleep`, `7=puffed_alert` | 唯讀映射 `PetViewModel.behavior.tailState`（嚴格對齊 `TAIL_STATES` 順序） |
-| **Track 3（表情線稿）** | `eyelidExprIndex` | `Number` | `0=neutral`, `1=happy_squint`, `2=sleep_closed`, `3=angry_brow`, `4=sad_droopy` | 由渲染層依 **眼皮獨立優先序**（2026-12-03 Q2 定案，由高至低取首次命中）決定：`1.` `isSleeping` 或 `coreAnimIndex === 3 (sleep)` → `2 (sleep_closed)`；`2.` `isHealthCritical` → `4 (sad_droopy)`；`3.` `coreAnimIndex === 5 (pet)` → `1 (happy_squint)`；`4.` 其他 → `0 (neutral)`（`3=angry_brow` 留待 Phase C） |
-| **Track 3（表情線稿）** | `mouthExprIndex` | `Number` | `0=smile`, `1=blep_tongue`, `2=eat_open`, `3=grumpy_frown` | 由渲染層依 **嘴型獨立優先序**（2026-12-03 Q2 定案，由高至低取首次命中）決定：`1.` `isSleeping` 或 `coreAnimIndex === 3 (sleep)` → `0 (smile)`；`2.` `coreAnimIndex === 4 (eat)` → `2 (eat_open)`（確保危急進食呈現「委屈眼＋張嘴吃」，不與咀嚼動畫衝突）；`3.` `isHealthCritical` → `1 (blep_tongue)`；`4.` 其他 → `0 (smile)`（`3=grumpy_frown` 留待 Phase C） |
+| **Track 3（表情線稿）** | `eyelidExprIndex` | `Number` | `0=neutral`, `1=happy_squint`, `2=sleep_closed`, `3=angry_brow`, `4=sad_droopy`, `5=sleepy_half`（#262 提前之 Phase C 款；開合度參考 `0.35`） | 由渲染層依 **眼皮獨立優先序**（2026-12-03 Q2 定案，由高至低取首次命中）決定：**連動優先（PO D-262-03）：** 嘴型判定為 `5 (yawn)` 時眼皮一律 `1 (happy_squint)`，覆蓋以下各條；其餘依序 `1.` `isSleeping` 或 `coreAnimIndex === 3 (sleep)` → `2 (sleep_closed)`；`2.` `isHealthCritical` → `4 (sad_droopy)`；`3.` `coreAnimIndex === 5 (pet)` → `1 (happy_squint)`；`4.` 入睡前／剛醒過場（渲染層 `drowsyTransition`）或 `coreAnimIndex === 6 (cat_loaf)` → `5 (sleepy_half)`；`5.` 其他 → `0 (neutral)`（`3=angry_brow` 留待 Phase C；超界值回退 `0`） |
+| **Track 3（表情線稿）** | `mouthExprIndex` | `Number` | `0=smile`, `1=blep_tongue`, `2=eat_open`, `3=grumpy_frown`, `4=hiss_angry`, `5=yawn`（`4`／`5` 為 #262 提前之 Phase C 款） | 由渲染層依 **嘴型獨立優先序**（2026-12-03 Q2 定案，由高至低取首次命中）決定：`1.` `isSleeping` 或 `coreAnimIndex === 3 (sleep)` → `0 (smile)`；`2.` `viewModel.behavior.soundId === 'hiss'` → `4 (hiss_angry)`；`3.` `coreAnimIndex === 4 (eat)` → `2 (eat_open)`（確保危急進食呈現「委屈眼＋張嘴吃」，不與咀嚼動畫衝突）；`4.` 打哈欠請求（渲染層 `yawnRequested`：睡醒時播一次、臥息時低頻偶發）→ `5 (yawn)`；`5.` `isHealthCritical` → `1 (blep_tongue)`；`6.` 其他 → `0 (smile)`（`3=grumpy_frown` 留待 Phase C；超界值回退 `0`） |
 | **Track 3（自然眨眼）** | `blinkTrigger` | `Trigger` | 單次觸發 | 渲染層於清醒狀態每 `3~6 秒` 隨機觸發（僅驅動眼眶 Clipping Path 收合） |
 | **Track 4（本地互動）** | `lookX` | `Number` | `[-1.0, +1.0]`（對應眼球水平位移 `±9px`） | 手指／游標追蹤，超出範圍強制 `clamp` |
 | **Track 4（本地互動）** | `lookY` | `Number` | `[-1.0, +1.0]`（對應眼球垂直位移 `±6px`） | 手指／游標追蹤，超出範圍強制 `clamp` |
@@ -288,7 +288,7 @@
 | **`TC-B1-02B`** | `SHINUAN-B1-01b`（`B1-02` 只報告） | **白貓整體視覺效果（正式上線阻擋門檻，2026-12-03 PO 裁決定案）：** 量測純白（`#FAF6F0`、`coatPattern = 'solid'`）合成後內部純毛底像素（`a_fur8 === 255 ∧ a_line8 === 0` 且距邊緣 ≥ 羽化寬度；512／1024 分開量，每零件分母 ≥ 1,000，不足判 `INCONCLUSIVE`），於 `SHINUAN-B1-02` 僅輸出非阻擋報告；於 **`SHINUAN-B1-01b`（升級為自動化測試阻擋斷言）及所有玩家可見版本（`B2-01` 視覺驗收、Beta、商店截圖）為正式阻擋門檻**：純白輸出 `luma p50 >= 0.94`、`L_fur p50 ∈ [0.86, 0.88]`、`L_fur >= 0.88`（`L_fur8 >= 225`）面積比 `15%～35%`、`L_fur p5 ∈ [0.62, 0.72]`、`min / max ∈ [0.58, 0.94]`。*(註：線稿 `#3A281E` 核心色準門檻同步定案於 [PHASE-B-2D-ART-PIPELINE-SPEC.md](PHASE-B-2D-ART-PIPELINE-SPEC.md) §6：針對 `1024×1024` 原始母片 `*_linework.png` 逐件取樣 `{a_line8 === 255 ∧ luma8 <= 0.25}` 排除抗鋸齒與非墨色區，每零件分母 `N >= 20`、不足判 `INCONCLUSIVE` 不得判 PASS；通過門檻為 `ΔRGB` `p50 <= 10`、`p95 <= 25`、暖色序 `R >= G >= B >= 95%`。)* |
 | **`TC-B1-03`** | `SHINUAN-B1-02` | **七大圖層與異色瞳相容合成：** 依序合成 `solid`、`colorpoint`、`tabby_mackerel`、`bicolor_tuxedo`、`calico`、`tortoiseshell`、`starry_rare` 共 7 種花色與 `heterochromia_blue_gold`，驗證 `slot_eye_iris_L` 主色為 `#5C95C9`、`slot_eye_iris_R` 主色為 `#D89438`、高光點維持純白 `#FFFFFF`，且所有遮罩像素嚴格裁切於 `a_fur > 0` 範圍內。 |
 | **`TC-B1-04`** | `SHINUAN-B1-02` | **效能與快取基準（2026-12-07 `#136` PO 裁決對齊 §2.3）：** 完成單隻測試貓全部需合成之動態零件槽位（對齊 §2.1／§3.1 完整組裝組，純像素合成不含 PNG 編碼／解碼 I/O）：<br>• **`512×512` 演算法回歸基準（保留不放寬）：** 連續 20 次中位數耗時 **`< 20 ms`**；<br>• **`1024×1024` 正式 Rive 注入基準：** 連續 20 次中位數耗時 **`< 80 ms`**；<br>• 相同 `cacheKey` 重複呼叫命中快取且 `0 ms` 重新計算。 |
-| **`TC-B2-01`** | `SHINUAN-B2-01` | **鐵律 A（眼皮 Clipping Path）：** 於重點色、虎斑與三花 3 種多色額頭上以 ViewModel 屬性寫入切換 `eyelidExprIndex = 0..4` 並觸發 `blinkTrigger`，確認額頭花紋連續完整、零單色塊接縫。 |
+| **`TC-B2-01`** | `SHINUAN-B2-01` | **鐵律 A（眼皮 Clipping Path）：** 於重點色、虎斑與三花 3 種多色額頭上以 ViewModel 屬性寫入切換 `eyelidExprIndex = 0..5` 並觸發 `blinkTrigger`，確認額頭花紋連續完整、零單色塊接縫。 |
 | **`TC-B2-02`** | `SHINUAN-B2-01` | **鐵律 B（2.5D 轉身＋異色瞳保護）：** 以 ViewModel 屬性連續掃描 `turnDir` 自 `-1.0 → 0.0 → +1.0`，驗證全過程 `scaleX >= 0.90` 無紙片翻面，且藍金異色瞳左藍右金位置始終正確不對調。 |
 | **`TC-B2-03`** | `SHINUAN-B2-01` | **Phase B 動作範圍與安全降級：** 驗證 `coreAnimIndex = 0..5`（6 支 P0-B）與 `tailStateIndex = 0..7`（8 種尾巴軌）以 ViewModel 屬性寫入後獨立平行運作流暢；寫入 Phase C 保留值 `6..14`（含 `8=drag`）時確定性安全回退 `0 (idle)` 零崩潰，且 `packages/contracts` 與 `packages/game-core` 零修改。 |
 | **`TC-B2-04`** | `SHINUAN-B2-01b` | **後腿 Rive 舞台實測驗證（2026-12-03 PO 裁決 `B1-01c D8` / `B2-01b D7` 補錄）：** 於 Rive 舞台實測 `leg_L`／`leg_R` 下列 3 項表現，並留存**截圖或錄影**證據（存放於對應任務之 `previews/`，不入主 Repo）：<br>1. **2.5D 轉身：** `turnDir` 變化過程中雙後腿視差與相對位置自然協調；<br>2. **轉身彈性微蹲（Squash-Pop）：** 跨中線觸發微蹲（鎖定峰值 `scaleX ≈ 1.07 / scaleY ≈ 0.94`）時腿部形變與回彈正常；<br>3. **大腿根骨骼旋轉與前手遮蔽：** 大腿根骨骼旋轉時無破口或露縫，且後腿對前手（`arm_L`／`arm_R`）的遮蔽關係合理。 |

@@ -34,4 +34,9 @@
     <ImageAsset file="../../cats/exotic_flat_face/mouth_expr__eat_open__linework.png" name="mouth_expr__eat_open__linework" id="0:1024"/>
     <ImageAsset file="../../cats/exotic_flat_face/mouth_expr__grumpy_frown__linework.png" name="mouth_expr__grumpy_frown__linework" id="0:1025"/>
     <ImageAsset file="../../cats/exotic_flat_face/whiskers__standard__linework.png" name="whiskers__standard__linework" id="0:1026"/>
+
+    <!-- SHINUAN-ART-262：3 款 Phase C 表情（母片於 shared_variants；eyelid_expr 1、mouth_expr 2；embedded） -->
+    <ImageAsset file="../../cats/shared_variants/eyelid_expr__sleepy_half__linework.png" name="eyelid_expr__sleepy_half__linework" id="0:1030"/>
+    <ImageAsset file="../../cats/shared_variants/mouth_expr__hiss_angry__linework.png" name="mouth_expr__hiss_angry__linework" id="0:1031"/>
+    <ImageAsset file="../../cats/shared_variants/mouth_expr__yawn__linework.png" name="mouth_expr__yawn__linework" id="0:1032"/>
 </Rive>

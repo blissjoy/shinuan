@@ -77,8 +77,12 @@ const POSE_SLOTS: ReadonlyArray<readonly [string, string]> = [
   ['slot_pose_jump_leap', 'body_torso__pose_jump_leap__fur_base.png'],
   ['slot_pose_belly_roll', 'body_torso__pose_belly_roll__fur_base.png'],
 ];
-const EYELIDS = ['neutral', 'happy_squint', 'sleep_closed', 'angry_brow', 'sad_droopy'] as const;
-const MOUTHS = ['smile', 'blep_tongue', 'eat_open', 'grumpy_frown'] as const;
+const EYELIDS = ['neutral', 'happy_squint', 'sleep_closed', 'angry_brow', 'sad_droopy', 'sleepy_half'] as const;
+const MOUTHS = ['smile', 'blep_tongue', 'eat_open', 'grumpy_frown', 'hiss_angry', 'yawn'] as const;
+/** #262 PR-A：Phase C 三款母片位於 shared_variants（不在 exotic_flat_face manifest）。 */
+const SHARED_VARIANT_STATIC = new Set(['eyelid_expr__sleepy_half__linework', 'mouth_expr__hiss_angry__linework', 'mouth_expr__yawn__linework']);
+const staticAssetPath = (n: string): string =>
+  join(REPO_ROOT, 'assets', 'cats', SHARED_VARIANT_STATIC.has(n) ? 'shared_variants' : 'exotic_flat_face', `${n}.png`);
 const STATIC_ASSETS = [
   ...EYELIDS.map((v) => `eyelid_expr__${v}__linework`),
   ...MOUTHS.map((v) => `mouth_expr__${v}__linework`),
@@ -477,9 +481,9 @@ describe('AC-1｜rive --verify／inspect 零錯誤與 .riv 產物', () => {
     expect(riv.ok).toBe(true);
   });
 
-  it('.riv 體積合理：10 靜態線稿已嵌入、17 動態槽位零嵌入', () => {
+  it('.riv 體積合理：13 靜態線稿已嵌入、17 動態槽位零嵌入', () => {
     const riv = readFileSync(OFFICIAL_RIV);
-    const staticBytes = STATIC_ASSETS.map((n) => readFileSync(join(ASSET_DIR, `${n}.png`)));
+    const staticBytes = STATIC_ASSETS.map((n) => readFileSync(staticAssetPath(n)));
     const staticTotal = staticBytes.reduce((a, b) => a + b.length, 0);
     // 每個靜態線稿 PNG 之內容（取中段 512 bytes）須原樣出現在 .riv 內
     for (const [i, buf] of staticBytes.entries()) {
@@ -580,7 +584,7 @@ describe('AC-2｜Artboard、CatMainSM、Image Asset 槽位與骨架樹命名', (
     }
   });
 
-  it('10 個靜態線稿為 embedded ImageAsset，且全部 Asset 恰為 30 個（17 動態＋3 姿勢＋10 靜態）', () => {
+  it('13 個靜態線稿為 embedded ImageAsset，且全部 Asset 恰為 33 個（17 動態＋3 姿勢＋13 靜態）', () => {
     const assets = inspectJson.roots.filter((r) => r.type === 'ImageAsset');
     expect(assets).toHaveLength(DYNAMIC_SLOTS.length + POSE_SLOTS.length + STATIC_ASSETS.length);
     for (const name of STATIC_ASSETS) {
@@ -686,7 +690,7 @@ describe('AC-3｜鐵律 A：眼眶 ClippingShape 裁切與眨眼保護', () => {
     expect([...keyedSet(anim)].sort()).toEqual(['eye_clip_L.scaleY', 'eye_clip_R.scaleY']);
   });
 
-  it('EyelidExpr：5 款線稿 one-hot 切換；happy_squint 與 sleep_closed 裁切收至 0', () => {
+  it('EyelidExpr：6 款線稿 one-hot 切換；happy_squint 與 sleep_closed 裁切收至 0', () => {
     const l = layer('EyelidExpr');
     const st = states(l);
     expect(st.map(stateAnimName)).toEqual(EYELIDS.map((e) => `eyelid_${e}`));
@@ -700,18 +704,18 @@ describe('AC-3｜鐵律 A：眼眶 ClippingShape 裁切與眨眼保護', () => {
       if (e === 'happy_squint' || e === 'sleep_closed') expect(open, e).toBe(0);
       if (e === 'neutral') expect(open).toBe(1);
     }
-    for (const v of [-1, 5, 99, 2.5]) expect(settleIndexLayer(l, 'eyelidExprIndex', v), `eyelid ${v}`).toBe('eyelid_neutral');
+    for (const v of [-1, 6, 99, 2.5]) expect(settleIndexLayer(l, 'eyelidExprIndex', v), `eyelid ${v}`).toBe('eyelid_neutral');
     for (const [i, e] of EYELIDS.entries()) expect(settleIndexLayer(l, 'eyelidExprIndex', i)).toBe(`eyelid_${e}`);
   });
 
-  it('MouthExpr：4 款嘴型 one-hot 切換，非法值回退 smile', () => {
+  it('MouthExpr：6 款嘴型 one-hot 切換，非法值回退 smile', () => {
     const l = layer('MouthExpr');
     for (const [i, m] of MOUTHS.entries()) {
       expect(settleIndexLayer(l, 'mouthExprIndex', i)).toBe(`mouth_${m}`);
       const anim = animByName(`mouth_${m}`);
       for (const [j, x] of MOUTHS.entries()) expect(poseValue(anim, `mouth_expr__${x}__linework`, 'opacity')).toBe(i === j ? 1 : 0);
     }
-    for (const v of [-1, 4, 7]) expect(settleIndexLayer(l, 'mouthExprIndex', v)).toBe('mouth_smile');
+    for (const v of [-1, 6, 7]) expect(settleIndexLayer(l, 'mouthExprIndex', v)).toBe('mouth_smile');
   });
 });
 

@@ -33,6 +33,16 @@ export interface LocalInteractionInput {
   readonly localMotionIndex?: number;
   /** 渲染層眨眼計時器請求觸發（§3.2：清醒時每 3~6 秒）；睡眠時一律不觸發。 */
   readonly blinkRequested?: boolean;
+  /**
+   * 過場請求（#262）：入睡前／剛醒的過場期間為 `true`，眼皮呈 `5 (sleepy_half)`。
+   * 由渲染層依 `isSleeping` 變化自行計時；非 `true` 一律視為 `false`。
+   */
+  readonly drowsyTransition?: boolean;
+  /**
+   * 打哈欠請求（#262）：睡醒時播一次、臥息時低頻偶發；由渲染層計時器於需要時置 `true`，
+   * 持續期間嘴型呈 `5 (yawn)`。非 `true` 一律視為 `false`。
+   */
+  readonly yawnRequested?: boolean;
 }
 
 /** `CatMainSM` 12 個標準 Input 值（§3.2）。 */
@@ -164,6 +174,18 @@ export function sanitizeLocalMotionIndex(value: unknown): SanitizedIndex<IndexFa
 const CORE_SLEEP = 3;
 const CORE_EAT = 4;
 const CORE_PET = 5;
+/** `cat_loaf`（臥息）；PR-B 啟用前 `sanitizeCoreAnimIndex` 仍回退 0，下列規則於啟用後自然生效。 */
+const CORE_LOAF = 6;
+
+/** Track 3 表情推導的額外訊號（#262；皆為渲染層可得之現有訊號，不新增 Game Core 契約）。 */
+export interface ExpressionSignals {
+  /** `viewModel.behavior.soundId === 'hiss'`。 */
+  readonly hissing?: boolean;
+  /** 入睡前／剛醒過場。 */
+  readonly drowsyTransition?: boolean;
+  /** 打哈欠請求（睡醒一次、臥息低頻）。 */
+  readonly yawnRequested?: boolean;
+}
 
 export interface ExpressionIndices {
   readonly eyelidExprIndex: number;
@@ -177,41 +199,64 @@ export interface ExpressionIndices {
  * 1. `isSleeping` 或 `coreAnimIndex === 3 (sleep)` → `2 (sleep_closed)`
  * 2. `isHealthCritical` → `4 (sad_droopy)`
  * 3. `coreAnimIndex === 5 (pet)` → `1 (happy_squint)`
- * 4. 其他 → `0 (neutral)`
+ * 4. `drowsyTransition`（入睡前／剛醒過場）或 `coreAnimIndex === 6 (cat_loaf)` → `5 (sleepy_half)`
+ * 5. 其他 → `0 (neutral)`
+ *
+ * 連動規則（PO D-262-03）：嘴型判定為 `5 (yawn)` 時，眼皮一律 `1 (happy_squint)`，覆蓋下列眼皮優先序。
  *
  * 嘴型 `mouthExprIndex`：
  * 1. `isSleeping` 或 `coreAnimIndex === 3 (sleep)` → `0 (smile)`
- * 2. `coreAnimIndex === 4 (eat)` → `2 (eat_open)`（危急進食呈現「委屈眼＋張嘴吃」）
- * 3. `isHealthCritical` → `1 (blep_tongue)`
- * 4. 其他 → `0 (smile)`
+ * 2. `hissing`（`soundId === 'hiss'`）→ `4 (hiss_angry)`
+ * 3. `coreAnimIndex === 4 (eat)` → `2 (eat_open)`（危急進食呈現「委屈眼＋張嘴吃」）
+ * 4. `yawnRequested` → `5 (yawn)`
+ * 5. `isHealthCritical` → `1 (blep_tongue)`
+ * 6. 其他 → `0 (smile)`
  *
- * `3=angry_brow`／`3=grumpy_frown` 留待 Phase C，Phase B 不產生。
- * `coreAnimIndex` 應為已消毒值；未消毒值仍會先經 `sanitizeCoreAnimIndex`（Phase C／非法值視同 `0 idle`）。
+ * `3=angry_brow`／`3=grumpy_frown` 留待 Phase C，目前不產生。
+ * `coreAnimIndex` 未消毒值會先經 `sanitizeCoreAnimIndex`（Phase C／非法值視同 `0 idle`）；
+ * 唯臥息判定使用消毒前原值 `6 (cat_loaf)`，主軌未啟用前仍可呈現 `sleepy_half`。
  */
 export function deriveExpressionIndices(
   coreAnimIndex: number,
   isSleeping: boolean,
   isHealthCritical: boolean,
+  signals: ExpressionSignals = {},
 ): ExpressionIndices {
   const core = sanitizeCoreAnimIndex(coreAnimIndex).index;
+  const loaf = coreAnimIndex === CORE_LOAF;
   const sleeping = isSleeping === true || core === CORE_SLEEP;
   const critical = isHealthCritical === true;
-  return {
-    eyelidExprIndex: deriveEyelidExprIndex(core, sleeping, critical),
-    mouthExprIndex: deriveMouthExprIndex(core, sleeping, critical),
-  };
+  const hissing = signals.hissing === true;
+  const drowsy = signals.drowsyTransition === true;
+  const yawning = signals.yawnRequested === true;
+  const mouthExprIndex = deriveMouthExprIndex(core, sleeping, critical, hissing, yawning);
+  // 打哈欠連動瞇眼（PO D-262-03）：嘴型判定為 yawn 時眼皮一律 happy_squint。
+  const eyelidExprIndex =
+    mouthExprIndex === MOUTH_EXPR_INDEX_MAP.yawn
+      ? EYELID_EXPR_INDEX_MAP.happy_squint
+      : deriveEyelidExprIndex(core, sleeping, critical, drowsy || loaf);
+  return { eyelidExprIndex, mouthExprIndex };
 }
 
-function deriveEyelidExprIndex(core: number, sleeping: boolean, critical: boolean): number {
+function deriveEyelidExprIndex(core: number, sleeping: boolean, critical: boolean, drowsy: boolean): number {
   if (sleeping) return EYELID_EXPR_INDEX_MAP.sleep_closed;
   if (critical) return EYELID_EXPR_INDEX_MAP.sad_droopy;
   if (core === CORE_PET) return EYELID_EXPR_INDEX_MAP.happy_squint;
+  if (drowsy) return EYELID_EXPR_INDEX_MAP.sleepy_half;
   return EYELID_EXPR_INDEX_MAP.neutral;
 }
 
-function deriveMouthExprIndex(core: number, sleeping: boolean, critical: boolean): number {
+function deriveMouthExprIndex(
+  core: number,
+  sleeping: boolean,
+  critical: boolean,
+  hissing: boolean,
+  yawning: boolean,
+): number {
   if (sleeping) return MOUTH_EXPR_INDEX_MAP.smile;
+  if (hissing) return MOUTH_EXPR_INDEX_MAP.hiss_angry;
   if (core === CORE_EAT) return MOUTH_EXPR_INDEX_MAP.eat_open;
+  if (yawning) return MOUTH_EXPR_INDEX_MAP.yawn;
   if (critical) return MOUTH_EXPR_INDEX_MAP.blep_tongue;
   return MOUTH_EXPR_INDEX_MAP.smile;
 }
@@ -267,12 +312,21 @@ export function mapViewModelToRiveInputs(viewModel: PetViewModel, local: LocalIn
   const rawPetTilt = safeRead(local, 'petTilt');
   const rawMotion = safeRead(local, 'localMotionIndex');
   const rawBlink = safeRead(local, 'blinkRequested');
+  const rawDrowsy = safeRead(local, 'drowsyTransition');
+  const rawYawn = safeRead(local, 'yawnRequested');
+  const rawSound = safeRead(behavior, 'soundId');
 
   const core = resolveCoreAnimIndex(animationId);
   const tail = resolveTailStateIndex(tailState);
   const isSleeping = rawSleeping === true;
   const isHealthCritical = rawCritical === true;
-  const expr = deriveExpressionIndices(core.index, isSleeping, isHealthCritical);
+  // 臥息以原始 animationId 判定，不受 Phase C 主軌回退影響（Codex R1 Blocking 1）。
+  const exprCore = animationId === 'cat_loaf' ? CORE_LOAF : core.index;
+  const expr = deriveExpressionIndices(exprCore, isSleeping, isHealthCritical, {
+    hissing: rawSound === 'hiss',
+    drowsyTransition: rawDrowsy === true,
+    yawnRequested: rawYawn === true,
+  });
 
   const lookX = clampUnit(rawLookX);
   const lookY = clampUnit(rawLookY);
