@@ -99,6 +99,8 @@ class OverlayRiveView(context: Context) : FrameLayout(context) {
   private var needsRedraw = true
   private var renderPaused = false
   private var disposed = false
+  /** 最近一次畫面回呼執行的 uptime（毫秒），供看門狗判斷畫面迴圈是否停滯。 */
+  @Volatile private var lastRenderUptimeMs = 0L
 
   private val textureView = TextureView(context).apply {
     isOpaque = false // 透明背景，貓咪以外的區域透出桌面
@@ -239,6 +241,7 @@ class OverlayRiveView(context: Context) : FrameLayout(context) {
 
   fun resumeRendering() {
     renderPaused = false
+    lastRenderUptimeMs = android.os.SystemClock.uptimeMillis()
     needsRedraw = true
     postFrame()
   }
@@ -246,6 +249,7 @@ class OverlayRiveView(context: Context) : FrameLayout(context) {
   private val renderCallback = object : Choreographer.FrameCallback {
     override fun doFrame(frameTimeNanos: Long) {
       frameScheduled = false
+      lastRenderUptimeMs = android.os.SystemClock.uptimeMillis()
       if (disposed || renderPaused || !isAttachedToWindow) {
         resetTimebase()
         return
@@ -281,12 +285,17 @@ class OverlayRiveView(context: Context) : FrameLayout(context) {
   fun kickRendering() {
     if (disposed) return
     cancelFrame()
+    lastRenderUptimeMs = android.os.SystemClock.uptimeMillis()
     needsRedraw = true
     postFrame()
   }
 
-  /** 看門狗用：目前是否有排程中的畫面幀。 */
-  fun isFrameScheduled(): Boolean = frameScheduled
+  /**
+   * 看門狗用：畫面迴圈應在運作（未銷毀、未暫停、已附加視窗）時，距上次畫面回呼的毫秒數；
+   * 不應運作時回傳 0（不視為停滯）。
+   */
+  fun renderStalledMs(nowUptimeMs: Long): Long =
+    if (disposed || renderPaused || !isAttachedToWindow) 0L else nowUptimeMs - lastRenderUptimeMs
 
   private fun postFrame() {
     if (disposed || renderPaused || frameScheduled || !isAttachedToWindow) return

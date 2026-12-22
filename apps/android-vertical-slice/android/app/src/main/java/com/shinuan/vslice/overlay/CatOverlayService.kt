@@ -174,8 +174,8 @@ class CatOverlayService : Service() {
   }
 
   /**
-   * 看門狗（Handler 驅動，不依賴 Choreographer）：已解鎖且引擎啟用，但超過 [STALL_MS] 沒有 tick，
-   * 就強制取消並重排 tick 與畫面迴圈。只記狀態轉換（停滯偵測／恢復），不逐幀輸出。
+   * 看門狗（Handler 驅動，不依賴 Choreographer）：已解鎖且引擎啟用時，tick 或畫面回呼任一超過 [STALL_MS]
+   * 未執行，就強制取消並重排對應迴圈。只記狀態轉換（停滯偵測／恢復），不逐幀輸出。
    */
   private fun checkTickAlive() {
     if (!engineActive) return
@@ -197,6 +197,13 @@ class CatOverlayService : Service() {
       pauseTick()
       lastTickUptimeMs = SystemClock.uptimeMillis()
       scheduleTick()
+      rootView?.kickRendering()
+    }
+    // 畫面迴圈另行檢查：tick 正常但 Rive 畫面回呼遺失或旗標卡住時也要能復原
+    val now = SystemClock.uptimeMillis()
+    val renderStalled = rootView?.renderStalledMs(now) ?: 0L
+    if (renderStalled > STALL_MS) {
+      Log.w(TAG_DIAG, "畫面迴圈停滯 ${renderStalled}ms，強制重排")
       rootView?.kickRendering()
     }
   }
