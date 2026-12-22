@@ -183,6 +183,14 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
     if (!prop) throw new StageError('contract', `viewModelInstance 缺少數值屬性：${name}`);
     return prop;
   };
+  const setNumber = (name: string, value: number): void => {
+    const prop = vmNumber(name);
+    try {
+      prop.value = value;
+    } catch (e) {
+      throw new StageError('contract', `${name} 寫入失敗：${msg(e)}`, e);
+    }
+  };
   let curCore = 0;
   let curSleeping = false;
   let foreground = false;
@@ -192,13 +200,13 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
   const lastFrame: Partial<MotionFrame> = {};
   const writeExpression = (): void => {
     const expr = deriveExpressionIndices(curCore, curSleeping, false);
-    vmNumber('eyelidExprIndex').value = expr.eyelidExprIndex;
-    vmNumber('mouthExprIndex').value = expr.mouthExprIndex;
+    setNumber('eyelidExprIndex', expr.eyelidExprIndex);
+    setNumber('mouthExprIndex', expr.mouthExprIndex);
   };
   const writeFrame = (frame: MotionFrame): void => {
     for (const key of ['lookX', 'lookY', 'turnDir', 'tailStateIndex'] as const) {
       if (lastFrame[key] === frame[key]) continue;
-      vmNumber(key).value = frame[key];
+      setNumber(key, frame[key]);
       lastFrame[key] = frame[key];
     }
   };
@@ -213,7 +221,8 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
         throw new StageError('contract', `blinkTrigger：${msg(e)}`, e);
       }
     },
-    options.random ?? seededRandom(0x5a17),
+    // E5：不用 Math.random；種子取自掛載當下時間，每次載入節奏不同但不依賴亂數 API。
+    options.random ?? seededRandom((Math.floor(performance.now() * 1000) ^ 0x5a17) >>> 0),
   );
   const syncMotion = (): void => {
     const sleeping = curSleeping || curCore === 3;
@@ -253,7 +262,11 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
     },
     applyAction: (patch: StageVmPatch) => {
       if (disposed) return;
-      handle.writeProperties(patch);
+      try {
+        handle.writeProperties(patch);
+      } catch (e) {
+        throw e instanceof StageError ? e : new StageError('contract', `動作寫入失敗：${msg(e)}`, e);
+      }
       for (const key of Object.keys(lastFrame) as (keyof MotionFrame)[]) delete lastFrame[key]; // 全量寫入已覆蓋動作欄位
       const hasCore = typeof patch.coreAnimIndex === 'number';
       const hasSleep = typeof patch.isSleeping === 'boolean';

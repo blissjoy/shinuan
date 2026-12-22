@@ -282,6 +282,29 @@ describe('生命動畫（setMotionMode／tickMotion）', () => {
     expect(f.inputs.reduce((n, i) => n + i.writes + i.fires, 0)).toBe(0);
   });
 
+  it('數值屬性 setter 丟錯時，applyAction 與 tickMotion 皆轉為 StageError(contract)', async () => {
+    const breakSetter = (target: object) =>
+      Object.defineProperty(target, 'value', { configurable: true, get: () => 0, set: () => { throw new Error('boom'); } });
+    const a = await mount();
+    breakSetter(a.prop('eyelidExprIndex'));
+    let e1: unknown;
+    try { a.stage.applyAction({ ...ZERO_PATCH, coreAnimIndex: 3, isSleeping: true }); } catch (e) { e1 = e; }
+    expect(e1).toBeInstanceOf(StageError);
+    expect((e1 as StageError).phase).toBe('contract');
+    a.stage.dispose();
+    const b = await mount();
+    breakSetter(b.prop('lookX'));
+    breakSetter(b.prop('turnDir'));
+    let e2: unknown;
+    try {
+      b.stage.setMotionMode(true, false);
+      for (let i = 0; i < 400; i++) b.stage.tickMotion(50);
+    } catch (e) { e2 = e; }
+    expect(e2).toBeInstanceOf(StageError);
+    expect((e2 as StageError).phase).toBe('contract');
+    b.stage.dispose();
+  });
+
   it('寫入失敗拋 StageError(contract)', async () => {
     const { stage } = await mount({ omitInputs: [] });
     const bad = await mount();
