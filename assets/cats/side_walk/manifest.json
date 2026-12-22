@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 2,
+  "task": "SHINUAN-ART-SIDEWALK-01",
+  "pipelineVersion": "gemini-d7-preprocess/v1",
+  "canvas": {
+    "width": 1024,
+    "height": 1024,
+    "format": "PNG RGBA 8-bit (colorType 6), sRGB, non-premultiplied"
+  },
+  "bodyVariant": "normal",
+  "stage": 1,
+  "filesCount": 23,
+  "files": [
+    {
+      "file": "side_torso__normal__fur_base.png",
+      "partId": "side_torso",
+      "variantId": "normal",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 221670,
+      "sha256": "4d3d96b2dbdf051f092b9c22bab4457281f884c411a836eaf0c1a0dacba000ca"
+    },
+    {
+      "file": "side_torso__normal__linework.png",
+      "partId": "side_torso",
+      "variantId": "normal",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 58927,
+      "sha256": "c9a8d9574f0031030389076732aaf1e5ab55b2412d9a0f83903e89edb3c83f42"
+    },
+    {
+      "file": "side_head__normal__fur_base.png",
+      "partId": "side_head",
+      "variantId": "normal",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 318513,
+      "sha256": "0ff8b404cde9213a83bb8a7133e4a9c9cc5fcec8b4cff16966ffe937db90ff50"
+    },
+    {
+      "file": "side_head__normal__linework.png",
+      "partId": "side_head",
+      "variantId": "normal",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 91228,
+      "sha256": "8fd6d5558164a2f75c914ecb20f6159146e22dbd1737b7a5771ccacd6db46b9c"
+    },
+    {
+      "file": "side_ear_far__normal__fur_base.png",
+      "partId": "side_ear_far",
+      "variantId": "normal",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 101619,
+      "sha256": "b032907e254b77ff7363f9a9219010f9ee62fffdece53af4edf6b47e435e4d17"
+    },
+    {
+      "file": "side_ear_far__normal__linework.png",
+      "partId": "side_ear_far",
+      "variantId": "normal",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 33740,
+      "sha256": "eb29b8e0bc0bca463bd4cf0767a6186cd39f747de9f2dc1ab9336ca7ce1cbde3"
+    },
+    {
+      "file": "side_chest_ruff__normal__fur_base.png",
+      "partId": "side_chest_ruff",
+      "variantId": "normal",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 163222,
+      "sha256": "f10cd02aff698eaf7b081d4c619ea5bb271f933083b7c7c85d1f103617cc7613"
+    },
+    {
+      "file": "side_chest_ruff__normal__linework.png",
+      "partId": "side_chest_ruff",
+      "variantId": "normal",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 64226,
+      "sha256": "5e1caa686e6473dcace6c1bbf72e2feb7a2346480af642a0cfd75a8d3975e3f8"
+    },
+    {
+      "file": "side_arm_near__normal__fur_base.png",
+      "partId": "side_arm_near",
+      "variantId": "normal",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 175882,
+      "sha256": "950a01dc99467eec8a00b1198af0ef41592d808a0661fcf13c1cd8edaebb62ef"
+    },
+    {
+      "file": "side_arm_near__normal__linework.png",
+      "partId": "side_arm_near",
+      "variantId": "normal",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 37858,
+      "sha256": "a8bc11b81c5f5928dc012e6c62b09d673322ebdb77edcd56e0303e78500e6dd0"
+    },
+    {
+      "file": "side_leg_near__normal__fur_base.png",
+      "partId": "side_leg_near",
+      "variantId": "normal",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 236936,
+      "sha256": "ed9c66bfb3cc8309c42f88772b4316e08c3807c8aa1567d2eb771685e1642d6f"
+    },
+    {
+      "file": "side_leg_near__normal__linework.png",
+      "partId": "side_leg_near",
+      "variantId": "normal",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 44339,
+      "sha256": "122adbc58f263acf31a67aaaa5e59a2758aae5e8be3a6e7b1378e2d0fa648a78"
+    },
+    {
+      "file": "side_tail__normal__fur_base.png",
+      "partId": "side_tail",
+      "variantId": "normal",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 233809,
+      "sha256": "a76697f2a0feeb92f9590c5bf3bc3a03def2ed505e9928c711fa60089806a525"
+    },
+    {
+      "file": "side_tail__normal__linework.png",
+      "partId": "side_tail",
+      "variantId": "normal",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 58336,
+      "sha256": "a895c31e89b4b2d8a8d6fdb254c77bb8e446f475385dee4bd46cf6d0354db824"
+    },
+    {
+      "file": "side_arm_far__normal__fur_base.png",
+      "partId": "side_arm_far",
+      "variantId": "normal",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 167981,
+      "sha256": "f8eab5b086932c95d9d7052d49e82c6bebaca39f13e04524302b73e2502984cd"
+    },
+    {
+      "file": "side_arm_far__normal__linework.png",
+      "partId": "side_arm_far",
+      "variantId": "normal",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 37884,
+      "sha256": "7cb14676216fbb9aefe63812d6e4325d0a7c5954c4e0341615468ee0a449491c"
+    },
+    {
+      "file": "side_leg_far__normal__fur_base.png",
+      "partId": "side_leg_far",
+      "variantId": "normal",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 225195,
+      "sha256": "a648187518ac0c705055c6a8822162c1140653fa1a7e079ac784de603972bb7f"
+    },
+    {
+      "file": "side_leg_far__normal__linework.png",
+      "partId": "side_leg_far",
+      "variantId": "normal",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 44410,
+      "sha256": "4fc09e73c644156c2e13fc70fcff49a1f5024645264ac6515f2bd66ba00c181a"
+    },
+    {
+      "file": "side_eye_iris__normal__base.png",
+      "partId": "side_eye_iris",
+      "variantId": "normal",
+      "layer": "base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 356697,
+      "sha256": "769e43a32cbe49cf88116bdcbb47e719d82af5c2ff4a04d6403176f85c53c716"
+    },
+    {
+      "file": "side_eye_open__normal__linework.png",
+      "partId": "side_eye_open",
+      "variantId": "normal",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 94828,
+      "sha256": "4cf5bf2fdecd68492024615378a59f8b6934d1d1fcc3d30e531135c5c6aa2952"
+    },
+    {
+      "file": "side_eye_closed__normal__linework.png",
+      "partId": "side_eye_closed",
+      "variantId": "normal",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 46027,
+      "sha256": "68320f0a0e30a0a27c357e14435760bc703c2ba665da5e9a58706f4e997ebaa3"
+    },
+    {
+      "file": "side_mouth_closed__normal__linework.png",
+      "partId": "side_mouth_closed",
+      "variantId": "normal",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 50758,
+      "sha256": "15c896ed9031860ab62a1fe4e1c1bbde0fd9efa858e5de43aa1a14005f05c5ad"
+    },
+    {
+      "file": "side_mouth_open__normal__linework.png",
+      "partId": "side_mouth_open",
+      "variantId": "normal",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 62212,
+      "sha256": "5cc9a39cd5919d51979010a63b51f5cf23679eb62fbe7f3b4771e4305c29dc90"
+    }
+  ]
+}
