@@ -202,6 +202,8 @@ export interface ExpressionIndices {
  * 4. `drowsyTransition`（入睡前／剛醒過場）或 `coreAnimIndex === 6 (cat_loaf)` → `5 (sleepy_half)`
  * 5. 其他 → `0 (neutral)`
  *
+ * 連動規則（PO D-262-03）：嘴型判定為 `5 (yawn)` 時，眼皮一律 `1 (happy_squint)`，覆蓋下列眼皮優先序。
+ *
  * 嘴型 `mouthExprIndex`：
  * 1. `isSleeping` 或 `coreAnimIndex === 3 (sleep)` → `0 (smile)`
  * 2. `hissing`（`soundId === 'hiss'`）→ `4 (hiss_angry)`
@@ -225,10 +227,13 @@ export function deriveExpressionIndices(
   const hissing = signals.hissing === true;
   const drowsy = signals.drowsyTransition === true;
   const yawning = signals.yawnRequested === true;
-  return {
-    eyelidExprIndex: deriveEyelidExprIndex(core, sleeping, critical, drowsy),
-    mouthExprIndex: deriveMouthExprIndex(core, sleeping, critical, hissing, yawning),
-  };
+  const mouthExprIndex = deriveMouthExprIndex(core, sleeping, critical, hissing, yawning);
+  // 打哈欠連動瞇眼（PO D-262-03）：嘴型判定為 yawn 時眼皮一律 happy_squint。
+  const eyelidExprIndex =
+    mouthExprIndex === MOUTH_EXPR_INDEX_MAP.yawn
+      ? EYELID_EXPR_INDEX_MAP.happy_squint
+      : deriveEyelidExprIndex(core, sleeping, critical, drowsy);
+  return { eyelidExprIndex, mouthExprIndex };
 }
 
 function deriveEyelidExprIndex(core: number, sleeping: boolean, critical: boolean, drowsy: boolean): number {

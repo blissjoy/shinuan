@@ -665,6 +665,12 @@ describe('§3.2 狀態旗標透傳、表情推導、本地互動 clamp 與眨眼
     expect(deriveExpressionIndices(0, false, false, { yawnRequested: true }).mouthExprIndex).toBe(M.yawn);
     expect(deriveExpressionIndices(0, false, true, { yawnRequested: true }).mouthExprIndex).toBe(M.yawn);
     expect(deriveExpressionIndices(4, false, false, { yawnRequested: true }).mouthExprIndex).toBe(M.eat_open);
+    // D-262-03：打哈欠連動瞇眼（覆蓋危急、臥息、過場）；未命中 yawn 時眼皮不受影響
+    expect(deriveExpressionIndices(0, false, false, { yawnRequested: true }).eyelidExprIndex).toBe(E.happy_squint);
+    expect(deriveExpressionIndices(0, false, true, { yawnRequested: true }).eyelidExprIndex).toBe(E.happy_squint);
+    expect(deriveExpressionIndices(0, false, false, { yawnRequested: true, drowsyTransition: true }).eyelidExprIndex).toBe(E.happy_squint);
+    expect(deriveExpressionIndices(4, false, true, { yawnRequested: true }).eyelidExprIndex).toBe(E.sad_droopy);
+    expect(deriveExpressionIndices(0, false, false, { hissing: true, yawnRequested: true }).eyelidExprIndex).toBe(E.neutral);
     // 非 true 值一律視為 false
     expect(
       deriveExpressionIndices(0, false, false, { hissing: 1 as unknown as boolean, yawnRequested: 'yes' as unknown as boolean, drowsyTransition: 1 as unknown as boolean }),
