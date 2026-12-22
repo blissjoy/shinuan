@@ -12,3 +12,4 @@ export * from './state-machine';
 export * from './iron-laws';
 export * from './rive-pack';
 export * from './touch';
+export * from './life-motion';

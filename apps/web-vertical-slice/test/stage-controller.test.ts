@@ -10,7 +10,7 @@ import {
   type RiveRuntimeFacade,
   type ViewModelInstanceLike,
 } from '@shinuan/cat-rive-web';
-import { CAT_MAIN_VM_PROPERTIES } from '../../../packages/cat-rive-bridge/src/index';
+import { CAT_MAIN_VM_PROPERTIES, deriveExpressionIndices } from '../../../packages/cat-rive-bridge/src/index';
 import { describe, expect, it } from 'vitest';
 import { RIVE_CONTROL_MODE_LABEL, StageError, liveStageCount, mountCatStage, type StageStats } from '../src/rive-stage/stage-controller';
 
@@ -218,5 +218,88 @@ describe('mountCatStage', () => {
 
   it('診斷面板之 Rive 控制方式文字（Q3 規則③）', () => {
     expect(RIVE_CONTROL_MODE_LABEL).toBe('ViewModel Data Binding（ADR-004 第 2a 單）');
+  });
+});
+
+describe('生命動畫（setMotionMode／tickMotion）', () => {
+  const ZERO_PATCH = Object.fromEntries(
+    CAT_MAIN_VM_PROPERTIES.map((p) => [p.name, p.type === 'Boolean' ? false : p.type === 'Trigger' ? false : 0]),
+  ) as unknown as Parameters<Awaited<ReturnType<typeof mountCatStage>>['applyAction']>[0];
+  const mount = async (opt: FakeOptions = {}) => {
+    const f = fake(opt);
+    const stage = await mountCatStage({ canvas: {}, loadRivBytes: rivOk, slots: allSlots, runtime: f.runtime, stats: newStats() });
+    const prop = (name: string) => f.inputs.find((p) => p.name === name)!;
+    return { f, stage, prop };
+  };
+
+  it('applyAction 帶 coreAnimIndex／isSleeping 時以 deriveExpressionIndices 寫入表情編號與睡眠尾巴狀態', async () => {
+    const { stage, prop } = await mount();
+    stage.applyAction({ ...ZERO_PATCH, coreAnimIndex: 3, isSleeping: true });
+    const expr = deriveExpressionIndices(3, true, false);
+    expect(prop('eyelidExprIndex').value).toBe(expr.eyelidExprIndex);
+    expect(prop('mouthExprIndex').value).toBe(expr.mouthExprIndex);
+    expect(prop('tailStateIndex').value).toBe(6);
+    stage.dispose();
+  });
+
+  it('前景 idle：tickMotion 推進後觸發眨眼並寫入視線欄位', async () => {
+    const { stage, prop } = await mount();
+    stage.setMotionMode(true, false);
+    for (let i = 0; i < 200; i++) stage.tickMotion(50);
+    expect(prop('blinkTrigger').fires).toBeGreaterThanOrEqual(1);
+    expect(prop('lookX').writes + prop('turnDir').writes).toBeGreaterThan(0);
+    stage.dispose();
+  });
+
+  it('setMotionMode(false) 後 tickMotion 不再寫入也不再眨眼', async () => {
+    const { f, stage, prop } = await mount();
+    stage.setMotionMode(true, false);
+    for (let i = 0; i < 100; i++) stage.tickMotion(50);
+    stage.setMotionMode(false, false);
+    const total = () => f.inputs.reduce((n, i) => n + i.writes + i.fires, 0);
+    const before = total();
+    for (let i = 0; i < 400; i++) stage.tickMotion(50);
+    expect(total()).toBe(before);
+    expect(prop('tailStateIndex').value).toBe(0);
+    stage.dispose();
+  });
+
+  it('reduced 模式只眨眼，不轉頭、不寫視線', async () => {
+    const { stage, prop } = await mount();
+    stage.setMotionMode(true, true);
+    for (let i = 0; i < 40; i++) stage.tickMotion(250);
+    expect(prop('blinkTrigger').fires).toBeGreaterThanOrEqual(1);
+    expect(prop('turnDir').value).toBe(0);
+    expect(prop('lookX').value).toBe(0);
+    stage.dispose();
+  });
+
+  it('釋放後 setMotionMode／tickMotion 無副作用', async () => {
+    const { f, stage } = await mount();
+    stage.dispose();
+    stage.setMotionMode(true, false);
+    stage.tickMotion(100);
+    expect(f.inputs.reduce((n, i) => n + i.writes + i.fires, 0)).toBe(0);
+  });
+
+  it('寫入失敗拋 StageError(contract)', async () => {
+    const { stage } = await mount({ omitInputs: [] });
+    const bad = await mount();
+    // 以拋錯的 trigger 模擬寫入失敗
+    const trig = bad.prop('blinkTrigger');
+    trig.trigger = () => {
+      throw new Error('boom');
+    };
+    bad.stage.setMotionMode(true, true);
+    let err: unknown;
+    try {
+      for (let i = 0; i < 40; i++) bad.stage.tickMotion(250);
+    } catch (e) {
+      err = e;
+    }
+    expect(err).toBeInstanceOf(StageError);
+    expect((err as StageError).phase).toBe('contract');
+    stage.dispose();
+    bad.stage.dispose();
   });
 });

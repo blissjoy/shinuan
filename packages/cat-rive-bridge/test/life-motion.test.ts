@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { LifeMotion, type MotionFrame } from '../src/rive-stage/life-motion';
+import { LifeMotion, type MotionFrame } from '../src/life-motion';
 
 it('三分鐘連播，每次眨眼相距 3–6 秒，視線與耳朵平滑往返', () => {
   let time = 0;

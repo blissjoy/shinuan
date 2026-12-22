@@ -15,6 +15,7 @@ import {
   type RiveRuntimeFacade,
   type SlotSource,
 } from '@shinuan/cat-rive-web';
+import { LifeMotion, deriveExpressionIndices, type MotionFrame } from '../../../../packages/cat-rive-bridge/src/index';
 import type { StageSlotName } from '@shinuan/cat-compositor';
 
 export type StageVmPatch = Parameters<CatRiveWebHandle['writeProperties']>[0];
@@ -60,6 +61,8 @@ export interface MountStageOptions {
   readonly runtime?: RiveRuntimeFacade;
   readonly loadTimeoutMs?: number;
   readonly onAdvance?: () => void;
+  /** 生命動畫用 0..1 亂數來源；未提供時用固定種子之確定性 PRNG（E5：本 App 不使用 Math.random）。 */
+  readonly random?: () => number;
   readonly stats?: StageStats;
 }
 
@@ -76,11 +79,27 @@ export interface CatStage {
   readonly contractOk: boolean;
   readInputs(): Record<string, number | boolean | null>;
   setGaze(x: number, y: number): void;
+  /** 生命動畫開關（active＝前景；reduced＝低動態只保留眨眼）。寫入失敗拋 {@link StageError}('contract')。 */
+  setMotionMode(active: boolean, reduced: boolean): void;
+  /** 推進生命動畫（眨眼／注視／轉頭／尾巴）；dtMs 由呼叫端傳入。寫入失敗拋 {@link StageError}('contract')。 */
+  tickMotion(dtMs: number): void;
   applyAction(patch: StageVmPatch): void;
   idleCheck(): StageIdleCheck;
   resizeToCanvas(): void;
   dispose(): void;
   readonly disposed: boolean;
+}
+
+/** mulberry32：固定種子之確定性 PRNG（預設生命動畫亂數來源）。 */
+function seededRandom(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
 function msg(e: unknown): string {
@@ -158,6 +177,55 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
     return handle.readProperties();
   };
 
+  // 生命動畫（Android 同款 LifeMotion）：屬性名一律取自 CatMainVM 契約，寫入失敗拋 StageError('contract')。
+  const vmNumber = (name: string) => {
+    const prop = handle.viewModelInstance?.number(name);
+    if (!prop) throw new StageError('contract', `viewModelInstance 缺少數值屬性：${name}`);
+    return prop;
+  };
+  let curCore = 0;
+  let curSleeping = false;
+  let foreground = false;
+  let reduced = false;
+  let ambientEnabled = false;
+  let ambientReduced = false;
+  const lastFrame: Partial<MotionFrame> = {};
+  const writeExpression = (): void => {
+    const expr = deriveExpressionIndices(curCore, curSleeping, false);
+    vmNumber('eyelidExprIndex').value = expr.eyelidExprIndex;
+    vmNumber('mouthExprIndex').value = expr.mouthExprIndex;
+  };
+  const writeFrame = (frame: MotionFrame): void => {
+    for (const key of ['lookX', 'lookY', 'turnDir', 'tailStateIndex'] as const) {
+      if (lastFrame[key] === frame[key]) continue;
+      vmNumber(key).value = frame[key];
+      lastFrame[key] = frame[key];
+    }
+  };
+  const life = new LifeMotion(
+    writeFrame,
+    () => {
+      const trig = handle.viewModelInstance?.trigger('blinkTrigger');
+      if (!trig) throw new StageError('contract', 'viewModelInstance 缺少 blinkTrigger');
+      try {
+        trig.trigger();
+      } catch (e) {
+        throw new StageError('contract', `blinkTrigger：${msg(e)}`, e);
+      }
+    },
+    options.random ?? seededRandom(0x5a17),
+  );
+  const syncMotion = (): void => {
+    const sleeping = curSleeping || curCore === 3;
+    const ambient = foreground && !sleeping && (curCore === 0 || curCore === 2);
+    if (ambient !== ambientEnabled || reduced !== ambientReduced) {
+      ambientEnabled = ambient;
+      ambientReduced = reduced;
+      life.reset(ambient, reduced);
+    }
+    if (!ambient) writeFrame({ lookX: 0, lookY: 0, turnDir: 0, tailStateIndex: sleeping ? 6 : 0 });
+  };
+
   return {
     diagnostics: handle.diagnostics,
     slotsAllLoaded: true,
@@ -171,9 +239,29 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
       if (!horizontal || !vertical) return;
       horizontal.value = x;
       vertical.value = y;
+      delete lastFrame.lookX;
+      delete lastFrame.lookY;
+    },
+    setMotionMode: (active, lowMotion) => {
+      if (disposed) return;
+      foreground = active;
+      reduced = lowMotion;
+      syncMotion();
+    },
+    tickMotion: (dtMs) => {
+      if (!disposed) life.tick(dtMs);
     },
     applyAction: (patch: StageVmPatch) => {
-      if (!disposed) handle.writeProperties(patch);
+      if (disposed) return;
+      handle.writeProperties(patch);
+      for (const key of Object.keys(lastFrame) as (keyof MotionFrame)[]) delete lastFrame[key]; // 全量寫入已覆蓋動作欄位
+      const hasCore = typeof patch.coreAnimIndex === 'number';
+      const hasSleep = typeof patch.isSleeping === 'boolean';
+      if (!hasCore && !hasSleep) return;
+      if (hasCore) curCore = patch.coreAnimIndex as number;
+      if (hasSleep) curSleeping = patch.isSleeping as boolean;
+      writeExpression();
+      syncMotion();
     },
     idleCheck: () => {
       const v = readInputs()['coreAnimIndex'];
