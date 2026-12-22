@@ -77,7 +77,7 @@ class NativeCompositorEngine(
   }
 
   /**
-   * 姿勢母片是否齊備（3 個姿勢 body_torso 變體各含 fur_base＋linework）。
+   * 姿勢母片是否齊備（7 個姿勢 body_torso 變體各含 fur_base＋linework）。
    * 全缺回 false（維持 17 槽）；部分缺漏視為資產錯誤，拋 ASSET_MISSING（不靜默略過，PIT-015）。
    */
   fun hasPoseMasters(): Boolean {
@@ -86,13 +86,13 @@ class NativeCompositorEngine(
     val present = CompositorConstants.POSE_SLOT_VARIANTS.values.map { p.hasAll("body_torso", it, layers) }
     if (present.none { it }) return false
     if (!present.all { it }) {
-      throw CompositorException(CompositorErrorCodes.ASSET_MISSING, "姿勢母片不齊（需 3 個姿勢變體之 fur_base＋linework）")
+      throw CompositorException(CompositorErrorCodes.ASSET_MISSING, "姿勢母片不齊（需 7 個姿勢變體之 fur_base＋linework）")
     }
     return true
   }
 
   /**
-   * 同步串流合成舞台槽位（1024）：預設 17 槽；[includePoseSlots] 為 true 時額外串流合成 3 張姿勢槽（共 20 槽）。
+   * 同步串流合成舞台槽位（1024）：預設 17 槽；[includePoseSlots] 為 true 時額外串流合成 7 張姿勢槽（共 24 槽）。
    * 每個槽位完成即回呼，回呼後引擎不再持有該影像。
    */
   fun composeStageSlots(

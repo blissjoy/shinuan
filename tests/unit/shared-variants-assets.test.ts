@@ -86,7 +86,7 @@ function deriveExpected(): ExpectedEntry[] {
   }
   addSingle('eyelid_expr', 'sleepy_half', 'linework', 'batch-05');
   addSingle('mouth_expr', 'hiss_angry', 'linework', 'batch-05');
-  addSingle('mouth_expr', 'yawn', 'linework', 'batch-05');
+  addSingle('mouth_expr', 'yawn', 'linework', 'batch-262'); // #262 PR-A 重畫 v4（#306）
   // batch-06 花色遮罩（#213）：頭型 3 款 × 6 花色、體型 4 款 × 5 花色（無 colorpoint）
   for (const v of HEAD_VARIANTS) for (const m of ['mask_colorpoint', ...BODY_MASKS]) addSingle('head', v, m, 'batch-06');
   for (const v of BODY_VARIANTS) for (const m of BODY_MASKS) addSingle('body_torso', v, m, 'batch-06');

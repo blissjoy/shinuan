@@ -1,12 +1,11 @@
 /**
- * 最小複製自 apps/android-rive-spike/src/rivManifest.generated.ts（SHINUAN-VS-ANDROID-01 Stage 2 C1）。
- * 原檔為 assets/rive/shinuan_cat_core.manifest.json 的機器產生副本；本 App 不 import spike，故逐字複製常數。
- * 內容必須與 manifest 一致：rive-assets.ts 於執行期另以 Metro require 載入 manifest.json 交叉核對（不一致即 fail-closed）。
- * 請勿手改；manifest 變更時由 Manager 重新同步。
+ * 機器產生檔，請勿手改。來源：assets/rive/shinuan_cat_core.manifest.json
+ * 重新產生：corepack pnpm exec tsx apps/android-rive-spike/scripts/prepare-assets.ts sync-manifest
+ * `check-contract` 會重新產生並逐字比對本檔，並以 @shinuan/cat-compositor／@shinuan/cat-rive-bridge 公開匯出核對。
  */
 
-export const RIV_MANIFEST_SHA256 = "810c87162559cf7e538445940bfa606397f00d6b68358fb8bbd65d9104ecf32c";
-export const RIV_MANIFEST_SIZE = 1100934;
+export const RIV_MANIFEST_SHA256 = "4f7a27379f2898f56eac77d3377d6d0b7d3ced665315795bf35675c6786fc518";
+export const RIV_MANIFEST_SIZE = 1105626;
 export const MANIFEST_VIEW_MODEL = "CatMainVM";
 
 export const MANIFEST_SLOT_NAMES = [
@@ -30,6 +29,10 @@ export const MANIFEST_SLOT_NAMES = [
   "slot_pose_sleep_curl",
   "slot_pose_jump_leap",
   "slot_pose_belly_roll",
+  "slot_pose_loaf",
+  "slot_pose_play",
+  "slot_pose_side_sleep",
+  "slot_pose_stretch",
 ] as const;
 
 export const MANIFEST_SLOT_UNIQUE_NAMES: Readonly<Record<(typeof MANIFEST_SLOT_NAMES)[number], string>> = {
@@ -53,6 +56,10 @@ export const MANIFEST_SLOT_UNIQUE_NAMES: Readonly<Record<(typeof MANIFEST_SLOT_N
   "slot_pose_sleep_curl": "slot_pose_sleep_curl-18",
   "slot_pose_jump_leap": "slot_pose_jump_leap-19",
   "slot_pose_belly_roll": "slot_pose_belly_roll-20",
+  "slot_pose_loaf": "slot_pose_loaf-21",
+  "slot_pose_play": "slot_pose_play-22",
+  "slot_pose_side_sleep": "slot_pose_side_sleep-23",
+  "slot_pose_stretch": "slot_pose_stretch-24",
 };
 
 export const MANIFEST_VM_PROPERTIES = [

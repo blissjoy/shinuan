@@ -342,6 +342,8 @@ export const EXPECTED_SLOTS = Object.freeze(
     'slot_chest_ruff', 'slot_arm_L', 'slot_arm_R', 'slot_paw_pad_L', 'slot_paw_pad_R', 'slot_leg_L', 'slot_leg_R', 'slot_tail',
     // #252 Stage 2：3 個專用姿勢槽（assetId 18..20；PO D3）
     'slot_pose_sleep_curl', 'slot_pose_jump_leap', 'slot_pose_belly_roll',
+    // #262 PR-B：4 個新姿勢槽（assetId 21..24；#308／#309）
+    'slot_pose_loaf', 'slot_pose_play', 'slot_pose_side_sleep', 'slot_pose_stretch',
   ].map((name, i) => Object.freeze({ name, assetId: i + 1 })),
 );
 
@@ -364,7 +366,7 @@ export const EXPECTED_VM_PROPERTIES = Object.freeze(
  * 結構計數基準（P-07）。`TransitionViewModelCondition` 216 ＝ 舊 Number 214 ＋ Bool 1 ＋ Trigger 1（逐條 1:1 轉換，無增減）。
  */
 export const EXPECTED_COUNTS = Object.freeze({
-  TransitionViewModelCondition: 272, // #262 PR-A：235 ＋ 37（EyelidExpr 6 態 +13、MouthExpr 6 態 +24）
+  TransitionViewModelCondition: 335, // #262 PR-A：235 ＋ 37；PR-B idle_stretch 轉出 5 條＋回退 idle 3 條（<0、>=6、≠0；272 ＋ 8）；idle→stretch 為 exitTime 無條件（EyelidExpr 6 態 +13、MouthExpr 6 態 +24）；B4 新主軌 6／7／14：7 個既有狀態各 +3 進場、3 個新狀態各 10 條（280 ＋ 21 ＋ 30）；B4d PoseAdjust 新增 play／side_sleep 進出各 1 條（331 ＋ 4）
   BlendState1DViewModel: 4,
   vmProperties: 12,
 });

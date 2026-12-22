@@ -106,7 +106,7 @@ function placeForHead(p: PlacedSlot, face: HeadFaceLayout): PlacedSlot {
   }
 }
 
-/** 靜態圖另行疊加之線稿（不屬 17／20 槽合成器契約）。 */
+/** 靜態圖另行疊加之線稿（不屬 17／24 槽合成器契約）。 */
 export type FaceOverlayName = 'mouth' | 'whiskers';
 
 /** 疊加線稿之母片檔名（`assets/cats/exotic_flat_face/`）。 */

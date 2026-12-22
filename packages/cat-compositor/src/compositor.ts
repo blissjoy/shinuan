@@ -345,7 +345,7 @@ export interface ComposedCatParts {
   readonly resolved: ResolvedVisualOptions;
   /** 實際使用之品種變體（未知變體已回退至測試貓基準）。 */
   readonly variants: Readonly<{ head: string; ears: string; eyes: string; body: string; tail: string }>;
-  /** 預設 17 槽；`includePoseSlots: true` 時另含 3 張姿勢槽（共 20 槽）。 */
+  /** 預設 17 槽；`includePoseSlots: true` 時另含 7 張姿勢槽（共 24 槽）。 */
   readonly slots: Readonly<Record<SlotName, RgbaImage>> & Readonly<Partial<Record<PoseSlotName, RgbaImage>>>;
   readonly warnings: readonly CompositorWarning[];
   /** 建立合成器時提供 `widgetSnapshotLayout` 才會同步輸出（§2.3 iOS Widget 靜態快照），否則為 `null`。 */
@@ -839,6 +839,10 @@ const POSE_PAWS: Readonly<Record<string, readonly Paw[]>> = {
   pose_belly_roll: [[113, 134, 24, 28], [157, 112, 22, 24], [251, 176, 26, 32], [183, 212, 22, 33]],
   pose_jump_leap: [[33, 228, 22, 30], [77, 237, 24, 28], [228, 176, 27, 20], [265, 153, 22, 19]],
   pose_sleep_curl: [[60, 214, 22, 18], [92, 224, 26, 16], [192, 217, 36, 18]],
+  pose_loaf: [[100, 217, 20, 14]],
+  pose_play: [[32, 215, 24, 18], [85, 223, 26, 19], [235, 215, 24, 22], [192, 208, 18, 12]],
+  pose_side_sleep: [[25, 187, 22, 16], [65, 200, 24, 16], [272, 185, 20, 16], [245, 195, 22, 16]],
+  pose_stretch: [[40, 252, 26, 19], [102, 265, 28, 19], [242, 215, 24, 22]],
 };
 
 function pawMask(plan: TintPlan, socks: Uint8Array, paws: readonly Paw[]): Uint8Array {

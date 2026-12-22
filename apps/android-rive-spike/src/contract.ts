@@ -2,7 +2,7 @@
  * 階段 C 驗證用的契約常數（App 端）。
  *
  * App 端（Metro／Hermes）只打包本 App 目錄與 node_modules，不把 workspace 套件原始碼納入 bundle，
- * 所以 20 槽名稱／`assetId`／`uniqueName`、12 個 `CatMainVM` 屬性與 `.riv` SHA-256 一律來自
+ * 所以 24 槽名稱／`assetId`／`uniqueName`、12 個 `CatMainVM` 屬性與 `.riv` SHA-256 一律來自
  * `./rivManifest.generated.ts`——它是 `assets/rive/shinuan_cat_core.manifest.json` 的機器產生副本，
  * 由 `scripts/prepare-assets.ts sync-manifest` 產生；`check-contract`（`precompose` 也會先執行）會：
  * 1. 重新產生並逐字比對該檔（不一致即失敗）；
@@ -29,7 +29,7 @@ export const STATE_MACHINE_NAME = 'CatMainSM';
 /** 綁定用 ViewModel 名稱（manifest `viewModel`）。 */
 export const VIEW_MODEL_NAME = MANIFEST_VIEW_MODEL;
 
-/** 20 個 referenced 槽位（與 `@shinuan/cat-compositor` 的 `ALL_STAGE_SLOT_NAMES` 同順序；來源為 manifest）。 */
+/** 24 個 referenced 槽位（與 `@shinuan/cat-compositor` 的 `ALL_STAGE_SLOT_NAMES` 同順序；來源為 manifest）。 */
 export const SLOT_NAMES = MANIFEST_SLOT_NAMES;
 export type SlotName = (typeof SLOT_NAMES)[number];
 
@@ -59,12 +59,14 @@ export const VM_PROPERTIES: readonly VmPropertySpec[] = MANIFEST_VM_PROPERTIES;
 
 /** 契約 §3.2「超出範圍強制 clamp」的 Number 屬性（值域 [-1,+1]）。 */
 export const CLAMPED_PROPERTIES = ['lookX', 'lookY', 'turnDir', 'petTilt'] as const;
-/** 契約 §3.2：Phase B 實作 `coreAnimIndex` 0..5；6..14 為 Phase C 保留槽位，Phase B 統一安全回退 0（idle）。 */
+/** 契約 §3.2：`coreAnimIndex` 0..5（Phase B）加 6／7／14（PR-B 放行）；8..13 為 Phase C 保留槽位，統一安全回退 0（idle）。 */
 export const CORE_ANIM_PHASE_B_MAX = 5;
+/** PR-B（#262）放行的 Phase C 主軌：6=cat_loaf、7=play、14=side_sleep；8..13 仍回退 0。 */
+export const CORE_ANIM_PR_B_EXTRA: readonly number[] = [6, 7, 14];
 
 /**
  * 宿主端寫入前的值域正規化（契約 §3.2）：
- * lookX／lookY／turnDir／petTilt clamp 至 [-1,1]（NaN→0）；coreAnimIndex 非 0..5 整數一律回退 0（idle）。
+ * lookX／lookY／turnDir／petTilt clamp 至 [-1,1]（NaN→0）；coreAnimIndex 非 0..5／6／7／14 整數一律回退 0（idle）。
  * 其餘屬性不改值（契約未定義宿主端正規化）。
  */
 export function hostNormalize(name: string, value: number): { value: number; adjusted: boolean; rule: string | null } {
@@ -73,7 +75,7 @@ export function hostNormalize(name: string, value: number): { value: number; adj
     return { value: v, adjusted: v !== value, rule: v !== value ? 'clamp[-1,1]' : null };
   }
   if (name === 'coreAnimIndex') {
-    const ok = Number.isInteger(value) && value >= 0 && value <= CORE_ANIM_PHASE_B_MAX;
+    const ok = Number.isInteger(value) && ((value >= 0 && value <= CORE_ANIM_PHASE_B_MAX) || CORE_ANIM_PR_B_EXTRA.includes(value));
     return { value: ok ? value : 0, adjusted: !ok, rule: ok ? null : 'fallback-idle(0)' };
   }
   return { value, adjusted: false, rule: null };

@@ -98,6 +98,21 @@ class NativeCompositorEngineTest {
   }
 
   @Test
+  fun poseSlotsAreSevenInTsOrderWithAssetIds18To24() {
+    eq(
+      listOf(
+        "slot_pose_sleep_curl", "slot_pose_jump_leap", "slot_pose_belly_roll",
+        "slot_pose_loaf", "slot_pose_play", "slot_pose_side_sleep", "slot_pose_stretch",
+      ),
+      C.POSE_SLOT_NAMES,
+    )
+    eq(24, C.ALL_STAGE_SLOT_NAMES.size)
+    eq("slot_pose_stretch", C.ALL_STAGE_SLOT_NAMES[23])
+    eq("pose_loaf", C.POSE_SLOT_VARIANTS.getValue("slot_pose_loaf"))
+    eq("pose_side_sleep", C.POSE_SLOT_VARIANTS.getValue("slot_pose_side_sleep"))
+  }
+
+  @Test
   fun queuedTasksAreRejectedWithCancelCodeAndRunningAborts() {
     val gate = CountDownLatch(1)
     val started = CountDownLatch(2)

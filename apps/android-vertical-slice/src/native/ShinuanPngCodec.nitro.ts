@@ -53,7 +53,7 @@ export interface ComposeStageResult {
   cacheKey: string;
   /**
    * 17 個（預設）或 20 個（已注入 3 組姿勢母片時）`file://` 路徑（cacheDir/rive-slots/），
-   * 順序同 SLOT_NAMES，後接 slot_pose_sleep_curl／slot_pose_jump_leap／slot_pose_belly_roll（assetId 18..20）。
+   * 順序同 SLOT_NAMES，後接 slot_pose_sleep_curl／slot_pose_jump_leap／slot_pose_belly_roll／slot_pose_loaf／slot_pose_play／slot_pose_side_sleep／slot_pose_stretch（assetId 18..24）。
    */
   slotUris: string[];
   warnings: string[];

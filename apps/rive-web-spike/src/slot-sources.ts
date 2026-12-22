@@ -102,6 +102,10 @@ const RAW_FILES: Readonly<Record<StageSlotName, string>> = {
   slot_pose_sleep_curl: 'body_torso__pose_sleep_curl__fur_base.png',
   slot_pose_jump_leap: 'body_torso__pose_jump_leap__fur_base.png',
   slot_pose_belly_roll: 'body_torso__pose_belly_roll__fur_base.png',
+  slot_pose_loaf: 'body_torso__pose_loaf__fur_base.png',
+  slot_pose_play: 'body_torso__pose_play__fur_base.png',
+  slot_pose_side_sleep: 'body_torso__pose_side_sleep__fur_base.png',
+  slot_pose_stretch: 'body_torso__pose_stretch__fur_base.png',
 };
 
 export async function loadModeRaw(skip: ReadonlySet<string>): Promise<SlotSourceResult> {

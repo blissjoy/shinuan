@@ -67,7 +67,7 @@
 assets/registry/index.json                        kind=index
 assets/registry/exotic_flat_face.registry.json    對應 assets/cats/exotic_flat_face/manifest.json（50）
 assets/registry/shared_variants.registry.json     對應 assets/cats/shared_variants/manifest.json（85）
-assets/registry/poses.registry.json               對應 assets/cats/poses/manifest.json（21）
+assets/registry/poses.registry.json               對應 assets/cats/poses/manifest.json（49）
 assets/registry/limb_masks.registry.json          對應 assets/cats/limb_masks/manifest.json（16）
 assets/registry/scene.registry.json               對應 assets/scene/manifest.json（32）
 assets/registry/art_references.registry.json      對應 docs/art-references/*.png（6；2 張 JPG 不收，D4 R2-Q1）

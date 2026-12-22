@@ -472,8 +472,8 @@ export function checkRivManifest(repoRoot) {
     details.push('versionedFile must be "shinuan_cat_core.<version>.riv".');
   }
   const slots = manifest.slots;
-  if (!Array.isArray(slots) || slots.length !== 20) {
-    details.push('slots must contain exactly 20 entries (17 base + 3 pose slots; #252).');
+  if (!Array.isArray(slots) || slots.length !== 24) {
+    details.push('slots must contain exactly 24 entries (17 base + 7 pose slots; #252, #262).');
   } else {
     slots.forEach((s, i) => {
       if (!s || s.assetId !== i + 1 || s.uniqueName !== `${s.name}-${i + 1}`) {

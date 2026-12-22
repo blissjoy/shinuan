@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "file": "shinuan_cat_core.riv",
-  "versionedFile": "shinuan_cat_core.810c87162559.riv",
-  "version": "810c87162559",
-  "sha256": "810c87162559cf7e538445940bfa606397f00d6b68358fb8bbd65d9104ecf32c",
-  "size": 1100934,
+  "versionedFile": "shinuan_cat_core.4f7a27379f28.riv",
+  "version": "4f7a27379f28",
+  "sha256": "4f7a27379f2898f56eac77d3377d6d0b7d3ced665315795bf35675c6786fc518",
+  "size": 1105626,
   "riveCliVersion": "1.12.0",
   "watermarked": true,
   "signed": false,
@@ -109,6 +109,26 @@
       "name": "slot_pose_belly_roll",
       "assetId": 20,
       "uniqueName": "slot_pose_belly_roll-20"
+    },
+    {
+      "name": "slot_pose_loaf",
+      "assetId": 21,
+      "uniqueName": "slot_pose_loaf-21"
+    },
+    {
+      "name": "slot_pose_play",
+      "assetId": 22,
+      "uniqueName": "slot_pose_play-22"
+    },
+    {
+      "name": "slot_pose_side_sleep",
+      "assetId": 23,
+      "uniqueName": "slot_pose_side_sleep-23"
+    },
+    {
+      "name": "slot_pose_stretch",
+      "assetId": 24,
+      "uniqueName": "slot_pose_stretch-24"
     }
   ],
   "vmProperties": [

@@ -16,6 +16,7 @@
 
 | 章節 | 來源 Issue / 規格 | 狀態 | 主題與產出範圍 | Prompt 數量 |
 | --- | --- | --- | --- | --- |
+| [十一、`#262`（`#308`／`#309`）](#sec-262) | [#308](https://github.com/blissjoy/shinuan/issues/308) / [#309](https://github.com/blissjoy/shinuan/issues/309) | 定稿收錄（2026-12-22 入庫） | PR-B 新身體姿勢 `pose_loaf`／`pose_play`／`pose_side_sleep`（#308）與 `pose_stretch`（#309）：毛底、線稿與 5 款花色遮罩（沿用 `#260` 第 8／9 批流程；`batch-262`） | 28 張（28 段 Prompt） |
 | [二、`#260`](#sec-260) | [#260](https://github.com/blissjoy/shinuan/issues/260) | 定稿收錄 | 三大桌面姿勢重繪毛底／線稿（`batch-08-redraw`，6 張）與花色遮罩（`batch-09-redraw`，15 張）；**正式取代已廢棄之 `#250` 舊 `batch-08`/`batch-09`** | 21 張（含 3 組 Step 1→Step 2 完整譜系，共 24 段 Prompt） |
 | [三、`#275`](#sec-275) | [#275](https://github.com/blissjoy/shinuan/issues/275) | `CLOSED` / 定稿 | 全系統耳／四肢／尾補齊花色遮罩（`batch-11` 前肢 12 ＋ `batch-12` 耳朵 24 ＋ `batch-13` 後肢 12 ＋ `batch-14` 尾巴 20） | 68 張（68 段 Prompt） |
 | [四、`#250`](#sec-250) | [#250](https://github.com/blissjoy/shinuan/issues/250) | 定稿沿用 | 四肢三花遮罩（`batch-10`，`standard` 8 ＋ `short_legs` 8；註：同 Issue 舊 `batch-08`/`batch-09` 已廢棄並由 `#260` 取代） | 16 張（16 段 Prompt） |
@@ -2905,3 +2906,331 @@ Dropbox 已確認檔案上傳成功；這只證明檔案已存入指定目錄，
   - `#19` `eyelid_expr__angry_brow__linework.jpg`
   - `#20` `eyelid_expr__sad_droopy__linework.jpg`
 - **完整 20 組即貼 Prompt 已更新於：** `tasks/SHINUAN-B1-01/ART-PROMPTS-16-MISSING.md`
+
+<a id="sec-262"></a>
+
+## 十一、#262｜PR-B 新身體姿勢：臥息／玩耍／側睡（#308）與伸懶腰（#309），共 28 張
+
+> 追蹤單：[#308](https://github.com/blissjoy/shinuan/issues/308)（臥息／玩耍／側睡 21 張）、[#309](https://github.com/blissjoy/shinuan/issues/309)（伸懶腰 7 張）；母任務 [#262](https://github.com/blissjoy/shinuan/issues/262)；PO 裁定 D-262-06、D-262-07。以下提示詞原文自交接稿整理入章，未改寫；僅將本機絕對路徑改為相對路徑，並移除交接署名。
+
+### 11.1 來源與目的
+
+- **母任務：** `#262`（`SHINUAN-ART-262` 貓的生命動畫）PR-B（主軌啟用 `cat_loaf`／`play`／`side_sleep`）
+- **PO 裁定：** `D-262-06`（2026-12-22）— 由 Gemini 新畫 3 款身體姿勢，沿用 `#260` 第 8 批重繪（毛底／線稿）與第 9 批重繪（5 款花色遮罩）流程，每款 7 張、共 21 張。
+- **目前進度（2026-12-22 定稿；#308 三款 21 張＋#309 伸懶腰 `pose_stretch` 7 張，合計 28 張，詳見 11.7）：** **21/21 ✅ 全數完成產圖、去背、1024×1024 RGBA（`colorType 6`）標準化、輪廓裁切、三花 A/B 互斥清零與目視總覽檢核**（Gemini 產圖 8 張 ＋ PO 接手產圖 13 張）；去背成品已輸出至 `tasks/SHINUAN-ART-262/pr-b/art/cutouts/`，預覽總覽圖見 `preview-pose-b-fur-line.png` 與 `preview-pose-b-masks.png`。
+- **規格依據：** `Master PRD v2.1.33`（§8.B.3）、`docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md`、`docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md`、`assets/cats/poses/manifest.json`
+- **角色分工（MOS3-07）：** `立案=Gemini（Antigravity 主對話，依 PO 指示） / 產圖與去背執行=Gemini（8/21）＋PO 接手（13/21） / 入庫、manifest 與 Rive 整合=Claude Code / 驗收與合併授權=PO`
+
+### 11.2 姿勢設計決策與共通鐵律
+
+#### `pose_play` 姿勢選型說明
+- **採用方案：** **前身壓低、屁股翹起的「撲擊預備姿勢（play bow / pounce-ready crouch）」**（側面 3/4 視角朝左，必要時由 Rive `scaleX=-1` 鏡像）。
+- **選擇理由：**
+  1. **剪影辨識度最高：** 在桌面懸浮窗小尺寸下，低前胸＋高翹臀的斜向三角剪影與 `pose_loaf`（圓麵包）、`pose_sleep_curl`（捲球）、`pose_side_sleep`（水平攤平）、`pose_jump_leap`（騰空飛躍）、`pose_belly_roll`（仰躺）皆無混淆。
+  2. **Rive 動畫友善且零肉球風險：** 四腳自然著地呈毛絨團掌，天然契合 Rive 翹屁股左右輕擺／蓄力律動，不會像抬掌撥弄那樣容易誤畫出裸露肉球或需要額外可動前掌骨骼。
+  3. **頭／尾槽位穩定：** 左前低肩與右後高臀皆為實心圓潤無尾輪廓，便於既定 `slot_head` 與 `slot_tail` 自然銜接。
+
+#### 共通產圖鐵律（對齊 `#260` 第 8／9 批重繪）
+1. **尺寸與格式：** 生圖採 `1024×1024`（1:1 正方形）；下載若為 `.jpg` 直接以同主檔名存 `.jpg` 即可；後製去背標準化為 `1024×1024` 8-bit RGBA PNG（`colorType 6`）。
+2. **背景三分法（嚴禁透明棋盤格）：**
+   - `fur_base` 與 `linework`：純白底 `#FFFFFF`。
+   - 5 款花色遮罩 `mask_*`：純黑底 `#000000` ＋ 純白柔邊毛觸 `#FFFFFF`（0% 飽和度，嚴禁外框線與灰霧溢邊）。
+3. **模組化解剖鐵律：** 只畫身體與姿勢化四肢，嚴禁頭、臉、耳、五官、鬍鬚、尾巴（含短球尾）；肩頸為實心圓潤輪廓；嚴禁裸露肉球。
+4. **三花互斥規則：** `mask_calico_patch_b` 必須同時上傳對應定稿 `fur_base` 與剛產出的 `mask_calico_patch_a` 作為互斥排除遮罩。
+
+### 11.3 產圖與去背成品總覽（21/21 ✅ 全部完成｜`1024×1024` 8-bit RGBA PNG）
+
+#### 品質檢核摘要（全部通過）
+- **`pose_loaf`（香箱坐）：** 輪廓對齊誤差 `0.098%`（< 1%）；毛底亮度 `p5=0.671`、`p50=0.871`、`hiRatio=0.238`；5 款遮罩原圖溢邊 `0.00%~0.16%`（已裁切至 `0.00%`）；三花 A/B 重疊 `0 px`。
+- **`pose_play`（玩耍・撲擊預備姿）：** 輪廓對齊誤差 `0.586%`（< 1%）；毛底亮度 `p5=0.694`、`p50=0.871`、`hiRatio=0.283`；線稿墨色 `p50d=5.0`、`p95d=12.0`、`warm=1.000`；5 款遮罩原圖溢邊 `0.00%~0.71%`（已裁切至 `0.00%`）；三花 A/B 羽化邊緣交集已清零。
+- **`pose_side_sleep`（側睡攤平）：** 輪廓對齊誤差 `0.098%`（< 1%）；毛底亮度 `p5=0.710`、`p50=0.875`、`hiRatio=0.332`；線稿墨色 `p50d=6.0`、`p95d=14.0`、`warm=1.000`；5 款遮罩原圖溢邊 `0.00%~0.65%`（已裁切至 `0.00%`）；三花 A/B 羽化邊緣交集已清零。
+- **總覽預覽圖：** `tasks/SHINUAN-ART-262/pr-b/art/preview-pose-b-fur-line.png`、`tasks/SHINUAN-ART-262/pr-b/art/preview-pose-b-masks.png`
+
+| # | 成品檔名（`cutouts\`） | 產圖者 | Bytes | SHA-256 | 狀態 |
+|---|---|---|---|---|---|
+| 1 | `body_torso__pose_loaf__fur_base.png` | Gemini | 465435 | `401e8ce86d872113f719f5b726443ae91328448716118541ebfbeed1f0329b57` | ✅ done |
+| 2 | `body_torso__pose_loaf__linework.png` | Gemini | 84196 | `6a05166c5ef52240b25d165ab035266b2e500b0c8a24f62e83016ee2a5c98321` | ✅ done |
+| 3 | `body_torso__pose_loaf__mask_tabby_mackerel.png` | Gemini | 229027 | `41733c89dc194f8f3f75752e5c42a3ad412e5bc053690e8ebce68fd92e5e7333` | ✅ done |
+| 4 | `body_torso__pose_loaf__mask_bicolor_tuxedo.png` | Gemini | 47112 | `f0057ad23c26ea84cfaaf1c330f0208cc882c451778de8fdd391704b3e471a28` | ✅ done |
+| 5 | `body_torso__pose_loaf__mask_calico_patch_a.png` | Gemini | 43780 | `95de0080e3a8dfa8e00e066b44e3f5b848e67df03e6f94d7748cc7f8ce9bc111` | ✅ done |
+| 6 | `body_torso__pose_loaf__mask_calico_patch_b.png` | PO | 27440 | `e4bd792454cdb7c98fd753a3f5ff5ccf9a650ad1faf71b087654cb79ac1cc379` | ✅ done |
+| 7 | `body_torso__pose_loaf__mask_starry_rare.png` | Gemini | 158995 | `018371dcebb6e241e008d0000bd53833cac5bf93ebfb4dc9e704ebe79ce91aa9` | ✅ done |
+| 8 | `body_torso__pose_play__fur_base.png` | Gemini | 466415 | `b1a08146195268cada998084113dd3db8b8092ad44d90cd683c5b8708b244aaf` | ✅ done |
+| 9 | `body_torso__pose_play__linework.png` | PO | 100380 | `b10a47e93216be39b70a9678748d63dfc7c14cf15d60d18effbd5f3b92987964` | ✅ done |
+| 10 | `body_torso__pose_play__mask_tabby_mackerel.png` | PO | 215099 | `c9e59daf608ed482b7c26eb8352e45338e5c9952abda9463943c8498a7e4be03` | ✅ done |
+| 11 | `body_torso__pose_play__mask_bicolor_tuxedo.png` | PO | 86982 | `fc4ad9237a9be04c6084eda5e85516613132df980b5f31a63c58efb82e968ee8` | ✅ done |
+| 12 | `body_torso__pose_play__mask_calico_patch_a.png` | PO | 91855 | `80600aaffa24273872186ac64353cc8fcd223efa7b3b53cd31157abd03de8e07` | ✅ done |
+| 13 | `body_torso__pose_play__mask_calico_patch_b.png` | PO | 39362 | `512378e4f76a3a740216b3aa90ce5f1db6a85b1d215ec6556c5969128e2d52d9` | ✅ done |
+| 14 | `body_torso__pose_play__mask_starry_rare.png` | PO | 78639 | `33edb6d4ea81ade42bb40736fff1a5fe70c3e6f4f8419fbc12e48f265d00bdcb` | ✅ done |
+| 15 | `body_torso__pose_side_sleep__fur_base.png` | Gemini | 346035 | `3331676bbaefb394a94f3a8a5e5213e9f0dc3ea901f5332cf24ecc9d53749f62` | ✅ done |
+| 16 | `body_torso__pose_side_sleep__linework.png` | PO | 116152 | `01c3c121e2f99e7d7e8f9efde4d4759dfff21eccdcdd3c9cc0c59b29fe9c9434` | ✅ done |
+| 17 | `body_torso__pose_side_sleep__mask_tabby_mackerel.png` | PO | 162664 | `92feabd7ca02ec2b87eb657fb1558af55c3b40597166973db54fe852e5ef16b1` | ✅ done |
+| 18 | `body_torso__pose_side_sleep__mask_bicolor_tuxedo.png` | PO | 72795 | `89dd71a36a898b0b7fd46173f9ce8ec2921dbb2037b9e8768778a9faf11825bf` | ✅ done |
+| 19 | `body_torso__pose_side_sleep__mask_calico_patch_a.png` | PO | 47304 | `2660ab36c43490937c98eebf8afea15ad61784cde6b51a3fe67578864ffae754` | ✅ done |
+| 20 | `body_torso__pose_side_sleep__mask_calico_patch_b.png` | PO | 27842 | `b945fc208b42c37800d10853b0d52537c467bfee0bbf7a7b12c9c6928218c95a` | ✅ done |
+| 21 | `body_torso__pose_side_sleep__mask_starry_rare.png` | PO | 48254 | `d9633d9a368ba95c6a481ac8a950f350098e4ee18aec392df1a9c91673a26e00` | ✅ done |
+
+### 11.4 `pose_loaf`（香箱坐｜7/7 ✅ 完成）
+
+#### 1. ✅ `body_torso__pose_loaf__fur_base.png`（已完成）
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `docs/art-references/ANCHOR_01_master_grayscale_cat.jpg`
+- **上傳 3：** `art-assets/batches/batch-08-redraw/pose_sleep_curl_body__fur_base.png`
+- **存檔：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_loaf__fur_base.png`
+
+```text
+Generate a 1024x1024 square 2D game modular character part: ONLY the isolated cozy cat-loaf sitting cat BODY torso ("cat loaf" / bread-loaf posture seen from a gentle 3/4 side view facing left), matching the exact canvas scale, horizontal span, vertical baseline, and plush chubby proportions of pose_sleep_curl_body__fur_base.png. POSE SILHOUETTE: The cat sits compactly like a round plump loaf of bread facing left, with a smooth high rounded domed back, plump rounded sides, and ALL FOUR LEGS AND PAWS COMPLETELY TUCKED UNDERNEATH THE BODY (only the tiniest soft rounded fluff of tucked front chest/wrists resting flat against the ground—NO extended legs, NO visible paws sticking out in front or back, clearly distinct from a curled sleeping pose by having a taller, prouder upright rounded-loaf chest and back arch). Ready for a separate head layer to overlap on the upper-left shoulder and a separate tail layer to wrap at the lower-right rump. STYLE MATCH: Match the soft velvety painterly dry-pastel and gouache storybook rendering and chubby plush proportions of mom_exotic_cream.jpg, ANCHOR_01_master_grayscale_cat.jpg, and pose_sleep_curl_body__fur_base.png—smooth blended fur volume with soft cloudy shading and delicate fluffy edge softness. STRICTLY NO pen-and-ink style, NO colored-pencil hatching, NO cross-hatching, NO sketchy hair strokes, NO dark outline border. STRICT ANATOMY RULES: Include ONLY the solid loaf-shaped furry body. COMPLETELY REMOVE the head, face, ears, eyes, nose, mouth, whiskers, and tail. At the upper-left neck/shoulder area, render a CLOSED, SOLID, softly rounded fluffy fur shoulder contour (like a plush doll body—STRICTLY NO hollow neck opening, NO cylindrical collar rim, NO double-layered neck ring, NO dark inner cavity, NO floating oval line above the fur). At the rear-right rump, render a SMOOTH, CLEAN, ROUND fluffy rump curve with ZERO tail, ZERO bobtail, ZERO stub, ZERO pom-pom. STRICTLY NO exposed bare paw soles, NO paw pads, NO toe beans. COLOR & BACKGROUND: STRICTLY NEUTRAL GRAYSCALE ONLY (0% saturation), medium-light tonal range (#9E9E9E to #E2E2E2, average mid-light gray around #C8C8C8 so coat tinting stays rich—NO washed-out pure white fur interior, NO pure black). Centered on 100% pure solid flat white background (#FFFFFF) with generous margin matching pose_sleep_curl_body__fur_base.png. NO ground shadow, NO checkerboard, NO text.
+```
+
+#### 2. ✅ `body_torso__pose_loaf__linework.png`（已完成）
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_loaf__fur_base.png`
+- **存檔：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_loaf__linework.png`
+
+```text
+Using the uploaded grayscale cat-loaf sitting cat body (body_torso__pose_loaf__fur_base.png) as an EXACT pixel-locked silhouette guide, generate a 1024x1024 2D linework-only overlay layer. Trace ONLY an ultra-thin, soft, delicate warm dark-brown (#3A281E) storybook outer contour and minimal gentle tucked-haunch/chest crease hints matching mom_exotic_cream.jpg's finest soft stroke weight—position, scale, and shape must align 100% identically without moving or resizing. STRICTLY NO dense fur hatching, NO cross-hatching, NO sketchy inner hair lines, NO thick black ink outlines, NO hollow neck collar ring, NO floating oval line above the shoulder, NO tail stub, NO paw pads. NO fur fill, NO gray shading—interior and background must be 100% pure solid flat white (#FFFFFF). Still NO head, ears, face, or tail. NO checkerboard, NO shadows.
+```
+
+#### 3. ✅ `body_torso__pose_loaf__mask_tabby_mackerel.png`（已完成）
+- **上傳 1：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_loaf__fur_base.png`
+- **存檔：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_loaf__mask_tabby_mackerel.png`
+
+```text
+Using the uploaded grayscale cat-loaf sitting cat body (body_torso__pose_loaf__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY soft-edged painterly mackerel tabby stripes curving naturally across the domed back, rounded flank, and tucked haunch in pure white (#FFFFFF) with soft feathered dry-pastel fur brush edges, STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray background halo, NO face, NO text.
+```
+
+#### 4. ✅ `body_torso__pose_loaf__mask_bicolor_tuxedo.png`（已完成）
+- **上傳 1：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_loaf__fur_base.png`
+- **存檔：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_loaf__mask_bicolor_tuxedo.png`
+
+```text
+Using the uploaded grayscale cat-loaf sitting cat body (body_torso__pose_loaf__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY the tuxedo/bicolor white fur areas (front chest bib, lower underside edge, and tiny tucked front wrist fluff) in clean soft-feathered pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Keep the domed back, upper sides, rump, and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+#### 5. ✅ `body_torso__pose_loaf__mask_calico_patch_a.png`（已完成）
+- **上傳 1：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_loaf__fur_base.png`
+- **存檔：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_loaf__mask_calico_patch_a.png`
+
+```text
+Using the uploaded grayscale cat-loaf sitting cat body (body_torso__pose_loaf__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY 2 large organic rounded calico patches (Patch A: one on the upper-left shoulder/chest side and one on the rear-right haunch) in soft-feathered pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Leave ample pure black (#000000) space on the mid-back saddle and lower-mid flank for Patch B. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+#### 6. ✅ `body_torso__pose_loaf__mask_calico_patch_b.png`（已完成）
+- **上傳 1：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_loaf__fur_base.png`
+- **上傳 2：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_loaf__mask_calico_patch_a.png`
+- **存檔：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_loaf__mask_calico_patch_b.png`
+
+```text
+Using body_torso__pose_loaf__fur_base.png as an EXACT pixel-locked silhouette guide and body_torso__pose_loaf__mask_calico_patch_a.png as an EXCLUSION mask (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask for Calico Patch B on a 100% solid pure black (#000000) background. Paint ONLY 2 secondary organic rounded calico patches (Patch B: positioned on the mid-back saddle and lower-mid flank) in soft-feathered pure white (#FFFFFF), STRICTLY confined inside the body silhouette and COMPLETELY NON-OVERLAPPING with Patch A—leave a clean pure black (#000000) gap around all white regions of Patch A so Patch A and Patch B NEVER touch or overlap. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+#### 7. ✅ `body_torso__pose_loaf__mask_starry_rare.png`（已完成）
+- **上傳 1：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_loaf__fur_base.png`
+- **存檔：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_loaf__mask_starry_rare.png`
+
+```text
+Using the uploaded grayscale cat-loaf sitting cat body (body_torso__pose_loaf__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY delicate dreamy starry sparkles, tiny soft nebula flecks, and gentle constellation dots scattered naturally across the domed back and rounded flank in pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO dots or spillover outside the edge. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+### 11.5 `pose_play`（玩耍・撲擊預備姿｜7/7 ✅ 完成）
+
+#### 8. ✅ `body_torso__pose_play__fur_base.png`（已完成）
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `docs/art-references/ANCHOR_01_master_grayscale_cat.jpg`
+- **上傳 3：** `art-assets/batches/batch-08-redraw/pose_sleep_curl_body__fur_base.png`
+- **存檔：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_play__fur_base.png`
+
+```text
+Generate a 1024x1024 square 2D game modular character part: ONLY the isolated playful pounce-ready cat BODY torso ("play bow" / playful crouch posture seen from a gentle 3/4 side view facing left), matching the exact canvas scale, horizontal span, and plush chubby proportions of pose_sleep_curl_body__fur_base.png. POSE SILHOUETTE: Energetic playful pounce-ready crouch facing left—front chest and shoulders pressed low near the ground with both plump fluffy front legs/paws braced forward on the ground, while the back slopes upward toward a cute high-raised rounded rump/hindquarters supported by bent fluffy hind legs ready to wiggle and pounce (very dynamic diagonal silhouette, clearly distinct from sleeping, loafing, or mid-air jumping). Ready for a separate head layer to overlap on the low front-left shoulder and a separate tail layer to attach behind the high rear-right rump. STYLE MATCH: Match the soft velvety painterly dry-pastel and gouache storybook rendering and chubby plush proportions of mom_exotic_cream.jpg, ANCHOR_01_master_grayscale_cat.jpg, and pose_sleep_curl_body__fur_base.png—smooth blended fur volume with soft cloudy shading and delicate fluffy edge softness. STRICTLY NO pen-and-ink style, NO colored-pencil hatching, NO cross-hatching, NO sketchy hair strokes, NO dark outline border. STRICT ANATOMY RULES: Include ONLY the solid crouching furry body and 4 grounded fluffy legs/paws. COMPLETELY REMOVE the head, face, ears, eyes, nose, mouth, whiskers, and tail. At the low front-left neck/shoulder area, render a CLOSED, SOLID, softly rounded fluffy fur shoulder contour (like a plush doll body—STRICTLY NO hollow neck opening, NO cylindrical collar rim, NO double-layered neck ring, NO dark inner cavity, NO floating oval line above the fur). At the high rear-right hip/rump, render a SMOOTH, CLEAN, ROUND fluffy rump curve with ZERO tail, ZERO bobtail, ZERO stub, ZERO pom-pom, ZERO nub. All 4 grounded paws must be plump fluffy fur-covered rounded mittens viewed from the side/dorsal angle—STRICTLY NO exposed bare soles, NO visible paw pads, NO toe beans. COLOR & BACKGROUND: STRICTLY NEUTRAL GRAYSCALE ONLY (0% saturation), medium-light tonal range (#9E9E9E to #E2E2E2, average mid-light gray around #C8C8C8 so coat tinting stays rich—NO washed-out pure white fur interior, NO pure black). Centered on 100% pure solid flat white background (#FFFFFF) with generous margin matching pose_sleep_curl_body__fur_base.png. NO ground shadow, NO checkerboard, NO text.
+```
+
+#### 9. ✅ `body_torso__pose_play__linework.png`（已完成）
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_play__fur_base.png`
+- **存檔：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_play__linework.png`
+
+```text
+Using the uploaded grayscale playful pounce-crouch cat body (body_torso__pose_play__fur_base.png) as an EXACT pixel-locked silhouette guide, generate a 1024x1024 2D linework-only overlay layer. Trace ONLY an ultra-thin, soft, delicate warm dark-brown (#3A281E) storybook outer contour and minimal gentle limb/paw toe-divider crease hints matching mom_exotic_cream.jpg's finest soft stroke weight—position, scale, and shape must align 100% identically without moving or resizing. STRICTLY NO dense fur hatching, NO cross-hatching, NO sketchy inner hair lines, NO thick black ink outlines, NO hollow neck collar ring, NO floating oval line above the shoulder, NO tail stub at the raised rump, NO paw pads or toe beans. NO fur fill, NO gray shading—interior and background must be 100% pure solid flat white (#FFFFFF). Still NO head, ears, face, or tail. NO checkerboard, NO shadows.
+```
+
+#### 10. ✅ `body_torso__pose_play__mask_tabby_mackerel.png`（已完成）
+- **上傳 1：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_play__fur_base.png`
+- **存檔：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_play__mask_tabby_mackerel.png`
+
+```text
+Using the uploaded grayscale playful pounce-crouch cat body (body_torso__pose_play__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY soft-edged painterly mackerel tabby stripes curving naturally along the sloping back, raised haunch, flank, and 4 braced legs in pure white (#FFFFFF) with soft feathered dry-pastel fur brush edges, STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray background halo, NO face, NO text.
+```
+
+#### 11. ✅ `body_torso__pose_play__mask_bicolor_tuxedo.png`（已完成）
+- **上傳 1：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_play__fur_base.png`
+- **存檔：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_play__mask_bicolor_tuxedo.png`
+
+```text
+Using the uploaded grayscale playful pounce-crouch cat body (body_torso__pose_play__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY the tuxedo/bicolor white fur areas (low chest bib, underside belly strip, and all 4 paw socks) in clean soft-feathered pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Keep the sloping back, raised rump, upper sides, and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+#### 12. ✅ `body_torso__pose_play__mask_calico_patch_a.png`（已完成）
+- **上傳 1：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_play__fur_base.png`
+- **存檔：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_play__mask_calico_patch_a.png`
+
+```text
+Using the uploaded grayscale playful pounce-crouch cat body (body_torso__pose_play__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY 2 large organic rounded calico patches (Patch A: one on the low front-left shoulder/upper foreleg and one on the high rear-right hip/thigh) in soft-feathered pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Leave ample pure black (#000000) space on the mid-back saddle and lower-mid flank for Patch B. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+#### 13. ✅ `body_torso__pose_play__mask_calico_patch_b.png`（已完成）
+- **上傳 1：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_play__fur_base.png`
+- **上傳 2：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_play__mask_calico_patch_a.png`（先產出 #12 再上傳）
+- **存檔：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_play__mask_calico_patch_b.png`
+
+```text
+Using body_torso__pose_play__fur_base.png as an EXACT pixel-locked silhouette guide and body_torso__pose_play__mask_calico_patch_a.png as an EXCLUSION mask (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask for Calico Patch B on a 100% solid pure black (#000000) background. Paint ONLY 2 secondary organic rounded calico patches (Patch B: positioned on the mid-back slope and lower-mid flank) in soft-feathered pure white (#FFFFFF), STRICTLY confined inside the body silhouette and COMPLETELY NON-OVERLAPPING with Patch A—leave a clean pure black (#000000) gap around all white regions of Patch A so Patch A and Patch B NEVER touch or overlap. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+#### 14. ✅ `body_torso__pose_play__mask_starry_rare.png`（已完成）
+- **上傳 1：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_play__fur_base.png`
+- **存檔：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_play__mask_starry_rare.png`
+
+```text
+Using the uploaded grayscale playful pounce-crouch cat body (body_torso__pose_play__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY delicate dreamy starry sparkles, tiny soft nebula flecks, and gentle constellation dots scattered naturally across the sloping back, raised rump, and flank in pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO dots or spillover outside the edge. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+### 11.6 `pose_side_sleep`（側睡攤平｜7/7 ✅ 完成）
+
+#### 15. ✅ `body_torso__pose_side_sleep__fur_base.png`（已完成）
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `docs/art-references/ANCHOR_01_master_grayscale_cat.jpg`
+- **上傳 3：** `art-assets/batches/batch-08-redraw/pose_sleep_curl_body__fur_base.png`
+- **存檔：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_side_sleep__fur_base.png`
+
+```text
+Generate a 1024x1024 square 2D game modular character part: ONLY the isolated deeply relaxed flat side-lying sleeping cat BODY torso (stretched-out side sleep sprawl seen from a gentle 3/4 side view facing left), matching the exact canvas scale, horizontal span, and plush chubby proportions of pose_sleep_curl_body__fur_base.png. POSE SILHOUETTE: The cat is lying completely flat on its side in a long, lazy, stretched-out horizontal sprawl facing left—relaxed elongated chubby torso with soft rounded belly resting low, BOTH plump fluffy front legs stretched forward-left in a relaxed limp position, and BOTH plump fluffy hind legs stretched backward-right in a relaxed limp position (dramatically longer, flatter, and more sprawling than the compact tucked pose_sleep_curl_body__fur_base.png—legs extended outward rather than tucked under). Ready for a separate head layer to overlap on the left shoulder and a separate tail layer to extend behind the right rump. STYLE MATCH: Match the soft velvety painterly dry-pastel and gouache storybook rendering and chubby plush proportions of mom_exotic_cream.jpg, ANCHOR_01_master_grayscale_cat.jpg, and pose_sleep_curl_body__fur_base.png—smooth blended fur volume with soft cloudy shading and delicate fluffy edge softness. STRICTLY NO pen-and-ink style, NO colored-pencil hatching, NO cross-hatching, NO sketchy hair strokes, NO dark outline border. STRICT ANATOMY RULES: Include ONLY the solid side-lying furry torso and 4 relaxed outstretched fluffy legs/paws. COMPLETELY REMOVE the head, face, ears, eyes, nose, mouth, whiskers, and tail. At the left neck/shoulder area, render a CLOSED, SOLID, softly rounded fluffy fur shoulder contour (like a plush doll body—STRICTLY NO hollow neck opening, NO cylindrical collar rim, NO double-layered neck ring, NO dark inner cavity, NO floating oval line above the fur). At the right rump/hip, render a SMOOTH, CLEAN, ROUND fluffy rump curve with ZERO tail, ZERO bobtail, ZERO stub, ZERO pom-pom, ZERO nub. All 4 outstretched paws must be plump fluffy fur-covered rounded paws viewed from the side/dorsal angle—STRICTLY NO exposed bare paw soles, NO visible paw pads, NO toe beans. COLOR & BACKGROUND: STRICTLY NEUTRAL GRAYSCALE ONLY (0% saturation), medium-light tonal range (#9E9E9E to #E2E2E2, average mid-light gray around #C8C8C8 so coat tinting stays rich—NO washed-out pure white fur interior, NO pure black). Centered on 100% pure solid flat white background (#FFFFFF) with generous margin matching pose_sleep_curl_body__fur_base.png. NO ground shadow, NO checkerboard, NO text.
+```
+
+#### 16. ✅ `body_torso__pose_side_sleep__linework.png`（已完成）
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_side_sleep__fur_base.png`
+- **存檔：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_side_sleep__linework.png`
+
+```text
+Using the uploaded grayscale stretched-out side-sleeping cat body (body_torso__pose_side_sleep__fur_base.png) as an EXACT pixel-locked silhouette guide, generate a 1024x1024 2D linework-only overlay layer. Trace ONLY an ultra-thin, soft, delicate warm dark-brown (#3A281E) storybook outer contour and minimal gentle outstretched limb/paw toe-divider crease hints matching mom_exotic_cream.jpg's finest soft stroke weight—position, scale, and shape must align 100% identically without moving or resizing. STRICTLY NO dense fur hatching, NO cross-hatching, NO sketchy inner hair lines, NO thick black ink outlines, NO hollow neck collar ring, NO floating oval line above the shoulder, NO tail stub at the right rump, NO paw pads or toe beans. NO fur fill, NO gray shading—interior and background must be 100% pure solid flat white (#FFFFFF). Still NO head, ears, face, or tail. NO checkerboard, NO shadows.
+```
+
+#### 17. ✅ `body_torso__pose_side_sleep__mask_tabby_mackerel.png`（已完成）
+- **上傳 1：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_side_sleep__fur_base.png`
+- **存檔：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_side_sleep__mask_tabby_mackerel.png`
+
+```text
+Using the uploaded grayscale stretched-out side-sleeping cat body (body_torso__pose_side_sleep__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY soft-edged painterly mackerel tabby stripes curving naturally across the long relaxed back, side flank, and 4 outstretched legs in pure white (#FFFFFF) with soft feathered dry-pastel fur brush edges, STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray background halo, NO face, NO text.
+```
+
+#### 18. ✅ `body_torso__pose_side_sleep__mask_bicolor_tuxedo.png`（已完成）
+- **上傳 1：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_side_sleep__fur_base.png`
+- **存檔：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_side_sleep__mask_bicolor_tuxedo.png`
+
+```text
+Using the uploaded grayscale stretched-out side-sleeping cat body (body_torso__pose_side_sleep__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY the tuxedo/bicolor white fur areas (chest bib, lower relaxed belly strip, and all 4 outstretched paw socks) in clean soft-feathered pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Keep the long back, upper flank, and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+#### 19. ✅ `body_torso__pose_side_sleep__mask_calico_patch_a.png`（已完成）
+- **上傳 1：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_side_sleep__fur_base.png`
+- **存檔：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_side_sleep__mask_calico_patch_a.png`
+
+```text
+Using the uploaded grayscale stretched-out side-sleeping cat body (body_torso__pose_side_sleep__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY 2 large organic rounded calico patches (Patch A: one on the left shoulder/upper back and one on the rear-right hip/thigh) in soft-feathered pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Leave ample pure black (#000000) space on the mid-back and lower-mid flank for Patch B. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+#### 20. ✅ `body_torso__pose_side_sleep__mask_calico_patch_b.png`（已完成）
+- **上傳 1：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_side_sleep__fur_base.png`
+- **上傳 2：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_side_sleep__mask_calico_patch_a.png`（先產出 #19 再上傳）
+- **存檔：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_side_sleep__mask_calico_patch_b.png`
+
+```text
+Using body_torso__pose_side_sleep__fur_base.png as an EXACT pixel-locked silhouette guide and body_torso__pose_side_sleep__mask_calico_patch_a.png as an EXCLUSION mask (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask for Calico Patch B on a 100% solid pure black (#000000) background. Paint ONLY 2 secondary organic rounded calico patches (Patch B: positioned on the mid-back saddle and lower-mid flank) in soft-feathered pure white (#FFFFFF), STRICTLY confined inside the body silhouette and COMPLETELY NON-OVERLAPPING with Patch A—leave a clean pure black (#000000) gap around all white regions of Patch A so Patch A and Patch B NEVER touch or overlap. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+#### 21. ✅ `body_torso__pose_side_sleep__mask_starry_rare.png`（已完成）
+- **上傳 1：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_side_sleep__fur_base.png`
+- **存檔：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_side_sleep__mask_starry_rare.png`
+
+```text
+Using the uploaded grayscale stretched-out side-sleeping cat body (body_torso__pose_side_sleep__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY delicate dreamy starry sparkles, tiny soft nebula flecks, and gentle constellation dots scattered naturally along the stretched back and flank in pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO dots or spillover outside the edge. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+### 11.7 `pose_stretch`（伸懶腰｜7/7 ✅ 完成｜D-262-07）
+
+- **關聯裁定：** `D-262-07`（2026-12-22）— 待機伸懶腰改為新畫第 4 款身體姿勢 `pose_stretch`（7/7 ✅ 完成產圖、去背、1024×1024 RGBA `colorType 6` 標準化、輪廓裁切、三花 A/B 互斥確認與目視總覽檢核；關聯追蹤單 `#309`）。
+- **品質檢核摘要：** 輪廓對齊誤差 `0.098%`（< 1%）；毛底亮度 `p5=0.694`、`p50=0.871`、`hiRatio=0.253`；線稿墨色 `p50d=5.0`、`p95d=12.0`、`warm=0.997`；5 款遮罩原圖溢邊 `0.00%~0.57%`（已裁切至 `0.00%`）；三花 A/B 重疊 `0 px`。
+- **總覽預覽圖：** `tasks/SHINUAN-ART-262/pr-b/art/preview-pose-stretch-fur-line.png`、`tasks/SHINUAN-ART-262/pr-b/art/preview-pose-stretch-masks.png`
+
+| # | 成品檔名（`cutouts\`） | 產圖者 | Bytes | SHA-256 | 狀態 |
+|---|---|---|---|---|---|
+| 22 | `body_torso__pose_stretch__fur_base.png` | PO | 570534 | `4bf54310d6f02a5a09eeec0b33ddbf0a9fc2544a0b77a6e1d66a1a4c3b47591b` | ✅ done |
+| 23 | `body_torso__pose_stretch__linework.png` | PO | 143594 | `d3b5248ba8c33d97390bd944ba73cb18fb6f17177977674fec7be921b1ea0a2c` | ✅ done |
+| 24 | `body_torso__pose_stretch__mask_tabby_mackerel.png` | PO | 274366 | `8b218a5643b1fd20ff9214185f16e6fe37f4bb40bbe724dd783efde2f260b241` | ✅ done |
+| 25 | `body_torso__pose_stretch__mask_bicolor_tuxedo.png` | PO | 81337 | `91f2608a5e868b384d51adc6f7c6e0983f26b30455ab779591ccea86aae15e1f` | ✅ done |
+| 26 | `body_torso__pose_stretch__mask_calico_patch_a.png` | PO | 62841 | `10acfdf4b10246b51e917fc2f9a7862a9be96bf8f4caea7c0df770d207da43ac` | ✅ done |
+| 27 | `body_torso__pose_stretch__mask_calico_patch_b.png` | PO | 51074 | `10199c403efe622e8474f02f13ff4541ff89962d95feec20300d24fccfd3e479` | ✅ done |
+| 28 | `body_torso__pose_stretch__mask_starry_rare.png` | PO | 58814 | `0252f0147fe00cb39157b3c072dda718de3ddb4d469d4d1cbabb39b96910bd98` | ✅ done |
+- **參考照片（姿態參考）：** `tasks/SHINUAN-ART-262/pr-b/art/ref/stretch-reference.png`（正面視角前低後高伸懶腰：兩前腳往前略向兩側拉長貼地、肩胸壓低、背脊往後上方拱起、臀部在頭的後上方翹高、後腳直立；**僅參考姿態，不採用寫實毛髮、不畫爪子、不畫頭與尾巴**）。
+- **頭部重疊預留區：** 畫面**下方中央、兩前腳之間**（約畫布水平置中、垂直 55%～68% 處），須留實心圓潤的肩頸供獨立 `slot_head` 疊合。
+
+#### 22. ✅ `body_torso__pose_stretch__fur_base.png`（已完成）
+- **上傳 1（畫風基準）：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2（灰階比例基準）：** `docs/art-references/ANCHOR_01_master_grayscale_cat.jpg`
+- **上傳 3（同系列姿勢尺度基準）：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_play__fur_base.png`
+- **上傳 4（僅供參考伸懶腰姿態，勿仿寫實畫風）：** `tasks/SHINUAN-ART-262/pr-b/art/ref/stretch-reference.png`
+- **存檔：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_stretch__fur_base.png`
+
+```text
+Generate a 1024x1024 square 2D game modular character part: ONLY the isolated cozy stretching cat BODY torso in a symmetrical slightly-elevated FRONT VIEW ("big downward-dog cat stretch", low front / high rump, using stretch-reference.png ONLY for the front-facing stretching posture while STRICTLY matching the chubby plush storybook proportions, soft velvety neutral-grayscale shading, and canvas scale of mom_exotic_cream.jpg, ANCHOR_01_master_grayscale_cat.jpg, and body_torso__pose_play__fur_base.png). POSE SILHOUETTE (SYMMETRICAL FRONT VIEW): The cat stretches happily forward toward the viewer—front chest and shoulders pressed low near the ground at the lower-center of the canvas, BOTH plump fluffy front legs stretched long forward and slightly outward toward the lower-left and lower-right with paws resting flat palm-down on the floor; behind the low shoulders, the plump rounded back slopes steeply upward into a tall, round, high-raised fluffy rump centered in the upper-middle of the canvas, supported by BOTH sturdy fluffy hind legs standing upright on the left and right sides behind the torso. HEAD OVERLAP ZONE: A separate front-facing head layer will overlap at the lower-center between the two outstretched front legs (roughly horizontally centered, around 55%-68% down from the top edge)—render a CLOSED, SOLID, softly rounded fluffy fur neck/shoulder mound there (like a plush doll body—STRICTLY NO hollow neck opening, NO cylindrical collar rim, NO double-layered neck ring, NO dark inner cavity, NO floating oval line). STRICT ANATOMY RULES: Include ONLY the solid stretching furry torso and 4 fluffy legs/paws. COMPLETELY REMOVE the head, face, ears, eyes, nose, mouth, whiskers, and tail (even though stretch-reference.png has a head and tail, REMOVE them completely). At the high upper-center rump, render a SMOOTH, CLEAN, ROUND fluffy dome with ZERO tail, ZERO bobtail, ZERO stub, ZERO pom-pom. All 4 paws must be plump, soft, fur-covered rounded mittens resting palm-down—STRICTLY NO extended claws, NO sharp nails, NO exposed bare paw soles, NO paw pads, NO toe beans. STYLE MATCH: Soft velvety painterly dry-pastel and gouache storybook rendering with smooth blended fur volume and delicate fluffy edge softness—STRICTLY NO photorealistic fur, NO pen-and-ink style, NO colored-pencil hatching, NO cross-hatching, NO sketchy hair strokes, NO dark outline border. COLOR & BACKGROUND: STRICTLY NEUTRAL GRAYSCALE ONLY (0% saturation), medium-light tonal range (#9E9E9E to #E2E2E2, average mid-light gray around #C8C8C8 so coat tinting stays rich—NO washed-out pure white fur interior, NO pure black). Centered symmetrically on 100% pure solid flat white background (#FFFFFF) with generous margin matching body_torso__pose_play__fur_base.png. NO ground shadow, NO floor, NO checkerboard, NO text.
+```
+
+#### 23. ✅ `body_torso__pose_stretch__linework.png`（已完成）
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_stretch__fur_base.png`
+- **存檔：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_stretch__linework.png`
+
+```text
+Using the uploaded grayscale front-view stretching cat body (body_torso__pose_stretch__fur_base.png) as an EXACT pixel-locked silhouette guide, generate a 1024x1024 2D linework-only overlay layer. Trace ONLY an ultra-thin, soft, delicate warm dark-brown (#3A281E) storybook outer contour and minimal gentle outstretched front-leg/paw toe-divider and standing hind-leg crease hints matching mom_exotic_cream.jpg's finest soft stroke weight—position, scale, and shape must align 100% identically without moving or resizing. STRICTLY NO dense fur hatching, NO cross-hatching, NO sketchy inner hair lines, NO thick black ink outlines, NO hollow neck collar ring, NO floating oval line at the lower-center shoulder, NO tail stub at the upper rump, NO claws, NO paw pads or toe beans. NO fur fill, NO gray shading—interior and background must be 100% pure solid flat white (#FFFFFF). Still NO head, ears, face, or tail. NO checkerboard, NO shadows.
+```
+
+#### 24. ✅ `body_torso__pose_stretch__mask_tabby_mackerel.png`（已完成）
+- **上傳 1：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_stretch__fur_base.png`
+- **存檔：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_stretch__mask_tabby_mackerel.png`
+
+```text
+Using the uploaded grayscale front-view stretching cat body (body_torso__pose_stretch__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY soft-edged painterly mackerel tabby stripes curving symmetrically across the high rounded rump, sloping back, flanks, outstretched front legs, and standing hind legs in pure white (#FFFFFF) with soft feathered dry-pastel fur brush edges, STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray background halo, NO face, NO text.
+```
+
+#### 25. ✅ `body_torso__pose_stretch__mask_bicolor_tuxedo.png`（已完成）
+- **上傳 1：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_stretch__fur_base.png`
+- **存檔：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_stretch__mask_bicolor_tuxedo.png`
+
+```text
+Using the uploaded grayscale front-view stretching cat body (body_torso__pose_stretch__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY the tuxedo/bicolor white fur areas (lower-center chest bib beneath the shoulder mound, inner underside of both outstretched front legs, and all 4 paw socks) in clean soft-feathered pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Keep the high rounded rump, sloping back, upper sides, and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+#### 26. ✅ `body_torso__pose_stretch__mask_calico_patch_a.png`（已完成）
+- **上傳 1：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_stretch__fur_base.png`
+- **存檔：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_stretch__mask_calico_patch_a.png`
+
+```text
+Using the uploaded grayscale front-view stretching cat body (body_torso__pose_stretch__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY 2 large organic rounded calico patches (Patch A: one on the upper-left side of the high rounded rump/back and one wrapping onto the lower-right outstretched front shoulder/leg) in soft-feathered pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Leave ample pure black (#000000) space on the upper-right rump/flank and lower-left front leg for Patch B. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+#### 27. ✅ `body_torso__pose_stretch__mask_calico_patch_b.png`（已完成）
+- **上傳 1：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_stretch__fur_base.png`
+- **上傳 2：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_stretch__mask_calico_patch_a.png`（先產出 #26 再上傳）
+- **存檔：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_stretch__mask_calico_patch_b.png`
+
+```text
+Using body_torso__pose_stretch__fur_base.png as an EXACT pixel-locked silhouette guide and body_torso__pose_stretch__mask_calico_patch_a.png as an EXCLUSION mask (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask for Calico Patch B on a 100% solid pure black (#000000) background. Paint ONLY 2 secondary organic rounded calico patches (Patch B: positioned on the upper-right rump/flank and lower-left front shoulder/leg) in soft-feathered pure white (#FFFFFF), STRICTLY confined inside the body silhouette and COMPLETELY NON-OVERLAPPING with Patch A—leave a clean pure black (#000000) gap around all white regions of Patch A so Patch A and Patch B NEVER touch or overlap. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+#### 28. ✅ `body_torso__pose_stretch__mask_starry_rare.png`（已完成）
+- **上傳 1：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_stretch__fur_base.png`
+- **存檔：** `tasks/SHINUAN-ART-262/pr-b/art/raw/body_torso__pose_stretch__mask_starry_rare.png`
+
+```text
+Using the uploaded grayscale front-view stretching cat body (body_torso__pose_stretch__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY delicate dreamy starry sparkles, tiny soft nebula flecks, and gentle constellation dots scattered naturally across the high rounded rump and sloping back in pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO dots or spillover outside the edge. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```

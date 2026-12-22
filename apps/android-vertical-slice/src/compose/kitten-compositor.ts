@@ -158,7 +158,7 @@ export function composeKitten(compositor: CatCompositor, appearance: Appearance,
   }
 }
 
-/** 靜態圖疊加用之嘴／鬍鬚線稿（解碼後 RGBA；不屬合成器 17／20 槽契約）。 */
+/** 靜態圖疊加用之嘴／鬍鬚線稿（解碼後 RGBA；不屬合成器 17／24 槽契約）。 */
 export type FaceOverlays = Readonly<Record<FaceOverlayName, RgbaImage>>;
 
 /**
@@ -228,7 +228,7 @@ export function composeCardSnapshot(
 }
 
 export interface EncodedSlot {
-  /** 17 基本槽或 3 姿勢槽（assetId 18..20；僅舞台 20 槽時出現）。 */
+  /** 17 基本槽或 7 姿勢槽（assetId 18..24；僅舞台 24 槽時出現）。 */
   readonly slot: StageSlotName;
   /** 原生寫入的 `file://` URI（Rive 以此載入，不再傳位元組）。 */
   readonly fileUri: string;
