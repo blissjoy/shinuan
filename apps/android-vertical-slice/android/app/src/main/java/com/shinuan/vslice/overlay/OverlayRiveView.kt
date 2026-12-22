@@ -99,6 +99,9 @@ class OverlayRiveView(context: Context) : FrameLayout(context) {
   private var needsRedraw = true
   private var renderPaused = false
   private var disposed = false
+  /** 最近一次畫面回呼執行的 uptime（毫秒），供看門狗判斷畫面迴圈是否停滯。 */
+  // 初值取建立時刻：首幀尚未回呼時不會被看門狗誤判為已停滯很久（QA R1 Non-blocking 2）
+  @Volatile private var lastRenderUptimeMs = android.os.SystemClock.uptimeMillis()
 
   private val textureView = TextureView(context).apply {
     isOpaque = false // 透明背景，貓咪以外的區域透出桌面
@@ -239,6 +242,7 @@ class OverlayRiveView(context: Context) : FrameLayout(context) {
 
   fun resumeRendering() {
     renderPaused = false
+    lastRenderUptimeMs = android.os.SystemClock.uptimeMillis()
     needsRedraw = true
     postFrame()
   }
@@ -246,33 +250,53 @@ class OverlayRiveView(context: Context) : FrameLayout(context) {
   private val renderCallback = object : Choreographer.FrameCallback {
     override fun doFrame(frameTimeNanos: Long) {
       frameScheduled = false
+      lastRenderUptimeMs = android.os.SystemClock.uptimeMillis()
       if (disposed || renderPaused || !isAttachedToWindow) {
         resetTimebase()
         return
       }
-      if (!framePacer.tryScheduleFrame(frameTimeNanos)) {
-        postFrame()
-        return
+      // 任何例外都不得讓畫面迴圈中斷（同一幀其他 FrameCallback 也會被連帶丟棄）：一律在 finally 續排下一幀
+      try {
+        renderOnce(frameTimeNanos)
+      } catch (t: Throwable) {
+        Log.e(TAG, "Render loop error", t)
+      } finally {
+        postFrame() // 貓咪持續播放待機動畫，故每幀持續排程
       }
-      val w = riveWorker
-      val art = artboardHandle
-      val sm = stateMachineHandle
-      val rs = riveSurface
-      if (w != null && art != null && sm != null && rs != null) {
-        val delta: Duration =
-          if (lastFrameTimeNs == 0L) Duration.ZERO else (frameTimeNanos - lastFrameTimeNs).nanoseconds
-        lastFrameTimeNs = frameTimeNanos
-        try {
-          w.advanceStateMachine(sm, delta)
-          w.draw(art, sm, rs, Fit.Contain())
-          needsRedraw = false
-        } catch (e: Exception) {
-          Log.e(TAG, "Render loop error", e)
-        }
-      }
-      postFrame() // 貓咪持續播放待機動畫，故每幀持續排程
     }
   }
+
+  private fun renderOnce(frameTimeNanos: Long) {
+    if (!framePacer.tryScheduleFrame(frameTimeNanos)) return
+    val w = riveWorker
+    val art = artboardHandle
+    val sm = stateMachineHandle
+    val rs = riveSurface
+    if (w != null && art != null && sm != null && rs != null) {
+      val delta: Duration =
+        if (lastFrameTimeNs == 0L) Duration.ZERO else (frameTimeNanos - lastFrameTimeNs).nanoseconds
+      lastFrameTimeNs = frameTimeNanos
+      w.advanceStateMachine(sm, delta)
+      w.draw(art, sm, rs, Fit.Contain())
+      needsRedraw = false
+    }
+  }
+
+  /** 看門狗用：強制取消並重排畫面迴圈（不改變暫停狀態以外的任何東西）。 */
+  fun kickRendering() {
+    if (disposed) return
+    cancelFrame()
+    lastRenderUptimeMs = android.os.SystemClock.uptimeMillis()
+    needsRedraw = true
+    postFrame()
+  }
+
+  /**
+   * 看門狗用：畫面迴圈應在運作（未銷毀、未暫停、已附加視窗）時，距上次畫面回呼的毫秒數；
+   * 不應運作時回傳 0（不視為停滯）。
+   */
+  fun renderStalledMs(nowUptimeMs: Long): Long =
+    if (disposed || renderPaused || !isAttachedToWindow) 0L else nowUptimeMs - lastRenderUptimeMs
 
   private fun postFrame() {
     if (disposed || renderPaused || frameScheduled || !isAttachedToWindow) return

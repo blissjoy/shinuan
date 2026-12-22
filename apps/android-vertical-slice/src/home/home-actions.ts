@@ -7,10 +7,11 @@
  *   也不給 feedback；播完回 idle 後才可再次觸發。喝水只動 feedback，重複觸發會「重啟」feedback 計時。
  * 睡眠中 pet／eat／water 被忽略並給 feedback「睡覺中，先叫醒牠」（同樣 FEEDBACK_MS 後清除）。
  * sleep 於 pet／eat 播放中觸發：取消該動作計時並直接進入睡眠。
- * 連戳尾巴哈氣（D-262-16，數值照 Game Core 規格，App 不 import game-core，於此重述）：
- *   10 秒內第 4 次（超過 3 次）摸尾巴 → 哈氣 4 秒（取代該次摸尾巴，hissing=true、core 0），
+ * 連戳哈氣（D-262-16、D-262-18，數值照 Game Core 規格，App 不 import game-core，於此重述）：
+ *   點身體下半部（摸背 back 或尾巴 tail）都算一次戳，點頭不算；
+ *   10 秒內第 4 次（超過 3 次）戳 → 哈氣 4 秒（取代該次摸摸，hissing=true、core 0），
  *   冷卻截止＝觸發時刻＋4＋15 秒（中斷不縮短）。動畫播放中的連點也計數，觸發時中斷進行中動畫；
- *   睡覺中被擋、哈氣中與冷卻中的摸尾巴不計。
+ *   睡覺中被擋、哈氣中與冷卻中的戳不計。
  */
 
 import type { TouchRegion } from '@shinuan/cat-rive-bridge';
@@ -166,9 +167,10 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     getState: () => state,
     async pet(region) {
       if (disposed || blockedBySleep()) return;
-      // 每次戳尾巴都計數（同 Game Core 逐次計 PokePet），動畫播放中的連點也算；
+      // 點身體下半部（摸背 back 或尾巴 tail）都算一次戳（D-262-18），點頭不算；
+      // 每次都計數（同 Game Core 逐次計 PokePet），動畫播放中的連點也算；
       // 哈氣中與冷卻中不記錄（同 Game Core behavior-engine「4s 動畫＋15s 冷卻期間之 Poke 不記錄」）。
-      if (region === 'tail' && state.hissing !== true && now() >= hissCooldownUntil) {
+      if ((region === 'tail' || region === 'back') && state.hissing !== true && now() >= hissCooldownUntil) {
         const t = now();
         tailPokes = tailPokes.filter((x) => t - x <= POKE_WINDOW_MS); // 閉區間，同 Game Core [now - 10s, now]
         tailPokes.push(t);

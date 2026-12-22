@@ -258,6 +258,13 @@ class DesktopBehaviorEngine(
     tapWindow = 0f
   }
 
+  /** tick 丟出例外後的安全復原：非拖曳中一律改回落（落地後回到正常循環），避免卡在壞狀態反覆丟例外。 */
+  fun recoverAfterError() {
+    tapWindow = 0f
+    if (state == BehaviorState.DRAGGING) return
+    startFalling()
+  }
+
   /** 輕點：若 SLEEP 先喚醒；進入 PET 1.5 秒後恢復自主行為。空中／拖曳／落地中忽略。 */
   fun onTap(x: Float = 0.5f, y: Float = 0.36f) {
     when (state) {
@@ -281,7 +288,8 @@ class DesktopBehaviorEngine(
       return
     }
     tapWindow = if (region == TouchRegion.HEAD) DOUBLE_TAP_WINDOW_SEC else 0f
-    if (region == TouchRegion.TAIL && registerTailPoke()) {
+    // 身體下半部（摸背區＋尾巴區）都算一次戳（D-262-18）；各自的畫面反應不變
+    if ((region == TouchRegion.TAIL || region == TouchRegion.BACK) && registerTailPoke()) {
       enterHiss()
       return
     }
@@ -432,7 +440,7 @@ class DesktopBehaviorEngine(
     if (stateTimer <= 0f) chooseNextAction()
   }
 
-  /** 記錄點尾巴；回傳 true 表示第 4 次（> POKE_TRIGGER_MIN_EXCLUSIVE）觸發哈氣。哈氣中／冷卻中不記錄。 */
+  /** 記錄戳（點摸背區或尾巴區）；回傳 true 表示第 4 次（> POKE_TRIGGER_MIN_EXCLUSIVE）觸發哈氣。哈氣中／冷卻中不記錄。 */
   private fun registerTailPoke(): Boolean {
     pokeTimes.removeAll { it < engineTime - POKE_WINDOW_SEC }
     if (engineTime < hissCooldownEnd) return false

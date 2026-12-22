@@ -235,6 +235,36 @@ class DesktopBehaviorEnginePoseTest {
     assertEquals(0f, rec.last["petTilt"])
   }
 
+  @Test fun fourBackPokesHiss() {
+    val rec = Rec()
+    val e = sitEngine(rec)
+    repeat(3) { e.onTap(0.5f, 0.66f); tickFor(e, 1.6f) }
+    assertTrue(e.state != BehaviorState.HISS)
+    e.onTap(0.5f, 0.66f)
+    assertEquals(BehaviorState.HISS, e.state)
+  }
+
+  @Test fun mixedBackAndTailPokesHiss() {
+    val rec = Rec()
+    val e = sitEngine(rec)
+    e.onTap(0.5f, 0.66f); tickFor(e, 1.6f)
+    e.onTap(TAIL_X, TAIL_Y); tickFor(e, 1.6f)
+    e.onTap(0.5f, 0.66f); tickFor(e, 1.6f)
+    assertTrue(e.state != BehaviorState.HISS)
+    e.onTap(TAIL_X, TAIL_Y)
+    assertEquals(BehaviorState.HISS, e.state)
+  }
+
+  @Test fun headTapsDoNotCountAsPokes() {
+    val rec = Rec()
+    val e = sitEngine(rec)
+    repeat(5) { e.onTap(0.5f, 0.36f); tickFor(e, 1.6f) }
+    assertTrue(e.state != BehaviorState.HISS)
+    // 頭的點擊不計入：之後 3 次戳背仍不哈氣
+    repeat(3) { e.onTap(0.5f, 0.66f); tickFor(e, 1.6f) }
+    assertTrue(e.state != BehaviorState.HISS)
+  }
+
   @Test fun oldPokesOutsideWindowDoNotCount() {
     val rec = Rec()
     val rng = ScriptRandom()
