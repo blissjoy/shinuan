@@ -42,21 +42,29 @@ export const RIVE_DYNAMIC_SLOTS = SLOT_NAMES;
 export type RiveDynamicSlot = (typeof RIVE_DYNAMIC_SLOTS)[number];
 
 // ---------------------------------------------------------------------------
-// §3.1 內建靜態線稿件（10 件）
+// §3.1 內建靜態線稿件（10 件；另 3 款見下）
 // ---------------------------------------------------------------------------
 
-/** `eyelid_expr` 5 款（§3.1；順序即 `eyelidExprIndex` 0..4，§3.2）。 */
+/** `eyelid_expr` 6 款（§3.1；順序即 `eyelidExprIndex` 0..5，§3.2；`5=sleepy_half` 為 #262 提前之 Phase C 款）。 */
 export const EYELID_EXPR_VARIANTS = Object.freeze([
   'neutral',
   'happy_squint',
   'sleep_closed',
   'angry_brow',
   'sad_droopy',
+  'sleepy_half',
 ] as const);
 export type EyelidExprVariant = (typeof EYELID_EXPR_VARIANTS)[number];
 
-/** `mouth_expr` 4 款（§3.1；順序即 `mouthExprIndex` 0..3，§3.2）。 */
-export const MOUTH_EXPR_VARIANTS = Object.freeze(['smile', 'blep_tongue', 'eat_open', 'grumpy_frown'] as const);
+/** `mouth_expr` 6 款（§3.1；順序即 `mouthExprIndex` 0..5，§3.2；`4=hiss_angry`、`5=yawn` 為 #262 提前之 Phase C 款）。 */
+export const MOUTH_EXPR_VARIANTS = Object.freeze([
+  'smile',
+  'blep_tongue',
+  'eat_open',
+  'grumpy_frown',
+  'hiss_angry',
+  'yawn',
+] as const);
 export type MouthExprVariant = (typeof MOUTH_EXPR_VARIANTS)[number];
 
 export type StaticLineworkGroup = 'eyelid_expr' | 'mouth_expr' | 'whiskers';
@@ -74,10 +82,14 @@ function linework(group: StaticLineworkGroup, variant: string): StaticLineworkPi
   return Object.freeze({ assetId: `${group}__${variant}__linework`, group, variant, mountNode: group });
 }
 
-/** 10 個內建靜態線稿件清冊（§3.1：`eyelid_expr`×5、`mouth_expr`×4、`whiskers`×1）。 */
+/**
+ * 10 個內建靜態線稿件清冊（§3.1：`eyelid_expr`×5、`mouth_expr`×4、`whiskers`×1；對應 `exotic_flat_face` 母片 manifest）。
+ * #262 新增之 `sleepy_half`／`hiss_angry`／`yawn` 三款母片位於 `assets/cats/shared_variants/`，
+ * 不屬本清冊（不經 exotic_flat_face 匯入計畫）；其 Rive 內建由 #262 PR-A A2 處理。
+ */
 export const STATIC_LINEWORK_PIECES: readonly StaticLineworkPiece[] = Object.freeze([
-  ...EYELID_EXPR_VARIANTS.map((v) => linework('eyelid_expr', v)),
-  ...MOUTH_EXPR_VARIANTS.map((v) => linework('mouth_expr', v)),
+  ...EYELID_EXPR_VARIANTS.slice(0, 5).map((v) => linework('eyelid_expr', v)),
+  ...MOUTH_EXPR_VARIANTS.slice(0, 4).map((v) => linework('mouth_expr', v)),
   linework('whiskers', 'standard'),
 ]);
 
@@ -247,6 +259,7 @@ export const EYELID_EXPR_INDEX_MAP: Readonly<Record<EyelidExprVariant, number>> 
   sleep_closed: 2,
   angry_brow: 3,
   sad_droopy: 4,
+  sleepy_half: 5,
 });
 
 /** Track 3 `mouthExprIndex`（§3.2）。 */
@@ -255,6 +268,8 @@ export const MOUTH_EXPR_INDEX_MAP: Readonly<Record<MouthExprVariant, number>> = 
   blep_tongue: 1,
   eat_open: 2,
   grumpy_frown: 3,
+  hiss_angry: 4,
+  yawn: 5,
 });
 
 /** Track 4 `localMotionIndex`（§3.2；渲染層本地過渡，非 `AnimationId`）。 */
@@ -312,4 +327,6 @@ export const EYELID_REFERENCE_OPENNESS: Readonly<Record<EyelidExprVariant, numbe
   sleep_closed: 0,
   angry_brow: 0.7,
   sad_droopy: 0.6,
+  /** 半瞇眼（PO D-262-02 定案 0.35）。 */
+  sleepy_half: 0.35,
 });

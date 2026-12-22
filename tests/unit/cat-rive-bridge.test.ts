@@ -274,7 +274,7 @@ describe('AC-1 套件結構、命名契約與純淨度', () => {
     expect(DYNAMIC_SLOT_SPECS.map((s) => s.slot)).toEqual([...SLOT_NAMES]);
   });
 
-  it('10 個內建靜態線稿件：eyelid_expr×5、mouth_expr×4、whiskers×1', () => {
+  it('10 個內建靜態線稿件（exotic_flat_face）：eyelid_expr×5、mouth_expr×4、whiskers×1（#262 三款走 shared_variants，不計入）', () => {
     expect(STATIC_LINEWORK_PIECES).toHaveLength(10);
     expect(STATIC_LINEWORK_PIECES.filter((p) => p.group === 'eyelid_expr').map((p) => p.variant)).toEqual([
       'neutral',
@@ -380,9 +380,9 @@ describe('AC-1 套件結構、命名契約與純淨度', () => {
     // TAIL_STATE_INDEX_MAP 嚴格對齊 TAIL_STATES 順序
     expect(Object.keys(TAIL_STATE_INDEX_MAP)).toHaveLength(8);
     TAIL_STATES.forEach((s, i) => expect(TAIL_STATE_INDEX_MAP[s]).toBe(i));
-    expect(EYELID_EXPR_INDEX_MAP).toEqual({ neutral: 0, happy_squint: 1, sleep_closed: 2, angry_brow: 3, sad_droopy: 4 });
+    expect(EYELID_EXPR_INDEX_MAP).toEqual({ neutral: 0, happy_squint: 1, sleep_closed: 2, angry_brow: 3, sad_droopy: 4, sleepy_half: 5 });
     EYELID_EXPR_VARIANTS.forEach((v, i) => expect(EYELID_EXPR_INDEX_MAP[v]).toBe(i));
-    expect(MOUTH_EXPR_INDEX_MAP).toEqual({ smile: 0, blep_tongue: 1, eat_open: 2, grumpy_frown: 3 });
+    expect(MOUTH_EXPR_INDEX_MAP).toEqual({ smile: 0, blep_tongue: 1, eat_open: 2, grumpy_frown: 3, hiss_angry: 4, yawn: 5 });
     MOUTH_EXPR_VARIANTS.forEach((v, i) => expect(MOUTH_EXPR_INDEX_MAP[v]).toBe(i));
     expect(LOCAL_MOTION_INDEX_MAP).toEqual({ none: 0, run_chase: 1, jump_prep: 2, jump_air: 3, land_squash: 4 });
     // 映射輸出恰為 12 Input 鍵
@@ -645,6 +645,45 @@ describe('§3.2 狀態旗標透傳、表情推導、本地互動 clamp 與眨眼
     expect([critEat.coreAnimIndex, critEat.eyelidExprIndex, critEat.mouthExprIndex]).toEqual([4, 4, 2]);
   });
 
+  it('#262 Phase C 表情（sleepy_half／hiss_angry／yawn）優先序與消毒', () => {
+    const E = EYELID_EXPR_INDEX_MAP;
+    const M = MOUTH_EXPR_INDEX_MAP;
+    expect([E.sleepy_half, M.hiss_angry, M.yawn]).toEqual([5, 4, 5]);
+    // 眼皮：過場 → sleepy_half；睡眠／危急／摸頭優先於過場
+    expect(deriveExpressionIndices(0, false, false, { drowsyTransition: true }).eyelidExprIndex).toBe(E.sleepy_half);
+    expect(deriveExpressionIndices(0, true, false, { drowsyTransition: true }).eyelidExprIndex).toBe(E.sleep_closed);
+    expect(deriveExpressionIndices(0, false, true, { drowsyTransition: true }).eyelidExprIndex).toBe(E.sad_droopy);
+    expect(deriveExpressionIndices(5, false, false, { drowsyTransition: true }).eyelidExprIndex).toBe(E.happy_squint);
+    // 臥息（coreAnimIndex 6）：PR-B 啟用前 sanitize 回退 0，不產生 sleepy_half
+    expect(deriveExpressionIndices(6, false, false).eyelidExprIndex).toBe(E.neutral);
+    // 嘴型：hiss 僅次於睡眠，高於進食／打哈欠／危急
+    expect(deriveExpressionIndices(0, false, false, { hissing: true }).mouthExprIndex).toBe(M.hiss_angry);
+    expect(deriveExpressionIndices(4, false, true, { hissing: true }).mouthExprIndex).toBe(M.hiss_angry);
+    expect(deriveExpressionIndices(0, true, false, { hissing: true, yawnRequested: true }).mouthExprIndex).toBe(M.smile);
+    expect(deriveExpressionIndices(0, false, false, { hissing: true, yawnRequested: true }).mouthExprIndex).toBe(M.hiss_angry);
+    // 打哈欠：高於危急吐舌，低於進食
+    expect(deriveExpressionIndices(0, false, false, { yawnRequested: true }).mouthExprIndex).toBe(M.yawn);
+    expect(deriveExpressionIndices(0, false, true, { yawnRequested: true }).mouthExprIndex).toBe(M.yawn);
+    expect(deriveExpressionIndices(4, false, false, { yawnRequested: true }).mouthExprIndex).toBe(M.eat_open);
+    // 非 true 值一律視為 false
+    expect(
+      deriveExpressionIndices(0, false, false, { hissing: 1 as unknown as boolean, yawnRequested: 'yes' as unknown as boolean, drowsyTransition: 1 as unknown as boolean }),
+    ).toEqual({ eyelidExprIndex: E.neutral, mouthExprIndex: M.smile });
+    // 經 mapViewModel：soundId === 'hiss' 觸發；本地過場／哈欠請求
+    const base = makeViewModel({ animationId: 'turn_back_angry' });
+    const hiss = mapViewModelToRiveInputs({ ...base, behavior: { ...base.behavior, soundId: 'hiss' } });
+    expect(hiss.mouthExprIndex).toBe(M.hiss_angry);
+    expect(mapViewModelToRiveInputs(base).mouthExprIndex).toBe(M.smile);
+    const idle = makeViewModel({ animationId: 'idle' });
+    expect(mapViewModelToRiveInputs(idle, { drowsyTransition: true }).eyelidExprIndex).toBe(E.sleepy_half);
+    expect(mapViewModelToRiveInputs(idle, { yawnRequested: true }).mouthExprIndex).toBe(M.yawn);
+    expect(mapViewModelToRiveInputs(idle, { yawnRequested: false, drowsyTransition: false })).toMatchObject({ eyelidExprIndex: 0, mouthExprIndex: 0 });
+    // 超界值消毒：iron-laws 眼皮 6 起回退 0
+    for (const bad of [6, 99, -1, 2.5, Number.NaN]) expect(computeEyelidClipState(bad).eyelidExprIndex).toBe(0);
+    expect(computeEyelidClipState(5).left.clipScaleY).toBe(0.35);
+    expect(computeEyelidClipState(5).lineworkAsset).toBe('eyelid_expr__sleepy_half__linework');
+  });
+
   it('lookX／lookY／turnDir／petTilt clamp 至 [-1, +1]，NaN／±Infinity 歸 0', () => {
     const cases: Array<[unknown, number]> = [
       [0, 0],
@@ -712,7 +751,7 @@ describe('TC-B2-01 鐵律 A：眼眶 Clipping Path（重點色／虎斑／三花
   const manifest = readCatManifest(ASSET_DIR) as { assets: Array<{ id: string }> };
   const manifestIds = new Set(manifest.assets.map((a) => a.id));
 
-  it('3 種多色額頭 × eyelidExprIndex 0..4 × 眨眼進度：恆採 Clipping Path、零額頭色塊、線稿 #3A281E', () => {
+  it('3 種多色額頭 × eyelidExprIndex 0..5 × 眨眼進度：恆採 Clipping Path、零額頭色塊、線稿 #3A281E', () => {
     expect(EYELID_LINE_COLOR_HEX).toBe('#3A281E');
     expect(LINE_COLOR_HEX).toBe('#3A281E');
     let checked = 0;
@@ -748,7 +787,7 @@ describe('TC-B2-01 鐵律 A：眼眶 Clipping Path（重點色／虎斑／三花
   });
 
   it('眨眼僅收合裁切視窗：clipScaleY 隨 blinkProgress 單調不增，1 時全閉；sleep_closed 恆全閉', () => {
-    for (let expr = 0; expr <= 4; expr++) {
+    for (let expr = 0; expr <= 5; expr++) {
       let prev = Number.POSITIVE_INFINITY;
       for (const b of linspace(0, 1, 21)) {
         const v = computeEyelidClipState(expr, b).left.clipScaleY;
@@ -760,7 +799,7 @@ describe('TC-B2-01 鐵律 A：眼眶 Clipping Path（重點色／虎斑／三花
     expect(computeEyelidClipState(0, 0).left.clipScaleY).toBe(1);
     for (const b of BLINKS) expect(computeEyelidClipState(2, b).left.clipScaleY).toBe(0);
     // 非法輸入
-    for (const bad of [-1, 5, 1.5, Number.NaN]) expect(computeEyelidClipState(bad).eyelidExprIndex).toBe(0);
+    for (const bad of [-1, 6, 1.5, Number.NaN]) expect(computeEyelidClipState(bad).eyelidExprIndex).toBe(0);
     for (const bad of [Number.NaN, -3, Number.NEGATIVE_INFINITY]) expect(computeEyelidClipState(0, bad).blinkProgress).toBe(0);
     expect(computeEyelidClipState(0, 9).blinkProgress).toBe(1);
   });
@@ -1435,6 +1474,7 @@ describe('SHINUAN-B2-01c D4-P3 實測視差與眼皮開合常數', () => {
       sleep_closed: 0,
       angry_brow: 0.7,
       sad_droopy: 0.6,
+      sleepy_half: 0.35,
     });
     expect(computeEyelidClipState(EYELID_EXPR_INDEX_MAP.happy_squint, 0).left.clipScaleY).toBe(0);
     expect(computeEyelidClipState(EYELID_EXPR_INDEX_MAP.sleep_closed, 0).left.clipScaleY).toBe(0);
@@ -1445,7 +1485,9 @@ describe('SHINUAN-B2-01c D4-P3 實測視差與眼皮開合常數', () => {
     expect(TURN_REFERENCE_AMPLITUDES.noseMouthOffsetPx).toBe(measured.TURN.eyeOffsetPx! + measured.TURN.noseMouthExtraPx!);
     expect(TURN_REFERENCE_AMPLITUDES.earOffsetPx).toBe(measured.TURN.earOffsetPx);
     expect(TURN_REFERENCE_AMPLITUDES.tailOrbitPx).toBe(measured.TURN.tailOrbitPx);
-    expect({ ...EYELID_REFERENCE_OPENNESS }).toEqual(measured.EYELID_OPEN);
+    // #262 A1：sleepy_half 尚未入 scene.rml（A2 加入後此處改回全量比對）
+    const { sleepy_half: _sleepyHalf, ...baseOpenness } = EYELID_REFERENCE_OPENNESS;
+    expect({ ...baseOpenness }).toEqual(measured.EYELID_OPEN);
   });
 
   it('新幅度下位移於 turnDir = ±1 之端點值與邊界成立', () => {
