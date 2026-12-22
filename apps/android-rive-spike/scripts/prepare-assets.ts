@@ -34,6 +34,8 @@ import {
   VM_PROPERTIES,
   slotUniqueName,
 } from '../src/contract';
+// @ts-expect-error 純 JS 模組（無型別宣告）；D-262-14 原始碼雜湊比對與建置腳本共用同一份實作
+import { compareSourceSha256, computeSourceSha256 } from '../../../scripts/rive-build.mjs';
 import { DEVICE_STAGE_DIR, REPO_ROOT, adb, ensureDir, writeJson } from './spike-c-lib';
 
 const RESOLUTION = 1024 as const;
@@ -124,6 +126,12 @@ function checkContract(): void {
     if (riv.length !== manifest.size) problems.push(`assets/rive/shinuan_cat_core.riv size ${riv.length} 與 manifest ${manifest.size} 不符`);
     if (manifest.sha256 !== RIV_SHA256 || manifest.size !== RIV_SIZE) problems.push('contract RIV_SHA256／RIV_SIZE 與 manifest 不一致');
     if (manifest.viewModel !== VIEW_MODEL_NAME) problems.push('contract VIEW_MODEL_NAME 與 manifest.viewModel 不一致');
+    // 2b. rml 原始碼雜湊與 manifest.sourceSha256 一致（D-262-14，fail-closed：缺欄位或不符即失敗）
+    try {
+      for (const p of compareSourceSha256(manifest, computeSourceSha256()) as string[]) problems.push(p);
+    } catch (e) {
+      problems.push(`rml 原始碼雜湊計算失敗：${e instanceof Error ? e.message : String(e)}`);
+    }
     // 3. manifest 24 槽與公開匯出（STAGE_SLOT_ASSET_IDS／slotUniqueName）一致
     manifest.slots.forEach((s, i) => {
       const n = PKG_SLOT_NAMES[i];

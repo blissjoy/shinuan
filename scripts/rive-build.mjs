@@ -538,9 +538,47 @@ export const VERSIONED_FILE_RE = new RegExp(`^${PROJECT_NAME}\\.[0-9a-f]{${VERSI
 export const MANIFEST_PATH = resolve(REPO_ROOT, 'assets', 'rive', `${PROJECT_NAME}.manifest.json`);
 export const SCENE_RML = resolve(RML_PROJECT_DIR, 'scene.rml');
 
+/** D-262-14：納入原始碼雜湊的三檔（manifest.sourceSha256 的鍵 → rml 專案內檔名）。 */
+export const SOURCE_FILES = Object.freeze({ scene: 'scene.rml', assets: 'assets.rml', project: 'rive.yaml' });
+
+/** 雜湊前把 CRLF 正規化為 LF（避免不同機器 checkout 換行不同）。 */
+export function normalizeEol(text) {
+  return String(text).replace(/\r\n/g, '\n');
+}
+/** @param {string | Buffer | Uint8Array} content 以 UTF-8 解讀、正規化換行後的 SHA-256。 */
+export function sourceSha256Of(content) {
+  const text = typeof content === 'string' ? content : Buffer.from(content).toString('utf8');
+  return sha256Of(Buffer.from(normalizeEol(text), 'utf8'));
+}
+/** 計算 rml 專案三檔的原始碼雜湊（純讀檔，不呼叫 Rive CLI）。 */
+export function computeSourceSha256(dir = RML_PROJECT_DIR) {
+  /** @type {Record<string, string>} */
+  const out = {};
+  for (const [key, name] of Object.entries(SOURCE_FILES)) out[key] = sourceSha256Of(readFileSync(resolve(dir, name)));
+  return /** @type {{ scene: string, assets: string, project: string }} */ (out);
+}
+/**
+ * 比對 manifest.sourceSha256 與目前原始碼雜湊（fail-closed：缺欄位或不一致皆列為問題）。
+ * @param {any} manifest
+ * @param {{ scene: string, assets: string, project: string }} actual
+ * @returns {string[]}
+ */
+export function compareSourceSha256(manifest, actual) {
+  const rec = manifest?.sourceSha256;
+  if (!rec || typeof rec !== 'object') return ['manifest.sourceSha256 缺漏'];
+  /** @type {string[]} */
+  const problems = [];
+  for (const [key, name] of Object.entries(SOURCE_FILES)) {
+    const want = rec[key];
+    if (typeof want !== 'string' || !/^[0-9a-f]{64}$/.test(want)) problems.push(`manifest.sourceSha256.${key} 缺漏或格式錯誤（${name}）`);
+    else if (want !== actual[/** @type {'scene'|'assets'|'project'} */ (key)]) problems.push(`${name} 原始碼雜湊與 manifest.sourceSha256.${key} 不符（manifest ${want}，目前 ${actual[/** @type {'scene'|'assets'|'project'} */ (key)]}）`);
+  }
+  return problems;
+}
+
 /**
  * 組出 manifest 物件（欄位順序固定）。
- * @param {{ sha256: string, size: number, riveCliVersion: string, watermarked: boolean, signed: boolean, vmProperties: { name: string, type: string }[], slots: { name: string, assetId: number, uniqueName: string }[] }} i
+ * @param {{ sha256: string, size: number, sourceSha256: { scene: string, assets: string, project: string }, riveCliVersion: string, watermarked: boolean, signed: boolean, vmProperties: { name: string, type: string }[], slots: { name: string, assetId: number, uniqueName: string }[] }} i
  */
 export function buildManifest(i) {
   return {
@@ -550,6 +588,7 @@ export function buildManifest(i) {
     version: versionOf(i.sha256),
     sha256: i.sha256,
     size: i.size,
+    sourceSha256: i.sourceSha256,
     riveCliVersion: i.riveCliVersion,
     watermarked: i.watermarked,
     signed: i.signed,
@@ -756,6 +795,7 @@ function cmdBuild(cli) {
   const manifest = buildManifest({
     sha256,
     size: bytes.length,
+    sourceSha256: computeSourceSha256(),
     riveCliVersion,
     watermarked: parsed.watermarked,
     signed: !parsed.unsigned,
