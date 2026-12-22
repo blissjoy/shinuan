@@ -4070,10 +4070,6 @@
             <KeyedObject objectId="0:66">
                 <KeyedProperty property="rotation"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty>
             </KeyedObject>
-            <KeyedObject objectId="0:68">
-                <KeyedProperty property="x"><KeyFrameDouble value="60" frame="0" interpolationType="hold"/></KeyedProperty>
-                <KeyedProperty property="y"><KeyFrameDouble value="-291" frame="0" interpolationType="hold"/></KeyedProperty>
-            </KeyedObject>
 <KeyedObject objectId="0:53"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:54"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:56"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
@@ -4089,10 +4085,6 @@
 <KeyedObject objectId="0:84"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:85"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:86"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
-            <KeyedObject objectId="0:68">
-                <KeyedProperty property="x"><KeyFrameDouble value="163" frame="0" interpolationType="hold"/></KeyedProperty>
-                <KeyedProperty property="y"><KeyFrameDouble value="75" frame="0" interpolationType="hold"/></KeyedProperty>
-            </KeyedObject>
         </LinearAnimation>
         <!-- #262 PR-B：主軌 cat_loaf（coreAnimIndex 6）。顯示 slot_pose_loaf，鍵入與其他 CoreMotion 動畫相同的屬性集合。 -->
         <LinearAnimation loopValue="loop" fps="60" duration="180" name="cat_loaf" id="0:940">
@@ -4138,10 +4130,6 @@
             </KeyedObject>
             <KeyedObject objectId="0:66">
                 <KeyedProperty property="rotation"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty>
-            </KeyedObject>
-            <KeyedObject objectId="0:68">
-                <KeyedProperty property="x"><KeyFrameDouble value="151" frame="0" interpolationType="hold"/></KeyedProperty>
-                <KeyedProperty property="y"><KeyFrameDouble value="66" frame="0" interpolationType="hold"/></KeyedProperty>
             </KeyedObject>
 <KeyedObject objectId="0:53"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:54"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
@@ -4204,10 +4192,6 @@
             <KeyedObject objectId="0:66">
                 <KeyedProperty property="rotation"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty>
             </KeyedObject>
-            <KeyedObject objectId="0:68">
-                <KeyedProperty property="x"><KeyFrameDouble value="154" frame="0" interpolationType="hold"/></KeyedProperty>
-                <KeyedProperty property="y"><KeyFrameDouble value="-19" frame="0" interpolationType="hold"/></KeyedProperty>
-            </KeyedObject>
 <KeyedObject objectId="0:53"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:54"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:56"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
@@ -4268,10 +4252,6 @@
             </KeyedObject>
             <KeyedObject objectId="0:66">
                 <KeyedProperty property="rotation"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty>
-            </KeyedObject>
-            <KeyedObject objectId="0:68">
-                <KeyedProperty property="x"><KeyFrameDouble value="125" frame="0" interpolationType="hold"/></KeyedProperty>
-                <KeyedProperty property="y"><KeyFrameDouble value="25" frame="0" interpolationType="hold"/></KeyedProperty>
             </KeyedObject>
 <KeyedObject objectId="0:53"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:54"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
@@ -4909,26 +4889,6 @@
                     </KeyFrameDouble>
                     <KeyFrameDouble value="-0.9" frame="180" interpolationType="linear"/>
                 </KeyedProperty>
-            </KeyedObject>
-            <KeyedObject objectId="0:68">
-                <KeyedProperty property="x"><KeyFrameDouble value="163" frame="0" interpolationType="hold"/></KeyedProperty>
-                <KeyedProperty property="y"><KeyFrameDouble value="75" frame="0" interpolationType="hold"/></KeyedProperty>
-            </KeyedObject>
-            <KeyedObject objectId="0:68">
-                <KeyedProperty property="x"><KeyFrameDouble value="163" frame="0" interpolationType="hold"/></KeyedProperty>
-                <KeyedProperty property="y"><KeyFrameDouble value="75" frame="0" interpolationType="hold"/></KeyedProperty>
-            </KeyedObject>
-            <KeyedObject objectId="0:68">
-                <KeyedProperty property="x"><KeyFrameDouble value="163" frame="0" interpolationType="hold"/></KeyedProperty>
-                <KeyedProperty property="y"><KeyFrameDouble value="75" frame="0" interpolationType="hold"/></KeyedProperty>
-            </KeyedObject>
-            <KeyedObject objectId="0:68">
-                <KeyedProperty property="x"><KeyFrameDouble value="163" frame="0" interpolationType="hold"/></KeyedProperty>
-                <KeyedProperty property="y"><KeyFrameDouble value="75" frame="0" interpolationType="hold"/></KeyedProperty>
-            </KeyedObject>
-            <KeyedObject objectId="0:68">
-                <KeyedProperty property="x"><KeyFrameDouble value="163" frame="0" interpolationType="hold"/></KeyedProperty>
-                <KeyedProperty property="y"><KeyFrameDouble value="75" frame="0" interpolationType="hold"/></KeyedProperty>
             </KeyedObject>
         </LinearAnimation>
         <LinearAnimation loopValue="loop" fps="60" duration="120" name="tail_question_mark" id="0:607">

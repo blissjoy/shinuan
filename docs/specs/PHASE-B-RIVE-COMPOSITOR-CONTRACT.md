@@ -41,7 +41,7 @@
 
 ### 1.2 Phase B 嚴格邊界重申（對齊 `Master PRD v2.1.31` §7／§8.B.3 與 `PHASE-B-SPEC-MAP.md`）
 
-1. **正式 `AnimationId` 交付範圍：** Phase B Rive 主動畫軌（Track 1）**僅實作 6 支 P0-B 正式動作**（`idle`、`walk`、`sit`、`sleep`、`eat`、`pet`）。`P0-C`（`cat_loaf`、`play`）與 `P1`（`drag`、`drop`、`landing`、`turn_back_angry`、`sniff_and_turn_away`、`crouch_alert`、`side_sleep`）共 9 支正式動作一律留待 **Phase C**。idle 持續約 60 秒會由 Rive 內部播放一次伸懶腰（`idle_stretch`，約 1.5 秒，使用專用姿勢槽 `slot_pose_stretch`），不經 ViewModel。
+1. **正式 `AnimationId` 交付範圍：** Phase B Rive 主動畫軌（Track 1）**實作 6 支 P0-B 正式動作**（`idle`、`walk`、`sit`、`sleep`、`eat`、`pet`）。`P0-C`（`cat_loaf`、`play`）與 `P1` 的 `side_sleep` 已於 #262 PR-B 提前啟用（`coreAnimIndex` 6／7／14，使用專用姿勢槽）；其餘 `P1`（`drag`、`drop`、`landing`、`turn_back_angry`、`sniff_and_turn_away`、`crouch_alert`）共 6 支正式動作留待 **Phase C**。idle 持續約 60 秒會由 Rive 內部播放一次伸懶腰（`idle_stretch`，約 1.5 秒，使用專用姿勢槽 `slot_pose_stretch`），不經 ViewModel。
 2. **渲染層本地過渡節點分離：** `run_chase`、`jump_prep`、`jump_air`、`land_squash` 與 `turn_25d_parallax` 僅透過 `CatMainSM` 的本地物理 ViewModel 屬性（`localMotionIndex`、`turnDir`）驅動，**嚴禁新增或污染 `packages/contracts/src/behavior.ts` 的 `ANIMATION_IDS` 正式枚舉**。
 
 [↑ 回到頂部](#top)
@@ -297,7 +297,7 @@
 | **`TC-B1-04`** | `SHINUAN-B1-02` | **效能與快取基準（2026-12-07 `#136` PO 裁決對齊 §2.3）：** 完成單隻測試貓全部需合成之動態零件槽位（對齊 §2.1／§3.1 完整組裝組，純像素合成不含 PNG 編碼／解碼 I/O）：<br>• **`512×512` 演算法回歸基準（保留不放寬）：** 連續 20 次中位數耗時 **`< 20 ms`**；<br>• **`1024×1024` 正式 Rive 注入基準：** 連續 20 次中位數耗時 **`< 80 ms`**；<br>• 相同 `cacheKey` 重複呼叫命中快取且 `0 ms` 重新計算。 |
 | **`TC-B2-01`** | `SHINUAN-B2-01` | **鐵律 A（眼皮 Clipping Path）：** 於重點色、虎斑與三花 3 種多色額頭上以 ViewModel 屬性寫入切換 `eyelidExprIndex = 0..5` 並觸發 `blinkTrigger`，確認額頭花紋連續完整、零單色塊接縫。 |
 | **`TC-B2-02`** | `SHINUAN-B2-01` | **鐵律 B（2.5D 轉身＋異色瞳保護）：** 以 ViewModel 屬性連續掃描 `turnDir` 自 `-1.0 → 0.0 → +1.0`，驗證全過程 `scaleX >= 0.90` 無紙片翻面，且藍金異色瞳左藍右金位置始終正確不對調。 |
-| **`TC-B2-03`** | `SHINUAN-B2-01` | **Phase B 動作範圍與安全降級：** 驗證 `coreAnimIndex = 0..5`（6 支 P0-B）與 `tailStateIndex = 0..7`（8 種尾巴軌）以 ViewModel 屬性寫入後獨立平行運作流暢；寫入 Phase C 保留值 `6..14`（含 `8=drag`）時確定性安全回退 `0 (idle)` 零崩潰，且 `packages/contracts` 與 `packages/game-core` 零修改。 |
+| **`TC-B2-03`** | `SHINUAN-B2-01` | **Phase B 動作範圍與安全降級：** 驗證 `coreAnimIndex = 0..5`（6 支 P0-B）及 `6／7／14`（#262 PR-B 提前啟用）與 `tailStateIndex = 0..7`（8 種尾巴軌）以 ViewModel 屬性寫入後獨立平行運作流暢；寫入 Phase C 保留值 `8..13`（含 `8=drag`）、負值、超界與非整數時確定性安全回退 `0 (idle)` 零崩潰，且 `packages/contracts` 與 `packages/game-core` 零修改。 |
 | **`TC-B2-04`** | `SHINUAN-B2-01b` | **後腿 Rive 舞台實測驗證（2026-12-03 PO 裁決 `B1-01c D8` / `B2-01b D7` 補錄）：** 於 Rive 舞台實測 `leg_L`／`leg_R` 下列 3 項表現，並留存**截圖或錄影**證據（存放於對應任務之 `previews/`，不入主 Repo）：<br>1. **2.5D 轉身：** `turnDir` 變化過程中雙後腿視差與相對位置自然協調；<br>2. **轉身彈性微蹲（Squash-Pop）：** 跨中線觸發微蹲（鎖定峰值 `scaleX ≈ 1.07 / scaleY ≈ 0.94`）時腿部形變與回彈正常；<br>3. **大腿根骨骼旋轉與前手遮蔽：** 大腿根骨骼旋轉時無破口或露縫，且後腿對前手（`arm_L`／`arm_R`）的遮蔽關係合理。 |
 
 [↑ 回到頂部](#top) ｜ [← 回到 Phase B 拆解地圖](PHASE-B-SPEC-MAP.md)
