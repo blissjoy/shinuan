@@ -206,7 +206,7 @@ it('warns once when baseline and selected masks are both absent', () => {
   expect(result.warnings.map(w => w.code)).toEqual(['pattern_mask_missing']);
 });
 
-it('all 32 master calico pairs are disjoint and bounded by fur alpha at 1024', () => {
+it('all 36 master calico pairs are disjoint and bounded by fur alpha at 1024', () => {
   const paths = new Map<string, string>();
   for (const name of ['exotic_flat_face', 'shared_variants', 'poses', 'limb_masks', 'pattern_masks']) {
     const dir = join(import.meta.dirname, '../../assets/cats', name);
@@ -215,7 +215,7 @@ it('all 32 master calico pairs are disjoint and bounded by fur alpha at 1024', (
     }
   }
   const pairs = [...paths.keys()].filter(file => file.endsWith('__mask_calico_patch_a.png'));
-  expect(pairs).toHaveLength(32);
+  expect(pairs).toHaveLength(36);
   for (const file of pairs) {
     const prefix = file.split('__mask_')[0]!;
     const read = (layer: string) => {

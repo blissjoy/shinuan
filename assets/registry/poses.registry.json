@@ -1995,6 +1995,1392 @@
       }
     },
     {
+      "assetId": "poses:body_torso__pose_loaf__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_loaf__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_loaf__fur_base.png",
+        "sha256": "401e8ce86d872113f719f5b726443ae91328448716118541ebfbeed1f0329b57"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-262\\cutouts\\body_torso__pose_loaf__fur_base.png",
+        "rawSha256": "401e8ce86d872113f719f5b726443ae91328448716118541ebfbeed1f0329b57",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-262 PR-B 新姿勢去背、1024 標準化與輪廓裁切紀錄尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_loaf__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_loaf__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_loaf__linework.png",
+        "sha256": "6a05166c5ef52240b25d165ab035266b2e500b0c8a24f62e83016ee2a5c98321"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-262\\cutouts\\body_torso__pose_loaf__linework.png",
+        "rawSha256": "6a05166c5ef52240b25d165ab035266b2e500b0c8a24f62e83016ee2a5c98321",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-262 PR-B 新姿勢去背、1024 標準化與輪廓裁切紀錄尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_loaf__mask_bicolor_tuxedo",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_loaf__mask_bicolor_tuxedo.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_loaf__mask_bicolor_tuxedo.png",
+        "sha256": "f0057ad23c26ea84cfaaf1c330f0208cc882c451778de8fdd391704b3e471a28"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-262\\cutouts\\body_torso__pose_loaf__mask_bicolor_tuxedo.png",
+        "rawSha256": "f0057ad23c26ea84cfaaf1c330f0208cc882c451778de8fdd391704b3e471a28",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-262 PR-B 新姿勢去背、1024 標準化與輪廓裁切紀錄尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_loaf__mask_calico_patch_a",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_loaf__mask_calico_patch_a.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_loaf__mask_calico_patch_a.png",
+        "sha256": "95de0080e3a8dfa8e00e066b44e3f5b848e67df03e6f94d7748cc7f8ce9bc111"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-262\\cutouts\\body_torso__pose_loaf__mask_calico_patch_a.png",
+        "rawSha256": "95de0080e3a8dfa8e00e066b44e3f5b848e67df03e6f94d7748cc7f8ce9bc111",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-262 PR-B 新姿勢去背、1024 標準化與輪廓裁切紀錄尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_loaf__mask_calico_patch_b",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_loaf__mask_calico_patch_b.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_loaf__mask_calico_patch_b.png",
+        "sha256": "e4bd792454cdb7c98fd753a3f5ff5ccf9a650ad1faf71b087654cb79ac1cc379"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-262\\cutouts\\body_torso__pose_loaf__mask_calico_patch_b.png",
+        "rawSha256": "e4bd792454cdb7c98fd753a3f5ff5ccf9a650ad1faf71b087654cb79ac1cc379",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-262 PR-B 新姿勢去背、1024 標準化與輪廓裁切紀錄尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_loaf__mask_starry_rare",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_loaf__mask_starry_rare.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_loaf__mask_starry_rare.png",
+        "sha256": "018371dcebb6e241e008d0000bd53833cac5bf93ebfb4dc9e704ebe79ce91aa9"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-262\\cutouts\\body_torso__pose_loaf__mask_starry_rare.png",
+        "rawSha256": "018371dcebb6e241e008d0000bd53833cac5bf93ebfb4dc9e704ebe79ce91aa9",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-262 PR-B 新姿勢去背、1024 標準化與輪廓裁切紀錄尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_loaf__mask_tabby_mackerel",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_loaf__mask_tabby_mackerel.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_loaf__mask_tabby_mackerel.png",
+        "sha256": "41733c89dc194f8f3f75752e5c42a3ad412e5bc053690e8ebce68fd92e5e7333"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-262\\cutouts\\body_torso__pose_loaf__mask_tabby_mackerel.png",
+        "rawSha256": "41733c89dc194f8f3f75752e5c42a3ad412e5bc053690e8ebce68fd92e5e7333",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-262 PR-B 新姿勢去背、1024 標準化與輪廓裁切紀錄尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_play__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_play__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_play__fur_base.png",
+        "sha256": "b1a08146195268cada998084113dd3db8b8092ad44d90cd683c5b8708b244aaf"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-262\\cutouts\\body_torso__pose_play__fur_base.png",
+        "rawSha256": "b1a08146195268cada998084113dd3db8b8092ad44d90cd683c5b8708b244aaf",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-262 PR-B 新姿勢去背、1024 標準化與輪廓裁切紀錄尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_play__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_play__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_play__linework.png",
+        "sha256": "b10a47e93216be39b70a9678748d63dfc7c14cf15d60d18effbd5f3b92987964"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-262\\cutouts\\body_torso__pose_play__linework.png",
+        "rawSha256": "b10a47e93216be39b70a9678748d63dfc7c14cf15d60d18effbd5f3b92987964",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-262 PR-B 新姿勢去背、1024 標準化與輪廓裁切紀錄尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_play__mask_bicolor_tuxedo",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_play__mask_bicolor_tuxedo.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_play__mask_bicolor_tuxedo.png",
+        "sha256": "fc4ad9237a9be04c6084eda5e85516613132df980b5f31a63c58efb82e968ee8"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-262\\cutouts\\body_torso__pose_play__mask_bicolor_tuxedo.png",
+        "rawSha256": "fc4ad9237a9be04c6084eda5e85516613132df980b5f31a63c58efb82e968ee8",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-262 PR-B 新姿勢去背、1024 標準化與輪廓裁切紀錄尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_play__mask_calico_patch_a",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_play__mask_calico_patch_a.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_play__mask_calico_patch_a.png",
+        "sha256": "80600aaffa24273872186ac64353cc8fcd223efa7b3b53cd31157abd03de8e07"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-262\\cutouts\\body_torso__pose_play__mask_calico_patch_a.png",
+        "rawSha256": "80600aaffa24273872186ac64353cc8fcd223efa7b3b53cd31157abd03de8e07",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-262 PR-B 新姿勢去背、1024 標準化與輪廓裁切紀錄尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_play__mask_calico_patch_b",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_play__mask_calico_patch_b.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_play__mask_calico_patch_b.png",
+        "sha256": "512378e4f76a3a740216b3aa90ce5f1db6a85b1d215ec6556c5969128e2d52d9"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-262\\cutouts\\body_torso__pose_play__mask_calico_patch_b.png",
+        "rawSha256": "512378e4f76a3a740216b3aa90ce5f1db6a85b1d215ec6556c5969128e2d52d9",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-262 PR-B 新姿勢去背、1024 標準化與輪廓裁切紀錄尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_play__mask_starry_rare",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_play__mask_starry_rare.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_play__mask_starry_rare.png",
+        "sha256": "33edb6d4ea81ade42bb40736fff1a5fe70c3e6f4f8419fbc12e48f265d00bdcb"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-262\\cutouts\\body_torso__pose_play__mask_starry_rare.png",
+        "rawSha256": "33edb6d4ea81ade42bb40736fff1a5fe70c3e6f4f8419fbc12e48f265d00bdcb",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-262 PR-B 新姿勢去背、1024 標準化與輪廓裁切紀錄尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_play__mask_tabby_mackerel",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_play__mask_tabby_mackerel.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_play__mask_tabby_mackerel.png",
+        "sha256": "c9e59daf608ed482b7c26eb8352e45338e5c9952abda9463943c8498a7e4be03"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-262\\cutouts\\body_torso__pose_play__mask_tabby_mackerel.png",
+        "rawSha256": "c9e59daf608ed482b7c26eb8352e45338e5c9952abda9463943c8498a7e4be03",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-262 PR-B 新姿勢去背、1024 標準化與輪廓裁切紀錄尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_side_sleep__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_side_sleep__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_side_sleep__fur_base.png",
+        "sha256": "3331676bbaefb394a94f3a8a5e5213e9f0dc3ea901f5332cf24ecc9d53749f62"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-262\\cutouts\\body_torso__pose_side_sleep__fur_base.png",
+        "rawSha256": "3331676bbaefb394a94f3a8a5e5213e9f0dc3ea901f5332cf24ecc9d53749f62",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-262 PR-B 新姿勢去背、1024 標準化與輪廓裁切紀錄尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_side_sleep__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_side_sleep__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_side_sleep__linework.png",
+        "sha256": "01c3c121e2f99e7d7e8f9efde4d4759dfff21eccdcdd3c9cc0c59b29fe9c9434"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-262\\cutouts\\body_torso__pose_side_sleep__linework.png",
+        "rawSha256": "01c3c121e2f99e7d7e8f9efde4d4759dfff21eccdcdd3c9cc0c59b29fe9c9434",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-262 PR-B 新姿勢去背、1024 標準化與輪廓裁切紀錄尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_side_sleep__mask_bicolor_tuxedo",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_side_sleep__mask_bicolor_tuxedo.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_side_sleep__mask_bicolor_tuxedo.png",
+        "sha256": "89dd71a36a898b0b7fd46173f9ce8ec2921dbb2037b9e8768778a9faf11825bf"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-262\\cutouts\\body_torso__pose_side_sleep__mask_bicolor_tuxedo.png",
+        "rawSha256": "89dd71a36a898b0b7fd46173f9ce8ec2921dbb2037b9e8768778a9faf11825bf",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-262 PR-B 新姿勢去背、1024 標準化與輪廓裁切紀錄尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_side_sleep__mask_calico_patch_a",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_side_sleep__mask_calico_patch_a.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_side_sleep__mask_calico_patch_a.png",
+        "sha256": "2660ab36c43490937c98eebf8afea15ad61784cde6b51a3fe67578864ffae754"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-262\\cutouts\\body_torso__pose_side_sleep__mask_calico_patch_a.png",
+        "rawSha256": "2660ab36c43490937c98eebf8afea15ad61784cde6b51a3fe67578864ffae754",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-262 PR-B 新姿勢去背、1024 標準化與輪廓裁切紀錄尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_side_sleep__mask_calico_patch_b",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_side_sleep__mask_calico_patch_b.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_side_sleep__mask_calico_patch_b.png",
+        "sha256": "b945fc208b42c37800d10853b0d52537c467bfee0bbf7a7b12c9c6928218c95a"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-262\\cutouts\\body_torso__pose_side_sleep__mask_calico_patch_b.png",
+        "rawSha256": "b945fc208b42c37800d10853b0d52537c467bfee0bbf7a7b12c9c6928218c95a",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-262 PR-B 新姿勢去背、1024 標準化與輪廓裁切紀錄尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_side_sleep__mask_starry_rare",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_side_sleep__mask_starry_rare.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_side_sleep__mask_starry_rare.png",
+        "sha256": "d9633d9a368ba95c6a481ac8a950f350098e4ee18aec392df1a9c91673a26e00"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-262\\cutouts\\body_torso__pose_side_sleep__mask_starry_rare.png",
+        "rawSha256": "d9633d9a368ba95c6a481ac8a950f350098e4ee18aec392df1a9c91673a26e00",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-262 PR-B 新姿勢去背、1024 標準化與輪廓裁切紀錄尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_side_sleep__mask_tabby_mackerel",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_side_sleep__mask_tabby_mackerel.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_side_sleep__mask_tabby_mackerel.png",
+        "sha256": "92feabd7ca02ec2b87eb657fb1558af55c3b40597166973db54fe852e5ef16b1"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-262\\cutouts\\body_torso__pose_side_sleep__mask_tabby_mackerel.png",
+        "rawSha256": "92feabd7ca02ec2b87eb657fb1558af55c3b40597166973db54fe852e5ef16b1",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-262 PR-B 新姿勢去背、1024 標準化與輪廓裁切紀錄尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
       "assetId": "poses:body_torso__pose_sleep_curl__fur_base",
       "version": 1,
       "status": "processed",
@@ -2987,6 +4373,468 @@
       "history": {
         "state": "na",
         "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_stretch__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_stretch__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_stretch__fur_base.png",
+        "sha256": "4bf54310d6f02a5a09eeec0b33ddbf0a9fc2544a0b77a6e1d66a1a4c3b47591b"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-262\\cutouts\\body_torso__pose_stretch__fur_base.png",
+        "rawSha256": "4bf54310d6f02a5a09eeec0b33ddbf0a9fc2544a0b77a6e1d66a1a4c3b47591b",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-262 PR-B 新姿勢去背、1024 標準化與輪廓裁切紀錄尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_stretch__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_stretch__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_stretch__linework.png",
+        "sha256": "d3b5248ba8c33d97390bd944ba73cb18fb6f17177977674fec7be921b1ea0a2c"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-262\\cutouts\\body_torso__pose_stretch__linework.png",
+        "rawSha256": "d3b5248ba8c33d97390bd944ba73cb18fb6f17177977674fec7be921b1ea0a2c",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-262 PR-B 新姿勢去背、1024 標準化與輪廓裁切紀錄尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_stretch__mask_bicolor_tuxedo",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_stretch__mask_bicolor_tuxedo.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_stretch__mask_bicolor_tuxedo.png",
+        "sha256": "91f2608a5e868b384d51adc6f7c6e0983f26b30455ab779591ccea86aae15e1f"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-262\\cutouts\\body_torso__pose_stretch__mask_bicolor_tuxedo.png",
+        "rawSha256": "91f2608a5e868b384d51adc6f7c6e0983f26b30455ab779591ccea86aae15e1f",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-262 PR-B 新姿勢去背、1024 標準化與輪廓裁切紀錄尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_stretch__mask_calico_patch_a",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_stretch__mask_calico_patch_a.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_stretch__mask_calico_patch_a.png",
+        "sha256": "10acfdf4b10246b51e917fc2f9a7862a9be96bf8f4caea7c0df770d207da43ac"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-262\\cutouts\\body_torso__pose_stretch__mask_calico_patch_a.png",
+        "rawSha256": "10acfdf4b10246b51e917fc2f9a7862a9be96bf8f4caea7c0df770d207da43ac",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-262 PR-B 新姿勢去背、1024 標準化與輪廓裁切紀錄尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_stretch__mask_calico_patch_b",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_stretch__mask_calico_patch_b.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_stretch__mask_calico_patch_b.png",
+        "sha256": "10199c403efe622e8474f02f13ff4541ff89962d95feec20300d24fccfd3e479"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-262\\cutouts\\body_torso__pose_stretch__mask_calico_patch_b.png",
+        "rawSha256": "10199c403efe622e8474f02f13ff4541ff89962d95feec20300d24fccfd3e479",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-262 PR-B 新姿勢去背、1024 標準化與輪廓裁切紀錄尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_stretch__mask_starry_rare",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_stretch__mask_starry_rare.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_stretch__mask_starry_rare.png",
+        "sha256": "0252f0147fe00cb39157b3c072dda718de3ddb4d469d4d1cbabb39b96910bd98"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-262\\cutouts\\body_torso__pose_stretch__mask_starry_rare.png",
+        "rawSha256": "0252f0147fe00cb39157b3c072dda718de3ddb4d469d4d1cbabb39b96910bd98",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-262 PR-B 新姿勢去背、1024 標準化與輪廓裁切紀錄尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_stretch__mask_tabby_mackerel",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_stretch__mask_tabby_mackerel.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_stretch__mask_tabby_mackerel.png",
+        "sha256": "8b218a5643b1fd20ff9214185f16e6fe37f4bb40bbe724dd783efde2f260b241"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-262\\cutouts\\body_torso__pose_stretch__mask_tabby_mackerel.png",
+        "rawSha256": "8b218a5643b1fd20ff9214185f16e6fe37f4bb40bbe724dd783efde2f260b241",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-262 PR-B 新姿勢去背、1024 標準化與輪廓裁切紀錄尚未建立符合 registry processing schema 的逐資產加工證據"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "unknown",
+        "evidence": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
+        }
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
       }
     }
   ]

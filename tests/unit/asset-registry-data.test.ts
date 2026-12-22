@@ -84,7 +84,7 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
       r.boundSha256 !== a.output.sha256
     )).length;
     expect(status.approved ?? 0).toBe(21 - staleD13Count);
-    expect(status.processed).toBe(161 + patternMaskCount + staleD13Count);
+    expect(status.processed).toBe(161 + 28 + patternMaskCount + staleD13Count);
     expect(status.raw).toBe(6);
     expect(status.reserved).toBe(30);
     expect(all.filter((a) => a.status === 'approved').every((a) => a.assetId.startsWith('poses:'))).toBe(true);

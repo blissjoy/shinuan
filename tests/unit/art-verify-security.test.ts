@@ -260,7 +260,7 @@ describe('§3.4 路徑安全負向測試（N-01 ～ N-10）', () => {
     });
     expect(code).toBe(0);
     expect(errs).toEqual([]);
-    expect(logs.some((l) => l.includes('[poses] 21/21 張'))).toBe(true);
+    expect(logs.some((l) => l.includes('[poses] 49/49 張'))).toBe(true);
     expect(logs.some((l) => l.includes('[exotic_flat_face]'))).toBe(false);
 
     const base = defaultFsOps();
@@ -418,13 +418,13 @@ describe('§3.4 路徑安全負向測試（N-01 ～ N-10）', () => {
     const rNonStrict = verifyAllAssets({ repoRoot: REPO_ROOT, rawRoot: null, strictRaw: false });
     expect(rNonStrict.ok).toBe(true);
     expect(rNonStrict.rawVerification.status).toBe('UNAVAILABLE');
-    expect(rNonStrict.rawVerification.unavailableCount).toBe(204);
+    expect(rNonStrict.rawVerification.unavailableCount).toBe(232);
 
     const rStrict = verifyAllAssets({ repoRoot: REPO_ROOT, rawRoot: null, strictRaw: true });
     expect(rStrict.ok).toBe(false);
     expect(rStrict.rawVerification.status).toBe('UNAVAILABLE');
-    expect(rStrict.rawVerification.unavailableCount).toBe(204);
-    expect(rStrict.errors.some((e) => e.includes('--strict-raw') && e.includes('204'))).toBe(true);
+    expect(rStrict.rawVerification.unavailableCount).toBe(232);
+    expect(rStrict.errors.some((e) => e.includes('--strict-raw') && e.includes('232'))).toBe(true);
 
     // 單筆解析測試
     const single = resolveRawPathForRead(`${APPROVED_PREFIX}art-assets\\a.png`, {
@@ -724,20 +724,20 @@ describe('Gate A 既有缺口補齊', () => {
 });
 
 // ---------------------------------------------------------------------------
-// 真實 Repo 全正式資產驗證（含全部 272 張正式 PNG＝原 204＋pattern_masks 68，排除 20 張啟動圖示）
+// 真實 Repo 全正式資產驗證（含全部 300 張正式 PNG＝原 204＋pattern_masks 68＋#262 新姿勢 28，排除 20 張啟動圖示）
 // ---------------------------------------------------------------------------
 
 describe('Repo 全正式 PNG 與雙格式報告整合驗證', () => {
-  it('全部正式 PNG（272/272，涵蓋原 204/204）通過驗證，啟動圖示 20 張排除，並產出 JSON＋Markdown 報告', () => {
+  it('全部正式 PNG（300/300，涵蓋原 204/204）通過驗證，啟動圖示 20 張排除，並產出 JSON＋Markdown 報告', () => {
     const res = verifyAllAssets({ repoRoot: REPO_ROOT, rawRoot: null, strictRaw: false });
     expect(res.errors).toEqual([]);
     expect(res.ok).toBe(true);
-    expect(res.formalPngTotal).toBe(272);
-    expect(res.formalPngVerified).toBe(272);
+    expect(res.formalPngTotal).toBe(300);
+    expect(res.formalPngVerified).toBe(300);
     expect(res.collections.map((c) => [c.collection, c.verifiedCount])).toEqual([
       ['exotic_flat_face', 50],
       ['shared_variants', 85],
-      ['poses', 21],
+      ['poses', 49],
       ['limb_masks', 16],
       ['pattern_masks', 68],
       ['scene', 32],
@@ -752,7 +752,7 @@ describe('Repo 全正式 PNG 與雙格式報告整合驗證', () => {
     const mdText = formatVerifyReportMarkdown(res);
     expect(JSON.parse(jsonText).ok).toBe(true);
     expect(mdText).toContain('# 拾暖伴伴 `art:verify` 資產驗證報告');
-    expect(mdText).toContain('272/272');
+    expect(mdText).toContain('300/300');
     expect(mdText).toContain('UNAVAILABLE');
   }, HEAVY_TIMEOUT);
 });
