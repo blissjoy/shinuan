@@ -1,12 +1,11 @@
 /**
- * 最小複製自 apps/android-rive-spike/src/rivManifest.generated.ts（SHINUAN-VS-ANDROID-01 Stage 2 C1）。
- * 原檔為 assets/rive/shinuan_cat_core.manifest.json 的機器產生副本；本 App 不 import spike，故逐字複製常數。
- * 內容必須與 manifest 一致：rive-assets.ts 於執行期另以 Metro require 載入 manifest.json 交叉核對（不一致即 fail-closed）。
- * 請勿手改；manifest 變更時由 Manager 重新同步。
+ * 機器產生檔，請勿手改。來源：assets/rive/shinuan_cat_core.manifest.json
+ * 重新產生：corepack pnpm exec tsx apps/android-rive-spike/scripts/prepare-assets.ts sync-manifest
+ * `check-contract` 會重新產生並逐字比對本檔，並以 @shinuan/cat-compositor／@shinuan/cat-rive-bridge 公開匯出核對。
  */
 
-export const RIV_MANIFEST_SHA256 = "1eb1bc9fce00e85a2f226f7b170e3ec40da3fe6fb4e12821ed986315069de8fa";
-export const RIV_MANIFEST_SIZE = 1105382;
+export const RIV_MANIFEST_SHA256 = "4f7a27379f2898f56eac77d3377d6d0b7d3ced665315795bf35675c6786fc518";
+export const RIV_MANIFEST_SIZE = 1105626;
 export const MANIFEST_VIEW_MODEL = "CatMainVM";
 
 export const MANIFEST_SLOT_NAMES = [

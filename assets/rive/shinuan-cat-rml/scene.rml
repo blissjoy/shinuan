@@ -3491,6 +3491,26 @@
                             <TransitionValueNumberComparator value="0"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
+                    <StateTransition stateToId="0:376" duration="0">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="7"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:377" duration="0">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="14"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
                 </AnimationState>
                 <AnimationState x="440" y="-140" animationId="0:646" id="0:374">
                     <StateTransition stateToId="0:373" duration="0">
@@ -3523,6 +3543,30 @@
                                 </BindablePropertyNumber>
                             </TransitionPropertyViewModelComparator>
                             <TransitionValueNumberComparator value="0"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="640" y="-140" animationId="0:648" id="0:376">
+                    <StateTransition stateToId="0:373" duration="0">
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="7"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="640" y="140" animationId="0:649" id="0:377">
+                    <StateTransition stateToId="0:373" duration="0">
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:902" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="14"/>
                         </TransitionViewModelCondition>
                     </StateTransition>
                 </AnimationState>
@@ -6528,6 +6572,12 @@
         </LinearAnimation>
         <LinearAnimation loopValue="loop" fps="60" duration="180" name="pose_adjust_sleep" id="0:646">
 <KeyedObject objectId="0:68"><KeyedProperty property="x"><KeyFrameDouble value="178" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="y"><KeyFrameDouble value="28" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" fps="60" duration="180" name="pose_adjust_play" id="0:648">
+<KeyedObject objectId="0:68"><KeyedProperty property="x"><KeyFrameDouble value="100" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="y"><KeyFrameDouble value="-124" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" fps="60" duration="180" name="pose_adjust_side_sleep" id="0:649">
+<KeyedObject objectId="0:68"><KeyedProperty property="x"><KeyFrameDouble value="125" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="y"><KeyFrameDouble value="25" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="scaleX"><KeyFrameDouble value="0.8" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="scaleY"><KeyFrameDouble value="0.8" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
         </LinearAnimation>
         <LinearAnimation loopValue="loop" fps="60" duration="30" name="pose_adjust_jump_flip" id="0:647">
 <KeyedObject objectId="0:81"><KeyedProperty property="scaleX"><KeyFrameDouble value="-0.59" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>

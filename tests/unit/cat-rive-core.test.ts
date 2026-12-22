@@ -1015,11 +1015,11 @@ describe('#260 pose transitions', () => {
 
   it('does not blend mutually exclusive poses or interpolate through scaleX zero', () => {
     const ids = new Set(ofType('LinearAnimation')
-      .filter(n => ['sleep', 'local_jump_air', 'local_belly_roll', 'pose_adjust_sleep', 'pose_adjust_jump_flip'].includes(String(n.name)))
+      .filter(n => ['sleep', 'local_jump_air', 'local_belly_roll', 'pose_adjust_sleep', 'pose_adjust_jump_flip', 'pose_adjust_play', 'pose_adjust_side_sleep'].includes(String(n.name)))
       .map(n => n.id));
     const states = ofType('AnimationState');
     const cut = new Set(states.filter(n => ids.has(str(n, 'animationId'))).map(n => n.id));
-    expect(cut.size).toBe(5);
+    expect(cut.size).toBe(7);
     let checked = 0;
     for (const state of states) {
       for (const t of state.children ?? []) {

@@ -366,7 +366,7 @@ export const EXPECTED_VM_PROPERTIES = Object.freeze(
  * 結構計數基準（P-07）。`TransitionViewModelCondition` 216 ＝ 舊 Number 214 ＋ Bool 1 ＋ Trigger 1（逐條 1:1 轉換，無增減）。
  */
 export const EXPECTED_COUNTS = Object.freeze({
-  TransitionViewModelCondition: 331, // #262 PR-A：235 ＋ 37；PR-B idle_stretch 轉出 5 條＋回退 idle 3 條（<0、>=6、≠0；272 ＋ 8）；idle→stretch 為 exitTime 無條件（EyelidExpr 6 態 +13、MouthExpr 6 態 +24）；B4 新主軌 6／7／14：7 個既有狀態各 +3 進場、3 個新狀態各 10 條（280 ＋ 21 ＋ 30）
+  TransitionViewModelCondition: 335, // #262 PR-A：235 ＋ 37；PR-B idle_stretch 轉出 5 條＋回退 idle 3 條（<0、>=6、≠0；272 ＋ 8）；idle→stretch 為 exitTime 無條件（EyelidExpr 6 態 +13、MouthExpr 6 態 +24）；B4 新主軌 6／7／14：7 個既有狀態各 +3 進場、3 個新狀態各 10 條（280 ＋ 21 ＋ 30）；B4d PoseAdjust 新增 play／side_sleep 進出各 1 條（331 ＋ 4）
   BlendState1DViewModel: 4,
   vmProperties: 12,
 });
