@@ -1485,9 +1485,7 @@ describe('SHINUAN-B2-01c D4-P3 實測視差與眼皮開合常數', () => {
     expect(TURN_REFERENCE_AMPLITUDES.noseMouthOffsetPx).toBe(measured.TURN.eyeOffsetPx! + measured.TURN.noseMouthExtraPx!);
     expect(TURN_REFERENCE_AMPLITUDES.earOffsetPx).toBe(measured.TURN.earOffsetPx);
     expect(TURN_REFERENCE_AMPLITUDES.tailOrbitPx).toBe(measured.TURN.tailOrbitPx);
-    // #262 A1：sleepy_half 尚未入 scene.rml（A2 加入後此處改回全量比對）
-    const { sleepy_half: _sleepyHalf, ...baseOpenness } = EYELID_REFERENCE_OPENNESS;
-    expect({ ...baseOpenness }).toEqual(measured.EYELID_OPEN);
+    expect({ ...EYELID_REFERENCE_OPENNESS }).toEqual(measured.EYELID_OPEN);
   });
 
   it('新幅度下位移於 turnDir = ±1 之端點值與邊界成立', () => {

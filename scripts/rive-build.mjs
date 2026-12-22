@@ -364,7 +364,7 @@ export const EXPECTED_VM_PROPERTIES = Object.freeze(
  * 結構計數基準（P-07）。`TransitionViewModelCondition` 216 ＝ 舊 Number 214 ＋ Bool 1 ＋ Trigger 1（逐條 1:1 轉換，無增減）。
  */
 export const EXPECTED_COUNTS = Object.freeze({
-  TransitionViewModelCondition: 235, // #252 Stage 2：216 ＋ 19（local_belly_roll 與 PoseAdjust 層）
+  TransitionViewModelCondition: 272, // #262 PR-A：235 ＋ 37（EyelidExpr 6 態 +13、MouthExpr 6 態 +24）
   BlendState1DViewModel: 4,
   vmProperties: 12,
 });

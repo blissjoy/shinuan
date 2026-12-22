@@ -153,8 +153,8 @@ test('AC-3：各 Input 極值逐一截圖（供人工比對）', async ({ page }
   const neutral = { coreAnimIndex: 0, isSleeping: false, isHealthCritical: false, tailStateIndex: 0, eyelidExprIndex: 0, mouthExprIndex: 0, lookX: 0, lookY: 0, turnDir: 0, petTilt: 0, localMotionIndex: 0 };
   const cases: Array<{ id: string; set: Record<string, number | boolean> }> = [
     ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ id: `tail-${i}`, set: { tailStateIndex: i } })),
-    ...[0, 1, 2, 3, 4].map((i) => ({ id: `eyelid-${i}`, set: { eyelidExprIndex: i } })),
-    ...[0, 1, 2, 3].map((i) => ({ id: `mouth-${i}`, set: { mouthExprIndex: i } })),
+    ...[0, 1, 2, 3, 4, 5].map((i) => ({ id: `eyelid-${i}`, set: { eyelidExprIndex: i } })),
+    ...[0, 1, 2, 3, 4, 5].map((i) => ({ id: `mouth-${i}`, set: { mouthExprIndex: i } })),
     ...[-1, 0, 1].map((v) => ({ id: `lookX-${v}`, set: { lookX: v } })),
     ...[-1, 0, 1].map((v) => ({ id: `lookY-${v}`, set: { lookY: v } })),
     ...[-1, -0.5, 0, 0.5, 1].map((v) => ({ id: `turn-${v}`, set: { turnDir: v } })),
