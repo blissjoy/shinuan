@@ -29,7 +29,7 @@ for (const head of ['flat_face', 'standard_round', 'chubby_round', 'square_muzzl
         Object.assign(window, { preview: stage });
         return stage.loadedSlotCount;
       }, { head, eye, coat: coats[i], id });
-      expect(slots).toBe(20);
+      expect(slots).toBe(24);
       await page.waitForTimeout(3500);
       const frames: Buffer[] = [];
       for (const [name, lid, mouth] of [['curious', 0, 0], ['relaxed', 1, 0], ['grumpy', 3, 3],

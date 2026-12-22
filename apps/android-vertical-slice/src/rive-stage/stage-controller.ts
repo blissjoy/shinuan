@@ -1,4 +1,3 @@
-import { LifeMotion, type MotionFrame } from './life-motion';
 /**
  * Rive 舞台控制器（純 TypeScript，不 import react-native／@rive-app/react-native；Rive 工廠由呼叫端注入）。
  *
@@ -11,7 +10,7 @@ import { LifeMotion, type MotionFrame } from './life-motion';
  */
 
 import { sha256Hex } from '@shinuan/cat-compositor';
-import { deriveExpressionIndices, TOUCH_REACTIONS, type TouchRegion } from '@shinuan/cat-rive-bridge';
+import { LifeMotion, deriveExpressionIndices, TOUCH_REACTIONS, type MotionFrame, type TouchRegion } from '@shinuan/cat-rive-bridge';
 import type { EncodedSlot } from '../compose/kitten-compositor';
 import { STAGE_TIMING, perfNow } from '../perf/stage-timing-runtime';
 import {
