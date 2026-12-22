@@ -20,6 +20,7 @@ import { pairClass } from '../view-model/ui-tokens';
 import { INJECT_RESOLUTION } from '../compositing/kitten-compositor';
 import { StageError, mountCatStage, type CatStage, type StageVmPatch } from './stage-controller';
 import { startLifeMotion } from './life-motion-timer';
+import { HISS_MS, buildHissPatch, composeHissPoke, createPokeHissTracker } from './poke-hiss';
 
 export { wasmUrl };
 export const RIVE_RUNTIME_VERSION: string = runtimePackage.version;
@@ -109,6 +110,28 @@ function StageView({ kitten, actionCommand, autonomous = false, onStageTap }: St
   const manualLockUntilRef = useRef<number>(0);
   const sleepingRef = useRef<boolean>(false);
   const tracking = useRef(false);
+  const pokeTracker = useRef(createPokeHissTracker(() => performance.now()));
+  const hissTimerRef = useRef<number | null>(null);
+  const endHiss = (restore: boolean) => {
+    if (hissTimerRef.current !== null) window.clearTimeout(hissTimerRef.current);
+    hissTimerRef.current = null;
+    pokeTracker.current.cancel();
+    if (restore) {
+      currentPose.current = ACTION_PATCHES.idle;
+      stageRef.current?.applyAction(ACTION_PATCHES.idle);
+    }
+  };
+  const startHiss = () => {
+    const patch = buildHissPatch();
+    tracking.current = false;
+    currentPose.current = patch;
+    manualLockUntilRef.current = performance.now() + HISS_MS;
+    stageRef.current?.applyAction(patch);
+    hissTimerRef.current = window.setTimeout(() => {
+      hissTimerRef.current = null;
+      if (!sleepingRef.current) endHiss(true);
+    }, HISS_MS);
+  };
   const restoreGaze = () => {
     if (!tracking.current) return;
     tracking.current = false;
@@ -199,6 +222,8 @@ function StageView({ kitten, actionCommand, autonomous = false, onStageTap }: St
       cancelled = true;
       if (import.meta.env.DEV) Reflect.deleteProperty(canvas, 'readVm');
       stageRef.current = null;
+      if (hissTimerRef.current !== null) window.clearTimeout(hissTimerRef.current);
+      hissTimerRef.current = null;
       stopMotion?.();
       stopMotion = null;
       stage?.dispose();
@@ -211,16 +236,22 @@ function StageView({ kitten, actionCommand, autonomous = false, onStageTap }: St
   useEffect(() => {
     if (!actionCommand || info.phase !== 'ready' || !stageRef.current) return;
     const patch = ACTION_PATCHES[actionCommand.action];
+    const hissPoke = pokeTracker.current.isHissing() &&
+      (actionCommand.action === 'pet' || actionCommand.action === 'back' || actionCommand.action === 'tail');
+    if (!hissPoke) endHiss(false);
     sleepingRef.current = actionCommand.action === 'sleep';
     manualLockUntilRef.current = performance.now() + (actionCommand.action === 'sleep' ? 20000 : 4500);
     tracking.current = false;
-    currentPose.current = patch;
-    stageRef.current.applyAction(patch);
+    const shown = hissPoke ? composeHissPoke(patch) : patch;
+    currentPose.current = shown;
+    stageRef.current.applyAction(shown);
     if (actionCommand.action !== 'sleep' && actionCommand.action !== 'idle') {
       const timer = window.setTimeout(() => {
         if (!sleepingRef.current) {
-          currentPose.current = ACTION_PATCHES.idle;
-          stageRef.current?.applyAction(ACTION_PATCHES.idle);
+          // 哈氣尚未結束則回哈氣 patch（哈氣自有 4 秒計時器回 idle）。
+          const back = pokeTracker.current.isHissing() ? buildHissPatch() : ACTION_PATCHES.idle;
+          currentPose.current = back;
+          stageRef.current?.applyAction(back);
         }
       }, 3600);
       return () => window.clearTimeout(timer);
@@ -232,7 +263,7 @@ function StageView({ kitten, actionCommand, autonomous = false, onStageTap }: St
     if (!autonomous || info.phase !== 'ready') return undefined;
     let step = 0;
     const timer = window.setInterval(() => {
-      if (!stageRef.current || sleepingRef.current) return;
+      if (!stageRef.current || sleepingRef.current || pokeTracker.current.isHissing()) return;
       if (performance.now() < manualLockUntilRef.current) return;
       const patch = AUTONOMOUS_SCRIPT[step % AUTONOMOUS_SCRIPT.length]!;
       step += 1;
@@ -249,9 +280,12 @@ function StageView({ kitten, actionCommand, autonomous = false, onStageTap }: St
       const rect = canvasRef.current?.getBoundingClientRect();
       if (!rect) return;
       const region = touchRegion(event.clientX - rect.left, event.clientY - rect.top, rect.width, rect.height);
-      if (region) onStageTap(region);
+      if (!region) return;
+      const result = pokeTracker.current.poke(region);
+      if (result === 'hiss') startHiss();
+      else onStageTap(region); // normal 與哈氣中（ignored，不計戳）皆播摸摸；哈氣中由 action effect 合成哈氣 patch
     }} onPointerLeave={restoreGaze} onPointerCancel={restoreGaze} onPointerMove={event => {
-      if (!onStageTap || event.pointerType !== 'mouse' || sleepingRef.current ||
+      if (!onStageTap || event.pointerType !== 'mouse' || sleepingRef.current || pokeTracker.current.isHissing() ||
           performance.now() < manualLockUntilRef.current) return;
       const rect = canvasRef.current?.getBoundingClientRect();
       if (!rect?.width || !rect.height) return;
