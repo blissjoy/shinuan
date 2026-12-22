@@ -162,9 +162,12 @@ class DesktopBehaviorEnginePoseTest {
     val rec = Rec()
     val rng = ScriptRandom()
     val e = sleepingEngine(rec, rng)
-    repeat(3) { e.onTap(0.83f, 0.68f) } // 第 1 次醒來，之後 WAKING 中點尾巴進 PET
-    // 若睡覺中那一次被計入，總計 3 次尾巴點擊就會 =4 次？此處只驗證未哈氣
-    assertTrue(e.state != BehaviorState.HISS)
+    e.onTap(0.83f, 0.68f) // 睡覺中：只叫醒，不計數
+    assertEquals(BehaviorState.WAKING, e.state)
+    repeat(3) { e.onTap(0.83f, 0.68f); tickFor(e, 0.2f) } // 醒後 3 次計入
+    assertTrue(e.state != BehaviorState.HISS) // 若睡覺中那次被計入，這裡就會是第 4 次而哈氣
+    e.onTap(0.83f, 0.68f) // 醒後第 4 次
+    assertEquals(BehaviorState.HISS, e.state)
   }
 
   @Test fun playEndsInPlayPoseThenRest() {

@@ -257,6 +257,14 @@ describe('連戳尾巴哈氣（D-262-16）', () => {
     expect(c.getState().hissing).toBe(false);
   });
 
+  it('第 1 次戳剛好在 10 秒前仍計入（閉區間，同 Game Core）', async () => {
+    const { c, advance } = setup();
+    for (let i = 0; i < 3; i++) await tapTail(c, advance); // 戳於 0、1.5、3 秒，現在 4.5 秒
+    advance(POKE_WINDOW_MS - 3 * PET_MS); // 現在剛好 10 秒
+    await c.pet('tail');
+    expect(c.getState().hissing).toBe(true);
+  });
+
   it('超過 10 秒的戳不計入', async () => {
     const { c, advance, hisses } = setup();
     for (let i = 0; i < 3; i++) await tapTail(c, advance);

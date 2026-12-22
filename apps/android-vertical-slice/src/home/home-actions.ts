@@ -9,7 +9,8 @@
  * sleep 於 pet／eat 播放中觸發：取消該動作計時並直接進入睡眠。
  * 連戳尾巴哈氣（D-262-16，數值照 Game Core 規格，App 不 import game-core，於此重述）：
  *   10 秒內第 4 次（超過 3 次）摸尾巴 → 哈氣 4 秒（取代該次摸尾巴，hissing=true、core 0），
- *   結束後冷卻 15 秒。只計入「實際被受理」的摸尾巴（睡覺中被擋、動作／哈氣進行中被忽略者不計）。
+ *   冷卻截止＝觸發時刻＋4＋15 秒（中斷不縮短）。動畫播放中的連點也計數，觸發時中斷進行中動畫；
+ *   睡覺中被擋、哈氣中與冷卻中的摸尾巴不計。
  */
 
 import type { TouchRegion } from '@shinuan/cat-rive-bridge';
@@ -169,7 +170,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       // 哈氣中與冷卻中不記錄（同 Game Core behavior-engine「4s 動畫＋15s 冷卻期間之 Poke 不記錄」）。
       if (region === 'tail' && state.hissing !== true && now() >= hissCooldownUntil) {
         const t = now();
-        tailPokes = tailPokes.filter((x) => t - x < POKE_WINDOW_MS);
+        tailPokes = tailPokes.filter((x) => t - x <= POKE_WINDOW_MS); // 閉區間，同 Game Core [now - 10s, now]
         tailPokes.push(t);
         if (tailPokes.length > POKE_TRIGGER_MIN_EXCLUSIVE) {
           await startHiss();
