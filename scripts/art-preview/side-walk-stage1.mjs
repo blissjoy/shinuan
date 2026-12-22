@@ -4,9 +4,9 @@
 // 產出（寫到 --out 目錄，預設不寫 Repo）：
 //   side-stand-assembly.png       側面站立裝配靜態預覽（短毛，不含 optionalParts）
 //   side-stand-assembly-long.png  側面站立裝配（長毛，顯示 optionalParts.side_chest_ruff）
-//   turn-4-frames.png             轉身 4 格連續對齊圖（正面 → turn_34 → turn_profile → 側面站立，含腳底基準線）
+//   turn-5-frames.png             轉身 5 格連續對齊圖（正面 → turn_15 → turn_34 → turn_profile → 側面站立，含腳底基準線；D11）
 //   slowmo-contact-sheet.png      0.35× 序列逐格 contact sheet（左上起算，格內數字＝序列編號）
-//   slowmo-0.35x.gif              0.35× 慢動作 GIF（含側面站立＋走路循環）
+//   slowmo-0.35x.gif              0.35× 慢動作 GIF（含 turn_15 橋接幀、側面站立＋走路循環）
 //   metrics.json                  AC-1／AC-2 量測數據
 // 側面零件依 `assets/cats/side_walk/manifest.json` 的 `layout`（D10）裝配：以來源中心 (512,512) 為基準等比縮放、
 // 順時針旋轉 rotDeg、將來源中心放到舞台 (x,y)，依 zOrder 由小到大合成；`optionalParts` 依毛長條件顯示。
@@ -168,7 +168,7 @@ export function loadStage1Layers(root = REPO_ROOT, size = 512) {
   for (const part of [...layout.parts, ...Object.values(layout.optionalParts ?? {})]) for (const layer of part.layers) need(part.slot, layer);
   for (const alt of Object.values(layout.alternateExpressions ?? {})) need(alt.slot, 'linework');
   const poses = {};
-  for (const p of ['pose_turn_34', 'pose_turn_profile', 'pose_side_crouch']) {
+  for (const p of ['pose_turn_15', 'pose_turn_34', 'pose_turn_profile', 'pose_side_crouch']) {
     poses[p] = [L(d.poses, `body_torso__${p}__fur_base.png`), L(d.poses, `body_torso__${p}__linework.png`)];
   }
   // 正面參考：ANCHOR_01 灰階整貓（唯讀），僅供對齊腳底基準線
@@ -188,7 +188,7 @@ export function renderFront(layers) {
   return c;
 }
 
-/** 整貓中間幀（turn_34、turn_profile、side_crouch）。 */
+/** 整貓中間幀（turn_15、turn_34、turn_profile、side_crouch）。 */
 export function renderPose(layers, poseId) {
   const c = newCanvas(layers.size, layers.size);
   stack(c, layers.poses[poseId]);
@@ -382,12 +382,12 @@ export function meanLuma(img) {
   return n ? sum / n : 0;
 }
 
-/** 讀兩份 manifest 並逐檔核對 29 檔（尺寸、colorType=6、bitDepth=8、SHA-256）。 */
+/** 讀兩份 manifest 並逐檔核對 31 檔（A 組 8 ＋ B 組 23，D11；尺寸、colorType=6、bitDepth=8、SHA-256）。 */
 export function verifyStage1Assets(root = REPO_ROOT) {
   const d = dirs(root);
   const posesManifest = JSON.parse(readFileSync(join(d.poses, 'manifest.json'), 'utf8'));
   const sideManifest = JSON.parse(readFileSync(join(d.side, 'manifest.json'), 'utf8'));
-  const newPoseFiles = ['turn_34', 'turn_profile', 'side_crouch'].flatMap((p) => ['fur_base', 'linework'].map((l) => `body_torso__pose_${p}__${l}.png`));
+  const newPoseFiles = ['turn_15', 'turn_34', 'turn_profile', 'side_crouch'].flatMap((p) => ['fur_base', 'linework'].map((l) => `body_torso__pose_${p}__${l}.png`));
   const rows = [];
   const check = (dir, name, entry) => {
     const path = join(dir, name);
@@ -410,6 +410,7 @@ export function buildSequence(layers) {
   const seq = [];
   const hold = 4; // 每個關鍵姿勢停留 4 tick（12fps 基準）
   seq.push({ label: 'front', canvas: renderFront(layers), ticks: hold });
+  seq.push({ label: 'turn_15', canvas: renderPose(layers, 'pose_turn_15'), ticks: hold });
   seq.push({ label: 'turn_34', canvas: renderPose(layers, 'pose_turn_34'), ticks: hold });
   seq.push({ label: 'turn_profile', canvas: renderPose(layers, 'pose_turn_profile'), ticks: hold });
   seq.push({ label: 'side_crouch', canvas: renderPose(layers, 'pose_side_crouch'), ticks: hold });
@@ -435,6 +436,7 @@ export function runPreview({ root = REPO_ROOT, out, size = 512 } = {}) {
   };
   const bboxes = {
     front: alphaBBoxOf(layers, (c) => stack(c, layers.front.anchor)),
+    pose_turn_15: alphaBBoxOf(layers, (c) => stack(c, layers.poses.pose_turn_15)),
     pose_turn_34: alphaBBoxOf(layers, (c) => stack(c, layers.poses.pose_turn_34)),
     pose_turn_profile: alphaBBoxOf(layers, (c) => stack(c, layers.poses.pose_turn_profile)),
     pose_side_crouch: alphaBBoxOf(layers, (c) => stack(c, layers.poses.pose_side_crouch)),
@@ -459,8 +461,9 @@ export function runPreview({ root = REPO_ROOT, out, size = 512 } = {}) {
   }
 
   const seq = buildSequence(layers);
-  const stand = seq[4].canvas;
-  const front = seq[0].canvas;
+  const bySeq = (label) => seq.find((s) => s.label === label).canvas;
+  const stand = bySeq('side_stand');
+  const front = bySeq('front');
   const standLong = renderSide(layers, { longCoat: true });
   const withLine = (c, y = baselineY) => { const kk = { width: c.width, height: c.height, data: new Uint8Array(c.data) }; drawBaseline(kk, y); return kk; };
 
@@ -468,7 +471,7 @@ export function runPreview({ root = REPO_ROOT, out, size = 512 } = {}) {
   const writePng = (name, canvas) => { const bytes = encodePng(canvas); writeFileSync(join(outDir, name), bytes); files[name] = { bytes: bytes.length, sha256: sha256(bytes) }; };
   writePng('side-stand-assembly.png', withLine(stand, Math.round(layoutFoot)));
   writePng('side-stand-assembly-long.png', withLine(standLong, Math.round(layoutFoot)));
-  writePng('turn-4-frames.png', tile([front, seq[1].canvas, seq[2].canvas, stand].map((c) => withLine(c)), { cols: 4 }));
+  writePng('turn-5-frames.png', tile([front, bySeq('turn_15'), bySeq('turn_34'), bySeq('turn_profile'), stand].map((c) => withLine(c)), { cols: 5 }));
   const sheet = tile(seq.map((s) => withLine(s.canvas)), { cols: 5 });
   const cell = size + 4;
   seq.forEach((_, i) => drawNumber(sheet, i, 4 + (i % 5) * cell + 6, 4 + Math.floor(i / 5) * cell + 6));
@@ -515,7 +518,7 @@ function parseArgs(argv) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const m = runPreview(parseArgs(process.argv.slice(2)));
-    console.log(`OK 29 檔核對 ${m.assets.passed}/${m.assets.total}；輸出 ${Object.keys(m.files).join(', ')}`);
+    console.log(`OK 31 檔核對 ${m.assets.passed}/${m.assets.total}；輸出 ${Object.keys(m.files).join(', ')}`);
     process.exit(m.assets.passed === m.assets.total ? 0 : 1);
   } catch (e) {
     console.error(`FAIL: ${e instanceof Error ? e.message : String(e)}`);

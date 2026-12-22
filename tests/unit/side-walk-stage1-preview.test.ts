@@ -17,12 +17,13 @@ afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 const sideManifest = JSON.parse(readFileSync(new URL('../../assets/cats/side_walk/manifest.json', import.meta.url), 'utf8'));
 
 describe('階段 1 入庫資產（AC-1）', () => {
-  it('29 檔皆 1024x1024、RGBA8（colorType=6）且 SHA-256 與兩份 manifest 一致', () => {
+  it('31 檔（A 組 8 ＋ B 組 23，含 D11 pose_turn_15）皆 1024x1024、RGBA8（colorType=6）且 SHA-256 與兩份 manifest 一致', () => {
     const v = preview.verifyStage1Assets();
-    expect(v.total).toBe(29);
+    expect(v.total).toBe(31);
+    expect(v.rows.map((r: { file: string }) => r.file)).toEqual(expect.arrayContaining(['body_torso__pose_turn_15__fur_base.png', 'body_torso__pose_turn_15__linework.png']));
     expect(v.sideManifestFilesCount).toBe(23);
     expect(v.rows.filter((r: { ok: boolean }) => !r.ok).map((r: { file: string }) => r.file)).toEqual([]);
-    expect(v.passed).toBe(29);
+    expect(v.passed).toBe(31);
   });
 });
 
@@ -93,18 +94,20 @@ describe('仿射與合成', () => {
 describe('合成預覽腳本端到端（AC-2／AC-3）', () => {
   it('runPreview 產出裝配圖／contact sheet／GIF／metrics，側面站立不溢出畫布且遠側較暗', () => {
     const m = preview.runPreview({ out: tmp, size: 256 });
-    for (const f of ['side-stand-assembly.png', 'side-stand-assembly-long.png', 'turn-4-frames.png', 'slowmo-contact-sheet.png', 'slowmo-0.35x.gif', 'metrics.json']) {
+    for (const f of ['side-stand-assembly.png', 'side-stand-assembly-long.png', 'turn-5-frames.png', 'slowmo-contact-sheet.png', 'slowmo-0.35x.gif', 'metrics.json']) {
       expect(existsSync(join(tmp, f)), f).toBe(true);
     }
     expect(readFileSync(join(tmp, 'slowmo-0.35x.gif')).subarray(0, 6).toString('ascii')).toBe('GIF89a');
-    expect(m.assets.passed).toBe(29);
+    expect(m.assets.passed).toBe(31);
+    expect(m.canvasOverflowOrTouchingEdge.pose_turn_15).toBe(false);
     expect(m.canvasOverflowOrTouchingEdge.side_stand).toBe(false);
     expect(m.canvasOverflowOrTouchingEdge.side_stand_long_coat).toBe(false);
     for (const t of Object.values(m.farTone) as Array<{ darker: boolean; alphaDifferingPixels: number }>) {
       expect(t.darker).toBe(true);
       expect(t.alphaDifferingPixels).toBe(0);
     }
-    expect(m.sequence).toHaveLength(21);
+    expect(m.sequence).toHaveLength(22);
+    expect(m.sequence.slice(0, 6).map((s: { label: string }) => s.label)).toEqual(['front', 'turn_15', 'turn_34', 'turn_profile', 'side_crouch', 'side_stand']);
     // 側面站立腳底與 layout 基準線（926）差距不超過輸出高度 3%
     expect(Math.abs(m.footBaseline.sideStandDeltaFromLayoutFoot)).toBeLessThan(256 * 0.03);
   }, 180000);
