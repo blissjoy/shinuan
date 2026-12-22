@@ -198,7 +198,14 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
   let ambientEnabled = false;
   let ambientReduced = false;
   const lastFrame: Partial<MotionFrame> = {};
-  const writeExpression = (): void => {
+  // 最近一次 patch 寫入之動作值（動作優先：ambient 僅在純待機時推進）。
+  const patched = { localMotionIndex: 0, lookX: 0, lookY: 0, turnDir: 0, tailStateIndex: 0 };
+  let lifeWrote = false;
+  const patchIsPure = (): boolean =>
+    patched.localMotionIndex === 0 && patched.lookX === 0 && patched.lookY === 0 && patched.turnDir === 0 && patched.tailStateIndex === 0;
+  const writeExpression = (patch: StageVmPatch): void => {
+    // 動作優先：patch 自帶非中性表情時以 patch 為準；兩者皆中性才寫推導表情。
+    if ((patch.eyelidExprIndex ?? 0) !== 0 || (patch.mouthExprIndex ?? 0) !== 0) return;
     const expr = deriveExpressionIndices(curCore, curSleeping, false);
     setNumber('eyelidExprIndex', expr.eyelidExprIndex);
     setNumber('mouthExprIndex', expr.mouthExprIndex);
@@ -208,6 +215,7 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
       if (lastFrame[key] === frame[key]) continue;
       setNumber(key, frame[key]);
       lastFrame[key] = frame[key];
+      lifeWrote = true;
     }
   };
   const life = new LifeMotion(
@@ -226,13 +234,17 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
   );
   const syncMotion = (): void => {
     const sleeping = curSleeping || curCore === 3;
-    const ambient = foreground && !sleeping && (curCore === 0 || curCore === 2);
+    const ambient = foreground && !sleeping && (curCore === 0 || curCore === 2) && patchIsPure();
     if (ambient !== ambientEnabled || reduced !== ambientReduced) {
       ambientEnabled = ambient;
       ambientReduced = reduced;
       life.reset(ambient, reduced);
     }
-    if (!ambient) writeFrame({ lookX: 0, lookY: 0, turnDir: 0, tailStateIndex: sleeping ? 6 : 0 });
+    if (!ambient && lifeWrote) {
+      // 生命動畫曾寫入：純待機（僅因背景／低動態停止）回靜止 frame；動作狀態不得覆寫動作值。
+      if (patchIsPure() && !sleeping) writeFrame({ lookX: 0, lookY: 0, turnDir: 0, tailStateIndex: 0 });
+      lifeWrote = false;
+    }
   };
 
   return {
@@ -267,13 +279,21 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
       } catch (e) {
         throw e instanceof StageError ? e : new StageError('contract', `動作寫入失敗：${msg(e)}`, e);
       }
-      for (const key of Object.keys(lastFrame) as (keyof MotionFrame)[]) delete lastFrame[key]; // 全量寫入已覆蓋動作欄位
+      // patch 已寫入之動作欄位成為目前值；生命動畫不再持有任何殘值。
+      for (const key of ['lookX', 'lookY', 'turnDir', 'tailStateIndex'] as const) {
+        const v = patch[key];
+        if (typeof v === 'number') {
+          patched[key] = v;
+          lastFrame[key] = v;
+        }
+      }
+      if (typeof patch.localMotionIndex === 'number') patched.localMotionIndex = patch.localMotionIndex;
+      lifeWrote = false;
       const hasCore = typeof patch.coreAnimIndex === 'number';
       const hasSleep = typeof patch.isSleeping === 'boolean';
-      if (!hasCore && !hasSleep) return;
       if (hasCore) curCore = patch.coreAnimIndex as number;
       if (hasSleep) curSleeping = patch.isSleeping as boolean;
-      writeExpression();
+      if (hasCore || hasSleep) writeExpression(patch);
       syncMotion();
     },
     idleCheck: () => {

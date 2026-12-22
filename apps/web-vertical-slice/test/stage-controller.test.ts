@@ -10,7 +10,7 @@ import {
   type RiveRuntimeFacade,
   type ViewModelInstanceLike,
 } from '@shinuan/cat-rive-web';
-import { CAT_MAIN_VM_PROPERTIES, deriveExpressionIndices } from '../../../packages/cat-rive-bridge/src/index';
+import { CAT_MAIN_VM_PROPERTIES, TOUCH_REACTIONS, deriveExpressionIndices } from '../../../packages/cat-rive-bridge/src/index';
 import { describe, expect, it } from 'vitest';
 import { RIVE_CONTROL_MODE_LABEL, StageError, liveStageCount, mountCatStage, type StageStats } from '../src/rive-stage/stage-controller';
 
@@ -232,14 +232,82 @@ describe('生命動畫（setMotionMode／tickMotion）', () => {
     return { f, stage, prop };
   };
 
-  it('applyAction 帶 coreAnimIndex／isSleeping 時以 deriveExpressionIndices 寫入表情編號與睡眠尾巴狀態', async () => {
+  it('applyAction 帶 coreAnimIndex／isSleeping 時（中性表情）以 deriveExpressionIndices 寫入表情編號，尾巴取自 patch', async () => {
     const { stage, prop } = await mount();
-    stage.applyAction({ ...ZERO_PATCH, coreAnimIndex: 3, isSleeping: true });
+    stage.applyAction({ ...ZERO_PATCH, coreAnimIndex: 3, isSleeping: true, tailStateIndex: 6 });
     const expr = deriveExpressionIndices(3, true, false);
     expect(prop('eyelidExprIndex').value).toBe(expr.eyelidExprIndex);
     expect(prop('mouthExprIndex').value).toBe(expr.mouthExprIndex);
     expect(prop('tailStateIndex').value).toBe(6);
     stage.dispose();
+  });
+
+  it('摸頭 patch：尾巴維持 TOUCH_REACTIONS.head，表情取 patch，tickMotion 不寫入', async () => {
+    const { f, stage, prop } = await mount();
+    stage.setMotionMode(true, false);
+    stage.applyAction({ ...ZERO_PATCH, coreAnimIndex: 5, eyelidExprIndex: 1, ...TOUCH_REACTIONS.head });
+    expect(prop('tailStateIndex').value).toBe(TOUCH_REACTIONS.head.tailStateIndex);
+    expect(prop('eyelidExprIndex').value).toBe(1);
+    const total = () => f.inputs.reduce((n, i) => n + i.writes + i.fires, 0);
+    const before = total();
+    for (let i = 0; i < 200; i++) stage.tickMotion(50);
+    expect(total()).toBe(before);
+    stage.dispose();
+  });
+
+  it('翻肚 patch：eyelid 與 tail 不被覆寫，tickMotion 不寫入', async () => {
+    const { f, stage, prop } = await mount();
+    stage.setMotionMode(true, false);
+    stage.applyAction({ ...ZERO_PATCH, localMotionIndex: 5, eyelidExprIndex: 1, tailStateIndex: 1 });
+    expect(prop('eyelidExprIndex').value).toBe(1);
+    expect(prop('tailStateIndex').value).toBe(1);
+    const total = () => f.inputs.reduce((n, i) => n + i.writes + i.fires, 0);
+    const before = total();
+    for (let i = 0; i < 200; i++) stage.tickMotion(50);
+    expect(total()).toBe(before);
+    stage.dispose();
+  });
+
+  it('AUTONOMOUS 類 patch（core 1、lookX 0.3、turnDir 0.7、tail 1）值不被歸零', async () => {
+    const { stage, prop } = await mount();
+    stage.setMotionMode(true, false);
+    stage.applyAction({ ...ZERO_PATCH, coreAnimIndex: 1, lookX: 0.3, turnDir: 0.7, tailStateIndex: 1 });
+    expect(prop('lookX').value).toBe(0.3);
+    expect(prop('turnDir').value).toBe(0.7);
+    expect(prop('tailStateIndex').value).toBe(1);
+    for (let i = 0; i < 200; i++) stage.tickMotion(50);
+    expect(prop('lookX').value).toBe(0.3);
+    expect(prop('turnDir').value).toBe(0.7);
+    expect(prop('tailStateIndex').value).toBe(1);
+    stage.dispose();
+  });
+
+  it('純待機 patch 後 tickMotion 仍會寫入與眨眼', async () => {
+    const { stage, prop } = await mount();
+    stage.setMotionMode(true, false);
+    stage.applyAction({ ...ZERO_PATCH });
+    for (let i = 0; i < 200; i++) stage.tickMotion(50);
+    expect(prop('blinkTrigger').fires).toBeGreaterThanOrEqual(1);
+    expect(prop('lookX').writes + prop('turnDir').writes).toBeGreaterThan(0);
+    stage.dispose();
+  });
+
+  it('動作狀態下 setMotionMode(false) 不覆寫動作值；純待機生命動畫寫過後則回靜止 frame', async () => {
+    const a = await mount();
+    a.stage.setMotionMode(true, false);
+    a.stage.applyAction({ ...ZERO_PATCH, coreAnimIndex: 1, lookX: 0.3, turnDir: 0.7, tailStateIndex: 1 });
+    a.stage.setMotionMode(false, false);
+    expect(a.prop('lookX').value).toBe(0.3);
+    expect(a.prop('tailStateIndex').value).toBe(1);
+    a.stage.dispose();
+    const b = await mount();
+    b.stage.setMotionMode(true, false);
+    for (let i = 0; i < 200; i++) b.stage.tickMotion(50);
+    b.stage.setMotionMode(false, false);
+    expect(b.prop('lookX').value).toBe(0);
+    expect(b.prop('turnDir').value).toBe(0);
+    expect(b.prop('tailStateIndex').value).toBe(0);
+    b.stage.dispose();
   });
 
   it('前景 idle：tickMotion 推進後觸發眨眼並寫入視線欄位', async () => {
