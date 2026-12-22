@@ -860,9 +860,10 @@ describe('AC-4｜鐵律 B：2.5D 視差、零翻面、異色瞳不互換與跨�
 
 describe('AC-5｜CoreMotion 6 支 P0-B、TailTrack 8 態、LocalPhysics 0..4 與安全回退', () => {
   useRiveCli();
-  it('CoreMotion：6 支循環動畫 idle／walk／sit／sleep／eat／pet，入口為 idle', () => {
+  it('CoreMotion：6 支循環動畫 idle／walk／sit／sleep／eat／pet＋待機伸懶腰 idle_stretch，入口為 idle', () => {
     const l = layer('CoreMotion');
-    expect(states(l).map(stateAnimName)).toEqual(CORE_ANIMS);
+    expect(states(l).map(stateAnimName)).toEqual(['idle', 'idle_stretch', ...CORE_ANIMS.slice(1)]);
+    expect((animByName('idle_stretch').enums as Record<string, string>).loopValue).not.toBe('loop');
     expect(stateAnimName(entryTarget(l))).toBe('idle');
     for (const n of CORE_ANIMS) expect((animByName(n).enums as Record<string, string>).loopValue, n).toBe('loop');
   });
