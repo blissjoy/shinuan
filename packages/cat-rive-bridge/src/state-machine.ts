@@ -123,12 +123,17 @@ export interface SanitizedIndex<R> {
   readonly fallback: { readonly reason: R; readonly received: unknown } | null;
 }
 
+/** #262 PR-B 放行的主軌動作：`6=cat_loaf`、`7=play`、`14=side_sleep`（其餘 `8..13` 仍為 Phase C 保留，回退 `0`）。 */
+const PR_B_ENABLED_ANIM_INDICES: readonly number[] = Object.freeze([6, 7, 14]);
+
 /**
- * `coreAnimIndex` 數值消毒（§3.2、§4 第 3 點）：`0..5` 原值；Phase C 保留 `6..14`、
+ * `coreAnimIndex` 數值消毒（§3.2、§4 第 3 點）：`0..5` 原值；#262 PR-B 另放行 `6`（cat_loaf）、
+ * `7`（play）、`14`（side_sleep）原值；其餘 Phase C 保留（`8..13`）、
  * 非整數（含 `NaN`／`±Infinity`）、負值或超界值一律回退 `0 (idle)`。
  */
 export function sanitizeCoreAnimIndex(value: unknown): SanitizedIndex<CoreAnimFallbackReason> {
   if (isIntegerIn(value, 0, PHASE_B_IMPLEMENTED_ANIM_INDICES.length - 1)) return { index: value, fallback: null };
+  if (typeof value === 'number' && PR_B_ENABLED_ANIM_INDICES.includes(value)) return { index: value, fallback: null };
   let reason: CoreAnimFallbackReason;
   if (typeof value !== 'number') reason = 'unknown_animation_id';
   else if (!Number.isInteger(value)) reason = 'non_integer';
@@ -174,8 +179,10 @@ export function sanitizeLocalMotionIndex(value: unknown): SanitizedIndex<IndexFa
 const CORE_SLEEP = 3;
 const CORE_EAT = 4;
 const CORE_PET = 5;
-/** `cat_loaf`（臥息）；PR-B 啟用前 `sanitizeCoreAnimIndex` 仍回退 0，下列規則於啟用後自然生效。 */
+/** `cat_loaf`（臥息）；#262 PR-B 起 `sanitizeCoreAnimIndex` 放行 6，下列規則直接生效。 */
 const CORE_LOAF = 6;
+/** `side_sleep`（側睡，躺平閉眼）；PO D-262-09：眼皮／嘴型比照 `3 (sleep)`。 */
+const CORE_SIDE_SLEEP = 14;
 
 /** Track 3 表情推導的額外訊號（#262；皆為渲染層可得之現有訊號，不新增 Game Core 契約）。 */
 export interface ExpressionSignals {
@@ -196,7 +203,7 @@ export interface ExpressionIndices {
  * Track 3 眼皮／嘴型推導（§3.2，2026-12-03 Q2 定案：眼皮／嘴型**分軌獨立優先序**，各自由高至低取首次命中）。
  *
  * 眼皮 `eyelidExprIndex`：
- * 1. `isSleeping` 或 `coreAnimIndex === 3 (sleep)` → `2 (sleep_closed)`
+ * 1. `isSleeping`、`coreAnimIndex === 3 (sleep)` 或 `14 (side_sleep)` → `2 (sleep_closed)`
  * 2. `isHealthCritical` → `4 (sad_droopy)`
  * 3. `coreAnimIndex === 5 (pet)` → `1 (happy_squint)`
  * 4. `drowsyTransition`（入睡前／剛醒過場）或 `coreAnimIndex === 6 (cat_loaf)` → `5 (sleepy_half)`
@@ -205,7 +212,7 @@ export interface ExpressionIndices {
  * 連動規則（PO D-262-03）：嘴型判定為 `5 (yawn)` 時，眼皮一律 `1 (happy_squint)`，覆蓋下列眼皮優先序。
  *
  * 嘴型 `mouthExprIndex`：
- * 1. `isSleeping` 或 `coreAnimIndex === 3 (sleep)` → `0 (smile)`
+ * 1. `isSleeping`、`coreAnimIndex === 3 (sleep)` 或 `14 (side_sleep)` → `0 (smile)`
  * 2. `hissing`（`soundId === 'hiss'`）→ `4 (hiss_angry)`
  * 3. `coreAnimIndex === 4 (eat)` → `2 (eat_open)`（危急進食呈現「委屈眼＋張嘴吃」）
  * 4. `yawnRequested` → `5 (yawn)`
@@ -214,7 +221,7 @@ export interface ExpressionIndices {
  *
  * `3=angry_brow`／`3=grumpy_frown` 留待 Phase C，目前不產生。
  * `coreAnimIndex` 未消毒值會先經 `sanitizeCoreAnimIndex`（Phase C／非法值視同 `0 idle`）；
- * 唯臥息判定使用消毒前原值 `6 (cat_loaf)`，主軌未啟用前仍可呈現 `sleepy_half`。
+ * 臥息（`6 (cat_loaf)`）自 PR-B 起為放行值，消毒前後相同。
  */
 export function deriveExpressionIndices(
   coreAnimIndex: number,
@@ -224,7 +231,7 @@ export function deriveExpressionIndices(
 ): ExpressionIndices {
   const core = sanitizeCoreAnimIndex(coreAnimIndex).index;
   const loaf = coreAnimIndex === CORE_LOAF;
-  const sleeping = isSleeping === true || core === CORE_SLEEP;
+  const sleeping = isSleeping === true || core === CORE_SLEEP || core === CORE_SIDE_SLEEP;
   const critical = isHealthCritical === true;
   const hissing = signals.hissing === true;
   const drowsy = signals.drowsyTransition === true;

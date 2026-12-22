@@ -41,7 +41,7 @@
 
 ### 1.2 Phase B 嚴格邊界重申（對齊 `Master PRD v2.1.31` §7／§8.B.3 與 `PHASE-B-SPEC-MAP.md`）
 
-1. **正式 `AnimationId` 交付範圍：** Phase B Rive 主動畫軌（Track 1）**僅實作 6 支 P0-B 正式動作**（`idle`、`walk`、`sit`、`sleep`、`eat`、`pet`）。`P0-C`（`cat_loaf`、`play`）與 `P1`（`drag`、`drop`、`landing`、`turn_back_angry`、`sniff_and_turn_away`、`crouch_alert`、`side_sleep`）共 9 支正式動作一律留待 **Phase C**。idle 持續約 60 秒會由 Rive 內部播放一次伸懶腰（`idle_stretch`，約 1.5 秒），不經 ViewModel。
+1. **正式 `AnimationId` 交付範圍：** Phase B Rive 主動畫軌（Track 1）**僅實作 6 支 P0-B 正式動作**（`idle`、`walk`、`sit`、`sleep`、`eat`、`pet`）。`P0-C`（`cat_loaf`、`play`）與 `P1`（`drag`、`drop`、`landing`、`turn_back_angry`、`sniff_and_turn_away`、`crouch_alert`、`side_sleep`）共 9 支正式動作一律留待 **Phase C**。idle 持續約 60 秒會由 Rive 內部播放一次伸懶腰（`idle_stretch`，約 1.5 秒，使用專用姿勢槽 `slot_pose_stretch`），不經 ViewModel。
 2. **渲染層本地過渡節點分離：** `run_chase`、`jump_prep`、`jump_air`、`land_squash` 與 `turn_25d_parallax` 僅透過 `CatMainSM` 的本地物理 ViewModel 屬性（`localMotionIndex`、`turnDir`）驅動，**嚴禁新增或污染 `packages/contracts/src/behavior.ts` 的 `ANIMATION_IDS` 正式枚舉**。
 
 [↑ 回到頂部](#top)
@@ -190,9 +190,16 @@
 | `slot_body_torso` | `9` | `slot_body_torso-9` | 合成後 `body_torso` RGBA | 掛載於 `torso` 骨骼 |
 | `slot_chest_ruff` | `10` | `slot_chest_ruff-10` | 長毛時注入 `chest_ruff` RGBA；短毛注入 `1×1` 全透明 PNG | 避免短毛模型需維護第二套 `.riv` |
 | `slot_arm_L` / `slot_arm_R` | `11` / `12` | `slot_arm_L-11` / `slot_arm_R-12` | 合成後 `arm_L` / `arm_R` RGBA | 掛載於 `arm_L` / `arm_R` 骨骼 |
-| `slot_paw_pad_L` / `slot_paw_pad_R` | `13` / `14` | `slot_paw_pad_L-13` / `slot_paw_pad_R-14` | 染色後 `paw_pad_L` / `R` RGBA | 掛載於前掌底部；一般姿勢與靜態快照預設隱藏（`scene.rml` 各動畫 opacity 為 0，`REST_POSE_SLOTS` 不繪製），保留槽位（17/20 槽契約不變）供後續特寫／舉掌互動使用 |
+| `slot_paw_pad_L` / `slot_paw_pad_R` | `13` / `14` | `slot_paw_pad_L-13` / `slot_paw_pad_R-14` | 染色後 `paw_pad_L` / `R` RGBA | 掛載於前掌底部；一般姿勢與靜態快照預設隱藏（`scene.rml` 各動畫 opacity 為 0，`REST_POSE_SLOTS` 不繪製），保留槽位（17／24 槽契約不變）供後續特寫／舉掌互動使用 |
 | `slot_leg_L` / `slot_leg_R` | `15` / `16` | `slot_leg_L-15` / `slot_leg_R-16` | 合成後 `leg_L` / `leg_R` RGBA | 掛載於 `leg_L` / `leg_R` 骨骼 |
 | `slot_tail` | `17` | `slot_tail-17` | 合成後 `tail` RGBA | 綁定 `tail_1 → tail_2 → tail_3` 3 節骨骼（Track 2 獨立運作） |
+| `slot_pose_sleep_curl` | `18` | `slot_pose_sleep_curl-18` | 姿勢母片 `body_torso__pose_sleep_curl` 合成後 RGBA | 專用整身姿勢槽；蜷睡（`sleep` 動作使用）；選配槽位（全無＝17 槽；有則 18..24 須齊全，共 24 槽） |
+| `slot_pose_jump_leap` | `19` | `slot_pose_jump_leap-19` | 姿勢母片 `body_torso__pose_jump_leap` 合成後 RGBA | 專用整身姿勢槽；跳躍（本地 `local_jump_*` 使用）；選配槽位（全無＝17 槽；有則 18..24 須齊全，共 24 槽） |
+| `slot_pose_belly_roll` | `20` | `slot_pose_belly_roll-20` | 姿勢母片 `body_torso__pose_belly_roll` 合成後 RGBA | 專用整身姿勢槽；翻肚（本地 `local_belly_roll` 使用）；選配槽位（全無＝17 槽；有則 18..24 須齊全，共 24 槽） |
+| `slot_pose_loaf` | `21` | `slot_pose_loaf-21` | 姿勢母片 `body_torso__pose_loaf` 合成後 RGBA | 專用整身姿勢槽；臥息（`coreAnimIndex = 6 cat_loaf`）；選配槽位（全無＝17 槽；有則 18..24 須齊全，共 24 槽） |
+| `slot_pose_play` | `22` | `slot_pose_play-22` | 姿勢母片 `body_torso__pose_play` 合成後 RGBA | 專用整身姿勢槽；玩耍（`coreAnimIndex = 7 play`）；選配槽位（全無＝17 槽；有則 18..24 須齊全，共 24 槽） |
+| `slot_pose_side_sleep` | `23` | `slot_pose_side_sleep-23` | 姿勢母片 `body_torso__pose_side_sleep` 合成後 RGBA | 專用整身姿勢槽；側睡（`coreAnimIndex = 14 side_sleep`）；選配槽位（全無＝17 槽；有則 18..24 須齊全，共 24 槽） |
+| `slot_pose_stretch` | `24` | `slot_pose_stretch-24` | 姿勢母片 `body_torso__pose_stretch` 合成後 RGBA | 專用整身姿勢槽；伸懶腰（內部 `idle_stretch`，約 60 秒由 Rive 自行觸發，不經 ViewModel）；選配槽位（全無＝17 槽；有則 18..24 須齊全，共 24 槽） |
 
 - **內建靜態線稿件（直接打包於 `.riv` 內，不走毛色預合成）：** `eyelid_expr` 6 款線稿（`neutral`、`happy_squint`、`sleep_closed`、`angry_brow`、`sad_droopy`、`sleepy_half`）、`mouth_expr` 6 款（`smile`、`blep_tongue`、`eat_open`、`grumpy_frown`、`hiss_angry`、`yawn`）、`whiskers` 1 組。
 - **頭頂圖示錨點：** 導出 Bone / Node 名稱 `status_icon_anchor`，供前端依 `PetViewModel.behavior.iconIds`（`ICON_IDS` 8 種）掛載狀態氣泡。
@@ -209,12 +216,12 @@
 
 | 分層 | ViewModel 屬性名稱 | 型別 | 合法值域／枚舉對應 | 資料來源與驅動權責 |
 | --- | --- | :---: | --- | --- |
-| **Track 1（主動作）** | `coreAnimIndex` | `Number` | **Phase B 實作（P0-B 6 支）：** `0=idle`, `1=walk`, `2=sit`, `3=sleep`, `4=eat`, `5=pet`<br>**Phase C 保留槽位（Phase B 統一安全回退 `0=idle`）：** `6=cat_loaf`, `7=play`, `8=drag`, `9=drop`, `10=landing`, `11=turn_back_angry`, `12=sniff_and_turn_away`, `13=crouch_alert`, `14=side_sleep` | 唯讀映射 `PetViewModel.behavior.animationId`（嚴格對齊 `ANIMATION_IDS` 順序） |
+| **Track 1（主動作）** | `coreAnimIndex` | `Number` | **Phase B 實作（P0-B 6 支）：** `0=idle`, `1=walk`, `2=sit`, `3=sleep`, `4=eat`, `5=pet`<br>**#262 PR-B 提前放行（Phase C 款）：** `6=cat_loaf`, `7=play`, `14=side_sleep`（各自使用專用姿勢槽 `slot_pose_loaf`／`slot_pose_play`／`slot_pose_side_sleep`）<br>**Phase C 保留槽位（統一安全回退 `0=idle`）：** `8=drag`, `9=drop`, `10=landing`, `11=turn_back_angry`, `12=sniff_and_turn_away`, `13=crouch_alert` | 唯讀映射 `PetViewModel.behavior.animationId`（嚴格對齊 `ANIMATION_IDS` 順序） |
 | **Track 1（狀態旗標）** | `isSleeping` | `Boolean` | `true` / `false` | 唯讀映射 `PetViewModel.display.isSleeping` |
 | **Track 1（狀態旗標）** | `isHealthCritical` | `Boolean` | `true` / `false` | 唯讀映射 `PetViewModel.display.isHealthCritical`（僅切委屈眼皮與嘴型，不自算數值） |
 | **Track 2（獨立尾巴）** | `tailStateIndex` | `Number` | `0=neutral`, `1=question_mark`, `2=question_mark_tremble`, `3=slow_sway`, `4=fast_whip`, `5=tucked_drooped`, `6=curled_sleep`, `7=puffed_alert` | 唯讀映射 `PetViewModel.behavior.tailState`（嚴格對齊 `TAIL_STATES` 順序） |
-| **Track 3（表情線稿）** | `eyelidExprIndex` | `Number` | `0=neutral`, `1=happy_squint`, `2=sleep_closed`, `3=angry_brow`, `4=sad_droopy`, `5=sleepy_half`（#262 提前之 Phase C 款；開合度參考 `0.35`） | 由渲染層依 **眼皮獨立優先序**（2026-12-03 Q2 定案，由高至低取首次命中）決定：**連動優先（PO D-262-03）：** 嘴型判定為 `5 (yawn)` 時眼皮一律 `1 (happy_squint)`，覆蓋以下各條；其餘依序 `1.` `isSleeping` 或 `coreAnimIndex === 3 (sleep)` → `2 (sleep_closed)`；`2.` `isHealthCritical` → `4 (sad_droopy)`；`3.` `coreAnimIndex === 5 (pet)` → `1 (happy_squint)`；`4.` 入睡前／剛醒過場（渲染層 `drowsyTransition`）或 `coreAnimIndex === 6 (cat_loaf)` → `5 (sleepy_half)`；`5.` 其他 → `0 (neutral)`（`3=angry_brow` 留待 Phase C；超界值回退 `0`） |
-| **Track 3（表情線稿）** | `mouthExprIndex` | `Number` | `0=smile`, `1=blep_tongue`, `2=eat_open`, `3=grumpy_frown`, `4=hiss_angry`, `5=yawn`（`4`／`5` 為 #262 提前之 Phase C 款） | 由渲染層依 **嘴型獨立優先序**（2026-12-03 Q2 定案，由高至低取首次命中）決定：`1.` `isSleeping` 或 `coreAnimIndex === 3 (sleep)` → `0 (smile)`；`2.` `viewModel.behavior.soundId === 'hiss'` → `4 (hiss_angry)`；`3.` `coreAnimIndex === 4 (eat)` → `2 (eat_open)`（確保危急進食呈現「委屈眼＋張嘴吃」，不與咀嚼動畫衝突）；`4.` 打哈欠請求（渲染層 `yawnRequested`：睡醒時播一次、臥息時低頻偶發）→ `5 (yawn)`；`5.` `isHealthCritical` → `1 (blep_tongue)`；`6.` 其他 → `0 (smile)`（`3=grumpy_frown` 留待 Phase C；超界值回退 `0`） |
+| **Track 3（表情線稿）** | `eyelidExprIndex` | `Number` | `0=neutral`, `1=happy_squint`, `2=sleep_closed`, `3=angry_brow`, `4=sad_droopy`, `5=sleepy_half`（#262 提前之 Phase C 款；開合度參考 `0.35`） | 由渲染層依 **眼皮獨立優先序**（2026-12-03 Q2 定案，由高至低取首次命中）決定：**連動優先（PO D-262-03）：** 嘴型判定為 `5 (yawn)` 時眼皮一律 `1 (happy_squint)`，覆蓋以下各條；其餘依序 `1.` `isSleeping`、`coreAnimIndex === 3 (sleep)` 或 `14 (side_sleep)`（PO D-262-09） → `2 (sleep_closed)`；`2.` `isHealthCritical` → `4 (sad_droopy)`；`3.` `coreAnimIndex === 5 (pet)` → `1 (happy_squint)`；`4.` 入睡前／剛醒過場（渲染層 `drowsyTransition`）或 `coreAnimIndex === 6 (cat_loaf)` → `5 (sleepy_half)`；`5.` 其他 → `0 (neutral)`（`3=angry_brow` 留待 Phase C；超界值回退 `0`） |
+| **Track 3（表情線稿）** | `mouthExprIndex` | `Number` | `0=smile`, `1=blep_tongue`, `2=eat_open`, `3=grumpy_frown`, `4=hiss_angry`, `5=yawn`（`4`／`5` 為 #262 提前之 Phase C 款） | 由渲染層依 **嘴型獨立優先序**（2026-12-03 Q2 定案，由高至低取首次命中）決定：`1.` `isSleeping`、`coreAnimIndex === 3 (sleep)` 或 `14 (side_sleep)`（PO D-262-09） → `0 (smile)`；`2.` `viewModel.behavior.soundId === 'hiss'` → `4 (hiss_angry)`；`3.` `coreAnimIndex === 4 (eat)` → `2 (eat_open)`（確保危急進食呈現「委屈眼＋張嘴吃」，不與咀嚼動畫衝突）；`4.` 打哈欠請求（渲染層 `yawnRequested`：睡醒時播一次、臥息時低頻偶發）→ `5 (yawn)`；`5.` `isHealthCritical` → `1 (blep_tongue)`；`6.` 其他 → `0 (smile)`（`3=grumpy_frown` 留待 Phase C；超界值回退 `0`） |
 | **Track 3（自然眨眼）** | `blinkTrigger` | `Trigger` | 單次觸發 | 渲染層於清醒狀態每 `3~6 秒` 隨機觸發（僅驅動眼眶 Clipping Path 收合） |
 | **Track 4（本地互動）** | `lookX` | `Number` | `[-1.0, +1.0]`（對應眼球水平位移 `±9px`） | 手指／游標追蹤，超出範圍強制 `clamp` |
 | **Track 4（本地互動）** | `lookY` | `Number` | `[-1.0, +1.0]`（對應眼球垂直位移 `±6px`） | 手指／游標追蹤，超出範圍強制 `clamp` |
@@ -261,7 +268,7 @@
      - **跨中線微蹲（Squash-Pop，跨端鎖定，2026-12-03 P2 定案）：** 當 `turnDir` 的**有效正負號**改變時觸發一次微蹲事件（有效正負號取 `−1`／`+1`；`turnDir = 0` 時沿用上一個非零正負號，故抵達或停留在 `0` 皆**不**觸發，越過 `0` 至另一側始觸發）。微蹲為**以時間計之單次回彈動畫**（非以影格計），**規格鎖定峰值目標為 `scaleX ≈ 1.07`、`scaleY ≈ 0.94`**，於固定時長內以彈性曲線回到 `1.0 / 1.0`（`.riv` 僅決定微蹲**時長與彈性曲線**，不更動鎖定峰值目標；見第 4 點真相來源規則）。判定與播放由 **Rive `CatMainSM` 內部**依 `turnDir` 變化執行，宿主端僅平滑寫入 `turnDir` ViewModel 屬性，不另送微蹲屬性；微蹲期間再觸發則從頭重播、不疊加，作用於 `root` 疊乘後 `scaleX` 仍恆滿足 `>= 0.90`。
      - **異色瞳不變量：** `slot_eye_iris_L`（左藍）與 `slot_eye_iris_R`（右金）在整個 `turnDir ∈ [-1, +1]` 區間內永遠維持各自槽位與顏色，絕不鏡像對調。
 3. **未知與空值安全降級：**
-   - 於 ViewModel 寫入未實作之 Phase C `coreAnimIndex`（`6..14`）或非法負值／超界值時，狀態機轉移規則必須安全回退至 `0 (idle)`，並保持 `tailStateIndex` 獨立運作不閃退。
+   - 於 ViewModel 寫入未實作之 Phase C `coreAnimIndex`（`8..13`；`6`／`7`／`14` 自 #262 PR-B 起放行）或非法負值／超界值時，狀態機轉移規則必須安全回退至 `0 (idle)`，並保持 `tailStateIndex` 獨立運作不閃退。
    - 若 `PetViewModel.behavior.iconIds` 為空陣列，`status_icon_anchor` 隱藏氣泡；若有值則依陣列順序呈現對應圖示，嚴禁 UI 層自判門檻補塞圖示。
 4. **視差與表情幅度之真相來源（2026-12-03 P3 定案）：**
    - 鐵律 B 的五官前向位移量、雙耳反向位移與旋傾、尾巴繞移半徑、`pelvis/torso/head` 透視縮短比例、**微蹲時長與彈性曲線（不含微蹲峰值）**，以及鐵律 A 各 `eyelidExprIndex` 的開合度，**以 `SHINUAN-B2-01b` 目視驗收通過的 `shinuan_cat_core.riv` 為唯一真相來源**，本規格不鎖定這些微調數值。

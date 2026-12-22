@@ -23,6 +23,12 @@
     <ImageAsset file="../../cats/poses/body_torso__pose_jump_leap__fur_base.png" exportTypeValue="referenced" assetId="19" name="slot_pose_jump_leap" id="0:1028"/>
     <ImageAsset file="../../cats/poses/body_torso__pose_belly_roll__fur_base.png" exportTypeValue="referenced" assetId="20" name="slot_pose_belly_roll" id="0:1029"/>
 
+    <!-- SHINUAN-ART-262 PR-B：4 個新姿勢槽位（assetId 21..24；#308／#309） -->
+    <ImageAsset file="../../cats/poses/body_torso__pose_loaf__fur_base.png" exportTypeValue="referenced" assetId="21" name="slot_pose_loaf" id="0:1033"/>
+    <ImageAsset file="../../cats/poses/body_torso__pose_play__fur_base.png" exportTypeValue="referenced" assetId="22" name="slot_pose_play" id="0:1034"/>
+    <ImageAsset file="../../cats/poses/body_torso__pose_side_sleep__fur_base.png" exportTypeValue="referenced" assetId="23" name="slot_pose_side_sleep" id="0:1035"/>
+    <ImageAsset file="../../cats/poses/body_torso__pose_stretch__fur_base.png" exportTypeValue="referenced" assetId="24" name="slot_pose_stretch" id="0:1036"/>
+
     <!-- 10 個靜態線稿件：預設 embedded 直接打包（eyelid_expr 5、mouth_expr 4、whiskers 1） -->
     <ImageAsset file="../../cats/exotic_flat_face/eyelid_expr__neutral__linework.png" name="eyelid_expr__neutral__linework" id="0:1017"/>
     <ImageAsset file="../../cats/exotic_flat_face/eyelid_expr__happy_squint__linework.png" name="eyelid_expr__happy_squint__linework" id="0:1018"/>

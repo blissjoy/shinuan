@@ -268,16 +268,21 @@ describe('handle 寫入與 hostNormalize', () => {
     expect(await h.setCoreAnim(3)).toEqual({ requested: 3, applied: 3, readBack: 3, rule: null });
     expect((await h.readState()).coreAnimIndex).toBe(3);
   });
-  it('setCoreAnim：非 0..5 整數回退 0（idle）', async () => {
+  it('setCoreAnim：非 0..5／6／7／14 整數回退 0（idle）', async () => {
     const rig = makeRig();
     const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
     await h.setCoreAnim(4);
-    for (const bad of [6, 14, -1, 2.5, Number.NaN]) {
+    for (const bad of [8, 13, 15, -1, 2.5, Number.NaN]) {
       const r = await h.setCoreAnim(bad);
       expect(r.applied).toBe(0);
       expect(r.readBack).toBe(0);
       expect(r.rule).toBe('fallback-idle(0)');
     }
+  });
+  it('setCoreAnim：PR-B 放行 6／7／14 直接寫入', async () => {
+    const rig = makeRig();
+    const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
+    for (const v of [6, 7, 14]) expect(await h.setCoreAnim(v)).toEqual({ requested: v, applied: v, readBack: v, rule: null });
   });
   it('setSleeping 寫入並讀回', async () => {
     const rig = makeRig();
@@ -331,7 +336,8 @@ describe('handle 寫入與 hostNormalize', () => {
     expect(hostNormalize('lookY', 0.25)).toEqual({ value: 0.25, adjusted: false, rule: null });
     expect(hostNormalize('tailStateIndex', 99)).toEqual({ value: 99, adjusted: false, rule: null });
     expect(hostNormalize('coreAnimIndex', 5).value).toBe(5);
-    expect(hostNormalize('coreAnimIndex', 6).value).toBe(0);
+    expect(hostNormalize('coreAnimIndex', 6).value).toBe(6); // #262 PR-B 放行 cat_loaf
+    expect(hostNormalize('coreAnimIndex', 8).value).toBe(0);
   });
 });
 

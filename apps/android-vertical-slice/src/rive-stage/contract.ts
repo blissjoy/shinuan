@@ -59,8 +59,10 @@ export const VM_PROPERTIES: readonly VmPropertySpec[] = MANIFEST_VM_PROPERTIES;
 
 /** 契約 §3.2「超出範圍強制 clamp」的 Number 屬性（值域 [-1,+1]）。 */
 export const CLAMPED_PROPERTIES = ['lookX', 'lookY', 'turnDir', 'petTilt'] as const;
-/** 契約 §3.2：Phase B 實作 `coreAnimIndex` 0..5；其餘統一安全回退 0（idle）。 */
+/** 契約 §3.2：`coreAnimIndex` 0..5（Phase B）加 6／7／14（PR-B 放行）；其餘統一安全回退 0（idle）。 */
 export const CORE_ANIM_PHASE_B_MAX = 5;
+/** PR-B（#262）放行的 Phase C 主軌：6=cat_loaf、7=play、14=side_sleep；8..13 仍回退 0。 */
+export const CORE_ANIM_PR_B_EXTRA: readonly number[] = [6, 7, 14];
 
 /** 宿主端寫入前的值域正規化（契約 §3.2）。 */
 export function hostNormalize(name: string, value: number): { value: number; adjusted: boolean; rule: string | null } {
@@ -69,7 +71,7 @@ export function hostNormalize(name: string, value: number): { value: number; adj
     return { value: v, adjusted: v !== value, rule: v !== value ? 'clamp[-1,1]' : null };
   }
   if (name === 'coreAnimIndex') {
-    const ok = Number.isInteger(value) && value >= 0 && value <= CORE_ANIM_PHASE_B_MAX;
+    const ok = Number.isInteger(value) && ((value >= 0 && value <= CORE_ANIM_PHASE_B_MAX) || CORE_ANIM_PR_B_EXTRA.includes(value));
     return { value: ok ? value : 0, adjusted: !ok, rule: ok ? null : 'fallback-idle(0)' };
   }
   return { value, adjusted: false, rule: null };

@@ -464,8 +464,13 @@ describe('TC-B2-03 Phase B 動作範圍與安全降級', () => {
     });
   });
 
-  it('Phase C 9 支（含 8=drag）以 AnimationId 傳入時確定性回退 0 (idle) 並記錄原因', () => {
-    for (const id of [...P0_C_ANIMATION_IDS, ...P1_ANIMATION_IDS]) {
+  it('PR-B 放行 cat_loaf(6)／play(7)／side_sleep(14)；其餘 Phase C（含 8=drag）以 AnimationId 傳入時確定性回退 0 (idle) 並記錄原因', () => {
+    for (const [id, idx] of [['cat_loaf', 6], ['play', 7], ['side_sleep', 14]] as const) {
+      const r = mapViewModelToRiveInputs(makeViewModel({ animationId: id }));
+      expect(r.coreAnimIndex).toBe(idx);
+      expect(r.diagnostics.coreAnimFallback).toBeNull();
+    }
+    for (const id of [...P0_C_ANIMATION_IDS, ...P1_ANIMATION_IDS].filter((x) => !['cat_loaf', 'play', 'side_sleep'].includes(x))) {
       const a = mapViewModelToRiveInputs(makeViewModel({ animationId: id }));
       const b = mapViewModelToRiveInputs(makeViewModel({ animationId: id }));
       expect(a.coreAnimIndex).toBe(0);
@@ -474,9 +479,9 @@ describe('TC-B2-03 Phase B 動作範圍與安全降級', () => {
     }
   });
 
-  it('數值輸入：6..14 回退 0；負值／超界／非整數／NaN／Infinity／非數字回退 0，零崩潰', () => {
-    for (let i = 0; i <= 5; i++) expect(sanitizeCoreAnimIndex(i)).toEqual({ index: i, fallback: null });
-    for (let i = 6; i <= 14; i++) {
+  it('數值輸入：8..13 回退 0（6、7、14 放行）；負值／超界／非整數／NaN／Infinity／非數字回退 0，零崩潰', () => {
+    for (const i of [0, 1, 2, 3, 4, 5, 6, 7, 14]) expect(sanitizeCoreAnimIndex(i)).toEqual({ index: i, fallback: null });
+    for (let i = 8; i <= 13; i++) {
       expect(sanitizeCoreAnimIndex(i)).toEqual({ index: 0, fallback: { reason: 'phase_c_reserved', received: i } });
     }
     expect(sanitizeCoreAnimIndex(8).index).toBe(0);
@@ -518,8 +523,10 @@ describe('TC-B2-03 Phase B 動作範圍與安全降級', () => {
         const s = mapViewModelToRiveInputs(makeViewModel({ animationId: anim, tailState: tail }));
         expect(s.tailStateIndex).toBe(ti);
         expect(s.diagnostics.tailStateFallback).toBeNull();
+        const prB: Record<string, number> = { cat_loaf: 6, play: 7, side_sleep: 14 };
         const expectedCore = P0_B_ANIMATION_IDS.indexOf(anim as never);
-        expect(s.coreAnimIndex).toBe(expectedCore >= 0 ? expectedCore : 0);
+        const expected = expectedCore >= 0 ? expectedCore : (typeof anim === 'string' && anim in prB ? prB[anim]! : 0);
+        expect(s.coreAnimIndex).toBe(expected);
       });
     }
   });
@@ -632,10 +639,16 @@ describe('§3.2 狀態旗標透傳、表情推導、本地互動 clamp 與眨眼
       }
     }
     // 未消毒之 Phase C／非法值視同 idle
-    for (const bad of [8, 14, -1, Number.NaN]) {
+    for (const bad of [8, 15, -1, Number.NaN]) {
       expect(deriveExpressionIndices(bad, false, false)).toEqual({ eyelidExprIndex: E.neutral, mouthExprIndex: M.smile });
       expect(deriveExpressionIndices(bad, false, true)).toEqual({ eyelidExprIndex: E.sad_droopy, mouthExprIndex: M.blep_tongue });
     }
+    // 側睡（14）比照 sleep：眼皮 sleep_closed、嘴 smile（PO D-262-09），不論健康危急、嘴型訊號為何
+    expect(deriveExpressionIndices(14, false, false)).toEqual({ eyelidExprIndex: E.sleep_closed, mouthExprIndex: M.smile });
+    expect(deriveExpressionIndices(14, false, true)).toEqual({ eyelidExprIndex: E.sleep_closed, mouthExprIndex: M.smile });
+    expect(deriveExpressionIndices(14, true, false)).toEqual({ eyelidExprIndex: E.sleep_closed, mouthExprIndex: M.smile });
+    const sideSleep = mapViewModelToRiveInputs(makeViewModel({ animationId: 'side_sleep' }));
+    expect([sideSleep.coreAnimIndex, sideSleep.eyelidExprIndex, sideSleep.mouthExprIndex]).toEqual([14, E.sleep_closed, M.smile]);
     // 經 mapViewModel：Phase C drag 回退 idle 後表情為正常；危急進食端到端
     const drag = mapViewModelToRiveInputs(makeViewModel({ animationId: 'drag' }));
     expect([drag.eyelidExprIndex, drag.mouthExprIndex]).toEqual([E.neutral, M.smile]);
@@ -686,9 +699,9 @@ describe('§3.2 狀態旗標透傳、表情推導、本地互動 clamp 與眨眼
     const idle = makeViewModel({ animationId: 'idle' });
     expect(mapViewModelToRiveInputs(idle, { drowsyTransition: true }).eyelidExprIndex).toBe(E.sleepy_half);
     expect(mapViewModelToRiveInputs(idle, { yawnRequested: true }).mouthExprIndex).toBe(M.yawn);
-    // 臥息經 mapViewModel：主軌仍回退 0（Phase C 未啟用），眼皮 sleepy_half
+    // 臥息經 mapViewModel：PR-B 起主軌為 6（cat_loaf），眼皮 sleepy_half
     const loaf = mapViewModelToRiveInputs(makeViewModel({ animationId: 'cat_loaf' }));
-    expect(loaf.coreAnimIndex).toBe(0);
+    expect(loaf.coreAnimIndex).toBe(6);
     expect(loaf.eyelidExprIndex).toBe(E.sleepy_half);
     expect(mapViewModelToRiveInputs(idle, { yawnRequested: false, drowsyTransition: false })).toMatchObject({ eyelidExprIndex: 0, mouthExprIndex: 0 });
     // 超界值消毒：iron-laws 眼皮 6 起回退 0

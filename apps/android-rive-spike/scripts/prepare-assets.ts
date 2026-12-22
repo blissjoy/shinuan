@@ -1,5 +1,5 @@
 /**
- * 階段 C 模式 A：在電腦端預合成 4 組外觀 × 20 槽 PNG，並（可選）推送到 S21。
+ * 階段 C 模式 A：在電腦端預合成 4 組外觀 × 24 槽 PNG，並（可選）推送到 S21。
  *
  * 用法（Repo 根目錄）：
  *   corepack pnpm exec tsx apps/android-rive-spike/scripts/prepare-assets.ts sync-manifest   # manifest → src/rivManifest.generated.ts
@@ -124,7 +124,7 @@ function checkContract(): void {
     if (riv.length !== manifest.size) problems.push(`assets/rive/shinuan_cat_core.riv size ${riv.length} 與 manifest ${manifest.size} 不符`);
     if (manifest.sha256 !== RIV_SHA256 || manifest.size !== RIV_SIZE) problems.push('contract RIV_SHA256／RIV_SIZE 與 manifest 不一致');
     if (manifest.viewModel !== VIEW_MODEL_NAME) problems.push('contract VIEW_MODEL_NAME 與 manifest.viewModel 不一致');
-    // 3. manifest 20 槽與公開匯出（STAGE_SLOT_ASSET_IDS／slotUniqueName）一致
+    // 3. manifest 24 槽與公開匯出（STAGE_SLOT_ASSET_IDS／slotUniqueName）一致
     manifest.slots.forEach((s, i) => {
       const n = PKG_SLOT_NAMES[i];
       if (!n || s.name !== n || s.assetId !== STAGE_SLOT_ASSET_IDS[n] || s.uniqueName !== pkgSlotUniqueName(n)) problems.push(`manifest.slots[${i}] 與 @shinuan/cat-compositor 公開匯出不一致`);
@@ -149,7 +149,7 @@ function checkContract(): void {
     console.error(`[prepare-assets] 契約比對失敗：\n- ${problems.join('\n- ')}`);
     process.exit(1);
   }
-  console.log(`[prepare-assets] 契約比對通過：20 槽（assetId／uniqueName）、12 VM 屬性（${VIEW_MODEL_NAME}）、${ARTBOARD_NAME}／${STATE_MACHINE_NAME}、4 組外觀、.riv SHA-256 ${RIV_SHA256.slice(0, 12)}…`);
+  console.log(`[prepare-assets] 契約比對通過：24 槽（assetId／uniqueName）、12 VM 屬性（${VIEW_MODEL_NAME}）、${ARTBOARD_NAME}／${STATE_MACHINE_NAME}、4 組外觀、.riv SHA-256 ${RIV_SHA256.slice(0, 12)}…`);
 }
 
 function precompose(): void {
@@ -180,7 +180,7 @@ function precompose(): void {
     const manifest = { variant: v.id, label: v.label, cacheKey: parts.cacheKey, resolution: parts.resolution, composeMs, encodeMs, files };
     writeJson(join(dir, 'manifest.json'), manifest);
     variants.push({ variant: v.id, cacheKey: parts.cacheKey, composeMs, encodeMs });
-    console.log(`[prepare-assets] ${v.id} @${RESOLUTION}: 20 槽（合成 ${composeMs.toFixed(1)} ms，PNG 編碼 ${encodeMs.toFixed(1)} ms，cacheKey ${parts.cacheKey.slice(0, 12)}…）`);
+    console.log(`[prepare-assets] ${v.id} @${RESOLUTION}: 24 槽（合成 ${composeMs.toFixed(1)} ms，PNG 編碼 ${encodeMs.toFixed(1)} ms，cacheKey ${parts.cacheKey.slice(0, 12)}…）`);
   }
 
   // 負向測試：保留合法簽章與 IHDR，其後改為固定花樣的無效位元組（IDAT／CRC 皆無效）

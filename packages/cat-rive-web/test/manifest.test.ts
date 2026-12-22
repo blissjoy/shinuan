@@ -38,7 +38,7 @@ describe('parseRivManifest', () => {
     const m = goodManifest();
     const r = parseRivManifest(m);
     expect(r.sha256).toBe('ab'.repeat(32));
-    expect(r.slots).toHaveLength(20);
+    expect(r.slots).toHaveLength(24);
     expect(r.vmProperties).toHaveLength(12);
   });
 

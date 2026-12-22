@@ -4,8 +4,8 @@
  * `check-contract` 會重新產生並逐字比對本檔，並以 @shinuan/cat-compositor／@shinuan/cat-rive-bridge 公開匯出核對。
  */
 
-export const RIV_MANIFEST_SHA256 = "e6b60025e4eb7718fe148855dd3944c53fbd1cc20fd222ad7a302ac4baf1cabf";
-export const RIV_MANIFEST_SIZE = 1101805;
+export const RIV_MANIFEST_SHA256 = "21f78d5880df3145fa4b628b85f060d944537362da602c7227f29b5433b05bf8";
+export const RIV_MANIFEST_SIZE = 1105578;
 export const MANIFEST_VIEW_MODEL = "CatMainVM";
 
 export const MANIFEST_SLOT_NAMES = [
@@ -29,6 +29,10 @@ export const MANIFEST_SLOT_NAMES = [
   "slot_pose_sleep_curl",
   "slot_pose_jump_leap",
   "slot_pose_belly_roll",
+  "slot_pose_loaf",
+  "slot_pose_play",
+  "slot_pose_side_sleep",
+  "slot_pose_stretch",
 ] as const;
 
 export const MANIFEST_SLOT_UNIQUE_NAMES: Readonly<Record<(typeof MANIFEST_SLOT_NAMES)[number], string>> = {
@@ -52,6 +56,10 @@ export const MANIFEST_SLOT_UNIQUE_NAMES: Readonly<Record<(typeof MANIFEST_SLOT_N
   "slot_pose_sleep_curl": "slot_pose_sleep_curl-18",
   "slot_pose_jump_leap": "slot_pose_jump_leap-19",
   "slot_pose_belly_roll": "slot_pose_belly_roll-20",
+  "slot_pose_loaf": "slot_pose_loaf-21",
+  "slot_pose_play": "slot_pose_play-22",
+  "slot_pose_side_sleep": "slot_pose_side_sleep-23",
+  "slot_pose_stretch": "slot_pose_stretch-24",
 };
 
 export const MANIFEST_VM_PROPERTIES = [

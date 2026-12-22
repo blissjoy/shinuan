@@ -76,6 +76,10 @@ const POSE_SLOTS: ReadonlyArray<readonly [string, string]> = [
   ['slot_pose_sleep_curl', 'body_torso__pose_sleep_curl__fur_base.png'],
   ['slot_pose_jump_leap', 'body_torso__pose_jump_leap__fur_base.png'],
   ['slot_pose_belly_roll', 'body_torso__pose_belly_roll__fur_base.png'],
+  ['slot_pose_loaf', 'body_torso__pose_loaf__fur_base.png'],
+  ['slot_pose_play', 'body_torso__pose_play__fur_base.png'],
+  ['slot_pose_side_sleep', 'body_torso__pose_side_sleep__fur_base.png'],
+  ['slot_pose_stretch', 'body_torso__pose_stretch__fur_base.png'],
 ];
 const EYELIDS = ['neutral', 'happy_squint', 'sleep_closed', 'angry_brow', 'sad_droopy', 'sleepy_half'] as const;
 const MOUTHS = ['smile', 'blep_tongue', 'eat_open', 'grumpy_frown', 'hiss_angry', 'yawn'] as const;
@@ -136,6 +140,8 @@ const STAGE_ANCHORS: ReadonlyArray<readonly [string, number, number]> = [
 ];
 
 const CORE_ANIMS = ['idle', 'walk', 'sit', 'sleep', 'eat', 'pet'];
+/** #262 PR-B 啟用之主軌動作（coreAnimIndex → 動畫名）。 */
+const CORE_EXTRA: ReadonlyArray<readonly [number, string]> = [[6, 'cat_loaf'], [7, 'play'], [14, 'side_sleep']];
 const TAIL_ANIMS = ['neutral', 'question_mark', 'question_mark_tremble', 'slow_sway', 'fast_whip', 'tucked_drooped', 'curled_sleep', 'puffed_alert'].map((n) => `tail_${n}`);
 const LOCAL_ANIMS = ['local_none', 'local_run_chase', 'local_jump_prep', 'local_jump_air', 'local_land_squash', 'local_belly_roll'];
 const NO_FLIP_NODES = ['root', 'pelvis', 'torso', 'head'];
@@ -584,7 +590,7 @@ describe('AC-2｜Artboard、CatMainSM、Image Asset 槽位與骨架樹命名', (
     }
   });
 
-  it('13 個靜態線稿為 embedded ImageAsset，且全部 Asset 恰為 33 個（17 動態＋3 姿勢＋13 靜態）', () => {
+  it('13 個靜態線稿為 embedded ImageAsset，且全部 Asset 恰為 37 個（17 動態＋7 姿勢＋13 靜態；#262 PR-B 新增 4 姿勢）', () => {
     const assets = inspectJson.roots.filter((r) => r.type === 'ImageAsset');
     expect(assets).toHaveLength(DYNAMIC_SLOTS.length + POSE_SLOTS.length + STATIC_ASSETS.length);
     for (const name of STATIC_ASSETS) {
@@ -862,25 +868,26 @@ describe('AC-5｜CoreMotion 6 支 P0-B、TailTrack 8 態、LocalPhysics 0..4 與
   useRiveCli();
   it('CoreMotion：6 支循環動畫 idle／walk／sit／sleep／eat／pet＋待機伸懶腰 idle_stretch，入口為 idle', () => {
     const l = layer('CoreMotion');
-    expect(states(l).map(stateAnimName)).toEqual(['idle', 'idle_stretch', ...CORE_ANIMS.slice(1)]);
+    expect(states(l).map(stateAnimName)).toEqual(['idle', 'idle_stretch', ...CORE_ANIMS.slice(1), ...CORE_EXTRA.map(([, n]) => n)]);
     expect((animByName('idle_stretch').enums as Record<string, string>).loopValue).not.toBe('loop');
     expect(stateAnimName(entryTarget(l))).toBe('idle');
-    for (const n of CORE_ANIMS) expect((animByName(n).enums as Record<string, string>).loopValue, n).toBe('loop');
+    for (const n of [...CORE_ANIMS, ...CORE_EXTRA.map(([, x]) => x)]) expect((animByName(n).enums as Record<string, string>).loopValue, n).toBe('loop');
   });
 
-  it('CoreMotion：每個非 idle 狀態皆具 coreAnimIndex < 0 與 >= 6 回退 idle 之轉移', () => {
+  it('CoreMotion：每個非 idle 狀態皆具 coreAnimIndex < 0 回退 idle 之轉移（超界與 8..13 由下一則確定性回退測試涵蓋）', () => {
     const l = layer('CoreMotion');
     for (const s of states(l).filter((x) => stateAnimName(x) !== 'idle')) {
       const toIdle = transitions(s).filter((t) => stateAnimName(byId.get(str(t, 'stateToId')) as RNode) === 'idle');
       const ops = toIdle.flatMap((t) => vmConds(t).filter((c) => c.prop === 'coreAnimIndex').map((c) => `${c.op}:${String(c.value)}`));
-      expect(ops, stateAnimName(s)).toEqual(expect.arrayContaining(['lessThan:0', 'greaterThanOrEqual:6']));
+      expect(ops, stateAnimName(s)).toEqual(expect.arrayContaining(['lessThan:0']));
     }
   });
 
-  it('CoreMotion：0..5 對應 6 支動作；Phase C 6..14、負值、超界與非整數一律確定性回退 idle（任一起始狀態）', () => {
+  it('CoreMotion：0..5 對應 6 支動作，6／7／14 對應 cat_loaf／play／side_sleep（#262 PR-B）；8..13、負值、超界與非整數一律確定性回退 idle（任一起始狀態）', () => {
     const l = layer('CoreMotion');
     for (const [i, n] of CORE_ANIMS.entries()) expect(settleIndexLayer(l, 'coreAnimIndex', i)).toBe(n);
-    const invalid = [-1, -5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 99, 2.5];
+    for (const start of states(l)) for (const [i, n] of CORE_EXTRA) expect(settleIndexLayer(l, 'coreAnimIndex', i, start), `${stateAnimName(start)} → ${i}`).toBe(n);
+    const invalid = [-1, -5, 8, 9, 10, 11, 12, 13, 15, 99, 2.5];
     for (const start of states(l)) for (const v of invalid) expect(settleIndexLayer(l, 'coreAnimIndex', v, start), `${stateAnimName(start)} → ${v}`).toBe('idle');
   });
 
