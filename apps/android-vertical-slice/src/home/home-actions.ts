@@ -166,9 +166,10 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     getState: () => state,
     async pet(region) {
       if (disposed || blockedBySleep()) return;
-      // 每次戳尾巴都計數（同 Game Core 逐次計 PokePet），動畫播放中的連點也算；
+      // 點身體下半部（摸背 back 或尾巴 tail）都算一次戳（D-262-18），點頭不算；
+      // 每次都計數（同 Game Core 逐次計 PokePet），動畫播放中的連點也算；
       // 哈氣中與冷卻中不記錄（同 Game Core behavior-engine「4s 動畫＋15s 冷卻期間之 Poke 不記錄」）。
-      if (region === 'tail' && state.hissing !== true && now() >= hissCooldownUntil) {
+      if ((region === 'tail' || region === 'back') && state.hissing !== true && now() >= hissCooldownUntil) {
         const t = now();
         tailPokes = tailPokes.filter((x) => t - x <= POKE_WINDOW_MS); // 閉區間，同 Game Core [now - 10s, now]
         tailPokes.push(t);

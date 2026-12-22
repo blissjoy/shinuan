@@ -250,29 +250,43 @@ class OverlayRiveView(context: Context) : FrameLayout(context) {
         resetTimebase()
         return
       }
-      if (!framePacer.tryScheduleFrame(frameTimeNanos)) {
-        postFrame()
-        return
+      // 任何例外都不得讓畫面迴圈中斷（同一幀其他 FrameCallback 也會被連帶丟棄）：一律在 finally 續排下一幀
+      try {
+        renderOnce(frameTimeNanos)
+      } catch (t: Throwable) {
+        Log.e(TAG, "Render loop error", t)
+      } finally {
+        postFrame() // 貓咪持續播放待機動畫，故每幀持續排程
       }
-      val w = riveWorker
-      val art = artboardHandle
-      val sm = stateMachineHandle
-      val rs = riveSurface
-      if (w != null && art != null && sm != null && rs != null) {
-        val delta: Duration =
-          if (lastFrameTimeNs == 0L) Duration.ZERO else (frameTimeNanos - lastFrameTimeNs).nanoseconds
-        lastFrameTimeNs = frameTimeNanos
-        try {
-          w.advanceStateMachine(sm, delta)
-          w.draw(art, sm, rs, Fit.Contain())
-          needsRedraw = false
-        } catch (e: Exception) {
-          Log.e(TAG, "Render loop error", e)
-        }
-      }
-      postFrame() // 貓咪持續播放待機動畫，故每幀持續排程
     }
   }
+
+  private fun renderOnce(frameTimeNanos: Long) {
+    if (!framePacer.tryScheduleFrame(frameTimeNanos)) return
+    val w = riveWorker
+    val art = artboardHandle
+    val sm = stateMachineHandle
+    val rs = riveSurface
+    if (w != null && art != null && sm != null && rs != null) {
+      val delta: Duration =
+        if (lastFrameTimeNs == 0L) Duration.ZERO else (frameTimeNanos - lastFrameTimeNs).nanoseconds
+      lastFrameTimeNs = frameTimeNanos
+      w.advanceStateMachine(sm, delta)
+      w.draw(art, sm, rs, Fit.Contain())
+      needsRedraw = false
+    }
+  }
+
+  /** 看門狗用：強制取消並重排畫面迴圈（不改變暫停狀態以外的任何東西）。 */
+  fun kickRendering() {
+    if (disposed) return
+    cancelFrame()
+    needsRedraw = true
+    postFrame()
+  }
+
+  /** 看門狗用：目前是否有排程中的畫面幀。 */
+  fun isFrameScheduled(): Boolean = frameScheduled
 
   private fun postFrame() {
     if (disposed || renderPaused || frameScheduled || !isAttachedToWindow) return

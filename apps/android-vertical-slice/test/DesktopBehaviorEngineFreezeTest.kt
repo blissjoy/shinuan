@@ -1,0 +1,72 @@
+package com.shinuan.vslice.overlay
+
+import kotlin.random.Random
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** #262 段 E 修正：懸浮窗凍結（tick 例外使迴圈中斷）的防線測試。 */
+class DesktopBehaviorEngineFreezeTest {
+  private class Sink : BehaviorOutput {
+    override fun setNumber(name: String, value: Float) {}
+    override fun setBoolean(name: String, value: Boolean) {}
+    override fun fireTrigger(name: String) {}
+    override fun onPosition(centerX: Float, footY: Float) {}
+  }
+
+  /** 長時間隨機操作（點擊、拖曳、旋轉）不得丟出例外；以多個種子模擬數小時。 */
+  @Test
+  fun soakWithRandomInputNeverThrows() {
+    for (seed in 1..40) {
+      val e = DesktopBehaviorEngine(Sink(), Random(seed))
+      e.setScreen(1080f, 2400f, 340f)
+      e.start(540f, 2400f)
+      val input = Random(seed * 7919)
+      var dragging = false
+      repeat(120_000) { // 約 33 分鐘（60Hz）
+        if (input.nextInt(400) == 0) {
+          when (input.nextInt(5)) {
+            0, 1 -> e.onTap(input.nextFloat(), input.nextFloat())
+            2 -> if (!dragging) { e.onDragStart(); dragging = true }
+            3 -> if (dragging) { e.onDragEnd(); dragging = false }
+            else -> if (input.nextInt(10) == 0) {
+              if (input.nextBoolean()) e.setScreen(2400f, 1080f, 340f) else e.setScreen(1080f, 2400f, 340f)
+            }
+          }
+        }
+        if (dragging) e.onDragMove(input.nextFloat() * 1080f, input.nextFloat() * 2400f)
+        val dt = if (input.nextInt(300) == 0) 0.5f else 1f / 60f // 偶發長間隔（鎖屏回來）
+        e.tick(dt.coerceAtMost(0.05f), dt)
+      }
+    }
+  }
+
+  /** 任何非拖曳狀態呼叫復原後，都進入回落並在數秒內回到正常循環（不卡死）。 */
+  @Test
+  fun recoverAfterErrorLeavesBadStateAndResumes() {
+    val e = DesktopBehaviorEngine(Sink(), Random(3))
+    e.setScreen(1080f, 2400f, 340f)
+    e.start(540f, 2400f)
+    repeat(600) { e.tick(1f / 60f) }
+    e.onTap(0.5f, 0.3f)
+    e.recoverAfterError()
+    assertTrue(e.state == BehaviorState.FALLING || e.state == BehaviorState.LAND_SQUASH)
+    repeat(600) { e.tick(1f / 60f) }
+    assertNotEquals(BehaviorState.FALLING, e.state)
+    assertNotEquals(BehaviorState.DRAGGING, e.state)
+  }
+
+  /** 拖曳中不復原（以手指為準），放開後正常回落。 */
+  @Test
+  fun recoverAfterErrorKeepsDragging() {
+    val e = DesktopBehaviorEngine(Sink(), Random(4))
+    e.setScreen(1080f, 2400f, 340f)
+    e.start(540f, 2400f)
+    e.onDragStart()
+    e.recoverAfterError()
+    assertEquals(BehaviorState.DRAGGING, e.state)
+    e.onDragEnd()
+    assertTrue(e.state == BehaviorState.FALLING || e.state == BehaviorState.LAND_SQUASH)
+  }
+}

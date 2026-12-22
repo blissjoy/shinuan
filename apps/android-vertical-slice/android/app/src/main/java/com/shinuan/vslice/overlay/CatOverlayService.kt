@@ -17,6 +17,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import android.view.Choreographer
@@ -43,6 +44,9 @@ import java.io.File
 class CatOverlayService : Service() {
   companion object {
     private const val TAG = "CatOverlayService"
+    private const val TAG_DIAG = "ShinuanOverlay"
+    private const val WATCHDOG_INTERVAL_MS = 1000L
+    private const val STALL_MS = 1500L
     const val ACTION_START = "com.shinuan.vslice.overlay.START"
     const val ACTION_STOP = "com.shinuan.vslice.overlay.STOP"
     const val EXTRA_CONFIG = "configJson"
@@ -117,16 +121,28 @@ class CatOverlayService : Service() {
     override fun doFrame(frameTimeNanos: Long) {
       tickScheduled = false
       if (!engineActive) return
-      // rawDt 未夾值（生命動畫 stall 偵測需要真實間隔）；dt 夾值後供引擎物理使用
-      val rawDt = if (lastTickNs == 0L) 0f else ((frameTimeNanos - lastTickNs) / 1_000_000_000f).coerceAtLeast(0f)
-      val dt = rawDt.coerceIn(0f, MAX_DT_SEC)
-      lastTickNs = frameTimeNanos
-      val e = engine
-      if (e != null) {
-        e.tick(dt, rawDt)
-        applyEnginePosition(e)
+      // 任何例外都不得讓 tick 迴圈中斷（否則懸浮窗凍結、且同一幀其他 FrameCallback 會被連帶丟棄）：一律在 finally 續排
+      try {
+        lastTickUptimeMs = SystemClock.uptimeMillis()
+        // rawDt 未夾值（生命動畫 stall 偵測需要真實間隔）；dt 夾值後供引擎物理使用
+        val rawDt = if (lastTickNs == 0L) 0f else ((frameTimeNanos - lastTickNs) / 1_000_000_000f).coerceAtLeast(0f)
+        val dt = rawDt.coerceIn(0f, MAX_DT_SEC)
+        lastTickNs = frameTimeNanos
+        val e = engine
+        if (e != null) {
+          try {
+            e.tick(dt, rawDt)
+          } catch (t: Throwable) {
+            Log.e(TAG_DIAG, "tick 例外，引擎改回落復原", t)
+            runCatching { e.recoverAfterError() }
+          }
+          applyEnginePosition(e)
+        }
+      } catch (t: Throwable) {
+        Log.e(TAG_DIAG, "tick 迴圈例外（已續排）", t)
+      } finally {
+        scheduleTick()
       }
-      scheduleTick()
     }
   }
 
@@ -140,6 +156,58 @@ class CatOverlayService : Service() {
     if (tickScheduled) Choreographer.getInstance().removeFrameCallback(tickCallback)
     tickScheduled = false
     lastTickNs = 0L
+  }
+
+  /** 螢幕關閉（SCREEN_OFF）到解鎖（USER_PRESENT）之間為 true；看門狗在此期間不介入。 */
+  @Volatile private var screenPaused = false
+  private var lastTickUptimeMs = 0L
+
+  private val watchdog = object : Runnable {
+    override fun run() {
+      try {
+        checkTickAlive()
+      } catch (t: Throwable) {
+        Log.w(TAG_DIAG, "看門狗例外：${t.message}")
+      }
+      if (started) mainHandler.postDelayed(this, WATCHDOG_INTERVAL_MS)
+    }
+  }
+
+  /**
+   * 看門狗（Handler 驅動，不依賴 Choreographer）：已解鎖且引擎啟用，但超過 [STALL_MS] 沒有 tick，
+   * 就強制取消並重排 tick 與畫面迴圈。只記狀態轉換（停滯偵測／恢復），不逐幀輸出。
+   */
+  private fun checkTickAlive() {
+    if (!engineActive) return
+    val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+    val interactive = pm.isInteractive
+    if (screenPaused) {
+      // 漏收 USER_PRESENT 的保險：螢幕已亮且沒有鎖屏，視同已解鎖
+      val km = getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
+      if (interactive && !km.isKeyguardLocked) {
+        Log.i(TAG_DIAG, "螢幕已亮且未鎖屏但仍為暫停，恢復 tick／畫面")
+        resumeAfterUnlock()
+      }
+      return
+    }
+    if (!interactive) return
+    val stalled = SystemClock.uptimeMillis() - lastTickUptimeMs
+    if (stalled > STALL_MS) {
+      Log.w(TAG_DIAG, "tick 停滯 ${stalled}ms（tickScheduled=$tickScheduled），強制重排")
+      pauseTick()
+      lastTickUptimeMs = SystemClock.uptimeMillis()
+      scheduleTick()
+      rootView?.kickRendering()
+    }
+  }
+
+  private fun resumeAfterUnlock() {
+    screenPaused = false
+    lastTickUptimeMs = SystemClock.uptimeMillis()
+    rootView?.resumeRendering()
+    rootView?.kickRendering()
+    pauseTick() // 清掉可能殘留的旗標再重排；lastTickNs 歸零，恢復後首幀 dt=0
+    scheduleTick()
   }
 
   private fun applyEnginePosition(e: DesktopBehaviorEngine) {
@@ -200,7 +268,10 @@ class CatOverlayService : Service() {
     engineActive = true
     e.start(params.x + sizePx / 2f, params.y + sizePx * FOOT_FRACTION)
     lastTickNs = 0L
+    lastTickUptimeMs = SystemClock.uptimeMillis()
     scheduleTick()
+    mainHandler.removeCallbacks(watchdog)
+    mainHandler.postDelayed(watchdog, WATCHDOG_INTERVAL_MS)
   }
 
   override fun onBind(intent: Intent?): IBinder? = null
@@ -355,13 +426,11 @@ class CatOverlayService : Service() {
       override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
           Intent.ACTION_SCREEN_OFF -> {
+            screenPaused = true
             pauseTick() // 鎖屏暫停物理 tick 與渲染
             rootView?.pauseRendering()
           }
-          Intent.ACTION_USER_PRESENT -> {
-            rootView?.resumeRendering()
-            scheduleTick() // lastTickNs 已歸零，恢復後首幀 dt=0，不會暴衝
-          }
+          Intent.ACTION_USER_PRESENT -> resumeAfterUnlock() // lastTickNs 歸零，恢復後首幀 dt=0，不會暴衝
           PowerManager.ACTION_POWER_SAVE_MODE_CHANGED -> applyPowerSave()
         }
       }

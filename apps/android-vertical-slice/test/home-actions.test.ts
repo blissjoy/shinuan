@@ -223,6 +223,32 @@ describe('連戳尾巴哈氣（D-262-16）', () => {
     advance(PET_MS);
   };
 
+  it('摸背 4 次觸發哈氣（D-262-18）', async () => {
+    const { c, advance, hisses } = setup();
+    for (let i = 0; i < 3; i++) { await c.pet('back'); advance(PET_MS); }
+    expect(c.getState().hissing).toBeFalsy();
+    await c.pet('back');
+    expect(c.getState().hissing).toBe(true);
+    expect(hisses).toEqual([true]);
+  });
+
+  it('背＋尾混合 4 次觸發哈氣', async () => {
+    const { c, advance } = setup();
+    for (const r of ['back', 'tail', 'back'] as const) { await c.pet(r); advance(PET_MS); }
+    expect(c.getState().hissing).toBeFalsy();
+    await c.pet('tail');
+    expect(c.getState().hissing).toBe(true);
+  });
+
+  it('點頭不計入戳', async () => {
+    const { c, advance, hisses } = setup();
+    for (let i = 0; i < 6; i++) { await c.pet('head'); advance(PET_MS); }
+    expect(c.getState().hissing).toBeFalsy();
+    for (let i = 0; i < 3; i++) { await c.pet('back'); advance(PET_MS); }
+    expect(c.getState().hissing).toBeFalsy();
+    expect(hisses).toEqual([]);
+  });
+
   it('第 3 次不觸發、第 4 次觸發哈氣，4 秒後恢復 idle', async () => {
     const { c, advance, hisses } = setup();
     for (let i = 0; i < 3; i++) await tapTail(c, advance);
