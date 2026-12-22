@@ -17,9 +17,10 @@
     "pose_stretch",
     "pose_turn_34",
     "pose_turn_profile",
-    "pose_side_crouch"
+    "pose_side_crouch",
+    "pose_turn_15"
   ],
-  "filesCount": 55,
+  "filesCount": 57,
   "files": [
     {
       "file": "body_torso__pose_sleep_curl__fur_base.png",
@@ -510,6 +511,26 @@
       "height": 1024,
       "bytes": 58814,
       "sha256": "0252f0147fe00cb39157b3c072dda718de3ddb4d469d4d1cbabb39b96910bd98"
+    },
+    {
+      "file": "body_torso__pose_turn_15__fur_base.png",
+      "partId": "body_torso",
+      "variantId": "pose_turn_15",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 427436,
+      "sha256": "fa9f593e7fd913d7e25cbd02d02e6a2460540d01aa2b1675e4c883a859bc5a6d"
+    },
+    {
+      "file": "body_torso__pose_turn_15__linework.png",
+      "partId": "body_torso",
+      "variantId": "pose_turn_15",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 156694,
+      "sha256": "4f763351f461f79db4e9ad354223bf0f4d602cb469fab9cba5fe26eb2249e1eb"
     },
     {
       "file": "body_torso__pose_turn_34__fur_base.png",
