@@ -1,6 +1,6 @@
 # AGENTS.md — 拾暖伴伴（shinuan）AI Agent 共用工程規範
 
-規則版本標記：RS-AGENTS-20261221-R1-7f3a9c2e
+規則版本標記：RS-AGENTS-20261222-R1-72ab3d48
 
 本文件適用於所有參與本專案的 AI Agent（Claude Manager、Claude Subagents、GitHub Copilot、Codex、ChatGPT、Gemini 及其他外部 AI 產出的內容）。
 角色專屬規則另見：`CLAUDE.md`（AI Manager）、`.claude/agents/*.md`（Subagents）、`.github/copilot-instructions.md`（Copilot）。
@@ -112,10 +112,10 @@ PRD 規格不明確、互相矛盾或實作上不可行：**停止相關部分�
 
 | 角色 | 能力與獨立性要求 | 現行優先／備援調度參考（不綁付費方案） |
 | --- | --- | --- |
-| 產品總指揮／規格與美術 | 需求拆解、AC、SPEC／Design、美術風格與進度協調；原則不寫程式碼（含 `scripts/`），僅於 PO 逐案書面授權時例外；美術相關程式中的「去背」與「資產入庫」得由 Gemini 擔任 Dev（D-302-05），Rive 建置不在此例外內 | Gemini |
+| 產品總指揮／規格與美術 | 需求拆解、AC、SPEC／Design、美術風格與進度協調；原則不寫程式碼（含 `scripts/`），僅於 PO 逐案書面授權時例外；美術相關程式中的「去背」與「資產入庫」得由本角色擔任 Dev（D-302-05），Rive 建置不在此例外內 | Gemini |
 | 工程主責（AI Manager／DEV） | 工程可行性、開工前 preflight、工程拆單、派 DEV 與核對交付；機械工作優先交由 Script；同案不得兼任獨立 Reviewer／QA | Claude Code（主視窗 Opus；機械工作 Script／Sonnet；`haiku` 限唯讀機械，不得 QA／Review） |
 | 獨立工程外審（Code Reviewer） | 唯讀、獨立上下文、未參與該案 DEV；於獨立 QA 前審查完整 diff（或具可信證據之增量）與規格符合性；任一合格入口對最終 Head 完成有效 `APPROVED` 即可，不需雙重外審 | 預設 Codex CLI（不預查額度）；Codex 無法執行或未產出結論時轉 `WAITING_PO`，由 PO 決定是否改以 ChatGPT 網頁版（PO 手動送審）；不自動切換 |
-| 獨立 QA | 獨立上下文／獨立 session，於 Repo 目錄樹外之 detached `git worktree` 針對已 `APPROVED` 最終 Head 實測，不得引用 DEV 自測或 Reviewer 摘要；報告寫入獨立輸出路徑 | 平常由 Gemini 主責（D-302-07）；PO 要求再驗一次（例如 Part B）或 Gemini 沒額度時，改由 GitHub Copilot 執行；Gemini 擔任 Dev 的 PR 由 Copilot 執行 QA（D-302-06），同案不得兼任 Dev 與 QA；亦可由 PO 於派工時指定 Claude 獨立 `qa` fallback（工具層唯讀隔離未實測前誠實標 `UNVERIFIED`）；未指定或指定者不可用時轉 `WAITING_PO`，不自動改派 |
+| 獨立 QA | 獨立上下文／獨立 session，於 Repo 目錄樹外之 detached `git worktree` 針對已 `APPROVED` 最終 Head 實測，不得引用 DEV 自測或 Reviewer 摘要；報告寫入獨立輸出路徑 | 平常由 Gemini 主責（D-302-07）；PO 要求再驗一次（例如 Part B）或 Gemini 沒額度時，改由 GitHub Copilot 執行；Gemini 擔任 Dev 的 PR 由 Copilot 執行 QA（D-302-06），同案不得兼任 Dev 與 QA；亦可由 PO 於派工時指定 Claude 獨立 `qa` fallback（工具層唯讀隔離未實測前誠實標 `UNVERIFIED`）；上述以外的情況，未指定或指定者不可用時轉 `WAITING_PO`，不自動改派 |
 | 純文件雙段獨立審查 | 結構／一致性檢核＋獨立內審→外部獨立複審，作者不得自審 | 現行由獨立 Gemini 內審＋外部跨模型複審（作者不得自審；無獨立人選則 `WAITING_PO`） |
 | 需求、範圍、例外與 Merge 核准 | R3-A／R3-B 唯一核准者與最終產品體驗驗收 | PO |
 
