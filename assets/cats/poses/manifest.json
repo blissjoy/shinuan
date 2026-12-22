@@ -528,8 +528,8 @@
       "layer": "linework",
       "width": 1024,
       "height": 1024,
-      "bytes": 125395,
-      "sha256": "bbfef6a18f95f7902485beb7eeb52b74e15a1953d34e437ceb48c17d2be801de"
+      "bytes": 140496,
+      "sha256": "38c57e86d40b856da600aa9c3e560e99354762f733b3837b4fd7b8d8b998c8b0"
     },
     {
       "file": "body_torso__pose_turn_profile__fur_base.png",
@@ -548,8 +548,8 @@
       "layer": "linework",
       "width": 1024,
       "height": 1024,
-      "bytes": 136528,
-      "sha256": "0be0e5af6dc3458f98ce5ab4b980c07fa54cff4364d7b1e71ca8661fe6ebb0a1"
+      "bytes": 145625,
+      "sha256": "ba8652703710304687d9e4ec43a9a5411b504d4e41f64821e03c61f832d3b09b"
     },
     {
       "file": "body_torso__pose_side_crouch__fur_base.png",
@@ -568,8 +568,8 @@
       "layer": "linework",
       "width": 1024,
       "height": 1024,
-      "bytes": 128640,
-      "sha256": "0acb80b40717dd705650ae2c9380bee877e7fce04943fbaedb17160bd034eda5"
+      "bytes": 139563,
+      "sha256": "8768c88816d5a7b13ecf6b51de79ffb6bef42f6af2814fa44ece07a759553ada"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "task": "SHINUAN-ART-SIDEWALK-01",
-  "pipelineVersion": "gemini-d7-preprocess/v1",
+  "pipelineVersion": "gemini-d7-d10-preprocess/v2",
   "canvas": {
     "width": 1024,
     "height": 1024,
@@ -9,6 +9,289 @@
   },
   "bodyVariant": "normal",
   "stage": 1,
+  "layout": {
+    "canvas": {
+      "width": 1024,
+      "height": 1024,
+      "footBaselineY": 926
+    },
+    "transformRule": "scale uniformly around source center (512,512) by scale, rotate clockwise by rotDeg, place source center at (x,y) on 1024x1024 stage; composite in ascending zOrder",
+    "parts": [
+      {
+        "id": "side_tail",
+        "slot": "side_tail",
+        "layers": [
+          "fur_base",
+          "linework"
+        ],
+        "zOrder": 10,
+        "x": 228,
+        "y": 385,
+        "scale": 0.54,
+        "rotDeg": -6,
+        "pivot": {
+          "x": 265,
+          "y": 485
+        }
+      },
+      {
+        "id": "side_leg_far",
+        "slot": "side_leg_far",
+        "layers": [
+          "fur_base",
+          "linework"
+        ],
+        "zOrder": 20,
+        "x": 415,
+        "y": 728,
+        "scale": 0.42,
+        "rotDeg": -6,
+        "pivot": {
+          "x": 405,
+          "y": 620
+        }
+      },
+      {
+        "id": "side_arm_far",
+        "slot": "side_arm_far",
+        "layers": [
+          "fur_base",
+          "linework"
+        ],
+        "zOrder": 25,
+        "x": 714,
+        "y": 732,
+        "scale": 0.45,
+        "rotDeg": 0,
+        "pivot": {
+          "x": 706,
+          "y": 615
+        }
+      },
+      {
+        "id": "side_torso",
+        "slot": "side_torso",
+        "layers": [
+          "fur_base",
+          "linework"
+        ],
+        "zOrder": 30,
+        "x": 502,
+        "y": 530,
+        "scale": 0.96,
+        "rotDeg": 0,
+        "pivot": {
+          "x": 502,
+          "y": 585
+        }
+      },
+      {
+        "id": "side_leg_near",
+        "slot": "side_leg_near",
+        "layers": [
+          "fur_base",
+          "linework"
+        ],
+        "zOrder": 40,
+        "x": 288,
+        "y": 735,
+        "scale": 0.46,
+        "rotDeg": 0,
+        "pivot": {
+          "x": 295,
+          "y": 615
+        }
+      },
+      {
+        "id": "side_arm_near",
+        "slot": "side_arm_near",
+        "layers": [
+          "fur_base",
+          "linework"
+        ],
+        "zOrder": 45,
+        "x": 616,
+        "y": 745,
+        "scale": 0.48,
+        "rotDeg": 0,
+        "pivot": {
+          "x": 608,
+          "y": 610
+        }
+      },
+      {
+        "id": "side_ear_far",
+        "slot": "side_ear_far",
+        "layers": [
+          "fur_base",
+          "linework"
+        ],
+        "zOrder": 55,
+        "x": 830,
+        "y": 274,
+        "scale": 0.36,
+        "rotDeg": 8,
+        "pivot": {
+          "x": 810,
+          "y": 310
+        }
+      },
+      {
+        "id": "side_head",
+        "slot": "side_head",
+        "layers": [
+          "fur_base",
+          "linework"
+        ],
+        "zOrder": 60,
+        "x": 718,
+        "y": 404,
+        "scale": 0.58,
+        "rotDeg": 0,
+        "pivot": {
+          "x": 645,
+          "y": 512
+        }
+      },
+      {
+        "id": "side_eye_iris_near",
+        "slot": "side_eye_iris",
+        "layers": [
+          "base"
+        ],
+        "zOrder": 64,
+        "x": 725,
+        "y": 410,
+        "scale": 0.092,
+        "rotDeg": 0,
+        "pivot": {
+          "x": 725,
+          "y": 410
+        }
+      },
+      {
+        "id": "side_eye_open_near",
+        "slot": "side_eye_open",
+        "layers": [
+          "linework"
+        ],
+        "zOrder": 66,
+        "x": 722,
+        "y": 410,
+        "scale": 0.148,
+        "rotDeg": 0,
+        "pivot": {
+          "x": 722,
+          "y": 410
+        }
+      },
+      {
+        "id": "side_eye_iris_far",
+        "slot": "side_eye_iris",
+        "layers": [
+          "base"
+        ],
+        "zOrder": 68,
+        "x": 858,
+        "y": 406,
+        "scale": 0.08,
+        "rotDeg": 0,
+        "pivot": {
+          "x": 858,
+          "y": 406
+        }
+      },
+      {
+        "id": "side_eye_open_far",
+        "slot": "side_eye_open",
+        "layers": [
+          "linework"
+        ],
+        "zOrder": 70,
+        "x": 856,
+        "y": 406,
+        "scale": 0.128,
+        "rotDeg": 0,
+        "pivot": {
+          "x": 856,
+          "y": 406
+        }
+      },
+      {
+        "id": "side_mouth_closed",
+        "slot": "side_mouth_closed",
+        "layers": [
+          "linework"
+        ],
+        "zOrder": 75,
+        "x": 815,
+        "y": 466,
+        "scale": 0.25,
+        "rotDeg": 0,
+        "pivot": {
+          "x": 815,
+          "y": 466
+        }
+      }
+    ],
+    "optionalParts": {
+      "side_chest_ruff": {
+        "visibleWhen": "coatLength == 'long'",
+        "slot": "side_chest_ruff",
+        "layers": [
+          "fur_base",
+          "linework"
+        ],
+        "zOrder": 50,
+        "x": 755,
+        "y": 585,
+        "scale": 0.4,
+        "rotDeg": 6,
+        "pivot": {
+          "x": 735,
+          "y": 530
+        }
+      }
+    },
+    "alternateExpressions": {
+      "side_eye_closed_near": {
+        "slot": "side_eye_closed",
+        "zOrder": 66,
+        "x": 722,
+        "y": 412,
+        "scale": 0.148,
+        "rotDeg": 0,
+        "pivot": {
+          "x": 722,
+          "y": 412
+        }
+      },
+      "side_eye_closed_far": {
+        "slot": "side_eye_closed",
+        "zOrder": 70,
+        "x": 856,
+        "y": 408,
+        "scale": 0.128,
+        "rotDeg": 0,
+        "pivot": {
+          "x": 856,
+          "y": 408
+        }
+      },
+      "side_mouth_open": {
+        "slot": "side_mouth_open",
+        "zOrder": 75,
+        "x": 815,
+        "y": 470,
+        "scale": 0.25,
+        "rotDeg": 0,
+        "pivot": {
+          "x": 815,
+          "y": 470
+        }
+      }
+    }
+  },
   "filesCount": 23,
   "files": [
     {
@@ -28,8 +311,8 @@
       "layer": "linework",
       "width": 1024,
       "height": 1024,
-      "bytes": 58927,
-      "sha256": "c9a8d9574f0031030389076732aaf1e5ab55b2412d9a0f83903e89edb3c83f42"
+      "bytes": 56442,
+      "sha256": "dd547f7668242ee51225af926b5da682bc8a57faf81a66ab9829e20884b8c9ed"
     },
     {
       "file": "side_head__normal__fur_base.png",
@@ -48,8 +331,8 @@
       "layer": "linework",
       "width": 1024,
       "height": 1024,
-      "bytes": 91228,
-      "sha256": "8fd6d5558164a2f75c914ecb20f6159146e22dbd1737b7a5771ccacd6db46b9c"
+      "bytes": 90078,
+      "sha256": "2f8f78a4e8d2efd86f0e88a51f0ff4d50a00987ffcefaeb301c3cac913ed298d"
     },
     {
       "file": "side_ear_far__normal__fur_base.png",
@@ -68,8 +351,8 @@
       "layer": "linework",
       "width": 1024,
       "height": 1024,
-      "bytes": 33740,
-      "sha256": "eb29b8e0bc0bca463bd4cf0767a6186cd39f747de9f2dc1ab9336ca7ce1cbde3"
+      "bytes": 33122,
+      "sha256": "c7424c4e90871cc2d97643fbe5d037dbb5d1ae73eef20bedd747095678dc74cc"
     },
     {
       "file": "side_chest_ruff__normal__fur_base.png",
@@ -88,8 +371,8 @@
       "layer": "linework",
       "width": 1024,
       "height": 1024,
-      "bytes": 64226,
-      "sha256": "5e1caa686e6473dcace6c1bbf72e2feb7a2346480af642a0cfd75a8d3975e3f8"
+      "bytes": 66394,
+      "sha256": "bf3686341d5ef0fbdf75b12d277c5d22e79373f7542494fa54ec36656b4c0d50"
     },
     {
       "file": "side_arm_near__normal__fur_base.png",
@@ -108,8 +391,8 @@
       "layer": "linework",
       "width": 1024,
       "height": 1024,
-      "bytes": 37858,
-      "sha256": "a8bc11b81c5f5928dc012e6c62b09d673322ebdb77edcd56e0303e78500e6dd0"
+      "bytes": 42573,
+      "sha256": "b5d404fc14c7f53b5d01a798edab79258e6832ae350f2013adc36ff666bd1acb"
     },
     {
       "file": "side_leg_near__normal__fur_base.png",
@@ -128,8 +411,8 @@
       "layer": "linework",
       "width": 1024,
       "height": 1024,
-      "bytes": 44339,
-      "sha256": "122adbc58f263acf31a67aaaa5e59a2758aae5e8be3a6e7b1378e2d0fa648a78"
+      "bytes": 52475,
+      "sha256": "e25b500cacea631aa7a7cf372a50609e384b79c631a41bab7bc7f427779b3c97"
     },
     {
       "file": "side_tail__normal__fur_base.png",
@@ -138,8 +421,8 @@
       "layer": "fur_base",
       "width": 1024,
       "height": 1024,
-      "bytes": 233809,
-      "sha256": "a76697f2a0feeb92f9590c5bf3bc3a03def2ed505e9928c711fa60089806a525"
+      "bytes": 191230,
+      "sha256": "53502ac686e4e66bd9caa11950dc0b9b1d4906dfc1c6965d96d616e51d450b21"
     },
     {
       "file": "side_tail__normal__linework.png",
@@ -148,8 +431,8 @@
       "layer": "linework",
       "width": 1024,
       "height": 1024,
-      "bytes": 58336,
-      "sha256": "a895c31e89b4b2d8a8d6fdb254c77bb8e446f475385dee4bd46cf6d0354db824"
+      "bytes": 46931,
+      "sha256": "fe023ebddcb52614c751b2c41d255272a4ec133e052bd27cfddeebbb0ef1dce4"
     },
     {
       "file": "side_arm_far__normal__fur_base.png",
@@ -168,8 +451,8 @@
       "layer": "linework",
       "width": 1024,
       "height": 1024,
-      "bytes": 37884,
-      "sha256": "7cb14676216fbb9aefe63812d6e4325d0a7c5954c4e0341615468ee0a449491c"
+      "bytes": 42575,
+      "sha256": "81249444e5751b7621f523a31ea45caf37c6f863660ce0bd76e381a442825aab"
     },
     {
       "file": "side_leg_far__normal__fur_base.png",
@@ -188,8 +471,8 @@
       "layer": "linework",
       "width": 1024,
       "height": 1024,
-      "bytes": 44410,
-      "sha256": "4fc09e73c644156c2e13fc70fcff49a1f5024645264ac6515f2bd66ba00c181a"
+      "bytes": 52473,
+      "sha256": "f886e1fd4ffc45bfdb10c1723e140b64cc696b0df3923503f78c8da1491417ab"
     },
     {
       "file": "side_eye_iris__normal__base.png",
@@ -208,8 +491,8 @@
       "layer": "linework",
       "width": 1024,
       "height": 1024,
-      "bytes": 94828,
-      "sha256": "4cf5bf2fdecd68492024615378a59f8b6934d1d1fcc3d30e531135c5c6aa2952"
+      "bytes": 130458,
+      "sha256": "0e1bf4b8259c34b05c8ceb3154d90739340e8c185b9de7d16b6a0ca45b9528e3"
     },
     {
       "file": "side_eye_closed__normal__linework.png",
@@ -218,8 +501,8 @@
       "layer": "linework",
       "width": 1024,
       "height": 1024,
-      "bytes": 46027,
-      "sha256": "68320f0a0e30a0a27c357e14435760bc703c2ba665da5e9a58706f4e997ebaa3"
+      "bytes": 66819,
+      "sha256": "5a4d8f48c98ed33b752a2517d74b84255752c5ab32e922241974d235b072f2d5"
     },
     {
       "file": "side_mouth_closed__normal__linework.png",
@@ -228,8 +511,8 @@
       "layer": "linework",
       "width": 1024,
       "height": 1024,
-      "bytes": 50758,
-      "sha256": "15c896ed9031860ab62a1fe4e1c1bbde0fd9efa858e5de43aa1a14005f05c5ad"
+      "bytes": 41486,
+      "sha256": "0efd3abf78d7e7a2341e9caa4a949075ef020deff4e1bcae59efdbafb0406898"
     },
     {
       "file": "side_mouth_open__normal__linework.png",
@@ -238,8 +521,8 @@
       "layer": "linework",
       "width": 1024,
       "height": 1024,
-      "bytes": 62212,
-      "sha256": "5cc9a39cd5919d51979010a63b51f5cf23679eb62fbe7f3b4771e4305c29dc90"
+      "bytes": 56648,
+      "sha256": "424644de44b0695983887417983b943e1282bac4fd501a38416b9702ea3f24e3"
     }
   ]
 }
