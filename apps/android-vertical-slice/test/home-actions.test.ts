@@ -293,6 +293,22 @@ describe('連戳尾巴哈氣（D-262-16）', () => {
     expect(c.getState().hissing).toBeFalsy();
   });
 
+  it('哈氣被睡覺中斷，冷卻仍自觸發起算 19 秒（同 Game Core）', async () => {
+    const { c, advance } = setup();
+    for (let i = 0; i < 3; i++) await tapTail(c, advance);
+    await c.pet('tail');
+    expect(c.getState().hissing).toBe(true);
+    advance(1_000);
+    await c.sleep();
+    await c.wake();
+    for (let i = 0; i < 4; i++) await tapTail(c, advance); // 觸發後 1～7 秒內，冷卻中
+    expect(c.getState().hissing).toBeFalsy();
+    advance(HISS_MS + HISS_COOLDOWN_MS); // 冷卻已過
+    for (let i = 0; i < 3; i++) await tapTail(c, advance);
+    await c.pet('tail');
+    expect(c.getState().hissing).toBe(true);
+  });
+
   it('睡覺中摸尾巴被擋且不計數；哈氣中其他互動被忽略；睡覺會結束哈氣', async () => {
     const { c, advance, hisses } = setup();
     await c.sleep();

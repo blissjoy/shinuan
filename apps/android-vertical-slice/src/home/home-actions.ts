@@ -137,6 +137,8 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
 
   const startHiss = async (): Promise<void> => {
     tailPokes = [];
+    // 冷卻截止自觸發起算（4s 哈氣＋15s），被睡覺等中斷亦不縮短（同 Game Core negativeCooldownEndsAt）。
+    hissCooldownUntil = now() + HISS_MS + HISS_COOLDOWN_MS;
     // 連戳可能落在摸摸／吃飯動畫播放中：中斷該動畫，舞台主軌先回 idle 再進哈氣。
     const interrupted = state.coreAnimIndex !== ANIM_IDLE;
     if (actionTimer !== null) deps.clearTimer(actionTimer);
@@ -146,7 +148,6 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     const h = deps.setTimer(() => {
       if (actionTimer !== h) return;
       actionTimer = null;
-      hissCooldownUntil = now() + HISS_COOLDOWN_MS;
       emit({ hissing: false });
       void enqueue(async () => { await deps.setHissing?.(false); });
     }, HISS_MS);

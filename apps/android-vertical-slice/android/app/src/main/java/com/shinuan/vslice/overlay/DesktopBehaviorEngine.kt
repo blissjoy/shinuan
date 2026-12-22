@@ -53,7 +53,7 @@ class DesktopBehaviorEngine(
     const val POKE_WINDOW_SEC = 10f // POKE_WINDOW_MS = 10_000
     const val POKE_TRIGGER_MIN_EXCLUSIVE = 3 // POKE_TRIGGER_MIN_EXCLUSIVE：數量 > 3（第 4 次）觸發
     const val HISS_DURATION_SEC = 4f // NEGATIVE_REACTION_DURATION_MS = 4_000
-    const val HISS_COOLDOWN_SEC = 15f // NEGATIVE_COOLDOWN_MS = 15_000（自哈氣結束起算）
+    const val HISS_COOLDOWN_SEC = 15f // NEGATIVE_COOLDOWN_MS = 15_000（截止＝觸發時刻＋4＋15 秒，同 Game Core negativeCooldownEndsAt；中斷不縮短）
     const val LOCAL_NONE = 0f
     const val LOCAL_RUN_CHASE = 1f
     const val LOCAL_JUMP_PREP = 2f

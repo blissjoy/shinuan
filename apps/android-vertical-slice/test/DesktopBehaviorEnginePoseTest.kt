@@ -284,4 +284,31 @@ class DesktopBehaviorEnginePoseTest {
     e.onDragStart()
     assertEquals(BehaviorState.DRAGGING, e.state)
   }
+
+  @Test fun dragInterruptedHissKeepsCooldownFromTrigger() {
+    // 冷卻截止＝觸發時刻＋4＋15 秒（同 Game Core negativeCooldownEndsAt），拖曳中斷不縮短也不延長。
+    val rec = Rec()
+    val rng = ScriptRandom()
+    val e = sitEngine(rec, rng)
+    repeat(3) { pokeTail(e, 1.6f) }
+    e.onTap(TAIL_X, TAIL_Y)
+    assertEquals(BehaviorState.HISS, e.state)
+    tickFor(e, 1f)
+    e.onDragStart()
+    e.onDragEnd()
+    rng.default = 0.9f
+    tickFor(e, 17f) // 觸發後約 18 秒：仍在冷卻
+    tickUntilTappable(e)
+    repeat(4) { e.onTap(TAIL_X, TAIL_Y); assertTrue(e.state != BehaviorState.HISS); tickFor(e, 0.05f) }
+    tickFor(e, 2f) // 觸發後約 20 秒：冷卻已過，冷卻中的點擊不記錄
+    tickUntilTappable(e)
+    e.onTap(TAIL_X, TAIL_Y)
+    assertTrue(e.state != BehaviorState.HISS)
+  }
+
+  private fun tickUntilTappable(e: DesktopBehaviorEngine) {
+    var t = 0f
+    while (t < 30f && e.state in setOf(BehaviorState.JUMP_PREP, BehaviorState.JUMP_AIR, BehaviorState.FALLING,
+        BehaviorState.DRAGGING, BehaviorState.LAND_SQUASH)) { tickFor(e, 0.05f); t += 0.05f }
+  }
 }
