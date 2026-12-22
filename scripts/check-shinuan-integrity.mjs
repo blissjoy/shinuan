@@ -26,7 +26,9 @@
 // 用法：node scripts/check-shinuan-integrity.mjs [repoRoot]
 // 全部通過退出碼 0；任一失敗退出碼 1。
 
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -498,6 +500,112 @@ export function checkRivManifest(repoRoot) {
   return { check, ok: details.length === 0, details };
 }
 
+// ---------------------------------------------------------------------------
+// (e) .riv 契約副本一致性（D-262-05）：generated manifest、rive-assets.ts、registry 與 manifest 同步
+// ---------------------------------------------------------------------------
+
+export const RIV_GENERATED_SPIKE_PATH = 'apps/android-rive-spike/src/rivManifest.generated.ts';
+export const RIV_GENERATED_SLICE_PATH = 'apps/android-vertical-slice/src/rive-stage/rivManifest.generated.ts';
+export const RIV_ASSETS_TS_PATH = 'apps/android-vertical-slice/src/rive-stage/rive-assets.ts';
+export const RIV_REGISTRY_PATH = 'assets/registry/rive.registry.json';
+
+/**
+ * 核對 .riv 契約副本與 manifest 一致（純 Node，不呼叫子程序；不丟例外）：
+ * a. 兩份 rivManifest.generated.ts 的 RIV_MANIFEST_SHA256／SIZE 等於 manifest 的 sha256／size；
+ * b. 兩份 generated 檔自第一個 `export const RIV_MANIFEST_SHA256` 起逐字相同；
+ * c. rive-assets.ts 的 require 版本號等於 manifest.version；
+ * d. rive.registry.json 指向 versioned .riv 的項目 sha256／版本號與 manifest 一致。
+ * @param {string} repoRoot
+ * @returns {{ check: string, ok: boolean, details: string[] }}
+ */
+export function checkRivContractCopies(repoRoot) {
+  const check = 'riv contract copies (generated/rive-assets/registry)';
+  const details = [];
+  const readText = (rel) => {
+    const p = join(repoRoot, rel);
+    if (!existsSync(p)) {
+      details.push(`${rel} not found.`);
+      return undefined;
+    }
+    try {
+      return readFileSync(p, 'utf8');
+    } catch (e) {
+      details.push(`${rel} unreadable: ${e instanceof Error ? e.message : String(e)}`);
+      return undefined;
+    }
+  };
+  const readJson = (rel) => {
+    const text = readText(rel);
+    if (text === undefined) return undefined;
+    try {
+      return JSON.parse(text);
+    } catch (e) {
+      details.push(`${rel} is not valid JSON: ${e instanceof Error ? e.message : String(e)}`);
+      return undefined;
+    }
+  };
+
+  const manifest = readJson(RIV_MANIFEST_RELATIVE_PATH);
+  if (manifest !== undefined && (typeof manifest !== 'object' || manifest === null)) {
+    details.push(`${RIV_MANIFEST_RELATIVE_PATH} is not an object.`);
+  }
+  const mOk = manifest && typeof manifest === 'object' && typeof manifest.sha256 === 'string'
+    && typeof manifest.version === 'string' && typeof manifest.size === 'number';
+  if (manifest !== undefined && !mOk && details.length === 0) {
+    details.push(`${RIV_MANIFEST_RELATIVE_PATH} lacks string sha256/version or numeric size.`);
+  }
+
+  const spike = readText(RIV_GENERATED_SPIKE_PATH);
+  const slice = readText(RIV_GENERATED_SLICE_PATH);
+  const marker = 'export const RIV_MANIFEST_SHA256';
+  const bodies = {};
+  for (const [rel, text] of [[RIV_GENERATED_SPIKE_PATH, spike], [RIV_GENERATED_SLICE_PATH, slice]]) {
+    if (text === undefined) continue;
+    const idx = text.indexOf(marker);
+    if (idx < 0) {
+      details.push(`${rel} has no "${marker}".`);
+      continue;
+    }
+    bodies[rel] = text.slice(idx).replace(/\r\n/g, '\n');
+    if (mOk) {
+      const sha = /export const RIV_MANIFEST_SHA256\s*=\s*"([^"]*)"/.exec(text)?.[1];
+      const size = /export const RIV_MANIFEST_SIZE\s*=\s*(\d+)/.exec(text)?.[1];
+      if (sha !== manifest.sha256) details.push(`${rel} RIV_MANIFEST_SHA256 ${String(sha)} != manifest ${manifest.sha256}.`);
+      if (size === undefined || Number(size) !== manifest.size) {
+        details.push(`${rel} RIV_MANIFEST_SIZE ${String(size)} != manifest ${manifest.size}.`);
+      }
+    }
+  }
+  if (bodies[RIV_GENERATED_SPIKE_PATH] !== undefined && bodies[RIV_GENERATED_SLICE_PATH] !== undefined
+    && bodies[RIV_GENERATED_SPIKE_PATH] !== bodies[RIV_GENERATED_SLICE_PATH]) {
+    details.push(`${RIV_GENERATED_SPIKE_PATH} and ${RIV_GENERATED_SLICE_PATH} differ from "${marker}" onward.`);
+  }
+
+  const assetsTs = readText(RIV_ASSETS_TS_PATH);
+  if (assetsTs !== undefined && mOk) {
+    const versions = [...assetsTs.matchAll(/require\(\s*['"][^'"]*assets\/rive\/shinuan_cat_core\.([0-9a-f]+)\.riv['"]\s*\)/g)].map((m) => m[1]);
+    if (versions.length === 0) details.push(`${RIV_ASSETS_TS_PATH} has no require() of shinuan_cat_core.<version>.riv.`);
+    for (const v of versions) {
+      if (v !== manifest.version) details.push(`${RIV_ASSETS_TS_PATH} requires version ${v} != manifest ${manifest.version}.`);
+    }
+  }
+
+  const registry = readJson(RIV_REGISTRY_PATH);
+  if (registry !== undefined && mOk) {
+    const assets = Array.isArray(registry?.assets) ? registry.assets : [];
+    const entries = assets.filter((a) => typeof a?.output?.file === 'string'
+      && /^assets\/rive\/shinuan_cat_core\.[0-9a-f]+\.riv$/.test(a.output.file));
+    const mine = entries.filter((a) => a.output.file === `assets/rive/shinuan_cat_core.${manifest.version}.riv`);
+    if (mine.length === 0) {
+      details.push(`${RIV_REGISTRY_PATH} has no entry for assets/rive/shinuan_cat_core.${manifest.version}.riv.`);
+    }
+    for (const a of mine) {
+      if (a.output.sha256 !== manifest.sha256) details.push(`${RIV_REGISTRY_PATH} sha256 ${String(a.output.sha256)} != manifest ${manifest.sha256}.`);
+    }
+  }
+  return { check, ok: details.length === 0, details };
+}
+
 function isDirectRun() {
   const entry = process.argv[1];
   return entry !== undefined && pathToFileURL(resolve(entry)).href === import.meta.url;
@@ -506,7 +614,14 @@ function isDirectRun() {
 if (isDirectRun()) {
   const defaultRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const repoRoot = resolve(process.argv[2] ?? defaultRoot);
-  const results = [...runIntegrityCheck(repoRoot), checkRivManifest(repoRoot)];
+  const results = [...runIntegrityCheck(repoRoot), checkRivManifest(repoRoot), checkRivContractCopies(repoRoot)];
+  {
+    const tsxCli = createRequire(import.meta.url).resolve('tsx/cli');
+    const r = spawnSync(process.execPath, [tsxCli, 'apps/android-rive-spike/scripts/prepare-assets.ts', 'check-contract'], { cwd: repoRoot, encoding: 'utf8' });
+    const ok = r.status === 0;
+    const tail = `${r.stdout ?? ''}\n${r.stderr ?? ''}${r.error ? `\n${String(r.error)}` : ''}`.split(/\r?\n/).filter((l) => l.trim() !== '').slice(-8);
+    results.push({ check: 'riv contract (prepare-assets check-contract)', ok, details: ok ? [] : [`exit ${String(r.status)}`, ...tail] });
+  }
   const { tsImport } = await import('tsx/esm/api');
   const { checkPatternCoverage } = await tsImport('./check-pattern-coverage.ts', import.meta.url);
   const { missing, failures, matrix } = checkPatternCoverage(join(repoRoot, 'assets', 'cats'));

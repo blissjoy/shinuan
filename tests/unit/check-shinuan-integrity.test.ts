@@ -6,6 +6,7 @@ import {
   PRD_RELATIVE_PATH,
   checkGameCoreRuntimeDependencies,
   checkPrdBytes,
+  checkRivContractCopies,
   gitignoreHasProtectedRule,
   isInsideProtectedDir,
   runIntegrityCheck,
@@ -240,5 +241,71 @@ describe('integrity: runIntegrityCheck on a temporary fixture repo', () => {
       (r) => r.check === 'game-core-runtime-deps',
     );
     expect(deps?.ok).toBe(false);
+  });
+});
+
+describe('integrity (e): .riv 契約副本一致性（D-262-05）', () => {
+  const SHA = 'a'.repeat(64);
+  const VER = SHA.slice(0, 12);
+  const generated = (header: string, sha = SHA, size = 100): string =>
+    `${header}\n\nexport const RIV_MANIFEST_SHA256 = "${sha}";\nexport const RIV_MANIFEST_SIZE = ${size};\nexport const X = 1;\n`;
+  const dirs: string[] = [];
+  afterEach(() => {
+    for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
+  });
+  const build = (o: { size?: number; sliceBodyExtra?: string; assetsVersion?: string; regSha?: string; skip?: string } = {}): string => {
+    const root = mkdtempSync(join(tmpdir(), 'riv-contract-'));
+    dirs.push(root);
+    const put = (rel: string, text: string): void => {
+      if (o.skip === rel) return;
+      mkdirSync(dirname(join(root, rel)), { recursive: true });
+      writeFileSync(join(root, rel), text);
+    };
+    put('assets/rive/shinuan_cat_core.manifest.json', JSON.stringify({ version: VER, sha256: SHA, size: 100 }));
+    put('apps/android-rive-spike/src/rivManifest.generated.ts', generated('// spike', SHA, o.size ?? 100));
+    put('apps/android-vertical-slice/src/rive-stage/rivManifest.generated.ts', generated('// slice') + (o.sliceBodyExtra ?? ''));
+    put(
+      'apps/android-vertical-slice/src/rive-stage/rive-assets.ts',
+      `const id = require('../../../../assets/rive/shinuan_cat_core.${o.assetsVersion ?? VER}.riv') as number;\n`,
+    );
+    put(
+      'assets/registry/rive.registry.json',
+      JSON.stringify({ assets: [{ output: { file: `assets/rive/shinuan_cat_core.${VER}.riv`, sha256: o.regSha ?? SHA } }] }),
+    );
+    return root;
+  };
+
+  it('全部一致 → ok', () => {
+    expect(checkRivContractCopies(build())).toMatchObject({ ok: true, details: [] });
+  });
+  it('size 不符 → FAIL', () => {
+    const r = checkRivContractCopies(build({ size: 99 }));
+    expect(r.ok).toBe(false);
+    expect(r.details.join('\n')).toContain('RIV_MANIFEST_SIZE');
+  });
+  it('兩份 generated 本體不同 → FAIL', () => {
+    const r = checkRivContractCopies(build({ sliceBodyExtra: 'export const Y = 2;\n' }));
+    expect(r.ok).toBe(false);
+    expect(r.details.join('\n')).toContain('differ');
+  });
+  it('rive-assets.ts 版本號不符 → FAIL', () => {
+    const r = checkRivContractCopies(build({ assetsVersion: 'bbbbbbbbbbbb' }));
+    expect(r.ok).toBe(false);
+    expect(r.details.join('\n')).toContain('rive-assets.ts');
+  });
+  it('registry sha256 不符 → FAIL', () => {
+    const r = checkRivContractCopies(build({ regSha: 'c'.repeat(64) }));
+    expect(r.ok).toBe(false);
+    expect(r.details.join('\n')).toContain('rive.registry.json');
+  });
+  it.each([
+    'assets/rive/shinuan_cat_core.manifest.json',
+    'apps/android-rive-spike/src/rivManifest.generated.ts',
+    'apps/android-vertical-slice/src/rive-stage/rive-assets.ts',
+    'assets/registry/rive.registry.json',
+  ])('檔案缺少 %s → FAIL 不丟例外', (skip) => {
+    const r = checkRivContractCopies(build({ skip }));
+    expect(r.ok).toBe(false);
+    expect(r.details.join('\n')).toContain('not found');
   });
 });
