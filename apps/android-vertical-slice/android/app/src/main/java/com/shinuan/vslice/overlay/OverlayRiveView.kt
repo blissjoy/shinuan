@@ -100,7 +100,8 @@ class OverlayRiveView(context: Context) : FrameLayout(context) {
   private var renderPaused = false
   private var disposed = false
   /** 最近一次畫面回呼執行的 uptime（毫秒），供看門狗判斷畫面迴圈是否停滯。 */
-  @Volatile private var lastRenderUptimeMs = 0L
+  // 初值取建立時刻：首幀尚未回呼時不會被看門狗誤判為已停滯很久（QA R1 Non-blocking 2）
+  @Volatile private var lastRenderUptimeMs = android.os.SystemClock.uptimeMillis()
 
   private val textureView = TextureView(context).apply {
     isOpaque = false // 透明背景，貓咪以外的區域透出桌面
