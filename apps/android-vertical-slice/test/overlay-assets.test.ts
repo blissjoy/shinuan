@@ -30,14 +30,18 @@ describe('overlay-assets（#248，PIT-015：17 槽 uniqueName 映射完整）', 
     expect(Object.keys(payload.slotFileUris)).toHaveLength(17);
   });
 
-  it('20 槽：姿勢槽 18/19/20 uniqueName 與 Kotlin 完全一致，17 槽舊流程不變（PIT-015）', () => {
+  it('24 槽：姿勢槽 18..24 uniqueName 與 Kotlin 完全一致，17 槽舊流程不變（PIT-015）', () => {
     const poseSlots = POSE_SLOT_NAMES.map((slot) => ({ slot, fileUri: `file:///data/cache/${slot}.png` }));
     const map = buildSlotUriMap([...slots, ...poseSlots]);
-    expect(Object.keys(map)).toHaveLength(20);
+    expect(Object.keys(map)).toHaveLength(24);
     expect(POSE_SLOT_NAMES.map((s) => slotUniqueName(s))).toEqual([
       'slot_pose_sleep_curl-18',
       'slot_pose_jump_leap-19',
       'slot_pose_belly_roll-20',
+      'slot_pose_loaf-21',
+      'slot_pose_play-22',
+      'slot_pose_side_sleep-23',
+      'slot_pose_stretch-24',
     ]);
     for (const s of poseSlots) {
       expect(SAFE_UNIQUE_NAME.test(slotUniqueName(s.slot))).toBe(true);

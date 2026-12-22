@@ -40,7 +40,7 @@ export interface ExtendedVisualOptions {
   readonly coatLength?: CoatLengthPhenotype | undefined;
   readonly noseColor?: PigmentedFeatureColor | FeatureColorInput | undefined;
   readonly pawPadColor?: PigmentedFeatureColor | FeatureColorInput | undefined;
-  /** 為 `true` 時額外合成 3 張專用姿勢槽（`assetId` 18..20，共 20 槽）；預設 `false`（17 槽）。 */
+  /** 為 `true` 時額外合成 7 張專用姿勢槽（`assetId` 18..24，共 24 槽）；預設 `false`（17 槽）。 */
   readonly includePoseSlots?: boolean | undefined;
 }
 
@@ -76,7 +76,7 @@ export interface ResolvedVisualOptions {
   /** 實際用於合成之虹膜（未知值已回退）。 */
   readonly pupilColor: PupilColorTrait;
   readonly warnings: readonly CompositorWarning[];
-  /** 是否額外合成 3 張姿勢槽（僅 `options.includePoseSlots === true` 時為 `true`）。 */
+  /** 是否額外合成 7 張姿勢槽（僅 `options.includePoseSlots === true` 時為 `true`）。 */
   readonly includePoseSlots: boolean;
 }
 
@@ -179,7 +179,7 @@ export function buildCacheKeyPayload(appearance: PetAppearance, resolved: Resolv
     pawPadColor: resolved.pawPadColor,
     compositorVersion: COMPOSITOR_VERSION,
   };
-  // 預設（17 槽）快取鍵維持不變；僅 20 槽模式加入旗標以區分快取項目。
+  // 預設（17 槽）快取鍵維持不變；僅 24 槽模式加入旗標以區分快取項目。
   return resolved.includePoseSlots ? { ...payload, includePoseSlots: true } : payload;
 }
 

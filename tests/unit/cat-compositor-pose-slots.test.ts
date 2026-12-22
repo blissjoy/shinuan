@@ -1,4 +1,4 @@
-// SHINUAN-C-POSE-01（#252）Stage 1｜cat-compositor 專用姿勢槽：預設 17 槽不變、includePoseSlots:true 產出 20 槽。
+// SHINUAN-C-POSE-01（#252）Stage 1｜cat-compositor 專用姿勢槽：預設 17 槽不變、includePoseSlots:true 產出 24 槽。
 // 使用真實母片（exotic_flat_face + shared_variants + poses）；僅單元層斷言，不替代獨立 QA。
 
 import { writeFileSync } from 'node:fs';
@@ -40,26 +40,33 @@ function appearance(coatPattern = 'solid'): PetAppearance {
   } as unknown as PetAppearance;
 }
 
-describe('槽位常數（20 槽）', () => {
-  it('SLOT_NAMES 仍為 17 槽；POSE 3 槽；ALL 為 20 槽且順序為 17+3', () => {
+describe('槽位常數（24 槽）', () => {
+  it('SLOT_NAMES 仍為 17 槽；POSE 7 槽；ALL 為 24 槽且順序為 17+7', () => {
     expect(SLOT_NAMES).toHaveLength(17);
-    expect(POSE_SLOT_NAMES).toEqual(['slot_pose_sleep_curl', 'slot_pose_jump_leap', 'slot_pose_belly_roll']);
-    expect(ALL_STAGE_SLOT_NAMES).toHaveLength(20);
+    expect(POSE_SLOT_NAMES).toEqual([
+      'slot_pose_sleep_curl', 'slot_pose_jump_leap', 'slot_pose_belly_roll',
+      'slot_pose_loaf', 'slot_pose_play', 'slot_pose_side_sleep', 'slot_pose_stretch',
+    ]);
+    expect(ALL_STAGE_SLOT_NAMES).toHaveLength(24);
     expect(ALL_STAGE_SLOT_NAMES.slice(0, 17)).toEqual([...SLOT_NAMES]);
   });
 
-  it('slotUniqueName 支援 1..20', () => {
+  it('slotUniqueName 支援 1..24', () => {
     expect(slotUniqueName('slot_head')).toBe('slot_head-1');
     expect(slotUniqueName('slot_tail')).toBe('slot_tail-17');
     expect(slotUniqueName('slot_pose_sleep_curl')).toBe('slot_pose_sleep_curl-18');
     expect(slotUniqueName('slot_pose_jump_leap')).toBe('slot_pose_jump_leap-19');
     expect(slotUniqueName('slot_pose_belly_roll')).toBe('slot_pose_belly_roll-20');
+    expect(slotUniqueName('slot_pose_loaf')).toBe('slot_pose_loaf-21');
+    expect(slotUniqueName('slot_pose_play')).toBe('slot_pose_play-22');
+    expect(slotUniqueName('slot_pose_side_sleep')).toBe('slot_pose_side_sleep-23');
+    expect(slotUniqueName('slot_pose_stretch')).toBe('slot_pose_stretch-24');
   });
 });
 
 describe('compose includePoseSlots', () => {
-  it('資產池可載入 poses 目錄（3 姿勢變體 fur_base／linework）', () => {
-    for (const v of ['pose_sleep_curl', 'pose_jump_leap', 'pose_belly_roll']) {
+  it('資產池可載入 poses 目錄（7 姿勢變體 fur_base／linework）', () => {
+    for (const v of ['pose_sleep_curl', 'pose_jump_leap', 'pose_belly_roll', 'pose_loaf', 'pose_play', 'pose_side_sleep', 'pose_stretch']) {
       expect(pool.layers.has(`body_torso__${v}__fur_base`)).toBe(true);
       expect(pool.layers.has(`body_torso__${v}__linework`)).toBe(true);
     }
@@ -75,7 +82,7 @@ describe('compose includePoseSlots', () => {
     expect(Object.keys(off.slots)).toHaveLength(17);
   });
 
-  it('includePoseSlots:true 產出 20 槽（前 17 槽與預設逐位元組相同、姿勢槽尺寸正確且非全透明）', () => {
+  it('includePoseSlots:true 產出 24 槽（前 17 槽與預設逐位元組相同、姿勢槽尺寸正確且非全透明）', () => {
     const c = createCatCompositor(pool, { onWarning: () => undefined });
     const a = appearance();
     const def = c.composeCatParts(a);
@@ -97,7 +104,7 @@ describe('compose includePoseSlots', () => {
     const c = createCatCompositor(pool, { onWarning: () => undefined });
     const solid = c.composeCatParts(appearance('solid'), { includePoseSlots: true });
     const calico = c.composeCatParts(appearance('calico'), { includePoseSlots: true });
-    expect(Object.keys(calico.slots)).toHaveLength(20);
+    expect(Object.keys(calico.slots)).toHaveLength(24);
     expect(Buffer.from(solid.slots.slot_pose_sleep_curl!.data).equals(Buffer.from(calico.slots.slot_pose_sleep_curl!.data))).toBe(false);
   });
 
@@ -122,6 +129,10 @@ describe('#260 pose registration', () => {
       slot_pose_sleep_curl: [[60, 214], [92, 224], [192, 217]],
       slot_pose_jump_leap: [[33, 228], [77, 237], [228, 176], [265, 153]],
       slot_pose_belly_roll: [[113, 134], [157, 112], [251, 176], [183, 212]],
+      slot_pose_loaf: [[100, 217]],
+      slot_pose_play: [[32, 215], [85, 223], [235, 215], [192, 208]],
+      slot_pose_side_sleep: [[25, 187], [65, 200], [272, 185], [245, 195]],
+      slot_pose_stretch: [[40, 252], [102, 265], [242, 215]],
     } as const;
     for (const slot of POSE_SLOT_NAMES) {
       const { data, width } = pointed[slot]!;

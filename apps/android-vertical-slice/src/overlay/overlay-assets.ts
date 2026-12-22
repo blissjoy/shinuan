@@ -1,5 +1,5 @@
 /**
- * 放養用資產準備（#248 Stage 2）：取得當前領養貓「已驗 SHA-256」的 .riv（base64）與 17（或 20，含姿勢槽）張槽位 PNG 的
+ * 放養用資產準備（#248 Stage 2）：取得當前領養貓「已驗 SHA-256」的 .riv（base64）與 17（或 24，含姿勢槽）張槽位 PNG 的
  * `{ uniqueName: file:// }` 映射，交給原生 OverlayModule.prepareOverlayAssets 原子複製到 filesDir/overlay-active/。
  *
  * - uniqueName 一律由 contract.slotUniqueName(slot) 取得（與室內舞台注入相同鍵值），17 槽缺一即拋錯（PIT-015）。
@@ -19,9 +19,9 @@ declare const require: (id: string) => any;
 export const SAFE_UNIQUE_NAME = /^[A-Za-z0-9_-]+$/;
 
 /**
- * 17 槽（或 20 槽）→ `{ uniqueName: file:// }`；缺基本槽、非 file:// 或名稱不合法皆拋錯。
- * 姿勢槽（slot_pose_sleep_curl-18／jump_leap-19／belly_roll-20）選配：全無＝17 槽向後相容；
- * 有則 3 槽必須齊全（部分缺漏即拋錯，PIT-015 不靜默略過）。
+ * 17 槽（或 24 槽）→ `{ uniqueName: file:// }`；缺基本槽、非 file:// 或名稱不合法皆拋錯。
+ * 姿勢槽（slot_pose_sleep_curl-18／jump_leap-19／belly_roll-20／loaf-21／play-22／side_sleep-23／stretch-24）選配：全無＝17 槽向後相容；
+ * 有則 7 槽必須齊全（部分缺漏即拋錯，PIT-015 不靜默略過）。
  */
 export function buildSlotUriMap(slots: readonly Pick<EncodedSlot, 'slot' | 'fileUri'>[]): Record<string, string> {
   const bySlot = new Map(slots.map((s) => [s.slot as string, s.fileUri]));

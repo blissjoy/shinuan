@@ -59,7 +59,7 @@ it('batch-09: every individual pose mask affects its own slot', () => {
     mask_calico_patch_b: 'calico',
   } as const;
   const complete = createCatCompositor(pool);
-  for (const pose of ['pose_sleep_curl', 'pose_jump_leap', 'pose_belly_roll'] as const) {
+  for (const pose of ['pose_sleep_curl', 'pose_jump_leap', 'pose_belly_roll', 'pose_loaf', 'pose_play', 'pose_side_sleep', 'pose_stretch'] as const) {
     for (const [layer, coatPattern] of Object.entries(patterns)) {
       const reduced = new Map(pool.layers);
       expect(reduced.delete(`body_torso__${pose}__${layer}`)).toBe(true);
@@ -140,7 +140,7 @@ it('rejects missing, corrupted and hash-valid but defective masks and accepts re
       { cwd: root, encoding: 'utf8' });
     expect(result.status, result.stderr).toBe(failures.length ? 1 : 0);
     const report = JSON.parse(result.stdout);
-    expect(report.matrix).toHaveLength(231);
+    expect(report.matrix).toHaveLength(259);
     expect(report.failures.sort()).toEqual([...failures].sort());
   };
   try {
