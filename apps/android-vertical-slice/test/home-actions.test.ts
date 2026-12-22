@@ -3,7 +3,10 @@ import { act, createElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import {
   EAT_MS,
+  HISS_COOLDOWN_MS,
+  HISS_MS,
   PET_MS,
+  POKE_WINDOW_MS,
   SLEEPING_BLOCK_FEEDBACK,
   WATER_FEEDBACK,
   WATER_MS,
@@ -17,10 +20,13 @@ function setup() {
   const timers = new Map<number, { at: number; fn: () => void }>();
   const applied: number[] = [];
   const sleeps: boolean[] = [];
+  const hisses: boolean[] = [];
   const states: HomeState[] = [];
   const c = createHomeController({
     apply: async (i) => void applied.push(i),
     setSleeping: async (b) => void sleeps.push(b),
+    setHissing: async (b) => void hisses.push(b),
+    now: () => t,
     setTimer: (fn, ms) => {
       const id = nextId++;
       timers.set(id, { at: t + ms, fn });
@@ -38,7 +44,7 @@ function setup() {
       }
     }
   };
-  return { c, advance, applied, sleeps, states, timers };
+  return { c, advance, applied, sleeps, hisses, states, timers };
 }
 
 describe('home-actions', () => {
@@ -209,4 +215,121 @@ it('CatStage subscribes without a nursery Provider and changes live cadence', as
   }
   expect(remove).toHaveBeenCalled();
   expect(stage.dispose).toHaveBeenCalledOnce();
+});
+
+describe('連戳尾巴哈氣（D-262-16）', () => {
+  const tapTail = async (c: ReturnType<typeof setup>['c'], advance: (ms: number) => void): Promise<void> => {
+    await c.pet('tail');
+    advance(PET_MS);
+  };
+
+  it('第 3 次不觸發、第 4 次觸發哈氣，4 秒後恢復 idle', async () => {
+    const { c, advance, hisses } = setup();
+    for (let i = 0; i < 3; i++) await tapTail(c, advance);
+    expect(c.getState().hissing).toBeFalsy();
+    expect(hisses).toEqual([]);
+    await c.pet('tail');
+    expect(c.getState().hissing).toBe(true);
+    expect(c.getState().coreAnimIndex).toBe(0);
+    expect(hisses).toEqual([true]);
+    advance(HISS_MS - 1);
+    expect(c.getState().hissing).toBe(true);
+    advance(1);
+    expect(c.getState().hissing).toBe(false);
+    expect(c.getState().coreAnimIndex).toBe(0);
+    expect(hisses).toEqual([true, false]);
+  });
+
+  it('動畫播放中的連點也計數：快速連戳 4 次即哈氣並中斷摸尾巴動畫', async () => {
+    const { c, advance, hisses } = setup();
+    for (let i = 0; i < 3; i++) {
+      await c.pet('tail');
+      advance(100);
+    }
+    expect(c.getState().hissing).toBeFalsy();
+    await c.pet('tail');
+    expect(c.getState().hissing).toBe(true);
+    expect(c.getState().coreAnimIndex).toBe(0);
+    expect(hisses).toEqual([true]);
+    advance(PET_MS); // 被中斷的摸摸計時器不得提前結束哈氣
+    expect(c.getState().hissing).toBe(true);
+    advance(HISS_MS - PET_MS);
+    expect(c.getState().hissing).toBe(false);
+  });
+
+  it('第 1 次戳剛好在 10 秒前仍計入（閉區間，同 Game Core）', async () => {
+    const { c, advance } = setup();
+    for (let i = 0; i < 3; i++) await tapTail(c, advance); // 戳於 0、1.5、3 秒，現在 4.5 秒
+    advance(POKE_WINDOW_MS - 3 * PET_MS); // 現在剛好 10 秒
+    await c.pet('tail');
+    expect(c.getState().hissing).toBe(true);
+  });
+
+  it('超過 10 秒的戳不計入', async () => {
+    const { c, advance, hisses } = setup();
+    for (let i = 0; i < 3; i++) await tapTail(c, advance);
+    advance(POKE_WINDOW_MS); // 前三次皆已出窗
+    await c.pet('tail');
+    expect(c.getState().hissing).toBeFalsy();
+    expect(hisses).toEqual([]);
+  });
+
+  it('哈氣結束後 15 秒冷卻內不再觸發，冷卻後可再觸發', async () => {
+    const { c, advance } = setup();
+    for (let i = 0; i < 3; i++) await tapTail(c, advance);
+    await c.pet('tail');
+    advance(HISS_MS);
+    for (let i = 0; i < 4; i++) await tapTail(c, advance); // 冷卻內第 4 次
+    expect(c.getState().hissing).toBeFalsy();
+    advance(HISS_COOLDOWN_MS);
+    for (let i = 0; i < 3; i++) await tapTail(c, advance);
+    await c.pet('tail');
+    expect(c.getState().hissing).toBe(true);
+  });
+
+  it('冷卻中的戳不記錄：冷卻結束後需重新累計 4 次', async () => {
+    const { c, advance } = setup();
+    for (let i = 0; i < 3; i++) await tapTail(c, advance);
+    await c.pet('tail');
+    advance(HISS_MS + HISS_COOLDOWN_MS - 3_000);
+    for (let i = 0; i < 3; i++) {
+      await c.pet('tail'); // 冷卻最後 3 秒內連戳，不記錄
+      advance(500);
+    }
+    advance(1_500); // 冷卻已過
+    await c.pet('tail');
+    expect(c.getState().hissing).toBeFalsy();
+  });
+
+  it('哈氣被睡覺中斷，冷卻仍自觸發起算 19 秒（同 Game Core）', async () => {
+    const { c, advance } = setup();
+    for (let i = 0; i < 3; i++) await tapTail(c, advance);
+    await c.pet('tail');
+    expect(c.getState().hissing).toBe(true);
+    advance(1_000);
+    await c.sleep();
+    await c.wake();
+    for (let i = 0; i < 4; i++) await tapTail(c, advance); // 觸發後 1～7 秒內，冷卻中
+    expect(c.getState().hissing).toBeFalsy();
+    advance(HISS_MS + HISS_COOLDOWN_MS); // 冷卻已過
+    for (let i = 0; i < 3; i++) await tapTail(c, advance);
+    await c.pet('tail');
+    expect(c.getState().hissing).toBe(true);
+  });
+
+  it('睡覺中摸尾巴被擋且不計數；哈氣中其他互動被忽略；睡覺會結束哈氣', async () => {
+    const { c, advance, hisses } = setup();
+    await c.sleep();
+    for (let i = 0; i < 5; i++) await c.pet('tail');
+    await c.wake();
+    for (let i = 0; i < 3; i++) await tapTail(c, advance);
+    expect(c.getState().hissing).toBeFalsy();
+    await c.pet('tail');
+    expect(c.getState().hissing).toBe(true);
+    await c.eat();
+    expect(c.getState().coreAnimIndex).toBe(0);
+    await c.sleep();
+    expect(c.getState().hissing).toBe(false);
+    expect(hisses).toEqual([true, false]);
+  });
 });

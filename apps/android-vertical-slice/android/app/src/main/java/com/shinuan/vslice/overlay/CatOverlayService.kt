@@ -117,11 +117,13 @@ class CatOverlayService : Service() {
     override fun doFrame(frameTimeNanos: Long) {
       tickScheduled = false
       if (!engineActive) return
-      val dt = if (lastTickNs == 0L) 0f else ((frameTimeNanos - lastTickNs) / 1_000_000_000f).coerceIn(0f, MAX_DT_SEC)
+      // rawDt 未夾值（生命動畫 stall 偵測需要真實間隔）；dt 夾值後供引擎物理使用
+      val rawDt = if (lastTickNs == 0L) 0f else ((frameTimeNanos - lastTickNs) / 1_000_000_000f).coerceAtLeast(0f)
+      val dt = rawDt.coerceIn(0f, MAX_DT_SEC)
       lastTickNs = frameTimeNanos
       val e = engine
       if (e != null) {
-        e.tick(dt)
+        e.tick(dt, rawDt)
         applyEnginePosition(e)
       }
       scheduleTick()
@@ -187,6 +189,13 @@ class CatOverlayService : Service() {
     val e = DesktopBehaviorEngine(engineOutput)
     e.setScreen(b.width().toFloat(), b.height().toFloat(), sizePx * CAT_WIDTH_FRACTION)
     e.setPlatforms(PerchGrid.createPlatforms(PerchPreset.fromId(presetId)))
+    // 系統「移除動畫」（動畫縮放 0）＝減少動態：啟動時讀一次
+    val reduced = try {
+      Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    } catch (ex: Exception) {
+      false
+    }
+    e.setReducedMotion(reduced)
     engine = e
     engineActive = true
     e.start(params.x + sizePx / 2f, params.y + sizePx * FOOT_FRACTION)

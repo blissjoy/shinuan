@@ -7,6 +7,10 @@
  *   也不給 feedback；播完回 idle 後才可再次觸發。喝水只動 feedback，重複觸發會「重啟」feedback 計時。
  * 睡眠中 pet／eat／water 被忽略並給 feedback「睡覺中，先叫醒牠」（同樣 FEEDBACK_MS 後清除）。
  * sleep 於 pet／eat 播放中觸發：取消該動作計時並直接進入睡眠。
+ * 連戳尾巴哈氣（D-262-16，數值照 Game Core 規格，App 不 import game-core，於此重述）：
+ *   10 秒內第 4 次（超過 3 次）摸尾巴 → 哈氣 4 秒（取代該次摸尾巴，hissing=true、core 0），
+ *   冷卻截止＝觸發時刻＋4＋15 秒（中斷不縮短）。動畫播放中的連點也計數，觸發時中斷進行中動畫；
+ *   睡覺中被擋、哈氣中與冷卻中的摸尾巴不計。
  */
 
 import type { TouchRegion } from '@shinuan/cat-rive-bridge';
@@ -14,6 +18,14 @@ export const PET_MS = 1500;
 export const EAT_MS = 2000;
 export const WATER_MS = 2000;
 export const SLEEP_BLOCK_MS = 2000;
+/** 對應 Game Core POKE_WINDOW_MS。 */
+export const POKE_WINDOW_MS = 10_000;
+/** 對應 Game Core POKE_TRIGGER_MIN_EXCLUSIVE（超過此次數才觸發）。 */
+export const POKE_TRIGGER_MIN_EXCLUSIVE = 3;
+/** 對應 Game Core NEGATIVE_REACTION_DURATION_MS。 */
+export const HISS_MS = 4000;
+/** 對應 Game Core NEGATIVE_COOLDOWN_MS（哈氣結束後起算）。 */
+export const HISS_COOLDOWN_MS = 15_000;
 
 export const ANIM_IDLE = 0;
 export const ANIM_SLEEP = 3;
@@ -27,6 +39,7 @@ export interface HomeState {
   readonly coreAnimIndex: number;
   readonly isSleeping: boolean;
   readonly feedback: string | null;
+  readonly hissing?: boolean | undefined;
   readonly region?: TouchRegion | undefined;
 }
 
@@ -35,6 +48,10 @@ export type HomeActionName = 'pet' | 'eat' | 'sleep' | 'wake' | 'water';
 export interface HomeControllerDeps {
   apply: (index: number, region?: TouchRegion) => Promise<unknown>;
   setSleeping: (value: boolean) => Promise<unknown>;
+  /** 哈氣狀態交給舞台（mouth 4／tail 4／暫停生命動畫）；未提供則只更新 HomeState。 */
+  setHissing?: (value: boolean) => Promise<unknown>;
+  /** 可注入時鐘（毫秒），預設 Date.now；僅供連戳計數與冷卻。 */
+  now?: () => number;
   setTimer: (fn: () => void, ms: number) => unknown;
   clearTimer: (handle: unknown) => void;
   onChange: (state: HomeState) => void;
@@ -57,6 +74,9 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
   let feedbackTimer: unknown = null;
   let disposed = false;
   let transition = 0;
+  const now = deps.now ?? Date.now;
+  let tailPokes: number[] = [];
+  let hissCooldownUntil = -Infinity;
 
   const emit = (patch: Partial<HomeState>): void => {
     state = { ...state, ...patch };
@@ -116,6 +136,26 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     await enqueue(() => region ? deps.apply(index, region) : deps.apply(index));
   };
 
+  const startHiss = async (): Promise<void> => {
+    tailPokes = [];
+    // 冷卻截止自觸發起算（4s 哈氣＋15s），被睡覺等中斷亦不縮短（同 Game Core negativeCooldownEndsAt）。
+    hissCooldownUntil = now() + HISS_MS + HISS_COOLDOWN_MS;
+    // 連戳可能落在摸摸／吃飯動畫播放中：中斷該動畫，舞台主軌先回 idle 再進哈氣。
+    const interrupted = state.coreAnimIndex !== ANIM_IDLE;
+    if (actionTimer !== null) deps.clearTimer(actionTimer);
+    actionTimer = null;
+    emit({ coreAnimIndex: ANIM_IDLE, hissing: true, region: undefined });
+    if (interrupted) void enqueue(() => deps.apply(ANIM_IDLE));
+    const h = deps.setTimer(() => {
+      if (actionTimer !== h) return;
+      actionTimer = null;
+      emit({ hissing: false });
+      void enqueue(async () => { await deps.setHissing?.(false); });
+    }, HISS_MS);
+    actionTimer = h;
+    await enqueue(async () => { await deps.setHissing?.(true); });
+  };
+
   const blockedBySleep = (): boolean => {
     if (!state.isSleeping) return false;
     showFeedback(SLEEPING_BLOCK_FEEDBACK, SLEEP_BLOCK_MS);
@@ -126,6 +166,17 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     getState: () => state,
     async pet(region) {
       if (disposed || blockedBySleep()) return;
+      // 每次戳尾巴都計數（同 Game Core 逐次計 PokePet），動畫播放中的連點也算；
+      // 哈氣中與冷卻中不記錄（同 Game Core behavior-engine「4s 動畫＋15s 冷卻期間之 Poke 不記錄」）。
+      if (region === 'tail' && state.hissing !== true && now() >= hissCooldownUntil) {
+        const t = now();
+        tailPokes = tailPokes.filter((x) => t - x <= POKE_WINDOW_MS); // 閉區間，同 Game Core [now - 10s, now]
+        tailPokes.push(t);
+        if (tailPokes.length > POKE_TRIGGER_MIN_EXCLUSIVE) {
+          await startHiss();
+          return;
+        }
+      }
       await playTimed(ANIM_PET, PET_MS, region);
     },
     async eat() {
@@ -134,10 +185,12 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     },
     async sleep() {
       if (disposed || state.isSleeping) return;
+      const wasHissing = state.hissing === true;
       clearAction();
       const generation = ++transition;
-      emit({ coreAnimIndex: ANIM_SLEEP, isSleeping: true, region: undefined });
+      emit({ coreAnimIndex: ANIM_SLEEP, isSleeping: true, region: undefined, ...(wasHissing ? { hissing: false } : {}) });
       await enqueue(async () => {
+        if (wasHissing) await deps.setHissing?.(false);
         await deps.apply(ANIM_SLEEP);
         if (!disposed && transition === generation) await deps.setSleeping(true);
       });
@@ -160,6 +213,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       return enqueue(async () => {
         const { coreAnimIndex, region, isSleeping } = state;
         await deps.apply(coreAnimIndex, region);
+        if (!disposed) await deps.setHissing?.(state.hissing === true);
         if (!disposed) await deps.setSleeping(isSleeping);
       });
     },

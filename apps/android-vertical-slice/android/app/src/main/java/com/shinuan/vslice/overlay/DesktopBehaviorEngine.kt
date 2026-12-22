@@ -13,7 +13,8 @@ interface BehaviorOutput {
   fun onPosition(centerX: Float, footY: Float)
 }
 
-enum class BehaviorState { IDLE, SIT, WALK, PLAY, JUMP_PREP, JUMP_AIR, LAND_SQUASH, SLEEP, DRAGGING, FALLING, PET, BELLY_ROLL }
+enum class BehaviorState { IDLE, SIT, WALK, PLAY, JUMP_PREP, JUMP_AIR, LAND_SQUASH, SLEEP, DRAGGING, FALLING, PET, BELLY_ROLL,
+  LOAF, DROWSY, WAKING, PLAY_POSE, HISS }
 
 /**
  * 桌面自主行為狀態機（#248 Step 2，D1 重力垂直落下、D3 活潑節奏）。純 JVM Kotlin：
@@ -36,6 +37,23 @@ class DesktopBehaviorEngine(
     const val CORE_SIT = 2f
     const val CORE_SLEEP = 3f
     const val CORE_PET = 5f
+    const val CORE_LOAF = 6f
+    const val CORE_PLAY = 7f
+    const val CORE_SIDE_SLEEP = 14f
+    const val LOAF_CHANCE = 0.25f
+    const val LOAF_YAWN_INTERVAL_SEC = 8f
+    const val LOAF_YAWN_CHANCE = 0.2f
+    const val YAWN_SEC = 1.5f
+    const val DROWSY_SEC = 1.2f
+    const val WAKING_EYELID_SEC = 0.8f
+    const val PLAY_POSE_SEC = 2f
+    const val SIDE_SLEEP_CHANCE = 0.5f
+
+    // 連戳尾巴哈氣：對應 Game Core packages/game-core/src/engine/behavior/constants.ts
+    const val POKE_WINDOW_SEC = 10f // POKE_WINDOW_MS = 10_000
+    const val POKE_TRIGGER_MIN_EXCLUSIVE = 3 // POKE_TRIGGER_MIN_EXCLUSIVE：數量 > 3（第 4 次）觸發
+    const val HISS_DURATION_SEC = 4f // NEGATIVE_REACTION_DURATION_MS = 4_000
+    const val HISS_COOLDOWN_SEC = 15f // NEGATIVE_COOLDOWN_MS = 15_000（截止＝觸發時刻＋4＋15 秒，同 Game Core negativeCooldownEndsAt；中斷不縮短）
     const val LOCAL_NONE = 0f
     const val LOCAL_RUN_CHASE = 1f
     const val LOCAL_JUMP_PREP = 2f
@@ -52,8 +70,22 @@ class DesktopBehaviorEngine(
     private const val PLAY_SPEED_CATS_PER_SEC = 1.6f
   }
 
+  /**
+   * 目前狀態。任何指派都會同步 [LifeMotion]：只在 IDLE／SIT 運作，進入（含 IDLE↔SIT 重入）時 reset(true)，
+   * 離開時 reset(false) 並把視線歸零，之後由該狀態自己的 drive／setNum 寫姿勢。
+   */
   var state: BehaviorState = BehaviorState.IDLE
-    private set
+    private set(value) {
+      val wasRest = isRest(field)
+      field = value
+      if (isRest(value)) {
+        life.reset(true, reducedMotion)
+      } else if (wasRest) {
+        life.reset(false, reducedMotion)
+        setNum("lookX", 0f)
+        setNum("lookY", 0f)
+      }
+    }
   var centerX = 0f
     private set
   var footY = 0f
@@ -70,8 +102,38 @@ class DesktopBehaviorEngine(
   private var stateTimer = 0f
   private var actionCount = 0
   private var sleepAfter = 3 + rng.nextInt(3) // 3..5 次動作後打盹
-  private var lookTimer = 0f
-  private var blinkTimer = 0f
+  private var reducedMotion = false
+  private var rawDt = 0f
+  private var engineTime = 0f // tick 累積的引擎時間（秒），不用系統時鐘
+  private val pokeTimes = ArrayList<Float>()
+  private var hissCooldownEnd = 0f // 哈氣 4 秒＋冷卻 15 秒的結束引擎時間（拖曳打斷亦照算）
+  private var yawnClock = 0f // LOAF 打哈欠計時（跨次臥息累計）
+  private var yawnLeft = 0f
+  private var wakeElapsed = 0f
+  private var wakeYawned = false
+
+  // 生命動畫（眨眼／張望／轉身／尾巴）：寫入 CatMainVM；眨眼走 blinkTrigger。
+  // SIT 的 rest 幀尾巴維持原本的 3（IDLE 為 LifeMotion rest 的 0）；張望中照 LifeMotion 的 3。
+  private val life = LifeMotion(
+    write = { f ->
+      setNum("lookX", f.lookX.toFloat())
+      setNum("lookY", f.lookY.toFloat())
+      setNum("turnDir", f.turnDir.toFloat())
+      val restFrame = f.lookX == 0.0 && f.lookY == 0.0 && f.turnDir == 0.0 && f.tailStateIndex == 0.0
+      setNum("tailStateIndex", if (restFrame && state == BehaviorState.SIT) 3f else f.tailStateIndex.toFloat())
+    },
+    blink = { output.fireTrigger("blinkTrigger") },
+    random = { rng.nextDouble() },
+  )
+
+  private fun isRest(s: BehaviorState) = s == BehaviorState.IDLE || s == BehaviorState.SIT
+
+  /** 減少動態（系統動畫縮放 0）：只眨眼、不張望。值改變且在 IDLE／SIT 時重新 reset。 */
+  fun setReducedMotion(reduced: Boolean) {
+    if (reducedMotion == reduced) return
+    reducedMotion = reduced
+    if (isRest(state)) life.reset(true, reduced)
+  }
   private var dir = 1f
   private var reverseTimer = 0f
 
@@ -138,7 +200,8 @@ class DesktopBehaviorEngine(
   /** 更新格線（預設 4x6 Fail-Closed）。若目前站立的平台消失，下一幀改為 FALLING。 */
   fun setPlatforms(list: List<PerchPlatform>) {
     platforms = if (list.any { it.enabled && it.kind == PerchKind.DOCK }) list else PerchGrid.createPlatforms(PerchPreset.DEFAULT)
-    val grounded = state == BehaviorState.IDLE || state == BehaviorState.SIT || state == BehaviorState.WALK ||
+    val grounded = state == BehaviorState.LOAF || state == BehaviorState.DROWSY || state == BehaviorState.WAKING ||
+      state == BehaviorState.PLAY_POSE || state == BehaviorState.HISS || state == BehaviorState.IDLE || state == BehaviorState.SIT || state == BehaviorState.WALK ||
       state == BehaviorState.PLAY || state == BehaviorState.SLEEP || state == BehaviorState.PET ||
       state == BehaviorState.BELLY_ROLL ||
       state == BehaviorState.LAND_SQUASH || state == BehaviorState.JUMP_PREP
@@ -155,6 +218,9 @@ class DesktopBehaviorEngine(
     currentPlatformId = null
     actionCount = 0
     sleepAfter = 3 + rng.nextInt(3)
+    engineTime = 0f
+    pokeTimes.clear()
+    hissCooldownEnd = 0f
     startFalling() // 初始位置不在跳台上時，重力垂直落下至下方跳台或 dock
     output.onPosition(centerX, footY)
   }
@@ -197,8 +263,15 @@ class DesktopBehaviorEngine(
     when (state) {
       BehaviorState.JUMP_PREP, BehaviorState.JUMP_AIR, BehaviorState.FALLING,
       BehaviorState.DRAGGING, BehaviorState.LAND_SQUASH,
+      BehaviorState.HISS, // 哈氣中再點不打斷
       -> return
       else -> {}
+    }
+    // 睡覺中被點：直接醒來（半瞇眼＋打哈欠），不進 PET、不計入戳尾巴
+    if (state == BehaviorState.SLEEP) {
+      tapWindow = 0f
+      enterWaking()
+      return
     }
     // 摸頭短時間內連點 2 次：進入露肚翻滾
     if (state == BehaviorState.BELLY_ROLL) return
@@ -208,6 +281,10 @@ class DesktopBehaviorEngine(
       return
     }
     tapWindow = if (region == TouchRegion.HEAD) DOUBLE_TAP_WINDOW_SEC else 0f
+    if (region == TouchRegion.TAIL && registerTailPoke()) {
+      enterHiss()
+      return
+    }
     if (state != BehaviorState.PET) resumeStateAfterPet = BehaviorState.IDLE
     state = BehaviorState.PET
     stateTimer = PET_DURATION_SEC
@@ -217,15 +294,17 @@ class DesktopBehaviorEngine(
     setNum("lookX", region.lookX)
     setNum("lookY", region.lookY)
     setNum("petTilt", region.tilt)
-    if (tailTouch) output.fireTrigger("blinkTrigger")
     setNum("turnDir", 0f)
   }
 
   // ---- 主迴圈 ----
 
-  fun tick(dtSec: Float) {
+  /** [dtSec] 為物理用時間（內部再夾到 MAX_DT）；[rawDtSec] 為未夾值實際經過秒數，供生命動畫 stall 偵測。 */
+  fun tick(dtSec: Float, rawDtSec: Float = dtSec) {
     val dt = dtSec.coerceIn(0f, MAX_DT)
     if (dt <= 0f) return
+    rawDt = rawDtSec
+    engineTime += dt
     if (tapWindow > 0f) tapWindow = (tapWindow - dt).coerceAtLeast(0f)
     when (state) {
       BehaviorState.IDLE, BehaviorState.SIT -> tickRest(dt)
@@ -238,6 +317,20 @@ class DesktopBehaviorEngine(
         if (stateTimer <= 0f) enterRest()
       }
       BehaviorState.SLEEP -> {
+        stateTimer -= dt
+        if (stateTimer <= 0f) enterWaking()
+      }
+      BehaviorState.LOAF -> tickLoaf(dt)
+      BehaviorState.DROWSY -> {
+        stateTimer -= dt
+        if (stateTimer <= 0f) enterSleep()
+      }
+      BehaviorState.WAKING -> tickWaking(dt)
+      BehaviorState.PLAY_POSE -> {
+        stateTimer -= dt
+        if (stateTimer <= 0f) enterRest()
+      }
+      BehaviorState.HISS -> {
         stateTimer -= dt
         if (stateTimer <= 0f) enterRest()
       }
@@ -261,26 +354,112 @@ class DesktopBehaviorEngine(
   private fun enterRest() {
     setNum("lookX", 0f)
     setNum("lookY", 0f)
-    val sit = rng.nextBoolean()
-    state = if (sit) BehaviorState.SIT else BehaviorState.IDLE
+    val loaf = rng.nextFloat() < LOAF_CHANCE
+    val sit = !loaf && rng.nextBoolean()
+    state = if (loaf) BehaviorState.LOAF else if (sit) BehaviorState.SIT else BehaviorState.IDLE
     stateTimer = 3f + rng.nextFloat() * 3f // 停留 3～6 秒
-    lookTimer = 0f
-    blinkTimer = 2.5f + rng.nextFloat() * 3f
     setNum("petTilt", 0f)
     setNum("turnDir", 0f)
-    if (sit) {
+    if (loaf) {
+      yawnLeft = 0f // yawnClock 跨次臥息累計（單次停留 3～6 秒 < 8 秒，否則永遠不會打哈欠）
+      drive(CORE_LOAF, LOCAL_NONE, sleeping = false, eyelid = 5f, mouth = 0f, tail = 0f)
+    } else if (sit) {
       drive(CORE_SIT, LOCAL_NONE, sleeping = false, eyelid = 0f, mouth = 0f, tail = 3f)
     } else {
       drive(CORE_IDLE, LOCAL_NONE, sleeping = false, eyelid = 0f, mouth = 0f, tail = 0f)
     }
   }
 
+  private fun enterDrowsy() {
+    state = BehaviorState.DROWSY
+    stateTimer = DROWSY_SEC
+    setNum("eyelidExprIndex", 5f) // 維持目前 core，只半瞇眼
+    setNum("mouthExprIndex", 0f)
+  }
+
   private fun enterSleep() {
     state = BehaviorState.SLEEP
     stateTimer = 10f + rng.nextFloat() * 8f // 10～18 秒
-    drive(CORE_SLEEP, LOCAL_NONE, sleeping = true, eyelid = 2f, mouth = 0f, tail = 6f)
+    val side = rng.nextFloat() < SIDE_SLEEP_CHANCE
+    drive(if (side) CORE_SIDE_SLEEP else CORE_SLEEP, LOCAL_NONE, sleeping = true, eyelid = 2f, mouth = 0f, tail = 6f)
     setNum("lookX", 0f)
     setNum("lookY", 0f)
+    setNum("turnDir", 0f)
+  }
+
+  private fun enterWaking() {
+    state = BehaviorState.WAKING
+    stateTimer = WAKING_EYELID_SEC + YAWN_SEC
+    wakeElapsed = 0f
+    wakeYawned = false
+    drive(CORE_IDLE, LOCAL_NONE, sleeping = false, eyelid = 5f, mouth = 0f, tail = 0f)
+    setNum("lookX", 0f)
+    setNum("lookY", 0f)
+    setNum("turnDir", 0f)
+    setNum("petTilt", 0f)
+  }
+
+  private fun tickWaking(dt: Float) {
+    wakeElapsed += dt
+    if (!wakeYawned && wakeElapsed >= WAKING_EYELID_SEC) {
+      wakeYawned = true
+      setNum("eyelidExprIndex", 1f)
+      setNum("mouthExprIndex", 5f)
+    }
+    stateTimer -= dt
+    if (stateTimer <= 0f) enterRest()
+  }
+
+  private fun tickLoaf(dt: Float) {
+    stateTimer -= dt
+    if (yawnLeft > 0f) {
+      yawnLeft -= dt
+      if (yawnLeft <= 0f) {
+        yawnLeft = 0f
+        setNum("eyelidExprIndex", 5f)
+        setNum("mouthExprIndex", 0f)
+      }
+    }
+    yawnClock += dt
+    if (yawnClock >= LOAF_YAWN_INTERVAL_SEC) {
+      yawnClock -= LOAF_YAWN_INTERVAL_SEC
+      if (yawnLeft <= 0f && rng.nextFloat() < LOAF_YAWN_CHANCE) {
+        yawnLeft = YAWN_SEC
+        setNum("eyelidExprIndex", 1f)
+        setNum("mouthExprIndex", 5f)
+      }
+    }
+    if (stateTimer <= 0f) chooseNextAction()
+  }
+
+  /** 記錄點尾巴；回傳 true 表示第 4 次（> POKE_TRIGGER_MIN_EXCLUSIVE）觸發哈氣。哈氣中／冷卻中不記錄。 */
+  private fun registerTailPoke(): Boolean {
+    pokeTimes.removeAll { it < engineTime - POKE_WINDOW_SEC }
+    if (engineTime < hissCooldownEnd) return false
+    pokeTimes.add(engineTime)
+    if (pokeTimes.size > POKE_TRIGGER_MIN_EXCLUSIVE) {
+      pokeTimes.clear()
+      hissCooldownEnd = engineTime + HISS_DURATION_SEC + HISS_COOLDOWN_SEC
+      return true
+    }
+    return false
+  }
+
+  private fun enterHiss() {
+    state = BehaviorState.HISS
+    stateTimer = HISS_DURATION_SEC
+    tapWindow = 0f
+    drive(CORE_IDLE, LOCAL_NONE, sleeping = false, eyelid = 0f, mouth = 4f, tail = 4f)
+    setNum("lookX", 0f)
+    setNum("lookY", 0f)
+    setNum("turnDir", 0f)
+    setNum("petTilt", 0f)
+  }
+
+  private fun enterPlayPose() {
+    state = BehaviorState.PLAY_POSE
+    stateTimer = PLAY_POSE_SEC
+    drive(CORE_PLAY, LOCAL_NONE, sleeping = false, eyelid = 1f, mouth = 1f, tail = 1f)
     setNum("turnDir", 0f)
   }
 
@@ -311,7 +490,7 @@ class DesktopBehaviorEngine(
     if (actionCount >= sleepAfter) {
       actionCount = 0
       sleepAfter = 3 + rng.nextInt(3)
-      enterSleep()
+      enterDrowsy()
       return
     }
     val cur = platformById(currentPlatformId)
@@ -382,17 +561,7 @@ class DesktopBehaviorEngine(
 
   private fun tickRest(dt: Float) {
     stateTimer -= dt
-    lookTimer -= dt
-    if (lookTimer <= 0f) {
-      lookTimer = 0.8f + rng.nextFloat() * 1.4f
-      setNum("lookX", (rng.nextFloat() * 1.6f) - 0.8f)
-      setNum("lookY", (rng.nextFloat() * 1.6f) - 0.8f)
-    }
-    blinkTimer -= dt
-    if (blinkTimer <= 0f) {
-      blinkTimer = 2.5f + rng.nextFloat() * 3f
-      output.fireTrigger("blinkTrigger")
-    }
+    life.tick(rawDt * 1000.0)
     if (stateTimer <= 0f) chooseNextAction()
   }
 
@@ -424,7 +593,9 @@ class DesktopBehaviorEngine(
       setNum("turnDir", -0.8f)
     }
     output.onPosition(centerX, footY)
-    if (stateTimer <= 0f) chooseNextAction()
+    if (stateTimer <= 0f) {
+      if (state == BehaviorState.PLAY) enterPlayPose() else chooseNextAction()
+    }
   }
 
   private fun tickJumpPrep(dt: Float) {

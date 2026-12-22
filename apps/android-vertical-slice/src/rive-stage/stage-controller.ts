@@ -101,6 +101,8 @@ export interface StageHandle<F, I> {
   readExpression(): Promise<ExpressionState>;
   setCoreAnim(index: number, region?: TouchRegion): Promise<CoreAnimResult>;
   setSleeping(value: boolean): Promise<boolean | null>;
+  /** 連戳尾巴哈氣：mouth 4、tail fast_whip 4、look／turn 0，生命動畫暫停；false 恢復。 */
+  setHissing(value: boolean): Promise<boolean>;
   dispose(): Promise<void>;
 }
 
@@ -245,8 +247,9 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
     const mouthProp = instance.numberProperty('mouthExprIndex');
     let curCore = 0;
     let curSleeping = false;
+    let hissing = false;
     const writeExpression = (): void => {
-      const expr = deriveExpressionIndices(curCore, curSleeping, false);
+      const expr = deriveExpressionIndices(curCore, curSleeping, false, hissing ? { hissing: true } : {});
       eyelidProp?.set(expr.eyelidExprIndex);
       mouthProp?.set(expr.mouthExprIndex);
     };
@@ -290,7 +293,7 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
       const sleeping = curSleeping || requestedCore === 3;
       const reaction = !sleeping && requestedCore === 5 ? TOUCH_REACTIONS[touch] : undefined;
       // Tail touch renders core 0 but still owns the entire interaction window.
-      const ambient = foreground && !sleeping && (requestedCore === 0 || requestedCore === 2);
+      const ambient = foreground && !sleeping && !hissing && (requestedCore === 0 || requestedCore === 2);
       if (ambient !== ambientEnabled || reduced !== ambientReduced) {
         ambientEnabled = ambient;
         ambientReduced = reduced;
@@ -301,7 +304,7 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
         lookX: reaction?.lookX ?? 0,
         lookY: reaction?.lookY ?? 0,
         turnDir: 0,
-        tailStateIndex: reaction?.tailStateIndex ?? (sleeping ? 6 : 0),
+        tailStateIndex: hissing && !sleeping ? 4 : (reaction?.tailStateIndex ?? (sleeping ? 6 : 0)),
       });
     };
     const handle: StageHandle<F, I> = {
@@ -374,6 +377,13 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
         } catch {
           return null;
         }
+      },
+      async setHissing(value: boolean) {
+        if (disposed) return false;
+        hissing = value === true;
+        syncMotion();
+        writeExpression();
+        return hissing;
       },
       async dispose() {
         if (disposed) return;
