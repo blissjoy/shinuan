@@ -90,7 +90,7 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
     expect(all.filter((a) => a.status === 'approved').every((a) => a.assetId.startsWith('poses:'))).toBe(true);
     const verified = all.filter((a) => a.license.status === 'verified');
     expect(verified.map((a) => a.assetId.split(':')[0])).toEqual(['fonts', 'fonts']);
-    expect(all.filter((a) => a.license.status === 'provisional')).toHaveLength(204);
+    expect(all.filter((a) => a.license.status === 'provisional')).toHaveLength(204 + 28); // #262 PR-B 新姿勢 28 張比照 ART-01 D9 暫定授權（D-262-08）
     expect(all.filter((a) => a.assetId.startsWith('pattern_masks:')).every((a) => a.license.status === 'unknown')).toBe(true);
     // approved 的雜湊綁定必須等於目前 output.sha256（D13）
     for (const a of all.filter((x) => x.status === 'approved')) {

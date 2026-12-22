@@ -2019,7 +2019,7 @@
         },
         "generator": {
           "state": "unknown",
-          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
         },
         "references": {
           "state": "unknown",
@@ -2039,21 +2039,44 @@
         "reason": "沒有機器可證的依賴"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-262",
+                "decision": "D8"
+              }
+            ],
+            "boundSha256": "401e8ce86d872113f719f5b726443ae91328448716118541ebfbeed1f0329b57",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-22 14:12 核可 #308 素材入庫（handoff-to-claude.md）；雜湊綁定本次入庫位元組"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -2085,7 +2108,7 @@
         },
         "generator": {
           "state": "unknown",
-          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
         },
         "references": {
           "state": "unknown",
@@ -2105,21 +2128,44 @@
         "reason": "沒有機器可證的依賴"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-262",
+                "decision": "D8"
+              }
+            ],
+            "boundSha256": "6a05166c5ef52240b25d165ab035266b2e500b0c8a24f62e83016ee2a5c98321",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-22 14:12 核可 #308 素材入庫（handoff-to-claude.md）；雜湊綁定本次入庫位元組"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -2151,7 +2197,7 @@
         },
         "generator": {
           "state": "unknown",
-          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
         },
         "references": {
           "state": "unknown",
@@ -2171,21 +2217,44 @@
         "reason": "沒有機器可證的依賴"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-262",
+                "decision": "D8"
+              }
+            ],
+            "boundSha256": "f0057ad23c26ea84cfaaf1c330f0208cc882c451778de8fdd391704b3e471a28",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-22 14:12 核可 #308 素材入庫（handoff-to-claude.md）；雜湊綁定本次入庫位元組"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -2217,7 +2286,7 @@
         },
         "generator": {
           "state": "unknown",
-          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
         },
         "references": {
           "state": "unknown",
@@ -2237,21 +2306,44 @@
         "reason": "沒有機器可證的依賴"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-262",
+                "decision": "D8"
+              }
+            ],
+            "boundSha256": "95de0080e3a8dfa8e00e066b44e3f5b848e67df03e6f94d7748cc7f8ce9bc111",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-22 14:12 核可 #308 素材入庫（handoff-to-claude.md）；雜湊綁定本次入庫位元組"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -2283,7 +2375,7 @@
         },
         "generator": {
           "state": "unknown",
-          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
         },
         "references": {
           "state": "unknown",
@@ -2303,21 +2395,44 @@
         "reason": "沒有機器可證的依賴"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-262",
+                "decision": "D8"
+              }
+            ],
+            "boundSha256": "e4bd792454cdb7c98fd753a3f5ff5ccf9a650ad1faf71b087654cb79ac1cc379",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-22 14:12 核可 #308 素材入庫（handoff-to-claude.md）；雜湊綁定本次入庫位元組"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -2349,7 +2464,7 @@
         },
         "generator": {
           "state": "unknown",
-          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
         },
         "references": {
           "state": "unknown",
@@ -2369,21 +2484,44 @@
         "reason": "沒有機器可證的依賴"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-262",
+                "decision": "D8"
+              }
+            ],
+            "boundSha256": "018371dcebb6e241e008d0000bd53833cac5bf93ebfb4dc9e704ebe79ce91aa9",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-22 14:12 核可 #308 素材入庫（handoff-to-claude.md）；雜湊綁定本次入庫位元組"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -2415,7 +2553,7 @@
         },
         "generator": {
           "state": "unknown",
-          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
         },
         "references": {
           "state": "unknown",
@@ -2435,21 +2573,44 @@
         "reason": "沒有機器可證的依賴"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-262",
+                "decision": "D8"
+              }
+            ],
+            "boundSha256": "41733c89dc194f8f3f75752e5c42a3ad412e5bc053690e8ebce68fd92e5e7333",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-22 14:12 核可 #308 素材入庫（handoff-to-claude.md）；雜湊綁定本次入庫位元組"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -2481,7 +2642,7 @@
         },
         "generator": {
           "state": "unknown",
-          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
         },
         "references": {
           "state": "unknown",
@@ -2501,21 +2662,44 @@
         "reason": "沒有機器可證的依賴"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-262",
+                "decision": "D8"
+              }
+            ],
+            "boundSha256": "b1a08146195268cada998084113dd3db8b8092ad44d90cd683c5b8708b244aaf",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-22 14:12 核可 #308 素材入庫（handoff-to-claude.md）；雜湊綁定本次入庫位元組"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -2547,7 +2731,7 @@
         },
         "generator": {
           "state": "unknown",
-          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
         },
         "references": {
           "state": "unknown",
@@ -2567,21 +2751,44 @@
         "reason": "沒有機器可證的依賴"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-262",
+                "decision": "D8"
+              }
+            ],
+            "boundSha256": "b10a47e93216be39b70a9678748d63dfc7c14cf15d60d18effbd5f3b92987964",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-22 14:12 核可 #308 素材入庫（handoff-to-claude.md）；雜湊綁定本次入庫位元組"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -2613,7 +2820,7 @@
         },
         "generator": {
           "state": "unknown",
-          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
         },
         "references": {
           "state": "unknown",
@@ -2633,21 +2840,44 @@
         "reason": "沒有機器可證的依賴"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-262",
+                "decision": "D8"
+              }
+            ],
+            "boundSha256": "fc4ad9237a9be04c6084eda5e85516613132df980b5f31a63c58efb82e968ee8",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-22 14:12 核可 #308 素材入庫（handoff-to-claude.md）；雜湊綁定本次入庫位元組"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -2679,7 +2909,7 @@
         },
         "generator": {
           "state": "unknown",
-          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
         },
         "references": {
           "state": "unknown",
@@ -2699,21 +2929,44 @@
         "reason": "沒有機器可證的依賴"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-262",
+                "decision": "D8"
+              }
+            ],
+            "boundSha256": "80600aaffa24273872186ac64353cc8fcd223efa7b3b53cd31157abd03de8e07",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-22 14:12 核可 #308 素材入庫（handoff-to-claude.md）；雜湊綁定本次入庫位元組"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -2745,7 +2998,7 @@
         },
         "generator": {
           "state": "unknown",
-          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
         },
         "references": {
           "state": "unknown",
@@ -2765,21 +3018,44 @@
         "reason": "沒有機器可證的依賴"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-262",
+                "decision": "D8"
+              }
+            ],
+            "boundSha256": "512378e4f76a3a740216b3aa90ce5f1db6a85b1d215ec6556c5969128e2d52d9",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-22 14:12 核可 #308 素材入庫（handoff-to-claude.md）；雜湊綁定本次入庫位元組"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -2811,7 +3087,7 @@
         },
         "generator": {
           "state": "unknown",
-          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
         },
         "references": {
           "state": "unknown",
@@ -2831,21 +3107,44 @@
         "reason": "沒有機器可證的依賴"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-262",
+                "decision": "D8"
+              }
+            ],
+            "boundSha256": "33edb6d4ea81ade42bb40736fff1a5fe70c3e6f4f8419fbc12e48f265d00bdcb",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-22 14:12 核可 #308 素材入庫（handoff-to-claude.md）；雜湊綁定本次入庫位元組"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -2877,7 +3176,7 @@
         },
         "generator": {
           "state": "unknown",
-          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
         },
         "references": {
           "state": "unknown",
@@ -2897,21 +3196,44 @@
         "reason": "沒有機器可證的依賴"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-262",
+                "decision": "D8"
+              }
+            ],
+            "boundSha256": "c9e59daf608ed482b7c26eb8352e45338e5c9952abda9463943c8498a7e4be03",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-22 14:12 核可 #308 素材入庫（handoff-to-claude.md）；雜湊綁定本次入庫位元組"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -2943,7 +3265,7 @@
         },
         "generator": {
           "state": "unknown",
-          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
         },
         "references": {
           "state": "unknown",
@@ -2963,21 +3285,44 @@
         "reason": "沒有機器可證的依賴"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-262",
+                "decision": "D8"
+              }
+            ],
+            "boundSha256": "3331676bbaefb394a94f3a8a5e5213e9f0dc3ea901f5332cf24ecc9d53749f62",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-22 14:12 核可 #308 素材入庫（handoff-to-claude.md）；雜湊綁定本次入庫位元組"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -3009,7 +3354,7 @@
         },
         "generator": {
           "state": "unknown",
-          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
         },
         "references": {
           "state": "unknown",
@@ -3029,21 +3374,44 @@
         "reason": "沒有機器可證的依賴"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-262",
+                "decision": "D8"
+              }
+            ],
+            "boundSha256": "01c3c121e2f99e7d7e8f9efde4d4759dfff21eccdcdd3c9cc0c59b29fe9c9434",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-22 14:12 核可 #308 素材入庫（handoff-to-claude.md）；雜湊綁定本次入庫位元組"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -3075,7 +3443,7 @@
         },
         "generator": {
           "state": "unknown",
-          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
         },
         "references": {
           "state": "unknown",
@@ -3095,21 +3463,44 @@
         "reason": "沒有機器可證的依賴"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-262",
+                "decision": "D8"
+              }
+            ],
+            "boundSha256": "89dd71a36a898b0b7fd46173f9ce8ec2921dbb2037b9e8768778a9faf11825bf",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-22 14:12 核可 #308 素材入庫（handoff-to-claude.md）；雜湊綁定本次入庫位元組"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -3141,7 +3532,7 @@
         },
         "generator": {
           "state": "unknown",
-          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
         },
         "references": {
           "state": "unknown",
@@ -3161,21 +3552,44 @@
         "reason": "沒有機器可證的依賴"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-262",
+                "decision": "D8"
+              }
+            ],
+            "boundSha256": "2660ab36c43490937c98eebf8afea15ad61784cde6b51a3fe67578864ffae754",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-22 14:12 核可 #308 素材入庫（handoff-to-claude.md）；雜湊綁定本次入庫位元組"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -3207,7 +3621,7 @@
         },
         "generator": {
           "state": "unknown",
-          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
         },
         "references": {
           "state": "unknown",
@@ -3227,21 +3641,44 @@
         "reason": "沒有機器可證的依賴"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-262",
+                "decision": "D8"
+              }
+            ],
+            "boundSha256": "b945fc208b42c37800d10853b0d52537c467bfee0bbf7a7b12c9c6928218c95a",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-22 14:12 核可 #308 素材入庫（handoff-to-claude.md）；雜湊綁定本次入庫位元組"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -3273,7 +3710,7 @@
         },
         "generator": {
           "state": "unknown",
-          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
         },
         "references": {
           "state": "unknown",
@@ -3293,21 +3730,44 @@
         "reason": "沒有機器可證的依賴"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-262",
+                "decision": "D8"
+              }
+            ],
+            "boundSha256": "d9633d9a368ba95c6a481ac8a950f350098e4ee18aec392df1a9c91673a26e00",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-22 14:12 核可 #308 素材入庫（handoff-to-claude.md）；雜湊綁定本次入庫位元組"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -3339,7 +3799,7 @@
         },
         "generator": {
           "state": "unknown",
-          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
         },
         "references": {
           "state": "unknown",
@@ -3359,21 +3819,44 @@
         "reason": "沒有機器可證的依賴"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-262",
+                "decision": "D8"
+              }
+            ],
+            "boundSha256": "92feabd7ca02ec2b87eb657fb1558af55c3b40597166973db54fe852e5ef16b1",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-22 14:12 核可 #308 素材入庫（handoff-to-claude.md）；雜湊綁定本次入庫位元組"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -4400,7 +4883,7 @@
         },
         "generator": {
           "state": "unknown",
-          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+          "reason": "PO 依 Gemini 撰寫的 #309 提示詞，於 Gemini 網頁版手動生成；未留存逐資產模型與參數紀錄"
         },
         "references": {
           "state": "unknown",
@@ -4420,21 +4903,44 @@
         "reason": "沒有機器可證的依賴"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-262",
+                "decision": "D8"
+              }
+            ],
+            "boundSha256": "4bf54310d6f02a5a09eeec0b33ddbf0a9fc2544a0b77a6e1d66a1a4c3b47591b",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-22 14:12 核可 #309 素材入庫（handoff-to-claude.md）；雜湊綁定本次入庫位元組"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -4466,7 +4972,7 @@
         },
         "generator": {
           "state": "unknown",
-          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+          "reason": "PO 依 Gemini 撰寫的 #309 提示詞，於 Gemini 網頁版手動生成；未留存逐資產模型與參數紀錄"
         },
         "references": {
           "state": "unknown",
@@ -4486,21 +4992,44 @@
         "reason": "沒有機器可證的依賴"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-262",
+                "decision": "D8"
+              }
+            ],
+            "boundSha256": "d3b5248ba8c33d97390bd944ba73cb18fb6f17177977674fec7be921b1ea0a2c",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-22 14:12 核可 #309 素材入庫（handoff-to-claude.md）；雜湊綁定本次入庫位元組"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -4532,7 +5061,7 @@
         },
         "generator": {
           "state": "unknown",
-          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+          "reason": "PO 依 Gemini 撰寫的 #309 提示詞，於 Gemini 網頁版手動生成；未留存逐資產模型與參數紀錄"
         },
         "references": {
           "state": "unknown",
@@ -4552,21 +5081,44 @@
         "reason": "沒有機器可證的依賴"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-262",
+                "decision": "D8"
+              }
+            ],
+            "boundSha256": "91f2608a5e868b384d51adc6f7c6e0983f26b30455ab779591ccea86aae15e1f",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-22 14:12 核可 #309 素材入庫（handoff-to-claude.md）；雜湊綁定本次入庫位元組"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -4598,7 +5150,7 @@
         },
         "generator": {
           "state": "unknown",
-          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+          "reason": "PO 依 Gemini 撰寫的 #309 提示詞，於 Gemini 網頁版手動生成；未留存逐資產模型與參數紀錄"
         },
         "references": {
           "state": "unknown",
@@ -4618,21 +5170,44 @@
         "reason": "沒有機器可證的依賴"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-262",
+                "decision": "D8"
+              }
+            ],
+            "boundSha256": "10acfdf4b10246b51e917fc2f9a7862a9be96bf8f4caea7c0df770d207da43ac",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-22 14:12 核可 #309 素材入庫（handoff-to-claude.md）；雜湊綁定本次入庫位元組"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -4664,7 +5239,7 @@
         },
         "generator": {
           "state": "unknown",
-          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+          "reason": "PO 依 Gemini 撰寫的 #309 提示詞，於 Gemini 網頁版手動生成；未留存逐資產模型與參數紀錄"
         },
         "references": {
           "state": "unknown",
@@ -4684,21 +5259,44 @@
         "reason": "沒有機器可證的依賴"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-262",
+                "decision": "D8"
+              }
+            ],
+            "boundSha256": "10199c403efe622e8474f02f13ff4541ff89962d95feec20300d24fccfd3e479",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-22 14:12 核可 #309 素材入庫（handoff-to-claude.md）；雜湊綁定本次入庫位元組"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -4730,7 +5328,7 @@
         },
         "generator": {
           "state": "unknown",
-          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+          "reason": "PO 依 Gemini 撰寫的 #309 提示詞，於 Gemini 網頁版手動生成；未留存逐資產模型與參數紀錄"
         },
         "references": {
           "state": "unknown",
@@ -4750,21 +5348,44 @@
         "reason": "沒有機器可證的依賴"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-262",
+                "decision": "D8"
+              }
+            ],
+            "boundSha256": "0252f0147fe00cb39157b3c072dda718de3ddb4d469d4d1cbabb39b96910bd98",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-22 14:12 核可 #309 素材入庫（handoff-to-claude.md）；雜湊綁定本次入庫位元組"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -4796,7 +5417,7 @@
         },
         "generator": {
           "state": "unknown",
-          "reason": "部分由 Gemini 產圖、部分由 PO 於 Gemini 網頁版手動產圖，未留存逐資產模型與參數紀錄"
+          "reason": "PO 依 Gemini 撰寫的 #309 提示詞，於 Gemini 網頁版手動生成；未留存逐資產模型與參數紀錄"
         },
         "references": {
           "state": "unknown",
@@ -4816,21 +5437,44 @@
         "reason": "沒有機器可證的依賴"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 新姿勢素材授權證據尚未完成核驗"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "尚無逐資產 PO 核准紀錄（#308／#309 素材於 2026-12-22 由 PO 核可入庫，未綁定雜湊）"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-262",
+                "decision": "D8"
+              }
+            ],
+            "boundSha256": "8b218a5643b1fd20ff9214185f16e6fe37f4bb40bbe724dd783efde2f260b241",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-22 14:12 核可 #309 素材入庫（handoff-to-claude.md）；雜湊綁定本次入庫位元組"
+          }
+        ]
       },
       "history": {
         "state": "na",
