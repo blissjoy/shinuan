@@ -5,7 +5,7 @@
  * 請勿手改；manifest 變更時由 Manager 重新同步。
  */
 
-export const RIV_MANIFEST_SHA256 = "dbdaaf348f7a8e4849f346bae272495c96e84af60ff133efc55671b7282293ac";
+export const RIV_MANIFEST_SHA256 = "87891d0a4c84e3063b1b6139deface690597a060fb721b9614afbcc10471398f";
 export const RIV_MANIFEST_SIZE = 881478;
 export const MANIFEST_VIEW_MODEL = "CatMainVM";
 

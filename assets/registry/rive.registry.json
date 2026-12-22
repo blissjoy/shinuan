@@ -368,7 +368,7 @@
       },
       "output": {
         "file": "assets/rive/shinuan_cat_core.riv",
-        "sha256": "dbdaaf348f7a8e4849f346bae272495c96e84af60ff133efc55671b7282293ac"
+        "sha256": "87891d0a4c84e3063b1b6139deface690597a060fb721b9614afbcc10471398f"
       },
       "source": {
         "origin": {
@@ -453,18 +453,18 @@
       }
     },
     {
-      "assetId": "rive:shinuan_cat_core_dbdaaf348f7a",
+      "assetId": "rive:shinuan_cat_core_87891d0a4c84",
       "version": 1,
       "status": "processed",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/rive/shinuan_cat_core.manifest.json",
         "keyField": "versionedFile",
-        "key": "shinuan_cat_core.dbdaaf348f7a.riv"
+        "key": "shinuan_cat_core.87891d0a4c84.riv"
       },
       "output": {
-        "file": "assets/rive/shinuan_cat_core.dbdaaf348f7a.riv",
-        "sha256": "dbdaaf348f7a8e4849f346bae272495c96e84af60ff133efc55671b7282293ac"
+        "file": "assets/rive/shinuan_cat_core.87891d0a4c84.riv",
+        "sha256": "87891d0a4c84e3063b1b6139deface690597a060fb721b9614afbcc10471398f"
       },
       "source": {
         "origin": {

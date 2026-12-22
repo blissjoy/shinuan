@@ -2943,7 +2943,7 @@
                                         <Image x="0" y="43" scaleX="0.24" scaleY="0.24" opacity="0" assetId="0:1024" name="mouth_expr__eat_open__linework" id="0:23"/>
                                         <Image x="0" y="43" scaleX="0.24" scaleY="0.24" opacity="0" assetId="0:1025" name="mouth_expr__grumpy_frown__linework" id="0:24"/>
                                         <Image x="0" y="43" scaleX="0.24" scaleY="0.24" opacity="0" assetId="0:1031" name="mouth_expr__hiss_angry__linework" id="0:915"/>
-                                        <Image x="0" y="43" scaleX="0.24" scaleY="0.24" opacity="0" assetId="0:1032" name="mouth_expr__yawn__linework" id="0:916"/>
+                                        <Image x="0" y="58" scaleX="0.17" scaleY="0.17" opacity="0" assetId="0:1032" name="mouth_expr__yawn__linework" id="0:916"/>
                                     </Node>
                                     <Node x="0" y="0" name="whiskers" id="0:25">
                                         <Image x="0" y="0" scaleX="0.55" scaleY="0.55" assetId="0:1026" name="whiskers__standard__linework" id="0:26"/>
