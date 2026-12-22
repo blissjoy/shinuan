@@ -289,6 +289,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     const ctrl = createHomeController({
       apply: (i, region) => stageRef.current?.setCoreAnim(i, region) ?? Promise.resolve(null),
       setSleeping: (v) => stageRef.current?.setSleeping(v) ?? Promise.resolve(null),
+      setHissing: (v) => stageRef.current?.setHissing(v) ?? Promise.resolve(null),
       setTimer: (fn, ms) => setTimeout(fn, ms),
       clearTimer: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
       onChange: setHome,

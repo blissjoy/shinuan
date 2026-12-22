@@ -46,6 +46,8 @@ export interface StageSnapshot {
 export interface CatStageController {
   setCoreAnim(index: number, region?: TouchRegion): Promise<CoreAnimResult | null>;
   setSleeping(value: boolean): Promise<boolean | null>;
+  /** 連戳尾巴哈氣（mouth 4、tail 4）；結束傳 false 恢復。 */
+  setHissing(value: boolean): Promise<boolean | null>;
   readState(): Promise<StageState | null>;
   /** 讀回 Track 3 eyelidExprIndex／mouthExprIndex（#183，供實機驗收）。 */
   readExpression(): Promise<ExpressionState | null>;
@@ -177,6 +179,10 @@ export const CatStage = forwardRef<CatStageController, CatStageProps>(function C
         const st = await h.readState();
         if (handleRef.current === h) emit({ kittenKey, status: 'ready', ...st, error: null });
         return r;
+      },
+      async setHissing(value) {
+        const h = handleRef.current;
+        return h ? h.setHissing(value) : null;
       },
       async readState() {
         const h = handleRef.current;

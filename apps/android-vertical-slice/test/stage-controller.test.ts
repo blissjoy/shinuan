@@ -385,6 +385,32 @@ describe('ART-05 Android 動畫分層', () => {
   });
 });
 
+it('哈氣：mouth 4、tail 4、look／turn 0，生命動畫暫停，結束恢復', async () => {
+  const rig = makeRig();
+  const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
+  const read = (key: string) => h.instance.numberProperty(key)!.getValueAsync();
+  const advance = (ms: number) => {
+    for (let t = 0; t < ms; t += 50) h.tickMotion(50);
+  };
+  h.setMotionMode(true, false);
+  advance(3800);
+  expect(await read('tailStateIndex')).toBe(3);
+  expect(await h.setHissing(true)).toBe(true);
+  expect(await h.readExpression()).toEqual({ eyelidExprIndex: 0, mouthExprIndex: 4 });
+  expect(await read('tailStateIndex')).toBe(4);
+  expect(await read('lookX')).toBe(0);
+  expect(await read('lookY')).toBe(0);
+  expect(await read('turnDir')).toBe(0);
+  const before = rig.blinks;
+  advance(12000);
+  expect(rig.blinks).toBe(before);
+  expect(await read('tailStateIndex')).toBe(4);
+  expect(await h.setHissing(false)).toBe(false);
+  expect(await h.readExpression()).toEqual({ eyelidExprIndex: 0, mouthExprIndex: 0 });
+  advance(3800);
+  expect(await read('tailStateIndex')).toBe(3);
+});
+
 it('rejects an unbound blinkTrigger even if the VM declaration matches', async () => {
   const rig = makeRig();
   rig.opts.noTrigger = true;
