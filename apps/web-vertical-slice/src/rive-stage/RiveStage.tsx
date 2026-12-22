@@ -19,6 +19,7 @@ import { VS_DEBUG, notifyDebug, type StageDebugInfo } from '../debug/vs-debug';
 import { pairClass } from '../view-model/ui-tokens';
 import { INJECT_RESOLUTION } from '../compositing/kitten-compositor';
 import { StageError, mountCatStage, type CatStage, type StageVmPatch } from './stage-controller';
+import { startLifeMotion } from './life-motion-timer';
 
 export { wasmUrl };
 export const RIVE_RUNTIME_VERSION: string = runtimePackage.version;
@@ -122,6 +123,7 @@ function StageView({ kitten, actionCommand, autonomous = false, onStageTap }: St
     if (!canvas) return undefined;
     let cancelled = false;
     let stage: CatStage | null = null;
+    let stopMotion: (() => void) | null = null;
     let current = emptyInfo(kitten.kitten.kittenId);
     const publish = (patch: Partial<StageDebugInfo>): void => {
       current = { ...current, ...patch };
@@ -172,7 +174,21 @@ function StageView({ kitten, actionCommand, autonomous = false, onStageTap }: St
           coreAnimIndex: idle.coreAnimIndex,
           isIdle: idle.isIdle,
         });
+        stopMotion = startLifeMotion(stage, (message) => {
+          try {
+            stopMotion?.();
+          } catch {
+            // VM 已失效：停止時的 setMotionMode(false) 可能再丟錯；仍須釋放舞台並回報原錯誤。
+          }
+          stopMotion = null;
+          stageRef.current = null;
+          stage?.dispose();
+          stage = null;
+          publish({ phase: 'error', error: { phase: 'contract', message } });
+        });
       } catch (e) {
+        stopMotion?.();
+        stopMotion = null;
         stage?.dispose();
         stage = null;
         publish({ phase: 'error', error: errorInfo(e) });
@@ -183,6 +199,8 @@ function StageView({ kitten, actionCommand, autonomous = false, onStageTap }: St
       cancelled = true;
       if (import.meta.env.DEV) Reflect.deleteProperty(canvas, 'readVm');
       stageRef.current = null;
+      stopMotion?.();
+      stopMotion = null;
       stage?.dispose();
       stage = null;
       VS_DEBUG.stage = null;
