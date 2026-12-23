@@ -1,0 +1,46 @@
+# 單檔 diff 對照（Base `fb13788` → Head `47c70a9`）
+
+| 原路徑 | diff 檔名 | 行數 |
+| --- | --- | ---: |
+| `apps/android-rive-spike/src/rivManifest.generated.ts` | `apps__android-rive-spike__src__rivManifest.generated.ts.diff` | 15 |
+| `apps/android-vertical-slice/nitro-png-codec/src/main/java/com/shinuan/pngcodec/compositor/CatCompositorCore.kt` | `apps__android-vertical-slice__nitro-png-codec__src__main__java__com__shinuan__pngcodec__compositor__CatCompositorCore.kt.diff` | 17 |
+| `apps/android-vertical-slice/nitro-png-codec/src/main/java/com/shinuan/pngcodec/compositor/WidgetSnapshot.kt` | `apps__android-vertical-slice__nitro-png-codec__src__main__java__com__shinuan__pngcodec__compositor__WidgetSnapshot.kt.diff` | 20 |
+| `apps/android-vertical-slice/nitro-png-codec/src/test/java/com/shinuan/pngcodec/compositor/PosePointTest.kt` | `apps__android-vertical-slice__nitro-png-codec__src__test__java__com__shinuan__pngcodec__compositor__PosePointTest.kt.diff` | 17 |
+| `apps/android-vertical-slice/src/rive-stage/rivManifest.generated.ts` | `apps__android-vertical-slice__src__rive-stage__rivManifest.generated.ts.diff` | 15 |
+| `apps/android-vertical-slice/src/rive-stage/rive-assets.ts` | `apps__android-vertical-slice__src__rive-stage__rive-assets.ts.diff` | 22 |
+| `apps/android-vertical-slice/src/view-model/snapshot-layout.ts` | `apps__android-vertical-slice__src__view-model__snapshot-layout.ts.diff` | 20 |
+| `apps/android-vertical-slice/test/snapshot-layout.test.ts` | `apps__android-vertical-slice__test__snapshot-layout.test.ts.diff` | 17 |
+| `apps/web-vertical-slice/src/view-model/snapshot-layout.ts` | `apps__web-vertical-slice__src__view-model__snapshot-layout.ts.diff` | 20 |
+| `apps/web-vertical-slice/test/view-model.test.ts` | `apps__web-vertical-slice__test__view-model.test.ts.diff` | 17 |
+| `assets/cats/poses/body_torso__pose_belly_roll__fur_base.png` | `assets__cats__poses__body_torso__pose_belly_roll__fur_base.png.diff` | 3 |
+| `assets/cats/poses/body_torso__pose_belly_roll__linework.png` | `assets__cats__poses__body_torso__pose_belly_roll__linework.png.diff` | 3 |
+| `assets/cats/poses/body_torso__pose_belly_roll__mask_bicolor_tuxedo.png` | `assets__cats__poses__body_torso__pose_belly_roll__mask_bicolor_tuxedo.png.diff` | 3 |
+| `assets/cats/poses/body_torso__pose_belly_roll__mask_calico_patch_a.png` | `assets__cats__poses__body_torso__pose_belly_roll__mask_calico_patch_a.png.diff` | 3 |
+| `assets/cats/poses/body_torso__pose_belly_roll__mask_calico_patch_b.png` | `assets__cats__poses__body_torso__pose_belly_roll__mask_calico_patch_b.png.diff` | 3 |
+| `assets/cats/poses/body_torso__pose_belly_roll__mask_starry_rare.png` | `assets__cats__poses__body_torso__pose_belly_roll__mask_starry_rare.png.diff` | 3 |
+| `assets/cats/poses/body_torso__pose_belly_roll__mask_tabby_mackerel.png` | `assets__cats__poses__body_torso__pose_belly_roll__mask_tabby_mackerel.png.diff` | 3 |
+| `assets/cats/poses/body_torso__pose_jump_leap__fur_base.png` | `assets__cats__poses__body_torso__pose_jump_leap__fur_base.png.diff` | 3 |
+| `assets/cats/poses/body_torso__pose_jump_leap__linework.png` | `assets__cats__poses__body_torso__pose_jump_leap__linework.png.diff` | 3 |
+| `assets/cats/poses/body_torso__pose_jump_leap__mask_bicolor_tuxedo.png` | `assets__cats__poses__body_torso__pose_jump_leap__mask_bicolor_tuxedo.png.diff` | 3 |
+| `assets/cats/poses/body_torso__pose_jump_leap__mask_calico_patch_a.png` | `assets__cats__poses__body_torso__pose_jump_leap__mask_calico_patch_a.png.diff` | 3 |
+| `assets/cats/poses/body_torso__pose_jump_leap__mask_calico_patch_b.png` | `assets__cats__poses__body_torso__pose_jump_leap__mask_calico_patch_b.png.diff` | 3 |
+| `assets/cats/poses/body_torso__pose_jump_leap__mask_starry_rare.png` | `assets__cats__poses__body_torso__pose_jump_leap__mask_starry_rare.png.diff` | 3 |
+| `assets/cats/poses/body_torso__pose_jump_leap__mask_tabby_mackerel.png` | `assets__cats__poses__body_torso__pose_jump_leap__mask_tabby_mackerel.png.diff` | 3 |
+| `assets/cats/poses/body_torso__pose_sleep_curl__fur_base.png` | `assets__cats__poses__body_torso__pose_sleep_curl__fur_base.png.diff` | 3 |
+| `assets/cats/poses/body_torso__pose_sleep_curl__linework.png` | `assets__cats__poses__body_torso__pose_sleep_curl__linework.png.diff` | 3 |
+| `assets/cats/poses/body_torso__pose_sleep_curl__mask_bicolor_tuxedo.png` | `assets__cats__poses__body_torso__pose_sleep_curl__mask_bicolor_tuxedo.png.diff` | 3 |
+| `assets/cats/poses/body_torso__pose_sleep_curl__mask_calico_patch_a.png` | `assets__cats__poses__body_torso__pose_sleep_curl__mask_calico_patch_a.png.diff` | 3 |
+| `assets/cats/poses/body_torso__pose_sleep_curl__mask_calico_patch_b.png` | `assets__cats__poses__body_torso__pose_sleep_curl__mask_calico_patch_b.png.diff` | 3 |
+| `assets/cats/poses/body_torso__pose_sleep_curl__mask_starry_rare.png` | `assets__cats__poses__body_torso__pose_sleep_curl__mask_starry_rare.png.diff` | 3 |
+| `assets/cats/poses/body_torso__pose_sleep_curl__mask_tabby_mackerel.png` | `assets__cats__poses__body_torso__pose_sleep_curl__mask_tabby_mackerel.png.diff` | 3 |
+| `assets/cats/poses/manifest.json` | `assets__cats__poses__manifest.json.diff` | 243 |
+| `assets/registry/poses.registry.json` | `assets__registry__poses.registry.json.diff` | 1651 |
+| `assets/registry/rive.registry.json` | `assets__registry__rive.registry.json.diff` | 36 |
+| `assets/rive/shinuan-cat-rml/scene.rml` | `assets__rive__shinuan-cat-rml__scene.rml.diff` | 190 |
+| `assets/rive/shinuan_cat_core.358715983855.riv` | `assets__rive__shinuan_cat_core.358715983855.riv.diff` | 4 |
+| `assets/rive/shinuan_cat_core.manifest.json` | `assets__rive__shinuan_cat_core.manifest.json.diff` | 19 |
+| `assets/rive/shinuan_cat_core.riv` | `assets__rive__shinuan_cat_core.riv.diff` | 3 |
+| `docs/specs/PHASE-B-RIVE-COMPOSITOR-CONTRACT.md` | `docs__specs__PHASE-B-RIVE-COMPOSITOR-CONTRACT.md.diff` | 13 |
+| `packages/cat-compositor/src/compositor.ts` | `packages__cat-compositor__src__compositor.ts.diff` | 17 |
+| `tests/unit/asset-registry-data.test.ts` | `tests__unit__asset-registry-data.test.ts.diff` | 13 |
+| `tests/unit/cat-compositor-pose-slots.test.ts` | `tests__unit__cat-compositor-pose-slots.test.ts.diff` | 17 |

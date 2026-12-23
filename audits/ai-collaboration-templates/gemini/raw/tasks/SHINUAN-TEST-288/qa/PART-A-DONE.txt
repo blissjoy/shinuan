@@ -1,0 +1,7 @@
+QA-TASK: SHINUAN-TEST-288 R1
+QA-HEAD: c43f577bc1540d02e1d6f453d2735ff826f01966
+QA-RESULT: DONE
+QA-LOG: D:\Temp\shinuan-qa-pr290-report\partA-log.md
+QA-NOTE: 1 main test command failed with 5 failures (2 D05a baseline exemptions, 2 timeouts, 1 source-guard baseline); no PASS/FAIL judgment; second phase did not run after phase 1 exit 1.
+QA-END
+

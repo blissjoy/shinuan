@@ -1,0 +1,6 @@
+QA-TASK: SHINUAN-TEST-289 R1
+QA-HEAD: 9dff0b6492307fef711b8ffba99478f0b0481c86
+QA-RESULT: DONE
+QA-LOG: D:\Temp\shinuan-qa-pr293-report\partA-log.md
+QA-NOTE: 23 queued command steps executed; 0 failed; 1 skipped in full suite, reported without test name in Vitest summary and recorded against the task baseline reference for art-verify-security N-06
+QA-END
