@@ -25,8 +25,11 @@
 | `CatMainSMInputs`／`CatMainVMProperties`（12 屬性） | `packages/cat-rive-bridge/src/state-machine.ts:49`、`:66` |
 | `LocalInteractionInput` | 同檔 `:28` |
 | `CORE_ANIM_INDEX_MAP`（15 支，0～14）、`LOCAL_MOTION_INDEX_MAP`（none／run_chase／jump_prep／jump_air／land_squash） | `packages/cat-rive-bridge/src/constants.ts:217`、`:276` |
-| Kotlin `BehaviorOutput`、`BehaviorState`（17 值）、`PerchPlatform`、`PerchKind` | `.../overlay/DesktopBehaviorEngine.kt:7`、`:16-17`；`.../overlay/PerchGrid.kt:28`、`:26`（路徑前綴 `apps/android-vertical-slice/android/app/src/main/java/com/shinuan/vslice`） |
+| Kotlin `BehaviorOutput`、`BehaviorState`（17 值）、`PerchPlatform`、`PerchKind` | `.../overlay/DesktopBehaviorEngine.kt:25`、`:34-35`；`.../overlay/PerchGrid.kt:27`、`:25`（路徑前綴 `apps/android-vertical-slice/android/app/src/main/java/com/shinuan/vslice`） |
+| Kotlin L2 型別與步進（`#324` PR-2）：`MotionTypes`、`MotionConstants`、`MotionGeometry`、`MotionState`、`MotionStepper`、`MotionRandom`；L3 播放 `OverlayPlayback` | `.../overlay/motion/*.kt`；`.../overlay/OverlayPlayback.kt` |
 | Kotlin `OverlayModule`（`addListener` 空實作、`emitState` 以 `DeviceEventManagerModule.RCTDeviceEventEmitter` 發事件） | `.../overlay/OverlayModule.kt:279`、`:319-327` |
+
+註（`#324` PR-2）：上表行號為拆層後位置；本文其他段落引用的 `DesktopBehaviorEngine.kt`、`PerchGrid.kt` 行號是移植出處，以 `3e19dc1` 版本為準。
 
 ## 2. 分層與依賴規則（提案）
 
@@ -171,7 +174,7 @@ export function queryAffordances(state: MotionState, world: MotionWorld): Motion
    2. **等價動作（依 `phase`，對應 `DesktopBehaviorEngine.kt:174-196`）：** (a) `jump_prep`／`jump_air`：中止並轉 `falling`（`vx=0`、`vy=0`、`platformId=null`；若 `footYNorm >= dock.yNorm` 則直接著陸並產出 `Landed`，對應 `startFalling` 之 `:552`）；(b) `falling`：水平速度歸零、`velocityYNormPerSec` 維持不變（若已達 dock 線則同 (a) 直接著陸）；(c) 站立態（`grounded`／`walking` 等）：`footYNorm` 貼齊所在平台 `yNorm`，並依新的 `catWidthPx／widthPx` 重算正規化 `walkRange` 後重新夾值 `centerXNorm`；所在平台已失效則轉 `falling`；(d) `dragging`：僅夾值 `[0, 1]`（以手指為準）。
    3. **狀態需求：** `MotionState` 須保存前次 `ScreenBounds`（至少 `widthPx`、`heightPx`、`catWidthPx`）以偵測 `world.screen` 變更；並須保存水平速度 `velocityXNormPerSec`（對應 Kotlin `vx`，跳躍拋物線用，`DesktopBehaviorEngine.kt:614`、`:631`）。`MotionState` 對呼叫端不透明；`MotionFrame` 是輸出給 L3 的畫面資料，只需位置與垂直速度，故不含水平速度，(a)(b) 所稱「`vx=0`」指 `MotionState` 內的 `velocityXNormPerSec` 歸零。
    4. **等價驗收：** L2 fixture 須含螢幕尺寸變更案例，`falling`、`jump_air`、站立、所在平台消失各至少 1 例；預期值取 Kotlin 現行 `onScreenResized` 跑出的像素結果，除以新螢幕尺寸換成正規化值；TS 版與 Kotlin 移植版的輸出都須在容差 `1e-6` 內相符。
-6. **既有 `packages/mobile-overlay-core`（D-263-44）：** 其 `perch-physics.ts`、`perch-grid.ts` 原為另一份 TS 平台物理（px 座標、小寫 kind），`#324` 改為引用 `@shinuan/motion-physics`，px↔正規化與 kind 大小寫轉換留在 mobile-overlay-core 內；依賴方向只允許 mobile-overlay-core → motion-physics。
+6. **既有 `packages/mobile-overlay-core`（D-263-44）：** 其 `perch-physics.ts`、`perch-grid.ts` 原為另一份 TS 平台物理（px 座標、小寫 kind），`#324` 改為引用 `@shinuan/motion-physics`，px↔正規化與 kind 大小寫轉換留在 mobile-overlay-core 內；其中單向著陸判定改以像素單位直接呼叫 motion-physics（不先換成正規化），以維持與舊版逐位元相同的邊界結果（D-263-51）；依賴方向只允許 mobile-overlay-core → motion-physics。
 7. **`jump_to` 為一次性意圖：** L2 於 `grounded` 收到 `jump_to` 即起跳；落地回到 `grounded` 後若仍收到 `jump_to` 會再次起跳。編排層／L1 須在收到 `JumpStarted` 後改送非跳躍意圖（如 `hold`／`walk`），L2 不自行去重（`#324` 預審 N-8）。
 8. **輸入前置條件：** `world.screen` 之 `widthPx`／`heightPx`／`catWidthPx` 任一非有限或 ≤0 時，`stepMotion` 沿用前次有效值（比照 Kotlin `setScreen`，`DesktopBehaviorEngine.kt:155-165`）；L2 無 Kotlin 建構預設尺寸，故**首次** `stepMotion` 呼叫端須提供有效螢幕尺寸。`dtMs` 非有限視為 0，並夾至 `[0, MAX_DT_MS]`。
 
@@ -220,7 +223,7 @@ Game Core `animationId` 取自 `behavior.ts:12-33` 之 15 支正式清單。Rive
 | `play_pose`（v2.1.34） | `hold` | `PLAY_POSE` | `coreAnimIndex(play_pose)`；Rive 動畫 UNVERIFIED |
 | `run_chase`、`drowsy`、`yawn`、`waking`（v2.1.34） | `run_chase`→`run`（O-16 已結，D-263-41）；其餘 `hold` | 奔跑／`DROWSY`／LOAF 打哈欠／`WAKING` | 由 `#325` PR-2 補 `coreAnimIndex`（D-263-23）；Rive 動畫 UNVERIFIED |
 
-註（D-263-16，O-11 已裁定）：`drag`、`drop`、`landing` 三支在 PRD 屬 P1 AnimationId，但「何時拖曳／落下」由 L2 事件決定；拖曳與放手之顯示由**播放層（L3）覆寫**：L2 phase 為 `dragging`／`falling` 時，L3 將 `animationId` 顯示覆寫為 `drag`／`drop`，此覆寫表屬純映射，不屬於規則，也不是 Game Core 正式行為；**消費邊界（NB2）：** `cat-rive-bridge`（L3）不 import `motion-physics`，故覆寫表以 `@shinuan/motion-physics` 純映射子路徑提供函式，由 App／橋接宿主層在組裝 `PlaybackFrame` 前套用；Kotlin 懸浮窗 L3 不執行 TS，改依同一張 2 條映射表（`dragging→drag`、`falling→drop`）對 `motion.phase` 直接映射，兩端以 fixture 鎖定（`#324`／`#325` 落實）；放手後落地時以 L2 `Landed` 事件經 `TriggerLandingCommand` 交 L1。UNVERIFIED：未逐行確認 `behavior-engine.ts` 是否有任何路徑自行輸出 `drag`／`drop`，由 `#323` 核對。
+註（D-263-16，O-11 已裁定）：`drag`、`drop`、`landing` 三支在 PRD 屬 P1 AnimationId，但「何時拖曳／落下」由 L2 事件決定；拖曳與放手之顯示由**播放層（L3）覆寫**：L2 phase 為 `dragging`／`falling` 時，L3 將 `animationId` 顯示覆寫為 `drag`／`drop`，此覆寫表屬純映射，不屬於規則，也不是 Game Core 正式行為；**消費邊界（NB2）：** `cat-rive-bridge`（L3）不 import `motion-physics`，故覆寫表以 `@shinuan/motion-physics` 純映射子路徑提供函式，由 App／橋接宿主層在組裝 `PlaybackFrame` 前套用；Kotlin 懸浮窗 L3 不執行 TS，改依同一張 2 條映射表（`dragging→drag`、`falling→drop`）對 `motion.phase` 直接映射，兩端以 fixture 鎖定（`#325` 落實；`#324` PR-2 的 Kotlin 播放沿用現行 `coreAnimIndex` 寫法，未改）；放手後落地時以 L2 `Landed` 事件經 `TriggerLandingCommand` 交 L1。UNVERIFIED：未逐行確認 `behavior-engine.ts` 是否有任何路徑自行輸出 `drag`／`drop`，由 `#323` 核對。
 
 ### 5.3 觸控區域
 
@@ -268,7 +271,7 @@ Game Core `animationId` 取自 `behavior.ts:12-33` 之 15 支正式清單。Rive
   "schemaVersion": 1,
   "layer": "L1" | "L2" | "BRIDGE",
   "name": "poke-4-times-triggers-hiss",
-  "seed": "fixture-seed-001",                 // 餵給 createSeededRandom
+  "seed": "fixture-seed-001",                 // 餵給 createSeededRandom；L2 可為 null，改用 rngSequence
   "constantsRef": "behavior-constants@1",     // 見 §8，斷言與 BEHAVIOR_CONSTANTS 一致
   "initial": { /* L1: pet 快照＋BehaviorRuntimeState；L2: MotionState＋world */ },
   "timezoneOffsetMinutes": 480,               // 僅 L1
@@ -287,6 +290,7 @@ Game Core `animationId` 取自 `behavior.ts:12-33` 之 15 支正式清單。Rive
 }
 ```
 
+- **L2 實際欄位（`#324` PR-2 同步）：** `seed` 與 `rngSequence`（腳本化亂數序列，依抽取順序逐一取用）二擇一，`seed` 為 `null` 時使用 `rngSequence`；`provenance` 記錄來源（`kotlin-junit`＠`3e2d6fb` 的 15 檔凍結、可於該 commit 重現；`ts-motion-physics` 為 TS `stepMotion` 以種子產生，D-263-52 P-3／P-5）；各步 `expect` 另含 `affordances`（`canWalk`／`canJump`／`onPlatform`）；L2 不使用 `constantsRef`，物理常數改以 §8 的常數 JSON 比對。
 - 比對規則：離散欄位（animationId、事件序列、priority、`rngDraws`）精確相等；浮點座標以 `tolerance` 比對。
 - 必備案例（提案）：L1—優先級仲裁表、連戳 4 次與冷卻不延長、睡眠時段邊界（23:00／07:00，含時區）、閒置機率隨人格、互動時長（pet 1500／eat 2000／water 2000／play 2000，D-263-08）、時鐘倒退；L2—走路到邊界、跳上平台、單向著陸（穿透不著陸）、拖曳放開落下與 `Landed.dropHeightRatio`、平台被移除（`PlatformLost`）、PRNG 抽取次數；BRIDGE—序號對應、逾時後遲到回覆、未知欄位忽略。
 
