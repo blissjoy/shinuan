@@ -139,13 +139,13 @@
     },
     "collectionName": {
       "description": "R2（D2 Q13）：v1 收錄 6 份 PNG runtime 清冊對應集合，加上參考圖（art_references）、Rive .riv（rive）、字型（fonts）。啟動圖示依 D12 不收錄。",
-      "enum": ["exotic_flat_face", "shared_variants", "poses", "limb_masks", "scene", "art_references", "rive", "fonts", "pattern_masks"]
+      "enum": ["exotic_flat_face", "shared_variants", "poses", "limb_masks", "scene", "art_references", "rive", "fonts", "pattern_masks", "side_walk"]
     },
     "assetId": {
       "description": "<collection>:<key>（D2 Q3）；key 規則見設計文件 §5.1。",
       "type": "string",
       "maxLength": 160,
-      "pattern": "^(exotic_flat_face|shared_variants|poses|limb_masks|scene|art_references|rive|fonts|pattern_masks):[A-Za-z0-9][A-Za-z0-9_]{0,127}$"
+      "pattern": "^(exotic_flat_face|shared_variants|poses|limb_masks|scene|art_references|rive|fonts|pattern_masks|side_walk):[A-Za-z0-9][A-Za-z0-9_]{0,127}$"
     },
     "evidenceId": {
       "description": "R2：證據副本 ID（evidence-index 內唯一，DEV-2 檢查）。",
@@ -752,7 +752,7 @@
             "required": ["classification", "assetId"],
             "properties": {
               "classification": { "const": "formal" },
-              "assetId": { "type": "string", "pattern": "^(exotic_flat_face|shared_variants|poses|limb_masks|scene|pattern_masks|rive):" }
+              "assetId": { "type": "string", "pattern": "^(exotic_flat_face|shared_variants|poses|limb_masks|scene|pattern_masks|side_walk|rive):" }
             }
           },
           "then": { "properties": { "runtimeRef": { "type": "object", "required": ["manifest"], "properties": { "manifest": {} } } } }
@@ -794,7 +794,7 @@
         "collections": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 9,
+          "maxItems": 10,
           "uniqueItems": true,
           "items": {
             "type": "object",
@@ -831,7 +831,7 @@
       "allOf": [
         {
           "description": "6 份 PNG 集合與 rive 必須指向 JSON runtime 清冊。",
-          "if": { "required": ["collection"], "properties": { "collection": { "enum": ["exotic_flat_face", "shared_variants", "poses", "limb_masks", "scene", "pattern_masks", "rive"] } } },
+          "if": { "required": ["collection"], "properties": { "collection": { "enum": ["exotic_flat_face", "shared_variants", "poses", "limb_masks", "scene", "pattern_masks", "side_walk", "rive"] } } },
           "then": { "properties": { "runtimeManifest": { "type": "string" } } }
         },
         {
@@ -853,6 +853,10 @@
         {
           "if": { "properties": { "collection": { "const": "pattern_masks" } } },
           "then": { "properties": { "assets": { "type": "array", "items": { "type": "object", "properties": { "assetId": { "type": "string", "pattern": "^pattern_masks:" } } } } } }
+        },
+        {
+          "if": { "properties": { "collection": { "const": "side_walk" } } },
+          "then": { "properties": { "assets": { "type": "array", "items": { "type": "object", "properties": { "assetId": { "type": "string", "pattern": "^side_walk:" } } } } } }
         },
         {
           "if": { "properties": { "collection": { "const": "scene" } } },

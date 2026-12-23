@@ -14,9 +14,13 @@
     "pose_loaf",
     "pose_play",
     "pose_side_sleep",
-    "pose_stretch"
+    "pose_stretch",
+    "pose_turn_34",
+    "pose_turn_profile",
+    "pose_side_crouch",
+    "pose_turn_15"
   ],
-  "filesCount": 49,
+  "filesCount": 57,
   "files": [
     {
       "file": "body_torso__pose_sleep_curl__fur_base.png",
@@ -507,6 +511,86 @@
       "height": 1024,
       "bytes": 58814,
       "sha256": "0252f0147fe00cb39157b3c072dda718de3ddb4d469d4d1cbabb39b96910bd98"
+    },
+    {
+      "file": "body_torso__pose_turn_15__fur_base.png",
+      "partId": "body_torso",
+      "variantId": "pose_turn_15",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 427436,
+      "sha256": "fa9f593e7fd913d7e25cbd02d02e6a2460540d01aa2b1675e4c883a859bc5a6d"
+    },
+    {
+      "file": "body_torso__pose_turn_15__linework.png",
+      "partId": "body_torso",
+      "variantId": "pose_turn_15",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 156694,
+      "sha256": "4f763351f461f79db4e9ad354223bf0f4d602cb469fab9cba5fe26eb2249e1eb"
+    },
+    {
+      "file": "body_torso__pose_turn_34__fur_base.png",
+      "partId": "body_torso",
+      "variantId": "pose_turn_34",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 463679,
+      "sha256": "e216c839a0b4fc6e6367339f7eee583c28d0dae57eb10c602c925a665c40fd8a"
+    },
+    {
+      "file": "body_torso__pose_turn_34__linework.png",
+      "partId": "body_torso",
+      "variantId": "pose_turn_34",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 140496,
+      "sha256": "38c57e86d40b856da600aa9c3e560e99354762f733b3837b4fd7b8d8b998c8b0"
+    },
+    {
+      "file": "body_torso__pose_turn_profile__fur_base.png",
+      "partId": "body_torso",
+      "variantId": "pose_turn_profile",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 393074,
+      "sha256": "afafd81f336078cc8743f5ed78df66aeafc088e0c2cd0b7186dde0a9bffc60bc"
+    },
+    {
+      "file": "body_torso__pose_turn_profile__linework.png",
+      "partId": "body_torso",
+      "variantId": "pose_turn_profile",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 145625,
+      "sha256": "ba8652703710304687d9e4ec43a9a5411b504d4e41f64821e03c61f832d3b09b"
+    },
+    {
+      "file": "body_torso__pose_side_crouch__fur_base.png",
+      "partId": "body_torso",
+      "variantId": "pose_side_crouch",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 380035,
+      "sha256": "da6f566fac8c093f50b05e2e49a26798426a37bb8da606cf120bfb199edeb57e"
+    },
+    {
+      "file": "body_torso__pose_side_crouch__linework.png",
+      "partId": "body_torso",
+      "variantId": "pose_side_crouch",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 139563,
+      "sha256": "8768c88816d5a7b13ecf6b51de79ffb6bef42f6af2814fa44ece07a759553ada"
     }
   ]
 }

@@ -55,7 +55,7 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
     const collections = docs.filter((d) => d.doc.kind === 'collection');
     const all = collections.flatMap((d) => d.doc.assets ?? []);
     const index = JSON.parse(readFileSync(join(ROOT, 'assets/registry/index.json'), 'utf8'));
-    const pngCollections = ['exotic_flat_face', 'shared_variants', 'poses', 'limb_masks', 'pattern_masks', 'scene'];
+    const pngCollections = ['exotic_flat_face', 'shared_variants', 'poses', 'limb_masks', 'pattern_masks', 'side_walk', 'scene'];
     const formalPng = collections.filter((d) => pngCollections.includes(d.doc.collection ?? '')).flatMap((d) => d.doc.assets ?? []);
 
     const runtimeCount = index.collections.filter((c: any) => pngCollections.includes(c.collection)).reduce((sum: number, c: any) => {
@@ -84,13 +84,13 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
       r.boundSha256 !== a.output.sha256
     )).length;
     expect(status.approved ?? 0).toBe(21 - staleD13Count);
-    expect(status.processed).toBe(161 + 28 + patternMaskCount + staleD13Count);
+    expect(status.processed).toBe(161 + 28 + 31 + patternMaskCount + staleD13Count);
     expect(status.raw).toBe(6);
     expect(status.reserved).toBe(30);
     expect(all.filter((a) => a.status === 'approved').every((a) => a.assetId.startsWith('poses:'))).toBe(true);
     const verified = all.filter((a) => a.license.status === 'verified');
     expect(verified.map((a) => a.assetId.split(':')[0])).toEqual(['fonts', 'fonts']);
-    expect(all.filter((a) => a.license.status === 'provisional')).toHaveLength(204 + 28); // #262 PR-B 新姿勢 28 張比照 ART-01 D9 暫定授權（D-262-08）
+    expect(all.filter((a) => a.license.status === 'provisional')).toHaveLength(204 + 28 + 31); // #316 side_walk stage1 31 張（poses +8、side_walk +23）比照同一暫定授權；#262 PR-B 新姿勢 28 張比照 ART-01 D9 暫定授權（D-262-08）
     expect(all.filter((a) => a.assetId.startsWith('pattern_masks:')).every((a) => a.license.status === 'unknown')).toBe(true);
     // approved 的雜湊綁定必須等於目前 output.sha256（D13）
     for (const a of all.filter((x) => x.status === 'approved')) {

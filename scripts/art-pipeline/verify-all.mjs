@@ -1,6 +1,6 @@
 // SHINUAN-ART-DEV2（#271）｜全正式資產驗證、跨清冊完整性檢查、反向影響查詢、循環檢查（D10）與雙格式報告。
 //
-// 涵蓋清冊：exotic_flat_face、shared_variants、poses、limb_masks、pattern_masks、scene（全部正式 PNG）
+// 涵蓋清冊：exotic_flat_face、shared_variants、poses、limb_masks、pattern_masks、side_walk、scene（全部正式 PNG）
 // 及全體登錄冊（assets/registry/*.registry.json）之 Schema、ID/版本唯一、引用完整、依賴循環、SHA 重複與原圖 rawSha256 重驗。
 // 啟動圖示 20 張（mipmap-*/*.png）依 D12 排除在範圍外。
 
@@ -254,7 +254,7 @@ export function validateRuntimeManifestSchema(collection, manifest) {
     }
     return errors;
   }
-  if (collection === 'poses' || collection === 'limb_masks' || collection === 'pattern_masks') {
+  if (collection === 'poses' || collection === 'limb_masks' || collection === 'pattern_masks' || collection === 'side_walk') {
     if (!Array.isArray(manifest.files)) {
       errors.push(`${collection}: runtime manifest 缺少 files 陣列`);
       return errors;
