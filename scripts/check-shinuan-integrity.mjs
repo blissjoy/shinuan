@@ -10,6 +10,8 @@
 //       字串與樣板字面值（含 `${...}` 內嵌表達式）一律原樣納入掃描，不剝除。
 //   (b2) packages/game-core/package.json 不得宣告外部 runtime 依賴：dependencies／peerDependencies／
 //       optionalDependencies 僅允許內部契約 `@shinuan/contracts`（且須為 `workspace:` 連結）（SHINUAN-S1-02C N-01）。
+//   (b3)～(b6) packages/motion-physics（#324）：src 零禁用 API；import 僅允許套件 src 內相對路徑與 @shinuan/contracts；
+//       runtime 依賴僅 @shinuan/contracts、exports 恰為 . 與 ./orchestration；缺目錄／package.json 即失敗；game-core 不得 import motion-physics。
 //   (c) Master PRD 標題必為 `Master PRD v2.1.34`，且檔案為 UTF-8 無 BOM。
 //
 // 限制：本腳本為零依賴之字串／正規表示式掃描，非 TypeScript AST 分析；誤判方向設計為「多報」而非漏報。
@@ -30,7 +32,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const REQUIRED_GITIGNORE_RULE = '/docs/PO-step-by-step/';
@@ -271,14 +273,25 @@ export function scanSourceForForbiddenApis(source) {
  * @returns {string[]} 錯誤訊息（空陣列代表通過）
  */
 export function checkGameCoreRuntimeDependencies(packageJsonText) {
+  return checkRuntimeDependencies(packageJsonText, 'packages/game-core/package.json', GAME_CORE_ALLOWED_RUNTIME_DEPENDENCIES);
+}
+
+/**
+ * 泛化之 runtime 依賴檢查（#324 b5）：僅允許 allowed 內之內部套件，且須為 workspace: 連結。
+ * @param {string} packageJsonText
+ * @param {string} label package.json 之相對路徑（僅用於錯誤訊息）
+ * @param {readonly string[]} allowed
+ * @returns {string[]} 錯誤訊息（空陣列代表通過）
+ */
+export function checkRuntimeDependencies(packageJsonText, label, allowed) {
   let pkg;
   try {
     pkg = JSON.parse(String(packageJsonText));
   } catch {
-    return ['packages/game-core/package.json is not valid JSON.'];
+    return [`${label} is not valid JSON.`];
   }
   if (typeof pkg !== 'object' || pkg === null || Array.isArray(pkg)) {
-    return ['packages/game-core/package.json must be a JSON object.'];
+    return [`${label} must be a JSON object.`];
   }
   const errors = [];
   for (const field of RUNTIME_DEPENDENCY_FIELDS) {
@@ -289,8 +302,8 @@ export function checkGameCoreRuntimeDependencies(packageJsonText) {
       continue;
     }
     for (const [name, spec] of Object.entries(deps)) {
-      if (!GAME_CORE_ALLOWED_RUNTIME_DEPENDENCIES.includes(name)) {
-        errors.push(`${field} declares forbidden runtime dependency "${name}" (only internal ${GAME_CORE_ALLOWED_RUNTIME_DEPENDENCIES.join(', ')} allowed).`);
+      if (!allowed.includes(name)) {
+        errors.push(`${field} declares forbidden runtime dependency "${name}" (only internal ${allowed.join(', ')} allowed).`);
       } else if (typeof spec !== 'string' || !spec.startsWith('workspace:')) {
         errors.push(`${field}["${name}"] must be a workspace: link (got ${JSON.stringify(spec)}).`);
       }
@@ -423,6 +436,196 @@ export function runIntegrityCheck(repoRoot) {
   } else {
     const details = checkPrdBytes(readFileSync(prdPath));
     results.push({ check: 'master-prd', ok: details.length === 0, details });
+  }
+
+  return results;
+}
+
+// ---------------------------------------------------------------------------
+// (b3)～(b6) packages/motion-physics 守門（#324，D-263-45；設計稿 §7）
+// ---------------------------------------------------------------------------
+
+export const MOTION_PHYSICS_DIR = join('packages', 'motion-physics');
+export const MOTION_PHYSICS_ALLOWED_RUNTIME_DEPENDENCIES = Object.freeze(['@shinuan/contracts']);
+export const MOTION_PHYSICS_EXPECTED_EXPORT_KEYS = Object.freeze(['.', './orchestration']);
+
+const CONTRACTS_SPECIFIER_PATTERN = /^@shinuan\/contracts(\/|$)/;
+const MOTION_PHYSICS_SPECIFIER_PATTERN = /^@shinuan\/motion-physics(\/|$)/;
+
+/**
+ * 取出原始碼中所有 import／export-from／動態 import／require 之指定字串（先剝除註解；多報不漏報）。
+ * @param {string} source
+ * @returns {{ line: number, specifier: string }[]}
+ */
+export function collectModuleSpecifiers(source) {
+  const found = [];
+  const lines = stripComments(String(source)).split(/\r?\n/);
+  lines.forEach((lineText, index) => {
+    for (const specPattern of MODULE_SPECIFIER_PATTERNS) {
+      specPattern.lastIndex = 0;
+      let match;
+      while ((match = specPattern.exec(lineText)) !== null) {
+        found.push({ line: index + 1, specifier: match[2] ?? '' });
+      }
+    }
+  });
+  return found;
+}
+
+function isInsideDir(dir, target) {
+  const rel = relative(resolve(dir), resolve(target));
+  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
+}
+
+/**
+ * (b3) 掃描 repoRoot/relDir 內全部原始碼之禁用 API（沿用 game-core 全部規則；目錄缺失即失敗）。
+ * @param {string} repoRoot
+ * @param {string} relDir
+ * @param {string} checkName
+ */
+export function scanDirForForbiddenApis(repoRoot, relDir, checkName) {
+  const dir = join(repoRoot, relDir);
+  if (!existsSync(dir) || !statSync(dir).isDirectory()) {
+    return { check: checkName, ok: false, details: [`${relDir} not found.`] };
+  }
+  const details = [];
+  for (const file of listSourceFiles(repoRoot, dir)) {
+    for (const f of scanSourceForForbiddenApis(readFileSync(file, 'utf8'))) {
+      details.push(`${relative(repoRoot, file).split(sep).join('/')}:${f.line} [${f.rule}] ${f.text}`);
+    }
+  }
+  return { check: checkName, ok: details.length === 0, details };
+}
+
+/**
+ * (b4) 單一檔案之 import 白名單檢查。
+ * @param {string} source
+ * @param {string} filePath 檔案絕對路徑
+ * @param {string} srcDir packages/motion-physics/src 絕對路徑
+ * @returns {string[]} 違規描述（不含檔名前綴）
+ */
+export function checkMotionPhysicsImports(source, filePath, srcDir) {
+  const errors = [];
+  const orchestrationDir = join(srcDir, 'orchestration');
+  const inOrchestration = isInsideDir(orchestrationDir, filePath);
+  for (const { line, specifier } of collectModuleSpecifiers(source)) {
+    if (CONTRACTS_SPECIFIER_PATTERN.test(specifier)) continue;
+    if (specifier.startsWith('./') || specifier.startsWith('../') || specifier === '.' || specifier === '..') {
+      const target = resolve(dirname(filePath), specifier);
+      if (!isInsideDir(srcDir, target)) {
+        errors.push(`${line} [import-escapes-package-src] "${specifier}"`);
+      } else if (!inOrchestration && isInsideDir(orchestrationDir, target)) {
+        errors.push(`${line} [main-entry-imports-orchestration] "${specifier}"`);
+      }
+      continue;
+    }
+    errors.push(`${line} [forbidden-import] "${specifier}" (only relative paths inside src and @shinuan/contracts allowed)`);
+  }
+  return errors;
+}
+
+/**
+ * (b5) exports 須恰為 . 與 ./orchestration（JSON 無效另由 checkRuntimeDependencies 回報）。
+ * @param {string} packageJsonText
+ * @returns {string[]}
+ */
+export function checkMotionPhysicsExports(packageJsonText) {
+  let pkg;
+  try {
+    pkg = JSON.parse(String(packageJsonText));
+  } catch {
+    return [];
+  }
+  const exp = typeof pkg === 'object' && pkg !== null ? pkg.exports : undefined;
+  const expected = [...MOTION_PHYSICS_EXPECTED_EXPORT_KEYS].sort();
+  if (typeof exp !== 'object' || exp === null || Array.isArray(exp)) {
+    return [`exports must be an object with exactly ${expected.join(', ')}.`];
+  }
+  const keys = Object.keys(exp).sort();
+  return keys.length === expected.length && keys.every((k, i) => k === expected[i])
+    ? []
+    : [`exports keys must be exactly ${expected.join(', ')} (got ${keys.join(', ') || 'none'}).`];
+}
+
+/**
+ * game-core 反向規則：不得 import @shinuan/motion-physics（含相對路徑進入 packages/motion-physics）。
+ * @param {string} source
+ * @param {string} filePath
+ * @param {string} motionPhysicsDir packages/motion-physics 絕對路徑
+ * @returns {string[]}
+ */
+export function checkGameCoreNoMotionPhysics(source, filePath, motionPhysicsDir) {
+  const errors = [];
+  for (const { line, specifier } of collectModuleSpecifiers(source)) {
+    const relativeHit =
+      (specifier.startsWith('.') && isInsideDir(motionPhysicsDir, resolve(dirname(filePath), specifier))) ||
+      /(^|\/)motion-physics(\/|$)/.test(specifier);
+    if (MOTION_PHYSICS_SPECIFIER_PATTERN.test(specifier) || relativeHit) {
+      errors.push(`${line} [game-core-imports-motion-physics] "${specifier}"`);
+    }
+  }
+  return errors;
+}
+
+/**
+ * (b3)～(b6) 與 game-core 反向規則。缺目錄或 package.json 一律失敗（fail-closed）。
+ * 與 runIntegrityCheck 分開匯出，使既有 4 項結果與其測試夾具不受影響；CLI 兩者皆執行。
+ * @param {string} repoRoot
+ * @returns {{ check: string, ok: boolean, details: string[] }[]}
+ */
+export function runMotionPhysicsChecks(repoRoot) {
+  const results = [];
+  const mpDir = join(repoRoot, MOTION_PHYSICS_DIR);
+  const mpRel = MOTION_PHYSICS_DIR.split(sep).join('/');
+  const srcDir = join(mpDir, 'src');
+  const pkgPath = join(mpDir, 'package.json');
+  const toRel = (file) => relative(repoRoot, file).split(sep).join('/');
+  const srcExists = existsSync(srcDir) && statSync(srcDir).isDirectory();
+
+  // (b3) 純度（含 (b6) 目錄缺失 fail-closed）
+  results.push(scanDirForForbiddenApis(repoRoot, `${mpRel}/src`, 'motion-physics-purity'));
+
+  // (b4) import 白名單
+  if (!srcExists) {
+    results.push({ check: 'motion-physics-imports', ok: false, details: [`${mpRel}/src not found.`] });
+  } else {
+    const details = [];
+    for (const file of listSourceFiles(repoRoot, srcDir)) {
+      for (const e of checkMotionPhysicsImports(readFileSync(file, 'utf8'), file, srcDir)) {
+        details.push(`${toRel(file)}:${e}`);
+      }
+    }
+    results.push({ check: 'motion-physics-imports', ok: details.length === 0, details });
+  }
+
+  // (b5) runtime 依賴 + exports（(b6) package.json 缺失 fail-closed）
+  if (!existsSync(pkgPath)) {
+    results.push({ check: 'motion-physics-runtime-deps', ok: false, details: [`${mpRel}/package.json not found.`] });
+  } else {
+    const text = readFileSync(pkgPath, 'utf8');
+    const details = [
+      ...checkRuntimeDependencies(text, `${mpRel}/package.json`, MOTION_PHYSICS_ALLOWED_RUNTIME_DEPENDENCIES),
+      ...checkMotionPhysicsExports(text),
+    ];
+    results.push({ check: 'motion-physics-runtime-deps', ok: details.length === 0, details });
+  }
+
+  // game-core 反向規則
+  const gameCoreDir = join(repoRoot, GAME_CORE_DIR);
+  if (!existsSync(gameCoreDir) || !statSync(gameCoreDir).isDirectory()) {
+    results.push({ check: 'game-core-no-motion-physics', ok: false, details: [`${GAME_CORE_DIR} not found.`] });
+  } else {
+    const details = [];
+    for (const file of listSourceFiles(repoRoot, gameCoreDir)) {
+      for (const e of checkGameCoreNoMotionPhysics(readFileSync(file, 'utf8'), file, mpDir)) {
+        details.push(`${toRel(file)}:${e}`);
+      }
+    }
+    const gcPkg = join(gameCoreDir, 'package.json');
+    if (existsSync(gcPkg) && /@shinuan\/motion-physics/.test(readFileSync(gcPkg, 'utf8'))) {
+      details.push('packages/game-core/package.json references @shinuan/motion-physics.');
+    }
+    results.push({ check: 'game-core-no-motion-physics', ok: details.length === 0, details });
   }
 
   return results;
@@ -614,7 +817,7 @@ function isDirectRun() {
 if (isDirectRun()) {
   const defaultRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const repoRoot = resolve(process.argv[2] ?? defaultRoot);
-  const results = [...runIntegrityCheck(repoRoot), checkRivManifest(repoRoot), checkRivContractCopies(repoRoot)];
+  const results = [...runIntegrityCheck(repoRoot), ...runMotionPhysicsChecks(repoRoot), checkRivManifest(repoRoot), checkRivContractCopies(repoRoot)];
   {
     const tsxCli = createRequire(import.meta.url).resolve('tsx/cli');
     const r = spawnSync(process.execPath, [tsxCli, 'apps/android-rive-spike/scripts/prepare-assets.ts', 'check-contract'], { cwd: repoRoot, encoding: 'utf8' });

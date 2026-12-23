@@ -1,0 +1,182 @@
+/**
+ * #324 批 4：packages/motion-physics 守門規則（設計稿 §7 (b3)～(b6) 與 game-core 反向規則）。
+ * 開發自測，不等於獨立 QA 驗收。
+ */
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  checkGameCoreNoMotionPhysics,
+  checkMotionPhysicsImports,
+  checkRuntimeDependencies,
+  collectModuleSpecifiers,
+  runMotionPhysicsChecks,
+} from '../../scripts/check-shinuan-integrity.mjs';
+
+const dirs: string[] = [];
+afterEach(() => {
+  while (dirs.length > 0) rmSync(dirs.pop() as string, { recursive: true, force: true });
+});
+
+const GOOD_PKG = JSON.stringify({
+  dependencies: { '@shinuan/contracts': 'workspace:*' },
+  exports: { '.': './src/index.ts', './orchestration': './src/orchestration/index.ts' },
+});
+
+interface FixtureOptions {
+  readonly pkg?: string | null;
+  readonly files?: Readonly<Record<string, string>>;
+  readonly gameCoreFiles?: Readonly<Record<string, string>>;
+  readonly gameCorePkg?: string;
+  readonly noMotionPhysics?: boolean;
+}
+
+function makeFixture(opts: FixtureOptions = {}): string {
+  const root = mkdtempSync(join(tmpdir(), 'mp-guard-'));
+  dirs.push(root);
+  const put = (rel: string, text: string): void => {
+    const full = join(root, rel);
+    mkdirSync(dirname(full), { recursive: true });
+    writeFileSync(full, text);
+  };
+  put('packages/game-core/package.json', opts.gameCorePkg ?? JSON.stringify({ dependencies: { '@shinuan/contracts': 'workspace:*' } }));
+  for (const [rel, text] of Object.entries(opts.gameCoreFiles ?? { 'src/a.ts': 'export const a = 1;\n' })) {
+    put(`packages/game-core/${rel}`, text);
+  }
+  if (!opts.noMotionPhysics) {
+    if (opts.pkg !== null) put('packages/motion-physics/package.json', opts.pkg ?? GOOD_PKG);
+    const files = opts.files ?? {
+      'src/index.ts': "import { x } from './state';\nimport type { C } from '@shinuan/contracts';\nexport { x };\n",
+      'src/state.ts': 'export const x = 1;\n',
+      'src/orchestration/index.ts': "import { x } from '../state';\nimport type { C } from '@shinuan/contracts';\nexport { x };\n",
+    };
+    for (const [rel, text] of Object.entries(files)) put(`packages/motion-physics/${rel}`, text);
+  }
+  return root;
+}
+
+const byName = (root: string, name: string) => runMotionPhysicsChecks(root).find((r) => r.check === name);
+
+describe('collectModuleSpecifiers', () => {
+  it('取出 from／import／動態 import／require，並忽略註解內容', () => {
+    const src = "import a from './a';\nexport * from '../b';\nconst c = import('x');\nconst d = require('y');\n// import z from 'zz';\n";
+    expect(collectModuleSpecifiers(src).map((s) => s.specifier)).toEqual(['./a', '../b', 'x', 'y']);
+  });
+});
+
+describe('runMotionPhysicsChecks：乾淨夾具', () => {
+  it('五項全數通過', () => {
+    const results = runMotionPhysicsChecks(makeFixture());
+    expect(results.map((r) => [r.check, r.ok])).toEqual([
+      ['motion-physics-purity', true],
+      ['motion-physics-imports', true],
+      ['motion-physics-runtime-deps', true],
+      ['game-core-no-motion-physics', true],
+    ]);
+  });
+});
+
+describe('(b6) fail-closed', () => {
+  it('套件目錄缺失 → 全部相關檢核失敗', () => {
+    const results = runMotionPhysicsChecks(makeFixture({ noMotionPhysics: true }));
+    expect(results.filter((r) => r.check.startsWith('motion-physics')).every((r) => !r.ok)).toBe(true);
+  });
+  it('package.json 缺失 → runtime-deps 失敗', () => {
+    expect(byName(makeFixture({ pkg: null }), 'motion-physics-runtime-deps')?.ok).toBe(false);
+  });
+});
+
+describe('(b3) 純度', () => {
+  it.each([
+    'export const t = Date.now();\n',
+    'export const r = Math.random();\n',
+    'export const p = process.env;\n',
+    'export const w = window;\n',
+    "export const m = await import('x');\n",
+    "import fs from 'fs';\n",
+  ])('攔截 %s', (code) => {
+    expect(byName(makeFixture({ files: { 'src/index.ts': code } }), 'motion-physics-purity')?.ok).toBe(false);
+  });
+  it('orchestration 子目錄同樣被掃描', () => {
+    expect(byName(makeFixture({ files: { 'src/orchestration/a.ts': 'export const t = Date.now();\n' } }), 'motion-physics-purity')?.ok).toBe(false);
+  });
+});
+
+describe('(b4) import 白名單', () => {
+  it.each([
+    ['game-core', "import { x } from '@shinuan/game-core';\n"],
+    ['cat-rive-bridge', "import { x } from '@shinuan/cat-rive-bridge';\n"],
+    ['mobile-overlay-core（反向）', "import { x } from '@shinuan/mobile-overlay-core';\n"],
+    ['外部套件', "import { x } from 'lodash';\n"],
+    ['node 內建', "import { x } from 'node:fs';\n"],
+    ['跳出 src 的相對路徑', "import { x } from '../../game-core/src/a';\n"],
+    ['動態 import', "const m = import('@shinuan/game-core');\n"],
+    ['require', "const m = require('@shinuan/game-core');\n"],
+    ['re-export', "export * from '@shinuan/game-core';\n"],
+  ])('主入口攔截：%s', (_n, code) => {
+    expect(byName(makeFixture({ files: { 'src/index.ts': code } }), 'motion-physics-imports')?.ok).toBe(false);
+  });
+  it.each([
+    ['game-core', "import { x } from '@shinuan/game-core';\n"],
+    ['跳出 src 的相對路徑', "import { x } from '../../../game-core/src/a';\n"],
+    ['外部套件', "import { x } from 'zod';\n"],
+  ])('orchestration 攔截：%s', (_n, code) => {
+    expect(byName(makeFixture({ files: { 'src/orchestration/a.ts': code } }), 'motion-physics-imports')?.ok).toBe(false);
+  });
+  it('主入口不得相對引用 orchestration；orchestration 可引用 src 內其他檔', () => {
+    expect(byName(makeFixture({ files: { 'src/index.ts': "export * from './orchestration/index';\n" } }), 'motion-physics-imports')?.ok).toBe(false);
+    expect(byName(makeFixture({ files: { 'src/orchestration/a.ts': "import { x } from '../state';\nexport { x };\n" } }), 'motion-physics-imports')?.ok).toBe(true);
+  });
+  it('單檔 API：允許 @shinuan/contracts 子路徑', () => {
+    const src = resolve('/r/packages/motion-physics/src');
+    expect(checkMotionPhysicsImports("import a from '@shinuan/contracts/x';\n", join(src, 'a.ts'), src)).toEqual([]);
+  });
+});
+
+describe('(b5) runtime 依賴與 exports', () => {
+  it.each([
+    ['外部依賴', JSON.stringify({ dependencies: { react: '^19.0.0' }, exports: { '.': 'a', './orchestration': 'b' } })],
+    ['game-core 依賴', JSON.stringify({ dependencies: { '@shinuan/game-core': 'workspace:*' }, exports: { '.': 'a', './orchestration': 'b' } })],
+    ['contracts 非 workspace', JSON.stringify({ dependencies: { '@shinuan/contracts': '^1.0.0' }, exports: { '.': 'a', './orchestration': 'b' } })],
+    ['peerDependencies 外部', JSON.stringify({ peerDependencies: { react: '*' }, exports: { '.': 'a', './orchestration': 'b' } })],
+    ['多一個 exports', JSON.stringify({ exports: { '.': 'a', './orchestration': 'b', './internal': 'c' } })],
+    ['少一個 exports', JSON.stringify({ exports: { '.': 'a' } })],
+    ['無 exports', JSON.stringify({ dependencies: {} })],
+    ['非 JSON', '{ nope'],
+  ])('攔截：%s', (_n, pkg) => {
+    expect(byName(makeFixture({ pkg }), 'motion-physics-runtime-deps')?.ok).toBe(false);
+  });
+  it('checkRuntimeDependencies 泛化：自訂 allowed 與標籤', () => {
+    expect(checkRuntimeDependencies('{"dependencies":{"a":"workspace:*"}}', 'x', ['a'])).toEqual([]);
+    expect(checkRuntimeDependencies('{', 'x/package.json', ['a'])[0]).toContain('x/package.json');
+  });
+});
+
+describe('game-core 反向規則', () => {
+  it.each([
+    ['套件指定字串', "import { x } from '@shinuan/motion-physics';\n"],
+    ['子路徑', "import { x } from '@shinuan/motion-physics/orchestration';\n"],
+    ['相對路徑', "import { x } from '../../../motion-physics/src/index';\n"],
+    ['動態 import', "const m = import('@shinuan/motion-physics');\n"],
+  ])('攔截：%s', (_n, code) => {
+    expect(byName(makeFixture({ gameCoreFiles: { 'src/a.ts': code } }), 'game-core-no-motion-physics')?.ok).toBe(false);
+  });
+  it('game-core package.json 引用 motion-physics 亦攔截', () => {
+    const pkg = JSON.stringify({ dependencies: { '@shinuan/motion-physics': 'workspace:*' } });
+    expect(byName(makeFixture({ gameCorePkg: pkg }), 'game-core-no-motion-physics')?.ok).toBe(false);
+  });
+  it('單檔 API：game-core 內部相對引用不誤判', () => {
+    const mp = resolve('/r/packages/motion-physics');
+    expect(checkGameCoreNoMotionPhysics("import a from './b';\n", resolve('/r/packages/game-core/src/a.ts'), mp)).toEqual([]);
+  });
+});
+
+describe('方向：mobile-overlay-core 依賴 motion-physics 不被阻擋', () => {
+  it('守門規則不掃描 mobile-overlay-core（批 5 可新增 workspace 依賴）', () => {
+    const root = makeFixture();
+    mkdirSync(join(root, 'packages', 'mobile-overlay-core', 'src'), { recursive: true });
+    writeFileSync(join(root, 'packages', 'mobile-overlay-core', 'src', 'a.ts'), "import { q } from '@shinuan/motion-physics';\nexport { q };\n");
+    expect(runMotionPhysicsChecks(root).every((r) => r.ok)).toBe(true);
+  });
+});
