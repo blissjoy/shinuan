@@ -141,6 +141,9 @@ class DesktopBehaviorEngine(
   private var motion: MotionState? = null
   private var intent: MotionIntent = MotionIntent.Hold
   private var dtRemainderMs = 0.0 // tick 量化為整數 ms 後的小數餘數，帶到下一幀
+
+  /** 測試觀察點：目前累計的 tick 量化小數餘數（ms）。 */
+  internal val tickRemainderMs: Double get() = dtRemainderMs
   private var world: MotionWorld = buildWorld()
 
   // L3 播放：CatMainVM 寫入與位置回報。生命動畫（眨眼／張望／轉身／尾巴）亦在此；
@@ -309,10 +312,9 @@ class DesktopBehaviorEngine(
   fun tick(dtSec: Float, rawDtSec: Float = dtSec) {
     val dtClamped = dtSec.coerceIn(0f, MAX_DT)
     if (dtClamped <= 0f) return
-    val totalMs = dtClamped.toDouble() * 1000.0 + dtRemainderMs
-    val wholeMs = floor(totalMs)
-    dtRemainderMs = totalMs - wholeMs
-    val dtMs = wholeMs.toInt().coerceAtMost(MotionConstants.MAX_DT_MS)
+    val quantum = quantizeTick(dtClamped, dtRemainderMs)
+    dtRemainderMs = quantum.remainderMs
+    val dtMs = quantum.dtMs
     if (dtMs <= 0) return
     val dt = dtMs / 1000f
     rawDt = rawDtSec
@@ -646,4 +648,19 @@ class DesktopBehaviorEngine(
     playback.drive(core, local, sleeping, eyelid, mouth, tail)
 
   private fun setNum(name: String, value: Float) = playback.setNum(name, value)
+}
+
+/** [quantizeTick] 結果：本幀送入 L2 的整數 ms 與帶到下一幀的小數餘數。 */
+internal class TickQuantum(val dtMs: Int, val remainderMs: Double)
+
+/**
+ * tick 量化（D-263-52 P-2）：夾值後的秒數換成 ms 加上前一幀餘數，取整數 ms，其餘小數帶到下一幀。
+ * 夾值在 Double 的 ms 單位再做一次（Float 0.05f 換算為 50.00000075 ms），使總和恆小於 MAX_DT_MS + 1，
+ * 取整後不會超過 MAX_DT_MS，餘數不因上限截斷而遺失。
+ */
+internal fun quantizeTick(dtClampedSec: Float, remainderMs: Double): TickQuantum {
+  val clampedMs = minOf(dtClampedSec.toDouble() * 1000.0, MotionConstants.MAX_DT_MS.toDouble())
+  val totalMs = clampedMs + remainderMs
+  val wholeMs = floor(totalMs)
+  return TickQuantum(wholeMs.toInt(), totalMs - wholeMs)
 }

@@ -633,6 +633,67 @@ export function runMotionPhysicsChecks(repoRoot) {
 }
 
 // ---------------------------------------------------------------------------
+// (b7) Kotlin L2 純淨度（#324 PR-2 批 4，D-263-52 P-7）
+// ---------------------------------------------------------------------------
+
+export const KOTLIN_MOTION_DIR = join('apps', 'android-vertical-slice', 'android', 'app', 'src', 'main', 'java', 'com', 'shinuan', 'vslice', 'overlay', 'motion');
+
+/** Kotlin L2 禁用清單（與 PR-2 批 2 驗收同一份）：不得依賴 Kotlin 內建亂數、Android 平台或系統時鐘。 */
+export const KOTLIN_MOTION_FORBIDDEN = [
+  { name: 'kotlin.random', pattern: /\bkotlin\s*\.\s*random\b/ },
+  { name: 'android.', pattern: /\bandroid\s*\./ },
+  { name: 'System.currentTimeMillis', pattern: /\bSystem\s*\.\s*currentTimeMillis\b/ },
+  { name: 'System.nanoTime', pattern: /\bSystem\s*\.\s*nanoTime\b/ },
+  { name: 'SystemClock', pattern: /\bSystemClock\b/ },
+  { name: 'Math.random', pattern: /\bMath\s*\.\s*random\b/ },
+];
+
+/**
+ * 掃描單一 Kotlin 原始碼字串（先移除行註解與區塊註解，保留換行以維持行號）。
+ * @param {string} source
+ * @returns {{ line: number, rule: string, text: string }[]}
+ */
+export function scanKotlinMotionSource(source) {
+  const stripped = String(source).replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/\/\/[^\n]*/g, '');
+  const findings = [];
+  stripped.split(/\r?\n/).forEach((lineText, index) => {
+    for (const { name, pattern } of KOTLIN_MOTION_FORBIDDEN) {
+      if (pattern.test(lineText)) findings.push({ line: index + 1, rule: name, text: lineText.trim() });
+    }
+  });
+  return findings;
+}
+
+/**
+ * (b7) 掃描 `overlay/motion/**` 內全部 .kt；目錄缺失 fail-closed。
+ * @param {string} repoRoot
+ * @returns {{ check: string, ok: boolean, details: string[] }}
+ */
+export function checkKotlinMotionPurity(repoRoot) {
+  const check = 'motion-kotlin-purity';
+  const rel = KOTLIN_MOTION_DIR.split(sep).join('/');
+  const dir = join(repoRoot, KOTLIN_MOTION_DIR);
+  if (!existsSync(dir) || !statSync(dir).isDirectory()) {
+    return { check, ok: false, details: [`${rel} not found.`] };
+  }
+  const details = [];
+  const walk = (d) => {
+    if (isInsideProtectedDir(repoRoot, d)) throw new Error('Refusing to scan protected directory docs/PO-step-by-step/');
+    for (const entry of readdirSync(d, { withFileTypes: true })) {
+      const full = join(d, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.isFile() && entry.name.endsWith('.kt')) {
+        for (const f of scanKotlinMotionSource(readFileSync(full, 'utf8'))) {
+          details.push(`${relative(repoRoot, full).split(sep).join('/')}:${f.line} [${f.rule}] ${f.text}`);
+        }
+      }
+    }
+  };
+  walk(dir);
+  return { check, ok: details.length === 0, details };
+}
+
+// ---------------------------------------------------------------------------
 // (d) .riv manifest SHA-256 核對（#120 R-3、ADR-004 P-10；fail-closed）
 // ---------------------------------------------------------------------------
 
@@ -818,7 +879,7 @@ function isDirectRun() {
 if (isDirectRun()) {
   const defaultRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const repoRoot = resolve(process.argv[2] ?? defaultRoot);
-  const results = [...runIntegrityCheck(repoRoot), ...runMotionPhysicsChecks(repoRoot), checkRivManifest(repoRoot), checkRivContractCopies(repoRoot)];
+  const results = [...runIntegrityCheck(repoRoot), ...runMotionPhysicsChecks(repoRoot), checkKotlinMotionPurity(repoRoot), checkRivManifest(repoRoot), checkRivContractCopies(repoRoot)];
   {
     const tsxCli = createRequire(import.meta.url).resolve('tsx/cli');
     const r = spawnSync(process.execPath, [tsxCli, 'apps/android-rive-spike/scripts/prepare-assets.ts', 'check-contract'], { cwd: repoRoot, encoding: 'utf8' });

@@ -11,7 +11,7 @@ import org.junit.Test
  * #324 PR-2 批 2（D-263-50）：Kotlin L2（MotionStepper）通過同一份 L2 fixture，容差 1e-6、不得放寬。
  * 比對規則同 tests/unit/motion-physics-l2-fixtures.test.ts：phase、facing、platformId、events、rngDraws、affordances 精確相等；
  * centerXNorm、footYNorm、velocityYNormPerSec、dropHeightRatio 以 tolerance.normalizedPosition 比對。
- * 批 2 只支援 rngSequence 案例；含非 null seed 的 fixture（批 4）會明確失敗。
+ * 批 4：支援 seed 案例（以 createSeededMotionRandom(seed) 驅動，rngDraws 以計數器比對最後一步）；rngSequence 與 seed 二擇一。
  */
 class MotionL2FixtureTest {
   private fun num(v: Any?): Double = v as Double
@@ -65,7 +65,7 @@ class MotionL2FixtureTest {
   fun allL2FixturesMatchWithinTolerance() {
     val dir = File("../../../../tests/fixtures/behavior-layer/l2")
     val files = (dir.listFiles { f -> f.name.endsWith(".json") } ?: emptyArray()).sortedBy { it.name }
-    assertTrue("L2 fixture 至少 15 檔（實際 ${files.size}）", files.size >= 15)
+    assertTrue("L2 fixture 至少 19 檔（實際 ${files.size}）", files.size >= 19)
     var verified = 0
     var maxDevAll = 0.0
     for (file in files) {
@@ -73,15 +73,23 @@ class MotionL2FixtureTest {
       val name = fx["name"] as String
       assertEquals(1.0, num(fx["schemaVersion"]), 0.0)
       assertEquals("L2", fx["layer"])
-      if (fx["seed"] != null) fail("$name：批 2 的 MotionL2FixtureTest 尚不支援 seed 案例（批 4）")
+      val seed = fx["seed"] as String?
       val tol = num(MiniJson.obj(fx["tolerance"])["normalizedPosition"])
       assertEquals("$name tolerance 不得放寬", 1e-6, tol, 0.0)
 
-      val seq = MiniJson.arr(fx["rngSequence"]).map { num(it) }
+      if (seed == null) assertTrue("$name 缺 rngSequence", fx["rngSequence"] != null)
+      else assertTrue("$name 不得同時含 seed 與 rngSequence", fx["rngSequence"] == null)
+      val seq = if (seed == null) MiniJson.arr(fx["rngSequence"]).map { num(it) } else emptyList()
+      val seeded = if (seed != null) createSeededMotionRandom(seed) else null
       var draws = 0
       val rng = MotionRandom {
-        if (draws >= seq.size) throw AssertionError("$name：rngSequence 已用盡（第 ${draws + 1} 次抽取）")
-        seq[draws++]
+        if (seeded != null) {
+          draws++
+          seeded.next()
+        } else {
+          if (draws >= seq.size) throw AssertionError("$name：rngSequence 已用盡（第 ${draws + 1} 次抽取）")
+          seq[draws++]
+        }
       }
 
       val initial = MiniJson.obj(fx["initial"])
@@ -127,7 +135,8 @@ class MotionL2FixtureTest {
         val aff = MotionStepper.queryAffordances(state, world)
         assertEquals("$name $where affordances", MotionAffordances(ea["canWalk"] as Boolean, ea["canJump"] as Boolean, ea["onPlatform"] as Boolean), aff)
       }
-      assertEquals("$name 亂數抽取總數", seq.size, draws)
+      if (seeded == null) assertEquals("$name 亂數抽取總數", seq.size, draws)
+      else assertEquals("$name 亂數抽取總數", num(MiniJson.obj(MiniJson.obj(MiniJson.arr(fx["steps"]).last())["expect"])["rngDraws"]).toInt(), draws)
       println("[L2-Kotlin] $name: maxDeviation=$maxDev")
       if (maxDev > maxDevAll) maxDevAll = maxDev
       verified++

@@ -8,6 +8,8 @@ import { dirname, join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   checkGameCoreNoMotionPhysics,
+  checkKotlinMotionPurity,
+  KOTLIN_MOTION_DIR,
   checkMotionPhysicsImports,
   checkRuntimeDependencies,
   collectModuleSpecifiers,
@@ -201,5 +203,47 @@ describe('方向：mobile-overlay-core 依賴 motion-physics 不被阻擋', () =
     mkdirSync(join(root, 'packages', 'mobile-overlay-core', 'src'), { recursive: true });
     writeFileSync(join(root, 'packages', 'mobile-overlay-core', 'src', 'a.ts'), "import { q } from '@shinuan/motion-physics';\nexport { q };\n");
     expect(runMotionPhysicsChecks(root).every((r) => r.ok)).toBe(true);
+  });
+});
+
+describe('motion-kotlin-purity（#324 PR-2 批 4，D-263-52 P-7）', () => {
+  const kotlinFixture = (files: Record<string, string> | null): string => {
+    const root = mkdtempSync(join(tmpdir(), 'kt-guard-'));
+    dirs.push(root);
+    if (files !== null) {
+      for (const [rel, text] of Object.entries(files)) {
+        const full = join(root, KOTLIN_MOTION_DIR, rel);
+        mkdirSync(dirname(full), { recursive: true });
+        writeFileSync(full, text);
+      }
+    }
+    return root;
+  };
+
+  it('乾淨檔案通過（註解內的禁用字不誤判）', () => {
+    const src = 'package x\n// import kotlin.random.Random\n/* android.os.SystemClock */\nclass A { fun f(): Int = 1 }\n';
+    expect(checkKotlinMotionPurity(kotlinFixture({ 'A.kt': src })).ok).toBe(true);
+  });
+
+  it.each([
+    ['kotlin.random', 'import kotlin.random.Random\n'],
+    ['android.', 'import android.os.Handler\n'],
+    ['System.currentTimeMillis', 'val t = System.currentTimeMillis()\n'],
+    ['System.nanoTime', 'val t = System.nanoTime()\n'],
+    ['SystemClock', 'val t = SystemClock.uptimeMillis()\n'],
+    ['Math.random', 'val r = Math.random()\n'],
+  ])('攔截 %s', (rule, line) => {
+    const r = checkKotlinMotionPurity(kotlinFixture({ 'sub/Bad.kt': `package x\n${line}` }));
+    expect(r.ok).toBe(false);
+    expect(r.details.join('\n')).toContain(`[${rule}]`);
+    expect(r.details.join('\n')).toContain('sub/Bad.kt:2');
+  });
+
+  it('目錄缺失 fail-closed', () => {
+    expect(checkKotlinMotionPurity(kotlinFixture(null)).ok).toBe(false);
+  });
+
+  it('實際 repo 目前乾淨', () => {
+    expect(checkKotlinMotionPurity(resolve(__dirname, '..', '..')).ok).toBe(true);
   });
 });
