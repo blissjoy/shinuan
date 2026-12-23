@@ -251,7 +251,7 @@ Game Core `animationId` 取自 `behavior.ts:12-33` 之 15 支正式清單。Rive
 | --- | --- |
 | L1 時間 | 整數 ms（Unix epoch），沿用 `now: number`（`behavior-engine.ts:115`）；L1 內不使用浮點秒。懸浮窗請求帶 `nowMs`，由 App 端 L1 使用 |
 | L2 時間 | tick 輸入為整數 `dtMs`，夾值 `[0, MAX_DT_MS]`；內部位置以 `Double`（Kotlin）／`number`（TS）計算，速度單位為「正規化／秒」，積分時以 `dtMs/1000` 換算 |
-| Kotlin 轉換 | 現行 `tick(dtSec: Float, rawDtSec)`（`kt:311`）改為整數 ms 入口；`SystemClock.uptimeMillis` 差值轉整數 ms 後呼叫。量化規則（D-263-52 P-2）：每幀取整數 ms 交給 L2，小數餘數累加到下一幀，不捨棄；同一幀的 L1 計時一律使用量化後的時間，L1 與 L2 時間軸不分岔 |
+| Kotlin 轉換 | 公開的 `tick(dtSec: Float, rawDtSec)`（`DesktopBehaviorEngine.kt:313`）仍收浮點秒，相容既有呼叫端（Service 以 Choreographer 幀間隔呼叫）；引擎內以 `quantizeTick` 量化為整數 ms 後交給 L2。量化規則（D-263-52 P-2）：每幀取整數 ms 交給 L2，小數餘數累加到下一幀，不捨棄；同一幀的 L1 計時一律使用量化後的時間，L1 與 L2 時間軸不分岔 |
 | 時區 | 請求內帶當下裝置偏移：Kotlin 經 `TimeZone.getDefault().getOffset(nowMs)/60000`；App 端亦可直接用 `Clock.getTimezoneOffsetMinutes()`。以請求值為準 |
 
 ### 6.2 PRNG
