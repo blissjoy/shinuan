@@ -652,13 +652,64 @@ export const KOTLIN_MOTION_FORBIDDEN = [
 ];
 
 /**
- * 掃描單一 Kotlin 原始碼字串（先移除行註解與區塊註解，保留換行以維持行號）。
+ * 移除 Kotlin 原始碼中的註解（行註解、可巢狀的區塊註解），保留換行以維持行號。
+ * 逐字元掃描並辨識字串（`"…"`、原始字串 `"""…"""`）與字元字面值（`'…'`），字串內的 `//`、`/*` 不視為註解。
+ * 字串內容本身保留（不清空），使字串模板 `${…}` 內的呼叫仍受掃描（fail-closed）。
+ * 修正 #334 Codex R1 Blocking：舊版以正規表示式截斷 `//` 之後整行，字串含 `//` 時會漏掉同行後段的違規。
+ * @param {string} source
+ * @returns {string}
+ */
+export function stripKotlinComments(source) {
+  const s = String(source);
+  let out = '';
+  let i = 0;
+  const n = s.length;
+  const blank = (text) => text.replace(/[^\n]/g, ' ');
+  while (i < n) {
+    const c = s[i];
+    const next = s[i + 1];
+    if (c === '/' && next === '/') {
+      let j = i;
+      while (j < n && s[j] !== '\n') j += 1;
+      out += blank(s.slice(i, j));
+      i = j;
+    } else if (c === '/' && next === '*') {
+      let depth = 1;
+      let j = i + 2;
+      while (j < n && depth > 0) {
+        if (s[j] === '/' && s[j + 1] === '*') { depth += 1; j += 2; }
+        else if (s[j] === '*' && s[j + 1] === '/') { depth -= 1; j += 2; }
+        else j += 1;
+      }
+      out += blank(s.slice(i, j));
+      i = j;
+    } else if (c === '"' && s.startsWith('"""', i)) {
+      const end = s.indexOf('"""', i + 3);
+      let j = end === -1 ? n : end + 3;
+      while (j < n && s[j] === '"') j += 1; // 原始字串結尾可多出引號（`""""` 屬內容）
+      out += s.slice(i, j);
+      i = j;
+    } else if (c === '"' || c === "'") {
+      let j = i + 1;
+      while (j < n && s[j] !== c && s[j] !== '\n') j += s[j] === '\\' ? 2 : 1;
+      j = Math.min(j + 1, n);
+      out += s.slice(i, j);
+      i = j;
+    } else {
+      out += c;
+      i += 1;
+    }
+  }
+  return out;
+}
+
+/**
+ * 掃描單一 Kotlin 原始碼字串（先以 stripKotlinComments 移除註解，保留換行以維持行號）。
  * @param {string} source
  * @returns {{ line: number, rule: string, text: string }[]}
  */
 export function scanKotlinMotionSource(source) {
-  // 已知限制（目前接受）：行註解正規表示式不辨識字串字面值，字串內含 `//` 時會誤刪同行後段，可能漏掉該行後段的違規。
-  const stripped = String(source).replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/\/\/[^\n]*/g, '');
+  const stripped = stripKotlinComments(source);
   const findings = [];
   stripped.split(/\r?\n/).forEach((lineText, index) => {
     for (const { name, pattern } of KOTLIN_MOTION_FORBIDDEN) {

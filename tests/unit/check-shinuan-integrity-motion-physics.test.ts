@@ -242,6 +242,27 @@ describe('motion-kotlin-purity（#324 PR-2 批 4，D-263-52 P-7）', () => {
     expect(r.details.join('\n')).toContain('sub/Bad.kt:2');
   });
 
+  it.each([
+    ['字串含 // 之後的呼叫', 'val u = "https://" + System.currentTimeMillis()\n', 'System.currentTimeMillis'],
+    ['字串含 /* 之後的呼叫', 'val u = "a/*b" + System.nanoTime()\n', 'System.nanoTime'],
+    ['原始字串含 // 之後的呼叫', 'val u = """x//y""" + Math.random()\n', 'Math.random'],
+    ['字元字面值為引號', "val q = '\"'; val t = System.currentTimeMillis() // \"\n", 'System.currentTimeMillis'],
+    ['跳脫引號後的 //', 'val u = "a\\"//" + java.time.Instant.now()\n', 'java.time.'],
+    ['字串模板內的呼叫', 'val u = "t=${System.currentTimeMillis()}"\n', 'System.currentTimeMillis'],
+    ['巢狀區塊註解結束後的呼叫', '/* a /* b */ c */ val t = System.nanoTime()\n', 'System.nanoTime'],
+  ])('字串與註解辨識（#334 Codex R1）：%s 仍被攔截', (_label, line, rule) => {
+    const r = checkKotlinMotionPurity(kotlinFixture({ 'S.kt': `package x\n${line}` }));
+    expect(r.ok).toBe(false);
+    expect(r.details.join('\n')).toContain(`[${rule}]`);
+    expect(r.details.join('\n')).toContain('S.kt:2');
+  });
+
+  it('巢狀區塊註解內的禁用字不誤判、行號不偏移', () => {
+    const src = 'package x\n/* a /* android.os.Handler */\nSystem.nanoTime() */\nval t = System.currentTimeMillis()\n';
+    const r = checkKotlinMotionPurity(kotlinFixture({ 'N.kt': src }));
+    expect(r.details).toEqual([expect.stringContaining('N.kt:4 [System.currentTimeMillis]')]);
+  });
+
   it('目錄缺失 fail-closed', () => {
     expect(checkKotlinMotionPurity(kotlinFixture(null)).ok).toBe(false);
   });
