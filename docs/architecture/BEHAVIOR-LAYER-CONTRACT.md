@@ -173,6 +173,7 @@ export function queryAffordances(state: MotionState, world: MotionWorld): Motion
    4. **等價驗收：** L2 fixture 須含螢幕尺寸變更案例，`falling`、`jump_air`、站立、所在平台消失各至少 1 例；預期值取 Kotlin 現行 `onScreenResized` 跑出的像素結果，除以新螢幕尺寸換成正規化值；TS 版與 Kotlin 移植版的輸出都須在容差 `1e-6` 內相符。
 6. **既有 `packages/mobile-overlay-core`（D-263-44）：** 其 `perch-physics.ts`、`perch-grid.ts` 原為另一份 TS 平台物理（px 座標、小寫 kind），`#324` 改為引用 `@shinuan/motion-physics`，px↔正規化與 kind 大小寫轉換留在 mobile-overlay-core 內；依賴方向只允許 mobile-overlay-core → motion-physics。
 7. **`jump_to` 為一次性意圖：** L2 於 `grounded` 收到 `jump_to` 即起跳；落地回到 `grounded` 後若仍收到 `jump_to` 會再次起跳。編排層／L1 須在收到 `JumpStarted` 後改送非跳躍意圖（如 `hold`／`walk`），L2 不自行去重（`#324` 預審 N-8）。
+8. **輸入前置條件：** `world.screen` 之 `widthPx`／`heightPx`／`catWidthPx` 任一非有限或 ≤0 時，`stepMotion` 沿用前次有效值（比照 Kotlin `setScreen`，`DesktopBehaviorEngine.kt:155-165`）；L2 無 Kotlin 建構預設尺寸，故**首次** `stepMotion` 呼叫端須提供有效螢幕尺寸。`dtMs` 非有限視為 0，並夾至 `[0, MAX_DT_MS]`。
 
 ## 5. L3 播放輸入與映射
 
