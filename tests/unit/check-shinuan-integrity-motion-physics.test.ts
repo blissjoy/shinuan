@@ -8,6 +8,8 @@ import { dirname, join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   checkGameCoreNoMotionPhysics,
+  checkKotlinMotionPurity,
+  KOTLIN_MOTION_DIR,
   checkMotionPhysicsImports,
   checkRuntimeDependencies,
   collectModuleSpecifiers,
@@ -201,5 +203,88 @@ describe('方向：mobile-overlay-core 依賴 motion-physics 不被阻擋', () =
     mkdirSync(join(root, 'packages', 'mobile-overlay-core', 'src'), { recursive: true });
     writeFileSync(join(root, 'packages', 'mobile-overlay-core', 'src', 'a.ts'), "import { q } from '@shinuan/motion-physics';\nexport { q };\n");
     expect(runMotionPhysicsChecks(root).every((r) => r.ok)).toBe(true);
+  });
+});
+
+describe('motion-kotlin-purity（#324 PR-2 批 4，D-263-52 P-7）', () => {
+  const kotlinFixture = (files: Record<string, string> | null): string => {
+    const root = mkdtempSync(join(tmpdir(), 'kt-guard-'));
+    dirs.push(root);
+    if (files !== null) {
+      for (const [rel, text] of Object.entries(files)) {
+        const full = join(root, KOTLIN_MOTION_DIR, rel);
+        mkdirSync(dirname(full), { recursive: true });
+        writeFileSync(full, text);
+      }
+    }
+    return root;
+  };
+
+  it('乾淨檔案通過', () => {
+    const src = 'package x\n// 一般註解\n/* 區塊註解 */\nclass A { fun f(): Int = 1; val s = "a//b" }\n';
+    expect(checkKotlinMotionPurity(kotlinFixture({ 'A.kt': src })).ok).toBe(true);
+  });
+
+  it.each([
+    ['kotlin.random', 'import kotlin.random.Random\n'],
+    ['android.', 'import android.os.Handler\n'],
+    ['System.currentTimeMillis', 'val t = System.currentTimeMillis()\n'],
+    ['System.nanoTime', 'val t = System.nanoTime()\n'],
+    ['SystemClock', 'val t = SystemClock.uptimeMillis()\n'],
+    ['Math.random', 'val r = Math.random()\n'],
+    ['java.util.Random', 'val r = java.util.Random(1L)\n'],
+    ['ThreadLocalRandom', 'val r = ThreadLocalRandom.current().nextInt()\n'],
+    ['java.time.', 'val t = java.time.Instant.now()\n'],
+  ])('攔截 %s', (rule, line) => {
+    const r = checkKotlinMotionPurity(kotlinFixture({ 'sub/Bad.kt': `package x\n${line}` }));
+    expect(r.ok).toBe(false);
+    expect(r.details.join('\n')).toContain(`[${rule}]`);
+    expect(r.details.join('\n')).toContain('sub/Bad.kt:2');
+  });
+
+  it.each([
+    ['字串含 // 之後的呼叫', 'val u = "https://" + System.currentTimeMillis()\n', 'System.currentTimeMillis'],
+    ['字串含 /* 之後的呼叫', 'val u = "a/*b" + System.nanoTime()\n', 'System.nanoTime'],
+    ['原始字串含 // 之後的呼叫', 'val u = """x//y""" + Math.random()\n', 'Math.random'],
+    ['字元字面值為引號', "val q = '\"'; val t = System.currentTimeMillis() // \"\n", 'System.currentTimeMillis'],
+    ['跳脫引號後的 //', 'val u = "a\\"//" + java.time.Instant.now()\n', 'java.time.'],
+    ['字串模板內的呼叫', 'val u = "t=${System.currentTimeMillis()}"\n', 'System.currentTimeMillis'],
+    ['巢狀區塊註解結束後的呼叫', '/* a /* b */ c */ val t = System.nanoTime()\n', 'System.nanoTime'],
+    // #334 Codex R2（D-263-53）：字串模板 ${…} 內的巢狀字串
+    ['模板內巢狀字串含 //', 'val s = "${foo("x//y")}" + System.nanoTime()\n', 'System.nanoTime'],
+    ['模板內 lambda 大括號與巢狀字串', 'val s = "${xs.map { "a//b" }}" + System.currentTimeMillis()\n', 'System.currentTimeMillis'],
+    ['多層模板', 'val s = "${"${"x//"}"}" + Math.random()\n', 'Math.random'],
+    ['原始字串模板內巢狀字串含 //', 'val s = """${foo("x//y")}""" + System.nanoTime()\n', 'System.nanoTime'],
+    ['模板內字串含 } 後接 //', 'val s = "${foo("}")}//x" + java.time.Instant.now()\n', 'java.time.'],
+    ['模板內字元字面值為引號', 'val s = "${c == \'"\'}//" + System.nanoTime()\n', 'System.nanoTime'],
+  ])('整檔直接掃描（#334 Codex R1～R3，D-263-54）：%s 仍被攔截', (_label, line, rule) => {
+    const r = checkKotlinMotionPurity(kotlinFixture({ 'S.kt': `package x\n${line}` }));
+    expect(r.ok).toBe(false);
+    expect(r.details.join('\n')).toContain(`[${rule}]`);
+    expect(r.details.join('\n')).toContain('S.kt:2');
+  });
+
+  it('未閉合字串（反斜線緊接換行）不遮蔽下一行（#334 Codex R3）', () => {
+    const src = 'package x\nval s = "abc\\\nval u = "//" + System.nanoTime()\n';
+    const r = checkKotlinMotionPurity(kotlinFixture({ 'U.kt': src }));
+    expect(r.details).toEqual([expect.stringContaining('U.kt:3 [System.nanoTime]')]);
+  });
+
+  it('註解內的禁用字也攔截，行號正確（D-263-54 刻意取捨）', () => {
+    const src = 'package x\n// import kotlin.random.Random\n/* a\nSystem.nanoTime() */\nclass A\n';
+    const r = checkKotlinMotionPurity(kotlinFixture({ 'C.kt': src }));
+    expect(r.ok).toBe(false);
+    expect(r.details).toEqual([
+      expect.stringContaining('C.kt:2 [kotlin.random]'),
+      expect.stringContaining('C.kt:4 [System.nanoTime]'),
+    ]);
+  });
+
+  it('目錄缺失 fail-closed', () => {
+    expect(checkKotlinMotionPurity(kotlinFixture(null)).ok).toBe(false);
+  });
+
+  it('實際 repo 目前乾淨', () => {
+    expect(checkKotlinMotionPurity(resolve(__dirname, '..', '..')).ok).toBe(true);
   });
 });

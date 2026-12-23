@@ -3,6 +3,8 @@
  * 規格：PHASE-B-NATIVE-BRIDGE-UI-CONTRACT.md §1.2；PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md §3.3
  * #324（D-263-44）：物理演算改呼叫 @shinuan/motion-physics，本檔只負責 px↔正規化換算、
  * 小寫 kind ↔ 契約大寫 PlatformKind 轉換與輸入防護，不留重複實作。
+ * D-263-51：著陸判定以像素為單位呼叫 motion-physics（其比較與單位無關，只要求同一單位），
+ * 平台邊線在此乘上螢幕寬高後與像素輸入直接比較，避免先除後比造成的 1-ULP 捨入誤差。
  */
 import {
   canWalkOnPlatform as motionCanWalkOnPlatform,
@@ -51,7 +53,17 @@ export function toMotionPlatform(p: DesktopPerchPlatform): Platform | null {
   return { id: p.id, kind, x1Norm: p.x1Norm, x2Norm: p.x2Norm, yNorm: p.yNorm, enabled: p.enabled };
 }
 
-/** 單向穿過：回傳著陸平台（最先跨越之上緣），否則 null。px 換算為正規化後交由 motion-physics 判定。 */
+/** 內部用：平台正規化座標乘上螢幕寬高換成像素單位（運算式與 #332 之前的像素比對版相同）。 */
+function toPixelPlatform(p: DesktopPerchPlatform, widthPx: number, heightPx: number): Platform | null {
+  const mp = toMotionPlatform(p);
+  if (mp === null) return null;
+  return { ...mp, x1Norm: p.x1Norm * widthPx, x2Norm: p.x2Norm * widthPx, yNorm: p.yNorm * heightPx };
+}
+
+/**
+ * 單向穿過：回傳著陸平台（最先跨越之上緣），否則 null。
+ * 平台與輸入皆以像素單位交由 motion-physics 判定（欄位名稱雖為 Norm，單位由呼叫端一致決定）。
+ */
 export function findOneWayLandingPlatform(query: OneWayLandingQuery): DesktopPerchPlatform | null {
   const { platforms, prevFootYPx, nextFootYPx, vy, centerXPx, screenWidthPx, screenHeightPx, targetPlatformId } = query;
   if (![prevFootYPx, nextFootYPx, vy, centerXPx, screenWidthPx, screenHeightPx].every(isFiniteNumber)) return null;
@@ -61,17 +73,17 @@ export function findOneWayLandingPlatform(query: OneWayLandingQuery): DesktopPer
   const originals = new Map<Platform, DesktopPerchPlatform>();
   const converted: Platform[] = [];
   for (const p of platforms) {
-    const mp = toMotionPlatform(p);
+    const mp = toPixelPlatform(p, screenWidthPx, screenHeightPx);
     if (mp === null) continue;
     originals.set(mp, p);
     converted.push(mp);
   }
   const hit = motionFindOneWayLandingPlatform(
     converted,
-    prevFootYPx / screenHeightPx,
-    nextFootYPx / screenHeightPx,
-    vy / screenHeightPx,
-    centerXPx / screenWidthPx,
+    prevFootYPx,
+    nextFootYPx,
+    vy,
+    centerXPx,
     targetPlatformId ?? null,
   );
   return hit === null ? null : (originals.get(hit) ?? null);

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "source": "packages/motion-physics/src/constants.ts",
+  "note": "TS 與 Kotlin 兩端皆以測試比對本檔，執行期不讀檔（契約 §8；D-263-52 P-4）。",
+  "constants": {
+    "MAX_DT_MS": 50,
+    "JUMP_PREP_MS": 220,
+    "LAND_SQUASH_MS": 420,
+    "GRAVITY_SCREENS_PER_SEC2": 3.0,
+    "PEAK_CLEARANCE_RATIO": 0.06,
+    "MAX_JUMP_RISE_RATIO": 0.32,
+    "MAX_JUMP_DX_RATIO": 0.55,
+    "WALK_SPEED_CATS_PER_SEC": 0.7,
+    "RUN_SPEED_CATS_PER_SEC": 1.6,
+    "RUN_REVERSE_MIN_S": 0.8,
+    "RUN_REVERSE_SPAN_S": 0.8,
+    "NARROW_TILE_MIN_WIDTH_RATIO": 1.35,
+    "JUMP_ARC_MIN_TOTAL_S": 0.001,
+    "JUMP_AIR_SAFETY_S": 0.3,
+    "SAME_HEIGHT_EPSILON_PX": 1.0,
+    "SCREEN_FLOOR_Y_NORM": 1.0
+  }
+}

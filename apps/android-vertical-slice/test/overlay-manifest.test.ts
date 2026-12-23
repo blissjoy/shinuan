@@ -33,7 +33,8 @@ describe('懸浮窗 WindowManager 紅線（AC-6）', () => {
 
 describe('旋轉／尺寸變更處理（PR #251 R1）', () => {
   const engineSrc = readFileSync(join(overlayDir, 'DesktopBehaviorEngine.kt'), 'utf8');
-  const gridSrc = readFileSync(join(overlayDir, 'PerchGrid.kt'), 'utf8');
+  // #324 PR-2：可走判定（canWalkOnPlatform）已移至 L2 子套件 overlay/motion/MotionGeometry.kt
+  const motionGeometrySrc = readFileSync(join(overlayDir, 'motion', 'MotionGeometry.kt'), 'utf8');
 
   it('Service 覆寫 onConfigurationChanged 並更新引擎尺寸、視窗座標與格線預覽', () => {
     expect(service).toMatch(/override fun onConfigurationChanged\(newConfig: Configuration\)/);
@@ -51,8 +52,10 @@ describe('旋轉／尺寸變更處理（PR #251 R1）', () => {
     expect(engineSrc).toMatch(/coerceIn\(0f, screenH\)/);
   });
 
-  it('PerchGrid 對非正尺寸安全回傳（橫向／直向皆無除以零）', () => {
-    expect(gridSrc).toMatch(/screenW <= 0f \|\| catW <= 0f/);
-    expect(gridSrc).toMatch(/!\(screenW > 0f\) \|\| !\(screenH > 0f\)/);
+  it('L2 幾何對非正尺寸安全回傳（橫向／直向皆無除以零；#324 PR-2 自 PerchGrid 移至 MotionGeometry）', () => {
+    expect(motionGeometrySrc).toMatch(/private fun isPositiveFinite\(n: Double\): Boolean = n\.isFinite\(\) && n > 0/);
+    expect(motionGeometrySrc).toMatch(/!isPositiveFinite\(screen\.widthPx\) \|\| !isPositiveFinite\(screen\.catWidthPx\)/);
+    // 著陸判定改以正規化座標比較、不除以螢幕尺寸；需除以寬度的 walkRange 先經 canWalkOnPlatform 擋下非正尺寸
+    expect(motionGeometrySrc).toMatch(/fun walkRange\([^)]*\): WalkRange\? \{\s*if \(!canWalkOnPlatform\(p, screen\)\) return null/);
   });
 });

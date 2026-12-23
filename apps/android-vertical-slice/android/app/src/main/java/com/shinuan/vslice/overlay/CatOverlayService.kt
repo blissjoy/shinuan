@@ -261,7 +261,11 @@ class CatOverlayService : Service() {
     lastScreenW = b.width()
     lastScreenH = b.height()
     val params = layoutParams ?: return
-    val e = DesktopBehaviorEngine(engineOutput)
+    // L2 物理亂數種子（D-263-52 P-6）：overlay:L2:<啟動時 Unix ms>；L1 沿用預設 Random.Default
+    val e = DesktopBehaviorEngine(
+      engineOutput,
+      motionRng = com.shinuan.vslice.overlay.motion.createSeededMotionRandom("overlay:L2:" + System.currentTimeMillis()),
+    )
     e.setScreen(b.width().toFloat(), b.height().toFloat(), sizePx * CAT_WIDTH_FRACTION)
     e.setPlatforms(PerchGrid.createPlatforms(PerchPreset.fromId(presetId)))
     // 系統「移除動畫」（動畫縮放 0）＝減少動態：啟動時讀一次

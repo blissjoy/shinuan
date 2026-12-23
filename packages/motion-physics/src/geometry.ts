@@ -52,6 +52,7 @@ export function walkRange(p: Platform, screen: ScreenBounds): WalkRange | null {
 /**
  * 單向穿過（PerchGrid.kt:83-114）：僅 vy > 0 生效；回傳最先跨越（上緣最高）之平台，否則 null。
  * 指定 targetId 時略過非目標且非 DOCK 之平台。座標皆為正規化（X 除以寬、Y 除以高）。
+ * 呼叫端可用任一單一單位（正規化或像素）呼叫：本函式只做比較，不限制數值範圍，但所有座標與 vy 必須同一單位（D-263-51）。
  */
 export function findOneWayLandingPlatform(
   platforms: readonly Platform[],
