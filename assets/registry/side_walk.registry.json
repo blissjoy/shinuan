@@ -1383,6 +1383,606 @@
       }
     },
     {
+      "assetId": "side_walk:side_head__normal__mask_bicolor_tuxedo",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_head__normal__mask_bicolor_tuxedo.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_head__normal__mask_bicolor_tuxedo.png",
+        "sha256": "f1d6c09383822a8fceb613f62b12932a999873eedde9816e178e6aebcdad0e61"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "程序化遮罩腳本產製（非 AI 生成、非人工繪製），以階段 1 定案 fur_base 為遮罩底圖；schema 無程序化來源類別，故標記未知"
+        },
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage2\\cutouts\\side_head__normal__mask_bicolor_tuxedo.png",
+        "rawSha256": "f1d6c09383822a8fceb613f62b12932a999873eedde9816e178e6aebcdad0e61",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "na",
+          "reason": "程序化遮罩腳本產製，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程序化遮罩腳本產製，無生成式模型；腳本為暫存工具，未入庫"
+        },
+        "references": {
+          "state": "na",
+          "reason": "以對應 fur_base 輪廓為遮罩底圖，無額外參考圖"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-SIDEWALK-02 D1 方案 1 程序化花色遮罩腳本；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": [
+        {
+          "assetId": "side_walk:side_head__normal__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "0ff8b404cde9213a83bb8a7133e4a9c9cc5fcec8b4cff16966ffe937db90ff50"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：遮罩衍生自階段 1 AI 生成 fur_base，使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-02",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-02",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-02",
+                "decision": "D2"
+              }
+            ],
+            "boundSha256": "f1d6c09383822a8fceb613f62b12932a999873eedde9816e178e6aebcdad0e61",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_head__normal__mask_calico_patch_a",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_head__normal__mask_calico_patch_a.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_head__normal__mask_calico_patch_a.png",
+        "sha256": "3e0c1acd3cf95922c61a3c71b403ab95d23ba52649ebc43e6a5906322f116a22"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "程序化遮罩腳本產製（非 AI 生成、非人工繪製），以階段 1 定案 fur_base 為遮罩底圖；schema 無程序化來源類別，故標記未知"
+        },
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage2\\cutouts\\side_head__normal__mask_calico_patch_a.png",
+        "rawSha256": "3e0c1acd3cf95922c61a3c71b403ab95d23ba52649ebc43e6a5906322f116a22",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "na",
+          "reason": "程序化遮罩腳本產製，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程序化遮罩腳本產製，無生成式模型；腳本為暫存工具，未入庫"
+        },
+        "references": {
+          "state": "na",
+          "reason": "以對應 fur_base 輪廓為遮罩底圖，無額外參考圖"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-SIDEWALK-02 D1 方案 1 程序化花色遮罩腳本；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": [
+        {
+          "assetId": "side_walk:side_head__normal__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "0ff8b404cde9213a83bb8a7133e4a9c9cc5fcec8b4cff16966ffe937db90ff50"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：遮罩衍生自階段 1 AI 生成 fur_base，使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-02",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-02",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-02",
+                "decision": "D2"
+              }
+            ],
+            "boundSha256": "3e0c1acd3cf95922c61a3c71b403ab95d23ba52649ebc43e6a5906322f116a22",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_head__normal__mask_calico_patch_b",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_head__normal__mask_calico_patch_b.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_head__normal__mask_calico_patch_b.png",
+        "sha256": "3754f427896f3cdbc83acb897de83ade20b579c6299c972316083b2b3645662d"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "程序化遮罩腳本產製（非 AI 生成、非人工繪製），以階段 1 定案 fur_base 為遮罩底圖；schema 無程序化來源類別，故標記未知"
+        },
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage2\\cutouts\\side_head__normal__mask_calico_patch_b.png",
+        "rawSha256": "3754f427896f3cdbc83acb897de83ade20b579c6299c972316083b2b3645662d",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "na",
+          "reason": "程序化遮罩腳本產製，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程序化遮罩腳本產製，無生成式模型；腳本為暫存工具，未入庫"
+        },
+        "references": {
+          "state": "na",
+          "reason": "以對應 fur_base 輪廓為遮罩底圖，無額外參考圖"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-SIDEWALK-02 D1 方案 1 程序化花色遮罩腳本；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": [
+        {
+          "assetId": "side_walk:side_head__normal__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "0ff8b404cde9213a83bb8a7133e4a9c9cc5fcec8b4cff16966ffe937db90ff50"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：遮罩衍生自階段 1 AI 生成 fur_base，使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-02",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-02",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-02",
+                "decision": "D2"
+              }
+            ],
+            "boundSha256": "3754f427896f3cdbc83acb897de83ade20b579c6299c972316083b2b3645662d",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_head__normal__mask_colorpoint",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_head__normal__mask_colorpoint.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_head__normal__mask_colorpoint.png",
+        "sha256": "c3664fd1ce34814555ab785c61afe88adfce240f2907ec33cb20e4c98c44dd85"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "程序化遮罩腳本產製（非 AI 生成、非人工繪製），以階段 1 定案 fur_base 為遮罩底圖；schema 無程序化來源類別，故標記未知"
+        },
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage2\\cutouts\\side_head__normal__mask_colorpoint.png",
+        "rawSha256": "c3664fd1ce34814555ab785c61afe88adfce240f2907ec33cb20e4c98c44dd85",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "na",
+          "reason": "程序化遮罩腳本產製，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程序化遮罩腳本產製，無生成式模型；腳本為暫存工具，未入庫"
+        },
+        "references": {
+          "state": "na",
+          "reason": "以對應 fur_base 輪廓為遮罩底圖，無額外參考圖"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-SIDEWALK-02 D1 方案 1 程序化花色遮罩腳本；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": [
+        {
+          "assetId": "side_walk:side_head__normal__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "0ff8b404cde9213a83bb8a7133e4a9c9cc5fcec8b4cff16966ffe937db90ff50"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：遮罩衍生自階段 1 AI 生成 fur_base，使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-02",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-02",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-02",
+                "decision": "D2"
+              }
+            ],
+            "boundSha256": "c3664fd1ce34814555ab785c61afe88adfce240f2907ec33cb20e4c98c44dd85",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_head__normal__mask_starry_rare",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_head__normal__mask_starry_rare.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_head__normal__mask_starry_rare.png",
+        "sha256": "fe756c656de5bbc195254106ad578be4648d5be1917b79a9bf5e6aa5631dc9dc"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "程序化遮罩腳本產製（非 AI 生成、非人工繪製），以階段 1 定案 fur_base 為遮罩底圖；schema 無程序化來源類別，故標記未知"
+        },
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage2\\cutouts\\side_head__normal__mask_starry_rare.png",
+        "rawSha256": "fe756c656de5bbc195254106ad578be4648d5be1917b79a9bf5e6aa5631dc9dc",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "na",
+          "reason": "程序化遮罩腳本產製，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程序化遮罩腳本產製，無生成式模型；腳本為暫存工具，未入庫"
+        },
+        "references": {
+          "state": "na",
+          "reason": "以對應 fur_base 輪廓為遮罩底圖，無額外參考圖"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-SIDEWALK-02 D1 方案 1 程序化花色遮罩腳本；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": [
+        {
+          "assetId": "side_walk:side_head__normal__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "0ff8b404cde9213a83bb8a7133e4a9c9cc5fcec8b4cff16966ffe937db90ff50"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：遮罩衍生自階段 1 AI 生成 fur_base，使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-02",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-02",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-02",
+                "decision": "D2"
+              }
+            ],
+            "boundSha256": "fe756c656de5bbc195254106ad578be4648d5be1917b79a9bf5e6aa5631dc9dc",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_head__normal__mask_tabby_mackerel",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_head__normal__mask_tabby_mackerel.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_head__normal__mask_tabby_mackerel.png",
+        "sha256": "c56df22213c203f302c0ad5bfd35ef7c3ba91cd7521b691f2fe2adc6daed522e"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "程序化遮罩腳本產製（非 AI 生成、非人工繪製），以階段 1 定案 fur_base 為遮罩底圖；schema 無程序化來源類別，故標記未知"
+        },
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage2\\cutouts\\side_head__normal__mask_tabby_mackerel.png",
+        "rawSha256": "c56df22213c203f302c0ad5bfd35ef7c3ba91cd7521b691f2fe2adc6daed522e",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "na",
+          "reason": "程序化遮罩腳本產製，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程序化遮罩腳本產製，無生成式模型；腳本為暫存工具，未入庫"
+        },
+        "references": {
+          "state": "na",
+          "reason": "以對應 fur_base 輪廓為遮罩底圖，無額外參考圖"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-SIDEWALK-02 D1 方案 1 程序化花色遮罩腳本；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": [
+        {
+          "assetId": "side_walk:side_head__normal__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "0ff8b404cde9213a83bb8a7133e4a9c9cc5fcec8b4cff16966ffe937db90ff50"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：遮罩衍生自階段 1 AI 生成 fur_base，使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-02",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-02",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-02",
+                "decision": "D2"
+              }
+            ],
+            "boundSha256": "c56df22213c203f302c0ad5bfd35ef7c3ba91cd7521b691f2fe2adc6daed522e",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
       "assetId": "side_walk:side_leg_far__normal__fur_base",
       "version": 1,
       "status": "processed",
@@ -2432,6 +3032,506 @@
               }
             ],
             "boundSha256": "dd547f7668242ee51225af926b5da682bc8a57faf81a66ab9829e20884b8c9ed",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_torso__normal__mask_bicolor_tuxedo",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_torso__normal__mask_bicolor_tuxedo.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_torso__normal__mask_bicolor_tuxedo.png",
+        "sha256": "786e663b74736fbd44465e631fd05b4df35f51ca96883451c99a2e3f89c516d5"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "程序化遮罩腳本產製（非 AI 生成、非人工繪製），以階段 1 定案 fur_base 為遮罩底圖；schema 無程序化來源類別，故標記未知"
+        },
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage2\\cutouts\\side_torso__normal__mask_bicolor_tuxedo.png",
+        "rawSha256": "786e663b74736fbd44465e631fd05b4df35f51ca96883451c99a2e3f89c516d5",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "na",
+          "reason": "程序化遮罩腳本產製，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程序化遮罩腳本產製，無生成式模型；腳本為暫存工具，未入庫"
+        },
+        "references": {
+          "state": "na",
+          "reason": "以對應 fur_base 輪廓為遮罩底圖，無額外參考圖"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-SIDEWALK-02 D1 方案 1 程序化花色遮罩腳本；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": [
+        {
+          "assetId": "side_walk:side_torso__normal__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "4d3d96b2dbdf051f092b9c22bab4457281f884c411a836eaf0c1a0dacba000ca"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：遮罩衍生自階段 1 AI 生成 fur_base，使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-02",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-02",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-02",
+                "decision": "D2"
+              }
+            ],
+            "boundSha256": "786e663b74736fbd44465e631fd05b4df35f51ca96883451c99a2e3f89c516d5",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_torso__normal__mask_calico_patch_a",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_torso__normal__mask_calico_patch_a.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_torso__normal__mask_calico_patch_a.png",
+        "sha256": "2518385e0a376e16e3d285a1e58804f8e0da3e4dbf826c6c614cd71924dc1c99"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "程序化遮罩腳本產製（非 AI 生成、非人工繪製），以階段 1 定案 fur_base 為遮罩底圖；schema 無程序化來源類別，故標記未知"
+        },
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage2\\cutouts\\side_torso__normal__mask_calico_patch_a.png",
+        "rawSha256": "2518385e0a376e16e3d285a1e58804f8e0da3e4dbf826c6c614cd71924dc1c99",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "na",
+          "reason": "程序化遮罩腳本產製，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程序化遮罩腳本產製，無生成式模型；腳本為暫存工具，未入庫"
+        },
+        "references": {
+          "state": "na",
+          "reason": "以對應 fur_base 輪廓為遮罩底圖，無額外參考圖"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-SIDEWALK-02 D1 方案 1 程序化花色遮罩腳本；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": [
+        {
+          "assetId": "side_walk:side_torso__normal__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "4d3d96b2dbdf051f092b9c22bab4457281f884c411a836eaf0c1a0dacba000ca"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：遮罩衍生自階段 1 AI 生成 fur_base，使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-02",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-02",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-02",
+                "decision": "D2"
+              }
+            ],
+            "boundSha256": "2518385e0a376e16e3d285a1e58804f8e0da3e4dbf826c6c614cd71924dc1c99",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_torso__normal__mask_calico_patch_b",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_torso__normal__mask_calico_patch_b.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_torso__normal__mask_calico_patch_b.png",
+        "sha256": "434391149117e0b4edf587e669c8cd3841d99bbb51f3c1973e0bce22f65da493"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "程序化遮罩腳本產製（非 AI 生成、非人工繪製），以階段 1 定案 fur_base 為遮罩底圖；schema 無程序化來源類別，故標記未知"
+        },
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage2\\cutouts\\side_torso__normal__mask_calico_patch_b.png",
+        "rawSha256": "434391149117e0b4edf587e669c8cd3841d99bbb51f3c1973e0bce22f65da493",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "na",
+          "reason": "程序化遮罩腳本產製，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程序化遮罩腳本產製，無生成式模型；腳本為暫存工具，未入庫"
+        },
+        "references": {
+          "state": "na",
+          "reason": "以對應 fur_base 輪廓為遮罩底圖，無額外參考圖"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-SIDEWALK-02 D1 方案 1 程序化花色遮罩腳本；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": [
+        {
+          "assetId": "side_walk:side_torso__normal__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "4d3d96b2dbdf051f092b9c22bab4457281f884c411a836eaf0c1a0dacba000ca"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：遮罩衍生自階段 1 AI 生成 fur_base，使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-02",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-02",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-02",
+                "decision": "D2"
+              }
+            ],
+            "boundSha256": "434391149117e0b4edf587e669c8cd3841d99bbb51f3c1973e0bce22f65da493",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_torso__normal__mask_starry_rare",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_torso__normal__mask_starry_rare.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_torso__normal__mask_starry_rare.png",
+        "sha256": "0fca424ff74131aa5c4053150cdc65b418ebe102f0f31621923e6ce4c53ac39f"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "程序化遮罩腳本產製（非 AI 生成、非人工繪製），以階段 1 定案 fur_base 為遮罩底圖；schema 無程序化來源類別，故標記未知"
+        },
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage2\\cutouts\\side_torso__normal__mask_starry_rare.png",
+        "rawSha256": "0fca424ff74131aa5c4053150cdc65b418ebe102f0f31621923e6ce4c53ac39f",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "na",
+          "reason": "程序化遮罩腳本產製，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程序化遮罩腳本產製，無生成式模型；腳本為暫存工具，未入庫"
+        },
+        "references": {
+          "state": "na",
+          "reason": "以對應 fur_base 輪廓為遮罩底圖，無額外參考圖"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-SIDEWALK-02 D1 方案 1 程序化花色遮罩腳本；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": [
+        {
+          "assetId": "side_walk:side_torso__normal__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "4d3d96b2dbdf051f092b9c22bab4457281f884c411a836eaf0c1a0dacba000ca"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：遮罩衍生自階段 1 AI 生成 fur_base，使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-02",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-02",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-02",
+                "decision": "D2"
+              }
+            ],
+            "boundSha256": "0fca424ff74131aa5c4053150cdc65b418ebe102f0f31621923e6ce4c53ac39f",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_torso__normal__mask_tabby_mackerel",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_torso__normal__mask_tabby_mackerel.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_torso__normal__mask_tabby_mackerel.png",
+        "sha256": "3bc9f98721c965d1aa159c8d88f41e84da6d3d3fd145c5b7eeec7211e89d40af"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "程序化遮罩腳本產製（非 AI 生成、非人工繪製），以階段 1 定案 fur_base 為遮罩底圖；schema 無程序化來源類別，故標記未知"
+        },
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage2\\cutouts\\side_torso__normal__mask_tabby_mackerel.png",
+        "rawSha256": "3bc9f98721c965d1aa159c8d88f41e84da6d3d3fd145c5b7eeec7211e89d40af",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "na",
+          "reason": "程序化遮罩腳本產製，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程序化遮罩腳本產製，無生成式模型；腳本為暫存工具，未入庫"
+        },
+        "references": {
+          "state": "na",
+          "reason": "以對應 fur_base 輪廓為遮罩底圖，無額外參考圖"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-SIDEWALK-02 D1 方案 1 程序化花色遮罩腳本；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": [
+        {
+          "assetId": "side_walk:side_torso__normal__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "4d3d96b2dbdf051f092b9c22bab4457281f884c411a836eaf0c1a0dacba000ca"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：遮罩衍生自階段 1 AI 生成 fur_base，使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-02",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-02",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-02",
+                "decision": "D2"
+              }
+            ],
+            "boundSha256": "3bc9f98721c965d1aa159c8d88f41e84da6d3d3fd145c5b7eeec7211e89d40af",
             "assetVersion": 1,
             "note": "雜湊綁定本次入庫位元組"
           }
