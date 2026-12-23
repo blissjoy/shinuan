@@ -26,7 +26,7 @@
       "activeEndsAt": null,
       "pendingFollowUp": null,
       "pokeTimestampsMs": [],
-      "negativeCooldownEndsAt": 1796097610000,
+      "negativeCooldownEndsAt": 1796097605000,
       "moderateReminderCooldownEndsAt": null
     }
   },
@@ -99,7 +99,7 @@
       }
     },
     {
-      "atMs": 1796097603000,
+      "atMs": 1796097606000,
       "input": {
         "stimuli": [
           {
@@ -118,6 +118,74 @@
         "negativeTriggered": null,
         "endsAt": 1796097606235,
         "rngDraws": 2
+      }
+    },
+    {
+      "atMs": 1796097607000,
+      "input": {
+        "stimuli": [
+          {
+            "type": "PokePet"
+          }
+        ]
+      },
+      "expect": {
+        "animationId": "cat_loaf",
+        "tailState": "neutral",
+        "iconIds": [],
+        "soundId": null,
+        "durationMs": 7113,
+        "priority": 10,
+        "changed": true,
+        "negativeTriggered": null,
+        "endsAt": 1796097614113,
+        "rngDraws": 5
+      }
+    },
+    {
+      "atMs": 1796097608000,
+      "input": {
+        "stimuli": [
+          {
+            "type": "PokePet"
+          }
+        ]
+      },
+      "expect": {
+        "animationId": "cat_loaf",
+        "tailState": "neutral",
+        "iconIds": [],
+        "soundId": null,
+        "durationMs": 7113,
+        "priority": 10,
+        "changed": false,
+        "negativeTriggered": null,
+        "endsAt": 1796097614113,
+        "rngDraws": 5
+      }
+    },
+    {
+      "atMs": 1796097609000,
+      "input": {
+        "stimuli": [
+          {
+            "type": "PokePet"
+          }
+        ]
+      },
+      "expect": {
+        "animationId": "turn_back_angry",
+        "tailState": "fast_whip",
+        "iconIds": [
+          "angry"
+        ],
+        "soundId": "hiss",
+        "durationMs": 4000,
+        "priority": 90,
+        "changed": true,
+        "negativeTriggered": "POKE",
+        "endsAt": 1796097613000,
+        "rngDraws": 5
       }
     }
   ]
