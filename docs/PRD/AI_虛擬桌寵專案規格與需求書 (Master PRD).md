@@ -1,14 +1,21 @@
 # 拾暖伴伴 (shinuan) AI 虛擬桌寵專案規格與需求書 (Master PRD v2.1.34)
 
 **【版本資訊】** Master PRD v2.1.34（2026-12-23 規格同步定版，承接 v2.1.33；互動時長改為 pet 1,500 ms／eat、play 2,000 ms，動畫清單擴充 6 支並新增移動演出、雙擊頭部與待機人格權重，依 ADR-009）
-**【本次修訂重點（v2.1.32 → v2.1.33，PO 2026-12-13 同步 `ADR-007` 與 Issue #212／#224 稽核收尾）】**
+**【本次修訂重點（v2.1.33 → v2.1.34，PO 2026-12-23 依 `ADR-009` 與 Issue #263／#323／#325 裁定）】**
+
+1. **互動動畫時長（§8.B.1）：** `pet` 由 3,000 ms 改為 1,500 ms；`eat`（`FeedPet`／`DrinkWater`）與 `play` 由 3,000 ms 改為 2,000 ms，對齊 App 實機節奏。
+2. **動畫清單擴充（§8.B.1-A、§8.B.3）：** 新增 6 支 L1 正式 `AnimationId`：`belly_roll`、`run_chase`、`play_pose`、`drowsy`、`yawn`、`waking`；P1 由 7 支增為 13 支，總數 21 支。`jump_prep`／`jump_air`／`land_squash` 列為移動演出（L2／L3），不是 `AnimationId`。
+3. **新增刺激與待機抽樣（§8.B.1-A）：** 雙擊頭部（`800 ms` 內第 2 下視為一次有效 `PetCat`，動畫為 `belly_roll`）；待機輪替依 `laziness`、`curiosity`、`affection` 人格權重抽樣；`yawn` 計時跨次 `cat_loaf` 累計。
+4. **【核心規則聲明】** 除第 1 點之互動動畫持續時間外，本次修訂**未更動**任何遊戲數值、公式、基因機率、健康 40 / 10 保護地板、Recovery 速率、7 級商品定價與效果區間、每日積分上限、存檔 Schema（`schema_version = 2` 維持向後相容）或 `TC-01`～`TC-10`、`TC-MH-01`～`TC-MH-12` 預期驗收值；雙擊頭部沿用 `PetCat` 既有數值效果與每日上限，不新增數值。
+
+**【前次修訂摘要（v2.1.32 → v2.1.33，PO 2026-12-13 同步 `ADR-007` 與 Issue #212／#224 稽核收尾）】**
 
 1. **同步執行期 Game Core（`CORE-SIM`）、全 42 隻預設父母開放與顯示色（§8.A.5、§11.2，對齊 `ADR-007` 與 `CATROOM-01` D1-Q1／D2-Q3）：** 解除第一版垂直切片僅開放一對加菲的限制，全數 42 隻預設父母（18 公 × 24 母＝432 組配對）改由執行期 Game Core（`CORE-SIM`）產生一胎；預設父母顯示色取自 `resolveCoatPhenotype(coatGenotype)` 主／副色，`lightnessDelta = saturationDelta = 0`（不套用 ±8% 微調）。
 2. **同步 R1 每日 3 胎跨重啟本機持久化與 Android 單調時鐘防調快保護（§8.A.5、§8.D，對齊 `ADR-007` 與 `ADOPT-LIVE-01` D1～D4）：** 垂直切片本機持久化保存當日胎數與未領養胎（`activePendingLitter`），App 重啟不重算（Android `AsyncStorage`／Web `localStorage`）；Android 以單調時鐘偵測同一次開機 `drift > 3,600,000` ms（1 小時）並回傳 `CLOCK_FORWARD_JUMP`；開發測試模式與已知限制 L-1～L-4 詳見 `ADR-007`。
 3. **釐清 §11.2 歷史 UI 定位：** 明註 `apps/local-sandbox` 之「皮克敏式 2D 換色選父母」僅為 Phase A 開發期可視化驗收工具，正式產品 UI 已依 `ADR-006` 改為候選貓房／產房（第一版垂直切片先採卡片版）。
 4. **【核心規則零更動聲明】** 本次修訂**完全未更動**任何遊戲數值、公式、基因機率、健康 40 / 10 保護地板、Recovery 速率、7 級商品定價與效果區間、每日積分上限、存檔 Schema（`schema_version = 2` 維持向後相容）或 `TC-01`～`TC-10`、`TC-MH-01`～`TC-MH-12` 預期驗收值。
 
-**【前次修訂摘要（v2.1.31 → v2.1.32，PO 2026-12-11 同步 `ADR-006` 與 `SHINUAN-STRATEGY-01` 裁決）】**
+**【歷史修訂摘要（v2.1.31 → v2.1.32，PO 2026-12-11 同步 `ADR-006` 與 `SHINUAN-STRATEGY-01` 裁決）】**
 
 1. **同步平台定位與 Phase B 交付／結案條件（§5.2、§7、§11.2，對齊已生效之 `ADR-006` S1／S2）：** 明載不另設 Windows 產品線（Windows 瀏覽器預覽僅用於驗證可帶至 Android 之垂直切片成果）；Phase B 採「先完成『選父母 → 生小貓』垂直切片與 Android 驗證，再推進 Android Kotlin 懸浮窗」順序；iOS（`WidgetKit`）排在最後執行（暫緩而非取消），**不阻擋 Phase B 結案**。
 2. **同步選父母與挑小貓目標 UI 動線（§0、§3.1、§8.A.5、§8.D，對齊 `ADR-006` U-2／U-3／U-4／U-6）：** 取代原「皮克敏式選色球」，將正式目標流程更新為「爸爸／媽媽候選貓房 → 確認配對卡 → 產房（爸媽與一胎 3～5 隻小貓同房互動，點小貓開啟資訊卡領養）」；第一版垂直切片先採卡片版，候選貓房與產房於第一版驗收後接續實作；維持複用 7 層 2D 貓咪渲染器＋`colorParams` 動態著色原則。
@@ -526,11 +533,11 @@
 
 | `AnimationId` | 所屬 Priority | 觸發條件 | `durationMs` | 來源／備註 |
 | :---- | :---- | :---- | :---- | :---- |
-| `belly_roll`（露肚翻滾） | 10（待機輪替） | (1) 待機輪替選項：抽中權重為 `1 × (0.5 + affection/100)`，抽樣規則見本表下方「待機抽樣規則」。(2) **雙擊頭部**（Priority 40）：摸頭後 `800 ms` 內再摸頭一次（Kt:63、:286-288）。第 1 下照常為一次 `PetCat`；第 2 下視為一次有效 `PetCat`（沿用 `PetCat` 既有數值效果、每日上限與 Priority 90 互動無效期規則，不另訂數值），動畫以 `belly_roll` 取代 `pet`。此刺激在懸浮窗、App、網頁版一致 | `4,000 ~ 7,000`（`[4000, 7000]` 均勻整數毫秒，由注入之 `RandomGenerator` 決定，Kt:476） | (1) 待機版可被高優先級事件中斷；(2) 雙擊版（Priority 40）依本小節表現欄位為不可中斷；雙擊之數值結算依 `PetCat` 規則 |
-| `run_chase`（奔跑追逐） | 10（待機輪替） | 待機輪替選項，抽中權重為 `1 × (0.5 + curiosity/100)`（見本表下方「待機抽樣規則」；Kt:505-509、:483-492）。L1 僅決定「是否奔跑」；奔跑速度與軌跡屬 L2 物理，PRD 不規範 | `3,000 ~ 6,000`（均勻抽樣，Kt:485） | 結束後接續 `play_pose`（Kt:469） |
+| `belly_roll`（露肚翻滾） | 10（待機輪替）／40（雙擊頭部） | (1) 待機輪替選項：抽中權重為 `1 × (0.5 + affection/100)`，抽樣規則見本表下方「待機抽樣規則」。(2) **雙擊頭部**（Priority 40）：摸頭後 `800 ms` 內再摸頭一次（Kt:63、:286-288）。第 1 下照常為一次 `PetCat`；第 2 下視為一次有效 `PetCat`（沿用 `PetCat` 既有數值效果、每日上限與 Priority 90 互動無效期規則，不另訂數值），動畫以 `belly_roll` 取代 `pet`。此刺激在懸浮窗、App、網頁版一致 | `4,000 ~ 7,000`（`[4000, 7000]` 均勻整數毫秒，由注入之 `RandomGenerator` 決定，Kt:476） | (1) 待機版可被高優先級事件中斷；(2) 雙擊版（Priority 40）依本小節表現欄位為不可中斷；雙擊之數值結算依 `PetCat` 規則 |
+| `run_chase`（奔跑追逐） | 10（待機輪替） | 待機輪替選項，抽中權重為 `1 × (0.5 + curiosity/100)`（見本表下方「待機抽樣規則」；Kt:505-509、:483-492）。L1 僅決定「是否奔跑」；奔跑速度與軌跡屬 L2 物理，PRD 不規範 | `3,000 ~ 6,000`（均勻抽樣，Kt:485） | 結束後接續 `play_pose`（Kt:604-606） |
 | `play_pose`（玩耍姿勢） | 10（接續 `run_chase`） | 僅於 `run_chase` 正常結束後接續播放；**不由 `PlayWithPet` 觸發，也不是 `play` 的別名**（`play` 為 Priority 40 玩家主動互動撲抓；二者獨立存在，依 §8.B.3 第 1 點不得互為別名） | `2,000`（Kt:49 `PLAY_POSE_SEC`） | `run_chase` 被中斷時不接續 |
 | `drowsy`（打瞌睡） | 80（入睡前過場） | `23:00` 進入 `SLEEP_MODE` 時，先播 `drowsy` 再進入 `sleep`／`cat_loaf`。Kt:498-501 現況以「每 `3~5` 次自主行動」為入睡時機，與本 PRD `23:00~07:00` 作息規則不同，**以本 PRD 作息規則為準，現況觸發方式不沿用**（PO 已於 D-263-06 裁定懸浮窗改用 Game Core 規則） | `1,200`（Kt:47 `DROWSY_SEC`） | 過場動畫，非睡眠狀態；播畢進入 Priority 80 |
-| `yawn`（打哈欠） | 10（`cat_loaf` 附屬隨機事件） | 僅於 `cat_loaf` 進行期間，每累計 `8,000 ms` 擲一次 `20%` 機率（Kt:44-45、:432-435）；亂數一律由注入之 `RandomGenerator` 提供 | `1,500`（Kt:46 `YAWN_SEC`） | 不改變 `cat_loaf` 之整體持續時間；`8,000 ms`／`20%` 計時於每次進入 `cat_loaf` 時重新起算，不跨次累計 |
+| `yawn`（打哈欠） | 10（`cat_loaf` 附屬隨機事件） | 僅於 `cat_loaf` 進行期間，每累計 `8,000 ms` 擲一次 `20%` 機率（Kt:44-45、:431-435）；亂數一律由注入之 `RandomGenerator` 提供 | `1,500`（Kt:46 `YAWN_SEC`） | 不改變 `cat_loaf` 之整體持續時間；`8,000 ms` 計時只在 `cat_loaf` 期間累加，離開 `cat_loaf` 時保留，下次進入 `cat_loaf` 接續累計（跨次累計；Kt:110、:372、:431-435）。單次 `cat_loaf` 僅 `4,000 ~ 8,000 ms`，若每次重新起算將幾乎無法觸發 |
 | `waking`（剛醒） | 80 → 40（入睡結束過場） | 僅作為「入睡結束」的過場：(1) 本地時間 `07:00` 自然醒時播放；(2) 夜間（`23:00~07:00`）被有效玩家互動指令（`FeedPet`、`DrinkWater`、`PetCat`、`PlayWithPet`）喚醒時，先播 `waking`，再進入該指令對應之 Priority 40 動畫。`PokePet` 不得叫醒（維持上方 Priority 80 列之夜間喚醒規則，本小節不改該規則）；Kt:278-281「睡眠中被點擊即醒」之現況行為不沿用 | `2,300`（Kt:48 `WAKING_EYELID_SEC` `0.8` 秒 + Kt:46 `YAWN_SEC` `1.5` 秒，Kt:400） | 數值與積分結算仍於指令當下生效（遵守「數值與動畫解耦」）；`waking` 期間到達之有效互動指令排隊，`waking` 播完立即執行，不丟棄 |
 
 **待機抽樣規則（Priority 10）：** 先以既有 `30% + laziness×0.5%` 決定是否臥息（`cat_loaf`／`side_sleep` 既有規則不變）；未臥息時，在可用選項中按權重抽：`walk` 為 `1`、跳上其他跳台為 `2`（無可跳目標時權重 `0`；跳躍屬移動演出，L1 只決定「跳」）、`run_chase` 為 `1 × (0.5 + curiosity/100)`、`belly_roll` 為 `1 × (0.5 + affection/100)`。人格皆為 `50` 時，等於 Kotlin 現況等權比例（Kt:505-516）。亂數一律由注入之 `RandomGenerator` 提供。
@@ -719,7 +726,7 @@ MVP 階段不設自動營養換算公式，所有上架商品（含一般商品�
 1. **時間戳單一權威來源：** `PetState.lastSimulatedAt` 為遊戲模擬時間的唯一權威來源；資料庫外層之 `created_at` 與 `updated_at` 僅供維運追蹤，寫入時由 Adapter 注入之 `Clock` 同步填入，不得與 `PetState.lastSimulatedAt` 產生雙頭馬車。
 2. **Phase A (Windows 本機)：** 採用防損 JSON 寫檔流程（先寫入 `save.tmp` ➔ 驗證 JSON 結構 ➔ 備份舊檔為 `save.bak` ➔ 原子替換為 `save.json`）。
 3. **Phase C (手機端 SQLite)：**
-   - `game_saves` 表包含：`id`、`schema_version`（目前為 `2`；此 Schema 版本於 Master PRD v2.1.4 引入，v2.1.5 ～ v2.1.33 維持向後相容，v2.1.30 新增欄位皆為可選或具預設值）、`game_core_version`、`pet_state_json`（完整序列化保存整個 `PetState`，明確包含 `microchipId`、`genetics`、`appearance`、`basePersonality`、`quirks`、`discoveredQuirks`、`memories`、`needs`、`health`、`recoveryState`、`recoveryBoostAccumulatedHours`、`lowMoodDuration`、`isCarePaused`、`coins`、`inventory`、`lastSimulatedAt`）、`daily_limits_json`、`created_at`、`updated_at`。
+   - `game_saves` 表包含：`id`、`schema_version`（目前為 `2`；此 Schema 版本於 Master PRD v2.1.4 引入，v2.1.5 ～ v2.1.34 維持向後相容，v2.1.30 新增欄位皆為可選或具預設值）、`game_core_version`、`pet_state_json`（完整序列化保存整個 `PetState`，明確包含 `microchipId`、`genetics`、`appearance`、`basePersonality`、`quirks`、`discoveredQuirks`、`memories`、`needs`、`health`、`recoveryState`、`recoveryBoostAccumulatedHours`、`lowMoodDuration`、`isCarePaused`、`coins`、`inventory`、`lastSimulatedAt`）、`daily_limits_json`、`created_at`、`updated_at`。
    - `game_events` 表僅作為行為追蹤與除錯日誌（非主存檔來源），定期清理超過 30 天之舊紀錄。
 4. **存檔升級遷移規則 (Migration)：** 每次 App 升級偵測到 `schema_version` 落後時，先自動備份原始存檔再執行漸進式遷移腳本（`v1 -> v2`），當載入 `schema_version = 1` 的舊存檔時，自動補齊 `microchipId: null`、`genetics.fatherPetId: null`、`genetics.motherPetId: null`、`recoveryBoostAccumulatedHours: 0`、`lowMoodDuration: { below40Hours: 0, below20Hours: 0 }` 與 `isCarePaused: false` 等預設值，**嚴禁因版本更新而重置或重新生成既有貓咪的外觀與個性**；若遷移失敗則安全回退至備份檔。
 

@@ -201,9 +201,10 @@ Game Core `animationId` 取自 `behavior.ts:12-33` 之 15 支正式清單。Rive
 | `drag`（輸入事件） | `dragging` | `DRAGGING` | `coreAnimIndex(drag)` |
 | `drop` | `falling` | `FALLING` | `coreAnimIndex(drop)` |
 | `landing` | `landing_squash` | `LAND_SQUASH` | `coreAnimIndex(landing)` |
-| 擬新增（§5.4，D-263-11）：跳躍 | `jump_prep`／`jump_air` | `JUMP_PREP`／`JUMP_AIR` | 現為本地動作索引 `localMotionIndex`（2／3）；升格後的映射見 §5.4 |
-| 擬新增（§5.4，D-263-11）：露肚 | `hold` | `BELLY_ROLL`（雙擊露肚，`DOUBLE_TAP_WINDOW_SEC`，kt:63） | 無對應 Rive 動畫（UNVERIFIED） |
-| 擬新增（§5.4，D-263-11）：玩耍姿勢 | `hold` | `PLAY_POSE` | UNVERIFIED |
+| 移動演出（§5.4，非 AnimationId）：跳躍 | `jump_prep`／`jump_air`／`land_squash` | `JUMP_PREP`／`JUMP_AIR`／`LAND_SQUASH` | 本地動作索引 `localMotionIndex`；L1 只決定「跳」 |
+| `belly_roll`（v2.1.34） | `hold` | `BELLY_ROLL`（待機輪替；雙擊頭部，kt:63） | `coreAnimIndex(belly_roll)`；Rive 動畫 UNVERIFIED |
+| `play_pose`（v2.1.34） | `hold` | `PLAY_POSE` | `coreAnimIndex(play_pose)`；Rive 動畫 UNVERIFIED |
+| `run_chase`、`drowsy`、`yawn`、`waking`（v2.1.34） | 見 O-16（`run_chase`）；其餘 `hold` | 奔跑／`DROWSY`／LOAF 打哈欠／`WAKING` | 由 `#323` 補 `coreAnimIndex`；Rive 動畫 UNVERIFIED |
 
 註（D-263-16，O-11 已裁定）：`drag`、`drop`、`landing` 三支在 PRD 屬 P1 AnimationId，但「何時拖曳／落下」由 L2 事件決定；拖曳與放手之顯示由**播放層（L3）覆寫**：L2 phase 為 `dragging`／`falling` 時，L3 將 `animationId` 顯示覆寫為 `drag`／`drop`，此覆寫表屬純映射，不屬於規則，也不是 Game Core 正式行為；**消費邊界（NB2）：** `cat-rive-bridge`（L3）不 import `motion-physics`，故覆寫表以 `@shinuan/motion-physics` 純映射子路徑提供函式，由 App／橋接宿主層在組裝 `PlaybackFrame` 前套用；Kotlin 懸浮窗 L3 不執行 TS，改依同一張 2 條映射表（`dragging→drag`、`falling→drop`）對 `motion.phase` 直接映射，兩端以 fixture 鎖定（`#324`／`#325` 落實）；放手後落地時以 L2 `Landed` 事件經 `TriggerLandingCommand` 交 L1。UNVERIFIED：未逐行確認 `behavior-engine.ts` 是否有任何路徑自行輸出 `drag`／`drop`，由 `#323` 核對。
 
@@ -212,25 +213,18 @@ Game Core `animationId` 取自 `behavior.ts:12-33` 之 15 支正式清單。Rive
 - region（head／back／tail）橢圓與反應表唯一來源為 `packages/cat-rive-bridge/src/touch.ts`（TS，`:4-15`、`:17-21`）；Kotlin `TouchRegion.kt` 為移植並以 fixture 驗證數值相等。**兩端介面差異（NB1）：** TS 簽名為 `touchRegion(x, y, width, height)`（傳入容器座標與寬高，函式內才換算 `u, v`，`touch.ts:4-15`）；Kotlin `TouchRegion.kt:8` 接收已正規化的 0..1 `(x, y)`。fixture 須分別以各端簽名記錄輸入，並斷言換算後之 `(u, v)` 與 region 結果一致。
 - region→L1 刺激之規則（head→`PetCat`；back／tail→`PokePet`）現況存在於 `DesktopBehaviorEngine.kt:288`（`touchRegion` 呼叫；`BACK`／`TAIL` 戳判定在 `:294`）、`home-actions.ts:173`、`poke-hiss.ts:46` 三處且 Game Core 無 region 概念（Preflight B-1 註，UNVERIFIED）。提案將此規則收斂為編排中的一張表，並由 fixture 鎖定。懸浮窗只負責判定 region 並把「region 刺激」放進橋接請求，由 App 端編排轉成 L1 刺激。
 
-### 5.4 擬新增 AnimationId 草案（D-263-11；PRD 修改須 PO 另行定版授權）
+### 5.4 AnimationId 擴充（已定版：Master PRD v2.1.34，D-263-25／D-263-26／D-263-28）
 
-D-263-11 裁定露肚、玩耍姿勢、跳躍等成為 Game Core 正式行為，須擴充 PRD §8.B.3 動畫清單（現為 15 支，`behavior.ts:12-33`；`CORE_ANIM_INDEX_MAP` 0～14）。**本節只是草案，不修改 PRD；PRD 修改須 PO 另行定版授權並指定來源檔與 SHA-256（`AGENTS.md` §4.2 第 7 點），且須先於 L1／Rive 實作單。**
+原 D-263-11 草案（新增 `jump_prep`、`jump_air` 為 AnimationId；`drowsy`、`waking` 維持 L3 本地過渡）已由 PRD v2.1.34 取代，以 PRD §8.B.1-A、§8.B.3 為準：
 
-Kotlin `BehaviorState`（`DesktopBehaviorEngine.kt:16-17`，17 值）逐一對照：
+| Kotlin `BehaviorState` | v2.1.34 處置 |
+| --- | --- |
+| `IDLE`、`SIT`、`WALK`、`SLEEP`、`PET`、`LOAF`、`PLAY`、`DRAGGING`、`FALLING`、`LAND_SQUASH`、`HISS` | 既有 AnimationId（`HISS` 沿用 `turn_back_angry`） |
+| `BELLY_ROLL`、`PLAY_POSE`、`DROWSY`、`WAKING` | 新增 L1 正式 AnimationId：`belly_roll`、`play_pose`、`drowsy`、`waking` |
+| 奔跑（`localMotionIndex` 1）、LOAF 期間打哈欠 | 新增 L1 正式 AnimationId：`run_chase`、`yawn` |
+| `JUMP_PREP`、`JUMP_AIR`、`LAND_SQUASH` 的姿勢 | 移動演出 `jump_prep`／`jump_air`／`land_squash`（L2／L3），**不是** AnimationId；L1 只決定「跳」 |
 
-| Kotlin `BehaviorState` | 現有 AnimationId／本地索引 | 擬處置 |
-| --- | --- | --- |
-| `IDLE`、`SIT`、`WALK`、`SLEEP`、`PET`、`LOAF`、`PLAY` | `idle`、`sit`、`walk`、`sleep`、`pet`、`cat_loaf`、`play` | 已有，不新增 |
-| `DRAGGING`、`FALLING`、`LAND_SQUASH` | `drag`、`drop`、`landing` | 已有，不新增 |
-| `HISS` | `turn_back_angry` | 已有，不新增 |
-| `BELLY_ROLL` | 無 | 擬新增 `belly_roll` |
-| `PLAY_POSE` | 無 | 擬新增 `play_pose`（與 `play` 的差異與 `.riv` 動畫是否存在：UNVERIFIED） |
-| `JUMP_PREP`、`JUMP_AIR` | 僅 `localMotionIndex` 2／3（`constants.ts:276-282`，非 AnimationId） | 擬新增 `jump_prep`、`jump_air`（「是否要起跳」由 L1 決定，空中軌跡仍由 L2；是否只新增單一 `jump` 未定） |
-| `DROWSY`、`WAKING` | 本地過渡 `drowsyTransition`／`yawnRequested`（`LocalInteractionInput`） | 擬維持 L3 本地過渡，不新增 AnimationId（因由 `sleep` 決策進出時派生） |
-
-草案新增清單（共 4 項，順序接在現有第 15 項之後；實際 `coreAnimIndex` 數值與 `ANIMATION_IDS` 排序由 PRD 定版決定）：`belly_roll`、`play_pose`、`jump_prep`、`jump_air`。
-
-影響面（UNVERIFIED，由後續單核對）：`ANIMATION_IDS` 與 `CORE_ANIM_INDEX_MAP` 的順序斷言測試、`.riv` 是否已有對應動畫（Phase C 保留槽位僅到 14，`constants.ts:238`）、L1 決策表需新增的優先級、閒置機率與觸發條件（例如雙擊露肚屬輸入事件還是 L1 閒置分支）。這些新增規則的數值屬 PO 核准項。
+正式清單共 21 支（P0-B 6、P0-C 2、P1 13）。本文件 §1、§5.2 所引 `behavior.ts`／`CORE_ANIM_INDEX_MAP` 之「15 支」為程式現況，由 `#323` 同步；`ANIMATION_IDS` 排序與 `coreAnimIndex` 數值、`.riv` 是否補齊仍由實作單與美術單處理。L1 待機抽樣含「跳上其他跳台」與 `run_chase`，與 §2 第 4 點、§4 `MotionIntent` 的介面落差列為 O-16、O-17。
 
 ## 6. 時間表示與跨語言 PRNG
 
@@ -313,7 +307,7 @@ export type OverlayStimulus =
   | { readonly kind: 'double_tap' }
   | { readonly kind: 'landed'; readonly dropHeightRatio: number };
 // D-263-17（O-14）：懸浮窗不提供餵食／喝水／玩耍入口，故無 'ui_action' 刺激；觸碰（touch）計入需求與積分，由 App 端轉成 PetCat／PokePet 指令（§12）。
-// 'double_tap'：PRD 動畫清單擴充前無對應 L1 刺激，過渡行為見 §11 `#325` 列（NB3）。
+// 'double_tap'：PRD v2.1.34 已定為一次有效 PetCat、動畫 belly_roll（§8.B.1-A）；L1 刺激型別由 #323 實作。
 
 // JS -> Kotlin：@ReactMethod submitBehaviorDecision(replyJson: string)（提案）
 export interface BehaviorReply {
@@ -398,9 +392,11 @@ D-263-13 後決策在 App 執行，懸浮窗不需要也不保存寵物狀態快
 | O-10 | App 是否另需 Economy 路徑（計積分） | **已裁定（D-263-09）**：需求與積分一起接，見 §12 |
 | O-11 | Game Core 是否有路徑輸出 `drag`／`drop`；若無，覆寫表是否可接受為純映射 | **已裁定（D-263-16）**：拖曳／放手由 L3 覆寫顯示屬純映射；放手後以落地事件交 L1 |
 | O-12 | 降級行為（§9.2）、連續逾時次數（3）、遲到回覆採用窗口（1500 ms）、逾時門檻 150 ms 的「約」之精確值 | **已裁定（D-263-18）**：採本文件提案值為初值（150 ms、連續 3 次、1500 ms），`#325` 實機調整 |
-| O-13 | 擬新增 AnimationId 清單（§5.4）之最終內容、數值（優先級、機率）與 `.riv` 美術是否補齊 | **延後（D-263-18）**：併入 PRD 動畫清單擴充子單，由 PO 定版時裁定 |
+| O-13 | 擬新增 AnimationId 清單（§5.4）之最終內容、數值（優先級、機率）與 `.riv` 美術是否補齊 | **已裁定（D-263-25／D-263-26／D-263-28）**：PRD v2.1.34 定版，見 §5.4；`.riv` 美術另由美術單處理 |
 | O-14 | 懸浮窗上的互動（觸碰、可能的 UI 動作）是否與 App 一樣改變需求與計積分；及懸浮窗是否提供餵食／喝水／玩耍入口 | **已裁定（D-263-17）**：懸浮窗觸碰計入需求與積分；不加餵食／喝水／玩耍入口 |
 | O-15 | App 進程被系統終止或 JS 尚未載入時，Kotlin 能否拉起 JS（headless）；目前視為降級（§9） | **延後（D-263-18）**：`#325` 實機驗證後再議 |
+| O-16 | `run_chase` 對應之 L2 移動意圖：`MotionIntent`（§4）現僅 `hold`／`walk`／`jump_to`，缺奔跑 | **待 `#324` Architect 提案**（不涉核心數值） |
+| O-17 | L1 待機抽樣須知「有無可跳目標」（權重 2／0）並輸出「決定跳」，但 §2 第 4 點禁 L1 公開型別含平台資訊 | **待 `#324` Architect 提案**：擬以抽象布林輸入（如 `canJump`）與決策欄位承載，不含座標／平台 |
 
 另：`behavior-engine.ts` 無「region」概念與 Kotlin 現行行為差異（睡眠、閒置、哈氣細節，Preflight B-3、B-4）不再逐項重列；以 L1 為準（D-263-06）。
 
