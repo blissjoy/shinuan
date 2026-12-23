@@ -15,7 +15,7 @@ import {
   type RiveRuntimeFacade,
   type SlotSource,
 } from '@shinuan/cat-rive-web';
-import { LifeMotion, deriveExpressionIndices, type MotionFrame } from '@shinuan/cat-rive-bridge';
+import { LifeMotion, MOUTH_EXPR_INDEX_MAP, deriveExpressionIndices, type MotionFrame } from '@shinuan/cat-rive-bridge';
 import type { StageSlotName } from '@shinuan/cat-compositor';
 
 export type StageVmPatch = Parameters<CatRiveWebHandle['writeProperties']>[0];
@@ -84,6 +84,11 @@ export interface CatStage {
   /** 推進生命動畫（眨眼／注視／轉頭／尾巴）；dtMs 由呼叫端傳入。寫入失敗拋 {@link StageError}('contract')。 */
   tickMotion(dtMs: number): void;
   applyAction(patch: StageVmPatch): void;
+  /**
+   * #188／D-263-60 W2：由外部（日後 #338 的資料來源）推入危急旗標；預設 false。
+   * 值改變即寫入 `isHealthCritical` 並重新推導表情；其後 applyAction 的 patch 內 isHealthCritical 一律以此值為準。
+   */
+  setHealthCritical(value: boolean): void;
   idleCheck(): StageIdleCheck;
   resizeToCanvas(): void;
   dispose(): void;
@@ -203,10 +208,12 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
   let lifeWrote = false;
   const patchIsPure = (): boolean =>
     patched.localMotionIndex === 0 && patched.lookX === 0 && patched.lookY === 0 && patched.turnDir === 0 && patched.tailStateIndex === 0;
-  const writeExpression = (patch: StageVmPatch): void => {
-    // 動作優先：patch 自帶非中性表情時以 patch 為準；兩者皆中性才寫推導表情。
-    if ((patch.eyelidExprIndex ?? 0) !== 0 || (patch.mouthExprIndex ?? 0) !== 0) return;
-    const expr = deriveExpressionIndices(curCore, curSleeping, false);
+  let curCritical = false;
+  // hissing／yawn 信號取自動作 patch 的嘴型（hiss_angry／yawn），其餘一律交 deriveExpressionIndices 推導。
+  let curHissing = false;
+  let curYawn = false;
+  const writeExpression = (): void => {
+    const expr = deriveExpressionIndices(curCore, curSleeping, curCritical, { hissing: curHissing, yawnRequested: curYawn });
     setNumber('eyelidExprIndex', expr.eyelidExprIndex);
     setNumber('mouthExprIndex', expr.mouthExprIndex);
   };
@@ -275,7 +282,7 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
     applyAction: (patch: StageVmPatch) => {
       if (disposed) return;
       try {
-        handle.writeProperties(patch);
+        handle.writeProperties({ ...patch, isHealthCritical: curCritical });
       } catch (e) {
         throw e instanceof StageError ? e : new StageError('contract', `動作寫入失敗：${msg(e)}`, e);
       }
@@ -293,8 +300,28 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
       const hasSleep = typeof patch.isSleeping === 'boolean';
       if (hasCore) curCore = patch.coreAnimIndex as number;
       if (hasSleep) curSleeping = patch.isSleeping as boolean;
-      if (hasCore || hasSleep) writeExpression(patch);
+      if (typeof patch.mouthExprIndex === 'number') {
+        curHissing = patch.mouthExprIndex === MOUTH_EXPR_INDEX_MAP.hiss_angry;
+        curYawn = patch.mouthExprIndex === MOUTH_EXPR_INDEX_MAP.yawn;
+      }
+      // 局部動作（localMotionIndex≠0，如翻肚）自帶專屬表情，不屬 deriveExpressionIndices 輸入；其餘一律推導。
+      if ((hasCore || hasSleep) && !(typeof patch.localMotionIndex === 'number' && patch.localMotionIndex !== 0)) writeExpression();
       syncMotion();
+    },
+    setHealthCritical: (value) => {
+      if (disposed) return;
+      const next = value === true;
+      if (next === curCritical) return;
+      curCritical = next;
+      try {
+        // 單一屬性寫入（writeProperties 需完整 patch，會覆寫生命動畫目前值）。
+        const prop = handle.viewModelInstance?.boolean('isHealthCritical');
+        if (!prop) throw new StageError('contract', 'viewModelInstance 缺少布林屬性：isHealthCritical');
+        prop.value = next;
+      } catch (e) {
+        throw e instanceof StageError ? e : new StageError('contract', `isHealthCritical 寫入失敗：${msg(e)}`, e);
+      }
+      writeExpression();
     },
     idleCheck: () => {
       const v = readInputs()['coreAnimIndex'];

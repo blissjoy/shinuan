@@ -255,6 +255,43 @@ describe('生命動畫（setMotionMode／tickMotion）', () => {
     stage.dispose();
   });
 
+  it('#188：未呼叫 setHealthCritical 時 isHealthCritical 維持 false；進入危急即寫入並重推表情，恢復後回中性', async () => {
+    const { stage, prop } = await mount();
+    stage.applyAction({ ...ZERO_PATCH, coreAnimIndex: 0 });
+    expect(prop('isHealthCritical').value).toBe(false);
+    stage.setHealthCritical(true);
+    const e = deriveExpressionIndices(0, false, true);
+    expect(prop('isHealthCritical').value).toBe(true);
+    expect(prop('eyelidExprIndex').value).toBe(e.eyelidExprIndex);
+    expect(prop('mouthExprIndex').value).toBe(e.mouthExprIndex);
+    stage.setHealthCritical(false);
+    expect(prop('isHealthCritical').value).toBe(false);
+    expect(prop('eyelidExprIndex').value).toBe(0);
+    expect(prop('mouthExprIndex').value).toBe(0);
+    stage.dispose();
+  });
+
+  it('#188：危急時睡覺／摸摸／吃飯／哈氣一律以 deriveExpressionIndices 推導（patch 自帶表情不再略過推導），旗標不被 patch 覆寫', async () => {
+    const { stage, prop } = await mount();
+    stage.setHealthCritical(true);
+    const check = (core: number, sleeping: boolean, signals: { hissing?: boolean } = {}) => {
+      const e = deriveExpressionIndices(core, sleeping, true, signals);
+      expect(prop('eyelidExprIndex').value).toBe(e.eyelidExprIndex);
+      expect(prop('mouthExprIndex').value).toBe(e.mouthExprIndex);
+      expect(prop('isHealthCritical').value).toBe(true);
+    };
+    stage.applyAction({ ...ZERO_PATCH, coreAnimIndex: 3, isSleeping: true, eyelidExprIndex: 2, tailStateIndex: 6 });
+    check(3, true);
+    stage.applyAction({ ...ZERO_PATCH, coreAnimIndex: 5, eyelidExprIndex: 1, ...TOUCH_REACTIONS.head });
+    check(5, false);
+    stage.applyAction({ ...ZERO_PATCH, coreAnimIndex: 4, mouthExprIndex: 2, tailStateIndex: 3 });
+    check(4, false);
+    const hiss = deriveExpressionIndices(0, false, false, { hissing: true });
+    stage.applyAction({ ...ZERO_PATCH, coreAnimIndex: 0, tailStateIndex: 4, eyelidExprIndex: hiss.eyelidExprIndex, mouthExprIndex: hiss.mouthExprIndex });
+    check(0, false, { hissing: true });
+    stage.dispose();
+  });
+
   it('翻肚 patch：eyelid 與 tail 不被覆寫，tickMotion 不寫入', async () => {
     const { f, stage, prop } = await mount();
     stage.setMotionMode(true, false);
