@@ -17,6 +17,7 @@ import {
   ADOPTED_STORAGE_KEY,
   buildAdoptedGameState,
   clearAllPersisted,
+  homeInteractionDisabled,
   loadAdoptedSave,
   serializeAdopted,
   serializeAdoptedV2,
@@ -212,6 +213,24 @@ describe('§8-3 讀取各種存檔', () => {
     const fb = memoryKv({ [ADOPTED_STORAGE_KEY]: odd });
     await expect(loadAdoptedSave(fb.kv, config, sampleAt(T0))).resolves.toEqual({ kind: 'future', version: 3 });
     expect(fb.log.sets).toBe(0);
+  });
+
+  it('D-263-40：較新版本存檔缺 name／kittenId 仍判定 future、不覆寫；非 JSON 為 corrupt', async () => {
+    for (const body of [{ adoptedSaveVersion: 3 }, { adoptedSaveVersion: 9, kitten: {} }, { adoptedSaveVersion: 3, name: 5 }]) {
+      const text = JSON.stringify(body);
+      const fb = memoryKv({ [ADOPTED_STORAGE_KEY]: text });
+      await expect(loadAdoptedSave(fb.kv, config, sampleAt(T0))).resolves.toEqual({ kind: 'future', version: body.adoptedSaveVersion });
+      expect(fb.log.sets).toBe(0);
+      expect(fb.data.get(ADOPTED_STORAGE_KEY)).toBe(text);
+    }
+    const bad = memoryKv({ [ADOPTED_STORAGE_KEY]: '{not json' });
+    await expect(loadAdoptedSave(bad.kv, config, sampleAt(T0))).resolves.toEqual({ kind: 'corrupt' });
+    expect(bad.log.sets).toBe(0);
+  });
+
+  it('D-263-40：互動鎖住時摸頭／餵食／睡覺醒來／喝水四顆按鈕皆停用，未鎖定皆可用', () => {
+    expect(homeInteractionDisabled(true)).toEqual({ pet: true, eat: true, sleep: true, water: true });
+    expect(homeInteractionDisabled(false)).toEqual({ pet: false, eat: false, sleep: false, water: false });
   });
 
   it('Codex R1：外觀內容異常無法建立→unmigratable（不寫、不拋例外）', async () => {

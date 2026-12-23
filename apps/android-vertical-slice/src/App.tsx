@@ -942,6 +942,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           onWater={() => void homeRef.current?.water()}
           needs={needs}
           notice={futureLocked ? FUTURE_SAVE_NOTICE : notice}
+          futureLocked={futureLocked}
           overlay={
             overlayRef.current
               ? {
