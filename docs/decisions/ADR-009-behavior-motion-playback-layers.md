@@ -1,11 +1,11 @@
 # ADR-009：行為決策／移動物理／播放三層邊界
 
 - **狀態：** `PROPOSED（待 Manager 提請 PO 核准；本文件不構成核准）`
-- **提案日期：** 2026-12-23（R1 改寫：依 D-263-08～13）
+- **提案日期：** 2026-12-23（R2 改寫：依 D-263-01～18 及 Gemini 內審 R1 修正）
 - **任務：** `SHINUAN-ART-263`（母 Issue `#263`；本文件立案 Issue `#322`，ART-06-D）
-- **基準：** `master` `3fd4a4a`
+- **基準：** `master` `3fd4a4a`（PR #327 實際 Base 為 `origin/master` `4d920bf`，已含 `3fd4a4a`）
 - **關聯規格：** Master PRD v2.1.33 §0、§5.1、§5.2、§8.B.1、§8.B.3；[ADR-002](./ADR-002-mobile-native-bridge-architecture.md)；[ADR-008](./ADR-008-android-native-background-compositor.md)；`docs/specs/PHASE-B-RIVE-COMPOSITOR-CONTRACT.md`；型別契約與映射表見 [`docs/architecture/BEHAVIOR-LAYER-CONTRACT.md`](../architecture/BEHAVIOR-LAYER-CONTRACT.md)
-- **PO 裁定依據：** `SHINUAN-ART-263` `po-decisions.md` D-263-01～13
+- **PO 裁定依據：** `SHINUAN-ART-263` `po-decisions.md` D-263-01～18
 - **實驗依據：** `#263` S21 橋接延遲實驗（spike，不合併；報告 `spike/spike-report.md`）
 - **性質：** 架構提案。所有「提案」字樣（套件名、閾值、目錄）均屬 Architect 建議，尚未獲 PO 裁定；未決項見契約文件 §10。
 
@@ -34,7 +34,7 @@ PO 已裁定：規則只能有一份來源（D-263-01）；採三層分離（D-2
 | L2 移動物理 | 位置積分、重力、走路、跳平台（拋物線）、單向著陸、拖曳與放開、落地事件；輸入為「畫面範圍＋平台清單＋tick dt＋注入 rng」 | 新純 TS 套件，提案名 `@shinuan/motion-physics`（`packages/motion-physics`），**不入 Game Core**；Kotlin 為其移植，懸浮窗在本地逐幀執行 | 不得讀取需求／人格／冷卻；不得決定是否哈氣或睡覺；不得 import 任何平台 API、Rive、React；不得讀系統時間 |
 | L3 播放 | 把決策與物理輸出寫成 Rive `CatMainVM` 12 屬性或 Kotlin `BehaviorOutput`；本地生命動畫（眨眼、張望）；觸控座標→region；橋接客戶端（懸浮窗） | `packages/cat-rive-bridge`（TS）、Kotlin 播放端（`BehaviorOutput` 實作、`OverlayRiveView`） | 不得重算需求衰退、冷卻、戳計數、睡眠時段（呼應 `state-machine.ts` 檔頭「嚴禁重算…」） |
 
-另需一個薄的 **編排（orchestration）** 邏輯，負責把 L1 輸出轉成 L2 的意圖、把 L2 事件轉成 L1 的刺激、並把兩者合併給 L3。此邏輯僅為純函式映射，無自有規則；提案放在 `@shinuan/motion-physics` 的獨立子路徑（只依賴 `@shinuan/contracts` 型別）。放置位置列為未決項（O-8）。懸浮窗的 L1→L2 意圖映射由 App 端編排完成並隨橋接回覆送回（`motionIntent`），Kotlin 不自行解讀規則。
+另需一個薄的 **編排（orchestration）**，負責把 L1 輸出轉成 L2 的意圖、把 L2 事件轉成 L1 的刺激、並把兩者合併給 L3。依 D-263-15（O-8 已裁定）與審查 B2，編排切成兩部分（Manager 提案，待審）：(a) **純映射函式**（`BehaviorDecision→MotionIntent`、`MotionEvent→TriggerLandingCommand`、`TouchRegion→BehaviorStimulus`、`drag`／`drop` 顯示覆寫表）置於 `@shinuan/motion-physics` 子路徑，只依賴 `@shinuan/contracts` 型別，**不得 import `@shinuan/game-core`**，無自有規則；(b) **執行迴圈**（實際呼叫 `evaluateBehavior` 與 `stepMotion`、持有 runtime state）留在 App／橋接宿主層，該層可同時依賴 game-core 與 motion-physics。詳見契約 §2。懸浮窗的 L1→L2 意圖映射由 App 端編排完成並隨橋接回覆送回（`motionIntent`），Kotlin 不自行解讀規則。
 
 ### 2.2 資料流（單向）
 
@@ -67,7 +67,7 @@ L1 與 L2 互不引用；只透過編排交換資料。
 
 ### 2.4 Android App 直接引用 Game Core（D-263-05、D-263-09）
 
-- App（RN／TS 端）改以 workspace 套件 `@shinuan/game-core` 引用。Metro 已將 `packages` 加入 `watchFolders`（`apps/android-vertical-slice/metro.config.js:32-36`），且 `@shinuan/adoption-flow` 已以相對路徑引用 `packages/game-core`（同檔 `:11-14` 註解），技術上已有先例，不需新增打包工具（是否需在 `package.json` 新增 `@shinuan/game-core` 依賴屬「依賴變更」，須 PO 授權，列未決 O-5）。
+- App（RN／TS 端）改以 workspace 套件 `@shinuan/game-core` 引用。Metro 已將 `packages` 加入 `watchFolders`（`apps/android-vertical-slice/metro.config.js:32-36`），且 `@shinuan/adoption-flow` 已以相對路徑引用 `packages/game-core`（同檔 `:11-14` 註解），技術上已有先例，不需新增打包工具。**依賴變更已核准（D-263-14，O-5）：** 授權在 `apps/android-vertical-slice/package.json` 加入 `@shinuan/game-core` 與 `@shinuan/motion-physics` 兩個 workspace 套件並更新 `pnpm-lock.yaml`；**守門條件：`pnpm-lock.yaml` 不得出現任何外部套件新增或版本變動，若出現須停工並回報 PO。**
 - **需求與積分一起接（D-263-09）：** 互動（摸、餵、喝、玩）改變需求、計積分並存檔；單一寫入者為 App JS，懸浮窗不寫存檔。涉及模組與存檔邊界見契約 §12；另立新子單。
 - 既有 `apps/android-vertical-slice/test/view-model-drift.test.ts` 比對的是 Web／Android **領養 view-model 副本**（檔頭 `:1-5`），不是行為規則。處置：不在本系列單據中刪除；待 App 的 view-model 副本改為直接引用後再另案移除。行為規則的 drift 防護改由 L1／L2 fixture 對照測試取代（`home-actions.ts` 的重述常數被刪除）。
 
@@ -115,7 +115,7 @@ L1 與 L2 互不引用；只透過編排交換資料。
 
 ## 5. 驗收條件（本 ADR 層級）
 
-1. L1、L2、L3 各自的 import 邊界可由腳本檢核（`scripts/check-shinuan-integrity.mjs` 擴充：L2 不得 import `@shinuan/game-core`；Game Core 不得 import L2）。
+1. L1、L2、L3 各自的 import 邊界可由腳本檢核（`scripts/check-shinuan-integrity.mjs` 擴充：L2 與編排純映射子路徑均不得 import `@shinuan/game-core`；Game Core 不得 import L2）。
 2. L2 fixture 在 TS（vitest）與 Kotlin（JUnit）通過；L1 fixture 在 TS 通過；橋接契約 fixture 兩端通過。
 3. Kotlin 端無 L1 規則殘留；懸浮窗睡眠／閒置／戳哈氣由 App 端 L1 決定；逾時與 App JS 不可用降級有測試。
 4. App 與 Web 端不再各自持有戳哈氣與互動時長的常數重述。

@@ -1,21 +1,21 @@
 # 行為三層型別契約與映射表（BEHAVIOR-LAYER-CONTRACT）
 
 - **狀態：** `PROPOSED`（隨 [ADR-009](../decisions/ADR-009-behavior-motion-playback-layers.md) 提案；PO 核准前不得據以實作）
-- **任務：** `SHINUAN-ART-263`／Issue `#322`；基準 `master` `3fd4a4a`；Master PRD v2.1.33；改寫 R1（依 D-263-08～13）
+- **任務：** `SHINUAN-ART-263`／Issue `#322`；基準 `master` `3fd4a4a`（PR #327 實際 Base 為 `origin/master` `4d920bf`，已含 `3fd4a4a`；下列行號對兩者一致）；Master PRD v2.1.33；改寫 R2（依 D-263-01～18 及 Gemini 內審 R1 修正）
 - **性質：** 設計文件，TS 型別為「草案」，不是已實作程式碼。標 `（既有）` 者已對照原始碼；標 `（提案）` 者為新設計；標 `UNVERIFIED` 者未能由原始碼或實驗確認。
 
 ---
 
 ## 1. 範圍與來源
 
-三層：L1 行為決策（Game Core，**只在 App 的 JS 執行，包含懸浮窗的決策**）、L2 移動物理（提案 `@shinuan/motion-physics`，TS 一份、Kotlin 移植一份）、L3 播放（`cat-rive-bridge`／Kotlin 播放端）。另有純映射的「編排」。
+三層：L1 行為決策（Game Core，**只在 App 的 JS 執行，包含懸浮窗的決策**）、L2 移動物理（提案 `@shinuan/motion-physics`，TS 一份、Kotlin 移植一份）、L3 播放（`cat-rive-bridge`／Kotlin 播放端）。另有「編排」，依 B2 切分為兩部分（見 §2）：(a) 純映射函式（置於 `@shinuan/motion-physics` 子路徑，D-263-15）；(b) 執行迴圈（呼叫 `evaluateBehavior` 與 `stepMotion`，置於 App／橋接宿主層）。
 
 既有型別來源（行號為基準 `3fd4a4a`）：
 
 | 型別 | 位置 |
 | --- | --- |
 | `GameCommand`（11 種聯集） | `packages/contracts/src/commands.ts:72`；`CommandBase`（`type`、`timestamp: number` ms）`:25` |
-| `TriggerLandingCommand.dropHeightRatio` | `packages/contracts/src/commands.ts:48` |
+| `TriggerLandingCommand`（介面宣告 `:47-49`，`dropHeightRatio` 欄位在 `:49`） | `packages/contracts/src/commands.ts:48` |
 | `BehaviorDecision`、`AnimationId`（15 支）、`TailState`、`IconId`、`SoundId` | `packages/contracts/src/behavior.ts:123`、`:45`、`:62`、`:75`、`:86` |
 | `PetViewModel`、`PetViewModelBehavior` | `packages/contracts/src/view-model.ts:38`、`:19` |
 | `Clock`、`RandomGenerator` | `packages/contracts/src/ports.ts:11`、`:19` |
@@ -33,9 +33,19 @@
 ```
 contracts（型別） <- game-core（L1，僅在 App JS 執行）
 contracts（型別） <- motion-physics（L2，僅型別；不依賴 game-core；TS 與 Kotlin 各一份實作）
-contracts / game-core / motion-physics <- 編排 <- cat-rive-bridge（L3）／App
+contracts（型別） <- 編排純映射（`@shinuan/motion-physics` 子路徑；只 import contracts 與 motion-physics 型別，不 import game-core）
+App／橋接宿主層（執行迴圈）：import game-core（L1）＋ motion-physics（L2＋純映射）＋ cat-rive-bridge（L3）
 Kotlin 懸浮窗：L2（Kotlin 移植）＋ L3 播放 ＋ 橋接客戶端（§7）；不含 L1
 ```
+
+**編排的切分（回應審查 B2；Manager 提案，待審）：** 「純映射」與「執行迴圈」分屬不同位置，以免 `@shinuan/motion-physics` 依賴 `@shinuan/game-core`。
+
+| 部分 | 內容 | 位置 | 依賴 |
+| --- | --- | --- | --- |
+| 純映射函式 | `BehaviorDecision→MotionIntent`、`MotionEvent→TriggerLandingCommand`、`TouchRegion→BehaviorStimulus`（含 `OverlayStimulus` 轉換）、`drag`／`drop` 顯示覆寫表（O-11） | `@shinuan/motion-physics` 子路徑（D-263-15） | 僅 `@shinuan/contracts` 型別與 `motion-physics` 自身型別；**不得 import `@shinuan/game-core`**（因此函式簽名只用 contracts 型別，不得引用 `BehaviorStimulus` 等 game-core 型別；需要時以 contracts 中結構相同的型別表達或由宿主層轉接） |
+| 執行迴圈 | 實際呼叫 `evaluateBehavior`、`stepMotion`；持有 `BehaviorRuntimeState`、`MotionState`、rng；排程 tick；收發橋接請求 | App／橋接宿主層（App 專案內的橋接處理器與 App 場景迴圈；確切檔案由 `#324`／`#325` 定） | game-core、motion-physics、cat-rive-bridge |
+
+此切分未改變 D-263-15（編排純映射仍在 motion-physics 子路徑），只釐清「呼叫 `evaluateBehavior` 的迴圈」不屬該子路徑。執行迴圈的歸屬為 Manager 提案，非 PO 已裁定。
 
 1. L1 不得 import L2、L3；L2 不得 import L1（`@shinuan/game-core`）或 L3。
 2. L3 只讀 L1／L2 輸出，不回寫規則狀態。
@@ -52,7 +62,7 @@ Kotlin 懸浮窗：L2（Kotlin 移植）＋ L3 播放 ＋ 橋接客戶端（§7�
 
 | 外部事件 | 轉成 L1 刺激 | 說明 |
 | --- | --- | --- |
-| 點頭部 region | `PetCatCommand`（`type:'PetCat'`） | D-263-09：App 端經 Economy 路徑改變需求並計積分（見 §12）；懸浮窗是否同樣計入為未決 O-14。UNVERIFIED：`toBehaviorStimulus` 與 Economy 指令流程的銜接細節（未逐行讀 App 指令流程） |
+| 點頭部 region | `PetCatCommand`（`type:'PetCat'`） | D-263-09：App 端經 Economy 路徑改變需求並計積分（見 §12）；懸浮窗觸碰同樣計入需求與積分（D-263-17），經橋接由 App 端轉為同一指令。UNVERIFIED：`toBehaviorStimulus` 與 Economy 指令流程的銜接細節（未逐行讀 App 指令流程） |
 | 點背部／尾巴 region | `PokePetCommand` | 閉區間 `[now-10000, now]` 內 `> 3` 次觸發（`constants.ts:17-18`）；region 判定在 L3，戳計數在 L1 |
 | 餵食／喝水／玩耍 UI | `FeedPetCommand`／`DrinkWaterCommand`／`PlayWithPetCommand` | 既有 |
 | L2 事件 `Landed` | `TriggerLandingCommand{ dropHeightRatio }` | 須 `> 0.25`（`constants.ts:19`）才觸發 Priority 90。Kotlin 現況無此轉換（Preflight E-2，UNVERIFIED） |
@@ -63,7 +73,7 @@ Kotlin 懸浮窗：L2（Kotlin 移植）＋ L3 播放 ＋ 橋接客戶端（§7�
 
 ### 3.3 呼叫節奏
 
-編排須在「每個 L1 刺激」與「每個 L2 tick」呼叫 `evaluateBehavior`（`behavior-engine.ts:381` 註解要求含動畫結束時間點附近）。建議 L1 以固定 100 ms 節拍呼叫，而非每幀（提案；UNVERIFIED：`evaluateBehavior` 單次成本與每幀呼叫之影響未量測）。懸浮窗的 L1 呼叫節拍即橋接請求節拍（§7.3）。
+**執行迴圈**（App／橋接宿主層，見 §2；非 motion-physics 子路徑）須在「每個 L1 刺激」與「每個 L2 tick」呼叫 `evaluateBehavior`（`behavior-engine.ts:381` 註解要求含動畫結束時間點附近）。建議 L1 以固定 100 ms 節拍呼叫，而非每幀（提案；UNVERIFIED：`evaluateBehavior` 單次成本與每幀呼叫之影響未量測）。懸浮窗的 L1 呼叫節拍即橋接請求節拍（§7.3）。
 
 ## 4. L2 移動物理介面（提案）
 
@@ -145,6 +155,7 @@ export function stepMotion(state: MotionState, input: MotionStepInput): { state:
 2. 既有 Kotlin 拋物線與單向著陸（`PerchGrid.computeJumpArc`、`findOneWayLandingPlatform`、`canWalkOnPlatform`）為移植來源；數值常數照搬，不得調整。
 3. `Landed.dropHeightRatio` 為提案新增計算（Kotlin 現況無，UNVERIFIED）；定義＝落下起點與著陸點之 `footY` 差除以 `heightPx`，與 `TriggerLandingCommand` 註解（`commands.ts:47`）一致。
 4. 「懸浮窗保留 Kotlin 本地計算物理」（D-263-13）：L2 於懸浮窗在 Kotlin 本地逐幀執行，不經橋接；橋接只承載 L1 決策。
+5. **螢幕尺寸變更（Manager 提案，待審；回應 NB5）：** 現行 `DesktopBehaviorEngine.kt:166-197` 之 `onScreenResized` 會把位置與 `vy` 依新舊尺寸等比縮放，並中止進行中的跳躍改為落下。契約：`stepMotion` 偵測 `world.screen` 與前一次不同時，須在該步開頭執行等價處理（位置與速度依比例縮放；`jump_prep`／`jump_air` 轉 `falling`；不產生 `Landed` 以外之新事件類型）；此行為須有 L2 fixture 案例。縮放的精確公式以 Kotlin 現行實作為移植來源，不得調整數值。
 
 ## 5. L3 播放輸入與映射
 
@@ -152,9 +163,9 @@ export function stepMotion(state: MotionState, input: MotionStepInput): { state:
 
 ```ts
 export interface PlaybackFrame {
-  readonly behavior: PetViewModelBehavior;     // 既有，來自 L1（懸浮窗為橋接回覆或本地頂替，見 §7.4）
+  readonly behavior: PetViewModelBehavior;     // 既有，來自 L1（懸浮窗為橋接回覆或本地頂替，見 §7.3）
   readonly isSleeping: boolean;                // = behavior.animationId === 'sleep'（view-model.ts:28）
-  readonly isHealthCritical: boolean;
+  readonly isHealthCritical: boolean;          // = (pet.health < 40)（view-model.ts:29-30），無法由 behavior 推導；App 端自 PetViewModel.display 取得，懸浮窗取自 BehaviorReply.isHealthCritical（§7.2）
   readonly motion: MotionFrame;                // 來自 L2（位置、朝向、phase）
   readonly local: LocalInteractionInput;       // 既有，state-machine.ts:28：lookX/lookY/turnDir/petTilt/localMotionIndex/blink/drowsy/yawn
 }
@@ -190,12 +201,12 @@ Game Core `animationId` 取自 `behavior.ts:12-33` 之 15 支正式清單。Rive
 | 擬新增（§5.4，D-263-11）：露肚 | `hold` | `BELLY_ROLL`（雙擊露肚，`DOUBLE_TAP_WINDOW_SEC`，kt:63） | 無對應 Rive 動畫（UNVERIFIED） |
 | 擬新增（§5.4，D-263-11）：玩耍姿勢 | `hold` | `PLAY_POSE` | UNVERIFIED |
 
-註：`drag`、`drop`、`landing` 三支在 PRD 屬 P1 AnimationId，但「何時拖曳／落下」由 L2 事件決定；L1 不產生此三者（UNVERIFIED：未逐行確認 `behavior-engine.ts` 是否有任何路徑輸出 `drag`／`drop`；若無，則編排於 L2 phase 為 `dragging`／`falling` 時強制覆寫 `animationId` 為 `drag`／`drop`，覆寫表為純映射，不屬於規則。見未決 O-11）。
+註（D-263-16，O-11 已裁定）：`drag`、`drop`、`landing` 三支在 PRD 屬 P1 AnimationId，但「何時拖曳／落下」由 L2 事件決定；拖曳與放手之顯示由**播放層（L3）覆寫**：L2 phase 為 `dragging`／`falling` 時，L3 將 `animationId` 顯示覆寫為 `drag`／`drop`，此覆寫表屬純映射，不屬於規則，也不是 Game Core 正式行為；放手後落地時以 L2 `Landed` 事件經 `TriggerLandingCommand` 交 L1。UNVERIFIED：未逐行確認 `behavior-engine.ts` 是否有任何路徑自行輸出 `drag`／`drop`，由 `#323` 核對。
 
 ### 5.3 觸控區域
 
-- region（head／back／tail）橢圓與反應表唯一來源為 `packages/cat-rive-bridge/src/touch.ts`（TS，`:4-14`、`:17-21`）；Kotlin `TouchRegion.kt` 為移植並以 fixture 驗證數值相等。輸入座標為 0..1 正規化。
-- region→L1 刺激之規則（head→`PetCat`；back／tail→`PokePet`）現況存在於 `DesktopBehaviorEngine.kt:288`、`home-actions.ts:173`、`poke-hiss.ts:46` 三處且 Game Core 無 region 概念（Preflight B-1 註，UNVERIFIED）。提案將此規則收斂為編排中的一張表，並由 fixture 鎖定。懸浮窗只負責判定 region 並把「region 刺激」放進橋接請求，由 App 端編排轉成 L1 刺激。
+- region（head／back／tail）橢圓與反應表唯一來源為 `packages/cat-rive-bridge/src/touch.ts`（TS，`:4-15`、`:17-21`）；Kotlin `TouchRegion.kt` 為移植並以 fixture 驗證數值相等。**兩端介面差異（NB1）：** TS 簽名為 `touchRegion(x, y, width, height)`（傳入容器座標與寬高，函式內才換算 `u, v`，`touch.ts:4-15`）；Kotlin `TouchRegion.kt:8` 接收已正規化的 0..1 `(x, y)`。fixture 須分別以各端簽名記錄輸入，並斷言換算後之 `(u, v)` 與 region 結果一致。
+- region→L1 刺激之規則（head→`PetCat`；back／tail→`PokePet`）現況存在於 `DesktopBehaviorEngine.kt:288`（`touchRegion` 呼叫；`BACK`／`TAIL` 戳判定在 `:294`）、`home-actions.ts:173`、`poke-hiss.ts:46` 三處且 Game Core 無 region 概念（Preflight B-1 註，UNVERIFIED）。提案將此規則收斂為編排中的一張表，並由 fixture 鎖定。懸浮窗只負責判定 region 並把「region 刺激」放進橋接請求，由 App 端編排轉成 L1 刺激。
 
 ### 5.4 擬新增 AnimationId 草案（D-263-11；PRD 修改須 PO 另行定版授權）
 
@@ -296,16 +307,18 @@ export interface BehaviorRequest {
 export type OverlayStimulus =
   | { readonly kind: 'touch'; readonly region: 'head' | 'back' | 'tail' }
   | { readonly kind: 'double_tap' }
-  | { readonly kind: 'landed'; readonly dropHeightRatio: number }
-  | { readonly kind: 'ui_action'; readonly action: 'feed' | 'drink' | 'play' };   // 是否存在於懸浮窗：未決 O-14
+  | { readonly kind: 'landed'; readonly dropHeightRatio: number };
+// D-263-17（O-14）：懸浮窗不提供餵食／喝水／玩耍入口，故無 'ui_action' 刺激；觸碰（touch）計入需求與積分，由 App 端轉成 PetCat／PokePet 指令（§12）。
+// 'double_tap'：PRD 動畫清單擴充前無對應 L1 刺激，過渡行為見 §11 `#325` 列（NB3）。
 
 // JS -> Kotlin：@ReactMethod submitBehaviorDecision(replyJson: string)（提案）
 export interface BehaviorReply {
   readonly schemaVersion: 1;
   readonly seq: number;                    // 回報對應的請求序號
   readonly decision: PetViewModelBehavior; // 既有型別，來自 L1（view-model.ts:19）
+  readonly isHealthCritical: boolean;      // = (pet.health < 40)（view-model.ts:29-30）；L3 驅動 Rive CatMainVM 所需，無法由 decision 推導（B3）
   readonly startedAt: number;
-  readonly endsAt: number;
+  readonly endsAt: number | null;          // 與 BehaviorEvaluation.endsAt（behavior-engine.ts:103）一致；Priority 100 CRITICAL 與 80 SLEEP 為條件持續型，endsAt === null
   readonly changed: boolean;
   readonly motionIntent: 'hold' | 'walk' | 'jump_to';   // 由 App 端編排表映射（§5.2），Kotlin 不自行解讀規則
 }
@@ -314,7 +327,7 @@ export interface BehaviorReply {
 序號規則：
 
 1. Kotlin 持有「最新已送出序號」`latestSeq`。回覆 `seq < latestSeq` 一律丟棄（過時），除非屬下條。
-2. 含 `stimuli` 非空的請求（觸碰、落地）其回覆即使逾時才到，只要 `seq` 是「最後一個含刺激的請求」且距送出 `<= 1500 ms`（提案），仍套用（因 L1 狀態已被該刺激推進，丟棄會令 Game Core 與畫面不一致）；超過則丟棄並於診斷輸出記錄。
+2. 含 `stimuli` 非空的請求（觸碰、落地）其回覆即使逾時才到，只要 `seq` 是「最後一個含刺激的請求」、距送出 `<= 1500 ms`（提案）**且 `reply.seq > lastAppliedSeq`**（Kotlin 持有「最近已套用回覆序號」，防止較舊的遲到回覆覆蓋已套用的較新回覆；NB4），仍套用（因 L1 狀態已被該刺激推進，丟棄會令 Game Core 與畫面不一致）；超過則丟棄並於診斷輸出記錄。
 3. App 端對同一 `seq` 重複送達須冪等（同回覆）；`seq` 倒退（Kotlin 服務重啟）時 App 端以 `schemaVersion`＋啟動識別重置（細節 UNVERIFIED，`#325` 定）。
 
 ### 7.3 逾時、頂替與節拍
@@ -322,7 +335,14 @@ export interface BehaviorReply {
 - **逾時門檻：約 150 ms**（D-263-13）。依 spike（Galaxy S21、release、Hermes，空運算）：前景閒置 p50 1.88／p95 3.00／max 4.11 ms；背景 5 分鐘 324 筆 p50 2.66／p95 5.66／max 43.63 ms；螢幕關閉 45 秒 38 筆 p50 2.11／p95 7.79／max 8.51 ms；以上各情境 timeout（2 秒）均為 0。JS 被 300 ms 同步迴圈佔住時 p95 54.71 ms、max 213.18 ms（超過 150 ms 門檻，故逾時頂替必須存在）。
 - **本地先反應：** 觸碰發生當下，Kotlin 立即播放本地反應（沿用現有 L3 本地生命動畫與觸控反應，例如傾斜、看向觸點），不等回覆；回覆到達後才切換為 L1 決定的動畫。
 - **本地頂替：** 請求逾時（150 ms 內無對應回覆）時，Kotlin 以「本地簡單反應」頂替：維持目前 `animationId`，觸碰類刺激播放本地輕反應（例如 `pet` 動畫的視覺部分）但**不得**改變需求、積分或視為已觸發哈氣；頂替結果不寫入任何 Game Core 狀態。遲到回覆依 §7.2 第 2 條處理。
-- **節拍：** `reason='tick'` 請求以 100 ms 為上限頻率（提案；與 §3.3 一致）；`reason='anim_end'` 於 `endsAt` 附近送出。背景時 JS 計時器會被暫停（spike 觀察 2：背景下 JS `setInterval` 忙迴圈 0 次），因此 App 端處理器**不得依賴 JS 計時器**，只在收到請求事件時求值；時間推進一律用請求的 `nowMs`。
+- **節拍：** `reason='tick'` 請求以 100 ms 為上限頻率（提案；與 §3.3 一致）；`reason='anim_end'` 於 `endsAt` 附近送出。背景時 JS 計時器會被暫停（spike 觀察 2：背景下 JS `setInterval` 忙迴圈 0 次），因此 App 端處理器**不得依賴 JS 計時器**，只在收到請求事件時求值；時間推進以請求的 `nowMs` 為準，並經下列「時鐘容錯」夾值後傳入 L1。
+- **`endsAt === null`：** 回覆 `endsAt` 為 `null`（條件持續型，如 CRITICAL、SLEEP）時，Kotlin 不排程 `reason='anim_end'` 請求，只靠 `tick` 與刺激請求更新。
+- **共用 runtime state 與時鐘容錯（回應 B4；Manager 提案，待審，非 PO 已裁定）：**
+  1. **單一實例：** App 前景 UI 與橋接處理器**共用同一個** `BehaviorRuntimeState`（由 §2 執行迴圈持有，不分持兩份），所有 `evaluateBehavior` 呼叫（前景 UI 刺激、橋接請求、tick）都經同一個串行入口（App JS 單執行緒，以呼叫順序串行；不得並行）。
+  2. **`now` 的決定：** `evaluateBehavior` 的 `now` 一律＝`max(來源時間, state.lastEvaluatedAt)`（前景用 `Clock.now()`，橋接用 `req.nowMs`）。`behavior-engine.ts:391-393` 在 `now < state.lastEvaluatedAt` 時拋 `BehaviorEngineError('CLOCK_ROLLBACK')`，此夾值使「跨執行緒晚到數毫秒」不會觸發該例外。夾值後的時間只用於呼叫 L1，不寫回懸浮窗；`BehaviorReply` 不因夾值新增任何欄位，`endsAt` 依夾值後的時間計算。
+  3. **真實校時回退：** 若 `lastEvaluatedAt - 來源時間 > ROLLBACK_RESET_MS`（提案初值 60000 ms；`#325` 實機調整），視為裝置時鐘被調整：處理器重建 `BehaviorRuntimeState`（冷卻與戳窗口歸零，其餘依 `PetState`），記診斷輸出，並照常回覆；**不得**讓 `CLOCK_ROLLBACK` 例外傳出至事件通道。
+  4. **最後防線：** 處理器對 `evaluateBehavior` 包 `try/catch`；任何 `BehaviorEngineError` 以「不改變目前動畫」的回覆（`changed:false`，沿用上一個有效 `decision`）回應並記診斷，不得令請求無回覆。
+  5. 須有 L1／BRIDGE fixture：晚到數 ms（夾值）、回退超過門檻（重建）、例外回覆。
 - **App 端處理器：** 於 App JS 啟動時註冊（如同 spike 之 `bridge-probe.ts` 在 `index.js` 安裝），持有 L1 的 `BehaviorRuntimeState`、`PetState`（由 App 自身的存檔／Game Core 提供）與 L1 的 `RandomGenerator`；不需要懸浮窗提供任何寵物狀態。
 
 ### 7.4 未測項（列為 `#325` 實機驗收，見 D-263-13）
@@ -348,13 +368,14 @@ D-263-13 後決策在 App 執行，懸浮窗不需要也不保存寵物狀態快
 
 下列任一成立即視為降級（提案）：(a) `OverlayModule` 無有效 React 實例（spike 的 `NO_REACT_INSTANCE` 情況，實測 0 次但屬可能）；(b) 連續 3 個請求逾時（提案）；(c) 回覆 `schemaVersion` 不相容。恢復條件：收到任何有效且序號符合的回覆，即離開降級。
 
-### 9.2 降級行為（提案，須 PO 確認，列 O-12）
+### 9.2 降級行為（採本文件提案值為初值，D-263-18／O-12；`#325` 實機調整）
 
 1. **不複製任何 L1 規則：** 不判斷睡眠時段、不判斷閒置機率、不計戳數、不哈氣、不產生需求提醒。
 2. 貓維持 L2 本地動作：停在目前平台，`hold`／`walk` 以固定簡單節奏交替（不依人格）；拖曳、落地、跳平台照常（物理在本地）。
 3. 觸碰只做本地反應（§7.3），不改變需求、不計積分、不寫存檔。
 4. 以診斷輸出標示降級狀態（供 QA 驗證），不顯示給使用者。
 5. 降級期間不累積待補送的刺激（避免恢復後一次爆發）。
+6. **降級期間的探測節拍（Manager 提案，待審；NB4）：** 因 §9.1 恢復條件為「收到任何有效且序號符合的回覆」，降級期間 Kotlin 仍須送出探測請求（`reason='tick'`、`stimuli` 為空）；節拍降頻為每 2000 ms 一次（提案初值，`#325` 調整），避免空轉耗電；收到有效回覆即離開降級並恢復 100 ms 節拍。探測請求不含刺激，故不產生待補送項目。
 
 ## 10. 未決事項（需 PO 裁定者標 PO）
 
@@ -385,20 +406,20 @@ D-263-13 後決策在 App 執行，懸浮窗不需要也不保存寵物狀態快
 | 單 | 內容 | 驗收要點 |
 | --- | --- | --- |
 | `#322` | 本文件（ADR-009＋本契約） | 結構檢核＋雙段審查；PO 核准前維持 `PROPOSED` |
-| `#323` 規則單一來源 | `INTERACTION_DURATION_MS` 分欄位（pet 1500／eat 2000／water 2000／play 2000，D-263-04、08；TC-05 等預期值僅依此更新並記 PO 核准依據）；L1 fixture 與 TS 對照測試；移除 `home-actions.ts`、`poke-hiss.ts` 的重述常數，改呼叫 L1（不含需求與積分接入，見新子單） | `check-shinuan-integrity.mjs` 退出碼 0；Game Core 無平台 API；L1 fixtures 全過；App／Web 無重述常數；TC-05 預期值更新有 PO 核准紀錄且其他預期值未動 |
-| `#324` 物理共用 | 新套件 `@shinuan/motion-physics`：由 Kotlin 現行物理移植成純 TS（座標正規化、整數 ms tick、注入 rng）；L2 fixture；import 邊界檢核腳本；平台清單介面可由 App 傳入（App 不加跳台實作）；未指定平台時由 L2 自選（D-263-10） | L2 fixtures 全過；套件無平台 API；`motion-physics` 不 import `game-core`；浮點容差測試；平台動態增減（含 `PlatformLost`）案例通過 |
-| `#325` 懸浮窗決策改走橋接 | Kotlin：L2 物理移植（取代 `DesktopBehaviorEngine` 內重複規則）；`BehaviorOutput` 僅作播放；橋接客戶端（請求／序號／150 ms 逾時／本地頂替／遲到回覆）；App 端橋接處理器（持有 L1 狀態）；降級規則（§9）；Kotlin 讀 L2 fixture 與常數 JSON | 同一 L2 fixture 在 JUnit 通過；懸浮窗睡眠／閒置／哈氣由 App 端 L1 決定；Kotlin 內無 L1 規則殘留（含睡眠時段、閒置機率、戳計數）；橋接 fixture 兩端通過；逾時與降級有測試；`Landed`→`TriggerLanding` 有測試；Kotlin 不再使用 `kotlin.random.Random` 於移植邏輯；§7.4 未測項之實機驗收；實機行為改變獲 PO 於 R3-A 驗收 |
+| `#323` 規則單一來源 | `INTERACTION_DURATION_MS` 分欄位（pet 1500／eat 2000／water 2000／play 2000，D-263-04、08；TC-05 等預期值僅依此更新並記 PO 核准依據）；L1 fixture 與 TS 對照測試；移除 `home-actions.ts`、`poke-hiss.ts` 的重述常數，改呼叫 L1（不含需求與積分接入，見新子單） | `check-shinuan-integrity.mjs` 退出碼 0；Game Core 無平台 API；L1 fixtures 全過；App／Web 無重述常數；TC-05 預期值更新有 PO 核准紀錄且其他預期值未動；**（D-263-14）** `apps/android-vertical-slice/package.json` 加入 `@shinuan/game-core` 後，`pnpm-lock.yaml` 差異只能含 workspace 套件連結，**不得出現任何外部套件新增或版本變動，否則停工回報 PO**；補 `LifeMotion.kt` 與 `life-motion.ts` 對照案例（§8）歸 `#325`，非本單 |
+| `#324` 物理共用 | 新套件 `@shinuan/motion-physics`：由 Kotlin 現行物理移植成純 TS（座標正規化、整數 ms tick、注入 rng）；L2 fixture；import 邊界檢核腳本；平台清單介面可由 App 傳入（App 不加跳台實作）；未指定平台時由 L2 自選（D-263-10） | L2 fixtures 全過；套件無平台 API；`motion-physics` 不 import `game-core`；浮點容差測試；平台動態增減（含 `PlatformLost`）案例通過；**（D-263-15）** 交付編排純映射子路徑於 `@shinuan/motion-physics`（`BehaviorDecision→MotionIntent`、`MotionEvent→TriggerLandingCommand`、`TouchRegion→BehaviorStimulus`、`drag`／`drop` 顯示覆寫表），該子路徑僅 import `@shinuan/contracts`，由 `check-shinuan-integrity.mjs` 檢核其不 import `@shinuan/game-core`；**（D-263-14）** 同 `#323` 之 `pnpm-lock.yaml` 零外部套件變動守門（加入 `@shinuan/motion-physics` 依賴時）；螢幕尺寸變更案例（§4 第 5 點） |
+| `#325` 懸浮窗決策改走橋接 | Kotlin：L2 物理移植（取代 `DesktopBehaviorEngine` 內重複規則）；`BehaviorOutput` 僅作播放；橋接客戶端（請求／序號／150 ms 逾時／本地頂替／遲到回覆）；App 端橋接處理器（持有 L1 狀態）；降級規則（§9）；Kotlin 讀 L2 fixture 與常數 JSON | 同一 L2 fixture 在 JUnit 通過；懸浮窗睡眠／閒置／哈氣由 App 端 L1 決定；Kotlin 內無 L1 規則殘留（含睡眠時段、閒置機率、戳計數）；橋接 fixture 兩端通過；逾時與降級有測試；`Landed`→`TriggerLanding` 有測試；Kotlin 不再使用 `kotlin.random.Random` 於移植邏輯；§7.4 未測項之實機驗收；實機行為改變獲 PO 於 R3-A 驗收；**（D-263-17）** 懸浮窗觸碰（摸、戳）經橋接由 App 端轉成 `PetCat`／`PokePet` 計入需求與積分（此項依賴新子單「需求與積分接入」；若 `#325` 先完成，觸碰先只走 L1 動畫決策，計入需求與積分於該新子單完成後接上，且不得在 `#325` 內自行實作 Economy 路徑），且懸浮窗不新增餵食／喝水／玩耍入口；`TouchRegion.kt`、`LifeMotion.kt` 之對照測試案例歸本單（§5.3、§8）；記錄 O-12 實機調校值（150 ms、連續 3 次、1500 ms、探測節拍）與 O-15 評估結果（D-263-18）；**PRD 動畫清單擴充完成前的過渡行為（NB3）：** L1 不產生 `belly_roll`／`play_pose`／`jump_prep`／`jump_air`，故決策不會出現 `jump_to`，`double_tap` 暫不映射為 L1 刺激（維持現有本地反應或忽略，驗收預期為「不改變需求、不觸發新 AnimationId」）；自主跳台與雙擊露肚待 PRD 擴充單完成後接上 |
 | 新子單：需求與積分接入（D-263-09） | App 接 Game Core 後，摸、餵、喝、玩等互動經 Economy 路徑改變需求、計積分並存檔；見 §12 | 互動後需求與積分數值符合 PRD 公式（不改數值）；存檔寫入與讀回一致；每日上限與 Health 保護規則行為不退化；既有 TC 無退化 |
-| 新子單：PRD 動畫清單擴充（PO 定版，D-263-11） | 文件單：PO 授權後修改 PRD §8.B.3 動畫清單，並同步 Game Core `ANIMATION_IDS`、`CORE_ANIM_INDEX_MAP`、L1 決策表與 `.riv` 索引 | PRD 修改有 PO 定版授權與 SHA-256；順序斷言測試更新；新增動作之 L1 數值有 PO 核准紀錄；在此單完成前，L1 與 Rive 端不得新增上述 4 個 AnimationId |
+| 新子單：PRD 動畫清單擴充（PO 定版，D-263-11） | **兩階段（NB5；`AGENTS.md` §6）：** (1) PRD 定版：純文件，雙段審查（Gemini 內審→ChatGPT 外審），PO 授權後修改 PRD §8.B.3；(2) 程式碼與 `.riv` 同步（`Dev→Code Review→獨立 QA`）：修改 PRD §8.B.3 動畫清單，並同步 Game Core `ANIMATION_IDS`、`CORE_ANIM_INDEX_MAP`、L1 決策表與 `.riv` 索引 | PRD 修改有 PO 定版授權與 SHA-256；順序斷言測試更新；新增動作之 L1 數值有 PO 核准紀錄；在此單完成前，L1 與 Rive 端不得新增上述 4 個 AnimationId |
 
-建議順序：`#322` → `#323`（L1 與 fixtures 基礎）→ `#324`（L2）→ 新子單（需求與積分，依賴 `#323`，與 `#324` 可並行）→ `#325`（依賴 `#323`、`#324`；橋接處理器須在 App 已引用 Game Core 後）。PRD 動畫清單擴充單與以上並行，但其完成為新增動作實作的前置。Game Core 與 L2 不依賴 Kotlin。
+建議順序：`#322` → `#323`（L1 與 fixtures 基礎）→ `#324`（L2）→ 新子單（需求與積分，依賴 `#323`，與 `#324` 可並行）→ `#325`（依賴 `#323`、`#324`；橋接處理器須在 App 已引用 Game Core 後；**D-263-17 之「觸碰計入需求與積分」另依賴新子單「需求與積分接入」**，若 `#325` 先做則依上表 `#325` 列之接軌規則）。PRD 動畫清單擴充單與以上並行，但其完成為新增動作實作的前置。Game Core 與 L2 不依賴 Kotlin。
 
 ## 12. App 接入需求與積分（D-263-09）：涉及模組與存檔邊界（提案）
 
 D-263-09 裁定 App 接 Game Core 時需求值與積分一起接。範圍與邊界（對照原始碼之處標 UNVERIFIED，由新子單確認）：
 
 1. **涉及模組：** `packages/game-core` 的 Economy 與需求衰退／恢復路徑（`PetCat`／`FeedPet`／`DrinkWater`／`PlayWithPet` 指令處理）、`packages/contracts` 指令與事件型別、App 端互動入口（`home-actions.ts`）、App 端存檔層、橋接處理器（讀同一份 `PetState`）。UNVERIFIED：App 目前的存檔格式與寫入位置、App 是否已有 `PetState` 持久化（未讀 App 存檔層）。
-2. **單一寫入者：** 遊戲存檔只由 App JS 寫入；懸浮窗不寫存檔（呼應 `DesktopBehaviorEngine.kt:21`）。懸浮窗經橋接送出的刺激，由 App 端依 O-14 決定是否轉為會改變需求的指令。
+2. **單一寫入者：** 遊戲存檔只由 App JS 寫入；懸浮窗不寫存檔（呼應 `DesktopBehaviorEngine.kt:21`）。懸浮窗經橋接送出的刺激，依 D-263-17，懸浮窗觸碰（摸、戳）由 App 端轉為 `PetCat`／`PokePet` 指令，與 App 內觸碰一樣改變需求並計積分；懸浮窗不提供餵食／喝水／玩耍入口。
 3. **時序：** 互動指令先經 Game Core 驗證與結算（可能 `CommandRejected`），結算成功才寫存檔；被拒絕時 L1 不播互動動畫（`toBehaviorStimulus` 的拒絕判斷，`behavior-engine.ts:316`）。
 4. **不改數值：** 需求衰退、積分、價格、每日上限、Health 保護等一律沿用 Game Core 既有實作；本接入只改「誰呼叫」，不改公式。
 5. **風險：** 存檔版本與遷移（既有 App 存檔無需求／積分欄位時的初始值，UNVERIFIED）、`Clock` 時間回撥對衰退的影響（Game Core 已有倒退處理，UNVERIFIED 未逐行核對）。
