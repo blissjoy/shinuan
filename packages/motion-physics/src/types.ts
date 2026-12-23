@@ -85,7 +85,8 @@ export type MotionEvent =
   | { readonly type: 'JumpStarted'; readonly toPlatformId: string }
   | {
       readonly type: 'Landed';
-      readonly platformId: string;
+      /** null＝缺 dock 時落在保底落點 yNorm=1（D-263-47） */
+      readonly platformId: string | null;
       /** 落下垂直距離 / 螢幕高 */
       readonly dropHeightRatio: number;
       readonly source: LandedSource;
