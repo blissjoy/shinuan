@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 1,
+  "layer": "L2",
+  "name": "no-dock-floor",
+  "seed": null,
+  "provenance": {
+    "source": "hand-calculated",
+    "commit": "3e2d6fb",
+    "generator": "hand-calculated (D-263-45: no dock -> yNorm=1 floor; Kotlin setPlatforms falls back to default grid when no dock, so not Kotlin-generatable)",
+    "formula": "g=3, dt=0.05: vy_k=0.15k, fy_k=0.75+0.00375k(k+1); k=8 reaches fy>=1 -> floor landing -> Landed{platformId:null, dropHeightRatio:1-0.75=0.25, source:fall} (D-263-47)"
+  },
+  "initial": {
+    "centerXNorm": 0.5,
+    "footYNorm": 0.75,
+    "world": {
+      "screen": {
+        "widthPx": 1024,
+        "heightPx": 2048,
+        "catWidthPx": 128
+      },
+      "platforms": []
+    }
+  },
+  "rngSequence": [],
+  "steps": [
+    {
+      "atMs": 50,
+      "dtMs": 50,
+      "input": {
+        "intent": {
+          "kind": "hold"
+        }
+      },
+      "expect": {
+        "frame": {
+          "phase": "falling",
+          "centerXNorm": 0.5,
+          "footYNorm": 0.7575,
+          "facing": 1,
+          "platformId": null,
+          "velocityYNormPerSec": 0.15
+        },
+        "events": [],
+        "rngDraws": 0,
+        "affordances": {
+          "canWalk": false,
+          "canJump": false,
+          "onPlatform": false
+        }
+      }
+    },
+    {
+      "atMs": 100,
+      "dtMs": 50,
+      "input": {
+        "intent": {
+          "kind": "hold"
+        }
+      },
+      "expect": {
+        "frame": {
+          "phase": "falling",
+          "centerXNorm": 0.5,
+          "footYNorm": 0.7725,
+          "facing": 1,
+          "platformId": null,
+          "velocityYNormPerSec": 0.3
+        },
+        "events": [],
+        "rngDraws": 0,
+        "affordances": {
+          "canWalk": false,
+          "canJump": false,
+          "onPlatform": false
+        }
+      }
+    },
+    {
+      "atMs": 150,
+      "dtMs": 50,
+      "input": {
+        "intent": {
+          "kind": "hold"
+        }
+      },
+      "expect": {
+        "frame": {
+          "phase": "falling",
+          "centerXNorm": 0.5,
+          "footYNorm": 0.795,
+          "facing": 1,
+          "platformId": null,
+          "velocityYNormPerSec": 0.44999999999999996
+        },
+        "events": [],
+        "rngDraws": 0,
+        "affordances": {
+          "canWalk": false,
+          "canJump": false,
+          "onPlatform": false
+        }
+      }
+    },
+    {
+      "atMs": 200,
+      "dtMs": 50,
+      "input": {
+        "intent": {
+          "kind": "hold"
+        }
+      },
+      "expect": {
+        "frame": {
+          "phase": "falling",
+          "centerXNorm": 0.5,
+          "footYNorm": 0.825,
+          "facing": 1,
+          "platformId": null,
+          "velocityYNormPerSec": 0.6
+        },
+        "events": [],
+        "rngDraws": 0,
+        "affordances": {
+          "canWalk": false,
+          "canJump": false,
+          "onPlatform": false
+        }
+      }
+    },
+    {
+      "atMs": 250,
+      "dtMs": 50,
+      "input": {
+        "intent": {
+          "kind": "hold"
+        }
+      },
+      "expect": {
+        "frame": {
+          "phase": "falling",
+          "centerXNorm": 0.5,
+          "footYNorm": 0.8625,
+          "facing": 1,
+          "platformId": null,
+          "velocityYNormPerSec": 0.75
+        },
+        "events": [],
+        "rngDraws": 0,
+        "affordances": {
+          "canWalk": false,
+          "canJump": false,
+          "onPlatform": false
+        }
+      }
+    },
+    {
+      "atMs": 300,
+      "dtMs": 50,
+      "input": {
+        "intent": {
+          "kind": "hold"
+        }
+      },
+      "expect": {
+        "frame": {
+          "phase": "falling",
+          "centerXNorm": 0.5,
+          "footYNorm": 0.9075,
+          "facing": 1,
+          "platformId": null,
+          "velocityYNormPerSec": 0.8999999999999999
+        },
+        "events": [],
+        "rngDraws": 0,
+        "affordances": {
+          "canWalk": false,
+          "canJump": false,
+          "onPlatform": false
+        }
+      }
+    },
+    {
+      "atMs": 350,
+      "dtMs": 50,
+      "input": {
+        "intent": {
+          "kind": "hold"
+        }
+      },
+      "expect": {
+        "frame": {
+          "phase": "falling",
+          "centerXNorm": 0.5,
+          "footYNorm": 0.96,
+          "facing": 1,
+          "platformId": null,
+          "velocityYNormPerSec": 1.05
+        },
+        "events": [],
+        "rngDraws": 0,
+        "affordances": {
+          "canWalk": false,
+          "canJump": false,
+          "onPlatform": false
+        }
+      }
+    },
+    {
+      "atMs": 400,
+      "dtMs": 50,
+      "input": {
+        "intent": {
+          "kind": "hold"
+        }
+      },
+      "expect": {
+        "frame": {
+          "phase": "landing_squash",
+          "centerXNorm": 0.5,
+          "footYNorm": 1,
+          "facing": 1,
+          "platformId": null,
+          "velocityYNormPerSec": 0
+        },
+        "events": [
+          {
+            "type": "Landed",
+            "platformId": null,
+            "dropHeightRatio": 0.25,
+            "source": "fall"
+          }
+        ],
+        "rngDraws": 0,
+        "affordances": {
+          "canWalk": false,
+          "canJump": false,
+          "onPlatform": false
+        }
+      }
+    },
+    {
+      "atMs": 450,
+      "dtMs": 50,
+      "input": {
+        "intent": {
+          "kind": "hold"
+        }
+      },
+      "expect": {
+        "frame": {
+          "phase": "landing_squash",
+          "centerXNorm": 0.5,
+          "footYNorm": 1,
+          "facing": 1,
+          "platformId": null,
+          "velocityYNormPerSec": 0
+        },
+        "events": [],
+        "rngDraws": 0,
+        "affordances": {
+          "canWalk": false,
+          "canJump": false,
+          "onPlatform": false
+        }
+      }
+    },
+    {
+      "atMs": 500,
+      "dtMs": 50,
+      "input": {
+        "intent": {
+          "kind": "hold"
+        }
+      },
+      "expect": {
+        "frame": {
+          "phase": "landing_squash",
+          "centerXNorm": 0.5,
+          "footYNorm": 1,
+          "facing": 1,
+          "platformId": null,
+          "velocityYNormPerSec": 0
+        },
+        "events": [],
+        "rngDraws": 0,
+        "affordances": {
+          "canWalk": false,
+          "canJump": false,
+          "onPlatform": false
+        }
+      }
+    }
+  ],
+  "tolerance": {
+    "normalizedPosition": 0.000001
+  }
+}

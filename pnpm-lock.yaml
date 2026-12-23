@@ -279,7 +279,17 @@ importers:
         specifier: workspace:*
         version: link:../contracts
 
-  packages/mobile-overlay-core: {}
+  packages/mobile-overlay-core:
+    dependencies:
+      '@shinuan/motion-physics':
+        specifier: workspace:*
+        version: link:../motion-physics
+
+  packages/motion-physics:
+    dependencies:
+      '@shinuan/contracts':
+        specifier: workspace:*
+        version: link:../contracts
 
   packages/storage-json:
     dependencies:
