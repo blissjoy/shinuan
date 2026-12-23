@@ -248,14 +248,14 @@ Game Core `animationId` 取自 `behavior.ts:12-33` 之 15 支正式清單。Rive
 | --- | --- |
 | L1 時間 | 整數 ms（Unix epoch），沿用 `now: number`（`behavior-engine.ts:115`）；L1 內不使用浮點秒。懸浮窗請求帶 `nowMs`，由 App 端 L1 使用 |
 | L2 時間 | tick 輸入為整數 `dtMs`，夾值 `[0, MAX_DT_MS]`；內部位置以 `Double`（Kotlin）／`number`（TS）計算，速度單位為「正規化／秒」，積分時以 `dtMs/1000` 換算 |
-| Kotlin 轉換 | 現行 `tick(dtSec: Float, rawDtSec)`（`kt:311`）改為整數 ms 入口；`SystemClock.uptimeMillis` 差值轉整數 ms 後呼叫 |
+| Kotlin 轉換 | 現行 `tick(dtSec: Float, rawDtSec)`（`kt:311`）改為整數 ms 入口；`SystemClock.uptimeMillis` 差值轉整數 ms 後呼叫。量化規則（D-263-52 P-2）：每幀取整數 ms 交給 L2，小數餘數累加到下一幀，不捨棄；同一幀的 L1 計時一律使用量化後的時間，L1 與 L2 時間軸不分岔 |
 | 時區 | 請求內帶當下裝置偏移：Kotlin 經 `TimeZone.getDefault().getOffset(nowMs)/60000`；App 端亦可直接用 `Clock.getTimezoneOffsetMinutes()`。以請求值為準 |
 
 ### 6.2 PRNG
 
 1. 共用演算法：`mulberry32-v1`，種子由字串經 FNV-1a 32 位元雜湊（`prng.ts:54` `fnv1a32`、`:65` `createMulberry32`、`:78` `createSeededRandom`）。**L1 只在 App JS 執行**，故 L1 的 PRNG 無需 Kotlin 移植；**L2 的 Kotlin 移植**須逐位元移植（32 位元無號整數運算），不得改用 `kotlin.random.Random`。
 2. **抽取順序為契約的一部分**：L2 每個決策點的 `rng.next()` 呼叫次數與順序須與 TS 完全一致，fixture 中記錄每步預期的累計抽取次數（`rngDraws`）。L1 fixture 同樣記錄，但只在 TS 執行。
-3. **產品執行期種子（D-263-10，依 Architect 提案）：** L1 與 L2 各持獨立 `RandomGenerator`，以 `createSeededRandom` 建立；種子字串＝`<petId>:<層名 L1|L2>:<啟動時 Unix ms>`；每次 App 進程或懸浮窗服務啟動時重新建立（不持久化種子，也不要求跨啟動重現）。對照測試一律使用固定字串種子，不受影響。
+3. **產品執行期種子（D-263-10，依 Architect 提案）：** L1 與 L2 各持獨立 `RandomGenerator`，以 `createSeededRandom` 建立；種子字串＝`<petId>:<層名 L1|L2>:<啟動時 Unix ms>`；懸浮窗服務不持有寵物狀態（D-263-13），其 L2 種子字串改為 `overlay:L2:<服務啟動時 Unix ms>`（D-263-52 P-6）；每次 App 進程或懸浮窗服務啟動時重新建立（不持久化種子，也不要求跨啟動重現）。對照測試一律使用固定字串種子，不受影響。
 
 ### 6.3 對照案例（fixture）格式與位置
 
@@ -369,7 +369,7 @@ spike 為空運算，下列均 UNVERIFIED：長時間（>5 分鐘）背景、Doz
 | 行為決策常數（優先級門檻、窗口、冷卻、睡眠時段、閒置機率） | `BEHAVIOR_CONSTANTS`（`constants.ts:10`） | App／Web：直接 import。**Kotlin 不持有也不需要**（L1 經橋接） |
 | 互動時長（pet 1500／eat 2000／water 2000／play 2000；D-263-08） | 同上；`INTERACTION_DURATION_MS`（`constants.ts:35`，現為單一值 3000）須改為依指令分欄位 | 其他端不重述；Kotlin 只播放 L1 回覆的 `durationMs`；TC-05 等預期值**僅依此**同步修改，其他預期值不動 |
 | 睡眠判定（23:00～07:00） | `isSleepPeriod`（`behavior-engine.ts:222`）＋`SLEEP_START_HOUR`／`SLEEP_END_HOUR` | 僅 App JS；Kotlin 不判斷 |
-| 物理常數（重力、跳躍、MAX_DT_MS、行走速度） | `@shinuan/motion-physics`（`#324`） | Kotlin 讀同樣匯出之 JSON；來源初值取自 Kotlin 現行常數（`PerchGrid.kt`、`DesktopBehaviorEngine.kt` companion） |
+| 物理常數（重力、跳躍、MAX_DT_MS、行走速度） | `@shinuan/motion-physics`（`#324`） | 兩端各自持有常數（TS：`@shinuan/motion-physics`；Kotlin：`overlay/motion/MotionConstants.kt`），執行期都不讀檔；`tests/fixtures/behavior-layer/constants/motion-constants.json` 為比對基準，TS 與 Kotlin 各以測試核對自身常數與此 JSON 一致（D-263-52 P-4）；來源初值取自 Kotlin 現行常數（`PerchGrid.kt`、`DesktopBehaviorEngine.kt` companion） |
 | 觸控橢圓與反應表 | `packages/cat-rive-bridge/src/touch.ts` | Kotlin 移植＋fixture |
 | 生命動畫（眨眼、張望、轉身、尾巴）參數 | `packages/cat-rive-bridge/src/life-motion.ts` | Kotlin `LifeMotion.kt` 既有移植，沿用並補 fixture（UNVERIFIED：兩份是否逐行語意一致） |
 
