@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 import { ANIMATION_IDS, type AnimationId } from '@shinuan/contracts';
 import type { TouchRegion } from '../../cat-rive-bridge/src/touch';
 import type { MotionEvent, MotionPhase } from '../src/index';
@@ -12,12 +12,6 @@ import {
   type TouchRegionId,
 } from '../src/orchestration/index';
 
-// 型別層對照：本地 TouchRegionId 與 L3 TouchRegion 互相可指派（design.md §5）
-type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
-const touchRegionMatches: Same<TouchRegionId, TouchRegion> = true;
-// 型別層對照：LandedEvent 確為 MotionEvent 成員
-const landedIsMotionEvent: Same<Extract<MotionEvent, { type: 'Landed' }>, LandedEvent> = true;
-
 const ALL_PHASES: readonly MotionPhase[] = [
   'grounded',
   'walking',
@@ -30,8 +24,10 @@ const ALL_PHASES: readonly MotionPhase[] = [
 
 describe('mapBehaviorToIntent（BehaviorDecision → MotionIntent）', () => {
   it('型別對照成立', () => {
-    expect(touchRegionMatches).toBe(true);
-    expect(landedIsMotionEvent).toBe(true);
+    // 編譯期斷言（由 pnpm typecheck 保護）：本地 TouchRegionId 與 L3 TouchRegion 相同（design.md §5）
+    expectTypeOf<TouchRegionId>().toEqualTypeOf<TouchRegion>();
+    // LandedEvent 確為 MotionEvent 之 Landed 成員
+    expectTypeOf<LandedEvent>().toEqualTypeOf<Extract<MotionEvent, { type: 'Landed' }>>();
   });
 
   it.each<[LocomotionKind, string]>([

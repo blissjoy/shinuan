@@ -65,6 +65,29 @@ describe('collectModuleSpecifiers', () => {
   });
 });
 
+describe('collectModuleSpecifiers：跨行寫法（N-9）', () => {
+  it('from 與字串分行、import( 換行皆能擷取且行號正確', () => {
+    const src = "import {\n  a,\n} from\n  './a';\nconst c = import(\n  'x'\n);\nimport\n  'side';\n";
+    expect(collectModuleSpecifiers(src)).toEqual([
+      { line: 3, specifier: './a' },
+      { line: 5, specifier: 'x' },
+      { line: 8, specifier: 'side' },
+    ]);
+  });
+
+  it('跨行違規 import 仍被 import 白名單檢查抓到', () => {
+    const root = makeFixture({
+      files: {
+        'src/index.ts': "export { x } from './state';\n",
+        'src/state.ts': "import { y } from\n  'lodash';\nexport const x = y;\n",
+      },
+    });
+    const r = byName(root, 'motion-physics-imports');
+    expect(r?.ok).toBe(false);
+    expect(r?.details.join('\n')).toContain('lodash');
+  });
+});
+
 describe('runMotionPhysicsChecks：乾淨夾具', () => {
   it('五項全數通過', () => {
     const results = runMotionPhysicsChecks(makeFixture());

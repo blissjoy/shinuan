@@ -371,7 +371,9 @@ class DesktopBehaviorEngineL2FixtureGeneratorTest {
   fun generateOrVerifyL2Fixtures() {
     val outDir = System.getenv("SHINUAN_L2_FIXTURE_OUT")?.let { File(it) }
     val repoDir = File("../../../../tests/fixtures/behavior-layer/l2")
-    for (c in cases()) {
+    var verified = 0
+    val all = cases()
+    for (c in all) {
       val json = generate(c)
       if (outDir != null) {
         outDir.mkdirs()
@@ -379,8 +381,12 @@ class DesktopBehaviorEngineL2FixtureGeneratorTest {
         println("L2 fixture written: ${c.name}.json (${c.steps.size} steps)")
       } else {
         val f = File(repoDir, "${c.name}.json")
-        if (f.exists()) assertEquals("${c.name}.json 與 Kotlin 現行輸出不一致", json, f.readText(Charsets.UTF_8))
+        assertTrue("fixture 檔不存在：${f.path}", f.exists())
+        verified++
+        assertEquals("${c.name}.json 與 Kotlin 現行輸出不一致", json, f.readText(Charsets.UTF_8))
       }
     }
+    if (outDir == null) assertEquals("比對檔數須等於產生案例數", all.size, verified)
+    println("L2 fixture verified: $verified / ${all.size}")
   }
 }

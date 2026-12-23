@@ -459,16 +459,17 @@ const MOTION_PHYSICS_SPECIFIER_PATTERN = /^@shinuan\/motion-physics(\/|$)/;
  */
 export function collectModuleSpecifiers(source) {
   const found = [];
-  const lines = stripComments(String(source)).split(/\r?\n/);
-  lines.forEach((lineText, index) => {
-    for (const specPattern of MODULE_SPECIFIER_PATTERNS) {
-      specPattern.lastIndex = 0;
-      let match;
-      while ((match = specPattern.exec(lineText)) !== null) {
-        found.push({ line: index + 1, specifier: match[2] ?? '' });
-      }
+  // 對整份文字比對（\s 可跨行），使 from／import( 與字串分行的寫法也能擷取；行號取比對起點所在行。
+  const text = stripComments(String(source));
+  for (const specPattern of MODULE_SPECIFIER_PATTERNS) {
+    specPattern.lastIndex = 0;
+    let match;
+    while ((match = specPattern.exec(text)) !== null) {
+      const line = text.slice(0, match.index).split(/\r?\n/).length;
+      found.push({ line, specifier: match[2] ?? '' });
     }
-  });
+  }
+  found.sort((x, y) => x.line - y.line);
   return found;
 }
 

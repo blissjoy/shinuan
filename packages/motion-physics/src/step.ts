@@ -346,11 +346,24 @@ function toFrame(s: S): MotionFrame {
   };
 }
 
-export function stepMotion(state: MotionState, input: MotionStepInput): { state: MotionState; output: MotionStepOutput } {
+/** 單一尺寸有效性（對應 Kotlin setScreen :155-165：isFinite 且 > 0 才採用，否則保留前值）。 */
+function validDim(v: number): boolean {
+  return Number.isFinite(v) && v > 0;
+}
+
+export function stepMotion(state: MotionState, rawInput: MotionStepInput): { state: MotionState; output: MotionStepOutput } {
   const s: S = { ...state };
   const events: MotionEvent[] = [];
-  const { world } = input;
-  const screen = world.screen;
+  // 入口防護：寬／高／貓寬各自非有限或 <=0 時保留前次有效值（無前值則沿用輸入）。
+  const prev = state.screen;
+  const raw = rawInput.world.screen;
+  const screen = {
+    widthPx: validDim(raw.widthPx) || prev === null ? raw.widthPx : prev.widthPx,
+    heightPx: validDim(raw.heightPx) || prev === null ? raw.heightPx : prev.heightPx,
+    catWidthPx: validDim(raw.catWidthPx) || prev === null ? raw.catWidthPx : prev.catWidthPx,
+  };
+  const world: MotionWorld = { ...rawInput.world, screen };
+  const input: MotionStepInput = { ...rawInput, world };
 
   if (s.screen === null) {
     if (s.phase === 'falling') startFalling(s, world, events); // start()（:224）
