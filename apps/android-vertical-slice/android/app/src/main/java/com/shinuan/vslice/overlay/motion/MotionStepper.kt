@@ -12,7 +12,7 @@ import com.shinuan.vslice.overlay.motion.MotionGeometry.walkRange
 /**
  * L2 單步物理 stepMotion（#324 PR-2 批 2）：逐函式移植自 `packages/motion-physics/src/step.ts`，
  * 處理順序與亂數抽取次數／順序與 TS 相同（walk 1 次、run 2 次、折返 1 次、jump_to 未指定目標 1 次＋目標 X 1 次）。
- * 亂數只用 input.rng。不改輸入 state；本批尚未接入引擎。
+ * 亂數只用 input.rng。不改輸入 state；由 DesktopBehaviorEngine 每幀呼叫。
  */
 object MotionStepper {
   private const val JUMP_PREP_SEC: Double = MotionConstants.JUMP_PREP_MS / 1000.0
