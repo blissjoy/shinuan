@@ -48,6 +48,14 @@
       ]
     },
     {
+      "collection": "side_walk",
+      "registryFile": "assets/registry/side_walk.registry.json",
+      "runtimeManifest": "assets/cats/side_walk/manifest.json",
+      "coverageGlobs": [
+        "assets/cats/side_walk/*.png"
+      ]
+    },
+    {
       "collection": "scene",
       "registryFile": "assets/registry/scene.registry.json",
       "runtimeManifest": "assets/scene/manifest.json",

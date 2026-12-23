@@ -3241,6 +3241,218 @@
       }
     },
     {
+      "assetId": "poses:body_torso__pose_side_crouch__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_side_crouch__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_side_crouch__fur_base.png",
+        "sha256": "da6f566fac8c093f50b05e2e49a26798426a37bb8da606cf120bfb199edeb57e"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage1\\body_torso__pose_side_crouch__fur_base.png",
+        "rawSha256": "bffee9300609d501ec3c4933c0a98703a4d8c83635c46b9598ad5374495cf866",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "antigravity-image-generator（2026-12-22 生成）",
+          "model": "gemini-nano-banana-3",
+          "parameters": {
+            "state": "unknown",
+            "reason": "未留存逐資產生成參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "issue-comment",
+              "issue": 313,
+              "commentId": 7953500783
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-SIDEWALK-01 D7/D10 預處理（gemini-d7-d10-preprocess/v2）之逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "issue-comment",
+              "issue": 313,
+              "commentId": 7953500783
+            },
+            "recordedAt": "2026-12-22",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "issue-comment",
+                "issue": 313,
+                "commentId": 7953500783
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-01",
+                "decision": "D7"
+              }
+            ],
+            "boundSha256": "da6f566fac8c093f50b05e2e49a26798426a37bb8da606cf120bfb199edeb57e",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_side_crouch__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_side_crouch__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_side_crouch__linework.png",
+        "sha256": "8768c88816d5a7b13ecf6b51de79ffb6bef42f6af2814fa44ece07a759553ada"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage1\\body_torso__pose_side_crouch__linework.png",
+        "rawSha256": "d27864d7584055d86e7adde62ac7c72033f1fe2c7154a8b93e662774e1497278",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "antigravity-image-generator（2026-12-22 生成）",
+          "model": "gemini-nano-banana-3",
+          "parameters": {
+            "state": "unknown",
+            "reason": "未留存逐資產生成參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "issue-comment",
+              "issue": 313,
+              "commentId": 7953500783
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-SIDEWALK-01 D7/D10 預處理（gemini-d7-d10-preprocess/v2，線稿色 3A281E）之逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "issue-comment",
+              "issue": 313,
+              "commentId": 7953500783
+            },
+            "recordedAt": "2026-12-22",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "issue-comment",
+                "issue": 313,
+                "commentId": 7953500783
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-01",
+                "decision": "D7"
+              }
+            ],
+            "boundSha256": "8768c88816d5a7b13ecf6b51de79ffb6bef42f6af2814fa44ece07a759553ada",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
       "assetId": "poses:body_torso__pose_side_sleep__fur_base",
       "version": 1,
       "status": "processed",
@@ -5473,6 +5685,642 @@
             "boundSha256": "8b218a5643b1fd20ff9214185f16e6fe37f4bb40bbe724dd783efde2f260b241",
             "assetVersion": 1,
             "note": "PO 於 2026-12-22 14:12 核可 #309 素材入庫（handoff-to-claude.md）；雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_turn_15__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_turn_15__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_turn_15__fur_base.png",
+        "sha256": "fa9f593e7fd913d7e25cbd02d02e6a2460540d01aa2b1675e4c883a859bc5a6d"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage1\\body_torso__pose_turn_15__fur_base.png",
+        "rawSha256": "84b6bd8675a5d76ce45bf729eab7aea2bffa21bb2f0aa43c10ea48928f991f9d",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "antigravity-image-generator（2026-12-22 生成）",
+          "model": "gemini-nano-banana-3",
+          "parameters": {
+            "state": "unknown",
+            "reason": "未留存逐資產生成參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "issue-comment",
+              "issue": 313,
+              "commentId": 7953500783
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-SIDEWALK-01 D7/D10 預處理（gemini-d7-d10-preprocess/v2）之逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "issue-comment",
+              "issue": 313,
+              "commentId": 7953500783
+            },
+            "recordedAt": "2026-12-22",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "issue-comment",
+                "issue": 313,
+                "commentId": 7953500783
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-01",
+                "decision": "D7"
+              }
+            ],
+            "boundSha256": "fa9f593e7fd913d7e25cbd02d02e6a2460540d01aa2b1675e4c883a859bc5a6d",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_turn_15__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_turn_15__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_turn_15__linework.png",
+        "sha256": "4f763351f461f79db4e9ad354223bf0f4d602cb469fab9cba5fe26eb2249e1eb"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage1\\body_torso__pose_turn_15__linework.png",
+        "rawSha256": "946bc7ce5fb48299f709958921bd18c98674f0e87517a19d10f06707407d8527",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "antigravity-image-generator（2026-12-22 生成）",
+          "model": "gemini-nano-banana-3",
+          "parameters": {
+            "state": "unknown",
+            "reason": "未留存逐資產生成參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "issue-comment",
+              "issue": 313,
+              "commentId": 7953500783
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-SIDEWALK-01 D7/D10 預處理（gemini-d7-d10-preprocess/v2，線稿色 3A281E）之逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "issue-comment",
+              "issue": 313,
+              "commentId": 7953500783
+            },
+            "recordedAt": "2026-12-22",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "issue-comment",
+                "issue": 313,
+                "commentId": 7953500783
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-01",
+                "decision": "D7"
+              }
+            ],
+            "boundSha256": "4f763351f461f79db4e9ad354223bf0f4d602cb469fab9cba5fe26eb2249e1eb",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_turn_34__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_turn_34__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_turn_34__fur_base.png",
+        "sha256": "e216c839a0b4fc6e6367339f7eee583c28d0dae57eb10c602c925a665c40fd8a"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage1\\body_torso__pose_turn_34__fur_base.png",
+        "rawSha256": "ddc43486369d0a938247bd851b7ae5a42916867d33a298b2f6759bb65c74b186",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "antigravity-image-generator（2026-12-22 生成）",
+          "model": "gemini-nano-banana-3",
+          "parameters": {
+            "state": "unknown",
+            "reason": "未留存逐資產生成參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "issue-comment",
+              "issue": 313,
+              "commentId": 7953500783
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-SIDEWALK-01 D7/D10 預處理（gemini-d7-d10-preprocess/v2）之逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "issue-comment",
+              "issue": 313,
+              "commentId": 7953500783
+            },
+            "recordedAt": "2026-12-22",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "issue-comment",
+                "issue": 313,
+                "commentId": 7953500783
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-01",
+                "decision": "D7"
+              }
+            ],
+            "boundSha256": "e216c839a0b4fc6e6367339f7eee583c28d0dae57eb10c602c925a665c40fd8a",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_turn_34__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_turn_34__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_turn_34__linework.png",
+        "sha256": "38c57e86d40b856da600aa9c3e560e99354762f733b3837b4fd7b8d8b998c8b0"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage1\\body_torso__pose_turn_34__linework.png",
+        "rawSha256": "e999eb7785320c2e02639ebda9d46c82d1a26eca54213b914b7274561820c31c",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "antigravity-image-generator（2026-12-22 生成）",
+          "model": "gemini-nano-banana-3",
+          "parameters": {
+            "state": "unknown",
+            "reason": "未留存逐資產生成參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "issue-comment",
+              "issue": 313,
+              "commentId": 7953500783
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-SIDEWALK-01 D7/D10 預處理（gemini-d7-d10-preprocess/v2，線稿色 3A281E）之逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "issue-comment",
+              "issue": 313,
+              "commentId": 7953500783
+            },
+            "recordedAt": "2026-12-22",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "issue-comment",
+                "issue": 313,
+                "commentId": 7953500783
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-01",
+                "decision": "D7"
+              }
+            ],
+            "boundSha256": "38c57e86d40b856da600aa9c3e560e99354762f733b3837b4fd7b8d8b998c8b0",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_turn_profile__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_turn_profile__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_turn_profile__fur_base.png",
+        "sha256": "afafd81f336078cc8743f5ed78df66aeafc088e0c2cd0b7186dde0a9bffc60bc"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage1\\body_torso__pose_turn_profile__fur_base.png",
+        "rawSha256": "4707d0048aca58623be182fd77b43ea43c5ac1564601f5ac67307904da69e972",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "antigravity-image-generator（2026-12-22 生成）",
+          "model": "gemini-nano-banana-3",
+          "parameters": {
+            "state": "unknown",
+            "reason": "未留存逐資產生成參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "issue-comment",
+              "issue": 313,
+              "commentId": 7953500783
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-SIDEWALK-01 D7/D10 預處理（gemini-d7-d10-preprocess/v2）之逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "issue-comment",
+              "issue": 313,
+              "commentId": 7953500783
+            },
+            "recordedAt": "2026-12-22",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "issue-comment",
+                "issue": 313,
+                "commentId": 7953500783
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-01",
+                "decision": "D7"
+              }
+            ],
+            "boundSha256": "afafd81f336078cc8743f5ed78df66aeafc088e0c2cd0b7186dde0a9bffc60bc",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_turn_profile__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_turn_profile__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_turn_profile__linework.png",
+        "sha256": "ba8652703710304687d9e4ec43a9a5411b504d4e41f64821e03c61f832d3b09b"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage1\\body_torso__pose_turn_profile__linework.png",
+        "rawSha256": "a8135dc276f7ebf7eb77d1e146f14ce8a71622826e28a259bcd40b39092733bc",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "antigravity-image-generator（2026-12-22 生成）",
+          "model": "gemini-nano-banana-3",
+          "parameters": {
+            "state": "unknown",
+            "reason": "未留存逐資產生成參數紀錄"
+          },
+          "basis": [
+            {
+              "type": "issue-comment",
+              "issue": 313,
+              "commentId": 7953500783
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-SIDEWALK-01 D7/D10 預處理（gemini-d7-d10-preprocess/v2，線稿色 3A281E）之逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "issue-comment",
+              "issue": 313,
+              "commentId": 7953500783
+            },
+            "recordedAt": "2026-12-22",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-22",
+            "basis": [
+              {
+                "type": "issue-comment",
+                "issue": 313,
+                "commentId": 7953500783
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-01",
+                "decision": "D7"
+              }
+            ],
+            "boundSha256": "ba8652703710304687d9e4ec43a9a5411b504d4e41f64821e03c61f832d3b09b",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
           }
         ]
       },

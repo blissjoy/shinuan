@@ -10,6 +10,7 @@
     "poses",
     "limb_masks",
     "pattern_masks",
+    "side_walk",
     "scene"
   ]
 }

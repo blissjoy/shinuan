@@ -11,7 +11,7 @@
 ## 1. 設計摘要
 
 1. 新增一層**治理登錄檔（registry）**，和 runtime 清冊分開存放。runtime 清冊的格式、位置、內容都不動，兩邊只靠 asset ID 與 `runtimeRef` 關聯。
-2. 登錄檔是 **1 份 index＋9 份 collection＋1 份 evidence-index**，全部放在 `assets/registry/`（D2 Q2）。index 存 schema 版本、集合清單與覆蓋範圍、`source.rawPath` 的核准前綴設定、D12 排除範圍，以及 evidence-index 的位置。
+2. 登錄檔是 **1 份 index＋10 份 collection（#316 新增 `side_walk`）＋1 份 evidence-index**，全部放在 `assets/registry/`（D2 Q2）。index 存 schema 版本、集合清單與覆蓋範圍、`source.rawPath` 的核准前綴設定、D12 排除範圍，以及 evidence-index 的位置。
 3. asset ID 用 `<collection>:<key>`（D2 Q3）。既有 id／檔名主幹原樣沿用；asset ID 發出後不改、不重用。
 4. 缺證一律填 `{ "state": "unknown" | "na", "reason": "…" }`（D2 Q8）。禁止空字串、null、空陣列。
 5. `productionEligible` **不存在登錄檔裡**（D2 Q7），schema 只要看到這個欄位就拒絕；由 DEV-2 依第 7 節推導並寫進報告。
@@ -67,8 +67,9 @@
 assets/registry/index.json                        kind=index
 assets/registry/exotic_flat_face.registry.json    對應 assets/cats/exotic_flat_face/manifest.json（50）
 assets/registry/shared_variants.registry.json     對應 assets/cats/shared_variants/manifest.json（85）
-assets/registry/poses.registry.json               對應 assets/cats/poses/manifest.json（49）
+assets/registry/poses.registry.json               對應 assets/cats/poses/manifest.json（57；含 #316 側面走路轉身／蹲姿 8 張）
 assets/registry/limb_masks.registry.json          對應 assets/cats/limb_masks/manifest.json（16）
+assets/registry/side_walk.registry.json           對應 assets/cats/side_walk/manifest.json（23；#316 第 10 集合）
 assets/registry/scene.registry.json               對應 assets/scene/manifest.json（32）
 assets/registry/art_references.registry.json      對應 docs/art-references/*.png（6；2 張 JPG 不收，D4 R2-Q1）
 assets/registry/rive.registry.json                對應 assets/rive/shinuan_cat_core.manifest.json＋全部 .riv（6）
@@ -79,6 +80,8 @@ docs/architecture/asset-registry.schema.json      單一 schema；以 kind 區�
 ```
 
 **數量（D3）：** 六份 PNG 集合合計 272（原五份 204 張，加上 ART-02 的 pattern_masks 68 張）；原 S13／#258 的 204 張正式圖分母仍是原始五集合範圍，不因新增遮罩而改寫。原 DEV-3 第一版登記冊基準為 204＋參考圖 6（只收 PNG）＋.riv 6＋字型 2＝218；整合 ART-02 後現行總數為 272＋6＋6＋2＝286。`docs/art-references/` 內的 JPG 2 張（`mom_exotic_cream`、`ANCHOR_01_master_grayscale_cat`）不登錄、不列入 `coverageGlobs`，也不屬 `index.exclusions`；若被其他條目引用，以 `content-hash` 參照記錄（第 12.2 節）。DEV-2 報告要把兩個數字分開列。啟動圖示 20 張依 D12 寫在 `index.exclusions`。
+
+**側面走路 stage1（#316，Part of #292／Refs #313）：** 新增第 10 集合 `side_walk`（23 張，`assetId` 前綴 `side_walk:`），並於 `poses` 補登 8 張（49→57）；七份 PNG 集合合計 331、含參考圖 6＋.riv 6＋字型 2 之現行總數為 331＋14＝345。`collectionName`／`assetId` 前綴與 `collections` `maxItems` 已於 schema 擴充，`pipeline-config.json` 的 `formalPngCollections` 納入 `side_walk`，`verify-all` 一併驗證。此 31 張為 AI 生成暫定授權（比照 ART-01 D9），狀態 `processed`。
 
 ### 3.2 關聯規則（runtime 清冊不改格式）
 
@@ -339,7 +342,7 @@ fixtures 的 `dev2-only/` 共 10 份：schema 應通過，由 DEV-2 另行判定
 
 ### 11.1 DEV-2（#271）驗證 CLI
 
-- **輸入：** `assets/registry/index.json`、9 份 collection、`assets/registry/evidence/index.json`、證據副本、`docs/architecture/asset-registry.schema.json`、7 份有清冊集合的 runtime 清冊、coverageGlobs 列出的實檔；環境變數 `rootEnvVar`。
+- **輸入：** `assets/registry/index.json`、10 份 collection、`assets/registry/evidence/index.json`、證據副本、`docs/architecture/asset-registry.schema.json`、7 份有清冊集合的 runtime 清冊、coverageGlobs 列出的實檔；環境變數 `rootEnvVar`。
 - **驗證器：** ajv，使用 Draft 2020-12 入口，`strict: true`、`allErrors: true`（本任務 schema 已通過 strict 編譯）。schema 錯誤訊息會回顯原值，DEV-2 必須自己產生遮罩後的報告。
 - **檢查順序：** (1) JSON 解析，(2) schema，(3) 路徑檢查（任何讀檔之前），(4) 跨檔、跨條目、證據副本雜湊，(5) 第 6 節推導。
 - **報告：** JSON＋Markdown。JSON 建議 `{reportSchemaVersion, baseSha, summary{registryTotal, formalPngDenominator:204, byCollection{}, pass, fail, warn, unavailable, productionEligibleTrue, licenseBasisAfterTheFact}, findings[{code, severity, assetId|evidenceId, field}], derived[{assetId, productionEligible, licenseBasis, reasons[]}]}`。findings 不放路徑全文、不放證據內容。
