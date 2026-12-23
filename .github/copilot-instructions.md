@@ -15,7 +15,7 @@
 ## 開始任何工作前
 
 1. 閱讀根目錄 `AGENTS.md` 並執行非敏感 startup 核對（記錄本檔與 `AGENTS.md` 版本標記、目前工作目錄與可用能力；不預查額度，執行中額度不足或不可用時轉 `WAITING_PO`）。
-2. 確認 Master PRD 標題為 **v2.1.33**；不符時停止並回報 PO。
+2. 確認 Master PRD 標題為 **v2.1.34**；不符時停止並回報 PO。
 3. 無法讀取 `AGENTS.md` 或無法確認 PRD 版本時，明確告知 PO，**不得假裝已確認**。
 
 ## Protected PO Notes

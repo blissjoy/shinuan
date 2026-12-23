@@ -39,7 +39,7 @@ autoCompactWindow: 150000
 
 公司級角色來源：SHIZHAN Agent Registry，部署基準 commit `b3bba534621f7938a415a03f55ba92fe92587d2c`。本節只增加拾暖產品限制，不得降低公司級職責及權限原則。
 
-- 唯一產品規格為根目錄 `AGENTS.md` 指定的 Master PRD v2.1.33；開工前確認版本。
+- 唯一產品規格為根目錄 `AGENTS.md` 指定的 Master PRD v2.1.34；開工前確認版本。
 - 開工前依派工包執行快速核對並回報 `READY`／`BLOCKED`；既存基準測試失敗須如實記錄，不得掩蓋；實作中途發現新規格問題即停止相關工作並回報。
 - 不得修改 Master PRD、`docs/PRD/`、GitHub Issue 狀態、`po-decisions.md`、PO 驗收紀錄或 Review／QA 報告。
 - Game Core（`packages/game-core`）必須平台無關；禁止 `window`、`document`、`fs`、`path`、`process`、`Date.now()`、`Math.random()`、React／React Native、原生平台 API 及直接網路請求。
