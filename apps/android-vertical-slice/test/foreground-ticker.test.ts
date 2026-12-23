@@ -175,9 +175,13 @@ describe('N6／N7 createTickRunner', () => {
     expect(errs).toHaveLength(1);
     expect(r2.results).toEqual([]);
   });
-  it('取樣失敗時安靜略過', async () => {
+  it('取樣失敗時略過本次 tick、不推進，並交 onError 記錄', async () => {
     const r = rig();
-    await createTickRunner({ ...r.base, sample: async () => { throw new Error('clock'); } })();
+    const errs: unknown[] = [];
+    await createTickRunner({ ...r.base, sample: async () => { throw new Error('clock'); }, onError: (e) => errs.push(e) })();
     expect(r.results).toEqual([]);
+    expect(r.calls).toEqual([]);
+    expect(errs).toHaveLength(1);
+    expect((errs[0] as Error).message).toBe('clock');
   });
 });

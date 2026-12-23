@@ -108,7 +108,9 @@ export function createTickRunner<S, R>(deps: TickRunnerDeps<S, R>): () => Promis
         let s: S;
         try {
           s = await deps.sample();
-        } catch {
+        } catch (e) {
+          // Codex R1 NB：取樣失敗略過本次 tick，但交 onError 留下診斷記錄。
+          deps.onError?.(e);
           return;
         }
         const r = await deps.advanceInMemory(s);
