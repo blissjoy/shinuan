@@ -81,9 +81,9 @@ describe('compose-service 資產池（注入 fs 版 fetchBytes ＋ fake native c
       expect(entry!.path).toBe(`../../../../assets/cats/shared_variants/${f}`);
     }
     // 與測試用 FILES（排除 ANCHOR）一致：Metro 對照表鍵集合 === 兩目錄合成檔名集合
-    // #252：另含 assets/cats/poses 專用姿勢資產 57 張（含 #316 側面走路 8 張；FILES 不含，避免其他測試池意外變 24 槽）
+    // #252：另含 assets/cats/poses 專用姿勢資產 77 張（含 #316 側面走路 8 張；FILES 不含，避免其他測試池意外變 24 槽）
     const poses = readdirSync(join(CATS_DIR, 'poses')).filter((f) => f.endsWith('.png'));
-    expect(poses.length).toBe(57);
+    expect(poses.length).toBe(77);
     for (const f of poses) expect(names).toContain(f);
     const limbs = readdirSync(join(CATS_DIR, 'limb_masks')).filter((f) => f.endsWith('.png'));
     expect(limbs).toHaveLength(16);

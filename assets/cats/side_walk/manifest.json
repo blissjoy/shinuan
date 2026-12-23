@@ -292,7 +292,7 @@
       }
     }
   },
-  "filesCount": 23,
+  "filesCount": 34,
   "files": [
     {
       "file": "side_torso__normal__fur_base.png",
@@ -523,6 +523,116 @@
       "height": 1024,
       "bytes": 56648,
       "sha256": "424644de44b0695983887417983b943e1282bac4fd501a38416b9702ea3f24e3"
+    },
+    {
+      "file": "side_torso__normal__mask_tabby_mackerel.png",
+      "partId": "side_torso",
+      "variantId": "normal",
+      "layer": "mask_tabby_mackerel",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 49372,
+      "sha256": "3bc9f98721c965d1aa159c8d88f41e84da6d3d3fd145c5b7eeec7211e89d40af"
+    },
+    {
+      "file": "side_torso__normal__mask_bicolor_tuxedo.png",
+      "partId": "side_torso",
+      "variantId": "normal",
+      "layer": "mask_bicolor_tuxedo",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 22131,
+      "sha256": "786e663b74736fbd44465e631fd05b4df35f51ca96883451c99a2e3f89c516d5"
+    },
+    {
+      "file": "side_torso__normal__mask_calico_patch_a.png",
+      "partId": "side_torso",
+      "variantId": "normal",
+      "layer": "mask_calico_patch_a",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 25121,
+      "sha256": "2518385e0a376e16e3d285a1e58804f8e0da3e4dbf826c6c614cd71924dc1c99"
+    },
+    {
+      "file": "side_torso__normal__mask_calico_patch_b.png",
+      "partId": "side_torso",
+      "variantId": "normal",
+      "layer": "mask_calico_patch_b",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 20198,
+      "sha256": "434391149117e0b4edf587e669c8cd3841d99bbb51f3c1973e0bce22f65da493"
+    },
+    {
+      "file": "side_torso__normal__mask_starry_rare.png",
+      "partId": "side_torso",
+      "variantId": "normal",
+      "layer": "mask_starry_rare",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 56528,
+      "sha256": "0fca424ff74131aa5c4053150cdc65b418ebe102f0f31621923e6ce4c53ac39f"
+    },
+    {
+      "file": "side_head__normal__mask_tabby_mackerel.png",
+      "partId": "side_head",
+      "variantId": "normal",
+      "layer": "mask_tabby_mackerel",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 28107,
+      "sha256": "c56df22213c203f302c0ad5bfd35ef7c3ba91cd7521b691f2fe2adc6daed522e"
+    },
+    {
+      "file": "side_head__normal__mask_bicolor_tuxedo.png",
+      "partId": "side_head",
+      "variantId": "normal",
+      "layer": "mask_bicolor_tuxedo",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 25669,
+      "sha256": "f1d6c09383822a8fceb613f62b12932a999873eedde9816e178e6aebcdad0e61"
+    },
+    {
+      "file": "side_head__normal__mask_calico_patch_a.png",
+      "partId": "side_head",
+      "variantId": "normal",
+      "layer": "mask_calico_patch_a",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 24611,
+      "sha256": "3e0c1acd3cf95922c61a3c71b403ab95d23ba52649ebc43e6a5906322f116a22"
+    },
+    {
+      "file": "side_head__normal__mask_calico_patch_b.png",
+      "partId": "side_head",
+      "variantId": "normal",
+      "layer": "mask_calico_patch_b",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 13268,
+      "sha256": "3754f427896f3cdbc83acb897de83ade20b579c6299c972316083b2b3645662d"
+    },
+    {
+      "file": "side_head__normal__mask_starry_rare.png",
+      "partId": "side_head",
+      "variantId": "normal",
+      "layer": "mask_starry_rare",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 55111,
+      "sha256": "fe756c656de5bbc195254106ad578be4648d5be1917b79a9bf5e6aa5631dc9dc"
+    },
+    {
+      "file": "side_head__normal__mask_colorpoint.png",
+      "partId": "side_head",
+      "variantId": "normal",
+      "layer": "mask_colorpoint",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 42713,
+      "sha256": "c3664fd1ce34814555ab785c61afe88adfce240f2907ec33cb20e4c98c44dd85"
     }
   ]
 }
