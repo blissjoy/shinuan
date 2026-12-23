@@ -1,0 +1,142 @@
+/**
+ * App 首頁房間版面的純 TS 檢視層（#333）：房間座標、家具、貓、陰影與提示圖的唯一數值來源。
+ *
+ * 房間座標為 768×1376，首頁只顯示 y 300～1371；換算到螢幕一律用 `toStageRect`。
+ */
+
+export interface RoomRect {
+  readonly left: number;
+  readonly top: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** 左、上、右、下；右與下為「最大不透明像素索引 + 1」。 */
+export interface Edges {
+  readonly left: number;
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+}
+
+export const HOME_ROOM_SIZE = Object.freeze({ width: 768, height: 1376 });
+/** 首頁實際顯示的房間 y 範圍。 */
+export const HOME_ROOM_VIEW = Object.freeze({ top: 300, bottom: 1371 });
+export const HOME_STAGE_MAX_WIDTH = 480;
+
+export const HOME_BACKGROUND_PATHS = Object.freeze({
+  day: 'assets/scene/backgrounds/room_bg__warm_day_empty.png',
+  night: 'assets/scene/backgrounds/room_bg__cozy_night_empty.png',
+});
+export const HOME_BACKGROUND_RECT: RoomRect = Object.freeze({ left: 0, top: 0, ...HOME_ROOM_SIZE });
+
+export type HomeFurnitureId = 'curtain' | 'shelf' | 'plant' | 'cushion' | 'rug';
+
+export interface HomeFurniture {
+  readonly id: HomeFurnitureId;
+  readonly path: string;
+  /** 圖檔尺寸（px）。 */
+  readonly image: { readonly width: number; readonly height: number };
+  /** 圖檔內的不透明範圍（px）。 */
+  readonly opaque: Edges;
+  /** 不透明部分在房間中的目標矩形。 */
+  readonly target: Edges;
+}
+
+const edges = (left: number, top: number, right: number, bottom: number): Edges => Object.freeze({ left, top, right, bottom });
+
+const furniture = (id: HomeFurnitureId, file: string, width: number, height: number, opaque: Edges, target: Edges): HomeFurniture =>
+  Object.freeze({ id, path: `assets/scene/furniture/${file}`, image: Object.freeze({ width, height }), opaque, target });
+
+/** 由後往前的繪製順序。 */
+export const HOME_FURNITURE: readonly HomeFurniture[] = Object.freeze([
+  furniture('curtain', 'furn_curtain_linen.png', 660, 1170, edges(4, 4, 656, 795), edges(2, 362, 414, 862)),
+  furniture('shelf', 'furn_shelf_wood.png', 1480, 240, edges(4, 2, 1476, 238), edges(425, 640, 735, 690)),
+  furniture('plant', 'furn_plant_potted.png', 480, 1120, edges(4, 284, 476, 1116), edges(-48, 853, 92, 1100)),
+  furniture('cushion', 'furn_cushion_cream.png', 1200, 400, edges(4, 32, 1196, 367), edges(522, 1046, 852, 1139)),
+  furniture('rug', 'furn_rug_woven.png', 1280, 370, edges(181, 4, 1099, 366), edges(86, 1122, 682, 1357)),
+]);
+
+/** 睡覺時疊在家具上的同圖剪影。 */
+export const HOME_NIGHT_TINT = Object.freeze({ color: '#00001A', opacity: 0.4 });
+
+/** 整張家具圖（含透明邊）在房間中的矩形：以目標寬度與左上角決定等比例縮放。 */
+export function furnitureImageRect(f: HomeFurniture): RoomRect {
+  const k = (f.target.right - f.target.left) / (f.opaque.right - f.opaque.left);
+  return {
+    left: f.target.left - f.opaque.left * k,
+    top: f.target.top - f.opaque.top * k,
+    width: f.image.width * k,
+    height: f.image.height * k,
+  };
+}
+
+/** 貓的 Rive 正方形畫布（以 1024 畫布量測坐姿）與在房間中的落點。 */
+export const HOME_CAT = Object.freeze({
+  canvas: 1024,
+  bodyLeft: 195,
+  bodyRight: 825,
+  feetY: 919,
+  roomBodyWidth: 180,
+  roomCenterX: 384,
+  roomFeetY: 1255,
+});
+
+export function catRoomRect(): RoomRect {
+  const { canvas, bodyLeft, bodyRight, feetY, roomBodyWidth, roomCenterX, roomFeetY } = HOME_CAT;
+  const side = (roomBodyWidth * canvas) / (bodyRight - bodyLeft);
+  const k = side / canvas;
+  return {
+    left: roomCenterX - ((bodyLeft + bodyRight) / 2) * k,
+    top: roomFeetY - feetY * k,
+    width: side,
+    height: side,
+  };
+}
+
+export interface ShadowLayer {
+  /** 橢圓外框（房間座標）。 */
+  readonly rect: RoomRect;
+  readonly color: string;
+}
+
+const shadowLayer = (widthRatio: number, heightRatio: number, alpha: number): ShadowLayer => {
+  const width = 190 * widthRatio;
+  const height = 34 * heightRatio;
+  return Object.freeze({
+    rect: Object.freeze({ left: HOME_CAT.roomCenterX - width / 2, top: 1251 - height / 2, width, height }),
+    color: `rgba(70, 42, 24, ${alpha})`,
+  });
+};
+
+/** 接觸陰影，由外（淡）到內（深）疊加。 */
+export const HOME_SHADOW_LAYERS: readonly ShadowLayer[] = Object.freeze([
+  shadowLayer(1, 1, 0.1),
+  shadowLayer(0.86, 0.78, 0.12),
+  shadowLayer(0.72, 0.55, 0.18),
+]);
+
+const CUE_SIZE = 96;
+
+/** 提示圖矩形：`raised` 為睡覺／摸頭類提示（貓的右上），否則為地面道具（左下）。 */
+export function cueRoomRect(raised: boolean): RoomRect {
+  const at = raised ? { left: 470, top: 960 } : { left: 200, top: 1230 };
+  return { ...at, width: CUE_SIZE, height: CUE_SIZE };
+}
+
+/** 舞台尺寸（dp）：寬等於內容寬、上限 480；尚未量到內容寬時為 0。 */
+export function homeStageSize(contentWidth: number): { width: number; height: number } {
+  const width = contentWidth > 0 ? Math.min(contentWidth, HOME_STAGE_MAX_WIDTH) : 0;
+  return { width, height: (width * (HOME_ROOM_VIEW.bottom - HOME_ROOM_VIEW.top)) / HOME_ROOM_SIZE.width };
+}
+
+/** 房間座標矩形 → 舞台內的 dp 矩形。 */
+export function toStageRect(rect: RoomRect, stageWidth: number): RoomRect {
+  const scale = stageWidth / HOME_ROOM_SIZE.width;
+  return {
+    left: rect.left * scale,
+    top: (rect.top - HOME_ROOM_VIEW.top) * scale,
+    width: rect.width * scale,
+    height: rect.height * scale,
+  };
+}
