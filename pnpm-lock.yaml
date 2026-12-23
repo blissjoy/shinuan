@@ -281,6 +281,12 @@ importers:
 
   packages/mobile-overlay-core: {}
 
+  packages/motion-physics:
+    dependencies:
+      '@shinuan/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+
   packages/storage-json:
     dependencies:
       '@shinuan/contracts':
