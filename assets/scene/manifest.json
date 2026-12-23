@@ -258,6 +258,22 @@
       }
     },
     {
+      "path": "assets/scene/backgrounds/room_bg__cozy_night_empty.png",
+      "category": "background",
+      "sha256": "1128f8066046832a2e31fabece44d5bd7f90bd605d51d718bc4f7100cc7f2f3c",
+      "bytes": 5276435,
+      "width": 1536,
+      "height": 2752,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-333-room-parts/cutouts/room_bg__cozy_night.png",
+        "sha256": "1128f8066046832a2e31fabece44d5bd7f90bd605d51d718bc4f7100cc7f2f3c"
+      }
+    },
+    {
       "path": "assets/scene/backgrounds/room_bg__father_room.png",
       "category": "background",
       "sha256": "e544708c561074def7ad2ae9b0314f231c949666ee4a56a29b6a06274256a220",
@@ -319,6 +335,102 @@
       "source": {
         "path": "art-assets/batches/batch-01/room_bg__warm_day.png",
         "sha256": "0300b3df38a26874ae7717b585f240795fde3a5e11ef9b4ad85c33cc01c3e405"
+      }
+    },
+    {
+      "path": "assets/scene/backgrounds/room_bg__warm_day_empty.png",
+      "category": "background",
+      "sha256": "9b4a8618212eee92fe7c2ba34bfa75e5d9fd67841445c1f4e760dd66645b815d",
+      "bytes": 6106244,
+      "width": 1536,
+      "height": 2752,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-333-room-parts/cutouts/room_bg__warm_day.png",
+        "sha256": "9b4a8618212eee92fe7c2ba34bfa75e5d9fd67841445c1f4e760dd66645b815d"
+      }
+    },
+    {
+      "path": "assets/scene/furniture/furn_curtain_linen.png",
+      "category": "furniture",
+      "sha256": "3a71fe6b956e54d402b9f815179778bdb9d3795a6b3caa00eba87bf3824f3464",
+      "bytes": 450404,
+      "width": 660,
+      "height": 1170,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-333-room-parts/cutouts/furn_curtain_linen.png",
+        "sha256": "3a71fe6b956e54d402b9f815179778bdb9d3795a6b3caa00eba87bf3824f3464"
+      }
+    },
+    {
+      "path": "assets/scene/furniture/furn_cushion_cream.png",
+      "category": "furniture",
+      "sha256": "848bd63616cfef91620d24cb3a6f86930f4bf5cb155600fbb324122b4d72f5dc",
+      "bytes": 613270,
+      "width": 1200,
+      "height": 400,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-333-room-parts/cutouts/furn_cushion_cream.png",
+        "sha256": "848bd63616cfef91620d24cb3a6f86930f4bf5cb155600fbb324122b4d72f5dc"
+      }
+    },
+    {
+      "path": "assets/scene/furniture/furn_plant_potted.png",
+      "category": "furniture",
+      "sha256": "a382a3d6a72194d02735cd2ea458f73604a2084b8723ffa554e3686aa82a785b",
+      "bytes": 527322,
+      "width": 480,
+      "height": 1120,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-333-room-parts/cutouts/furn_plant_potted.png",
+        "sha256": "a382a3d6a72194d02735cd2ea458f73604a2084b8723ffa554e3686aa82a785b"
+      }
+    },
+    {
+      "path": "assets/scene/furniture/furn_rug_woven.png",
+      "category": "furniture",
+      "sha256": "b86124ab82627ee0953b409b8fa2197db9cc59d2e82ec4ca3530dd6dacea6cdb",
+      "bytes": 613653,
+      "width": 1280,
+      "height": 370,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-333-room-parts/cutouts/furn_rug_woven.png",
+        "sha256": "b86124ab82627ee0953b409b8fa2197db9cc59d2e82ec4ca3530dd6dacea6cdb"
+      }
+    },
+    {
+      "path": "assets/scene/furniture/furn_shelf_wood.png",
+      "category": "furniture",
+      "sha256": "37ef4c7efa762abb0d6d1898cf0689d9085f2e16fbc84b4849a213f56c8371b5",
+      "bytes": 327071,
+      "width": 1480,
+      "height": 240,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-333-room-parts/cutouts/furn_shelf_wood.png",
+        "sha256": "37ef4c7efa762abb0d6d1898cf0689d9085f2e16fbc84b4849a213f56c8371b5"
       }
     },
     {

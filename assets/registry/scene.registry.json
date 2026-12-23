@@ -5,6 +5,476 @@
   "runtimeManifest": "assets/scene/manifest.json",
   "assets": [
     {
+      "assetId": "scene:furn_curtain_linen",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_curtain_linen.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_curtain_linen.png",
+        "sha256": "3a71fe6b956e54d402b9f815179778bdb9d3795a6b3caa00eba87bf3824f3464"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-333-room-parts\\cutouts\\furn_curtain_linen.png",
+        "rawSha256": "3a71fe6b956e54d402b9f815179778bdb9d3795a6b3caa00eba87bf3824f3464",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-ROOM-01（#335）素材由 PO 於 Gemini 網頁版生成，提示詞未逐資產綁定 registry evidence 索引"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "PO 於 Gemini 網頁版手動生成（SHINUAN-ART-ROOM-01 D1）；未記錄逐張模型與參數"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-ROOM-01（#335／batch-333-room-parts）去背與合成預覽之逐資產加工證據尚未建立符合 registry processing schema 的紀錄；入庫位元組與 Dropbox cutouts 相同"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-ROOM-01",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-ROOM-01",
+                "decision": "D2"
+              }
+            ],
+            "boundSha256": "3a71fe6b956e54d402b9f815179778bdb9d3795a6b3caa00eba87bf3824f3464",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-23 目視驗收通過（D2）並授權入庫（D3）；雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:furn_cushion_cream",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_cushion_cream.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_cushion_cream.png",
+        "sha256": "848bd63616cfef91620d24cb3a6f86930f4bf5cb155600fbb324122b4d72f5dc"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-333-room-parts\\cutouts\\furn_cushion_cream.png",
+        "rawSha256": "848bd63616cfef91620d24cb3a6f86930f4bf5cb155600fbb324122b4d72f5dc",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-ROOM-01（#335）素材由 PO 於 Gemini 網頁版生成，提示詞未逐資產綁定 registry evidence 索引"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "PO 於 Gemini 網頁版手動生成（SHINUAN-ART-ROOM-01 D1）；未記錄逐張模型與參數"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-ROOM-01（#335／batch-333-room-parts）去背與合成預覽之逐資產加工證據尚未建立符合 registry processing schema 的紀錄；入庫位元組與 Dropbox cutouts 相同"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-ROOM-01",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-ROOM-01",
+                "decision": "D2"
+              }
+            ],
+            "boundSha256": "848bd63616cfef91620d24cb3a6f86930f4bf5cb155600fbb324122b4d72f5dc",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-23 目視驗收通過（D2）並授權入庫（D3）；雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:furn_plant_potted",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_plant_potted.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_plant_potted.png",
+        "sha256": "a382a3d6a72194d02735cd2ea458f73604a2084b8723ffa554e3686aa82a785b"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-333-room-parts\\cutouts\\furn_plant_potted.png",
+        "rawSha256": "a382a3d6a72194d02735cd2ea458f73604a2084b8723ffa554e3686aa82a785b",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-ROOM-01（#335）素材由 PO 於 Gemini 網頁版生成，提示詞未逐資產綁定 registry evidence 索引"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "PO 於 Gemini 網頁版手動生成（SHINUAN-ART-ROOM-01 D1）；未記錄逐張模型與參數"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-ROOM-01（#335／batch-333-room-parts）去背與合成預覽之逐資產加工證據尚未建立符合 registry processing schema 的紀錄；入庫位元組與 Dropbox cutouts 相同"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-ROOM-01",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-ROOM-01",
+                "decision": "D2"
+              }
+            ],
+            "boundSha256": "a382a3d6a72194d02735cd2ea458f73604a2084b8723ffa554e3686aa82a785b",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-23 目視驗收通過（D2）並授權入庫（D3）；雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:furn_rug_woven",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_rug_woven.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_rug_woven.png",
+        "sha256": "b86124ab82627ee0953b409b8fa2197db9cc59d2e82ec4ca3530dd6dacea6cdb"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-333-room-parts\\cutouts\\furn_rug_woven.png",
+        "rawSha256": "b86124ab82627ee0953b409b8fa2197db9cc59d2e82ec4ca3530dd6dacea6cdb",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-ROOM-01（#335）素材由 PO 於 Gemini 網頁版生成，提示詞未逐資產綁定 registry evidence 索引"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "PO 於 Gemini 網頁版手動生成（SHINUAN-ART-ROOM-01 D1）；未記錄逐張模型與參數"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-ROOM-01（#335／batch-333-room-parts）去背與合成預覽之逐資產加工證據尚未建立符合 registry processing schema 的紀錄；入庫位元組與 Dropbox cutouts 相同"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-ROOM-01",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-ROOM-01",
+                "decision": "D2"
+              }
+            ],
+            "boundSha256": "b86124ab82627ee0953b409b8fa2197db9cc59d2e82ec4ca3530dd6dacea6cdb",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-23 目視驗收通過（D2）並授權入庫（D3）；雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:furn_shelf_wood",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_shelf_wood.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_shelf_wood.png",
+        "sha256": "37ef4c7efa762abb0d6d1898cf0689d9085f2e16fbc84b4849a213f56c8371b5"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-333-room-parts\\cutouts\\furn_shelf_wood.png",
+        "rawSha256": "37ef4c7efa762abb0d6d1898cf0689d9085f2e16fbc84b4849a213f56c8371b5",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-ROOM-01（#335）素材由 PO 於 Gemini 網頁版生成，提示詞未逐資產綁定 registry evidence 索引"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "PO 於 Gemini 網頁版手動生成（SHINUAN-ART-ROOM-01 D1）；未記錄逐張模型與參數"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-ROOM-01（#335／batch-333-room-parts）去背與合成預覽之逐資產加工證據尚未建立符合 registry processing schema 的紀錄；入庫位元組與 Dropbox cutouts 相同"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-ROOM-01",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-ROOM-01",
+                "decision": "D2"
+              }
+            ],
+            "boundSha256": "37ef4c7efa762abb0d6d1898cf0689d9085f2e16fbc84b4849a213f56c8371b5",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-23 目視驗收通過（D2）並授權入庫（D3）；雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
       "assetId": "scene:ico_01_back_arrow",
       "version": 1,
       "status": "processed",
@@ -5906,6 +6376,100 @@
       }
     },
     {
+      "assetId": "scene:room_bg__cozy_night_empty",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/backgrounds/room_bg__cozy_night_empty.png"
+      },
+      "output": {
+        "file": "assets/scene/backgrounds/room_bg__cozy_night_empty.png",
+        "sha256": "1128f8066046832a2e31fabece44d5bd7f90bd605d51d718bc4f7100cc7f2f3c"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-333-room-parts\\cutouts\\room_bg__cozy_night.png",
+        "rawSha256": "1128f8066046832a2e31fabece44d5bd7f90bd605d51d718bc4f7100cc7f2f3c",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-ROOM-01（#335）素材由 PO 於 Gemini 網頁版生成，提示詞未逐資產綁定 registry evidence 索引"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "PO 於 Gemini 網頁版手動生成（SHINUAN-ART-ROOM-01 D1）；未記錄逐張模型與參數"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-ROOM-01（#335／batch-333-room-parts）去背與合成預覽之逐資產加工證據尚未建立符合 registry processing schema 的紀錄；入庫位元組與 Dropbox cutouts 相同"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-ROOM-01",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-ROOM-01",
+                "decision": "D2"
+              }
+            ],
+            "boundSha256": "1128f8066046832a2e31fabece44d5bd7f90bd605d51d718bc4f7100cc7f2f3c",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-23 目視驗收通過（D2）並授權入庫（D3）；雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
       "assetId": "scene:room_bg__father_room",
       "version": 1,
       "status": "processed",
@@ -6714,6 +7278,100 @@
       "history": {
         "state": "na",
         "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "scene:room_bg__warm_day_empty",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/backgrounds/room_bg__warm_day_empty.png"
+      },
+      "output": {
+        "file": "assets/scene/backgrounds/room_bg__warm_day_empty.png",
+        "sha256": "9b4a8618212eee92fe7c2ba34bfa75e5d9fd67841445c1f4e760dd66645b815d"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-333-room-parts\\cutouts\\room_bg__warm_day.png",
+        "rawSha256": "9b4a8618212eee92fe7c2ba34bfa75e5d9fd67841445c1f4e760dd66645b815d",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-ART-ROOM-01（#335）素材由 PO 於 Gemini 網頁版生成，提示詞未逐資產綁定 registry evidence 索引"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "PO 於 Gemini 網頁版手動生成（SHINUAN-ART-ROOM-01 D1）；未記錄逐張模型與參數"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-ART-ROOM-01（#335／batch-333-room-parts）去背與合成預覽之逐資產加工證據尚未建立符合 registry processing schema 的紀錄；入庫位元組與 Dropbox cutouts 相同"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-ROOM-01",
+                "decision": "D1"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-ROOM-01",
+                "decision": "D2"
+              }
+            ],
+            "boundSha256": "9b4a8618212eee92fe7c2ba34bfa75e5d9fd67841445c1f4e760dd66645b815d",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-23 目視驗收通過（D2）並授權入庫（D3）；雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
       }
     },
     {
