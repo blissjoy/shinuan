@@ -359,3 +359,27 @@ describe('§8-6／7 單一寫入者、回前景補算、清除', () => {
     expect(fresh.state.pet.coins).toBe(200);
   });
 });
+
+describe('#325 批 2b 前景定時推進 advanceInMemory（P-7 T1）', () => {
+  it('只推進記憶體狀態、不寫存檔；之後的互動以更新後的時鐘為準', async () => {
+    const s = await sessionFor(withoutQuirks);
+    const r = await s.session.advanceInMemory(sampleAt(T0 + 3_600_000));
+    expect(r.ok).toBe(true);
+    expect(s.log.sets).toBe(0);
+    expect(s.session.getEngine().getState().pet.lastSimulatedAt).toBe(T0 + 3_600_000);
+    const n = await s.session.applyInteraction('pet', sampleAt(T0 + 3_660_000));
+    expect(n.ok).toBe(true);
+    expect(s.log.sets).toBe(1);
+  });
+  it('時鐘回撥被拒、不寫存檔；與互動共用佇列依序執行', async () => {
+    const s = await sessionFor(withoutQuirks);
+    const [a, b] = await Promise.all([
+      s.session.advanceInMemory(sampleAt(T0 + 600_000)),
+      s.session.advanceInMemory(sampleAt(T0 + 60_000)),
+    ]);
+    expect(a.ok).toBe(true);
+    expect(b.ok).toBe(false);
+    if (!b.ok) expect(b.kind).toBe('CLOCK_ROLLBACK');
+    expect(s.log.sets).toBe(0);
+  });
+});
