@@ -61,7 +61,7 @@ describe('TC-05 優先級 100 > 90 > 80 > 60 > 40 > 10', () => {
     const idle = runBehavior(EMPTY, makeBehaviorPet(), NOON, RNG);
     const r = runBehavior(idle.state, makeBehaviorPet(), NOON + 100, RNG, [stimulus('PetCat', NOON + 100)]);
     expect(r.priority).toBe(40);
-    expect(r.decision).toMatchObject({ animationId: 'pet', tailState: 'question_mark', iconIds: ['heart'], soundId: 'purr', durationMs: 3000 });
+    expect(r.decision).toMatchObject({ animationId: 'pet', tailState: 'question_mark', iconIds: ['heart'], soundId: 'purr', durationMs: 1500 });
   });
 
   it('60 > 10：hunger < 40 ➔ sit 提醒 5,000 ms', () => {
@@ -165,7 +165,7 @@ describe('TC-05 Q5-A：Priority 40 與 Priority 60 競態', () => {
     expect(reminding.priority).toBe(60);
     const feeding = runBehavior(reminding.state, pet, NOON + 1000, RNG, [{ type: 'FeedPet', timestamp: NOON + 1000, itemId: 'shop_chicken_can' }]);
     expect(feeding.priority).toBe(40);
-    const still = runBehavior(feeding.state, pet, NOON + 3999, RNG);
+    const still = runBehavior(feeding.state, pet, NOON + 2999, RNG);
     expect(still.priority).toBe(40);
   });
 
@@ -232,11 +232,11 @@ describe('TC-05 PokePet 10 秒滑動窗口第 4 次觸發 Priority 90', () => {
 });
 
 describe('TC-05 eat 跨過 23:00 不被睡眠中斷，結束後回歸睡眠', () => {
-  it('22:59:58 FeedPet ➔ 23:00:00 仍為 eat ➔ 23:00:01 eat 結束轉 sleep', () => {
+  it('22:59:59 FeedPet ➔ 23:00:00 仍為 eat ➔ 23:00:01 eat 結束轉 sleep', () => {
     const pet = makeBehaviorPet({ basePersonality: { tsundere: 10 } });
-    const t0 = at(1, 22, 59, 58);
+    const t0 = at(1, 22, 59, 59);
     const eat = runBehavior(EMPTY, pet, t0, RNG, [{ type: 'FeedPet', timestamp: t0, itemId: 'free_basic_kibble' }]);
-    expect(eat.decision).toMatchObject({ animationId: 'eat', tailState: 'question_mark_tremble', soundId: 'eat_crunch', durationMs: 3000 });
+    expect(eat.decision).toMatchObject({ animationId: 'eat', tailState: 'question_mark_tremble', soundId: 'eat_crunch', durationMs: 2000 });
     const midnight = runBehavior(eat.state, pet, at(1, 23), RNG);
     expect(midnight.decision.animationId).toBe('eat');
     expect(midnight.changed).toBe(false);

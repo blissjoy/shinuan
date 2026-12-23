@@ -34,7 +34,10 @@ describe('常數與 Q8-A 對應表', () => {
       NEGATIVE_COOLDOWN_MS: 15_000,
       MODERATE_REMINDER_DURATION_MS: 5_000,
       MODERATE_REMINDER_COOLDOWN_MS: 60_000,
-      INTERACTION_DURATION_MS: 3_000,
+      INTERACTION_DURATION_PET_MS: 1_500,
+      INTERACTION_DURATION_EAT_MS: 2_000,
+      INTERACTION_DURATION_WATER_MS: 2_000,
+      INTERACTION_DURATION_PLAY_MS: 2_000,
       TSUNDERE_THRESHOLD: 70,
       TSUNDERE_SNIFF_PROBABILITY: 0.45,
       TSUNDERE_SNIFF_DURATION_MS: 2_000,
@@ -268,7 +271,7 @@ describe('PO 決策 S4-01 §5 Q9-A～Q13-A 定案邊界', () => {
     const petting = runBehavior(EMPTY, pet, day, constantRng(0.5), [{ type: 'PetCat', timestamp: day }]);
     const again = runBehavior(petting.state, pet, day + 1000, constantRng(0.5), [{ type: 'PlayWithPet', timestamp: day + 1000 }]);
     expect(again.decision.animationId).toBe('pet');
-    expect(again.endsAt).toBe(day + 3000);
+    expect(again.endsAt).toBe(day + 1500);
   });
 
   it('Q12-A：100 期間第 4 次 Poke 仍觸發記帳（冷卻起算），動畫由 100 顯示；90 被 100 中斷冷卻不重算', () => {

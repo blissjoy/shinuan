@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "layer": "L1",
+  "name": "interaction-play-2000ms",
+  "seed": "fixture-seed-001",
+  "constantsRef": "behavior-constants@1",
+  "initial": {
+    "pet": {
+      "needs": {
+        "hunger": 100,
+        "hydration": 100,
+        "mood": 100
+      },
+      "health": 100,
+      "basePersonality": {
+        "tsundere": 10
+      }
+    }
+  },
+  "timezoneOffsetMinutes": 480,
+  "steps": [
+    {
+      "atMs": 1796097600000,
+      "input": {
+        "stimuli": [
+          {
+            "type": "PlayWithPet"
+          }
+        ]
+      },
+      "expect": {
+        "animationId": "play",
+        "tailState": "question_mark",
+        "iconIds": [
+          "ball"
+        ],
+        "soundId": "play_chirp",
+        "durationMs": 2000,
+        "priority": 40,
+        "changed": true,
+        "negativeTriggered": null,
+        "endsAt": 1796097602000,
+        "rngDraws": 0
+      }
+    }
+  ]
+}

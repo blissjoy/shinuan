@@ -83,7 +83,7 @@ export interface BehaviorRuntimeState {
   readonly activeStartedAt: number | null;
   /** `null` = 條件持續型（Priority 100／80）。 */
   readonly activeEndsAt: number | null;
-  /** 傲嬌 `sniff_and_turn_away` 2,000 ms 後自動接續之 `eat` 3,000 ms。 */
+  /** 傲嬌 `sniff_and_turn_away` 2,000 ms 後自動接續之 `eat` 2,000 ms。 */
   readonly pendingFollowUp: BehaviorDecision | null;
   readonly pokeTimestampsMs: readonly number[];
   /** 15s 互動無效冷卻結束時間（`觸發時刻 + 4000 + 15000`；Q6-A 冷卻不延長）。 */
@@ -400,7 +400,7 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
   let moderateReminderCooldownEndsAt = state.moderateReminderCooldownEndsAt;
   let started: Active | null = null;
 
-  // 1. 結算已到期之計時行為（傲嬌撇頭 2,000 ms 到期後自動接續 eat 3,000 ms）
+  // 1. 結算已到期之計時行為（傲嬌撇頭 2,000 ms 到期後自動接續 eat 2,000 ms）
   if (active !== null && active.endsAt !== null && active.endsAt <= now) {
     if (active.variant === 'TSUNDERE_SNIFF' && pendingFollowUp !== null) {
       const follow = timed(pendingFollowUp, 'PLAYER_INTERACTION', 'FEED', active.endsAt);

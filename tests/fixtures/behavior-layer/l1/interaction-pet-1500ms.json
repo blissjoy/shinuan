@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "layer": "L1",
+  "name": "interaction-pet-1500ms",
+  "seed": "fixture-seed-001",
+  "constantsRef": "behavior-constants@1",
+  "initial": {
+    "pet": {
+      "needs": {
+        "hunger": 100,
+        "hydration": 100,
+        "mood": 100
+      },
+      "health": 100,
+      "basePersonality": {
+        "tsundere": 10
+      }
+    }
+  },
+  "timezoneOffsetMinutes": 480,
+  "steps": [
+    {
+      "atMs": 1796097600000,
+      "input": {
+        "stimuli": [
+          {
+            "type": "PetCat"
+          }
+        ]
+      },
+      "expect": {
+        "animationId": "pet",
+        "tailState": "question_mark",
+        "iconIds": [
+          "heart"
+        ],
+        "soundId": "purr",
+        "durationMs": 1500,
+        "priority": 40,
+        "changed": true,
+        "negativeTriggered": null,
+        "endsAt": 1796097601500,
+        "rngDraws": 0
+      }
+    }
+  ]
+}

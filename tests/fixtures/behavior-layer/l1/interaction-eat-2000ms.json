@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "layer": "L1",
+  "name": "interaction-eat-2000ms",
+  "seed": "fixture-seed-001",
+  "constantsRef": "behavior-constants@1",
+  "initial": {
+    "pet": {
+      "needs": {
+        "hunger": 100,
+        "hydration": 100,
+        "mood": 100
+      },
+      "health": 100,
+      "basePersonality": {
+        "tsundere": 10
+      }
+    }
+  },
+  "timezoneOffsetMinutes": 480,
+  "steps": [
+    {
+      "atMs": 1796097600000,
+      "input": {
+        "stimuli": [
+          {
+            "type": "FeedPet",
+            "itemId": "free_basic_kibble"
+          }
+        ]
+      },
+      "expect": {
+        "animationId": "eat",
+        "tailState": "question_mark_tremble",
+        "iconIds": [],
+        "soundId": "eat_crunch",
+        "durationMs": 2000,
+        "priority": 40,
+        "changed": true,
+        "negativeTriggered": null,
+        "endsAt": 1796097602000,
+        "rngDraws": 0
+      }
+    }
+  ]
+}
