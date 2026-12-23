@@ -39,7 +39,8 @@ export const CAT_SCALE_PRESET_RATIOS: Readonly<Record<CatScalePreset, number>> =
 
 export const PERCH_JUMP_PREP_PARAMS = { durationMs: 130, scaleX: 1.18, scaleY: 0.8 } as const;
 export const PERCH_LAND_SQUASH_PARAMS = { scaleX: 1.2, scaleY: 0.8 } as const;
-export const NARROW_TILE_MIN_WIDTH_RATIO = 1.35;
+/** 窄方塊禁走比例：改引用 @shinuan/motion-physics（#324，D-263-44），不留重複定義。 */
+export { NARROW_TILE_MIN_WIDTH_RATIO } from '@shinuan/motion-physics';
 
 const PRESET_DIMENSIONS: Readonly<Record<PerchGridPresetId, { cols: number; rows: number }>> = {
   '4x5': { cols: 4, rows: 5 },
