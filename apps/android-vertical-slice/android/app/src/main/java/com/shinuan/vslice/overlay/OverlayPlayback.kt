@@ -34,10 +34,6 @@ internal class OverlayPlayback(
     boolCache.clear()
   }
 
-  fun emitPosition(centerXPx: Float, footYPx: Float) {
-    output.onPosition(centerXPx, footYPx)
-  }
-
   fun drive(core: Float, local: Float, sleeping: Boolean, eyelid: Float, mouth: Float, tail: Float) {
     setNum("coreAnimIndex", core)
     setNum("localMotionIndex", local)

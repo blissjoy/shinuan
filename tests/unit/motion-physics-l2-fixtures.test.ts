@@ -1,6 +1,6 @@
 // #324 ART-06-C 批 2｜@shinuan/motion-physics L2 fixture 對照測試（D-263-19、D-263-43；契約 §6.3）。
-// fixture 由 apps/android-vertical-slice/test/DesktopBehaviorEngineL2FixtureGeneratorTest.kt 實跑 Kotlin 產生
-// （no-dock-floor.json 為手算，見其 provenance）。seed-*.json 4 檔（#324 PR-2 批 4，D-263-52 P-3）由 TS stepMotion 搭配
+// 既有 15 檔由 PR-1 的 Kotlin 產生器（DesktopBehaviorEngineL2FixtureGeneratorTest.kt）在 3e2d6fb 實跑產生並凍結；該產生器已依
+// D-263-52 P-5 刪除，可於 3e19dc1 重現（no-dock-floor.json 為手算，見其 provenance）。seed-*.json 4 檔（#324 PR-2 批 4，D-263-52 P-3）由 TS stepMotion 搭配
 // createSeededRandom(seed) 產生，provenance.source = "ts-motion-physics"；含 seed 者以種子驅動、不含 rngSequence。離散欄位逐值相等；連續值容差取 fixture 之 tolerance.normalizedPosition（1e-6），不得放寬。
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';

@@ -232,6 +232,9 @@ describe('motion-kotlin-purity（#324 PR-2 批 4，D-263-52 P-7）', () => {
     ['System.nanoTime', 'val t = System.nanoTime()\n'],
     ['SystemClock', 'val t = SystemClock.uptimeMillis()\n'],
     ['Math.random', 'val r = Math.random()\n'],
+    ['java.util.Random', 'val r = java.util.Random(1L)\n'],
+    ['ThreadLocalRandom', 'val r = ThreadLocalRandom.current().nextInt()\n'],
+    ['java.time.', 'val t = java.time.Instant.now()\n'],
   ])('攔截 %s', (rule, line) => {
     const r = checkKotlinMotionPurity(kotlinFixture({ 'sub/Bad.kt': `package x\n${line}` }));
     expect(r.ok).toBe(false);

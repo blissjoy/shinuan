@@ -646,6 +646,9 @@ export const KOTLIN_MOTION_FORBIDDEN = [
   { name: 'System.nanoTime', pattern: /\bSystem\s*\.\s*nanoTime\b/ },
   { name: 'SystemClock', pattern: /\bSystemClock\b/ },
   { name: 'Math.random', pattern: /\bMath\s*\.\s*random\b/ },
+  { name: 'java.util.Random', pattern: /\bjava\s*\.\s*util\s*\.\s*Random\b/ },
+  { name: 'ThreadLocalRandom', pattern: /\bThreadLocalRandom\b/ },
+  { name: 'java.time.', pattern: /\bjava\s*\.\s*time\s*\./ }, // 涵蓋 Instant.now()、Clock 等系統時鐘
 ];
 
 /**
@@ -654,6 +657,7 @@ export const KOTLIN_MOTION_FORBIDDEN = [
  * @returns {{ line: number, rule: string, text: string }[]}
  */
 export function scanKotlinMotionSource(source) {
+  // 已知限制（目前接受）：行註解正規表示式不辨識字串字面值，字串內含 `//` 時會誤刪同行後段，可能漏掉該行後段的違規。
   const stripped = String(source).replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/\/\/[^\n]*/g, '');
   const findings = [];
   stripped.split(/\r?\n/).forEach((lineText, index) => {

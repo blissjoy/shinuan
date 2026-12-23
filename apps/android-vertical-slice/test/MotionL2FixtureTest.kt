@@ -65,7 +65,10 @@ class MotionL2FixtureTest {
   fun allL2FixturesMatchWithinTolerance() {
     val dir = File("../../../../tests/fixtures/behavior-layer/l2")
     val files = (dir.listFiles { f -> f.name.endsWith(".json") } ?: emptyArray()).sortedBy { it.name }
-    assertTrue("L2 fixture 至少 19 檔（實際 ${files.size}）", files.size >= 19)
+    assertEquals("L2 fixture 須恰好 19 檔（實際 ${files.size}）", 19, files.size)
+    for (seedName in listOf("seed-jump-choose.json", "seed-mixed.json", "seed-run-reverse.json", "seed-walk.json")) {
+      assertTrue("缺少種子 fixture $seedName", files.any { it.name == seedName })
+    }
     var verified = 0
     var maxDevAll = 0.0
     for (file in files) {

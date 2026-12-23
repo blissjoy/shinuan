@@ -3,7 +3,7 @@
   "layer": "L2",
   "name": "seed-walk",
   "seed": "fixture-seed-001",
-  "provenance": {"source":"ts-motion-physics","generator":"packages/motion-physics stepMotion + packages/game-core createSeededRandom（#324 PR-2 批 4，D-263-52 P-3）","note":"站在 dock 上 hold x9 再 walk x30"},
+  "provenance": {"source":"ts-motion-physics","commit":"bb3b738","generator":"packages/motion-physics stepMotion + packages/game-core createSeededRandom（#324 PR-2 批 4，D-263-52 P-3）","note":"站在 dock 上 hold x9 再 walk x30。輸入完整記錄於 initial／steps，可由 stepMotion＋createSeededRandom(seed) 依序重算"},
   "initial": {"centerXNorm":0.5,"footYNorm":0.875,"world":{"screen":{"widthPx":1024,"heightPx":2048,"catWidthPx":128},"platforms":[{"id":"dock","kind":"DOCK","x1Norm":0,"x2Norm":1,"yNorm":0.875,"enabled":true}]}},
   "steps": [
     {"atMs":50,"dtMs":50,"input":{"intent":{"kind":"hold"}},"expect":{"frame":{"phase":"landing_squash","centerXNorm":0.5,"footYNorm":0.875,"facing":1,"platformId":"dock","velocityYNormPerSec":0},"events":[{"type":"Landed","platformId":"dock","dropHeightRatio":0,"source":"fall"}],"rngDraws":0,"affordances":{"canWalk":true,"canJump":false,"onPlatform":true}}},

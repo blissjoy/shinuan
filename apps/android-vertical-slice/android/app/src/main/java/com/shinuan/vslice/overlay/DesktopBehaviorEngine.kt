@@ -215,6 +215,7 @@ class DesktopBehaviorEngine(
     dtRemainderMs = 0.0
     pokeTimes.clear()
     hissCooldownEnd = 0f
+    motion = null // 以傳入的初始像素座標重建（forceFall 在 motion 存在時改用正規化座標）
     forceFall() // 初始位置不在跳台上時，重力垂直落下至下方跳台或 dock
     output.onPosition(centerX, footY)
   }
@@ -315,9 +316,9 @@ class DesktopBehaviorEngine(
     val quantum = quantizeTick(dtClamped, dtRemainderMs)
     dtRemainderMs = quantum.remainderMs
     val dtMs = quantum.dtMs
+    rawDt = rawDtSec // 不足 1 ms 的幀不推進 L1／L2（餘數帶到下一幀），但仍更新 rawDt
     if (dtMs <= 0) return
     val dt = dtMs / 1000f
-    rawDt = rawDtSec
     engineTime += dt
     if (tapWindow > 0f) tapWindow = (tapWindow - dt).coerceAtLeast(0f)
     val prev = motion
@@ -327,7 +328,7 @@ class DesktopBehaviorEngine(
       BehaviorState.WALK, BehaviorState.PLAY -> tickMove(dt)
       BehaviorState.JUMP_PREP, BehaviorState.JUMP_AIR, BehaviorState.FALLING -> {} // L2 物理負責，轉換由 react 同步
       BehaviorState.LAND_SQUASH -> {
-        stateTimer -= dt
+        stateTimer -= dt // 僅保留、不參與轉換（轉換由 L2 相位決定）
         if (motion?.phase == MotionPhase.GROUNDED) enterRest() // L2 擠壓結束（LANDING_SQUASH→GROUNDED）
       }
       BehaviorState.SLEEP -> {
@@ -394,10 +395,13 @@ class DesktopBehaviorEngine(
     }
     if (landed != null) {
       state = BehaviorState.LAND_SQUASH
-      stateTimer = LAND_SQUASH_SEC
+      stateTimer = LAND_SQUASH_SEC // 僅保留、不參與轉換（轉換由 L2 相位決定）
       playback.onLanded()
       output.onPosition(centerX, footY)
       return
+    }
+    if (prev.phase != MotionPhase.WALKING && now.phase == MotionPhase.WALKING) {
+      playback.onFacingChanged(now.facing) // L2 重新開始走路（重抽方向）：畫面朝向與移動方向一致
     }
     if (prev.phase == MotionPhase.WALKING && now.phase == MotionPhase.WALKING) {
       if (now.reverseTimerSec > prev.reverseTimerSec) playback.onFacingChanged(-prev.moveDir) // 奔跑折返
@@ -412,7 +416,13 @@ class DesktopBehaviorEngine(
 
   /** 以目前 px 座標重建 L2 狀態並 dt=0 步進一次（重現原 startFalling：已在 dock 線以下時直接著陸）。 */
   private fun forceFall() {
-    val m = createMotionState((centerX / screenW).toDouble(), (footY / screenH).toDouble())
+    // motion 已存在時直接用正規化座標重建，避免像素來回換算的 Float 捨入使腳底高於平台上緣而穿過平台。
+    val cur = motion
+    val m = if (cur != null) {
+      createMotionState(cur.centerXNorm, cur.footYNorm)
+    } else {
+      createMotionState((centerX / screenW).toDouble(), (footY / screenH).toDouble())
+    }
     motion = m
     intent = MotionIntent.Hold
     state = BehaviorState.FALLING
@@ -615,7 +625,7 @@ class DesktopBehaviorEngine(
       return
     }
     state = BehaviorState.JUMP_PREP
-    stateTimer = JUMP_PREP_SEC
+    stateTimer = JUMP_PREP_SEC // 僅保留、不參與轉換（轉換由 L2 相位決定）
     playback.onEnterJumpPrep(m.facing)
   }
 
