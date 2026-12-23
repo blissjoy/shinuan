@@ -1,5 +1,5 @@
 /**
- * BehaviorEngine 常數與 Q8-A 單一確定性呈現輸出對應表（Master PRD v2.1.31 §8.B.1、§8.B.2；
+ * BehaviorEngine 常數與 Q8-A 單一確定性呈現輸出對應表（Master PRD v2.1.34 §8.B.1、§8.B.2（互動時長自 v2.1.34 起依種類區分）；
  * SPEC-04 設計 §2.3；PO 決策 S4-01 Q5-A～Q8-A）。
  *
  * 所有行為仲裁數值一律引用本常數，嚴禁各模組自訂不同數值。
@@ -31,8 +31,15 @@ export const BEHAVIOR_CONSTANTS = Object.freeze({
   MODERATE_REMINDER_DURATION_MS: 5_000,
   MODERATE_REMINDER_COOLDOWN_MS: 60_000,
 
-  /** Priority 40：`eat`／`pet`／`play` 持續 3,000 ms；傲嬌 `tsundere >= 70` 餵 `free_basic_kibble` 45% 先撇頭 2,000 ms。 */
-  INTERACTION_DURATION_MS: 3_000,
+  /**
+   * Priority 40 互動時長（Master PRD v2.1.34；PO 決策 D-263-04／D-263-08）：
+   * `pet` 1,500 ms；`eat`／`water`／`play` 各 2,000 ms。
+   * 傲嬌 `tsundere >= 70` 餵 `free_basic_kibble` 45% 先撇頭 2,000 ms。
+   */
+  INTERACTION_DURATION_PET_MS: 1_500,
+  INTERACTION_DURATION_EAT_MS: 2_000,
+  INTERACTION_DURATION_WATER_MS: 2_000,
+  INTERACTION_DURATION_PLAY_MS: 2_000,
   TSUNDERE_THRESHOLD: 70,
   TSUNDERE_SNIFF_PROBABILITY: 0.45,
   TSUNDERE_SNIFF_DURATION_MS: 2_000,
@@ -143,22 +150,22 @@ export function moderateNeedsDecision(iconIds: readonly IconId[]): BehaviorDecis
   });
 }
 
-function eatDecision(soundId: SoundId): BehaviorDecision {
+function eatDecision(soundId: SoundId, durationMs: number): BehaviorDecision {
   return decision({
     animationId: 'eat',
     tailState: 'question_mark_tremble',
     iconIds: [],
     soundId,
-    durationMs: C.INTERACTION_DURATION_MS,
+    durationMs,
     interruptible: false,
     cooldownMs: 0,
   });
 }
 
 /** 40 FeedPet ➔ `eat` ＋ `eat_crunch`。 */
-export const FEED_DECISION: BehaviorDecision = eatDecision('eat_crunch');
+export const FEED_DECISION: BehaviorDecision = eatDecision('eat_crunch', C.INTERACTION_DURATION_EAT_MS);
 /** 40 DrinkWater ➔ `eat` ＋ `drink_lap`。 */
-export const DRINK_DECISION: BehaviorDecision = eatDecision('drink_lap');
+export const DRINK_DECISION: BehaviorDecision = eatDecision('drink_lap', C.INTERACTION_DURATION_WATER_MS);
 
 /** 40 FeedPet 傲嬌前段（2,000 ms）。 */
 export const TSUNDERE_SNIFF_DECISION: BehaviorDecision = decision({
@@ -177,7 +184,7 @@ export const PET_DECISION: BehaviorDecision = decision({
   tailState: 'question_mark',
   iconIds: ['heart'],
   soundId: 'purr',
-  durationMs: C.INTERACTION_DURATION_MS,
+  durationMs: C.INTERACTION_DURATION_PET_MS,
   interruptible: false,
   cooldownMs: 0,
 });
@@ -188,7 +195,7 @@ export const PLAY_DECISION: BehaviorDecision = decision({
   tailState: 'question_mark',
   iconIds: ['ball'],
   soundId: 'play_chirp',
-  durationMs: C.INTERACTION_DURATION_MS,
+  durationMs: C.INTERACTION_DURATION_PLAY_MS,
   interruptible: false,
   cooldownMs: 0,
 });

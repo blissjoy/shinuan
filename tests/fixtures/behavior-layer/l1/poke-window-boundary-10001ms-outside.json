@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "layer": "L1",
+  "name": "poke-window-boundary-10001ms-outside",
+  "seed": "fixture-seed-001",
+  "constantsRef": "behavior-constants@1",
+  "initial": {
+    "pet": {
+      "needs": {
+        "hunger": 100,
+        "hydration": 100,
+        "mood": 100
+      },
+      "health": 100,
+      "basePersonality": {
+        "tsundere": 10
+      }
+    },
+    "runtime": {
+      "lastEvaluatedAt": null,
+      "activeDecision": null,
+      "activeCategory": null,
+      "activePriority": null,
+      "activeVariant": null,
+      "activeStartedAt": null,
+      "activeEndsAt": null,
+      "pendingFollowUp": null,
+      "pokeTimestampsMs": [],
+      "negativeCooldownEndsAt": null,
+      "moderateReminderCooldownEndsAt": null
+    }
+  },
+  "timezoneOffsetMinutes": 480,
+  "steps": [
+    {
+      "atMs": 1796097600000,
+      "input": {
+        "stimuli": [
+          {
+            "type": "PokePet"
+          }
+        ]
+      },
+      "expect": {
+        "animationId": "walk",
+        "tailState": "question_mark",
+        "iconIds": [],
+        "soundId": null,
+        "durationMs": 6235,
+        "priority": 10,
+        "changed": true,
+        "negativeTriggered": null,
+        "endsAt": 1796097606235,
+        "rngDraws": 2
+      }
+    },
+    {
+      "atMs": 1796097603000,
+      "input": {
+        "stimuli": [
+          {
+            "type": "PokePet"
+          }
+        ]
+      },
+      "expect": {
+        "animationId": "walk",
+        "tailState": "question_mark",
+        "iconIds": [],
+        "soundId": null,
+        "durationMs": 6235,
+        "priority": 10,
+        "changed": false,
+        "negativeTriggered": null,
+        "endsAt": 1796097606235,
+        "rngDraws": 2
+      }
+    },
+    {
+      "atMs": 1796097606000,
+      "input": {
+        "stimuli": [
+          {
+            "type": "PokePet"
+          }
+        ]
+      },
+      "expect": {
+        "animationId": "walk",
+        "tailState": "question_mark",
+        "iconIds": [],
+        "soundId": null,
+        "durationMs": 6235,
+        "priority": 10,
+        "changed": false,
+        "negativeTriggered": null,
+        "endsAt": 1796097606235,
+        "rngDraws": 2
+      }
+    },
+    {
+      "atMs": 1796097610001,
+      "input": {
+        "stimuli": [
+          {
+            "type": "PokePet"
+          }
+        ]
+      },
+      "expect": {
+        "animationId": "cat_loaf",
+        "tailState": "neutral",
+        "iconIds": [],
+        "soundId": null,
+        "durationMs": 7113,
+        "priority": 10,
+        "changed": true,
+        "negativeTriggered": null,
+        "endsAt": 1796097617114,
+        "rngDraws": 5
+      }
+    }
+  ]
+}

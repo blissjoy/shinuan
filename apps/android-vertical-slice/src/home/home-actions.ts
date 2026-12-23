@@ -1,13 +1,13 @@
 /**
  * Home Tier 1 互動純邏輯（純 TS，不 import react-native；計時器以依賴注入，Node 可測）。
  *
- * 純前端暫態：不接 Game Core、不寫存檔。coreAnimIndex 對照：0 idle、3 睡覺、4 吃、5 摸頭。
+ * 純前端暫態：互動時長與連戳哈氣數值引用 Game Core 常數（單一來源），不寫存檔。coreAnimIndex 對照：0 idle、3 睡覺、4 吃、5 摸頭。
  *
  * 重複觸發策略（決定）：動作播放中（pet／eat 計時進行中）再次 pet／eat 一律「忽略」，不重啟計時，
  *   也不給 feedback；播完回 idle 後才可再次觸發。喝水只動 feedback，重複觸發會「重啟」feedback 計時。
  * 睡眠中 pet／eat／water 被忽略並給 feedback「睡覺中，先叫醒牠」（同樣 FEEDBACK_MS 後清除）。
  * sleep 於 pet／eat 播放中觸發：取消該動作計時並直接進入睡眠。
- * 連戳哈氣（D-262-16、D-262-18，數值照 Game Core 規格，App 不 import game-core，於此重述）：
+ * 連戳哈氣（D-262-16、D-262-18，數值一律引用 Game Core BEHAVIOR_CONSTANTS，D-263-05，App 不重述）：
  *   點身體下半部（摸背 back 或尾巴 tail）都算一次戳，點頭不算；
  *   10 秒內第 4 次（超過 3 次）戳 → 哈氣 4 秒（取代該次摸摸，hissing=true、core 0），
  *   冷卻截止＝觸發時刻＋4＋15 秒（中斷不縮短）。動畫播放中的連點也計數，觸發時中斷進行中動畫；
@@ -15,18 +15,16 @@
  */
 
 import type { TouchRegion } from '@shinuan/cat-rive-bridge';
-export const PET_MS = 1500;
-export const EAT_MS = 2000;
-export const WATER_MS = 2000;
+import { BEHAVIOR_CONSTANTS } from '@shinuan/game-core';
+export const PET_MS = BEHAVIOR_CONSTANTS.INTERACTION_DURATION_PET_MS;
+export const EAT_MS = BEHAVIOR_CONSTANTS.INTERACTION_DURATION_EAT_MS;
+export const WATER_MS = BEHAVIOR_CONSTANTS.INTERACTION_DURATION_WATER_MS;
 export const SLEEP_BLOCK_MS = 2000;
-/** 對應 Game Core POKE_WINDOW_MS。 */
-export const POKE_WINDOW_MS = 10_000;
-/** 對應 Game Core POKE_TRIGGER_MIN_EXCLUSIVE（超過此次數才觸發）。 */
-export const POKE_TRIGGER_MIN_EXCLUSIVE = 3;
-/** 對應 Game Core NEGATIVE_REACTION_DURATION_MS。 */
-export const HISS_MS = 4000;
-/** 對應 Game Core NEGATIVE_COOLDOWN_MS（哈氣結束後起算）。 */
-export const HISS_COOLDOWN_MS = 15_000;
+export const POKE_WINDOW_MS = BEHAVIOR_CONSTANTS.POKE_WINDOW_MS;
+export const POKE_TRIGGER_MIN_EXCLUSIVE = BEHAVIOR_CONSTANTS.POKE_TRIGGER_MIN_EXCLUSIVE;
+export const HISS_MS = BEHAVIOR_CONSTANTS.NEGATIVE_REACTION_DURATION_MS;
+/** 哈氣結束後起算的冷卻。 */
+export const HISS_COOLDOWN_MS = BEHAVIOR_CONSTANTS.NEGATIVE_COOLDOWN_MS;
 
 export const ANIM_IDLE = 0;
 export const ANIM_SLEEP = 3;

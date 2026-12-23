@@ -2,7 +2,7 @@
  * TC-06（傲嬌干預與記憶計算）— Master PRD v2.1.31 §8.E.2 TC-06、§3.2、§8.B.2；SPEC-04 設計 §2.1、§2.2；
  * PO 決策 S4-01 §1 決策 2、§4 Q1-A～Q4-A。
  *
- * 驗證：`tsundere >= 70` 餵免費乾糧依 45% 機率先撇頭（2,000 ms + sweat）再自動接續 eat（3,000 ms）；
+ * 驗證：`tsundere >= 70` 餵免費乾糧依 45% 機率先撇頭（2,000 ms + sweat）再自動接續 eat（2,000 ms）；
  * 最近 7 天互動佔 70% 與第 8～30 天 30% 之人格公式；無有效歷史回歸 breedBase；
  * MVP 4 款 QuirkModifiers 加法與乘法修正（先加後乘）及 `[0.05, 0.95]` Clamp；`discoveredQuirks` 揭露。
  */
@@ -32,7 +32,7 @@ const feed = (t: number, itemId = KIBBLE) => ({ type: 'FeedPet' as const, timest
 describe('TC-06 傲嬌先拒後吃（tsundere >= 70 餵 free_basic_kibble，45% 機率）', () => {
   const tsundere = makeBehaviorPet({ basePersonality: { tsundere: 70 } });
 
-  it('擲骰 < 0.45 ➔ sniff_and_turn_away（2,000 ms、neutral、sweat）➔ 2 秒後自動接續 eat（3,000 ms）', () => {
+  it('擲骰 < 0.45 ➔ sniff_and_turn_away（2,000 ms、neutral、sweat）➔ 2 秒後自動接續 eat（2,000 ms）', () => {
     const sniff = runBehavior(EMPTY, tsundere, NOON, sequenceRng([0.4499]), [feed(NOON)]);
     expect(sniff.variant).toBe('TSUNDERE_SNIFF');
     expect(sniff.decision).toMatchObject({
@@ -45,9 +45,9 @@ describe('TC-06 傲嬌先拒後吃（tsundere >= 70 餵 free_basic_kibble，45% 
     const still = runBehavior(sniff.state, tsundere, NOON + 1999, constantRng(0.99));
     expect(still.decision.animationId).toBe('sniff_and_turn_away');
     const eat = runBehavior(still.state, tsundere, NOON + 2000, constantRng(0.99));
-    expect(eat.decision).toMatchObject({ animationId: 'eat', soundId: 'eat_crunch', durationMs: 3000 });
+    expect(eat.decision).toMatchObject({ animationId: 'eat', soundId: 'eat_crunch', durationMs: 2000 });
     expect(eat.startedAt).toBe(NOON + 2000);
-    expect(eat.endsAt).toBe(NOON + 5000);
+    expect(eat.endsAt).toBe(NOON + 4000);
     expect(eat.events).toEqual([{ type: 'BehaviorDecided', timestamp: NOON + 2000, decision: eat.decision }]);
   });
 

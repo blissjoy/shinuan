@@ -1,15 +1,16 @@
 /**
- * 連戳哈氣計數（純邏輯，時間由外部注入；比照 App home-actions 與 Game Core 規則）。
+ * 連戳哈氣計數（純邏輯，時間由外部注入；數值引用 Game Core BEHAVIOR_CONSTANTS）。
  * 10 秒閉區間內第 4 次（超過 3 次）戳 back／tail → 哈氣 4 秒；哈氣中與冷卻中（自觸發起 4s＋15s）不計。
  * 開發自測，不等於獨立 QA 驗收。
  */
 import { TAIL_STATE_INDEX_MAP, deriveExpressionIndices } from '../../../../packages/cat-rive-bridge/src/index';
+import { BEHAVIOR_CONSTANTS } from '@shinuan/game-core';
 import type { StageVmPatch } from './stage-controller';
 
-export const POKE_WINDOW_MS = 10_000;
-export const POKE_TRIGGER_MIN_EXCLUSIVE = 3;
-export const HISS_MS = 4000;
-export const HISS_COOLDOWN_MS = 15_000;
+export const POKE_WINDOW_MS = BEHAVIOR_CONSTANTS.POKE_WINDOW_MS;
+export const POKE_TRIGGER_MIN_EXCLUSIVE = BEHAVIOR_CONSTANTS.POKE_TRIGGER_MIN_EXCLUSIVE;
+export const HISS_MS = BEHAVIOR_CONSTANTS.NEGATIVE_REACTION_DURATION_MS;
+export const HISS_COOLDOWN_MS = BEHAVIOR_CONSTANTS.NEGATIVE_COOLDOWN_MS;
 
 export type PokeRegion = 'head' | 'back' | 'tail';
 export type PokeResult = 'hiss' | 'normal' | 'ignored';
