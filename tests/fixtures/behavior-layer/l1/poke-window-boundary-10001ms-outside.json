@@ -15,6 +15,19 @@
       "basePersonality": {
         "tsundere": 10
       }
+    },
+    "runtime": {
+      "lastEvaluatedAt": null,
+      "activeDecision": null,
+      "activeCategory": null,
+      "activePriority": null,
+      "activeVariant": null,
+      "activeStartedAt": null,
+      "activeEndsAt": null,
+      "pendingFollowUp": null,
+      "pokeTimestampsMs": [],
+      "negativeCooldownEndsAt": null,
+      "moderateReminderCooldownEndsAt": null
     }
   },
   "timezoneOffsetMinutes": 480,
