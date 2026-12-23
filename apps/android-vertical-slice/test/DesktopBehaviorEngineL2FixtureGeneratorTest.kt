@@ -11,7 +11,7 @@ import org.junit.Test
  * 以腳本化亂數與反射呼叫其 L2 相關私有進入點（enterWalk／enterJumpPrep／enterRest），記錄每步位置、相位與事件，
  * 換算為正規化值後輸出 `tests/fixtures/behavior-layer/l2/<case>.json`，供 TS `@shinuan/motion-physics` 對照。
  *
- * - 設定環境變數 `SHINUAN_L2_FIXTURE_OUT=<目錄>` 時寫檔；未設定時與 repo 內既有 fixture 逐字比對（存在才比）。
+ * - 設定環境變數 `SHINUAN_L2_FIXTURE_OUT=<目錄>` 時寫檔；未設定時與 repo 內既有 fixture 逐字比對；缺檔即失敗，比對檔數須等於案例數。
  * - 亂數映射（design.md §4.4）：nextBoolean ≡ v < 0.5、nextInt(n) ≡ floor(v·n)、nextFloat ≡ v。
  *   fixture 的 `rngSequence` 只含 L2 抽取點（方向、折返間隔、目標平台、目標 X）；Kotlin 端 L1 抽取（停留時間、尾巴等）以 0.5 填補。
  * - 事件由本產生器依 Kotlin 狀態轉移推導（Kotlin 現況無事件型別）：進入 LAND_SQUASH → Landed；setPlatforms／setScreen 使站立平台
