@@ -7,6 +7,7 @@
   "dependencies": {
     "@rive-app/webgl2": "2.52.0",
     "@shinuan/adoption-flow": "workspace:*",
+    "@shinuan/cat-rive-bridge": "workspace:*",
     "@shinuan/cat-compositor": "workspace:*",
     "@shinuan/cat-rive-web": "workspace:*",
     "@shinuan/config-loader": "workspace:*",

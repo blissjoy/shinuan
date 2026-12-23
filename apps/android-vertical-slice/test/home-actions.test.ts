@@ -3,18 +3,22 @@ import { act, createElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import {
   EAT_MS,
-  HISS_COOLDOWN_MS,
   HISS_MS,
   PET_MS,
-  POKE_WINDOW_MS,
   SLEEPING_BLOCK_FEEDBACK,
   WATER_FEEDBACK,
   WATER_MS,
+  NOTICE_MS,
   createHomeController,
+  formatNeedsLine,
+  outcomeFromSession,
+  type HomeControllerDeps,
   type HomeState,
+  type InteractKind,
+  type InteractOutcome,
 } from '../src/home/home-actions';
 
-function setup() {
+function setup(interact?: HomeControllerDeps['interact']) {
   let t = 0;
   let nextId = 1;
   const timers = new Map<number, { at: number; fn: () => void }>();
@@ -26,7 +30,7 @@ function setup() {
     apply: async (i) => void applied.push(i),
     setSleeping: async (b) => void sleeps.push(b),
     setHissing: async (b) => void hisses.push(b),
-    now: () => t,
+    ...(interact ? { interact } : {}),
     setTimer: (fn, ms) => {
       const id = nextId++;
       timers.set(id, { at: t + ms, fn });
@@ -217,145 +221,108 @@ it('CatStage subscribes without a nursery Provider and changes live cadence', as
   expect(stage.dispose).toHaveBeenCalledOnce();
 });
 
-describe('連戳尾巴哈氣（D-262-16）', () => {
-  const tapTail = async (c: ReturnType<typeof setup>['c'], advance: (ms: number) => void): Promise<void> => {
+describe('互動改走 Game Core（D-263-37）', () => {
+  const okNoHiss: InteractOutcome = { ok: true, hiss: false };
+  const okHiss: InteractOutcome = { ok: true, hiss: true };
+
+  it('點頭走 pet、摸背／尾巴走 poke、餵食走 eat、喝水走 water', async () => {
+    const calls: InteractKind[] = [];
+    const { c, advance } = setup(async (k) => (calls.push(k), okNoHiss));
+    await c.pet('head');
+    advance(PET_MS);
+    await c.pet('back');
+    advance(PET_MS);
     await c.pet('tail');
     advance(PET_MS);
-  };
-
-  it('摸背 4 次觸發哈氣（D-262-18）', async () => {
-    const { c, advance, hisses } = setup();
-    for (let i = 0; i < 3; i++) { await c.pet('back'); advance(PET_MS); }
-    expect(c.getState().hissing).toBeFalsy();
-    await c.pet('back');
-    expect(c.getState().hissing).toBe(true);
-    expect(hisses).toEqual([true]);
+    await c.pet();
+    advance(PET_MS);
+    await c.eat();
+    advance(EAT_MS);
+    await c.water();
+    expect(calls).toEqual(['pet', 'poke', 'poke', 'pet', 'eat', 'water']);
   });
 
-  it('背＋尾混合 4 次觸發哈氣', async () => {
-    const { c, advance } = setup();
-    for (const r of ['back', 'tail', 'back'] as const) { await c.pet(r); advance(PET_MS); }
-    expect(c.getState().hissing).toBeFalsy();
-    await c.pet('tail');
-    expect(c.getState().hissing).toBe(true);
-  });
-
-  it('點頭不計入戳', async () => {
-    const { c, advance, hisses } = setup();
-    for (let i = 0; i < 6; i++) { await c.pet('head'); advance(PET_MS); }
-    expect(c.getState().hissing).toBeFalsy();
-    for (let i = 0; i < 3; i++) { await c.pet('back'); advance(PET_MS); }
-    expect(c.getState().hissing).toBeFalsy();
-    expect(hisses).toEqual([]);
-  });
-
-  it('第 3 次不觸發、第 4 次觸發哈氣，4 秒後恢復 idle', async () => {
-    const { c, advance, hisses } = setup();
-    for (let i = 0; i < 3; i++) await tapTail(c, advance);
-    expect(c.getState().hissing).toBeFalsy();
-    expect(hisses).toEqual([]);
-    await c.pet('tail');
-    expect(c.getState().hissing).toBe(true);
-    expect(c.getState().coreAnimIndex).toBe(0);
-    expect(hisses).toEqual([true]);
-    advance(HISS_MS - 1);
-    expect(c.getState().hissing).toBe(true);
-    advance(1);
-    expect(c.getState().hissing).toBe(false);
-    expect(c.getState().coreAnimIndex).toBe(0);
-    expect(hisses).toEqual([true, false]);
-  });
-
-  it('動畫播放中的連點也計數：快速連戳 4 次即哈氣並中斷摸尾巴動畫', async () => {
-    const { c, advance, hisses } = setup();
+  it('engine 回哈氣決策才哈氣：4 秒後恢復 idle，且中斷進行中動畫', async () => {
+    let n = 0;
+    const { c, advance, hisses } = setup(async () => (++n === 4 ? okHiss : okNoHiss));
     for (let i = 0; i < 3; i++) {
       await c.pet('tail');
       advance(100);
     }
     expect(c.getState().hissing).toBeFalsy();
     await c.pet('tail');
-    expect(c.getState().hissing).toBe(true);
-    expect(c.getState().coreAnimIndex).toBe(0);
+    expect(c.getState()).toMatchObject({ hissing: true, coreAnimIndex: 0 });
     expect(hisses).toEqual([true]);
     advance(PET_MS); // 被中斷的摸摸計時器不得提前結束哈氣
     expect(c.getState().hissing).toBe(true);
     advance(HISS_MS - PET_MS);
     expect(c.getState().hissing).toBe(false);
+    expect(hisses).toEqual([true, false]);
   });
 
-  it('第 1 次戳剛好在 10 秒前仍計入（閉區間，同 Game Core）', async () => {
-    const { c, advance } = setup();
-    for (let i = 0; i < 3; i++) await tapTail(c, advance); // 戳於 0、1.5、3 秒，現在 4.5 秒
-    advance(POKE_WINDOW_MS - 3 * PET_MS); // 現在剛好 10 秒
-    await c.pet('tail');
-    expect(c.getState().hissing).toBe(true);
-  });
-
-  it('超過 10 秒的戳不計入', async () => {
-    const { c, advance, hisses } = setup();
-    for (let i = 0; i < 3; i++) await tapTail(c, advance);
-    advance(POKE_WINDOW_MS); // 前三次皆已出窗
-    await c.pet('tail');
+  it('App 不自行判斷連戳：即使連戳多次，engine 未回哈氣就不哈氣', async () => {
+    const { c, advance, hisses } = setup(async () => okNoHiss);
+    for (let i = 0; i < 8; i++) {
+      await c.pet('tail');
+      advance(PET_MS);
+    }
     expect(c.getState().hissing).toBeFalsy();
     expect(hisses).toEqual([]);
   });
 
-  it('哈氣結束後 15 秒冷卻內不再觸發，冷卻後可再觸發', async () => {
-    const { c, advance } = setup();
-    for (let i = 0; i < 3; i++) await tapTail(c, advance);
-    await c.pet('tail');
-    advance(HISS_MS);
-    for (let i = 0; i < 4; i++) await tapTail(c, advance); // 冷卻內第 4 次
+  it('點頭即使 engine 回哈氣決策也不觸發哈氣；哈氣中再戳不重啟哈氣', async () => {
+    const { c, hisses } = setup(async () => okHiss);
+    await c.pet('head');
     expect(c.getState().hissing).toBeFalsy();
-    advance(HISS_COOLDOWN_MS);
-    for (let i = 0; i < 3; i++) await tapTail(c, advance);
-    await c.pet('tail');
+    await c.pet('tail'); // 播放中的摸頭動畫被連戳中斷
     expect(c.getState().hissing).toBe(true);
+    await c.pet('tail');
+    expect(hisses).toEqual([true]);
   });
 
-  it('冷卻中的戳不記錄：冷卻結束後需重新累計 4 次', async () => {
-    const { c, advance } = setup();
-    for (let i = 0; i < 3; i++) await tapTail(c, advance);
-    await c.pet('tail');
-    advance(HISS_MS + HISS_COOLDOWN_MS - 3_000);
-    for (let i = 0; i < 3; i++) {
-      await c.pet('tail'); // 冷卻最後 3 秒內連戳，不記錄
-      advance(500);
+  it('互動失敗（儲存失敗／時鐘回撥）：只顯示提示，不播動畫、不哈氣', async () => {
+    const msg = '儲存失敗，請再試一次';
+    const { c, advance, applied, hisses } = setup(async () => ({ ok: false, message: msg }));
+    for (const act of [() => c.pet('head'), () => c.pet('tail'), () => c.eat(), () => c.water()]) {
+      await act();
+      expect(c.getState()).toMatchObject({ coreAnimIndex: 0, feedback: msg });
+      advance(NOTICE_MS);
+      expect(c.getState().feedback).toBeNull();
     }
-    advance(1_500); // 冷卻已過
-    await c.pet('tail');
-    expect(c.getState().hissing).toBeFalsy();
+    expect(applied).toEqual([]);
+    expect(hisses).toEqual([]);
   });
 
-  it('哈氣被睡覺中斷，冷卻仍自觸發起算 19 秒（同 Game Core）', async () => {
-    const { c, advance } = setup();
-    for (let i = 0; i < 3; i++) await tapTail(c, advance);
-    await c.pet('tail');
-    expect(c.getState().hissing).toBe(true);
-    advance(1_000);
-    await c.sleep();
-    await c.wake();
-    for (let i = 0; i < 4; i++) await tapTail(c, advance); // 觸發後 1～7 秒內，冷卻中
-    expect(c.getState().hissing).toBeFalsy();
-    advance(HISS_MS + HISS_COOLDOWN_MS); // 冷卻已過
-    for (let i = 0; i < 3; i++) await tapTail(c, advance);
-    await c.pet('tail');
-    expect(c.getState().hissing).toBe(true);
-  });
-
-  it('睡覺中摸尾巴被擋且不計數；哈氣中其他互動被忽略；睡覺會結束哈氣', async () => {
-    const { c, advance, hisses } = setup();
-    await c.sleep();
-    for (let i = 0; i < 5; i++) await c.pet('tail');
-    await c.wake();
-    for (let i = 0; i < 3; i++) await tapTail(c, advance);
-    expect(c.getState().hissing).toBeFalsy();
-    await c.pet('tail');
-    expect(c.getState().hissing).toBe(true);
+  it('睡眠中不結算互動；摸頭／餵食播放中重複觸發也不重複結算', async () => {
+    const calls: InteractKind[] = [];
+    const { c, advance } = setup(async (k) => (calls.push(k), okNoHiss));
+    await c.pet();
+    await c.pet();
     await c.eat();
-    expect(c.getState().coreAnimIndex).toBe(0);
+    expect(calls).toEqual(['pet']);
+    advance(PET_MS);
     await c.sleep();
-    expect(c.getState().hissing).toBe(false);
-    expect(hisses).toEqual([true, false]);
+    await c.pet('tail');
+    await c.eat();
+    await c.water();
+    expect(calls).toEqual(['pet']);
+  });
+
+  it('outcomeFromSession：失敗帶訊息、成功依行為決策判斷哈氣', () => {
+    const base = { needsAndCoins: { hunger: 1, hydration: 1, mood: 1, health: 1, coins: 1 } };
+    expect(outcomeFromSession({ ok: false, kind: 'SAVE_FAILED', message: 'x', ...base })).toEqual({ ok: false, message: 'x' });
+    const okWith = (animationId: string, soundId: string | null) =>
+      ({
+        ok: true, outcome: null, saveFailed: false, ...base,
+        result: { viewModel: { behavior: { animationId, soundId } } },
+      }) as unknown as Parameters<typeof outcomeFromSession>[0];
+    expect(outcomeFromSession(okWith('turn_back_angry', 'hiss'))).toEqual({ ok: true, hiss: true });
+    expect(outcomeFromSession(okWith('pet', null))).toEqual({ ok: true, hiss: false });
+  });
+
+  it('formatNeedsLine：飢餓、口渴、心情、健康、積分皆為整數', () => {
+    expect(formatNeedsLine({ hunger: 99.9, hydration: 50.2, mood: 100, health: 80.5, coins: 205 })).toBe(
+      '飢餓 99　口渴 50　心情 100　健康 80　積分 205',
+    );
   });
 });

@@ -15,7 +15,7 @@ import {
   type RiveRuntimeFacade,
   type SlotSource,
 } from '@shinuan/cat-rive-web';
-import { LifeMotion, deriveExpressionIndices, type MotionFrame } from '../../../../packages/cat-rive-bridge/src/index';
+import { LifeMotion, deriveExpressionIndices, type MotionFrame } from '@shinuan/cat-rive-bridge';
 import type { StageSlotName } from '@shinuan/cat-compositor';
 
 export type StageVmPatch = Parameters<CatRiveWebHandle['writeProperties']>[0];

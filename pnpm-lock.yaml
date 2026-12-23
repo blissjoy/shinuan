@@ -215,6 +215,9 @@ importers:
       '@shinuan/cat-compositor':
         specifier: workspace:*
         version: link:../../packages/cat-compositor
+      '@shinuan/cat-rive-bridge':
+        specifier: workspace:*
+        version: link:../../packages/cat-rive-bridge
       '@shinuan/cat-rive-web':
         specifier: workspace:*
         version: link:../../packages/cat-rive-web

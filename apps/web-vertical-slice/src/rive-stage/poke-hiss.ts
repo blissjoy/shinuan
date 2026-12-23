@@ -3,7 +3,7 @@
  * 10 秒閉區間內第 4 次（超過 3 次）戳 back／tail → 哈氣 4 秒；哈氣中與冷卻中（自觸發起 4s＋15s）不計。
  * 開發自測，不等於獨立 QA 驗收。
  */
-import { TAIL_STATE_INDEX_MAP, deriveExpressionIndices } from '../../../../packages/cat-rive-bridge/src/index';
+import { TAIL_STATE_INDEX_MAP, deriveExpressionIndices } from '@shinuan/cat-rive-bridge';
 import { BEHAVIOR_CONSTANTS } from '@shinuan/game-core';
 import type { StageVmPatch } from './stage-controller';
 
