@@ -59,6 +59,7 @@ import { projectPetViewModel } from './behavior/view-model';
 import { ECONOMY_CONSTANTS, ECONOMY_REJECTION_REASONS } from './economy/constants';
 import { evaluateDailyHighHealthReward, executeEconomyCommand, type EconomyCommand } from './economy/economy-engine';
 import { GeneticsEngine } from './genetics-engine';
+import { generateKittenFromParents } from './individual-genetics';
 import { createSeededRandom } from './prng';
 import { applyMemoryInteraction, deriveMemoryInteraction, recalculatePetPersonality } from './personality/personality-memory';
 import { toggleCarePause } from './time/care-pause';
@@ -489,6 +490,56 @@ export function adoptNewPet(
   }
 
   return fail('INVALID_ADOPTION', "request.mode must be 'purebred' or 'litter'.");
+}
+
+/** 以已知小貓 ID 與父母 ID 確定性重建領養（不需 `activePendingLitter`）。 */
+export interface AdoptKnownKittenRequest {
+  /** 小貓種子（與一胎選領之 `kittenId` 相同）。 */
+  readonly kittenId: string;
+  readonly fatherParentId: string;
+  readonly motherParentId: string;
+  readonly name: string;
+}
+
+/**
+ * 以已知 kittenId＋父母 parentId 領養（純函式，D-263-37）：供新領養與舊存檔遷移共用。
+ * 不要求 `activePendingLitter`；其餘與 `adoptNewPet` 一胎選領模式相同——名稱檢核、帳號總名額檢查、
+ * 以 `generateKittenFromParents`（種子規則同 `confirmLitterAdoption`：`seed: kittenId`）確定性重建、
+ * `buildNewPet` 預設欄位、`validateGameState`。不改任何數值、機率或規則。
+ * 父母池缺失回 `PRESET_PARENTS_UNAVAILABLE`；父母 ID 查無回 `PRESET_PARENT_NOT_FOUND`（同 `confirmLitterAdoption`）。
+ * 既有 `activePendingLitter` 不被消耗，原樣保留。
+ */
+export function adoptKnownKitten(
+  config: ValidatedGameConfig,
+  base: AdoptionBaseState,
+  request: AdoptKnownKittenRequest,
+  timestamp: number,
+): AdoptNewPetResult {
+  assertTimestamp(timestamp, 'timestamp');
+  if (!isPlainObject(base) || !isPlainObject(base.dailyLimits)) fail('INVALID_ADOPTION', 'base.dailyLimits must be an object.');
+  if (!isPlainObject(request)) fail('INVALID_ADOPTION', 'request must be an object.');
+  assertPetName(request.name);
+  if (typeof request.kittenId !== 'string' || request.kittenId.length === 0) fail('INVALID_ADOPTION', 'kittenId must be a non-empty string.');
+  const presets = config.presetParents;
+  if (presets === undefined) return Object.freeze({ ok: false, reason: 'PRESET_PARENTS_UNAVAILABLE' });
+  const accountMeta = ensureAccountMeta({ accountMeta: base.accountMeta ?? null, pet: base.pet ?? null });
+  if (calculateAdoptionSlotPolicy(accountMeta).remainingSlots < 1) {
+    return Object.freeze({ ok: false, reason: 'ADOPTION_SLOT_LIMIT_REACHED' });
+  }
+  const father = presets.parents.find((p) => p.parentId === request.fatherParentId);
+  const mother = presets.parents.find((p) => p.parentId === request.motherParentId);
+  if (father === undefined || mother === undefined) return Object.freeze({ ok: false, reason: 'PRESET_PARENT_NOT_FOUND' });
+  const kitten = generateKittenFromParents(config, { father, mother, seed: request.kittenId });
+  const pet = buildNewPet(request.kittenId, request.name, kitten, timestamp);
+  const state: GameState = Object.freeze({
+    schemaVersion: CURRENT_SCHEMA_VERSION,
+    gameCoreVersion: GAME_ENGINE_GAME_CORE_VERSION,
+    pet,
+    dailyLimits: base.dailyLimits,
+    accountMeta: Object.freeze({ ...accountMeta, ownedPetIds: dedupe([...accountMeta.ownedPetIds, request.kittenId]) }),
+    activePendingLitter: base.activePendingLitter ?? null,
+  });
+  return Object.freeze({ ok: true, state: validateGameState(state), pet });
 }
 
 function findPresetParent(parents: readonly PresetParentCat[], parentId: unknown, gender: 'male' | 'female'): PresetParentCat | null {

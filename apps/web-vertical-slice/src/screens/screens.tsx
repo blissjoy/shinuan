@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 import type { KittenView } from '@shinuan/adoption-flow';
+import { BEHAVIOR_CONSTANTS } from '@shinuan/game-core';
 import homeBgNightUrl from '../../../../assets/scene/backgrounds/room_bg__cozy_night.png?url';
 import kibble from '../../../../assets/scene/props/prop_kibble_bowl.png?url';
 import water from '../../../../assets/scene/props/prop_water_bowl.png?url';
@@ -34,6 +35,16 @@ export function PlaceholderScreen({ name, testId }: { name: string; testId: stri
 // Home（只播 idle；Q2）
 // ---------------------------------------------------------------------------
 
+/** 圖示顯示時長：pet／eat／water 依 Game Core 互動時長；back、tail、belly_roll 無對應常數，維持 2000 ms（留 #325）。 */
+function cueDurationMs(action: HomeCatAction): number {
+  switch (action) {
+    case 'pet': return BEHAVIOR_CONSTANTS.INTERACTION_DURATION_PET_MS;
+    case 'eat': return BEHAVIOR_CONSTANTS.INTERACTION_DURATION_EAT_MS;
+    case 'water': return BEHAVIOR_CONSTANTS.INTERACTION_DURATION_WATER_MS;
+    default: return 2000;
+  }
+}
+
 export function HomeScreen({ name, kitten, onShop, onSettings }: { name: string; kitten: KittenView; onShop: () => void; onSettings: () => void }): React.JSX.Element {
   const [sleeping, setSleeping] = useState(false);
   const [cmd, setCmd] = useState<{ readonly seq: number; readonly action: HomeCatAction } | null>(null);
@@ -43,7 +54,7 @@ export function HomeScreen({ name, kitten, onShop, onSettings }: { name: string;
     const icons = { sleep: sleepIcon, pet: heart, back: heart, tail: ball, belly_roll: heart, eat: kibble, water };
     setCue(icons[cmd.action]);
     if (cmd.action === 'sleep') return;
-    const timer = window.setTimeout(() => setCue(null), 2000);
+    const timer = window.setTimeout(() => setCue(null), cueDurationMs(cmd.action));
     return () => window.clearTimeout(timer);
   }, [cmd]);
   const trigger = (action: HomeCatAction): void => {

@@ -48,20 +48,26 @@ import { buildReadPayload } from './perf/read-payload';
 import { CARDS_SHOWN } from './perf/card-shown-tracker';
 import { handleDeepLink, type ActionOutcome, type DeepLinkActions } from './debug/deeplink-handler';
 import { subscribeDeepLinks } from './debug/deeplink-listener';
-import { createHomeController, type HomeController, type HomeState } from './home/home-actions';
+import { createSeededRandom } from '@shinuan/game-core';
+import type { KittenView } from '@shinuan/adoption-flow';
+import { createGameSession, SAVE_FAILED_MESSAGE, type GameSession, type NeedsAndCoins } from './game-session/game-session';
+import { createHomeController, outcomeFromSession, type HomeController, type HomeState, type InteractKind, type InteractOutcome } from './home/home-actions';
 import { createClockSampler } from './platform/clock';
 import { seedButtonsEnabled, selectDiagnosticSeed } from './platform/diagnostic-seed';
 import { createAsyncStorageSessionStore, createUxKeyValueStorage, instrumentSessionStore } from './platform/session-store';
 import {
   ADOPTED_STORAGE_KEY,
   abandonPendingLitter,
+  buildAdoptedGameState,
+  loadAdoptedSave,
+  serializeAdoptedV2,
   stopThenClearAll,
   hasPendingLitter,
   lastParentsActions,
   loadPersistedUx,
-  saveAdopted,
   saveLastParents,
   startupRoute,
+  type AdoptedSaveLoad,
   type LastParents,
   type PersistedUx,
 } from './view-model/adoption-ux';
@@ -100,6 +106,12 @@ const verifyDeps = (): VerifyDeps => (verifyDepsCache ??= createRnVerifyDeps());
 
 const DEFAULT_ADOPT_NAME = '小暖';
 const INITIAL_HOME: HomeState = { coreAnimIndex: 0, isSleeping: false, feedback: null };
+/** D-263-39：存檔為較新版本時不遷移、不覆寫，首頁顯示此提示並停用互動。 */
+export const FUTURE_SAVE_NOTICE = '存檔版本較新，請更新 App';
+const NOTICE_CLEAR_MS = 4000;
+
+/** 執行期 rng 種子（D-263-10）：由呼叫端以時鐘樣本提供，Game Core 內不取亂數種子。 */
+const runtimeRng = (wallMs: number) => createSeededRandom(`runtime-${Math.max(0, Math.floor(wallMs)).toString(36)}`);
 
 type Parents = { fatherParentId: string; motherParentId: string };
 type ConfirmKind = 'clear' | null;
@@ -120,6 +132,8 @@ interface ReadyBoot {
   readonly initialError: string | null;
   /** #254：本機持久化的上次父母與已領養貓（D1／D2）。 */
   readonly persisted: PersistedUx;
+  /** #323 PR-2：已領養存檔讀取結果（v1 已遷移並單次寫回；ok 時帶 GameState）。 */
+  readonly save: AdoptedSaveLoad;
 }
 type BootState =
   | { readonly phase: 'loading' }
@@ -174,7 +188,19 @@ async function startup(): Promise<BootState> {
   const booted = await bootR1({ source, store, clock, testToolsAllowed: allowed });
   R1_TIMING.sessionLoad = booted.sessionLoad;
   if (booted.kind === 'load-failed') return { phase: 'load-failed' };
-  const persisted = await loadPersistedUx(createUxKeyValueStorage());
+  const persistedRaw = await loadPersistedUx(createUxKeyValueStorage());
+  let save: AdoptedSaveLoad = { kind: 'none' };
+  try {
+    save = await loadAdoptedSave(createUxKeyValueStorage(), source.r1.config, clock, (m) => logEvent('ADOPTED_SAVE', { message: m }));
+  } catch (e) {
+    logEvent('ADOPTED_SAVE', { message: `讀取已領養存檔失敗，視同無存檔（${e instanceof Error ? e.message : String(e)}）` });
+  }
+  if (save.kind === 'unmigratable') logEvent('ADOPTED_SAVE', { message: `存檔無法遷移，視同無存檔（${save.reason}）` });
+  // corrupt／unmigratable 視同無存檔；future 保留外觀以顯示提示（D-263-39）。
+  const persisted: PersistedUx = {
+    ...persistedRaw,
+    adopted: save.kind === 'ok' ? save.adopted : save.kind === 'future' ? persistedRaw.adopted : null,
+  };
   // SCR-ADOPT-01：啟動即決定入口（有未領養胎直導 LITTER_RESULT；否則預載推薦父母進 CONFIRM_PAIRING）
   const hubFlow = resolveHubEntryState(source, booted.flow, clock);
   const route = startupRoute({ hasPendingLitter: hasPendingLitter(hubFlow), hasAdopted: persisted.adopted !== null });
@@ -184,6 +210,7 @@ async function startup(): Promise<BootState> {
     // D1：未有待選育兒房且已領養→直接回貓窩首頁（ADOPTED）；有待選育兒房→hubFlow 已直導 LITTER_RESULT
     flow: route === 'HOME' && persisted.adopted !== null ? { ...booted.flow, step: 'ADOPTED', adopted: persisted.adopted } : hubFlow,
     persisted,
+    save,
     store,
     seedProvider,
     clock,
@@ -253,6 +280,10 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const [confirm, setConfirm] = useState<ConfirmKind>(null);
   const [intro, setIntro] = useState(false);
   const [corrupt, setCorrupt] = useState<string | null>(boot.corruptReason);
+  const [needs, setNeeds] = useState<NeedsAndCoins | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  /** D-263-39：存檔版本較新時為 true（首頁顯示提示並停用互動，不覆寫存檔）。 */
+  const [futureLocked, setFutureLocked] = useState(boot.save.kind === 'future');
 
   const flowRef = useRef(flow);
   const seedRef = useRef(seed);
@@ -262,6 +293,37 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const clockRef = useRef<ClockSample>(boot.clock);
   /** 同步忙碌旗標（setState 為非同步，不能用來擋住連點）；存檔進行中任何新操作一律不執行。 */
   const busyRef = useRef(false);
+  const sessionRef = useRef<GameSession | null>(null);
+  const bootSaveRef = useRef<AdoptedSaveLoad | null>(boot.save);
+  const futureLockedRef = useRef(boot.save.kind === 'future');
+  /** 單一寫入者：取樣＋dispatch＋存檔（含回前景補算）依序執行，避免兩次取樣亂序而造成人為時鐘回撥。 */
+  const chainRef = useRef<Promise<unknown>>(Promise.resolve());
+  const runSerial = <T,>(job: () => Promise<T>): Promise<T> => {
+    const p = chainRef.current.then(job, job);
+    chainRef.current = p.catch(() => undefined);
+    return p;
+  };
+  const logSession = (m: string): void => logEvent('GAME_SESSION', { message: m });
+  /**
+   * 互動結算入口（D-263-34；亦為 #325 橋接日後呼叫的同一入口，本 PR 不接橋接）：
+   * 先取樣時鐘，再交 Game Session 的 `applyInteraction`；失敗（儲存失敗／時鐘回撥／存檔版本較新）回 `ok:false` 與提示文字。
+   */
+  const interact = (kind: InteractKind): Promise<InteractOutcome> =>
+    runSerial(async (): Promise<InteractOutcome> => {
+      const sess = sessionRef.current;
+      if (sess === null) return { ok: false, message: futureLockedRef.current ? FUTURE_SAVE_NOTICE : SAVE_FAILED_MESSAGE };
+      let sample: ClockSample;
+      try {
+        sample = await sampleClockAsync();
+      } catch (e) {
+        return { ok: false, message: `無法取得裝置時鐘：${e instanceof Error ? e.message : String(e)}` };
+      }
+      const r = await sess.applyInteraction(kind, sample);
+      setNeeds(r.needsAndCoins);
+      return outcomeFromSession(r);
+    });
+  const interactRef = useRef(interact);
+  interactRef.current = interact;
   const corruptRef = useRef<string | null>(boot.corruptReason);
   const driver = useMemo(() => createFlowDriver({ source, store, seedProvider, sampleClock: () => clockRef.current }), [source, store, seedProvider]);
   const locked = busy || corrupt !== null;
@@ -290,6 +352,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       apply: (i, region) => stageRef.current?.setCoreAnim(i, region) ?? Promise.resolve(null),
       setSleeping: (v) => stageRef.current?.setSleeping(v) ?? Promise.resolve(null),
       setHissing: (v) => stageRef.current?.setHissing(v) ?? Promise.resolve(null),
+      interact: (k) => interactRef.current(k),
       setTimer: (fn, ms) => setTimeout(fn, ms),
       clearTimer: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
       onChange: setHome,
@@ -302,12 +365,89 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     };
   }, [adoptedId]);
 
-  // D1：已領養貓持久化（AsyncStorage），下次啟動直接回貓窩首頁
+  // #323 PR-2：已領養貓的 Game Session。冷啟動用存檔的 GameState（v1 已於啟動時遷移）；新領養以 adoptKnownKitten 建立並以 v2 單次寫入。
   useEffect(() => {
+    if (adoptedId === null) return undefined;
+    let cancelled = false;
+    const config = source.r1.config;
+    const start = (initialState: Parameters<typeof createGameSession>[0]['initialState'], sample: ClockSample, kitten: KittenView, saveFailed: boolean): void => {
+      const sess = createGameSession({ config, initialState, kitten, kv, rng: runtimeRng(sample.wallMs), initialSample: sample, log: logSession });
+      sessionRef.current = sess;
+      setNeeds(sess.getNeedsAndCoins());
+      if (saveFailed) setNotice(SAVE_FAILED_MESSAGE);
+    };
+    const bs = bootSaveRef.current;
+    bootSaveRef.current = null;
     const a = flowRef.current.adopted;
-    if (adoptedId === null || !a) return;
-    void saveAdopted(kv, { name: a.name, kitten: a.kitten });
+    if (a === null) return undefined;
+    if (bs?.kind === 'future') {
+      futureLockedRef.current = true;
+      setFutureLocked(true);
+    } else if (bs?.kind === 'ok' && bs.adopted.kitten.kitten.kittenId === adoptedId) {
+      start(bs.gameState, boot.clock, bs.adopted.kitten, bs.saveFailed);
+    } else {
+      void (async () => {
+        let sample = clockRef.current;
+        try {
+          sample = await sampleClockAsync();
+        } catch {
+          // 取不到新樣本時沿用最近一次（領養當下已取樣）
+        }
+        if (cancelled) return;
+        const built = buildAdoptedGameState(config, { name: a.name, kitten: a.kitten }, sample, logSession);
+        if (!built.ok) {
+          logSession(`領養後建立 GameState 失敗（${built.reason}）`);
+          setNotice(SAVE_FAILED_MESSAGE);
+          return;
+        }
+        let saveFailed = false;
+        try {
+          await kv.setItem(ADOPTED_STORAGE_KEY, serializeAdoptedV2({ name: a.name, kitten: a.kitten, gameState: built.state }));
+        } catch (e) {
+          logSession(`領養存檔寫入失敗（${e instanceof Error ? e.message : String(e)}）；以記憶體狀態繼續`);
+          saveFailed = true;
+        }
+        if (cancelled) return;
+        start(built.state, sample, a.kitten, saveFailed);
+      })();
+    }
+    return () => {
+      cancelled = true;
+      sessionRef.current = null;
+      futureLockedRef.current = false;
+      setFutureLocked(false);
+      setNeeds(null);
+    };
   }, [adoptedId]);
+
+  // 提示文字數秒後自動清除。
+  useEffect(() => {
+    if (notice === null) return undefined;
+    const h = setTimeout(() => setNotice(null), NOTICE_CLEAR_MS);
+    return () => clearTimeout(h);
+  }, [notice]);
+
+  // 回前景：advanceTo(now) 依 Game Core 規則一次補算並寫回（D-263-36、38；不設上限、不限制時間調快）。
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st !== 'active') return;
+      void runSerial(async () => {
+        const sess = sessionRef.current;
+        if (sess === null) return;
+        let sample: ClockSample;
+        try {
+          sample = await sampleClockAsync();
+        } catch {
+          return;
+        }
+        const r = await sess.advanceToForeground(sample);
+        setNeeds(r.needsAndCoins);
+        if (!r.ok) setNotice(r.message);
+        else if (r.saveFailed) setNotice(SAVE_FAILED_MESSAGE);
+      });
+    });
+    return () => sub.remove();
+  }, []);
 
   // #248：放養到桌面。原生服務為單一真相（D7）：初次掛載與 AppState 回前景皆 refresh()。
   const adoptedView = flow.adopted ? flow.adopted.kitten : null;
@@ -800,6 +940,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           onEat={() => void homeRef.current?.eat()}
           onSleepToggle={() => void (home.isSleeping ? homeRef.current?.wake() : homeRef.current?.sleep())}
           onWater={() => void homeRef.current?.water()}
+          needs={needs}
+          notice={futureLocked ? FUTURE_SAVE_NOTICE : notice}
           overlay={
             overlayRef.current
               ? {

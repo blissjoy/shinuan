@@ -4,7 +4,8 @@ import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'rea
 import type { KittenView } from '@shinuan/adoption-flow';
 import { CatStage, type CatStageController, type StageRect, type StageSnapshot } from '../rive-stage/CatStage';
 import { touchRegion, type TouchRegion } from '@shinuan/cat-rive-bridge';
-import { WATER_FEEDBACK } from '../home/home-actions';
+import { WATER_FEEDBACK, formatNeedsLine } from '../home/home-actions';
+import type { NeedsAndCoins } from '../game-session/game-session';
 import type { HomeState } from '../home/home-actions';
 import type { OverlayState, PerchGridPresetId } from '../overlay/overlay-bridge';
 import { useStageSlots } from './hooks';
@@ -71,6 +72,10 @@ export function HomeScreen(props: {
   onEat: () => void;
   onSleepToggle: () => void;
   onWater: () => void;
+  /** #323 PR-2：需求與積分（整數文字列）；尚無 GameState 時為 null。 */
+  needs?: NeedsAndCoins | null;
+  /** #323 PR-2：常駐提示（例如存檔版本較新、儲存失敗）；null 不顯示。 */
+  notice?: string | null;
   /** #248：放養到桌面；未提供（非 Android／模組缺）時不顯示入口。 */
   overlay?: HomeOverlayProps;
 }): React.JSX.Element {
@@ -109,6 +114,12 @@ export function HomeScreen(props: {
       <Text style={s.feedback} testID="home-feedback">
         {home.feedback ?? (home.isSleeping ? '😴 呼嚕呼嚕…' : ' ')}
       </Text>
+      {props.needs ? (
+        <Text style={ui.secondary} testID="home-needs">
+          {formatNeedsLine(props.needs)}
+        </Text>
+      ) : null}
+      {props.notice ? <ErrorBox message={props.notice} testID="home-notice" /> : null}
       <View style={s.row}>
         <Button label="摸頭" testID="btn-pet" onPress={() => props.onPet()} style={s.actionBtn} />
         <Button label="餵食" testID="btn-eat" onPress={props.onEat} style={s.actionBtn} />

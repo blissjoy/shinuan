@@ -4,7 +4,7 @@
  * Q3 規則①：本目錄（`src/rive-stage/`）是全 App 唯一 import `@shinuan/cat-rive-web`、`@rive-app/webgl2` 的地方。
  * 錯誤（合成失敗、資產讀取失敗、`.riv` 讀取失敗、Rive 載入失敗、槽位注入失敗）一律於畫面顯示並釋放資源。
  */
-import { touchRegion, TOUCH_REACTIONS, type TouchRegion } from '../../../../packages/cat-rive-bridge/src/touch';
+import { touchRegion, TOUCH_REACTIONS, type TouchRegion } from '@shinuan/cat-rive-bridge';
 import runtimePackage from '@rive-app/webgl2/package.json';
 import wasmUrl from '@rive-app/webgl2/rive.wasm?url';
 import type { KittenView } from '@shinuan/adoption-flow';
