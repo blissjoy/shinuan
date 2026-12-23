@@ -105,6 +105,7 @@ export interface MotionWorld {
 export type MotionIntent =
   | { readonly kind: 'hold' }                                      // 原地（idle/sit/sleep/eat/pet/loaf…）
   | { readonly kind: 'walk' }                                      // 在目前平台上走動
+  | { readonly kind: 'run' }                                       // 奔跑（run_chase）：1.6 貓寬/s、依注入 rng 折返（O-16，D-263-41）
   | { readonly kind: 'jump_to'; readonly platformId?: string };    // 缺省時由 L2 依注入 rng 自選（D-263-10）
 
 export type PointerInput =
@@ -134,7 +135,9 @@ export interface MotionFrame {
 
 export type MotionEvent =
   | { readonly type: 'JumpStarted'; readonly toPlatformId: string }
-  | { readonly type: 'Landed'; readonly platformId: string; readonly dropHeightRatio: number }  // 落下垂直距離 / 螢幕高
+  | { readonly type: 'Landed'; readonly platformId: string | null; readonly dropHeightRatio: number; readonly source: 'fall' | 'jump' }
+      // dropHeightRatio＝落下垂直距離 / 螢幕高（L2 保留正負號）；source：fall＝拖曳放手／平台消失／初始落下／尺寸變更中止跳躍，jump＝自主跳躍（D-263-42、46）；
+      // platformId=null＝缺 dock 時落在保底落點 yNorm=1（D-263-45、47）
   | { readonly type: 'DragStarted' }
   | { readonly type: 'DragEnded'; readonly fell: boolean }
   | { readonly type: 'PlatformLost'; readonly platformId: string }   // 所在平台被移除/停用 → 轉 falling
@@ -147,6 +150,14 @@ export interface MotionStepOutput {
 
 // 純函式或可序列化狀態＋step；狀態以不可變物件傳遞，與 Game Core 風格一致
 export function stepMotion(state: MotionState, input: MotionStepInput): { state: MotionState; output: MotionStepOutput };
+
+/** O-17（D-263-45）：L2 純查詢，供宿主編排層餵給 L1 待機抽樣；L1 只見抽象布林，不見平台與座標（§2 第 4 點）。 */
+export interface MotionAffordances {
+  readonly canWalk: boolean;
+  readonly canJump: boolean;      // 有可跳目標（L1 跳躍權重 2／0）
+  readonly onPlatform: boolean;   // belly_roll 須站在平台上（DesktopBehaviorEngine.kt:510）
+}
+export function queryAffordances(state: MotionState, world: MotionWorld): MotionAffordances;
 ```
 
 說明：
@@ -155,11 +166,12 @@ export function stepMotion(state: MotionState, input: MotionStepInput): { state:
 2. 既有 Kotlin 拋物線與單向著陸（`PerchGrid.computeJumpArc`、`findOneWayLandingPlatform`、`canWalkOnPlatform`）為移植來源；數值常數照搬，不得調整。
 3. `Landed.dropHeightRatio` 為提案新增計算（Kotlin 現況無，UNVERIFIED）；定義＝落下起點與著陸點之 `footY` 差除以 `heightPx`，與 `TriggerLandingCommand` 註解（`commands.ts:47`）一致。
 4. 「懸浮窗保留 Kotlin 本地計算物理」（D-263-13）：L2 於懸浮窗在 Kotlin 本地逐幀執行，不經橋接；橋接只承載 L1 決策。
-5. **螢幕尺寸變更（Manager 提案，待審；回應 NB5）：** 現行 `DesktopBehaviorEngine.kt:166-197` 之 `onScreenResized` 會把位置與 `vy` 依新舊尺寸等比縮放，並中止進行中的跳躍改為落下。契約（R2-B1 修正）：`stepMotion` 偵測 `world.screen` 與前一次不同時，須在該步開頭執行與 Kotlin `onScreenResized` 等價的處理；不產生 `Landed` 以外之新事件類型；此行為須有 L2 fixture 案例，不得調整數值。
+5. **螢幕尺寸變更（D-263-19 已核准；回應 NB5）：** 現行 `DesktopBehaviorEngine.kt:166-197` 之 `onScreenResized` 會把位置與 `vy` 依新舊尺寸等比縮放，並中止進行中的跳躍改為落下。契約（R2-B1 修正）：`stepMotion` 偵測 `world.screen` 與前一次不同時，須在該步開頭執行與 Kotlin `onScreenResized` 等價的處理；不產生 `Landed` 以外之新事件類型；此行為須有 L2 fixture 案例，不得調整數值。
    1. **不再縮放：** Kotlin 現行 `centerX *= newW/oldW`、`footY *= newH/oldH`、`vy *= newH/oldH`（`DesktopBehaviorEngine.kt:170-173`、`:177`）作用於像素；換算回正規化單位恰為恆等（`centerXNorm`、`footYNorm`、`velocityYNormPerSec` 皆不變）。因此正規化座標下 `stepMotion` **不得**再乘 `newW/oldW` 或 `newH/oldH`（否則重複縮放），只需把 `centerXNorm`、`footYNorm` 夾至 `[0, 1]`。**等價說明：** Kotlin 的 `vy *= ry` 是因像素速度須隨螢幕高等比換算；換成正規化單位後 `velocityYNormPerSec` 不變，兩者描述同一物理狀態，不是「保留像素速度」。
    2. **等價動作（依 `phase`，對應 `DesktopBehaviorEngine.kt:174-196`）：** (a) `jump_prep`／`jump_air`：中止並轉 `falling`（`vx=0`、`vy=0`、`platformId=null`；若 `footYNorm >= dock.yNorm` 則直接著陸並產出 `Landed`，對應 `startFalling` 之 `:552`）；(b) `falling`：水平速度歸零、`velocityYNormPerSec` 維持不變（若已達 dock 線則同 (a) 直接著陸）；(c) 站立態（`grounded`／`walking` 等）：`footYNorm` 貼齊所在平台 `yNorm`，並依新的 `catWidthPx／widthPx` 重算正規化 `walkRange` 後重新夾值 `centerXNorm`；所在平台已失效則轉 `falling`；(d) `dragging`：僅夾值 `[0, 1]`（以手指為準）。
    3. **狀態需求：** `MotionState` 須保存前次 `ScreenBounds`（至少 `widthPx`、`heightPx`、`catWidthPx`）以偵測 `world.screen` 變更；並須保存水平速度 `velocityXNormPerSec`（對應 Kotlin `vx`，跳躍拋物線用，`DesktopBehaviorEngine.kt:614`、`:631`）。`MotionState` 對呼叫端不透明；`MotionFrame` 是輸出給 L3 的畫面資料，只需位置與垂直速度，故不含水平速度，(a)(b) 所稱「`vx=0`」指 `MotionState` 內的 `velocityXNormPerSec` 歸零。
    4. **等價驗收：** L2 fixture 須含螢幕尺寸變更案例，`falling`、`jump_air`、站立、所在平台消失各至少 1 例；預期值取 Kotlin 現行 `onScreenResized` 跑出的像素結果，除以新螢幕尺寸換成正規化值；TS 版與 Kotlin 移植版的輸出都須在容差 `1e-6` 內相符。
+6. **既有 `packages/mobile-overlay-core`（D-263-44）：** 其 `perch-physics.ts`、`perch-grid.ts` 原為另一份 TS 平台物理（px 座標、小寫 kind），`#324` 改為引用 `@shinuan/motion-physics`，px↔正規化與 kind 大小寫轉換留在 mobile-overlay-core 內；依賴方向只允許 mobile-overlay-core → motion-physics。
 
 ## 5. L3 播放輸入與映射
 
@@ -204,7 +216,7 @@ Game Core `animationId` 取自 `behavior.ts:12-33` 之 15 支正式清單。Rive
 | 移動演出（§5.4，非 AnimationId）：跳躍 | `MotionIntent` `jump_to`；`MotionPhase` 見 §4（落地為 `landing_squash`） | `JUMP_PREP`／`JUMP_AIR`／`LAND_SQUASH` | L3 移動演出名稱 `jump_prep`／`jump_air`／`land_squash`（PRD §8.B.1-B，`LOCAL_MOTION_INDEX_MAP`）；L1 只決定「跳」 |
 | `belly_roll`（v2.1.34） | `hold` | `BELLY_ROLL`（待機輪替；雙擊頭部，kt:63） | `coreAnimIndex(belly_roll)`；Rive 動畫 UNVERIFIED |
 | `play_pose`（v2.1.34） | `hold` | `PLAY_POSE` | `coreAnimIndex(play_pose)`；Rive 動畫 UNVERIFIED |
-| `run_chase`、`drowsy`、`yawn`、`waking`（v2.1.34） | 見 O-16（`run_chase`）；其餘 `hold` | 奔跑／`DROWSY`／LOAF 打哈欠／`WAKING` | 由 `#325` PR-2 補 `coreAnimIndex`（D-263-23）；Rive 動畫 UNVERIFIED |
+| `run_chase`、`drowsy`、`yawn`、`waking`（v2.1.34） | `run_chase`→`run`（O-16 已結，D-263-41）；其餘 `hold` | 奔跑／`DROWSY`／LOAF 打哈欠／`WAKING` | 由 `#325` PR-2 補 `coreAnimIndex`（D-263-23）；Rive 動畫 UNVERIFIED |
 
 註（D-263-16，O-11 已裁定）：`drag`、`drop`、`landing` 三支在 PRD 屬 P1 AnimationId，但「何時拖曳／落下」由 L2 事件決定；拖曳與放手之顯示由**播放層（L3）覆寫**：L2 phase 為 `dragging`／`falling` 時，L3 將 `animationId` 顯示覆寫為 `drag`／`drop`，此覆寫表屬純映射，不屬於規則，也不是 Game Core 正式行為；**消費邊界（NB2）：** `cat-rive-bridge`（L3）不 import `motion-physics`，故覆寫表以 `@shinuan/motion-physics` 純映射子路徑提供函式，由 App／橋接宿主層在組裝 `PlaybackFrame` 前套用；Kotlin 懸浮窗 L3 不執行 TS，改依同一張 2 條映射表（`dragging→drag`、`falling→drop`）對 `motion.phase` 直接映射，兩端以 fixture 鎖定（`#324`／`#325` 落實）；放手後落地時以 L2 `Landed` 事件經 `TriggerLandingCommand` 交 L1。UNVERIFIED：未逐行確認 `behavior-engine.ts` 是否有任何路徑自行輸出 `drag`／`drop`，由 `#323` 核對。
 
@@ -318,7 +330,7 @@ export interface BehaviorReply {
   readonly startedAt: number;
   readonly endsAt: number | null;          // 與 BehaviorEvaluation.endsAt（behavior-engine.ts:103）一致；Priority 100 CRITICAL 與 80 SLEEP 為條件持續型，endsAt === null
   readonly changed: boolean;
-  readonly motionIntent: 'hold' | 'walk' | 'jump_to';   // 由 App 端編排表映射（§5.2），Kotlin 不自行解讀規則
+  readonly motionIntent: 'hold' | 'walk' | 'run' | 'jump_to';   // 由 App 端編排表映射（§5.2），Kotlin 不自行解讀規則
 }
 ```
 
@@ -395,8 +407,8 @@ D-263-13 後決策在 App 執行，懸浮窗不需要也不保存寵物狀態快
 | O-13 | 擬新增 AnimationId 清單（§5.4）之最終內容、數值（優先級、機率）與 `.riv` 美術是否補齊 | **已裁定（D-263-25／D-263-26／D-263-28）**：PRD v2.1.34 定版，見 §5.4；`.riv` 美術另由美術單處理 |
 | O-14 | 懸浮窗上的互動（觸碰、可能的 UI 動作）是否與 App 一樣改變需求與計積分；及懸浮窗是否提供餵食／喝水／玩耍入口 | **已裁定（D-263-17）**：懸浮窗觸碰計入需求與積分；不加餵食／喝水／玩耍入口 |
 | O-15 | App 進程被系統終止或 JS 尚未載入時，Kotlin 能否拉起 JS（headless）；目前視為降級（§9） | **延後（D-263-18）**：`#325` 實機驗證後再議 |
-| O-16 | `run_chase` 對應之 L2 移動意圖：`MotionIntent`（§4）現僅 `hold`／`walk`／`jump_to`，缺奔跑 | **待 `#324` Architect 提案**（不涉核心數值） |
-| O-17 | L1 待機抽樣須知「有無可跳目標」（權重 2／0）並輸出「決定跳」，但 §2 第 4 點禁 L1 公開型別含平台資訊 | **待 `#324` Architect 提案**：擬以抽象布林輸入（如 `canJump`）與決策欄位承載，不含座標／平台 |
+| O-16 | `run_chase` 對應之 L2 移動意圖：`MotionIntent`（§4）現僅 `hold`／`walk`／`jump_to`，缺奔跑 | **已結（D-263-41）：** `MotionIntent` 新增 `{ kind: 'run' }`，速度沿用 Kotlin `PLAY_SPEED_CATS_PER_SEC` 1.6 貓寬/s（PRD v2.1.34 `run_chase` 列：奔跑速度屬 L2），依注入 rng 折返；實作於 `#324` |
+| O-17 | L1 待機抽樣須知「有無可跳目標」（權重 2／0）並輸出「決定跳」，但 §2 第 4 點禁 L1 公開型別含平台資訊 | **已結（D-263-45、48）：** L2 提供 `queryAffordances(state, world)` 回傳 `{ canWalk, canJump, onPlatform }`，由宿主編排層餵給 L1；L1 輸出抽象 `locomotion: 'none' \| 'walk' \| 'run' \| 'jump'`（暫定義於 `@shinuan/motion-physics/orchestration`），`jump` 映射為 `jump_to`（不帶 platformId，由 L2 自選）；L1 端欄位由 `#325` PR-2 落地 |
 
 另：`behavior-engine.ts` 無「region」概念與 Kotlin 現行行為差異（睡眠、閒置、哈氣細節，Preflight B-3、B-4）不再逐項重列；以 L1 為準（D-263-06）。
 
