@@ -1,6 +1,6 @@
-# 拾暖伴伴 (shinuan) AI 虛擬桌寵專案規格與需求書 (Master PRD v2.1.33)
+# 拾暖伴伴 (shinuan) AI 虛擬桌寵專案規格與需求書 (Master PRD v2.1.34)
 
-**【版本資訊】** Master PRD v2.1.33（2026-12-13 規格同步定版，承接 v2.1.32）
+**【版本資訊】** Master PRD v2.1.34（2026-12-23 規格同步定版，承接 v2.1.33；互動時長改為 pet 1,500 ms／eat、play 2,000 ms，動畫清單擴充 6 支並新增移動演出、雙擊頭部與待機人格權重，依 ADR-009）
 **【本次修訂重點（v2.1.32 → v2.1.33，PO 2026-12-13 同步 `ADR-007` 與 Issue #212／#224 稽核收尾）】**
 
 1. **同步執行期 Game Core（`CORE-SIM`）、全 42 隻預設父母開放與顯示色（§8.A.5、§11.2，對齊 `ADR-007` 與 `CATROOM-01` D1-Q1／D2-Q3）：** 解除第一版垂直切片僅開放一對加菲的限制，全數 42 隻預設父母（18 公 × 24 母＝432 組配對）改由執行期 Game Core（`CORE-SIM`）產生一胎；預設父母顯示色取自 `resolveCoatPhenotype(coatGenotype)` 主／副色，`lightnessDelta = saturationDelta = 0`（不套用 ±8% 微調）。
@@ -517,8 +517,49 @@
 | **90** | 負面防禦反應 (`NEGATIVE_REACTION`) | 10 秒內 `[now - 10000, now]` `PokePet > 3` 次（第 4 次觸發），或高空掉落 `TriggerLanding`（定義為 Android 懸浮窗拖曳放開時，垂直落下距離超過螢幕高度 25% 觸發，短距離輕放不觸發） | 背對生氣 (`turn_back_angry`) 或炸毛，快速鞭打尾，彈出 💢 並哈氣 | 若同時發生，主動畫優先序為 **`LANDING > POKE`**。優先級高於 Priority 80，可暫時喚醒睡眠中的貓咪執行 `4,000 ms` 動畫。結束後進入 `15,000 ms` 互動無效冷卻期（同時限制 `PetCat` 摸頭與 `PlayWithPet` 玩耍）。撫摸／玩耍冷卻（`15,000 ms`）與 Priority 60 提醒冷卻（`60,000 ms`）各自獨立計時。冷卻期間摸頭與玩耍仍可播放互動動畫，但不給心情與積分獎勵，餵食／補水仍完全有效；冷卻期間再次 Poke 不延長冷卻時間。 |
 | **80** | 生理作息睡眠 (`SLEEP_MODE`) | 本地時間 `23:00 ~ 07:00` 且無玩家主動互動 | 靠邊熟睡 (`sleep`) 或母雞蹲 (`cat_loaf`)，休眠捲曲尾，彈出 💤 | **夜間可喚醒規則**：僅能被有效的玩家數值互動指令（`FeedPet`、`DrinkWater`、`PetCat`、`PlayWithPet`）暫時喚醒並執行 Priority 40，互動結束後重新入睡；低電量、插線充電等系統事件不喚醒睡眠。 |
 | **60** | 一般需求提醒 (`MODERATE_NEEDS`) | `hunger < 40` 或 `hydration < 40` 或 `mood < 45` | 坐下 (`sit`) 盯著玩家，尾巴慢速左右掃動，彈出 🐟 / 💧 / 🎾 | **同級仲裁**：若同時符合多個條件，`iconIds` 合併顯示所有達標提醒圖示，但主動畫只選擇最高優先項目，優先順序為：1. `hydration < 40` ➔ 2. `hunger < 40` ➔ 3. `mood < 45`。每次提醒持續 `5,000 ms`，共用冷卻 `60,000 ms`（從提醒動畫首次開始播放的時間戳 `startedAt` 起算）。 |
-| **40** | 玩家主動互動 (`PLAYER_INTERACTION`) | 收到有效數值互動指令 `FeedPet`、`DrinkWater`、`PetCat` 或 `PlayWithPet` | `FeedPet` / `DrinkWater` ➔ 進食 (`eat`) 舉問號尾微顫；`PetCat` ➔ 摸頭呼嚕 (`pet`) 彈出 ❤️；`PlayWithPet` ➔ 玩耍撲抓 (`play`) 彈出 🎾 | 1. **數值與動畫解耦**：互動皆先執行 `GameCommand` 數值與積分結算，動畫中斷絕不回滾已生效之數值。2. **持續與中斷**：`eat`、`pet`、`play` 均持續 `3,000 ms`（不可被待機或 `23:00` 跨夜中斷，但可隨時被 Priority 100 緊急生理求救或 Priority 90 負面防禦中斷）。3. **夜間回歸**：若於 `23:00~07:00` 喚醒執行，動畫結束後自動返回 Priority 80 (`SLEEP_MODE`)。4. **冷卻與併發**：受 Priority 90 負面冷卻（`15,000 ms`）限制（冷卻期間摸頭／玩耍不給心情與積分）；同一 Tick 多筆指令依佇列順序執行（`FeedPet > DrinkWater > PlayWithPet > PetCat`）。 |
-| **10** | 性格待機巡邏 (`IDLE_AND_PATROL`) | 無上述高優先級事件時執行 | 漫步 (`walk` + 問號尾)、母雞蹲 (`cat_loaf`)、貴妃躺 (`side_sleep`，需 `mood >= 80`) 輪替 | 每次動作持續 `4,000 ~ 8,000 ms`，可隨時被高優先級事件中斷。 |
+| **40** | 玩家主動互動 (`PLAYER_INTERACTION`) | 收到有效數值互動指令 `FeedPet`、`DrinkWater`、`PetCat` 或 `PlayWithPet` | `FeedPet` / `DrinkWater` ➔ 進食 (`eat`) 舉問號尾微顫；`PetCat` ➔ 摸頭呼嚕 (`pet`) 彈出 ❤️；`PlayWithPet` ➔ 玩耍撲抓 (`play`) 彈出 🎾 | 1. **數值與動畫解耦**：互動皆先執行 `GameCommand` 數值與積分結算，動畫中斷絕不回滾已生效之數值。2. **持續與中斷**：`pet` 持續 `1,500 ms`，`eat`（`FeedPet` 與 `DrinkWater` 共用）與 `play` 各持續 `2,000 ms`（不可被待機或 `23:00` 跨夜中斷，但可隨時被 Priority 100 緊急生理求救或 Priority 90 負面防禦中斷）。3. **夜間回歸**：若於 `23:00~07:00` 喚醒執行，動畫結束後自動返回 Priority 80 (`SLEEP_MODE`)。4. **冷卻與併發**：受 Priority 90 負面冷卻（`15,000 ms`）限制（冷卻期間摸頭／玩耍不給心情與積分）；同一 Tick 多筆指令依佇列順序執行（`FeedPet > DrinkWater > PlayWithPet > PetCat`）。 |
+| **10** | 性格待機巡邏 (`IDLE_AND_PATROL`) | 無上述高優先級事件時執行 | 漫步 (`walk` + 問號尾)、母雞蹲 (`cat_loaf`)、貴妃躺 (`side_sleep`，需 `mood >= 80`)、露肚翻滾 (`belly_roll`)、奔跑追逐 (`run_chase`，結束後接 `play_pose`) 輪替；`cat_loaf` 期間可隨機附帶打哈欠 (`yawn`)（新增動作之觸發條件與時長見下方「§8.B.1-A 新增動畫觸發與時長」） | 每次 `walk`／`cat_loaf`／`side_sleep` 持續 `4,000 ~ 8,000 ms`（`belly_roll`、`run_chase`、`play_pose`、`yawn` 之時長見 §8.B.1-A），可隨時被高優先級事件中斷。 |
+
+#### 8.B.1-A 新增動畫觸發與時長（v2.1.34 動畫清單擴充）
+
+本小節補充 Priority 表未逐列寫明的 6 個新增正式 `AnimationId`（`belly_roll`、`play_pose`、`run_chase`、`drowsy`、`yawn`、`waking`），皆由 `BehaviorEngine`（L1）決定是否輸出；位置、速度與軌跡屬 L2 物理，播放呈現屬 L3（分層見 `docs/architecture/BEHAVIOR-LAYER-CONTRACT.md`）。下表數值皆取自 Android 懸浮窗現況常數 `apps/android-vertical-slice/android/app/src/main/java/com/shinuan/vslice/overlay/DesktopBehaviorEngine.kt`（下稱 Kt）。
+
+| `AnimationId` | 所屬 Priority | 觸發條件 | `durationMs` | 來源／備註 |
+| :---- | :---- | :---- | :---- | :---- |
+| `belly_roll`（露肚翻滾） | 10（待機輪替） | (1) 待機輪替選項：抽中權重為 `1 × (0.5 + affection/100)`，抽樣規則見本表下方「待機抽樣規則」。(2) **雙擊頭部**（Priority 40）：摸頭後 `800 ms` 內再摸頭一次（Kt:63、:286-288）。第 1 下照常為一次 `PetCat`；第 2 下視為一次有效 `PetCat`（沿用 `PetCat` 既有數值效果、每日上限與 Priority 90 互動無效期規則，不另訂數值），動畫以 `belly_roll` 取代 `pet`。此刺激在懸浮窗、App、網頁版一致 | `4,000 ~ 7,000`（`[4000, 7000]` 均勻整數毫秒，由注入之 `RandomGenerator` 決定，Kt:476） | (1) 待機版可被高優先級事件中斷；(2) 雙擊版（Priority 40）依本小節表現欄位為不可中斷；雙擊之數值結算依 `PetCat` 規則 |
+| `run_chase`（奔跑追逐） | 10（待機輪替） | 待機輪替選項，抽中權重為 `1 × (0.5 + curiosity/100)`（見本表下方「待機抽樣規則」；Kt:505-509、:483-492）。L1 僅決定「是否奔跑」；奔跑速度與軌跡屬 L2 物理，PRD 不規範 | `3,000 ~ 6,000`（均勻抽樣，Kt:485） | 結束後接續 `play_pose`（Kt:469） |
+| `play_pose`（玩耍姿勢） | 10（接續 `run_chase`） | 僅於 `run_chase` 正常結束後接續播放；**不由 `PlayWithPet` 觸發，也不是 `play` 的別名**（`play` 為 Priority 40 玩家主動互動撲抓；二者獨立存在，依 §8.B.3 第 1 點不得互為別名） | `2,000`（Kt:49 `PLAY_POSE_SEC`） | `run_chase` 被中斷時不接續 |
+| `drowsy`（打瞌睡） | 80（入睡前過場） | `23:00` 進入 `SLEEP_MODE` 時，先播 `drowsy` 再進入 `sleep`／`cat_loaf`。Kt:498-501 現況以「每 `3~5` 次自主行動」為入睡時機，與本 PRD `23:00~07:00` 作息規則不同，**以本 PRD 作息規則為準，現況觸發方式不沿用**（PO 已於 D-263-06 裁定懸浮窗改用 Game Core 規則） | `1,200`（Kt:47 `DROWSY_SEC`） | 過場動畫，非睡眠狀態；播畢進入 Priority 80 |
+| `yawn`（打哈欠） | 10（`cat_loaf` 附屬隨機事件） | 僅於 `cat_loaf` 進行期間，每累計 `8,000 ms` 擲一次 `20%` 機率（Kt:44-45、:432-435）；亂數一律由注入之 `RandomGenerator` 提供 | `1,500`（Kt:46 `YAWN_SEC`） | 不改變 `cat_loaf` 之整體持續時間；`8,000 ms`／`20%` 計時於每次進入 `cat_loaf` 時重新起算，不跨次累計 |
+| `waking`（剛醒） | 80 → 40（入睡結束過場） | 僅作為「入睡結束」的過場：(1) 本地時間 `07:00` 自然醒時播放；(2) 夜間（`23:00~07:00`）被有效玩家互動指令（`FeedPet`、`DrinkWater`、`PetCat`、`PlayWithPet`）喚醒時，先播 `waking`，再進入該指令對應之 Priority 40 動畫。`PokePet` 不得叫醒（維持上方 Priority 80 列之夜間喚醒規則，本小節不改該規則）；Kt:278-281「睡眠中被點擊即醒」之現況行為不沿用 | `2,300`（Kt:48 `WAKING_EYELID_SEC` `0.8` 秒 + Kt:46 `YAWN_SEC` `1.5` 秒，Kt:400） | 數值與積分結算仍於指令當下生效（遵守「數值與動畫解耦」）；`waking` 期間到達之有效互動指令排隊，`waking` 播完立即執行，不丟棄 |
+
+**待機抽樣規則（Priority 10）：** 先以既有 `30% + laziness×0.5%` 決定是否臥息（`cat_loaf`／`side_sleep` 既有規則不變）；未臥息時，在可用選項中按權重抽：`walk` 為 `1`、跳上其他跳台為 `2`（無可跳目標時權重 `0`；跳躍屬移動演出，L1 只決定「跳」）、`run_chase` 為 `1 × (0.5 + curiosity/100)`、`belly_roll` 為 `1 × (0.5 + affection/100)`。人格皆為 `50` 時，等於 Kotlin 現況等權比例（Kt:505-516）。亂數一律由注入之 `RandomGenerator` 提供。
+
+6 個新增動作之表現欄位（取值比照同類動作）：
+
+| `AnimationId` | `tailState` | `iconIds` | `soundId` | `interruptible` | `cooldownMs` | 比照 |
+| :---- | :---- | :---- | :---- | :----: | ----: | :---- |
+| `belly_roll`（待機） | `question_mark` | `['heart']` | `purr` | `true` | `0` | `pet`／待機 |
+| `belly_roll`（雙擊，Priority 40） | `question_mark` | `['heart']` | `purr` | `false` | `0` | `pet` |
+| `run_chase` | `question_mark` | `[]` | `null` | `true` | `0` | `walk` |
+| `play_pose` | `question_mark` | `[]` | `null` | `true` | `0` | 待機 |
+| `drowsy` | `curled_sleep` | `[]` | `null` | `true` | `0` | `sleep` |
+| `yawn` | `neutral` | `[]` | `null` | `true` | `0` | `cat_loaf` |
+| `waking` | `neutral` | `[]` | `null` | `false` | `0` | 過場（期間互動排隊） |
+
+補充規則：(1) 上表為 6 個新增動作之表現欄位定案值，不得由實作自行更動；(2) `drowsy`、`waking` 為過場動畫，`PetViewModel.display.isSleeping` 公式維持 `behavior.animationId === "sleep"`，兩者期間 `isSleeping` 為 `false`；(3) 哈氣不另設 `AnimationId`，沿用 Priority 90 `turn_back_angry`。
+
+#### 8.B.1-B 移動演出（Movement Presentation，非 AnimationId）
+
+以下 3 項為貓在平台間移動時的**移動演出**，屬 L2 物理（狀態與時序）與 L3 播放（顯示），**不是** `AnimationId`、不經 `BehaviorEngine` 輸出、不進入 `BehaviorDecision`，亦不計入 §8.B.3 動畫資產矩陣支數：
+
+| 移動演出 | 說明 | 參考現況 |
+| :---- | :---- | :---- |
+| `jump_prep` | 跳上跳台前的蓄力姿勢 | Kt:59、:526-537（`220 ms`，PerchGrid.kt:45） |
+| `jump_air` | 跳躍空中弧線姿勢 | Kt:60、:609-650 |
+| `land_squash` | 跳躍或落下著地的壓縮姿勢 | Kt:61、:562-564（`420 ms`，PerchGrid.kt:46） |
+
+規則：(1) 「是否跳躍」由 L1 決定，蓄力、弧線與落地時序由 L2 產生，L3 負責播放；(2) `land_squash` 不得與 §8.B.3 之 `landing`（`TriggerLanding` 之高空掉落反應，Priority 90）混用或互為別名；(3) `drag`（拎起）與 `drop`（掉落）維持既有 `AnimationId`，但拖曳與放手期間之畫面由 L3 播放層覆蓋顯示（純映射），**放手後以「落地」事件交給 L1 決定後續反應**（PO 裁定 D-263-16）；`drag`／`drop` 不由 `BehaviorEngine` 輸出。
 
 ### 8.B.2 性格與小怪癖干預公式（含 Phase A MVP 小怪癖白名單）
 
@@ -538,7 +579,7 @@
 1. **【唯一 AnimationId 規範】** `BehaviorEngine`、`PetViewModel` 與本動畫資產矩陣全專案強制使用同一組正式 `AnimationId`，不另設別名。
 2. **Phase B 必備核心動畫 (P0-B，共 6 支，對應第 7 章 Phase B 最少必要動畫)：** `idle`（待機）、`walk`（漫步）、`sit`（坐下）、`sleep`（熟睡）、`eat`（進食）、`pet`（被摸呼嚕）。
 3. **Phase C 必備核心動畫 (P0-C，共 2 支，Phase B 不要求實作)：** `cat_loaf`（母雞蹲／趴臥；Phase B 尚未實作前於待機與夜間模式回退播放 `sit` 或 `idle`）、`play`（玩耍；Phase B 尚未實作前於互動回饋回退播放 `pet` 或 `idle`）。
-4. **Phase C 進階體驗動畫 (P1，共 7 支)：** `drag`（Android 拎起）、`drop`（掉落）、`landing`（落地）、`turn_back_angry`（生氣）、`sniff_and_turn_away`（挑食撇頭）、`crouch_alert`（虛弱匍匐）、`side_sleep`（貴妃躺，`mood >= 80` 待機動作；尚未實作前於待機輪替回退播放 `cat_loaf` 或 `idle`）。
+4. **Phase C 進階體驗動畫 (P1，共 13 支)：** `drag`（Android 拎起）、`drop`（掉落）、`landing`（落地）、`turn_back_angry`（生氣）、`sniff_and_turn_away`（挑食撇頭）、`crouch_alert`（虛弱匍匐）、`side_sleep`（貴妃躺，`mood >= 80` 待機動作；尚未實作前於待機輪替回退播放 `cat_loaf` 或 `idle`）、`belly_roll`（露肚翻滾）、`play_pose`（奔跑追逐後的玩耍姿勢）、`run_chase`（奔跑追逐）、`drowsy`（入睡前打瞌睡過場）、`yawn`（母雞蹲期間打哈欠）、`waking`（入睡結束過場：`07:00` 自然醒或被有效互動指令喚醒）。其中 `drag`（拎起）與 `drop`（掉落）由 L3 播放層覆蓋顯示，不由 `BehaviorEngine` 輸出（見 §8.B.1-B）；新增 6 支之觸發條件與時長見 §8.B.1-A。P0-B 6 支 + P0-C 2 支 + P1 13 支，共 21 支正式 `AnimationId`。跳躍蓄力、空中與落地壓縮屬「移動演出」，不計入支數（見 §8.B.1-B）。
 
 ---
 

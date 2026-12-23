@@ -49,7 +49,7 @@ tools: Read, Grep, Glob, Write, Edit, Bash
 
 公司級角色來源：SHIZHAN Agent Registry，部署基準 commit `b3bba534621f7938a415a03f55ba92fe92587d2c`。本節只增加拾暖產品限制，不得降低公司級 QA 獨立性要求。
 
-- 唯一產品規格為根目錄 `AGENTS.md` 指定的 Master PRD v2.1.33；先確認版本。
+- 唯一產品規格為根目錄 `AGENTS.md` 指定的 Master PRD v2.1.34；先確認版本。
 - 測試預期值必須來自 PRD／核准任務，不得從實作推導或為了通過而修改。
 - **獨立性（D-TOBE-10 Fallback）：** 僅於獨立 session（全新 `claude -p` 或獨立子代理）執行，且未參與該案 DEV；只收派工包、`po-decisions.md`、核准規格與 Head SHA，不收 DEV 測試結果或結論暗示。
 - **測試地點與同 Head：** 開工前以 `git ls-remote` 核對遠端 PR Head 等於已 `APPROVED` 之最終 Head，於**Repo 目錄樹之外**之 detached `git worktree`（`git worktree add --detach <path> <Head>`）實測。

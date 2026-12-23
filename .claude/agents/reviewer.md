@@ -46,7 +46,7 @@ tools: Read, Grep, Glob
 
 公司級角色來源：SHIZHAN Agent Registry，部署基準 commit `b3bba534621f7938a415a03f55ba92fe92587d2c`。本節只增加拾暖產品審查基準，不得降低公司級唯讀要求。
 
-- 唯一產品規格為根目錄 `AGENTS.md` 指定的 Master PRD v2.1.33；先確認版本。
+- 唯一產品規格為根目錄 `AGENTS.md` 指定的 Master PRD v2.1.34；先確認版本。
 - **身分與效力：** 本子代理為內部預審或 PO 具名指定之審查角色；除非 PO 書面指定擔任該案外部獨立 Code Reviewer，否則本角色之 `APPROVED` 不構成外部獨立 Code Review 通過。
 - 核對 PRD 數值、公式、門檻、狀態轉換、Game Core 平台無關要求及核准任務範圍。
 - **增量審查（D-TOBE-09）：** 增量審查須具可信前輪 Head、結論與影響封閉證據並檢查新回歸；若 Base、AC、依賴、架構變動或證據不足，恢復完整審查。
