@@ -652,111 +652,16 @@ export const KOTLIN_MOTION_FORBIDDEN = [
 ];
 
 /**
- * 移除 Kotlin 原始碼中的註解（行註解、可巢狀的區塊註解），保留換行以維持行號。
- * 以遞迴掃描辨識字串（`"…"`、原始字串 `"""…"""`）、字元字面值（`'…'`）與字串模板 `${…}`：
- * 模板表達式以程式碼模式掃描（追蹤大括號層級、其中的巢狀字串與註解），字串內的 `//`、`/*` 不視為註解。
- * 字串內容本身保留（不清空），使字串模板內的呼叫仍受掃描（fail-closed）。
- * 修正 #334 Codex R1 Blocking（字串含 `//` 漏報）與 R2 Blocking（模板內巢狀字串含 `//` 漏報），D-263-53。
- * @param {string} source
- * @returns {string}
- */
-export function stripKotlinComments(source) {
-  const s = String(source);
-  const n = s.length;
-  let i = 0;
-  let out = '';
-  const blank = (text) => text.replace(/[^\n]/g, ' ');
-
-  const lineComment = () => {
-    let j = i;
-    while (j < n && s[j] !== '\n') j += 1;
-    out += blank(s.slice(i, j));
-    i = j;
-  };
-  const blockComment = () => {
-    let depth = 1;
-    let j = i + 2;
-    while (j < n && depth > 0) {
-      if (s[j] === '/' && s[j + 1] === '*') { depth += 1; j += 2; }
-      else if (s[j] === '*' && s[j + 1] === '/') { depth -= 1; j += 2; }
-      else j += 1;
-    }
-    out += blank(s.slice(i, j));
-    i = j;
-  };
-  // 字元字面值：不含模板；遇未跳脫的單引號或換行即結束。
-  const charLiteral = () => {
-    let j = i + 1;
-    while (j < n && s[j] !== "'" && s[j] !== '\n') j += s[j] === '\\' ? 2 : 1;
-    j = Math.min(j + 1, n);
-    out += s.slice(i, j);
-    i = j;
-  };
-  // 一般字串：支援跳脫與 `${…}`；遇換行視為未閉合而結束（不吞掉下一行）。
-  const quotedString = () => {
-    out += '"';
-    i += 1;
-    while (i < n) {
-      const c = s[i];
-      if (c === '\\') { out += s.slice(i, i + 2); i += 2; }
-      else if (c === '"') { out += c; i += 1; return; }
-      else if (c === '\n') return;
-      else if (c === '$' && s[i + 1] === '{') { out += '${'; i += 2; code(true); }
-      else { out += c; i += 1; }
-    }
-  };
-  // 原始字串：無跳脫，支援 `${…}`；結尾可多出引號（`""""` 末尾引號屬內容）。
-  const rawString = () => {
-    out += '"""';
-    i += 3;
-    while (i < n) {
-      if (s.startsWith('"""', i)) {
-        let j = i + 3;
-        while (j < n && s[j] === '"') j += 1;
-        out += s.slice(i, j);
-        i = j;
-        return;
-      }
-      if (s[i] === '$' && s[i + 1] === '{') { out += '${'; i += 2; code(true); }
-      else { out += s[i]; i += 1; }
-    }
-  };
-  // 程式碼模式；inTemplate 時於對應的 `}` 結束並回到字串。
-  const code = (inTemplate) => {
-    let depth = 0;
-    while (i < n) {
-      const c = s[i];
-      const next = s[i + 1];
-      if (c === '/' && next === '/') lineComment();
-      else if (c === '/' && next === '*') blockComment();
-      else if (c === '"' && s.startsWith('"""', i)) rawString();
-      else if (c === '"') quotedString();
-      else if (c === "'") charLiteral();
-      else {
-        if (c === '{') depth += 1;
-        else if (c === '}') {
-          if (inTemplate && depth === 0) { out += c; i += 1; return; }
-          depth -= 1;
-        }
-        out += c;
-        i += 1;
-      }
-    }
-  };
-
-  code(false);
-  return out;
-}
-
-/**
- * 掃描單一 Kotlin 原始碼字串（先以 stripKotlinComments 移除註解，保留換行以維持行號）。
+ * 掃描單一 Kotlin 原始碼字串：不去除註解、不辨識字串，逐行直接比對原始內容（fail-closed，D-263-54）。
+ * 註解或字串中出現禁用字一樣攔截；這是刻意取捨，以免字串／註解辨識的邊界情況造成漏報
+ * （#334 Codex R1～R3 三次退回皆屬此類）。
  * @param {string} source
  * @returns {{ line: number, rule: string, text: string }[]}
  */
 export function scanKotlinMotionSource(source) {
-  const stripped = stripKotlinComments(source);
+  const text = String(source);
   const findings = [];
-  stripped.split(/\r?\n/).forEach((lineText, index) => {
+  text.split(/\r?\n/).forEach((lineText, index) => {
     for (const { name, pattern } of KOTLIN_MOTION_FORBIDDEN) {
       if (pattern.test(lineText)) findings.push({ line: index + 1, rule: name, text: lineText.trim() });
     }

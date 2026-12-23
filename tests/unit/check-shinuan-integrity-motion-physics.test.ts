@@ -220,8 +220,8 @@ describe('motion-kotlin-purity（#324 PR-2 批 4，D-263-52 P-7）', () => {
     return root;
   };
 
-  it('乾淨檔案通過（註解內的禁用字不誤判）', () => {
-    const src = 'package x\n// import kotlin.random.Random\n/* android.os.SystemClock */\nclass A { fun f(): Int = 1 }\n';
+  it('乾淨檔案通過', () => {
+    const src = 'package x\n// 一般註解\n/* 區塊註解 */\nclass A { fun f(): Int = 1; val s = "a//b" }\n';
     expect(checkKotlinMotionPurity(kotlinFixture({ 'A.kt': src })).ok).toBe(true);
   });
 
@@ -257,17 +257,27 @@ describe('motion-kotlin-purity（#324 PR-2 批 4，D-263-52 P-7）', () => {
     ['原始字串模板內巢狀字串含 //', 'val s = """${foo("x//y")}""" + System.nanoTime()\n', 'System.nanoTime'],
     ['模板內字串含 } 後接 //', 'val s = "${foo("}")}//x" + java.time.Instant.now()\n', 'java.time.'],
     ['模板內字元字面值為引號', 'val s = "${c == \'"\'}//" + System.nanoTime()\n', 'System.nanoTime'],
-  ])('字串與註解辨識（#334 Codex R1／R2）：%s 仍被攔截', (_label, line, rule) => {
+  ])('整檔直接掃描（#334 Codex R1～R3，D-263-54）：%s 仍被攔截', (_label, line, rule) => {
     const r = checkKotlinMotionPurity(kotlinFixture({ 'S.kt': `package x\n${line}` }));
     expect(r.ok).toBe(false);
     expect(r.details.join('\n')).toContain(`[${rule}]`);
     expect(r.details.join('\n')).toContain('S.kt:2');
   });
 
-  it('巢狀區塊註解內的禁用字不誤判、行號不偏移', () => {
-    const src = 'package x\n/* a /* android.os.Handler */\nSystem.nanoTime() */\nval t = System.currentTimeMillis()\n';
-    const r = checkKotlinMotionPurity(kotlinFixture({ 'N.kt': src }));
-    expect(r.details).toEqual([expect.stringContaining('N.kt:4 [System.currentTimeMillis]')]);
+  it('未閉合字串（反斜線緊接換行）不遮蔽下一行（#334 Codex R3）', () => {
+    const src = 'package x\nval s = "abc\\\nval u = "//" + System.nanoTime()\n';
+    const r = checkKotlinMotionPurity(kotlinFixture({ 'U.kt': src }));
+    expect(r.details).toEqual([expect.stringContaining('U.kt:3 [System.nanoTime]')]);
+  });
+
+  it('註解內的禁用字也攔截，行號正確（D-263-54 刻意取捨）', () => {
+    const src = 'package x\n// import kotlin.random.Random\n/* a\nSystem.nanoTime() */\nclass A\n';
+    const r = checkKotlinMotionPurity(kotlinFixture({ 'C.kt': src }));
+    expect(r.ok).toBe(false);
+    expect(r.details).toEqual([
+      expect.stringContaining('C.kt:2 [kotlin.random]'),
+      expect.stringContaining('C.kt:4 [System.nanoTime]'),
+    ]);
   });
 
   it('目錄缺失 fail-closed', () => {
