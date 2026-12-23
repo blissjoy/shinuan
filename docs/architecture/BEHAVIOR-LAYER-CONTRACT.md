@@ -1,7 +1,7 @@
 # 行為三層型別契約與映射表（BEHAVIOR-LAYER-CONTRACT）
 
 - **狀態：** `PROPOSED`（隨 [ADR-009](../decisions/ADR-009-behavior-motion-playback-layers.md) 提案；PO 核准前不得據以實作）
-- **任務：** `SHINUAN-ART-263`／Issue `#322`；基準 `master` `3fd4a4a`（PR #327 實際 Base 為 `origin/master` `4d920bf`，已含 `3fd4a4a`；下列行號對兩者一致）；Master PRD v2.1.33；改寫 R2（依 D-263-01～18 及 Gemini 內審 R1 修正）
+- **任務：** `SHINUAN-ART-263`／Issue `#322`；基準 `master` `3fd4a4a`（PR #327 實際 Base 為 `origin/master` `4d920bf`，已含 `3fd4a4a`；下列行號對兩者一致）；Master PRD v2.1.33；改寫 R3（依 D-263-01～18 及 Gemini 內審 R1、R2 修正）
 - **性質：** 設計文件，TS 型別為「草案」，不是已實作程式碼。標 `（既有）` 者已對照原始碼；標 `（提案）` 者為新設計；標 `UNVERIFIED` 者未能由原始碼或實驗確認。
 
 ---
@@ -342,9 +342,9 @@ export interface BehaviorReply {
 - **`endsAt === null`：** 回覆 `endsAt` 為 `null`（條件持續型，如 CRITICAL、SLEEP）時，Kotlin 不排程 `reason='anim_end'` 請求，只靠 `tick` 與刺激請求更新。
 - **共用 runtime state 與時鐘容錯（回應 B4；Manager 提案，待審，非 PO 已裁定）：**
   1. **單一實例：** App 前景 UI 與橋接處理器**共用同一個** `BehaviorRuntimeState`（由 §2 執行迴圈持有，不分持兩份），所有 `evaluateBehavior` 呼叫（前景 UI 刺激、橋接請求、tick）都經同一個串行入口（App JS 單執行緒，以呼叫順序串行；不得並行）。
-  2. **判斷順序與 `now` 的決定（R2-B2 修正）：** 處理器先判第 3 點（真實校時回退），未成立才夾值。`behavior-engine.ts:391-393` 在 `now < state.lastEvaluatedAt` 時拋 `BehaviorEngineError('CLOCK_ROLLBACK')`；小幅倒退以 `effectiveNow = max(來源時間, state.lastEvaluatedAt)` 夾值（前景來源時間用 `Clock.now()`，橋接用 `req.nowMs`），使「跨執行緒晚到數毫秒」不觸發該例外。**所有傳入 `evaluateBehavior` 的 `stimuli[].timestamp` 必須同步改用 `effectiveNow`**（含經 Economy 路徑轉入之 `PetCatCommand` 等指令，不得保留早於 `effectiveNow` 的原始時間戳），因 `assertStimuli` 要求 `timestamp === now`（`behavior-engine.ts:190`；不符拋 `INVALID_STIMULUS`），否則觸碰或落地刺激會被第 4 點 `try/catch` 吞掉而靜默遺失。夾值後的時間只用於呼叫 L1，不寫回懸浮窗；`BehaviorReply` 不因夾值新增任何欄位，`endsAt` 依夾值後的時間計算。
+  2. **判斷順序與 `now` 的決定（R2-B2 修正）：** 處理器先判第 3 點（真實校時回退），未成立才夾值。`behavior-engine.ts:392-394` 在 `now < state.lastEvaluatedAt` 時拋 `BehaviorEngineError('CLOCK_ROLLBACK')`；小幅倒退以 `effectiveNow = max(來源時間, state.lastEvaluatedAt)` 夾值（前景來源時間用 `Clock.now()`，橋接用 `req.nowMs`），使「跨執行緒晚到數毫秒」不觸發該例外。**所有傳入 `evaluateBehavior` 的 `stimuli[].timestamp` 必須同步改用 `effectiveNow`**（含經 Economy 路徑轉入之 `PetCatCommand` 等指令，不得保留早於 `effectiveNow` 的原始時間戳），因 `assertStimuli` 要求 `timestamp === now`（`behavior-engine.ts:190`；不符拋 `INVALID_STIMULUS`），否則觸碰或落地刺激會被第 4 點 `try/catch` 吞掉而靜默遺失。夾值後的時間只用於呼叫 L1，不寫回懸浮窗；`BehaviorReply` 不因夾值新增任何欄位，`endsAt` 依夾值後的時間計算。
   3. **真實校時回退（優先於第 2 點判斷）：** 若 `state.lastEvaluatedAt !== null` 且 `lastEvaluatedAt - 來源時間 > ROLLBACK_RESET_MS`（提案初值 **5000 ms**，Manager 提案，`#325` 實機調校；初值取小以免 5～59 秒 NTP 回撥使 `effectiveNow` 凍結過久而計時型動畫不結束），視為裝置時鐘被調整：處理器重建 `BehaviorRuntimeState`（冷卻與戳窗口歸零，其餘依 `PetState`），以**來源時間**作為 `effectiveNow`（`stimuli[].timestamp` 亦同），記診斷輸出，並照常回覆；**不得**讓 `CLOCK_ROLLBACK` 例外傳出至事件通道。未超過門檻者才進入第 2 點夾值（代價：夾值期間 `effectiveNow` 凍結於 `lastEvaluatedAt`，最長 `ROLLBACK_RESET_MS`）。
-  4. **最後防線：** 處理器對 `evaluateBehavior` 包 `try/catch`；任何 `BehaviorEngineError` 以「不改變目前動畫」的回覆（`changed:false`，沿用上一個有效 `decision`）回應並記診斷，不得令請求無回覆。**冷啟動退路：** 若尚無上一個有效 `decision`（首次呼叫即失敗），回覆安全 `idle` 的 `decision`（`changed:false`），或省略回覆讓 Kotlin 走逾時本地頂替（§7.3 本地頂替）；兩者擇一由 `#325` 定。
+  4. **最後防線：** 處理器對 `evaluateBehavior` 包 `try/catch`；任何 `BehaviorEngineError` 以「不改變目前動畫」的回覆（`changed:false`，沿用上一個有效 `decision`）回應並記診斷，不得令請求無回覆。**冷啟動退路：** 若尚無上一個有效 `decision`（首次呼叫即失敗），一律回覆安全 `idle` 的 `decision`（`changed:false`），不得以省略回覆代替；Kotlin 端的逾時本地頂替只作為通道異常時的保險，不是這裡的正常路徑。
   5. 須有 `BRIDGE`（宿主層橋接處理器）fixture：晚到數 ms（夾值，含 `stimuli[].timestamp` 對齊）、回退超過門檻（重建）、例外回覆（含冷啟動）。Game Core L1（`evaluateBehavior`）本身**維持嚴格 Fail-Closed 不變**（`now < lastEvaluatedAt` 必拋 `CLOCK_ROLLBACK`，屬 §6.3 之 L1 時鐘倒退案例）；`#323` 不得為此修改 Game Core 守衛。
 - **App 端處理器：** 於 App JS 啟動時註冊（如同 spike 之 `bridge-probe.ts` 在 `index.js` 安裝），持有 L1 的 `BehaviorRuntimeState`、`PetState`（由 App 自身的存檔／Game Core 提供）與 L1 的 `RandomGenerator`；不需要懸浮窗提供任何寵物狀態。
 
