@@ -263,7 +263,12 @@ function StageView({ kitten, actionCommand, autonomous = false, onStageTap, isHe
 
   useEffect(() => {
     if (info.phase !== 'ready') return;
-    stageRef.current?.setHealthCritical(isHealthCritical);
+    try {
+      stageRef.current?.setHealthCritical(isHealthCritical);
+    } catch (e) {
+      // N3：攔截 StageError，以舞台錯誤狀態呈現（與掛載失敗同一格式）。
+      setInfo((cur) => ({ ...cur, phase: 'error', error: errorInfo(e) }));
+    }
   }, [isHealthCritical, info.phase]);
 
   useEffect(() => {

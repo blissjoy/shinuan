@@ -8,7 +8,7 @@ import { WATER_FEEDBACK, formatNeedsLine } from '../home/home-actions';
 import type { NeedsAndCoins } from '../game-session/game-session';
 import type { HomeState } from '../home/home-actions';
 import type { OverlayState, PerchGridPresetId } from '../overlay/overlay-bridge';
-import { homeInteractionDisabled } from '../view-model/adoption-ux';
+import { homeInteractionDisabled, homeStageTapDisabled } from '../view-model/adoption-ux';
 import { useStageSlots } from './hooks';
 import { Button, COLORS, ErrorBox, styles as ui } from './ui';
 
@@ -114,7 +114,7 @@ export function HomeScreen(props: {
       <Text style={ui.heading} testID="home-name">
         {props.name} 的家
       </Text>
-      <StageBox view={props.kitten} stageRef={props.stageRef} snapshot={props.snapshot} onState={props.onState} onStageRect={props.onStageRect} onPress={props.onPet} home={home} />
+      <StageBox view={props.kitten} stageRef={props.stageRef} snapshot={props.snapshot} onState={props.onState} onStageRect={props.onStageRect} onPress={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPet} home={home} />
       <Text style={s.feedback} testID="home-feedback">
         {home.feedback ?? (home.isSleeping ? '😴 呼嚕呼嚕…' : ' ')}
       </Text>

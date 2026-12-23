@@ -18,6 +18,7 @@ import {
   buildAdoptedGameState,
   clearAllPersisted,
   homeInteractionDisabled,
+  homeStageTapDisabled,
   loadAdoptedSave,
   serializeAdopted,
   serializeAdoptedV2,
@@ -233,6 +234,14 @@ describe('§8-3 讀取各種存檔', () => {
     expect(homeInteractionDisabled(false)).toEqual({ pet: false, eat: false, sleep: false, water: false });
   });
 
+  it('N8／N7：舞台點擊與摸頭按鈕由同一旗標決定停用', () => {
+    for (const locked of [true, false]) {
+      expect(homeStageTapDisabled(locked)).toBe(homeInteractionDisabled(locked).pet);
+    }
+    expect(homeStageTapDisabled(true)).toBe(true);
+    expect(homeStageTapDisabled(false)).toBe(false);
+  });
+
   it('Codex R1：外觀內容異常無法建立→unmigratable（不寫、不拋例外）', async () => {
     const kitten = { ...withQuirks.view, kitten: { ...withQuirks.view.kitten, genetics: {} } };
     const box = memoryKv({ [ADOPTED_STORAGE_KEY]: JSON.stringify({ name: '小白', kitten }) });
@@ -370,6 +379,25 @@ describe('#325 批 2b 前景定時推進 advanceInMemory（P-7 T1）', () => {
     const n = await s.session.applyInteraction('pet', sampleAt(T0 + 3_660_000));
     expect(n.ok).toBe(true);
     expect(s.log.sets).toBe(1);
+  });
+  it('N7：引擎推進拋例外→回滾狀態、回 ENGINE_ERROR、不寫存檔、不外拋', async () => {
+    const built = buildAdoptedGameState(config, { name: '小白', kitten: withoutQuirks.view }, sampleAt(T0));
+    if (!built.ok) throw new Error(built.reason);
+    // 非有限時間戳使 engine.advanceTo 的 assertTimestamp 拋例外。
+    const box = memoryKv();
+    const session = createGameSession({
+      config,
+      initialState: built.state,
+      kitten: withoutQuirks.view,
+      kv: box.kv,
+      rng: createSeededRandom('test-session'),
+      initialSample: sampleAt(T0),
+    });
+    const r = await session.advanceInMemory(sampleAt(Number.NaN));
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.kind).toBe('ENGINE_ERROR');
+    expect(session.getEngine().getState().pet.lastSimulatedAt).toBe(T0);
+    expect(box.log.sets).toBe(0);
   });
   it('時鐘回撥被拒、不寫存檔；與互動共用佇列依序執行', async () => {
     const s = await sessionFor(withoutQuirks);

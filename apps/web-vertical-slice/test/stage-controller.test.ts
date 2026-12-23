@@ -292,6 +292,52 @@ describe('生命動畫（setMotionMode／tickMotion）', () => {
     stage.dispose();
   });
 
+  it('N3：setHealthCritical 屬性寫入拋例外時不更新本地旗標（之後同值仍會重試）', async () => {
+    const { stage, prop } = await mount();
+    const p = prop('isHealthCritical') as unknown as SpyProp;
+    let fail = true;
+    let stored: number | boolean = false;
+    Object.defineProperty(p, 'value', {
+      get: () => stored,
+      set: (x: number | boolean) => {
+        if (fail) throw new Error('prop boom');
+        stored = x;
+      },
+    });
+    expect(() => stage.setHealthCritical(true)).toThrow();
+    expect(prop('eyelidExprIndex').value).not.toBe(deriveExpressionIndices(0, false, true).eyelidExprIndex);
+    fail = false;
+    stage.setHealthCritical(true);
+    expect(stored).toBe(true);
+    expect(prop('eyelidExprIndex').value).toBe(deriveExpressionIndices(0, false, true).eyelidExprIndex);
+    stage.dispose();
+  });
+
+  it('N4：改變 coreAnim 卻未帶 mouthExprIndex 時，先前的哈氣不再沿用', async () => {
+    const { stage, prop } = await mount();
+    const hiss = deriveExpressionIndices(0, false, false, { hissing: true });
+    stage.applyAction({ ...ZERO_PATCH, coreAnimIndex: 0, tailStateIndex: 4, eyelidExprIndex: hiss.eyelidExprIndex, mouthExprIndex: hiss.mouthExprIndex });
+    expect(prop('mouthExprIndex').value).toBe(hiss.mouthExprIndex);
+    stage.applyAction({ ...ZERO_PATCH, coreAnimIndex: 5 });
+    const e = deriveExpressionIndices(5, false, false);
+    expect(prop('eyelidExprIndex').value).toBe(e.eyelidExprIndex);
+    expect(prop('mouthExprIndex').value).toBe(e.mouthExprIndex);
+    stage.dispose();
+  });
+
+  it('N4：翻肚進行中 setHealthCritical 只寫屬性、不覆寫翻肚表情；翻肚結束後的下一次推導才套用', async () => {
+    const { stage, prop } = await mount();
+    stage.applyAction({ ...ZERO_PATCH, localMotionIndex: 5, eyelidExprIndex: 1, tailStateIndex: 1 });
+    stage.setHealthCritical(true);
+    expect(prop('isHealthCritical').value).toBe(true);
+    expect(prop('eyelidExprIndex').value).toBe(1);
+    stage.applyAction({ ...ZERO_PATCH, coreAnimIndex: 0, localMotionIndex: 0 });
+    const e = deriveExpressionIndices(0, false, true);
+    expect(prop('eyelidExprIndex').value).toBe(e.eyelidExprIndex);
+    expect(prop('mouthExprIndex').value).toBe(e.mouthExprIndex);
+    stage.dispose();
+  });
+
   it('翻肚 patch：eyelid 與 tail 不被覆寫，tickMotion 不寫入', async () => {
     const { f, stage, prop } = await mount();
     stage.setMotionMode(true, false);

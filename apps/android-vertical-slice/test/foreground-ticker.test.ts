@@ -1,8 +1,9 @@
 /**
- * #325 PR-2a 批 2b：前景 60 秒計時器、危急旗標推送、Game Session 記憶體推進（不寫存檔）。開發自測不等於獨立 QA 驗收。
+ * #325 PR-2a 批 2b／批 3：前景 60 秒計時器、危急旗標推送、前景 tick 主體的純函式測試。
+ * （Game Session 記憶體推進 advanceInMemory 的測試在 game-session.test.ts。）開發自測不等於獨立 QA 驗收。
  */
 import { describe, expect, it } from 'vitest';
-import { createCriticalPusher, createForegroundTicker, FOREGROUND_TICK_MS } from '../src/app/foreground-ticker';
+import { createCriticalPusher, createForegroundTicker, createTickRunner, FOREGROUND_TICK_MS } from '../src/app/foreground-ticker';
 
 function fakeEnv(initial: string) {
   let listener: ((s: string) => void) | null = null;
@@ -82,5 +83,101 @@ describe('createCriticalPusher', () => {
     p.reset();
     await p.sync(true);
     expect(calls).toEqual([true, true, true]);
+  });
+});
+
+describe('N5 前景判定', () => {
+  for (const st of [null, undefined, 'unknown', 'inactive']) {
+    it(`啟動時狀態為 ${String(st)} 視為前景並建立計時器`, () => {
+      const env = fakeEnv('x');
+      (env.appState as { currentState: string | null | undefined }).currentState = st;
+      createForegroundTicker({ ...env, onTick: () => undefined });
+      expect(env.timers.size).toBe(1);
+    });
+  }
+  it('change 為 inactive 視為前景；僅 background 停止', () => {
+    const env = fakeEnv('background');
+    createForegroundTicker({ ...env, onTick: () => undefined });
+    env.emit('inactive');
+    expect(env.timers.size).toBe(1);
+    env.emit('background');
+    expect(env.timers.size).toBe(0);
+  });
+});
+
+describe('N1／N7 createCriticalPusher', () => {
+  it('push 拋例外（同步或非同步）：不記為已送達、不向外拋出、回報 onError，之後同值仍會重送', async () => {
+    const errors: unknown[] = [];
+    let mode: 'sync' | 'async' | 'ok' = 'sync';
+    const pushed: boolean[] = [];
+    const p = createCriticalPusher((v) => {
+      if (mode === 'sync') throw new Error('sync boom');
+      if (mode === 'async') return Promise.reject(new Error('async boom'));
+      pushed.push(v);
+      return Promise.resolve(v);
+    }, (e) => errors.push(e));
+    await expect(p.sync(true)).resolves.toBeUndefined();
+    mode = 'async';
+    await expect(p.sync(true)).resolves.toBeUndefined();
+    expect(errors).toHaveLength(2);
+    mode = 'ok';
+    await p.sync(true);
+    await p.sync(true);
+    expect(pushed).toEqual([true]);
+  });
+});
+
+describe('N6／N7 createTickRunner', () => {
+  function rig() {
+    const calls: string[] = [];
+    const results: number[] = [];
+    let disposed = false;
+    let release: (() => void) | null = null;
+    const base = {
+      enqueue: <T,>(job: () => Promise<T>) => job(),
+      sample: async () => { calls.push('sample'); return 1; },
+      advanceInMemory: async (s: number) => { calls.push('advanceInMemory'); return s + 1; },
+      onResult: (r: number) => { results.push(r); },
+      isDisposed: () => disposed,
+    };
+    return { calls, results, base, dispose: () => { disposed = true; }, gate: () => new Promise<void>((r) => { release = r; }), open: () => release?.() };
+  }
+  it('tick 只呼叫記憶體推進與取樣，並回報結果（不經任何寫存檔方法）', async () => {
+    const r = rig();
+    await createTickRunner(r.base)();
+    expect(r.calls).toEqual(['sample', 'advanceInMemory']);
+    expect(r.results).toEqual([2]);
+  });
+  it('上一個 tick 仍在執行時略過新 tick；完成後可再執行', async () => {
+    const r = rig();
+    const g = r.gate();
+    const run = createTickRunner({ ...r.base, sample: async () => { await g; r.calls.push('sample'); return 1; } });
+    const first = run();
+    await run();
+    r.open();
+    await first;
+    expect(r.calls).toEqual(['sample', 'advanceInMemory']);
+    await run();
+    expect(r.calls.length).toBe(4);
+  });
+  it('卸載後不再回報結果；推進拋例外交 onError、不外拋', async () => {
+    const r = rig();
+    const g = r.gate();
+    const run = createTickRunner({ ...r.base, advanceInMemory: async (s: number) => { await g; return s; } });
+    const p = run();
+    r.dispose();
+    r.open();
+    await p;
+    expect(r.results).toEqual([]);
+    const r2 = rig();
+    const errs: unknown[] = [];
+    await createTickRunner({ ...r2.base, advanceInMemory: async () => { throw new Error('boom'); }, onError: (e) => errs.push(e) })();
+    expect(errs).toHaveLength(1);
+    expect(r2.results).toEqual([]);
+  });
+  it('取樣失敗時安靜略過', async () => {
+    const r = rig();
+    await createTickRunner({ ...r.base, sample: async () => { throw new Error('clock'); } })();
+    expect(r.results).toEqual([]);
   });
 });

@@ -396,9 +396,11 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
       async setHealthCritical(value: boolean) {
         if (disposed) return null;
         const next = value === true;
+        // N2：屬性缺失回 null（呼叫端不記為已送達）；寫入成功後才更新本地旗標。
+        if (!criticalProp) return null;
         if (next !== curCritical) {
+          criticalProp.set(next);
           curCritical = next;
-          criticalProp?.set(next);
           writeExpression();
         }
         return curCritical;

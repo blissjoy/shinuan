@@ -300,6 +300,11 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
       const hasSleep = typeof patch.isSleeping === 'boolean';
       if (hasCore) curCore = patch.coreAnimIndex as number;
       if (hasSleep) curSleeping = patch.isSleeping as boolean;
+      // N4：改變 coreAnim 或睡眠卻未帶嘴型時，hissing／yawn 視為 false。
+      if ((hasCore || hasSleep) && typeof patch.mouthExprIndex !== 'number') {
+        curHissing = false;
+        curYawn = false;
+      }
       if (typeof patch.mouthExprIndex === 'number') {
         curHissing = patch.mouthExprIndex === MOUTH_EXPR_INDEX_MAP.hiss_angry;
         curYawn = patch.mouthExprIndex === MOUTH_EXPR_INDEX_MAP.yawn;
@@ -312,7 +317,6 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
       if (disposed) return;
       const next = value === true;
       if (next === curCritical) return;
-      curCritical = next;
       try {
         // 單一屬性寫入（writeProperties 需完整 patch，會覆寫生命動畫目前值）。
         const prop = handle.viewModelInstance?.boolean('isHealthCritical');
@@ -321,6 +325,10 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
       } catch (e) {
         throw e instanceof StageError ? e : new StageError('contract', `isHealthCritical 寫入失敗：${msg(e)}`, e);
       }
+      // N3：寫入成功後才更新本地旗標。
+      curCritical = next;
+      // N4：翻肚（localMotionIndex≠0）進行中只寫屬性，不覆寫翻肚自帶表情；翻肚結束後的下一次推導才套用。
+      if (patched.localMotionIndex !== 0) return;
       writeExpression();
     },
     idleCheck: () => {

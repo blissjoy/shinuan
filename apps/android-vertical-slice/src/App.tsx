@@ -37,7 +37,7 @@ import presetParents from '../../../content/genetics/preset-parents.v1.json';
 import traits from '../../../content/traits/traits.v1.json';
 import foodCatalog from '../../../content/products/food-catalog.v1.json';
 import { bootR1, submitPlan, type PlanStage } from './app/flow-driver';
-import { createCriticalPusher, createForegroundTicker } from './app/foreground-ticker';
+import { createCriticalPusher, createForegroundTicker, createTickRunner } from './app/foreground-ticker';
 import { buildLiveSource, layerKeysFromFileNames } from './boot/live-source';
 import { COMPOSE_LOG, POOL_TIMINGS, releaseComposeCaches } from './compose/compose-service';
 import { PART_ASSETS, installRnComposeEnv } from './compose/parts-assets';
@@ -306,11 +306,19 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   };
   const logSession = (m: string): void => logEvent('GAME_SESSION', { message: m });
   // #188：每次 session 結算後讀 Game Core display.isHealthCritical 推給舞台（值變才寫入；App 不以健康數值自行判斷）。
-  const criticalPusher = useMemo(() => createCriticalPusher((v) => stageRef.current?.setHealthCritical(v) ?? Promise.resolve(null)), []);
+  const criticalPusher = useMemo(
+    () => createCriticalPusher((v) => stageRef.current?.setHealthCritical(v) ?? Promise.resolve(null), (e) => logEvent('GAME_SESSION', { message: `危急旗標推送失敗：${e instanceof Error ? e.message : String(e)}` })),
+    [],
+  );
   const syncCritical = (): void => {
     const sess = sessionRef.current;
     if (sess === null) return;
-    void criticalPusher.sync(sess.getEngine().getViewModel().display.isHealthCritical);
+    // N1：讀 getViewModel() 的同步例外也不得成為未處理 rejection。
+    try {
+      void criticalPusher.sync(sess.getEngine().getViewModel().display.isHealthCritical).catch(() => undefined);
+    } catch (e) {
+      logEvent('GAME_SESSION', { message: `讀取危急旗標失敗：${e instanceof Error ? e.message : String(e)}` });
+    }
   };
   const syncCriticalRef = useRef(syncCritical);
   syncCriticalRef.current = syncCritical;
@@ -457,34 +465,41 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         syncCriticalRef.current();
         if (!r.ok) setNotice(r.message);
         else if (r.saveFailed) setNotice(SAVE_FAILED_MESSAGE);
-      });
+      }).catch((e: unknown) => logEvent('GAME_SESSION', { message: `回前景補算失敗：${e instanceof Error ? e.message : String(e)}` }));
     });
     return () => sub.remove();
   }, []);
 
   // P-7 T1：前景每 60 秒推進時間（不寫存檔）；背景停止，回前景重啟（回前景另有 advanceToForeground 補算並寫回）。
   useEffect(() => {
+    let disposed = false;
+    const tick = createTickRunner({
+      enqueue: runSerial,
+      sample: () => sampleClockAsync(),
+      advanceInMemory: async (sample: ClockSample) => {
+        const sess = sessionRef.current;
+        return sess === null ? null : sess.advanceInMemory(sample);
+      },
+      onResult: (r) => {
+        if (r === null) return;
+        setNeeds(r.needsAndCoins);
+        syncCriticalRef.current();
+      },
+      isDisposed: () => disposed,
+      onError: (e) => logEvent('GAME_SESSION', { message: `前景推進失敗：${e instanceof Error ? e.message : String(e)}` }),
+    });
     const ticker = createForegroundTicker({
       appState: AppState,
       setInterval: (fn, ms) => setInterval(fn, ms),
       clearInterval: (h) => clearInterval(h as ReturnType<typeof setInterval>),
       onTick: () => {
-        void runSerial(async () => {
-          const sess = sessionRef.current;
-          if (sess === null) return;
-          let sample: ClockSample;
-          try {
-            sample = await sampleClockAsync();
-          } catch {
-            return;
-          }
-          const r = await sess.advanceInMemory(sample);
-          setNeeds(r.needsAndCoins);
-          syncCriticalRef.current();
-        });
+        void tick();
       },
     });
-    return () => ticker.dispose();
+    return () => {
+      disposed = true;
+      ticker.dispose();
+    };
   }, []);
 
   // 舞台（重新）就緒時清除已送達記錄並重送危急旗標（舞台實例重建後屬性會回預設值）。

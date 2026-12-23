@@ -45,6 +45,8 @@ interface Rig {
     props: { name: string; type: string }[];
     noVm: boolean;
     noTrigger?: boolean;
+    noCritical?: boolean;
+    failCriticalSet?: boolean;
   };
 }
 
@@ -97,7 +99,16 @@ function makeRig(): Rig {
         },
         booleanProperty: (n) => {
           if (n === 'isSleeping') return { getValueAsync: async () => store.sleep, set: (v: boolean) => { store.sleep = v; } };
-          if (n === 'isHealthCritical') return { getValueAsync: async () => store.critical, set: (v: boolean) => { store.critical = v; } };
+          if (n === 'isHealthCritical' && rig.opts.noCritical) return undefined;
+          if (n === 'isHealthCritical') {
+            return {
+              getValueAsync: async () => store.critical,
+              set: (v: boolean) => {
+                if (rig.opts.failCriticalSet) throw new Error('critical boom');
+                store.critical = v;
+              },
+            };
+          }
           return undefined;
         },
       };
@@ -364,6 +375,23 @@ describe('handle 寫入與 hostNormalize', () => {
     await h.setHissing(false);
     expect(await h.readExpression()).toEqual(deriveExpressionIndices(0, false, true));
     expect(await h.readHealthCritical()).toBe(true);
+  });
+  it('N2：屬性缺失時 setHealthCritical 回 null、不更新本地旗標；寫入拋例外不更新旗標（之後同值仍會重試）', async () => {
+    const rig = makeRig();
+    rig.opts.noCritical = true;
+    const h0 = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
+    expect(await h0.setHealthCritical(true)).toBeNull();
+    await h0.dispose();
+    const rig2 = makeRig();
+    const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig2.factory);
+    rig2.opts.failCriticalSet = true;
+    await expect(h.setHealthCritical(true)).rejects.toThrow('critical boom');
+    expect(await h.readHealthCritical()).toBe(false);
+    expect(await h.readExpression()).toEqual({ eyelidExprIndex: 0, mouthExprIndex: 0 });
+    rig2.opts.failCriticalSet = false;
+    expect(await h.setHealthCritical(true)).toBe(true);
+    expect(await h.readHealthCritical()).toBe(true);
+    expect(await h.readExpression()).toEqual(deriveExpressionIndices(0, false, true));
   });
   it('hostNormalize 夾限 [-1,1]、NaN→0，未定義屬性不改值', () => {
     expect(hostNormalize('lookX', 5)).toEqual({ value: 1, adjusted: true, rule: 'clamp[-1,1]' });

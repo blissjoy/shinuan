@@ -41,10 +41,11 @@ export function createForegroundTicker(deps: ForegroundTickerDeps): ForegroundTi
     deps.clearInterval(handle);
     handle = null;
   };
-  if (deps.appState.currentState === 'active') start();
+  // N5：只有明確為 background 才不啟動；null／'unknown'／'inactive' 皆視為前景。
+  if (deps.appState.currentState !== 'background') start();
   const sub = deps.appState.addEventListener('change', (st) => {
-    if (st === 'active') start();
-    else stop();
+    if (st === 'background') stop();
+    else start();
   });
   return {
     dispose: () => {
@@ -61,17 +62,63 @@ export interface CriticalPusher {
   reset(): void;
 }
 
-export function createCriticalPusher(push: (value: boolean) => Promise<unknown>): CriticalPusher {
+/** N1：push 失敗（含同步拋出）時呼叫 onError 記錄、不記為已送達、不向外拋出。 */
+export function createCriticalPusher(push: (value: boolean) => Promise<unknown>, onError?: (e: unknown) => void): CriticalPusher {
   let delivered: boolean | null = null;
   return {
     async sync(value) {
       if (delivered === value) return;
-      const r = await push(value);
-      // 舞台尚未就緒時 push 回 null：不記錄為已送達，待下次 sync／舞台就緒後再送。
-      if (r !== null && r !== undefined) delivered = value;
+      try {
+        const r = await push(value);
+        // 舞台尚未就緒時 push 回 null：不記錄為已送達，待下次 sync／舞台就緒後再送。
+        if (r !== null && r !== undefined) delivered = value;
+      } catch (e) {
+        onError?.(e);
+      }
     },
     reset() {
       delivered = null;
     },
+  };
+}
+
+export interface TickRunnerDeps<S, R> {
+  /** 經 session 既有佇列執行（單一寫入者）。 */
+  readonly enqueue: <T>(job: () => Promise<T>) => Promise<T>;
+  readonly sample: () => Promise<S>;
+  /** 只能是「記憶體推進」（不寫存檔）；測試以此斷言 onTick 不碰會寫存檔的方法。 */
+  readonly advanceInMemory: (sample: S) => Promise<R>;
+  readonly onResult: (r: R) => void;
+  readonly isDisposed: () => boolean;
+  readonly onError?: (e: unknown) => void;
+}
+
+/**
+ * 前景 tick 的主體（N6、N7）：上一個 tick 仍在執行（含佇列中）時略過新 tick；卸載後不再回報結果；
+ * 任何失敗都以 onError 記錄，不留下未處理 rejection。
+ */
+export function createTickRunner<S, R>(deps: TickRunnerDeps<S, R>): () => Promise<void> {
+  let running = false;
+  return async () => {
+    if (running || deps.isDisposed()) return;
+    running = true;
+    try {
+      await deps.enqueue(async () => {
+        if (deps.isDisposed()) return;
+        let s: S;
+        try {
+          s = await deps.sample();
+        } catch {
+          return;
+        }
+        const r = await deps.advanceInMemory(s);
+        if (deps.isDisposed()) return;
+        deps.onResult(r);
+      });
+    } catch (e) {
+      deps.onError?.(e);
+    } finally {
+      running = false;
+    }
   };
 }
