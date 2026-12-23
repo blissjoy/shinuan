@@ -1,7 +1,7 @@
 # 行為三層型別契約與映射表（BEHAVIOR-LAYER-CONTRACT）
 
 - **狀態：** `PROPOSED`（隨 [ADR-009](../decisions/ADR-009-behavior-motion-playback-layers.md) 提案；PO 核准前不得據以實作）
-- **任務：** `SHINUAN-ART-263`／Issue `#322`；基準 `master` `3fd4a4a`（PR #327 實際 Base 為 `origin/master` `4d920bf`，已含 `3fd4a4a`；下列行號對兩者一致）；Master PRD v2.1.33；改寫 R3（依 D-263-01～18 及 Gemini 內審 R1、R2 修正）
+- **任務：** `SHINUAN-ART-263`／Issue `#322`；基準 `master` `3fd4a4a`（PR #327 實際 Base 為 `origin/master` `4d920bf`，已含 `3fd4a4a`；下列行號對兩者一致）；Master PRD v2.1.33；改寫 R3（依 D-263-01～18 及 Gemini 內審 R1、R2 修正）；§5.2、§5.4、§10、§11 依 Master PRD v2.1.34 同步（PR #328，D-263-23～29）
 - **性質：** 設計文件，TS 型別為「草案」，不是已實作程式碼。標 `（既有）` 者已對照原始碼；標 `（提案）` 者為新設計；標 `UNVERIFIED` 者未能由原始碼或實驗確認。
 
 ---
