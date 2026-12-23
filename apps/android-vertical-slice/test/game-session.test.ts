@@ -200,6 +200,43 @@ describe('§8-3 讀取各種存檔', () => {
     expect(fb.data.get(ADOPTED_STORAGE_KEY)).toBe(future);
   });
 
+  it('Codex R1：有 name／kittenId 但外觀或個性缺失→corrupt（不寫、不拋例外）', async () => {
+    for (const drop of ['genetics', 'basePersonality'] as const) {
+      const kitten = { ...withQuirks.view, kitten: { ...withQuirks.view.kitten, [drop]: undefined } };
+      const box = memoryKv({ [ADOPTED_STORAGE_KEY]: JSON.stringify({ name: '小白', kitten }) });
+      await expect(loadAdoptedSave(box.kv, config, sampleAt(T0))).resolves.toEqual({ kind: 'corrupt' });
+      expect(box.log.sets).toBe(0);
+    }
+    // 較新版本存檔即使結構不同，也必須判為 future（不得誤判 corrupt 而被覆寫）。
+    const odd = JSON.stringify({ adoptedSaveVersion: 3, name: '小白', kitten: { kitten: { kittenId: 'k-1' } } });
+    const fb = memoryKv({ [ADOPTED_STORAGE_KEY]: odd });
+    await expect(loadAdoptedSave(fb.kv, config, sampleAt(T0))).resolves.toEqual({ kind: 'future', version: 3 });
+    expect(fb.log.sets).toBe(0);
+  });
+
+  it('Codex R1：外觀內容異常無法建立→unmigratable（不寫、不拋例外）', async () => {
+    const kitten = { ...withQuirks.view, kitten: { ...withQuirks.view.kitten, genetics: {} } };
+    const box = memoryKv({ [ADOPTED_STORAGE_KEY]: JSON.stringify({ name: '小白', kitten }) });
+    const r = await loadAdoptedSave(box.kv, config, sampleAt(T0));
+    expect(r.kind).toBe('unmigratable');
+    expect(box.log.sets).toBe(0);
+  });
+
+  it('Codex R1：重建過程拋例外→unmigratable 並記日誌（例外不逸出）', async () => {
+    const throwingConfig = Object.defineProperty({ ...config }, 'presetParents', {
+      get() {
+        throw new Error('boom');
+      },
+    }) as typeof config;
+    const box = memoryKv({ [ADOPTED_STORAGE_KEY]: JSON.stringify({ name: '小白', kitten: withQuirks.view }) });
+    const logs: string[] = [];
+    const r = await loadAdoptedSave(box.kv, throwingConfig, sampleAt(T0), (m) => logs.push(m));
+    expect(r.kind).toBe('unmigratable');
+    expect(r.kind === 'unmigratable' && r.reason).toContain('boom');
+    expect(box.log.sets).toBe(0);
+    expect(logs.some((m) => m.includes('boom'))).toBe(true);
+  });
+
   it('v2 缺 gameState 或 pet.id 與 kittenId 不符：以存檔外觀重新建立（不丟掉貓）', async () => {
     const built = buildAdoptedGameState(config, { name: '小白', kitten: withQuirks.view }, sampleAt(T0));
     if (!built.ok) throw new Error(built.reason);

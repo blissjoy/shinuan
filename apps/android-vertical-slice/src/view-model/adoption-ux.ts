@@ -219,6 +219,10 @@ export async function loadAdoptedSave(
   const raw = JSON.parse(text) as Record<string, unknown>;
   const version = raw.adoptedSaveVersion;
   if (typeof version === 'number' && version > ADOPTED_SAVE_VERSION) return { kind: 'future', version };
+  // #323 PR-2 Codex R1：外觀與個性必須是物件，否則無法遷移，視為損毀（不寫、不拋例外）；排在 future 判斷之後，避免把較新版本存檔誤判為損毀而被覆寫。
+  const preview = adopted.kitten.kitten as { readonly genetics?: unknown; readonly basePersonality?: unknown };
+  if (typeof preview.genetics !== 'object' || preview.genetics === null) return { kind: 'corrupt' };
+  if (typeof preview.basePersonality !== 'object' || preview.basePersonality === null) return { kind: 'corrupt' };
   if (version === ADOPTED_SAVE_VERSION && raw.gameState !== undefined) {
     try {
       const gameState = validateGameState(raw.gameState);
@@ -230,7 +234,15 @@ export async function loadAdoptedSave(
       log(`adopted-save: v2 gameState 驗證失敗，改以存檔外觀重新建立（${e instanceof Error ? e.message : String(e)}）`);
     }
   }
-  const built = buildAdoptedGameState(config, adopted, sample, log);
+  let built: BuildGameStateResult;
+  try {
+    built = buildAdoptedGameState(config, adopted, sample, log);
+  } catch (e) {
+    // #323 PR-2 Codex R1：存檔內容異常導致重建拋例外時，一律歸為 unmigratable，不讓例外逸出。
+    const reason = `BUILD_THREW: ${e instanceof Error ? e.message : String(e)}`;
+    log(`adopted-save: 重建拋出例外，視為無法遷移（${reason}）`);
+    return { kind: 'unmigratable', reason };
+  }
   if (!built.ok) return { kind: 'unmigratable', reason: built.reason };
   let saveFailed = false;
   try {
