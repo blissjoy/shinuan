@@ -250,7 +250,14 @@ describe('motion-kotlin-purity（#324 PR-2 批 4，D-263-52 P-7）', () => {
     ['跳脫引號後的 //', 'val u = "a\\"//" + java.time.Instant.now()\n', 'java.time.'],
     ['字串模板內的呼叫', 'val u = "t=${System.currentTimeMillis()}"\n', 'System.currentTimeMillis'],
     ['巢狀區塊註解結束後的呼叫', '/* a /* b */ c */ val t = System.nanoTime()\n', 'System.nanoTime'],
-  ])('字串與註解辨識（#334 Codex R1）：%s 仍被攔截', (_label, line, rule) => {
+    // #334 Codex R2（D-263-53）：字串模板 ${…} 內的巢狀字串
+    ['模板內巢狀字串含 //', 'val s = "${foo("x//y")}" + System.nanoTime()\n', 'System.nanoTime'],
+    ['模板內 lambda 大括號與巢狀字串', 'val s = "${xs.map { "a//b" }}" + System.currentTimeMillis()\n', 'System.currentTimeMillis'],
+    ['多層模板', 'val s = "${"${"x//"}"}" + Math.random()\n', 'Math.random'],
+    ['原始字串模板內巢狀字串含 //', 'val s = """${foo("x//y")}""" + System.nanoTime()\n', 'System.nanoTime'],
+    ['模板內字串含 } 後接 //', 'val s = "${foo("}")}//x" + java.time.Instant.now()\n', 'java.time.'],
+    ['模板內字元字面值為引號', 'val s = "${c == \'"\'}//" + System.nanoTime()\n', 'System.nanoTime'],
+  ])('字串與註解辨識（#334 Codex R1／R2）：%s 仍被攔截', (_label, line, rule) => {
     const r = checkKotlinMotionPurity(kotlinFixture({ 'S.kt': `package x\n${line}` }));
     expect(r.ok).toBe(false);
     expect(r.details.join('\n')).toContain(`[${rule}]`);
