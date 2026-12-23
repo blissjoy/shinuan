@@ -14,7 +14,7 @@ const MANIFEST_PATH = join(SCENE_DIR, 'manifest.json');
 
 interface ManifestAsset {
   path: string;
-  category: 'background' | 'status_icon' | 'prop' | 'adoption_icon';
+  category: 'background' | 'status_icon' | 'prop' | 'adoption_icon' | 'furniture';
   sha256: string;
   bytes: number;
   width: number;
@@ -49,10 +49,20 @@ const EXPECTED_FILES: Record<string, string[]> = {
   backgrounds: [
     'room_bg__breeding_hub.png',
     'room_bg__cozy_night.png',
+    'room_bg__cozy_night_empty.png',
     'room_bg__father_room.png',
     'room_bg__litter_room.png',
     'room_bg__mother_room.png',
     'room_bg__warm_day.png',
+    'room_bg__warm_day_empty.png',
+  ],
+  // SHINUAN-ART-ROOM-01（#335）：房間家具零件（RGBA 去背）
+  furniture: [
+    'furn_curtain_linen.png',
+    'furn_cushion_cream.png',
+    'furn_plant_potted.png',
+    'furn_rug_woven.png',
+    'furn_shelf_wood.png',
   ],
   'status-icons': [
     'icon_angry.png',
@@ -70,6 +80,7 @@ const EXPECTED_FILES: Record<string, string[]> = {
 const CATEGORY_DIR: Record<ManifestAsset['category'], string> = {
   adoption_icon: 'adoption-icons',
   background: 'backgrounds',
+  furniture: 'furniture',
   status_icon: 'status-icons',
   prop: 'props',
 };
@@ -86,12 +97,12 @@ function pngHasTrns(buf: Buffer): boolean {
 }
 
 describe('assets/scene 檔案清冊（AC-1）', () => {
-  it('根目錄只有 manifest.json 與四個子目錄', () => {
+  it('根目錄只有 manifest.json 與五個子目錄', () => {
     const entries = readdirSync(SCENE_DIR, { withFileTypes: true });
     const files = entries.filter((e) => e.isFile()).map((e) => e.name);
     const dirs = entries.filter((e) => e.isDirectory()).map((e) => e.name).sort();
     expect(files).toEqual(['manifest.json']);
-    expect(dirs).toEqual(['adoption-icons', 'backgrounds', 'props', 'status-icons']);
+    expect(dirs).toEqual(['adoption-icons', 'backgrounds', 'furniture', 'props', 'status-icons']);
   });
 
   it.each(Object.entries(EXPECTED_FILES))('%s 只含預期的 PNG（無其他檔案、子目錄或隱藏檔）', (dir, expected) => {
@@ -100,13 +111,13 @@ describe('assets/scene 檔案清冊（AC-1）', () => {
     expect(entries.map((e) => e.name).sort()).toEqual([...expected].sort());
   });
 
-  it('manifest 的 path 集合等於實際檔案集合（共 32 張）', () => {
+  it('manifest 的 path 集合等於實際檔案集合（共 39 張）', () => {
     const actual: string[] = [];
     for (const [dir, names] of Object.entries(EXPECTED_FILES)) {
       for (const n of names) actual.push(`assets/scene/${dir}/${n}`);
     }
     expect(manifest.assets.map((a) => a.path).sort()).toEqual(actual.sort());
-    expect(manifest.assets).toHaveLength(32);
+    expect(manifest.assets).toHaveLength(39);
   });
 });
 
@@ -162,8 +173,12 @@ describe('逐檔驗證（AC-2、AC-5、AC-6）', () => {
     const hasAlpha = a.colorType === 4 || a.colorType === 6 || hasTrns;
     expect(hasAlpha).toBe(a.hasAlpha);
 
-    if (a.category === 'status_icon' || a.category === 'prop' || a.category === 'adoption_icon') {
+    if (a.category === 'status_icon' || a.category === 'prop' || a.category === 'adoption_icon' || a.category === 'furniture') {
       expect(a.hasAlpha).toBe(true);
+    }
+    if (a.category === 'furniture') {
+      expect(a.bitDepth).toBe(8);
+      expect(a.colorType).toBe(6);
     }
     if (a.category === 'adoption_icon') {
       expect(a.width).toBe(512);
@@ -171,7 +186,14 @@ describe('逐檔驗證（AC-2、AC-5、AC-6）', () => {
       expect(a.bitDepth).toBe(8);
       expect(a.colorType).toBe(6);
     }
-    if (a.category === 'background') {
+    if (a.category === 'background' && a.path.endsWith('_empty.png')) {
+      // #335：空房間背景為 2× 尺寸 RGBA（與舊 768×1376 RGB 背景分開驗證）
+      expect(a.width).toBe(1536);
+      expect(a.height).toBe(2752);
+      expect(a.bitDepth).toBe(8);
+      expect(a.colorType).toBe(6);
+      expect(a.hasAlpha).toBe(true);
+    } else if (a.category === 'background') {
       expect(a.width).toBe(768);
       expect(a.height).toBe(1376);
       expect(a.bitDepth).toBe(8);
