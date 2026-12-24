@@ -266,3 +266,41 @@ export const LIVE_SEED_PATTERN = /^live-[0-9a-z]+-\d+$/;
 
 /** 完整 E2E 用：直接讀取 R1 紀錄文字（localStorage 原文）。 */
 export const SESSION_STORAGE_KEY = 'shinuan.vslice.adoptionSession.v1';
+
+/** 已領養存檔鍵。 */
+export const ADOPTED_STORAGE_KEY = 'shinuan.vslice.adoptedCat.v1';
+
+/** 讓頁面從當天指定鐘點開始（之後照常流逝；重新整理不倒退），避免測試結果隨執行時間落在白天或深夜而不同。 */
+export async function startAtHour(page: Page, hour: number): Promise<void> {
+  const target = new Date();
+  target.setHours(hour, 0, 0, 0);
+  await page.addInitScript((offset) => {
+    const Real = Date;
+    const now = (): number => Real.now() + offset;
+    globalThis.Date = new Proxy(Real, {
+      construct: (t, args) => (args.length === 0 ? new t(now()) : Reflect.construct(t, args)) as object,
+      get: (t, key) => (key === 'now' ? now : Reflect.get(t, key)),
+    });
+  }, target.getTime() - Date.now());
+}
+
+/** 從領養開始走到首頁並等舞台就緒。 */
+export async function adoptToHome(page: Page, name = 'Mochi'): Promise<void> {
+  await page.goto('/');
+  await pickPairAndConfirm(page);
+  await selectSeed(page, 'vs-core-001');
+  await birthAndWaitCards(page);
+  await page.getByTestId('litter-cat-0').click();
+  await page.getByTestId('btn-focus-pick').click();
+  await page.getByTestId('btn-adopt').click();
+  await page.getByTestId('name-input').fill(name);
+  await page.getByTestId('btn-confirm-name').click();
+  await expect(page.getByTestId('screen-home')).toBeVisible();
+  expect(await waitStageSettled(page)).toBe('ready');
+}
+
+/** 讀回舞台 ViewModel 目前值（開發版）。 */
+export function readVm(page: Page): Promise<Record<string, number | boolean | null>> {
+  return page.locator('.stage-canvas').evaluate((el) =>
+    (el as HTMLCanvasElement & { readVm(): Record<string, number | boolean | null> }).readVm());
+}

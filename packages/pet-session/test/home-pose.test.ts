@@ -1,0 +1,191 @@
+/** #338：沒互動時的姿勢、詢問節奏，以及與玩家互動的先後順序。開發自測不等於獨立 QA 驗收。 */
+import { describe, expect, it, vi } from 'vitest';
+import {
+  DECISION_POLL_MIN_MS,
+  DECISION_POLL_MS,
+  PET_MS,
+  createDecisionPlayer,
+  createHomeController,
+  homeCueIcon,
+  isHomeSleeping,
+  resolveHomePose,
+  type BehaviorSnapshot,
+  type HomePose,
+  type HomeState,
+  type PolledPose,
+} from '../src/index';
+
+type Decision = BehaviorSnapshot['decision'];
+const snap = (d: Partial<Decision>, over: Partial<BehaviorSnapshot> = {}): BehaviorSnapshot => ({
+  decision: { animationId: 'idle', tailState: 'neutral', iconIds: [], soundId: null, durationMs: 0, ...d },
+  display: { isSleeping: false, isHealthCritical: false },
+  startedAt: 0,
+  endsAt: null,
+  motionIntent: 'hold',
+  ...over,
+});
+
+describe('resolveHomePose', () => {
+  it('站立、坐下、睡覺分別換算成不同姿勢', () => {
+    const idle = resolveHomePose(snap({}), 'IDLE_AND_PATROL', 0, 0).pose;
+    const sit = resolveHomePose(snap({ animationId: 'sit' }), 'IDLE_AND_PATROL', 0, 0).pose;
+    const sleep = resolveHomePose(snap({ animationId: 'sleep' }, { display: { isSleeping: true, isHealthCritical: false } }), 'SLEEP_MODE', 0, 0).pose;
+    expect(idle.rive.coreAnimIndex).toBe(0);
+    expect(sit.rive.coreAnimIndex).toBe(2);
+    expect(sleep).toMatchObject({ isSleeping: true, rive: { coreAnimIndex: 3, isSleeping: true } });
+    expect(new Set([idle.key, sit.key, sleep.key]).size).toBe(3);
+  });
+
+  it.each(['walk', 'run_chase'] as const)('首頁不能移動：%s 顯示站立，圖示保留', (animationId) => {
+    const s = snap({ animationId, iconIds: ['fish'] as unknown as Decision['iconIds'] });
+    const { pose } = resolveHomePose(s, 'IDLE_AND_PATROL', 0, 0);
+    expect(pose.rive).toMatchObject({ coreAnimIndex: 0, localMotionIndex: 0 });
+    expect(pose.iconId).toBe('fish');
+    expect(resolveHomePose(s, 'IDLE_AND_PATROL', 0, 0, { canMove: true }).pose.rive.coreAnimIndex).toBe(1);
+  });
+
+  it.each(['PLAYER_INTERACTION', 'NEGATIVE_REACTION'] as const)('%s 由首頁控制器播放，這裡回到站立', (category) => {
+    const { pose } = resolveHomePose(snap({ animationId: 'eat', iconIds: ['heart'] as unknown as Decision['iconIds'] }), category, 0, 0);
+    expect(pose.rive.coreAnimIndex).toBe(0);
+    expect(pose.iconId).toBeNull();
+  });
+
+  it('決策有結束時間時回報下次詢問時間；已過期不回報', () => {
+    expect(resolveHomePose(snap({ animationId: 'sit' }, { endsAt: 500 }), 'IDLE_AND_PATROL', 100, 0).nextAt).toBe(500);
+    expect(resolveHomePose(snap({ animationId: 'sit' }, { endsAt: 500 }), 'IDLE_AND_PATROL', 500, 0).nextAt).toBeNull();
+  });
+});
+
+const flush = async (): Promise<void> => {
+  for (let i = 0; i < 10; i++) await Promise.resolve();
+};
+const poseOf = (key: string, over: Partial<HomePose> = {}): HomePose => ({
+  key,
+  isSleeping: false,
+  iconId: null,
+  rive: { coreAnimIndex: 2, localMotionIndex: 0, isSleeping: false, tailStateIndex: 0, eyelidExprIndex: 0, mouthExprIndex: 0 },
+  ...over,
+});
+
+describe('createDecisionPlayer', () => {
+  function rig(poll: () => Promise<PolledPose | null>) {
+    const delays: number[] = [];
+    let pending: (() => void) | null = null;
+    const onPose = vi.fn();
+    const onError = vi.fn();
+    const player = createDecisionPlayer({
+      poll,
+      onPose,
+      onError,
+      setTimer: (fn, ms) => (delays.push(ms), (pending = fn)),
+      clearTimer: () => (pending = null),
+    });
+    return { player, delays, onPose, onError, hasTimer: () => pending !== null };
+  }
+
+  it.each([
+    [null, DECISION_POLL_MS],
+    [300, 300],
+    [5, DECISION_POLL_MIN_MS],
+    [90_000, DECISION_POLL_MS],
+  ])('決策 %s 毫秒後結束 → 隔 %d 毫秒再問', async (left, expected) => {
+    const r = rig(async () => ({ pose: poseOf('a'), nextAt: left === null ? null : 1000 + left, now: 1000 }));
+    r.player.start();
+    await flush();
+    expect(r.delays).toEqual([expected]);
+  });
+
+  it('詢問途中停止：結果作廢且不再排程；停止後立刻重新開始只會多問一次', async () => {
+    const resolvers: ((v: PolledPose) => void)[] = [];
+    const r = rig(() => new Promise((resolve) => resolvers.push(resolve)));
+    r.player.start();
+    r.player.stop();
+    resolvers[0]!({ pose: poseOf('old'), nextAt: null, now: 0 });
+    await flush();
+    expect(r.onPose).not.toHaveBeenCalled();
+    expect(r.hasTimer()).toBe(false);
+
+    r.player.start();
+    r.player.stop();
+    r.player.start();
+    expect(resolvers.length).toBe(2);
+    resolvers[1]!({ pose: poseOf('old'), nextAt: null, now: 0 });
+    await flush();
+    expect(r.onPose).not.toHaveBeenCalled();
+    expect(resolvers.length).toBe(3);
+    resolvers[2]!({ pose: poseOf('new'), nextAt: null, now: 0 });
+    await flush();
+    expect(r.onPose).toHaveBeenCalledTimes(1);
+  });
+
+  it('詢問失敗：記錄後照常再問', async () => {
+    const r = rig(() => Promise.reject(new Error('x')));
+    r.player.start();
+    await flush();
+    expect(r.onError).toHaveBeenCalledTimes(1);
+    expect(r.delays).toEqual([DECISION_POLL_MS]);
+  });
+});
+
+describe('首頁控制器與沒互動姿勢', () => {
+  function rig() {
+    const calls: string[] = [];
+    const timers = new Map<number, { fn: () => void; ms: number }>();
+    let id = 0;
+    let state: HomeState | null = null;
+    const c = createHomeController({
+      apply: async (i) => void calls.push(`core${i}`),
+      setSleeping: async (v) => void calls.push(`sleep:${v}`),
+      setHissing: async (v) => void calls.push(`hiss:${v}`),
+      applyPose: async (p) => void calls.push(`pose:${p?.key ?? 'null'}`),
+      setTimer: (fn, ms) => (timers.set(++id, { fn, ms }), id),
+      clearTimer: (h) => void timers.delete(h as number),
+      onChange: (s) => (state = s),
+    });
+    const fire = async (ms: number) => {
+      for (const [k, t] of [...timers]) if (t.ms === ms) (timers.delete(k), t.fn());
+      await flush();
+    };
+    return { c, calls, fire, state: () => state! };
+  }
+
+  it('相同姿勢不重寫；互動時先離開姿勢，期間的新姿勢等結束才套用', async () => {
+    const r = rig();
+    r.c.setBasePose(poseOf('sit'));
+    r.c.setBasePose(poseOf('sit'));
+    await flush();
+    expect(r.calls).toEqual(['pose:sit']);
+    await r.c.pet();
+    expect(r.calls).toEqual(['pose:sit', 'pose:null', 'core5']);
+    expect(r.state().pose).toBeUndefined();
+    r.c.setBasePose(poseOf('groom'));
+    await flush();
+    expect(r.calls).toHaveLength(3);
+    await r.fire(PET_MS);
+    expect(r.calls.at(-1)).toBe('pose:groom');
+    expect(r.state().pose?.key).toBe('groom');
+  });
+
+  it('玩家按睡覺時不被沒互動姿勢蓋掉；醒來後套用最新姿勢', async () => {
+    const r = rig();
+    await r.c.sleep();
+    r.c.setBasePose(poseOf('sit'));
+    await flush();
+    expect(r.calls).toEqual(['core3', 'sleep:true']);
+    await r.c.wake();
+    expect(r.calls.slice(2)).toEqual(['sleep:false', 'pose:sit']);
+  });
+
+  it('舞台重建：重送目前姿勢；睡姿與圖示由姿勢推導', async () => {
+    const r = rig();
+    r.c.setBasePose(poseOf('nap', { isSleeping: true, iconId: 'sleep_zzz' }));
+    await flush();
+    await r.c.syncStage();
+    expect(r.calls).toEqual(['pose:nap', 'pose:nap']);
+    expect(isHomeSleeping(r.state())).toBe(true);
+    expect(homeCueIcon(r.state())).toBe('sleep_zzz');
+    // Game Core 決定的睡眠不擋玩家互動
+    await r.c.pet();
+    expect(r.calls.slice(2)).toEqual(['pose:null', 'core5']);
+  });
+});

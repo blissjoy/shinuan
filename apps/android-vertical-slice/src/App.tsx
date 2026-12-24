@@ -21,8 +21,8 @@ import {
   type OverlayController,
   type OverlayState,
 } from './overlay/overlay-bridge';
-import { bridgeTestControls, planSessionAttach, sessionLifecycle } from './overlay/behavior-bridge-install';
-import { sessionHost } from './game-session/session-host';
+import { bridgeTestControls } from './overlay/behavior-bridge-install';
+import { sessionHost, sessionLifecycle } from './game-session/session-host';
 import {
   commitFlowResult,
   getSelectableParentPairs,
@@ -39,7 +39,17 @@ import presetParents from '../../../content/genetics/preset-parents.v1.json';
 import traits from '../../../content/traits/traits.v1.json';
 import foodCatalog from '../../../content/products/food-catalog.v1.json';
 import { bootR1, submitPlan, type PlanStage } from './app/flow-driver';
-import { createCriticalPusher, createForegroundTicker, createTickRunner } from './app/foreground-ticker';
+import {
+  ADOPTED_STORAGE_KEY,
+  FUTURE_SAVE_NOTICE,
+  createHomeController,
+  createPetCareHost,
+  loadAdoptedSave,
+  type AdoptedSaveLoad,
+  type HomeController,
+  type HomeState,
+  type NeedsAndCoins,
+} from '@shinuan/pet-session';
 import { buildLiveSource, layerKeysFromFileNames } from './boot/live-source';
 import { COMPOSE_LOG, POOL_TIMINGS, releaseComposeCaches } from './compose/compose-service';
 import { PART_ASSETS, installRnComposeEnv } from './compose/parts-assets';
@@ -51,26 +61,17 @@ import { buildReadPayload } from './perf/read-payload';
 import { CARDS_SHOWN } from './perf/card-shown-tracker';
 import { handleDeepLink, type ActionOutcome, type DeepLinkActions } from './debug/deeplink-handler';
 import { subscribeDeepLinks } from './debug/deeplink-listener';
-import { createSeededRandom } from '@shinuan/game-core';
-import type { KittenView } from '@shinuan/adoption-flow';
-import { createGameSession, SAVE_FAILED_MESSAGE, type GameSession, type NeedsAndCoins } from './game-session/game-session';
-import { createHomeController, keepShownNeeds, outcomeFromSession, type HomeController, type HomeState, type InteractKind, type InteractOutcome } from './home/home-actions';
 import { createClockSampler } from './platform/clock';
 import { seedButtonsEnabled, selectDiagnosticSeed } from './platform/diagnostic-seed';
 import { createAsyncStorageSessionStore, createUxKeyValueStorage, instrumentSessionStore } from './platform/session-store';
 import {
-  ADOPTED_STORAGE_KEY,
   abandonPendingLitter,
-  buildAdoptedGameState,
-  loadAdoptedSave,
-  serializeAdoptedV2,
   stopThenClearAll,
   hasPendingLitter,
   lastParentsActions,
   loadPersistedUx,
   saveLastParents,
   startupRoute,
-  type AdoptedSaveLoad,
   type LastParents,
   type PersistedUx,
 } from './view-model/adoption-ux';
@@ -109,12 +110,7 @@ const verifyDeps = (): VerifyDeps => (verifyDepsCache ??= createRnVerifyDeps());
 
 const DEFAULT_ADOPT_NAME = '小暖';
 const INITIAL_HOME: HomeState = { coreAnimIndex: 0, isSleeping: false, feedback: null };
-/** D-263-39：存檔為較新版本時不遷移、不覆寫，首頁顯示此提示並停用互動。 */
-export const FUTURE_SAVE_NOTICE = '存檔版本較新，請更新 App';
 const NOTICE_CLEAR_MS = 4000;
-
-/** 執行期 rng 種子（D-263-10）：由呼叫端以時鐘樣本提供，Game Core 內不取亂數種子。 */
-const runtimeRng = (wallMs: number) => createSeededRandom(`runtime-${Math.max(0, Math.floor(wallMs)).toString(36)}`);
 
 type Parents = { fatherParentId: string; motherParentId: string };
 type ConfirmKind = 'clear' | null;
@@ -301,53 +297,30 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   /** 本次畫面掛載中前一個領養貓 id；用以分辨「換貓／離開領養」與單純卸載。 */
   const prevAdoptedIdRef = useRef<string | null>(null);
   const bootSaveRef = useRef<AdoptedSaveLoad | null>(boot.save);
-  const futureLockedRef = useRef(boot.save.kind === 'future');
-  /** 單一寫入者：取樣＋dispatch＋存檔（含回前景補算）依序執行，避免兩次取樣亂序而造成人為時鐘回撥。 */
-  const chainRef = useRef<Promise<unknown>>(Promise.resolve());
-  const runSerial = <T,>(job: () => Promise<T>): Promise<T> => {
-    const p = chainRef.current.then(job, job);
-    chainRef.current = p.catch(() => undefined);
-    return p;
-  };
-  const logSession = (m: string): void => logEvent('GAME_SESSION', { message: m });
-  // #188：每次 session 結算後讀 Game Core display.isHealthCritical 推給舞台（值變才寫入；App 不以健康數值自行判斷）。
-  const criticalPusher = useMemo(
-    () => createCriticalPusher((v) => stageRef.current?.setHealthCritical(v) ?? Promise.resolve(null), (e) => logEvent('GAME_SESSION', { message: `危急旗標推送失敗：${e instanceof Error ? e.message : String(e)}` })),
-    [],
+  // #338：養成流程（session、結算、補算、定時推進、危急旗標）與網頁共用 `@shinuan/pet-session` 的同一份。
+  // #325 PR-2c：session 由模組層 `sessionHost` 持有（懸浮窗橋接共用）；畫面卸載不清除，同一隻貓重新掛載時沿用。
+  const petCare = useMemo(
+    () =>
+      createPetCareHost({
+        config: source.r1.config,
+        kv,
+        sampleClock: sampleClockAsync,
+        sessions: sessionHost,
+        lifecycle: sessionLifecycle,
+        appState: AppState,
+        setInterval: (fn, ms) => setInterval(fn, ms),
+        clearInterval: (h) => clearInterval(h as ReturnType<typeof setInterval>),
+        setTimer: (fn, ms) => setTimeout(fn, ms),
+        clearTimer: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
+        onNeeds: setNeeds,
+        pushCritical: (v) => stageRef.current?.setHealthCritical(v) ?? Promise.resolve(null),
+        displayCritical: bridgeTestControls.displayCritical,
+        onNotice: setNotice,
+        onFutureLocked: setFutureLocked,
+        log: (message) => logEvent('GAME_SESSION', { message }),
+      }),
+    [source, kv],
   );
-  const syncCritical = (): void => {
-    const sess = sessionHost.getSession();
-    if (sess === null) return;
-    // N1：讀 getViewModel() 的同步例外也不得成為未處理 rejection。
-    try {
-      void criticalPusher.sync(bridgeTestControls.displayCritical(sess.getEngine().getViewModel().display.isHealthCritical)).catch(() => undefined);
-    } catch (e) {
-      logEvent('GAME_SESSION', { message: `讀取危急旗標失敗：${e instanceof Error ? e.message : String(e)}` });
-    }
-  };
-  const syncCriticalRef = useRef(syncCritical);
-  syncCriticalRef.current = syncCritical;
-  /**
-   * 互動結算入口（D-263-34；與懸浮窗橋接共用同一 session 與寫入佇列）：
-   * 先取樣時鐘，再交 Game Session 的 `applyInteraction`；失敗（儲存失敗／時鐘回撥／存檔版本較新）回 `ok:false` 與提示文字。
-   */
-  const interact = (kind: InteractKind): Promise<InteractOutcome> =>
-    runSerial(async (): Promise<InteractOutcome> => {
-      const sess = sessionHost.getSession();
-      if (sess === null) return { ok: false, message: futureLockedRef.current ? FUTURE_SAVE_NOTICE : SAVE_FAILED_MESSAGE };
-      let sample: ClockSample;
-      try {
-        sample = await sampleClockAsync();
-      } catch (e) {
-        return { ok: false, message: `無法取得裝置時鐘：${e instanceof Error ? e.message : String(e)}` };
-      }
-      const r = await sess.applyInteraction(kind, sample);
-      setNeeds(r.needsAndCoins);
-      syncCritical();
-      return outcomeFromSession(r);
-    });
-  const interactRef = useRef(interact);
-  interactRef.current = interact;
   const corruptRef = useRef<string | null>(boot.corruptReason);
   const driver = useMemo(() => createFlowDriver({ source, store, seedProvider, sampleClock: () => clockRef.current }), [source, store, seedProvider]);
   const locked = busy || corrupt !== null;
@@ -376,7 +349,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       apply: (i, region) => stageRef.current?.setCoreAnim(i, region) ?? Promise.resolve(null),
       setSleeping: (v) => stageRef.current?.setSleeping(v) ?? Promise.resolve(null),
       setHissing: (v) => stageRef.current?.setHissing(v) ?? Promise.resolve(null),
-      interact: (k) => interactRef.current(k),
+      applyPose: (pose) => stageRef.current?.applyPose(pose?.rive ?? null) ?? Promise.resolve(null),
+      interact: petCare.interact,
       setTimer: (fn, ms) => setTimeout(fn, ms),
       clearTimer: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
       onChange: setHome,
@@ -389,104 +363,21 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     };
   }, [adoptedId]);
 
-  // #323 PR-2：已領養貓的 Game Session。冷啟動用存檔的 GameState（v1 已於啟動時遷移）；新領養以 adoptKnownKitten 建立並以 v2 單次寫入。
-  // #325 PR-2c：session 由模組層 `sessionHost` 持有（懸浮窗橋接共用）；畫面卸載不清除，同一隻貓重新掛載時沿用。
-  const showSession = (sess: GameSession): void => {
-    setNeeds(sess.getNeedsAndCoins());
-    syncCriticalRef.current();
-  };
-  const attachSession = (initialState: Parameters<typeof createGameSession>[0]['initialState'], sample: ClockSample, kitten: KittenView): void => {
-    const sess = sessionHost.ensure(kitten.kitten.kittenId, () =>
-      createGameSession({ config: source.r1.config, initialState, kitten, kv, rng: runtimeRng(sample.wallMs), initialSample: sample, log: logSession }),
-    );
-    if (sess !== null) showSession(sess);
-  };
+  useEffect(() => petCare.start(), [petCare]);
+  // #323 PR-2：已領養貓的 Game Session。冷啟動用存檔的 GameState；新領養由共用流程建立並以 v2 單次寫入。
   useEffect(() => {
     const previousId = prevAdoptedIdRef.current;
     prevAdoptedIdRef.current = adoptedId;
-    if (adoptedId === null) {
+    const adopted = flowRef.current.adopted;
+    if (adoptedId === null || adopted === null) {
       // 本次掛載中離開領養（重置、換貓）才清除；剛掛載即無領養貓時保留持有者的 session。
-      if (previousId !== null) void sessionLifecycle.release();
+      if (previousId !== null) void petCare.release();
       return undefined;
     }
-    let cancelled = false;
-    const config = source.r1.config;
-    const bs = bootSaveRef.current;
+    const bootSave = bootSaveRef.current;
     bootSaveRef.current = null;
-    const a = flowRef.current.adopted;
-    if (a === null) return undefined;
-    const held = sessionHost.getSession();
-    const plan = planSessionAttach({ bootSave: bs, heldPetId: held?.getEngine().getState().pet.id ?? null, adoptedId });
-    if (plan === 'future') {
-      sessionHost.lockForFutureSave();
-      futureLockedRef.current = true;
-      setFutureLocked(true);
-    } else if (plan === 'reuse' && held !== null) {
-      showSession(held);
-    } else if (plan === 'boot' && bs?.kind === 'ok') {
-      attachSession(bs.gameState, boot.clock, bs.adopted.kitten);
-      if (bs.saveFailed) setNotice(SAVE_FAILED_MESSAGE);
-    } else {
-      // 換貓：先停用舊 session 並等其寫入結束，才寫入新貓的存檔。
-      const released = sessionLifecycle.release();
-      const alive = sessionLifecycle.token();
-      void (async () => {
-        await released;
-        let sample = clockRef.current;
-        try {
-          sample = await sampleClockAsync();
-        } catch {
-          // 取不到新樣本時沿用最近一次（領養當下已取樣）
-        }
-        if (cancelled || !alive()) return;
-        const built = buildAdoptedGameState(config, { name: a.name, kitten: a.kitten }, sample, logSession);
-        if (!built.ok) {
-          logSession(`領養後建立 GameState 失敗（${built.reason}）`);
-          setNotice(SAVE_FAILED_MESSAGE);
-          return;
-        }
-        let saveFailed = false;
-        try {
-          await sessionLifecycle.write(() => kv.setItem(ADOPTED_STORAGE_KEY, serializeAdoptedV2({ name: a.name, kitten: a.kitten, gameState: built.state })));
-        } catch (e) {
-          logSession(`領養存檔寫入失敗（${e instanceof Error ? e.message : String(e)}）；以記憶體狀態繼續`);
-          saveFailed = true;
-        }
-        if (cancelled || !alive()) return;
-        attachSession(built.state, sample, a.kitten);
-        if (saveFailed) setNotice(SAVE_FAILED_MESSAGE);
-      })();
-    }
-    return () => {
-      cancelled = true;
-      futureLockedRef.current = false;
-      setFutureLocked(false);
-      setNeeds(null);
-    };
-  }, [adoptedId]);
-
-  // #325 PR-2c：懸浮窗橋接結算後更新需求列與危急旗標（叫回家後首頁數值即為最新）。
-  useEffect(
-    () =>
-      sessionHost.subscribe((sess) => {
-        const next = sess.getNeedsAndCoins();
-        setNeeds((prev) => keepShownNeeds(prev, next));
-        syncCriticalRef.current();
-      }),
-    [],
-  );
-
-  /** 重置前記下目前 session；清除存檔失敗而中止時呼叫回傳的函式還原。 */
-  const captureSession = (): (() => void) => {
-    const held = sessionHost.getSession();
-    const locked = sessionHost.isFutureLocked();
-    const adopted = flowRef.current.adopted;
-    return () => {
-      if (locked) sessionHost.lockForFutureSave();
-      else if (held !== null && adopted !== null) attachSession(held.getEngine().getState(), clockRef.current, adopted.kitten);
-    };
-  };
-
+    return petCare.openAdopted({ adopted, bootSave, sample: clockRef.current });
+  }, [adoptedId, petCare]);
   // 提示文字數秒後自動清除。
   useEffect(() => {
     if (notice === null) return undefined;
@@ -494,68 +385,12 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     return () => clearTimeout(h);
   }, [notice]);
 
-  // 回前景：advanceTo(now) 依 Game Core 規則一次補算並寫回（D-263-36、38；不設上限、不限制時間調快）。
-  useEffect(() => {
-    const sub = AppState.addEventListener('change', (st) => {
-      if (st !== 'active') return;
-      void runSerial(async () => {
-        const sess = sessionHost.getSession();
-        if (sess === null) return;
-        let sample: ClockSample;
-        try {
-          sample = await sampleClockAsync();
-        } catch {
-          return;
-        }
-        const r = await sess.advanceToForeground(sample);
-        setNeeds(r.needsAndCoins);
-        syncCriticalRef.current();
-        if (!r.ok) setNotice(r.message);
-        else if (r.saveFailed) setNotice(SAVE_FAILED_MESSAGE);
-      }).catch((e: unknown) => logEvent('GAME_SESSION', { message: `回前景補算失敗：${e instanceof Error ? e.message : String(e)}` }));
-    });
-    return () => sub.remove();
-  }, []);
-
-  // P-7 T1：前景每 60 秒推進時間（不寫存檔）；背景停止，回前景重啟（回前景另有 advanceToForeground 補算並寫回）。
-  useEffect(() => {
-    let disposed = false;
-    const tick = createTickRunner({
-      enqueue: runSerial,
-      sample: () => sampleClockAsync(),
-      advanceInMemory: async (sample: ClockSample) => {
-        const sess = sessionHost.getSession();
-        return sess === null ? null : sess.advanceInMemory(sample);
-      },
-      onResult: (r) => {
-        if (r === null) return;
-        setNeeds(r.needsAndCoins);
-        syncCriticalRef.current();
-      },
-      isDisposed: () => disposed,
-      onError: (e) => logEvent('GAME_SESSION', { message: `前景推進失敗：${e instanceof Error ? e.message : String(e)}` }),
-    });
-    const ticker = createForegroundTicker({
-      appState: AppState,
-      setInterval: (fn, ms) => setInterval(fn, ms),
-      clearInterval: (h) => clearInterval(h as ReturnType<typeof setInterval>),
-      onTick: () => {
-        void tick();
-      },
-    });
-    return () => {
-      disposed = true;
-      ticker.dispose();
-    };
-  }, []);
-
   // 舞台（重新）就緒時清除已送達記錄並重送危急旗標（舞台實例重建後屬性會回預設值）。
   const stageReadyKey = snap !== null && snap.status === 'ready' ? snap.kittenKey : null;
   useEffect(() => {
     if (stageReadyKey === null) return;
-    criticalPusher.reset();
-    syncCriticalRef.current();
-  }, [stageReadyKey, criticalPusher]);
+    petCare.resyncCritical();
+  }, [stageReadyKey, petCare]);
 
   // #248：放養到桌面。原生服務為單一真相（D7）：初次掛載與 AppState 回前景皆 refresh()。
   const adoptedView = flow.adopted ? flow.adopted.kitten : null;
@@ -584,6 +419,10 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       if (overlayRef.current === ctrl) overlayRef.current = null;
     };
   }, []);
+
+  // #338：首頁顯示期間，沒互動時的動作由 Game Core 決定（與網頁共用）；放養中室內沒有貓，不詢問。
+  const atHome = adoptedId !== null && route === 'FLOW' && overlayState.phase !== 'running' && overlayState.phase !== 'stopping';
+  useEffect(() => (atHome ? petCare.playIdle((pose) => homeRef.current?.setBasePose(pose)) : undefined), [atHome, adoptedId, petCare]);
 
   /**
    * 依序執行各階段（每階段派發後先存檔再生效；整段期間 busy）。UI 與 deep link 共用此入口。
@@ -652,7 +491,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         setError(msg);
         return { ok: false, error: msg };
       }
-      const restoreSession = captureSession();
+      const restoreSession = petCare.capture(flowRef.current.adopted, clockRef.current);
       await sessionLifecycle.release(); // #325 PR-2c：先停用 session 並等寫入結束，才清除存檔
       try {
         await kv.removeItem(ADOPTED_STORAGE_KEY); // D1：重設後不應再還原已領養貓，刪除失敗即中止
@@ -682,7 +521,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
    */
   const clearAllAndRestart = async (): Promise<void> => {
     if (busyRef.current) return;
-    const restoreSession = captureSession();
+    const restoreSession = petCare.capture(flowRef.current.adopted, clockRef.current);
     const cleared = await stopThenClearAll(async () => {
       await overlayRef.current?.stopIfRunning();
       await sessionLifecycle.release(); // #325 PR-2c：先停用 session 並等寫入結束，才清除存檔
@@ -877,7 +716,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     healthTest: (enabled) => {
       bridgeTestControls.setHealthTest(enabled);
       setTestRevision((n) => n + 1);
-      syncCriticalRef.current();
+      petCare.syncCritical();
       return { ok: true, data: { healthTest: enabled } };
     },
     home: async (a) => {

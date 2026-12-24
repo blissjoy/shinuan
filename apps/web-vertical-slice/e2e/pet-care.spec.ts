@@ -1,0 +1,124 @@
+/** #338：網頁接上共用養成流程——重新整理不洗進度、兩個分頁不互相覆蓋、危急表情、深夜自己睡、較新存檔鎖定。 */
+import { expect, test, type Page } from '@playwright/test';
+import { ADOPTED_STORAGE_KEY, ConsoleWatch, adoptToHome, readVm, startAtHour, vs, waitStageSettled } from './helpers';
+
+interface Pet {
+  readonly id: string;
+  readonly health: number;
+  readonly lastSimulatedAt: number;
+  readonly needs: Readonly<Record<string, number>>;
+}
+interface Snapshot {
+  readonly state: { readonly pet: Pet };
+  readonly display: { readonly isHealthCritical: boolean; readonly isSleeping: boolean };
+}
+const snapshot = (page: Page): Promise<Snapshot> => vs(page, (api) => (api as unknown as { getGameSnapshot(): Snapshot }).getGameSnapshot());
+const hunger = async (page: Page): Promise<number> => (await snapshot(page)).state.pet.needs['hunger']!;
+const settled = async (page: Page): Promise<void> => {
+  await expect(page.getByTestId('screen-home')).toBeVisible();
+  expect(await waitStageSettled(page)).toBe('ready');
+};
+
+/** 改寫存檔後重新整理（只動測試指定的欄位）。 */
+async function reloadWith(page: Page, patch: { health?: number; hunger?: number; saveVersion?: number }): Promise<void> {
+  await page.evaluate(
+    ([key, p]) => {
+      const save = JSON.parse(localStorage.getItem(key)!);
+      if (p.health !== undefined) save.gameState.pet.health = p.health;
+      if (p.hunger !== undefined) save.gameState.pet.needs.hunger = p.hunger;
+      if (p.saveVersion !== undefined) save.adoptedSaveVersion = p.saveVersion;
+      localStorage.setItem(key, JSON.stringify(save));
+    },
+    [ADOPTED_STORAGE_KEY, patch] as const,
+  );
+  await page.reload();
+  await settled(page);
+}
+
+test('照顧結果會保存；重新整理、進出商店都不洗掉', async ({ page }) => {
+  const watch = new ConsoleWatch(page);
+  await startAtHour(page, 12);
+  await adoptToHome(page);
+  await expect(page.getByTestId('home-needs')).toContainText('飢餓');
+  await reloadWith(page, { hunger: 40 });
+  expect(await hunger(page)).toBeCloseTo(40, 0);
+  await page.getByTestId('btn-home-eat').click();
+  await expect.poll(() => hunger(page)).toBeGreaterThan(45);
+  const fed = await hunger(page);
+  await page.getByTestId('nav-shop').click();
+  await page.getByTestId('btn-back').click();
+  await settled(page);
+  expect(await hunger(page)).toBeCloseTo(fed, 0);
+  await page.reload();
+  await settled(page);
+  expect(await hunger(page)).toBeCloseTo(fed, 0);
+  watch.assertClean();
+});
+
+test('兩個分頁：另一頁的照顧會同步過來；另一頁清除資料後本頁回到領養', async ({ page, context }) => {
+  await startAtHour(page, 12);
+  await adoptToHome(page);
+  await reloadWith(page, { hunger: 40 });
+  const other = await context.newPage();
+  await startAtHour(other, 12);
+  await other.goto('/');
+  await settled(other);
+  await other.getByTestId('btn-home-eat').click();
+  await expect.poll(() => hunger(other)).toBeGreaterThan(45);
+  const fed = await hunger(other);
+  await expect.poll(() => hunger(page)).toBeCloseTo(fed, 0);
+  await page.bringToFront();
+  await page.getByTestId('btn-home-pet').click();
+  await expect.poll(async () => (await readVm(page))['coreAnimIndex']).toBe(5);
+  const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).gameState.pet.needs.hunger as number, ADOPTED_STORAGE_KEY);
+  expect(saved).toBeCloseTo(fed, 0);
+
+  await other.bringToFront();
+  await other.getByTestId('btn-reset').click();
+  await expect(other.getByTestId('screen-adopt-hub')).toBeVisible();
+  await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
+  expect(await page.evaluate((key) => localStorage.getItem(key), ADOPTED_STORAGE_KEY)).toBeNull();
+});
+
+test('健康危急：舞台旗標與表情跟著 Game Core；恢復後解除', async ({ page }) => {
+  await startAtHour(page, 12);
+  await adoptToHome(page);
+  expect((await readVm(page))['isHealthCritical']).toBe(false);
+  await reloadWith(page, { health: 20 });
+  expect((await snapshot(page)).display.isHealthCritical).toBe(true);
+  await expect.poll(async () => (await readVm(page))['isHealthCritical']).toBe(true);
+  // 危急時摸摸、吃飯、睡覺、醒來都不會把旗標洗掉。
+  for (const [button, core] of [['pet', 5], ['eat', 4], ['sleep', 3]] as const) {
+    await page.getByTestId(`btn-home-${button}`).click();
+    await expect.poll(async () => (await readVm(page))['coreAnimIndex']).toBe(core);
+    expect((await readVm(page))['isHealthCritical']).toBe(true);
+    if (button !== 'sleep') await expect.poll(async () => (await readVm(page))['coreAnimIndex'], { timeout: 15_000 }).not.toBe(core);
+  }
+  await page.getByTestId('btn-home-sleep').click();
+  // 進出商店會重建舞台，旗標須重送。
+  await page.getByTestId('nav-shop').click();
+  await page.getByTestId('btn-back').click();
+  await settled(page);
+  await expect.poll(async () => (await readVm(page))['isHealthCritical']).toBe(true);
+  await reloadWith(page, { health: 100 });
+  await expect.poll(async () => (await readVm(page))['isHealthCritical']).toBe(false);
+});
+
+test('深夜：貓自己睡著，畫面換成夜間；摸牠仍有反應', async ({ page }) => {
+  await startAtHour(page, 2);
+  await adoptToHome(page);
+  await expect(page.getByTestId('home-bg')).toHaveAttribute('src', /cozy_night_empty/, { timeout: 90_000 });
+  expect(await readVm(page)).toMatchObject({ coreAnimIndex: 3, isSleeping: true });
+  await expect(page.locator('.home-cue')).toHaveAttribute('src', /sleep_zzz/);
+  await page.getByTestId('btn-home-pet').click();
+  await expect.poll(async () => (await readVm(page))['coreAnimIndex']).toBe(5);
+});
+
+test('較新版本的存檔：顯示提示、停用互動、不改寫', async ({ page }) => {
+  await startAtHour(page, 12);
+  await adoptToHome(page);
+  await reloadWith(page, { saveVersion: 99 });
+  await expect(page.getByTestId('home-notice')).toBeVisible();
+  for (const id of ['pet', 'eat', 'water', 'sleep']) await expect(page.getByTestId(`btn-home-${id}`)).toBeDisabled();
+  expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).adoptedSaveVersion as number, ADOPTED_STORAGE_KEY)).toBe(99);
+});

@@ -1,10 +1,10 @@
+import { ADOPTED_STORAGE_KEY, parseAdopted, serializeAdopted, type AsyncKeyValueStorage } from '@shinuan/pet-session';
 import { ADOPTION_SESSION_STORAGE_KEY } from '@shinuan/adoption-flow';
 import type { FlowState, KittenView, ParentPairView, R1LitterStatus } from '@shinuan/adoption-flow';
 import { describe, expect, it } from 'vitest';
 import { createOverlayController, type OverlayNative } from '../src/overlay/overlay-bridge';
 import {
   ABANDON_ROOM_TEXT,
-  ADOPTED_STORAGE_KEY,
   EMPTY_PICK_STATE,
   LAST_PARENTS_STORAGE_KEY,
   NO_FREE_LITTER_REMINDER,
@@ -23,16 +23,13 @@ import {
   leaveDialogCopy,
   leaveRemainingText,
   loadPersistedUx,
-  parseAdopted,
   parseLastParents,
   raisedAnchorOf,
   saveAdopted,
   saveLastParents,
-  serializeAdopted,
   serializeLastParents,
   startupRoute,
   togglePick,
-  type AsyncKeyValueStorage,
 } from '../src/view-model/adoption-ux';
 
 function fakeKv(initial: Record<string, string> = {}): AsyncKeyValueStorage & { readonly data: Map<string, string> } {

@@ -18,7 +18,7 @@ import {
   type AdoptedGameState,
   type AsyncKeyValueStorage,
   type SaveClockSample,
-} from '../view-model/adoption-ux';
+} from './adopted-save';
 import type { KittenView } from '@shinuan/adoption-flow';
 import { mapLandedToCommand } from '@shinuan/motion-physics/orchestration';
 
@@ -100,6 +100,8 @@ export interface GameSession {
    * 避免叫回家後 Game Core 仍決定跳台而等不到落地回報。
    */
   runBridge<T>(affordances: SessionAffordances, job: (ops: BridgeOps) => Promise<T>): Promise<T>;
+  /** 換成其他分頁已存檔的同一隻貓狀態（只有網頁使用）；不寫存檔，行為決策狀態重新建立。 */
+  replaceFromSave(state: AdoptedGameState): Promise<void>;
   /**
    * 停用此 session（重置、換貓）：之後不再寫存檔；回傳的 Promise 於進行中的工作結束後完成，
    * 呼叫端等它完成再清除存檔，避免舊貓被寫回。
@@ -267,6 +269,12 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
         } finally {
           engine.setAffordances(undefined);
         }
+      }),
+
+    replaceFromSave: (state) =>
+      enqueue(async () => {
+        engine.replaceState(state);
+        rolloverSavePending = false;
       }),
 
     close: () => {

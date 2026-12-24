@@ -1,6 +1,6 @@
 # web-vertical-slice — 瀏覽器垂直切片（SHINUAN-VS-WEB-01，Issue #124）
 
-在瀏覽器完整走一次「入口 → 選父母 → 配對預覽 → 生一胎 → 看小貓（真實 Rive）→ 命名領養 → Home（只播待機 idle）→ 重置」。
+在瀏覽器完整走一次「入口 → 選父母 → 配對預覽 → 生一胎 → 看小貓（真實 Rive）→ 命名領養 → Home（養成流程與手機共用）→ 重置」。
 
 > 規格依據：Master PRD v2.1.32；`docs/specs/PHASE-B-RIVE-COMPOSITOR-CONTRACT.md` §2.3（1024×1024 正式注入解析度）；`docs/decisions/ADR-004-rive-data-binding-migration.md`；
 > `docs/decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md`（UI 規範 U-8～U-11）；`docs/decisions/ADR-007-adoption-live-source-and-r1-persistence.md`（R1 與已知限制）；PO 決策 D2 見 Issue #124。
@@ -14,7 +14,8 @@
 | 流程狀態 | 流程動作透過 `@shinuan/adoption-flow` 之 `dispatchFlowAction`（重置在非 Home 步驟改用 `createInitialFlowState`，並保留育種紀錄，見 `src/view-model/flow.ts` `resetFlow`）；資料來源 `CORE-SIM`（執行期由 `content/` 設定經 `@shinuan/config-loader/pure` 驗證後以 `createLiveDataSource` 產生；App 不載入 FIXTURE-CORE，夾具只在 `test/`、`e2e/` 使用）。育種紀錄（R1）以 `src/platform/session-store.ts` 存於 localStorage（鍵 `shinuan.vslice.adoptionSession.v1`），先存檔再生效。UI 不計算遺傳；重抽也是送出流程動作（`REDRAW`），由資料來源產生新的一胎 |
 | 檢視層 | `src/view-model/`：純 TypeScript（不依賴 React／DOM），畫面文字、標籤對照、F-5 標示、機率條、seed 清單、卡片版面、UI token 存取 |
 | 合成 | `src/compositing/`：瀏覽器內合成（比照 rive-web-spike 模式 B，於本 App 重新實作，不 import `apps/*`）。合成輸入只用小貓之 `genetics.appearance`；注入解析度 1024×1024 |
-| Rive | `src/rive-stage/`：全 App 唯一 import `@shinuan/cat-rive-web`、`@rive-app/webgl2` 的地方（Q3 規則①）。控制方式為 ViewModel Data Binding（ADR-004 第 2a 單）：不呼叫 `writeProperties()`，依賴 `CatMainSM` 預設 `coreAnimIndex=0`（idle）。全站只有 1 個 `RiveStage` 元件（單隻小貓頁與 Home 共用），同一時間最多 1 個 Rive 實例；換頁或換貓時先釋放（dispose）再建立 |
+| Rive | `src/rive-stage/`：全 App 唯一 import `@shinuan/cat-rive-web`、`@rive-app/webgl2` 的地方（Q3 規則①）。控制方式為 ViewModel Data Binding（ADR-004 第 2a 單）；動作與姿勢只在 `stage-controller.ts` 寫入，`RiveStage` 以 ref 提供與手機相同的操作（`HomeStageHandle`），不自行決定動作與時間。全站只有 1 個 `RiveStage` 元件（單隻小貓頁與 Home 共用），同一時間最多 1 個 Rive 實例；換頁或換貓時先釋放（dispose）再建立 |
+| 養成流程（#338） | 與手機共用 `@shinuan/pet-session`：已領養存檔（鍵 `shinuan.vslice.adoptedCat.v1`，v2 內含 GameState）、互動結算、離開期間補算、前景定時推進、首頁互動與沒互動時的動作。本 App 只提供 `src/platform/` 的 localStorage、頁面可見狀態（隱藏＝背景）、時鐘與舞台；不得自行寫入已領養存檔（`test/source-guard.test.ts` 守門） |
 | 一胎卡片 | `composeStaticWidgetSnapshot` 靜態圖（不建立 Rive 實例）。版面自 `assets/rive/shinuan-cat-rml/scene.rml` rest pose 推導，**只供本 App 顯示、不是規格值**；不含 `.riv` 內建之眼皮、嘴、鬍鬚線稿與眼睛裁切，與 Rive 舞台畫面不會逐像素相同 |
 | UI token | `content/ui/ui-tokens.v1.json` 為唯一數值正本；`src/view-model/ui-tokens.ts` 把 token 轉成 CSS 變數與「文字＋底色」配對 class（`.pair-*`），元件只引用 token／配對名稱，不寫死色碼與尺寸 |
 | 字型 | `assets/fonts/jf-openhuninn-2.1/`（官方原檔＋LICENSE 全文＋`SOURCE.md`），`src/styles/fonts.css` 以 `@font-face`（`font-display: swap`）載入；字型只有 Regular 一種字重，粗體由瀏覽器自動合成 |
@@ -40,7 +41,7 @@ corepack pnpm vs:web            # 啟動開發伺服器 http://127.0.0.1:5200/
 5. **生一胎（F-5）**：按「誕生這一胎 🐾」。顯示「✨ 誕生了 N 隻小貓！」與 N 張卡片（N 由資料來源依該胎結果決定）。缺美術部位的小貓卡片顯示「🎨 部分部位美術製作中（實際：部位 要求值）」；只有資料來源標出暫代警告（`placeholderWarnings`）的小貓才會顯示（`src/view-model/kitten-card.ts`；目前夾具 20 組 seed 皆無暫代警告）。所有小貓都會顯示，不過濾、不重抽。
 6. **看小貓**：點任一卡片 → 上方為真實 Rive 貓咪（只播 idle），下方為性別、花色・毛長、暫代標示與遺傳小知識；下方 1～N 圓鈕可切換同胎其他小貓。
 7. **命名領養**：按「領養這隻 💕」→ 輸入名字（1～12 個字；只輸入空白會顯示錯誤）→「就叫這個名字 🏠」。
-8. **Home**：顯示「歡迎回家，〈名字〉！」與 Rive 貓咪，**只播放待機（idle）動畫**；摸頭、餵食、喝水、睡眠等照護互動不在本單範圍（PO D2 Q2：延後至後續單）。
+8. **Home**：顯示「歡迎回家，〈名字〉！」、Rive 貓咪、需求與積分。可摸頭、餵食、喝水、睡覺／醒來，也可直接點貓；結果由 Game Core 結算並存檔，重新整理後保留。沒有互動時的動作（坐、趴、玩耍、睡覺等）由 Game Core 決定；首頁的貓還不能移動，走路與追逐以站立顯示。
 9. **重置**：任何頁面按右上「↺ 重置回到起點」→ 回到入口；重置不清除育種紀錄（今日胎數與待領養胎保留）。重走時於診斷面板指定同一個固定 seed（例如 `vs-core-001`）與同一對父母，在當日仍有剩餘胎數或已開啟測試模式時，會得到相同的一胎（`e2e/main-flow.spec.ts` 的「重現」段落；預設 live seed 每次不同）。若仍有同一對父母的待領養胎且未指定 seed，按「誕生」會接續該胎。
 10. **診斷面板**：可看到資料來源、流程步驟、目前 seed、「Rive 控制方式：ViewModel Data Binding（ADR-004 第 2a 單）」、Runtime 版本、17 槽注入狀態、ViewModel 契約、`coreAnimIndex`（讀取值）、Rive 實例建立／釋放數、資產池耗時、「暫代警告 vs 預測」是否一致、字型載入狀態。
 
@@ -58,6 +59,8 @@ corepack pnpm vitest run apps/web-vertical-slice/test tests/unit/ui-tokens-contr
 | --- | --- |
 | `e2e/main-flow.spec.ts` | 完整流程、F-2、F-5（指定固定 seed 時與夾具逐張比對）、執行期暫代警告＝夾具、17 槽 loaded、ViewModel 契約、預設 idle、換貓時舊實例釋放、命名錯誤、Home idle、重置與重現、console 規則 |
 | `e2e/ac2-stage-pixels.spec.ts` | 舞台非透明像素比例（截圖量測）＋ 17 槽／契約 |
+| `e2e/room-interactions.spec.ts` | 首頁觸摸、餵食、喝水、睡覺的動作、圖示、碗與夜間背景；視線跟隨滑鼠 |
+| `e2e/pet-care.spec.ts` | 重新整理不洗進度、兩個分頁同步與清除、健康危急、深夜自己睡著、較新版本存檔鎖定 |
 | `e2e/ac3-font.spec.ts` | 字型 HTTP 200、FontFace loaded、計算後字型堆疊、全部畫面漢字由 jf-openhuninn 涵蓋 |
 | `e2e/errors.spec.ts` | 4 種故障注入之錯誤畫面與資源釋放 |
 | `e2e/seed-and-nav.spec.ts` | seed 下拉（指定固定 seed 與夾具一致、預設為 live seed）、佔位頁、返回鍵、Home 進出佔位頁後舞台重建 |
@@ -70,7 +73,7 @@ corepack pnpm vitest run apps/web-vertical-slice/test tests/unit/ui-tokens-contr
 
 證據（JSON、截圖）寫入 `test-results/_tmp/web-vertical-slice/evidence/`（已被 `.gitignore` 忽略，可用 `VS_EVIDENCE_DIR` 覆寫）。
 
-純 TS 單元測試（`test/*.test.ts`，由根目錄 `pnpm test` 執行）：檢視層、合成管線（以真實母片驗證全部 20 組 seed 之暫代警告＝夾具、各錯誤路徑）、Rive 舞台控制器（假 Runtime：成功與各錯誤路徑皆釋放資源、未寫入任何 Input）、原始碼守門（不寫死色碼／尺寸、Rive import 邊界、不呼叫 `writeProperties`／`writeCatMainVMProperties`（舊 `writeInputs` 亦不得出現）、不用隨機數、字型 SHA-256、localStorage 只在 `session-store.ts`、`src/` 不 import 夾具、不用 `console.warn`／`console.error`），以及 R1 App 層測試（`test/r1-app.test.ts`）。
+純 TS 單元測試（`test/*.test.ts`，由根目錄 `pnpm test` 執行）：檢視層、合成管線（以真實母片驗證全部 20 組 seed 之暫代警告＝夾具、各錯誤路徑）、Rive 舞台控制器（假 Runtime：成功與各錯誤路徑皆釋放資源）、原始碼守門（不寫死色碼／尺寸、Rive import 邊界、舞台寫入只在 `stage-controller.ts`、已領養存檔不得自行寫入、不用隨機數、字型 SHA-256、localStorage 只在 `session-store.ts`、`src/` 不 import 夾具、不用 `console.warn`／`console.error`），以及 R1 App 層測試（`test/r1-app.test.ts`）。
 
 ## 5. R1 每日 3 胎、本機存檔與測試工具（#212 PR-3）
 
@@ -89,6 +92,7 @@ corepack pnpm vitest run apps/web-vertical-slice/test tests/unit/ui-tokens-contr
 
 ## 6. 已知限制
 
+- 兩個分頁同時開著同一隻貓：每次結算前先載入另一頁的最新進度；只有兩頁在同一瞬間寫入時，後寫入者會蓋掉前者那一次互動。
 - 卡片靜態圖版面為本 App 推導值（見第 1 節），`.riv` 骨架改變時須人工同步。
 - 合成輸入只用 `genetics.appearance`（與夾具產生時相同，PO D2 第 5 點），因此鼻頭／肉球顏色使用合成器預設值，不使用 `genetics.noseColor`／`pawPadColor`。
 - Rive 控制已改為 ViewModel Data Binding（ADR-004 第 2a 單），不再使用 State Machine Inputs；E2E 斷言不放行任何棄用警告。

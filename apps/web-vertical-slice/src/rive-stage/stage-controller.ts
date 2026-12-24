@@ -1,7 +1,7 @@
 /**
  * Rive 舞台控制器（Q3 規則①：全 App 只有 `src/rive-stage/` 可 import `@shinuan/cat-rive-web`／`@rive-app/webgl2`）。
  *
- * - Q3 規則②：不呼叫 `writeProperties()`，依賴 `CatMainSM` 預設狀態（`coreAnimIndex=0`＝idle）；只「讀取」ViewModel 屬性值作診斷。
+ * - 動作與姿勢只在本檔以 `writeProperties()` 寫入（D12）；數值來源為首頁控制器與 Game Core 決策（#338）。
  * - 錯誤路徑（`.riv` 讀取失敗、Rive 載入失敗、槽位注入未全數 loaded、ViewModel 契約不符）一律以 {@link StageError} 拋出，
  *   並保證已建立之資源（Rive 實例、已解碼槽位影像）被釋放。
  * 本檔不依賴 React／DOM 型別，可於 Node 單元測試以假 Runtime 驗證。
@@ -17,6 +17,7 @@ import {
 } from '@shinuan/cat-rive-web';
 import { LifeMotion, MOUTH_EXPR_INDEX_MAP, deriveExpressionIndices, type MotionFrame } from '@shinuan/cat-rive-bridge';
 import type { StageSlotName } from '@shinuan/cat-compositor';
+import type { RiveValues } from '@shinuan/pet-session';
 
 export type StageVmPatch = Parameters<CatRiveWebHandle['writeProperties']>[0];
 
@@ -86,8 +87,10 @@ export interface CatStage {
   /** 推進生命動畫（眨眼／注視／轉頭／尾巴）；dtMs 由呼叫端傳入。寫入失敗拋 {@link StageError}('contract')。 */
   tickMotion(dtMs: number): void;
   applyAction(patch: StageVmPatch): void;
+  /** 套用沒互動時的姿勢（數值由 `@shinuan/pet-session` 算好，照寫，不另行推導表情）。寫入失敗拋 {@link StageError}('contract')。 */
+  applyPose(rive: RiveValues): void;
   /**
-   * #188／D-263-60 W2：由外部（日後 #338 的資料來源）推入危急旗標；預設 false。
+   * #188／D-263-60 W2：由 Game Core `display.isHealthCritical` 推入危急旗標（#338）；預設 false。
    * 值改變即寫入 `isHealthCritical` 並重新推導表情；其後 applyAction 的 patch 內 isHealthCritical 一律以此值為準。
    */
   setHealthCritical(value: boolean): void;
@@ -209,8 +212,10 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
   // 最近一次 patch 寫入之動作值（動作優先：ambient 僅在純待機時推進）。
   const patched = { localMotionIndex: 0, lookX: 0, lookY: 0, turnDir: 0, tailStateIndex: 0 };
   let lifeWrote = false;
+  /** 姿勢指定的尾巴；生命動畫沒有甩尾的期間維持它。 */
+  let poseTail = 0;
   const patchIsPure = (): boolean =>
-    patched.localMotionIndex === 0 && patched.lookX === 0 && patched.lookY === 0 && patched.turnDir === 0 && patched.tailStateIndex === 0;
+    patched.localMotionIndex === 0 && patched.lookX === 0 && patched.lookY === 0 && patched.turnDir === 0 && patched.tailStateIndex === poseTail;
   let curCritical = false;
   // hissing／yawn 信號取自動作 patch 的嘴型（hiss_angry／yawn），其餘一律交 deriveExpressionIndices 推導。
   let curHissing = false;
@@ -220,7 +225,8 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
     setNumber('eyelidExprIndex', expr.eyelidExprIndex);
     setNumber('mouthExprIndex', expr.mouthExprIndex);
   };
-  const writeFrame = (frame: MotionFrame): void => {
+  const writeFrame = (raw: MotionFrame): void => {
+    const frame = raw.tailStateIndex === 0 ? { ...raw, tailStateIndex: poseTail } : raw;
     for (const key of ['lookX', 'lookY', 'turnDir', 'tailStateIndex'] as const) {
       if (lastFrame[key] === frame[key]) continue;
       setNumber(key, frame[key]);
@@ -257,6 +263,25 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
     }
   };
 
+  const writePatch = (patch: StageVmPatch): void => {
+    try {
+      // 動作 patch 不含體型：一律補上掛載時的體型，避免整組寫入時被清成 0。
+      handle.writeProperties({ ...patch, isHealthCritical: curCritical, bodyShapeIndex: options.bodyShapeIndex ?? 0 });
+    } catch (e) {
+      throw e instanceof StageError ? e : new StageError('contract', `動作寫入失敗：${msg(e)}`, e);
+    }
+    // patch 已寫入之動作欄位成為目前值；生命動畫不再持有任何殘值。
+    for (const key of ['lookX', 'lookY', 'turnDir', 'tailStateIndex'] as const) {
+      const v = patch[key];
+      if (typeof v === 'number') {
+        patched[key] = v;
+        lastFrame[key] = v;
+      }
+    }
+    if (typeof patch.localMotionIndex === 'number') patched.localMotionIndex = patch.localMotionIndex;
+    lifeWrote = false;
+  };
+
   return {
     diagnostics: handle.diagnostics,
     slotsAllLoaded: true,
@@ -282,24 +307,20 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
     tickMotion: (dtMs) => {
       if (!disposed) life.tick(dtMs);
     },
+    applyPose: (rive) => {
+      if (disposed) return;
+      writePatch({ ...rive, isHealthCritical: curCritical, blinkTrigger: false, lookX: 0, lookY: 0, turnDir: 0, petTilt: 0 });
+      poseTail = rive.tailStateIndex;
+      curCore = rive.coreAnimIndex;
+      curSleeping = rive.isSleeping;
+      curHissing = false;
+      curYawn = false;
+      syncMotion();
+    },
     applyAction: (patch: StageVmPatch) => {
       if (disposed) return;
-      try {
-        // 動作 patch 不含體型：一律補上掛載時的體型，避免整組寫入時被清成 0。
-        handle.writeProperties({ ...patch, isHealthCritical: curCritical, bodyShapeIndex: options.bodyShapeIndex ?? 0 });
-      } catch (e) {
-        throw e instanceof StageError ? e : new StageError('contract', `動作寫入失敗：${msg(e)}`, e);
-      }
-      // patch 已寫入之動作欄位成為目前值；生命動畫不再持有任何殘值。
-      for (const key of ['lookX', 'lookY', 'turnDir', 'tailStateIndex'] as const) {
-        const v = patch[key];
-        if (typeof v === 'number') {
-          patched[key] = v;
-          lastFrame[key] = v;
-        }
-      }
-      if (typeof patch.localMotionIndex === 'number') patched.localMotionIndex = patch.localMotionIndex;
-      lifeWrote = false;
+      writePatch(patch);
+      poseTail = 0;
       const hasCore = typeof patch.coreAnimIndex === 'number';
       const hasSleep = typeof patch.isSleeping === 'boolean';
       if (hasCore) curCore = patch.coreAnimIndex as number;

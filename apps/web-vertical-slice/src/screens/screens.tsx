@@ -2,10 +2,11 @@
  * 各畫面（只負責顯示與點擊；流程狀態由 App 透過 `@shinuan/adoption-flow` 派發）。
  * 不 import `@shinuan/cat-rive-web`／`@rive-app/webgl2`（Q3 規則①）；Rive 一律經由 `RiveStage`。
  */
-import { Fragment, useEffect, useState, type CSSProperties } from 'react';
+import { Fragment, type CSSProperties, type Ref } from 'react';
 import type { KittenView } from '@shinuan/adoption-flow';
-import { BEHAVIOR_CONSTANTS } from '@shinuan/game-core';
+import type { TouchRegion } from '@shinuan/cat-rive-bridge';
 import {
+  HOME_ACTION_LABELS,
   HOME_BACKGROUND_RECT,
   HOME_FURNITURE,
   HOME_NIGHT_TINT,
@@ -16,13 +17,21 @@ import {
   HOME_STAGE_MAX_WIDTH,
   catRoomRect,
   cueRoomRect,
+  formatNeedsLine,
   furnitureImageRect,
-  homeBowlLevels,
+  homeBowls,
+  homeCueIcon,
+  homeFeedbackText,
+  homeInteractionDisabled,
+  homeStageTapDisabled,
+  isHomeSleeping,
   propShadowLayers,
   toStagePercent,
   visiblePropImage,
   type HomeFurnitureId,
   type HomePropImageId,
+  type HomeState,
+  type NeedsAndCoins,
   type RoomRect,
   type ShadowLayer,
 } from '@shinuan/pet-session';
@@ -40,11 +49,16 @@ import food_bowl__empty from '../../../../assets/scene/furniture/furn_food_bowl_
 import food_bowl__half from '../../../../assets/scene/furniture/furn_food_bowl__half.png?url';
 import food_bowl__full from '../../../../assets/scene/furniture/furn_food_bowl__full.png?url';
 import toy_ball_yarn from '../../../../assets/scene/furniture/furn_toy_ball_yarn.png?url';
-import heart from '../../../../assets/scene/status-icons/icon_heart.png?url';
-import sleepIcon from '../../../../assets/scene/status-icons/icon_sleep_zzz.png?url';
-import ball from '../../../../assets/scene/status-icons/icon_ball.png?url';
-import { Button } from '../components/ui';
-import { RiveStage, type HomeCatAction } from '../rive-stage/RiveStage';
+import icon_angry from '../../../../assets/scene/status-icons/icon_angry.png?url';
+import icon_ball from '../../../../assets/scene/status-icons/icon_ball.png?url';
+import icon_fish from '../../../../assets/scene/status-icons/icon_fish.png?url';
+import icon_heart from '../../../../assets/scene/status-icons/icon_heart.png?url';
+import icon_hospital from '../../../../assets/scene/status-icons/icon_hospital.png?url';
+import icon_sleep_zzz from '../../../../assets/scene/status-icons/icon_sleep_zzz.png?url';
+import icon_sweat from '../../../../assets/scene/status-icons/icon_sweat.png?url';
+import icon_water from '../../../../assets/scene/status-icons/icon_water.png?url';
+import { Button, ErrorBanner } from '../components/ui';
+import { RiveStage, type HomeStageHandle } from '../rive-stage/RiveStage';
 import { pairClass } from '../view-model/ui-tokens';
 
 // ---------------------------------------------------------------------------
@@ -63,7 +77,7 @@ export function PlaceholderScreen({ name, testId }: { name: string; testId: stri
 }
 
 // ---------------------------------------------------------------------------
-// Home（只播 idle；Q2）
+// Home
 // ---------------------------------------------------------------------------
 
 const FURNITURE_URLS: Readonly<Record<HomeFurnitureId, string>> = { curtain, shelf, plant, cushion, rug };
@@ -71,6 +85,10 @@ const PROP_URLS: Readonly<Record<HomePropImageId, string>> = {
   water_bowl__empty, water_bowl__half, water_bowl__full,
   food_bowl__empty, food_bowl__half, food_bowl__full,
   toy_ball_yarn,
+};
+const ICON_URLS: Readonly<Record<NonNullable<ReturnType<typeof homeCueIcon>>, string>> = {
+  angry: icon_angry, ball: icon_ball, fish: icon_fish, heart: icon_heart,
+  hospital: icon_hospital, sleep_zzz: icon_sleep_zzz, sweat: icon_sweat, water: icon_water,
 };
 const ROOM_STYLE: CSSProperties = {
   maxWidth: HOME_STAGE_MAX_WIDTH,
@@ -98,37 +116,31 @@ function Shadow({ layer }: { layer: ShadowLayer }): React.JSX.Element {
   return <div className="home-layer home-shadow" aria-hidden="true" style={{ ...at(layer.rect), backgroundColor: layer.color }} />;
 }
 
-/** 圖示顯示時長：pet／eat／water 依 Game Core 互動時長；back、tail、belly_roll 無對應常數，維持 2000 ms（留 #325）。 */
-function cueDurationMs(action: HomeCatAction): number {
-  switch (action) {
-    case 'pet': return BEHAVIOR_CONSTANTS.INTERACTION_DURATION_PET_MS;
-    case 'eat': return BEHAVIOR_CONSTANTS.INTERACTION_DURATION_EAT_MS;
-    case 'water': return BEHAVIOR_CONSTANTS.INTERACTION_DURATION_WATER_MS;
-    default: return 2000;
-  }
+interface HomeScreenProps {
+  readonly name: string;
+  readonly kitten: KittenView;
+  readonly home: HomeState;
+  /** 需求與積分；尚無 GameState 時為 null。 */
+  readonly needs: NeedsAndCoins | null;
+  readonly notice: string | null;
+  /** 存檔版本較新：互動全部停用。 */
+  readonly futureLocked: boolean;
+  readonly stageRef: Ref<HomeStageHandle>;
+  readonly onStageReady: () => void;
+  readonly onPet: (region?: TouchRegion) => void;
+  readonly onEat: () => void;
+  readonly onWater: () => void;
+  readonly onSleepToggle: () => void;
+  readonly onShop: () => void;
+  readonly onSettings: () => void;
 }
 
-export function HomeScreen({ name, kitten, onShop, onSettings }: { name: string; kitten: KittenView; onShop: () => void; onSettings: () => void }): React.JSX.Element {
-  const [sleeping, setSleeping] = useState(false);
-  const [cmd, setCmd] = useState<{ readonly seq: number; readonly action: HomeCatAction } | null>(null);
-  /** 表現中的動作：決定提示圖與碗的狀態。 */
-  const [shown, setShown] = useState<HomeCatAction | null>(null);
-  useEffect(() => {
-    if (!cmd || cmd.action === 'idle') { setShown(null); return; }
-    setShown(cmd.action);
-    if (cmd.action === 'sleep') return;
-    const timer = window.setTimeout(() => setShown(null), cueDurationMs(cmd.action));
-    return () => window.clearTimeout(timer);
-  }, [cmd]);
-  const trigger = (action: HomeCatAction): void => {
-    if (sleeping && action !== 'idle') return;
-    setSleeping(action === 'sleep');
-    setCmd((prev) => ({ seq: (prev?.seq ?? 0) + 1, action }));
-  };
-  const cue = shown === 'sleep' ? sleepIcon
-    : shown === 'tail' ? ball
-    : shown === 'pet' || shown === 'back' || shown === 'belly_roll' ? heart : null;
-  const bowlLevels = homeBowlLevels({ sleeping, eating: shown === 'eat', drinking: shown === 'water' });
+export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
+  const { name, kitten, home, needs, notice, onShop, onSettings } = props;
+  const sleeping = isHomeSleeping(home);
+  const cueId = homeCueIcon(home);
+  const bowlLevels = homeBowls(home);
+  const off = homeInteractionDisabled(props.futureLocked);
   return (
     <section className="screen home home-room" data-testid="screen-home">
       <div className="home-stage" style={ROOM_STYLE} data-testid="home-stage">
@@ -158,30 +170,29 @@ export function HomeScreen({ name, kitten, onShop, onSettings }: { name: string;
         })}
         {HOME_SHADOW_LAYERS.map((layer, i) => <Shadow key={i} layer={layer} />)}
         <div className="home-cat" style={at(catRoomRect())}>
-          <RiveStage kitten={kitten} actionCommand={cmd} autonomous onStageTap={part => trigger(part === 'head' ? 'pet' : part)} />
+          <RiveStage kitten={kitten} stageRef={props.stageRef} onReady={props.onStageReady} onStageTap={homeStageTapDisabled(props.futureLocked) ? undefined : props.onPet} />
         </div>
-        {cue && <img className="home-cue" style={at(cueRoomRect(true))} alt="" aria-hidden="true" src={cue} />}
+        {cueId !== null && <img className="home-cue" style={at(cueRoomRect(true))} alt="" aria-hidden="true" src={ICON_URLS[cueId]} />}
         <p className={`heading home-title ${pairClass('card.text')}`}>
           歡迎回家，<span data-testid="adopted-name">{name}</span>！
         </p>
       </div>
       <div className="home-content">
-        <p className={`home-hint ${pairClass('page.text')}`} role="status">{sleeping && '請先叫醒小貓。'}</p>
+        <p className={`home-hint ${pairClass('page.text')}`} role="status" data-testid="home-feedback">{homeFeedbackText(home)}</p>
+        {needs !== null ? <p className={`home-hint ${pairClass('page.textSecondary')}`} data-testid="home-needs">{formatNeedsLine(needs)}</p> : null}
+        {notice !== null ? <ErrorBanner message={notice} testId="home-notice" /> : null}
         <div className="nav-row" role="group" aria-label="照護互動">
-          <Button kind="secondary" onClick={() => trigger('pet')} testId="btn-home-pet">
-            摸頭
+          <Button kind="secondary" onClick={() => props.onPet()} disabled={off.pet} testId="btn-home-pet">
+            {HOME_ACTION_LABELS.pet}
           </Button>
-          <Button kind="secondary" onClick={() => trigger('eat')} testId="btn-home-eat">
-            吃飯
+          <Button kind="secondary" onClick={props.onEat} disabled={off.eat} testId="btn-home-eat">
+            {HOME_ACTION_LABELS.eat}
           </Button>
-          <Button kind="secondary" onClick={() => trigger('water')} testId="btn-home-water">
-            喝水
+          <Button kind="secondary" onClick={props.onSleepToggle} disabled={off.sleep} testId="btn-home-sleep">
+            {home.isSleeping ? HOME_ACTION_LABELS.wake : HOME_ACTION_LABELS.sleep}
           </Button>
-          <Button kind="secondary" onClick={() => trigger(sleeping ? 'idle' : 'sleep')} testId="btn-home-sleep">
-            {sleeping ? '叫醒' : '趴睡'}
-          </Button>
-          <Button kind="secondary" onClick={() => trigger('belly_roll')} testId="btn-home-belly">
-            翻肚撒嬌
+          <Button kind="secondary" onClick={props.onWater} disabled={off.water} testId="btn-home-water">
+            {HOME_ACTION_LABELS.water}
           </Button>
         </div>
         <nav className="nav-row" aria-label="其他頁面">

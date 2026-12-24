@@ -96,6 +96,9 @@ importers:
       '@shinuan/adoption-flow':
         specifier: workspace:*
         version: link:../../packages/adoption-flow
+      '@shinuan/cat-rive-bridge':
+        specifier: workspace:*
+        version: link:../../packages/cat-rive-bridge
       '@shinuan/config-loader':
         specifier: workspace:*
         version: link:../../packages/config-loader
@@ -148,9 +151,6 @@ importers:
       '@shinuan/cat-compositor':
         specifier: workspace:*
         version: link:../../packages/cat-compositor
-      '@shinuan/cat-rive-bridge':
-        specifier: workspace:*
-        version: link:../../packages/cat-rive-bridge
       '@types/react':
         specifier: 19.3.0
         version: 19.3.0
@@ -300,7 +300,20 @@ importers:
         specifier: workspace:*
         version: link:../contracts
 
-  packages/pet-session: {}
+  packages/pet-session:
+    dependencies:
+      '@shinuan/adoption-flow':
+        specifier: workspace:*
+        version: link:../adoption-flow
+      '@shinuan/cat-rive-bridge':
+        specifier: workspace:*
+        version: link:../cat-rive-bridge
+      '@shinuan/game-core':
+        specifier: workspace:*
+        version: link:../game-core
+      '@shinuan/motion-physics':
+        specifier: workspace:*
+        version: link:../motion-physics
 
   packages/storage-json:
     dependencies:

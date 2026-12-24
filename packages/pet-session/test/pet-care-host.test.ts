@@ -1,0 +1,306 @@
+/** #338：手機與網頁共用養成流程（建立、結算、補算、兩分頁、清除還原、危急旗標、沒互動姿勢）。開發自測不等於獨立 QA 驗收。 */
+import type { KittenView } from '@shinuan/adoption-flow';
+import { createInitialDailyLimits, requestDailyLitter } from '@shinuan/game-core';
+import { describe, expect, it, vi } from 'vitest';
+import { BUILT_IN_DEFAULT_CONFIG } from '../../config-loader/src/defaults';
+import { BUILT_IN_DEFAULT_PRESET_PARENTS } from '../../config-loader/src/defaults-preset-parents';
+import {
+  ADOPTED_STORAGE_KEY,
+  FUTURE_SAVE_NOTICE,
+  buildAdoptedGameState,
+  createPetCareHost,
+  createSessionHost,
+  createSessionLifecycle,
+  loadAdoptedSave,
+  serializeAdopted,
+  serializeAdoptedV2,
+  type AdoptedGameState,
+  type AsyncKeyValueStorage,
+  type HomePose,
+  type NeedsAndCoins,
+} from '../src/index';
+
+const TZ = 480;
+/** 台北時間 12:00。 */
+const T0 = Date.UTC(2026, 11, 1, 4, 0, 0);
+const HOUR = 3_600_000;
+const config = { ...BUILT_IN_DEFAULT_CONFIG, presetParents: BUILT_IN_DEFAULT_PRESET_PARENTS };
+
+function makeKitten(litterSeed: string): KittenView {
+  const parent = (id: string) => BUILT_IN_DEFAULT_PRESET_PARENTS.parents.find((p) => p.parentId === id)!;
+  const r = requestDailyLitter(
+    config,
+    { dailyLimits: createInitialDailyLimits(T0, TZ), activePendingLitter: null },
+    { father: parent('sys-domestic-m-ginger-tabby'), mother: parent('sys-domestic-f-calico'), litterSeed, nowTimestamp: T0, timezoneOffsetMinutes: TZ },
+  );
+  if (!r.ok) throw new Error(r.reason);
+  return { kitten: r.litter.kittens[0] } as unknown as KittenView;
+}
+const kittenA = makeKitten('pet-care-a');
+const kittenB = makeKitten('pet-care-b');
+const catA = { name: '小白', kitten: kittenA };
+const catB = { name: '小黑', kitten: kittenB };
+
+function stateOf(cat: typeof catA, patch: (s: AdoptedGameState) => AdoptedGameState = (s) => s): AdoptedGameState {
+  const built = buildAdoptedGameState(config, cat, { wallMs: T0, timezoneOffsetMinutes: TZ });
+  if (!built.ok) throw new Error(built.reason);
+  return patch(built.state);
+}
+const saved = (cat: typeof catA, state = stateOf(cat)): string => serializeAdoptedV2({ ...cat, gameState: state });
+const withHealth = (health: number) => (s: AdoptedGameState): AdoptedGameState => ({ ...s, pet: { ...s.pet, health } });
+const settle = async (): Promise<void> => {
+  for (let i = 0; i < 20; i++) await new Promise<void>((r) => setTimeout(r, 0));
+};
+
+/** 一個分頁（或一支手機）；多個分頁共用同一份 `store`。 */
+function page(store: Map<string, string>, opt: { web?: boolean } = {}) {
+  const io = { now: T0, sets: 0, fail: false };
+  const kv: AsyncKeyValueStorage = {
+    getItem: async (k) => store.get(k) ?? null,
+    setItem: async (k, v) => {
+      if (io.fail) throw new Error('quota');
+      io.sets += 1;
+      store.set(k, v);
+    },
+    removeItem: async (k) => void store.delete(k),
+  };
+  const app = { state: 'active', listeners: new Set<(s: string) => void>() };
+  const timers = new Map<number, () => void>();
+  let id = 0;
+  const seen = { needs: null as NeedsAndCoins | null, critical: [] as boolean[], notices: [] as string[], locked: false, poses: [] as HomePose[] };
+  const onReplaced = vi.fn();
+  let storageChanged: () => void = () => undefined;
+  const sessions = createSessionHost();
+  const host = createPetCareHost({
+    config,
+    kv,
+    sampleClock: async () => ({ wallMs: io.now, timezoneOffsetMinutes: TZ }),
+    sessions,
+    lifecycle: createSessionLifecycle(sessions),
+    appState: {
+      get currentState() {
+        return app.state;
+      },
+      addEventListener: (_t, fn) => {
+        app.listeners.add(fn as (s: string) => void);
+        return { remove: () => void app.listeners.delete(fn as (s: string) => void) };
+      },
+    },
+    setInterval: () => 0,
+    clearInterval: () => undefined,
+    setTimer: (fn) => {
+      timers.set(++id, fn);
+      return id;
+    },
+    clearTimer: (h) => void timers.delete(h as number),
+    onNeeds: (n) => (seen.needs = n),
+    pushCritical: async (v) => {
+      seen.critical.push(v);
+      return true;
+    },
+    onNotice: (t) => seen.notices.push(t),
+    onFutureLocked: (v) => (seen.locked = v),
+    log: () => undefined,
+    ...(opt.web === true ? { externalSave: { subscribe: (fn: () => void) => ((storageChanged = fn), () => undefined), onReplaced } } : {}),
+  });
+  const boot = async (cat = catA) => {
+    const stop = host.start();
+    const sample = { wallMs: io.now, timezoneOffsetMinutes: TZ };
+    const bootSave = await loadAdoptedSave(kv, config, sample);
+    const close = host.openAdopted({ adopted: cat, bootSave, sample });
+    await settle();
+    return { stop, close, bootSave };
+  };
+  const setAppState = async (s: string) => {
+    app.state = s;
+    for (const fn of [...app.listeners]) fn(s);
+    await settle();
+  };
+  const fireTimers = async () => {
+    const due = [...timers.values()];
+    timers.clear();
+    for (const fn of due) fn();
+    await settle();
+  };
+  const pet = () => sessions.getSession()?.getEngine().getState().pet;
+  return { host, sessions, io, seen, timers, kv, onReplaced, notify: async () => (storageChanged(), settle()), boot, setAppState, fireTimers, pet };
+}
+
+describe('建立與存檔', () => {
+  it('新領養：寫入 v2 存檔一次，並顯示需求', async () => {
+    const store = new Map<string, string>();
+    const p = page(store);
+    await p.boot();
+    expect(JSON.parse(store.get(ADOPTED_STORAGE_KEY)!)).toMatchObject({ adoptedSaveVersion: 2, name: '小白' });
+    expect(p.seen.needs).not.toBeNull();
+    expect(p.pet()?.id).toBe(kittenA.kitten.kittenId);
+  });
+
+  it('重新開啟：沿用存檔進度，並立即補算離開期間的變化', async () => {
+    const store = new Map([[ADOPTED_STORAGE_KEY, saved(catA)]]);
+    const p = page(store);
+    p.io.now = T0 + 6 * HOUR;
+    await p.boot();
+    expect(p.pet()!.lastSimulatedAt).toBe(T0 + 6 * HOUR);
+    expect(p.pet()!.needs.hunger).not.toBe(stateOf(catA).pet.needs.hunger);
+    expect(p.io.sets).toBe(1);
+    expect(p.seen.needs!.hunger).toBe(p.pet()!.needs.hunger);
+  });
+
+  it('較新版本的存檔：鎖定互動、不寫入', async () => {
+    const text = JSON.stringify({ ...JSON.parse(saved(catA)), adoptedSaveVersion: 99 });
+    const store = new Map([[ADOPTED_STORAGE_KEY, text]]);
+    const p = page(store);
+    await p.boot();
+    expect(p.seen.locked).toBe(true);
+    expect(await p.host.interact('eat')).toEqual({ ok: false, message: FUTURE_SAVE_NOTICE });
+    expect(store.get(ADOPTED_STORAGE_KEY)).toBe(text);
+  });
+
+  it('存檔寫入失敗：互動回報失敗、進度不變', async () => {
+    const p = page(new Map([[ADOPTED_STORAGE_KEY, saved(catA)]]));
+    await p.boot();
+    const before = p.pet();
+    p.io.fail = true;
+    expect((await p.host.interact('eat')).ok).toBe(false);
+    expect(p.pet()!.needs).toEqual(before!.needs);
+  });
+
+  it('清除存檔失敗而中止：還原原本的進度', async () => {
+    const p = page(new Map([[ADOPTED_STORAGE_KEY, saved(catA)]]));
+    await p.boot();
+    const before = p.pet();
+    const restore = p.host.capture(catA, { wallMs: T0, timezoneOffsetMinutes: TZ });
+    await p.host.release();
+    expect(p.sessions.getSession()).toBeNull();
+    restore();
+    expect(p.pet()!.needs).toEqual(before!.needs);
+  });
+});
+
+describe('兩個分頁', () => {
+  it('另一頁互動後：這一頁載入最新進度，之後的互動不會蓋掉', async () => {
+    const store = new Map([[ADOPTED_STORAGE_KEY, saved(catA)]]);
+    const a = page(store, { web: true });
+    const b = page(store, { web: true });
+    await a.boot();
+    await b.boot();
+    a.io.now = b.io.now = T0 + 1000;
+    expect((await a.host.interact('eat')).ok).toBe(true);
+    const eaten = a.pet()!.needs.hunger;
+    await b.notify();
+    expect(b.pet()!.needs.hunger).toBeCloseTo(eaten, 6);
+    b.io.now = T0 + 2000;
+    expect((await b.host.interact('pet')).ok).toBe(true);
+    const text = JSON.parse(store.get(ADOPTED_STORAGE_KEY)!) as { gameState: AdoptedGameState };
+    expect(text.gameState.pet.needs.hunger).toBeCloseTo(eaten, 1);
+    expect(b.onReplaced).not.toHaveBeenCalled();
+  });
+
+  it('沒收到通知就互動：結算前仍會先載入最新進度', async () => {
+    const store = new Map([[ADOPTED_STORAGE_KEY, saved(catA)]]);
+    const a = page(store, { web: true });
+    const b = page(store, { web: true });
+    await a.boot();
+    await b.boot();
+    a.io.now = b.io.now = T0 + 1000;
+    await a.host.interact('eat');
+    const eaten = a.pet()!.needs.hunger;
+    await b.host.interact('pet');
+    expect(b.pet()!.needs.hunger).toBeCloseTo(eaten, 1);
+  });
+
+  it.each([
+    ['清除', undefined],
+    ['換成另一隻', saved(catB)],
+  ])('另一頁%s：停用本頁並要求重新載入，不寫回舊貓', async (_n, text) => {
+    const store = new Map([[ADOPTED_STORAGE_KEY, saved(catA)]]);
+    const p = page(store, { web: true });
+    await p.boot();
+    if (text === undefined) store.delete(ADOPTED_STORAGE_KEY);
+    else store.set(ADOPTED_STORAGE_KEY, text);
+    await p.notify();
+    expect(p.onReplaced).toHaveBeenCalledTimes(1);
+    expect((await p.host.interact('eat')).ok).toBe(false);
+    expect(store.get(ADOPTED_STORAGE_KEY)).toBe(text);
+  });
+
+  it('本頁還沒領養、另一頁已領養：要求重新載入', async () => {
+    const store = new Map<string, string>();
+    const p = page(store, { web: true });
+    p.host.start();
+    store.set(ADOPTED_STORAGE_KEY, saved(catA));
+    await p.notify();
+    expect(p.onReplaced).toHaveBeenCalledTimes(1);
+  });
+
+  it('被舊網頁寫回 v1：保留本頁進度，下一次存檔恢復 v2', async () => {
+    const store = new Map([[ADOPTED_STORAGE_KEY, saved(catA)]]);
+    const p = page(store, { web: true });
+    await p.boot();
+    p.io.now = T0 + 1000;
+    await p.host.interact('eat');
+    const eaten = p.pet()!.needs.hunger;
+    store.set(ADOPTED_STORAGE_KEY, serializeAdopted(catA));
+    await p.notify();
+    expect(p.pet()!.needs.hunger).toBeCloseTo(eaten, 6);
+    await p.host.interact('pet');
+    expect(JSON.parse(store.get(ADOPTED_STORAGE_KEY)!)).toMatchObject({ adoptedSaveVersion: 2 });
+  });
+});
+
+describe('危急旗標', () => {
+  it('轉送 Game Core 的旗標；舞台重建後重送', async () => {
+    const p = page(new Map([[ADOPTED_STORAGE_KEY, saved(catA, stateOf(catA, withHealth(20)))]]));
+    await p.boot();
+    const actual = p.sessions.getSession()!.getEngine().getViewModel().display.isHealthCritical;
+    expect(actual).toBe(true);
+    expect(p.seen.critical.at(-1)).toBe(true);
+    const n = p.seen.critical.length;
+    p.host.resyncCritical();
+    await settle();
+    expect(p.seen.critical.length).toBe(n + 1);
+  });
+});
+
+describe('沒互動時的動作', () => {
+  it('首頁可見時詢問、不寫存檔；背景停止、回前景繼續、離開後不再回報', async () => {
+    const p = page(new Map([[ADOPTED_STORAGE_KEY, saved(catA)]]));
+    await p.boot();
+    const sets = p.io.sets;
+    const stop = p.host.playIdle((pose) => p.seen.poses.push(pose));
+    await settle();
+    expect(p.seen.poses.length).toBe(1);
+    p.io.now += 1000;
+    await p.fireTimers();
+    expect(p.seen.poses.length).toBe(2);
+    expect(p.io.sets).toBe(sets);
+
+    await p.setAppState('background');
+    expect(p.timers.size).toBe(0);
+    await p.setAppState('active');
+    expect(p.seen.poses.length).toBe(3);
+
+    stop();
+    expect(p.timers.size).toBe(0);
+    await p.fireTimers();
+    expect(p.seen.poses.length).toBe(3);
+  });
+
+  it('深夜：貓會自己睡著', async () => {
+    const p = page(new Map([[ADOPTED_STORAGE_KEY, saved(catA)]]));
+    p.io.now = T0 + 14 * HOUR; // 台北 02:00
+    await p.boot();
+    const stop = p.host.playIdle((pose) => p.seen.poses.push(pose));
+    await settle();
+    for (let i = 0; i < 600 && p.seen.poses.at(-1)?.isSleeping !== true; i++) {
+      p.io.now += 1000;
+      const due = [...p.timers.values()];
+      p.timers.clear();
+      for (const fn of due) fn();
+      await new Promise<void>((r) => setTimeout(r, 0));
+    }
+    expect(p.seen.poses.at(-1)?.isSleeping).toBe(true);
+    stop();
+  });
+});

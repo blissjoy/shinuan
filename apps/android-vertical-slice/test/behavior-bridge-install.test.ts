@@ -2,17 +2,9 @@
  * #325 PR-2c 批 3：橋接安裝、session 取得方式與生命週期。開發自測不等於獨立 QA 驗收。
  */
 import { describe, expect, it, vi } from 'vitest';
-import type { GameSession } from '../src/game-session/game-session';
-import { createSessionHost } from '../src/game-session/session-host';
-import {
-  createBehaviorBridgeInstaller,
-  createBridgeTestControls,
-  createSessionLifecycle,
-  installRnBehaviorBridge,
-  planSessionAttach,
-} from '../src/overlay/behavior-bridge-install';
+import { createSessionHost, createSessionLifecycle, planSessionAttach, type AdoptedSaveLoad, type GameSession } from '@shinuan/pet-session';
+import { createBehaviorBridgeInstaller, createBridgeTestControls, installRnBehaviorBridge } from '../src/overlay/behavior-bridge-install';
 import { BEHAVIOR_REQUEST_EVENT } from '../src/overlay/overlay-bridge';
-import type { AdoptedSaveLoad } from '../src/view-model/adoption-ux';
 
 const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 

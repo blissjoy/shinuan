@@ -129,6 +129,8 @@ describe('mountCatStage', () => {
     const zeros = Object.fromEntries(CAT_MAIN_VM_PROPERTIES.map((p) => [p.name, p.type === 'Number' ? 0 : false]));
     short.applyAction({ ...zeros, coreAnimIndex: 2 } as unknown as Parameters<typeof short.applyAction>[0]);
     expect(short.readInputs()).toMatchObject({ coreAnimIndex: 2, bodyShapeIndex: 1 });
+    short.applyPose({ coreAnimIndex: 6, localMotionIndex: 0, isSleeping: false, tailStateIndex: 0, eyelidExprIndex: 0, mouthExprIndex: 0 });
+    expect(short.readInputs()).toMatchObject({ coreAnimIndex: 6, bodyShapeIndex: 1 });
     short.dispose();
     // 同一組假屬性模擬最壞情況：即使值殘留，下一隻貓掛載時也會寫回 0
     const normal = await mountCatStage({ ...opts, bodyShapeIndex: 0 });
@@ -267,6 +269,19 @@ describe('生命動畫（setMotionMode／tickMotion）', () => {
     const before = total();
     for (let i = 0; i < 200; i++) stage.tickMotion(50);
     expect(total()).toBe(before);
+    stage.dispose();
+  });
+
+  it('#338 applyPose：姿勢數值照寫；生命動畫不蓋掉指定尾巴；之後的動作不殘留局部動作', async () => {
+    const { stage, prop } = await mount();
+    stage.setMotionMode(true, false);
+    const pose = { coreAnimIndex: 2, localMotionIndex: 5, isSleeping: false, tailStateIndex: 3, eyelidExprIndex: 1, mouthExprIndex: 2 };
+    stage.applyPose(pose);
+    for (const [k, v] of Object.entries(pose)) expect(prop(k).value).toBe(v);
+    for (let i = 0; i < 40; i++) stage.tickMotion(50);
+    expect(prop('tailStateIndex').value).toBe(3);
+    stage.applyAction({ ...ZERO_PATCH });
+    expect([prop('coreAnimIndex').value, prop('localMotionIndex').value, prop('tailStateIndex').value]).toEqual([0, 0, 0]);
     stage.dispose();
   });
 

@@ -7,6 +7,7 @@
  * - 不呼叫任何螢幕方向 API。
  */
 
+import type { RiveValues } from '@shinuan/pet-session';
 import type { TouchRegion } from '@shinuan/cat-rive-bridge';
 import { forwardRef, type ComponentRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { useSystemReduceMotion } from '../platform/reduce-motion';
@@ -50,6 +51,8 @@ export interface CatStageController {
   setHissing(value: boolean): Promise<boolean | null>;
   /** 健康危急旗標（#188；值由 App 讀 Game Core display.isHealthCritical 推入）。 */
   setHealthCritical(value: boolean): Promise<boolean | null>;
+  /** 套用沒互動時的姿勢；null＝離開姿勢，回到站立（#338）。 */
+  applyPose(rive: RiveValues | null): Promise<boolean | null>;
   readState(): Promise<StageState | null>;
   /** 讀回 Track 3 eyelidExprIndex／mouthExprIndex（#183，供實機驗收）。 */
   readExpression(): Promise<ExpressionState | null>;
@@ -191,6 +194,15 @@ export const CatStage = forwardRef<CatStageController, CatStageProps>(function C
       async setHealthCritical(value) {
         const h = handleRef.current;
         return h ? h.setHealthCritical(value) : null;
+      },
+      async applyPose(rive) {
+        const h = handleRef.current;
+        if (!h) return null;
+        const r = await h.applyPose(rive);
+        if (handleRef.current !== h) return null;
+        const st = await h.readState();
+        if (handleRef.current === h) emit({ kittenKey, status: 'ready', ...st, error: null });
+        return r;
       },
       async readState() {
         const h = handleRef.current;

@@ -234,7 +234,7 @@ Game Core `animationId` 取自 `behavior.ts:12-51` 之 21 支正式清單。Rive
 ### 5.3 觸控區域
 
 - region（head／back／tail）橢圓與反應表唯一來源為 `packages/cat-rive-bridge/src/touch.ts`（TS，`:4-15`、`:17-21`）；Kotlin `TouchRegion.kt` 為移植並以 fixture 驗證數值相等。**兩端介面差異（NB1）：** TS 簽名為 `touchRegion(x, y, width, height)`（傳入容器座標與寬高，函式內才換算 `u, v`，`touch.ts:4-15`）；Kotlin `TouchRegion.kt:8` 接收已正規化的 0..1 `(x, y)`。fixture 須分別以各端簽名記錄輸入，並斷言換算後之 `(u, v)` 與 region 結果一致。
-- region→L1 刺激之規則（head→`PetCat`；back／tail→`PokePet`）現況存在於 `DesktopBehaviorEngine.kt:288`（`touchRegion` 呼叫；`BACK`／`TAIL` 戳判定在 `:294`）、`home-actions.ts:173`、`poke-hiss.ts:46` 三處且 Game Core 無 region 概念（Preflight B-1 註，UNVERIFIED）。提案將此規則收斂為編排中的一張表，並由 fixture 鎖定。懸浮窗只負責判定 region 並把「region 刺激」放進橋接請求，由 App 端編排轉成 L1 刺激。
+- region→L1 刺激之規則（head→`PetCat`；back／tail→`PokePet`）現況存在於 `DesktopBehaviorEngine.kt:288`（`touchRegion` 呼叫；`BACK`／`TAIL` 戳判定在 `:294`）、`packages/pet-session/src/home-controller.ts` 的 `pet`（手機與網頁首頁共用；#338 起網頁不再自有一份）兩處且 Game Core 無 region 概念（Preflight B-1 註，UNVERIFIED）。提案將此規則收斂為編排中的一張表，並由 fixture 鎖定。懸浮窗只負責判定 region 並把「region 刺激」放進橋接請求，由 App 端編排轉成 L1 刺激。
 
 ### 5.4 AnimationId 擴充（已定版：Master PRD v2.1.34，D-263-25／D-263-26／D-263-28）
 
