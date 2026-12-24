@@ -153,7 +153,7 @@ describe('食性門檻與自己吃喝', () => {
         const settled = settleBowl(pet(kind, level, start, bowl), kind, small, NOW, 'auto');
         expect(settled.pet.needs[key]).toBe(stop);
         expect(settled.servings).toHaveLength((stop - start) / 5);
-        expect(settled.pet.selfFeedingStats).toEqual({ meals: 0, drinks: 0, [stat]: 1 });
+        expect(settled.pet.selfFeedingStats).toMatchObject({ meals: 0, drinks: 0, [stat]: 1 });
 
         expect(settleBowl(pet(kind, level, start + 5e-10, bowl), kind, small, NOW, 'auto').servings).not.toHaveLength(0);
         const above = pet(kind, level, start + 0.001, bowl);
@@ -188,7 +188,7 @@ describe('食性門檻與自己吃喝', () => {
   it('缺少統計欄位視為 0；不修改輸入；商品與碗不符時拋錯', () => {
     const { selfFeedingStats: _omit, ...legacy } = pet('food', 'high', 30, bowlAt(FREE_KIBBLE, 3, 100));
     const before = JSON.stringify(legacy);
-    expect(settleBowl(legacy, 'food', FREE_KIBBLE, NOW, 'auto').pet.selfFeedingStats).toEqual({ meals: 1, drinks: 0 });
+    expect(settleBowl(legacy, 'food', FREE_KIBBLE, NOW, 'auto').pet.selfFeedingStats).toMatchObject({ meals: 1, drinks: 0 });
     expect(JSON.stringify(legacy)).toBe(before);
     expect(() => settleBowl(legacy, 'food', KIBBLE_B, NOW, 'auto')).toThrow(RangeError);
   });
@@ -294,7 +294,12 @@ describe('放碗情形表', () => {
     expect(resolveFill('food', null, withStatus(WET, 'pending_review'), 0, NOW)).toEqual({ ok: false, reason: 'ITEM_NOT_AVAILABLE' });
     expect(resolveFill('food', null, withStatus(FREE_KIBBLE, 'discontinued'), 1, NOW)).toEqual({ ok: false, reason: 'ITEM_NOT_AVAILABLE' });
     expect(resolveFill('food', null, withStatus(WET, 'discontinued'), 1, NOW).ok).toBe(true);
-    expect(resolveFill('food', bowlAt(WET, 3, 100), WET, 0, NOW)).toEqual({ ok: false, reason: 'INSUFFICIENT_INVENTORY' });
+    // 同商品已滿先於庫存判定（D-RP-14）；未滿、已不新鮮或不同商品仍須有庫存
+    expect(resolveFill('food', bowlAt(WET, 3, 100), WET, 0, NOW)).toEqual({ ok: false, reason: 'BOWL_ALREADY_FULL' });
+    expect(resolveFill('food', bowlAt(WET, 3, 30), WET, 0, NOW)).toEqual({ ok: false, reason: 'BOWL_ALREADY_FULL' });
+    for (const bowl of [bowlAt(WET, 2, 100), bowlAt(WET, 3, 29), bowlAt(TREAT, 3, 100)]) {
+      expect(resolveFill('food', bowl, WET, 0, NOW)).toEqual({ ok: false, reason: 'INSUFFICIENT_INVENTORY' });
+    }
   });
 
   it('EmptyBowl：清空；空碗不生效', () => {

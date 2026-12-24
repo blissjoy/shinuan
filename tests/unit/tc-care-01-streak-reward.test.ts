@@ -173,6 +173,15 @@ describe('TC-CARE-01：計入條件', () => {
     expect(engine.getState().pet.memories).toEqual(memories);
   });
 
+  it('背包食物已滿碗且庫存為 0 時再放，仍視為當天已給（D-RP-14）', () => {
+    const CHICKEN = 'shop_chicken_can';
+    const engine = engineOf(stateOf({ inventory: {}, foodBowl: { itemId: CHICKEN, servings: 3, placedAt: at(1, 8) } }));
+    const { outcomes, state } = engine.dispatch({ type: 'FillBowl', timestamp: at(1, 8), bowl: 'food', itemId: CHICKEN });
+    expect(outcomes[0]).toMatchObject({ status: 'rejected', reason: 'BOWL_ALREADY_FULL', recordedToMemory: false });
+    expect(streakOf(engine)?.today).toEqual({ localDate: dateOf(1), fed: true, watered: false, interacted: false });
+    expect([state.pet.inventory, state.pet.foodBowl?.servings]).toEqual([{}, 3]);
+  });
+
   it('其他被拒絕的指令、EmptyBowl 與冷卻中無效的互動不計', () => {
     const engine = engineOf(stateOf({ foodBowl: { itemId: KIBBLE, servings: 3, placedAt: at(1, 8) } }));
     const rejected = engine.dispatch({ type: 'FillBowl', timestamp: at(1, 8), bowl: 'food', itemId: 'shop_chicken_can' });

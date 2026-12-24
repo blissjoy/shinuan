@@ -308,7 +308,7 @@ describe('白天自己吃喝', () => {
     expect(anim(engine)).toBe('walk');
     const t = DAY + SECOND;
     engine.dispatchBatch([fillFood(t), fillWater(t)]);
-    expect(selfFed(engine)).toEqual({ meals: 1, drinks: 1 });
+    expect(selfFed(engine)).toMatchObject({ meals: 1, drinks: 1 });
     expect(engine.getLastDecision()).toMatchObject({ animationId: 'eat', durationMs: EAT, interruptible: true, soundId: 'eat_crunch' });
     expect(engine.getBehaviorState().activePriority).toBe(10);
     expect(animAt(engine, t + EAT)).toBe('walk');

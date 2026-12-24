@@ -60,7 +60,7 @@ describe('TC-BOWL-05：既有存檔相容', () => {
     const s = legacyV2Save();
     s['pet']['foodBowl'] = { itemId: 'free_basic_kibble', servings: 3, placedAt: SAVE_T0 };
     s['pet']['waterBowl'] = { itemId: 'free_fresh_water', servings: 4, placedAt: SAVE_T0 - 1 };
-    s['pet']['selfFeedingStats'] = { meals: 5, drinks: 2 };
+    s['pet']['selfFeedingStats'] = { meals: 5, drinks: 2, lastMealAt: SAVE_T0 - 7, lastDrinkAt: SAVE_T0 - 9.5 };
     s['dailyLimits']['careStreak'] = {
       days: 2,
       completedDate: '2026-11-29',
@@ -105,6 +105,8 @@ describe('TC-BOWL-05：既有存檔相容', () => {
     ['碗為陣列', 'pet', 'foodBowl', []],
     ['吃喝統計為負', 'pet', 'selfFeedingStats', { meals: -1, drinks: 0 }],
     ['吃喝統計缺欄', 'pet', 'selfFeedingStats', { meals: 1 }],
+    ['最後計次時間非數字', 'pet', 'selfFeedingStats', { meals: 1, drinks: 0, lastMealAt: '1' }],
+    ['最後計次時間為 null', 'pet', 'selfFeedingStats', { meals: 1, drinks: 0, lastDrinkAt: null }],
     ['吃喝統計為 null', 'pet', 'selfFeedingStats', null],
     ['連續天數為 3', 'dailyLimits', 'careStreak', { ...INITIAL_CARE_STREAK, days: 3 }],
     ['完成日期格式錯誤', 'dailyLimits', 'careStreak', { ...INITIAL_CARE_STREAK, completedDate: '2026/11/30' }],

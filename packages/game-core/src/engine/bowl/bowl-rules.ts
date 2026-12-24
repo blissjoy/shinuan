@@ -13,12 +13,13 @@ import type {
   FoodGameEffect,
   PetNeeds,
   PetState,
+  SelfFeedingStats,
 } from '@shinuan/contracts';
 import { TIME_ENGINE_CONSTANTS } from '../time/constants';
 import { BOWL_CAPACITY, createInitialSelfFeedingStats } from './constants';
 import { deriveFeedingTraits } from './feeding-traits';
 
-const { MS_PER_HOUR, VALUE_EPSILON, HEALTH_MOOD_SAFE_FLOOR } = TIME_ENGINE_CONSTANTS;
+const { MS_PER_HOUR, VALUE_EPSILON, HEALTH_MOOD_SAFE_FLOOR, TIME_EPSILON_MS } = TIME_ENGINE_CONSTANTS;
 
 /** 新鮮度低於此值即不新鮮，貓不吃。 */
 export const BOWL_STALE_FRESHNESS = 30;
@@ -134,6 +135,18 @@ export function applyServing(needs: PetNeeds, gameEffect: FoodGameEffect, freshn
   };
 }
 
+/** 累計自己吃喝次數；與上次計次為同一時間點者不重複計（§3.2），計次時間隨存檔保留。 */
+function countSelfFeeding(previous: SelfFeedingStats | undefined, bowlKind: BowlKind, at: number): SelfFeedingStats {
+  const stats = previous ?? createInitialSelfFeedingStats();
+  const lastAt = bowlKind === 'food' ? stats.lastMealAt : stats.lastDrinkAt;
+  if (lastAt !== undefined && Math.abs(at - lastAt) <= TIME_EPSILON_MS) return stats;
+  return Object.freeze(
+    bowlKind === 'food'
+      ? { ...stats, meals: stats.meals + 1, lastMealAt: at }
+      : { ...stats, drinks: stats.drinks + 1, lastDrinkAt: at },
+  );
+}
+
 /** 結算單一碗在 `bowlNow` 當下的吃喝。`item` 須為碗內商品。 */
 export function settleBowl(
   pet: PetState,
@@ -176,14 +189,12 @@ export function settleBowl(
 
   const remaining = bowl.servings - servings.length;
   const nextBowl: BowlState | null = remaining > 0 ? { ...bowl, servings: remaining } : null;
-  const stats = pet.selfFeedingStats ?? createInitialSelfFeedingStats();
   return {
     pet: {
       ...pet,
       needs,
-      ...(bowlKind === 'food'
-        ? { foodBowl: nextBowl, selfFeedingStats: { ...stats, meals: stats.meals + 1 } }
-        : { waterBowl: nextBowl, selfFeedingStats: { ...stats, drinks: stats.drinks + 1 } }),
+      ...(bowlKind === 'food' ? { foodBowl: nextBowl } : { waterBowl: nextBowl }),
+      selfFeedingStats: countSelfFeeding(pet.selfFeedingStats, bowlKind, bowlNow),
     },
     servings,
   };
@@ -202,24 +213,23 @@ export function resolveFill(
 
   if ((category === 'water') !== (bowlKind === 'water')) return { ok: false, reason: 'INVALID_ITEM_CATEGORY' };
   if (status !== 'active' && (isFree || status !== 'discontinued')) return { ok: false, reason: 'ITEM_NOT_AVAILABLE' };
+  const capacity = BOWL_CAPACITY[bowlKind];
+  const freshness = bowl !== null && bowl.itemId === item.itemId ? bowlFreshness(bowl, category, bowlNow) : 0;
+  const sameAndFresh = atLeast(freshness, BOWL_STALE_FRESHNESS);
+  // 同商品已滿者先判定：不需要庫存，且仍視為當天已給（§8.C.3 第 5 點）。
+  const fillHasNoEffect = isFree ? atLeast(freshness, BOWL_FULL_EFFECT_FRESHNESS) : sameAndFresh;
+  if (bowl !== null && bowl.servings >= capacity && fillHasNoEffect) {
+    return { ok: false, reason: 'BOWL_ALREADY_FULL' };
+  }
   if (!isFree && !(inventoryCount >= 1)) return { ok: false, reason: 'INSUFFICIENT_INVENTORY' };
 
-  const capacity = BOWL_CAPACITY[bowlKind];
   const placeNew = (): FillBowlResolution => ({
     ok: true,
     bowl: { itemId: item.itemId, servings: isFree ? capacity : 1, placedAt: bowlNow },
     consumesInventory: !isFree,
   });
 
-  if (bowl === null || bowl.itemId !== item.itemId) return placeNew();
-  const freshness = bowlFreshness(bowl, category, bowlNow);
-  if (!atLeast(freshness, BOWL_STALE_FRESHNESS)) return placeNew();
-  if (bowl.servings >= capacity) {
-    return isFree && !atLeast(freshness, BOWL_FULL_EFFECT_FRESHNESS)
-      ? placeNew()
-      : { ok: false, reason: 'BOWL_ALREADY_FULL' };
-  }
-  if (isFree) return placeNew();
+  if (bowl === null || !sameAndFresh || isFree) return placeNew();
 
   const servings = bowl.servings + 1;
   return {

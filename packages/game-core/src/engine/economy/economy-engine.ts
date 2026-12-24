@@ -48,12 +48,9 @@ import {
 import { syncDailyLimitsForDate, toLocalDateString } from '../adoption-session';
 import { emptyBowl, resolveFill, settleBowl } from '../bowl/bowl-rules';
 import {
-  BOWL_NOT_COUNTED,
   getBowl,
-  restoreCountedStats,
   settleBowlsAt,
   toPetSelfFedEvents,
-  type BowlCountedFlags,
 } from '../time/bowl-settlement';
 import { assertPetState, isPlainObject } from '../time/pet-guard';
 import { evaluateRecoveryState } from '../time/recovery-state';
@@ -111,8 +108,6 @@ export type EconomyCatalog = FoodCatalogConfig | readonly FoodCatalogItem[];
 /** 選填指令上下文（預留給 SPEC-04 `BehaviorEngine` Priority 90 15 秒互動冷卻）。 */
 export interface EconomyCommandContext {
   readonly inNegativeCooldown?: boolean;
-  /** 本時間點已計入 `selfFeedingStats` 的碗；有傳入時，結果的 `bowlCounted` 才會回傳更新後的旗標。 */
-  readonly bowlCounted?: BowlCountedFlags;
 }
 
 /** EconomyEngine 處理之指令聯集。 */
@@ -131,8 +126,6 @@ export type EconomyCommand =
 export interface EconomyResult<S extends EconomyState> {
   readonly state: S;
   readonly events: readonly GameEvent[];
-  /** 僅於 `context.bowlCounted` 有傳入時提供。 */
-  readonly bowlCounted?: BowlCountedFlags;
 }
 
 // ---------------------------------------------------------------------------
@@ -269,23 +262,14 @@ function normalizeCatalog(catalog: unknown): readonly FoodCatalogItem[] {
   return list as readonly FoodCatalogItem[];
 }
 
-interface NormalizedContext {
-  readonly inNegativeCooldown: boolean;
-  readonly bowlCounted: BowlCountedFlags | undefined;
-}
-
-function assertContext(context: unknown): NormalizedContext {
-  if (context === undefined) return { inNegativeCooldown: false, bowlCounted: undefined };
+function assertContext(context: unknown): boolean {
+  if (context === undefined) return false;
   if (!isPlainObject(context)) fail('INVALID_CONTEXT', 'context must be an object when provided.');
   const flag = context['inNegativeCooldown'];
   if (flag !== undefined && typeof flag !== 'boolean') {
     fail('INVALID_CONTEXT', 'context.inNegativeCooldown must be a boolean when provided.');
   }
-  const counted = context['bowlCounted'];
-  if (counted !== undefined && !(isPlainObject(counted) && typeof counted['food'] === 'boolean' && typeof counted['water'] === 'boolean')) {
-    fail('INVALID_CONTEXT', 'context.bowlCounted must be { food: boolean, water: boolean } when provided.');
-  }
-  return { inNegativeCooldown: flag ?? false, bowlCounted: counted as BowlCountedFlags | undefined };
+  return flag ?? false;
 }
 
 function assertCommand(command: unknown): asserts command is EconomyCommand {
@@ -474,8 +458,6 @@ interface Outcome {
   readonly pet: PetState;
   readonly dailyLimits: DailyLimits;
   readonly events: readonly GameEvent[];
-  /** 缺省表示本指令未變更計次旗標。 */
-  readonly bowlCounted?: BowlCountedFlags;
 }
 
 /**
@@ -501,10 +483,7 @@ export function executeEconomyCommand<S extends EconomyState>(
   assertTimezoneOffset(timezoneOffsetMinutes);
   assertEconomyState(state);
   assertCommand(command);
-  const { inNegativeCooldown, bowlCounted } = assertContext(context);
-  const counted = bowlCounted ?? BOWL_NOT_COUNTED;
-  const withCounted = (base: EconomyResult<S>, next: BowlCountedFlags): EconomyResult<S> =>
-    bowlCounted === undefined ? base : Object.freeze({ ...base, bowlCounted: next });
+  const inNegativeCooldown = assertContext(context);
   const items = normalizeCatalog(catalog);
   const { timestamp } = command;
   localDateOf(timestamp, timezoneOffsetMinutes, 'command.timestamp');
@@ -516,7 +495,7 @@ export function executeEconomyCommand<S extends EconomyState>(
       rollbackDetected(timestamp, pet.lastSimulatedAt),
       rejected(command.type, timestamp, ECONOMY_REJECTION_REASONS.CLOCK_OR_DATE_ROLLBACK),
     ]);
-    return withCounted(rolledBack, counted);
+    return rolledBack;
   }
 
   const sync = syncDailyLimitsForDate(state.dailyLimits, timestamp, timezoneOffsetMinutes);
@@ -542,23 +521,23 @@ export function executeEconomyCommand<S extends EconomyState>(
     case 'PlayWithPet':
       // PO 決策 S3-01 §4 #2 方案 (a)：僅本地日期倒退時暫停發放互動積分（grant = 0、dailyLimits 不累計），
       // 但非冷卻時照常 mood +3 與 P1-4 重評，避免緊急救援被跨西時區阻斷。
-      outcome = interact(pet, dailyLimits, items, command, inNegativeCooldown, sync.ok, counted);
+      outcome = interact(pet, dailyLimits, items, command, inNegativeCooldown, sync.ok);
       break;
     case 'BuyItem':
       outcome = buyItem(pet, dailyLimits, items, command);
       break;
     case 'FeedPet':
     case 'DrinkWater':
-      outcome = consumeItem(pet, dailyLimits, items, command, counted);
+      outcome = consumeItem(pet, dailyLimits, items, command);
       break;
     case 'FillBowl':
-      outcome = fillBowl(pet, dailyLimits, items, command, counted);
+      outcome = fillBowl(pet, dailyLimits, items, command);
       break;
     case 'EmptyBowl':
       outcome = clearBowl(pet, dailyLimits, command);
       break;
   }
-  return withCounted(result(state, outcome.pet, outcome.dailyLimits, outcome.events), outcome.bowlCounted ?? counted);
+  return result(state, outcome.pet, outcome.dailyLimits, outcome.events);
 }
 
 // ---------------------------------------------------------------------------
@@ -569,7 +548,6 @@ interface SettledCommand {
   readonly pet: PetState;
   /** `PetSelfFed` → `NeedsUpdated`（至多 1 筆且為最終值）→ `RecoveryStateChanged`。 */
   readonly events: readonly GameEvent[];
-  readonly bowlCounted: BowlCountedFlags;
 }
 
 /**
@@ -580,12 +558,11 @@ function settleCommand(
   pet: PetState,
   timestamp: number,
   items: readonly FoodCatalogItem[],
-  counted: BowlCountedFlags,
   needsChanged: boolean,
   selfFed: readonly GameEvent[] = [],
 ): SettledCommand {
   const evaluated = evaluateRecoveryState(pet, timestamp);
-  const settled = settleBowlsAt(evaluated.pet, timestamp, items, counted);
+  const settled = settleBowlsAt(evaluated.pet, timestamp, items);
   const ate = [...selfFed, ...settled.events.filter((e) => e.type === 'PetSelfFed')];
   return {
     pet: settled.pet,
@@ -595,7 +572,6 @@ function settleCommand(
       ...evaluated.events,
       ...settled.events.filter((e) => e.type === 'RecoveryStateChanged'),
     ],
-    bowlCounted: settled.counted,
   };
 }
 
@@ -703,7 +679,6 @@ function interact(
   command: PetCatCommand | PlayWithPetCommand,
   inNegativeCooldown: boolean,
   coinsAllowed: boolean,
-  counted: BowlCountedFlags,
 ): Outcome {
   const { timestamp } = command;
   if (inNegativeCooldown) {
@@ -716,7 +691,7 @@ function interact(
       : 0;
   const balance = pet.coins + grant;
   const cared: PetState = Object.freeze({ ...pet, needs, coins: balance });
-  const settled = settleCommand(cared, timestamp, items, counted, true);
+  const settled = settleCommand(cared, timestamp, items, true);
   const events: GameEvent[] = [];
   if (grant > 0) events.push(coinsChanged(timestamp, grant, balance, ECONOMY_COIN_REASONS.INTERACTION));
   events.push(...settled.events, executed(command.type, timestamp));
@@ -727,7 +702,6 @@ function interact(
         ? Object.freeze({ ...dailyLimits, interactionCoinsEarned: dailyLimits.interactionCoinsEarned + grant })
         : dailyLimits,
     events,
-    bowlCounted: settled.bowlCounted,
   };
 }
 
@@ -773,7 +747,6 @@ function consumeItem(
   dailyLimits: DailyLimits,
   items: readonly FoodCatalogItem[],
   command: FeedPetCommand | DrinkWaterCommand,
-  counted: BowlCountedFlags,
 ): Outcome {
   const { timestamp } = command;
   const itemId = command.type === 'DrinkWater' ? (command.itemId ?? DEFAULT_DRINK_WATER_ITEM_ID) : command.itemId;
@@ -803,7 +776,7 @@ function consumeItem(
     mood: clampNeed(pet.needs.mood + gameEffect.mood),
   });
   const consumed: PetState = Object.freeze({ ...pet, needs, inventory });
-  const settled = settleCommand(consumed, timestamp, items, counted, true);
+  const settled = settleCommand(consumed, timestamp, items, true);
   return {
     pet: settled.pet,
     dailyLimits,
@@ -812,7 +785,6 @@ function consumeItem(
       ...settled.events,
       executed(command.type, timestamp),
     ],
-    bowlCounted: settled.bowlCounted,
   };
 }
 
@@ -829,7 +801,6 @@ function fillBowl(
   dailyLimits: DailyLimits,
   items: readonly FoodCatalogItem[],
   command: FillBowlCommand,
-  counted: BowlCountedFlags,
 ): Outcome {
   const { timestamp, bowl: kind, itemId } = command;
   const reject = (reason: EconomyRejectionReason): Outcome => ({
@@ -859,15 +830,11 @@ function fillBowl(
   }
 
   const { pet: fed, servings } = settleBowl(filled, kind, item, bowlNow, 'fill');
-  const ate = servings.length > 0;
-  const eaten = ate
-    ? restoreCountedStats(filled, Object.freeze({ ...fed, needs: Object.freeze({ ...fed.needs }) }), counted)
-    : filled;
+  const eaten = servings.length > 0 ? Object.freeze({ ...fed, needs: Object.freeze({ ...fed.needs }) }) : filled;
   const settled = settleCommand(
     eaten,
     timestamp,
     items,
-    ate ? { ...counted, [kind]: true } : counted,
     false,
     toPetSelfFedEvents(kind, itemId, resolved.bowl.servings, servings.length, timestamp),
   );
@@ -875,7 +842,6 @@ function fillBowl(
     pet: settled.pet,
     dailyLimits,
     events: [filledEvent, ...settled.events, executed(command.type, timestamp)],
-    bowlCounted: settled.bowlCounted,
   };
 }
 

@@ -113,6 +113,10 @@ export interface BowlState {
 export interface SelfFeedingStats {
   readonly meals: number;
   readonly drinks: number;
+  /** 最後一次計入 `meals` 的時間；從未計次時不存在。存檔重載後，同一時間點仍不重複計次。 */
+  readonly lastMealAt?: number;
+  /** 最後一次計入 `drinks` 的時間；從未計次時不存在。 */
+  readonly lastDrinkAt?: number;
 }
 
 /** 食性等級（PRD §3.2）。 */

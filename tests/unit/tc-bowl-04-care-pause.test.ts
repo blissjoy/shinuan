@@ -100,7 +100,7 @@ describe('TC-BOWL-04 照護暫停', () => {
     const hungry = resume(refill(40), resumedAt);
     expect(hungry.pet.needs.hunger).toBe(90);
     expect(hungry.pet.needs.mood).toBe(100);
-    expect(hungry.pet.selfFeedingStats).toEqual({ meals: 1, drinks: 0 });
+    expect(hungry.pet.selfFeedingStats).toMatchObject({ meals: 1, drinks: 0 });
     expect(hungry.events.map((e) => e.type)).toEqual(['CarePauseToggled', 'PetSelfFed', 'PetSelfFed', 'NeedsUpdated']);
     hungry.events.forEach((e) => expect(e.timestamp).toBe(resumedAt));
 
@@ -120,7 +120,12 @@ describe('TC-BOWL-04 照護暫停', () => {
     for (const key of ['hunger', 'hydration', 'mood'] as const) {
       expect(Math.abs(actual.needs[key] - expected.needs[key])).toBeLessThan(1e-9);
     }
-    expect(actual.selfFeedingStats).toEqual(expected.selfFeedingStats);
+    const { lastMealAt, lastDrinkAt, ...counts } = actual.selfFeedingStats!;
+    const { lastMealAt: mealAt, lastDrinkAt: drinkAt, ...expectedCounts } = expected.selfFeedingStats!;
+    expect(counts).toEqual(expectedCounts);
+    // 吃喝都在解除暫停之後，時間點順延整段暫停
+    expect(lastMealAt).toBeCloseTo(mealAt! + 48 * HOUR, 0);
+    expect(lastDrinkAt).toBeCloseTo(drinkAt! + 48 * HOUR, 0);
     expect(actual.foodBowl?.servings).toBe(expected.foodBowl?.servings);
     expect(actual.waterBowl?.servings).toBe(expected.waterBowl?.servings);
   });

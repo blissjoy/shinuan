@@ -128,6 +128,7 @@ const DAILY_LIMITS_KEYS = Object.freeze([
 
 const BOWL_KEYS = Object.freeze(['itemId', 'servings', 'placedAt'] as const);
 const SELF_FEEDING_KEYS = Object.freeze(['meals', 'drinks'] as const);
+const SELF_FEEDING_TIME_KEYS = Object.freeze(['lastMealAt', 'lastDrinkAt'] as const);
 const CARE_STREAK_KEYS = Object.freeze(['days', 'completedDate', 'bridgedDate', 'lastRewardAt', 'today'] as const);
 const CARE_STREAK_TODAY_KEYS = Object.freeze(['localDate', 'fed', 'watered', 'interacted'] as const);
 
@@ -367,8 +368,9 @@ function validateBowl(value: unknown, capacity: number, path: string): void {
 
 function validateSelfFeedingStats(value: unknown, path: string): void {
   const stats = requireObj(value, path);
-  requireKnownKeys(stats, SELF_FEEDING_KEYS, path);
+  requireKnownKeys(stats, [...SELF_FEEDING_KEYS, ...SELF_FEEDING_TIME_KEYS], path);
   for (const key of SELF_FEEDING_KEYS) requireNonNegativeInteger(stats[key], `${path}.${key}`);
+  for (const key of SELF_FEEDING_TIME_KEYS) if (stats[key] !== undefined) requireFinite(stats[key], `${path}.${key}`);
 }
 
 function validatePetState(value: unknown, path: string): Obj {

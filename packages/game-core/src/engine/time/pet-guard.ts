@@ -61,6 +61,12 @@ function assertSelfFeedingStats(value: unknown): void {
       failPet(`selfFeedingStats.${key} must be a non-negative safe integer`);
     }
   }
+  for (const key of ['lastMealAt', 'lastDrinkAt'] as const) {
+    const at = value[key];
+    if (at !== undefined && !(typeof at === 'number' && Number.isFinite(at))) {
+      failPet(`selfFeedingStats.${key} must be a finite timestamp when provided`);
+    }
+  }
 }
 
 export function assertPetState(pet: unknown): asserts pet is PetState {

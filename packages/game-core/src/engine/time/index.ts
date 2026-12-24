@@ -22,11 +22,8 @@ export {
 } from './health-penalty';
 export { evaluateRecoveryState, type EvaluateRecoveryStateResult } from './recovery-state';
 export {
-  BOWL_NOT_COUNTED,
-  bowlCountedAt,
   settleBowlsAt,
   toPetSelfFedEvents,
-  type BowlCountedFlags,
   type SettleBowlsResult,
 } from './bowl-settlement';
 export { toggleCarePause, type ToggleCarePauseResult } from './care-pause';

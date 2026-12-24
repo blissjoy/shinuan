@@ -21,7 +21,9 @@ import {
   createGameEngine,
   createSeededRandom,
   deriveFeedingTraits,
+  deserializeAndMigrateGameState,
   executeEconomyCommand,
+  serializeGameState,
   type GameEngine,
 } from '../../packages/game-core/src/index';
 import { SAVE_T0 as T0, SAVE_TZ, makeGameState } from '../../packages/game-core/test/save-helpers';
@@ -128,7 +130,7 @@ describe('TC-BOWL-01：三種食性於門檻精確開始與停止', () => {
     expect(selfFed(events)).toBe(servings);
     expect(petOf(engine).needs.hunger).toBeCloseTo(after, 9);
     expect(petOf(engine).foodBowl?.servings).toBe(3 - servings);
-    expect(petOf(engine).selfFeedingStats).toEqual({ meals: servings > 0 ? 1 : 0, drinks: 0 });
+    expect(petOf(engine).selfFeedingStats).toMatchObject({ meals: servings > 0 ? 1 : 0, drinks: 0 });
   });
 
   const water: readonly [FeedingTraitLevel, number, number, number][] = [
@@ -148,7 +150,7 @@ describe('TC-BOWL-01：三種食性於門檻精確開始與停止', () => {
     expect(selfFed(events, 'water')).toBe(servings);
     expect(petOf(engine).needs.hydration).toBeCloseTo(after, 9);
     expect(petOf(engine).waterBowl?.servings).toBe(4 - servings);
-    expect(petOf(engine).selfFeedingStats).toEqual({ meals: 0, drinks: servings > 0 ? 1 : 0 });
+    expect(petOf(engine).selfFeedingStats).toMatchObject({ meals: 0, drinks: servings > 0 ? 1 : 0 });
   });
 });
 
@@ -161,7 +163,7 @@ describe('TC-BOWL-01：放入當下', () => {
     expect(outcomes[0]).toMatchObject({ status: 'executed', recordedToMemory: true });
     expect(pet.needs).toEqual({ hunger: 100, hydration: 94, mood: 62 });
     expect(pet.foodBowl).toBeNull();
-    expect(pet.selfFeedingStats).toEqual({ meals: 1, drinks: 0 });
+    expect(pet.selfFeedingStats).toMatchObject({ meals: 1, drinks: 0 });
     expect(pet.coins).toBe(before.coins);
     // 不論份數計 1 次照顧紀錄，比照 1 次 FeedPet（§8.C.4 第 5 點）
     expect(pet.memories.foodCategoryCounts.kibble).toBe((before.memories.foodCategoryCounts.kibble ?? 0) + 1);
@@ -404,13 +406,35 @@ describe('同一時間點同一碗最多計 1 次', () => {
     expect(petOf(later).selfFeedingStats?.meals).toBe(2);
   });
 
+  it.each([
+    ['食物', 'food', KIBBLE, { hunger: 40 }, 'meals'],
+    ['水', 'water', WATER, { hydration: 35 }, 'drinks'],
+  ] as const)('%s：存檔重載後於同一時間點再放入，不重複計次（D-RP-14）', (_label, bowl, itemId, needs, stat) => {
+    const engine = engineOf({ level: 'low', needs });
+    engine.dispatch(fill(bowl, itemId));
+    expect(petOf(engine).selfFeedingStats?.[stat]).toBe(1);
+    const { state } = deserializeAndMigrateGameState(serializeGameState(engine.getState()));
+    expect(state).toEqual(engine.getState());
+    const servingsOf = (e: GameEngine) => (bowl === 'food' ? petOf(e).foodBowl : petOf(e).waterBowl)?.servings;
+
+    const reloaded = engineOf({ ...state.pet, level: 'low' });
+    const { events } = reloaded.dispatch(fill(bowl, itemId));
+    expect(events.some((e) => e.type === 'PetSelfFed')).toBe(true);
+    expect(servingsOf(reloaded)).toBeDefined();
+    expect(petOf(reloaded).selfFeedingStats).toEqual(petOf(engine).selfFeedingStats);
+
+    const later = engineOf({ ...state.pet, level: 'low' });
+    later.dispatch(fill(bowl, itemId, T0 + 1));
+    expect(petOf(later).selfFeedingStats?.[stat]).toBe(2);
+  });
+
   it('被拒絕的回撥呼叫不清除旗標；食物與水分開計次', () => {
     const engine = engineOf({ level: 'low', needs: { hunger: 40, hydration: 40 } });
     engine.dispatch(fill('food', KIBBLE));
     engine.dispatch(fill('food', KIBBLE, T0 - 1));
     engine.dispatch(fill('water', WATER));
     engine.dispatch(fill('food', KIBBLE));
-    expect(petOf(engine).selfFeedingStats).toEqual({ meals: 1, drinks: 1 });
+    expect(petOf(engine).selfFeedingStats).toMatchObject({ meals: 1, drinks: 1 });
   });
 
   it('同一時間點暫停後解除，已計次的碗不重複計次', () => {
@@ -422,7 +446,7 @@ describe('同一時間點同一碗最多計 1 次', () => {
     expect(petOf(engine).needs.hydration).toBe(35);
     engine.dispatch(pause(false, T0));
     expect(petOf(engine).needs.hydration).toBe(67);
-    expect(petOf(engine).selfFeedingStats).toEqual({ meals: 0, drinks: 1 });
+    expect(petOf(engine).selfFeedingStats).toMatchObject({ meals: 0, drinks: 1 });
   });
 
   it('replaceState 後重新計次', () => {
@@ -444,7 +468,7 @@ describe('吃食物使 hydration 降到門檻時，同一時間點接著喝水',
     const { events } = engine.dispatch(fill('food', KIBBLE));
     // hunger 45 → 70；hydration 46 → 44 → 76 → 100
     expect(petOf(engine).needs).toEqual({ hunger: 70, hydration: 100, mood: 62 });
-    expect(petOf(engine).selfFeedingStats).toEqual({ meals: 1, drinks: 1 });
+    expect(petOf(engine).selfFeedingStats).toMatchObject({ meals: 1, drinks: 1 });
     expect(types(events)).toEqual(['BowlFilled', 'PetSelfFed', 'PetSelfFed', 'PetSelfFed', 'NeedsUpdated', 'CommandExecuted']);
     expect(events.filter((e) => e.type === 'PetSelfFed').map((e) => e.type === 'PetSelfFed' && e.bowl)).toEqual(['food', 'water', 'water']);
     expect(events.find((e) => e.type === 'NeedsUpdated')).toMatchObject({ needs: petOf(engine).needs });
@@ -486,17 +510,16 @@ describe('既有照護指令', () => {
     ]);
   });
 
-  it('直接呼叫 executeEconomyCommand 時，互動後數值已在門檻以下即判定吃喝；未傳旗標則結果不含旗標', () => {
+  it('直接呼叫 executeEconomyCommand 時，互動後數值已在門檻以下即判定吃喝；同一時間點已計次者不重複計', () => {
     const state = stateOf({ needs: { hunger: 45 }, foodBowl: full(KIBBLE, 3) });
     for (const type of ['PetCat', 'PlayWithPet'] as const) {
       const direct = executeEconomyCommand(state, config.foodCatalog, { type, timestamp: T0 }, SAVE_TZ);
       expect(direct.state.pet.needs.hunger).toBe(95);
       expect(Object.keys(direct).sort()).toEqual(['events', 'state']);
-      const counted = executeEconomyCommand(state, config.foodCatalog, { type, timestamp: T0 }, SAVE_TZ, {
-        bowlCounted: { food: true, water: false },
-      });
-      expect(counted.bowlCounted).toEqual({ food: true, water: false });
-      expect(counted.state.pet.selfFeedingStats?.meals).toBe(0);
+      const already = { ...state, pet: { ...state.pet, selfFeedingStats: { meals: 1, drinks: 0, lastMealAt: T0 } } };
+      const counted = executeEconomyCommand(already, config.foodCatalog, { type, timestamp: T0 }, SAVE_TZ);
+      expect(counted.state.pet.needs.hunger).toBe(95);
+      expect(counted.state.pet.selfFeedingStats).toEqual({ meals: 1, drinks: 0, lastMealAt: T0 });
     }
   });
 });

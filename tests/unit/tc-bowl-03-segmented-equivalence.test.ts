@@ -15,7 +15,6 @@ import type {
 import {
   TimeEngineError,
   advancePetStateTo,
-  bowlCountedAt,
   createSeededRandom,
   deriveFeedingTraits,
   settleBowlsAt,
@@ -241,7 +240,7 @@ describe('TC-BOWL-03 交點與零時差結算', () => {
     ]);
     expect(after.needs.hunger).toBe(95);
     expect(after.needs.hydration).toBe(94);
-    expect(after.selfFeedingStats).toEqual({ meals: 1, drinks: 1 });
+    expect(after.selfFeedingStats).toMatchObject({ meals: 1, drinks: 1 });
     // 穩定後再次結算無變化
     const again = settleBowlsAt(after, start, CATALOG);
     expect(again.pet).toBe(after);
@@ -262,12 +261,11 @@ describe('TC-BOWL-03 交點與零時差結算', () => {
   it('同一時間點已計次者不再加計，meals 與 drinks 分開', () => {
     const pet = bowlPet({ lastSimulatedAt: start, needs: { hunger: 30, hydration: 30 }, foodBowl: food(3), waterBowl: water(4) });
     const first = at({ ...pet, needs: { ...pet.needs, hydration: 90 } }, start);
-    const counted = bowlCountedAt(first.events, start);
-    expect(counted).toEqual({ food: true, water: false });
-    const next = settleBowlsAt({ ...first.pet, needs: pet.needs }, start, CATALOG, counted);
+    expect(first.pet.selfFeedingStats).toEqual({ meals: 1, drinks: 0, lastMealAt: start });
+    const next = settleBowlsAt({ ...first.pet, needs: pet.needs }, start, CATALOG);
     expect(next.pet.foodBowl).toBeNull();
-    expect(next.pet.selfFeedingStats).toEqual({ meals: 1, drinks: 1 });
-    expect(next.counted).toEqual({ food: true, water: true });
+    expect(next.pet.selfFeedingStats).toMatchObject({ meals: 1, drinks: 1 });
+    expect(next.pet.selfFeedingStats).toEqual({ meals: 1, drinks: 1, lastMealAt: start, lastDrinkAt: start });
   });
 
   it('零時差推進也會結算；吃過後再次呼叫不變', () => {
