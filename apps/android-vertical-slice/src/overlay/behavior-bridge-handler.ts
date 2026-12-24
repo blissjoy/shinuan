@@ -58,10 +58,10 @@ interface BehaviorSnapshot {
 
 const errorText = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
-const safeIdle = (nowMs: number): BehaviorSnapshot => ({
+const safeIdle = (startedAt: number): BehaviorSnapshot => ({
   decision: { animationId: 'idle', tailState: 'neutral', iconIds: [], soundId: null, durationMs: 0 },
   display: { isSleeping: false, isHealthCritical: false },
-  startedAt: nowMs,
+  startedAt,
   endsAt: null,
   motionIntent: 'hold',
 });
@@ -213,17 +213,21 @@ export function createBehaviorBridgeHandler(deps: BehaviorBridgeHandlerDeps): Be
     return reply;
   };
 
+  /** 安全待機的起始時間固定為首次使用時：每次都換新會讓懸浮窗視為新決策，重置眨眼與觸碰反應。 */
+  let safeSince: number | null = null;
+  const stableSafeIdle = (now: number): BehaviorSnapshot => safeIdle((safeSince ??= now));
+
   /** 沒有可用 session：安全決策，不計分。 */
   const safeReply = (req: BehaviorRequest): BehaviorReply => {
     bindGameSession(null);
     lastKey = null;
-    return compose(req, safeIdle(req.nowMs), { now: req.nowMs, changed: false });
+    return compose(req, stableSafeIdle(req.nowMs), { now: req.nowMs, changed: false });
   };
 
   /** 結算例外：上一個有效決策；尚無則安全 `idle`。 */
   const fallbackReply = (req: BehaviorRequest, now: number): BehaviorReply => {
     firstTapAt = null;
-    return compose(req, lastGood ?? safeIdle(now), { now, changed: false });
+    return compose(req, lastGood ?? stableSafeIdle(now), { now, changed: false });
   };
 
   const applyStimulus = async (

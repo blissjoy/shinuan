@@ -254,6 +254,15 @@ class BehaviorBridgeClientFixtureTest {
   }
 
   @Test
+  fun traceIgnoresSeqFromAnotherSession() {
+    val h = harness()
+    h.ask(BridgeRequestReason.TICK)
+    h.uptime = 12
+    h.client.onReply(reply(1, null).replace(h.sessionId, "old-session"))
+    assertEquals(listOf("BRIDGE seq=-1 rtt=-1 applied=false reason=SESSION_MISMATCH mode=NORMAL"), h.traces)
+  }
+
+  @Test
   fun landedStimulusAndPlatformIdSerialize() {
     val h = harness()
     h.client.request(

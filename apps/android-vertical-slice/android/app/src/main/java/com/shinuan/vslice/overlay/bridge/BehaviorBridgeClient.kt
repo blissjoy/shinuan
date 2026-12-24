@@ -103,7 +103,7 @@ internal class BehaviorBridgeClient(
       }
     }
     val seq = reply.seq
-    if (reply.sessionId != sessionId) return drop(BridgeDropReason.SESSION_MISMATCH, seq)
+    if (reply.sessionId != sessionId) return drop(BridgeDropReason.SESSION_MISMATCH) // 別次放養的 seq 不得對到本次的送出時間
     if (seq <= lastAppliedSeq) return drop(BridgeDropReason.NOT_NEWER, seq)
     val now = uptimeMs()
     val onTime = pending.remove(seq) != null

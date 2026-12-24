@@ -342,7 +342,11 @@ describe('沒有可用 session', () => {
     await s.send(T0 + 1000);
     const pet = s.pet();
     s.host.lockForFutureSave();
-    expectSafe(await s.send(T0 + 2000, [head]));
+    const first = await s.send(T0 + 2000, [head]);
+    const second = await s.send(T0 + 3000);
+    expectSafe(first);
+    expectSafe(second);
+    expect(second.startedAt, '同一個安全待機不得每次都變成新決策').toBe(first.startedAt);
     expect(s.pet()).toEqual(pet);
     expect(s.io.sets).toBe(0);
   });
