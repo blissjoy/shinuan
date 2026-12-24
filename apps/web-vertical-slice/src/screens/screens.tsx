@@ -6,6 +6,9 @@ import { Fragment, type CSSProperties, type Ref } from 'react';
 import type { KittenView } from '@shinuan/adoption-flow';
 import type { TouchRegion } from '@shinuan/cat-rive-bridge';
 import {
+  BOWL_KIND,
+  BOWL_PANEL_RECT,
+  BOWL_TAP_RECTS,
   HOME_ACTION_LABELS,
   HOME_BACKGROUND_RECT,
   HOME_FURNITURE,
@@ -15,9 +18,12 @@ import {
   HOME_ROOM_VIEW,
   HOME_SHADOW_LAYERS,
   HOME_STAGE_MAX_WIDTH,
+  bowlFreshnessLayer,
+  bowlPanel,
   catRoomRect,
   cueRoomRect,
   formatNeedsLine,
+  formatStreakLine,
   furnitureImageRect,
   homeBowls,
   homeCueIcon,
@@ -28,6 +34,10 @@ import {
   propShadowLayers,
   toStagePercent,
   visiblePropImage,
+  type BowlButtonId,
+  type BowlKind,
+  type HomeBowlId,
+  type HomeCareView,
   type HomeFurnitureId,
   type HomePropImageId,
   type HomeState,
@@ -122,6 +132,10 @@ interface HomeScreenProps {
   readonly home: HomeState;
   /** 需求與積分；尚無 GameState 時為 null。 */
   readonly needs: NeedsAndCoins | null;
+  /** 貓碗、食性與連續照顧（#350）；尚無 GameState 時為 null。 */
+  readonly care: HomeCareView | null;
+  readonly onBowl: (bowl: BowlKind) => void;
+  readonly onBowlButton: (button: BowlButtonId) => void;
   readonly notice: string | null;
   /** 存檔版本較新：互動全部停用。 */
   readonly futureLocked: boolean;
@@ -136,10 +150,12 @@ interface HomeScreenProps {
 }
 
 export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
-  const { name, kitten, home, needs, notice, onShop, onSettings } = props;
+  const { name, kitten, home, needs, care, notice, onShop, onSettings } = props;
   const sleeping = isHomeSleeping(home);
   const cueId = homeCueIcon(home);
-  const bowlLevels = homeBowls(home);
+  const bowlLevels = homeBowls(care);
+  const openBowl = home.bowlPanel;
+  const panel = care === null || openBowl === undefined ? null : bowlPanel(care, openBowl.bowl, openBowl.confirm);
   const off = homeInteractionDisabled(props.futureLocked);
   return (
     <section className="screen home home-room" data-testid="screen-home">
@@ -158,12 +174,15 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
         {HOME_PROPS.map((p) => {
           const rect = furnitureImageRect(p);
           const visible = visiblePropImage(p.id, bowlLevels);
+          const freshness = p.id === 'toy_ball_yarn' || care === null ? null : care.bowls[BOWL_KIND[p.id]].freshness;
+          const stale = p.id === 'toy_ball_yarn' ? null : bowlFreshnessLayer(p, bowlLevels[p.id], freshness);
           return (
-            <div key={p.id} data-testid={`home-prop-${p.id}`} data-image={visible}>
+            <div key={p.id} data-testid={`home-prop-${p.id}`} data-image={visible} data-freshness={freshness ?? undefined}>
               {/* 各狀態圖先全部載入、只切換顯示，換圖時才不會閃一下空白。 */}
               {p.images.map((image) => (
                 <img key={image} className="home-layer" style={{ ...at(rect), opacity: image === visible ? 1 : 0 }} src={PROP_URLS[image]} alt="" aria-hidden="true" />
               ))}
+              {stale !== null && <Shadow layer={stale} />}
               {sleeping && <NightTint rect={rect} url={PROP_URLS[visible]} />}
             </div>
           );
@@ -172,14 +191,36 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
         <div className="home-cat" style={at(catRoomRect())}>
           <RiveStage kitten={kitten} stageRef={props.stageRef} onReady={props.onStageReady} onStageTap={homeStageTapDisabled(props.futureLocked) ? undefined : props.onPet} />
         </div>
+        {care !== null && !homeStageTapDisabled(props.futureLocked) && (Object.keys(BOWL_TAP_RECTS) as HomeBowlId[]).map((id) => (
+          <button key={id} type="button" className="home-bowl-tap" style={at(BOWL_TAP_RECTS[id])} aria-label={id === 'food_bowl' ? '飼料碗' : '水碗'} onClick={() => props.onBowl(BOWL_KIND[id])} data-testid={`btn-${id}`} />
+        ))}
         {cueId !== null && <img className="home-cue" style={at(cueRoomRect(true))} alt="" aria-hidden="true" src={ICON_URLS[cueId]} />}
+        {panel !== null && (
+          <div className="home-bowl-panel-area" style={at(BOWL_PANEL_RECT)}>
+            <div className={`card home-bowl-panel ${pairClass('card.text')}`} role="group" aria-label="貓碗" data-testid="bowl-panel">
+              <p className="home-bowl-title">
+                {panel.dot !== null && <span className="home-bowl-dot" aria-hidden="true" style={{ backgroundColor: panel.dot }} />}
+                {panel.title}
+              </p>
+              {panel.detail !== null && <p className={pairClass('card.textSecondary')}>{panel.detail}</p>}
+              <div className="nav-row">
+                {panel.buttons.map((b) => (
+                  <Button key={b.id} kind="secondary" onClick={() => props.onBowlButton(b.id)} testId={`btn-bowl-${b.id}`}>
+                    {b.label}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
         <p className={`heading home-title ${pairClass('card.text')}`}>
           歡迎回家，<span data-testid="adopted-name">{name}</span>！
         </p>
       </div>
       <div className="home-content">
-        <p className={`home-hint ${pairClass('page.text')}`} role="status" data-testid="home-feedback">{homeFeedbackText(home)}</p>
+        <p className={`home-hint ${pairClass('page.text')}`} role="status" data-testid="home-feedback">{homeFeedbackText(home, care)}</p>
         {needs !== null ? <p className={`home-hint ${pairClass('page.textSecondary')}`} data-testid="home-needs">{formatNeedsLine(needs)}</p> : null}
+        {care !== null ? <p className={`home-hint ${pairClass('page.textSecondary')}`} data-testid="home-streak">{formatStreakLine(care.streak)}</p> : null}
         {notice !== null ? <ErrorBanner message={notice} testId="home-notice" /> : null}
         <div className="nav-row" role="group" aria-label="照護互動">
           <Button kind="secondary" onClick={() => props.onPet()} disabled={off.pet} testId="btn-home-pet">

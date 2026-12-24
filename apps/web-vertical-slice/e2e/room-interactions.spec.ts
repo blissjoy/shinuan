@@ -52,21 +52,28 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
   };
   await expectBowl('food_bowl', 'empty');
   await expectBowl('water_bowl', 'empty');
-  for (const [action, bowl, other] of [['eat', 'food_bowl', 'water_bowl'], ['water', 'water_bowl', 'food_bowl']] as const) {
+  // 放碗後食物留在碗裡（剛領養不餓，不會立刻吃完）；再按一次提示還是滿的。
+  for (const [action, bowl, filled, full] of [['eat', 'food_bowl', '飼料裝滿了 🐟', '飼料還是滿的，也很新鮮'], ['water', 'water_bowl', '水裝滿了 💧', '水還是滿的，也很新鮮']] as const) {
     await id('btn-home-' + action).click();
+    await expect(id('home-feedback')).toHaveText(filled);
     await expectBowl(bowl, 'full');
-    await expectBowl(other, 'empty');
-    if (action === 'eat') expect(await read()).toMatchObject({ coreAnimIndex: 4, mouthExprIndex: 2 });
-    else await expect(id('home-feedback')).toHaveText('喝水中… 💧');
-    await page.waitForTimeout(450);
+    await id('btn-home-' + action).click();
+    await expect(id('home-feedback')).toHaveText(full);
     await page.screenshot({ path: info.outputPath(action + '.png') });
-    await expectBowl(bowl, 'empty');
   }
-  // 快速連按：餵食播放中再按不會重播或重複結算；結束後恢復空碗。
-  for (let i = 0; i < 3; i++) await id('btn-home-eat').click();
-  await expectBowl('food_bowl', 'full');
-  await expectBowl('water_bowl', 'empty');
+  await expect(id('home-streak')).toContainText('餵食✓ 喝水✓ 陪伴✓');
+  // 點碗：顯示新鮮度與份數；倒掉後變空碗、沒有倒掉按鈕。
+  await id('btn-food_bowl').click();
+  await expect(id('bowl-panel')).toContainText('飼料・還很新鮮');
+  await expect(id('bowl-panel')).toContainText('剩 3／3 份');
+  await page.screenshot({ path: info.outputPath('bowl-panel.png') });
+  await id('btn-bowl-empty').click();
+  await expect(id('bowl-panel')).toHaveCount(0);
   await expectBowl('food_bowl', 'empty');
+  await id('btn-food_bowl').click();
+  await expect(id('bowl-panel')).toContainText('飼料碗是空的');
+  await expect(id('btn-bowl-empty')).toHaveCount(0);
+  await id('btn-bowl-close').click();
   await id('btn-home-sleep').click();
   await expect(id('home-bg')).toHaveAttribute('src', /cozy_night_empty/);
   await expect(page.locator('.home-cue')).toHaveAttribute('src', /sleep_zzz/);
@@ -77,7 +84,7 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
     await expect(id('home-feedback')).toHaveText('睡覺中，先叫醒牠');
     expect(await read()).toEqual(sleep);
     await expectBowl('food_bowl', 'empty');
-    await expectBowl('water_bowl', 'empty');
+    await expectBowl('water_bowl', 'full');
   }
   await canvas.click({ position: { x: box.width / 2, y: box.height * 0.36 } });
   await move();

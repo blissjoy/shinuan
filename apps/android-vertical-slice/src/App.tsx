@@ -46,6 +46,7 @@ import {
   createPetCareHost,
   loadAdoptedSave,
   type AdoptedSaveLoad,
+  type HomeCareView,
   type HomeController,
   type HomeState,
   type NeedsAndCoins,
@@ -280,6 +281,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const [intro, setIntro] = useState(false);
   const [corrupt, setCorrupt] = useState<string | null>(boot.corruptReason);
   const [needs, setNeeds] = useState<NeedsAndCoins | null>(null);
+  const [care, setCare] = useState<HomeCareView | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   /** #325 PR-2c：`health-test` 切換後觸發重繪。 */
   const [, setTestRevision] = useState(0);
@@ -313,6 +315,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         setTimer: (fn, ms) => setTimeout(fn, ms),
         clearTimer: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
         onNeeds: setNeeds,
+        onCare: setCare,
         pushCritical: (v) => stageRef.current?.setHealthCritical(v) ?? Promise.resolve(null),
         displayCritical: bridgeTestControls.displayCritical,
         onNotice: setNotice,
@@ -351,6 +354,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       setHissing: (v) => stageRef.current?.setHissing(v) ?? Promise.resolve(null),
       applyPose: (pose) => stageRef.current?.applyPose(pose?.rive ?? null) ?? Promise.resolve(null),
       interact: petCare.interact,
+      needsBowlConfirm: petCare.needsBowlConfirm,
       setTimer: (fn, ms) => setTimeout(fn, ms),
       clearTimer: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
       onChange: setHome,
@@ -907,6 +911,9 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           onSleepToggle={() => void (home.isSleeping ? homeRef.current?.wake() : homeRef.current?.sleep())}
           onWater={() => void homeRef.current?.water()}
           needs={needs === null ? null : bridgeTestControls.displayNeeds(needs)}
+          care={care}
+          onBowl={(bowl) => homeRef.current?.tapBowl(bowl)}
+          onBowlButton={(button) => void homeRef.current?.pressBowl(button)}
           notice={futureLocked ? FUTURE_SAVE_NOTICE : notice}
           futureLocked={futureLocked}
           overlay={

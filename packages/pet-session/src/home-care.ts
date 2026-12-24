@@ -1,0 +1,134 @@
+/**
+ * 首頁的貓碗、食性與連續照顧（手機與網頁共用，#350；PRD v2.1.36 §3.2、§8.C.3、§8.C.4、§8.D）。
+ * 只把 Game Core 的狀態換成畫面內容；份數、新鮮度與天數都由 Game Core 計算。
+ */
+import {
+  BOWL_CAPACITY,
+  CARE_STREAK_REWARD_COINS,
+  CARE_STREAK_REWARD_DAYS,
+  ECONOMY_COIN_REASONS,
+  ECONOMY_REJECTION_REASONS,
+  careStreakStatus,
+} from '@shinuan/game-core';
+import type { CareStreakStatus, GameEngine } from '@shinuan/game-core';
+import type { AdoptedGameConfig } from './adopted-save';
+import { EAT_ITEM_ID, WATER_ITEM_ID, type GameSessionEngineResult } from './game-session';
+
+type ViewModel = ReturnType<GameEngine['getViewModel']>;
+export type HomeBowls = NonNullable<ViewModel['bowls']>;
+export type BowlKind = keyof HomeBowls;
+export type BowlFreshness = NonNullable<HomeBowls['food']['freshness']>;
+type RevealedTraits = NonNullable<ViewModel['revealedFeedingTraits']>;
+
+export interface HomeCareView {
+  readonly bowls: HomeBowls;
+  readonly traits: RevealedTraits;
+  readonly streak: CareStreakStatus;
+  /** 碗裡是還能吃的背包食物：倒掉或換掉前要先確認（§8.C.4 第 1 點）。 */
+  readonly valuable: Readonly<Record<BowlKind, boolean>>;
+}
+
+const FREE_ITEM: Readonly<Record<BowlKind, string>> = { food: EAT_ITEM_ID, water: WATER_ITEM_ID };
+
+export function homeCareView(engine: GameEngine, config: AdoptedGameConfig, now: number, timezoneOffsetMinutes: number): HomeCareView | null {
+  const { bowls, revealedFeedingTraits } = engine.getViewModel();
+  if (bowls === undefined || revealedFeedingTraits === undefined) return null;
+  const { pet, dailyLimits } = engine.getState();
+  const valuable = (kind: BowlKind): boolean => {
+    const { itemId, freshness } = bowls[kind];
+    if (itemId === null || freshness === null || freshness === 'spoiled') return false;
+    return config.foodCatalog.items.find((i) => i.itemId === itemId)?.vendorInfo.productType !== 'free';
+  };
+  return {
+    bowls,
+    traits: revealedFeedingTraits,
+    streak: careStreakStatus(dailyLimits.careStreak, now, timezoneOffsetMinutes, pet.isCarePaused),
+    valuable: { food: valuable('food'), water: valuable('water') },
+  };
+}
+
+export type BowlAction = 'fill' | 'empty';
+
+/** 此操作會不會倒掉還能吃的背包食物。 */
+export function bowlActionNeedsConfirm(care: HomeCareView | null, kind: BowlKind, action: BowlAction): boolean {
+  if (care === null || !care.valuable[kind]) return false;
+  return action === 'empty' || care.bowls[kind].itemId !== FREE_ITEM[kind];
+}
+
+/** 放碗、倒碗的結果與獎勵（依 Game Core 事件）。 */
+export interface CareOutcome {
+  readonly bowl: 'filled' | 'full' | 'emptied' | null;
+  /** 本次發放的連續照顧獎勵積分；沒有為 0。 */
+  readonly reward: number;
+}
+
+export function careOutcome(result: GameSessionEngineResult): CareOutcome {
+  let bowl: CareOutcome['bowl'] = null;
+  let reward = 0;
+  for (const e of result.events) {
+    if (e.type === 'BowlFilled') bowl = 'filled';
+    else if (e.type === 'BowlEmptied') bowl = 'emptied';
+    else if (e.type === 'CommandRejected' && e.reason === ECONOMY_REJECTION_REASONS.BOWL_ALREADY_FULL) bowl = 'full';
+    else if (e.type === 'CoinsChanged' && e.reason === ECONOMY_COIN_REASONS.CARE_STREAK_REWARD) reward += e.delta;
+  }
+  return { bowl, reward };
+}
+
+const BOWL_NAME: Readonly<Record<BowlKind, string>> = { food: '飼料', water: '水' };
+const FRESHNESS_TEXT: Readonly<Record<BowlFreshness, string>> = { fresh: '還很新鮮', stale: '不太新鮮了', spoiled: '該換新的了' };
+const FRESHNESS_DOT: Readonly<Record<BowlFreshness, string>> = { fresh: '#6EA55A', stale: '#E1A53C', spoiled: '#968C82' };
+const TRAIT_TEXT: Readonly<Record<BowlKind, Readonly<Record<'low' | 'normal' | 'high', string>>>> = {
+  food: { low: '食慾：不愛吃', normal: '食慾：普通', high: '食慾：很愛吃' },
+  water: { low: '喝水：不愛喝', normal: '喝水：普通', high: '喝水：很愛喝' },
+};
+const TRAIT_KEY = { food: 'appetite', water: 'thirst' } as const;
+
+export type BowlButtonId = 'empty' | 'confirm' | 'close';
+
+export interface BowlPanel {
+  readonly title: string;
+  /** 新鮮度圓點顏色；空碗為 null。 */
+  readonly dot: string | null;
+  readonly detail: string | null;
+  readonly buttons: readonly { readonly id: BowlButtonId; readonly label: string }[];
+}
+
+/** 點碗面板的內容；`confirm` 為等待確認的操作。 */
+export function bowlPanel(care: HomeCareView, kind: BowlKind, confirm: BowlAction | null): BowlPanel {
+  const b = care.bowls[kind];
+  const level = care.traits[TRAIT_KEY[kind]];
+  const trait = level === null ? null : TRAIT_TEXT[kind][level];
+  const close = { id: 'close', label: '關閉' } as const;
+  if (b.freshness === null) return { title: `${kind === 'food' ? '飼料碗' : '水碗'}是空的`, dot: null, detail: trait, buttons: [close] };
+  const base = { title: `${care.valuable[kind] ? '背包食物' : BOWL_NAME[kind]}・${FRESHNESS_TEXT[b.freshness]}`, dot: FRESHNESS_DOT[b.freshness] };
+  if (confirm !== null) {
+    return {
+      ...base,
+      detail: '碗裡是背包的食物，還可以吃，倒掉不會退回。',
+      buttons: [{ id: 'confirm', label: confirm === 'empty' ? '確定倒掉' : '換成免費的' }, { id: 'close', label: '先不要' }],
+    };
+  }
+  const left = `剩 ${b.servings}／${BOWL_CAPACITY[kind]} 份`;
+  return { ...base, detail: trait === null ? left : `${left}　${trait}`, buttons: [{ id: 'empty', label: '倒掉' }, close] };
+}
+
+export function bowlFeedback(kind: BowlKind, outcome: CareOutcome): string | null {
+  switch (outcome.bowl) {
+    case 'filled':
+      return kind === 'food' ? '飼料裝滿了 🐟' : '水裝滿了 💧';
+    case 'full':
+      return kind === 'food' ? '飼料還是滿的，也很新鮮' : '水還是滿的，也很新鮮';
+    case 'emptied':
+      return kind === 'food' ? '飼料倒掉了' : '水倒掉了';
+    default:
+      return null;
+  }
+}
+
+export const rewardFeedback = (coins: number): string => `連續照顧 ${CARE_STREAK_REWARD_DAYS} 天，得到 ${coins} 積分 🎉`;
+
+/** 連續照顧進度列。 */
+export function formatStreakLine({ days, fed, watered, interacted }: CareStreakStatus): string {
+  const mark = (done: boolean): string => (done ? '✓' : '－');
+  return `連續照顧 ${days}／${CARE_STREAK_REWARD_DAYS} 天（滿 ${CARE_STREAK_REWARD_DAYS} 天 +${CARE_STREAK_REWARD_COINS} 積分）　今天：餵食${mark(fed)} 喝水${mark(watered)} 陪伴${mark(interacted)}`;
+}

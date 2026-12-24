@@ -1590,6 +1590,39 @@ select {
   object-fit: contain;
 }
 
+/* 貓碗：點擊範圍與說明面板（#350） */
+.home-bowl-tap {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.home-bowl-panel-area {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  pointer-events: none;
+}
+.home-bowl-panel {
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: calc(var(--space-unit) * 2) calc(var(--space-unit) * 3);
+  pointer-events: auto;
+}
+.home-bowl-panel p { margin: 0; }
+.home-bowl-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-unit);
+  font-weight: 700;
+}
+.home-bowl-dot {
+  width: calc(var(--space-unit) * 3);
+  height: calc(var(--space-unit) * 3);
+  border-radius: 50%;
+}
+
 .home-title {
   position: absolute;
   top: calc(var(--space-unit) * 2);

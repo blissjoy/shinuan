@@ -1,15 +1,16 @@
 /**
  * Home Tier 1 互動純邏輯（純 TS，不 import react-native；計時器以依賴注入，Node 可測）。
  *
- * 純前端暫態：互動時長與連戳哈氣數值引用 Game Core 常數（單一來源），不寫存檔。coreAnimIndex 對照：0 idle、3 睡覺、4 吃、5 摸頭。
+ * 純前端暫態：互動時長與連戳哈氣數值引用 Game Core 常數（單一來源），不寫存檔。coreAnimIndex 對照：0 idle、3 睡覺、5 摸頭。
  *
- * 重複觸發策略（決定）：動作播放中（pet／eat 計時進行中）再次 pet／eat 一律「忽略」，不重啟計時，
- *   也不給 feedback；播完回 idle 後才可再次觸發。喝水只動 feedback，重複觸發會「重啟」feedback 計時。
+ * 重複觸發策略（決定）：摸頭播放中再次摸頭一律「忽略」，不重啟計時，也不給 feedback；播完回 idle 後才可再次觸發。
+ *   餵食、喝水只動 feedback，重複觸發會「重啟」feedback 計時。
  * 睡眠中 pet／eat／water 被忽略並給 feedback「睡覺中，先叫醒牠」（同樣 FEEDBACK_MS 後清除）。
- * sleep 於 pet／eat 播放中觸發：取消該動作計時並直接進入睡眠。
+ * sleep 於 pet 播放中觸發：取消該動作計時並直接進入睡眠。
  * 連戳哈氣（D-263-37）：不再由 App 重寫窗口邏輯。點身體下半部（摸背 back 或尾巴 tail）走 `interact('poke')`（Game Core `PokePet`），
  *   其餘走 `interact('pet')`（`PetCat`）；是否哈氣完全依 engine 回傳的行為決策（`hiss`）。哈氣表現（4 秒、中斷進行中動畫）為純前端動畫。
- * 餵食走 `interact('eat')`（`FeedPet(free_basic_kibble)`）、喝水走 `interact('water')`（`DrinkWater(free_fresh_water)`）；
+ * 餵食走 `interact('eat')`、喝水走 `interact('water')`：把免費飼料／水補滿碗（`FillBowl`，#350）；貓吃不吃由 Game Core 決定，
+ *   吃喝動作與其他沒互動姿勢一樣由 `setBasePose` 交入。點碗開啟小面板，可倒掉（`EmptyBowl`）；會倒掉還能吃的背包食物時先確認。
  * 沒有互動時的姿勢（#338）：`setBasePose` 交入 Game Core 決策換算的姿勢；互動、哈氣或手動睡眠進行中先記住，結束後套用最新姿勢。
  *   舞台未提供 `applyPose` 或尚未收到姿勢時，回到站立待機。
  *   interact 回 `ok:false`（儲存失敗／時鐘回撥／存檔版本較新）時該次互動不播動畫，只顯示提示。未提供 interact 時只做動畫（測試用）。
@@ -17,23 +18,22 @@
 
 import type { TouchRegion } from '@shinuan/cat-rive-bridge';
 import { BEHAVIOR_CONSTANTS } from '@shinuan/game-core';
-import type { NeedsAndCoins, SessionActionResult } from './game-session';
+import type { InteractionKind, NeedsAndCoins, SessionActionResult } from './game-session';
+import { bowlFeedback, careOutcome, rewardFeedback, type BowlAction, type BowlButtonId, type BowlKind, type CareOutcome } from './home-care';
 import type { HomePose } from './home-pose';
 
 export const PET_MS = BEHAVIOR_CONSTANTS.INTERACTION_DURATION_PET_MS;
-export const EAT_MS = BEHAVIOR_CONSTANTS.INTERACTION_DURATION_EAT_MS;
-export const WATER_MS = BEHAVIOR_CONSTANTS.INTERACTION_DURATION_WATER_MS;
 export const SLEEP_BLOCK_MS = 2000;
+/** 放碗、倒碗結果提示的顯示時間。 */
+export const FEEDBACK_MS = 2000;
 export const HISS_MS = BEHAVIOR_CONSTANTS.NEGATIVE_REACTION_DURATION_MS;
 /** 互動失敗提示（儲存失敗、時鐘回撥）的顯示時間。 */
 export const NOTICE_MS = 3000;
 
 export const ANIM_IDLE = 0;
 export const ANIM_SLEEP = 3;
-export const ANIM_EAT = 4;
 export const ANIM_PET = 5;
 
-export const WATER_FEEDBACK = '喝水中… 💧';
 export const SLEEPING_BLOCK_FEEDBACK = '睡覺中，先叫醒牠';
 
 export interface HomeState {
@@ -44,18 +44,20 @@ export interface HomeState {
   readonly region?: TouchRegion | undefined;
   /** 沒有互動時正在顯示的姿勢；互動、哈氣或手動睡眠中為 undefined。 */
   readonly pose?: HomePose | undefined;
+  /** 開啟中的貓碗面板；`confirm` 為等待玩家確認的操作。 */
+  readonly bowlPanel?: { readonly bowl: BowlKind; readonly confirm: BowlAction | null } | undefined;
 }
 
-export type InteractKind = 'pet' | 'poke' | 'eat' | 'water';
+export type InteractKind = InteractionKind;
 export type InteractOutcome =
-  | { readonly ok: true; /** engine 行為決策為哈氣（turn_back_angry＋hiss）。 */ readonly hiss: boolean }
+  | { readonly ok: true; /** engine 行為決策為哈氣（turn_back_angry＋hiss）。 */ readonly hiss: boolean; readonly care?: CareOutcome }
   | { readonly ok: false; readonly message: string };
 
 /** Game Session 結果 → 首頁控制器用的精簡結果（哈氣依 engine 回傳的行為決策）。 */
 export function outcomeFromSession(r: SessionActionResult): InteractOutcome {
   if (!r.ok) return { ok: false, message: r.message };
   const b = r.result.viewModel.behavior;
-  return { ok: true, hiss: b.animationId === 'turn_back_angry' && b.soundId === 'hiss' };
+  return { ok: true, hiss: b.animationId === 'turn_back_angry' && b.soundId === 'hiss', care: careOutcome(r.result) };
 }
 
 /** 首頁需求與積分文字列（整數，無條件捨去）。 */
@@ -80,6 +82,8 @@ export interface HomeControllerDeps {
   applyPose?: (pose: HomePose | null) => Promise<unknown>;
   /** 互動結算入口（App 接 Game Session；#325 橋接亦經同一入口）。未提供時只做動畫。 */
   interact?: (kind: InteractKind) => Promise<InteractOutcome>;
+  /** 此操作會倒掉還能吃的背包食物，須先確認；未提供視為不必。 */
+  needsBowlConfirm?: (bowl: BowlKind, action: BowlAction) => boolean;
   setTimer: (fn: () => void, ms: number) => unknown;
   clearTimer: (handle: unknown) => void;
   onChange: (state: HomeState) => void;
@@ -92,6 +96,10 @@ export interface HomeController {
   sleep(): Promise<void>;
   wake(): Promise<void>;
   water(): Promise<void>;
+  /** 點碗：開啟或關閉該碗的面板。 */
+  tapBowl(bowl: BowlKind): void;
+  /** 面板按鈕：倒掉（需要確認時先詢問）、確認、關閉。 */
+  pressBowl(button: BowlButtonId): Promise<void>;
   syncStage(): Promise<void>;
   /** 更新沒互動時的姿勢；內容相同時不重寫舞台。 */
   setBasePose(pose: HomePose): void;
@@ -230,7 +238,23 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       showFeedback(r.message, NOTICE_MS);
       return null;
     }
+    if (r.care !== undefined && r.care.reward > 0) showFeedback(rewardFeedback(r.care.reward), NOTICE_MS);
     return r;
+  };
+
+  const runBowl = async (bowl: BowlKind, action: BowlAction): Promise<void> => {
+    const r = await settle(action === 'empty' ? (bowl === 'food' ? 'empty_food' : 'empty_water') : bowl === 'food' ? 'eat' : 'water');
+    if (r === null || !r.ok || r.care === undefined || r.care.reward > 0) return; // 獎勵提示優先
+    const text = bowlFeedback(bowl, r.care);
+    if (text !== null) showFeedback(text, FEEDBACK_MS);
+  };
+  const fill = async (bowl: BowlKind): Promise<void> => {
+    if (disposed || blockedBySleep()) return;
+    if (deps.needsBowlConfirm?.(bowl, 'fill') === true) {
+      emit({ bowlPanel: { bowl, confirm: 'fill' } });
+      return;
+    }
+    await runBowl(bowl, 'fill');
   };
 
   return {
@@ -248,12 +272,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       }
       await playTimed(ANIM_PET, PET_MS, region);
     },
-    async eat() {
-      if (disposed || blockedBySleep()) return;
-      if (state.coreAnimIndex !== ANIM_IDLE || actionTimer !== null) return; // 播放中：忽略，不結算
-      if ((await settle('eat')) === null || disposed) return;
-      await playTimed(ANIM_EAT, EAT_MS);
-    },
+    eat: () => fill('food'),
     async sleep() {
       if (disposed || state.isSleeping) return;
       const wasHissing = state.hissing === true;
@@ -277,10 +296,21 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
         if (!disposed && transition === generation && state.coreAnimIndex === ANIM_IDLE) await rest();
       });
     },
-    async water() {
-      if (disposed || blockedBySleep()) return;
-      if ((await settle('water')) === null || disposed) return;
-      showFeedback(WATER_FEEDBACK, WATER_MS); // 只出現 feedback，不借用 eat，coreAnimIndex 不變
+    water: () => fill('water'),
+    tapBowl(bowl) {
+      if (disposed) return;
+      emit({ bowlPanel: state.bowlPanel?.bowl === bowl ? undefined : { bowl, confirm: null } });
+    },
+    async pressBowl(button) {
+      const panel = state.bowlPanel;
+      if (disposed || panel === undefined) return;
+      if (button === 'empty' && deps.needsBowlConfirm?.(panel.bowl, 'empty') === true) {
+        emit({ bowlPanel: { bowl: panel.bowl, confirm: 'empty' } });
+        return;
+      }
+      emit({ bowlPanel: undefined });
+      if (button === 'empty') await runBowl(panel.bowl, 'empty');
+      else if (button === 'confirm' && panel.confirm !== null) await runBowl(panel.bowl, panel.confirm);
     },
     syncStage() {
       return enqueue(async () => {

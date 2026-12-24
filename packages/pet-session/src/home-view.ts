@@ -1,7 +1,8 @@
 /** 首頁畫面狀態的共用推導（手機與網頁顯示一致，#338）。 */
-import { ANIM_EAT, ANIM_PET, WATER_FEEDBACK, type HomeState } from './home-controller';
+import type { BowlKind, HomeCareView } from './home-care';
+import { ANIM_PET, type HomeState } from './home-controller';
 import type { HomePose } from './home-pose';
-import { homeBowlLevels, type HomeBowlLevels } from './home-room';
+import type { HomeBowlId, HomeBowlLevels } from './home-room';
 
 /** 首頁照護按鈕文字。 */
 export const HOME_ACTION_LABELS = { pet: '摸頭', eat: '餵食', water: '喝水', sleep: '睡覺', wake: '醒來' } as const;
@@ -19,10 +20,18 @@ export function homeCueIcon(home: HomeState): HomePose['iconId'] {
   return home.pose?.iconId ?? null;
 }
 
-export function homeBowls(home: HomeState): HomeBowlLevels {
-  return homeBowlLevels({ sleeping: isHomeSleeping(home), eating: home.coreAnimIndex === ANIM_EAT, drinking: home.feedback === WATER_FEEDBACK });
+export const BOWL_KIND: Readonly<Record<HomeBowlId, BowlKind>> = { food_bowl: 'food', water_bowl: 'water' };
+
+/** 兩個碗目前要顯示的存量；尚無資料時為空碗。 */
+export function homeBowls(care: HomeCareView | null): HomeBowlLevels {
+  return { food_bowl: care?.bowls.food.fill ?? 'empty', water_bowl: care?.bowls.water.fill ?? 'empty' };
 }
 
-export function homeFeedbackText(home: HomeState): string | null {
-  return home.feedback ?? (isHomeSleeping(home) ? SLEEPING_FEEDBACK : null);
+export function homeFeedbackText(home: HomeState, care: HomeCareView | null): string | null {
+  if (home.feedback !== null) return home.feedback;
+  if (isHomeSleeping(home)) return SLEEPING_FEEDBACK;
+  if (home.pose?.iconId !== 'sweat') return null;
+  // 💦 只出現在聞碗撇頭：碗裡壞了是不吃，否則是傲嬌貓先嫌一下再吃。
+  const spoiled = care !== null && (care.bowls.food.freshness === 'spoiled' || care.bowls.water.freshness === 'spoiled');
+  return spoiled ? '聞一聞，不想吃 💦' : '聞一聞… 💦';
 }

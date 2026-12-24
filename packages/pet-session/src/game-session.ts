@@ -27,7 +27,8 @@ export const CLOCK_ROLLBACK_MESSAGE = '手機時間異常，暫時無法互動';
 /** 小幅時鐘倒退的夾值上限（D-263-20、契約 §7.3 第 2 點）；超過才視為真正回撥。 */
 export const CLOCK_CLAMP_MS = 5000;
 
-export type InteractionKind = 'pet' | 'poke' | 'eat' | 'water';
+/** `eat`／`water`：把免費飼料／水補滿碗（§8.C.4）；`empty_*`：倒掉。 */
+export type InteractionKind = 'pet' | 'poke' | 'eat' | 'water' | 'empty_food' | 'empty_water';
 export const EAT_ITEM_ID = 'free_basic_kibble';
 export const WATER_ITEM_ID = 'free_fresh_water';
 
@@ -129,9 +130,13 @@ export function commandFor(kind: InteractionKind, timestamp: number): GameSessio
     case 'poke':
       return { type: 'PokePet', timestamp };
     case 'eat':
-      return { type: 'FeedPet', timestamp, itemId: EAT_ITEM_ID };
+      return { type: 'FillBowl', timestamp, bowl: 'food', itemId: EAT_ITEM_ID };
     case 'water':
-      return { type: 'DrinkWater', timestamp, itemId: WATER_ITEM_ID };
+      return { type: 'FillBowl', timestamp, bowl: 'water', itemId: WATER_ITEM_ID };
+    case 'empty_food':
+      return { type: 'EmptyBowl', timestamp, bowl: 'food' };
+    case 'empty_water':
+      return { type: 'EmptyBowl', timestamp, bowl: 'water' };
   }
 }
 
