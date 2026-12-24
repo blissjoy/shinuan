@@ -140,7 +140,7 @@ function CatLayer({ position, maxOffset, children }: { position: CatPosition; ma
   useLayoutEffect(() => position.subscribe((offset) => {
     if (box.current) box.current.style.transform = `translateX(${Math.min(offset, maxOffset ?? offset) * 100}%)`;
   }), [position, maxOffset]);
-  return <div ref={box} className="home-layer home-cat-layer">{children}</div>;
+  return <div ref={box} className="home-cat-layer">{children}</div>;
 }
 
 function Shadow({ layer }: { layer: ShadowLayer }): React.JSX.Element {
