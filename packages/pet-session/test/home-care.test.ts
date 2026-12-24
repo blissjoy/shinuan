@@ -1,0 +1,117 @@
+/** #350：貓碗面板、提示文字與控制器流程（手機與網頁共用）。開發自測不等於獨立 QA 驗收。 */
+import { describe, expect, it } from 'vitest';
+import {
+  bowlPanel,
+  createHomeController,
+  formatStreakLine,
+  homeBowls,
+  homeFeedbackText,
+  type BowlAction,
+  type BowlFreshness,
+  type HomeCareView,
+  type HomePose,
+  type InteractKind,
+  type InteractOutcome,
+} from '../src/index';
+
+const view = (freshness: BowlFreshness | null, patch: Partial<HomeCareView> = {}): HomeCareView => ({
+  bowls: {
+    food: { itemId: freshness === null ? null : 'free_basic_kibble', servings: freshness === null ? 0 : 2, fill: freshness === null ? 'empty' : 'half', freshness },
+    water: { itemId: null, servings: 0, fill: 'empty', freshness: null },
+  },
+  traits: { appetite: null, thirst: null },
+  streak: { days: 0, fed: false, watered: false, interacted: false },
+  valuable: { food: false, water: false },
+  ...patch,
+});
+
+describe('點碗面板', () => {
+  it('三種新鮮度的文字與圓點；空碗沒有倒掉', () => {
+    expect(bowlPanel(view('fresh'), 'food', null)).toMatchObject({ title: '飼料・還很新鮮', detail: '剩 2／3 份' });
+    expect(bowlPanel(view('stale'), 'food', null).title).toBe('飼料・不太新鮮了');
+    expect(bowlPanel(view('spoiled'), 'food', null).title).toBe('飼料・該換新的了');
+    expect(new Set((['fresh', 'stale', 'spoiled'] as const).map((f) => bowlPanel(view(f), 'food', null).dot)).size).toBe(3);
+    expect(bowlPanel(view('fresh'), 'food', null).buttons.map((b) => b.id)).toEqual(['empty', 'close']);
+    expect(bowlPanel(view(null), 'food', null)).toMatchObject({ title: '飼料碗是空的', dot: null, buttons: [{ id: 'close' }] });
+    expect(bowlPanel(view('fresh'), 'water', null).title).toBe('水碗是空的');
+  });
+
+  it('食性揭露後才顯示', () => {
+    expect(bowlPanel(view('fresh'), 'food', null).detail).not.toContain('食慾');
+    const care = view('fresh', { traits: { appetite: 'low', thirst: 'high' } });
+    expect(bowlPanel(care, 'food', null).detail).toContain('食慾：不愛吃');
+    expect(bowlPanel(care, 'water', null).detail).toBe('喝水：很愛喝');
+  });
+
+  it('存量對應碗圖；沒有資料時為空碗', () => {
+    expect(homeBowls(view('fresh'))).toEqual({ food_bowl: 'half', water_bowl: 'empty' });
+    expect(homeBowls(null)).toEqual({ food_bowl: 'empty', water_bowl: 'empty' });
+  });
+
+  it('連續照顧進度列', () => {
+    expect(formatStreakLine({ days: 2, fed: true, watered: false, interacted: true })).toBe(
+      '連續照顧 2／3 天（滿 3 天 +60 積分）\n今天：餵食✓ 喝水－ 陪伴✓',
+    );
+  });
+});
+
+describe('聞一聞提示', () => {
+  const home = { coreAnimIndex: 0, isSleeping: false, feedback: null, pose: { key: 'x', isSleeping: false, iconId: 'sweat' } as HomePose };
+  it('碗裡壞了＝不想吃；沒壞＝傲嬌先嫌一下', () => {
+    expect(homeFeedbackText(home, view('spoiled'))).toBe('聞一聞，不想吃 💦');
+    expect(homeFeedbackText(home, view('fresh'))).toBe('聞一聞… 💦');
+    expect(homeFeedbackText({ ...home, pose: undefined }, view('spoiled'))).toBeNull();
+    expect(homeFeedbackText({ ...home, feedback: '水裝滿了 💧' }, view('spoiled'))).toBe('水裝滿了 💧');
+  });
+});
+
+describe('控制器', () => {
+  function setup(confirmFor: readonly BowlAction[] = [], outcome: InteractOutcome = { ok: true, hiss: false, care: { bowl: 'filled', reward: 0 } }) {
+    const calls: InteractKind[] = [];
+    const c = createHomeController({
+      apply: async () => undefined,
+      setSleeping: async () => undefined,
+      interact: async (k) => (calls.push(k), outcome),
+      needsBowlConfirm: (_b, a) => confirmFor.includes(a),
+      setTimer: () => 1,
+      clearTimer: () => undefined,
+      onChange: () => undefined,
+    });
+    return { c, calls };
+  }
+
+  it('點碗開關面板；倒掉免費飼料不必確認', async () => {
+    const { c, calls } = setup([], { ok: true, hiss: false, care: { bowl: 'emptied', reward: 0 } });
+    c.tapBowl('food');
+    expect(c.getState().bowlPanel).toEqual({ bowl: 'food', confirm: null });
+    c.tapBowl('water');
+    expect(c.getState().bowlPanel).toEqual({ bowl: 'water', confirm: null });
+    c.tapBowl('water');
+    expect(c.getState().bowlPanel).toBeUndefined();
+    c.tapBowl('food');
+    await c.pressBowl('empty');
+    expect(calls).toEqual(['empty_food']);
+    expect(c.getState()).toMatchObject({ bowlPanel: undefined, feedback: '飼料倒掉了' });
+  });
+
+  it('會倒掉還能吃的背包食物：先確認，先不要就不動作', async () => {
+    const { c, calls } = setup(['empty', 'fill']);
+    c.tapBowl('food');
+    await c.pressBowl('empty');
+    expect(c.getState().bowlPanel).toEqual({ bowl: 'food', confirm: 'empty' });
+    await c.pressBowl('close');
+    expect(calls).toEqual([]);
+    await c.eat();
+    expect(c.getState().bowlPanel).toEqual({ bowl: 'food', confirm: 'fill' });
+    await c.pressBowl('confirm');
+    expect(calls).toEqual(['eat']);
+  });
+
+  it('同一次動作拿到連續照顧獎勵：提示獎勵，不被放碗文字蓋掉；滿碗也一樣', async () => {
+    for (const bowl of ['filled', 'full'] as const) {
+      const { c } = setup([], { ok: true, hiss: false, care: { bowl, reward: 60 } });
+      await c.water();
+      expect(c.getState().feedback).toBe('連續照顧 3 天，得到 60 積分 🎉');
+    }
+  });
+});

@@ -16,6 +16,7 @@ import {
   serializeAdoptedV2,
   type AdoptedGameState,
   type AsyncKeyValueStorage,
+  type HomeCareView,
   type HomePose,
   type NeedsAndCoins,
 } from '../src/index';
@@ -67,7 +68,7 @@ function page(store: Map<string, string>, opt: { web?: boolean } = {}) {
   const app = { state: 'active', listeners: new Set<(s: string) => void>() };
   const timers = new Map<number, () => void>();
   let id = 0;
-  const seen = { needs: null as NeedsAndCoins | null, critical: [] as boolean[], notices: [] as string[], locked: false, poses: [] as HomePose[] };
+  const seen = { needs: null as NeedsAndCoins | null, care: null as HomeCareView | null, critical: [] as boolean[], notices: [] as string[], locked: false, poses: [] as HomePose[] };
   const onReplaced = vi.fn();
   let storageChanged: () => void = () => undefined;
   const sessions = createSessionHost();
@@ -94,6 +95,7 @@ function page(store: Map<string, string>, opt: { web?: boolean } = {}) {
     },
     clearTimer: (h) => void timers.delete(h as number),
     onNeeds: (n) => (seen.needs = n),
+    onCare: (c) => (seen.care = c),
     pushCritical: async (v) => {
       seen.critical.push(v);
       return true;
@@ -302,5 +304,87 @@ describe('沒互動時的動作', () => {
     }
     expect(p.seen.poses.at(-1)?.isSleeping).toBe(true);
     stop();
+  });
+});
+
+describe('貓碗與連續照顧', () => {
+  const HUNGRY = (s: AdoptedGameState): AdoptedGameState => ({ ...s, pet: { ...s.pet, needs: { ...s.pet.needs, hunger: 45, hydration: 90 } } });
+  const bootWith = async (patch: (s: AdoptedGameState) => AdoptedGameState = (s) => s, now = T0) => {
+    const p = page(new Map([[ADOPTED_STORAGE_KEY, saved(catA, stateOf(catA, patch))]]));
+    p.io.now = now;
+    await p.boot();
+    return p;
+  };
+
+  it('餵食＝裝滿免費飼料：餓了會立刻吃 1 份並播吃的姿勢；喝水同理', async () => {
+    const p = await bootWith(HUNGRY);
+    const stop = p.host.playIdle((pose) => p.seen.poses.push(pose));
+    await settle();
+    expect(p.seen.care!.bowls.food).toMatchObject({ servings: 0, fill: 'empty', freshness: null });
+    const r = await p.host.interact('eat');
+    await settle();
+    expect(r).toMatchObject({ ok: true, care: { bowl: 'filled', reward: 0 } });
+    expect(p.seen.care!.bowls.food).toMatchObject({ itemId: 'free_basic_kibble', servings: 2, freshness: 'fresh' });
+    expect(p.seen.poses.at(-1)!.rive.coreAnimIndex).toBe(4);
+    await p.host.interact('water');
+    expect(p.seen.care!.bowls.water).toMatchObject({ itemId: 'free_fresh_water', servings: 4, fill: 'full' });
+    expect(p.seen.care!.streak).toMatchObject({ fed: true, watered: true, interacted: false, days: 0 });
+    stop();
+  });
+
+  it('滿碗再放回報還是滿的；倒掉後為空碗；重新開啟沿用碗內份數', async () => {
+    const store = new Map([[ADOPTED_STORAGE_KEY, saved(catA, stateOf(catA, (s) => ({ ...s, pet: { ...s.pet, needs: { ...s.pet.needs, hunger: 100, hydration: 100 } } })))]]);
+    const a = page(store);
+    await a.boot();
+    await a.host.interact('water');
+    expect(await a.host.interact('water')).toMatchObject({ ok: true, care: { bowl: 'full' } });
+    const b = page(store);
+    await b.boot();
+    expect(b.seen.care!.bowls.water.servings).toBe(4);
+    expect(await b.host.interact('empty_water')).toMatchObject({ ok: true, care: { bowl: 'emptied' } });
+    expect(b.seen.care!.bowls.water).toMatchObject({ servings: 0, freshness: null });
+  });
+
+  it('連續 3 天完成餵食、喝水、陪伴：第 3 天湊齊時加 60 積分', async () => {
+    const p = await bootWith();
+    const rewards: number[] = [];
+    for (let day = 0; day < 3; day++) {
+      p.io.now = T0 + day * 24 * HOUR + 60_000;
+      for (const kind of ['eat', 'water', 'pet'] as const) {
+        const r = await p.host.interact(kind);
+        if (!r.ok) throw new Error(r.message);
+        rewards.push(r.care!.reward);
+      }
+      expect(p.seen.care!.streak).toEqual({ days: day + 1, fed: true, watered: true, interacted: true });
+    }
+    expect(rewards).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 60]);
+  });
+
+  it('玩耍走既有規則：心情與積分增加，並算入當天陪伴', async () => {
+    const p = await bootWith((s) => ({ ...s, pet: { ...s.pet, needs: { ...s.pet.needs, mood: 50 } } }));
+    const before = p.pet()!;
+    expect((await p.host.interact('play')).ok).toBe(true);
+    expect(p.pet()!.needs.mood).toBeGreaterThan(before.needs.mood);
+    expect(p.pet()!.coins).toBeGreaterThan(before.coins);
+    expect(p.seen.care!.streak.interacted).toBe(true);
+  });
+
+  it('中斷一天後，進度立即顯示 0 天', async () => {
+    const p = await bootWith();
+    for (const kind of ['eat', 'water', 'pet'] as const) await p.host.interact(kind);
+    expect(p.seen.care!.streak.days).toBe(1);
+    p.io.now = T0 + 48 * HOUR;
+    await p.host.resume();
+    expect(p.seen.care!.streak).toEqual({ days: 0, fed: false, watered: false, interacted: false });
+  });
+
+  it('碗裡是還能吃的背包食物：倒掉或換免費飼料要先確認；免費飼料不用', async () => {
+    const paid = config.foodCatalog.items.find((i) => i.vendorInfo.productType !== 'free' && i.gameBalance.category !== 'water')!;
+    const p = await bootWith((s) => ({ ...s, pet: { ...s.pet, needs: { ...s.pet.needs, hunger: 100, hydration: 100 }, foodBowl: { itemId: paid.itemId, servings: 1, placedAt: T0 } } }));
+    expect(p.host.needsBowlConfirm('food', 'empty')).toBe(true);
+    expect(p.host.needsBowlConfirm('food', 'fill')).toBe(true);
+    await p.host.interact('eat');
+    expect(p.seen.care!.bowls.food.itemId).toBe('free_basic_kibble');
+    expect(p.host.needsBowlConfirm('food', 'empty')).toBe(false);
   });
 });

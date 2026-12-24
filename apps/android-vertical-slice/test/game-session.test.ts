@@ -253,8 +253,8 @@ describe('§8-3 讀取各種存檔', () => {
   });
 
   it('D-263-40：互動鎖住時摸頭／餵食／睡覺醒來／喝水四顆按鈕皆停用，未鎖定皆可用', () => {
-    expect(homeInteractionDisabled(true)).toEqual({ pet: true, eat: true, sleep: true, water: true });
-    expect(homeInteractionDisabled(false)).toEqual({ pet: false, eat: false, sleep: false, water: false });
+    expect(homeInteractionDisabled(true)).toEqual({ pet: true, play: true, eat: true, sleep: true, water: true });
+    expect(homeInteractionDisabled(false)).toEqual({ pet: false, play: false, eat: false, sleep: false, water: false });
   });
 
   it('N8／N7：舞台點擊與摸頭按鈕由同一旗標決定停用', () => {

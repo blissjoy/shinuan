@@ -84,7 +84,7 @@ test('健康危急：舞台旗標與表情跟著 Game Core；恢復後解除', a
   await startAtHour(page, 12);
   await adoptToHome(page);
   expect((await readVm(page))['isHealthCritical']).toBe(false);
-  await reloadWith(page, { health: 20 });
+  await reloadWith(page, { health: 35, hunger: 20 }); // 夠餓，放飼料後會自己吃；健康低於 30 時求助提醒優先，不播吃飯
   expect((await snapshot(page)).display.isHealthCritical).toBe(true);
   await expect.poll(async () => (await readVm(page))['isHealthCritical']).toBe(true);
   // 危急時摸摸、吃飯、睡覺、醒來都不會把旗標洗掉。
@@ -92,7 +92,7 @@ test('健康危急：舞台旗標與表情跟著 Game Core；恢復後解除', a
     await page.getByTestId(`btn-home-${button}`).click();
     await expect.poll(async () => (await readVm(page))['coreAnimIndex']).toBe(core);
     expect((await readVm(page))['isHealthCritical']).toBe(true);
-    if (button !== 'sleep') await expect.poll(async () => (await readVm(page))['coreAnimIndex'], { timeout: 15_000 }).not.toBe(core);
+    if (button !== 'sleep') await expect.poll(async () => (await readVm(page))['coreAnimIndex'], { timeout: 30_000 }).not.toBe(core);
   }
   await page.getByTestId('btn-home-sleep').click();
   // 進出商店會重建舞台，旗標須重送。

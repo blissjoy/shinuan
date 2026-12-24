@@ -106,12 +106,14 @@ const PET_PATCHES: Readonly<Record<TouchRegion, StageVmPatch>> = {
 };
 const SLEEP_PATCH: StageVmPatch = { ...BASE_INPUTS, coreAnimIndex: 3, isSleeping: true, eyelidExprIndex: 2, tailStateIndex: 6 };
 const HISS_PATCH: StageVmPatch = buildHissPatch();
+const PLAY_PATCH: StageVmPatch = { ...BASE_INPUTS, coreAnimIndex: 7, tailStateIndex: 1 };
 const EAT_PATCH: StageVmPatch = { ...BASE_INPUTS, coreAnimIndex: 4, mouthExprIndex: 2, tailStateIndex: 3 };
 
 function actionPatch(index: number, region: TouchRegion | undefined): StageVmPatch {
   switch (index) {
     case 3: return SLEEP_PATCH;
     case 4: return EAT_PATCH;
+    case 7: return PLAY_PATCH;
     case 5: return PET_PATCHES[region ?? 'head'];
     default: return BASE_INPUTS;
   }
