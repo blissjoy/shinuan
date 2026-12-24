@@ -261,10 +261,22 @@ class CatOverlayService : Service() {
     lastScreenW = b.width()
     lastScreenH = b.height()
     val params = layoutParams ?: return
-    // L2 物理亂數種子（D-263-52 P-6）：overlay:L2:<啟動時 Unix ms>；L1 沿用預設 Random.Default
+    // L2 物理亂數種子（D-263-52 P-6）：overlay:L2:<啟動時 Unix ms>；L3 生命動畫用獨立種子
+    val startedAt = System.currentTimeMillis()
+    // send 於批 6 接上 React 端；在此之前固定回 false，引擎走簡易模式
+    val client = com.shinuan.vslice.overlay.bridge.BehaviorBridgeClient(
+      uptimeMs = { android.os.SystemClock.uptimeMillis() },
+      wallMs = { System.currentTimeMillis() },
+      tzMinutes = { ms -> java.util.TimeZone.getDefault().getOffset(ms) / 60_000 },
+      send = { false },
+      log = { Log.i(TAG_DIAG, it) },
+    )
     val e = DesktopBehaviorEngine(
       engineOutput,
-      motionRng = com.shinuan.vslice.overlay.motion.createSeededMotionRandom("overlay:L2:" + System.currentTimeMillis()),
+      client,
+      uptimeMs = { android.os.SystemClock.uptimeMillis() },
+      motionRng = com.shinuan.vslice.overlay.motion.createSeededMotionRandom("overlay:L2:$startedAt"),
+      lifeRng = com.shinuan.vslice.overlay.motion.createSeededMotionRandom("overlay:L3:$startedAt"),
     )
     e.setScreen(b.width().toFloat(), b.height().toFloat(), sizePx * CAT_WIDTH_FRACTION)
     e.setPlatforms(PerchGrid.createPlatforms(PerchPreset.fromId(presetId)))

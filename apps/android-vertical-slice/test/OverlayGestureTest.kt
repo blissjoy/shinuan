@@ -71,7 +71,8 @@ class OverlayGestureTest {
       Triple(ACTION_CANCEL, 1, 7), Triple(ACTION_MOVE, 2, 7),
       Triple(ACTION_MOVE, 1, 8), Triple(ACTION_UP, 1, 8), Triple(ACTION_DOWN, 1, 8),
     )) {
-      val engine = DesktopBehaviorEngine(output)
+      val app = FakeBridge()
+      val engine = app.engine(output)
       val calls = mutableListOf<String>()
       // Service gates drag start on engineActive. Keep the first tap live
       // so onDragStart's reset cannot mask a missing cancellation.
@@ -84,7 +85,7 @@ class OverlayGestureTest {
       }
       send(ACTION_DOWN)
       send(ACTION_UP)
-      assertEquals(BehaviorState.PET, engine.state)
+      assertEquals(listOf("head"), app.touches)
       send(ACTION_DOWN)
       send(ACTION_MOVE)
       send(action, count, id)
@@ -95,17 +96,18 @@ class OverlayGestureTest {
       }
       assertEquals(listOf("tap", "start", "move", "cancel", "end"), calls)
       send(ACTION_UP, 1, 8)
-      assertEquals(BehaviorState.PET, engine.state)
+      assertEquals(listOf("head", "head"), app.touches)
       assertEquals(2, calls.count { it == "tap" })
       send(ACTION_DOWN)
       send(ACTION_UP)
-      assertEquals(BehaviorState.BELLY_ROLL, engine.state)
+      assertEquals(listOf("head", "head", "head"), app.touches)
     }
   }
 
   @Test fun activeEngineEndsDragOnceAndAcceptsFreshTapAfterLanding() {
     for (action in listOf(ACTION_UP, ACTION_CANCEL, ACTION_POINTER_DOWN)) {
-      val engine = DesktopBehaviorEngine(output, kotlin.random.Random(1))
+      val app = FakeBridge()
+      val engine = app.engine(output)
       var ends = 0
       var cancels = 0
       var taps = 0
@@ -130,7 +132,7 @@ class OverlayGestureTest {
       send(ACTION_DOWN)
       send(ACTION_UP)
       assertEquals(2, taps)
-      assertEquals(BehaviorState.PET, engine.state)
+      assertEquals(listOf("head", "head"), app.touches)
     }
   }
 }
