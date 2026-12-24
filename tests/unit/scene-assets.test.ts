@@ -60,9 +60,17 @@ const EXPECTED_FILES: Record<string, string[]> = {
   furniture: [
     'furn_curtain_linen.png',
     'furn_cushion_cream.png',
+    // SHINUAN-ART-ROOM-02（#347）：房間生活道具（水碗／飼料碗三態、毛線球）
+    'furn_food_bowl__empty.png',
+    'furn_food_bowl__full.png',
+    'furn_food_bowl__half.png',
     'furn_plant_potted.png',
     'furn_rug_woven.png',
     'furn_shelf_wood.png',
+    'furn_toy_ball_yarn.png',
+    'furn_water_bowl__empty.png',
+    'furn_water_bowl__full.png',
+    'furn_water_bowl__half.png',
   ],
   'status-icons': [
     'icon_angry.png',
@@ -111,13 +119,13 @@ describe('assets/scene 檔案清冊（AC-1）', () => {
     expect(entries.map((e) => e.name).sort()).toEqual([...expected].sort());
   });
 
-  it('manifest 的 path 集合等於實際檔案集合（共 39 張）', () => {
+  it('manifest 的 path 集合等於實際檔案集合（共 46 張）', () => {
     const actual: string[] = [];
     for (const [dir, names] of Object.entries(EXPECTED_FILES)) {
       for (const n of names) actual.push(`assets/scene/${dir}/${n}`);
     }
     expect(manifest.assets.map((a) => a.path).sort()).toEqual(actual.sort());
-    expect(manifest.assets).toHaveLength(39);
+    expect(manifest.assets).toHaveLength(46);
   });
 });
 

@@ -386,6 +386,54 @@
       }
     },
     {
+      "path": "assets/scene/furniture/furn_food_bowl__empty.png",
+      "category": "furniture",
+      "sha256": "b3b25b9b70a33c67c05cb20187dd14f4db12bbee99745161d1befd4b0a23cbd5",
+      "bytes": 175152,
+      "width": 512,
+      "height": 320,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-room-props-01/cutouts/furn_food_bowl__empty.png",
+        "sha256": "b3b25b9b70a33c67c05cb20187dd14f4db12bbee99745161d1befd4b0a23cbd5"
+      }
+    },
+    {
+      "path": "assets/scene/furniture/furn_food_bowl__full.png",
+      "category": "furniture",
+      "sha256": "7d36704456aba99bf22a892184422b54051c5866009faaf5f3a51bb9287d5e04",
+      "bytes": 208452,
+      "width": 512,
+      "height": 320,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-room-props-01/cutouts/furn_food_bowl__full.png",
+        "sha256": "7d36704456aba99bf22a892184422b54051c5866009faaf5f3a51bb9287d5e04"
+      }
+    },
+    {
+      "path": "assets/scene/furniture/furn_food_bowl__half.png",
+      "category": "furniture",
+      "sha256": "4d25ebf0011d375ac8736d9105e0f25d5b804082d83b657cded16f35bd38e148",
+      "bytes": 192189,
+      "width": 512,
+      "height": 320,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-room-props-01/cutouts/furn_food_bowl__half.png",
+        "sha256": "4d25ebf0011d375ac8736d9105e0f25d5b804082d83b657cded16f35bd38e148"
+      }
+    },
+    {
       "path": "assets/scene/furniture/furn_plant_potted.png",
       "category": "furniture",
       "sha256": "a382a3d6a72194d02735cd2ea458f73604a2084b8723ffa554e3686aa82a785b",
@@ -431,6 +479,70 @@
       "source": {
         "path": "art-assets/batches/batch-333-room-parts/cutouts/furn_shelf_wood.png",
         "sha256": "37ef4c7efa762abb0d6d1898cf0689d9085f2e16fbc84b4849a213f56c8371b5"
+      }
+    },
+    {
+      "path": "assets/scene/furniture/furn_toy_ball_yarn.png",
+      "category": "furniture",
+      "sha256": "1a63916076fd144d7562399e918d76ccdfd82f1ffeb59c69765650565b9f975a",
+      "bytes": 386262,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-room-props-01/cutouts/furn_toy_ball_yarn.png",
+        "sha256": "1a63916076fd144d7562399e918d76ccdfd82f1ffeb59c69765650565b9f975a"
+      }
+    },
+    {
+      "path": "assets/scene/furniture/furn_water_bowl__empty.png",
+      "category": "furniture",
+      "sha256": "7bdf6611d9cb702b4e7ddf4832e8b3d7f81fbc8f2408a25d09c49287e68f031b",
+      "bytes": 169175,
+      "width": 512,
+      "height": 320,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-room-props-01/cutouts/furn_water_bowl__empty.png",
+        "sha256": "7bdf6611d9cb702b4e7ddf4832e8b3d7f81fbc8f2408a25d09c49287e68f031b"
+      }
+    },
+    {
+      "path": "assets/scene/furniture/furn_water_bowl__full.png",
+      "category": "furniture",
+      "sha256": "602c7f2b41b11832dbb2bfdda9afa6b593f16f1719d53c69358afe7560580d5d",
+      "bytes": 175966,
+      "width": 512,
+      "height": 320,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-room-props-01/cutouts/furn_water_bowl__full.png",
+        "sha256": "602c7f2b41b11832dbb2bfdda9afa6b593f16f1719d53c69358afe7560580d5d"
+      }
+    },
+    {
+      "path": "assets/scene/furniture/furn_water_bowl__half.png",
+      "category": "furniture",
+      "sha256": "5cdbeb1b9ce30d5da2346bcec84d7b551f259df2e3de11db7b0d0d96d1387629",
+      "bytes": 175315,
+      "width": 512,
+      "height": 320,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-room-props-01/cutouts/furn_water_bowl__half.png",
+        "sha256": "5cdbeb1b9ce30d5da2346bcec84d7b551f259df2e3de11db7b0d0d96d1387629"
       }
     },
     {
