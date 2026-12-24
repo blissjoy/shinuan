@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "layer": "L1",
+  "name": "interaction-double-tap-replaces-pet",
+  "seed": "fixture-seed-001",
+  "constantsRef": "behavior-constants@1",
+  "initial": {
+    "pet": {
+      "needs": {
+        "hunger": 100,
+        "hydration": 100,
+        "mood": 70
+      },
+      "health": 100,
+      "basePersonality": {
+        "tsundere": 10,
+        "laziness": 100
+      }
+    },
+    "runtime": {
+      "lastEvaluatedAt": null,
+      "activeDecision": null,
+      "activeCategory": null,
+      "activePriority": null,
+      "activeVariant": null,
+      "activeStartedAt": null,
+      "activeEndsAt": null,
+      "pendingFollowUp": null,
+      "pokeTimestampsMs": [],
+      "negativeCooldownEndsAt": null,
+      "moderateReminderCooldownEndsAt": null
+    }
+  },
+  "timezoneOffsetMinutes": 480,
+  "steps": [
+    {
+      "atMs": 1796097600000,
+      "input": {
+        "stimuli": [
+          {
+            "type": "PetCat"
+          }
+        ]
+      },
+      "expect": {
+        "animationId": "pet",
+        "tailState": "question_mark",
+        "iconIds": [
+          "heart"
+        ],
+        "soundId": "purr",
+        "durationMs": 1500,
+        "priority": 40,
+        "changed": true,
+        "negativeTriggered": null,
+        "endsAt": 1796097601500,
+        "rngDraws": 0
+      }
+    },
+    {
+      "atMs": 1796097600500,
+      "input": {
+        "stimuli": [
+          {
+            "type": "PetCat",
+            "gesture": "double_tap"
+          }
+        ]
+      },
+      "expect": {
+        "animationId": "belly_roll",
+        "tailState": "question_mark",
+        "iconIds": [
+          "heart"
+        ],
+        "soundId": "purr",
+        "durationMs": 6341,
+        "priority": 40,
+        "changed": true,
+        "negativeTriggered": null,
+        "endsAt": 1796097606841,
+        "rngDraws": 1
+      }
+    },
+    {
+      "atMs": 1796097601500,
+      "input": {
+        "stimuli": []
+      },
+      "expect": {
+        "animationId": "belly_roll",
+        "tailState": "question_mark",
+        "iconIds": [
+          "heart"
+        ],
+        "soundId": "purr",
+        "durationMs": 6341,
+        "priority": 40,
+        "changed": false,
+        "negativeTriggered": null,
+        "endsAt": 1796097606841,
+        "rngDraws": 1
+      }
+    },
+    {
+      "atMs": 1796097602000,
+      "input": {
+        "stimuli": [
+          {
+            "type": "PetCat"
+          }
+        ]
+      },
+      "expect": {
+        "animationId": "belly_roll",
+        "tailState": "question_mark",
+        "iconIds": [
+          "heart"
+        ],
+        "soundId": "purr",
+        "durationMs": 6341,
+        "priority": 40,
+        "changed": false,
+        "negativeTriggered": null,
+        "endsAt": 1796097606841,
+        "rngDraws": 1
+      }
+    },
+    {
+      "atMs": 1796097606840,
+      "input": {
+        "stimuli": [
+          {
+            "type": "PetCat",
+            "gesture": "double_tap"
+          }
+        ]
+      },
+      "expect": {
+        "animationId": "belly_roll",
+        "tailState": "question_mark",
+        "iconIds": [
+          "heart"
+        ],
+        "soundId": "purr",
+        "durationMs": 6341,
+        "priority": 40,
+        "changed": false,
+        "negativeTriggered": null,
+        "endsAt": 1796097606841,
+        "rngDraws": 1
+      }
+    }
+  ]
+}

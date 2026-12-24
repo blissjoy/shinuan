@@ -10,21 +10,21 @@
 
 三層：L1 行為決策（Game Core，**只在 App 的 JS 執行，包含懸浮窗的決策**）、L2 移動物理（提案 `@shinuan/motion-physics`，TS 一份、Kotlin 移植一份）、L3 播放（`cat-rive-bridge`／Kotlin 播放端）。另有「編排」，依 B2 切分為兩部分（見 §2）：(a) 純映射函式（置於 `@shinuan/motion-physics` 子路徑，D-263-15）；(b) 執行迴圈（呼叫 `evaluateBehavior` 與 `stepMotion`，置於 App／橋接宿主層）。
 
-既有型別來源（行號為基準 `3fd4a4a`）：
+既有型別來源（本表與 §3.2 行號已依 `#325` PR-2b 更新，D-263-76；其餘段落之行號仍為基準 `3fd4a4a`）：
 
 | 型別 | 位置 |
 | --- | --- |
-| `GameCommand`（11 種聯集） | `packages/contracts/src/commands.ts:72`；`CommandBase`（`type`、`timestamp: number` ms）`:25` |
-| `TriggerLandingCommand`（介面宣告 `:47-49`，`dropHeightRatio` 欄位在 `:49`） | `packages/contracts/src/commands.ts:47-49` |
-| `BehaviorDecision`、`AnimationId`（15 支）、`TailState`、`IconId`、`SoundId` | `packages/contracts/src/behavior.ts:123`、`:45`、`:62`、`:75`、`:86` |
+| `GameCommand`（11 種聯集） | `packages/contracts/src/commands.ts:80`；`CommandBase`（`type`、`timestamp: number` ms）`:25` |
+| `TriggerLandingCommand`（介面宣告 `:56-58`，`dropHeightRatio` 欄位在 `:57`） | `packages/contracts/src/commands.ts:56-58` |
+| `BehaviorDecision`、`AnimationId`（21 支）、`TailState`、`IconId`、`SoundId` | `packages/contracts/src/behavior.ts:166`、`:55`、`:72`、`:85`、`:96` |
 | `PetViewModel`、`PetViewModelBehavior` | `packages/contracts/src/view-model.ts:38`、`:19` |
 | `Clock`、`RandomGenerator` | `packages/contracts/src/ports.ts:11`、`:19` |
-| `BehaviorStimulus`、`BehaviorRuntimeState`、`BehaviorEvaluation`、`EvaluateBehaviorInput` | `packages/game-core/src/engine/behavior/behavior-engine.ts:65`、`:76`、`:95`、`:112` |
-| `evaluateBehavior`、`BehaviorEngine`、`toBehaviorStimulus`、`isSleepPeriod` | 同檔 `:383`、`:592`、`:316`、`:222` |
+| `BehaviorStimulus`、`BehaviorRuntimeState`、`BehaviorEvaluation`、`EvaluateBehaviorInput` | `packages/game-core/src/engine/behavior/behavior-engine.ts:80`、`:91`、`:123`、`:140` |
+| `evaluateBehavior`、`BehaviorEngine`、`toBehaviorStimulus`、`isSleepPeriod` | 同檔 `:533`、`:901`、`:404`、`:310` |
 | `BEHAVIOR_CONSTANTS` | `packages/game-core/src/engine/behavior/constants.ts:10` |
 | `CatMainSMInputs`／`CatMainVMProperties`（12 屬性） | `packages/cat-rive-bridge/src/state-machine.ts:49`、`:66` |
 | `LocalInteractionInput` | 同檔 `:28` |
-| `CORE_ANIM_INDEX_MAP`（15 支，0～14）、`LOCAL_MOTION_INDEX_MAP`（none／run_chase／jump_prep／jump_air／land_squash） | `packages/cat-rive-bridge/src/constants.ts:217`、`:276` |
+| `CORE_ANIM_INDEX_MAP`（21 支，0～20）、`LOCAL_MOTION_INDEX_MAP`（none／run_chase／jump_prep／jump_air／land_squash／belly_roll） | `packages/cat-rive-bridge/src/constants.ts:217`、`:285` |
 | Kotlin `BehaviorOutput`、`BehaviorState`（17 值）、`PerchPlatform`、`PerchKind` | `.../overlay/DesktopBehaviorEngine.kt:25`、`:34-35`；`.../overlay/PerchGrid.kt:27`、`:25`（路徑前綴 `apps/android-vertical-slice/android/app/src/main/java/com/shinuan/vslice`） |
 | Kotlin L2 型別與步進（`#324` PR-2）：`MotionTypes`、`MotionConstants`、`MotionGeometry`、`MotionState`、`MotionStepper`、`MotionRandom`；L3 播放 `OverlayPlayback` | `.../overlay/motion/*.kt`；`.../overlay/OverlayPlayback.kt` |
 | Kotlin `OverlayModule`（`addListener` 空實作、`emitState` 以 `DeviceEventManagerModule.RCTDeviceEventEmitter` 發事件） | `.../overlay/OverlayModule.kt:279`、`:319-327` |
@@ -61,18 +61,23 @@ Kotlin 懸浮窗：L2（Kotlin 移植）＋ L3 播放 ＋ 橋接客戶端（§7�
 
 ### 3.1 輸入（既有，加上提案之「物理事件」與「觸控」轉換規則）
 
-既有 `EvaluateBehaviorInput`（`behavior-engine.ts:112`）：`state`、`pet: PetState`、`now`（整數 ms）、`timezoneOffsetMinutes`、`rng`、`stimuli?: BehaviorStimulus[]`（時間戳須等於 `now`）。L1 **不新增欄位**；下列轉換由編排完成：
+既有 `EvaluateBehaviorInput`（`behavior-engine.ts:112`）：`state`、`pet: PetState`、`now`（整數 ms）、`timezoneOffsetMinutes`、`rng`、`stimuli?: BehaviorStimulus[]`（時間戳須等於 `now`）。除下方 `affordances` 外 L1 **不新增欄位**；下列轉換由編排完成：
+
+**補充（D-263-61 P-2 A，`#325` PR-2b）：**
+
+- **`affordances`（選填）：** L1 輸入新增選填欄位 `affordances?: BehaviorAffordances`（`@shinuan/contracts`：`canWalk`、`canJump`、`onPlatform`，皆為 `boolean`），由宿主編排層提供（O-17）；**缺省時視為全部不可**（`DEFAULT_BEHAVIOR_AFFORDANCES`，App 室內舞台沒有平台）。L1 待機抽樣依此篩選選項：無可跳目標（`canJump: false`）時「跳上其他跳台」權重為 `0`（PRD §8.B.1-A「待機抽樣規則」）。`GameEngine` 亦須可帶入此欄位。**生效範圍（D-263-70(5)）：** 只有 `canJump` 影響 L1 抽選；`canWalk`、`onPlatform` 不影響 L1，不能走時由懸浮窗原地表現。
+- **「決定跳」：** `BehaviorDecision` 新增 `locomotion: LocomotionKind`（`'none' | 'walk' | 'run' | 'jump'`，不含座標，符合 §2 第 4 點；型別依 D-263-48(1) 移至 `@shinuan/contracts`，`motion-physics` 編排子路徑轉出保持相容）。L1 決定跳時輸出 `animationId: 'idle'`＋`locomotion: 'jump'`，**持續到落地**：期間任何評估皆維持同一決策、不重抽也不耗用亂數，直到收到 `TriggerLanding` 刺激（**任何** `dropHeightRatio`，自主跳台落地亦須回報）或被更高優先級取代；高度比超過門檻時仍依 Priority 90 規則（D-263-71(2)）。跳躍之蓄力、弧線與落地時序屬 L2，播放屬 L3，不另設 `AnimationId`（PRD §8.B.1-B）。
 
 | 外部事件 | 轉成 L1 刺激 | 說明 |
 | --- | --- | --- |
 | 點頭部 region | `PetCatCommand`（`type:'PetCat'`） | D-263-09：App 端經 Economy 路徑改變需求並計積分（見 §12）；懸浮窗觸碰同樣計入需求與積分（D-263-17），經橋接由 App 端轉為同一指令。UNVERIFIED：`toBehaviorStimulus` 與 Economy 指令流程的銜接細節（未逐行讀 App 指令流程） |
 | 點背部／尾巴 region | `PokePetCommand` | 閉區間 `[now-10000, now]` 內 `> 3` 次觸發（`constants.ts:17-18`）；region 判定在 L3，戳計數在 L1 |
 | 餵食／喝水／玩耍 UI | `FeedPetCommand`／`DrinkWaterCommand`／`PlayWithPetCommand` | 既有 |
-| L2 事件 `Landed` | `TriggerLandingCommand{ dropHeightRatio }` | 須 `> 0.25`（`constants.ts:19`）才觸發 Priority 90。Kotlin 現況無此轉換（Preflight E-2，UNVERIFIED） |
+| L2 事件 `Landed` | `TriggerLandingCommand{ dropHeightRatio }` | 須 `> 0.25`（`constants.ts:19`）才觸發 Priority 90；進行中之跳台決策則於任何高度比之落地結束（D-263-71(2)）。Kotlin 現況無此轉換（Preflight E-2，UNVERIFIED） |
 
 ### 3.2 輸出（既有）
 
-`BehaviorEvaluation`（`behavior-engine.ts:95`）含 `decision: BehaviorDecision`（`animationId`、`tailState`、`iconIds`、`soundId`、`durationMs`、`interruptible`、`cooldownMs`）、`variant`、`startedAt`、`endsAt`、`changed`、`negativeTriggered`、`events`。對 L3 暴露的白名單為 `PetViewModel.behavior`（`view-model.ts:19`，剔除 `interruptible`、`cooldownMs`）。
+`BehaviorEvaluation`（`behavior-engine.ts:123`）含 `decision: BehaviorDecision`（`animationId`、`tailState`、`iconIds`、`soundId`、`durationMs`、`interruptible`、`cooldownMs`、`locomotion`）、`variant`、`startedAt`、`endsAt`、`changed`、`negativeTriggered`、`events`。對 L3 暴露的白名單為 `PetViewModel.behavior`（`view-model.ts:19`，剔除 `interruptible`、`cooldownMs`、`locomotion`）。
 
 ### 3.3 呼叫節奏
 
@@ -198,7 +203,7 @@ export interface PlaybackFrame {
 
 ### 5.2 事件與狀態映射表（Game Core 行為／Kotlin `BehaviorState`／Rive `CatMainVM`）
 
-Game Core `animationId` 取自 `behavior.ts:12-33` 之 15 支正式清單。Rive 欄對應 `CatMainVM` 屬性（`state-machine.ts:49-63`）；`coreAnimIndex` 的整數值於 `packages/cat-rive-bridge/src/constants.ts:217`（`CORE_ANIM_INDEX_MAP`），本表不重抄（避免第二份來源）。
+Game Core `animationId` 取自 `behavior.ts:12-51` 之 21 支正式清單。Rive 欄對應 `CatMainVM` 屬性（`state-machine.ts:49-63`）；`coreAnimIndex` 的整數值於 `packages/cat-rive-bridge/src/constants.ts:217`（`CORE_ANIM_INDEX_MAP`），本表不重抄（避免第二份來源）。
 
 | Game Core（priority／animationId） | L2 `MotionIntent`／`MotionPhase` | Kotlin `BehaviorState`（現況） | Rive `CatMainVM` |
 | --- | --- | --- | --- |
@@ -241,7 +246,7 @@ Game Core `animationId` 取自 `behavior.ts:12-33` 之 15 支正式清單。Rive
 | 奔跑（`localMotionIndex` 1）、LOAF 期間打哈欠 | 新增 L1 正式 AnimationId：`run_chase`、`yawn` |
 | `JUMP_PREP`、`JUMP_AIR`、`LAND_SQUASH` 的姿勢 | 移動演出 `jump_prep`／`jump_air`／`land_squash`（L2／L3），**不是** AnimationId；L1 只決定「跳」 |
 
-正式清單共 21 支（P0-B 6、P0-C 2、P1 13）。本文件 §1、§5.2 所引 `behavior.ts`／`CORE_ANIM_INDEX_MAP` 之「15 支」為程式現況，由 `#325` PR-2 同步（D-263-23）；`ANIMATION_IDS` 排序與 `coreAnimIndex` 數值、`.riv` 是否補齊仍由實作單與美術單處理。L1 待機抽樣含「跳上其他跳台」與 `run_chase`，與 §2 第 4 點、§4 `MotionIntent` 的介面落差列為 O-16、O-17。
+正式清單共 21 支（P0-B 6、P0-C 2、P1 13）。`behavior.ts`／`CORE_ANIM_INDEX_MAP` 已由 `#325` PR-2b 同步為 21 支（D-263-23）；`ANIMATION_IDS` 排序與 `coreAnimIndex` 數值、`.riv` 是否補齊仍由實作單與美術單處理。L1 待機抽樣含「跳上其他跳台」與 `run_chase`，與 §2 第 4 點、§4 `MotionIntent` 的介面落差列為 O-16、O-17。
 
 ## 6. 時間表示與跨語言 PRNG
 

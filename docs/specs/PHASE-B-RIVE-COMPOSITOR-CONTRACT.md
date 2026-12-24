@@ -42,7 +42,7 @@
 ### 1.2 Phase B 嚴格邊界重申（對齊 `Master PRD v2.1.31` §7／§8.B.3 與 `PHASE-B-SPEC-MAP.md`）
 
 1. **正式 `AnimationId` 交付範圍：** Phase B Rive 主動畫軌（Track 1）**實作 6 支 P0-B 正式動作**（`idle`、`walk`、`sit`、`sleep`、`eat`、`pet`）。`P0-C`（`cat_loaf`、`play`）與 `P1` 的 `side_sleep` 已於 #262 PR-B 提前啟用（`coreAnimIndex` 6／7／14，使用專用姿勢槽）；其餘 `P1`（`drag`、`drop`、`landing`、`turn_back_angry`、`sniff_and_turn_away`、`crouch_alert`）共 6 支正式動作留待 **Phase C**。idle 持續約 60 秒會由 Rive 內部播放一次伸懶腰（`idle_stretch`，約 1.5 秒，使用專用姿勢槽 `slot_pose_stretch`），不經 ViewModel。
-2. **渲染層本地過渡節點分離：** `run_chase`、`jump_prep`、`jump_air`、`land_squash` 與 `turn_25d_parallax` 僅透過 `CatMainSM` 的本地物理 ViewModel 屬性（`localMotionIndex`、`turnDir`）驅動，**嚴禁新增或污染 `packages/contracts/src/behavior.ts` 的 `ANIMATION_IDS` 正式枚舉**。
+2. **渲染層本地過渡節點分離：** `jump_prep`、`jump_air`、`land_squash` 與 `turn_25d_parallax` 僅透過 `CatMainSM` 的本地物理 ViewModel 屬性（`localMotionIndex`、`turnDir`）驅動，**嚴禁新增或污染 `packages/contracts/src/behavior.ts` 的 `ANIMATION_IDS` 正式枚舉**。`run_chase`、`belly_roll` 依 Master PRD v2.1.34 §8.B.1-A 已為正式 `AnimationId`，不在此限；其 `localMotionIndex` 仍只供渲染層播放。
 
 [↑ 回到頂部](#top)
 
@@ -216,7 +216,7 @@
 
 | 分層 | ViewModel 屬性名稱 | 型別 | 合法值域／枚舉對應 | 資料來源與驅動權責 |
 | --- | --- | :---: | --- | --- |
-| **Track 1（主動作）** | `coreAnimIndex` | `Number` | **Phase B 實作（P0-B 6 支）：** `0=idle`, `1=walk`, `2=sit`, `3=sleep`, `4=eat`, `5=pet`<br>**#262 PR-B 提前放行（Phase C 款）：** `6=cat_loaf`, `7=play`, `14=side_sleep`（各自使用專用姿勢槽 `slot_pose_loaf`／`slot_pose_play`／`slot_pose_side_sleep`）<br>**Phase C 保留槽位（統一安全回退 `0=idle`）：** `8=drag`, `9=drop`, `10=landing`, `11=turn_back_angry`, `12=sniff_and_turn_away`, `13=crouch_alert` | 唯讀映射 `PetViewModel.behavior.animationId`（嚴格對齊 `ANIMATION_IDS` 順序） |
+| **Track 1（主動作）** | `coreAnimIndex` | `Number` | **Phase B 實作（P0-B 6 支）：** `0=idle`, `1=walk`, `2=sit`, `3=sleep`, `4=eat`, `5=pet`<br>**#262 PR-B 提前放行（Phase C 款）：** `6=cat_loaf`, `7=play`, `14=side_sleep`（各自使用專用姿勢槽 `slot_pose_loaf`／`slot_pose_play`／`slot_pose_side_sleep`）<br>**Phase C 保留槽位（統一安全回退 `0=idle`）：** `8=drag`, `9=drop`, `10=landing`, `11=turn_back_angry`, `12=sniff_and_turn_away`, `13=crouch_alert`<br>**PRD v2.1.34 新增（`.riv` 主軌尚無對應狀態，統一安全回退 `0=idle`）：** `15=belly_roll`, `16=play_pose`, `17=run_chase`, `18=drowsy`, `19=yawn`, `20=waking` | 唯讀映射 `PetViewModel.behavior.animationId`（嚴格對齊 `ANIMATION_IDS` 順序） |
 | **Track 1（狀態旗標）** | `isSleeping` | `Boolean` | `true` / `false` | 唯讀映射 `PetViewModel.display.isSleeping` |
 | **Track 1（狀態旗標）** | `isHealthCritical` | `Boolean` | `true` / `false` | 唯讀映射 `PetViewModel.display.isHealthCritical`（僅切委屈眼皮與嘴型，不自算數值） |
 | **Track 2（獨立尾巴）** | `tailStateIndex` | `Number` | `0=neutral`, `1=question_mark`, `2=question_mark_tremble`, `3=slow_sway`, `4=fast_whip`, `5=tucked_drooped`, `6=curled_sleep`, `7=puffed_alert` | 唯讀映射 `PetViewModel.behavior.tailState`（嚴格對齊 `TAIL_STATES` 順序） |
@@ -227,7 +227,7 @@
 | **Track 4（本地互動）** | `lookY` | `Number` | `[-1.0, +1.0]`（對應眼球垂直位移 `±6px`） | 手指／游標追蹤，超出範圍強制 `clamp` |
 | **Track 4（鐵律 B 轉身）** | `turnDir` | `Number` | `[-1.0, +1.0]`（`-1`=朝左、`0`=正面、`+1`=朝右） | 依本地移動方向平滑插值，驅動 2.5D 球面視差（**非 `scaleX` 翻面**） |
 | **Track 4（摸頭彈性）** | `petTilt` | `Number` | `[-1.0, +1.0]` | 摸頭手勢水平位移驅動 `head` Spring Physics 彈性傾斜 |
-| **Track 4（本地物理過渡）** | `localMotionIndex` | `Number` | `0=none`, `1=run_chase`, `2=jump_prep`, `3=jump_air`, `4=land_squash` | 僅供本地座標位移／桌面跳台物理過渡，**不修改也不回寫 `GameCore` `AnimationId`** |
+| **Track 4（本地物理過渡）** | `localMotionIndex` | `Number` | `0=none`, `1=run_chase`, `2=jump_prep`, `3=jump_air`, `4=land_squash`, `5=belly_roll` | 僅供本地座標位移／桌面跳台物理過渡，**不修改也不回寫 `GameCore` `AnimationId`** |
 
 `blinkTrigger` 為 `Trigger` 型 ViewModel 屬性，以畫面效果（眼眶收合）判定觸發；其餘屬性寫入後須可逐一讀回一致。
 

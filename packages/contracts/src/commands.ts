@@ -38,7 +38,15 @@ export interface DrinkWaterCommand extends CommandBase<'DrinkWater'> {
   readonly itemId?: ItemId;
 }
 
-export type PetCatCommand = CommandBase<'PetCat'>;
+/**
+ * 摸貓（點頭部）。
+ * `gesture: 'double_tap'`：雙擊頭部之第 2 下（PRD v2.1.34 §8.B.1-A：`800 ms` 內再摸頭一次；
+ * 數值沿用 PetCat 既有效果與每日上限，動畫以 `belly_roll` 取代 `pet`）。800 ms 由 App 端判斷後標記
+ * （D-263-61 P-4 B＋D1）；缺省為一般摸貓。
+ */
+export interface PetCatCommand extends CommandBase<'PetCat'> {
+  readonly gesture?: 'double_tap';
+}
 
 export type PlayWithPetCommand = CommandBase<'PlayWithPet'>;
 

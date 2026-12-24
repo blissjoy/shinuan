@@ -23,6 +23,7 @@ import {
   GAME_COMMAND_TYPES,
   type AccountMeta,
   type AdoptionLitter,
+  type BehaviorAffordances,
   type BehaviorDecision,
   type BreedId,
   type Clock,
@@ -51,6 +52,7 @@ import {
   createBehaviorRuntimeState,
   evaluateBehavior,
   isInNegativeCooldown,
+  normalizeBehaviorAffordances,
   toBehaviorStimulus,
   type BehaviorRuntimeState,
   type BehaviorStimulus,
@@ -240,6 +242,11 @@ export interface GameEngine {
   adoptNewPet(request: AdoptNewPetRequest): AdoptNewPetResult;
   /** 以外部狀態替換（存檔重載或非 GameCommand 之測試／除錯工具）；狀態須通過 `validateGameState`。 */
   replaceState(state: GameState, options?: ReplaceStateOptions): void;
+  /**
+   * 設定宿主編排層提供之環境可行性（D-263-61 P-2 A；契約 §3.1），自下一次仲裁起帶入 `evaluateBehavior`；
+   * 傳入 `undefined` 回到缺省（全部不可）。不推進時間、不重新仲裁、不進存檔；非法值 Fail-Closed 拋出 `BehaviorEngineError`。
+   */
+  setAffordances(affordances: BehaviorAffordances | undefined): void;
 }
 
 // ---------------------------------------------------------------------------
@@ -287,6 +294,11 @@ function assertCommand(command: unknown, index: number): asserts command is Game
       break;
     case 'DrinkWater':
       if (itemId !== undefined && typeof itemId !== 'string') fail('INVALID_COMMAND', `${label}.itemId must be a string when provided.`);
+      break;
+    case 'PetCat':
+      if (command['gesture'] !== undefined && command['gesture'] !== 'double_tap') {
+        fail('INVALID_COMMAND', `${label}.gesture must be 'double_tap' when provided.`);
+      }
       break;
     case 'InspectProduct': {
       const dwellMs = command['dwellMs'];
@@ -587,13 +599,15 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
   let runtime: BehaviorRuntimeState = createBehaviorRuntimeState();
   let lastDecision!: BehaviorDecision;
   let viewModel!: PetViewModel;
+  /** 執行期環境可行性（不進存檔；缺省全部不可）。 */
+  let affordances: Readonly<BehaviorAffordances> = normalizeBehaviorAffordances(undefined);
 
   /** 以安全初始態於 `pet.lastSimulatedAt` 重新仲裁（不推進時間）。 */
   const resetBehavior = (): void => {
     const tz = readTimezone(clock);
     runtime = createBehaviorRuntimeState();
     const at = state.pet.lastSimulatedAt;
-    const evaluation = evaluateBehavior({ state: runtime, pet: state.pet, now: at, timezoneOffsetMinutes: tz, rng });
+    const evaluation = evaluateBehavior({ state: runtime, pet: state.pet, now: at, timezoneOffsetMinutes: tz, rng, affordances });
     runtime = evaluation.state;
     lastDecision = evaluation.decision;
     if (evaluation.pet !== state.pet) state = Object.freeze({ ...state, pet: evaluation.pet });
@@ -673,7 +687,7 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
       if (layer >= 3 && !predicted) {
         predicted = true;
         if (!rollbackTick && stimuli.length > 0) {
-          const dryRun = evaluateBehavior({ state: nextRuntime, pet, now: ts, timezoneOffsetMinutes: tz, rng: DRY_RUN_RANDOM, stimuli });
+          const dryRun = evaluateBehavior({ state: nextRuntime, pet, now: ts, timezoneOffsetMinutes: tz, rng: DRY_RUN_RANDOM, stimuli, affordances });
           inNegativeCooldown = isInNegativeCooldown(dryRun.state, ts);
         }
       }
@@ -709,7 +723,7 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
 
     // 步驟 5：全部數值結算後，每 Tick 僅一次正式仲裁（Q1-A）；回撥 Tick 略過並維持上一次決策（Q2-A）
     if (!rollbackTick) {
-      const evaluation = evaluateBehavior({ state: nextRuntime, pet, now: ts, timezoneOffsetMinutes: tz, rng, stimuli });
+      const evaluation = evaluateBehavior({ state: nextRuntime, pet, now: ts, timezoneOffsetMinutes: tz, rng, stimuli, affordances });
       nextRuntime = evaluation.state;
       nextDecision = evaluation.decision;
       pet = evaluation.pet;
@@ -759,6 +773,9 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
     getViewModel: () => viewModel,
     getBehaviorState: () => runtime,
     getLastDecision: () => lastDecision,
+    setAffordances: (next: BehaviorAffordances | undefined): void => {
+      affordances = normalizeBehaviorAffordances(next);
+    },
     requestLitter: (input: LitterRequestInput): LitterRequestResult => {
       if (!isPlainObject(input)) fail('INVALID_ADOPTION', 'input must be an object.');
       const presets = config.presetParents;

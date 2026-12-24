@@ -371,11 +371,13 @@ describe('AC-1 套件結構、命名契約與純淨度', () => {
       ['localMotionIndex', 'Number'],
     ]);
     // CORE_ANIM_INDEX_MAP 嚴格對齊 ANIMATION_IDS 順序
-    expect(Object.keys(CORE_ANIM_INDEX_MAP)).toHaveLength(15);
+    expect(Object.keys(CORE_ANIM_INDEX_MAP)).toHaveLength(21);
     ANIMATION_IDS.forEach((id, i) => expect(CORE_ANIM_INDEX_MAP[id]).toBe(i));
     expect(CORE_ANIM_INDEX_MAP.drag).toBe(8);
+    // PRD v2.1.34 新增 6 支接在既有 0..14 之後
+    expect(CORE_ANIM_INDEX_MAP).toMatchObject({ side_sleep: 14, belly_roll: 15, play_pose: 16, run_chase: 17, drowsy: 18, yawn: 19, waking: 20 });
     expect([...PHASE_B_IMPLEMENTED_ANIM_INDICES]).toEqual([0, 1, 2, 3, 4, 5]);
-    expect([...PHASE_C_RESERVED_ANIM_INDICES]).toEqual([6, 7, 8, 9, 10, 11, 12, 13, 14]);
+    expect([...PHASE_C_RESERVED_ANIM_INDICES]).toEqual([6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
     P0_B_ANIMATION_IDS.forEach((id, i) => expect(CORE_ANIM_INDEX_MAP[id]).toBe(i));
     // TAIL_STATE_INDEX_MAP 嚴格對齊 TAIL_STATES 順序
     expect(Object.keys(TAIL_STATE_INDEX_MAP)).toHaveLength(8);
@@ -384,7 +386,7 @@ describe('AC-1 套件結構、命名契約與純淨度', () => {
     EYELID_EXPR_VARIANTS.forEach((v, i) => expect(EYELID_EXPR_INDEX_MAP[v]).toBe(i));
     expect(MOUTH_EXPR_INDEX_MAP).toEqual({ smile: 0, blep_tongue: 1, eat_open: 2, grumpy_frown: 3, hiss_angry: 4, yawn: 5 });
     MOUTH_EXPR_VARIANTS.forEach((v, i) => expect(MOUTH_EXPR_INDEX_MAP[v]).toBe(i));
-    expect(LOCAL_MOTION_INDEX_MAP).toEqual({ none: 0, run_chase: 1, jump_prep: 2, jump_air: 3, land_squash: 4 });
+    expect(LOCAL_MOTION_INDEX_MAP).toEqual({ none: 0, run_chase: 1, jump_prep: 2, jump_air: 3, land_squash: 4, belly_roll: 5 });
     // 映射輸出恰為 12 Input 鍵
     expect(Object.keys(toCatMainSMInputs(mapViewModelToRiveInputs(makeViewModel()))).sort()).toEqual(
       [...CAT_MAIN_SM_INPUT_NAMES].sort(),
@@ -431,7 +433,7 @@ describe('AC-1 套件結構、命名契約與純淨度', () => {
 // ---------------------------------------------------------------------------
 
 describe('TC-B2-03 Phase B 動作範圍與安全降級', () => {
-  it('ANIMATION_IDS 維持原 15 支未變（零污染），本地過渡節點不在正式枚舉內', () => {
+  it('ANIMATION_IDS 為 21 支（原 15 支順序未變，PRD v2.1.34 新增 6 支接於其後），本地過渡節點不在正式枚舉內', () => {
     expect([...ANIMATION_IDS]).toEqual([
       'idle',
       'walk',
@@ -448,11 +450,17 @@ describe('TC-B2-03 Phase B 動作範圍與安全降級', () => {
       'sniff_and_turn_away',
       'crouch_alert',
       'side_sleep',
+      'belly_roll',
+      'play_pose',
+      'run_chase',
+      'drowsy',
+      'yawn',
+      'waking',
     ]);
     expect(Object.isFrozen(ANIMATION_IDS)).toBe(true);
     expect(P0_B_ANIMATION_IDS).toHaveLength(6);
-    expect(P0_C_ANIMATION_IDS.length + P1_ANIMATION_IDS.length).toBe(9);
-    for (const local of ['run_chase', 'jump_prep', 'jump_air', 'land_squash', 'turn_25d_parallax']) {
+    expect(P0_C_ANIMATION_IDS.length + P1_ANIMATION_IDS.length).toBe(15);
+    for (const local of ['jump_prep', 'jump_air', 'land_squash', 'turn_25d_parallax']) {
       expect((ANIMATION_IDS as readonly string[]).includes(local)).toBe(false);
     }
   });
@@ -480,16 +488,16 @@ describe('TC-B2-03 Phase B 動作範圍與安全降級', () => {
     }
   });
 
-  it('數值輸入：8..13 回退 0（6、7、14 放行）；負值／超界／非整數／NaN／Infinity／非數字回退 0，零崩潰', () => {
+  it('數值輸入：8..13、15..20 回退 0（6、7、14 放行）；負值／超界／非整數／NaN／Infinity／非數字回退 0，零崩潰', () => {
     for (const i of [0, 1, 2, 3, 4, 5, 6, 7, 14]) expect(sanitizeCoreAnimIndex(i)).toEqual({ index: i, fallback: null });
-    for (let i = 8; i <= 13; i++) {
+    for (const i of [8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 19, 20]) {
       expect(sanitizeCoreAnimIndex(i)).toEqual({ index: 0, fallback: { reason: 'phase_c_reserved', received: i } });
     }
     expect(sanitizeCoreAnimIndex(8).index).toBe(0);
     const cases: Array<[unknown, string]> = [
       [-1, 'out_of_range'],
       [-100, 'out_of_range'],
-      [15, 'out_of_range'],
+      [21, 'out_of_range'],
       [999, 'out_of_range'],
       [Number.NaN, 'non_integer'],
       [Number.POSITIVE_INFINITY, 'non_integer'],
@@ -508,7 +516,7 @@ describe('TC-B2-03 Phase B 動作範圍與安全降級', () => {
   });
 
   it('未知 animationId 字串／非字串回退 0 不拋例外', () => {
-    for (const v of ['run_chase', 'jump_air', 'IDLE', '', 'turn_25d_parallax', 3, null, undefined, {}]) {
+    for (const v of ['jump_air', 'IDLE', '', 'turn_25d_parallax', 3, null, undefined, {}]) {
       expect(() => mapViewModelToRiveInputs(makeViewModel({ animationId: v }))).not.toThrow();
       const s = mapViewModelToRiveInputs(makeViewModel({ animationId: v }));
       expect(s.coreAnimIndex).toBe(0);
@@ -517,7 +525,7 @@ describe('TC-B2-03 Phase B 動作範圍與安全降級', () => {
     expect(resolveCoreAnimIndex('pet')).toEqual({ index: 5, fallback: null });
   });
 
-  it('coreAnimIndex（15 支＋非法值）× tailStateIndex（8 種）獨立平行運作', () => {
+  it('coreAnimIndex（21 支＋非法值）× tailStateIndex（8 種）獨立平行運作', () => {
     const anims: unknown[] = [...ANIMATION_IDS, 'bogus', null];
     for (const anim of anims) {
       TAIL_STATES.forEach((tail, ti) => {
@@ -737,14 +745,14 @@ describe('§3.2 狀態旗標透傳、表情推導、本地互動 clamp 與眨眼
     expect(s.eyeLookOffsetPx).toEqual({ x: 9, y: -6 });
   });
 
-  it('localMotionIndex 限 0..4，非法值歸 0 且不影響 coreAnimIndex（不回寫 AnimationId）', () => {
-    for (let i = 0; i <= 4; i++) {
+  it('localMotionIndex 限 0..5，非法值歸 0 且不影響 coreAnimIndex（不回寫 AnimationId）', () => {
+    for (let i = 0; i <= 5; i++) {
       const s = mapViewModelToRiveInputs(makeViewModel({ animationId: 'walk' }), { localMotionIndex: i });
       expect(s.localMotionIndex).toBe(i);
       expect(s.coreAnimIndex).toBe(1);
       expect(s.diagnostics.localMotionFallback).toBeNull();
     }
-    for (const bad of [-1, 5, 2.5, ...NON_FINITE, '1', null]) {
+    for (const bad of [-1, 6, 2.5, ...NON_FINITE, '1', null]) {
       expect(sanitizeLocalMotionIndex(bad).index).toBe(0);
       expect(sanitizeLocalMotionIndex(bad).fallback).not.toBeNull();
       const s = mapViewModelToRiveInputs(makeViewModel({ animationId: 'walk' }), { localMotionIndex: bad } as LocalInteractionInput);

@@ -1,11 +1,11 @@
 /**
- * 行為決策與呈現識別碼契約（Master PRD v2.1.29 §0、§4.3、§8.B.1、§8.B.3）。
+ * 行為決策與呈現識別碼契約（Master PRD v2.1.34 §0、§4.3、§8.B.1、§8.B.1-A、§8.B.3）。
  *
  * 本檔只定義型別與 PRD 原文列舉常數，不含 BehaviorEngine 仲裁邏輯。
  */
 
 // ---------------------------------------------------------------------------
-// AnimationId（PRD §8.B.3 唯一 15 支正式清單，不設別名）
+// AnimationId（PRD v2.1.34 §8.B.3 唯一 21 支正式清單，不設別名）
 // ---------------------------------------------------------------------------
 
 /** Phase B 必備核心動畫（P0-B，共 6 支）。 */
@@ -21,7 +21,11 @@ export const P0_B_ANIMATION_IDS = Object.freeze([
 /** Phase C 必備核心動畫（P0-C，共 2 支）。 */
 export const P0_C_ANIMATION_IDS = Object.freeze(['cat_loaf', 'play'] as const);
 
-/** Phase C 進階體驗動畫（P1，共 7 支）。 */
+/**
+ * Phase C 進階體驗動畫（P1，共 13 支；PRD v2.1.34 §8.B.3 第 4 點原文順序）。
+ * `belly_roll` 起 6 支為 v2.1.34 新增（觸發與時長見 §8.B.1-A）。
+ * `jump_prep`／`jump_air`／`land_squash` 屬移動演出（§8.B.1-B），不是 AnimationId。
+ */
 export const P1_ANIMATION_IDS = Object.freeze([
   'drag',
   'drop',
@@ -30,9 +34,15 @@ export const P1_ANIMATION_IDS = Object.freeze([
   'sniff_and_turn_away',
   'crouch_alert',
   'side_sleep',
+  'belly_roll',
+  'play_pose',
+  'run_chase',
+  'drowsy',
+  'yawn',
+  'waking',
 ] as const);
 
-/** 全部 15 支正式 AnimationId（P0-B ➔ P0-C ➔ P1）。 */
+/** 全部 21 支正式 AnimationId（P0-B ➔ P0-C ➔ P1）。 */
 export const ANIMATION_IDS = Object.freeze([
   ...P0_B_ANIMATION_IDS,
   ...P0_C_ANIMATION_IDS,
@@ -113,12 +123,45 @@ export const BEHAVIOR_PRIORITY_BY_CATEGORY = Object.freeze({
 } as const satisfies { readonly [K in BehaviorCategory]: BehaviorPriority });
 
 // ---------------------------------------------------------------------------
+// L1 抽象移動與環境可行性（D-263-48(1)、D-263-61 P-2 A；契約 §3.1）
+// ---------------------------------------------------------------------------
+
+/**
+ * L1 抽象移動種類：只表達「是否走／跑／跳」，不含座標、速度、平台資訊（PRD §8.B.1-A、§8.B.1-B；
+ * 契約 §2 第 4 點）。原定義於 `motion-physics` 編排子路徑，依 D-263-48(1) 移至此處。
+ */
+export type LocomotionKind = 'none' | 'walk' | 'run' | 'jump';
+
+/**
+ * 宿主編排層提供給 L1 的環境可行性（D-263-61 P-2 A）。
+ * L1 待機抽樣依此篩選選項（PRD §8.B.1-A「待機抽樣規則」：無可跳目標時跳的權重為 0）。
+ * Game Core 輸入中為選填；缺省時視為全部不可（見 `DEFAULT_BEHAVIOR_AFFORDANCES`）。
+ */
+export interface BehaviorAffordances {
+  /** 目前位置可漫步／奔跑。 */
+  readonly canWalk: boolean;
+  /** 存在可跳上的其他跳台。 */
+  readonly canJump: boolean;
+  /** 目前站在平台上。 */
+  readonly onPlatform: boolean;
+}
+
+/** `affordances` 缺省值：全部不可（D-263-61 P-2 A）。 */
+export const DEFAULT_BEHAVIOR_AFFORDANCES: Readonly<BehaviorAffordances> = Object.freeze({
+  canWalk: false,
+  canJump: false,
+  onPlatform: false,
+});
+
+// ---------------------------------------------------------------------------
 // BehaviorDecision（PRD §0、§8.B.1）
 // ---------------------------------------------------------------------------
 
 /**
  * BehaviorEngine 輸出的完整行為決策。
  * `interruptible` 與 `cooldownMs` 僅供 Game Core 內部仲裁，不得拋出至 PetViewModel（PRD §5.2）。
+ * `locomotion`：L1 抽象移動（D-263-61 P-2 A）；「決定跳」為 `animationId: 'idle'`＋`locomotion: 'jump'`，
+ * 持續到落地（由下一次評估更新；契約 §3.1）。
  */
 export interface BehaviorDecision {
   readonly animationId: AnimationId;
@@ -128,4 +171,5 @@ export interface BehaviorDecision {
   readonly durationMs: number;
   readonly interruptible: boolean;
   readonly cooldownMs: number;
+  readonly locomotion: LocomotionKind;
 }

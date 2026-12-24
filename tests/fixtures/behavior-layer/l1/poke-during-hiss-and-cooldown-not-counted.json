@@ -42,15 +42,15 @@
         ]
       },
       "expect": {
-        "animationId": "walk",
+        "animationId": "run_chase",
         "tailState": "question_mark",
         "iconIds": [],
         "soundId": null,
-        "durationMs": 6235,
+        "durationMs": 4676,
         "priority": 10,
         "changed": true,
         "negativeTriggered": null,
-        "endsAt": 1796097606235,
+        "endsAt": 1796097604676,
         "rngDraws": 2
       }
     },
@@ -64,15 +64,15 @@
         ]
       },
       "expect": {
-        "animationId": "walk",
+        "animationId": "run_chase",
         "tailState": "question_mark",
         "iconIds": [],
         "soundId": null,
-        "durationMs": 6235,
+        "durationMs": 4676,
         "priority": 10,
         "changed": false,
         "negativeTriggered": null,
-        "endsAt": 1796097606235,
+        "endsAt": 1796097604676,
         "rngDraws": 2
       }
     },
@@ -86,15 +86,15 @@
         ]
       },
       "expect": {
-        "animationId": "walk",
+        "animationId": "run_chase",
         "tailState": "question_mark",
         "iconIds": [],
         "soundId": null,
-        "durationMs": 6235,
+        "durationMs": 4676,
         "priority": 10,
         "changed": false,
         "negativeTriggered": null,
-        "endsAt": 1796097606235,
+        "endsAt": 1796097604676,
         "rngDraws": 2
       }
     },
@@ -292,15 +292,17 @@
         ]
       },
       "expect": {
-        "animationId": "walk",
+        "animationId": "belly_roll",
         "tailState": "question_mark",
-        "iconIds": [],
-        "soundId": null,
-        "durationMs": 7594,
+        "iconIds": [
+          "heart"
+        ],
+        "soundId": "purr",
+        "durationMs": 6695,
         "priority": 10,
         "changed": true,
         "negativeTriggered": null,
-        "endsAt": 1796097625594,
+        "endsAt": 1796097624695,
         "rngDraws": 7
       }
     },
@@ -314,15 +316,17 @@
         ]
       },
       "expect": {
-        "animationId": "walk",
+        "animationId": "belly_roll",
         "tailState": "question_mark",
-        "iconIds": [],
-        "soundId": null,
-        "durationMs": 7594,
+        "iconIds": [
+          "heart"
+        ],
+        "soundId": "purr",
+        "durationMs": 6695,
         "priority": 10,
         "changed": false,
         "negativeTriggered": null,
-        "endsAt": 1796097625594,
+        "endsAt": 1796097624695,
         "rngDraws": 7
       }
     },
@@ -336,15 +340,17 @@
         ]
       },
       "expect": {
-        "animationId": "walk",
+        "animationId": "belly_roll",
         "tailState": "question_mark",
-        "iconIds": [],
-        "soundId": null,
-        "durationMs": 7594,
+        "iconIds": [
+          "heart"
+        ],
+        "soundId": "purr",
+        "durationMs": 6695,
         "priority": 10,
         "changed": false,
         "negativeTriggered": null,
-        "endsAt": 1796097625594,
+        "endsAt": 1796097624695,
         "rngDraws": 7
       }
     },
@@ -358,15 +364,17 @@
         ]
       },
       "expect": {
-        "animationId": "walk",
+        "animationId": "belly_roll",
         "tailState": "question_mark",
-        "iconIds": [],
-        "soundId": null,
-        "durationMs": 7594,
+        "iconIds": [
+          "heart"
+        ],
+        "soundId": "purr",
+        "durationMs": 6695,
         "priority": 10,
         "changed": false,
         "negativeTriggered": null,
-        "endsAt": 1796097625594,
+        "endsAt": 1796097624695,
         "rngDraws": 7
       }
     },
@@ -380,15 +388,17 @@
         ]
       },
       "expect": {
-        "animationId": "walk",
+        "animationId": "belly_roll",
         "tailState": "question_mark",
-        "iconIds": [],
-        "soundId": null,
-        "durationMs": 7594,
+        "iconIds": [
+          "heart"
+        ],
+        "soundId": "purr",
+        "durationMs": 6695,
         "priority": 10,
         "changed": false,
         "negativeTriggered": null,
-        "endsAt": 1796097625594,
+        "endsAt": 1796097624695,
         "rngDraws": 7
       }
     }

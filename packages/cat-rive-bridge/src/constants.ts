@@ -230,12 +230,21 @@ export const CORE_ANIM_INDEX_MAP: Readonly<Record<AnimationId, number>> = Object
   sniff_and_turn_away: 12,
   crouch_alert: 13,
   side_sleep: 14,
+  belly_roll: 15,
+  play_pose: 16,
+  run_chase: 17,
+  drowsy: 18,
+  yawn: 19,
+  waking: 20,
 });
 
 /** Phase B 實作之 P0-B 6 支（§1.2 第 1 點、§3.2）。 */
 export const PHASE_B_IMPLEMENTED_ANIM_INDICES = Object.freeze([0, 1, 2, 3, 4, 5] as const);
-/** Phase C 保留槽位（§3.2：Phase B 統一安全回退 `0=idle`）。 */
-export const PHASE_C_RESERVED_ANIM_INDICES = Object.freeze([6, 7, 8, 9, 10, 11, 12, 13, 14] as const);
+/**
+ * Phase C 保留槽位（§3.2：Phase B 統一安全回退 `0=idle`）。
+ * `15..20` 為 PRD v2.1.34 新增動作；現行 `.riv` 之 CoreMotion 尚無對應狀態，同樣回退 `0`。
+ */
+export const PHASE_C_RESERVED_ANIM_INDICES = Object.freeze([6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] as const);
 /** 安全回退目標 `0 (idle)`（§4 第 3 點）。 */
 export const CORE_ANIM_FALLBACK_INDEX = 0 as const;
 
@@ -279,6 +288,7 @@ export const LOCAL_MOTION_INDEX_MAP = Object.freeze({
   jump_prep: 2,
   jump_air: 3,
   land_squash: 4,
+  belly_roll: 5,
 } as const);
 export type LocalMotionName = keyof typeof LOCAL_MOTION_INDEX_MAP;
 export const LOCAL_MOTION_FALLBACK_INDEX = 0 as const;
