@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "layer": "L1",
+  "name": "drowsy-idle-crossing-2300",
+  "seed": "fixture-seed-001",
+  "constantsRef": "behavior-constants@1",
+  "initial": {
+    "pet": {
+      "needs": {
+        "hunger": 100,
+        "hydration": 100,
+        "mood": 70
+      },
+      "health": 100,
+      "basePersonality": {
+        "tsundere": 10,
+        "laziness": 100
+      }
+    },
+    "runtime": {
+      "lastEvaluatedAt": null,
+      "activeDecision": null,
+      "activeCategory": null,
+      "activePriority": null,
+      "activeVariant": null,
+      "activeStartedAt": null,
+      "activeEndsAt": null,
+      "pendingFollowUp": null,
+      "pokeTimestampsMs": [],
+      "negativeCooldownEndsAt": null,
+      "moderateReminderCooldownEndsAt": null
+    }
+  },
+  "timezoneOffsetMinutes": 480,
+  "steps": [
+    {
+      "atMs": 1796137199000,
+      "input": {
+        "stimuli": []
+      },
+      "expect": {
+        "animationId": "cat_loaf",
+        "tailState": "neutral",
+        "iconIds": [],
+        "soundId": null,
+        "durationMs": 6235,
+        "priority": 10,
+        "changed": true,
+        "negativeTriggered": null,
+        "endsAt": 1796137205235,
+        "rngDraws": 2
+      }
+    },
+    {
+      "atMs": 1796137199999,
+      "input": {
+        "stimuli": []
+      },
+      "expect": {
+        "animationId": "cat_loaf",
+        "tailState": "neutral",
+        "iconIds": [],
+        "soundId": null,
+        "durationMs": 6235,
+        "priority": 10,
+        "changed": false,
+        "negativeTriggered": null,
+        "endsAt": 1796137205235,
+        "rngDraws": 2
+      }
+    },
+    {
+      "atMs": 1796137200000,
+      "input": {
+        "stimuli": []
+      },
+      "expect": {
+        "animationId": "drowsy",
+        "tailState": "curled_sleep",
+        "iconIds": [],
+        "soundId": null,
+        "durationMs": 1200,
+        "priority": 80,
+        "changed": true,
+        "negativeTriggered": null,
+        "endsAt": 1796137201200,
+        "rngDraws": 2
+      }
+    },
+    {
+      "atMs": 1796137201199,
+      "input": {
+        "stimuli": []
+      },
+      "expect": {
+        "animationId": "drowsy",
+        "tailState": "curled_sleep",
+        "iconIds": [],
+        "soundId": null,
+        "durationMs": 1200,
+        "priority": 80,
+        "changed": false,
+        "negativeTriggered": null,
+        "endsAt": 1796137201200,
+        "rngDraws": 2
+      }
+    },
+    {
+      "atMs": 1796137201200,
+      "input": {
+        "stimuli": []
+      },
+      "expect": {
+        "animationId": "sleep",
+        "tailState": "curled_sleep",
+        "iconIds": [
+          "sleep_zzz"
+        ],
+        "soundId": null,
+        "durationMs": 0,
+        "priority": 80,
+        "changed": true,
+        "negativeTriggered": null,
+        "endsAt": null,
+        "rngDraws": 2
+      }
+    },
+    {
+      "atMs": 1796137260000,
+      "input": {
+        "stimuli": []
+      },
+      "expect": {
+        "animationId": "sleep",
+        "tailState": "curled_sleep",
+        "iconIds": [
+          "sleep_zzz"
+        ],
+        "soundId": null,
+        "durationMs": 0,
+        "priority": 80,
+        "changed": false,
+        "negativeTriggered": null,
+        "endsAt": null,
+        "rngDraws": 2
+      }
+    }
+  ]
+}

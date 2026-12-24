@@ -1,11 +1,10 @@
-import type { AnimationId } from '@shinuan/contracts';
+import type { AnimationId, LocomotionKind } from '@shinuan/contracts';
 import type { MotionIntent } from '../types';
 
 /**
- * L1 抽象移動種類（design.md §3.3 方案 a；不含座標、平台資訊）。
- * 暫定義於此，待 #325 PR-2 於 L1 落地後上移至 `@shinuan/contracts`（design.md §5）。
+ * L1 抽象移動種類：已依 D-263-48(1) 移至 `@shinuan/contracts`；此處轉出以保持既有匯入相容。
  */
-export type LocomotionKind = 'none' | 'walk' | 'run' | 'jump';
+export type { LocomotionKind };
 
 export interface BehaviorIntentInput {
   readonly animationId: AnimationId;

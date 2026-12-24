@@ -75,8 +75,14 @@ function parseStimulus(name: string, raw: unknown, atMs: number): BehaviorStimul
   const o = obj(name, raw, 'stimulus');
   const type = o['type'];
   switch (type) {
+    case 'PetCat': {
+      onlyKeys(name, o, ['type', 'gesture'], 'stimulus PetCat');
+      const gesture = o['gesture'];
+      if (gesture === undefined) return { type, timestamp: atMs };
+      if (gesture !== 'double_tap') fail(name, 'stimulus PetCat.gesture 只允許 "double_tap"');
+      return { type, timestamp: atMs, gesture };
+    }
     case 'PokePet':
-    case 'PetCat':
     case 'PlayWithPet':
       onlyKeys(name, o, ['type'], `stimulus ${type}`);
       return { type, timestamp: atMs };

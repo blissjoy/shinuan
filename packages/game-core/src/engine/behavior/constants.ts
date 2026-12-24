@@ -54,6 +54,34 @@ export const BEHAVIOR_CONSTANTS = Object.freeze({
   IDLE_MAX_DURATION_MS: 8_000,
 
   /**
+   * Priority 10 未臥息時之權重抽樣（Master PRD v2.1.34 §8.B.1-A「待機抽樣規則」）：
+   * `walk` 為 `1`、跳上其他跳台為 `2`（無可跳目標時 `0`）、`run_chase` 為 `1 × (0.5 + curiosity/100)`、
+   * `belly_roll` 為 `1 × (0.5 + affection/100)`。
+   */
+  IDLE_WALK_WEIGHT: 1,
+  IDLE_JUMP_WEIGHT: 2,
+  IDLE_PERSONALITY_WEIGHT_UNIT: 1,
+  IDLE_PERSONALITY_WEIGHT_BASE: 0.5,
+  IDLE_PERSONALITY_WEIGHT_DIVISOR: 100,
+
+  /** §8.B.1-A：`belly_roll` 持續 `[4000, 7000]` 均勻整數毫秒（待機與雙擊頭部共用）。 */
+  BELLY_ROLL_MIN_DURATION_MS: 4_000,
+  BELLY_ROLL_MAX_DURATION_MS: 7_000,
+  /** §8.B.1-A：`run_chase` 持續 `3,000 ~ 6,000` 均勻抽樣（比照既有待機取整數毫秒）。 */
+  RUN_CHASE_MIN_DURATION_MS: 3_000,
+  RUN_CHASE_MAX_DURATION_MS: 6_000,
+  /** §8.B.1-A：`play_pose` 於 `run_chase` 正常結束後接續 `2,000 ms`。 */
+  PLAY_POSE_DURATION_MS: 2_000,
+  /** §8.B.1-A：`drowsy` 1,200 ms（入睡前過場；只在待機中跨過 23:00 時播一次，D-263-70(2)）。 */
+  DROWSY_DURATION_MS: 1_200,
+  /** §8.B.1-A：`yawn` 1,500 ms；`cat_loaf` 期間每累計滿 8,000 ms 擲一次 20%（跨次累計，哈欠時間計入，D-263-70(4)）。 */
+  YAWN_DURATION_MS: 1_500,
+  YAWN_CHECK_INTERVAL_MS: 8_000,
+  YAWN_PROBABILITY: 0.2,
+  /** §8.B.1-A：`waking` 2,300 ms（07:00 自然醒或夜間睡眠中被有效互動喚醒；D-263-70(3)）。 */
+  WAKING_DURATION_MS: 2_300,
+
+  /**
    * 條件持續型行為（Priority 100／80）之 `durationMs` 輸出值。
    * PO 決策 S4-01 Q9-A：`0` = 無固定時長、持續至條件解除（仲裁器內部依條件重評結束）。
    */
@@ -80,20 +108,31 @@ export const BEHAVIOR_VARIANTS = Object.freeze([
   'LANDING',
   'POKE',
   'SLEEP',
+  'DROWSY',
+  'WAKING',
   'REMINDER',
   'FEED',
   'DRINK',
   'TSUNDERE_SNIFF',
   'PET',
+  'PET_DOUBLE_TAP',
   'PLAY',
   'IDLE_WALK',
   'IDLE_CAT_LOAF',
+  'IDLE_YAWN',
   'IDLE_SIDE_SLEEP',
+  'IDLE_JUMP',
+  'IDLE_RUN_CHASE',
+  'IDLE_BELLY_ROLL',
+  'IDLE_PLAY_POSE',
 ] as const);
 export type BehaviorVariant = (typeof BEHAVIOR_VARIANTS)[number];
 
 // ---------------------------------------------------------------------------
 // Q8-A 單一確定性呈現輸出對應表
+//
+// `locomotion`（D-263-61 P-2 A；Manager 技術裁定 D-263-69(3)）：`walk` ➔ `'walk'`、`run_chase` ➔ `'run'`、
+// 自主跳台決策（`idle`）➔ `'jump'`，其餘一律 `'none'`。
 // ---------------------------------------------------------------------------
 
 function decision(d: BehaviorDecision): BehaviorDecision {
@@ -112,6 +151,7 @@ export function criticalNeedsDecision(iconIds: readonly IconId[]): BehaviorDecis
     durationMs: C.CONDITION_HELD_DURATION_MS,
     interruptible: false,
     cooldownMs: 0,
+    locomotion: 'none',
   });
 }
 
@@ -124,6 +164,7 @@ export const NEGATIVE_REACTION_DECISION: BehaviorDecision = decision({
   durationMs: C.NEGATIVE_REACTION_DURATION_MS,
   interruptible: false,
   cooldownMs: C.NEGATIVE_COOLDOWN_MS,
+  locomotion: 'none',
 });
 
 /** 80（SLEEP_MODE）。 */
@@ -135,6 +176,7 @@ export const SLEEP_MODE_DECISION: BehaviorDecision = decision({
   durationMs: C.CONDITION_HELD_DURATION_MS,
   interruptible: true,
   cooldownMs: 0,
+  locomotion: 'none',
 });
 
 /** 60（MODERATE_NEEDS）：`iconIds` 依 `hydration → hunger → mood` 序合併。 */
@@ -147,6 +189,7 @@ export function moderateNeedsDecision(iconIds: readonly IconId[]): BehaviorDecis
     durationMs: C.MODERATE_REMINDER_DURATION_MS,
     interruptible: true,
     cooldownMs: C.MODERATE_REMINDER_COOLDOWN_MS,
+    locomotion: 'none',
   });
 }
 
@@ -159,6 +202,7 @@ function eatDecision(soundId: SoundId, durationMs: number): BehaviorDecision {
     durationMs,
     interruptible: false,
     cooldownMs: 0,
+    locomotion: 'none',
   });
 }
 
@@ -176,6 +220,7 @@ export const TSUNDERE_SNIFF_DECISION: BehaviorDecision = decision({
   durationMs: C.TSUNDERE_SNIFF_DURATION_MS,
   interruptible: false,
   cooldownMs: 0,
+  locomotion: 'none',
 });
 
 /** 40 PetCat。 */
@@ -187,6 +232,7 @@ export const PET_DECISION: BehaviorDecision = decision({
   durationMs: C.INTERACTION_DURATION_PET_MS,
   interruptible: false,
   cooldownMs: 0,
+  locomotion: 'none',
 });
 
 /** 40 PlayWithPet。 */
@@ -198,6 +244,7 @@ export const PLAY_DECISION: BehaviorDecision = decision({
   durationMs: C.INTERACTION_DURATION_PLAY_MS,
   interruptible: false,
   cooldownMs: 0,
+  locomotion: 'none',
 });
 
 /** 10（IDLE_AND_PATROL）：`walk` ➔ `question_mark`；臥息（`cat_loaf`／`side_sleep`）➔ `neutral`。 */
@@ -210,5 +257,117 @@ export function idleDecision(animationId: 'walk' | 'cat_loaf' | 'side_sleep', du
     durationMs,
     interruptible: true,
     cooldownMs: 0,
+    locomotion: animationId === 'walk' ? 'walk' : 'none',
   });
 }
+
+/**
+ * 10 待機 `belly_roll`（Master PRD v2.1.34 §8.B.1-A 表現欄位「`belly_roll`（待機）」列；持續 `[4000, 7000]`）。
+ */
+export function idleBellyRollDecision(durationMs: number): BehaviorDecision {
+  return decision({
+    animationId: 'belly_roll',
+    tailState: 'question_mark',
+    iconIds: ['heart'],
+    soundId: 'purr',
+    durationMs,
+    interruptible: true,
+    cooldownMs: 0,
+    locomotion: 'none',
+  });
+}
+
+/**
+ * 40 雙擊頭部（`PetCat` 帶 `gesture: 'double_tap'`）➔ `belly_roll`（§8.B.1-A 表現欄位「`belly_roll`（雙擊，Priority 40）」列；
+ * 不可中斷；持續 `[4000, 7000]`；數值結算沿用 `PetCat`，本引擎不涉及）。
+ */
+export function doubleTapBellyRollDecision(durationMs: number): BehaviorDecision {
+  return decision({
+    animationId: 'belly_roll',
+    tailState: 'question_mark',
+    iconIds: ['heart'],
+    soundId: 'purr',
+    durationMs,
+    interruptible: false,
+    cooldownMs: 0,
+    locomotion: 'none',
+  });
+}
+
+/** 10 待機 `run_chase`（§8.B.1-A 表現欄位；持續 `3,000 ~ 6,000`；`locomotion: 'run'`）。 */
+export function runChaseDecision(durationMs: number): BehaviorDecision {
+  return decision({
+    animationId: 'run_chase',
+    tailState: 'question_mark',
+    iconIds: [],
+    soundId: null,
+    durationMs,
+    interruptible: true,
+    cooldownMs: 0,
+    locomotion: 'run',
+  });
+}
+
+/** 10 `play_pose`：僅於 `run_chase` 正常結束後接續 `2,000 ms`（§8.B.1-A）。 */
+export const PLAY_POSE_DECISION: BehaviorDecision = decision({
+  animationId: 'play_pose',
+  tailState: 'question_mark',
+  iconIds: [],
+  soundId: null,
+  durationMs: C.PLAY_POSE_DURATION_MS,
+  interruptible: true,
+  cooldownMs: 0,
+  locomotion: 'none',
+});
+
+/**
+ * 10 自主跳台決策（D-263-61 P-2 A；契約 §3.1）：`animationId: 'idle'`＋`locomotion: 'jump'`，持續到落地
+ * （`durationMs = 0` 無固定時長；直到收到 `TriggerLanding` 或被更高優先級取代，期間不重抽）。
+ * `tailState`／`iconIds`／`soundId`／`interruptible` PRD 未列，比照 `cat_loaf` 之中性值（Manager 技術裁定 D-263-71(2)(3)）。
+ */
+export const IDLE_JUMP_DECISION: BehaviorDecision = decision({
+  animationId: 'idle',
+  tailState: 'neutral',
+  iconIds: [],
+  soundId: null,
+  durationMs: C.CONDITION_HELD_DURATION_MS,
+  interruptible: true,
+  cooldownMs: 0,
+  locomotion: 'jump',
+});
+
+/** 80 入睡前過場 `drowsy`（§8.B.1-A 表現欄位；D-263-70(2)）。 */
+export const DROWSY_DECISION: BehaviorDecision = decision({
+  animationId: 'drowsy',
+  tailState: 'curled_sleep',
+  iconIds: [],
+  soundId: null,
+  durationMs: C.DROWSY_DURATION_MS,
+  interruptible: true,
+  cooldownMs: 0,
+  locomotion: 'none',
+});
+
+/** 10 `cat_loaf` 附屬 `yawn`（§8.B.1-A 表現欄位；D-263-70(4)）。 */
+export const YAWN_DECISION: BehaviorDecision = decision({
+  animationId: 'yawn',
+  tailState: 'neutral',
+  iconIds: [],
+  soundId: null,
+  durationMs: C.YAWN_DURATION_MS,
+  interruptible: true,
+  cooldownMs: 0,
+  locomotion: 'none',
+});
+
+/** 80 ➔ 40 入睡結束過場 `waking`（§8.B.1-A 表現欄位；D-263-70(3)）。 */
+export const WAKING_DECISION: BehaviorDecision = decision({
+  animationId: 'waking',
+  tailState: 'neutral',
+  iconIds: [],
+  soundId: null,
+  durationMs: C.WAKING_DURATION_MS,
+  interruptible: false,
+  cooldownMs: 0,
+  locomotion: 'none',
+});

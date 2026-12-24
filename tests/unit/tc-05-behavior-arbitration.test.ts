@@ -249,8 +249,13 @@ describe('TC-05 eat 跨過 23:00 不被睡眠中斷，結束後回歸睡眠', ()
     const t0 = at(2, 1);
     const asleep = runBehavior(EMPTY, pet, t0, RNG);
     const drinking = runBehavior(asleep.state, pet, t0 + 1000, RNG, [stimulus('DrinkWater', t0 + 1000)]);
-    expect(drinking.decision).toMatchObject({ animationId: 'eat', soundId: 'drink_lap' });
-    expect(runBehavior(drinking.state, pet, t0 + 4000, RNG).decision.animationId).toBe('sleep');
+    // PRD v2.1.34 §8.B.1-A：先播 waking 2,300 ms 再進入互動動畫（D-263-70(3)）
+    expect(drinking.decision).toMatchObject({ animationId: 'waking', durationMs: 2300 });
+    const eating = runBehavior(drinking.state, pet, t0 + 3300, RNG);
+    expect(eating.decision).toMatchObject({ animationId: 'eat', soundId: 'drink_lap' });
+    expect(eating.priority).toBe(40);
+    expect(runBehavior(eating.state, pet, t0 + 5299, RNG).decision.animationId).toBe('eat');
+    expect(runBehavior(eating.state, pet, t0 + 5300, RNG).decision.animationId).toBe('sleep');
   });
 
   it('同 Tick 多筆互動依佇列序 FeedPet > DrinkWater > PlayWithPet > PetCat', () => {
