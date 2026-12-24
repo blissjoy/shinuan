@@ -188,7 +188,7 @@ class NativeCompositorEngineTest {
   // ---- #340 1A：舞台合成結束後釋放 1024 母片池 ----
 
   /** 像素多樣（Alpha 含 0／255／中間值）且含花色遮罩之 1024 母片來源；內容由圖層名稱與位置決定，可重現。 */
-  private class PatternSource : MasterSource {
+  private class PatternSource(private val poses: Boolean = false, private val poseMasks: Boolean = true) : MasterSource {
     private val names: List<String>
 
     init {
@@ -196,11 +196,12 @@ class NativeCompositorEngineTest {
       val masks = listOf("mask_colorpoint", "mask_tabby_mackerel", "mask_bicolor_tuxedo", "mask_calico_patch_a", "mask_calico_patch_b", "mask_starry_rare")
       fun fur(part: String, variant: String) {
         l.add(C.layerKey(part, variant, "fur_base")); l.add(C.layerKey(part, variant, "linework"))
-        for (m in masks) l.add(C.layerKey(part, variant, m))
+        if (poseMasks || !variant.startsWith("pose_")) for (m in masks) l.add(C.layerKey(part, variant, m))
       }
       fur("head", C.BASELINE_HEAD)
       fur("ear_L", C.BASELINE_EARS); fur("ear_R", C.BASELINE_EARS)
       fur("body_torso", C.BASELINE_BODY)
+      if (poses) for (v in C.POSE_SLOT_VARIANTS.values) fur("body_torso", v)
       for (p in listOf("arm_L", "arm_R", "leg_L", "leg_R")) fur(p, C.FIXED_LIMB)
       fur("tail", C.BASELINE_TAIL)
       l.add(C.layerKey("eye_socket_L", C.BASELINE_EYES, "linework"))
@@ -263,7 +264,7 @@ class NativeCompositorEngineTest {
       var duringCompose = 0
       try {
         e.composeStageSlots("k", appearance) { s, _ ->
-          if (s == C.SLOT_NAMES[3]) {
+          if (s == "slot_nose") {
             duringCompose = e.residentPlanCount(NativeCompositorEngine.STAGE_RESOLUTION)
             throw IllegalStateException("模擬寫檔失敗")
           }
@@ -282,7 +283,7 @@ class NativeCompositorEngineTest {
     NativeCompositorEngine(FakeSource()).use { e ->
       var duringCompose = 0
       val f = e.submitStageSlots("g-stage", "k", appearance) { s, _ ->
-        if (s == C.SLOT_NAMES[2]) {
+        if (s == "slot_nose") {
           duringCompose = e.residentPlanCount(NativeCompositorEngine.STAGE_RESOLUTION)
           eq(1, e.cancelGroup("g-stage").second)
         }
@@ -293,6 +294,57 @@ class NativeCompositorEngineTest {
         eq(CompositorErrorCodes.CANCELLED, (ex.cause as CompositorException).code)
       }
       assertTrue(duringCompose > 0)
+      eq(0, e.residentPlanCount(NativeCompositorEngine.STAGE_RESOLUTION))
+    }
+  }
+
+  /** #340：24 槽合成途中不得累積毛皮計畫（只留虹膜／鼻／肉墊 3 個特徵計畫），且每個計畫仍只建一次。 */
+  @Test
+  fun stageComposeDoesNotAccumulateFurPlans() {
+    NativeCompositorEngine(PatternSource(poses = true)).use { e ->
+      val resident = LinkedHashMap<String, Int>()
+      var built = 0
+      val a = appearance.copy(coatPattern = "tabby_mackerel", secondaryHex = "#402010")
+      e.composeStageSlots("k", a, includePoseSlots = true) { s, _ ->
+        resident[s] = e.residentPlanCount(NativeCompositorEngine.STAGE_RESOLUTION)
+        built = e.pool(NativeCompositorEngine.STAGE_RESOLUTION).planBuildCount
+      }
+      eq(C.ALL_STAGE_SLOT_NAMES, resident.keys.toList())
+      eq(0, resident.getValue("slot_head"))
+      eq(2, resident.getValue("slot_body_torso")) // 虹膜＋鼻
+      eq(3, resident.getValue("slot_pose_stretch"))
+      assertTrue("常駐計畫數：$resident", resident.values.all { it <= 3 })
+      // 毛皮 9（頭、雙耳、身體、四肢、尾）＋姿勢 7＋特徵 3
+      eq(19, built)
+      eq(0, e.residentPlanCount(NativeCompositorEngine.STAGE_RESOLUTION))
+    }
+  }
+
+  /** #340：槽位於計畫建好後才失敗，且另一合成仍佔用池（不會整池移除）時，毛皮計畫也不得殘留。 */
+  @Test
+  fun failedComposeDoesNotLeaveFurPlansWhilePoolIsShared() {
+    NativeCompositorEngine(PatternSource(poses = true, poseMasks = false)).use { e ->
+      val paused = CountDownLatch(1)
+      val resume = CountDownLatch(1)
+      val fa = e.submitStageSlots("ga", "a", appearance) { s, _ ->
+        if (s == "slot_nose") { paused.countDown(); resume.await(60, TimeUnit.SECONDS) }
+      }
+      try {
+        assertTrue(paused.await(30, TimeUnit.SECONDS))
+        val done = ArrayList<String>()
+        try {
+          // 姿勢母片缺花色遮罩：colorpoint 於取得第一個姿勢計畫之後才拋錯
+          e.composeStageSlots("b", appearance.copy(coatPattern = "colorpoint", secondaryHex = "#302820"), includePoseSlots = true) { s, _ -> done.add(s) }
+          fail("應拋出失敗")
+        } catch (ex: NoSuchElementException) {
+          eq(C.SLOT_NAMES, done)
+        }
+        // 只剩虹膜／鼻／肉墊；A 仍在合成，池未整池移除
+        eq(3, e.residentPlanCount(NativeCompositorEngine.STAGE_RESOLUTION))
+      } finally {
+        resume.countDown()
+      }
+      fa.get(60, TimeUnit.SECONDS)
       eq(0, e.residentPlanCount(NativeCompositorEngine.STAGE_RESOLUTION))
     }
   }
