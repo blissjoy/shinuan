@@ -102,6 +102,9 @@ importers:
       '@shinuan/game-core':
         specifier: workspace:*
         version: link:../../packages/game-core
+      '@shinuan/motion-physics':
+        specifier: workspace:*
+        version: link:../../packages/motion-physics
       react:
         specifier: 19.3.0
         version: 19.3.0
