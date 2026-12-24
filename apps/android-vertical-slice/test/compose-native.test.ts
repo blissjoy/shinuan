@@ -22,6 +22,7 @@ import {
 } from '../src/compose/compose-service';
 import { setFault } from '../src/compose/faults';
 import { createComposeCodec } from '../src/native/png-codec-core';
+import { STAGE_TIMING } from '../src/perf/stage-timing-runtime';
 import { createFakeNative } from './helpers/fake-native-codec';
 
 // ---- 以最小 stub 取代 react，讓 hooks 可在 Node 直接執行並取得 cleanup ----
@@ -256,6 +257,34 @@ describe('getCardImageUri／getStageSlots（原生）', () => {
     expect(isComposeCancelled(err)).toBe(true);
     expect(stageCachedKittenId()).toBeNull();
     await expect(getStageSlots(view, 'g2')).resolves.toHaveLength(17);
+  });
+
+  it('舞台計時（D-263-80）：取消記 cancelled、真正失敗記 error', async () => {
+    const view = firstKitten();
+    const end = vi.spyOn(STAGE_TIMING, 'endStage');
+    native.stage.mockRejectedValueOnce(new Error('ERR_COMPOSE_CANCELLED: g'));
+    await expect(getStageSlots(view, 'g')).rejects.toThrow('ERR_COMPOSE_CANCELLED');
+    expect(end.mock.calls).toEqual([['cancelled', view.kitten.kittenId]]);
+    end.mockClear();
+    native.stage.mockRejectedValueOnce(new Error('OutOfMemoryError'));
+    await expect(getStageSlots(view, 'g')).rejects.toThrow('OutOfMemoryError');
+    expect(end.mock.calls).toEqual([['error', view.kitten.kittenId]]);
+    end.mockRestore();
+  });
+
+  it('舞台計時（D-263-80）：同一隻貓取消後立刻重新載入，舊任務遲到的拒絕不結束新一輪計時', async () => {
+    const view = firstKitten();
+    let rejectOld: (e: Error) => void = () => undefined;
+    native.stage.mockImplementationOnce(() => new Promise((_res, rej) => { rejectOld = rej; }));
+    const old = getStageSlots(view, 'g1').catch((e: unknown) => e);
+    for (let i = 0; i < 5; i += 1) await Promise.resolve();
+    cancelComposeGroup('g1');
+    const next = getStageSlots(view, 'g2');
+    rejectOld(new Error('ERR_COMPOSE_CANCELLED: g1'));
+    expect(isComposeCancelled(await old)).toBe(true);
+    await expect(next).resolves.toHaveLength(17);
+    expect(STAGE_TIMING.isActive()).toBe(true);
+    STAGE_TIMING.endStage('ready', view.kitten.kittenId);
   });
 });
 

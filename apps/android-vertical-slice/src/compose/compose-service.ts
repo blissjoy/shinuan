@@ -440,9 +440,12 @@ export function getStageSlots(view: KittenView, groupId: string = DEFAULT_GROUP)
   registerInflight(`stage:${id}`, groupId, nativeGroup, slots, () => {
     if (stageCache?.slots === slots) stageCache = null;
   });
-  slots.catch(() => {
+  slots.catch((e: unknown) => {
+    // 快取已換成新一輪載入（同一隻貓取消後立刻重開）時，舊任務遲到的拒絕不得結束新一輪計時。
+    const replaced = stageCache !== null && stageCache.slots !== slots;
     if (stageCache?.slots === slots) stageCache = null;
-    STAGE_TIMING.endStage('error', id);
+    // D-263-80：取消（例如放養中重開 App）不是載入失敗，不得記為 error。
+    if (!replaced) STAGE_TIMING.endStage(isComposeCancelled(e) ? 'cancelled' : 'error', id);
   });
   return slots;
 }

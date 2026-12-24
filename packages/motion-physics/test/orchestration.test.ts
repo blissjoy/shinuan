@@ -57,7 +57,7 @@ describe('mapBehaviorToIntent（BehaviorDecision → MotionIntent）', () => {
   });
 });
 
-describe('mapLandedToCommand（MotionEvent.Landed → TriggerLandingCommand，D-263-42）', () => {
+describe('mapLandedToCommand（MotionEvent.Landed → TriggerLandingCommand，D-263-42、D-263-81）', () => {
   it('source=fall 轉指令，timestamp 取呼叫端 nowMs', () => {
     expect(
       mapLandedToCommand({ type: 'Landed', platformId: 'dock', dropHeightRatio: 0.42, source: 'fall' }, 1234),
@@ -76,16 +76,13 @@ describe('mapLandedToCommand（MotionEvent.Landed → TriggerLandingCommand，D-
       9,
     );
     expect(cmd).toEqual({ type: 'TriggerLanding', timestamp: 9, dropHeightRatio: 0 });
-    expect(Object.is(cmd?.dropHeightRatio, -0)).toBe(false);
+    expect(Object.is(cmd.dropHeightRatio, -0)).toBe(false);
   });
 
-  it('source=jump 一律回 null', () => {
-    expect(
-      mapLandedToCommand({ type: 'Landed', platformId: 'w1', dropHeightRatio: 0.5, source: 'jump' }, 1),
-    ).toBeNull();
-    expect(
-      mapLandedToCommand({ type: 'Landed', platformId: 'w1', dropHeightRatio: -0.1, source: 'jump' }, 1),
-    ).toBeNull();
+  it.each([0.5, 0.26, 0, -0.1])('source=jump（落差 %d）轉為高度比 0：只結束跳台決策，不觸發掉落反應（D-263-81）', (dropHeightRatio) => {
+    const cmd = mapLandedToCommand({ type: 'Landed', platformId: 'w1', dropHeightRatio, source: 'jump' }, 7);
+    expect(cmd).toEqual({ type: 'TriggerLanding', timestamp: 7, dropHeightRatio: 0 });
+    expect(Object.is(cmd.dropHeightRatio, -0)).toBe(false);
   });
 });
 

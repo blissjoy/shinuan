@@ -66,7 +66,7 @@ Kotlin 懸浮窗：L2（Kotlin 移植）＋ L3 播放 ＋ 橋接客戶端（§7�
 **補充（D-263-61 P-2 A，`#325` PR-2b）：**
 
 - **`affordances`（選填）：** L1 輸入新增選填欄位 `affordances?: BehaviorAffordances`（`@shinuan/contracts`：`canWalk`、`canJump`、`onPlatform`，皆為 `boolean`），由宿主編排層提供（O-17）；**缺省時視為全部不可**（`DEFAULT_BEHAVIOR_AFFORDANCES`，App 室內舞台沒有平台）。L1 待機抽樣依此篩選選項：無可跳目標（`canJump: false`）時「跳上其他跳台」權重為 `0`（PRD §8.B.1-A「待機抽樣規則」）。`GameEngine` 亦須可帶入此欄位。**生效範圍（D-263-70(5)）：** 只有 `canJump` 影響 L1 抽選；`canWalk`、`onPlatform` 不影響 L1，不能走時由懸浮窗原地表現。
-- **「決定跳」：** `BehaviorDecision` 新增 `locomotion: LocomotionKind`（`'none' | 'walk' | 'run' | 'jump'`，不含座標，符合 §2 第 4 點；型別依 D-263-48(1) 移至 `@shinuan/contracts`，`motion-physics` 編排子路徑轉出保持相容）。L1 決定跳時輸出 `animationId: 'idle'`＋`locomotion: 'jump'`，**持續到落地**：期間任何評估皆維持同一決策、不重抽也不耗用亂數，直到收到 `TriggerLanding` 刺激（**任何** `dropHeightRatio`，自主跳台落地亦須回報）或被更高優先級取代；高度比超過門檻時仍依 Priority 90 規則（D-263-71(2)）。跳躍之蓄力、弧線與落地時序屬 L2，播放屬 L3，不另設 `AnimationId`（PRD §8.B.1-B）。
+- **「決定跳」：** `BehaviorDecision` 新增 `locomotion: LocomotionKind`（`'none' | 'walk' | 'run' | 'jump'`，不含座標，符合 §2 第 4 點；型別依 D-263-48(1) 移至 `@shinuan/contracts`，`motion-physics` 編排子路徑轉出保持相容）。L1 決定跳時輸出 `animationId: 'idle'`＋`locomotion: 'jump'`，**持續到落地**：期間任何評估皆維持同一決策、不重抽也不耗用亂數，直到收到 `TriggerLanding` 刺激（**任何** `dropHeightRatio`；自主跳台落地亦須回報，高度比固定 `0`，D-263-81；L2 當下無合格目標而未起跳時，宿主同樣以高度比 `0` 回報，讓 L1 立即改做別的動作，D-263-82）或被更高優先級取代；高度比超過門檻時仍依 Priority 90 規則（D-263-71(2)）。跳躍之蓄力、弧線與落地時序屬 L2，播放屬 L3，不另設 `AnimationId`（PRD §8.B.1-B）。
 
 | 外部事件 | 轉成 L1 刺激 | 說明 |
 | --- | --- | --- |
@@ -419,7 +419,7 @@ D-263-13 後決策在 App 執行，懸浮窗不需要也不保存寵物狀態快
 | O-14 | 懸浮窗上的互動（觸碰、可能的 UI 動作）是否與 App 一樣改變需求與計積分；及懸浮窗是否提供餵食／喝水／玩耍入口 | **已裁定（D-263-17）**：懸浮窗觸碰計入需求與積分；不加餵食／喝水／玩耍入口 |
 | O-15 | App 進程被系統終止或 JS 尚未載入時，Kotlin 能否拉起 JS（headless）；目前視為降級（§9） | **延後（D-263-18）**：`#325` 實機驗證後再議 |
 | O-16 | `run_chase` 對應之 L2 移動意圖：`MotionIntent`（§4）現僅 `hold`／`walk`／`jump_to`，缺奔跑 | **已結（D-263-41）：** `MotionIntent` 新增 `{ kind: 'run' }`，速度沿用 Kotlin `PLAY_SPEED_CATS_PER_SEC` 1.6 貓寬/s（PRD v2.1.34 `run_chase` 列：奔跑速度屬 L2），依注入 rng 折返；實作於 `#324` |
-| O-17 | L1 待機抽樣須知「有無可跳目標」（權重 2／0）並輸出「決定跳」，但 §2 第 4 點禁 L1 公開型別含平台資訊 | **已結（D-263-45、48）：** L2 提供 `queryAffordances(state, world)` 回傳 `{ canWalk, canJump, onPlatform }`，由宿主編排層餵給 L1；L1 輸出抽象 `locomotion: 'none' \| 'walk' \| 'run' \| 'jump'`（暫定義於 `@shinuan/motion-physics/orchestration`），`jump` 映射為 `jump_to`（不帶 platformId，由 L2 自選）；L1 端欄位由 `#325` PR-2 落地 |
+| O-17 | L1 待機抽樣須知「有無可跳目標」（權重 2／0）並輸出「決定跳」，但 §2 第 4 點禁 L1 公開型別含平台資訊 | **已結（D-263-45、48）：** L2 提供 `queryAffordances(state, world)` 回傳 `{ canWalk, canJump, onPlatform }`，由宿主編排層餵給 L1；L1 輸出抽象 `locomotion: 'none' \| 'walk' \| 'run' \| 'jump'`（定義於 `@shinuan/contracts`，由 `@shinuan/motion-physics/orchestration` 轉出），`jump` 映射為 `jump_to`（不帶 platformId，由 L2 自選）；L1 端欄位由 `#325` PR-2 落地 |
 
 另：`behavior-engine.ts` 無「region」概念與 Kotlin 現行行為差異（睡眠、閒置、哈氣細節，Preflight B-3、B-4）不再逐項重列；以 L1 為準（D-263-06）。
 

@@ -44,7 +44,7 @@ export const STAGE_SEGMENTS: readonly StageSegment[] = [
   'riveLoad',
 ];
 
-export type StageOutcome = 'ready' | 'error' | 'superseded';
+export type StageOutcome = 'ready' | 'error' | 'superseded' | 'cancelled';
 
 export interface SegmentStat {
   readonly ms: number;
