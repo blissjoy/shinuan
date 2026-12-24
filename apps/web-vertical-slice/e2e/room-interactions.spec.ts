@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { adoptToHome, readVm, startAtHour } from './helpers';
 
-/** 時間固定不動時，Game Core 的隨機種子與決策也固定：此刻的姿勢一定是站立。 */
-const STANDING_AT = new Date(2027, 2, 1, 12, 0, 0);
+/** 時間與時區（`playwright.config.ts`）固定時，Game Core 的隨機種子與決策也固定：此刻的姿勢一定是站立。 */
+const STANDING_AT = new Date('2027-03-01T12:00:00+08:00');
 
 test('站著時視線跟著滑鼠，離開後放開', async ({ page }) => {
   await page.clock.setFixedTime(STANDING_AT);
