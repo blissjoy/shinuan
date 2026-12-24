@@ -428,6 +428,16 @@ describe('同一時間點同一碗最多計 1 次', () => {
     expect(petOf(later).selfFeedingStats?.[stat]).toBe(2);
   });
 
+  it('已有次數但缺少計次時間的存檔：載入後次數不變，下一次吃喝加 1 並寫入時間', () => {
+    const old = stateOf({ level: 'low', needs: { hunger: 40 }, selfFeedingStats: { meals: 5, drinks: 2 } });
+    const { state } = deserializeAndMigrateGameState(serializeGameState(old));
+    expect(state.pet.selfFeedingStats).toEqual({ meals: 5, drinks: 2 });
+    const engine = engineOf({ ...state.pet, level: 'low' });
+    engine.dispatch(fill('food', KIBBLE));
+    engine.dispatch(fill('food', KIBBLE));
+    expect(petOf(engine).selfFeedingStats).toEqual({ meals: 6, drinks: 2, lastMealAt: T0 });
+  });
+
   it('被拒絕的回撥呼叫不清除旗標；食物與水分開計次', () => {
     const engine = engineOf({ level: 'low', needs: { hunger: 40, hydration: 40 } });
     engine.dispatch(fill('food', KIBBLE));
