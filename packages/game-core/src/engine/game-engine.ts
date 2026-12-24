@@ -9,9 +9,9 @@
  *      整次推進結束後若事件含至少 1 筆 `DayRolledOver`：`syncDailyLimitsForDate` ➔ 30 日人格重算 ➔
  *      至多呼叫一次 `evaluateDailyHighHealthReward`（D-B01，絕不逐筆發放）；
  *   2. 4 層固定優先序執行指令（`ToggleCarePause` ➔ `TriggerLanding`／`PokePet` ➔
- *      `FeedPet`／`DrinkWater`／`PlayWithPet`／`PetCat` ➔ 經濟指令；同層保留原輸入穩定序；D-B02）；
+ *      `FeedPet`／`DrinkWater`／`PlayWithPet`／`PetCat`／`FillBowl`／`EmptyBowl` ➔ 經濟指令；同層保留原輸入穩定序；D-B02）；
  *      負面冷卻旗標取自 `isInNegativeCooldown`，第 2 層執行完後以「丟棄型試算」預判同 Tick 冷卻（Q5-A）；
- *   3. 有效照護互動寫入 30 日記憶並重算人格；P1-4 `evaluateRecoveryState` 由 EconomyEngine／CarePause 於指令內即時執行；
+ *   3. 有效照護互動（含生效之 `FillBowl`）寫入 30 日記憶並重算人格，並判定連續照顧（`care-streak.ts`）；P1-4 `evaluateRecoveryState` 由 EconomyEngine／CarePause 於指令內即時執行；
  *   4. 全部數值結算完成後僅呼叫一次 `evaluateBehavior` 並原樣透傳至多 1 筆 `BehaviorDecidedEvent`（Q1-A）；
  *      跨呼叫時鐘回撥 Tick 略過仲裁、維持上一次決策，且 `PokePet`／`TriggerLanding` 不記帳（Q2-A）；
  *   5. 投影唯讀 `PetViewModel`。
@@ -19,6 +19,7 @@
  * - 全部規則委派既有純函式；本檔不新增、不修改任何遊戲數值或公式。
  */
 import {
+  BOWL_KINDS,
   CURRENT_SCHEMA_VERSION,
   GAME_COMMAND_TYPES,
   type AccountMeta,
@@ -26,6 +27,7 @@ import {
   type BehaviorAffordances,
   type BehaviorDecision,
   type BreedId,
+  type CareStreak,
   type Clock,
   type DailyLimits,
   type GameCommand,
@@ -56,15 +58,26 @@ import {
   toBehaviorStimulus,
   type BehaviorRuntimeState,
   type BehaviorStimulus,
+  type SelfFeedingInput,
 } from './behavior/behavior-engine';
 import { projectPetViewModel } from './behavior/view-model';
-import { ECONOMY_CONSTANTS, ECONOMY_REJECTION_REASONS } from './economy/constants';
+import { BOWL_STALE_FRESHNESS, bowlFreshness, effectiveFeedingLevel, feedingThresholds } from './bowl/bowl-rules';
+import { createInitialCareStreak, createInitialSelfFeedingStats } from './bowl/constants';
+import { CARE_STREAK_REWARD_COINS, pauseCareStreak, recordCareAction, resumeCareStreak, type CareKind } from './care-streak';
+import { ECONOMY_COIN_REASONS, ECONOMY_CONSTANTS, ECONOMY_REJECTION_REASONS } from './economy/constants';
 import { evaluateDailyHighHealthReward, executeEconomyCommand, type EconomyCommand } from './economy/economy-engine';
 import { GeneticsEngine } from './genetics-engine';
 import { generateKittenFromParents } from './individual-genetics';
 import { createSeededRandom } from './prng';
-import { applyMemoryInteraction, deriveMemoryInteraction, recalculatePetPersonality } from './personality/personality-memory';
+import {
+  applyMemoryInteraction,
+  deriveMemoryInteraction,
+  recalculatePetPersonality,
+  type MemoryInteraction,
+} from './personality/personality-memory';
+import { BOWL_NOT_COUNTED, bowlCountedAt, restoreCountedStats, type BowlCountedFlags } from './time/bowl-settlement';
 import { toggleCarePause } from './time/care-pause';
+import { TIME_ENGINE_CONSTANTS } from './time/constants';
 import { advancePetStateTo } from './time/time-engine';
 import { isPlainObject } from './time/pet-guard';
 import { PET_NAME_MAX_LENGTH, PET_NAME_MIN_LENGTH, isValidPetName } from './pet-name';
@@ -73,7 +86,12 @@ import { PET_NAME_MAX_LENGTH, PET_NAME_MIN_LENGTH, isValidPetName } from './pet-
 // 錯誤
 // ---------------------------------------------------------------------------
 
-export type GameEngineErrorCode = 'INVALID_DEPENDENCIES' | 'INVALID_STATE' | 'INVALID_COMMAND' | 'INVALID_TIMESTAMP' | 'INVALID_ADOPTION';
+export type GameEngineErrorCode =
+  | 'INVALID_DEPENDENCIES'
+  | 'INVALID_STATE'
+  | 'INVALID_COMMAND'
+  | 'INVALID_TIMESTAMP'
+  | 'INVALID_ADOPTION';
 
 /** GameEngine 組裝層錯誤（Fail-Closed：非法依賴、狀態或指令一律拋出，絕不靜默修正）。 */
 export class GameEngineError extends Error {
@@ -102,13 +120,15 @@ export const GAME_ENGINE_COMMAND_LAYER: Readonly<Record<GameCommandType, 1 | 2 |
   DrinkWater: 3,
   PlayWithPet: 3,
   PetCat: 3,
+  FillBowl: 3,
+  EmptyBowl: 3,
   ClaimDailyCheckIn: 4,
   OpenShop: 4,
   InspectProduct: 4,
   BuyItem: 4,
 });
 
-/** 同層內細部序：第 2 層 `TriggerLanding > PokePet`；第 3 層 `FeedPet > DrinkWater > PlayWithPet > PetCat`；第 4 層依原輸入序。 */
+/** 同層內細部序：第 2 層 `TriggerLanding > PokePet`；第 3 層 `FeedPet > DrinkWater > PlayWithPet > PetCat > FillBowl > EmptyBowl`；第 4 層依原輸入序。 */
 const IN_LAYER_RANK: Readonly<Partial<Record<GameCommandType, number>>> = Object.freeze({
   TriggerLanding: 0,
   PokePet: 1,
@@ -116,6 +136,8 @@ const IN_LAYER_RANK: Readonly<Partial<Record<GameCommandType, number>>> = Object
   DrinkWater: 1,
   PlayWithPet: 2,
   PetCat: 3,
+  FillBowl: 4,
+  EmptyBowl: 5,
 });
 
 /** 新領養寵物之 `gameCoreVersion` 存檔標記（僅識別寫入來源）。 */
@@ -132,6 +154,12 @@ export const NEW_PET_INITIAL_HEALTH = 100;
 
 /** Q5-A 丟棄型試算之替身亂數（固定回傳 0，不消耗正式 RNG 序列）。 */
 const DRY_RUN_RANDOM: RandomGenerator = Object.freeze({ next: () => 0 });
+
+/**
+ * 時間推進產生的自己吃喝，只有單次推進不超過此長度時才演出；超過者視為離線補算，只結算數值。
+ * 前景每 60 秒更新一次，此值留一次餘裕。
+ */
+export const SELF_FEEDING_PRESENTATION_MAX_ADVANCE_MS = 120_000;
 
 // ---------------------------------------------------------------------------
 // 型別
@@ -316,6 +344,13 @@ function assertCommand(command: unknown, index: number): asserts command is Game
     case 'ToggleCarePause':
       if (typeof command['enabled'] !== 'boolean') fail('INVALID_COMMAND', `${label}.enabled must be a boolean.`);
       break;
+    case 'FillBowl':
+    case 'EmptyBowl':
+      if (!(BOWL_KINDS as readonly unknown[]).includes(command['bowl'])) {
+        fail('INVALID_COMMAND', `${label}.bowl must be one of ${BOWL_KINDS.join(', ')}.`);
+      }
+      if (type === 'FillBowl' && typeof itemId !== 'string') fail('INVALID_COMMAND', `${label}.itemId must be a string.`);
+      break;
     default:
       break;
   }
@@ -429,8 +464,17 @@ function buildNewPet(
     isCarePaused: false,
     coins: ECONOMY_CONSTANTS.INITIAL_COINS,
     inventory: Object.freeze({}),
+    foodBowl: null,
+    waterBowl: null,
+    selfFeedingStats: Object.freeze(createInitialSelfFeedingStats()),
     lastSimulatedAt: timestamp,
   });
+}
+
+/** 領養後的狀態補上 v2.1.35 選填欄位 `careStreak` 初始值（已有值時沿用），使存檔前後逐欄一致。 */
+function withCareStreak(dailyLimits: DailyLimits): DailyLimits {
+  if (dailyLimits.careStreak !== undefined) return dailyLimits;
+  return Object.freeze({ ...dailyLimits, careStreak: Object.freeze(createInitialCareStreak()) });
 }
 
 /**
@@ -469,7 +513,7 @@ export function adoptNewPet(
       schemaVersion: CURRENT_SCHEMA_VERSION,
       gameCoreVersion: GAME_ENGINE_GAME_CORE_VERSION,
       pet,
-      dailyLimits: base.dailyLimits,
+      dailyLimits: withCareStreak(base.dailyLimits),
       accountMeta: Object.freeze({ ...accountMeta, ownedPetIds: dedupe([...accountMeta.ownedPetIds, petId]) }),
       activePendingLitter: base.activePendingLitter ?? null,
     });
@@ -494,7 +538,7 @@ export function adoptNewPet(
       schemaVersion: CURRENT_SCHEMA_VERSION,
       gameCoreVersion: GAME_ENGINE_GAME_CORE_VERSION,
       pet,
-      dailyLimits: base.dailyLimits,
+      dailyLimits: withCareStreak(base.dailyLimits),
       accountMeta: confirmed.state.accountMeta ?? adoptionState.accountMeta,
       activePendingLitter: null,
     });
@@ -547,7 +591,7 @@ export function adoptKnownKitten(
     schemaVersion: CURRENT_SCHEMA_VERSION,
     gameCoreVersion: GAME_ENGINE_GAME_CORE_VERSION,
     pet,
-    dailyLimits: base.dailyLimits,
+    dailyLimits: withCareStreak(base.dailyLimits),
     accountMeta: Object.freeze({ ...accountMeta, ownedPetIds: dedupe([...accountMeta.ownedPetIds, request.kittenId]) }),
     activePendingLitter: base.activePendingLitter ?? null,
   });
@@ -569,6 +613,19 @@ interface TickOutput {
   readonly outcomes: readonly GameEngineCommandOutcome[];
 }
 
+/** 指令屬於哪一項照顧（PRD v2.1.35 §8.C.3 第 5 點）；同商品已滿之 `FillBowl` 仍視為已給，其餘被拒或無效者為 `null`。 */
+function careKindOf(command: GameCommand, commandEvents: readonly GameEvent[], memory: MemoryInteraction | null): CareKind | null {
+  if (memory !== null) {
+    if (memory.type === 'FeedPet') return 'food';
+    return memory.type === 'DrinkWater' ? 'water' : 'interaction';
+  }
+  if (command.type !== 'FillBowl') return null;
+  const alreadyFull = commandEvents.some(
+    (e) => e.type === 'CommandRejected' && e.reason === ECONOMY_REJECTION_REASONS.BOWL_ALREADY_FULL,
+  );
+  return alreadyFull ? command.bowl : null;
+}
+
 function outcomeOf(
   command: GameCommand,
   commandEvents: readonly GameEvent[],
@@ -583,6 +640,30 @@ function outcomeOf(
     inNegativeCooldown: extra.inNegativeCooldown,
     recordedToMemory: extra.recordedToMemory,
     rollbackTick: extra.rollbackTick,
+  });
+}
+
+/** 合併本 Tick 之 `PetSelfFed` 事件；沒有吃喝時回傳 `undefined`。 */
+function selfFeedingOf(events: readonly GameEvent[]): SelfFeedingInput | undefined {
+  const fed = events.filter((e) => e.type === 'PetSelfFed');
+  if (fed.length === 0) return undefined;
+  return {
+    foodItemIds: [...new Set(fed.filter((e) => e.bowl === 'food').map((e) => e.itemId))],
+    drank: fed.some((e) => e.bowl === 'water'),
+  };
+}
+
+/** 任一碗有份數但不新鮮，且對應需求 `<=` 當下開始門檻（比較容差同 `bowl-rules`）。 */
+function hasUnwantedStaleBowl(pet: PetState, config: ValidatedGameConfig, now: number): boolean {
+  const { VALUE_EPSILON } = TIME_ENGINE_CONSTANTS;
+  return BOWL_KINDS.some((kind) => {
+    const bowl = (kind === 'food' ? pet.foodBowl : pet.waterBowl) ?? null;
+    if (bowl === null || bowl.servings <= 0) return false;
+    const item = config.foodCatalog.items.find((candidate) => candidate.itemId === bowl.itemId);
+    if (item === undefined) return false;
+    if (bowlFreshness(bowl, item.gameBalance.category, now) >= BOWL_STALE_FRESHNESS - VALUE_EPSILON) return false;
+    const need = kind === 'food' ? pet.needs.hunger : pet.needs.hydration;
+    return need <= feedingThresholds(effectiveFeedingLevel(pet, kind)).start + VALUE_EPSILON;
   });
 }
 
@@ -601,6 +682,8 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
   let viewModel!: PetViewModel;
   /** 執行期環境可行性（不進存檔；缺省全部不可）。 */
   let affordances: Readonly<BehaviorAffordances> = normalizeBehaviorAffordances(undefined);
+  /** 最後計次時間點與旗標（不進存檔）：時間戳相同的連續呼叫，同一碗最多計 1 次；換掉寵物狀態時清除。 */
+  let lastBowlCount: { readonly timestamp: number; readonly counted: BowlCountedFlags } | null = null;
 
   /** 以安全初始態於 `pet.lastSimulatedAt` 重新仲裁（不推進時間）。 */
   const resetBehavior = (): void => {
@@ -611,7 +694,7 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
     runtime = evaluation.state;
     lastDecision = evaluation.decision;
     if (evaluation.pet !== state.pet) state = Object.freeze({ ...state, pet: evaluation.pet });
-    viewModel = projectPetViewModel(state.pet, lastDecision, at);
+    viewModel = projectPetViewModel(state.pet, lastDecision, at, config.foodCatalog.items);
   };
   resetBehavior();
 
@@ -625,6 +708,25 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
     let nextViewModelAt = viewModel.updatedAt;
     const events: GameEvent[] = [];
     const outcomes: GameEngineCommandOutcome[] = [];
+    /** 本 Tick 推進前之時間（連續照顧防回撥判定用）。 */
+    const lastSimulatedAt = pet.lastSimulatedAt;
+    /** 僅在連續照顧紀錄實際變動時寫回 `dailyLimits`。 */
+    const updateCareStreak = (update: (streak: CareStreak) => CareStreak): void => {
+      const before = dailyLimits.careStreak ?? createInitialCareStreak();
+      const after = update(before);
+      if (after !== before) dailyLimits = Object.freeze({ ...dailyLimits, careStreak: after });
+    };
+    let bowlCounted: BowlCountedFlags =
+      lastBowlCount !== null && Math.abs(ts - lastBowlCount.timestamp) <= TIME_ENGINE_CONSTANTS.TIME_EPSILON_MS
+        ? lastBowlCount.counted
+        : BOWL_NOT_COUNTED;
+    /** 併入時間推進／照護暫停的結果：本時間點已計次的碗不重複計次，並更新旗標。 */
+    const absorbBowlCount = (before: PetState, after: PetState, stepEvents: readonly GameEvent[]): PetState => {
+      const restored = restoreCountedStats(before, after, bowlCounted);
+      const ate = bowlCountedAt(stepEvents, ts);
+      bowlCounted = { food: bowlCounted.food || ate.food, water: bowlCounted.water || ate.water };
+      return restored;
+    };
 
     // Q2-A、C-3-A：`tickTs < max(lastSimulatedAt, lastEvaluatedAt)` ➔ 跨呼叫時鐘回撥 Tick
     const lastEvaluatedAt = nextRuntime.lastEvaluatedAt;
@@ -658,11 +760,14 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
     }
 
     // 步驟 1：先期補算（Q3-A：僅「目前暫停中」且本 Tick 含 ToggleCarePause(false) 時跳過）＋ D-B01 單次跨日結算
+    /** 本 Tick 推進中不演出之事件筆數（離線補算；位於 `events` 開頭）。 */
+    let unpresentedEvents = 0;
     const realUnpause = pet.isCarePaused && commands.some((c) => c.type === 'ToggleCarePause' && c.enabled === false);
     if (!realUnpause) {
-      const advanced = advancePetStateTo(pet, ts, tz);
-      pet = advanced.pet;
+      const advanced = advancePetStateTo(pet, ts, tz, { foodCatalog: config.foodCatalog.items });
+      pet = absorbBowlCount(pet, advanced.pet, advanced.events);
       events.push(...advanced.events);
+      if (ts - lastSimulatedAt > SELF_FEEDING_PRESENTATION_MAX_ADVANCE_MS) unpresentedEvents = events.length;
       if (advanced.events.some((e) => e.type === 'DayRolledOver')) {
         const sync = syncDailyLimitsForDate(dailyLimits, ts, tz);
         if (sync.ok) dailyLimits = sync.dailyLimits;
@@ -693,9 +798,13 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
       }
 
       if (command.type === 'ToggleCarePause') {
-        const toggled = toggleCarePause(pet, command.enabled, ts, tz);
-        pet = toggled.pet;
+        const wasPaused = pet.isCarePaused;
+        const toggled = toggleCarePause(pet, command.enabled, ts, tz, config.foodCatalog.items);
+        pet = absorbBowlCount(pet, toggled.pet, toggled.events);
         events.push(...toggled.events);
+        if (pet.isCarePaused !== wasPaused) {
+          updateCareStreak((streak) => (command.enabled ? pauseCareStreak(streak, ts, tz) : resumeCareStreak(streak, ts, tz)));
+        }
         const ignored = toggled.events.some((e) => e.type === 'ClockRollbackDetected');
         outcomes.push(outcomeOf(command, toggled.events, { inNegativeCooldown, recordedToMemory: false, rollbackTick, ignored }));
         continue;
@@ -710,12 +819,45 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
 
       // 第 3、4 層：EconomyEngine（P1-4 evaluateRecoveryState 於指令內即時執行）
       const economyCommand: EconomyCommand = command;
-      const executed = executeEconomyCommand({ pet, dailyLimits }, config.foodCatalog, economyCommand, tz, { inNegativeCooldown });
+      const executed = executeEconomyCommand({ pet, dailyLimits }, config.foodCatalog, economyCommand, tz, { inNegativeCooldown, bowlCounted });
       pet = executed.state.pet;
+      bowlCounted = executed.bowlCounted ?? bowlCounted;
       dailyLimits = executed.state.dailyLimits;
       events.push(...executed.events);
-      const memory = deriveMemoryInteraction(command, executed.events, { inNegativeCooldown });
+      const bowlItem =
+        command.type === 'FillBowl' ? config.foodCatalog.items.find((item) => item.itemId === command.itemId) : undefined;
+      const memory = deriveMemoryInteraction(command, executed.events, {
+        inNegativeCooldown,
+        ...(bowlItem !== undefined ? { bowlItemCategory: bowlItem.gameBalance.category } : {}),
+      });
       if (memory !== null) pet = applyMemoryInteraction(pet, memory, config.breeds, ts, tz);
+      const kind = careKindOf(command, executed.events, memory);
+      if (kind !== null) {
+        let rewarded = false;
+        updateCareStreak((streak) => {
+          const care = recordCareAction(streak, {
+            kind,
+            timestamp: ts,
+            timezoneOffsetMinutes: tz,
+            lastSimulatedAt,
+            isCarePaused: pet.isCarePaused,
+          });
+          rewarded = care.rewarded;
+          return care.careStreak;
+        });
+        if (rewarded) {
+          pet = Object.freeze({ ...pet, coins: pet.coins + CARE_STREAK_REWARD_COINS });
+          events.push(
+            Object.freeze({
+              type: 'CoinsChanged',
+              timestamp: ts,
+              delta: CARE_STREAK_REWARD_COINS,
+              balance: pet.coins,
+              reason: ECONOMY_COIN_REASONS.CARE_STREAK_REWARD,
+            }),
+          );
+        }
+      }
       const stimulus = toBehaviorStimulus(command, executed.events);
       if (stimulus !== null && !rollbackTick) stimuli.push(stimulus);
       outcomes.push(outcomeOf(command, executed.events, { inNegativeCooldown, recordedToMemory: memory !== null, rollbackTick, ignored: false }));
@@ -723,7 +865,18 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
 
     // 步驟 5：全部數值結算後，每 Tick 僅一次正式仲裁（Q1-A）；回撥 Tick 略過並維持上一次決策（Q2-A）
     if (!rollbackTick) {
-      const evaluation = evaluateBehavior({ state: nextRuntime, pet, now: ts, timezoneOffsetMinutes: tz, rng, stimuli, affordances });
+      const selfFeeding = pet.isCarePaused ? undefined : selfFeedingOf(events.slice(unpresentedEvents));
+      const evaluation = evaluateBehavior({
+        state: nextRuntime,
+        pet,
+        now: ts,
+        timezoneOffsetMinutes: tz,
+        rng,
+        stimuli,
+        affordances,
+        ...(selfFeeding !== undefined ? { selfFeeding } : {}),
+        staleBowl: !pet.isCarePaused && hasUnwantedStaleBowl(pet, config, ts),
+      });
       nextRuntime = evaluation.state;
       nextDecision = evaluation.decision;
       pet = evaluation.pet;
@@ -734,11 +887,12 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
     // 步驟 6：提交並投影唯讀 PetViewModel
     const nextState: GameState =
       pet === state.pet && dailyLimits === state.dailyLimits ? state : Object.freeze({ ...state, pet, dailyLimits });
-    const nextViewModel = projectPetViewModel(nextState.pet, nextDecision, nextViewModelAt);
+    const nextViewModel = projectPetViewModel(nextState.pet, nextDecision, nextViewModelAt, config.foodCatalog.items);
     state = nextState;
     runtime = nextRuntime;
     lastDecision = nextDecision;
     viewModel = nextViewModel;
+    if (!rollbackTick) lastBowlCount = { timestamp: ts, counted: bowlCounted };
     return { events, outcomes };
   };
 
@@ -799,14 +953,16 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
       const adopted = adoptNewPet(config, state, request, readNow(clock));
       if (!adopted.ok) return adopted;
       state = adopted.state;
+      lastBowlCount = null;
       resetBehavior();
       return Object.freeze({ ok: true, state, pet: state.pet });
     },
     replaceState: (next: GameState, options?: ReplaceStateOptions): void => {
       const validated = validateGameState(next);
+      lastBowlCount = null;
       if (options?.keepBehaviorRuntime === true) {
         state = validated;
-        viewModel = projectPetViewModel(state.pet, lastDecision, viewModel.updatedAt);
+        viewModel = projectPetViewModel(state.pet, lastDecision, viewModel.updatedAt, config.foodCatalog.items);
         return;
       }
       state = validated;

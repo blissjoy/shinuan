@@ -1,10 +1,11 @@
 /**
  * GameCommand 指令契約（Master PRD v2.1.29 §0、§8.B.1、§8.C.3）。
  *
- * Phase A 完整 11 種指令判別聯集；本檔不含任何指令執行或結算邏輯。
+ * Phase A 完整 13 種指令判別聯集；本檔不含任何指令執行或結算邏輯。
  */
 
 import type { ItemId } from './catalog';
+import type { BowlKind } from './pet';
 
 /** Phase A 完整 GameCommand 指令類型（PRD §8.B.1）。 */
 export const GAME_COMMAND_TYPES = Object.freeze([
@@ -19,6 +20,8 @@ export const GAME_COMMAND_TYPES = Object.freeze([
   'OpenShop',
   'InspectProduct',
   'BuyItem',
+  'FillBowl',
+  'EmptyBowl',
 ] as const);
 export type GameCommandType = (typeof GAME_COMMAND_TYPES)[number];
 
@@ -76,7 +79,18 @@ export interface BuyItemCommand extends CommandBase<'BuyItem'> {
   readonly quantity?: number;
 }
 
-/** Phase A 完整 GameCommand 判別聯集（11 種）。 */
+/** 放入貓碗（PRD v2.1.35 §8.C.4 第 1 點）。 */
+export interface FillBowlCommand extends CommandBase<'FillBowl'> {
+  readonly bowl: BowlKind;
+  readonly itemId: ItemId;
+}
+
+/** 倒掉貓碗（PRD v2.1.35 §8.C.4）。 */
+export interface EmptyBowlCommand extends CommandBase<'EmptyBowl'> {
+  readonly bowl: BowlKind;
+}
+
+/** Phase A 完整 GameCommand 判別聯集（13 種）。 */
 export type GameCommand =
   | FeedPetCommand
   | DrinkWaterCommand
@@ -88,4 +102,6 @@ export type GameCommand =
   | ClaimDailyCheckInCommand
   | OpenShopCommand
   | InspectProductCommand
-  | BuyItemCommand;
+  | BuyItemCommand
+  | FillBowlCommand
+  | EmptyBowlCommand;

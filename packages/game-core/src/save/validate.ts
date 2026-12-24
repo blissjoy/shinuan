@@ -5,7 +5,7 @@
  * - 欄位白名單：頂層、`pet`、`genetics`、`dailyLimits`、`accountMeta`、`activePendingLitter` 及其子結構僅接受
  *   `@shinuan/contracts` 定義之欄位；未知欄位一律拒絕（Fail-Closed）。
  * - 契約選填欄位（`discoveredQuirks`、`littersGeneratedToday`、`lastLitterGeneratedAt`、`activePendingLitter`、
- *   `processedWidgetCommandIds` 及 genetics v2.1.30 增量）缺失視為合法；若存在則必須合法。
+ *   v2.1.35 之 `foodBowl`、`waterBowl`、`selfFeedingStats`、`careStreak`、`processedWidgetCommandIds` 及 genetics v2.1.30 增量）缺失視為合法；若存在則必須合法。
  * - `accountMeta` 依設計 §3.1 為必填，且活躍 `pet.id` 必須列於 `ownedPetIds`。
  * - Q5-A：不加 `recoveryState === 'CRITICAL' && recoveryBoostAccumulatedHours >= 2.0` 跨欄位拒絕，僅驗單欄位範圍 `[0, 2.0]`。
  * - Q2-A：`processedWidgetCommandIds` 缺失合法；若存在須為無重複非空字串陣列，原樣保留（不寫入、不改寫）。
@@ -30,6 +30,7 @@ import {
   RECOVERY_STATES,
   type GameState,
 } from '@shinuan/contracts';
+import { BOWL_CAPACITY, CARE_STREAK_REWARD_DAYS } from '../engine/bowl/constants';
 import { NEED_MAX, NEED_MIN, TIME_ENGINE_CONSTANTS } from '../engine/time/constants';
 import { isValidPetName, PET_NAME_MAX_LENGTH, PET_NAME_MIN_LENGTH } from '../engine/pet-name';
 import { GameStateValidationError } from './errors';
@@ -76,6 +77,9 @@ const PET_STATE_KEYS = Object.freeze([
   'coins',
   'inventory',
   'lastSimulatedAt',
+  'foodBowl',
+  'waterBowl',
+  'selfFeedingStats',
 ] as const);
 
 const GENETICS_KEYS = Object.freeze([
@@ -119,7 +123,13 @@ const DAILY_LIMITS_KEYS = Object.freeze([
   'dailyHighHealthRewardClaimed',
   'littersGeneratedToday',
   'lastLitterGeneratedAt',
+  'careStreak',
 ] as const);
+
+const BOWL_KEYS = Object.freeze(['itemId', 'servings', 'placedAt'] as const);
+const SELF_FEEDING_KEYS = Object.freeze(['meals', 'drinks'] as const);
+const CARE_STREAK_KEYS = Object.freeze(['days', 'completedDate', 'bridgedDate', 'lastRewardAt', 'today'] as const);
+const CARE_STREAK_TODAY_KEYS = Object.freeze(['localDate', 'fed', 'watered', 'interacted'] as const);
 
 const ACCOUNT_META_KEYS = Object.freeze(['accountId', 'maxFreeOwnedPets', 'purchasedExtraPetSlots', 'ownedPetIds'] as const);
 const LITTER_KEYS = Object.freeze(['litterSeed', 'litterSize', 'fatherParentId', 'motherParentId', 'kittens'] as const);
@@ -344,6 +354,23 @@ function validateInventory(value: unknown, path: string): void {
   }
 }
 
+/** 空碗為 `null`；有內容時份數必須為 `1..容量` 之整數（商品類別需目錄，不在此檢核）。 */
+function validateBowl(value: unknown, capacity: number, path: string): void {
+  if (value === null) return;
+  const bowl = requireObj(value, path);
+  requireKnownKeys(bowl, BOWL_KEYS, path);
+  requireNonEmptyString(bowl['itemId'], `${path}.itemId`);
+  const servings = requireNonNegativeInteger(bowl['servings'], `${path}.servings`);
+  if (servings < 1 || servings > capacity) fail(`${path}.servings`, `must be an integer within 1..${capacity}`);
+  requireFinite(bowl['placedAt'], `${path}.placedAt`);
+}
+
+function validateSelfFeedingStats(value: unknown, path: string): void {
+  const stats = requireObj(value, path);
+  requireKnownKeys(stats, SELF_FEEDING_KEYS, path);
+  for (const key of SELF_FEEDING_KEYS) requireNonNegativeInteger(stats[key], `${path}.${key}`);
+}
+
 function validatePetState(value: unknown, path: string): Obj {
   const pet = requireObj(value, path);
   requireKnownKeys(pet, PET_STATE_KEYS, path);
@@ -375,12 +402,30 @@ function validatePetState(value: unknown, path: string): Obj {
   requireNonNegative(pet['coins'], `${path}.coins`);
   validateInventory(pet['inventory'], `${path}.inventory`);
   requireFinite(pet['lastSimulatedAt'], `${path}.lastSimulatedAt`);
+  if (pet['foodBowl'] !== undefined) validateBowl(pet['foodBowl'], BOWL_CAPACITY.food, `${path}.foodBowl`);
+  if (pet['waterBowl'] !== undefined) validateBowl(pet['waterBowl'], BOWL_CAPACITY.water, `${path}.waterBowl`);
+  if (pet['selfFeedingStats'] !== undefined) validateSelfFeedingStats(pet['selfFeedingStats'], `${path}.selfFeedingStats`);
   return pet;
 }
 
 // ---------------------------------------------------------------------------
 // DailyLimits、AccountMeta、AdoptionLitter
 // ---------------------------------------------------------------------------
+
+function validateCareStreak(value: unknown, path: string): void {
+  const streak = requireObj(value, path);
+  requireKnownKeys(streak, CARE_STREAK_KEYS, path);
+  const days = requireNonNegativeInteger(streak['days'], `${path}.days`);
+  if (days >= CARE_STREAK_REWARD_DAYS) fail(`${path}.days`, `must be an integer within 0..${CARE_STREAK_REWARD_DAYS - 1}`);
+  if (streak['completedDate'] !== null) requireLocalDate(streak['completedDate'], `${path}.completedDate`);
+  if (streak['bridgedDate'] !== null) requireLocalDate(streak['bridgedDate'], `${path}.bridgedDate`);
+  requireNullableFinite(streak['lastRewardAt'], `${path}.lastRewardAt`);
+  if (streak['today'] === null) return;
+  const today = requireObj(streak['today'], `${path}.today`);
+  requireKnownKeys(today, CARE_STREAK_TODAY_KEYS, `${path}.today`);
+  requireLocalDate(today['localDate'], `${path}.today.localDate`);
+  for (const key of ['fed', 'watered', 'interacted'] as const) requireBoolean(today[key], `${path}.today.${key}`);
+}
 
 function validateDailyLimits(value: unknown, path: string): void {
   const limits = requireObj(value, path);
@@ -401,6 +446,7 @@ function validateDailyLimits(value: unknown, path: string): void {
   if (limits['lastLitterGeneratedAt'] !== undefined) {
     requireNullableFinite(limits['lastLitterGeneratedAt'], `${path}.lastLitterGeneratedAt`);
   }
+  if (limits['careStreak'] !== undefined) validateCareStreak(limits['careStreak'], `${path}.careStreak`);
 }
 
 function validateAccountMeta(value: unknown, path: string, petId: string): void {

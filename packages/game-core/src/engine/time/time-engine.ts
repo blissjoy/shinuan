@@ -10,10 +10,13 @@
  *      Boost 2.0）以 `computeSignedCrossingMs` 收集候選交點並取最早者；
  *   3. 線性推進並於交點貼齊精確門檻、Clamp；
  *   4. 區段終點靜態評估（SPEC-02 §3.3 步驟 4）與本地跨日判定。
+ * - 貓碗（PRD v2.1.35 §8.C.4）：起點與每個區段終點以 `settleBowlsAt` 結算自動吃喝；碗內有剩餘份數時才加入開始門檻與
+ *   新鮮度交點。兩碗皆空時流程與結果不變。
  * - 事件順序（PO 決策 S2-02 §2 #2）：`DayRolledOver`／`RecoveryStateChanged` 依時間順序在前，結尾固定 `TimeSimulated` → `NeedsUpdated`。
  */
 import type {
   ClockRollbackDetectedEvent,
+  FoodCatalogItem,
   GameEvent,
   LowMoodDuration,
   NeedsUpdatedEvent,
@@ -22,6 +25,15 @@ import type {
   RecoveryState,
   TimeSimulatedEvent,
 } from '@shinuan/contracts';
+import { BOWL_STALE_FRESHNESS, bowlFreshness, effectiveFeedingLevel, feedingThresholds } from '../bowl/bowl-rules';
+import {
+  assertBowlItems,
+  bowlFreshnessCrossings,
+  getBowl,
+  hasBowlServings,
+  requireBowlItem,
+  settleBowlsAt,
+} from './bowl-settlement';
 import { NEED_MAX, NEED_MIN, TIME_ENGINE_CONSTANTS, type PeriodFactor } from './constants';
 import { TimeEngineError } from './errors';
 import {
@@ -82,11 +94,13 @@ const {
 export interface AdvancePetStateOptions {
   /** 開啟時輸出每個子區段之起訖時間、斜率與轉換點（預設關閉，回傳空陣列）。 */
   readonly traceSegments?: boolean;
+  /** 食物目錄；任一碗有份數時必填，缺少或查無碗內商品時拋 `TimeEngineError`。 */
+  readonly foodCatalog?: readonly FoodCatalogItem[];
 }
 
 export type NeedField = keyof PetNeeds;
 
-export type TimeSegmentEndReason = 'target' | 'max-step' | 'clock-boundary' | 'threshold';
+export type TimeSegmentEndReason = 'target' | 'max-step' | 'clock-boundary' | 'threshold' | 'bowl-freshness';
 
 export interface TimeSegmentThresholdHit {
   /** S2-01 僅需求欄位；S2-02 擴充 `health`、低心情計時與 Boost 累計。 */
@@ -126,6 +140,7 @@ export interface TimeSegmentTrace {
   readonly lowNeedActive: boolean;
   readonly rates: TimeSegmentRates;
   readonly needsAtStart: PetNeeds;
+  /** 區段終點、自動吃喝結算前之需求（吃喝後之值見下一區段 `needsAtStart`）。 */
   readonly needsAtEnd: PetNeeds;
   /** 區段終點成因（可能同時多項）。 */
   readonly endReasons: readonly TimeSegmentEndReason[];
@@ -157,17 +172,25 @@ export interface AdvancePetStateResult {
 // 輸入檢核（Fail-Closed）
 // ---------------------------------------------------------------------------
 
-function parseOptions(options: unknown): boolean {
-  if (options === undefined) return false;
+interface ParsedOptions {
+  readonly traceSegments: boolean;
+  readonly foodCatalog: readonly FoodCatalogItem[] | undefined;
+}
+
+function parseOptions(options: unknown): ParsedOptions {
+  if (options === undefined) return { traceSegments: false, foodCatalog: undefined };
   if (!isPlainObject(options)) {
     throw new TimeEngineError('INVALID_OPTIONS', 'options must be an object when provided.');
   }
   const trace = options['traceSegments'];
-  if (trace === undefined) return false;
-  if (typeof trace !== 'boolean') {
+  if (trace !== undefined && typeof trace !== 'boolean') {
     throw new TimeEngineError('INVALID_OPTIONS', 'options.traceSegments must be a boolean when provided.');
   }
-  return trace;
+  const foodCatalog = options['foodCatalog'];
+  if (foodCatalog !== undefined && !Array.isArray(foodCatalog)) {
+    throw new TimeEngineError('INVALID_OPTIONS', 'options.foodCatalog must be an array when provided.');
+  }
+  return { traceSegments: trace ?? false, foodCatalog: foodCatalog as readonly FoodCatalogItem[] | undefined };
 }
 
 // ---------------------------------------------------------------------------
@@ -204,6 +227,9 @@ function computeIterationLimit(durationMs: number): number {
   const days = Math.ceil(durationMs / MS_PER_DAY) + 1;
   return steps + 3 * days + 256;
 }
+
+/** 碗內有份數時追加的迴圈額度：至多 7 份，每份使需求與心情重新經過各門檻，另含新鮮度交點。 */
+const BOWL_EXTRA_ITERATIONS = 256;
 
 /** 模擬中之可變工作狀態。 */
 interface SimState extends RecoveryWorkingState {
@@ -297,6 +323,59 @@ function snapshotLowMood(s: SimState): LowMoodDuration {
   return Object.freeze({ below40Hours: s.below40Hours, below20Hours: s.below20Hours });
 }
 
+/** 以工作狀態覆寫 `pet` 之數值欄位（不含 `ageInDays`、`lastSimulatedAt`）。 */
+function toPetState(pet: PetState, s: SimState): PetState {
+  const lowMoodUnchanged =
+    s.below40Hours === pet.lowMoodDuration.below40Hours && s.below20Hours === pet.lowMoodDuration.below20Hours;
+  return {
+    ...pet,
+    needs: snapshotNeeds(s),
+    health: s.health,
+    recoveryState: s.recoveryState,
+    recoveryBoostAccumulatedHours: s.recoveryBoostAccumulatedHours,
+    lowMoodDuration: lowMoodUnchanged ? pet.lowMoodDuration : snapshotLowMood(s),
+  };
+}
+
+function loadPetState(s: SimState, pet: PetState): void {
+  s.hunger = pet.needs.hunger;
+  s.hydration = pet.needs.hydration;
+  s.mood = pet.needs.mood;
+  s.health = pet.health;
+  s.recoveryState = pet.recoveryState;
+  s.recoveryBoostAccumulatedHours = pet.recoveryBoostAccumulatedHours;
+  s.below40Hours = pet.lowMoodDuration.below40Hours;
+  s.below20Hours = pet.lowMoodDuration.below20Hours;
+}
+
+interface BowlCrossings {
+  readonly hunger: readonly number[];
+  readonly hydration: readonly number[];
+  /** 新鮮度抵達 70 或 30 的時間點。 */
+  readonly freshnessAt: readonly number[];
+}
+
+const NO_BOWL_CROSSINGS: BowlCrossings = Object.freeze({
+  hunger: Object.freeze([]),
+  hydration: Object.freeze([]),
+  freshnessAt: Object.freeze([]),
+});
+
+/** 區段 `[t, …]` 內與貓碗有關的交點；空碗與已不新鮮的碗不建立。 */
+function collectBowlCrossings(pet: PetState, t: number, foodCatalog: readonly FoodCatalogItem[] | undefined): BowlCrossings {
+  const starts: { hunger: number[]; hydration: number[] } = { hunger: [], hydration: [] };
+  const freshnessAt: number[] = [];
+  for (const kind of ['food', 'water'] as const) {
+    const bowl = getBowl(pet, kind);
+    if (bowl === null) continue;
+    const item = requireBowlItem(bowl, kind, foodCatalog);
+    if (bowlFreshness(bowl, item.gameBalance.category, t) < BOWL_STALE_FRESHNESS - VALUE_EPSILON) continue;
+    starts[kind === 'food' ? 'hunger' : 'hydration'].push(feedingThresholds(effectiveFeedingLevel(pet, kind)).start);
+    freshnessAt.push(...bowlFreshnessCrossings(bowl, item).filter((at) => at > t + TIME_EPSILON_MS));
+  }
+  return { ...starts, freshnessAt };
+}
+
 // ---------------------------------------------------------------------------
 // advancePetStateTo（唯一 Canonical Export）
 // ---------------------------------------------------------------------------
@@ -307,8 +386,9 @@ function snapshotLowMood(s: SimState): LowMoodDuration {
  * 1. 非有限數／非法 `pet`／非法時區偏移／超出 0000～9999 本地年份 → 拋 `TimeEngineError`。
  * 2. 時鐘回撥（`targetTimestamp < pet.lastSimulatedAt`）→ 不改 `pet`，回傳一筆 `ClockRollbackDetectedEvent`。
  * 3. `pet.isCarePaused === true` → 完全凍結，不改 `lastSimulatedAt`，回傳空事件。
- * 4. 零時間差（`targetTimestamp - lastSimulatedAt <= TIME_EPSILON_MS`）→ 不執行模擬區段、回傳原 `pet` 與空事件。
- * 5. 正常推進 → 依時間順序之 `DayRolledOverEvent`／`RecoveryStateChangedEvent`，結尾 `TimeSimulatedEvent` → `NeedsUpdatedEvent`。
+ * 4. 零時間差（`targetTimestamp - lastSimulatedAt <= TIME_EPSILON_MS`）→ 不執行模擬區段；兩碗皆空時回傳原 `pet` 與空事件，
+ *    否則只在 `lastSimulatedAt` 結算一次自動吃喝。
+ * 5. 正常推進 → 依時間順序之 `DayRolledOverEvent`／`RecoveryStateChangedEvent`／`PetSelfFedEvent`，結尾 `TimeSimulatedEvent` → `NeedsUpdatedEvent`。
  */
 export function advancePetStateTo(
   pet: PetState,
@@ -319,7 +399,8 @@ export function advancePetStateTo(
   assertFiniteTimestamp(targetTimestamp, 'targetTimestamp');
   assertTimezoneOffsetMinutes(timezoneOffsetMinutes);
   assertPetState(pet);
-  const traceSegments = parseOptions(options);
+  const { traceSegments, foodCatalog } = parseOptions(options);
+  assertBowlItems(pet, foodCatalog);
   const fromTimestamp = pet.lastSimulatedAt;
   assertSupportedTimestamp(fromTimestamp, timezoneOffsetMinutes, 'pet.lastSimulatedAt');
   assertSupportedTimestamp(targetTimestamp, timezoneOffsetMinutes, 'targetTimestamp');
@@ -337,7 +418,11 @@ export function advancePetStateTo(
   // CarePause 凍結守衛（SPEC-02 §3.2 第 4 點）。
   if (pet.isCarePaused) return unchanged(pet);
   // 零時間差。
-  if (targetTimestamp - fromTimestamp <= TIME_EPSILON_MS) return unchanged(pet);
+  if (targetTimestamp - fromTimestamp <= TIME_EPSILON_MS) {
+    if (!hasBowlServings(pet)) return unchanged(pet);
+    const settled = settleBowlsAt(pet, fromTimestamp, foodCatalog);
+    return unchanged(settled.pet, settled.events);
+  }
 
   const s: SimState = {
     hunger: pet.needs.hunger,
@@ -355,14 +440,30 @@ export function advancePetStateTo(
   const timeline: GameEvent[] = [];
   const segments: TimeSegmentTrace[] = [];
   let pendingSnaps: TimeSegmentThresholdHit[] = [];
-  const iterationLimit = computeIterationLimit(targetTimestamp - fromTimestamp);
+  const iterationLimit =
+    computeIterationLimit(targetTimestamp - fromTimestamp) + (hasBowlServings(pet) ? BOWL_EXTRA_ITERATIONS : 0);
   let iterations = 0;
+  // 兩碗與 `selfFeedingStats` 之目前值；其餘數值以 `s` 為準。
+  let bowlPet = pet;
+
+  /** 於 `at` 結算自動吃喝；兩碗皆空時不做任何事。 */
+  const settleBowlsNow = (at: number): void => {
+    if (!hasBowlServings(bowlPet)) return;
+    const settled = settleBowlsAt(toPetState(bowlPet, s), at, foodCatalog);
+    bowlPet = settled.pet;
+    loadPetState(s, settled.pet);
+    // 推進結尾固定附 1 筆 `NeedsUpdated`，過程中不重複發出。
+    timeline.push(...settled.events.filter((e) => e.type !== 'NeedsUpdated'));
+  };
 
   while (t < targetTimestamp) {
     iterations += 1;
     if (iterations > iterationLimit) {
       throw new TimeEngineError('SIMULATION_LOOP_LIMIT', `TimeEngine exceeded the safety iteration limit (${iterationLimit}).`);
     }
+
+    // 涵蓋起點、前一區段終點與貼齊門檻後的重算。
+    settleBowlsNow(t);
 
     const periodFactor = getPeriodFactor(t, timezoneOffsetMinutes);
     const startEval = evaluateSegmentStart(s, periodFactor);
@@ -372,11 +473,19 @@ export function advancePetStateTo(
     const stepEnd = t + MAX_SIMULATION_STEP_MS;
     const tMax = Math.min(targetTimestamp, stepEnd, clockBoundary);
 
-    // 收集候選交點（Signed Rate Threshold Crossing；全 12 組門檻）。
+    const bowlCrossings = hasBowlServings(bowlPet)
+      ? collectBowlCrossings(toPetState(bowlPet, s), t, foodCatalog)
+      : NO_BOWL_CROSSINGS;
+    const thresholdsOf = (field: TimeThresholdField): readonly number[] =>
+      (field === 'hunger' || field === 'hydration') && bowlCrossings[field].length > 0
+        ? [...TIME_ENGINE_THRESHOLDS[field], ...bowlCrossings[field]]
+        : TIME_ENGINE_THRESHOLDS[field];
+
+    // 收集候選交點（Signed Rate Threshold Crossing；全 12 組門檻，另加貓碗開始門檻）。
     const crossings: { readonly field: TimeThresholdField; readonly threshold: number; readonly at: number }[] = [];
     let snappedNow = false;
     for (const field of TIME_THRESHOLD_FIELDS) {
-      for (const threshold of TIME_ENGINE_THRESHOLDS[field]) {
+      for (const threshold of thresholdsOf(field)) {
         const at = computeSignedCrossingMs(t, tMax, readField(s, field), threshold, rates.field[field]);
         if (at === null) continue;
         if (at <= t) {
@@ -393,6 +502,7 @@ export function advancePetStateTo(
 
     let tNext = tMax;
     for (const c of crossings) if (c.at < tNext) tNext = c.at;
+    for (const at of bowlCrossings.freshnessAt) if (at < tNext) tNext = at;
 
     const needsAtStart = snapshotNeeds(s);
     const healthAtStart = s.health;
@@ -409,7 +519,7 @@ export function advancePetStateTo(
         hits.push(Object.freeze({ field, threshold: hit.threshold }));
       } else {
         const advanced = readField(s, field) + rates.field[field] * durationHours;
-        writeField(s, field, clampField(field, snapToThresholds(advanced, TIME_ENGINE_THRESHOLDS[field])));
+        writeField(s, field, clampField(field, snapToThresholds(advanced, thresholdsOf(field))));
       }
     }
     // 僅低心情扣血作用時，Health 嚴格受 40 地板保護（PRD §8.C.1 步驟 4.5）。
@@ -447,6 +557,7 @@ export function advancePetStateTo(
       if (tNext === stepEnd) endReasons.push('max-step');
       if (tNext === clockBoundary) endReasons.push('clock-boundary');
       if (hits.length > 0) endReasons.push('threshold');
+      if (bowlCrossings.freshnessAt.includes(tNext)) endReasons.push('bowl-freshness');
       segments.push(
         Object.freeze({
           fromTimestamp: t,
@@ -476,16 +587,10 @@ export function advancePetStateTo(
     t = tNext;
   }
 
-  const finalNeeds = snapshotNeeds(s);
-  const lowMoodUnchanged =
-    s.below40Hours === pet.lowMoodDuration.below40Hours && s.below20Hours === pet.lowMoodDuration.below20Hours;
+  settleBowlsNow(targetTimestamp);
+
   const nextPet: PetState = Object.freeze({
-    ...pet,
-    needs: finalNeeds,
-    health: s.health,
-    recoveryState: s.recoveryState,
-    recoveryBoostAccumulatedHours: s.recoveryBoostAccumulatedHours,
-    lowMoodDuration: lowMoodUnchanged ? pet.lowMoodDuration : snapshotLowMood(s),
+    ...toPetState(bowlPet, s),
     ageInDays,
     lastSimulatedAt: targetTimestamp,
   });
@@ -498,7 +603,7 @@ export function advancePetStateTo(
   const needsUpdated: NeedsUpdatedEvent = Object.freeze({
     type: 'NeedsUpdated',
     timestamp: targetTimestamp,
-    needs: finalNeeds,
+    needs: nextPet.needs,
     health: s.health,
   });
   return Object.freeze({

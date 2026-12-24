@@ -15,6 +15,9 @@ export * from './adoption-session';
 export * from './time/index';
 // S3-01 EconomyEngine（每日簽到、商店探索、互動積分、購買／背包消耗與高健康日結）
 export * from './economy/index';
+// Issue #350 貓碗與食性（PRD v2.1.35 §3.2、§8.C.4）
+export * from './bowl/index';
+export * from './care-streak';
 // S4-01 30 日人格記憶、QuirkModifiers、BehaviorEngine 與 PetViewModel 投影
 export * from './personality/index';
 export * from './behavior/index';

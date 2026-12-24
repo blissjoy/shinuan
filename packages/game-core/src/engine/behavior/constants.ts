@@ -81,6 +81,10 @@ export const BEHAVIOR_CONSTANTS = Object.freeze({
   /** §8.B.1-A：`waking` 2,300 ms（07:00 自然醒或夜間睡眠中被有效互動喚醒；D-263-70(3)）。 */
   WAKING_DURATION_MS: 2_300,
 
+  /** 碗內不新鮮而不吃之撇頭（v2.1.35 §8.B.1「貓自己吃喝的呈現」）：2,000 ms；冷卻 10,000 ms，自開始播放起算。 */
+  STALE_BOWL_SNIFF_DURATION_MS: 2_000,
+  STALE_BOWL_SNIFF_COOLDOWN_MS: 10_000,
+
   /**
    * 條件持續型行為（Priority 100／80）之 `durationMs` 輸出值。
    * PO 決策 S4-01 Q9-A：`0` = 無固定時長、持續至條件解除（仲裁器內部依條件重評結束）。
@@ -125,6 +129,9 @@ export const BEHAVIOR_VARIANTS = Object.freeze([
   'IDLE_RUN_CHASE',
   'IDLE_BELLY_ROLL',
   'IDLE_PLAY_POSE',
+  'SELF_FEED',
+  'SELF_FEED_SNIFF',
+  'STALE_BOWL_SNIFF',
 ] as const);
 export type BehaviorVariant = (typeof BEHAVIOR_VARIANTS)[number];
 
@@ -221,6 +228,27 @@ export const TSUNDERE_SNIFF_DECISION: BehaviorDecision = decision({
   interruptible: false,
   cooldownMs: 0,
   locomotion: 'none',
+});
+
+/**
+ * 貓自己吃喝之 `eat`（v2.1.35 §8.B.1；吃與喝共用，表現欄位與 `FeedPet` 的 `eat` 相同）。
+ * 白天屬 Priority 10、可被中斷；夜間歸 Priority 80、只可被 100／90 中斷。
+ */
+export function selfFeedDecision(overnight: boolean): BehaviorDecision {
+  return decision({ ...FEED_DECISION, interruptible: !overnight });
+}
+
+/** 傲嬌貓自己吃免費乾糧之前段撇頭（§8.C.4 第 8 點；表現欄位同 §8.B.2 第 1 點）。 */
+export function selfFeedSniffDecision(overnight: boolean): BehaviorDecision {
+  return decision({ ...TSUNDERE_SNIFF_DECISION, interruptible: !overnight });
+}
+
+/** 10 碗內不新鮮而不吃（v2.1.35 §8.B.1；表現欄位同 §8.B.2 第 1 點的撇頭）。 */
+export const STALE_BOWL_SNIFF_DECISION: BehaviorDecision = decision({
+  ...TSUNDERE_SNIFF_DECISION,
+  durationMs: C.STALE_BOWL_SNIFF_DURATION_MS,
+  interruptible: true,
+  cooldownMs: C.STALE_BOWL_SNIFF_COOLDOWN_MS,
 });
 
 /** 40 PetCat。 */
