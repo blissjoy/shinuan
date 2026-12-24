@@ -297,6 +297,7 @@ describe('放碗情形表', () => {
     // 同商品已滿先於庫存判定（D-RP-14）；未滿、已不新鮮或不同商品仍須有庫存
     expect(resolveFill('food', bowlAt(WET, 3, 100), WET, 0, NOW)).toEqual({ ok: false, reason: 'BOWL_ALREADY_FULL' });
     expect(resolveFill('food', bowlAt(WET, 3, 30), WET, 0, NOW)).toEqual({ ok: false, reason: 'BOWL_ALREADY_FULL' });
+    expect(resolveFill('food', bowlAt(WET, 3, 30), withStatus(WET, 'discontinued'), 0, NOW)).toEqual({ ok: false, reason: 'BOWL_ALREADY_FULL' });
     for (const bowl of [bowlAt(WET, 2, 100), bowlAt(WET, 3, 29), bowlAt(TREAT, 3, 100)]) {
       expect(resolveFill('food', bowl, WET, 0, NOW)).toEqual({ ok: false, reason: 'INSUFFICIENT_INVENTORY' });
     }

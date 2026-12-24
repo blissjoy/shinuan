@@ -182,6 +182,16 @@ describe('TC-CARE-01：計入條件', () => {
     expect([state.pet.inventory, state.pet.foodBowl?.servings]).toEqual([{}, 3]);
   });
 
+  it('背包食物已滿碗但不新鮮、庫存為 0 時再放被拒絕，不計當天已給且碗內不變', () => {
+    const CHICKEN = 'shop_chicken_can';
+    const bowl = { itemId: CHICKEN, servings: 3, placedAt: at(1, 8) - 7 * 3_600_000 }; // 濕食 7 小時 → 新鮮度 12.5
+    const engine = engineOf(stateOf({ inventory: {}, foodBowl: bowl }));
+    const { outcomes, state } = engine.dispatch({ type: 'FillBowl', timestamp: at(1, 8), bowl: 'food', itemId: CHICKEN });
+    expect(outcomes[0]).toMatchObject({ status: 'rejected', reason: 'INSUFFICIENT_INVENTORY' });
+    expect(streakOf(engine)).toEqual(NONE);
+    expect(state.pet.foodBowl).toEqual(bowl);
+  });
+
   it('其他被拒絕的指令、EmptyBowl 與冷卻中無效的互動不計', () => {
     const engine = engineOf(stateOf({ foodBowl: { itemId: KIBBLE, servings: 3, placedAt: at(1, 8) } }));
     const rejected = engine.dispatch({ type: 'FillBowl', timestamp: at(1, 8), bowl: 'food', itemId: 'shop_chicken_can' });
