@@ -1,0 +1,250 @@
+/** 首頁房間版面（#333、#350）：舞台尺寸、家具與道具反推位置、貓與陰影落點、素材不透明範圍、點擊部位與碗的狀態。 */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import pngjs from 'pngjs';
+import { describe, expect, it } from 'vitest';
+import { touchRegion } from '../../cat-rive-bridge/src/index';
+import {
+  HOME_CAT,
+  HOME_FURNITURE,
+  HOME_PROPS,
+  HOME_ROOM_VIEW,
+  HOME_SHADOW_LAYERS,
+  catRoomRect,
+  cueRoomRect,
+  furnitureImageRect,
+  homeBowlLevels,
+  homeStageSize,
+  propImagePath,
+  propShadowLayers,
+  toStagePercent,
+  toStageRect,
+  visiblePropImage,
+  type Edges,
+  type HomePropId,
+} from '../src/index';
+
+const { PNG } = pngjs;
+const repoRoot = join(import.meta.dirname, '..', '..', '..');
+const STAGE_WIDTHS = [336, 480, 600];
+
+/** PNG 尺寸與不透明範圍（alpha > 16）；`fromY` 以上的像素不計。 */
+function measure(path: string, fromY = 0): { image: { width: number; height: number }; opaque: Edges } {
+  const png = PNG.sync.read(readFileSync(join(repoRoot, path)));
+  let left = png.width;
+  let top = png.height;
+  let right = 0;
+  let bottom = 0;
+  for (let y = fromY; y < png.height; y++) {
+    for (let x = 0; x < png.width; x++) {
+      if (png.data[(y * png.width + x) * 4 + 3]! <= 16) continue;
+      left = Math.min(left, x);
+      top = Math.min(top, y);
+      right = Math.max(right, x + 1);
+      bottom = Math.max(bottom, y + 1);
+    }
+  }
+  return { image: { width: png.width, height: png.height }, opaque: { left, top, right, bottom } };
+}
+
+describe('首頁舞台尺寸', () => {
+  it('寬等於內容寬、上限 480，高依 1071／768', () => {
+    expect(homeStageSize(336)).toEqual({ width: 336, height: (336 * 1071) / 768 });
+    expect(homeStageSize(336).height).toBeCloseTo(469, 0);
+    expect(homeStageSize(480)).toEqual({ width: 480, height: (480 * 1071) / 768 });
+    expect(homeStageSize(600)).toEqual(homeStageSize(480));
+    expect(homeStageSize(0)).toEqual({ width: 0, height: 0 });
+  });
+
+  it('顯示範圍上下緣對齊舞台上下緣', () => {
+    for (const contentWidth of STAGE_WIDTHS) {
+      const { width, height } = homeStageSize(contentWidth);
+      const r = toStageRect({ left: 0, top: HOME_ROOM_VIEW.top, width: 768, height: HOME_ROOM_VIEW.bottom - HOME_ROOM_VIEW.top }, width);
+      expect(r.left).toBe(0);
+      expect(r.top).toBe(0);
+      expect(r.width).toBeCloseTo(width);
+      expect(r.height).toBeCloseTo(height);
+    }
+  });
+});
+
+describe('首頁家具', () => {
+  it('順序與檔案固定', () => {
+    expect(HOME_FURNITURE.map((f) => f.id)).toEqual(['curtain', 'shelf', 'plant', 'cushion', 'rug']);
+  });
+
+  it.each(HOME_FURNITURE)('$id：反推後不透明範圍落在目標矩形且等比例', (f) => {
+    const image = furnitureImageRect(f);
+    expect(image.width / image.height).toBeCloseTo(f.image.width / f.image.height);
+    for (const contentWidth of STAGE_WIDTHS) {
+      const { width } = homeStageSize(contentWidth);
+      const scale = width / 768;
+      const r = toStageRect(image, width);
+      const k = r.width / f.image.width;
+      expect(r.left + f.opaque.left * k).toBeCloseTo(f.target.left * scale);
+      expect(r.top + f.opaque.top * k).toBeCloseTo((f.target.top - 300) * scale);
+      expect(r.left + f.opaque.right * k).toBeCloseTo(f.target.right * scale);
+      // 目標寬高經整數捨入，高度允許差 1 房間 px。
+      expect(Math.abs(r.top + f.opaque.bottom * k - (f.target.bottom - 300) * scale)).toBeLessThanOrEqual(scale);
+    }
+  });
+
+  it.each(HOME_FURNITURE)('$id：PNG 尺寸與不透明範圍（alpha > 16）相符', (f) => {
+    expect(measure(f.path)).toEqual({ image: f.image, opaque: f.opaque });
+  });
+});
+
+describe('首頁貓與陰影', () => {
+  it.each(STAGE_WIDTHS)('內容寬 %i：身寬 180 房間 px、腳底與中心正確、方塊完整位於舞台內', (contentWidth) => {
+    const stage = homeStageSize(contentWidth);
+    const scale = stage.width / 768;
+    const cat = toStageRect(catRoomRect(), stage.width);
+    const k = cat.width / HOME_CAT.canvas;
+    expect(cat.height).toBe(cat.width);
+    expect((HOME_CAT.bodyRight - HOME_CAT.bodyLeft) * k).toBeCloseTo(180 * scale);
+    expect(cat.left + ((HOME_CAT.bodyLeft + HOME_CAT.bodyRight) / 2) * k).toBeCloseTo(384 * scale);
+    expect(cat.top + HOME_CAT.feetY * k).toBeCloseTo((1255 - 300) * scale);
+    expect(cat.left).toBeGreaterThanOrEqual(0);
+    expect(cat.top).toBeGreaterThanOrEqual(0);
+    expect(cat.left + cat.width).toBeLessThanOrEqual(stage.width);
+    expect(cat.top + cat.height).toBeLessThanOrEqual(stage.height);
+  });
+
+  it('陰影外圈 190×34（y 1234～1268）、內圈 0.72×0.55，且與腳底重疊', () => {
+    const outer = HOME_SHADOW_LAYERS[0]!.rect;
+    const inner = HOME_SHADOW_LAYERS.at(-1)!.rect;
+    expect(outer).toEqual({ left: 384 - 95, top: 1234, width: 190, height: 34 });
+    expect(inner.width).toBeCloseTo(190 * 0.72);
+    expect(inner.height).toBeCloseTo(34 * 0.55);
+    expect(HOME_CAT.roomFeetY).toBeGreaterThan(outer.top);
+    expect(HOME_CAT.roomFeetY).toBeLessThan(outer.top + outer.height);
+    expect(HOME_SHADOW_LAYERS.length).toBeGreaterThanOrEqual(2);
+    expect(HOME_SHADOW_LAYERS.length).toBeLessThanOrEqual(4);
+  });
+
+  it('提示圖 96 房間 px，位置依類型', () => {
+    expect(cueRoomRect(true)).toEqual({ left: 470, top: 960, width: 96, height: 96 });
+    expect(cueRoomRect(false)).toEqual({ left: 200, top: 1230, width: 96, height: 96 });
+  });
+});
+
+describe('貓方塊點擊部位', () => {
+  it.each(STAGE_WIDTHS)('內容寬 %i：頭、背、尾中心命中，四角為 null', (contentWidth) => {
+    const side = toStageRect(catRoomRect(), homeStageSize(contentWidth).width).width;
+    const at = (u: number, v: number) => touchRegion(u * side, v * side, side, side);
+    expect(at(0.5, 0.36)).toBe('head');
+    expect(at(0.5, 0.66)).toBe('back');
+    expect(at(0.83, 0.68)).toBe('tail');
+    for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) expect(at(u, v)).toBeNull();
+  });
+});
+
+const prop = (id: HomePropId) => HOME_PROPS.find((p) => p.id === id)!;
+const BOWLS = [prop('water_bowl'), prop('food_bowl')];
+
+describe('首頁道具', () => {
+  it('順序與狀態圖固定', () => {
+    expect(HOME_PROPS.map((p) => p.id)).toEqual(['water_bowl', 'food_bowl', 'toy_ball_yarn']);
+    for (const p of BOWLS) expect(p.images).toEqual([`${p.id}__empty`, `${p.id}__half`, `${p.id}__full`]);
+    expect(prop('toy_ball_yarn').images).toEqual(['toy_ball_yarn']);
+  });
+
+  it('落點符合派工座標', () => {
+    expect(HOME_PROPS.map((p) => p.target)).toEqual([
+      { left: 76, top: 1060, right: 153, bottom: 1121 },
+      { left: 162, top: 1060, right: 239, bottom: 1121 },
+      { left: 562, top: 1238, right: 622, bottom: 1298 },
+    ]);
+  });
+
+  it.each(HOME_PROPS.flatMap((p) => p.images.map((image) => ({ image, p }))))('$image：圖檔尺寸與不透明範圍相符，各狀態左右下緣一致', ({ image, p }) => {
+    const actual = measure(propImagePath(image));
+    // 飼料滿碗的飼料堆高出碗緣（上緣 13），其餘狀態都與換算用的範圍完全相同。
+    const top = image === 'food_bowl__full' ? 13 : p.opaque.top;
+    expect(actual).toEqual({ image: p.image, opaque: { ...p.opaque, top } });
+  });
+
+  it.each(HOME_PROPS)('$id：不透明範圍等比落在目標矩形', (p) => {
+    const rect = furnitureImageRect(p);
+    const k = rect.width / p.image.width;
+    expect(rect.height / p.image.height).toBeCloseTo(k);
+    expect(rect.left + p.opaque.left * k).toBeCloseTo(p.target.left);
+    expect(rect.top + p.opaque.top * k).toBeCloseTo(p.target.top);
+    expect(rect.left + p.opaque.right * k).toBeCloseTo(p.target.right);
+    // 目標寬高經整數捨入，高度允許差 1 房間 px。
+    expect(Math.abs(rect.top + p.opaque.bottom * k - p.target.bottom)).toBeLessThanOrEqual(1);
+  });
+
+  it('碗不與貓身體、盆栽盆身、地墊重疊，兩個碗也不互相重疊', () => {
+    const plant = HOME_FURNITURE.find((f) => f.id === 'plant')!;
+    const rug = HOME_FURNITURE.find((f) => f.id === 'rug')!;
+    const plantRect = furnitureImageRect(plant);
+    const k = plantRect.width / plant.image.width;
+    for (const { target } of BOWLS) {
+      expect(target.right).toBeLessThanOrEqual(294);
+      expect(target.bottom).toBeLessThanOrEqual(rug.target.top);
+      // 碗所在高度以下的盆栽像素只剩盆身（葉子都在更上方）。
+      const pot = measure(plant.path, Math.floor((target.top - plantRect.top) / k)).opaque;
+      expect(plantRect.left + pot.right * k).toBeLessThanOrEqual(target.left);
+    }
+    expect(BOWLS[0]!.target.right).toBeLessThan(BOWLS[1]!.target.left);
+  });
+
+  it.each(HOME_PROPS)('$id：道具與陰影全部在可見範圍內', (p) => {
+    for (const { left, top, right, bottom } of [
+      p.target,
+      ...propShadowLayers(p).map(({ rect: r }) => ({ left: r.left, top: r.top, right: r.left + r.width, bottom: r.top + r.height })),
+    ]) {
+      expect(left).toBeGreaterThanOrEqual(0);
+      expect(right).toBeLessThanOrEqual(768);
+      expect(top).toBeGreaterThanOrEqual(HOME_ROOM_VIEW.top);
+      expect(bottom).toBeLessThanOrEqual(HOME_ROOM_VIEW.bottom);
+    }
+  });
+
+  it.each(HOME_PROPS)('$id：三層陰影置中於道具、中心在下緣上方 3 px', (p) => {
+    const width = p.target.right - p.target.left;
+    const layers = propShadowLayers(p);
+    expect(layers.map((l) => l.color)).toEqual(HOME_SHADOW_LAYERS.map((l) => l.color));
+    ([[1.02, 0.2], [0.9, 0.15], [0.76, 0.1]] as const).forEach(([w, h], i) => {
+      const { rect } = layers[i]!;
+      expect(rect.width).toBeCloseTo(width * w);
+      expect(rect.height).toBeCloseTo(width * h);
+      expect(rect.left + rect.width / 2).toBeCloseTo((p.target.left + p.target.right) / 2);
+      expect(rect.top + rect.height / 2).toBeCloseTo(p.target.bottom - 3);
+    });
+  });
+});
+
+describe('碗的狀態', () => {
+  const home = { sleeping: false, eating: false, drinking: false };
+
+  it('吃飯只滿飼料碗、喝水只滿水碗、其餘為空碗', () => {
+    expect(homeBowlLevels(home)).toEqual({ water_bowl: 'empty', food_bowl: 'empty' });
+    expect(homeBowlLevels({ ...home, eating: true })).toEqual({ water_bowl: 'empty', food_bowl: 'full' });
+    expect(homeBowlLevels({ ...home, drinking: true })).toEqual({ water_bowl: 'full', food_bowl: 'empty' });
+  });
+
+  it('睡覺中一律為空碗', () => {
+    expect(homeBowlLevels({ sleeping: true, eating: true, drinking: true })).toEqual({ water_bowl: 'empty', food_bowl: 'empty' });
+  });
+
+  it('依狀態選圖（含 PR-3 會用到的一半），毛線球只有一張', () => {
+    const levels = { water_bowl: 'half', food_bowl: 'full' } as const;
+    expect(HOME_PROPS.map((p) => visiblePropImage(p.id, levels))).toEqual(['water_bowl__half', 'food_bowl__full', 'toy_ball_yarn']);
+  });
+});
+
+describe('舞台百分比', () => {
+  it('與 dp 換算結果一致（網頁與手機位置相同）', () => {
+    const { width, height } = homeStageSize(480);
+    for (const rect of [catRoomRect(), cueRoomRect(true), ...[...HOME_FURNITURE, ...HOME_PROPS].map(furnitureImageRect)]) {
+      const dp = toStageRect(rect, width);
+      const percent = toStagePercent(rect);
+      expect((percent.left * width) / 100).toBeCloseTo(dp.left);
+      expect((percent.top * height) / 100).toBeCloseTo(dp.top);
+      expect((percent.width * width) / 100).toBeCloseTo(dp.width);
+      expect((percent.height * height) / 100).toBeCloseTo(dp.height);
+    }
+  });
+});

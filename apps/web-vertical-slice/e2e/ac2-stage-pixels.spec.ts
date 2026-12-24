@@ -14,6 +14,7 @@ import { ConsoleWatch, birthAndWaitCards, evidencePath, fixtureEntry, litterPick
 const MIN_NON_TRANSPARENT_RATIO = 0.25;
 const PAPER = [0xfd, 0xf6, 0xe6] as const;
 const TOLERANCE = 24;
+const HIDE_ROOM = '.home-layer, .home-cue, .home-title { visibility: hidden !important; }';
 
 interface PixelStats {
   readonly width: number;
@@ -23,7 +24,8 @@ interface PixelStats {
 }
 
 async function canvasStats(page: Page, file?: string): Promise<PixelStats> {
-  const buf = await page.locator('canvas.stage-canvas').screenshot(file ? { path: file } : {});
+  // 只在截圖當下隱藏畫布後方的房間圖層，底色回到紙色，量到的才是貓的像素而不是房間背景（#350）。
+  const buf = await page.locator('canvas.stage-canvas').screenshot({ style: HIDE_ROOM, ...(file ? { path: file } : {}) });
   const png = pngjs.PNG.sync.read(buf);
   let differ = 0;
   let black = 0;

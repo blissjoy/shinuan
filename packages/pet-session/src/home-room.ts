@@ -1,7 +1,8 @@
 /**
- * App 首頁房間版面的純 TS 檢視層（#333）：房間座標、家具、貓、陰影與提示圖的唯一數值來源。
+ * 首頁房間版面（#333、#350）：房間座標、家具、道具、貓、陰影與提示圖的唯一數值來源，手機與網頁共用。
  *
- * 房間座標為 768×1376，首頁只顯示 y 300～1371；換算到螢幕一律用 `toStageRect`。
+ * 房間座標為 768×1376，首頁只顯示 y 300～1371；換算到螢幕一律用 `toStageRect`（dp）或
+ * `toStagePercent`（舞台百分比）。
  */
 
 export interface RoomRect {
@@ -32,15 +33,19 @@ export const HOME_BACKGROUND_RECT: RoomRect = Object.freeze({ left: 0, top: 0, .
 
 export type HomeFurnitureId = 'curtain' | 'shelf' | 'plant' | 'cushion' | 'rug';
 
-export interface HomeFurniture {
-  readonly id: HomeFurnitureId;
-  readonly path: string;
+/** 圖檔尺寸、不透明範圍與在房間中的落點。 */
+export interface RoomSprite {
   /** 圖檔尺寸（px）。 */
   readonly image: { readonly width: number; readonly height: number };
   /** 圖檔內的不透明範圍（px）。 */
   readonly opaque: Edges;
   /** 不透明部分在房間中的目標矩形。 */
   readonly target: Edges;
+}
+
+export interface HomeFurniture extends RoomSprite {
+  readonly id: HomeFurnitureId;
+  readonly path: string;
 }
 
 const edges = (left: number, top: number, right: number, bottom: number): Edges => Object.freeze({ left, top, right, bottom });
@@ -57,11 +62,11 @@ export const HOME_FURNITURE: readonly HomeFurniture[] = Object.freeze([
   furniture('rug', 'furn_rug_woven.png', 1280, 370, edges(181, 4, 1099, 366), edges(86, 1122, 682, 1357)),
 ]);
 
-/** 睡覺時疊在家具上的同圖剪影。 */
+/** 睡覺時疊在家具與道具上的同圖剪影。 */
 export const HOME_NIGHT_TINT = Object.freeze({ color: '#00001A', opacity: 0.4 });
 
-/** 整張家具圖（含透明邊）在房間中的矩形：以目標寬度與左上角決定等比例縮放。 */
-export function furnitureImageRect(f: HomeFurniture): RoomRect {
+/** 整張家具或道具圖（含透明邊）在房間中的矩形：以目標寬度與左上角決定等比例縮放。 */
+export function furnitureImageRect(f: RoomSprite): RoomRect {
   const k = (f.target.right - f.target.left) / (f.opaque.right - f.opaque.left);
   return {
     left: f.target.left - f.opaque.left * k,
@@ -100,21 +105,81 @@ export interface ShadowLayer {
   readonly color: string;
 }
 
-const shadowLayer = (widthRatio: number, heightRatio: number, alpha: number): ShadowLayer => {
-  const width = 190 * widthRatio;
-  const height = 34 * heightRatio;
-  return Object.freeze({
-    rect: Object.freeze({ left: HOME_CAT.roomCenterX - width / 2, top: 1251 - height / 2, width, height }),
+const shadowLayer = (centerX: number, centerY: number, width: number, height: number, alpha: number): ShadowLayer =>
+  Object.freeze({
+    rect: Object.freeze({ left: centerX - width / 2, top: centerY - height / 2, width, height }),
     color: `rgba(70, 42, 24, ${alpha})`,
   });
-};
 
-/** 接觸陰影，由外（淡）到內（深）疊加。 */
+const catShadow = (widthRatio: number, heightRatio: number, alpha: number): ShadowLayer =>
+  shadowLayer(HOME_CAT.roomCenterX, 1251, 190 * widthRatio, 34 * heightRatio, alpha);
+
+/** 貓的接觸陰影，由外（淡）到內（深）疊加。 */
 export const HOME_SHADOW_LAYERS: readonly ShadowLayer[] = Object.freeze([
-  shadowLayer(1, 1, 0.1),
-  shadowLayer(0.86, 0.78, 0.12),
-  shadowLayer(0.72, 0.55, 0.18),
+  catShadow(1, 1, 0.1),
+  catShadow(0.86, 0.78, 0.12),
+  catShadow(0.72, 0.55, 0.18),
 ]);
+
+export type HomeBowlId = 'water_bowl' | 'food_bowl';
+export type BowlLevel = 'empty' | 'half' | 'full';
+export type HomePropId = HomeBowlId | 'toy_ball_yarn';
+export type HomePropImageId = `${HomeBowlId}__${BowlLevel}` | 'toy_ball_yarn';
+export type HomeBowlLevels = Readonly<Record<HomeBowlId, BowlLevel>>;
+
+export interface HomeProp extends RoomSprite {
+  readonly id: HomePropId;
+  /** 此道具的全部狀態圖；尺寸與落點相同，切換時不會晃動。 */
+  readonly images: readonly HomePropImageId[];
+}
+
+/** 碗的不透明範圍一律取空碗；飼料滿碗的飼料堆會高出上緣，不可拿來換算。 */
+const bowl = (id: HomeBowlId, target: Edges): HomeProp =>
+  Object.freeze({
+    id,
+    images: Object.freeze([`${id}__empty`, `${id}__half`, `${id}__full`] as const),
+    image: Object.freeze({ width: 512, height: 320 }),
+    opaque: edges(74, 21, 438, 307),
+    target,
+  });
+
+/** 地上的道具：畫在家具之後、貓之前。 */
+export const HOME_PROPS: readonly HomeProp[] = Object.freeze([
+  bowl('water_bowl', edges(76, 1060, 153, 1121)),
+  bowl('food_bowl', edges(162, 1060, 239, 1121)),
+  Object.freeze({
+    id: 'toy_ball_yarn',
+    images: Object.freeze(['toy_ball_yarn'] as const),
+    image: Object.freeze({ width: 512, height: 512 }),
+    opaque: edges(42, 41, 469, 471),
+    target: edges(562, 1238, 622, 1298),
+  }),
+]);
+
+export function propImagePath(image: HomePropImageId): string {
+  return `assets/scene/furniture/furn_${image}.png`;
+}
+
+/** 道具目前要顯示的狀態圖。 */
+export function visiblePropImage(id: HomePropId, levels: HomeBowlLevels): HomePropImageId {
+  return id === 'toy_ball_yarn' ? id : `${id}__${levels[id]}`;
+}
+
+/** 碗的狀態：吃飯或喝水進行中，對應的碗是滿的；其餘（含睡覺）都是空碗。 */
+export function homeBowlLevels(home: { readonly sleeping: boolean; readonly eating: boolean; readonly drinking: boolean }): HomeBowlLevels {
+  return {
+    water_bowl: !home.sleeping && home.drinking ? 'full' : 'empty',
+    food_bowl: !home.sleeping && home.eating ? 'full' : 'empty',
+  };
+}
+
+/** 道具的接觸陰影，由外（淡）到內（深）疊加。 */
+export function propShadowLayers({ target }: HomeProp): readonly ShadowLayer[] {
+  const width = target.right - target.left;
+  const layer = (widthRatio: number, heightRatio: number, alpha: number): ShadowLayer =>
+    shadowLayer((target.left + target.right) / 2, target.bottom - 3, width * widthRatio, width * heightRatio, alpha);
+  return [layer(1.02, 0.2, 0.1), layer(0.9, 0.15, 0.12), layer(0.76, 0.1, 0.18)];
+}
 
 const CUE_SIZE = 96;
 
@@ -138,5 +203,16 @@ export function toStageRect(rect: RoomRect, stageWidth: number): RoomRect {
     top: (rect.top - HOME_ROOM_VIEW.top) * scale,
     width: rect.width * scale,
     height: rect.height * scale,
+  };
+}
+
+/** 房間座標矩形 → 佔舞台寬高的百分比（0～100）。 */
+export function toStagePercent(rect: RoomRect): RoomRect {
+  const viewHeight = HOME_ROOM_VIEW.bottom - HOME_ROOM_VIEW.top;
+  return {
+    left: (rect.left / HOME_ROOM_SIZE.width) * 100,
+    top: ((rect.top - HOME_ROOM_VIEW.top) / viewHeight) * 100,
+    width: (rect.width / HOME_ROOM_SIZE.width) * 100,
+    height: (rect.height / viewHeight) * 100,
   };
 }
