@@ -20,6 +20,7 @@ import { WATER_FEEDBACK, formatNeedsLine } from '../home/home-actions';
 import type { NeedsAndCoins } from '../game-session/game-session';
 import type { HomeState } from '../home/home-actions';
 import type { OverlayState, PerchGridPresetId } from '../overlay/overlay-bridge';
+import { homeInteractionDisabled, homeStageTapDisabled } from '../view-model/adoption-ux';
 import { useStageSlots } from './hooks';
 import { Button, COLORS, ErrorBox, styles as ui } from './ui';
 
@@ -127,10 +128,13 @@ export function HomeScreen(props: {
   needs?: NeedsAndCoins | null;
   /** #323 PR-2：常駐提示（例如存檔版本較新、儲存失敗）；null 不顯示。 */
   notice?: string | null;
+  /** D-263-40：存檔版本較新、互動鎖住時為 true，四顆互動按鈕停用。 */
+  futureLocked?: boolean;
   /** #248：放養到桌面；未提供（非 Android／模組缺）時不顯示入口。 */
   overlay?: HomeOverlayProps;
 }): React.JSX.Element {
   const { home, overlay } = props;
+  const off = homeInteractionDisabled(props.futureLocked === true);
   const away = overlay !== undefined && (overlay.state.phase === 'running' || overlay.state.phase === 'stopping');
   if (away && overlay) {
     // D2：放養中暫停室內舞台，同一隻貓不同時出現在室內與桌面。
@@ -158,7 +162,7 @@ export function HomeScreen(props: {
   }
   return (
     <View>
-      <StageBox title={props.name} view={props.kitten} stageRef={props.stageRef} snapshot={props.snapshot} onState={props.onState} onStageRect={props.onStageRect} onPress={props.onPet} home={home} />
+      <StageBox title={props.name} view={props.kitten} stageRef={props.stageRef} snapshot={props.snapshot} onState={props.onState} onStageRect={props.onStageRect} onPress={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPet} home={home} />
       <Text style={s.feedback} testID="home-feedback">
         {home.feedback ?? (home.isSleeping ? '😴 呼嚕呼嚕…' : ' ')}
       </Text>
@@ -169,10 +173,10 @@ export function HomeScreen(props: {
       ) : null}
       {props.notice ? <ErrorBox message={props.notice} testID="home-notice" /> : null}
       <View style={s.row}>
-        <Button label="摸頭" testID="btn-pet" onPress={() => props.onPet()} style={s.actionBtn} />
-        <Button label="餵食" testID="btn-eat" onPress={props.onEat} style={s.actionBtn} />
-        <Button label={home.isSleeping ? '醒來' : '睡覺'} testID="btn-sleep" onPress={props.onSleepToggle} style={s.actionBtn} />
-        <Button label="喝水" testID="btn-water" onPress={props.onWater} style={s.actionBtn} />
+        <Button label="摸頭" testID="btn-pet" onPress={() => props.onPet()} disabled={off.pet} style={s.actionBtn} />
+        <Button label="餵食" testID="btn-eat" onPress={props.onEat} disabled={off.eat} style={s.actionBtn} />
+        <Button label={home.isSleeping ? '醒來' : '睡覺'} testID="btn-sleep" onPress={props.onSleepToggle} disabled={off.sleep} style={s.actionBtn} />
+        <Button label="喝水" testID="btn-water" onPress={props.onWater} disabled={off.water} style={s.actionBtn} />
         {overlay ? (
           <Button label="放養到桌面" testID="btn-overlay-start" onPress={overlay.onStart} disabled={overlay.state.phase !== 'idle'} style={s.actionBtn} />
         ) : null}

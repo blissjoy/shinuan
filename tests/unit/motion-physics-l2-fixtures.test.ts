@@ -1,9 +1,11 @@
 // #324 ART-06-C 批 2｜@shinuan/motion-physics L2 fixture 對照測試（D-263-19、D-263-43；契約 §6.3）。
-// fixture 由 apps/android-vertical-slice/test/DesktopBehaviorEngineL2FixtureGeneratorTest.kt 實跑 Kotlin 產生
-// （no-dock-floor.json 為手算，見其 provenance）。離散欄位逐值相等；連續值容差取 fixture 之 tolerance.normalizedPosition（1e-6），不得放寬。
+// 既有 15 檔由 PR-1 的 Kotlin 產生器（DesktopBehaviorEngineL2FixtureGeneratorTest.kt）在 3e2d6fb 實跑產生並凍結；該產生器已依
+// D-263-52 P-5 刪除，可於 3e19dc1 重現（no-dock-floor.json 為手算，見其 provenance）。seed-*.json 4 檔（#324 PR-2 批 4，D-263-52 P-3）由 TS stepMotion 搭配
+// createSeededRandom(seed) 產生，provenance.source = "ts-motion-physics"；含 seed 者以種子驅動、不含 rngSequence。離散欄位逐值相等；連續值容差取 fixture 之 tolerance.normalizedPosition（1e-6），不得放寬。
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { createSeededRandom } from '../../packages/game-core/src/engine/prng';
 import {
   createMotionState,
   queryAffordances,
@@ -38,7 +40,8 @@ interface L2Fixture {
   schemaVersion: number;
   layer: string;
   name: string;
-  rngSequence: number[];
+  seed?: string | null;
+  rngSequence?: number[];
   initial: { centerXNorm: number; footYNorm: number; world: MotionWorld };
   steps: FixtureStep[];
   tolerance: { normalizedPosition: number };
@@ -78,6 +81,17 @@ describe('@shinuan/motion-physics L2 fixtures（Kotlin 對照）', () => {
     for (const r of REQUIRED) expect(names).toContain(r);
   });
 
+  it('種子案例 4 檔齊備且來源標示為 ts-motion-physics', () => {
+    const seeded = files.filter((f) => f.startsWith('seed-'));
+    expect(seeded).toEqual(['seed-jump-choose.json', 'seed-mixed.json', 'seed-run-reverse.json', 'seed-walk.json']);
+    for (const f of seeded) {
+      const fx = load(f) as L2Fixture & { provenance: { source: string } };
+      expect(typeof fx.seed).toBe('string');
+      expect(fx.provenance.source).toBe('ts-motion-physics');
+    }
+    expect(files.length).toBe(19);
+  });
+
   for (const file of files) {
     it(file, () => {
       const fx = load(file);
@@ -87,10 +101,18 @@ describe('@shinuan/motion-physics L2 fixtures（Kotlin 對照）', () => {
       expect(tol).toBe(1e-6);
 
       let draws = 0;
+      const seq = fx.rngSequence ?? [];
+      const seeded = typeof fx.seed === 'string' ? createSeededRandom(fx.seed) : null;
+      if (seeded === null) expect(fx.rngSequence).toBeDefined();
+      else expect(fx.rngSequence).toBeUndefined();
       const rng = {
         next(): number {
-          if (draws >= fx.rngSequence.length) throw new Error(`${fx.name}: rngSequence 已用盡（第 ${draws + 1} 次抽取）`);
-          return fx.rngSequence[draws++] as number;
+          if (seeded !== null) {
+            draws++;
+            return seeded.next();
+          }
+          if (draws >= seq.length) throw new Error(`${fx.name}: rngSequence 已用盡（第 ${draws + 1} 次抽取）`);
+          return seq[draws++] as number;
         },
       };
 
@@ -142,7 +164,8 @@ describe('@shinuan/motion-physics L2 fixtures（Kotlin 對照）', () => {
         expect({ where, rngDraws: draws }).toEqual({ where, rngDraws: step.expect.rngDraws });
         expect({ where, ...queryAffordances(state, world) }).toEqual({ where, ...step.expect.affordances });
       }
-      expect(draws).toBe(fx.rngSequence.length);
+      if (seeded === null) expect(draws).toBe(seq.length);
+      else expect(draws).toBe(fx.steps[fx.steps.length - 1]?.expect.rngDraws);
       // 每案最大偏差（回報用）
       console.log(`[L2] ${fx.name}: steps=${fx.steps.length} maxDeviation=${maxDev.toExponential(3)}`);
     });

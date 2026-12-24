@@ -67,6 +67,8 @@ interface StageViewProps {
   readonly actionCommand?: { readonly seq: number; readonly action: HomeCatAction } | null | undefined;
   readonly autonomous?: boolean | undefined;
   readonly onStageTap?: ((region: TouchRegion) => void) | undefined;
+  /** #188／D-263-60 W2：外部推入的健康危急旗標，預設 false（網頁版目前無資料來源，屬 #338）。 */
+  readonly isHealthCritical?: boolean | undefined;
 }
 
 const BASE_INPUTS: StageVmPatch = {
@@ -104,7 +106,7 @@ const AUTONOMOUS_SCRIPT: ReadonlyArray<StageVmPatch> = [
   { ...BASE_INPUTS, blinkTrigger: true },
 ];
 
-function StageView({ kitten, actionCommand, autonomous = false, onStageTap }: StageViewProps): React.JSX.Element {
+function StageView({ kitten, actionCommand, autonomous = false, onStageTap, isHealthCritical = false }: StageViewProps): React.JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const stageRef = useRef<CatStage | null>(null);
   const manualLockUntilRef = useRef<number>(0);
@@ -258,6 +260,16 @@ function StageView({ kitten, actionCommand, autonomous = false, onStageTap }: St
     }
     return undefined;
   }, [actionCommand, info.phase]);
+
+  useEffect(() => {
+    if (info.phase !== 'ready') return;
+    try {
+      stageRef.current?.setHealthCritical(isHealthCritical);
+    } catch (e) {
+      // N3：攔截 StageError，以舞台錯誤狀態呈現（與掛載失敗同一格式）。
+      setInfo((cur) => ({ ...cur, phase: 'error', error: errorInfo(e) }));
+    }
+  }, [isHealthCritical, info.phase]);
 
   useEffect(() => {
     if (!autonomous || info.phase !== 'ready') return undefined;

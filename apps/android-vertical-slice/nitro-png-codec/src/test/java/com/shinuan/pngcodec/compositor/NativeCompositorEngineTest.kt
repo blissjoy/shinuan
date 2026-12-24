@@ -4,9 +4,11 @@ import com.shinuan.pngcodec.compositor.CompositorConstants as C
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertEquals as eq
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -180,6 +182,172 @@ class NativeCompositorEngineTest {
         eq(CompositorErrorCodes.CANCELLED, (ex.cause as CompositorException).code)
       }
       assertTrue(src.loads.get() < 10)
+    }
+  }
+
+  // ---- #340 1A：舞台合成結束後釋放 1024 母片池 ----
+
+  /** 像素多樣（Alpha 含 0／255／中間值）且含花色遮罩之 1024 母片來源；內容由圖層名稱與位置決定，可重現。 */
+  private class PatternSource : MasterSource {
+    private val names: List<String>
+
+    init {
+      val l = ArrayList<String>()
+      val masks = listOf("mask_colorpoint", "mask_tabby_mackerel", "mask_bicolor_tuxedo", "mask_calico_patch_a", "mask_calico_patch_b", "mask_starry_rare")
+      fun fur(part: String, variant: String) {
+        l.add(C.layerKey(part, variant, "fur_base")); l.add(C.layerKey(part, variant, "linework"))
+        for (m in masks) l.add(C.layerKey(part, variant, m))
+      }
+      fur("head", C.BASELINE_HEAD)
+      fur("ear_L", C.BASELINE_EARS); fur("ear_R", C.BASELINE_EARS)
+      fur("body_torso", C.BASELINE_BODY)
+      for (p in listOf("arm_L", "arm_R", "leg_L", "leg_R")) fur(p, C.FIXED_LIMB)
+      fur("tail", C.BASELINE_TAIL)
+      l.add(C.layerKey("eye_socket_L", C.BASELINE_EYES, "linework"))
+      l.add(C.layerKey("eye_socket_R", C.BASELINE_EYES, "linework"))
+      l.add(C.layerKey("eye_iris", C.FIXED_IRIS, "base")); l.add(C.layerKey("eye_iris", C.FIXED_IRIS, "pupil_highlight"))
+      l.add(C.layerKey("nose", C.FIXED_NOSE, "base")); l.add(C.layerKey("nose", C.FIXED_NOSE, "linework"))
+      l.add(C.layerKey("paw_pad", C.FIXED_PAW_PAD, "base")); l.add(C.layerKey("paw_pad", C.FIXED_PAW_PAD, "mottle_mask"))
+      names = l
+    }
+
+    override val layerNames: Collection<String> get() = names
+
+    override fun loadRgba(layerName: String): RgbaImage {
+      val n = MASTER_RESOLUTION
+      val d = ByteArray(n * n * 4)
+      val seed = layerName.hashCode()
+      for (p in 0 until n * n) {
+        var h = p * -0x61c88647 + seed
+        h = h xor (h ushr 15); h *= 0x2c1b3c6d; h = h xor (h ushr 12)
+        val o = p * 4
+        d[o] = h.toByte(); d[o + 1] = (h shr 8).toByte(); d[o + 2] = (h shr 16).toByte()
+        // Alpha：約 1/4 為 0、1/4 為 255、其餘中間值（覆蓋純色／混合／略過三種路徑）
+        d[o + 3] = when ((h ushr 24) and 3) { 0 -> 0.toByte(); 1 -> 255.toByte(); else -> (h ushr 25).toByte() }
+      }
+      return RgbaImage(n, n, d)
+    }
+  }
+
+  private fun stageBytes(e: NativeCompositorEngine, a: CatAppearance): LinkedHashMap<String, ByteArray> {
+    val m = LinkedHashMap<String, ByteArray>()
+    e.composeStageSlots("k", a) { s, img -> m[s] = img.data }
+    return m
+  }
+
+  private fun assertSameSlots(expected: Map<String, ByteArray>, actual: Map<String, ByteArray>) {
+    eq(expected.keys.toList(), actual.keys.toList())
+    for ((s, bytes) in expected) assertArrayEquals("槽位 $s 像素不一致", bytes, actual.getValue(s))
+  }
+
+  @Test
+  fun stagePoolIsReleasedAfterSuccessfulCompose() {
+    NativeCompositorEngine(FakeSource()).use { e ->
+      e.composeCard("c", appearance)
+      val cardPlans = e.residentPlanCount(NativeCompositorEngine.CARD_RESOLUTION)
+      assertTrue(cardPlans > 0)
+      var duringCompose = 0
+      e.composeStageSlots("k", appearance) { s, _ ->
+        if (s == C.SLOT_NAMES.last()) duringCompose = e.residentPlanCount(NativeCompositorEngine.STAGE_RESOLUTION)
+      }
+      assertTrue("合成期間 1024 池應有計畫", duringCompose > 0)
+      eq(0, e.residentPlanCount(NativeCompositorEngine.STAGE_RESOLUTION))
+      // 256 卡片池不受影響
+      eq(cardPlans, e.residentPlanCount(NativeCompositorEngine.CARD_RESOLUTION))
+    }
+  }
+
+  @Test
+  fun stagePoolIsReleasedAfterFailedCompose() {
+    NativeCompositorEngine(FakeSource()).use { e ->
+      var duringCompose = 0
+      try {
+        e.composeStageSlots("k", appearance) { s, _ ->
+          if (s == C.SLOT_NAMES[3]) {
+            duringCompose = e.residentPlanCount(NativeCompositorEngine.STAGE_RESOLUTION)
+            throw IllegalStateException("模擬寫檔失敗")
+          }
+        }
+        fail("應拋出失敗")
+      } catch (ex: IllegalStateException) {
+        eq("模擬寫檔失敗", ex.message)
+      }
+      assertTrue(duringCompose > 0)
+      eq(0, e.residentPlanCount(NativeCompositorEngine.STAGE_RESOLUTION))
+    }
+  }
+
+  @Test
+  fun stagePoolIsReleasedAfterCancelledCompose() {
+    NativeCompositorEngine(FakeSource()).use { e ->
+      var duringCompose = 0
+      val f = e.submitStageSlots("g-stage", "k", appearance) { s, _ ->
+        if (s == C.SLOT_NAMES[2]) {
+          duringCompose = e.residentPlanCount(NativeCompositorEngine.STAGE_RESOLUTION)
+          eq(1, e.cancelGroup("g-stage").second)
+        }
+      }
+      try {
+        f.get(30, TimeUnit.SECONDS); fail("應於層間中止")
+      } catch (ex: ExecutionException) {
+        eq(CompositorErrorCodes.CANCELLED, (ex.cause as CompositorException).code)
+      }
+      assertTrue(duringCompose > 0)
+      eq(0, e.residentPlanCount(NativeCompositorEngine.STAGE_RESOLUTION))
+    }
+  }
+
+  @Test
+  fun stagePixelsAfterReleaseAndRebuildAreByteIdentical() {
+    NativeCompositorEngine(PatternSource()).use { e ->
+      for (a in listOf(
+        appearance.copy(coatPattern = "tabby_mackerel", secondaryHex = "#402010"),
+        appearance.copy(coatPattern = "calico", secondaryHex = "#201008"),
+        appearance.copy(coatPattern = "colorpoint", secondaryHex = "#302820"),
+      )) {
+        val first = stageBytes(e, a)
+        eq(0, e.residentPlanCount(NativeCompositorEngine.STAGE_RESOLUTION))
+        val rebuilt = stageBytes(e, a)
+        eq(17, rebuilt.size)
+        assertSameSlots(first, rebuilt)
+      }
+    }
+  }
+
+  @Test
+  fun concurrentStageComposesShareThePoolAndOnlyLastFinisherReleases() {
+    NativeCompositorEngine(PatternSource()).use { ref ->
+      val a = appearance.copy(coatPattern = "tabby_mackerel", secondaryHex = "#402010")
+      val b = appearance.copy(coatPattern = "calico", secondaryHex = "#201008")
+      val refA = stageBytes(ref, a)
+      val refB = stageBytes(ref, b)
+      NativeCompositorEngine(PatternSource()).use { e ->
+        val gotA = LinkedHashMap<String, ByteArray>()
+        val gotB = LinkedHashMap<String, ByteArray>()
+        val aPaused = CountDownLatch(1)
+        val bDone = CountDownLatch(1)
+        val residentAfterB = AtomicInteger(-1)
+        val waited = AtomicBoolean(false)
+        val fa = e.submitStageSlots("ga", "a", a) { s, img ->
+          gotA[s] = img.data
+          if (s == C.SLOT_NAMES[4]) {
+            aPaused.countDown()
+            // A 停在合成中途，待 B 完整跑完（B 結束時不得釋放 A 正在使用的池）
+            waited.set(bDone.await(30, TimeUnit.SECONDS))
+            residentAfterB.set(e.residentPlanCount(NativeCompositorEngine.STAGE_RESOLUTION))
+          }
+        }
+        assertTrue(aPaused.await(30, TimeUnit.SECONDS))
+        val fb = e.submitStageSlots("gb", "b", b) { s, img -> gotB[s] = img.data }
+        fb.get(60, TimeUnit.SECONDS)
+        bDone.countDown()
+        fa.get(60, TimeUnit.SECONDS)
+        assertTrue(waited.get())
+        assertTrue("B 結束時 A 仍在合成，1024 池不得被釋放", residentAfterB.get() > 0)
+        eq(0, e.residentPlanCount(NativeCompositorEngine.STAGE_RESOLUTION))
+        assertSameSlots(refA, gotA)
+        assertSameSlots(refB, gotB)
+      }
     }
   }
 }

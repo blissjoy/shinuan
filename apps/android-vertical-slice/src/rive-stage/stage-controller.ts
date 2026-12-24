@@ -2,7 +2,7 @@
  * Rive 舞台控制器（純 TypeScript，不 import react-native／@rive-app/react-native；Rive 工廠由呼叫端注入）。
  *
  * 流程（mountStage）：
- * 1. 17 槽（另含選配之 3 姿勢槽，共 1..20）各以 `loadImage(EncodedSlot（原生已寫好的 file:// 檔）, slotUniqueName(slot))` 建立槽位資產（形式由注入的工廠決定）；
+ * 1. 17 槽（另含選配之 7 姿勢槽，共 24 槽）各以 `loadImage(EncodedSlot（原生已寫好的 file:// 檔）, slotUniqueName(slot))` 建立槽位資產（形式由注入的工廠決定）；
  * 2. `fromBytes(rivBytes, {[slotUniqueName(slot)]: 槽位資產})` 建立 RiveFile（referencedAssets 項目格式由工廠轉換）；
  * 3. `defaultArtboardViewModelAsync` → `createDefaultInstanceAsync`，並核對 ViewModel 屬性符合 VM_PROPERTIES（R-3 契約）。
  * 全站最多 1 個實例：mount 新的之前必須先 dispose 舊的（mount 以佇列序列化）；失敗時釋放已建立資源並拋 StageError(phase)。
@@ -55,12 +55,12 @@ export interface StageBooleanProperty {
   getValueAsync(): Promise<boolean>;
   set(value: boolean): void;
 }
-export interface StageInstance {
+export interface StageInstance extends StageDisposable {
   triggerProperty?(path: string): { trigger(): void } | undefined;
   numberProperty(path: string): StageNumberProperty | undefined;
   booleanProperty(path: string): StageBooleanProperty | undefined;
 }
-export interface StageViewModel<I extends StageInstance> {
+export interface StageViewModel<I extends StageInstance> extends StageDisposable {
   getPropertiesAsync(): Promise<ReadonlyArray<{ readonly name: string; readonly type: unknown }>>;
   createDefaultInstanceAsync(): Promise<I | undefined>;
 }
@@ -103,6 +103,10 @@ export interface StageHandle<F, I> {
   setSleeping(value: boolean): Promise<boolean | null>;
   /** 連戳尾巴哈氣：mouth 4、tail fast_whip 4、look／turn 0，生命動畫暫停；false 恢復。 */
   setHissing(value: boolean): Promise<boolean>;
+  /** #188：由 Game Core `display.isHealthCritical` 推入的危急旗標；值改變即重新推導並寫入表情（不等動作切換）。 */
+  setHealthCritical(value: boolean): Promise<boolean | null>;
+  /** 讀回 `isHealthCritical` 屬性；屬性不存在或讀取失敗為 null。 */
+  readHealthCritical(): Promise<boolean | null>;
   dispose(): Promise<void>;
 }
 
@@ -178,7 +182,11 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
 
   const images: Img[] = [];
   let file: F | null = null;
+  let boundInstance: I | null = null;
+  // #340：instance 會讓 Rive 原生端繼續持有整份檔案與槽位貼圖，須先於 file 明確釋放，不可等 GC 終結器。
   const releaseAll = (): void => {
+    safeDispose(boundInstance);
+    boundInstance = null;
     safeDispose(file);
     for (const img of images) safeDispose(img);
     images.length = 0;
@@ -191,7 +199,7 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
     for (const s of input.slots) bySlot.set(s.slot, s);
     const referenced: Record<string, Img> = {};
     const loadImgT0 = perfNow();
-    // 姿勢槽（assetId 18..20）選配：全無＝17 槽相容；有則必須 3 槽齊全（PIT-015，不靜默略過）。
+    // 姿勢槽（assetId 18..24）選配：全無＝17 槽相容；有則必須 7 槽齊全（PIT-015，不靜默略過）。
     const posePresent = POSE_SLOT_NAMES.filter((s) => bySlot.has(s));
     if (posePresent.length > 0 && posePresent.length !== POSE_SLOT_NAMES.length) {
       const missing = POSE_SLOT_NAMES.filter((s) => !bySlot.has(s)).join('、');
@@ -226,10 +234,15 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
     try {
       const vm = await file.defaultArtboardViewModelAsync();
       if (!vm) throw new Error('defaultArtboardViewModelAsync 回傳 undefined（Artboard 未綁定 ViewModel）');
-      checkContract(await vm.getPropertiesAsync());
-      const inst = await vm.createDefaultInstanceAsync();
-      if (!inst) throw new Error('createDefaultInstanceAsync 回傳 undefined');
-      instance = inst;
+      try {
+        checkContract(await vm.getPropertiesAsync());
+        const inst = await vm.createDefaultInstanceAsync();
+        if (!inst) throw new Error('createDefaultInstanceAsync 回傳 undefined');
+        instance = inst;
+        boundInstance = inst;
+      } finally {
+        safeDispose(vm); // vm 自帶一個 Artboard，只用來建立 instance，用完即釋放（#340）
+      }
     } catch (e) {
       if (e instanceof StageError) throw e;
       throw new StageError('rive-load', `ViewModel 取得失敗：${errMsg(e)}`, e);
@@ -242,18 +255,22 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
     }
 
     // Track 3 表情（契約 §3.2，#183）：眼皮／嘴型由渲染層（本 App）依 coreAnimIndex／isSleeping 推導寫入。
-    // 本切片無 Game Core，isHealthCritical 恆為 false。屬性缺少時（不應發生，checkContract 已核對）略過寫入。
+    // isHealthCritical 由呼叫端（App 讀 Game Core display.isHealthCritical）經 setHealthCritical 推入，本檔不以健康數值判斷。
+    // 屬性缺少時（不應發生，checkContract 已核對）略過寫入。
     const eyelidProp = instance.numberProperty('eyelidExprIndex');
     const mouthProp = instance.numberProperty('mouthExprIndex');
     let curCore = 0;
     let curSleeping = false;
     let hissing = false;
+    let curCritical = false;
+    const criticalProp = instance.booleanProperty('isHealthCritical');
     const writeExpression = (): void => {
-      const expr = deriveExpressionIndices(curCore, curSleeping, false, hissing ? { hissing: true } : {});
+      const expr = deriveExpressionIndices(curCore, curSleeping, curCritical, hissing ? { hissing: true } : {});
       eyelidProp?.set(expr.eyelidExprIndex);
       mouthProp?.set(expr.mouthExprIndex);
     };
-    writeExpression(); // 初始 idle／清醒 → 0／0
+    criticalProp?.set(false);
+    writeExpression(); // 初始 idle／清醒／非危急 → 0／0
 
     const mountedFile = file as F;
     let disposed = false;
@@ -384,6 +401,26 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
         syncMotion();
         writeExpression();
         return hissing;
+      },
+      async setHealthCritical(value: boolean) {
+        if (disposed) return null;
+        const next = value === true;
+        // N2：屬性缺失回 null（呼叫端不記為已送達）；寫入成功後才更新本地旗標。
+        if (!criticalProp) return null;
+        if (next !== curCritical) {
+          criticalProp.set(next);
+          curCritical = next;
+          writeExpression();
+        }
+        return curCritical;
+      },
+      async readHealthCritical() {
+        if (disposed || !criticalProp) return null;
+        try {
+          return await criticalProp.getValueAsync();
+        } catch {
+          return null;
+        }
       },
       async dispose() {
         if (disposed) return;

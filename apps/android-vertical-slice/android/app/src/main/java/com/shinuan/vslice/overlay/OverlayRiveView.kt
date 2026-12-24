@@ -36,6 +36,8 @@ import kotlin.time.Duration.Companion.nanoseconds
  *
  * 與 RN 版的差異：
  * - 使用本檔專屬 CommandQueue（不共用 RN 的 sharedWorker），因此資產註冊名稱不會與 App 內舞台互相覆蓋。
+ *   #340：CommandQueue 隨本 View（即懸浮窗 Service）生命週期建立與關閉——每次 [load] 建立一個，
+ *   [release] 在關閉所有 Rive 物件後釋放其參照，整個 GL 環境與槽位貼圖一併銷毀，不再常駐跨輪累積。
  * - 沒有 ThemedReactContext／LifecycleOwner 依賴：全程只用 Service Context、Choreographer 與 TextureView。
  * - 所有 Rive 呼叫都在主執行緒進行（與 RN 版相同）；View 不轉送觸控給 Rive（觸控由 OverlayTouchController 處理）。
  */
@@ -72,15 +74,15 @@ class OverlayRiveView(context: Context) : FrameLayout(context) {
       return if (present.isEmpty() || present.size == POSE_UNIQUE_NAMES.size) emptyList() else POSE_UNIQUE_NAMES.filter { !names.contains(it) }
     }
 
-    // 專屬 worker：整個 process 共用一個，不主動關閉（與 RN sharedWorker 生命週期相同）。
-    @Volatile private var worker: CommandQueue? = null
-
-    @Synchronized
-    private fun getWorker(): CommandQueue =
-      worker ?: CommandQueue(RenderBackend.OpenGL).also { worker = it }
+    /** 本 View 對 CommandQueue 釋放參照時的來源標籤（僅供 Rive log 追蹤）。 */
+    private const val WORKER_OWNER = "Shinuan/OverlayRiveView"
   }
 
+  /** 本 View 專屬 CommandQueue（#340：不再是程序級單例）；建立時參照數 1，由 [releaseWorker] 釋放。 */
   private var riveWorker: CommandQueue? = null
+  /** [load] 執行中（含 ImageAsset.fromBytes、RiveFile.fromSource 的 suspend 期間）；此時 [release] 延後釋放 worker，由 load 收尾。 */
+  private var loading = false
+  private var workerReleased = false
   private var riveFile: RiveFile? = null
   private var artboard: Artboard? = null
   private var artboardHandle: ArtboardHandle? = null
@@ -90,6 +92,11 @@ class OverlayRiveView(context: Context) : FrameLayout(context) {
   private val registeredAssets = mutableListOf<Pair<String, ImageAsset>>()
 
   private var surfaceTexture: SurfaceTexture? = null
+  /**
+   * 已交給 Rive（包成 SurfaceTextureSurface）的 SurfaceTexture。Rive 關閉 RiveSurface 時會連同
+   * Surface 與 SurfaceTexture 一起 release；未交出的則由本 View 在 onSurfaceTextureDestroyed 自行 release。
+   */
+  private var surfaceTextureHandedToRive: SurfaceTexture? = null
   private var surfaceWidth = 0
   private var surfaceHeight = 0
 
@@ -119,6 +126,14 @@ class OverlayRiveView(context: Context) : FrameLayout(context) {
         runCatching { riveSurface?.close() }
         riveSurface = null
         this@OverlayRiveView.surfaceTexture = null
+        // 回傳 false 表示由我們負責釋放 SurfaceTexture（Android 規定）。#340：
+        // 已交給 Rive 者由 RiveSurface 關閉流程在 GL 執行緒用完後 release（避免與繪製競態）；
+        // 從未交給 Rive 者（例如 load 失敗前畫面就已建立）在此自行 release，不再遺留。
+        if (surfaceTextureHandedToRive === st) {
+          surfaceTextureHandedToRive = null
+        } else {
+          runCatching { st.release() }.onFailure { Log.w(TAG, "SurfaceTexture.release 失敗：${it.message}") }
+        }
         return false
       }
 
@@ -141,14 +156,16 @@ class OverlayRiveView(context: Context) : FrameLayout(context) {
   private fun ensureSurface() {
     val w = riveWorker ?: return
     val st = surfaceTexture ?: return
+    if (disposed) return
     if (riveSurface == null && surfaceWidth > 0 && surfaceHeight > 0) {
       riveSurface = w.createRiveSurface(SurfaceTextureSurface(st, surfaceWidth, surfaceHeight))
+      surfaceTextureHandedToRive = st
     }
   }
 
   /**
    * 載入 .riv、註冊 17／24 槽圖片（key＝uniqueName，例 `slot_head-1`）並綁定 CatMainVM。
-   * 必須在主執行緒呼叫（suspend 只在 RiveFile.fromSource 內切換）。任何失敗皆丟出例外，由 Service 中止放養。
+   * 必須在主執行緒呼叫（suspend 點為 ImageAsset.fromBytes 與 RiveFile.fromSource，期間可能被 [release]）。任何失敗皆丟出例外，由 Service 中止放養。
    */
   suspend fun load(rivBytes: ByteArray, slotImages: Map<String, ByteArray>) {
     if (!isValidSlotCount(slotImages.size)) {
@@ -156,13 +173,31 @@ class OverlayRiveView(context: Context) : FrameLayout(context) {
     }
     val poseMissing = missingPoseNames(slotImages.keys)
     if (poseMissing.isNotEmpty()) throw IllegalStateException("姿勢槽不齊全，缺少：${poseMissing.joinToString()}")
-    val w = getWorker()
+    if (disposed) throw IllegalStateException("OverlayRiveView 已釋放，不可再 load")
+    if (riveWorker != null) throw IllegalStateException("OverlayRiveView.load 只能呼叫一次")
+    val w = CommandQueue(RenderBackend.OpenGL)
     riveWorker = w
+    loading = true
+    try {
+      loadInto(w, rivBytes, slotImages)
+    } finally {
+      loading = false
+      // load 期間若已 release（例如 Service 停止），由此補釋放 worker；正常完成則保留到 release()。
+      if (disposed) releaseWorker()
+    }
+  }
+
+  private suspend fun loadInto(w: CommandQueue, rivBytes: ByteArray, slotImages: Map<String, ByteArray>) {
     var registered = 0
     for ((uniqueName, bytes) in slotImages) {
       w.unregisterImage(uniqueName)
       when (val r = ImageAsset.fromBytes(w, bytes)) {
         is app.rive.Result.Success -> {
+          // 解碼期間若已 release，registeredAssets 已清空，這張圖須在此關閉，否則其參照會讓 worker 無法銷毀。
+          if (disposed) {
+            runCatching { r.value.close() }
+            return
+          }
           r.value.register(uniqueName)
           registeredAssets.add(uniqueName to r.value)
           registered++
@@ -178,11 +213,11 @@ class OverlayRiveView(context: Context) : FrameLayout(context) {
       is app.rive.Result.Error -> throw IllegalStateException("載入 .riv 失敗：${r.throwable.message}", r.throwable)
       else -> throw IllegalStateException("載入 .riv 失敗：未知結果")
     }
-    riveFile = file
     if (disposed) {
       runCatching { file.close() }
       return
     }
+    riveFile = file
 
     val art = Artboard.fromFile(file)
     artboard = art
@@ -339,7 +374,10 @@ class OverlayRiveView(context: Context) : FrameLayout(context) {
     }
   }
 
-  /** 釋放順序：停幀 → VMI → StateMachine → Artboard → Surface → RiveFile → 註冊圖片。可重複呼叫。 */
+  /**
+   * 釋放順序：停幀 → VMI → StateMachine → Artboard → Surface → RiveFile → 註冊圖片 → CommandQueue（#340）。
+   * 可重複呼叫。須在主執行緒呼叫（CommandQueue.release 不可在其命令執行緒呼叫）。
+   */
   fun release() {
     if (disposed) return
     disposed = true
@@ -361,6 +399,21 @@ class OverlayRiveView(context: Context) : FrameLayout(context) {
       runCatching { asset.close() }
     }
     registeredAssets.clear()
+    // load 仍在 suspend 中時不可先放掉 worker（ImageAsset.fromBytes／RiveFile.fromSource 仍在使用），改由 load 的 finally 釋放。
+    if (!loading) releaseWorker()
     Log.i(TAG, "release 完成")
+  }
+
+  /**
+   * 釋放本 View 對 CommandQueue 的建立參照（只做一次）。RiveFile／ImageAsset 各自持有的參照在其 close 時
+   * 釋放；全部歸零後 Rive 關閉命令執行緒與 GL 環境，槽位貼圖隨之銷毀。
+   */
+  private fun releaseWorker() {
+    if (workerReleased) return
+    val w = riveWorker ?: return
+    workerReleased = true
+    riveWorker = null
+    runCatching { w.release(WORKER_OWNER, "OverlayRiveView.release") }
+      .onFailure { Log.w(TAG, "CommandQueue.release 失敗：${it.message}") }
   }
 }

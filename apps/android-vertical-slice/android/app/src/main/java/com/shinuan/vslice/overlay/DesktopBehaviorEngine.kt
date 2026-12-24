@@ -1,6 +1,24 @@
 package com.shinuan.vslice.overlay
 
-import kotlin.math.abs
+import com.shinuan.vslice.overlay.motion.LandedSource
+import com.shinuan.vslice.overlay.motion.MotionAffordances
+import com.shinuan.vslice.overlay.motion.MotionConstants
+import com.shinuan.vslice.overlay.motion.MotionEvent
+import com.shinuan.vslice.overlay.motion.MotionIntent
+import com.shinuan.vslice.overlay.motion.MotionPhase
+import com.shinuan.vslice.overlay.motion.MotionPlatform
+import com.shinuan.vslice.overlay.motion.MotionRandom
+import com.shinuan.vslice.overlay.motion.MotionState
+import com.shinuan.vslice.overlay.motion.MotionStepInput
+import com.shinuan.vslice.overlay.motion.MotionStepOutput
+import com.shinuan.vslice.overlay.motion.MotionStepper
+import com.shinuan.vslice.overlay.motion.MotionWorld
+import com.shinuan.vslice.overlay.motion.PlatformKind
+import com.shinuan.vslice.overlay.motion.PointerInput
+import com.shinuan.vslice.overlay.motion.ScreenBounds
+import com.shinuan.vslice.overlay.motion.createMotionState
+import com.shinuan.vslice.overlay.motion.createSeededMotionRandom
+import kotlin.math.floor
 import kotlin.random.Random
 
 /** 引擎輸出介面：CatMainVM 屬性寫入與位置回報（由 Service 實作；單元測試可用假實作）。 */
@@ -17,19 +35,26 @@ enum class BehaviorState { IDLE, SIT, WALK, PLAY, JUMP_PREP, JUMP_AIR, LAND_SQUA
   LOAF, DROWSY, WAKING, PLAY_POSE, HISS }
 
 /**
- * 桌面自主行為狀態機（#248 Step 2，D1 重力垂直落下、D3 活潑節奏）。純 JVM Kotlin：
- * 時間以 [tick] 的 dtSec 注入、隨機數以 [rng] 注入，不依賴 android.*、System.currentTimeMillis 或 Math.random。
- * 純視覺／本地物理，不寫遊戲存檔。
+ * 桌面自主行為：L1 決策層＋對外介面（#248 Step 2，D1 重力垂直落下、D3 活潑節奏；#324 PR-2 拆層）。
+ * 純 JVM Kotlin：時間以 [tick] 的 dtSec 注入、隨機數以注入的亂數源取得，不依賴 android.*、系統時鐘或 Math.random。
+ * 重力、跳躍弧線、單向著陸與走路位移由 L2 物理 [MotionStepper]（套件 overlay.motion）計算；
+ * CatMainVM 屬性寫入由 L3 [OverlayPlayback] 執行。純視覺／本地物理，不寫遊戲存檔。
+ *
+ * [rng] 只供 L1 抽籤（待機抽樣、停留秒數、尾巴、生命動畫）；[motionRng] 只供 L2（走路方向、奔跑折返、跳躍目標）。
  */
 class DesktopBehaviorEngine(
   private val output: BehaviorOutput,
   private val rng: Random = Random.Default,
+  private val motionRng: MotionRandom = createSeededMotionRandom(DEFAULT_MOTION_SEED),
 ) {
   companion object {
-    const val MAX_DT = 0.05f
+    const val MAX_DT = MotionConstants.MAX_DT_MS / 1000f
     const val PET_DURATION_SEC = 1.5f
-    const val JUMP_PREP_SEC = PerchGrid.JUMP_PREP_MS / 1000f
-    const val LAND_SQUASH_SEC = PerchGrid.LAND_SQUASH_MS / 1000f
+    const val JUMP_PREP_SEC = MotionConstants.JUMP_PREP_MS / 1000f
+    const val LAND_SQUASH_SEC = MotionConstants.LAND_SQUASH_MS / 1000f
+
+    /** 未注入 L2 亂數源時的固定種子（單元測試用；正式由 Service 注入 `overlay:L2:<啟動時 Unix ms>`）。 */
+    const val DEFAULT_MOTION_SEED = "overlay:L2:0"
 
     // CatMainVM 動畫索引（對齊 .riv）
     const val CORE_IDLE = 0f
@@ -62,17 +87,12 @@ class DesktopBehaviorEngine(
     const val LOCAL_BELLY_ROLL = 5f
     const val DOUBLE_TAP_WINDOW_SEC = 0.8f
 
-    private const val GRAVITY_SCREENS_PER_SEC2 = 3.0f // g = screenH * 3.0（px/s²）
-    private const val PEAK_CLEARANCE_RATIO = 0.06f // apex 高於較高端 6% 螢幕高
-    private const val MAX_JUMP_RISE_RATIO = 0.32f
-    private const val MAX_JUMP_DX_RATIO = 0.55f
-    private const val WALK_SPEED_CATS_PER_SEC = 0.7f
-    private const val PLAY_SPEED_CATS_PER_SEC = 1.6f
   }
 
   /**
    * 目前狀態。任何指派都會同步 [LifeMotion]：只在 IDLE／SIT 運作，進入（含 IDLE↔SIT 重入）時 reset(true)，
    * 離開時 reset(false) 並把視線歸零，之後由該狀態自己的 drive／setNum 寫姿勢。
+   * 離開 WALK／PLAY 時把 L2 意圖改回 Hold 並以 dt=0 停下走路。
    */
   var state: BehaviorState = BehaviorState.IDLE
     private set(value) {
@@ -84,6 +104,10 @@ class DesktopBehaviorEngine(
         life.reset(false, reducedMotion)
         setNum("lookX", 0f)
         setNum("lookY", 0f)
+      }
+      if (!isMove(value) && intent != MotionIntent.Hold) {
+        intent = MotionIntent.Hold
+        if (motion?.phase == MotionPhase.WALKING) step(0, MotionIntent.Hold)
       }
     }
   var centerX = 0f
@@ -112,21 +136,23 @@ class DesktopBehaviorEngine(
   private var wakeElapsed = 0f
   private var wakeYawned = false
 
-  // 生命動畫（眨眼／張望／轉身／尾巴）：寫入 CatMainVM；眨眼走 blinkTrigger。
+
+  // L2 物理狀態（首次 start／拖曳放開／平台重建落下前為 null）與目前送給 L2 的意圖
+  private var motion: MotionState? = null
+  private var intent: MotionIntent = MotionIntent.Hold
+  private var dtRemainderMs = 0.0 // tick 量化為整數 ms 後的小數餘數，帶到下一幀
+
+  /** 測試觀察點：目前累計的 tick 量化小數餘數（ms）。 */
+  internal val tickRemainderMs: Double get() = dtRemainderMs
+  private var world: MotionWorld = buildWorld()
+
+  // L3 播放：CatMainVM 寫入與位置回報。生命動畫（眨眼／張望／轉身／尾巴）亦在此；
   // SIT 的 rest 幀尾巴維持原本的 3（IDLE 為 LifeMotion rest 的 0）；張望中照 LifeMotion 的 3。
-  private val life = LifeMotion(
-    write = { f ->
-      setNum("lookX", f.lookX.toFloat())
-      setNum("lookY", f.lookY.toFloat())
-      setNum("turnDir", f.turnDir.toFloat())
-      val restFrame = f.lookX == 0.0 && f.lookY == 0.0 && f.turnDir == 0.0 && f.tailStateIndex == 0.0
-      setNum("tailStateIndex", if (restFrame && state == BehaviorState.SIT) 3f else f.tailStateIndex.toFloat())
-    },
-    blink = { output.fireTrigger("blinkTrigger") },
-    random = { rng.nextDouble() },
-  )
+  private val playback = OverlayPlayback(output, { rng.nextDouble() }, { state == BehaviorState.SIT })
+  private val life: LifeMotion get() = playback.life
 
   private fun isRest(s: BehaviorState) = s == BehaviorState.IDLE || s == BehaviorState.SIT
+  private fun isMove(s: BehaviorState) = s == BehaviorState.WALK || s == BehaviorState.PLAY
 
   /** 減少動態（系統動畫縮放 0）：只眨眼、不張望。值改變且在 IDLE／SIT 時重新 reset。 */
   fun setReducedMotion(reduced: Boolean) {
@@ -134,22 +160,9 @@ class DesktopBehaviorEngine(
     reducedMotion = reduced
     if (isRest(state)) life.reset(true, reduced)
   }
-  private var dir = 1f
-  private var reverseTimer = 0f
-
-  // 空中（JUMP_AIR／FALLING）
-  private var vx = 0f
-  private var vy = 0f
-  private var airTime = 0f
-  private var arcTotal = 0f
-  private var targetId: String? = null
-  private var targetX = 0f
-  private var targetFootY = 0f
 
   private var tapWindow = 0f // 連點視窗剩餘秒數（>0 時再點一次即為雙擊）
   private var resumeStateAfterPet: BehaviorState = BehaviorState.IDLE
-  private val cache = HashMap<String, Float>()
-  private val boolCache = HashMap<String, Boolean>()
 
   /** 螢幕尺寸與貓寬變更（旋轉、換尺寸）。 */
   fun setScreen(widthPx: Float, heightPx: Float, catWidthPx: Float) {
@@ -158,60 +171,40 @@ class DesktopBehaviorEngine(
     if (widthPx.isFinite() && widthPx > 0f) screenW = widthPx
     if (heightPx.isFinite() && heightPx > 0f) screenH = heightPx
     if (catWidthPx.isFinite() && catWidthPx > 0f) catW = catWidthPx
+    world = buildWorld()
     if (engineStarted && (screenW != oldW || screenH != oldH)) onScreenResized(oldW, oldH)
   }
 
   /**
-   * 尺寸變更（旋轉）後安全重對齊：座標依新舊比例縮放並 clamp 至可視範圍；
+   * 尺寸變更（旋轉）後安全重對齊：L2 以正規化座標保存位置，dt=0 步進時依新尺寸 clamp；
    * 空中（跳躍）狀態改為安全回落；站立狀態貼齊目前跳台，跳台消失則回落。
-   * 跳台以 [0,1] 正規化座標儲存，故跳台像素位置於下一次計算時即採用新尺寸。
    */
   private fun onScreenResized(oldW: Float, oldH: Float) {
-    val rx = if (oldW > 0f) screenW / oldW else 1f
-    val ry = if (oldH > 0f) screenH / oldH else 1f
-    centerX = (centerX * rx).coerceIn(0f, screenW)
-    footY = (footY * ry).coerceIn(0f, screenH)
-    when (state) {
-      BehaviorState.DRAGGING -> {} // 拖曳中以手指為準，僅 clamp
-      BehaviorState.FALLING -> {
-        vy *= ry // 重力以螢幕高為基準，等比縮放速度避免速度失真
-        vx = 0f
-        if (footY >= (platforms.firstOrNull { it.enabled && it.kind == PerchKind.DOCK }?.yNorm ?: 1f) * screenH) startFalling()
-      }
-      BehaviorState.JUMP_PREP, BehaviorState.JUMP_AIR -> startFalling() // 目標座標已失效：垂直安全回落
-      else -> {
-        val cur = platformById(currentPlatformId)
-        if (cur == null) {
-          startFalling()
-        } else {
-          footY = cur.yNorm * screenH
-          val range = walkRange(cur)
-          centerX = if (range != null) {
-            centerX.coerceIn(range.first, range.second)
-          } else {
-            centerX.coerceIn(cur.x1Norm * screenW, cur.x2Norm * screenW)
-          }
-        }
-      }
+    val prev = motion
+    if (prev != null) {
+      react(prev, step(0, intent), emitMotion = false)
+    } else {
+      val rx = if (oldW > 0f) screenW / oldW else 1f
+      val ry = if (oldH > 0f) screenH / oldH else 1f
+      centerX = (centerX * rx).coerceIn(0f, screenW)
+      footY = (footY * ry).coerceIn(0f, screenH)
     }
+    if (isGroundedL1(state) && platformById(currentPlatformId) == null) forceFall()
     output.onPosition(centerX, footY)
   }
 
-  /** 更新格線（預設 4x6 Fail-Closed）。若目前站立的平台消失，下一幀改為 FALLING。 */
+  /** 更新格線（預設 4x6 Fail-Closed）。若目前站立的平台消失，改為 FALLING。 */
   fun setPlatforms(list: List<PerchPlatform>) {
     platforms = if (list.any { it.enabled && it.kind == PerchKind.DOCK }) list else PerchGrid.createPlatforms(PerchPreset.DEFAULT)
-    val grounded = state == BehaviorState.LOAF || state == BehaviorState.DROWSY || state == BehaviorState.WAKING ||
-      state == BehaviorState.PLAY_POSE || state == BehaviorState.HISS || state == BehaviorState.IDLE || state == BehaviorState.SIT || state == BehaviorState.WALK ||
-      state == BehaviorState.PLAY || state == BehaviorState.SLEEP || state == BehaviorState.PET ||
-      state == BehaviorState.BELLY_ROLL ||
-      state == BehaviorState.LAND_SQUASH || state == BehaviorState.JUMP_PREP
-    if (grounded && platformById(currentPlatformId) == null) startFalling()
+    world = buildWorld()
+    val prev = motion
+    if (prev != null) react(prev, step(0, intent), emitMotion = false)
+    if (isGroundedL1(state) && platformById(currentPlatformId) == null) forceFall()
   }
 
   /** Rive 載入完成後呼叫：清除快取、寫入初始屬性並開始自主行為。 */
   fun start(initialCenterX: Float, initialFootY: Float) {
-    cache.clear()
-    boolCache.clear()
+    playback.clearCache()
     engineStarted = true
     centerX = initialCenterX
     footY = initialFootY
@@ -219,9 +212,11 @@ class DesktopBehaviorEngine(
     actionCount = 0
     sleepAfter = 3 + rng.nextInt(3)
     engineTime = 0f
+    dtRemainderMs = 0.0
     pokeTimes.clear()
     hissCooldownEnd = 0f
-    startFalling() // 初始位置不在跳台上時，重力垂直落下至下方跳台或 dock
+    motion = null // 以傳入的初始像素座標重建（forceFall 在 motion 存在時改用正規化座標）
+    forceFall() // 初始位置不在跳台上時，重力垂直落下至下方跳台或 dock
     output.onPosition(centerX, footY)
   }
 
@@ -233,17 +228,15 @@ class DesktopBehaviorEngine(
     setNum("lookX", 0f)
     setNum("lookY", 0f)
     state = BehaviorState.DRAGGING
-    vx = 0f
-    vy = 0f
     currentPlatformId = null
-    drive(CORE_IDLE, LOCAL_JUMP_AIR, sleeping = false, eyelid = 0f, mouth = 0f, tail = 0f)
-    setNum("turnDir", 0f)
-    setNum("petTilt", 0f)
+    playback.onDragStart()
+    if (motion != null) step(0, MotionIntent.Hold, PointerInput.DragStart)
   }
 
   /** x,y 為貓咪水平中心與腳底的螢幕 px 座標。 */
   fun onDragMove(x: Float, y: Float) {
     if (state != BehaviorState.DRAGGING) return
+    if (motion != null) step(0, MotionIntent.Hold, PointerInput.DragMove((x / screenW).toDouble(), (y / screenH).toDouble()))
     centerX = x.coerceIn(0f, screenW)
     footY = y.coerceIn(0f, screenH)
     output.onPosition(centerX, footY)
@@ -251,7 +244,12 @@ class DesktopBehaviorEngine(
 
   fun onDragEnd() {
     if (state != BehaviorState.DRAGGING) return
-    startFalling()
+    val prev = motion
+    if (prev == null || prev.phase != MotionPhase.DRAGGING) {
+      forceFall()
+      return
+    }
+    react(prev, step(0, MotionIntent.Hold, PointerInput.DragEnd), emitMotion = false)
   }
 
   fun cancelTapSequence() {
@@ -262,7 +260,7 @@ class DesktopBehaviorEngine(
   fun recoverAfterError() {
     tapWindow = 0f
     if (state == BehaviorState.DRAGGING) return
-    startFalling()
+    forceFall()
   }
 
   /** 輕點：若 SLEEP 先喚醒；進入 PET 1.5 秒後恢復自主行為。空中／拖曳／落地中忽略。 */
@@ -307,22 +305,31 @@ class DesktopBehaviorEngine(
 
   // ---- 主迴圈 ----
 
-  /** [dtSec] 為物理用時間（內部再夾到 MAX_DT）；[rawDtSec] 為未夾值實際經過秒數，供生命動畫 stall 偵測。 */
+  /**
+   * [dtSec] 為物理用時間（內部再夾到 MAX_DT，並量化為整數 ms，小數餘數帶到下一幀）；
+   * [rawDtSec] 為未夾值實際經過秒數，供生命動畫 stall 偵測。
+   * 順序：量化 → 引擎時間／連點視窗 → L2 步進 → 依 L2 事件同步狀態與 L3 寫入 → L1 計時與分派。
+   */
   fun tick(dtSec: Float, rawDtSec: Float = dtSec) {
-    val dt = dtSec.coerceIn(0f, MAX_DT)
-    if (dt <= 0f) return
-    rawDt = rawDtSec
+    val dtClamped = dtSec.coerceIn(0f, MAX_DT)
+    if (dtClamped <= 0f) return
+    val quantum = quantizeTick(dtClamped, dtRemainderMs)
+    dtRemainderMs = quantum.remainderMs
+    val dtMs = quantum.dtMs
+    rawDt = rawDtSec // 不足 1 ms 的幀不推進 L1／L2（餘數帶到下一幀），但仍更新 rawDt
+    if (dtMs <= 0) return
+    val dt = dtMs / 1000f
     engineTime += dt
     if (tapWindow > 0f) tapWindow = (tapWindow - dt).coerceAtLeast(0f)
+    val prev = motion
+    if (prev != null) react(prev, step(dtMs, intent), emitMotion = true)
     when (state) {
       BehaviorState.IDLE, BehaviorState.SIT -> tickRest(dt)
       BehaviorState.WALK, BehaviorState.PLAY -> tickMove(dt)
-      BehaviorState.JUMP_PREP -> tickJumpPrep(dt)
-      BehaviorState.JUMP_AIR -> tickJumpAir(dt)
-      BehaviorState.FALLING -> tickFalling(dt)
+      BehaviorState.JUMP_PREP, BehaviorState.JUMP_AIR, BehaviorState.FALLING -> {} // L2 物理負責，轉換由 react 同步
       BehaviorState.LAND_SQUASH -> {
-        stateTimer -= dt
-        if (stateTimer <= 0f) enterRest()
+        stateTimer -= dt // 僅保留、不參與轉換（轉換由 L2 相位決定）
+        if (motion?.phase == MotionPhase.GROUNDED) enterRest() // L2 擠壓結束（LANDING_SQUASH→GROUNDED）
       }
       BehaviorState.SLEEP -> {
         stateTimer -= dt
@@ -357,7 +364,94 @@ class DesktopBehaviorEngine(
     }
   }
 
-  // ---- 狀態進入 ----
+  // ---- L2 介接 ----
+
+  /** 以目前 [world] 呼叫 L2 一步並同步 px 座標與所在平台；motion 為 null 時不動作。 */
+  private fun step(dtMs: Int, stepIntent: MotionIntent, pointer: PointerInput? = null): MotionStepOutput? {
+    val m = motion ?: return null
+    val r = MotionStepper.stepMotion(m, MotionStepInput(world, dtMs, stepIntent, pointer, motionRng))
+    motion = r.state
+    val f = r.output.frame
+    centerX = (f.centerXNorm * screenW).toFloat()
+    footY = (f.footYNorm * screenH).toFloat()
+    currentPlatformId = f.platformId
+    return r.output
+  }
+
+  /** 依 L2 相位轉換與事件同步 L1 狀態並觸發 L3 寫入；[emitMotion] 為 tick 中移動／空中幀的位置回報。 */
+  private fun react(prev: MotionState, out: MotionStepOutput?, emitMotion: Boolean) {
+    if (out == null) return
+    val now = motion ?: return
+    val landed = out.events.firstOrNull { it is MotionEvent.Landed } as MotionEvent.Landed?
+    val fellNow = prev.phase != MotionPhase.FALLING &&
+      (now.phase == MotionPhase.FALLING || landed?.source == LandedSource.FALL)
+    if (fellNow) {
+      state = BehaviorState.FALLING
+      playback.onEnterFalling()
+    }
+    if (prev.phase == MotionPhase.JUMP_PREP && now.phase == MotionPhase.JUMP_AIR) {
+      state = BehaviorState.JUMP_AIR
+      playback.onTakeoff(now.facing)
+    }
+    if (landed != null) {
+      state = BehaviorState.LAND_SQUASH
+      stateTimer = LAND_SQUASH_SEC // 僅保留、不參與轉換（轉換由 L2 相位決定）
+      playback.onLanded()
+      output.onPosition(centerX, footY)
+      return
+    }
+    if (prev.phase != MotionPhase.WALKING && now.phase == MotionPhase.WALKING) {
+      playback.onFacingChanged(now.facing) // L2 重新開始走路（重抽方向）：畫面朝向與移動方向一致
+    }
+    if (prev.phase == MotionPhase.WALKING && now.phase == MotionPhase.WALKING) {
+      if (now.reverseTimerSec > prev.reverseTimerSec) playback.onFacingChanged(-prev.moveDir) // 奔跑折返
+      if (out.events.any { it is MotionEvent.WalkReachedEdge }) playback.onFacingChanged(now.facing)
+    }
+    if (emitMotion && prev.phase == now.phase &&
+      (now.phase == MotionPhase.WALKING || now.phase == MotionPhase.JUMP_AIR || now.phase == MotionPhase.FALLING)
+    ) {
+      output.onPosition(centerX, footY)
+    }
+  }
+
+  /** 以目前 px 座標重建 L2 狀態並 dt=0 步進一次（重現原 startFalling：已在 dock 線以下時直接著陸）。 */
+  private fun forceFall() {
+    // motion 已存在時直接用正規化座標重建，避免像素來回換算的 Float 捨入使腳底高於平台上緣而穿過平台。
+    val cur = motion
+    val m = if (cur != null) {
+      createMotionState(cur.centerXNorm, cur.footYNorm)
+    } else {
+      createMotionState((centerX / screenW).toDouble(), (footY / screenH).toDouble())
+    }
+    motion = m
+    intent = MotionIntent.Hold
+    state = BehaviorState.FALLING
+    currentPlatformId = null
+    playback.onEnterFalling()
+    react(m, step(0, MotionIntent.Hold), emitMotion = false)
+  }
+
+  private fun buildWorld(): MotionWorld = MotionWorld(
+    ScreenBounds(screenW.toDouble(), screenH.toDouble(), catW.toDouble()),
+    platforms.map { p ->
+      MotionPlatform(p.id, kindOf(p.kind), p.x1Norm.toDouble(), p.x2Norm.toDouble(), p.yNorm.toDouble(), p.enabled)
+    },
+  )
+
+  private fun kindOf(k: PerchKind): PlatformKind = when (k) {
+    PerchKind.WIDGET -> PlatformKind.WIDGET
+    PerchKind.APP_TILE -> PlatformKind.APP_TILE
+    PerchKind.DOCK -> PlatformKind.DOCK
+  }
+
+  private fun isGroundedL1(s: BehaviorState): Boolean =
+    s == BehaviorState.LOAF || s == BehaviorState.DROWSY || s == BehaviorState.WAKING ||
+      s == BehaviorState.PLAY_POSE || s == BehaviorState.HISS || s == BehaviorState.IDLE || s == BehaviorState.SIT || s == BehaviorState.WALK ||
+      s == BehaviorState.PLAY || s == BehaviorState.SLEEP || s == BehaviorState.PET ||
+      s == BehaviorState.BELLY_ROLL ||
+      s == BehaviorState.LAND_SQUASH || s == BehaviorState.JUMP_PREP
+
+  // ---- 狀態進入（L1） ----
 
   private fun enterRest() {
     setNum("lookX", 0f)
@@ -480,17 +574,15 @@ class DesktopBehaviorEngine(
     setNum("turnDir", 0f)
   }
 
+  /** 進入走路／奔跑：L1 決定停留秒數；方向與折返由 L2 抽（先 Hold 再 Walk/Run，確保重新抽取）。 */
   private fun enterWalk(play: Boolean) {
     state = if (play) BehaviorState.PLAY else BehaviorState.WALK
     stateTimer = 3f + rng.nextFloat() * 3f
-    dir = if (rng.nextBoolean()) 1f else -1f
-    reverseTimer = 0.8f + rng.nextFloat() * 0.8f
-    setNum("turnDir", dir * 0.8f)
-    if (play) {
-      drive(CORE_WALK, LOCAL_RUN_CHASE, sleeping = false, eyelid = 1f, mouth = 1f, tail = 1f)
-    } else {
-      drive(CORE_WALK, LOCAL_NONE, sleeping = false, eyelid = 0f, mouth = 0f, tail = if (rng.nextBoolean()) 1f else 3f)
-    }
+    val want = if (play) MotionIntent.Run else MotionIntent.Walk
+    intent = want
+    step(0, MotionIntent.Hold)
+    step(0, want)
+    playback.onWalkStart(play, motion?.facing ?: 1) { rng.nextBoolean() }
   }
 
   private fun chooseNextAction() {
@@ -501,15 +593,15 @@ class DesktopBehaviorEngine(
       enterDrowsy()
       return
     }
-    val cur = platformById(currentPlatformId)
+    val m = motion
+    val aff = if (m != null) MotionStepper.queryAffordances(m, world) else MotionAffordances(canWalk = false, canJump = false, onPlatform = false)
     val options = ArrayList<Int>() // 0 walk,1 play,2 jump,3 rest,4 belly roll
-    if (cur != null && PerchGrid.canWalkOnPlatform(cur, screenW, catW) && walkRange(cur) != null) {
+    if (aff.canWalk) {
       options.add(0)
       options.add(1)
     }
-    if (cur != null) options.add(4) // 玩耍／撒嬌循環：依機率露肚翻滾
-    val targets = jumpTargets(cur)
-    if (targets.isNotEmpty()) {
+    if (aff.onPlatform) options.add(4) // 玩耍／撒嬌循環：依機率露肚翻滾
+    if (aff.canJump) {
       options.add(2)
       options.add(2)
     }
@@ -517,55 +609,27 @@ class DesktopBehaviorEngine(
     when (options[rng.nextInt(options.size)]) {
       0 -> enterWalk(false)
       1 -> enterWalk(true)
-      2 -> enterJumpPrep(targets[rng.nextInt(targets.size)])
+      2 -> enterJumpPrep()
       4 -> enterBellyRoll()
       else -> enterRest()
     }
   }
 
-  private fun enterJumpPrep(target: PerchPlatform) {
-    val range = walkRange(target)
-    val tx = if (range != null) range.first + rng.nextFloat() * (range.second - range.first)
-    else ((target.x1Norm + target.x2Norm) / 2f) * screenW
-    targetId = target.id
-    targetX = tx
-    targetFootY = target.yNorm * screenH
+  /** 跳躍意圖一次性送給 L2（目標平台與目標 X 由 L2 抽），送出後改回 Hold。 */
+  private fun enterJumpPrep() {
+    val out = step(0, MotionIntent.JumpTo(null))
+    intent = MotionIntent.Hold
+    val m = motion
+    if (out == null || m == null || out.events.none { it is MotionEvent.JumpStarted }) {
+      enterRest()
+      return
+    }
     state = BehaviorState.JUMP_PREP
-    stateTimer = JUMP_PREP_SEC
-    val d = if (targetX >= centerX) 1f else -1f
-    setNum("turnDir", d * 0.8f)
-    drive(CORE_IDLE, LOCAL_JUMP_PREP, sleeping = false, eyelid = 0f, mouth = 0f, tail = 1f)
+    stateTimer = JUMP_PREP_SEC // 僅保留、不參與轉換（轉換由 L2 相位決定）
+    playback.onEnterJumpPrep(m.facing)
   }
 
-  private fun startFalling() {
-    state = BehaviorState.FALLING
-    vx = 0f
-    vy = 0f
-    airTime = 0f
-    targetId = null
-    currentPlatformId = null
-    drive(CORE_IDLE, LOCAL_JUMP_AIR, sleeping = false, eyelid = 0f, mouth = 0f, tail = 0f)
-    setNum("turnDir", 0f)
-    setNum("petTilt", 0f)
-    // 已在 dock 線以下：直接落在 dock
-    val dock = platforms.firstOrNull { it.enabled && it.kind == PerchKind.DOCK }
-    if (dock != null && footY >= dock.yNorm * screenH) landOn(dock)
-  }
-
-  private fun landOn(p: PerchPlatform) {
-    footY = p.yNorm * screenH
-    val range = walkRange(p)
-    if (range != null) centerX = centerX.coerceIn(range.first, range.second)
-    currentPlatformId = p.id
-    vx = 0f
-    vy = 0f
-    state = BehaviorState.LAND_SQUASH
-    stateTimer = LAND_SQUASH_SEC
-    drive(CORE_IDLE, LOCAL_LAND_SQUASH, sleeping = false, eyelid = 0f, mouth = 0f, tail = 0f)
-    output.onPosition(centerX, footY)
-  }
-
-  // ---- 各狀態 tick ----
+  // ---- 各狀態 tick（L1 計時） ----
 
   private fun tickRest(dt: Float) {
     stateTimer -= dt
@@ -573,101 +637,16 @@ class DesktopBehaviorEngine(
     if (stateTimer <= 0f) chooseNextAction()
   }
 
+  /** 位移由 L2 計算；L2 失去可走範圍（回 GROUNDED）時改休息，否則到期換下一動作。 */
   private fun tickMove(dt: Float) {
     stateTimer -= dt
-    val cur = platformById(currentPlatformId)
-    val range = if (cur != null) walkRange(cur) else null
-    if (range == null) {
+    if (motion?.phase != MotionPhase.WALKING) {
       enterRest()
       return
     }
-    val speed = catW * (if (state == BehaviorState.PLAY) PLAY_SPEED_CATS_PER_SEC else WALK_SPEED_CATS_PER_SEC)
-    if (state == BehaviorState.PLAY) {
-      reverseTimer -= dt
-      if (reverseTimer <= 0f) { // 寬平台折返小跑
-        dir = -dir
-        reverseTimer = 0.8f + rng.nextFloat() * 0.8f
-        setNum("turnDir", dir * 0.8f)
-      }
-    }
-    centerX += dir * speed * dt
-    if (centerX <= range.first) {
-      centerX = range.first
-      dir = 1f
-      setNum("turnDir", 0.8f)
-    } else if (centerX >= range.second) {
-      centerX = range.second
-      dir = -1f
-      setNum("turnDir", -0.8f)
-    }
-    output.onPosition(centerX, footY)
     if (stateTimer <= 0f) {
       if (state == BehaviorState.PLAY) enterPlayPose() else chooseNextAction()
     }
-  }
-
-  private fun tickJumpPrep(dt: Float) {
-    stateTimer -= dt
-    if (stateTimer > 0f) return
-    val g = screenH * GRAVITY_SCREENS_PER_SEC2
-    val arc = PerchGrid.computeJumpArc(centerX, footY, targetX, targetFootY, g, screenH * PEAK_CLEARANCE_RATIO)
-    vx = arc.vx
-    vy = arc.vy
-    arcTotal = arc.tUp + arc.tDown
-    airTime = 0f
-    state = BehaviorState.JUMP_AIR
-    currentPlatformId = null
-    drive(CORE_IDLE, LOCAL_JUMP_AIR, sleeping = false, eyelid = 0f, mouth = 0f, tail = 1f)
-    // 起跳姿勢圖鏡像：往左跳（targetX < 起點）turnDir=-1，否則 +1（PoseAdjust 層依此水平翻面）
-    setNum("turnDir", if (targetX < centerX) -1f else 1f)
-  }
-
-  private fun tickJumpAir(dt: Float) {
-    val g = screenH * GRAVITY_SCREENS_PER_SEC2
-    val prevY = footY
-    val prevVy = vy
-    vy += g * dt
-    footY += vy * dt
-    centerX = (centerX + vx * dt).coerceIn(0f, screenW)
-    airTime += dt
-    val landing = if (vy > 0f) {
-      PerchGrid.findOneWayLandingPlatform(platforms, prevY, footY, vy, centerX, screenW, screenH, targetId)
-    } else {
-      null
-    }
-    if (landing != null) {
-      landOn(landing)
-      return
-    }
-    if (airTime > arcTotal + 0.3f || (prevVy > 0f && footY >= screenH)) { // 保險：未偵測到著陸時貼齊目標
-      val t = platformById(targetId) ?: platforms.firstOrNull { it.enabled && it.kind == PerchKind.DOCK }
-      if (t != null) {
-        centerX = targetX.coerceIn(0f, screenW)
-        landOn(t)
-        return
-      }
-    }
-    output.onPosition(centerX, footY)
-  }
-
-  private fun tickFalling(dt: Float) {
-    val g = screenH * GRAVITY_SCREENS_PER_SEC2
-    val prevY = footY
-    vy += g * dt
-    footY += vy * dt // D1：只改 Y，水平不動＝垂直往下掉
-    val landing = PerchGrid.findOneWayLandingPlatform(platforms, prevY, footY, vy, centerX, screenW, screenH, null)
-    if (landing != null) {
-      landOn(landing)
-      return
-    }
-    if (footY >= screenH) { // 保險：貼齊 dock
-      val dock = platforms.firstOrNull { it.enabled && it.kind == PerchKind.DOCK }
-      if (dock != null) {
-        landOn(dock)
-        return
-      }
-    }
-    output.onPosition(centerX, footY)
   }
 
   // ---- 輔助 ----
@@ -675,49 +654,23 @@ class DesktopBehaviorEngine(
   private fun platformById(id: String?): PerchPlatform? =
     if (id == null) null else platforms.firstOrNull { it.enabled && it.id == id }
 
-  /** 貓中心可走範圍（px）；平台太窄時回 null 表示不可走，僅站立。 */
-  private fun walkRange(p: PerchPlatform): Pair<Float, Float>? {
-    if (!PerchGrid.canWalkOnPlatform(p, screenW, catW)) return null
-    val lo = p.x1Norm * screenW + catW / 2f
-    val hi = p.x2Norm * screenW - catW / 2f
-    return if (hi > lo) lo to hi else null
-  }
+  private fun drive(core: Float, local: Float, sleeping: Boolean, eyelid: Float, mouth: Float, tail: Float) =
+    playback.drive(core, local, sleeping, eyelid, mouth, tail)
 
-  private fun jumpTargets(cur: PerchPlatform?): List<PerchPlatform> {
-    if (cur == null) return emptyList()
-    val maxRise = screenH * MAX_JUMP_RISE_RATIO
-    val maxDx = screenW * MAX_JUMP_DX_RATIO
-    val curY = cur.yNorm * screenH
-    return platforms.filter { p ->
-      if (!p.enabled || p.id == cur.id) return@filter false
-      val rise = curY - p.yNorm * screenH
-      if (rise > maxRise) return@filter false
-      if (abs(rise) < 1f) return@filter false // 同高度不跳（避免與 WALK 重複）
-      val cx = ((p.x1Norm + p.x2Norm) / 2f) * screenW
-      val nearestX = centerX.coerceIn(p.x1Norm * screenW, p.x2Norm * screenW)
-      abs(cx - centerX) <= maxDx || abs(nearestX - centerX) <= maxDx
-    }
-  }
+  private fun setNum(name: String, value: Float) = playback.setNum(name, value)
+}
 
-  private fun drive(core: Float, local: Float, sleeping: Boolean, eyelid: Float, mouth: Float, tail: Float) {
-    setNum("coreAnimIndex", core)
-    setNum("localMotionIndex", local)
-    setBool("isSleeping", sleeping)
-    setNum("eyelidExprIndex", eyelid)
-    setNum("mouthExprIndex", mouth)
-    setNum("tailStateIndex", tail)
-  }
+/** [quantizeTick] 結果：本幀送入 L2 的整數 ms 與帶到下一幀的小數餘數。 */
+internal class TickQuantum(val dtMs: Int, val remainderMs: Double)
 
-  /** 只在值改變時寫入，避免每幀重送。 */
-  private fun setNum(name: String, value: Float) {
-    if (cache[name] == value) return
-    cache[name] = value
-    output.setNumber(name, value)
-  }
-
-  private fun setBool(name: String, value: Boolean) {
-    if (boolCache[name] == value) return
-    boolCache[name] = value
-    output.setBoolean(name, value)
-  }
+/**
+ * tick 量化（D-263-52 P-2）：夾值後的秒數換成 ms 加上前一幀餘數，取整數 ms，其餘小數帶到下一幀。
+ * 夾值在 Double 的 ms 單位再做一次（Float 0.05f 換算為 50.00000075 ms），使總和恆小於 MAX_DT_MS + 1，
+ * 取整後不會超過 MAX_DT_MS，餘數不因上限截斷而遺失。
+ */
+internal fun quantizeTick(dtClampedSec: Float, remainderMs: Double): TickQuantum {
+  val clampedMs = minOf(dtClampedSec.toDouble() * 1000.0, MotionConstants.MAX_DT_MS.toDouble())
+  val totalMs = clampedMs + remainderMs
+  val wholeMs = floor(totalMs)
+  return TickQuantum(wholeMs.toInt(), totalMs - wholeMs)
 }
