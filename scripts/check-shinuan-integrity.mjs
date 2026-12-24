@@ -708,10 +708,10 @@ export const KOTLIN_OVERLAY_DIR = join('apps', 'android-vertical-slice', 'androi
 export const KOTLIN_OVERLAY_L1_FORBIDDEN = [
   { name: 'builtin-random', pattern: /\bkotlin\s*\.\s*random\b|\bjava\s*\.\s*util\s*\.\s*(Random|SplittableRandom)\b|\bMath\s*\.\s*random\s*\(|\b(ThreadLocalRandom|SecureRandom|SplittableRandom)\b|\bRandom\s*[.(]|\.\s*(random|randomOrNull|shuffled|shuffle)\s*\(/ },
   { name: 'nap-counter', pattern: /actionCount|sleepAfter/i },
-  { name: 'sleep-transition', pattern: /\b(DROWSY|SLEEP|WAKING|SIDE_SLEEP)\b|sideSleep/ },
+  { name: 'sleep-transition', pattern: /\b(DROWSY|SLEEP|WAKING|SIDE_SLEEP|YAWN)(_[A-Z_]+)?\b|sideSleep/ },
   { name: 'loaf-sampling', pattern: /\bLOAF|loafYawn|\benterRest\b/ },
-  { name: 'poke-window-cooldown', pattern: /\bHISS|pokeTimes|pokeCount|cooldown/i },
-  { name: 'pet-and-double-tap', pattern: /\bPET(_MS)?\b|BELLY_ROLL|lastHeadTap|doubleTap|DoubleTap|DOUBLE_TAP|double_tap/ },
+  { name: 'poke-window-cooldown', pattern: /\bHISS|\bPOKE_|pokeTimes|pokeCount|cooldown/i },
+  { name: 'pet-and-double-tap', pattern: /\bPET(_[A-Z_]+)?\b|BELLY_ROLL|lastHeadTap|doubleTap|DoubleTap|DOUBLE_TAP|double_tap/ },
   { name: 'idle-weights', pattern: /chooseNextAction|idleWeight|actionWeight/i },
   { name: 'dwell-timer', pattern: /stateTimer|restTimer|restDuration|dwellMs|PLAY_POSE/i },
 ];

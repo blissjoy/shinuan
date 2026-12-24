@@ -58,6 +58,11 @@ export function formatNeedsLine(n: NeedsAndCoins): string {
   return `飢餓 ${f(n.hunger)}　口渴 ${f(n.hydration)}　心情 ${f(n.mood)}　健康 ${f(n.health)}　積分 ${f(n.coins)}`;
 }
 
+/** 顯示內容沒變就沿用舊物件，避免放養時每秒整頁重繪。 */
+export function keepShownNeeds(prev: NeedsAndCoins | null, next: NeedsAndCoins): NeedsAndCoins {
+  return prev !== null && formatNeedsLine(prev) === formatNeedsLine(next) ? prev : next;
+}
+
 export type HomeActionName = 'pet' | 'eat' | 'sleep' | 'wake' | 'water';
 
 export interface HomeControllerDeps {

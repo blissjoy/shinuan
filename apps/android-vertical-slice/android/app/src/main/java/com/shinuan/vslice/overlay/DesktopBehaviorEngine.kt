@@ -357,6 +357,7 @@ class DesktopBehaviorEngine internal constructor(
     if (isNew && !r.touchCaused) clearReaction()
     applied = key
     followUpRive = null
+    playback.setBool("isHealthCritical", reply.isHealthCritical)
     if (reply.motionIntent == BridgeMotionIntent.JUMP_TO) {
       applyJump(key, reply.seq)
       return

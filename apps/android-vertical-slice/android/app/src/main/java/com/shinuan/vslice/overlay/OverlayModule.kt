@@ -20,7 +20,8 @@ import java.io.File
 import java.lang.ref.WeakReference
 
 /**
- * 桌面懸浮窗 JS 橋（#248 Stage 1）。模組名稱 `ShinuanOverlay`；事件 `ShinuanOverlayStateChanged`。
+ * 桌面懸浮窗 JS 橋（#248 Stage 1）。模組名稱 `ShinuanOverlay`；事件 `ShinuanOverlayStateChanged`、
+ * `ShinuanBehaviorRequest`（#325 PR-2c，由 `submitBehaviorDecision` 回覆）。
  *
  * 錯誤碼：E_OVERLAY_PERMISSION（未授權 SYSTEM_ALERT_WINDOW）、E_OVERLAY_ASSETS（資產準備失敗）、
  * E_OVERLAY_RUNNING（放養中不可重新準備資產）、E_OVERLAY（其他）。

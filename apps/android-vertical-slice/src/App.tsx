@@ -54,7 +54,7 @@ import { subscribeDeepLinks } from './debug/deeplink-listener';
 import { createSeededRandom } from '@shinuan/game-core';
 import type { KittenView } from '@shinuan/adoption-flow';
 import { createGameSession, SAVE_FAILED_MESSAGE, type GameSession, type NeedsAndCoins } from './game-session/game-session';
-import { createHomeController, outcomeFromSession, type HomeController, type HomeState, type InteractKind, type InteractOutcome } from './home/home-actions';
+import { createHomeController, keepShownNeeds, outcomeFromSession, type HomeController, type HomeState, type InteractKind, type InteractOutcome } from './home/home-actions';
 import { createClockSampler } from './platform/clock';
 import { seedButtonsEnabled, selectDiagnosticSeed } from './platform/diagnostic-seed';
 import { createAsyncStorageSessionStore, createUxKeyValueStorage, instrumentSessionStore } from './platform/session-store';
@@ -469,7 +469,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   useEffect(
     () =>
       sessionHost.subscribe((sess) => {
-        setNeeds(sess.getNeedsAndCoins());
+        const next = sess.getNeedsAndCoins();
+        setNeeds((prev) => keepShownNeeds(prev, next));
         syncCriticalRef.current();
       }),
     [],

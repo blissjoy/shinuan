@@ -32,6 +32,7 @@ internal data class Answer(
   val followUp: Pair<Long, Pose>? = null,
   val endsAt: Long? = null,
   val frozen: Boolean = false,
+  val critical: Boolean = false,
 )
 
 internal class Sent(json: String) {
@@ -103,7 +104,7 @@ internal class FakeBridge {
     return """{"schemaVersion":1,"sessionId":"${client.sessionId}","seq":$seq,""" +
       """"clockState":"${if (a.frozen) "rollback_frozen" else "ok"}","decision":{"animationId":"${a.animationId}",""" +
       """"tailState":"neutral","iconIds":[],"soundId":null,"durationMs":800,"locomotion":"none"},""" +
-      """"isHealthCritical":false,"startedAt":${a.startedAt},"endsAt":${a.endsAt},"changed":true,""" +
+      """"isHealthCritical":${a.critical},"startedAt":${a.startedAt},"endsAt":${a.endsAt},"changed":true,""" +
       """"motionIntent":"${a.intent}","rive":${a.pose.json()}$follow}"""
   }
 
@@ -326,6 +327,31 @@ class DesktopBehaviorEngineBridgeTest {
     assertFalse(landed.canJump)
     assertEquals(BehaviorState.IDLE, r.e.state)
     assertEquals(Pose(), r.pose())
+  }
+
+  /** 跳不成之後平台變得可跳，但 App 沒收到落地：補送的落地仍標示不能跳，之後的詢問才恢復。 */
+  @Test fun resentLandingAfterFailedJumpKeepsCanJumpFalse() {
+    val r = Rig()
+    r.e.setPlatforms(dockOnly)
+    r.grounded()
+    val mark = r.app.sent.size
+    r.app.answer = FakeBridge.JUMP
+    r.app.until(r.e) { r.app.sent.drop(mark).any { it.reason == "landed" } }
+    r.e.setPlatforms(PerchGrid.createPlatforms(PerchPreset.DEFAULT))
+    val later = r.app.sent.size
+    r.app.until(r.e) { r.app.sent.drop(later).any { it.reason == "landed" } }
+    val sent = r.app.sent.drop(later)
+    assertFalse(sent.first { it.reason == "landed" }.canJump)
+    assertTrue("環境本身已可跳", sent.first { it.reason == "tick" }.canJump)
+  }
+
+  @Test fun healthCriticalFlagFollowsReply() {
+    val r = Rig().grounded().show(FakeBridge.SIT)
+    assertEquals(0f, r.rec.last["isHealthCritical"])
+    r.show(FakeBridge.SIT.copy(critical = true))
+    assertEquals(1f, r.rec.last["isHealthCritical"])
+    r.show(FakeBridge.SIT)
+    assertEquals(0f, r.rec.last["isHealthCritical"])
   }
 
   // ---- 落地與拖曳回報（11.4） ----

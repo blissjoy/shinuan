@@ -42,6 +42,16 @@ const PLANTED: ReadonlyArray<readonly [string, string]> = [
   ['pet-and-double-tap', 'if (now - lastHeadTap < 800) state = BELLY_ROLL'],
   ['idle-weights', 'private fun chooseNextAction() {}'],
   ['dwell-timer', 'var stateTimer = 0f'],
+  // 拆層前引擎用過的 L1 常數名
+  ...(
+    [
+      ['sleep-transition', ['DROWSY_SEC', 'WAKING_EYELID_SEC', 'YAWN_SEC', 'SIDE_SLEEP_CHANCE', 'SLEEP_START_HOUR']],
+      ['loaf-sampling', ['LOAF_CHANCE', 'LOAF_YAWN_CHANCE', 'LOAF_YAWN_INTERVAL_SEC']],
+      ['poke-window-cooldown', ['POKE_WINDOW_SEC', 'POKE_WINDOW_MS', 'POKE_TRIGGER_MIN_EXCLUSIVE', 'HISS_COOLDOWN_SEC', 'HISS_DURATION_SEC']],
+      ['pet-and-double-tap', ['PET_DURATION_SEC', 'DOUBLE_TAP_WINDOW_SEC', 'BELLY_ROLL']],
+      ['dwell-timer', ['PLAY_POSE_SEC']],
+    ] as const
+  ).flatMap(([rule, names]) => names.map((n) => [rule, `const val ${n} = 1f`] as const)),
 ];
 
 describe('overlay-kotlin-no-l1', () => {
@@ -63,6 +73,8 @@ describe('overlay-kotlin-no-l1', () => {
       'val n = random()',
       'val rng = createSeededMotionRandom("overlay:L2:0")',
       'val isSleeping: Boolean',
+      'setNum("petTilt", tilt) // slot_pose_belly_roll',
+      'enum class BridgeMotionIntent { HOLD, WALK, RUN, JUMP_TO }',
     ].join('\n');
     expect(scanKotlinOverlayL1Source(src)).toEqual([]);
   });
