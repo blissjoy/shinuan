@@ -744,7 +744,7 @@ MVP 階段不設自動營養換算公式，所有上架商品（含一般商品�
      - 解除當下：`bridgedDate` 不為 `null` 時，推進為 `bridgedDate` 與解除當日中較晚的日期；為 `null` 時不變。
      - 兩個時點都用當下的裝置本地日期，不事後回推。
    - **防重複：** 指令只有在未暫停、當天晚於 `completedDate`（或其為 `null`）、當天不早於 `today` 的日期，且指令時間不早於 `lastSimulatedAt` 與 `lastRewardAt` 時才計入；不符者完全不更動 `careStreak`，因此同一本地日期最多完成 `1` 次。兩次發放至少相隔實際 `48` 小時，不足時該次不發放，天數照常歸 `0`。
-   - **保存：** `dailyLimits.careStreak`（選填，預設 `{ days: 0, completedDate: null, bridgedDate: null, lastRewardAt: null, today: null }`），跨日不清除。`bridgedDate` 為完成照顧或因 Care Pause 而視為未中斷的最後日期；`today` 記錄日期與三項是否已做；有指令計入且當天晚於其日期時，才改為當天並重新記錄。`lastRewardAt` 只在實際發放時更新。
+   - **保存：** `dailyLimits.careStreak`（選填，預設 `{ days: 0, completedDate: null, bridgedDate: null, lastRewardAt: null, today: null }`），跨日不清除。`bridgedDate` 為完成照顧或因 Care Pause 而視為未中斷的最後日期；`today` 型別為 `{ localDate: "YYYY-MM-DD"; fed: boolean; watered: boolean; interacted: boolean } | null`，`completedDate`、`bridgedDate` 為 `"YYYY-MM-DD" | null`，`lastRewardAt` 為 Unix 時間戳 (ms) 或 `null`；有指令計入且當天晚於其日期時，才改為當天並重新記錄。`lastRewardAt` 只在實際發放時更新。
 
 ### 8.C.4 貓碗、新鮮度與自己吃喝（v2.1.35 新增）
 
@@ -917,7 +917,7 @@ RD 完成 Phase A 時必須通過以下 10 項核心測試與照護負擔驗證�
 
 ### 8.E.4 貓碗專屬自動化驗收測試清單 (`TC-BOWL-01 ~ TC-BOWL-07`，v2.1.35 新增)
 
-1. **TC-BOWL-01（開始、停止與放入）：** 三種食性於 §8.C.4 門檻精確開始與停止；`high` 於 `hunger = 30`、`31` 放入 3 份免費乾糧，分別吃 3 份、1 份，`selfFeedingStats.meals` 皆增加 `1`；生病時採 `low` 門檻，`hunger = 30` 放入 3 份免費乾糧吃 2 份至 `80`；`EmptyBowl` 清空、不退庫存、不計照顧；放入情形表逐格正確，包含扣庫存與不生效。
+1. **TC-BOWL-01（開始、停止與放入）：** 三種食性於 §8.C.4 門檻精確開始與停止；`high`（開始 `55`、停止 `90`）於 `hunger = 30` 放入 3 份免費乾糧，依 `30 → 55 → 80 → 100` 吃 3 份（`80` 未達停止門檻 `90`，故續吃第 3 份）；於 `hunger = 31` 吃 1 份至 `56`，高於開始門檻即停；兩者 `selfFeedingStats.meals` 皆增加 `1`；生病時採 `low` 門檻，`hunger = 30` 放入 3 份免費乾糧吃 2 份至 `80`；`EmptyBowl` 清空、不退庫存、不計照顧；放入情形表逐格正確，包含扣庫存與不生效。
 2. **TC-BOWL-02（新鮮度與效果）：** 驗證 `freshness` 為 `100`、`70`、`50`、`30` 與略低於 `30` 時的飽食、水分、心情與份數；免費乾糧心情依序為 `+4`、`+2.8`、`+2`、`+1.2`、不吃。
 3. **TC-BOWL-03（分段一致）：** 含吃喝、日夜邊界、新鮮度交點，以及 `health` 由 `40` 以上跌破 `40` 的 72 小時推進，一次補算與任意分段補算誤差 `< 1e-9`。
 4. **TC-BOWL-04（Care Pause）：** 暫停期間需求與新鮮度皆不變、貓不吃喝，解除後接續；暫停前放入與暫停中補入的混合情形，新鮮度不超過 `100`。
