@@ -7,7 +7,7 @@
 import type { BehaviorDecision } from './behavior';
 import type { FoodCategory, ItemId } from './catalog';
 import type { GameCommandType } from './commands';
-import type { PetNeeds, RecoveryState } from './pet';
+import type { BowlKind, PetNeeds, RecoveryState } from './pet';
 
 export const GAME_EVENT_TYPES = Object.freeze([
   'TimeSimulated',
@@ -24,6 +24,9 @@ export const GAME_EVENT_TYPES = Object.freeze([
   'ProductInspected',
   'DayRolledOver',
   'BehaviorDecided',
+  'BowlFilled',
+  'BowlEmptied',
+  'PetSelfFed',
 ] as const);
 export type GameEventType = (typeof GAME_EVENT_TYPES)[number];
 
@@ -110,6 +113,30 @@ export interface BehaviorDecidedEvent extends EventBase<'BehaviorDecided'> {
   readonly decision: BehaviorDecision;
 }
 
+/** `FillBowl` 生效（PRD v2.1.35 §8.C.4）。 */
+export interface BowlFilledEvent extends EventBase<'BowlFilled'> {
+  readonly bowl: BowlKind;
+  readonly itemId: ItemId;
+  /** 放入完成、貓尚未吃喝前之碗內份數。 */
+  readonly servings: number;
+}
+
+/** `EmptyBowl` 生效（PRD v2.1.35 §8.C.4）。 */
+export interface BowlEmptiedEvent extends EventBase<'BowlEmptied'> {
+  readonly bowl: BowlKind;
+  readonly itemId: ItemId;
+  /** 被倒掉之份數（不退回庫存）。 */
+  readonly servings: number;
+}
+
+/** 貓自己吃喝 1 份（PRD v2.1.35 §8.C.4；不計玩家互動、不給積分）。 */
+export interface PetSelfFedEvent extends EventBase<'PetSelfFed'> {
+  readonly bowl: BowlKind;
+  readonly itemId: ItemId;
+  /** 吃喝後之碗內剩餘份數（`0` 表示碗已空）。 */
+  readonly remainingServings: number;
+}
+
 /** 引擎輸出之不可變事實事件判別聯集。 */
 export type GameEvent =
   | TimeSimulatedEvent
@@ -125,4 +152,7 @@ export type GameEvent =
   | DailyCheckInClaimedEvent
   | ProductInspectedEvent
   | DayRolledOverEvent
-  | BehaviorDecidedEvent;
+  | BehaviorDecidedEvent
+  | BowlFilledEvent
+  | BowlEmptiedEvent
+  | PetSelfFedEvent;

@@ -40,7 +40,8 @@ export function boxDownscale(img, factor) {
   if (factor === 1) return img;
   const w = img.width / factor;
   const h = img.height / factor;
-  if (!Number.isInteger(w) || !Number.isInteger(h)) throw new Error(`影像尺寸 ${img.width}x${img.height} 無法整除 ${factor}`);
+  // factor 本身也須為整數：1024/192 之類的倍數寬高雖為整數，但會以小數索引讀像素，極慢且輸出損壞。
+  if (!Number.isInteger(factor) || !Number.isInteger(w) || !Number.isInteger(h)) throw new Error(`影像尺寸 ${img.width}x${img.height} 無法整除 ${factor}`);
   const out = new Uint8Array(w * h * 4);
   const n = factor * factor;
   for (let y = 0; y < h; y++) {

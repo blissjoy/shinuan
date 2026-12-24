@@ -3,8 +3,10 @@
  *
  * 獨立成檔供 `time-engine.ts`、`recovery-state.ts`、`care-pause.ts` 共用，避免循環匯入。
  * S2-02 補檢：`recoveryState`（四態枚舉）、`recoveryBoostAccumulatedHours`（`0..2.0`）、`lowMoodDuration`（兩欄 `>= 0`）。
+ * v2.1.35 補檢：`foodBowl`、`waterBowl`、`selfFeedingStats`（缺失合法，存在就須合法）。
  */
 import { RECOVERY_STATES, type PetState, type RecoveryState } from '@shinuan/contracts';
+import { BOWL_CAPACITY } from '../bowl/constants';
 import { NEED_MAX, NEED_MIN, TIME_ENGINE_CONSTANTS } from './constants';
 import { TimeEngineError } from './errors';
 import { assertFiniteTimestamp } from './local-time';
@@ -35,6 +37,38 @@ export function isRecoveryState(value: unknown): value is RecoveryState {
   return typeof value === 'string' && (RECOVERY_STATES as readonly string[]).includes(value);
 }
 
+function assertBowl(value: unknown, capacity: number, field: string): void {
+  if (value === undefined || value === null) return;
+  if (!isPlainObject(value)) failPet(`${field} must be an object or null`);
+  if (typeof value['itemId'] !== 'string' || value['itemId'].length === 0) {
+    failPet(`${field}.itemId must be a non-empty string`);
+  }
+  const servings = value['servings'];
+  if (typeof servings !== 'number' || !Number.isInteger(servings) || servings < 1 || servings > capacity) {
+    failPet(`${field}.servings must be an integer within 1..${capacity}`);
+  }
+  if (typeof value['placedAt'] !== 'number' || !Number.isFinite(value['placedAt'])) {
+    failPet(`${field}.placedAt must be a finite number`);
+  }
+}
+
+function assertSelfFeedingStats(value: unknown): void {
+  if (value === undefined) return;
+  if (!isPlainObject(value)) failPet('selfFeedingStats must be an object');
+  for (const key of ['meals', 'drinks'] as const) {
+    const count = value[key];
+    if (typeof count !== 'number' || !Number.isSafeInteger(count) || count < 0) {
+      failPet(`selfFeedingStats.${key} must be a non-negative safe integer`);
+    }
+  }
+  for (const key of ['lastMealAt', 'lastDrinkAt'] as const) {
+    const at = value[key];
+    if (at !== undefined && !(typeof at === 'number' && Number.isFinite(at))) {
+      failPet(`selfFeedingStats.${key} must be a finite timestamp when provided`);
+    }
+  }
+}
+
 export function assertPetState(pet: unknown): asserts pet is PetState {
   if (!isPlainObject(pet)) failPet('must be an object');
   const needs = pet['needs'];
@@ -63,4 +97,7 @@ export function assertPetState(pet: unknown): asserts pet is PetState {
   assertNonNegativeHours(lowMood['below40Hours'], 'lowMoodDuration.below40Hours');
   assertNonNegativeHours(lowMood['below20Hours'], 'lowMoodDuration.below20Hours');
   assertFiniteTimestamp(pet['lastSimulatedAt'], 'pet.lastSimulatedAt');
+  assertBowl(pet['foodBowl'], BOWL_CAPACITY.food, 'foodBowl');
+  assertBowl(pet['waterBowl'], BOWL_CAPACITY.water, 'waterBowl');
+  assertSelfFeedingStats(pet['selfFeedingStats']);
 }

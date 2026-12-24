@@ -93,6 +93,43 @@ export interface LowMoodDuration {
 }
 
 // ---------------------------------------------------------------------------
+// 貓碗與食性（PRD v2.1.35 §3.2、§8.A.1、§8.C.4）
+// ---------------------------------------------------------------------------
+
+/** 貓碗種類：食物碗／水碗。 */
+export const BOWL_KINDS = Object.freeze(['food', 'water'] as const);
+export type BowlKind = (typeof BOWL_KINDS)[number];
+
+/** 碗內容物；空碗一律以 `null` 表示，不以 `servings: 0` 表示。 */
+export interface BowlState {
+  readonly itemId: ItemId;
+  /** 剩餘份數（正整數，不超過該碗容量）。 */
+  readonly servings: number;
+  /** 放入 Unix 時間戳 (ms)。 */
+  readonly placedAt: number;
+}
+
+/** 貓自己吃喝的累計次數（供食性揭露）。 */
+export interface SelfFeedingStats {
+  readonly meals: number;
+  readonly drinks: number;
+  /** 最後一次計入 `meals` 的時間；從未計次時不存在。存檔重載後，同一時間點仍不重複計次。 */
+  readonly lastMealAt?: number;
+  /** 最後一次計入 `drinks` 的時間；從未計次時不存在。 */
+  readonly lastDrinkAt?: number;
+}
+
+/** 食性等級（PRD §3.2）。 */
+export const FEEDING_TRAIT_LEVELS = Object.freeze(['low', 'normal', 'high'] as const);
+export type FeedingTraitLevel = (typeof FEEDING_TRAIT_LEVELS)[number];
+
+/** 食性：由 `seed` 推導，不寫入存檔。 */
+export interface FeedingTraits {
+  readonly appetite: FeedingTraitLevel;
+  readonly thirst: FeedingTraitLevel;
+}
+
+// ---------------------------------------------------------------------------
 // PetState（PRD §8.A.1 第 2 點）
 // ---------------------------------------------------------------------------
 
@@ -125,4 +162,10 @@ export interface PetState {
   readonly inventory: Readonly<Record<ItemId, number>>;
   /** 最後模擬結算 Unix 時間戳 (ms)，時間單一權威來源。 */
   readonly lastSimulatedAt: number;
+  /** 食物碗（v2.1.35 選填增量，預設 `null`；缺失視為 `null`）。 */
+  readonly foodBowl?: BowlState | null;
+  /** 水碗（v2.1.35 選填增量，預設 `null`；缺失視為 `null`）。 */
+  readonly waterBowl?: BowlState | null;
+  /** 自己吃喝累計次數（v2.1.35 選填增量，預設 `{ meals: 0, drinks: 0 }`）。 */
+  readonly selfFeedingStats?: SelfFeedingStats;
 }

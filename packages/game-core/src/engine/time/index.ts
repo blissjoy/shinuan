@@ -21,4 +21,9 @@ export {
   type LowMoodSegment,
 } from './health-penalty';
 export { evaluateRecoveryState, type EvaluateRecoveryStateResult } from './recovery-state';
+export {
+  settleBowlsAt,
+  toPetSelfFedEvents,
+  type SettleBowlsResult,
+} from './bowl-settlement';
 export { toggleCarePause, type ToggleCarePauseResult } from './care-pause';

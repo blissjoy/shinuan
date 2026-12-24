@@ -128,6 +128,14 @@ describe('仿射與合成', () => {
     expect(px(4, 4)).toEqual([255, 0, 0, 255]);
     expect(px(1, 1)[3]).toBe(0);
   });
+  it('boxDownscale：整數倍正確平均；非整數倍（1024→192）即使輸出寬高為整數也須拒絕', () => {
+    const img = { width: 1024, height: 1024, data: new Uint8Array(1024 * 1024 * 4).fill(200) };
+    const out = preview.boxDownscale(img, 4);
+    expect([out.width, out.height]).toEqual([256, 256]);
+    expect(Buffer.from(out.data).equals(Buffer.alloc(256 * 256 * 4, 200))).toBe(true);
+    expect(() => preview.boxDownscale(img, 1024 / 192)).toThrow('無法整除');
+    expect(() => preview.runPreview({ out: mkdtempSync(join(tmp, 'bad-')), size: 192 })).toThrow('無法整除');
+  });
   it('slowmoDelayCs：0.35× 慢放延遲約為 1× 的 2.86 倍', () => {
     expect(preview.slowmoDelayCs(4)).toBe(95);
     expect(preview.slowmoDelayCs(2)).toBe(48);
@@ -201,7 +209,7 @@ describe('GIF89a＋LZW 完整解碼驗證（Codex R1 Blocking #1）', () => {
   });
   it('runPreview 輸出之 0.35x GIF：22 幀逐幀完整解碼，像素數＝寬×高，索引皆合法', () => {
     const dir = mkdtempSync(join(tmp, 'gif-'));
-    preview.runPreview({ out: dir, size: 192 });
+    preview.runPreview({ out: dir, size: 256 });
     const buf = readFileSync(join(dir, 'slowmo-0.35x.gif'));
     expect(buf.subarray(0, 6).toString('ascii')).toBe('GIF89a');
     const d = decodeGif(buf);
