@@ -370,6 +370,8 @@ class CatOverlayService : Service() {
         if (initialAnim != 0) rootView?.setNumber("coreAnimIndex", initialAnim.toFloat())
         applyPowerSave()
         startEngine()
+      } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e // 載入途中被叫回家屬正常停止，不可記為載入失敗（#340）
       } catch (e: Exception) {
         Log.e(TAG, "載入 Rive 失敗，中止放養", e)
         pendingStopReason = "load-failed"
