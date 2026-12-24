@@ -5,6 +5,7 @@
  *   **絕不**包含 Game Core 內部仲裁欄位 `interruptible` 與 `cooldownMs`。
  * - `display.isSleeping = (behavior.animationId === "sleep")`、`display.isHealthCritical = (pet.health < 40)`、
  *   `display.recoveryState = pet.recoveryState`、`display.isCarePaused = pet.isCarePaused`。
+ * - 傳入 `catalogItems` 時另帶 `bowls` 與 `revealedFeedingTraits`；未傳則不輸出。
  * - 回傳深度凍結之新物件；不修改輸入。
  */
 import {
@@ -13,9 +14,11 @@ import {
   SOUND_IDS,
   TAIL_STATES,
   type BehaviorDecision,
+  type FoodCatalogItem,
   type PetState,
   type PetViewModel,
 } from '@shinuan/contracts';
+import { projectFeedingView } from '../bowl/bowl-view';
 import { assertPetState, isPlainObject } from '../time/pet-guard';
 import { BehaviorEngineError } from './errors';
 
@@ -43,7 +46,12 @@ function assertDecision(value: unknown): asserts value is BehaviorDecision {
 }
 
 /** 由寵物狀態與行為決策投影唯讀 `PetViewModel`（PRD §5.2）。 */
-export function projectPetViewModel(pet: PetState, decision: BehaviorDecision, updatedAt: number): PetViewModel {
+export function projectPetViewModel(
+  pet: PetState,
+  decision: BehaviorDecision,
+  updatedAt: number,
+  catalogItems?: readonly FoodCatalogItem[],
+): PetViewModel {
   try {
     assertPetState(pet);
   } catch (error) {
@@ -80,6 +88,7 @@ export function projectPetViewModel(pet: PetState, decision: BehaviorDecision, u
       recoveryState: pet.recoveryState,
       isCarePaused: pet.isCarePaused,
     }),
+    ...(catalogItems !== undefined ? projectFeedingView(pet, catalogItems, updatedAt) : {}),
     updatedAt,
   });
 }

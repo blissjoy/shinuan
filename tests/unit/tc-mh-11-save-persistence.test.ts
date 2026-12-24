@@ -40,12 +40,19 @@ function fixtureState(tz: number): GameState {
       lowMoodDuration: { below40Hours: 55.5, below20Hours: 23.5 },
     }),
     discoveredQuirks: [],
+    // v2.1.35 選填增量取契約預設值，與讀檔補齊遷移結果一致（PO 2026-12-24 核准，D-RP-13）
+    foodBowl: null,
+    waterBowl: null,
+    selfFeedingStats: { meals: 0, drinks: 0 },
   };
   return {
     schemaVersion: 2,
     gameCoreVersion: '0.0.0',
     pet,
-    dailyLimits: createInitialDailyLimits(day1At0800, tz),
+    dailyLimits: {
+      ...createInitialDailyLimits(day1At0800, tz),
+      careStreak: { days: 0, completedDate: null, bridgedDate: null, lastRewardAt: null, today: null },
+    },
     accountMeta: ensureAccountMeta({ pet }),
     activePendingLitter: null,
   };

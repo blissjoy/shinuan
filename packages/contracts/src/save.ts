@@ -12,6 +12,28 @@ import type { LowMoodDuration, PetState } from './pet';
 /** 目前存檔 Schema 版本（PRD §8.E.1）。 */
 export const CURRENT_SCHEMA_VERSION = 2 as const;
 
+/** 當日照顧進度（PRD v2.1.35 §8.C.3 第 5 點）。 */
+export interface CareStreakToday {
+  /** 本地日期 YYYY-MM-DD。 */
+  readonly localDate: string;
+  readonly fed: boolean;
+  readonly watered: boolean;
+  readonly interacted: boolean;
+}
+
+/** 連續照顧紀錄（PRD v2.1.35 §8.C.3 第 5 點；跨日不清除）。 */
+export interface CareStreak {
+  /** 已連續完成天數；達 3 天即歸 0，故保存值為 0..2。 */
+  readonly days: number;
+  /** 最後完成照顧之本地日期 YYYY-MM-DD。 */
+  readonly completedDate: string | null;
+  /** 完成照顧或因 Care Pause 而視為未中斷之最後本地日期 YYYY-MM-DD。 */
+  readonly bridgedDate: string | null;
+  /** 最後一次發放之 Unix 時間戳 (ms)。 */
+  readonly lastRewardAt: number | null;
+  readonly today: CareStreakToday | null;
+}
+
 /** 依裝置本地日期記錄之當日領取上限與已探索商品清單（PRD §0、§8.C.3）。 */
 export interface DailyLimits {
   /** 本地日期 YYYY-MM-DD。 */
@@ -32,6 +54,8 @@ export interface DailyLimits {
   readonly littersGeneratedToday?: number;
   /** 最後一次成功繁育之 Unix 時間戳 (ms)，供防時鐘回撥判定（v2.1.30 選填增量，缺失時視為 null）。 */
   readonly lastLitterGeneratedAt?: number | null;
+  /** 連續照顧紀錄（v2.1.35 選填增量，缺失時視為初始值）。 */
+  readonly careStreak?: CareStreak;
 }
 
 /** 完整存檔狀態（schemaVersion 2）。 */

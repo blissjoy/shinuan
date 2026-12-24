@@ -17,6 +17,9 @@
  *   播完依序執行（兩者歸 `SLEEP_MODE`，僅 100／90 可中斷 `waking`，中斷時佇列比照 Q11-A 丟棄）；`yawn` 為 `cat_loaf` 附屬；
  *   跳台決策持續到 `TriggerLanding`。過場以 23:00／07:00 實際跨越時刻起算，延遲評估而已播完者不補播。
  *
+ * - v2.1.35 貓自己吃喝（§8.B.1）：白天屬 `IDLE_AND_PATROL`，遇較高優先級或玩家互動即捨棄、不補播；夜間歸 `SLEEP_MODE`，
+ *   睡著時先播 `waking`，只被 100／90 中斷，期間的玩家互動排在其後。日夜依吃喝所在 Tick 判定，跨過 07:00 不改變。
+ *
  * 全部為純函式、不可變（`BehaviorEngine` 類別僅為持有執行期狀態之薄包裝）；時間、時區與亂數一律注入。
  */
 import {
@@ -53,6 +56,7 @@ import {
   PLAY_POSE_DECISION,
   PLAYER_INTERACTION_QUEUE_ORDER,
   SLEEP_MODE_DECISION,
+  STALE_BOWL_SNIFF_DECISION,
   TSUNDERE_SNIFF_DECISION,
   WAKING_DECISION,
   YAWN_DECISION,
@@ -62,6 +66,8 @@ import {
   idleDecision,
   moderateNeedsDecision,
   runChaseDecision,
+  selfFeedDecision,
+  selfFeedSniffDecision,
   type BehaviorVariant,
   type PlayerInteractionCommandType,
 } from './constants';
@@ -87,6 +93,20 @@ export type BehaviorStimulus =
 
 type InteractionStimulus = FeedPetCommand | DrinkWaterCommand | PlayWithPetCommand | PetCatCommand;
 
+/** 同一 Tick 內貓自己吃喝的內容（多份、多種合併為一次演出）。 */
+export interface SelfFeedingInput {
+  /** 吃到的食物商品；只喝水時為空陣列。 */
+  readonly foodItemIds: readonly string[];
+  readonly drank: boolean;
+}
+
+/** 尚未播放之自己吃喝演出。 */
+export interface QueuedSelfFeeding {
+  readonly foodItemIds: readonly string[];
+  /** 吃喝所在 Tick 為夜間（歸 Priority 80）。 */
+  readonly overnight: boolean;
+}
+
 /** 執行期仲裁狀態（不進存檔；PO 決策 1）。 */
 export interface BehaviorRuntimeState {
   /** 最近一次 `evaluateBehavior` 時間點（時鐘倒退防呆）。 */
@@ -111,6 +131,10 @@ export interface BehaviorRuntimeState {
   readonly catLoafAccumulatedMs?: number;
   /** `yawn` 播放期間所屬之 `cat_loaf`，播完回到此趴姿（缺省＝無）。 */
   readonly yawningCatLoaf?: CatLoafSession;
+  /** 排在目前動畫之後、玩家互動之前的自己吃喝演出（缺省＝無）。 */
+  readonly queuedSelfFeedings?: readonly QueuedSelfFeeding[];
+  /** 不新鮮撇頭之冷卻結束時間（自開始播放起算；缺省＝無冷卻）。 */
+  readonly staleBowlSniffCooldownEndsAt?: number;
 }
 
 /** 進行中之單次 `cat_loaf`（`endsAt` 不因哈欠改變）。 */
@@ -150,6 +174,10 @@ export interface EvaluateBehaviorInput {
    * 待機抽樣：`canJump: false` 時跳台權重為 `0`（PRD v2.1.34 §8.B.1-A「待機抽樣規則」）。
    */
   readonly affordances?: BehaviorAffordances;
+  /** 本 Tick 貓自己吃喝的內容（缺省＝沒有吃喝）。 */
+  readonly selfFeeding?: SelfFeedingInput;
+  /** 需求已到開始門檻，但對應的碗有份數卻不新鮮（缺省＝`false`）。 */
+  readonly staleBowl?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -191,6 +219,21 @@ function assertQueuedInteraction(value: unknown, label: string): void {
   }
 }
 
+function isStringArray(value: unknown): value is readonly string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string');
+}
+
+/** 驗證自己吃喝輸入；沒有吃喝時回傳 `null`。 */
+function toQueuedSelfFeeding(value: unknown, overnight: boolean): QueuedSelfFeeding | null {
+  if (value === undefined) return null;
+  if (!isPlainObject(value) || !isStringArray(value['foodItemIds']) || typeof value['drank'] !== 'boolean') {
+    fail('INVALID_STIMULUS', 'selfFeeding must have foodItemIds (string[]) and drank (boolean).');
+  }
+  const foodItemIds = value['foodItemIds'];
+  if (foodItemIds.length === 0 && !value['drank']) return null;
+  return Object.freeze({ foodItemIds: Object.freeze([...foodItemIds]), overnight });
+}
+
 function assertRuntimeState(value: unknown): asserts value is BehaviorRuntimeState {
   if (!isPlainObject(value)) fail('INVALID_STATE', 'state must be an object.');
   assertNullableTimestamp(value['lastEvaluatedAt'], 'state.lastEvaluatedAt');
@@ -216,6 +259,18 @@ function assertRuntimeState(value: unknown): asserts value is BehaviorRuntimeSta
     if (!isPlainObject(loaf) || !isPlainObject(loaf['decision'])) fail('INVALID_STATE', 'state.yawningCatLoaf must be an object when present.');
     assertTimestamp(loaf['startedAt'], 'state.yawningCatLoaf.startedAt');
     assertTimestamp(loaf['endsAt'], 'state.yawningCatLoaf.endsAt');
+  }
+  const selfFeedings = value['queuedSelfFeedings'];
+  if (selfFeedings !== undefined) {
+    if (!Array.isArray(selfFeedings)) fail('INVALID_STATE', 'state.queuedSelfFeedings must be an array when present.');
+    selfFeedings.forEach((item: unknown, i) => {
+      if (!isPlainObject(item) || !isStringArray(item['foodItemIds']) || typeof item['overnight'] !== 'boolean') {
+        fail('INVALID_STATE', `state.queuedSelfFeedings[${i}] must have foodItemIds (string[]) and overnight (boolean).`);
+      }
+    });
+  }
+  if (value['staleBowlSniffCooldownEndsAt'] !== undefined) {
+    assertTimestamp(value['staleBowlSniffCooldownEndsAt'], 'state.staleBowlSniffCooldownEndsAt');
   }
   const hasActive = value['activeDecision'] !== null;
   if (hasActive !== (value['activeCategory'] !== null) || hasActive !== (value['activeStartedAt'] !== null)) {
@@ -472,6 +527,27 @@ function frozenCopies(interactions: readonly InteractionStimulus[]): Interaction
   return interactions.map((s) => Object.freeze({ ...s }));
 }
 
+/** 傲嬌先拒後吃（§8.B.2 第 1 點）；只在前兩項條件成立時抽 1 次亂數。 */
+function rollsTsundereSniff(foodItemIds: readonly string[], pet: PetState, rng: RandomGenerator): boolean {
+  return (
+    foodItemIds.includes(C.TSUNDERE_SNIFF_ITEM_ID) &&
+    pet.basePersonality.tsundere >= C.TSUNDERE_THRESHOLD &&
+    draw(rng) < C.TSUNDERE_SNIFF_PROBABILITY
+  );
+}
+
+/** 開始一次自己吃喝的演出（傲嬌撇頭後之 `eat` 於撇頭播完時接續）。 */
+function startSelfFeeding(item: QueuedSelfFeeding, at: number, pet: PetState, rng: RandomGenerator): Active {
+  const category: BehaviorCategory = item.overnight ? 'SLEEP_MODE' : 'IDLE_AND_PATROL';
+  return rollsTsundereSniff(item.foodItemIds, pet, rng)
+    ? timed(selfFeedSniffDecision(item.overnight), category, 'SELF_FEED_SNIFF', at)
+    : timed(selfFeedDecision(item.overnight), category, 'SELF_FEED', at);
+}
+
+function isSelfFeedingPerformance(active: Active | null): boolean {
+  return active !== null && (active.variant === 'SELF_FEED' || active.variant === 'SELF_FEED_SNIFF');
+}
+
 /** 開始一個 Priority 40 互動動畫；`followUp` 為傲嬌撇頭後接續之 `eat`。 */
 function startInteraction(
   stimulus: InteractionStimulus,
@@ -485,11 +561,7 @@ function startInteraction(
   });
   switch (stimulus.type) {
     case 'FeedPet': {
-      const tsundere =
-        stimulus.itemId === C.TSUNDERE_SNIFF_ITEM_ID &&
-        pet.basePersonality.tsundere >= C.TSUNDERE_THRESHOLD &&
-        draw(rng) < C.TSUNDERE_SNIFF_PROBABILITY;
-      return tsundere ? play(TSUNDERE_SNIFF_DECISION, 'TSUNDERE_SNIFF', FEED_DECISION) : play(FEED_DECISION, 'FEED');
+      return rollsTsundereSniff([stimulus.itemId], pet, rng) ? play(TSUNDERE_SNIFF_DECISION, 'TSUNDERE_SNIFF', FEED_DECISION) : play(FEED_DECISION, 'FEED');
     }
     case 'DrinkWater':
       return play(DRINK_DECISION, 'DRINK');
@@ -520,7 +592,7 @@ function sleepOnset(
   if (last.category === 'IDLE_AND_PATROL') return lastEvaluatedAt < nightStart ? viaDrowsy : null;
   // 其他計時行為於 23:00 前結束 ➔ 其後已回到待機
   if (last.endsAt === null || last.endsAt < nightStart) return last.endsAt === null ? null : viaDrowsy;
-  // 提醒（60）於 23:00 被睡眠（80）取代；40／90／`waking` 播完才入睡
+  // 提醒（60）於 23:00 被睡眠（80）取代；40／90／`waking`／夜間自己吃喝播完才入睡
   if (last.category === 'MODERATE_NEEDS') return lastEvaluatedAt < nightStart ? { at: nightStart, drowsy: false } : null;
   return running ? null : { at: last.endsAt, drowsy: false };
 }
@@ -559,6 +631,10 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
   let resumedAt: number | null = null;
   const night = isSleepPeriod(now, timezoneOffsetMinutes);
   const nightStart = lastLocalHour(now, timezoneOffsetMinutes, C.SLEEP_START_HOUR);
+  const selfFeeding = toQueuedSelfFeeding(input.selfFeeding, night);
+  if (input.staleBowl !== undefined && typeof input.staleBowl !== 'boolean') fail('INVALID_STIMULUS', 'staleBowl must be a boolean when present.');
+  let selfFeedings: readonly QueuedSelfFeeding[] = state.queuedSelfFeedings ?? [];
+  let staleSniffCooldownEndsAt = state.staleBowlSniffCooldownEndsAt ?? null;
 
   // 1a. `cat_loaf` 累計與哈欠擲骰（每累計滿 8,000 ms 擲一次 20%；哈欠時間計入，趴姿總時長不變；D-263-70(4)）
   const loaf = yawningCatLoaf ?? (active !== null && active.variant === 'IDLE_CAT_LOAF' ? active : null);
@@ -590,7 +666,7 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
   }
 
   // 1b. 結算已到期之計時行為，接續者一律自前一段 `endsAt` 起算：傲嬌撇頭 ➔ eat；`run_chase` 正常結束 ➔ `play_pose`
-  //     （被中斷者已非進行中、不接續）；`drowsy` ➔ `sleep`；`waking`／排隊中之互動 ➔ 下一個排隊互動
+  //     （被中斷者已非進行中、不接續）；`drowsy` ➔ `sleep`；其餘 ➔ 排隊中之自己吃喝，再輪到排隊互動
   let lastEnded: Active | null = null;
   while (active !== null && active.endsAt !== null && active.endsAt <= now) {
     const ended: Active = active;
@@ -603,6 +679,12 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
       follow = timed(PLAY_POSE_DECISION, 'IDLE_AND_PATROL', 'IDLE_PLAY_POSE', at);
     } else if (ended.variant === 'DROWSY') {
       follow = held(SLEEP_MODE_DECISION, 'SLEEP_MODE', 'SLEEP', at);
+    } else if (ended.variant === 'SELF_FEED_SNIFF') {
+      follow = timed(selfFeedDecision(ended.category === 'SLEEP_MODE'), ended.category, 'SELF_FEED', at);
+    } else if (selfFeedings.length > 0) {
+      follow = startSelfFeeding(selfFeedings[0]!, at, pet, rng);
+      selfFeedings = selfFeedings.slice(1);
+      pendingFollowUp = null;
     } else if (queue.length > 0) {
       const begun = startInteraction(queue[0]!, at, pet, rng);
       queue = queue.slice(1);
@@ -664,6 +746,17 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
   const doubleTap = interactions[0]?.type === 'PetCat' ? interactions.find(isDoubleTap) : undefined;
   const onset = night ? sleepOnset(active ?? lastEnded, active !== null, state.lastEvaluatedAt, nightStart) : null;
   let next: Active;
+  /** 將本 Tick 的自己吃喝排到目前動畫之後。 */
+  const enqueueSelfFeeding = (): void => {
+    if (selfFeeding !== null) selfFeedings = [...selfFeedings, selfFeeding];
+  };
+  /** 立即開始佇列首位之互動，其餘留在佇列。 */
+  const beginQueued = (): Active => {
+    const begun = startInteraction(queue[0]!, now, pet, rng);
+    queue = queue.slice(1);
+    pendingFollowUp = begun.followUp;
+    return begun.active;
+  };
 
   if (criticalIcons.length > 0) {
     // 100：可中斷任何低優先級（含 90 與 40 eat）；持續至三者皆達標
@@ -688,19 +781,39 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
     // Q11-A 例外 (a)：雙擊之第 2 下撞上進行中之一般 `pet` ➔ 自當下以 `belly_roll` 取代（800 ms 由 App 端判斷，此處不重複計時）
     next = startInteraction(doubleTap, now, pet, rng).active;
     started = next;
+    enqueueSelfFeeding();
   } else if (runningOf(active, 'PLAYER_INTERACTION', now) !== null) {
     // 進行中之 40 僅可被 100／90 中斷（Q5-A）；不被睡眠、提醒、待機或新到之 40 中斷（Q11-A）
     next = runningOf(active, 'PLAYER_INTERACTION', now)!;
-  } else if (active !== null && active.variant === 'WAKING') {
-    // 進行中之 `waking`：期間到達之有效互動排隊、不丟棄（PRD §8.B.1-A）
+    enqueueSelfFeeding();
+  } else if (active !== null && (active.variant === 'WAKING' || (isSelfFeedingPerformance(active) && active.category === 'SLEEP_MODE'))) {
+    // 進行中之 `waking` 或夜間自己吃喝：期間到達之有效互動排隊、不丟棄（PRD §8.B.1、§8.B.1-A）
+    enqueueSelfFeeding();
     queue = [...queue, ...frozenCopies(interactions)];
     next = active;
+  } else if (selfFeeding !== null && night) {
+    // 夜間自己吃喝：睡著時先播 `waking`，醒著（含 `drowsy`）直接開始；同 Tick 之玩家互動排在其後
+    const asleep = (active !== null && active.variant === 'SLEEP') || (onset !== null && onset.at < now);
+    if (asleep) {
+      next = timed(WAKING_DECISION, 'SLEEP_MODE', 'WAKING', now);
+      selfFeedings = [selfFeeding];
+    } else {
+      next = startSelfFeeding(selfFeeding, now, pet, rng);
+    }
+    started = next;
+    queue = frozenCopies(interactions);
+    pendingFollowUp = null;
   } else if (interactions.length > 0 && onset !== null && onset.at < now) {
     // 夜間睡眠中被有效互動喚醒：先播 `waking` 再依序播互動動畫（數值已由 Economy 立即結算；D-263-70(3)）
     next = timed(WAKING_DECISION, 'SLEEP_MODE', 'WAKING', now);
     started = next;
     queue = frozenCopies(interactions);
     pendingFollowUp = null;
+  } else if (interactions.length > 0 && queue.length > 0) {
+    // 白天自己吃喝被新互動中斷，而 `waking` 期間排隊之互動尚未播放：依到達序執行、不丟棄
+    queue = [...queue, ...frozenCopies(interactions)];
+    next = beginQueued();
+    started = next;
   } else if (interactions.length > 0) {
     // 40：有效互動可搶佔 `drowsy`、提醒與待機（Q5-A）；被延後之提醒不消耗 60s 冷卻
     // 同 Tick 同時有一般 `PetCat` 與雙擊 ➔ 播雙擊；不影響 `FeedPet > DrinkWater > PlayWithPet > PetCat` 佇列序
@@ -729,18 +842,38 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
     if (runningReminder !== null && moderateIcons.length > 0) {
       next = runningReminder;
     } else if (moderateIcons.length > 0 && (moderateReminderCooldownEndsAt === null || now >= moderateReminderCooldownEndsAt)) {
-      // 60：持續 5,000 ms，共用冷卻 60,000 ms 自 startedAt 起算
-      next = timed(moderateNeedsDecision(moderateIcons), 'MODERATE_NEEDS', 'REMINDER', now);
-      moderateReminderCooldownEndsAt = now + C.MODERATE_REMINDER_COOLDOWN_MS;
+      if (queue.length > 0) {
+        // 提醒中斷白天自己吃喝，但已有排隊互動：互動可搶佔提醒，故直接執行，不消耗提醒冷卻
+        next = beginQueued();
+      } else {
+        // 60：持續 5,000 ms，共用冷卻 60,000 ms 自 startedAt 起算
+        next = timed(moderateNeedsDecision(moderateIcons), 'MODERATE_NEEDS', 'REMINDER', now);
+        moderateReminderCooldownEndsAt = now + C.MODERATE_REMINDER_COOLDOWN_MS;
+      }
+      started = next;
+    } else if (selfFeeding !== null && !jumping && !isSelfFeedingPerformance(runningIdle)) {
+      // 白天自己吃喝：可取代一般待機，不取代跳台決策
+      next = startSelfFeeding(selfFeeding, now, pet, rng);
       started = next;
     } else if (runningIdle !== null) {
       next = runningIdle;
+      if (isSelfFeedingPerformance(runningIdle)) enqueueSelfFeeding();
+    } else if (input.staleBowl === true && (staleSniffCooldownEndsAt === null || now >= staleSniffCooldownEndsAt)) {
+      // 不新鮮而不吃：只在輪到待機抽樣時觸發，冷卻自開始播放起算
+      next = timed(STALE_BOWL_SNIFF_DECISION, 'IDLE_AND_PATROL', 'STALE_BOWL_SNIFF', now);
+      staleSniffCooldownEndsAt = now + C.STALE_BOWL_SNIFF_COOLDOWN_MS;
+      started = next;
     } else {
       const idle = chooseIdle(pet, now, night, rng, affordances);
       pet = idle.pet;
       next = idle.active;
       started = next;
     }
+  }
+
+  // 演出被中斷後不補播；玩家互動只保留夜間排隊者
+  if (next.variant !== 'WAKING' && !isSelfFeedingPerformance(next)) {
+    selfFeedings = next.category === 'PLAYER_INTERACTION' ? selfFeedings.filter((item) => item.overnight) : [];
   }
 
   const changed = started !== null && started === next;
@@ -768,6 +901,8 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
           }),
         }
       : {}),
+    ...(selfFeedings.length > 0 ? { queuedSelfFeedings: Object.freeze([...selfFeedings]) } : {}),
+    ...(staleSniffCooldownEndsAt !== null ? { staleBowlSniffCooldownEndsAt: staleSniffCooldownEndsAt } : {}),
   });
   const events: GameEvent[] = [];
   if (changed) {

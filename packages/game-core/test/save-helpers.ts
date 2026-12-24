@@ -19,8 +19,20 @@ export function makeGameState(): GameState {
     JSON.stringify({
       schemaVersion: 2,
       gameCoreVersion: '0.0.0-test',
-      pet: { ...pet, coins: 235, inventory: { shop_chicken_can: 2 }, discoveredQuirks: [] },
-      dailyLimits: createInitialDailyLimits(SAVE_T0, SAVE_TZ),
+      pet: {
+        ...pet,
+        coins: 235,
+        inventory: { shop_chicken_can: 2 },
+        discoveredQuirks: [],
+        // v2.1.35 選填增量取契約預設值，與讀檔補齊遷移結果一致
+        foodBowl: null,
+        waterBowl: null,
+        selfFeedingStats: { meals: 0, drinks: 0 },
+      },
+      dailyLimits: {
+        ...createInitialDailyLimits(SAVE_T0, SAVE_TZ),
+        careStreak: { days: 0, completedDate: null, bridgedDate: null, lastRewardAt: null, today: null },
+      },
       accountMeta: { accountId: 'local-default-account', maxFreeOwnedPets: 1, purchasedExtraPetSlots: 0, ownedPetIds: [pet.id] },
       activePendingLitter: null,
     }),
@@ -42,9 +54,11 @@ export function makeV1Save(state: GameState = makeGameState()): Record<string, a
   for (const key of ['microchipId', 'recoveryBoostAccumulatedHours', 'lowMoodDuration', 'isCarePaused', 'discoveredQuirks']) {
     delete pet[key];
   }
+  for (const key of ['foodBowl', 'waterBowl', 'selfFeedingStats']) delete pet[key];
   delete pet['genetics']['fatherPetId'];
   delete pet['genetics']['motherPetId'];
   delete v1['dailyLimits']['littersGeneratedToday'];
   delete v1['dailyLimits']['lastLitterGeneratedAt'];
+  delete v1['dailyLimits']['careStreak'];
   return v1;
 }

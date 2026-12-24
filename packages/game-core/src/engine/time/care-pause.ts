@@ -6,8 +6,18 @@
  * - `false → true`：先 `advancePetStateTo(pet, timestamp)` 完成此前離線結算，再設 `isCarePaused = true` 並附 `CarePauseToggledEvent`。
  * - `true → false`：不補算暫停期間，設 `isCarePaused = false`、`lastSimulatedAt = timestamp`，呼叫 `evaluateRecoveryState`
  *   後再附 `CarePauseToggledEvent`。
+ * - 貓碗（PRD v2.1.35 §8.C.4 第 6 點）：解除時先將兩碗 `placedAt` 順延暫停時長，評估狀態機後才判定自動吃喝，
+ *   不補做放入當下的吃喝；吃喝事件接在 `CarePauseToggledEvent` 之後。
  */
-import type { CarePauseToggledEvent, ClockRollbackDetectedEvent, GameEvent, PetState } from '@shinuan/contracts';
+import type {
+  BowlState,
+  CarePauseToggledEvent,
+  ClockRollbackDetectedEvent,
+  FoodCatalogItem,
+  GameEvent,
+  PetState,
+} from '@shinuan/contracts';
+import { settleBowlsAt } from './bowl-settlement';
 import { TimeEngineError } from './errors';
 import { assertFiniteTimestamp, assertSupportedTimestamp, assertTimezoneOffsetMinutes } from './local-time';
 import { assertPetState } from './pet-guard';
@@ -19,11 +29,16 @@ export interface ToggleCarePauseResult {
   readonly events: readonly GameEvent[];
 }
 
+function postponeBowl(bowl: BowlState, pausedMs: number): BowlState {
+  return Object.freeze({ ...bowl, placedAt: bowl.placedAt + pausedMs });
+}
+
 export function toggleCarePause(
   pet: PetState,
   enabled: boolean,
   timestamp: number,
   timezoneOffsetMinutes: number,
+  foodCatalog?: readonly FoodCatalogItem[],
 ): ToggleCarePauseResult {
   assertPetState(pet);
   if (typeof enabled !== 'boolean') {
@@ -49,12 +64,28 @@ export function toggleCarePause(
 
   const toggled: CarePauseToggledEvent = Object.freeze({ type: 'CarePauseToggled', timestamp, enabled });
   if (enabled) {
-    const advanced = advancePetStateTo(pet, timestamp, timezoneOffsetMinutes);
+    const advanced = advancePetStateTo(
+      pet,
+      timestamp,
+      timezoneOffsetMinutes,
+      foodCatalog === undefined ? undefined : { foodCatalog },
+    );
     const paused: PetState = Object.freeze({ ...advanced.pet, isCarePaused: true });
     return Object.freeze({ pet: paused, events: Object.freeze([...advanced.events, toggled]) });
   }
 
-  const resumed: PetState = Object.freeze({ ...pet, isCarePaused: false, lastSimulatedAt: timestamp });
+  const pausedMs = timestamp - pet.lastSimulatedAt;
+  const resumed: PetState = Object.freeze({
+    ...pet,
+    ...(pet.foodBowl ? { foodBowl: postponeBowl(pet.foodBowl, pausedMs) } : {}),
+    ...(pet.waterBowl ? { waterBowl: postponeBowl(pet.waterBowl, pausedMs) } : {}),
+    isCarePaused: false,
+    lastSimulatedAt: timestamp,
+  });
   const evaluated = evaluateRecoveryState(resumed, timestamp);
-  return Object.freeze({ pet: evaluated.pet, events: Object.freeze([...evaluated.events, toggled]) });
+  const settled = settleBowlsAt(evaluated.pet, timestamp, foodCatalog);
+  return Object.freeze({
+    pet: settled.pet,
+    events: Object.freeze([...evaluated.events, toggled, ...settled.events]),
+  });
 }

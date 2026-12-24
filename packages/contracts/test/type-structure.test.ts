@@ -118,6 +118,7 @@ describe('PetViewModel（PRD §5.2）', () => {
   it('頂層與 needs / display 欄位完整', () => {
     expectTypeOf<keyof PetViewModel>().toEqualTypeOf<
       'petId' | 'name' | 'microchipId' | 'appearance' | 'needs' | 'behavior' | 'display' | 'updatedAt'
+      | 'bowls' | 'revealedFeedingTraits'
     >();
     expectTypeOf<keyof PetViewModel['needs']>().toEqualTypeOf<
       'hunger' | 'hydration' | 'mood' | 'health'
@@ -204,6 +205,9 @@ describe('PetState（PRD §8.A.1）', () => {
       | 'coins'
       | 'inventory'
       | 'lastSimulatedAt'
+      | 'foodBowl'
+      | 'waterBowl'
+      | 'selfFeedingStats'
     >();
     expect(pet.coins).toBe(200);
   });
@@ -278,8 +282,14 @@ describe('GameCommand 判別聯集（PRD §8.B.1）', () => {
       { type: 'InspectProduct', timestamp: 1, itemId: 'shop_chicken_can', dwellMs: 3000 },
       { type: 'BuyItem', timestamp: 1, itemId: 'shop_chicken_can' },
       { type: 'BuyItem', timestamp: 1, itemId: 'shop_chicken_can', quantity: 2 },
+      { type: 'FillBowl', timestamp: 1, bowl: 'food', itemId: 'free_basic_kibble' },
+      { type: 'EmptyBowl', timestamp: 1, bowl: 'water' },
     ];
-    expect(new Set(commands.map((c) => c.type)).size).toBe(11);
+    expect(new Set(commands.map((c) => c.type)).size).toBe(13);
+
+    // @ts-expect-error bowl 僅允許 food／water
+    const badBowl: GameCommand = { type: 'EmptyBowl', timestamp: 1, bowl: 'milk' };
+    expect(badBowl.type).toBe('EmptyBowl');
 
     // @ts-expect-error FeedPet 必須提供 itemId
     const missingItem: GameCommand = { type: 'FeedPet', timestamp: 1 };
