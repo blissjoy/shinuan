@@ -27,10 +27,12 @@ class DecodingMasterSource(files: Collection<String>, private val decoder: (laye
 
 const val MASTER_RESOLUTION = 1024
 
+private const val FUR_KEY_PREFIX = "fur:"
+
 /**
  * 單一解析度（256 或 1024）之母片池：負責降採樣載入與單例 [TintPlan] 快取。
  * 母片原始像素於建立 TintPlan 後即釋放（僅保留計畫與眼框線稿）；建立計畫時遮罩母片逐張載入、逐張丟棄（#340 1A）；
- * 每次載入母片前檢查取消旗標。1024 池由 [NativeCompositorEngine] 於舞台合成結束後整池釋放。
+ * 每次載入母片前檢查取消旗標。1024 池由 [NativeCompositorEngine] 於舞台合成期間逐槽位釋放毛皮計畫（[releaseFurPlans]），結束後整池釋放。
  */
 class CatAssetPool(val resolution: Int, private val source: MasterSource) {
   init {
@@ -42,7 +44,7 @@ class CatAssetPool(val resolution: Int, private val source: MasterSource) {
   private val images = ConcurrentHashMap<String, RgbaImage>()
   private val buildLock = Any()
 
-  /** 已建立之 TintPlan 數量（供單例驗證）。 */
+  /** 目前常駐之 TintPlan 數量（供單例與釋放驗證）。 */
   val planCount: Int get() = plans.size
 
   /** 實際執行過之 TintPlan 建構次數（單例化驗證用）。 */
@@ -73,7 +75,7 @@ class CatAssetPool(val resolution: Int, private val source: MasterSource) {
 
   /** 帶毛零件計畫（含該零件所有可用花色遮罩）；單例快取。 */
   fun furPlan(part: String, variant: String, token: CancelToken): TintPlan {
-    val key = "fur:${part}__$variant"
+    val key = "$FUR_KEY_PREFIX${part}__$variant"
     plans[key]?.let { return it }
     synchronized(buildLock) {
       plans[key]?.let { return it }
@@ -94,6 +96,15 @@ class CatAssetPool(val resolution: Int, private val source: MasterSource) {
       plans[key] = plan
       return plan
     }
+  }
+
+  /**
+   * 解除所有毛皮計畫之快取（#340）：單一 1024 毛皮計畫約 5～18 MiB，舞台合成每個毛皮零件只用一次，
+   * 用完即放，避免整隻貓的計畫同時常駐而耗盡 Java heap。只解除快取參照、不清空內容：
+   * 並發合成中已取得計畫者不受影響，尚未取得者會自行重建。`feature:` 計畫與眼框線稿保留。
+   */
+  fun releaseFurPlans() {
+    plans.keys.removeAll { it.startsWith(FUR_KEY_PREFIX) }
   }
 
   /** `eye_iris`／`nose`／`paw_pad` 計畫；單例快取。 */

@@ -12,6 +12,7 @@ class StageResult(val cacheKey: String, val warnings: List<CompositorWarning>)
  * 原生合成引擎（純 JVM，不綁 Android）：
  * - 母片來源由外部注入 [MasterSource]（PNG 解碼函式／檔案清單）；
  * - 256 與 1024 兩個母片池各自延遲建立，TintPlan 於池內為單例；
+ * - 舞台合成每完成一個槽位即釋放毛皮計畫，任一時刻每個執行中合成至多持有一個（#340）；
  * - 1024 母片池於舞台合成結束後（成功、失敗、取消皆然）整池釋放，下次舞台合成重建（#340 1A）；
  *   並發舞台合成以使用計數共用同一池，最後一個結束者才釋放，不會丟掉其他執行中合成正在使用的計畫；
  * - 卡片（256）與舞台（1024）皆逐槽位串流，不同時持有 17 張大圖；
@@ -121,7 +122,7 @@ class NativeCompositorEngine(
 
   /**
    * 同步串流合成舞台槽位（1024）：預設 17 槽；[includePoseSlots] 為 true 時額外串流合成 7 張姿勢槽（共 24 槽）。
-   * 每個槽位完成即回呼，回呼後引擎不再持有該影像。
+   * 每個槽位完成即回呼，回呼後引擎不再持有該影像；該槽位之毛皮計畫於回呼前即釋放，不與 PNG 編碼同時佔用記憶體。
    * 結束時（正常返回或拋出例外，含取消）解除 1024 池使用登記；無其他執行中舞台合成時整池釋放。
    */
   fun composeStageSlots(
@@ -137,7 +138,9 @@ class NativeCompositorEngine(
       val slots = if (includePoseSlots) CompositorConstants.ALL_STAGE_SLOT_NAMES else CompositorConstants.SLOT_NAMES
       for (slot in slots) {
         token.throwIfCancelled()
-        onSlot(slot, c.composeSlot(prepared, slot, token))
+        val image = c.composeSlot(prepared, slot, token)
+        c.pool.releaseFurPlans()
+        onSlot(slot, image)
       }
       return StageResult(cacheKey, prepared.warnings)
     } finally {
