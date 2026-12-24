@@ -105,6 +105,9 @@ importers:
       '@shinuan/motion-physics':
         specifier: workspace:*
         version: link:../../packages/motion-physics
+      '@shinuan/pet-session':
+        specifier: workspace:*
+        version: link:../../packages/pet-session
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -230,6 +233,9 @@ importers:
       '@shinuan/game-core':
         specifier: workspace:*
         version: link:../../packages/game-core
+      '@shinuan/pet-session':
+        specifier: workspace:*
+        version: link:../../packages/pet-session
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -293,6 +299,8 @@ importers:
       '@shinuan/contracts':
         specifier: workspace:*
         version: link:../contracts
+
+  packages/pet-session: {}
 
   packages/storage-json:
     dependencies:

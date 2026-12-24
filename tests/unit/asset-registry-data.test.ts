@@ -84,13 +84,13 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
       r.boundSha256 !== a.output.sha256
     )).length;
     expect(status.approved ?? 0).toBe(21 - staleD13Count);
-    expect(status.processed).toBe(161 + 28 + 31 + 31 + 7 + 32 + patternMaskCount + staleD13Count);
+    expect(status.processed).toBe(161 + 28 + 31 + 31 + 7 + 32 + 7 + patternMaskCount + staleD13Count);
     expect(status.raw).toBe(6);
     expect(status.reserved).toBe(30);
     expect(all.filter((a) => a.status === 'approved').every((a) => a.assetId.startsWith('poses:'))).toBe(true);
     const verified = all.filter((a) => a.license.status === 'verified');
     expect(verified.map((a) => a.assetId.split(':')[0])).toEqual(['fonts', 'fonts']);
-    expect(all.filter((a) => a.license.status === 'provisional')).toHaveLength(204 + 28 + 31 + 31 + 7 + 32); // #331 side_walk 變體 32 張比照同一暫定授權；#335 房間背景與家具 7 張比照同一暫定授權； 階段 2 新增 31 張 mask 比照同一暫定授權；#316 side_walk stage1 31 張（poses +8、side_walk +23）比照同一暫定授權；#262 PR-B 新姿勢 28 張比照 ART-01 D9 暫定授權（D-262-08）
+    expect(all.filter((a) => a.license.status === 'provisional')).toHaveLength(204 + 28 + 31 + 31 + 7 + 32 + 7); // #347 房間生活道具 7 張比照同一暫定授權；#331 side_walk 變體 32 張比照同一暫定授權；#335 房間背景與家具 7 張比照同一暫定授權； 階段 2 新增 31 張 mask 比照同一暫定授權；#316 side_walk stage1 31 張（poses +8、side_walk +23）比照同一暫定授權；#262 PR-B 新姿勢 28 張比照 ART-01 D9 暫定授權（D-262-08）
     expect(all.filter((a) => a.assetId.startsWith('pattern_masks:')).every((a) => a.license.status === 'unknown')).toBe(true);
     // approved 的雜湊綁定必須等於目前 output.sha256（D13）
     for (const a of all.filter((x) => x.status === 'approved')) {

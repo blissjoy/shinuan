@@ -1,0 +1,10 @@
+{
+  "name": "@shinuan/pet-session",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "拾暖伴伴 手機與網頁共用的首頁房間版面（Issue #350）：座標、家具、道具與陰影。純 TypeScript，零依賴、零平台 I/O。",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}
