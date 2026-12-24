@@ -217,7 +217,11 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
   return (
     <section className="screen home home-room" data-testid="screen-home">
       <div className="home-stage" style={ROOM_STYLE} data-testid="home-stage">
-        <img className="home-layer" style={at(HOME_BACKGROUND_RECT)} src={sleeping ? homeBgNightUrl : homeBgDayUrl} alt="" aria-hidden="true" data-testid="home-bg" />
+        {/* 日夜兩張都先載入、只切換顯示，換圖時才不會閃一下空白。 */}
+        {[homeBgDayUrl, homeBgNightUrl].map((url) => {
+          const shown = (url === homeBgNightUrl) === sleeping;
+          return <img key={url} className="home-layer" style={{ ...at(HOME_BACKGROUND_RECT), opacity: shown ? 1 : 0 }} src={url} alt="" aria-hidden="true" data-testid={shown ? 'home-bg' : undefined} />;
+        })}
         {HOME_FURNITURE.map((f) => {
           const rect = furnitureImageRect(f);
           return (

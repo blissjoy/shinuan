@@ -289,6 +289,18 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     await runBowl(bowl, 'fill');
   };
 
+  /** 摸頭或玩耍結算中：還沒回覆前再按一律忽略，不重複結算。 */
+  let settling = false;
+  const settleOnce = async (kind: 'pet' | 'play'): Promise<InteractOutcome | null> => {
+    if (settling) return null;
+    settling = true;
+    try {
+      return await settle(kind);
+    } finally {
+      settling = false;
+    }
+  };
+
   return {
     getState: () => state,
     async pet(region) {
@@ -296,7 +308,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       // 點身體下半部（摸背 back 或尾巴 tail）走 PokePet，點頭走 PetCat；哈氣與否完全依 Game Core 行為決策（D-263-37）。
       const poke = region === 'tail' || region === 'back';
       if (!poke && (state.coreAnimIndex !== ANIM_IDLE || actionTimer !== null)) return; // 摸頭播放中：忽略，不結算（連戳則逐次結算）
-      const r = await settle(poke ? 'poke' : 'pet');
+      const r = await (poke ? settle('poke') : settleOnce('pet'));
       if (r === null || disposed) return;
       if (poke && r.ok && r.hiss && state.hissing !== true) {
         await startHiss();
@@ -305,9 +317,9 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       await playTimed(ANIM_PET, PET_MS, region);
     },
     async play() {
-      if (disposed || blockedBySleep() || state.hissing === true) return;
-      if (state.coreAnimIndex !== ANIM_IDLE || actionTimer !== null) return; // 播放中：忽略，不重複結算
-      const r = await settle('play');
+      if (disposed || blockedBySleep()) return;
+      if (state.coreAnimIndex !== ANIM_IDLE || actionTimer !== null) return; // 播放或哈氣中：忽略，不重複結算
+      const r = await settleOnce('play');
       if (r === null || disposed) return;
       await playTimed(ANIM_PLAY, PLAY_MS);
     },

@@ -78,6 +78,20 @@ describe('home-actions', () => {
     expect(applied).toEqual([7, 0]);
   });
 
+  it.each(['pet', 'play'] as const)('%s：結算還沒回覆前連按，只結算一次；回覆後可再按', async (kind) => {
+    const replies: ((r: InteractOutcome) => void)[] = [];
+    const interact = vi.fn(() => new Promise<InteractOutcome>((resolve) => replies.push(resolve)));
+    const { c, advance } = setup(interact);
+    const first = c[kind]();
+    await Promise.all([c[kind](), c[kind]()]);
+    expect(interact).toHaveBeenCalledTimes(1);
+    replies[0]!({ ok: true, hiss: false });
+    await first;
+    advance(kind === 'pet' ? PET_MS : PLAY_MS);
+    void c[kind]();
+    expect(interact).toHaveBeenCalledTimes(2);
+  });
+
   it('睡覺中與哈氣中不能玩；結算失敗時球不滾', async () => {
     const calls: InteractKind[] = [];
     const asleep = setup(async (k) => (calls.push(k), { ok: true, hiss: false }));

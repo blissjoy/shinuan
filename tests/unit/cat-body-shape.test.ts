@@ -177,7 +177,10 @@ describe('(b) 首頁、網頁與放養皆傳入體型（漏傳即失敗）', () 
   const RULES: ReadonlyArray<readonly [string, string[], RegExp]> = [
     ['手機首頁 → CatStage', [...A, 'screens', 'screens.tsx'], /<CatStage\b[^>]*\bbodyShapeIndex=\{bodyShapeIndexOf\(body\)\}/],
     ['手機首頁體型來源', [...A, 'screens', 'screens.tsx'], /const body = resolveBodyVariant\(props\.view\.kitten\.genetics\.appearance\)/],
-    ['手機首頁點擊判定', [...A, 'screens', 'screens.tsx'], /touchRegion\([^)]*\{\s*offsets: BODY_LAYOUT_OFFSETS\[body\],\s*coreAnimIndex:/],
+    ['手機首頁點擊判定的體型', [...A, 'screens', 'screens.tsx'], /const touchPose = \{\s*offsets: BODY_LAYOUT_OFFSETS\[body\],\s*coreAnimIndex:/],
+    ['手機首頁點擊判定', [...A, 'screens', 'screens.tsx'], /touchRegion\([^)]*, touchPose\)/],
+    ['手機點碗時的貓身判定', [...A, 'screens', 'screens.tsx'], /catRegionAt\([\s\S]*?props\.catPosition\.get\(\), touchPose\)/],
+    ['網頁點碗時的貓身判定', [...W, 'screens', 'screens.tsx'], /catRegionAt\([\s\S]*?\{ offsets: BODY_LAYOUT_OFFSETS\[resolveBodyVariant\(kitten\.kitten\.genetics\.appearance\)\], coreAnimIndex:/],
     ['手機 CatStage → mountStage', [...A, 'rive-stage', 'CatStage.tsx'], /mountStage\(\{[^}]*\bbodyShapeIndex\b[^}]*\}/],
     ['手機 CatStage 體型變更重掛', [...A, 'rive-stage', 'CatStage.tsx'], /\[slots, kittenKey, bodyShapeIndex, emit\]/],
     ['手機 mountStage 寫入', [...A, 'rive-stage', 'stage-controller.ts'], /numberProperty\('bodyShapeIndex'\)\?\.set\(input\.bodyShapeIndex \?\? 0\)/],

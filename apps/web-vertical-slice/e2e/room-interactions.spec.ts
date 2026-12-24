@@ -141,9 +141,9 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
 
 test('貓在地板上走路：陰影與點擊範圍跟著貓、摸頭時停下、減少動態時不走', async ({ page }, info) => {
   test.setTimeout(180_000);
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.clock.setFixedTime(STANDING_AT);
   await adoptToHome(page);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   const stage = (await page.getByTestId('home-stage').boundingBox())!;
   const cat = async () => (await page.getByTestId('home-cat').boundingBox())!;
   const core = async () => (await readVm(page))['coreAnimIndex'];

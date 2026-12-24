@@ -181,9 +181,9 @@ export function StageBox(props: {
   return (
     <View onLayout={e => setContentWidth(e.nativeEvent.layout.width)}>
       <View style={[s.stage, stage]} testID="stage" collapsable={false}>
-        <Image style={at(HOME_BACKGROUND_RECT)} resizeMethod="resize" fadeDuration={0} source={sleeping
-          ? require('../../../../assets/scene/backgrounds/room_bg__cozy_night_empty.png')
-          : require('../../../../assets/scene/backgrounds/room_bg__warm_day_empty.png')} />
+        {/* 日夜兩張都先掛載、只切換透明度，換圖時才不會閃一下空白。 */}
+        <Image style={[...at(HOME_BACKGROUND_RECT), sleeping && s.hidden]} resizeMethod="resize" fadeDuration={0} source={require('../../../../assets/scene/backgrounds/room_bg__warm_day_empty.png')} />
+        <Image style={[...at(HOME_BACKGROUND_RECT), !sleeping && s.hidden]} resizeMethod="resize" fadeDuration={0} source={require('../../../../assets/scene/backgrounds/room_bg__cozy_night_empty.png')} />
         {HOME_FURNITURE.map(f => (
           <React.Fragment key={f.id}>
             <Image style={at(furnitureImageRect(f))} resizeMethod="resize" fadeDuration={0} source={FURNITURE_SOURCES[f.id]} />
