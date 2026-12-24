@@ -160,6 +160,9 @@ class DesktopBehaviorEngine internal constructor(
   private val life: LifeMotion get() = playback.life
   private var lifeOn = false
 
+  /** 體型版面（骨架切換與點擊範圍）；須在 [start] 前設定，每次放養不變。 */
+  internal var body: OverlayBody = OverlayBody.NORMAL
+
   /** 減少動態（系統動畫縮放 0）：只眨眼、不張望。 */
   fun setReducedMotion(reduced: Boolean) {
     if (reducedMotion == reduced) return
@@ -209,6 +212,7 @@ class DesktopBehaviorEngine internal constructor(
   /** Rive 載入完成後呼叫：清除快取、寫入初始屬性並開始自主行為。 */
   fun start(initialCenterX: Float, initialFootY: Float) {
     playback.clearCache()
+    setNum("bodyShapeIndex", body.shapeIndex)
     engineStarted = true
     draggingBeforeStart = false
     centerX = initialCenterX
@@ -265,7 +269,7 @@ class DesktopBehaviorEngine internal constructor(
   /** 輕點：立即做本地反應並把部位送給 App 判斷。拖曳、落下、蓄力、空中、落地擠壓中忽略。 */
   fun onTap(x: Float = 0.5f, y: Float = 0.36f) {
     if (state != BehaviorState.IDLE && state != BehaviorState.WALK) return
-    val region = touchRegion(x, y) ?: return
+    val region = touchRegion(x, y, body, playback.num("coreAnimIndex"), playback.num("localMotionIndex")) ?: return
     showReaction(region)
     if (client.simpleMode) return
     request(BridgeRequestReason.TOUCH, listOf(BridgeStimulus.Touch(region)))?.let { touchSeqs.add(it) }

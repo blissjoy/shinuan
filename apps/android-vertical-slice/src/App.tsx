@@ -13,7 +13,7 @@
 import './platform/globals';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { prepareOverlayAssetsFor } from './overlay/overlay-assets';
+import { overlayBodyOf, prepareOverlayAssetsFor } from './overlay/overlay-assets';
 import {
   INITIAL_OVERLAY_STATE,
   createOverlayController,
@@ -1074,7 +1074,10 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
             overlayRef.current
               ? {
                   state: overlayState,
-                  onStart: () => void overlayRef.current?.start({ kittenId: flow.adopted!.kitten.kitten.kittenId, kittenName: flow.adopted!.name }),
+                  onStart: () => {
+                    const { kitten } = flow.adopted!.kitten;
+                    void overlayRef.current?.start({ kittenId: kitten.kittenId, kittenName: flow.adopted!.name, body: overlayBodyOf(kitten.genetics.appearance) });
+                  },
                   onStop: () => void overlayRef.current?.stop(),
                   onGoDesktop: () => void overlayRef.current?.goToDesktop(),
                   onOpenSettings: () => void overlayRef.current?.openPermissionSettings(),

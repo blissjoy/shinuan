@@ -152,7 +152,7 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
   }
 
   /**
-   * @param configJson `{ "kittenId": string, "kittenName": string, "sizeDp"?: number(預設136，64..240), "initialCoreAnimIndex"?: number(預設0), "presetId"?: "4x5"|"4x6"|"5x6"(預設沿用目前，初始 4x6) }`
+   * @param configJson `{ "kittenId": string, "kittenName": string, "sizeDp"?: number(預設136，64..240), "initialCoreAnimIndex"?: number(預設0), "presetId"?: "4x5"|"4x6"|"5x6"(預設沿用目前，初始 4x6), "body"?: { "shapeIndex": number, "otherDy": number, "torsoDy": number }(預設一般體型；位移為畫布比例) }`
    * 須先呼叫 prepareOverlayAssets。未授權 SYSTEM_ALERT_WINDOW 時 reject E_OVERLAY_PERMISSION。
    */
   @ReactMethod

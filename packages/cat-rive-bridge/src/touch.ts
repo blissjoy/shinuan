@@ -1,10 +1,10 @@
-import { CORE_ANIM_INDEX_MAP, LOCAL_MOTION_INDEX_MAP } from './constants';
+import { CORE_ANIM_INDEX_MAP, LOCAL_MOTION_INDEX_MAP, RIVE_ARTBOARD_SIZE } from './constants';
 
 /** Local visual feedback only. Fit.Contain places the square artboard in the centre. */
 export type TouchRegion = 'head' | 'back' | 'tail';
 
 /** 骨架 Artboard 邊長（體型位移以此畫布為單位）。 */
-const ARTBOARD_SIZE = 1024;
+const ARTBOARD_SIZE = RIVE_ARTBOARD_SIZE.height;
 
 /** 點擊判定所需之體型版面與目前動作（選填參數；不傳時判定範圍與體型無關）。 */
 export interface TouchBodyPose {

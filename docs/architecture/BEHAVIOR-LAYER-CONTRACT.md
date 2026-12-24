@@ -22,7 +22,7 @@
 | `BehaviorStimulus`、`BehaviorRuntimeState`、`BehaviorEvaluation`、`EvaluateBehaviorInput` | `packages/game-core/src/engine/behavior/behavior-engine.ts:80`、`:91`、`:123`、`:140` |
 | `evaluateBehavior`、`BehaviorEngine`、`toBehaviorStimulus`、`isSleepPeriod` | 同檔 `:533`、`:902`、`:404`、`:310` |
 | `BEHAVIOR_CONSTANTS` | `packages/game-core/src/engine/behavior/constants.ts:10` |
-| `CatMainSMInputs`／`CatMainVMProperties`（12 屬性） | `packages/cat-rive-bridge/src/state-machine.ts:49`、`:66` |
+| `CatMainSMInputs`／`CatMainVMProperties`（13 屬性） | `packages/cat-rive-bridge/src/state-machine.ts:49`、`:66` |
 | `LocalInteractionInput` | 同檔 `:28` |
 | `CORE_ANIM_INDEX_MAP`（21 支，0～20）、`LOCAL_MOTION_INDEX_MAP`（none／run_chase／jump_prep／jump_air／land_squash／belly_roll） | `packages/cat-rive-bridge/src/constants.ts:217`、`:285` |
 | Kotlin `BehaviorOutput`、`BehaviorState`（`#325` PR-2c 起只剩 7 個物理相位名稱）、`PerchPlatform`、`PerchKind` | `.../overlay/DesktopBehaviorEngine.kt:31`、`:41`；`.../overlay/PerchGrid.kt:27`、`:25`（路徑前綴 `apps/android-vertical-slice/android/app/src/main/java/com/shinuan/vslice`） |
@@ -200,7 +200,7 @@ export interface PlaybackFrame {
 // Kotlin 端：BehaviorOutput.setNumber/setBoolean/fireTrigger + onPosition（DesktopBehaviorEngine.kt:7-13）
 ```
 
-`motion.centerXNorm`／`footYNorm` 在 App 為舞台位置、在懸浮窗經 `onPosition(centerX, footY)` 轉為 WindowManager 位置（`CatOverlayService.kt:220` 之 `applyEnginePosition`）；Rive 12 屬性本身不含座標。
+`motion.centerXNorm`／`footYNorm` 在 App 為舞台位置、在懸浮窗經 `onPosition(centerX, footY)` 轉為 WindowManager 位置（`CatOverlayService.kt:220` 之 `applyEnginePosition`）；Rive 13 屬性本身不含座標。
 
 ### 5.2 事件與狀態映射表（Game Core 行為／Kotlin `BehaviorState`／Rive `CatMainVM`）
 

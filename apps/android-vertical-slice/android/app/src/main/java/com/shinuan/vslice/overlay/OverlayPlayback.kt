@@ -50,6 +50,9 @@ internal class OverlayPlayback(
     output.setNumber(name, value)
   }
 
+  /** 最後寫入的值；尚未寫入時為 0。 */
+  fun num(name: String): Float = cache[name] ?: 0f
+
   fun setBool(name: String, value: Boolean) {
     if (boolCache[name] == value) return
     boolCache[name] = value

@@ -56,9 +56,17 @@ export interface OverlayAssetPayload {
   readonly slotFileUris: Readonly<Record<string, string>>;
 }
 
+/** 體型版面（SHINUAN-FIX-349）：骨架切換值與點擊範圍位移（畫布比例），由 `overlayBodyOf` 產生後原樣交給原生。 */
+export interface OverlayBody {
+  readonly shapeIndex: number;
+  readonly otherDy: number;
+  readonly torsoDy: number;
+}
+
 export interface OverlayKitten {
   readonly kittenId: string;
   readonly kittenName: string;
+  readonly body: OverlayBody;
 }
 
 export interface OverlayDeps {
@@ -188,7 +196,7 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
         set({ notificationDenied: !granted });
         const assets = await deps.prepareAssets(kitten);
         await deps.native.prepareOverlayAssets(assets.rivSource, JSON.stringify(assets.slotFileUris));
-        await deps.native.startOverlay(JSON.stringify({ kittenId: kitten.kittenId, kittenName: kitten.kittenName, presetId: state.gridPreset }));
+        await deps.native.startOverlay(JSON.stringify({ kittenId: kitten.kittenId, kittenName: kitten.kittenName, presetId: state.gridPreset, body: kitten.body }));
         set({ phase: 'running', kittenId: kitten.kittenId });
         return { ok: true };
       } catch (e) {

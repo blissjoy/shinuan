@@ -100,6 +100,7 @@ class CatOverlayService : Service() {
 
   // Step 2：桌面行為引擎（Choreographer 驅動）
   private var engine: DesktopBehaviorEngine? = null
+  private var body = OverlayBody.NORMAL
   private var engineActive = false
   private var tickScheduled = false
   private var lastTickNs = 0L
@@ -308,6 +309,7 @@ class CatOverlayService : Service() {
       false
     }
     e.setReducedMotion(reduced)
+    e.body = body
     engine = e
     engineActive = true
     e.start(params.x + sizePx / 2f, params.y + sizePx * FOOT_FRACTION)
@@ -360,6 +362,9 @@ class CatOverlayService : Service() {
       sizeDp = cfg.optInt("sizeDp", DEFAULT_SIZE_DP).coerceIn(64, 240)
       initialAnim = cfg.optInt("initialCoreAnimIndex", 0)
       cfg.optString("presetId").takeIf { PerchPreset.isValidId(it) }?.let { presetId = it }
+      cfg.optJSONObject("body")?.let {
+        body = OverlayBody.of(it.optDouble("shapeIndex"), it.optDouble("otherDy"), it.optDouble("torsoDy"))
+      }
     } catch (e: Exception) {
       Log.w(TAG, "config 解析失敗，使用預設值：${e.message}")
     }
@@ -401,6 +406,7 @@ class CatOverlayService : Service() {
           rivBytes to map
         }
         rootView?.load(riv, slots)
+        rootView?.setNumber("bodyShapeIndex", body.shapeIndex) // 引擎啟動前先寫入，避免短腿貓第一格為一般骨架
         if (initialAnim != 0) rootView?.setNumber("coreAnimIndex", initialAnim.toFloat())
         applyPowerSave()
         startEngine()

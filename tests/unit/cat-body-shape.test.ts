@@ -2,7 +2,8 @@
  * SHINUAN-FIX-349 第一階段 B：短腿體型骨架切換 `bodyShapeIndex` 的契約與守門。
  * - (a) `scene.rml` 之體型位移須等於 `BODY_LAYOUT_OFFSETS.short_legs`（網頁、手機兩份）。
  * - (b) 手機首頁與網頁都須把體型傳到舞台與點擊判定，任一端漏傳即失敗。
- *   放養端（overlay-bridge／Kotlin）屬第二階段，尚未納入本守門。
+ *   放養端（App → 原生設定 → Kotlin 引擎）同樣納入。
+ * - (c) Kotlin 與 TS 的點擊範圍以同一份 fixture 對照（Kotlin 端：`OverlayBodyTouchTest.kt`）。
  */
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -136,10 +137,42 @@ describe('點擊範圍依體型調整', () => {
   });
 });
 
-describe('(b) 首頁與網頁皆傳入體型（漏傳即失敗）', () => {
+describe('(c) 點擊範圍 fixture（Kotlin 共用）', () => {
+  const fx = JSON.parse(read('tests', 'fixtures', 'behavior-layer', 'touch-body', 'cases.json')) as {
+    body: { shapeIndex: number; otherDy: number; torsoDy: number };
+    grid: number;
+    cases: Array<{ core: number; local: number; rows: string[] }>;
+  };
+  const LETTER = { head: 'H', back: 'B', tail: 'T' } as const;
+
+  it('體型數值等於短腿版面，且涵蓋全部正式動作', () => {
+    const o = ANDROID_OFFSETS.short_legs;
+    expect(fx.body).toEqual({ shapeIndex: 1, otherDy: o.otherDy / 1024, torsoDy: o.torsoDy / 1024 });
+    const key = (c: number, l: number): string => `${c}/${l}`;
+    expect(fx.cases.map((c) => key(c.core, c.local))).toEqual([
+      ...Object.values(CORE_ANIM_INDEX_MAP).map((c) => key(c, 0)),
+      ...Object.values(LOCAL_MOTION_INDEX_MAP).filter((l) => l !== 0).flatMap((l) => [key(0, l), key(CORE_ANIM_INDEX_MAP.sit, l), key(CORE_ANIM_INDEX_MAP.sleep, l)]),
+    ]);
+  });
+
+  it('逐格與 touchRegion 相同', () => {
+    for (const c of fx.cases) {
+      const rows = Array.from({ length: fx.grid }, (_, j) =>
+        Array.from({ length: fx.grid }, (_, i) => {
+          const r = touchRegion((i + 0.5) / fx.grid, (j + 0.5) / fx.grid, 1, 1, { offsets: ANDROID_OFFSETS.short_legs, coreAnimIndex: c.core, localMotionIndex: c.local });
+          return r === null ? '.' : LETTER[r];
+        }).join(''),
+      );
+      expect(rows, `core ${c.core} local ${c.local}`).toEqual(c.rows);
+    }
+  });
+});
+
+describe('(b) 首頁、網頁與放養皆傳入體型（漏傳即失敗）', () => {
   const strip = (t: string): string => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
   const A = ['apps', 'android-vertical-slice', 'src'];
   const W = ['apps', 'web-vertical-slice', 'src'];
+  const KT = ['apps', 'android-vertical-slice', 'android', 'app', 'src', 'main', 'java', 'com', 'shinuan', 'vslice', 'overlay'];
   /** [端別與接點, 檔案, 必須出現的程式碼] */
   const RULES: ReadonlyArray<readonly [string, string[], RegExp]> = [
     ['手機首頁 → CatStage', [...A, 'screens', 'screens.tsx'], /<CatStage\b[^>]*\bbodyShapeIndex=\{bodyShapeIndexOf\(body\)\}/],
@@ -152,6 +185,13 @@ describe('(b) 首頁與網頁皆傳入體型（漏傳即失敗）', () => {
     ['網頁點擊判定', [...W, 'rive-stage', 'RiveStage.tsx'], /touchRegion\([\s\S]*?\{\s*offsets: BODY_LAYOUT_OFFSETS\[body\],\s*coreAnimIndex: [^,]+,\s*localMotionIndex:/],
     ['網頁掛載寫入', [...W, 'rive-stage', 'stage-controller.ts'], /initialBodyShapeIndex: options\.bodyShapeIndex/],
     ['網頁動作寫入保留體型', [...W, 'rive-stage', 'stage-controller.ts'], /writeProperties\(\{ \.\.\.patch,[^}]*bodyShapeIndex: options\.bodyShapeIndex \?\? 0/],
+    ['放養 App → 橋接', [...A, 'App.tsx'], /overlayRef\.current\?\.start\(\{[^}]*\bbody: overlayBodyOf\(kitten\.genetics\.appearance\)/],
+    ['放養橋接 → 原生設定', [...A, 'overlay', 'overlay-bridge.ts'], /startOverlay\(JSON\.stringify\(\{[^}]*\bbody: kitten\.body\b/],
+    ['放養服務讀取設定', [...KT, 'CatOverlayService.kt'], /body = OverlayBody\.of\(it\.optDouble\("shapeIndex"\), it\.optDouble\("otherDy"\), it\.optDouble\("torsoDy"\)\)/],
+    ['放養第一格前寫入', [...KT, 'CatOverlayService.kt'], /rootView\?\.load\(riv, slots\)\s+rootView\?\.setNumber\("bodyShapeIndex", body\.shapeIndex\)/],
+    ['放養服務 → 引擎（啟動前）', [...KT, 'CatOverlayService.kt'], /e\.body = body[\s\S]*?e\.start\(/],
+    ['放養引擎寫入', [...KT, 'DesktopBehaviorEngine.kt'], /playback\.clearCache\(\)\s+setNum\("bodyShapeIndex", body\.shapeIndex\)/],
+    ['放養點擊判定', [...KT, 'DesktopBehaviorEngine.kt'], /touchRegion\(x, y, body, playback\.num\("coreAnimIndex"\), playback\.num\("localMotionIndex"\)\)/],
   ];
 
   it.each(RULES)('%s', (_, file, re) => {
