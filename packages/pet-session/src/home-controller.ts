@@ -1,7 +1,7 @@
 /**
  * Home Tier 1 互動純邏輯（純 TS，不 import react-native；計時器以依賴注入，Node 可測）。
  *
- * 純前端暫態：互動時長與連戳哈氣數值引用 Game Core 常數（單一來源），不寫存檔。coreAnimIndex 對照：0 idle、3 睡覺、5 摸頭。
+ * 純前端暫態：互動時長與連戳哈氣數值引用 Game Core 常數（單一來源），不寫存檔。coreAnimIndex 對照：0 idle、3 睡覺、5 摸頭、7 玩耍。
  *
  * 重複觸發策略（決定）：摸頭播放中再次摸頭一律「忽略」，不重啟計時，也不給 feedback；播完回 idle 後才可再次觸發。
  *   餵食、喝水只動 feedback，重複觸發會「重啟」feedback 計時。
@@ -24,6 +24,8 @@ import type { HomePose } from './home-pose';
 
 export const PET_MS = BEHAVIOR_CONSTANTS.INTERACTION_DURATION_PET_MS;
 export const SLEEP_BLOCK_MS = 2000;
+/** 玩耍動作與毛線球滾動的長度。 */
+export const PLAY_MS = BEHAVIOR_CONSTANTS.INTERACTION_DURATION_PLAY_MS;
 /** 放碗、倒碗結果提示的顯示時間。 */
 export const FEEDBACK_MS = 2000;
 export const HISS_MS = BEHAVIOR_CONSTANTS.NEGATIVE_REACTION_DURATION_MS;
@@ -33,6 +35,7 @@ export const NOTICE_MS = 3000;
 export const ANIM_IDLE = 0;
 export const ANIM_SLEEP = 3;
 export const ANIM_PET = 5;
+export const ANIM_PLAY = 7;
 
 export const SLEEPING_BLOCK_FEEDBACK = '睡覺中，先叫醒牠';
 
@@ -92,6 +95,8 @@ export interface HomeControllerDeps {
 export interface HomeController {
   getState(): HomeState;
   pet(region?: TouchRegion): Promise<void>;
+  /** 按「玩耍」或點毛線球。 */
+  play(): Promise<void>;
   eat(): Promise<void>;
   sleep(): Promise<void>;
   wake(): Promise<void>;
@@ -271,6 +276,13 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
         return;
       }
       await playTimed(ANIM_PET, PET_MS, region);
+    },
+    async play() {
+      if (disposed || blockedBySleep() || state.hissing === true) return;
+      if (state.coreAnimIndex !== ANIM_IDLE || actionTimer !== null) return; // 播放中：忽略，不重複結算
+      const r = await settle('play');
+      if (r === null || disposed) return;
+      await playTimed(ANIM_PLAY, PLAY_MS);
     },
     eat: () => fill('food'),
     async sleep() {

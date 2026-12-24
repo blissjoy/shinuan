@@ -170,6 +170,23 @@ export const BOWL_TAP_RECTS: Readonly<Record<HomeBowlId, RoomRect>> = Object.fre
   water_bowl: Object.freeze({ left: 48, top: 1036, width: 109.5, height: 108 }),
   food_bowl: Object.freeze({ left: 157.5, top: 1036, width: 109.5, height: 108 }),
 });
+/** 毛線球的點擊範圍：比球大，手指才點得到。 */
+export const BALL_TAP_RECT: RoomRect = Object.freeze({ left: 536, top: 1212, width: 112, height: 112 });
+
+/** 毛線球滾動的關鍵點：`at` 為全程比例，`dx` 為離原位的水平距離（房間座標）；最後回到原位。 */
+export const BALL_ROLL: readonly { readonly at: number; readonly dx: number }[] = Object.freeze([
+  { at: 0, dx: 0 },
+  { at: 0.25, dx: -72 },
+  { at: 0.6, dx: 96 },
+  { at: 0.85, dx: -14 },
+  { at: 1, dx: 0 },
+]);
+/** 滾動距離對應的旋轉角度（度）：不打滑。 */
+export function ballRollDegrees(dx: number): number {
+  const { target } = HOME_PROPS.find((p) => p.id === 'toy_ball_yarn')!;
+  return (dx / ((target.right - target.left) / 2)) * (180 / Math.PI);
+}
+
 /** 點碗面板的範圍：內容貼齊底邊，不蓋住碗。 */
 export const BOWL_PANEL_RECT: RoomRect = Object.freeze({ left: 32, top: 760, width: 704, height: 270 });
 

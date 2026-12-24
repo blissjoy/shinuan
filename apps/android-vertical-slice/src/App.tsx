@@ -907,6 +907,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           }}
           onStageRect={onStageRect}
           onPet={region => void homeRef.current?.pet(region)}
+          onPlay={() => void homeRef.current?.play()}
           onEat={() => void homeRef.current?.eat()}
           onSleepToggle={() => void (home.isSleeping ? homeRef.current?.wake() : homeRef.current?.sleep())}
           onWater={() => void homeRef.current?.water()}

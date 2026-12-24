@@ -2,10 +2,12 @@
  * 各畫面（只負責顯示與點擊；流程狀態由 App 透過 `@shinuan/adoption-flow` 派發）。
  * 不 import `@shinuan/cat-rive-web`／`@rive-app/webgl2`（Q3 規則①）；Rive 一律經由 `RiveStage`。
  */
-import { Fragment, type CSSProperties, type Ref } from 'react';
+import { Fragment, useEffect, useRef, type CSSProperties, type Ref } from 'react';
 import type { KittenView } from '@shinuan/adoption-flow';
 import type { TouchRegion } from '@shinuan/cat-rive-bridge';
 import {
+  BALL_ROLL,
+  BALL_TAP_RECT,
   BOWL_KIND,
   BOWL_PANEL_RECT,
   BOWL_TAP_RECTS,
@@ -18,6 +20,8 @@ import {
   HOME_ROOM_VIEW,
   HOME_SHADOW_LAYERS,
   HOME_STAGE_MAX_WIDTH,
+  PLAY_MS,
+  ballRollDegrees,
   bowlFreshnessLayer,
   bowlPanel,
   catRoomRect,
@@ -30,6 +34,7 @@ import {
   homeFeedbackText,
   homeInteractionDisabled,
   homeStageTapDisabled,
+  isBallRolling,
   isHomeSleeping,
   propShadowLayers,
   toStagePercent,
@@ -39,6 +44,7 @@ import {
   type HomeBowlId,
   type HomeCareView,
   type HomeFurnitureId,
+  type HomeProp,
   type HomePropImageId,
   type HomeState,
   type NeedsAndCoins,
@@ -126,6 +132,29 @@ function Shadow({ layer }: { layer: ShadowLayer }): React.JSX.Element {
   return <div className="home-layer home-shadow" aria-hidden="true" style={{ ...at(layer.rect), backgroundColor: layer.color }} />;
 }
 
+/** 毛線球：影子跟著左右移動，球身另外旋轉。滾動路線由共用的 `BALL_ROLL` 決定。 */
+function YarnBall({ prop, rolling, sleeping }: { prop: HomeProp; rolling: boolean; sleeping: boolean }): React.JSX.Element {
+  const box = useRef<HTMLDivElement>(null);
+  const ball = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    if (!rolling || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const timing = { duration: PLAY_MS, easing: 'linear' };
+    const runs = [
+      box.current?.animate(BALL_ROLL.map(({ at: offset, dx }) => ({ offset, easing: 'ease-in-out', transform: `translateX(${(dx / HOME_ROOM_SIZE.width) * 100}%)` })), timing),
+      ball.current?.animate(BALL_ROLL.map(({ at: offset, dx }) => ({ offset, easing: 'ease-in-out', transform: `rotate(${ballRollDegrees(dx)}deg)` })), timing),
+    ];
+    return () => runs.forEach((run) => run?.cancel());
+  }, [rolling]);
+  const rect = furnitureImageRect(prop);
+  return (
+    <div ref={box} className="home-layer home-ball" data-testid="home-prop-toy_ball_yarn" data-image="toy_ball_yarn">
+      {propShadowLayers(prop).map((layer, i) => <Shadow key={i} layer={layer} />)}
+      <img ref={ball} className="home-layer" style={at(rect)} src={toy_ball_yarn} alt="" aria-hidden="true" />
+      {sleeping && <NightTint rect={rect} url={toy_ball_yarn} />}
+    </div>
+  );
+}
+
 interface HomeScreenProps {
   readonly name: string;
   readonly kitten: KittenView;
@@ -142,6 +171,7 @@ interface HomeScreenProps {
   readonly stageRef: Ref<HomeStageHandle>;
   readonly onStageReady: () => void;
   readonly onPet: (region?: TouchRegion) => void;
+  readonly onPlay: () => void;
   readonly onEat: () => void;
   readonly onWater: () => void;
   readonly onSleepToggle: () => void;
@@ -170,12 +200,13 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
             </Fragment>
           );
         })}
-        {HOME_PROPS.flatMap((p) => propShadowLayers(p).map((layer, i) => <Shadow key={`${p.id}-${i}`} layer={layer} />))}
+        {HOME_PROPS.filter((p) => p.id !== 'toy_ball_yarn').flatMap((p) => propShadowLayers(p).map((layer, i) => <Shadow key={`${p.id}-${i}`} layer={layer} />))}
         {HOME_PROPS.map((p) => {
+          if (p.id === 'toy_ball_yarn') return <YarnBall key={p.id} prop={p} rolling={isBallRolling(home)} sleeping={sleeping} />;
           const rect = furnitureImageRect(p);
           const visible = visiblePropImage(p.id, bowlLevels);
-          const freshness = p.id === 'toy_ball_yarn' || care === null ? null : care.bowls[BOWL_KIND[p.id]].freshness;
-          const stale = p.id === 'toy_ball_yarn' ? null : bowlFreshnessLayer(p, bowlLevels[p.id], freshness);
+          const freshness = care === null ? null : care.bowls[BOWL_KIND[p.id]].freshness;
+          const stale = bowlFreshnessLayer(p, bowlLevels[p.id], freshness);
           return (
             <div key={p.id} data-testid={`home-prop-${p.id}`} data-image={visible} data-freshness={freshness ?? undefined}>
               {/* 各狀態圖先全部載入、只切換顯示，換圖時才不會閃一下空白。 */}
@@ -192,8 +223,9 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
           <RiveStage kitten={kitten} stageRef={props.stageRef} onReady={props.onStageReady} onStageTap={homeStageTapDisabled(props.futureLocked) ? undefined : props.onPet} />
         </div>
         {care !== null && !homeStageTapDisabled(props.futureLocked) && (Object.keys(BOWL_TAP_RECTS) as HomeBowlId[]).map((id) => (
-          <button key={id} type="button" className="home-bowl-tap" style={at(BOWL_TAP_RECTS[id])} aria-label={id === 'food_bowl' ? '飼料碗' : '水碗'} onClick={() => props.onBowl(BOWL_KIND[id])} data-testid={`btn-${id}`} />
+          <button key={id} type="button" className="home-prop-tap" style={at(BOWL_TAP_RECTS[id])} aria-label={id === 'food_bowl' ? '飼料碗' : '水碗'} onClick={() => props.onBowl(BOWL_KIND[id])} data-testid={`btn-${id}`} />
         ))}
+        {!homeStageTapDisabled(props.futureLocked) && <button type="button" className="home-prop-tap" style={at(BALL_TAP_RECT)} aria-label="毛線球" onClick={props.onPlay} data-testid="btn-toy_ball_yarn" />}
         {cueId !== null && <img className="home-cue" style={at(cueRoomRect(true))} alt="" aria-hidden="true" src={ICON_URLS[cueId]} />}
         {panel !== null && (
           <div className="home-bowl-panel-area" style={at(BOWL_PANEL_RECT)}>
@@ -225,6 +257,9 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
         <div className="nav-row" role="group" aria-label="照護互動">
           <Button kind="secondary" onClick={() => props.onPet()} disabled={off.pet} testId="btn-home-pet">
             {HOME_ACTION_LABELS.pet}
+          </Button>
+          <Button kind="secondary" onClick={props.onPlay} disabled={off.play} testId="btn-home-play">
+            {HOME_ACTION_LABELS.play}
           </Button>
           <Button kind="secondary" onClick={props.onEat} disabled={off.eat} testId="btn-home-eat">
             {HOME_ACTION_LABELS.eat}

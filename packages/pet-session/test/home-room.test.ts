@@ -14,7 +14,11 @@ import {
   cueRoomRect,
   furnitureImageRect,
   bowlFreshnessLayer,
+  HOME_ROOM_SIZE,
+  BALL_ROLL,
+  BALL_TAP_RECT,
   BOWL_PANEL_RECT,
+  ballRollDegrees,
   BOWL_TAP_RECTS,
   homeStageSize,
   propImagePath,
@@ -268,5 +272,27 @@ describe('舞台百分比', () => {
       expect((percent.width * width) / 100).toBeCloseTo(dp.width);
       expect((percent.height * height) / 100).toBeCloseTo(dp.height);
     }
+  });
+});
+
+describe('毛線球滾動', () => {
+  const ball = HOME_PROPS.find((p) => p.id === 'toy_ball_yarn')!;
+
+  it('從原位出發、回到原位，全程不出房間', () => {
+    expect(BALL_ROLL[0]).toEqual({ at: 0, dx: 0 });
+    expect(BALL_ROLL.at(-1)).toEqual({ at: 1, dx: 0 });
+    for (const [i, k] of BALL_ROLL.entries()) {
+      if (i > 0) expect(k.at).toBeGreaterThan(BALL_ROLL[i - 1]!.at);
+      expect(ball.target.left + k.dx).toBeGreaterThan(0);
+      expect(ball.target.right + k.dx).toBeLessThan(HOME_ROOM_SIZE.width);
+    }
+  });
+
+  it('滾一圈的距離剛好轉 360 度；點擊範圍包住球', () => {
+    expect(ballRollDegrees((ball.target.right - ball.target.left) * Math.PI)).toBeCloseTo(360, 6);
+    expect(BALL_TAP_RECT.left).toBeLessThanOrEqual(ball.target.left);
+    expect(BALL_TAP_RECT.left + BALL_TAP_RECT.width).toBeGreaterThanOrEqual(ball.target.right);
+    expect(BALL_TAP_RECT.top).toBeLessThanOrEqual(ball.target.top);
+    expect(BALL_TAP_RECT.top + BALL_TAP_RECT.height).toBeGreaterThanOrEqual(ball.target.bottom);
   });
 });

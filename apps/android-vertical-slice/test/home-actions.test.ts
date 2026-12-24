@@ -6,6 +6,9 @@ import {
   HISS_MS,
   NOTICE_MS,
   PET_MS,
+  PLAY_MS,
+  homeCueIcon,
+  isBallRolling,
   SLEEPING_BLOCK_FEEDBACK,
   createHomeController,
   formatNeedsLine,
@@ -60,6 +63,35 @@ describe('home-actions', () => {
     advance(1);
     expect(c.getState().coreAnimIndex).toBe(0);
     expect(applied).toEqual([5, 0]);
+  });
+
+  it('玩耍：貓播 7、球滾動並顯示球圖示；播放中重複按不重複結算；結束後回到站立', async () => {
+    const calls: InteractKind[] = [];
+    const { c, advance, applied } = setup(async (k) => (calls.push(k), { ok: true, hiss: false }));
+    await c.play();
+    await c.play();
+    expect(calls).toEqual(['play']);
+    expect(isBallRolling(c.getState())).toBe(true);
+    expect(homeCueIcon(c.getState())).toBe('ball');
+    advance(PLAY_MS);
+    expect(isBallRolling(c.getState())).toBe(false);
+    expect(applied).toEqual([7, 0]);
+  });
+
+  it('睡覺中與哈氣中不能玩；結算失敗時球不滾', async () => {
+    const calls: InteractKind[] = [];
+    const asleep = setup(async (k) => (calls.push(k), { ok: true, hiss: false }));
+    await asleep.c.sleep();
+    await asleep.c.play();
+    expect(calls).toEqual([]);
+    const angry = setup(async () => ({ ok: true, hiss: true }));
+    await angry.c.pet('tail');
+    await angry.c.play();
+    expect(isBallRolling(angry.c.getState())).toBe(false);
+    const failed = setup(async () => ({ ok: false, message: 'x' }));
+    await failed.c.play();
+    expect(isBallRolling(failed.c.getState())).toBe(false);
+    expect(failed.applied).toEqual([]);
   });
 
   it('播放中重複 pet 被忽略，不重啟計時；餵食不打斷摸頭', async () => {

@@ -214,7 +214,7 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       showNeeds(r.needsAndCoins);
       showCare(sess, sample);
       syncCritical();
-      if (kind !== 'pet' && kind !== 'poke') idlePlayer?.pollNow(); // 放碗後貓可能立刻去吃
+      if (kind !== 'pet' && kind !== 'poke' && kind !== 'play') idlePlayer?.pollNow(); // 放碗後貓可能立刻去吃
       return outcomeFromSession(r);
     });
 

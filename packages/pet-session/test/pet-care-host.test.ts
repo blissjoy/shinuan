@@ -360,6 +360,15 @@ describe('貓碗與連續照顧', () => {
     expect(rewards).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 60]);
   });
 
+  it('玩耍走既有規則：心情與積分增加，並算入當天陪伴', async () => {
+    const p = await bootWith((s) => ({ ...s, pet: { ...s.pet, needs: { ...s.pet.needs, mood: 50 } } }));
+    const before = p.pet()!;
+    expect((await p.host.interact('play')).ok).toBe(true);
+    expect(p.pet()!.needs.mood).toBeGreaterThan(before.needs.mood);
+    expect(p.pet()!.coins).toBeGreaterThan(before.coins);
+    expect(p.seen.care!.streak.interacted).toBe(true);
+  });
+
   it('中斷一天後，進度立即顯示 0 天', async () => {
     const p = await bootWith();
     for (const kind of ['eat', 'water', 'pet'] as const) await p.host.interact(kind);

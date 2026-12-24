@@ -487,6 +487,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
           stageRef={stageRef}
           onStageReady={onStageReady}
           onPet={(region) => void homeRef.current?.pet(region)}
+          onPlay={() => void homeRef.current?.play()}
           onEat={() => void homeRef.current?.eat()}
           onWater={() => void homeRef.current?.water()}
           onSleepToggle={() => void (home.isSleeping ? homeRef.current?.wake() : homeRef.current?.sleep())}

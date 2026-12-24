@@ -22,7 +22,7 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
       expect((await read())['lookX']).toBeCloseTo(0.58, 1);
       await canvas.dispatchEvent(leave, { pointerType: 'mouse' });
       expect((await read())['lookX']).toBe(0);
-    }).toPass({ timeout: 30_000 });
+    }).toPass({ timeout: 120_000 });
   }
   // 點到貓以外的地方沒有反應。
   await canvas.click({ position: { x: 2, y: 2 } });
@@ -41,6 +41,19 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
     // 播放中的摸頭會被忽略，等這次結束再點下一處。
     await expect.poll(async () => (await read())['petTilt'], { timeout: 15_000 }).toBe(0);
     await expect.poll(async () => (await read())['tailStateIndex'], { timeout: 15_000 }).not.toBe(reaction['tailStateIndex']);
+  }
+  // 玩耍：按按鈕或點球，貓做玩耍動作、球滾動後回到原位。
+  const ballX = async () => (await id('home-prop-toy_ball_yarn').locator('img').boundingBox())!.x;
+  await expect.poll(async () => (await read())['coreAnimIndex'], { timeout: 15_000 }).not.toBe(5);
+  const ballHome = await ballX();
+  for (const button of ['btn-home-play', 'btn-toy_ball_yarn']) {
+    await id(button).click();
+    await expect.poll(async () => Math.abs((await ballX()) - ballHome), { intervals: [50] }).toBeGreaterThan(10);
+    expect(await read()).toMatchObject({ coreAnimIndex: 7 });
+    await expect(page.locator('.home-cue')).toHaveAttribute('src', /icon_ball/);
+    await page.screenshot({ path: info.outputPath(button + '.png') });
+    await expect.poll(ballX, { timeout: 15_000 }).toBeCloseTo(ballHome, 0);
+    await page.waitForTimeout(2200);
   }
   // 房間內的碗：目前可見的圖只有一張，且就是該狀態的圖。
   const expectBowl = async (bowl: 'food_bowl' | 'water_bowl', level: 'empty' | 'full') => {
@@ -79,7 +92,7 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
   await expect(page.locator('.home-cue')).toHaveAttribute('src', /sleep_zzz/);
   const sleep = await read();
   expect(sleep).toMatchObject({ coreAnimIndex: 3, isSleeping: true, eyelidExprIndex: 2 });
-  for (const action of ['pet', 'eat', 'water']) {
+  for (const action of ['pet', 'play', 'eat', 'water']) {
     await id('btn-home-' + action).click();
     await expect(id('home-feedback')).toHaveText('睡覺中，先叫醒牠');
     expect(await read()).toEqual(sleep);

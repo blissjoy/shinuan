@@ -1566,6 +1566,7 @@ select {
   pointer-events: none;
 }
 .home-shadow { border-radius: 50%; }
+.home-ball { inset: 0; }
 .home-night-tint { mask-size: 100% 100%; }
 
 .home-cat { position: absolute; }
@@ -1590,8 +1591,8 @@ select {
   object-fit: contain;
 }
 
-/* 貓碗：點擊範圍與說明面板（#350） */
-.home-bowl-tap {
+/* 道具點擊範圍與貓碗說明面板（#350） */
+.home-prop-tap {
   position: absolute;
   padding: 0;
   border: 0;
