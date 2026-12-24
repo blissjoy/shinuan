@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "layer": "BRIDGE",
+  "side": "app",
+  "name": "app-seq-and-unknown-fields",
+  "source": "BEHAVIOR-LAYER-CONTRACT.md §7.2 型別、§6.3（未知欄位忽略）；design.md（#325 PR-2） §2.2。tick 只推進時間、不寫存檔（D-263-61 P-7）。",
+  "initial": {
+    "savedGameState": {
+      "ref": "adopted-default"
+    },
+    "clock": {
+      "wallMs": 1796097600000,
+      "timezoneOffsetMinutes": 480
+    },
+    "seed": "bridge"
+  },
+  "steps": [
+    {
+      "atUptimeMs": 1000,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 1,
+        "nowMs": 1796097601000,
+        "timezoneOffsetMinutes": 480,
+        "reason": "tick",
+        "stimuli": [],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "schemaVersion": 1,
+          "sessionId": "overlay:1796097600000",
+          "seq": 1,
+          "clockState": "ok",
+          "changed": true,
+          "isHealthCritical": false
+        },
+        "state": {
+          "saveWrites": 0,
+          "lastSimulatedAt": 1796097601000,
+          "coins": "unchanged"
+        }
+      }
+    },
+    {
+      "atUptimeMs": 2000,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 2,
+        "nowMs": 1796097602000,
+        "timezoneOffsetMinutes": 480,
+        "reason": "tick",
+        "stimuli": [],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        },
+        "futureField": {
+          "a": 1
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "seq": 2,
+          "clockState": "ok"
+        },
+        "state": {
+          "saveWrites": 0,
+          "lastSimulatedAt": 1796097602000
+        }
+      }
+    }
+  ]
+}

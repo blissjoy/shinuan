@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "layer": "BRIDGE",
+  "side": "client",
+  "name": "client-session-id-mismatch",
+  "source": "design.md（#325 PR-2） §2.3 規則 1：reply.sessionId 與本次不同即丟棄（懸浮窗服務重啟後的舊回覆）。",
+  "initial": {
+    "sessionId": "overlay:1796097600000",
+    "clock": {
+      "wallMs": 1796097600000,
+      "timezoneOffsetMinutes": 480
+    }
+  },
+  "steps": [
+    {
+      "atUptimeMs": 1000,
+      "request": {
+        "reason": "tick",
+        "stimuli": [],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "request": {
+          "schemaVersion": 1,
+          "sessionId": "overlay:1796097600000",
+          "seq": 1,
+          "nowMs": 1796097601000,
+          "timezoneOffsetMinutes": 480,
+          "reason": "tick",
+          "stimuli": [],
+          "motion": {
+            "phase": "grounded",
+            "platformId": null
+          },
+          "affordances": {
+            "canWalk": true,
+            "canJump": false,
+            "onPlatform": true
+          }
+        },
+        "mode": "NORMAL"
+      }
+    },
+    {
+      "atUptimeMs": 1010,
+      "reply": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796000000000",
+        "seq": 1,
+        "clockState": "ok",
+        "decision": {
+          "animationId": "idle",
+          "tailState": "neutral",
+          "iconIds": [],
+          "soundId": null,
+          "durationMs": 0
+        },
+        "isHealthCritical": false,
+        "startedAt": 1796097601010,
+        "endsAt": null,
+        "changed": false,
+        "motionIntent": "hold",
+        "rive": {
+          "coreAnimIndex": 0,
+          "localMotionIndex": 0,
+          "isSleeping": false,
+          "tailStateIndex": 0,
+          "eyelidExprIndex": 0,
+          "mouthExprIndex": 0
+        }
+      },
+      "expect": {
+        "applied": false,
+        "dropped": "SESSION_MISMATCH",
+        "mode": "NORMAL"
+      }
+    },
+    {
+      "atUptimeMs": 1020,
+      "reply": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 1,
+        "clockState": "ok",
+        "decision": {
+          "animationId": "idle",
+          "tailState": "neutral",
+          "iconIds": [],
+          "soundId": null,
+          "durationMs": 0
+        },
+        "isHealthCritical": false,
+        "startedAt": 1796097601020,
+        "endsAt": null,
+        "changed": false,
+        "motionIntent": "hold",
+        "rive": {
+          "coreAnimIndex": 0,
+          "localMotionIndex": 0,
+          "isSleeping": false,
+          "tailStateIndex": 0,
+          "eyelidExprIndex": 0,
+          "mouthExprIndex": 0
+        }
+      },
+      "expect": {
+        "applied": true,
+        "mode": "NORMAL"
+      }
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "layer": "BRIDGE",
+  "side": "app",
+  "name": "app-exception-cold-start",
+  "source": "BEHAVIOR-LAYER-CONTRACT.md §7.3 第 4 點（任何例外仍須回覆；冷啟動回安全 idle、changed:false；之後沿用上一個有效 decision）；design.md（#325 PR-2） §3.2 第 7 點。control 'bridgeThrowsOn' 令 Game Session 結算拋例外。",
+  "initial": {
+    "savedGameState": {
+      "ref": "adopted-default"
+    },
+    "clock": {
+      "wallMs": 1796097600000,
+      "timezoneOffsetMinutes": 480
+    },
+    "seed": "bridge"
+  },
+  "steps": [
+    {
+      "atUptimeMs": 500,
+      "control": "bridgeThrowsOn"
+    },
+    {
+      "atUptimeMs": 1000,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 1,
+        "nowMs": 1796097601000,
+        "timezoneOffsetMinutes": 480,
+        "reason": "touch",
+        "stimuli": [
+          {
+            "kind": "touch",
+            "region": "head"
+          }
+        ],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "seq": 1,
+          "changed": false,
+          "endsAt": null,
+          "motionIntent": "hold",
+          "decision": {
+            "animationId": "idle",
+            "tailState": "neutral",
+            "iconIds": [],
+            "soundId": null
+          }
+        },
+        "state": {
+          "saveWrites": 0,
+          "coins": "unchanged"
+        }
+      }
+    },
+    {
+      "atUptimeMs": 1500,
+      "control": "bridgeThrowsOff"
+    },
+    {
+      "atUptimeMs": 2000,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 2,
+        "nowMs": 1796097602000,
+        "timezoneOffsetMinutes": 480,
+        "reason": "touch",
+        "stimuli": [
+          {
+            "kind": "touch",
+            "region": "head"
+          }
+        ],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "changed": true,
+          "decision": {
+            "animationId": "pet"
+          }
+        },
+        "state": {
+          "coins": "increased"
+        }
+      }
+    },
+    {
+      "atUptimeMs": 2100,
+      "control": "bridgeThrowsOn"
+    },
+    {
+      "atUptimeMs": 2200,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 3,
+        "nowMs": 1796097602200,
+        "timezoneOffsetMinutes": 480,
+        "reason": "tick",
+        "stimuli": [],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "seq": 3,
+          "changed": false,
+          "startedAt": 1796097602000,
+          "decision": {
+            "animationId": "pet"
+          }
+        },
+        "state": {
+          "saveWrites": 0
+        }
+      }
+    }
+  ]
+}

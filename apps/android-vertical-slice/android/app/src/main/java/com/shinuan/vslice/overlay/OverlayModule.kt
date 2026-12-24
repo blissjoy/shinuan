@@ -20,7 +20,8 @@ import java.io.File
 import java.lang.ref.WeakReference
 
 /**
- * 桌面懸浮窗 JS 橋（#248 Stage 1）。模組名稱 `ShinuanOverlay`；事件 `ShinuanOverlayStateChanged`。
+ * 桌面懸浮窗 JS 橋（#248 Stage 1）。模組名稱 `ShinuanOverlay`；事件 `ShinuanOverlayStateChanged`、
+ * `ShinuanBehaviorRequest`（#325 PR-2c，由 `submitBehaviorDecision` 回覆）。
  *
  * 錯誤碼：E_OVERLAY_PERMISSION（未授權 SYSTEM_ALERT_WINDOW）、E_OVERLAY_ASSETS（資產準備失敗）、
  * E_OVERLAY_RUNNING（放養中不可重新準備資產）、E_OVERLAY（其他）。
@@ -274,6 +275,12 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
     promise.resolve(m)
   }
 
+  /** App 端 Game Core 的回覆（JSON）；轉主執行緒交給執行中的 Service，不在或已停止時忽略。 */
+  @ReactMethod
+  fun submitBehaviorDecision(replyJson: String) {
+    Handler(Looper.getMainLooper()).post { CatOverlayService.deliverBridgeReply(replyJson) }
+  }
+
   // NativeEventEmitter 需要
   @ReactMethod
   fun addListener(eventName: String) {}
@@ -309,6 +316,7 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
   companion object {
     const val NAME = "ShinuanOverlay"
     const val EVENT_STATE_CHANGED = "ShinuanOverlayStateChanged"
+    const val EVENT_BEHAVIOR_REQUEST = "ShinuanBehaviorRequest"
     private const val TAG = "OverlayModule"
     private val SAFE_UNIQUE_NAME = Regex("^[A-Za-z0-9_-]+$")
     private val RES_NAME = Regex("^[a-z0-9_]+$")
@@ -327,6 +335,22 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
         rc.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java).emit(EVENT_STATE_CHANGED, m)
       } catch (e: Exception) {
         Log.w(TAG, "emitState 失敗：${e.message}")
+      }
+    }
+
+    /** 送出行為橋接請求；沒有有效 React 實例或拋錯時回 false（客戶端據此降級）。 */
+    fun emitBehaviorRequest(payload: String): Boolean {
+      return try {
+        val rc = reactContextRef?.get()
+        if (rc == null || !rc.hasActiveReactInstance()) {
+          false
+        } else {
+          rc.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java).emit(EVENT_BEHAVIOR_REQUEST, payload)
+          true
+        }
+      } catch (e: Exception) {
+        Log.w(TAG, "emitBehaviorRequest 失敗：${e.message}")
+        false
       }
     }
   }

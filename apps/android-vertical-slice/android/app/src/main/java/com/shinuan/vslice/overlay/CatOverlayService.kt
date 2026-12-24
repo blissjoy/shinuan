@@ -45,6 +45,7 @@ class CatOverlayService : Service() {
   companion object {
     private const val TAG = "CatOverlayService"
     private const val TAG_DIAG = "ShinuanOverlay"
+    private const val TAG_BRIDGE = "ShinuanBridge"
     private const val WATCHDOG_INTERVAL_MS = 1000L
     private const val STALL_MS = 1500L
     const val ACTION_START = "com.shinuan.vslice.overlay.START"
@@ -78,6 +79,14 @@ class CatOverlayService : Service() {
     @Volatile var presetId: String = PerchPreset.DEFAULT.id
 
     fun assetDir(context: Context): File = File(context.filesDir, ASSET_DIR_NAME)
+
+    /** 執行中的服務；只在主執行緒讀寫。 */
+    private var activeService: CatOverlayService? = null
+
+    /** 由 OverlayModule 在主執行緒呼叫；服務不在或已停止時忽略。 */
+    fun deliverBridgeReply(replyJson: String) {
+      activeService?.onBridgeReply(replyJson)
+    }
   }
 
   private val mainHandler = Handler(Looper.getMainLooper())
@@ -143,6 +152,17 @@ class CatOverlayService : Service() {
       } finally {
         scheduleTick()
       }
+    }
+  }
+
+  private fun onBridgeReply(replyJson: String) {
+    val e = engine ?: return
+    if (!engineActive) return
+    try {
+      e.onBridgeReply(replyJson)
+    } catch (t: Throwable) {
+      Log.e(TAG_BRIDGE, "套用回覆例外，引擎改回落復原", t)
+      runCatching { e.recoverAfterError() }
     }
   }
 
@@ -261,10 +281,23 @@ class CatOverlayService : Service() {
     lastScreenW = b.width()
     lastScreenH = b.height()
     val params = layoutParams ?: return
-    // L2 物理亂數種子（D-263-52 P-6）：overlay:L2:<啟動時 Unix ms>；L1 沿用預設 Random.Default
+    // L2 物理亂數種子（D-263-52 P-6）：overlay:L2:<啟動時 Unix ms>；L3 生命動畫用獨立種子
+    val startedAt = System.currentTimeMillis()
+    val client = com.shinuan.vslice.overlay.bridge.BehaviorBridgeClient(
+      uptimeMs = { android.os.SystemClock.uptimeMillis() },
+      wallMs = { System.currentTimeMillis() },
+      tzMinutes = { ms -> java.util.TimeZone.getDefault().getOffset(ms) / 60_000 },
+      // 鎖屏期間不送：回 true 只是略過，不視為 React 端不可用而降級
+      send = { screenPaused || OverlayModule.emitBehaviorRequest(it) },
+      log = { Log.i(TAG_BRIDGE, it) },
+      trace = { if (Log.isLoggable(TAG_BRIDGE, Log.DEBUG)) Log.d(TAG_BRIDGE, it) },
+    )
     val e = DesktopBehaviorEngine(
       engineOutput,
-      motionRng = com.shinuan.vslice.overlay.motion.createSeededMotionRandom("overlay:L2:" + System.currentTimeMillis()),
+      client,
+      uptimeMs = { android.os.SystemClock.uptimeMillis() },
+      motionRng = com.shinuan.vslice.overlay.motion.createSeededMotionRandom("overlay:L2:$startedAt"),
+      lifeRng = com.shinuan.vslice.overlay.motion.createSeededMotionRandom("overlay:L3:$startedAt"),
     )
     e.setScreen(b.width().toFloat(), b.height().toFloat(), sizePx * CAT_WIDTH_FRACTION)
     e.setPlatforms(PerchGrid.createPlatforms(PerchPreset.fromId(presetId)))
@@ -342,6 +375,7 @@ class CatOverlayService : Service() {
     }
 
     running = true
+    activeService = this
     kittenId = id
     pendingStopReason = "stopped"
     try {
@@ -406,8 +440,7 @@ class CatOverlayService : Service() {
     rootView = view
     touchController = OverlayTouchController(
       view, wm, params, { screenBounds() },
-      onCancel = { engine?.cancelTapSequence() },
-      onTap = { x, y -> if (engineActive) engine?.onTap(x, y) },
+      onTap = { x, y -> if (engineActive && !screenPaused) engine?.onTap(x, y) },
       onDragStart = { if (engineActive) engine?.onDragStart() },
       onDragMove = { x, y ->
         if (engineActive) engine?.onDragMove(x + sizePx / 2f, y + sizePx * FOOT_FRACTION)
@@ -492,6 +525,7 @@ class CatOverlayService : Service() {
     receiver?.let { runCatching { unregisterReceiver(it) } }
     receiver = null
     engineActive = false
+    if (activeService === this) activeService = null
     mainHandler.removeCallbacksAndMessages(null)
     pauseTick()
     engine = null

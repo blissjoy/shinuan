@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "layer": "BRIDGE",
+  "side": "app",
+  "name": "app-rollback-over-5000",
+  "source": "D-263-20（回退 <= 5000 ms 夾值、超過重建）、D-263-61 P-3 B（仍早於寵物時間者回 rollback_frozen，不推進、不計分，追上後恢復）；BEHAVIOR-LAYER-CONTRACT.md §7.3 第 3 點；design.md（#325 PR-2） §3.3。",
+  "initial": {
+    "savedGameState": {
+      "ref": "adopted-default"
+    },
+    "clock": {
+      "wallMs": 1796097600000,
+      "timezoneOffsetMinutes": 480
+    },
+    "seed": "bridge"
+  },
+  "steps": [
+    {
+      "atUptimeMs": 60000,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 1,
+        "nowMs": 1796097660000,
+        "timezoneOffsetMinutes": 480,
+        "reason": "tick",
+        "stimuli": [],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "clockState": "ok"
+        },
+        "state": {
+          "lastSimulatedAt": 1796097660000
+        }
+      }
+    },
+    {
+      "atUptimeMs": 61000,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 2,
+        "nowMs": 1796097655000,
+        "timezoneOffsetMinutes": 480,
+        "reason": "tick",
+        "stimuli": [],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "clockState": "ok"
+        },
+        "state": {
+          "lastSimulatedAt": 1796097660000
+        }
+      }
+    },
+    {
+      "atUptimeMs": 62000,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 3,
+        "nowMs": 1796097654999,
+        "timezoneOffsetMinutes": 480,
+        "reason": "touch",
+        "stimuli": [
+          {
+            "kind": "touch",
+            "region": "head"
+          }
+        ],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "clockState": "rollback_frozen",
+          "changed": false
+        },
+        "state": {
+          "saveWrites": 0,
+          "coins": "unchanged",
+          "mood": "unchanged",
+          "lastSimulatedAt": 1796097660000
+        }
+      }
+    },
+    {
+      "atUptimeMs": 70000,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 4,
+        "nowMs": 1796097670000,
+        "timezoneOffsetMinutes": 480,
+        "reason": "touch",
+        "stimuli": [
+          {
+            "kind": "touch",
+            "region": "head"
+          }
+        ],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "clockState": "ok",
+          "decision": {
+            "animationId": "pet"
+          }
+        },
+        "state": {
+          "saveWrites": 1,
+          "coins": "increased",
+          "lastSimulatedAt": 1796097670000
+        }
+      }
+    }
+  ]
+}

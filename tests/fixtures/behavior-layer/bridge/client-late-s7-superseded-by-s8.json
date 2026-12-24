@@ -1,0 +1,607 @@
+{
+  "schemaVersion": 1,
+  "layer": "BRIDGE",
+  "side": "client",
+  "name": "client-late-s7-superseded-by-s8",
+  "source": "BEHAVIOR-LAYER-CONTRACT.md §7.2 序號第 2 條範例末句：「若之後又送出 s8（觸碰），s7 不再是最後一個含刺激的請求，其遲到回覆也改為丟棄。」seq 1～6 為鋪陳。",
+  "initial": {
+    "sessionId": "overlay:1796097600000",
+    "clock": {
+      "wallMs": 1796097600000,
+      "timezoneOffsetMinutes": 480
+    }
+  },
+  "steps": [
+    {
+      "atUptimeMs": 1000,
+      "request": {
+        "reason": "tick",
+        "stimuli": [],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "request": {
+          "schemaVersion": 1,
+          "sessionId": "overlay:1796097600000",
+          "seq": 1,
+          "nowMs": 1796097601000,
+          "timezoneOffsetMinutes": 480,
+          "reason": "tick",
+          "stimuli": [],
+          "motion": {
+            "phase": "grounded",
+            "platformId": null
+          },
+          "affordances": {
+            "canWalk": true,
+            "canJump": false,
+            "onPlatform": true
+          }
+        },
+        "mode": "NORMAL"
+      }
+    },
+    {
+      "atUptimeMs": 1010,
+      "reply": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 1,
+        "clockState": "ok",
+        "decision": {
+          "animationId": "idle",
+          "tailState": "neutral",
+          "iconIds": [],
+          "soundId": null,
+          "durationMs": 0
+        },
+        "isHealthCritical": false,
+        "startedAt": 1796097601010,
+        "endsAt": null,
+        "changed": false,
+        "motionIntent": "hold",
+        "rive": {
+          "coreAnimIndex": 0,
+          "localMotionIndex": 0,
+          "isSleeping": false,
+          "tailStateIndex": 0,
+          "eyelidExprIndex": 0,
+          "mouthExprIndex": 0
+        }
+      },
+      "expect": {
+        "applied": true,
+        "mode": "NORMAL"
+      }
+    },
+    {
+      "atUptimeMs": 2000,
+      "request": {
+        "reason": "tick",
+        "stimuli": [],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "request": {
+          "schemaVersion": 1,
+          "sessionId": "overlay:1796097600000",
+          "seq": 2,
+          "nowMs": 1796097602000,
+          "timezoneOffsetMinutes": 480,
+          "reason": "tick",
+          "stimuli": [],
+          "motion": {
+            "phase": "grounded",
+            "platformId": null
+          },
+          "affordances": {
+            "canWalk": true,
+            "canJump": false,
+            "onPlatform": true
+          }
+        },
+        "mode": "NORMAL"
+      }
+    },
+    {
+      "atUptimeMs": 2010,
+      "reply": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 2,
+        "clockState": "ok",
+        "decision": {
+          "animationId": "idle",
+          "tailState": "neutral",
+          "iconIds": [],
+          "soundId": null,
+          "durationMs": 0
+        },
+        "isHealthCritical": false,
+        "startedAt": 1796097602010,
+        "endsAt": null,
+        "changed": false,
+        "motionIntent": "hold",
+        "rive": {
+          "coreAnimIndex": 0,
+          "localMotionIndex": 0,
+          "isSleeping": false,
+          "tailStateIndex": 0,
+          "eyelidExprIndex": 0,
+          "mouthExprIndex": 0
+        }
+      },
+      "expect": {
+        "applied": true,
+        "mode": "NORMAL"
+      }
+    },
+    {
+      "atUptimeMs": 3000,
+      "request": {
+        "reason": "tick",
+        "stimuli": [],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "request": {
+          "schemaVersion": 1,
+          "sessionId": "overlay:1796097600000",
+          "seq": 3,
+          "nowMs": 1796097603000,
+          "timezoneOffsetMinutes": 480,
+          "reason": "tick",
+          "stimuli": [],
+          "motion": {
+            "phase": "grounded",
+            "platformId": null
+          },
+          "affordances": {
+            "canWalk": true,
+            "canJump": false,
+            "onPlatform": true
+          }
+        },
+        "mode": "NORMAL"
+      }
+    },
+    {
+      "atUptimeMs": 3010,
+      "reply": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 3,
+        "clockState": "ok",
+        "decision": {
+          "animationId": "idle",
+          "tailState": "neutral",
+          "iconIds": [],
+          "soundId": null,
+          "durationMs": 0
+        },
+        "isHealthCritical": false,
+        "startedAt": 1796097603010,
+        "endsAt": null,
+        "changed": false,
+        "motionIntent": "hold",
+        "rive": {
+          "coreAnimIndex": 0,
+          "localMotionIndex": 0,
+          "isSleeping": false,
+          "tailStateIndex": 0,
+          "eyelidExprIndex": 0,
+          "mouthExprIndex": 0
+        }
+      },
+      "expect": {
+        "applied": true,
+        "mode": "NORMAL"
+      }
+    },
+    {
+      "atUptimeMs": 4000,
+      "request": {
+        "reason": "tick",
+        "stimuli": [],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "request": {
+          "schemaVersion": 1,
+          "sessionId": "overlay:1796097600000",
+          "seq": 4,
+          "nowMs": 1796097604000,
+          "timezoneOffsetMinutes": 480,
+          "reason": "tick",
+          "stimuli": [],
+          "motion": {
+            "phase": "grounded",
+            "platformId": null
+          },
+          "affordances": {
+            "canWalk": true,
+            "canJump": false,
+            "onPlatform": true
+          }
+        },
+        "mode": "NORMAL"
+      }
+    },
+    {
+      "atUptimeMs": 4010,
+      "reply": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 4,
+        "clockState": "ok",
+        "decision": {
+          "animationId": "idle",
+          "tailState": "neutral",
+          "iconIds": [],
+          "soundId": null,
+          "durationMs": 0
+        },
+        "isHealthCritical": false,
+        "startedAt": 1796097604010,
+        "endsAt": null,
+        "changed": false,
+        "motionIntent": "hold",
+        "rive": {
+          "coreAnimIndex": 0,
+          "localMotionIndex": 0,
+          "isSleeping": false,
+          "tailStateIndex": 0,
+          "eyelidExprIndex": 0,
+          "mouthExprIndex": 0
+        }
+      },
+      "expect": {
+        "applied": true,
+        "mode": "NORMAL"
+      }
+    },
+    {
+      "atUptimeMs": 5000,
+      "request": {
+        "reason": "tick",
+        "stimuli": [],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "request": {
+          "schemaVersion": 1,
+          "sessionId": "overlay:1796097600000",
+          "seq": 5,
+          "nowMs": 1796097605000,
+          "timezoneOffsetMinutes": 480,
+          "reason": "tick",
+          "stimuli": [],
+          "motion": {
+            "phase": "grounded",
+            "platformId": null
+          },
+          "affordances": {
+            "canWalk": true,
+            "canJump": false,
+            "onPlatform": true
+          }
+        },
+        "mode": "NORMAL"
+      }
+    },
+    {
+      "atUptimeMs": 5010,
+      "reply": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 5,
+        "clockState": "ok",
+        "decision": {
+          "animationId": "idle",
+          "tailState": "neutral",
+          "iconIds": [],
+          "soundId": null,
+          "durationMs": 0
+        },
+        "isHealthCritical": false,
+        "startedAt": 1796097605010,
+        "endsAt": null,
+        "changed": false,
+        "motionIntent": "hold",
+        "rive": {
+          "coreAnimIndex": 0,
+          "localMotionIndex": 0,
+          "isSleeping": false,
+          "tailStateIndex": 0,
+          "eyelidExprIndex": 0,
+          "mouthExprIndex": 0
+        }
+      },
+      "expect": {
+        "applied": true,
+        "mode": "NORMAL"
+      }
+    },
+    {
+      "atUptimeMs": 6000,
+      "request": {
+        "reason": "tick",
+        "stimuli": [],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "request": {
+          "schemaVersion": 1,
+          "sessionId": "overlay:1796097600000",
+          "seq": 6,
+          "nowMs": 1796097606000,
+          "timezoneOffsetMinutes": 480,
+          "reason": "tick",
+          "stimuli": [],
+          "motion": {
+            "phase": "grounded",
+            "platformId": null
+          },
+          "affordances": {
+            "canWalk": true,
+            "canJump": false,
+            "onPlatform": true
+          }
+        },
+        "mode": "NORMAL"
+      }
+    },
+    {
+      "atUptimeMs": 6010,
+      "reply": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 6,
+        "clockState": "ok",
+        "decision": {
+          "animationId": "idle",
+          "tailState": "neutral",
+          "iconIds": [],
+          "soundId": null,
+          "durationMs": 0
+        },
+        "isHealthCritical": false,
+        "startedAt": 1796097606010,
+        "endsAt": null,
+        "changed": false,
+        "motionIntent": "hold",
+        "rive": {
+          "coreAnimIndex": 0,
+          "localMotionIndex": 0,
+          "isSleeping": false,
+          "tailStateIndex": 0,
+          "eyelidExprIndex": 0,
+          "mouthExprIndex": 0
+        }
+      },
+      "expect": {
+        "applied": true,
+        "mode": "NORMAL"
+      }
+    },
+    {
+      "atUptimeMs": 7000,
+      "request": {
+        "reason": "touch",
+        "stimuli": [
+          {
+            "kind": "touch",
+            "region": "head"
+          }
+        ],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "request": {
+          "schemaVersion": 1,
+          "sessionId": "overlay:1796097600000",
+          "seq": 7,
+          "nowMs": 1796097607000,
+          "timezoneOffsetMinutes": 480,
+          "reason": "touch",
+          "stimuli": [
+            {
+              "kind": "touch",
+              "region": "head"
+            }
+          ],
+          "motion": {
+            "phase": "grounded",
+            "platformId": null
+          },
+          "affordances": {
+            "canWalk": true,
+            "canJump": false,
+            "onPlatform": true
+          }
+        },
+        "mode": "NORMAL"
+      }
+    },
+    {
+      "atUptimeMs": 7150,
+      "timeoutCheck": true,
+      "expect": {
+        "timedOut": [
+          7
+        ],
+        "mode": "NORMAL"
+      }
+    },
+    {
+      "atUptimeMs": 7300,
+      "request": {
+        "reason": "touch",
+        "stimuli": [
+          {
+            "kind": "touch",
+            "region": "head"
+          }
+        ],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "request": {
+          "schemaVersion": 1,
+          "sessionId": "overlay:1796097600000",
+          "seq": 8,
+          "nowMs": 1796097607300,
+          "timezoneOffsetMinutes": 480,
+          "reason": "touch",
+          "stimuli": [
+            {
+              "kind": "touch",
+              "region": "head"
+            }
+          ],
+          "motion": {
+            "phase": "grounded",
+            "platformId": null
+          },
+          "affordances": {
+            "canWalk": true,
+            "canJump": false,
+            "onPlatform": true
+          }
+        },
+        "mode": "NORMAL"
+      }
+    },
+    {
+      "atUptimeMs": 7310,
+      "reply": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 7,
+        "clockState": "ok",
+        "decision": {
+          "animationId": "idle",
+          "tailState": "neutral",
+          "iconIds": [],
+          "soundId": null,
+          "durationMs": 0
+        },
+        "isHealthCritical": false,
+        "startedAt": 1796097607310,
+        "endsAt": null,
+        "changed": false,
+        "motionIntent": "hold",
+        "rive": {
+          "coreAnimIndex": 0,
+          "localMotionIndex": 0,
+          "isSleeping": false,
+          "tailStateIndex": 0,
+          "eyelidExprIndex": 0,
+          "mouthExprIndex": 0
+        }
+      },
+      "expect": {
+        "applied": false,
+        "dropped": "TIMED_OUT",
+        "mode": "NORMAL"
+      }
+    },
+    {
+      "atUptimeMs": 7320,
+      "reply": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 8,
+        "clockState": "ok",
+        "decision": {
+          "animationId": "idle",
+          "tailState": "neutral",
+          "iconIds": [],
+          "soundId": null,
+          "durationMs": 0
+        },
+        "isHealthCritical": false,
+        "startedAt": 1796097607320,
+        "endsAt": null,
+        "changed": false,
+        "motionIntent": "hold",
+        "rive": {
+          "coreAnimIndex": 0,
+          "localMotionIndex": 0,
+          "isSleeping": false,
+          "tailStateIndex": 0,
+          "eyelidExprIndex": 0,
+          "mouthExprIndex": 0
+        }
+      },
+      "expect": {
+        "applied": true,
+        "mode": "NORMAL"
+      }
+    }
+  ]
+}

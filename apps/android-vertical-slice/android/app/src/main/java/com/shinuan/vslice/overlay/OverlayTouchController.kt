@@ -23,7 +23,6 @@ class OverlayTouchController(
   private val params: WindowManager.LayoutParams,
   /** 回傳目前螢幕可視範圍（px）；視窗左上角會被夾持在 [left, right - width] × [top, bottom - height]。 */
   private val boundsProvider: () -> Rect,
-  private val onCancel: () -> Unit,
   private val onTap: (Float, Float) -> Unit,
   /** 進入拖曳（越過 slop）時呼叫一次。 */
   private val onDragStart: () -> Unit = {},
@@ -39,7 +38,7 @@ class OverlayTouchController(
   private var downRawY = 0f
   private var startX = 0
   private var startY = 0
-  private val stream = OverlayTouchStream(slopPx, onCancel, onDragStart, onDragEnd)
+  private val stream = OverlayTouchStream(slopPx, onDragStart, onDragEnd)
 
   fun install() {
     view.setOnTouchListener(this)
@@ -83,7 +82,6 @@ class OverlayTouchController(
 /** Dispatch masked Android actions without a View or MotionEvent in JVM tests. */
 internal class OverlayTouchStream(
   slop: Float,
-  private val onCancel: () -> Unit,
   private val onDragStart: () -> Unit,
   private val onDragEnd: () -> Unit,
 ) {
@@ -104,13 +102,9 @@ internal class OverlayTouchStream(
         onMove()
       }
       Result.END -> onDragEnd()
-      Result.CANCEL_DRAG -> {
-        onCancel()
-        onDragEnd()
-      }
+      Result.CANCEL_DRAG -> onDragEnd()
       Result.TAP -> onTap()
-      Result.CANCEL -> onCancel()
-      Result.NONE -> Unit
+      Result.CANCEL, Result.NONE -> Unit
     }
   }
 }

@@ -6,6 +6,23 @@ const manifest = readFileSync(join(import.meta.dirname, '..', 'android', 'app', 
 const overlayDir = join(import.meta.dirname, '..', 'android', 'app', 'src', 'main', 'java', 'com', 'shinuan', 'vslice', 'overlay');
 const service = readFileSync(join(overlayDir, 'CatOverlayService.kt'), 'utf8');
 
+describe('行為橋接原生接線（#325 PR-2c 批 6）', () => {
+  const moduleSrc = readFileSync(join(overlayDir, 'OverlayModule.kt'), 'utf8');
+
+  it('事件名稱與回覆方法對齊 JS 端', () => {
+    const js = readFileSync(join(import.meta.dirname, '..', 'src', 'overlay', 'overlay-bridge.ts'), 'utf8');
+    expect(js).toContain("BEHAVIOR_REQUEST_EVENT = 'ShinuanBehaviorRequest'");
+    expect(moduleSrc).toContain('EVENT_BEHAVIOR_REQUEST = "ShinuanBehaviorRequest"');
+    expect(moduleSrc).toMatch(/@ReactMethod\s+fun submitBehaviorDecision\(replyJson: String\)/);
+  });
+
+  it('Service 以 send 接上 React 端，鎖屏期間不送也不收觸碰', () => {
+    expect(service).toContain('send = { screenPaused || OverlayModule.emitBehaviorRequest(it) }');
+    expect(service).toContain('if (engineActive && !screenPaused) engine?.onTap(x, y)');
+    expect(service).toContain('if (activeService === this) activeService = null');
+  });
+});
+
 describe('AndroidManifest 紅線靜態斷言（#248 AC-1）', () => {
   it.each(['SYSTEM_ALERT_WINDOW', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_SPECIAL_USE', 'POST_NOTIFICATIONS'])('宣告 android.permission.%s', (p) => {
     expect(manifest).toMatch(new RegExp(`<uses-permission[^>]*android:name="android\\.permission\\.${p}"`));

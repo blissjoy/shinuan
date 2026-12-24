@@ -699,6 +699,69 @@ export function checkKotlinMotionPurity(repoRoot) {
 }
 
 // ---------------------------------------------------------------------------
+// (b8) 懸浮窗 Kotlin 不得含 L1 行為決策（#325 PR-2c 批 6，設計稿 §1.4、§10）
+// ---------------------------------------------------------------------------
+
+export const KOTLIN_OVERLAY_DIR = join('apps', 'android-vertical-slice', 'android', 'app', 'src', 'main', 'java', 'com', 'shinuan', 'vslice', 'overlay');
+
+/** 內建亂數來源，以及已移到 App 端 Game Core 的 L1 規則識別字。L3 生命動畫使用注入的 `random()`，不在此列。 */
+export const KOTLIN_OVERLAY_L1_FORBIDDEN = [
+  { name: 'builtin-random', pattern: /\bkotlin\s*\.\s*random\b|\bjava\s*\.\s*util\s*\.\s*(Random|SplittableRandom)\b|\bMath\s*\.\s*random\s*\(|\b(ThreadLocalRandom|SecureRandom|SplittableRandom)\b|\bRandom\s*[.(]|\.\s*(random|randomOrNull|shuffled|shuffle)\s*\(/ },
+  { name: 'nap-counter', pattern: /actionCount|sleepAfter/i },
+  { name: 'sleep-transition', pattern: /\b(DROWSY|SLEEP|WAKING|SIDE_SLEEP|YAWN)(_[A-Z_]+)?\b|sideSleep/ },
+  { name: 'loaf-sampling', pattern: /\bLOAF|loafYawn|\benterRest\b/ },
+  { name: 'poke-window-cooldown', pattern: /\bHISS|\bPOKE_|pokeTimes|pokeCount|cooldown/i },
+  { name: 'pet-and-double-tap', pattern: /\bPET(_[A-Z_]+)?\b|BELLY_ROLL|lastHeadTap|doubleTap|DoubleTap|DOUBLE_TAP|double_tap/ },
+  { name: 'idle-weights', pattern: /chooseNextAction|idleWeight|actionWeight/i },
+  { name: 'dwell-timer', pattern: /stateTimer|restTimer|restDuration|dwellMs|PLAY_POSE/i },
+];
+
+/**
+ * 掃描單一 Kotlin 原始碼字串：逐行比對原始內容，不辨識註解與字串（同 scanKotlinMotionSource）。
+ * @param {string} source
+ * @returns {{ line: number, rule: string, text: string }[]}
+ */
+export function scanKotlinOverlayL1Source(source) {
+  const findings = [];
+  String(source).split(/\r?\n/).forEach((lineText, index) => {
+    for (const { name, pattern } of KOTLIN_OVERLAY_L1_FORBIDDEN) {
+      if (pattern.test(lineText)) findings.push({ line: index + 1, rule: name, text: lineText.trim() });
+    }
+  });
+  return findings;
+}
+
+/**
+ * (b8) 掃描 `overlay/**` 的 .kt（`motion/**` 由 (b7) 負責）；目錄缺失 fail-closed。
+ * @param {string} repoRoot
+ * @returns {{ check: string, ok: boolean, details: string[] }}
+ */
+export function checkOverlayKotlinNoL1(repoRoot) {
+  const check = 'overlay-kotlin-no-l1';
+  const dir = join(repoRoot, KOTLIN_OVERLAY_DIR);
+  if (!existsSync(dir) || !statSync(dir).isDirectory()) {
+    return { check, ok: false, details: [`${KOTLIN_OVERLAY_DIR.split(sep).join('/')} not found.`] };
+  }
+  const motionDir = join(repoRoot, KOTLIN_MOTION_DIR);
+  const details = [];
+  const walk = (d) => {
+    if (isInsideProtectedDir(repoRoot, d)) throw new Error('Refusing to scan protected directory docs/PO-step-by-step/');
+    for (const entry of readdirSync(d, { withFileTypes: true })) {
+      const full = join(d, entry.name);
+      if (entry.isDirectory()) {
+        if (full !== motionDir) walk(full);
+      } else if (entry.isFile() && entry.name.endsWith('.kt')) {
+        for (const f of scanKotlinOverlayL1Source(readFileSync(full, 'utf8'))) {
+          details.push(`${relative(repoRoot, full).split(sep).join('/')}:${f.line} [${f.rule}] ${f.text}`);
+        }
+      }
+    }
+  };
+  walk(dir);
+  return { check, ok: details.length === 0, details };
+}
+
+// ---------------------------------------------------------------------------
 // (d) .riv manifest SHA-256 核對（#120 R-3、ADR-004 P-10；fail-closed）
 // ---------------------------------------------------------------------------
 
@@ -884,7 +947,7 @@ function isDirectRun() {
 if (isDirectRun()) {
   const defaultRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const repoRoot = resolve(process.argv[2] ?? defaultRoot);
-  const results = [...runIntegrityCheck(repoRoot), ...runMotionPhysicsChecks(repoRoot), checkKotlinMotionPurity(repoRoot), checkRivManifest(repoRoot), checkRivContractCopies(repoRoot)];
+  const results = [...runIntegrityCheck(repoRoot), ...runMotionPhysicsChecks(repoRoot), checkKotlinMotionPurity(repoRoot), checkOverlayKotlinNoL1(repoRoot), checkRivManifest(repoRoot), checkRivContractCopies(repoRoot)];
   {
     const tsxCli = createRequire(import.meta.url).resolve('tsx/cli');
     const r = spawnSync(process.execPath, [tsxCli, 'apps/android-rive-spike/scripts/prepare-assets.ts', 'check-contract'], { cwd: repoRoot, encoding: 'utf8' });
