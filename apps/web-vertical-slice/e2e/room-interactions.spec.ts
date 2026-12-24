@@ -14,7 +14,7 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
       bubbles: true, pointerType: 'mouse', clientX: b.left + b.width * i / 100, clientY: b.top + b.height / 4,
     }));
   });
-  // 站著時視線跟著滑鼠，離開後放開。姿勢由 Game Core 決定，換姿勢的瞬間重試即可。
+  // 站著時視線跟著滑鼠，離開後放開。姿勢由 Game Core 隨機決定，可能連續好幾個都不是站立，所以多等一會兒。
   for (const leave of ['pointercancel', 'pointerout'] as const) {
     await expect(async () => {
       expect(await read()).toMatchObject({ coreAnimIndex: 0, localMotionIndex: 0, isSleeping: false });
@@ -22,7 +22,7 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
       expect((await read())['lookX']).toBeCloseTo(0.58, 1);
       await canvas.dispatchEvent(leave, { pointerType: 'mouse' });
       expect((await read())['lookX']).toBe(0);
-    }).toPass({ timeout: 30_000 });
+    }).toPass({ timeout: 120_000 });
   }
   // 點到貓以外的地方沒有反應。
   await canvas.click({ position: { x: 2, y: 2 } });
