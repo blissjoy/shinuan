@@ -50,7 +50,7 @@ describe('點碗面板', () => {
 
   it('連續照顧進度列', () => {
     expect(formatStreakLine({ days: 2, fed: true, watered: false, interacted: true })).toBe(
-      '連續照顧 2／3 天（滿 3 天 +60 積分）　今天：餵食✓ 喝水－ 陪伴✓',
+      '連續照顧 2／3 天（滿 3 天 +60 積分）\n今天：餵食✓ 喝水－ 陪伴✓',
     );
   });
 });

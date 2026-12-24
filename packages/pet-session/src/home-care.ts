@@ -127,8 +127,8 @@ export function bowlFeedback(kind: BowlKind, outcome: CareOutcome): string | nul
 
 export const rewardFeedback = (coins: number): string => `連續照顧 ${CARE_STREAK_REWARD_DAYS} 天，得到 ${coins} 積分 🎉`;
 
-/** 連續照顧進度列。 */
+/** 連續照顧進度，兩行。 */
 export function formatStreakLine({ days, fed, watered, interacted }: CareStreakStatus): string {
   const mark = (done: boolean): string => (done ? '✓' : '－');
-  return `連續照顧 ${days}／${CARE_STREAK_REWARD_DAYS} 天（滿 ${CARE_STREAK_REWARD_DAYS} 天 +${CARE_STREAK_REWARD_COINS} 積分）　今天：餵食${mark(fed)} 喝水${mark(watered)} 陪伴${mark(interacted)}`;
+  return `連續照顧 ${days}／${CARE_STREAK_REWARD_DAYS} 天（滿 ${CARE_STREAK_REWARD_DAYS} 天 +${CARE_STREAK_REWARD_COINS} 積分）\n今天：餵食${mark(fed)} 喝水${mark(watered)} 陪伴${mark(interacted)}`;
 }

@@ -43,6 +43,7 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
     await expect.poll(async () => (await read())['tailStateIndex'], { timeout: 15_000 }).not.toBe(reaction['tailStateIndex']);
   }
   // 玩耍：按按鈕或點球，貓做玩耍動作、球滾動後回到原位。
+  await page.emulateMedia({ reducedMotion: 'no-preference' }); // 測試設定預設「減少動態」，球不會滾
   const ballX = async () => (await id('home-prop-toy_ball_yarn').locator('img').boundingBox())!.x;
   await expect.poll(async () => (await read())['coreAnimIndex'], { timeout: 15_000 }).not.toBe(5);
   const ballHome = await ballX();
@@ -55,6 +56,11 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
     await expect.poll(ballX, { timeout: 15_000 }).toBeCloseTo(ballHome, 0);
     await page.waitForTimeout(2200);
   }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await id('btn-home-play').click();
+  await expect.poll(async () => (await read())['coreAnimIndex']).toBe(7);
+  await page.waitForTimeout(500);
+  expect(await ballX()).toBeCloseTo(ballHome, 0);
   // 房間內的碗：目前可見的圖只有一張，且就是該狀態的圖。
   const expectBowl = async (bowl: 'food_bowl' | 'water_bowl', level: 'empty' | 'full') => {
     const prop = id('home-prop-' + bowl);
