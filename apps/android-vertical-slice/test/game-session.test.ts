@@ -17,6 +17,8 @@ import {
   ADOPTED_STORAGE_KEY,
   buildAdoptedGameState,
   clearAllPersisted,
+  homeInteractionDisabled,
+  homeStageTapDisabled,
   loadAdoptedSave,
   serializeAdopted,
   serializeAdoptedV2,
@@ -214,6 +216,32 @@ describe('§8-3 讀取各種存檔', () => {
     expect(fb.log.sets).toBe(0);
   });
 
+  it('D-263-40：較新版本存檔缺 name／kittenId 仍判定 future、不覆寫；非 JSON 為 corrupt', async () => {
+    for (const body of [{ adoptedSaveVersion: 3 }, { adoptedSaveVersion: 9, kitten: {} }, { adoptedSaveVersion: 3, name: 5 }]) {
+      const text = JSON.stringify(body);
+      const fb = memoryKv({ [ADOPTED_STORAGE_KEY]: text });
+      await expect(loadAdoptedSave(fb.kv, config, sampleAt(T0))).resolves.toEqual({ kind: 'future', version: body.adoptedSaveVersion });
+      expect(fb.log.sets).toBe(0);
+      expect(fb.data.get(ADOPTED_STORAGE_KEY)).toBe(text);
+    }
+    const bad = memoryKv({ [ADOPTED_STORAGE_KEY]: '{not json' });
+    await expect(loadAdoptedSave(bad.kv, config, sampleAt(T0))).resolves.toEqual({ kind: 'corrupt' });
+    expect(bad.log.sets).toBe(0);
+  });
+
+  it('D-263-40：互動鎖住時摸頭／餵食／睡覺醒來／喝水四顆按鈕皆停用，未鎖定皆可用', () => {
+    expect(homeInteractionDisabled(true)).toEqual({ pet: true, eat: true, sleep: true, water: true });
+    expect(homeInteractionDisabled(false)).toEqual({ pet: false, eat: false, sleep: false, water: false });
+  });
+
+  it('N8／N7：舞台點擊與摸頭按鈕由同一旗標決定停用', () => {
+    for (const locked of [true, false]) {
+      expect(homeStageTapDisabled(locked)).toBe(homeInteractionDisabled(locked).pet);
+    }
+    expect(homeStageTapDisabled(true)).toBe(true);
+    expect(homeStageTapDisabled(false)).toBe(false);
+  });
+
   it('Codex R1：外觀內容異常無法建立→unmigratable（不寫、不拋例外）', async () => {
     const kitten = { ...withQuirks.view, kitten: { ...withQuirks.view.kitten, genetics: {} } };
     const box = memoryKv({ [ADOPTED_STORAGE_KEY]: JSON.stringify({ name: '小白', kitten }) });
@@ -338,5 +366,48 @@ describe('§8-6／7 單一寫入者、回前景補算、清除', () => {
     if (!fresh.ok) throw new Error(fresh.reason);
     expect(fresh.state.pet.needs).toEqual({ hunger: 100, hydration: 100, mood: 100 });
     expect(fresh.state.pet.coins).toBe(200);
+  });
+});
+
+describe('#325 批 2b 前景定時推進 advanceInMemory（P-7 T1）', () => {
+  it('只推進記憶體狀態、不寫存檔；之後的互動以更新後的時鐘為準', async () => {
+    const s = await sessionFor(withoutQuirks);
+    const r = await s.session.advanceInMemory(sampleAt(T0 + 3_600_000));
+    expect(r.ok).toBe(true);
+    expect(s.log.sets).toBe(0);
+    expect(s.session.getEngine().getState().pet.lastSimulatedAt).toBe(T0 + 3_600_000);
+    const n = await s.session.applyInteraction('pet', sampleAt(T0 + 3_660_000));
+    expect(n.ok).toBe(true);
+    expect(s.log.sets).toBe(1);
+  });
+  it('N7：引擎推進拋例外→回滾狀態、回 ENGINE_ERROR、不寫存檔、不外拋', async () => {
+    const built = buildAdoptedGameState(config, { name: '小白', kitten: withoutQuirks.view }, sampleAt(T0));
+    if (!built.ok) throw new Error(built.reason);
+    // 非有限時間戳使 engine.advanceTo 的 assertTimestamp 拋例外。
+    const box = memoryKv();
+    const session = createGameSession({
+      config,
+      initialState: built.state,
+      kitten: withoutQuirks.view,
+      kv: box.kv,
+      rng: createSeededRandom('test-session'),
+      initialSample: sampleAt(T0),
+    });
+    const r = await session.advanceInMemory(sampleAt(Number.NaN));
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.kind).toBe('ENGINE_ERROR');
+    expect(session.getEngine().getState().pet.lastSimulatedAt).toBe(T0);
+    expect(box.log.sets).toBe(0);
+  });
+  it('時鐘回撥被拒、不寫存檔；與互動共用佇列依序執行', async () => {
+    const s = await sessionFor(withoutQuirks);
+    const [a, b] = await Promise.all([
+      s.session.advanceInMemory(sampleAt(T0 + 600_000)),
+      s.session.advanceInMemory(sampleAt(T0 + 60_000)),
+    ]);
+    expect(a.ok).toBe(true);
+    expect(b.ok).toBe(false);
+    if (!b.ok) expect(b.kind).toBe('CLOCK_ROLLBACK');
+    expect(s.log.sets).toBe(0);
   });
 });

@@ -1,3 +1,4 @@
+import { deriveExpressionIndices } from '@shinuan/cat-rive-bridge';
 import { createHomeController } from '../src/home/home-actions';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { sha256Hex } from '@shinuan/cat-compositor';
@@ -46,6 +47,8 @@ interface Rig {
     props: { name: string; type: string }[];
     noVm: boolean;
     noTrigger?: boolean;
+    noCritical?: boolean;
+    failCriticalSet?: boolean;
   };
 }
 
@@ -82,7 +85,7 @@ function makeRig(): Rig {
       rig.receivedKeys.push(Object.keys(assets));
       rig.receivedAssets.push(assets);
       if (rig.opts.failFromBytes) throw new Error('riv boom');
-      const store: { core: number; sleep: boolean; eyelid: number; mouth: number } = { core: 0, sleep: false, eyelid: -1, mouth: -1 };
+      const store: { core: number; sleep: boolean; eyelid: number; mouth: number; critical: boolean } = { core: 0, sleep: false, eyelid: -1, mouth: -1, critical: false };
       const state = { disposed: false };
       rig.files.push(state);
       const local = new Map<string, number>();
@@ -98,7 +101,20 @@ function makeRig(): Rig {
           if (n === 'mouthExprIndex') return { getValueAsync: async () => store.mouth, set: (v: number) => { store.mouth = v; } };
           return undefined;
         },
-        booleanProperty: (n) => (n === 'isSleeping' ? { getValueAsync: async () => store.sleep, set: (v: boolean) => { store.sleep = v; } } : undefined),
+        booleanProperty: (n) => {
+          if (n === 'isSleeping') return { getValueAsync: async () => store.sleep, set: (v: boolean) => { store.sleep = v; } };
+          if (n === 'isHealthCritical' && rig.opts.noCritical) return undefined;
+          if (n === 'isHealthCritical') {
+            return {
+              getValueAsync: async () => store.critical,
+              set: (v: boolean) => {
+                if (rig.opts.failCriticalSet) throw new Error('critical boom');
+                store.critical = v;
+              },
+            };
+          }
+          return undefined;
+        },
       };
       return {
         defaultArtboardViewModelAsync: async () =>
@@ -354,6 +370,54 @@ describe('handle 寫入與 hostNormalize', () => {
     await h.setCoreAnim(5);
     await h.setCoreAnim(99);
     expect(await h.readExpression()).toEqual({ eyelidExprIndex: 0, mouthExprIndex: 0 });
+  });
+  it('#188：mount 初始 isHealthCritical=false；進入危急即寫入屬性並重推表情（不等動作切換），恢復後回 0／0', async () => {
+    const rig = makeRig();
+    const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
+    expect(await h.readHealthCritical()).toBe(false);
+    await h.setHealthCritical(true);
+    const e = deriveExpressionIndices(0, false, true);
+    expect(await h.readHealthCritical()).toBe(true);
+    expect(await h.readExpression()).toEqual(e);
+    await h.setHealthCritical(false);
+    expect(await h.readHealthCritical()).toBe(false);
+    expect(await h.readExpression()).toEqual({ eyelidExprIndex: 0, mouthExprIndex: 0 });
+  });
+  it('#188：危急時睡覺／摸摸／吃飯／哈氣，表情依 deriveExpressionIndices，isHealthCritical 維持 true', async () => {
+    const rig = makeRig();
+    const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
+    await h.setHealthCritical(true);
+    await h.setCoreAnim(3);
+    await h.setSleeping(true);
+    expect(await h.readExpression()).toEqual(deriveExpressionIndices(3, true, true));
+    await h.setSleeping(false);
+    await h.setCoreAnim(5);
+    expect(await h.readExpression()).toEqual(deriveExpressionIndices(5, false, true));
+    await h.setCoreAnim(4);
+    expect(await h.readExpression()).toEqual(deriveExpressionIndices(4, false, true));
+    await h.setCoreAnim(0);
+    await h.setHissing(true);
+    expect(await h.readExpression()).toEqual(deriveExpressionIndices(0, false, true, { hissing: true }));
+    await h.setHissing(false);
+    expect(await h.readExpression()).toEqual(deriveExpressionIndices(0, false, true));
+    expect(await h.readHealthCritical()).toBe(true);
+  });
+  it('N2：屬性缺失時 setHealthCritical 回 null、不更新本地旗標；寫入拋例外不更新旗標（之後同值仍會重試）', async () => {
+    const rig = makeRig();
+    rig.opts.noCritical = true;
+    const h0 = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
+    expect(await h0.setHealthCritical(true)).toBeNull();
+    await h0.dispose();
+    const rig2 = makeRig();
+    const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig2.factory);
+    rig2.opts.failCriticalSet = true;
+    await expect(h.setHealthCritical(true)).rejects.toThrow('critical boom');
+    expect(await h.readHealthCritical()).toBe(false);
+    expect(await h.readExpression()).toEqual({ eyelidExprIndex: 0, mouthExprIndex: 0 });
+    rig2.opts.failCriticalSet = false;
+    expect(await h.setHealthCritical(true)).toBe(true);
+    expect(await h.readHealthCritical()).toBe(true);
+    expect(await h.readExpression()).toEqual(deriveExpressionIndices(0, false, true));
   });
   it('hostNormalize 夾限 [-1,1]、NaN→0，未定義屬性不改值', () => {
     expect(hostNormalize('lookX', 5)).toEqual({ value: 1, adjusted: true, rule: 'clamp[-1,1]' });

@@ -74,6 +74,8 @@ export interface GameSessionOptions {
 export interface GameSession {
   applyInteraction(kind: InteractionKind, sample: SaveClockSample): Promise<SessionActionResult>;
   advanceToForeground(sample: SaveClockSample): Promise<SessionActionResult>;
+  /** 前景定時推進（P-7 T1）：只推進記憶體狀態，不寫存檔；經同一佇列並更新時鐘樣本。 */
+  advanceInMemory(sample: SaveClockSample): Promise<SessionActionResult>;
   getNeedsAndCoins(): NeedsAndCoins;
   getEngine(): GameEngine;
 }
@@ -191,6 +193,24 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
           saveFailed = true;
         }
         return { ok: true, result, outcome: null, needsAndCoins: toNeedsAndCoins(result.state), saveFailed };
+      }),
+
+    advanceInMemory: (sample) =>
+      enqueue(async () => {
+        const prev = engine.getState();
+        last = sample;
+        let result: GameSessionEngineResult;
+        try {
+          result = engine.advanceTo(sample.wallMs);
+        } catch (e) {
+          log(`game-session: 前景推進失敗（${e instanceof Error ? e.message : String(e)}）`);
+          engine.replaceState(prev);
+          return fail('ENGINE_ERROR', SAVE_FAILED_MESSAGE);
+        }
+        if (sample.wallMs < prev.pet.lastSimulatedAt || result.events.some((ev) => ev.type === 'ClockRollbackDetected')) {
+          return fail('CLOCK_ROLLBACK', CLOCK_ROLLBACK_MESSAGE);
+        }
+        return { ok: true, result, outcome: null, needsAndCoins: toNeedsAndCoins(result.state), saveFailed: false };
       }),
   };
 }
