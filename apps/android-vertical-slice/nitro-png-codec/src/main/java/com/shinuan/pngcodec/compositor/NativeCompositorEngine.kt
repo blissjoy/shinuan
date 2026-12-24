@@ -12,6 +12,8 @@ class StageResult(val cacheKey: String, val warnings: List<CompositorWarning>)
  * 原生合成引擎（純 JVM，不綁 Android）：
  * - 母片來源由外部注入 [MasterSource]（PNG 解碼函式／檔案清單）；
  * - 256 與 1024 兩個母片池各自延遲建立，TintPlan 於池內為單例；
+ * - 1024 母片池於舞台合成結束後（成功、失敗、取消皆然）整池釋放，下次舞台合成重建（#340 1A）；
+ *   並發舞台合成以使用計數共用同一池，最後一個結束者才釋放，不會丟掉其他執行中合成正在使用的計畫；
  * - 卡片（256）與舞台（1024）皆逐槽位串流，不同時持有 17 張大圖；
  * - 每個槽位與每張母片載入前檢查取消旗標；
  * - 排程並發上限 2，依 groupId 取消。
@@ -28,9 +30,31 @@ class NativeCompositorEngine(
 
   private val pools = HashMap<Int, CatCompositorCore>()
 
+  /** 執行中舞台合成數（受 this 監視器保護）；歸零時釋放 1024 池。 */
+  private var stageUsers = 0
+
   @Synchronized
   private fun core(resolution: Int): CatCompositorCore =
     pools.getOrPut(resolution) { CatCompositorCore(CatAssetPool(resolution, source)) }
+
+  /** 取得 1024 核心並登記使用；必須與 [releaseStageCore] 成對呼叫。 */
+  @Synchronized
+  private fun acquireStageCore(): CatCompositorCore {
+    val c = core(STAGE_RESOLUTION)
+    stageUsers++
+    return c
+  }
+
+  /** 解除登記；最後一個舞台合成結束時自池表移除 1024 核心，其計畫與眼框線稿交由 GC 回收。 */
+  @Synchronized
+  private fun releaseStageCore() {
+    stageUsers--
+    if (stageUsers == 0) pools.remove(STAGE_RESOLUTION)
+  }
+
+  /** 指定解析度目前常駐之 TintPlan 數量（池未建立回 0；不會建立池）。供釋放驗證與觀測。 */
+  @Synchronized
+  fun residentPlanCount(resolution: Int): Int = pools[resolution]?.pool?.planCount ?: 0
 
   fun pool(resolution: Int): CatAssetPool = core(resolution).pool
 
@@ -94,6 +118,7 @@ class NativeCompositorEngine(
   /**
    * 同步串流合成舞台槽位（1024）：預設 17 槽；[includePoseSlots] 為 true 時額外串流合成 7 張姿勢槽（共 24 槽）。
    * 每個槽位完成即回呼，回呼後引擎不再持有該影像。
+   * 結束時（正常返回或拋出例外，含取消）解除 1024 池使用登記；無其他執行中舞台合成時整池釋放。
    */
   fun composeStageSlots(
     cacheKey: String,
@@ -102,14 +127,18 @@ class NativeCompositorEngine(
     includePoseSlots: Boolean = false,
     onSlot: (slotName: String, image: RgbaImage) -> Unit,
   ): StageResult {
-    val c = core(STAGE_RESOLUTION)
-    val prepared = c.prepare(appearance, includePoseSlots)
-    val slots = if (includePoseSlots) CompositorConstants.ALL_STAGE_SLOT_NAMES else CompositorConstants.SLOT_NAMES
-    for (slot in slots) {
-      token.throwIfCancelled()
-      onSlot(slot, c.composeSlot(prepared, slot, token))
+    val c = acquireStageCore()
+    try {
+      val prepared = c.prepare(appearance, includePoseSlots)
+      val slots = if (includePoseSlots) CompositorConstants.ALL_STAGE_SLOT_NAMES else CompositorConstants.SLOT_NAMES
+      for (slot in slots) {
+        token.throwIfCancelled()
+        onSlot(slot, c.composeSlot(prepared, slot, token))
+      }
+      return StageResult(cacheKey, prepared.warnings)
+    } finally {
+      releaseStageCore()
     }
-    return StageResult(cacheKey, prepared.warnings)
   }
 
   fun submitCard(

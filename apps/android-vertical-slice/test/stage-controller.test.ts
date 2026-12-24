@@ -32,6 +32,8 @@ interface Rig {
   factory: StageFactory<FakeImg, any, StageInstance>;
   images: FakeImg[];
   files: { disposed: boolean }[];
+  /** 依序記錄 vm／instance／file 的 dispose 呼叫（#340）。 */
+  released: string[];
   blinks: number;
   liveAtFromBytes: number[];
   receivedKeys: string[][];
@@ -51,6 +53,7 @@ function makeRig(): Rig {
   const rig: Rig = {
     images: [],
     files: [],
+    released: [],
     blinks: 0,
     liveAtFromBytes: [],
     receivedKeys: [],
@@ -84,6 +87,7 @@ function makeRig(): Rig {
       rig.files.push(state);
       const local = new Map<string, number>();
       const instance: StageInstance = {
+        dispose: () => { rig.released.push('instance'); },
         triggerProperty: n => !rig.opts.noTrigger && n === 'blinkTrigger' ? { trigger: () => { rig.blinks++; } } : undefined,
         numberProperty: (n) => {
           if (['lookX', 'lookY', 'turnDir', 'petTilt', 'tailStateIndex'].includes(n)) {
@@ -98,9 +102,10 @@ function makeRig(): Rig {
       };
       return {
         defaultArtboardViewModelAsync: async () =>
-          rig.opts.noVm ? undefined : { getPropertiesAsync: async () => rig.opts.props, createDefaultInstanceAsync: async () => instance },
+          rig.opts.noVm ? undefined : { getPropertiesAsync: async () => rig.opts.props, createDefaultInstanceAsync: async () => instance, dispose: () => { rig.released.push('vm'); } },
         dispose: () => {
           state.disposed = true;
+          rig.released.push('file');
         },
       };
     },
@@ -158,6 +163,27 @@ describe('mountStage', () => {
     expect(liveStageCount()).toBe(0);
     expect(rig.files[0]?.disposed).toBe(true);
     expect(rig.images.every((i) => i.disposed)).toBe(true);
+  });
+
+  it('#340：vm 於建立 instance 後即釋放；dispose 時 instance 先於 file 釋放，且各只釋放一次', async () => {
+    const rig = makeRig();
+    const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
+    expect(rig.released).toEqual(['vm']);
+    await h.dispose();
+    await h.dispose();
+    expect(rig.released).toEqual(['vm', 'instance', 'file']);
+  });
+
+  it('#340：契約核對失敗仍釋放 vm 與 file；instance 建立後才失敗則一併釋放 instance', async () => {
+    const rig = makeRig();
+    rig.opts.props = [];
+    expect(await phaseOf(mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory))).toBe('contract');
+    expect(rig.released).toEqual(['vm', 'file']);
+
+    const rig2 = makeRig();
+    rig2.opts.noTrigger = true;
+    expect(await phaseOf(mountStage({ rivBytes: RIV, slots: makeSlots() }, rig2.factory))).toBe('contract');
+    expect(rig2.released).toEqual(['vm', 'instance', 'file']);
   });
 
   it('缺槽位：slot-injection，並釋放已建立資源', async () => {

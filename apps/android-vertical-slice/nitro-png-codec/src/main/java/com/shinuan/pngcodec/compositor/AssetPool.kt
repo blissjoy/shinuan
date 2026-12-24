@@ -29,7 +29,8 @@ const val MASTER_RESOLUTION = 1024
 
 /**
  * 單一解析度（256 或 1024）之母片池：負責降採樣載入與單例 [TintPlan] 快取。
- * 母片原始像素於建立 TintPlan 後即釋放（僅保留計畫與眼框線稿）；每次載入母片前檢查取消旗標。
+ * 母片原始像素於建立 TintPlan 後即釋放（僅保留計畫與眼框線稿）；建立計畫時遮罩母片逐張載入、逐張丟棄（#340 1A）；
+ * 每次載入母片前檢查取消旗標。1024 池由 [NativeCompositorEngine] 於舞台合成結束後整池釋放。
  */
 class CatAssetPool(val resolution: Int, private val source: MasterSource) {
   init {
@@ -76,18 +77,19 @@ class CatAssetPool(val resolution: Int, private val source: MasterSource) {
     plans[key]?.let { return it }
     synchronized(buildLock) {
       plans[key]?.let { return it }
-      val masks = LinkedHashMap<String, RgbaImage>()
+      // #340 1A：先以 fur_base＋linework 建骨架（兩張母片於建構子返回後即可回收），
+      // 再逐張載入遮罩、寫入後立即丟棄；遮罩寫入順序與一次建構版相同，算術與像素不變。
+      val builder = TintPlanBuilder(
+        loadLayer(C.layerKey(part, variant, "fur_base"), token),
+        loadLayer(C.layerKey(part, variant, "linework"), token),
+      )
       for (layers in C.PATTERN_MASK_LAYERS.values) {
         for (layer in layers) {
           val k = C.layerKey(part, variant, layer)
-          if (names.contains(k) && !masks.containsKey(layer)) masks[layer] = loadLayer(k, token)
+          if (names.contains(k) && !builder.hasMask(layer)) builder.addMask(layer, loadLayer(k, token))
         }
       }
-      val plan = buildTintPlan(
-        loadLayer(C.layerKey(part, variant, "fur_base"), token),
-        loadLayer(C.layerKey(part, variant, "linework"), token),
-        masks,
-      )
+      val plan = builder.build()
       planBuildCount++
       plans[key] = plan
       return plan
@@ -112,10 +114,10 @@ class CatAssetPool(val resolution: Int, private val source: MasterSource) {
           emptyMap(),
         )
         "paw_pad" -> {
-          val masks = LinkedHashMap<String, RgbaImage>()
+          val builder = TintPlanBuilder(loadLayer(C.layerKey(part, C.FIXED_PAW_PAD, "base"), token), null)
           val mk = C.layerKey(part, C.FIXED_PAW_PAD, "mottle_mask")
-          if (names.contains(mk)) masks["mottle_mask"] = loadLayer(mk, token)
-          buildTintPlan(loadLayer(C.layerKey(part, C.FIXED_PAW_PAD, "base"), token), null, masks)
+          if (names.contains(mk)) builder.addMask("mottle_mask", loadLayer(mk, token))
+          builder.build()
         }
         else -> throw CompositorException(CompositorErrorCodes.INVALID_INPUT, "未知特徵零件 $part")
       }

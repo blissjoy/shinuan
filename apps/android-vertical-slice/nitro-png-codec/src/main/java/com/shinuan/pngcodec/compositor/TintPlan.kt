@@ -23,78 +23,133 @@ class TintPlan(
 
 private fun u8(b: Byte): Int = b.toInt() and 0xFF
 
-/** @param overlay 永不染色上層（線稿／瞳孔高光），可為 null。masks 僅讀 Alpha。 */
+/**
+ * 逐張遮罩之 [TintPlan] 建構器（#340 1A）：建構子僅以底層＋上層建立骨架（template、活動像素表），
+ * 之後以 [addMask] 逐張寫入花色遮罩 Alpha；呼叫端可在每張遮罩寫入後立即丟棄該母片，
+ * 不必同時持有該零件全部遮罩母片。算術、像素排列（純色像素在前、混合像素在後）與一次建構版完全相同。
+ * 建構子不保留 [base]／[overlay] 參照。非執行緒安全（僅供單一建構流程使用）。
+ *
+ * @param overlay 永不染色上層（線稿／瞳孔高光），可為 null。遮罩僅讀 Alpha。
+ */
+class TintPlanBuilder(base: RgbaImage, overlay: RgbaImage?) {
+  private val width = base.width
+  private val height = base.height
+  private val template: ByteArray
+  private val offsets: IntArray
+  private val pureCount: Int
+  private val lum: ByteArray
+  private val weight: FloatArray
+  private val overlayR: FloatArray
+  private val overlayG: FloatArray
+  private val overlayB: FloatArray
+  private val maskArrays = LinkedHashMap<String, ByteArray>()
+  private var built = false
+
+  init {
+    val n = width * height
+    val b = base.data
+    val l = overlay?.data
+    if (overlay != null && (overlay.width != width || overlay.height != height)) {
+      throw CompositorException(CompositorErrorCodes.INVALID_INPUT, "底層與上層尺寸不一致")
+    }
+
+    val template = ByteArray(n * 4)
+    var active = 0
+    var pureCount = 0
+    for (p in 0 until n) {
+      val o = p * 4
+      val fa = u8(b[o + 3])
+      val la = if (l != null) u8(l[o + 3]) else 0
+      if (fa == 0 || la == 255) {
+        if (l != null && la > 0) {
+          template[o] = l[o]
+          template[o + 1] = l[o + 1]
+          template[o + 2] = l[o + 2]
+          template[o + 3] = la.toByte()
+        }
+      } else {
+        active++
+        if (la == 0) pureCount++
+      }
+    }
+
+    val offsets = IntArray(active)
+    val lum = ByteArray(active)
+    val weight = FloatArray(active)
+    val overlayR = FloatArray(active)
+    val overlayG = FloatArray(active)
+    val overlayB = FloatArray(active)
+
+    var pureIndex = 0
+    var mixedIndex = pureCount
+    for (p in 0 until n) {
+      val o = p * 4
+      val faByte = u8(b[o + 3])
+      val laByte = if (l != null) u8(l[o + 3]) else 0
+      if (faByte == 0 || laByte == 255) continue
+      val j = if (laByte == 0) pureIndex++ else mixedIndex++
+      val fa = faByte / 255.0
+      val la = laByte / 255.0
+      val aFinal = la + fa * (1 - la)
+      offsets[j] = o
+      lum[j] = b[o]
+      weight[j] = ((fa * (1 - la)) / aFinal).toFloat()
+      if (l != null && laByte > 0) {
+        val k = la / aFinal
+        overlayR[j] = (u8(l[o]) * k).toFloat()
+        overlayG[j] = (u8(l[o + 1]) * k).toFloat()
+        overlayB[j] = (u8(l[o + 2]) * k).toFloat()
+      }
+      template[o + 3] = jsRound(aFinal * 255).toByte()
+    }
+    this.template = template
+    this.offsets = offsets
+    this.pureCount = pureCount
+    this.lum = lum
+    this.weight = weight
+    this.overlayR = overlayR
+    this.overlayG = overlayG
+    this.overlayB = overlayB
+  }
+
+  /** 是否已寫入名為 [name] 之遮罩。 */
+  fun hasMask(name: String): Boolean = maskArrays.containsKey(name)
+
+  /** 寫入一張遮罩（僅讀 Alpha）；本方法返回後不再參照 [mask]，呼叫端可立即丟棄。 */
+  fun addMask(name: String, mask: RgbaImage) {
+    check(!built) { "TintPlan 已建構完成，不可再加入遮罩" }
+    if (mask.width != width || mask.height != height) {
+      throw CompositorException(CompositorErrorCodes.INVALID_INPUT, "遮罩 $name 尺寸不一致")
+    }
+    if (maskArrays.containsKey(name)) throw CompositorException(CompositorErrorCodes.INVALID_INPUT, "遮罩 $name 重複")
+    val md = mask.data
+    val arr = ByteArray(offsets.size)
+    for (j in offsets.indices) arr[j] = md[offsets[j] + 3]
+    maskArrays[name] = arr
+  }
+
+  /** 完成建構（僅可呼叫一次）。 */
+  fun build(): TintPlan {
+    check(!built) { "TintPlan 已建構完成" }
+    built = true
+    return TintPlan(width, height, template, offsets, pureCount, lum, weight, overlayR, overlayG, overlayB, maskArrays)
+  }
+}
+
+/**
+ * 一次建構版（遮罩已全部載入時使用）；內部改走 [TintPlanBuilder]，結果與逐張版逐位元組相同。
+ * @param overlay 永不染色上層（線稿／瞳孔高光），可為 null。masks 僅讀 Alpha。
+ */
 fun buildTintPlan(base: RgbaImage, overlay: RgbaImage?, masks: Map<String, RgbaImage>): TintPlan {
-  val width = base.width
-  val height = base.height
-  val n = width * height
-  val b = base.data
-  val l = overlay?.data
-  if (overlay != null && (overlay.width != width || overlay.height != height)) {
+  if (overlay != null && (overlay.width != base.width || overlay.height != base.height)) {
     throw CompositorException(CompositorErrorCodes.INVALID_INPUT, "底層與上層尺寸不一致")
   }
   for ((name, m) in masks) {
-    if (m.width != width || m.height != height) throw CompositorException(CompositorErrorCodes.INVALID_INPUT, "遮罩 $name 尺寸不一致")
+    if (m.width != base.width || m.height != base.height) throw CompositorException(CompositorErrorCodes.INVALID_INPUT, "遮罩 $name 尺寸不一致")
   }
-
-  val template = ByteArray(n * 4)
-  var active = 0
-  var pureCount = 0
-  for (p in 0 until n) {
-    val o = p * 4
-    val fa = u8(b[o + 3])
-    val la = if (l != null) u8(l[o + 3]) else 0
-    if (fa == 0 || la == 255) {
-      if (l != null && la > 0) {
-        template[o] = l[o]
-        template[o + 1] = l[o + 1]
-        template[o + 2] = l[o + 2]
-        template[o + 3] = la.toByte()
-      }
-    } else {
-      active++
-      if (la == 0) pureCount++
-    }
-  }
-
-  val offsets = IntArray(active)
-  val lum = ByteArray(active)
-  val weight = FloatArray(active)
-  val overlayR = FloatArray(active)
-  val overlayG = FloatArray(active)
-  val overlayB = FloatArray(active)
-  val maskArrays = LinkedHashMap<String, ByteArray>()
-  val maskEntries = ArrayList<Pair<ByteArray, ByteArray>>()
-  for ((name, m) in masks) {
-    val arr = ByteArray(active)
-    maskArrays[name] = arr
-    maskEntries.add(Pair(arr, m.data))
-  }
-
-  var pureIndex = 0
-  var mixedIndex = pureCount
-  for (p in 0 until n) {
-    val o = p * 4
-    val faByte = u8(b[o + 3])
-    val laByte = if (l != null) u8(l[o + 3]) else 0
-    if (faByte == 0 || laByte == 255) continue
-    val j = if (laByte == 0) pureIndex++ else mixedIndex++
-    val fa = faByte / 255.0
-    val la = laByte / 255.0
-    val aFinal = la + fa * (1 - la)
-    offsets[j] = o
-    lum[j] = b[o]
-    weight[j] = ((fa * (1 - la)) / aFinal).toFloat()
-    if (l != null && laByte > 0) {
-      val k = la / aFinal
-      overlayR[j] = (u8(l[o]) * k).toFloat()
-      overlayG[j] = (u8(l[o + 1]) * k).toFloat()
-      overlayB[j] = (u8(l[o + 2]) * k).toFloat()
-    }
-    template[o + 3] = jsRound(aFinal * 255).toByte()
-    for ((arr, md) in maskEntries) arr[j] = md[o + 3]
-  }
-  return TintPlan(width, height, template, offsets, pureCount, lum, weight, overlayR, overlayG, overlayB, maskArrays)
+  val builder = TintPlanBuilder(base, overlay)
+  for ((name, m) in masks) builder.addMask(name, m)
+  return builder.build()
 }
 
 /** 256 格 × 3 通道查表（255 尺度，Float32 儲存）。 */

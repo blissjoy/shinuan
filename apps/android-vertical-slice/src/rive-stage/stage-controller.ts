@@ -55,12 +55,12 @@ export interface StageBooleanProperty {
   getValueAsync(): Promise<boolean>;
   set(value: boolean): void;
 }
-export interface StageInstance {
+export interface StageInstance extends StageDisposable {
   triggerProperty?(path: string): { trigger(): void } | undefined;
   numberProperty(path: string): StageNumberProperty | undefined;
   booleanProperty(path: string): StageBooleanProperty | undefined;
 }
-export interface StageViewModel<I extends StageInstance> {
+export interface StageViewModel<I extends StageInstance> extends StageDisposable {
   getPropertiesAsync(): Promise<ReadonlyArray<{ readonly name: string; readonly type: unknown }>>;
   createDefaultInstanceAsync(): Promise<I | undefined>;
 }
@@ -178,7 +178,11 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
 
   const images: Img[] = [];
   let file: F | null = null;
+  let boundInstance: I | null = null;
+  // #340：instance 會讓 Rive 原生端繼續持有整份檔案與槽位貼圖，須先於 file 明確釋放，不可等 GC 終結器。
   const releaseAll = (): void => {
+    safeDispose(boundInstance);
+    boundInstance = null;
     safeDispose(file);
     for (const img of images) safeDispose(img);
     images.length = 0;
@@ -226,10 +230,15 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
     try {
       const vm = await file.defaultArtboardViewModelAsync();
       if (!vm) throw new Error('defaultArtboardViewModelAsync 回傳 undefined（Artboard 未綁定 ViewModel）');
-      checkContract(await vm.getPropertiesAsync());
-      const inst = await vm.createDefaultInstanceAsync();
-      if (!inst) throw new Error('createDefaultInstanceAsync 回傳 undefined');
-      instance = inst;
+      try {
+        checkContract(await vm.getPropertiesAsync());
+        const inst = await vm.createDefaultInstanceAsync();
+        if (!inst) throw new Error('createDefaultInstanceAsync 回傳 undefined');
+        instance = inst;
+        boundInstance = inst;
+      } finally {
+        safeDispose(vm); // vm 自帶一個 Artboard，只用來建立 instance，用完即釋放（#340）
+      }
     } catch (e) {
       if (e instanceof StageError) throw e;
       throw new StageError('rive-load', `ViewModel 取得失敗：${errMsg(e)}`, e);
