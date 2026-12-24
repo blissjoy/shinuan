@@ -47,6 +47,8 @@ interface Rig {
     props: { name: string; type: string }[];
     noVm: boolean;
     noTrigger?: boolean;
+    vmFailure?: 'properties' | 'create' | 'no-instance';
+    instanceDisposeThrows?: boolean;
     noCritical?: boolean;
     failCriticalSet?: boolean;
   };
@@ -90,7 +92,10 @@ function makeRig(): Rig {
       rig.files.push(state);
       const local = new Map<string, number>();
       const instance: StageInstance = {
-        dispose: () => { rig.released.push('instance'); },
+        dispose: () => {
+          rig.released.push('instance');
+          if (rig.opts.instanceDisposeThrows) throw new Error('dispose boom');
+        },
         triggerProperty: n => !rig.opts.noTrigger && n === 'blinkTrigger' ? { trigger: () => { rig.blinks++; } } : undefined,
         numberProperty: (n) => {
           if (['lookX', 'lookY', 'turnDir', 'petTilt', 'tailStateIndex'].includes(n)) {
@@ -118,7 +123,17 @@ function makeRig(): Rig {
       };
       return {
         defaultArtboardViewModelAsync: async () =>
-          rig.opts.noVm ? undefined : { getPropertiesAsync: async () => rig.opts.props, createDefaultInstanceAsync: async () => instance, dispose: () => { rig.released.push('vm'); } },
+          rig.opts.noVm ? undefined : {
+            getPropertiesAsync: async () => {
+              if (rig.opts.vmFailure === 'properties') throw new Error('props boom');
+              return rig.opts.props;
+            },
+            createDefaultInstanceAsync: async () => {
+              if (rig.opts.vmFailure === 'create') throw new Error('create boom');
+              return rig.opts.vmFailure === 'no-instance' ? undefined : instance;
+            },
+            dispose: () => { rig.released.push('vm'); },
+          },
         dispose: () => {
           state.disposed = true;
           rig.released.push('file');
@@ -200,6 +215,25 @@ describe('mountStage', () => {
     rig2.opts.noTrigger = true;
     expect(await phaseOf(mountStage({ rivBytes: RIV, slots: makeSlots() }, rig2.factory))).toBe('contract');
     expect(rig2.released).toEqual(['vm', 'instance', 'file']);
+  });
+
+  it.each(['properties', 'create', 'no-instance'] as const)('#340：ViewModel 階段失敗（%s）仍釋放 vm、file 與 image', async (vmFailure) => {
+    const rig = makeRig();
+    rig.opts.vmFailure = vmFailure;
+    expect(await phaseOf(mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory))).toBe('rive-load');
+    expect(rig.released).toEqual(['vm', 'file']);
+    expect(rig.images.every((i) => i.disposed)).toBe(true);
+    expect(liveStageCount()).toBe(0);
+  });
+
+  it('#340：instance.dispose 拋例外時，file 與 image 仍須釋放', async () => {
+    const rig = makeRig();
+    rig.opts.instanceDisposeThrows = true;
+    const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
+    await h.dispose();
+    expect(rig.released).toEqual(['vm', 'instance', 'file']);
+    expect(rig.images.every((i) => i.disposed)).toBe(true);
+    expect(liveStageCount()).toBe(0);
   });
 
   it('缺槽位：slot-injection，並釋放已建立資源', async () => {

@@ -2,7 +2,7 @@
  * Rive 舞台控制器（純 TypeScript，不 import react-native／@rive-app/react-native；Rive 工廠由呼叫端注入）。
  *
  * 流程（mountStage）：
- * 1. 17 槽（另含選配之 3 姿勢槽，共 1..20）各以 `loadImage(EncodedSlot（原生已寫好的 file:// 檔）, slotUniqueName(slot))` 建立槽位資產（形式由注入的工廠決定）；
+ * 1. 17 槽（另含選配之 7 姿勢槽，共 24 槽）各以 `loadImage(EncodedSlot（原生已寫好的 file:// 檔）, slotUniqueName(slot))` 建立槽位資產（形式由注入的工廠決定）；
  * 2. `fromBytes(rivBytes, {[slotUniqueName(slot)]: 槽位資產})` 建立 RiveFile（referencedAssets 項目格式由工廠轉換）；
  * 3. `defaultArtboardViewModelAsync` → `createDefaultInstanceAsync`，並核對 ViewModel 屬性符合 VM_PROPERTIES（R-3 契約）。
  * 全站最多 1 個實例：mount 新的之前必須先 dispose 舊的（mount 以佇列序列化）；失敗時釋放已建立資源並拋 StageError(phase)。
@@ -199,7 +199,7 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
     for (const s of input.slots) bySlot.set(s.slot, s);
     const referenced: Record<string, Img> = {};
     const loadImgT0 = perfNow();
-    // 姿勢槽（assetId 18..20）選配：全無＝17 槽相容；有則必須 3 槽齊全（PIT-015，不靜默略過）。
+    // 姿勢槽（assetId 18..24）選配：全無＝17 槽相容；有則必須 7 槽齊全（PIT-015，不靜默略過）。
     const posePresent = POSE_SLOT_NAMES.filter((s) => bySlot.has(s));
     if (posePresent.length > 0 && posePresent.length !== POSE_SLOT_NAMES.length) {
       const missing = POSE_SLOT_NAMES.filter((s) => !bySlot.has(s)).join('、');

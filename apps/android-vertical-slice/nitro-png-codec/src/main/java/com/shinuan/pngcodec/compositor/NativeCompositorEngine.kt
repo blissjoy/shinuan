@@ -58,7 +58,11 @@ class NativeCompositorEngine(
 
   fun pool(resolution: Int): CatAssetPool = core(resolution).pool
 
-  /** 預熱指定解析度之全部基準 TintPlan（可於背景呼叫）。 */
+  /**
+   * 預熱指定解析度之全部基準 TintPlan（可於背景呼叫）。
+   * 注意（#340）：預熱不計入舞台使用登記；以 1024 預熱會讓整池計畫常駐（約 100 MB 以上），
+   * 直到下一次舞台合成結束才釋放。沒有緊接舞台合成時，不要以 [STAGE_RESOLUTION] 呼叫。
+   */
   fun prewarm(resolution: Int, token: CancelToken = CancelToken.NONE) = core(resolution).prewarm(token)
 
   /** 同步合成卡片（256 槽位組裝成 outputSize 方圖）。 */

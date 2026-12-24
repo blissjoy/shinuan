@@ -193,6 +193,46 @@ class TintPlanIncrementalTest {
     assertEquals(2, pool.planCount)
   }
 
+  /**
+   * 遮罩須「載入一張、寫入一張」（#340 1A）：來源在載入下一張時把前一張遮罩清零，
+   * 若改回先收集全部遮罩再建構，計畫內容會與基準不符。
+   */
+  @Test
+  fun poolConsumesEachMaskBeforeLoadingTheNext() {
+    val rnd = Random(11L)
+    val n = MASTER_RESOLUTION
+    val part = "head"
+    val variant = C.BASELINE_HEAD
+    val store = LinkedHashMap<String, RgbaImage>()
+    for (layer in listOf("fur_base", "linework") + maskNames) store[C.layerKey(part, variant, layer)] = randomImage(rnd, n, n)
+    val loaded = ArrayList<String>()
+    var previousMask: RgbaImage? = null
+    val src = object : MasterSource {
+      override val layerNames: Collection<String> = store.keys
+      override fun loadRgba(layerName: String): RgbaImage {
+        previousMask?.data?.fill(0)
+        loaded.add(layerName)
+        val copy = store.getValue(layerName).let { RgbaImage(it.width, it.height, it.data.copyOf()) }
+        previousMask = if (loaded.size > 2) copy else null
+        return copy
+      }
+    }
+    val plan = CatAssetPool(MASTER_RESOLUTION, src).furPlan(part, variant, CancelToken.NONE)
+
+    assertEquals(listOf("fur_base", "linework").map { C.layerKey(part, variant, it) }, loaded.take(2))
+    assertTrue("至少須有 2 張遮罩才能驗證逐張載入", loaded.size >= 4)
+    val refMasks = LinkedHashMap<String, RgbaImage>()
+    for (layers in C.PATTERN_MASK_LAYERS.values) for (layer in layers) {
+      if (!refMasks.containsKey(layer)) refMasks[layer] = store.getValue(C.layerKey(part, variant, layer))
+    }
+    val expected = referenceBuildTintPlan(
+      store.getValue(C.layerKey(part, variant, "fur_base")),
+      store.getValue(C.layerKey(part, variant, "linework")),
+      refMasks,
+    )
+    assertSamePlan(expected, plan)
+  }
+
   @Test
   fun builderRejectsMismatchedDuplicateAndLateMasks() {
     val rnd = Random(1L)
