@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "layer": "BRIDGE",
+  "side": "app",
+  "name": "app-landed-jump-ratio-zero",
+  "source": "D-263-81 NB1（自主跳躍落地改送 TriggerLanding、dropHeightRatio 固定 0，只結束跳台決策、不觸發哈氣；取代 design.md（#325 PR-2） §10.1 之「jump 不轉」）；D-263-82（無合格目標時同樣以高度比 0 回報）；D-263-71(2)（決定跳持續到落地）。repeat：同一請求以 seq +1、nowMs + everyMs 反覆送出直到回覆符合 until。",
+  "initial": {
+    "savedGameState": {
+      "ref": "adopted-default"
+    },
+    "clock": {
+      "wallMs": 1796097600000,
+      "timezoneOffsetMinutes": 480
+    },
+    "seed": "bridge"
+  },
+  "steps": [
+    {
+      "atUptimeMs": 1000,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 1,
+        "nowMs": 1796097601000,
+        "timezoneOffsetMinutes": 480,
+        "reason": "tick",
+        "stimuli": [],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": false,
+          "canJump": true,
+          "onPlatform": true
+        }
+      },
+      "repeat": {
+        "everyMs": 1000,
+        "max": 3000,
+        "until": {
+          "motionIntent": "jump_to"
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "motionIntent": "jump_to",
+          "endsAt": null,
+          "decision": {
+            "animationId": "idle"
+          }
+        }
+      }
+    },
+    {
+      "atUptimeMs": 4000000,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 5000,
+        "nowMs": 1796101600000,
+        "timezoneOffsetMinutes": 480,
+        "reason": "tick",
+        "stimuli": [],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": false,
+          "canJump": true,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "motionIntent": "jump_to"
+        }
+      }
+    },
+    {
+      "atUptimeMs": 4000500,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 5001,
+        "nowMs": 1796101600500,
+        "timezoneOffsetMinutes": 480,
+        "reason": "landed",
+        "stimuli": [
+          {
+            "kind": "landed",
+            "dropHeightRatio": 0
+          }
+        ],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": false,
+          "canJump": true,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "changed": true,
+          "decision": {
+            "soundId": null
+          }
+        },
+        "motionIntentNot": "jump_to"
+      }
+    }
+  ]
+}

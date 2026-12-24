@@ -6,6 +6,7 @@
  * - 畫面不在時不會自動讀存檔：沒有 session 就回 null，由橋接回安全決策。
  * - 重置與換貓：`clear()` 停用舊 session，等進行中的寫入結束後才可清除存檔。
  */
+import { logEvent } from '../debug/deeplink';
 import type { GameSession } from './game-session';
 
 export interface SessionHost {
@@ -76,4 +77,4 @@ export function createSessionHost(log: (message: string) => void = () => undefin
 }
 
 /** App 內唯一的持有者。 */
-export const sessionHost: SessionHost = createSessionHost();
+export const sessionHost: SessionHost = createSessionHost((message) => logEvent('SESSION_HOST', { message }));
