@@ -3,7 +3,7 @@ import React from 'react';
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { KittenView } from '@shinuan/adoption-flow';
 import { CatStage, type CatStageController, type StageRect, type StageSnapshot } from '../rive-stage/CatStage';
-import { touchRegion, type TouchRegion } from '@shinuan/cat-rive-bridge';
+import { bodyShapeIndexOf, touchRegion, type TouchRegion } from '@shinuan/cat-rive-bridge';
 import {
   HOME_BACKGROUND_RECT,
   HOME_FURNITURE,
@@ -27,6 +27,7 @@ import type { NeedsAndCoins } from '../game-session/game-session';
 import type { HomeState } from '../home/home-actions';
 import type { OverlayState, PerchGridPresetId } from '../overlay/overlay-bridge';
 import { homeInteractionDisabled, homeStageTapDisabled } from '../view-model/adoption-ux';
+import { BODY_LAYOUT_OFFSETS, resolveBodyVariant } from '../view-model/snapshot-layout';
 import { useStageSlots } from './hooks';
 import { Button, COLORS, ErrorBox, styles as ui } from './ui';
 
@@ -67,6 +68,7 @@ export function StageBox(props: {
   const at = (rect: Parameters<typeof toStageRect>[0]) => [s.layer, toStageRect(rect, stage.width)];
   const catSide = toStageRect(catRoomRect(), stage.width).width;
   const { home } = props;
+  const body = resolveBodyVariant(props.view.kitten.genetics.appearance);
   const sleeping = home?.isSleeping ?? false;
   const cue = home?.isSleeping ? require('../../../../assets/scene/status-icons/icon_sleep_zzz.png')
     : home?.region === 'tail' ? require('../../../../assets/scene/status-icons/icon_ball.png')
@@ -119,10 +121,13 @@ export function StageBox(props: {
         <Pressable disabled={!props.onPress} style={at(catRoomRect())}
           onPress={e => {
             const { locationX, locationY } = e.nativeEvent;
-            const part = touchRegion(locationX, locationY, catSide, catSide);
+            const part = touchRegion(locationX, locationY, catSide, catSide, {
+              offsets: BODY_LAYOUT_OFFSETS[body],
+              coreAnimIndex: home?.coreAnimIndex,
+            });
             if (part) props.onPress?.(part);
           }}>
-          <CatStage ref={props.stageRef} slots={slots} kittenKey={kittenKey} onState={props.onState} onStageRect={props.onStageRect} />
+          <CatStage ref={props.stageRef} slots={slots} kittenKey={kittenKey} bodyShapeIndex={bodyShapeIndexOf(body)} onState={props.onState} onStageRect={props.onStageRect} />
         </Pressable>
         {cue && <View pointerEvents="none" style={at(cueRoomRect(sleeping || home?.coreAnimIndex === 5))}>
           <Image source={cue} style={s.cueImage} resizeMode="contain" />

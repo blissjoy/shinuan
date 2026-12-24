@@ -36,6 +36,8 @@ interface Rig {
   /** 依序記錄 vm／instance／file 的 dispose 呼叫（#340）。 */
   released: string[];
   blinks: number;
+  /** 各次掛載寫入 `bodyShapeIndex` 的值（SHINUAN-FIX-349）。 */
+  bodyShapeWrites: number[];
   liveAtFromBytes: number[];
   receivedKeys: string[][];
   receivedUris: string[];
@@ -60,6 +62,7 @@ function makeRig(): Rig {
     files: [],
     released: [],
     blinks: 0,
+    bodyShapeWrites: [],
     liveAtFromBytes: [],
     receivedKeys: [],
     receivedUris: [],
@@ -101,6 +104,7 @@ function makeRig(): Rig {
           if (['lookX', 'lookY', 'turnDir', 'petTilt', 'tailStateIndex'].includes(n)) {
             return { getValueAsync: async () => local.get(n) ?? 0, set: v => { local.set(n, v); } };
           }
+          if (n === 'bodyShapeIndex') return { getValueAsync: async () => rig.bodyShapeWrites.at(-1) ?? 0, set: (v: number) => { rig.bodyShapeWrites.push(v); } };
           if (n === 'coreAnimIndex') return { getValueAsync: async () => store.core, set: (v: number) => { store.core = v; } };
           if (n === 'eyelidExprIndex') return { getValueAsync: async () => store.eyelid, set: (v: number) => { store.eyelid = v; } };
           if (n === 'mouthExprIndex') return { getValueAsync: async () => store.mouth, set: (v: number) => { store.mouth = v; } };
@@ -194,6 +198,20 @@ describe('mountStage', () => {
     expect(liveStageCount()).toBe(0);
     expect(rig.files[0]?.disposed).toBe(true);
     expect(rig.images.every((i) => i.disposed)).toBe(true);
+  });
+
+  it('SHINUAN-FIX-349：掛載完成前寫入體型；換貓、重新載入皆重新寫入，未提供時明確寫 0', async () => {
+    const rig = makeRig();
+    const mount = async (bodyShapeIndex?: number): Promise<void> => {
+      const h = await mountStage({ rivBytes: RIV, slots: makeSlots(), ...(bodyShapeIndex === undefined ? {} : { bodyShapeIndex }) }, rig.factory);
+      await h.dispose();
+    };
+    await mount(1);
+    expect(rig.bodyShapeWrites).toEqual([1]);
+    await mount(0);
+    await mount(1);
+    await mount();
+    expect(rig.bodyShapeWrites).toEqual([1, 0, 1, 0]);
   });
 
   it('#340：vm 於建立 instance 後即釋放；dispose 時 instance 先於 file 釋放，且各只釋放一次', async () => {

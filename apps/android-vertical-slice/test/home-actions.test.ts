@@ -190,7 +190,7 @@ it('CatStage subscribes without a nursery Provider and changes live cadence', as
     const { CatStage } = await import('../src/rive-stage/CatStage');
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     const onState = vi.fn();
-    await act(async () => root.render(createElement(CatStage, { kittenKey: 'a', slots: [], onState })));
+    await act(async () => root.render(createElement(CatStage, { kittenKey: 'a', slots: [], bodyShapeIndex: 0, onState })));
     expect(onState).toHaveBeenCalledWith(expect.objectContaining({ justMounted: true }));
     expect(stage.setMotionMode).toHaveBeenLastCalledWith(true, true);
     vi.advanceTimersByTime(250);

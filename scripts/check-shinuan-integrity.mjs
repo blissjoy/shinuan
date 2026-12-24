@@ -751,8 +751,8 @@ export function checkRivManifest(repoRoot) {
       }
     });
   }
-  if (!Array.isArray(manifest.vmProperties) || manifest.vmProperties.length !== 12) {
-    details.push('vmProperties must contain exactly 12 entries.');
+  if (!Array.isArray(manifest.vmProperties) || manifest.vmProperties.length !== 13) {
+    details.push('vmProperties must contain exactly 13 entries.');
   }
   if (details.length === 0) {
     for (const f of [manifest.file, manifest.versionedFile]) {

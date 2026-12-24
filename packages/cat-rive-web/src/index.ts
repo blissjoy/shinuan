@@ -99,6 +99,11 @@ export interface CreateCatRiveWebOptions {
   readonly loadTimeoutMs?: number;
   /** 每次 State Machine 前進一格時呼叫（量測首幀與 FPS 用）。 */
   readonly onAdvance?: () => void;
+  /**
+   * 體型骨架初始值：於 Runtime 載入完成、畫第一格之前寫入 `bodyShapeIndex`，避免先以預設骨架顯示再跳動。
+   * 未提供時不寫入（新實例之預設值為 0）。屬性不存在時不寫入，由 `diagnostics.contract` 回報。
+   */
+  readonly initialBodyShapeIndex?: number;
 }
 
 export interface CatRiveWebHandle {
@@ -108,7 +113,7 @@ export interface CatRiveWebHandle {
   readonly viewModelInstance: ViewModelInstanceLike | null;
   /** 讀回 Number／Boolean 屬性目前值（Trigger 為 `null`）。 */
   readProperties(): Record<string, number | boolean | null>;
-  /** 依名稱寫入全部 12 個 VM 屬性；名稱或型別不符預設拋 `CatVmContractError`；`dispose()` 之後一律拋 `CatRiveDisposedError`。 */
+  /** 依名稱寫入全部 13 個 VM 屬性；名稱或型別不符預設拋 `CatVmContractError`；`dispose()` 之後一律拋 `CatRiveDisposedError`。 */
   writeProperties(values: CatMainVMProperties, options?: WriteVmOptions): VmWriteResult;
   dispose(): void;
 }
@@ -143,6 +148,18 @@ export async function createCatRiveWeb(options: CreateCatRiveWebOptions): Promis
       // 清理失敗不得遮蔽原始錯誤
     }
     slots.dispose();
+  };
+
+  // Runtime 於 onLoad 返回後立即同步畫第一格，故須在 onLoad 內寫入；失敗先記錄，載入後統一清理並拋出。
+  let initialWriteError: unknown = null;
+  const writeInitialBodyShape = (): void => {
+    if (options.initialBodyShapeIndex === undefined) return;
+    try {
+      const prop = created?.viewModelInstance?.number('bodyShapeIndex');
+      if (prop) prop.value = options.initialBodyShapeIndex;
+    } catch (e) {
+      initialWriteError = e ?? new Error('未知錯誤');
+    }
   };
 
   let instance: RiveInstanceLike;
@@ -180,6 +197,7 @@ export async function createCatRiveWeb(options: CreateCatRiveWebOptions): Promis
               loadedEarly = true;
               return;
             }
+            if (!cleaned) writeInitialBodyShape();
             finish(() => resolve(created as RiveInstanceLike), false);
           },
           onLoadError: (e) => {
@@ -197,6 +215,7 @@ export async function createCatRiveWeb(options: CreateCatRiveWebOptions): Promis
           created = null;
           finish(() => reject(new CatRiveLoadError('createRive 未回傳有效的 Rive 實例', bad)), true);
         } else if (loadedEarly) {
+          writeInitialBodyShape();
           finish(() => resolve(created as RiveInstanceLike), false);
         }
       } catch (e) {
@@ -211,6 +230,7 @@ export async function createCatRiveWeb(options: CreateCatRiveWebOptions): Promis
   let vmInstance: ViewModelInstanceLike | null;
   let diagnostics: CatRiveDiagnostics;
   try {
+    if (initialWriteError !== null) throw initialWriteError;
     vmInstance = instance.viewModelInstance ?? null;
     const names = instance.stateMachineNames;
     if (!Array.isArray(names)) throw new TypeError('stateMachineNames 不是陣列');

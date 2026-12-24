@@ -121,6 +121,21 @@ describe('mountCatStage', () => {
     expect(stage.readInputs()).toEqual({});
   });
 
+  it('SHINUAN-FIX-349：掛載時寫入體型，動作寫入不清除；換貓後不殘留', async () => {
+    const f = fake();
+    const opts = { canvas: {}, loadRivBytes: rivOk, slots: allSlots, runtime: f.runtime, stats: newStats() };
+    const short = await mountCatStage({ ...opts, bodyShapeIndex: 1 });
+    expect(short.readInputs()).toMatchObject({ bodyShapeIndex: 1 });
+    const zeros = Object.fromEntries(CAT_MAIN_VM_PROPERTIES.map((p) => [p.name, p.type === 'Number' ? 0 : false]));
+    short.applyAction({ ...zeros, coreAnimIndex: 2 } as unknown as Parameters<typeof short.applyAction>[0]);
+    expect(short.readInputs()).toMatchObject({ coreAnimIndex: 2, bodyShapeIndex: 1 });
+    short.dispose();
+    // 同一組假屬性模擬最壞情況：即使值殘留，下一隻貓掛載時也會寫回 0
+    const normal = await mountCatStage({ ...opts, bodyShapeIndex: 0 });
+    expect(normal.readInputs()).toMatchObject({ bodyShapeIndex: 0 });
+    normal.dispose();
+  });
+
   it('追視只寫入兩個視線欄位，不重送姿勢或觸發眨眼，釋放後停止寫入', async () => {
     const f = fake();
     const stage = await mountCatStage({ canvas: {}, loadRivBytes: rivOk, slots: allSlots, runtime: f.runtime, stats: newStats() });

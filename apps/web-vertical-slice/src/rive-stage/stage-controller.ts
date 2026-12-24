@@ -61,6 +61,8 @@ export interface MountStageOptions {
   readonly runtime?: RiveRuntimeFacade;
   readonly loadTimeoutMs?: number;
   readonly onAdvance?: () => void;
+  /** 體型骨架（`bodyShapeIndexOf(appearance.body)`）；第一格繪製前寫入。未提供時不寫入（新實例預設 0）。 */
+  readonly bodyShapeIndex?: number;
   /** 生命動畫用 0..1 亂數來源；未提供時用固定種子之確定性 PRNG（E5：本 App 不使用 Math.random）。 */
   readonly random?: () => number;
   readonly stats?: StageStats;
@@ -140,6 +142,7 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
       ...(options.runtimeOptions ? { runtimeOptions: options.runtimeOptions } : {}),
       ...(options.loadTimeoutMs !== undefined ? { loadTimeoutMs: options.loadTimeoutMs } : {}),
       ...(options.onAdvance ? { onAdvance: options.onAdvance } : {}),
+      ...(options.bodyShapeIndex !== undefined ? { initialBodyShapeIndex: options.bodyShapeIndex } : {}),
     });
   } catch (e) {
     // createCatRiveWeb 失敗時已自行清理 Rive 實例與槽位影像（cat-rive-web README「失敗清理」）
@@ -282,7 +285,8 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
     applyAction: (patch: StageVmPatch) => {
       if (disposed) return;
       try {
-        handle.writeProperties({ ...patch, isHealthCritical: curCritical });
+        // 動作 patch 不含體型：一律補上掛載時的體型，避免整組寫入時被清成 0。
+        handle.writeProperties({ ...patch, isHealthCritical: curCritical, bodyShapeIndex: options.bodyShapeIndex ?? 0 });
       } catch (e) {
         throw e instanceof StageError ? e : new StageError('contract', `動作寫入失敗：${msg(e)}`, e);
       }

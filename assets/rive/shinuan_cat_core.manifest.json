@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "file": "shinuan_cat_core.riv",
-  "versionedFile": "shinuan_cat_core.4f7a27379f28.riv",
-  "version": "4f7a27379f28",
-  "sha256": "4f7a27379f2898f56eac77d3377d6d0b7d3ced665315795bf35675c6786fc518",
-  "size": 1105626,
+  "versionedFile": "shinuan_cat_core.513cbabd69f9.riv",
+  "version": "513cbabd69f9",
+  "sha256": "513cbabd69f9610ac153f33ee1bd98142616b9f9cc40117539a90159d80b6fad",
+  "size": 1107013,
   "sourceSha256": {
-    "scene": "4ee07a9bb4ffb42d4bb3a9132d0cb315bffde0073067560bff3510d15d1533cf",
+    "scene": "b2b7f63f0e38737cc52873a42d7771462b362755da1b626f4532f86c8a120d46",
     "assets": "5200aeb379d4256aa9cc8251bd9737a0388e53a3df3abe68a192133700de5cd3",
     "project": "827a1bdda669e0744c91090412bb82442cf72e07a2280e8deddf003a4b42ee5c"
   },
@@ -183,6 +183,10 @@
     },
     {
       "name": "localMotionIndex",
+      "type": "Number"
+    },
+    {
+      "name": "bodyShapeIndex",
       "type": "Number"
     }
   ]

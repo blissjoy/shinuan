@@ -352,13 +352,14 @@ export function slotUniqueName(name, assetId) {
   return `${name}-${assetId}`;
 }
 
-/** `CatMainVM` 12 個屬性（沿用原 Input 名稱與型別；索引類沿用 Number；ADR-004 P-03／P-04）。 */
+/** `CatMainVM` 13 個屬性（Issue #349 新增 bodyShapeIndex；其餘沿用原 Input 名稱與型別；索引類沿用 Number；ADR-004 P-03／P-04）。 */
 export const EXPECTED_VM_NAME = 'CatMainVM';
 export const EXPECTED_VM_PROPERTIES = Object.freeze(
   [
     ['coreAnimIndex', 'Number'], ['isSleeping', 'Boolean'], ['isHealthCritical', 'Boolean'], ['tailStateIndex', 'Number'], ['eyelidExprIndex', 'Number'],
     ['mouthExprIndex', 'Number'], ['blinkTrigger', 'Trigger'], ['lookX', 'Number'], ['lookY', 'Number'], ['turnDir', 'Number'], ['petTilt', 'Number'],
     ['localMotionIndex', 'Number'],
+    ['bodyShapeIndex', 'Number'],
   ].map(([name, type]) => Object.freeze({ name, type })),
 );
 
@@ -366,9 +367,9 @@ export const EXPECTED_VM_PROPERTIES = Object.freeze(
  * 結構計數基準（P-07）。`TransitionViewModelCondition` 216 ＝ 舊 Number 214 ＋ Bool 1 ＋ Trigger 1（逐條 1:1 轉換，無增減）。
  */
 export const EXPECTED_COUNTS = Object.freeze({
-  TransitionViewModelCondition: 335, // #262 PR-A：235 ＋ 37；PR-B idle_stretch 轉出 5 條＋回退 idle 3 條（<0、>=6、≠0；272 ＋ 8）；idle→stretch 為 exitTime 無條件（EyelidExpr 6 態 +13、MouthExpr 6 態 +24）；B4 新主軌 6／7／14：7 個既有狀態各 +3 進場、3 個新狀態各 10 條（280 ＋ 21 ＋ 30）；B4d PoseAdjust 新增 play／side_sleep 進出各 1 條（331 ＋ 4）
+  TransitionViewModelCondition: 337, // Issue #349：335 ＋ BodyShape 圖層 2（normal→short ==1、short→normal !=1）＝337；此前： #262 PR-A：235 ＋ 37；PR-B idle_stretch 轉出 5 條＋回退 idle 3 條（<0、>=6、≠0；272 ＋ 8）；idle→stretch 為 exitTime 無條件（EyelidExpr 6 態 +13、MouthExpr 6 態 +24）；B4 新主軌 6／7／14：7 個既有狀態各 +3 進場、3 個新狀態各 10 條（280 ＋ 21 ＋ 30）；B4d PoseAdjust 新增 play／side_sleep 進出各 1 條（331 ＋ 4）
   BlendState1DViewModel: 4,
-  vmProperties: 12,
+  vmProperties: 13, // Issue #349：12 ＋ bodyShapeIndex
 });
 /** 遷移後必須為 0 之舊式型別。 */
 export const FORBIDDEN_TYPES = Object.freeze([
@@ -408,7 +409,7 @@ function walkInspect(json, visit) {
 
 /**
  * 結構計數與配對斷言（fail-closed）：舊式型別 0、TransitionViewModelCondition／BlendState1DViewModel 精確數量、
- * CatMainVM 12 屬性（名稱／型別逐一）、每個條件的 Bindable 與 Comparator 配對及 DataBindContext propertyKey。
+ * CatMainVM 13 屬性（名稱／型別逐一）、每個條件的 Bindable 與 Comparator 配對及 DataBindContext propertyKey。
  * @param {any} json `rive inspect --json --all` 結果
  * @returns {{ ok: boolean, problems: string[], counts: Record<string, number>, vmProperties: { name: string, type: string }[] }}
  */

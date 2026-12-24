@@ -49,6 +49,7 @@ const INPUTS: ReadonlyArray<readonly [string, 'Number' | 'Boolean' | 'Trigger', 
   ['turnDir', 'Number', 0],
   ['petTilt', 'Number', 0],
   ['localMotionIndex', 'Number', 0],
+  ['bodyShapeIndex', 'Number', 0],
 ];
 
 /** 17 動態槽位 → 本機預覽佔位母片與掛載節點（祖先鏈須包含 mountNode）。 */
@@ -544,7 +545,7 @@ describe('AC-2｜Artboard、CatMainSM、Image Asset 槽位與骨架樹命名', (
     expect(order.indexOf('StateMachine')).toBeLessThan(order.indexOf('LinearAnimation'));
   });
 
-  it('CatMainSM 已無舊 StateMachine Inputs；CatMainVM 恰含 12 個指定名稱、型別與預設值之屬性', () => {
+  it('CatMainSM 已無舊 StateMachine Inputs；CatMainVM 恰含 13 個指定名稱、型別與預設值之屬性', () => {
     expect((sm.children ?? []).filter((c) => /^StateMachine(Number|Bool|Trigger)$/.test(c.type))).toEqual([]);
     const props = catVmProps();
     expect(props.map((p) => p.name)).toEqual(INPUTS.map(([n]) => n));
@@ -915,9 +916,9 @@ describe('AC-5｜CoreMotion 6 支 P0-B、TailTrack 8 態、LocalPhysics 0..4 與
     expect(keyedSet(animByName('local_none')).size).toBe(0);
   });
 
-  it('狀態機共 12 個平行 Layer（11 + PoseAdjust，C-POSE-01），每層具 Entry／Any／Exit 且狀態座標互不重疊', () => {
+  it('狀態機共 13 個平行 Layer（11 + PoseAdjust，C-POSE-01；+ BodyShape，Issue #349），每層具 Entry／Any／Exit 且狀態座標互不重疊', () => {
     const layers = (sm.children ?? []).filter((c) => c.type === 'StateMachineLayer');
-    expect(layers.map((l) => l.name)).toEqual(['CoreMotion', 'TailTrack', 'EyelidExpr', 'MouthExpr', 'BlinkSubLayer', 'LookX', 'LookY', 'Turn25D', 'TurnSquash', 'PetTilt', 'LocalPhysics', 'PoseAdjust']);
+    expect(layers.map((l) => l.name)).toEqual(['CoreMotion', 'TailTrack', 'EyelidExpr', 'MouthExpr', 'BlinkSubLayer', 'LookX', 'LookY', 'Turn25D', 'TurnSquash', 'PetTilt', 'LocalPhysics', 'PoseAdjust', 'BodyShape']);
     for (const l of layers) {
       const kids = l.children ?? [];
       for (const t of ['EntryState', 'AnyState', 'ExitState']) expect(kids.filter((c) => c.type === t), `${l.name} ${t}`).toHaveLength(1);
