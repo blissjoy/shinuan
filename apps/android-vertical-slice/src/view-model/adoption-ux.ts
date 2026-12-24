@@ -214,11 +214,19 @@ export async function loadAdoptedSave(
     return { kind: 'none' };
   }
   if (text === null) return { kind: 'none' };
-  const adopted = parseAdopted(text);
-  if (adopted === null) return { kind: 'corrupt' };
-  const raw = JSON.parse(text) as Record<string, unknown>;
+  // D-263-40 (1)：先解析 JSON 並讀版本；較新版本存檔（即使缺 name／kittenId）一律回 future，不呼叫 parseAdopted、不覆寫。
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return { kind: 'corrupt' };
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return { kind: 'corrupt' };
+  const raw = parsed as Record<string, unknown>;
   const version = raw.adoptedSaveVersion;
   if (typeof version === 'number' && version > ADOPTED_SAVE_VERSION) return { kind: 'future', version };
+  const adopted = parseAdopted(text);
+  if (adopted === null) return { kind: 'corrupt' };
   // #323 PR-2 Codex R1：外觀與個性必須是物件，否則無法遷移，視為損毀（不寫、不拋例外）；排在 future 判斷之後，避免把較新版本存檔誤判為損毀而被覆寫。
   const preview = adopted.kitten.kitten as { readonly genetics?: unknown; readonly basePersonality?: unknown };
   if (typeof preview.genetics !== 'object' || preview.genetics === null) return { kind: 'corrupt' };
@@ -251,6 +259,21 @@ export async function loadAdoptedSave(
     saveFailed = true;
   }
   return { kind: 'ok', adopted, gameState: built.state, migrated: true, saveFailed };
+}
+
+/** D-263-40 (2)／P-10 B2：首頁四顆互動按鈕（摸頭、餵食、睡覺／醒來、喝水）的停用狀態；存檔版本較新鎖定時全部停用。 */
+export function homeInteractionDisabled(futureLocked: boolean): {
+  readonly pet: boolean;
+  readonly eat: boolean;
+  readonly sleep: boolean;
+  readonly water: boolean;
+} {
+  return { pet: futureLocked, eat: futureLocked, sleep: futureLocked, water: futureLocked };
+}
+
+/** N8：點舞台本身（摸頭）是否停用；與摸頭按鈕同一旗標（取自 homeInteractionDisabled）。 */
+export function homeStageTapDisabled(futureLocked: boolean): boolean {
+  return homeInteractionDisabled(futureLocked).pet;
 }
 
 export interface PersistedUx {

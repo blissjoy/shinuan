@@ -103,6 +103,10 @@ export interface StageHandle<F, I> {
   setSleeping(value: boolean): Promise<boolean | null>;
   /** 連戳尾巴哈氣：mouth 4、tail fast_whip 4、look／turn 0，生命動畫暫停；false 恢復。 */
   setHissing(value: boolean): Promise<boolean>;
+  /** #188：由 Game Core `display.isHealthCritical` 推入的危急旗標；值改變即重新推導並寫入表情（不等動作切換）。 */
+  setHealthCritical(value: boolean): Promise<boolean | null>;
+  /** 讀回 `isHealthCritical` 屬性；屬性不存在或讀取失敗為 null。 */
+  readHealthCritical(): Promise<boolean | null>;
   dispose(): Promise<void>;
 }
 
@@ -242,18 +246,22 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
     }
 
     // Track 3 表情（契約 §3.2，#183）：眼皮／嘴型由渲染層（本 App）依 coreAnimIndex／isSleeping 推導寫入。
-    // 本切片無 Game Core，isHealthCritical 恆為 false。屬性缺少時（不應發生，checkContract 已核對）略過寫入。
+    // isHealthCritical 由呼叫端（App 讀 Game Core display.isHealthCritical）經 setHealthCritical 推入，本檔不以健康數值判斷。
+    // 屬性缺少時（不應發生，checkContract 已核對）略過寫入。
     const eyelidProp = instance.numberProperty('eyelidExprIndex');
     const mouthProp = instance.numberProperty('mouthExprIndex');
     let curCore = 0;
     let curSleeping = false;
     let hissing = false;
+    let curCritical = false;
+    const criticalProp = instance.booleanProperty('isHealthCritical');
     const writeExpression = (): void => {
-      const expr = deriveExpressionIndices(curCore, curSleeping, false, hissing ? { hissing: true } : {});
+      const expr = deriveExpressionIndices(curCore, curSleeping, curCritical, hissing ? { hissing: true } : {});
       eyelidProp?.set(expr.eyelidExprIndex);
       mouthProp?.set(expr.mouthExprIndex);
     };
-    writeExpression(); // 初始 idle／清醒 → 0／0
+    criticalProp?.set(false);
+    writeExpression(); // 初始 idle／清醒／非危急 → 0／0
 
     const mountedFile = file as F;
     let disposed = false;
@@ -384,6 +392,26 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
         syncMotion();
         writeExpression();
         return hissing;
+      },
+      async setHealthCritical(value: boolean) {
+        if (disposed) return null;
+        const next = value === true;
+        // N2：屬性缺失回 null（呼叫端不記為已送達）；寫入成功後才更新本地旗標。
+        if (!criticalProp) return null;
+        if (next !== curCritical) {
+          criticalProp.set(next);
+          curCritical = next;
+          writeExpression();
+        }
+        return curCritical;
+      },
+      async readHealthCritical() {
+        if (disposed || !criticalProp) return null;
+        try {
+          return await criticalProp.getValueAsync();
+        } catch {
+          return null;
+        }
       },
       async dispose() {
         if (disposed) return;
