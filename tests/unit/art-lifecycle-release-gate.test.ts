@@ -14,7 +14,7 @@ import {
 import { buildReverseImpactIndex, verifyAllAssets } from '../../scripts/art-pipeline/verify-all.mjs';
 
 // PIT-023：重負載測試明定時限
-const HEAVY_TIMEOUT = 240_000;
+const HEAVY_TIMEOUT = 120_000;
 
 const REPO_ROOT = resolve(import.meta.dirname, '..', '..');
 

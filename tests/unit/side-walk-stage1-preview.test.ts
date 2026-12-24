@@ -210,5 +210,5 @@ describe('GIF89a＋LZW 完整解碼驗證（Codex R1 Blocking #1）', () => {
       expect(f.length).toBe(d.width * d.height);
       expect(Math.max(...f)).toBeLessThan(256);
     }
-  }, 360000);
+  }, 180000);
 });
