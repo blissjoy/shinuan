@@ -270,10 +270,10 @@ export const SESSION_STORAGE_KEY = 'shinuan.vslice.adoptionSession.v1';
 /** 已領養存檔鍵。 */
 export const ADOPTED_STORAGE_KEY = 'shinuan.vslice.adoptedCat.v1';
 
-/** 讓頁面從當天指定鐘點開始（之後照常流逝；重新整理不倒退），避免測試結果隨執行時間落在白天或深夜而不同。 */
+/** 讓頁面從當天指定鐘點（台北時間，與設定的瀏覽器時區相同）開始（之後照常流逝；重新整理不倒退），避免測試結果隨執行時間落在白天或深夜而不同。 */
 export async function startAtHour(page: Page, hour: number): Promise<void> {
-  const target = new Date();
-  target.setHours(hour, 0, 0, 0);
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date());
+  const target = new Date(`${today}T${String(hour).padStart(2, '0')}:00:00+08:00`);
   await page.addInitScript((offset) => {
     const Real = Date;
     const now = (): number => Real.now() + offset;

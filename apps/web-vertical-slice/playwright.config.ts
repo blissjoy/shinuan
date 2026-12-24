@@ -33,6 +33,8 @@ export default defineConfig({
     baseURL: `http://127.0.0.1:${PORT}`,
     headless: process.env['VS_HEADED'] !== '1',
     viewport: { width: 390, height: 844 },
+    /** 首頁依當地時間決定日夜與作息；固定時區，結果不隨執行的電腦而變。 */
+    timezoneId: 'Asia/Taipei',
     deviceScaleFactor: 2,
     /** #267：無限 CSS 動畫會讓 Playwright 可操作性（穩定）檢查長時間等待；僅影響 e2e，不改產品程式。 */
     reducedMotion: 'reduce',
