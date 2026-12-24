@@ -1,8 +1,8 @@
 package com.shinuan.vslice.overlay
 
 // Keep square artboard coordinates in sync with cat-rive-bridge/src/touch.ts.
-internal enum class TouchRegion(val lookX: Float, val lookY: Float, val tilt: Float, val tail: Float) {
-  HEAD(0f, 0f, 0.5f, 1f), BACK(-0.35f, 0.15f, -0.35f, 3f), TAIL(0.9f, 0.35f, 0f, 2f)
+internal enum class TouchRegion(val lookX: Float, val lookY: Float, val tilt: Float) {
+  HEAD(0f, 0f, 0.5f), BACK(-0.35f, 0.15f, -0.35f), TAIL(0.9f, 0.35f, 0f)
 }
 
 internal fun touchRegion(x: Float, y: Float): TouchRegion? {

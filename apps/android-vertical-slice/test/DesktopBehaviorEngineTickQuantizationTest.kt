@@ -97,8 +97,7 @@ class DesktopBehaviorEngineTickQuantizationTest {
 
   @Test
   fun remainderResetsOnStart() {
-    val e = DesktopBehaviorEngine(Sink(), Random(1))
-    e.setScreen(1080f, 2400f, 340f)
+    val e = FakeBridge().engine(Sink())
     e.start(540f, 2400f)
     assertEquals(0.0, e.tickRemainderMs, 0.0)
     e.tick(1f / 60f)

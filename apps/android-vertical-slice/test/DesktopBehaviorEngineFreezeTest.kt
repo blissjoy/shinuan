@@ -15,12 +15,29 @@ class DesktopBehaviorEngineFreezeTest {
     override fun onPosition(centerX: Float, footY: Float) {}
   }
 
-  /** 長時間隨機操作（點擊、拖曳、旋轉）不得丟出例外；以多個種子模擬數小時。 */
+  private companion object {
+    val SOAK_ANSWERS = listOf(
+      FakeBridge.IDLE, FakeBridge.SIT, FakeBridge.SLEEP, FakeBridge.PET, FakeBridge.WALK, FakeBridge.JUMP,
+      FakeBridge.WALK.copy(animationId = "run_chase", intent = "run"), FakeBridge.IDLE.copy(frozen = true),
+    )
+  }
+
+  /** 長時間隨機操作（點擊、拖曳、旋轉）與隨機回覆（含遺失、降級、時鐘凍結）不得丟出例外；以多個種子模擬數小時。 */
   @Test
   fun soakWithRandomInputNeverThrows() {
     for (seed in 1..40) {
-      val e = DesktopBehaviorEngine(Sink(), Random(seed))
-      e.setScreen(1080f, 2400f, 340f)
+      val app = FakeBridge()
+      val replies = Random(seed * 104_729)
+      var decisions = 0L
+      app.responder = {
+        app.sent.clear() // 長時間測試不累積
+        when (replies.nextInt(10)) {
+          0 -> null // 遺失：偶爾連續遺失即降級
+          in 1..6 -> app.answer
+          else -> SOAK_ANSWERS[replies.nextInt(SOAK_ANSWERS.size)].copy(startedAt = ++decisions).also { app.answer = it }
+        }
+      }
+      val e = app.engine(Sink(), seed)
       e.start(540f, 2400f)
       val input = Random(seed * 7919)
       var dragging = false
@@ -37,7 +54,7 @@ class DesktopBehaviorEngineFreezeTest {
         }
         if (dragging) e.onDragMove(input.nextFloat() * 1080f, input.nextFloat() * 2400f)
         val dt = if (input.nextInt(300) == 0) 0.5f else 1f / 60f // 偶發長間隔（鎖屏回來）
-        e.tick(dt.coerceAtMost(0.05f), dt)
+        app.tick(e, dt.coerceAtMost(0.05f), dt)
       }
     }
   }
@@ -45,14 +62,14 @@ class DesktopBehaviorEngineFreezeTest {
   /** 任何非拖曳狀態呼叫復原後，都進入回落並在數秒內回到正常循環（不卡死）。 */
   @Test
   fun recoverAfterErrorLeavesBadStateAndResumes() {
-    val e = DesktopBehaviorEngine(Sink(), Random(3))
-    e.setScreen(1080f, 2400f, 340f)
+    val app = FakeBridge().also { it.answer = FakeBridge.IDLE }
+    val e = app.engine(Sink(), 3)
     e.start(540f, 2400f)
-    repeat(600) { e.tick(1f / 60f) }
+    repeat(600) { app.tick(e, 1f / 60f) }
     e.onTap(0.5f, 0.3f)
     e.recoverAfterError()
     assertTrue(e.state == BehaviorState.FALLING || e.state == BehaviorState.LAND_SQUASH)
-    repeat(600) { e.tick(1f / 60f) }
+    repeat(600) { app.tick(e, 1f / 60f) }
     assertNotEquals(BehaviorState.FALLING, e.state)
     assertNotEquals(BehaviorState.DRAGGING, e.state)
   }
@@ -60,8 +77,8 @@ class DesktopBehaviorEngineFreezeTest {
   /** 拖曳中不復原（以手指為準），放開後正常回落。 */
   @Test
   fun recoverAfterErrorKeepsDragging() {
-    val e = DesktopBehaviorEngine(Sink(), Random(4))
-    e.setScreen(1080f, 2400f, 340f)
+    val app = FakeBridge().also { it.answer = FakeBridge.IDLE }
+    val e = app.engine(Sink(), 4)
     e.start(540f, 2400f)
     e.onDragStart()
     e.recoverAfterError()

@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "layer": "BRIDGE",
+  "side": "app",
+  "name": "app-future-locked-no-score",
+  "source": "D-263-39（存檔版本較新：不計需求與積分、不寫存檔）；design.md（#325 PR-2） §10.1「futureLocked 不計」。control 'lockForFutureSave' 模擬偵測到較新存檔。",
+  "initial": {
+    "savedGameState": {
+      "ref": "adopted-default",
+      "patch": {
+        "pet": {
+          "needs": {
+            "mood": 20
+          }
+        }
+      }
+    },
+    "clock": {
+      "wallMs": 1796097600000,
+      "timezoneOffsetMinutes": 480
+    },
+    "seed": "bridge"
+  },
+  "steps": [
+    {
+      "atUptimeMs": 1000,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 1,
+        "nowMs": 1796097601000,
+        "timezoneOffsetMinutes": 480,
+        "reason": "tick",
+        "stimuli": [],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "clockState": "ok"
+        }
+      }
+    },
+    {
+      "atUptimeMs": 1500,
+      "control": "lockForFutureSave"
+    },
+    {
+      "atUptimeMs": 2000,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 2,
+        "nowMs": 1796097602000,
+        "timezoneOffsetMinutes": 480,
+        "reason": "touch",
+        "stimuli": [
+          {
+            "kind": "touch",
+            "region": "head"
+          }
+        ],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "seq": 2,
+          "clockState": "ok",
+          "changed": false,
+          "endsAt": null,
+          "motionIntent": "hold",
+          "isHealthCritical": false,
+          "decision": {
+            "animationId": "idle"
+          }
+        },
+        "state": {
+          "saveWrites": 0,
+          "coins": "unchanged",
+          "mood": "unchanged",
+          "lastSimulatedAt": 1796097601000
+        }
+      }
+    }
+  ]
+}

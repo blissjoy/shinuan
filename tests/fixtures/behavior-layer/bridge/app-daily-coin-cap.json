@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "layer": "BRIDGE",
+  "side": "app",
+  "name": "app-daily-coin-cap",
+  "source": "PRD §8.C.3 第 3 點（每日互動積分上限 25：停發積分、心情照加）；D-263-83(3)（上限後仍為有效互動，可作雙擊第 1 下）；design.md（#325 PR-2） §10.1「每日上限拒絕」。",
+  "initial": {
+    "savedGameState": {
+      "ref": "adopted-default",
+      "patch": {
+        "pet": {
+          "needs": {
+            "mood": 20
+          }
+        },
+        "dailyLimits": {
+          "interactionCoinsEarned": 25
+        }
+      }
+    },
+    "clock": {
+      "wallMs": 1796097600000,
+      "timezoneOffsetMinutes": 480
+    },
+    "seed": "bridge"
+  },
+  "steps": [
+    {
+      "atUptimeMs": 1000,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 1,
+        "nowMs": 1796097601000,
+        "timezoneOffsetMinutes": 480,
+        "reason": "touch",
+        "stimuli": [
+          {
+            "kind": "touch",
+            "region": "head"
+          }
+        ],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "decision": {
+            "animationId": "pet"
+          }
+        },
+        "state": {
+          "coins": "unchanged",
+          "mood": "increased"
+        }
+      }
+    },
+    {
+      "atUptimeMs": 1400,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 2,
+        "nowMs": 1796097601400,
+        "timezoneOffsetMinutes": 480,
+        "reason": "touch",
+        "stimuli": [
+          {
+            "kind": "touch",
+            "region": "head"
+          }
+        ],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "decision": {
+            "animationId": "belly_roll"
+          }
+        },
+        "state": {
+          "coins": "unchanged"
+        }
+      }
+    }
+  ]
+}

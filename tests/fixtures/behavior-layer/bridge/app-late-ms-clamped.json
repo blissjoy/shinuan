@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "layer": "BRIDGE",
+  "side": "app",
+  "name": "app-late-ms-clamped",
+  "source": "BEHAVIOR-LAYER-CONTRACT.md §7.3 第 2 點（晚到數 ms 夾值，含 stimuli[].timestamp 對齊）；D-263-20。夾值後觸碰仍計分；互動時長 1500 ms（D-263-08）。",
+  "initial": {
+    "savedGameState": {
+      "ref": "adopted-default"
+    },
+    "clock": {
+      "wallMs": 1796097600000,
+      "timezoneOffsetMinutes": 480
+    },
+    "seed": "bridge"
+  },
+  "steps": [
+    {
+      "atUptimeMs": 10000,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 1,
+        "nowMs": 1796097610000,
+        "timezoneOffsetMinutes": 480,
+        "reason": "tick",
+        "stimuli": [],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "seq": 1,
+          "clockState": "ok"
+        },
+        "state": {
+          "lastSimulatedAt": 1796097610000
+        }
+      }
+    },
+    {
+      "atUptimeMs": 10010,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 2,
+        "nowMs": 1796097609990,
+        "timezoneOffsetMinutes": 480,
+        "reason": "touch",
+        "stimuli": [
+          {
+            "kind": "touch",
+            "region": "head"
+          }
+        ],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "clockState": "ok",
+          "startedAt": 1796097610000,
+          "endsAt": 1796097611500,
+          "decision": {
+            "animationId": "pet"
+          }
+        },
+        "state": {
+          "saveWrites": 1,
+          "coins": "increased",
+          "lastSimulatedAt": 1796097610000
+        }
+      }
+    }
+  ]
+}

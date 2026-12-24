@@ -4,26 +4,26 @@ package com.shinuan.vslice.overlay
  * 懸浮窗 L3 播放（#324 PR-2 批 3）：CatMainVM 屬性寫入（只在值改變時寫入）、生命動畫 [LifeMotion]、位置輸出，
  * 以及 L2 相位轉換時的屬性寫入。寫入內容與順序逐行搬自拆層前的 `DesktopBehaviorEngine`；不含決策與物理。
  *
- * @param random 生命動畫用亂數（由引擎注入 L1 的 Kotlin `Random`，與拆層前同一序列）。
- * @param isSit 目前是否為 SIT（SIT 的 rest 幀尾巴維持 3）。
+ * @param random 生命動畫專用亂數（L3，不得用於決策）。
+ * @param restTail 生命動畫 rest 幀的尾巴（App 端回覆的 `tailStateIndex`）。
  */
 internal class OverlayPlayback(
   private val output: BehaviorOutput,
   random: () -> Double,
-  private val isSit: () -> Boolean,
+  private val restTail: () -> Float,
 ) {
   private val cache = HashMap<String, Float>()
   private val boolCache = HashMap<String, Boolean>()
 
   // 生命動畫（眨眼／張望／轉身／尾巴）：寫入 CatMainVM；眨眼走 blinkTrigger。
-  // SIT 的 rest 幀尾巴維持原本的 3（IDLE 為 LifeMotion rest 的 0）；張望中照 LifeMotion 的 3。
+  // rest 幀尾巴用回覆的值；張望中照 LifeMotion 的 3。
   val life = LifeMotion(
     write = { f ->
       setNum("lookX", f.lookX.toFloat())
       setNum("lookY", f.lookY.toFloat())
       setNum("turnDir", f.turnDir.toFloat())
       val restFrame = f.lookX == 0.0 && f.lookY == 0.0 && f.turnDir == 0.0 && f.tailStateIndex == 0.0
-      setNum("tailStateIndex", if (restFrame && isSit()) 3f else f.tailStateIndex.toFloat())
+      setNum("tailStateIndex", if (restFrame) restTail() else f.tailStateIndex.toFloat())
     },
     blink = { output.fireTrigger("blinkTrigger") },
     random = random,
@@ -82,15 +82,16 @@ internal class OverlayPlayback(
     setNum("turnDir", if (facing < 0) -1f else 1f)
   }
 
-  /** 開始走路／奔跑（原 enterWalk 的寫入段）；[tailRandom] 只在走路時呼叫（L1 亂數，順序同拆層前）。 */
-  fun onWalkStart(run: Boolean, facing: Int, tailRandom: () -> Boolean) {
-    setNum("turnDir", facing * 0.8f)
-    if (run) {
-      drive(DesktopBehaviorEngine.CORE_WALK, DesktopBehaviorEngine.LOCAL_RUN_CHASE, sleeping = false, eyelid = 1f, mouth = 1f, tail = 1f)
-    } else {
-      drive(DesktopBehaviorEngine.CORE_WALK, DesktopBehaviorEngine.LOCAL_NONE, sleeping = false, eyelid = 0f, mouth = 0f,
-        tail = if (tailRandom()) 1f else 3f)
-    }
+  /** 中性待機姿勢（朝向與視線由引擎另寫）。 */
+  fun onNeutral() {
+    drive(DesktopBehaviorEngine.CORE_IDLE, DesktopBehaviorEngine.LOCAL_NONE, sleeping = false, eyelid = 0f, mouth = 0f, tail = 0f)
+  }
+
+  /** 簡易模式走路。 */
+  fun onSimpleWalk(facing: Int) {
+    onFacingChanged(facing)
+    drive(DesktopBehaviorEngine.CORE_WALK, DesktopBehaviorEngine.LOCAL_NONE, sleeping = false, eyelid = 0f, mouth = 0f,
+      tail = DesktopBehaviorEngine.TAIL_WALK)
   }
 
   /** 走路中朝向改變（原 tickMove 的奔跑折返與撞邊）。 */

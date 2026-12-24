@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "layer": "BRIDGE",
+  "side": "client",
+  "name": "client-last-applied-blocks-old",
+  "source": "design.md（#325 PR-2） §2.3 規則 4 第三條件；BEHAVIOR-LAYER-CONTRACT.md §7.2 序號第 2 條（NB4：reply.seq > lastAppliedSeq）：s1 仍是最後一個含刺激的請求且在 1500 ms 內，但 s2 已套用，故丟棄。",
+  "initial": {
+    "sessionId": "overlay:1796097600000",
+    "clock": {
+      "wallMs": 1796097600000,
+      "timezoneOffsetMinutes": 480
+    }
+  },
+  "steps": [
+    {
+      "atUptimeMs": 1000,
+      "request": {
+        "reason": "touch",
+        "stimuli": [
+          {
+            "kind": "touch",
+            "region": "head"
+          }
+        ],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "request": {
+          "schemaVersion": 1,
+          "sessionId": "overlay:1796097600000",
+          "seq": 1,
+          "nowMs": 1796097601000,
+          "timezoneOffsetMinutes": 480,
+          "reason": "touch",
+          "stimuli": [
+            {
+              "kind": "touch",
+              "region": "head"
+            }
+          ],
+          "motion": {
+            "phase": "grounded",
+            "platformId": null
+          },
+          "affordances": {
+            "canWalk": true,
+            "canJump": false,
+            "onPlatform": true
+          }
+        },
+        "mode": "NORMAL"
+      }
+    },
+    {
+      "atUptimeMs": 1150,
+      "timeoutCheck": true,
+      "expect": {
+        "timedOut": [
+          1
+        ],
+        "mode": "NORMAL"
+      }
+    },
+    {
+      "atUptimeMs": 1500,
+      "request": {
+        "reason": "tick",
+        "stimuli": [],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "request": {
+          "schemaVersion": 1,
+          "sessionId": "overlay:1796097600000",
+          "seq": 2,
+          "nowMs": 1796097601500,
+          "timezoneOffsetMinutes": 480,
+          "reason": "tick",
+          "stimuli": [],
+          "motion": {
+            "phase": "grounded",
+            "platformId": null
+          },
+          "affordances": {
+            "canWalk": true,
+            "canJump": false,
+            "onPlatform": true
+          }
+        },
+        "mode": "NORMAL"
+      }
+    },
+    {
+      "atUptimeMs": 1510,
+      "reply": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 2,
+        "clockState": "ok",
+        "decision": {
+          "animationId": "idle",
+          "tailState": "neutral",
+          "iconIds": [],
+          "soundId": null,
+          "durationMs": 0
+        },
+        "isHealthCritical": false,
+        "startedAt": 1796097601510,
+        "endsAt": null,
+        "changed": false,
+        "motionIntent": "hold",
+        "rive": {
+          "coreAnimIndex": 0,
+          "localMotionIndex": 0,
+          "isSleeping": false,
+          "tailStateIndex": 0,
+          "eyelidExprIndex": 0,
+          "mouthExprIndex": 0
+        }
+      },
+      "expect": {
+        "applied": true,
+        "mode": "NORMAL"
+      }
+    },
+    {
+      "atUptimeMs": 1600,
+      "reply": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 1,
+        "clockState": "ok",
+        "decision": {
+          "animationId": "idle",
+          "tailState": "neutral",
+          "iconIds": [],
+          "soundId": null,
+          "durationMs": 0
+        },
+        "isHealthCritical": false,
+        "startedAt": 1796097601600,
+        "endsAt": null,
+        "changed": false,
+        "motionIntent": "hold",
+        "rive": {
+          "coreAnimIndex": 0,
+          "localMotionIndex": 0,
+          "isSleeping": false,
+          "tailStateIndex": 0,
+          "eyelidExprIndex": 0,
+          "mouthExprIndex": 0
+        }
+      },
+      "expect": {
+        "applied": false,
+        "dropped": "NOT_NEWER",
+        "mode": "NORMAL"
+      }
+    }
+  ]
+}

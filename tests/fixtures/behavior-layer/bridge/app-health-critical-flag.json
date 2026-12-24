@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "layer": "BRIDGE",
+  "side": "app",
+  "name": "app-health-critical-flag",
+  "source": "BEHAVIOR-LAYER-CONTRACT.md §7.2（isHealthCritical = health < 40）；D-263-82 Q2（健康 39）；D-263-83(1)：危急時眼皮、嘴型改用共用推導值。",
+  "initial": {
+    "savedGameState": {
+      "ref": "adopted-default",
+      "patch": {
+        "pet": {
+          "health": 39
+        }
+      }
+    },
+    "clock": {
+      "wallMs": 1796097600000,
+      "timezoneOffsetMinutes": 480
+    },
+    "seed": "bridge"
+  },
+  "steps": [
+    {
+      "atUptimeMs": 1000,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 1,
+        "nowMs": 1796097601000,
+        "timezoneOffsetMinutes": 480,
+        "reason": "touch",
+        "stimuli": [
+          {
+            "kind": "touch",
+            "region": "head"
+          }
+        ],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "isHealthCritical": true,
+          "decision": {
+            "animationId": "pet"
+          },
+          "rive": {
+            "coreAnimIndex": 5,
+            "localMotionIndex": 0,
+            "eyelidExprIndex": 4,
+            "mouthExprIndex": 1
+          }
+        }
+      }
+    }
+  ]
+}

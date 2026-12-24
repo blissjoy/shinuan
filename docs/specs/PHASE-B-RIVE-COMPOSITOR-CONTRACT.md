@@ -41,7 +41,7 @@
 
 ### 1.2 Phase B 嚴格邊界重申（對齊 `Master PRD v2.1.31` §7／§8.B.3 與 `PHASE-B-SPEC-MAP.md`）
 
-1. **正式 `AnimationId` 交付範圍：** Phase B Rive 主動畫軌（Track 1）**實作 6 支 P0-B 正式動作**（`idle`、`walk`、`sit`、`sleep`、`eat`、`pet`）。`P0-C`（`cat_loaf`、`play`）與 `P1` 的 `side_sleep` 已於 #262 PR-B 提前啟用（`coreAnimIndex` 6／7／14，使用專用姿勢槽）；其餘 `P1`（`drag`、`drop`、`landing`、`turn_back_angry`、`sniff_and_turn_away`、`crouch_alert`）共 6 支正式動作留待 **Phase C**。idle 持續約 60 秒會由 Rive 內部播放一次伸懶腰（`idle_stretch`，約 1.5 秒，使用專用姿勢槽 `slot_pose_stretch`），不經 ViewModel。
+1. **正式 `AnimationId` 交付範圍：** Phase B Rive 主動畫軌（Track 1）**實作 6 支 P0-B 正式動作**（`idle`、`walk`、`sit`、`sleep`、`eat`、`pet`）。`P0-C`（`cat_loaf`、`play`）與 `P1` 的 `side_sleep` 已於 #262 PR-B 提前啟用（`coreAnimIndex` 6／7／14，使用專用姿勢槽）；其餘 `P1`（`drag`、`drop`、`landing`、`turn_back_angry`、`sniff_and_turn_away`、`crouch_alert`）共 6 支正式動作留待 **Phase C**。PRD v2.1.34 §8.B.1-A 新增之 P1 6 支（`belly_roll`、`run_chase`、`play_pose`、`drowsy`、`yawn`、`waking`，`coreAnimIndex` 15～20）目前主動畫軌尚無對應狀態，統一安全回退 `0=idle`（見 §3.2）。idle 持續約 60 秒會由 Rive 內部播放一次伸懶腰（`idle_stretch`，約 1.5 秒，使用專用姿勢槽 `slot_pose_stretch`），不經 ViewModel。
 2. **渲染層本地過渡節點分離：** `jump_prep`、`jump_air`、`land_squash` 與 `turn_25d_parallax` 僅透過 `CatMainSM` 的本地物理 ViewModel 屬性（`localMotionIndex`、`turnDir`）驅動，**嚴禁新增或污染 `packages/contracts/src/behavior.ts` 的 `ANIMATION_IDS` 正式枚舉**。`run_chase`、`belly_roll` 依 Master PRD v2.1.34 §8.B.1-A 已為正式 `AnimationId`，不在此限；其 `localMotionIndex` 仍只供渲染層播放。
 
 [↑ 回到頂部](#top)

@@ -52,13 +52,16 @@ export interface NativeComposeApi {
   cancelGroup(groupId: string): Promise<void>;
 }
 
-/** 原生取消錯誤訊息前綴。 */
-export const COMPOSE_CANCELLED_PREFIX = 'ERR_COMPOSE_CANCELLED';
+/** 原生取消錯誤碼。 */
+export const COMPOSE_CANCELLED_CODE = 'ERR_COMPOSE_CANCELLED';
 
-/** 是否為原生協作式取消所致之拒絕（呼叫端應靜默吞掉，不顯示錯誤畫面）。 */
+/**
+ * 是否為原生協作式取消所致之拒絕（呼叫端應靜默吞掉，不顯示錯誤畫面）。
+ * 真機經 JNI 傳回的訊息前面會帶 Java 例外類別名稱，因此比對訊息中第一個錯誤碼，不要求位於開頭。
+ */
 export function isComposeCancelled(e: unknown): boolean {
   const m = e instanceof Error ? e.message : typeof e === 'string' ? e : '';
-  return m.startsWith(COMPOSE_CANCELLED_PREFIX);
+  return /ERR_[A-Z_]+/.exec(m)?.[0] === COMPOSE_CANCELLED_CODE;
 }
 
 /** 卡片靜態圖輸出邊長（像素）。 */
@@ -440,9 +443,12 @@ export function getStageSlots(view: KittenView, groupId: string = DEFAULT_GROUP)
   registerInflight(`stage:${id}`, groupId, nativeGroup, slots, () => {
     if (stageCache?.slots === slots) stageCache = null;
   });
-  slots.catch(() => {
+  slots.catch((e: unknown) => {
+    // 快取已換成新一輪載入（同一隻貓取消後立刻重開）時，舊任務遲到的拒絕不得結束新一輪計時。
+    const replaced = stageCache !== null && stageCache.slots !== slots;
     if (stageCache?.slots === slots) stageCache = null;
-    STAGE_TIMING.endStage('error', id);
+    // D-263-80：取消（例如放養中重開 App）不是載入失敗，不得記為 error。
+    if (!replaced) STAGE_TIMING.endStage(isComposeCancelled(e) ? 'cancelled' : 'error', id);
   });
   return slots;
 }

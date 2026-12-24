@@ -11,6 +11,7 @@ import {
   NOTICE_MS,
   createHomeController,
   formatNeedsLine,
+  keepShownNeeds,
   outcomeFromSession,
   type HomeControllerDeps,
   type HomeState,
@@ -318,6 +319,14 @@ describe('互動改走 Game Core（D-263-37）', () => {
       }) as unknown as Parameters<typeof outcomeFromSession>[0];
     expect(outcomeFromSession(okWith('turn_back_angry', 'hiss'))).toEqual({ ok: true, hiss: true });
     expect(outcomeFromSession(okWith('pet', null))).toEqual({ ok: true, hiss: false });
+  });
+
+  it('keepShownNeeds：顯示內容沒變沿用舊物件，變了才換新', () => {
+    const prev = { hunger: 50.9, hydration: 50, mood: 50, health: 80, coins: 5 };
+    expect(keepShownNeeds(prev, { ...prev, hunger: 50.1 })).toBe(prev);
+    const next = { ...prev, hunger: 49.9 };
+    expect(keepShownNeeds(prev, next)).toBe(next);
+    expect(keepShownNeeds(null, next)).toBe(next);
   });
 
   it('formatNeedsLine：飢餓、口渴、心情、健康、積分皆為整數', () => {

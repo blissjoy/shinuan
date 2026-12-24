@@ -1,6 +1,5 @@
 package com.shinuan.vslice.overlay
 
-import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -42,7 +41,7 @@ class DesktopBehaviorEngineRecoverTest {
       }
     }
     for ((w, h, y) in cases) {
-      val e = DesktopBehaviorEngine(Sink(), Random(1))
+      val e = FakeBridge().engine(Sink())
       e.setScreen(w, h, 340f)
       e.setPlatforms(
         listOf(
@@ -64,12 +63,12 @@ class DesktopBehaviorEngineRecoverTest {
     var scenarios = 0
     for (seed in 1..60) {
       val sink = Sink()
-      val e = DesktopBehaviorEngine(sink, Random(seed))
-      e.setScreen(1080f, 2400f, 340f)
+      val app = FakeBridge().also { it.answer = FakeBridge.WALK }
+      val e = app.engine(sink, seed)
       e.start(540f, 2400f)
       var n = 0
       while (e.state != BehaviorState.WALK && n < 6000) {
-        e.tick(1f / 60f)
+        app.tick(e, 1f / 60f)
         n++
       }
       if (e.state != BehaviorState.WALK) continue
