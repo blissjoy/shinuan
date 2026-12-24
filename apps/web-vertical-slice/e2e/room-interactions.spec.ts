@@ -57,34 +57,49 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
     await page.waitForTimeout(350);
     await page.screenshot({ path: info.outputPath('touch-' + y + '.png') });
   }
-  for (const [action, prop] of [['eat', 'kibble'], ['water', 'water']] as const) {
+  // 房間內的碗：目前可見的圖只有一張，且就是該狀態的圖。
+  const expectBowl = async (bowl: 'food_bowl' | 'water_bowl', level: 'empty' | 'full') => {
+    const prop = id('home-prop-' + bowl);
+    await expect(prop).toHaveAttribute('data-image', bowl + '__' + level);
+    expect(await prop.locator('img').evaluateAll(els => els
+      .filter(el => getComputedStyle(el).opacity === '1')
+      .map(el => /furn_(\w+)/.exec((el as HTMLImageElement).src)?.[1]))).toEqual([bowl + '__' + level]);
+  };
+  await expectBowl('food_bowl', 'empty');
+  await expectBowl('water_bowl', 'empty');
+  for (const [action, bowl, other] of [['eat', 'food_bowl', 'water_bowl'], ['water', 'water_bowl', 'food_bowl']] as const) {
     await id('btn-home-' + action).click();
-    await expect(page.locator('.home-prop')).toHaveAttribute('src', new RegExp(prop + '_bowl'));
+    await expectBowl(bowl, 'full');
+    await expectBowl(other, 'empty');
+    await expect(page.locator('.home-cue')).toHaveCount(0);
     const care = await read();
     expect(care['mouthExprIndex']).toBe(action === 'eat' ? 2 : 0);
     expect(care['lookY']).toBeCloseTo(action === 'water' ? 0.65 : 0);
     await page.waitForTimeout(450);
     await page.screenshot({ path: info.outputPath(action + '.png') });
+    await expectBowl(bowl, 'empty');
   }
   await id('btn-home-sleep').click();
-  await expect(id('home-bg')).toHaveAttribute('src', /cozy_night/);
+  await expect(id('home-bg')).toHaveAttribute('src', /cozy_night_empty/);
   await expect(page.locator('.home-cue')).toHaveAttribute('src', /sleep_zzz/);
   const sleep = await read();
   expect(sleep).toMatchObject({ coreAnimIndex: 3, isSleeping: true, eyelidExprIndex: 2 });
   for (const action of ['pet', 'eat', 'water', 'belly']) {
     await id('btn-home-' + action).click();
     expect(await read()).toEqual(sleep);
+    await expectBowl('food_bowl', 'empty');
+    await expectBowl('water_bowl', 'empty');
   }
   await canvas.click({ position: { x: box.width / 2, y: box.height * 0.36 } });
   await move();
   await page.waitForTimeout(4700);
   expect(await read()).toEqual(sleep);
-  await expect(id('home-bg')).toHaveAttribute('src', /cozy_night/);
+  await expect(id('home-bg')).toHaveAttribute('src', /cozy_night_empty/);
   await expect(page.locator('.home-cue')).toHaveAttribute('src', /sleep_zzz/);
   await expect(page.getByText('請先叫醒小貓。')).toBeVisible();
   await page.screenshot({ path: info.outputPath('night.png') });
   await id('btn-home-sleep').click();
-  await expect(id('home-bg')).toHaveAttribute('src', /warm_day/);
+  await expect(id('home-bg')).toHaveAttribute('src', /warm_day_empty/);
   await expect(page.locator('.home-cue')).toHaveCount(0);
   expect(await read()).toMatchObject({ coreAnimIndex: 0, isSleeping: false, eyelidExprIndex: 0 });
   await id('btn-home-pet').click();

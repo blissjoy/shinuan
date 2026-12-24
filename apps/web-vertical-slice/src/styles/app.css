@@ -1552,39 +1552,67 @@ select {
   word-break: break-all;
 }
 
-.home-room {
+/* 首頁房間：尺寸與位置一律由 @shinuan/pet-session 的房間座標以行內樣式帶入。 */
+.home-stage {
   position: relative;
+  align-self: center;
   width: 100%;
-  min-height: clamp(var(--layout-home-minHeight), calc(100svh - var(--layout-home-chromeOffset)), var(--layout-viewport-height));
   border-radius: var(--radius-card);
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: calc(var(--space-unit) * 3) calc(var(--space-unit) * 2);
+}
+
+.home-layer {
+  position: absolute;
+  pointer-events: none;
+}
+.home-shadow { border-radius: 50%; }
+.home-night-tint { mask-size: 100% 100%; }
+
+.home-cat { position: absolute; }
+.home-cat .stage, .home-cat .stage-canvas {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.home-cat .stage { cursor: pointer; }
+/* 貓的方塊比文字窄：狀態與錯誤訊息以貓為中心向外展開。 */
+.home-cat .stage-status { white-space: nowrap; }
+.home-cat .stage-error {
+  position: absolute;
+  bottom: 0;
+  width: 220%;
   box-sizing: border-box;
 }
 
-.home-bg {
+.home-cue {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center bottom;
   pointer-events: none;
-  z-index: 0;
+  object-fit: contain;
+}
+
+.home-title {
+  position: absolute;
+  top: calc(var(--space-unit) * 2);
+  left: calc(var(--space-unit) * 2);
+  max-width: 80%;
+  box-sizing: border-box;
+  padding: var(--space-unit) calc(var(--space-unit) * 3);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .home-content {
-  position: relative;
-  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: calc(var(--space-unit) * 2);
-  flex: 1;
-  justify-content: flex-start;
+}
+.home-hint {
+  margin: 0;
+  min-height: 1lh;
 }
 
 .home-room .nav-row {
@@ -1597,45 +1625,6 @@ select {
   width: auto;
   min-width: var(--size-home-navButtonMinWidth);
   padding-inline: calc(var(--space-unit) * 2);
-}
-.home-interaction {
-  position: relative;
-  order: 1;
-  margin-top: auto;
-  margin-bottom: 3%;
-  width: min(100%, var(--size-stage));
-}
-.home-interaction .stage, .home-interaction .stage-canvas {
-  width: 100%;
-  height: auto;
-  min-height: 0;
-  aspect-ratio: 1;
-}
-.home-interaction::before {
-  content: '';
-  position: absolute;
-  left: 20%;
-  bottom: 7%;
-  width: 60%;
-  height: 11%;
-  background: radial-gradient(ellipse, var(--effect-home-glow), transparent 70%);
-}
-.home-interaction .stage { cursor: pointer; }
-.home-cue, .home-prop {
-  position: absolute;
-  pointer-events: none;
-  object-fit: contain;
-  width: 19%;
-  height: 19%;
-}
-.home-cue { right: 2%; top: 4%; }
-.home-prop { left: 7%; bottom: 3%; width: 24%; }
-
-.home-title,
-.home-note-pill {
-  background-color: var(--color-bg-card);
-  padding: var(--space-unit) calc(var(--space-unit) * 2);
-  border-radius: var(--radius-pill);
 }
 
 .home-room .stage-box,
