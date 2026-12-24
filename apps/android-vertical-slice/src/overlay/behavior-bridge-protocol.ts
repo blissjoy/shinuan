@@ -5,9 +5,9 @@
  * - 依契約 §7.2、設計稿 §2.2；`rive`／`riveFollowUp` 依 D-263-61 P-5 E1、D-263-83。
  * - 解析規則：忽略未知欄位；必要欄位缺少或不合法一律拒絕。
  */
-import type { GameEngine } from '@shinuan/game-core';
 import type { MotionIntent, MotionPhase } from '@shinuan/motion-physics';
 import type { TouchRegionId } from '@shinuan/motion-physics/orchestration';
+import type { BridgeDecision, RiveValues } from '@shinuan/pet-session';
 
 export const BRIDGE_SCHEMA_VERSION = 1;
 
@@ -31,20 +31,6 @@ export interface BehaviorRequest {
   readonly stimuli: readonly OverlayStimulus[];
   readonly motion: { readonly phase: MotionPhase; readonly platformId: string | null };
   readonly affordances: { readonly canWalk: boolean; readonly canJump: boolean; readonly onPlatform: boolean };
-}
-
-/** 型別由 game-core 公開 API 推導，不新增 contracts 依賴（D-263-38）。 */
-export type BridgeViewModel = ReturnType<GameEngine['getViewModel']>;
-export type BridgeDecision = BridgeViewModel['behavior'];
-
-/** App 算好的畫面數值，Kotlin 照寫，不自行推導。 */
-export interface RiveValues {
-  readonly coreAnimIndex: number;
-  readonly localMotionIndex: number;
-  readonly isSleeping: boolean;
-  readonly tailStateIndex: number;
-  readonly eyelidExprIndex: number;
-  readonly mouthExprIndex: number;
 }
 
 export type BridgeClockState = 'ok' | 'rollback_frozen';

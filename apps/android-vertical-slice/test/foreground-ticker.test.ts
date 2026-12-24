@@ -3,7 +3,7 @@
  * （Game Session 記憶體推進 advanceInMemory 的測試在 game-session.test.ts。）開發自測不等於獨立 QA 驗收。
  */
 import { describe, expect, it } from 'vitest';
-import { createCriticalPusher, createForegroundTicker, createTickRunner, FOREGROUND_TICK_MS } from '../src/app/foreground-ticker';
+import { FOREGROUND_TICK_MS, createCriticalPusher, createForegroundTicker, createTickRunner } from '@shinuan/pet-session';
 
 function fakeEnv(initial: string) {
   let listener: ((s: string) => void) | null = null;

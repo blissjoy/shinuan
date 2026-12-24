@@ -11,6 +11,7 @@
 
 import { sha256Hex } from '@shinuan/cat-compositor';
 import { LifeMotion, deriveExpressionIndices, TOUCH_REACTIONS, type MotionFrame, type TouchRegion } from '@shinuan/cat-rive-bridge';
+import type { RiveValues } from '@shinuan/pet-session';
 import type { EncodedSlot } from '../compose/kitten-compositor';
 import { STAGE_TIMING, perfNow } from '../perf/stage-timing-runtime';
 import {
@@ -105,6 +106,8 @@ export interface StageHandle<F, I> {
   setHissing(value: boolean): Promise<boolean>;
   /** #188：由 Game Core `display.isHealthCritical` 推入的危急旗標；值改變即重新推導並寫入表情（不等動作切換）。 */
   setHealthCritical(value: boolean): Promise<boolean | null>;
+  /** 套用沒互動時的姿勢（數值由 `@shinuan/pet-session` 算好，照寫）；null＝離開姿勢，回到站立。 */
+  applyPose(rive: RiveValues | null): Promise<boolean>;
   /** 讀回 `isHealthCritical` 屬性；屬性不存在或讀取失敗為 null。 */
   readHealthCritical(): Promise<boolean | null>;
   dispose(): Promise<void>;
@@ -264,7 +267,15 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
     let hissing = false;
     let curCritical = false;
     const criticalProp = instance.booleanProperty('isHealthCritical');
+    const localProp = instance.numberProperty('localMotionIndex');
+    /** 目前顯示中的沒互動姿勢；其表情與尾巴照姿勢寫，不另行推導。 */
+    let pose: RiveValues | null = null;
     const writeExpression = (): void => {
+      if (pose !== null) {
+        eyelidProp?.set(pose.eyelidExprIndex);
+        mouthProp?.set(pose.mouthExprIndex);
+        return;
+      }
       const expr = deriveExpressionIndices(curCore, curSleeping, curCritical, hissing ? { hissing: true } : {});
       eyelidProp?.set(expr.eyelidExprIndex);
       mouthProp?.set(expr.mouthExprIndex);
@@ -297,7 +308,9 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
         last[key] = frame[key];
       }
     };
-    const life = new LifeMotion(write, () => {
+    // 姿勢指定尾巴時，生命動畫沒有甩尾的期間維持該尾巴。
+    const writeLife = (frame: MotionFrame) => write(frame.tailStateIndex === 0 && pose !== null ? { ...frame, tailStateIndex: pose.tailStateIndex } : frame);
+    const life = new LifeMotion(writeLife, () => {
       try {
         blink.trigger();
       } catch (error) {
@@ -310,7 +323,7 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
       const sleeping = curSleeping || requestedCore === 3;
       const reaction = !sleeping && requestedCore === 5 ? TOUCH_REACTIONS[touch] : undefined;
       // Tail touch renders core 0 but still owns the entire interaction window.
-      const ambient = foreground && !sleeping && !hissing && (requestedCore === 0 || requestedCore === 2);
+      const ambient = foreground && !sleeping && !hissing && (requestedCore === 0 || requestedCore === 2) && (pose?.localMotionIndex ?? 0) === 0;
       if (ambient !== ambientEnabled || reduced !== ambientReduced) {
         ambientEnabled = ambient;
         ambientReduced = reduced;
@@ -321,8 +334,13 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
         lookX: reaction?.lookX ?? 0,
         lookY: reaction?.lookY ?? 0,
         turnDir: 0,
-        tailStateIndex: hissing && !sleeping ? 4 : (reaction?.tailStateIndex ?? (sleeping ? 6 : 0)),
+        tailStateIndex: hissing && !sleeping ? 4 : (reaction?.tailStateIndex ?? pose?.tailStateIndex ?? (sleeping ? 6 : 0)),
       });
+    };
+    const clearPose = (): void => {
+      if (pose === null) return;
+      pose = null;
+      localProp?.set(0);
     };
     const handle: StageHandle<F, I> = {
       file: mountedFile,
@@ -369,6 +387,7 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
         // Tail touch looks back without triggering the pet squint.
         const visualCore = n.value === 5 && region === 'tail' ? 0 : n.value;
         if (!disposed) {
+          clearPose();
           coreProp.set(visualCore);
           curCore = visualCore;
           requestedCore = n.value;
@@ -397,10 +416,26 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
       },
       async setHissing(value: boolean) {
         if (disposed) return false;
+        if (value) clearPose();
         hissing = value === true;
         syncMotion();
         writeExpression();
         return hissing;
+      },
+      async applyPose(rive: RiveValues | null) {
+        if (disposed) return false;
+        pose = rive;
+        const core = hostNormalize('coreAnimIndex', rive?.coreAnimIndex ?? 0).value;
+        coreProp.set(core);
+        sleepProp.set(rive?.isSleeping ?? false);
+        localProp?.set(rive?.localMotionIndex ?? 0);
+        curCore = core;
+        requestedCore = core;
+        curSleeping = rive?.isSleeping ?? false;
+        touch = 'head';
+        syncMotion();
+        writeExpression();
+        return true;
       },
       async setHealthCritical(value: boolean) {
         if (disposed) return null;

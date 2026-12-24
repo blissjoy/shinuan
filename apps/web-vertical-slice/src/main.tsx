@@ -11,6 +11,7 @@ import {
   type AdoptionSessionRecordV1,
   type FlowState,
 } from '@shinuan/adoption-flow';
+import { loadAdoptedSave } from '@shinuan/pet-session';
 import { createRoot } from 'react-dom/client';
 import appearanceCompatibility from '../../../content/genetics/appearance-compatibility.v1.json';
 import breeds from '../../../content/genetics/breeds.v1.json';
@@ -21,10 +22,10 @@ import { App } from './App';
 import { buildLiveSource, layerKeysFromFileNames } from './boot/live-source';
 import { PART_FILE_URLS } from './compositing/asset-urls';
 import { LOAD_FAILED_TEXT } from './components/r1-ui';
-import { VS_DEBUG, type BootDebugInfo } from './debug/vs-debug';
+import { VS_DEBUG, logGameSession, type BootDebugInfo } from './debug/vs-debug';
 import { exposeDebugApi } from './debug/expose';
 import { sampleClock } from './platform/clock';
-import { createBrowserKeyValueStorage, createLocalStorageSessionStore } from './platform/session-store';
+import { createBrowserKeyValueStorage, createLocalStorageSessionStore, toAsyncStorage } from './platform/session-store';
 import { testToolsAllowed } from './platform/test-tools';
 import './styles/fonts.css';
 import './styles/app.css';
@@ -118,7 +119,10 @@ async function start(): Promise<void> {
 
   // 已領養且沒有待領養胎：直接進貓咪首頁（領養的貓存在獨立 localStorage key）。
   const kv = createBrowserKeyValueStorage();
-  const persisted = loadPersistedUx(kv);
+  const raw = loadPersistedUx(kv);
+  // 讀取已領養存檔（舊格式於此遷移並單次寫回）；損毀或無法遷移視同沒有貓，較新版本保留外觀以顯示提示（D-263-39，與手機相同）。
+  const save = await loadAdoptedSave(toAsyncStorage(kv), source.r1.config, clock, logGameSession);
+  const persisted = { ...raw, adopted: save.kind === 'ok' ? save.adopted : save.kind === 'future' ? raw.adopted : null };
   if (!hasPendingLitter(flow) && persisted.adopted !== null) {
     flow = { ...flow, step: 'ADOPTED', adopted: persisted.adopted };
   }
@@ -127,6 +131,8 @@ async function start(): Promise<void> {
     <App
       kv={kv}
       persisted={persisted}
+      save={save}
+      bootClock={clock}
       source={source}
       initialFlow={flow}
       store={store}

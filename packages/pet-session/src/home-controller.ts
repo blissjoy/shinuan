@@ -10,12 +10,16 @@
  * 連戳哈氣（D-263-37）：不再由 App 重寫窗口邏輯。點身體下半部（摸背 back 或尾巴 tail）走 `interact('poke')`（Game Core `PokePet`），
  *   其餘走 `interact('pet')`（`PetCat`）；是否哈氣完全依 engine 回傳的行為決策（`hiss`）。哈氣表現（4 秒、中斷進行中動畫）為純前端動畫。
  * 餵食走 `interact('eat')`（`FeedPet(free_basic_kibble)`）、喝水走 `interact('water')`（`DrinkWater(free_fresh_water)`）；
+ * 沒有互動時的姿勢（#338）：`setBasePose` 交入 Game Core 決策換算的姿勢；互動、哈氣或手動睡眠進行中先記住，結束後套用最新姿勢。
+ *   舞台未提供 `applyPose` 或尚未收到姿勢時，回到站立待機。
  *   interact 回 `ok:false`（儲存失敗／時鐘回撥／存檔版本較新）時該次互動不播動畫，只顯示提示。未提供 interact 時只做動畫（測試用）。
  */
 
 import type { TouchRegion } from '@shinuan/cat-rive-bridge';
 import { BEHAVIOR_CONSTANTS } from '@shinuan/game-core';
-import type { NeedsAndCoins, SessionActionResult } from '../game-session/game-session';
+import type { NeedsAndCoins, SessionActionResult } from './game-session';
+import type { HomePose } from './home-pose';
+
 export const PET_MS = BEHAVIOR_CONSTANTS.INTERACTION_DURATION_PET_MS;
 export const EAT_MS = BEHAVIOR_CONSTANTS.INTERACTION_DURATION_EAT_MS;
 export const WATER_MS = BEHAVIOR_CONSTANTS.INTERACTION_DURATION_WATER_MS;
@@ -38,6 +42,8 @@ export interface HomeState {
   readonly feedback: string | null;
   readonly hissing?: boolean | undefined;
   readonly region?: TouchRegion | undefined;
+  /** 沒有互動時正在顯示的姿勢；互動、哈氣或手動睡眠中為 undefined。 */
+  readonly pose?: HomePose | undefined;
 }
 
 export type InteractKind = 'pet' | 'poke' | 'eat' | 'water';
@@ -70,6 +76,8 @@ export interface HomeControllerDeps {
   setSleeping: (value: boolean) => Promise<unknown>;
   /** 哈氣狀態交給舞台（mouth 4／tail 4／暫停生命動畫）；未提供則只更新 HomeState。 */
   setHissing?: (value: boolean) => Promise<unknown>;
+  /** 套用沒互動時的姿勢；null＝離開該姿勢（清除局部動作與睡姿，回到站立）。 */
+  applyPose?: (pose: HomePose | null) => Promise<unknown>;
   /** 互動結算入口（App 接 Game Session；#325 橋接亦經同一入口）。未提供時只做動畫。 */
   interact?: (kind: InteractKind) => Promise<InteractOutcome>;
   setTimer: (fn: () => void, ms: number) => unknown;
@@ -85,6 +93,8 @@ export interface HomeController {
   wake(): Promise<void>;
   water(): Promise<void>;
   syncStage(): Promise<void>;
+  /** 更新沒互動時的姿勢；內容相同時不重寫舞台。 */
+  setBasePose(pose: HomePose): void;
   dispose(): void;
 }
 
@@ -140,17 +150,41 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     });
   };
 
+  let basePose: HomePose | null = null;
+  /** 舞台目前停在姿勢上，播動作前須先離開。 */
+  let poseOnStage = false;
+  const isFree = (): boolean => state.coreAnimIndex === ANIM_IDLE && actionTimer === null && !state.isSleeping && state.hissing !== true;
+  const leavePose = async (): Promise<void> => {
+    if (!poseOnStage) return;
+    poseOnStage = false;
+    await deps.applyPose?.(null);
+  };
+  /** 回到沒互動時的樣子；排隊期間若又開始互動就不寫。 */
+  const rest = async (): Promise<void> => {
+    if (basePose === null || deps.applyPose === undefined) {
+      await deps.apply(ANIM_IDLE);
+      return;
+    }
+    if (!isFree()) return;
+    poseOnStage = true;
+    await deps.applyPose(basePose);
+  };
+  const restState = (): Partial<HomeState> => (basePose !== null && deps.applyPose !== undefined ? { pose: basePose } : {});
+
   const playTimed = async (index: number, ms: number, region?: TouchRegion): Promise<void> => {
     if (state.coreAnimIndex !== ANIM_IDLE || actionTimer !== null) return; // 播放中：忽略
-    emit({ coreAnimIndex: index, region });
+    emit({ coreAnimIndex: index, region, pose: undefined });
     const h = deps.setTimer(() => {
       if (actionTimer !== h) return;
       actionTimer = null;
-      emit({ coreAnimIndex: ANIM_IDLE, region: undefined });
-      void enqueue(() => deps.apply(ANIM_IDLE));
+      emit({ coreAnimIndex: ANIM_IDLE, region: undefined, ...restState() });
+      void enqueue(rest);
     }, ms);
     actionTimer = h;
-    await enqueue(() => region ? deps.apply(index, region) : deps.apply(index));
+    await enqueue(async () => {
+      await leavePose();
+      await (region ? deps.apply(index, region) : deps.apply(index));
+    });
   };
 
   const startHiss = async (): Promise<void> => {
@@ -158,16 +192,22 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     const interrupted = state.coreAnimIndex !== ANIM_IDLE;
     if (actionTimer !== null) deps.clearTimer(actionTimer);
     actionTimer = null;
-    emit({ coreAnimIndex: ANIM_IDLE, hissing: true, region: undefined });
+    emit({ coreAnimIndex: ANIM_IDLE, hissing: true, region: undefined, pose: undefined });
     if (interrupted) void enqueue(() => deps.apply(ANIM_IDLE));
     const h = deps.setTimer(() => {
       if (actionTimer !== h) return;
       actionTimer = null;
-      emit({ hissing: false });
-      void enqueue(async () => { await deps.setHissing?.(false); });
+      emit({ hissing: false, ...restState() });
+      void enqueue(async () => {
+        await deps.setHissing?.(false);
+        if (basePose !== null && deps.applyPose !== undefined) await rest();
+      });
     }, HISS_MS);
     actionTimer = h;
-    await enqueue(async () => { await deps.setHissing?.(true); });
+    await enqueue(async () => {
+      await leavePose();
+      await deps.setHissing?.(true);
+    });
   };
 
   const blockedBySleep = (): boolean => {
@@ -219,9 +259,10 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       const wasHissing = state.hissing === true;
       clearAction();
       const generation = ++transition;
-      emit({ coreAnimIndex: ANIM_SLEEP, isSleeping: true, region: undefined, ...(wasHissing ? { hissing: false } : {}) });
+      emit({ coreAnimIndex: ANIM_SLEEP, isSleeping: true, region: undefined, pose: undefined, ...(wasHissing ? { hissing: false } : {}) });
       await enqueue(async () => {
         if (wasHissing) await deps.setHissing?.(false);
+        await leavePose();
         await deps.apply(ANIM_SLEEP);
         if (!disposed && transition === generation) await deps.setSleeping(true);
       });
@@ -230,10 +271,10 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       if (disposed || !state.isSleeping) return;
       clearAction();
       const generation = ++transition;
-      emit({ coreAnimIndex: ANIM_IDLE, isSleeping: false });
+      emit({ coreAnimIndex: ANIM_IDLE, isSleeping: false, ...restState() });
       await enqueue(async () => {
         await deps.setSleeping(false);
-        if (!disposed && transition === generation && state.coreAnimIndex === ANIM_IDLE) await deps.apply(ANIM_IDLE);
+        if (!disposed && transition === generation && state.coreAnimIndex === ANIM_IDLE) await rest();
       });
     },
     async water() {
@@ -243,11 +284,23 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     },
     syncStage() {
       return enqueue(async () => {
+        poseOnStage = false; // 舞台剛重建，沒有任何姿勢
+        if (state.pose !== undefined) {
+          await rest();
+          return;
+        }
         const { coreAnimIndex, region, isSleeping } = state;
         await deps.apply(coreAnimIndex, region);
         if (!disposed) await deps.setHissing?.(state.hissing === true);
         if (!disposed) await deps.setSleeping(isSleeping);
       });
+    },
+    setBasePose(pose) {
+      if (disposed || basePose?.key === pose.key) return;
+      basePose = pose;
+      if (deps.applyPose === undefined || !isFree()) return;
+      emit({ pose });
+      void enqueue(rest);
     },
     dispose() {
       disposed = true;

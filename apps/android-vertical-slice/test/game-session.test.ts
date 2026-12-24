@@ -14,18 +14,21 @@ import {
 import { describe, expect, it, vi } from 'vitest';
 import { BUILT_IN_DEFAULT_CONFIG } from '../../../packages/config-loader/src/defaults';
 import { BUILT_IN_DEFAULT_PRESET_PARENTS } from '../../../packages/config-loader/src/defaults-preset-parents';
+import { clearAllPersisted } from '../src/view-model/adoption-ux';
 import {
   ADOPTED_STORAGE_KEY,
+  CLOCK_ROLLBACK_MESSAGE,
+  SAVE_FAILED_MESSAGE,
   buildAdoptedGameState,
-  clearAllPersisted,
+  createGameSession,
   homeInteractionDisabled,
   homeStageTapDisabled,
   loadAdoptedSave,
   serializeAdopted,
   serializeAdoptedV2,
   type AsyncKeyValueStorage,
-} from '../src/view-model/adoption-ux';
-import { CLOCK_ROLLBACK_MESSAGE, SAVE_FAILED_MESSAGE, createGameSession, type SessionAffordances } from '../src/game-session/game-session';
+  type SessionAffordances,
+} from '@shinuan/pet-session';
 
 /** 包一層引擎以記錄 `setAffordances`（引擎物件已凍結，無法直接 spy）；其餘行為原樣轉交。 */
 const affordanceCalls = vi.hoisted(() => [] as unknown[]);

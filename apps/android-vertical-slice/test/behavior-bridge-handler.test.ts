@@ -7,12 +7,19 @@ import { createInitialDailyLimits, createSeededRandom, requestDailyLitter } from
 import { describe, expect, it } from 'vitest';
 import { BUILT_IN_DEFAULT_CONFIG } from '../../../packages/config-loader/src/defaults';
 import { BUILT_IN_DEFAULT_PRESET_PARENTS } from '../../../packages/config-loader/src/defaults-preset-parents';
-import { createGameSession, type BridgeOps, type GameSession } from '../src/game-session/game-session';
-import { createSessionHost } from '../src/game-session/session-host';
+import {
+  ADOPTED_STORAGE_KEY,
+  buildAdoptedGameState,
+  createGameSession,
+  createSessionHost,
+  type AdoptedGameState,
+  type AsyncKeyValueStorage,
+  type BridgeOps,
+  type GameSession,
+} from '@shinuan/pet-session';
 import { createBehaviorBridgeHandler } from '../src/overlay/behavior-bridge-handler';
 import { createBridgeTestControls } from '../src/overlay/behavior-bridge-install';
 import type { BehaviorReply } from '../src/overlay/behavior-bridge-protocol';
-import { ADOPTED_STORAGE_KEY, buildAdoptedGameState, type AdoptedGameState, type AsyncKeyValueStorage } from '../src/view-model/adoption-ux';
 
 const TZ = 480;
 /** 台北時間 12:00。 */

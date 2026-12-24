@@ -1,5 +1,5 @@
 /**
- * 垂直切片主程式：入口 → 選父母（F-2）→ 配對預覽 → 一胎（F-5）→ 單隻小貓（Rive）→ 命名 → Home（只播 idle）→ 重置。
+ * 垂直切片主程式：入口 → 選父母（F-2）→ 配對預覽 → 一胎（F-5）→ 單隻小貓（Rive）→ 命名 → Home（養成流程與手機共用）→ 重置。
  * 流程狀態只透過 `@shinuan/adoption-flow` 派發（核心單一真相）；UI 不計算遺傳、不重抽 seed。
  * #212 PR-3：資料來源改為 live（CORE-SIM），R1 每日 3 胎／待領養胎／測試工具由 `view-model/r1.ts` 的提交佇列串接，
  * 一律「先存檔、再生效」，存檔進行中停用操作（AC-19）。
@@ -15,6 +15,15 @@ import {
   type FlowState,
   type LiveAdoptionDataSource,
 } from '@shinuan/adoption-flow';
+import {
+  FUTURE_SAVE_NOTICE,
+  createHomeController,
+  createPetCareHost,
+  type AdoptedSaveLoad,
+  type HomeController,
+  type HomeState,
+  type NeedsAndCoins,
+} from '@shinuan/pet-session';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { releaseComposeCaches } from './compositing/compose-service';
 import { DiagnosticsPanel } from './components/DiagnosticsPanel';
@@ -22,7 +31,11 @@ import { CorruptRecordNotice, TestModeBanner, TestToolsSection } from './compone
 import { Button, ErrorBanner, TopBar } from './components/ui';
 import { withCatRoomMock } from './debug/cat-room-mock';
 import { withEasterEggMock } from './debug/litter-egg-mock';
-import { VS_DEBUG, notifyDebug } from './debug/vs-debug';
+import { VS_DEBUG, logGameSession, notifyDebug } from './debug/vs-debug';
+import { createPageAppState } from './platform/page-app-state';
+import { sessionHost, sessionLifecycle } from './platform/session-host';
+import { createBrowserExternalSave, toAsyncStorage } from './platform/session-store';
+import type { HomeStageHandle } from './rive-stage/RiveStage';
 import { HubScreen } from './screens/hub';
 import { BirthTransition, LeaveKittenImage, LitterRoomScreen, NamingModal } from './screens/litter-room';
 import { HomeScreen, PlaceholderScreen } from './screens/screens';
@@ -32,7 +45,6 @@ import {
   clearAllPersisted,
   hasPendingLitter,
   lastParentsActions,
-  saveAdopted,
   saveLastParents,
   type KeyValueStorage,
   type LastParents,
@@ -65,7 +77,13 @@ interface AppProps {
   readonly kv: KeyValueStorage;
   /** 啟動時讀到的上次父母與已領養貓（已領養貓的還原在 main 完成）。 */
   readonly persisted: PersistedUx;
+  /** 啟動時的已領養存檔讀取結果（ok 時帶 GameState）與當時的時鐘樣本。 */
+  readonly save: AdoptedSaveLoad;
+  readonly bootClock: ClockSample;
 }
+
+const INITIAL_HOME: HomeState = { coreAnimIndex: 0, isSleeping: false, feedback: null };
+const NOTICE_CLEAR_MS = 4000;
 
 type ConfirmKind = 'clear' | 'leave-chosen' | 'leave-abandon' | null;
 
@@ -78,7 +96,7 @@ function introDurationMs(testToolsAllowed: boolean): number {
 /** fieldset 以 inline style 去除預設外觀（`app.css` 不在本單授權範圍）。 */
 const BUSY_FIELDSET_STYLE = { border: 0, margin: 0, padding: 0, minWidth: 0, display: 'contents' } as const;
 
-export function App({ source, initialFlow, store, seedProvider, sampleClock, testToolsAllowed, corruptReason, initialError, kv, persisted }: AppProps): React.JSX.Element {
+export function App({ source, initialFlow, store, seedProvider, sampleClock, testToolsAllowed, corruptReason, initialError, kv, persisted, save, bootClock }: AppProps): React.JSX.Element {
   // 啟動分流（#254）：不再有「開始領養」入口頁；未領養→拾起你我緣分，已領養→貓咪首頁，待領養胎→育兒房。
   const [route, setRoute] = useState<UiRoute>('FLOW');
   const [returnRoute, setReturnRoute] = useState<UiRoute>('FLOW');
@@ -95,6 +113,38 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   const [confirm, setConfirm] = useState<ConfirmKind>(null);
   const [intro, setIntro] = useState(false);
   const [corrupt, setCorrupt] = useState<string | null>(corruptReason);
+  const [home, setHome] = useState<HomeState>(INITIAL_HOME);
+  const [needs, setNeeds] = useState<NeedsAndCoins | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [futureLocked, setFutureLocked] = useState(save.kind === 'future');
+  const stageRef = useRef<HomeStageHandle>(null);
+  const homeRef = useRef<HomeController | null>(null);
+  const bootSaveRef = useRef<AdoptedSaveLoad | null>(save);
+  const prevAdoptedIdRef = useRef<string | null>(null);
+  const lastClockRef = useRef<ClockSample>(bootClock);
+  // #338：養成流程（session、結算、補算、定時推進、危急旗標）與手機共用 `@shinuan/pet-session` 的同一份。
+  const petCare = useMemo(
+    () =>
+      createPetCareHost({
+        config: source.r1.config,
+        kv: toAsyncStorage(kv),
+        sampleClock: async () => (lastClockRef.current = sampleClock()),
+        sessions: sessionHost,
+        lifecycle: sessionLifecycle,
+        appState: createPageAppState(document, window),
+        setInterval: (fn, ms) => window.setInterval(fn, ms),
+        clearInterval: (h) => window.clearInterval(h as number),
+        setTimer: (fn, ms) => window.setTimeout(fn, ms),
+        clearTimer: (h) => window.clearTimeout(h as number),
+        onNeeds: setNeeds,
+        pushCritical: (v) => stageRef.current?.setHealthCritical(v) ?? Promise.resolve(null),
+        onNotice: setNotice,
+        onFutureLocked: setFutureLocked,
+        log: logGameSession,
+        externalSave: createBrowserExternalSave(),
+      }),
+    [source, kv, sampleClock],
+  );
   const pairs = useMemo(() => getSelectableParentPairs(source), [source]);
   const driver = useMemo(() => createFlowDriver({ source, store, seedProvider, sampleClock }), [source, store, seedProvider, sampleClock]);
   const locked = busy || corrupt !== null;
@@ -157,10 +207,59 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
     saveLastParents(kv, last);
   }, [flow.step, flow.litter, kv]);
 
-  // 存已領養的貓（下次啟動直接進貓咪首頁）。
+  const adoptedId = flow.step === 'ADOPTED' ? (flow.adopted?.kitten.kitten.kittenId ?? null) : null;
+
+  // 首頁控制器跟著已領養的貓存在；進商店再回來，手動睡眠仍保留（與手機相同）。
   useEffect(() => {
-    if (flow.step === 'ADOPTED' && flow.adopted) saveAdopted(kv, { name: flow.adopted.name, kitten: flow.adopted.kitten });
-  }, [flow.step, flow.adopted, kv]);
+    if (adoptedId === null) return undefined;
+    const ctrl = createHomeController({
+      apply: (index, region) => stageRef.current?.setCoreAnim(index, region) ?? Promise.resolve(null),
+      setSleeping: (v) => stageRef.current?.setSleeping(v) ?? Promise.resolve(null),
+      setHissing: (v) => stageRef.current?.setHissing(v) ?? Promise.resolve(null),
+      applyPose: (pose) => stageRef.current?.applyPose(pose?.rive ?? null) ?? Promise.resolve(null),
+      interact: petCare.interact,
+      setTimer: (fn, ms) => window.setTimeout(fn, ms),
+      clearTimer: (h) => window.clearTimeout(h as number),
+      onChange: setHome,
+    });
+    homeRef.current = ctrl;
+    setHome(ctrl.getState());
+    return () => {
+      ctrl.dispose();
+      if (homeRef.current === ctrl) homeRef.current = null;
+    };
+  }, [adoptedId, petCare]);
+
+  useEffect(() => petCare.start(), [petCare]);
+  // 已領養貓的 Game Session：啟動用存檔的 GameState；新領養由共用流程建立並寫入存檔。
+  useEffect(() => {
+    const previousId = prevAdoptedIdRef.current;
+    prevAdoptedIdRef.current = adoptedId;
+    const adopted = flowRef.current.adopted;
+    if (adoptedId === null || adopted === null) {
+      if (previousId !== null) void petCare.release();
+      return undefined;
+    }
+    const bootSave = bootSaveRef.current;
+    bootSaveRef.current = null;
+    return petCare.openAdopted({ adopted, bootSave, sample: lastClockRef.current });
+  }, [adoptedId, petCare]);
+
+  // 首頁顯示期間，沒互動時的動作由 Game Core 決定。
+  const atHome = adoptedId !== null && route === 'FLOW';
+  useEffect(() => (atHome ? petCare.playIdle((pose) => homeRef.current?.setBasePose(pose)) : undefined), [atHome, adoptedId, petCare]);
+
+  useEffect(() => {
+    if (notice === null) return undefined;
+    const h = window.setTimeout(() => setNotice(null), NOTICE_CLEAR_MS);
+    return () => window.clearTimeout(h);
+  }, [notice]);
+
+  /** 舞台（重新）就緒：新的舞台從站立開始，重送目前姿勢與危急旗標。 */
+  const onStageReady = (): void => {
+    void homeRef.current?.syncStage();
+    petCare.resyncCritical();
+  };
 
   /** 依序派發動作並先存檔再生效；存檔進行中（busy）直接忽略。 */
   const run = async (actions: readonly FlowAction[], afterOk?: () => void): Promise<void> => {
@@ -189,8 +288,12 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
     if (driver.isBusy()) return;
     setBusy(true);
     try {
+      // 先停用 session 並等寫入結束，才清除存檔，避免舊貓被寫回；清除失敗時還原。
+      const restoreSession = petCare.capture(flowRef.current.adopted, lastClockRef.current);
+      await petCare.release();
       const cleared = clearAllPersisted(kv);
       if (!cleared.ok) {
+        restoreSession();
         setError(cleared.message); // 存檔未清乾淨：中止重置，不回「拾起你我緣分」
         return;
       }
@@ -367,7 +470,21 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
       break;
     case 'ADOPTED':
       body = flow.adopted ? (
-        <HomeScreen name={flow.adopted.name} kitten={flow.adopted.kitten} onShop={() => openPlaceholder('SHOP')} onSettings={() => openPlaceholder('SETTINGS')} />
+        <HomeScreen
+          name={flow.adopted.name}
+          kitten={flow.adopted.kitten}
+          home={home}
+          needs={needs}
+          notice={futureLocked ? FUTURE_SAVE_NOTICE : notice}
+          futureLocked={futureLocked}
+          stageRef={stageRef}
+          onStageReady={onStageReady}
+          onPet={(region) => void homeRef.current?.pet(region)}
+          onEat={() => void homeRef.current?.eat()}
+          onWater={() => void homeRef.current?.water()}
+          onSleepToggle={() => void (home.isSleeping ? homeRef.current?.wake() : homeRef.current?.sleep())}
+          onShop={() => openPlaceholder('SHOP')} onSettings={() => openPlaceholder('SETTINGS')}
+        />
       ) : (
         <ErrorBanner message="缺少領養資料" testId="missing-adopted" />
       );

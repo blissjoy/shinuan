@@ -145,3 +145,15 @@ describe('#212 PR-3：資料來源與儲存邊界（AC-18、AC-22）', () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe('#338：已領養存檔只由共用養成流程寫入', () => {
+  it('src 不得自行序列化或寫入已領養存檔', () => {
+    const offenders = SOURCES.filter((s) => /\bserializeAdopted(?:V2)?\b|\bsaveAdopted\b|setItem\s*\(\s*ADOPTED_STORAGE_KEY/.test(stripComments(s.text))).map((s) => s.rel);
+    expect(offenders).toEqual([]);
+  });
+
+  it('src 不得自行推算哈氣、睡眠、健康危急或互動時長', () => {
+    const offenders = SOURCES.filter((s) => /BEHAVIOR_CONSTANTS|HEALTH_CRITICAL_BELOW|\bhealth\s*[<>]/.test(stripComments(s.text))).map((s) => s.rel);
+    expect(offenders).toEqual([]);
+  });
+});

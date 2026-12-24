@@ -1,5 +1,5 @@
 import { deriveExpressionIndices } from '@shinuan/cat-rive-bridge';
-import { createHomeController } from '../src/home/home-actions';
+import { createHomeController } from '@shinuan/pet-session';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { sha256Hex } from '@shinuan/cat-compositor';
 import {
@@ -98,7 +98,7 @@ function makeRig(): Rig {
         },
         triggerProperty: n => !rig.opts.noTrigger && n === 'blinkTrigger' ? { trigger: () => { rig.blinks++; } } : undefined,
         numberProperty: (n) => {
-          if (['lookX', 'lookY', 'turnDir', 'petTilt', 'tailStateIndex'].includes(n)) {
+          if (['lookX', 'lookY', 'turnDir', 'petTilt', 'tailStateIndex', 'localMotionIndex'].includes(n)) {
             return { getValueAsync: async () => local.get(n) ?? 0, set: v => { local.set(n, v); } };
           }
           if (n === 'coreAnimIndex') return { getValueAsync: async () => store.core, set: (v: number) => { store.core = v; } };
@@ -636,5 +636,25 @@ it('serializes slow VM writes across sleep/wake/pet, expiry, replacement and dis
   h = await mount();
   await Promise.all(final);
   await check(0, false, 0);
+  await h.dispose();
+});
+
+it('#338 applyPose：姿勢數值照寫；生命動畫不蓋掉指定尾巴；null 回站立、互動動作會離開姿勢', async () => {
+  const rig = makeRig();
+  const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
+  const num = (n: string) => h.instance.numberProperty(n)!.getValueAsync();
+  h.setMotionMode(true, false);
+  const pose = { coreAnimIndex: 2, localMotionIndex: 5, isSleeping: false, tailStateIndex: 3, eyelidExprIndex: 1, mouthExprIndex: 2 };
+  expect(await h.applyPose(pose)).toBe(true);
+  expect([await num('coreAnimIndex'), await num('localMotionIndex'), await num('tailStateIndex')]).toEqual([2, 5, 3]);
+  expect(await h.readExpression()).toEqual({ eyelidExprIndex: 1, mouthExprIndex: 2 });
+  for (let i = 0; i < 40; i++) h.tickMotion(50);
+  expect(await num('tailStateIndex')).toBe(3);
+  await h.applyPose(null);
+  expect([await num('coreAnimIndex'), await num('localMotionIndex')]).toEqual([0, 0]);
+  expect(await h.readExpression()).toEqual({ eyelidExprIndex: 0, mouthExprIndex: 0 });
+  await h.applyPose(pose);
+  await h.setCoreAnim(5);
+  expect([await num('coreAnimIndex'), await num('localMotionIndex')]).toEqual([5, 0]);
   await h.dispose();
 });

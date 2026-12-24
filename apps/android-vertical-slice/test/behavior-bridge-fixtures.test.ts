@@ -25,11 +25,9 @@ import { createInitialDailyLimits, createSeededRandom, requestDailyLitter } from
 import { describe, expect, it } from 'vitest';
 import { BUILT_IN_DEFAULT_CONFIG } from '../../../packages/config-loader/src/defaults';
 import { BUILT_IN_DEFAULT_PRESET_PARENTS } from '../../../packages/config-loader/src/defaults-preset-parents';
-import { createGameSession, type GameSession } from '../src/game-session/game-session';
-import { createSessionHost } from '../src/game-session/session-host';
+import { buildAdoptedGameState, createGameSession, createSessionHost, type AsyncKeyValueStorage, type GameSession } from '@shinuan/pet-session';
 import { createBehaviorBridgeHandler } from '../src/overlay/behavior-bridge-handler';
 import { parseRequest } from '../src/overlay/behavior-bridge-protocol';
-import { buildAdoptedGameState, type AsyncKeyValueStorage } from '../src/view-model/adoption-ux';
 
 type Json = Record<string, unknown>;
 interface Step {

@@ -32,6 +32,8 @@ export interface VsDebugState {
   advanceCount: number;
   /** R1 啟動資訊（#212 PR-3）：紀錄載入結果；損壞時含 reason（正式版不輸出 console，只由此讀取）。 */
   boot: BootDebugInfo | null;
+  /** 養成流程的診斷訊息（只留最近幾筆；正式版不輸出 console）。 */
+  sessionLog: string[];
   /** 每次狀態更新時呼叫（診斷面板重新整理）。 */
   listeners: Set<() => void>;
 }
@@ -41,9 +43,17 @@ export const VS_DEBUG: VsDebugState = {
   stage: null,
   advanceCount: 0,
   boot: null,
+  sessionLog: [],
   listeners: new Set(),
 };
 
 export function notifyDebug(): void {
   for (const l of VS_DEBUG.listeners) l();
+}
+
+const SESSION_LOG_LIMIT = 50;
+
+export function logGameSession(message: string): void {
+  VS_DEBUG.sessionLog.push(message);
+  if (VS_DEBUG.sessionLog.length > SESSION_LOG_LIMIT) VS_DEBUG.sessionLog.shift();
 }

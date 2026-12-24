@@ -4,11 +4,11 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   EAT_MS,
   HISS_MS,
+  NOTICE_MS,
   PET_MS,
   SLEEPING_BLOCK_FEEDBACK,
   WATER_FEEDBACK,
   WATER_MS,
-  NOTICE_MS,
   createHomeController,
   formatNeedsLine,
   keepShownNeeds,
@@ -17,7 +17,7 @@ import {
   type HomeState,
   type InteractKind,
   type InteractOutcome,
-} from '../src/home/home-actions';
+} from '@shinuan/pet-session';
 
 function setup(interact?: HomeControllerDeps['interact']) {
   let t = 0;

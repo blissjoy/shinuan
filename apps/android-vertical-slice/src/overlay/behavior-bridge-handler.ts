@@ -8,10 +8,8 @@
  * - 雙擊（PRD §8.B.1-A）：兩次有效摸頭以原始 `nowMs` 計相差 0～800 ms，第 2 下帶 `double_tap`。
  * - 沒有可用 session（含存檔版本較新）回安全 `idle`，不計分；結算例外回上一個有效決策。
  */
-import { deriveExpressionIndices, mapViewModelToRiveInputs } from '@shinuan/cat-rive-bridge';
-import { mapBehaviorToIntent, mapTouchToStimulus } from '@shinuan/motion-physics/orchestration';
-import type { BridgeOps, GameSession, SessionActionResult } from '../game-session/game-session';
-import type { SessionHost } from '../game-session/session-host';
+import { mapTouchToStimulus } from '@shinuan/motion-physics/orchestration';
+import { composeRive, readSnapshot, type BehaviorSnapshot, type BridgeOps, type GameSession, type SessionActionResult, type SessionHost } from '@shinuan/pet-session';
 import {
   BRIDGE_SCHEMA_VERSION,
   parseRequest,
@@ -19,18 +17,13 @@ import {
   type BehaviorReply,
   type BehaviorRequest,
   type BridgeClockState,
-  type BridgeDecision,
-  type BridgeViewModel,
   type OverlayStimulus,
-  type RiveValues,
 } from './behavior-bridge-protocol';
 
 /** 時鐘倒退超過此值即重建行為狀態（契約 §7.3 第 3 點初值）。 */
 export const ROLLBACK_RESET_MS = 5000;
 /** 雙擊頭部的時間窗，含端點（PRD §8.B.1-A）。 */
 export const DOUBLE_TAP_WINDOW_MS = 800;
-/** `waking` 前段半瞇眼的長度，之後改為哈欠（D-263-83(2)）。 */
-export const WAKING_DROWSY_MS = 800;
 /** 冪等快取保留筆數。 */
 const REPLY_CACHE_LIMIT = 32;
 
@@ -47,15 +40,6 @@ export interface BehaviorBridgeHandler {
   handle(requestJson: string): Promise<string | null>;
 }
 
-/** 組回覆所需的行為內容。 */
-interface BehaviorSnapshot {
-  readonly decision: BridgeDecision;
-  readonly display: Pick<BridgeViewModel['display'], 'isSleeping' | 'isHealthCritical'>;
-  readonly startedAt: number;
-  readonly endsAt: number | null;
-  readonly motionIntent: BehaviorReply['motionIntent'];
-}
-
 const errorText = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
 const safeIdle = (startedAt: number): BehaviorSnapshot => ({
@@ -65,84 +49,6 @@ const safeIdle = (startedAt: number): BehaviorSnapshot => ({
   endsAt: null,
   motionIntent: 'hold',
 });
-
-function readSnapshot(session: GameSession, now: number): BehaviorSnapshot {
-  const engine = session.getEngine();
-  const { behavior, display } = engine.getViewModel();
-  const runtime = engine.getBehaviorState();
-  return {
-    decision: {
-      animationId: behavior.animationId,
-      tailState: behavior.tailState,
-      iconIds: behavior.iconIds,
-      soundId: behavior.soundId,
-      durationMs: behavior.durationMs,
-    },
-    display: { isSleeping: display.isSleeping, isHealthCritical: display.isHealthCritical },
-    startedAt: runtime.activeStartedAt ?? now,
-    endsAt: runtime.activeEndsAt,
-    motionIntent: mapBehaviorToIntent({
-      animationId: behavior.animationId,
-      locomotion: engine.getLastDecision().locomotion,
-    }).kind,
-  };
-}
-
-type ExpressionPhase = 'drowsy' | 'yawn' | null;
-
-/** 懸浮窗現況的動作數值（派工包第 8 節數值表）；`expression` 於危急時不套用。 */
-const RIVE_OVERRIDES: Readonly<
-  Partial<
-    Record<
-      BridgeDecision['animationId'],
-      { readonly core: number; readonly local: number; readonly expression?: { readonly eyelid: number; readonly mouth: number } }
-    >
-  >
-> = {
-  run_chase: { core: 1, local: 1, expression: { eyelid: 1, mouth: 1 } },
-  play_pose: { core: 7, local: 0, expression: { eyelid: 1, mouth: 1 } },
-  belly_roll: { core: 0, local: 5, expression: { eyelid: 1, mouth: 0 } },
-  yawn: { core: 6, local: 0 },
-};
-
-/** `drowsy` 可沿用的前一姿勢：站、坐、趴。 */
-const DROWSY_CORES: readonly number[] = [0, 2, 6];
-
-function riveValues(s: BehaviorSnapshot, phase: ExpressionPhase, previousCore: number): RiveValues {
-  // 共用對照只讀 behavior 與 display 的旗標（`mapViewModelToRiveInputs`）。
-  const base = mapViewModelToRiveInputs({ behavior: s.decision, display: s.display } as BridgeViewModel);
-  const { animationId, soundId } = s.decision;
-  const override = RIVE_OVERRIDES[animationId];
-  const core =
-    animationId === 'drowsy' ? (DROWSY_CORES.includes(previousCore) ? previousCore : 0) : (override?.core ?? base.coreAnimIndex);
-  const { isSleeping, isHealthCritical } = s.display;
-  const derived = deriveExpressionIndices(core, isSleeping, isHealthCritical, {
-    hissing: soundId === 'hiss',
-    drowsyTransition: phase === 'drowsy',
-    yawnRequested: phase === 'yawn',
-  });
-  const fixed = isHealthCritical ? undefined : override?.expression;
-  return {
-    coreAnimIndex: core,
-    localMotionIndex: override?.local ?? 0,
-    isSleeping,
-    tailStateIndex: base.tailStateIndex,
-    eyelidExprIndex: fixed?.eyelid ?? derived.eyelidExprIndex,
-    mouthExprIndex: fixed?.mouth ?? derived.mouthExprIndex,
-  };
-}
-
-function composeRive(s: BehaviorSnapshot, now: number, previousCore: number): Pick<BehaviorReply, 'rive' | 'riveFollowUp'> {
-  const { animationId } = s.decision;
-  if (animationId === 'waking') {
-    const atMs = s.startedAt + WAKING_DROWSY_MS;
-    const yawning = riveValues(s, 'yawn', previousCore);
-    if (now >= atMs) return { rive: yawning };
-    return { rive: riveValues(s, 'drowsy', previousCore), riveFollowUp: { atMs, rive: yawning } };
-  }
-  const phase: ExpressionPhase = animationId === 'drowsy' ? 'drowsy' : animationId === 'yawn' ? 'yawn' : null;
-  return { rive: riveValues(s, phase, previousCore) };
-}
 
 const behaviorKey = (s: BehaviorSnapshot): string => JSON.stringify([s.decision, s.startedAt, s.endsAt, s.motionIntent]);
 

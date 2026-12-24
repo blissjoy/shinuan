@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "SHINUAN-VS-WEB-01（Issue #124）：瀏覽器垂直切片——Adoption→Home 完整領養流程預覽宿主（React DOM＋Vite；Home 只播 idle）。",
+  "description": "SHINUAN-VS-WEB-01（Issue #124）：瀏覽器垂直切片——Adoption→Home 完整領養流程預覽宿主（React DOM＋Vite；養成流程與手機共用 @shinuan/pet-session）。",
   "dependencies": {
     "@rive-app/webgl2": "2.52.0",
     "@shinuan/adoption-flow": "workspace:*",
