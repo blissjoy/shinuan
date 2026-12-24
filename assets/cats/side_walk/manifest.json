@@ -292,7 +292,7 @@
       }
     }
   },
-  "filesCount": 34,
+  "filesCount": 66,
   "files": [
     {
       "file": "side_torso__normal__fur_base.png",
@@ -633,6 +633,326 @@
       "height": 1024,
       "bytes": 42713,
       "sha256": "c3664fd1ce34814555ab785c61afe88adfce240f2907ec33cb20e4c98c44dd85"
+    },
+    {
+      "file": "side_head__chubby_round__fur_base.png",
+      "partId": "side_head",
+      "variantId": "chubby_round",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 376532,
+      "sha256": "fa134a5aeb35f452c51bf88f3c3f08ec986c188f697b5ba7473503155bdf218a"
+    },
+    {
+      "file": "side_head__chubby_round__linework.png",
+      "partId": "side_head",
+      "variantId": "chubby_round",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 48394,
+      "sha256": "53427dcebf0fa673722d8df59c80d80900578cff6d6c20cd5521ab8fba2725ff"
+    },
+    {
+      "file": "side_head__flat_face__fur_base.png",
+      "partId": "side_head",
+      "variantId": "flat_face",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 390136,
+      "sha256": "5052c06c80f2b2342b3d7f2c224865d78bc0b3d503c18d1646ce732d6d120326"
+    },
+    {
+      "file": "side_head__flat_face__linework.png",
+      "partId": "side_head",
+      "variantId": "flat_face",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 55600,
+      "sha256": "cc54837779edd3787c9787bddbc9f9a58d27404a723717d967c1d7f2f686ae86"
+    },
+    {
+      "file": "side_head__square_muzzle__fur_base.png",
+      "partId": "side_head",
+      "variantId": "square_muzzle",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 437706,
+      "sha256": "dc9c612be77b4071d7fa9e84413da627de7924adab359d855206542f19bb37b5"
+    },
+    {
+      "file": "side_head__square_muzzle__linework.png",
+      "partId": "side_head",
+      "variantId": "square_muzzle",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 63138,
+      "sha256": "8ea4f8aa0e76ccc4bca210c0e7693a0f3361d6175b6f0850893ecd870bce35dc"
+    },
+    {
+      "file": "side_ear_near__small_round__fur_base.png",
+      "partId": "side_ear_near",
+      "variantId": "small_round",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 304967,
+      "sha256": "754199dffa778d90d5f06476397e08e0cec6f529caa146d91966f251c34f165d"
+    },
+    {
+      "file": "side_ear_near__small_round__linework.png",
+      "partId": "side_ear_near",
+      "variantId": "small_round",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 39604,
+      "sha256": "b0bdabf90f7cc1659a9ea6c5ed528c154ac222da33ffe5951402d6675353862c"
+    },
+    {
+      "file": "side_ear_far__small_round__fur_base.png",
+      "partId": "side_ear_far",
+      "variantId": "small_round",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 321585,
+      "sha256": "eedafb1d79420f9fb85640877346d45e6e73e3d9344b0ba099d95d9be86ea7b6"
+    },
+    {
+      "file": "side_ear_far__small_round__linework.png",
+      "partId": "side_ear_far",
+      "variantId": "small_round",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 23323,
+      "sha256": "340314dad6a4bb06c48613a5882a5d2b8ba68285e8bde77cce2fa84cd56515bd"
+    },
+    {
+      "file": "side_ear_near__tufted_large__fur_base.png",
+      "partId": "side_ear_near",
+      "variantId": "tufted_large",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 374221,
+      "sha256": "b6563207586834e4cb6fb1f04ef625a334f4168ab0b94260af566b56ef07b9ea"
+    },
+    {
+      "file": "side_ear_near__tufted_large__linework.png",
+      "partId": "side_ear_near",
+      "variantId": "tufted_large",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 92101,
+      "sha256": "84c7e89fe2d639895b042b3c3fef3597edbc72983d512547b3582198055448be"
+    },
+    {
+      "file": "side_ear_far__tufted_large__fur_base.png",
+      "partId": "side_ear_far",
+      "variantId": "tufted_large",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 339396,
+      "sha256": "6bd79c69425967d3c1155595ab9a91b59f9c32e643d4498aa8cd202903de8f82"
+    },
+    {
+      "file": "side_ear_far__tufted_large__linework.png",
+      "partId": "side_ear_far",
+      "variantId": "tufted_large",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 53710,
+      "sha256": "ce556f9742f90d186256af859370ad4b67ea4c928be49ca8b3e02c04e54543c4"
+    },
+    {
+      "file": "side_ear_near__folded_tip__fur_base.png",
+      "partId": "side_ear_near",
+      "variantId": "folded_tip",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 299465,
+      "sha256": "e7d1a78bf18f51f782913a4f7d0dfe85d2da1310835501a9a9bb13a284ac7ad5"
+    },
+    {
+      "file": "side_ear_near__folded_tip__linework.png",
+      "partId": "side_ear_near",
+      "variantId": "folded_tip",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 38804,
+      "sha256": "9649e6e351ec3fc23a2eb3cd9748e40ae6a555e3535e97c25baaf0a997e38e1a"
+    },
+    {
+      "file": "side_ear_far__folded_tip__fur_base.png",
+      "partId": "side_ear_far",
+      "variantId": "folded_tip",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 323556,
+      "sha256": "bbf77e0caf72885e5755bbf88a49d4e89225564db06908b59bb78289abe3b12d"
+    },
+    {
+      "file": "side_ear_far__folded_tip__linework.png",
+      "partId": "side_ear_far",
+      "variantId": "folded_tip",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 19697,
+      "sha256": "f8dc71b72d1e15586c3c993873c6984a9c34902111b2954598a6b617aec716b3"
+    },
+    {
+      "file": "side_eye_open__almond__linework.png",
+      "partId": "side_eye_open",
+      "variantId": "almond",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 50609,
+      "sha256": "cff876c83e2418d8e5e634137cf6e52e447b1852b70c05655b748f5fd89eef51"
+    },
+    {
+      "file": "side_eye_open__droopy_cute__linework.png",
+      "partId": "side_eye_open",
+      "variantId": "droopy_cute",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 48018,
+      "sha256": "cd54c6fd13a3f97ab71b397c9222c02fb430dc605b4d29bd8fa4effdca219053"
+    },
+    {
+      "file": "side_torso__large_fluffy__fur_base.png",
+      "partId": "side_torso",
+      "variantId": "large_fluffy",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 368289,
+      "sha256": "edb01a8ad1638a09105064bd211892d3af0a1cec73fc85e306ed705fc601c59d"
+    },
+    {
+      "file": "side_torso__large_fluffy__linework.png",
+      "partId": "side_torso",
+      "variantId": "large_fluffy",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 60304,
+      "sha256": "8a430eaf46fc44fbde92ad9960d79aee1d2f4c25c6883c123a12c61cf742da21"
+    },
+    {
+      "file": "side_torso__giant_fluffy__fur_base.png",
+      "partId": "side_torso",
+      "variantId": "giant_fluffy",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 404643,
+      "sha256": "6bf6739e275d70f5719e7118d7368b63ba02162c84f2218409f7f3919e8509f6"
+    },
+    {
+      "file": "side_torso__giant_fluffy__linework.png",
+      "partId": "side_torso",
+      "variantId": "giant_fluffy",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 60981,
+      "sha256": "1146eb3f4111d249e530d2ecd174d01e042355cfece0c120f9e467737d6b95fa"
+    },
+    {
+      "file": "side_arm_near__short_legs__fur_base.png",
+      "partId": "side_arm_near",
+      "variantId": "short_legs",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 344568,
+      "sha256": "6be1bbad15c02e7185e0a84d34ce9df0ec032d01b7e5fa68fc4b9926887a7c9b"
+    },
+    {
+      "file": "side_arm_near__short_legs__linework.png",
+      "partId": "side_arm_near",
+      "variantId": "short_legs",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 28334,
+      "sha256": "66b5205f791a9fb0154b0bac1894d791412fbf7aa8d10dc96ec0a15d3fb792ba"
+    },
+    {
+      "file": "side_arm_far__short_legs__fur_base.png",
+      "partId": "side_arm_far",
+      "variantId": "short_legs",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 347725,
+      "sha256": "67b06afafbea67f02564033cf439df1804798341c0ac8955bb3e5deba400d988"
+    },
+    {
+      "file": "side_arm_far__short_legs__linework.png",
+      "partId": "side_arm_far",
+      "variantId": "short_legs",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 28356,
+      "sha256": "17cb44a6ba1a058cea1eed259013c7cb136c3def7ad39597f60d4079a0e2b065"
+    },
+    {
+      "file": "side_leg_near__short_legs__fur_base.png",
+      "partId": "side_leg_near",
+      "variantId": "short_legs",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 372043,
+      "sha256": "5621aeb430b70a97bb3219a7cce97442e86e0dc9fa0ffb9ee877622dd0795329"
+    },
+    {
+      "file": "side_leg_near__short_legs__linework.png",
+      "partId": "side_leg_near",
+      "variantId": "short_legs",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 43079,
+      "sha256": "86f95f74a61f78cb6285eb63e66fab8a5844cf1280843b4341334cf8c61dc315"
+    },
+    {
+      "file": "side_leg_far__short_legs__fur_base.png",
+      "partId": "side_leg_far",
+      "variantId": "short_legs",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 373991,
+      "sha256": "2e2d8354261e5b4d9edf9515fa330e7d8f15cc50e20ce7ad82a1817ab737861f"
+    },
+    {
+      "file": "side_leg_far__short_legs__linework.png",
+      "partId": "side_leg_far",
+      "variantId": "short_legs",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 43086,
+      "sha256": "323942afc7cae49be0a097baa4801d6ae3f1671c3e40af62de54624abb8ea9cb"
     }
   ]
 }

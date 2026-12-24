@@ -217,6 +217,195 @@
       }
     },
     {
+      "assetId": "side_walk:side_arm_far__short_legs__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_arm_far__short_legs__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_arm_far__short_legs__fur_base.png",
+        "sha256": "67b06afafbea67f02564033cf439df1804798341c0ac8955bb3e5deba400d988"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "由近側短腿手臂圖程式衍生（非直接 AI 生成輸出）；schema 無程式衍生來源類別，故標記未知"
+        },
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_arm_far__short_legs__fur_base.png",
+        "rawSha256": "67b06afafbea67f02564033cf439df1804798341c0ac8955bb3e5deba400d988",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "na",
+          "reason": "程式衍生，無獨立生圖提示詞（來源圖提示詞見 Issue 331）"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程式衍生，無生成式模型直接輸出"
+        },
+        "references": {
+          "state": "na",
+          "reason": "由 side_arm_near__short_legs 衍生，無額外參考圖"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "由 side_arm_near__short_legs 程式衍生遠側手臂（SHINUAN-ART-SIDEWALK-03-ART）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "衍生自 side_arm_near__short_legs 之同一原圖，無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "67b06afafbea67f02564033cf439df1804798341c0ac8955bb3e5deba400d988",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_arm_far__short_legs__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_arm_far__short_legs__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_arm_far__short_legs__linework.png",
+        "sha256": "17cb44a6ba1a058cea1eed259013c7cb136c3def7ad39597f60d4079a0e2b065"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "由近側短腿手臂線稿程式衍生（壓暗 0.86×，非直接 AI 生成輸出）；schema 無程式衍生來源類別，故標記未知"
+        },
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_arm_far__short_legs__linework.png",
+        "rawSha256": "17cb44a6ba1a058cea1eed259013c7cb136c3def7ad39597f60d4079a0e2b065",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "na",
+          "reason": "程式衍生，無獨立生圖提示詞（來源圖提示詞見 Issue 331）"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程式衍生，無生成式模型直接輸出"
+        },
+        "references": {
+          "state": "na",
+          "reason": "由 side_arm_near__short_legs 衍生，無額外參考圖"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "由 side_arm_near__short_legs__linework 壓暗 0.86× 之遠側線稿（SHINUAN-ART-SIDEWALK-03-ART D4）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "衍生自 side_arm_near__short_legs__linework，無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-24",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D4"
+              }
+            ],
+            "boundSha256": "17cb44a6ba1a058cea1eed259013c7cb136c3def7ad39597f60d4079a0e2b065",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
       "assetId": "side_walk:side_arm_near__normal__fur_base",
       "version": 1,
       "status": "processed",
@@ -418,6 +607,184 @@
               }
             ],
             "boundSha256": "b5d404fc14c7f53b5d01a798edab79258e6832ae350f2013adc36ff666bd1acb",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_arm_near__short_legs__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_arm_near__short_legs__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_arm_near__short_legs__fur_base.png",
+        "sha256": "6be1bbad15c02e7185e0a84d34ce9df0ec032d01b7e5fa68fc4b9926887a7c9b"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_arm_near__short_legs__fur_base.png",
+        "rawSha256": "6be1bbad15c02e7185e0a84d34ce9df0ec032d01b7e5fa68fc4b9926887a7c9b",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背後 cutout 入庫（batch-292-stage3-variants）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "6be1bbad15c02e7185e0a84d34ce9df0ec032d01b7e5fa68fc4b9926887a7c9b",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_arm_near__short_legs__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_arm_near__short_legs__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_arm_near__short_legs__linework.png",
+        "sha256": "66b5205f791a9fb0154b0bac1894d791412fbf7aa8d10dc96ec0a15d3fb792ba"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_arm_near__short_legs__linework.png",
+        "rawSha256": "66b5205f791a9fb0154b0bac1894d791412fbf7aa8d10dc96ec0a15d3fb792ba",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背後 cutout 入庫（batch-292-stage3-variants）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "66b5205f791a9fb0154b0bac1894d791412fbf7aa8d10dc96ec0a15d3fb792ba",
             "assetVersion": 1,
             "note": "雜湊綁定本次入庫位元組"
           }
@@ -641,6 +1008,184 @@
       }
     },
     {
+      "assetId": "side_walk:side_ear_far__folded_tip__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_ear_far__folded_tip__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_ear_far__folded_tip__fur_base.png",
+        "sha256": "bbf77e0caf72885e5755bbf88a49d4e89225564db06908b59bb78289abe3b12d"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_ear_far__folded_tip__fur_base.png",
+        "rawSha256": "bbf77e0caf72885e5755bbf88a49d4e89225564db06908b59bb78289abe3b12d",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背後 cutout 入庫（batch-292-stage3-variants）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "bbf77e0caf72885e5755bbf88a49d4e89225564db06908b59bb78289abe3b12d",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_ear_far__folded_tip__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_ear_far__folded_tip__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_ear_far__folded_tip__linework.png",
+        "sha256": "f8dc71b72d1e15586c3c993873c6984a9c34902111b2954598a6b617aec716b3"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_ear_far__folded_tip__linework.png",
+        "rawSha256": "f8dc71b72d1e15586c3c993873c6984a9c34902111b2954598a6b617aec716b3",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背後 cutout 入庫（batch-292-stage3-variants）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "f8dc71b72d1e15586c3c993873c6984a9c34902111b2954598a6b617aec716b3",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
       "assetId": "side_walk:side_ear_far__normal__fur_base",
       "version": 1,
       "status": "processed",
@@ -842,6 +1387,896 @@
               }
             ],
             "boundSha256": "c7424c4e90871cc2d97643fbe5d037dbb5d1ae73eef20bedd747095678dc74cc",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_ear_far__small_round__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_ear_far__small_round__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_ear_far__small_round__fur_base.png",
+        "sha256": "eedafb1d79420f9fb85640877346d45e6e73e3d9344b0ba099d95d9be86ea7b6"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_ear_far__small_round__fur_base.png",
+        "rawSha256": "eedafb1d79420f9fb85640877346d45e6e73e3d9344b0ba099d95d9be86ea7b6",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背後 cutout 入庫（batch-292-stage3-variants）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "eedafb1d79420f9fb85640877346d45e6e73e3d9344b0ba099d95d9be86ea7b6",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_ear_far__small_round__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_ear_far__small_round__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_ear_far__small_round__linework.png",
+        "sha256": "340314dad6a4bb06c48613a5882a5d2b8ba68285e8bde77cce2fa84cd56515bd"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_ear_far__small_round__linework.png",
+        "rawSha256": "340314dad6a4bb06c48613a5882a5d2b8ba68285e8bde77cce2fa84cd56515bd",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背後 cutout 入庫（batch-292-stage3-variants）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "340314dad6a4bb06c48613a5882a5d2b8ba68285e8bde77cce2fa84cd56515bd",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_ear_far__tufted_large__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_ear_far__tufted_large__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_ear_far__tufted_large__fur_base.png",
+        "sha256": "6bd79c69425967d3c1155595ab9a91b59f9c32e643d4498aa8cd202903de8f82"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_ear_far__tufted_large__fur_base.png",
+        "rawSha256": "6bd79c69425967d3c1155595ab9a91b59f9c32e643d4498aa8cd202903de8f82",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背後 cutout 入庫（batch-292-stage3-variants）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "6bd79c69425967d3c1155595ab9a91b59f9c32e643d4498aa8cd202903de8f82",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_ear_far__tufted_large__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_ear_far__tufted_large__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_ear_far__tufted_large__linework.png",
+        "sha256": "ce556f9742f90d186256af859370ad4b67ea4c928be49ca8b3e02c04e54543c4"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_ear_far__tufted_large__linework.png",
+        "rawSha256": "ce556f9742f90d186256af859370ad4b67ea4c928be49ca8b3e02c04e54543c4",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背後 cutout 入庫（batch-292-stage3-variants）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "ce556f9742f90d186256af859370ad4b67ea4c928be49ca8b3e02c04e54543c4",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_ear_near__folded_tip__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_ear_near__folded_tip__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_ear_near__folded_tip__fur_base.png",
+        "sha256": "e7d1a78bf18f51f782913a4f7d0dfe85d2da1310835501a9a9bb13a284ac7ad5"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_ear_near__folded_tip__fur_base.png",
+        "rawSha256": "e7d1a78bf18f51f782913a4f7d0dfe85d2da1310835501a9a9bb13a284ac7ad5",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背後 cutout 入庫（batch-292-stage3-variants）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "e7d1a78bf18f51f782913a4f7d0dfe85d2da1310835501a9a9bb13a284ac7ad5",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_ear_near__folded_tip__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_ear_near__folded_tip__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_ear_near__folded_tip__linework.png",
+        "sha256": "9649e6e351ec3fc23a2eb3cd9748e40ae6a555e3535e97c25baaf0a997e38e1a"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_ear_near__folded_tip__linework.png",
+        "rawSha256": "9649e6e351ec3fc23a2eb3cd9748e40ae6a555e3535e97c25baaf0a997e38e1a",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背後 cutout 入庫（batch-292-stage3-variants）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "9649e6e351ec3fc23a2eb3cd9748e40ae6a555e3535e97c25baaf0a997e38e1a",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_ear_near__small_round__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_ear_near__small_round__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_ear_near__small_round__fur_base.png",
+        "sha256": "754199dffa778d90d5f06476397e08e0cec6f529caa146d91966f251c34f165d"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_ear_near__small_round__fur_base.png",
+        "rawSha256": "754199dffa778d90d5f06476397e08e0cec6f529caa146d91966f251c34f165d",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背後 cutout 入庫（batch-292-stage3-variants）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "754199dffa778d90d5f06476397e08e0cec6f529caa146d91966f251c34f165d",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_ear_near__small_round__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_ear_near__small_round__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_ear_near__small_round__linework.png",
+        "sha256": "b0bdabf90f7cc1659a9ea6c5ed528c154ac222da33ffe5951402d6675353862c"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_ear_near__small_round__linework.png",
+        "rawSha256": "b0bdabf90f7cc1659a9ea6c5ed528c154ac222da33ffe5951402d6675353862c",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背後 cutout 入庫（batch-292-stage3-variants）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "b0bdabf90f7cc1659a9ea6c5ed528c154ac222da33ffe5951402d6675353862c",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_ear_near__tufted_large__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_ear_near__tufted_large__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_ear_near__tufted_large__fur_base.png",
+        "sha256": "b6563207586834e4cb6fb1f04ef625a334f4168ab0b94260af566b56ef07b9ea"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_ear_near__tufted_large__fur_base.png",
+        "rawSha256": "b6563207586834e4cb6fb1f04ef625a334f4168ab0b94260af566b56ef07b9ea",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背後 cutout 入庫（batch-292-stage3-variants）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "b6563207586834e4cb6fb1f04ef625a334f4168ab0b94260af566b56ef07b9ea",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_ear_near__tufted_large__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_ear_near__tufted_large__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_ear_near__tufted_large__linework.png",
+        "sha256": "84c7e89fe2d639895b042b3c3fef3597edbc72983d512547b3582198055448be"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_ear_near__tufted_large__linework.png",
+        "rawSha256": "84c7e89fe2d639895b042b3c3fef3597edbc72983d512547b3582198055448be",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背後 cutout 入庫（batch-292-stage3-variants）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "84c7e89fe2d639895b042b3c3fef3597edbc72983d512547b3582198055448be",
             "assetVersion": 1,
             "note": "雜湊綁定本次入庫位元組"
           }
@@ -1065,6 +2500,184 @@
       }
     },
     {
+      "assetId": "side_walk:side_eye_open__almond__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_eye_open__almond__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_eye_open__almond__linework.png",
+        "sha256": "cff876c83e2418d8e5e634137cf6e52e447b1852b70c05655b748f5fd89eef51"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_eye_open__almond__linework.png",
+        "rawSha256": "cff876c83e2418d8e5e634137cf6e52e447b1852b70c05655b748f5fd89eef51",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背後 cutout 入庫（batch-292-stage3-variants）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "cff876c83e2418d8e5e634137cf6e52e447b1852b70c05655b748f5fd89eef51",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_eye_open__droopy_cute__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_eye_open__droopy_cute__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_eye_open__droopy_cute__linework.png",
+        "sha256": "cd54c6fd13a3f97ab71b397c9222c02fb430dc605b4d29bd8fa4effdca219053"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_eye_open__droopy_cute__linework.png",
+        "rawSha256": "cd54c6fd13a3f97ab71b397c9222c02fb430dc605b4d29bd8fa4effdca219053",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背後 cutout 入庫（batch-292-stage3-variants）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "cd54c6fd13a3f97ab71b397c9222c02fb430dc605b4d29bd8fa4effdca219053",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
       "assetId": "side_walk:side_eye_open__normal__linework",
       "version": 1,
       "status": "processed",
@@ -1160,6 +2773,362 @@
               }
             ],
             "boundSha256": "0e1bf4b8259c34b05c8ceb3154d90739340e8c185b9de7d16b6a0ca45b9528e3",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_head__chubby_round__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_head__chubby_round__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_head__chubby_round__fur_base.png",
+        "sha256": "fa134a5aeb35f452c51bf88f3c3f08ec986c188f697b5ba7473503155bdf218a"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_head__chubby_round__fur_base.png",
+        "rawSha256": "fa134a5aeb35f452c51bf88f3c3f08ec986c188f697b5ba7473503155bdf218a",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背後 cutout 入庫（batch-292-stage3-variants）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "fa134a5aeb35f452c51bf88f3c3f08ec986c188f697b5ba7473503155bdf218a",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_head__chubby_round__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_head__chubby_round__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_head__chubby_round__linework.png",
+        "sha256": "53427dcebf0fa673722d8df59c80d80900578cff6d6c20cd5521ab8fba2725ff"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_head__chubby_round__linework.png",
+        "rawSha256": "53427dcebf0fa673722d8df59c80d80900578cff6d6c20cd5521ab8fba2725ff",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背後 cutout 入庫（batch-292-stage3-variants）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "53427dcebf0fa673722d8df59c80d80900578cff6d6c20cd5521ab8fba2725ff",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_head__flat_face__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_head__flat_face__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_head__flat_face__fur_base.png",
+        "sha256": "5052c06c80f2b2342b3d7f2c224865d78bc0b3d503c18d1646ce732d6d120326"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_head__flat_face__fur_base.png",
+        "rawSha256": "5052c06c80f2b2342b3d7f2c224865d78bc0b3d503c18d1646ce732d6d120326",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背後 cutout 入庫（batch-292-stage3-variants）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "5052c06c80f2b2342b3d7f2c224865d78bc0b3d503c18d1646ce732d6d120326",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_head__flat_face__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_head__flat_face__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_head__flat_face__linework.png",
+        "sha256": "cc54837779edd3787c9787bddbc9f9a58d27404a723717d967c1d7f2f686ae86"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_head__flat_face__linework.png",
+        "rawSha256": "cc54837779edd3787c9787bddbc9f9a58d27404a723717d967c1d7f2f686ae86",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背後 cutout 入庫（batch-292-stage3-variants）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "cc54837779edd3787c9787bddbc9f9a58d27404a723717d967c1d7f2f686ae86",
             "assetVersion": 1,
             "note": "雜湊綁定本次入庫位元組"
           }
@@ -1983,6 +3952,184 @@
       }
     },
     {
+      "assetId": "side_walk:side_head__square_muzzle__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_head__square_muzzle__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_head__square_muzzle__fur_base.png",
+        "sha256": "dc9c612be77b4071d7fa9e84413da627de7924adab359d855206542f19bb37b5"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_head__square_muzzle__fur_base.png",
+        "rawSha256": "dc9c612be77b4071d7fa9e84413da627de7924adab359d855206542f19bb37b5",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背後 cutout 入庫（batch-292-stage3-variants）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "dc9c612be77b4071d7fa9e84413da627de7924adab359d855206542f19bb37b5",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_head__square_muzzle__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_head__square_muzzle__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_head__square_muzzle__linework.png",
+        "sha256": "8ea4f8aa0e76ccc4bca210c0e7693a0f3361d6175b6f0850893ecd870bce35dc"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_head__square_muzzle__linework.png",
+        "rawSha256": "8ea4f8aa0e76ccc4bca210c0e7693a0f3361d6175b6f0850893ecd870bce35dc",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背後 cutout 入庫（batch-292-stage3-variants）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "8ea4f8aa0e76ccc4bca210c0e7693a0f3361d6175b6f0850893ecd870bce35dc",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
       "assetId": "side_walk:side_leg_far__normal__fur_base",
       "version": 1,
       "status": "processed",
@@ -2195,6 +4342,195 @@
       }
     },
     {
+      "assetId": "side_walk:side_leg_far__short_legs__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_leg_far__short_legs__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_leg_far__short_legs__fur_base.png",
+        "sha256": "2e2d8354261e5b4d9edf9515fa330e7d8f15cc50e20ce7ad82a1817ab737861f"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "由近側短腿腳部圖程式衍生（非直接 AI 生成輸出）；schema 無程式衍生來源類別，故標記未知"
+        },
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_leg_far__short_legs__fur_base.png",
+        "rawSha256": "2e2d8354261e5b4d9edf9515fa330e7d8f15cc50e20ce7ad82a1817ab737861f",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "na",
+          "reason": "程式衍生，無獨立生圖提示詞（來源圖提示詞見 Issue 331）"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程式衍生，無生成式模型直接輸出"
+        },
+        "references": {
+          "state": "na",
+          "reason": "由 side_leg_near__short_legs 衍生，無額外參考圖"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "由 side_leg_near__short_legs 程式衍生遠側腿部（SHINUAN-ART-SIDEWALK-03-ART）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "衍生自 side_leg_near__short_legs 之同一原圖，無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "2e2d8354261e5b4d9edf9515fa330e7d8f15cc50e20ce7ad82a1817ab737861f",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_leg_far__short_legs__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_leg_far__short_legs__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_leg_far__short_legs__linework.png",
+        "sha256": "323942afc7cae49be0a097baa4801d6ae3f1671c3e40af62de54624abb8ea9cb"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "由近側短腿腳部線稿程式衍生（壓暗 0.86×，非直接 AI 生成輸出）；schema 無程式衍生來源類別，故標記未知"
+        },
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_leg_far__short_legs__linework.png",
+        "rawSha256": "323942afc7cae49be0a097baa4801d6ae3f1671c3e40af62de54624abb8ea9cb",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "na",
+          "reason": "程式衍生，無獨立生圖提示詞（來源圖提示詞見 Issue 331）"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程式衍生，無生成式模型直接輸出"
+        },
+        "references": {
+          "state": "na",
+          "reason": "由 side_leg_near__short_legs 衍生，無額外參考圖"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "由 side_leg_near__short_legs__linework 壓暗 0.86× 之遠側線稿（SHINUAN-ART-SIDEWALK-03-ART D4）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "衍生自 side_leg_near__short_legs__linework，無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-24",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              },
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D4"
+              }
+            ],
+            "boundSha256": "323942afc7cae49be0a097baa4801d6ae3f1671c3e40af62de54624abb8ea9cb",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
       "assetId": "side_walk:side_leg_near__normal__fur_base",
       "version": 1,
       "status": "processed",
@@ -2396,6 +4732,184 @@
               }
             ],
             "boundSha256": "e25b500cacea631aa7a7cf372a50609e384b79c631a41bab7bc7f427779b3c97",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_leg_near__short_legs__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_leg_near__short_legs__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_leg_near__short_legs__fur_base.png",
+        "sha256": "5621aeb430b70a97bb3219a7cce97442e86e0dc9fa0ffb9ee877622dd0795329"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_leg_near__short_legs__fur_base.png",
+        "rawSha256": "5621aeb430b70a97bb3219a7cce97442e86e0dc9fa0ffb9ee877622dd0795329",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背後 cutout 入庫（batch-292-stage3-variants）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "5621aeb430b70a97bb3219a7cce97442e86e0dc9fa0ffb9ee877622dd0795329",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_leg_near__short_legs__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_leg_near__short_legs__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_leg_near__short_legs__linework.png",
+        "sha256": "86f95f74a61f78cb6285eb63e66fab8a5844cf1280843b4341334cf8c61dc315"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_leg_near__short_legs__linework.png",
+        "rawSha256": "86f95f74a61f78cb6285eb63e66fab8a5844cf1280843b4341334cf8c61dc315",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背後 cutout 入庫（batch-292-stage3-variants）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "86f95f74a61f78cb6285eb63e66fab8a5844cf1280843b4341334cf8c61dc315",
             "assetVersion": 1,
             "note": "雜湊綁定本次入庫位元組"
           }
@@ -2820,6 +5334,362 @@
               }
             ],
             "boundSha256": "fe023ebddcb52614c751b2c41d255272a4ec133e052bd27cfddeebbb0ef1dce4",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_torso__giant_fluffy__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_torso__giant_fluffy__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_torso__giant_fluffy__fur_base.png",
+        "sha256": "6bf6739e275d70f5719e7118d7368b63ba02162c84f2218409f7f3919e8509f6"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_torso__giant_fluffy__fur_base.png",
+        "rawSha256": "6bf6739e275d70f5719e7118d7368b63ba02162c84f2218409f7f3919e8509f6",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背後 cutout 入庫（batch-292-stage3-variants）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "6bf6739e275d70f5719e7118d7368b63ba02162c84f2218409f7f3919e8509f6",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_torso__giant_fluffy__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_torso__giant_fluffy__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_torso__giant_fluffy__linework.png",
+        "sha256": "1146eb3f4111d249e530d2ecd174d01e042355cfece0c120f9e467737d6b95fa"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_torso__giant_fluffy__linework.png",
+        "rawSha256": "1146eb3f4111d249e530d2ecd174d01e042355cfece0c120f9e467737d6b95fa",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背後 cutout 入庫（batch-292-stage3-variants）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "1146eb3f4111d249e530d2ecd174d01e042355cfece0c120f9e467737d6b95fa",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_torso__large_fluffy__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_torso__large_fluffy__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_torso__large_fluffy__fur_base.png",
+        "sha256": "edb01a8ad1638a09105064bd211892d3af0a1cec73fc85e306ed705fc601c59d"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_torso__large_fluffy__fur_base.png",
+        "rawSha256": "edb01a8ad1638a09105064bd211892d3af0a1cec73fc85e306ed705fc601c59d",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背後 cutout 入庫（batch-292-stage3-variants）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "edb01a8ad1638a09105064bd211892d3af0a1cec73fc85e306ed705fc601c59d",
+            "assetVersion": 1,
+            "note": "雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_torso__large_fluffy__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_torso__large_fluffy__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_torso__large_fluffy__linework.png",
+        "sha256": "8a430eaf46fc44fbde92ad9960d79aee1d2f4c25c6883c123a12c61cf742da21"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\cutouts\\side_torso__large_fluffy__linework.png",
+        "rawSha256": "8a430eaf46fc44fbde92ad9960d79aee1d2f4c25c6883c123a12c61cf742da21",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背後 cutout 入庫（batch-292-stage3-variants）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "無機器可證的依賴紀錄"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 核准入庫之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-SIDEWALK-03-ART",
+              "decision": "D3"
+            },
+            "recordedAt": "2026-12-23",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-23",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-SIDEWALK-03-ART",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "8a430eaf46fc44fbde92ad9960d79aee1d2f4c25c6883c123a12c61cf742da21",
             "assetVersion": 1,
             "note": "雜湊綁定本次入庫位元組"
           }
