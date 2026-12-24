@@ -123,12 +123,12 @@ export interface SanitizedIndex<R> {
   readonly fallback: { readonly reason: R; readonly received: unknown } | null;
 }
 
-/** #262 PR-B 放行的主軌動作：`6=cat_loaf`、`7=play`、`14=side_sleep`（其餘 `8..13` 仍為 Phase C 保留，回退 `0`）。 */
+/** #262 PR-B 放行的主軌動作：`6=cat_loaf`、`7=play`、`14=side_sleep`（其餘 `8..13`、`15..20` 仍為 Phase C 保留，回退 `0`）。 */
 const PR_B_ENABLED_ANIM_INDICES: readonly number[] = Object.freeze([6, 7, 14]);
 
 /**
  * `coreAnimIndex` 數值消毒（§3.2、§4 第 3 點）：`0..5` 原值；#262 PR-B 另放行 `6`（cat_loaf）、
- * `7`（play）、`14`（side_sleep）原值；其餘 Phase C 保留（`8..13`）、
+ * `7`（play）、`14`（side_sleep）原值；其餘 Phase C 保留（`8..13`，及 `.riv` 尚無對應狀態之 `15..20`）、
  * 非整數（含 `NaN`／`±Infinity`）、負值或超界值一律回退 `0 (idle)`。
  */
 export function sanitizeCoreAnimIndex(value: unknown): SanitizedIndex<CoreAnimFallbackReason> {
@@ -165,7 +165,7 @@ export function resolveTailStateIndex(tailState: unknown): SanitizedIndex<IndexF
 
 const LOCAL_MOTION_MAX = Math.max(...Object.values(LOCAL_MOTION_INDEX_MAP));
 
-/** `localMotionIndex` 消毒：`0..4` 原值，未提供視為 `0`，其餘非法值回退 `0`。 */
+/** `localMotionIndex` 消毒：`0..5` 原值，未提供視為 `0`，其餘非法值回退 `0`。 */
 export function sanitizeLocalMotionIndex(value: unknown): SanitizedIndex<IndexFallbackReason> {
   if (value === undefined) return { index: LOCAL_MOTION_FALLBACK_INDEX, fallback: null };
   if (isIntegerIn(value, 0, LOCAL_MOTION_MAX)) return { index: value, fallback: null };

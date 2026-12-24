@@ -6,7 +6,9 @@
  */
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import {
+  DEFAULT_BEHAVIOR_AFFORDANCES,
   SAFE_DEFAULT_APPEARANCE_LAYERS,
+  type BehaviorAffordances,
   type BehaviorDecision,
   type Clock,
   type DailyLimits,
@@ -17,7 +19,9 @@ import {
   type GameRepository,
   type GameState,
   type LegacyGameStateV1,
+  type LocomotionKind,
   type PetAppearance,
+  type PetCatCommand,
   type PetState,
   type PetViewModel,
   type QuirkId,
@@ -125,7 +129,7 @@ describe('PetViewModel（PRD §5.2）', () => {
 });
 
 describe('BehaviorDecision（PRD §0、§8.B.1）', () => {
-  it('包含 interruptible 與 cooldownMs', () => {
+  it('包含 interruptible、cooldownMs 與 locomotion（D-263-61 P-2 A）', () => {
     expectTypeOf<keyof BehaviorDecision>().toEqualTypeOf<
       | 'animationId'
       | 'tailState'
@@ -134,7 +138,47 @@ describe('BehaviorDecision（PRD §0、§8.B.1）', () => {
       | 'durationMs'
       | 'interruptible'
       | 'cooldownMs'
+      | 'locomotion'
     >();
+    expectTypeOf<BehaviorDecision['locomotion']>().toEqualTypeOf<LocomotionKind>();
+  });
+
+  it('「決定跳」為 idle＋locomotion jump（契約 §3.1）', () => {
+    const jump: BehaviorDecision = {
+      animationId: 'idle',
+      tailState: 'neutral',
+      iconIds: [],
+      soundId: null,
+      durationMs: 0,
+      interruptible: true,
+      cooldownMs: 0,
+      locomotion: 'jump',
+    };
+    expect(jump.locomotion).toBe('jump');
+    // @ts-expect-error locomotion 為必填
+    const missing: BehaviorDecision = {
+      animationId: 'idle',
+      tailState: 'neutral',
+      iconIds: [],
+      soundId: null,
+      durationMs: 0,
+      interruptible: true,
+      cooldownMs: 0,
+    };
+    expect(missing.animationId).toBe('idle');
+  });
+});
+
+describe('LocomotionKind／BehaviorAffordances（D-263-48(1)、D-263-61 P-2 A）', () => {
+  it('LocomotionKind 恰 4 種', () => {
+    expectTypeOf<LocomotionKind>().toEqualTypeOf<'none' | 'walk' | 'run' | 'jump'>();
+  });
+
+  it('BehaviorAffordances 欄位與缺省值（全部不可）', () => {
+    expectTypeOf<keyof BehaviorAffordances>().toEqualTypeOf<'canWalk' | 'canJump' | 'onPlatform'>();
+    expectTypeOf<BehaviorAffordances['canWalk']>().toEqualTypeOf<boolean>();
+    expect(DEFAULT_BEHAVIOR_AFFORDANCES).toEqual({ canWalk: false, canJump: false, onPlatform: false });
+    expect(Object.isFrozen(DEFAULT_BEHAVIOR_AFFORDANCES)).toBe(true);
   });
 });
 
@@ -224,6 +268,7 @@ describe('GameCommand 判別聯集（PRD §8.B.1）', () => {
       { type: 'DrinkWater', timestamp: 1 },
       { type: 'DrinkWater', timestamp: 1, itemId: 'free_fresh_water' },
       { type: 'PetCat', timestamp: 1 },
+      { type: 'PetCat', timestamp: 1, gesture: 'double_tap' },
       { type: 'PlayWithPet', timestamp: 1 },
       { type: 'PokePet', timestamp: 1 },
       { type: 'TriggerLanding', timestamp: 1, dropHeightRatio: 0.3 },
@@ -239,6 +284,14 @@ describe('GameCommand 判別聯集（PRD §8.B.1）', () => {
     // @ts-expect-error FeedPet 必須提供 itemId
     const missingItem: GameCommand = { type: 'FeedPet', timestamp: 1 };
     expect(missingItem.type).toBe('FeedPet');
+  });
+
+  it('PetCat 選填 gesture 只允許 double_tap（D-263-61 P-4 D1）', () => {
+    expectTypeOf<keyof PetCatCommand>().toEqualTypeOf<'type' | 'timestamp' | 'gesture'>();
+    expectTypeOf<PetCatCommand['gesture']>().toEqualTypeOf<'double_tap' | undefined>();
+    // @ts-expect-error gesture 僅允許 'double_tap'
+    const bad: PetCatCommand = { type: 'PetCat', timestamp: 1, gesture: 'triple_tap' };
+    expect(bad.type).toBe('PetCat');
   });
 });
 

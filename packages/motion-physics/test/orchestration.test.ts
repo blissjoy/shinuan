@@ -1,5 +1,5 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
-import { ANIMATION_IDS, type AnimationId } from '@shinuan/contracts';
+import { ANIMATION_IDS, type AnimationId, type LocomotionKind as ContractsLocomotionKind } from '@shinuan/contracts';
 import type { TouchRegion } from '../../cat-rive-bridge/src/touch';
 import type { MotionEvent, MotionPhase } from '../src/index';
 import {
@@ -28,6 +28,8 @@ describe('mapBehaviorToIntent（BehaviorDecision → MotionIntent）', () => {
     expectTypeOf<TouchRegionId>().toEqualTypeOf<TouchRegion>();
     // LandedEvent 確為 MotionEvent 之 Landed 成員
     expectTypeOf<LandedEvent>().toEqualTypeOf<Extract<MotionEvent, { type: 'Landed' }>>();
+    // D-263-48(1)：LocomotionKind 已移至 contracts，motion-physics 轉出須與之相同
+    expectTypeOf<LocomotionKind>().toEqualTypeOf<ContractsLocomotionKind>();
   });
 
   it.each<[LocomotionKind, string]>([

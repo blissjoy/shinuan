@@ -25,6 +25,7 @@ describe('L1 fixtures（BEHAVIOR_CONSTANTS 單一來源）', () => {
       'poke-4-times-triggers-hiss', 'poke-during-hiss-and-cooldown-not-counted', 'poke-after-cooldown-can-trigger-again',
       'poke-window-boundary-exactly-10000ms-inside', 'poke-window-boundary-10001ms-outside',
       'poke-during-initial-cooldown-not-counted',
+      'interaction-double-tap-replaces-pet', 'drowsy-idle-crossing-2300', 'waking-night-interactions-queued', 'waking-natural-0700',
     ]) {
       expect(files).toContain(`${n}.json`);
     }
@@ -61,6 +62,7 @@ describe('L1 fixtures（BEHAVIOR_CONSTANTS 單一來源）', () => {
     expect(() => parseL1Fixture(withStimulus({ type: 'Bogus' }))).toThrow(/interaction-pet-1500ms.*Bogus/);
     expect(() => parseL1Fixture(withStimulus({ type: 'PokePet', itemId: 'x' }))).toThrow(/itemId/);
     expect(() => parseL1Fixture(withStimulus({ type: 'FeedPet', itemId: 42 }))).toThrow(/FeedPet\.itemId 必須是字串/);
+    expect(() => parseL1Fixture(withStimulus({ type: 'PetCat', gesture: 'triple_tap' }))).toThrow(/interaction-pet-1500ms.*PetCat\.gesture/);
     expect(() => parseL1Fixture(withStimulus({ type: 'TriggerLanding', dropHeightRatio: '0.5' }))).toThrow(/dropHeightRatio 必須是有限數值/);
     expect(() => parseL1Fixture(withInitial({ pet: { ...pet, bogus: 1 } }))).toThrow(/bogus/);
     expect(() => parseL1Fixture(withInitial({ pet: { ...pet, health: '100' } }))).toThrow(/health 必須是有限數值/);
