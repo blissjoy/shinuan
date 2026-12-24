@@ -3571,8 +3571,47 @@
                     </StateTransition>
                 </AnimationState>
             </StateMachineLayer>
+            <StateMachineLayer name="BodyShape" id="0:380">
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:381"/>
+                </EntryState>
+                <AnyState x="0" y="-160"/>
+                <ExitState x="0" y="160"/>
+                <AnimationState x="240" y="0" animationId="0:650" id="0:381">
+                    <StateTransition stateToId="0:382" duration="0">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:990" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="440" y="0" animationId="0:651" id="0:382">
+                    <StateTransition stateToId="0:381" duration="0">
+                        <TransitionViewModelCondition opValue="notEqual">
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyNumber>
+                                    <DataBindContext sourcePathIds="0:900-0:990" propertyKey="636"/>
+                                </BindablePropertyNumber>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueNumberComparator value="1"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+            </StateMachineLayer>
         </StateMachine>
+        <Node x="0" y="0" name="body_shape_src" id="0:391"/>
+        <Node x="0" y="0" name="body_shape_gate" id="0:392">
+            <TranslationConstraint targetId="0:391" sourceSpaceValue="local" destSpaceValue="local" name="body_shape_gate_constraint" id="0:393"/>
+        </Node>
+        <Node x="0" y="0" name="body_shape_sit_gate" id="0:677">
+            <TranslationConstraint targetId="0:391" sourceSpaceValue="local" destSpaceValue="local" strength="0" name="body_shape_sit_gate_constraint" id="0:678"/>
+        </Node>
         <RootBone x="512" y="920" length="40" name="root" id="0:10">
+            <TranslationConstraint targetId="0:392" sourceSpaceValue="local" destSpaceValue="local" offset="true" copyFactorY="95" name="body_shape_root" id="0:394"/>
             <RootBone x="0" y="-230" length="60" name="pelvis" id="0:11">
                 <RootBone x="0" y="0" length="40" name="torso" id="0:12">
                     <RootBone x="0" y="-170" length="20" name="neck" id="0:13">
@@ -3641,18 +3680,37 @@
                         <Image x="-148" y="128" scaleX="0.54" scaleY="0.54" assetId="0:1011" name="slot_arm_R" id="0:56"/>
                         <Image x="-11" y="322" scaleX="0.073" scaleY="0.073" opacity="0" assetId="0:1013" name="slot_paw_pad_R" id="0:57"/>
                     </RootBone>
-                    <Image x="0" y="-66" scaleX="0.59" scaleY="0.59" assetId="0:1009" name="slot_chest_ruff" id="0:58"/>
-                    <Image x="0" y="-66" scaleX="0.59" scaleY="0.59" assetId="0:1008" name="slot_body_torso" id="0:59"/>
-                    <Image x="0" y="-22" scaleX="0.59" scaleY="0.59" opacity="0" assetId="0:1027" name="slot_pose_sleep_curl" id="0:80"/>
-                    <Image x="0" y="-22" scaleX="0.59" scaleY="0.59" opacity="0" assetId="0:1028" name="slot_pose_jump_leap" id="0:81"/>
-                    <Image x="0" y="-22" scaleX="0.59" scaleY="0.59" opacity="0" assetId="0:1029" name="slot_pose_belly_roll" id="0:82"/>
-                    <Image x="0" y="-22" scaleX="0.59" scaleY="0.59" opacity="0" assetId="0:1033" name="slot_pose_loaf" id="0:83"/>
-                    <Image x="0" y="-22" scaleX="0.59" scaleY="0.59" opacity="0" assetId="0:1034" name="slot_pose_play" id="0:84"/>
-                    <Image x="0" y="-22" scaleX="0.59" scaleY="0.59" opacity="0" assetId="0:1035" name="slot_pose_side_sleep" id="0:85"/>
-                    <Image x="0" y="-22" scaleX="0.59" scaleY="0.59" opacity="0" assetId="0:1036" name="slot_pose_stretch" id="0:86"/>
+                    <Image x="0" y="-66" scaleX="0.59" scaleY="0.59" assetId="0:1009" name="slot_chest_ruff" id="0:58">
+                        <TranslationConstraint targetId="0:392" sourceSpaceValue="local" destSpaceValue="local" offset="true" copyFactorY="-60" name="body_shape_slot_chest_ruff" id="0:395"/>
+                    </Image>
+                    <Image x="0" y="-66" scaleX="0.59" scaleY="0.59" assetId="0:1008" name="slot_body_torso" id="0:59">
+                        <TranslationConstraint targetId="0:392" sourceSpaceValue="local" destSpaceValue="local" offset="true" copyFactorY="-60" name="body_shape_slot_body_torso" id="0:396"/>
+                    </Image>
+                    <Image x="0" y="-22" scaleX="0.59" scaleY="0.59" opacity="0" assetId="0:1027" name="slot_pose_sleep_curl" id="0:80">
+                        <TranslationConstraint targetId="0:392" sourceSpaceValue="local" destSpaceValue="local" offset="true" copyFactorY="-95" name="body_shape_slot_pose_sleep_curl" id="0:670"/>
+                    </Image>
+                    <Image x="0" y="-22" scaleX="0.59" scaleY="0.59" opacity="0" assetId="0:1028" name="slot_pose_jump_leap" id="0:81">
+                        <TranslationConstraint targetId="0:392" sourceSpaceValue="local" destSpaceValue="local" offset="true" copyFactorY="-95" name="body_shape_slot_pose_jump_leap" id="0:671"/>
+                    </Image>
+                    <Image x="0" y="-22" scaleX="0.59" scaleY="0.59" opacity="0" assetId="0:1029" name="slot_pose_belly_roll" id="0:82">
+                        <TranslationConstraint targetId="0:392" sourceSpaceValue="local" destSpaceValue="local" offset="true" copyFactorY="-95" name="body_shape_slot_pose_belly_roll" id="0:672"/>
+                    </Image>
+                    <Image x="0" y="-22" scaleX="0.59" scaleY="0.59" opacity="0" assetId="0:1033" name="slot_pose_loaf" id="0:83">
+                        <TranslationConstraint targetId="0:392" sourceSpaceValue="local" destSpaceValue="local" offset="true" copyFactorY="-95" name="body_shape_slot_pose_loaf" id="0:673"/>
+                    </Image>
+                    <Image x="0" y="-22" scaleX="0.59" scaleY="0.59" opacity="0" assetId="0:1034" name="slot_pose_play" id="0:84">
+                        <TranslationConstraint targetId="0:392" sourceSpaceValue="local" destSpaceValue="local" offset="true" copyFactorY="-95" name="body_shape_slot_pose_play" id="0:674"/>
+                    </Image>
+                    <Image x="0" y="-22" scaleX="0.59" scaleY="0.59" opacity="0" assetId="0:1035" name="slot_pose_side_sleep" id="0:85">
+                        <TranslationConstraint targetId="0:392" sourceSpaceValue="local" destSpaceValue="local" offset="true" copyFactorY="-95" name="body_shape_slot_pose_side_sleep" id="0:675"/>
+                    </Image>
+                    <Image x="0" y="-22" scaleX="0.59" scaleY="0.59" opacity="0" assetId="0:1036" name="slot_pose_stretch" id="0:86">
+                        <TranslationConstraint targetId="0:392" sourceSpaceValue="local" destSpaceValue="local" offset="true" copyFactorY="-95" name="body_shape_slot_pose_stretch" id="0:676"/>
+                    </Image>
                 </RootBone>
                 <RootBone x="-112" y="10" length="40" name="leg_L" id="0:62">
                     <Image x="72" y="-32" scaleX="0.59" scaleY="0.59" assetId="0:1014" name="slot_leg_L" id="0:63">
+                        <TranslationConstraint targetId="0:392" sourceSpaceValue="local" destSpaceValue="local" offset="true" copyFactorY="-34" name="body_shape_slot_leg_L" id="0:397"/>
                             <DrawRules drawTargetId="0:60" name="leg_L_draw_rules" id="0:61">
                                 <DrawTarget drawableId="0:59" placementValue="before" name="leg_L_above_body" id="0:60"/>
                             </DrawRules>
@@ -3660,12 +3718,14 @@
                 </RootBone>
                 <RootBone x="112" y="10" length="40" name="leg_R" id="0:66">
                     <Image x="-72" y="-32" scaleX="0.59" scaleY="0.59" assetId="0:1015" name="slot_leg_R" id="0:67">
+                        <TranslationConstraint targetId="0:392" sourceSpaceValue="local" destSpaceValue="local" offset="true" copyFactorY="-34" name="body_shape_slot_leg_R" id="0:398"/>
                             <DrawRules drawTargetId="0:64" name="leg_R_draw_rules" id="0:65">
                                 <DrawTarget drawableId="0:59" placementValue="before" name="leg_R_above_body" id="0:64"/>
                             </DrawRules>
                     </Image>
                 </RootBone>
                 <RootBone x="163" y="75" length="95" rotation="0" name="tail_1" id="0:68">
+                    <TranslationConstraint targetId="0:677" sourceSpaceValue="local" destSpaceValue="local" offset="true" copyFactorY="-60" strength="0" name="body_shape_sit_tail" id="0:399"/>
                     <Bone length="80" rotation="-0.2" name="tail_2" id="0:69">
                         <Bone length="80" rotation="-0.9" name="tail_3" id="0:70"/>
                     </Bone>
@@ -4051,6 +4111,8 @@
 <KeyedObject objectId="0:57"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:58"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:59"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:393"><KeyedProperty property="strength"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:678"><KeyedProperty property="strength"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:63"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:67"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:80"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
@@ -4120,6 +4182,8 @@
 <KeyedObject objectId="0:57"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:58"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:59"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:393"><KeyedProperty property="strength"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:678"><KeyedProperty property="strength"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:63"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:67"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:80"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
@@ -4181,6 +4245,8 @@
 <KeyedObject objectId="0:57"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:58"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:59"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:393"><KeyedProperty property="strength"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:678"><KeyedProperty property="strength"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:63"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:67"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:80"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
@@ -4242,6 +4308,8 @@
 <KeyedObject objectId="0:57"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:58"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:59"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:393"><KeyedProperty property="strength"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:678"><KeyedProperty property="strength"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:63"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:67"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:80"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
@@ -4303,6 +4371,8 @@
 <KeyedObject objectId="0:57"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:58"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:59"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:393"><KeyedProperty property="strength"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:678"><KeyedProperty property="strength"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:63"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:67"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:80"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
@@ -4466,6 +4536,8 @@
 <KeyedObject objectId="0:57"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:58"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:59"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:393"><KeyedProperty property="strength"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:678"><KeyedProperty property="strength"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:63"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:67"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:80"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
@@ -4575,6 +4647,8 @@
 <KeyedObject objectId="0:57"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:58"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:59"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:393"><KeyedProperty property="strength"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:678"><KeyedProperty property="strength"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:63"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:67"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:80"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
@@ -4672,6 +4746,8 @@
 <KeyedObject objectId="0:57"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:58"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:59"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:393"><KeyedProperty property="strength"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:678"><KeyedProperty property="strength"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:63"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:67"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:80"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
@@ -4781,6 +4857,8 @@
 <KeyedObject objectId="0:57"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:58"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:59"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:393"><KeyedProperty property="strength"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:678"><KeyedProperty property="strength"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:63"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:67"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:80"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
@@ -4884,6 +4962,8 @@
 <KeyedObject objectId="0:57"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:58"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:59"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:393"><KeyedProperty property="strength"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:678"><KeyedProperty property="strength"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:63"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:67"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:80"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
@@ -6253,6 +6333,8 @@
 <KeyedObject objectId="0:57"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:58"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:59"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:393"><KeyedProperty property="strength"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:678"><KeyedProperty property="strength"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:63"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:67"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:80"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
@@ -6344,6 +6426,8 @@
 <KeyedObject objectId="0:57"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:58"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:59"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:393"><KeyedProperty property="strength"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:678"><KeyedProperty property="strength"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:63"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:67"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:80"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
@@ -6447,6 +6531,8 @@
 <KeyedObject objectId="0:57"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:58"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:59"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:393"><KeyedProperty property="strength"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:678"><KeyedProperty property="strength"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:63"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:67"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:80"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
@@ -6536,6 +6622,8 @@
 <KeyedObject objectId="0:57"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:58"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:59"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:393"><KeyedProperty property="strength"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:678"><KeyedProperty property="strength"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:63"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:67"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:80"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
@@ -6557,6 +6645,8 @@
 <KeyedObject objectId="0:57"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:58"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:59"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:393"><KeyedProperty property="strength"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:678"><KeyedProperty property="strength"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:63"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:67"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:80"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
@@ -6584,6 +6674,14 @@
 <KeyedObject objectId="0:13"><KeyedProperty property="x"><KeyFrameDouble value="-115" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="rotation"><KeyFrameDouble value="-0.2" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
 <KeyedObject objectId="0:68"><KeyedProperty property="x"><KeyFrameDouble value="150" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="y"><KeyFrameDouble value="-28" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="rotation"><KeyFrameDouble value="0.34" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
         </LinearAnimation>
+        <LinearAnimation fps="60" duration="1" name="body_shape_normal" id="0:650">
+<KeyedObject objectId="0:391"><KeyedProperty property="y"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:399"><KeyedProperty property="strength"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation fps="60" duration="1" name="body_shape_short_legs" id="0:651">
+<KeyedObject objectId="0:391"><KeyedProperty property="y"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:399"><KeyedProperty property="strength"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
     </Artboard>
 
     <ViewModel defaultInstanceId="0:901" name="CatMainVM" id="0:900">
@@ -6599,6 +6697,7 @@
         <ViewModelPropertyNumber name="turnDir" id="0:911"/>
         <ViewModelPropertyNumber name="petTilt" id="0:912"/>
         <ViewModelPropertyNumber name="localMotionIndex" id="0:913"/>
+        <ViewModelPropertyNumber name="bodyShapeIndex" id="0:990"/>
         <ViewModelInstance exports="true" name="Default" id="0:901">
             <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:902"/>
             <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:903"/>
@@ -6612,6 +6711,7 @@
             <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:911"/>
             <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:912"/>
             <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:913"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:990"/>
         </ViewModelInstance>
     </ViewModel>
 </Rive>

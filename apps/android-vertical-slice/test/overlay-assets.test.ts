@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildOverlayAssets, buildSlotUriMap, SAFE_UNIQUE_NAME } from '../src/overlay/overlay-assets';
+import { buildOverlayAssets, buildSlotUriMap, overlayBodyOf, SAFE_UNIQUE_NAME } from '../src/overlay/overlay-assets';
 import { BASE_SLOT_NAMES as SLOT_NAMES, POSE_SLOT_NAMES, slotUniqueName } from '../src/rive-stage/contract';
 
 const slots = SLOT_NAMES.map((slot) => ({ slot, fileUri: `file:///data/cache/${slot}.png` }));
@@ -13,6 +13,13 @@ describe('overlay-assets（#248，PIT-015：17 槽 uniqueName 映射完整）', 
       const key = slotUniqueName(s.slot);
       expect(SAFE_UNIQUE_NAME.test(key)).toBe(true);
       expect(map[key]).toBe(s.fileUri);
+    }
+  });
+
+  it('overlayBodyOf：短腿為 1 並帶畫布比例位移；其他體型與缺值為 0', () => {
+    expect(overlayBodyOf({ body: 'short_legs' })).toEqual({ shapeIndex: 1, otherDy: 95 / 1024, torsoDy: 35 / 1024 });
+    for (const a of [{ body: 'normal' }, { body: 'giant_fluffy' }, { body: 'x' }, {}, null, undefined]) {
+      expect(overlayBodyOf(a)).toEqual({ shapeIndex: 0, otherDy: 0, torsoDy: 0 });
     }
   });
 

@@ -212,7 +212,7 @@
 
 ### 3.2 唯一主 State Machine：`CatMainSM` 之 `CatMainVM` ViewModel 屬性契約
 
-全三端（React Native `@rive-app/react-native`、Android Kotlin `rive-android`、iOS `rive-ios`）僅透過 ViewModel `CatMainVM` 的下表 **12 個 ViewModel 屬性**（Rive Data Binding）驅動 `CatMainSM`；`CatMainSM` 不再宣告任何 State Machine Input，Transition 條件與 `BlendState1D` 均以 ViewModel 屬性綁定。索引類屬性型別沿用 `Number`，保留 `isHealthCritical`（供契約 12 項對等，`.riv` 內不引用）。
+全三端（React Native `@rive-app/react-native`、Android Kotlin `rive-android`、iOS `rive-ios`）僅透過 ViewModel `CatMainVM` 的下表 **13 個 ViewModel 屬性**（Rive Data Binding）驅動 `CatMainSM`；`CatMainSM` 不再宣告任何 State Machine Input，Transition 條件與 `BlendState1D` 均以 ViewModel 屬性綁定。索引類屬性型別沿用 `Number`，保留 `isHealthCritical`（供契約 13 項對等，`.riv` 內不引用）。
 
 | 分層 | ViewModel 屬性名稱 | 型別 | 合法值域／枚舉對應 | 資料來源與驅動權責 |
 | --- | --- | :---: | --- | --- |
@@ -228,6 +228,7 @@
 | **Track 4（鐵律 B 轉身）** | `turnDir` | `Number` | `[-1.0, +1.0]`（`-1`=朝左、`0`=正面、`+1`=朝右） | 依本地移動方向平滑插值，驅動 2.5D 球面視差（**非 `scaleX` 翻面**） |
 | **Track 4（摸頭彈性）** | `petTilt` | `Number` | `[-1.0, +1.0]` | 摸頭手勢水平位移驅動 `head` Spring Physics 彈性傾斜 |
 | **Track 4（本地物理過渡）** | `localMotionIndex` | `Number` | `0=none`, `1=run_chase`, `2=jump_prep`, `3=jump_air`, `4=land_squash`, `5=belly_roll` | 僅供本地座標位移／桌面跳台物理過渡，**不修改也不回寫 `GameCore` `AnimationId`** |
+| **體型骨架** | `bodyShapeIndex` | `Number` | `0=一般`, `1=短腿` | 唯讀映射 `appearance.body`（`bodyShapeIndexOf()`）；掛載時寫入一次，整隻姿勢圖動作不套用體型位移（`#349`） |
 
 `blinkTrigger` 為 `Trigger` 型 ViewModel 屬性，以畫面效果（眼眶收合）判定觸發；其餘屬性寫入後須可逐一讀回一致。
 
@@ -237,14 +238,14 @@
 
 | 階段 | 檢查 | 失敗處理 |
 | --- | --- | --- |
-| 建置期（`scripts/rive-build.mjs`） | `rive verify` 為 `0 errors, 0 warnings`；`rive inspect --json --all` 之 `problems` 為 `[]`；`referenced` `ImageAsset` 恰 17 個且 `name`／`assetId`／`uniqueName` 與 R-1 常數逐一相同、無契約外 `referenced` 資產；sidecar 檔恰為 `<槽位名稱>-<assetId>.png` 17 個；結構計數（舊 Input／Condition／`BlendState1DInput` 皆 `0`、`TransitionViewModelCondition` 與 `BlendState1DViewModel` 精確數量、`CatMainVM` 12 屬性名稱與型別）相符 | 任一不符即 exit 非 0，不得覆寫 `assets/rive/` 正式產物 |
+| 建置期（`scripts/rive-build.mjs`） | `rive verify` 為 `0 errors, 0 warnings`；`rive inspect --json --all` 之 `problems` 為 `[]`；`referenced` `ImageAsset` 恰 17 個且 `name`／`assetId`／`uniqueName` 與 R-1 常數逐一相同、無契約外 `referenced` 資產；sidecar 檔恰為 `<槽位名稱>-<assetId>.png` 17 個；結構計數（舊 Input／Condition／`BlendState1DInput` 皆 `0`、`TransitionViewModelCondition` 與 `BlendState1DViewModel` 精確數量、`CatMainVM` 13 屬性名稱與型別）相符 | 任一不符即 exit 非 0，不得覆寫 `assets/rive/` 正式產物 |
 | 載入前（各端） | `.riv` SHA-256 與 manifest 相同（R-3）；槽位圖片存在且 PNG 結構有效 | SHA 不符時全部槽位判 `error` 且不注入；單一槽位失敗回報 `missing`／`error` 並附原因 |
 | 載入後（各端） | Web：17 槽皆 `requestedByRiv: true` 且 `status: 'loaded'`（`chest_ruff` 短毛可為 `fallback`）；Android：每個交給 Runtime 的鍵值皆有 `registered` 紀錄且無解碼失敗 | 任一不符即判換圖失敗，須於 UI 或日誌明確呈現 |
 | 測試期 | 單元測試鎖定 R-1 常數與本契約表格一致；E2E／實機以像素探針確認至少 1 個高對比槽位實際換圖 | 測試失敗即阻擋合併 |
 
 **R-3（manifest＋SHA-256，fail-closed）：**
 
-1. `scripts/rive-build.mjs` 於 `--publish` 成功後輸出 `assets/rive/shinuan_cat_core.manifest.json`，至少含 `file`、`versionedFile`／`version`、`sha256`、`size`、`riveCliVersion`、`watermarked`、`signed`、17 槽 `{ name, assetId, uniqueName }` 與 12 個 ViewModel 屬性 `{ name, type }`。
+1. `scripts/rive-build.mjs` 於 `--publish` 成功後輸出 `assets/rive/shinuan_cat_core.manifest.json`，至少含 `file`、`versionedFile`／`version`、`sha256`、`size`、`riveCliVersion`、`watermarked`、`signed`、17 槽 `{ name, assetId, uniqueName }` 與 13 個 ViewModel 屬性 `{ name, type }`。
 2. **Web：** 僅於建置／測試期核對 `.riv` SHA-256（manifest 與實體檔逐位元組一致）；正式執行期不強制計算，改以**檔名帶版本號**（`shinuan_cat_core.<SHA-256 前 12 碼>.riv`，內容變動檔名必變）防止瀏覽器快取舊檔。
 3. **Android：** 維持載入前原生計算 SHA-256，不符即不注入。
 4. 多份 `.riv` 副本之 SHA-256 須一致；SHA 缺漏、格式錯誤或不一致一律判失敗，不得預設通過（fail-closed）。

@@ -57,7 +57,7 @@ function duplicateReason(name: string, count: number): string {
   return `Runtime 有 ${count} 個同名 ViewModel 屬性「${name}」（名稱重複），無法判定對應項目`;
 }
 
-/** 比對 Runtime 實際讀到的 ViewModel 屬性清單與契約 12 屬性（名稱與型別）。 */
+/** 比對 Runtime 實際讀到的 ViewModel 屬性清單與契約 13 屬性（名稱與型別）。 */
 export function checkViewModelContract(vmInstance: ViewModelInstanceLike | null): VmContractReport {
   if (!vmInstance) {
     const entries: VmContractEntry[] = CAT_MAIN_VM_PROPERTIES.map((spec) => ({
@@ -139,7 +139,8 @@ export interface WriteVmOptions {
 }
 
 /**
- * 依名稱寫入 12 個 ViewModel 屬性。
+ * 依名稱寫入 13 個 ViewModel 屬性。
+ * - `bodyShapeIndex` 為選填：未提供時明確寫入 0，不沿用上一次的體型。
  * - `viewModelInstance` 未綁定、名稱不存在、型別不符或名稱重複：該項記為 `error`，不寫入、不略過回報。
  * - Number／Boolean 讀回值與寫入值不一致亦記為 `error`。
  * - Trigger：`requested === true` 時 `trigger()`；`false` 時不動作（`status: 'written'`）。
@@ -153,7 +154,8 @@ export function writeCatMainVMProperties(
   const entries: VmWriteEntry[] = [];
 
   for (const spec of CAT_MAIN_VM_PROPERTIES) {
-    const requested = (values as unknown as Record<string, unknown>)[spec.name];
+    const given = (values as unknown as Record<string, unknown>)[spec.name];
+    const requested = spec.name === 'bodyShapeIndex' && given === undefined ? 0 : given;
     const r = byName.get(spec.name);
     const fail = (runtimeType: RuntimeVmTypeName | null, reason: string): void => {
       entries.push({

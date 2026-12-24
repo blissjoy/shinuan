@@ -61,6 +61,8 @@ export interface CatStageController {
 export interface CatStageProps {
   slots: EncodedSlot[] | null;
   kittenKey: string;
+  /** 體型骨架（`bodyShapeIndexOf(appearance.body)`）；必填，避免漏傳時短腿貓以一般骨架顯示。 */
+  bodyShapeIndex: number;
   onState?: (s: StageSnapshot) => void;
   onStageRect?: (rect: StageRect | null) => void;
 }
@@ -68,7 +70,7 @@ export interface CatStageProps {
 type Handle = StageHandle<RiveFile, ViewModelInstance>;
 
 export const CatStage = forwardRef<CatStageController, CatStageProps>(function CatStage(
-  { slots, kittenKey, onState, onStageRect },
+  { slots, kittenKey, bodyShapeIndex, onState, onStageRect },
   ref,
 ) {
   const [stage, setStage] = useState<Handle | null>(null);
@@ -128,7 +130,7 @@ export const CatStage = forwardRef<CatStageController, CatStageProps>(function C
     void (async () => {
       try {
         const rivBytes = await loadRivBytes();
-        const h = await mountStage({ rivBytes, slots }, riveFactory);
+        const h = await mountStage({ rivBytes, slots, bodyShapeIndex }, riveFactory);
         if (cancelled) {
           await h.dispose();
           return;
@@ -155,7 +157,7 @@ export const CatStage = forwardRef<CatStageController, CatStageProps>(function C
       if (handleRef.current === mine) handleRef.current = null;
       if (mine) void mine.dispose();
     };
-  }, [slots, kittenKey, emit]);
+  }, [slots, kittenKey, bodyShapeIndex, emit]);
 
   useEffect(
     () => () => {

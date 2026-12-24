@@ -173,7 +173,7 @@ function checkContract(props: ReadonlyArray<{ readonly name: string; readonly ty
 }
 
 async function doMount<Img extends StageDisposable, F extends StageFile<I>, I extends StageInstance>(
-  input: { readonly rivBytes: Uint8Array; readonly slots: readonly EncodedSlot[] },
+  input: { readonly rivBytes: Uint8Array; readonly slots: readonly EncodedSlot[]; readonly bodyShapeIndex?: number },
   factory: StageFactory<Img, F, I>,
 ): Promise<StageHandle<F, I>> {
   // 全站單實例：先處置舊的。
@@ -281,6 +281,8 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
       mouthProp?.set(expr.mouthExprIndex);
     };
     criticalProp?.set(false);
+    // 體型骨架：此時 RiveView 尚未掛載，早於第一次顯示；未提供時明確寫 0，不沿用上一隻貓的值。
+    instance.numberProperty('bodyShapeIndex')?.set(input.bodyShapeIndex ?? 0);
     writeExpression(); // 初始 idle／清醒／非危急 → 0／0
 
     const mountedFile = file as F;
@@ -477,7 +479,7 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
 
 /** 掛載舞台；呼叫以佇列序列化，確保新的 mount 前舊實例已 dispose（liveStageCount ≤ 1）。 */
 export function mountStage<Img extends StageDisposable, F extends StageFile<I>, I extends StageInstance>(
-  input: { readonly rivBytes: Uint8Array; readonly slots: readonly EncodedSlot[] },
+  input: { readonly rivBytes: Uint8Array; readonly slots: readonly EncodedSlot[]; readonly bodyShapeIndex?: number },
   factory: StageFactory<Img, F, I>,
 ): Promise<StageHandle<F, I>> {
   const run = chain.then(() => doMount(input, factory));

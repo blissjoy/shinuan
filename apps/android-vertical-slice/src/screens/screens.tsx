@@ -3,7 +3,7 @@ import React from 'react';
 import { AccessibilityInfo, ActivityIndicator, Animated, Easing, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { KittenView } from '@shinuan/adoption-flow';
 import { CatStage, type CatStageController, type StageRect, type StageSnapshot } from '../rive-stage/CatStage';
-import { touchRegion, type TouchRegion } from '@shinuan/cat-rive-bridge';
+import { bodyShapeIndexOf, touchRegion, type TouchRegion } from '@shinuan/cat-rive-bridge';
 import {
   BALL_ROLL,
   BALL_TAP_RECT,
@@ -48,6 +48,7 @@ import {
   type ShadowLayer,
 } from '@shinuan/pet-session';
 import type { OverlayState, PerchGridPresetId } from '../overlay/overlay-bridge';
+import { BODY_LAYOUT_OFFSETS, resolveBodyVariant } from '../view-model/snapshot-layout';
 import { useStageSlots } from './hooks';
 import { Button, COLORS, ErrorBox, styles as ui } from './ui';
 
@@ -137,6 +138,7 @@ export function StageBox(props: {
   const at = (rect: Parameters<typeof toStageRect>[0]) => [s.layer, toStageRect(rect, stage.width)];
   const catSide = toStageRect(catRoomRect(), stage.width).width;
   const { home } = props;
+  const body = resolveBodyVariant(props.view.kitten.genetics.appearance);
   const sleeping = home !== undefined && isHomeSleeping(home);
   const cueId = home === undefined ? null : homeCueIcon(home);
   const cue = cueId === null ? null : ICON_SOURCES[cueId];
@@ -196,10 +198,14 @@ export function StageBox(props: {
         <Pressable disabled={!props.onPress} style={at(catRoomRect())}
           onPress={e => {
             const { locationX, locationY } = e.nativeEvent;
-            const part = touchRegion(locationX, locationY, catSide, catSide);
+            const part = touchRegion(locationX, locationY, catSide, catSide, {
+              offsets: BODY_LAYOUT_OFFSETS[body],
+              coreAnimIndex: home?.pose?.rive.coreAnimIndex ?? home?.coreAnimIndex,
+              localMotionIndex: home?.pose?.rive.localMotionIndex,
+            });
             if (part) props.onPress?.(part);
           }}>
-          <CatStage ref={props.stageRef} slots={slots} kittenKey={kittenKey} onState={props.onState} onStageRect={props.onStageRect} />
+          <CatStage ref={props.stageRef} slots={slots} kittenKey={kittenKey} bodyShapeIndex={bodyShapeIndexOf(body)} onState={props.onState} onStageRect={props.onStageRect} />
         </Pressable>
         {care !== null && props.onBowl ? (Object.keys(BOWL_TAP_RECTS) as HomeBowlId[]).map(id => (
           <Pressable key={id} style={at(BOWL_TAP_RECTS[id])} onPress={() => props.onBowl?.(BOWL_KIND[id])}

@@ -8,10 +8,12 @@
  */
 
 import type { KittenView } from '@shinuan/adoption-flow';
+import { RIVE_ARTBOARD_SIZE, bodyShapeIndexOf } from '@shinuan/cat-rive-bridge';
 import { bytesToBase64 } from '../compose/base64';
 import type { EncodedSlot } from '../compose/kitten-compositor';
 import { BASE_SLOT_NAMES, POSE_SLOT_NAMES, slotUniqueName, type PoseSlotName, type SlotName } from '../rive-stage/contract';
-import type { OverlayAssetPayload } from './overlay-bridge';
+import { BODY_LAYOUT_OFFSETS, resolveBodyVariant } from '../view-model/snapshot-layout';
+import type { OverlayAssetPayload, OverlayBody } from './overlay-bridge';
 
 declare const require: (id: string) => any;
 
@@ -42,6 +44,13 @@ export function buildSlotUriMap(slots: readonly Pick<EncodedSlot, 'slot' | 'file
   }
   if (Object.keys(out).length !== wanted.length) throw new Error('槽位 uniqueName 重複');
   return out;
+}
+
+/** 放養用體型版面：與首頁同一組 `BODY_LAYOUT_OFFSETS`，位移換算為畫布比例。 */
+export function overlayBodyOf(appearance: { readonly body?: unknown } | null | undefined): OverlayBody {
+  const body = resolveBodyVariant(appearance);
+  const o = BODY_LAYOUT_OFFSETS[body];
+  return { shapeIndex: bodyShapeIndexOf(body), otherDy: o.otherDy / RIVE_ARTBOARD_SIZE.height, torsoDy: o.torsoDy / RIVE_ARTBOARD_SIZE.height };
 }
 
 export interface OverlayAssetSources {

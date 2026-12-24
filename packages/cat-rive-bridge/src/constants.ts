@@ -168,7 +168,7 @@ export const SKELETON_NODE_NAMES = Object.freeze(SKELETON_NODES.map((n) => n.nam
 export const EYE_CLIP_PATHS = Object.freeze({ L: 'eye_clip_L', R: 'eye_clip_R' } as const);
 
 // ---------------------------------------------------------------------------
-// §3.2 CatMainSM 全量 12 Input
+// §3.2 CatMainSM 全量 13 Input
 // ---------------------------------------------------------------------------
 
 export type RiveInputType = 'Number' | 'Boolean' | 'Trigger';
@@ -176,7 +176,7 @@ export type RiveInputType = 'Number' | 'Boolean' | 'Trigger';
 export interface CatMainSMInputSpec {
   readonly name: string;
   readonly type: RiveInputType;
-  readonly track: 'track1_core' | 'track1_flag' | 'track2_tail' | 'track3_expr' | 'track4_local';
+  readonly track: 'track1_core' | 'track1_flag' | 'track2_tail' | 'track3_expr' | 'track4_local' | 'body_shape';
 }
 
 function input(name: string, type: RiveInputType, track: CatMainSMInputSpec['track']): CatMainSMInputSpec {
@@ -191,7 +191,7 @@ export type RiveVmPropertyType = RiveInputType;
 /** `CatMainVM` 屬性規格（沿用 `CatMainSMInputSpec` 形狀）。 */
 export type CatMainVMPropertySpec = CatMainSMInputSpec;
 
-/** `CatMainVM` 12 個 ViewModel 屬性（§3.2 表格順序；名稱／型別沿用原 12 Input）。 */
+/** `CatMainVM` 13 個 ViewModel 屬性（§3.2 表格順序；第 13 個 `bodyShapeIndex` 為體型骨架切換，SHINUAN-FIX-349）。 */
 export const CAT_MAIN_VM_PROPERTIES: readonly CatMainVMPropertySpec[] = Object.freeze([
   input('coreAnimIndex', 'Number', 'track1_core'),
   input('isSleeping', 'Boolean', 'track1_flag'),
@@ -205,6 +205,7 @@ export const CAT_MAIN_VM_PROPERTIES: readonly CatMainVMPropertySpec[] = Object.f
   input('turnDir', 'Number', 'track4_local'),
   input('petTilt', 'Number', 'track4_local'),
   input('localMotionIndex', 'Number', 'track4_local'),
+  input('bodyShapeIndex', 'Number', 'body_shape'),
 ]);
 export const CAT_MAIN_VM_PROPERTY_NAMES = Object.freeze(CAT_MAIN_VM_PROPERTIES.map((i) => i.name));
 
@@ -292,6 +293,15 @@ export const LOCAL_MOTION_INDEX_MAP = Object.freeze({
 } as const);
 export type LocalMotionName = keyof typeof LOCAL_MOTION_INDEX_MAP;
 export const LOCAL_MOTION_FALLBACK_INDEX = 0 as const;
+
+/** `bodyShapeIndex`（骨架 BodyShape 圖層）：短腿以外之體型共用預設骨架。 */
+export const BODY_SHAPE_INDEX_MAP = Object.freeze({ normal: 0, short_legs: 1 } as const);
+export type BodyShapeIndex = (typeof BODY_SHAPE_INDEX_MAP)[keyof typeof BODY_SHAPE_INDEX_MAP];
+
+/** 由體型（`PetAppearance.body`）取得 `bodyShapeIndex`：`short_legs` → 1，其他體型與未提供 → 0。 */
+export function bodyShapeIndexOf(body: unknown): BodyShapeIndex {
+  return body === 'short_legs' ? BODY_SHAPE_INDEX_MAP.short_legs : BODY_SHAPE_INDEX_MAP.normal;
+}
 
 /** Track 4 眼球位移幅度（§3.2：`lookX` ↔ `±9px`、`lookY` ↔ `±6px`）。 */
 export const LOOK_X_MAX_PX = 9 as const;

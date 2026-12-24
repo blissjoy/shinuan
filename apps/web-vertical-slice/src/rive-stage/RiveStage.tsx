@@ -4,7 +4,7 @@
  * Q3 規則①：本目錄（`src/rive-stage/`）是全 App 唯一 import `@shinuan/cat-rive-web`、`@rive-app/webgl2` 的地方。
  * 錯誤（合成失敗、資產讀取失敗、`.riv` 讀取失敗、Rive 載入失敗、槽位注入失敗）一律於畫面顯示並釋放資源。
  */
-import { touchRegion, TOUCH_REACTIONS, type TouchRegion } from '@shinuan/cat-rive-bridge';
+import { bodyShapeIndexOf, touchRegion, TOUCH_REACTIONS, type TouchRegion } from '@shinuan/cat-rive-bridge';
 import runtimePackage from '@rive-app/webgl2/package.json';
 import wasmUrl from '@rive-app/webgl2/rive.wasm?url';
 import type { KittenView } from '@shinuan/adoption-flow';
@@ -17,6 +17,7 @@ import { RIV_FILE_URLS, RIV_MANIFEST_URL } from '../compositing/asset-urls';
 import { activeFault } from '../compositing/faults';
 import { CompositingError } from '../compositing/kitten-compositor';
 import { VS_DEBUG, notifyDebug, type StageDebugInfo } from '../debug/vs-debug';
+import { BODY_LAYOUT_OFFSETS, resolveBodyVariant } from '../view-model/snapshot-layout';
 import { pairClass } from '../view-model/ui-tokens';
 import { INJECT_RESOLUTION } from '../compositing/kitten-compositor';
 import { StageError, mountCatStage, type CatStage, type StageVmPatch } from './stage-controller';
@@ -119,6 +120,7 @@ function actionPatch(index: number, region: TouchRegion | undefined): StageVmPat
 }
 
 function StageView({ kitten, stageRef: handleRef, onReady, onStageTap }: StageViewProps): React.JSX.Element {
+  const body = resolveBodyVariant(kitten.kitten.genetics.appearance);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const stageRef = useRef<CatStage | null>(null);
   /** 動作、睡覺或哈氣進行中：滑鼠不影響視線。 */
@@ -203,6 +205,7 @@ function StageView({ kitten, stageRef: handleRef, onReady, onStageTap }: StageVi
           canvas,
           loadRivBytes,
           slots,
+          bodyShapeIndex: bodyShapeIndexOf(resolveBodyVariant(kitten.kitten.genetics.appearance)),
           runtimeOptions: { wasmUrl, version: RIVE_RUNTIME_VERSION },
           onAdvance: () => {
             VS_DEBUG.advanceCount += 1;
@@ -272,7 +275,11 @@ function StageView({ kitten, stageRef: handleRef, onReady, onStageTap }: StageVi
       if (!onStageTap || info.phase !== 'ready') return;
       const rect = canvasRef.current?.getBoundingClientRect();
       if (!rect) return;
-      const region = touchRegion(event.clientX - rect.left, event.clientY - rect.top, rect.width, rect.height);
+      const region = touchRegion(event.clientX - rect.left, event.clientY - rect.top, rect.width, rect.height, {
+        offsets: BODY_LAYOUT_OFFSETS[body],
+        coreAnimIndex: currentPose.current.coreAnimIndex,
+        localMotionIndex: currentPose.current.localMotionIndex,
+      });
       if (region) onStageTap(region);
     }} onPointerLeave={restoreGaze} onPointerCancel={restoreGaze} onPointerMove={event => {
       if (!onStageTap || event.pointerType !== 'mouse' || actingRef.current) return;

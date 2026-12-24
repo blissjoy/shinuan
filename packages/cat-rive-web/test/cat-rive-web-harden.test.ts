@@ -43,7 +43,7 @@ import {
 // SHINUAN-CAT-RIVE-WEB-HARDEN-01（#137）：非阻擋安全與生命週期強化的回歸測試。
 // 含 QA 稽核探針 p2-m4-02（生命週期清理）、p2-m4-03（Input 契約）缺陷情境的正式回歸版本。
 
-function inputs12(over: Partial<CatMainVMProperties> = {}): CatMainVMProperties {
+function inputs13(over: Partial<CatMainVMProperties> = {}): CatMainVMProperties {
   return {
     coreAnimIndex: 1,
     isSleeping: false,
@@ -57,6 +57,7 @@ function inputs12(over: Partial<CatMainVMProperties> = {}): CatMainVMProperties 
     turnDir: 1,
     petTilt: -1,
     localMotionIndex: 2,
+    bodyShapeIndex: 1,
     ...over,
   };
 }
@@ -67,21 +68,21 @@ describe('D-06 重複的 Runtime ViewModel 屬性名稱必須 fail-closed', () =
   it('不重複：行為不變，duplicateRuntimeProperties 為空陣列（契約全部欄位）', () => {
     const r = checkViewModelContract(contractVm());
     expect(r.ok).toBe(true);
-    expect(r.entries).toHaveLength(12);
+    expect(r.entries).toHaveLength(13);
     expect(r.entries.every((e) => e.ok && e.reason === null && e.runtimeType === e.contractType)).toBe(true);
     expect(r.extraRuntimeProperties).toEqual([]);
     expect(r.duplicateRuntimeProperties).toEqual([]);
   });
 
-  it('探針 p2-m4-03：13 支、首支契約名稱重名 → ok=false、列入 duplicateRuntimeProperties、該項 entry 失敗', () => {
+  it('探針 p2-m4-03：14 支、首支契約名稱重名 → ok=false、列入 duplicateRuntimeProperties、該項 entry 失敗', () => {
     const base = contractProps();
     const dup = [...base, { ...base[0]! }];
-    expect(dup).toHaveLength(13);
+    expect(dup).toHaveLength(14);
     const r = checkViewModelContract(new FakeVm(dup));
     expect(r.ok).toBe(false);
     expect(r.duplicateRuntimeProperties).toEqual(['coreAnimIndex']);
     expect(r.extraRuntimeProperties).toEqual([]);
-    expect(r.entries).toHaveLength(12);
+    expect(r.entries).toHaveLength(13);
     const e0 = r.entries[0]!;
     expect(e0.name).toBe('coreAnimIndex');
     expect(e0.ok).toBe(false);
@@ -124,14 +125,14 @@ describe('D-06 重複的 Runtime ViewModel 屬性名稱必須 fail-closed', () =
     const vm = new FakeVm([...contractProps(), { name: 'blinkTrigger', type: TYPE_STR.Trigger }, { name: 'coreAnimIndex', type: TYPE_STR.Number }]);
     let thrown: unknown;
     try {
-      writeCatMainVMProperties(vm, inputs12());
+      writeCatMainVMProperties(vm, inputs13());
     } catch (e) {
       thrown = e;
     }
     expect(thrown).toBeInstanceOf(CatVmContractError);
     const result = (thrown as CatVmContractError).result;
     expect(result.ok).toBe(false);
-    expect(result.entries).toHaveLength(12);
+    expect(result.entries).toHaveLength(13);
     expect(result.errors).toHaveLength(2);
     expect(result.errors.join('|')).toMatch(/blinkTrigger：.*名稱重複/);
     expect(result.errors.join('|')).toMatch(/coreAnimIndex：.*名稱重複/);
@@ -144,24 +145,24 @@ describe('D-06 重複的 Runtime ViewModel 屬性名稱必須 fail-closed', () =
     // 同名屬性都沒被碰
     expect(vm.fired.get('blinkTrigger')).toBe(0);
     expect(vm.numbers.get('coreAnimIndex')).toBe(0);
-    // 其餘 10 項仍正常寫入
-    expect(result.entries.filter((e) => e.status !== 'error')).toHaveLength(10);
+    // 其餘 11 項仍正常寫入
+    expect(result.entries.filter((e) => e.status !== 'error')).toHaveLength(11);
     expect(vm.numbers.get('lookX')).toBe(0.5);
   });
 
   it('writeCatMainVMProperties strict:false：回傳 ok=false 不拋出；非契約名稱重複不影響寫入', () => {
-    const res = writeCatMainVMProperties(new FakeVm([...contractProps(), { name: 'coreAnimIndex', type: TYPE_STR.Number }]), inputs12(), { strict: false });
+    const res = writeCatMainVMProperties(new FakeVm([...contractProps(), { name: 'coreAnimIndex', type: TYPE_STR.Number }]), inputs13(), { strict: false });
     expect(res.ok).toBe(false);
     expect(res.entries.find((e) => e.name === 'coreAnimIndex')!.status).toBe('error');
     const extra = writeCatMainVMProperties(
       new FakeVm([...contractProps(), { name: 'mystery', type: TYPE_STR.Number }, { name: 'mystery', type: TYPE_STR.Number }]),
-      inputs12(),
+      inputs13(),
     );
     expect(extra.ok).toBe(true);
   });
 
   it('探針 p2-m4-03：值為 NaN／Infinity 仍回報錯誤（既有行為回歸）', () => {
-    const res = writeCatMainVMProperties(contractVm(), { ...inputs12(), lookX: Number.NaN, lookY: Number.POSITIVE_INFINITY }, { strict: false });
+    const res = writeCatMainVMProperties(contractVm(), { ...inputs13(), lookX: Number.NaN, lookY: Number.POSITIVE_INFINITY }, { strict: false });
     expect(res.ok).toBe(false);
     expect(res.errors.join('|')).toMatch(/lookX：.*有限數字/);
     expect(res.errors.join('|')).toMatch(/lookY：.*有限數字/);
@@ -203,7 +204,7 @@ describe('N-3＝D-05 onLoad 同步觸發', () => {
     const h = await createCatRiveWeb({ ...base, runtime: c.runtime });
     expect(h.instance).toBe(c.created());
     expect(h.diagnostics.contract.ok).toBe(true);
-    expect(h.writeProperties(inputs12()).ok).toBe(true);
+    expect(h.writeProperties(inputs13()).ok).toBe(true);
     expect(c.cleanups()).toBe(0);
     expect(c.unrefs).toHaveLength(0);
     h.dispose();
@@ -460,14 +461,14 @@ describe('N-4 dispose() 後阻擋 writeProperties()', () => {
     const vm = contractVm();
     const { runtime } = fakeRuntime({ vm });
     const h = await createCatRiveWeb({ canvas: {}, rivBytes: new ArrayBuffer(1), slotImages: { sources: fullSources() }, runtime });
-    expect(h.writeProperties(inputs12()).ok).toBe(true);
+    expect(h.writeProperties(inputs13()).ok).toBe(true);
     expect(vm.numbers.get('lookX')).toBe(0.5);
     expect(vm.fired.get('blinkTrigger')).toBe(1);
     h.dispose();
     for (const opts of [undefined, { strict: true }, { strict: false }] as const) {
-      expect(() => h.writeProperties(inputs12({ lookX: 0.9 }), opts)).toThrow(CatRiveDisposedError);
+      expect(() => h.writeProperties(inputs13({ lookX: 0.9 }), opts)).toThrow(CatRiveDisposedError);
     }
-    expect(() => h.writeProperties(inputs12())).toThrow(/已釋放/);
+    expect(() => h.writeProperties(inputs13())).toThrow(/已釋放/);
     expect(vm.numbers.get('lookX')).toBe(0.5);
     expect(vm.fired.get('blinkTrigger')).toBe(1);
   });

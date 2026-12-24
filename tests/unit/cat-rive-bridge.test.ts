@@ -211,7 +211,7 @@ describe('ADR-004 CatMainVM 屬性契約與 #120 R-1 槽位 assetId／uniqueName
     expect(RIVE_VIEW_MODEL_NAME).toBe('CatMainVM');
   });
 
-  it('CAT_MAIN_VM_PROPERTIES 恰 12 個，名稱／型別／順序鎖定且已凍結', () => {
+  it('CAT_MAIN_VM_PROPERTIES 恰 13 個，名稱／型別／順序鎖定且已凍結', () => {
     expect(CAT_MAIN_VM_PROPERTIES.map((p) => `${p.name}:${p.type}`)).toEqual([
       'coreAnimIndex:Number',
       'isSleeping:Boolean',
@@ -225,10 +225,11 @@ describe('ADR-004 CatMainVM 屬性契約與 #120 R-1 槽位 assetId／uniqueName
       'turnDir:Number',
       'petTilt:Number',
       'localMotionIndex:Number',
+      'bodyShapeIndex:Number',
     ]);
     expect(CAT_MAIN_VM_PROPERTY_NAMES).toEqual(CAT_MAIN_VM_PROPERTIES.map((p) => p.name));
     expect(Object.isFrozen(CAT_MAIN_VM_PROPERTIES)).toBe(true);
-    expect(new Set(CAT_MAIN_VM_PROPERTY_NAMES).size).toBe(12);
+    expect(new Set(CAT_MAIN_VM_PROPERTY_NAMES).size).toBe(13);
   });
 
   it('deprecated 相容別名（android-rive-spike 沿用）與 VM 屬性清單一致', () => {
@@ -354,8 +355,8 @@ describe('AC-1 套件結構、命名契約與純淨度', () => {
     for (const spec of DYNAMIC_SLOT_SPECS) expect(SKELETON_NODE_NAMES).toContain(spec.mountNode);
   });
 
-  it('§3.2 CatMainSM 12 Input 名稱、型別與值域對照表 100% 對齊', () => {
-    expect(CAT_MAIN_SM_INPUTS).toHaveLength(12);
+  it('§3.2 CatMainSM 13 Input 名稱、型別與值域對照表 100% 對齊', () => {
+    expect(CAT_MAIN_SM_INPUTS).toHaveLength(13);
     expect(CAT_MAIN_SM_INPUTS.map((i) => [i.name, i.type])).toEqual([
       ['coreAnimIndex', 'Number'],
       ['isSleeping', 'Boolean'],
@@ -369,6 +370,7 @@ describe('AC-1 套件結構、命名契約與純淨度', () => {
       ['turnDir', 'Number'],
       ['petTilt', 'Number'],
       ['localMotionIndex', 'Number'],
+      ['bodyShapeIndex', 'Number'],
     ]);
     // CORE_ANIM_INDEX_MAP 嚴格對齊 ANIMATION_IDS 順序
     expect(Object.keys(CORE_ANIM_INDEX_MAP)).toHaveLength(21);
@@ -387,7 +389,7 @@ describe('AC-1 套件結構、命名契約與純淨度', () => {
     expect(MOUTH_EXPR_INDEX_MAP).toEqual({ smile: 0, blep_tongue: 1, eat_open: 2, grumpy_frown: 3, hiss_angry: 4, yawn: 5 });
     MOUTH_EXPR_VARIANTS.forEach((v, i) => expect(MOUTH_EXPR_INDEX_MAP[v]).toBe(i));
     expect(LOCAL_MOTION_INDEX_MAP).toEqual({ none: 0, run_chase: 1, jump_prep: 2, jump_air: 3, land_squash: 4, belly_roll: 5 });
-    // 映射輸出恰為 12 Input 鍵
+    // 映射輸出恰為 13 Input 鍵
     expect(Object.keys(toCatMainSMInputs(mapViewModelToRiveInputs(makeViewModel()))).sort()).toEqual(
       [...CAT_MAIN_SM_INPUT_NAMES].sort(),
     );
@@ -1036,7 +1038,7 @@ describe('AC-5 Rive 匯入計畫（真實 assets/cats/exotic_flat_face/manifest.
     expect(plan.riveFile).toBe('shinuan_cat_core.riv');
     expect(plan.artboard).toEqual({ name: 'ShinuanCatRoot', width: 1024, height: 1024 });
     expect(plan.stateMachine.name).toBe('CatMainSM');
-    expect(plan.stateMachine.inputs).toHaveLength(12);
+    expect(plan.stateMachine.inputs).toHaveLength(13);
     expect(plan.statusIconAnchor).toBe('status_icon_anchor');
   });
 
@@ -1615,6 +1617,7 @@ describe('D-03 mapViewModelToRiveInputs accessor 單次安全讀取與確定性�
         turnDir: 0,
         petTilt: 0,
         localMotionIndex: 0,
+        bodyShapeIndex: 0,
       });
       expect(s.diagnostics.coreAnimFallback?.reason).toBe('unknown_animation_id');
       expect(s.diagnostics.tailStateFallback?.reason).toBe('unknown_value');
