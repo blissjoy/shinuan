@@ -21,10 +21,11 @@ import {
   type SaveClockSample,
 } from './adopted-save';
 import { readSnapshot } from './behavior-rive';
-import { createDecisionPlayer, type PolledPose } from './decision-player';
+import { createDecisionPlayer, type DecisionPlayer, type PolledPose } from './decision-player';
 import { createCriticalPusher, createForegroundTicker, createTickRunner, type TickerAppState } from './foreground-ticker';
 import { SAVE_FAILED_MESSAGE, createGameSession, type GameSession, type NeedsAndCoins } from './game-session';
 import { keepShownNeeds, outcomeFromSession, type InteractKind, type InteractOutcome } from './home-controller';
+import { bowlActionNeedsConfirm, homeCareView, type BowlAction, type BowlKind, type HomeCareView } from './home-care';
 import { FUTURE_SAVE_NOTICE } from './home-lock';
 import { resolveHomePose, type HomePose } from './home-pose';
 import { planSessionAttach, type SessionHost, type SessionLifecycle } from './session-host';
@@ -48,6 +49,8 @@ export interface PetCareHostDeps {
   readonly setTimer: (fn: () => void, ms: number) => unknown;
   readonly clearTimer: (handle: unknown) => void;
   readonly onNeeds: (needs: NeedsAndCoins | null) => void;
+  /** 貓碗、食性與連續照顧的畫面內容；內容沒變不重複通知。 */
+  readonly onCare: (care: HomeCareView | null) => void;
   /** 推給舞台；舞台尚未就緒時回 null，之後由 `resyncCritical` 重送。 */
   readonly pushCritical: (value: boolean) => Promise<unknown>;
   /** 測試工具的顯示覆寫；未提供即照 Game Core。 */
@@ -75,6 +78,8 @@ export interface PetCareHost {
   release(): Promise<void>;
   /** 互動結算入口；失敗（儲存失敗／時鐘回撥／存檔版本較新）回 `ok:false` 與提示文字。 */
   interact(kind: InteractKind): Promise<InteractOutcome>;
+  /** 此操作會不會倒掉還能吃的背包食物（須先確認）。 */
+  needsBowlConfirm(bowl: BowlKind, action: BowlAction): boolean;
   /** 立即補算到現在並寫回（回前景與冷啟動共用）。 */
   resume(): Promise<void>;
   /**
@@ -99,6 +104,8 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
   const external = deps.externalSave;
   let shown: NeedsAndCoins | null = null;
   let futureLocked = false;
+  let care: HomeCareView | null = null;
+  let idlePlayer: DecisionPlayer | null = null;
   let openKittenId: string | null = null;
   /** 本頁最後讀寫的存檔原文；undefined 表示本頁尚未寫入成功，空字串表示開啟時已有存檔但未比對過。 */
   let knownText: string | undefined;
@@ -143,8 +150,15 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       log(`讀取危急旗標失敗：${errorText(e)}`);
     }
   };
-  const showSession = (sess: GameSession): void => {
+  const showCare = (sess: GameSession | null, sample: SaveClockSample): void => {
+    const next = sess === null ? null : homeCareView(sess.getEngine(), deps.config, sample.wallMs, sample.timezoneOffsetMinutes);
+    if (JSON.stringify(next) === JSON.stringify(care)) return;
+    care = next;
+    deps.onCare(care);
+  };
+  const showSession = (sess: GameSession, sample: SaveClockSample): void => {
     showNeeds(sess.getNeedsAndCoins());
+    showCare(sess, sample);
     syncCritical();
   };
 
@@ -152,7 +166,7 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
     const sess = sessions.ensure(kitten.kitten.kittenId, () =>
       createGameSession({ config: deps.config, initialState, kitten, kv, rng: runtimeRng(sample.wallMs), initialSample: sample, log }),
     );
-    if (sess !== null) showSession(sess);
+    if (sess !== null) showSession(sess, sample);
   };
 
   /**
@@ -198,7 +212,9 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       }
       const r = await sess.applyInteraction(kind, sample);
       showNeeds(r.needsAndCoins);
+      showCare(sess, sample);
       syncCritical();
+      if (kind !== 'pet' && kind !== 'poke' && kind !== 'play') idlePlayer?.pollNow(); // 放碗後貓可能立刻去吃
       return outcomeFromSession(r);
     });
 
@@ -215,6 +231,7 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       }
       const r = await (write ? sess.advanceToForeground(sample) : sess.advanceInMemory(sample));
       showNeeds(r.needsAndCoins);
+      showCare(sess, sample);
       syncCritical();
       if (!r.ok) deps.onNotice(r.message);
       else if (r.saveFailed) deps.onNotice(SAVE_FAILED_MESSAGE);
@@ -243,6 +260,7 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       const r = await sess.advanceInMemory(sample);
       if (!r.ok || sessions.getSession() !== sess) return null;
       showNeeds(keepShownNeeds(shown, r.needsAndCoins));
+      showCare(sess, sample);
       syncCritical();
       const now = Math.max(sample.wallMs, sess.getEngine().getState().pet.lastSimulatedAt);
       const seen = readSnapshot(sess, now);
@@ -255,6 +273,7 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
 
   return {
     interact,
+    needsBowlConfirm: (bowl, action) => bowlActionNeedsConfirm(care, bowl, action),
     playIdle: (onPose) => {
       const player = createDecisionPlayer({
         poll: pollPose,
@@ -263,12 +282,14 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
         clearTimer: deps.clearTimer,
         onError: (e) => log(`詢問動作失敗：${errorText(e)}`),
       });
+      idlePlayer = player;
       if (deps.appState.currentState !== 'background') player.start();
       const sub = deps.appState.addEventListener('change', (state) => {
         if (state === 'background') player.stop();
         else player.start();
       });
       return () => {
+        if (idlePlayer === player) idlePlayer = null;
         player.stop();
         sub.remove();
       };
@@ -334,7 +355,7 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
         sessions.lockForFutureSave();
         setLocked(true);
       } else if (plan === 'reuse' && held !== null) {
-        showSession(held);
+        showSession(held, sample);
       } else if (plan === 'boot' && bootSave?.kind === 'ok') {
         knownText = '';
         attach(bootSave.gameState, sample, bootSave.adopted.kitten);
@@ -378,6 +399,7 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
         openKittenId = null;
         setLocked(false);
         showNeeds(null);
+        showCare(null, sample);
       };
     },
 

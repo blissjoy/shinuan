@@ -20,6 +20,7 @@ import {
   createHomeController,
   createPetCareHost,
   type AdoptedSaveLoad,
+  type HomeCareView,
   type HomeController,
   type HomeState,
   type NeedsAndCoins,
@@ -115,6 +116,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   const [corrupt, setCorrupt] = useState<string | null>(corruptReason);
   const [home, setHome] = useState<HomeState>(INITIAL_HOME);
   const [needs, setNeeds] = useState<NeedsAndCoins | null>(null);
+  const [care, setCare] = useState<HomeCareView | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [futureLocked, setFutureLocked] = useState(save.kind === 'future');
   const stageRef = useRef<HomeStageHandle>(null);
@@ -137,6 +139,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
         setTimer: (fn, ms) => window.setTimeout(fn, ms),
         clearTimer: (h) => window.clearTimeout(h as number),
         onNeeds: setNeeds,
+        onCare: setCare,
         pushCritical: (v) => stageRef.current?.setHealthCritical(v) ?? Promise.resolve(null),
         onNotice: setNotice,
         onFutureLocked: setFutureLocked,
@@ -218,6 +221,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
       setHissing: (v) => stageRef.current?.setHissing(v) ?? Promise.resolve(null),
       applyPose: (pose) => stageRef.current?.applyPose(pose?.rive ?? null) ?? Promise.resolve(null),
       interact: petCare.interact,
+      needsBowlConfirm: petCare.needsBowlConfirm,
       setTimer: (fn, ms) => window.setTimeout(fn, ms),
       clearTimer: (h) => window.clearTimeout(h as number),
       onChange: setHome,
@@ -475,11 +479,15 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
           kitten={flow.adopted.kitten}
           home={home}
           needs={needs}
+          care={care}
+          onBowl={(bowl) => homeRef.current?.tapBowl(bowl)}
+          onBowlButton={(button) => void homeRef.current?.pressBowl(button)}
           notice={futureLocked ? FUTURE_SAVE_NOTICE : notice}
           futureLocked={futureLocked}
           stageRef={stageRef}
           onStageReady={onStageReady}
           onPet={(region) => void homeRef.current?.pet(region)}
+          onPlay={() => void homeRef.current?.play()}
           onEat={() => void homeRef.current?.eat()}
           onWater={() => void homeRef.current?.water()}
           onSleepToggle={() => void (home.isSleeping ? homeRef.current?.wake() : homeRef.current?.sleep())}

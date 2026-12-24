@@ -165,11 +165,52 @@ export function visiblePropImage(id: HomePropId, levels: HomeBowlLevels): HomePr
   return id === 'toy_ball_yarn' ? id : `${id}__${levels[id]}`;
 }
 
-/** 碗的狀態：吃飯或喝水進行中，對應的碗是滿的；其餘（含睡覺）都是空碗。 */
-export function homeBowlLevels(home: { readonly sleeping: boolean; readonly eating: boolean; readonly drinking: boolean }): HomeBowlLevels {
+/** 碗的點擊範圍：比碗大，手指才點得到；兩碗在中線相接。 */
+export const BOWL_TAP_RECTS: Readonly<Record<HomeBowlId, RoomRect>> = Object.freeze({
+  water_bowl: Object.freeze({ left: 48, top: 1036, width: 109.5, height: 108 }),
+  food_bowl: Object.freeze({ left: 157.5, top: 1036, width: 109.5, height: 108 }),
+});
+/** 毛線球的點擊範圍：比球大，手指才點得到。 */
+export const BALL_TAP_RECT: RoomRect = Object.freeze({ left: 536, top: 1212, width: 112, height: 112 });
+
+/** 毛線球滾動的關鍵點：`at` 為全程比例，`dx` 為離原位的水平距離（房間座標）；最後回到原位。 */
+export const BALL_ROLL: readonly { readonly at: number; readonly dx: number }[] = Object.freeze([
+  { at: 0, dx: 0 },
+  { at: 0.25, dx: -72 },
+  { at: 0.6, dx: 96 },
+  { at: 0.85, dx: -14 },
+  { at: 1, dx: 0 },
+]);
+/** 滾動距離對應的旋轉角度（度）：不打滑。 */
+export function ballRollDegrees(dx: number): number {
+  const { target } = HOME_PROPS.find((p) => p.id === 'toy_ball_yarn')!;
+  return (dx / ((target.right - target.left) / 2)) * (180 / Math.PI);
+}
+
+/** 點碗面板的範圍：內容貼齊底邊，不蓋住碗。 */
+export const BOWL_PANEL_RECT: RoomRect = Object.freeze({ left: 32, top: 760, width: 704, height: 270 });
+
+export type BowlFreshnessLevel = 'fresh' | 'stale' | 'spoiled';
+
+/** 食物與水在碗圖內的範圍（px）；新鮮度以同位置的半透明橢圓呈現，不另做圖。 */
+const BOWL_CONTENT: Readonly<Record<HomeBowlId, Readonly<Record<'half' | 'full', Edges>>>> = Object.freeze({
+  food_bowl: Object.freeze({ half: edges(127, 91, 384, 175), full: edges(109, 23, 404, 174) }),
+  water_bowl: Object.freeze({ half: edges(120, 80, 392, 172), full: edges(112, 63, 398, 174) }),
+});
+const FRESHNESS_TINT: Readonly<Record<HomeBowlId, Readonly<Record<'stale' | 'spoiled', string>>>> = Object.freeze({
+  food_bowl: Object.freeze({ stale: 'rgba(105, 108, 88, 0.35)', spoiled: 'rgba(95, 98, 86, 0.68)' }),
+  water_bowl: Object.freeze({ stale: 'rgba(150, 150, 110, 0.35)', spoiled: 'rgba(140, 138, 100, 0.65)' }),
+});
+
+/** 不新鮮時蓋在碗內容上的一層；新鮮或空碗為 null。 */
+export function bowlFreshnessLayer(prop: HomeProp, level: BowlLevel, freshness: BowlFreshnessLevel | null): ShadowLayer | null {
+  if (prop.id === 'toy_ball_yarn' || level === 'empty' || freshness === null || freshness === 'fresh') return null;
+  const image = furnitureImageRect(prop);
+  const k = image.width / prop.image.width;
+  const c = BOWL_CONTENT[prop.id][level];
   return {
-    water_bowl: !home.sleeping && home.drinking ? 'full' : 'empty',
-    food_bowl: !home.sleeping && home.eating ? 'full' : 'empty',
+    rect: { left: image.left + c.left * k, top: image.top + c.top * k, width: (c.right - c.left) * k, height: (c.bottom - c.top) * k },
+    color: FRESHNESS_TINT[prop.id][freshness],
   };
 }
 

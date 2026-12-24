@@ -97,6 +97,36 @@ export function recordCareAction(careStreak: CareStreak, context: CareActionCont
   });
 }
 
+export interface CareStreakStatus {
+  /** 目前連續完成的天數（`0`～`CARE_STREAK_REWARD_DAYS`）；當天剛滿 3 天者顯示 3。 */
+  readonly days: number;
+  readonly fed: boolean;
+  readonly watered: boolean;
+  readonly interacted: boolean;
+}
+
+/** 供畫面顯示的唯讀狀態：`careStreak.days` 中斷後要到下次完成才重算，這裡先換算成實際連續天數。 */
+export function careStreakStatus(
+  careStreak: CareStreak | undefined,
+  timestamp: number,
+  timezoneOffsetMinutes: number,
+  isCarePaused: boolean,
+): CareStreakStatus {
+  const day = toLocalDateString(timestamp, timezoneOffsetMinutes);
+  const today = careStreak?.today?.localDate === day ? careStreak.today : null;
+  let days = 0;
+  if (careStreak !== undefined) {
+    if (careStreak.completedDate === day && careStreak.days === 0) days = CARE_STREAK_REWARD_DAYS;
+    else if (isCarePaused || isUnbroken(careStreak.bridgedDate, day)) days = careStreak.days;
+  }
+  return Object.freeze({
+    days,
+    fed: today?.fed === true,
+    watered: today?.watered === true,
+    interacted: today?.interacted === true,
+  });
+}
+
 /** 啟用 Care Pause 當下：未中斷則銜接至當天，已中斷則天數歸 0。 */
 export function pauseCareStreak(careStreak: CareStreak, timestamp: number, timezoneOffsetMinutes: number): CareStreak {
   const day = toLocalDateString(timestamp, timezoneOffsetMinutes);

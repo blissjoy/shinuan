@@ -2,8 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { HOME_BACKGROUND_PATHS, HOME_FURNITURE, HOME_PROPS, homeBowls, propImagePath } from '@shinuan/pet-session';
-import { EAT_MS, WATER_MS, createHomeController, type HomeControllerDeps } from '@shinuan/pet-session';
+import { HOME_BACKGROUND_PATHS, HOME_FURNITURE, HOME_PROPS, propImagePath } from '@shinuan/pet-session';
 
 const repoRoot = join(import.meta.dirname, '..', '..', '..');
 const uiSource = readFileSync(join(import.meta.dirname, '..', 'src', 'screens', 'screens.tsx'), 'utf8');
@@ -34,73 +33,5 @@ describe('首頁資產引用', () => {
       expect(tag).toContain('fadeDuration={0}');
       expect(tag).toContain('resizeMethod="resize"');
     }
-  });
-});
-
-describe('首頁的碗跟著互動結果變化', () => {
-  const EMPTY = { food_bowl: 'empty', water_bowl: 'empty' };
-
-  function setup(interact?: HomeControllerDeps['interact']) {
-    let now = 0;
-    let nextId = 1;
-    const timers = new Map<number, { at: number; fn: () => void }>();
-    const seen: ReturnType<typeof homeBowls>[] = [];
-    const c = createHomeController({
-      apply: async () => undefined,
-      setSleeping: async () => undefined,
-      setHissing: async () => undefined,
-      ...(interact ? { interact } : {}),
-      setTimer: (fn, ms) => {
-        timers.set(nextId, { at: now + ms, fn });
-        return nextId++;
-      },
-      clearTimer: (h) => void timers.delete(h as number),
-      onChange: (s) => void seen.push(homeBowls(s)),
-    });
-    const advance = (ms: number): void => {
-      now += ms;
-      for (const [id, timer] of [...timers]) {
-        if (timer.at > now) continue;
-        timers.delete(id);
-        timer.fn();
-      }
-    };
-    return { c, seen, advance, current: () => homeBowls(c.getState()) };
-  }
-
-  it('畫面的碗由共用的 homeBowls 決定（動作 4＝吃飯、喝水提示＝喝水）', () => {
-    expect(uiSource).toContain('homeBowls(home)');
-  });
-
-  it('結算失敗：從頭到尾都是空碗', async () => {
-    const { c, seen, current } = setup(async () => ({ ok: false, message: '儲存失敗，請再試一次' }));
-    await c.eat();
-    expect(current()).toEqual(EMPTY);
-    await c.water();
-    expect(current()).toEqual(EMPTY);
-    expect(seen.length).toBeGreaterThan(0);
-    for (const levels of seen) expect(levels).toEqual(EMPTY);
-  });
-
-  it('連續按吃飯或喝水：對應的碗維持滿碗，結束後恢復空碗', async () => {
-    const eat = setup();
-    await Promise.all([eat.c.eat(), eat.c.eat(), eat.c.eat()]);
-    expect(eat.current()).toEqual({ ...EMPTY, food_bowl: 'full' });
-    eat.advance(EAT_MS);
-    expect(eat.current()).toEqual(EMPTY);
-
-    const water = setup();
-    await Promise.all([water.c.water(), water.c.water()]);
-    expect(water.current()).toEqual({ ...EMPTY, water_bowl: 'full' });
-    water.advance(WATER_MS);
-    expect(water.current()).toEqual(EMPTY);
-  });
-
-  it('喝水提示還在時去睡覺：立刻是空碗', async () => {
-    const { c, current } = setup();
-    await c.water();
-    await c.sleep();
-    expect(c.getState().isSleeping).toBe(true);
-    expect(current()).toEqual(EMPTY);
   });
 });

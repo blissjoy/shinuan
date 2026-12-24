@@ -1566,6 +1566,7 @@ select {
   pointer-events: none;
 }
 .home-shadow { border-radius: 50%; }
+.home-ball { inset: 0; }
 .home-night-tint { mask-size: 100% 100%; }
 
 .home-cat { position: absolute; }
@@ -1588,6 +1589,39 @@ select {
   position: absolute;
   pointer-events: none;
   object-fit: contain;
+}
+
+/* 道具點擊範圍與貓碗說明面板（#350） */
+.home-prop-tap {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.home-bowl-panel-area {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  pointer-events: none;
+}
+.home-bowl-panel {
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: calc(var(--space-unit) * 2) calc(var(--space-unit) * 3);
+  pointer-events: auto;
+}
+.home-bowl-panel p { margin: 0; }
+.home-bowl-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-unit);
+  font-weight: 700;
+}
+.home-bowl-dot {
+  width: calc(var(--space-unit) * 3);
+  height: calc(var(--space-unit) * 3);
+  border-radius: 50%;
 }
 
 .home-title {
@@ -1614,6 +1648,7 @@ select {
 .home-hint {
   margin: 0;
   min-height: 1.25lh;
+  white-space: pre-line;
 }
 
 .home-room .nav-row {

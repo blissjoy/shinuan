@@ -1,32 +1,47 @@
 /** 垂直切片各步驟畫面（繁體中文）。流程狀態由 App 以 @shinuan/adoption-flow 派發；本檔只負責呈現。 */
 import React from 'react';
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, Animated, Easing, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { KittenView } from '@shinuan/adoption-flow';
 import { CatStage, type CatStageController, type StageRect, type StageSnapshot } from '../rive-stage/CatStage';
 import { touchRegion, type TouchRegion } from '@shinuan/cat-rive-bridge';
 import {
+  BALL_ROLL,
+  BALL_TAP_RECT,
+  BOWL_KIND,
+  BOWL_PANEL_RECT,
+  BOWL_TAP_RECTS,
   HOME_ACTION_LABELS,
   HOME_BACKGROUND_RECT,
   HOME_FURNITURE,
   HOME_NIGHT_TINT,
   HOME_PROPS,
   HOME_SHADOW_LAYERS,
+  PLAY_MS,
+  ballRollDegrees,
+  bowlFreshnessLayer,
+  bowlPanel,
   catRoomRect,
   cueRoomRect,
   formatNeedsLine,
+  formatStreakLine,
   furnitureImageRect,
-  homeBowlLevels,
   homeBowls,
   homeCueIcon,
   homeFeedbackText,
   homeInteractionDisabled,
   homeStageSize,
   homeStageTapDisabled,
+  isBallRolling,
   isHomeSleeping,
   propShadowLayers,
   toStageRect,
   visiblePropImage,
+  type BowlButtonId,
+  type BowlKind,
+  type HomeBowlId,
+  type HomeCareView,
   type HomeFurnitureId,
+  type HomeProp,
   type HomePropImageId,
   type HomeState,
   type NeedsAndCoins,
@@ -68,6 +83,38 @@ const ICON_SOURCES: Record<NonNullable<ReturnType<typeof homeCueIcon>>, number> 
   sweat: require('../../../../assets/scene/status-icons/icon_sweat.png'),
 };
 
+/** 毛線球：影子跟著左右移動，球身另外旋轉。滾動路線由共用的 `BALL_ROLL` 決定。 */
+function YarnBall(props: { prop: HomeProp; rolling: boolean; sleeping: boolean; stageWidth: number; shadow: (layer: ShadowLayer, key: string) => React.JSX.Element }): React.JSX.Element {
+  const { prop, rolling, stageWidth } = props;
+  const progress = React.useRef(new Animated.Value(0)).current;
+  React.useEffect(() => {
+    if (!rolling) return undefined;
+    let cancelled = false;
+    const roll = Animated.sequence(BALL_ROLL.slice(1).map(({ at }, i) =>
+      Animated.timing(progress, { toValue: at, duration: (at - BALL_ROLL[i]!.at) * PLAY_MS, easing: Easing.inOut(Easing.quad), useNativeDriver: true })));
+    void AccessibilityInfo.isReduceMotionEnabled().catch(() => false).then(reduced => {
+      if (!cancelled && !reduced) roll.start();
+    });
+    return () => {
+      cancelled = true;
+      roll.stop();
+      progress.setValue(0);
+    };
+  }, [rolling, progress]);
+  const inputRange = BALL_ROLL.map(k => k.at);
+  const translateX = progress.interpolate({ inputRange, outputRange: BALL_ROLL.map(k => toStageRect({ left: k.dx, top: 0, width: 0, height: 0 }, stageWidth).left) });
+  const rotate = progress.interpolate({ inputRange, outputRange: BALL_ROLL.map(k => `${ballRollDegrees(k.dx)}deg`) });
+  const rect = [s.layer, toStageRect(furnitureImageRect(prop), stageWidth)];
+  const source = PROP_SOURCES.toy_ball_yarn;
+  return (
+    <Animated.View pointerEvents="none" testID="home-ball" style={[StyleSheet.absoluteFill, { transform: [{ translateX }] }]}>
+      {propShadowLayers(prop).map((layer, i) => props.shadow(layer, `ball-${i}`))}
+      <Animated.Image style={[...rect, { transform: [{ rotate }] }]} resizeMethod="resize" fadeDuration={0} source={source} />
+      {props.sleeping ? <Image style={[...rect, s.nightTint]} resizeMethod="resize" fadeDuration={0} source={source} /> : null}
+    </Animated.View>
+  );
+}
+
 /** 單實例 Rive 舞台區塊：換貓（kittenKey 改變）時 CatStage 先卸載舊實例；合成／載入失敗顯示階段與訊息，不留白。 */
 export function StageBox(props: {
   view: KittenView;
@@ -77,6 +124,11 @@ export function StageBox(props: {
   onStageRect: (r: StageRect | null) => void;
   onPress?: (region: TouchRegion) => void;
   home?: HomeState;
+  /** 貓碗、食性與連續照顧；尚無資料為 null。 */
+  care?: HomeCareView | null;
+  onPlay?: () => void;
+  onBowl?: (bowl: BowlKind) => void;
+  onBowlButton?: (button: BowlButtonId) => void;
   /** 房間左上角標題。 */
   title: string;
 }): React.JSX.Element {
@@ -88,7 +140,10 @@ export function StageBox(props: {
   const sleeping = home !== undefined && isHomeSleeping(home);
   const cueId = home === undefined ? null : homeCueIcon(home);
   const cue = cueId === null ? null : ICON_SOURCES[cueId];
-  const bowlLevels = home === undefined ? homeBowlLevels({ sleeping: false, eating: false, drinking: false }) : homeBowls(home);
+  const care = props.care ?? null;
+  const bowlLevels = homeBowls(care);
+  const openBowl = home?.bowlPanel;
+  const panel = care === null || openBowl === undefined ? null : bowlPanel(care, openBowl.bowl, openBowl.confirm);
   const shadow = ({ rect, color }: ShadowLayer, key: string) => {
     // 以正圓壓扁成橢圓（borderRadius 只能做出膠囊形）。
     const { left, top, width, height } = toStageRect(rect, stage.width);
@@ -116,16 +171,21 @@ export function StageBox(props: {
             ) : null}
           </React.Fragment>
         ))}
-        {HOME_PROPS.flatMap(p => propShadowLayers(p).map((layer, i) => shadow(layer, `${p.id}-${i}`)))}
+        {HOME_PROPS.filter(p => p.id !== 'toy_ball_yarn').flatMap(p => propShadowLayers(p).map((layer, i) => shadow(layer, `${p.id}-${i}`)))}
         {HOME_PROPS.map(p => {
+          if (p.id === 'toy_ball_yarn') {
+            return <YarnBall key={p.id} prop={p} rolling={home !== undefined && isBallRolling(home)} sleeping={sleeping} stageWidth={stage.width} shadow={shadow} />;
+          }
           const rect = at(furnitureImageRect(p));
           const visible = visiblePropImage(p.id, bowlLevels);
+          const stale = care === null ? null : bowlFreshnessLayer(p, bowlLevels[p.id], care.bowls[BOWL_KIND[p.id]].freshness);
           return (
             <React.Fragment key={p.id}>
               {/* 各狀態圖先全部掛載、只切換透明度，換圖時才不會閃一下空白。 */}
               {p.images.map(image => (
                 <Image key={image} style={[...rect, image !== visible && s.hidden]} resizeMethod="resize" fadeDuration={0} source={PROP_SOURCES[image]} />
               ))}
+              {stale === null ? null : shadow(stale, 'freshness')}
               {sleeping ? (
                 <Image style={[...rect, s.nightTint]} resizeMethod="resize" fadeDuration={0} source={PROP_SOURCES[visible]} />
               ) : null}
@@ -141,6 +201,11 @@ export function StageBox(props: {
           }}>
           <CatStage ref={props.stageRef} slots={slots} kittenKey={kittenKey} onState={props.onState} onStageRect={props.onStageRect} />
         </Pressable>
+        {care !== null && props.onBowl ? (Object.keys(BOWL_TAP_RECTS) as HomeBowlId[]).map(id => (
+          <Pressable key={id} style={at(BOWL_TAP_RECTS[id])} onPress={() => props.onBowl?.(BOWL_KIND[id])}
+            accessibilityRole="button" accessibilityLabel={id === 'food_bowl' ? '飼料碗' : '水碗'} testID={`btn-${id}`} />
+        )) : null}
+        {props.onPlay ? <Pressable style={at(BALL_TAP_RECT)} onPress={props.onPlay} accessibilityRole="button" accessibilityLabel="毛線球" testID="btn-toy_ball_yarn" /> : null}
         {cue && <View pointerEvents="none" style={at(cueRoomRect(true))}>
           <Image source={cue} style={s.cueImage} resizeMode="contain" />
         </View>}
@@ -149,6 +214,22 @@ export function StageBox(props: {
             {props.title} 的家
           </Text>
         </View>
+        {panel === null ? null : (
+          <View pointerEvents="box-none" style={[...at(BOWL_PANEL_RECT), s.panelArea]}>
+            <View style={s.panel} testID="bowl-panel">
+              <View style={s.panelTitle}>
+                {panel.dot === null ? null : <View style={[s.panelDot, { backgroundColor: panel.dot }]} />}
+                <Text style={s.panelText} maxFontSizeMultiplier={1.2}>{panel.title}</Text>
+              </View>
+              {panel.detail === null ? null : <Text style={ui.secondary} maxFontSizeMultiplier={1.2}>{panel.detail}</Text>}
+              <View style={s.row}>
+                {panel.buttons.map(b => (
+                  <Button key={b.id} label={b.label} testID={`btn-bowl-${b.id}`} variant={b.id === 'close' ? 'secondary' : 'primary'} onPress={() => props.onBowlButton?.(b.id)} style={s.actionBtn} />
+                ))}
+              </View>
+            </View>
+          </View>
+        )}
         {!error && (snap === null || snap.status === 'loading' || snap.status === 'idle') ? (
           <View style={s.overlay} pointerEvents="none">
             <ActivityIndicator />
@@ -171,11 +252,16 @@ export function HomeScreen(props: {
   onState: (s: StageSnapshot) => void;
   onStageRect: (r: StageRect | null) => void;
   onPet: (region?: TouchRegion) => void;
+  onPlay: () => void;
   onEat: () => void;
   onSleepToggle: () => void;
   onWater: () => void;
   /** #323 PR-2：需求與積分（整數文字列）；尚無 GameState 時為 null。 */
   needs?: NeedsAndCoins | null;
+  /** 貓碗、食性與連續照顧（#350）；尚無 GameState 時為 null。 */
+  care: HomeCareView | null;
+  onBowl: (bowl: BowlKind) => void;
+  onBowlButton: (button: BowlButtonId) => void;
   /** #323 PR-2：常駐提示（例如存檔版本較新、儲存失敗）；null 不顯示。 */
   notice?: string | null;
   /** D-263-40：存檔版本較新、互動鎖住時為 true，四顆互動按鈕停用。 */
@@ -212,18 +298,25 @@ export function HomeScreen(props: {
   }
   return (
     <View>
-      <StageBox title={props.name} view={props.kitten} stageRef={props.stageRef} snapshot={props.snapshot} onState={props.onState} onStageRect={props.onStageRect} onPress={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPet} home={home} />
+      <StageBox title={props.name} view={props.kitten} stageRef={props.stageRef} snapshot={props.snapshot} onState={props.onState} onStageRect={props.onStageRect} onPress={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPet} home={home}
+        care={props.care} onBowl={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onBowl} onPlay={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPlay} onBowlButton={props.onBowlButton} />
       <Text style={s.feedback} testID="home-feedback">
-        {homeFeedbackText(home) ?? ' '}
+        {homeFeedbackText(home, props.care) ?? ' '}
       </Text>
       {props.needs ? (
         <Text style={ui.secondary} testID="home-needs">
           {formatNeedsLine(props.needs)}
         </Text>
       ) : null}
+      {props.care ? (
+        <Text style={ui.secondary} testID="home-streak">
+          {formatStreakLine(props.care.streak)}
+        </Text>
+      ) : null}
       {props.notice ? <ErrorBox message={props.notice} testID="home-notice" /> : null}
       <View style={s.row}>
         <Button label={HOME_ACTION_LABELS.pet} testID="btn-pet" onPress={() => props.onPet()} disabled={off.pet} style={s.actionBtn} />
+        <Button label={HOME_ACTION_LABELS.play} testID="btn-play" onPress={props.onPlay} disabled={off.play} style={s.actionBtn} />
         <Button label={HOME_ACTION_LABELS.eat} testID="btn-eat" onPress={props.onEat} disabled={off.eat} style={s.actionBtn} />
         <Button label={home.isSleeping ? HOME_ACTION_LABELS.wake : HOME_ACTION_LABELS.sleep} testID="btn-sleep" onPress={props.onSleepToggle} disabled={off.sleep} style={s.actionBtn} />
         <Button label={HOME_ACTION_LABELS.water} testID="btn-water" onPress={props.onWater} disabled={off.water} style={s.actionBtn} />
@@ -288,6 +381,11 @@ const s = StyleSheet.create({
   layer: { position: 'absolute' },
   hidden: { opacity: 0 },
   nightTint: { tintColor: HOME_NIGHT_TINT.color, opacity: HOME_NIGHT_TINT.opacity },
+  panelArea: { justifyContent: 'flex-end', alignItems: 'flex-start' },
+  panel: { maxWidth: '100%', backgroundColor: COLORS.card, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8 },
+  panelTitle: { flexDirection: 'row', alignItems: 'center' },
+  panelDot: { width: 12, height: 12, borderRadius: 6, marginRight: 6 },
+  panelText: { fontSize: 16, fontWeight: '700', color: COLORS.text },
   cueImage: { width: '100%', height: '100%' },
   stage: { alignSelf: 'center', backgroundColor: COLORS.card, borderRadius: 14, overflow: 'hidden' },
   titleBox: { position: 'absolute', top: 3, left: 6, maxWidth: '80%', backgroundColor: 'rgba(253, 246, 230, 0.8)', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 0 },

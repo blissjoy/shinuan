@@ -27,6 +27,8 @@ export interface DecisionPlayerDeps {
 export interface DecisionPlayer {
   start(): void;
   stop(): void;
+  /** 立即詢問一次（互動結算後）；未啟動時無作用。 */
+  pollNow(): void;
 }
 
 export function createDecisionPlayer(deps: DecisionPlayerDeps): DecisionPlayer {
@@ -78,6 +80,11 @@ export function createDecisionPlayer(deps: DecisionPlayerDeps): DecisionPlayer {
       if (running) return;
       running = true;
       generation += 1;
+      void run();
+    },
+    pollNow: () => {
+      if (!running) return;
+      generation += 1; // 途中的詢問是結算前的結果，作廢後重問
       void run();
     },
     stop: () => {

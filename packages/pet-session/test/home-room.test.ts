@@ -13,7 +13,13 @@ import {
   catRoomRect,
   cueRoomRect,
   furnitureImageRect,
-  homeBowlLevels,
+  bowlFreshnessLayer,
+  HOME_ROOM_SIZE,
+  BALL_ROLL,
+  BALL_TAP_RECT,
+  BOWL_PANEL_RECT,
+  ballRollDegrees,
+  BOWL_TAP_RECTS,
   homeStageSize,
   propImagePath,
   propShadowLayers,
@@ -217,16 +223,36 @@ describe('首頁道具', () => {
 });
 
 describe('碗的狀態', () => {
-  const home = { sleeping: false, eating: false, drinking: false };
+  const bowls = HOME_PROPS.filter((p) => p.id !== 'toy_ball_yarn');
 
-  it('吃飯只滿飼料碗、喝水只滿水碗、其餘為空碗', () => {
-    expect(homeBowlLevels(home)).toEqual({ water_bowl: 'empty', food_bowl: 'empty' });
-    expect(homeBowlLevels({ ...home, eating: true })).toEqual({ water_bowl: 'empty', food_bowl: 'full' });
-    expect(homeBowlLevels({ ...home, drinking: true })).toEqual({ water_bowl: 'full', food_bowl: 'empty' });
+  it('新鮮、空碗與毛線球沒有變色層；不新鮮的變色層落在碗的不透明範圍內，越舊越深', () => {
+    const alpha = (color: string): number => Number(/([\d.]+)\)$/.exec(color)![1]);
+    expect(bowlFreshnessLayer(HOME_PROPS.find((p) => p.id === 'toy_ball_yarn')!, 'full', 'spoiled')).toBeNull();
+    for (const p of bowls) {
+      expect(bowlFreshnessLayer(p, 'empty', null)).toBeNull();
+      for (const level of ['half', 'full'] as const) {
+        expect(bowlFreshnessLayer(p, level, 'fresh')).toBeNull();
+        const stale = bowlFreshnessLayer(p, level, 'stale')!;
+        const spoiled = bowlFreshnessLayer(p, level, 'spoiled')!;
+        expect(stale.rect).toEqual(spoiled.rect);
+        expect(alpha(spoiled.color)).toBeGreaterThan(alpha(stale.color));
+        expect(stale.rect.left).toBeGreaterThan(p.target.left);
+        expect(stale.rect.left + stale.rect.width).toBeLessThan(p.target.right);
+        expect(stale.rect.top + stale.rect.height).toBeLessThan(p.target.bottom);
+      }
+    }
   });
 
-  it('睡覺中一律為空碗', () => {
-    expect(homeBowlLevels({ sleeping: true, eating: true, drinking: true })).toEqual({ water_bowl: 'empty', food_bowl: 'empty' });
+  it('點擊範圍包住各自的碗且互不重疊；面板不蓋住碗', () => {
+    for (const p of bowls) {
+      const tap = BOWL_TAP_RECTS[p.id as keyof typeof BOWL_TAP_RECTS];
+      expect(tap.left).toBeLessThanOrEqual(p.target.left);
+      expect(tap.top).toBeLessThanOrEqual(p.target.top);
+      expect(tap.left + tap.width).toBeGreaterThanOrEqual(p.target.right);
+      expect(tap.top + tap.height).toBeGreaterThanOrEqual(p.target.bottom);
+      expect(BOWL_PANEL_RECT.top + BOWL_PANEL_RECT.height).toBeLessThanOrEqual(p.target.top);
+    }
+    expect(BOWL_TAP_RECTS.water_bowl.left + BOWL_TAP_RECTS.water_bowl.width).toBeLessThanOrEqual(BOWL_TAP_RECTS.food_bowl.left);
   });
 
   it('依狀態選圖（含 PR-3 會用到的一半），毛線球只有一張', () => {
@@ -246,5 +272,27 @@ describe('舞台百分比', () => {
       expect((percent.width * width) / 100).toBeCloseTo(dp.width);
       expect((percent.height * height) / 100).toBeCloseTo(dp.height);
     }
+  });
+});
+
+describe('毛線球滾動', () => {
+  const ball = HOME_PROPS.find((p) => p.id === 'toy_ball_yarn')!;
+
+  it('從原位出發、回到原位，全程不出房間', () => {
+    expect(BALL_ROLL[0]).toEqual({ at: 0, dx: 0 });
+    expect(BALL_ROLL.at(-1)).toEqual({ at: 1, dx: 0 });
+    for (const [i, k] of BALL_ROLL.entries()) {
+      if (i > 0) expect(k.at).toBeGreaterThan(BALL_ROLL[i - 1]!.at);
+      expect(ball.target.left + k.dx).toBeGreaterThan(0);
+      expect(ball.target.right + k.dx).toBeLessThan(HOME_ROOM_SIZE.width);
+    }
+  });
+
+  it('滾一圈的距離剛好轉 360 度；點擊範圍包住球', () => {
+    expect(ballRollDegrees((ball.target.right - ball.target.left) * Math.PI)).toBeCloseTo(360, 6);
+    expect(BALL_TAP_RECT.left).toBeLessThanOrEqual(ball.target.left);
+    expect(BALL_TAP_RECT.left + BALL_TAP_RECT.width).toBeGreaterThanOrEqual(ball.target.right);
+    expect(BALL_TAP_RECT.top).toBeLessThanOrEqual(ball.target.top);
+    expect(BALL_TAP_RECT.top + BALL_TAP_RECT.height).toBeGreaterThanOrEqual(ball.target.bottom);
   });
 });

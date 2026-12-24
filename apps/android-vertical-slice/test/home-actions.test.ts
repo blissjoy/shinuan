@@ -2,13 +2,14 @@ import { createRequire } from 'node:module';
 import { act, createElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import {
-  EAT_MS,
+  FEEDBACK_MS,
   HISS_MS,
   NOTICE_MS,
   PET_MS,
+  PLAY_MS,
+  homeCueIcon,
+  isBallRolling,
   SLEEPING_BLOCK_FEEDBACK,
-  WATER_FEEDBACK,
-  WATER_MS,
   createHomeController,
   formatNeedsLine,
   keepShownNeeds,
@@ -64,16 +65,36 @@ describe('home-actions', () => {
     expect(applied).toEqual([5, 0]);
   });
 
-  it('eat：播 4，EAT_MS 後回 idle', async () => {
-    const { c, advance, applied } = setup();
-    await c.eat();
-    expect(c.getState().coreAnimIndex).toBe(4);
-    advance(EAT_MS);
-    expect(c.getState().coreAnimIndex).toBe(0);
-    expect(applied).toEqual([4, 0]);
+  it('玩耍：貓播 7、球滾動並顯示球圖示；播放中重複按不重複結算；結束後回到站立', async () => {
+    const calls: InteractKind[] = [];
+    const { c, advance, applied } = setup(async (k) => (calls.push(k), { ok: true, hiss: false }));
+    await c.play();
+    await c.play();
+    expect(calls).toEqual(['play']);
+    expect(isBallRolling(c.getState())).toBe(true);
+    expect(homeCueIcon(c.getState())).toBe('ball');
+    advance(PLAY_MS);
+    expect(isBallRolling(c.getState())).toBe(false);
+    expect(applied).toEqual([7, 0]);
   });
 
-  it('動作播放中重複 pet／eat 被忽略，不重啟計時', async () => {
+  it('睡覺中與哈氣中不能玩；結算失敗時球不滾', async () => {
+    const calls: InteractKind[] = [];
+    const asleep = setup(async (k) => (calls.push(k), { ok: true, hiss: false }));
+    await asleep.c.sleep();
+    await asleep.c.play();
+    expect(calls).toEqual([]);
+    const angry = setup(async () => ({ ok: true, hiss: true }));
+    await angry.c.pet('tail');
+    await angry.c.play();
+    expect(isBallRolling(angry.c.getState())).toBe(false);
+    const failed = setup(async () => ({ ok: false, message: 'x' }));
+    await failed.c.play();
+    expect(isBallRolling(failed.c.getState())).toBe(false);
+    expect(failed.applied).toEqual([]);
+  });
+
+  it('播放中重複 pet 被忽略，不重啟計時；餵食不打斷摸頭', async () => {
     const { c, advance, applied } = setup();
     await c.pet();
     advance(1000);
@@ -94,12 +115,15 @@ describe('home-actions', () => {
     expect(sleeps).toEqual([true, false]);
   });
 
-  it('喝水只出現 feedback，不改 coreAnimIndex，約 2000ms 後清除', async () => {
-    const { c, advance, applied } = setup();
+  it('餵食、喝水只放碗並提示，不自行播吃喝動作', async () => {
+    const care: InteractOutcome = { ok: true, hiss: false, care: { bowl: 'filled', reward: 0 } };
+    const { c, advance, applied } = setup(async () => care);
+    await c.eat();
+    expect(c.getState()).toMatchObject({ coreAnimIndex: 0, feedback: '飼料裝滿了 🐟' });
     await c.water();
-    expect(c.getState()).toMatchObject({ coreAnimIndex: 0, feedback: WATER_FEEDBACK });
-    advance(WATER_MS);
-    expect(c.getState()).toMatchObject({ coreAnimIndex: 0, feedback: null });
+    expect(c.getState()).toMatchObject({ coreAnimIndex: 0, feedback: '水裝滿了 💧' });
+    advance(FEEDBACK_MS);
+    expect(c.getState().feedback).toBeNull();
     expect(applied).toEqual([]);
   });
 
@@ -109,7 +133,7 @@ describe('home-actions', () => {
     for (const act of [c.pet, c.eat, c.water]) {
       await act();
       expect(c.getState()).toMatchObject({ coreAnimIndex: 3, isSleeping: true, feedback: SLEEPING_BLOCK_FEEDBACK });
-      advance(WATER_MS);
+      advance(FEEDBACK_MS);
       expect(c.getState().feedback).toBeNull();
     }
     expect(applied).toEqual([3]);
@@ -139,7 +163,7 @@ describe('home-actions', () => {
   });
 
   it('dispose 清計時器且之後動作無效', async () => {
-    const { c, timers, applied } = setup();
+    const { c, timers, applied } = setup(async () => ({ ok: true, hiss: false, care: { bowl: 'filled', reward: 0 } }));
     await c.pet();
     await c.water();
     expect(timers.size).toBe(2);
@@ -238,7 +262,6 @@ describe('互動改走 Game Core（D-263-37）', () => {
     await c.pet();
     advance(PET_MS);
     await c.eat();
-    advance(EAT_MS);
     await c.water();
     expect(calls).toEqual(['pet', 'poke', 'poke', 'pet', 'eat', 'water']);
   });
@@ -294,19 +317,19 @@ describe('互動改走 Game Core（D-263-37）', () => {
     expect(hisses).toEqual([]);
   });
 
-  it('睡眠中不結算互動；摸頭／餵食播放中重複觸發也不重複結算', async () => {
+  it('睡眠中不結算互動；摸頭播放中重複摸頭不重複結算，餵食照常結算', async () => {
     const calls: InteractKind[] = [];
     const { c, advance } = setup(async (k) => (calls.push(k), okNoHiss));
     await c.pet();
     await c.pet();
     await c.eat();
-    expect(calls).toEqual(['pet']);
+    expect(calls).toEqual(['pet', 'eat']);
     advance(PET_MS);
     await c.sleep();
     await c.pet('tail');
     await c.eat();
     await c.water();
-    expect(calls).toEqual(['pet']);
+    expect(calls).toEqual(['pet', 'eat']);
   });
 
   it('outcomeFromSession：失敗帶訊息、成功依行為決策判斷哈氣', () => {
@@ -315,10 +338,10 @@ describe('互動改走 Game Core（D-263-37）', () => {
     const okWith = (animationId: string, soundId: string | null) =>
       ({
         ok: true, outcome: null, saveFailed: false, ...base,
-        result: { viewModel: { behavior: { animationId, soundId } } },
+        result: { events: [], viewModel: { behavior: { animationId, soundId } } },
       }) as unknown as Parameters<typeof outcomeFromSession>[0];
-    expect(outcomeFromSession(okWith('turn_back_angry', 'hiss'))).toEqual({ ok: true, hiss: true });
-    expect(outcomeFromSession(okWith('pet', null))).toEqual({ ok: true, hiss: false });
+    expect(outcomeFromSession(okWith('turn_back_angry', 'hiss'))).toMatchObject({ ok: true, hiss: true });
+    expect(outcomeFromSession(okWith('pet', null))).toMatchObject({ ok: true, hiss: false });
   });
 
   it('keepShownNeeds：顯示內容沒變沿用舊物件，變了才換新', () => {
