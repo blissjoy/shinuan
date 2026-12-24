@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "layer": "BRIDGE",
+  "side": "app",
+  "name": "app-poke-4-times-hiss",
+  "source": "PRD v2.1.34 §8.B.3 Priority 90（10 秒內 PokePet > 3 次，第 4 次觸發，4000 ms）。",
+  "initial": {
+    "savedGameState": {
+      "ref": "adopted-default"
+    },
+    "clock": {
+      "wallMs": 1796097600000,
+      "timezoneOffsetMinutes": 480
+    },
+    "seed": "bridge"
+  },
+  "steps": [
+    {
+      "atUptimeMs": 1000,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 1,
+        "nowMs": 1796097601000,
+        "timezoneOffsetMinutes": 480,
+        "reason": "touch",
+        "stimuli": [
+          {
+            "kind": "touch",
+            "region": "back"
+          }
+        ],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "clockState": "ok"
+        }
+      }
+    },
+    {
+      "atUptimeMs": 1300,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 2,
+        "nowMs": 1796097601300,
+        "timezoneOffsetMinutes": 480,
+        "reason": "touch",
+        "stimuli": [
+          {
+            "kind": "touch",
+            "region": "back"
+          }
+        ],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "clockState": "ok"
+        }
+      }
+    },
+    {
+      "atUptimeMs": 1600,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 3,
+        "nowMs": 1796097601600,
+        "timezoneOffsetMinutes": 480,
+        "reason": "touch",
+        "stimuli": [
+          {
+            "kind": "touch",
+            "region": "back"
+          }
+        ],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "clockState": "ok"
+        }
+      }
+    },
+    {
+      "atUptimeMs": 1900,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 4,
+        "nowMs": 1796097601900,
+        "timezoneOffsetMinutes": 480,
+        "reason": "touch",
+        "stimuli": [
+          {
+            "kind": "touch",
+            "region": "back"
+          }
+        ],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "decision": {
+            "animationId": "turn_back_angry",
+            "tailState": "fast_whip",
+            "iconIds": [
+              "angry"
+            ],
+            "soundId": "hiss",
+            "durationMs": 4000
+          },
+          "startedAt": 1796097601900,
+          "endsAt": 1796097605900
+        }
+      }
+    }
+  ]
+}

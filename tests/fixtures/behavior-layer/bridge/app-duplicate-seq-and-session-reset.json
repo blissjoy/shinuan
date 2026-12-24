@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "layer": "BRIDGE",
+  "side": "app",
+  "name": "app-duplicate-seq-and-session-reset",
+  "source": "BEHAVIOR-LAYER-CONTRACT.md §7.2 序號第 3 條（同一 seq 冪等、seq 倒退重置）；design.md（#325 PR-2） §2.2（sessionId）、§3.2 第 1 點。",
+  "initial": {
+    "savedGameState": {
+      "ref": "adopted-default"
+    },
+    "clock": {
+      "wallMs": 1796097600000,
+      "timezoneOffsetMinutes": 480
+    },
+    "seed": "bridge"
+  },
+  "steps": [
+    {
+      "atUptimeMs": 1000,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 7,
+        "nowMs": 1796097601000,
+        "timezoneOffsetMinutes": 480,
+        "reason": "touch",
+        "stimuli": [
+          {
+            "kind": "touch",
+            "region": "head"
+          }
+        ],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "seq": 7,
+          "decision": {
+            "animationId": "pet"
+          }
+        },
+        "state": {
+          "saveWrites": 1,
+          "coins": "increased"
+        }
+      }
+    },
+    {
+      "atUptimeMs": 1100,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 7,
+        "nowMs": 1796097601000,
+        "timezoneOffsetMinutes": 480,
+        "reason": "touch",
+        "stimuli": [
+          {
+            "kind": "touch",
+            "region": "head"
+          }
+        ],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "sameReplyAsStep": 0,
+        "state": {
+          "saveWrites": 0,
+          "coins": "unchanged"
+        }
+      }
+    },
+    {
+      "atUptimeMs": 3000,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097603000",
+        "seq": 1,
+        "nowMs": 1796097603000,
+        "timezoneOffsetMinutes": 480,
+        "reason": "tick",
+        "stimuli": [],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "seq": 1,
+          "sessionId": "overlay:1796097603000",
+          "changed": true
+        },
+        "state": {
+          "lastSimulatedAt": 1796097603000
+        }
+      }
+    }
+  ]
+}

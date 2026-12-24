@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "layer": "BRIDGE",
+  "side": "client",
+  "name": "client-schema-version-mismatch",
+  "source": "BEHAVIOR-LAYER-CONTRACT.md §9.1 (c)、§9.2 第 6 點；design.md（#325 PR-2） §4：版本不相容即降級並持續每 2000 ms 探測，收到可套用回覆才恢復（D-263-61 P-9 附帶）。",
+  "initial": {
+    "sessionId": "overlay:1796097600000",
+    "clock": {
+      "wallMs": 1796097600000,
+      "timezoneOffsetMinutes": 480
+    }
+  },
+  "steps": [
+    {
+      "atUptimeMs": 1000,
+      "request": {
+        "reason": "tick",
+        "stimuli": [],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "request": {
+          "schemaVersion": 1,
+          "sessionId": "overlay:1796097600000",
+          "seq": 1,
+          "nowMs": 1796097601000,
+          "timezoneOffsetMinutes": 480,
+          "reason": "tick",
+          "stimuli": [],
+          "motion": {
+            "phase": "grounded",
+            "platformId": null
+          },
+          "affordances": {
+            "canWalk": true,
+            "canJump": false,
+            "onPlatform": true
+          }
+        },
+        "mode": "NORMAL"
+      }
+    },
+    {
+      "atUptimeMs": 1010,
+      "reply": {
+        "schemaVersion": 2,
+        "sessionId": "overlay:1796097600000",
+        "seq": 1,
+        "clockState": "ok",
+        "decision": {
+          "animationId": "idle",
+          "tailState": "neutral",
+          "iconIds": [],
+          "soundId": null,
+          "durationMs": 0
+        },
+        "isHealthCritical": false,
+        "startedAt": 1796097601010,
+        "endsAt": null,
+        "changed": false,
+        "motionIntent": "hold",
+        "rive": {
+          "coreAnimIndex": 0,
+          "localMotionIndex": 0,
+          "isSleeping": false,
+          "tailStateIndex": 0,
+          "eyelidExprIndex": 0,
+          "mouthExprIndex": 0
+        }
+      },
+      "expect": {
+        "applied": false,
+        "dropped": "SCHEMA_VERSION",
+        "mode": "DEGRADED"
+      }
+    },
+    {
+      "atUptimeMs": 3200,
+      "schedulerCheck": true,
+      "expect": {
+        "due": "probe",
+        "mode": "DEGRADED"
+      }
+    },
+    {
+      "atUptimeMs": 3200,
+      "request": {
+        "reason": "probe",
+        "stimuli": [],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "request": {
+          "schemaVersion": 1,
+          "sessionId": "overlay:1796097600000",
+          "seq": 2,
+          "nowMs": 1796097603200,
+          "timezoneOffsetMinutes": 480,
+          "reason": "probe",
+          "stimuli": [],
+          "motion": {
+            "phase": "grounded",
+            "platformId": null
+          },
+          "affordances": {
+            "canWalk": true,
+            "canJump": false,
+            "onPlatform": true
+          }
+        },
+        "mode": "DEGRADED"
+      }
+    },
+    {
+      "atUptimeMs": 3210,
+      "reply": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 2,
+        "clockState": "ok",
+        "decision": {
+          "animationId": "idle",
+          "tailState": "neutral",
+          "iconIds": [],
+          "soundId": null,
+          "durationMs": 0
+        },
+        "isHealthCritical": false,
+        "startedAt": 1796097603210,
+        "endsAt": null,
+        "changed": false,
+        "motionIntent": "hold",
+        "rive": {
+          "coreAnimIndex": 0,
+          "localMotionIndex": 0,
+          "isSleeping": false,
+          "tailStateIndex": 0,
+          "eyelidExprIndex": 0,
+          "mouthExprIndex": 0
+        }
+      },
+      "expect": {
+        "applied": true,
+        "mode": "NORMAL"
+      }
+    }
+  ]
+}

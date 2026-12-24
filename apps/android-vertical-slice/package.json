@@ -15,6 +15,7 @@
     "@shinuan/adoption-flow": "workspace:*",
     "@shinuan/config-loader": "workspace:*",
     "@shinuan/game-core": "workspace:*",
+    "@shinuan/motion-physics": "workspace:*",
     "@shinuan/pet-session": "workspace:*",
     "react": "19.3.0",
     "react-native": "0.88.1",

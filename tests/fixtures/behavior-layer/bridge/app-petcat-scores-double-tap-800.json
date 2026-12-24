@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "layer": "BRIDGE",
+  "side": "app",
+  "name": "app-petcat-scores-double-tap-800",
+  "source": "PRD v2.1.34 §8.B.1-A（雙擊頭部 0.8 秒＝一次有效 PetCat、belly_roll）；D-263-61 P-4 B；design.md（#325 PR-2） §10.1「PetCat 計入」。800 ms 含端點。rive 數值依 D-263-83(1) 數值表。",
+  "initial": {
+    "savedGameState": {
+      "ref": "adopted-default",
+      "patch": {
+        "pet": {
+          "needs": {
+            "mood": 20
+          }
+        }
+      }
+    },
+    "clock": {
+      "wallMs": 1796097600000,
+      "timezoneOffsetMinutes": 480
+    },
+    "seed": "bridge"
+  },
+  "steps": [
+    {
+      "atUptimeMs": 1000,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 1,
+        "nowMs": 1796097601000,
+        "timezoneOffsetMinutes": 480,
+        "reason": "touch",
+        "stimuli": [
+          {
+            "kind": "touch",
+            "region": "head"
+          }
+        ],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "decision": {
+            "animationId": "pet"
+          }
+        },
+        "state": {
+          "saveWrites": 1,
+          "coins": "increased",
+          "mood": "increased"
+        }
+      }
+    },
+    {
+      "atUptimeMs": 1800,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 2,
+        "nowMs": 1796097601800,
+        "timezoneOffsetMinutes": 480,
+        "reason": "touch",
+        "stimuli": [
+          {
+            "kind": "touch",
+            "region": "head"
+          }
+        ],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "decision": {
+            "animationId": "belly_roll"
+          },
+          "rive": {
+            "coreAnimIndex": 0,
+            "localMotionIndex": 5,
+            "eyelidExprIndex": 1,
+            "mouthExprIndex": 0
+          }
+        },
+        "state": {
+          "saveWrites": 1
+        }
+      }
+    }
+  ]
+}

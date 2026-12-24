@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "layer": "BRIDGE",
+  "side": "app",
+  "name": "app-schema-version-mismatch",
+  "source": "BEHAVIOR-LAYER-CONTRACT.md §9.1 (c)；design.md（#325 PR-2） §4：App 端不回覆（沒有可靠的 sessionId／seq 可回），由懸浮窗逾時降級；狀態不變。",
+  "initial": {
+    "savedGameState": {
+      "ref": "adopted-default"
+    },
+    "clock": {
+      "wallMs": 1796097600000,
+      "timezoneOffsetMinutes": 480
+    },
+    "seed": "bridge"
+  },
+  "steps": [
+    {
+      "atUptimeMs": 1000,
+      "request": {
+        "schemaVersion": 2,
+        "sessionId": "overlay:1796097600000",
+        "seq": 1,
+        "nowMs": 1796097601000,
+        "timezoneOffsetMinutes": 480,
+        "reason": "touch",
+        "stimuli": [
+          {
+            "kind": "touch",
+            "region": "head"
+          }
+        ],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "noReply": true,
+        "state": {
+          "saveWrites": 0,
+          "coins": "unchanged",
+          "lastSimulatedAt": 1796097600000
+        }
+      }
+    },
+    {
+      "atUptimeMs": 2000,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 2,
+        "nowMs": 1796097602000,
+        "timezoneOffsetMinutes": 480,
+        "reason": "tick",
+        "stimuli": [],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "seq": 2,
+          "clockState": "ok"
+        },
+        "state": {
+          "lastSimulatedAt": 1796097602000
+        }
+      }
+    }
+  ]
+}

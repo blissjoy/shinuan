@@ -102,6 +102,9 @@ importers:
       '@shinuan/game-core':
         specifier: workspace:*
         version: link:../../packages/game-core
+      '@shinuan/motion-physics':
+        specifier: workspace:*
+        version: link:../../packages/motion-physics
       '@shinuan/pet-session':
         specifier: workspace:*
         version: link:../../packages/pet-session

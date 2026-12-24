@@ -5,12 +5,13 @@
 import type { KittenView } from '@shinuan/adoption-flow';
 import {
   adoptNewPet,
+  createGameEngine,
   createInitialDailyLimits,
   createSeededRandom,
   requestDailyLitter,
   type AdoptionBaseState,
 } from '@shinuan/game-core';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { BUILT_IN_DEFAULT_CONFIG } from '../../../packages/config-loader/src/defaults';
 import { BUILT_IN_DEFAULT_PRESET_PARENTS } from '../../../packages/config-loader/src/defaults-preset-parents';
 import {
@@ -24,7 +25,26 @@ import {
   serializeAdoptedV2,
   type AsyncKeyValueStorage,
 } from '../src/view-model/adoption-ux';
-import { CLOCK_ROLLBACK_MESSAGE, SAVE_FAILED_MESSAGE, createGameSession } from '../src/game-session/game-session';
+import { CLOCK_ROLLBACK_MESSAGE, SAVE_FAILED_MESSAGE, createGameSession, type SessionAffordances } from '../src/game-session/game-session';
+
+/** 包一層引擎以記錄 `setAffordances`（引擎物件已凍結，無法直接 spy）；其餘行為原樣轉交。 */
+const affordanceCalls = vi.hoisted(() => [] as unknown[]);
+vi.mock('@shinuan/game-core', async (importOriginal) => {
+  const original = await importOriginal<{ createGameEngine: typeof createGameEngine }>();
+  return {
+    ...original,
+    createGameEngine: (options: Parameters<typeof createGameEngine>[0]) => {
+      const engine = original.createGameEngine(options);
+      return {
+        ...engine,
+        setAffordances: (next: Parameters<typeof engine.setAffordances>[0]) => {
+          affordanceCalls.push(next);
+          engine.setAffordances(next);
+        },
+      };
+    },
+  };
+});
 
 const TZ = 480;
 const T0 = Date.UTC(2026, 11, 1, 4, 0, 0);
@@ -410,4 +430,321 @@ describe('#325 批 2b 前景定時推進 advanceInMemory（P-7 T1）', () => {
     if (!b.ok) expect(b.kind).toBe('CLOCK_ROLLBACK');
     expect(s.log.sets).toBe(0);
   });
+});
+
+/** 本地 2026-12-01 23:59:00（TZ +480）；`MIDNIGHT` 為其後的本地午夜。 */
+const BEFORE_MIDNIGHT = Date.UTC(2026, 11, 1, 15, 59, 0);
+const MIDNIGHT = BEFORE_MIDNIGHT + 60_000;
+const NO_AFFORDANCES: SessionAffordances = { canWalk: false, canJump: false, onPlatform: false };
+
+interface SavedShape {
+  readonly gameState: { readonly pet: { readonly lastSimulatedAt: number; readonly coins: number } };
+}
+
+function savedPet(data: Map<string, string>) {
+  return (JSON.parse(data.get(ADOPTED_STORAGE_KEY) ?? '{}') as SavedShape).gameState.pet;
+}
+
+/** 指定起始時間與需求／健康的 session。 */
+function sessionAt(start: number, patch: { readonly health?: number; readonly needs?: Record<string, number> } = {}) {
+  const box = memoryKv();
+  const built = buildAdoptedGameState(config, { name: '小白', kitten: withoutQuirks.view }, sampleAt(start));
+  if (!built.ok) throw new Error(built.reason);
+  const initialState = { ...built.state, pet: { ...built.state.pet, ...patch } } as typeof built.state;
+  const session = createGameSession({
+    config,
+    initialState,
+    kitten: withoutQuirks.view,
+    kv: box.kv,
+    rng: createSeededRandom('test-session'),
+    initialSample: sampleAt(start),
+  });
+  return { session, ...box };
+}
+
+/** 讓 `setItem` 停住，直到呼叫 `release`。 */
+function gatedSession(start: number) {
+  const data = new Map<string, string>();
+  const gate = { writes: 0, release: (): void => undefined };
+  const kv: AsyncKeyValueStorage = {
+    getItem: async (k) => data.get(k) ?? null,
+    setItem: (k, v) =>
+      new Promise<void>((resolve) => {
+        gate.release = () => {
+          gate.writes += 1;
+          data.set(k, v);
+          resolve();
+        };
+      }),
+    removeItem: async (k) => {
+      data.delete(k);
+    },
+  };
+  const built = buildAdoptedGameState(config, { name: '小白', kitten: withoutQuirks.view }, sampleAt(start));
+  if (!built.ok) throw new Error(built.reason);
+  const session = createGameSession({
+    config,
+    initialState: built.state,
+    kitten: withoutQuirks.view,
+    kv,
+    rng: createSeededRandom('test-session'),
+    initialSample: sampleAt(start),
+  });
+  return { session, data, gate };
+}
+
+const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+describe('#325 PR-2c runBridge：佇列與 affordances', () => {
+  it('與畫面互動共用同一佇列：橋接工作未結束前，後到的互動不執行', async () => {
+    const s = await sessionFor(withoutQuirks);
+    const order: string[] = [];
+    let release: () => void = () => undefined;
+    const bridge = s.session.runBridge(NO_AFFORDANCES, async () => {
+      await new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      order.push('bridge');
+      return 'done';
+    });
+    const tap = s.session.applyInteraction('pet', sampleAt(T0 + 1000)).then(() => order.push('tap'));
+    await flush();
+    expect(order).toEqual([]);
+    expect(s.log.sets).toBe(0);
+    release();
+    await expect(bridge).resolves.toBe('done');
+    await tap;
+    expect(order).toEqual(['bridge', 'tap']);
+  });
+
+  it('工作期間套用傳入值，結束後清回缺省', async () => {
+    const s = await sessionFor(withoutQuirks);
+    const given = { ...NO_AFFORDANCES };
+    affordanceCalls.length = 0;
+    await s.session.runBridge(given, async () => {
+      expect(affordanceCalls).toEqual([given]);
+    });
+    expect(affordanceCalls).toHaveLength(2);
+    expect(affordanceCalls[1]).toBeUndefined();
+  });
+
+  it('工作拋例外：例外外傳、affordances 已清除、佇列不中斷', async () => {
+    const s = await sessionFor(withoutQuirks);
+    affordanceCalls.length = 0;
+    const bad = s.session.runBridge(NO_AFFORDANCES, async () => {
+      throw new Error('boom');
+    });
+    const next = s.session.applyInteraction('pet', sampleAt(T0 + 1000));
+    await expect(bad).rejects.toThrow('boom');
+    expect(affordanceCalls[affordanceCalls.length - 1]).toBeUndefined();
+    expect((await next).ok).toBe(true);
+    await expect(s.session.runBridge(NO_AFFORDANCES, async () => 1)).resolves.toBe(1);
+  });
+});
+
+describe('#325 PR-2c BridgeOps', () => {
+  it('雙擊手勢：第 2 下帶 double_tap ➔ belly_roll，且照走存檔與互動結算', async () => {
+    const s = await sessionFor(withoutQuirks);
+    await s.session.runBridge(NO_AFFORDANCES, async (ops) => {
+      const first = await ops.applyInteraction('pet', sampleAt(T0 + 1000));
+      expect(first.ok && first.outcome?.status).toBe('executed');
+      expect(s.session.getEngine().getLastDecision().animationId).not.toBe('belly_roll');
+      const second = await ops.applyInteraction('pet', sampleAt(T0 + 1500), 'double_tap');
+      expect(second.ok && second.outcome?.status).toBe('executed');
+      expect(s.session.getEngine().getLastDecision().animationId).toBe('belly_roll');
+    });
+    expect(s.log.sets).toBe(2);
+  });
+
+  it('推進與落地不寫存檔；resetBehaviorRuntime 只重建行為狀態、寵物狀態不變', async () => {
+    const s = await sessionFor(withoutQuirks);
+    await s.session.runBridge(NO_AFFORDANCES, async (ops) => {
+      await ops.applyInteraction('pet', sampleAt(T0 + 1000));
+      await ops.applyInteraction('pet', sampleAt(T0 + 1500), 'double_tap');
+      const sets = s.log.sets;
+      expect((await ops.advanceForBridge(sampleAt(T0 + 2000))).ok).toBe(true);
+      expect((await ops.applyLanding(0, sampleAt(T0 + 2500))).ok).toBe(true);
+      expect(s.log.sets).toBe(sets);
+      const pet = s.session.getEngine().getState().pet;
+      ops.resetBehaviorRuntime();
+      const after = s.session.getEngine().getState().pet;
+      expect({ needs: after.needs, health: after.health, coins: after.coins, at: after.lastSimulatedAt }).toEqual({
+        needs: pet.needs,
+        health: pet.health,
+        coins: pet.coins,
+        at: pet.lastSimulatedAt,
+      });
+      expect(s.session.getEngine().getLastDecision().animationId).not.toBe('belly_roll');
+    });
+  });
+
+  it('時鐘回撥：推進與落地回 CLOCK_ROLLBACK、不寫、狀態不變', async () => {
+    const s = await sessionFor(withoutQuirks);
+    await s.session.runBridge(NO_AFFORDANCES, async (ops) => {
+      await ops.advanceForBridge(sampleAt(T0 + 600_000));
+      const state = s.session.getEngine().getState();
+      for (const r of [await ops.advanceForBridge(sampleAt(T0)), await ops.applyLanding(0.5, sampleAt(T0))]) {
+        expect(!r.ok && r.kind).toBe('CLOCK_ROLLBACK');
+      }
+      expect(s.session.getEngine().getState()).toEqual(state);
+    });
+    expect(s.log.sets).toBe(0);
+  });
+
+  it('推進拋例外 ➔ ENGINE_ERROR、狀態回滾、不寫', async () => {
+    const s = await sessionFor(withoutQuirks);
+    const r = await s.session.runBridge(NO_AFFORDANCES, (ops) => ops.advanceForBridge(sampleAt(Number.NaN)));
+    expect(!r.ok && r.kind).toBe('ENGINE_ERROR');
+    expect(s.session.getEngine().getState().pet.lastSimulatedAt).toBe(T0);
+    expect(s.log.sets).toBe(0);
+  });
+});
+
+describe('#325 PR-2c 畫面端與橋接的時間先後（D-263-20、契約 §7.3 第 2 點）', () => {
+  const T = BEFORE_MIDNIGHT + 10_000;
+  const bridgedTo = async (at: number) => {
+    const s = sessionAt(BEFORE_MIDNIGHT);
+    await s.session.runBridge(NO_AFFORDANCES, (ops) => ops.advanceForBridge(sampleAt(at)));
+    return s;
+  };
+
+  it.each([1, 5000])('橋接已推進到 %d ms 之後：互動、回前景、前景推進都照常結算', async (lead) => {
+    const s = await bridgedTo(T + lead);
+    expect((await s.session.advanceInMemory(sampleAt(T))).ok).toBe(true);
+    expect((await s.session.advanceToForeground(sampleAt(T))).ok).toBe(true);
+    expect((await s.session.applyInteraction('pet', sampleAt(T))).ok).toBe(true);
+    expect(s.session.getEngine().getState().pet.lastSimulatedAt).toBe(T + lead);
+  });
+
+  it('相差 5001 ms：仍視為時鐘回撥而拒絕', async () => {
+    const s = await bridgedTo(T + 5001);
+    for (const r of [
+      await s.session.advanceInMemory(sampleAt(T)),
+      await s.session.advanceToForeground(sampleAt(T)),
+      await s.session.applyInteraction('pet', sampleAt(T)),
+    ]) {
+      expect(!r.ok && r.kind).toBe('CLOCK_ROLLBACK');
+    }
+    expect(s.log.sets).toBe(0);
+  });
+});
+
+describe('#325 PR-2c 跨日結算存檔（D-263-82 Q1）', () => {
+  it('每秒推進跨過午夜：只寫一次，寫入內容含跨日後積分', async () => {
+    const s = sessionAt(BEFORE_MIDNIGHT);
+    await s.session.runBridge(NO_AFFORDANCES, async (ops) => {
+      for (let t = BEFORE_MIDNIGHT + 1000; t <= MIDNIGHT + 60_000; t += 1000) {
+        const r = await ops.advanceForBridge(sampleAt(t));
+        expect(r.ok && r.saveFailed).toBe(false);
+        expect(s.log.sets).toBe(t < MIDNIGHT ? 0 : 1);
+      }
+    });
+    expect(savedPet(s.data).lastSimulatedAt).toBe(MIDNIGHT);
+    expect(savedPet(s.data).coins).toBe(s.session.getEngine().getState().pet.coins);
+  });
+
+  it('落地指令觸發跨日：同樣寫一次', async () => {
+    const s = sessionAt(BEFORE_MIDNIGHT);
+    await s.session.runBridge(NO_AFFORDANCES, async (ops) => {
+      await ops.applyLanding(0, sampleAt(MIDNIGHT + 1000));
+      await ops.applyLanding(0, sampleAt(MIDNIGHT + 2000));
+    });
+    expect(s.log.sets).toBe(1);
+  });
+
+  it('前景推進先跨過午夜：本身不寫，由下一次橋接處理補寫一次', async () => {
+    const s = sessionAt(BEFORE_MIDNIGHT);
+    await s.session.advanceInMemory(sampleAt(MIDNIGHT + 1000));
+    expect(s.log.sets).toBe(0);
+    await s.session.runBridge(NO_AFFORDANCES, (ops) => ops.advanceForBridge(sampleAt(MIDNIGHT + 2000)));
+    await s.session.runBridge(NO_AFFORDANCES, (ops) => ops.advanceForBridge(sampleAt(MIDNIGHT + 3000)));
+    expect(s.log.sets).toBe(1);
+  });
+
+  it('寫入失敗：保留記憶體狀態並回 saveFailed，下次橋接再試，成功後不再寫', async () => {
+    const s = sessionAt(BEFORE_MIDNIGHT);
+    s.log.failSet = true;
+    const bad = await s.session.runBridge(NO_AFFORDANCES, (ops) => ops.advanceForBridge(sampleAt(MIDNIGHT + 1000)));
+    expect(bad.ok && bad.saveFailed).toBe(true);
+    expect(s.session.getEngine().getState().pet.lastSimulatedAt).toBe(MIDNIGHT + 1000);
+    expect(s.data.has(ADOPTED_STORAGE_KEY)).toBe(false);
+    s.log.failSet = false;
+    const retry = await s.session.runBridge(NO_AFFORDANCES, (ops) => ops.advanceForBridge(sampleAt(MIDNIGHT + 2000)));
+    expect(retry.ok && retry.saveFailed).toBe(false);
+    expect(s.log.sets).toBe(1);
+    await s.session.runBridge(NO_AFFORDANCES, (ops) => ops.advanceForBridge(sampleAt(MIDNIGHT + 3000)));
+    expect(s.log.sets).toBe(1);
+  });
+
+  it('寫入失敗後由成功的互動存檔補上，不重複寫', async () => {
+    const s = sessionAt(BEFORE_MIDNIGHT);
+    s.log.failSet = true;
+    await s.session.runBridge(NO_AFFORDANCES, (ops) => ops.advanceForBridge(sampleAt(MIDNIGHT + 1000)));
+    s.log.failSet = false;
+    expect((await s.session.applyInteraction('pet', sampleAt(MIDNIGHT + 2000))).ok).toBe(true);
+    await s.session.runBridge(NO_AFFORDANCES, (ops) => ops.advanceForBridge(sampleAt(MIDNIGHT + 3000)));
+    expect(s.log.sets).toBe(1);
+  });
+});
+
+describe('#325 PR-2c close', () => {
+  it('等待進行中的寫入結束才完成', async () => {
+    const s = gatedSession(T0);
+    const tap = s.session.applyInteraction('pet', sampleAt(T0 + 1000));
+    await flush();
+    let closed = false;
+    const closing = s.session.close().then(() => {
+      closed = true;
+    });
+    await flush();
+    expect(closed).toBe(false);
+    s.gate.release();
+    await closing;
+    expect(s.gate.writes).toBe(1);
+    expect((await tap).ok).toBe(true);
+  });
+
+  it('停用後互動、回前景與跨日橋接推進都不寫存檔', async () => {
+    const s = sessionAt(BEFORE_MIDNIGHT);
+    await s.session.close();
+    const tap = await s.session.applyInteraction('pet', sampleAt(BEFORE_MIDNIGHT + 1000));
+    expect(!tap.ok && tap.kind).toBe('SAVE_FAILED');
+    const bridged = await s.session.runBridge(NO_AFFORDANCES, (ops) => ops.advanceForBridge(sampleAt(MIDNIGHT + 1000)));
+    expect(bridged.ok && bridged.saveFailed).toBe(true);
+    const fg = await s.session.advanceToForeground(sampleAt(MIDNIGHT + 2000));
+    expect(fg.ok && fg.saveFailed).toBe(true);
+    expect(s.log.sets).toBe(0);
+  });
+});
+
+describe('#325 PR-2c 分段推進等價（派工包第 2 節第 1 點）', () => {
+  /** 本地 06:00 起 12 小時，不跨午夜。 */
+  const START = Date.UTC(2026, 10, 30, 22, 0, 0);
+  const END = START + 12 * 3_600_000;
+  const cases = [
+    ['需求全滿', {}],
+    ['需求偏低、健康 60', { health: 60, needs: { hunger: 30, hydration: 20, mood: 25 } }],
+  ] as const;
+  for (const [label, patch] of cases) {
+    it(`${label}：每 1 秒與一次補算之需求／健康差 ≤ 1e-6`, async () => {
+      const once = sessionAt(START, patch);
+      const stepped = sessionAt(START, patch);
+      expect((await once.session.advanceInMemory(sampleAt(END))).ok).toBe(true);
+      await stepped.session.runBridge(NO_AFFORDANCES, async (ops) => {
+        for (let t = START + 1000; t <= END; t += 1000) {
+          const r = await ops.advanceForBridge(sampleAt(t));
+          if (!r.ok) throw new Error(r.kind);
+        }
+      });
+      const a = once.session.getNeedsAndCoins();
+      const b = stepped.session.getNeedsAndCoins();
+      for (const key of ['hunger', 'hydration', 'mood', 'health'] as const) {
+        expect(Math.abs(a[key] - b[key])).toBeLessThanOrEqual(1e-6);
+      }
+      expect(b.coins).toBe(a.coins);
+      expect(a.hunger).toBeLessThan(patch && 'needs' in patch ? 30 : 100);
+      expect(stepped.session.getEngine().getState().pet.lastSimulatedAt).toBe(END);
+      expect(stepped.log.sets).toBe(0);
+    }, 60_000);
+  }
 });

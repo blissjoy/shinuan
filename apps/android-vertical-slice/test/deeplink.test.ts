@@ -6,8 +6,8 @@ describe('parseDeepLink', () => {
     expect(parseDeepLink('shinuanvslice://c?cmd=seed&value=42')).toEqual({ cmd: 'seed', params: { value: '42' } });
   });
 
-  it('18 個指令皆可解析（含 #190 兩個 codec-verify 指令、D21 litter 與 #212 四個 R1 指令）', () => {
-    expect(DEEPLINK_COMMANDS).toHaveLength(18);
+  it('20 個指令皆可解析（含 #190 兩個 codec-verify 指令、D21 litter、#212 四個 R1 指令與 #325 兩個橋接測試指令）', () => {
+    expect(DEEPLINK_COMMANDS).toHaveLength(20);
     expect(DEEPLINK_COMMANDS).toContain('litter');
     for (const c of ['r1-status', 'r1-test-mode', 'r1-clear', 'litter-digest']) expect(DEEPLINK_COMMANDS).toContain(c);
     for (const cmd of DEEPLINK_COMMANDS) {

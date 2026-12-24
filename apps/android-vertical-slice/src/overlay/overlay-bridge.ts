@@ -15,6 +15,8 @@ declare const require: (id: string) => any;
 export const OVERLAY_MODULE_NAME = 'ShinuanOverlay';
 export const OVERLAY_EVENT = 'ShinuanOverlayStateChanged';
 export const ERR_OVERLAY_PERMISSION = 'E_OVERLAY_PERMISSION';
+/** #325 PR-2c：懸浮窗向 App 詢問行為決策；payload 為請求 JSON 字串。 */
+export const BEHAVIOR_REQUEST_EVENT = 'ShinuanBehaviorRequest';
 
 /** 桌面跳台格線預設（Step 2 D2）：4x5 / 4x6（預設）/ 5x6。 */
 export type PerchGridPresetId = '4x5' | '4x6' | '5x6';
@@ -43,6 +45,8 @@ export interface OverlayNative {
   updateGridPreset?(presetId: string): Promise<void>;
   /** Step 2：5 秒非互動格線預覽（未放養亦可）。舊版 APK 可能不存在。 */
   previewGrid?(presetId: string): Promise<void>;
+  /** #325 PR-2c：行為決策回覆（JSON 字串）。舊版 APK 可能不存在。 */
+  submitBehaviorDecision?(replyJson: string): void;
 }
 
 export interface OverlayAssetPayload {
@@ -310,6 +314,18 @@ function rnSubscribe(listener: (e: OverlayStateEvent) => void): () => void {
   const mod = rn.NativeModules[OVERLAY_MODULE_NAME];
   if (!mod) return () => undefined;
   const sub = new rn.NativeEventEmitter(mod).addListener(OVERLAY_EVENT, listener);
+  return () => sub.remove();
+}
+
+/** #325 PR-2c：訂閱行為決策請求；原生模組不存在時不訂閱。 */
+export function rnSubscribeBehaviorRequest(listener: (payload: unknown) => void): () => void {
+  const rn = require('react-native') as {
+    NativeModules: Record<string, unknown>;
+    NativeEventEmitter: new (m: unknown) => { addListener(name: string, cb: (payload: unknown) => void): { remove(): void } };
+  };
+  const mod = rn.NativeModules[OVERLAY_MODULE_NAME];
+  if (!mod) return () => undefined;
+  const sub = new rn.NativeEventEmitter(mod).addListener(BEHAVIOR_REQUEST_EVENT, listener);
   return () => sub.remove();
 }
 

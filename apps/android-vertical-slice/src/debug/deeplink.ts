@@ -29,6 +29,9 @@ export const DEEPLINK_COMMANDS = [
   'r1-test-mode',
   'r1-clear',
   'litter-digest',
+  // #325 PR-2c（D-263-82 Q2）：懸浮窗橋接測試指令，只在測試工具旗標為真的建置可用。
+  'bridge-fault',
+  'health-test',
 ] as const;
 export type DeepLinkCommand = (typeof DEEPLINK_COMMANDS)[number];
 

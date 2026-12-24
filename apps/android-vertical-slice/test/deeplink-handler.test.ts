@@ -81,3 +81,47 @@ describe('handleDeepLink', () => {
     expect(logs[0]?.[1]).toEqual({ cmd: 'reset', ok: false, error: 'boom' });
   });
 });
+
+describe('橋接測試指令（#325 PR-2c）', () => {
+  const run = (query: string, testToolsEnabled: boolean) => {
+    const calls: unknown[] = [];
+    const actions = {
+      bridgeFault: (f: unknown) => (calls.push(f), { ok: true as const }),
+      healthTest: (on: boolean) => (calls.push(on), { ok: true as const }),
+    } as unknown as DeepLinkActions;
+    const p = parseDeepLink(`shinuanvslice://c?${query}`);
+    if (!p) throw new Error('parse failed');
+    return handleDeepLink(p, actions, () => undefined, { testToolsEnabled }).then((outcome) => ({ outcome, calls }));
+  };
+
+  it('旗標為假：一律 TEST_TOOLS_DISABLED，不呼叫動作', async () => {
+    for (const q of ['cmd=bridge-fault&value=stop', 'cmd=bridge-fault&value=off', 'cmd=health-test&value=on', 'cmd=health-test&value=off']) {
+      const r = await run(q, false);
+      expect(r.outcome).toEqual({ ok: false, error: 'TEST_TOOLS_DISABLED' });
+      expect(r.calls).toHaveLength(0);
+    }
+  });
+
+  it('旗標為真：參數對映', async () => {
+    expect((await run('cmd=bridge-fault&value=stop', true)).calls).toEqual([{ kind: 'stop' }]);
+    expect((await run('cmd=bridge-fault&value=off', true)).calls).toEqual([{ kind: 'off' }]);
+    expect((await run('cmd=bridge-fault&value=delay&ms=1000', true)).calls).toEqual([{ kind: 'delay', ms: 1000 }]);
+    expect((await run('cmd=health-test&value=on', true)).calls).toEqual([true]);
+    expect((await run('cmd=health-test&value=off', true)).calls).toEqual([false]);
+  });
+
+  it('參數不合法：不呼叫動作', async () => {
+    for (const q of [
+      'cmd=bridge-fault',
+      'cmd=bridge-fault&value=delay',
+      'cmd=bridge-fault&value=delay&ms=0',
+      'cmd=bridge-fault&value=delay&ms=1001',
+      'cmd=bridge-fault&value=delay&ms=1.5',
+      'cmd=health-test&value=39',
+    ]) {
+      const r = await run(q, true);
+      expect(r.outcome.ok).toBe(false);
+      expect(r.calls).toHaveLength(0);
+    }
+  });
+});
