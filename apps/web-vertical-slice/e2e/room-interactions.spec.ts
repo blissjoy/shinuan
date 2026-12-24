@@ -140,7 +140,7 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
 });
 
 test('貓在地板上走路：陰影與點擊範圍跟著貓、摸頭時停下、減少動態時不走', async ({ page }, info) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   await page.clock.setFixedTime(STANDING_AT);
   await adoptToHome(page);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -148,12 +148,16 @@ test('貓在地板上走路：陰影與點擊範圍跟著貓、摸頭時停下�
   const cat = async () => (await page.getByTestId('home-cat').boundingBox())!;
   const core = async () => (await readVm(page))['coreAnimIndex'];
   // 時間固定時決策也固定：往後撥到 Game Core 選中走路或追逐的時刻。
-  for (let t = STANDING_AT.getTime(); (await core()) !== 1; ) {
-    t += 10_000;
-    expect(t - STANDING_AT.getTime(), '一小時內應選到走路').toBeLessThan(3_600_000);
-    await page.clock.setFixedTime(t);
-    await page.waitForTimeout(1200);
-  }
+  let t = STANDING_AT.getTime();
+  const untilWalking = async (): Promise<void> => {
+    while ((await core()) !== 1) {
+      t += 10_000;
+      expect(t - STANDING_AT.getTime(), '一小時內應選到走路').toBeLessThan(3_600_000);
+      await page.clock.setFixedTime(t);
+      await page.waitForTimeout(1200);
+    }
+  };
+  await untilWalking();
   const xs: number[] = [];
   const turns = new Set<number>();
   for (let i = 0; i < 80; i++) {
@@ -175,8 +179,26 @@ test('貓在地板上走路：陰影與點擊範圍跟著貓、摸頭時停下�
   await page.waitForTimeout(500);
   expect((await cat()).x).toBeCloseTo(stopped, 0);
   await page.screenshot({ path: info.outputPath('petted.png') });
+  // 走到飼料碗前睡覺：碗上緣露在貓的上方，點了要開面板；點到貓身則不開。
+  await untilWalking();
+  const homeX = stage.x + stage.width / 2;
+  await expect.poll(async () => { const b = await cat(); return (b.x + b.width / 2 - homeX) / stage.width; }, { timeout: 30_000, intervals: [50] }).toBeLessThan(-0.23);
+  await page.getByTestId('btn-home-sleep').click();
+  await expect.poll(core).toBe(3);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const bowl = (await page.getByTestId('btn-food_bowl').boundingBox())!;
+  await page.screenshot({ path: info.outputPath('asleep-by-bowl.png') });
+  await page.mouse.click(bowl.x + bowl.width * 0.18, bowl.y + bowl.height - 3);
+  await expect(page.getByTestId('home-feedback')).toHaveText('睡覺中，先叫醒牠');
+  await expect(page.getByTestId('bowl-panel')).toHaveCount(0);
+  await page.mouse.click(bowl.x + bowl.width * 0.18, bowl.y + bowl.height * 0.2);
+  await expect(page.getByTestId('bowl-panel')).toBeVisible();
+  await page.getByTestId('btn-bowl-close').click();
+  await page.getByTestId('btn-home-sleep').click();
+  // 走到一半開啟「減少動態效果」：立刻停下。
+  await untilWalking();
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect.poll(core, { timeout: 30_000 }).toBe(0);
+  await expect.poll(core, { timeout: 2_000 }).toBe(0);
   const still = (await cat()).x;
   await page.waitForTimeout(1500);
   expect((await cat()).x).toBeCloseTo(still, 0);
