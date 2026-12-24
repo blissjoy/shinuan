@@ -188,7 +188,7 @@ class NativeCompositorEngineTest {
   // ---- #340 1A：舞台合成結束後釋放 1024 母片池 ----
 
   /** 像素多樣（Alpha 含 0／255／中間值）且含花色遮罩之 1024 母片來源；內容由圖層名稱與位置決定，可重現。 */
-  private class PatternSource(private val poses: Boolean = false) : MasterSource {
+  private class PatternSource(private val poses: Boolean = false, private val poseMasks: Boolean = true) : MasterSource {
     private val names: List<String>
 
     init {
@@ -196,7 +196,7 @@ class NativeCompositorEngineTest {
       val masks = listOf("mask_colorpoint", "mask_tabby_mackerel", "mask_bicolor_tuxedo", "mask_calico_patch_a", "mask_calico_patch_b", "mask_starry_rare")
       fun fur(part: String, variant: String) {
         l.add(C.layerKey(part, variant, "fur_base")); l.add(C.layerKey(part, variant, "linework"))
-        for (m in masks) l.add(C.layerKey(part, variant, m))
+        if (poseMasks || !variant.startsWith("pose_")) for (m in masks) l.add(C.layerKey(part, variant, m))
       }
       fur("head", C.BASELINE_HEAD)
       fur("ear_L", C.BASELINE_EARS); fur("ear_R", C.BASELINE_EARS)
@@ -316,6 +316,35 @@ class NativeCompositorEngineTest {
       assertTrue("常駐計畫數：$resident", resident.values.all { it <= 3 })
       // 毛皮 9（頭、雙耳、身體、四肢、尾）＋姿勢 7＋特徵 3
       eq(19, built)
+      eq(0, e.residentPlanCount(NativeCompositorEngine.STAGE_RESOLUTION))
+    }
+  }
+
+  /** #340：槽位於計畫建好後才失敗，且另一合成仍佔用池（不會整池移除）時，毛皮計畫也不得殘留。 */
+  @Test
+  fun failedComposeDoesNotLeaveFurPlansWhilePoolIsShared() {
+    NativeCompositorEngine(PatternSource(poses = true, poseMasks = false)).use { e ->
+      val paused = CountDownLatch(1)
+      val resume = CountDownLatch(1)
+      val fa = e.submitStageSlots("ga", "a", appearance) { s, _ ->
+        if (s == "slot_nose") { paused.countDown(); resume.await(60, TimeUnit.SECONDS) }
+      }
+      try {
+        assertTrue(paused.await(30, TimeUnit.SECONDS))
+        val done = ArrayList<String>()
+        try {
+          // 姿勢母片缺花色遮罩：colorpoint 於取得第一個姿勢計畫之後才拋錯
+          e.composeStageSlots("b", appearance.copy(coatPattern = "colorpoint", secondaryHex = "#302820"), includePoseSlots = true) { s, _ -> done.add(s) }
+          fail("應拋出失敗")
+        } catch (ex: NoSuchElementException) {
+          eq(C.SLOT_NAMES, done)
+        }
+        // 只剩虹膜／鼻／肉墊；A 仍在合成，池未整池移除
+        eq(3, e.residentPlanCount(NativeCompositorEngine.STAGE_RESOLUTION))
+      } finally {
+        resume.countDown()
+      }
+      fa.get(60, TimeUnit.SECONDS)
       eq(0, e.residentPlanCount(NativeCompositorEngine.STAGE_RESOLUTION))
     }
   }

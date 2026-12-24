@@ -138,8 +138,12 @@ class NativeCompositorEngine(
       val slots = if (includePoseSlots) CompositorConstants.ALL_STAGE_SLOT_NAMES else CompositorConstants.SLOT_NAMES
       for (slot in slots) {
         token.throwIfCancelled()
-        val image = c.composeSlot(prepared, slot, token)
-        c.pool.releaseFurPlans()
+        val image = try {
+          c.composeSlot(prepared, slot, token)
+        } finally {
+          // 失敗或取消時也要釋放：另有並發合成時池不會整池移除，計畫會殘留。
+          c.pool.releaseFurPlans()
+        }
         onSlot(slot, image)
       }
       return StageResult(cacheKey, prepared.warnings)
