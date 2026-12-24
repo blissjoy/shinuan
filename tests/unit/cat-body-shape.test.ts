@@ -79,6 +79,26 @@ describe('(a) 骨架位移與卡片版面同一組數值', () => {
     for (const p of poses) expect(f('body_shape_root') + f(p), p).toBe(0);
     expect(factors.size).toBe(13);
   });
+
+  it('每支動作動畫的體型開關與畫面一致：顯示整隻姿勢圖時關閉，其他時候開啟', () => {
+    const gateId = /name="body_shape_gate_constraint" id="([^"]+)"/.exec(rml)?.[1];
+    const poseIds = [...rml.matchAll(/<\w+\b(?=[^>]*\bname="slot_pose_)[^>]*\bid="([^"]+)"/g)].map((m) => m[1]);
+    expect(poseIds).toHaveLength(7);
+    const checked: string[] = [];
+    for (const [, name, body] of rml.matchAll(/<LinearAnimation\b[^>]*\bname="([^"]+)"[^>]*>([\s\S]*?)<\/LinearAnimation>/g)) {
+      const keyed = new Map([...body!.matchAll(/<KeyedObject objectId="([^"]+)">([\s\S]*?)<\/KeyedObject>/g)].map((m) => [m[1], m[2]!]));
+      const values = (id: string | undefined, property: string): number[] =>
+        [...(keyed.get(id) ?? '').matchAll(new RegExp(`<KeyedProperty property="${property}">([\\s\\S]*?)</KeyedProperty>`, 'g'))].flatMap((m) =>
+          [...m[1]!.matchAll(/\bvalue="([^"]+)"/g)].map((v) => Number(v[1])),
+        );
+      const showsPose = poseIds.some((id) => values(id, 'opacity').some((v) => v > 0));
+      const gate = values(gateId, 'strength');
+      if (!showsPose && gate.length === 0) continue; // 只動尾巴、表情等，與體型無關
+      expect(gate, name).toEqual([showsPose ? 0 : 1]);
+      checked.push(name!);
+    }
+    expect(checked).toHaveLength(15);
+  });
 });
 
 describe('點擊範圍依體型調整', () => {
