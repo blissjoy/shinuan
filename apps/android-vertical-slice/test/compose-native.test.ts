@@ -94,6 +94,13 @@ beforeEach(() => {
   setup();
 });
 
+/** S21 實測之取消錯誤（PR #346）：經 JNI 傳回時帶 Java 例外類別前綴與堆疊。 */
+const nativeCancelled = (group: string): Error =>
+  new Error(
+    `java.lang.RuntimeException: ERR_COMPOSE_CANCELLED: 合成任務已取消（group=${group}，執行中中止）\n` +
+      '\tat com.margelo.nitro.shinuan.pngcodec.ComposeBridge.toError(ComposeBridge.kt:61)',
+  );
+
 describe('母片注入（一次）', () => {
   it('configureComposeEnv 只注入合成用母片（排序、過濾非 png／非母片），多次合成不重複呼叫', async () => {
     await getAppearanceCardUri('a', firstKitten().kitten.genetics.appearance);
@@ -163,10 +170,15 @@ describe('getAppearanceCardUri（原生卡片）', () => {
 
   it('失敗不留快取（可重試）；取消錯誤（ERR_COMPOSE_CANCELLED）可由 isComposeCancelled 辨識', async () => {
     const app = firstKitten().kitten.genetics.appearance;
-    native.card.mockRejectedValueOnce(new Error('ERR_COMPOSE_CANCELLED: group g'));
+    native.card.mockRejectedValueOnce(nativeCancelled('group g'));
     const err = await getAppearanceCardUri('c', app, 'g').catch((e: unknown) => e);
     expect(isComposeCancelled(err)).toBe(true);
     expect(isComposeCancelled(new Error('ERR_COMPOSE_OOM: x'))).toBe(false);
+    // 沒有 JNI 前綴的格式同樣可辨識；真正失敗即使內文提到取消碼也不算取消
+    expect(isComposeCancelled(new Error('ERR_COMPOSE_CANCELLED: g'))).toBe(true);
+    expect(isComposeCancelled('java.lang.RuntimeException: ERR_COMPOSE_CANCELLED: g')).toBe(true);
+    expect(isComposeCancelled(new Error('java.lang.RuntimeException: ERR_COMPOSE_INTERNAL: ERR_COMPOSE_CANCELLED'))).toBe(false);
+    expect(isComposeCancelled(new Error('OutOfMemoryError'))).toBe(false);
     await expect(getAppearanceCardUri('c', app, 'g2')).resolves.toMatch(/^file:\/\//);
     expect(native.card).toHaveBeenCalledTimes(2);
   });
@@ -252,7 +264,7 @@ describe('getCardImageUri／getStageSlots（原生）', () => {
 
   it('getStageSlots 被取消：Promise 以取消錯誤拒絕，快取清空可重試', async () => {
     const view = firstKitten();
-    native.stage.mockRejectedValueOnce(new Error('ERR_COMPOSE_CANCELLED: g'));
+    native.stage.mockRejectedValueOnce(nativeCancelled('g'));
     const err = await getStageSlots(view, 'g').catch((e: unknown) => e);
     expect(isComposeCancelled(err)).toBe(true);
     expect(stageCachedKittenId()).toBeNull();
@@ -262,7 +274,7 @@ describe('getCardImageUri／getStageSlots（原生）', () => {
   it('舞台計時（D-263-80）：取消記 cancelled、真正失敗記 error', async () => {
     const view = firstKitten();
     const end = vi.spyOn(STAGE_TIMING, 'endStage');
-    native.stage.mockRejectedValueOnce(new Error('ERR_COMPOSE_CANCELLED: g'));
+    native.stage.mockRejectedValueOnce(nativeCancelled('g'));
     await expect(getStageSlots(view, 'g')).rejects.toThrow('ERR_COMPOSE_CANCELLED');
     expect(end.mock.calls).toEqual([['cancelled', view.kitten.kittenId]]);
     end.mockClear();
@@ -280,7 +292,7 @@ describe('getCardImageUri／getStageSlots（原生）', () => {
     for (let i = 0; i < 5; i += 1) await Promise.resolve();
     cancelComposeGroup('g1');
     const next = getStageSlots(view, 'g2');
-    rejectOld(new Error('ERR_COMPOSE_CANCELLED: g1'));
+    rejectOld(nativeCancelled('g1'));
     expect(isComposeCancelled(await old)).toBe(true);
     await expect(next).resolves.toHaveLength(17);
     expect(STAGE_TIMING.isActive()).toBe(true);
@@ -376,7 +388,7 @@ describe('cancelGroup', () => {
     cleanup!();
     expect(native.cancel).toHaveBeenCalledWith(nativeGroup); // 唯一訂閱者取消 → 取消原生共享任務
     expect(native.cancel.mock.calls.some((c) => String(c[0]).startsWith('card#'))).toBe(true);
-    rejectCard(new Error('ERR_COMPOSE_CANCELLED: g'));
+    rejectCard(nativeCancelled('g'));
     await Promise.resolve();
     await Promise.resolve();
   });
