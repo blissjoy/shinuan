@@ -13,9 +13,14 @@
  * 全部為純函式、不可變：不修改輸入，回傳凍結之新狀態；時間與時區一律由呼叫端注入，零主機時鐘／時區依賴。
  */
 import {
+  BOWL_KINDS,
   FOOD_CATEGORIES,
   PRODUCT_STATUSES,
   PRODUCT_TYPES,
+  type BowlEmptiedEvent,
+  type BowlFilledEvent,
+  type BowlKind,
+  type BowlState,
   type ClaimDailyCheckInCommand,
   type ClockRollbackDetectedEvent,
   type CoinsChangedEvent,
@@ -23,7 +28,9 @@ import {
   type CommandRejectedEvent,
   type DailyLimits,
   type DrinkWaterCommand,
+  type EmptyBowlCommand,
   type FeedPetCommand,
+  type FillBowlCommand,
   type FoodCatalogConfig,
   type FoodCatalogItem,
   type FoodCategory,
@@ -39,6 +46,12 @@ import {
   type BuyItemCommand,
 } from '@shinuan/contracts';
 import { syncDailyLimitsForDate, toLocalDateString } from '../adoption-session';
+import { emptyBowl, resolveFill, settleBowl } from '../bowl/bowl-rules';
+import {
+  getBowl,
+  settleBowlsAt,
+  toPetSelfFedEvents,
+} from '../time/bowl-settlement';
 import { assertPetState, isPlainObject } from '../time/pet-guard';
 import { evaluateRecoveryState } from '../time/recovery-state';
 import { advancePetStateTo } from '../time/time-engine';
@@ -106,7 +119,9 @@ export type EconomyCommand =
   | PlayWithPetCommand
   | BuyItemCommand
   | FeedPetCommand
-  | DrinkWaterCommand;
+  | DrinkWaterCommand
+  | FillBowlCommand
+  | EmptyBowlCommand;
 
 export interface EconomyResult<S extends EconomyState> {
   readonly state: S;
@@ -251,9 +266,10 @@ function assertContext(context: unknown): boolean {
   if (context === undefined) return false;
   if (!isPlainObject(context)) fail('INVALID_CONTEXT', 'context must be an object when provided.');
   const flag = context['inNegativeCooldown'];
-  if (flag === undefined) return false;
-  if (typeof flag !== 'boolean') fail('INVALID_CONTEXT', 'context.inNegativeCooldown must be a boolean when provided.');
-  return flag;
+  if (flag !== undefined && typeof flag !== 'boolean') {
+    fail('INVALID_CONTEXT', 'context.inNegativeCooldown must be a boolean when provided.');
+  }
+  return flag ?? false;
 }
 
 function assertCommand(command: unknown): asserts command is EconomyCommand {
@@ -277,6 +293,13 @@ function assertCommand(command: unknown): asserts command is EconomyCommand {
     case 'DrinkWater':
       if (itemId !== undefined && typeof itemId !== 'string') fail('INVALID_COMMAND', 'DrinkWater.itemId must be a string when provided.');
       break;
+    case 'FillBowl':
+    case 'EmptyBowl':
+      if (!(BOWL_KINDS as readonly unknown[]).includes(command['bowl'])) {
+        fail('INVALID_COMMAND', `${type}.bowl must be one of ${BOWL_KINDS.join(', ')}.`);
+      }
+      if (type === 'FillBowl' && typeof itemId !== 'string') fail('INVALID_COMMAND', 'FillBowl.itemId must be a string.');
+      break;
     default:
       break;
   }
@@ -293,6 +316,18 @@ function clampNeed(value: number): number {
 /** 只讀取背包自身屬性（原型鏈鍵一律視為 0）。 */
 function inventoryCount(inventory: Readonly<Record<ItemId, number>>, itemId: ItemId): number {
   return Object.hasOwn(inventory, itemId) ? (inventory[itemId] ?? 0) : 0;
+}
+
+/** 自背包扣 1 份（歸 0 移除鍵）；呼叫端須先確認庫存足夠。 */
+function takeOneFromInventory(inventory: Readonly<Record<ItemId, number>>, itemId: ItemId): Readonly<Record<ItemId, number>> {
+  const remaining = inventoryCount(inventory, itemId) - 1;
+  const next: Record<ItemId, number> = {};
+  for (const key of Object.keys(inventory)) {
+    if (key === itemId) continue;
+    next[key] = inventory[key] ?? 0;
+  }
+  if (remaining > 0) next[itemId] = remaining;
+  return Object.freeze(next);
 }
 
 function findItem(items: readonly FoodCatalogItem[], itemId: ItemId): FoodCatalogItem | undefined {
@@ -377,7 +412,7 @@ export function evaluateDailyHighHealthReward<S extends EconomyState>(
 /**
  * 推進時間並完成跨日經濟日結（PO 決策 S3-01 §3 #1 ③；SPEC-03 §2.3 #7）。
  *
- * 1. 呼叫 `advancePetStateTo(pet, targetTimestamp, tz)`（時鐘回撥／CarePause 凍結／零時間差由 TimeEngine 判定）。
+ * 1. 呼叫 `advancePetStateTo(pet, targetTimestamp, tz)`（碗內有份數時須提供 `catalog`；時鐘回撥／CarePause 凍結／零時間差由 TimeEngine 判定）。
  * 2. 僅當事件含至少 1 筆 `DayRolledOverEvent` 時：以 `targetTimestamp` 呼叫 `syncDailyLimitsForDate`，
  *    再以最終結算後之 `pet` 呼叫且僅呼叫一次 `evaluateDailyHighHealthReward`（離線跨越多個午夜亦至多 `+25` 一次，不補發舊日）。
  */
@@ -385,13 +420,19 @@ export function advanceEconomyTimeTo<S extends EconomyState>(
   state: S,
   targetTimestamp: number,
   timezoneOffsetMinutes: number,
+  catalog?: EconomyCatalog,
 ): EconomyResult<S> {
   assertTimezoneOffset(timezoneOffsetMinutes);
   assertTimestamp(targetTimestamp, 'targetTimestamp');
   assertEconomyState(state);
   localDateOf(targetTimestamp, timezoneOffsetMinutes, 'targetTimestamp');
 
-  const advanced = advancePetStateTo(state.pet, targetTimestamp, timezoneOffsetMinutes);
+  const advanced = advancePetStateTo(
+    state.pet,
+    targetTimestamp,
+    timezoneOffsetMinutes,
+    catalog === undefined ? undefined : { foodCatalog: normalizeCatalog(catalog) },
+  );
   const events: GameEvent[] = [...advanced.events];
   let pet = advanced.pet;
   let dailyLimits = state.dailyLimits;
@@ -429,6 +470,7 @@ interface Outcome {
  *   （PO 決策 §4 #2 方案 (a)）；購買、餵食、補水照常執行。
  * - 改變需求之指令（`PetCat`／`PlayWithPet` 非冷卻、`FeedPet`、`DrinkWater`）完成後立即
  *   `evaluateRecoveryState(nextPet, command.timestamp)`（P1-4）。
+ * - 上述指令與 `FillBowl` 完成後，數值已在開始門檻以下時立即判定貓自己吃喝（PRD v2.1.35 §8.C.4 第 3 點；Care Pause 期間不做）。
  * - 不隱式呼叫 `advancePetStateTo`；不修改 `lastSimulatedAt`。
  */
 export function executeEconomyCommand<S extends EconomyState>(
@@ -449,10 +491,11 @@ export function executeEconomyCommand<S extends EconomyState>(
   const { pet } = state;
   // 同日／跨日時鐘回撥第一道防線：早於時間單一權威來源 lastSimulatedAt 一律拒絕。
   if (timestamp < pet.lastSimulatedAt) {
-    return result(state, pet, state.dailyLimits, [
+    const rolledBack = result(state, pet, state.dailyLimits, [
       rollbackDetected(timestamp, pet.lastSimulatedAt),
       rejected(command.type, timestamp, ECONOMY_REJECTION_REASONS.CLOCK_OR_DATE_ROLLBACK),
     ]);
+    return rolledBack;
   }
 
   const sync = syncDailyLimitsForDate(state.dailyLimits, timestamp, timezoneOffsetMinutes);
@@ -478,7 +521,7 @@ export function executeEconomyCommand<S extends EconomyState>(
     case 'PlayWithPet':
       // PO 決策 S3-01 §4 #2 方案 (a)：僅本地日期倒退時暫停發放互動積分（grant = 0、dailyLimits 不累計），
       // 但非冷卻時照常 mood +3 與 P1-4 重評，避免緊急救援被跨西時區阻斷。
-      outcome = interact(pet, dailyLimits, command, inNegativeCooldown, sync.ok);
+      outcome = interact(pet, dailyLimits, items, command, inNegativeCooldown, sync.ok);
       break;
     case 'BuyItem':
       outcome = buyItem(pet, dailyLimits, items, command);
@@ -487,6 +530,12 @@ export function executeEconomyCommand<S extends EconomyState>(
     case 'DrinkWater':
       outcome = consumeItem(pet, dailyLimits, items, command);
       break;
+    case 'FillBowl':
+      outcome = fillBowl(pet, dailyLimits, items, command);
+      break;
+    case 'EmptyBowl':
+      outcome = clearBowl(pet, dailyLimits, command);
+      break;
   }
   return result(state, outcome.pet, outcome.dailyLimits, outcome.events);
 }
@@ -494,6 +543,37 @@ export function executeEconomyCommand<S extends EconomyState>(
 // ---------------------------------------------------------------------------
 // 各指令實作
 // ---------------------------------------------------------------------------
+
+interface SettledCommand {
+  readonly pet: PetState;
+  /** `PetSelfFed` → `NeedsUpdated`（至多 1 筆且為最終值）→ `RecoveryStateChanged`。 */
+  readonly events: readonly GameEvent[];
+}
+
+/**
+ * 指令數值套用後的共同收尾：評估健康狀態機，再判定兩碗的自動吃喝。
+ * `needsChanged` 為指令本身是否改變需求；兩碗皆空時結果等同只評估狀態機。
+ */
+function settleCommand(
+  pet: PetState,
+  timestamp: number,
+  items: readonly FoodCatalogItem[],
+  needsChanged: boolean,
+  selfFed: readonly GameEvent[] = [],
+): SettledCommand {
+  const evaluated = evaluateRecoveryState(pet, timestamp);
+  const settled = settleBowlsAt(evaluated.pet, timestamp, items);
+  const ate = [...selfFed, ...settled.events.filter((e) => e.type === 'PetSelfFed')];
+  return {
+    pet: settled.pet,
+    events: [
+      ...ate,
+      ...(needsChanged || ate.length > 0 ? [needsUpdated(settled.pet, timestamp)] : []),
+      ...evaluated.events,
+      ...settled.events.filter((e) => e.type === 'RecoveryStateChanged'),
+    ],
+  };
+}
 
 /** `ClaimDailyCheckIn`（`+40`，本地日期＋20 小時雙重防重；SPEC-03 §2.3 #1；PO 決策 §3 #1）。 */
 function claimDailyCheckIn(
@@ -595,6 +675,7 @@ function inspectProduct(
 function interact(
   pet: PetState,
   dailyLimits: DailyLimits,
+  items: readonly FoodCatalogItem[],
   command: PetCatCommand | PlayWithPetCommand,
   inNegativeCooldown: boolean,
   coinsAllowed: boolean,
@@ -610,12 +691,12 @@ function interact(
       : 0;
   const balance = pet.coins + grant;
   const cared: PetState = Object.freeze({ ...pet, needs, coins: balance });
-  const evaluated = evaluateRecoveryState(cared, timestamp);
+  const settled = settleCommand(cared, timestamp, items, true);
   const events: GameEvent[] = [];
   if (grant > 0) events.push(coinsChanged(timestamp, grant, balance, ECONOMY_COIN_REASONS.INTERACTION));
-  events.push(needsUpdated(evaluated.pet, timestamp), ...evaluated.events, executed(command.type, timestamp));
+  events.push(...settled.events, executed(command.type, timestamp));
   return {
-    pet: evaluated.pet,
+    pet: settled.pet,
     dailyLimits:
       grant > 0
         ? Object.freeze({ ...dailyLimits, interactionCoinsEarned: dailyLimits.interactionCoinsEarned + grant })
@@ -685,16 +766,8 @@ function consumeItem(
     if (status !== 'active') return reject(ECONOMY_REJECTION_REASONS.ITEM_NOT_AVAILABLE);
   } else {
     if (status !== 'active' && status !== 'discontinued') return reject(ECONOMY_REJECTION_REASONS.ITEM_NOT_AVAILABLE);
-    const count = inventoryCount(pet.inventory, itemId);
-    if (count < 1) return reject(ECONOMY_REJECTION_REASONS.INSUFFICIENT_INVENTORY);
-    const remaining = count - 1;
-    const next: Record<ItemId, number> = {};
-    for (const key of Object.keys(pet.inventory)) {
-      if (key === itemId) continue;
-      next[key] = pet.inventory[key] ?? 0;
-    }
-    if (remaining > 0) next[itemId] = remaining;
-    inventory = Object.freeze(next);
+    if (inventoryCount(pet.inventory, itemId) < 1) return reject(ECONOMY_REJECTION_REASONS.INSUFFICIENT_INVENTORY);
+    inventory = takeOneFromInventory(pet.inventory, itemId);
   }
 
   const needs: PetNeeds = Object.freeze({
@@ -703,16 +776,94 @@ function consumeItem(
     mood: clampNeed(pet.needs.mood + gameEffect.mood),
   });
   const consumed: PetState = Object.freeze({ ...pet, needs, inventory });
-  const evaluated = evaluateRecoveryState(consumed, timestamp);
+  const settled = settleCommand(consumed, timestamp, items, true);
   return {
-    pet: evaluated.pet,
+    pet: settled.pet,
     dailyLimits,
     events: [
       Object.freeze({ type: 'ItemConsumed' as const, timestamp, itemId, category }),
-      needsUpdated(evaluated.pet, timestamp),
-      ...evaluated.events,
+      ...settled.events,
       executed(command.type, timestamp),
     ],
+  };
+}
+
+function withBowl(pet: PetState, kind: BowlKind, bowl: BowlState | null): PetState {
+  return Object.freeze({ ...pet, ...(kind === 'food' ? { foodBowl: bowl } : { waterBowl: bowl }) });
+}
+
+/**
+ * `FillBowl`（PRD v2.1.35 §8.C.4 第 1、3、6 點）：判定一律由 `resolveFill` 決定；放入動作本身不加心情、不給積分。
+ * Care Pause 期間以暫停起點（`lastSimulatedAt`）為 `bowlNow`，且不吃喝、不改需求。
+ */
+function fillBowl(
+  pet: PetState,
+  dailyLimits: DailyLimits,
+  items: readonly FoodCatalogItem[],
+  command: FillBowlCommand,
+): Outcome {
+  const { timestamp, bowl: kind, itemId } = command;
+  const reject = (reason: EconomyRejectionReason): Outcome => ({
+    pet,
+    dailyLimits,
+    events: [rejected(command.type, timestamp, reason)],
+  });
+  const item = findItem(items, itemId);
+  if (item === undefined) return reject(ECONOMY_REJECTION_REASONS.ITEM_NOT_FOUND);
+  const bowlNow = pet.isCarePaused ? pet.lastSimulatedAt : timestamp;
+  const resolved = resolveFill(kind, getBowl(pet, kind), item, inventoryCount(pet.inventory, itemId), bowlNow);
+  if (!resolved.ok) return reject(ECONOMY_REJECTION_REASONS[resolved.reason]);
+
+  const placed = withBowl(pet, kind, Object.freeze(resolved.bowl));
+  const filled: PetState = resolved.consumesInventory
+    ? Object.freeze({ ...placed, inventory: takeOneFromInventory(pet.inventory, itemId) })
+    : placed;
+  const filledEvent: BowlFilledEvent = Object.freeze({
+    type: 'BowlFilled',
+    timestamp,
+    bowl: kind,
+    itemId,
+    servings: resolved.bowl.servings,
+  });
+  if (pet.isCarePaused) {
+    return { pet: filled, dailyLimits, events: [filledEvent, executed(command.type, timestamp)] };
+  }
+
+  const { pet: fed, servings } = settleBowl(filled, kind, item, bowlNow, 'fill');
+  const eaten = servings.length > 0 ? Object.freeze({ ...fed, needs: Object.freeze({ ...fed.needs }) }) : filled;
+  const settled = settleCommand(
+    eaten,
+    timestamp,
+    items,
+    false,
+    toPetSelfFedEvents(kind, itemId, resolved.bowl.servings, servings.length, timestamp),
+  );
+  return {
+    pet: settled.pet,
+    dailyLimits,
+    events: [filledEvent, ...settled.events, executed(command.type, timestamp)],
+  };
+}
+
+/** `EmptyBowl`（PRD v2.1.35 §8.C.4 第 1 點）：清空碗、不退回庫存；空碗時不生效。 */
+function clearBowl(pet: PetState, dailyLimits: DailyLimits, command: EmptyBowlCommand): Outcome {
+  const { timestamp, bowl: kind } = command;
+  const current = getBowl(pet, kind);
+  const resolved = emptyBowl(current);
+  if (!resolved.ok || current === null) {
+    return { pet, dailyLimits, events: [rejected(command.type, timestamp, ECONOMY_REJECTION_REASONS.BOWL_ALREADY_EMPTY)] };
+  }
+  const emptiedEvent: BowlEmptiedEvent = Object.freeze({
+    type: 'BowlEmptied',
+    timestamp,
+    bowl: kind,
+    itemId: current.itemId,
+    servings: current.servings,
+  });
+  return {
+    pet: withBowl(pet, kind, resolved.bowl),
+    dailyLimits,
+    events: [emptiedEvent, executed(command.type, timestamp)],
   };
 }
 

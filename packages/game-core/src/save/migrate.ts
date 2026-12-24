@@ -12,6 +12,7 @@
  */
 import { CURRENT_SCHEMA_VERSION, type AccountMeta, type GameState } from '@shinuan/contracts';
 import { ensureAccountMeta } from '../engine/adoption-session';
+import { createInitialCareStreak, createInitialSelfFeedingStats } from '../engine/bowl/constants';
 import { SaveMigrationError } from './errors';
 import { validateGameState } from './validate';
 
@@ -55,6 +56,10 @@ function migratePet(pet: unknown, fromVersion: SupportedSaveSchemaVersion): unkn
     next = withDefault(next, 'isCarePaused', false);
   }
   next = withDefault(next, 'discoveredQuirks', []);
+  // v2.1.35 選填增量
+  next = withDefault(next, 'foodBowl', null);
+  next = withDefault(next, 'waterBowl', null);
+  next = withDefault(next, 'selfFeedingStats', createInitialSelfFeedingStats());
   return next;
 }
 
@@ -62,6 +67,7 @@ function migrateDailyLimits(limits: unknown): unknown {
   if (!isObj(limits)) return limits;
   let next = withDefault(limits, 'littersGeneratedToday', 0);
   next = withDefault(next, 'lastLitterGeneratedAt', null);
+  next = withDefault(next, 'careStreak', createInitialCareStreak());
   return next;
 }
 

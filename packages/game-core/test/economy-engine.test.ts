@@ -54,6 +54,8 @@ describe('統一代碼常數', () => {
       'INTERACTION',
       'BUY_ITEM',
       'DAILY_HIGH_HEALTH_REWARD',
+      // v2.1.35 連續照顧新增（PRD §8.C.3 第 5 點）；以上代碼維持原樣
+      'CARE_STREAK_REWARD',
     ]);
     expect(Object.values(ECONOMY_REJECTION_REASONS)).toEqual([
       'CLOCK_OR_DATE_ROLLBACK',
@@ -66,6 +68,9 @@ describe('統一代碼常數', () => {
       'INSUFFICIENT_COINS',
       'INVALID_ITEM_CATEGORY',
       'INSUFFICIENT_INVENTORY',
+      // v2.1.35 貓碗新增（PRD §8.C.4 第 1 點）；以上 10 個代碼維持 PO 決策原樣
+      'BOWL_ALREADY_FULL',
+      'BOWL_ALREADY_EMPTY',
     ]);
   });
 });

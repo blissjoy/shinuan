@@ -88,9 +88,11 @@ export interface PersonalityCalculation {
   readonly memoryWindow: MemoryWindowSummary;
 }
 
-/** `deriveMemoryInteraction` 上下文（Q2-A 15s 負面冷卻）。 */
+/** `deriveMemoryInteraction` 上下文（Q2-A 15s 負面冷卻；`FillBowl` 之商品類別）。 */
 export interface MemoryInteractionContext {
   readonly inNegativeCooldown?: boolean;
+  /** `FillBowl` 商品於目錄之類別（`BowlFilled` 事件不含類別，由呼叫端查得）。 */
+  readonly bowlItemCategory?: FoodCategory;
 }
 
 // ---------------------------------------------------------------------------
@@ -470,6 +472,7 @@ export function recordMemoryInteraction(
  * - `PetCat`／`PlayWithPet`：未遭拒且不在 15s 負面冷卻中 ➔ 計入；
  * - `FeedPet`：有 `ItemConsumed` 事件（成功消耗）➔ 依商品類別計入；
  * - `DrinkWater`：有 `ItemConsumed`（`water`）事件 ➔ 計入（Q14-A 僅累加 `foodCategoryCounts.water`，不寫入桶欄位）；
+ * - `FillBowl`：有 `BowlFilled` 事件 ➔ 不論份數計 1 次，食物比照 `FeedPet`、水比照 `DrinkWater`（v2.1.35 §8.C.4 第 5 點）；
  * - 其餘 ➔ `null`。
  */
 export function deriveMemoryInteraction(
@@ -502,6 +505,15 @@ export function deriveMemoryInteraction(
     const consumed = events.find((e) => e.type === 'ItemConsumed');
     if (consumed === undefined || consumed.type !== 'ItemConsumed' || consumed.category !== 'water') return null;
     return Object.freeze({ type: 'DrinkWater', category: 'water' });
+  }
+  if (type === 'FillBowl') {
+    if (!events.some((e) => e.type === 'BowlFilled')) return null;
+    const category = context['bowlItemCategory'] as FoodCategory | undefined;
+    if (category === 'water') return Object.freeze({ type: 'DrinkWater', category });
+    if (category === undefined || !FEED_CATEGORIES.includes(category)) {
+      fail('INVALID_INTERACTION', 'context.bowlItemCategory must be a known food category for an effective FillBowl.');
+    }
+    return Object.freeze({ type: 'FeedPet', category });
   }
   return null;
 }

@@ -32,6 +32,7 @@ export const ECONOMY_COIN_REASONS = Object.freeze({
   INTERACTION: 'INTERACTION',
   BUY_ITEM: 'BUY_ITEM',
   DAILY_HIGH_HEALTH_REWARD: 'DAILY_HIGH_HEALTH_REWARD',
+  CARE_STREAK_REWARD: 'CARE_STREAK_REWARD',
 } as const);
 
 export type EconomyCoinReason = (typeof ECONOMY_COIN_REASONS)[keyof typeof ECONOMY_COIN_REASONS];
@@ -48,11 +49,13 @@ export const ECONOMY_REJECTION_REASONS = Object.freeze({
   INSUFFICIENT_COINS: 'INSUFFICIENT_COINS',
   INVALID_ITEM_CATEGORY: 'INVALID_ITEM_CATEGORY',
   INSUFFICIENT_INVENTORY: 'INSUFFICIENT_INVENTORY',
+  BOWL_ALREADY_FULL: 'BOWL_ALREADY_FULL',
+  BOWL_ALREADY_EMPTY: 'BOWL_ALREADY_EMPTY',
 } as const);
 
 export type EconomyRejectionReason = (typeof ECONOMY_REJECTION_REASONS)[keyof typeof ECONOMY_REJECTION_REASONS];
 
-/** EconomyEngine 處理之 8 種指令（其餘 `PokePet`／`TriggerLanding`／`ToggleCarePause` 屬其他引擎）。 */
+/** EconomyEngine 處理之 10 種指令（其餘 `PokePet`／`TriggerLanding`／`ToggleCarePause` 屬其他引擎）。 */
 export const ECONOMY_COMMAND_TYPES = Object.freeze([
   'ClaimDailyCheckIn',
   'OpenShop',
@@ -62,6 +65,8 @@ export const ECONOMY_COMMAND_TYPES = Object.freeze([
   'BuyItem',
   'FeedPet',
   'DrinkWater',
+  'FillBowl',
+  'EmptyBowl',
 ] as const);
 
 export type EconomyCommandType = (typeof ECONOMY_COMMAND_TYPES)[number];

@@ -6,8 +6,9 @@
  */
 
 import type { AnimationId, IconId, SoundId, TailState } from './behavior';
+import type { ItemId } from './catalog';
 import type { PetAppearance } from './genetics';
-import type { RecoveryState } from './pet';
+import type { FeedingTraitLevel, RecoveryState } from './pet';
 
 export interface PetViewModelNeeds {
   readonly hunger: number;
@@ -35,6 +36,30 @@ export interface PetViewModelDisplay {
   readonly isCarePaused: boolean;
 }
 
+/** 碗內存量呈現等級（PRD v2.1.35 §8.C.4）。 */
+export type BowlFillLevel = 'empty' | 'half' | 'full';
+/** 碗內新鮮度呈現等級（PRD v2.1.35 §8.C.4）。 */
+export type BowlFreshnessLevel = 'fresh' | 'stale' | 'spoiled';
+
+export interface PetViewModelBowl {
+  readonly itemId: ItemId | null;
+  readonly servings: number;
+  readonly fill: BowlFillLevel;
+  /** 空碗為 `null`。 */
+  readonly freshness: BowlFreshnessLevel | null;
+}
+
+export interface PetViewModelBowls {
+  readonly food: PetViewModelBowl;
+  readonly water: PetViewModelBowl;
+}
+
+/** 已揭露之食性；未揭露為 `null`（PRD v2.1.35 §3.2）。 */
+export interface RevealedFeedingTraits {
+  readonly appetite: FeedingTraitLevel | null;
+  readonly thirst: FeedingTraitLevel | null;
+}
+
 export interface PetViewModel {
   readonly petId: string;
   readonly name: string;
@@ -43,6 +68,10 @@ export interface PetViewModel {
   readonly needs: PetViewModelNeeds;
   readonly behavior: PetViewModelBehavior;
   readonly display: PetViewModelDisplay;
+  /** 兩碗狀態（v2.1.35 選填增量）。 */
+  readonly bowls?: PetViewModelBowls;
+  /** 已揭露食性（v2.1.35 選填增量）。 */
+  readonly revealedFeedingTraits?: RevealedFeedingTraits;
   /** Unix timestamp (ms)。 */
   readonly updatedAt: number;
 }
