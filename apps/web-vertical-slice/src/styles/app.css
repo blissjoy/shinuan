@@ -1569,7 +1569,8 @@ select {
 .home-ball { inset: 0; }
 .home-night-tint { mask-size: 100% 100%; }
 
-.home-cat { position: absolute; }
+.home-cat-layer { inset: 0; }
+.home-cat { position: absolute; pointer-events: auto; }
 .home-cat .stage, .home-cat .stage-canvas {
   width: 100%;
   height: 100%;

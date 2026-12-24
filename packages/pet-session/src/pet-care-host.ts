@@ -58,6 +58,8 @@ export interface PetCareHostDeps {
   readonly onNotice: (text: string) => void;
   readonly onFutureLocked: (locked: boolean) => void;
   readonly log: (message: string) => void;
+  /** 首頁的貓可不可以走動（減少動態效果時為 false）；未提供視為不可。 */
+  readonly canMove?: () => boolean;
   readonly externalSave?: ExternalSaveDeps;
 }
 
@@ -266,7 +268,7 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       const seen = readSnapshot(sess, now);
       const actual = seen.display.isHealthCritical;
       const snapshot = { ...seen, display: { ...seen.display, isHealthCritical: deps.displayCritical?.(actual) ?? actual } };
-      const { pose, nextAt } = resolveHomePose(snapshot, sess.getEngine().getBehaviorState().activeCategory, now, previousCore);
+      const { pose, nextAt } = resolveHomePose(snapshot, sess.getEngine().getBehaviorState().activeCategory, now, previousCore, { canMove: deps.canMove?.() ?? false });
       previousCore = pose.rive.coreAnimIndex;
       return { pose, nextAt, now };
     });

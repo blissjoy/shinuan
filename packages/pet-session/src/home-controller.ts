@@ -13,6 +13,7 @@
  *   吃喝動作與其他沒互動姿勢一樣由 `setBasePose` 交入。點碗開啟小面板，可倒掉（`EmptyBowl`）；會倒掉還能吃的背包食物時先確認。
  * 沒有互動時的姿勢（#338）：`setBasePose` 交入 Game Core 決策換算的姿勢；互動、哈氣或手動睡眠進行中先記住，結束後套用最新姿勢。
  *   舞台未提供 `applyPose` 或尚未收到姿勢時，回到站立待機。
+ * 走動（#333）：姿勢要求移動且沒有互動時，才由 `home-motion` 推進位置；互動一開始就停在原地。
  *   interact 回 `ok:false`（儲存失敗／時鐘回撥／存檔版本較新）時該次互動不播動畫，只顯示提示。未提供 interact 時只做動畫（測試用）。
  */
 
@@ -20,6 +21,7 @@ import type { TouchRegion } from '@shinuan/cat-rive-bridge';
 import { BEHAVIOR_CONSTANTS } from '@shinuan/game-core';
 import type { InteractionKind, NeedsAndCoins, SessionActionResult } from './game-session';
 import { bowlFeedback, careOutcome, rewardFeedback, type BowlAction, type BowlButtonId, type BowlKind, type CareOutcome } from './home-care';
+import { createHomeMotion, type HomeMotionDeps } from './home-motion';
 import type { HomePose } from './home-pose';
 
 export const PET_MS = BEHAVIOR_CONSTANTS.INTERACTION_DURATION_PET_MS;
@@ -83,6 +85,10 @@ export interface HomeControllerDeps {
   setHissing?: (value: boolean) => Promise<unknown>;
   /** 套用沒互動時的姿勢；null＝離開該姿勢（清除局部動作與睡姿，回到站立）。 */
   applyPose?: (pose: HomePose | null) => Promise<unknown>;
+  /** 走動時的轉身值（-1～1）；只在移動姿勢已套用後呼叫。 */
+  turn?: (turnDir: number) => Promise<unknown>;
+  /** 走動所需的時間、逐格計時與位置；未提供時貓不移動。 */
+  motion?: Omit<HomeMotionDeps, 'onTurn'>;
   /** 互動結算入口（App 接 Game Session；#325 橋接亦經同一入口）。未提供時只做動畫。 */
   interact?: (kind: InteractKind) => Promise<InteractOutcome>;
   /** 此操作會倒掉還能吃的背包食物，須先確認；未提供視為不必。 */
@@ -108,6 +114,8 @@ export interface HomeController {
   syncStage(): Promise<void>;
   /** 更新沒互動時的姿勢；內容相同時不重寫舞台。 */
   setBasePose(pose: HomePose): void;
+  /** 首頁是否顯示中；離開首頁時停止走動，位置保留。 */
+  setVisible(visible: boolean): void;
   dispose(): void;
 }
 
@@ -118,8 +126,12 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
   let disposed = false;
   let transition = 0;
 
+  let visible = false;
+  const syncMotion = (): void => motion?.setMode(visible && !disposed ? (state.pose?.motion ?? 'hold') : 'hold');
+
   const emit = (patch: Partial<HomeState>): void => {
     state = { ...state, ...patch };
+    syncMotion();
     deps.onChange(state);
   };
 
@@ -166,6 +178,19 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
   let basePose: HomePose | null = null;
   /** 舞台目前停在姿勢上，播動作前須先離開。 */
   let poseOnStage = false;
+  /** 舞台上最後套用的姿勢。 */
+  let applied: HomePose | null = null;
+  let turnDir = 0;
+  const writeTurn = async (): Promise<void> => {
+    if (poseOnStage && applied !== null && applied.motion !== 'hold') await deps.turn?.(turnDir);
+  };
+  const motion = deps.motion === undefined ? null : createHomeMotion({
+    ...deps.motion,
+    onTurn: (value) => {
+      turnDir = value;
+      if (poseOnStage) void enqueue(writeTurn);
+    },
+  });
   const isFree = (): boolean => state.coreAnimIndex === ANIM_IDLE && actionTimer === null && !state.isSleeping && state.hissing !== true;
   const leavePose = async (): Promise<void> => {
     if (!poseOnStage) return;
@@ -180,7 +205,9 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     }
     if (!isFree()) return;
     poseOnStage = true;
-    await deps.applyPose(basePose);
+    applied = basePose;
+    await deps.applyPose(applied);
+    await writeTurn();
   };
   const restState = (): Partial<HomeState> => (basePose !== null && deps.applyPose !== undefined ? { pose: basePose } : {});
 
@@ -344,8 +371,13 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       emit({ pose });
       void enqueue(rest);
     },
+    setVisible(value) {
+      visible = value;
+      syncMotion();
+    },
     dispose() {
       disposed = true;
+      syncMotion();
       clearAction();
       clearFeedbackTimer();
     },

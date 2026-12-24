@@ -18,6 +18,7 @@ import {
 import {
   FUTURE_SAVE_NOTICE,
   createHomeController,
+  createCatPosition,
   createPetCareHost,
   type AdoptedSaveLoad,
   type HomeCareView,
@@ -121,6 +122,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   const [futureLocked, setFutureLocked] = useState(save.kind === 'future');
   const stageRef = useRef<HomeStageHandle>(null);
   const homeRef = useRef<HomeController | null>(null);
+  const catPosition = useMemo(() => createCatPosition(), []);
   const bootSaveRef = useRef<AdoptedSaveLoad | null>(save);
   const prevAdoptedIdRef = useRef<string | null>(null);
   const lastClockRef = useRef<ClockSample>(bootClock);
@@ -144,6 +146,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
         onNotice: setNotice,
         onFutureLocked: setFutureLocked,
         log: logGameSession,
+        canMove: () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
         externalSave: createBrowserExternalSave(),
       }),
     [source, kv, sampleClock],
@@ -220,6 +223,8 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
       setSleeping: (v) => stageRef.current?.setSleeping(v) ?? Promise.resolve(null),
       setHissing: (v) => stageRef.current?.setHissing(v) ?? Promise.resolve(null),
       applyPose: (pose) => stageRef.current?.applyPose(pose?.rive ?? null) ?? Promise.resolve(null),
+      turn: (turnDir) => stageRef.current?.setTurn(turnDir) ?? Promise.resolve(null),
+      motion: { now: () => performance.now(), requestFrame: (fn) => requestAnimationFrame(fn), cancelFrame: (h) => cancelAnimationFrame(h as number), position: catPosition },
       interact: petCare.interact,
       needsBowlConfirm: petCare.needsBowlConfirm,
       setTimer: (fn, ms) => window.setTimeout(fn, ms),
@@ -232,7 +237,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
       ctrl.dispose();
       if (homeRef.current === ctrl) homeRef.current = null;
     };
-  }, [adoptedId, petCare]);
+  }, [adoptedId, petCare, catPosition]);
 
   useEffect(() => petCare.start(), [petCare]);
   // 已領養貓的 Game Session：啟動用存檔的 GameState；新領養由共用流程建立並寫入存檔。
@@ -251,7 +256,16 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
 
   // 首頁顯示期間，沒互動時的動作由 Game Core 決定。
   const atHome = adoptedId !== null && route === 'FLOW';
-  useEffect(() => (atHome ? petCare.playIdle((pose) => homeRef.current?.setBasePose(pose)) : undefined), [atHome, adoptedId, petCare]);
+  useEffect(() => {
+    if (!atHome) return undefined;
+    const ctrl = homeRef.current;
+    ctrl?.setVisible(true);
+    const stopIdle = petCare.playIdle((pose) => homeRef.current?.setBasePose(pose));
+    return () => {
+      stopIdle();
+      ctrl?.setVisible(false);
+    };
+  }, [atHome, adoptedId, petCare]);
 
   useEffect(() => {
     if (notice === null) return undefined;
@@ -485,6 +499,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
           notice={futureLocked ? FUTURE_SAVE_NOTICE : notice}
           futureLocked={futureLocked}
           stageRef={stageRef}
+          catPosition={catPosition}
           onStageReady={onStageReady}
           onPet={(region) => void homeRef.current?.pet(region)}
           onPlay={() => void homeRef.current?.play()}

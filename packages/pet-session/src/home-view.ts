@@ -1,8 +1,9 @@
 /** 首頁畫面狀態的共用推導（手機與網頁顯示一致，#338）。 */
+import { touchRegion, type TouchBodyPose, type TouchRegion } from '@shinuan/cat-rive-bridge';
 import type { BowlKind, HomeCareView } from './home-care';
 import { ANIM_PET, ANIM_PLAY, type HomeState } from './home-controller';
 import type { HomePose } from './home-pose';
-import type { HomeBowlId, HomeBowlLevels } from './home-room';
+import { catRoomRect, HOME_ROOM_SIZE, type HomeBowlId, type HomeBowlLevels } from './home-room';
 
 /** 首頁照護按鈕文字。 */
 export const HOME_ACTION_LABELS = { pet: '摸頭', play: '玩耍', eat: '餵食', water: '喝水', sleep: '睡覺', wake: '醒來' } as const;
@@ -24,6 +25,12 @@ export function homeCueIcon(home: HomeState): HomePose['iconId'] {
 /** 毛線球正在滾動（玩家按玩耍或點球）。 */
 export function isBallRolling(home: HomeState): boolean {
   return home.coreAnimIndex === ANIM_PLAY;
+}
+
+/** 房間裡的一點落在貓身上的哪個部位；貓走到碗前面時，點到貓就算摸貓。 */
+export function catRegionAt(point: { readonly x: number; readonly y: number }, catOffset: number, pose: TouchBodyPose): TouchRegion | null {
+  const cat = catRoomRect();
+  return touchRegion(point.x - cat.left - catOffset * HOME_ROOM_SIZE.width, point.y - cat.top, cat.width, cat.height, pose);
 }
 
 export const BOWL_KIND: Readonly<Record<HomeBowlId, BowlKind>> = { food_bowl: 'food', water_bowl: 'water' };

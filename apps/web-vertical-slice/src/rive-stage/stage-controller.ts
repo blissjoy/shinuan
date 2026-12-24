@@ -89,6 +89,8 @@ export interface CatStage {
   applyAction(patch: StageVmPatch): void;
   /** 套用沒互動時的姿勢（數值由 `@shinuan/pet-session` 算好，照寫，不另行推導表情）。寫入失敗拋 {@link StageError}('contract')。 */
   applyPose(rive: RiveValues): void;
+  /** 走動時的轉身值；套用下一個姿勢或動作時歸零。 */
+  setTurn(turnDir: number): void;
   /**
    * #188／D-263-60 W2：由 Game Core `display.isHealthCritical` 推入危急旗標（#338）；預設 false。
    * 值改變即寫入 `isHealthCritical` 並重新推導表情；其後 applyAction 的 patch 內 isHealthCritical 一律以此值為準。
@@ -315,6 +317,13 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
       curSleeping = rive.isSleeping;
       curHissing = false;
       curYawn = false;
+      syncMotion();
+    },
+    setTurn: (turnDir) => {
+      if (disposed) return;
+      setNumber('turnDir', turnDir);
+      patched.turnDir = turnDir;
+      lastFrame.turnDir = turnDir;
       syncMotion();
     },
     applyAction: (patch: StageVmPatch) => {
