@@ -68,6 +68,7 @@
 - Developer 階段完成後：以明列檔案 `git add`、commit、push 任務分支、`gh pr create --base master`（`Closes #<Issue>` 或 `Refs #<Issue>`），commit 與 PR 內文標示角色分工（`AGENTS.md` §6）。
 - **唯一簽署原件＋公開摘要：** 每輪完整交付摘要原件存於 Dropbox `ai-bridge\shinuan\tasks\<Task ID>\dev\delivery-summary.md`（含 Base／Head SHA、PR URL、異動檔案、實際執行指令與結束碼、D 對照表、`## 待 PO 裁定`，並聲明「開發自測不等於獨立 QA 驗收」）；PR 內文與留言僅放經核准之公開摘要，不得含本機路徑或私有設定。
 - **獨立外審不綁工具：** 外審派工單依角色生成，預設送 Codex CLI（不預查額度）；Codex 無法執行或未產出結論時轉 `WAITING_PO`，由 PO 決定是否改以 ChatGPT 網頁版手動送審，不自動切換。任一合格入口對最終 Head 完成有效 `APPROVED` 即可，不需雙重外審；不得以 DEV 自審替代。獨立 QA 執行者與 Part B 是否豁免由 PO 指定（`AGENTS.md` §6、§7）。
+- **併入 `master` 後：** 先比對併入前後 PR 自身的 diff，並列出衝突檔案，再依 `AGENTS.md` §6「併入 `master` 後沿用 QA」判定是否須重做獨立 QA；判定依據、核對結果與沿用之 QA Head SHA 寫入 PR 留言與交付摘要。
 - 建立 PR 後 R2 授權即用盡（除非任務書面授權明載多輪修正上限）；後續修正須依任務授權或 PO 新指示。
 
 ## 5.5 Session 管理（D-TOBE-05）

@@ -64,7 +64,7 @@ PRD 規格不明確、互相矛盾或實作上不可行：**停止相關部分�
 | R0 | 唯讀：讀檔、分析、`git status/diff/log/show/rev-parse`、`gh issue view`／`gh pr view` 等查詢 | 預設允許（仍受 §1.1 禁區保護） |
 | R1 | 寫入任務書面指定的暫存／交接目錄（如 Dropbox `ai-bridge\shinuan\tasks\<Task ID>\`） | 依任務書面範圍 |
 | R2 | 在**任務分支**修改授權檔案、`git add <明列檔案>`、commit、`git push -u origin <任務分支>`、`gh pr create --base master` | PO 對該任務的書面授權（Issue／派工包／`po-decisions.md`）；未載明期限者，PR 建立即授權用盡 |
-| R3-A | PR 合併進 `master` | PO 親自核准；程式碼任務須先經獨立 Reviewer `APPROVED`，再對同一最終 Head SHA 完成獨立 QA `PASS`（純文件任務採結構檢核＋雙段審查） |
+| R3-A | PR 合併進 `master` | PO 親自核准；程式碼任務須先經獨立 Reviewer `APPROVED`，再對同一最終 Head SHA 完成獨立 QA `PASS`（僅併入 `master` 時之 QA 沿用條件見 §6；純文件任務採結構檢核＋雙段審查） |
 | R3-B | 存取 `docs/PO-step-by-step/`、修改 `.gitignore`、改寫歷史／force push、刪除證據、跨 Repo 操作、權限或憑證變更、正式發布 | PO 對具體操作逐次親自核准，不得預先授權 |
 
 無法判定等級時，一律視為較高等級並等待 PO。
@@ -99,6 +99,7 @@ PRD 規格不明確、互相矛盾或實作上不可行：**停止相關部分�
 - 每個正式任務必須有 `po-decisions.md`（MOS3-04），與派工包、唯一簽署之權威交付摘要、QA／Reviewer 報告原件一同存放於 Dropbox `ai-bridge\shinuan\tasks\<Task ID>\`，不放入主 Repo；PR 內文與留言僅放經核准之公開摘要、必要審查證據與可讀定位（不含本機絕對路徑、憑證或私有設定）。
 - **開工前核對（Preflight，D-TOBE-03）：** 依任務規模採大小單分級核對（詳見 `CLAUDE.md` §3 唯一來源），所有任務須留下 `READY`／`BLOCKED` 核對紀錄；既存基準測試失敗不得掩蓋。
 - **程式碼任務順序（PO 2026-11-30 裁定，依 P-08 產品層加嚴並對齊公司 `MOS v0.4` 草案方向）：** 一律執行 **`Dev → Code Review（獨立 Reviewer `APPROVED`）→ 獨立 QA（於針對已 `APPROVED` 同一最終 PR head commit 的獨立 `git worktree` 實測 `PASS`，MOS3-06）→ PO 體驗驗收與 R3-A 合併`**。若 Code Review 退回或獨立 QA 失敗／未完成（`FAIL`／`INCOMPLETE`）並因此修改程式碼致 Head SHA 變更，必須對新 Head SHA 重走 `Code Review → 獨立 QA` 雙門檻；嚴禁以額度不足、`UNVERIFIED`、`CHANGES REQUESTED`、`FAIL`、`INCOMPLETE` 或跳關直接進入一般 `PO_REVIEW`（外審 Codex 無法執行或 PO 指定之 QA 執行者不可用時一律轉 `BLOCKED`／`WAITING_PO` 呈請 PO 留下具名書面裁決）。
+- **併入 `master` 後沿用 QA（PO 2026-12-24，D-263-94；適用 PR #346 之後的 PR）：** PR 因併入 `master` 而 Head SHA 變更時，若同時符合下列條件，新 Head 只須重跑自動測試並重新取得獨立 Code Review `APPROVED`，不重做實機 QA，先前獨立 QA `PASS` 沿用：(1) 沒有衝突，或衝突只在套件設定（`package.json`、`pnpm-lock.yaml`）；(2) 以 diff 核對 PR 自身的增刪內容與併入前一致，並在 PR 留言記錄核對結果與沿用之 QA Head SHA。任一條件不符，須對新 Head SHA 重走 `Code Review → 獨立 QA` 雙門檻。
 - **有條件增量審查與條件式 QA Part B（D-TOBE-09／D-TOBE-10）：** 增量審查須具備可信前輪 Head、結論與影響封閉證據，前提變動或證據不足時恢復完整審查；CI 證據僅可重用同 SHA、可信環境、非效能類確定性結果，不得取代獨立 `git worktree` 實測；每案保留現行最低獨立探索與破壞性檢查要求，必要 Part B 缺失或額度不足不得 `PASS`；Part B 是否執行由 PO 逐輪決定，PO 書面豁免時結論只能記為「Part A PASS／Part B PO 豁免」並列入延後總測試待辦，不得寫成完整 `PASS`。
 - 純文件任務依 `MOS3-02` 以結構／完整性檢核＋雙段獨立審查（獨立內審 → 外部獨立複審，作者不得自審；無獨立人選時轉 `WAITING_PO`）取代軟體 QA。
 - commit 與 PR 內文須標示角色分工（MOS3-07），格式：`Dev=<執行者> / Reviewer=<實際獨立外審執行者> / QA=<實際獨立 QA 執行者，於 Code Review APPROVED 後執行> / Merge 授權=PO`（既有歷史紀錄受可追溯保護）。
