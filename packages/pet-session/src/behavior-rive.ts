@@ -117,4 +117,3 @@ export function composeRive(s: BehaviorSnapshot, now: number, previousCore: numb
   const phase: ExpressionPhase = animationId === 'drowsy' ? 'drowsy' : animationId === 'yawn' ? 'yawn' : null;
   return { rive: riveValues(s, phase, previousCore) };
 }
-

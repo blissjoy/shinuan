@@ -1,6 +1,28 @@
 import { expect, test } from '@playwright/test';
 import { adoptToHome, readVm, startAtHour } from './helpers';
 
+/** 時間固定不動時，Game Core 的隨機種子與決策也固定：此刻的姿勢一定是站立。 */
+const STANDING_AT = new Date(2027, 2, 1, 12, 0, 0);
+
+test('站著時視線跟著滑鼠，離開後放開', async ({ page }) => {
+  await page.clock.setFixedTime(STANDING_AT);
+  await adoptToHome(page);
+  const canvas = page.locator('.stage-canvas');
+  await expect.poll(async () => await readVm(page)).toMatchObject({ coreAnimIndex: 0, localMotionIndex: 0, isSleeping: false });
+  for (const leave of ['pointercancel', 'pointerout'] as const) {
+    await canvas.evaluate((el) => {
+      const b = el.getBoundingClientRect();
+      for (let i = 0; i < 80; i++) el.dispatchEvent(new PointerEvent('pointermove', {
+        bubbles: true, pointerType: 'mouse', clientX: b.left + b.width * i / 100, clientY: b.top + b.height / 4,
+      }));
+    });
+    expect((await readVm(page))['lookX']).toBeCloseTo(0.58, 1);
+    await canvas.dispatchEvent(leave, { pointerType: 'mouse' });
+    expect((await readVm(page))['lookX']).toBe(0);
+  }
+  expect(await readVm(page)).toMatchObject({ coreAnimIndex: 0, isSleeping: false });
+});
+
 test('room touch, food, water and sleep cues', async ({ page }, info) => {
   const id = (value: string) => page.getByTestId(value);
   await startAtHour(page, 12);
@@ -14,16 +36,6 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
       bubbles: true, pointerType: 'mouse', clientX: b.left + b.width * i / 100, clientY: b.top + b.height / 4,
     }));
   });
-  // 站著時視線跟著滑鼠，離開後放開。姿勢由 Game Core 決定，換姿勢的瞬間重試即可。
-  for (const leave of ['pointercancel', 'pointerout'] as const) {
-    await expect(async () => {
-      expect(await read()).toMatchObject({ coreAnimIndex: 0, localMotionIndex: 0, isSleeping: false });
-      await move();
-      expect((await read())['lookX']).toBeCloseTo(0.58, 1);
-      await canvas.dispatchEvent(leave, { pointerType: 'mouse' });
-      expect((await read())['lookX']).toBe(0);
-    }).toPass({ timeout: 30_000 });
-  }
   // 點到貓以外的地方沒有反應。
   await canvas.click({ position: { x: 2, y: 2 } });
   await expect(id('home-feedback')).toHaveText('');
