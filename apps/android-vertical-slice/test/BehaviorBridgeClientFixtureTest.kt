@@ -20,6 +20,7 @@ class BehaviorBridgeClientFixtureTest {
     var sendResult = true
     val sent = ArrayList<String>()
     val logs = ArrayList<String>()
+    val traces = ArrayList<String>()
     val client = BehaviorBridgeClient(
       uptimeMs = { uptime },
       wallMs = { wall() },
@@ -27,6 +28,7 @@ class BehaviorBridgeClientFixtureTest {
       send = { sent.add(it); sendResult },
       log = { logs.add(it) },
       sessionId = sessionId,
+      trace = { traces.add(it) },
     )
 
     fun wall() = wallStart + uptime + wallSkew
@@ -226,6 +228,29 @@ class BehaviorBridgeClientFixtureTest {
       listOf("BRIDGE_DEGRADED enter reason=NO_REACT_INSTANCE", "BRIDGE_DEGRADED exit reason=REPLY"),
       h.logs,
     )
+  }
+
+  @Test
+  fun traceRecordsRttAndTimeoutsWithoutContent() {
+    val h = harness()
+    h.ask(BridgeRequestReason.TICK)
+    h.uptime = 12
+    h.applied(reply(1, null))
+    h.client.onReply(reply(1, null))
+    h.ask(BridgeRequestReason.TICK)
+    h.uptime = 500
+    h.client.checkTimeouts()
+    h.client.onReply("{")
+    assertEquals(
+      listOf(
+        "BRIDGE seq=1 rtt=12 applied=true mode=NORMAL",
+        "BRIDGE seq=1 rtt=12 applied=false reason=NOT_NEWER mode=NORMAL",
+        "BRIDGE_TIMEOUT seq=2 mode=NORMAL",
+        "BRIDGE seq=-1 rtt=-1 applied=false reason=INVALID mode=NORMAL",
+      ),
+      h.traces,
+    )
+    assertEquals(emptyList<String>(), h.logs)
   }
 
   @Test

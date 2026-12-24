@@ -5,9 +5,25 @@
  * 參數約定：seed 用 `value`（亦接受 `seed`）；pair 用 `father`、`mother`；adopt 用 `name`（缺省由 App 用預設名）。
  * #212 PR-3：`r1-test-mode`（`value=on|off`）與 `r1-clear` 會改育種紀錄，測試工具旗標為假時一律回
  * `TEST_TOOLS_DISABLED`（不呼叫 App 動作）；`r1-status`、`litter-digest` 為唯讀。
+ * #325 PR-2c：`bridge-fault`（`value=stop|delay|off`，delay 另需 `ms`=1～1000 整數）與 `health-test`（`value=on|off`）
+ * 同樣只在測試工具旗標為真時呼叫 App 動作。
  */
 
+import type { BridgeFault } from '../overlay/behavior-bridge-install';
 import type { ParsedDeepLink } from './deeplink';
+
+/** `bridge-fault` 的延遲上限（毫秒）；延遲以同步忙等實作，不可過長。 */
+export const BRIDGE_FAULT_MAX_DELAY_MS = 1000;
+
+function parseBridgeFault(params: Readonly<Record<string, string>>): BridgeFault | string {
+  const v = (params.value ?? '').toLowerCase();
+  if (v === 'stop' || v === 'off') return { kind: v };
+  if (v !== 'delay') return '參數 value 必須為 stop、delay 或 off';
+  const raw = params.ms ?? '';
+  const ms = Number(raw);
+  if (!/^\d+$/.test(raw) || ms < 1 || ms > BRIDGE_FAULT_MAX_DELAY_MS) return `參數 ms 必須為 1～${BRIDGE_FAULT_MAX_DELAY_MS} 的整數`;
+  return { kind: 'delay', ms };
+}
 
 export type HomeCmd = 'pet' | 'eat' | 'sleep' | 'wake' | 'water';
 
@@ -35,6 +51,10 @@ export interface DeepLinkActions {
   r1Clear?(): ActionOutcome | Promise<ActionOutcome>;
   /** #212 PR-3：目前一胎的 seed、隻數與內容摘要雜湊；唯讀。 */
   litterDigest?(): ActionOutcome | Promise<ActionOutcome>;
+  /** #325 PR-2c：讓懸浮窗橋接回覆停止／延遲／恢復（只在測試工具旗標為真時呼叫）。 */
+  bridgeFault?(fault: BridgeFault): ActionOutcome | Promise<ActionOutcome>;
+  /** #325 PR-2c：健康顯示暫視為危急值／還原（只在測試工具旗標為真時呼叫）。 */
+  healthTest?(enabled: boolean): ActionOutcome | Promise<ActionOutcome>;
 }
 
 export type DeepLinkLog = (event: string, data: unknown) => void;
@@ -117,6 +137,29 @@ export async function handleDeepLink(
       case 'litter-digest':
         outcome = actions.litterDigest ? await actions.litterDigest() : { ok: false, error: '未提供 litterDigest' };
         break;
+      case 'bridge-fault': {
+        if (!testTools) {
+          outcome = { ok: false, error: TEST_TOOLS_DISABLED };
+          break;
+        }
+        const fault = parseBridgeFault(params);
+        if (typeof fault === 'string') outcome = { ok: false, error: fault };
+        else outcome = actions.bridgeFault ? await actions.bridgeFault(fault) : { ok: false, error: '未提供 bridgeFault' };
+        break;
+      }
+      case 'health-test': {
+        if (!testTools) {
+          outcome = { ok: false, error: TEST_TOOLS_DISABLED };
+          break;
+        }
+        const v = (params.value ?? '').toLowerCase();
+        if (v !== 'on' && v !== 'off') {
+          outcome = { ok: false, error: '參數 value 必須為 on 或 off' };
+          break;
+        }
+        outcome = actions.healthTest ? await actions.healthTest(v === 'on') : { ok: false, error: '未提供 healthTest' };
+        break;
+      }
       default:
         outcome = { ok: false, error: `未知指令 ${String(cmd)}` };
     }

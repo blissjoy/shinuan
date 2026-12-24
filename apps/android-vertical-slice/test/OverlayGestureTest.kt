@@ -65,7 +65,7 @@ class OverlayGestureTest {
     override fun onPosition(centerX: Float, footY: Float) {}
   }
 
-  @Test fun interruptedDragBreaksHeadTapSequence() {
+  @Test fun interruptedDragEndsOnceAndNextTapIsFresh() {
     for ((action, count, id) in listOf(
       Triple(ACTION_POINTER_DOWN, 2, 7), Triple(ACTION_POINTER_UP, 2, 7),
       Triple(ACTION_CANCEL, 1, 7), Triple(ACTION_MOVE, 2, 7),
@@ -74,10 +74,7 @@ class OverlayGestureTest {
       val app = FakeBridge()
       val engine = app.engine(output)
       val calls = mutableListOf<String>()
-      // Service gates drag start on engineActive. Keep the first tap live
-      // so onDragStart's reset cannot mask a missing cancellation.
       val stream = OverlayTouchStream(10f,
-        { calls.add("cancel"); engine.cancelTapSequence() },
         { calls.add("start") }, { calls.add("end"); engine.onDragEnd() })
       fun send(a: Int, n: Int = 1, pointer: Int = 7) {
         stream.handle(a, n, pointer, if (a == ACTION_MOVE) 12f else 0f, 0f,
@@ -94,7 +91,7 @@ class OverlayGestureTest {
         send(ACTION_UP)
         send(ACTION_DOWN, 1, 8)
       }
-      assertEquals(listOf("tap", "start", "move", "cancel", "end"), calls)
+      assertEquals(listOf("tap", "start", "move", "end"), calls)
       send(ACTION_UP, 1, 8)
       assertEquals(listOf("head", "head"), app.touches)
       assertEquals(2, calls.count { it == "tap" })
@@ -109,10 +106,8 @@ class OverlayGestureTest {
       val app = FakeBridge()
       val engine = app.engine(output)
       var ends = 0
-      var cancels = 0
       var taps = 0
-      val stream = OverlayTouchStream(10f,
-        { cancels++; engine.cancelTapSequence() }, engine::onDragStart,
+      val stream = OverlayTouchStream(10f, engine::onDragStart,
         { ends++; engine.onDragEnd() })
       fun send(a: Int) = stream.handle(a, if (a == ACTION_POINTER_DOWN) 2 else 1, 7,
         if (a == ACTION_MOVE) 12f else 0f, 0f,
@@ -126,7 +121,6 @@ class OverlayGestureTest {
       send(ACTION_UP)
       assertEquals(BehaviorState.FALLING, engine.state)
       assertEquals(1, ends)
-      assertEquals(if (action == ACTION_UP) 0 else 1, cancels)
       assertEquals(1, taps)
       repeat(14) { engine.tick(.05f) } // 700 ms: landed, within the 800 ms double-tap window
       send(ACTION_DOWN)

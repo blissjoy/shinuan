@@ -256,9 +256,6 @@ class DesktopBehaviorEngine internal constructor(
     if (!landed) request(BridgeRequestReason.DRAG_END)
   }
 
-  /** 連點判斷已移到 App 端，此處無狀態可取消；呼叫端（CatOverlayService）於批 6 移除後一併刪除。 */
-  fun cancelTapSequence() {}
-
   /** tick 丟出例外後的安全復原：非拖曳中一律改回落（落地後回到正常循環），避免卡在壞狀態反覆丟例外。 */
   fun recoverAfterError() {
     if (state == BehaviorState.DRAGGING) return

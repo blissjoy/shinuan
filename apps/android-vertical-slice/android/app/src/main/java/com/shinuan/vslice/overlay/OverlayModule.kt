@@ -274,6 +274,12 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
     promise.resolve(m)
   }
 
+  /** App 端 Game Core 的回覆（JSON）；轉主執行緒交給執行中的 Service，不在或已停止時忽略。 */
+  @ReactMethod
+  fun submitBehaviorDecision(replyJson: String) {
+    Handler(Looper.getMainLooper()).post { CatOverlayService.deliverBridgeReply(replyJson) }
+  }
+
   // NativeEventEmitter 需要
   @ReactMethod
   fun addListener(eventName: String) {}
@@ -309,6 +315,7 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
   companion object {
     const val NAME = "ShinuanOverlay"
     const val EVENT_STATE_CHANGED = "ShinuanOverlayStateChanged"
+    const val EVENT_BEHAVIOR_REQUEST = "ShinuanBehaviorRequest"
     private const val TAG = "OverlayModule"
     private val SAFE_UNIQUE_NAME = Regex("^[A-Za-z0-9_-]+$")
     private val RES_NAME = Regex("^[a-z0-9_]+$")
@@ -327,6 +334,22 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
         rc.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java).emit(EVENT_STATE_CHANGED, m)
       } catch (e: Exception) {
         Log.w(TAG, "emitState 失敗：${e.message}")
+      }
+    }
+
+    /** 送出行為橋接請求；沒有有效 React 實例或拋錯時回 false（客戶端據此降級）。 */
+    fun emitBehaviorRequest(payload: String): Boolean {
+      return try {
+        val rc = reactContextRef?.get()
+        if (rc == null || !rc.hasActiveReactInstance()) {
+          false
+        } else {
+          rc.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java).emit(EVENT_BEHAVIOR_REQUEST, payload)
+          true
+        }
+      } catch (e: Exception) {
+        Log.w(TAG, "emitBehaviorRequest 失敗：${e.message}")
+        false
       }
     }
   }

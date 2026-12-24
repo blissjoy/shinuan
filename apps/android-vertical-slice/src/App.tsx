@@ -21,7 +21,7 @@ import {
   type OverlayController,
   type OverlayState,
 } from './overlay/overlay-bridge';
-import { planSessionAttach, sessionLifecycle } from './overlay/behavior-bridge-install';
+import { bridgeTestControls, planSessionAttach, sessionLifecycle } from './overlay/behavior-bridge-install';
 import { sessionHost } from './game-session/session-host';
 import {
   commitFlowResult,
@@ -285,6 +285,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const [corrupt, setCorrupt] = useState<string | null>(boot.corruptReason);
   const [needs, setNeeds] = useState<NeedsAndCoins | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  /** #325 PR-2c：`health-test` 切換後觸發重繪。 */
+  const [, setTestRevision] = useState(0);
   /** D-263-39：存檔版本較新時為 true（首頁顯示提示並停用互動，不覆寫存檔）。 */
   const [futureLocked, setFutureLocked] = useState(boot.save.kind === 'future');
 
@@ -318,7 +320,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     if (sess === null) return;
     // N1：讀 getViewModel() 的同步例外也不得成為未處理 rejection。
     try {
-      void criticalPusher.sync(sess.getEngine().getViewModel().display.isHealthCritical).catch(() => undefined);
+      void criticalPusher.sync(bridgeTestControls.displayCritical(sess.getEngine().getViewModel().display.isHealthCritical)).catch(() => undefined);
     } catch (e) {
       logEvent('GAME_SESSION', { message: `讀取危急旗標失敗：${e instanceof Error ? e.message : String(e)}` });
     }
@@ -867,6 +869,16 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       if (!l) return { ok: false, error: '目前沒有一胎資料' };
       return { ok: true, data: { litterSeed: cutSeed(l.litterSeed), kittens: l.kittens.length, digest: fnv1a32(JSON.stringify(l.kittens.map((k) => k.kitten))) } };
     },
+    bridgeFault: (fault) => {
+      bridgeTestControls.setFault(fault);
+      return { ok: true, data: fault };
+    },
+    healthTest: (enabled) => {
+      bridgeTestControls.setHealthTest(enabled);
+      setTestRevision((n) => n + 1);
+      syncCriticalRef.current();
+      return { ok: true, data: { healthTest: enabled } };
+    },
     home: async (a) => {
       const ctrl = homeRef.current;
       if (!ctrl) return { ok: false, error: '尚未進入 Home（尚無領養的小貓）' };
@@ -1054,7 +1066,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           onEat={() => void homeRef.current?.eat()}
           onSleepToggle={() => void (home.isSleeping ? homeRef.current?.wake() : homeRef.current?.sleep())}
           onWater={() => void homeRef.current?.water()}
-          needs={needs}
+          needs={needs === null ? null : bridgeTestControls.displayNeeds(needs)}
           notice={futureLocked ? FUTURE_SAVE_NOTICE : notice}
           futureLocked={futureLocked}
           overlay={

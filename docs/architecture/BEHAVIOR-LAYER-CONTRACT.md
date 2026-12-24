@@ -10,7 +10,7 @@
 
 三層：L1 行為決策（Game Core，**只在 App 的 JS 執行，包含懸浮窗的決策**）、L2 移動物理（提案 `@shinuan/motion-physics`，TS 一份、Kotlin 移植一份）、L3 播放（`cat-rive-bridge`／Kotlin 播放端）。另有「編排」，依 B2 切分為兩部分（見 §2）：(a) 純映射函式（置於 `@shinuan/motion-physics` 子路徑，D-263-15）；(b) 執行迴圈（呼叫 `evaluateBehavior` 與 `stepMotion`，置於 App／橋接宿主層）。
 
-既有型別來源（本表與 §3.2 行號已依 `#325` PR-2b 更新，D-263-76；其餘段落之行號仍為基準 `3fd4a4a`）：
+既有型別來源（本表與 §3.2 行號已依 `#325` PR-2b、PR-2c 更新，D-263-76、D-263-81；其餘段落之行號仍為基準 `3fd4a4a`）：
 
 | 型別 | 位置 |
 | --- | --- |
@@ -20,14 +20,15 @@
 | `PetViewModel`、`PetViewModelBehavior` | `packages/contracts/src/view-model.ts:38`、`:19` |
 | `Clock`、`RandomGenerator` | `packages/contracts/src/ports.ts:11`、`:19` |
 | `BehaviorStimulus`、`BehaviorRuntimeState`、`BehaviorEvaluation`、`EvaluateBehaviorInput` | `packages/game-core/src/engine/behavior/behavior-engine.ts:80`、`:91`、`:123`、`:140` |
-| `evaluateBehavior`、`BehaviorEngine`、`toBehaviorStimulus`、`isSleepPeriod` | 同檔 `:533`、`:901`、`:404`、`:310` |
+| `evaluateBehavior`、`BehaviorEngine`、`toBehaviorStimulus`、`isSleepPeriod` | 同檔 `:533`、`:902`、`:404`、`:310` |
 | `BEHAVIOR_CONSTANTS` | `packages/game-core/src/engine/behavior/constants.ts:10` |
 | `CatMainSMInputs`／`CatMainVMProperties`（12 屬性） | `packages/cat-rive-bridge/src/state-machine.ts:49`、`:66` |
 | `LocalInteractionInput` | 同檔 `:28` |
 | `CORE_ANIM_INDEX_MAP`（21 支，0～20）、`LOCAL_MOTION_INDEX_MAP`（none／run_chase／jump_prep／jump_air／land_squash／belly_roll） | `packages/cat-rive-bridge/src/constants.ts:217`、`:285` |
-| Kotlin `BehaviorOutput`、`BehaviorState`（17 值）、`PerchPlatform`、`PerchKind` | `.../overlay/DesktopBehaviorEngine.kt:25`、`:34-35`；`.../overlay/PerchGrid.kt:27`、`:25`（路徑前綴 `apps/android-vertical-slice/android/app/src/main/java/com/shinuan/vslice`） |
+| Kotlin `BehaviorOutput`、`BehaviorState`（`#325` PR-2c 起只剩 7 個物理相位名稱）、`PerchPlatform`、`PerchKind` | `.../overlay/DesktopBehaviorEngine.kt:31`、`:41`；`.../overlay/PerchGrid.kt:27`、`:25`（路徑前綴 `apps/android-vertical-slice/android/app/src/main/java/com/shinuan/vslice`） |
 | Kotlin L2 型別與步進（`#324` PR-2）：`MotionTypes`、`MotionConstants`、`MotionGeometry`、`MotionState`、`MotionStepper`、`MotionRandom`；L3 播放 `OverlayPlayback` | `.../overlay/motion/*.kt`；`.../overlay/OverlayPlayback.kt` |
-| Kotlin `OverlayModule`（`addListener` 空實作、`emitState` 以 `DeviceEventManagerModule.RCTDeviceEventEmitter` 發事件） | `.../overlay/OverlayModule.kt:279`、`:319-327` |
+| Kotlin `OverlayModule`（`addListener` 空實作、`emitState`、`emitBehaviorRequest` 以 `DeviceEventManagerModule.RCTDeviceEventEmitter` 發事件；`submitBehaviorDecision` 收回覆） | `.../overlay/OverlayModule.kt:285`、`:326`、`:341`、`:279` |
+| 橋接訊息與處理器（`#325` PR-2c） | App：`apps/android-vertical-slice/src/overlay/behavior-bridge-{protocol,handler,install}.ts`、`src/game-session/session-host.ts`；Kotlin：`.../overlay/bridge/{BehaviorBridgeClient,BridgeProtocol,BridgeTuning}.kt` |
 
 註（`#324` PR-2）：上表行號為拆層後位置；本文其他段落引用的 `DesktopBehaviorEngine.kt`、`PerchGrid.kt` 行號是移植出處，以 `3e19dc1` 版本為準。
 
@@ -73,7 +74,7 @@ Kotlin 懸浮窗：L2（Kotlin 移植）＋ L3 播放 ＋ 橋接客戶端（§7�
 | 點頭部 region | `PetCatCommand`（`type:'PetCat'`） | D-263-09：App 端經 Economy 路徑改變需求並計積分（見 §12）；懸浮窗觸碰同樣計入需求與積分（D-263-17），經橋接由 App 端轉為同一指令。UNVERIFIED：`toBehaviorStimulus` 與 Economy 指令流程的銜接細節（未逐行讀 App 指令流程） |
 | 點背部／尾巴 region | `PokePetCommand` | 閉區間 `[now-10000, now]` 內 `> 3` 次觸發（`constants.ts:17-18`）；region 判定在 L3，戳計數在 L1 |
 | 餵食／喝水／玩耍 UI | `FeedPetCommand`／`DrinkWaterCommand`／`PlayWithPetCommand` | 既有 |
-| L2 事件 `Landed` | `TriggerLandingCommand{ dropHeightRatio }` | 須 `> 0.25`（`constants.ts:19`）才觸發 Priority 90；進行中之跳台決策則於任何高度比之落地結束（D-263-71(2)）。Kotlin 現況無此轉換（Preflight E-2，UNVERIFIED） |
+| L2 事件 `Landed` | `TriggerLandingCommand{ dropHeightRatio }` | 須 `> 0.25`（`constants.ts:19`）才觸發 Priority 90；進行中之跳台決策則於任何高度比之落地結束（D-263-71(2)）。懸浮窗只有拖曳放手與平台消失之落下帶實際高度比；自主跳躍、放養啟動、尺寸變更、錯誤復原之落下一律 `0`（D-263-81、D-263-84） |
 
 ### 3.2 輸出（既有）
 
@@ -81,7 +82,7 @@ Kotlin 懸浮窗：L2（Kotlin 移植）＋ L3 播放 ＋ 橋接客戶端（§7�
 
 ### 3.3 呼叫節奏
 
-**執行迴圈**（App／橋接宿主層，見 §2；非 motion-physics 子路徑）須在「每個 L1 刺激」與「每個 L2 tick」呼叫 `evaluateBehavior`（`behavior-engine.ts:381` 註解要求含動畫結束時間點附近）。建議 L1 以固定 100 ms 節拍呼叫，而非每幀（提案；UNVERIFIED：`evaluateBehavior` 單次成本與每幀呼叫之影響未量測）。懸浮窗的 L1 呼叫節拍即橋接請求節拍（§7.3）。
+**執行迴圈**（App／橋接宿主層，見 §2；非 motion-physics 子路徑）須在「每個 L1 刺激」與「每個 L2 tick」呼叫 `evaluateBehavior`（`behavior-engine.ts:381` 註解要求含動畫結束時間點附近）。建議 L1 以固定 100 ms 節拍呼叫，而非每幀（提案；UNVERIFIED：`evaluateBehavior` 單次成本與每幀呼叫之影響未量測）。懸浮窗的 L1 呼叫節拍即橋接請求節拍：每 1000 ms 一次，動作結束、觸碰、落地、拖曳放開立即送出（D-263-61 P-9 B；§7.5）。
 
 ## 4. L2 移動物理介面（提案）
 
@@ -205,7 +206,7 @@ export interface PlaybackFrame {
 
 Game Core `animationId` 取自 `behavior.ts:12-51` 之 21 支正式清單。Rive 欄對應 `CatMainVM` 屬性（`state-machine.ts:49-63`）；`coreAnimIndex` 的整數值於 `packages/cat-rive-bridge/src/constants.ts:217`（`CORE_ANIM_INDEX_MAP`），本表不重抄（避免第二份來源）。
 
-| Game Core（priority／animationId） | L2 `MotionIntent`／`MotionPhase` | Kotlin `BehaviorState`（現況） | Rive `CatMainVM` |
+| Game Core（priority／animationId） | L2 `MotionIntent`／`MotionPhase` | Kotlin `BehaviorState`（`#325` PR-2c 前之歷史對照；現已移除非物理狀態，一律依回覆播放） | Rive `CatMainVM` |
 | --- | --- | --- | --- |
 | 100 CRITICAL（需求危急）`crouch_alert` 等（以 `constants.ts` 決策表為準） | `hold` | 無對應（Kotlin 無 Priority 100） | `coreAnimIndex`、`isHealthCritical`、`tailStateIndex`；眼皮／嘴型由 `deriveExpressionIndices` 派生 |
 | 90 NEGATIVE（`turn_back_angry`，`soundId=hiss`，4000 ms） | `hold` | `HISS` | `coreAnimIndex`、`tailStateIndex=fast_whip`、嘴型 `hiss_angry`（`state-machine.ts:333`） |
@@ -309,7 +310,7 @@ Game Core `animationId` 取自 `behavior.ts:12-51` 之 21 支正式清單。Rive
 | K2（**已否決**） | 懸浮窗服務內嵌 Hermes 執行 TS | 服務常駐記憶體與看門狗成本未評估；且 D-263-13 已定橋接 |
 | K3（**採用，即 D-263-13 做法 3**） | 懸浮窗經既有 `OverlayModule` 事件通道向 App JS 的 Game Core 請求決策；點擊本地先反應、逾時以本地簡單反應頂替 | 規則只有 Game Core 一份；懸浮窗不需寵物狀態快照；依賴 App JS 可用性，故需降級（§9） |
 
-### 7.2 契約型別（提案）
+### 7.2 契約型別（提案；最終欄位見 §7.5）
 
 通道：Kotlin→JS 沿用 `DeviceEventManagerModule.RCTDeviceEventEmitter` 事件（`OverlayModule.kt:319-327` 之 `emitState` 已採此法，`addListener`／`removeListeners` 於 `:279-282`）；JS→Kotlin 以新增 `@ReactMethod`（spike 以 `probeReply(seq)` 驗證可行）。事件名與方法名為提案。
 
@@ -350,16 +351,16 @@ export interface BehaviorReply {
 1. Kotlin 持有「最新已送出序號」`latestSeq`。回覆 `seq < latestSeq` 一律丟棄（過時），除非屬下條。
 2. 含 `stimuli` 非空的請求（觸碰、落地）其回覆即使逾時才到，只要 `seq` 是「最後一個含刺激的請求」、距送出 `<= 1500 ms`（提案）**且 `reply.seq > lastAppliedSeq`**（Kotlin 持有「最近已套用回覆序號」，防止較舊的遲到回覆覆蓋已套用的較新回覆；NB4），仍套用（因 L1 狀態已被該刺激推進，丟棄會令 Game Core 與畫面不一致）；超過則丟棄並於診斷輸出記錄。
    **例：** 依序送出 s5（觸碰）、s6（tick）、s7（觸碰），s5、s7 都逾時。只有 s7 是「最後一個含刺激的請求」：s7 回覆在送出後 1500 ms 內到達、且 `7 > lastAppliedSeq` 就套用；s5 回覆不論何時到都丟棄（App 端 L1 狀態已被 s5 的刺激推進，s7 的回覆是在其後算出，已含其效果）。若 s7 回覆先套用（`lastAppliedSeq = 7`），之後才到的 s5、s6 回覆一律丟棄。若之後又送出 s8（觸碰），s7 不再是最後一個含刺激的請求，其遲到回覆也改為丟棄。
-3. App 端對同一 `seq` 重複送達須冪等（同回覆）；`seq` 倒退（Kotlin 服務重啟）時 App 端以 `schemaVersion`＋啟動識別重置（細節 UNVERIFIED，`#325` 定）。
+3. App 端對同一 `seq` 重複送達須冪等（同回覆）；`seq` 倒退（Kotlin 服務重啟）時 App 端以啟動識別 `sessionId` 重置（§7.5）。
 
 ### 7.3 逾時、頂替與節拍
 
 - **逾時門檻：約 150 ms**（D-263-13）。依 spike（Galaxy S21、release、Hermes，空運算）：前景閒置 p50 1.88／p95 3.00／max 4.11 ms；背景 5 分鐘 324 筆 p50 2.66／p95 5.66／max 43.63 ms；螢幕關閉 45 秒 38 筆 p50 2.11／p95 7.79／max 8.51 ms；以上各情境 timeout（2 秒）均為 0。JS 被 300 ms 同步迴圈佔住時 p95 54.71 ms、max 213.18 ms（超過 150 ms 門檻，故逾時頂替必須存在）。
 - **本地先反應：** 觸碰發生當下，Kotlin 立即播放本地反應（沿用現有 L3 本地生命動畫與觸控反應，例如傾斜、看向觸點），不等回覆；回覆到達後才切換為 L1 決定的動畫。
 - **本地頂替：** 請求逾時（150 ms 內無對應回覆）時，Kotlin 以「本地簡單反應」頂替：維持目前 `animationId`，觸碰類刺激播放本地輕反應（例如 `pet` 動畫的視覺部分）但**不得**改變需求、積分或視為已觸發哈氣；頂替結果不寫入任何 Game Core 狀態。遲到回覆依 §7.2 第 2 條處理。
-- **節拍：** `reason='tick'` 請求以 100 ms 為上限頻率（提案；與 §3.3 一致）；`reason='anim_end'` 於 `endsAt` 附近送出。背景時 JS 計時器會被暫停（spike 觀察 2：背景下 JS `setInterval` 忙迴圈 0 次），因此 App 端處理器**不得依賴 JS 計時器**，只在收到請求事件時求值；時間推進以請求的 `nowMs` 為準，並經下列「時鐘容錯」夾值後傳入 L1。
+- **節拍：** `reason='tick'` 每 1000 ms 一次，自最近一次送出任何請求起算（D-263-61 P-9 B，取代原 100 ms 提案）；`reason='anim_end'` 於 `endsAt` 到期送出一次。背景時 JS 計時器會被暫停（spike 觀察 2：背景下 JS `setInterval` 忙迴圈 0 次），因此 App 端處理器**不得依賴 JS 計時器**，只在收到請求事件時求值；時間推進以請求的 `nowMs` 為準，並經下列「時鐘容錯」夾值後傳入 L1。
 - **`endsAt === null`：** 回覆 `endsAt` 為 `null`（條件持續型，如 CRITICAL、SLEEP）時，Kotlin 不排程 `reason='anim_end'` 請求，只靠 `tick` 與刺激請求更新。
-- **共用 runtime state 與時鐘容錯（回應 B4；Manager 提案，待審，非 PO 已裁定；以下第 1～5 點全部屬此待審提案，PO 核准前 `#325` 不得視為已定案）：**
+- **共用 runtime state 與時鐘容錯（回應 B4；已依 D-263-20、D-263-61 P-3 B 採用並於 `#325` PR-2c 落地；大幅回退之後續處理見 §7.5）：**
   1. **單一實例：** App 前景 UI 與橋接處理器**共用同一個** `BehaviorRuntimeState`（由 §2 執行迴圈持有，不分持兩份），所有 `evaluateBehavior` 呼叫（前景 UI 刺激、橋接請求、tick）都經同一個串行入口（App JS 單執行緒，以呼叫順序串行；不得並行）。
   2. **判斷順序與 `now` 的決定（R2-B2 修正）：** 處理器先判第 3 點（真實校時回退），未成立才夾值。`behavior-engine.ts:392-394` 在 `now < state.lastEvaluatedAt` 時拋 `BehaviorEngineError('CLOCK_ROLLBACK')`；小幅倒退以 `effectiveNow = max(來源時間, state.lastEvaluatedAt)` 夾值（前景來源時間用 `Clock.now()`，橋接用 `req.nowMs`），使「跨執行緒晚到數毫秒」不觸發該例外。**所有傳入 `evaluateBehavior` 的 `stimuli[].timestamp` 必須同步改用 `effectiveNow`**（含經 Economy 路徑轉入之 `PetCatCommand` 等指令，不得保留早於 `effectiveNow` 的原始時間戳），因 `assertStimuli` 要求 `timestamp === now`（`behavior-engine.ts:190`；不符拋 `INVALID_STIMULUS`），否則觸碰或落地刺激會被第 4 點 `try/catch` 吞掉而靜默遺失。夾值後的時間只用於呼叫 L1，不寫回懸浮窗；`BehaviorReply` 不因夾值新增任何欄位，`endsAt` 依夾值後的時間計算。
   3. **真實校時回退（優先於第 2 點判斷）：** 若 `state.lastEvaluatedAt !== null` 且 `lastEvaluatedAt - 來源時間 > ROLLBACK_RESET_MS`（提案初值 **5000 ms**，Manager 提案，`#325` 實機調校；初值取小以免 5～59 秒 NTP 回撥使 `effectiveNow` 凍結過久而計時型動畫不結束），視為裝置時鐘被調整：處理器以 `createBehaviorRuntimeState()`（`behavior-engine.ts:260`）重建整份 `BehaviorRuntimeState`：全部欄位回到初始值（`lastEvaluatedAt`、`activeDecision`、`activeCategory`、`activePriority`、`activeVariant`、`activeStartedAt`、`activeEndsAt`、`pendingFollowUp`、`negativeCooldownEndsAt`、`moderateReminderCooldownEndsAt` 為 `null`，`pokeTimestampsMs` 為空陣列）；`PetState` 不重建、不改動。代價（明示接受）：進行中的動作、`pendingFollowUp` 接續、負面冷卻與提醒冷卻、戳窗口都會遺失，由本次呼叫以重建後的 state 重新決策，以**來源時間**作為 `effectiveNow`（`stimuli[].timestamp` 亦同），記診斷輸出，並照常回覆；**不得**讓 `CLOCK_ROLLBACK` 例外傳出至事件通道。未超過門檻者才進入第 2 點夾值（代價：夾值期間 `effectiveNow` 凍結於 `lastEvaluatedAt`，最長 `ROLLBACK_RESET_MS`）。
@@ -371,13 +372,25 @@ export interface BehaviorReply {
 
 spike 為空運算，下列均 UNVERIFIED：長時間（>5 分鐘）背景、Doze／省電模式、廠商殺背景程序、真實 Game Core 決策的 JS 耗時、背景＋JS 忙碌組合（背景計時器暫停，無法以 `setInterval` 製造負載）、螢幕有 PIN 鎖定、背景閒置 43.63 ms 離群值成因。這些在 `#325` 以實機項目驗收；若實機驗收發現不可接受（例如 p95 持續逾 150 ms），須回報 PO 重新裁定（回到 K1 或調整門檻），不得由實作端自行改方案。
 
+### 7.5 `#325` PR-2c 落地之定案
+
+與 §7.2、§7.3 之提案文字不同時，以本節為準。
+
+- **請求新增欄位：** `sessionId`（懸浮窗啟動識別）、`affordances{ canWalk, canJump, onPlatform }`、`reason: 'probe'`。Kotlin 只送 `touch` 與 `landed` 刺激；雙擊 0～800 ms 由 App 端判斷（D-263-61 P-4 B）。
+- **回覆新增欄位：** `sessionId`、`clockState: 'ok' | 'rollback_frozen'`、`rive`（App 端算好的 6 個 `CatMainVM` 數值，Kotlin 照寫；P-5 E1）、選填 `riveFollowUp{ atMs, rive }`（`waking` 由半瞇眼轉哈欠，D-263-83）。格式或版本不符的請求不回覆，由逾時降級處理。
+- **決策識別：** `animationId`＋`startedAt`。同一識別重複到達時不重抽走路方向、不重複起跳。拖曳、落下、蓄力、空中、落地擠壓期間畫面由 L2／L3 負責，回覆保留最新一筆，站穩後才套用。
+- **跳台：** 收到 `jump_to` 起跳一次。未能起跳時立即以高度比 `0` 回報落地，且該請求 `canJump` 為 `false`；落地回報遺失時補送一次（D-263-82、D-263-84）。
+- **時鐘大幅回退：** 重建行為狀態後，來源時間仍早於寵物時間超過 5000 ms 者回 `rollback_frozen`：不推進、不計分；懸浮窗改走簡易模式並照常每 1000 ms 詢問，時間追上後自動恢復（D-263-61 P-3 B）。
+- **存檔：** 觸碰結算照既有互動路徑寫檔；橋接推進時間不逐次寫檔，只在跨日結算後寫一次（D-263-82 Q1）。
+- **Session：** App 畫面與橋接共用同一個 Game Session 與寫入佇列，畫面卸載不清除；重置與換貓須等進行中的寫入結束才清除存檔（P-6 A'）。
+
 ## 8. 規則單一來源（D-263-04／D-263-08／D-263-13）
 
 | 規則類別 | 唯一來源 | 其他端取得方式 |
 | --- | --- | --- |
 | 行為決策常數（優先級門檻、窗口、冷卻、睡眠時段、閒置機率） | `BEHAVIOR_CONSTANTS`（`constants.ts:10`） | App／Web：直接 import。**Kotlin 不持有也不需要**（L1 經橋接） |
 | 互動時長（pet 1500／eat 2000／water 2000／play 2000；D-263-08） | 同上；`INTERACTION_DURATION_MS`（`constants.ts:35`，現為單一值 3000）須改為依指令分欄位 | 其他端不重述；Kotlin 只播放 L1 回覆的 `durationMs`；TC-05 等預期值**僅依此**同步修改，其他預期值不動 |
-| 睡眠判定（23:00～07:00） | `isSleepPeriod`（`behavior-engine.ts:222`）＋`SLEEP_START_HOUR`／`SLEEP_END_HOUR` | 僅 App JS；Kotlin 不判斷 |
+| 睡眠判定（23:00～07:00） | `isSleepPeriod`（`behavior-engine.ts:310`）＋`SLEEP_START_HOUR`／`SLEEP_END_HOUR` | 僅 App JS；Kotlin 不判斷 |
 | 物理常數（重力、跳躍、MAX_DT_MS、行走速度） | `@shinuan/motion-physics`（`#324`） | 兩端各自持有常數（TS：`@shinuan/motion-physics`；Kotlin：`overlay/motion/MotionConstants.kt`），執行期都不讀檔；`tests/fixtures/behavior-layer/constants/motion-constants.json` 為比對基準，TS 與 Kotlin 各以測試核對自身常數與此 JSON 一致（D-263-52 P-4）；來源初值取自 Kotlin 現行常數（`PerchGrid.kt`、`DesktopBehaviorEngine.kt` companion） |
 | 觸控橢圓與反應表 | `packages/cat-rive-bridge/src/touch.ts` | Kotlin 移植＋fixture |
 | 生命動畫（眨眼、張望、轉身、尾巴）參數 | `packages/cat-rive-bridge/src/life-motion.ts` | Kotlin `LifeMotion.kt` 既有移植，沿用並補 fixture（UNVERIFIED：兩份是否逐行語意一致） |
@@ -388,16 +401,16 @@ D-263-13 後決策在 App 執行，懸浮窗不需要也不保存寵物狀態快
 
 ### 9.1 何謂「不可用」
 
-下列任一成立即視為降級（提案）：(a) `OverlayModule` 無有效 React 實例（spike 的 `NO_REACT_INSTANCE` 情況，實測 0 次但屬可能）；(b) 連續 3 個請求逾時（已由 D-263-18／O-12 採為初值，`#325` 實機調整）；(c) 回覆 `schemaVersion` 不相容。恢復條件：收到任何有效且序號符合的回覆，即離開降級。
+下列任一成立即視為降級（提案）：(a) `OverlayModule` 無有效 React 實例（spike 的 `NO_REACT_INSTANCE` 情況，實測 0 次但屬可能）；(b) 連續 3 個請求逾時（已由 D-263-18／O-12 採為初值，`#325` 實機調整）；(c) 回覆 `schemaVersion` 不相容。`sessionId` 不符只丟棄該回覆，不降級（D-263-84）。恢復條件：收到任何有效且序號符合的回覆，即離開降級。
 
 ### 9.2 降級行為（採本文件提案值為初值，D-263-18／O-12；`#325` 實機調整）
 
 1. **不複製任何 L1 規則：** 不判斷睡眠時段、不判斷閒置機率、不計戳數、不哈氣、不產生需求提醒。
-2. 貓維持 L2 本地動作：停在目前平台，`hold`／`walk` 以固定簡單節奏交替（不依人格）；拖曳、落地、跳平台照常（物理在本地）。
+2. 貓維持 L2 本地動作：停在目前平台，`hold` 5 秒、`walk` 3 秒固定交替（不依人格、不抽亂數）；拖曳、落下、落地照常（物理在本地）。不自行跳台（D-263-61 P-8 J1）；站立時仍播眨眼與張望等 L3 生命動畫。
 3. 觸碰只做本地反應（§7.3），不改變需求、不計積分、不寫存檔。
 4. 以診斷輸出標示降級狀態（供 QA 驗證），不顯示給使用者。
 5. 降級期間不累積待補送的刺激（避免恢復後一次爆發）。
-6. **降級期間的探測節拍（Manager 提案，待審；NB4）：** 因 §9.1 恢復條件為「收到任何有效且序號符合的回覆」，降級期間 Kotlin 仍須送出探測請求（`reason='tick'`、`stimuli` 為空）；節拍降頻為每 2000 ms 一次（提案初值，`#325` 調整），避免空轉耗電；收到有效回覆即離開降級並恢復 100 ms 節拍。探測請求不含刺激，故不產生待補送項目。因 §9.1 (c) `schemaVersion` 不相容而降級時，持續探測屬無害空轉；`#325` 可選擇於 (c) 停止探測或維持統一邏輯。
+6. **降級期間的探測節拍（已於 `#325` PR-2c 採用；NB4）：** 因 §9.1 恢復條件為「收到任何有效且序號符合的回覆」，降級期間 Kotlin 仍須送出探測請求（`reason='probe'`、`stimuli` 為空）；節拍降頻為每 2000 ms 一次（提案初值，`#325` 調整），避免空轉耗電；收到有效回覆即離開降級並恢復一般節拍（1000 ms）。探測請求不含刺激，故不產生待補送項目。因 §9.1 (c) `schemaVersion` 不相容而降級時，持續探測屬無害空轉；`#325` PR-2c 採統一邏輯，繼續探測。
 
 ## 10. 未決事項（需 PO 裁定者標 PO）
 

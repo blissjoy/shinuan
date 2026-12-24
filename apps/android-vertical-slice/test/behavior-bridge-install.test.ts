@@ -6,6 +6,7 @@ import type { GameSession } from '../src/game-session/game-session';
 import { createSessionHost } from '../src/game-session/session-host';
 import {
   createBehaviorBridgeInstaller,
+  createBridgeTestControls,
   createSessionLifecycle,
   installRnBehaviorBridge,
   planSessionAttach,
@@ -172,5 +173,45 @@ describe('createSessionLifecycle', () => {
     const lifecycle = createSessionLifecycle(createSessionHost());
     await expect(lifecycle.write(() => Promise.reject(new Error('disk full')))).rejects.toThrow('disk full');
     await expect(lifecycle.release()).resolves.toBeUndefined();
+  });
+});
+
+describe('測試指令注入點', () => {
+  it('預設無作用；stop 不送回覆，off 恢復', async () => {
+    const t = setup();
+    const testControls = createBridgeTestControls();
+    createBehaviorBridgeInstaller()({ ...t.deps, testControls });
+    const send = async (seq: number) => {
+      t.listeners[0]?.(request(seq));
+      await flush();
+    };
+    await send(1);
+    testControls.setFault({ kind: 'stop' });
+    await send(2);
+    expect(t.replies).toHaveLength(1);
+    testControls.setFault({ kind: 'off' });
+    await send(3);
+    expect(t.replies).toHaveLength(2);
+  });
+
+  it('delay：同步忙等到時間到才回傳', () => {
+    let time = 0;
+    const testControls = createBridgeTestControls(() => (time += 100));
+    testControls.setFault({ kind: 'delay', ms: 500 });
+    expect(testControls.beforeReply()).toBe(true);
+    expect(time).toBeGreaterThanOrEqual(600);
+  });
+
+  it('health-test：只改顯示值，關閉後還原', () => {
+    const testControls = createBridgeTestControls();
+    const needs = { health: 90, coins: 1 };
+    expect(testControls.displayNeeds(needs)).toBe(needs);
+    expect(testControls.displayCritical(false)).toBe(false);
+    testControls.setHealthTest(true);
+    expect(testControls.displayNeeds(needs)).toEqual({ health: 39, coins: 1 });
+    expect(needs.health).toBe(90);
+    expect(testControls.displayCritical(false)).toBe(true);
+    testControls.setHealthTest(false);
+    expect(testControls.displayCritical(false)).toBe(false);
   });
 });

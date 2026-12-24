@@ -29,6 +29,8 @@ internal class BehaviorBridgeClient(
   private val send: (String) -> Boolean,
   private val log: (String) -> Unit,
   val sessionId: String = "overlay:${wallMs()}",
+  /** 逐筆診斷（回覆與逾時，不含內容）；是否輸出由呼叫端決定。降級進出走 [log]。 */
+  private val trace: (String) -> Unit = {},
 ) {
   var mode = BridgeMode.NORMAL
     private set
@@ -46,6 +48,9 @@ internal class BehaviorBridgeClient(
 
   /** 尚未回覆、尚未逾時：seq -> 送出時間。 */
   private val pending = LinkedHashMap<Long, Long>()
+
+  /** 最近送出的請求：seq -> 單調時鐘送出時間，只供診斷計算 rtt（含已逾時者）。 */
+  private val sentTimes = LinkedHashMap<Long, Long>()
 
   private var animEnd: Deadline? = null
   private var firedEndsAt: Long? = null
@@ -70,6 +75,8 @@ internal class BehaviorBridgeClient(
     val seq = ++latestSeq
     val request = BridgeRequest(sessionId, seq, wall, tzMinutes(wall), reason, carried, motion, affordances)
     lastSentAt = now
+    sentTimes[seq] = now
+    if (sentTimes.size > TRACE_HISTORY) sentTimes.remove(sentTimes.keys.first())
     if (reason == BridgeRequestReason.ANIM_END) {
       firedEndsAt = animEnd?.wall
       animEnd = null
@@ -89,22 +96,22 @@ internal class BehaviorBridgeClient(
   fun onReply(json: String): BridgeReplyOutcome {
     val reply = when (val parsed = BridgeProtocol.parseReply(json)) {
       is BridgeParseResult.Ok -> parsed.reply
-      is BridgeParseResult.Invalid -> return drop(BridgeDropReason.INVALID, parsed.detail)
+      is BridgeParseResult.Invalid -> return drop(BridgeDropReason.INVALID)
       BridgeParseResult.SchemaMismatch -> {
         degrade("SCHEMA_VERSION")
-        return drop(BridgeDropReason.SCHEMA_VERSION, "")
+        return drop(BridgeDropReason.SCHEMA_VERSION)
       }
     }
     val seq = reply.seq
-    if (reply.sessionId != sessionId) return drop(BridgeDropReason.SESSION_MISMATCH, "seq=$seq")
-    if (seq <= lastAppliedSeq) return drop(BridgeDropReason.NOT_NEWER, "seq=$seq")
+    if (reply.sessionId != sessionId) return drop(BridgeDropReason.SESSION_MISMATCH, seq)
+    if (seq <= lastAppliedSeq) return drop(BridgeDropReason.NOT_NEWER, seq)
     val now = uptimeMs()
     val onTime = pending.remove(seq) != null
     if (!onTime && seq <= latestSeq) {
       val lateOk = seq == lastStimulusSeq && now - lastStimulusSentAt <= BridgeTuning.LATE_APPLY_MS
-      if (!lateOk) return drop(BridgeDropReason.TIMED_OUT, "seq=$seq")
+      if (!lateOk) return drop(BridgeDropReason.TIMED_OUT, seq)
     } else if (seq != latestSeq) {
-      return drop(BridgeDropReason.SUPERSEDED, "seq=$seq")
+      return drop(BridgeDropReason.SUPERSEDED, seq)
     }
     return apply(reply, now)
   }
@@ -116,6 +123,7 @@ internal class BehaviorBridgeClient(
     for (seq in expired) {
       pending.remove(seq)
       consecutiveTimeouts++
+      trace("BRIDGE_TIMEOUT seq=$seq mode=$mode")
     }
     if (consecutiveTimeouts >= BridgeTuning.TIMEOUTS_TO_DEGRADE) degrade("TIMEOUTS")
     return expired
@@ -144,6 +152,7 @@ internal class BehaviorBridgeClient(
     // 同一個 endsAt 只排一次：已排定者沿用，已送過 anim_end 者不再排。
     animEnd = reply.endsAt?.takeIf { it != firedEndsAt }?.let { deadline(animEnd, it, now) }
     followUp = reply.riveFollowUp?.let { deadline(followUp, it.atMs, now) }
+    traceReply(reply.seq, "true")
     return BridgeReplyOutcome.Applied(reply, animEnd?.uptime, followUp?.uptime)
   }
 
@@ -158,8 +167,19 @@ internal class BehaviorBridgeClient(
     log("BRIDGE_DEGRADED enter reason=$reason")
   }
 
-  private fun drop(reason: BridgeDropReason, detail: String): BridgeReplyOutcome {
-    log("BRIDGE_REPLY_DROPPED reason=$reason $detail".trimEnd())
+  private fun drop(reason: BridgeDropReason, seq: Long? = null): BridgeReplyOutcome {
+    traceReply(seq, "false reason=$reason")
     return BridgeReplyOutcome.Dropped(reason)
+  }
+
+  /** rtt 查不到（無 seq 或不屬於本次 session）時為 -1。 */
+  private fun traceReply(seq: Long?, applied: String) {
+    val sentAt = seq?.let { sentTimes[it] }
+    val rtt = if (sentAt == null) -1L else uptimeMs() - sentAt
+    trace("BRIDGE seq=${seq ?: -1L} rtt=$rtt applied=$applied mode=$mode")
+  }
+
+  private companion object {
+    const val TRACE_HISTORY = 16
   }
 }

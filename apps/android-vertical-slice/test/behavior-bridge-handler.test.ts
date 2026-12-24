@@ -10,6 +10,7 @@ import { BUILT_IN_DEFAULT_PRESET_PARENTS } from '../../../packages/config-loader
 import { createGameSession, type BridgeOps, type GameSession } from '../src/game-session/game-session';
 import { createSessionHost } from '../src/game-session/session-host';
 import { createBehaviorBridgeHandler } from '../src/overlay/behavior-bridge-handler';
+import { createBridgeTestControls } from '../src/overlay/behavior-bridge-install';
 import type { BehaviorReply } from '../src/overlay/behavior-bridge-protocol';
 import { ADOPTED_STORAGE_KEY, buildAdoptedGameState, type AdoptedGameState, type AsyncKeyValueStorage } from '../src/view-model/adoption-ux';
 
@@ -486,5 +487,23 @@ describe('例外回覆', () => {
     expect(await s.send(T0 + 200, [head])).toMatchObject({ changed: false, startedAt: T0, decision: { animationId: 'cat_loaf' } });
     s.mode.result = 'ok';
     expect(await s.send(T0 + 300)).toMatchObject({ changed: true, decision: { animationId: 'pet' } });
+  });
+});
+
+describe('health-test 顯示覆寫', () => {
+  it('回覆呈現危急；摸頭寫入的存檔 health 仍為原值；關閉後還原', async () => {
+    const s = setup();
+    const controls = createBridgeTestControls();
+    const bridge = driver(createBehaviorBridgeHandler({ host: s.host, log: () => undefined, displayCritical: controls.displayCritical }));
+    const health = s.pet().health;
+    controls.setHealthTest(true);
+    const on = await bridge.send(T0 + 1000, [head]);
+    expect(on.isHealthCritical).toBe(true);
+    expect(s.io.sets).toBe(1);
+    const saved = JSON.parse(s.store.get(ADOPTED_STORAGE_KEY) ?? '{}') as { gameState: { pet: { health: number } } };
+    expect(saved.gameState.pet.health).toBeCloseTo(health, 3);
+    expect(s.pet().health).toBeCloseTo(health, 3);
+    controls.setHealthTest(false);
+    expect((await bridge.send(T0 + 2000)).isHealthCritical).toBe(false);
   });
 });

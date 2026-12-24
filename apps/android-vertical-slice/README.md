@@ -46,6 +46,18 @@ node apps/android-vertical-slice/scripts/verify-s21.mjs --runs 5 --out <輸出�
   - L-3 解除安裝 App 或清除 App 資料會清空育種紀錄；伺服器時間方案留待日後。
   - L-4 Root 或其他修改儲存內容的手段不在防護範圍內。
 
+## 懸浮窗橋接測試指令（#325 PR-2c，D-263-82 Q2）
+
+只在測試版（debug 與 measure 建置）可用；測試工具旗標為假時一律回 `TEST_TOOLS_DISABLED`，正式版沒有 deep link 入口。兩者只存在記憶體，重開 App 即恢復。
+
+- `bridge-fault`（測斷線）：`value=stop`（處理請求但不送回覆）、`value=delay&ms=<1～1000>`（延遲後才送，以同步忙等實作，期間 App 的 JS 執行緒被佔住）、`value=off`（恢復）。
+- `health-test`（測危急表情）：`value=on` 時首頁與懸浮窗的健康顯示視為 39，`value=off` 還原。只改顯示值，不改寵物狀態，不影響結算與存檔。
+
+```
+adb shell "am start -a android.intent.action.VIEW -d 'shinuanvslice://c?cmd=bridge-fault&value=delay&ms=300'"
+adb shell "am start -a android.intent.action.VIEW -d 'shinuanvslice://c?cmd=health-test&value=on'"
+```
+
 ## 已知限制
 
 - 驗證腳本用 deep link `shinuanvslice://c?cmd=...`（`verify-s21.mjs` 用 pair、reset、adopt、home-*、read、rect 與 r1-*；`verify-r1-s21.mjs` 另用 seed、litter、litter-digest）驅動配對與領養捷徑，不是模擬手指點擊。

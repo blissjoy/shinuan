@@ -38,6 +38,8 @@ export interface BehaviorBridgeHandlerDeps {
   readonly host: SessionHost;
   readonly log: (message: string) => void;
   readonly rollbackResetMs?: number;
+  /** 危急旗標的顯示覆寫（測試指令）；只影響回覆內容，不影響結算。預設原值。 */
+  readonly displayCritical?: (actual: boolean) => boolean;
 }
 
 export interface BehaviorBridgeHandler {
@@ -147,6 +149,7 @@ const behaviorKey = (s: BehaviorSnapshot): string => JSON.stringify([s.decision,
 export function createBehaviorBridgeHandler(deps: BehaviorBridgeHandlerDeps): BehaviorBridgeHandler {
   const { host } = deps;
   const rollbackResetMs = deps.rollbackResetMs ?? ROLLBACK_RESET_MS;
+  const displayCritical = deps.displayCritical ?? ((actual: boolean): boolean => actual);
   const log = (message: string): void => {
     try {
       deps.log(`behavior-bridge: ${message}`);
@@ -192,18 +195,19 @@ export function createBehaviorBridgeHandler(deps: BehaviorBridgeHandlerDeps): Be
     s: BehaviorSnapshot,
     opts: { readonly now: number; readonly changed: boolean; readonly clockState?: BridgeClockState },
   ): BehaviorReply => {
+    const display = { ...s.display, isHealthCritical: displayCritical(s.display.isHealthCritical) };
     const reply: BehaviorReply = {
       schemaVersion: BRIDGE_SCHEMA_VERSION,
       sessionId: req.sessionId,
       seq: req.seq,
       clockState: opts.clockState ?? 'ok',
       decision: s.decision,
-      isHealthCritical: s.display.isHealthCritical,
+      isHealthCritical: display.isHealthCritical,
       startedAt: s.startedAt,
       endsAt: s.endsAt,
       changed: opts.changed,
       motionIntent: s.motionIntent,
-      ...composeRive(s, opts.now, previousCore),
+      ...composeRive({ ...s, display }, opts.now, previousCore),
     };
     previousCore = reply.rive.coreAnimIndex;
     return reply;
