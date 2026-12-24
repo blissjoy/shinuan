@@ -7,6 +7,7 @@ import { BUILT_IN_DEFAULT_PRESET_PARENTS } from '../../config-loader/src/default
 import {
   ADOPTED_STORAGE_KEY,
   FUTURE_SAVE_NOTICE,
+  NO_AFFORDANCES,
   buildAdoptedGameState,
   createPetCareHost,
   createSessionHost,
@@ -16,6 +17,7 @@ import {
   serializeAdoptedV2,
   type AdoptedGameState,
   type AsyncKeyValueStorage,
+  type HomeAffordances,
   type HomeCareView,
   type HomePose,
   type NeedsAndCoins,
@@ -54,7 +56,7 @@ const settle = async (): Promise<void> => {
 };
 
 /** 一個分頁（或一支手機）；多個分頁共用同一份 `store`。 */
-function page(store: Map<string, string>, opt: { web?: boolean } = {}) {
+function page(store: Map<string, string>, opt: { web?: boolean; affordances?: () => HomeAffordances } = {}) {
   const io = { now: T0, sets: 0, fail: false };
   const kv: AsyncKeyValueStorage = {
     getItem: async (k) => store.get(k) ?? null,
@@ -103,6 +105,7 @@ function page(store: Map<string, string>, opt: { web?: boolean } = {}) {
     onNotice: (t) => seen.notices.push(t),
     onFutureLocked: (v) => (seen.locked = v),
     log: () => undefined,
+    ...(opt.affordances ? { affordances: opt.affordances } : {}),
     ...(opt.web === true ? { externalSave: { subscribe: (fn: () => void) => ((storageChanged = fn), () => undefined), onReplaced } } : {}),
   });
   const boot = async (cat = catA) => {
@@ -386,5 +389,61 @@ describe('貓碗與連續照顧', () => {
     await p.host.interact('eat');
     expect(p.seen.care!.bowls.food.itemId).toBe('free_basic_kibble');
     expect(p.host.needsBowlConfirm('food', 'empty')).toBe(false);
+  });
+});
+
+describe('首頁跳躍（#333）', () => {
+  /** 往後推進，直到最新姿勢符合條件；回傳是否找到。 */
+  const until = async (p: ReturnType<typeof page>, found: () => boolean, tries = 400): Promise<boolean> => {
+    for (let i = 0; i < tries && !found(); i++) {
+      p.io.now += 5000;
+      await p.fireTimers();
+    }
+    return found();
+  };
+
+  it('能跳時會選到跳；落地前維持同一個決策，落地後換下一個動作且不寫存檔', async () => {
+    const p = page(new Map([[ADOPTED_STORAGE_KEY, saved(catA)]]), { affordances: () => ({ canWalk: true, canJump: true, onPlatform: true }) });
+    await p.boot();
+    const stop = p.host.playIdle((pose) => p.seen.poses.push(pose));
+    await settle();
+    const last = () => p.seen.poses.at(-1)!;
+    expect(await until(p, () => last().motion === 'jump')).toBe(true);
+    const { key } = last();
+    p.io.now += 5000;
+    await p.fireTimers();
+    expect(last().key).toBe(key);
+    const { sets } = p.io;
+    p.host.finishJump();
+    await settle();
+    expect(last().key).not.toBe(key);
+    expect(p.io.sets).toBe(sets);
+    stop();
+  });
+
+  it('決定跳之後變成不能跳（例如開啟減少動態效果）：不會卡在跳躍決策', async () => {
+    let can = true;
+    const p = page(new Map([[ADOPTED_STORAGE_KEY, saved(catA)]]), { affordances: () => (can ? { canWalk: true, canJump: true, onPlatform: true } : NO_AFFORDANCES) });
+    await p.boot();
+    const stop = p.host.playIdle((pose) => p.seen.poses.push(pose));
+    await settle();
+    expect(await until(p, () => p.seen.poses.at(-1)!.motion === 'jump')).toBe(true);
+    can = false;
+    await p.fireTimers();
+    expect(p.sessions.getSession()!.getEngine().getLastDecision().locomotion).not.toBe('jump');
+    const from = p.seen.poses.length;
+    await until(p, () => false, 15);
+    expect(p.seen.poses.slice(from).every((x) => x.motion === 'hold')).toBe(true);
+    stop();
+  });
+
+  it('不能跳時從不選到跳', async () => {
+    const p = page(new Map([[ADOPTED_STORAGE_KEY, saved(catA)]]));
+    await p.boot();
+    const stop = p.host.playIdle((pose) => p.seen.poses.push(pose));
+    await settle();
+    await until(p, () => false, 30);
+    expect(p.seen.poses.every((x) => x.motion === 'hold')).toBe(true);
+    stop();
   });
 });

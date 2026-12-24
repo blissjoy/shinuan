@@ -134,12 +134,14 @@ function NightTint({ rect, url }: { rect: RoomRect; url: string }): React.JSX.El
   );
 }
 
-/** 跟著貓左右移動的一層；直接改樣式，走動時不重繪整個首頁。 */
-function CatLayer({ position, maxOffset, children }: { position: CatPosition; maxOffset?: number; children: ReactNode }): React.JSX.Element {
+/** 跟著貓移動的一層；直接改樣式，走動時不重繪整個首頁。`grounded` 的內容在貓離地時隱藏。 */
+function CatLayer({ position, maxOffset, grounded, children }: { position: CatPosition; maxOffset?: number; grounded?: boolean; children: ReactNode }): React.JSX.Element {
   const box = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => position.subscribe((offset) => {
-    if (box.current) box.current.style.transform = `translateX(${Math.min(offset, maxOffset ?? offset) * 100}%)`;
-  }), [position, maxOffset]);
+  useLayoutEffect(() => position.subscribe(({ x, y, airborne }) => {
+    if (box.current === null) return;
+    box.current.style.transform = `translate(${Math.min(x, maxOffset ?? x) * 100}%, ${y * 100}%)`;
+    if (grounded === true) box.current.style.opacity = airborne ? '0' : '1';
+  }), [position, maxOffset, grounded]);
   return <div ref={box} className="home-cat-layer">{children}</div>;
 }
 
@@ -248,8 +250,10 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
             </div>
           );
         })}
-        <CatLayer position={props.catPosition}>
+        <CatLayer position={props.catPosition} grounded>
           {HOME_SHADOW_LAYERS.map((layer, i) => <Shadow key={i} layer={layer} />)}
+        </CatLayer>
+        <CatLayer position={props.catPosition}>
           <div className="home-cat" style={at(catRoomRect())} data-testid="home-cat">
             <RiveStage kitten={kitten} stageRef={props.stageRef} onReady={props.onStageReady} onStageTap={homeStageTapDisabled(props.futureLocked) ? undefined : props.onPet} />
           </div>

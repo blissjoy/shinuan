@@ -4,6 +4,7 @@ import {
   BOWL_TAP_RECTS,
   CUE_MAX_OFFSET,
   HOME_CAT,
+  HOME_PERCHES,
   HOME_ROOM_SIZE,
   HOME_ROOM_VIEW,
   HOME_WALK_RANGE,
@@ -20,8 +21,8 @@ import {
   type HomePose,
 } from '../src/index';
 
-function frames() {
-  let time = 1000;
+function frames(start = 1000) {
+  let time = start;
   let next: (() => void) | null = null;
   return {
     clock: { now: () => time, requestFrame: (fn: () => void) => (next = fn), cancelFrame: () => (next = null) },
@@ -43,15 +44,18 @@ describe('createHomeMotion', () => {
     const f = frames();
     const position = createCatPosition();
     const seen: number[] = [];
-    position.subscribe((v) => seen.push(v));
+    position.subscribe((v) => seen.push(v.x));
     const turns: number[] = [];
-    const motion = createHomeMotion({ ...f.clock, position, onTurn: (v) => turns.push(v) });
-    return { f, position, seen, turns, motion };
+    const phases: (string | null)[] = [];
+    const onLanded = vi.fn();
+    const motion = createHomeMotion({ ...f.clock, position, onTurn: (v) => turns.push(v), onJumpPhase: (v) => phases.push(v), onLanded });
+    motion.setActive(true);
+    return { f, position, seen, turns, phases, onLanded, motion };
   }
 
   it('剛建立時在房間中央，停住時不佔用逐格計時', () => {
     const r = rig();
-    expect(r.position.get()).toBe(0);
+    expect(r.position.get().x).toBe(0);
     expect(r.f.pending()).toBe(false);
   });
 
@@ -73,8 +77,8 @@ describe('createHomeMotion', () => {
       const r = rig();
       r.motion.setMode(mode);
       r.f.run(160);
-      expect(Math.sign(r.position.get())).toBe(Math.sign(r.turns.at(-1)!));
-      return Math.abs(r.position.get());
+      expect(Math.sign(r.position.get().x)).toBe(Math.sign(r.turns.at(-1)!));
+      return Math.abs(r.position.get().x);
     };
     expect(speed('run')).toBeGreaterThan(speed('walk') * 1.5);
   });
@@ -84,25 +88,86 @@ describe('createHomeMotion', () => {
     r.motion.setMode('walk');
     r.f.run(400);
     r.motion.setMode('hold');
-    const at = r.position.get();
+    const at = r.position.get().x;
     r.f.run(1000);
-    expect(r.position.get()).toBe(at);
+    expect(r.position.get().x).toBe(at);
     r.motion.setMode('walk');
     r.f.skip(600_000);
     r.f.run(16);
-    expect(Math.abs(r.position.get() - at)).toBeLessThan(0.02);
+    expect(Math.abs(r.position.get().x - at)).toBeLessThan(0.02);
     r.motion.dispose();
     expect(r.f.pending()).toBe(false);
   });
 });
 
+const footY = (y: number): number => Math.round(HOME_CAT.roomFeetY + y * (HOME_ROOM_VIEW.bottom - HOME_ROOM_VIEW.top));
+
+describe('跳躍', () => {
+  function rig(seed = 1000) {
+    const f = frames(seed);
+    const position = createCatPosition();
+    const phases: (string | null)[] = [];
+    const airborne: boolean[] = [];
+    position.subscribe((v) => airborne.push(v.airborne));
+    const onLanded = vi.fn();
+    const motion = createHomeMotion({ ...f.clock, position, onTurn: vi.fn(), onJumpPhase: (v) => phases.push(v), onLanded });
+    motion.setActive(true);
+    const perch = () => HOME_PERCHES.find((p) => p.footY === footY(position.get().y));
+    return { f, position, phases, airborne, onLanded, motion, perch };
+  }
+
+  it('連跳 300 次：每次都依序蓄力、空中、落地並回報一次，三個家具都到過，且不會從地板直接上跳台', () => {
+    const r = rig();
+    const visited = new Set<string>();
+    let from = r.perch()!.id;
+    for (let i = 1; i <= 300; i++) {
+      r.phases.length = 0;
+      expect(r.motion.affordances().canJump).toBe(true);
+      r.motion.jump();
+      r.f.run(2500);
+      expect(r.phases).toEqual(['jump_prep', 'jump_air', 'landing_squash', null]);
+      expect(r.onLanded).toHaveBeenCalledTimes(i);
+      const to = r.perch()!;
+      expect(to.id).not.toBe(from);
+      expect([from, to.id]).not.toEqual(['home-floor', 'shelf']);
+      const x = HOME_CAT.roomCenterX + r.position.get().x * HOME_ROOM_SIZE.width;
+      // 逐格計算的落點與目標差不到 20 px
+      expect(x).toBeGreaterThan(to.left + HOME_CAT.roomBodyWidth / 2 - 20);
+      expect(x).toBeLessThan(to.right - HOME_CAT.roomBodyWidth / 2 + 20);
+      expect(r.motion.affordances().canWalk).toBe(to.id === 'home-floor' || to.id === 'shelf');
+      expect(r.position.get().airborne).toBe(false);
+      visited.add(to.id);
+      from = to.id;
+    }
+    expect(visited).toEqual(new Set(['home-floor', 'cushion', 'sill', 'shelf']));
+    expect(r.airborne).toContain(true);
+    expect(r.f.pending()).toBe(false);
+  });
+
+  it('途中看不到首頁時停在半空，回來後跳完；途中改成走路不會打斷跳躍', () => {
+    const r = rig();
+    r.motion.jump();
+    r.f.run(400);
+    expect(r.phases.at(-1)).toBe('jump_air');
+    const mid = r.position.get();
+    r.motion.setActive(false);
+    r.f.run(3000);
+    expect(r.position.get()).toEqual(mid);
+    expect(r.onLanded).not.toHaveBeenCalled();
+    r.motion.setActive(true);
+    r.motion.setMode('walk');
+    r.f.run(1500);
+    expect(r.onLanded).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('首頁控制器與走動', () => {
-  const pose = (motion: HomePose['motion']): HomePose => ({
-    key: motion,
+  const pose = (motion: HomePose['motion'], key: string = motion): HomePose => ({
+    key,
     motion,
     isSleeping: false,
     iconId: null,
-    rive: { coreAnimIndex: motion === 'hold' ? 0 : 1, localMotionIndex: 0, isSleeping: false, tailStateIndex: 0, eyelidExprIndex: 0, mouthExprIndex: 0 },
+    rive: { coreAnimIndex: motion === 'walk' || motion === 'run' ? 1 : 0, localMotionIndex: 0, isSleeping: false, tailStateIndex: 0, eyelidExprIndex: 0, mouthExprIndex: 0 },
   });
   const flush = async (): Promise<void> => {
     for (let i = 0; i < 12; i++) await Promise.resolve();
@@ -128,25 +193,27 @@ describe('首頁控制器與走動', () => {
     expect(f.pending()).toBe(false);
     ctrl.setVisible(true);
     await flush();
+    f.run(16);
+    await flush();
     expect(log[0]).toBe('pose:walk');
     expect(log.at(-1)).toBe(`turn:${WALK_TURN}`);
     f.run(320);
-    const walked = position.get();
+    const walked = position.get().x;
     expect(walked).not.toBe(0);
 
     await ctrl.pet('head');
     f.run(320);
-    expect(position.get()).toBe(walked);
+    expect(position.get().x).toBe(walked);
     timers.get(PET_MS)!();
     await flush();
     expect(log.slice(-2)).toEqual(['pose:walk', `turn:${WALK_TURN}`]);
     f.run(320);
-    const resumed = position.get();
+    const resumed = position.get().x;
     expect(resumed).not.toBe(walked);
 
     ctrl.setVisible(false);
     f.run(320);
-    expect(position.get()).toBe(resumed);
+    expect(position.get().x).toBe(resumed);
     ctrl.setVisible(true);
     ctrl.setBasePose(pose('hold'));
     await flush();
@@ -156,20 +223,86 @@ describe('首頁控制器與走動', () => {
   });
 });
 
+describe('首頁控制器與跳躍', () => {
+  const jumpPose = (key: string): HomePose => ({
+    key,
+    motion: 'jump',
+    isSleeping: false,
+    iconId: null,
+    rive: { coreAnimIndex: 0, localMotionIndex: 0, isSleeping: false, tailStateIndex: 0, eyelidExprIndex: 0, mouthExprIndex: 0 },
+  });
+  const flush = async (): Promise<void> => {
+    for (let i = 0; i < 20; i++) await Promise.resolve();
+  };
+  function rig() {
+    const f = frames();
+    const locals: number[] = [];
+    const onLanded = vi.fn();
+    const interact = vi.fn(async () => ({ ok: true, hiss: false }) as const);
+    const ctrl = createHomeController({
+      apply: async () => null,
+      setSleeping: async () => null,
+      applyPose: async (p) => locals.push(p?.rive.localMotionIndex ?? -1),
+      motion: { ...f.clock, position: createCatPosition() },
+      onLanded,
+      interact,
+      setTimer: () => 1,
+      clearTimer: vi.fn(),
+      onChange: vi.fn(),
+    });
+    return { f, locals, onLanded, interact, ctrl };
+  }
+
+  it('舞台依序播蓄力、空中、落地再回到站立；途中點貓不結算；同一個決策只跳一次', async () => {
+    const r = rig();
+    r.ctrl.setVisible(true);
+    r.ctrl.setBasePose(jumpPose('j1'));
+    r.f.run(400);
+    await flush();
+    await r.ctrl.pet('head');
+    await r.ctrl.play();
+    expect(r.interact).not.toHaveBeenCalled();
+    for (let i = 0; i < 40; i++) {
+      r.f.run(50);
+      await flush();
+    }
+    expect(r.locals.filter((v, i) => v !== r.locals[i - 1])).toEqual([0, 3, 4, 0]);
+    r.ctrl.setBasePose(jumpPose('j1'));
+    r.f.run(1000);
+    expect(r.onLanded).toHaveBeenCalledTimes(1);
+    r.ctrl.setBasePose(jumpPose('j2'));
+    r.f.run(2500);
+    expect(r.onLanded).toHaveBeenCalledTimes(2);
+    await r.ctrl.pet('head');
+    expect(r.interact).toHaveBeenCalledTimes(1);
+  });
+
+  it('手動睡覺中收到跳躍決策：不跳，直接結束該決策', async () => {
+    const r = rig();
+    r.ctrl.setVisible(true);
+    await r.ctrl.sleep();
+    r.ctrl.setBasePose(jumpPose('j1'));
+    expect(r.onLanded).toHaveBeenCalledTimes(1);
+    expect(r.f.pending()).toBe(false);
+  });
+});
+
 describe('走動時的點擊與圖示', () => {
   const NORMAL = { offsets: { otherDy: 0, torsoDy: 0 } };
+  const at = (x: number, y = 0) => ({ x, y, airborne: false });
 
   it('點擊範圍跟著貓', () => {
     const { left, top, width } = catRoomRect();
     const head = { x: left + width / 2, y: top + width * 0.36 };
-    expect(catRegionAt(head, 0, NORMAL)).toBe('head');
-    expect(catRegionAt(head, 0.3, NORMAL)).toBeNull();
-    expect(catRegionAt({ ...head, x: head.x + 0.3 * HOME_ROOM_SIZE.width }, 0.3, NORMAL)).toBe('head');
+    expect(catRegionAt(head, at(0), NORMAL)).toBe('head');
+    expect(catRegionAt(head, at(0.3), NORMAL)).toBeNull();
+    expect(catRegionAt({ ...head, x: head.x + 0.3 * HOME_ROOM_SIZE.width }, at(0.3), NORMAL)).toBe('head');
+    expect(catRegionAt({ ...head, y: head.y - 0.2 * (HOME_ROOM_VIEW.bottom - HOME_ROOM_VIEW.top) }, at(0, -0.2), NORMAL)).toBe('head');
   });
 
   it('貓在中央時兩個碗的中心都點得到碗', () => {
     for (const r of Object.values(BOWL_TAP_RECTS)) {
-      expect(catRegionAt({ x: r.left + r.width / 2, y: r.top + r.height / 2 }, 0, NORMAL)).toBeNull();
+      expect(catRegionAt({ x: r.left + r.width / 2, y: r.top + r.height / 2 }, at(0), NORMAL)).toBeNull();
     }
   });
 

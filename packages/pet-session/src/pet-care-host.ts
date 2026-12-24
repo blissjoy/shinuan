@@ -27,6 +27,7 @@ import { SAVE_FAILED_MESSAGE, createGameSession, type GameSession, type NeedsAnd
 import { keepShownNeeds, outcomeFromSession, type InteractKind, type InteractOutcome } from './home-controller';
 import { bowlActionNeedsConfirm, homeCareView, type BowlAction, type BowlKind, type HomeCareView } from './home-care';
 import { FUTURE_SAVE_NOTICE } from './home-lock';
+import { NO_AFFORDANCES, type HomeAffordances } from './home-motion';
 import { resolveHomePose, type HomePose } from './home-pose';
 import { planSessionAttach, type SessionHost, type SessionLifecycle } from './session-host';
 
@@ -58,8 +59,8 @@ export interface PetCareHostDeps {
   readonly onNotice: (text: string) => void;
   readonly onFutureLocked: (locked: boolean) => void;
   readonly log: (message: string) => void;
-  /** 首頁的貓可不可以走動（減少動態效果時為 false）；未提供視為不可。 */
-  readonly canMove?: () => boolean;
+  /** 首頁的貓目前能不能走、能不能跳（減少動態效果時都不行）；未提供視為不可。 */
+  readonly affordances?: () => HomeAffordances;
   readonly externalSave?: ExternalSaveDeps;
 }
 
@@ -89,6 +90,8 @@ export interface PetCareHost {
    * 回傳停止函式。
    */
   playIdle(onPose: (pose: HomePose) => void): () => void;
+  /** 首頁跳躍已結束，或沒辦法跳：結束 Game Core 的跳躍決策並立即詢問下一個動作。 */
+  finishJump(): void;
   syncCritical(): void;
   /** 舞台重建後清除已送達記錄並重送危急旗標。 */
   resyncCritical(): void;
@@ -109,6 +112,8 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
   let care: HomeCareView | null = null;
   let idlePlayer: DecisionPlayer | null = null;
   let openKittenId: string | null = null;
+  /** 跳躍已結束但還沒讓 Game Core 知道；失敗時下次詢問再試。 */
+  let jumpDone = false;
   /** 本頁最後讀寫的存檔原文；undefined 表示本頁尚未寫入成功，空字串表示開啟時已有存檔但未比對過。 */
   let knownText: string | undefined;
 
@@ -259,8 +264,11 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       const sess = sessions.getSession();
       if (sess === null) return null;
       const sample = await deps.sampleClock();
-      const r = await sess.advanceInMemory(sample);
+      const caps = deps.affordances?.() ?? NO_AFFORDANCES;
+      let r = await sess.advanceInMemory(sample, caps);
+      if (r.ok && sess.getEngine().getLastDecision().locomotion === 'jump' && (jumpDone || !caps.canJump)) r = await sess.finishJump(sample);
       if (!r.ok || sessions.getSession() !== sess) return null;
+      jumpDone = false;
       showNeeds(keepShownNeeds(shown, r.needsAndCoins));
       showCare(sess, sample);
       syncCritical();
@@ -268,7 +276,7 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       const seen = readSnapshot(sess, now);
       const actual = seen.display.isHealthCritical;
       const snapshot = { ...seen, display: { ...seen.display, isHealthCritical: deps.displayCritical?.(actual) ?? actual } };
-      const { pose, nextAt } = resolveHomePose(snapshot, sess.getEngine().getBehaviorState().activeCategory, now, previousCore, { canMove: deps.canMove?.() ?? false });
+      const { pose, nextAt } = resolveHomePose(snapshot, sess.getEngine().getBehaviorState().activeCategory, now, previousCore, caps);
       previousCore = pose.rive.coreAnimIndex;
       return { pose, nextAt, now };
     });
@@ -295,6 +303,10 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
         player.stop();
         sub.remove();
       };
+    },
+    finishJump: () => {
+      jumpDone = true;
+      idlePlayer?.pollNow();
     },
     resume: () => catchUp(true),
     syncCritical,

@@ -14,14 +14,15 @@
  * 沒有互動時的姿勢（#338）：`setBasePose` 交入 Game Core 決策換算的姿勢；互動、哈氣或手動睡眠進行中先記住，結束後套用最新姿勢。
  *   舞台未提供 `applyPose` 或尚未收到姿勢時，回到站立待機。
  * 走動（#333）：姿勢要求移動且沒有互動時，才由 `home-motion` 推進位置；互動一開始就停在原地。
+ * 跳躍（#333）：蓄力、空中、落地姿勢暫時蓋過沒互動時的姿勢；途中摸頭與玩耍忽略（不結算），落地後以 `onLanded` 通知。
  *   interact 回 `ok:false`（儲存失敗／時鐘回撥／存檔版本較新）時該次互動不播動畫，只顯示提示。未提供 interact 時只做動畫（測試用）。
  */
 
-import type { TouchRegion } from '@shinuan/cat-rive-bridge';
+import { LOCAL_MOTION_INDEX_MAP, type TouchRegion } from '@shinuan/cat-rive-bridge';
 import { BEHAVIOR_CONSTANTS } from '@shinuan/game-core';
 import type { InteractionKind, NeedsAndCoins, SessionActionResult } from './game-session';
 import { bowlFeedback, careOutcome, rewardFeedback, type BowlAction, type BowlButtonId, type BowlKind, type CareOutcome } from './home-care';
-import { createHomeMotion, type HomeMotionDeps } from './home-motion';
+import { createHomeMotion, NO_AFFORDANCES, type HomeAffordances, type HomeMotionDeps, type JumpPhase } from './home-motion';
 import type { HomePose } from './home-pose';
 
 export const PET_MS = BEHAVIOR_CONSTANTS.INTERACTION_DURATION_PET_MS;
@@ -88,7 +89,9 @@ export interface HomeControllerDeps {
   /** 走動時的轉身值（-1～1）；只在移動姿勢已套用後呼叫。 */
   turn?: (turnDir: number) => Promise<unknown>;
   /** 走動所需的時間、逐格計時與位置；未提供時貓不移動。 */
-  motion?: Omit<HomeMotionDeps, 'onTurn'>;
+  motion?: Omit<HomeMotionDeps, 'onTurn' | 'onJumpPhase' | 'onLanded'>;
+  /** 跳躍結束，或目前無法跳：Game Core 的跳躍決策可以結束了。 */
+  onLanded?: () => void;
   /** 互動結算入口（App 接 Game Session；#325 橋接亦經同一入口）。未提供時只做動畫。 */
   interact?: (kind: InteractKind) => Promise<InteractOutcome>;
   /** 此操作會倒掉還能吃的背包食物，須先確認；未提供視為不必。 */
@@ -116,7 +119,21 @@ export interface HomeController {
   setBasePose(pose: HomePose): void;
   /** 首頁是否顯示中；離開首頁時停止走動，位置保留。 */
   setVisible(visible: boolean): void;
+  /** 貓目前的位置能不能走、能不能跳。 */
+  affordances(): HomeAffordances;
   dispose(): void;
+}
+
+/** 跳躍階段的姿勢：站立骨架加上對應的局部動作。 */
+function poseOfJump(phase: JumpPhase): HomePose {
+  const localMotionIndex = LOCAL_MOTION_INDEX_MAP[phase === 'landing_squash' ? 'land_squash' : phase];
+  return {
+    key: phase,
+    isSleeping: false,
+    motion: 'jump',
+    iconId: null,
+    rive: { coreAnimIndex: ANIM_IDLE, localMotionIndex, isSleeping: false, tailStateIndex: 0, eyelidExprIndex: 0, mouthExprIndex: 0 },
+  };
 }
 
 export function createHomeController(deps: HomeControllerDeps): HomeController {
@@ -126,8 +143,10 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
   let disposed = false;
   let transition = 0;
 
-  let visible = false;
-  const syncMotion = (): void => motion?.setMode(visible && !disposed ? (state.pose?.motion ?? 'hold') : 'hold');
+  const syncMotion = (): void => {
+    const wanted = state.pose?.motion;
+    motion?.setMode(wanted === 'walk' || wanted === 'run' ? wanted : 'hold');
+  };
 
   const emit = (patch: Partial<HomeState>): void => {
     state = { ...state, ...patch };
@@ -176,6 +195,8 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
   };
 
   let basePose: HomePose | null = null;
+  /** 跳躍途中的姿勢；落地恢復後為 null。 */
+  let jumpPose: HomePose | null = null;
   /** 舞台目前停在姿勢上，播動作前須先離開。 */
   let poseOnStage = false;
   /** 舞台上最後套用的姿勢。 */
@@ -190,8 +211,19 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       turnDir = value;
       if (poseOnStage) void enqueue(writeTurn);
     },
+    onJumpPhase: (phase) => {
+      jumpPose = phase === null ? null : poseOfJump(phase);
+      showPose();
+    },
+    onLanded: () => deps.onLanded?.(),
   });
   const isFree = (): boolean => state.coreAnimIndex === ANIM_IDLE && actionTimer === null && !state.isSleeping && state.hissing !== true;
+  /** 沒有互動時，把目前姿勢（跳躍優先）送到畫面與舞台。 */
+  const showPose = (): void => {
+    if (disposed || basePose === null || deps.applyPose === undefined || !isFree()) return;
+    emit(restState());
+    void enqueue(rest);
+  };
   const leavePose = async (): Promise<void> => {
     if (!poseOnStage) return;
     poseOnStage = false;
@@ -205,11 +237,11 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     }
     if (!isFree()) return;
     poseOnStage = true;
-    applied = basePose;
+    applied = jumpPose ?? basePose;
     await deps.applyPose(applied);
     await writeTurn();
   };
-  const restState = (): Partial<HomeState> => (basePose !== null && deps.applyPose !== undefined ? { pose: basePose } : {});
+  const restState = (): Partial<HomeState> => (basePose !== null && deps.applyPose !== undefined ? { pose: jumpPose ?? basePose } : {});
 
   const playTimed = async (index: number, ms: number, region?: TouchRegion): Promise<void> => {
     if (state.coreAnimIndex !== ANIM_IDLE || actionTimer !== null) return; // 播放中：忽略
@@ -304,7 +336,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
   return {
     getState: () => state,
     async pet(region) {
-      if (disposed || blockedBySleep()) return;
+      if (disposed || blockedBySleep() || jumpPose !== null) return;
       // 點身體下半部（摸背 back 或尾巴 tail）走 PokePet，點頭走 PetCat；哈氣與否完全依 Game Core 行為決策（D-263-37）。
       const poke = region === 'tail' || region === 'back';
       if (!poke && (state.coreAnimIndex !== ANIM_IDLE || actionTimer !== null)) return; // 摸頭播放中：忽略，不結算（連戳則逐次結算）
@@ -317,7 +349,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       await playTimed(ANIM_PET, PET_MS, region);
     },
     async play() {
-      if (disposed || blockedBySleep()) return;
+      if (disposed || blockedBySleep() || jumpPose !== null) return;
       if (state.coreAnimIndex !== ANIM_IDLE || actionTimer !== null) return; // 播放或哈氣中：忽略，不重複結算
       const r = await settleOnce('play');
       if (r === null || disposed) return;
@@ -379,17 +411,18 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     setBasePose(pose) {
       if (disposed || basePose?.key === pose.key) return;
       basePose = pose;
-      if (deps.applyPose === undefined || !isFree()) return;
-      emit({ pose });
-      void enqueue(rest);
+      showPose();
+      if (pose.motion !== 'jump') return;
+      if (motion !== null && isFree()) motion.jump();
+      else deps.onLanded?.();
     },
     setVisible(value) {
-      visible = value;
-      syncMotion();
+      motion?.setActive(value);
     },
+    affordances: () => motion?.affordances() ?? NO_AFFORDANCES,
     dispose() {
       disposed = true;
-      syncMotion();
+      motion?.dispose();
       clearAction();
       clearFeedbackTimer();
     },
