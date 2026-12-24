@@ -2,10 +2,10 @@
 
 # 拾暖伴伴（SHINUAN）Phase B 規格拆解地圖（B1 ～ B4）
 
-> **導覽：** [← 回到規格入口](README.md#phase-b) ｜ [Master PRD v2.1.34](../PRD/AI_虛擬桌寵專案規格與需求書%20%28Master%20PRD%29.md) ｜ [ROADMAP](../../ROADMAP.md) ｜ [Phase A 規格拆解地圖](PHASE-A-SPEC-MAP.md)
+> **導覽：** [← 回到規格入口](README.md#phase-b) ｜ [Master PRD v2.1.35](../PRD/AI_虛擬桌寵專案規格與需求書%20%28Master%20PRD%29.md) ｜ [ROADMAP](../../ROADMAP.md) ｜ [Phase A 規格拆解地圖](PHASE-A-SPEC-MAP.md)
 
 - **文件性質：** Phase B（Renderer Proof of Concept，Sprint 4）工程拆單地圖與跨平台驗收藍圖
-- **對應基準：** [Master PRD v2.1.34](../PRD/AI_虛擬桌寵專案規格與需求書%20%28Master%20PRD%29.md)（§4.1、§4.3、§5.2、§7 Phase B、§8.A～§8.D）
+- **對應基準：** [Master PRD v2.1.35](../PRD/AI_虛擬桌寵專案規格與需求書%20%28Master%20PRD%29.md)（§4.1、§4.3、§5.2、§7 Phase B、§8.A～§8.D）
 - **定案設計依據：**
   - [PHASE-B-2D-ART-PIPELINE-SPEC.md](PHASE-B-2D-ART-PIPELINE-SPEC.md)（2D 粉彩 12 零件拆圖 ＋ 3 層動態著色 ＋ 渲染雙鐵律）
   - [PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md](PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md)（手機 9:19.5 UI/UX ＋ Android 桌面 App 方塊跳台系統）
@@ -77,8 +77,8 @@ SHINUAN-B1-01（12 零件＋5 遮罩透明資產與後製腳本）
     - **技術設計書：** [PHASE-B-RIVE-COMPOSITOR-CONTRACT.md](PHASE-B-RIVE-COMPOSITOR-CONTRACT.md#sec-3)（`ShinuanCatRoot` 槽位命名、`CatMainSM` 之 `CatMainVM` ViewModel 屬性契約、17 槽 `assetId`／`uniqueName` 與 `TC-B2-01`～`TC-B2-03`；依 [ADR-004](../decisions/ADR-004-rive-data-binding-migration.md)，狀態機改由 Rive Data Binding（ViewModel）驅動）
     - **核心交付：**
       1. 建立 §4.1 單一 2D 骨架樹（`root` → `pelvis` → `tail_1..3` / `leg_L/R` / `torso` → `arm_L/R` / `neck` → `head` → `ear_L/R` / `eye_clip_L/R` / 五官前向視差層 / `status_icon_anchor`），以 `referenced` `ImageAsset`（RML 明寫 `assetId` 1..17）注入零件槽位（Web 以 `asset.name`、Android 以 `uniqueName` 為鍵），並以 Rive Data Binding（`CatMainVM`）驅動狀態機。
-      2. 完成 Track 1 主動作（嚴格對齊 `Master PRD v2.1.34` §7 與 §8.B.3：Phase B 僅交付 **6 支 P0-B 動作：`idle`、`walk`、`sit`、`sleep`、`eat`、`pet`**）、Track 2 獨立尾巴軌（8 種情緒狀態）、眼球偏移追蹤 ViewModel 屬性（`lookX`／`lookY`，`±6px`～`±9px`）與摸頭彈性傾斜（Spring Physics）。
-      3. 提供渲染層本地移動過渡節點（`jump_prep`、`jump_air`、`land_squash`、`turn_25d_parallax`），嚴格區隔於 `Master PRD v2.1.34` §8.B.3 `AnimationId` 正式枚舉（`run_chase` 自 v2.1.34 起為正式 `AnimationId`，`jump_prep`／`jump_air`／`land_squash` 列為 §8.B.1-B 移動演出）。（**階段歸屬澄清：** 依唯一正式規格 `Master PRD v2.1.34` §8.B.3，`drag`、`drop`、`landing` 屬 **Phase C P1 進階動畫**，`cat_loaf`、`play` 亦屬 Phase C；Phase B 懸浮窗若需驗證拖曳手勢僅採本地手勢／物理座標追蹤，**不將正式 `AnimationId=drag` 列入 Phase B 動畫交付**；若衍生設計文件文字提及 P1 `drag`，衝突時一律以 Master PRD 為準。）
+      2. 完成 Track 1 主動作（嚴格對齊 `Master PRD v2.1.35` §7 與 §8.B.3：Phase B 僅交付 **6 支 P0-B 動作：`idle`、`walk`、`sit`、`sleep`、`eat`、`pet`**）、Track 2 獨立尾巴軌（8 種情緒狀態）、眼球偏移追蹤 ViewModel 屬性（`lookX`／`lookY`，`±6px`～`±9px`）與摸頭彈性傾斜（Spring Physics）。
+      3. 提供渲染層本地移動過渡節點（`jump_prep`、`jump_air`、`land_squash`、`turn_25d_parallax`），嚴格區隔於 `Master PRD v2.1.35` §8.B.3 `AnimationId` 正式枚舉（`run_chase` 自 v2.1.34 起為正式 `AnimationId`，`jump_prep`／`jump_air`／`land_squash` 列為 §8.B.1-B 移動演出）。（**階段歸屬澄清：** 依唯一正式規格 `Master PRD v2.1.35` §8.B.3，`drag`、`drop`、`landing` 屬 **Phase C P1 進階動畫**，`cat_loaf`、`play` 亦屬 Phase C；Phase B 懸浮窗若需驗證拖曳手勢僅採本地手勢／物理座標追蹤，**不將正式 `AnimationId=drag` 列入 Phase B 動畫交付**；若衍生設計文件文字提及 P1 `drag`，衝突時一律以 Master PRD 為準。）
     - **驗收門檻：**
       - **鐵律 A 必過：** 眼皮 100% 採眼眶 Clipping Path ＋ `#3A281E` 上眼皮線稿，於重點色／虎斑／三花貓臉上絕無單色塊遮蓋額頭（「眉毛貼膠帶」破綻）。
       - **鐵律 B 必過：** 左右轉身採 2.5D 球面視差（`turnDir ∈ [-1, +1]`），`scaleX` 永不壓扁歸零翻面，且藍金異色瞳（左藍右金）轉身後左右眼色不對調。
@@ -111,7 +111,7 @@ SHINUAN-B1-01（12 零件＋5 遮罩透明資產與後製腳本）
     - **核心交付：**
       1. 啟用 `App Groups`（`group.com.shizhan.shinuan`），由主 App 遵循「先寫版本化預合成靜態貓咪 PNG → 再原子發布 `widget-snapshot.json`」並呼叫 `WidgetCenter.shared.reloadAllTimelines()`。
       2. 實作 SwiftUI `WidgetKit` Timeline Provider 唯讀展示貓咪外觀、四大血條與狀態圖示（🐟／💧／❤️／💢／💤／🏥 與 Care Pause 標誌）。
-      3. 依 `Master PRD v2.1.34` §5.2 驗證 iOS `App Intents` 快捷操作佇列通道（採與 Android Headless JS Mock 對稱之 **Dry-Run Mock 佇列**：寫入 `pending-widget-mock-commands.json` 並標記 `dryRunMockOnly: true`，主 App 讀回並於記憶體內驗證 `commandId` 去重與回呼，**嚴禁呼叫正式 `GameEngine.dispatch` 或寫入真實存檔**）。
+      3. 依 `Master PRD v2.1.35` §5.2 驗證 iOS `App Intents` 快捷操作佇列通道（採與 Android Headless JS Mock 對稱之 **Dry-Run Mock 佇列**：寫入 `pending-widget-mock-commands.json` 並標記 `dryRunMockOnly: true`，主 App 讀回並於記憶體內驗證 `commandId` 去重與回呼，**嚴禁呼叫正式 `GameEngine.dispatch` 或寫入真實存檔**）。
       4. 針對同一份標準 `PetViewModel` 測試夾具執行三端（RN / Android Overlay / iOS Widget）顯示一致性檢核。
     - **驗收門檻：** Swift Extension 零重寫任何遊戲數值公式；三端顯示之 `animationId`、`tailState`、`iconIds`、外觀、四數值與 `display` 全欄位 100% 一致；`App Intents` 僅驗證 Dry-Run Mock 佇列跨行程通訊（`persistedToStorage: false`），正式寫入 `pending-widget-commands.json` 並搭配 SQLite 單一交易原子冪等落盤依 `ADR-002` §4 / `ADR-003` 留待 **Phase C** 實作。
     - **PO 看得到的成果：** iOS 桌面小工具與 Android 懸浮窗、主 App 呈現完全一致的粉彩貓咪與狀態圖示，並提前跑通 iOS `App Intents` ＋ `App Groups` 跨行程通道。
@@ -123,7 +123,7 @@ SHINUAN-B1-01（12 零件＋5 遮罩透明資產與後製腳本）
 <a id="b4"></a>
 
 ### B4｜9:19.5 靜態 UI Prototype 與 Phase B 結案
-- **設計依據：** [PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md](PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md) §1～§2、§5.1；[Master PRD v2.1.34](../PRD/AI_虛擬桌寵專案規格與需求書%20%28Master%20PRD%29.md) §7 Phase B、§8.D
+- **設計依據：** [PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md](PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md) §1～§2、§5.1；[Master PRD v2.1.35](../PRD/AI_虛擬桌寵專案規格與需求書%20%28Master%20PRD%29.md) §7 Phase B、§8.D
 - **核心目的：** 驗證手機 9:19.5 四大核心頁面的視覺版面、動線、非文字陪伴體驗與雙平台開通教學，並正式彙整 Phase B 驗收報告。
 - **包含小單：**
   - **`SHINUAN-B4-01`（前置：`SHINUAN-B3-01`；已由垂直切片部分取代，依 PO 2026-12-04 裁決（`SHINUAN-STRATEGY-01` S1／S2，見 [ADR-006](../decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md)），已於 Master PRD v2.1.32 同步。不再以 `SHINUAN-B3-02` 為前置，依 S2）— 四大核心頁面固定 Mock 靜態 UI Prototype 與 Phase B 結案報告**
