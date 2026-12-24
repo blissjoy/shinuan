@@ -41,6 +41,8 @@ class OverlayBodyTouchTest {
       OverlayBody.of(1.0, Double.NaN, 0.1),
       OverlayBody.of(1.0, 0.1, 2.0),
       OverlayBody.of(-1.0, 0.1, 0.1),
+      OverlayBody.of(0.5, 0.1, 0.1),
+      OverlayBody.of(2.0, 0.1, 0.1),
     )
     for (b in bad) assertEquals(OverlayBody.NORMAL, b)
   }
