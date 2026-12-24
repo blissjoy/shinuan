@@ -3,7 +3,8 @@
 - **狀態：** `ACCEPTED`；落實於 PR #362
 - **日期：** 2026-12-25
 - **任務：** `SHINUAN-WEB-338`（Issue #338）
-- **依據：** PO 裁定 D-338-01～05、D-338-07、D-338-08；Manager 技術核定 D-338-06、D-338-09（後者待 PO 過目）。全文見該任務的 `po-decisions.md`
+- **依據：** PO 裁定 D-338-01～05、D-338-07、D-338-08，並採用設計稿的 Manager 技術核定 D-338-06。全文見該任務的 `po-decisions.md`
+- **不在本決策內：** D-338-09（PR 拆分方式與實作細節，Manager 技術核定，待 PO 過目）；其結果不影響下列決策
 - **關聯：** [ADR-007](./ADR-007-adoption-live-source-and-r1-persistence.md)、[ADR-009](./ADR-009-behavior-motion-playback-layers.md)
 
 ## 背景
