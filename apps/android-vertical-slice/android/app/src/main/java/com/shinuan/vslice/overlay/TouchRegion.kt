@@ -16,9 +16,9 @@ internal data class OverlayBody(val shapeIndex: Float, val otherDy: Float, val t
   companion object {
     val NORMAL = OverlayBody(0f, 0f, 0f)
 
-    /** 任一值缺漏、非有限或超出合理範圍時整組回一般體型，避免骨架與點擊範圍不一致。 */
+    /** 體型只有 0（一般）與 1（短腿）；任一值缺漏、非有限或不合法時整組回一般體型，避免骨架與點擊範圍不一致。 */
     fun of(shapeIndex: Double, otherDy: Double, torsoDy: Double): OverlayBody {
-      val valid = shapeIndex.isFinite() && shapeIndex >= 0.0 && listOf(otherDy, torsoDy).all { it.isFinite() && it in -0.5..0.5 }
+      val valid = (shapeIndex == 0.0 || shapeIndex == 1.0) && listOf(otherDy, torsoDy).all { it.isFinite() && it in -0.5..0.5 }
       return if (valid) OverlayBody(shapeIndex.toFloat(), otherDy.toFloat(), torsoDy.toFloat()) else NORMAL
     }
   }
