@@ -1,2 +1,13 @@
-/** @shinuan/pet-session — 手機與網頁首頁共用的純 TypeScript 資料與函式（#350）。 */
+/** @shinuan/pet-session — 手機與網頁共用的養成程式與首頁房間版面（#338、#350）；純 TypeScript，不依賴平台 API。 */
+export * from './adopted-save';
+export * from './behavior-rive';
+export * from './decision-player';
+export * from './foreground-ticker';
+export * from './game-session';
+export * from './home-controller';
+export * from './home-lock';
+export * from './home-pose';
 export * from './home-room';
+export * from './home-view';
+export * from './pet-care-host';
+export * from './session-host';

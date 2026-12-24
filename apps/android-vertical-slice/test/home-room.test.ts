@@ -2,8 +2,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { HOME_BACKGROUND_PATHS, HOME_FURNITURE, HOME_PROPS, homeBowlLevels, propImagePath } from '@shinuan/pet-session';
-import { EAT_MS, WATER_FEEDBACK, WATER_MS, createHomeController, type HomeControllerDeps, type HomeState } from '../src/home/home-actions';
+import { HOME_BACKGROUND_PATHS, HOME_FURNITURE, HOME_PROPS, homeBowls, propImagePath } from '@shinuan/pet-session';
+import { EAT_MS, WATER_MS, createHomeController, type HomeControllerDeps } from '@shinuan/pet-session';
 
 const repoRoot = join(import.meta.dirname, '..', '..', '..');
 const uiSource = readFileSync(join(import.meta.dirname, '..', 'src', 'screens', 'screens.tsx'), 'utf8');
@@ -44,10 +44,7 @@ describe('首頁的碗跟著互動結果變化', () => {
     let now = 0;
     let nextId = 1;
     const timers = new Map<number, { at: number; fn: () => void }>();
-    const seen: ReturnType<typeof homeBowlLevels>[] = [];
-    // 與 screens.tsx 相同的換算；下方第一個案例確認畫面確實使用這個式子。
-    const bowls = (home: HomeState) =>
-      homeBowlLevels({ sleeping: home.isSleeping, eating: home.coreAnimIndex === 4, drinking: home.feedback === WATER_FEEDBACK });
+    const seen: ReturnType<typeof homeBowls>[] = [];
     const c = createHomeController({
       apply: async () => undefined,
       setSleeping: async () => undefined,
@@ -58,7 +55,7 @@ describe('首頁的碗跟著互動結果變化', () => {
         return nextId++;
       },
       clearTimer: (h) => void timers.delete(h as number),
-      onChange: (s) => void seen.push(bowls(s)),
+      onChange: (s) => void seen.push(homeBowls(s)),
     });
     const advance = (ms: number): void => {
       now += ms;
@@ -68,11 +65,11 @@ describe('首頁的碗跟著互動結果變化', () => {
         timer.fn();
       }
     };
-    return { c, seen, advance, current: () => bowls(c.getState()) };
+    return { c, seen, advance, current: () => homeBowls(c.getState()) };
   }
 
-  it('畫面以動作 4 判斷吃飯、以喝水提示判斷喝水', () => {
-    expect(uiSource).toContain('homeBowlLevels({ sleeping, eating: home?.coreAnimIndex === 4, drinking: home?.feedback === WATER_FEEDBACK })');
+  it('畫面的碗由共用的 homeBowls 決定（動作 4＝吃飯、喝水提示＝喝水）', () => {
+    expect(uiSource).toContain('homeBowls(home)');
   });
 
   it('結算失敗：從頭到尾都是空碗', async () => {

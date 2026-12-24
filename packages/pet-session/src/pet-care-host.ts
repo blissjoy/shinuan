@@ -1,0 +1,393 @@
+/**
+ * 已領養貓的養成流程（手機與網頁共用同一份，#338；D-338-02）。
+ *
+ * 畫面只負責顯示與把平台能力（儲存、時鐘、前景事件、計時器、舞台）傳進來；建立 session、互動結算、
+ * 回前景補算、前景定時推進與危急旗標推送都在這裡。
+ * - 單一寫入者：取樣＋結算＋存檔依序執行，避免兩次取樣亂序而造成人為時鐘回撥。
+ * - 危急與否只轉送 Game Core `display.isHealthCritical`，不以健康數值自行判斷（#188）。
+ * - `externalSave` 只有網頁提供：另一個分頁改了存檔時載入最新進度（D-338-03 (5)）。
+ */
+import type { KittenView } from '@shinuan/adoption-flow';
+import { createSeededRandom } from '@shinuan/game-core';
+import {
+  ADOPTED_STORAGE_KEY,
+  buildAdoptedGameState,
+  inspectAdoptedSave,
+  serializeAdoptedV2,
+  type AdoptedGameConfig,
+  type AdoptedGameState,
+  type AdoptedSaveLoad,
+  type AsyncKeyValueStorage,
+  type SaveClockSample,
+} from './adopted-save';
+import { readSnapshot } from './behavior-rive';
+import { createDecisionPlayer, type PolledPose } from './decision-player';
+import { createCriticalPusher, createForegroundTicker, createTickRunner, type TickerAppState } from './foreground-ticker';
+import { SAVE_FAILED_MESSAGE, createGameSession, type GameSession, type NeedsAndCoins } from './game-session';
+import { keepShownNeeds, outcomeFromSession, type InteractKind, type InteractOutcome } from './home-controller';
+import { FUTURE_SAVE_NOTICE } from './home-lock';
+import { resolveHomePose, type HomePose } from './home-pose';
+import { planSessionAttach, type SessionHost, type SessionLifecycle } from './session-host';
+
+export interface ExternalSaveDeps {
+  /** 其他分頁改了領養存檔時通知；回傳取消訂閱函式。 */
+  readonly subscribe: (onChange: () => void) => () => void;
+  /** 貓被清除或換成另一隻（或本分頁未領養、另一頁已領養）：由平台重新載入頁面。 */
+  readonly onReplaced: () => void;
+}
+
+export interface PetCareHostDeps {
+  readonly config: AdoptedGameConfig;
+  readonly kv: AsyncKeyValueStorage;
+  readonly sampleClock: () => Promise<SaveClockSample>;
+  readonly sessions: SessionHost;
+  readonly lifecycle: SessionLifecycle;
+  readonly appState: TickerAppState;
+  readonly setInterval: (fn: () => void, ms: number) => unknown;
+  readonly clearInterval: (handle: unknown) => void;
+  readonly setTimer: (fn: () => void, ms: number) => unknown;
+  readonly clearTimer: (handle: unknown) => void;
+  readonly onNeeds: (needs: NeedsAndCoins | null) => void;
+  /** 推給舞台；舞台尚未就緒時回 null，之後由 `resyncCritical` 重送。 */
+  readonly pushCritical: (value: boolean) => Promise<unknown>;
+  /** 測試工具的顯示覆寫；未提供即照 Game Core。 */
+  readonly displayCritical?: (actual: boolean) => boolean;
+  readonly onNotice: (text: string) => void;
+  readonly onFutureLocked: (locked: boolean) => void;
+  readonly log: (message: string) => void;
+  readonly externalSave?: ExternalSaveDeps;
+}
+
+export interface OpenAdoptedInput {
+  readonly adopted: { readonly name: string; readonly kitten: KittenView };
+  /** 啟動時讀到的存檔；只在第一次開啟時傳入，其餘傳 null。 */
+  readonly bootSave: AdoptedSaveLoad | null;
+  /** 啟動存檔對應的樣本，或新領養取不到新樣本時沿用的最近一次樣本。 */
+  readonly sample: SaveClockSample;
+}
+
+export interface PetCareHost {
+  /** 開始前景事件、定時推進與橋接結算的訂閱；回傳的函式全部解除。 */
+  start(): () => void;
+  /** 進入首頁或換貓：依現況沿用、由存檔建立或新建 session。回傳的函式於離開該貓時呼叫（不停用 session）。 */
+  openAdopted(input: OpenAdoptedInput): () => void;
+  /** 離開領養（重置、換貓）：停用 session，等寫入結束才完成。 */
+  release(): Promise<void>;
+  /** 互動結算入口；失敗（儲存失敗／時鐘回撥／存檔版本較新）回 `ok:false` 與提示文字。 */
+  interact(kind: InteractKind): Promise<InteractOutcome>;
+  /** 立即補算到現在並寫回（回前景與冷啟動共用）。 */
+  resume(): Promise<void>;
+  /**
+   * 首頁可見期間定時詢問 Game Core，把沒互動時的姿勢交給 `onPose`（不寫存檔）；在背景時停止、回前景立即詢問。
+   * 回傳停止函式。
+   */
+  playIdle(onPose: (pose: HomePose) => void): () => void;
+  syncCritical(): void;
+  /** 舞台重建後清除已送達記錄並重送危急旗標。 */
+  resyncCritical(): void;
+  /** 重置前記下目前 session；清除存檔失敗而中止時呼叫回傳的函式還原。 */
+  capture(adopted: { readonly kitten: KittenView } | null, sample: SaveClockSample): () => void;
+}
+
+const errorText = (e: unknown): string => (e instanceof Error ? e.message : String(e));
+
+/** 執行期 rng 種子（D-263-10）：由時鐘樣本決定，Game Core 內不取亂數種子。 */
+const runtimeRng = (wallMs: number) => createSeededRandom(`runtime-${Math.max(0, Math.floor(wallMs)).toString(36)}`);
+
+export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
+  const { sessions, lifecycle, log } = deps;
+  const external = deps.externalSave;
+  let shown: NeedsAndCoins | null = null;
+  let futureLocked = false;
+  let openKittenId: string | null = null;
+  /** 本頁最後讀寫的存檔原文；undefined 表示本頁尚未寫入成功，空字串表示開啟時已有存檔但未比對過。 */
+  let knownText: string | undefined;
+
+  const kv: AsyncKeyValueStorage =
+    external === undefined
+      ? deps.kv
+      : {
+          getItem: (key) => deps.kv.getItem(key),
+          removeItem: (key) => deps.kv.removeItem(key),
+          setItem: async (key, value) => {
+            await deps.kv.setItem(key, value);
+            if (key === ADOPTED_STORAGE_KEY) knownText = value;
+          },
+        };
+
+  let chain: Promise<unknown> = Promise.resolve();
+  const runSerial = <T>(job: () => Promise<T>): Promise<T> => {
+    const p = chain.then(job, job);
+    chain = p.catch(() => undefined);
+    return p;
+  };
+
+  const showNeeds = (next: NeedsAndCoins | null): void => {
+    shown = next;
+    deps.onNeeds(next);
+  };
+  const setLocked = (locked: boolean): void => {
+    futureLocked = locked;
+    deps.onFutureLocked(locked);
+  };
+
+  const pusher = createCriticalPusher(deps.pushCritical, (e) => log(`危急旗標推送失敗：${errorText(e)}`));
+  const syncCritical = (): void => {
+    const sess = sessions.getSession();
+    if (sess === null) return;
+    // 讀 getViewModel() 的同步例外也不得成為未處理 rejection。
+    try {
+      const actual = sess.getEngine().getViewModel().display.isHealthCritical;
+      void pusher.sync(deps.displayCritical?.(actual) ?? actual).catch(() => undefined);
+    } catch (e) {
+      log(`讀取危急旗標失敗：${errorText(e)}`);
+    }
+  };
+  const showSession = (sess: GameSession): void => {
+    showNeeds(sess.getNeedsAndCoins());
+    syncCritical();
+  };
+
+  const attach = (initialState: AdoptedGameState, sample: SaveClockSample, kitten: KittenView): void => {
+    const sess = sessions.ensure(kitten.kitten.kittenId, () =>
+      createGameSession({ config: deps.config, initialState, kitten, kv, rng: runtimeRng(sample.wallMs), initialSample: sample, log }),
+    );
+    if (sess !== null) showSession(sess);
+  };
+
+  /**
+   * 其他分頁改過存檔時載入最新進度（只在佇列內呼叫）。回傳 false 表示 session 已停用，呼叫端不得再結算。
+   * 同一隻貓被舊網頁寫回 v1 或內容損毀時保留本頁進度，由下一次存檔恢復。
+   */
+  const pullExternal = async (sess: GameSession): Promise<boolean> => {
+    if (external === undefined) return true;
+    let text: string | null;
+    try {
+      text = await deps.kv.getItem(ADOPTED_STORAGE_KEY);
+    } catch (e) {
+      log(`讀取其他分頁的存檔失敗，沿用本頁進度（${errorText(e)}）`);
+      return true;
+    }
+    if (text === knownText || (text === null && knownText === undefined)) return true;
+    const seen = inspectAdoptedSave(text, log);
+    if (seen.kind === 'future') {
+      sessions.lockForFutureSave();
+      setLocked(true);
+      return false;
+    }
+    const kittenId = sess.getEngine().getState().pet.id;
+    if (seen.kind === 'none' || ('adopted' in seen && seen.adopted.kitten.kitten.kittenId !== kittenId)) {
+      await lifecycle.release();
+      external.onReplaced();
+      return false;
+    }
+    if (seen.kind === 'ok') await sess.replaceFromSave(seen.gameState);
+    knownText = text ?? undefined;
+    return true;
+  };
+
+  const interact = (kind: InteractKind): Promise<InteractOutcome> =>
+    runSerial(async (): Promise<InteractOutcome> => {
+      const sess = sessions.getSession();
+      if (sess === null || !(await pullExternal(sess))) return { ok: false, message: futureLocked ? FUTURE_SAVE_NOTICE : SAVE_FAILED_MESSAGE };
+      let sample: SaveClockSample;
+      try {
+        sample = await deps.sampleClock();
+      } catch (e) {
+        return { ok: false, message: `無法取得裝置時鐘：${errorText(e)}` };
+      }
+      const r = await sess.applyInteraction(kind, sample);
+      showNeeds(r.needsAndCoins);
+      syncCritical();
+      return outcomeFromSession(r);
+    });
+
+  /** 補算到現在（D-263-36、38；不設上限、不限制時間調快）；`write` 為 false 時只更新記憶體。 */
+  const catchUp = (write: boolean): Promise<void> =>
+    runSerial(async () => {
+      const sess = sessions.getSession();
+      if (sess === null || !(await pullExternal(sess))) return;
+      let sample: SaveClockSample;
+      try {
+        sample = await deps.sampleClock();
+      } catch {
+        return;
+      }
+      const r = await (write ? sess.advanceToForeground(sample) : sess.advanceInMemory(sample));
+      showNeeds(r.needsAndCoins);
+      syncCritical();
+      if (!r.ok) deps.onNotice(r.message);
+      else if (r.saveFailed) deps.onNotice(SAVE_FAILED_MESSAGE);
+    }).catch((e: unknown) => log(`補算失敗：${errorText(e)}`));
+
+  const onExternalChange = (): void => {
+    if (openKittenId !== null) {
+      void catchUp(false);
+      return;
+    }
+    // 本頁還在領養流程、另一頁已經領養：重新載入，避免之後蓋掉那隻貓。
+    void deps.kv.getItem(ADOPTED_STORAGE_KEY).then(
+      (text) => {
+        if (openKittenId === null && text !== null) external?.onReplaced();
+      },
+      (e: unknown) => log(`讀取其他分頁的存檔失敗（${errorText(e)}）`),
+    );
+  };
+
+  let previousCore = 0;
+  const pollPose = (): Promise<PolledPose | null> =>
+    runSerial(async () => {
+      const sess = sessions.getSession();
+      if (sess === null) return null;
+      const sample = await deps.sampleClock();
+      const r = await sess.advanceInMemory(sample);
+      if (!r.ok || sessions.getSession() !== sess) return null;
+      showNeeds(keepShownNeeds(shown, r.needsAndCoins));
+      syncCritical();
+      const now = Math.max(sample.wallMs, sess.getEngine().getState().pet.lastSimulatedAt);
+      const seen = readSnapshot(sess, now);
+      const actual = seen.display.isHealthCritical;
+      const snapshot = { ...seen, display: { ...seen.display, isHealthCritical: deps.displayCritical?.(actual) ?? actual } };
+      const { pose, nextAt } = resolveHomePose(snapshot, sess.getEngine().getBehaviorState().activeCategory, now, previousCore);
+      previousCore = pose.rive.coreAnimIndex;
+      return { pose, nextAt, now };
+    });
+
+  return {
+    interact,
+    playIdle: (onPose) => {
+      const player = createDecisionPlayer({
+        poll: pollPose,
+        onPose,
+        setTimer: deps.setTimer,
+        clearTimer: deps.clearTimer,
+        onError: (e) => log(`詢問動作失敗：${errorText(e)}`),
+      });
+      if (deps.appState.currentState !== 'background') player.start();
+      const sub = deps.appState.addEventListener('change', (state) => {
+        if (state === 'background') player.stop();
+        else player.start();
+      });
+      return () => {
+        player.stop();
+        sub.remove();
+      };
+    },
+    resume: () => catchUp(true),
+    syncCritical,
+    resyncCritical: () => {
+      pusher.reset();
+      syncCritical();
+    },
+    release: () => lifecycle.release(),
+
+    start: () => {
+      let disposed = false;
+      const foreground = deps.appState.addEventListener('change', (state) => {
+        if (state === 'active') void catchUp(true);
+      });
+      const tick = createTickRunner({
+        enqueue: runSerial,
+        sample: deps.sampleClock,
+        advanceInMemory: async (sample: SaveClockSample) => {
+          const sess = sessions.getSession();
+          return sess === null ? null : sess.advanceInMemory(sample);
+        },
+        onResult: (r) => {
+          if (r === null) return;
+          showNeeds(r.needsAndCoins);
+          syncCritical();
+        },
+        isDisposed: () => disposed,
+        onError: (e) => log(`前景推進失敗：${errorText(e)}`),
+      });
+      const ticker = createForegroundTicker({
+        appState: deps.appState,
+        setInterval: deps.setInterval,
+        clearInterval: deps.clearInterval,
+        onTick: () => {
+          void tick();
+        },
+      });
+      // 懸浮窗橋接結算後更新需求列與危急旗標（叫回家後首頁數值即為最新）。
+      const unsubscribe = sessions.subscribe((sess) => {
+        showNeeds(keepShownNeeds(shown, sess.getNeedsAndCoins()));
+        syncCritical();
+      });
+      const unsubscribeExternal = external?.subscribe(onExternalChange);
+      return () => {
+        disposed = true;
+        foreground.remove();
+        ticker.dispose();
+        unsubscribe();
+        unsubscribeExternal?.();
+      };
+    },
+
+    openAdopted: ({ adopted, bootSave, sample }) => {
+      const adoptedId = adopted.kitten.kitten.kittenId;
+      let cancelled = false;
+      openKittenId = adoptedId;
+      const held = sessions.getSession();
+      const plan = planSessionAttach({ bootSave, heldPetId: held?.getEngine().getState().pet.id ?? null, adoptedId });
+      if (plan === 'future') {
+        sessions.lockForFutureSave();
+        setLocked(true);
+      } else if (plan === 'reuse' && held !== null) {
+        showSession(held);
+      } else if (plan === 'boot' && bootSave?.kind === 'ok') {
+        knownText = '';
+        attach(bootSave.gameState, sample, bootSave.adopted.kitten);
+        if (bootSave.saveFailed) deps.onNotice(SAVE_FAILED_MESSAGE);
+        // 冷啟動先顯示存檔數值，再立即補算離開期間的變化。
+        void catchUp(true);
+      } else {
+        // 換貓：先停用舊 session 並等其寫入結束，才寫入新貓的存檔。
+        const released = lifecycle.release();
+        const alive = lifecycle.token();
+        knownText = undefined;
+        void (async () => {
+          await released;
+          let now = sample;
+          try {
+            now = await deps.sampleClock();
+          } catch {
+            // 取不到新樣本時沿用最近一次（領養當下已取樣）
+          }
+          if (cancelled || !alive()) return;
+          const built = buildAdoptedGameState(deps.config, adopted, now, log);
+          if (!built.ok) {
+            log(`領養後建立 GameState 失敗（${built.reason}）`);
+            deps.onNotice(SAVE_FAILED_MESSAGE);
+            return;
+          }
+          let saveFailed = false;
+          try {
+            await lifecycle.write(() => kv.setItem(ADOPTED_STORAGE_KEY, serializeAdoptedV2({ name: adopted.name, kitten: adopted.kitten, gameState: built.state })));
+          } catch (e) {
+            log(`領養存檔寫入失敗（${errorText(e)}）；以記憶體狀態繼續`);
+            saveFailed = true;
+          }
+          if (cancelled || !alive()) return;
+          attach(built.state, now, adopted.kitten);
+          if (saveFailed) deps.onNotice(SAVE_FAILED_MESSAGE);
+        })();
+      }
+      return () => {
+        cancelled = true;
+        openKittenId = null;
+        setLocked(false);
+        showNeeds(null);
+      };
+    },
+
+    capture: (adopted, sample) => {
+      const held = sessions.getSession();
+      const locked = sessions.isFutureLocked();
+      return () => {
+        if (locked) sessions.lockForFutureSave();
+        else if (held !== null && adopted !== null) attach(held.getEngine().getState(), sample, adopted.kitten);
+      };
+    },
+  };
+}

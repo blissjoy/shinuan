@@ -5,6 +5,7 @@ import type { KittenView } from '@shinuan/adoption-flow';
 import { CatStage, type CatStageController, type StageRect, type StageSnapshot } from '../rive-stage/CatStage';
 import { touchRegion, type TouchRegion } from '@shinuan/cat-rive-bridge';
 import {
+  HOME_ACTION_LABELS,
   HOME_BACKGROUND_RECT,
   HOME_FURNITURE,
   HOME_NIGHT_TINT,
@@ -12,21 +13,26 @@ import {
   HOME_SHADOW_LAYERS,
   catRoomRect,
   cueRoomRect,
+  formatNeedsLine,
   furnitureImageRect,
   homeBowlLevels,
+  homeBowls,
+  homeCueIcon,
+  homeFeedbackText,
+  homeInteractionDisabled,
   homeStageSize,
+  homeStageTapDisabled,
+  isHomeSleeping,
   propShadowLayers,
   toStageRect,
   visiblePropImage,
   type HomeFurnitureId,
   type HomePropImageId,
+  type HomeState,
+  type NeedsAndCoins,
   type ShadowLayer,
 } from '@shinuan/pet-session';
-import { WATER_FEEDBACK, formatNeedsLine } from '../home/home-actions';
-import type { NeedsAndCoins } from '../game-session/game-session';
-import type { HomeState } from '../home/home-actions';
 import type { OverlayState, PerchGridPresetId } from '../overlay/overlay-bridge';
-import { homeInteractionDisabled, homeStageTapDisabled } from '../view-model/adoption-ux';
 import { useStageSlots } from './hooks';
 import { Button, COLORS, ErrorBox, styles as ui } from './ui';
 
@@ -50,6 +56,18 @@ const PROP_SOURCES: Record<HomePropImageId, number> = {
   toy_ball_yarn: require('../../../../assets/scene/furniture/furn_toy_ball_yarn.png'),
 };
 
+/** 狀態圖示；鍵為 Game Core 的圖示代號。 */
+const ICON_SOURCES: Record<NonNullable<ReturnType<typeof homeCueIcon>>, number> = {
+  fish: require('../../../../assets/scene/status-icons/icon_fish.png'),
+  water: require('../../../../assets/scene/status-icons/icon_water.png'),
+  heart: require('../../../../assets/scene/status-icons/icon_heart.png'),
+  angry: require('../../../../assets/scene/status-icons/icon_angry.png'),
+  hospital: require('../../../../assets/scene/status-icons/icon_hospital.png'),
+  sleep_zzz: require('../../../../assets/scene/status-icons/icon_sleep_zzz.png'),
+  ball: require('../../../../assets/scene/status-icons/icon_ball.png'),
+  sweat: require('../../../../assets/scene/status-icons/icon_sweat.png'),
+};
+
 /** 單實例 Rive 舞台區塊：換貓（kittenKey 改變）時 CatStage 先卸載舊實例；合成／載入失敗顯示階段與訊息，不留白。 */
 export function StageBox(props: {
   view: KittenView;
@@ -67,11 +85,10 @@ export function StageBox(props: {
   const at = (rect: Parameters<typeof toStageRect>[0]) => [s.layer, toStageRect(rect, stage.width)];
   const catSide = toStageRect(catRoomRect(), stage.width).width;
   const { home } = props;
-  const sleeping = home?.isSleeping ?? false;
-  const cue = home?.isSleeping ? require('../../../../assets/scene/status-icons/icon_sleep_zzz.png')
-    : home?.region === 'tail' ? require('../../../../assets/scene/status-icons/icon_ball.png')
-    : home?.coreAnimIndex === 5 ? require('../../../../assets/scene/status-icons/icon_heart.png') : null;
-  const bowlLevels = homeBowlLevels({ sleeping, eating: home?.coreAnimIndex === 4, drinking: home?.feedback === WATER_FEEDBACK });
+  const sleeping = home !== undefined && isHomeSleeping(home);
+  const cueId = home === undefined ? null : homeCueIcon(home);
+  const cue = cueId === null ? null : ICON_SOURCES[cueId];
+  const bowlLevels = home === undefined ? homeBowlLevels({ sleeping: false, eating: false, drinking: false }) : homeBowls(home);
   const shadow = ({ rect, color }: ShadowLayer, key: string) => {
     // 以正圓壓扁成橢圓（borderRadius 只能做出膠囊形）。
     const { left, top, width, height } = toStageRect(rect, stage.width);
@@ -124,7 +141,7 @@ export function StageBox(props: {
           }}>
           <CatStage ref={props.stageRef} slots={slots} kittenKey={kittenKey} onState={props.onState} onStageRect={props.onStageRect} />
         </Pressable>
-        {cue && <View pointerEvents="none" style={at(cueRoomRect(sleeping || home?.coreAnimIndex === 5))}>
+        {cue && <View pointerEvents="none" style={at(cueRoomRect(true))}>
           <Image source={cue} style={s.cueImage} resizeMode="contain" />
         </View>}
         <View pointerEvents="none" style={s.titleBox}>
@@ -197,7 +214,7 @@ export function HomeScreen(props: {
     <View>
       <StageBox title={props.name} view={props.kitten} stageRef={props.stageRef} snapshot={props.snapshot} onState={props.onState} onStageRect={props.onStageRect} onPress={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPet} home={home} />
       <Text style={s.feedback} testID="home-feedback">
-        {home.feedback ?? (home.isSleeping ? '😴 呼嚕呼嚕…' : ' ')}
+        {homeFeedbackText(home) ?? ' '}
       </Text>
       {props.needs ? (
         <Text style={ui.secondary} testID="home-needs">
@@ -206,10 +223,10 @@ export function HomeScreen(props: {
       ) : null}
       {props.notice ? <ErrorBox message={props.notice} testID="home-notice" /> : null}
       <View style={s.row}>
-        <Button label="摸頭" testID="btn-pet" onPress={() => props.onPet()} disabled={off.pet} style={s.actionBtn} />
-        <Button label="餵食" testID="btn-eat" onPress={props.onEat} disabled={off.eat} style={s.actionBtn} />
-        <Button label={home.isSleeping ? '醒來' : '睡覺'} testID="btn-sleep" onPress={props.onSleepToggle} disabled={off.sleep} style={s.actionBtn} />
-        <Button label="喝水" testID="btn-water" onPress={props.onWater} disabled={off.water} style={s.actionBtn} />
+        <Button label={HOME_ACTION_LABELS.pet} testID="btn-pet" onPress={() => props.onPet()} disabled={off.pet} style={s.actionBtn} />
+        <Button label={HOME_ACTION_LABELS.eat} testID="btn-eat" onPress={props.onEat} disabled={off.eat} style={s.actionBtn} />
+        <Button label={home.isSleeping ? HOME_ACTION_LABELS.wake : HOME_ACTION_LABELS.sleep} testID="btn-sleep" onPress={props.onSleepToggle} disabled={off.sleep} style={s.actionBtn} />
+        <Button label={HOME_ACTION_LABELS.water} testID="btn-water" onPress={props.onWater} disabled={off.water} style={s.actionBtn} />
         {overlay ? (
           <Button label="放養到桌面" testID="btn-overlay-start" onPress={overlay.onStart} disabled={overlay.state.phase !== 'idle'} style={s.actionBtn} />
         ) : null}

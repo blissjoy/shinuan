@@ -1,9 +1,9 @@
 import { ADOPTION_SESSION_STORAGE_KEY } from '@shinuan/adoption-flow';
 import type { FlowState, KittenView, ParentPairView, R1LitterStatus } from '@shinuan/adoption-flow';
+import { ADOPTED_STORAGE_KEY, parseAdopted, serializeAdopted } from '@shinuan/pet-session';
 import { describe, expect, it } from 'vitest';
 import {
   ABANDON_ROOM_TEXT,
-  ADOPTED_STORAGE_KEY,
   EMPTY_PICK_STATE,
   FOCUS_CANCEL_LABEL,
   LAST_PARENTS_STORAGE_KEY,
@@ -22,12 +22,9 @@ import {
   hasPendingLitter,
   lastParentsActions,
   loadPersistedUx,
-  parseAdopted,
   parseLastParents,
   raisedAnchorOf,
-  saveAdopted,
   saveLastParents,
-  serializeAdopted,
   serializeLastParents,
   startupRoute,
   togglePick,
@@ -89,7 +86,7 @@ describe('序列化與存檔', () => {
   it('save／load／clear 三個鍵', () => {
     const kv = fakeKv({ [ADOPTION_SESSION_STORAGE_KEY]: 'rec' });
     saveLastParents(kv, { fatherParentId: 'f1', motherParentId: 'm1' });
-    saveAdopted(kv, { name: '小白', kitten });
+    kv.setItem(ADOPTED_STORAGE_KEY, serializeAdopted({ name: '小白', kitten }));
     const loaded = loadPersistedUx(kv);
     expect(loaded.lastParents).toEqual({ fatherParentId: 'f1', motherParentId: 'm1' });
     expect(loaded.adopted?.name).toBe('小白');

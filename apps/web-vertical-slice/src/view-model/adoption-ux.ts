@@ -4,12 +4,12 @@
  * 不碰 `window`／`localStorage`：儲存一律經注入的 `KeyValueStorage`（實作在 `platform/session-store.ts`）。
  * 本檔為新檔，Android Stage 3 可原樣複製。
  */
-import { ADOPTION_SESSION_STORAGE_KEY, HOME_ANIMATION_AFTER_ADOPTION } from '@shinuan/adoption-flow';
-import type { AdoptedPet, FlowAction, FlowState, KittenView, ParentPairView } from '@shinuan/adoption-flow';
+import { ADOPTION_SESSION_STORAGE_KEY } from '@shinuan/adoption-flow';
+import { ADOPTED_STORAGE_KEY, parseAdopted } from '@shinuan/pet-session';
+import type { AdoptedPet, FlowAction, FlowState, ParentPairView } from '@shinuan/adoption-flow';
 import type { R1LitterStatus } from '@shinuan/adoption-flow';
 
 export const LAST_PARENTS_STORAGE_KEY = 'shinuan.vslice.lastParents.v1';
-export const ADOPTED_STORAGE_KEY = 'shinuan.vslice.adoptedCat.v1';
 
 export const NO_FREE_LITTER_REMINDER = '今日免費緣分已用完，請明天再來喔';
 export const ABANDON_ROOM_TEXT = '還沒有選定伴伴，確定要離開育兒房嗎？這一胎將不會保留。';
@@ -43,30 +43,6 @@ export function parseLastParents(text: string | null): LastParents | null {
   }
 }
 
-export interface PersistedAdopted {
-  readonly name: string;
-  readonly kitten: KittenView;
-}
-
-export function serializeAdopted(a: PersistedAdopted): string {
-  return JSON.stringify({ name: a.name, kitten: a.kitten });
-}
-
-export function parseAdopted(text: string | null): AdoptedPet | null {
-  if (text === null) return null;
-  try {
-    const v: unknown = JSON.parse(text);
-    if (typeof v !== 'object' || v === null) return null;
-    const o = v as Record<string, unknown>;
-    if (typeof o.name !== 'string' || o.name === '') return null;
-    const k = o.kitten as { kitten?: { kittenId?: unknown } } | null | undefined;
-    if (typeof k !== 'object' || k === null || typeof k.kitten !== 'object' || k.kitten === null || typeof k.kitten.kittenId !== 'string') return null;
-    return { name: o.name, kitten: o.kitten as KittenView, homeAnimation: HOME_ANIMATION_AFTER_ADOPTION };
-  } catch {
-    return null;
-  }
-}
-
 export interface PersistedUx {
   readonly lastParents: LastParents | null;
   readonly adopted: AdoptedPet | null;
@@ -86,14 +62,6 @@ export function saveLastParents(kv: KeyValueStorage, p: LastParents): void {
     kv.setItem(LAST_PARENTS_STORAGE_KEY, serializeLastParents(p));
   } catch {
     /* 偏好存檔失敗不影響流程 */
-  }
-}
-
-export function saveAdopted(kv: KeyValueStorage, a: PersistedAdopted): void {
-  try {
-    kv.setItem(ADOPTED_STORAGE_KEY, serializeAdopted(a));
-  } catch {
-    /* 同上 */
   }
 }
 

@@ -6,11 +6,17 @@ import { createInitialDailyLimits, createSeededRandom, requestDailyLitter } from
 import { describe, expect, it, vi } from 'vitest';
 import { BUILT_IN_DEFAULT_CONFIG } from '../../../packages/config-loader/src/defaults';
 import { BUILT_IN_DEFAULT_PRESET_PARENTS } from '../../../packages/config-loader/src/defaults-preset-parents';
-import { createGameSession, type GameSession } from '../src/game-session/game-session';
-import { createSessionHost, sessionHost } from '../src/game-session/session-host';
+import {
+  ADOPTED_STORAGE_KEY,
+  buildAdoptedGameState,
+  createGameSession,
+  createSessionHost,
+  createSessionLifecycle,
+  type AsyncKeyValueStorage,
+  type GameSession,
+} from '@shinuan/pet-session';
+import { sessionHost } from '../src/game-session/session-host';
 import { createBehaviorBridgeHandler } from '../src/overlay/behavior-bridge-handler';
-import { createSessionLifecycle } from '../src/overlay/behavior-bridge-install';
-import { ADOPTED_STORAGE_KEY, buildAdoptedGameState, type AsyncKeyValueStorage } from '../src/view-model/adoption-ux';
 
 /** 持有者只用到 `close`；`finish` 模擬進行中的寫入結束。 */
 function fakeSession() {

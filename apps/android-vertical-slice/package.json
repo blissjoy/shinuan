@@ -13,6 +13,7 @@
     "@react-native-async-storage/async-storage": "2.2.0",
     "@rive-app/react-native": "0.5.18",
     "@shinuan/adoption-flow": "workspace:*",
+    "@shinuan/cat-rive-bridge": "workspace:*",
     "@shinuan/config-loader": "workspace:*",
     "@shinuan/game-core": "workspace:*",
     "@shinuan/motion-physics": "workspace:*",
@@ -32,7 +33,6 @@
     "@react-native/metro-config": "0.88.1",
     "@react-native/typescript-config": "0.88.1",
     "@shinuan/cat-compositor": "workspace:*",
-    "@shinuan/cat-rive-bridge": "workspace:*",
     "@types/react": "19.3.0",
     "nitrogen": "0.36.5"
   }

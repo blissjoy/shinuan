@@ -8,7 +8,8 @@ import { touchRegion, TOUCH_REACTIONS, type TouchRegion } from '@shinuan/cat-riv
 import runtimePackage from '@rive-app/webgl2/package.json';
 import wasmUrl from '@rive-app/webgl2/rive.wasm?url';
 import type { KittenView } from '@shinuan/adoption-flow';
-import { useEffect, useRef, useState } from 'react';
+import type { RiveValues } from '@shinuan/pet-session';
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { getStageSlots } from '../compositing/compose-service';
 import { fetchBytes } from '../compositing/browser-codec';
 import { parseRivManifest, verifyRivAgainstManifest } from '@shinuan/cat-rive-web';
@@ -20,7 +21,7 @@ import { pairClass } from '../view-model/ui-tokens';
 import { INJECT_RESOLUTION } from '../compositing/kitten-compositor';
 import { StageError, mountCatStage, type CatStage, type StageVmPatch } from './stage-controller';
 import { startLifeMotion } from './life-motion-timer';
-import { HISS_MS, buildHissPatch, composeHissPoke, createPokeHissTracker } from './poke-hiss';
+import { buildHissPatch } from './hiss-pose';
 
 export { wasmUrl };
 export const RIVE_RUNTIME_VERSION: string = runtimePackage.version;
@@ -60,15 +61,26 @@ function errorInfo(e: unknown): { phase: string; message: string } {
   return { phase: 'unknown', message: e instanceof Error ? e.message : String(e) };
 }
 
-export type HomeCatAction = 'idle' | 'pet' | 'back' | 'tail' | 'water' | 'eat' | 'sleep' | 'belly_roll';
+/**
+ * 首頁控制器對舞台的操作（與手機 `CatStageController` 同名同義，#338）。
+ * 舞台未就緒或寫入失敗時回 null；寫入失敗以舞台錯誤狀態呈現。動作時間一律由控制器決定。
+ */
+export interface HomeStageHandle {
+  setCoreAnim(index: number, region?: TouchRegion): Promise<true | null>;
+  setSleeping(value: boolean): Promise<true | null>;
+  setHissing(value: boolean): Promise<true | null>;
+  /** 套用沒互動時的姿勢；null＝離開姿勢，回到站立。 */
+  applyPose(rive: RiveValues | null): Promise<true | null>;
+  /** 健康危急旗標（值由 Game Core `display.isHealthCritical` 提供）。 */
+  setHealthCritical(value: boolean): Promise<true | null>;
+}
 
 interface StageViewProps {
   readonly kitten: KittenView;
-  readonly actionCommand?: { readonly seq: number; readonly action: HomeCatAction } | null | undefined;
-  readonly autonomous?: boolean | undefined;
+  readonly stageRef?: Ref<HomeStageHandle> | undefined;
+  /** 舞台（重新）就緒：呼叫端重送目前姿勢與危急旗標。 */
+  readonly onReady?: (() => void) | undefined;
   readonly onStageTap?: ((region: TouchRegion) => void) | undefined;
-  /** #188／D-263-60 W2：外部推入的健康危急旗標，預設 false（網頁版目前無資料來源，屬 #338）。 */
-  readonly isHealthCritical?: boolean | undefined;
 }
 
 const BASE_INPUTS: StageVmPatch = {
@@ -86,54 +98,32 @@ const BASE_INPUTS: StageVmPatch = {
   localMotionIndex: 0,
 };
 
-const ACTION_PATCHES: Readonly<Record<HomeCatAction, StageVmPatch>> = {
-  idle: { ...BASE_INPUTS },
-  pet: { ...BASE_INPUTS, coreAnimIndex: 5, eyelidExprIndex: 1, ...TOUCH_REACTIONS.head },
+const PET_PATCHES: Readonly<Record<TouchRegion, StageVmPatch>> = {
+  head: { ...BASE_INPUTS, coreAnimIndex: 5, eyelidExprIndex: 1, ...TOUCH_REACTIONS.head },
   back: { ...BASE_INPUTS, coreAnimIndex: 5, eyelidExprIndex: 1, ...TOUCH_REACTIONS.back },
   tail: { ...BASE_INPUTS, ...TOUCH_REACTIONS.tail, blinkTrigger: true },
-  water: { ...BASE_INPUTS, lookY: 0.65, tailStateIndex: 3 },
-  eat: { ...BASE_INPUTS, coreAnimIndex: 4, mouthExprIndex: 2, tailStateIndex: 3 },
-  sleep: { ...BASE_INPUTS, coreAnimIndex: 3, isSleeping: true, eyelidExprIndex: 2, tailStateIndex: 6 },
-  belly_roll: { ...BASE_INPUTS, localMotionIndex: 5, eyelidExprIndex: 1, tailStateIndex: 1 },
 };
+const SLEEP_PATCH: StageVmPatch = { ...BASE_INPUTS, coreAnimIndex: 3, isSleeping: true, eyelidExprIndex: 2, tailStateIndex: 6 };
+const HISS_PATCH: StageVmPatch = buildHissPatch();
+const EAT_PATCH: StageVmPatch = { ...BASE_INPUTS, coreAnimIndex: 4, mouthExprIndex: 2, tailStateIndex: 3 };
 
-const AUTONOMOUS_SCRIPT: ReadonlyArray<StageVmPatch> = [
-  { ...BASE_INPUTS, tailStateIndex: 3, lookX: 0.55, lookY: 0.1, blinkTrigger: true },
-  { ...BASE_INPUTS, coreAnimIndex: 2, lookX: -0.5, lookY: 0.15 },
-  { ...BASE_INPUTS, coreAnimIndex: 1, tailStateIndex: 1, turnDir: 0.7, lookX: 0.3 },
-  { ...BASE_INPUTS, eyelidExprIndex: 1, tailStateIndex: 1, blinkTrigger: true },
-  { ...BASE_INPUTS, coreAnimIndex: 3, isSleeping: true, eyelidExprIndex: 2, tailStateIndex: 6 },
-  { ...BASE_INPUTS, blinkTrigger: true },
-];
+function actionPatch(index: number, region: TouchRegion | undefined): StageVmPatch {
+  switch (index) {
+    case 3: return SLEEP_PATCH;
+    case 4: return EAT_PATCH;
+    case 5: return PET_PATCHES[region ?? 'head'];
+    default: return BASE_INPUTS;
+  }
+}
 
-function StageView({ kitten, actionCommand, autonomous = false, onStageTap, isHealthCritical = false }: StageViewProps): React.JSX.Element {
+function StageView({ kitten, stageRef: handleRef, onReady, onStageTap }: StageViewProps): React.JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const stageRef = useRef<CatStage | null>(null);
-  const manualLockUntilRef = useRef<number>(0);
-  const sleepingRef = useRef<boolean>(false);
+  /** 動作、睡覺或哈氣進行中：滑鼠不影響視線。 */
+  const actingRef = useRef(false);
   const tracking = useRef(false);
-  const pokeTracker = useRef(createPokeHissTracker(() => performance.now()));
-  const hissTimerRef = useRef<number | null>(null);
-  const endHiss = (restore: boolean) => {
-    if (hissTimerRef.current !== null) window.clearTimeout(hissTimerRef.current);
-    hissTimerRef.current = null;
-    pokeTracker.current.cancel();
-    if (restore) {
-      currentPose.current = ACTION_PATCHES.idle;
-      stageRef.current?.applyAction(ACTION_PATCHES.idle);
-    }
-  };
-  const startHiss = () => {
-    const patch = buildHissPatch();
-    tracking.current = false;
-    currentPose.current = patch;
-    manualLockUntilRef.current = performance.now() + HISS_MS;
-    stageRef.current?.applyAction(patch);
-    hissTimerRef.current = window.setTimeout(() => {
-      hissTimerRef.current = null;
-      if (!sleepingRef.current) endHiss(true);
-    }, HISS_MS);
-  };
+  const onReadyRef = useRef(onReady);
+  onReadyRef.current = onReady;
   const restoreGaze = () => {
     if (!tracking.current) return;
     tracking.current = false;
@@ -142,6 +132,46 @@ function StageView({ kitten, actionCommand, autonomous = false, onStageTap, isHe
   };
   const currentPose = useRef<StageVmPatch>(BASE_INPUTS);
   const [info, setInfo] = useState<StageDebugInfo>(() => emptyInfo(kitten.kitten.kittenId));
+
+  useImperativeHandle(handleRef, (): HomeStageHandle => {
+    const write = (job: (stage: CatStage) => void): Promise<true | null> => {
+      const stage = stageRef.current;
+      if (stage === null) return Promise.resolve(null);
+      try {
+        job(stage);
+        return Promise.resolve(true);
+      } catch (e) {
+        setInfo((cur) => ({ ...cur, phase: 'error', error: errorInfo(e) }));
+        return Promise.resolve(null);
+      }
+    };
+    const act = (patch: StageVmPatch, acting: boolean): Promise<true | null> =>
+      write((stage) => {
+        tracking.current = false;
+        actingRef.current = acting;
+        currentPose.current = patch;
+        stage.applyAction(patch);
+      });
+    return {
+      setCoreAnim: (index, region) => act(actionPatch(index, region), index !== 0),
+      // 入睡姿勢由 setCoreAnim(3) 一次寫入；醒來與哈氣結束只在確實處於該狀態時寫入，不蓋掉其他動作。
+      setSleeping: (value) => (!value && currentPose.current.isSleeping === true ? act(BASE_INPUTS, false) : write(() => undefined)),
+      setHissing: (value) => {
+        if (value) return act(HISS_PATCH, true);
+        return currentPose.current === HISS_PATCH ? act(BASE_INPUTS, false) : write(() => undefined);
+      },
+      applyPose: (rive) =>
+        rive === null
+          ? act(BASE_INPUTS, false)
+          : write((stage) => {
+              tracking.current = false;
+              actingRef.current = false;
+              currentPose.current = { ...BASE_INPUTS, ...rive };
+              stage.applyPose(rive);
+            }),
+      setHealthCritical: (value) => write((stage) => stage.setHealthCritical(value)),
+    };
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -184,6 +214,7 @@ function StageView({ kitten, actionCommand, autonomous = false, onStageTap, isHe
         stageRef.current = mounted;
         currentPose.current = BASE_INPUTS;
         tracking.current = false;
+        actingRef.current = false;
         if (import.meta.env.DEV) Object.assign(canvas, { readVm: mounted.readInputs });
         stage.resizeToCanvas();
         const d = stage.diagnostics;
@@ -211,6 +242,7 @@ function StageView({ kitten, actionCommand, autonomous = false, onStageTap, isHe
           stage = null;
           publish({ phase: 'error', error: { phase: 'contract', message } });
         });
+        onReadyRef.current?.();
       } catch (e) {
         stopMotion?.();
         stopMotion = null;
@@ -224,8 +256,6 @@ function StageView({ kitten, actionCommand, autonomous = false, onStageTap, isHe
       cancelled = true;
       if (import.meta.env.DEV) Reflect.deleteProperty(canvas, 'readVm');
       stageRef.current = null;
-      if (hissTimerRef.current !== null) window.clearTimeout(hissTimerRef.current);
-      hissTimerRef.current = null;
       stopMotion?.();
       stopMotion = null;
       stage?.dispose();
@@ -235,70 +265,15 @@ function StageView({ kitten, actionCommand, autonomous = false, onStageTap, isHe
     };
   }, [kitten]);
 
-  useEffect(() => {
-    if (!actionCommand || info.phase !== 'ready' || !stageRef.current) return;
-    const patch = ACTION_PATCHES[actionCommand.action];
-    const hissPoke = pokeTracker.current.isHissing() &&
-      (actionCommand.action === 'pet' || actionCommand.action === 'back' || actionCommand.action === 'tail');
-    if (!hissPoke) endHiss(false);
-    sleepingRef.current = actionCommand.action === 'sleep';
-    manualLockUntilRef.current = performance.now() + (actionCommand.action === 'sleep' ? 20000 : 4500);
-    tracking.current = false;
-    const shown = hissPoke ? composeHissPoke(patch) : patch;
-    currentPose.current = shown;
-    stageRef.current.applyAction(shown);
-    if (actionCommand.action !== 'sleep' && actionCommand.action !== 'idle') {
-      const timer = window.setTimeout(() => {
-        if (!sleepingRef.current) {
-          // 哈氣尚未結束則回哈氣 patch（哈氣自有 4 秒計時器回 idle）。
-          const back = pokeTracker.current.isHissing() ? buildHissPatch() : ACTION_PATCHES.idle;
-          currentPose.current = back;
-          stageRef.current?.applyAction(back);
-        }
-      }, 3600);
-      return () => window.clearTimeout(timer);
-    }
-    return undefined;
-  }, [actionCommand, info.phase]);
-
-  useEffect(() => {
-    if (info.phase !== 'ready') return;
-    try {
-      stageRef.current?.setHealthCritical(isHealthCritical);
-    } catch (e) {
-      // N3：攔截 StageError，以舞台錯誤狀態呈現（與掛載失敗同一格式）。
-      setInfo((cur) => ({ ...cur, phase: 'error', error: errorInfo(e) }));
-    }
-  }, [isHealthCritical, info.phase]);
-
-  useEffect(() => {
-    if (!autonomous || info.phase !== 'ready') return undefined;
-    let step = 0;
-    const timer = window.setInterval(() => {
-      if (!stageRef.current || sleepingRef.current || pokeTracker.current.isHissing()) return;
-      if (performance.now() < manualLockUntilRef.current) return;
-      const patch = AUTONOMOUS_SCRIPT[step % AUTONOMOUS_SCRIPT.length]!;
-      step += 1;
-      tracking.current = false;
-      currentPose.current = patch;
-      stageRef.current.applyAction(patch);
-    }, 4200);
-    return () => window.clearInterval(timer);
-  }, [autonomous, info.phase]);
-
   return (
     <div className="stage" data-testid="rive-stage" data-phase={info.phase} data-kitten-id={info.kittenId} onClick={event => {
-      if (!onStageTap || info.phase !== 'ready' || sleepingRef.current) return;
+      if (!onStageTap || info.phase !== 'ready') return;
       const rect = canvasRef.current?.getBoundingClientRect();
       if (!rect) return;
       const region = touchRegion(event.clientX - rect.left, event.clientY - rect.top, rect.width, rect.height);
-      if (!region) return;
-      const result = pokeTracker.current.poke(region);
-      if (result === 'hiss') startHiss();
-      else onStageTap(region); // normal 與哈氣中（ignored，不計戳）皆播摸摸；哈氣中由 action effect 合成哈氣 patch
+      if (region) onStageTap(region);
     }} onPointerLeave={restoreGaze} onPointerCancel={restoreGaze} onPointerMove={event => {
-      if (!onStageTap || event.pointerType !== 'mouse' || sleepingRef.current || pokeTracker.current.isHissing() ||
-          performance.now() < manualLockUntilRef.current) return;
+      if (!onStageTap || event.pointerType !== 'mouse' || actingRef.current) return;
       const rect = canvasRef.current?.getBoundingClientRect();
       if (!rect?.width || !rect.height) return;
       const clamp = (n: number) => Math.max(-1, Math.min(1, n));

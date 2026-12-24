@@ -255,6 +255,19 @@ describe('生命動畫（setMotionMode／tickMotion）', () => {
     stage.dispose();
   });
 
+  it('#338 applyPose：姿勢數值照寫；生命動畫不蓋掉指定尾巴；之後的動作不殘留局部動作', async () => {
+    const { stage, prop } = await mount();
+    stage.setMotionMode(true, false);
+    const pose = { coreAnimIndex: 2, localMotionIndex: 5, isSleeping: false, tailStateIndex: 3, eyelidExprIndex: 1, mouthExprIndex: 2 };
+    stage.applyPose(pose);
+    for (const [k, v] of Object.entries(pose)) expect(prop(k).value).toBe(v);
+    for (let i = 0; i < 40; i++) stage.tickMotion(50);
+    expect(prop('tailStateIndex').value).toBe(3);
+    stage.applyAction({ ...ZERO_PATCH });
+    expect([prop('coreAnimIndex').value, prop('localMotionIndex').value, prop('tailStateIndex').value]).toEqual([0, 0, 0]);
+    stage.dispose();
+  });
+
   it('#188：未呼叫 setHealthCritical 時 isHealthCritical 維持 false；進入危急即寫入並重推表情，恢復後回中性', async () => {
     const { stage, prop } = await mount();
     stage.applyAction({ ...ZERO_PATCH, coreAnimIndex: 0 });

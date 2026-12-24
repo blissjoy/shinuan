@@ -3,8 +3,14 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "拾暖伴伴 手機與網頁共用的首頁房間版面（Issue #350）：座標、家具、道具與陰影。純 TypeScript，零依賴、零平台 I/O。",
+  "description": "拾暖伴伴 手機與網頁共用的養成程式（存檔、Game Session、首頁互動；Issue #338）與首頁房間版面（Issue #350）。純 TypeScript，零平台 I/O，只依賴 workspace 套件。",
   "exports": {
     ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@shinuan/adoption-flow": "workspace:*",
+    "@shinuan/cat-rive-bridge": "workspace:*",
+    "@shinuan/game-core": "workspace:*",
+    "@shinuan/motion-physics": "workspace:*"
   }
 }

@@ -4,6 +4,7 @@
  */
 import { COMPOSE_LOG, POOL_TIMINGS } from '../compositing/compose-service';
 import { STAGE_STATS, liveStageCount } from '../rive-stage/stage-controller';
+import { sessionHost } from '../platform/session-host';
 import { VS_DEBUG } from './vs-debug';
 
 export function exposeDebugApi(): void {
@@ -17,6 +18,14 @@ export function exposeDebugApi(): void {
     getBootInfo: () => VS_DEBUG.boot,
     /** 待領養胎全部欄位（唯讀；未啟用 R1 或沒有時為 null）。 */
     getPendingLitter: () => VS_DEBUG.flow?.session?.record.activePendingLitter ?? null,
+    /** 目前的 Game Core 狀態（唯讀複本；沒有已領養的貓時為 null）。 */
+    getGameSnapshot: () => {
+      const engine = sessionHost.getSession()?.getEngine();
+      if (engine === undefined) return null;
+      const { behavior, display } = engine.getViewModel();
+      return JSON.parse(JSON.stringify({ state: engine.getState(), behavior, display })) as unknown;
+    },
+    getSessionLog: () => VS_DEBUG.sessionLog.slice(),
     getR1Record: () => VS_DEBUG.flow?.session?.record ?? null,
   };
 }
