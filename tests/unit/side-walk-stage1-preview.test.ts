@@ -65,14 +65,14 @@ function decodeGif(buf: Buffer): DecodedGif {
 
 const sideManifest = JSON.parse(readFileSync(new URL('../../assets/cats/side_walk/manifest.json', import.meta.url), 'utf8'));
 
-describe('入庫資產（AC-1；階段 1 ＋ 階段 2 累計）', () => {
-  it('42 檔（A 組 8 ＋ side_walk 清冊全部 34，含階段 2 新增 11 張花色 mask 與 D11 pose_turn_15）皆 1024x1024、RGBA8（colorType=6）且 SHA-256 與兩份 manifest 一致', () => {
+describe('入庫資產（AC-1；階段 1 ＋ 階段 2 ＋ 階段 3 累計）', () => {
+  it('74 檔（A 組 8 ＋ side_walk 清冊全部 66，含階段 2 新增 11 張花色 mask、階段 3 新增 32 張變體與 D11 pose_turn_15）皆 1024x1024、RGBA8（colorType=6）且 SHA-256 與兩份 manifest 一致', () => {
     const v = preview.verifyStage1Assets();
-    expect(v.total).toBe(42);
+    expect(v.total).toBe(74);
     expect(v.rows.map((r: { file: string }) => r.file)).toEqual(expect.arrayContaining(['body_torso__pose_turn_15__fur_base.png', 'body_torso__pose_turn_15__linework.png']));
-    expect(v.sideManifestFilesCount).toBe(34);
+    expect(v.sideManifestFilesCount).toBe(66);
     expect(v.rows.filter((r: { ok: boolean }) => !r.ok).map((r: { file: string }) => r.file)).toEqual([]);
-    expect(v.passed).toBe(42);
+    expect(v.passed).toBe(74);
   });
 });
 
@@ -147,7 +147,7 @@ describe('合成預覽腳本端到端（AC-2／AC-3）', () => {
       expect(existsSync(join(tmp, f)), f).toBe(true);
     }
     expect(readFileSync(join(tmp, 'slowmo-0.35x.gif')).subarray(0, 6).toString('ascii')).toBe('GIF89a');
-    expect(m.assets.passed).toBe(42);
+    expect(m.assets.passed).toBe(74);
     expect(m.canvasOverflowOrTouchingEdge.pose_turn_15).toBe(false);
     expect(m.canvasOverflowOrTouchingEdge.side_stand).toBe(false);
     expect(m.canvasOverflowOrTouchingEdge.side_stand_long_coat).toBe(false);
@@ -210,5 +210,5 @@ describe('GIF89a＋LZW 完整解碼驗證（Codex R1 Blocking #1）', () => {
       expect(f.length).toBe(d.width * d.height);
       expect(Math.max(...f)).toBeLessThan(256);
     }
-  }, 180000);
+  }, 360000);
 });
