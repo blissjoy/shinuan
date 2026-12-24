@@ -660,7 +660,8 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
   // 3. 仲裁
   const criticalIcons = resolveCriticalIcons(pet);
   const interactions = sortInteractions(stimuli);
-  const doubleTap = interactions.find(isDoubleTap);
+  // 雙擊只在佇列首位為 `PetCat` 時生效：同 Tick 有 `FeedPet`／`DrinkWater`／`PlayWithPet` 時仍以其為先（PRD §8.B.1）
+  const doubleTap = interactions[0]?.type === 'PetCat' ? interactions.find(isDoubleTap) : undefined;
   const onset = night ? sleepOnset(active ?? lastEnded, active !== null, state.lastEvaluatedAt, nightStart) : null;
   let next: Active;
 
@@ -704,7 +705,7 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
     // 40：有效互動可搶佔 `drowsy`、提醒與待機（Q5-A）；被延後之提醒不消耗 60s 冷卻
     // 同 Tick 同時有一般 `PetCat` 與雙擊 ➔ 播雙擊；不影響 `FeedPet > DrinkWater > PlayWithPet > PetCat` 佇列序
     const first = interactions[0]!;
-    const begun = startInteraction(first.type === 'PetCat' && doubleTap !== undefined ? doubleTap : first, now, pet, rng);
+    const begun = startInteraction(doubleTap ?? first, now, pet, rng);
     next = begun.active;
     pendingFollowUp = begun.followUp;
     started = next;

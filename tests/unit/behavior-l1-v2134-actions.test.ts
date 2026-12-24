@@ -256,6 +256,20 @@ describe('雙擊取代進行中之 pet（PRD v2.1.34 L536；SPEC-04 Q11-A 例外
     expect(runBehavior(EMPTY, NEUTRAL, NOON, sequenceRng([]), [double(NOON), feed(NOON)]).variant).toBe('FEED');
   });
 
+  it('pet 進行中，同一時間戳另有較優先之互動與雙擊 ➔ 佇列首位依 Q11-A 丟棄，pet 不被取代、不耗亂數', () => {
+    const others: BehaviorStimulus[] = [
+      feed(NOON + 500),
+      { type: 'DrinkWater', timestamp: NOON + 500 },
+      { type: 'PlayWithPet', timestamp: NOON + 500 },
+    ];
+    for (const other of others) {
+      for (const stimuli of [[other, double(NOON + 500)], [double(NOON + 500), other]]) {
+        const r = runBehavior(start(plain(NOON)).state, NEUTRAL, NOON + 500, sequenceRng([]), stimuli);
+        expect(r).toMatchObject({ variant: 'PET', changed: false, startedAt: NOON, endsAt: NOON + 1500 });
+      }
+    }
+  });
+
   it('GameEngine.dispatch 端到端：改播 belly_roll，數值結算與一般第 2 下 PetCat 完全相同', () => {
     const run = (gesture?: 'double_tap') => {
       const { engine, rng } = makeEngine();
