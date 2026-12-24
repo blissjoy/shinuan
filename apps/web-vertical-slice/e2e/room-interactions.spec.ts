@@ -79,6 +79,16 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
     await page.screenshot({ path: info.outputPath(action + '.png') });
     await expectBowl(bowl, 'empty');
   }
+  // 快速連按：只有最後一個動作的碗是滿的，結束後兩碗都恢復空碗。
+  for (const [actions, bowl, other] of [
+    [['eat', 'water'], 'water_bowl', 'food_bowl'],
+    [['water', 'eat', 'eat'], 'food_bowl', 'water_bowl'],
+  ] as const) {
+    for (const action of actions) await id('btn-home-' + action).click();
+    await expectBowl(bowl, 'full');
+    await expectBowl(other, 'empty');
+    await expectBowl(bowl, 'empty');
+  }
   await id('btn-home-sleep').click();
   await expect(id('home-bg')).toHaveAttribute('src', /cozy_night_empty/);
   await expect(page.locator('.home-cue')).toHaveAttribute('src', /sleep_zzz/);
