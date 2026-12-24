@@ -1,7 +1,13 @@
-# 拾暖伴伴 (shinuan) AI 虛擬桌寵專案規格與需求書 (Master PRD v2.1.35)
+# 拾暖伴伴 (shinuan) AI 虛擬桌寵專案規格與需求書 (Master PRD v2.1.36)
 
-**【版本資訊】** Master PRD v2.1.35（2026-12-24 規格增修，承接 v2.1.34；新增貓碗、新鮮度、貓自己吃喝、天生食性與連續照顧獎勵，依 Issue #350）
-**【本次修訂重點（v2.1.34 → v2.1.35，PO 2026-12-24 依 Issue #350、#126 R-3～R-7 裁定）】**
+**【版本資訊】** Master PRD v2.1.36（2026-12-24 規格增修，承接 v2.1.35；補齊貓碗計次與滿碗判定的邊界，依 Issue #350）
+**【本次修訂重點（v2.1.35 → v2.1.36，PO 2026-12-24 依 Issue #350、PR #359 審查結果裁定）】**
+
+1. **自己吃喝計次（§3.2、§8.A.1）：** 存檔重新載入後，同一時間點仍只計 1 次；`selfFeedingStats` 新增選填的 `lastMealAt`、`lastDrinkAt`。
+2. **滿碗判定（§8.C.3、§8.C.4）：** 同商品已滿時，先判定已滿、再檢查背包庫存；庫存為 `0` 時再放一次，仍視為當天已給。
+3. **【核心規則聲明】** 除上述兩點外，**未更動**任何數值、公式、機率、積分、`schema_version = 2`，以及 `TC-01`～`TC-10`、`TC-MH-01`～`TC-MH-12` 預期驗收值。
+
+**【前次修訂摘要（v2.1.34 → v2.1.35，PO 2026-12-24 依 Issue #350、#126 R-3～R-7 裁定）】**
 
 1. **貓碗與自己吃喝（§4.4、§8.C.4）：** 新增食物碗（3 份）與水碗（4 份）；碗裡有新鮮的食物或水時，貓依自己的食性吃喝，離線期間同樣結算。新增 `FillBowl`（放入）與 `EmptyBowl`（倒掉）指令。
 2. **新鮮度（§8.C.4）：** 乾糧、零食與水 30 小時、濕食 8 小時降至 0；影響回復效果與心情，不直接影響健康。
@@ -9,7 +15,7 @@
 4. **連續照顧獎勵（§8.C.3）：** 每連續照顧滿 3 天給 60 積分。
 5. **【核心規則聲明】** 本次**新增**第 1～4 點之規則與數值，以及選填存檔欄位；**未更動**既有需求衰退公式、`FeedPet`／`DrinkWater` 直接餵食效果、商品定價與效果、既有積分項目與每日上限、基因與小怪癖機率、健康 40 / 10 保護地板、Recovery 速率、`schema_version = 2`，以及 `TC-01`～`TC-10`、`TC-MH-01`～`TC-MH-12` 預期驗收值。
 
-**【前次修訂摘要（v2.1.33 → v2.1.34，PO 2026-12-23 依 `ADR-009` 與 Issue #263／#323／#325 裁定）】**
+**【歷史修訂摘要（v2.1.33 → v2.1.34，PO 2026-12-23 依 `ADR-009` 與 Issue #263／#323／#325 裁定）】**
 
 1. **互動動畫時長（§8.B.1）：** `pet` 由 3,000 ms 改為 1,500 ms；`eat`（`FeedPet`／`DrinkWater`）與 `play` 由 3,000 ms 改為 2,000 ms，對齊 App 實機節奏。
 2. **動畫清單擴充（§8.B.1-A、§8.B.3）：** 新增 6 支 L1 正式 `AnimationId`：`belly_roll`、`run_chase`、`play_pose`、`drowsy`、`yawn`、`waking`；P1 由 7 支增為 13 支，總數 21 支。`jump_prep`／`jump_air`／`land_squash` 列為移動演出（L2／L3），不是 `AnimationId`。
@@ -195,7 +201,7 @@
 - **天生食性 (FeedingTraits，v2.1.35 新增，獨立於上述三層)：** `appetite`（食慾）與 `thirst`（愛喝水）各為 `low`／`normal`／`high`，機率 `25%`／`50%`／`25%`，彼此獨立。
   - 分別以 `${seed}:appetite:v1`、`${seed}:thirst:v1` 經 FNV-1a 32-bit 雜湊初始化獨立的 `mulberry32-v1`，各抽 1 次 `r`：`r < 0.25` 為 `low`、`0.25 <= r < 0.75` 為 `normal`、`r >= 0.75` 為 `high`。**不得消耗**遺傳與小怪癖的亂數序列；不寫入存檔，既有寵物以同一方式推導。
   - 不改變外觀、`BasePersonality`、需求衰退、商品效果或健康公式。門檻見 §8.C.4。
-  - 領養預覽與剛領養時不顯示；貓自己吃滿 3 次後揭露 `appetite`，自己喝滿 3 次後揭露 `thirst`。同一時間點連續吃喝多份算 1 次；放入碗當下吃喝的也算，與接著續吃的合計 1 次。
+  - 領養預覽與剛領養時不顯示；貓自己吃滿 3 次後揭露 `appetite`，自己喝滿 3 次後揭露 `thirst`。同一時間點連續吃喝多份算 1 次；放入碗當下吃喝的也算，與接著續吃的合計 1 次；存檔重新載入後仍適用。
 - **第三層：即時狀態調節 (CurrentStateModifier)：** 飢餓、水分、心情、健康與作息時段作為即時條件輸入 `BehaviorEngine`，影響當下動作選擇，絕不反向永久修改 `BasePersonality`。
 
 ---
@@ -429,7 +435,7 @@
    - `inventory` (`Record<ItemId, number>`)：背包物品數量表（免費品不列入庫存扣減）。
    - `lastSimulatedAt` (`number`)：最後模擬結算 Unix 時間戳 (ms)（時間單一權威來源）。
    - `foodBowl`、`waterBowl` (`{ itemId: ItemId; servings: number; placedAt: number } | null`，v2.1.35 選填增量，預設 `null`)：食物碗與水碗的商品、剩餘份數（正整數）與放入時間戳 (ms)；最後 1 份吃完即設為 `null`。
-   - `selfFeedingStats` (`{ meals: number; drinks: number }`，v2.1.35 選填增量，預設 `{ meals: 0, drinks: 0 }`)：貓自己吃、喝的累計次數（計次方式見 §3.2），用於揭露天生食性。
+   - `selfFeedingStats` (`{ meals: number; drinks: number; lastMealAt?: number; lastDrinkAt?: number }`，v2.1.35 選填增量，預設 `{ meals: 0, drinks: 0 }`)：貓自己吃、喝的累計次數（計次方式見 §3.2），用於揭露天生食性。`lastMealAt`、`lastDrinkAt`（v2.1.36 選填增量）為最後一次計入吃、喝的時間戳，用於避免同一時間點重複計次；從未計次時不存在。
 
 ### 8.A.2 初期收錄 6 大基礎品種初始特徵池 (`breeds.v1.json`) 與變異分布
 
@@ -736,7 +742,7 @@ MVP 階段不設自動營養換算公式，所有上架商品（含一般商品�
 3. **有效摸頭與玩耍互動 (`PetCat` / `PlayWithPet`)：** 每次有效互動 `+5` 積分與 `mood +3`（每日積分上限 **`25` 積分**，即前 5 次給積分；**超過每日 25 積分上限後，第 6 次起停止發放 `+5` 積分，但 `mood +3` 照常生效**，以確保緊急救援與正常陪伴不受積分上限阻斷）。
 4. **跨日結算與高健康度日結獎勵：** 當執行 `advanceTo(now)` 偵測到 `currentLocalDate > lastActiveLocalDate`（本地日曆跨日）時，`ageInDays` 依實際經過的本地日曆天數遞增；高健康度日結獎勵（`+25` 積分）僅於**當次跨日結算完成後當下**判定一次：若 `health >= 90 && mood >= 80` 即發放 `+25` 積分，不補發離線期間錯過的舊日獎勵。
 5. **連續照顧獎勵（v2.1.35 新增）：** 每連續照顧滿 `3` 天給 `+60` 積分，不佔第 3 點的每日 25 積分上限。
-   - **照顧一天：** 同一本地日期內，給食物（`FeedPet` 或食物碗的 `FillBowl`）、給水（`DrinkWater` 或水碗的 `FillBowl`）、有效摸頭或玩耍（`PetCat`／`PlayWithPet`）各至少 `1` 次，順序不拘；三項湊齊的當下算完成。因同商品已滿而不生效的 `FillBowl`，仍視為當天已給；其他被拒絕的指令、冷卻中無效的互動、貓自己吃喝與簽到都不算。
+   - **照顧一天：** 同一本地日期內，給食物（`FeedPet` 或食物碗的 `FillBowl`）、給水（`DrinkWater` 或水碗的 `FillBowl`）、有效摸頭或玩耍（`PetCat`／`PlayWithPet`）各至少 `1` 次，順序不拘；三項湊齊的當下算完成。因同商品已滿而不生效的 `FillBowl`（包括背包庫存為 `0` 時），仍視為當天已給；其他被拒絕的指令、冷卻中無效的互動、貓自己吃喝與簽到都不算。
    - **計數與發放：** 完成時，若 `bridgedDate` 不為 `null` 且當天不晚於 `bridgedDate` 的次一日，天數 `+1`；否則天數設為 `1`。接著將 `completedDate` 設為當天，`bridgedDate` 設為兩者中較晚的日期。達 `3` 天立即發放並將天數歸 `0`，次日完成即為 `1`，因此第 3、6、9 天各給一次。
    - **中斷：** 只影響天數，不扣積分，也不影響健康與心情。
    - **Care Pause：** 暫停期間的指令不計入照顧；因暫停而未完成照顧的日期（含開始與解除當日）不增加天數，也不算中斷。開始與解除當日在未暫停的時段完成照顧，照常計算。
@@ -749,7 +755,7 @@ MVP 階段不設自動營養換算公式，所有上架商品（含一般商品�
 ### 8.C.4 貓碗、新鮮度與自己吃喝（v2.1.35 新增）
 
 1. **容量與放入 (`FillBowl { bowl, itemId }`)：**
-   - 食物碗最多 `3` 份，只收 `kibble`、`wet_food`、`treat`；水碗最多 `4` 份，只收 `water`；一個碗一次只放一種商品。類別不符或背包庫存不足時不生效。`discontinued` 商品依 §8.C.2，背包仍有庫存者可放入。
+   - 食物碗最多 `3` 份，只收 `kibble`、`wet_food`、`treat`；水碗最多 `4` 份，只收 `water`；一個碗一次只放一種商品。類別不符或背包庫存不足時不生效；依下表屬同商品已滿而不生效者，先於庫存判定。`discontinued` 商品依 §8.C.2，背包仍有庫存者可放入。
    - 依碗的現況，由上而下採用第一個符合的情形：
 
 | 碗的現況 | 免費乾糧／飲水 | 背包食物（放 `1` 份、扣 `1` 份庫存） |
@@ -817,7 +823,7 @@ MVP 階段不設自動營養換算公式，所有上架商品（含一般商品�
 1. **時間戳單一權威來源：** `PetState.lastSimulatedAt` 為遊戲模擬時間的唯一權威來源；資料庫外層之 `created_at` 與 `updated_at` 僅供維運追蹤，寫入時由 Adapter 注入之 `Clock` 同步填入，不得與 `PetState.lastSimulatedAt` 產生雙頭馬車。
 2. **Phase A (Windows 本機)：** 採用防損 JSON 寫檔流程（先寫入 `save.tmp` ➔ 驗證 JSON 結構 ➔ 備份舊檔為 `save.bak` ➔ 原子替換為 `save.json`）。
 3. **Phase C (手機端 SQLite)：**
-   - `game_saves` 表包含：`id`、`schema_version`（目前為 `2`；此 Schema 版本於 Master PRD v2.1.4 引入，v2.1.5 ～ v2.1.35 維持向後相容，v2.1.30 與 v2.1.35 新增欄位皆為可選或具預設值）、`game_core_version`、`pet_state_json`（完整序列化保存整個 `PetState`，明確包含 `microchipId`、`genetics`、`appearance`、`basePersonality`、`quirks`、`discoveredQuirks`、`memories`、`needs`、`health`、`recoveryState`、`recoveryBoostAccumulatedHours`、`lowMoodDuration`、`isCarePaused`、`coins`、`inventory`、`lastSimulatedAt`、`foodBowl`、`waterBowl`、`selfFeedingStats`）、`daily_limits_json`、`created_at`、`updated_at`。
+   - `game_saves` 表包含：`id`、`schema_version`（目前為 `2`；此 Schema 版本於 Master PRD v2.1.4 引入，v2.1.5 ～ v2.1.36 維持向後相容，v2.1.30、v2.1.35 與 v2.1.36 新增欄位皆為可選或具預設值）、`game_core_version`、`pet_state_json`（完整序列化保存整個 `PetState`，明確包含 `microchipId`、`genetics`、`appearance`、`basePersonality`、`quirks`、`discoveredQuirks`、`memories`、`needs`、`health`、`recoveryState`、`recoveryBoostAccumulatedHours`、`lowMoodDuration`、`isCarePaused`、`coins`、`inventory`、`lastSimulatedAt`、`foodBowl`、`waterBowl`、`selfFeedingStats`）、`daily_limits_json`、`created_at`、`updated_at`。
    - `game_events` 表僅作為行為追蹤與除錯日誌（非主存檔來源），定期清理超過 30 天之舊紀錄。
 4. **存檔升級遷移規則 (Migration)：** 每次 App 升級偵測到 `schema_version` 落後時，先自動備份原始存檔再執行漸進式遷移腳本（`v1 -> v2`），當載入 `schema_version = 1` 的舊存檔時，自動補齊 `microchipId: null`、`genetics.fatherPetId: null`、`genetics.motherPetId: null`、`recoveryBoostAccumulatedHours: 0`、`lowMoodDuration: { below40Hours: 0, below20Hours: 0 }` 與 `isCarePaused: false` 等預設值，**嚴禁因版本更新而重置或重新生成既有貓咪的外觀與個性**；若遷移失敗則安全回退至備份檔。
 
@@ -921,13 +927,13 @@ RD 完成 Phase A 時必須通過以下 10 項核心測試與照護負擔驗證�
 2. **TC-BOWL-02（新鮮度與效果）：** 驗證 `freshness` 為 `100`、`70`、`50`、`30` 與略低於 `30` 時的飽食、水分、心情與份數；免費乾糧心情依序為 `+4`、`+2.8`、`+2`、`+1.2`、不吃。
 3. **TC-BOWL-03（分段一致）：** 含吃喝、日夜邊界、新鮮度交點，以及 `health` 由 `40` 以上跌破 `40` 的 72 小時推進，一次補算與任意分段補算誤差 `< 1e-9`。
 4. **TC-BOWL-04（Care Pause）：** 暫停期間需求與新鮮度皆不變、貓不吃喝，解除後接續；暫停前放入與暫停中補入的混合情形，新鮮度不超過 `100`。
-5. **TC-BOWL-05（相容與食性）：** 缺少新欄位的既有存檔載入後兩碗為 `null`，外觀、個性、需求、積分不變；同一 `seed` 食性恆定，1,000 組種子的比例為 `25%`／`50%`／`25%`（`± 5%`）；`TC-01`、`TC-02` 不變。
+5. **TC-BOWL-05（相容與食性）：** 缺少新欄位的既有存檔載入後兩碗為 `null`，外觀、個性、需求、積分不變；同一 `seed` 食性恆定，1,000 組種子的比例為 `25%`／`50%`／`25%`（`± 5%`）；存檔重新載入後，於同一時間點再次放入並吃喝，`meals`／`drinks` 不重複增加；`TC-01`、`TC-02` 不變。
 6. **TC-BOWL-06（365 天照護負擔）：** 9 種食性組合各跑一次。Day 1 `08:00` 起始 `hunger = 80`、`hydration = 80`、`mood = 85`、`health = 100`、兩碗為空；每次照顧依序放免費乾糧、放免費飲水、再互動。(1) 每日 `08:00` 或 `20:00` 照顧一次並互動 `2` 次或 `3` 次，以及每日 `12:00` 照顧一次並互動 `3` 次，健康全程 `100`；(2) 每日 `23:30` 或 `00:30` 照顧一次並互動 `3` 次，健康不低於相同時刻以 `FeedPet` 3 次、`DrinkWater` 4 次直接照顧的結果（容差 `0.1`）；(3) 每日 `08:00` 照顧但完全不互動者，心情須持續低落，健康不得維持 `100`。
 7. **TC-BOWL-07（睡眠）：** 夜間數值抵達開始門檻，或睡眠中放入且數值 `< 80` 時，依序播 `waking`、`eat`（傲嬌貓吃免費乾糧時依機率在中間播撇頭），再回到睡眠；未經 `waking` 不得由 `sleep` 直接進入 `eat`；`mood < 45` 時演出不被 Priority 60 搶佔；期間的玩家互動於演出後執行；睡眠中不因食物不新鮮而醒來或撇頭。
 
 ### 8.E.5 連續照顧獎勵專屬自動化驗收測試清單 (`TC-CARE-01 ~ TC-CARE-03`，v2.1.35 新增)
 
-1. **TC-CARE-01（計數與發放）：** 連續照顧 9 天，僅於第 3、6、9 天三項湊齊的當下各給 `+60`；三項任缺一項、只簽到或只靠貓自己吃喝的日子不計；第 2 天後缺 1 天，次日從 `1` 重新計；當日互動積分已滿 `25` 時仍發放 `+60`。
+1. **TC-CARE-01（計數與發放）：** 連續照顧 9 天，僅於第 3、6、9 天三項湊齊的當下各給 `+60`；三項任缺一項、只簽到或只靠貓自己吃喝的日子不計；第 2 天後缺 1 天，次日從 `1` 重新計；當日互動積分已滿 `25` 時仍發放 `+60`；背包食物已滿碗且庫存為 `0` 時再放一次，仍計為當天已給食物。
 2. **TC-CARE-02（Care Pause）：** 第 1、2 日完成照顧，第 3 日啟用暫停、第 8 日解除：第 8 日或第 9 日完成照顧即為第 3 天並發放，第 10 日才完成則為第 1 天；改於第 4 日啟用（第 3 日未照顧，已中斷）者，解除後從 `1` 起算；暫停期間的指令不計。
 3. **TC-CARE-03（防重複與相容）：** 同日重複、時鐘回撥、本地日期倒退皆不計，且不覆寫當日已記錄的進度；兩次發放相隔不足實際 `48` 小時不發放；缺少 `careStreak` 的既有存檔載入後採預設值，積分不變；存讀檔後天數一致。
 
