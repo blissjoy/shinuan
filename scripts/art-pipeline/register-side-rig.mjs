@@ -52,7 +52,7 @@ for (const layer of ['fur_base', 'linework']) {
   const e = entry('side_walk', file, item.sha256, {
     source: {
       origin: 'ai-generated',
-      rawPath: `D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\${file}`,
+      rawPath: na(`公開 Repo 不寫本機路徑；原檔為素材批次 batch-292-stage3-variants 的 ${file}，以 rawSha256 核對`),
       rawSha256: rawSha,
       rawStage: 'generated-raw',
       prompt: unknown('逐張生圖提示詞未附於 Repo；需求全文見 Issue 371'),

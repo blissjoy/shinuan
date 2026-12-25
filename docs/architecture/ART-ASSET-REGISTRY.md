@@ -216,7 +216,7 @@ UTF-8 無 BOM、LF、2 空白縮排、檔尾 1 個換行。`assets` 依 `assetId
 | R3 | `status=reserved` 若且唯若有 `reserved` 區塊 |
 | R4 | `version=1` 則 `history` 為標記；否則為陣列 |
 | R5 | `license.status=verified` 則 evidence 為陣列、origin 已知；AI 素材 4 類（條款版本、帳號方案、生成日期、Prompt 紀錄）各至少 1 筆，**可為當時紀錄、存檔副本或已標示的 PO 事後聲明**（ART-01 D20）；`third-party` 要有 `license-text` 或 `contract`（當時紀錄或存檔副本）；外包或人工要有 `contract` |
-| R6 | 有 runtime 清冊的 7 個集合中，`classification=formal` 則 `runtimeRef` 不是標記 |
+| R6 | 有 runtime 清冊的 9 個集合中，`classification=formal` 則 `runtimeRef` 不是標記 |
 | R7 | `status=production` 則 `classification=formal` |
 | L1 | `capturedFrom=after-the-fact-statement` 則必填 `statedBy:"PO"`，且 `ref.type ∈ {po-decision, issue-comment, evidence}`；其他 `capturedFrom` 不得有 `statedBy` |
 | G1 | `service=antigravity-generate-image` 則 `model` 為已知字串，且 `basis` 至少 1 筆 `evidence` |

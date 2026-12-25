@@ -3967,7 +3967,10 @@
       },
       "source": {
         "origin": "ai-generated",
-        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\side_head__normal_earless__fur_base.png",
+        "rawPath": {
+          "state": "na",
+          "reason": "公開 Repo 不寫本機路徑；原檔為素材批次 batch-292-stage3-variants 的 side_head__normal_earless__fur_base.png，以 rawSha256 核對"
+        },
         "rawSha256": "fe214c82b9dd44b39400b49f0a5452ca0be58e3200070fb9fb7565621dc26325",
         "rawStage": "generated-raw",
         "prompt": {
@@ -4064,7 +4067,10 @@
       },
       "source": {
         "origin": "ai-generated",
-        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\side_head__normal_earless__linework.png",
+        "rawPath": {
+          "state": "na",
+          "reason": "公開 Repo 不寫本機路徑；原檔為素材批次 batch-292-stage3-variants 的 side_head__normal_earless__linework.png，以 rawSha256 核對"
+        },
         "rawSha256": "1f2a4062537e76b52bb8db24a8dafefd14f56b438989b0cd345bf96d241eb19f",
         "rawStage": "generated-raw",
         "prompt": {
