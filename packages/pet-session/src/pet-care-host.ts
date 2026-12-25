@@ -268,7 +268,7 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       const sample = await deps.sampleClock();
       const caps = deps.affordances?.() ?? NO_AFFORDANCES;
       let r = await sess.advanceInMemory(sample, caps);
-      if (r.ok && sess.getEngine().getLastDecision().locomotion === 'jump' && (jumpDone || !caps.canJump)) r = await sess.finishJump(sample);
+      if (r.ok && sess.getEngine().getLastDecision().locomotion === 'jump' && (jumpDone || !caps.canJump)) r = await sess.finishJump(sample, caps);
       if (!r.ok || sessions.getSession() !== sess) return null;
       jumpDone = false;
       showNeeds(keepShownNeeds(shown, r.needsAndCoins));

@@ -421,6 +421,23 @@ describe('首頁跳躍（#333）', () => {
     stop();
   });
 
+  it('落地後的下一個決策也可能是跳（PRD §8.B.1-A 的權重照常套用）', async () => {
+    const p = page(new Map([[ADOPTED_STORAGE_KEY, saved(catA)]]), { affordances: () => ({ canWalk: true, canJump: true, onPlatform: true }) });
+    await p.boot();
+    const stop = p.host.playIdle((pose) => p.seen.poses.push(pose));
+    await settle();
+    const last = () => p.seen.poses.at(-1)!;
+    let again = false;
+    for (let landings = 0; landings < 40 && !again; landings++) {
+      expect(await until(p, () => last().motion === 'jump')).toBe(true);
+      p.host.finishJump();
+      await settle();
+      again = last().motion === 'jump';
+    }
+    expect(again).toBe(true);
+    stop();
+  });
+
   it('決定跳之後變成不能跳（例如開啟減少動態效果）：不會卡在跳躍決策', async () => {
     let can = true;
     const p = page(new Map([[ADOPTED_STORAGE_KEY, saved(catA)]]), { affordances: () => (can ? { canWalk: true, canJump: true, onPlatform: true } : NO_AFFORDANCES) });

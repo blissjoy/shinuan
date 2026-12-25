@@ -1,5 +1,5 @@
 /** #333：首頁的貓在地板上移動——範圍、折返、速度、互動時停下與點擊判定。開發自測不等於獨立 QA 驗收。 */
-import { CORE_ANIM_INDEX_MAP } from '@shinuan/cat-rive-bridge';
+import { CORE_ANIM_INDEX_MAP, LOCAL_MOTION_INDEX_MAP } from '@shinuan/cat-rive-bridge';
 import { describe, expect, it, vi } from 'vitest';
 import {
   BOWL_TAP_RECTS,
@@ -145,6 +145,28 @@ describe('跳躍', () => {
     expect(r.f.pending()).toBe(false);
   });
 
+  it('空中與落地壓縮期間沿用起跳前的條件；站穩才回報落地，且回報時已是新位置的條件', () => {
+    const r = rig();
+    const wide = (id: string): boolean => id === 'home-floor' || id === 'shelf';
+    let changed = 0;
+    for (let i = 0; i < 60; i++) {
+      const before = r.motion.affordances();
+      let atLanding: { canWalk: boolean; phase: string | null | undefined } | null = null;
+      r.onLanded.mockImplementationOnce(() => (atLanding = { canWalk: r.motion.affordances().canWalk, phase: r.phases.at(-1) }));
+      r.motion.jump();
+      r.f.run(32);
+      while (r.phases.at(-1) !== null) {
+        expect(r.motion.affordances()).toEqual(before);
+        expect(atLanding).toBeNull();
+        r.f.run(16);
+      }
+      const now = wide(r.perch()!.id);
+      expect(atLanding).toEqual({ canWalk: now, phase: null });
+      if (now !== before.canWalk) changed++;
+    }
+    expect(changed).toBeGreaterThan(5);
+  });
+
   it('途中看不到首頁時停在半空，回來後跳完；途中改成走路不會打斷跳躍', () => {
     const r = rig();
     r.motion.jump();
@@ -239,35 +261,41 @@ describe('首頁控制器與跳躍', () => {
     const f = frames();
     const locals: number[] = [];
     const onLanded = vi.fn();
-    const interact = vi.fn(async () => ({ ok: true, hiss: false }) as const);
+    const interact = vi.fn<() => Promise<{ ok: true; hiss: false }>>(async () => ({ ok: true, hiss: false }));
+    const cores: number[] = [];
+    const position = createCatPosition();
     const ctrl = createHomeController({
-      apply: async () => null,
+      apply: async (i) => cores.push(i),
       setSleeping: async () => null,
       applyPose: async (p) => locals.push(p?.rive.localMotionIndex ?? -1),
-      motion: { ...f.clock, position: createCatPosition() },
+      motion: { ...f.clock, position },
       onLanded,
       interact,
       setTimer: () => 1,
       clearTimer: vi.fn(),
       onChange: vi.fn(),
     });
-    return { f, locals, onLanded, interact, ctrl };
+    /** 小步推進，每一步都讓舞台寫入完成。 */
+    const play = async (ms: number): Promise<void> => {
+      for (let t = 0; t < ms; t += 32) {
+        f.run(32);
+        await flush();
+      }
+    };
+    return { f, locals, cores, position, onLanded, interact, ctrl, play };
   }
 
   it('舞台依序播蓄力、空中、落地再回到站立；途中點貓不結算；同一個決策只跳一次', async () => {
     const r = rig();
     r.ctrl.setVisible(true);
     r.ctrl.setBasePose(jumpPose('j1'));
-    r.f.run(400);
-    await flush();
+    await r.play(400);
     await r.ctrl.pet('head');
     await r.ctrl.play();
     expect(r.interact).not.toHaveBeenCalled();
-    for (let i = 0; i < 40; i++) {
-      r.f.run(50);
-      await flush();
-    }
-    expect(r.locals.filter((v, i) => v !== r.locals[i - 1])).toEqual([0, 3, 4, 0]);
+    await r.play(2000);
+    const { jump_prep, jump_air, land_squash } = LOCAL_MOTION_INDEX_MAP;
+    expect(r.locals.filter((v, i) => v !== r.locals[i - 1])).toEqual([0, jump_prep, jump_air, land_squash, 0]);
     r.ctrl.setBasePose(jumpPose('j1'));
     r.f.run(1000);
     expect(r.onLanded).toHaveBeenCalledTimes(1);
@@ -276,6 +304,47 @@ describe('首頁控制器與跳躍', () => {
     expect(r.onLanded).toHaveBeenCalledTimes(2);
     await r.ctrl.pet('head');
     expect(r.interact).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([['蓄力', 64], ['空中', 400]])('%s時按睡覺：先跳完，落地後才睡，睡著後位置不再變', async (_name, ms) => {
+    const r = rig();
+    r.ctrl.setVisible(true);
+    r.ctrl.setBasePose(jumpPose('j1'));
+    await r.play(ms);
+    await r.ctrl.sleep();
+    expect(r.ctrl.getState().isSleeping).toBe(false);
+    for (let i = 0; i < 100 && !r.ctrl.getState().isSleeping; i++) await r.play(32);
+    const landed = r.position.get();
+    expect(HOME_PERCHES.some((p) => p.footY === footY(landed.y))).toBe(true);
+    expect(landed.airborne).toBe(false);
+    expect(r.cores).toEqual([CORE_ANIM_INDEX_MAP.sleep]);
+    expect(r.onLanded).toHaveBeenCalledTimes(1);
+    await r.play(1000);
+    expect(r.position.get()).toEqual(landed);
+    await r.ctrl.wake();
+    expect(r.ctrl.getState().isSleeping).toBe(false);
+  });
+
+  it('摸頭結算中、播放中都不起跳，也不回報能跳；結束後恢復', async () => {
+    const r = rig();
+    r.ctrl.setVisible(true);
+    expect(r.ctrl.affordances().canJump).toBe(true);
+    let done!: () => void;
+    r.interact.mockImplementationOnce(() => new Promise((resolve) => (done = () => resolve({ ok: true, hiss: false }))));
+    // 起跳前一刻摸頭：已排定的這一跳取消
+    r.ctrl.setBasePose(jumpPose('j1'));
+    const petting = r.ctrl.pet('head');
+    expect(r.ctrl.affordances().canJump).toBe(false);
+    await r.play(100);
+    expect(r.onLanded).toHaveBeenCalledTimes(1);
+    r.ctrl.setBasePose(jumpPose('j2'));
+    expect(r.onLanded).toHaveBeenCalledTimes(2);
+    done();
+    await petting;
+    expect(r.ctrl.affordances().canJump).toBe(false);
+    await r.play(1000);
+    expect(r.position.get()).toEqual({ x: 0, y: 0, airborne: false });
+    expect(r.cores).toEqual([CORE_ANIM_INDEX_MAP.pet]);
   });
 
   it('手動睡覺中收到跳躍決策：不跳，直接結束該決策', async () => {

@@ -14,7 +14,8 @@
  * 沒有互動時的姿勢（#338）：`setBasePose` 交入 Game Core 決策換算的姿勢；互動、哈氣或手動睡眠進行中先記住，結束後套用最新姿勢。
  *   舞台未提供 `applyPose` 或尚未收到姿勢時，回到站立待機。
  * 走動（#333）：姿勢要求移動且沒有互動時，才由 `home-motion` 推進位置；互動一開始就停在原地。
- * 跳躍（#333）：蓄力、空中、落地姿勢暫時蓋過沒互動時的姿勢；途中摸頭與玩耍忽略（不結算），落地後以 `onLanded` 通知。
+ * 跳躍（#333）：蓄力、空中、落地姿勢暫時蓋過沒互動時的姿勢；途中摸頭與玩耍忽略（不結算），按睡覺則落地後才睡；
+ *   互動結算中或播放中不起跳。站穩後以 `onLanded` 通知。
  *   interact 回 `ok:false`（儲存失敗／時鐘回撥／存檔版本較新）時該次互動不播動畫，只顯示提示。未提供 interact 時只做動畫（測試用）。
  */
 
@@ -89,7 +90,7 @@ export interface HomeControllerDeps {
   /** 走動時的轉身值（-1～1）；只在移動姿勢已套用後呼叫。 */
   turn?: (turnDir: number) => Promise<unknown>;
   /** 走動所需的時間、逐格計時與位置；未提供時貓不移動。 */
-  motion?: Omit<HomeMotionDeps, 'onTurn' | 'onJumpPhase' | 'onLanded'>;
+  motion?: Omit<HomeMotionDeps, 'onTurn' | 'onJumpPhase' | 'mayJump' | 'onLanded'>;
   /** 跳躍結束，或目前無法跳：Game Core 的跳躍決策可以結束了。 */
   onLanded?: () => void;
   /** 互動結算入口（App 接 Game Session；#325 橋接亦經同一入口）。未提供時只做動畫。 */
@@ -197,6 +198,10 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
   let basePose: HomePose | null = null;
   /** 跳躍途中的姿勢；落地恢復後為 null。 */
   let jumpPose: HomePose | null = null;
+  /** 跳躍途中按了睡覺，落地後執行。 */
+  let sleepOnLanding = false;
+  /** 摸頭、戳或玩耍結算中的次數。 */
+  let settlingCount = 0;
   /** 舞台目前停在姿勢上，播動作前須先離開。 */
   let poseOnStage = false;
   /** 舞台上最後套用的姿勢。 */
@@ -213,11 +218,18 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     },
     onJumpPhase: (phase) => {
       jumpPose = phase === null ? null : poseOfJump(phase);
+      if (jumpPose === null && sleepOnLanding) {
+        sleepOnLanding = false;
+        void sleep();
+        return;
+      }
       showPose();
     },
+    mayJump: () => mayJump(),
     onLanded: () => deps.onLanded?.(),
   });
   const isFree = (): boolean => state.coreAnimIndex === ANIM_IDLE && actionTimer === null && !state.isSleeping && state.hissing !== true;
+  const mayJump = (): boolean => isFree() && settlingCount === 0;
   /** 沒有互動時，把目前姿勢（跳躍優先）送到畫面與舞台。 */
   const showPose = (): void => {
     if (disposed || basePose === null || deps.applyPose === undefined || !isFree()) return;
@@ -291,11 +303,15 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
   /** 結算一次互動；失敗只顯示提示並回 null（該次互動不生效，不播動畫）。 */
   const settle = async (kind: InteractKind): Promise<InteractOutcome | null> => {
     if (deps.interact === undefined) return { ok: true, hiss: false };
+    const animated = kind === 'pet' || kind === 'poke' || kind === 'play';
+    if (animated) settlingCount++;
     let r: InteractOutcome;
     try {
       r = await deps.interact(kind);
     } catch (e) {
       r = { ok: false, message: e instanceof Error ? e.message : String(e) };
+    } finally {
+      if (animated) settlingCount--;
     }
     if (disposed) return null;
     if (!r.ok) {
@@ -333,6 +349,24 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     }
   };
 
+  const sleep = async (): Promise<void> => {
+    if (disposed || state.isSleeping) return;
+    if (jumpPose !== null) {
+      sleepOnLanding = true;
+      return;
+    }
+    const wasHissing = state.hissing === true;
+    clearAction();
+    const generation = ++transition;
+    emit({ coreAnimIndex: ANIM_SLEEP, isSleeping: true, region: undefined, pose: undefined, ...(wasHissing ? { hissing: false } : {}) });
+    await enqueue(async () => {
+      if (wasHissing) await deps.setHissing?.(false);
+      await leavePose();
+      await deps.apply(ANIM_SLEEP);
+      if (!disposed && transition === generation) await deps.setSleeping(true);
+    });
+  };
+
   return {
     getState: () => state,
     async pet(region) {
@@ -356,19 +390,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       await playTimed(ANIM_PLAY, PLAY_MS);
     },
     eat: () => fill('food'),
-    async sleep() {
-      if (disposed || state.isSleeping) return;
-      const wasHissing = state.hissing === true;
-      clearAction();
-      const generation = ++transition;
-      emit({ coreAnimIndex: ANIM_SLEEP, isSleeping: true, region: undefined, pose: undefined, ...(wasHissing ? { hissing: false } : {}) });
-      await enqueue(async () => {
-        if (wasHissing) await deps.setHissing?.(false);
-        await leavePose();
-        await deps.apply(ANIM_SLEEP);
-        if (!disposed && transition === generation) await deps.setSleeping(true);
-      });
-    },
+    sleep,
     async wake() {
       if (disposed || !state.isSleeping) return;
       clearAction();
@@ -413,13 +435,16 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       basePose = pose;
       showPose();
       if (pose.motion !== 'jump') return;
-      if (motion !== null && isFree()) motion.jump();
+      if (motion !== null && mayJump()) motion.jump();
       else deps.onLanded?.();
     },
     setVisible(value) {
       motion?.setActive(value);
     },
-    affordances: () => motion?.affordances() ?? NO_AFFORDANCES,
+    affordances() {
+      const now = motion?.affordances() ?? NO_AFFORDANCES;
+      return jumpPose !== null || mayJump() ? now : { ...now, canJump: false };
+    },
     dispose() {
       disposed = true;
       motion?.dispose();

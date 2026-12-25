@@ -115,7 +115,9 @@ export interface HomeMotionDeps {
   readonly onTurn: (turnDir: number) => void;
   /** 跳躍換階段；null 表示跳完了。 */
   readonly onJumpPhase: (phase: JumpPhase | null) => void;
-  /** 跳躍已結束，或這次沒有地方可跳：Game Core 的跳躍決策可以結束了。 */
+  /** 起跳那一刻再確認一次；false 表示這次不跳。未提供視為可以。 */
+  readonly mayJump?: () => boolean;
+  /** 落地站穩，或這次沒有跳：Game Core 的跳躍決策可以結束了。站穩後才回報，下一個動作才會用新位置的條件決定。 */
   readonly onLanded: () => void;
 }
 
@@ -164,7 +166,7 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
     });
     if (state.phase !== phase && jumpPhaseOf(state.phase) !== jumpPhaseOf(phase)) deps.onJumpPhase(jumpPhaseOf(state.phase));
     if (state.facing !== facing || state.phase !== phase) deps.onTurn(state.facing * (state.phase === 'jump_air' ? AIR_TURN : WALK_TURN));
-    if (r.output.events.some((e) => e.type === 'Landed')) deps.onLanded();
+    if (jumpPhaseOf(phase) !== null && standing()) deps.onLanded();
   };
 
   const tick = (): void => {
@@ -174,12 +176,10 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
     // 背景或卡頓後的第一格只算一小步，不會瞬間移動。
     const dt = Math.min(MAX_DT_MS, Math.max(0, Math.round(now - last)));
     last = now;
-    const jumping = jumpRequested && standing();
-    advance(dt, jumping ? { kind: 'jump_to' } : { kind: mode });
-    if (jumping) {
-      jumpRequested = false;
-      if (standing()) deps.onLanded();
-    }
+    const due = jumpRequested && standing();
+    if (due) jumpRequested = false;
+    advance(dt, due && deps.mayJump?.() !== false ? { kind: 'jump_to' } : { kind: mode });
+    if (due && standing()) deps.onLanded();
     schedule();
   };
   /** 狀態改變後開始逐格推進，或在不需要時停下。 */
