@@ -4323,7 +4323,7 @@
         <!-- #262 PR-B：主軌 side_sleep（coreAnimIndex 14）。顯示 slot_pose_side_sleep，鍵入與其他 CoreMotion 動畫相同的屬性集合。 -->
         <LinearAnimation loopValue="loop" fps="60" duration="180" name="side_sleep" id="0:942">
             <KeyedObject objectId="0:11">
-                <KeyedProperty property="x"><KeyFrameDouble value="-72" frame="0" interpolationType="hold"/></KeyedProperty>
+                <KeyedProperty property="x"><KeyFrameDouble value="-16" frame="0" interpolationType="hold"/></KeyedProperty>
                 <KeyedProperty property="y"><KeyFrameDouble value="-146" frame="0" interpolationType="hold"/></KeyedProperty>
                 <KeyedProperty property="scaleY">
                     <KeyFrameDouble value="1" frame="0" interpolationType="cubic">
