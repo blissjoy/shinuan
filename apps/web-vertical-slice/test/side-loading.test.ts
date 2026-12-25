@@ -141,8 +141,8 @@ describe('關閉（預設）', () => {
 
 describe('啟用', () => {
   it.each([
-    ['短毛、預設 1024', SHORT, {}, 1024],
-    ['長毛、512', LONG, { resolution: 512 }, 512],
+    ['短毛、1024', SHORT, { resolution: 1024 }, 1024],
+    ['長毛、預設 512', LONG, {}, 512],
   ] as const)('%s：只下載這隻貓的檔案，輸出 20 槽且正面不變', async (_name, view, options, size) => {
     const images = await getStageImages(view, { enabled: true, ...options });
     const want = size === 1024 ? short1024 : long512;
@@ -191,11 +191,11 @@ describe('啟用', () => {
     const on = await getStageImages(SHORT, { enabled: true });
     expect(on).not.toBe(off);
     const count = io.fetched.length;
-    expect(await getStageImages(SHORT, { enabled: true, resolution: 1024 })).toBe(on);
+    expect(await getStageImages(SHORT, { enabled: true, resolution: 512 })).toBe(on);
     expect(io.fetched.length).toBe(count);
-    const small = await getStageImages(SHORT, { enabled: true, resolution: 512 });
-    expect(text(small.sideSlots).slot_side_torso).toMatch(/^512:/);
-    expect(text(on.sideSlots).slot_side_torso).toMatch(/^1024:/);
+    const big = await getStageImages(SHORT, { enabled: true, resolution: 1024 });
+    expect(text(big.sideSlots).slot_side_torso).toMatch(/^1024:/);
+    expect(text(on.sideSlots).slot_side_torso).toMatch(/^512:/);
   }, 60_000);
 });
 
@@ -238,8 +238,8 @@ describe('換貓與重置', () => {
     // 尚未開始新載入，單靠重置就必須停止
     expect(await first).toMatchObject({ phase: 'cancelled' });
     expect(io.fetched.length).toBe(before);
-    const again = getStageImages(SHORT, { enabled: true });
+    const again = getStageImages(SHORT, { enabled: true, resolution: 1024 });
     expect(text((await again).sideSlots)).toEqual(pick(short1024, SIDE_SLOT_NAMES));
-    expect(getStageImages(SHORT, { enabled: true })).toBe(again);
+    expect(getStageImages(SHORT, { enabled: true, resolution: 1024 })).toBe(again);
   }, 60_000);
 });

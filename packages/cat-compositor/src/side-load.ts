@@ -19,8 +19,8 @@ export interface SideLoadOptions {
   readonly resolution: CompositorResolution;
 }
 
-/** 預設關閉；尺寸待實機量測後再定（M-292-17）。 */
-export const DEFAULT_SIDE_LOAD_OPTIONS: SideLoadOptions = Object.freeze({ enabled: false, resolution: 1024 });
+/** 預設關閉、512（契約 §3.1.2）；1024 供實機量測比較，改預設須先有量測依據（M-292-17、29）。 */
+export const DEFAULT_SIDE_LOAD_OPTIONS: SideLoadOptions = Object.freeze({ enabled: false, resolution: 512 });
 
 /** 補上預設值；只有明確的 `true` 才啟用。尺寸不是 512／1024 時拋錯。 */
 export function resolveSideLoadOptions(options: Partial<SideLoadOptions> = {}): SideLoadOptions {

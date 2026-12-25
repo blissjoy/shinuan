@@ -561,7 +561,7 @@ export function getStageSlots(view: KittenView, groupId: string = DEFAULT_GROUP)
 }
 
 /**
- * 舞台用圖，可選擇載入側面圖（預設關閉、1024）。與 {@link getStageSlots} 共用最近 1 隻的快取；側面設定不同視為不同結果。
+ * 舞台用圖，可選擇載入側面圖（預設關閉、512）。與 {@link getStageSlots} 共用最近 1 隻的快取；側面設定不同視為不同結果。
  * 取消時以 {@link isComposeCancelled} 可辨識的錯誤拒絕，呼叫端不得當成失敗。
  */
 export function getStageImages(view: KittenView, groupId: string = DEFAULT_GROUP, sideOptions?: Partial<SideLoadOptions>): Promise<StageImages> {

@@ -151,7 +151,7 @@ describe('B1-1 側面關閉', () => {
 
 describe('B1-2 側面啟用', () => {
   it('20 個側面槽名稱、順序與檔案逐一對應，正面不變', async () => {
-    const key = `stage:${catA.kitten.kittenId}|side-1024`;
+    const key = `stage:${catA.kitten.kittenId}|side-512`;
     const images = await getStageImages(catA, undefined, ON);
     expect(stage.mock.calls[0]![1]).toBe(key);
     expect(images.sideReady).toBe(true);
@@ -160,15 +160,15 @@ describe('B1-2 側面啟用', () => {
     expect(images.slots.map((s) => s.slot)).toEqual([...ALL_STAGE_SLOT_NAMES]);
   });
 
-  it('尺寸預設 1024、可改 512；不同尺寸與開關各自合成，換掉時正面與側面檔一起刪除', async () => {
-    const big = await getStageImages(catA, undefined, ON);
-    await getStageImages(catA, undefined, { enabled: true, resolution: 512 });
+  it('尺寸預設 512、可改 1024；不同尺寸與開關各自合成，換掉時正面與側面檔一起刪除', async () => {
+    const first = await getStageImages(catA, undefined, ON);
+    await getStageImages(catA, undefined, { enabled: true, resolution: 1024 });
     await getStageImages(catA);
     expect(stage).toHaveBeenCalledTimes(3);
-    expect([sideArg(0).resolution, sideArg(1).resolution]).toEqual([1024, 512]);
+    expect([sideArg(0).resolution, sideArg(1).resolution]).toEqual([512, 1024]);
     expect(new Set(stage.mock.calls.map((c) => c[1])).size).toBe(3);
     await flush();
-    for (const s of [...big.slots, ...big.sideSlots]) expect(removed).toContain(s.fileName);
+    for (const s of [...first.slots, ...first.sideSlots]) expect(removed).toContain(s.fileName);
   });
 
   it('不支援的尺寸直接拒絕，不呼叫原生', () => {

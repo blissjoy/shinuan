@@ -29,10 +29,10 @@ const everyLayer = { has: () => true };
 const on = resolveSideLoadOptions({ enabled: true });
 
 describe('開關與尺寸', () => {
-  it('預設關閉、1024', () => {
-    expect(DEFAULT_SIDE_LOAD_OPTIONS).toEqual({ enabled: false, resolution: 1024 });
-    expect(resolveSideLoadOptions()).toEqual({ enabled: false, resolution: 1024 });
-    expect(resolveSideLoadOptions({ enabled: true, resolution: 512 })).toEqual({ enabled: true, resolution: 512 });
+  it('預設關閉、512', () => {
+    expect(DEFAULT_SIDE_LOAD_OPTIONS).toEqual({ enabled: false, resolution: 512 });
+    expect(resolveSideLoadOptions()).toEqual({ enabled: false, resolution: 512 });
+    expect(resolveSideLoadOptions({ enabled: true, resolution: 1024 })).toEqual({ enabled: true, resolution: 1024 });
   });
 
   it('只有明確的 true 才啟用；不支援的尺寸拋錯', () => {
@@ -43,9 +43,9 @@ describe('開關與尺寸', () => {
   it('快取識別：關閉沿用原值；啟用時依尺寸區分', () => {
     const ids = [
       sideCacheId('cat', resolveSideLoadOptions()),
-      sideCacheId('cat', resolveSideLoadOptions({ resolution: 512 })),
+      sideCacheId('cat', resolveSideLoadOptions({ resolution: 1024 })),
       sideCacheId('cat', on),
-      sideCacheId('cat', resolveSideLoadOptions({ enabled: true, resolution: 512 })),
+      sideCacheId('cat', resolveSideLoadOptions({ enabled: true, resolution: 1024 })),
     ];
     expect(ids.slice(0, 2)).toEqual(['cat', 'cat']);
     expect(new Set(ids).size).toBe(3);
