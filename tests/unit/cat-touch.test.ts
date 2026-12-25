@@ -42,6 +42,12 @@ it.each(Object.entries(SLEEPING))('%s：點臉、耳朵算頭，點身體與尾�
   expect(touchRegion(512, 400, 1024, 1024, { ...walking, coreAnimIndex })).toBe(touchRegion(512, 400, 1024, 1024, walking));
 });
 
+it('side_sleep：左耳尖算頭，貓上方空白處沒有反應', () => {
+  const pose = { offsets: { otherDy: 0, torsoDy: 0 }, coreAnimIndex: CORE_ANIM_INDEX_MAP.side_sleep };
+  expect(touchRegion(215, 490, 1024, 1024, pose)).toBe('head');
+  for (const [u, v] of [[0.5, 0.42], [0.5, 0.2]] as const) expect(touchRegion(u, v, 1, 1, pose), `${u},${v}`).toBeNull();
+});
+
 it('sleep：臉右側的身體邊緣都有對應部位，不會落到首頁「其他位置算頭」', () => {
   const pose = { offsets: { otherDy: 0, torsoDy: 0 }, coreAnimIndex: CORE_ANIM_INDEX_MAP.sleep };
   const missed: string[] = [];
