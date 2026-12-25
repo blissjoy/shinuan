@@ -92,7 +92,8 @@ export function sideBodyVariants(body: string): { readonly torso: string; readon
 export function sidePatternMasks(part: string, pattern: CoatPatternTrait, facingLeft: boolean): readonly string[] {
   // 只有頭與耳有朝左專用的三花／玳瑁遮罩（D-SW03-21）。
   const suffix = facingLeft ? '_left' : '';
-  if (pattern === 'tortoiseshell' && (part.startsWith('side_arm') || part.startsWith('side_leg'))) return [TORTIE];
+  // 玳瑁（M-292-22）：前腳比照正面維持純色（近側為空遮罩、遠側無此遮罩）；近側後腳有專用遮罩，遠側後腳與身體同用 patch_b。
+  if (pattern === 'tortoiseshell' && (part.startsWith('side_arm') || part === 'side_leg_near')) return [TORTIE];
   if (pattern === 'calico' || pattern === 'tortoiseshell') return PATTERN_MASK_LAYERS[pattern].map((m) => `${m}${suffix}`);
   return PATTERN_MASK_LAYERS[pattern];
 }

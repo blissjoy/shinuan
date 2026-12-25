@@ -235,7 +235,6 @@ describe('花色來源（朝右、朝左）', () => {
     tail: 'side_tail__long_straight',
   };
   const DIRECTIONAL: ReadonlySet<Part> = new Set<Part>(['head', 'ear_near', 'ear_far']);
-  const LIMBS: ReadonlySet<Part> = new Set<Part>(['arm_near', 'arm_far', 'leg_near', 'leg_far']);
   const PARTS = Object.keys(LAYER) as Part[];
 
   /** 該像素最接近哪個純色輸出。 */
@@ -352,18 +351,24 @@ describe('花色來源（朝右、朝左）', () => {
     expect(same(slot(parts, 'slot_side_head_right'), slot(parts, 'slot_side_head_left'))).toBe(false);
   }, 60_000);
 
-  it('玳瑁：四肢用 mask_tortoiseshell（沒有就純主色），其他用 patch_b', () => {
+  it('玳瑁：前腳比照正面為純主色，近側後腳用 mask_tortoiseshell，遠側後腳與其他用 patch_b（M-292-22）', () => {
     const parts = compose(appearance({ coatPattern: 'tortoiseshell' }));
     for (const part of PARTS) {
       for (const [name, suffix] of facings(part)) {
-        const mask = LIMBS.has(part) ? 'mask_tortoiseshell' : `mask_calico_patch_b${suffix}`;
-        check(slot(parts, name), name, LAYER[part], PRIMARY, [[mask, SECONDARY]], [PRIMARY, SECONDARY]);
+        if (part === 'arm_near' || part === 'arm_far') continue;
+        const mask = part === 'leg_near' ? 'mask_tortoiseshell' : `mask_calico_patch_b${suffix}`;
+        const counts = check(slot(parts, name), name, LAYER[part], PRIMARY, [[mask, SECONDARY]], [PRIMARY, SECONDARY]);
+        if (part === 'leg_far') expect(counts[SECONDARY] ?? 0, name).toBeGreaterThan(0);
       }
     }
-    for (const name of ['slot_side_arm_near', 'slot_side_arm_far', 'slot_side_leg_far'] as const) {
+    expect(same(slot(parts, 'slot_side_leg_near'), slot(solid(PRIMARY), 'slot_side_leg_near'))).toBe(false);
+    // 正面前腳是純主色，側面近、遠側前腳須與它一致。
+    for (const name of ['slot_arm_L', 'slot_arm_R'] as const) {
+      expect(same(parts.slots[name], solid(PRIMARY).slots[name]), name).toBe(true);
+    }
+    for (const name of ['slot_side_arm_near', 'slot_side_arm_far'] as const) {
       expect(same(slot(parts, name), slot(solid(PRIMARY), name)), name).toBe(true);
     }
-    expect(same(slot(parts, 'slot_side_leg_near'), slot(solid(PRIMARY), 'slot_side_leg_near'))).toBe(false);
     expect(same(slot(parts, 'slot_side_head_right'), slot(parts, 'slot_side_head_left'))).toBe(false);
   }, 60_000);
 
@@ -419,6 +424,36 @@ describe('花色來源（朝右、朝左）', () => {
       if (nose[o + 3] === 0) expect(differs).toBe(false);
     }
     expect(changed).toBeGreaterThan(0);
+  }, 60_000);
+});
+
+describe('側面閉眼（M-292-21）', () => {
+  const closedOf = (primary: string, secondary: string | null = null, coatPattern = 'solid'): RgbaImage =>
+    slot(compose(appearance({ coatPattern }, primary, secondary)), 'slot_side_eye_closed');
+  const line = (): RgbaImage => side512.loadLayer('side_eye_closed__standard_round__linework');
+
+  it('深色毛：線稿 RGB 乘 1.5（四捨五入、上限 255），透明度不變，且不改動素材', () => {
+    const source = line();
+    const before = source.data.slice();
+    const expected = before.map((v, i) => (i % 4 === 3 ? v : Math.min(255, Math.floor(v * 1.5 + 0.5))));
+    expect(Buffer.compare(expected, before)).not.toBe(0);
+    for (const [primary, pattern] of [['#2B2B2B', 'solid'], ['#2E2E2E', 'bicolor_tuxedo'], ['#313131', 'solid']] as const) {
+      expect(Buffer.compare(closedOf(primary, null, pattern).data, expected), `${primary} ${pattern}`).toBe(0);
+    }
+    expect(Buffer.compare(source.data, before)).toBe(0);
+  }, 60_000);
+
+  it('其他毛色維持原線稿：門檻以上的主色、只有次色深、白底三花', () => {
+    const source = line();
+    for (const [primary, secondary, pattern] of [
+      ['#333333', null, 'solid'],
+      ['#3A3D40', null, 'solid'],
+      ['#523A2C', null, 'solid'],
+      [PRIMARY, SECONDARY, 'tortoiseshell'],
+      ['#2E2E2E', PRIMARY, 'calico'],
+    ] as const) {
+      expect(same(closedOf(primary, secondary, pattern), source), `${primary} ${pattern}`).toBe(true);
+    }
   }, 60_000);
 });
 

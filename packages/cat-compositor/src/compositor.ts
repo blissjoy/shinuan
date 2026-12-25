@@ -25,6 +25,8 @@ import {
   PATTERN_WHITE_HEX,
   SHORT_LEGS_BODY,
   SHORT_LEGS_LIMB_VARIANT,
+  SIDE_CLOSED_EYE_DARK_GAIN,
+  SIDE_CLOSED_EYE_DARK_LUMA,
   POSE_SLOT_NAMES,
   POSE_SLOT_VARIANTS,
   SLOT_NAMES,
@@ -767,6 +769,7 @@ function buildCatCompositor(
           nose: shadedLut(nose),
           irisLeft: shadedLut(parseHex(irisLeftHex, 'iris')),
           irisRight: shadedLut(parseHex(irisRightHex, 'iris')),
+          furBase: calicoLuts ? parseHex(PATTERN_WHITE_HEX, 'PATTERN_WHITE_HEX') : primary,
         }),
       );
     }
@@ -856,6 +859,8 @@ interface SideLuts {
   readonly nose: ColorLut;
   readonly irisLeft: ColorLut;
   readonly irisRight: ColorLut;
+  /** 毛底色：三花為白色，其餘為主色；決定閉眼線稿是否提亮。 */
+  readonly furBase: Rgb255;
 }
 
 /**
@@ -947,7 +952,7 @@ function composeSideSlots(
     slot_side_ear_far_left: fur('side_ear_far', variants.ears, true),
     slot_side_eye_open_right: eye(luts.irisLeft, luts.irisRight),
     slot_side_eye_open_left: eye(luts.irisRight, luts.irisLeft),
-    slot_side_eye_closed: { width: closed.width, height: closed.height, data: closed.data.slice() },
+    slot_side_eye_closed: closedEye(closed, luts.furBase),
     slot_side_torso: fur('side_torso', torso),
     slot_side_arm_near: fur('side_arm_near', limb),
     slot_side_arm_far: fur('side_arm_far', limb),
@@ -960,6 +965,17 @@ function composeSideSlots(
     slot_side_pose_side_crouch: pose('pose_side_crouch'),
     slot_side_chest_ruff: long ? fur('side_chest_ruff', 'side') : createTransparentPixel(),
   };
+}
+
+/** 側面閉眼線稿：深色毛提亮 RGB（透明度不變），其餘原樣複製（M-292-21）。 */
+function closedEye(line: RgbaImage, fur: Rgb255): RgbaImage {
+  const data = line.data.slice();
+  if (0.2126 * fur.r + 0.7152 * fur.g + 0.0722 * fur.b < SIDE_CLOSED_EYE_DARK_LUMA) {
+    for (let i = 0; i < data.length; i++) {
+      if (i % 4 !== 3) data[i] = Math.min(255, Math.floor(data[i]! * SIDE_CLOSED_EYE_DARK_GAIN + 0.5));
+    }
+  }
+  return { width: line.width, height: line.height, data };
 }
 
 /** 非預乘 RGBA 的 SrcOver 疊合，回傳新圖。 */

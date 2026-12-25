@@ -152,6 +152,13 @@ export const SIDE_SLOT_NAMES = Object.freeze([
 ] as const);
 export type SideSlotName = (typeof SIDE_SLOT_NAMES)[number];
 
+/**
+ * 深色毛的側面閉眼線稿提亮（M-292-21）：毛底色亮度（0～255）低於門檻時，線稿 RGB 乘上倍率，
+ * 讓可見程度接近正面閉眼。只影響 `slot_side_eye_closed`。
+ */
+export const SIDE_CLOSED_EYE_DARK_LUMA = 50;
+export const SIDE_CLOSED_EYE_DARK_GAIN = 1.5;
+
 /** 20 側面槽 `assetId`（25..44）。 */
 export const SIDE_SLOT_ASSET_IDS: Readonly<Record<SideSlotName, number>> = Object.freeze(
   Object.fromEntries(SIDE_SLOT_NAMES.map((name, i) => [name, ALL_STAGE_SLOT_NAMES.length + i + 1])) as Record<
