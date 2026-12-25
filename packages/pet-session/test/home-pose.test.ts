@@ -52,6 +52,7 @@ describe('resolveHomePose', () => {
     const first = resolveHomePose(jump(1), 'IDLE_AND_PATROL', 0, 0, { canWalk: true, canJump: true }).pose;
     expect(first).toMatchObject({ motion: 'jump', rive: { coreAnimIndex: 0 } });
     expect(resolveHomePose(jump(2), 'IDLE_AND_PATROL', 0, 0, { canWalk: true, canJump: true }).pose.key).not.toBe(first.key);
+    expect(resolveHomePose(jump(1), 'IDLE_AND_PATROL', 0, 0, { canWalk: true, canJump: true }, 1).pose.key).not.toBe(first.key);
     expect(resolveHomePose(jump(1), 'IDLE_AND_PATROL', 0, 0, { canWalk: true, canJump: false }).pose.motion).toBe('hold');
   });
 
@@ -74,6 +75,7 @@ const poseOf = (key: string, over: Partial<HomePose> = {}): HomePose => ({
   key,
   isSleeping: false,
   motion: 'hold',
+  stopNow: false,
   iconId: null,
   rive: { coreAnimIndex: 2, localMotionIndex: 0, isSleeping: false, tailStateIndex: 0, eyelidExprIndex: 0, mouthExprIndex: 0 },
   ...over,

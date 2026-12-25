@@ -74,8 +74,9 @@ class DesktopBehaviorEngineRecoverTest {
       if (e.state != BehaviorState.WALK) continue
       e.setScreen(1081f, 2400f, 1100f) // 貓寬大於螢幕：可走範圍消失，L2 暫時離開 WALKING
       e.setScreen(1080f, 2400f, 340f) // 範圍恢復：L2 重新開始走路（重抽方向）
+      repeat(60) { e.tick(1f / 60f) } // 起步與轉身都是漸進的（#291）
       val x0 = e.centerX
-      repeat(3) { e.tick(1f / 60f) }
+      e.tick(1f / 60f)
       val dx = e.centerX - x0
       if (dx == 0f) continue
       scenarios++

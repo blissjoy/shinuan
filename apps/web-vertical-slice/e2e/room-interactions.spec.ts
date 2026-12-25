@@ -163,18 +163,21 @@ test('貓在地板上走路：陰影與點擊範圍跟著貓、摸頭時停下�
   const untilWalking = () => advanceUntil(page, async () => (await core()) === 1 && Math.abs((await cat()).y - floorY) < 1);
   await untilWalking();
   const xs: number[] = [];
-  const turns = new Set<number>();
+  const turns: number[] = [];
   for (let i = 0; i < 80; i++) {
     const box = await cat();
     expect(box.x).toBeGreaterThanOrEqual(stage.x - 1);
     expect(box.x + box.width).toBeLessThanOrEqual(stage.x + stage.width + 1);
     xs.push(box.x);
-    turns.add(Math.sign(Number((await readVm(page))['turnDir'])));
+    turns.push(Number((await readVm(page))['turnDir']));
     if (i % 20 === 0) await page.screenshot({ path: info.outputPath(`walk-${i}.png`) });
     await page.waitForTimeout(100);
   }
   expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(stage.width * 0.2);
-  expect(turns).toEqual(new Set([-1, 1]));
+  // 轉身是平滑的（#291）：左右都要真的轉到位；正面（0）只會在轉向時短暫出現，不可一直正面滑行。
+  expect(Math.min(...turns)).toBeLessThan(-0.6);
+  expect(Math.max(...turns)).toBeGreaterThan(0.6);
+  expect(turns.filter((t) => t === 0).length).toBeLessThanOrEqual(3);
   // 走動中的貓要用實際座標點；點到就停下來。
   const at = await cat();
   await page.mouse.click(at.x + at.width / 2, at.y + at.height * 0.4);

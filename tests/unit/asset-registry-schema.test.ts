@@ -184,4 +184,23 @@ describe('asset-registry schema（ajv Draft 2020-12，strict）', () => {
       });
     });
   });
+
+  describe('有 PNG 清冊的集合都受集合規則約束', () => {
+    const collections = (JSON.parse(readFileSync(join(REPO_ROOT, 'assets/registry/index.json'), 'utf8')) as { collections: { collection: string; registryFile: string; runtimeManifest: unknown }[] }).collections
+      .filter((c) => typeof c.runtimeManifest === 'string' && c.collection !== 'rive');
+    const load = (file: string) => {
+      const doc = JSON.parse(readFileSync(join(REPO_ROOT, file), 'utf8')) as { runtimeManifest: unknown; assets: { assetId: string }[] };
+      return { ...doc, assets: doc.assets.slice(0, 1) };
+    };
+
+    it('包含 side_rig', () => expect(collections.map((c) => c.collection)).toContain('side_rig'));
+
+    it.each(collections)('$collection：清冊不可用標記代替，assetId 前綴須與集合相同', ({ collection, registryFile }) => {
+      const doc = load(registryFile);
+      expect(validate(doc), JSON.stringify(validate.errors)).toBe(true);
+      expect(validate({ ...doc, runtimeManifest: { state: 'na', reason: '測試用標記' } })).toBe(false);
+      const other = collection === 'poses' ? 'scene' : 'poses';
+      expect(validate({ ...doc, assets: doc.assets.map((a) => ({ ...a, assetId: a.assetId.replace(/^[^:]+/, other) })) })).toBe(false);
+    });
+  });
 });

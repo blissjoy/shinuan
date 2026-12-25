@@ -1,6 +1,6 @@
 /** 垂直切片各步驟畫面（繁體中文）。流程狀態由 App 以 @shinuan/adoption-flow 派發；本檔只負責呈現。 */
 import React from 'react';
-import { AccessibilityInfo, ActivityIndicator, Animated, Easing, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, Animated, Easing, Image, PanResponder, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import type { KittenView } from '@shinuan/adoption-flow';
 import { CatStage, type CatStageController, type StageRect, type StageSnapshot } from '../rive-stage/CatStage';
 import { bodyShapeIndexOf, touchRegion, type TouchRegion } from '@shinuan/cat-rive-bridge';
@@ -14,6 +14,8 @@ import {
   HOME_BACKGROUND_RECT,
   HOME_BALLS,
   HOME_BOWLS,
+  HOME_DOOR_RECT,
+  HOME_DOOR_SPRITE,
   HOME_FURNITURE,
   HOME_NIGHT_TINT,
   HOME_SHADOW_LAYERS,
@@ -25,6 +27,7 @@ import {
   bowlPanel,
   catRegionAt,
   catRoomRect,
+  createHomeDrag,
   cueRoomRect,
   formatNeedsLine,
   formatStreakLine,
@@ -37,6 +40,7 @@ import {
   homeStageTapDisabled,
   isBallRolling,
   isHomeSleeping,
+  isOnCat,
   propShadowLayers,
   toStageRect,
   visiblePropImage,
@@ -45,6 +49,8 @@ import {
   type CatPosition,
   type HomeBowlId,
   type HomeCareView,
+  type HomeDrag,
+  type HomeDragTarget,
   type HomeFurnitureId,
   type HomeProp,
   type HomePropImageId,
@@ -54,6 +60,7 @@ import {
 } from '@shinuan/pet-session';
 import type { OverlayState, PerchGridPresetId } from '../overlay/overlay-bridge';
 import { BODY_LAYOUT_OFFSETS, resolveBodyVariant } from '../view-model/snapshot-layout';
+import { HomeDoorArt } from './home-door';
 import { useStageSlots } from './hooks';
 import { Button, COLORS, ErrorBox, styles as ui } from './ui';
 
@@ -134,6 +141,35 @@ function CatLayer(props: { position: CatPosition; stageWidth: number; maxOffset?
   return <Animated.View pointerEvents={props.touchable === true ? 'box-none' : 'none'} style={[StyleSheet.absoluteFill, { opacity, transform: [{ translateX }, { translateY }] }]}>{props.children}</Animated.View>;
 }
 
+/** 按在貓身上時接管手勢（#333）：移動超過門檻就拖曳貓且頁面不捲動，否則照原本的點擊處理；點擊座標相對於這一塊。 */
+function CatGrab(props: {
+  style: StyleProp<ViewStyle>;
+  drag?: HomeDragTarget;
+  stageWidth: number;
+  onCat: (x: number, y: number) => boolean;
+  onTap: (x: number, y: number) => void;
+  children: React.ReactNode;
+}): React.JSX.Element {
+  const latest = React.useRef(props);
+  latest.current = props;
+  const responder = React.useMemo(() => {
+    let press = { x: 0, y: 0 };
+    let session: HomeDrag | null = null;
+    return PanResponder.create({
+      onStartShouldSetPanResponderCapture: e => {
+        press = { x: e.nativeEvent.locationX, y: e.nativeEvent.locationY };
+        return latest.current.drag?.canDrag() === true && latest.current.onCat(press.x, press.y);
+      },
+      onPanResponderGrant: () => { session = latest.current.drag === undefined ? null : createHomeDrag(latest.current.drag); },
+      onPanResponderMove: (_, g) => { session?.move(g.dx, g.dy, latest.current.stageWidth); },
+      onPanResponderRelease: () => { if (session?.end() !== true) latest.current.onTap(press.x, press.y); },
+      onPanResponderTerminate: () => { session?.end(); },
+      onPanResponderTerminationRequest: () => false,
+    });
+  }, []);
+  return <View style={props.style} collapsable={false} {...responder.panHandlers}>{props.children}</View>;
+}
+
 /** 單實例 Rive 舞台區塊：換貓（kittenKey 改變）時 CatStage 先卸載舊實例；合成／載入失敗顯示階段與訊息，不留白。 */
 export function StageBox(props: {
   view: KittenView;
@@ -144,11 +180,15 @@ export function StageBox(props: {
   onStageRect: (r: StageRect | null) => void;
   onPress?: (region: TouchRegion) => void;
   home?: HomeState;
+  /** #333：拖曳貓；未提供時不能拖。 */
+  drag?: HomeDragTarget;
   /** 貓碗、食性與連續照顧；尚無資料為 null。 */
   care?: HomeCareView | null;
   onPlay?: () => void;
   onBowl?: (bowl: BowlKind) => void;
   onBowlButton?: (button: BowlButtonId) => void;
+  /** 牆角家門；未提供時不畫。沒有 onPress 時不能切換。 */
+  door?: { locked: boolean; onPress?: () => void };
   /** 房間左上角標題。 */
   title: string;
 }): React.JSX.Element {
@@ -167,6 +207,18 @@ export function StageBox(props: {
   const cueId = home === undefined ? null : homeCueIcon(home);
   const cue = cueId === null ? null : ICON_SOURCES[cueId];
   const care = props.care ?? null;
+  const { door } = props;
+  /** 碗或門範圍內的一點是不是貓身；是的話回傳部位。 */
+  const catIn = (rect: Parameters<typeof toStageRect>[0], x: number, y: number): TouchRegion | null => {
+    const { left, top } = toStageRect(rect, stage.width);
+    return catRegionAt(toRoomPoint((left + x) / stage.width, (top + y) / stage.height), props.catPosition.get(), touchPose);
+  };
+  // 貓走到碗或門前面時，點到貓算摸貓。
+  const catFirst = (rect: Parameters<typeof toStageRect>[0], x: number | undefined, y: number, other?: () => void): void => {
+    const part = x === undefined ? null : catIn(rect, x, y);
+    if (part) props.onPress?.(part);
+    else other?.();
+  };
   const bowlLevels = homeBowls(care);
   const openBowl = home?.bowlPanel;
   const panel = care === null || openBowl === undefined ? null : bowlPanel(care, openBowl.bowl, openBowl.confirm);
@@ -179,6 +231,10 @@ export function StageBox(props: {
         backgroundColor: color, transform: [{ scaleY: width > 0 ? height / width : 0 }],
       }]} />
     );
+  };
+  const tapCat = (x: number, y: number): void => {
+    const part = touchRegion(x, y, catSide, catSide, touchPose);
+    if (part) props.onPress?.(part);
   };
   const { slots, error } = useStageSlots(props.view);
   const kittenKey = props.view.kitten.kittenId;
@@ -197,6 +253,11 @@ export function StageBox(props: {
             ) : null}
           </React.Fragment>
         ))}
+        {door ? (
+          <View pointerEvents="none" style={at(furnitureImageRect(HOME_DOOR_SPRITE))}>
+            <HomeDoorArt locked={door.locked} night={sleeping} />
+          </View>
+        ) : null}
         {HOME_BOWLS.flatMap(p => propShadowLayers(p).map((layer, i) => shadow(layer, `${p.id}-${i}`)))}
         {HOME_BOWLS.map(p => {
           const rect = at(furnitureImageRect(p));
@@ -219,29 +280,27 @@ export function StageBox(props: {
         {HOME_SHADOW_LAYERS.map((layer, i) => shadow(layer, `cat-${i}`))}
         </CatLayer>
         <CatLayer position={props.catPosition} stageWidth={stage.width} touchable>
-        <Pressable disabled={!props.onPress} style={at(catRoomRect())}
-          onPress={e => {
-            const { locationX, locationY } = e.nativeEvent;
-            const part = touchRegion(locationX, locationY, catSide, catSide, touchPose);
-            if (part) props.onPress?.(part);
-          }}>
-          <CatStage ref={props.stageRef} slots={slots} kittenKey={kittenKey} bodyShapeIndex={bodyShapeIndexOf(body)} onState={props.onState} onStageRect={props.onStageRect} />
-        </Pressable>
+        <CatGrab style={at(catRoomRect())} drag={props.drag} stageWidth={stage.width} onCat={(x, y) => isOnCat(x / catSide, y / catSide, touchPose)} onTap={tapCat}>
+          <Pressable disabled={!props.onPress} style={StyleSheet.absoluteFill} onPress={e => tapCat(e.nativeEvent.locationX, e.nativeEvent.locationY)}>
+            <CatStage ref={props.stageRef} slots={slots} kittenKey={kittenKey} bodyShapeIndex={bodyShapeIndexOf(body)} onState={props.onState} onStageRect={props.onStageRect} />
+          </Pressable>
+        </CatGrab>
         </CatLayer>
         {HOME_BALLS.map(p => (
           <YarnBall key={p.id} prop={p} rolling={home !== undefined && isBallRolling(home)} sleeping={sleeping} stageWidth={stage.width} shadow={shadow} />
         ))}
         {care !== null && props.onBowl ? (Object.keys(BOWL_TAP_RECTS) as HomeBowlId[]).map(id => (
-          <Pressable key={id} style={at(BOWL_TAP_RECTS[id])} onPress={e => {
-            // 貓走到碗前面時，點到貓算摸貓。
-            const { left, top } = toStageRect(BOWL_TAP_RECTS[id], stage.width);
-            const { locationX, locationY } = e.nativeEvent;
-            const part = locationX === undefined ? null : catRegionAt(toRoomPoint((left + locationX) / stage.width, (top + locationY) / stage.height), props.catPosition.get(), touchPose);
-            if (part) props.onPress?.(part);
-            else props.onBowl?.(BOWL_KIND[id]);
-          }}
-            accessibilityRole="button" accessibilityLabel={id === 'food_bowl' ? '飼料碗' : '水碗'} testID={`btn-${id}`} />
+          <CatGrab key={id} style={at(BOWL_TAP_RECTS[id])} drag={props.drag} stageWidth={stage.width} onCat={(x, y) => catIn(BOWL_TAP_RECTS[id], x, y) !== null} onTap={(x, y) => catFirst(BOWL_TAP_RECTS[id], x, y, () => props.onBowl?.(BOWL_KIND[id]))}>
+            <Pressable style={StyleSheet.absoluteFill} onPress={e => catFirst(BOWL_TAP_RECTS[id], e.nativeEvent.locationX, e.nativeEvent.locationY, () => props.onBowl?.(BOWL_KIND[id]))}
+              accessibilityRole="button" accessibilityLabel={id === 'food_bowl' ? '飼料碗' : '水碗'} testID={`btn-${id}`} />
+          </CatGrab>
         )) : null}
+        {door ? (
+          <CatGrab style={at(HOME_DOOR_RECT)} drag={props.drag} stageWidth={stage.width} onCat={(x, y) => catIn(HOME_DOOR_RECT, x, y) !== null} onTap={(x, y) => catFirst(HOME_DOOR_RECT, x, y, door.onPress)}>
+            <Pressable disabled={!door.onPress} style={StyleSheet.absoluteFill} onPress={e => catFirst(HOME_DOOR_RECT, e.nativeEvent.locationX, e.nativeEvent.locationY, door.onPress)}
+              accessibilityRole="button" accessibilityLabel={door.locked ? '家門，上鎖' : '家門，沒上鎖'} testID="btn-home-door" />
+          </CatGrab>
+        ) : null}
         {props.onPlay ? <Pressable style={at(BALL_TAP_RECT)} onPress={props.onPlay} accessibilityRole="button" accessibilityLabel="毛線球" testID="btn-toy_ball_yarn" /> : null}
         {cue && <CatLayer position={props.catPosition} stageWidth={stage.width} maxOffset={CUE_MAX_OFFSET}>
           <View style={at(cueRoomRect(true))}>
@@ -288,6 +347,7 @@ export function HomeScreen(props: {
   home: HomeState;
   stageRef: React.Ref<CatStageController>;
   catPosition: CatPosition;
+  drag: HomeDragTarget;
   snapshot: StageSnapshot | null;
   onState: (s: StageSnapshot) => void;
   onStageRect: (r: StageRect | null) => void;
@@ -296,6 +356,8 @@ export function HomeScreen(props: {
   onEat: () => void;
   onSleepToggle: () => void;
   onWater: () => void;
+  /** #370：切換家門；參數為要設成的上鎖狀態。 */
+  onDoor?: (locked: boolean) => void;
   /** #323 PR-2：需求與積分（整數文字列）；尚無 GameState 時為 null。 */
   needs?: NeedsAndCoins | null;
   /** 貓碗、食性與連續照顧（#350）；尚無 GameState 時為 null。 */
@@ -312,6 +374,12 @@ export function HomeScreen(props: {
   const { home, overlay } = props;
   const off = homeInteractionDisabled(props.futureLocked === true);
   const away = overlay !== undefined && (overlay.state.phase === 'running' || overlay.state.phase === 'stopping');
+  // 家門只在能放養的手機版出現。
+  const doorLocked = overlay === undefined ? undefined : props.care?.doorLocked;
+  const door = doorLocked === undefined ? undefined : {
+    locked: doorLocked,
+    onPress: homeStageTapDisabled(props.futureLocked === true) ? undefined : () => props.onDoor?.(!doorLocked),
+  };
   if (away && overlay) {
     // D2：放養中暫停室內舞台，同一隻貓不同時出現在室內與桌面。
     return (
@@ -339,7 +407,8 @@ export function HomeScreen(props: {
   return (
     <View>
       <StageBox title={props.name} view={props.kitten} stageRef={props.stageRef} catPosition={props.catPosition} snapshot={props.snapshot} onState={props.onState} onStageRect={props.onStageRect} onPress={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPet} home={home}
-        care={props.care} onBowl={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onBowl} onPlay={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPlay} onBowlButton={props.onBowlButton} />
+        drag={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.drag}
+        care={props.care} onBowl={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onBowl} onPlay={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPlay} onBowlButton={props.onBowlButton} door={door} />
       <Text style={s.feedback} testID="home-feedback">
         {homeFeedbackText(home, props.care) ?? ' '}
       </Text>

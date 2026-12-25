@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { HOME_DOOR_SLOT_MS } from '@shinuan/game-core';
 import { describe, expect, it } from 'vitest';
+import { OUTING_SLOT_EVENT, RETURN_REASONS } from '../src/overlay/overlay-bridge';
 
 const manifest = readFileSync(join(import.meta.dirname, '..', 'android', 'app', 'src', 'main', 'AndroidManifest.xml'), 'utf8');
 const overlayDir = join(import.meta.dirname, '..', 'android', 'app', 'src', 'main', 'java', 'com', 'shinuan', 'vslice', 'overlay');
@@ -14,6 +16,13 @@ describe('行為橋接原生接線（#325 PR-2c 批 6）', () => {
     expect(js).toContain("BEHAVIOR_REQUEST_EVENT = 'ShinuanBehaviorRequest'");
     expect(moduleSrc).toContain('EVENT_BEHAVIOR_REQUEST = "ShinuanBehaviorRequest"');
     expect(moduleSrc).toMatch(/@ReactMethod\s+fun submitBehaviorDecision\(replyJson: String\)/);
+  });
+
+  it('出門時段：事件名稱與時段長度對齊 JS 端與 Game Core（#370）', () => {
+    expect(moduleSrc).toContain(`EVENT_OUTING_SLOT = "${OUTING_SLOT_EVENT}"`);
+    const slot = readFileSync(join(overlayDir, 'OutingSlot.kt'), 'utf8');
+    expect(Number(/SLOT_MS = ([\d_]+)L/.exec(slot)![1]!.replaceAll('_', ''))).toBe(HOME_DOOR_SLOT_MS);
+    for (const reason of Object.keys(RETURN_REASONS)) expect(service).toContain(`pendingStopReason = "${reason}"`);
   });
 
   it('Service 以 send 接上 React 端，鎖屏期間不送也不收觸碰', () => {

@@ -8,7 +8,7 @@
  *   1. 僅當「寵物目前暫停中且本 Tick 含 `ToggleCarePause(false)`」跳過先期補算（Q3-A）；其餘一律先 `advancePetStateTo`，
  *      整次推進結束後若事件含至少 1 筆 `DayRolledOver`：`syncDailyLimitsForDate` ➔ 30 日人格重算 ➔
  *      至多呼叫一次 `evaluateDailyHighHealthReward`（D-B01，絕不逐筆發放）；
- *   2. 4 層固定優先序執行指令（`ToggleCarePause` ➔ `TriggerLanding`／`PokePet` ➔
+ *   2. 4 層固定優先序執行指令（`ToggleCarePause`／`SetHomeDoor` ➔ `TriggerLanding`／`PokePet` ➔
  *      `FeedPet`／`DrinkWater`／`PlayWithPet`／`PetCat`／`FillBowl`／`EmptyBowl` ➔ 經濟指令；同層保留原輸入穩定序；D-B02）；
  *      負面冷卻旗標取自 `isInNegativeCooldown`，第 2 層執行完後以「丟棄型試算」預判同 Tick 冷卻（Q5-A）；
  *   3. 有效照護互動（含生效之 `FillBowl`）寫入 30 日記憶並重算人格，並判定連續照顧（`care-streak.ts`）；P1-4 `evaluateRecoveryState` 由 EconomyEngine／CarePause 於指令內即時執行；
@@ -63,6 +63,7 @@ import {
 import { projectPetViewModel } from './behavior/view-model';
 import { BOWL_STALE_FRESHNESS, bowlFreshness, effectiveFeedingLevel, feedingThresholds } from './bowl/bowl-rules';
 import { createInitialCareStreak, createInitialSelfFeedingStats } from './bowl/constants';
+import { homeDoorOf, homeDoorSlot, isOutingBlocked, rollOuting, withSlotUsed } from './home-door';
 import { CARE_STREAK_REWARD_COINS, pauseCareStreak, recordCareAction, resumeCareStreak, type CareKind } from './care-streak';
 import { ECONOMY_COIN_REASONS, ECONOMY_CONSTANTS, ECONOMY_REJECTION_REASONS } from './economy/constants';
 import { evaluateDailyHighHealthReward, executeEconomyCommand, type EconomyCommand } from './economy/economy-engine';
@@ -113,6 +114,7 @@ function fail(code: GameEngineErrorCode, message: string): never {
 /** 同 Tick 4 層固定優先序（設計 §3 `dispatchBatch` 契約第 2 點；D-B02）。數字越小越先執行。 */
 export const GAME_ENGINE_COMMAND_LAYER: Readonly<Record<GameCommandType, 1 | 2 | 3 | 4>> = Object.freeze({
   ToggleCarePause: 1,
+  SetHomeDoor: 1,
   TriggerLanding: 2,
   PokePet: 2,
   FeedPet: 3,
@@ -127,8 +129,10 @@ export const GAME_ENGINE_COMMAND_LAYER: Readonly<Record<GameCommandType, 1 | 2 |
   BuyItem: 4,
 });
 
-/** 同層內細部序：第 2 層 `TriggerLanding > PokePet`；第 3 層 `FeedPet > DrinkWater > PlayWithPet > PetCat > FillBowl > EmptyBowl`；第 4 層依原輸入序。 */
+/** 同層內細部序：第 1 層 `ToggleCarePause > SetHomeDoor`；第 2 層 `TriggerLanding > PokePet`；第 3 層 `FeedPet > DrinkWater > PlayWithPet > PetCat > FillBowl > EmptyBowl`；第 4 層依原輸入序。 */
 const IN_LAYER_RANK: Readonly<Partial<Record<GameCommandType, number>>> = Object.freeze({
+  ToggleCarePause: 0,
+  SetHomeDoor: 1,
   TriggerLanding: 0,
   PokePet: 1,
   FeedPet: 0,
@@ -248,6 +252,20 @@ export interface ReplaceStateOptions {
   readonly keepBehaviorRuntime?: boolean;
 }
 
+/**
+ * 一次出門判定的結果（PRD v2.1.37 §8.B.4 第 2～4 點）。
+ * - `go`／`stay`：已判定，該時段用掉。
+ * - `blocked`：狀態不允許；`slot_used`：該時段已用掉。兩者都已推進時間，但不更動時段。
+ * - `clock_rollback`：時鐘回撥，狀態完全不變。
+ */
+export interface OutingCheck {
+  readonly kind: 'go' | 'stay' | 'blocked' | 'slot_used' | 'clock_rollback';
+  readonly result: GameEngineResult;
+}
+
+/** 貓回家的方式：自己回家吃喝，或玩家叫牠回家。 */
+export type HomeReturn = 'self_feeding' | 'called';
+
 export interface GameEngine {
   /** 單筆指令（等同只含 1 筆之 `dispatchBatch`）。 */
   dispatch(command: GameCommand): GameEngineResult;
@@ -257,6 +275,10 @@ export interface GameEngine {
   advanceToNow(): GameEngineResult;
   /** 推進至指定時間戳並重新仲裁（無指令之 Tick；上層 App 虛擬時鐘使用）。 */
   advanceTo(timestamp: number): GameEngineResult;
+  /** 貓在家時判定要不要自己出門；呼叫時機由平台決定（§8.B.4 第 2 點）。 */
+  checkOuting(timestamp: number, overlayPermitted: boolean): OutingCheck;
+  /** 貓回到家：用掉對應的出門時段（§8.B.4 第 7 點）。不推進時間。 */
+  recordHomeReturn(timestamp: number, how: HomeReturn): void;
   getState(): GameState;
   getViewModel(): PetViewModel;
   /** 執行期仲裁狀態唯讀快照（不進存檔；供冷卻倒數等顯示）。 */
@@ -342,6 +364,9 @@ function assertCommand(command: unknown, index: number): asserts command is Game
     }
     case 'ToggleCarePause':
       if (typeof command['enabled'] !== 'boolean') fail('INVALID_COMMAND', `${label}.enabled must be a boolean.`);
+      break;
+    case 'SetHomeDoor':
+      if (typeof command['locked'] !== 'boolean') fail('INVALID_COMMAND', `${label}.locked must be a boolean.`);
       break;
     case 'FillBowl':
     case 'EmptyBowl':
@@ -466,6 +491,7 @@ function buildNewPet(
     foodBowl: null,
     waterBowl: null,
     selfFeedingStats: Object.freeze(createInitialSelfFeedingStats()),
+    homeDoor: homeDoorOf({}),
     lastSimulatedAt: timestamp,
   });
 }
@@ -796,6 +822,15 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
         continue;
       }
 
+      if (command.type === 'SetHomeDoor') {
+        const door = homeDoorOf(pet);
+        if (!rollbackTick && door.locked !== command.locked) {
+          pet = Object.freeze({ ...pet, homeDoor: Object.freeze({ ...door, locked: command.locked }) });
+        }
+        outcomes.push(outcomeOf(command, [], { inNegativeCooldown, recordedToMemory: false, rollbackTick, ignored: rollbackTick }));
+        continue;
+      }
+
       if (command.type === 'TriggerLanding' || command.type === 'PokePet') {
         // Q2-A：回撥 Tick 之 PokePet／TriggerLanding 不記帳
         if (!rollbackTick) stimuli.push(command);
@@ -902,7 +937,40 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
     return result(tick.events, tick.outcomes);
   };
 
+  const spendHomeDoorSlot = (slot: number): void => {
+    const door = homeDoorOf(state.pet);
+    const next = withSlotUsed(door, slot);
+    if (next !== door) state = Object.freeze({ ...state, pet: Object.freeze({ ...state.pet, homeDoor: next }) });
+  };
+
+  const isClockRollback = (timestamp: number): boolean =>
+    timestamp < state.pet.lastSimulatedAt || (runtime.lastEvaluatedAt !== null && timestamp < runtime.lastEvaluatedAt);
+
+  const checkOuting = (timestamp: number, overlayPermitted: boolean): OutingCheck => {
+    assertTimestamp(timestamp, 'timestamp');
+    if (isClockRollback(timestamp)) {
+      return Object.freeze({ kind: 'clock_rollback', result: result([], []) });
+    }
+    const { events } = runTick(timestamp, []);
+    const slot = homeDoorSlot(timestamp);
+    const { lastCheckedSlot } = homeDoorOf(state.pet);
+    let kind: OutingCheck['kind'];
+    if (lastCheckedSlot !== null && slot <= lastCheckedSlot) kind = 'slot_used';
+    else if (isOutingBlocked(state.pet, overlayPermitted)) kind = 'blocked';
+    else {
+      kind = rollOuting(state.pet, slot) ? 'go' : 'stay';
+      spendHomeDoorSlot(slot);
+    }
+    return Object.freeze({ kind, result: result(events, []) });
+  };
+
   return Object.freeze({
+    checkOuting,
+    recordHomeReturn: (timestamp: number, how: HomeReturn): void => {
+      assertTimestamp(timestamp, 'timestamp');
+      if (isClockRollback(timestamp)) return;
+      spendHomeDoorSlot(homeDoorSlot(timestamp) + (how === 'called' ? 1 : 0));
+    },
     dispatch: (command: GameCommand) => dispatchBatch([command]),
     dispatchBatch,
     advanceToNow: () => advanceTo(readNow(clock)),

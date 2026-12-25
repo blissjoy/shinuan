@@ -15,19 +15,66 @@ internal class OverlayPlayback(
   private val cache = HashMap<String, Float>()
   private val boolCache = HashMap<String, Boolean>()
 
+  // 轉身與歪頭以彈簧平滑輸出；生命動畫張望時的轉身疊加在上面（#291）。
+  private val stance = SmoothStance()
+  private var lifeTurn = 0.0
+
   // 生命動畫（眨眼／張望／轉身／尾巴）：寫入 CatMainVM；眨眼走 blinkTrigger。
   // rest 幀尾巴用回覆的值；張望中照 LifeMotion 的 3。
   val life = LifeMotion(
     write = { f ->
       setNum("lookX", f.lookX.toFloat())
       setNum("lookY", f.lookY.toFloat())
-      setNum("turnDir", f.turnDir.toFloat())
+      lifeTurn = f.turnDir
+      writeStance()
       val restFrame = f.lookX == 0.0 && f.lookY == 0.0 && f.turnDir == 0.0 && f.tailStateIndex == 0.0
       setNum("tailStateIndex", if (restFrame) restTail() else f.tailStateIndex.toFloat())
     },
     blink = { output.fireTrigger("blinkTrigger") },
     random = random,
   )
+
+  /** 朝向（-1～1）；依目前姿勢平滑轉過去，或直接切換。 */
+  fun setTurn(turn: Float) {
+    stance.setPose(num("coreAnimIndex"), num("localMotionIndex"), turn)
+    writeStance()
+  }
+
+  fun setTilt(tilt: Float) {
+    stance.setTilt(tilt)
+    writeStance()
+  }
+
+  /** 張望中斷：收回生命動畫附加的轉身。 */
+  fun clearLifeTurn() {
+    lifeTurn = 0.0
+    writeStance()
+  }
+
+  /** 減少動態時轉身與歪頭立即到位；於下一次寫入時生效。 */
+  fun setReducedMotion(reduced: Boolean) {
+    stance.animated = !reduced
+  }
+
+  /** 逐幀推進轉身與歪頭。 */
+  fun tick(ms: Double) {
+    stance.update(ms)
+    writeStance()
+  }
+
+  private fun writeStance() {
+    setNum("turnDir", stance.turn(lifeTurn))
+    setNum("petTilt", stance.tilt)
+  }
+
+  /** 拖曳與落下：立即回正。 */
+  private fun straighten() {
+    lifeTurn = 0.0
+    stance.setTilt(0f)
+    setTurn(0f)
+    stance.settle()
+    writeStance()
+  }
 
   fun clearCache() {
     cache.clear()
@@ -64,8 +111,7 @@ internal class OverlayPlayback(
   /** 開始落下（原 startFalling）。 */
   fun onEnterFalling() {
     drive(DesktopBehaviorEngine.CORE_IDLE, DesktopBehaviorEngine.LOCAL_JUMP_AIR, sleeping = false, eyelid = 0f, mouth = 0f, tail = 0f)
-    setNum("turnDir", 0f)
-    setNum("petTilt", 0f)
+    straighten()
   }
 
   /** 著陸擠壓（原 landOn）。 */
@@ -75,14 +121,14 @@ internal class OverlayPlayback(
 
   /** 起跳蓄力（原 enterJumpPrep）：facing 為朝向目標的方向。 */
   fun onEnterJumpPrep(facing: Int) {
-    setNum("turnDir", facing * 0.8f)
     drive(DesktopBehaviorEngine.CORE_IDLE, DesktopBehaviorEngine.LOCAL_JUMP_PREP, sleeping = false, eyelid = 0f, mouth = 0f, tail = 1f)
+    setTurn(facing * 0.8f)
   }
 
   /** 離地（原 tickJumpPrep 末段）：起跳姿勢圖鏡像，往左跳 turnDir=-1，否則 +1（PoseAdjust 層依此水平翻面）。 */
   fun onTakeoff(facing: Int) {
     drive(DesktopBehaviorEngine.CORE_IDLE, DesktopBehaviorEngine.LOCAL_JUMP_AIR, sleeping = false, eyelid = 0f, mouth = 0f, tail = 1f)
-    setNum("turnDir", if (facing < 0) -1f else 1f)
+    setTurn(if (facing < 0) -1f else 1f)
   }
 
   /** 中性待機姿勢（朝向與視線由引擎另寫）。 */
@@ -92,20 +138,19 @@ internal class OverlayPlayback(
 
   /** 簡易模式走路。 */
   fun onSimpleWalk(facing: Int) {
-    onFacingChanged(facing)
     drive(DesktopBehaviorEngine.CORE_WALK, DesktopBehaviorEngine.LOCAL_NONE, sleeping = false, eyelid = 0f, mouth = 0f,
       tail = DesktopBehaviorEngine.TAIL_WALK)
+    onFacingChanged(facing)
   }
 
   /** 走路中朝向改變（原 tickMove 的奔跑折返與撞邊）。 */
   fun onFacingChanged(facing: Int) {
-    setNum("turnDir", facing * 0.8f)
+    setTurn(facing * 0.8f)
   }
 
   /** 開始拖曳（原 onDragStart 的寫入段）。 */
   fun onDragStart() {
     drive(DesktopBehaviorEngine.CORE_IDLE, DesktopBehaviorEngine.LOCAL_JUMP_AIR, sleeping = false, eyelid = 0f, mouth = 0f, tail = 0f)
-    setNum("turnDir", 0f)
-    setNum("petTilt", 0f)
+    straighten()
   }
 }

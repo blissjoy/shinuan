@@ -138,7 +138,7 @@
       "pattern": "^https://[A-Za-z0-9.\\-]+(/[A-Za-z0-9._~%!$&'()*+,;=:@/\\-]*)?$"
     },
     "collectionName": {
-      "description": "R2（D2 Q13）：v1 收錄 6 份 PNG runtime 清冊對應集合，加上參考圖（art_references）、Rive .riv（rive）、字型（fonts）。啟動圖示依 D12 不收錄。",
+      "description": "R2（D2 Q13）：收錄 8 份 PNG runtime 清冊對應集合（v1 為 6 份，#316 加 side_walk、#292 加 side_rig），加上參考圖（art_references）、Rive .riv（rive）、字型（fonts）。啟動圖示依 D12 不收錄。",
       "enum": ["exotic_flat_face", "shared_variants", "poses", "limb_masks", "scene", "art_references", "rive", "fonts", "pattern_masks", "side_walk", "side_rig"]
     },
     "assetId": {
@@ -830,8 +830,8 @@
       },
       "allOf": [
         {
-          "description": "6 份 PNG 集合與 rive 必須指向 JSON runtime 清冊。",
-          "if": { "required": ["collection"], "properties": { "collection": { "enum": ["exotic_flat_face", "shared_variants", "poses", "limb_masks", "scene", "pattern_masks", "side_walk", "rive"] } } },
+          "description": "8 份 PNG 集合與 rive 必須指向 JSON runtime 清冊。",
+          "if": { "required": ["collection"], "properties": { "collection": { "enum": ["exotic_flat_face", "shared_variants", "poses", "limb_masks", "scene", "pattern_masks", "side_walk", "side_rig", "rive"] } } },
           "then": { "properties": { "runtimeManifest": { "type": "string" } } }
         },
         {
@@ -857,6 +857,10 @@
         {
           "if": { "properties": { "collection": { "const": "side_walk" } } },
           "then": { "properties": { "assets": { "type": "array", "items": { "type": "object", "properties": { "assetId": { "type": "string", "pattern": "^side_walk:" } } } } } }
+        },
+        {
+          "if": { "properties": { "collection": { "const": "side_rig" } } },
+          "then": { "properties": { "assets": { "type": "array", "items": { "type": "object", "properties": { "assetId": { "type": "string", "pattern": "^side_rig:" } } } } } }
         },
         {
           "if": { "properties": { "collection": { "const": "scene" } } },

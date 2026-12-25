@@ -17,7 +17,7 @@ describe('projectPetViewModel', () => {
   it('完整欄位白名單；behavior 嚴格不含 interruptible 與 cooldownMs', () => {
     const pet = makeBehaviorPet({ needs: { hunger: 50, hydration: 60, mood: 70 }, health: 80 });
     const vm = projectPetViewModel(pet, NEGATIVE_REACTION_DECISION, T);
-    expect(Object.keys(vm).sort()).toEqual(['appearance', 'behavior', 'display', 'microchipId', 'name', 'needs', 'petId', 'updatedAt']);
+    expect(Object.keys(vm).sort()).toEqual(['appearance', 'behavior', 'display', 'homeDoorLocked', 'microchipId', 'name', 'needs', 'petId', 'updatedAt']);
     expect(Object.keys(vm.behavior).sort()).toEqual(['animationId', 'durationMs', 'iconIds', 'soundId', 'tailState']);
     expect(vm.behavior).not.toHaveProperty('interruptible');
     expect(vm.behavior).not.toHaveProperty('cooldownMs');

@@ -147,6 +147,7 @@ class CatOverlayService : Service() {
             runCatching { e.recoverAfterError() }
           }
           applyEnginePosition(e)
+          if (e.shouldGoHome(touchController?.isPressed == true)) goHomeToFeed()
         }
       } catch (t: Throwable) {
         Log.e(TAG_DIAG, "tick 迴圈例外（已續排）", t)
@@ -154,6 +155,12 @@ class CatOverlayService : Service() {
         scheduleTick()
       }
     }
+  }
+
+  private fun goHomeToFeed() {
+    if (pendingStopReason != "stopped") return // 已有其他停止進行中，保留原本的原因
+    pendingStopReason = "self-feeding"
+    stopSelf()
   }
 
   private fun onBridgeReply(replyJson: String) {

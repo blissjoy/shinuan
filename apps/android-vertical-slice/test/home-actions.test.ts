@@ -372,3 +372,26 @@ describe('互動改走 Game Core（D-263-37）', () => {
     );
   });
 });
+
+describe('家門切換（#370）', () => {
+  it('成功時說明顯示 3 秒後消失；睡覺中也能切換且不叫醒', async () => {
+    const calls: InteractKind[] = [];
+    const { c, advance } = setup(async (k) => (calls.push(k), { ok: true, hiss: false }));
+    await c.sleep();
+    await c.setDoor(false);
+    expect(c.getState()).toMatchObject({ isSleeping: true, feedback: '門沒上鎖，牠可以自己出門' });
+    advance(2999);
+    expect(c.getState().feedback).not.toBeNull();
+    advance(1);
+    expect(c.getState().feedback).toBeNull();
+    await c.setDoor(true);
+    expect(c.getState().feedback).toBe('門上鎖了，牠不會自己出門');
+    expect(calls).toEqual(['unlock_door', 'lock_door']);
+  });
+
+  it('失敗時顯示失敗原因', async () => {
+    const { c } = setup(async () => ({ ok: false, message: '儲存失敗，請再試一次' }));
+    await c.setDoor(false);
+    expect(c.getState().feedback).toBe('儲存失敗，請再試一次');
+  });
+});

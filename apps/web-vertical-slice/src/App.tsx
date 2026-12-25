@@ -20,6 +20,7 @@ import {
   createHomeController,
   NO_AFFORDANCES,
   createCatPosition,
+  homeDragTarget,
   createPetCareHost,
   type AdoptedSaveLoad,
   type HomeCareView,
@@ -157,6 +158,14 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
     query.addEventListener('change', petCare.refreshPose);
     return () => query.removeEventListener('change', petCare.refreshPose);
   }, [petCare]);
+  const dragTarget = useMemo(() => homeDragTarget(() => homeRef.current, () => window.matchMedia('(prefers-reduced-motion: reduce)').matches), []);
+  // #333：切到背景時手勢不一定會結束，直接放下貓。
+  useEffect(() => {
+    const sub = createPageAppState(document, window).addEventListener('change', (st) => {
+      if (st !== 'active') homeRef.current?.endDrag(true);
+    });
+    return () => sub.remove();
+  }, []);
   const pairs = useMemo(() => getSelectableParentPairs(source), [source]);
   const driver = useMemo(() => createFlowDriver({ source, store, seedProvider, sampleClock }), [source, store, seedProvider, sampleClock]);
   const locked = busy || corrupt !== null;
@@ -507,6 +516,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
           futureLocked={futureLocked}
           stageRef={stageRef}
           catPosition={catPosition}
+          drag={dragTarget}
           onStageReady={onStageReady}
           onPet={(region) => void homeRef.current?.pet(region)}
           onPlay={() => void homeRef.current?.play()}

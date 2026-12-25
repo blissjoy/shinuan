@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { expect, type ConsoleMessage, type Page } from '@playwright/test';
+import { expect, type BrowserContext, type ConsoleMessage, type Page } from '@playwright/test';
 
 export const REPO_ROOT = resolve(import.meta.dirname, '..', '..', '..');
 /** 證據輸出（已被 .gitignore 忽略之 test-results/_tmp/；可用 VS_EVIDENCE_DIR 覆寫）。 */
@@ -270,10 +270,16 @@ export const SESSION_STORAGE_KEY = 'shinuan.vslice.adoptionSession.v1';
 /** 已領養存檔鍵。 */
 export const ADOPTED_STORAGE_KEY = 'shinuan.vslice.adoptedCat.v1';
 
+/** 同一瀏覽器的分頁共用時鐘：後開的分頁若重新從整點開始，會比存檔時間早而被當成時鐘回撥、忽略互動。 */
+const hourOffsets = new WeakMap<BrowserContext, Map<number, number>>();
+
 /** 讓頁面從當天指定鐘點（台北時間，與設定的瀏覽器時區相同）開始（之後照常流逝；重新整理不倒退），避免測試結果隨執行時間落在白天或深夜而不同。 */
 export async function startAtHour(page: Page, hour: number): Promise<void> {
+  const offsets = hourOffsets.get(page.context()) ?? new Map<number, number>();
+  hourOffsets.set(page.context(), offsets);
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date());
-  const target = new Date(`${today}T${String(hour).padStart(2, '0')}:00:00+08:00`);
+  const shift = offsets.get(hour) ?? new Date(`${today}T${String(hour).padStart(2, '0')}:00:00+08:00`).getTime() - Date.now();
+  offsets.set(hour, shift);
   await page.addInitScript((offset) => {
     const Real = Date;
     const now = (): number => Real.now() + offset;
@@ -281,7 +287,7 @@ export async function startAtHour(page: Page, hour: number): Promise<void> {
       construct: (t, args) => (args.length === 0 ? new t(now()) : Reflect.construct(t, args)) as object,
       get: (t, key) => (key === 'now' ? now : Reflect.get(t, key)),
     });
-  }, target.getTime() - Date.now());
+  }, shift);
 }
 
 /** 從領養開始走到首頁並等舞台就緒。 */

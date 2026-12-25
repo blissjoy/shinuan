@@ -6,15 +6,12 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createCanonicalizer } from '../art-registry/canonical-json.mjs';
 import { readPngHeader, sha256 } from './image-io.mjs';
 
-const TASK = 'SHINUAN-ART-SIDEWALK-03';
 const DATE = '2026-12-25';
 const RIG = 'assets/cats/side_rig';
 const REGISTRY = 'assets/registry';
 const verify = process.argv.includes('--verify');
 const json = (p) => JSON.parse(readFileSync(p, 'utf8'));
 const canon = createCanonicalizer(json('docs/architecture/asset-registry.schema.json'));
-/** 登錄冊的裁定編號只收 D＋數字；D22 即 po-decisions.md 的 D-SW03-22。 */
-const po = (decision) => ({ type: 'po-decision', task: TASK, decision });
 const repoFile = (path) => ({ type: 'repo-file', path });
 const na = (reason) => ({ state: 'na', reason });
 const unknown = (reason) => ({ state: 'unknown', reason });
@@ -33,9 +30,10 @@ const entry = (collection, file, sha, rest) => ({
   ...rest,
   history: na('首次納入資產登錄，沒有可回推的登錄前版本歷史'),
 });
-const license = (summary, decision) => ({
+// 使用權依據為 ART-01 D9，與其他 AI 生成素材相同。
+const license = (summary) => ({
   status: 'provisional',
-  evidence: [{ kind: 'po-statement', summary, ref: po(decision), recordedAt: DATE, capturedFrom: 'after-the-fact-statement', statedBy: 'PO' }],
+  evidence: [{ kind: 'po-statement', summary, ref: { type: 'po-decision', task: 'SHINUAN-ART-01', decision: 'D9' }, recordedAt: DATE, capturedFrom: 'after-the-fact-statement', statedBy: 'PO' }],
 });
 const qa = unknown('本次入庫尚無獨立 QA 紀錄');
 
@@ -54,7 +52,7 @@ for (const layer of ['fur_base', 'linework']) {
   const e = entry('side_walk', file, item.sha256, {
     source: {
       origin: 'ai-generated',
-      rawPath: `D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage3-variants\\${file}`,
+      rawPath: na(`公開 Repo 不寫本機路徑；原檔為素材批次 batch-292-stage3-variants 的 ${file}，以 rawSha256 核對`),
       rawSha256: rawSha,
       rawStage: 'generated-raw',
       prompt: unknown('逐張生圖提示詞未附於 Repo；需求全文見 Issue 371'),
@@ -69,7 +67,7 @@ for (const layer of ['fur_base', 'linework']) {
       linkage: { method: 'reproducible-rerun', basis: [repoFile('scripts/art-pipeline/import-side-earless.mjs')] },
     }],
     dependsOn: na('原始生圖直接去背，沒有上游登錄資產'),
-    license: license('PO 核准使用之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得', 'D22'),
+    license: license('PO 事後聲明：AI 生成素材的使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得'),
     approvals: { qa, po: unknown('做法經 PO 目視核可（D-SW03-20、22，看的是試拼圖）；正式成品對照圖經 PO 目視核可（D-SW03-24），未逐檔核可') },
   });
   const assets = registries.side_walk.assets;
@@ -105,7 +103,7 @@ const assets = rig.files.map((f) => entry('side_rig', f.file, f.sha256, {
     if (!bound) throw new Error(`母片未登錄：${assetId}`);
     return { assetId, relation: 'base-layer', boundSha256: bound };
   }),
-  license: license('衍生自母片，使用權同母片：依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得', 'D22'),
+  license: license('衍生自母片，使用權同母片：依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得'),
   approvals: { qa, po: unknown('做法與座標經 PO 目視核可（D-SW03-19、21、22、23）；正式成品對照圖經 PO 目視核可（D-SW03-24），未逐檔核可') },
 }));
 

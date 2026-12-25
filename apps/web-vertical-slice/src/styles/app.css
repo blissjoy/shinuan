@@ -1554,6 +1554,10 @@ select {
 
 /* 首頁房間：尺寸與位置一律由 @shinuan/pet-session 的房間座標以行內樣式帶入。 */
 .home-stage {
+  /* 拖曳貓時不選取文字、不跳出長按選單（#333）。 */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   position: relative;
   align-self: center;
   width: 100%;

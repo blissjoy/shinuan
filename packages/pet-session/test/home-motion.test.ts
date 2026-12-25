@@ -49,9 +49,10 @@ describe('createHomeMotion', () => {
     const turns: number[] = [];
     const phases: (string | null)[] = [];
     const onLanded = vi.fn();
-    const motion = createHomeMotion({ ...f.clock, position, onTurn: (v) => turns.push(v), onJumpPhase: (v) => phases.push(v), onLanded });
+    const onStopped = vi.fn();
+    const motion = createHomeMotion({ ...f.clock, position, onTurn: (v) => turns.push(v), onJumpPhase: (v) => phases.push(v), onLanded, onStopped });
     motion.setActive(true);
-    return { f, position, seen, turns, phases, onLanded, motion };
+    return { f, position, seen, turns, phases, onLanded, onStopped, motion };
   }
 
   it('剛建立時在房間中央，停住時不佔用逐格計時', () => {
@@ -84,6 +85,22 @@ describe('createHomeMotion', () => {
     expect(speed('run')).toBeGreaterThan(speed('walk') * 1.5);
   });
 
+  it('先減速再停：繼續往前滑一小段，停穩後回報一次並不再佔用逐格計時', () => {
+    const r = rig();
+    r.motion.setMode('walk');
+    r.f.run(480);
+    const from = r.position.get().x;
+    r.motion.setMode('hold', true);
+    expect(r.motion.isWalking()).toBe(true);
+    r.f.run(160);
+    expect(r.onStopped).not.toHaveBeenCalled();
+    expect(Math.abs(r.position.get().x)).toBeGreaterThan(Math.abs(from));
+    r.f.run(320);
+    expect(r.onStopped).toHaveBeenCalledTimes(1);
+    expect(r.motion.isWalking()).toBe(false);
+    expect(r.f.pending()).toBe(false);
+  });
+
   it('停下時留在原地；背景很久後的第一格不會瞬間移動', () => {
     const r = rig();
     r.motion.setMode('walk');
@@ -111,7 +128,7 @@ describe('跳躍', () => {
     const airborne: boolean[] = [];
     position.subscribe((v) => airborne.push(v.airborne));
     const onLanded = vi.fn();
-    const motion = createHomeMotion({ ...f.clock, position, onTurn: vi.fn(), onJumpPhase: (v) => phases.push(v), onLanded });
+    const motion = createHomeMotion({ ...f.clock, position, onTurn: vi.fn(), onJumpPhase: (v) => phases.push(v), onLanded, onStopped: vi.fn() });
     motion.setActive(true);
     const perch = () => HOME_PERCHES.find((p) => p.footY === footY(position.get().y));
     return { f, position, phases, airborne, onLanded, motion, perch };
@@ -188,6 +205,7 @@ describe('首頁控制器與走動', () => {
   const pose = (motion: HomePose['motion'], key: string = motion): HomePose => ({
     key,
     motion,
+    stopNow: false,
     isSleeping: false,
     iconId: null,
     rive: { coreAnimIndex: motion === 'walk' || motion === 'run' ? 1 : 0, localMotionIndex: 0, isSleeping: false, tailStateIndex: 0, eyelidExprIndex: 0, mouthExprIndex: 0 },
@@ -238,11 +256,102 @@ describe('首頁控制器與走動', () => {
     f.run(320);
     expect(position.get().x).toBe(resumed);
     ctrl.setVisible(true);
+    f.run(320);
     ctrl.setBasePose(pose('hold'));
     await flush();
+    expect(ctrl.getState().pose?.motion).toBe('walk'); // 減速中維持走路的樣子
+    f.run(480);
+    await flush();
     expect(f.pending()).toBe(false);
+    expect(ctrl.getState().pose?.motion).toBe('hold');
     expect(log.at(-1)).toBe('pose:hold');
     ctrl.dispose();
+  });
+
+  describe('換動作前先停穩（#291）', () => {
+    const walking = async () => {
+      const f = frames();
+      const position = createCatPosition();
+      const log: string[] = [];
+      const onLanded = vi.fn();
+      const ctrl = createHomeController({
+        apply: async (index) => log.push(`core:${index}`),
+        setSleeping: async () => null,
+        applyPose: async (p) => log.push(`pose:${p?.key ?? 'none'}`),
+        turn: async () => null,
+        motion: { ...f.clock, position },
+        onLanded,
+        setTimer: (fn, ms) => [fn, ms],
+        clearTimer: vi.fn(),
+        onChange: vi.fn(),
+      });
+      ctrl.setVisible(true);
+      ctrl.setBasePose(pose('walk'));
+      f.run(480);
+      await flush();
+      const at = () => position.get().x;
+      return { f, at, log, onLanded, ctrl };
+    };
+
+    it('減速中又換決策：停穩後直接套用最新的姿勢，中間的不出現', async () => {
+      const r = await walking();
+      r.ctrl.setBasePose(pose('hold', 'sit'));
+      r.f.run(100);
+      r.ctrl.setBasePose(pose('hold', 'loaf'));
+      r.f.run(480);
+      await flush();
+      expect(r.log).toEqual(['pose:walk', 'pose:loaf']);
+    });
+
+    it('走路換成追逐或跳躍：先停穩再開始', async () => {
+      const run = await walking();
+      run.ctrl.setBasePose(pose('run'));
+      expect(run.ctrl.getState().pose?.key).toBe('walk');
+      run.f.run(480);
+      expect(run.ctrl.getState().pose?.key).toBe('run');
+      expect(run.f.pending()).toBe(true);
+
+      const jump = await walking();
+      jump.ctrl.setBasePose({ ...pose('jump'), key: 'j1' });
+      jump.f.run(160);
+      expect(jump.ctrl.getState().pose?.key).toBe('walk');
+      jump.f.run(3000);
+      expect(jump.onLanded).toHaveBeenCalledTimes(1);
+    });
+
+    it('減速中決策又回到走路：繼續走，不會停住', async () => {
+      const r = await walking();
+      r.ctrl.setBasePose(pose('hold'));
+      r.f.run(100);
+      r.ctrl.setBasePose(pose('walk'));
+      const x = r.at();
+      r.f.run(320);
+      expect(r.at()).not.toBe(x);
+      expect(r.f.pending()).toBe(true);
+    });
+
+    it('點貓、睡覺、離開首頁或不能走時立即停住，減速中也一樣', async () => {
+      const stops: ((c: Awaited<ReturnType<typeof walking>>) => unknown)[] = [
+        (r) => r.ctrl.pet('head'),
+        (r) => r.ctrl.sleep(),
+        (r) => r.ctrl.setVisible(false),
+        (r) => r.ctrl.setBasePose({ ...pose('hold', 'still'), stopNow: true }),
+      ];
+      for (const braking of [false, true]) {
+        for (const stop of stops) {
+          const r = await walking();
+          if (braking) {
+            r.ctrl.setBasePose(pose('hold'));
+            r.f.run(100);
+          }
+          const x = r.at();
+          await stop(r);
+          r.f.run(480);
+          expect(r.at()).toBe(x);
+          expect(r.f.pending()).toBe(false);
+        }
+      }
+    });
   });
 });
 
@@ -250,6 +359,7 @@ describe('首頁控制器與跳躍', () => {
   const jumpPose = (key: string): HomePose => ({
     key,
     motion: 'jump',
+    stopNow: false,
     isSleeping: false,
     iconId: null,
     rive: { coreAnimIndex: 0, localMotionIndex: 0, isSleeping: false, tailStateIndex: 0, eyelidExprIndex: 0, mouthExprIndex: 0 },

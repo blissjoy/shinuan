@@ -40,6 +40,10 @@ class OverlayTouchController(
   private var startY = 0
   private val stream = OverlayTouchStream(slopPx, onDragStart, onDragEnd)
 
+  /** 手指是否還按在貓身上（含尚未成為拖曳的長按）。 */
+  var isPressed = false
+    private set
+
   fun install() {
     view.setOnTouchListener(this)
   }
@@ -47,6 +51,7 @@ class OverlayTouchController(
   @SuppressLint("ClickableViewAccessibility")
   override fun onTouch(v: View, event: MotionEvent): Boolean {
     val action = event.actionMasked
+    isPressed = action != MotionEvent.ACTION_UP && action != MotionEvent.ACTION_CANCEL
     val dx = event.rawX - downRawX
     val dy = event.rawY - downRawY
     val count = event.pointerCount

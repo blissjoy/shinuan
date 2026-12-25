@@ -414,17 +414,20 @@ describe('§3.4 路徑安全負向測試（N-01 ～ N-10）', () => {
     }
   });
 
-  it('N-08：原圖根目錄未設定 → rawSha256 為 UNAVAILABLE 且有筆數；嚴格模式退出碼 1、非嚴格 0', () => {
+  // 每次驗證都要解碼全部正式 PNG，兩種模式各自計時。
+  it('N-08：原圖根目錄未設定 → rawSha256 為 UNAVAILABLE 且有筆數；非嚴格模式通過', () => {
     const rNonStrict = verifyAllAssets({ repoRoot: REPO_ROOT, rawRoot: null, strictRaw: false });
     expect(rNonStrict.ok).toBe(true);
     expect(rNonStrict.rawVerification.status).toBe('UNAVAILABLE');
-    expect(rNonStrict.rawVerification.unavailableCount).toBe(342);
+    expect(rNonStrict.rawVerification.unavailableCount).toBe(343);
+  }, HEAVY_TIMEOUT);
 
+  it('N-08：原圖根目錄未設定時，嚴格模式不通過', () => {
     const rStrict = verifyAllAssets({ repoRoot: REPO_ROOT, rawRoot: null, strictRaw: true });
     expect(rStrict.ok).toBe(false);
     expect(rStrict.rawVerification.status).toBe('UNAVAILABLE');
-    expect(rStrict.rawVerification.unavailableCount).toBe(342);
-    expect(rStrict.errors.some((e) => e.includes('--strict-raw') && e.includes('342'))).toBe(true);
+    expect(rStrict.rawVerification.unavailableCount).toBe(343);
+    expect(rStrict.errors.some((e) => e.includes('--strict-raw') && e.includes('343'))).toBe(true);
 
     // 單筆解析測試
     const single = resolveRawPathForRead(`${APPROVED_PREFIX}art-assets\\a.png`, {
@@ -724,16 +727,16 @@ describe('Gate A 既有缺口補齊', () => {
 });
 
 // ---------------------------------------------------------------------------
-// 真實 Repo 全正式資產驗證（含全部 735 張正式 PNG＝原 204＋pattern_masks 68＋#262 新姿勢 28＋側面走路 stage1 31＋stage2 花色遮罩 31＋#335 房間零件 7＋#331 側面走路變體 32＋#347 房間生活道具 7＋#371 無耳標準圓頭 2＋#292 側面零件 side_rig 325，排除 20 張啟動圖示）
+// 真實 Repo 全正式資產驗證（含全部 738 張正式 PNG＝原 204＋pattern_masks 68＋#262 新姿勢 28＋側面走路 stage1 31＋stage2 花色遮罩 31＋#335 房間零件 7＋#331 側面走路變體 32＋#347 房間生活道具 7＋#371 無耳標準圓頭 2＋#292 側面零件 side_rig 325＋#370 小貓門與小房子 3，排除 20 張啟動圖示）
 // ---------------------------------------------------------------------------
 
 describe('Repo 全正式 PNG 與雙格式報告整合驗證', () => {
-  it('全部正式 PNG（735/735，涵蓋原 204/204）通過驗證，啟動圖示 20 張排除，並產出 JSON＋Markdown 報告', () => {
+  it('全部正式 PNG（738/738，涵蓋原 204/204）通過驗證，啟動圖示 20 張排除，並產出 JSON＋Markdown 報告', () => {
     const res = verifyAllAssets({ repoRoot: REPO_ROOT, rawRoot: null, strictRaw: false });
     expect(res.errors).toEqual([]);
     expect(res.ok).toBe(true);
-    expect(res.formalPngTotal).toBe(735);
-    expect(res.formalPngVerified).toBe(735);
+    expect(res.formalPngTotal).toBe(738);
+    expect(res.formalPngVerified).toBe(738);
     expect(res.collections.map((c) => [c.collection, c.verifiedCount])).toEqual([
       ['exotic_flat_face', 50],
       ['shared_variants', 85],
@@ -742,7 +745,7 @@ describe('Repo 全正式 PNG 與雙格式報告整合驗證', () => {
       ['pattern_masks', 68],
       ['side_walk', 68],
       ['side_rig', 325],
-      ['scene', 46],
+      ['scene', 49],
     ]);
     expect(res.excludedPatterns).toContain('apps/*/android/app/src/main/res/mipmap-*/*.png');
     expect(res.crossManifest.cycles).toEqual([]);
@@ -754,7 +757,7 @@ describe('Repo 全正式 PNG 與雙格式報告整合驗證', () => {
     const mdText = formatVerifyReportMarkdown(res);
     expect(JSON.parse(jsonText).ok).toBe(true);
     expect(mdText).toContain('# 拾暖伴伴 `art:verify` 資產驗證報告');
-    expect(mdText).toContain('735/735');
+    expect(mdText).toContain('738/738');
     expect(mdText).toContain('UNAVAILABLE');
   }, HEAVY_TIMEOUT);
 });
