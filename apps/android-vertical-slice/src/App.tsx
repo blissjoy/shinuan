@@ -931,6 +931,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           onEat={() => void homeRef.current?.eat()}
           onSleepToggle={() => void (home.isSleeping ? homeRef.current?.wake() : homeRef.current?.sleep())}
           onWater={() => void homeRef.current?.water()}
+          onDoor={locked => void homeRef.current?.setDoor(locked)}
           needs={needs === null ? null : bridgeTestControls.displayNeeds(needs)}
           care={care}
           onBowl={(bowl) => homeRef.current?.tapBowl(bowl)}
