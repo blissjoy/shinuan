@@ -1,0 +1,519 @@
+// SHINUAN-ART-SIDEWALK-03（#292）A-2：20 張側面槽合成（契約 §3.1.2）。
+// 花色來源以「同一隻貓改成純色後的輸出」比對，不重算上色公式。開發自測不等於獨立 QA 驗收。
+
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { beforeAll, describe, expect, it } from 'vitest';
+import type { PetAppearance } from '../../contracts/src/index';
+import {
+  ALL_STAGE_SLOT_NAMES,
+  PATTERN_WHITE_HEX,
+  POSE_SLOT_NAMES,
+  SIDE_SLOT_ASSET_IDS,
+  SIDE_SLOT_NAMES,
+  SLOT_NAMES,
+  slotUniqueName,
+  type SideSlotName,
+} from '../src/constants';
+import type { CatAssetPool } from '../src/asset-pool';
+import { createCatCompositor, type ComposedCatParts } from '../src/compositor';
+import { listCompositorAssetFiles, loadCatAssetPoolFromDirectories, loadCatSideAssetPoolFromDirectory } from '../src/node';
+import type { ExtendedVisualOptions } from '../src/options';
+import { resampleToResolution, type RgbaImage } from '../src/raster';
+import {
+  SIDE_EMPTY_MASKS,
+  SIDE_LAYER_ALIASES,
+  SIDE_LAYER_NAMES,
+  SIDE_SHORT_LEGS_DROP,
+  createCatSideAssetPool,
+  resolveSideLayerName,
+  type CatSideAssetPool,
+} from '../src/side-assets';
+
+const CATS = resolve(fileURLToPath(new URL('../../../assets/cats', import.meta.url)));
+const SIDE_DIR = join(CATS, 'side_rig');
+const manifest = JSON.parse(readFileSync(join(SIDE_DIR, 'manifest.json'), 'utf8')) as {
+  files: Array<{ file: string }>;
+  aliases: Record<string, string>;
+  emptyMasks: string[];
+  layout: { shortLegsDropY: number; frames: Record<'head' | 'body' | 'tail', { scale: number }> };
+};
+
+const PRIMARY = '#E89246';
+const SECONDARY = '#2E2E2E';
+const WHITE = PATTERN_WHITE_HEX;
+
+let pool: CatAssetPool;
+let side512: CatSideAssetPool;
+
+/** 重複解碼很慢；測試內快取已載入圖層。 */
+function cached(inner: CatSideAssetPool): CatSideAssetPool {
+  const seen = new Map<string, RgbaImage>();
+  return {
+    ...inner,
+    loadLayer(name, dropPx = 0) {
+      const key = `${name}|${dropPx}`;
+      let img = seen.get(key);
+      if (!img) seen.set(key, (img = inner.loadLayer(name, dropPx)));
+      return img;
+    },
+  };
+}
+
+beforeAll(() => {
+  pool = loadCatAssetPoolFromDirectories([join(CATS, 'exotic_flat_face'), join(CATS, 'shared_variants'), join(CATS, 'poses')], {
+    resolution: 512,
+  });
+  side512 = cached(loadCatSideAssetPoolFromDirectory(SIDE_DIR, { resolution: 512 }));
+}, 120_000);
+
+function appearance(over: Record<string, unknown> = {}, primaryHex = PRIMARY, secondaryHex: string | null = SECONDARY): PetAppearance {
+  return {
+    head: 'standard_round',
+    ears: 'pointed_medium',
+    eyes: 'almond',
+    pupilColor: 'amber',
+    coatPattern: 'solid',
+    tail: 'long_straight',
+    body: 'normal',
+    colorParams: { primaryHex, secondaryHex, lightnessDelta: 0, saturationDelta: 0 },
+    ...over,
+  } as unknown as PetAppearance;
+}
+
+function compose(
+  look: PetAppearance,
+  options: ExtendedVisualOptions = {},
+  sidePool: CatSideAssetPool | undefined = side512,
+): ComposedCatParts {
+  return createCatCompositor(pool, { onWarning: () => undefined, ...(sidePool ? { sidePool } : {}) }).composeCatParts(look, {
+    includeSideSlots: true,
+    ...options,
+  });
+}
+
+function slot(parts: ComposedCatParts, name: SideSlotName): RgbaImage {
+  const img = parts.slots[name];
+  if (!img) throw new Error(`缺 ${name}`);
+  return img;
+}
+
+const same = (a: RgbaImage, b: RgbaImage): boolean => Buffer.compare(a.data, b.data) === 0;
+const digest = (parts: ComposedCatParts): string => {
+  const h = createHash('sha256');
+  for (const [k, v] of Object.entries(parts.slots)) h.update(k).update(v.data);
+  return h.digest('hex');
+};
+
+describe('側面槽常數與素材清單', () => {
+  it('20 槽、assetId 25～44，胸毛在最後，且不併入既有舞台清單', () => {
+    expect(SIDE_SLOT_NAMES).toHaveLength(20);
+    expect(SIDE_SLOT_NAMES.map((n) => SIDE_SLOT_ASSET_IDS[n])).toEqual(Array.from({ length: 20 }, (_, i) => 25 + i));
+    expect(SIDE_SLOT_NAMES.at(-1)).toBe('slot_side_chest_ruff');
+    expect(slotUniqueName('slot_side_chest_ruff')).toBe('slot_side_chest_ruff-44');
+    expect(ALL_STAGE_SLOT_NAMES).toEqual([...SLOT_NAMES, ...POSE_SLOT_NAMES]);
+  });
+
+  it('清單、別名、空遮罩、短腿平移量與 manifest 一致', () => {
+    const strip = (s: string): string => s.replace(/\.png$/, '');
+    expect(SIDE_LAYER_NAMES).toHaveLength(325);
+    expect(SIDE_LAYER_NAMES).toEqual(manifest.files.map((f) => strip(f.file)).sort());
+    expect(SIDE_LAYER_ALIASES).toEqual(
+      Object.fromEntries(Object.entries(manifest.aliases).map(([k, v]) => [strip(k), strip(v)])),
+    );
+    expect([...SIDE_EMPTY_MASKS].sort()).toEqual([...manifest.emptyMasks].sort());
+    for (const frame of ['head', 'body', 'tail'] as const) {
+      expect(SIDE_SHORT_LEGS_DROP[frame]).toBe(Math.round(manifest.layout.shortLegsDropY / manifest.layout.frames[frame].scale));
+    }
+  });
+
+  it('解析別名；空遮罩不算缺檔', () => {
+    for (const [alias, actual] of Object.entries(SIDE_LAYER_ALIASES)) expect(resolveSideLayerName(alias)).toBe(actual);
+    for (const name of SIDE_EMPTY_MASKS) expect(resolveSideLayerName(name)).toBeNull();
+  });
+
+  it('既有載入流程不會收進側面零件', () => {
+    expect(listCompositorAssetFiles(SIDE_DIR)).toEqual([]);
+  });
+});
+
+describe('預設行為不變', () => {
+  // 基準：5ddef95（改動前）以同一組外觀實際產出的快取鍵與像素摘要。
+  const BASELINE = [
+    ['solid', false, '873c69c84844531deac2aa962e3bfd364f474191bee47f0ec63db8111fff588e', 'fc75d24f5650489a99a812307daa991a02729c7364f3c501c5ae4792d9ac1ba3'],
+    ['solid', true, '0c49095c72820a9afa5299e9d4c4520a783c3ea0dc5c73fc924e3d6ef4b8a7ae', '7439caea93d2b47855cd969d28cc099708db785ba4b84d3c74c407551586f01a'],
+    ['tabby_mackerel', false, '1bac34775d9a7278394963f7a29ffd4fac761e8fd10feeac00ed088b53520dff', '137a79531ed1f544db3ef33df27003a79a15619c8e908fe6746fa2bf2d4e83be'],
+    ['tabby_mackerel', true, 'ecf92d404c6e359612daf79b6343aee780f9844fa1017cc055b46be26f6a4f72', '563c91ed6f7f056c453661f55ea5782c77a00938a2dac55a20fcb97e6b43b86b'],
+    ['calico', false, '7469af2d9b6270e31ea2301fbf0d542d6058b43b11a20c4433d24dd99e6d5b61', '2b0c190551b8a7b169d6bcae9bde2123f94b4d2bb3be5aaeb02a18d2838a99ac'],
+    ['calico', true, 'cf590710fdd15fb0a83dbd68332badeea5a70d8ab9c6542962d36859c580e3ee', '822e0398352ac17697e1ce9bef0dd13ef3749e77020a201456a55d2afce70dbb'],
+  ] as const;
+
+  it.each(BASELINE)('%s（姿勢槽 %s）未要求側面槽時，快取鍵與像素同改動前', (coatPattern, includePoseSlots, key, sha) => {
+    const look = appearance({
+      head: 'flat_face',
+      ears: 'small_round',
+      eyes: 'big_round',
+      pupilColor: 'heterochromia_blue_gold',
+      tail: 'short_bobtail',
+      body: 'chubby',
+      coatPattern,
+    });
+    const options: ExtendedVisualOptions = { coatLength: 'long', includePoseSlots, includeSideSlots: false };
+    const parts = createCatCompositor(pool, { onWarning: () => undefined }).composeCatParts(look, options);
+    expect(parts.cacheKey).toBe(key);
+    expect(digest(parts)).toBe(sha);
+  });
+
+  it('要求側面槽只增加 20 槽並改變快取鍵，正面 17 槽像素不變', () => {
+    const plain = compose(appearance(), { includeSideSlots: false });
+    const withSide = compose(appearance());
+    expect(Object.keys(plain.slots)).toEqual([...SLOT_NAMES]);
+    expect(Object.keys(withSide.slots)).toEqual([...SLOT_NAMES, ...SIDE_SLOT_NAMES]);
+    expect(withSide.cacheKey).not.toBe(plain.cacheKey);
+    for (const name of SLOT_NAMES) expect(same(withSide.slots[name], plain.slots[name]), name).toBe(true);
+  });
+});
+
+describe('整組檢查', () => {
+  const files = readdirSync(SIDE_DIR)
+    .filter((f) => f.endsWith('.png'))
+    .map((f) => f.slice(0, -4));
+  const poolOf = (names: string[]): CatSideAssetPool =>
+    createCatSideAssetPool({
+      names,
+      load: () => {
+        throw new Error('缺檔時不應開始解碼');
+      },
+    });
+
+  it('沒有側面資產池或全缺：失敗並列出 325 張', () => {
+    const noPool = createCatCompositor(pool, { onWarning: () => undefined });
+    for (const run of [
+      () => noPool.composeCatParts(appearance(), { includeSideSlots: true }),
+      () => compose(appearance(), {}, poolOf([])),
+    ]) {
+      expect(run).toThrow(/缺 325／325 張/);
+      for (const name of SIDE_LAYER_NAMES) expect(run).toThrow(`${name}.png`);
+    }
+  }, 60_000);
+
+  it('缺一張就失敗並指出檔名，即使這隻貓用不到', () => {
+    const lost = 'side_tail__kinked_kirin__mask_starry_rare';
+    expect(() => compose(appearance(), {}, poolOf(files.filter((n) => n !== lost)))).toThrow(new RegExp(`缺 1／325 張：${lost}\\.png$`));
+  });
+
+  it('缺檔但沒有要求側面槽時不受影響', () => {
+    expect(() => compose(appearance(), { includeSideSlots: false }, poolOf([]))).not.toThrow();
+  });
+
+  it('整組齊全：缺檔清單為空', () => {
+    expect(poolOf(files).missing).toEqual([]);
+    expect(side512.missing).toEqual([]);
+  });
+});
+
+describe('花色來源（朝右、朝左）', () => {
+  const solids = new Map<string, ComposedCatParts>();
+  const solid = (hex: string): ComposedCatParts => {
+    let parts = solids.get(hex);
+    if (!parts) solids.set(hex, (parts = compose(appearance({}, hex, null))));
+    return parts;
+  };
+
+  type Part = 'head' | 'ear_near' | 'ear_far' | 'torso' | 'arm_near' | 'arm_far' | 'leg_near' | 'leg_far' | 'tail';
+  const LAYER: Record<Part, string> = {
+    head: 'side_head__standard_round',
+    ear_near: 'side_ear_near__pointed_medium',
+    ear_far: 'side_ear_far__pointed_medium',
+    torso: 'side_torso__normal',
+    arm_near: 'side_arm_near__normal',
+    arm_far: 'side_arm_far__normal',
+    leg_near: 'side_leg_near__normal',
+    leg_far: 'side_leg_far__normal',
+    tail: 'side_tail__long_straight',
+  };
+  const DIRECTIONAL: ReadonlySet<Part> = new Set<Part>(['head', 'ear_near', 'ear_far']);
+  const LIMBS: ReadonlySet<Part> = new Set<Part>(['arm_near', 'arm_far', 'leg_near', 'leg_far']);
+  const PARTS = Object.keys(LAYER) as Part[];
+
+  /** 該像素最接近哪個純色輸出。 */
+  const nearest = (img: RgbaImage, refs: Array<[string, RgbaImage]>, o: number): string => {
+    let best = '';
+    let min = Infinity;
+    for (const [name, ref] of refs) {
+      let d = 0;
+      for (let c = 0; c < 3; c++) d += (img.data[o + c]! - ref.data[o + c]!) ** 2;
+      if (d < min) [best, min] = [name, d];
+    }
+    return best;
+  };
+
+  /**
+   * 依遮罩（alpha）把像素分成「全覆蓋」與「未覆蓋」抽樣，檢查顏色來自預期來源。
+   * `layers` 由下而上；回傳各來源實際抽到的像素數。
+   */
+  const check = (
+    img: RgbaImage,
+    name: SideSlotName,
+    layerKey: string,
+    baseHex: string,
+    layers: Array<[mask: string, hex: string]>,
+    palette: string[],
+  ): Record<string, number> => {
+    const refs = palette.map((hex): [string, RgbaImage] => [hex, slot(solid(hex), name)]);
+    const masks = layers.map(([m, hex]) => {
+      const file = resolveSideLayerName(`${layerKey}__${m}`);
+      return { hex, data: file ? side512.loadLayer(file).data : null };
+    });
+    const line = side512.loadLayer(`${layerKey}__linework`).data;
+    const fur = side512.loadLayer(`${layerKey}__fur_base`).data;
+    const nose = resolveSideLayerName(`${layerKey}__mask_nose`);
+    const noseData = nose ? side512.loadLayer(nose).data : null;
+    const counts: Record<string, number> = {};
+    const wrong: string[] = [];
+    for (let o = 0; o < fur.length; o += 4 * 7) {
+      if (fur[o + 3] !== 255 || line[o + 3] !== 0 || (noseData && noseData[o + 3]! > 0)) continue;
+      const values = masks.map((m) => (m.data ? m.data[o + 3]! : 0));
+      if (values.some((v) => v !== 0 && v !== 255)) continue;
+      let expected = baseHex;
+      values.forEach((v, i) => {
+        if (v === 255) expected = masks[i]!.hex;
+      });
+      counts[expected] = (counts[expected] ?? 0) + 1;
+      const actual = nearest(img, refs, o);
+      if (actual !== expected) wrong.push(`${o / 4}:${actual}≠${expected}`);
+    }
+    expect(wrong.slice(0, 5), `${name} 花色來源錯誤 ${wrong.length} 點`).toEqual([]);
+    return counts;
+  };
+
+  const facings = (part: Part): Array<[SideSlotName, string]> =>
+    DIRECTIONAL.has(part)
+      ? [
+          [`slot_side_${part}_right` as SideSlotName, ''],
+          [`slot_side_${part}_left` as SideSlotName, '_left'],
+        ]
+      : [[`slot_side_${part}` as SideSlotName, '']];
+
+  it('單色：各零件不受次色影響', () => {
+    const a = compose(appearance({}, PRIMARY, SECONDARY));
+    for (const name of SIDE_SLOT_NAMES) expect(same(slot(a, name), slot(solid(PRIMARY), name)), name).toBe(true);
+    for (const n of ['head', 'ear_near', 'ear_far'] as const) {
+      expect(same(slot(a, `slot_side_${n}_right`), slot(a, `slot_side_${n}_left`)), n).toBe(true);
+    }
+  }, 60_000);
+
+  // 賓士的次色依正面既有規則固定為 PATTERN_WHITE_HEX，不看 secondaryHex。
+  it.each([
+    ['colorpoint', SECONDARY],
+    ['tabby_mackerel', SECONDARY],
+    ['bicolor_tuxedo', WHITE],
+  ])('%s：同名遮罩用次色（%s），其餘主色，左右同圖', (coatPattern, second) => {
+    const parts = compose(appearance({ coatPattern }));
+    let secondary = 0;
+    for (const part of PARTS) {
+      for (const [name] of facings(part)) {
+        const counts = check(slot(parts, name), name, LAYER[part], PRIMARY, [[`mask_${coatPattern}`, second]], [PRIMARY, second]);
+        secondary += counts[second] ?? 0;
+        if (resolveSideLayerName(`${LAYER[part]}__mask_${coatPattern}`) === null) {
+          expect(same(slot(parts, name), slot(solid(PRIMARY), name)), `${name} 無遮罩應為主色`).toBe(true);
+        }
+      }
+      if (DIRECTIONAL.has(part)) {
+        const [r, l] = facings(part);
+        expect(same(slot(parts, r![0]), slot(parts, l![0]))).toBe(true);
+      }
+    }
+    expect(secondary).toBeGreaterThan(0);
+  }, 60_000);
+
+  it('三花：白底、patch_a 主色、patch_b 次色；朝左的頭與耳改用 _left 遮罩', () => {
+    const parts = compose(appearance({ coatPattern: 'calico' }));
+    const total: Record<string, number> = {};
+    for (const part of PARTS) {
+      for (const [name, suffix] of facings(part)) {
+        const counts = check(
+          slot(parts, name),
+          name,
+          LAYER[part],
+          WHITE,
+          [
+            [`mask_calico_patch_a${suffix}`, PRIMARY],
+            [`mask_calico_patch_b${suffix}`, SECONDARY],
+          ],
+          [WHITE, PRIMARY, SECONDARY],
+        );
+        for (const [hex, n] of Object.entries(counts)) total[hex] = (total[hex] ?? 0) + n;
+      }
+    }
+    for (const hex of [WHITE, PRIMARY, SECONDARY]) expect(total[hex] ?? 0, hex).toBeGreaterThan(0);
+    expect(same(slot(parts, 'slot_side_head_right'), slot(parts, 'slot_side_head_left'))).toBe(false);
+  }, 60_000);
+
+  it('玳瑁：四肢用 mask_tortoiseshell（沒有就純主色），其他用 patch_b', () => {
+    const parts = compose(appearance({ coatPattern: 'tortoiseshell' }));
+    for (const part of PARTS) {
+      for (const [name, suffix] of facings(part)) {
+        const mask = LIMBS.has(part) ? 'mask_tortoiseshell' : `mask_calico_patch_b${suffix}`;
+        check(slot(parts, name), name, LAYER[part], PRIMARY, [[mask, SECONDARY]], [PRIMARY, SECONDARY]);
+      }
+    }
+    for (const name of ['slot_side_arm_near', 'slot_side_arm_far', 'slot_side_leg_far'] as const) {
+      expect(same(slot(parts, name), slot(solid(PRIMARY), name)), name).toBe(true);
+    }
+    expect(same(slot(parts, 'slot_side_leg_near'), slot(solid(PRIMARY), 'slot_side_leg_near'))).toBe(false);
+    expect(same(slot(parts, 'slot_side_head_right'), slot(parts, 'slot_side_head_left'))).toBe(false);
+  }, 60_000);
+
+  it('星空：遮罩處以 Screen 變亮，其餘主色，左右同圖', () => {
+    const parts = compose(appearance({ coatPattern: 'starry_rare' }, '#9EABB8', null));
+    const ref = solid('#9EABB8');
+    for (const [name, key] of [
+      ['slot_side_head_right', LAYER.head],
+      ['slot_side_head_left', LAYER.head],
+      ['slot_side_torso', LAYER.torso],
+      ['slot_side_tail', LAYER.tail],
+    ] as const) {
+      const mask = side512.loadLayer(`${key}__mask_starry_rare`).data;
+      const img = slot(parts, name).data;
+      const plain = slot(ref, name).data;
+      let brighter = 0;
+      let bad = 0;
+      for (let o = 0; o < img.length; o += 4) {
+        const sum = img[o]! + img[o + 1]! + img[o + 2]!;
+        const before = plain[o]! + plain[o + 1]! + plain[o + 2]!;
+        if (mask[o + 3] === 0 ? sum !== before : sum < before) bad++;
+        if (sum > before) brighter++;
+      }
+      expect(bad, name).toBe(0);
+      expect(brighter, name).toBeGreaterThan(0);
+    }
+    expect(same(slot(parts, 'slot_side_arm_far'), slot(ref, 'slot_side_arm_far'))).toBe(true);
+  }, 60_000);
+
+  it('長毛：三花胸毛為白底；轉身圖含胸毛；短毛胸毛為 1×1 透明', () => {
+    const long = compose(appearance({ coatPattern: 'calico' }), { coatLength: 'long' });
+    const longWhite = compose(appearance({}, WHITE, null), { coatLength: 'long' });
+    const short = compose(appearance({ coatPattern: 'calico' }));
+    expect(same(slot(long, 'slot_side_chest_ruff'), slot(longWhite, 'slot_side_chest_ruff'))).toBe(true);
+    expect(slot(long, 'slot_side_chest_ruff').width).toBe(512);
+    const empty = slot(short, 'slot_side_chest_ruff');
+    expect([empty.width, empty.height, ...empty.data]).toEqual([1, 1, 0, 0, 0, 0]);
+    for (const pose of ['pose_turn_15', 'pose_turn_34', 'pose_turn_profile', 'pose_side_crouch'] as const) {
+      const name = `slot_side_${pose}` as const;
+      expect(same(slot(long, name), slot(short, name)), name).toBe(false);
+    }
+  }, 60_000);
+
+  it('鼻頭以自訂鼻色染色', () => {
+    const nose = side512.loadLayer(`${LAYER.head}__mask_nose`).data;
+    const custom = compose(appearance(), { noseColor: { id: 'test', hex: '#4060C0', secondaryHex: null } });
+    const img = slot(custom, 'slot_side_head_right').data;
+    const plain = slot(solid(PRIMARY), 'slot_side_head_right').data;
+    let changed = 0;
+    for (let o = 0; o < img.length; o += 4) {
+      const differs = img[o] !== plain[o] || img[o + 2] !== plain[o + 2];
+      if (differs) changed++;
+      if (nose[o + 3] === 0) expect(differs).toBe(false);
+    }
+    expect(changed).toBeGreaterThan(0);
+  }, 60_000);
+});
+
+describe('異色瞳', () => {
+  it('朝右近側為左眼（藍）、遠側為右眼（金）；朝左近側為右眼、遠側為左眼', () => {
+    const of = (pupilColor: string): ComposedCatParts => compose(appearance({ pupilColor }));
+    const hetero = of('heterochromia_blue_gold');
+    const blue = slot(of('sapphire'), 'slot_side_eye_open_right').data;
+    const gold = slot(of('amber'), 'slot_side_eye_open_right').data;
+    const far = side512.loadLayer('side_eye_open__standard_round_almond__mask_iris_far').data;
+    const right = slot(hetero, 'slot_side_eye_open_right').data;
+    const left = slot(hetero, 'slot_side_eye_open_left').data;
+    const seen = { near: 0, far: 0 };
+    for (let o = 0; o < blue.length; o += 4) {
+      const isFar = far[o + 3] === 255;
+      if (!isFar && far[o + 3] !== 0) continue;
+      if (blue[o] === gold[o] && blue[o + 1] === gold[o + 1] && blue[o + 2] === gold[o + 2]) continue;
+      seen[isFar ? 'far' : 'near']++;
+      const [r, l] = isFar ? [gold, blue] : [blue, gold];
+      for (let c = 0; c < 4; c++) {
+        if (right[o + c] !== r[o + c] || left[o + c] !== l[o + c]) throw new Error(`像素 ${o / 4} 眼色對調`);
+      }
+    }
+    expect(seen.near).toBeGreaterThan(0);
+    expect(seen.far).toBeGreaterThan(0);
+  }, 60_000);
+});
+
+describe('短腿平移（M-292-9）與輸出尺寸', () => {
+  const drops: Array<[SideSlotName, number]> = [
+    ['slot_side_torso', SIDE_SHORT_LEGS_DROP.body],
+    ['slot_side_chest_ruff', SIDE_SHORT_LEGS_DROP.body],
+    ['slot_side_head_right', SIDE_SHORT_LEGS_DROP.head],
+    ['slot_side_head_left', SIDE_SHORT_LEGS_DROP.head],
+    ['slot_side_ear_near_right', SIDE_SHORT_LEGS_DROP.head],
+    ['slot_side_ear_near_left', SIDE_SHORT_LEGS_DROP.head],
+    ['slot_side_ear_far_right', SIDE_SHORT_LEGS_DROP.head],
+    ['slot_side_ear_far_left', SIDE_SHORT_LEGS_DROP.head],
+    ['slot_side_eye_open_right', SIDE_SHORT_LEGS_DROP.head],
+    ['slot_side_eye_open_left', SIDE_SHORT_LEGS_DROP.head],
+    ['slot_side_eye_closed', SIDE_SHORT_LEGS_DROP.head],
+    ['slot_side_tail', SIDE_SHORT_LEGS_DROP.tail],
+  ];
+  let normal: ComposedCatParts;
+  let short: ComposedCatParts;
+
+  beforeAll(() => {
+    const side1024 = loadCatSideAssetPoolFromDirectory(SIDE_DIR, { resolution: 1024 });
+    const look = { coatPattern: 'calico' };
+    normal = compose(appearance(look), { coatLength: 'long' }, side1024);
+    short = compose(appearance({ ...look, body: 'short_legs' }), { coatLength: 'long' }, side1024);
+  }, 120_000);
+
+  it.each(drops)('%s 整張下移 %i px，下緣不裁切', (name, px) => {
+    const a = slot(normal, name).data;
+    const b = slot(short, name).data;
+    const shift = px * 1024 * 4;
+    expect(Buffer.compare(b.subarray(shift), a.subarray(0, a.length - shift))).toBe(0);
+    expect(b.subarray(0, shift).every((v) => v === 0)).toBe(true);
+    let lost = 0;
+    for (let o = a.length - shift + 3; o < a.length; o += 4) if (a[o] !== 0) lost++;
+    expect(lost).toBe(0);
+  });
+
+  it('四肢改用短腿版且不平移；轉身與蹲伏圖不變', () => {
+    const fur = loadCatSideAssetPoolFromDirectory(SIDE_DIR, { resolution: 1024 });
+    for (const limb of ['arm_near', 'arm_far', 'leg_near', 'leg_far'] as const) {
+      const img = slot(short, `slot_side_${limb}`).data;
+      const base = fur.loadLayer(`side_${limb}__short_legs__fur_base`).data;
+      let missing = 0;
+      for (let o = 3; o < base.length; o += 4) if (base[o] === 255 && img[o] !== 255) missing++;
+      expect(missing, limb).toBe(0);
+      expect(same(slot(short, `slot_side_${limb}`), slot(normal, `slot_side_${limb}`)), limb).toBe(false);
+    }
+    for (const pose of ['pose_turn_15', 'pose_turn_34', 'pose_turn_profile', 'pose_side_crouch'] as const) {
+      expect(same(slot(short, `slot_side_${pose}`), slot(normal, `slot_side_${pose}`)), pose).toBe(true);
+    }
+  });
+
+  it('側面槽尺寸由側面池決定，與正面槽尺寸無關', () => {
+    const small = compose(appearance({ coatPattern: 'calico' }), { coatLength: 'long' });
+    for (const name of SIDE_SLOT_NAMES) {
+      expect([slot(normal, name).width, slot(normal, name).height], name).toEqual([1024, 1024]);
+      expect([slot(small, name).width, slot(small, name).height], name).toEqual([512, 512]);
+    }
+    expect(normal.slots.slot_head.width).toBe(512);
+    // 512 與 1024 縮小後為同一張圖（先上色後縮小會有少量捨入差）。
+    const half = resampleToResolution(slot(normal, 'slot_side_torso'), 512).data;
+    const direct = slot(small, 'slot_side_torso').data;
+    let diff = 0;
+    for (let i = 0; i < half.length; i++) diff += Math.abs(half[i]! - direct[i]!);
+    expect(diff / half.length).toBeLessThan(1);
+  });
+
+  it('不支援的尺寸直接拒絕', () => {
+    expect(() => createCatSideAssetPool({ names: [], load: () => slot(normal, 'slot_side_tail'), resolution: 256 as never })).toThrow(RangeError);
+  });
+});
