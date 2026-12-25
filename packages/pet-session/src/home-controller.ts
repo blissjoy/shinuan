@@ -5,6 +5,8 @@
  *
  * 重複觸發策略（決定）：摸頭播放中再次摸頭一律「忽略」，不重啟計時，也不給 feedback；播完回 idle 後才可再次觸發。
  *   餵食、喝水只動 feedback，重複觸發會「重啟」feedback 計時。
+ * 雙擊頭部（#333）：播放中或結算中再點頭以 `busy` 交給 `interact` 判斷，只有 800 ms 內的第 2 下才結算；「摸頭」按鈕沒有部位，不算雙擊。
+ *   翻肚、被摸醒與醒來後才輪到的互動由 Game Core 決策播放（`shown`），以 `setBasePose` 交入並立即取代播放中的摸頭。
  * 睡眠中 pet／eat／water 被忽略並給 feedback「睡覺中，先叫醒牠」（同樣 FEEDBACK_MS 後清除）。
  * sleep 於 pet 播放中觸發：取消該動作計時並直接進入睡眠。
  * 連戳哈氣（D-263-37）：不再由 App 重寫窗口邏輯。點身體下半部（摸背 back 或尾巴 tail）走 `interact('poke')`（Game Core `PokePet`），
@@ -22,6 +24,7 @@
 
 import { LOCAL_MOTION_INDEX_MAP, type TouchRegion } from '@shinuan/cat-rive-bridge';
 import { BEHAVIOR_CONSTANTS } from '@shinuan/game-core';
+import { mapTouchToStimulus } from '@shinuan/motion-physics/orchestration';
 import type { InteractionKind, NeedsAndCoins, SessionActionResult } from './game-session';
 import { bowlFeedback, careOutcome, rewardFeedback, type BowlAction, type BowlButtonId, type BowlKind, type CareOutcome } from './home-care';
 import { createHomeMotion, NO_AFFORDANCES, type HomeAffordances, type HomeMotionDeps, type JumpPhase } from './home-motion';
@@ -59,8 +62,10 @@ export interface HomeState {
 }
 
 export type InteractKind = InteractionKind;
+/** 點到貓的頭；`busy`＝上一個動作還在播放或結算，只有構成雙擊才算數。 */
+export type HeadTap = 'free' | 'busy';
 export type InteractOutcome =
-  | { readonly ok: true; /** engine 行為決策為哈氣（turn_back_angry＋hiss）。 */ readonly hiss: boolean; readonly care?: CareOutcome }
+  | { readonly ok: true; /** engine 行為決策為哈氣（turn_back_angry＋hiss）。 */ readonly hiss: boolean; readonly care?: CareOutcome; /** 首頁不用播動作：由決策播放，或這一下不算。 */ readonly shown?: boolean }
   | { readonly ok: false; readonly message: string };
 
 /** Game Session 結果 → 首頁控制器用的精簡結果（哈氣依 engine 回傳的行為決策）。 */
@@ -97,7 +102,7 @@ export interface HomeControllerDeps {
   /** 跳躍結束，或目前無法跳：Game Core 的跳躍決策可以結束了。 */
   onLanded?: () => void;
   /** 互動結算入口（App 接 Game Session；#325 橋接亦經同一入口）。未提供時只做動畫。 */
-  interact?: (kind: InteractKind) => Promise<InteractOutcome>;
+  interact?: (kind: InteractKind, headTap?: HeadTap) => Promise<InteractOutcome>;
   /** 此操作會倒掉還能吃的背包食物，須先確認；未提供視為不必。 */
   needsBowlConfirm?: (bowl: BowlKind, action: BowlAction) => boolean;
   setTimer: (fn: () => void, ms: number) => unknown;
@@ -257,7 +262,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
   const isFree = (): boolean => state.coreAnimIndex === ANIM_IDLE && actionTimer === null && !state.isSleeping && state.hissing !== true;
   const mayJump = (): boolean => isFree() && settlingCount === 0 && motion?.isHeld() !== true;
   const canDrag = (): boolean =>
-    !disposed && motion !== null && visible && stageReady && isFree() && settlingCount === 0 && state.pose?.isSleeping !== true;
+    !disposed && motion !== null && visible && stageReady && isFree() && settlingCount === 0 && state.pose?.isSleeping !== true && state.pose?.reaction === undefined;
   /** 沒有互動時，把目前姿勢（跳躍優先）送到畫面與舞台。 */
   const showPose = (): void => {
     if (disposed || basePose === null || deps.applyPose === undefined || !isFree()) return;
@@ -337,13 +342,13 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
   };
 
   /** 結算一次互動；失敗只顯示提示並回 null（該次互動不生效，不播動畫）。 */
-  const settle = async (kind: InteractKind): Promise<InteractOutcome | null> => {
+  const settle = async (kind: InteractKind, headTap?: HeadTap): Promise<InteractOutcome | null> => {
     if (deps.interact === undefined) return { ok: true, hiss: false };
     const animated = kind === 'pet' || kind === 'poke' || kind === 'play';
     if (animated) settlingCount++;
     let r: InteractOutcome;
     try {
-      r = await deps.interact(kind);
+      r = await deps.interact(kind, headTap);
     } catch (e) {
       r = { ok: false, message: e instanceof Error ? e.message : String(e) };
     } finally {
@@ -382,15 +387,18 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
 
   /** 摸頭或玩耍結算中：還沒回覆前再按一律忽略，不重複結算。 */
   let settling = false;
-  const settleOnce = async (kind: 'pet' | 'play'): Promise<InteractOutcome | null> => {
+  const settleOnce = async (kind: 'pet' | 'play', headTap?: HeadTap): Promise<InteractOutcome | null> => {
     if (settling) return null;
     settling = true;
     try {
-      return await settle(kind);
+      return await settle(kind, headTap);
     } finally {
       settling = false;
     }
   };
+
+  /** 動作播放中：控制器自己播的，或照決策播放的互動。 */
+  const isPlaying = (): boolean => state.coreAnimIndex !== ANIM_IDLE || actionTimer !== null || state.pose?.reaction === 'interaction';
 
   const sleep = async (): Promise<void> => {
     if (disposed || state.isSleeping) return;
@@ -415,21 +423,24 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     async pet(region) {
       if (disposed || blockedBySleep() || jumpPose !== null) return;
       // 點身體下半部（摸背 back 或尾巴 tail）走 PokePet，點頭走 PetCat；哈氣與否完全依 Game Core 行為決策（D-263-37）。
-      const poke = region === 'tail' || region === 'back';
-      if (!poke && (state.coreAnimIndex !== ANIM_IDLE || actionTimer !== null)) return; // 摸頭播放中：忽略，不結算（連戳則逐次結算）
-      const r = await (poke ? settle('poke') : settleOnce('pet'));
+      const poke = region !== undefined && mapTouchToStimulus(region, 0).type === 'PokePet';
+      const busy = settling || isPlaying();
+      if (!poke && busy && region === undefined) return; // 摸頭播放中：忽略，不結算（連戳則逐次結算）
+      const headTap = region === undefined ? undefined : busy ? 'busy' : 'free';
+      const r = await (poke ? settle('poke') : busy ? settle('pet', headTap) : settleOnce('pet', headTap));
       if (r === null || disposed) return;
       if (poke && r.ok && r.hiss && state.hissing !== true) {
         await startHiss();
         return;
       }
+      if (r.ok && r.shown === true) return;
       await playTimed(ANIM_PET, PET_MS, region);
     },
     async play() {
       if (disposed || blockedBySleep() || jumpPose !== null) return;
-      if (state.coreAnimIndex !== ANIM_IDLE || actionTimer !== null) return; // 播放或哈氣中：忽略，不重複結算
+      if (isPlaying()) return; // 播放或哈氣中：忽略，不重複結算
       const r = await settleOnce('play');
-      if (r === null || disposed) return;
+      if (r === null || disposed || (r.ok && r.shown === true)) return;
       await playTimed(ANIM_PLAY, PLAY_MS);
     },
     eat: () => fill('food'),
@@ -479,6 +490,10 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       if (disposed || basePose?.key === pose.key) return;
       const previous = shownPose();
       basePose = pose;
+      if (pose.reaction !== undefined && state.coreAnimIndex !== ANIM_IDLE && !state.isSleeping && deps.applyPose !== undefined) {
+        clearAction();
+        state = { ...state, coreAnimIndex: ANIM_IDLE, region: undefined }; // 由下面的 enterBasePose 一次更新畫面，不閃回站姿
+      }
       if (previous !== null && previous.motion !== pose.motion && !pose.stopNow && isFree() && motion?.isWalking() === true) {
         if (stoppingPose !== null) return; // 已在減速，停穩後直接換成最新的姿勢
         stoppingPose = previous;

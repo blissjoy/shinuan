@@ -24,9 +24,9 @@ export function homeCueIcon(home: HomeState): HomePose['iconId'] {
   return home.pose?.iconId ?? null;
 }
 
-/** 毛線球正在滾動（玩家按玩耍或點球）。 */
+/** 毛線球正在滾動（玩家按玩耍或點球，含把貓叫醒後才開始玩）。 */
 export function isBallRolling(home: HomeState): boolean {
-  return home.coreAnimIndex === ANIM_PLAY;
+  return home.coreAnimIndex === ANIM_PLAY || (home.pose?.reaction === 'interaction' && home.pose.rive.coreAnimIndex === ANIM_PLAY);
 }
 
 /** 房間裡的一點落在貓身上的哪個部位；貓走到碗前面時，點到貓就算摸貓。睡著或趴下時貓變矮，露出的地方不算（以實際輪廓判斷）。 */

@@ -1,7 +1,8 @@
 /**
  * 首頁沒有玩家互動時的姿勢（手機與網頁共用，#338；D-338-03 (7)(8)）：由 Game Core 決策換算，不自行決定動作。
  *
- * - 玩家互動與負面反應由 `HomeController` 播放，這裡一律回到站立待機，避免同一件事播兩次。
+ * - `HomeController` 自己播放的玩家互動與負面反應，這裡一律回到站立待機，避免同一件事播兩次。
+ * - 雙擊翻肚、被摸醒與醒來後才輪到的互動由 Game Core 決定何時播、播多久，照決策顯示並標記 `reaction`（#333）。
  * - 能移動時（#333）走路、追逐與跳躍照決策顯示，並以 `motion` 告訴首頁怎麼移動；減少動態效果或站在窄平台上走不開時改為站立待機，
  *   Game Core 的決策、時長與存檔不變。
  */
@@ -19,6 +20,8 @@ export interface HomePose {
   readonly stopNow: boolean;
   /** 貓上方的狀態圖示；沒有為 null。 */
   readonly iconId: BridgeDecision['iconIds'][number] | null;
+  /** 正在回應玩家：剛被叫醒，或照決策播放的互動。 */
+  readonly reaction?: 'waking' | 'interaction' | undefined;
 }
 
 export interface HomePoseResult {
@@ -40,8 +43,11 @@ export function resolveHomePose(
   caps: Pick<HomeAffordances, 'canWalk' | 'canJump'> = NO_AFFORDANCES,
   /** 已跳完的次數；時間沒有前進時，仍能分辨連續兩次跳躍。 */
   jumpsDone = 0,
+  /** 目前的玩家互動由 `HomeController` 播放。 */
+  playedByHome = true,
 ): HomePoseResult {
-  const byController = category === 'PLAYER_INTERACTION' || category === 'NEGATIVE_REACTION';
+  const byController = category === 'NEGATIVE_REACTION' || (category === 'PLAYER_INTERACTION' && playedByHome);
+  const reaction = snapshot.decision.animationId === 'waking' ? 'waking' : category === 'PLAYER_INTERACTION' && !playedByHome ? 'interaction' : undefined;
   const standing = byController || (!caps.canWalk && MOVING.has(snapshot.decision.animationId));
   const decision = standing ? { ...STANDING, iconIds: byController ? [] : snapshot.decision.iconIds } : snapshot.decision;
   const shown: BehaviorSnapshot = { ...snapshot, decision };
@@ -53,7 +59,15 @@ export function resolveHomePose(
   else if (!byController && motionIntent === 'jump_to' && caps.canJump) motion = 'jump';
   const ends = [snapshot.endsAt, riveFollowUp?.atMs ?? null].filter((t): t is number => t !== null && t > now);
   return {
-    pose: { key: JSON.stringify([rive, motion, iconId, motion === 'jump' ? [snapshot.startedAt, jumpsDone] : null]), rive, isSleeping: rive.isSleeping, motion, stopNow: standing, iconId },
+    pose: {
+      key: JSON.stringify([rive, motion, iconId, motion === 'jump' ? [snapshot.startedAt, jumpsDone] : null, reaction === undefined ? null : [reaction, snapshot.startedAt]]),
+      rive,
+      isSleeping: rive.isSleeping,
+      motion,
+      stopNow: standing || reaction !== undefined,
+      iconId,
+      reaction,
+    },
     nextAt: ends.length > 0 ? Math.min(...ends) : null,
   };
 }

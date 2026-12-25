@@ -2,6 +2,7 @@
 export * from './adopted-save';
 export * from './behavior-rive';
 export * from './decision-player';
+export * from './double-tap';
 export * from './foreground-ticker';
 export * from './game-session';
 export * from './home-controller';

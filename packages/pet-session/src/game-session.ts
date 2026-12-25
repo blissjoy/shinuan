@@ -95,7 +95,8 @@ export interface BridgeOps {
 }
 
 export interface GameSession {
-  applyInteraction(kind: InteractionKind, sample: SaveClockSample): Promise<SessionActionResult>;
+  /** `gesture` 只用於摸頭。 */
+  applyInteraction(kind: InteractionKind, sample: SaveClockSample, gesture?: 'double_tap'): Promise<SessionActionResult>;
   advanceToForeground(sample: SaveClockSample): Promise<SessionActionResult>;
   /** 前景定時推進（P-7 T1）：只推進記憶體狀態，不寫存檔；經同一佇列並更新時鐘樣本。 */
   advanceInMemory(sample: SaveClockSample, affordances?: SessionAffordances): Promise<SessionActionResult>;
@@ -136,10 +137,10 @@ export function toNeedsAndCoins(state: AdoptedGameState): NeedsAndCoins {
   };
 }
 
-export function commandFor(kind: InteractionKind, timestamp: number): GameSessionCommand {
+export function commandFor(kind: InteractionKind, timestamp: number, gesture?: 'double_tap'): GameSessionCommand {
   switch (kind) {
     case 'pet':
-      return { type: 'PetCat', timestamp };
+      return { type: 'PetCat', timestamp, ...(gesture !== undefined && { gesture }) };
     case 'poke':
       return { type: 'PokePet', timestamp };
     case 'eat':
@@ -272,11 +273,7 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
   };
 
   const bridgeOps: BridgeOps = {
-    applyInteraction: (kind, sample, gesture) => {
-      const command: GameSessionCommand =
-        kind === 'pet' && gesture !== undefined ? { type: 'PetCat', timestamp: sample.wallMs, gesture } : commandFor(kind, sample.wallMs);
-      return settleInteraction(command, sample);
-    },
+    applyInteraction: (kind, sample, gesture) => settleInteraction(commandFor(kind, sample.wallMs, gesture), sample),
     applyLanding: (dropHeightRatio, sample) =>
       settleForBridge('落地', sample, () =>
         engine.dispatch(
@@ -343,10 +340,10 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
       return tail.then(() => undefined);
     },
 
-    applyInteraction: (kind, raw) =>
+    applyInteraction: (kind, raw, gesture) =>
       enqueue(() => {
         const sample = clampSample(raw);
-        return settleInteraction(commandFor(kind, sample.wallMs), sample);
+        return settleInteraction(commandFor(kind, sample.wallMs, gesture), sample);
       }),
 
     advanceToForeground: (raw) =>
