@@ -45,6 +45,7 @@ import {
   createHomeController,
   NO_AFFORDANCES,
   createCatPosition,
+  homeDragTarget,
   createPetCareHost,
   loadAdoptedSave,
   type AdoptedSaveLoad,
@@ -298,6 +299,14 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const catPosition = useMemo(() => createCatPosition(), []);
   const reduceMotionRef = useRef(reduceMotion);
   reduceMotionRef.current = reduceMotion;
+  const dragTarget = useMemo(() => homeDragTarget(() => homeRef.current, () => reduceMotionRef.current), []);
+  // #333：切到背景時手勢不一定會結束，直接放下貓。
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st !== 'active') homeRef.current?.endDrag(true);
+    });
+    return () => sub.remove();
+  }, []);
   const clockRef = useRef<ClockSample>(boot.clock);
   /** 同步忙碌旗標（setState 為非同步，不能用來擋住連點）；存檔進行中任何新操作一律不執行。 */
   const busyRef = useRef(false);
@@ -919,6 +928,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           home={home}
           stageRef={stageRef}
           catPosition={catPosition}
+          drag={dragTarget}
           snapshot={snap}
           onState={snapshot => {
             setSnap(snapshot);

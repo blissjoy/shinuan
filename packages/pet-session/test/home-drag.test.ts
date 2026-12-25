@@ -12,6 +12,8 @@ import {
   HOME_ROOM_SIZE,
   HOME_ROOM_VIEW,
   HOME_WALK_RANGE,
+  homeDragTarget,
+  type HomeController,
   type HomePose,
 } from '../src/index';
 
@@ -407,5 +409,29 @@ describe('點擊與拖曳的分辨', () => {
     expect(drag.move(40, 0, 384)).toBe(false);
     expect(drag.end()).toBe(false);
     expect(r.at()).toEqual({ x: CENTER, y: FLOOR });
+  });
+});
+
+describe('homeDragTarget（兩端畫面共用的控制器入口）', () => {
+  const spy = () => ({ canDrag: vi.fn(() => true), startDrag: vi.fn(() => true), dragBy: vi.fn(), endDrag: vi.fn() });
+
+  it('每次呼叫時才取控制器；還沒有控制器時不能拖', () => {
+    let current: ReturnType<typeof spy> | null = null;
+    const target = homeDragTarget(() => current as unknown as HomeController | null, () => false);
+    expect([target.canDrag(), target.startDrag()]).toEqual([false, false]);
+    current = spy();
+    expect([target.canDrag(), target.startDrag()]).toEqual([true, true]);
+    target.dragBy(3, 4);
+    expect(current.dragBy).toHaveBeenCalledWith(3, 4);
+  });
+
+  it('減少動態時放手直接落定，否則播落下', () => {
+    const home = spy();
+    let reduced = false;
+    const target = homeDragTarget(() => home as unknown as HomeController, () => reduced);
+    target.endDrag();
+    reduced = true;
+    target.endDrag();
+    expect(home.endDrag.mock.calls).toEqual([[false], [true]]);
   });
 });

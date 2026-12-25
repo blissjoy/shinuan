@@ -5,6 +5,7 @@ export * from './decision-player';
 export * from './foreground-ticker';
 export * from './game-session';
 export * from './home-controller';
+export { isOnCat } from './cat-silhouette';
 export * from './home-drag';
 export * from './home-lock';
 export * from './home-motion';

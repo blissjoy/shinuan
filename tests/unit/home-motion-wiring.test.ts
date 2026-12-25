@@ -22,6 +22,15 @@ const RULES: ReadonlyArray<readonly [string, string, string, RegExp]> = [
   ['手機：離地時隱藏陰影層', ANDROID, SCREENS, /if \(grounded === true\) opacity\.setValue\(airborne \? 0 : 1\);[\s\S]*?style=\{\[StyleSheet\.absoluteFill, \{ opacity, transform:/],
   ['網頁：離地時隱藏陰影層', WEB, SCREENS, /if \(grounded === true\) box\.current\.style\.opacity = airborne \? '0' : '1';/],
   ['網頁：空中不畫陰影', WEB, SCREENS, /<CatLayer [^>]*\bgrounded>\s*\{HOME_SHADOW_LAYERS/],
+  // #333：拖曳
+  ['手機：拖曳中切背景即放下', ANDROID, 'App.tsx', /if \(st !== 'active'\) homeRef\.current\?\.endDrag\(true\);/],
+  ['手機：減少動態時放手直接落定', ANDROID, 'App.tsx', /homeDragTarget\(\(\) => homeRef\.current, \(\) => reduceMotionRef\.current\)/],
+  ['手機：舞台鎖住時不接手勢', ANDROID, SCREENS, /drag=\{homeStageTapDisabled\(props\.futureLocked === true\) \? undefined : props\.drag\}/],
+  ['手機：按在貓身上且可拖才接管', ANDROID, SCREENS, /onStartShouldSetPanResponderCapture: [\s\S]*?canDrag\(\) === true && latest\.current\.onCat\(press\.x, press\.y\);/],
+  ['手機：拖曳中不讓出手勢', ANDROID, SCREENS, /onPanResponderTerminationRequest: \(\) => false,/],
+  ['手機：沒拖曳才算點擊', ANDROID, SCREENS, /onPanResponderRelease: \(\) => \{ if \(session\?\.end\(\) !== true\) latest\.current\.onTap\(/],
+  ['手機：手勢取消視為放手', ANDROID, SCREENS, /onPanResponderTerminate: \(\) => \{ session\?\.end\(\); \},/],
+  ['手機：貓與貓碗都能抓貓', ANDROID, SCREENS, /<CatGrab style=\{at\(catRoomRect\(\)\)\} drag=\{props\.drag\}[\s\S]*<CatGrab key=\{id\}[^\n]*drag=\{props\.drag\}/],
 ];
 
 describe('首頁走路與跳躍的兩端接線', () => {

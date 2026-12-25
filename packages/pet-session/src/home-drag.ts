@@ -5,6 +5,19 @@ import { HOME_ROOM_SIZE } from './home-room';
 /** 位移超過這個距離才算拖曳（dp 或 CSS px）。 */
 export const DRAG_THRESHOLD = 8;
 
+/** 畫面手勢需要的控制器入口。 */
+export type HomeDragTarget = Pick<HomeController, 'canDrag' | 'startDrag' | 'dragBy' | 'endDrag'>;
+
+/** 控制器隨換貓重建，故每次呼叫時才取；減少動態時放手不播落下。 */
+export function homeDragTarget(home: () => HomeController | null, reducedMotion: () => boolean): HomeDragTarget {
+  return {
+    canDrag: () => home()?.canDrag() ?? false,
+    startDrag: () => home()?.startDrag() ?? false,
+    dragBy: (dx, dy) => home()?.dragBy(dx, dy),
+    endDrag: (instant) => home()?.endDrag(instant === true || reducedMotion()),
+  };
+}
+
 export interface HomeDrag {
   /** 按住貓後每次移動都呼叫，傳入從按下算起的總位移；回傳是否為拖曳。 */
   move(dx: number, dy: number, stageWidth: number): boolean;
@@ -13,7 +26,7 @@ export interface HomeDrag {
 }
 
 /** 按下貓時建立，每次按下各用一個。 */
-export function createHomeDrag(home: Pick<HomeController, 'startDrag' | 'dragBy' | 'endDrag'>): HomeDrag {
+export function createHomeDrag(home: Pick<HomeDragTarget, 'startDrag' | 'dragBy' | 'endDrag'>): HomeDrag {
   /** null：位移還沒超過門檻。超過當下不能拖，這次按住就一直算點擊。 */
   let dragging: boolean | null = null;
   return {
