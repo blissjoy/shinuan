@@ -44,6 +44,8 @@ function fixtureState(tz: number): GameState {
     foodBowl: null,
     waterBowl: null,
     selfFeedingStats: { meals: 0, drinks: 0 },
+    // v2.1.37 選填增量，同上
+    homeDoor: { locked: true, lastCheckedSlot: null },
   };
   return {
     schemaVersion: 2,

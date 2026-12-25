@@ -1,7 +1,7 @@
 /**
  * GameCommand 指令契約（Master PRD v2.1.29 §0、§8.B.1、§8.C.3）。
  *
- * Phase A 完整 13 種指令判別聯集；本檔不含任何指令執行或結算邏輯。
+ * Phase A 完整 14 種指令判別聯集；本檔不含任何指令執行或結算邏輯。
  */
 
 import type { ItemId } from './catalog';
@@ -22,6 +22,7 @@ export const GAME_COMMAND_TYPES = Object.freeze([
   'BuyItem',
   'FillBowl',
   'EmptyBowl',
+  'SetHomeDoor',
 ] as const);
 export type GameCommandType = (typeof GAME_COMMAND_TYPES)[number];
 
@@ -90,7 +91,12 @@ export interface EmptyBowlCommand extends CommandBase<'EmptyBowl'> {
   readonly bowl: BowlKind;
 }
 
-/** Phase A 完整 GameCommand 判別聯集（13 種）。 */
+/** 切換家門（PRD v2.1.37 §8.B.4）：不改變貓的位置、不計玩家互動、不喚醒貓。 */
+export interface SetHomeDoorCommand extends CommandBase<'SetHomeDoor'> {
+  readonly locked: boolean;
+}
+
+/** Phase A 完整 GameCommand 判別聯集（14 種）。 */
 export type GameCommand =
   | FeedPetCommand
   | DrinkWaterCommand
@@ -104,4 +110,5 @@ export type GameCommand =
   | InspectProductCommand
   | BuyItemCommand
   | FillBowlCommand
-  | EmptyBowlCommand;
+  | EmptyBowlCommand
+  | SetHomeDoorCommand;

@@ -80,6 +80,7 @@ const PET_STATE_KEYS = Object.freeze([
   'foodBowl',
   'waterBowl',
   'selfFeedingStats',
+  'homeDoor',
 ] as const);
 
 const GENETICS_KEYS = Object.freeze([
@@ -127,6 +128,7 @@ const DAILY_LIMITS_KEYS = Object.freeze([
 ] as const);
 
 const BOWL_KEYS = Object.freeze(['itemId', 'servings', 'placedAt'] as const);
+const HOME_DOOR_KEYS = Object.freeze(['locked', 'lastCheckedSlot'] as const);
 const SELF_FEEDING_KEYS = Object.freeze(['meals', 'drinks'] as const);
 const SELF_FEEDING_TIME_KEYS = Object.freeze(['lastMealAt', 'lastDrinkAt'] as const);
 const CARE_STREAK_KEYS = Object.freeze(['days', 'completedDate', 'bridgedDate', 'lastRewardAt', 'today'] as const);
@@ -407,12 +409,22 @@ function validatePetState(value: unknown, path: string): Obj {
   if (pet['foodBowl'] !== undefined) validateBowl(pet['foodBowl'], BOWL_CAPACITY.food, `${path}.foodBowl`);
   if (pet['waterBowl'] !== undefined) validateBowl(pet['waterBowl'], BOWL_CAPACITY.water, `${path}.waterBowl`);
   if (pet['selfFeedingStats'] !== undefined) validateSelfFeedingStats(pet['selfFeedingStats'], `${path}.selfFeedingStats`);
+  if (pet['homeDoor'] !== undefined) validateHomeDoor(pet['homeDoor'], `${path}.homeDoor`);
   return pet;
 }
 
 // ---------------------------------------------------------------------------
 // DailyLimits、AccountMeta、AdoptionLitter
 // ---------------------------------------------------------------------------
+
+function validateHomeDoor(value: unknown, path: string): void {
+  const door = requireObj(value, path);
+  requireKnownKeys(door, HOME_DOOR_KEYS, path);
+  requireBoolean(door['locked'], `${path}.locked`);
+  if (door['lastCheckedSlot'] !== null && !Number.isSafeInteger(door['lastCheckedSlot'])) {
+    fail(`${path}.lastCheckedSlot`, 'must be null or a safe integer');
+  }
+}
 
 function validateCareStreak(value: unknown, path: string): void {
   const streak = requireObj(value, path);

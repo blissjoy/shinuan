@@ -18,6 +18,8 @@ export * from './economy/index';
 // Issue #350 貓碗與食性（PRD v2.1.35 §3.2、§8.C.4）
 export * from './bowl/index';
 export * from './care-streak';
+// Issue #370 家門、自己出門（PRD v2.1.37 §8.B.4）
+export * from './home-door';
 // S4-01 30 日人格記憶、QuirkModifiers、BehaviorEngine 與 PetViewModel 投影
 export * from './personality/index';
 export * from './behavior/index';
