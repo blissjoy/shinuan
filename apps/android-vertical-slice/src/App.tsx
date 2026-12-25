@@ -330,6 +330,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       }),
     [source, kv],
   );
+  useEffect(() => petCare.refreshPose(), [petCare, reduceMotion]);
   const corruptRef = useRef<string | null>(boot.corruptReason);
   const driver = useMemo(() => createFlowDriver({ source, store, seedProvider, sampleClock: () => clockRef.current }), [source, store, seedProvider]);
   const locked = busy || corrupt !== null;

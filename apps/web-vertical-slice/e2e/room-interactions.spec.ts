@@ -141,7 +141,7 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
 
 /** 時間固定後往後撥，直到條件成立；兩步之間留時間讓貓跳完。 */
 async function advanceUntil(page: Page, done: () => Promise<boolean>): Promise<void> {
-  for (let t = STANDING_AT.getTime(); !(await done()); ) {
+  for (let t = await page.evaluate(() => Date.now()); !(await done()); ) {
     t += 10_000;
     expect(t - STANDING_AT.getTime(), '應在期限內出現').toBeLessThan(3_600_000);
     await page.clock.setFixedTime(t);
@@ -150,16 +150,18 @@ async function advanceUntil(page: Page, done: () => Promise<boolean>): Promise<v
 }
 
 test('貓在地板上走路：陰影與點擊範圍跟著貓、摸頭時停下、減少動態時不走', async ({ page }, info) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   await page.clock.setFixedTime(STANDING_AT);
   await adoptToHome(page);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => window.scrollTo(0, 0)); // 以下用畫面座標，先回到頂端
   const stage = (await page.getByTestId('home-stage').boundingBox())!;
   const cat = async () => (await page.getByTestId('home-cat').boundingBox())!;
   const core = async () => (await readVm(page))['coreAnimIndex'];
   // 往後撥到 Game Core 選中走路或追逐、且貓在地板上的時刻（地板才夠寬，看得出左右折返）。
   const floorY = (await cat()).y;
-  await advanceUntil(page, async () => (await core()) === 1 && Math.abs((await cat()).y - floorY) < 1);
+  const untilWalking = () => advanceUntil(page, async () => (await core()) === 1 && Math.abs((await cat()).y - floorY) < 1);
+  await untilWalking();
   const xs: number[] = [];
   const turns = new Set<number>();
   for (let i = 0; i < 80; i++) {
@@ -181,8 +183,27 @@ test('貓在地板上走路：陰影與點擊範圍跟著貓、摸頭時停下�
   await page.waitForTimeout(500);
   expect((await cat()).x).toBeCloseTo(stopped, 0);
   await page.screenshot({ path: info.outputPath('petted.png') });
+  // 走到飼料碗前睡覺：碗上緣露在貓的上方，點了要開面板；點到貓身則不開。
+  await untilWalking();
+  const homeX = stage.x + stage.width / 2;
+  await expect.poll(async () => { const b = await cat(); return (b.x + b.width / 2 - homeX) / stage.width; }, { timeout: 30_000, intervals: [50] }).toBeLessThan(-0.23);
+  await page.getByTestId('btn-home-sleep').click();
+  await expect.poll(core).toBe(3);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const bowl = (await page.getByTestId('btn-food_bowl').boundingBox())!;
+  await page.screenshot({ path: info.outputPath('asleep-by-bowl.png') });
+  await page.mouse.click(bowl.x + bowl.width * 0.18, bowl.y + bowl.height - 3);
+  await expect(page.getByTestId('home-feedback')).toHaveText('睡覺中，先叫醒牠');
+  await expect(page.getByTestId('bowl-panel')).toHaveCount(0);
+  await page.mouse.click(bowl.x + bowl.width * 0.18, bowl.y + bowl.height * 0.2);
+  await expect(page.getByTestId('bowl-panel')).toBeVisible();
+  await page.getByTestId('btn-bowl-close').click();
+  await page.getByTestId('btn-home-sleep').click();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  // 走到一半開啟「減少動態效果」：立刻停下。
+  await untilWalking();
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect.poll(core, { timeout: 30_000 }).toBe(0);
+  await expect.poll(core, { timeout: 2_000 }).toBe(0);
   const still = (await cat()).x;
   await page.waitForTimeout(1500);
   expect((await cat()).x).toBeCloseTo(still, 0);
@@ -193,6 +214,7 @@ test('貓跳上家具：腳踩在家具上、空中沒有陰影、在家具上�
   await page.clock.setFixedTime(STANDING_AT);
   await adoptToHome(page);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => window.scrollTo(0, 0)); // 以下用畫面座標，先回到頂端
   const stage = (await page.getByTestId('home-stage').boundingBox())!;
   const cat = async () => (await page.getByTestId('home-cat').boundingBox())!;
   const floorY = (await cat()).y;

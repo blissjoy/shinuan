@@ -92,6 +92,8 @@ export interface PetCareHost {
   playIdle(onPose: (pose: HomePose) => void): () => void;
   /** 首頁跳躍已結束，或沒辦法跳：結束 Game Core 的跳躍決策並立即詢問下一個動作。 */
   finishJump(): void;
+  /** 「減少動態效果」改變時立即重新決定姿勢，走到一半也會停下。 */
+  refreshPose(): void;
   syncCritical(): void;
   /** 舞台重建後清除已送達記錄並重送危急旗標。 */
   resyncCritical(): void;
@@ -308,6 +310,7 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       jumpDone = true;
       idlePlayer?.pollNow();
     },
+    refreshPose: () => idlePlayer?.pollNow(),
     resume: () => catchUp(true),
     syncCritical,
     resyncCritical: () => {

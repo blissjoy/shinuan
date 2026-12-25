@@ -1,5 +1,6 @@
 /** 首頁畫面狀態的共用推導（手機與網頁顯示一致，#338）。 */
 import { touchRegion, type TouchBodyPose, type TouchRegion } from '@shinuan/cat-rive-bridge';
+import { isOnCat } from './cat-silhouette';
 import type { BowlKind, HomeCareView } from './home-care';
 import { ANIM_PET, ANIM_PLAY, type HomeState } from './home-controller';
 import type { HomePose } from './home-pose';
@@ -28,10 +29,13 @@ export function isBallRolling(home: HomeState): boolean {
   return home.coreAnimIndex === ANIM_PLAY;
 }
 
-/** 房間裡的一點落在貓身上的哪個部位；貓走到碗前面時，點到貓就算摸貓。 */
+/** 房間裡的一點落在貓身上的哪個部位；貓走到碗前面時，點到貓就算摸貓。睡著或趴下時貓變矮，露出的地方不算（以實際輪廓判斷）。 */
 export function catRegionAt(point: { readonly x: number; readonly y: number }, catOffset: CatOffset, pose: TouchBodyPose): TouchRegion | null {
   const cat = catRoomRect();
-  return touchRegion(point.x - cat.left - catOffset.x * HOME_ROOM_SIZE.width, point.y - cat.top - catOffset.y * (HOME_ROOM_VIEW.bottom - HOME_ROOM_VIEW.top), cat.width, cat.height, pose);
+  const x = point.x - cat.left - catOffset.x * HOME_ROOM_SIZE.width;
+  const y = point.y - cat.top - catOffset.y * (HOME_ROOM_VIEW.bottom - HOME_ROOM_VIEW.top);
+  if (!isOnCat(x / cat.width, y / cat.height, pose)) return null;
+  return touchRegion(x, y, cat.width, cat.height, pose) ?? 'head'; // 耳朵尖等在輪廓內、但不在頭背尾範圍的地方
 }
 
 export const BOWL_KIND: Readonly<Record<HomeBowlId, BowlKind>> = { food_bowl: 'food', water_bowl: 'water' };

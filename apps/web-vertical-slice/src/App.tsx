@@ -152,6 +152,11 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
       }),
     [source, kv, sampleClock],
   );
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    query.addEventListener('change', petCare.refreshPose);
+    return () => query.removeEventListener('change', petCare.refreshPose);
+  }, [petCare]);
   const pairs = useMemo(() => getSelectableParentPairs(source), [source]);
   const driver = useMemo(() => createFlowDriver({ source, store, seedProvider, sampleClock }), [source, store, seedProvider, sampleClock]);
   const locked = busy || corrupt !== null;

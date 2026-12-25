@@ -1,4 +1,5 @@
 /** #333：首頁的貓在地板上移動——範圍、折返、速度、互動時停下與點擊判定。開發自測不等於獨立 QA 驗收。 */
+import { CORE_ANIM_INDEX_MAP } from '@shinuan/cat-rive-bridge';
 import { describe, expect, it, vi } from 'vitest';
 import {
   BOWL_TAP_RECTS,
@@ -288,6 +289,23 @@ describe('首頁控制器與跳躍', () => {
 });
 
 describe('走動時的點擊與圖示', () => {
+  it('貓在飼料碗前面：睡覺、趴著、側睡時碗上緣露出，點了不算摸貓；站著時點到的是貓', () => {
+    const bowl = BOWL_TAP_RECTS.food_bowl;
+    const top = { x: bowl.left + 20, y: bowl.top + 20 };
+    const low = { x: top.x, y: bowl.top + bowl.height - 4 };
+    const of = (coreAnimIndex: number, point: { x: number; y: number }, otherDy = 0) =>
+      catRegionAt(point, at(-0.27), { offsets: { otherDy, torsoDy: 0 }, coreAnimIndex });
+    for (const core of [CORE_ANIM_INDEX_MAP.sleep, CORE_ANIM_INDEX_MAP.cat_loaf]) {
+      expect(of(core, top)).toBeNull();
+      expect(of(core, low)).not.toBeNull();
+    }
+    expect(of(CORE_ANIM_INDEX_MAP.side_sleep, low)).toBeNull();
+    for (const core of [CORE_ANIM_INDEX_MAP.idle, CORE_ANIM_INDEX_MAP.walk]) expect(of(core, top)).not.toBeNull();
+    // 短腿貓較矮，同一點已經露出
+    expect(of(CORE_ANIM_INDEX_MAP.idle, top, 95)).toBeNull();
+    expect(of(CORE_ANIM_INDEX_MAP.idle, low, 95)).toBe('head');
+  });
+
   const NORMAL = { offsets: { otherDy: 0, torsoDy: 0 } };
   const at = (x: number, y = 0) => ({ x, y, airborne: false });
 
