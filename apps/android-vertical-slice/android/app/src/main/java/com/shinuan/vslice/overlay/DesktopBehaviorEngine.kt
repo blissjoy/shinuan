@@ -88,7 +88,10 @@ class DesktopBehaviorEngine internal constructor(
   private data class DecisionKey(val animationId: String, val startedAt: Long)
 
   /** 待套用的回覆；[touchCaused] 表示此回覆涵蓋了觸碰請求。 */
-  private class HeldReply(val outcome: BridgeReplyOutcome.Applied, val touchCaused: Boolean)
+  private class HeldReply(val outcome: BridgeReplyOutcome.Applied, val touchCaused: Boolean) {
+    /** 觸碰與睡覺不等減速，立即停住（D-291-03）。 */
+    val stopsAtOnce: Boolean get() = touchCaused || outcome.reply.rive.isSleeping
+  }
 
   /** 目前物理狀態（由 L2 相位衍生）。 */
   val state: BehaviorState
@@ -172,6 +175,7 @@ class DesktopBehaviorEngine internal constructor(
     reducedMotion = reduced
     playback.setReducedMotion(reduced)
     if (lifeOn) life.reset(true, reduced)
+    if (reduced) haltNow()
   }
 
   /** 螢幕尺寸與貓寬變更（旋轉、換尺寸）。 */
@@ -274,6 +278,7 @@ class DesktopBehaviorEngine internal constructor(
   fun onTap(x: Float = 0.5f, y: Float = 0.36f) {
     if (state != BehaviorState.IDLE && state != BehaviorState.WALK) return
     val region = touchRegion(x, y, body, playback.num("coreAnimIndex"), playback.num("localMotionIndex")) ?: return
+    haltNow()
     showReaction(region)
     if (client.simpleMode) return
     request(BridgeRequestReason.TOUCH, listOf(BridgeStimulus.Touch(region)))?.let { touchSeqs.add(it) }
@@ -290,11 +295,11 @@ class DesktopBehaviorEngine internal constructor(
     touchSeqs.removeAll { it <= seq }
     if (simple) return
     val reply = HeldReply(outcome, touchCaused)
-    if (motion == null || physicsOwnsPose || (stopping && !touchCaused)) {
+    if (motion == null || physicsOwnsPose || (stopping && !reply.stopsAtOnce)) {
       held = reply
       return
     }
-    if (stopping) held = null // 觸碰的回覆較新，取代等待中的回覆並立刻反應
+    if (stopping) held = null // 這筆較新，取代等待中的回覆並立刻反應
     stopping = false
     applyReply(reply)
   }
@@ -370,7 +375,7 @@ class DesktopBehaviorEngine internal constructor(
     val reply = r.outcome.reply
     val key = DecisionKey(reply.decision.animationId, reply.startedAt)
     val isNew = key != applied
-    if (isNew && !r.touchCaused && motion?.phase == MotionPhase.WALKING) {
+    if (isNew && !r.stopsAtOnce && motion?.phase == MotionPhase.WALKING) {
       held = r
       stopGently()
       return
@@ -437,6 +442,21 @@ class DesktopBehaviorEngine internal constructor(
   private fun stopWalking() {
     intent = MotionIntent.Hold
     if (motion?.phase == MotionPhase.WALKING) step(0, MotionIntent.Hold)
+  }
+
+  /** 點擊、開啟減少動態：走路中立即停住並改為中性待機；下一筆回覆完整套用。 */
+  private fun haltNow() {
+    if (motion?.phase != MotionPhase.WALKING) return
+    stopWalking()
+    stopping = false
+    if (simple) {
+      startSimple(walking = false)
+      return
+    }
+    applied = null
+    held = null
+    followUpRive = null
+    showNeutral()
   }
 
   /** 先減速再停；停穩後由 [onGrounded] 接下一個動作。 */
