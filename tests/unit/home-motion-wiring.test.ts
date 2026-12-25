@@ -16,7 +16,7 @@ const RULES: ReadonlyArray<readonly [string, string, string, RegExp]> = [
   ['網頁：落地回報', WEB, 'App.tsx', /onLanded: petCare\.finishJump,/],
   ['手機：減少動態改變時重新詢問', ANDROID, 'App.tsx', /useEffect\(\(\) => petCare\.refreshPose\(\), \[petCare, reduceMotion\]\)/],
   ['網頁：減少動態改變時重新詢問', WEB, 'App.tsx', /query\.addEventListener\('change', petCare\.refreshPose\)/],
-  ['手機：點碗時點到貓算摸貓，否則開碗', ANDROID, SCREENS, /const part = [^;]*catRegionAt\([^;]*;\s*if \(part\) props\.onPress\?\.\(part\);\s*else props\.onBowl\?\.\(BOWL_KIND\[id\]\);/],
+  ['手機：點碗時點到貓算摸貓，否則開碗', ANDROID, SCREENS, /const part = [^;]*catRegionAt\([^;]*;\s*if \(part\) props\.onPress\?\.\(part\);\s*else other\?\.\(\);[\s\S]*catFirst\(BOWL_TAP_RECTS\[id\], e, \(\) => props\.onBowl\?\.\(BOWL_KIND\[id\]\)\)/],
   ['網頁：點碗時點到貓算摸貓，否則開碗', WEB, SCREENS, /catRegionAt\([^;]*;\s*if \(region === null\) props\.onBowl\(bowl\);\s*else props\.onPet\(region\);/],
   ['手機：空中不畫陰影', ANDROID, SCREENS, /<CatLayer [^>]*\bgrounded>\s*\{HOME_SHADOW_LAYERS/],
   ['網頁：空中不畫陰影', WEB, SCREENS, /<CatLayer [^>]*\bgrounded>\s*\{HOME_SHADOW_LAYERS/],
