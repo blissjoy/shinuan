@@ -41,10 +41,18 @@ describe('resolveHomePose', () => {
     const { pose } = resolveHomePose(s, 'IDLE_AND_PATROL', 0, 0);
     expect(pose.rive).toMatchObject({ coreAnimIndex: 0, localMotionIndex: 0 });
     expect(pose).toMatchObject({ iconId: 'fish', motion: 'hold' });
-    const moving = resolveHomePose(s, 'IDLE_AND_PATROL', 0, 0, { canMove: true }).pose;
+    const moving = resolveHomePose(s, 'IDLE_AND_PATROL', 0, 0, { canWalk: true, canJump: false }).pose;
     expect(moving).toMatchObject({ motion: motionIntent, rive: { coreAnimIndex: 1 } });
     expect(moving.key).not.toBe(pose.key);
-    expect(resolveHomePose(s, 'PLAYER_INTERACTION', 0, 0, { canMove: true }).pose.motion).toBe('hold');
+    expect(resolveHomePose(s, 'PLAYER_INTERACTION', 0, 0, { canWalk: true, canJump: false }).pose.motion).toBe('hold');
+  });
+
+  it('跳躍：能跳時交給首頁且每次決策都是新的姿勢；不能跳時維持站立', () => {
+    const jump = (startedAt: number) => snap({}, { motionIntent: 'jump_to', startedAt });
+    const first = resolveHomePose(jump(1), 'IDLE_AND_PATROL', 0, 0, { canWalk: true, canJump: true }).pose;
+    expect(first).toMatchObject({ motion: 'jump', rive: { coreAnimIndex: 0 } });
+    expect(resolveHomePose(jump(2), 'IDLE_AND_PATROL', 0, 0, { canWalk: true, canJump: true }).pose.key).not.toBe(first.key);
+    expect(resolveHomePose(jump(1), 'IDLE_AND_PATROL', 0, 0, { canWalk: true, canJump: false }).pose.motion).toBe('hold');
   });
 
   it.each(['PLAYER_INTERACTION', 'NEGATIVE_REACTION'] as const)('%s 由首頁控制器播放，這裡回到站立', (category) => {
