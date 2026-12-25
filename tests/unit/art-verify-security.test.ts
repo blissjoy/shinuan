@@ -418,13 +418,13 @@ describe('§3.4 路徑安全負向測試（N-01 ～ N-10）', () => {
     const rNonStrict = verifyAllAssets({ repoRoot: REPO_ROOT, rawRoot: null, strictRaw: false });
     expect(rNonStrict.ok).toBe(true);
     expect(rNonStrict.rawVerification.status).toBe('UNAVAILABLE');
-    expect(rNonStrict.rawVerification.unavailableCount).toBe(342);
+    expect(rNonStrict.rawVerification.unavailableCount).toBe(340);
 
     const rStrict = verifyAllAssets({ repoRoot: REPO_ROOT, rawRoot: null, strictRaw: true });
     expect(rStrict.ok).toBe(false);
     expect(rStrict.rawVerification.status).toBe('UNAVAILABLE');
-    expect(rStrict.rawVerification.unavailableCount).toBe(342);
-    expect(rStrict.errors.some((e) => e.includes('--strict-raw') && e.includes('342'))).toBe(true);
+    expect(rStrict.rawVerification.unavailableCount).toBe(340);
+    expect(rStrict.errors.some((e) => e.includes('--strict-raw') && e.includes('340'))).toBe(true);
 
     // 單筆解析測試
     const single = resolveRawPathForRead(`${APPROVED_PREFIX}art-assets\\a.png`, {
