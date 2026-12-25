@@ -12,14 +12,18 @@ import {
   BOWL_TAP_RECTS,
   HOME_ACTION_LABELS,
   HOME_BACKGROUND_RECT,
+  HOME_BALLS,
+  HOME_BOWLS,
   HOME_FURNITURE,
   HOME_NIGHT_TINT,
-  HOME_PROPS,
   HOME_SHADOW_LAYERS,
+  CUE_MAX_OFFSET,
+  toRoomPoint,
   PLAY_MS,
   ballRollDegrees,
   bowlFreshnessLayer,
   bowlPanel,
+  catRegionAt,
   catRoomRect,
   cueRoomRect,
   formatNeedsLine,
@@ -38,6 +42,7 @@ import {
   visiblePropImage,
   type BowlButtonId,
   type BowlKind,
+  type CatPosition,
   type HomeBowlId,
   type HomeCareView,
   type HomeFurnitureId,
@@ -116,10 +121,19 @@ function YarnBall(props: { prop: HomeProp; rolling: boolean; sleeping: boolean; 
   );
 }
 
+/** 跟著貓左右移動的一層；只改動畫值，走動時不重繪整個首頁。 */
+function CatLayer(props: { position: CatPosition; stageWidth: number; maxOffset?: number; touchable?: boolean; children: React.ReactNode }): React.JSX.Element {
+  const { position, stageWidth, maxOffset } = props;
+  const translateX = React.useRef(new Animated.Value(position.get() * stageWidth)).current;
+  React.useLayoutEffect(() => position.subscribe(offset => translateX.setValue(Math.min(offset, maxOffset ?? offset) * stageWidth)), [position, stageWidth, maxOffset, translateX]);
+  return <Animated.View pointerEvents={props.touchable === true ? 'box-none' : 'none'} style={[StyleSheet.absoluteFill, { transform: [{ translateX }] }]}>{props.children}</Animated.View>;
+}
+
 /** 單實例 Rive 舞台區塊：換貓（kittenKey 改變）時 CatStage 先卸載舊實例；合成／載入失敗顯示階段與訊息，不留白。 */
 export function StageBox(props: {
   view: KittenView;
   stageRef: React.Ref<CatStageController>;
+  catPosition: CatPosition;
   snapshot: StageSnapshot | null;
   onState: (s: StageSnapshot) => void;
   onStageRect: (r: StageRect | null) => void;
@@ -139,6 +153,11 @@ export function StageBox(props: {
   const catSide = toStageRect(catRoomRect(), stage.width).width;
   const { home } = props;
   const body = resolveBodyVariant(props.view.kitten.genetics.appearance);
+  const touchPose = {
+    offsets: BODY_LAYOUT_OFFSETS[body],
+    coreAnimIndex: home?.pose?.rive.coreAnimIndex ?? home?.coreAnimIndex,
+    localMotionIndex: home?.pose?.rive.localMotionIndex,
+  };
   const sleeping = home !== undefined && isHomeSleeping(home);
   const cueId = home === undefined ? null : homeCueIcon(home);
   const cue = cueId === null ? null : ICON_SOURCES[cueId];
@@ -162,9 +181,9 @@ export function StageBox(props: {
   return (
     <View onLayout={e => setContentWidth(e.nativeEvent.layout.width)}>
       <View style={[s.stage, stage]} testID="stage" collapsable={false}>
-        <Image style={at(HOME_BACKGROUND_RECT)} resizeMethod="resize" fadeDuration={0} source={sleeping
-          ? require('../../../../assets/scene/backgrounds/room_bg__cozy_night_empty.png')
-          : require('../../../../assets/scene/backgrounds/room_bg__warm_day_empty.png')} />
+        {/* 日夜兩張都先掛載、只切換透明度，換圖時才不會閃一下空白。 */}
+        <Image style={[...at(HOME_BACKGROUND_RECT), sleeping && s.hidden]} resizeMethod="resize" fadeDuration={0} source={require('../../../../assets/scene/backgrounds/room_bg__warm_day_empty.png')} />
+        <Image style={[...at(HOME_BACKGROUND_RECT), !sleeping && s.hidden]} resizeMethod="resize" fadeDuration={0} source={require('../../../../assets/scene/backgrounds/room_bg__cozy_night_empty.png')} />
         {HOME_FURNITURE.map(f => (
           <React.Fragment key={f.id}>
             <Image style={at(furnitureImageRect(f))} resizeMethod="resize" fadeDuration={0} source={FURNITURE_SOURCES[f.id]} />
@@ -173,11 +192,8 @@ export function StageBox(props: {
             ) : null}
           </React.Fragment>
         ))}
-        {HOME_PROPS.filter(p => p.id !== 'toy_ball_yarn').flatMap(p => propShadowLayers(p).map((layer, i) => shadow(layer, `${p.id}-${i}`)))}
-        {HOME_PROPS.map(p => {
-          if (p.id === 'toy_ball_yarn') {
-            return <YarnBall key={p.id} prop={p} rolling={home !== undefined && isBallRolling(home)} sleeping={sleeping} stageWidth={stage.width} shadow={shadow} />;
-          }
+        {HOME_BOWLS.flatMap(p => propShadowLayers(p).map((layer, i) => shadow(layer, `${p.id}-${i}`)))}
+        {HOME_BOWLS.map(p => {
           const rect = at(furnitureImageRect(p));
           const visible = visiblePropImage(p.id, bowlLevels);
           const stale = care === null ? null : bowlFreshnessLayer(p, bowlLevels[p.id], care.bowls[BOWL_KIND[p.id]].freshness);
@@ -194,27 +210,37 @@ export function StageBox(props: {
             </React.Fragment>
           );
         })}
+        <CatLayer position={props.catPosition} stageWidth={stage.width} touchable>
         {HOME_SHADOW_LAYERS.map((layer, i) => shadow(layer, `cat-${i}`))}
         <Pressable disabled={!props.onPress} style={at(catRoomRect())}
           onPress={e => {
             const { locationX, locationY } = e.nativeEvent;
-            const part = touchRegion(locationX, locationY, catSide, catSide, {
-              offsets: BODY_LAYOUT_OFFSETS[body],
-              coreAnimIndex: home?.pose?.rive.coreAnimIndex ?? home?.coreAnimIndex,
-              localMotionIndex: home?.pose?.rive.localMotionIndex,
-            });
+            const part = touchRegion(locationX, locationY, catSide, catSide, touchPose);
             if (part) props.onPress?.(part);
           }}>
           <CatStage ref={props.stageRef} slots={slots} kittenKey={kittenKey} bodyShapeIndex={bodyShapeIndexOf(body)} onState={props.onState} onStageRect={props.onStageRect} />
         </Pressable>
+        </CatLayer>
+        {HOME_BALLS.map(p => (
+          <YarnBall key={p.id} prop={p} rolling={home !== undefined && isBallRolling(home)} sleeping={sleeping} stageWidth={stage.width} shadow={shadow} />
+        ))}
         {care !== null && props.onBowl ? (Object.keys(BOWL_TAP_RECTS) as HomeBowlId[]).map(id => (
-          <Pressable key={id} style={at(BOWL_TAP_RECTS[id])} onPress={() => props.onBowl?.(BOWL_KIND[id])}
+          <Pressable key={id} style={at(BOWL_TAP_RECTS[id])} onPress={e => {
+            // 貓走到碗前面時，點到貓算摸貓。
+            const { left, top } = toStageRect(BOWL_TAP_RECTS[id], stage.width);
+            const { locationX, locationY } = e.nativeEvent;
+            const part = locationX === undefined ? null : catRegionAt(toRoomPoint((left + locationX) / stage.width, (top + locationY) / stage.height), props.catPosition.get(), touchPose);
+            if (part) props.onPress?.(part);
+            else props.onBowl?.(BOWL_KIND[id]);
+          }}
             accessibilityRole="button" accessibilityLabel={id === 'food_bowl' ? '飼料碗' : '水碗'} testID={`btn-${id}`} />
         )) : null}
         {props.onPlay ? <Pressable style={at(BALL_TAP_RECT)} onPress={props.onPlay} accessibilityRole="button" accessibilityLabel="毛線球" testID="btn-toy_ball_yarn" /> : null}
-        {cue && <View pointerEvents="none" style={at(cueRoomRect(true))}>
-          <Image source={cue} style={s.cueImage} resizeMode="contain" />
-        </View>}
+        {cue && <CatLayer position={props.catPosition} stageWidth={stage.width} maxOffset={CUE_MAX_OFFSET}>
+          <View style={at(cueRoomRect(true))}>
+            <Image source={cue} style={s.cueImage} resizeMode="contain" />
+          </View>
+        </CatLayer>}
         <View pointerEvents="none" style={s.titleBox}>
           <Text style={s.title} testID="home-name" numberOfLines={1} maxFontSizeMultiplier={1.2}>
             {props.title} 的家
@@ -254,6 +280,7 @@ export function HomeScreen(props: {
   kitten: KittenView;
   home: HomeState;
   stageRef: React.Ref<CatStageController>;
+  catPosition: CatPosition;
   snapshot: StageSnapshot | null;
   onState: (s: StageSnapshot) => void;
   onStageRect: (r: StageRect | null) => void;
@@ -304,7 +331,7 @@ export function HomeScreen(props: {
   }
   return (
     <View>
-      <StageBox title={props.name} view={props.kitten} stageRef={props.stageRef} snapshot={props.snapshot} onState={props.onState} onStageRect={props.onStageRect} onPress={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPet} home={home}
+      <StageBox title={props.name} view={props.kitten} stageRef={props.stageRef} catPosition={props.catPosition} snapshot={props.snapshot} onState={props.onState} onStageRect={props.onStageRect} onPress={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPet} home={home}
         care={props.care} onBowl={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onBowl} onPlay={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPlay} onBowlButton={props.onBowlButton} />
       <Text style={s.feedback} testID="home-feedback">
         {homeFeedbackText(home, props.care) ?? ' '}

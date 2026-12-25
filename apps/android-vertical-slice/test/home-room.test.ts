@@ -15,7 +15,8 @@ describe('首頁資產引用', () => {
     expect([...required].sort()).toEqual([...paths].sort());
     for (const p of paths) expect(existsSync(join(repoRoot, p)), p).toBe(true);
     // 睡覺用夜景、醒著用日景，不可對調。
-    const [, night, day] = /source=\{sleeping\s*\? require\('([^']+)'\)\s*: require\('([^']+)'\)/.exec(uiSource) ?? [];
+    const day = /, sleeping && s\.hidden\][^\n]*require\('([^']+)'\)/.exec(uiSource)?.[1];
+    const night = /, !sleeping && s\.hidden\][^\n]*require\('([^']+)'\)/.exec(uiSource)?.[1];
     expect(night).toBe(`../../../../${HOME_BACKGROUND_PATHS.night}`);
     expect(day).toBe(`../../../../${HOME_BACKGROUND_PATHS.day}`);
     for (const f of HOME_FURNITURE) expect(uiSource).toContain(`${f.id}: require('../../../../${f.path}')`);

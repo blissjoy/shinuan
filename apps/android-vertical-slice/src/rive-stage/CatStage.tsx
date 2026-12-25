@@ -53,6 +53,7 @@ export interface CatStageController {
   setHealthCritical(value: boolean): Promise<boolean | null>;
   /** 套用沒互動時的姿勢；null＝離開姿勢，回到站立（#338）。 */
   applyPose(rive: RiveValues | null): Promise<boolean | null>;
+  setTurn(turnDir: number): Promise<boolean | null>;
   readState(): Promise<StageState | null>;
   /** 讀回 Track 3 eyelidExprIndex／mouthExprIndex（#183，供實機驗收）。 */
   readExpression(): Promise<ExpressionState | null>;
@@ -203,6 +204,10 @@ export const CatStage = forwardRef<CatStageController, CatStageProps>(function C
         const st = await h.readState();
         if (handleRef.current === h) emit({ kittenKey, status: 'ready', ...st, error: null });
         return r;
+      },
+      async setTurn(turnDir) {
+        const h = handleRef.current;
+        return h ? h.setTurn(turnDir) : null;
       },
       async readState() {
         const h = handleRef.current;

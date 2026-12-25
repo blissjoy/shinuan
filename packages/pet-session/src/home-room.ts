@@ -143,7 +143,7 @@ const bowl = (id: HomeBowlId, target: Edges): HomeProp =>
     target,
   });
 
-/** 地上的道具：畫在家具之後、貓之前。 */
+/** 地上的道具：碗在貓後面；毛線球離畫面較近，畫在貓前面。 */
 export const HOME_PROPS: readonly HomeProp[] = Object.freeze([
   bowl('water_bowl', edges(76, 1060, 153, 1121)),
   bowl('food_bowl', edges(162, 1060, 239, 1121)),
@@ -230,6 +230,9 @@ export function cueRoomRect(raised: boolean): RoomRect {
   return { ...at, width: CUE_SIZE, height: CUE_SIZE };
 }
 
+/** 提示圖跟著貓移動時最多往右多少（以房間寬為 1），超過會被房間右緣切掉。 */
+export const CUE_MAX_OFFSET = (HOME_ROOM_SIZE.width - CUE_SIZE - 8 - cueRoomRect(true).left) / HOME_ROOM_SIZE.width;
+
 /** 舞台尺寸（dp）：寬等於內容寬、上限 480；尚未量到內容寬時為 0。 */
 export function homeStageSize(contentWidth: number): { width: number; height: number } {
   const width = contentWidth > 0 ? Math.min(contentWidth, HOME_STAGE_MAX_WIDTH) : 0;
@@ -257,3 +260,13 @@ export function toStagePercent(rect: RoomRect): RoomRect {
     height: (rect.height / viewHeight) * 100,
   };
 }
+
+/** 舞台內的位置（佔寬、高的比例 0～1）→ 房間座標。 */
+export function toRoomPoint(xRatio: number, yRatio: number): { readonly x: number; readonly y: number } {
+  return { x: xRatio * HOME_ROOM_SIZE.width, y: HOME_ROOM_VIEW.top + yRatio * (HOME_ROOM_VIEW.bottom - HOME_ROOM_VIEW.top) };
+}
+
+export type HomeBowl = HomeProp & { readonly id: HomeBowlId };
+/** 畫在貓後面的兩個碗，與畫在貓前面的毛線球。 */
+export const HOME_BOWLS: readonly HomeBowl[] = HOME_PROPS.filter((p): p is HomeBowl => p.id !== 'toy_ball_yarn');
+export const HOME_BALLS: readonly HomeProp[] = HOME_PROPS.filter((p) => p.id === 'toy_ball_yarn');

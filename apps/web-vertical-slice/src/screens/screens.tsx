@@ -2,7 +2,7 @@
  * 各畫面（只負責顯示與點擊；流程狀態由 App 透過 `@shinuan/adoption-flow` 派發）。
  * 不 import `@shinuan/cat-rive-web`／`@rive-app/webgl2`（Q3 規則①）；Rive 一律經由 `RiveStage`。
  */
-import { Fragment, useEffect, useRef, type CSSProperties, type Ref } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, type CSSProperties, type MouseEvent, type ReactNode, type Ref } from 'react';
 import type { KittenView } from '@shinuan/adoption-flow';
 import type { TouchRegion } from '@shinuan/cat-rive-bridge';
 import {
@@ -13,17 +13,21 @@ import {
   BOWL_TAP_RECTS,
   HOME_ACTION_LABELS,
   HOME_BACKGROUND_RECT,
+  HOME_BALLS,
+  HOME_BOWLS,
   HOME_FURNITURE,
   HOME_NIGHT_TINT,
-  HOME_PROPS,
   HOME_ROOM_SIZE,
   HOME_ROOM_VIEW,
   HOME_SHADOW_LAYERS,
+  CUE_MAX_OFFSET,
+  toRoomPoint,
   HOME_STAGE_MAX_WIDTH,
   PLAY_MS,
   ballRollDegrees,
   bowlFreshnessLayer,
   bowlPanel,
+  catRegionAt,
   catRoomRect,
   cueRoomRect,
   formatNeedsLine,
@@ -41,6 +45,7 @@ import {
   visiblePropImage,
   type BowlButtonId,
   type BowlKind,
+  type CatPosition,
   type HomeBowlId,
   type HomeCareView,
   type HomeFurnitureId,
@@ -75,6 +80,7 @@ import icon_sweat from '../../../../assets/scene/status-icons/icon_sweat.png?url
 import icon_water from '../../../../assets/scene/status-icons/icon_water.png?url';
 import { Button, ErrorBanner } from '../components/ui';
 import { RiveStage, type HomeStageHandle } from '../rive-stage/RiveStage';
+import { BODY_LAYOUT_OFFSETS, resolveBodyVariant } from '../view-model/snapshot-layout';
 import { pairClass } from '../view-model/ui-tokens';
 
 // ---------------------------------------------------------------------------
@@ -128,6 +134,15 @@ function NightTint({ rect, url }: { rect: RoomRect; url: string }): React.JSX.El
   );
 }
 
+/** 跟著貓左右移動的一層；直接改樣式，走動時不重繪整個首頁。 */
+function CatLayer({ position, maxOffset, children }: { position: CatPosition; maxOffset?: number; children: ReactNode }): React.JSX.Element {
+  const box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => position.subscribe((offset) => {
+    if (box.current) box.current.style.transform = `translateX(${Math.min(offset, maxOffset ?? offset) * 100}%)`;
+  }), [position, maxOffset]);
+  return <div ref={box} className="home-cat-layer">{children}</div>;
+}
+
 function Shadow({ layer }: { layer: ShadowLayer }): React.JSX.Element {
   return <div className="home-layer home-shadow" aria-hidden="true" style={{ ...at(layer.rect), backgroundColor: layer.color }} />;
 }
@@ -169,6 +184,7 @@ interface HomeScreenProps {
   /** 存檔版本較新：互動全部停用。 */
   readonly futureLocked: boolean;
   readonly stageRef: Ref<HomeStageHandle>;
+  readonly catPosition: CatPosition;
   readonly onStageReady: () => void;
   readonly onPet: (region?: TouchRegion) => void;
   readonly onPlay: () => void;
@@ -187,10 +203,25 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
   const openBowl = home.bowlPanel;
   const panel = care === null || openBowl === undefined ? null : bowlPanel(care, openBowl.bowl, openBowl.confirm);
   const off = homeInteractionDisabled(props.futureLocked);
+  /** 貓走到碗前面時，點到貓算摸貓；鍵盤操作（detail 為 0）一律開啟貓碗。 */
+  const tapBowl = (bowl: BowlKind, event: MouseEvent<HTMLElement>): void => {
+    const stage = event.currentTarget.parentElement?.getBoundingClientRect();
+    const region = event.detail === 0 || stage === undefined ? null : catRegionAt(
+      toRoomPoint((event.clientX - stage.left) / stage.width, (event.clientY - stage.top) / stage.height),
+      props.catPosition.get(),
+      { offsets: BODY_LAYOUT_OFFSETS[resolveBodyVariant(kitten.kitten.genetics.appearance)], coreAnimIndex: home.pose?.rive.coreAnimIndex ?? home.coreAnimIndex, localMotionIndex: home.pose?.rive.localMotionIndex },
+    );
+    if (region === null) props.onBowl(bowl);
+    else props.onPet(region);
+  };
   return (
     <section className="screen home home-room" data-testid="screen-home">
       <div className="home-stage" style={ROOM_STYLE} data-testid="home-stage">
-        <img className="home-layer" style={at(HOME_BACKGROUND_RECT)} src={sleeping ? homeBgNightUrl : homeBgDayUrl} alt="" aria-hidden="true" data-testid="home-bg" />
+        {/* 日夜兩張都先載入、只切換顯示，換圖時才不會閃一下空白。 */}
+        {[homeBgDayUrl, homeBgNightUrl].map((url) => {
+          const shown = (url === homeBgNightUrl) === sleeping;
+          return <img key={url} className="home-layer" style={{ ...at(HOME_BACKGROUND_RECT), opacity: shown ? 1 : 0 }} src={url} alt="" aria-hidden="true" data-testid={shown ? 'home-bg' : undefined} />;
+        })}
         {HOME_FURNITURE.map((f) => {
           const rect = furnitureImageRect(f);
           return (
@@ -200,9 +231,8 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
             </Fragment>
           );
         })}
-        {HOME_PROPS.filter((p) => p.id !== 'toy_ball_yarn').flatMap((p) => propShadowLayers(p).map((layer, i) => <Shadow key={`${p.id}-${i}`} layer={layer} />))}
-        {HOME_PROPS.map((p) => {
-          if (p.id === 'toy_ball_yarn') return <YarnBall key={p.id} prop={p} rolling={isBallRolling(home)} sleeping={sleeping} />;
+        {HOME_BOWLS.flatMap((p) => propShadowLayers(p).map((layer, i) => <Shadow key={`${p.id}-${i}`} layer={layer} />))}
+        {HOME_BOWLS.map((p) => {
           const rect = furnitureImageRect(p);
           const visible = visiblePropImage(p.id, bowlLevels);
           const freshness = care === null ? null : care.bowls[BOWL_KIND[p.id]].freshness;
@@ -218,15 +248,22 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
             </div>
           );
         })}
-        {HOME_SHADOW_LAYERS.map((layer, i) => <Shadow key={i} layer={layer} />)}
-        <div className="home-cat" style={at(catRoomRect())}>
-          <RiveStage kitten={kitten} stageRef={props.stageRef} onReady={props.onStageReady} onStageTap={homeStageTapDisabled(props.futureLocked) ? undefined : props.onPet} />
-        </div>
+        <CatLayer position={props.catPosition}>
+          {HOME_SHADOW_LAYERS.map((layer, i) => <Shadow key={i} layer={layer} />)}
+          <div className="home-cat" style={at(catRoomRect())} data-testid="home-cat">
+            <RiveStage kitten={kitten} stageRef={props.stageRef} onReady={props.onStageReady} onStageTap={homeStageTapDisabled(props.futureLocked) ? undefined : props.onPet} />
+          </div>
+        </CatLayer>
+        {HOME_BALLS.map((p) => <YarnBall key={p.id} prop={p} rolling={isBallRolling(home)} sleeping={sleeping} />)}
         {care !== null && !homeStageTapDisabled(props.futureLocked) && (Object.keys(BOWL_TAP_RECTS) as HomeBowlId[]).map((id) => (
-          <button key={id} type="button" className="home-prop-tap" style={at(BOWL_TAP_RECTS[id])} aria-label={id === 'food_bowl' ? '飼料碗' : '水碗'} onClick={() => props.onBowl(BOWL_KIND[id])} data-testid={`btn-${id}`} />
+          <button key={id} type="button" className="home-prop-tap" style={at(BOWL_TAP_RECTS[id])} aria-label={id === 'food_bowl' ? '飼料碗' : '水碗'} onClick={(event) => tapBowl(BOWL_KIND[id], event)} data-testid={`btn-${id}`} />
         ))}
         {!homeStageTapDisabled(props.futureLocked) && <button type="button" className="home-prop-tap" style={at(BALL_TAP_RECT)} aria-label="毛線球" onClick={props.onPlay} data-testid="btn-toy_ball_yarn" />}
-        {cueId !== null && <img className="home-cue" style={at(cueRoomRect(true))} alt="" aria-hidden="true" src={ICON_URLS[cueId]} />}
+        {cueId !== null && (
+          <CatLayer position={props.catPosition} maxOffset={CUE_MAX_OFFSET}>
+            <img className="home-cue" style={at(cueRoomRect(true))} alt="" aria-hidden="true" src={ICON_URLS[cueId]} />
+          </CatLayer>
+        )}
         {panel !== null && (
           <div className="home-bowl-panel-area" style={at(BOWL_PANEL_RECT)}>
             <div className={`card home-bowl-panel ${pairClass('card.text')}`} role="group" aria-label="貓碗" data-testid="bowl-panel">

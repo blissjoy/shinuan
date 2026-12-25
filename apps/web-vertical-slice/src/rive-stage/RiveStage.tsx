@@ -72,6 +72,7 @@ export interface HomeStageHandle {
   setHissing(value: boolean): Promise<true | null>;
   /** 套用沒互動時的姿勢；null＝離開姿勢，回到站立。 */
   applyPose(rive: RiveValues | null): Promise<true | null>;
+  setTurn(turnDir: number): Promise<true | null>;
   /** 健康危急旗標（值由 Game Core `display.isHealthCritical` 提供）。 */
   setHealthCritical(value: boolean): Promise<true | null>;
 }
@@ -173,6 +174,7 @@ function StageView({ kitten, stageRef: handleRef, onReady, onStageTap }: StageVi
               currentPose.current = { ...BASE_INPUTS, ...rive };
               stage.applyPose(rive);
             }),
+      setTurn: (turnDir) => write((stage) => stage.setTurn(turnDir)),
       setHealthCritical: (value) => write((stage) => stage.setHealthCritical(value)),
     };
   }, []);

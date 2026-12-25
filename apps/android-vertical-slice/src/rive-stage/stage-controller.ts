@@ -108,6 +108,8 @@ export interface StageHandle<F, I> {
   setHealthCritical(value: boolean): Promise<boolean | null>;
   /** 套用沒互動時的姿勢（數值由 `@shinuan/pet-session` 算好，照寫）；null＝離開姿勢，回到站立。 */
   applyPose(rive: RiveValues | null): Promise<boolean>;
+  /** 走動時的轉身值；套用下一個姿勢或開始互動時歸零。 */
+  setTurn(turnDir: number): Promise<boolean>;
   /** 讀回 `isHealthCritical` 屬性；屬性不存在或讀取失敗為 null。 */
   readHealthCritical(): Promise<boolean | null>;
   dispose(): Promise<void>;
@@ -335,10 +337,11 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
       if (!ambient) write({
         lookX: reaction?.lookX ?? 0,
         lookY: reaction?.lookY ?? 0,
-        turnDir: 0,
+        turnDir: pose === null ? 0 : poseTurn,
         tailStateIndex: hissing && !sleeping ? 4 : (reaction?.tailStateIndex ?? pose?.tailStateIndex ?? (sleeping ? 6 : 0)),
       });
     };
+    let poseTurn = 0;
     const clearPose = (): void => {
       if (pose === null) return;
       pose = null;
@@ -427,6 +430,7 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
       async applyPose(rive: RiveValues | null) {
         if (disposed) return false;
         pose = rive;
+        poseTurn = 0;
         const core = hostNormalize('coreAnimIndex', rive?.coreAnimIndex ?? 0).value;
         coreProp.set(core);
         sleepProp.set(rive?.isSleeping ?? false);
@@ -437,6 +441,12 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
         touch = 'head';
         syncMotion();
         writeExpression();
+        return true;
+      },
+      async setTurn(turnDir: number) {
+        if (disposed || pose === null) return false;
+        poseTurn = turnDir;
+        syncMotion();
         return true;
       },
       async setHealthCritical(value: boolean) {

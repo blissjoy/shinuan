@@ -36,12 +36,15 @@ describe('resolveHomePose', () => {
     expect(new Set([idle.key, sit.key, sleep.key]).size).toBe(3);
   });
 
-  it.each(['walk', 'run_chase'] as const)('首頁不能移動：%s 顯示站立，圖示保留', (animationId) => {
-    const s = snap({ animationId, iconIds: ['fish'] as unknown as Decision['iconIds'] });
+  it.each([['walk', 'walk'], ['run_chase', 'run']] as const)('%s：不能移動時顯示站立並保留圖示；能移動時照決策移動', (animationId, motionIntent) => {
+    const s = snap({ animationId, iconIds: ['fish'] as unknown as Decision['iconIds'] }, { motionIntent });
     const { pose } = resolveHomePose(s, 'IDLE_AND_PATROL', 0, 0);
     expect(pose.rive).toMatchObject({ coreAnimIndex: 0, localMotionIndex: 0 });
-    expect(pose.iconId).toBe('fish');
-    expect(resolveHomePose(s, 'IDLE_AND_PATROL', 0, 0, { canMove: true }).pose.rive.coreAnimIndex).toBe(1);
+    expect(pose).toMatchObject({ iconId: 'fish', motion: 'hold' });
+    const moving = resolveHomePose(s, 'IDLE_AND_PATROL', 0, 0, { canMove: true }).pose;
+    expect(moving).toMatchObject({ motion: motionIntent, rive: { coreAnimIndex: 1 } });
+    expect(moving.key).not.toBe(pose.key);
+    expect(resolveHomePose(s, 'PLAYER_INTERACTION', 0, 0, { canMove: true }).pose.motion).toBe('hold');
   });
 
   it.each(['PLAYER_INTERACTION', 'NEGATIVE_REACTION'] as const)('%s 由首頁控制器播放，這裡回到站立', (category) => {
@@ -62,6 +65,7 @@ const flush = async (): Promise<void> => {
 const poseOf = (key: string, over: Partial<HomePose> = {}): HomePose => ({
   key,
   isSleeping: false,
+  motion: 'hold',
   iconId: null,
   rive: { coreAnimIndex: 2, localMotionIndex: 0, isSleeping: false, tailStateIndex: 0, eyelidExprIndex: 0, mouthExprIndex: 0 },
   ...over,

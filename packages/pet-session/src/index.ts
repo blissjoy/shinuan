@@ -6,6 +6,7 @@ export * from './foreground-ticker';
 export * from './game-session';
 export * from './home-controller';
 export * from './home-lock';
+export * from './home-motion';
 export * from './home-pose';
 export * from './home-room';
 export * from './home-view';

@@ -43,6 +43,7 @@ import {
   ADOPTED_STORAGE_KEY,
   FUTURE_SAVE_NOTICE,
   createHomeController,
+  createCatPosition,
   createPetCareHost,
   loadAdoptedSave,
   type AdoptedSaveLoad,
@@ -293,6 +294,9 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const rectRef = useRef<StageRect | null>(null);
   const stageRef = useRef<CatStageController>(null);
   const homeRef = useRef<HomeController | null>(null);
+  const catPosition = useMemo(() => createCatPosition(), []);
+  const reduceMotionRef = useRef(reduceMotion);
+  reduceMotionRef.current = reduceMotion;
   const clockRef = useRef<ClockSample>(boot.clock);
   /** 同步忙碌旗標（setState 為非同步，不能用來擋住連點）；存檔進行中任何新操作一律不執行。 */
   const busyRef = useRef(false);
@@ -321,9 +325,11 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         onNotice: setNotice,
         onFutureLocked: setFutureLocked,
         log: (message) => logEvent('GAME_SESSION', { message }),
+        canMove: () => !reduceMotionRef.current,
       }),
     [source, kv],
   );
+  useEffect(() => petCare.refreshPose(), [petCare, reduceMotion]);
   const corruptRef = useRef<string | null>(boot.corruptReason);
   const driver = useMemo(() => createFlowDriver({ source, store, seedProvider, sampleClock: () => clockRef.current }), [source, store, seedProvider]);
   const locked = busy || corrupt !== null;
@@ -353,6 +359,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       setSleeping: (v) => stageRef.current?.setSleeping(v) ?? Promise.resolve(null),
       setHissing: (v) => stageRef.current?.setHissing(v) ?? Promise.resolve(null),
       applyPose: (pose) => stageRef.current?.applyPose(pose?.rive ?? null) ?? Promise.resolve(null),
+      turn: (turnDir) => stageRef.current?.setTurn(turnDir) ?? Promise.resolve(null),
+      motion: { now: perfNow, requestFrame: (fn) => requestAnimationFrame(fn), cancelFrame: (h) => cancelAnimationFrame(h as number), position: catPosition },
       interact: petCare.interact,
       needsBowlConfirm: petCare.needsBowlConfirm,
       setTimer: (fn, ms) => setTimeout(fn, ms),
@@ -426,7 +434,16 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
 
   // #338：首頁顯示期間，沒互動時的動作由 Game Core 決定（與網頁共用）；放養中室內沒有貓，不詢問。
   const atHome = adoptedId !== null && route === 'FLOW' && overlayState.phase !== 'running' && overlayState.phase !== 'stopping';
-  useEffect(() => (atHome ? petCare.playIdle((pose) => homeRef.current?.setBasePose(pose)) : undefined), [atHome, adoptedId, petCare]);
+  useEffect(() => {
+    if (!atHome) return undefined;
+    const ctrl = homeRef.current;
+    ctrl?.setVisible(true);
+    const stopIdle = petCare.playIdle((pose) => homeRef.current?.setBasePose(pose));
+    return () => {
+      stopIdle();
+      ctrl?.setVisible(false);
+    };
+  }, [atHome, adoptedId, petCare]);
 
   /**
    * 依序執行各階段（每階段派發後先存檔再生效；整段期間 busy）。UI 與 deep link 共用此入口。
@@ -899,6 +916,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           kitten={flow.adopted.kitten}
           home={home}
           stageRef={stageRef}
+          catPosition={catPosition}
           snapshot={snap}
           onState={snapshot => {
             setSnap(snapshot);

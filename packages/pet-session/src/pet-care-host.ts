@@ -58,6 +58,8 @@ export interface PetCareHostDeps {
   readonly onNotice: (text: string) => void;
   readonly onFutureLocked: (locked: boolean) => void;
   readonly log: (message: string) => void;
+  /** 首頁的貓可不可以走動（減少動態效果時為 false）；未提供視為不可。 */
+  readonly canMove?: () => boolean;
   readonly externalSave?: ExternalSaveDeps;
 }
 
@@ -87,6 +89,8 @@ export interface PetCareHost {
    * 回傳停止函式。
    */
   playIdle(onPose: (pose: HomePose) => void): () => void;
+  /** 「減少動態效果」改變時立即重新決定姿勢，走到一半也會停下。 */
+  refreshPose(): void;
   syncCritical(): void;
   /** 舞台重建後清除已送達記錄並重送危急旗標。 */
   resyncCritical(): void;
@@ -266,7 +270,7 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       const seen = readSnapshot(sess, now);
       const actual = seen.display.isHealthCritical;
       const snapshot = { ...seen, display: { ...seen.display, isHealthCritical: deps.displayCritical?.(actual) ?? actual } };
-      const { pose, nextAt } = resolveHomePose(snapshot, sess.getEngine().getBehaviorState().activeCategory, now, previousCore);
+      const { pose, nextAt } = resolveHomePose(snapshot, sess.getEngine().getBehaviorState().activeCategory, now, previousCore, { canMove: deps.canMove?.() ?? false });
       previousCore = pose.rive.coreAnimIndex;
       return { pose, nextAt, now };
     });
@@ -294,6 +298,7 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
         sub.remove();
       };
     },
+    refreshPose: () => idlePlayer?.pollNow(),
     resume: () => catchUp(true),
     syncCritical,
     resyncCritical: () => {

@@ -22,7 +22,7 @@ describe('網頁首頁房間', () => {
     );
     expect(imported).toEqual(expected);
     for (const p of Object.values(expected)) expect(existsSync(join(repoRoot, p)), p).toBe(true);
-    expect(uiSource).toContain('src={sleeping ? homeBgNightUrl : homeBgDayUrl}');
+    expect(uiSource).toContain('[homeBgDayUrl, homeBgNightUrl].map(');
   });
 
   it('房間圖層的樣式不含寫死的位置', () => {
