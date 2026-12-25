@@ -414,12 +414,15 @@ describe('§3.4 路徑安全負向測試（N-01 ～ N-10）', () => {
     }
   });
 
-  it('N-08：原圖根目錄未設定 → rawSha256 為 UNAVAILABLE 且有筆數；嚴格模式退出碼 1、非嚴格 0', () => {
+  // 每次驗證都要解碼全部正式 PNG，兩種模式各自計時。
+  it('N-08：原圖根目錄未設定 → rawSha256 為 UNAVAILABLE 且有筆數；非嚴格模式通過', () => {
     const rNonStrict = verifyAllAssets({ repoRoot: REPO_ROOT, rawRoot: null, strictRaw: false });
     expect(rNonStrict.ok).toBe(true);
     expect(rNonStrict.rawVerification.status).toBe('UNAVAILABLE');
     expect(rNonStrict.rawVerification.unavailableCount).toBe(343);
+  }, HEAVY_TIMEOUT);
 
+  it('N-08：原圖根目錄未設定時，嚴格模式不通過', () => {
     const rStrict = verifyAllAssets({ repoRoot: REPO_ROOT, rawRoot: null, strictRaw: true });
     expect(rStrict.ok).toBe(false);
     expect(rStrict.rawVerification.status).toBe('UNAVAILABLE');

@@ -455,14 +455,17 @@ describe('ART-01 DEV-4｜正式發布閘門（驗收條件 3；ART-01-17、27、
 });
 
 describe('ART-01 DEV-4｜整合驗證：現行 Repo 與 CLI --mode', () => {
-  it('現行 Repo 在 dev 模式應通過且輸出發布警告；在 production 模式應因暫用素材阻擋並列出清單', () => {
+  // 每次驗證都要解碼全部正式 PNG，兩種模式各自計時。
+  it('現行 Repo 在 dev 模式應通過且輸出發布警告', () => {
     const devRes = verifyAllAssets({ repoRoot: REPO_ROOT, mode: 'dev' });
     expect(devRes.ok).toBe(true);
     expect(devRes.lifecycle.checkedCount).toBe(752);
     expect(devRes.lifecycle.failedAssetIds).toEqual([]);
     expect(devRes.releaseGate.ok).toBe(true);
     expect(devRes.releaseGate.blockedCount).toBeGreaterThan(0);
+  }, HEAVY_TIMEOUT);
 
+  it('現行 Repo 在 production 模式應因暫用素材阻擋並列出清單', () => {
     const prodRes = verifyAllAssets({ repoRoot: REPO_ROOT, mode: 'production' });
     expect(prodRes.ok).toBe(false);
     expect(prodRes.releaseGate.ok).toBe(false);
