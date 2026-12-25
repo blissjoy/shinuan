@@ -19,6 +19,8 @@ const RULES: ReadonlyArray<readonly [string, string, string, RegExp]> = [
   ['手機：點碗時點到貓算摸貓，否則開碗', ANDROID, SCREENS, /const part = [^;]*catRegionAt\([^;]*;\s*if \(part\) props\.onPress\?\.\(part\);\s*else props\.onBowl\?\.\(BOWL_KIND\[id\]\);/],
   ['網頁：點碗時點到貓算摸貓，否則開碗', WEB, SCREENS, /catRegionAt\([^;]*;\s*if \(region === null\) props\.onBowl\(bowl\);\s*else props\.onPet\(region\);/],
   ['手機：空中不畫陰影', ANDROID, SCREENS, /<CatLayer [^>]*\bgrounded>\s*\{HOME_SHADOW_LAYERS/],
+  ['手機：離地時隱藏陰影層', ANDROID, SCREENS, /if \(grounded === true\) opacity\.setValue\(airborne \? 0 : 1\);[\s\S]*?style=\{\[StyleSheet\.absoluteFill, \{ opacity, transform:/],
+  ['網頁：離地時隱藏陰影層', WEB, SCREENS, /if \(grounded === true\) box\.current\.style\.opacity = airborne \? '0' : '1';/],
   ['網頁：空中不畫陰影', WEB, SCREENS, /<CatLayer [^>]*\bgrounded>\s*\{HOME_SHADOW_LAYERS/],
 ];
 

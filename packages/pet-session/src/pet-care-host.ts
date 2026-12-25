@@ -261,6 +261,7 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
   };
 
   let previousCore = 0;
+  let jumpsDone = 0;
   const pollPose = (): Promise<PolledPose | null> =>
     runSerial(async () => {
       const sess = sessions.getSession();
@@ -268,7 +269,10 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       const sample = await deps.sampleClock();
       const caps = deps.affordances?.() ?? NO_AFFORDANCES;
       let r = await sess.advanceInMemory(sample, caps);
-      if (r.ok && sess.getEngine().getLastDecision().locomotion === 'jump' && (jumpDone || !caps.canJump)) r = await sess.finishJump(sample);
+      if (r.ok && sess.getEngine().getLastDecision().locomotion === 'jump' && (jumpDone || !caps.canJump)) {
+        r = await sess.finishJump(sample, caps);
+        if (r.ok) jumpsDone++;
+      }
       if (!r.ok || sessions.getSession() !== sess) return null;
       jumpDone = false;
       showNeeds(keepShownNeeds(shown, r.needsAndCoins));
@@ -278,7 +282,7 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       const seen = readSnapshot(sess, now);
       const actual = seen.display.isHealthCritical;
       const snapshot = { ...seen, display: { ...seen.display, isHealthCritical: deps.displayCritical?.(actual) ?? actual } };
-      const { pose, nextAt } = resolveHomePose(snapshot, sess.getEngine().getBehaviorState().activeCategory, now, previousCore, caps);
+      const { pose, nextAt } = resolveHomePose(snapshot, sess.getEngine().getBehaviorState().activeCategory, now, previousCore, caps, jumpsDone);
       previousCore = pose.rive.coreAnimIndex;
       return { pose, nextAt, now };
     });

@@ -52,6 +52,7 @@ describe('resolveHomePose', () => {
     const first = resolveHomePose(jump(1), 'IDLE_AND_PATROL', 0, 0, { canWalk: true, canJump: true }).pose;
     expect(first).toMatchObject({ motion: 'jump', rive: { coreAnimIndex: 0 } });
     expect(resolveHomePose(jump(2), 'IDLE_AND_PATROL', 0, 0, { canWalk: true, canJump: true }).pose.key).not.toBe(first.key);
+    expect(resolveHomePose(jump(1), 'IDLE_AND_PATROL', 0, 0, { canWalk: true, canJump: true }, 1).pose.key).not.toBe(first.key);
     expect(resolveHomePose(jump(1), 'IDLE_AND_PATROL', 0, 0, { canWalk: true, canJump: false }).pose.motion).toBe('hold');
   });
 

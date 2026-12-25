@@ -38,6 +38,8 @@ export function resolveHomePose(
   now: number,
   previousCore: number,
   caps: Pick<HomeAffordances, 'canWalk' | 'canJump'> = NO_AFFORDANCES,
+  /** 已跳完的次數；時間沒有前進時，仍能分辨連續兩次跳躍。 */
+  jumpsDone = 0,
 ): HomePoseResult {
   const byController = category === 'PLAYER_INTERACTION' || category === 'NEGATIVE_REACTION';
   const standing = byController || (!caps.canWalk && MOVING.has(snapshot.decision.animationId));
@@ -51,7 +53,7 @@ export function resolveHomePose(
   else if (!byController && motionIntent === 'jump_to' && caps.canJump) motion = 'jump';
   const ends = [snapshot.endsAt, riveFollowUp?.atMs ?? null].filter((t): t is number => t !== null && t > now);
   return {
-    pose: { key: JSON.stringify([rive, motion, iconId, motion === 'jump' ? snapshot.startedAt : null]), rive, isSleeping: rive.isSleeping, motion, stopNow: standing, iconId },
+    pose: { key: JSON.stringify([rive, motion, iconId, motion === 'jump' ? [snapshot.startedAt, jumpsDone] : null]), rive, isSleeping: rive.isSleeping, motion, stopNow: standing, iconId },
     nextAt: ends.length > 0 ? Math.min(...ends) : null,
   };
 }
