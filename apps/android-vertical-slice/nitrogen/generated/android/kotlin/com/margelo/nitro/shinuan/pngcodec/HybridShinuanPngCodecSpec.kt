@@ -69,7 +69,7 @@ abstract class HybridShinuanPngCodecSpec: HybridObject() {
   
   @DoNotStrip
   @Keep
-  abstract fun composeStageSlots(groupId: String, cacheKey: String, appearance: ComposeAppearance): Promise<ComposeStageResult>
+  abstract fun composeStageSlots(groupId: String, cacheKey: String, appearance: ComposeAppearance, side: ComposeSideOptions?): Promise<ComposeStageResult>
   
   @DoNotStrip
   @Keep

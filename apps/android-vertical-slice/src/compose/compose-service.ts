@@ -13,10 +13,19 @@
 import type { KittenView } from '@shinuan/adoption-flow';
 import {
   ALL_STAGE_SLOT_NAMES,
+  DEFAULT_SIDE_LOAD_OPTIONS,
   POSE_SLOT_NAMES,
   POSE_SLOT_VARIANTS,
+  SIDE_SLOT_NAMES,
   SLOT_NAMES,
+  planSideLoad,
+  resolveSideLoadOptions,
+  resolveSideReady,
+  sideCacheId,
   type CompositorWarning,
+  type ExtendedVisualOptions,
+  type SideLoadOptions,
+  type SideLoadPlan,
   type StageSlotName,
 } from '@shinuan/cat-compositor';
 import { compareWarnings, type WarningComparison } from '../view-model/kitten-card';
@@ -26,6 +35,8 @@ import { SlotFileSet } from '../native/slot-file-set';
 import type {
   ComposeAppearance as NativeComposeAppearance,
   ComposeCardResult,
+  ComposeSideOptions,
+  ComposeSideSlot,
   ComposeStageResult,
 } from '../native/ShinuanPngCodec.nitro';
 import { STAGE_TIMING } from '../perf/stage-timing-runtime';
@@ -36,6 +47,7 @@ import {
   compositorLayerFiles,
   loadAssetPool,
   type AssetPoolTimings,
+  type EncodedSideSlot,
   type EncodedSlot,
   type LoadedPool,
   type composeKitten,
@@ -48,7 +60,12 @@ import {
 export interface NativeComposeApi {
   configureComposeMasters(layerFiles: string[], sources: string[]): Promise<void>;
   composeCard(groupId: string, cacheKey: string, appearance: NativeComposeAppearance): Promise<ComposeCardResult>;
-  composeStageSlots(groupId: string, cacheKey: string, appearance: NativeComposeAppearance): Promise<ComposeStageResult>;
+  composeStageSlots(
+    groupId: string,
+    cacheKey: string,
+    appearance: NativeComposeAppearance,
+    side?: ComposeSideOptions,
+  ): Promise<ComposeStageResult>;
   cancelGroup(groupId: string): Promise<void>;
 }
 
@@ -79,11 +96,30 @@ export interface ComposeLogEntry {
 export interface ComposeEnv {
   /** 母片檔名（含 `.png`）→ 資源名（原生直接解碼）或可取得位元組之 URI／鍵。 */
   readonly files: Readonly<Record<string, string>>;
+  /** 側面圖檔名（含 `.png`）→ 來源，格式同 `files`；只在側面啟用時呼叫。未提供視同素材全缺。 */
+  readonly sideFiles?: () => Readonly<Record<string, string>>;
   readonly fetchBytes: (uri: string) => Promise<Uint8Array>;
   /** 原生 PNG 編解碼（ADR-005）；必填，缺失即丟 {@link CompositingError}，不退回 TS 編解碼。 */
   readonly codec: ComposeCodec;
   /** 原生背景合成（PERF-01）；卡片與 17 槽合成必填，缺失即丟 {@link CompositingError}。 */
   readonly native?: NativeComposeApi;
+}
+
+/** 舞台用圖：`slots` 為正面與姿勢槽；側面未啟用或素材全缺時 `sideSlots` 為空、`sideReady` 為 `false`。 */
+export interface StageImages {
+  readonly slots: EncodedSlot[];
+  /** 依 `SIDE_SLOT_NAMES` 排序。 */
+  readonly sideSlots: EncodedSideSlot[];
+  /** 20 個側面槽都可用時才為 `true`。 */
+  readonly sideReady: boolean;
+}
+
+interface StageCache {
+  readonly kittenId: string;
+  /** 小貓 ID 加上側面設定。 */
+  readonly cacheId: string;
+  readonly images: Promise<StageImages>;
+  readonly slots: Promise<EncodedSlot[]>;
 }
 
 export const COMPOSE_LOG: ComposeLogEntry[] = [];
@@ -96,7 +132,7 @@ export const now = (): number => {
 
 let env: ComposeEnv | null = null;
 let poolPromise: Promise<LoadedPool> | null = null;
-let stageCache: { kittenId: string; slots: Promise<EncodedSlot[]> } | null = null;
+let stageCache: StageCache | null = null;
 const cardUris = new Map<string, Promise<string>>();
 const cardFiles = new Map<string, string>();
 let mastersPromise: Promise<void> | null = null;
@@ -406,22 +442,67 @@ export function stageSlotNamesFor(files: Readonly<Record<string, string>>): read
   return hasPoseMasterFiles(files) ? ALL_STAGE_SLOT_NAMES : SLOT_NAMES;
 }
 
-/** Rive 注入用舞台槽位 PNG（含姿勢素材母片時 24 槽，否則 17 槽）；只保留最近 1 隻。育種室卡片仍為 17 槽。 */
-export function getStageSlots(view: KittenView, groupId: string = DEFAULT_GROUP): Promise<EncodedSlot[]> {
+const stripPng = (file: string): string => file.replace(/\.png$/i, '');
+
+/** 決定要交給原生端的側面檔；`undefined` 代表維持正面。素材只缺一部分時拋錯。 */
+function planNativeSide(e: ComposeEnv, appearance: ComposeAppearance, coatLength: string | undefined, options: SideLoadOptions): ComposeSideOptions | undefined {
+  if (!options.enabled) return undefined;
+  const sideFiles = e.sideFiles?.() ?? {};
+  let plan: SideLoadPlan;
+  try {
+    plan = planSideLoad({
+      options,
+      availableNames: Object.keys(sideFiles).map(stripPng),
+      appearance,
+      mainLayerKeys: new Set(compositorLayerFiles(poolFiles(e)).map(([f]) => stripPng(f))),
+      // 與傳給原生端的毛長相同，清單才會和合成時一致
+      visualOptions: { coatLength: coatLength as ExtendedVisualOptions['coatLength'] },
+    });
+  } catch (err) {
+    throw new CompositingError('asset-pool', `側面圖無法載入：${err instanceof Error ? err.message : String(err)}`, err);
+  }
+  if (plan.layers === null) return undefined;
+  const layerFiles = plan.layers.map((n) => `${n}.png`);
+  return { enabled: true, resolution: plan.resolution, layerFiles, sources: layerFiles.map((f) => sideFiles[f]!) };
+}
+
+/** 核對原生端回傳的側面槽並依 `SIDE_SLOT_NAMES` 排序；不齊全或混入其他槽都拋錯。 */
+function orderSideSlots(raw: readonly ComposeSideSlot[]): ComposeSideSlot[] {
+  const byName = new Map(raw.map((s) => [s.slot, s]));
+  try {
+    if (!resolveSideReady(byName.keys())) throw new Error('沒有任何側面槽');
+    if (raw.length !== SIDE_SLOT_NAMES.length) throw new Error(`期望 ${SIDE_SLOT_NAMES.length} 張，實得 ${raw.length} 張`);
+  } catch (err) {
+    throw new CompositingError('encode', `原生側面槽不符：${err instanceof Error ? err.message : String(err)}`, err);
+  }
+  return SIDE_SLOT_NAMES.map((n) => byName.get(n)!);
+}
+
+function loadStage(view: KittenView, groupId: string, side: SideLoadOptions): StageCache {
   const id = view.kitten.kittenId;
-  if (stageCache && stageCache.kittenId === id) {
-    subscribeInflight(`stage:${id}`, groupId);
-    return stageCache.slots;
+  const cacheId = sideCacheId(id, side);
+  const key = `stage:${cacheId}`;
+  if (stageCache && stageCache.cacheId === cacheId) {
+    subscribeInflight(key, groupId);
+    return stageCache;
   }
   const e = requireEnv();
   const codec = requireCodec(e, 'encode');
   requireNative(e, 'encode');
   STAGE_TIMING.beginStage(id); // #182：舞台載入計時起點（槽位開始合成）
   const nativeGroup = newComposeGroupId('shared-stage');
-  const slots = (async () => {
+  let abandoned = false;
+  const images = (async (): Promise<StageImages> => {
     const n = await prepareNative(e, 'compose');
+    // 母片注入期間就取消時，原生端還沒有這個工作可取消，須在此擋下
+    if (abandoned) throw new Error(`${COMPOSE_CANCELLED_CODE}: 送出前已取消（group=${nativeGroup}）`);
+    const appearance = view.kitten.genetics.appearance;
+    const nativeAppearance = toNativeAppearance(appearance);
+    const nativeSide = planNativeSide(e, appearance, nativeAppearance.coatLength, side);
     const t0 = now();
-    const r = await n.composeStageSlots(nativeGroup, `stage:${id}`, toNativeAppearance(view.kitten.genetics.appearance));
+    const r = await (nativeSide
+      ? n.composeStageSlots(nativeGroup, key, nativeAppearance, nativeSide)
+      : n.composeStageSlots(nativeGroup, key, nativeAppearance));
     const composeMs = now() - t0;
     STAGE_TIMING.record('compose', composeMs);
     // 舞台合成 24 槽（母片含姿勢素材時）；育種室卡片不經此路徑，維持 17 槽。缺姿勢槽不靜默略過（PIT-015）。
@@ -432,25 +513,59 @@ export function getStageSlots(view: KittenView, groupId: string = DEFAULT_GROUP)
     const warnings = mapNativeWarnings(r.warnings, view.placeholderWarnings);
     const comparison = compareWarnings(warnings, view.placeholderWarnings);
     const names = r.slotUris.map(baseName);
-    const fileSet = new SlotFileSet(names, (n2) => codec.removeSlotFile(n2), warnCleanup);
+    const rawSide = nativeSide ? r.sideSlots : [];
+    const fileSet = new SlotFileSet([...names, ...rawSide.map((s) => baseName(s.uri))], (n2) => codec.removeSlotFile(n2), warnCleanup);
+    let sideSlots: EncodedSideSlot[] = [];
+    if (nativeSide) {
+      const sideOrigin = `原生合成 ${nativeSide.resolution}px cacheKey=stage:${id.slice(0, 12)}`;
+      try {
+        sideSlots = orderSideSlots(rawSide).map((s) => ({
+          slot: s.slot as EncodedSideSlot['slot'],
+          fileUri: s.uri,
+          fileName: baseName(s.uri),
+          origin: sideOrigin,
+          fileSet,
+        }));
+      } catch (err) {
+        fileSet.release(); // 不留半套槽位檔
+        throw err;
+      }
+    }
     const origin = `原生合成 ${INJECT_RESOLUTION}px cacheKey=stage:${id.slice(0, 12)}`;
-    const encoded: EncodedSlot[] = stageSlots.map((slot, i) => ({ slot, fileUri: r.slotUris[i]!, fileName: names[i]!, origin, fileSet }));
+    const slots: EncodedSlot[] = stageSlots.map((slot, i) => ({ slot, fileUri: r.slotUris[i]!, fileName: names[i]!, origin, fileSet }));
     COMPOSE_LOG.push({ kittenId: id, purpose: 'stage', composeMs, snapshotOrEncodeMs: 0, runtimeWarnings: warnings, comparison });
-    return encoded;
+    return { slots, sideSlots, sideReady: sideSlots.length > 0 };
   })();
+  const slots = images.then((r) => r.slots);
+  slots.catch(() => undefined); // 只取 images 的呼叫端不會處理這個 Promise
+  const entry: StageCache = { kittenId: id, cacheId, images, slots };
   dropStageCache(stageCache);
-  stageCache = { kittenId: id, slots };
-  registerInflight(`stage:${id}`, groupId, nativeGroup, slots, () => {
-    if (stageCache?.slots === slots) stageCache = null;
+  stageCache = entry;
+  registerInflight(key, groupId, nativeGroup, images, () => {
+    abandoned = true;
+    if (stageCache === entry) stageCache = null;
   });
-  slots.catch((e: unknown) => {
+  images.catch((e: unknown) => {
     // 快取已換成新一輪載入（同一隻貓取消後立刻重開）時，舊任務遲到的拒絕不得結束新一輪計時。
-    const replaced = stageCache !== null && stageCache.slots !== slots;
-    if (stageCache?.slots === slots) stageCache = null;
+    const replaced = stageCache !== null && stageCache !== entry;
+    if (stageCache === entry) stageCache = null;
     // D-263-80：取消（例如放養中重開 App）不是載入失敗，不得記為 error。
     if (!replaced) STAGE_TIMING.endStage(isComposeCancelled(e) ? 'cancelled' : 'error', id);
   });
-  return slots;
+  return entry;
+}
+
+/** Rive 注入用舞台槽位 PNG（含姿勢素材母片時 24 槽，否則 17 槽）；只保留最近 1 隻。育種室卡片仍為 17 槽。 */
+export function getStageSlots(view: KittenView, groupId: string = DEFAULT_GROUP): Promise<EncodedSlot[]> {
+  return loadStage(view, groupId, DEFAULT_SIDE_LOAD_OPTIONS).slots;
+}
+
+/**
+ * 舞台用圖，可選擇載入側面圖（預設關閉、1024）。與 {@link getStageSlots} 共用最近 1 隻的快取；側面設定不同視為不同結果。
+ * 取消時以 {@link isComposeCancelled} 可辨識的錯誤拒絕，呼叫端不得當成失敗。
+ */
+export function getStageImages(view: KittenView, groupId: string = DEFAULT_GROUP, sideOptions?: Partial<SideLoadOptions>): Promise<StageImages> {
+  return loadStage(view, groupId, resolveSideLoadOptions(sideOptions)).images;
 }
 
 /** 目前舞台快取所屬小貓（測試／診斷用）；無則 null。 */

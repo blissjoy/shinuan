@@ -29,7 +29,7 @@ export function createRnComposeNative(): NativeComposeApi {
   return {
     configureComposeMasters: (layerFiles, sources) => getComposeNative().configureComposeMasters(layerFiles, sources),
     composeCard: (groupId, cacheKey, appearance) => getComposeNative().composeCard(groupId, cacheKey, appearance),
-    composeStageSlots: (groupId, cacheKey, appearance) => getComposeNative().composeStageSlots(groupId, cacheKey, appearance),
+    composeStageSlots: (groupId, cacheKey, appearance, side) => getComposeNative().composeStageSlots(groupId, cacheKey, appearance, side),
     cancelGroup: (groupId) => getComposeNative().cancelGroup(groupId),
   };
 }

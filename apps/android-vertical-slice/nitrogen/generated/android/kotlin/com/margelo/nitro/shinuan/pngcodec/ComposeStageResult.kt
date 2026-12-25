@@ -26,6 +26,9 @@ data class ComposeStageResult(
   val slotUris: Array<String>,
   @DoNotStrip
   @Keep
+  val sideSlots: Array<ComposeSideSlot>,
+  @DoNotStrip
+  @Keep
   val warnings: Array<String>
 ) {
   /* primary constructor */
@@ -35,6 +38,7 @@ data class ComposeStageResult(
     if (other !is ComposeStageResult) return false
     return Objects.deepEquals(this.cacheKey, other.cacheKey)
       && Objects.deepEquals(this.slotUris, other.slotUris)
+      && Objects.deepEquals(this.sideSlots, other.sideSlots)
       && Objects.deepEquals(this.warnings, other.warnings)
   }
 
@@ -42,6 +46,7 @@ data class ComposeStageResult(
     return arrayOf<Any?>(
       cacheKey,
       slotUris,
+      sideSlots,
       warnings
     ).contentDeepHashCode()
   }
@@ -54,8 +59,8 @@ data class ComposeStageResult(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(cacheKey: String, slotUris: Array<String>, warnings: Array<String>): ComposeStageResult {
-      return ComposeStageResult(cacheKey, slotUris, warnings)
+    private fun fromCpp(cacheKey: String, slotUris: Array<String>, sideSlots: Array<ComposeSideSlot>, warnings: Array<String>): ComposeStageResult {
+      return ComposeStageResult(cacheKey, slotUris, sideSlots, warnings)
     }
   }
 }
