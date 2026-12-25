@@ -160,10 +160,11 @@ export const SIDE_SLOT_ASSET_IDS: Readonly<Record<SideSlotName, number>> = Objec
   >,
 );
 
+const UNIQUE_NAME_ASSET_IDS: Readonly<Record<StageSlotName | SideSlotName, number>> = { ...STAGE_SLOT_ASSET_IDS, ...SIDE_SLOT_ASSET_IDS };
+
 /** 槽位 `uniqueName`（`<name>-<assetId>`，例：`slot_head-1`..`slot_pose_stretch-24`、`slot_side_chest_ruff-44`）。 */
 export function slotUniqueName(slot: StageSlotName | SideSlotName): string {
-  const ids: Readonly<Record<StageSlotName | SideSlotName, number>> = { ...STAGE_SLOT_ASSET_IDS, ...SIDE_SLOT_ASSET_IDS };
-  return `${slot}-${ids[slot]}`;
+  return `${slot}-${UNIQUE_NAME_ASSET_IDS[slot]}`;
 }
 
 /** 帶毛零件（§2.2 A）。 */
