@@ -3952,6 +3952,206 @@
       }
     },
     {
+      "assetId": "side_walk:side_head__normal_earless__fur_base",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_head__normal_earless__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_head__normal_earless__fur_base.png",
+        "sha256": "a744da3d3e231b87ba9fd8c925d94d2d5b7d3f297ccf9dc463ec2e3464e95b69"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": {
+          "state": "na",
+          "reason": "公開 Repo 不寫本機路徑；原檔為素材批次 batch-292-stage3-variants 的 side_head__normal_earless__fur_base.png，以 rawSha256 核對"
+        },
+        "rawSha256": "fe214c82b9dd44b39400b49f0a5452ca0be58e3200070fb9fb7565621dc26325",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "state": "unknown",
+          "reason": "逐張生圖提示詞未附於 Repo；需求全文見 Issue 371"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "逐張生圖服務與模型紀錄未取得"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "逐張參考圖紀錄未取得"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "import-side-earless",
+            "version": "1"
+          },
+          "parameters": {
+            "values": {
+              "edgeFeatherPx": 2,
+              "keepOutsideInkPx": 5,
+              "toneCurve": "fur_base"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "scripts/art-pipeline/import-side-earless.mjs"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "na",
+        "reason": "原始生圖直接去背，沒有上游登錄資產"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-25",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "做法經 PO 目視核可（D-SW03-20、22，看的是試拼圖）；正式成品對照圖經 PO 目視核可（D-SW03-24），未逐檔核可"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "side_walk:side_head__normal_earless__linework",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/side_walk/manifest.json",
+        "keyField": "file",
+        "key": "side_head__normal_earless__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/side_walk/side_head__normal_earless__linework.png",
+        "sha256": "d02ca7db40fbd504db7549bd2f4b693c9afe4f0729b72e68996d66f0cf1f68d3"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": {
+          "state": "na",
+          "reason": "公開 Repo 不寫本機路徑；原檔為素材批次 batch-292-stage3-variants 的 side_head__normal_earless__linework.png，以 rawSha256 核對"
+        },
+        "rawSha256": "1f2a4062537e76b52bb8db24a8dafefd14f56b438989b0cd345bf96d241eb19f",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "state": "unknown",
+          "reason": "逐張生圖提示詞未附於 Repo；需求全文見 Issue 371"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "逐張生圖服務與模型紀錄未取得"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "逐張參考圖紀錄未取得"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": [
+        {
+          "stage": "raw-to-output",
+          "tool": {
+            "name": "import-side-earless",
+            "version": "1"
+          },
+          "parameters": {
+            "values": {
+              "edgeFeatherPx": 2,
+              "keepOutsideInkPx": 5,
+              "toneCurve": "fur_base"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "scripts/art-pipeline/import-side-earless.mjs"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "na",
+        "reason": "原始生圖直接去背，沒有上游登錄資產"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-25",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "做法經 PO 目視核可（D-SW03-20、22，看的是試拼圖）；正式成品對照圖經 PO 目視核可（D-SW03-24），未逐檔核可"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
       "assetId": "side_walk:side_head__square_muzzle__fur_base",
       "version": 1,
       "status": "processed",

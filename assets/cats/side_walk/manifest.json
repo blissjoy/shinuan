@@ -292,7 +292,7 @@
       }
     }
   },
-  "filesCount": 66,
+  "filesCount": 68,
   "files": [
     {
       "file": "side_torso__normal__fur_base.png",
@@ -953,6 +953,26 @@
       "height": 1024,
       "bytes": 43086,
       "sha256": "323942afc7cae49be0a097baa4801d6ae3f1671c3e40af62de54624abb8ea9cb"
+    },
+    {
+      "file": "side_head__normal_earless__fur_base.png",
+      "partId": "side_head",
+      "variantId": "normal_earless",
+      "layer": "fur_base",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 520237,
+      "sha256": "a744da3d3e231b87ba9fd8c925d94d2d5b7d3f297ccf9dc463ec2e3464e95b69"
+    },
+    {
+      "file": "side_head__normal_earless__linework.png",
+      "partId": "side_head",
+      "variantId": "normal_earless",
+      "layer": "linework",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 128923,
+      "sha256": "d02ca7db40fbd504db7549bd2f4b693c9afe4f0729b72e68996d66f0cf1f68d3"
     }
   ]
 }

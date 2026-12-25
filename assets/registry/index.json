@@ -56,6 +56,14 @@
       ]
     },
     {
+      "collection": "side_rig",
+      "registryFile": "assets/registry/side_rig.registry.json",
+      "runtimeManifest": "assets/cats/side_rig/manifest.json",
+      "coverageGlobs": [
+        "assets/cats/side_rig/*.png"
+      ]
+    },
+    {
       "collection": "scene",
       "registryFile": "assets/registry/scene.registry.json",
       "runtimeManifest": "assets/scene/manifest.json",

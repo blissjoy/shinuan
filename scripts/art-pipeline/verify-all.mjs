@@ -1,6 +1,6 @@
 // SHINUAN-ART-DEV2（#271）｜全正式資產驗證、跨清冊完整性檢查、反向影響查詢、循環檢查（D10）與雙格式報告。
 //
-// 涵蓋清冊：exotic_flat_face、shared_variants、poses、limb_masks、pattern_masks、side_walk、scene（全部正式 PNG）
+// 涵蓋清冊：exotic_flat_face、shared_variants、poses、limb_masks、pattern_masks、side_walk、side_rig、scene（全部正式 PNG）
 // 及全體登錄冊（assets/registry/*.registry.json）之 Schema、ID/版本唯一、引用完整、依賴循環、SHA 重複與原圖 rawSha256 重驗。
 // 啟動圖示 20 張（mipmap-*/*.png）依 D12 排除在範圍外。
 
@@ -254,7 +254,7 @@ export function validateRuntimeManifestSchema(collection, manifest) {
     }
     return errors;
   }
-  if (collection === 'poses' || collection === 'limb_masks' || collection === 'pattern_masks' || collection === 'side_walk') {
+  if (collection === 'poses' || collection === 'limb_masks' || collection === 'pattern_masks' || collection === 'side_walk' || collection === 'side_rig') {
     if (!Array.isArray(manifest.files)) {
       errors.push(`${collection}: runtime manifest 缺少 files 陣列`);
       return errors;
@@ -553,7 +553,7 @@ function verifyFormalPngCollection(ctx) {
   }
 
   // 遮罩 Alpha 語意檢查（poses／limb_masks／pattern_masks／shared_variants）：相對 fur_base 零溢邊、calico a/b 互斥
-  if (collection === 'poses' || collection === 'limb_masks' || collection === 'pattern_masks' || collection === 'shared_variants') {
+  if (collection === 'poses' || collection === 'limb_masks' || collection === 'pattern_masks' || collection === 'shared_variants' || collection === 'side_rig') {
     for (const { item, relFile, img } of decodedItems.values()) {
       const layer = item.layer ?? '';
       if (!layer.startsWith('mask_')) continue;
