@@ -298,7 +298,7 @@ Game Core `animationId` 取自 `behavior.ts:12-51` 之 21 支正式清單。Rive
 }
 ```
 
-- **L2 實際欄位（`#324` PR-2 同步）：** `seed` 與 `rngSequence`（腳本化亂數序列，依抽取順序逐一取用）二擇一，`seed` 為 `null` 時使用 `rngSequence`；`provenance` 記錄來源（`kotlin-junit`＠`3e2d6fb` 的 15 檔凍結、可於該 commit 重現；`ts-motion-physics` 為 TS `stepMotion` 以種子產生，D-263-52 P-3／P-5）；各步 `expect` 另含 `affordances`（`canWalk`／`canJump`／`onPlatform`）；L2 不使用 `constantsRef`，物理常數改以 §8 的常數 JSON 比對。
+- **L2 實際欄位（`#324` PR-2 同步）：** `seed` 與 `rngSequence`（腳本化亂數序列，依抽取順序逐一取用）二擇一，`seed` 為 `null` 時使用 `rngSequence`；`provenance` 記錄來源（`kotlin-junit`＠`3e2d6fb` 產生的檔案凍結、可於該 commit 重現，其中 3 檔因 `#291` 加減速改由 TS 重算；`ts-motion-physics` 為 TS `stepMotion` 以種子產生，D-263-52 P-3／P-5）；各步 `expect` 另含 `affordances`（`canWalk`／`canJump`／`onPlatform`）；L2 不使用 `constantsRef`，物理常數改以 §8 的常數 JSON 比對。
 - 比對規則：離散欄位（animationId、事件序列、priority、`rngDraws`）精確相等；浮點座標以 `tolerance` 比對。
 - 必備案例（提案）：L1—優先級仲裁表、連戳 4 次與冷卻不延長、睡眠時段邊界（23:00／07:00，含時區）、閒置機率隨人格、互動時長（pet 1500／eat 2000／water 2000／play 2000，D-263-08）、時鐘倒退；L2—走路到邊界、跳上平台、單向著陸（穿透不著陸）、拖曳放開落下與 `Landed.dropHeightRatio`、平台被移除（`PlatformLost`）、PRNG 抽取次數；BRIDGE—序號對應、逾時後遲到回覆、未知欄位忽略。
 
