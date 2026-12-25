@@ -124,3 +124,16 @@ describe('旋轉／尺寸變更處理（PR #251 R1）', () => {
     expect(motionGeometrySrc).toMatch(/fun walkRange\([^)]*\): WalkRange\? \{\s*if \(!canWalkOnPlatform\(p, screen\)\) return null/);
   });
 });
+
+describe('背景中出門（#370）', () => {
+  it('直接啟動被拒時，先顯示不接收觸控的 1 px 懸浮窗再啟動一次；每條路徑都有回覆且會移除', () => {
+    const kt = readFileSync(join(overlayDir, 'OverlayModule.kt'), 'utf8');
+    const start = kt.slice(kt.indexOf('fun startOverlay('), kt.indexOf('fun stopOverlay('));
+    expect(start).toMatch(/catch \(e: IllegalStateException\) \{[\s\S]*?startWithVisibleWindow\(intent, promise\)/);
+    const retry = start.slice(start.indexOf('private fun startWithVisibleWindow'));
+    expect(retry.indexOf('wm.addView(anchor')).toBeLessThan(retry.indexOf('mainHandler.postDelayed(start, ANCHOR_SHOW_MS)'));
+    expect(retry).toContain('FLAG_NOT_TOUCHABLE');
+    expect(retry.match(/promise\.(resolve|reject)\(/g)).toHaveLength(3);
+    expect(retry).toContain('mainHandler.postDelayed(remove, ANCHOR_KEEP_MS)');
+  });
+});
