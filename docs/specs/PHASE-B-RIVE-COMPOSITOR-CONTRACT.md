@@ -239,6 +239,7 @@
 
 - **啟用方式：** `includeSideSlots: true` 才輸出，預設 `false`。快取鍵只在 `true` 時多出此欄位，既有快取鍵與像素不變。`SIDE_SLOT_NAMES`、`SIDE_SLOT_ASSET_IDS` 另行匯出，不併入 `ALL_STAGE_SLOT_NAMES`。
 - **素材載入：** 側面零件另立清單 `SIDE_LAYER_NAMES`，由 `CatSideAssetPool` 按需載入；既有載入流程不讀取。清單、`aliases`、`emptyMasks` 須與 `side_rig/manifest.json` 一致。
+- **預載清單：** 合成時同步取圖，非同步解碼的平台須先以 `listSideLayersToPreload(appearance, mainLayerKeys, options)` 取得這隻貓需要的檔名並解碼。清單等於合成實際讀取的檔案：已解析 `aliases`、排除 `emptyMasks`、不重複；`mainLayerKeys` 為正面資產池的圖層，正面缺變體而回退時清單跟著回退。預載清單不取代整組檢查。
 - **整組檢查：** 要求側面槽時，325 張全缺或缺任一張都直接失敗並列出缺檔；空遮罩不算缺檔。未要求時不檢查。
 - **輸出尺寸：** 由側面資產池的 `resolution` 決定（`512` 或 `1024`，預設 `512`），與正面槽無關。短毛胸毛固定 `1×1`。
 - **方向：** 所有圖都以朝右繪製，`_left` 槽也未鏡射。播放端朝左時選用 `_left` 槽，再把整隻貓水平鏡射。
@@ -249,6 +250,7 @@
   - 玳瑁：四肢用 `mask_tortoiseshell`，其餘用 `mask_calico_patch_b`。
   - 頭部在花色之後以 `mask_nose` 換成鼻色；遠側眼以 `mask_iris_far` 換色，只有 `standard_round` 有。
 - **Kotlin 原生合成器（Android）：** `NativeCompositorEngine.composeStageSlots`／`submitStageSlots` 的 `includeSideSlots`（預設 `false`）與上述各條行為相同，槽序與編號為 `CompositorConstants.SIDE_SLOT_NAMES`、`SIDE_SLOT_ASSET_IDS`；側面槽排在正面與姿勢槽之後輸出。側面母片由建構時注入的 `SideAssetPool`（名稱不含副檔名）提供，未注入視同整組缺檔；整組檢查在輸出任何槽之前完成。Kotlin 不計算快取鍵，沿用 TS 傳入的字串。目前 Nitro 介面尚未傳入此選項，也未注入側面資產池（接線另行處理）。
+- **跨語言比對：** `tests/golden/gen-native-compositor-golden.ts` 另輸出 `side/` 側面基準（10 組，每組 20 槽 PNG 與像素 SHA-256，不入庫），由 `SideGoldenPixelTest.kt` 逐槽比對，每個 RGBA 通道誤差不得超過 1。基準不存在或不完整時測試失敗，不略過。
 
 ### 3.2 唯一主 State Machine：`CatMainSM` 之 `CatMainVM` ViewModel 屬性契約
 
