@@ -289,6 +289,14 @@ describe('首頁控制器與跳躍', () => {
 });
 
 describe('走動時的點擊與圖示', () => {
+  it('兩耳之間露出的地方不算貓，兩隻耳朵都算', () => {
+    const cat = catRoomRect();
+    const of = (u: number) => catRegionAt({ x: cat.left + u * cat.width, y: cat.top + 0.15 * cat.height }, at(0), NORMAL);
+    expect(of(0.31)).not.toBeNull();
+    expect(of(0.5)).toBeNull();
+    expect(of(0.69)).not.toBeNull();
+  });
+
   it('貓在飼料碗前面：睡覺、趴著、側睡時碗上緣露出，點了不算摸貓；站著時點到的是貓', () => {
     const bowl = BOWL_TAP_RECTS.food_bowl;
     const top = { x: bowl.left + 20, y: bowl.top + 20 };

@@ -437,6 +437,22 @@ describe('首頁跳躍（#333）', () => {
     stop();
   });
 
+  it('走路途中開啟減少動態效果：立即重新詢問就停下，不必等下一次定時詢問', async () => {
+    let can = true;
+    const p = page(new Map([[ADOPTED_STORAGE_KEY, saved(catA)]]), { affordances: () => (can ? { canWalk: true, canJump: false, onPlatform: true } : NO_AFFORDANCES) });
+    await p.boot();
+    const stop = p.host.playIdle((pose) => p.seen.poses.push(pose));
+    await settle();
+    expect(await until(p, () => p.seen.poses.at(-1)!.motion === 'walk')).toBe(true);
+    can = false;
+    await settle();
+    expect(p.seen.poses.at(-1)!.motion).toBe('walk');
+    p.host.refreshPose();
+    await settle();
+    expect(p.seen.poses.at(-1)!).toMatchObject({ motion: 'hold', rive: { coreAnimIndex: 0 } });
+    stop();
+  });
+
   it('不能跳時從不選到跳', async () => {
     const p = page(new Map([[ADOPTED_STORAGE_KEY, saved(catA)]]));
     await p.boot();
