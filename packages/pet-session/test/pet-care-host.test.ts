@@ -480,3 +480,42 @@ describe('首頁跳躍（#333）', () => {
     stop();
   });
 });
+
+describe('家門（#370）', () => {
+  const open = async (store: Map<string, string>) => {
+    const p = page(store);
+    await p.boot();
+    return p;
+  };
+  const door = (p: Awaited<ReturnType<typeof open>>) => [p.pet()!.homeDoor!.locked, p.seen.care!.doorLocked];
+
+  it('預設上鎖；切換後存檔，重開沿用', async () => {
+    const store = new Map([[ADOPTED_STORAGE_KEY, saved(catA)]]);
+    const p = await open(store);
+    expect(door(p)).toEqual([true, true]);
+    expect((await p.host.interact('unlock_door')).ok).toBe(true);
+    expect(door(p)).toEqual([false, false]);
+    const again = await open(store);
+    expect(door(again)).toEqual([false, false]);
+    expect((await again.host.interact('lock_door')).ok).toBe(true);
+    expect(door(await open(store))).toEqual([true, true]);
+  });
+
+  it('存檔失敗：回到原狀並回報失敗', async () => {
+    const store = new Map([[ADOPTED_STORAGE_KEY, saved(catA)]]);
+    const p = await open(store);
+    const text = store.get(ADOPTED_STORAGE_KEY);
+    p.io.fail = true;
+    expect((await p.host.interact('unlock_door')).ok).toBe(false);
+    expect(door(p)).toEqual([true, true]);
+    expect(store.get(ADOPTED_STORAGE_KEY)).toBe(text);
+  });
+
+  it('較新版本的存檔：不能切換、不寫入', async () => {
+    const text = JSON.stringify({ ...JSON.parse(saved(catA)), adoptedSaveVersion: 99 });
+    const store = new Map([[ADOPTED_STORAGE_KEY, text]]);
+    const p = await open(store);
+    expect(await p.host.interact('unlock_door')).toEqual({ ok: false, message: FUTURE_SAVE_NOTICE });
+    expect(store.get(ADOPTED_STORAGE_KEY)).toBe(text);
+  });
+});
