@@ -16,7 +16,7 @@ function setup(opts: { canDraw?: boolean; notif?: boolean | 'throw'; status?: { 
   let listener: ((e: OverlayStateEvent) => void) | null = null;
   let startError: unknown = null;
   let previewError: unknown = null;
-  const startConfigs: Array<{ kittenId: string; presetId?: string; body?: unknown }> = [];
+  const startConfigs: Array<{ kittenId: string; presetId?: string; body?: unknown; statusText?: string }> = [];
   const native: OverlayNative = {
     canDrawOverlays: async () => canDraw,
     openOverlayPermissionSettings: async () => void calls.push('openSettings'),
@@ -40,6 +40,7 @@ function setup(opts: { canDraw?: boolean; notif?: boolean | 'throw'; status?: { 
     updateGridPreset: async (id) => {
       calls.push(`grid:${id}`);
     },
+    updateStatusText: (text) => void calls.push(`status:${text}`),
     previewGrid: async (id) => {
       calls.push(`preview:${id}`);
       if (previewError) throw previewError;
@@ -434,5 +435,53 @@ describe('貓自己出門與叫回家（#370）', () => {
     expect(t.departing).toHaveLength(2);
     expect(t.departing[0]).not.toContain('start:k-1');
     expect(t.calls.slice(t.departing[1]!.length)).toEqual(['start:k-1']);
+  });
+});
+
+describe('放養通知內文（#380）', () => {
+  const sent = (t: ReturnType<typeof setup>) => t.calls.filter((c) => c.startsWith('status:'));
+
+  it('在家不送；啟動時一併帶出；放養中有變才送', async () => {
+    const t = setup();
+    t.ctrl.setStatusText('A');
+    expect(sent(t)).toEqual([]);
+    await t.ctrl.start(KITTEN);
+    expect(t.startConfigs[0]!.statusText).toBe('A');
+    t.ctrl.setStatusText('A');
+    await t.ctrl.refresh();
+    expect(sent(t)).toEqual([]);
+    t.ctrl.setStatusText('B');
+    t.ctrl.setStatusText('B');
+    expect(sent(t)).toEqual(['status:B']);
+    await t.ctrl.stop();
+    t.ctrl.setStatusText('C');
+    expect(sent(t)).toEqual(['status:B']);
+  });
+
+  it('啟動途中變動的數值在啟動完成後補送', async () => {
+    const t = setup();
+    t.ctrl.setStatusText('A');
+    const start = t.native.startOverlay;
+    t.native.startOverlay = async (json) => {
+      await start(json);
+      t.ctrl.setStatusText('B');
+    };
+    await t.ctrl.start(KITTEN);
+    expect(sent(t)).toEqual(['status:B']);
+  });
+
+  it('App 重新載入時貓已在桌面：同步後送出目前數值', async () => {
+    const t = setup({ status: { running: true, kittenId: 'k-1' } });
+    t.ctrl.setStatusText('A');
+    await t.ctrl.refresh();
+    expect(sent(t)).toEqual(['status:A']);
+  });
+
+  it('尚無數值或舊版 APK 沒有此方法時照常放養', async () => {
+    const t = setup();
+    delete t.native.updateStatusText;
+    expect(await t.ctrl.start(KITTEN)).toEqual({ ok: true });
+    expect(t.startConfigs[0]).not.toHaveProperty('statusText');
+    expect(() => t.ctrl.setStatusText('A')).not.toThrow();
   });
 });

@@ -174,7 +174,7 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
   }
 
   /**
-   * @param configJson `{ "kittenId": string, "kittenName": string, "sizeDp"?: number(預設136，64..240), "initialCoreAnimIndex"?: number(預設0), "presetId"?: "4x5"|"4x6"|"5x6"(預設沿用目前，初始 4x6), "body"?: { "shapeIndex": number, "otherDy": number, "torsoDy": number }(預設一般體型；位移為畫布比例) }`
+   * @param configJson `{ "kittenId": string, "kittenName": string, "sizeDp"?: number(預設136，64..240), "initialCoreAnimIndex"?: number(預設0), "presetId"?: "4x5"|"4x6"|"5x6"(預設沿用目前，初始 4x6), "statusText"?: string(通知內文), "body"?: { "shapeIndex": number, "otherDy": number, "torsoDy": number }(預設一般體型；位移為畫布比例) }`
    * 須先呼叫 prepareOverlayAssets。未授權 SYSTEM_ALERT_WINDOW 時 reject E_OVERLAY_PERMISSION。
    */
   @ReactMethod
@@ -301,6 +301,12 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
   @ReactMethod
   fun submitBehaviorDecision(replyJson: String) {
     Handler(Looper.getMainLooper()).post { CatOverlayService.deliverBridgeReply(replyJson) }
+  }
+
+  /** 放養通知內文；轉主執行緒交給執行中的 Service，不在時忽略。 */
+  @ReactMethod
+  fun updateStatusText(text: String) {
+    Handler(Looper.getMainLooper()).post { CatOverlayService.updateStatusText(text) }
   }
 
   // NativeEventEmitter 需要

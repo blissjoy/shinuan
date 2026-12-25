@@ -89,6 +89,11 @@ class CatOverlayService : Service() {
       activeService?.onBridgeReply(replyJson)
     }
 
+    /** 由 OverlayModule 在主執行緒呼叫；服務不在時忽略。 */
+    fun updateStatusText(text: String) {
+      activeService?.onStatusText(text)
+    }
+
     /** 由 MainActivity 在主執行緒呼叫；服務不在時忽略。 */
     fun restoreForeground() {
       activeService?.restoreForegroundIfLost()
@@ -104,6 +109,7 @@ class CatOverlayService : Service() {
   private var receiver: BroadcastReceiver? = null
   private var started = false
   private var kittenName = "貓咪"
+  private var statusText = "點「叫牠回家」即可收回"
 
   // Step 2：桌面行為引擎（Choreographer 驅動）
   private var engine: DesktopBehaviorEngine? = null
@@ -373,6 +379,7 @@ class CatOverlayService : Service() {
       val cfg = JSONObject(intent?.getStringExtra(EXTRA_CONFIG) ?: "{}")
       id = cfg.optString("kittenId").ifEmpty { null }
       name = cfg.optString("kittenName").ifEmpty { "貓咪" }
+      cfg.optString("statusText").ifEmpty { null }?.let { statusText = it }
       sizeDp = cfg.optInt("sizeDp", DEFAULT_SIZE_DP).coerceIn(64, 240)
       initialAnim = cfg.optInt("initialCoreAnimIndex", 0)
       cfg.optString("presetId").takeIf { PerchPreset.isValidId(it) }?.let { presetId = it }
@@ -532,12 +539,27 @@ class CatOverlayService : Service() {
     return NotificationCompat.Builder(this, CHANNEL_ID)
       .setSmallIcon(com.shinuan.vslice.R.mipmap.ic_launcher) // D7：沿用既有圖示，不新增 res/
       .setContentTitle("$kittenName 正在桌面散步")
-      .setContentText("點「叫牠回家」即可收回")
+      .setContentText(statusText)
+      .setStyle(NotificationCompat.BigTextStyle().bigText(statusText))
       .setPriority(NotificationCompat.PRIORITY_LOW)
       .setOngoing(true)
       .setSilent(true)
+      .setOnlyAlertOnce(true)
       .addAction(0, "叫牠回家", stopPending)
       .build()
+  }
+
+  /** 四個數值有變才更新通知（#380）；玩家已滑掉通知時只記住，不讓它再出現。 */
+  private fun onStatusText(text: String) {
+    if (text == statusText) return
+    statusText = text
+    try {
+      val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+      if (nm.activeNotifications.none { it.id == NOTIFICATION_ID }) return
+      nm.notify(NOTIFICATION_ID, buildNotification(kittenName))
+    } catch (e: Exception) {
+      Log.w(TAG, "無法更新通知內文：${e.message}")
+    }
   }
 
   private fun startForegroundCompat(n: Notification) {

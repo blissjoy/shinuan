@@ -71,6 +71,31 @@ describe('電池改回後恢復前景服務（#361）', () => {
   });
 });
 
+describe('放養通知顯示四個數值（#380）', () => {
+  it('內容相同不更新；玩家滑掉後不再出現；不發聲、不重複跳出', () => {
+    const fn = /private fun onStatusText\(text: String\) \{[\s\S]*?\n {2}\}/.exec(service)![0];
+    expect(fn).toMatch(
+      /if \(text == statusText\) return\s+statusText = text[\s\S]*activeNotifications\.none \{ it\.id == NOTIFICATION_ID \}\) return\s+nm\.notify\(NOTIFICATION_ID, buildNotification\(kittenName\)\)/,
+    );
+    const build = /private fun buildNotification\([\s\S]*?\n {2}\}/.exec(service)![0];
+    expect(build).toContain('.setContentText(statusText)');
+    expect(build).toContain('BigTextStyle().bigText(statusText)');
+    expect(build).toContain('.setSilent(true)');
+    expect(build).toContain('.setOnlyAlertOnce(true)');
+  });
+
+  it('第一則通知就帶數值；沒有數值時沿用原本文字', () => {
+    expect(service).toContain('private var statusText = "點「叫牠回家」即可收回"');
+    expect(service).toMatch(/optString\("statusText"\)[^\n]*statusText = it \}[\s\S]*startForegroundCompat\(buildNotification\(name\)\)/);
+  });
+
+  it('App 收到新數值就直接更新，不等畫面重繪', () => {
+    const app = readFileSync(join(import.meta.dirname, '..', 'src', 'App.tsx'), 'utf8');
+    expect(app).toMatch(/onNeeds: \(n\) => \{\s+setNeeds\(n\);[\s\S]*?awayNotificationText\(bridgeTestControls\.displayNeeds\(n\)\);\s+overlayRef\.current\?\.setStatusText\(awayTextRef\.current\);/);
+    expect(app).toMatch(/overlayRef\.current = ctrl;\s+ctrl\.setStatusText\(awayTextRef\.current\);/);
+  });
+});
+
 describe('旋轉／尺寸變更處理（PR #251 R1）', () => {
   const engineSrc = readFileSync(join(overlayDir, 'DesktopBehaviorEngine.kt'), 'utf8');
   // #324 PR-2：可走判定（canWalkOnPlatform）已移至 L2 子套件 overlay/motion/MotionGeometry.kt

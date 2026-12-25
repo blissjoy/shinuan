@@ -56,6 +56,8 @@ export interface OverlayNative {
   previewGrid?(presetId: string): Promise<void>;
   /** #325 PR-2c：行為決策回覆（JSON 字串）。舊版 APK 可能不存在。 */
   submitBehaviorDecision?(replyJson: string): void;
+  /** 放養通知內文（#380）。舊版 APK 可能不存在。 */
+  updateStatusText?(text: string): void;
 }
 
 export interface OverlayAssetPayload {
@@ -130,6 +132,8 @@ export interface OverlayController {
   setGridPreset(preset: PerchGridPresetId): Promise<void>;
   /** 預覽格線 5 秒；權限未開時降級為授權提示。 */
   previewGrid(): Promise<void>;
+  /** 放養通知內文（#380）：啟動時一併帶給原生，放養中有變才更新；`null` 為尚無數值。 */
+  setStatusText(text: string | null): void;
   dispose(): void;
 }
 
@@ -156,8 +160,17 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
   const listeners = new Set<(s: OverlayState) => void>();
   let disposed = false;
 
+  let statusText: string | null = null;
+  let sentStatusText: string | null = null;
+  const syncStatusText = (): void => {
+    if (state.phase !== 'running' || statusText === null || statusText === sentStatusText) return;
+    sentStatusText = statusText;
+    deps.native.updateStatusText?.(statusText);
+  };
+
   const set = (patch: Partial<OverlayState>): void => {
     state = { ...state, ...patch };
+    syncStatusText();
     for (const l of [...listeners]) l(state);
   };
 
@@ -185,7 +198,10 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
     let out = false;
     if (!run.cancelled) {
       run.ended = false;
-      await deps.native.startOverlay(JSON.stringify({ kittenId: kitten.kittenId, kittenName: kitten.kittenName, presetId: state.gridPreset, body: kitten.body }));
+      sentStatusText = statusText;
+      await deps.native.startOverlay(
+        JSON.stringify({ kittenId: kitten.kittenId, kittenName: kitten.kittenName, presetId: state.gridPreset, body: kitten.body, ...(statusText !== null && { statusText }) }),
+      );
       out = !run.ended || (await deps.native.getOverlayStatus()).running;
     }
     set(out ? { phase: 'running', kittenId: kitten.kittenId } : { phase: 'idle', kittenId: null });
@@ -384,6 +400,11 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
         }
         set({ error: `預覽格線失敗：${msg(e)}` });
       }
+    },
+
+    setStatusText(text) {
+      statusText = text;
+      syncStatusText();
     },
 
     dispose() {
