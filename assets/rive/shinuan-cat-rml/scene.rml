@@ -3701,7 +3701,7 @@
                     <Image x="0" y="-22" scaleX="0.59" scaleY="0.59" opacity="0" assetId="0:1034" name="slot_pose_play" id="0:84">
                         <TranslationConstraint targetId="0:392" sourceSpaceValue="local" destSpaceValue="local" offset="true" copyFactorY="-95" name="body_shape_slot_pose_play" id="0:674"/>
                     </Image>
-                    <Image x="0" y="-22" scaleX="0.59" scaleY="0.59" opacity="0" assetId="0:1035" name="slot_pose_side_sleep" id="0:85">
+                    <Image x="0" y="-33" scaleX="0.885" scaleY="0.885" opacity="0" assetId="0:1035" name="slot_pose_side_sleep" id="0:85">
                         <TranslationConstraint targetId="0:392" sourceSpaceValue="local" destSpaceValue="local" offset="true" copyFactorY="-95" name="body_shape_slot_pose_side_sleep" id="0:675"/>
                     </Image>
                     <Image x="0" y="-22" scaleX="0.59" scaleY="0.59" opacity="0" assetId="0:1036" name="slot_pose_stretch" id="0:86">
@@ -4323,8 +4323,8 @@
         <!-- #262 PR-B：主軌 side_sleep（coreAnimIndex 14）。顯示 slot_pose_side_sleep，鍵入與其他 CoreMotion 動畫相同的屬性集合。 -->
         <LinearAnimation loopValue="loop" fps="60" duration="180" name="side_sleep" id="0:942">
             <KeyedObject objectId="0:11">
-                <KeyedProperty property="x"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty>
-                <KeyedProperty property="y"><KeyFrameDouble value="-84" frame="0" interpolationType="hold"/></KeyedProperty>
+                <KeyedProperty property="x"><KeyFrameDouble value="-72" frame="0" interpolationType="hold"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="-146" frame="0" interpolationType="hold"/></KeyedProperty>
                 <KeyedProperty property="scaleY">
                     <KeyFrameDouble value="1" frame="0" interpolationType="cubic">
                         <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
@@ -4341,11 +4341,11 @@
                 <KeyedProperty property="rotation"><KeyFrameDouble value="0" frame="0" interpolationType="hold"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:13">
-                <KeyedProperty property="y"><KeyFrameDouble value="-19" frame="0" interpolationType="hold"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="-28.5" frame="0" interpolationType="hold"/></KeyedProperty>
                 <KeyedProperty property="rotation"><KeyFrameDouble value="-1.3" frame="0" interpolationType="hold"/></KeyedProperty>
-                <KeyedProperty property="scaleY"><KeyFrameDouble value="0.55" frame="0" interpolationType="hold"/></KeyedProperty>
-                <KeyedProperty property="x"><KeyFrameDouble value="-36" frame="0" interpolationType="hold"/></KeyedProperty>
-                <KeyedProperty property="scaleX"><KeyFrameDouble value="0.55" frame="0" interpolationType="hold"/></KeyedProperty>
+                <KeyedProperty property="scaleY"><KeyFrameDouble value="0.825" frame="0" interpolationType="hold"/></KeyedProperty>
+                <KeyedProperty property="x"><KeyFrameDouble value="-54" frame="0" interpolationType="hold"/></KeyedProperty>
+                <KeyedProperty property="scaleX"><KeyFrameDouble value="0.825" frame="0" interpolationType="hold"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:48">
                 <KeyedProperty property="scaleY"><KeyFrameDouble value="1" frame="0" interpolationType="hold"/></KeyedProperty>
@@ -6667,7 +6667,7 @@
 <KeyedObject objectId="0:68"><KeyedProperty property="x"><KeyFrameDouble value="100" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="y"><KeyFrameDouble value="-124" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
         </LinearAnimation>
         <LinearAnimation loopValue="loop" fps="60" duration="180" name="pose_adjust_side_sleep" id="0:649">
-<KeyedObject objectId="0:68"><KeyedProperty property="x"><KeyFrameDouble value="125" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="y"><KeyFrameDouble value="25" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="scaleX"><KeyFrameDouble value="0.8" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="scaleY"><KeyFrameDouble value="0.8" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:68"><KeyedProperty property="x"><KeyFrameDouble value="187.5" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="y"><KeyFrameDouble value="37.5" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="scaleX"><KeyFrameDouble value="1.2" frame="0" interpolationType="hold"/></KeyedProperty><KeyedProperty property="scaleY"><KeyFrameDouble value="1.2" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
         </LinearAnimation>
         <LinearAnimation loopValue="loop" fps="60" duration="30" name="pose_adjust_jump_flip" id="0:647">
 <KeyedObject objectId="0:81"><KeyedProperty property="scaleX"><KeyFrameDouble value="-0.59" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>

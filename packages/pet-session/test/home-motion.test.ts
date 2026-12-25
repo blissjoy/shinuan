@@ -493,6 +493,21 @@ describe('走動時的點擊與圖示', () => {
     expect(of(CORE_ANIM_INDEX_MAP.idle, low, 95)).toBe('head');
   });
 
+  it('側躺睡和蜷睡差不多寬；頭、身體、尾巴都點得到，上方空白處不算貓（#384）', () => {
+    const cat = catRoomRect();
+    const on = (coreAnimIndex: number, u: number, v: number) =>
+      catRegionAt({ x: cat.left + u * cat.width, y: cat.top + v * cat.height }, at(0), { ...NORMAL, coreAnimIndex }) !== null;
+    const width = (core: number) => {
+      const us = Array.from({ length: 101 }, (_, i) => i / 100).filter((u) => Array.from({ length: 50 }, (_, j) => j / 50).some((v) => on(core, u, v)));
+      return us.at(-1)! - us[0]!;
+    };
+    const { side_sleep, sleep } = CORE_ANIM_INDEX_MAP;
+    expect(width(side_sleep) / width(sleep)).toBeGreaterThan(0.95);
+    expect(width(side_sleep) / width(sleep)).toBeLessThan(1.1);
+    for (const [u, v] of [[0.3, 0.55], [0.55, 0.75], [0.88, 0.75]] as const) expect(on(side_sleep, u, v), `${u},${v}`).toBe(true);
+    expect(on(side_sleep, 0.5, 0.42)).toBe(false);
+  });
+
   const NORMAL = { offsets: { otherDy: 0, torsoDy: 0 } };
   const at = (x: number, y = 0) => ({ x, y, airborne: false });
 
