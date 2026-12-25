@@ -1,13 +1,13 @@
 # ADR-009：行為決策／移動物理／播放三層邊界
 
-- **狀態：** `ACCEPTED`（PO 已於 2026-12-25 核准，D-263-102；實作 Issue `#323`、`#324`、`#325`、`#338` 與母 Issue `#263` 均已結案）
+- **狀態：** `ACCEPTED`（PO 已於 2026-12-25 核准，範圍包含第 2 節全部決策，D-263-102、D-263-103；實作 Issue `#323`、`#324`、`#325`、`#338` 與母 Issue `#263` 均已結案）
 - **提案日期：** 2026-12-23（R2 改寫：依 D-263-01～18 及 Gemini 內審 R1 修正）
 - **任務：** `SHINUAN-ART-263`（母 Issue `#263`；本文件立案 Issue `#322`，ART-06-D）
 - **基準：** `master` `3fd4a4a`（PR #327 實際 Base 為 `origin/master` `4d920bf`，已含 `3fd4a4a`）
 - **關聯規格：** Master PRD v2.1.33 §0、§5.1、§5.2、§8.B.1、§8.B.3；[ADR-002](./ADR-002-mobile-native-bridge-architecture.md)；[ADR-008](./ADR-008-android-native-background-compositor.md)；`docs/specs/PHASE-B-RIVE-COMPOSITOR-CONTRACT.md`；型別契約與映射表見 [`docs/architecture/BEHAVIOR-LAYER-CONTRACT.md`](../architecture/BEHAVIOR-LAYER-CONTRACT.md)
-- **PO 裁定依據：** `SHINUAN-ART-263` `po-decisions.md` D-263-01～18、D-263-102
+- **PO 裁定依據：** `SHINUAN-ART-263` `po-decisions.md` D-263-01～18、D-263-102、D-263-103
 - **實驗依據：** `#263` S21 橋接延遲實驗（spike，不合併；報告 `spike/spike-report.md`）
-- **性質：** 架構決策紀錄。內文保留 2026-12-23 提案當時的用語與基準；「提案」「待審」字樣（套件名、閾值、目錄、編排切分）為當時的 Architect 或 Manager 建議，其後的定案與實作結果以契約文件為準。原列未決項的處理狀態見契約文件 §10。
+- **性質：** 架構決策紀錄。第 2 節為已核准的決策；第 1 節與第 3 節以後保留 2026-12-23 撰寫當時的敘述與基準，其後的實作細節以契約文件為準。原列未決項的處理狀態見契約文件 §10。
 
 ---
 
@@ -24,17 +24,17 @@
 
 PO 已裁定：規則只能有一份來源（D-263-01）；採三層分離（D-263-03）；懸浮窗決策經橋接詢問 App 內的 Game Core（D-263-13）。
 
-## 2. 決策（提案）
+## 2. 決策
 
 ### 2.1 三層職責
 
 | 層 | 負責 | 落點 | 不得做 |
 | --- | --- | --- | --- |
 | L1 行為決策 | PRD §8.B.1 優先級仲裁、冷卻、戳計數、睡眠時段、閒置機率、互動時長、哈氣；輸出 `BehaviorDecision` | `packages/game-core`（既有 `engine/behavior/`）；**只在 App 的 JS 執行**，懸浮窗經橋接取得結果 | 不得知道座標、平台、重力、Rive 屬性名、`Date.now()`、`Math.random()`；不得因物理細節新增分支 |
-| L2 移動物理 | 位置積分、重力、走路、跳平台（拋物線）、單向著陸、拖曳與放開、落地事件；輸入為「畫面範圍＋平台清單＋tick dt＋注入 rng」 | 新純 TS 套件，提案名 `@shinuan/motion-physics`（`packages/motion-physics`），**不入 Game Core**；Kotlin 為其移植，懸浮窗在本地逐幀執行 | 不得讀取需求／人格／冷卻；不得決定是否哈氣或睡覺；不得 import 任何平台 API、Rive、React；不得讀系統時間 |
+| L2 移動物理 | 位置積分、重力、走路、跳平台（拋物線）、單向著陸、拖曳與放開、落地事件；輸入為「畫面範圍＋平台清單＋tick dt＋注入 rng」 | 純 TS 套件 `@shinuan/motion-physics`（`packages/motion-physics`），**不入 Game Core**；Kotlin 為其移植，懸浮窗在本地逐幀執行 | 不得讀取需求／人格／冷卻；不得決定是否哈氣或睡覺；不得 import 任何平台 API、Rive、React；不得讀系統時間 |
 | L3 播放 | 把決策與物理輸出寫成 Rive `CatMainVM` 12 屬性或 Kotlin `BehaviorOutput`；本地生命動畫（眨眼、張望）；觸控座標→region；橋接客戶端（懸浮窗） | `packages/cat-rive-bridge`（TS）、Kotlin 播放端（`BehaviorOutput` 實作、`OverlayRiveView`） | 不得重算需求衰退、冷卻、戳計數、睡眠時段（呼應 `state-machine.ts` 檔頭「嚴禁重算…」） |
 
-另需一個薄的 **編排（orchestration）**，負責把 L1 輸出轉成 L2 的意圖、把 L2 事件轉成 L1 的刺激、並把兩者合併給 L3。依 D-263-15（O-8 已裁定）與審查 B2，編排切成兩部分（Manager 提案，待審）：(a) **純映射函式**（`BehaviorDecision→MotionIntent`、`MotionEvent→TriggerLandingCommand`、`TouchRegion→BehaviorStimulus`、`drag`／`drop` 顯示覆寫表）置於 `@shinuan/motion-physics` 子路徑，只依賴 `@shinuan/contracts` 型別，**不得 import `@shinuan/game-core`**，無自有規則；(b) **執行迴圈**（實際呼叫 `evaluateBehavior` 與 `stepMotion`、持有 runtime state）留在 App／橋接宿主層，該層可同時依賴 game-core 與 motion-physics。詳見契約 §2。懸浮窗的 L1→L2 意圖映射由 App 端編排完成並隨橋接回覆送回（`motionIntent`），Kotlin 不自行解讀規則。
+另需一個薄的 **編排（orchestration）**，負責把 L1 輸出轉成 L2 的意圖、把 L2 事件轉成 L1 的刺激、並把兩者合併給 L3。依 D-263-15（O-8 已裁定）與審查 B2，編排切成兩部分（D-263-103 核准）：(a) **純映射函式**（`BehaviorDecision→MotionIntent`、`MotionEvent→TriggerLandingCommand`、`TouchRegion→BehaviorStimulus`、`drag`／`drop` 顯示覆寫表）置於 `@shinuan/motion-physics` 子路徑，只依賴 `@shinuan/contracts` 型別，**不得 import `@shinuan/game-core`**，無自有規則；(b) **執行迴圈**（實際呼叫 `evaluateBehavior` 與 `stepMotion`、持有 runtime state）留在 App／橋接宿主層，該層可同時依賴 game-core 與 motion-physics。詳見契約 §2。懸浮窗的 L1→L2 意圖映射由 App 端編排完成並隨橋接回覆送回（`motionIntent`），Kotlin 不自行解讀規則。
 
 ### 2.2 資料流（單向）
 
@@ -60,7 +60,7 @@ L1 與 L2 互不引用；只透過編排交換資料。
 
 ### 2.3 時間與隨機
 
-- 跨層時間統一為**整數毫秒**（與 Game Core `now: number` 毫秒一致）；L2 的 `dtMs` 為整數毫秒，上限夾值 50 ms（承襲 Kotlin `MAX_DT = 0.05`，`DesktopBehaviorEngine.kt:29`；數值沿用，屬提案）。
+- 跨層時間統一為**整數毫秒**（與 Game Core `now: number` 毫秒一致）；L2 的 `dtMs` 為整數毫秒，上限夾值 50 ms（承襲 Kotlin `MAX_DT = 0.05`，`DesktopBehaviorEngine.kt:29`；數值沿用）。
 - 隨機一律注入 `RandomGenerator`（`packages/contracts/src/ports.ts:19`）。跨語言共用演算法為既有 `mulberry32-v1`（`packages/game-core/src/domain/genetics-constants.ts:16`，實作 `packages/game-core/src/engine/prng.ts:65`、`:78`）。因 L1 不在 Kotlin 執行，Kotlin 只需移植 L2 用的 PRNG，且不得再使用 `kotlin.random.Random` 於已移植邏輯。
 - 執行期種子（D-263-10）：`<petId>:<層名>:<啟動時 Unix ms>`，每次啟動重建，不持久化。
 - 詳見契約文件 §6。
@@ -83,7 +83,7 @@ L1 與 L2 互不引用；只透過編排交換資料。
 ### 2.6 互動時長與新增動作（D-263-08、D-263-11）
 
 - **互動時長（D-263-08）：** pet 1500／eat 2000／water 2000／play 2000 ms。TC-05 等驗收預期值**僅依此**同步修改，其他預期值不動。
-- **新增動作（D-263-11）：** 露肚、玩耍姿勢、跳躍等成為 Game Core 正式行為，須擴充 PRD 動畫清單。擬新增 AnimationId 草案（`belly_roll`、`play_pose`、`jump_prep`、`jump_air`）及與 Kotlin `BehaviorState`、cat-rive-bridge 常數的對照見契約 §5.4。**PRD 修改須 PO 另行定版授權（指定來源檔與 SHA-256）；本 ADR 不修改 PRD。**
+- **新增動作（D-263-11）：** 露肚、玩耍姿勢、跳躍等成為 Game Core 正式行為，須擴充 PRD 動畫清單。當時擬新增的 AnimationId（`belly_roll`、`play_pose`、`jump_prep`、`jump_air`）及與 Kotlin `BehaviorState`、cat-rive-bridge 常數的對照與 PRD v2.1.34 的定案見契約 §5.4。**PRD 修改須 PO 另行定版授權（指定來源檔與 SHA-256）；本 ADR 不修改 PRD。**
 
 ### 2.7 規則單一來源
 

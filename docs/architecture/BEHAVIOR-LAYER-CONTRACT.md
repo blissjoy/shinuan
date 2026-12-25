@@ -1,6 +1,6 @@
 # 行為三層型別契約與映射表（BEHAVIOR-LAYER-CONTRACT）
 
-- **狀態：** `ACCEPTED`（ADR-009 於 2026-12-25 經 PO 核准，本契約狀態隨 [ADR-009](../decisions/ADR-009-behavior-motion-playback-layers.md) 同步更新，D-263-102；不代表內文各項「提案」已逐項核准）
+- **狀態：** `ACCEPTED`（ADR-009 於 2026-12-25 經 PO 核准，本契約狀態隨 [ADR-009](../decisions/ADR-009-behavior-motion-playback-layers.md) 同步更新，D-263-102；第 2 節的分層與依賴規則一併核准，D-263-103。其他章節仍標「提案」的項目，不因此視為已逐項核准）
 - **任務：** `SHINUAN-ART-263`／Issue `#322`；基準 `master` `3fd4a4a`（PR #327 實際 Base 為 `origin/master` `4d920bf`，已含 `3fd4a4a`；下列行號對兩者一致）；**現行規格依據：Master PRD v2.1.36**；本契約內容同步至 v2.1.34（§5.2、§5.4、§10、§11 已於 PR #328 依 D-263-23～29 同步），v2.1.35、v2.1.36 的貓碗與連續照顧增修未回寫本契約，以 PRD 為準；初稿撰寫時之歷史基準為 v2.1.33；改寫 R3（依 D-263-01～18 及 Gemini 內審 R1、R2 修正）
 - **性質：** 設計文件，內文保留撰寫當時的「草案」「提案」用語；`#323`～`#325` 已依本契約實作，後續單據另有定案或更新註記的段落以該註記為準。標 `（既有）` 者已對照原始碼；標 `（提案）` 者為新設計；標 `UNVERIFIED` 者未能由原始碼或實驗確認。
 
@@ -32,7 +32,7 @@
 
 註（`#324` PR-2）：上表行號為拆層後位置；本文其他段落引用的 `DesktopBehaviorEngine.kt`、`PerchGrid.kt` 行號是移植出處，以 `3e19dc1` 版本為準。
 
-## 2. 分層與依賴規則（提案）
+## 2. 分層與依賴規則
 
 ```
 contracts（型別） <- game-core（L1，僅在 App JS 執行）
@@ -42,14 +42,14 @@ App／橋接宿主層（執行迴圈）：import game-core（L1）＋ motion-phy
 Kotlin 懸浮窗：L2（Kotlin 移植）＋ L3 播放 ＋ 橋接客戶端（§7）；不含 L1
 ```
 
-**編排的切分（回應審查 B2；Manager 提案，待審）：** 「純映射」與「執行迴圈」分屬不同位置，以免 `@shinuan/motion-physics` 依賴 `@shinuan/game-core`。下表的放置位置依 D-263-15 已裁定；表中的函式清單與「純映射／執行迴圈」切分方式屬待審提案，PO 核准前子單不得視為已裁定架構。
+**編排的切分（回應審查 B2；D-263-103 核准）：** 「純映射」與「執行迴圈」分屬不同位置，以免 `@shinuan/motion-physics` 依賴 `@shinuan/game-core`。下表的放置位置依 D-263-15 裁定；函式清單與「純映射／執行迴圈」切分方式依 D-263-103 核准。
 
 | 部分 | 內容 | 位置 | 依賴 |
 | --- | --- | --- | --- |
 | 純映射函式 | `BehaviorDecision→MotionIntent`、`MotionEvent→TriggerLandingCommand`、`TouchRegion→BehaviorStimulus`（含 `OverlayStimulus` 轉換）、`drag`／`drop` 顯示覆寫表（O-11） | `@shinuan/motion-physics` 子路徑（D-263-15） | 僅 `@shinuan/contracts` 型別與 `motion-physics` 自身型別；**不得 import `@shinuan/game-core`**（因此函式簽名只用 contracts 型別，不得引用 `BehaviorStimulus` 等 game-core 型別；需要時以 contracts 中結構相同的型別表達或由宿主層轉接） |
 | 執行迴圈 | 實際呼叫 `evaluateBehavior`、`stepMotion`；持有 `BehaviorRuntimeState`、`MotionState`、rng；排程 tick；收發橋接請求 | App／橋接宿主層（App 專案內的橋接處理器與 App 場景迴圈；確切檔案由 `#324`／`#325` 定） | game-core、motion-physics、cat-rive-bridge |
 
-此切分未改變 D-263-15（編排純映射仍在 motion-physics 子路徑），只釐清「呼叫 `evaluateBehavior` 的迴圈」不屬該子路徑。執行迴圈的歸屬為 Manager 提案，非 PO 已裁定。
+此切分未改變 D-263-15（編排純映射仍在 motion-physics 子路徑），只釐清「呼叫 `evaluateBehavior` 的迴圈」不屬該子路徑。執行迴圈歸 App／橋接宿主層，依 D-263-103 核准。
 
 1. L1 不得 import L2、L3；L2 不得 import L1（`@shinuan/game-core`）或 L3。
 2. L3 只讀 L1／L2 輸出，不回寫規則狀態。
