@@ -47,6 +47,8 @@ import { sha256Utf8 } from './sha256';
 import {
   assertSideAssetsComplete,
   resolveSideLayerName,
+  sideBodyVariants,
+  sidePatternMasks,
   type CatSideAssetPool,
 } from './side-assets';
 import { composeStaticWidgetSnapshot, type WidgetSnapshotLayout } from './widget-snapshot';
@@ -867,9 +869,7 @@ function composeSideSlots(
   luts: SideLuts,
 ): Record<SideSlotName, RgbaImage> {
   const pattern = resolved.coatPattern;
-  const shortLegs = variants.body === SHORT_LEGS_BODY;
-  const torso = shortLegs ? 'normal' : variants.body;
-  const limb = shortLegs || variants.body === 'chubby' ? variants.body : 'normal';
+  const { torso, limb } = sideBodyVariants(variants.body);
   const long = resolved.coatLength === 'long';
 
   // 左右朝向共用毛底與線稿：單次合成內重用，結束即釋放。
@@ -913,23 +913,15 @@ function composeSideSlots(
   };
 
   const fur = (part: string, variant: string, facingLeft = false): RgbaImage => {
-    // 只有頭與耳有朝左專用的三花／玳瑁遮罩（D-SW03-21）。
-    const suffix = facingLeft ? '_left' : '';
+    const masks = sidePatternMasks(part, pattern, facingLeft);
     const steps: Array<readonly [string, ColorLut, number]> = [];
     let base = luts.primary;
     if (luts.calico) {
       base = luts.calico.white; // 胸毛沒有色塊遮罩，側面固定白底（M-292-10）
-      steps.push([`mask_calico_patch_a${suffix}`, luts.calico.a, PATTERN_STRENGTH.calico]);
-      steps.push([`mask_calico_patch_b${suffix}`, luts.calico.b, PATTERN_STRENGTH.calico]);
+      steps.push([masks[0]!, luts.calico.a, PATTERN_STRENGTH.calico]);
+      steps.push([masks[1]!, luts.calico.b, PATTERN_STRENGTH.calico]);
     } else if (luts.second && pattern !== 'solid' && pattern !== 'calico') {
-      const isLimb = part.startsWith('side_arm') || part.startsWith('side_leg');
-      const mask =
-        pattern !== 'tortoiseshell'
-          ? PATTERN_MASK_LAYERS[pattern][0]!
-          : isLimb
-            ? 'mask_tortoiseshell'
-            : `mask_calico_patch_b${suffix}`;
-      steps.push([mask, luts.second, PATTERN_STRENGTH[pattern]]);
+      steps.push([masks[0]!, luts.second, PATTERN_STRENGTH[pattern]]);
     }
     if (part === 'side_head') steps.push(['mask_nose', luts.nose, 1]);
     return tint(`${part}__${variant}`, 'fur_base', base, steps);

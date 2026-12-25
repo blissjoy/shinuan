@@ -5,12 +5,14 @@
  * 清單、別名與空遮罩須與 `side_rig/manifest.json` 一致，由單元測試鎖定。
  */
 
+import type { CoatPatternTrait } from '../../contracts/src/index';
 import {
   DEFAULT_RUNTIME_RESOLUTION,
   MASTER_RESOLUTION,
   SUPPORTED_RESOLUTIONS,
   type CompositorResolution,
 } from './asset-pool';
+import { PATTERN_MASK_LAYERS, SHORT_LEGS_BODY } from './constants';
 import { assertRgbaImage, resampleToResolution, type RgbaImage } from './raster';
 
 const HEADS = ['chubby_round', 'flat_face', 'square_muzzle', 'standard_round'];
@@ -78,6 +80,21 @@ const SIDE_LAYER_NAME_SET: ReadonlySet<string> = new Set(SIDE_LAYER_NAMES);
 export function resolveSideLayerName(name: string): string | null {
   const actual = SIDE_LAYER_ALIASES[name] ?? name;
   return SIDE_LAYER_NAME_SET.has(actual) ? actual : null;
+}
+
+/** 身體與四肢使用的側面變體：短腿用標準身體，胖身有專用四肢，其餘用標準四肢。 */
+export function sideBodyVariants(body: string): { readonly torso: string; readonly limb: string } {
+  const shortLegs = body === SHORT_LEGS_BODY;
+  return { torso: shortLegs ? 'normal' : body, limb: shortLegs || body === 'chubby' ? body : 'normal' };
+}
+
+/** 帶毛零件要套的花色遮罩（邏輯名稱，零件可能沒有該遮罩）；合成與預載清單共用。 */
+export function sidePatternMasks(part: string, pattern: CoatPatternTrait, facingLeft: boolean): readonly string[] {
+  // 只有頭與耳有朝左專用的三花／玳瑁遮罩（D-SW03-21）。
+  const suffix = facingLeft ? '_left' : '';
+  if (pattern === 'tortoiseshell' && (part.startsWith('side_arm') || part.startsWith('side_leg'))) return [TORTIE];
+  if (pattern === 'calico' || pattern === 'tortoiseshell') return PATTERN_MASK_LAYERS[pattern].map((m) => `${m}${suffix}`);
+  return PATTERN_MASK_LAYERS[pattern];
 }
 
 /** 側面資產池。整組 325 張解碼約 1.3 GB，故只在用到時載入，不常駐。 */
