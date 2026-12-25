@@ -248,6 +248,7 @@
   - 三花：白底，`mask_calico_patch_a` 上主色，再以 `mask_calico_patch_b` 上次色。胸毛沒有色塊遮罩，固定白底（M-292-10）。
   - 玳瑁：四肢用 `mask_tortoiseshell`，其餘用 `mask_calico_patch_b`。
   - 頭部在花色之後以 `mask_nose` 換成鼻色；遠側眼以 `mask_iris_far` 換色，只有 `standard_round` 有。
+- **Kotlin 原生合成器（Android）：** `NativeCompositorEngine.composeStageSlots`／`submitStageSlots` 的 `includeSideSlots`（預設 `false`）與上述各條行為相同，槽序與編號為 `CompositorConstants.SIDE_SLOT_NAMES`、`SIDE_SLOT_ASSET_IDS`；側面槽排在正面與姿勢槽之後輸出。側面母片由建構時注入的 `SideAssetPool`（名稱不含副檔名）提供，未注入視同整組缺檔；整組檢查在輸出任何槽之前完成。Kotlin 不計算快取鍵，沿用 TS 傳入的字串。目前 Nitro 介面尚未傳入此選項，也未注入側面資產池（接線另行處理）。
 
 ### 3.2 唯一主 State Machine：`CatMainSM` 之 `CatMainVM` ViewModel 屬性契約
 
