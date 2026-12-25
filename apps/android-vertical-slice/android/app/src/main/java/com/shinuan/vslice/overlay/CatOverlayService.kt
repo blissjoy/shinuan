@@ -1,5 +1,6 @@
 package com.shinuan.vslice.overlay
 
+import android.app.ActivityManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -87,6 +88,11 @@ class CatOverlayService : Service() {
     fun deliverBridgeReply(replyJson: String) {
       activeService?.onBridgeReply(replyJson)
     }
+
+    /** 由 MainActivity 在主執行緒呼叫；服務不在時忽略。 */
+    fun restoreForeground() {
+      activeService?.restoreForegroundIfLost()
+    }
   }
 
   private val mainHandler = Handler(Looper.getMainLooper())
@@ -97,6 +103,7 @@ class CatOverlayService : Service() {
   private var touchController: OverlayTouchController? = null
   private var receiver: BroadcastReceiver? = null
   private var started = false
+  private var kittenName = "貓咪"
 
   // Step 2：桌面行為引擎（Choreographer 驅動）
   private var engine: DesktopBehaviorEngine? = null
@@ -376,6 +383,7 @@ class CatOverlayService : Service() {
       Log.w(TAG, "config 解析失敗，使用預設值：${e.message}")
     }
 
+    kittenName = name
     startForegroundCompat(buildNotification(name))
     started = true
 
@@ -485,11 +493,15 @@ class CatOverlayService : Service() {
       override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
           Intent.ACTION_SCREEN_OFF -> {
+            restoreForegroundIfLost()
             screenPaused = true
             pauseTick() // 鎖屏暫停物理 tick 與渲染
             rootView?.pauseRendering()
           }
-          Intent.ACTION_USER_PRESENT -> resumeAfterUnlock() // lastTickNs 歸零，恢復後首幀 dt=0，不會暴衝
+          Intent.ACTION_USER_PRESENT -> {
+            restoreForegroundIfLost()
+            resumeAfterUnlock() // lastTickNs 歸零，恢復後首幀 dt=0，不會暴衝
+          }
           PowerManager.ACTION_POWER_SAVE_MODE_CHANGED -> applyPowerSave()
         }
       }
@@ -531,6 +543,25 @@ class CatOverlayService : Service() {
   private fun startForegroundCompat(n: Notification) {
     val type = if (Build.VERSION.SDK_INT >= 34) FOREGROUND_SERVICE_TYPE_SPECIAL_USE else FOREGROUND_SERVICE_TYPE_MANIFEST
     ServiceCompat.startForeground(this, NOTIFICATION_ID, n, type)
+  }
+
+  /**
+   * 使用者把電池設為「受限制」時，系統會取消前景服務並移除通知；改回後不會自動恢復，
+   * 關螢幕約 1 分鐘服務就被停止（#361）。通知不在即重新申請；仍為「受限制」時尊重設定，不申請。
+   */
+  private fun restoreForegroundIfLost() {
+    if (!running) return
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
+      (getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).isBackgroundRestricted
+    ) return
+    try {
+      val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+      if (nm.activeNotifications.any { it.id == NOTIFICATION_ID }) return
+      startForegroundCompat(buildNotification(kittenName))
+      Log.i(TAG, "已重新申請前景服務")
+    } catch (e: Exception) {
+      Log.w(TAG, "無法恢復前景服務，下次開啟 App 時再試：${e.message}")
+    }
   }
 
   override fun onDestroy() {

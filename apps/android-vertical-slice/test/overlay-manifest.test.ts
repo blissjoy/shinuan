@@ -57,6 +57,20 @@ describe('懸浮窗 WindowManager 紅線（AC-6）', () => {
   });
 });
 
+describe('電池改回後恢復前景服務（#361）', () => {
+  it('關螢幕、解鎖與開啟 App 時都會檢查', () => {
+    expect(service).toMatch(/ACTION_SCREEN_OFF -> \{\s+restoreForegroundIfLost\(\)/);
+    expect(service).toMatch(/ACTION_USER_PRESENT -> \{\s+restoreForegroundIfLost\(\)/);
+    const activity = readFileSync(join(overlayDir, '..', 'MainActivity.kt'), 'utf8');
+    expect(activity).toMatch(/super\.onResume\(\)\s+CatOverlayService\.restoreForeground\(\)/);
+  });
+
+  it('仍為「受限制」或通知還在時不重新申請', () => {
+    const fn = /private fun restoreForegroundIfLost\(\) \{[\s\S]*?\n {2}\}/.exec(service)![0];
+    expect(fn).toMatch(/isBackgroundRestricted\s+\) return[\s\S]*activeNotifications\.any \{ it\.id == NOTIFICATION_ID \}\) return\s+startForegroundCompat/);
+  });
+});
+
 describe('旋轉／尺寸變更處理（PR #251 R1）', () => {
   const engineSrc = readFileSync(join(overlayDir, 'DesktopBehaviorEngine.kt'), 'utf8');
   // #324 PR-2：可走判定（canWalkOnPlatform）已移至 L2 子套件 overlay/motion/MotionGeometry.kt
