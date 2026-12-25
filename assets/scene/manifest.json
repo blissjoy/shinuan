@@ -354,6 +354,38 @@
       }
     },
     {
+      "path": "assets/scene/furniture/furn_cat_door__closed.png",
+      "category": "furniture",
+      "sha256": "1d41430f60f7238fa0197de47fa07cb4d9db591835ddcd5c337f1a151b4fd398",
+      "bytes": 598978,
+      "width": 840,
+      "height": 1100,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-370-door-house/cutouts/furn_cat_door__closed.png",
+        "sha256": "1d41430f60f7238fa0197de47fa07cb4d9db591835ddcd5c337f1a151b4fd398"
+      }
+    },
+    {
+      "path": "assets/scene/furniture/furn_cat_door__open.png",
+      "category": "furniture",
+      "sha256": "1eecf06c1a004e670a214346c9191ddc0442c612fbb9ac26051d8785d6c1050e",
+      "bytes": 567942,
+      "width": 840,
+      "height": 1100,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-370-door-house/cutouts/furn_cat_door__open.png",
+        "sha256": "1eecf06c1a004e670a214346c9191ddc0442c612fbb9ac26051d8785d6c1050e"
+      }
+    },
+    {
       "path": "assets/scene/furniture/furn_curtain_linen.png",
       "category": "furniture",
       "sha256": "3a71fe6b956e54d402b9f815179778bdb9d3795a6b3caa00eba87bf3824f3464",
@@ -559,6 +591,22 @@
       "source": {
         "path": "art-assets/batches/batch-02/cutouts/prop_feather_wand.png",
         "sha256": "c261d6afaf6e9204398aa276b44ec913fcf5c7e13f8dbdc399eb4bfaa8817830"
+      }
+    },
+    {
+      "path": "assets/scene/props/prop_home_house.png",
+      "category": "prop",
+      "sha256": "4239e4a12f2f11af45bb9f9aace1c4987e49899e5ffaf5fb4906ae53ac438264",
+      "bytes": 960573,
+      "width": 1024,
+      "height": 1024,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-370-door-house/cutouts/prop_home_house.png",
+        "sha256": "4239e4a12f2f11af45bb9f9aace1c4987e49899e5ffaf5fb4906ae53ac438264"
       }
     },
     {
