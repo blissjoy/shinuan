@@ -22,6 +22,7 @@ const view = (freshness: BowlFreshness | null, patch: Partial<HomeCareView> = {}
   traits: { appetite: null, thirst: null },
   streak: { days: 0, fed: false, watered: false, interacted: false },
   valuable: { food: false, water: false },
+  doorLocked: true,
   ...patch,
 });
 
