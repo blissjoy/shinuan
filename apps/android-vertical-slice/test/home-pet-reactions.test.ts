@@ -12,6 +12,7 @@ import {
   ANIM_PLAY,
   PET_MS,
   buildAdoptedGameState,
+  createCatPosition,
   createGameSession,
   createHomeController,
   createPetCareHost,
@@ -94,6 +95,7 @@ async function home(start: number, opt: { kv?: Partial<AsyncKeyValueStorage>; wi
     pushCritical: async () => true,
     onNotice: () => undefined,
     onFutureLocked: () => undefined,
+    ...(opt.withMotion === true ? { affordances: () => controller.affordances() } : {}),
     log: () => undefined,
   });
   const newSession = (of = cat) =>
@@ -120,9 +122,10 @@ async function home(start: number, opt: { kv?: Partial<AsyncKeyValueStorage>; wi
     setSleeping: async () => undefined,
     applyPose: async () => undefined,
     interact: host.interact,
+    onLanded: () => host.finishJump(),
     setTimer,
     clearTimer,
-    ...(opt.withMotion === true ? { motion: { now: () => elapsed, frame: () => 0, cancelFrame: () => undefined, onMove: () => undefined, random: () => 0.5 } as never } : {}),
+    ...(opt.withMotion === true ? { motion: { position: createCatPosition(), now: () => elapsed, requestFrame: (fn: () => void) => setTimer(fn, 16), cancelFrame: clearTimer } } : {}),
     onChange: (s) => {
       const v = view(s);
       if (views.at(-1) !== v) views.push(v);
@@ -274,6 +277,23 @@ describe('雙擊頭部翻肚（E-1）', () => {
     expect(h.controller.canDrag()).toBe(false);
   });
 
+  it('當日互動積分已滿：雙擊仍翻肚，但不再給積分', async () => {
+    const h = await home(NOON);
+    let coins = -1;
+    let same = 0;
+    for (let i = 0; i < 200 && same < 10; i += 1) {
+      await h.advance(60_000);
+      await h.tap('head');
+      same = h.pet().coins === coins ? same + 1 : 0;
+      coins = h.pet().coins;
+    }
+    expect(same).toBe(10);
+    await h.advance(200);
+    await h.tap('head');
+    expect(h.shown()).toBe('belly');
+    expect(h.pet().coins).toBe(coins);
+  });
+
   it('第 1 下存檔失敗：不算第 1 下', async () => {
     const io = { fail: true };
     const h = await home(NOON, { kv: { setItem: async () => { if (io.fail) throw new Error('quota'); } } });
@@ -392,6 +412,21 @@ describe('中斷與結束（E-4）', () => {
     h.host.refreshPose();
     await flush();
     expect(h.shown()).toBe('belly');
+    await h.advance(8000);
+    expect(h.shown()).toBe('idle');
+  });
+
+  it('走路途中雙擊：立即停下翻肚，播完恢復目前決策', async () => {
+    const h = await home(NOON, { withMotion: true });
+    const pose = () => h.controller.getState().pose;
+    const moving = () => pose()?.motion === 'walk' || pose()?.motion === 'run';
+    for (let i = 0; i < 3600 && !moving(); i += 1) await h.advance(500); // 前面可能先休息或跳上窄台
+    expect(moving()).toBe(true);
+    await h.tap('head');
+    await h.advance(200);
+    await h.tap('head');
+    expect(h.shown()).toBe('belly');
+    expect(pose()?.motion).toBe('hold');
     await h.advance(8000);
     expect(h.shown()).toBe('idle');
   });
