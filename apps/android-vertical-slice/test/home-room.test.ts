@@ -107,6 +107,7 @@ describe('狀態列（#380）', () => {
     const ui = readFileSync(join(import.meta.dirname, '..', 'src', 'screens', 'ui.tsx'), 'utf8');
     expect(app).toMatch(/const noTitleBar = screen === 'ADOPTED';\s+return \(\s+<View style=\{\[styles\.root, noTitleBar && styles\.belowStatusBar\]\}/);
     expect(app).toContain('belowStatusBar: { paddingTop: StatusBar.currentHeight ?? 0 }');
+    expect(app).toContain('<StatusBar barStyle="dark-content" />');
     expect(app).toMatch(/\{noTitleBar \? \(\s+<HiddenTitle title=\{SCREEN_TITLES\[screen\]\} \/>\s+\) : \([\s\S]*?<TopBar /);
     expect(app).toMatch(/<\/DiagnosticsPanel>\s+\{noTitleBar \? \(\s+<View pointerEvents=\{locked \? 'none' : 'auto'\}>\s+<PageFooter dataSource=\{flow\.dataSource\} onReset=\{onReset\} \/>/);
     expect(ui).toMatch(/style=\{styles\.hiddenTitle\} accessibilityRole="header"/);

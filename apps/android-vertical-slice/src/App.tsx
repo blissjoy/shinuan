@@ -1018,6 +1018,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const noTitleBar = screen === 'ADOPTED';
   return (
     <View style={[styles.root, noTitleBar && styles.belowStatusBar]} testID="app">
+      {/* App 只有淺色底：系統深色模式下時間與電量也要用深色字。 */}
+      <StatusBar barStyle="dark-content" />
       {noTitleBar ? (
         <HiddenTitle title={SCREEN_TITLES[screen]} />
       ) : (
