@@ -1,4 +1,4 @@
-/** #333：首頁走路、跳躍與拖曳的共用流程在手機、網頁兩端都要接上，任一端漏接即失敗。開發自測不等於獨立 QA 驗收。 */
+/** #333：首頁走路、跳躍、拖曳與摸貓反應的共用流程在手機、網頁兩端都要接上，任一端漏接即失敗。開發自測不等於獨立 QA 驗收。 */
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -35,9 +35,16 @@ const RULES: ReadonlyArray<readonly [string, string, string, RegExp]> = [
   ['網頁：減少動態時放手直接落定', WEB, 'App.tsx', /homeDragTarget\(\(\) => homeRef\.current, \(\) => window\.matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches\)/],
   ['網頁：房間掛上拖曳手勢', WEB, SCREENS, /attachCatDrag\(stageBox\.current, window, [\s\S]*<div ref=\{stageBox\} className="home-stage"/],
   ['網頁：舞台鎖住時不接手勢', WEB, SCREENS, /gesture\.current = \{ drag: homeStageTapDisabled\(props\.futureLocked\) \? undefined : props\.drag,/],
+  // #333：雙擊頭部翻肚與摸醒
+  ['手機：點到的部位交給共用控制器', ANDROID, 'App.tsx', /onPet=\{region => void homeRef\.current\?\.pet\(region\)\}/],
+  ['網頁：點到的部位交給共用控制器', WEB, 'App.tsx', /onPet=\{\(region\) => void homeRef\.current\?\.pet\(region\)\}/],
+  ['手機：互動用共用結算（含雙擊判斷）', ANDROID, 'App.tsx', /interact: petCare\.interact,/],
+  ['網頁：互動用共用結算（含雙擊判斷）', WEB, 'App.tsx', /interact: petCare\.interact,/],
+  ['手機：「摸頭」按鈕不帶部位，不算雙擊', ANDROID, SCREENS, /testID="btn-pet" onPress=\{\(\) => props\.onPet\(\)\}/],
+  ['網頁：「摸頭」按鈕不帶部位，不算雙擊', WEB, SCREENS, /onClick=\{\(\) => props\.onPet\(\)\}[^>]*testId="btn-home-pet"/],
 ];
 
-describe('首頁走路、跳躍與拖曳的兩端接線', () => {
+describe('首頁走路、跳躍、拖曳與摸貓反應的兩端接線', () => {
   it.each(RULES)('%s', (_, app, file, re) => {
     expect(read(app, file)).toMatch(re);
   });

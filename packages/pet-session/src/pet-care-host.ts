@@ -5,6 +5,7 @@
  * 回前景補算、前景定時推進與危急旗標推送都在這裡。
  * - 單一寫入者：取樣＋結算＋存檔依序執行，避免兩次取樣亂序而造成人為時鐘回撥。
  * - 危急與否只轉送 Game Core `display.isHealthCritical`，不以健康數值自行判斷（#188）。
+ * - 雙擊頭部以點擊當下的裝置時間判斷；結算前的排隊與存檔不影響 800 ms 時間窗（#333）。
  * - `externalSave` 只有網頁提供：另一個分頁改了存檔時載入最新進度（D-338-03 (5)）。
  */
 import type { KittenView } from '@shinuan/adoption-flow';
@@ -22,9 +23,10 @@ import {
 } from './adopted-save';
 import { readSnapshot } from './behavior-rive';
 import { createDecisionPlayer, type DecisionPlayer, type PolledPose } from './decision-player';
+import { createDoubleTap } from './double-tap';
 import { createCriticalPusher, createForegroundTicker, createTickRunner, type TickerAppState } from './foreground-ticker';
 import { SAVE_FAILED_MESSAGE, createGameSession, type GameSession, type HomeReturnReason, type NeedsAndCoins } from './game-session';
-import { keepShownNeeds, outcomeFromSession, type InteractKind, type InteractOutcome } from './home-controller';
+import { keepShownNeeds, outcomeFromSession, type HeadTap, type InteractKind, type InteractOutcome } from './home-controller';
 import { bowlActionNeedsConfirm, homeCareView, type BowlAction, type BowlKind, type HomeCareView } from './home-care';
 import { FUTURE_SAVE_NOTICE } from './home-lock';
 import { NO_AFFORDANCES, type HomeAffordances } from './home-motion';
@@ -80,7 +82,7 @@ export interface PetCareHost {
   /** 離開領養（重置、換貓）：停用 session，等寫入結束才完成。 */
   release(): Promise<void>;
   /** 互動結算入口；失敗（儲存失敗／時鐘回撥／存檔版本較新）回 `ok:false` 與提示文字。 */
-  interact(kind: InteractKind): Promise<InteractOutcome>;
+  interact(kind: InteractKind, headTap?: HeadTap): Promise<InteractOutcome>;
   /** 此操作會不會倒掉還能吃的背包食物（須先確認）。 */
   needsBowlConfirm(bowl: BowlKind, action: BowlAction): boolean;
   /** 立即補算到現在並寫回（回前景與冷啟動共用）。 */
@@ -215,23 +217,53 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
     return true;
   };
 
-  const interact = (kind: InteractKind): Promise<InteractOutcome> =>
-    runSerial(async (): Promise<InteractOutcome> => {
+  const headTaps = createDoubleTap();
+  /** 首頁自己播放的互動，以 Game Core 的開始時間辨認；其餘玩家互動照決策顯示。 */
+  let playedAt: number | null = null;
+  let touched: GameSession | null = null;
+  /** 摸、戳、玩耍結算後：這次的動作是否由決策播放（翻肚、醒來、還沒輪到或早就在播的互動）。 */
+  const playsByDecision = (sess: GameSession, startedBefore: number | null): boolean => {
+    const { activeCategory, activeVariant, activeStartedAt } = sess.getEngine().getBehaviorState();
+    if (activeCategory === 'SLEEP_MODE') return true;
+    if (activeCategory !== 'PLAYER_INTERACTION') return false;
+    const byHome = activeVariant !== 'PET_DOUBLE_TAP' && (activeStartedAt !== startedBefore || activeStartedAt === playedAt);
+    playedAt = byHome ? activeStartedAt : null;
+    return !byHome;
+  };
+
+  const interact = (kind: InteractKind, headTap?: HeadTap): Promise<InteractOutcome> => {
+    const tapped = headTap === undefined ? null : deps.sampleClock().then((s) => s.wallMs, () => null);
+    return runSerial(async (): Promise<InteractOutcome> => {
       const sess = sessions.getSession();
       if (sess === null || !(await pullExternal(sess))) return { ok: false, message: futureLocked ? FUTURE_SAVE_NOTICE : SAVE_FAILED_MESSAGE };
+      if (sess !== touched) {
+        touched = sess;
+        playedAt = null;
+        headTaps.reset();
+      }
+      const animated = kind === 'pet' || kind === 'poke' || kind === 'play';
+      const tapAt = await tapped;
+      const second = tapAt !== null && headTaps.isSecond(tapAt);
+      if (headTap === 'busy' && !second) return { ok: true, hiss: false, shown: true };
       let sample: SaveClockSample;
       try {
         sample = await deps.sampleClock();
       } catch (e) {
         return { ok: false, message: `無法取得裝置時鐘：${errorText(e)}` };
       }
-      const r = await sess.applyInteraction(kind, sample);
+      const before = sess.getEngine().getBehaviorState();
+      const r = await sess.applyInteraction(kind, sample, second ? 'double_tap' : undefined);
+      if (tapAt !== null) headTaps.note(tapAt, r.ok && r.outcome?.status === 'executed');
+      else if (animated) headTaps.reset();
       showNeeds(r.needsAndCoins);
       showCare(sess, sample);
       syncCritical();
-      if (kind !== 'pet' && kind !== 'poke' && kind !== 'play') idlePlayer?.pollNow(); // 放碗後貓可能立刻去吃
-      return outcomeFromSession(r);
+      const outcome = outcomeFromSession(r);
+      const shown = animated && outcome.ok && playsByDecision(sess, before.activeCategory === 'PLAYER_INTERACTION' ? before.activeStartedAt : null);
+      if (!animated || shown) idlePlayer?.pollNow(); // 放碗後貓可能立刻去吃；反應由決策播放
+      return outcome.ok && shown ? { ...outcome, shown } : outcome;
     });
+  };
 
   /** 補算到現在（D-263-36、38；不設上限、不限制時間調快）；`write` 為 false 時只更新記憶體。 */
   const catchUp = (write: boolean): Promise<void> =>
@@ -316,7 +348,8 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       const seen = readSnapshot(sess, now);
       const actual = seen.display.isHealthCritical;
       const snapshot = { ...seen, display: { ...seen.display, isHealthCritical: deps.displayCritical?.(actual) ?? actual } };
-      const { pose, nextAt } = resolveHomePose(snapshot, sess.getEngine().getBehaviorState().activeCategory, now, previousCore, caps, jumpsDone);
+      const { activeCategory, activeStartedAt } = sess.getEngine().getBehaviorState();
+      const { pose, nextAt } = resolveHomePose(snapshot, activeCategory, now, previousCore, caps, jumpsDone, activeStartedAt === playedAt);
       previousCore = pose.rive.coreAnimIndex;
       return { pose, nextAt, now };
     });
