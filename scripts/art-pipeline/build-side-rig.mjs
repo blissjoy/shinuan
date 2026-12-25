@@ -506,7 +506,7 @@ async function main(argv) {
   const queue = GROUPS.map((g, i) => [g, i]).filter(([g]) => !only || g.join(':').startsWith(only));
   if (!queue.length) throw new Error(`沒有符合的零件群：${only}`);
   const jobs = Math.min(queue.length, Math.max(1, Number(opt('--jobs') ?? 3)));
-  mkdirSync(outDir, { recursive: true });
+  if (!verify) mkdirSync(outDir, { recursive: true });
   /** @type {any[][]} */
   const results = [];
   const bad = [];

@@ -4021,11 +4021,11 @@
         "evidence": [
           {
             "kind": "po-statement",
-            "summary": "PO 核准使用之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "summary": "PO 事後聲明：AI 生成素材的使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
             "ref": {
               "type": "po-decision",
-              "task": "SHINUAN-ART-SIDEWALK-03",
-              "decision": "D22"
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
             },
             "recordedAt": "2026-12-25",
             "capturedFrom": "after-the-fact-statement",
@@ -4118,11 +4118,11 @@
         "evidence": [
           {
             "kind": "po-statement",
-            "summary": "PO 核准使用之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "summary": "PO 事後聲明：AI 生成素材的使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
             "ref": {
               "type": "po-decision",
-              "task": "SHINUAN-ART-SIDEWALK-03",
-              "decision": "D22"
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
             },
             "recordedAt": "2026-12-25",
             "capturedFrom": "after-the-fact-statement",
