@@ -22,6 +22,8 @@ class StageResult(val cacheKey: String, val warnings: List<CompositorWarning>)
 class NativeCompositorEngine(
   private val source: MasterSource,
   private val scheduler: CompositorScheduler = CompositorScheduler(),
+  /** 側面零件來源（#292 A-2）；null 時要求側面槽會以缺整組素材失敗。 */
+  private val sideAssets: SideAssetPool? = null,
 ) : AutoCloseable {
   companion object {
     const val CARD_RESOLUTION = 256
@@ -123,6 +125,8 @@ class NativeCompositorEngine(
   /**
    * 同步串流合成舞台槽位（1024）：預設 17 槽；[includePoseSlots] 為 true 時額外串流合成 7 張姿勢槽（共 24 槽）。
    * 每個槽位完成即回呼，回呼後引擎不再持有該影像；該槽位之毛皮計畫於回呼前即釋放，不與 PNG 編碼同時佔用記憶體。
+   * [includeSideSlots] 為 true 時最後再串流 20 張側面槽（尺寸由側面資產池決定）；
+   * 素材缺任一張即在輸出任何槽之前拋 ASSET_MISSING。
    * 結束時（正常返回或拋出例外，含取消）解除 1024 池使用登記；無其他執行中舞台合成時整池釋放。
    */
   fun composeStageSlots(
@@ -130,8 +134,10 @@ class NativeCompositorEngine(
     appearance: CatAppearance,
     token: CancelToken = CancelToken.NONE,
     includePoseSlots: Boolean = false,
+    includeSideSlots: Boolean = false,
     onSlot: (slotName: String, image: RgbaImage) -> Unit,
   ): StageResult {
+    val side = if (includeSideSlots) requireCompleteSideAssets(sideAssets) else null
     val c = acquireStageCore()
     try {
       val prepared = c.prepare(appearance, includePoseSlots)
@@ -145,6 +151,13 @@ class NativeCompositorEngine(
           c.pool.releaseFurPlans()
         }
         onSlot(slot, image)
+      }
+      if (side != null) {
+        val composer = SideCompositor(side, prepared, token)
+        for (slot in CompositorConstants.SIDE_SLOT_NAMES) {
+          token.throwIfCancelled()
+          onSlot(slot, composer.composeSlot(slot))
+        }
       }
       return StageResult(cacheKey, prepared.warnings)
     } finally {
@@ -165,9 +178,12 @@ class NativeCompositorEngine(
     cacheKey: String,
     appearance: CatAppearance,
     includePoseSlots: Boolean = false,
+    includeSideSlots: Boolean = false,
     onSlot: (slotName: String, image: RgbaImage) -> Unit,
   ): CompletableFuture<StageResult> =
-    scheduler.submit(groupId) { token -> composeStageSlots(cacheKey, appearance, token, includePoseSlots, onSlot) }
+    scheduler.submit(groupId) { token ->
+      composeStageSlots(cacheKey, appearance, token, includePoseSlots, includeSideSlots, onSlot)
+    }
 
   /** 取消 groupId：佇列中者以 ERR_COMPOSE_CANCELLED 拒絕，執行中者於層間檢查點中止。 */
   fun cancelGroup(groupId: String): Pair<Int, Int> = scheduler.cancelGroup(groupId)

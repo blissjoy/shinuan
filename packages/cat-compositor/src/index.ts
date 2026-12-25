@@ -12,6 +12,8 @@ export * from './canonical-json';
 export * from './sha256';
 export * from './options';
 export * from './asset-pool';
+export * from './side-assets';
 export * from './compositor';
 export * from './warning-predictor';
+export * from './side-preload';
 export * from './widget-snapshot';

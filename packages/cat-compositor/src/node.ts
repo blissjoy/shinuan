@@ -13,6 +13,7 @@ import {
   type CreateCatAssetPoolOptions,
 } from './asset-pool';
 import type { RgbaImage } from './raster';
+import { createCatSideAssetPool, type CatSideAssetPool } from './side-assets';
 
 const { PNG } = pngjs;
 
@@ -70,4 +71,15 @@ export function loadCatAssetPoolFromDirectories(
     }
   }
   return createCatAssetPool(entries, options);
+}
+
+/** 讀取 `assets/cats/side_rig/` 建立側面資產池；此時只列檔名，合成用到時才解碼。 */
+export function loadCatSideAssetPoolFromDirectory(dir: string, options: CreateCatAssetPoolOptions = {}): CatSideAssetPool {
+  return createCatSideAssetPool({
+    names: readdirSync(dir)
+      .filter((f) => extname(f).toLowerCase() === '.png')
+      .map((f) => basename(f, extname(f))),
+    load: (name) => decodePng(readFileSync(join(dir, `${name}.png`))),
+    ...options,
+  });
 }
