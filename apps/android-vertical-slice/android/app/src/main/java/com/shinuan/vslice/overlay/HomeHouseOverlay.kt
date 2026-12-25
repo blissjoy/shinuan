@@ -164,6 +164,8 @@ internal class HomeHouseOverlay(private val context: Context, private val window
     private var progress = 0f
     private var animator: ValueAnimator? = null
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val rect = RectF()
+
     fun setNear(value: Boolean) {
       near = value
       val end = if (value) 1f else 0f
