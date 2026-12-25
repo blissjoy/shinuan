@@ -592,12 +592,12 @@ describe('自己出門與叫回家（#370）', () => {
     const at = slotTime(true);
     const p = await away(at);
     expect(await p.host.checkOuting(kittenB.kitten.kittenId, true)).toBe(false);
-    await p.host.recordCalledHome(kittenB.kitten.kittenId);
+    await p.host.recordHomeReturn(kittenB.kitten.kittenId, 'called');
     expect(p.io.sets).toBe(0);
     const text = JSON.stringify({ ...JSON.parse(saved(catA)), adoptedSaveVersion: 99 });
     const locked = await away(at, new Map([[ADOPTED_STORAGE_KEY, text]]));
     expect(await locked.host.checkOuting(idA, true)).toBe(false);
-    await locked.host.recordCalledHome(idA);
+    await locked.host.recordHomeReturn(idA, 'called');
     expect(locked.store.get(ADOPTED_STORAGE_KEY)).toBe(text);
   });
 
@@ -605,10 +605,44 @@ describe('自己出門與叫回家（#370）', () => {
     const at = slotTime(true);
     const p = await away(at);
     p.io.fail = true;
-    await p.host.recordCalledHome(idA);
+    await p.host.recordHomeReturn(idA, 'called');
     expect(p.pet()!.homeDoor!.lastCheckedSlot).toBe(homeDoorSlot(at) + 1);
     p.io.fail = false;
     expect(await p.host.checkOuting(idA, true)).toBe(false);
+    expect(slotOf(p.store)).toBe(homeDoorSlot(at) + 1);
+  });
+
+  it('自己回家吃喝：只用掉離開當下的時段，下一個時段重新判定；上鎖則留在家', async () => {
+    const at = slotTime(true) - HOME_DOOR_SLOT_MS;
+    const p = await away(at);
+    await p.host.recordHomeReturn(idA, 'self_feeding');
+    expect(slotOf(p.store)).toBe(homeDoorSlot(at));
+    expect(await p.host.checkOuting(idA, true)).toBe(false);
+    p.io.now = at + HOME_DOOR_SLOT_MS;
+    expect(await p.host.checkOuting(idA, true)).toBe(true);
+
+    const locked = stateOf(catA, (s) => ({ ...s, pet: { ...s.pet, homeDoor: { locked: true, lastCheckedSlot: null } } }));
+    const q = await away(at, new Map([[ADOPTED_STORAGE_KEY, saved(catA, locked)]]));
+    await q.host.recordHomeReturn(idA, 'self_feeding');
+    q.io.now = at + HOME_DOOR_SLOT_MS;
+    expect(await q.host.checkOuting(idA, true)).toBe(false);
+  });
+
+  it('回家時間以呼叫當下為準：排在其他工作後面也不會延後', async () => {
+    const at = slotTime(true);
+    const p = await away(at);
+    const outing = p.host.checkOuting(kittenB.kitten.kittenId, true);
+    const recorded = p.host.recordHomeReturn(idA, 'self_feeding');
+    p.io.now = at + HOME_DOOR_SLOT_MS;
+    await Promise.all([outing, recorded]);
+    expect(slotOf(p.store)).toBe(homeDoorSlot(at));
+  });
+
+  it('等待回家途中叫回：以叫回為準，之後的紀錄不往回改', async () => {
+    const at = slotTime(true);
+    const p = await away(at);
+    await p.host.recordHomeReturn(idA, 'called');
+    await p.host.recordHomeReturn(idA, 'self_feeding');
     expect(slotOf(p.store)).toBe(homeDoorSlot(at) + 1);
   });
 });
