@@ -1,7 +1,7 @@
 package com.shinuan.vslice.overlay.motion
 
 /**
- * L2 狀態（#324）：不可變資料，欄位同 `packages/motion-physics/src/state.ts`（19 個）。時間以秒保存。
+ * L2 狀態（#324）：不可變資料，欄位同 `packages/motion-physics/src/state.ts`（20 個）。時間以秒保存。
  */
 data class MotionState(
   val phase: MotionPhase,
@@ -16,6 +16,7 @@ data class MotionState(
   val screen: ScreenBounds?,
   val phaseTimerSec: Double,
   val reverseTimerSec: Double,
+  val turnPauseSec: Double,
   val jumpTargetId: String?,
   val jumpTargetXNorm: Double,
   val jumpTargetFootYNorm: Double,
@@ -39,6 +40,7 @@ fun createMotionState(initialCenterXNorm: Double, initialFootYNorm: Double): Mot
   screen = null,
   phaseTimerSec = 0.0,
   reverseTimerSec = 0.0,
+  turnPauseSec = 0.0,
   jumpTargetId = null,
   jumpTargetXNorm = initialCenterXNorm,
   jumpTargetFootYNorm = initialFootYNorm,

@@ -386,12 +386,55 @@ describe('生命動畫（setMotionMode／tickMotion）', () => {
     stage.setMotionMode(true, false);
     stage.applyAction({ ...ZERO_PATCH, coreAnimIndex: 1, lookX: 0.3, turnDir: 0.7, tailStateIndex: 1 });
     expect(prop('lookX').value).toBe(0.3);
-    expect(prop('turnDir').value).toBe(0.7);
+    expect(prop('turnDir').value).toBe(0); // 轉身從目前角度平滑轉過去（#291）
     expect(prop('tailStateIndex').value).toBe(1);
+    stage.tickMotion(50);
+    expect(prop('turnDir').value).toBeGreaterThan(0);
+    expect(prop('turnDir').value).toBeLessThan(0.2);
     for (let i = 0; i < 200; i++) stage.tickMotion(50);
     expect(prop('lookX').value).toBe(0.3);
     expect(prop('turnDir').value).toBe(0.7);
     expect(prop('tailStateIndex').value).toBe(1);
+    stage.dispose();
+  });
+
+  it('#291：走路轉身與歪頭平滑，停下後平滑回正；跳躍直接翻面；減少動態立即到位', async () => {
+    const { stage, prop } = await mount();
+    const turn = (): number => prop('turnDir').value as number;
+    const pose = (coreAnimIndex: number, localMotionIndex = 0) => ({
+      coreAnimIndex, localMotionIndex, isSleeping: false, tailStateIndex: 0, eyelidExprIndex: 0, mouthExprIndex: 0,
+    });
+    const ticks = (n: number): void => {
+      for (let i = 0; i < n; i++) stage.tickMotion(50);
+    };
+    stage.setMotionMode(true, false);
+    stage.applyPose(pose(1));
+    stage.setTurn(-0.8);
+    ticks(1);
+    expect(turn()).toBeLessThan(0);
+    expect(turn()).toBeGreaterThan(-0.2);
+    ticks(40);
+    expect(turn()).toBe(-0.8);
+    stage.applyPose(pose(0));
+    expect(turn()).toBe(-0.8);
+    ticks(1);
+    expect(turn()).toBeGreaterThan(-0.8);
+    ticks(25);
+    expect(turn()).toBeCloseTo(0, 1);
+    for (const [local, value] of [[2, 0.8], [3, 1], [4, 0.8]] as const) {
+      stage.applyPose(pose(0, local));
+      stage.setTurn(value);
+      expect(turn()).toBe(value);
+    }
+    stage.applyPose(pose(0));
+    expect(turn()).toBe(0);
+    stage.applyAction({ ...ZERO_PATCH, coreAnimIndex: 5, petTilt: 0.5 });
+    expect(prop('petTilt').value).toBe(0);
+    ticks(40);
+    expect(prop('petTilt').value).toBe(0.5);
+    stage.setMotionMode(true, true);
+    stage.applyAction({ ...ZERO_PATCH });
+    expect(prop('petTilt').value).toBe(0);
     stage.dispose();
   });
 

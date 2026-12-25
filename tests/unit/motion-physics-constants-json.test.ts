@@ -13,9 +13,9 @@ describe('motion-constants.json 與 constants.ts', () => {
     expect(parsed.schemaVersion).toBe(1);
   });
 
-  it('匯出鍵集合與 JSON 完全一致（16 個）', () => {
+  it('匯出鍵集合與 JSON 完全一致（20 個）', () => {
     expect(Object.keys(constants).sort()).toEqual(Object.keys(parsed.constants).sort());
-    expect(Object.keys(parsed.constants)).toHaveLength(16);
+    expect(Object.keys(parsed.constants)).toHaveLength(20);
   });
 
   it('每個常數值完全相等（不用容差）', () => {

@@ -132,6 +132,9 @@ class DesktopBehaviorEngine internal constructor(
   /** 拖曳、落下、蓄力、空中、落地擠壓期間為 true：畫面由 L2 相位寫入負責，回覆先保留。 */
   private var physicsOwnsPose = false
 
+  /** 走路正在減速，停穩後才換成下一個動作；期間到達的回覆先保留（#291）。 */
+  private var stopping = false
+
   /** 本次落下是否以實際高度比回報（拖曳放手、平台消失）；啟動、尺寸變更、錯誤復原為 false，回報 0。 */
   private var reportDropHeight = false
 
@@ -163,10 +166,11 @@ class DesktopBehaviorEngine internal constructor(
   /** 體型版面（骨架切換與點擊範圍）；須在 [start] 前設定，每次放養不變。 */
   internal var body: OverlayBody = OverlayBody.NORMAL
 
-  /** 減少動態（系統動畫縮放 0）：只眨眼、不張望。 */
+  /** 減少動態（系統動畫縮放 0）：只眨眼、不張望；轉身與歪頭立即到位。 */
   fun setReducedMotion(reduced: Boolean) {
     if (reducedMotion == reduced) return
     reducedMotion = reduced
+    playback.setReducedMotion(reduced)
     if (lifeOn) life.reset(true, reduced)
   }
 
@@ -286,7 +290,13 @@ class DesktopBehaviorEngine internal constructor(
     touchSeqs.removeAll { it <= seq }
     if (simple) return
     val reply = HeldReply(outcome, touchCaused)
-    if (motion == null || physicsOwnsPose) held = reply else applyReply(reply)
+    if (motion == null || physicsOwnsPose || (stopping && !touchCaused)) {
+      held = reply
+      return
+    }
+    if (stopping) held = null // 觸碰的回覆較新，取代等待中的回覆並立刻反應
+    stopping = false
+    applyReply(reply)
   }
 
   // ---- 主迴圈 ----
@@ -306,7 +316,9 @@ class DesktopBehaviorEngine internal constructor(
     if (dtMs <= 0) return
     val prev = motion ?: return
     react(prev, step(dtMs, intent), emitMotion = true, dropHeightOnFall = true)
-    if (physicsOwnsPose && motion?.phase == MotionPhase.GROUNDED) onGrounded() // 擠壓結束（LANDING_SQUASH→GROUNDED）
+    // 擠壓結束（LANDING_SQUASH→GROUNDED），或走路已停穩
+    if ((physicsOwnsPose || stopping) && motion?.phase == MotionPhase.GROUNDED) onGrounded()
+    playback.tick(dtMs.toDouble())
 
     client.checkTimeouts()
     syncSimpleMode()
@@ -358,6 +370,11 @@ class DesktopBehaviorEngine internal constructor(
     val reply = r.outcome.reply
     val key = DecisionKey(reply.decision.animationId, reply.startedAt)
     val isNew = key != applied
+    if (isNew && !r.touchCaused && motion?.phase == MotionPhase.WALKING) {
+      held = r
+      stopGently()
+      return
+    }
     if (isNew && !r.touchCaused) clearReaction()
     applied = key
     followUpRive = null
@@ -422,6 +439,12 @@ class DesktopBehaviorEngine internal constructor(
     if (motion?.phase == MotionPhase.WALKING) step(0, MotionIntent.Hold)
   }
 
+  /** 先減速再停；停穩後由 [onGrounded] 接下一個動作。 */
+  private fun stopGently() {
+    intent = MotionIntent.Stop
+    stopping = true
+  }
+
   /** 只寫與上一筆不同的欄位，避免每次詢問都打斷張望中的尾巴與視線。 */
   private fun writeRive(next: BridgeRiveValues) {
     val old = shownRive
@@ -438,7 +461,7 @@ class DesktopBehaviorEngine internal constructor(
   /** 朝向、視線、歪頭（回覆不含這些欄位）：走路朝移動方向，其餘歸零；本地反應進行中保留視線與歪頭。 */
   private fun writeStance() {
     val m = motion
-    if (m != null && m.phase == MotionPhase.WALKING) playback.onFacingChanged(m.facing) else setNum("turnDir", 0f)
+    if (m != null && m.phase == MotionPhase.WALKING) playback.onFacingChanged(m.facing) else playback.setTurn(0f)
     if (reactionUntilMs == null) writeReaction(0f, 0f, 0f)
   }
 
@@ -455,6 +478,7 @@ class DesktopBehaviorEngine internal constructor(
     stopLife()
     clearReaction()
     physicsOwnsPose = true
+    stopping = false
     intent = MotionIntent.Hold
     applied = null
     shownRive = null
@@ -463,6 +487,7 @@ class DesktopBehaviorEngine internal constructor(
 
   private fun onGrounded() {
     physicsOwnsPose = false
+    stopping = false
     if (simple) {
       startSimple(walking = false)
       return
@@ -492,7 +517,7 @@ class DesktopBehaviorEngine internal constructor(
   private fun writeReaction(lookX: Float, lookY: Float, tilt: Float) {
     setNum("lookX", lookX)
     setNum("lookY", lookY)
-    setNum("petTilt", tilt)
+    playback.setTilt(tilt)
   }
 
   // ---- 簡易模式 ----
@@ -511,6 +536,10 @@ class DesktopBehaviorEngine internal constructor(
     simpleWalking = walking
     simpleLeftMs = if (walking) SIMPLE_WALK_MS else SIMPLE_HOLD_MS
     stopLife()
+    if (!walking && motion?.phase == MotionPhase.WALKING) {
+      stopGently()
+      return
+    }
     stopWalking()
     if (walking) {
       intent = MotionIntent.Walk
@@ -531,7 +560,7 @@ class DesktopBehaviorEngine internal constructor(
   }
 
   private fun tickSimple(dtMs: Int) {
-    if (physicsOwnsPose) return
+    if (physicsOwnsPose || stopping) return
     simpleLeftMs -= dtMs
     if (simpleLeftMs <= 0) {
       startSimple(walking = !simpleWalking)
@@ -568,7 +597,7 @@ class DesktopBehaviorEngine internal constructor(
     life.reset(false, reducedMotion)
     setNum("lookX", 0f)
     setNum("lookY", 0f)
-    if (motion?.phase != MotionPhase.WALKING) setNum("turnDir", 0f)
+    playback.clearLifeTurn()
     shownRive?.let { setNum("tailStateIndex", it.tailStateIndex.toFloat()) }
   }
 
@@ -612,9 +641,11 @@ class DesktopBehaviorEngine internal constructor(
     if (prev.phase != MotionPhase.WALKING && now.phase == MotionPhase.WALKING) {
       playback.onFacingChanged(now.facing) // L2 重新開始走路（重抽方向）：畫面朝向與移動方向一致
     }
-    if (prev.phase == MotionPhase.WALKING && now.phase == MotionPhase.WALKING) {
-      if (now.reverseTimerSec > prev.reverseTimerSec) playback.onFacingChanged(-prev.moveDir) // 奔跑折返
-      if (out.events.any { it is MotionEvent.WalkReachedEdge }) playback.onFacingChanged(now.facing)
+    if (prev.phase == MotionPhase.WALKING && now.phase == MotionPhase.WALKING && now.facing != prev.facing) {
+      playback.onFacingChanged(now.facing) // 奔跑折返或到平台邊
+    }
+    if (emitMotion && prev.phase == MotionPhase.WALKING && now.phase == MotionPhase.GROUNDED) {
+      output.onPosition(centerX, footY) // 減速停下的最後一步
     }
     if (emitMotion && prev.phase == now.phase &&
       (now.phase == MotionPhase.WALKING || now.phase == MotionPhase.JUMP_AIR || now.phase == MotionPhase.FALLING)

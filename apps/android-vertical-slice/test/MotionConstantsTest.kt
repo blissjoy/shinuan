@@ -26,6 +26,10 @@ class MotionConstantsTest {
       "MAX_JUMP_DX_RATIO" to MotionConstants.MAX_JUMP_DX_RATIO,
       "WALK_SPEED_CATS_PER_SEC" to MotionConstants.WALK_SPEED_CATS_PER_SEC,
       "RUN_SPEED_CATS_PER_SEC" to MotionConstants.RUN_SPEED_CATS_PER_SEC,
+      "WALK_ACCEL_CATS_PER_SEC2" to MotionConstants.WALK_ACCEL_CATS_PER_SEC2,
+      "RUN_ACCEL_CATS_PER_SEC2" to MotionConstants.RUN_ACCEL_CATS_PER_SEC2,
+      "EDGE_TURN_PAUSE_S" to MotionConstants.EDGE_TURN_PAUSE_S,
+      "RUN_REVERSE_PAUSE_S" to MotionConstants.RUN_REVERSE_PAUSE_S,
       "RUN_REVERSE_MIN_S" to MotionConstants.RUN_REVERSE_MIN_S,
       "RUN_REVERSE_SPAN_S" to MotionConstants.RUN_REVERSE_SPAN_S,
       "NARROW_TILE_MIN_WIDTH_RATIO" to MotionConstants.NARROW_TILE_MIN_WIDTH_RATIO,
@@ -34,7 +38,7 @@ class MotionConstantsTest {
       "SAME_HEIGHT_EPSILON_PX" to MotionConstants.SAME_HEIGHT_EPSILON_PX,
       "SCREEN_FLOOR_Y_NORM" to MotionConstants.SCREEN_FLOOR_Y_NORM,
     )
-    assertEquals(16, json.size)
+    assertEquals(20, json.size)
     assertEquals(json.keys, kotlin.keys)
     for ((name, expected) in json) {
       assertEquals(name, expected, kotlin.getValue(name), 0.0)

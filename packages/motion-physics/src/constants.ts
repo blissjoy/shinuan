@@ -1,5 +1,5 @@
 /**
- * L2 移動物理常數（#324）。全部照搬 Kotlin 懸浮窗現行值，不新增、不調整數值。
+ * L2 移動物理常數。#324 的值照搬當時的 Kotlin 懸浮窗；加速度與折返停頓由 #291 新增。
  * Kotlin 路徑前綴 K ＝ apps/android-vertical-slice/android/app/src/main/java/com/shinuan/vslice/overlay/
  * 座標正規化（契約 §4 說明 1）：X 除以螢幕寬、Y 除以螢幕高；兩軸不得混算長度。
  */
@@ -30,6 +30,18 @@ export const WALK_SPEED_CATS_PER_SEC = 0.7;
 
 /** 奔跑速度（貓寬/s；D-263-41，Kotlin 名 PLAY_SPEED）。出處：K/DesktopBehaviorEngine.kt:70 `PLAY_SPEED_CATS_PER_SEC = 1.6f`。 */
 export const RUN_SPEED_CATS_PER_SEC = 1.6;
+
+/** 走路起步與停步的加速度（貓寬/s²）；約 0.35 秒到全速（#291）。 */
+export const WALK_ACCEL_CATS_PER_SEC2 = 2;
+
+/** 奔跑起步與停步的加速度（貓寬/s²）；約 0.35 秒到全速（#291）。 */
+export const RUN_ACCEL_CATS_PER_SEC2 = 4.6;
+
+/** 走到平台邊停下後，轉身再出發的停頓（秒，#291）。 */
+export const EDGE_TURN_PAUSE_S = 0.38;
+
+/** 奔跑中途折返的停頓（秒，#291）。 */
+export const RUN_REVERSE_PAUSE_S = 0.18;
 
 /** 奔跑折返間隔下限（秒）。出處：K/DesktopBehaviorEngine.kt:487、:589 `0.8f + rng.nextFloat() * 0.8f`。 */
 export const RUN_REVERSE_MIN_S = 0.8;

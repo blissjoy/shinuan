@@ -112,7 +112,8 @@ export interface MotionWorld {
 
 /** L2 唯一的「想做什麼」輸入，由編排自 L1 decision 映射（映射表見 §5.2）。 */
 export type MotionIntent =
-  | { readonly kind: 'hold' }                                      // 原地（idle/sit/sleep/eat/pet/loaf…）
+  | { readonly kind: 'hold' }                                      // 原地（idle/sit/sleep/eat/pet/loaf…）；走路中立即停住
+  | { readonly kind: 'stop' }                                      // 走路中先減速，停穩後才轉 grounded；其餘相位等同 hold（#291）
   | { readonly kind: 'walk' }                                      // 在目前平台上走動
   | { readonly kind: 'run' }                                       // 奔跑（run_chase）：1.6 貓寬/s、依注入 rng 折返（O-16，D-263-41）
   | { readonly kind: 'jump_to'; readonly platformId?: string };    // 缺省時由 L2 依注入 rng 自選（D-263-10）
@@ -183,6 +184,7 @@ export function queryAffordances(state: MotionState, world: MotionWorld): Motion
 6. **既有 `packages/mobile-overlay-core`（D-263-44）：** 其 `perch-physics.ts`、`perch-grid.ts` 原為另一份 TS 平台物理（px 座標、小寫 kind），`#324` 改為引用 `@shinuan/motion-physics`，px↔正規化與 kind 大小寫轉換留在 mobile-overlay-core 內；其中單向著陸判定改以像素單位直接呼叫 motion-physics（不先換成正規化），以維持與舊版逐位元相同的邊界結果（D-263-51）；依賴方向只允許 mobile-overlay-core → motion-physics。
 7. **`jump_to` 為一次性意圖：** L2 於 `grounded` 收到 `jump_to` 即起跳；落地回到 `grounded` 後若仍收到 `jump_to` 會再次起跳。編排層／L1 須在收到 `JumpStarted` 後改送非跳躍意圖（如 `hold`／`walk`），L2 不自行去重（`#324` 預審 N-8）。
 8. **輸入前置條件：** `world.screen` 之 `widthPx`／`heightPx`／`catWidthPx` 任一非有限或 ≤0 時，`stepMotion` 沿用前次有效值（比照 Kotlin `setScreen`，`DesktopBehaviorEngine.kt:155-165`）；L2 無 Kotlin 建構預設尺寸，故**首次** `stepMotion` 呼叫端須提供有效螢幕尺寸。`dtMs` 非有限視為 0，並夾至 `[0, MAX_DT_MS]`。
+9. **走路與奔跑的加減速（#291）：** 加速度為走路 2.0、奔跑 4.6 貓寬/s²，全速不變；接近平台邊時先減速，剛好停在 `walkRange` 邊界後才產出 `WalkReachedEdge`、轉身並停頓 0.38 秒；奔跑中途折返先減速停下，再轉身並停頓 0.18 秒。速度沿用 `velocityXNormPerSec`，停頓時間存於 `turnPauseSec`。一般換動作由編排層送 `stop`，停穩後才換姿勢；回應觸碰、睡覺或減少動態時送 `hold`，立即停住。第 2 點「數值常數照搬」指 `#324` 移植當時的常數，本點為其後新增。
 
 ## 5. L3 播放輸入與映射
 

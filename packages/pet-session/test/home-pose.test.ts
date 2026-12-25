@@ -74,6 +74,7 @@ const poseOf = (key: string, over: Partial<HomePose> = {}): HomePose => ({
   key,
   isSleeping: false,
   motion: 'hold',
+  stopNow: false,
   iconId: null,
   rive: { coreAnimIndex: 2, localMotionIndex: 0, isSleeping: false, tailStateIndex: 0, eyelidExprIndex: 0, mouthExprIndex: 0 },
   ...over,

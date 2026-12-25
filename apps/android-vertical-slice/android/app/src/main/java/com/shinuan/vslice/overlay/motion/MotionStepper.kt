@@ -32,6 +32,7 @@ object MotionStepper {
     var screen = s.screen
     var phaseTimerSec = s.phaseTimerSec
     var reverseTimerSec = s.reverseTimerSec
+    var turnPauseSec = s.turnPauseSec
     var jumpTargetId = s.jumpTargetId
     var jumpTargetXNorm = s.jumpTargetXNorm
     var jumpTargetFootYNorm = s.jumpTargetFootYNorm
@@ -42,7 +43,7 @@ object MotionStepper {
 
     fun toState() = MotionState(
       phase, centerXNorm, footYNorm, velocityXNormPerSec, velocityYNormPerSec, facing, moveDir, locomotion,
-      platformId, screen, phaseTimerSec, reverseTimerSec, jumpTargetId, jumpTargetXNorm, jumpTargetFootYNorm,
+      platformId, screen, phaseTimerSec, reverseTimerSec, turnPauseSec, jumpTargetId, jumpTargetXNorm, jumpTargetFootYNorm,
       airTimeSec, arcTotalSec, airStartFootYNorm, airSource,
     )
   }
@@ -162,12 +163,25 @@ object MotionStepper {
     events.addAll(after)
   }
 
+  private fun drawReverseTimer(rng: MotionRandom): Double =
+    MotionConstants.RUN_REVERSE_MIN_S + rng.next() * MotionConstants.RUN_REVERSE_SPAN_S
+
   private fun startMove(s: W, run: Boolean, rng: MotionRandom) {
     s.moveDir = if (rng.next() < 0.5) 1 else -1
-    if (run) s.reverseTimerSec = MotionConstants.RUN_REVERSE_MIN_S + rng.next() * MotionConstants.RUN_REVERSE_SPAN_S
+    if (run) s.reverseTimerSec = drawReverseTimer(rng)
     s.facing = s.moveDir
+    s.velocityXNormPerSec = 0.0
+    s.turnPauseSec = 0.0
     s.locomotion = if (run) MotionLocomotion.RUN else MotionLocomotion.WALK
     s.phase = MotionPhase.WALKING
+  }
+
+  /** 停在原地。 */
+  private fun toGrounded(s: W) {
+    s.phase = MotionPhase.GROUNDED
+    s.locomotion = MotionLocomotion.NONE
+    s.velocityXNormPerSec = 0.0
+    s.turnPauseSec = 0.0
   }
 
   private fun applyIntent(s: W, input: MotionStepInput, events: MutableList<MotionEvent>) {
@@ -176,15 +190,12 @@ object MotionStepper {
     val rng = input.rng
     val cur = platformById(world.platforms, s.platformId)
     when (val intent = input.intent) {
-      is MotionIntent.Hold -> {
-        s.phase = MotionPhase.GROUNDED
-        s.locomotion = MotionLocomotion.NONE
-      }
+      is MotionIntent.Hold -> toGrounded(s)
+      is MotionIntent.Stop -> if (s.velocityXNormPerSec == 0.0) toGrounded(s) // 還在動時由 tickMove 減速
       is MotionIntent.Walk, is MotionIntent.Run -> {
         val run = intent is MotionIntent.Run
         if (cur == null || !canWalkOnPlatform(cur, world.screen) || walkRange(cur, world.screen) == null) {
-          s.phase = MotionPhase.GROUNDED
-          s.locomotion = MotionLocomotion.NONE
+          toGrounded(s)
           return
         }
         val want = if (run) MotionLocomotion.RUN else MotionLocomotion.WALK
@@ -208,43 +219,63 @@ object MotionStepper {
         s.phase = MotionPhase.JUMP_PREP
         s.phaseTimerSec = JUMP_PREP_SEC
         s.locomotion = MotionLocomotion.NONE
+        s.velocityXNormPerSec = 0.0
         s.facing = if (tx >= s.centerXNorm) 1 else -1
         events.add(MotionEvent.JumpStarted(target.id))
       }
     }
   }
 
+  /** 已停住：轉身，停頓後才往回走。 */
+  private fun turnAround(s: W, dir: Int, pauseSec: Double, rng: MotionRandom) {
+    s.velocityXNormPerSec = 0.0
+    s.moveDir = dir
+    s.facing = dir
+    s.turnPauseSec = pauseSec
+    if (s.locomotion == MotionLocomotion.RUN && s.reverseTimerSec <= 0) s.reverseTimerSec = drawReverseTimer(rng)
+  }
+
+  /** 走路與奔跑一步：起步加速、停步與折返先減速，到平台邊剛好停住（#291）。 */
   private fun tickMove(s: W, dt: Double, input: MotionStepInput, events: MutableList<MotionEvent>) {
     val world = input.world
     val cur = platformById(world.platforms, s.platformId)
     val range = if (cur != null) walkRange(cur, world.screen) else null
     if (range == null) {
-      s.phase = MotionPhase.GROUNDED
-      s.locomotion = MotionLocomotion.NONE
+      toGrounded(s)
       return
     }
     val catW = world.screen.catWidthPx / world.screen.widthPx
     val run = s.locomotion == MotionLocomotion.RUN
-    val speed = catW * (if (run) MotionConstants.RUN_SPEED_CATS_PER_SEC else MotionConstants.WALK_SPEED_CATS_PER_SEC)
-    if (run) {
-      s.reverseTimerSec -= dt
-      if (s.reverseTimerSec <= 0) {
-        s.moveDir = if (s.moveDir == 1) -1 else 1
-        s.reverseTimerSec = MotionConstants.RUN_REVERSE_MIN_S + input.rng.next() * MotionConstants.RUN_REVERSE_SPAN_S
-        s.facing = s.moveDir
-      }
+    val accel = catW * (if (run) MotionConstants.RUN_ACCEL_CATS_PER_SEC2 else MotionConstants.WALK_ACCEL_CATS_PER_SEC2)
+    val stopping = input.intent is MotionIntent.Stop
+
+    if (s.turnPauseSec > 0) {
+      s.turnPauseSec -= dt
+      return
     }
-    s.centerXNorm += s.moveDir * speed * dt
-    if (s.centerXNorm <= range.lo) {
-      s.centerXNorm = range.lo
-      s.moveDir = 1
-      s.facing = 1
+    if (run && !stopping) s.reverseTimerSec -= dt
+    val braking = stopping || (run && s.reverseTimerSec <= 0)
+
+    // 速度大小：依加速度趨近目標，並不得超過在平台邊停得住的速度。
+    val before = Math.abs(s.velocityXNormPerSec)
+    val toEdge = Math.max(0.0, if (s.moveDir == 1) range.hi - s.centerXNorm else s.centerXNorm - range.lo)
+    val wanted = if (braking) {
+      Math.max(0.0, before - accel * dt)
+    } else {
+      Math.min(before + accel * dt, catW * (if (run) MotionConstants.RUN_SPEED_CATS_PER_SEC else MotionConstants.WALK_SPEED_CATS_PER_SEC))
+    }
+    val speed = Math.min(wanted, Math.sqrt(2 * accel * toEdge))
+    s.velocityXNormPerSec = s.moveDir * speed
+    val reachedEdge = speed * dt >= toEdge
+    s.centerXNorm = if (reachedEdge) (if (s.moveDir == 1) range.hi else range.lo) else s.centerXNorm + s.moveDir * speed * dt
+
+    if (stopping) {
+      if (speed == 0.0 || reachedEdge) toGrounded(s)
+    } else if (reachedEdge) {
+      turnAround(s, -s.moveDir, MotionConstants.EDGE_TURN_PAUSE_S, input.rng)
       events.add(MotionEvent.WalkReachedEdge)
-    } else if (s.centerXNorm >= range.hi) {
-      s.centerXNorm = range.hi
-      s.moveDir = -1
-      s.facing = -1
-      events.add(MotionEvent.WalkReachedEdge)
+    } else if (braking && speed == 0.0) {
+      turnAround(s, -s.moveDir, MotionConstants.RUN_REVERSE_PAUSE_S, input.rng)
     }
   }
 

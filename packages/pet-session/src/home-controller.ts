@@ -89,7 +89,7 @@ export interface HomeControllerDeps {
   /** 走動時的轉身值（-1～1）；只在移動姿勢已套用後呼叫。 */
   turn?: (turnDir: number) => Promise<unknown>;
   /** 走動所需的時間、逐格計時與位置；未提供時貓不移動。 */
-  motion?: Omit<HomeMotionDeps, 'onTurn' | 'onJumpPhase' | 'onLanded'>;
+  motion?: Omit<HomeMotionDeps, 'onTurn' | 'onJumpPhase' | 'onLanded' | 'onStopped'>;
   /** 跳躍結束，或目前無法跳：Game Core 的跳躍決策可以結束了。 */
   onLanded?: () => void;
   /** 互動結算入口（App 接 Game Session；#325 橋接亦經同一入口）。未提供時只做動畫。 */
@@ -131,6 +131,7 @@ function poseOfJump(phase: JumpPhase): HomePose {
     key: phase,
     isSleeping: false,
     motion: 'jump',
+    stopNow: true,
     iconId: null,
     rive: { coreAnimIndex: ANIM_IDLE, localMotionIndex, isSleeping: false, tailStateIndex: 0, eyelidExprIndex: 0, mouthExprIndex: 0 },
   };
@@ -145,7 +146,8 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
 
   const syncMotion = (): void => {
     const wanted = state.pose?.motion;
-    motion?.setMode(wanted === 'walk' || wanted === 'run' ? wanted : 'hold');
+    const moving = stoppingPose === null && (wanted === 'walk' || wanted === 'run');
+    motion?.setMode(moving ? wanted : 'hold', stoppingPose !== null && state.pose === stoppingPose);
   };
 
   const emit = (patch: Partial<HomeState>): void => {
@@ -197,6 +199,9 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
   let basePose: HomePose | null = null;
   /** 跳躍途中的姿勢；落地恢復後為 null。 */
   let jumpPose: HomePose | null = null;
+  /** 走路正在減速：停穩前維持走路的樣子，再換成 basePose（#291）。 */
+  let stoppingPose: HomePose | null = null;
+  const shownPose = (): HomePose | null => jumpPose ?? stoppingPose ?? basePose;
   /** 舞台目前停在姿勢上，播動作前須先離開。 */
   let poseOnStage = false;
   /** 舞台上最後套用的姿勢。 */
@@ -216,6 +221,9 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       showPose();
     },
     onLanded: () => deps.onLanded?.(),
+    onStopped: () => {
+      if (stoppingPose !== null) enterBasePose();
+    },
   });
   const isFree = (): boolean => state.coreAnimIndex === ANIM_IDLE && actionTimer === null && !state.isSleeping && state.hissing !== true;
   /** 沒有互動時，把目前姿勢（跳躍優先）送到畫面與舞台。 */
@@ -223,6 +231,14 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     if (disposed || basePose === null || deps.applyPose === undefined || !isFree()) return;
     emit(restState());
     void enqueue(rest);
+  };
+  /** 換成目前決策的姿勢；決策是跳躍時開始跳。 */
+  const enterBasePose = (): void => {
+    stoppingPose = null;
+    showPose();
+    if (basePose?.motion !== 'jump') return;
+    if (motion !== null && isFree()) motion.jump();
+    else deps.onLanded?.();
   };
   const leavePose = async (): Promise<void> => {
     if (!poseOnStage) return;
@@ -237,11 +253,11 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     }
     if (!isFree()) return;
     poseOnStage = true;
-    applied = jumpPose ?? basePose;
+    applied = shownPose() ?? basePose;
     await deps.applyPose(applied);
     await writeTurn();
   };
-  const restState = (): Partial<HomeState> => (basePose !== null && deps.applyPose !== undefined ? { pose: jumpPose ?? basePose } : {});
+  const restState = (): Partial<HomeState> => (basePose !== null && deps.applyPose !== undefined ? { pose: shownPose() ?? basePose } : {});
 
   const playTimed = async (index: number, ms: number, region?: TouchRegion): Promise<void> => {
     if (state.coreAnimIndex !== ANIM_IDLE || actionTimer !== null) return; // 播放中：忽略
@@ -410,11 +426,15 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     },
     setBasePose(pose) {
       if (disposed || basePose?.key === pose.key) return;
+      const previous = shownPose();
       basePose = pose;
-      showPose();
-      if (pose.motion !== 'jump') return;
-      if (motion !== null && isFree()) motion.jump();
-      else deps.onLanded?.();
+      if (previous !== null && previous.motion !== pose.motion && !pose.stopNow && isFree() && motion?.isWalking() === true) {
+        if (stoppingPose !== null) return; // 已在減速，停穩後直接換成最新的姿勢
+        stoppingPose = previous;
+        syncMotion();
+        return;
+      }
+      enterBasePose();
     },
     setVisible(value) {
       motion?.setActive(value);

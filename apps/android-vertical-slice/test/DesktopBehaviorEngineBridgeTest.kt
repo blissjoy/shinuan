@@ -169,6 +169,7 @@ class DesktopBehaviorEngineBridgeTest {
     assertEquals("走路尾巴用回覆的值", Pose(core = 1, tail = 5), r.pose())
     assertNotEquals(0f, r.rec.last["turnDir"])
     r.show(FakeBridge.SLEEP)
+    r.app.run(r.e, 0.5f) // 先減速停穩再換姿勢
     assertEquals(BehaviorState.IDLE, r.e.state)
     assertEquals(FakeBridge.SLEEP.pose, r.pose())
     assertEquals(0f, r.rec.last["turnDir"])
@@ -184,6 +185,7 @@ class DesktopBehaviorEngineBridgeTest {
     assertTrue(r.app.sent.size >= asked + 4)
     assertEquals(after, draws)
     r.show(FakeBridge.WALK.copy(startedAt = 99))
+    r.app.run(r.e, 0.5f) // 先減速停穩再重新起步
     assertEquals("新識別重抽方向", after + 1, draws)
   }
 
@@ -204,6 +206,63 @@ class DesktopBehaviorEngineBridgeTest {
     assertEquals(emptyList<Pair<String, Float>>(), resend(FakeBridge.SIT))
     val half = FakeBridge.SIT.copy(pose = FakeBridge.SIT.pose.copy(eyelid = 5))
     assertEquals(listOf("eyelidExprIndex" to 5f), resend(half))
+  }
+
+  /** 走到全速且離邊緣夠遠；回傳全速時每幀的位移。 */
+  private fun walkAtFullSpeed(r: Rig): Float {
+    val full = 0.7f * 340f * 0.05f
+    var x = r.e.centerX
+    var step = 0f
+    r.app.until(r.e) {
+      step = Math.abs(r.e.centerX - x)
+      x = r.e.centerX
+      step > full * 0.99f && x > 400f && x < 680f
+    }
+    return step
+  }
+
+  @Test fun walkSlowsDownThenChangesPose() {
+    val r = Rig().grounded().show(FakeBridge.WALK)
+    walkAtFullSpeed(r)
+    r.app.answer = FakeBridge.SIT
+    val steps = ArrayList<Float>()
+    val cores = ArrayList<Float>()
+    var x = r.e.centerX
+    r.app.until(r.e) {
+      steps.add(Math.abs(r.e.centerX - x))
+      cores.add(r.rec.last.getValue("coreAnimIndex"))
+      x = r.e.centerX
+      r.e.state == BehaviorState.IDLE
+    }
+    assertEquals(FakeBridge.SIT.pose, r.pose())
+    assertTrue("停穩前維持走路姿勢", cores.dropLast(1).all { it == 1f })
+    assertTrue("停下前最後一步已經很慢：$steps", steps.last() < steps.max() * 0.35f)
+    val stopped = r.e.centerX
+    r.app.run(r.e, 1f)
+    assertEquals(stopped, r.e.centerX, 0f)
+  }
+
+  @Test fun touchReplyStopsWalkingAtOnce() {
+    val r = Rig().grounded().show(FakeBridge.WALK)
+    walkAtFullSpeed(r)
+    r.app.answer = FakeBridge.PET
+    r.e.onTap(0.5f, 0.36f)
+    r.app.deliver(r.e)
+    assertEquals(BehaviorState.IDLE, r.e.state)
+    assertEquals(FakeBridge.PET.pose, r.pose())
+    val x = r.e.centerX
+    r.app.run(r.e, 0.5f)
+    assertEquals(x, r.e.centerX, 0f)
+  }
+
+  @Test fun turnAndTiltAreWrittenGradually() {
+    val r = Rig().grounded().show(FakeBridge.WALK)
+    r.app.run(r.e, 2f)
+    r.app.answer = FakeBridge.IDLE.copy(startedAt = 70)
+    r.app.until(r.e) { r.e.state == BehaviorState.IDLE }
+    val turns = r.rec.values("turnDir")
+    assertTrue("相鄰兩次寫入的轉身差：$turns", turns.zipWithNext().all { (a, b) -> Math.abs(a - b) < 0.3f })
+    assertTrue(turns.any { Math.abs(it) > 0.7f })
   }
 
   @Test fun latestReplyDuringPhysicsIsAppliedOnlyWhenGrounded() {
@@ -447,9 +506,10 @@ class DesktopBehaviorEngineBridgeTest {
     assertTrue(r.app.sent.drop(mark).all { it.reason == "touch" && it.stimuli.size == 1 })
   }
 
-  private fun reaction(r: Rig) = listOf("lookX", "lookY", "petTilt").map { r.rec.last[it] ?: 0f }
-  private val backReaction = listOf(-0.35f, 0.15f, -0.35f)
-  private val noReaction = listOf(0f, 0f, 0f)
+  /** 視線立即寫入；歪頭另以平滑輸出（SmoothStanceTest）。 */
+  private fun reaction(r: Rig) = listOf("lookX", "lookY").map { r.rec.last[it] ?: 0f }
+  private val backReaction = listOf(-0.35f, 0.15f)
+  private val noReaction = listOf(0f, 0f)
 
   @Test fun localReactionShowsImmediatelyAndClearsAfter1500ms() {
     val r = Rig().grounded()
@@ -457,8 +517,11 @@ class DesktopBehaviorEngineBridgeTest {
     assertEquals(backReaction, reaction(r))
     r.app.run(r.e, 1.4f)
     assertEquals(backReaction, reaction(r))
+    assertEquals("歪頭已平滑到位", -0.35f, r.rec.last.getValue("petTilt"), 0.05f)
     r.app.run(r.e, 0.15f)
     assertEquals(noReaction, reaction(r))
+    r.app.run(r.e, 3f)
+    assertEquals("歪頭回到原位", 0f, r.rec.last["petTilt"])
   }
 
   @Test fun sleepingOrLocalMotionSendsTouchWithoutLocalReaction() {

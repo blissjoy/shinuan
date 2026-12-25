@@ -11,7 +11,7 @@ export interface MotionState {
   readonly phase: MotionPhase;
   readonly centerXNorm: number;
   readonly footYNorm: number;
-  /** 對應 Kotlin vx（跳躍拋物線用，:614、:631；契約 §4 第 5.3 點） */
+  /** 水平速度：空中為拋物線，走路與奔跑為目前速度（往左為負）；契約 §4 第 5.3 點 */
   readonly velocityXNormPerSec: number;
   readonly velocityYNormPerSec: number;
   readonly facing: -1 | 1;
@@ -26,6 +26,8 @@ export interface MotionState {
   readonly phaseTimerSec: number;
   /** 奔跑折返剩餘時間（秒） */
   readonly reverseTimerSec: number;
+  /** 折返停頓剩餘時間（秒）；大於 0 時已轉身但尚未起步（#291） */
+  readonly turnPauseSec: number;
   readonly jumpTargetId: string | null;
   readonly jumpTargetXNorm: number;
   readonly jumpTargetFootYNorm: number;
@@ -55,6 +57,7 @@ export function createMotionState(initialCenterXNorm: number, initialFootYNorm: 
     screen: null,
     phaseTimerSec: 0,
     reverseTimerSec: 0,
+    turnPauseSec: 0,
     jumpTargetId: null,
     jumpTargetXNorm: initialCenterXNorm,
     jumpTargetFootYNorm: initialFootYNorm,

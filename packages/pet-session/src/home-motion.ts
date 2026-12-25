@@ -117,11 +117,15 @@ export interface HomeMotionDeps {
   readonly onJumpPhase: (phase: JumpPhase | null) => void;
   /** 跳躍已結束，或這次沒有地方可跳：Game Core 的跳躍決策可以結束了。 */
   readonly onLanded: () => void;
+  /** 走路或追逐已停下，貓站穩了。 */
+  readonly onStopped: () => void;
 }
 
 export interface HomeMotion {
-  /** 切換地面移動方式；`hold` 停在原地。跳躍途中會先跳完。 */
-  setMode(mode: HomeMoveMode): void;
+  /** 切換地面移動方式；`hold` 停在原地，[gentle] 時先減速再停。跳躍途中會先跳完。 */
+  setMode(mode: HomeMoveMode, gentle?: boolean): void;
+  /** 正在走路或追逐（含減速中）。 */
+  isWalking(): boolean;
   /** 跳到另一個可站立的位置，由移動物理挑選。 */
   jump(): void;
   /** 首頁看得到時才推進；暫停期間位置與跳躍階段保留。 */
@@ -139,6 +143,8 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
   while (state.phase !== 'grounded');
 
   let mode: HomeMoveMode = 'hold';
+  /** `hold` 時先減速再停。 */
+  let gentleStop = false;
   let active = false;
   let jumpRequested = false;
   let handle: unknown = null;
@@ -147,7 +153,7 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
   deps.position.set(HOME_OFFSET);
 
   const standing = (): boolean => state.phase === 'grounded' || state.phase === 'walking';
-  const moving = (): boolean => active && (mode !== 'hold' || jumpRequested || !standing());
+  const moving = (): boolean => active && (mode !== 'hold' || jumpRequested || !standing() || (gentleStop && state.phase === 'walking'));
   const schedule = (): void => {
     if (handle === null && moving()) handle = deps.requestFrame(tick);
   };
@@ -165,6 +171,7 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
     if (state.phase !== phase && jumpPhaseOf(state.phase) !== jumpPhaseOf(phase)) deps.onJumpPhase(jumpPhaseOf(state.phase));
     if (state.facing !== facing || state.phase !== phase) deps.onTurn(state.facing * (state.phase === 'jump_air' ? AIR_TURN : WALK_TURN));
     if (r.output.events.some((e) => e.type === 'Landed')) deps.onLanded();
+    if (phase === 'walking' && state.phase !== 'walking') deps.onStopped();
   };
 
   const tick = (): void => {
@@ -175,7 +182,7 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
     const dt = Math.min(MAX_DT_MS, Math.max(0, Math.round(now - last)));
     last = now;
     const jumping = jumpRequested && standing();
-    advance(dt, jumping ? { kind: 'jump_to' } : { kind: mode });
+    advance(dt, { kind: jumping ? 'jump_to' : mode === 'hold' && gentleStop ? 'stop' : mode });
     if (jumping) {
       jumpRequested = false;
       if (standing()) deps.onLanded();
@@ -196,11 +203,13 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
   };
 
   return {
-    setMode(next) {
-      if (next === mode) return;
+    setMode(next, gentle = false) {
+      if (next === mode && gentle === gentleStop) return;
       mode = next;
+      gentleStop = gentle;
       refresh();
     },
+    isWalking: () => state.phase === 'walking',
     jump() {
       jumpRequested = true;
       refresh();
