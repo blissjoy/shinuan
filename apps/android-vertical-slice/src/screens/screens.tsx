@@ -15,6 +15,7 @@ import {
   HOME_BALLS,
   HOME_BOWLS,
   HOME_DOOR_RECT,
+  HOME_DOOR_SPRITE,
   HOME_FURNITURE,
   HOME_NIGHT_TINT,
   HOME_SHADOW_LAYERS,
@@ -253,7 +254,7 @@ export function StageBox(props: {
           </React.Fragment>
         ))}
         {door ? (
-          <View pointerEvents="none" style={at(HOME_DOOR_RECT)}>
+          <View pointerEvents="none" style={at(furnitureImageRect(HOME_DOOR_SPRITE))}>
             <HomeDoorArt locked={door.locked} night={sleeping} />
           </View>
         ) : null}

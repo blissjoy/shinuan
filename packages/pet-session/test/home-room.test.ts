@@ -6,6 +6,9 @@ import { describe, expect, it } from 'vitest';
 import { touchRegion } from '../../cat-rive-bridge/src/index';
 import {
   HOME_CAT,
+  HOME_DOOR_PATHS,
+  HOME_DOOR_RECT,
+  HOME_DOOR_SPRITE,
   HOME_FURNITURE,
   HOME_PROPS,
   HOME_ROOM_VIEW,
@@ -97,6 +100,33 @@ describe('首頁家具', () => {
 
   it.each(HOME_FURNITURE)('$id：PNG 尺寸與不透明範圍（alpha > 16）相符', (f) => {
     expect(measure(f.path)).toEqual({ image: f.image, opaque: f.opaque });
+  });
+});
+
+describe('家門（#370）', () => {
+  it('兩張圖尺寸相同，不透明範圍的聯集與擺放資料相符，門框差距不超過 1 px', () => {
+    const [closed, open] = [measure(HOME_DOOR_PATHS.closed), measure(HOME_DOOR_PATHS.open)];
+    expect(closed.image).toEqual(HOME_DOOR_SPRITE.image);
+    expect(open.image).toEqual(HOME_DOOR_SPRITE.image);
+    const [a, b] = [closed.opaque, open.opaque];
+    expect({
+      left: Math.min(a.left, b.left),
+      top: Math.min(a.top, b.top),
+      right: Math.max(a.right, b.right),
+      bottom: Math.max(a.bottom, b.bottom),
+    }).toEqual(HOME_DOOR_SPRITE.opaque);
+    for (const side of ['left', 'top', 'right', 'bottom'] as const) expect(Math.abs(a[side] - b[side]), side).toBeLessThanOrEqual(1);
+  });
+
+  it('等比例、門底貼齊踢腳板，且完全在點擊範圍內', () => {
+    const { opaque, target } = HOME_DOOR_SPRITE;
+    const k = (target.right - target.left) / (opaque.right - opaque.left);
+    expect(Math.abs((opaque.bottom - opaque.top) * k - (target.bottom - target.top))).toBeLessThanOrEqual(1);
+    expect(target.bottom).toBe(1050);
+    expect(target.left).toBeGreaterThanOrEqual(HOME_DOOR_RECT.left);
+    expect(target.top).toBeGreaterThanOrEqual(HOME_DOOR_RECT.top);
+    expect(target.right).toBeLessThanOrEqual(HOME_DOOR_RECT.left + HOME_DOOR_RECT.width);
+    expect(target.bottom).toBeLessThanOrEqual(HOME_DOOR_RECT.top + HOME_DOOR_RECT.height);
   });
 });
 
