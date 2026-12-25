@@ -1,13 +1,13 @@
 # ADR-009：行為決策／移動物理／播放三層邊界
 
-- **狀態：** `PROPOSED（待 Manager 提請 PO 核准；本文件不構成核准）`
+- **狀態：** `ACCEPTED`（PO 已於 2026-12-25 核准，D-263-102；實作 Issue `#323`、`#324`、`#325`、`#338` 與母 Issue `#263` 均已結案）
 - **提案日期：** 2026-12-23（R2 改寫：依 D-263-01～18 及 Gemini 內審 R1 修正）
 - **任務：** `SHINUAN-ART-263`（母 Issue `#263`；本文件立案 Issue `#322`，ART-06-D）
 - **基準：** `master` `3fd4a4a`（PR #327 實際 Base 為 `origin/master` `4d920bf`，已含 `3fd4a4a`）
 - **關聯規格：** Master PRD v2.1.33 §0、§5.1、§5.2、§8.B.1、§8.B.3；[ADR-002](./ADR-002-mobile-native-bridge-architecture.md)；[ADR-008](./ADR-008-android-native-background-compositor.md)；`docs/specs/PHASE-B-RIVE-COMPOSITOR-CONTRACT.md`；型別契約與映射表見 [`docs/architecture/BEHAVIOR-LAYER-CONTRACT.md`](../architecture/BEHAVIOR-LAYER-CONTRACT.md)
-- **PO 裁定依據：** `SHINUAN-ART-263` `po-decisions.md` D-263-01～18
+- **PO 裁定依據：** `SHINUAN-ART-263` `po-decisions.md` D-263-01～18、D-263-102
 - **實驗依據：** `#263` S21 橋接延遲實驗（spike，不合併；報告 `spike/spike-report.md`）
-- **性質：** 架構提案。所有「提案」字樣（套件名、閾值、目錄）均屬 Architect 建議，尚未獲 PO 裁定；未決項見契約文件 §10。
+- **性質：** 架構決策紀錄。內文保留 2026-12-23 提案當時的用語與基準；「提案」字樣（套件名、閾值、目錄）為當時的 Architect 建議，其後的定案與實作結果以契約文件為準。原列未決項的處理狀態見契約文件 §10。
 
 ---
 
@@ -24,7 +24,7 @@
 
 PO 已裁定：規則只能有一份來源（D-263-01）；採三層分離（D-263-03）；懸浮窗決策經橋接詢問 App 內的 Game Core（D-263-13）。
 
-## 2. 決策（提案）
+## 2. 決策
 
 ### 2.1 三層職責
 
