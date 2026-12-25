@@ -12,7 +12,10 @@ import com.shinuan.pngcodec.compositor.DecodingMasterSource
 import com.shinuan.pngcodec.compositor.FeatureColor
 import com.shinuan.pngcodec.compositor.NativeCompositorEngine
 import com.shinuan.pngcodec.compositor.RgbaImage
+import com.shinuan.pngcodec.compositor.SideAssetPool
+import com.shinuan.pngcodec.compositor.SideAssets
 import java.io.File
+import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
@@ -128,7 +131,79 @@ internal object ComposeBridge {
     return NativeCompositorEngine(source)
   }
 
+  /**
+   * 建立這次合成專用的側面資產池；[side] 為 null 或未啟用時回傳 null，不檢查參數也不解碼。
+   *
+   * 325 張是否齊全已由 JS 檢查，這裡只收到這隻貓所需的檔案，因此資產池以完整清單建立，
+   * 合成時若需要清單外的檔案則拋 ASSET_MISSING。
+   *
+   * @param decoderFor 以「圖層名稱 → 來源」取得解碼函式。
+   */
+  fun sidePool(
+    side: ComposeSideOptions?,
+    decoderFor: (sourceByLayer: Map<String, String>) -> (String) -> RgbaImage,
+  ): SideAssetPool? {
+    if (side == null || !side.enabled) return null
+    if (side.layerFiles.size != side.sources.size) {
+      throw CompositorException(CompositorErrorCodes.INVALID_INPUT, "側面 layerFiles/sources 長度不一致")
+    }
+    val resolution = side.resolution.toInt()
+    if (resolution.toDouble() != side.resolution) {
+      throw CompositorException(CompositorErrorCodes.INVALID_INPUT, "不支援之側面槽解析度 ${side.resolution}（僅 512／1024）")
+    }
+    val sourceByLayer = HashMap<String, String>()
+    for (i in side.layerFiles.indices) {
+      val file = side.layerFiles[i]
+      val layer = file.removeSuffix(".png")
+      if (layer == file || SideAssets.resolveLayerName(layer) != layer) {
+        throw CompositorException(CompositorErrorCodes.INVALID_INPUT, "不在側面清單內的檔名：$file")
+      }
+      sourceByLayer[layer] = side.sources[i]
+    }
+    val decode = decoderFor(sourceByLayer)
+    return SideAssetPool(SideAssets.LAYER_NAMES, resolution) { layer ->
+      if (layer !in sourceByLayer) {
+        throw CompositorException(CompositorErrorCodes.ASSET_MISSING, "側面檔不在這次的清單內：$layer.png")
+      }
+      try {
+        decode(layer)
+      } catch (e: CompositorException) {
+        if (e.cause !is FileNotFoundException) throw e
+        throw CompositorException(CompositorErrorCodes.ASSET_MISSING, "側面檔來源不存在：$layer.png", e)
+      }
+    }
+  }
+
+  /** 舞台輸出檔名用的識別：未啟用側面時就是 [cacheKey]；啟用時加上尺寸，不同設定不會寫到同一個檔。 */
+  fun stageFileKey(cacheKey: String, sideResolution: Int?): String =
+    if (sideResolution == null) cacheKey else "$cacheKey|side-$sideResolution"
+
   private const val MAX_ERR_LEN = 160
+}
+
+/** 收集一次舞台合成寫出的檔案，把正面與側面分開；張數或名稱不符時拋錯。 */
+internal class StageOutput(private val frontCount: Int, private val includeSide: Boolean) {
+  private val slotUris = ArrayList<String>()
+  private val sideSlots = ArrayList<ComposeSideSlot>()
+
+  fun add(slot: String, uri: String) {
+    if (slot in CompositorConstants.SIDE_SLOT_ASSET_IDS) {
+      sideSlots.add(ComposeSideSlot(slot, uri))
+    } else {
+      slotUris.add(uri)
+    }
+  }
+
+  fun toResult(cacheKey: String, warnings: Array<String>): ComposeStageResult {
+    if (slotUris.size != frontCount) {
+      throw CompositorException(CompositorErrorCodes.INTERNAL, "slot count ${slotUris.size}")
+    }
+    val expectedSide = if (includeSide) CompositorConstants.SIDE_SLOT_NAMES else emptyList()
+    if (sideSlots.map { it.slot } != expectedSide) {
+      throw CompositorException(CompositorErrorCodes.INTERNAL, "side slot count ${sideSlots.size}")
+    }
+    return ComposeStageResult(cacheKey, slotUris.toTypedArray(), sideSlots.toTypedArray(), warnings)
+  }
 }
 
 /** 以 BitmapFactory 解碼母片（非預乘 ARGB_8888 → RGBA 位元組）。 */
