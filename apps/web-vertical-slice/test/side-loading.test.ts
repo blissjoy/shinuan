@@ -51,12 +51,14 @@ vi.mock('../src/compositing/browser-codec', () => ({
 }));
 
 vi.mock('../src/compositing/asset-urls', async (original) => {
-  const actual = await original<typeof import('../src/compositing/asset-urls')>();
-  io.sideUrls = { ...actual.SIDE_FILE_URLS };
+  const actual = await original<Record<string, unknown>>();
+  io.sideUrls = { ...(actual.SIDE_FILE_URLS as Record<string, string>) };
   return { ...actual, SIDE_FILE_URLS: io.sideUrls };
 });
 
-const service = await import('../src/compositing/compose-service');
+// 路徑不寫成字面常數：compose-service 用到瀏覽器型別，不納入 tests 的型別檢查範圍（由網頁套件自己檢查）。
+const SERVICE_PATH: string = '../src/compositing/compose-service';
+const service = await import(SERVICE_PATH);
 const { composeKitten, createKittenCompositor } = await import('../src/compositing/kitten-compositor');
 const { getStageImages, getStageSlots, releaseComposeCaches, getPool, getCardImageUrl } = service;
 
@@ -115,7 +117,7 @@ describe('關閉（預設）', () => {
     const images = await getStageImages(SHORT);
     expect(images.sideReady).toBe(false);
     expect(images.sideSlots).toEqual([]);
-    expect(images.slots.map((s) => s.slot)).toEqual([...ALL_STAGE_SLOT_NAMES]);
+    expect(images.slots.map((s: { slot: string }) => s.slot)).toEqual([...ALL_STAGE_SLOT_NAMES]);
     expect(text(images.slots)).toEqual(pick(short1024, ALL_STAGE_SLOT_NAMES));
     expect(await getStageSlots(SHORT)).toBe(images.slots);
     await getCardImageUrl(SHORT);
@@ -129,7 +131,7 @@ describe('關閉（預設）', () => {
     expect(actual.cacheKey).toBe(base.cacheKey);
     expect(Object.keys(actual.slots)).toEqual(Object.keys(base.slots));
     expect(Object.keys(actual.slots)).toHaveLength(17);
-    for (const [slot, img] of Object.entries(base.slots)) expect(digest(actual.slots[slot as 'slot_torso']), slot).toBe(digest(img!));
+    for (const [slot, img] of Object.entries(base.slots)) expect(digest(actual.slots[slot as keyof typeof actual.slots]!), slot).toBe(digest(img!));
   }, 60_000);
 
   it('側面網址對照為整組 325 張', () => {
@@ -146,7 +148,7 @@ describe('啟用', () => {
     const want = size === 1024 ? short1024 : long512;
     expect(sideFetches()).toEqual(listSideLayersToPreload(look(view), (await getPool()).pool.layers).map((n) => `${n}.png`));
     expect(images.sideReady).toBe(true);
-    expect(images.sideSlots.map((s) => s.slot)).toEqual([...SIDE_SLOT_NAMES]);
+    expect(images.sideSlots.map((s: { slot: string }) => s.slot)).toEqual([...SIDE_SLOT_NAMES]);
     expect(text(images.sideSlots)).toEqual(pick(want, SIDE_SLOT_NAMES));
     expect(text(images.sideSlots).slot_side_head_right).toMatch(new RegExp(`^${size}:`));
     expect(text(images.slots)).toEqual(pick(want, ALL_STAGE_SLOT_NAMES));
