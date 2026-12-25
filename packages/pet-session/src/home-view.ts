@@ -4,7 +4,8 @@ import { isOnCat } from './cat-silhouette';
 import type { BowlKind, HomeCareView } from './home-care';
 import { ANIM_PET, ANIM_PLAY, type HomeState } from './home-controller';
 import type { HomePose } from './home-pose';
-import { catRoomRect, HOME_ROOM_SIZE, type HomeBowlId, type HomeBowlLevels } from './home-room';
+import type { CatOffset } from './home-motion';
+import { catRoomRect, HOME_ROOM_SIZE, HOME_ROOM_VIEW, type HomeBowlId, type HomeBowlLevels } from './home-room';
 
 /** 首頁照護按鈕文字。 */
 export const HOME_ACTION_LABELS = { pet: '摸頭', play: '玩耍', eat: '餵食', water: '喝水', sleep: '睡覺', wake: '醒來' } as const;
@@ -29,10 +30,10 @@ export function isBallRolling(home: HomeState): boolean {
 }
 
 /** 房間裡的一點落在貓身上的哪個部位；貓走到碗前面時，點到貓就算摸貓。睡著或趴下時貓變矮，露出的地方不算（以實際輪廓判斷）。 */
-export function catRegionAt(point: { readonly x: number; readonly y: number }, catOffset: number, pose: TouchBodyPose): TouchRegion | null {
+export function catRegionAt(point: { readonly x: number; readonly y: number }, catOffset: CatOffset, pose: TouchBodyPose): TouchRegion | null {
   const cat = catRoomRect();
-  const x = point.x - cat.left - catOffset * HOME_ROOM_SIZE.width;
-  const y = point.y - cat.top;
+  const x = point.x - cat.left - catOffset.x * HOME_ROOM_SIZE.width;
+  const y = point.y - cat.top - catOffset.y * (HOME_ROOM_VIEW.bottom - HOME_ROOM_VIEW.top);
   if (!isOnCat(x / cat.width, y / cat.height, pose)) return null;
   return touchRegion(x, y, cat.width, cat.height, pose) ?? 'head'; // 耳朵尖等在輪廓內、但不在頭背尾範圍的地方
 }

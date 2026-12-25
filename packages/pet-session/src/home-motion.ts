@@ -1,31 +1,52 @@
 /**
- * 首頁的貓在地板上移動（手機與網頁共用，#333）：走不走由 Game Core 決定，怎麼走由 `@shinuan/motion-physics` 計算，
- * 這裡只負責逐格推進並回報位置與朝向。位置只留在記憶體，不寫存檔。
+ * 首頁的貓走路、追逐與跳躍（手機與網頁共用，#333）：要不要動由 Game Core 決定，怎麼動由 `@shinuan/motion-physics` 計算，
+ * 這裡只負責逐格推進並回報位置、朝向與動作階段。位置只留在記憶體，不寫存檔。
  */
 import { createSeededRandom } from '@shinuan/game-core';
-import { createMotionState, MAX_DT_MS, stepMotion, type MotionIntent, type MotionState, type MotionWorld } from '@shinuan/motion-physics';
-import { catRoomRect, HOME_CAT, HOME_ROOM_SIZE } from './home-room';
+import {
+  createMotionState,
+  MAX_DT_MS,
+  queryAffordances,
+  stepMotion,
+  type MotionAffordances,
+  type MotionIntent,
+  type MotionPhase,
+  type MotionState,
+  type MotionWorld,
+  type Platform,
+} from '@shinuan/motion-physics';
+import { catRoomRect, HOME_CAT, HOME_ROOM_SIZE, HOME_ROOM_VIEW } from './home-room';
 
 export type HomeMoveMode = 'hold' | 'walk' | 'run';
 
-/** 走路時的轉身幅度，與懸浮窗相同。 */
+/** 轉身幅度，與懸浮窗相同：走路、蓄力與落地 0.8，空中 1。 */
 export const WALK_TURN = 0.8;
+const AIR_TURN = 1;
 
-/** 貓離房間中央的水平距離，以房間寬為 1；畫面依此平移。 */
-export interface CatPosition {
-  get(): number;
-  set(offset: number): void;
-  /** 立即以目前位置呼叫一次，之後每次移動都呼叫；回傳取消函式。 */
-  subscribe(listener: (offset: number) => void): () => void;
+/** 貓離起點（房間中央地板）的距離，以舞台寬、高為 1；畫面依此平移。 */
+export interface CatOffset {
+  readonly x: number;
+  readonly y: number;
+  /** 腳離地：不畫腳下陰影。 */
+  readonly airborne: boolean;
 }
 
+export interface CatPosition {
+  get(): CatOffset;
+  set(offset: CatOffset): void;
+  /** 立即以目前位置呼叫一次，之後每次移動都呼叫；回傳取消函式。 */
+  subscribe(listener: (offset: CatOffset) => void): () => void;
+}
+
+const HOME_OFFSET: CatOffset = Object.freeze({ x: 0, y: 0, airborne: false });
+
 export function createCatPosition(): CatPosition {
-  let current = 0;
-  const listeners = new Set<(offset: number) => void>();
+  let current = HOME_OFFSET;
+  const listeners = new Set<(offset: CatOffset) => void>();
   return {
     get: () => current,
     set(offset) {
-      if (offset === current) return;
+      if (offset.x === current.x && offset.y === current.y && offset.airborne === current.airborne) return;
       current = offset;
       listeners.forEach((fn) => fn(offset));
     },
@@ -39,25 +60,50 @@ export function createCatPosition(): CatPosition {
   };
 }
 
-/** 貓中心可到的範圍（房間座標）：整張貓圖（含尾巴）都留在房間內。 */
+/** 貓中心在地板上可到的範圍（房間座標）：整張貓圖（含尾巴）都留在房間內。 */
 const CAT_HALF = catRoomRect().width / 2;
 export const HOME_WALK_RANGE = Object.freeze({ left: Math.ceil(CAT_HALF), right: Math.floor(HOME_ROOM_SIZE.width - CAT_HALF) });
 
-const FLOOR_Y = HOME_CAT.roomFeetY / HOME_ROOM_SIZE.height;
+/** 可站立位置（房間座標；Issue #333「房間家具零件化」）：左、右為貓身可用範圍，y 為腳底。 */
+export interface HomePerch {
+  readonly id: 'home-floor' | 'cushion' | 'sill' | 'shelf';
+  readonly left: number;
+  readonly right: number;
+  readonly footY: number;
+}
+const HALF_BODY = HOME_CAT.roomBodyWidth / 2;
+export const HOME_PERCHES: readonly HomePerch[] = Object.freeze([
+  Object.freeze({ id: 'home-floor' as const, left: HOME_WALK_RANGE.left - HALF_BODY, right: HOME_WALK_RANGE.right + HALF_BODY, footY: HOME_CAT.roomFeetY }),
+  Object.freeze({ id: 'cushion' as const, left: 550, right: 730, footY: 1094 }),
+  Object.freeze({ id: 'sill' as const, left: 118, right: 298, footY: 842 }),
+  // 跳台右緣到 735；貓中心最多到 640，尾巴才不會被房間右緣切掉。
+  Object.freeze({ id: 'shelf' as const, left: 425, right: 730, footY: 650 }),
+]);
+
+const toPlatform = (p: HomePerch): Platform =>
+  Object.freeze({
+    id: p.id,
+    kind: p.id === 'home-floor' ? ('DOCK' as const) : ('SCENE' as const),
+    x1Norm: p.left / HOME_ROOM_SIZE.width,
+    x2Norm: p.right / HOME_ROOM_SIZE.width,
+    yNorm: p.footY / HOME_ROOM_SIZE.height,
+    enabled: true,
+  });
 const WORLD: MotionWorld = Object.freeze({
   screen: Object.freeze({ widthPx: HOME_ROOM_SIZE.width, heightPx: HOME_ROOM_SIZE.height, catWidthPx: HOME_CAT.roomBodyWidth }),
-  platforms: Object.freeze([
-    Object.freeze({
-      id: 'home-floor',
-      kind: 'DOCK' as const,
-      x1Norm: (HOME_WALK_RANGE.left - HOME_CAT.roomBodyWidth / 2) / HOME_ROOM_SIZE.width,
-      x2Norm: (HOME_WALK_RANGE.right + HOME_CAT.roomBodyWidth / 2) / HOME_ROOM_SIZE.width,
-      yNorm: FLOOR_Y,
-      enabled: true,
-    }),
-  ]),
+  platforms: Object.freeze(HOME_PERCHES.map(toPlatform)),
 });
 const START_X = HOME_CAT.roomCenterX / HOME_ROOM_SIZE.width;
+const FLOOR_Y = HOME_CAT.roomFeetY / HOME_ROOM_SIZE.height;
+const VIEW_PER_ROOM = HOME_ROOM_SIZE.height / (HOME_ROOM_VIEW.bottom - HOME_ROOM_VIEW.top);
+
+export type HomeAffordances = MotionAffordances;
+export const NO_AFFORDANCES: HomeAffordances = Object.freeze({ canWalk: false, canJump: false, onPlatform: false });
+
+/** 跳躍途中的動作階段。 */
+export type JumpPhase = Extract<MotionPhase, 'jump_prep' | 'jump_air' | 'landing_squash'>;
+const jumpPhaseOf = (phase: MotionPhase): JumpPhase | null =>
+  phase === 'jump_prep' || phase === 'jump_air' || phase === 'landing_squash' ? phase : null;
 
 export interface HomeMotionDeps {
   /** 毫秒時間，只用來算兩格之間的間隔與亂數種子。 */
@@ -65,59 +111,109 @@ export interface HomeMotionDeps {
   readonly requestFrame: (fn: () => void) => unknown;
   readonly cancelFrame: (handle: unknown) => void;
   readonly position: CatPosition;
-  /** 開始移動與每次轉向時回報轉身值（往左為負、往右為正）。 */
+  /** 開始移動、每次轉向與跳躍換階段時回報轉身值（往左為負、往右為正）。 */
   readonly onTurn: (turnDir: number) => void;
+  /** 跳躍換階段；null 表示跳完了。 */
+  readonly onJumpPhase: (phase: JumpPhase | null) => void;
+  /** 起跳那一刻再確認一次；false 表示這次不跳。未提供視為可以。 */
+  readonly mayJump?: () => boolean;
+  /** 落地站穩，或這次沒有跳：Game Core 的跳躍決策可以結束了。站穩後才回報，下一個動作才會用新位置的條件決定。 */
+  readonly onLanded: () => void;
 }
 
 export interface HomeMotion {
-  /** 切換移動方式；`hold` 停在原地並停止逐格計算。 */
+  /** 切換地面移動方式；`hold` 停在原地。跳躍途中會先跳完。 */
   setMode(mode: HomeMoveMode): void;
+  /** 跳到另一個可站立的位置，由移動物理挑選。 */
+  jump(): void;
+  /** 首頁看得到時才推進；暫停期間位置與跳躍階段保留。 */
+  setActive(active: boolean): void;
+  /** 目前能不能走、能不能跳；跳躍途中回報起跳前的結果。 */
+  affordances(): HomeAffordances;
   dispose(): void;
 }
 
 export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
   const rng = createSeededRandom(`home-motion-${Math.floor(deps.now())}`);
-  const step = (state: MotionState, dtMs: number, intent: MotionIntent): MotionState => stepMotion(state, { world: WORLD, dtMs, intent, rng }).state;
   // 物理從落下開始；先走完著地，讓貓一出現就站在地板上。
-  let state = createMotionState(START_X, FLOOR_Y);
-  do state = step(state, MAX_DT_MS, { kind: 'hold' });
+  let state: MotionState = createMotionState(START_X, FLOOR_Y);
+  do state = stepMotion(state, { world: WORLD, dtMs: MAX_DT_MS, intent: { kind: 'hold' }, rng }).state;
   while (state.phase !== 'grounded');
 
   let mode: HomeMoveMode = 'hold';
+  let active = false;
+  let jumpRequested = false;
   let handle: unknown = null;
   let last = 0;
-  deps.position.set(0);
+  let ability = queryAffordances(state, WORLD);
+  deps.position.set(HOME_OFFSET);
+
+  const standing = (): boolean => state.phase === 'grounded' || state.phase === 'walking';
+  const moving = (): boolean => active && (mode !== 'hold' || jumpRequested || !standing());
+  const schedule = (): void => {
+    if (handle === null && moving()) handle = deps.requestFrame(tick);
+  };
+
+  const advance = (dtMs: number, intent: MotionIntent): void => {
+    const { facing, phase } = state;
+    const r = stepMotion(state, { world: WORLD, dtMs, intent, rng });
+    state = r.state;
+    if (standing()) ability = queryAffordances(state, WORLD);
+    deps.position.set({
+      x: state.centerXNorm - START_X,
+      y: (state.footYNorm - FLOOR_Y) * VIEW_PER_ROOM,
+      airborne: state.phase === 'jump_air',
+    });
+    if (state.phase !== phase && jumpPhaseOf(state.phase) !== jumpPhaseOf(phase)) deps.onJumpPhase(jumpPhaseOf(state.phase));
+    if (state.facing !== facing || state.phase !== phase) deps.onTurn(state.facing * (state.phase === 'jump_air' ? AIR_TURN : WALK_TURN));
+    if (jumpPhaseOf(phase) !== null && standing()) deps.onLanded();
+  };
 
   const tick = (): void => {
     handle = null;
-    if (mode === 'hold') return;
+    if (!moving()) return;
     const now = deps.now();
     // 背景或卡頓後的第一格只算一小步，不會瞬間移動。
     const dt = Math.min(MAX_DT_MS, Math.max(0, Math.round(now - last)));
     last = now;
-    const { facing, phase } = state;
-    state = step(state, dt, { kind: mode });
-    deps.position.set(state.centerXNorm - START_X);
-    if (state.facing !== facing || state.phase !== phase) deps.onTurn(state.facing * WALK_TURN);
-    handle = deps.requestFrame(tick);
+    const due = jumpRequested && standing();
+    if (due) jumpRequested = false;
+    advance(dt, due && deps.mayJump?.() !== false ? { kind: 'jump_to' } : { kind: mode });
+    if (due && standing()) deps.onLanded();
+    schedule();
+  };
+  /** 狀態改變後開始逐格推進，或在不需要時停下。 */
+  const refresh = (): void => {
+    if (!moving()) {
+      if (handle !== null) deps.cancelFrame(handle);
+      handle = null;
+      if (state.phase === 'walking') advance(0, { kind: 'hold' });
+      return;
+    }
+    if (handle !== null) return;
+    last = deps.now();
+    schedule();
   };
 
   return {
     setMode(next) {
       if (next === mode) return;
       mode = next;
-      if (mode === 'hold') {
-        if (handle !== null) deps.cancelFrame(handle);
-        handle = null;
-        state = step(state, 0, { kind: 'hold' });
-        return;
-      }
-      last = deps.now();
-      if (handle === null) tick();
-      else deps.onTurn(state.facing * WALK_TURN);
+      refresh();
     },
+    jump() {
+      jumpRequested = true;
+      refresh();
+    },
+    setActive(next) {
+      if (next === active) return;
+      active = next;
+      refresh();
+    },
+    affordances: () => ability,
     dispose() {
-      this.setMode('hold');
+      active = false;
+      refresh();
     },
   };
 }
