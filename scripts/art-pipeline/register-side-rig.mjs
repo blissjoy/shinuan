@@ -70,7 +70,7 @@ for (const layer of ['fur_base', 'linework']) {
     }],
     dependsOn: na('原始生圖直接去背，沒有上游登錄資產'),
     license: license('PO 核准使用之暫定授權：AI 生成素材使用權依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得', 'D22'),
-    approvals: { qa, po: unknown('做法經 PO 目視核可（D-SW03-20、22，看的是試拼圖）；入庫檔本身待 PO 目視') },
+    approvals: { qa, po: unknown('做法經 PO 目視核可（D-SW03-20、22，看的是試拼圖）；正式成品對照圖經 PO 目視核可（D-SW03-24），未逐檔核可') },
   });
   const assets = registries.side_walk.assets;
   const i = assets.findIndex((a) => a.assetId === e.assetId);
@@ -106,7 +106,7 @@ const assets = rig.files.map((f) => entry('side_rig', f.file, f.sha256, {
     return { assetId, relation: 'base-layer', boundSha256: bound };
   }),
   license: license('衍生自母片，使用權同母片：依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得', 'D22'),
-  approvals: { qa, po: unknown('做法與座標經 PO 目視核可（D-SW03-19、21、22、23）；正式成品對照圖待 PO 目視') },
+  approvals: { qa, po: unknown('做法與座標經 PO 目視核可（D-SW03-19、21、22、23）；正式成品對照圖經 PO 目視核可（D-SW03-24），未逐檔核可') },
 }));
 
 const out = {
