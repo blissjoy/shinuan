@@ -1114,6 +1114,8 @@ it('側躺睡的身體圖、頭、尾巴等比例放大，不再比其他姿勢�
   const pose = animByName('side_sleep');
   const adjust = animByName('pose_adjust_side_sleep');
   expect(body).toBeCloseTo(0.59 * 1.5, 5);
+  // 左移讓尾巴留在畫布內；上移讓身體貼地的高度和放大前一樣。
+  expect([only(keyValues(pose, 'pelvis', 'x')), only(keyValues(pose, 'pelvis', 'y'))]).toEqual([-16, -146]);
   for (const axis of ['scaleX', 'scaleY']) {
     expect(only(keyValues(pose, 'neck', axis))).toBeCloseTo(0.55 * 1.5, 5);
     expect(only(keyValues(adjust, 'tail_1', axis))).toBeCloseTo(0.8 * 1.5, 5);
