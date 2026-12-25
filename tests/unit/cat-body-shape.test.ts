@@ -112,7 +112,7 @@ describe('點擊範圍依體型調整', () => {
   it('零位移體型與不傳參數逐點相同', () => {
     const base = map();
     for (const b of ['normal', 'chubby', 'large_fluffy', 'giant_fluffy'] as const) {
-      for (const core of [0, 1, 2, 3, 6]) expect(map({ offsets: WEB_OFFSETS[b], coreAnimIndex: core, localMotionIndex: 0 })).toEqual(base);
+      for (const core of [0, 1, 2, 6]) expect(map({ offsets: WEB_OFFSETS[b], coreAnimIndex: core, localMotionIndex: 0 })).toEqual(base);
     }
   });
 
@@ -150,7 +150,8 @@ describe('點擊範圍依體型調整', () => {
     const base = map();
     const A = CORE_ANIM_INDEX_MAP;
     const L = LOCAL_MOTION_INDEX_MAP;
-    for (const c of [A.sleep, A.cat_loaf, A.play, A.side_sleep]) expect(map(short(c)), `core ${c}`).toEqual(base);
+    for (const c of [A.cat_loaf, A.play]) expect(map(short(c)), `core ${c}`).toEqual(base);
+    for (const c of [A.sleep, A.side_sleep]) expect(map(short(c)), `core ${c}`).toEqual(map({ ...short(c), offsets: ANDROID_OFFSETS.normal }));
     for (const l of [L.jump_air, L.belly_roll]) expect(map(short(A.idle, l)), `local ${l}`).toEqual(base);
     for (const c of [0, 1, 2, 4, 5]) expect(map(short(c)), `core ${c}`).not.toEqual(base);
     for (const l of [L.run_chase, L.jump_prep, L.land_squash]) expect(map(short(A.sleep, l)), `local ${l}`).not.toEqual(base);
