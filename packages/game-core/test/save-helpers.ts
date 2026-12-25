@@ -28,6 +28,7 @@ export function makeGameState(): GameState {
         foodBowl: null,
         waterBowl: null,
         selfFeedingStats: { meals: 0, drinks: 0 },
+        homeDoor: { locked: true, lastCheckedSlot: null },
       },
       dailyLimits: {
         ...createInitialDailyLimits(SAVE_T0, SAVE_TZ),
@@ -54,7 +55,7 @@ export function makeV1Save(state: GameState = makeGameState()): Record<string, a
   for (const key of ['microchipId', 'recoveryBoostAccumulatedHours', 'lowMoodDuration', 'isCarePaused', 'discoveredQuirks']) {
     delete pet[key];
   }
-  for (const key of ['foodBowl', 'waterBowl', 'selfFeedingStats']) delete pet[key];
+  for (const key of ['foodBowl', 'waterBowl', 'selfFeedingStats', 'homeDoor']) delete pet[key];
   delete pet['genetics']['fatherPetId'];
   delete pet['genetics']['motherPetId'];
   delete v1['dailyLimits']['littersGeneratedToday'];

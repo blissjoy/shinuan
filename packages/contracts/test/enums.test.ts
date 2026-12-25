@@ -299,7 +299,7 @@ describe('寵物狀態列舉（PRD §3.1、§3.2、§8.A.1、§8.B.2）', () => 
   });
 });
 
-describe('GameCommand（PRD §8.B.1 完整 13 種）', () => {
+describe('GameCommand（PRD §8.B.1 完整 14 種）', () => {
   it('指令類型清單完整', () => {
     expect(GAME_COMMAND_TYPES).toEqual([
       'FeedPet',
@@ -315,8 +315,9 @@ describe('GameCommand（PRD §8.B.1 完整 13 種）', () => {
       'BuyItem',
       'FillBowl',
       'EmptyBowl',
+      'SetHomeDoor',
     ]);
-    expect(GAME_COMMAND_TYPES).toHaveLength(13);
+    expect(GAME_COMMAND_TYPES).toHaveLength(14);
     expectUnique(GAME_COMMAND_TYPES);
   });
 

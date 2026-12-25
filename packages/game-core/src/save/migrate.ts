@@ -12,6 +12,7 @@
  */
 import { CURRENT_SCHEMA_VERSION, type AccountMeta, type GameState } from '@shinuan/contracts';
 import { ensureAccountMeta } from '../engine/adoption-session';
+import { homeDoorOf } from '../engine/home-door';
 import { createInitialCareStreak, createInitialSelfFeedingStats } from '../engine/bowl/constants';
 import { SaveMigrationError } from './errors';
 import { validateGameState } from './validate';
@@ -60,6 +61,8 @@ function migratePet(pet: unknown, fromVersion: SupportedSaveSchemaVersion): unkn
   next = withDefault(next, 'foodBowl', null);
   next = withDefault(next, 'waterBowl', null);
   next = withDefault(next, 'selfFeedingStats', createInitialSelfFeedingStats());
+  // v2.1.37 選填增量
+  next = withDefault(next, 'homeDoor', homeDoorOf({}));
   return next;
 }
 
