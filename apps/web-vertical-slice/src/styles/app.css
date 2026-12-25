@@ -68,8 +68,12 @@ select {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: calc(var(--space-unit) * 2);
 }
+
+/* 放不下時整顆按鈕換到下一行，文字不折行。 */
+.topbar-actions .link-btn { margin-left: auto; white-space: nowrap; }
 
 .title {
   margin: 0;
@@ -1634,6 +1638,9 @@ select {
 }
 .home-status-value { min-width: calc(var(--space-unit) * 8); text-align: right; font-weight: 700; }
 .home-status-streak { margin: 0; white-space: pre-line; }
+/* 圖示旁放不下 6 個單位長的長條時（窄畫面、大字級、積分位數多），長條換到圖示下方，整列高度不變。 */
+.home-status-item { flex-wrap: wrap; justify-content: center; }
+.home-status-item .home-status-track { flex: 1 0 calc(var(--space-unit) * 6); }
 
 /* 首頁房間：尺寸與位置一律由 @shinuan/pet-session 的房間座標以行內樣式帶入。 */
 .home-stage {

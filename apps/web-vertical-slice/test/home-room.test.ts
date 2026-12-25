@@ -58,6 +58,13 @@ describe('狀態列（#380）', () => {
     expect(rule('.home-status-panel')).toContain('position: absolute;');
   });
 
+  it('長條放不下時換到圖示下方；重置按鈕整顆換行、文字不折行', () => {
+    expect(css).toMatch(/\.home-status-item \{ flex-wrap: wrap;/);
+    expect(css).toContain('.home-status-item .home-status-track { flex: 1 0 calc(var(--space-unit) * 6); }');
+    expect(css).toMatch(/\.topbar-actions \{[^}]*flex-wrap: wrap;/);
+    expect(css).toMatch(/\.topbar-actions \.link-btn \{[^}]*white-space: nowrap;/);
+  });
+
   it('首頁不顯示標題列：名稱留給報讀，資料來源與重置在最下方', () => {
     const page = readFileSync(join(app, 'src', 'App.tsx'), 'utf8');
     expect(page).toContain("const noTitleBar = screen === 'ADOPTED';");
