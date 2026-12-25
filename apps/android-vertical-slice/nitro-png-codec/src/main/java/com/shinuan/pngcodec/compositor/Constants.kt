@@ -77,6 +77,13 @@ object CompositorConstants {
     "slot_side_chest_ruff",
   )
 
+  /**
+   * 深色毛的側面閉眼線稿提亮（M-292-21）：毛底色亮度（0～255）低於門檻時，線稿 RGB 乘上倍率。
+   * 與 TS 同名常數一致；只影響 `slot_side_eye_closed`。
+   */
+  const val SIDE_CLOSED_EYE_DARK_LUMA = 50.0
+  const val SIDE_CLOSED_EYE_DARK_GAIN = 1.5
+
   val SIDE_SLOT_ASSET_IDS: Map<String, Int> =
     SIDE_SLOT_NAMES.withIndex().associate { (i, name) -> name to ALL_STAGE_SLOT_NAMES.size + i + 1 }
 

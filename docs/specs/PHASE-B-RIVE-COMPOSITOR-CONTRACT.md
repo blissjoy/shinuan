@@ -250,7 +250,7 @@
   - 玳瑁：近側後腳用 `mask_tortoiseshell`，近、遠側前腳比照正面為純主色，其餘（含遠側後腳）用 `mask_calico_patch_b`（M-292-22）。
   - 閉眼線稿：毛底色（三花為白色，其餘為主色）的亮度 `0.2126R + 0.7152G + 0.0722B`（0～255）低於 `50` 時，線稿 RGB 乘 `1.5`、四捨五入、上限 `255`，透明度不變；否則原樣輸出。只影響 `slot_side_eye_closed`（M-292-21）。
   - 頭部在花色之後以 `mask_nose` 換成鼻色；遠側眼以 `mask_iris_far` 換色，只有 `standard_round` 有。
-- **Kotlin 原生合成器（Android）：** `NativeCompositorEngine.composeStageSlots`／`submitStageSlots` 的 `includeSideSlots`（預設 `false`）與上述各條行為相同（M-292-21、22 的玳瑁遠側後腳與閉眼提亮尚未同步，見 #292 B1-a2），槽序與編號為 `CompositorConstants.SIDE_SLOT_NAMES`、`SIDE_SLOT_ASSET_IDS`；側面槽排在正面與姿勢槽之後輸出。側面母片由建構時注入的 `SideAssetPool`（名稱不含副檔名）提供，未注入視同整組缺檔；整組檢查在輸出任何槽之前完成。Kotlin 不計算快取鍵，沿用 TS 傳入的字串。目前 Nitro 介面尚未傳入此選項，也未注入側面資產池（接線另行處理）。
+- **Kotlin 原生合成器（Android）：** `NativeCompositorEngine.composeStageSlots`／`submitStageSlots` 的 `includeSideSlots`（預設 `false`）與上述各條行為相同，槽序與編號為 `CompositorConstants.SIDE_SLOT_NAMES`、`SIDE_SLOT_ASSET_IDS`；側面槽排在正面與姿勢槽之後輸出。側面母片由建構時注入的 `SideAssetPool`（名稱不含副檔名）提供，未注入視同整組缺檔；整組檢查在輸出任何槽之前完成。Kotlin 不計算快取鍵，沿用 TS 傳入的字串。目前 Nitro 介面尚未傳入此選項，也未注入側面資產池（接線另行處理）。
 - **跨語言比對：** `tests/golden/gen-native-compositor-golden.ts` 另輸出 `side/` 側面基準（10 組，每組 20 槽 PNG 與像素 SHA-256，不入庫），由 `SideGoldenPixelTest.kt` 逐槽比對，每個 RGBA 通道誤差不得超過 1。基準不存在或不完整時測試失敗，不略過。
 
 ### 3.2 唯一主 State Machine：`CatMainSM` 之 `CatMainVM` ViewModel 屬性契約

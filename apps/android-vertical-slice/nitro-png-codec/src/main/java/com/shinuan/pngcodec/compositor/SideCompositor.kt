@@ -64,10 +64,11 @@ internal class SideCompositor(
       steps.add(Step("mask_calico_patch_a$suffix", calico.a, strength))
       steps.add(Step("mask_calico_patch_b$suffix", calico.b, strength))
     } else if (second != null && pattern != "solid" && pattern != "calico") {
-      val isLimb = part.startsWith("side_arm") || part.startsWith("side_leg")
+      // 玳瑁（M-292-22）：前腳比照正面維持純色（近側為空遮罩、遠側無此遮罩）；近側後腳有專用遮罩，遠側後腳與身體同用 patch_b。
+      val usesTortieMask = part.startsWith("side_arm") || part == "side_leg_near"
       val mask = when {
         pattern != "tortoiseshell" -> C.PATTERN_MASK_LAYERS.getValue(pattern)[0]
-        isLimb -> "mask_tortoiseshell"
+        usesTortieMask -> "mask_tortoiseshell"
         else -> "mask_calico_patch_b$suffix"
       }
       steps.add(Step(mask, second, C.PATTERN_STRENGTH.getValue(pattern)))
@@ -83,6 +84,25 @@ internal class SideCompositor(
     shadedLut(parseHex(nearHex, "iris")),
     listOf(Step("mask_iris_far", shadedLut(parseHex(farHex, "iris")), 1.0)),
   )
+
+  /** 側面閉眼線稿：深色毛提亮 RGB（透明度不變），其餘原樣複製（M-292-21）。 */
+  private fun closedEye(line: RgbaImage): RgbaImage {
+    val data = line.data.copyOf()
+    val fur = if (p.calico != null) {
+      parseHex(C.PATTERN_WHITE_HEX, "PATTERN_WHITE_HEX")
+    } else {
+      parseHex(p.appearance.primaryHex, "colorParams.primaryHex")
+    }
+    if (0.2126 * fur.r + 0.7152 * fur.g + 0.0722 * fur.b < C.SIDE_CLOSED_EYE_DARK_LUMA) {
+      for (i in data.indices) {
+        if (i % 4 != 3) {
+          val v = data[i].toInt() and 0xFF
+          data[i] = Math.min(255, Math.floor(v * C.SIDE_CLOSED_EYE_DARK_GAIN + 0.5).toInt()).toByte()
+        }
+      }
+    }
+    return RgbaImage(line.width, line.height, data)
+  }
 
   /** 轉身與蹲伏是含腳的整身圖；長毛直接疊上該姿勢的胸毛。 */
   private fun pose(variant: String): RgbaImage {
@@ -102,10 +122,7 @@ internal class SideCompositor(
       "slot_side_ear_far_left" -> fur("side_ear_far", v.ears, true)
       "slot_side_eye_open_right" -> eye(p.irisLeftHex, p.irisRightHex)
       "slot_side_eye_open_left" -> eye(p.irisRightHex, p.irisLeftHex)
-      "slot_side_eye_closed" -> {
-        val closed = pool.loadLayer("side_eye_closed__${v.head}__linework", token)
-        RgbaImage(closed.width, closed.height, closed.data.copyOf())
-      }
+      "slot_side_eye_closed" -> closedEye(pool.loadLayer("side_eye_closed__${v.head}__linework", token))
       "slot_side_torso" -> fur("side_torso", torso)
       "slot_side_arm_near" -> fur("side_arm_near", limb)
       "slot_side_arm_far" -> fur("side_arm_far", limb)
