@@ -25,7 +25,7 @@ const RULES: ReadonlyArray<readonly [string, string, string, RegExp]> = [
   // #333：拖曳
   ['手機：拖曳中切背景即放下', ANDROID, 'App.tsx', /if \(st !== 'active'\) homeRef\.current\?\.endDrag\(true\);/],
   ['手機：減少動態時放手直接落定', ANDROID, 'App.tsx', /homeDragTarget\(\(\) => homeRef\.current, \(\) => reduceMotionRef\.current\)/],
-  ['手機：舞台鎖住時不接手勢', ANDROID, SCREENS, /drag=\{homeStageTapDisabled\(props\.futureLocked === true\) \? undefined : props\.drag\}/],
+  ['手機：舞台鎖住時不接手勢', ANDROID, SCREENS, /const drag = onDragStart\(props\.drag, [\s\S]*drag=\{homeStageTapDisabled\(props\.futureLocked === true\) \? undefined : drag\}/],
   ['手機：按在貓身上且可拖才接管', ANDROID, SCREENS, /onStartShouldSetPanResponderCapture: [\s\S]*?canDrag\(\) === true && latest\.current\.onCat\(press\.x, press\.y\);/],
   ['手機：拖曳中不讓出手勢', ANDROID, SCREENS, /onPanResponderTerminationRequest: \(\) => false,/],
   ['手機：沒拖曳才算點擊', ANDROID, SCREENS, /onPanResponderRelease: \(\) => \{ if \(session\?\.end\(\) !== true\) latest\.current\.onTap\(/],
@@ -34,7 +34,7 @@ const RULES: ReadonlyArray<readonly [string, string, string, RegExp]> = [
   ['網頁：拖曳中切背景即放下', WEB, 'App.tsx', /createPageAppState\(document, window\)\.addEventListener\('change', \(st\) => \{\s*if \(st !== 'active'\) homeRef\.current\?\.endDrag\(true\);/],
   ['網頁：減少動態時放手直接落定', WEB, 'App.tsx', /homeDragTarget\(\(\) => homeRef\.current, \(\) => window\.matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches\)/],
   ['網頁：房間掛上拖曳手勢', WEB, SCREENS, /attachCatDrag\(stageBox\.current, window, [\s\S]*<div ref=\{stageBox\} className="home-stage"/],
-  ['網頁：舞台鎖住時不接手勢', WEB, SCREENS, /gesture\.current = \{ drag: homeStageTapDisabled\(props\.futureLocked\) \? undefined : props\.drag,/],
+  ['網頁：舞台鎖住時不接手勢', WEB, SCREENS, /gesture\.current = \{ drag: homeStageTapDisabled\(props\.futureLocked\) \? undefined : onDragStart\(props\.drag, /],
   // #333：雙擊頭部翻肚與摸醒
   ['手機：點到的部位交給共用控制器', ANDROID, 'App.tsx', /onPet=\{region => void homeRef\.current\?\.pet\(region\)\}/],
   ['網頁：點到的部位交給共用控制器', WEB, 'App.tsx', /onPet=\{\(region\) => void homeRef\.current\?\.pet\(region\)\}/],

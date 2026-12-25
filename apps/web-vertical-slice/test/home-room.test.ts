@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 /** 網頁首頁引用的房間素材須與 @shinuan/pet-session 一致（#350），且樣式表不得另寫房間座標。 */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';

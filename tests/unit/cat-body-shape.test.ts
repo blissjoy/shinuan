@@ -210,7 +210,7 @@ describe('(b) 首頁、網頁與放養皆傳入體型（漏傳即失敗）', () 
     ['網頁掛載寫入', [...W, 'rive-stage', 'stage-controller.ts'], /initialBodyShapeIndex: options\.bodyShapeIndex/],
     ['網頁動作寫入保留體型', [...W, 'rive-stage', 'stage-controller.ts'], /writeProperties\(\{ \.\.\.patch,[^}]*bodyShapeIndex: options\.bodyShapeIndex \?\? 0/],
     ['放養 App → 橋接', [...A, 'App.tsx'], /overlayKittenOf = [\s\S]*?return \{[^}]*\bbody: overlayBodyOf\(kitten\.genetics\.appearance\) \};[\s\S]*const kitten = overlayKittenOf\(flow\);\s*if \(kitten !== null\) void overlayRef\.current\?\.start\(kitten\);/],
-    ['放養橋接 → 原生設定', [...A, 'overlay', 'overlay-bridge.ts'], /startOverlay\(JSON\.stringify\(\{[^}]*\bbody: kitten\.body\b/],
+    ['放養橋接 → 原生設定', [...A, 'overlay', 'overlay-bridge.ts'], /startOverlay\(\s*JSON\.stringify\(\{[^}]*\bbody: kitten\.body\b/],
     ['放養服務讀取設定', [...KT, 'CatOverlayService.kt'], /body = OverlayBody\.of\(it\.optDouble\("shapeIndex"\), it\.optDouble\("otherDy"\), it\.optDouble\("torsoDy"\)\)/],
     ['放養第一格前寫入', [...KT, 'CatOverlayService.kt'], /rootView\?\.load\(riv, slots\)\s+rootView\?\.setNumber\("bodyShapeIndex", body\.shapeIndex\)/],
     ['放養服務 → 引擎（啟動前）', [...KT, 'CatOverlayService.kt'], /e\.body = body[\s\S]*?e\.start\(/],
