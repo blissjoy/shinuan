@@ -139,13 +139,13 @@
     },
     "collectionName": {
       "description": "R2（D2 Q13）：v1 收錄 6 份 PNG runtime 清冊對應集合，加上參考圖（art_references）、Rive .riv（rive）、字型（fonts）。啟動圖示依 D12 不收錄。",
-      "enum": ["exotic_flat_face", "shared_variants", "poses", "limb_masks", "scene", "art_references", "rive", "fonts", "pattern_masks", "side_walk"]
+      "enum": ["exotic_flat_face", "shared_variants", "poses", "limb_masks", "scene", "art_references", "rive", "fonts", "pattern_masks", "side_walk", "side_rig"]
     },
     "assetId": {
       "description": "<collection>:<key>（D2 Q3）；key 規則見設計文件 §5.1。",
       "type": "string",
       "maxLength": 160,
-      "pattern": "^(exotic_flat_face|shared_variants|poses|limb_masks|scene|art_references|rive|fonts|pattern_masks|side_walk):[A-Za-z0-9][A-Za-z0-9_]{0,127}$"
+      "pattern": "^(exotic_flat_face|shared_variants|poses|limb_masks|scene|art_references|rive|fonts|pattern_masks|side_walk|side_rig):[A-Za-z0-9][A-Za-z0-9_]{0,127}$"
     },
     "evidenceId": {
       "description": "R2：證據副本 ID（evidence-index 內唯一，DEV-2 檢查）。",
@@ -752,7 +752,7 @@
             "required": ["classification", "assetId"],
             "properties": {
               "classification": { "const": "formal" },
-              "assetId": { "type": "string", "pattern": "^(exotic_flat_face|shared_variants|poses|limb_masks|scene|pattern_masks|side_walk|rive):" }
+              "assetId": { "type": "string", "pattern": "^(exotic_flat_face|shared_variants|poses|limb_masks|scene|pattern_masks|side_walk|side_rig|rive):" }
             }
           },
           "then": { "properties": { "runtimeRef": { "type": "object", "required": ["manifest"], "properties": { "manifest": {} } } } }
@@ -794,7 +794,7 @@
         "collections": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 10,
+          "maxItems": 11,
           "uniqueItems": true,
           "items": {
             "type": "object",
