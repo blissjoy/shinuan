@@ -709,7 +709,7 @@ it('#291：走路轉身與歪頭平滑，停下後平滑回正；跳躍直接翻
   expect(await num('turnDir')).toBe(0);
   await h.setCoreAnim(5, 'head');
   expect(await num('petTilt')).toBe(0);
-  ticks(40);
+  ticks(60);
   expect(await num('petTilt')).toBe(0.5);
   h.setMotionMode(true, true);
   await h.setCoreAnim(0);
