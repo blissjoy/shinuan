@@ -16,4 +16,5 @@ export * from './side-assets';
 export * from './compositor';
 export * from './warning-predictor';
 export * from './side-preload';
+export * from './side-load';
 export * from './widget-snapshot';
