@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   createOverlayController,
+  type OverlayController,
   type OverlayDeps,
   type OverlayNative,
   type OverlayStateEvent,
@@ -369,6 +370,22 @@ describe('貓自己出門與叫回家（#370）', () => {
     expect(t.calls.slice(-2)).toEqual(['start:k-1', 'stop']);
     expect(t.ctrl.getState()).toMatchObject({ phase: 'idle', kittenId: null });
     expect(t.called).toEqual(['k-1']);
+  });
+
+  it('還沒出門就取消（手動放養或自己出門）：不啟動，也不記為叫回家', async () => {
+    for (const leave of [(c: OverlayController) => c.start(KITTEN), (c: OverlayController) => c.startOuting(KITTEN, go)]) {
+      const t = setup();
+      const d = deferred<string>();
+      t.native.prepareOverlayAssets = () => d.promise;
+      const started = leave(t.ctrl);
+      await flush();
+      const stopped = t.ctrl.stop();
+      d.resolve('');
+      await Promise.all([started, stopped]);
+      expect(t.startConfigs).toEqual([]);
+      expect(t.ctrl.getState().phase).toBe('idle');
+      expect(t.called).toEqual([]);
+    }
   });
 
   it('玩家叫牠回家：App 按鈕與通知按鈕各記一次', async () => {

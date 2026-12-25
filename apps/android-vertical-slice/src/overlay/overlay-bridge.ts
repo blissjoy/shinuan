@@ -162,11 +162,11 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
   };
 
   /** 進行中的一次啟動：`cancelled` 為途中被要求停止，`ended` 為送出啟動後原生又回報停止。 */
-  let launch: { readonly kittenId: string; cancelled: boolean; ended: boolean; done: Promise<unknown> } | null = null;
+  let launch: { cancelled: boolean; ended: boolean; done: Promise<unknown> } | null = null;
 
   /** 在「啟動中」執行 `job`；結束後才讓等待中的停止繼續。 */
-  const runLaunch = <T>(kittenId: string, job: () => Promise<T>): Promise<T> => {
-    const run = { kittenId, cancelled: false, ended: false, done: Promise.resolve() as Promise<unknown> };
+  const runLaunch = <T>(job: () => Promise<T>): Promise<T> => {
+    const run = { cancelled: false, ended: false, done: Promise.resolve() as Promise<unknown> };
     launch = run;
     set({ phase: 'starting' });
     const result = job().finally(() => {
@@ -258,7 +258,7 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
     async start(kitten) {
       if (state.phase !== 'idle') return { ok: false, reason: 'busy' }; // D2：互斥
       set({ error: null });
-      return runLaunch(kitten.kittenId, async (): Promise<StartResult> => {
+      return runLaunch(async (): Promise<StartResult> => {
         try {
           const can = await deps.native.canDrawOverlays();
           if (!can) {
@@ -288,7 +288,7 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
 
     async startOuting(kitten, decide) {
       if (state.phase !== 'idle') return false;
-      return runLaunch(kitten.kittenId, async () => {
+      return runLaunch(async () => {
         try {
           const [st, can] = await Promise.all([deps.native.getOverlayStatus(), deps.native.canDrawOverlays()]);
           if (st.running) {
@@ -307,7 +307,9 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
 
     async stop() {
       if (state.phase === 'idle' || state.phase === 'stopping') return;
-      const kittenId = launch?.kittenId ?? state.kittenId;
+      await cancelLaunch();
+      // 還沒出門就取消不算叫回，不能用掉之後的出門時段。
+      const kittenId = state.phase === 'running' ? state.kittenId : null;
       if ((await halt()) && kittenId !== null) deps.onReturnedHome?.(kittenId, 'called');
     },
 
