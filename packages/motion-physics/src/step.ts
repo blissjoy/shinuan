@@ -9,7 +9,7 @@
  * 1. 首次 step：對應 Kotlin start() 之 startFalling（:212-226）；之後偵測 world.screen 寬高變更，等價 onScreenResized（:169-198，契約 §4 第 5 點）。
  * 2. 站立平台消失（對應 setPlatforms :201-209）→ PlatformLost＋落下。
  * 3. pointer（onDragStart／onDragMove／onDragEnd :230-255）。
- *    走路與奔跑的加減速、折返停頓為 #291 新增，不在原 Kotlin 內。
+ *    走路與奔跑的加減速、折返停頓為 #291 新增，側走時序為 #292 新增，皆不在原 Kotlin 內。
  * 4. intent（只在 grounded／walking 受理；其餘相位忽略，design.md §3.4）。
  * 5. 以 dtMs 推進物理（tick :311-358 之 L2 分支）。
  */
@@ -31,7 +31,6 @@ import {
   WALK_SPEED_CATS_PER_SEC,
 } from './constants';
 import {
-  canWalkOnPlatform,
   computeJumpArc,
   findDock,
   findOneWayLandingPlatform,
@@ -39,8 +38,8 @@ import {
   platformById,
   walkRange,
 } from './geometry';
-import type { MotionState } from './state';
-import type { MotionEvent, MotionFrame, MotionStepInput, MotionStepOutput, MotionWorld, Platform } from './types';
+import type { MotionState, SideWalkState } from './state';
+import type { MotionEvent, MotionFrame, MotionIntent, MotionStepInput, MotionStepOutput, MotionWorld, Platform, ScreenBounds, SideStage, WalkRange } from './types';
 import type { RandomGenerator } from '@shinuan/contracts';
 
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
@@ -48,6 +47,17 @@ type S = Mutable<MotionState>;
 
 const JUMP_PREP_SEC = JUMP_PREP_MS / 1000;
 const LAND_SQUASH_SEC = LAND_SQUASH_MS / 1000;
+
+/** 側走各階段時間（毫秒，#292）；stride 沒有固定時間。 */
+const SIDE_STAGE_MS: Readonly<Record<Exclude<SideStage, 'stride'>, number>> = {
+  rise: 350,
+  turn: 450,
+  crouch: 350,
+  settle: 350,
+  return: 450,
+};
+/** 與邊界的距離在此以內視為沒有可走距離（只用於側走）。 */
+const SIDE_NO_ROOM_NORM = 1e-9;
 
 function clamp(n: number, lo: number, hi: number): number {
   return Math.min(Math.max(n, lo), hi);
@@ -183,10 +193,19 @@ function applyPointer(s: S, input: MotionStepInput, events: MotionEvent[]): void
 
 const drawReverseTimer = (rng: RandomGenerator): number => RUN_REVERSE_MIN_S + rng.next() * RUN_REVERSE_SPAN_S;
 
-function startMove(s: S, kind: 'walk' | 'run', rng: RandomGenerator): void {
+function startMove(s: S, kind: 'walk' | 'run', input: MotionStepInput, range: WalkRange): void {
+  const rng = input.rng;
   // enterWalk（:483-494）：方向 nextBoolean（:486）；奔跑另抽折返間隔（:487）
   s.moveDir = rng.next() < 0.5 ? 1 : -1;
   if (kind === 'run') s.reverseTimerSec = drawReverseTimer(rng);
+  s.side = null;
+  if (kind === 'walk' && input.sideWalk === true) {
+    const left = s.centerXNorm - range.lo;
+    const right = range.hi - s.centerXNorm;
+    const [ahead, behind] = s.moveDir === 1 ? [right, left] : [left, right];
+    if (ahead <= SIDE_NO_ROOM_NORM && behind > SIDE_NO_ROOM_NORM) s.moveDir = s.moveDir === 1 ? -1 : 1;
+    enterSideStage(s, 'rise', 'enter');
+  }
   s.facing = s.moveDir;
   s.velocityXNormPerSec = 0;
   s.turnPauseSec = 0;
@@ -196,14 +215,51 @@ function startMove(s: S, kind: 'walk' | 'run', rng: RandomGenerator): void {
 
 /** 停在原地。 */
 function toGrounded(s: S): void {
+  s.side = null;
   s.phase = 'grounded';
   s.locomotion = 'none';
   s.velocityXNormPerSec = 0;
   s.turnPauseSec = 0;
 }
 
+function enterSideStage(s: S, stage: SideStage, path: SideWalkState['path'], elapsedMs = 0): void {
+  s.side = { stage, path, elapsedMs };
+  s.velocityXNormPerSec = 0;
+}
+
+/** 側走中先處理中斷與停步；回傳 true 表示本步不再處理意圖（契約 §4 第 10 點）。 */
+function applySideIntent(s: S, side: SideWalkState, input: MotionStepInput): boolean {
+  const { world, intent } = input;
+  const cur = platformById(world.platforms, s.platformId);
+  if (intent.kind === 'hold' || cur === null || walkRange(cur, world.screen) === null) {
+    toGrounded(s);
+    return false;
+  }
+  if (input.sideWalk !== true) {
+    if (side.path === 'stop') toGrounded(s);
+    else {
+      s.side = null;
+      s.facing = s.moveDir;
+    }
+    return false;
+  }
+  if (side.stage === 'return') {
+    if (intent.kind === 'stop') s.side = { ...side, path: 'stop' };
+    return true;
+  }
+  if (intent.kind === 'run' || intent.kind === 'jump_to') {
+    s.side = null;
+    return false;
+  }
+  if (intent.kind !== 'stop' || s.velocityXNormPerSec !== 0) return false; // 移動中由 tickMove 減速
+  if (side.stage === 'rise' || (side.stage === 'turn' && side.elapsedMs === 0)) return false; // 還是正面，直接站立
+  enterSideStage(s, 'return', 'stop', side.stage === 'turn' ? SIDE_STAGE_MS.return - side.elapsedMs : 0);
+  return true;
+}
+
 function applyIntent(s: S, input: MotionStepInput, events: MotionEvent[]): void {
   if (s.phase !== 'grounded' && s.phase !== 'walking') return;
+  if (s.side !== null && applySideIntent(s, s.side, input)) return;
   const { world, intent, rng } = input;
   const cur = platformById(world.platforms, s.platformId);
   switch (intent.kind) {
@@ -216,12 +272,13 @@ function applyIntent(s: S, input: MotionStepInput, events: MotionEvent[]): void 
     case 'walk':
     case 'run': {
       // 不可走（窄方塊或範圍不成立）視同 hold（:506、:580-583）
-      if (cur === null || !canWalkOnPlatform(cur, world.screen) || walkRange(cur, world.screen) === null) {
+      const range = cur !== null ? walkRange(cur, world.screen) : null;
+      if (range === null) {
         toGrounded(s);
         return;
       }
       if (s.phase === 'walking' && s.locomotion === intent.kind) return;
-      startMove(s, intent.kind, rng);
+      startMove(s, intent.kind, input, range);
       return;
     }
     case 'jump_to': {
@@ -260,8 +317,44 @@ function turnAround(s: S, dir: -1 | 1, pauseSec: number, rng: RandomGenerator): 
   if (s.locomotion === 'run' && s.reverseTimerSec <= 0) s.reverseTimerSec = drawReverseTimer(rng);
 }
 
+/** 推進不移動的側走階段；剩餘時間帶到下一階段，回傳可用於移動的毫秒數。 */
+function tickSideStages(s: S, dtMs: number, intent: MotionIntent): number {
+  let left = dtMs;
+  while (s.side !== null && s.side.stage !== 'stride') {
+    const { stage, path, elapsedMs } = s.side;
+    const need = SIDE_STAGE_MS[stage] - elapsedMs;
+    if (left < need) {
+      s.side = { stage, path, elapsedMs: elapsedMs + left };
+      return 0;
+    }
+    left -= need;
+    switch (stage) {
+      case 'rise':
+        enterSideStage(s, 'turn', path);
+        break;
+      case 'turn':
+        enterSideStage(s, 'crouch', path);
+        break;
+      case 'crouch':
+        enterSideStage(s, path === 'reverse' ? 'stride' : 'settle', path);
+        break;
+      case 'settle':
+        enterSideStage(s, 'stride', path);
+        break;
+      case 'return':
+        if (path === 'stop' || intent.kind !== 'walk') {
+          toGrounded(s); // 新動作從下一步開始處理
+          return 0;
+        }
+        s.facing = s.moveDir;
+        enterSideStage(s, 'turn', path);
+    }
+  }
+  return left;
+}
+
 /** 走路與奔跑一步：起步加速、停步與折返先減速，到平台邊剛好停住（#291）。 */
-function tickMove(s: S, dt: number, input: MotionStepInput, events: MotionEvent[]): void {
+function tickMove(s: S, dtMs: number, input: MotionStepInput, events: MotionEvent[]): void {
   const { world, rng } = input;
   const cur = platformById(world.platforms, s.platformId);
   const range = cur !== null ? walkRange(cur, world.screen) : null;
@@ -270,6 +363,10 @@ function tickMove(s: S, dt: number, input: MotionStepInput, events: MotionEvent[
     return;
   }
   s.centerXNorm = clamp(s.centerXNorm, range.lo, range.hi); // 途中平台換位置或變窄時立即回到範圍內
+  const moveMs = s.side !== null ? tickSideStages(s, dtMs, input.intent) : dtMs;
+  if (moveMs === 0) return;
+  const dt = moveMs / 1000;
+  if (s.side !== null) s.side = { ...s.side, elapsedMs: s.side.elapsedMs + moveMs };
   const catW = world.screen.catWidthPx / world.screen.widthPx;
   const run = s.locomotion === 'run';
   const accel = catW * (run ? RUN_ACCEL_CATS_PER_SEC2 : WALK_ACCEL_CATS_PER_SEC2);
@@ -294,9 +391,14 @@ function tickMove(s: S, dt: number, input: MotionStepInput, events: MotionEvent[
   s.centerXNorm = reachedEdge ? (s.moveDir === 1 ? range.hi : range.lo) : s.centerXNorm + s.moveDir * speed * dt;
 
   if (stopping) {
-    if (speed === 0 || reachedEdge) toGrounded(s);
+    if (speed !== 0 && !reachedEdge) return;
+    if (s.side !== null) enterSideStage(s, 'return', 'stop');
+    else toGrounded(s);
   } else if (reachedEdge) {
-    turnAround(s, s.moveDir === 1 ? -1 : 1, EDGE_TURN_PAUSE_S, rng);
+    if (s.side !== null) {
+      s.moveDir = s.moveDir === 1 ? -1 : 1; // facing 到 turn 才換
+      enterSideStage(s, 'return', 'reverse');
+    } else turnAround(s, s.moveDir === 1 ? -1 : 1, EDGE_TURN_PAUSE_S, rng);
     events.push({ type: 'WalkReachedEdge' });
   } else if (braking && speed === 0) {
     turnAround(s, s.moveDir === 1 ? -1 : 1, RUN_REVERSE_PAUSE_S, rng);
@@ -370,7 +472,7 @@ function tickFalling(s: S, dt: number, world: MotionWorld, events: MotionEvent[]
   }
 }
 
-function toFrame(s: S): MotionFrame {
+function toFrame(s: S, screen: ScreenBounds): MotionFrame {
   return {
     phase: s.phase,
     centerXNorm: s.centerXNorm,
@@ -378,6 +480,9 @@ function toFrame(s: S): MotionFrame {
     facing: s.facing,
     platformId: s.platformId,
     velocityYNormPerSec: s.velocityYNormPerSec,
+    ...(s.side !== null
+      ? { side: { stage: s.side.stage, elapsedMs: s.side.elapsedMs, speedCatsPerSec: (Math.abs(s.velocityXNormPerSec) * screen.widthPx) / screen.catWidthPx } }
+      : {}),
   };
 }
 
@@ -412,6 +517,7 @@ export function stepMotion(state: MotionState, rawInput: MotionStepInput): { sta
   }
 
   applyPointer(s, input, events);
+  if (s.phase !== 'walking') s.side = null; // 拖曳、平台消失
   applyIntent(s, input, events);
 
   const dtMs = clamp(Number.isFinite(input.dtMs) ? input.dtMs : 0, 0, MAX_DT_MS);
@@ -419,7 +525,7 @@ export function stepMotion(state: MotionState, rawInput: MotionStepInput): { sta
   if (dt > 0) {
     switch (s.phase) {
       case 'walking':
-        tickMove(s, dt, input, events);
+        tickMove(s, dtMs, input, events);
         break;
       case 'jump_prep':
         tickJumpPrep(s, dt);
@@ -440,5 +546,5 @@ export function stepMotion(state: MotionState, rawInput: MotionStepInput): { sta
     }
   }
 
-  return { state: s, output: { frame: toFrame(s), events } };
+  return { state: s, output: { frame: toFrame(s, screen), events } };
 }
