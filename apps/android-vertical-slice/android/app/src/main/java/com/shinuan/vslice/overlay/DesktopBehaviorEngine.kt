@@ -142,6 +142,7 @@ class DesktopBehaviorEngine internal constructor(
   private var followUpRive: BridgeRiveValues? = null
   private var followUpAtMs = 0L
   private var held: HeldReply? = null
+  private val homeReturn = HomeReturnGate()
   private var jumpKey: DecisionKey? = null // 已處理過的跳台決策（簡易模式與落地後仍保留，避免重跳）
   private var jumpStarted = false
   private var lastLandedSeq = 0L
@@ -280,6 +281,7 @@ class DesktopBehaviorEngine internal constructor(
     val outcome = client.onReply(json)
     syncSimpleMode()
     if (outcome !is BridgeReplyOutcome.Applied) return
+    homeReturn.onReply(outcome.reply.returnHome, outcome.endsAtUptimeMs)
     val seq = outcome.reply.seq
     // 涵蓋較早觸碰請求的回覆也算觸碰所致（觸碰的回覆可能被較新的請求取代）
     val touchCaused = touchSeqs.any { it <= seq }
@@ -288,6 +290,10 @@ class DesktopBehaviorEngine internal constructor(
     val reply = HeldReply(outcome, touchCaused)
     if (motion == null || physicsOwnsPose) held = reply else applyReply(reply)
   }
+
+  /** 貓此刻該離開桌面回家吃喝；[pressed] 為玩家手指是否還按著。一次放養只回一次 true。 */
+  fun shouldGoHome(pressed: Boolean): Boolean =
+    homeReturn.shouldLeave(uptimeMs(), pressed || state == BehaviorState.DRAGGING)
 
   // ---- 主迴圈 ----
 

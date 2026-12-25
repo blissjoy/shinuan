@@ -33,6 +33,7 @@ internal data class Answer(
   val endsAt: Long? = null,
   val frozen: Boolean = false,
   val critical: Boolean = false,
+  val returnHome: String? = null,
 )
 
 internal class Sent(json: String) {
@@ -101,11 +102,12 @@ internal class FakeBridge {
 
   fun reply(seq: Long, a: Answer): String {
     val follow = a.followUp?.let { ""","riveFollowUp":{"atMs":${it.first},"rive":${it.second.json()}}""" } ?: ""
+    val home = a.returnHome?.let { ""","returnHome":"$it"""" } ?: ""
     return """{"schemaVersion":1,"sessionId":"${client.sessionId}","seq":$seq,""" +
       """"clockState":"${if (a.frozen) "rollback_frozen" else "ok"}","decision":{"animationId":"${a.animationId}",""" +
       """"tailState":"neutral","iconIds":[],"soundId":null,"durationMs":800,"locomotion":"none"},""" +
       """"isHealthCritical":${a.critical},"startedAt":${a.startedAt},"endsAt":${a.endsAt},"changed":true,""" +
-      """"motionIntent":"${a.intent}","rive":${a.pose.json()}$follow}"""
+      """"motionIntent":"${a.intent}","rive":${a.pose.json()}$follow$home}"""
   }
 
   val touches get() = sent.flatMap { it.touches }
@@ -159,6 +161,29 @@ class DesktopBehaviorEngineBridgeTest {
       rec.last.getValue("isSleeping") == 1f, rec.last.getValue("tailStateIndex").toInt(),
       rec.last.getValue("eyelidExprIndex").toInt(), rec.last.getValue("mouthExprIndex").toInt(),
     )
+  }
+
+  // ---- 自己吃喝即回家（#370） ----
+
+  @Test fun returnHomeWaitsForFingerAndDragThenLeavesOnce() {
+    val r = Rig().grounded().show(FakeBridge.SIT)
+    assertFalse("回覆沒有此欄（舊版 App）不回家", r.e.shouldGoHome(pressed = false))
+    r.show(FakeBridge.SIT.copy(returnHome = "now"))
+    assertFalse(r.e.shouldGoHome(pressed = true))
+    r.e.onDragStart()
+    assertFalse(r.e.shouldGoHome(pressed = false))
+    r.e.onDragEnd()
+    assertTrue(r.e.shouldGoHome(pressed = false))
+    r.app.run(r.e, 2f)
+    assertFalse("重複收到不再執行", r.e.shouldGoHome(pressed = false))
+  }
+
+  @Test fun returnHomeAfterActionWaitsForEndsAt() {
+    val r = Rig().grounded()
+    r.show(FakeBridge.SIT.copy(returnHome = "after_action", endsAt = r.app.wall + 4_000L))
+    assertFalse(r.e.shouldGoHome(pressed = false))
+    r.app.run(r.e, 4f)
+    assertTrue(r.e.shouldGoHome(pressed = false))
   }
 
   // ---- 套用回覆（派工包 11.2） ----
