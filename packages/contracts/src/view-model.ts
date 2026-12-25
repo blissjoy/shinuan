@@ -72,6 +72,8 @@ export interface PetViewModel {
   readonly bowls?: PetViewModelBowls;
   /** 已揭露食性（v2.1.35 選填增量）。 */
   readonly revealedFeedingTraits?: RevealedFeedingTraits;
+  /** 家門是否上鎖（v2.1.37 選填增量）。 */
+  readonly homeDoorLocked?: boolean;
   /** Unix timestamp (ms)。 */
   readonly updatedAt: number;
 }

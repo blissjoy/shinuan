@@ -129,6 +129,13 @@ export interface FeedingTraits {
   readonly thirst: FeedingTraitLevel;
 }
 
+/** 家門（PRD v2.1.37 §8.B.4）。 */
+export interface HomeDoor {
+  readonly locked: boolean;
+  /** 最後一個已用掉的出門判定時段；未判定過為 `null`。 */
+  readonly lastCheckedSlot: number | null;
+}
+
 // ---------------------------------------------------------------------------
 // PetState（PRD §8.A.1 第 2 點）
 // ---------------------------------------------------------------------------
@@ -168,4 +175,6 @@ export interface PetState {
   readonly waterBowl?: BowlState | null;
   /** 自己吃喝累計次數（v2.1.35 選填增量，預設 `{ meals: 0, drinks: 0 }`）。 */
   readonly selfFeedingStats?: SelfFeedingStats;
+  /** 家門（v2.1.37 選填增量，預設 `{ locked: true, lastCheckedSlot: null }`）。 */
+  readonly homeDoor?: HomeDoor;
 }

@@ -19,6 +19,7 @@ import {
   type PetViewModel,
 } from '@shinuan/contracts';
 import { projectFeedingView } from '../bowl/bowl-view';
+import { homeDoorOf } from '../home-door';
 import { assertPetState, isPlainObject } from '../time/pet-guard';
 import { BehaviorEngineError } from './errors';
 
@@ -89,6 +90,7 @@ export function projectPetViewModel(
       isCarePaused: pet.isCarePaused,
     }),
     ...(catalogItems !== undefined ? projectFeedingView(pet, catalogItems, updatedAt) : {}),
+    homeDoorLocked: homeDoorOf(pet).locked,
     updatedAt,
   });
 }
