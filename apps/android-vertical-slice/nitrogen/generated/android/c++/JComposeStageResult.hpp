@@ -10,6 +10,8 @@
 #include <fbjni/fbjni.h>
 #include "ComposeStageResult.hpp"
 
+#include "ComposeSideSlot.hpp"
+#include "JComposeSideSlot.hpp"
 #include <string>
 #include <vector>
 
@@ -36,6 +38,8 @@ namespace margelo::nitro::shinuan::pngcodec {
       jni::local_ref<jni::JString> cacheKey = this->getFieldValue(fieldCacheKey);
       static const auto fieldSlotUris = clazz->getField<jni::JArrayClass<jni::JString>>("slotUris");
       jni::local_ref<jni::JArrayClass<jni::JString>> slotUris = this->getFieldValue(fieldSlotUris);
+      static const auto fieldSideSlots = clazz->getField<jni::JArrayClass<JComposeSideSlot>>("sideSlots");
+      jni::local_ref<jni::JArrayClass<JComposeSideSlot>> sideSlots = this->getFieldValue(fieldSideSlots);
       static const auto fieldWarnings = clazz->getField<jni::JArrayClass<jni::JString>>("warnings");
       jni::local_ref<jni::JArrayClass<jni::JString>> warnings = this->getFieldValue(fieldWarnings);
       return ComposeStageResult(
@@ -50,6 +54,16 @@ namespace margelo::nitro::shinuan::pngcodec {
           }
           return __vector;
         }(slotUris),
+        [&](auto&& __input) {
+          size_t __size = __input->size();
+          std::vector<ComposeSideSlot> __vector;
+          __vector.reserve(__size);
+          for (size_t __i = 0; __i < __size; __i++) {
+            auto __element = __input->getElement(__i);
+            __vector.push_back(__element->toCpp());
+          }
+          return __vector;
+        }(sideSlots),
         [&](auto&& __input) {
           size_t __size = __input->size();
           std::vector<std::string> __vector;
@@ -69,7 +83,7 @@ namespace margelo::nitro::shinuan::pngcodec {
      */
     [[maybe_unused]]
     static jni::local_ref<JComposeStageResult::javaobject> fromCpp(const ComposeStageResult& value) {
-      using JSignature = JComposeStageResult(jni::alias_ref<jni::JString>, jni::alias_ref<jni::JArrayClass<jni::JString>>, jni::alias_ref<jni::JArrayClass<jni::JString>>);
+      using JSignature = JComposeStageResult(jni::alias_ref<jni::JString>, jni::alias_ref<jni::JArrayClass<jni::JString>>, jni::alias_ref<jni::JArrayClass<JComposeSideSlot>>, jni::alias_ref<jni::JArrayClass<jni::JString>>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
@@ -85,6 +99,16 @@ namespace margelo::nitro::shinuan::pngcodec {
           }
           return __array;
         }(value.slotUris),
+        [&](auto&& __input) {
+          size_t __size = __input.size();
+          jni::local_ref<jni::JArrayClass<JComposeSideSlot>> __array = jni::JArrayClass<JComposeSideSlot>::newArray(__size);
+          for (size_t __i = 0; __i < __size; __i++) {
+            const auto& __element = __input[__i];
+            auto __elementJni = JComposeSideSlot::fromCpp(__element);
+            __array->setElement(__i, *__elementJni);
+          }
+          return __array;
+        }(value.sideSlots),
         [&](auto&& __input) {
           size_t __size = __input.size();
           jni::local_ref<jni::JArrayClass<jni::JString>> __array = jni::JArrayClass<jni::JString>::newArray(__size);
