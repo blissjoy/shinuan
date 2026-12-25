@@ -180,10 +180,13 @@ describe('TC-DOOR-03 時段', () => {
     expect(doorOf(engine)?.lastCheckedSlot).toBe(homeDoorSlot(at(15)));
   });
 
-  it('12:29 叫回：12:30 的時段不判定，13:00 可判定；期間回家吃喝也不縮短', () => {
+  it.each([
+    ['只叫回', false],
+    ['叫回後又放養、回家吃喝', true],
+  ])('12:29 叫回：12:30 的時段不判定，13:00 可判定（%s）', (_label, selfFed) => {
     const engine = engineOf();
     engine.recordHomeReturn(at(12, 29), 'called');
-    engine.recordHomeReturn(at(12, 31), 'self_feeding');
+    if (selfFed) engine.recordHomeReturn(at(12, 29), 'self_feeding');
     expect(engine.checkOuting(at(12, 30), true).kind).toBe('slot_used');
     expect(engine.checkOuting(at(12, 59), true).kind).toBe('slot_used');
     expect(['go', 'stay']).toContain(engine.checkOuting(at(13), true).kind);
