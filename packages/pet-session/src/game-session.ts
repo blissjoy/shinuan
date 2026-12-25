@@ -103,6 +103,10 @@ export interface GameSession {
    * 避免叫回家後 Game Core 仍決定跳台而等不到落地回報。
    */
   runBridge<T>(affordances: SessionAffordances, job: (ops: BridgeOps) => Promise<T>): Promise<T>;
+  /** 補算到現在並判定這個時段要不要自己出門（§8.B.4）；存檔成功才算數，失敗即還原並回 false。 */
+  checkOuting(sample: SaveClockSample, overlayPermitted: boolean): Promise<boolean>;
+  /** 玩家叫牠回家：用掉到下一個時段為止。存檔失敗時保留在記憶體，由下一次存檔補上。 */
+  recordCalledHome(sample: SaveClockSample): Promise<void>;
   /** 換成其他分頁已存檔的同一隻貓狀態（只有網頁使用）；不寫存檔，行為決策狀態重新建立。 */
   replaceFromSave(state: AdoptedGameState): Promise<void>;
   /**
@@ -281,6 +285,31 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
         } finally {
           engine.setAffordances(undefined);
         }
+      }),
+
+    checkOuting: (raw, overlayPermitted) =>
+      enqueue(async () => {
+        const sample = clampSample(raw);
+        const prev = engine.getState();
+        last = sample;
+        try {
+          const { kind } = engine.checkOuting(sample.wallMs, overlayPermitted);
+          if (kind === 'clock_rollback') return false;
+          await persist(engine.getState());
+          return kind === 'go';
+        } catch (e) {
+          log(`game-session: 出門判定未完成，還原（${e instanceof Error ? e.message : String(e)}）`);
+          engine.replaceState(prev);
+          return false;
+        }
+      }),
+
+    recordCalledHome: (raw) =>
+      enqueue(async () => {
+        const sample = clampSample(raw);
+        last = sample;
+        engine.recordHomeReturn(sample.wallMs, 'called');
+        await persist(engine.getState());
       }),
 
     replaceFromSave: (state) =>

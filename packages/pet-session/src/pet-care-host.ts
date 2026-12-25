@@ -94,6 +94,10 @@ export interface PetCareHost {
   finishJump(): void;
   /** 「減少動態效果」改變時立即重新決定姿勢，走到一半也會停下。 */
   refreshPose(): void;
+  /** 在背景時判定貓要不要自己出門；回 true 才由平台啟動放養。輪到時已回前景就不判定；任何失敗都回 false、不提示。 */
+  checkOuting(kittenId: string, overlayPermitted: boolean): Promise<boolean>;
+  /** 玩家把放養中的貓叫回家；不是目前這隻貓就忽略。 */
+  recordCalledHome(kittenId: string): Promise<void>;
   syncCritical(): void;
   /** 舞台重建後清除已送達記錄並重送危急旗標。 */
   resyncCritical(): void;
@@ -246,6 +250,31 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       else if (r.saveFailed) deps.onNotice(SAVE_FAILED_MESSAGE);
     }).catch((e: unknown) => log(`補算失敗：${errorText(e)}`));
 
+  /** 目前開著的正是這隻貓、且存檔可寫時才回傳 session（避免寫進別隻貓）。 */
+  const sessionOf = async (kittenId: string): Promise<GameSession | null> => {
+    const sess = sessions.getSession();
+    if (sess === null || !(await pullExternal(sess))) return null;
+    return sess.getEngine().getState().pet.id === kittenId ? sess : null;
+  };
+  const checkOuting = (kittenId: string, overlayPermitted: boolean): Promise<boolean> =>
+    runSerial(async () => {
+      const sess = await sessionOf(kittenId);
+      const sample = await deps.sampleClock();
+      if (sess === null || deps.appState.currentState !== 'background') return false;
+      const go = await sess.checkOuting(sample, overlayPermitted);
+      if (sessions.getSession() !== sess) return false; // 判定途中已重置或換貓
+      showSession(sess, sample);
+      return go;
+    }).catch((e: unknown) => {
+      log(`出門判定失敗：${errorText(e)}`);
+      return false;
+    });
+  const recordCalledHome = (kittenId: string): Promise<void> =>
+    runSerial(async () => {
+      const sess = await sessionOf(kittenId);
+      await sess?.recordCalledHome(await deps.sampleClock());
+    }).catch((e: unknown) => log(`記錄叫回家失敗：${errorText(e)}`));
+
   const onExternalChange = (): void => {
     if (openKittenId !== null) {
       void catchUp(false);
@@ -312,6 +341,8 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
     },
     refreshPose: () => idlePlayer?.pollNow(),
     resume: () => catchUp(true),
+    checkOuting,
+    recordCalledHome,
     syncCritical,
     resyncCritical: () => {
       pusher.reset();
