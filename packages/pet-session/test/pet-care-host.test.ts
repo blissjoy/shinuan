@@ -52,7 +52,7 @@ function stateOf(cat: typeof catA, patch: (s: AdoptedGameState) => AdoptedGameSt
 const saved = (cat: typeof catA, state = stateOf(cat)): string => serializeAdoptedV2({ ...cat, gameState: state });
 const withHealth = (health: number) => (s: AdoptedGameState): AdoptedGameState => ({ ...s, pet: { ...s.pet, health } });
 const settle = async (): Promise<void> => {
-  for (let i = 0; i < 20; i++) await new Promise<void>((r) => setTimeout(r, 0));
+  for (let i = 0; i < 20; i++) await new Promise<void>((r) => setImmediate(r));
 };
 
 /** 一個分頁（或一支手機）；多個分頁共用同一份 `store`。 */
@@ -303,7 +303,7 @@ describe('沒互動時的動作', () => {
       const due = [...p.timers.values()];
       p.timers.clear();
       for (const fn of due) fn();
-      await new Promise<void>((r) => setTimeout(r, 0));
+      await new Promise<void>((r) => setImmediate(r));
     }
     expect(p.seen.poses.at(-1)?.isSleeping).toBe(true);
     stop();
