@@ -1014,10 +1014,10 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       setError(`重設失敗（${e instanceof Error ? e.message : String(e)}）`);
     });
   };
-  // 首頁與放養畫面不顯示標題列，狀態列在最上方（#380）。
+  // 首頁與放養畫面不顯示標題列，狀態列在最上方（#380）；避開系統列由原生 MainActivity 處理。
   const noTitleBar = screen === 'ADOPTED';
   return (
-    <View style={[styles.root, noTitleBar && styles.belowStatusBar]} testID="app">
+    <View style={styles.root} testID="app">
       {/* App 只有淺色底：系統深色模式下時間與電量也要用深色字。 */}
       <StatusBar barStyle="dark-content" />
       {noTitleBar ? (
@@ -1098,8 +1098,6 @@ function fnv1a32(text: string): string {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: COLORS.paper },
-  // Android 15 起內容會畫到系統狀態列底下。
-  belowStatusBar: { paddingTop: StatusBar.currentHeight ?? 0 },
   content: { padding: 12, paddingBottom: 40 },
   footer: { fontSize: 12, color: COLORS.textSecondary, textAlign: 'center', marginTop: 12 },
 });

@@ -1,5 +1,5 @@
 /** 手機首頁引用的房間素材須與 @shinuan/pet-session 一致（#333、#350）；版面數值測試在 packages/pet-session/test/。 */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { HOME_BACKGROUND_PATHS, HOME_DOOR_PATHS, HOME_FURNITURE, HOME_PROPS, propImagePath } from '@shinuan/pet-session';
@@ -105,13 +105,27 @@ describe('狀態列（#380）', () => {
   it('首頁不顯示標題列：避開系統狀態列、名稱留給報讀，資料來源與重置在最下方', () => {
     const app = readFileSync(join(import.meta.dirname, '..', 'src', 'App.tsx'), 'utf8');
     const ui = readFileSync(join(import.meta.dirname, '..', 'src', 'screens', 'ui.tsx'), 'utf8');
-    expect(app).toMatch(/const noTitleBar = screen === 'ADOPTED';\s+return \(\s+<View style=\{\[styles\.root, noTitleBar && styles\.belowStatusBar\]\}/);
-    expect(app).toContain('belowStatusBar: { paddingTop: StatusBar.currentHeight ?? 0 }');
+    expect(app).toContain("const noTitleBar = screen === 'ADOPTED';");
     expect(app).toContain('<StatusBar barStyle="dark-content" />');
     expect(app).toMatch(/\{noTitleBar \? \(\s+<HiddenTitle title=\{SCREEN_TITLES\[screen\]\} \/>\s+\) : \([\s\S]*?<TopBar /);
     expect(app).toMatch(/<\/DiagnosticsPanel>\s+\{noTitleBar \? \(\s+<View pointerEvents=\{locked \? 'none' : 'auto'\}>\s+<PageFooter dataSource=\{flow\.dataSource\} onReset=\{onReset\} \/>/);
     expect(ui).toMatch(/style=\{styles\.hiddenTitle\} accessibilityRole="header"/);
     expect(ui.match(/onPress=\{props\.onReset\} testID="btn-reset"/g)).toHaveLength(2);
+  });
+
+  it('避開系統列只在原生內容容器做一次，底色同頁面底色', () => {
+    const src = join(import.meta.dirname, '..', 'src');
+    const main = join(import.meta.dirname, '..', 'android', 'app', 'src', 'main');
+    for (const file of readdirSync(src, { recursive: true, encoding: 'utf8' }).filter((f) => /\.tsx?$/.test(f))) {
+      expect(readFileSync(join(src, file), 'utf8'), file).not.toMatch(/StatusBar\.currentHeight|belowStatusBar/);
+    }
+    const activity = readFileSync(join(main, 'java', 'com', 'shinuan', 'vslice', 'MainActivity.kt'), 'utf8');
+    expect(activity).toContain('WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()');
+    expect(activity).toContain('view.setPadding(bars.left, bars.top, bars.right, bars.bottom)');
+    expect(activity).toContain('.setInsets(types, Insets.NONE)');
+    expect(activity).toContain('content.setBackgroundColor(ContextCompat.getColor(this, R.color.paper))');
+    const tokens = JSON.parse(readFileSync(join(repoRoot, 'content', 'ui', 'ui-tokens.v1.json'), 'utf8')) as { colors: Record<string, string> };
+    expect(readFileSync(join(main, 'res', 'values', 'colors.xml'), 'utf8')).toContain(`<color name="paper">${tokens.colors['color.bg.paper']}</color>`);
   });
 
   it('文字都限制放大倍率、圖示檔存在、不自行判斷門檻', () => {

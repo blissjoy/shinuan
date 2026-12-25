@@ -20,6 +20,9 @@ import android.widget.FrameLayout
 /**
  * 拎起貓時的小房子（#370，D-370-12）。不接收觸控、不取得焦點。
  *
+ * 「放手就回家」是另一個視窗，靠近時才加入：比貓的視窗晚加入，所以疊在貓上面，貓身不遮字。
+ * 兩個視窗不重疊（重疊時不透明度會累加，超過系統上限會擋住底下 App 的觸控）。
+ *
  * Android 同類懸浮窗依加入順序疊放，拖曳中移除重加貓的視窗會中斷手勢；因此 [attach] 須在加入貓的視窗前呼叫，
  * 先佔一個隱藏的 1 px 底層視窗。小房子畫面只在拖曳期間放進去，結束即移除。
  */
@@ -35,12 +38,16 @@ internal class HomeHouseOverlay(private val context: Context, private val window
   private val target = HouseDropTarget()
   private var host: FrameLayout? = null
   private var house: HouseView? = null
+  private var label: LabelView? = null
+  private var labelFrame: HouseDrop.Frame? = null
   private val image by lazy {
     runCatching { context.assets.open(IMAGE_ASSET).use { BitmapFactory.decodeStream(it) } }
       .onFailure { Log.w(TAG, "小房子圖載入失敗：${it.message}") }
       .getOrNull()
   }
-  private val params = WindowManager.LayoutParams(
+  private val params = overlayParams()
+
+  private fun overlayParams() = WindowManager.LayoutParams(
     1,
     1,
     WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
@@ -69,7 +76,8 @@ internal class HomeHouseOverlay(private val context: Context, private val window
     hide()
     val parent = host ?: return
     val view = HouseView(context, reducedMotion)
-    val frame = HouseDrop.frame(screenWidth, screenHeight, bottomInset(), density, view.labelWidth, view.labelHeight)
+    val tag = LabelView(context)
+    val frame = HouseDrop.frame(screenWidth, screenHeight, bottomInset(), density, tag.labelWidth, tag.labelHeight)
     params.x = frame.left
     params.y = frame.top
     params.width = frame.width
@@ -79,6 +87,7 @@ internal class HomeHouseOverlay(private val context: Context, private val window
     runCatching { windowManager.updateViewLayout(parent, params) }
       .onSuccess {
         house = view
+        labelFrame = frame
         target.show(frame, density)
       }
       .onFailure {
@@ -88,7 +97,31 @@ internal class HomeHouseOverlay(private val context: Context, private val window
   }
 
   fun move(x: Float, y: Float) {
-    if (target.move(x, y)) house?.setNear(target.near)
+    if (!target.move(x, y)) return
+    house?.setNear(target.near)
+    if (target.near) showLabel() else hideLabel()
+  }
+
+  private fun showLabel() {
+    if (label != null) return
+    val f = labelFrame ?: return
+    val view = LabelView(context)
+    val p = overlayParams().apply {
+      x = f.labelLeft
+      y = f.labelTop
+      width = f.labelWidth
+      height = f.labelHeight
+    }
+    runCatching { windowManager.addView(view, p) }
+      .onSuccess { label = view }
+      .onFailure { Log.w(TAG, "顯示回家標籤失敗：${it.message}") }
+  }
+
+  private fun hideLabel() {
+    label?.let { v ->
+      runCatching { windowManager.removeViewImmediate(v) }.onFailure { Log.w(TAG, "移除回家標籤失敗：${it.message}") }
+    }
+    label = null
   }
 
   /** 放手：回傳是否回家。 */
@@ -97,6 +130,8 @@ internal class HomeHouseOverlay(private val context: Context, private val window
   /** 可重複呼叫。 */
   fun hide() {
     target.hide()
+    hideLabel()
+    labelFrame = null
     house?.stop()
     house = null
     val parent = host ?: return
@@ -129,15 +164,6 @@ internal class HomeHouseOverlay(private val context: Context, private val window
     private var progress = 0f
     private var animator: ValueAnimator? = null
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-      textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 14f, resources.displayMetrics)
-      textAlign = Paint.Align.CENTER
-      color = Color.rgb(74, 46, 32)
-    }
-    private val rect = RectF()
-    val labelWidth = text.measureText(LABEL) + 20f * density
-    val labelHeight = text.fontMetrics.run { bottom - top } + 8f * density
-
     fun setNear(value: Boolean) {
       near = value
       val end = if (value) 1f else 0f
@@ -182,9 +208,23 @@ internal class HomeHouseOverlay(private val context: Context, private val window
         paint.color = Color.BLACK // 只用 alpha：避免沿用上面的半透明
         canvas.drawBitmap(it, null, rect, paint)
       }
-      if (!near) return
-      // 標籤貼在大圓上緣
-      rect.set(cx - labelWidth / 2f, 0f, cx + labelWidth / 2f, labelHeight)
+    }
+  }
+
+  private inner class LabelView(context: Context) : View(context) {
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+      textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 14f, resources.displayMetrics)
+      textAlign = Paint.Align.CENTER
+      color = Color.rgb(74, 46, 32)
+    }
+    private val rect = RectF()
+    val labelWidth = text.measureText(LABEL) + 20f * density
+    val labelHeight = text.fontMetrics.run { bottom - top } + 8f * density
+
+    override fun onDraw(canvas: Canvas) {
+      val half = density / 2f // 框線整條留在視窗內
+      rect.set(half, half, width - half, height - half)
       val radius = 10f * density
       paint.style = Paint.Style.FILL
       paint.color = Color.rgb(253, 240, 204)
@@ -193,7 +233,7 @@ internal class HomeHouseOverlay(private val context: Context, private val window
       paint.strokeWidth = density
       paint.color = Color.rgb(192, 144, 96)
       canvas.drawRoundRect(rect, radius, radius, paint)
-      canvas.drawText(LABEL, cx, labelHeight / 2f - (text.fontMetrics.ascent + text.fontMetrics.descent) / 2f, text)
+      canvas.drawText(LABEL, width / 2f, height / 2f - (text.fontMetrics.ascent + text.fontMetrics.descent) / 2f, text)
     }
   }
 }

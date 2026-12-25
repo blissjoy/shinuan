@@ -17,11 +17,21 @@ class HouseDropTest {
   private fun target() = HouseDropTarget().apply { show(frame, 3f) }
 
   @Test fun frameKeepsCircleCentredAboveNavigationBar() {
-    assertEquals(HouseDrop.Frame(342, 1746, 396, 486, 540f, 2034f), frame)
+    assertEquals(HouseDrop.Frame(342, 1836, 396, 396, 540f, 2034f, 405, 1746, 270, 90), frame)
     val landscape = HouseDrop.frame(2400, 1080, 0, 3f, 270f, 90f)
     assertEquals(1200f, landscape.centerX)
-    assertTrue(landscape.top >= 0 && landscape.top + landscape.height <= 1080)
-    assertEquals(600, HouseDrop.frame(1080, 2400, 0, 3f, 600f, 90f).width) // 大字級：視窗隨標籤加寬
+    assertTrue(landscape.labelTop >= 0 && landscape.top + landscape.height <= 1080)
+  }
+
+  @Test fun labelWindowSitsAboveHouseWindowWithoutOverlap() {
+    for (density in listOf(1f, 2.625f, 3f, 3.5f)) {
+      val f = HouseDrop.frame(1080, 2400, 144, density, 90.3f * density, 27.6f * density)
+      assertEquals(f.top, f.labelTop + f.labelHeight)
+    }
+    val wide = HouseDrop.frame(1080, 2400, 0, 3f, 600f, 90f) // 大字級：只有標籤視窗加寬
+    assertEquals(396, wide.width)
+    assertEquals(600, wide.labelWidth)
+    assertEquals(240, wide.labelLeft)
   }
 
   @Test fun nearHasHysteresisBetweenEnterAndExit() {

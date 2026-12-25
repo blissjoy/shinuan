@@ -2,7 +2,6 @@ package com.shinuan.vslice.overlay
 
 import kotlin.math.ceil
 import kotlin.math.hypot
-import kotlin.math.max
 import kotlin.math.roundToInt
 
 /** 拖進小房子回家（#370，D-370-12）的位置換算與靠近判定；不依賴 Android 畫面。 */
@@ -14,17 +13,28 @@ internal object HouseDrop {
   /** 離開距離大於進入距離，手指停在邊界時不閃爍。 */
   private const val EXIT_DP = 112f
 
-  /** 小房子視窗（螢幕 px）；圓心在視窗水平中央、距視窗底部半個大圓。 */
-  data class Frame(val left: Int, val top: Int, val width: Int, val height: Int, val centerX: Float, val centerY: Float)
+  /**
+   * 兩個視窗的位置（螢幕 px）：小房子視窗只含大圓，圓心在水平中央、距底部半個大圓；
+   * 「放手就回家」標籤是另一個視窗（疊在貓上面），貼在小房子視窗正上方，兩者不重疊。
+   */
+  data class Frame(
+    val left: Int, val top: Int, val width: Int, val height: Int, val centerX: Float, val centerY: Float,
+    val labelLeft: Int, val labelTop: Int, val labelWidth: Int, val labelHeight: Int,
+  )
 
   /** [bottomInset] 為底部系統列高度；[labelWidth]、[labelHeight] 為「放手就回家」標籤的 px 尺寸。 */
   fun frame(screenWidth: Int, screenHeight: Int, bottomInset: Int, density: Float, labelWidth: Float, labelHeight: Float): Frame {
     val big = NEAR_DIAMETER_DP * density
-    val width = ceil(max(big, labelWidth)).toInt()
-    val height = ceil(big + labelHeight).toInt()
+    val size = ceil(big).toInt()
+    val labelW = ceil(labelWidth).toInt()
+    val labelH = ceil(labelHeight).toInt()
     val centerX = screenWidth / 2f
     val centerY = screenHeight - bottomInset - CENTER_FROM_BOTTOM_DP * density
-    return Frame((centerX - width / 2f).roundToInt(), (centerY + big / 2f - height).roundToInt(), width, height, centerX, centerY)
+    val top = (centerY + big / 2f - size).roundToInt()
+    return Frame(
+      (centerX - size / 2f).roundToInt(), top, size, size, centerX, centerY,
+      (centerX - labelW / 2f).roundToInt(), top - labelH, labelW, labelH,
+    )
   }
 
   fun isNear(wasNear: Boolean, dx: Float, dy: Float, density: Float): Boolean =

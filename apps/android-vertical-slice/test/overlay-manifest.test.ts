@@ -75,6 +75,17 @@ describe('拖進小房子回家（#370）', () => {
     expect(service.indexOf('it.attach()')).toBeLessThan(service.indexOf('wm.addView(view, params)'));
   });
 
+  it('「放手就回家」是獨立視窗：靠近時才加入而疊在貓上面，收起小房子時一併移除', () => {
+    expect(house).toContain('private val params = overlayParams()');
+    expect(house).toContain('val p = overlayParams().apply {');
+    expect(house).toMatch(/if \(target\.near\) showLabel\(\) else hideLabel\(\)/);
+    expect(house).toContain('windowManager.addView(view, p)');
+    expect(house).toContain('windowManager.removeViewImmediate(v)');
+    expect(/\n  fun hide\(\) \{[\s\S]*?\n {2}\}/.exec(house)![0]).toMatch(/hideLabel\(\)[\s\S]*?return/);
+    expect(/private inner class HouseView[\s\S]*?private inner class LabelView/.exec(house)![0]).not.toContain('drawText');
+    expect(house).not.toMatch(/\balpha\s*=/);
+  });
+
   it('圖片由場景素材於建置時複製', () => {
     const gradle = readFileSync(join(import.meta.dirname, '..', 'android', 'app', 'build.gradle'), 'utf8');
     expect(gradle).toContain('file("../../../../assets/scene/props/prop_home_house.png")');
