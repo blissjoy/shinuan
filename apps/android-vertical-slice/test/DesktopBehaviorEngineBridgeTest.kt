@@ -741,7 +741,7 @@ class DesktopBehaviorEngineBridgeTest {
     for (a in listOf(FakeBridge.SLEEP, FakeBridge.PET)) {
       val r = Rig().grounded().show(a)
       val mark = r.rec.log.size
-      r.e.onTap(0.5f, 0.66f)
+      r.e.onTap(0.6f, 0.8f) // 躺姿與一般姿勢都是背部
       assertEquals(a.animationId, mark, r.rec.log.size)
       assertEquals(listOf("back"), r.app.touches)
     }
