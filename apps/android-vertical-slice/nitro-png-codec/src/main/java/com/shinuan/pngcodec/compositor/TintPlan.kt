@@ -282,3 +282,53 @@ fun runCalico(
     out[o + 2] = r8(plan.overlayB[j].toDouble() + (b1 + (patchB.b[L].toDouble() - b1) * tb) * w)
   }
 }
+
+/** [runSteps] 的一步：依 `mask × strength` 朝 [lut] 內插。 */
+class TintStep(val lut: ColorLut, val mask: ByteArray, val strength: Double)
+
+/**
+ * 依序套用多個遮罩（移植自 TS `runSteps`，側面槽使用）。
+ * `t = (mask × strength) / 255` 先乘後除，次序須與 TS 相同。
+ */
+fun runSteps(plan: TintPlan, out: ByteArray, base: ColorLut, steps: List<TintStep>) {
+  val offsets = plan.offsets
+  val lum = plan.lum
+  for (j in offsets.indices) {
+    val o = offsets[j]
+    val L = u8(lum[j])
+    val w = plan.weight[j].toDouble()
+    var r = base.r[L].toDouble()
+    var g = base.g[L].toDouble()
+    var b = base.b[L].toDouble()
+    for (step in steps) {
+      val t = (u8(step.mask[j]) * step.strength) / 255
+      r += (step.lut.r[L].toDouble() - r) * t
+      g += (step.lut.g[L].toDouble() - g) * t
+      b += (step.lut.b[L].toDouble() - b) * t
+    }
+    out[o] = r8(plan.overlayR[j].toDouble() + r * w)
+    out[o + 1] = r8(plan.overlayG[j].toDouble() + g * w)
+    out[o + 2] = r8(plan.overlayB[j].toDouble() + b * w)
+  }
+}
+
+/** 非預乘 RGBA 的 SrcOver 疊合，回傳新圖（移植自 TS `alphaOver`）。 */
+fun alphaOver(under: RgbaImage, over: RgbaImage): RgbaImage {
+  if (under.width != over.width || under.height != over.height) {
+    throw CompositorException(CompositorErrorCodes.INVALID_INPUT, "疊合的兩張圖尺寸不一致")
+  }
+  val data = under.data.copyOf()
+  val o = over.data
+  var i = 0
+  while (i < data.size) {
+    val oa = u8(o[i + 3]) / 255.0
+    if (oa != 0.0) {
+      val ua = (u8(data[i + 3]) / 255.0) * (1 - oa)
+      val a = oa + ua
+      for (c in 0..2) data[i + c] = r8((u8(o[i + c]) * oa + u8(data[i + c]) * ua) / a)
+      data[i + 3] = jsRound(a * 255).toByte()
+    }
+    i += 4
+  }
+  return RgbaImage(under.width, under.height, data)
+}

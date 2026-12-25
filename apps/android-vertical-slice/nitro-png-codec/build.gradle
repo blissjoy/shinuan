@@ -68,7 +68,9 @@ android {
       // PosePointTest invokes this worktree's TypeScript compositor.
       inputs.dir(file('../../../packages/cat-compositor/src'))
       inputs.file(file('../../../tests/unit/cat-compositor-pose-slots.test.ts'))
-      ['exotic_flat_face', 'shared_variants', 'poses'].each { name ->
+      // SideGoldenPixelTest 比對側面母片與基準；基準不在時測試須重跑並失敗，不可沿用舊結果
+      inputs.files(fileTree(new File(System.getenv("SHINUAN_GOLDEN_DIR") ?: 'D:\\Temp\\shinuan-perf-01-golden', 'side')))
+      ['exotic_flat_face', 'shared_variants', 'poses', 'side_rig'].each { name ->
         inputs.dir(file("../../../assets/cats/${name}"))
       }
       maxHeapSize = "3g"

@@ -42,6 +42,8 @@ export interface ExtendedVisualOptions {
   readonly pawPadColor?: PigmentedFeatureColor | FeatureColorInput | undefined;
   /** 為 `true` 時額外合成 7 張專用姿勢槽（`assetId` 18..24，共 24 槽）；預設 `false`（17 槽）。 */
   readonly includePoseSlots?: boolean | undefined;
+  /** 為 `true` 時額外合成 20 張側面槽（`assetId` 25..44）；須提供齊全的側面資產池；預設 `false`。 */
+  readonly includeSideSlots?: boolean | undefined;
 }
 
 /** 正規化後之鼻頭／肉球色（`secondaryHex` 恆為 `string | null`）。 */
@@ -78,6 +80,8 @@ export interface ResolvedVisualOptions {
   readonly warnings: readonly CompositorWarning[];
   /** 是否額外合成 7 張姿勢槽（僅 `options.includePoseSlots === true` 時為 `true`）。 */
   readonly includePoseSlots: boolean;
+  /** 是否額外合成 20 張側面槽（僅 `options.includeSideSlots === true` 時為 `true`）。 */
+  readonly includeSideSlots: boolean;
 }
 
 function includes<T extends string>(list: readonly T[], value: unknown): value is T {
@@ -167,6 +171,7 @@ export function resolveVisualOptions(
     pupilColor,
     warnings,
     includePoseSlots: options?.includePoseSlots === true,
+    includeSideSlots: options?.includeSideSlots === true,
   };
 }
 
@@ -179,8 +184,12 @@ export function buildCacheKeyPayload(appearance: PetAppearance, resolved: Resolv
     pawPadColor: resolved.pawPadColor,
     compositorVersion: COMPOSITOR_VERSION,
   };
-  // 預設（17 槽）快取鍵維持不變；僅 24 槽模式加入旗標以區分快取項目。
-  return resolved.includePoseSlots ? { ...payload, includePoseSlots: true } : payload;
+  // 預設（17 槽）快取鍵維持不變；僅要求姿勢槽或側面槽時加入對應旗標以區分快取項目。
+  return {
+    ...payload,
+    ...(resolved.includePoseSlots ? { includePoseSlots: true } : {}),
+    ...(resolved.includeSideSlots ? { includeSideSlots: true } : {}),
+  };
 }
 
 /** `cacheKey = sha256(canonicalJson({ appearance, coatLength, noseColor, pawPadColor, compositorVersion: 'v1' }))`。 */
