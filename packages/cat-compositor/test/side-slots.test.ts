@@ -188,8 +188,14 @@ describe('整組檢查', () => {
       () => noPool.composeCatParts(appearance(), { includeSideSlots: true }),
       () => compose(appearance(), {}, poolOf([])),
     ]) {
-      expect(run).toThrow(/缺 325／325 張/);
-      for (const name of SIDE_LAYER_NAMES) expect(run).toThrow(`${name}.png`);
+      let message = '';
+      try {
+        run();
+      } catch (error) {
+        message = (error as Error).message;
+      }
+      expect(message).toMatch(/缺 325／325 張/);
+      for (const name of SIDE_LAYER_NAMES) expect(message).toContain(`${name}.png`);
     }
   }, 60_000);
 
