@@ -265,6 +265,7 @@ describe('生命動畫（setMotionMode／tickMotion）', () => {
     stage.applyAction({ ...ZERO_PATCH, coreAnimIndex: 5, eyelidExprIndex: 1, ...TOUCH_REACTIONS.head });
     expect(prop('tailStateIndex').value).toBe(TOUCH_REACTIONS.head.tailStateIndex);
     expect(prop('eyelidExprIndex').value).toBe(1);
+    for (let i = 0; i < 60; i++) stage.tickMotion(50); // 歪頭平滑到位（#291）
     const total = () => f.inputs.reduce((n, i) => n + i.writes + i.fires, 0);
     const before = total();
     for (let i = 0; i < 200; i++) stage.tickMotion(50);
@@ -430,7 +431,7 @@ describe('生命動畫（setMotionMode／tickMotion）', () => {
     expect(turn()).toBe(0);
     stage.applyAction({ ...ZERO_PATCH, coreAnimIndex: 5, petTilt: 0.5 });
     expect(prop('petTilt').value).toBe(0);
-    ticks(40);
+    ticks(60);
     expect(prop('petTilt').value).toBe(0.5);
     stage.setMotionMode(true, true);
     stage.applyAction({ ...ZERO_PATCH });

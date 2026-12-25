@@ -95,8 +95,12 @@ internal class FakeBridge {
 
   fun until(e: DesktopBehaviorEngine, maxSec: Float = 20f, done: () -> Boolean) {
     var n = 0
-    while (!done() && n++ < maxSec / 0.05f) tick(e)
-    assertTrue("$maxSec 秒內未達成（state=${e.state}）", done())
+    var reached = done() // 每幀只判斷一次：條件可能帶有逐幀記錄
+    while (!reached && n++ < maxSec / 0.05f) {
+      tick(e)
+      reached = done()
+    }
+    assertTrue("$maxSec 秒內未達成（state=${e.state}）", reached)
   }
 
   fun reply(seq: Long, a: Answer): String {
@@ -240,6 +244,60 @@ class DesktopBehaviorEngineBridgeTest {
     val stopped = r.e.centerX
     r.app.run(r.e, 1f)
     assertEquals(stopped, r.e.centerX, 0f)
+  }
+
+  /** 目前位置在接下來 0.5 秒（不送達新回覆）都不變。 */
+  private fun assertStaysPut(r: Rig) {
+    assertEquals(BehaviorState.IDLE, r.e.state)
+    val x = r.e.centerX
+    repeat(10) { r.e.tick(0.05f) }
+    assertEquals(x, r.e.centerX, 0f)
+  }
+
+  @Test fun tapStopsWalkingBeforeAnyReply() {
+    val r = Rig().grounded().show(FakeBridge.WALK)
+    walkAtFullSpeed(r)
+    r.e.onTap(0.5f, 0.66f)
+    assertEquals(0f, r.rec.last["coreAnimIndex"])
+    assertEquals(backReaction, reaction(r))
+    assertStaysPut(r)
+    r.app.run(r.e, 1f) // 決策沒變：回覆到達後繼續走
+    assertEquals(BehaviorState.WALK, r.e.state)
+  }
+
+  @Test fun tapStopsSimpleWalkAtOnce() {
+    val r = Rig(online = false).grounded()
+    r.app.until(r.e) { r.e.state == BehaviorState.WALK }
+    r.app.run(r.e, 0.5f)
+    r.e.onTap(0.5f, 0.66f)
+    assertStaysPut(r)
+  }
+
+  @Test fun sleepReplyStopsWalkingAtOnceEvenWhileSlowingDown() {
+    for (slowing in listOf(false, true)) {
+      val r = Rig().grounded().show(FakeBridge.WALK)
+      walkAtFullSpeed(r)
+      if (slowing) {
+        r.app.answer = FakeBridge.SIT
+        r.app.advance(1f)
+        r.e.tick(0.001f)
+        r.app.deliver(r.e)
+        assertEquals(BehaviorState.WALK, r.e.state)
+      }
+      r.app.answer = FakeBridge.SLEEP
+      r.app.advance(1f)
+      r.e.tick(0.001f)
+      r.app.deliver(r.e)
+      assertEquals(FakeBridge.SLEEP.pose, r.pose())
+      assertStaysPut(r)
+    }
+  }
+
+  @Test fun turningOnReducedMotionStopsWalkingAtOnce() {
+    val r = Rig().grounded().show(FakeBridge.WALK)
+    walkAtFullSpeed(r)
+    r.e.setReducedMotion(true)
+    assertStaysPut(r)
   }
 
   @Test fun touchReplyStopsWalkingAtOnce() {
@@ -575,9 +633,9 @@ class DesktopBehaviorEngineBridgeTest {
       if (r.e.state != last) { spans.add(last to frames); last = r.e.state; frames = 0 }
     }
     assertTrue(spans.size >= 5)
-    for ((s, n) in spans) { // 5 秒／3 秒，每幀 50 ms；進入走路的那一幀可能多算一幀
-      val want = if (s == BehaviorState.WALK) 60 else 100
-      assertTrue("$s 持續 $n 幀", n in want - 1..want + 1)
+    for ((s, n) in spans) { // 5 秒／3 秒，每幀 50 ms；進入走路的那一幀可能多算一幀，走路另加最多 0.35 秒減速
+      val want = if (s == BehaviorState.WALK) 60..68 else 100..100
+      assertTrue("$s 持續 $n 幀", n in want.first - 1..want.last + 1)
     }
     assertEquals(setOf(0f, 1f), r.rec.values("coreAnimIndex", mark).toSet())
     for (name in listOf("localMotionIndex", "isSleeping", "eyelidExprIndex", "mouthExprIndex")) {
