@@ -23,7 +23,6 @@ const DAY = 24 * HOUR;
 /** 第 1 天台北 00:00；90 天跨過月底與年底。 */
 const DAY1 = Date.UTC(2026, 10, 20) - TZ * MINUTE;
 const ADOPT_AT = DAY1 + 7 * HOUR;
-/** 哈氣與冷卻的上限時間：這段時間內的摸頭、玩耍可能無效（§8.B.2）。 */
 const TOLERANCE = 1e-9;
 
 const LEVELS = ['low', 'normal', 'high'] as const;
