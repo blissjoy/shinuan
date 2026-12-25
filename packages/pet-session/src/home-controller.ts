@@ -220,6 +220,8 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
   let applied: HomePose | null = null;
   let turnDir = 0;
   let visible = false;
+  /** 曾顯示首頁、現在離開（放養中）。 */
+  let away = false;
   /** 舞台已載入；離開首頁後要等重新載入。 */
   let stageReady = false;
   const writeTurn = async (): Promise<void> => {
@@ -366,7 +368,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     showFeedback(locked ? DOOR_NOTICE.locked : DOOR_NOTICE.unlocked, DOOR_NOTICE.ms);
   };
   const fill = async (bowl: BowlKind): Promise<void> => {
-    if (disposed || blockedBySleep()) return;
+    if (disposed || (!away && blockedBySleep())) return; // 放養畫面沒有「叫醒」，不受首頁的睡覺影響
     if (deps.needsBowlConfirm?.(bowl, 'fill') === true) {
       emit({ bowlPanel: { bowl, confirm: 'fill' } });
       return;
@@ -501,6 +503,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     dragBy: (dx, dy) => motion?.dragTo(dx, dy),
     endDrag: (instant) => motion?.drop(instant),
     setVisible(value) {
+      away = !value;
       visible = value;
       if (!value) stageReady = false;
       motion?.setActive(value);
