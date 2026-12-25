@@ -45,7 +45,9 @@ class MainActivity : ReactActivity() {
     ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
       val types = WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
       val bars = insets.getInsets(types)
-      view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+      // 全畫面繪製時系統不會為輸入法縮小視窗，底部改留輸入法的高度
+      val bottom = maxOf(bars.bottom, insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
+      view.setPadding(bars.left, bars.top, bars.right, bottom)
       // 已用掉的部分歸零，避免子 View 再留白一次；輸入法等其他 insets 照舊往下傳
       WindowInsetsCompat.Builder(insets).setInsets(types, Insets.NONE).build()
     }
