@@ -2,7 +2,7 @@
  * 側面零件清單與資產池（#292 A-2；素材 `assets/cats/side_rig/`，契約 §3.1.2）。
  *
  * 與 `COMPOSITOR_PART_IDS` 分開，既有載入流程不會讀到這批圖。
- * 清單、別名、空遮罩與平移量須與 `side_rig/manifest.json` 一致，由單元測試鎖定。
+ * 清單、別名與空遮罩須與 `side_rig/manifest.json` 一致，由單元測試鎖定。
  */
 
 import {
@@ -80,17 +80,14 @@ export function resolveSideLayerName(name: string): string | null {
   return SIDE_LAYER_NAME_SET.has(actual) ? actual : null;
 }
 
-/** 短腿貓下移量（M-292-9）：舞台 75 px ÷ 各座標框比例，四捨五入為 1024 母片整數像素。 */
-export const SIDE_SHORT_LEGS_DROP = Object.freeze({ head: 129, body: 75, tail: 100 } as const);
-
 /** 側面資產池。整組 325 張解碼約 1.3 GB，故只在用到時載入，不常駐。 */
 export interface CatSideAssetPool {
   /** 側面槽輸出解析度，可與主資產池不同。 */
   readonly resolution: CompositorResolution;
   /** 缺少的必備圖層；非空時要求側面槽會失敗。 */
   readonly missing: readonly string[];
-  /** 載入圖層：先在 1024 母片整數下移 `dropPx`，再縮至 `resolution`。 */
-  loadLayer(name: string, dropPx?: number): RgbaImage;
+  /** 載入圖層並縮至 `resolution`。 */
+  loadLayer(name: string): RgbaImage;
 }
 
 export interface CreateCatSideAssetPoolOptions {
@@ -110,23 +107,15 @@ export function createCatSideAssetPool(options: CreateCatSideAssetPoolOptions): 
   return {
     resolution,
     missing: Object.freeze(SIDE_LAYER_NAMES.filter((n) => !available.has(n))),
-    loadLayer(name, dropPx = 0) {
+    loadLayer(name) {
       const image = options.load(name);
       assertRgbaImage(image, name);
       if (image.width !== MASTER_RESOLUTION || image.height !== MASTER_RESOLUTION) {
         throw new RangeError(`cat-compositor：${name} 必須為 1024×1024 母片，收到 ${image.width}×${image.height}`);
       }
-      return resampleToResolution(dropPx === 0 ? image : shiftDown(image, dropPx), resolution);
+      return resampleToResolution(image, resolution);
     },
   };
-}
-
-/** 整張下移 `px` 列；上方補透明，超出下緣者捨去。 */
-function shiftDown(src: RgbaImage, px: number): RgbaImage {
-  const data = new Uint8Array(src.data.length);
-  const offset = px * src.width * 4;
-  data.set(src.data.subarray(0, src.data.length - offset), offset);
-  return { width: src.width, height: src.height, data };
 }
 
 /** 要求側面槽前的整組檢查：全缺或缺一張都拋錯並列出缺檔。 */

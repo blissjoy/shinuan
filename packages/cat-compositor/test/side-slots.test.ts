@@ -26,7 +26,6 @@ import {
   SIDE_EMPTY_MASKS,
   SIDE_LAYER_ALIASES,
   SIDE_LAYER_NAMES,
-  SIDE_SHORT_LEGS_DROP,
   createCatSideAssetPool,
   resolveSideLayerName,
   type CatSideAssetPool,
@@ -38,7 +37,6 @@ const manifest = JSON.parse(readFileSync(join(SIDE_DIR, 'manifest.json'), 'utf8'
   files: Array<{ file: string }>;
   aliases: Record<string, string>;
   emptyMasks: string[];
-  layout: { shortLegsDropY: number; frames: Record<'head' | 'body' | 'tail', { scale: number }> };
 };
 
 const PRIMARY = '#E89246';
@@ -53,10 +51,9 @@ function cached(inner: CatSideAssetPool): CatSideAssetPool {
   const seen = new Map<string, RgbaImage>();
   return {
     ...inner,
-    loadLayer(name, dropPx = 0) {
-      const key = `${name}|${dropPx}`;
-      let img = seen.get(key);
-      if (!img) seen.set(key, (img = inner.loadLayer(name, dropPx)));
+    loadLayer(name) {
+      let img = seen.get(name);
+      if (!img) seen.set(name, (img = inner.loadLayer(name)));
       return img;
     },
   };
@@ -116,7 +113,7 @@ describe('側面槽常數與素材清單', () => {
     expect(ALL_STAGE_SLOT_NAMES).toEqual([...SLOT_NAMES, ...POSE_SLOT_NAMES]);
   });
 
-  it('清單、別名、空遮罩、短腿平移量與 manifest 一致', () => {
+  it('清單、別名、空遮罩與 manifest 一致', () => {
     const strip = (s: string): string => s.replace(/\.png$/, '');
     expect(SIDE_LAYER_NAMES).toHaveLength(325);
     expect(SIDE_LAYER_NAMES).toEqual(manifest.files.map((f) => strip(f.file)).sort());
@@ -124,9 +121,6 @@ describe('側面槽常數與素材清單', () => {
       Object.fromEntries(Object.entries(manifest.aliases).map(([k, v]) => [strip(k), strip(v)])),
     );
     expect([...SIDE_EMPTY_MASKS].sort()).toEqual([...manifest.emptyMasks].sort());
-    for (const frame of ['head', 'body', 'tail'] as const) {
-      expect(SIDE_SHORT_LEGS_DROP[frame]).toBe(Math.round(manifest.layout.shortLegsDropY / manifest.layout.frames[frame].scale));
-    }
   });
 
   it('解析別名；空遮罩不算缺檔', () => {
@@ -447,21 +441,7 @@ describe('異色瞳', () => {
   }, 60_000);
 });
 
-describe('短腿平移（M-292-9）與輸出尺寸', () => {
-  const drops: Array<[SideSlotName, number]> = [
-    ['slot_side_torso', SIDE_SHORT_LEGS_DROP.body],
-    ['slot_side_chest_ruff', SIDE_SHORT_LEGS_DROP.body],
-    ['slot_side_head_right', SIDE_SHORT_LEGS_DROP.head],
-    ['slot_side_head_left', SIDE_SHORT_LEGS_DROP.head],
-    ['slot_side_ear_near_right', SIDE_SHORT_LEGS_DROP.head],
-    ['slot_side_ear_near_left', SIDE_SHORT_LEGS_DROP.head],
-    ['slot_side_ear_far_right', SIDE_SHORT_LEGS_DROP.head],
-    ['slot_side_ear_far_left', SIDE_SHORT_LEGS_DROP.head],
-    ['slot_side_eye_open_right', SIDE_SHORT_LEGS_DROP.head],
-    ['slot_side_eye_open_left', SIDE_SHORT_LEGS_DROP.head],
-    ['slot_side_eye_closed', SIDE_SHORT_LEGS_DROP.head],
-    ['slot_side_tail', SIDE_SHORT_LEGS_DROP.tail],
-  ];
+describe('短腿（M-292-11）與輸出尺寸', () => {
   let normal: ComposedCatParts;
   let short: ComposedCatParts;
 
@@ -472,29 +452,20 @@ describe('短腿平移（M-292-9）與輸出尺寸', () => {
     short = compose(appearance({ ...look, body: 'short_legs' }), { coatLength: 'long' }, side1024);
   }, 120_000);
 
-  it.each(drops)('%s 整張下移 %i px，下緣不裁切', (name, px) => {
-    const a = slot(normal, name).data;
-    const b = slot(short, name).data;
-    const shift = px * 1024 * 4;
-    expect(Buffer.compare(b.subarray(shift), a.subarray(0, a.length - shift))).toBe(0);
-    expect(b.subarray(0, shift).every((v) => v === 0)).toBe(true);
-    let lost = 0;
-    for (let o = a.length - shift + 3; o < a.length; o += 4) if (a[o] !== 0) lost++;
-    expect(lost).toBe(0);
+  it('短腿與標準體型只有四肢不同，合成器不做任何平移', () => {
+    const limbs = new Set<SideSlotName>(['slot_side_arm_near', 'slot_side_arm_far', 'slot_side_leg_near', 'slot_side_leg_far']);
+    for (const name of SIDE_SLOT_NAMES) expect(same(slot(short, name), slot(normal, name)), name).toBe(!limbs.has(name));
   });
 
-  it('四肢改用短腿版且不平移；轉身與蹲伏圖不變', () => {
-    const fur = loadCatSideAssetPoolFromDirectory(SIDE_DIR, { resolution: 1024 });
+  it('四肢改用短腿版零件，位置與素材相同', () => {
+    const raw = loadCatSideAssetPoolFromDirectory(SIDE_DIR, { resolution: 1024 });
     for (const limb of ['arm_near', 'arm_far', 'leg_near', 'leg_far'] as const) {
       const img = slot(short, `slot_side_${limb}`).data;
-      const base = fur.loadLayer(`side_${limb}__short_legs__fur_base`).data;
-      let missing = 0;
-      for (let o = 3; o < base.length; o += 4) if (base[o] === 255 && img[o] !== 255) missing++;
-      expect(missing, limb).toBe(0);
-      expect(same(slot(short, `slot_side_${limb}`), slot(normal, `slot_side_${limb}`)), limb).toBe(false);
-    }
-    for (const pose of ['pose_turn_15', 'pose_turn_34', 'pose_turn_profile', 'pose_side_crouch'] as const) {
-      expect(same(slot(short, `slot_side_${pose}`), slot(normal, `slot_side_${pose}`)), pose).toBe(true);
+      const base = raw.loadLayer(`side_${limb}__short_legs__fur_base`).data;
+      const line = raw.loadLayer(`side_${limb}__short_legs__linework`).data;
+      let wrong = 0;
+      for (let o = 3; o < base.length; o += 4) if ((img[o] !== 0) !== (base[o] !== 0 || line[o] !== 0)) wrong++;
+      expect(wrong, limb).toBe(0);
     }
   });
 

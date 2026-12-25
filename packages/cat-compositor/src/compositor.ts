@@ -45,7 +45,6 @@ import {
 import { createTransparentPixel, parseHex, type Rgb255, type RgbaImage } from './raster';
 import { sha256Utf8 } from './sha256';
 import {
-  SIDE_SHORT_LEGS_DROP,
   assertSideAssetsComplete,
   resolveSideLayerName,
   type CatSideAssetPool,
@@ -859,7 +858,7 @@ interface SideLuts {
 
 /**
  * 合成 20 張側面槽（#292 A-2；契約 §3.1.2）。影像幾何已在素材內完成，此處只上色與疊合，
- * 唯一的位移是短腿貓的整數下移（M-292-9）。側面圖無花色遮罩的零件依規則呈主色，不發警告。
+ * 不做任何位移；短腿貓的整組下移由 Rive 處理（M-292-11）。側面圖無花色遮罩的零件依規則呈主色，不發警告。
  */
 function composeSideSlots(
   pool: CatSideAssetPool,
@@ -871,23 +870,22 @@ function composeSideSlots(
   const shortLegs = variants.body === SHORT_LEGS_BODY;
   const torso = shortLegs ? 'normal' : variants.body;
   const limb = shortLegs || variants.body === 'chubby' ? variants.body : 'normal';
-  const drop = shortLegs ? SIDE_SHORT_LEGS_DROP : { head: 0, body: 0, tail: 0 };
   const long = resolved.coatLength === 'long';
 
   // 左右朝向共用毛底與線稿：單次合成內重用，結束即釋放。
   const loaded = new Map<string, RgbaImage>();
-  const layer = (name: string, dropPx: number): RgbaImage | null => {
+  const layer = (name: string): RgbaImage | null => {
     const actual = resolveSideLayerName(name);
     if (actual === null) return null;
     let img = loaded.get(actual);
     if (!img) {
-      img = pool.loadLayer(actual, dropPx);
+      img = pool.loadLayer(actual);
       loaded.set(actual, img);
     }
     return img;
   };
-  const need = (name: string, dropPx: number): RgbaImage => {
-    const img = layer(name, dropPx);
+  const need = (name: string): RgbaImage => {
+    const img = layer(name);
     if (!img) throw new Error(`cat-compositor：側面零件清單沒有 ${name}`);
     return img;
   };
@@ -898,14 +896,13 @@ function composeSideSlots(
     baseLayer: string,
     base: ColorLut,
     steps: ReadonlyArray<readonly [string, ColorLut, number]>,
-    dropPx: number,
   ): RgbaImage => {
     const masks = new Map<string, RgbaImage>();
     for (const [name] of steps) {
-      const img = layer(`${key}__${name}`, dropPx);
+      const img = layer(`${key}__${name}`);
       if (img) masks.set(name, img);
     }
-    const plan = buildTintPlan(need(`${key}__${baseLayer}`, dropPx), need(`${key}__linework`, dropPx), masks);
+    const plan = buildTintPlan(need(`${key}__${baseLayer}`), need(`${key}__linework`), masks);
     const out = plan.template.slice();
     const active = steps.flatMap(([name, lut, strength]) => {
       const mask = plan.masks.get(name);
@@ -915,7 +912,7 @@ function composeSideSlots(
     return finish(plan, out);
   };
 
-  const fur = (part: string, variant: string, dropPx: number, facingLeft = false): RgbaImage => {
+  const fur = (part: string, variant: string, facingLeft = false): RgbaImage => {
     // 只有頭與耳有朝左專用的三花／玳瑁遮罩（D-SW03-21）。
     const suffix = facingLeft ? '_left' : '';
     const steps: Array<readonly [string, ColorLut, number]> = [];
@@ -935,41 +932,41 @@ function composeSideSlots(
       steps.push([mask, luts.second, PATTERN_STRENGTH[pattern]]);
     }
     if (part === 'side_head') steps.push(['mask_nose', luts.nose, 1]);
-    return tint(`${part}__${variant}`, 'fur_base', base, steps, dropPx);
+    return tint(`${part}__${variant}`, 'fur_base', base, steps);
   };
 
   // 近側眼：朝右為貓的左眼，朝左為右眼（D-SW03-11）；遠側眼只有標準圓頭看得到。
   const eye = (near: ColorLut, far: ColorLut): RgbaImage =>
-    tint(`side_eye_open__${variants.head}_${variants.eyes}`, 'base', near, [['mask_iris_far', far, 1]], drop.head);
+    tint(`side_eye_open__${variants.head}_${variants.eyes}`, 'base', near, [['mask_iris_far', far, 1]]);
 
-  /** 轉身與蹲伏是含腳的整身圖，腳底已對齊地面，短腿也不下移；長毛直接疊上該姿勢的胸毛。 */
+  /** 轉身與蹲伏是含腳的整身圖；長毛直接疊上該姿勢的胸毛。 */
   const pose = (variant: string): RgbaImage => {
-    const body = fur('side_torso', variant, 0);
-    return long ? alphaOver(body, fur('side_chest_ruff', variant, 0)) : body;
+    const body = fur('side_torso', variant);
+    return long ? alphaOver(body, fur('side_chest_ruff', variant)) : body;
   };
 
-  const closed = need(`side_eye_closed__${variants.head}__linework`, drop.head);
+  const closed = need(`side_eye_closed__${variants.head}__linework`);
   return {
-    slot_side_head_right: fur('side_head', variants.head, drop.head),
-    slot_side_head_left: fur('side_head', variants.head, drop.head, true),
-    slot_side_ear_near_right: fur('side_ear_near', variants.ears, drop.head),
-    slot_side_ear_near_left: fur('side_ear_near', variants.ears, drop.head, true),
-    slot_side_ear_far_right: fur('side_ear_far', variants.ears, drop.head),
-    slot_side_ear_far_left: fur('side_ear_far', variants.ears, drop.head, true),
+    slot_side_head_right: fur('side_head', variants.head),
+    slot_side_head_left: fur('side_head', variants.head, true),
+    slot_side_ear_near_right: fur('side_ear_near', variants.ears),
+    slot_side_ear_near_left: fur('side_ear_near', variants.ears, true),
+    slot_side_ear_far_right: fur('side_ear_far', variants.ears),
+    slot_side_ear_far_left: fur('side_ear_far', variants.ears, true),
     slot_side_eye_open_right: eye(luts.irisLeft, luts.irisRight),
     slot_side_eye_open_left: eye(luts.irisRight, luts.irisLeft),
     slot_side_eye_closed: { width: closed.width, height: closed.height, data: closed.data.slice() },
-    slot_side_torso: fur('side_torso', torso, drop.body),
-    slot_side_arm_near: fur('side_arm_near', limb, 0),
-    slot_side_arm_far: fur('side_arm_far', limb, 0),
-    slot_side_leg_near: fur('side_leg_near', limb, 0),
-    slot_side_leg_far: fur('side_leg_far', limb, 0),
-    slot_side_tail: fur('side_tail', variants.tail, drop.tail),
+    slot_side_torso: fur('side_torso', torso),
+    slot_side_arm_near: fur('side_arm_near', limb),
+    slot_side_arm_far: fur('side_arm_far', limb),
+    slot_side_leg_near: fur('side_leg_near', limb),
+    slot_side_leg_far: fur('side_leg_far', limb),
+    slot_side_tail: fur('side_tail', variants.tail),
     slot_side_pose_turn_15: pose('pose_turn_15'),
     slot_side_pose_turn_34: pose('pose_turn_34'),
     slot_side_pose_turn_profile: pose('pose_turn_profile'),
     slot_side_pose_side_crouch: pose('pose_side_crouch'),
-    slot_side_chest_ruff: long ? fur('side_chest_ruff', 'side', drop.body) : createTransparentPixel(),
+    slot_side_chest_ruff: long ? fur('side_chest_ruff', 'side') : createTransparentPixel(),
   };
 }
 
