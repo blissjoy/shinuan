@@ -93,6 +93,13 @@ describe('拖進小房子回家（#370）', () => {
   });
 });
 
+describe('按住貓時停在原地（#382）', () => {
+  it('每幀先告知引擎是否按住再推進；關螢幕在暫停前取消手勢', () => {
+    expect(service).toMatch(/e\.setPressed\(touchController\?\.isPressed == true\)\s+e\.tick\(dt, rawDt\)/);
+    expect(service).toMatch(/ACTION_SCREEN_OFF -> \{\s+restoreForegroundIfLost\(\)\s+touchController\?\.cancelGesture\(\)[^\n]*\s+screenPaused = true/);
+  });
+});
+
 describe('電池改回後恢復前景服務（#361）', () => {
   it('關螢幕、解鎖與開啟 App 時都會檢查', () => {
     expect(service).toMatch(/ACTION_SCREEN_OFF -> \{\s+restoreForegroundIfLost\(\)/);

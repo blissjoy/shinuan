@@ -62,6 +62,9 @@ internal class OverlayGesture(private val slop: Float) {
   private var active: Int? = null
   private var dragging = false
 
+  /** 手勢進行中（含尚未成為拖曳的長按）；放手、取消或第二根手指後為 false，直到下一次按下。 */
+  val pressed: Boolean get() = active != null
+
   fun down(id: Int) {
     active = id
     dragging = false
