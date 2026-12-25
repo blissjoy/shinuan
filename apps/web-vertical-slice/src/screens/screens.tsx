@@ -48,6 +48,7 @@ import {
   type CatPosition,
   type HomeBowlId,
   type HomeCareView,
+  type HomeDragTarget,
   type HomeFurnitureId,
   type HomeProp,
   type HomePropImageId,
@@ -79,6 +80,7 @@ import icon_sleep_zzz from '../../../../assets/scene/status-icons/icon_sleep_zzz
 import icon_sweat from '../../../../assets/scene/status-icons/icon_sweat.png?url';
 import icon_water from '../../../../assets/scene/status-icons/icon_water.png?url';
 import { Button, ErrorBanner } from '../components/ui';
+import { attachCatDrag, type CatDragOptions } from '../platform/cat-drag';
 import { RiveStage, type HomeStageHandle } from '../rive-stage/RiveStage';
 import { BODY_LAYOUT_OFFSETS, resolveBodyVariant } from '../view-model/snapshot-layout';
 import { pairClass } from '../view-model/ui-tokens';
@@ -187,6 +189,7 @@ interface HomeScreenProps {
   readonly futureLocked: boolean;
   readonly stageRef: Ref<HomeStageHandle>;
   readonly catPosition: CatPosition;
+  readonly drag: HomeDragTarget;
   readonly onStageReady: () => void;
   readonly onPet: (region?: TouchRegion) => void;
   readonly onPlay: () => void;
@@ -205,20 +208,27 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
   const openBowl = home.bowlPanel;
   const panel = care === null || openBowl === undefined ? null : bowlPanel(care, openBowl.bowl, openBowl.confirm);
   const off = homeInteractionDisabled(props.futureLocked);
+  const touchPose = {
+    offsets: BODY_LAYOUT_OFFSETS[resolveBodyVariant(kitten.kitten.genetics.appearance)],
+    coreAnimIndex: home.pose?.rive.coreAnimIndex ?? home.coreAnimIndex,
+    localMotionIndex: home.pose?.rive.localMotionIndex,
+  };
+  // #333：拖曳貓。監聽只掛一次，每次按下時讀最新的狀態。
+  const stageBox = useRef<HTMLDivElement>(null);
+  const gesture = useRef<CatDragOptions>({ drag: undefined, onCat: () => false });
+  gesture.current = { drag: homeStageTapDisabled(props.futureLocked) ? undefined : props.drag, onCat: (u, v) => catRegionAt(toRoomPoint(u, v), props.catPosition.get(), touchPose) !== null };
+  useEffect(() => (stageBox.current === null ? undefined : attachCatDrag(stageBox.current, window, () => gesture.current)), []);
   /** 貓走到碗前面時，點到貓算摸貓；鍵盤操作（detail 為 0）一律開啟貓碗。 */
   const tapBowl = (bowl: BowlKind, event: MouseEvent<HTMLElement>): void => {
     const stage = event.currentTarget.parentElement?.getBoundingClientRect();
     const region = event.detail === 0 || stage === undefined ? null : catRegionAt(
-      toRoomPoint((event.clientX - stage.left) / stage.width, (event.clientY - stage.top) / stage.height),
-      props.catPosition.get(),
-      { offsets: BODY_LAYOUT_OFFSETS[resolveBodyVariant(kitten.kitten.genetics.appearance)], coreAnimIndex: home.pose?.rive.coreAnimIndex ?? home.coreAnimIndex, localMotionIndex: home.pose?.rive.localMotionIndex },
-    );
+      toRoomPoint((event.clientX - stage.left) / stage.width, (event.clientY - stage.top) / stage.height), props.catPosition.get(), touchPose);
     if (region === null) props.onBowl(bowl);
     else props.onPet(region);
   };
   return (
     <section className="screen home home-room" data-testid="screen-home">
-      <div className="home-stage" style={ROOM_STYLE} data-testid="home-stage">
+      <div ref={stageBox} className="home-stage" style={ROOM_STYLE} data-testid="home-stage">
         {/* 日夜兩張都先載入、只切換顯示，換圖時才不會閃一下空白。 */}
         {[homeBgDayUrl, homeBgNightUrl].map((url) => {
           const shown = (url === homeBgNightUrl) === sleeping;

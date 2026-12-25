@@ -1,4 +1,4 @@
-/** #333：首頁走路與跳躍的共用流程在手機、網頁兩端都要接上，任一端漏接即失敗。開發自測不等於獨立 QA 驗收。 */
+/** #333：首頁走路、跳躍與拖曳的共用流程在手機、網頁兩端都要接上，任一端漏接即失敗。開發自測不等於獨立 QA 驗收。 */
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -31,9 +31,13 @@ const RULES: ReadonlyArray<readonly [string, string, string, RegExp]> = [
   ['手機：沒拖曳才算點擊', ANDROID, SCREENS, /onPanResponderRelease: \(\) => \{ if \(session\?\.end\(\) !== true\) latest\.current\.onTap\(/],
   ['手機：手勢取消視為放手', ANDROID, SCREENS, /onPanResponderTerminate: \(\) => \{ session\?\.end\(\); \},/],
   ['手機：貓與貓碗都能抓貓', ANDROID, SCREENS, /<CatGrab style=\{at\(catRoomRect\(\)\)\} drag=\{props\.drag\}[\s\S]*<CatGrab key=\{id\}[^\n]*drag=\{props\.drag\}/],
+  ['網頁：拖曳中切背景即放下', WEB, 'App.tsx', /createPageAppState\(document, window\)\.addEventListener\('change', \(st\) => \{\s*if \(st !== 'active'\) homeRef\.current\?\.endDrag\(true\);/],
+  ['網頁：減少動態時放手直接落定', WEB, 'App.tsx', /homeDragTarget\(\(\) => homeRef\.current, \(\) => window\.matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches\)/],
+  ['網頁：房間掛上拖曳手勢', WEB, SCREENS, /attachCatDrag\(stageBox\.current, window, [\s\S]*<div ref=\{stageBox\} className="home-stage"/],
+  ['網頁：舞台鎖住時不接手勢', WEB, SCREENS, /gesture\.current = \{ drag: homeStageTapDisabled\(props\.futureLocked\) \? undefined : props\.drag,/],
 ];
 
-describe('首頁走路與跳躍的兩端接線', () => {
+describe('首頁走路、跳躍與拖曳的兩端接線', () => {
   it.each(RULES)('%s', (_, app, file, re) => {
     expect(read(app, file)).toMatch(re);
   });
