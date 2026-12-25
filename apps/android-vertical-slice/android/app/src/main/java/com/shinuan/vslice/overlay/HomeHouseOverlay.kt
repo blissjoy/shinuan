@@ -114,7 +114,10 @@ internal class HomeHouseOverlay(private val context: Context, private val window
     }
     runCatching { windowManager.addView(view, p) }
       .onSuccess { label = view }
-      .onFailure { Log.w(TAG, "顯示回家標籤失敗：${it.message}") }
+      .onFailure {
+        Log.w(TAG, "顯示回家標籤失敗，本次拖曳不回家：${it.message}")
+        hide() // 沒有顯示「放手就回家」，放手就不能回家
+      }
   }
 
   private fun hideLabel() {

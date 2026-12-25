@@ -79,7 +79,7 @@ describe('拖進小房子回家（#370）', () => {
     expect(house).toContain('private val params = overlayParams()');
     expect(house).toContain('val p = overlayParams().apply {');
     expect(house).toMatch(/if \(target\.near\) showLabel\(\) else hideLabel\(\)/);
-    expect(house).toContain('windowManager.addView(view, p)');
+    expect(house).toMatch(/windowManager\.addView\(view, p\) \}\s+\.onSuccess \{ label = view \}\s+\.onFailure \{[^}]*\}"\)\s+hide\(\)/);
     expect(house).toContain('windowManager.removeViewImmediate(v)');
     expect(/\n  fun hide\(\) \{[\s\S]*?\n {2}\}/.exec(house)![0]).toMatch(/hideLabel\(\)[\s\S]*?return/);
     expect(/private inner class HouseView[\s\S]*?private inner class LabelView/.exec(house)![0]).not.toContain('drawText');
