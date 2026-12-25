@@ -1,0 +1,33 @@
+/** 分辨點貓與拖曳貓（手機與網頁共用，#333）；手指或滑鼠位移以舞台所在的畫面單位（dp 或 CSS px）傳入。 */
+import type { HomeController } from './home-controller';
+import { HOME_ROOM_SIZE } from './home-room';
+
+/** 位移超過這個距離才算拖曳（dp 或 CSS px）。 */
+export const DRAG_THRESHOLD = 8;
+
+export interface HomeDrag {
+  /** 按住貓後每次移動都呼叫，傳入從按下算起的總位移；回傳是否為拖曳。 */
+  move(dx: number, dy: number, stageWidth: number): boolean;
+  /** 放手或手勢取消；回傳這次是否為拖曳，false 時由畫面照點擊處理。 */
+  end(instant?: boolean): boolean;
+}
+
+/** 按下貓時建立，每次按下各用一個。 */
+export function createHomeDrag(home: Pick<HomeController, 'startDrag' | 'dragBy' | 'endDrag'>): HomeDrag {
+  /** null：位移還沒超過門檻。超過當下不能拖，這次按住就一直算點擊。 */
+  let dragging: boolean | null = null;
+  return {
+    move(dx, dy, stageWidth) {
+      if (dragging === null && Math.hypot(dx, dy) > DRAG_THRESHOLD) dragging = home.startDrag();
+      if (dragging !== true) return false;
+      const scale = HOME_ROOM_SIZE.width / stageWidth;
+      home.dragBy(dx * scale, dy * scale);
+      return true;
+    },
+    end(instant) {
+      if (dragging !== true) return false;
+      home.endDrag(instant);
+      return true;
+    },
+  };
+}

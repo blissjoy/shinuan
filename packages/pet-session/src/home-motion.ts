@@ -1,5 +1,5 @@
 /**
- * 首頁的貓走路、追逐與跳躍（手機與網頁共用，#333）：要不要動由 Game Core 決定，怎麼動由 `@shinuan/motion-physics` 計算，
+ * 首頁的貓走路、追逐、跳躍與拖曳（手機與網頁共用，#333）：要不要動由 Game Core 決定，怎麼動由 `@shinuan/motion-physics` 計算，
  * 這裡只負責逐格推進並回報位置、朝向與動作階段。位置只留在記憶體，不寫存檔。
  */
 import { createSeededRandom } from '@shinuan/game-core';
@@ -14,6 +14,7 @@ import {
   type MotionState,
   type MotionWorld,
   type Platform,
+  type PointerInput,
 } from '@shinuan/motion-physics';
 import { catRoomRect, HOME_CAT, HOME_ROOM_SIZE, HOME_ROOM_VIEW } from './home-room';
 
@@ -64,6 +65,12 @@ export function createCatPosition(): CatPosition {
 const CAT_HALF = catRoomRect().width / 2;
 export const HOME_WALK_RANGE = Object.freeze({ left: Math.ceil(CAT_HALF), right: Math.floor(HOME_ROOM_SIZE.width - CAT_HALF) });
 
+/** 拖曳時腳底可到的範圍（房間座標）：整張貓圖都留在首頁可視範圍，最低為地板。 */
+export const HOME_DRAG_FEET = Object.freeze({
+  top: Math.ceil(HOME_ROOM_VIEW.top + HOME_CAT.roomFeetY - catRoomRect().top),
+  bottom: HOME_CAT.roomFeetY,
+});
+
 /** 可站立位置（房間座標；Issue #333「房間家具零件化」）：左、右為貓身可用範圍，y 為腳底。 */
 export interface HomePerch {
   readonly id: 'home-floor' | 'cushion' | 'sill' | 'shelf';
@@ -100,10 +107,11 @@ const VIEW_PER_ROOM = HOME_ROOM_SIZE.height / (HOME_ROOM_VIEW.bottom - HOME_ROOM
 export type HomeAffordances = MotionAffordances;
 export const NO_AFFORDANCES: HomeAffordances = Object.freeze({ canWalk: false, canJump: false, onPlatform: false });
 
-/** 跳躍途中的動作階段。 */
+/** 離地動作的階段；拖曳與落下沿用跳躍騰空，與桌面放養相同（D-333-10）。 */
 export type JumpPhase = Extract<MotionPhase, 'jump_prep' | 'jump_air' | 'landing_squash'>;
 const jumpPhaseOf = (phase: MotionPhase): JumpPhase | null =>
-  phase === 'jump_prep' || phase === 'jump_air' || phase === 'landing_squash' ? phase : null;
+  phase === 'dragging' || phase === 'falling' ? 'jump_air' : phase === 'jump_prep' || phase === 'jump_air' || phase === 'landing_squash' ? phase : null;
+const clamp = (n: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, n));
 
 export interface HomeMotionDeps {
   /** 毫秒時間，只用來算兩格之間的間隔與亂數種子。 */
@@ -113,7 +121,7 @@ export interface HomeMotionDeps {
   readonly position: CatPosition;
   /** 開始移動、每次轉向與跳躍換階段時回報轉身值（往左為負、往右為正）。 */
   readonly onTurn: (turnDir: number) => void;
-  /** 跳躍換階段；null 表示跳完了。 */
+  /** 跳躍、拖曳或落下換階段；null 表示站穩了。 */
   readonly onJumpPhase: (phase: JumpPhase | null) => void;
   /** 起跳那一刻再確認一次；false 表示這次不跳。未提供視為可以。 */
   readonly mayJump?: () => boolean;
@@ -130,7 +138,15 @@ export interface HomeMotion {
   isWalking(): boolean;
   /** 跳到另一個可站立的位置，由移動物理挑選。 */
   jump(): void;
-  /** 首頁看得到時才推進；暫停期間位置與跳躍階段保留。 */
+  /** 抓起貓；進行中的走路與跳躍到此為止。 */
+  grab(): void;
+  /** 貓移到抓起時的位置加上這段位移（房間座標），不超出可視範圍。 */
+  dragTo(dx: number, dy: number): void;
+  /** 放手落下；[instant] 時直接站到落點，已在落下中也一樣。 */
+  drop(instant?: boolean): void;
+  /** 從抓起到放手站穩為止。 */
+  isHeld(): boolean;
+  /** 首頁看得到時才推進；暫停期間位置與跳躍階段保留，拖曳或落下中則直接站到落點。 */
   setActive(active: boolean): void;
   /** 目前能不能走、能不能跳；跳躍途中回報起跳前的結果。 */
   affordances(): HomeAffordances;
@@ -149,29 +165,36 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
   let gentleStop = false;
   let active = false;
   let jumpRequested = false;
+  let held = false;
+  let grabbedAt = { x: START_X, y: FLOOR_Y };
   let handle: unknown = null;
   let last = 0;
   let ability = queryAffordances(state, WORLD);
   deps.position.set(HOME_OFFSET);
 
   const standing = (): boolean => state.phase === 'grounded' || state.phase === 'walking';
-  const moving = (): boolean => active && (mode !== 'hold' || jumpRequested || !standing() || (gentleStop && state.phase === 'walking'));
+  const moving = (): boolean => active && state.phase !== 'dragging' && (mode !== 'hold' || jumpRequested || !standing() || (gentleStop && state.phase === 'walking'));
   const schedule = (): void => {
     if (handle === null && moving()) handle = deps.requestFrame(tick);
   };
 
-  const advance = (dtMs: number, intent: MotionIntent): void => {
+  /** 推進一步並回報；[toStanding] 時一次算到站穩，只回報結果。 */
+  const advance = (dtMs: number, intent: MotionIntent, pointer?: PointerInput, toStanding = false): void => {
     const { facing, phase } = state;
-    const r = stepMotion(state, { world: WORLD, dtMs, intent, rng });
-    state = r.state;
-    if (standing()) ability = queryAffordances(state, WORLD);
+    state = stepMotion(state, { world: WORLD, dtMs, intent, rng, ...(pointer && { pointer }) }).state;
+    while (toStanding && !standing()) state = stepMotion(state, { world: WORLD, dtMs: MAX_DT_MS, intent, rng }).state;
+    const airborne = jumpPhaseOf(state.phase) === 'jump_air';
+    if (standing()) {
+      held = false;
+      ability = queryAffordances(state, WORLD);
+    }
     deps.position.set({
       x: state.centerXNorm - START_X,
       y: (state.footYNorm - FLOOR_Y) * VIEW_PER_ROOM,
-      airborne: state.phase === 'jump_air',
+      airborne,
     });
     if (state.phase !== phase && jumpPhaseOf(state.phase) !== jumpPhaseOf(phase)) deps.onJumpPhase(jumpPhaseOf(state.phase));
-    if (state.facing !== facing || state.phase !== phase) deps.onTurn(state.facing * (state.phase === 'jump_air' ? AIR_TURN : WALK_TURN));
+    if (state.facing !== facing || state.phase !== phase) deps.onTurn(state.facing * (airborne ? AIR_TURN : WALK_TURN));
     if (jumpPhaseOf(phase) !== null && standing()) deps.onLanded();
     if (phase === 'walking' && state.phase !== 'walking') deps.onStopped();
   };
@@ -203,6 +226,18 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
     schedule();
   };
 
+  const drop = (instant: boolean): void => {
+    if (!held) return;
+    advance(0, { kind: 'hold' }, { kind: 'drag_end' }, instant);
+    refresh();
+  };
+  const setActive = (next: boolean): void => {
+    if (next === active) return;
+    active = next;
+    if (!active) drop(true);
+    refresh();
+  };
+
   return {
     setMode(next, gentle = false) {
       if (next === mode && gentle === gentleStop) return;
@@ -215,15 +250,24 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
       jumpRequested = true;
       refresh();
     },
-    setActive(next) {
-      if (next === active) return;
-      active = next;
+    grab() {
+      jumpRequested = false;
+      held = true;
+      grabbedAt = { x: state.centerXNorm, y: state.footYNorm };
+      advance(0, { kind: 'hold' }, { kind: 'drag_start' });
       refresh();
     },
+    dragTo(dx, dy) {
+      if (state.phase !== 'dragging' || !Number.isFinite(dx + dy)) return;
+      const { width, height } = HOME_ROOM_SIZE;
+      const xNorm = clamp(grabbedAt.x + dx / width, HOME_WALK_RANGE.left / width, HOME_WALK_RANGE.right / width);
+      const yNorm = clamp(grabbedAt.y + dy / height, HOME_DRAG_FEET.top / height, HOME_DRAG_FEET.bottom / height);
+      advance(0, { kind: 'hold' }, { kind: 'drag_move', xNorm, yNorm });
+    },
+    drop: (instant = false) => drop(instant),
+    isHeld: () => held,
+    setActive,
     affordances: () => ability,
-    dispose() {
-      active = false;
-      refresh();
-    },
+    dispose: () => setActive(false),
   };
 }

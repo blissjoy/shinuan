@@ -16,6 +16,7 @@
  * 走動（#333）：姿勢要求移動且沒有互動時，才由 `home-motion` 推進位置；互動一開始就停在原地。
  * 跳躍（#333）：蓄力、空中、落地姿勢暫時蓋過沒互動時的姿勢；途中摸頭與玩耍忽略（不結算），按睡覺則落地後才睡；
  *   互動結算中或播放中不起跳。站穩後以 `onLanded` 通知。
+ * 拖曳（#333）：抓起到放手站穩沿用跳躍途中的規則，不結算互動；站穩後同樣以 `onLanded` 通知，被打斷的跳躍決策就此結束。
  *   interact 回 `ok:false`（儲存失敗／時鐘回撥／存檔版本較新）時該次互動不播動畫，只顯示提示。未提供 interact 時只做動畫（測試用）。
  */
 
@@ -118,7 +119,15 @@ export interface HomeController {
   syncStage(): Promise<void>;
   /** 更新沒互動時的姿勢；內容相同時不重寫舞台。 */
   setBasePose(pose: HomePose): void;
-  /** 首頁是否顯示中；離開首頁時停止走動，位置保留。 */
+  /** 現在能不能抓起貓：首頁與舞台就緒，且不在睡覺、互動或結算中。 */
+  canDrag(): boolean;
+  /** 抓起貓；不能拖時回 false。 */
+  startDrag(): boolean;
+  /** 從抓起時算起的總位移（房間座標）。 */
+  dragBy(dx: number, dy: number): void;
+  /** 放手；[instant]（減少動態、切到背景）時不播落下，直接站到落點。沒在拖曳或落下時不做事。 */
+  endDrag(instant?: boolean): void;
+  /** 首頁是否顯示中；離開首頁時停止走動，位置保留，拖曳中則直接放下。 */
   setVisible(visible: boolean): void;
   /** 貓目前的位置能不能走、能不能跳。 */
   affordances(): HomeAffordances;
@@ -212,6 +221,9 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
   /** 舞台上最後套用的姿勢。 */
   let applied: HomePose | null = null;
   let turnDir = 0;
+  let visible = false;
+  /** 舞台已載入；離開首頁後要等重新載入。 */
+  let stageReady = false;
   const writeTurn = async (): Promise<void> => {
     if (poseOnStage && applied !== null && applied.motion !== 'hold') await deps.turn?.(turnDir);
   };
@@ -231,13 +243,17 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       showPose();
     },
     mayJump: () => mayJump(),
-    onLanded: () => deps.onLanded?.(),
+    onLanded: () => {
+      if (!disposed) deps.onLanded?.();
+    },
     onStopped: () => {
       if (stoppingPose !== null) enterBasePose();
     },
   });
   const isFree = (): boolean => state.coreAnimIndex === ANIM_IDLE && actionTimer === null && !state.isSleeping && state.hissing !== true;
-  const mayJump = (): boolean => isFree() && settlingCount === 0;
+  const mayJump = (): boolean => isFree() && settlingCount === 0 && motion?.isHeld() !== true;
+  const canDrag = (): boolean =>
+    !disposed && motion !== null && visible && stageReady && isFree() && settlingCount === 0 && state.pose?.isSleeping !== true;
   /** 沒有互動時，把目前姿勢（跳躍優先）送到畫面與舞台。 */
   const showPose = (): void => {
     if (disposed || basePose === null || deps.applyPose === undefined || !isFree()) return;
@@ -434,6 +450,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       else if (button === 'confirm' && panel.confirm !== null) await runBowl(panel.bowl, panel.confirm);
     },
     syncStage() {
+      stageReady = true;
       return enqueue(async () => {
         poseOnStage = false; // 舞台剛重建，沒有任何姿勢
         if (state.pose !== undefined) {
@@ -458,12 +475,22 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       }
       enterBasePose();
     },
+    canDrag,
+    startDrag() {
+      if (!canDrag()) return false;
+      motion?.grab();
+      return true;
+    },
+    dragBy: (dx, dy) => motion?.dragTo(dx, dy),
+    endDrag: (instant) => motion?.drop(instant),
     setVisible(value) {
+      visible = value;
+      if (!value) stageReady = false;
       motion?.setActive(value);
     },
     affordances() {
       const now = motion?.affordances() ?? NO_AFFORDANCES;
-      return jumpPose !== null || mayJump() ? now : { ...now, canJump: false };
+      return (jumpPose !== null && motion?.isHeld() !== true) || mayJump() ? now : { ...now, canJump: false };
     },
     dispose() {
       disposed = true;
