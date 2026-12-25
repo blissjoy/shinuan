@@ -36,3 +36,21 @@ describe('首頁資產引用', () => {
     }
   });
 });
+
+describe('家門（#370）', () => {
+  const web = readFileSync(join(repoRoot, 'apps', 'web-vertical-slice', 'src', 'screens', 'screens.tsx'), 'utf8');
+
+  it('手機畫門、網頁沒有門', () => {
+    expect(uiSource).toContain('<HomeDoorArt locked={door.locked}');
+    expect(uiSource).toContain('testID="btn-home-door"');
+    expect(web).not.toMatch(/HomeDoor|HOME_DOOR|btn-home-door/);
+  });
+
+  it('畫在家具之後、貓的後面；鎖住時不能切換', () => {
+    const at = (text: string) => uiSource.indexOf(text);
+    expect(at('<HomeDoorArt')).toBeGreaterThan(at('{HOME_FURNITURE.map('));
+    expect(at('<HomeDoorArt')).toBeLessThan(at('<CatStage ref='));
+    expect(uiSource).toContain('<Pressable disabled={!door.onPress} style={at(HOME_DOOR_RECT)}');
+    expect(uiSource).toContain('onPress: homeStageTapDisabled(props.futureLocked === true) ? undefined : () => props.onDoor?.(!doorLocked)');
+  });
+});

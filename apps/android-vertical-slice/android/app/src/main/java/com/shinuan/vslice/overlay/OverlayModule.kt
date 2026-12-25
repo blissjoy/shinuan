@@ -10,6 +10,7 @@ import android.util.Base64
 import android.util.Log
 import androidx.core.content.ContextCompat
 import com.facebook.react.bridge.Arguments
+import com.facebook.react.bridge.LifecycleEventListener
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
@@ -21,22 +22,43 @@ import java.lang.ref.WeakReference
 
 /**
  * 桌面懸浮窗 JS 橋（#248 Stage 1）。模組名稱 `ShinuanOverlay`；事件 `ShinuanOverlayStateChanged`、
- * `ShinuanBehaviorRequest`（#325 PR-2c，由 `submitBehaviorDecision` 回覆）。
+ * `ShinuanBehaviorRequest`（#325 PR-2c，由 `submitBehaviorDecision` 回覆）、`ShinuanOutingSlot`（#370，背景中進入新時段）。
  *
  * 錯誤碼：E_OVERLAY_PERMISSION（未授權 SYSTEM_ALERT_WINDOW）、E_OVERLAY_ASSETS（資產準備失敗）、
  * E_OVERLAY_RUNNING（放養中不可重新準備資產）、E_OVERLAY（其他）。
  */
-class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBaseJavaModule(ctx) {
+class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBaseJavaModule(ctx), LifecycleEventListener {
   override fun getName(): String = NAME
 
   override fun initialize() {
     super.initialize()
     reactContextRef = WeakReference(ctx)
+    ctx.addLifecycleEventListener(this)
   }
+
+  // #370：只在 App 於背景且行程仍在時以行程內計時通知 JS；不喚醒裝置，休眠期間順延。
+  private val slotHandler = Handler(Looper.getMainLooper())
+  private val slotTick = object : Runnable {
+    override fun run() {
+      emitToJs(EVENT_OUTING_SLOT, null)
+      slotHandler.postDelayed(this, OutingSlot.msUntilNext(System.currentTimeMillis()))
+    }
+  }
+
+  override fun onHostPause() {
+    slotHandler.removeCallbacks(slotTick)
+    slotHandler.postDelayed(slotTick, OutingSlot.msUntilNext(System.currentTimeMillis()))
+  }
+
+  override fun onHostResume() = slotHandler.removeCallbacks(slotTick)
+
+  override fun onHostDestroy() = slotHandler.removeCallbacks(slotTick)
 
   private var standaloneCalibration: GridCalibrationOverlay? = null
 
   override fun invalidate() {
+    ctx.removeLifecycleEventListener(this)
+    slotHandler.removeCallbacks(slotTick)
     standaloneCalibration?.dismiss()
     standaloneCalibration = null
     if (reactContextRef?.get() === ctx) reactContextRef = null
@@ -317,6 +339,7 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
     const val NAME = "ShinuanOverlay"
     const val EVENT_STATE_CHANGED = "ShinuanOverlayStateChanged"
     const val EVENT_BEHAVIOR_REQUEST = "ShinuanBehaviorRequest"
+    const val EVENT_OUTING_SLOT = "ShinuanOutingSlot"
     private const val TAG = "OverlayModule"
     private val SAFE_UNIQUE_NAME = Regex("^[A-Za-z0-9_-]+$")
     private val RES_NAME = Regex("^[a-z0-9_]+$")
@@ -339,17 +362,19 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
     }
 
     /** 送出行為橋接請求；沒有有效 React 實例或拋錯時回 false（客戶端據此降級）。 */
-    fun emitBehaviorRequest(payload: String): Boolean {
+    fun emitBehaviorRequest(payload: String): Boolean = emitToJs(EVENT_BEHAVIOR_REQUEST, payload)
+
+    private fun emitToJs(event: String, payload: String?): Boolean {
       return try {
         val rc = reactContextRef?.get()
         if (rc == null || !rc.hasActiveReactInstance()) {
           false
         } else {
-          rc.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java).emit(EVENT_BEHAVIOR_REQUEST, payload)
+          rc.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java).emit(event, payload)
           true
         }
       } catch (e: Exception) {
-        Log.w(TAG, "emitBehaviorRequest 失敗：${e.message}")
+        Log.w(TAG, "$event 送出失敗：${e.message}")
         false
       }
     }

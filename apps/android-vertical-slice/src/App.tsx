@@ -18,7 +18,9 @@ import {
   INITIAL_OVERLAY_STATE,
   createOverlayController,
   createRnOverlayDeps,
+  rnSubscribeOutingSlot,
   type OverlayController,
+  type OverlayKitten,
   type OverlayState,
 } from './overlay/overlay-bridge';
 import { bridgeTestControls } from './overlay/behavior-bridge-install';
@@ -115,6 +117,13 @@ const verifyDeps = (): VerifyDeps => (verifyDepsCache ??= createRnVerifyDeps());
 const DEFAULT_ADOPT_NAME = '小暖';
 const INITIAL_HOME: HomeState = { coreAnimIndex: 0, isSleeping: false, feedback: null };
 const NOTICE_CLEAR_MS = 4000;
+
+/** 目前領養的貓交給懸浮窗的資料；未領養時為 null。 */
+const overlayKittenOf = ({ adopted }: FlowState): OverlayKitten | null => {
+  if (!adopted) return null;
+  const { kitten } = adopted.kitten;
+  return { kittenId: kitten.kittenId, kittenName: adopted.name, body: overlayBodyOf(kitten.genetics.appearance) };
+};
 
 type Parents = { fatherParentId: string; motherParentId: string };
 type ConfirmKind = 'clear' | null;
@@ -422,26 +431,44 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const overlayRef = useRef<OverlayController | null>(null);
   const [overlayState, setOverlayState] = useState<OverlayState>(INITIAL_OVERLAY_STATE);
   useEffect(() => {
-    const deps = createRnOverlayDeps(async (k) => {
-      const v = adoptedViewRef.current;
-      if (!v || v.kitten.kittenId !== k.kittenId) throw new Error('找不到目前領養的貓');
-      return prepareOverlayAssetsFor(v);
+    const deps = createRnOverlayDeps({
+      prepareAssets: async (k) => {
+        const v = adoptedViewRef.current;
+        if (!v || v.kitten.kittenId !== k.kittenId) throw new Error('找不到目前領養的貓');
+        return prepareOverlayAssetsFor(v);
+      },
+      onDeparting: () => petCare.beginOuting(),
+      onReturnedHome: (kittenId, how) => void petCare.recordHomeReturn(kittenId, how),
     });
     if (!deps) return undefined; // 非 Android 或 APK 未含模組：不顯示放養入口
     const ctrl = createOverlayController(deps);
     overlayRef.current = ctrl;
     const unsub = ctrl.subscribe(setOverlayState);
     void ctrl.refresh();
+    // #370：進入背景時、以及背景中每進入新的時段，判定貓要不要自己出門。
+    const tryOuting = (): void => {
+      const kitten = overlayKittenOf(flowRef.current);
+      if (kitten === null) return;
+      ctrl.startOuting(kitten, (permitted) => petCare.checkOuting(kitten.kittenId, permitted)).then(
+        (out) => {
+          if (out) logEvent('OUTING', { kittenId: kitten.kittenId });
+        },
+        (e: unknown) => logEvent('OUTING', { error: e instanceof Error ? e.message : String(e) }),
+      );
+    };
+    const unsubSlot = rnSubscribeOutingSlot(tryOuting);
     const sub = AppState.addEventListener('change', (st) => {
       if (st === 'active') void ctrl.refresh();
+      else if (st === 'background') tryOuting();
     });
     return () => {
       sub.remove();
+      unsubSlot();
       unsub();
       ctrl.dispose();
       if (overlayRef.current === ctrl) overlayRef.current = null;
     };
-  }, []);
+  }, [petCare]);
 
   // #338：首頁顯示期間，沒互動時的動作由 Game Core 決定（與網頁共用）；放養中室內沒有貓，不詢問。
   const atHome = adoptedId !== null && route === 'FLOW' && overlayState.phase !== 'running' && overlayState.phase !== 'stopping';
@@ -941,6 +968,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           onEat={() => void homeRef.current?.eat()}
           onSleepToggle={() => void (home.isSleeping ? homeRef.current?.wake() : homeRef.current?.sleep())}
           onWater={() => void homeRef.current?.water()}
+          onDoor={locked => void homeRef.current?.setDoor(locked)}
           needs={needs === null ? null : bridgeTestControls.displayNeeds(needs)}
           care={care}
           onBowl={(bowl) => homeRef.current?.tapBowl(bowl)}
@@ -952,8 +980,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
               ? {
                   state: overlayState,
                   onStart: () => {
-                    const { kitten } = flow.adopted!.kitten;
-                    void overlayRef.current?.start({ kittenId: kitten.kittenId, kittenName: flow.adopted!.name, body: overlayBodyOf(kitten.genetics.appearance) });
+                    const kitten = overlayKittenOf(flow);
+                    if (kitten !== null) void overlayRef.current?.start(kitten);
                   },
                   onStop: () => void overlayRef.current?.stop(),
                   onGoDesktop: () => void overlayRef.current?.goToDesktop(),

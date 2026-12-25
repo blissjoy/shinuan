@@ -44,8 +44,14 @@ function setup(opts: { canDraw?: boolean; notif?: boolean | 'throw'; status?: { 
       if (previewError) throw previewError;
     },
   };
+  const called: string[] = [];
+  const fed: string[] = [];
+  /** 每次通知「即將放養」時已發生的呼叫。 */
+  const departing: string[][] = [];
   const deps: OverlayDeps = {
     native,
+    onDeparting: async () => void departing.push([...calls]),
+    onReturnedHome: (id, how) => (how === 'called' ? called : fed).push(id),
     prepareAssets: async () => {
       calls.push('assets');
       return { rivSource: 'RIV', slotFileUris: { a: 'file:///a.png', b: 'file:///b.png' } };
@@ -67,6 +73,9 @@ function setup(opts: { canDraw?: boolean; notif?: boolean | 'throw'; status?: { 
     ctrl,
     native,
     calls,
+    called,
+    fed,
+    departing,
     setCanDraw: (v: boolean) => void (canDraw = v),
     setStatus: (s: { running: boolean; kittenId: string | null }) => void (status = s),
     setStartError: (e: unknown) => void (startError = e),
@@ -243,5 +252,170 @@ describe('overlay-bridge 狀態機（#248）', () => {
     t.ctrl.dispose();
     t.emit({ running: true, kittenId: 'x', reason: 'late' });
     expect(t.ctrl.getState().phase).toBe('idle');
+  });
+});
+
+describe('貓自己出門與叫回家（#370）', () => {
+  const go = async () => true;
+  const deferred = <T,>() => {
+    let resolve!: (v: T) => void;
+    const promise = new Promise<T>((r) => (resolve = r));
+    return { promise, resolve };
+  };
+  const flush = () => new Promise<void>((r) => setTimeout(r, 0));
+
+  it('判定成立：直接啟動，不詢問通知權限', async () => {
+    const t = setup();
+    expect(await t.ctrl.startOuting(KITTEN, go)).toBe(true);
+    expect(t.calls).toEqual(['assets', 'prepare:RIV:2', 'start:k-1']);
+    expect(t.ctrl.getState()).toMatchObject({ phase: 'running', kittenId: 'k-1', notificationDenied: false });
+  });
+
+  it('判定不成立：留在家；沒有懸浮窗權限時如實告知判定端，不顯示權限提示', async () => {
+    const t = setup({ canDraw: false });
+    const seen: boolean[] = [];
+    expect(await t.ctrl.startOuting(KITTEN, async (can) => (seen.push(can), false))).toBe(false);
+    expect(seen).toEqual([false]);
+    expect(t.calls).toEqual([]);
+    expect(t.ctrl.getState()).toMatchObject({ phase: 'idle', permissionRequired: false, error: null });
+  });
+
+  it.each([new Error('ForegroundServiceStartNotAllowed'), Object.assign(new Error('no perm'), { code: 'E_OVERLAY_PERMISSION' })])('系統拒絕啟動（%s）：留在家、畫面不顯示錯誤，之後仍可放養', async (err) => {
+    const t = setup();
+    t.setStartError(err);
+    await expect(t.ctrl.startOuting(KITTEN, go)).rejects.toBe(err);
+    expect(t.ctrl.getState()).toMatchObject({ phase: 'idle', kittenId: null, permissionRequired: false, error: null });
+    t.setStartError(null);
+    expect(await t.ctrl.start(KITTEN)).toEqual({ ok: true });
+  });
+
+  it('重複觸發、已在放養中：不再判定也不重複啟動', async () => {
+    const t = setup();
+    let asked = 0;
+    const decide = async () => ((asked += 1), true);
+    expect(await Promise.all([t.ctrl.startOuting(KITTEN, decide), t.ctrl.startOuting(KITTEN, decide)])).toEqual([true, false]);
+    expect(await t.ctrl.startOuting(KITTEN, decide)).toBe(false);
+    expect(asked).toBe(1);
+    expect(t.calls.filter((c) => c.startsWith('start:'))).toHaveLength(1);
+  });
+
+  it('畫面未同步但原生已在放養：同步為放養中，不判定', async () => {
+    const t = setup({ status: { running: true, kittenId: 'k-1' } });
+    expect(
+      await t.ctrl.startOuting(KITTEN, async () => {
+        throw new Error('不應判定');
+      }),
+    ).toBe(false);
+    expect(t.ctrl.getState()).toMatchObject({ phase: 'running', kittenId: 'k-1' });
+  });
+
+  it('啟動送出後、完成前收到原生停止：回到在家，不誤留在放養中', async () => {
+    const t = setup();
+    t.native.startOverlay = async () => t.emit({ running: false, kittenId: 'k-1', reason: 'load-failed' });
+    expect(await t.ctrl.startOuting(KITTEN, go)).toBe(false);
+    expect(t.ctrl.getState().phase).toBe('idle');
+    expect(await t.ctrl.start(KITTEN)).toEqual({ ok: false, reason: 'stopped' });
+    expect(t.ctrl.getState().phase).toBe('idle');
+  });
+
+  it('前一次放養遲到的停止事件：不影響這次啟動', async () => {
+    const t = setup();
+    const start = t.native.startOverlay;
+    t.native.startOverlay = async (json) => {
+      await start(json);
+      t.emit({ running: false, kittenId: 'k-1', reason: 'js-stop' });
+    };
+    expect(await t.ctrl.start(KITTEN)).toEqual({ ok: true });
+    expect(t.ctrl.getState().phase).toBe('running');
+  });
+
+  it('判定途中重置：等判定結束後取消，不啟動也不記為叫回家', async () => {
+    const t = setup();
+    const d = deferred<boolean>();
+    const outing = t.ctrl.startOuting(KITTEN, () => d.promise);
+    const stopped = t.ctrl.stopIfRunning();
+    await flush();
+    d.resolve(true);
+    expect(await outing).toBe(false);
+    expect(await stopped).toBe(false);
+    expect(t.calls.some((c) => c.startsWith('start:'))).toBe(false);
+    expect(t.called).toEqual([]);
+  });
+
+  it('重置查詢原生狀態期間貓剛好要出門：仍會停下', async () => {
+    const t = setup();
+    const stopped = t.ctrl.stopIfRunning();
+    await Promise.resolve();
+    void t.ctrl.startOuting(KITTEN, go);
+    await stopped;
+    await flush();
+    expect(t.ctrl.getState().phase).toBe('idle');
+    expect((await t.native.getOverlayStatus()).running).toBe(false);
+  });
+
+  it('啟動已送出時叫回家：等啟動完成再停下，並記為叫回家', async () => {
+    const t = setup();
+    const d = deferred<void>();
+    const start = t.native.startOverlay;
+    t.native.startOverlay = async (json) => {
+      await d.promise;
+      await start(json);
+    };
+    const started = t.ctrl.start(KITTEN);
+    await flush();
+    const stopped = t.ctrl.stop();
+    d.resolve();
+    await Promise.all([started, stopped]);
+    expect(t.calls.slice(-2)).toEqual(['start:k-1', 'stop']);
+    expect(t.ctrl.getState()).toMatchObject({ phase: 'idle', kittenId: null });
+    expect(t.called).toEqual(['k-1']);
+  });
+
+  it('玩家叫牠回家：App 按鈕與通知按鈕各記一次', async () => {
+    const t = setup();
+    await t.ctrl.start(KITTEN);
+    await t.ctrl.stop();
+    expect(t.called).toEqual(['k-1']);
+    await t.ctrl.start(KITTEN);
+    t.emit({ running: false, kittenId: 'k-1', reason: 'notification-stop' });
+    expect(t.called).toEqual(['k-1', 'k-1']);
+  });
+
+  it('重置與換貓的停止、系統停止、停止失敗：都不記為叫回家', async () => {
+    const t = setup();
+    await t.ctrl.start(KITTEN);
+    await t.ctrl.stopIfRunning();
+    t.emit({ running: false, kittenId: 'k-1', reason: 'js-stop' });
+    await t.ctrl.start(KITTEN);
+    t.emit({ running: false, kittenId: 'k-1', reason: 'permission-revoked' });
+    await t.ctrl.start(KITTEN);
+    t.native.stopOverlay = async () => {
+      throw new Error('stop failed');
+    };
+    await t.ctrl.stop();
+    expect(t.called).toEqual([]);
+  });
+
+  it('自己回家吃喝：放養中記一次並回到待命；停止進行中（重置、換貓）不記', async () => {
+    const t = setup();
+    await t.ctrl.start(KITTEN);
+    t.emit({ running: false, kittenId: 'k-1', reason: 'self-feeding' });
+    expect(t.fed).toEqual(['k-1']);
+    expect(t.ctrl.getState()).toMatchObject({ phase: 'idle', kittenId: null });
+    await t.ctrl.start(KITTEN);
+    t.native.stopOverlay = async () => t.emit({ running: false, kittenId: 'k-1', reason: 'self-feeding' });
+    await t.ctrl.stopIfRunning();
+    expect(t.fed).toEqual(['k-1']);
+    expect(t.called).toEqual([]);
+  });
+
+  it('手動放養與自己出門：都在啟動懸浮窗前通知一次', async () => {
+    const t = setup();
+    await t.ctrl.start(KITTEN);
+    await t.ctrl.stop();
+    await t.ctrl.startOuting(KITTEN, async () => true);
+    expect(t.departing).toHaveLength(2);
+    expect(t.departing[0]).not.toContain('start:k-1');
+    expect(t.calls.slice(t.departing[1]!.length)).toEqual(['start:k-1']);
   });
 });

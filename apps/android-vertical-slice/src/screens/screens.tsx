@@ -14,6 +14,7 @@ import {
   HOME_BACKGROUND_RECT,
   HOME_BALLS,
   HOME_BOWLS,
+  HOME_DOOR_RECT,
   HOME_FURNITURE,
   HOME_NIGHT_TINT,
   HOME_SHADOW_LAYERS,
@@ -58,6 +59,7 @@ import {
 } from '@shinuan/pet-session';
 import type { OverlayState, PerchGridPresetId } from '../overlay/overlay-bridge';
 import { BODY_LAYOUT_OFFSETS, resolveBodyVariant } from '../view-model/snapshot-layout';
+import { HomeDoorArt } from './home-door';
 import { useStageSlots } from './hooks';
 import { Button, COLORS, ErrorBox, styles as ui } from './ui';
 
@@ -184,6 +186,8 @@ export function StageBox(props: {
   onPlay?: () => void;
   onBowl?: (bowl: BowlKind) => void;
   onBowlButton?: (button: BowlButtonId) => void;
+  /** 牆角家門；未提供時不畫。沒有 onPress 時不能切換。 */
+  door?: { locked: boolean; onPress?: () => void };
   /** 房間左上角標題。 */
   title: string;
 }): React.JSX.Element {
@@ -202,6 +206,18 @@ export function StageBox(props: {
   const cueId = home === undefined ? null : homeCueIcon(home);
   const cue = cueId === null ? null : ICON_SOURCES[cueId];
   const care = props.care ?? null;
+  const { door } = props;
+  /** 碗或門範圍內的一點是不是貓身；是的話回傳部位。 */
+  const catIn = (rect: Parameters<typeof toStageRect>[0], x: number, y: number): TouchRegion | null => {
+    const { left, top } = toStageRect(rect, stage.width);
+    return catRegionAt(toRoomPoint((left + x) / stage.width, (top + y) / stage.height), props.catPosition.get(), touchPose);
+  };
+  // 貓走到碗或門前面時，點到貓算摸貓。
+  const catFirst = (rect: Parameters<typeof toStageRect>[0], x: number | undefined, y: number, other?: () => void): void => {
+    const part = x === undefined ? null : catIn(rect, x, y);
+    if (part) props.onPress?.(part);
+    else other?.();
+  };
   const bowlLevels = homeBowls(care);
   const openBowl = home?.bowlPanel;
   const panel = care === null || openBowl === undefined ? null : bowlPanel(care, openBowl.bowl, openBowl.confirm);
@@ -218,17 +234,6 @@ export function StageBox(props: {
   const tapCat = (x: number, y: number): void => {
     const part = touchRegion(x, y, catSide, catSide, touchPose);
     if (part) props.onPress?.(part);
-  };
-  /** 碗範圍內的一點換成房間座標。 */
-  const bowlPoint = (id: HomeBowlId, x: number, y: number) => {
-    const { left, top } = toStageRect(BOWL_TAP_RECTS[id], stage.width);
-    return toRoomPoint((left + x) / stage.width, (top + y) / stage.height);
-  };
-  const tapBowl = (id: HomeBowlId, x: number | undefined, y: number): void => {
-    // 貓走到碗前面時，點到貓算摸貓。
-    const part = x === undefined ? null : catRegionAt(bowlPoint(id, x, y), props.catPosition.get(), touchPose);
-    if (part) props.onPress?.(part);
-    else props.onBowl?.(BOWL_KIND[id]);
   };
   const { slots, error } = useStageSlots(props.view);
   const kittenKey = props.view.kitten.kittenId;
@@ -247,6 +252,11 @@ export function StageBox(props: {
             ) : null}
           </React.Fragment>
         ))}
+        {door ? (
+          <View pointerEvents="none" style={at(HOME_DOOR_RECT)}>
+            <HomeDoorArt locked={door.locked} night={sleeping} />
+          </View>
+        ) : null}
         {HOME_BOWLS.flatMap(p => propShadowLayers(p).map((layer, i) => shadow(layer, `${p.id}-${i}`)))}
         {HOME_BOWLS.map(p => {
           const rect = at(furnitureImageRect(p));
@@ -279,11 +289,17 @@ export function StageBox(props: {
           <YarnBall key={p.id} prop={p} rolling={home !== undefined && isBallRolling(home)} sleeping={sleeping} stageWidth={stage.width} shadow={shadow} />
         ))}
         {care !== null && props.onBowl ? (Object.keys(BOWL_TAP_RECTS) as HomeBowlId[]).map(id => (
-          <CatGrab key={id} style={at(BOWL_TAP_RECTS[id])} drag={props.drag} stageWidth={stage.width} onCat={(x, y) => catRegionAt(bowlPoint(id, x, y), props.catPosition.get(), touchPose) !== null} onTap={(x, y) => tapBowl(id, x, y)}>
-            <Pressable style={StyleSheet.absoluteFill} onPress={e => tapBowl(id, e.nativeEvent.locationX, e.nativeEvent.locationY)}
+          <CatGrab key={id} style={at(BOWL_TAP_RECTS[id])} drag={props.drag} stageWidth={stage.width} onCat={(x, y) => catIn(BOWL_TAP_RECTS[id], x, y) !== null} onTap={(x, y) => catFirst(BOWL_TAP_RECTS[id], x, y, () => props.onBowl?.(BOWL_KIND[id]))}>
+            <Pressable style={StyleSheet.absoluteFill} onPress={e => catFirst(BOWL_TAP_RECTS[id], e.nativeEvent.locationX, e.nativeEvent.locationY, () => props.onBowl?.(BOWL_KIND[id]))}
               accessibilityRole="button" accessibilityLabel={id === 'food_bowl' ? '飼料碗' : '水碗'} testID={`btn-${id}`} />
           </CatGrab>
         )) : null}
+        {door ? (
+          <CatGrab style={at(HOME_DOOR_RECT)} drag={props.drag} stageWidth={stage.width} onCat={(x, y) => catIn(HOME_DOOR_RECT, x, y) !== null} onTap={(x, y) => catFirst(HOME_DOOR_RECT, x, y, door.onPress)}>
+            <Pressable disabled={!door.onPress} style={StyleSheet.absoluteFill} onPress={e => catFirst(HOME_DOOR_RECT, e.nativeEvent.locationX, e.nativeEvent.locationY, door.onPress)}
+              accessibilityRole="button" accessibilityLabel={door.locked ? '家門，上鎖' : '家門，沒上鎖'} testID="btn-home-door" />
+          </CatGrab>
+        ) : null}
         {props.onPlay ? <Pressable style={at(BALL_TAP_RECT)} onPress={props.onPlay} accessibilityRole="button" accessibilityLabel="毛線球" testID="btn-toy_ball_yarn" /> : null}
         {cue && <CatLayer position={props.catPosition} stageWidth={stage.width} maxOffset={CUE_MAX_OFFSET}>
           <View style={at(cueRoomRect(true))}>
@@ -339,6 +355,8 @@ export function HomeScreen(props: {
   onEat: () => void;
   onSleepToggle: () => void;
   onWater: () => void;
+  /** #370：切換家門；參數為要設成的上鎖狀態。 */
+  onDoor?: (locked: boolean) => void;
   /** #323 PR-2：需求與積分（整數文字列）；尚無 GameState 時為 null。 */
   needs?: NeedsAndCoins | null;
   /** 貓碗、食性與連續照顧（#350）；尚無 GameState 時為 null。 */
@@ -355,6 +373,12 @@ export function HomeScreen(props: {
   const { home, overlay } = props;
   const off = homeInteractionDisabled(props.futureLocked === true);
   const away = overlay !== undefined && (overlay.state.phase === 'running' || overlay.state.phase === 'stopping');
+  // 家門只在能放養的手機版出現。
+  const doorLocked = overlay === undefined ? undefined : props.care?.doorLocked;
+  const door = doorLocked === undefined ? undefined : {
+    locked: doorLocked,
+    onPress: homeStageTapDisabled(props.futureLocked === true) ? undefined : () => props.onDoor?.(!doorLocked),
+  };
   if (away && overlay) {
     // D2：放養中暫停室內舞台，同一隻貓不同時出現在室內與桌面。
     return (
@@ -383,7 +407,7 @@ export function HomeScreen(props: {
     <View>
       <StageBox title={props.name} view={props.kitten} stageRef={props.stageRef} catPosition={props.catPosition} snapshot={props.snapshot} onState={props.onState} onStageRect={props.onStageRect} onPress={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPet} home={home}
         drag={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.drag}
-        care={props.care} onBowl={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onBowl} onPlay={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPlay} onBowlButton={props.onBowlButton} />
+        care={props.care} onBowl={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onBowl} onPlay={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPlay} onBowlButton={props.onBowlButton} door={door} />
       <Text style={s.feedback} testID="home-feedback">
         {homeFeedbackText(home, props.care) ?? ' '}
       </Text>

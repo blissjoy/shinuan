@@ -380,6 +380,7 @@ spike 為空運算，下列均 UNVERIFIED：長時間（>5 分鐘）背景、Doz
 
 - **請求新增欄位：** `sessionId`（懸浮窗啟動識別）、`affordances{ canWalk, canJump, onPlatform }`、`reason: 'probe'`。Kotlin 只送 `touch` 與 `landed` 刺激；雙擊 0～800 ms 由 App 端判斷（D-263-61 P-4 B）。
 - **回覆新增欄位：** `sessionId`、`clockState: 'ok' | 'rollback_frozen'`、`rive`（App 端算好的 6 個 `CatMainVM` 數值，Kotlin 照寫，並一併寫入回覆既有的 `isHealthCritical`；P-5 E1）、選填 `riveFollowUp{ atMs, rive }`（`waking` 由半瞇眼轉哈欠，D-263-83）。格式或版本不符的請求不回覆，由逾時降級處理。
+- **自己吃喝即回家（#370，PRD §8.B.4 第 6、7 點）：** 放養開始後任一結算讓貓自己吃喝，回覆即帶選填 `returnHome: 'now' | 'after_action'`，直到服務停止前每筆都帶（回覆遺失由下一筆補上）；下次放養開始時清除。缺少此欄視為不回家，`schemaVersion` 不變。`after_action` 表示正在播放 Priority 90，等到 `endsAt`；其餘（含 Priority 100）為 `now`。Kotlin 另等玩家放開手指與拖曳結束，成立時以原因 `self-feeding` 停止服務一次；App 端以收到停止事件的時間記為 `self_feeding`。重置、換貓、系統停止不記錄。
 - **決策識別：** `animationId`＋`startedAt`。同一識別重複到達時不重抽走路方向、不重複起跳。拖曳、落下、蓄力、空中、落地擠壓期間畫面由 L2／L3 負責，回覆保留最新一筆，站穩後才套用。
 - **跳台：** 收到 `jump_to` 起跳一次。未能起跳時立即以高度比 `0` 回報落地，且該請求 `canJump` 為 `false`；落地回報遺失時補送一次（D-263-82、D-263-84）。
 - **時鐘大幅回退：** 重建行為狀態後，來源時間仍早於寵物時間超過 5000 ms 者回 `rollback_frozen`：不推進、不計分；懸浮窗改走簡易模式並照常每 1000 ms 詢問，時間追上後自動恢復（D-263-61 P-3 B）。

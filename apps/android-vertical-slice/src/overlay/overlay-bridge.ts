@@ -6,8 +6,10 @@
  * - 原生模組為 `NativeModules.ShinuanOverlay`（OverlayModule.kt）；事件為 `ShinuanOverlayStateChanged`。
  * - 規則：D2 放養／在家互斥（放養中不可再啟動）、D4 啟動成功後留在 App、「去桌面看牠」才 moveAppToBackground、
  *   D7 原生為單一真相（冷啟動與回前景呼叫 refresh）、POST_NOTIFICATIONS 被拒仍可放養。
- * - 純視覺開關：不呼叫 GameEngine.dispatch、不寫存檔。
+ * - 純視覺開關：不呼叫 GameEngine.dispatch、不寫存檔；自己出門的判定與回家的記錄由呼叫端注入（#370）。
  */
+
+import type { HomeReturnReason } from '@shinuan/pet-session';
 
 // tsconfig 為 `types: []`，自行宣告 Metro 的 require（僅用於延遲載入 react-native，使 Node 測試可載入本檔）。
 declare const require: (id: string) => any;
@@ -17,6 +19,13 @@ export const OVERLAY_EVENT = 'ShinuanOverlayStateChanged';
 export const ERR_OVERLAY_PERMISSION = 'E_OVERLAY_PERMISSION';
 /** #325 PR-2c：懸浮窗向 App 詢問行為決策；payload 為請求 JSON 字串。 */
 export const BEHAVIOR_REQUEST_EVENT = 'ShinuanBehaviorRequest';
+/** #370：App 在背景時進入新的出門判定時段。 */
+export const OUTING_SLOT_EVENT = 'ShinuanOutingSlot';
+/** 原生自行停止且算貓回家的原因（CatOverlayService.kt）：通知上的「叫牠回家」、自己回家吃喝。 */
+export const RETURN_REASONS: Readonly<Record<string, HomeReturnReason | undefined>> = {
+  'notification-stop': 'called',
+  'self-feeding': 'self_feeding',
+};
 
 /** 桌面跳台格線預設（Step 2 D2）：4x5 / 4x6（預設）/ 5x6。 */
 export type PerchGridPresetId = '4x5' | '4x6' | '5x6';
@@ -77,6 +86,10 @@ export interface OverlayDeps {
   readonly requestNotificationPermission: () => Promise<boolean>;
   /** 訂閱原生狀態事件，回傳取消訂閱函式。 */
   readonly subscribe: (listener: (e: OverlayStateEvent) => void) => () => void;
+  /** 即將啟動放養；完成後才啟動。 */
+  readonly onDeparting?: (() => Promise<void>) | undefined;
+  /** 貓回家了：玩家叫回（App 按鈕或通知按鈕）或自己回來吃喝；重置、換貓、系統造成的停止不通知。 */
+  readonly onReturnedHome?: ((kittenId: string, how: HomeReturnReason) => void) | undefined;
 }
 
 export type OverlayPhase = 'idle' | 'starting' | 'running' | 'stopping';
@@ -93,7 +106,7 @@ export interface OverlayState {
   readonly gridPreset: PerchGridPresetId;
 }
 
-export type StartResult = { readonly ok: true } | { readonly ok: false; readonly reason: 'permission' | 'busy' | 'error'; readonly error?: string };
+export type StartResult = { readonly ok: true } | { readonly ok: false; readonly reason: 'permission' | 'busy' | 'stopped' | 'error'; readonly error?: string };
 
 export interface OverlayController {
   getState(): OverlayState;
@@ -101,7 +114,12 @@ export interface OverlayController {
   /** 以原生狀態為單一真相同步（冷啟動、AppState 回前景；同時重檢權限）。 */
   refresh(): Promise<void>;
   start(kitten: OverlayKitten): Promise<StartResult>;
-  /** 叫牠回家。 */
+  /**
+   * 貓自己出門（#370）：在家時才以 `decide`（傳入有沒有懸浮窗權限）判定，成立即啟動；回傳是否已出門。
+   * 不詢問權限、不顯示錯誤；失敗時貓留在家並向上拋錯，供呼叫端記錄。
+   */
+  startOuting(kitten: OverlayKitten, decide: (permitted: boolean) => Promise<boolean>): Promise<boolean>;
+  /** 玩家叫牠回家。啟動途中呼叫會等啟動收尾後停下。 */
   stop(): Promise<void>;
   /** 去桌面看牠（D4）。僅放養中有效。 */
   goToDesktop(): Promise<void>;
@@ -143,6 +161,37 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
     for (const l of [...listeners]) l(state);
   };
 
+  /** 進行中的一次啟動：`cancelled` 為途中被要求停止，`ended` 為送出啟動後原生又回報停止。 */
+  let launch: { readonly kittenId: string; cancelled: boolean; ended: boolean; done: Promise<unknown> } | null = null;
+
+  /** 在「啟動中」執行 `job`；結束後才讓等待中的停止繼續。 */
+  const runLaunch = <T>(kittenId: string, job: () => Promise<T>): Promise<T> => {
+    const run = { kittenId, cancelled: false, ended: false, done: Promise.resolve() as Promise<unknown> };
+    launch = run;
+    set({ phase: 'starting' });
+    const result = job().finally(() => {
+      if (launch === run) launch = null;
+    });
+    run.done = result.catch(() => undefined);
+    return result;
+  };
+
+  /** 準備資產並啟動；途中被停止則回到在家並回 false。只能在 `runLaunch` 內呼叫。 */
+  const sendOut = async (kitten: OverlayKitten): Promise<boolean> => {
+    const run = launch!;
+    const assets = await deps.prepareAssets(kitten);
+    await deps.native.prepareOverlayAssets(assets.rivSource, JSON.stringify(assets.slotFileUris));
+    await deps.onDeparting?.();
+    let out = false;
+    if (!run.cancelled) {
+      run.ended = false;
+      await deps.native.startOverlay(JSON.stringify({ kittenId: kitten.kittenId, kittenName: kitten.kittenName, presetId: state.gridPreset, body: kitten.body }));
+      out = !run.ended || (await deps.native.getOverlayStatus()).running;
+    }
+    set(out ? { phase: 'running', kittenId: kitten.kittenId } : { phase: 'idle', kittenId: null });
+    return out;
+  };
+
   const applyStatus = (running: boolean, kittenId: string | null): void => {
     // 原生為單一真相；啟動／停止進行中不被事件打斷，結果由呼叫端收斂。
     if (state.phase === 'starting' || state.phase === 'stopping') return;
@@ -151,12 +200,51 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
 
   const unsubscribeNative = deps.subscribe((e) => {
     if (disposed) return;
+    const how = RETURN_REASONS[e.reason];
+    if (!e.running && how !== undefined && state.phase !== 'stopping' && e.kittenId !== null) deps.onReturnedHome?.(e.kittenId, how);
+    if (launch !== null) launch.ended = !e.running;
     if (state.phase === 'stopping' && !e.running) {
       set({ phase: 'idle', kittenId: null });
       return;
     }
     applyStatus(e.running, e.kittenId);
   });
+
+  const refresh = async (): Promise<void> => {
+    try {
+      const [st, can] = await Promise.all([deps.native.getOverlayStatus(), deps.native.canDrawOverlays()]);
+      if (disposed) return;
+      applyStatus(st.running, st.kittenId);
+      // 從系統設定返回後權限已開 → 自動清除提示
+      if (can && state.permissionRequired) set({ permissionRequired: false });
+    } catch (e) {
+      if (!disposed) set({ error: `同步放養狀態失敗：${msg(e)}` });
+    }
+  };
+
+  const cancelLaunch = async (): Promise<void> => {
+    while (launch !== null) {
+      launch.cancelled = true;
+      await launch.done;
+    }
+  };
+
+  /** 停止放養；回傳貓是否已在家。 */
+  const halt = async (): Promise<boolean> => {
+    await cancelLaunch();
+    if (state.phase !== 'running') return state.phase === 'idle';
+    set({ phase: 'stopping', error: null });
+    try {
+      await deps.native.stopOverlay();
+      set({ phase: 'idle', kittenId: null });
+      return true;
+    } catch (e) {
+      // 停止失敗：以原生實況為準，避免畫面與原生不一致
+      set({ phase: 'idle', error: `叫回失敗：${msg(e)}` });
+      await refresh();
+      return false;
+    }
+  };
 
   return {
     getState: () => state,
@@ -165,62 +253,62 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
       return () => listeners.delete(l);
     },
 
-    async refresh() {
-      try {
-        const [st, can] = await Promise.all([deps.native.getOverlayStatus(), deps.native.canDrawOverlays()]);
-        if (disposed) return;
-        applyStatus(st.running, st.kittenId);
-        // 從系統設定返回後權限已開 → 自動清除提示
-        if (can && state.permissionRequired) set({ permissionRequired: false });
-      } catch (e) {
-        if (!disposed) set({ error: `同步放養狀態失敗：${msg(e)}` });
-      }
-    },
+    refresh,
 
     async start(kitten) {
       if (state.phase !== 'idle') return { ok: false, reason: 'busy' }; // D2：互斥
-      set({ phase: 'starting', error: null });
-      try {
-        const can = await deps.native.canDrawOverlays();
-        if (!can) {
-          set({ phase: 'idle', permissionRequired: true });
-          return { ok: false, reason: 'permission' };
-        }
-        set({ permissionRequired: false });
-        let granted = false;
+      set({ error: null });
+      return runLaunch(kitten.kittenId, async (): Promise<StartResult> => {
         try {
-          granted = await deps.requestNotificationPermission();
-        } catch {
-          granted = false;
+          const can = await deps.native.canDrawOverlays();
+          if (!can) {
+            set({ phase: 'idle', permissionRequired: true });
+            return { ok: false, reason: 'permission' };
+          }
+          set({ permissionRequired: false });
+          let granted = false;
+          try {
+            granted = await deps.requestNotificationPermission();
+          } catch {
+            granted = false;
+          }
+          set({ notificationDenied: !granted });
+          return (await sendOut(kitten)) ? { ok: true } : { ok: false, reason: 'stopped' };
+        } catch (e) {
+          if (isPermissionError(e)) {
+            set({ phase: 'idle', kittenId: null, permissionRequired: true });
+            return { ok: false, reason: 'permission' };
+          }
+          const error = `放養失敗：${msg(e)}`;
+          set({ phase: 'idle', kittenId: null, error });
+          return { ok: false, reason: 'error', error };
         }
-        set({ notificationDenied: !granted });
-        const assets = await deps.prepareAssets(kitten);
-        await deps.native.prepareOverlayAssets(assets.rivSource, JSON.stringify(assets.slotFileUris));
-        await deps.native.startOverlay(JSON.stringify({ kittenId: kitten.kittenId, kittenName: kitten.kittenName, presetId: state.gridPreset, body: kitten.body }));
-        set({ phase: 'running', kittenId: kitten.kittenId });
-        return { ok: true };
-      } catch (e) {
-        if (isPermissionError(e)) {
-          set({ phase: 'idle', kittenId: null, permissionRequired: true });
-          return { ok: false, reason: 'permission' };
+      });
+    },
+
+    async startOuting(kitten, decide) {
+      if (state.phase !== 'idle') return false;
+      return runLaunch(kitten.kittenId, async () => {
+        try {
+          const [st, can] = await Promise.all([deps.native.getOverlayStatus(), deps.native.canDrawOverlays()]);
+          if (st.running) {
+            set({ phase: 'running', kittenId: st.kittenId }); // 畫面尚未同步：貓本來就在外面
+            return false;
+          }
+          if (await decide(can)) return await sendOut(kitten);
+          set({ phase: 'idle' });
+          return false;
+        } catch (e) {
+          set({ phase: 'idle', kittenId: null });
+          throw e;
         }
-        const error = `放養失敗：${msg(e)}`;
-        set({ phase: 'idle', kittenId: null, error });
-        return { ok: false, reason: 'error', error };
-      }
+      });
     },
 
     async stop() {
       if (state.phase === 'idle' || state.phase === 'stopping') return;
-      set({ phase: 'stopping', error: null });
-      try {
-        await deps.native.stopOverlay();
-        set({ phase: 'idle', kittenId: null });
-      } catch (e) {
-        // 停止失敗：以原生實況為準，避免畫面與原生不一致
-        set({ phase: 'idle', error: `叫回失敗：${msg(e)}` });
-        await this.refresh();
-      }
+      const kittenId = launch?.kittenId ?? state.kittenId;
+      if ((await halt()) && kittenId !== null) deps.onReturnedHome?.(kittenId, 'called');
     },
 
     async goToDesktop() {
@@ -241,6 +329,7 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
     },
 
     async stopIfRunning() {
+      await cancelLaunch();
       if (state.phase === 'idle') {
         // 事件可能尚未到：再以原生實況確認一次，避免孤兒懸浮窗；查詢失敗時向上拋錯，不得誤判為「未執行」
         let st: { readonly running: boolean };
@@ -251,13 +340,13 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
           set({ error });
           throw new Error(error);
         }
-        if (!st.running) return false;
-        set({ phase: 'running' });
+        await cancelLaunch(); // 查詢期間貓可能剛好要自己出門
+        if (state.phase === 'idle') {
+          if (!st.running) return false;
+          set({ phase: 'running' });
+        }
       }
-      await this.stop();
-      if (state.error !== null || state.phase !== 'idle') {
-        throw new Error(state.error ?? '懸浮窗未能停止');
-      }
+      if (!(await halt())) throw new Error(state.error ?? '懸浮窗未能停止');
       return true;
     },
 
@@ -314,28 +403,23 @@ export function getRnOverlayNative(): OverlayNative | null {
   return (rn.NativeModules[OVERLAY_MODULE_NAME] as OverlayNative | undefined) ?? null;
 }
 
-function rnSubscribe(listener: (e: OverlayStateEvent) => void): () => void {
+/** 訂閱原生模組事件；原生模組不存在時不訂閱。 */
+function rnSubscribeEvent<T>(event: string, listener: (payload: T) => void): () => void {
   const rn = require('react-native') as {
     NativeModules: Record<string, unknown>;
-    NativeEventEmitter: new (m: unknown) => { addListener(name: string, cb: (e: OverlayStateEvent) => void): { remove(): void } };
+    NativeEventEmitter: new (m: unknown) => { addListener(name: string, cb: (payload: T) => void): { remove(): void } };
   };
   const mod = rn.NativeModules[OVERLAY_MODULE_NAME];
   if (!mod) return () => undefined;
-  const sub = new rn.NativeEventEmitter(mod).addListener(OVERLAY_EVENT, listener);
+  const sub = new rn.NativeEventEmitter(mod).addListener(event, listener);
   return () => sub.remove();
 }
 
-/** #325 PR-2c：訂閱行為決策請求；原生模組不存在時不訂閱。 */
-export function rnSubscribeBehaviorRequest(listener: (payload: unknown) => void): () => void {
-  const rn = require('react-native') as {
-    NativeModules: Record<string, unknown>;
-    NativeEventEmitter: new (m: unknown) => { addListener(name: string, cb: (payload: unknown) => void): { remove(): void } };
-  };
-  const mod = rn.NativeModules[OVERLAY_MODULE_NAME];
-  if (!mod) return () => undefined;
-  const sub = new rn.NativeEventEmitter(mod).addListener(BEHAVIOR_REQUEST_EVENT, listener);
-  return () => sub.remove();
-}
+/** #325 PR-2c：訂閱行為決策請求。 */
+export const rnSubscribeBehaviorRequest = (listener: (payload: unknown) => void): (() => void) => rnSubscribeEvent(BEHAVIOR_REQUEST_EVENT, listener);
+
+/** #370：訂閱「背景中進入新的出門判定時段」。 */
+export const rnSubscribeOutingSlot = (listener: () => void): (() => void) => rnSubscribeEvent(OUTING_SLOT_EVENT, listener);
 
 async function rnRequestNotificationPermission(): Promise<boolean> {
   const rn = require('react-native') as {
@@ -350,8 +434,15 @@ async function rnRequestNotificationPermission(): Promise<boolean> {
 }
 
 /** 建立 RN 預設相依；原生模組不存在時回傳 null。 */
-export function createRnOverlayDeps(prepareAssets: OverlayDeps['prepareAssets']): OverlayDeps | null {
+export function createRnOverlayDeps({ prepareAssets, onDeparting, onReturnedHome }: Pick<OverlayDeps, 'prepareAssets' | 'onDeparting' | 'onReturnedHome'>): OverlayDeps | null {
   const native = getRnOverlayNative();
   if (!native) return null;
-  return { native, prepareAssets, requestNotificationPermission: rnRequestNotificationPermission, subscribe: rnSubscribe };
+  return {
+    native,
+    prepareAssets,
+    requestNotificationPermission: rnRequestNotificationPermission,
+    subscribe: (listener) => rnSubscribeEvent(OVERLAY_EVENT, listener),
+    onDeparting,
+    onReturnedHome,
+  };
 }

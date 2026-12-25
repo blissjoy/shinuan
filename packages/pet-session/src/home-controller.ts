@@ -36,6 +36,8 @@ export const FEEDBACK_MS = 2000;
 export const HISS_MS = BEHAVIOR_CONSTANTS.NEGATIVE_REACTION_DURATION_MS;
 /** 互動失敗提示（儲存失敗、時鐘回撥）的顯示時間。 */
 export const NOTICE_MS = 3000;
+/** 家門切換成功後的說明與顯示時間。 */
+const DOOR_NOTICE = { ms: 3000, locked: '門上鎖了，牠不會自己出門', unlocked: '門沒上鎖，牠可以自己出門' } as const;
 
 export const ANIM_IDLE = 0;
 export const ANIM_SLEEP = 3;
@@ -112,6 +114,8 @@ export interface HomeController {
   sleep(): Promise<void>;
   wake(): Promise<void>;
   water(): Promise<void>;
+  /** 把家門設為上鎖或沒上鎖；不叫醒貓。 */
+  setDoor(locked: boolean): Promise<void>;
   /** 點碗：開啟或關閉該碗的面板。 */
   tapBowl(bowl: BowlKind): void;
   /** 面板按鈕：倒掉（需要確認時先詢問）、確認、關閉。 */
@@ -360,6 +364,13 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     const text = bowlFeedback(bowl, r.care);
     if (text !== null) showFeedback(text, FEEDBACK_MS);
   };
+  const setDoor = async (locked: boolean): Promise<void> => {
+    if (disposed) return;
+    const r = await settle(locked ? 'lock_door' : 'unlock_door');
+    if (r === null || disposed) return;
+    // 切換後的短暫說明：Manager 建議、PO 尚未確認（D-370-06）；移除時刪這一行與 DOOR_NOTICE。
+    showFeedback(locked ? DOOR_NOTICE.locked : DOOR_NOTICE.unlocked, DOOR_NOTICE.ms);
+  };
   const fill = async (bowl: BowlKind): Promise<void> => {
     if (disposed || blockedBySleep()) return;
     if (deps.needsBowlConfirm?.(bowl, 'fill') === true) {
@@ -434,6 +445,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       });
     },
     water: () => fill('water'),
+    setDoor,
     tapBowl(bowl) {
       if (disposed) return;
       emit({ bowlPanel: state.bowlPanel?.bowl === bowl ? undefined : { bowl, confirm: null } });

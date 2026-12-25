@@ -172,6 +172,8 @@ export const BOWL_TAP_RECTS: Readonly<Record<HomeBowlId, RoomRect>> = Object.fre
 });
 /** 毛線球的點擊範圍：比球大，手指才點得到。 */
 export const BALL_TAP_RECT: RoomRect = Object.freeze({ left: 536, top: 1212, width: 112, height: 112 });
+/** 牆角的家門：圖與點擊範圍共用（#370、D-370-05）。 */
+export const HOME_DOOR_RECT: RoomRect = Object.freeze({ left: 434, top: 914, width: 104, height: 136 });
 
 /** 毛線球滾動的關鍵點：`at` 為全程比例，`dx` 為離原位的水平距離（房間座標）；最後回到原位。 */
 export const BALL_ROLL: readonly { readonly at: number; readonly dx: number }[] = Object.freeze([
