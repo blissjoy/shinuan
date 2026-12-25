@@ -121,12 +121,17 @@ function YarnBall(props: { prop: HomeProp; rolling: boolean; sleeping: boolean; 
   );
 }
 
-/** 跟著貓左右移動的一層；只改動畫值，走動時不重繪整個首頁。 */
-function CatLayer(props: { position: CatPosition; stageWidth: number; maxOffset?: number; touchable?: boolean; children: React.ReactNode }): React.JSX.Element {
-  const { position, stageWidth, maxOffset } = props;
-  const translateX = React.useRef(new Animated.Value(position.get() * stageWidth)).current;
-  React.useLayoutEffect(() => position.subscribe(offset => translateX.setValue(Math.min(offset, maxOffset ?? offset) * stageWidth)), [position, stageWidth, maxOffset, translateX]);
-  return <Animated.View pointerEvents={props.touchable === true ? 'box-none' : 'none'} style={[StyleSheet.absoluteFill, { transform: [{ translateX }] }]}>{props.children}</Animated.View>;
+/** 跟著貓移動的一層；只改動畫值，走動時不重繪整個首頁。`grounded` 的內容在貓離地時隱藏。 */
+function CatLayer(props: { position: CatPosition; stageWidth: number; maxOffset?: number; grounded?: boolean; touchable?: boolean; children: React.ReactNode }): React.JSX.Element {
+  const { position, stageWidth, maxOffset, grounded } = props;
+  const { height } = homeStageSize(stageWidth);
+  const { translateX, translateY, opacity } = React.useRef({ translateX: new Animated.Value(0), translateY: new Animated.Value(0), opacity: new Animated.Value(1) }).current;
+  React.useLayoutEffect(() => position.subscribe(({ x, y, airborne }) => {
+    translateX.setValue(Math.min(x, maxOffset ?? x) * stageWidth);
+    translateY.setValue(y * height);
+    if (grounded === true) opacity.setValue(airborne ? 0 : 1);
+  }), [position, stageWidth, height, maxOffset, grounded, translateX, translateY, opacity]);
+  return <Animated.View pointerEvents={props.touchable === true ? 'box-none' : 'none'} style={[StyleSheet.absoluteFill, { opacity, transform: [{ translateX }, { translateY }] }]}>{props.children}</Animated.View>;
 }
 
 /** 單實例 Rive 舞台區塊：換貓（kittenKey 改變）時 CatStage 先卸載舊實例；合成／載入失敗顯示階段與訊息，不留白。 */
@@ -210,8 +215,10 @@ export function StageBox(props: {
             </React.Fragment>
           );
         })}
-        <CatLayer position={props.catPosition} stageWidth={stage.width} touchable>
+        <CatLayer position={props.catPosition} stageWidth={stage.width} grounded>
         {HOME_SHADOW_LAYERS.map((layer, i) => shadow(layer, `cat-${i}`))}
+        </CatLayer>
+        <CatLayer position={props.catPosition} stageWidth={stage.width} touchable>
         <Pressable disabled={!props.onPress} style={at(catRoomRect())}
           onPress={e => {
             const { locationX, locationY } = e.nativeEvent;

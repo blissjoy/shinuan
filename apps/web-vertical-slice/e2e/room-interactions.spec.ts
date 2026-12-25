@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { adoptToHome, readVm, startAtHour } from './helpers';
 
 /** 時間與時區（`playwright.config.ts`）固定時，Game Core 的隨機種子與決策也固定：此刻的姿勢一定是站立。 */
@@ -139,24 +139,28 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
   }
 });
 
+/** 時間固定後往後撥，直到條件成立；兩步之間留時間讓貓跳完。 */
+async function advanceUntil(page: Page, done: () => Promise<boolean>): Promise<void> {
+  for (let t = await page.evaluate(() => Date.now()); !(await done()); ) {
+    t += 10_000;
+    expect(t - STANDING_AT.getTime(), '應在期限內出現').toBeLessThan(3_600_000);
+    await page.clock.setFixedTime(t);
+    await page.waitForTimeout(1200);
+  }
+}
+
 test('貓在地板上走路：陰影與點擊範圍跟著貓、摸頭時停下、減少動態時不走', async ({ page }, info) => {
   test.setTimeout(300_000);
   await page.clock.setFixedTime(STANDING_AT);
   await adoptToHome(page);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => window.scrollTo(0, 0)); // 以下用畫面座標，先回到頂端
   const stage = (await page.getByTestId('home-stage').boundingBox())!;
   const cat = async () => (await page.getByTestId('home-cat').boundingBox())!;
   const core = async () => (await readVm(page))['coreAnimIndex'];
-  // 時間固定時決策也固定：往後撥到 Game Core 選中走路或追逐的時刻。
-  let t = STANDING_AT.getTime();
-  const untilWalking = async (): Promise<void> => {
-    while ((await core()) !== 1) {
-      t += 10_000;
-      expect(t - STANDING_AT.getTime(), '一小時內應選到走路').toBeLessThan(3_600_000);
-      await page.clock.setFixedTime(t);
-      await page.waitForTimeout(1200);
-    }
-  };
+  // 往後撥到 Game Core 選中走路或追逐、且貓在地板上的時刻（地板才夠寬，看得出左右折返）。
+  const floorY = (await cat()).y;
+  const untilWalking = () => advanceUntil(page, async () => (await core()) === 1 && Math.abs((await cat()).y - floorY) < 1);
   await untilWalking();
   const xs: number[] = [];
   const turns = new Set<number>();
@@ -195,6 +199,7 @@ test('貓在地板上走路：陰影與點擊範圍跟著貓、摸頭時停下�
   await expect(page.getByTestId('bowl-panel')).toBeVisible();
   await page.getByTestId('btn-bowl-close').click();
   await page.getByTestId('btn-home-sleep').click();
+  await page.evaluate(() => window.scrollTo(0, 0));
   // 走到一半開啟「減少動態效果」：立刻停下。
   await untilWalking();
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -202,4 +207,43 @@ test('貓在地板上走路：陰影與點擊範圍跟著貓、摸頭時停下�
   const still = (await cat()).x;
   await page.waitForTimeout(1500);
   expect((await cat()).x).toBeCloseTo(still, 0);
+});
+
+test('貓跳上家具：腳踩在家具上、空中沒有陰影、在家具上也能摸', async ({ page }, info) => {
+  test.setTimeout(240_000);
+  await page.clock.setFixedTime(STANDING_AT);
+  await adoptToHome(page);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => window.scrollTo(0, 0)); // 以下用畫面座標，先回到頂端
+  const stage = (await page.getByTestId('home-stage').boundingBox())!;
+  const cat = async () => (await page.getByTestId('home-cat').boundingBox())!;
+  const floorY = (await cat()).y;
+  /** 在頁面內逐格記錄：局部動作、陰影是否顯示、貓的高度。 */
+  await page.evaluate(() => {
+    const log: { local: number; shadow: string; y: number }[] = [];
+    Object.assign(window, { jumpLog: log });
+    const canvas = document.querySelector('canvas.stage-canvas') as HTMLCanvasElement & { readVm?: () => Record<string, number> };
+    const shadow = document.querySelector('.home-cat-layer') as HTMLElement;
+    const step = (): void => {
+      log.push({ local: canvas.readVm?.()['localMotionIndex'] ?? -1, shadow: shadow.style.opacity, y: canvas.getBoundingClientRect().y });
+      requestAnimationFrame(step);
+    };
+    step();
+  });
+  await advanceUntil(page, async () => floorY - (await cat()).y > stage.height * 0.1);
+  await page.waitForTimeout(1500);
+  const log = await page.evaluate(() => (window as unknown as { jumpLog: { local: number; shadow: string; y: number }[] }).jumpLog);
+  const phases = log.map((x) => x.local).filter((v, i, all) => v >= 2 && v <= 4 && v !== all[i - 1]);
+  expect(phases.slice(0, 3)).toEqual([2, 3, 4]);
+  expect(log.some((x) => x.shadow === '0')).toBe(true);
+  expect(log.at(-1)!.shadow).toBe('1');
+  // 落地高度必為其中一個家具（房間座標腳底 1094、842、650；地板 1255）。
+  const at = await cat();
+  const rise = ((floorY - at.y) / stage.height) * 1071;
+  expect([1255 - 1094, 1255 - 842, 1255 - 650].some((v) => Math.abs(v - rise) < 3)).toBe(true);
+  await page.screenshot({ path: info.outputPath('on-furniture.png') });
+  await page.mouse.click(at.x + at.width / 2, at.y + at.height * 0.4);
+  await expect.poll(async () => (await readVm(page))['coreAnimIndex']).toBe(5);
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: info.outputPath('petted-on-furniture.png') });
 });

@@ -95,7 +95,9 @@ export interface GameSession {
   applyInteraction(kind: InteractionKind, sample: SaveClockSample): Promise<SessionActionResult>;
   advanceToForeground(sample: SaveClockSample): Promise<SessionActionResult>;
   /** 前景定時推進（P-7 T1）：只推進記憶體狀態，不寫存檔；經同一佇列並更新時鐘樣本。 */
-  advanceInMemory(sample: SaveClockSample): Promise<SessionActionResult>;
+  advanceInMemory(sample: SaveClockSample, affordances?: SessionAffordances): Promise<SessionActionResult>;
+  /** 首頁跳躍結束（#333）：以高度 0 的落地結束 Game Core 的跳躍決策，不觸發掉落反應；不寫存檔。 */
+  finishJump(sample: SaveClockSample, affordances?: SessionAffordances): Promise<SessionActionResult>;
   /**
    * 在單一寫入者佇列內執行一次橋接處理。`affordances` 只在這次處理期間有效，結束後回到缺省（全部不可），
    * 避免叫回家後 Game Core 仍決定跳台而等不到落地回報。
@@ -322,25 +324,34 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
         return { ok: true, result, outcome: null, needsAndCoins: toNeedsAndCoins(result.state), saveFailed };
       }),
 
-    advanceInMemory: (raw) =>
-      enqueue(async () => {
-        const sample = clampSample(raw);
-        const prev = engine.getState();
-        last = sample;
-        let result: GameSessionEngineResult;
-        try {
-          result = engine.advanceTo(sample.wallMs);
-        } catch (e) {
-          log(`game-session: 前景推進失敗（${e instanceof Error ? e.message : String(e)}）`);
-          engine.replaceState(prev);
-          return fail('ENGINE_ERROR', SAVE_FAILED_MESSAGE);
-        }
-        if (sample.wallMs < prev.pet.lastSimulatedAt || result.events.some((ev) => ev.type === 'ClockRollbackDetected')) {
-          return fail('CLOCK_ROLLBACK', CLOCK_ROLLBACK_MESSAGE);
-        }
-        // 前景推進本身不寫存檔（D-263-61 P-7 T1）；放養中若由它先跨日，留給下一次橋接處理補寫（D-263-82 Q1）。
-        if (hasDayRollover(result)) rolloverSavePending = true;
-        return { ok: true, result, outcome: null, needsAndCoins: toNeedsAndCoins(result.state), saveFailed: false };
-      }),
+    finishJump: (raw, affordances) =>
+      advance(raw, affordances, (at) => engine.dispatch(mapLandedToCommand({ type: 'Landed', platformId: null, dropHeightRatio: 0, source: 'jump' }, at))),
+    advanceInMemory: (raw, affordances) => advance(raw, affordances, (at) => engine.advanceTo(at)),
   };
+
+  /** 只推進記憶體狀態、不寫存檔的工作。 */
+  function advance(raw: SaveClockSample, affordances: SessionAffordances | undefined, job: (at: number) => GameSessionEngineResult): Promise<SessionActionResult> {
+    return enqueue(async () => {
+      const sample = clampSample(raw);
+      const prev = engine.getState();
+      last = sample;
+      let result: GameSessionEngineResult;
+      engine.setAffordances(affordances);
+      try {
+        result = job(sample.wallMs);
+      } catch (e) {
+        log(`game-session: 前景推進失敗（${e instanceof Error ? e.message : String(e)}）`);
+        engine.replaceState(prev);
+        return fail('ENGINE_ERROR', SAVE_FAILED_MESSAGE);
+      } finally {
+        engine.setAffordances(undefined);
+      }
+      if (sample.wallMs < prev.pet.lastSimulatedAt || result.events.some((ev) => ev.type === 'ClockRollbackDetected')) {
+        return fail('CLOCK_ROLLBACK', CLOCK_ROLLBACK_MESSAGE);
+      }
+      // 前景推進本身不寫存檔（D-263-61 P-7 T1）；放養中若由它先跨日，留給下一次橋接處理補寫（D-263-82 Q1）。
+      if (hasDayRollover(result)) rolloverSavePending = true;
+      return { ok: true, result, outcome: null, needsAndCoins: toNeedsAndCoins(result.state), saveFailed: false };
+    });
+  }
 }
