@@ -27,6 +27,12 @@ import {
   RUN_REVERSE_SPAN_S,
   RUN_SPEED_CATS_PER_SEC,
   SCREEN_FLOOR_Y_NORM,
+  SIDE_CROUCH_MS,
+  SIDE_NO_ROOM_NORM,
+  SIDE_RETURN_MS,
+  SIDE_RISE_MS,
+  SIDE_SETTLE_MS,
+  SIDE_TURN_MS,
   WALK_ACCEL_CATS_PER_SEC2,
   WALK_SPEED_CATS_PER_SEC,
 } from './constants';
@@ -50,14 +56,12 @@ const LAND_SQUASH_SEC = LAND_SQUASH_MS / 1000;
 
 /** 側走各階段時間（毫秒，#292）；stride 沒有固定時間。 */
 const SIDE_STAGE_MS: Readonly<Record<Exclude<SideStage, 'stride'>, number>> = {
-  rise: 350,
-  turn: 450,
-  crouch: 350,
-  settle: 350,
-  return: 450,
+  rise: SIDE_RISE_MS,
+  turn: SIDE_TURN_MS,
+  crouch: SIDE_CROUCH_MS,
+  settle: SIDE_SETTLE_MS,
+  return: SIDE_RETURN_MS,
 };
-/** 與邊界的距離在此以內視為沒有可走距離（只用於側走）。 */
-const SIDE_NO_ROOM_NORM = 1e-9;
 
 function clamp(n: number, lo: number, hi: number): number {
   return Math.min(Math.max(n, lo), hi);
@@ -253,7 +257,7 @@ function applySideIntent(s: S, side: SideWalkState, input: MotionStepInput): boo
   }
   if (intent.kind !== 'stop' || s.velocityXNormPerSec !== 0) return false; // 移動中由 tickMove 減速
   if (side.stage === 'rise' || (side.stage === 'turn' && side.elapsedMs === 0)) return false; // 還是正面，直接站立
-  enterSideStage(s, 'return', 'stop', side.stage === 'turn' ? SIDE_STAGE_MS.return - side.elapsedMs : 0);
+  enterSideStage(s, 'return', 'stop', side.stage === 'turn' ? SIDE_RETURN_MS - side.elapsedMs : 0);
   return true;
 }
 

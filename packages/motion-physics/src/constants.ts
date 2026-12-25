@@ -69,3 +69,21 @@ export const SAME_HEIGHT_EPSILON_PX = 1;
  * 對應 Kotlin 保險條件 `footY >= screenH`：K/DesktopBehaviorEngine.kt:642、:663。
  */
 export const SCREEN_FLOOR_Y_NORM = 1;
+
+/** 側走起身（毫秒，#292）。 */
+export const SIDE_RISE_MS = 350;
+
+/** 側走轉側面（毫秒，#292）。 */
+export const SIDE_TURN_MS = 450;
+
+/** 側走落地（毫秒，#292）。 */
+export const SIDE_CROUCH_MS = 350;
+
+/** 側走站穩（毫秒，#292）。 */
+export const SIDE_SETTLE_MS = 350;
+
+/** 側走轉回正面（毫秒，#292）。 */
+export const SIDE_RETURN_MS = 450;
+
+/** 與邊界的距離（X norm）在此以內視為沒有可走距離；只用於側走（#292）。 */
+export const SIDE_NO_ROOM_NORM = 1e-9;
