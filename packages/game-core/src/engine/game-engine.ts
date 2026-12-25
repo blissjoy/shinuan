@@ -943,10 +943,12 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
     if (next !== door) state = Object.freeze({ ...state, pet: Object.freeze({ ...state.pet, homeDoor: next }) });
   };
 
+  const isClockRollback = (timestamp: number): boolean =>
+    timestamp < state.pet.lastSimulatedAt || (runtime.lastEvaluatedAt !== null && timestamp < runtime.lastEvaluatedAt);
+
   const checkOuting = (timestamp: number, overlayPermitted: boolean): OutingCheck => {
     assertTimestamp(timestamp, 'timestamp');
-    const lastEvaluatedAt = runtime.lastEvaluatedAt;
-    if (timestamp < state.pet.lastSimulatedAt || (lastEvaluatedAt !== null && timestamp < lastEvaluatedAt)) {
+    if (isClockRollback(timestamp)) {
       return Object.freeze({ kind: 'clock_rollback', result: result([], []) });
     }
     const { events } = runTick(timestamp, []);
@@ -966,6 +968,7 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
     checkOuting,
     recordHomeReturn: (timestamp: number, how: HomeReturn): void => {
       assertTimestamp(timestamp, 'timestamp');
+      if (isClockRollback(timestamp)) return;
       spendHomeDoorSlot(homeDoorSlot(timestamp) + (how === 'called' ? 1 : 0));
     },
     dispatch: (command: GameCommand) => dispatchBatch([command]),

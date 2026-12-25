@@ -196,6 +196,7 @@ describe('TC-DOOR-03 時段', () => {
     const engine = engineOf();
     const before = engine.getState();
     expect(engine.checkOuting(NOON - HOUR, true).kind).toBe('clock_rollback');
+    for (const how of ['called', 'self_feeding'] as const) engine.recordHomeReturn(NOON - HOUR, how);
     expect(engine.getState()).toBe(before);
     expect(['go', 'stay']).toContain(engine.checkOuting(NOON, true).kind);
     engine.recordHomeReturn(NOON - 5 * HOUR, 'called');
