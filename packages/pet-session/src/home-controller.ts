@@ -476,7 +476,8 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       });
     },
     setBasePose(pose) {
-      if (disposed || basePose?.key === pose.key) return;
+      // 減速中改為要立即停住時，姿勢相同也要處理。
+      if (disposed || (basePose?.key === pose.key && !(pose.stopNow && stoppingPose !== null))) return;
       const previous = shownPose();
       basePose = pose;
       if (pose.reaction !== undefined && state.coreAnimIndex !== ANIM_IDLE && !state.isSleeping && deps.applyPose !== undefined) {

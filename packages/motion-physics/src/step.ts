@@ -269,6 +269,7 @@ function tickMove(s: S, dt: number, input: MotionStepInput, events: MotionEvent[
     toGrounded(s);
     return;
   }
+  s.centerXNorm = clamp(s.centerXNorm, range.lo, range.hi); // 途中平台換位置或變窄時立即回到範圍內
   const catW = world.screen.catWidthPx / world.screen.widthPx;
   const run = s.locomotion === 'run';
   const accel = catW * (run ? RUN_ACCEL_CATS_PER_SEC2 : WALK_ACCEL_CATS_PER_SEC2);

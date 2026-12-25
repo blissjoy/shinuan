@@ -111,13 +111,14 @@ describe('拖曳與落下', () => {
     r.ctrl.endDrag();
     let last = 700;
     let steps = 0;
-    while (r.position.get().airborne) {
+    while (r.position.get().airborne && steps < 200) {
       await r.run(16);
       expect(r.at().y).toBeGreaterThanOrEqual(last);
       expect(r.at().y).toBeLessThanOrEqual(1094);
       last = r.at().y;
       steps++;
     }
+    expect(r.position.get().airborne).toBe(false);
     expect(steps).toBeGreaterThan(5);
     expect(last).toBe(1094);
   });

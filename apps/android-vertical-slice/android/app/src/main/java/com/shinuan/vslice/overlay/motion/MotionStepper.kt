@@ -244,6 +244,7 @@ object MotionStepper {
       toGrounded(s)
       return
     }
+    s.centerXNorm = clamp(s.centerXNorm, range.lo, range.hi) // 途中平台換位置或變窄時立即回到範圍內
     val catW = world.screen.catWidthPx / world.screen.widthPx
     val run = s.locomotion == MotionLocomotion.RUN
     val accel = catW * (if (run) MotionConstants.RUN_ACCEL_CATS_PER_SEC2 else MotionConstants.WALK_ACCEL_CATS_PER_SEC2)
