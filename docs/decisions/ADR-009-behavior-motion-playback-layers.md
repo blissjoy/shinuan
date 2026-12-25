@@ -7,7 +7,7 @@
 - **關聯規格：** Master PRD v2.1.33 §0、§5.1、§5.2、§8.B.1、§8.B.3；[ADR-002](./ADR-002-mobile-native-bridge-architecture.md)；[ADR-008](./ADR-008-android-native-background-compositor.md)；`docs/specs/PHASE-B-RIVE-COMPOSITOR-CONTRACT.md`；型別契約與映射表見 [`docs/architecture/BEHAVIOR-LAYER-CONTRACT.md`](../architecture/BEHAVIOR-LAYER-CONTRACT.md)
 - **PO 裁定依據：** `SHINUAN-ART-263` `po-decisions.md` D-263-01～18、D-263-102
 - **實驗依據：** `#263` S21 橋接延遲實驗（spike，不合併；報告 `spike/spike-report.md`）
-- **性質：** 架構決策紀錄。內文保留 2026-12-23 提案當時的用語與基準；「提案」字樣（套件名、閾值、目錄）為當時的 Architect 建議，其後的定案與實作結果以契約文件為準。原列未決項的處理狀態見契約文件 §10。
+- **性質：** 架構決策紀錄。內文保留 2026-12-23 提案當時的用語與基準；「提案」「待審」字樣（套件名、閾值、目錄、編排切分）為當時的 Architect 或 Manager 建議，其後的定案與實作結果以契約文件為準。原列未決項的處理狀態見契約文件 §10。
 
 ---
 
