@@ -493,6 +493,15 @@ describe('走動時的點擊與圖示', () => {
     expect(of(CORE_ANIM_INDEX_MAP.idle, low, 95)).toBe('head');
   });
 
+  it('每個位置都站得下，貓中心在兩端時整張貓圖仍在房間內（#384）', () => {
+    const half = HOME_CAT.roomBodyWidth / 2;
+    for (const p of HOME_PERCHES) {
+      expect(p.right - p.left, p.id).toBeGreaterThanOrEqual(HOME_CAT.roomBodyWidth);
+      expect(p.left + half - catRoomRect().width / 2, `${p.id} 左端`).toBeGreaterThanOrEqual(0);
+      expect(p.right - half + catRoomRect().width / 2, `${p.id} 右端`).toBeLessThanOrEqual(HOME_ROOM_SIZE.width);
+    }
+  });
+
   it('側躺睡和蜷睡差不多寬；頭、身體、尾巴都點得到，上方空白處不算貓（#384）', () => {
     const cat = catRoomRect();
     const on = (coreAnimIndex: number, u: number, v: number) =>
