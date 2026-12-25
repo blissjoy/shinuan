@@ -589,14 +589,23 @@ class CatOverlayService : Service() {
     }
   }
 
+  /** 系統是否仍把本服務當前景服務。Android 9 以下沒有查詢方法，改看通知上由系統加的前景旗標。 */
+  private fun isForeground(): Boolean {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) return foregroundServiceType != 0
+    val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    return nm.activeNotifications.any {
+      it.id == NOTIFICATION_ID && it.notification.flags and Notification.FLAG_FOREGROUND_SERVICE != 0
+    }
+  }
+
   private fun startForegroundCompat(n: Notification) {
     val type = if (Build.VERSION.SDK_INT >= 34) FOREGROUND_SERVICE_TYPE_SPECIAL_USE else FOREGROUND_SERVICE_TYPE_MANIFEST
     ServiceCompat.startForeground(this, NOTIFICATION_ID, n, type)
   }
 
   /**
-   * 使用者把電池設為「受限制」時，系統會取消前景服務並移除通知；改回後不會自動恢復，
-   * 關螢幕約 1 分鐘服務就被停止（#361）。通知不在即重新申請；仍為「受限制」時尊重設定，不申請。
+   * 使用者把電池設為「受限制」時，系統會取消前景服務（通知仍留著，只拿掉前景旗標）；改回後不會自動恢復，
+   * 關螢幕約 1 分鐘服務就被停止（#361）。已不是前景服務即重新申請；仍為「受限制」時尊重設定，不申請。
    */
   private fun restoreForegroundIfLost() {
     if (!running) return
@@ -604,8 +613,7 @@ class CatOverlayService : Service() {
       (getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).isBackgroundRestricted
     ) return
     try {
-      val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-      if (nm.activeNotifications.any { it.id == NOTIFICATION_ID }) return
+      if (isForeground()) return
       startForegroundCompat(buildNotification(kittenName))
       Log.i(TAG, "已重新申請前景服務")
     } catch (e: Exception) {

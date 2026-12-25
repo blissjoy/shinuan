@@ -101,9 +101,13 @@ describe('電池改回後恢復前景服務（#361）', () => {
     expect(activity).toMatch(/super\.onResume\(\)\s+CatOverlayService\.restoreForeground\(\)/);
   });
 
-  it('仍為「受限制」或通知還在時不重新申請', () => {
+  it('仍為「受限制」或仍是前景服務時不重新申請；通知還在不代表仍是前景服務', () => {
     const fn = /private fun restoreForegroundIfLost\(\) \{[\s\S]*?\n {2}\}/.exec(service)![0];
-    expect(fn).toMatch(/isBackgroundRestricted\s+\) return[\s\S]*activeNotifications\.any \{ it\.id == NOTIFICATION_ID \}\) return\s+startForegroundCompat/);
+    expect(fn).toMatch(/isBackgroundRestricted\s+\) return[\s\S]*if \(isForeground\(\)\) return\s+startForegroundCompat/);
+    expect(fn).not.toContain('activeNotifications');
+    const check = /private fun isForeground\(\): Boolean \{[\s\S]*?\n {2}\}/.exec(service)![0];
+    expect(check).toContain('return foregroundServiceType != 0');
+    expect(check).toContain('Notification.FLAG_FOREGROUND_SERVICE != 0');
   });
 });
 
