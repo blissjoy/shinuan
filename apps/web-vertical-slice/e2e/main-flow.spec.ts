@@ -130,7 +130,16 @@ test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）
   watch.step = 'home';
   // Home：只播 idle
   await expect(page.getByTestId('screen-home')).toBeVisible();
+  // 不顯示標題列（#380）：頁面名稱仍讀得到、狀態列在最上方、重置在最下方；名字在展開面板。
+  await expect(page.getByRole('heading', { level: 1, name: '我的貓家' })).toHaveCount(1);
+  await expect(page.locator('.topbar')).toHaveCount(0);
+  const barBox = (await page.getByTestId('home-status').boundingBox())!;
+  expect(barBox.y + barBox.height).toBeLessThanOrEqual((await page.getByTestId('home-stage').boundingBox())!.y);
+  expect((await page.getByTestId('btn-reset').boundingBox())!.y).toBeGreaterThan((await page.getByTestId('btn-home-pet').boundingBox())!.y);
+  await page.getByTestId('home-status').click();
   await expect(page.getByTestId('adopted-name')).toHaveText('小黑糖');
+  await page.getByTestId('home-status').click();
+  await expect(page.getByTestId('home-status-panel')).toHaveCount(0);
   expect(await waitStageSettled(page)).toBe('ready');
   const home = await vs(page, (api) => ({ flow: api.getFlowState(), stage: api.getStage(), stats: api.getStageStats() }));
   expect(home.flow.step).toBe('ADOPTED');

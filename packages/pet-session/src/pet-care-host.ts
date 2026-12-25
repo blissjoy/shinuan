@@ -26,11 +26,12 @@ import { createDecisionPlayer, type DecisionPlayer, type PolledPose } from './de
 import { createDoubleTap } from './double-tap';
 import { createCriticalPusher, createForegroundTicker, createTickRunner, type TickerAppState } from './foreground-ticker';
 import { SAVE_FAILED_MESSAGE, createGameSession, type GameSession, type HomeReturnReason, type NeedsAndCoins } from './game-session';
-import { keepShownNeeds, outcomeFromSession, type HeadTap, type InteractKind, type InteractOutcome } from './home-controller';
+import { outcomeFromSession, type HeadTap, type InteractKind, type InteractOutcome } from './home-controller';
 import { bowlActionNeedsConfirm, homeCareView, type BowlAction, type BowlKind, type HomeCareView } from './home-care';
 import { FUTURE_SAVE_NOTICE } from './home-lock';
 import { NO_AFFORDANCES, type HomeAffordances } from './home-motion';
 import { resolveHomePose, type HomePose } from './home-pose';
+import { keepShownNeeds } from './home-status';
 import { planSessionAttach, type SessionHost, type SessionLifecycle } from './session-host';
 
 export interface ExternalSaveDeps {
@@ -403,7 +404,11 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
         sample: deps.sampleClock,
         advanceInMemory: async (sample: SaveClockSample) => {
           const sess = sessions.getSession();
-          return sess === null ? null : sess.advanceInMemory(sample);
+          if (sess === null) return null;
+          const result = await sess.advanceInMemory(sample);
+          // 放養時沒有姿勢輪詢，跨日後的「今天」進度由這裡更新。
+          if (!disposed) showCare(sess, sample);
+          return result;
         },
         onResult: (r) => {
           if (r === null) return;

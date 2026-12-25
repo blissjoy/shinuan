@@ -11,7 +11,6 @@ import {
   isBallRolling,
   SLEEPING_BLOCK_FEEDBACK,
   createHomeController,
-  formatNeedsLine,
   keepShownNeeds,
   outcomeFromSession,
   type HomeControllerDeps,
@@ -364,12 +363,6 @@ describe('互動改走 Game Core（D-263-37）', () => {
     const next = { ...prev, hunger: 49.9 };
     expect(keepShownNeeds(prev, next)).toBe(next);
     expect(keepShownNeeds(null, next)).toBe(next);
-  });
-
-  it('formatNeedsLine：飢餓、口渴、心情、健康、積分皆為整數', () => {
-    expect(formatNeedsLine({ hunger: 99.9, hydration: 50.2, mood: 100, health: 80.5, coins: 205 })).toBe(
-      '飢餓 99　口渴 50　心情 100　健康 80　積分 205',
-    );
   });
 });
 

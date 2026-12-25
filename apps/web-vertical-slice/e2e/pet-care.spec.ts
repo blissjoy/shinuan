@@ -39,7 +39,10 @@ test('照顧結果會保存；重新整理、進出商店都不洗掉', async ({
   const watch = new ConsoleWatch(page);
   await startAtHour(page, 12);
   await adoptToHome(page);
-  await expect(page.getByTestId('home-needs')).toContainText('飢餓');
+  const status = page.getByTestId('home-status');
+  await expect(status).toHaveAccessibleName(/^飽食 \d+.*、水分 \d+.*、心情 \d+.*、健康 \d+.*、積分 \d+$/);
+  await expect(status).toHaveAttribute('aria-expanded', 'false');
+  expect((await status.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await reloadWith(page, { hunger: 40 });
   expect(await hunger(page)).toBeCloseTo(40, 0);
   await page.getByTestId('btn-home-eat').click();

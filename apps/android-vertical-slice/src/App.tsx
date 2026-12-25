@@ -12,7 +12,7 @@
  */
 import './platform/globals';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppState, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { overlayBodyOf, prepareOverlayAssetsFor } from './overlay/overlay-assets';
 import {
   INITIAL_OVERLAY_STATE,
@@ -97,7 +97,7 @@ import { AdoptHubScreen } from './screens/hub-ui';
 import { HomeScreen } from './screens/screens';
 import { BirthTransition, LitterRoomScreen, NamingModal } from './screens/litter-room-ui';
 import { swapParentsActions } from './view-model/hub';
-import { Button, COLORS, ErrorBox, TopBar } from './screens/ui';
+import { Button, COLORS, ErrorBox, HiddenTitle, PageFooter, TopBar } from './screens/ui';
 import { SCREEN_TITLES, flowErrorText, resetFlow, screenOf, type UiRoute } from './view-model/flow';
 import {
   FIXTURE_SEED_OPTIONS,
@@ -1000,20 +1000,22 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       body = missing('未知畫面');
   }
 
+  const onReset = (): void => {
+    void doReset().catch((e: unknown) => {
+      setError(`重設失敗（${e instanceof Error ? e.message : String(e)}）`);
+    });
+  };
+  // 首頁與放養畫面不顯示標題列，狀態列在最上方（#380）。
+  const noTitleBar = screen === 'ADOPTED';
   return (
-    <View style={styles.root} testID="app">
-      <View pointerEvents={locked ? 'none' : 'auto'}>
-        <TopBar
-          title={SCREEN_TITLES[screen]}
-          dataSource={flow.dataSource}
-          onBack={backAllowed[screen] ?? null}
-          onReset={() => {
-            void doReset().catch((e: unknown) => {
-              setError(`重設失敗（${e instanceof Error ? e.message : String(e)}）`);
-            });
-          }}
-        />
-      </View>
+    <View style={[styles.root, noTitleBar && styles.belowStatusBar]} testID="app">
+      {noTitleBar ? (
+        <HiddenTitle title={SCREEN_TITLES[screen]} />
+      ) : (
+        <View pointerEvents={locked ? 'none' : 'auto'}>
+          <TopBar title={SCREEN_TITLES[screen]} dataSource={flow.dataSource} onBack={backAllowed[screen] ?? null} onReset={onReset} />
+        </View>
+      )}
       {allowed && testMode ? <TestModeBanner /> : null}
       {corrupt !== null ? <CorruptRecordNotice reason={corrupt} disabled={busy} onClear={() => void clearCorrupt()} /> : null}
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -1057,6 +1059,11 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
             </View>
           ) : null}
         </DiagnosticsPanel>
+        {noTitleBar ? (
+          <View pointerEvents={locked ? 'none' : 'auto'}>
+            <PageFooter dataSource={flow.dataSource} onReset={onReset} />
+          </View>
+        ) : null}
         <Text style={styles.footer}>拾暖伴伴垂直切片（Android）</Text>
       </ScrollView>
     </View>
@@ -1080,6 +1087,8 @@ function fnv1a32(text: string): string {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: COLORS.paper },
+  // Android 15 起內容會畫到系統狀態列底下。
+  belowStatusBar: { paddingTop: StatusBar.currentHeight ?? 0 },
   content: { padding: 12, paddingBottom: 40 },
   footer: { fontSize: 12, color: COLORS.textSecondary, textAlign: 'center', marginTop: 12 },
 });

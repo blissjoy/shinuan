@@ -71,3 +71,53 @@ describe('家門（#370）', () => {
     expect(uiSource).toContain('onPress: homeStageTapDisabled(props.futureLocked === true) ? undefined : () => props.onDoor?.(!doorLocked)');
   });
 });
+
+describe('狀態列（#380）', () => {
+  const bar = readFileSync(join(import.meta.dirname, '..', 'src', 'screens', 'home-status-bar.tsx'), 'utf8');
+
+  it('首頁與放養畫面都用同一個狀態列包住內容，並取代舊文字列', () => {
+    expect(uiSource.match(/<HomeStatusFrame \{\.\.\.status\}>/g)).toHaveLength(2);
+    expect(uiSource.match(/<\/HomeStatusFrame>/g)).toHaveLength(2);
+    expect(uiSource).not.toMatch(/home-needs|home-streak|\} 的家/);
+  });
+
+  it('拖起貓、出門或回家時收合', () => {
+    expect(uiSource).toContain('onDragStart(props.drag, () => setStatusOpen(false))');
+    expect(uiSource).toContain('? undefined : drag}');
+    expect(uiSource).toContain('React.useEffect(() => setStatusOpen(false), [away]);');
+  });
+
+  it('整列是一個有展開狀態的按鈕，高度至少 44；面板絕對定位且排在內容之後，蓋住底下的點擊', () => {
+    expect(bar.match(/<Pressable /g)).toHaveLength(1);
+    expect(bar).toMatch(/accessibilityRole="button" accessibilityLabel=\{homeStatusLabel\(status\)\} accessibilityState=\{\{ expanded: props\.open \}\}/);
+    expect(Number(/BAR_HEIGHT = (\d+)/.exec(bar)?.[1])).toBeGreaterThanOrEqual(44);
+    expect(bar.indexOf('testID="home-status-panel"')).toBeGreaterThan(bar.indexOf('{props.children}'));
+    expect(bar).toMatch(/panel: \{[^}]*position: 'absolute'/);
+    expect(bar).not.toContain('pointerEvents');
+  });
+
+  it('貓的名字在展開面板第一行', () => {
+    expect(uiSource).toContain('const status = { name: props.name, ');
+    expect(bar).toMatch(/style=\{s\.panel\}>\s*<CatSection name=\{props\.name\}/);
+    expect(bar).toMatch(/style=\{s\.section\}>\s*<Text [^>]*testID="home-name"[^>]*>\{props\.name\}<\/Text>/);
+  });
+
+  it('首頁不顯示標題列：避開系統狀態列、名稱留給報讀，資料來源與重置在最下方', () => {
+    const app = readFileSync(join(import.meta.dirname, '..', 'src', 'App.tsx'), 'utf8');
+    const ui = readFileSync(join(import.meta.dirname, '..', 'src', 'screens', 'ui.tsx'), 'utf8');
+    expect(app).toMatch(/const noTitleBar = screen === 'ADOPTED';\s+return \(\s+<View style=\{\[styles\.root, noTitleBar && styles\.belowStatusBar\]\}/);
+    expect(app).toContain('belowStatusBar: { paddingTop: StatusBar.currentHeight ?? 0 }');
+    expect(app).toMatch(/\{noTitleBar \? \(\s+<HiddenTitle title=\{SCREEN_TITLES\[screen\]\} \/>\s+\) : \([\s\S]*?<TopBar /);
+    expect(app).toMatch(/<\/DiagnosticsPanel>\s+\{noTitleBar \? \(\s+<View pointerEvents=\{locked \? 'none' : 'auto'\}>\s+<PageFooter dataSource=\{flow\.dataSource\} onReset=\{onReset\} \/>/);
+    expect(ui).toMatch(/style=\{styles\.hiddenTitle\} accessibilityRole="header"/);
+    expect(ui.match(/onPress=\{props\.onReset\} testID="btn-reset"/g)).toHaveLength(2);
+  });
+
+  it('文字都限制放大倍率、圖示檔存在、不自行判斷門檻', () => {
+    for (const tag of bar.match(/<Text\b[^>]*>/g)!) expect(tag).toContain('maxFontSizeMultiplier={MAX_FONT_SCALE}');
+    const icons = [...bar.matchAll(/require\('\.\.\/\.\.\/\.\.\/\.\.\/([^']+)'\)/g)].map((m) => m[1]!);
+    expect(icons).toHaveLength(5);
+    for (const p of icons) expect(existsSync(join(repoRoot, p)), p).toBe(true);
+    expect(bar).not.toMatch(/BEHAVIOR_CONSTANTS|\.value\s*[<>]/);
+  });
+});

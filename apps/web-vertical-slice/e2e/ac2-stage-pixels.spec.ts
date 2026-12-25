@@ -17,7 +17,7 @@ const PAPER = [0xfd, 0xf6, 0xe6] as const;
 const TOLERANCE = 24;
 /** 固定白天時刻：行為亂數種子取自進場時刻，固定後每次都是同一個姿勢。 */
 const FIXED_NOW = new Date('2026-12-01T12:00:02+08:00');
-const HIDE_ROOM = '.home-layer, .home-cue, .home-title { visibility: hidden !important; }';
+const HIDE_ROOM = '.home-layer, .home-cue { visibility: hidden !important; }';
 
 interface PixelStats {
   readonly width: number;

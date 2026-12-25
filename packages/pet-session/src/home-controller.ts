@@ -25,7 +25,7 @@
 import { LOCAL_MOTION_INDEX_MAP, type TouchRegion } from '@shinuan/cat-rive-bridge';
 import { BEHAVIOR_CONSTANTS } from '@shinuan/game-core';
 import { mapTouchToStimulus } from '@shinuan/motion-physics/orchestration';
-import type { InteractionKind, NeedsAndCoins, SessionActionResult } from './game-session';
+import type { InteractionKind, SessionActionResult } from './game-session';
 import { bowlFeedback, careOutcome, rewardFeedback, type BowlAction, type BowlButtonId, type BowlKind, type CareOutcome } from './home-care';
 import { createHomeMotion, NO_AFFORDANCES, type HomeAffordances, type HomeMotionDeps, type JumpPhase } from './home-motion';
 import type { HomePose } from './home-pose';
@@ -73,17 +73,6 @@ export function outcomeFromSession(r: SessionActionResult): InteractOutcome {
   if (!r.ok) return { ok: false, message: r.message };
   const b = r.result.viewModel.behavior;
   return { ok: true, hiss: b.animationId === 'turn_back_angry' && b.soundId === 'hiss', care: careOutcome(r.result) };
-}
-
-/** 首頁需求與積分文字列（整數，無條件捨去）。 */
-export function formatNeedsLine(n: NeedsAndCoins): string {
-  const f = (v: number): number => Math.floor(v);
-  return `飢餓 ${f(n.hunger)}　口渴 ${f(n.hydration)}　心情 ${f(n.mood)}　健康 ${f(n.health)}　積分 ${f(n.coins)}`;
-}
-
-/** 顯示內容沒變就沿用舊物件，避免放養時每秒整頁重繪。 */
-export function keepShownNeeds(prev: NeedsAndCoins | null, next: NeedsAndCoins): NeedsAndCoins {
-  return prev !== null && formatNeedsLine(prev) === formatNeedsLine(next) ? prev : next;
 }
 
 export type HomeActionName = 'pet' | 'eat' | 'sleep' | 'wake' | 'water';

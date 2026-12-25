@@ -2,7 +2,7 @@
  * 各畫面（只負責顯示與點擊；流程狀態由 App 透過 `@shinuan/adoption-flow` 派發）。
  * 不 import `@shinuan/cat-rive-web`／`@rive-app/webgl2`（Q3 規則①）；Rive 一律經由 `RiveStage`。
  */
-import { Fragment, useEffect, useLayoutEffect, useRef, type CSSProperties, type MouseEvent, type ReactNode, type Ref } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type Ref } from 'react';
 import type { KittenView } from '@shinuan/adoption-flow';
 import type { TouchRegion } from '@shinuan/cat-rive-bridge';
 import {
@@ -30,8 +30,6 @@ import {
   catRegionAt,
   catRoomRect,
   cueRoomRect,
-  formatNeedsLine,
-  formatStreakLine,
   furnitureImageRect,
   homeBowls,
   homeCueIcon,
@@ -40,6 +38,7 @@ import {
   homeStageTapDisabled,
   isBallRolling,
   isHomeSleeping,
+  onDragStart,
   propShadowLayers,
   toStagePercent,
   visiblePropImage,
@@ -80,6 +79,7 @@ import icon_sleep_zzz from '../../../../assets/scene/status-icons/icon_sleep_zzz
 import icon_sweat from '../../../../assets/scene/status-icons/icon_sweat.png?url';
 import icon_water from '../../../../assets/scene/status-icons/icon_water.png?url';
 import { Button, ErrorBanner } from '../components/ui';
+import { HomeStatusBar } from './home-status-bar';
 import { attachCatDrag, type CatDragOptions } from '../platform/cat-drag';
 import { RiveStage, type HomeStageHandle } from '../rive-stage/RiveStage';
 import { BODY_LAYOUT_OFFSETS, resolveBodyVariant } from '../view-model/snapshot-layout';
@@ -213,10 +213,11 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
     coreAnimIndex: home.pose?.rive.coreAnimIndex ?? home.coreAnimIndex,
     localMotionIndex: home.pose?.rive.localMotionIndex,
   };
-  // #333：拖曳貓。監聽只掛一次，每次按下時讀最新的狀態。
+  const [statusOpen, setStatusOpen] = useState(false);
+  // #333：拖曳貓；拖起貓就收合狀態面板，貓才不會被蓋住。監聽只掛一次，每次按下時讀最新的狀態。
   const stageBox = useRef<HTMLDivElement>(null);
   const gesture = useRef<CatDragOptions>({ drag: undefined, onCat: () => false });
-  gesture.current = { drag: homeStageTapDisabled(props.futureLocked) ? undefined : props.drag, onCat: (u, v) => catRegionAt(toRoomPoint(u, v), props.catPosition.get(), touchPose) !== null };
+  gesture.current = { drag: homeStageTapDisabled(props.futureLocked) ? undefined : onDragStart(props.drag, () => setStatusOpen(false)), onCat: (u, v) => catRegionAt(toRoomPoint(u, v), props.catPosition.get(), touchPose) !== null };
   useEffect(() => (stageBox.current === null ? undefined : attachCatDrag(stageBox.current, window, () => gesture.current)), []);
   /** 貓走到碗前面時，點到貓算摸貓；鍵盤操作（detail 為 0）一律開啟貓碗。 */
   const tapBowl = (bowl: BowlKind, event: MouseEvent<HTMLElement>): void => {
@@ -228,6 +229,7 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
   };
   return (
     <section className="screen home home-room" data-testid="screen-home">
+      {needs !== null && <HomeStatusBar name={name} needs={needs} streak={care?.streak ?? null} open={statusOpen} onToggle={() => setStatusOpen((v) => !v)} />}
       <div ref={stageBox} className="home-stage" style={ROOM_STYLE} data-testid="home-stage">
         {/* 日夜兩張都先載入、只切換顯示，換圖時才不會閃一下空白。 */}
         {[homeBgDayUrl, homeBgNightUrl].map((url) => {
@@ -296,14 +298,9 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
             </div>
           </div>
         )}
-        <p className={`heading home-title ${pairClass('card.text')}`}>
-          歡迎回家，<span data-testid="adopted-name">{name}</span>！
-        </p>
       </div>
       <div className="home-content">
         <p className={`home-hint ${pairClass('page.text')}`} role="status" data-testid="home-feedback">{homeFeedbackText(home, care)}</p>
-        {needs !== null ? <p className={`home-hint ${pairClass('page.textSecondary')}`} data-testid="home-needs">{formatNeedsLine(needs)}</p> : null}
-        {care !== null ? <p className={`home-hint ${pairClass('page.textSecondary')}`} data-testid="home-streak">{formatStreakLine(care.streak)}</p> : null}
         {notice !== null ? <ErrorBanner message={notice} testId="home-notice" /> : null}
         <div className="nav-row" role="group" aria-label="照護互動">
           <Button kind="secondary" onClick={() => props.onPet()} disabled={off.pet} testId="btn-home-pet">

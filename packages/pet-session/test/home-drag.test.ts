@@ -13,6 +13,7 @@ import {
   HOME_ROOM_VIEW,
   HOME_WALK_RANGE,
   homeDragTarget,
+  onDragStart,
   type HomeController,
   type HomePose,
 } from '../src/index';
@@ -433,5 +434,26 @@ describe('homeDragTarget（兩端畫面共用的控制器入口）', () => {
     reduced = true;
     target.endDrag();
     expect(home.endDrag.mock.calls).toEqual([[false], [true]]);
+  });
+});
+
+describe('onDragStart（#380）', () => {
+  it('真的拖起貓才通知一次；點擊或不能拖時不通知，其餘操作照原樣轉交', () => {
+    const target = { canDrag: () => true, startDrag: vi.fn(() => true), dragBy: vi.fn(), endDrag: vi.fn() };
+    const started = vi.fn();
+    const press = () => createHomeDrag(onDragStart(target, started));
+    const tap = press();
+    tap.move(DRAG_THRESHOLD, 0, 300);
+    expect(tap.end()).toBe(false);
+    target.startDrag.mockReturnValueOnce(false);
+    press().move(DRAG_THRESHOLD + 1, 0, 300);
+    expect(started).not.toHaveBeenCalled();
+    const drag = press();
+    drag.move(20, 0, 300);
+    drag.move(30, 0, 300);
+    expect(drag.end()).toBe(true);
+    expect(started).toHaveBeenCalledTimes(1);
+    expect(target.dragBy).toHaveBeenCalledTimes(2);
+    expect(target.endDrag).toHaveBeenCalledTimes(1);
   });
 });
