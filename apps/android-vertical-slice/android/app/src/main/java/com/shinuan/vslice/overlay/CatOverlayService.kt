@@ -23,6 +23,7 @@ import android.provider.Settings
 import android.util.Log
 import android.view.Choreographer
 import android.view.Gravity
+import android.view.View
 import android.view.WindowManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
@@ -106,6 +107,7 @@ class CatOverlayService : Service() {
   private var rootView: OverlayRiveView? = null
   private var layoutParams: WindowManager.LayoutParams? = null
   private var touchController: OverlayTouchController? = null
+  private var homeHouse: HomeHouseOverlay? = null
   private var receiver: BroadcastReceiver? = null
   private var started = false
   private var kittenName = "貓咪"
@@ -173,6 +175,16 @@ class CatOverlayService : Service() {
   private fun goHomeToFeed() {
     if (pendingStopReason != "stopped") return // 已有其他停止進行中，保留原本的原因
     pendingStopReason = "self-feeding"
+    stopSelf()
+  }
+
+  /** 拖進小房子放手（#370）：效果同通知的「叫牠回家」；先藏起貓、停 tick，不播落下動畫。 */
+  private fun goHomeByDrag() {
+    if (pendingStopReason != "stopped") return
+    pendingStopReason = "drag-home"
+    engineActive = false
+    pauseTick()
+    rootView?.visibility = View.GONE
     stopSelf()
   }
 
@@ -283,6 +295,7 @@ class CatOverlayService : Service() {
     lastScreenW = w
     lastScreenH = h
     calibration?.dismiss() // 避免殘留舊方向格線（下次預覽以新尺寸重建）
+    homeHouse?.hide() // 本次拖曳不再回家
     try {
       val e = engine
       if (e != null && engineActive) {
@@ -322,13 +335,7 @@ class CatOverlayService : Service() {
     )
     e.setScreen(b.width().toFloat(), b.height().toFloat(), sizePx * CAT_WIDTH_FRACTION)
     e.setPlatforms(PerchGrid.createPlatforms(PerchPreset.fromId(presetId)))
-    // 系統「移除動畫」（動畫縮放 0）＝減少動態：啟動時讀一次
-    val reduced = try {
-      Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
-    } catch (ex: Exception) {
-      false
-    }
-    e.setReducedMotion(reduced)
+    e.setReducedMotion(isReducedMotion()) // 啟動時讀一次
     e.body = body
     engine = e
     engineActive = true
@@ -338,6 +345,13 @@ class CatOverlayService : Service() {
     scheduleTick()
     mainHandler.removeCallbacks(watchdog)
     mainHandler.postDelayed(watchdog, WATCHDOG_INTERVAL_MS)
+  }
+
+  /** 系統「移除動畫」（動畫縮放 0）＝減少動態。 */
+  private fun isReducedMotion(): Boolean = try {
+    Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+  } catch (ex: Exception) {
+    false
   }
 
   override fun onBind(intent: Intent?): IBinder? = null
@@ -469,14 +483,26 @@ class CatOverlayService : Service() {
     touchController = OverlayTouchController(
       view, wm, params, { screenBounds() },
       onTap = { x, y -> if (engineActive && !screenPaused) engine?.onTap(x, y) },
-      onDragStart = { if (engineActive) engine?.onDragStart() },
+      onDragStart = {
+        if (engineActive) engine?.onDragStart()
+        val b = screenBounds()
+        homeHouse?.show(b.width(), b.height(), isReducedMotion())
+      },
       onDragMove = { x, y ->
         if (engineActive) engine?.onDragMove(x + sizePx / 2f, y + sizePx * FOOT_FRACTION)
       },
-      onDragEnd = { if (engineActive) engine?.onDragEnd() },
+      onDragEnd = {
+        if (homeHouse?.release() == true) goHomeByDrag() else if (engineActive) engine?.onDragEnd()
+      },
+      onDragCancel = {
+        homeHouse?.hide()
+        if (engineActive) engine?.onDragEnd()
+      },
+      onDragFinger = { x, y -> homeHouse?.move(x, y) },
     ).also {
       it.install()
     }
+    homeHouse = HomeHouseOverlay(this, wm).also { it.attach() } // 須在貓的視窗之前加入，貓才會疊在上面
     wm.addView(view, params)
   }
 
@@ -502,6 +528,7 @@ class CatOverlayService : Service() {
           Intent.ACTION_SCREEN_OFF -> {
             restoreForegroundIfLost()
             screenPaused = true
+            homeHouse?.hide()
             pauseTick() // 鎖屏暫停物理 tick 與渲染
             rootView?.pauseRendering()
           }
@@ -597,6 +624,8 @@ class CatOverlayService : Service() {
     engine = null
     calibration?.dismiss()
     calibration = null
+    homeHouse?.detach()
+    homeHouse = null
     scope.cancel()
     rootView?.release()
     rootView?.let { v ->

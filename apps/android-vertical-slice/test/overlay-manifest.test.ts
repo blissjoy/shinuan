@@ -57,6 +57,31 @@ describe('懸浮窗 WindowManager 紅線（AC-6）', () => {
   });
 });
 
+describe('拖進小房子回家（#370）', () => {
+  const house = readFileSync(join(overlayDir, 'HomeHouseOverlay.kt'), 'utf8');
+
+  it('只有放手且顯示「放手就回家」才回家；取消、關螢幕、旋轉、服務結束只移除', () => {
+    expect(service).toMatch(/onDragEnd = \{\s+if \(homeHouse\?\.release\(\) == true\) goHomeByDrag\(\)/);
+    expect(service).toMatch(/onDragCancel = \{\s+homeHouse\?\.hide\(\)\s+if/);
+    expect(service).toMatch(/ACTION_SCREEN_OFF -> \{[\s\S]*?homeHouse\?\.hide\(\)[\s\S]*?ACTION_USER_PRESENT/);
+    expect(/private fun handleScreenChange\(\) \{[\s\S]*?\n {2}\}/.exec(service)![0]).toContain('homeHouse?.hide()');
+    expect(/override fun onDestroy\(\) \{[\s\S]*?\n {2}\}/.exec(service)![0]).toContain('homeHouse?.detach()');
+  });
+
+  it('小房子不接收觸控、不取得焦點，且先於貓的視窗加入', () => {
+    expect(house).toContain('FLAG_NOT_TOUCHABLE');
+    expect(house).toContain('FLAG_NOT_FOCUSABLE');
+    expect(service.indexOf('it.attach()')).toBeGreaterThan(0);
+    expect(service.indexOf('it.attach()')).toBeLessThan(service.indexOf('wm.addView(view, params)'));
+  });
+
+  it('圖片由場景素材於建置時複製', () => {
+    const gradle = readFileSync(join(import.meta.dirname, '..', 'android', 'app', 'build.gradle'), 'utf8');
+    expect(gradle).toContain('file("../../../../assets/scene/props/prop_home_house.png")');
+    expect(house).toContain('IMAGE_ASSET = "prop_home_house.png"');
+  });
+});
+
 describe('電池改回後恢復前景服務（#361）', () => {
   it('關螢幕、解鎖與開啟 App 時都會檢查', () => {
     expect(service).toMatch(/ACTION_SCREEN_OFF -> \{\s+restoreForegroundIfLost\(\)/);

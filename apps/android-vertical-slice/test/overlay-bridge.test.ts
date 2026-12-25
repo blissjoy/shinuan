@@ -399,6 +399,14 @@ describe('貓自己出門與叫回家（#370）', () => {
     expect(t.called).toEqual(['k-1', 'k-1']);
   });
 
+  it('拖進小房子回家：原生事件回推後記為叫回家並回到待命（#370）', async () => {
+    const t = setup();
+    await t.ctrl.start(KITTEN);
+    t.emit({ running: false, kittenId: 'k-1', reason: 'drag-home' });
+    expect(t.called).toEqual(['k-1']);
+    expect(t.ctrl.getState()).toMatchObject({ phase: 'idle', kittenId: null });
+  });
+
   it('重置與換貓的停止、系統停止、停止失敗：都不記為叫回家', async () => {
     const t = setup();
     await t.ctrl.start(KITTEN);

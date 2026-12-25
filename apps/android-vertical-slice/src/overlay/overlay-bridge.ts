@@ -21,9 +21,10 @@ export const ERR_OVERLAY_PERMISSION = 'E_OVERLAY_PERMISSION';
 export const BEHAVIOR_REQUEST_EVENT = 'ShinuanBehaviorRequest';
 /** #370：App 在背景時進入新的出門判定時段。 */
 export const OUTING_SLOT_EVENT = 'ShinuanOutingSlot';
-/** 原生自行停止且算貓回家的原因（CatOverlayService.kt）：通知上的「叫牠回家」、自己回家吃喝。 */
+/** 原生自行停止且算貓回家的原因（CatOverlayService.kt）：通知上的「叫牠回家」、拖進小房子、自己回家吃喝。 */
 export const RETURN_REASONS: Readonly<Record<string, HomeReturnReason | undefined>> = {
   'notification-stop': 'called',
+  'drag-home': 'called',
   'self-feeding': 'self_feeding',
 };
 
