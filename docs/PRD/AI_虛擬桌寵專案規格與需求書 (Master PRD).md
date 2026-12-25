@@ -1,13 +1,20 @@
-# 拾暖伴伴 (shinuan) AI 虛擬桌寵專案規格與需求書 (Master PRD v2.1.36)
+# 拾暖伴伴 (shinuan) AI 虛擬桌寵專案規格與需求書 (Master PRD v2.1.37)
 
-**【版本資訊】** Master PRD v2.1.36（2026-12-24 規格增修，承接 v2.1.35；補齊貓碗計次與滿碗判定的邊界，依 Issue #350）
-**【本次修訂重點（v2.1.35 → v2.1.36，PO 2026-12-24 依 Issue #350、PR #359 審查結果裁定）】**
+**【版本資訊】** Master PRD v2.1.37（2026-12-25 規格增修，承接 v2.1.36；新增家門、貓自己出門與回家吃喝，依 Issue #126）
+**【本次修訂重點（v2.1.36 → v2.1.37，PO 2026-12-25 依 Issue #126 R-1、R-2、R-8 裁定）】**
+
+1. **家門（§4.1、§8.B.4、§8.D）：** 新增「上鎖／沒上鎖」，預設上鎖。上鎖是只進不出的貓門：貓不能自己出去，但隨時能回家吃喝。
+2. **貓自己出門（§8.B.4）：** 沒上鎖時，離開 App 後依個性機率與「突發奇想」機率決定，每 30 分鐘最多一次；深夜也可以出門。
+3. **回家吃喝（§8.B.4）：** 放養中的貓結算到自己吃喝時回家吃；§8.C.4 的結算規則不變。
+4. **【核心規則聲明】** 本次只**新增**上述規則、機率與選填存檔欄位 `homeDoor`；**未更動**既有需求衰退、貓碗、積分、基因與小怪癖機率及白名單、作息、健康保護、`schema_version = 2`，以及 `TC-01`～`TC-10`、`TC-MH-01`～`TC-MH-12`、`TC-BOWL-01`～`TC-BOWL-07`、`TC-CARE-01`～`TC-CARE-03` 預期驗收值。
+
+**【前次修訂摘要（v2.1.35 → v2.1.36，PO 2026-12-24 依 Issue #350、PR #359 審查結果裁定）】**
 
 1. **自己吃喝計次（§3.2、§8.A.1）：** 存檔重新載入後，同一時間點仍只計 1 次；`selfFeedingStats` 新增選填的 `lastMealAt`、`lastDrinkAt`。
 2. **滿碗判定（§8.C.3、§8.C.4）：** 同商品已滿且還新鮮（新鮮度 `>= 30`）時，先判定已滿、再檢查背包庫存；庫存為 `0` 時再放一次，仍視為當天已給。已不新鮮且庫存為 `0` 時不算。
 3. **【核心規則聲明】** 除上述兩點外，**未更動**任何數值、公式、機率、積分、`schema_version = 2`，以及 `TC-01`～`TC-10`、`TC-MH-01`～`TC-MH-12` 預期驗收值。
 
-**【前次修訂摘要（v2.1.34 → v2.1.35，PO 2026-12-24 依 Issue #350、#126 R-3～R-7 裁定）】**
+**【歷史修訂摘要（v2.1.34 → v2.1.35，PO 2026-12-24 依 Issue #350、#126 R-3～R-7 裁定）】**
 
 1. **貓碗與自己吃喝（§4.4、§8.C.4）：** 新增食物碗（3 份）與水碗（4 份）；碗裡有新鮮的食物或水時，貓依自己的食性吃喝，離線期間同樣結算。新增 `FillBowl`（放入）與 `EmptyBowl`（倒掉）指令。
 2. **新鮮度（§8.C.4）：** 乾糧、零食與水 30 小時、濕食 8 小時降至 0；影響回復效果與心情，不直接影響健康。
@@ -74,6 +81,7 @@
 - **Quirk (QuirkModifiers)：** 小怪癖修正因子（每隻貓最多 2 個），以明確的加法或乘法係數微調特定行為機率，不改變 `BasePersonality`、需求、健康或經濟數值。
 - **FeedingTraits（天生食性）：** 每隻貓的食慾 `appetite` 與愛喝水 `thirst`，各為 `low`／`normal`／`high`，只決定貓何時自己開始與停止吃喝（§3.2、§8.C.4）。
 - **Bowl（貓碗）：** 家中的食物碗與水碗，記錄商品、剩餘份數與放入時間；新鮮度由放入時間推算（§8.C.4）。
+- **HomeDoor（家門）：** 決定貓能不能自己從家裡出門到手機桌面；上鎖只擋出門，不擋回家（§8.B.4）。
 - **CurrentState：** 寵物當下的生理與情緒即時數值（`hunger`、`hydration`、`mood`、`health`）與作息狀態。
 - **BehaviorDecision：** `BehaviorEngine` 輸出的完整行為決策物件（含 `animationId`、`tailState`、`iconIds`、`soundId`、`durationMs`、`interruptible`、`cooldownMs`）。
 - **PetViewModel：** Game Core 轉出的跨平台統一呈現資料契約，供本機可視化測試看板、React Native UI、Android 懸浮窗與 iOS Widget 唯讀渲染。
@@ -216,6 +224,7 @@
     - 使用者隱藏桌寵至通知列或完全關閉 Overlay 時，僅停止畫面渲染，Game Core 仍透過時間戳正常運作，App 內主房間仍可正常操作。
     - 若使用者於系統設定撤銷 Overlay 權限，App 自動切換為「App 內模式」並保存進度，不產生閃退；手機重新開機後 MVP 不強制背景自動啟動。
     - 進入省電模式時自動降低動畫影格率（FPS）；懸浮視窗不搶奪系統輸入焦點，使用者正在輸入文字時絕不攔截鍵盤或觸控操作。
+  - **家門與自己出門（v2.1.37 新增）：** 同一隻貓同一時間只在家裡或手機桌面其中一處。玩家可隨時放養或叫牠回家；家門沒上鎖時，貓也可能自己出門。完整規則見 §8.B.4。iOS 與網頁沒有手機桌面，不提供家門。
 - **iOS 端 (App 內完整互動 + 桌面 Widget)：**
   - 明確定義 **iOS Widget 僅為寵物狀態展示與有限快捷操作入口 (App Intents)**，受 iOS 系統排程限制（約 15～60 分鐘更新），不保證即時動畫或背景持續執行 `Game Core`；完整狀態計算與互動於開啟 App 時執行。
 
@@ -296,6 +305,7 @@
 - `display` (`{ isSleeping: boolean, isHealthCritical: boolean, recoveryState: RecoveryState, isCarePaused: boolean }`)（其中 `isSleeping = (behavior.animationId === "sleep")`；`isHealthCritical = (pet.health < 40)`；`recoveryState = pet.recoveryState`；`isCarePaused = pet.isCarePaused`）
 - `bowls`（v2.1.35 新增）：`food`、`water` 各為 `{ itemId: ItemId | null, servings: number, fill: "empty" | "half" | "full", freshness: "fresh" | "stale" | "spoiled" | null }`，由 Game Core 依 §8.C.4 算出，空碗時 `itemId` 與 `freshness` 為 `null`
 - `revealedFeedingTraits`（v2.1.35 新增）：`{ appetite, thirst }`，未揭露者為 `null`
+- `homeDoorLocked`（v2.1.37 新增）：家門是否上鎖（`boolean`）
 - `updatedAt` (`number`，Unix timestamp ms)
 
 ## 5.3 Monorepo 專案目錄結構
@@ -436,6 +446,7 @@
    - `lastSimulatedAt` (`number`)：最後模擬結算 Unix 時間戳 (ms)（時間單一權威來源）。
    - `foodBowl`、`waterBowl` (`{ itemId: ItemId; servings: number; placedAt: number } | null`，v2.1.35 選填增量，預設 `null`)：食物碗與水碗的商品、剩餘份數（正整數）與放入時間戳 (ms)；最後 1 份吃完即設為 `null`。
    - `selfFeedingStats` (`{ meals: number; drinks: number; lastMealAt?: number; lastDrinkAt?: number }`，v2.1.35 選填增量，預設 `{ meals: 0, drinks: 0 }`)：貓自己吃、喝的累計次數（計次方式見 §3.2），用於揭露天生食性。`lastMealAt`、`lastDrinkAt`（v2.1.36 選填增量）為最後一次計入吃、喝的 Unix 時間戳（ms），用於避免同一時間點重複計次（時間相差在 §8.C.1 的時間誤差容許值內，視為同一時間點）；從未計次時不存在。既有存檔已有次數但缺少對應時間戳者，保留原次數並視為該時間點尚未計次，下一次吃喝照常計次並寫入時間戳；自此起適用去重。
+   - `homeDoor` (`{ locked: boolean; lastCheckedSlot: number | null }`，v2.1.37 選填增量，預設 `{ locked: true, lastCheckedSlot: null }`)：家門是否上鎖，以及最後一個已用掉的出門判定時段（§8.B.4）。貓目前在家或在桌面不寫入存檔，以懸浮窗服務是否執行為準。
 
 ### 8.A.2 初期收錄 6 大基礎品種初始特徵池 (`breeds.v1.json`) 與變異分布
 
@@ -541,7 +552,7 @@
 
 `BehaviorEngine` 輸出單一標準結構 `BehaviorDecision`（`animationId`、`tailState`、`iconIds: string[]`、`soundId`、`durationMs`、`interruptible`、`cooldownMs`）。
 
-**Phase A 完整 `GameCommand` 指令聯集：** `FeedPet`、`DrinkWater`、`PetCat`、`PlayWithPet`、`PokePet`、`TriggerLanding`、`ToggleCarePause`、`ClaimDailyCheckIn`、`OpenShop`、`InspectProduct`、`BuyItem`；v2.1.35 另新增 `FillBowl`（放入貓碗）與 `EmptyBowl`（倒掉貓碗），見 §8.C.4。其中 `DrinkWater` 預設使用 `free_fresh_water`，與 `FeedPet`（使用乾糧／主食罐／零食）清楚分工並對齊 §8.E.2 `TC-09`。
+**Phase A 完整 `GameCommand` 指令聯集：** `FeedPet`、`DrinkWater`、`PetCat`、`PlayWithPet`、`PokePet`、`TriggerLanding`、`ToggleCarePause`、`ClaimDailyCheckIn`、`OpenShop`、`InspectProduct`、`BuyItem`；v2.1.35 另新增 `FillBowl`（放入貓碗）與 `EmptyBowl`（倒掉貓碗），見 §8.C.4；v2.1.37 另新增 `SetHomeDoor`（家門上鎖／沒上鎖），見 §8.B.4。其中 `DrinkWater` 預設使用 `free_fresh_water`，與 `FeedPet`（使用乾糧／主食罐／零食）清楚分工並對齊 §8.E.2 `TC-09`。
 
 | 優先級 | 狀態類別 | 觸發條件（嚴格運算符） | 行為輸出（主動畫 / 尾巴 / 圖示陣列） | 同級仲裁、持續與中斷規範 |
 | :---- | :---- | :---- | :---- | :---- |
@@ -623,6 +634,49 @@
 2. **Phase B 必備核心動畫 (P0-B，共 6 支，對應第 7 章 Phase B 最少必要動畫)：** `idle`（待機）、`walk`（漫步）、`sit`（坐下）、`sleep`（熟睡）、`eat`（進食）、`pet`（被摸呼嚕）。
 3. **Phase C 必備核心動畫 (P0-C，共 2 支，Phase B 不要求實作)：** `cat_loaf`（母雞蹲／趴臥；Phase B 尚未實作前於待機與夜間模式回退播放 `sit` 或 `idle`）、`play`（玩耍；Phase B 尚未實作前於互動回饋回退播放 `pet` 或 `idle`）。
 4. **Phase C 進階體驗動畫 (P1，共 13 支)：** `drag`（Android 拎起）、`drop`（掉落）、`landing`（落地）、`turn_back_angry`（生氣）、`sniff_and_turn_away`（挑食撇頭）、`crouch_alert`（虛弱匍匐）、`side_sleep`（貴妃躺，`mood >= 80` 待機動作；尚未實作前於待機輪替回退播放 `cat_loaf` 或 `idle`）、`belly_roll`（露肚翻滾）、`play_pose`（奔跑追逐後的玩耍姿勢）、`run_chase`（奔跑追逐）、`drowsy`（入睡前打瞌睡過場）、`yawn`（母雞蹲期間打哈欠）、`waking`（入睡結束過場：`07:00` 自然醒、被有效互動指令喚醒，或夜間依 §8.C.4 醒來吃喝）。其中 `drag`（拎起）與 `drop`（掉落）由 L3 播放層覆蓋顯示，不由 `BehaviorEngine` 輸出（見 §8.B.1-B）；新增 6 支之觸發條件與時長見 §8.B.1-A。P0-B 6 支 + P0-C 2 支 + P1 13 支，共 21 支正式 `AnimationId`。跳躍蓄力、空中與落地壓縮屬「移動演出」，不計入支數（見 §8.B.1-B）。
+
+### 8.B.4 家門、自己出門與回家（v2.1.37 新增，僅 Android）
+
+1. **家門：** 分為「上鎖」與「沒上鎖」，預設上鎖，由玩家以 `SetHomeDoor { locked }` 切換。上鎖是只進不出的貓門：只擋貓自己出門，不擋回家，也不影響玩家手動放養、叫牠回家，或貓在家裡吃喝。切換家門不改變貓目前的位置，不計玩家互動，也不喚醒貓。
+2. **判定時機：** 以 30 分鐘為一個時段，`slot = floor(unixMs / 1_800_000)`。沒上鎖且貓在家時，於下列時刻判定；同一時段最多一次：
+   - App 由前景進入背景時；
+   - App 在背景仍在執行，且進入新的時段時。
+
+   App 在前景時不判定。App 已被系統或玩家關閉時不判定，之後也不補做；不得為此增加背景常駐服務或定時喚醒（§9.2）。`slot <= lastCheckedSlot`（含時鐘回撥）時不判定。
+3. **不能出門的情況：** 下列任一成立時不判定，也不用掉該時段：
+   - 家門上鎖、未取得懸浮窗權限，或 Care Pause 中；
+   - 生病（`recoveryState !== "NORMAL"` 或 `health <= 40`）；
+   - 餓了或渴了：`hunger` 或 `hydration` 任一 `< 40`，或 `<=` 該貓當下適用的開始門檻（§8.C.4）。
+
+   深夜不受限制，機率與白天相同。
+4. **機率：** 使用目前的 `basePersonality` 與 `mood`，單位為機率（`0.01` 即 1%）：
+
+```text
+moodAdj  = +0.05（mood >= 70）；0（40 <= mood < 70）；-0.05（mood < 40）
+pNature  = clamp(0.08 + 0.0025 × curiosity − 0.0015 × laziness + moodAdj, 0.05, 0.95)
+pWhim    = 0.03 + 0.0005 × curiosity
+出門      = (r1 < pNature) 或 (r2 < pWhim)
+合計機率  = 1 − (1 − pNature) × (1 − pWhim)
+```
+
+   - `pNature` 為個性傾向；`pWhim` 為「突發奇想」，任何貓都可能發生，越好奇越常發生，不受慵懶與心情影響。
+   - `r1`、`r2` 依序取自以 `${seed}:outing:v1:${slot}` 初始化的獨立 `mulberry32-v1`，兩個都要抽。**不得消耗**遺傳、小怪癖或行為決策的亂數序列。
+   - 突發奇想不是小怪癖，不列入 `QuirkId` 白名單，也不顯示在領養預覽。
+
+| 品種天性範例（`mood >= 70`） | 好奇／慵懶 | `pNature` | `pWhim` | 合計 |
+| :---- | :---- | :---- | :---- | :---- |
+| 曼赤肯 | 85／45 | `0.2750` | `0.0725` | `0.3275625` |
+| 布偶貓 | 50／75 | `0.1425` | `0.0550` | `0.1896625` |
+| 英國短毛貓 | 40／85 | `0.1025` | `0.0500` | `0.1473750` |
+
+5. **出門：** 判定成立即比照玩家按「放養到桌面」啟動懸浮窗，並顯示同一則可「叫牠回家」的通知。系統拒絕從背景啟動時，貓留在家裡，不提示錯誤，該時段視為已用掉。出門不改變數值與作息；深夜到了桌面照 Priority 80 睡覺。
+6. **回家吃喝：** 不論家門是否上鎖、由誰放養，放養中依 §8.C.4 結算到自己吃喝時（含玩家放入貓碗當下的吃喝），貓即回家：桌面的貓離開畫面、懸浮窗服務結束，貓改在家裡。
+   - 開始門檻、份數、數值與時間點一律依 §8.C.4，不因貓在桌面而延後或改變；回家只是呈現，動畫中斷或未播放不影響結算。
+   - 玩家正在觸碰或拖曳、或正在播放 Priority 100／90 時，待其結束後再離開畫面。
+   - 碗是空的或不新鮮時不回家，依 Priority 60／100 在桌面提醒玩家。
+   - 吃完後，家門上鎖則留在家裡；沒上鎖則自下一個時段起重新判定。
+7. **用掉時段：** 完成一次判定（不論結果）或回家吃喝時，`lastCheckedSlot` 設為當下的 `slot`。玩家叫牠回家時設為 `slot + 1`，使貓至少 30 分鐘內不會自己再出門。
+8. **積分與紀錄：** 自己出門與回家不給積分、不計照顧紀錄，也不影響個性養成。
 
 ---
 
@@ -810,6 +864,7 @@ MVP 階段不設自動營養換算公式，所有上架商品（含一般商品�
 2. **主房間與控制選項 (`HomeScreen`)：**
    - 頂部顯示四大狀態條與積分；底部為「背包餵食」、「商店」、「圖鑑」與「設定」。
    - **貓碗（v2.1.35 新增）：** 房間內顯示食物碗與水碗，並排放在盆栽旁、靠牆處。剩餘份數等於容量為「滿」、`0` 為「空」，其餘為「一半」。新鮮度 `>= 70`、`30 <= freshness < 70`、`< 30` 分別以正常、稍暗、暗濁呈現；點碗才顯示「還很新鮮」「不太新鮮了」「該換新的了」，以及「倒掉」按鈕（空碗時不顯示）。
+   - **家門（v2.1.37 新增，僅 Android）：** 主房間提供「上鎖／沒上鎖」切換，並說明上鎖時貓不會自己出門、但仍能回家吃喝。切換為沒上鎖需要懸浮窗權限；未授權時引導授權，玩家拒絕則維持上鎖。
    - **照顧保護與顯示設定：** 支援「暫時隱藏懸浮窗至通知列」、「貓咪顯示尺寸調整（小／中／大）」以及「照護暫停保護模式 (Care Pause)」。
 3. **商店與商品詳情頁 (`ShopScreen` & `ProductDetailModal`)：**（階段邊界：Phase B 僅建立固定 Mock Data 之靜態 UI Prototype，不含購買與經濟結算；正式商品目錄、積分購買、背包、探索任務與 Remote Config 統一於 Phase D 上線。）
    - 列表支援分類篩選與「品牌合作／測試商品」清晰標示；詳情頁完整呈現「真實品牌、原料、粗蛋白／脂肪／水分分析、資料來源、免責標示與更新日期」，以及獨立區塊的「遊戲回復數值」與「購買放入背包」按鈕。
@@ -823,7 +878,7 @@ MVP 階段不設自動營養換算公式，所有上架商品（含一般商品�
 1. **時間戳單一權威來源：** `PetState.lastSimulatedAt` 為遊戲模擬時間的唯一權威來源；資料庫外層之 `created_at` 與 `updated_at` 僅供維運追蹤，寫入時由 Adapter 注入之 `Clock` 同步填入，不得與 `PetState.lastSimulatedAt` 產生雙頭馬車。
 2. **Phase A (Windows 本機)：** 採用防損 JSON 寫檔流程（先寫入 `save.tmp` ➔ 驗證 JSON 結構 ➔ 備份舊檔為 `save.bak` ➔ 原子替換為 `save.json`）。
 3. **Phase C (手機端 SQLite)：**
-   - `game_saves` 表包含：`id`、`schema_version`（目前為 `2`；此 Schema 版本於 Master PRD v2.1.4 引入，v2.1.5 ～ v2.1.36 維持向後相容，v2.1.30、v2.1.35 與 v2.1.36 新增欄位皆為可選或具預設值）、`game_core_version`、`pet_state_json`（完整序列化保存整個 `PetState`，明確包含 `microchipId`、`genetics`、`appearance`、`basePersonality`、`quirks`、`discoveredQuirks`、`memories`、`needs`、`health`、`recoveryState`、`recoveryBoostAccumulatedHours`、`lowMoodDuration`、`isCarePaused`、`coins`、`inventory`、`lastSimulatedAt`、`foodBowl`、`waterBowl`、`selfFeedingStats`）、`daily_limits_json`、`created_at`、`updated_at`。
+   - `game_saves` 表包含：`id`、`schema_version`（目前為 `2`；此 Schema 版本於 Master PRD v2.1.4 引入，v2.1.5 ～ v2.1.37 維持向後相容，v2.1.30、v2.1.35、v2.1.36 與 v2.1.37 新增欄位皆為可選或具預設值）、`game_core_version`、`pet_state_json`（完整序列化保存整個 `PetState`，明確包含 `microchipId`、`genetics`、`appearance`、`basePersonality`、`quirks`、`discoveredQuirks`、`memories`、`needs`、`health`、`recoveryState`、`recoveryBoostAccumulatedHours`、`lowMoodDuration`、`isCarePaused`、`coins`、`inventory`、`lastSimulatedAt`、`foodBowl`、`waterBowl`、`selfFeedingStats`、`homeDoor`）、`daily_limits_json`、`created_at`、`updated_at`。
    - `game_events` 表僅作為行為追蹤與除錯日誌（非主存檔來源），定期清理超過 30 天之舊紀錄。
 4. **存檔升級遷移規則 (Migration)：** 每次 App 升級偵測到 `schema_version` 落後時，先自動備份原始存檔再執行漸進式遷移腳本（`v1 -> v2`），當載入 `schema_version = 1` 的舊存檔時，自動補齊 `microchipId: null`、`genetics.fatherPetId: null`、`genetics.motherPetId: null`、`recoveryBoostAccumulatedHours: 0`、`lowMoodDuration: { below40Hours: 0, below20Hours: 0 }` 與 `isCarePaused: false` 等預設值，**嚴禁因版本更新而重置或重新生成既有貓咪的外觀與個性**；若遷移失敗則安全回退至備份檔。
 
@@ -937,6 +992,14 @@ RD 完成 Phase A 時必須通過以下 10 項核心測試與照護負擔驗證�
 2. **TC-CARE-02（Care Pause）：** 第 1、2 日完成照顧，第 3 日啟用暫停、第 8 日解除：第 8 日或第 9 日完成照顧即為第 3 天並發放，第 10 日才完成則為第 1 天；改於第 4 日啟用（第 3 日未照顧，已中斷）者，解除後從 `1` 起算；暫停期間的指令不計。
 3. **TC-CARE-03（防重複與相容）：** 同日重複、時鐘回撥、本地日期倒退皆不計，且不覆寫當日已記錄的進度；兩次發放相隔不足實際 `48` 小時不發放；缺少 `careStreak` 的既有存檔載入後採預設值，積分不變；存讀檔後天數一致。
 
+### 8.E.6 家門專屬自動化驗收測試清單 (`TC-DOOR-01 ~ TC-DOOR-05`，v2.1.37 新增)
+
+1. **TC-DOOR-01（機率）：** §8.B.4 表列三例的 `pNature`、`pWhim` 與合計誤差 `< 1e-9`；好奇 `40`、慵懶 `85`、`mood = 30` 時 `pNature` 為下限 `0.05`、合計 `0.0975`；`mood` 於 `40`、`70` 的邊界正確。同一 `seed` 與 `slot` 結果恆定；取 100,000 個連續時段，三例的出門比例與合計機率相差不超過 1 個百分點。
+2. **TC-DOOR-02（條件）：** 第 3 點各情況單獨成立時不出門且 `lastCheckedSlot` 不變；三種食性的開始門檻與 `40` 的邊界正確；`23:00~07:00` 可以出門；App 在前景時不判定。
+3. **TC-DOOR-03（時段）：** 同一時段多次離開 App 只判定一次；跨時段、時鐘回撥、App 關閉數小時後重開的行為正確，錯過的時段不補做；玩家叫回後 30 分鐘內不出門；系統拒絕啟動時不重試。
+4. **TC-DOOR-04（回家吃喝）：** 上鎖與沒上鎖時，放養中的貓抵達開始門檻且碗內新鮮皆會回家；空碗或不新鮮不回家；需求、健康、碗內份數與 `selfFeedingStats` 和同條件下一直在家的貓完全相同；吃完後上鎖者留在家，沒上鎖者下一時段才判定。
+5. **TC-DOOR-05（相容）：** 缺少 `homeDoor` 的既有存檔載入後為上鎖，其餘狀態不變；存讀檔後家門與時段一致；`TC-01`、`TC-02` 不變。
+
 ---
 
 # 9. 產品範圍與非目標 (Scope & Non-Goals)
@@ -967,7 +1030,7 @@ RD 完成 Phase A 時必須通過以下 10 項核心測試與照護負擔驗證�
    4. 若無任何可用的有效設定檔，應停止載入依賴該設定的功能並回報明確錯誤，不得以不完整資料繼續執行。
    5. Game Core 不得直接連線或依賴特定遠端服務；設定來源由 Remote Config Provider 管理。
 2. **系統時間倒退異常：** 若偵測到裝置時間倒退（`now < lastSimulatedAt`），`TimeEngine` 忽略負時間差（`Δt = 0`）並記錄異常時間事件，**嚴禁覆寫或修改原本的 `lastSimulatedAt`**，待裝置時間恢復正常區間後再行補算，防止時間回撥造成異常暴增補算。
-3. **權限撤銷：** 若使用者於系統設定撤銷 Android 懸浮窗權限，App 自動切換為「App 內模式」並保存進度，不產生閃退。
+3. **權限撤銷：** 若使用者於系統設定撤銷 Android 懸浮窗權限，App 自動切換為「App 內模式」並保存進度，不產生閃退。撤銷期間貓不會自己出門，家門設定保留（v2.1.37）。
 
 ---
 
