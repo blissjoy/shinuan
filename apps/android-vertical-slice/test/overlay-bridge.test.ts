@@ -45,9 +45,13 @@ function setup(opts: { canDraw?: boolean; notif?: boolean | 'throw'; status?: { 
     },
   };
   const called: string[] = [];
+  const fed: string[] = [];
+  /** 每次通知「即將放養」時已發生的呼叫。 */
+  const departing: string[][] = [];
   const deps: OverlayDeps = {
     native,
-    onCalledHome: (id) => called.push(id),
+    onDeparting: async () => void departing.push([...calls]),
+    onReturnedHome: (id, how) => (how === 'called' ? called : fed).push(id),
     prepareAssets: async () => {
       calls.push('assets');
       return { rivSource: 'RIV', slotFileUris: { a: 'file:///a.png', b: 'file:///b.png' } };
@@ -70,6 +74,8 @@ function setup(opts: { canDraw?: boolean; notif?: boolean | 'throw'; status?: { 
     native,
     calls,
     called,
+    fed,
+    departing,
     setCanDraw: (v: boolean) => void (canDraw = v),
     setStatus: (s: { running: boolean; kittenId: string | null }) => void (status = s),
     setStartError: (e: unknown) => void (startError = e),
@@ -388,5 +394,28 @@ describe('貓自己出門與叫回家（#370）', () => {
     };
     await t.ctrl.stop();
     expect(t.called).toEqual([]);
+  });
+
+  it('自己回家吃喝：放養中記一次並回到待命；停止進行中（重置、換貓）不記', async () => {
+    const t = setup();
+    await t.ctrl.start(KITTEN);
+    t.emit({ running: false, kittenId: 'k-1', reason: 'self-feeding' });
+    expect(t.fed).toEqual(['k-1']);
+    expect(t.ctrl.getState()).toMatchObject({ phase: 'idle', kittenId: null });
+    await t.ctrl.start(KITTEN);
+    t.native.stopOverlay = async () => t.emit({ running: false, kittenId: 'k-1', reason: 'self-feeding' });
+    await t.ctrl.stopIfRunning();
+    expect(t.fed).toEqual(['k-1']);
+    expect(t.called).toEqual([]);
+  });
+
+  it('手動放養與自己出門：都在啟動懸浮窗前通知一次', async () => {
+    const t = setup();
+    await t.ctrl.start(KITTEN);
+    await t.ctrl.stop();
+    await t.ctrl.startOuting(KITTEN, async () => true);
+    expect(t.departing).toHaveLength(2);
+    expect(t.departing[0]).not.toContain('start:k-1');
+    expect(t.calls.slice(t.departing[1]!.length)).toEqual(['start:k-1']);
   });
 });

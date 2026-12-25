@@ -422,11 +422,15 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const overlayRef = useRef<OverlayController | null>(null);
   const [overlayState, setOverlayState] = useState<OverlayState>(INITIAL_OVERLAY_STATE);
   useEffect(() => {
-    const deps = createRnOverlayDeps(async (k) => {
-      const v = adoptedViewRef.current;
-      if (!v || v.kitten.kittenId !== k.kittenId) throw new Error('找不到目前領養的貓');
-      return prepareOverlayAssetsFor(v);
-    }, (kittenId) => void petCare.recordCalledHome(kittenId));
+    const deps = createRnOverlayDeps({
+      prepareAssets: async (k) => {
+        const v = adoptedViewRef.current;
+        if (!v || v.kitten.kittenId !== k.kittenId) throw new Error('找不到目前領養的貓');
+        return prepareOverlayAssetsFor(v);
+      },
+      onDeparting: () => petCare.beginOuting(),
+      onReturnedHome: (kittenId, how) => void petCare.recordHomeReturn(kittenId, how),
+    });
     if (!deps) return undefined; // 非 Android 或 APK 未含模組：不顯示放養入口
     const ctrl = createOverlayController(deps);
     overlayRef.current = ctrl;

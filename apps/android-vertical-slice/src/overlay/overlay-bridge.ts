@@ -6,8 +6,10 @@
  * - 原生模組為 `NativeModules.ShinuanOverlay`（OverlayModule.kt）；事件為 `ShinuanOverlayStateChanged`。
  * - 規則：D2 放養／在家互斥（放養中不可再啟動）、D4 啟動成功後留在 App、「去桌面看牠」才 moveAppToBackground、
  *   D7 原生為單一真相（冷啟動與回前景呼叫 refresh）、POST_NOTIFICATIONS 被拒仍可放養。
- * - 純視覺開關：不呼叫 GameEngine.dispatch、不寫存檔；自己出門的判定與叫回家的記錄由呼叫端注入（#370）。
+ * - 純視覺開關：不呼叫 GameEngine.dispatch、不寫存檔；自己出門的判定與回家的記錄由呼叫端注入（#370）。
  */
+
+import type { HomeReturnReason } from '@shinuan/pet-session';
 
 // tsconfig 為 `types: []`，自行宣告 Metro 的 require（僅用於延遲載入 react-native，使 Node 測試可載入本檔）。
 declare const require: (id: string) => any;
@@ -19,8 +21,11 @@ export const ERR_OVERLAY_PERMISSION = 'E_OVERLAY_PERMISSION';
 export const BEHAVIOR_REQUEST_EVENT = 'ShinuanBehaviorRequest';
 /** #370：App 在背景時進入新的出門判定時段。 */
 export const OUTING_SLOT_EVENT = 'ShinuanOutingSlot';
-/** 玩家按通知上的「叫牠回家」時，狀態事件帶的原因（CatOverlayService.kt）。 */
-const REASON_NOTIFICATION_STOP = 'notification-stop';
+/** 原生自行停止且算貓回家的原因（CatOverlayService.kt）：通知上的「叫牠回家」、自己回家吃喝。 */
+export const RETURN_REASONS: Readonly<Record<string, HomeReturnReason | undefined>> = {
+  'notification-stop': 'called',
+  'self-feeding': 'self_feeding',
+};
 
 /** 桌面跳台格線預設（Step 2 D2）：4x5 / 4x6（預設）/ 5x6。 */
 export type PerchGridPresetId = '4x5' | '4x6' | '5x6';
@@ -81,8 +86,10 @@ export interface OverlayDeps {
   readonly requestNotificationPermission: () => Promise<boolean>;
   /** 訂閱原生狀態事件，回傳取消訂閱函式。 */
   readonly subscribe: (listener: (e: OverlayStateEvent) => void) => () => void;
-  /** 玩家叫牠回家（App 按鈕或通知按鈕）；重置、換貓造成的停止不通知。 */
-  readonly onCalledHome?: (kittenId: string) => void;
+  /** 即將啟動放養；完成後才啟動。 */
+  readonly onDeparting?: () => Promise<void>;
+  /** 貓回家了：玩家叫回（App 按鈕或通知按鈕）或自己回來吃喝；重置、換貓、系統造成的停止不通知。 */
+  readonly onReturnedHome?: (kittenId: string, how: HomeReturnReason) => void;
 }
 
 export type OverlayPhase = 'idle' | 'starting' | 'running' | 'stopping';
@@ -174,6 +181,7 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
     const run = launch!;
     const assets = await deps.prepareAssets(kitten);
     await deps.native.prepareOverlayAssets(assets.rivSource, JSON.stringify(assets.slotFileUris));
+    await deps.onDeparting?.();
     let out = false;
     if (!run.cancelled) {
       run.ended = false;
@@ -192,7 +200,8 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
 
   const unsubscribeNative = deps.subscribe((e) => {
     if (disposed) return;
-    if (!e.running && e.reason === REASON_NOTIFICATION_STOP && state.phase !== 'stopping' && e.kittenId !== null) deps.onCalledHome?.(e.kittenId);
+    const how = RETURN_REASONS[e.reason];
+    if (!e.running && how !== undefined && state.phase !== 'stopping' && e.kittenId !== null) deps.onReturnedHome?.(e.kittenId, how);
     if (launch !== null) launch.ended = !e.running;
     if (state.phase === 'stopping' && !e.running) {
       set({ phase: 'idle', kittenId: null });
@@ -299,7 +308,7 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
     async stop() {
       if (state.phase === 'idle' || state.phase === 'stopping') return;
       const kittenId = launch?.kittenId ?? state.kittenId;
-      if ((await halt()) && kittenId !== null) deps.onCalledHome?.(kittenId);
+      if ((await halt()) && kittenId !== null) deps.onReturnedHome?.(kittenId, 'called');
     },
 
     async goToDesktop() {
@@ -425,7 +434,7 @@ async function rnRequestNotificationPermission(): Promise<boolean> {
 }
 
 /** 建立 RN 預設相依；原生模組不存在時回傳 null。 */
-export function createRnOverlayDeps(prepareAssets: OverlayDeps['prepareAssets'], onCalledHome: (kittenId: string) => void): OverlayDeps | null {
+export function createRnOverlayDeps({ prepareAssets, onDeparting, onReturnedHome }: Pick<OverlayDeps, 'prepareAssets' | 'onDeparting' | 'onReturnedHome'>): OverlayDeps | null {
   const native = getRnOverlayNative();
   if (!native) return null;
   return {
@@ -433,6 +442,7 @@ export function createRnOverlayDeps(prepareAssets: OverlayDeps['prepareAssets'],
     prepareAssets,
     requestNotificationPermission: rnRequestNotificationPermission,
     subscribe: (listener) => rnSubscribeEvent(OVERLAY_EVENT, listener),
-    onCalledHome,
+    onDeparting,
+    onReturnedHome,
   };
 }

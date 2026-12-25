@@ -23,7 +23,7 @@ import {
 import { readSnapshot } from './behavior-rive';
 import { createDecisionPlayer, type DecisionPlayer, type PolledPose } from './decision-player';
 import { createCriticalPusher, createForegroundTicker, createTickRunner, type TickerAppState } from './foreground-ticker';
-import { SAVE_FAILED_MESSAGE, createGameSession, type GameSession, type NeedsAndCoins } from './game-session';
+import { SAVE_FAILED_MESSAGE, createGameSession, type GameSession, type HomeReturnReason, type NeedsAndCoins } from './game-session';
 import { keepShownNeeds, outcomeFromSession, type InteractKind, type InteractOutcome } from './home-controller';
 import { bowlActionNeedsConfirm, homeCareView, type BowlAction, type BowlKind, type HomeCareView } from './home-care';
 import { FUTURE_SAVE_NOTICE } from './home-lock';
@@ -96,8 +96,10 @@ export interface PetCareHost {
   refreshPose(): void;
   /** 在背景時判定貓要不要自己出門；回 true 才由平台啟動放養。輪到時已回前景就不判定；任何失敗都回 false、不提示。 */
   checkOuting(kittenId: string, overlayPermitted: boolean): Promise<boolean>;
-  /** 玩家把放養中的貓叫回家；不是目前這隻貓就忽略。 */
-  recordCalledHome(kittenId: string): Promise<void>;
+  /** 放養即將開始（平台啟動懸浮窗前等它完成）；之後的自己吃喝才算「該回家」。 */
+  beginOuting(): Promise<void>;
+  /** 放養中的貓已回家；以呼叫當下的時間記錄，不是目前這隻貓就忽略。 */
+  recordHomeReturn(kittenId: string, how: HomeReturnReason): Promise<void>;
   syncCritical(): void;
   /** 舞台重建後清除已送達記錄並重送危急旗標。 */
   resyncCritical(): void;
@@ -269,11 +271,14 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       log(`出門判定失敗：${errorText(e)}`);
       return false;
     });
-  const recordCalledHome = (kittenId: string): Promise<void> =>
-    runSerial(async () => {
-      const sess = await sessionOf(kittenId);
-      await sess?.recordCalledHome(await deps.sampleClock());
-    }).catch((e: unknown) => log(`記錄叫回家失敗：${errorText(e)}`));
+  const recordHomeReturn = async (kittenId: string, how: HomeReturnReason): Promise<void> => {
+    try {
+      const sample = await deps.sampleClock();
+      await runSerial(async () => (await sessionOf(kittenId))?.recordHomeReturn(sample, how));
+    } catch (e) {
+      log(`記錄回家失敗：${errorText(e)}`);
+    }
+  };
 
   const onExternalChange = (): void => {
     if (openKittenId !== null) {
@@ -342,7 +347,8 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
     refreshPose: () => idlePlayer?.pollNow(),
     resume: () => catchUp(true),
     checkOuting,
-    recordCalledHome,
+    beginOuting: async () => sessions.getSession()?.beginOuting(),
+    recordHomeReturn,
     syncCritical,
     resyncCritical: () => {
       pusher.reset();
