@@ -1,6 +1,6 @@
 /** #338：手機與網頁共用養成流程（建立、結算、補算、兩分頁、清除還原、危急旗標、沒互動姿勢）。開發自測不等於獨立 QA 驗收。 */
 import type { KittenView } from '@shinuan/adoption-flow';
-import { createInitialDailyLimits, requestDailyLitter } from '@shinuan/game-core';
+import { HOME_DOOR_SLOT_MS, createInitialDailyLimits, homeDoorSlot, requestDailyLitter, rollOuting } from '@shinuan/game-core';
 import { describe, expect, it, vi } from 'vitest';
 import { BUILT_IN_DEFAULT_CONFIG } from '../../config-loader/src/defaults';
 import { BUILT_IN_DEFAULT_PRESET_PARENTS } from '../../config-loader/src/defaults-preset-parents';
@@ -52,7 +52,7 @@ function stateOf(cat: typeof catA, patch: (s: AdoptedGameState) => AdoptedGameSt
 const saved = (cat: typeof catA, state = stateOf(cat)): string => serializeAdoptedV2({ ...cat, gameState: state });
 const withHealth = (health: number) => (s: AdoptedGameState): AdoptedGameState => ({ ...s, pet: { ...s.pet, health } });
 const settle = async (): Promise<void> => {
-  for (let i = 0; i < 20; i++) await new Promise<void>((r) => setTimeout(r, 0));
+  for (let i = 0; i < 20; i++) await new Promise<void>((r) => setImmediate(r));
 };
 
 /** 一個分頁（或一支手機）；多個分頁共用同一份 `store`。 */
@@ -303,7 +303,7 @@ describe('沒互動時的動作', () => {
       const due = [...p.timers.values()];
       p.timers.clear();
       for (const fn of due) fn();
-      await new Promise<void>((r) => setTimeout(r, 0));
+      await new Promise<void>((r) => setImmediate(r));
     }
     expect(p.seen.poses.at(-1)?.isSleeping).toBe(true);
     stop();
@@ -428,13 +428,16 @@ describe('首頁跳躍（#333）', () => {
     await settle();
     const last = () => p.seen.poses.at(-1)!;
     let again = false;
+    let before = '';
     for (let landings = 0; landings < 40 && !again; landings++) {
       expect(await until(p, () => last().motion === 'jump')).toBe(true);
-      p.host.finishJump();
+      before = last().key;
+      p.host.finishJump(); // 時間沒有前進，下一個決策與上一個同一毫秒開始
       await settle();
       again = last().motion === 'jump';
     }
     expect(again).toBe(true);
+    expect(last().key).not.toBe(before); // 相同的話首頁會忽略第二次跳躍
     stop();
   });
 
@@ -478,5 +481,171 @@ describe('首頁跳躍（#333）', () => {
     await until(p, () => false, 30);
     expect(p.seen.poses.every((x) => x.motion === 'hold')).toBe(true);
     stop();
+  });
+});
+
+describe('家門（#370）', () => {
+  const open = async (store: Map<string, string>) => {
+    const p = page(store);
+    await p.boot();
+    return p;
+  };
+  const door = (p: Awaited<ReturnType<typeof open>>) => [p.pet()!.homeDoor!.locked, p.seen.care!.doorLocked];
+
+  it('預設上鎖；切換後存檔，重開沿用', async () => {
+    const store = new Map([[ADOPTED_STORAGE_KEY, saved(catA)]]);
+    const p = await open(store);
+    expect(door(p)).toEqual([true, true]);
+    expect((await p.host.interact('unlock_door')).ok).toBe(true);
+    expect(door(p)).toEqual([false, false]);
+    const again = await open(store);
+    expect(door(again)).toEqual([false, false]);
+    expect((await again.host.interact('lock_door')).ok).toBe(true);
+    expect(door(await open(store))).toEqual([true, true]);
+  });
+
+  it('存檔失敗：回到原狀並回報失敗', async () => {
+    const store = new Map([[ADOPTED_STORAGE_KEY, saved(catA)]]);
+    const p = await open(store);
+    const text = store.get(ADOPTED_STORAGE_KEY);
+    p.io.fail = true;
+    expect((await p.host.interact('unlock_door')).ok).toBe(false);
+    expect(door(p)).toEqual([true, true]);
+    expect(store.get(ADOPTED_STORAGE_KEY)).toBe(text);
+  });
+
+  it('較新版本的存檔：不能切換、不寫入', async () => {
+    const text = JSON.stringify({ ...JSON.parse(saved(catA)), adoptedSaveVersion: 99 });
+    const store = new Map([[ADOPTED_STORAGE_KEY, text]]);
+    const p = await open(store);
+    expect(await p.host.interact('unlock_door')).toEqual({ ok: false, message: FUTURE_SAVE_NOTICE });
+    expect(store.get(ADOPTED_STORAGE_KEY)).toBe(text);
+  });
+});
+
+describe('自己出門與叫回家（#370）', () => {
+  const idA = kittenA.kitten.kittenId;
+  const opened = stateOf(catA, (s) => ({ ...s, pet: { ...s.pet, homeDoor: { locked: false, lastCheckedSlot: null } } }));
+  /** 從 T0 起第一個判定結果符合的時段開始時間；最多找一天，需求仍足夠。 */
+  const slotTime = (go: boolean): number => {
+    for (let at = T0; at < T0 + 6 * HOUR; at += HOME_DOOR_SLOT_MS) {
+      const s = { ...opened, pet: { ...opened.pet, lastSimulatedAt: at } };
+      if (rollOuting(s.pet, homeDoorSlot(at)) === go) return at;
+    }
+    throw new Error('找不到符合的時段');
+  };
+  const away = async (at: number, store = new Map([[ADOPTED_STORAGE_KEY, saved(catA, opened)]])) => {
+    const p = page(store);
+    await p.boot();
+    await p.setAppState('background');
+    p.io.now = at;
+    p.io.sets = 0;
+    return { ...p, store };
+  };
+  const slotOf = (store: Map<string, string>) => JSON.parse(store.get(ADOPTED_STORAGE_KEY)!).gameState.pet.homeDoor.lastCheckedSlot as number | null;
+
+  it('判定成立：先存檔再回報出門；同一時段只判定一次', async () => {
+    const at = slotTime(true);
+    const p = await away(at);
+    expect(await p.host.checkOuting(idA, true)).toBe(true);
+    expect(slotOf(p.store)).toBe(homeDoorSlot(at));
+    expect(p.pet()!.lastSimulatedAt).toBe(at);
+    expect(await p.host.checkOuting(idA, true)).toBe(false);
+  });
+
+  it('判定不成立：留在家，時段照用掉', async () => {
+    const at = slotTime(false);
+    const p = await away(at);
+    expect(await p.host.checkOuting(idA, true)).toBe(false);
+    expect(slotOf(p.store)).toBe(homeDoorSlot(at));
+  });
+
+  it('沒有懸浮窗權限：不出門，不用掉時段', async () => {
+    const p = await away(slotTime(true));
+    expect(await p.host.checkOuting(idA, false)).toBe(false);
+    expect(await p.host.checkOuting(idA, true)).toBe(true);
+  });
+
+  it('存檔失敗：不出門並還原，不顯示提示；同一時段可再判定', async () => {
+    const p = await away(slotTime(true));
+    const before = p.pet();
+    p.io.fail = true;
+    expect(await p.host.checkOuting(idA, true)).toBe(false);
+    expect(p.pet()).toEqual(before);
+    expect(p.seen.notices).toEqual([]);
+    p.io.fail = false;
+    expect(await p.host.checkOuting(idA, true)).toBe(true);
+  });
+
+  it('時鐘回撥：不判定、不寫入', async () => {
+    const p = await away(T0 - HOUR);
+    expect(await p.host.checkOuting(idA, true)).toBe(false);
+    expect(p.io.sets).toBe(0);
+  });
+
+  it('輪到判定時已回前景：不判定、不用掉時段', async () => {
+    const p = await away(slotTime(true));
+    const asked = p.host.checkOuting(idA, true);
+    await p.setAppState('active');
+    expect(await asked).toBe(false);
+    expect(p.pet()!.homeDoor!.lastCheckedSlot).toBeNull();
+  });
+
+  it('不是目前這隻貓、存檔版本較新：不判定、不記錄、不寫入', async () => {
+    const at = slotTime(true);
+    const p = await away(at);
+    expect(await p.host.checkOuting(kittenB.kitten.kittenId, true)).toBe(false);
+    await p.host.recordHomeReturn(kittenB.kitten.kittenId, 'called');
+    expect(p.io.sets).toBe(0);
+    const text = JSON.stringify({ ...JSON.parse(saved(catA)), adoptedSaveVersion: 99 });
+    const locked = await away(at, new Map([[ADOPTED_STORAGE_KEY, text]]));
+    expect(await locked.host.checkOuting(idA, true)).toBe(false);
+    await locked.host.recordHomeReturn(idA, 'called');
+    expect(locked.store.get(ADOPTED_STORAGE_KEY)).toBe(text);
+  });
+
+  it('叫回家：用掉到下一個時段；存檔失敗時由下一次存檔補上', async () => {
+    const at = slotTime(true);
+    const p = await away(at);
+    p.io.fail = true;
+    await p.host.recordHomeReturn(idA, 'called');
+    expect(p.pet()!.homeDoor!.lastCheckedSlot).toBe(homeDoorSlot(at) + 1);
+    p.io.fail = false;
+    expect(await p.host.checkOuting(idA, true)).toBe(false);
+    expect(slotOf(p.store)).toBe(homeDoorSlot(at) + 1);
+  });
+
+  it('自己回家吃喝：只用掉離開當下的時段，下一個時段重新判定；上鎖則留在家', async () => {
+    const at = slotTime(true) - HOME_DOOR_SLOT_MS;
+    const p = await away(at);
+    await p.host.recordHomeReturn(idA, 'self_feeding');
+    expect(slotOf(p.store)).toBe(homeDoorSlot(at));
+    expect(await p.host.checkOuting(idA, true)).toBe(false);
+    p.io.now = at + HOME_DOOR_SLOT_MS;
+    expect(await p.host.checkOuting(idA, true)).toBe(true);
+
+    const locked = stateOf(catA, (s) => ({ ...s, pet: { ...s.pet, homeDoor: { locked: true, lastCheckedSlot: null } } }));
+    const q = await away(at, new Map([[ADOPTED_STORAGE_KEY, saved(catA, locked)]]));
+    await q.host.recordHomeReturn(idA, 'self_feeding');
+    q.io.now = at + HOME_DOOR_SLOT_MS;
+    expect(await q.host.checkOuting(idA, true)).toBe(false);
+  });
+
+  it('回家時間以呼叫當下為準：排在其他工作後面也不會延後', async () => {
+    const at = slotTime(true);
+    const p = await away(at);
+    const outing = p.host.checkOuting(kittenB.kitten.kittenId, true);
+    const recorded = p.host.recordHomeReturn(idA, 'self_feeding');
+    p.io.now = at + HOME_DOOR_SLOT_MS;
+    await Promise.all([outing, recorded]);
+    expect(slotOf(p.store)).toBe(homeDoorSlot(at));
+  });
+
+  it('等待回家途中叫回：以叫回為準，之後的紀錄不往回改', async () => {
+    const at = slotTime(true);
+    const p = await away(at);
+    await p.host.recordHomeReturn(idA, 'called');
+    await p.host.recordHomeReturn(idA, 'self_feeding');
+    expect(slotOf(p.store)).toBe(homeDoorSlot(at) + 1);
   });
 });

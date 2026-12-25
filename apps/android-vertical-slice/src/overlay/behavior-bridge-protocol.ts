@@ -51,6 +51,11 @@ export interface BehaviorReply {
   readonly rive: RiveValues;
   /** 只用於 `waking`：到 `atMs` 時改寫為 `rive`。 */
   readonly riveFollowUp?: { readonly atMs: number; readonly rive: RiveValues };
+  /**
+   * 貓該回家吃喝（PRD §8.B.4 第 6 點），服務停止前每筆都帶；缺少＝不用回家。
+   * `after_action`：正在播放 Priority 90，到 `endsAt` 才離開。
+   */
+  readonly returnHome?: 'now' | 'after_action';
 }
 
 export type ParseRequestResult =

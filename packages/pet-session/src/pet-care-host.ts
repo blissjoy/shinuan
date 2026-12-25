@@ -23,7 +23,7 @@ import {
 import { readSnapshot } from './behavior-rive';
 import { createDecisionPlayer, type DecisionPlayer, type PolledPose } from './decision-player';
 import { createCriticalPusher, createForegroundTicker, createTickRunner, type TickerAppState } from './foreground-ticker';
-import { SAVE_FAILED_MESSAGE, createGameSession, type GameSession, type NeedsAndCoins } from './game-session';
+import { SAVE_FAILED_MESSAGE, createGameSession, type GameSession, type HomeReturnReason, type NeedsAndCoins } from './game-session';
 import { keepShownNeeds, outcomeFromSession, type InteractKind, type InteractOutcome } from './home-controller';
 import { bowlActionNeedsConfirm, homeCareView, type BowlAction, type BowlKind, type HomeCareView } from './home-care';
 import { FUTURE_SAVE_NOTICE } from './home-lock';
@@ -94,6 +94,12 @@ export interface PetCareHost {
   finishJump(): void;
   /** 「減少動態效果」改變時立即重新決定姿勢，走到一半也會停下。 */
   refreshPose(): void;
+  /** 在背景時判定貓要不要自己出門；回 true 才由平台啟動放養。輪到時已回前景就不判定；任何失敗都回 false、不提示。 */
+  checkOuting(kittenId: string, overlayPermitted: boolean): Promise<boolean>;
+  /** 放養即將開始（平台啟動懸浮窗前等它完成）；之後的自己吃喝才算「該回家」。 */
+  beginOuting(): Promise<void>;
+  /** 放養中的貓已回家；以呼叫當下的時間記錄，不是目前這隻貓就忽略。 */
+  recordHomeReturn(kittenId: string, how: HomeReturnReason): Promise<void>;
   syncCritical(): void;
   /** 舞台重建後清除已送達記錄並重送危急旗標。 */
   resyncCritical(): void;
@@ -246,6 +252,34 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       else if (r.saveFailed) deps.onNotice(SAVE_FAILED_MESSAGE);
     }).catch((e: unknown) => log(`補算失敗：${errorText(e)}`));
 
+  /** 目前開著的正是這隻貓、且存檔可寫時才回傳 session（避免寫進別隻貓）。 */
+  const sessionOf = async (kittenId: string): Promise<GameSession | null> => {
+    const sess = sessions.getSession();
+    if (sess === null || !(await pullExternal(sess))) return null;
+    return sess.getEngine().getState().pet.id === kittenId ? sess : null;
+  };
+  const checkOuting = (kittenId: string, overlayPermitted: boolean): Promise<boolean> =>
+    runSerial(async () => {
+      const sess = await sessionOf(kittenId);
+      const sample = await deps.sampleClock();
+      if (sess === null || deps.appState.currentState !== 'background') return false;
+      const go = await sess.checkOuting(sample, overlayPermitted);
+      if (sessions.getSession() !== sess) return false; // 判定途中已重置或換貓
+      showSession(sess, sample);
+      return go;
+    }).catch((e: unknown) => {
+      log(`出門判定失敗：${errorText(e)}`);
+      return false;
+    });
+  const recordHomeReturn = async (kittenId: string, how: HomeReturnReason): Promise<void> => {
+    try {
+      const sample = await deps.sampleClock();
+      await runSerial(async () => (await sessionOf(kittenId))?.recordHomeReturn(sample, how));
+    } catch (e) {
+      log(`記錄回家失敗：${errorText(e)}`);
+    }
+  };
+
   const onExternalChange = (): void => {
     if (openKittenId !== null) {
       void catchUp(false);
@@ -261,6 +295,7 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
   };
 
   let previousCore = 0;
+  let jumpsDone = 0;
   const pollPose = (): Promise<PolledPose | null> =>
     runSerial(async () => {
       const sess = sessions.getSession();
@@ -268,7 +303,10 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       const sample = await deps.sampleClock();
       const caps = deps.affordances?.() ?? NO_AFFORDANCES;
       let r = await sess.advanceInMemory(sample, caps);
-      if (r.ok && sess.getEngine().getLastDecision().locomotion === 'jump' && (jumpDone || !caps.canJump)) r = await sess.finishJump(sample, caps);
+      if (r.ok && sess.getEngine().getLastDecision().locomotion === 'jump' && (jumpDone || !caps.canJump)) {
+        r = await sess.finishJump(sample, caps);
+        if (r.ok) jumpsDone++;
+      }
       if (!r.ok || sessions.getSession() !== sess) return null;
       jumpDone = false;
       showNeeds(keepShownNeeds(shown, r.needsAndCoins));
@@ -278,7 +316,7 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       const seen = readSnapshot(sess, now);
       const actual = seen.display.isHealthCritical;
       const snapshot = { ...seen, display: { ...seen.display, isHealthCritical: deps.displayCritical?.(actual) ?? actual } };
-      const { pose, nextAt } = resolveHomePose(snapshot, sess.getEngine().getBehaviorState().activeCategory, now, previousCore, caps);
+      const { pose, nextAt } = resolveHomePose(snapshot, sess.getEngine().getBehaviorState().activeCategory, now, previousCore, caps, jumpsDone);
       previousCore = pose.rive.coreAnimIndex;
       return { pose, nextAt, now };
     });
@@ -312,6 +350,9 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
     },
     refreshPose: () => idlePlayer?.pollNow(),
     resume: () => catchUp(true),
+    checkOuting,
+    beginOuting: async () => sessions.getSession()?.beginOuting(),
+    recordHomeReturn,
     syncCritical,
     resyncCritical: () => {
       pusher.reset();

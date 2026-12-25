@@ -15,6 +15,8 @@ export interface HomePose {
   readonly isSleeping: boolean;
   /** 顯示這個姿勢時貓怎麼移動。 */
   readonly motion: HomeMoveMode | 'jump';
+  /** 換到這個姿勢時走路要立刻停住，不先減速：回應玩家，或目前不能走（例如減少動態）。 */
+  readonly stopNow: boolean;
   /** 貓上方的狀態圖示；沒有為 null。 */
   readonly iconId: BridgeDecision['iconIds'][number] | null;
 }
@@ -36,6 +38,8 @@ export function resolveHomePose(
   now: number,
   previousCore: number,
   caps: Pick<HomeAffordances, 'canWalk' | 'canJump'> = NO_AFFORDANCES,
+  /** 已跳完的次數；時間沒有前進時，仍能分辨連續兩次跳躍。 */
+  jumpsDone = 0,
 ): HomePoseResult {
   const byController = category === 'PLAYER_INTERACTION' || category === 'NEGATIVE_REACTION';
   const standing = byController || (!caps.canWalk && MOVING.has(snapshot.decision.animationId));
@@ -49,7 +53,7 @@ export function resolveHomePose(
   else if (!byController && motionIntent === 'jump_to' && caps.canJump) motion = 'jump';
   const ends = [snapshot.endsAt, riveFollowUp?.atMs ?? null].filter((t): t is number => t !== null && t > now);
   return {
-    pose: { key: JSON.stringify([rive, motion, iconId, motion === 'jump' ? snapshot.startedAt : null]), rive, isSleeping: rive.isSleeping, motion, iconId },
+    pose: { key: JSON.stringify([rive, motion, iconId, motion === 'jump' ? [snapshot.startedAt, jumpsDone] : null]), rive, isSleeping: rive.isSleeping, motion, stopNow: standing, iconId },
     nextAt: ends.length > 0 ? Math.min(...ends) : null,
   };
 }

@@ -33,6 +33,7 @@ internal data class Answer(
   val endsAt: Long? = null,
   val frozen: Boolean = false,
   val critical: Boolean = false,
+  val returnHome: String? = null,
 )
 
 internal class Sent(json: String) {
@@ -95,17 +96,22 @@ internal class FakeBridge {
 
   fun until(e: DesktopBehaviorEngine, maxSec: Float = 20f, done: () -> Boolean) {
     var n = 0
-    while (!done() && n++ < maxSec / 0.05f) tick(e)
-    assertTrue("$maxSec 秒內未達成（state=${e.state}）", done())
+    var reached = done() // 每幀只判斷一次：條件可能帶有逐幀記錄
+    while (!reached && n++ < maxSec / 0.05f) {
+      tick(e)
+      reached = done()
+    }
+    assertTrue("$maxSec 秒內未達成（state=${e.state}）", reached)
   }
 
   fun reply(seq: Long, a: Answer): String {
     val follow = a.followUp?.let { ""","riveFollowUp":{"atMs":${it.first},"rive":${it.second.json()}}""" } ?: ""
+    val home = a.returnHome?.let { ""","returnHome":"$it"""" } ?: ""
     return """{"schemaVersion":1,"sessionId":"${client.sessionId}","seq":$seq,""" +
       """"clockState":"${if (a.frozen) "rollback_frozen" else "ok"}","decision":{"animationId":"${a.animationId}",""" +
       """"tailState":"neutral","iconIds":[],"soundId":null,"durationMs":800,"locomotion":"none"},""" +
       """"isHealthCritical":${a.critical},"startedAt":${a.startedAt},"endsAt":${a.endsAt},"changed":true,""" +
-      """"motionIntent":"${a.intent}","rive":${a.pose.json()}$follow}"""
+      """"motionIntent":"${a.intent}","rive":${a.pose.json()}$follow$home}"""
   }
 
   val touches get() = sent.flatMap { it.touches }
@@ -161,6 +167,29 @@ class DesktopBehaviorEngineBridgeTest {
     )
   }
 
+  // ---- 自己吃喝即回家（#370） ----
+
+  @Test fun returnHomeWaitsForFingerAndDragThenLeavesOnce() {
+    val r = Rig().grounded().show(FakeBridge.SIT)
+    assertFalse("回覆沒有此欄（舊版 App）不回家", r.e.shouldGoHome(pressed = false))
+    r.show(FakeBridge.SIT.copy(returnHome = "now"))
+    assertFalse(r.e.shouldGoHome(pressed = true))
+    r.e.onDragStart()
+    assertFalse(r.e.shouldGoHome(pressed = false))
+    r.e.onDragEnd()
+    assertTrue(r.e.shouldGoHome(pressed = false))
+    r.app.run(r.e, 2f)
+    assertFalse("重複收到不再執行", r.e.shouldGoHome(pressed = false))
+  }
+
+  @Test fun returnHomeAfterActionWaitsForEndsAt() {
+    val r = Rig().grounded()
+    r.show(FakeBridge.SIT.copy(returnHome = "after_action", endsAt = r.app.wall + 4_000L))
+    assertFalse(r.e.shouldGoHome(pressed = false))
+    r.app.run(r.e, 4f)
+    assertTrue(r.e.shouldGoHome(pressed = false))
+  }
+
   // ---- 套用回覆（派工包 11.2） ----
 
   @Test fun newDecisionSwitchesIntentAndPose() {
@@ -169,6 +198,7 @@ class DesktopBehaviorEngineBridgeTest {
     assertEquals("走路尾巴用回覆的值", Pose(core = 1, tail = 5), r.pose())
     assertNotEquals(0f, r.rec.last["turnDir"])
     r.show(FakeBridge.SLEEP)
+    r.app.run(r.e, 0.5f) // 先減速停穩再換姿勢
     assertEquals(BehaviorState.IDLE, r.e.state)
     assertEquals(FakeBridge.SLEEP.pose, r.pose())
     assertEquals(0f, r.rec.last["turnDir"])
@@ -184,6 +214,7 @@ class DesktopBehaviorEngineBridgeTest {
     assertTrue(r.app.sent.size >= asked + 4)
     assertEquals(after, draws)
     r.show(FakeBridge.WALK.copy(startedAt = 99))
+    r.app.run(r.e, 0.5f) // 先減速停穩再重新起步
     assertEquals("新識別重抽方向", after + 1, draws)
   }
 
@@ -204,6 +235,117 @@ class DesktopBehaviorEngineBridgeTest {
     assertEquals(emptyList<Pair<String, Float>>(), resend(FakeBridge.SIT))
     val half = FakeBridge.SIT.copy(pose = FakeBridge.SIT.pose.copy(eyelid = 5))
     assertEquals(listOf("eyelidExprIndex" to 5f), resend(half))
+  }
+
+  /** 走到全速且離邊緣夠遠；回傳全速時每幀的位移。 */
+  private fun walkAtFullSpeed(r: Rig): Float {
+    val full = 0.7f * 340f * 0.05f
+    var x = r.e.centerX
+    var step = 0f
+    r.app.until(r.e) {
+      step = Math.abs(r.e.centerX - x)
+      x = r.e.centerX
+      step > full * 0.99f && x > 400f && x < 680f
+    }
+    return step
+  }
+
+  @Test fun walkSlowsDownThenChangesPose() {
+    val r = Rig().grounded().show(FakeBridge.WALK)
+    walkAtFullSpeed(r)
+    r.app.answer = FakeBridge.SIT
+    val steps = ArrayList<Float>()
+    val cores = ArrayList<Float>()
+    var x = r.e.centerX
+    r.app.until(r.e) {
+      steps.add(Math.abs(r.e.centerX - x))
+      cores.add(r.rec.last.getValue("coreAnimIndex"))
+      x = r.e.centerX
+      r.e.state == BehaviorState.IDLE
+    }
+    assertEquals(FakeBridge.SIT.pose, r.pose())
+    assertTrue("停穩前維持走路姿勢", cores.dropLast(1).all { it == 1f })
+    assertTrue("停下前最後一步已經很慢：$steps", steps.last() < steps.max() * 0.35f)
+    val stopped = r.e.centerX
+    r.app.run(r.e, 1f)
+    assertEquals(stopped, r.e.centerX, 0f)
+  }
+
+  /** 目前位置在接下來 0.5 秒（不送達新回覆）都不變。 */
+  private fun assertStaysPut(r: Rig) {
+    assertEquals(BehaviorState.IDLE, r.e.state)
+    val x = r.e.centerX
+    repeat(10) { r.e.tick(0.05f) }
+    assertEquals(x, r.e.centerX, 0f)
+  }
+
+  @Test fun tapStopsWalkingBeforeAnyReply() {
+    val r = Rig().grounded().show(FakeBridge.WALK)
+    walkAtFullSpeed(r)
+    r.e.onTap(0.5f, 0.66f)
+    assertEquals(0f, r.rec.last["coreAnimIndex"])
+    assertEquals(backReaction, reaction(r))
+    assertStaysPut(r)
+    r.app.run(r.e, 1f) // 決策沒變：回覆到達後繼續走
+    assertEquals(BehaviorState.WALK, r.e.state)
+  }
+
+  @Test fun tapStopsSimpleWalkAtOnce() {
+    val r = Rig(online = false).grounded()
+    r.app.until(r.e) { r.e.state == BehaviorState.WALK }
+    r.app.run(r.e, 0.5f)
+    r.e.onTap(0.5f, 0.66f)
+    assertStaysPut(r)
+  }
+
+  @Test fun sleepReplyStopsWalkingAtOnceEvenWhileSlowingDown() {
+    for (slowing in listOf(false, true)) {
+      val r = Rig().grounded().show(FakeBridge.WALK)
+      walkAtFullSpeed(r)
+      if (slowing) {
+        r.app.answer = FakeBridge.SIT
+        r.app.advance(1f)
+        r.e.tick(0.001f)
+        r.app.deliver(r.e)
+        assertEquals(BehaviorState.WALK, r.e.state)
+      }
+      r.app.answer = FakeBridge.SLEEP
+      r.app.advance(1f)
+      r.e.tick(0.001f)
+      r.app.deliver(r.e)
+      assertEquals(FakeBridge.SLEEP.pose, r.pose())
+      assertStaysPut(r)
+    }
+  }
+
+  @Test fun turningOnReducedMotionStopsWalkingAtOnce() {
+    val r = Rig().grounded().show(FakeBridge.WALK)
+    walkAtFullSpeed(r)
+    r.e.setReducedMotion(true)
+    assertStaysPut(r)
+  }
+
+  @Test fun touchReplyStopsWalkingAtOnce() {
+    val r = Rig().grounded().show(FakeBridge.WALK)
+    walkAtFullSpeed(r)
+    r.app.answer = FakeBridge.PET
+    r.e.onTap(0.5f, 0.36f)
+    r.app.deliver(r.e)
+    assertEquals(BehaviorState.IDLE, r.e.state)
+    assertEquals(FakeBridge.PET.pose, r.pose())
+    val x = r.e.centerX
+    r.app.run(r.e, 0.5f)
+    assertEquals(x, r.e.centerX, 0f)
+  }
+
+  @Test fun turnAndTiltAreWrittenGradually() {
+    val r = Rig().grounded().show(FakeBridge.WALK)
+    r.app.run(r.e, 2f)
+    r.app.answer = FakeBridge.IDLE.copy(startedAt = 70)
+    r.app.until(r.e) { r.e.state == BehaviorState.IDLE }
+    val turns = r.rec.values("turnDir")
+    assertTrue("相鄰兩次寫入的轉身差：$turns", turns.zipWithNext().all { (a, b) -> Math.abs(a - b) < 0.3f })
+    assertTrue(turns.any { Math.abs(it) > 0.7f })
   }
 
   @Test fun latestReplyDuringPhysicsIsAppliedOnlyWhenGrounded() {
@@ -447,9 +589,10 @@ class DesktopBehaviorEngineBridgeTest {
     assertTrue(r.app.sent.drop(mark).all { it.reason == "touch" && it.stimuli.size == 1 })
   }
 
-  private fun reaction(r: Rig) = listOf("lookX", "lookY", "petTilt").map { r.rec.last[it] ?: 0f }
-  private val backReaction = listOf(-0.35f, 0.15f, -0.35f)
-  private val noReaction = listOf(0f, 0f, 0f)
+  /** 視線立即寫入；歪頭另以平滑輸出（SmoothStanceTest）。 */
+  private fun reaction(r: Rig) = listOf("lookX", "lookY").map { r.rec.last[it] ?: 0f }
+  private val backReaction = listOf(-0.35f, 0.15f)
+  private val noReaction = listOf(0f, 0f)
 
   @Test fun localReactionShowsImmediatelyAndClearsAfter1500ms() {
     val r = Rig().grounded()
@@ -457,8 +600,11 @@ class DesktopBehaviorEngineBridgeTest {
     assertEquals(backReaction, reaction(r))
     r.app.run(r.e, 1.4f)
     assertEquals(backReaction, reaction(r))
+    assertEquals("歪頭已平滑到位", -0.35f, r.rec.last.getValue("petTilt"), 0.05f)
     r.app.run(r.e, 0.15f)
     assertEquals(noReaction, reaction(r))
+    r.app.run(r.e, 3f)
+    assertEquals("歪頭回到原位", 0f, r.rec.last["petTilt"])
   }
 
   @Test fun sleepingOrLocalMotionSendsTouchWithoutLocalReaction() {
@@ -512,9 +658,9 @@ class DesktopBehaviorEngineBridgeTest {
       if (r.e.state != last) { spans.add(last to frames); last = r.e.state; frames = 0 }
     }
     assertTrue(spans.size >= 5)
-    for ((s, n) in spans) { // 5 秒／3 秒，每幀 50 ms；進入走路的那一幀可能多算一幀
-      val want = if (s == BehaviorState.WALK) 60 else 100
-      assertTrue("$s 持續 $n 幀", n in want - 1..want + 1)
+    for ((s, n) in spans) { // 5 秒／3 秒，每幀 50 ms；進入走路的那一幀可能多算一幀，走路另加最多 0.35 秒減速
+      val want = if (s == BehaviorState.WALK) 60..68 else 100..100
+      assertTrue("$s 持續 $n 幀", n in want.first - 1..want.last + 1)
     }
     assertEquals(setOf(0f, 1f), r.rec.values("coreAnimIndex", mark).toSet())
     for (name in listOf("localMotionIndex", "isSleeping", "eyelidExprIndex", "mouthExprIndex")) {

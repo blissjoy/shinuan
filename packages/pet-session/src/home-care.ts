@@ -26,12 +26,14 @@ export interface HomeCareView {
   readonly streak: CareStreakStatus;
   /** 碗裡是還能吃的背包食物：倒掉或換掉前要先確認（§8.C.4 第 1 點）。 */
   readonly valuable: Readonly<Record<BowlKind, boolean>>;
+  /** 家門是否上鎖（#370）。 */
+  readonly doorLocked: boolean;
 }
 
 const FREE_ITEM: Readonly<Record<BowlKind, string>> = { food: EAT_ITEM_ID, water: WATER_ITEM_ID };
 
 export function homeCareView(engine: GameEngine, config: AdoptedGameConfig, now: number, timezoneOffsetMinutes: number): HomeCareView | null {
-  const { bowls, revealedFeedingTraits } = engine.getViewModel();
+  const { bowls, revealedFeedingTraits, homeDoorLocked } = engine.getViewModel();
   if (bowls === undefined || revealedFeedingTraits === undefined) return null;
   const { pet, dailyLimits } = engine.getState();
   const valuable = (kind: BowlKind): boolean => {
@@ -44,6 +46,7 @@ export function homeCareView(engine: GameEngine, config: AdoptedGameConfig, now:
     traits: revealedFeedingTraits,
     streak: careStreakStatus(dailyLimits.careStreak, now, timezoneOffsetMinutes, pet.isCarePaused),
     valuable: { food: valuable('food'), water: valuable('water') },
+    doorLocked: homeDoorLocked ?? true,
   };
 }
 

@@ -9,20 +9,25 @@
  * 1. 首次 step：對應 Kotlin start() 之 startFalling（:212-226）；之後偵測 world.screen 寬高變更，等價 onScreenResized（:169-198，契約 §4 第 5 點）。
  * 2. 站立平台消失（對應 setPlatforms :201-209）→ PlatformLost＋落下。
  * 3. pointer（onDragStart／onDragMove／onDragEnd :230-255）。
+ *    走路與奔跑的加減速、折返停頓為 #291 新增，不在原 Kotlin 內。
  * 4. intent（只在 grounded／walking 受理；其餘相位忽略，design.md §3.4）。
  * 5. 以 dtMs 推進物理（tick :311-358 之 L2 分支）。
  */
 import {
+  EDGE_TURN_PAUSE_S,
   GRAVITY_SCREENS_PER_SEC2,
   JUMP_AIR_SAFETY_S,
   JUMP_PREP_MS,
   LAND_SQUASH_MS,
   MAX_DT_MS,
   PEAK_CLEARANCE_RATIO,
+  RUN_ACCEL_CATS_PER_SEC2,
   RUN_REVERSE_MIN_S,
+  RUN_REVERSE_PAUSE_S,
   RUN_REVERSE_SPAN_S,
   RUN_SPEED_CATS_PER_SEC,
   SCREEN_FLOOR_Y_NORM,
+  WALK_ACCEL_CATS_PER_SEC2,
   WALK_SPEED_CATS_PER_SEC,
 } from './constants';
 import {
@@ -176,32 +181,43 @@ function applyPointer(s: S, input: MotionStepInput, events: MotionEvent[]): void
   events.push({ type: 'DragEnded', fell: phaseAfter === 'falling' }, ...after);
 }
 
+const drawReverseTimer = (rng: RandomGenerator): number => RUN_REVERSE_MIN_S + rng.next() * RUN_REVERSE_SPAN_S;
+
 function startMove(s: S, kind: 'walk' | 'run', rng: RandomGenerator): void {
   // enterWalk（:483-494）：方向 nextBoolean（:486）；奔跑另抽折返間隔（:487）
   s.moveDir = rng.next() < 0.5 ? 1 : -1;
-  if (kind === 'run') s.reverseTimerSec = RUN_REVERSE_MIN_S + rng.next() * RUN_REVERSE_SPAN_S;
+  if (kind === 'run') s.reverseTimerSec = drawReverseTimer(rng);
   s.facing = s.moveDir;
+  s.velocityXNormPerSec = 0;
+  s.turnPauseSec = 0;
   s.locomotion = kind;
   s.phase = 'walking';
+}
+
+/** 停在原地。 */
+function toGrounded(s: S): void {
+  s.phase = 'grounded';
+  s.locomotion = 'none';
+  s.velocityXNormPerSec = 0;
+  s.turnPauseSec = 0;
 }
 
 function applyIntent(s: S, input: MotionStepInput, events: MotionEvent[]): void {
   if (s.phase !== 'grounded' && s.phase !== 'walking') return;
   const { world, intent, rng } = input;
   const cur = platformById(world.platforms, s.platformId);
-  const toGrounded = (): void => {
-    s.phase = 'grounded';
-    s.locomotion = 'none';
-  };
   switch (intent.kind) {
     case 'hold':
-      toGrounded();
+      toGrounded(s);
+      return;
+    case 'stop':
+      if (s.velocityXNormPerSec === 0) toGrounded(s); // 還在動時由 tickMove 減速
       return;
     case 'walk':
     case 'run': {
       // 不可走（窄方塊或範圍不成立）視同 hold（:506、:580-583）
       if (cur === null || !canWalkOnPlatform(cur, world.screen) || walkRange(cur, world.screen) === null) {
-        toGrounded();
+        toGrounded(s);
         return;
       }
       if (s.phase === 'walking' && s.locomotion === intent.kind) return;
@@ -227,6 +243,7 @@ function applyIntent(s: S, input: MotionStepInput, events: MotionEvent[]): void 
       s.phase = 'jump_prep';
       s.phaseTimerSec = JUMP_PREP_SEC;
       s.locomotion = 'none';
+      s.velocityXNormPerSec = 0;
       s.facing = tx >= s.centerXNorm ? 1 : -1;
       events.push({ type: 'JumpStarted', toPlatformId: target.id });
       return;
@@ -234,37 +251,54 @@ function applyIntent(s: S, input: MotionStepInput, events: MotionEvent[]): void 
   }
 }
 
-/** tickMove（:576-607）。 */
+/** 已停住：轉身，停頓後才往回走。 */
+function turnAround(s: S, dir: -1 | 1, pauseSec: number, rng: RandomGenerator): void {
+  s.velocityXNormPerSec = 0;
+  s.moveDir = dir;
+  s.facing = dir;
+  s.turnPauseSec = pauseSec;
+  if (s.locomotion === 'run' && s.reverseTimerSec <= 0) s.reverseTimerSec = drawReverseTimer(rng);
+}
+
+/** 走路與奔跑一步：起步加速、停步與折返先減速，到平台邊剛好停住（#291）。 */
 function tickMove(s: S, dt: number, input: MotionStepInput, events: MotionEvent[]): void {
   const { world, rng } = input;
   const cur = platformById(world.platforms, s.platformId);
   const range = cur !== null ? walkRange(cur, world.screen) : null;
   if (range === null) {
-    s.phase = 'grounded';
-    s.locomotion = 'none';
+    toGrounded(s);
     return;
   }
   const catW = world.screen.catWidthPx / world.screen.widthPx;
-  const speed = catW * (s.locomotion === 'run' ? RUN_SPEED_CATS_PER_SEC : WALK_SPEED_CATS_PER_SEC);
-  if (s.locomotion === 'run') {
-    s.reverseTimerSec -= dt;
-    if (s.reverseTimerSec <= 0) {
-      s.moveDir = s.moveDir === 1 ? -1 : 1;
-      s.reverseTimerSec = RUN_REVERSE_MIN_S + rng.next() * RUN_REVERSE_SPAN_S; // :589
-      s.facing = s.moveDir;
-    }
+  const run = s.locomotion === 'run';
+  const accel = catW * (run ? RUN_ACCEL_CATS_PER_SEC2 : WALK_ACCEL_CATS_PER_SEC2);
+  const stopping = input.intent.kind === 'stop';
+
+  if (s.turnPauseSec > 0) {
+    s.turnPauseSec -= dt;
+    return;
   }
-  s.centerXNorm += s.moveDir * speed * dt;
-  if (s.centerXNorm <= range.lo) {
-    s.centerXNorm = range.lo;
-    s.moveDir = 1;
-    s.facing = 1;
+  if (run && !stopping) s.reverseTimerSec -= dt;
+  const braking = stopping || (run && s.reverseTimerSec <= 0);
+
+  // 速度大小：依加速度趨近目標，並不得超過在平台邊停得住的速度。
+  const before = Math.abs(s.velocityXNormPerSec);
+  const toEdge = Math.max(0, s.moveDir === 1 ? range.hi - s.centerXNorm : s.centerXNorm - range.lo);
+  const wanted = braking
+    ? Math.max(0, before - accel * dt)
+    : Math.min(before + accel * dt, catW * (run ? RUN_SPEED_CATS_PER_SEC : WALK_SPEED_CATS_PER_SEC));
+  const speed = Math.min(wanted, Math.sqrt(2 * accel * toEdge));
+  s.velocityXNormPerSec = s.moveDir * speed;
+  const reachedEdge = speed * dt >= toEdge;
+  s.centerXNorm = reachedEdge ? (s.moveDir === 1 ? range.hi : range.lo) : s.centerXNorm + s.moveDir * speed * dt;
+
+  if (stopping) {
+    if (speed === 0 || reachedEdge) toGrounded(s);
+  } else if (reachedEdge) {
+    turnAround(s, s.moveDir === 1 ? -1 : 1, EDGE_TURN_PAUSE_S, rng);
     events.push({ type: 'WalkReachedEdge' });
-  } else if (s.centerXNorm >= range.hi) {
-    s.centerXNorm = range.hi;
-    s.moveDir = -1;
-    s.facing = -1;
-    events.push({ type: 'WalkReachedEdge' });
+  } else if (braking && speed === 0) {
+    turnAround(s, s.moveDir === 1 ? -1 : 1, RUN_REVERSE_PAUSE_S, rng);
   }
 }
 

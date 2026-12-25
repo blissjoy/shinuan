@@ -15,7 +15,7 @@ import {
   type RiveRuntimeFacade,
   type SlotSource,
 } from '@shinuan/cat-rive-web';
-import { LifeMotion, MOUTH_EXPR_INDEX_MAP, deriveExpressionIndices, type MotionFrame } from '@shinuan/cat-rive-bridge';
+import { LifeMotion, MOUTH_EXPR_INDEX_MAP, SmoothStance, deriveExpressionIndices, type MotionFrame } from '@shinuan/cat-rive-bridge';
 import type { StageSlotName } from '@shinuan/cat-compositor';
 import type { RiveValues } from '@shinuan/pet-session';
 
@@ -212,12 +212,27 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
   let ambientReduced = false;
   const lastFrame: Partial<MotionFrame> = {};
   // 最近一次 patch 寫入之動作值（動作優先：ambient 僅在純待機時推進）。
-  const patched = { localMotionIndex: 0, lookX: 0, lookY: 0, turnDir: 0, tailStateIndex: 0 };
+  const patched = { localMotionIndex: 0, lookX: 0, lookY: 0, tailStateIndex: 0 };
+  // 轉身與歪頭以彈簧平滑輸出；生命動畫張望時的轉身疊加在上面（#291）。
+  const stance = new SmoothStance();
+  let frameTurn = 0;
+  let lastTilt = 0;
+  const writeStance = (): void => {
+    const turn = stance.turn(frameTurn);
+    if ((lastFrame.turnDir ?? 0) !== turn) {
+      setNumber('turnDir', turn);
+      lastFrame.turnDir = turn;
+    }
+    if (lastTilt !== stance.tilt) {
+      lastTilt = stance.tilt;
+      setNumber('petTilt', lastTilt);
+    }
+  };
   let lifeWrote = false;
   /** 姿勢指定的尾巴；生命動畫沒有甩尾的期間維持它。 */
   let poseTail = 0;
   const patchIsPure = (): boolean =>
-    patched.localMotionIndex === 0 && patched.lookX === 0 && patched.lookY === 0 && patched.turnDir === 0 && patched.tailStateIndex === poseTail;
+    patched.localMotionIndex === 0 && patched.lookX === 0 && patched.lookY === 0 && patched.tailStateIndex === poseTail;
   let curCritical = false;
   // hissing／yawn 信號取自動作 patch 的嘴型（hiss_angry／yawn），其餘一律交 deriveExpressionIndices 推導。
   let curHissing = false;
@@ -228,7 +243,8 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
     setNumber('mouthExprIndex', expr.mouthExprIndex);
   };
   const writeFrame = (raw: MotionFrame): void => {
-    const frame = raw.tailStateIndex === 0 ? { ...raw, tailStateIndex: poseTail } : raw;
+    frameTurn = raw.turnDir;
+    const frame = { ...raw, turnDir: stance.turn(frameTurn), tailStateIndex: raw.tailStateIndex === 0 ? poseTail : raw.tailStateIndex };
     for (const key of ['lookX', 'lookY', 'turnDir', 'tailStateIndex'] as const) {
       if (lastFrame[key] === frame[key]) continue;
       setNumber(key, frame[key]);
@@ -265,7 +281,11 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
     }
   };
 
-  const writePatch = (patch: StageVmPatch): void => {
+  const writePatch = (raw: StageVmPatch): void => {
+    frameTurn = 0;
+    stance.setPose(raw.coreAnimIndex ?? curCore, raw.localMotionIndex ?? patched.localMotionIndex, raw.turnDir ?? 0);
+    stance.setTilt(raw.petTilt ?? 0);
+    const patch = { ...raw, turnDir: stance.turn(), petTilt: stance.tilt };
     try {
       // 動作 patch 不含體型：一律補上掛載時的體型，避免整組寫入時被清成 0。
       handle.writeProperties({ ...patch, isHealthCritical: curCritical, bodyShapeIndex: options.bodyShapeIndex ?? 0 });
@@ -273,7 +293,9 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
       throw e instanceof StageError ? e : new StageError('contract', `動作寫入失敗：${msg(e)}`, e);
     }
     // patch 已寫入之動作欄位成為目前值；生命動畫不再持有任何殘值。
-    for (const key of ['lookX', 'lookY', 'turnDir', 'tailStateIndex'] as const) {
+    lastFrame.turnDir = patch.turnDir;
+    lastTilt = patch.petTilt;
+    for (const key of ['lookX', 'lookY', 'tailStateIndex'] as const) {
       const v = patch[key];
       if (typeof v === 'number') {
         patched[key] = v;
@@ -304,10 +326,15 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
       if (disposed) return;
       foreground = active;
       reduced = lowMotion;
+      stance.setAnimated(active && !lowMotion);
+      writeStance();
       syncMotion();
     },
     tickMotion: (dtMs) => {
-      if (!disposed) life.tick(dtMs);
+      if (disposed) return;
+      stance.update(dtMs);
+      writeStance();
+      life.tick(dtMs);
     },
     applyPose: (rive) => {
       if (disposed) return;
@@ -321,10 +348,8 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
     },
     setTurn: (turnDir) => {
       if (disposed) return;
-      setNumber('turnDir', turnDir);
-      patched.turnDir = turnDir;
-      lastFrame.turnDir = turnDir;
-      syncMotion();
+      stance.setTurn(turnDir);
+      writeStance();
     },
     applyAction: (patch: StageVmPatch) => {
       if (disposed) return;

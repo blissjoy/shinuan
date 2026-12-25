@@ -62,9 +62,11 @@ class OverlayBodyTouchTest {
     // 一般體型的頭頂上緣，短腿時已在範圍外
     val lookBefore = rec.last["petTilt"]
     e.onTap(0.5f, 0.13f)
+    app.run(e, 0.5f)
     assertEquals(lookBefore, rec.last["petTilt"])
     e.onTap(0.5f, 0.36f)
-    assertEquals(TouchRegion.HEAD.tilt, rec.last["petTilt"])
+    app.run(e, 1.4f) // 歪頭是漸進的（#291）
+    assertEquals(TouchRegion.HEAD.tilt, rec.last.getValue("petTilt"), 0.05f)
   }
 
   @Test fun defaultBodyKeepsOriginalRegions() {

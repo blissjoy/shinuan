@@ -34,7 +34,10 @@ export interface MotionWorld {
 
 /** L2 唯一的「想做什麼」輸入，由編排自 L1 決策映射。 */
 export type MotionIntent =
+  /** 留在原地；走路中會立即停住（點擊、睡覺等需要馬上反應時用） */
   | { readonly kind: 'hold' }
+  /** 走路中先減速，停穩後才轉為 grounded；其餘相位等同 hold（#291） */
+  | { readonly kind: 'stop' }
   | { readonly kind: 'walk' }
   /** D-263-41：奔跑，速度 RUN_SPEED_CATS_PER_SEC，依注入 rng 折返 */
   | { readonly kind: 'run' }

@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { HOME_BACKGROUND_PATHS, HOME_FURNITURE, HOME_PROPS, propImagePath } from '@shinuan/pet-session';
+import { HOME_BACKGROUND_PATHS, HOME_DOOR_PATHS, HOME_FURNITURE, HOME_PROPS, propImagePath } from '@shinuan/pet-session';
 
 const repoRoot = join(import.meta.dirname, '..', '..', '..');
 const uiSource = readFileSync(join(import.meta.dirname, '..', 'src', 'screens', 'screens.tsx'), 'utf8');
@@ -34,5 +34,40 @@ describe('首頁資產引用', () => {
       expect(tag).toContain('fadeDuration={0}');
       expect(tag).toContain('resizeMethod="resize"');
     }
+  });
+});
+
+describe('家門（#370）', () => {
+  const web = readFileSync(join(repoRoot, 'apps', 'web-vertical-slice', 'src', 'screens', 'screens.tsx'), 'utf8');
+
+  it('手機畫門、網頁沒有門', () => {
+    expect(uiSource).toContain('<HomeDoorArt locked={door.locked}');
+    expect(uiSource).toContain('testID="btn-home-door"');
+    expect(web).not.toMatch(/HomeDoor|HOME_DOOR|btn-home-door/);
+  });
+
+  it('上鎖顯示關著的門、沒上鎖顯示打開的門；兩張都先掛載且關閉淡入', () => {
+    const art = readFileSync(join(import.meta.dirname, '..', 'src', 'screens', 'home-door.tsx'), 'utf8');
+    expect(art).toContain(`const CLOSED = require('../../../../${HOME_DOOR_PATHS.closed}');`);
+    expect(art).toContain(`const OPEN = require('../../../../${HOME_DOOR_PATHS.open}');`);
+    for (const p of Object.values(HOME_DOOR_PATHS)) expect(existsSync(join(repoRoot, p)), p).toBe(true);
+    const images = [...art.matchAll(/<Image\b[\s\S]*?\/>/g)].map((m) => m[0]);
+    expect(images).toHaveLength(3);
+    for (const tag of images) {
+      expect(tag).toContain('fadeDuration={0}');
+      expect(tag).toContain('resizeMethod="resize"');
+    }
+    expect(images[0]).toMatch(/!props\.locked && s\.hidden\][\s\S]*source=\{CLOSED\}/);
+    expect(images[1]).toMatch(/\[s\.art, props\.locked && s\.hidden\][\s\S]*source=\{OPEN\}/);
+    expect(images[2]).toContain('source={props.locked ? CLOSED : OPEN}');
+    expect(uiSource).toContain('style={at(furnitureImageRect(HOME_DOOR_SPRITE))}');
+  });
+
+  it('畫在家具之後、貓的後面；鎖住時不能切換', () => {
+    const at = (text: string) => uiSource.indexOf(text);
+    expect(at('<HomeDoorArt')).toBeGreaterThan(at('{HOME_FURNITURE.map('));
+    expect(at('<HomeDoorArt')).toBeLessThan(at('<CatStage ref='));
+    expect(uiSource).toMatch(/<CatGrab style=\{at\(HOME_DOOR_RECT\)\}[^\n]*\n\s*<Pressable disabled=\{!door\.onPress\} style=\{StyleSheet\.absoluteFill\}/);
+    expect(uiSource).toContain('onPress: homeStageTapDisabled(props.futureLocked === true) ? undefined : () => props.onDoor?.(!doorLocked)');
   });
 });

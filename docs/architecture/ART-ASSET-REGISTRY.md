@@ -11,7 +11,7 @@
 ## 1. 設計摘要
 
 1. 新增一層**治理登錄檔（registry）**，和 runtime 清冊分開存放。runtime 清冊的格式、位置、內容都不動，兩邊只靠 asset ID 與 `runtimeRef` 關聯。
-2. 登錄檔是 **1 份 index＋10 份 collection（#316 新增 `side_walk`）＋1 份 evidence-index**，全部放在 `assets/registry/`（D2 Q2）。index 存 schema 版本、集合清單與覆蓋範圍、`source.rawPath` 的核准前綴設定、D12 排除範圍，以及 evidence-index 的位置。
+2. 登錄檔是 **1 份 index＋11 份 collection（#316 新增 `side_walk`、#292 新增 `side_rig`）＋1 份 evidence-index**，全部放在 `assets/registry/`（D2 Q2）。index 存 schema 版本、集合清單與覆蓋範圍、`source.rawPath` 的核准前綴設定、D12 排除範圍，以及 evidence-index 的位置。
 3. asset ID 用 `<collection>:<key>`（D2 Q3）。既有 id／檔名主幹原樣沿用；asset ID 發出後不改、不重用。
 4. 缺證一律填 `{ "state": "unknown" | "na", "reason": "…" }`（D2 Q8）。禁止空字串、null、空陣列。
 5. `productionEligible` **不存在登錄檔裡**（D2 Q7），schema 只要看到這個欄位就拒絕；由 DEV-2 依第 7 節推導並寫進報告。
@@ -69,7 +69,8 @@ assets/registry/exotic_flat_face.registry.json    對應 assets/cats/exotic_flat
 assets/registry/shared_variants.registry.json     對應 assets/cats/shared_variants/manifest.json（85）
 assets/registry/poses.registry.json               對應 assets/cats/poses/manifest.json（57；含 #316 側面走路轉身／蹲姿 8 張）
 assets/registry/limb_masks.registry.json          對應 assets/cats/limb_masks/manifest.json（16）
-assets/registry/side_walk.registry.json           對應 assets/cats/side_walk/manifest.json（23；#316 第 10 集合）
+assets/registry/side_walk.registry.json           對應 assets/cats/side_walk/manifest.json（68；#316 第 10 集合）
+assets/registry/side_rig.registry.json            對應 assets/cats/side_rig/manifest.json（325；#292 第 11 集合）
 assets/registry/scene.registry.json               對應 assets/scene/manifest.json（32）
 assets/registry/art_references.registry.json      對應 docs/art-references/*.png（6；2 張 JPG 不收，D4 R2-Q1）
 assets/registry/rive.registry.json                對應 assets/rive/shinuan_cat_core.manifest.json＋全部 .riv（6）
@@ -79,9 +80,11 @@ assets/registry/evidence/<來源>/...               證據原樣副本
 docs/architecture/asset-registry.schema.json      單一 schema；以 kind 區分三種文件
 ```
 
-**數量（D3）：** 六份 PNG 集合合計 272（原五份 204 張，加上 ART-02 的 pattern_masks 68 張）；原 S13／#258 的 204 張正式圖分母仍是原始五集合範圍，不因新增遮罩而改寫。原 DEV-3 第一版登記冊基準為 204＋參考圖 6（只收 PNG）＋.riv 6＋字型 2＝218；整合 ART-02 後現行總數為 272＋6＋6＋2＝286。`docs/art-references/` 內的 JPG 2 張（`mom_exotic_cream`、`ANCHOR_01_master_grayscale_cat`）不登錄、不列入 `coverageGlobs`，也不屬 `index.exclusions`；若被其他條目引用，以 `content-hash` 參照記錄（第 12.2 節）。DEV-2 報告要把兩個數字分開列。啟動圖示 20 張依 D12 寫在 `index.exclusions`。
+**數量（D3）：** 六份 PNG 集合合計 272（原五份 204 張，加上 ART-02 的 pattern_masks 68 張）；原 S13／#258 的 204 張正式圖分母仍是原始五集合範圍，不因新增遮罩而改寫。原 DEV-3 第一版登記冊基準為 204＋參考圖 6（只收 PNG）＋.riv 6＋字型 2＝218；整合 ART-02 後當時總數為 272＋6＋6＋2＝286。`docs/art-references/` 內的 JPG 2 張（`mom_exotic_cream`、`ANCHOR_01_master_grayscale_cat`）不登錄、不列入 `coverageGlobs`，也不屬 `index.exclusions`；若被其他條目引用，以 `content-hash` 參照記錄（第 12.2 節）。DEV-2 報告要把兩個數字分開列。啟動圖示 20 張依 D12 寫在 `index.exclusions`。
 
-**側面走路 stage1（#316，Part of #292／Refs #313）：** 新增第 10 集合 `side_walk`（23 張，`assetId` 前綴 `side_walk:`），並於 `poses` 補登 8 張（49→57）；七份 PNG 集合合計 331、含參考圖 6＋.riv 6＋字型 2 之現行總數為 331＋14＝345。`collectionName`／`assetId` 前綴與 `collections` `maxItems` 已於 schema 擴充，`pipeline-config.json` 的 `formalPngCollections` 納入 `side_walk`，`verify-all` 一併驗證。此 31 張為 AI 生成暫定授權（比照 ART-01 D9），狀態 `processed`。
+**側面走路 stage1（#316，Part of #292／Refs #313；以下為入庫當時的數量，現行總數見下一段）：** 新增第 10 集合 `side_walk`（23 張，`assetId` 前綴 `side_walk:`），並於 `poses` 補登 8 張（49→57）；七份 PNG 集合合計 331、含參考圖 6＋.riv 6＋字型 2 之當時總數為 331＋14＝345。`collectionName`／`assetId` 前綴與 `collections` `maxItems` 已於 schema 擴充，`pipeline-config.json` 的 `formalPngCollections` 納入 `side_walk`，`verify-all` 一併驗證。此 31 張為 AI 生成暫定授權（比照 ART-01 D9），狀態 `processed`。
+
+**側面零件（#292 階段 A）：** `side_walk` 增補無耳標準圓頭 2 張（#371，66→68）；新增第 11 集合 `side_rig`（325 張，`assetId` 前綴 `side_rig:`），由 `scripts/art-pipeline/build-side-rig.mjs` 以登錄在案的母片換算產出，可逐位元組重現（`--verify`）。`side_walk` 是母片，`side_rig` 是執行期使用的成品。`side_rig` 清冊另記兩種例外：`emptyMasks` 為該零件上本來就沒有花色的遮罩，不產檔；`aliases` 為內容與另一檔完全相同的檔名，只保留一份。登錄冊由 `register-side-rig.mjs` 產生，現行總數為正式 PNG 735＋14＝749。
 
 ### 3.2 關聯規則（runtime 清冊不改格式）
 
@@ -97,7 +100,7 @@ docs/architecture/asset-registry.schema.json      單一 schema；以 kind 區�
 | fonts | 沒有 JSON 清冊 | `runtimeRef` 填 `na` 標記 | — |
 
 - **覆蓋範圍：** index 每個集合都有 `coverageGlobs`。DEV-2 以 glob 列出實檔，要求每個實檔剛好對到 1 筆登錄，每筆登錄的 `output.file` 都在 glob 範圍內。有 runtime 清冊的集合另外做清冊雙向檢查。
-- **R6 範圍：** 有 runtime 清冊的 7 個集合（6 份 PNG＋rive），`classification=formal` 的條目 `runtimeRef` 不得為標記；art_references 與 fonts 沒有清冊，不受此限。
+- **R6 範圍：** 有 runtime 清冊的 9 個集合（8 份 PNG＋rive），`classification=formal` 的條目 `runtimeRef` 不得為標記；art_references 與 fonts 沒有清冊，不受此限。
 - **Rive probe：** `databind_probe*.riv` 不在 Rive 清冊範圍，登錄為 `classification=test`，`runtimeRef` 填 `na`。
 - 位元組數、寬高、Anchor 只保留在 runtime 清冊，登錄檔不重複存。
 
@@ -184,7 +187,7 @@ UTF-8 無 BOM、LF、2 空白縮排、檔尾 1 個換行。`assets` 依 `assetId
 
 ### 5.4 index 文件
 
-`{kind:"index", registrySchemaVersion:1, rawPathPolicy{approvedPrefix, rootEnvVar, comparison}, collections[≤8]{collection, registryFile, runtimeManifest（或標記）, coverageGlobs[≥1]}, evidenceIndexFile, exclusions}`
+`{kind:"index", registrySchemaVersion:1, rawPathPolicy{approvedPrefix, rootEnvVar, comparison}, collections[≤11]{collection, registryFile, runtimeManifest（或標記）, coverageGlobs[≥1]}, evidenceIndexFile, exclusions}`
 
 ### 5.5 evidence-index 文件
 
@@ -213,7 +216,7 @@ UTF-8 無 BOM、LF、2 空白縮排、檔尾 1 個換行。`assets` 依 `assetId
 | R3 | `status=reserved` 若且唯若有 `reserved` 區塊 |
 | R4 | `version=1` 則 `history` 為標記；否則為陣列 |
 | R5 | `license.status=verified` 則 evidence 為陣列、origin 已知；AI 素材 4 類（條款版本、帳號方案、生成日期、Prompt 紀錄）各至少 1 筆，**可為當時紀錄、存檔副本或已標示的 PO 事後聲明**（ART-01 D20）；`third-party` 要有 `license-text` 或 `contract`（當時紀錄或存檔副本）；外包或人工要有 `contract` |
-| R6 | 有 runtime 清冊的 7 個集合中，`classification=formal` 則 `runtimeRef` 不是標記 |
+| R6 | 有 runtime 清冊的 9 個集合中，`classification=formal` 則 `runtimeRef` 不是標記 |
 | R7 | `status=production` 則 `classification=formal` |
 | L1 | `capturedFrom=after-the-fact-statement` 則必填 `statedBy:"PO"`，且 `ref.type ∈ {po-decision, issue-comment, evidence}`；其他 `capturedFrom` 不得有 `statedBy` |
 | G1 | `service=antigravity-generate-image` 則 `model` 為已知字串，且 `basis` 至少 1 筆 `evidence` |

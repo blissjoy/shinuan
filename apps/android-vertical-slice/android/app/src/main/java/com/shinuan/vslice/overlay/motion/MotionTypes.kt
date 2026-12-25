@@ -22,7 +22,10 @@ data class ScreenBounds(val widthPx: Double, val heightPx: Double, val catWidthP
 data class MotionWorld(val screen: ScreenBounds, val platforms: List<MotionPlatform>)
 
 sealed interface MotionIntent {
+  /** 留在原地；走路中會立即停住。 */
   object Hold : MotionIntent
+  /** 走路中先減速，停穩後才轉為 GROUNDED；其餘相位等同 Hold（#291）。 */
+  object Stop : MotionIntent
   object Walk : MotionIntent
   object Run : MotionIntent
   data class JumpTo(val platformId: String? = null) : MotionIntent

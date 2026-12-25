@@ -11,6 +11,7 @@
     "limb_masks",
     "pattern_masks",
     "side_walk",
+    "side_rig",
     "scene"
   ]
 }

@@ -10,7 +10,7 @@
  */
 
 import { sha256Hex } from '@shinuan/cat-compositor';
-import { LifeMotion, deriveExpressionIndices, TOUCH_REACTIONS, type MotionFrame, type TouchRegion } from '@shinuan/cat-rive-bridge';
+import { LifeMotion, SmoothStance, deriveExpressionIndices, TOUCH_REACTIONS, type MotionFrame, type TouchRegion } from '@shinuan/cat-rive-bridge';
 import type { RiveValues } from '@shinuan/pet-session';
 import type { EncodedSlot } from '../compose/kitten-compositor';
 import { STAGE_TIMING, perfNow } from '../perf/stage-timing-runtime';
@@ -305,11 +305,28 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
       throw new StageError('contract', 'instance 缺少 blinkTrigger.trigger');
     }
     const last: Partial<MotionFrame> = {};
-    const write = (frame: MotionFrame) => {
+    // 轉身與歪頭以彈簧平滑輸出；生命動畫張望時的轉身疊加在上面（#291）。
+    const stance = new SmoothStance();
+    let frameTurn = 0;
+    let lastTilt: number | undefined;
+    const write = (raw: MotionFrame) => {
+      frameTurn = raw.turnDir;
+      const frame = { ...raw, turnDir: stance.turn(frameTurn) };
       for (const key of Object.keys(channels) as (keyof MotionFrame)[]) {
         if (last[key] === frame[key]) continue;
         channels[key]?.set(frame[key]);
         last[key] = frame[key];
+      }
+    };
+    const writeStance = () => {
+      const turn = stance.turn(frameTurn);
+      if (last.turnDir !== turn) {
+        channels.turnDir?.set(turn);
+        last.turnDir = turn;
+      }
+      if (lastTilt !== stance.tilt) {
+        lastTilt = stance.tilt;
+        tilt?.set(lastTilt);
       }
     };
     // 姿勢指定尾巴時，生命動畫沒有甩尾的期間維持該尾巴。
@@ -333,15 +350,15 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
         ambientReduced = reduced;
         life.reset(ambient, reduced);
       }
-      tilt?.set(reaction?.petTilt ?? 0);
+      stance.setTilt(reaction?.petTilt ?? 0);
       if (!ambient) write({
         lookX: reaction?.lookX ?? 0,
         lookY: reaction?.lookY ?? 0,
-        turnDir: pose === null ? 0 : poseTurn,
+        turnDir: 0,
         tailStateIndex: hissing && !sleeping ? 4 : (reaction?.tailStateIndex ?? pose?.tailStateIndex ?? (sleeping ? 6 : 0)),
       });
+      writeStance();
     };
-    let poseTurn = 0;
     const clearPose = (): void => {
       if (pose === null) return;
       pose = null;
@@ -354,10 +371,14 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
         if (disposed) return;
         foreground = active;
         reduced = lowMotion;
+        stance.setAnimated(active && !lowMotion);
         syncMotion();
       },
       tickMotion(ms) {
-        if (!disposed) life.tick(ms);
+        if (disposed) return;
+        stance.update(ms);
+        writeStance();
+        life.tick(ms);
       },
       async readExpression() {
         const read = async (p: StageNumberProperty | undefined): Promise<number | null> => {
@@ -396,6 +417,7 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
           coreProp.set(visualCore);
           curCore = visualCore;
           requestedCore = n.value;
+          stance.setPose(visualCore, 0, 0);
           touch = region ?? 'head';
           syncMotion();
           writeExpression();
@@ -421,7 +443,10 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
       },
       async setHissing(value: boolean) {
         if (disposed) return false;
-        if (value) clearPose();
+        if (value) {
+          clearPose();
+          stance.setPose(curCore, 0, 0);
+        }
         hissing = value === true;
         syncMotion();
         writeExpression();
@@ -430,13 +455,13 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
       async applyPose(rive: RiveValues | null) {
         if (disposed) return false;
         pose = rive;
-        poseTurn = 0;
         const core = hostNormalize('coreAnimIndex', rive?.coreAnimIndex ?? 0).value;
         coreProp.set(core);
         sleepProp.set(rive?.isSleeping ?? false);
         localProp?.set(rive?.localMotionIndex ?? 0);
         curCore = core;
         requestedCore = core;
+        stance.setPose(core, rive?.localMotionIndex ?? 0, 0);
         curSleeping = rive?.isSleeping ?? false;
         touch = 'head';
         syncMotion();
@@ -445,8 +470,8 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
       },
       async setTurn(turnDir: number) {
         if (disposed || pose === null) return false;
-        poseTurn = turnDir;
-        syncMotion();
+        stance.setTurn(turnDir);
+        writeStance();
         return true;
       },
       async setHealthCritical(value: boolean) {

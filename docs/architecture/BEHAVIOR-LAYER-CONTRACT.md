@@ -112,7 +112,8 @@ export interface MotionWorld {
 
 /** L2 唯一的「想做什麼」輸入，由編排自 L1 decision 映射（映射表見 §5.2）。 */
 export type MotionIntent =
-  | { readonly kind: 'hold' }                                      // 原地（idle/sit/sleep/eat/pet/loaf…）
+  | { readonly kind: 'hold' }                                      // 原地（idle/sit/sleep/eat/pet/loaf…）；走路中立即停住
+  | { readonly kind: 'stop' }                                      // 走路中先減速，停穩後才轉 grounded；其餘相位等同 hold（#291）
   | { readonly kind: 'walk' }                                      // 在目前平台上走動
   | { readonly kind: 'run' }                                       // 奔跑（run_chase）：1.6 貓寬/s、依注入 rng 折返（O-16，D-263-41）
   | { readonly kind: 'jump_to'; readonly platformId?: string };    // 缺省時由 L2 依注入 rng 自選（D-263-10）
@@ -183,6 +184,7 @@ export function queryAffordances(state: MotionState, world: MotionWorld): Motion
 6. **既有 `packages/mobile-overlay-core`（D-263-44）：** 其 `perch-physics.ts`、`perch-grid.ts` 原為另一份 TS 平台物理（px 座標、小寫 kind），`#324` 改為引用 `@shinuan/motion-physics`，px↔正規化與 kind 大小寫轉換留在 mobile-overlay-core 內；其中單向著陸判定改以像素單位直接呼叫 motion-physics（不先換成正規化），以維持與舊版逐位元相同的邊界結果（D-263-51）；依賴方向只允許 mobile-overlay-core → motion-physics。
 7. **`jump_to` 為一次性意圖：** L2 於 `grounded` 收到 `jump_to` 即起跳；落地回到 `grounded` 後若仍收到 `jump_to` 會再次起跳。編排層／L1 須在收到 `JumpStarted` 後改送非跳躍意圖（如 `hold`／`walk`），L2 不自行去重（`#324` 預審 N-8）。
 8. **輸入前置條件：** `world.screen` 之 `widthPx`／`heightPx`／`catWidthPx` 任一非有限或 ≤0 時，`stepMotion` 沿用前次有效值（比照 Kotlin `setScreen`，`DesktopBehaviorEngine.kt:155-165`）；L2 無 Kotlin 建構預設尺寸，故**首次** `stepMotion` 呼叫端須提供有效螢幕尺寸。`dtMs` 非有限視為 0，並夾至 `[0, MAX_DT_MS]`。
+9. **走路與奔跑的加減速（#291）：** 加速度為走路 2.0、奔跑 4.6 貓寬/s²，全速不變；接近平台邊時先減速，剛好停在 `walkRange` 邊界後才產出 `WalkReachedEdge`、轉身並停頓 0.38 秒；奔跑中途折返先減速停下，再轉身並停頓 0.18 秒。速度沿用 `velocityXNormPerSec`，停頓時間存於 `turnPauseSec`。一般換動作由編排層送 `stop`，停穩後才換姿勢；回應觸碰、睡覺或減少動態時送 `hold`，立即停住。第 2 點「數值常數照搬」指 `#324` 移植當時的常數，本點為其後新增。
 
 ## 5. L3 播放輸入與映射
 
@@ -296,7 +298,7 @@ Game Core `animationId` 取自 `behavior.ts:12-51` 之 21 支正式清單。Rive
 }
 ```
 
-- **L2 實際欄位（`#324` PR-2 同步）：** `seed` 與 `rngSequence`（腳本化亂數序列，依抽取順序逐一取用）二擇一，`seed` 為 `null` 時使用 `rngSequence`；`provenance` 記錄來源（`kotlin-junit`＠`3e2d6fb` 的 15 檔凍結、可於該 commit 重現；`ts-motion-physics` 為 TS `stepMotion` 以種子產生，D-263-52 P-3／P-5）；各步 `expect` 另含 `affordances`（`canWalk`／`canJump`／`onPlatform`）；L2 不使用 `constantsRef`，物理常數改以 §8 的常數 JSON 比對。
+- **L2 實際欄位（`#324` PR-2 同步）：** `seed` 與 `rngSequence`（腳本化亂數序列，依抽取順序逐一取用）二擇一，`seed` 為 `null` 時使用 `rngSequence`；`provenance` 記錄來源（`kotlin-junit`＠`3e2d6fb` 產生的檔案凍結、可於該 commit 重現，其中 3 檔因 `#291` 加減速改由 TS 重算；`ts-motion-physics` 為 TS `stepMotion` 以種子產生，D-263-52 P-3／P-5）；各步 `expect` 另含 `affordances`（`canWalk`／`canJump`／`onPlatform`）；L2 不使用 `constantsRef`，物理常數改以 §8 的常數 JSON 比對。
 - 比對規則：離散欄位（animationId、事件序列、priority、`rngDraws`）精確相等；浮點座標以 `tolerance` 比對。
 - 必備案例（提案）：L1—優先級仲裁表、連戳 4 次與冷卻不延長、睡眠時段邊界（23:00／07:00，含時區）、閒置機率隨人格、互動時長（pet 1500／eat 2000／water 2000／play 2000，D-263-08）、時鐘倒退；L2—走路到邊界、跳上平台、單向著陸（穿透不著陸）、拖曳放開落下與 `Landed.dropHeightRatio`、平台被移除（`PlatformLost`）、PRNG 抽取次數；BRIDGE—序號對應、逾時後遲到回覆、未知欄位忽略。
 
@@ -378,6 +380,7 @@ spike 為空運算，下列均 UNVERIFIED：長時間（>5 分鐘）背景、Doz
 
 - **請求新增欄位：** `sessionId`（懸浮窗啟動識別）、`affordances{ canWalk, canJump, onPlatform }`、`reason: 'probe'`。Kotlin 只送 `touch` 與 `landed` 刺激；雙擊 0～800 ms 由 App 端判斷（D-263-61 P-4 B）。
 - **回覆新增欄位：** `sessionId`、`clockState: 'ok' | 'rollback_frozen'`、`rive`（App 端算好的 6 個 `CatMainVM` 數值，Kotlin 照寫，並一併寫入回覆既有的 `isHealthCritical`；P-5 E1）、選填 `riveFollowUp{ atMs, rive }`（`waking` 由半瞇眼轉哈欠，D-263-83）。格式或版本不符的請求不回覆，由逾時降級處理。
+- **自己吃喝即回家（#370，PRD §8.B.4 第 6、7 點）：** 放養開始後任一結算讓貓自己吃喝，回覆即帶選填 `returnHome: 'now' | 'after_action'`，直到服務停止前每筆都帶（回覆遺失由下一筆補上）；下次放養開始時清除。缺少此欄視為不回家，`schemaVersion` 不變。`after_action` 表示正在播放 Priority 90，等到 `endsAt`；其餘（含 Priority 100）為 `now`。Kotlin 另等玩家放開手指與拖曳結束，成立時以原因 `self-feeding` 停止服務一次；App 端以收到停止事件的時間記為 `self_feeding`。重置、換貓、系統停止不記錄。
 - **決策識別：** `animationId`＋`startedAt`。同一識別重複到達時不重抽走路方向、不重複起跳。拖曳、落下、蓄力、空中、落地擠壓期間畫面由 L2／L3 負責，回覆保留最新一筆，站穩後才套用。
 - **跳台：** 收到 `jump_to` 起跳一次。未能起跳時立即以高度比 `0` 回報落地，且該請求 `canJump` 為 `false`；落地回報遺失時補送一次（D-263-82、D-263-84）。
 - **時鐘大幅回退：** 重建行為狀態後，來源時間仍早於寵物時間超過 5000 ms 者回 `rollback_frozen`：不推進、不計分；懸浮窗改走簡易模式並照常每 1000 ms 詢問，時間追上後自動恢復（D-263-61 P-3 B）。

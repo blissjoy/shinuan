@@ -417,6 +417,7 @@ function fakeSetup() {
   const session = {
     runBridge: (_a: unknown, job: (o: unknown) => Promise<unknown>) => job(ops),
     getEngine: () => engine,
+    needsReturnHome: () => false,
     close: async () => undefined,
   } as unknown as GameSession;
   const host = createSessionHost();
@@ -516,5 +517,73 @@ describe('health-test 顯示覆寫', () => {
     expect(s.pet().health).toBeCloseTo(health, 3);
     controls.setHealthTest(false);
     expect((await bridge.send(T0 + 2000)).isHealthCritical).toBe(false);
+  });
+});
+
+describe('放養中自己吃喝即回家（#370）', () => {
+  const HOUR = 3_600_000;
+  type Food = NonNullable<AdoptedGameState['pet']['foodBowl']> | null;
+  const hungry = (food: Food, hunger = 30) => (s: AdoptedGameState): AdoptedGameState => ({
+    ...s,
+    pet: { ...s.pet, needs: { ...s.pet.needs, hunger }, foodBowl: food, waterBowl: null },
+  });
+  const fresh: Food = { itemId: 'free_basic_kibble', servings: 3, placedAt: T0 };
+
+  it('推進時吃到飼料：立即回家；之後每筆都帶，直到下次放養開始', async () => {
+    const s = setup(hungry(fresh));
+    const first = await s.send(T0 + 1000);
+    expect(s.pet().needs.hunger).toBeGreaterThan(30);
+    expect(first.returnHome).toBe('now');
+    expect((await s.send(T0 + 2000)).returnHome).toBe('now');
+    await s.session.beginOuting();
+    expect(await s.send(T0 + 3000)).not.toHaveProperty('returnHome');
+  });
+
+  it.each<[string, Food, number]>([
+    ['空碗', null, 30],
+    ['不新鮮', { itemId: 'free_basic_kibble', servings: 3, placedAt: T0 - 48 * HOUR }, 30],
+    ['還不餓', fresh, 90],
+  ])('%s：不回家', async (_name, food, hunger) => {
+    const s = setup(hungry(food, hunger));
+    expect(await s.send(T0 + 1000)).not.toHaveProperty('returnHome');
+  });
+
+  it('玩家放入貓碗當下就吃：回家；存檔失敗而還原時不回家', async () => {
+    const s = setup(hungry(null));
+    s.io.fail = true;
+    expect((await s.session.applyInteraction('eat', { wallMs: T0 + 1000, timezoneOffsetMinutes: TZ })).ok).toBe(false);
+    expect(await s.send(T0 + 1000)).not.toHaveProperty('returnHome');
+    s.io.fail = false;
+    expect((await s.session.applyInteraction('eat', { wallMs: T0 + 2000, timezoneOffsetMinutes: TZ })).ok).toBe(true);
+    expect((await s.send(T0 + 3000)).returnHome).toBe('now');
+  });
+
+  it('App 回前景補算時吃到：回家', async () => {
+    const s = setup(hungry(fresh));
+    await s.session.advanceToForeground({ wallMs: T0 + 1000, timezoneOffsetMinutes: TZ });
+    expect((await s.send(T0 + 2000)).returnHome).toBe('now');
+  });
+
+  it('Priority 90 播放中：等動作結束', async () => {
+    const s = setup(hungry(fresh));
+    let r = await s.send(T0 + 1000, [back]);
+    for (let i = 1; i < 4; i += 1) r = await s.send(T0 + 1000 + i * 300, [back]);
+    expect(r).toMatchObject({ returnHome: 'after_action', decision: { animationId: 'turn_back_angry' } });
+    expect(r.endsAt).not.toBeNull();
+    expect((await s.send(r.endsAt! + 1)).returnHome).toBe('now');
+  });
+
+  it('Priority 100：不等動作結束', async () => {
+    const s = setup((state) => {
+      const next = hungry(fresh)(state);
+      return { ...next, pet: { ...next.pet, needs: { ...next.pet.needs, hydration: 5 } } };
+    });
+    expect(await s.send(T0 + 1000)).toMatchObject({ returnHome: 'now', decision: { animationId: 'crouch_alert' } });
+  });
+
+  it('換成新的 Session：不沿用上一隻貓的要求', async () => {
+    const s = setup(hungry(fresh));
+    expect((await s.send(T0 + 1000)).returnHome).toBe('now');
+    expect(s.makeSession().needsReturnHome()).toBe(false);
   });
 });

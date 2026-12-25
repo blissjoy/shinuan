@@ -676,3 +676,43 @@ it('#338 applyPose：姿勢數值照寫；生命動畫不蓋掉指定尾巴；nu
   expect([await num('coreAnimIndex'), await num('localMotionIndex')]).toEqual([5, 0]);
   await h.dispose();
 });
+
+it('#291：走路轉身與歪頭平滑，停下後平滑回正；跳躍直接翻面；減少動態立即到位', async () => {
+  const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, makeRig().factory);
+  const num = (n: string) => h.instance.numberProperty(n)!.getValueAsync();
+  const pose = (coreAnimIndex: number, localMotionIndex = 0) => ({
+    coreAnimIndex, localMotionIndex, isSleeping: false, tailStateIndex: 0, eyelidExprIndex: 0, mouthExprIndex: 0,
+  });
+  const ticks = (n: number): void => {
+    for (let i = 0; i < n; i++) h.tickMotion(50);
+  };
+  h.setMotionMode(true, false);
+  await h.applyPose(pose(1));
+  await h.setTurn(-0.8);
+  ticks(1);
+  expect(await num('turnDir')).toBeLessThan(0);
+  expect(await num('turnDir')).toBeGreaterThan(-0.2);
+  ticks(40);
+  expect(await num('turnDir')).toBe(-0.8);
+  await h.applyPose(pose(0));
+  expect(await num('turnDir')).toBe(-0.8);
+  ticks(1);
+  expect(await num('turnDir')).toBeGreaterThan(-0.8);
+  ticks(25);
+  expect(await num('turnDir')).toBeCloseTo(0, 1);
+  for (const [local, turn] of [[2, 0.8], [3, 1], [4, 0.8]] as const) {
+    await h.applyPose(pose(0, local));
+    await h.setTurn(turn);
+    expect(await num('turnDir')).toBe(turn);
+  }
+  await h.applyPose(null);
+  expect(await num('turnDir')).toBe(0);
+  await h.setCoreAnim(5, 'head');
+  expect(await num('petTilt')).toBe(0);
+  ticks(60);
+  expect(await num('petTilt')).toBe(0.5);
+  h.setMotionMode(true, true);
+  await h.setCoreAnim(0);
+  expect(await num('petTilt')).toBe(0);
+  await h.dispose();
+});

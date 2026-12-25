@@ -33,6 +33,7 @@ class MotionL2FixtureTest {
     val o = MiniJson.obj(v)
     return when (val k = o["kind"] as String) {
       "hold" -> MotionIntent.Hold
+      "stop" -> MotionIntent.Stop
       "walk" -> MotionIntent.Walk
       "run" -> MotionIntent.Run
       "jump_to" -> MotionIntent.JumpTo(o["platformId"] as String?)

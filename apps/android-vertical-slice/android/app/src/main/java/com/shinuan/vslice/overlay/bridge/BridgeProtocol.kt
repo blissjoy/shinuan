@@ -71,6 +71,9 @@ internal enum class BridgeClockState { OK, ROLLBACK_FROZEN }
 
 internal enum class BridgeMotionIntent { HOLD, WALK, RUN, JUMP_TO }
 
+/** 貓該回家吃喝：立即，或等目前動作（Priority 90）到 `endsAt`。 */
+internal enum class BridgeReturnHome { NOW, AFTER_ACTION }
+
 internal data class BridgeDecision(
   val animationId: String,
   val tailState: String,
@@ -104,6 +107,8 @@ internal data class BridgeReply(
   val motionIntent: BridgeMotionIntent,
   val rive: BridgeRiveValues,
   val riveFollowUp: BridgeRiveFollowUp?,
+  /** null＝不用回家（舊版 App 無此欄）。 */
+  val returnHome: BridgeReturnHome?,
 )
 
 internal sealed class BridgeParseResult {
@@ -149,6 +154,7 @@ internal object BridgeProtocol {
       motionIntent = enumOf(string(o, "motionIntent"), BridgeMotionIntent.values()),
       rive = rive(o["rive"]),
       riveFollowUp = followUp,
+      returnHome = o["returnHome"]?.let { enumOf(string(o, "returnHome"), BridgeReturnHome.values()) },
     )
   }
 
