@@ -5,6 +5,184 @@
   "runtimeManifest": "assets/scene/manifest.json",
   "assets": [
     {
+      "assetId": "scene:furn_cat_door__closed",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_cat_door__closed.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_cat_door__closed.png",
+        "sha256": "1d41430f60f7238fa0197de47fa07cb4d9db591835ddcd5c337f1a151b4fd398"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-370-door-house\\furn_cat_door__closed.png",
+        "rawSha256": "b0846041405f7556a7cf8463053e6ce95b58b87d80ad7cce7f5c4e3ae31d902f",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-HOME-DOOR-01（#370）素材提示詞未逐資產綁定 registry evidence 索引"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini 繪製（D-370-04，#370）；未記錄逐張模型與參數"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-HOME-DOOR-01（#370／batch-370-door-house）去背之逐資產加工證據尚未建立符合 registry processing schema 的紀錄；入庫位元組與 Dropbox cutouts 相同"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-25",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-HOME-DOOR-01",
+                "decision": "D9"
+              }
+            ],
+            "boundSha256": "1d41430f60f7238fa0197de47fa07cb4d9db591835ddcd5c337f1a151b4fd398",
+            "assetVersion": 1,
+            "note": "PO 視覺驗收通過後，於 2026-12-25 裁定去背成品入庫（po-decisions D-370-09，basis 依 schema 格式記為 D9）；雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:furn_cat_door__open",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_cat_door__open.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_cat_door__open.png",
+        "sha256": "1eecf06c1a004e670a214346c9191ddc0442c612fbb9ac26051d8785d6c1050e"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-370-door-house\\furn_cat_door__open.png",
+        "rawSha256": "50716a9bc94c1c0d4fe301514c826d23e3977e715f98a2e01ff589b45d95a21c",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-HOME-DOOR-01（#370）素材提示詞未逐資產綁定 registry evidence 索引"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini 繪製（D-370-04，#370）；未記錄逐張模型與參數"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-HOME-DOOR-01（#370／batch-370-door-house）去背之逐資產加工證據尚未建立符合 registry processing schema 的紀錄；入庫位元組與 Dropbox cutouts 相同"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-25",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-HOME-DOOR-01",
+                "decision": "D9"
+              }
+            ],
+            "boundSha256": "1eecf06c1a004e670a214346c9191ddc0442c612fbb9ac26051d8785d6c1050e",
+            "assetVersion": 1,
+            "note": "PO 視覺驗收通過後，於 2026-12-25 裁定去背成品入庫（po-decisions D-370-09，basis 依 schema 格式記為 D9）；雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
       "assetId": "scene:furn_curtain_linen",
       "version": 1,
       "status": "processed",
@@ -5799,6 +5977,95 @@
       "history": {
         "state": "na",
         "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "scene:prop_home_house",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/props/prop_home_house.png"
+      },
+      "output": {
+        "file": "assets/scene/props/prop_home_house.png",
+        "sha256": "4239e4a12f2f11af45bb9f9aace1c4987e49899e5ffaf5fb4906ae53ac438264"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-370-door-house\\prop_home_house.png",
+        "rawSha256": "d6f0b2a1beb22abbd05fe40c06fa83c1f1e4e04bd056428ae887e6e197d24a2a",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "state": "unknown",
+          "reason": "SHINUAN-HOME-DOOR-01（#370）素材提示詞未逐資產綁定 registry evidence 索引"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "Gemini 繪製（D-370-04，#370）；未記錄逐張模型與參數"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "未取得機器可讀的上傳參考紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "SHINUAN-HOME-DOOR-01（#370／batch-370-door-house）去背之逐資產加工證據尚未建立符合 registry processing schema 的紀錄；入庫位元組與 Dropbox cutouts 相同"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-25",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-HOME-DOOR-01",
+                "decision": "D9"
+              }
+            ],
+            "boundSha256": "4239e4a12f2f11af45bb9f9aace1c4987e49899e5ffaf5fb4906ae53ac438264",
+            "assetVersion": 1,
+            "note": "PO 視覺驗收通過後，於 2026-12-25 裁定去背成品入庫（po-decisions D-370-09，basis 依 schema 格式記為 D9）；雜湊綁定本次入庫位元組"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
       }
     },
     {

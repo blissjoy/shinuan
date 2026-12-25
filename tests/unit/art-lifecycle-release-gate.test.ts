@@ -458,7 +458,7 @@ describe('ART-01 DEV-4｜整合驗證：現行 Repo 與 CLI --mode', () => {
   it('現行 Repo 在 dev 模式應通過且輸出發布警告；在 production 模式應因暫用素材阻擋並列出清單', () => {
     const devRes = verifyAllAssets({ repoRoot: REPO_ROOT, mode: 'dev' });
     expect(devRes.ok).toBe(true);
-    expect(devRes.lifecycle.checkedCount).toBe(749);
+    expect(devRes.lifecycle.checkedCount).toBe(752);
     expect(devRes.lifecycle.failedAssetIds).toEqual([]);
     expect(devRes.releaseGate.ok).toBe(true);
     expect(devRes.releaseGate.blockedCount).toBeGreaterThan(0);
