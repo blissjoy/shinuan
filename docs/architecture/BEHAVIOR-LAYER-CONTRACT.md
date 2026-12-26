@@ -24,7 +24,7 @@
 | `BEHAVIOR_CONSTANTS` | `packages/game-core/src/engine/behavior/constants.ts:10` |
 | `CatMainSMInputs`／`CatMainVMProperties`（14 屬性） | `packages/cat-rive-bridge/src/state-machine.ts:49`、`:66` |
 | `LocalInteractionInput` | 同檔 `:28` |
-| `CORE_ANIM_INDEX_MAP`（21 支，0～20）、`LOCAL_MOTION_INDEX_MAP`（none／run_chase／jump_prep／jump_air／land_squash／belly_roll） | `packages/cat-rive-bridge/src/constants.ts:217`、`:285` |
+| `CORE_ANIM_INDEX_MAP`（21 支，0～20）、`LOCAL_MOTION_INDEX_MAP`（0～5：none／run_chase／jump_prep／jump_air／land_squash／belly_roll；6～10：側走動作，見合成契約 §3.2） | `packages/cat-rive-bridge/src/constants.ts:217`、`:285` |
 | Kotlin `BehaviorOutput`、`BehaviorState`（`#325` PR-2c 起只剩 7 個物理相位名稱）、`PerchPlatform`、`PerchKind` | `.../overlay/DesktopBehaviorEngine.kt:31`、`:41`；`.../overlay/PerchGrid.kt:27`、`:25`（路徑前綴 `apps/android-vertical-slice/android/app/src/main/java/com/shinuan/vslice`） |
 | Kotlin L2 型別與步進（`#324` PR-2）：`MotionTypes`、`MotionConstants`、`MotionGeometry`、`MotionState`、`MotionStepper`、`MotionRandom`；L3 播放 `OverlayPlayback` | `.../overlay/motion/*.kt`；`.../overlay/OverlayPlayback.kt` |
 | Kotlin `OverlayModule`（`addListener` 空實作、`emitState`、`emitBehaviorRequest` 以 `DeviceEventManagerModule.RCTDeviceEventEmitter` 發事件；`submitBehaviorDecision` 收回覆） | `.../overlay/OverlayModule.kt:285`、`:326`、`:341`、`:279` |
