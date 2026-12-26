@@ -247,6 +247,9 @@ test('清除資料重來要先確認（首頁）：取消與 Esc 不動資料，
   await page.getByTestId('btn-reset').click();
   await expect(dialog).toBeInViewport({ ratio: 1 });
   await expect(page.getByTestId('reset-confirm-cancel')).toBeFocused();
+  await expect(page.getByTestId('reset-confirm-message')).toHaveText('要清除所有資料、重新開始嗎？目前的貓和紀錄都會消失，無法復原。');
+  await expect(page.getByTestId('reset-confirm-cancel')).toHaveClass(/btn-primary/);
+  await expect(page.getByTestId('reset-confirm-confirm')).toHaveClass(/btn-secondary/);
   await expect(page.getByTestId('btn-reset')).toBeEnabled();
   expect((await vs(page, (api) => api.getStageStats())).live).toBe(1);
   await page.screenshot({ path: evidencePath('reset-confirm', 'home.png') });
