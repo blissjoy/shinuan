@@ -91,6 +91,7 @@ import { DiagnosticsPanel } from './screens/DiagnosticsPanel';
 import {
   CorruptRecordNotice,
   LOAD_FAILED_TEXT,
+  ResetConfirmModal,
   TestModeBanner,
   TestToolsSection,
 } from './screens/r1-ui';
@@ -308,6 +309,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const homeRef = useRef<HomeController | null>(null);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const namingRef = useRef<React.ComponentRef<typeof View>>(null);
+  const namingScroll = useMemo(() => createNamingScroll(() => scrollRef.current?.scrollTo({ y: 0, animated: false })), []);
   const catPosition = useMemo(() => createCatPosition(), []);
   /** 側走（#292）：由舞台回報目前是否有完整側面圖；false 時照正面方式走路。 */
   const sideReadyRef = useRef(false);
@@ -365,6 +367,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const corruptRef = useRef<string | null>(boot.corruptReason);
   const driver = useMemo(() => createFlowDriver({ source, store, seedProvider, sampleClock: () => clockRef.current }), [source, store, seedProvider]);
   const locked = busy || corrupt !== null;
+  const [resetAsking, setResetAsking] = useState(false);
+  const resetAsk = useMemo(() => createResetAsk(() => busyRef.current || corruptRef.current !== null, setResetAsking), []);
 
   const setFlow = (f: FlowState): void => {
     flowRef.current = f;
@@ -874,6 +878,9 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   }, [route, busy, flow.step, flow.session]);
 
   const screen = screenOf(route, flow);
+  useEffect(() => namingScroll.screen(screen), [namingScroll, screen]);
+  // 確認視窗只屬於開啟它的畫面：換頁、忙碌或存檔損壞時關閉。
+  useEffect(() => resetAsk.cancel(), [resetAsk, screen, locked]);
   // D1／D4：無「開始領養」頁；育兒房左上 ← 由 LitterRoomScreen 自行處理（確認框），故此處不提供上一步。
   const backAllowed: Record<string, (() => void) | null> = {
     ENTRY: null,
@@ -1020,6 +1027,10 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   }
 
   const onReset = (): void => {
+    setConfirm(null);
+    resetAsk.ask();
+  };
+  const runReset = (): void => {
     void doReset().catch((e: unknown) => {
       setError(`重設失敗（${e instanceof Error ? e.message : String(e)}）`);
     });
@@ -1028,8 +1039,12 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const noTitleBar = screen === 'ADOPTED';
   /** 命名時鍵盤彈出會縮小畫面：捲到整個命名視窗（含底部兩個按鈕）都看得到。 */
   const revealNaming = ({ nativeEvent }: LayoutChangeEvent): void => {
+    if (screen !== 'NAMING') {
+      namingScroll.layout();
+      return;
+    }
     const content = scrollRef.current?.getInnerViewRef();
-    if (screen !== 'NAMING' || !content) return;
+    if (!content) return;
     const visible = nativeEvent.layout.height;
     namingRef.current?.measureLayout(content, (_x, y, _w, h) => {
       scrollRef.current?.scrollTo({ y: Math.max(0, y + h + 12 - visible), animated: false });
@@ -1048,7 +1063,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       )}
       {allowed && testMode ? <TestModeBanner /> : null}
       {corrupt !== null ? <CorruptRecordNotice reason={corrupt} disabled={busy} onClear={() => void clearCorrupt()} /> : null}
-      <ScrollView ref={scrollRef} onLayout={revealNaming} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={scrollRef} onLayout={revealNaming} onScrollBeginDrag={namingScroll.drag} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {error && screen !== 'NAMING' ? <ErrorBox message={error} testID="flow-error" /> : null}
         <View pointerEvents={locked ? 'none' : 'auto'} testID="body-lock" accessibilityState={{ busy: locked }}>
           {body}
@@ -1096,8 +1111,61 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         ) : null}
         <Text style={styles.footer}>拾暖伴伴垂直切片（Android）</Text>
       </ScrollView>
+      <ResetConfirmModal visible={resetAsking && !locked} onConfirm={() => resetAsk.confirm(runReset)} onCancel={resetAsk.cancel} />
     </View>
   );
+}
+
+/**
+ * #390 K-2：離開命名畫面後回到頂端；鍵盤較晚收起造成的版面變化也回頂端，直到玩家自己捲動。
+ * 不依賴 React Native（test/naming-scroll.test.ts 直接執行原文）。
+ */
+function createNamingScroll(scrollTop: () => void) {
+  let wasNaming = false;
+  let pinTop = false;
+  return {
+    screen(id: string): void {
+      if (id === 'NAMING') {
+        wasNaming = true;
+        pinTop = false;
+      } else if (wasNaming) {
+        wasNaming = false;
+        pinTop = true;
+        scrollTop();
+      }
+    },
+    layout(): void {
+      if (pinTop) scrollTop();
+    },
+    drag(): void {
+      pinTop = false;
+    },
+  };
+}
+
+/**
+ * M-382-11：「重置」先確認；確認只執行一次。
+ * 不依賴 React Native（test/reset-confirm.test.ts 直接執行原文）。
+ */
+function createResetAsk(blocked: () => boolean, show: (open: boolean) => void) {
+  let open = false;
+  const set = (v: boolean): void => {
+    open = v;
+    show(v);
+  };
+  return {
+    ask(): void {
+      if (!blocked()) set(true);
+    },
+    cancel(): void {
+      set(false);
+    },
+    confirm(reset: () => void): void {
+      if (!open) return;
+      set(false);
+      reset();
+    },
+  };
 }
 
 /** 一胎摘要用：取前 16 字元避免 read／日誌過長。 */
