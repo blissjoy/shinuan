@@ -7,16 +7,21 @@
  */
 import {
   ALL_STAGE_SLOT_NAMES,
+  SIDE_SLOT_NAMES,
   SLOT_NAMES,
   composeStaticWidgetSnapshot,
   createCatAssetPool,
   createCatCompositor,
+  createCatSideAssetPool,
   isCompositorLayerName,
   type CatAssetPool,
   type CatCompositor,
+  type CatSideAssetPool,
+  type CompositorResolution,
   type CompositorWarning,
   type PoseSlotName,
   type RgbaImage,
+  type SideSlotName,
   type SlotName,
   type StageSlotName,
 } from '@shinuan/cat-compositor';
@@ -34,7 +39,7 @@ import {
 /** 正式注入解析度（`PHASE-B-RIVE-COMPOSITOR-CONTRACT.md` §2.3，#136）。 */
 export const INJECT_RESOLUTION = 1024 as const;
 
-export type CompositingPhase = 'asset-fetch' | 'asset-decode' | 'asset-pool' | 'compose' | 'encode' | 'snapshot';
+export type CompositingPhase = 'asset-fetch' | 'asset-decode' | 'asset-pool' | 'compose' | 'encode' | 'snapshot' | 'cancelled';
 
 /** 合成管線錯誤（含發生階段，供畫面顯示）。 */
 export class CompositingError extends Error {
@@ -125,9 +130,50 @@ export async function loadAssetPool(io: AssetPoolIo, now: () => number): Promise
   return { pool, timings: { layerCount: decoded.length, fetchMs, decodeMs, poolMs: now() - p0 } };
 }
 
+/**
+ * 依序下載並解碼 `layers`（不含副檔名）列出的側面圖，建立這隻貓專用的側面資產池（#292）。
+ * 每次讀檔前後都呼叫 `throwIfCancelled`，換貓後立即停止下載。
+ */
+export async function loadSidePool(
+  io: AssetPoolIo,
+  layers: readonly string[],
+  resolution: CompositorResolution,
+  throwIfCancelled: () => void = () => undefined,
+): Promise<CatSideAssetPool> {
+  const decoded = new Map<string, RgbaImage>();
+  for (const name of layers) {
+    const file = `${name}.png`;
+    const url = io.files[file];
+    if (url === undefined) throw new CompositingError('asset-fetch', `找不到側面圖：${file}`);
+    throwIfCancelled();
+    let bytes: Uint8Array;
+    try {
+      bytes = await io.fetchBytes(url);
+    } catch (e) {
+      throw new CompositingError('asset-fetch', `側面圖讀取失敗：${file}（${msg(e)}）`, e);
+    }
+    throwIfCancelled();
+    try {
+      decoded.set(name, await io.decodePng(bytes));
+    } catch (e) {
+      throw new CompositingError('asset-decode', `側面圖解碼失敗：${file}（${msg(e)}）`, e);
+    }
+  }
+  throwIfCancelled();
+  return createCatSideAssetPool({
+    names: Object.keys(io.files).map((f) => f.replace(/\.png$/i, '')),
+    resolution,
+    load: (name) => {
+      const image = decoded.get(name);
+      if (!image) throw new Error(`側面圖未預先載入：${name}.png`);
+      return image;
+    },
+  });
+}
+
 export interface ComposedKitten {
   readonly cacheKey: string;
-  readonly slots: Readonly<Record<SlotName, RgbaImage>> & Readonly<Partial<Record<PoseSlotName, RgbaImage>>>;
+  readonly slots: Readonly<Record<SlotName, RgbaImage>> & Readonly<Partial<Record<PoseSlotName | SideSlotName, RgbaImage>>>;
   readonly warnings: readonly CompositorWarning[];
   readonly composeMs: number;
   /** 體型（取自 `appearance.body`，供卡片版面調整前後腳；缺值視為預設 `normal`）。 */
@@ -136,27 +182,26 @@ export interface ComposedKitten {
 
 export type Appearance = Parameters<CatCompositor['composeCatParts']>[0];
 
-export function createKittenCompositor(pool: CatAssetPool): CatCompositor {
+export function createKittenCompositor(pool: CatAssetPool, sidePool?: CatSideAssetPool): CatCompositor {
   // 暫代警告由回傳值 `warnings` 取得；onWarning 不另行輸出（避免 console 噪音）
   try {
-    return createCatCompositor(pool, { cacheCapacity: 0, onWarning: () => undefined });
+    return createCatCompositor(pool, { cacheCapacity: 0, onWarning: () => undefined, ...(sidePool ? { sidePool } : {}) });
   } catch (e) {
     throw new CompositingError('asset-pool', `建立合成器失敗：${msg(e)}`, e);
   }
 }
 
-/** 以 `appearance` 合成（預設 17 槽；`includePoseSlots: true` 時為 20 槽）。 */
+/** 以 `appearance` 合成（預設 17 槽；`includePoseSlots` 加 7 張姿勢槽，`includeSideSlots` 加 20 張側面槽）。 */
 export function composeKitten(
   compositor: CatCompositor,
   appearance: Appearance,
   now: () => number,
   includePoseSlots = false,
+  includeSideSlots = false,
 ): ComposedKitten {
   const t0 = now();
   try {
-    const parts = includePoseSlots
-      ? compositor.composeCatParts(appearance, { includePoseSlots: true })
-      : compositor.composeCatParts(appearance);
+    const parts = compositor.composeCatParts(appearance, { includePoseSlots, includeSideSlots });
     return {
       cacheKey: parts.cacheKey,
       slots: parts.slots,
@@ -238,6 +283,29 @@ export async function encodeSlots(
     if (!img) continue;
     try {
       out.push({ slot, pngBytes: await encodePng(img), origin: `瀏覽器內合成 ${INJECT_RESOLUTION}px cacheKey=${kitten.cacheKey.slice(0, 12)}` });
+    } catch (e) {
+      throw new CompositingError('encode', `PNG 編碼失敗：${slot}（${msg(e)}）`, e);
+    }
+  }
+  return out;
+}
+
+export interface EncodedSideSlot {
+  readonly slot: SideSlotName;
+  readonly pngBytes: Uint8Array;
+}
+
+/** 20 張側面槽編碼為 PNG；與 {@link encodeSlots} 分開，現行 `.riv` 尚未宣告這些槽。缺任一張即拋錯。 */
+export async function encodeSideSlots(
+  kitten: ComposedKitten,
+  encodePng: (img: RgbaImage) => Promise<Uint8Array>,
+): Promise<EncodedSideSlot[]> {
+  const out: EncodedSideSlot[] = [];
+  for (const slot of SIDE_SLOT_NAMES) {
+    const img = kitten.slots[slot];
+    if (!img) throw new CompositingError('encode', `合成結果缺少側面槽：${slot}`);
+    try {
+      out.push({ slot, pngBytes: await encodePng(img) });
     } catch (e) {
       throw new CompositingError('encode', `PNG 編碼失敗：${slot}（${msg(e)}）`, e);
     }

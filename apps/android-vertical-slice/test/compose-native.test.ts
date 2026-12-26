@@ -73,7 +73,7 @@ function createMockNative(): MockNative {
     cancel,
     configureComposeMasters: configure as NativeComposeApi['configureComposeMasters'],
     composeCard: card as NativeComposeApi['composeCard'],
-    composeStageSlots: stage as NativeComposeApi['composeStageSlots'],
+    composeStageSlots: stage as unknown as NativeComposeApi['composeStageSlots'],
     cancelGroup: cancel as NativeComposeApi['cancelGroup'],
   };
 }

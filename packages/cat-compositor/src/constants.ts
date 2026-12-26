@@ -123,9 +123,55 @@ export const SLOT_ASSET_IDS: Readonly<Record<SlotName, number>> = Object.freeze(
   Object.fromEntries(SLOT_NAMES.map((name, i) => [name, i + 1])) as Record<SlotName, number>,
 );
 
-/** 槽位 `uniqueName`（`<name>-<assetId>`，例：`slot_head-1`..`slot_tail-17`、`slot_pose_stretch-24`）。 */
-export function slotUniqueName(slot: StageSlotName): string {
-  return `${slot}-${STAGE_SLOT_ASSET_IDS[slot]}`;
+/**
+ * 側面槽（#292 A-2；契約 §3.1.2）。順序即 `assetId` 25..44，只可往後追加。
+ * 獨立清單，不併入 `ALL_STAGE_SLOT_NAMES`；僅 `includeSideSlots: true` 時合成。
+ * `_right`／`_left` 為貓的朝向（非貓的左右側）；`_left` 圖未鏡射，由播放端鏡射整隻貓。
+ */
+export const SIDE_SLOT_NAMES = Object.freeze([
+  'slot_side_head_right',
+  'slot_side_head_left',
+  'slot_side_ear_near_right',
+  'slot_side_ear_near_left',
+  'slot_side_ear_far_right',
+  'slot_side_ear_far_left',
+  'slot_side_eye_open_right',
+  'slot_side_eye_open_left',
+  'slot_side_eye_closed',
+  'slot_side_torso',
+  'slot_side_arm_near',
+  'slot_side_arm_far',
+  'slot_side_leg_near',
+  'slot_side_leg_far',
+  'slot_side_tail',
+  'slot_side_pose_turn_15',
+  'slot_side_pose_turn_34',
+  'slot_side_pose_turn_profile',
+  'slot_side_pose_side_crouch',
+  'slot_side_chest_ruff',
+] as const);
+export type SideSlotName = (typeof SIDE_SLOT_NAMES)[number];
+
+/**
+ * 深色毛的側面閉眼線稿提亮（M-292-21）：毛底色亮度（0～255）低於門檻時，線稿 RGB 乘上倍率，
+ * 讓可見程度接近正面閉眼。只影響 `slot_side_eye_closed`。
+ */
+export const SIDE_CLOSED_EYE_DARK_LUMA = 50;
+export const SIDE_CLOSED_EYE_DARK_GAIN = 1.5;
+
+/** 20 側面槽 `assetId`（25..44）。 */
+export const SIDE_SLOT_ASSET_IDS: Readonly<Record<SideSlotName, number>> = Object.freeze(
+  Object.fromEntries(SIDE_SLOT_NAMES.map((name, i) => [name, ALL_STAGE_SLOT_NAMES.length + i + 1])) as Record<
+    SideSlotName,
+    number
+  >,
+);
+
+const UNIQUE_NAME_ASSET_IDS: Readonly<Record<StageSlotName | SideSlotName, number>> = { ...STAGE_SLOT_ASSET_IDS, ...SIDE_SLOT_ASSET_IDS };
+
+/** 槽位 `uniqueName`（`<name>-<assetId>`，例：`slot_head-1`..`slot_pose_stretch-24`、`slot_side_chest_ruff-44`）。 */
+export function slotUniqueName(slot: StageSlotName | SideSlotName): string {
+  return `${slot}-${UNIQUE_NAME_ASSET_IDS[slot]}`;
 }
 
 /** 帶毛零件（§2.2 A）。 */
