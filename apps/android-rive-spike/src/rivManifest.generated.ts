@@ -4,8 +4,8 @@
  * `check-contract` 會重新產生並逐字比對本檔，並以 @shinuan/cat-compositor／@shinuan/cat-rive-bridge 公開匯出核對。
  */
 
-export const RIV_MANIFEST_SHA256 = "21fa6c5c0d3969f6bc72cbb189effe889cbc32b0189721306dff8c7a26d91a04";
-export const RIV_MANIFEST_SIZE = 1107018;
+export const RIV_MANIFEST_SHA256 = "0089aa3c8ea889816e35cb476a2785394757205c39be2766343b32525f6e28b8";
+export const RIV_MANIFEST_SIZE = 1131308;
 export const MANIFEST_VIEW_MODEL = "CatMainVM";
 
 export const MANIFEST_SLOT_NAMES = [
@@ -33,6 +33,26 @@ export const MANIFEST_SLOT_NAMES = [
   "slot_pose_play",
   "slot_pose_side_sleep",
   "slot_pose_stretch",
+  "slot_side_head_right",
+  "slot_side_head_left",
+  "slot_side_ear_near_right",
+  "slot_side_ear_near_left",
+  "slot_side_ear_far_right",
+  "slot_side_ear_far_left",
+  "slot_side_eye_open_right",
+  "slot_side_eye_open_left",
+  "slot_side_eye_closed",
+  "slot_side_torso",
+  "slot_side_arm_near",
+  "slot_side_arm_far",
+  "slot_side_leg_near",
+  "slot_side_leg_far",
+  "slot_side_tail",
+  "slot_side_pose_turn_15",
+  "slot_side_pose_turn_34",
+  "slot_side_pose_turn_profile",
+  "slot_side_pose_side_crouch",
+  "slot_side_chest_ruff",
 ] as const;
 
 export const MANIFEST_SLOT_UNIQUE_NAMES: Readonly<Record<(typeof MANIFEST_SLOT_NAMES)[number], string>> = {
@@ -60,6 +80,26 @@ export const MANIFEST_SLOT_UNIQUE_NAMES: Readonly<Record<(typeof MANIFEST_SLOT_N
   "slot_pose_play": "slot_pose_play-22",
   "slot_pose_side_sleep": "slot_pose_side_sleep-23",
   "slot_pose_stretch": "slot_pose_stretch-24",
+  "slot_side_head_right": "slot_side_head_right-25",
+  "slot_side_head_left": "slot_side_head_left-26",
+  "slot_side_ear_near_right": "slot_side_ear_near_right-27",
+  "slot_side_ear_near_left": "slot_side_ear_near_left-28",
+  "slot_side_ear_far_right": "slot_side_ear_far_right-29",
+  "slot_side_ear_far_left": "slot_side_ear_far_left-30",
+  "slot_side_eye_open_right": "slot_side_eye_open_right-31",
+  "slot_side_eye_open_left": "slot_side_eye_open_left-32",
+  "slot_side_eye_closed": "slot_side_eye_closed-33",
+  "slot_side_torso": "slot_side_torso-34",
+  "slot_side_arm_near": "slot_side_arm_near-35",
+  "slot_side_arm_far": "slot_side_arm_far-36",
+  "slot_side_leg_near": "slot_side_leg_near-37",
+  "slot_side_leg_far": "slot_side_leg_far-38",
+  "slot_side_tail": "slot_side_tail-39",
+  "slot_side_pose_turn_15": "slot_side_pose_turn_15-40",
+  "slot_side_pose_turn_34": "slot_side_pose_turn_34-41",
+  "slot_side_pose_turn_profile": "slot_side_pose_turn_profile-42",
+  "slot_side_pose_side_crouch": "slot_side_pose_side_crouch-43",
+  "slot_side_chest_ruff": "slot_side_chest_ruff-44",
 };
 
 export const MANIFEST_VM_PROPERTIES = [
@@ -76,4 +116,5 @@ export const MANIFEST_VM_PROPERTIES = [
   { name: "petTilt", type: "Number" },
   { name: "localMotionIndex", type: "Number" },
   { name: "bodyShapeIndex", type: "Number" },
+  { name: "sideWalkSpeed", type: "Number" },
 ] as const;
