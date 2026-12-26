@@ -193,24 +193,43 @@ export interface StageImages {
 }
 
 let stageCache: { cacheId: string; images: Promise<StageImages> } | null = null;
-/** 每次開始新的舞台載入或重置時加一；較早的側面載入據此停止。 */
+/** 每次開始新的舞台載入或重置時加一；較早的啟用側面呼叫據此停止。 */
 let stageGeneration = 0;
 
 async function prepareStage(view: KittenView, side: SideLoadOptions, generation: number): Promise<StageImages> {
-  const { composed, comparison } = await composeFor(view, 'stage', side, () => {
-    if (generation !== stageGeneration) throw new CompositingError('cancelled', `已換貓或重置，停止載入側面圖：${view.kitten.kittenId}`);
-  });
+  const throwIfCancelled = (): void => {
+    if (generation !== stageGeneration) throw new CompositingError('cancelled', `已換貓或重置，停止準備舞台圖：${view.kitten.kittenId}`);
+  };
+  // 只開正面時不中止舊呼叫，行為與側面功能加入前相同。
+  const checkCancelled = side.enabled ? throwIfCancelled : (): void => undefined;
+  const { composed, comparison } = await composeFor(view, 'stage', side, throwIfCancelled);
+  checkCancelled();
   const e0 = now();
-  const slots = await encodeSlots(composed, encodePng);
+  const encode: typeof encodePng = async (img) => {
+    const bytes = await encodePng(img);
+    checkCancelled();
+    return bytes;
+  };
+  let slots: EncodedSlot[];
+  let sideSlots: EncodedSideSlot[];
   const sideReady = resolveSideReady(Object.keys(composed.slots));
-  const sideSlots = sideReady ? await encodeSideSlots(composed, encodePng) : [];
+  try {
+    slots = await encodeSlots(composed, encode);
+    checkCancelled();
+    sideSlots = sideReady ? await encodeSideSlots(composed, encode) : [];
+  } catch (e) {
+    // 逐張檢查丟出的錯誤會被包成 `encode` 階段，這裡還原為 `cancelled`。
+    checkCancelled();
+    throw e;
+  }
+  checkCancelled();
   COMPOSE_LOG.push({ kittenId: view.kitten.kittenId, purpose: 'stage', composeMs: composed.composeMs, snapshotOrEncodeMs: now() - e0, runtimeWarnings: composed.warnings, comparison });
   return { slots, sideSlots, sideReady };
 }
 
 /**
  * 舞台用圖；只保留最近 1 隻。側面預設關閉，關閉時不下載任何側面檔（#292）。
- * 載入側面圖途中若換貓、改設定或重置，舊的呼叫會以 `cancelled` 階段的 {@link CompositingError} 結束。
+ * 啟用側面時，載入、合成或編碼途中若換貓、改設定或重置，舊的呼叫會以 `cancelled` 階段的 {@link CompositingError} 結束。
  */
 export function getStageImages(view: KittenView, sideOptions?: Partial<SideLoadOptions>): Promise<StageImages> {
   const side = resolveSideLoadOptions(sideOptions);

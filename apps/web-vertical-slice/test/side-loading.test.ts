@@ -30,6 +30,9 @@ const io = vi.hoisted(() => ({
   /** 每次下載前呼叫，可用來暫停或拋錯。 */
   onFetch: (async () => undefined) as (file: string) => Promise<void>,
   sideUrls: {} as Record<string, string>,
+  /** 每次編碼前呼叫，可用來暫停。 */
+  onEncode: (async () => undefined) as () => Promise<void>,
+  encodes: 0,
   /** 雜湊 → 原始像素。 */
   encoded: new Map<string, Uint8Array>(),
 }));
@@ -49,6 +52,8 @@ vi.mock('../src/compositing/browser-codec', () => ({
     return { width: p.width, height: p.height, data: new Uint8Array(p.data.buffer, p.data.byteOffset, p.data.byteLength) };
   },
   encodePng: async (img: RgbaImage) => {
+    io.encodes += 1;
+    await io.onEncode();
     const key = digest(img);
     io.encoded.set(key, img.data.slice());
     return new TextEncoder().encode(key);
@@ -116,6 +121,8 @@ beforeEach(() => {
   releaseComposeCaches();
   io.fetched.length = 0;
   io.onFetch = async () => undefined;
+  io.onEncode = async () => undefined;
+  io.encodes = 0;
 });
 
 describe('關閉（預設）', () => {
@@ -280,5 +287,87 @@ describe('換貓與重置', () => {
     const again = getStageImages(SHORT, { enabled: true, resolution: 1024 });
     expect(text((await again).sideSlots)).toEqual(pick(short1024, SIDE_SLOT_NAMES));
     expect(getStageImages(SHORT, { enabled: true, resolution: 1024 })).toBe(again);
+  }, 60_000);
+});
+
+describe('合成與編碼期間換貓或重置（NB-1）', () => {
+  const LONG_OPTIONS = { enabled: true, resolution: 512 } as const;
+  const stageLog = (): string[] => service.COMPOSE_LOG.filter((e: { purpose: string }) => e.purpose === 'stage').map((e: { kittenId: string }) => e.kittenId);
+
+  /** 合成剛完成時執行 `act`：服務在合成後才讀 `placeholderWarnings`。 */
+  function duringCompose(view: KittenView, act: () => void): KittenView {
+    return {
+      kitten: view.kitten,
+      get placeholderWarnings() {
+        act();
+        return [];
+      },
+    } as unknown as KittenView;
+  }
+
+  it('合成中換貓：舊呼叫取消、一張都不編碼、不寫紀錄', async () => {
+    let next: Promise<unknown> | undefined;
+    const first = getStageImages(duringCompose(SHORT, () => (next = getStageImages(LONG, LONG_OPTIONS))), { enabled: true });
+    await expect(first).rejects.toMatchObject({ phase: 'cancelled' });
+    expect(io.encodes).toBe(0);
+    await next;
+    expect(stageLog()).toEqual(['long']);
+  }, 60_000);
+
+  it('合成中重置：舊呼叫取消、一張都不編碼、不寫紀錄', async () => {
+    const first = getStageImages(duringCompose(SHORT, releaseComposeCaches), { enabled: true });
+    await expect(first).rejects.toMatchObject({ phase: 'cancelled' });
+    expect(io.encodes).toBe(0);
+    expect(stageLog()).toEqual([]);
+  }, 60_000);
+
+  /** 讓第一隻貓停在第 `at` 次編碼，回傳放行函式。 */
+  async function holdEncode(at: number, options: { enabled: boolean }) {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    let reached!: () => void;
+    const started = new Promise<void>((r) => (reached = r));
+    let n = 0;
+    io.onEncode = async () => {
+      if (++n !== at) return;
+      reached();
+      await gate;
+    };
+    const first: Promise<unknown> = getStageImages(SHORT, options).catch((e: unknown) => e);
+    await started;
+    return { first, release };
+  }
+
+  const POINTS = [
+    ['第一張正面', 1],
+    ['第一張側面', ALL_STAGE_SLOT_NAMES.length + 1],
+    ['最後一張側面', ALL_STAGE_SLOT_NAMES.length + SIDE_SLOT_NAMES.length],
+  ] as const;
+
+  it.each(POINTS)('%s編碼中換貓：舊呼叫取消、不再編碼、不寫紀錄', async (_name, at) => {
+    const { first, release } = await holdEncode(at, { enabled: true });
+    await getStageImages(LONG, LONG_OPTIONS);
+    const before = io.encodes;
+    release();
+    expect(await first).toMatchObject({ phase: 'cancelled' });
+    expect(io.encodes).toBe(before);
+    expect(stageLog()).toEqual(['long']);
+  }, 60_000);
+
+  it.each(POINTS)('%s編碼中重置：舊呼叫取消、不再編碼、不寫紀錄', async (_name, at) => {
+    const { first, release } = await holdEncode(at, { enabled: true });
+    releaseComposeCaches();
+    release();
+    expect(await first).toMatchObject({ phase: 'cancelled' });
+    expect(io.encodes).toBe(at);
+    expect(stageLog()).toEqual([]);
+  }, 60_000);
+
+  it('只開正面：編碼中換貓，舊呼叫照常完成並寫紀錄', async () => {
+    const { first, release } = await holdEncode(1, { enabled: false });
+    await getStageImages(LONG);
+    release();
+    expect(((await first) as { slots: unknown[] }).slots).toHaveLength(ALL_STAGE_SLOT_NAMES.length);
+    expect(stageLog()).toEqual(['long', 'short']);
   }, 60_000);
 });
