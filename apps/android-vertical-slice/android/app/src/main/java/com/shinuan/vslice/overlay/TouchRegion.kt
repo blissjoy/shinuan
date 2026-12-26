@@ -30,6 +30,9 @@ private const val CORE_SIT_INDEX = 2f
 private val POSE_CORE = setOf(3f, 6f, 7f, 14f)
 private val POSE_LOCAL = setOf(3f, 5f)
 
+/** 側面動作（6～10）的點擊範圍先沿用坐姿（M-292-48）。 */
+private val SIT_RANGE_LOCAL = setOf(6f, 7f, 8f, 9f, 10f)
+
 /** 規則與 `cat-rive-bridge/src/touch.ts` 相同，以 `tests/fixtures/behavior-layer/touch-body/` 對照。 */
 internal fun touchRegion(
   x: Float,
@@ -38,11 +41,13 @@ internal fun touchRegion(
   core: Float = 0f,
   local: Float = 0f,
 ): TouchRegion? {
-  val isLocal = local != 0f
-  val isPose = if (isLocal) local in POSE_LOCAL else core in POSE_CORE
+  val asSit = local in SIT_RANGE_LOCAL
+  val isLocal = !asSit && local != 0f
+  val effectiveCore = if (asSit) CORE_SIT_INDEX else core
+  val isPose = if (isLocal) local in POSE_LOCAL else effectiveCore in POSE_CORE
   val other = if (isPose) 0f else body.otherDy
   val torso = if (isPose) 0f else body.torsoDy
-  val tail = if (!isLocal && core == CORE_SIT_INDEX) torso else other
+  val tail = if (!isLocal && effectiveCore == CORE_SIT_INDEX) torso else other
   fun inside(cx: Float, cy: Float, rx: Float, ry: Float): Boolean {
     val dx = (x - cx) / rx
     val dy = (y - cy) / ry

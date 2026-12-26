@@ -1,5 +1,8 @@
 package com.shinuan.vslice.overlay
 
+/** `sideWalkSpeed` 預設值；須等於 TS cat-rive-bridge `SIDE_WALK_SPEED_DEFAULT`（由 overlay-assets.test.ts 比對）。 */
+const val SIDE_WALK_SPEED_DEFAULT = 1f
+
 /**
  * 懸浮窗 L3 播放（#324 PR-2 批 3）：CatMainVM 屬性寫入（只在值改變時寫入）、生命動畫 [LifeMotion]、位置輸出，
  * 以及 L2 相位轉換時的屬性寫入。寫入內容與順序逐行搬自拆層前的 `DesktopBehaviorEngine`；不含決策與物理。

@@ -25,10 +25,21 @@ const POSE_CORE: ReadonlySet<number> = new Set([
 ]);
 const POSE_LOCAL: ReadonlySet<number> = new Set([LOCAL_MOTION_INDEX_MAP.jump_air, LOCAL_MOTION_INDEX_MAP.belly_roll]);
 
+/** 側面動作（6～10）的點擊範圍先沿用坐姿（M-292-48）。 */
+const SIT_RANGE_LOCAL: ReadonlySet<number> = new Set([
+  LOCAL_MOTION_INDEX_MAP.turn_to_side,
+  LOCAL_MOTION_INDEX_MAP.side_crouch,
+  LOCAL_MOTION_INDEX_MAP.side_stand,
+  LOCAL_MOTION_INDEX_MAP.side_walk,
+  LOCAL_MOTION_INDEX_MAP.turn_to_front,
+]);
+
 /** 頭、背、尾判定範圍之 cy 位移（畫布比例）。坐姿尾巴在骨架另有修正，淨位移與軀幹相同。 */
 function regionOffsets(pose: TouchBodyPose | undefined): { head: number; back: number; tail: number } {
-  const local = pose?.localMotionIndex ?? LOCAL_MOTION_INDEX_MAP.none;
-  const core = pose?.coreAnimIndex ?? CORE_ANIM_INDEX_MAP.idle;
+  const rawLocal = pose?.localMotionIndex ?? LOCAL_MOTION_INDEX_MAP.none;
+  const asSit = SIT_RANGE_LOCAL.has(rawLocal);
+  const local = asSit ? LOCAL_MOTION_INDEX_MAP.none : rawLocal;
+  const core = asSit ? CORE_ANIM_INDEX_MAP.sit : (pose?.coreAnimIndex ?? CORE_ANIM_INDEX_MAP.idle);
   const isLocal = local !== LOCAL_MOTION_INDEX_MAP.none;
   if (!pose || (isLocal ? POSE_LOCAL.has(local) : POSE_CORE.has(core))) return { head: 0, back: 0, tail: 0 };
   const other = pose.offsets.otherDy / ARTBOARD_SIZE;
