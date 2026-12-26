@@ -1,6 +1,6 @@
 /**
  * AC-1／AC-5：完整使用者流程（入口 → 選父母 → 配對預覽 → 一胎 → 單隻小貓 → 命名 → Home 只播 idle → 重置重現），
- * 並套用 Q3 規則③（全程不放行任何警告，Rive 棄用警告數為 0）；AC-2 之 24 槽 loaded 與 ViewModel 契約亦在此驗證。
+ * 並套用 Q3 規則③（全程不放行任何警告，Rive 棄用警告數為 0）；AC-2 之 44 槽（含側面 20 槽）loaded 與 ViewModel 契約亦在此驗證。
  * 本檔不讀取畫布像素（像素讀取會觸發 GPU 驅動警告，另於 ac2-stage-pixels.spec.ts 處理）。
  */
 import { readFileSync } from 'node:fs';
@@ -183,7 +183,7 @@ test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）
   expect(home.flow.adopted!.homeAnimation).toBe('idle');
   expect(home.stage!.isIdle).toBe(true);
   expect(home.stage!.kittenId).toBe(entry.litter.kittens[target]!.kittenId);
-  expect(home.stage!.slotStatuses.length).toBe(24);
+  expect(home.stage!.slotStatuses.length).toBe(44);
   expect(home.stage!.slotStatuses.every((s) => s.status === 'loaded')).toBe(true);
   expect(home.stage!.contractOk).toBe(true);
   expect(home.stage!.artboard).toBe('ShinuanCatRoot');

@@ -1,6 +1,6 @@
 /**
  * AC-2：真實 Rive（`shinuan_cat_core.riv`）＋瀏覽器內 1024×1024 合成之客觀驗證。
- * - 24 槽全部 `loaded`、Input 契約通過（診斷）；
+ * - 44 槽（含側面 20 槽）全部 `loaded`、Input 契約通過（診斷）；
  * - 畫布「非透明像素比例」：以瀏覽器截圖擷取舞台畫布（透明畫布疊在 `color.bg.paper` 底色上），
  *   計算與底色差異大於容差之像素比例（≈ 非透明像素比例）。Runtime 2.52.0 載入後先播約 2 秒不透明之 RIVE 標誌動畫，
  *   故先等待標誌結束（黑色像素比例 < 50%）再量測。門檻 {@link MIN_NON_TRANSPARENT_RATIO} 為開發實測後之建議值，待 PO 確認。
@@ -54,7 +54,7 @@ async function waitContentFrame(page: Page): Promise<number> {
   }
 }
 
-test('AC-2：24 槽 loaded、ViewModel 契約通過、舞台非透明像素比例高於門檻', async ({ page }) => {
+test('AC-2：44 槽 loaded、ViewModel 契約通過、舞台非透明像素比例高於門檻', async ({ page }) => {
   const watch = new ConsoleWatch(page);
   const entry = fixtureEntry('vs-core-001');
   const results: Record<string, unknown>[] = [];
@@ -68,7 +68,7 @@ test('AC-2：24 槽 loaded、ViewModel 契約通過、舞台非透明像素比�
   const measure = async (label: string): Promise<void> => {
     expect(await waitStageSettled(page)).toBe('ready');
     const stage = await vs(page, (api) => api.getStage());
-    expect(stage!.slotStatuses.filter((s) => s.status === 'loaded').length).toBe(24);
+    expect(stage!.slotStatuses.filter((s) => s.status === 'loaded').length).toBe(44);
     expect(stage!.contractOk).toBe(true);
     const contentWaitMs = await waitContentFrame(page);
     await expect.poll(() => readVm(page), { message: `${label} 清醒站立待機` }).toMatchObject({ coreAnimIndex: 0, localMotionIndex: 0, isSleeping: false });
