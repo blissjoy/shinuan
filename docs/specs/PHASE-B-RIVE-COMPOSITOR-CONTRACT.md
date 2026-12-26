@@ -207,7 +207,7 @@
 #### 3.1.1 各端鍵值規則與 R-1（`uniqueName` 單一真相來源）
 
 - **各端鍵值規則：** Web（`@rive-app/webgl2` `assetLoader`）以 `asset.name`（即槽位名稱）比對；Android 新引擎以 `uniqueName`（`<槽位名稱>-<assetId>`）比對；iOS 待 Phase C 實測後補入。三端鍵值必須由同一份常數產生。
-- **R-1（RML 明定 `assetId`）：** `assets/rive/shinuan-cat-rml/assets.rml` 的 17 個 `referenced` `ImageAsset` 依上表順序明寫 `assetId="1"`～`"17"`，使 `uniqueName` 由原始碼決定、不依賴建置時隱性指派；經 `--publish`（零腳本專案寫出未簽章 `.riv`，含浮水印）後，`rive inspect --json --all` 與輸出 sidecar 檔名須精確保留 `1..17` 不漂移。
+- **R-1（RML 明定 `assetId`）：** `assets/rive/shinuan-cat-rml/assets.rml` 的 44 個 `referenced` `ImageAsset`（上表 24 個＋§3.1.2 側面 20 個）依順序明寫 `assetId="1"`～`"44"`，使 `uniqueName` 由原始碼決定、不依賴建置時隱性指派；經 `--publish`（零腳本專案寫出未簽章 `.riv`，含浮水印）後，`rive inspect --json --all` 與輸出 sidecar 檔名須精確保留 `1..44` 不漂移。
 - **程式唯一常數：** 17 槽 `assetId`／`uniqueName` 以 `@shinuan/cat-compositor` 匯出之 `SLOT_ASSET_IDS` 與 `slotUniqueName()` 為單一真相來源；各端不得各自推算，並由單元測試鎖定與本表一致。
 
 #### 3.1.2 側面槽（#292 A-2；選配 20 槽，`assetId` 25～44）
@@ -292,14 +292,14 @@
 
 | 階段 | 檢查 | 失敗處理 |
 | --- | --- | --- |
-| 建置期（`scripts/rive-build.mjs`） | `rive verify` 為 `0 errors, 0 warnings`；`rive inspect --json --all` 之 `problems` 為 `[]`；`referenced` `ImageAsset` 恰 17 個且 `name`／`assetId`／`uniqueName` 與 R-1 常數逐一相同、無契約外 `referenced` 資產；sidecar 檔恰為 `<槽位名稱>-<assetId>.png` 17 個；結構計數（舊 Input／Condition／`BlendState1DInput` 皆 `0`、`TransitionViewModelCondition` 與 `BlendState1DViewModel` 精確數量、`CatMainVM` 13 屬性名稱與型別）相符 | 任一不符即 exit 非 0，不得覆寫 `assets/rive/` 正式產物 |
+| 建置期（`scripts/rive-build.mjs`） | `rive verify` 為 `0 errors, 0 warnings`；`rive inspect --json --all` 之 `problems` 為 `[]`；`referenced` `ImageAsset` 恰 44 個（基本 17、姿勢 7、側面 20）且 `name`／`assetId`／`uniqueName` 與 R-1 常數逐一相同、無契約外 `referenced` 資產；sidecar 檔恰為 `<槽位名稱>-<assetId>.png` 44 個；結構計數（舊 Input／Condition／`BlendState1DInput` 皆 `0`、`TransitionViewModelCondition` 與 `BlendState1DViewModel` 精確數量、`CatMainVM` 14 屬性名稱與型別）相符 | 任一不符即 exit 非 0，不得覆寫 `assets/rive/` 正式產物 |
 | 載入前（各端） | `.riv` SHA-256 與 manifest 相同（R-3）；槽位圖片存在且 PNG 結構有效 | SHA 不符時全部槽位判 `error` 且不注入；單一槽位失敗回報 `missing`／`error` 並附原因 |
-| 載入後（各端） | Web：17 槽皆 `requestedByRiv: true` 且 `status: 'loaded'`（`chest_ruff` 短毛可為 `fallback`）；Android：每個交給 Runtime 的鍵值皆有 `registered` 紀錄且無解碼失敗 | 任一不符即判換圖失敗，須於 UI 或日誌明確呈現 |
+| 載入後（各端） | Web：本次注入的 17／24／44 槽皆 `requestedByRiv: true` 且 `status: 'loaded'`（`chest_ruff` 短毛可為 `fallback`）；Android：每個交給 Runtime 的鍵值皆有 `registered` 紀錄且無解碼失敗 | 任一不符即判換圖失敗，須於 UI 或日誌明確呈現 |
 | 測試期 | 單元測試鎖定 R-1 常數與本契約表格一致；E2E／實機以像素探針確認至少 1 個高對比槽位實際換圖 | 測試失敗即阻擋合併 |
 
 **R-3（manifest＋SHA-256，fail-closed）：**
 
-1. `scripts/rive-build.mjs` 於 `--publish` 成功後輸出 `assets/rive/shinuan_cat_core.manifest.json`，至少含 `file`、`versionedFile`／`version`、`sha256`、`size`、`riveCliVersion`、`watermarked`、`signed`、17 槽 `{ name, assetId, uniqueName }` 與 13 個 ViewModel 屬性 `{ name, type }`。
+1. `scripts/rive-build.mjs` 於 `--publish` 成功後輸出 `assets/rive/shinuan_cat_core.manifest.json`，至少含 `file`、`versionedFile`／`version`、`sha256`、`size`、`riveCliVersion`、`watermarked`、`signed`、44 槽 `{ name, assetId, uniqueName }` 與 14 個 ViewModel 屬性 `{ name, type }`。
 2. **Web：** 僅於建置／測試期核對 `.riv` SHA-256（manifest 與實體檔逐位元組一致）；正式執行期不強制計算，改以**檔名帶版本號**（`shinuan_cat_core.<SHA-256 前 12 碼>.riv`，內容變動檔名必變）防止瀏覽器快取舊檔。
 3. **Android：** 維持載入前原生計算 SHA-256，不符即不注入。
 4. 多份 `.riv` 副本之 SHA-256 須一致；SHA 缺漏、格式錯誤或不一致一律判失敗，不得預設通過（fail-closed）。
