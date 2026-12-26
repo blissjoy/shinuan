@@ -344,7 +344,7 @@ describe('short_bobtail length (#391)', () => {
         writeFileSync(join(output, `edge_${coat}_${slot}.rgba`), side[slot]!.data);
       }
       const loaf = compositor.composeCatParts(appearance(coat), { includePoseSlots: true }).slots.slot_pose_loaf;
-      writeFileSync(join(output, `edge_${coat}_slot_pose_loaf.rgba`), loaf.data);
+      writeFileSync(join(output, `edge_${coat}_slot_pose_loaf.rgba`), loaf!.data);
     }
   }, 120_000);
 
@@ -367,7 +367,7 @@ describe('short_bobtail length (#391)', () => {
     // 色塊大小不變，只改邊緣形狀。
     expect(Math.abs(after / before - 1)).toBeLessThan(0.05);
     const c = createCatCompositor(pool);
-    const loaf = (coat: string) => c.composeCatParts(appearance(coat), { includePoseSlots: true }).slots.slot_pose_loaf.data;
+    const loaf = (coat: string) => c.composeCatParts(appearance(coat), { includePoseSlots: true }).slots.slot_pose_loaf!.data;
     const plain = loaf('solid'), calico = loaf('calico');
     for (let i = 3; i < plain.length; i += 4) if (plain[i] !== calico[i]) throw new Error('alpha changed');
   }, 120_000);

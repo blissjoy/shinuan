@@ -84,7 +84,7 @@ describe('快取識別', () => {
     const id = (head: string, coat: string, primary: string, secondary: string | null = null) => {
       const pet = { ...cat(coat, colors(primary, secondary)), head } as PetAppearance;
       const suffix = geneticCacheId('k', { appearance: pet }).includes('|head-bright');
-      expect('headTone' in buildCacheKeyPayload(pet, resolveVisualOptions(pet))).toBe(suffix);
+      expect('headTone' in (buildCacheKeyPayload(pet, resolveVisualOptions(pet)) as object)).toBe(suffix);
       return suffix;
     };
     for (const head of ['standard_round', 'chubby_round']) {
@@ -121,7 +121,7 @@ describe('快取識別', () => {
     for (const tail of ['fluffy_plume', 'long_straight', 'kinked_kirin', 'short_bobtail'] as const) {
       const pet = { ...light, tail } as PetAppearance;
       const plume = tail === 'fluffy_plume';
-      expect('tailFit' in buildCacheKeyPayload(pet, resolveVisualOptions(pet))).toBe(plume);
+      expect('tailFit' in (buildCacheKeyPayload(pet, resolveVisualOptions(pet)) as object)).toBe(plume);
       expect(geneticCacheId('k', { appearance: pet })).toBe(plume ? 'k|tail-plume-2' : 'k');
     }
   });
