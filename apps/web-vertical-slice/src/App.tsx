@@ -124,7 +124,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   const [notice, setNotice] = useState<string | null>(null);
   const [futureLocked, setFutureLocked] = useState(save.kind === 'future');
   const stageRef = useRef<HomeStageHandle>(null);
-  /** 側走（#292）：舞台尚未回報側面槽是否注入，固定 false（照正面方式走路）。 */
+  /** 側走（#292）：由舞台回報目前是否有完整側面圖；false 時照正面方式走路。 */
   const sideReadyRef = useRef(false);
   const homeRef = useRef<HomeController | null>(null);
   const catPosition = useMemo(() => createCatPosition(), []);
@@ -294,6 +294,9 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   }, [notice]);
 
   /** 舞台（重新）就緒：新的舞台從站立開始，重送目前姿勢與危急旗標。 */
+  const onSideReady = (ready: boolean): void => {
+    sideReadyRef.current = ready;
+  };
   const onStageReady = (): void => {
     void homeRef.current?.syncStage();
     petCare.resyncCritical();
@@ -528,6 +531,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
           catPosition={catPosition}
           drag={dragTarget}
           onStageReady={onStageReady}
+          onSideReady={onSideReady}
           onPet={(region) => void homeRef.current?.pet(region)}
           onPlay={() => void homeRef.current?.play()}
           onEat={() => void homeRef.current?.eat()}

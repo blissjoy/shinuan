@@ -309,7 +309,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const namingRef = useRef<React.ComponentRef<typeof View>>(null);
   const catPosition = useMemo(() => createCatPosition(), []);
-  /** 側走（#292）：舞台尚未回報側面槽是否注入，固定 false（照正面方式走路）。 */
+  /** 側走（#292）：由舞台回報目前是否有完整側面圖；false 時照正面方式走路。 */
   const sideReadyRef = useRef(false);
   const reduceMotionRef = useRef(reduceMotion);
   reduceMotionRef.current = reduceMotion;
@@ -377,6 +377,9 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const setCorruptBoth = (v: string | null): void => {
     corruptRef.current = v;
     setCorrupt(v);
+  };
+  const onSideReady = (ready: boolean): void => {
+    sideReadyRef.current = ready;
   };
   const onStageRect = (r: StageRect | null): void => {
     rectRef.current = r;
@@ -978,6 +981,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
             if (snapshot.justMounted) void homeRef.current?.syncStage();
           }}
           onStageRect={onStageRect}
+          onSideReady={onSideReady}
           onPet={region => void homeRef.current?.pet(region)}
           onPlay={() => void homeRef.current?.play()}
           onEat={() => void homeRef.current?.eat()}

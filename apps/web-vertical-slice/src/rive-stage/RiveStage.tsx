@@ -80,6 +80,50 @@ export function mountWithSideFallback<S extends { readonly slot: string }, T>(
   );
 }
 
+/** 一次掛載的「可用側走」狀態（#292）：依實際交給舞台的圖判斷；結束後不再回報，舊掛載晚到也不影響新的。 */
+export interface SideReadyGate {
+  readonly ready: boolean;
+  /** 記下這次交給舞台的圖；退回正面重試時以最後一次為準。 */
+  use(slots: readonly { readonly slot: string }[]): void;
+  /** 舞台已可操作：回報是否含完整側面圖。 */
+  confirm(): void;
+  /** 換貓、卸載或舞台失敗：立即回到 false。 */
+  end(): void;
+}
+
+/** 開始一次掛載，先回報 false。 */
+export function openSideReadyGate(report: (ready: boolean) => void): SideReadyGate {
+  let used: readonly { readonly slot: string }[] = [];
+  let ready = false;
+  let ended = false;
+  const set = (value: boolean): void => {
+    ready = value;
+    report(value);
+  };
+  set(false);
+  return {
+    get ready() {
+      return ready;
+    },
+    use(slots) {
+      used = slots;
+    },
+    confirm() {
+      if (!ended) set(SIDE_SLOT_NAMES.every((name) => used.some((s) => s.slot === name)));
+    },
+    end() {
+      if (ended) return;
+      ended = true;
+      set(false);
+    },
+  };
+}
+
+/** 能否寫入側走：離開側面（null）一律可以；沒有完整側面圖時不寫入，貓維持正面。 */
+export function sideWalkAllowed(gate: SideReadyGate | null, view: SideWalkView | null): boolean {
+  return view === null || gate?.ready === true;
+}
+
 function emptyInfo(kittenId: string): StageDebugInfo {
   return {
     kittenId,
@@ -113,7 +157,7 @@ export interface HomeStageHandle {
   /** 套用沒互動時的姿勢；null＝離開姿勢，回到站立。 */
   applyPose(rive: RiveValues | null): Promise<true | null>;
   setTurn(turnDir: number): Promise<true | null>;
-  /** 側走（#292）；null＝離開側面，恢復目前姿勢。 */
+  /** 側走（#292）；null＝離開側面，恢復目前姿勢。舞台沒有完整側面圖時不寫入並回 null。 */
   setSideWalk(view: SideWalkView | null): Promise<true | null>;
   /** 健康危急旗標（值由 Game Core `display.isHealthCritical` 提供）。 */
   setHealthCritical(value: boolean): Promise<true | null>;
@@ -124,6 +168,8 @@ interface StageViewProps {
   readonly stageRef?: Ref<HomeStageHandle> | undefined;
   /** 舞台（重新）就緒：呼叫端重送目前姿勢與危急旗標。 */
   readonly onReady?: (() => void) | undefined;
+  /** 目前舞台能否側走（#292）：在 onReady 之前回報；換貓、卸載或失敗時立即回報 false。 */
+  readonly onSideReady?: ((ready: boolean) => void) | undefined;
   readonly onStageTap?: ((region: TouchRegion) => void) | undefined;
 }
 
@@ -162,7 +208,7 @@ function actionPatch(index: number, region: TouchRegion | undefined): StageVmPat
   }
 }
 
-function StageView({ kitten, stageRef: handleRef, onReady, onStageTap }: StageViewProps): React.JSX.Element {
+function StageView({ kitten, stageRef: handleRef, onReady, onSideReady, onStageTap }: StageViewProps): React.JSX.Element {
   const body = resolveBodyVariant(kitten.kitten.genetics.appearance);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const stageRef = useRef<CatStage | null>(null);
@@ -171,6 +217,9 @@ function StageView({ kitten, stageRef: handleRef, onReady, onStageTap }: StageVi
   const tracking = useRef(false);
   const onReadyRef = useRef(onReady);
   onReadyRef.current = onReady;
+  const onSideReadyRef = useRef(onSideReady);
+  onSideReadyRef.current = onSideReady;
+  const sideGateRef = useRef<SideReadyGate | null>(null);
   const restoreGaze = () => {
     if (!tracking.current) return;
     tracking.current = false;
@@ -217,10 +266,13 @@ function StageView({ kitten, stageRef: handleRef, onReady, onStageTap }: StageVi
               stage.applyPose(rive);
             }),
       setTurn: (turnDir) => write((stage) => stage.setTurn(turnDir)),
-      setSideWalk: (view) => write((stage) => {
-        if (view !== null) tracking.current = false;
-        stage.setSideWalk(view);
-      }),
+      setSideWalk: (view) => {
+        if (!sideWalkAllowed(sideGateRef.current, view)) return Promise.resolve(null);
+        return write((stage) => {
+          if (view !== null) tracking.current = false;
+          stage.setSideWalk(view);
+        });
+      },
       setHealthCritical: (value) => write((stage) => stage.setHealthCritical(value)),
     };
   }, []);
@@ -231,6 +283,8 @@ function StageView({ kitten, stageRef: handleRef, onReady, onStageTap }: StageVi
     let cancelled = false;
     let stage: CatStage | null = null;
     let stopMotion: (() => void) | null = null;
+    const gate = openSideReadyGate((ready) => onSideReadyRef.current?.(ready));
+    sideGateRef.current = gate;
     let current = emptyInfo(kitten.kitten.kittenId);
     const publish = (patch: Partial<StageDebugInfo>): void => {
       current = { ...current, ...patch };
@@ -251,17 +305,20 @@ function StageView({ kitten, stageRef: handleRef, onReady, onStageTap }: StageVi
         const m0 = performance.now();
         const mounted = await mountWithSideFallback(
           slots,
-          (used) => mountCatStage({
-            canvas,
-            loadRivBytes,
-            // 側面槽名稱不在 StageSlotName 內；Rive 端依槽名注入
-            slots: used as MountStageOptions['slots'],
-            bodyShapeIndex: bodyShapeIndexOf(resolveBodyVariant(kitten.kitten.genetics.appearance)),
-            runtimeOptions: { wasmUrl, version: RIVE_RUNTIME_VERSION },
-            onAdvance: () => {
-              VS_DEBUG.advanceCount += 1;
-            },
-          }),
+          (used) => {
+            gate.use(used);
+            return mountCatStage({
+              canvas,
+              loadRivBytes,
+              // 側面槽名稱不在 StageSlotName 內；Rive 端依槽名注入
+              slots: used as MountStageOptions['slots'],
+              bodyShapeIndex: bodyShapeIndexOf(resolveBodyVariant(kitten.kitten.genetics.appearance)),
+              runtimeOptions: { wasmUrl, version: RIVE_RUNTIME_VERSION },
+              onAdvance: () => {
+                VS_DEBUG.advanceCount += 1;
+              },
+            });
+          },
           () => cancelled,
         );
         if (cancelled) {
@@ -289,6 +346,7 @@ function StageView({ kitten, stageRef: handleRef, onReady, onStageTap }: StageVi
           isIdle: idle.isIdle,
         });
         stopMotion = startLifeMotion(stage, (message) => {
+          gate.end();
           try {
             stopMotion?.();
           } catch {
@@ -300,8 +358,10 @@ function StageView({ kitten, stageRef: handleRef, onReady, onStageTap }: StageVi
           stage = null;
           publish({ phase: 'error', error: { phase: 'contract', message } });
         });
+        gate.confirm();
         onReadyRef.current?.();
       } catch (e) {
+        gate.end();
         stopMotion?.();
         stopMotion = null;
         stage?.dispose();
@@ -312,6 +372,7 @@ function StageView({ kitten, stageRef: handleRef, onReady, onStageTap }: StageVi
 
     return () => {
       cancelled = true;
+      gate.end();
       if (import.meta.env.DEV) Reflect.deleteProperty(canvas, 'readVm');
       stageRef.current = null;
       stopMotion?.();

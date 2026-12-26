@@ -181,6 +181,7 @@ export function StageBox(props: {
   snapshot: StageSnapshot | null;
   onState: (s: StageSnapshot) => void;
   onStageRect: (r: StageRect | null) => void;
+  onSideReady: (ready: boolean) => void;
   onPress?: (region: TouchRegion) => void;
   home?: HomeState;
   /** #333：拖曳貓；未提供時不能拖。 */
@@ -288,7 +289,7 @@ export function StageBox(props: {
         <CatLayer position={props.catPosition} stageWidth={stage.width} touchable>
         <CatGrab style={at(catRoomRect())} drag={props.drag} stageWidth={stage.width} onCat={(x, y) => isOnCat(x / catSide, y / catSide, tapPose())} onTap={tapCat}>
           <Pressable disabled={!props.onPress} style={StyleSheet.absoluteFill} onPress={e => tapCat(e.nativeEvent.locationX, e.nativeEvent.locationY)}>
-            <CatStage ref={props.stageRef} slots={slots} kittenKey={kittenKey} bodyShapeIndex={bodyShapeIndexOf(body)} onState={props.onState} onStageRect={props.onStageRect} />
+            <CatStage ref={props.stageRef} slots={slots} kittenKey={kittenKey} bodyShapeIndex={bodyShapeIndexOf(body)} onState={props.onState} onStageRect={props.onStageRect} onSideReady={props.onSideReady} />
           </Pressable>
         </CatGrab>
         </CatLayer>
@@ -341,6 +342,7 @@ export function HomeScreen(props: {
   snapshot: StageSnapshot | null;
   onState: (s: StageSnapshot) => void;
   onStageRect: (r: StageRect | null) => void;
+  onSideReady: (ready: boolean) => void;
   onPet: (region?: TouchRegion) => void;
   onPlay: () => void;
   onEat: () => void;
@@ -401,7 +403,7 @@ export function HomeScreen(props: {
   }
   return (
     <HomeStatusFrame {...status}>
-      <StageBox view={props.kitten} stageRef={props.stageRef} catPosition={props.catPosition} snapshot={props.snapshot} onState={props.onState} onStageRect={props.onStageRect} onPress={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPet} home={home}
+      <StageBox view={props.kitten} stageRef={props.stageRef} catPosition={props.catPosition} snapshot={props.snapshot} onState={props.onState} onStageRect={props.onStageRect} onSideReady={props.onSideReady} onPress={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPet} home={home}
         drag={homeStageTapDisabled(props.futureLocked === true) ? undefined : drag}
         care={props.care} onBowl={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onBowl} onPlay={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPlay} onBowlButton={props.onBowlButton} door={door} />
       <Text style={s.feedback} testID="home-feedback">

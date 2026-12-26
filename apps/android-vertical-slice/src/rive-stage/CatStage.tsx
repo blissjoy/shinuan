@@ -8,6 +8,7 @@
  */
 
 import type { RiveValues } from '@shinuan/pet-session';
+import { SIDE_SLOT_NAMES } from '@shinuan/cat-compositor';
 import type { SideWalkView, TouchRegion } from '@shinuan/cat-rive-bridge';
 import { forwardRef, type ComponentRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { useSystemReduceMotion } from '../platform/reduce-motion';
@@ -55,7 +56,7 @@ export interface CatStageController {
   /** 套用沒互動時的姿勢；null＝離開姿勢，回到站立（#338）。 */
   applyPose(rive: RiveValues | null): Promise<boolean | null>;
   setTurn(turnDir: number): Promise<boolean | null>;
-  /** 側走（#292）；null＝離開側面，恢復目前姿勢。不回報狀態快照，走動中會連續呼叫。 */
+  /** 側走（#292）；null＝離開側面，恢復目前姿勢。舞台沒有完整側面圖時不寫入並回 false。不回報狀態快照，走動中會連續呼叫。 */
   setSideWalk(view: SideWalkView | null): Promise<boolean | null>;
   readState(): Promise<StageState | null>;
   /** 讀回 Track 3 eyelidExprIndex／mouthExprIndex（#183，供實機驗收）。 */
@@ -69,12 +70,58 @@ export interface CatStageProps {
   bodyShapeIndex: number;
   onState?: (s: StageSnapshot) => void;
   onStageRect?: (rect: StageRect | null) => void;
+  /** 目前舞台能否側走（#292）：在 `justMounted` 之前回報；換貓、卸載或失敗時立即回報 false。 */
+  onSideReady?: (ready: boolean) => void;
 }
 
 type Handle = StageHandle<RiveFile, ViewModelInstance>;
 
+/** 一次掛載的「可用側走」狀態（#292）：依實際交給舞台的圖判斷；結束後不再回報，舊掛載晚到也不影響新的。 */
+export interface SideReadyGate {
+  readonly ready: boolean;
+  /** 記下這次交給舞台的圖；退回正面重試時以最後一次為準。 */
+  use(slots: readonly { readonly slot: string }[]): void;
+  /** 舞台已可操作：回報是否含完整側面圖。 */
+  confirm(): void;
+  /** 換貓、卸載或舞台失敗：立即回到 false。 */
+  end(): void;
+}
+
+/** 開始一次掛載，先回報 false。 */
+export function openSideReadyGate(report: (ready: boolean) => void): SideReadyGate {
+  let used: readonly { readonly slot: string }[] = [];
+  let ready = false;
+  let ended = false;
+  const set = (value: boolean): void => {
+    ready = value;
+    report(value);
+  };
+  set(false);
+  return {
+    get ready() {
+      return ready;
+    },
+    use(slots) {
+      used = slots;
+    },
+    confirm() {
+      if (!ended) set(SIDE_SLOT_NAMES.every((name) => used.some((s) => s.slot === name)));
+    },
+    end() {
+      if (ended) return;
+      ended = true;
+      set(false);
+    },
+  };
+}
+
+/** 能否寫入側走：離開側面（null）一律可以；沒有完整側面圖時不寫入，貓維持正面。 */
+export function sideWalkAllowed(gate: SideReadyGate | null, view: SideWalkView | null): boolean {
+  return view === null || gate?.ready === true;
+}
+
 export const CatStage = forwardRef<CatStageController, CatStageProps>(function CatStage(
-  { slots, kittenKey, bodyShapeIndex, onState, onStageRect },
+  { slots, kittenKey, bodyShapeIndex, onState, onStageRect, onSideReady },
   ref,
 ) {
   const [stage, setStage] = useState<Handle | null>(null);
@@ -98,6 +145,7 @@ export const CatStage = forwardRef<CatStageController, CatStageProps>(function C
           previous = now;
         } catch (error) {
           clearInterval(timer);
+          sideGateRef.current?.end();
           const message = error instanceof Error ? error.message : String(error);
           onStateRef.current?.({
             kittenKey, status: 'error', coreAnimIndex: null, isSleeping: null,
@@ -115,11 +163,14 @@ export const CatStage = forwardRef<CatStageController, CatStageProps>(function C
     };
   }, [stage, reduced, kittenKey]);
   const handleRef = useRef<Handle | null>(null);
+  const sideGateRef = useRef<SideReadyGate | null>(null);
   const viewRef = useRef<ComponentRef<typeof View>>(null);
   const onStateRef = useRef(onState);
   const onRectRef = useRef(onStageRect);
+  const onSideReadyRef = useRef(onSideReady);
   onStateRef.current = onState;
   onRectRef.current = onStageRect;
+  onSideReadyRef.current = onSideReady;
 
   const emit = useCallback((s: StageSnapshot) => onStateRef.current?.(s), []);
 
@@ -130,6 +181,8 @@ export const CatStage = forwardRef<CatStageController, CatStageProps>(function C
     }
     let cancelled = false;
     let mine: Handle | null = null;
+    const gate = openSideReadyGate((ready) => onSideReadyRef.current?.(ready));
+    sideGateRef.current = gate;
     emit({ kittenKey, status: 'loading', coreAnimIndex: null, isSleeping: null, error: null });
     void (async () => {
       try {
@@ -137,7 +190,10 @@ export const CatStage = forwardRef<CatStageController, CatStageProps>(function C
         const h = await mountWithSideFallback(
           slots,
           // 側面槽同樣以 fileUri 載入；mountStage 依槽名決定要注入哪些
-          (used) => mountStage({ rivBytes, slots: used as readonly EncodedSlot[], bodyShapeIndex }, riveFactory),
+          (used) => {
+            gate.use(used);
+            return mountStage({ rivBytes, slots: used as readonly EncodedSlot[], bodyShapeIndex }, riveFactory);
+          },
           () => cancelled,
         );
         if (cancelled) {
@@ -150,10 +206,12 @@ export const CatStage = forwardRef<CatStageController, CatStageProps>(function C
         const st = await h.readState();
         if (!cancelled) {
           STAGE_TIMING.endStage('ready', kittenKey); // #182：舞台就緒（stageReadyAfterAdoptMs 終點）
+          gate.confirm();
           emit({ kittenKey, status: 'ready', justMounted: true, ...st, error: null });
         }
       } catch (e) {
         if (cancelled) return;
+        gate.end();
         STAGE_TIMING.endStage('error', kittenKey);
         const phase = e instanceof StageError ? e.phase : 'unknown';
         const message = e instanceof Error ? e.message : String(e);
@@ -162,6 +220,7 @@ export const CatStage = forwardRef<CatStageController, CatStageProps>(function C
     })();
     return () => {
       cancelled = true;
+      gate.end();
       setStage(null);
       if (handleRef.current === mine) handleRef.current = null;
       if (mine) void mine.dispose();
@@ -219,7 +278,8 @@ export const CatStage = forwardRef<CatStageController, CatStageProps>(function C
       },
       async setSideWalk(view) {
         const h = handleRef.current;
-        return h ? h.setSideWalk(view) : null;
+        if (!h) return null;
+        return sideWalkAllowed(sideGateRef.current, view) ? h.setSideWalk(view) : false;
       },
       async readState() {
         const h = handleRef.current;
