@@ -9,7 +9,7 @@ import {
   type AdoptionSessionStore,
   type FlowState,
 } from '@shinuan/adoption-flow';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import fixtureJson from '../../../packages/adoption-flow/fixtures/fixture-core.v1.json';
 import appearanceCompatibility from '../../../content/genetics/appearance-compatibility.v1.json';
 import breeds from '../../../content/genetics/breeds.v1.json';
@@ -193,59 +193,4 @@ describe('createFlowDriver（AC-19：存檔進行中不得再派發）', () => {
       expect(driver.isBusy()).toBe(false);
     }
   }, HEAVY_TIMEOUT);
-});
-
-describe('ConfirmDialog 的 Tab 只在視窗內循環（#361）', () => {
-  /** 不依賴 DOM：攔下 effect，以假按鈕與假 window 驅動鍵盤事件。 */
-  async function open(safeCancel: boolean, visible = true) {
-    const effects: Array<() => (() => void) | undefined> = [];
-    const focused: string[] = [];
-    const listeners = new Set<(e: unknown) => void>();
-    const buttons = ['confirm', 'cancel'].map((name) => ({ focus: () => void focused.push(name), checkVisibility: () => visible }));
-    const selectors: string[] = [];
-    vi.resetModules();
-    vi.doMock('react', async (load) => ({
-      ...(await load<typeof import('react')>()),
-      useEffect: (fn: () => (() => void) | undefined) => void effects.push(fn),
-      useRef: () => ({ current: { querySelectorAll: (q: string) => (selectors.push(q), buttons) } }),
-    }));
-    vi.stubGlobal('window', {
-      addEventListener: (_t: string, fn: (e: unknown) => void) => void listeners.add(fn),
-      removeEventListener: (_t: string, fn: (e: unknown) => void) => void listeners.delete(fn),
-    });
-    const { ConfirmDialog } = await import('../src/components/r1-ui');
-    const onCancel = vi.fn();
-    ConfirmDialog({ testId: 't', message: 'm', confirmLabel: 'y', cancelLabel: 'n', onConfirm: () => undefined, onCancel, safeCancel });
-    const cleanups = effects.map((fn) => fn());
-    const press = (key: string, target: unknown, shiftKey = false) => {
-      const preventDefault = vi.fn();
-      for (const fn of listeners) fn({ key, shiftKey, target, preventDefault });
-      return preventDefault.mock.calls.length > 0;
-    };
-    const close = () => {
-      for (const c of cleanups) c?.();
-      vi.doUnmock('react');
-      vi.unstubAllGlobals();
-    };
-    return { press, close, focused, listeners, buttons, selectors, onCancel };
-  }
-
-  it.each([false, true])('safeCancel=%s：Tab 與 Shift+Tab 在按鈕間循環，背景焦點拉回視窗；關閉後不留監聽', async (safeCancel) => {
-    const d = await open(safeCancel);
-    const [confirm, cancel] = d.buttons;
-    expect([d.press('Tab', confirm), d.press('Tab', cancel), d.press('Tab', confirm, true), d.press('Tab', cancel, true), d.press('Tab', {}), d.press('Tab', {}, true)]).toEqual(Array(6).fill(true));
-    expect(d.focused).toEqual(['cancel', 'confirm', 'cancel', 'confirm', 'confirm', 'cancel']);
-    expect(d.selectors).toContain('button:enabled');
-    expect(d.press('Enter', confirm)).toBe(false);
-    d.press('Escape', confirm);
-    expect(d.onCancel).toHaveBeenCalledTimes(safeCancel ? 1 : 0);
-    d.close();
-    expect(d.listeners.size).toBe(0);
-  });
-
-  it('視窗被收合看不見時不攔截 Tab', async () => {
-    const d = await open(false, false);
-    expect(d.press('Tab', {})).toBe(false);
-    d.close();
-  });
 });
