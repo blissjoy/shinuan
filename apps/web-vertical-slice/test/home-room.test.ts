@@ -110,5 +110,8 @@ describe('側走接線（#292）', () => {
     expect(screens).toContain('const LIFT_PERCENT = (catRoomRect().height / (HOME_ROOM_VIEW.bottom - HOME_ROOM_VIEW.top)) * 100;');
     expect(screens).toContain('${y * 100 - (grounded === true ? 0 : lift * LIFT_PERCENT)}%');
     expect(screens).toContain('<CatLayer position={props.catPosition} grounded>');
+    // 提示圖另依耳型上移（#333），與手機共用 cueEarLift
+    expect(screens).toContain('cueEarLift(cueEars, x) * 100');
+    expect(screens).toContain('maxOffset={CUE_MAX_OFFSET} cueEars={kitten.kitten.genetics.appearance.ears}>');
   });
 });

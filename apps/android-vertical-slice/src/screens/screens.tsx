@@ -28,6 +28,7 @@ import {
   catRegionAt,
   catRoomRect,
   createHomeDrag,
+  cueEarLift,
   cueRoomRect,
   furnitureImageRect,
   homeBowls,
@@ -129,19 +130,20 @@ function YarnBall(props: { prop: HomeProp; rolling: boolean; sleeping: boolean; 
   );
 }
 
-/** 跟著貓移動的一層；只改動畫值，走動時不重繪整個首頁。`grounded` 的內容在貓離地時隱藏。 */
-function CatLayer(props: { position: CatPosition; stageWidth: number; maxOffset?: number; grounded?: boolean; touchable?: boolean; children: React.ReactNode }): React.JSX.Element {
-  const { position, stageWidth, maxOffset, grounded } = props;
+/** 跟著貓移動的一層；只改動畫值，走動時不重繪整個首頁。`grounded` 的內容在貓離地時隱藏；`cueEars` 讓提示圖避開耳尖。 */
+function CatLayer(props: { position: CatPosition; stageWidth: number; maxOffset?: number; grounded?: boolean; cueEars?: string; touchable?: boolean; children: React.ReactNode }): React.JSX.Element {
+  const { position, stageWidth, maxOffset, grounded, cueEars } = props;
   const { height } = homeStageSize(stageWidth);
   const catSide = toStageRect(catRoomRect(), stageWidth).width;
-  const { translateX, translateY, opacity } = React.useRef({ translateX: new Animated.Value(0), translateY: new Animated.Value(0), opacity: new Animated.Value(1) }).current;
+  const { translateX, translateY, earRaise, opacity } = React.useRef({ translateX: new Animated.Value(0), translateY: new Animated.Value(0), earRaise: new Animated.Value(0), opacity: new Animated.Value(1) }).current;
   React.useLayoutEffect(() => position.subscribe(({ x, y, airborne, lift }) => {
     translateX.setValue(Math.min(x, maxOffset ?? x) * stageWidth);
+    earRaise.setValue(cueEars === undefined ? 0 : -cueEarLift(cueEars, x) * height);
     // 側走外加高度（#292）：貓圖與提示圖上移，影子留在地面
     translateY.setValue(y * height - (grounded === true ? 0 : lift * catSide));
     if (grounded === true) opacity.setValue(airborne ? 0 : 1);
-  }), [position, stageWidth, height, catSide, maxOffset, grounded, translateX, translateY, opacity]);
-  return <Animated.View pointerEvents={props.touchable === true ? 'box-none' : 'none'} style={[StyleSheet.absoluteFill, { opacity, transform: [{ translateX }, { translateY }] }]}>{props.children}</Animated.View>;
+  }), [position, stageWidth, height, catSide, maxOffset, grounded, cueEars, translateX, translateY, earRaise, opacity]);
+  return <Animated.View pointerEvents={props.touchable === true ? 'box-none' : 'none'} style={[StyleSheet.absoluteFill, { opacity, transform: [{ translateX }, { translateY }, { translateY: earRaise }] }]}>{props.children}</Animated.View>;
 }
 
 /** 按在貓身上時接管手勢（#333）：移動超過門檻就拖曳貓且頁面不捲動，否則照原本的點擊處理；點擊座標相對於這一塊。 */
@@ -308,7 +310,7 @@ export function StageBox(props: {
           </CatGrab>
         ) : null}
         {props.onPlay ? <Pressable style={at(BALL_TAP_RECT)} onPress={props.onPlay} accessibilityRole="button" accessibilityLabel="毛線球" testID="btn-toy_ball_yarn" /> : null}
-        {cue && <CatLayer position={props.catPosition} stageWidth={stage.width} maxOffset={CUE_MAX_OFFSET}>
+        {cue && <CatLayer position={props.catPosition} stageWidth={stage.width} maxOffset={CUE_MAX_OFFSET} cueEars={props.view.kitten.genetics.appearance.ears}>
           <View style={at(cueRoomRect(true))}>
             <Image source={cue} style={s.cueImage} resizeMode="contain" />
           </View>

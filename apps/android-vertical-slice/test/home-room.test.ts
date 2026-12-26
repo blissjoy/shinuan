@@ -152,6 +152,9 @@ describe('側走接線（#292）', () => {
     expect(uiSource).toContain('translateY.setValue(y * height - (grounded === true ? 0 : lift * catSide));');
     expect(uiSource).toContain('const catSide = toStageRect(catRoomRect(), stageWidth).width;');
     expect(uiSource).toContain('<CatLayer position={props.catPosition} stageWidth={stage.width} grounded>');
+    // 提示圖另依耳型上移（#333），與網頁共用 cueEarLift
+    expect(uiSource).toContain('-cueEarLift(cueEars, x) * height');
+    expect(uiSource).toContain('maxOffset={CUE_MAX_OFFSET} cueEars={props.view.kitten.genetics.appearance.ears}>');
   });
 
   it('側走中點貓用點擊當下的側面姿勢', () => {
