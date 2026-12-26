@@ -30,7 +30,7 @@ describe('深色貓的鼻頭顯示色', () => {
     ['巧克力', 'solid', '#523A2C', '#3A2A20', '#5C4338', '#8A6454'],
     ['藍灰', 'solid', '#7C8690', '#5F6870', '#6E7782', null],
     ['橘', 'solid', '#DF7D38', '#A8572A', '#E89993', null],
-    ['重點色（取次色）', 'colorpoint', '#F0E2CE', '#5C3D2E', '#4A3728', '#8E6A4D'],
+    ['重點色（不啟用）', 'colorpoint', '#F0E2CE', '#5C3D2E', '#4A3728', null],
     ['燕尾（白口鼻）', 'bicolor_tuxedo', '#2B2B2B', '#FFFFFF', '#2E2B2B', null],
     ['三花（白口鼻）', 'calico', '#2B2B2B', '#DF7D38', '#2E2B2B', null],
   ])('%s', (_name, coat, primary, secondary, hex, expected) => {
@@ -68,7 +68,7 @@ describe('快取識別', () => {
     expect(geneticCacheId('k', { appearance: light })).toBe('k');
   });
 
-  it('沒有鼻色資料的重點色使用預設鼻色，提亮後識別也改變', () => {
-    expect(geneticCacheId('k', { appearance: cat('colorpoint', colors('#F0E2CE', '#5C3D2E')) })).toBe('k|nose-shown-#8E6A4D');
+  it('重點色不提亮，識別與改動前相同', () => {
+    expect(geneticCacheId('k', { appearance: cat('colorpoint', colors('#F0E2CE', '#5C3D2E')) })).toBe('k');
   });
 });

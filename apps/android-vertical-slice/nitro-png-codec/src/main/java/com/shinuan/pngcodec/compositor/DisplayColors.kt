@@ -29,15 +29,11 @@ internal object DisplayColors {
 
   /**
    * 鼻頭上色用的顏色；不需要提亮時原樣回傳 [nose]。[coatPattern] 須為解析後的花色。
-   * 重點色的口鼻取次色；雙色燕尾與三花的口鼻是白毛，不啟用。
+   * 雙色燕尾與三花的口鼻是白毛，不啟用；重點色的臉比次色亮，較深的鼻頭已看得清楚，也不啟用（M-391-6）。
    */
-  fun nose(coatPattern: String, primary: Rgb255, secondary: Rgb255?, nose: Rgb255): Rgb255 {
-    val face = when (coatPattern) {
-      "bicolor_tuxedo", "calico" -> return nose
-      "colorpoint" -> secondary ?: primary
-      else -> primary
-    }
-    val faceLuma = luma(face)
+  fun nose(coatPattern: String, primary: Rgb255, nose: Rgb255): Rgb255 {
+    if (coatPattern == "bicolor_tuxedo" || coatPattern == "calico" || coatPattern == "colorpoint") return nose
+    val faceLuma = luma(primary)
     if (faceLuma >= DARK_FACE_LUMA) return nose
     val target = faceLuma + DARK_FACE_CONTRAST
     return if (luma(nose) < target) lift(nose, target) else nose

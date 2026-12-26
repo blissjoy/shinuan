@@ -31,10 +31,13 @@ function lift(c: Rgb255, target: number): Rgb255 {
   };
 }
 
-/** 口鼻處的毛色；雙色燕尾與三花的口鼻是白毛，回傳 `null`（不啟用）。 */
+/**
+ * 口鼻處的毛色；`null` 表示不啟用：雙色燕尾與三花的口鼻是白毛；
+ * 重點色的臉比次色亮，原本較深的鼻頭已看得清楚，提亮反而融入（裁定 M-391-6）。
+ */
 function faceHex(coatPattern: string, colors: PetAppearance['colorParams']): string | null {
-  if (coatPattern === 'bicolor_tuxedo' || coatPattern === 'calico') return null;
-  return coatPattern === 'colorpoint' ? (colors.secondaryHex ?? colors.primaryHex) : colors.primaryHex;
+  if (coatPattern === 'bicolor_tuxedo' || coatPattern === 'calico' || coatPattern === 'colorpoint') return null;
+  return colors.primaryHex;
 }
 
 /**

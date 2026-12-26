@@ -70,7 +70,7 @@ class PosePointTest {
     listOf("chocolate", "solid", "#523A2C", "#3A2A20", "#5C4338", "#8A6454"),
     listOf("blue_gray", "solid", "#7C8690", "#5F6870", "#6E7782", "#6E7782"),
     listOf("orange", "solid", "#DF7D38", "#A8572A", "#E89993", "#E89993"),
-    listOf("colorpoint", "colorpoint", "#F0E2CE", "#5C3D2E", "#4A3728", "#8E6A4D"),
+    listOf("colorpoint", "colorpoint", "#F0E2CE", "#5C3D2E", "#4A3728", "#4A3728"),
     listOf("tuxedo", "bicolor_tuxedo", "#2B2B2B", "#FFFFFF", "#2E2B2B", "#2E2B2B"),
     listOf("calico", "calico", "#2B2B2B", "#DF7D38", "#2E2B2B", "#2E2B2B"),
   )
@@ -78,15 +78,13 @@ class PosePointTest {
   private operator fun <T> List<T>.component6(): T = this[5]
 
   @Test fun noseDisplayColors() {
-    for ((id, coat, primary, secondary, nose, expected) in noseCases) {
+    for ((id, coat, primary, _, nose, expected) in noseCases) {
       assertEquals(id, parseHex(expected, id),
-        DisplayColors.nose(coat, parseHex(primary, id), parseHex(secondary, id), parseHex(nose, id)))
+        DisplayColors.nose(coat, parseHex(primary, id), parseHex(nose, id)))
     }
     // 純黑鼻頭沒有色相可放大，直接混入白色。
     val black = Rgb255(0, 0, 0)
-    assertEquals(Rgb255(45, 45, 45), DisplayColors.nose("solid", black, null, black))
-    // 重點色沒有次色時取主色。
-    assertEquals(Rgb255(45, 45, 45), DisplayColors.nose("colorpoint", black, null, black))
+    assertEquals(Rgb255(45, 45, 45), DisplayColors.nose("solid", black, black))
   }
 
   @Test fun nosesMatchTypeScript() {
