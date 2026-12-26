@@ -308,6 +308,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const homeRef = useRef<HomeController | null>(null);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const namingRef = useRef<React.ComponentRef<typeof View>>(null);
+  const namingScroll = useMemo(() => createNamingScroll(() => scrollRef.current?.scrollTo({ y: 0, animated: false })), []);
   const catPosition = useMemo(() => createCatPosition(), []);
   const reduceMotionRef = useRef(reduceMotion);
   reduceMotionRef.current = reduceMotion;
@@ -868,6 +869,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   }, [route, busy, flow.step, flow.session]);
 
   const screen = screenOf(route, flow);
+  useEffect(() => namingScroll.screen(screen), [namingScroll, screen]);
   // D1／D4：無「開始領養」頁；育兒房左上 ← 由 LitterRoomScreen 自行處理（確認框），故此處不提供上一步。
   const backAllowed: Record<string, (() => void) | null> = {
     ENTRY: null,
@@ -1021,8 +1023,12 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const noTitleBar = screen === 'ADOPTED';
   /** 命名時鍵盤彈出會縮小畫面：捲到整個命名視窗（含底部兩個按鈕）都看得到。 */
   const revealNaming = ({ nativeEvent }: LayoutChangeEvent): void => {
+    if (screen !== 'NAMING') {
+      namingScroll.layout();
+      return;
+    }
     const content = scrollRef.current?.getInnerViewRef();
-    if (screen !== 'NAMING' || !content) return;
+    if (!content) return;
     const visible = nativeEvent.layout.height;
     namingRef.current?.measureLayout(content, (_x, y, _w, h) => {
       scrollRef.current?.scrollTo({ y: Math.max(0, y + h + 12 - visible), animated: false });
@@ -1041,7 +1047,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       )}
       {allowed && testMode ? <TestModeBanner /> : null}
       {corrupt !== null ? <CorruptRecordNotice reason={corrupt} disabled={busy} onClear={() => void clearCorrupt()} /> : null}
-      <ScrollView ref={scrollRef} onLayout={revealNaming} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={scrollRef} onLayout={revealNaming} onScrollBeginDrag={namingScroll.drag} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {error && screen !== 'NAMING' ? <ErrorBox message={error} testID="flow-error" /> : null}
         <View pointerEvents={locked ? 'none' : 'auto'} testID="body-lock" accessibilityState={{ busy: locked }}>
           {body}
@@ -1091,6 +1097,33 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       </ScrollView>
     </View>
   );
+}
+
+/**
+ * #390 K-2：離開命名畫面後回到頂端；鍵盤較晚收起造成的版面變化也回頂端，直到玩家自己捲動。
+ * 不依賴 React Native（test/naming-scroll.test.ts 直接執行原文）。
+ */
+function createNamingScroll(scrollTop: () => void) {
+  let wasNaming = false;
+  let pinTop = false;
+  return {
+    screen(id: string): void {
+      if (id === 'NAMING') {
+        wasNaming = true;
+        pinTop = false;
+      } else if (wasNaming) {
+        wasNaming = false;
+        pinTop = true;
+        scrollTop();
+      }
+    },
+    layout(): void {
+      if (pinTop) scrollTop();
+    },
+    drag(): void {
+      pinTop = false;
+    },
+  };
 }
 
 /** 一胎摘要用：取前 16 字元避免 read／日誌過長。 */
