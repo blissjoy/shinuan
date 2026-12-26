@@ -30,6 +30,8 @@ const io = vi.hoisted(() => ({
   /** 每次下載前呼叫，可用來暫停或拋錯。 */
   onFetch: (async () => undefined) as (file: string) => Promise<void>,
   sideUrls: {} as Record<string, string>,
+  /** 雜湊 → 原始像素。 */
+  encoded: new Map<string, Uint8Array>(),
 }));
 
 /** 編碼成「寬 + 像素雜湊」，方便比對又不必真的壓縮。 */
@@ -46,7 +48,11 @@ vi.mock('../src/compositing/browser-codec', () => ({
     const p = pngjs.PNG.sync.read(Buffer.from(bytes));
     return { width: p.width, height: p.height, data: new Uint8Array(p.data.buffer, p.data.byteOffset, p.data.byteLength) };
   },
-  encodePng: async (img: RgbaImage) => new TextEncoder().encode(digest(img)),
+  encodePng: async (img: RgbaImage) => {
+    const key = digest(img);
+    io.encoded.set(key, img.data.slice());
+    return new TextEncoder().encode(key);
+  },
   rgbaToObjectUrl: async () => 'blob:test',
 }));
 
@@ -67,7 +73,7 @@ function cat(kittenId: string, over: Record<string, string> = {}): KittenView {
     head: 'standard_round',
     ears: 'pointed_medium',
     eyes: 'almond',
-    pupilColor: 'odd_eyes',
+    pupilColor: 'heterochromia_blue_gold',
     coatPattern: 'calico',
     tail: 'long_straight',
     body: 'normal',
@@ -196,6 +202,39 @@ describe('啟用', () => {
     const big = await getStageImages(SHORT, { enabled: true, resolution: 1024 });
     expect(text(big.sideSlots).slot_side_torso).toMatch(/^1024:/);
     expect(text(on.sideSlots).slot_side_torso).toMatch(/^512:/);
+  }, 60_000);
+});
+
+describe('異色瞳', () => {
+  /** 回傳左右側面睜眼槽的原始像素（測試的「編碼」只存雜湊，另由 io.encoded 取回影像）。 */
+  async function sideEyes(pupilColor: string): Promise<Record<'right' | 'left', Uint8Array>> {
+    const images = await getStageImages(cat(`eyes-${pupilColor}`, { pupilColor }), { enabled: true, resolution: 512 });
+    const slots = text(images.sideSlots);
+    return { right: io.encoded.get(slots.slot_side_eye_open_right!)!, left: io.encoded.get(slots.slot_side_eye_open_left!)! };
+  }
+
+  it('朝右近側（大眼）為藍、遠側為金；朝左相反', async () => {
+    const hetero = await sideEyes('heterochromia_blue_gold');
+    const blue = await sideEyes('sapphire');
+    const gold = await sideEyes('amber');
+    /** 與單色貓逐像素比對，只數藍、金兩版不同的虹膜像素。 */
+    const count = (side: 'right' | 'left') => {
+      const n = { blue: 0, gold: 0 };
+      const same = (a: Uint8Array, i: number) => [0, 1, 2, 3].every((c) => hetero[side][i + c] === a[i + c]);
+      for (let i = 0; i < hetero[side].length; i += 4) {
+        const isBlue = same(blue[side], i);
+        const isGold = same(gold[side], i);
+        if (isBlue && !isGold) n.blue += 1;
+        if (isGold && !isBlue) n.gold += 1;
+      }
+      return n;
+    };
+    const right = count('right');
+    const left = count('left');
+    expect(right.gold).toBeGreaterThan(0);
+    expect(right.blue).toBeGreaterThan(right.gold);
+    expect(left.blue).toBeGreaterThan(0);
+    expect(left.gold).toBeGreaterThan(left.blue);
   }, 60_000);
 });
 
