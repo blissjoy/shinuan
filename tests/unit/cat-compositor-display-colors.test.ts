@@ -9,6 +9,7 @@ import {
   liftedNoseHex,
   resolveVisualOptions,
 } from '../../packages/cat-compositor/src/index';
+import { headTone } from '../../packages/cat-compositor/src/display-colors';
 
 const colors = (primaryHex: string, secondaryHex: string | null = null): PetAppearance['colorParams'] => ({
   primaryHex,
@@ -72,10 +73,37 @@ describe('快取識別', () => {
     const tux = (head: string) => ({ ...cat('bicolor_tuxedo', colors('#2B2B2B', '#FFFFFF')), head }) as PetAppearance;
     const round = tux('standard_round');
     expect(buildCacheKeyPayload(round, resolveVisualOptions(round))).toMatchObject({ maskEdges: ['chin'] });
-    expect(geneticCacheId('k', { appearance: round })).toBe('k|edge-chin');
+    expect(geneticCacheId('k', { appearance: round })).toBe('k|edge-chin|head-bright');
     for (const head of ['flat_face', 'chubby_round', 'square_muzzle']) {
       expect(buildCacheKeyPayload(tux(head), resolveVisualOptions(tux(head)))).not.toHaveProperty('maskEdges');
-      expect(geneticCacheId('k', { appearance: tux(head) })).toBe('k');
+      expect(geneticCacheId('k', { appearance: tux(head) })).toBe(head === 'chubby_round' ? 'k|head-bright' : 'k');
+    }
+  });
+
+  it('毛底偏暗的兩種頭型只在有淺色毛時提亮，識別隨之改變', () => {
+    const id = (head: string, coat: string, primary: string, secondary: string | null = null) => {
+      const pet = { ...cat(coat, colors(primary, secondary)), head } as PetAppearance;
+      const suffix = geneticCacheId('k', { appearance: pet }).includes('|head-bright');
+      expect('headTone' in buildCacheKeyPayload(pet, resolveVisualOptions(pet))).toBe(suffix);
+      return suffix;
+    };
+    for (const head of ['standard_round', 'chubby_round']) {
+      expect(id(head, 'solid', '#F7F4EE')).toBe(true);
+      expect(id(head, 'solid', '#EBCFA8')).toBe(true);
+      expect(id(head, 'calico', '#DF7D38', '#2B2B2B')).toBe(true);
+      expect(id(head, 'tortoiseshell', '#2B2B2B', '#F0E2CE')).toBe(true);
+      expect(id(head, 'solid', '#DF7D38')).toBe(false);
+      expect(id(head, 'solid', '#D9A760')).toBe(false);
+      expect(id(head, 'solid', '#2B2B2B', '#FFFFFF')).toBe(false);
+    }
+    for (const head of ['flat_face', 'square_muzzle']) expect(id(head, 'solid', '#F7F4EE')).toBe(false);
+  });
+
+  it('頭部明度換算只提亮、不反轉，兩端不變', () => {
+    expect([0, 140, 201, 236, 255].map(headTone)).toEqual([0, 198, 222, 236, 255]);
+    for (let l = 1; l < 256; l++) {
+      expect(headTone(l)).toBeGreaterThanOrEqual(headTone(l - 1));
+      expect(headTone(l)).toBeGreaterThanOrEqual(l);
     }
   });
 

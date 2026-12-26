@@ -90,27 +90,32 @@ class CatCompositorCore(val pool: CatAssetPool) {
     return mask
   }
 
+  /** 頭部毛底偏暗的頭型，淺色毛改用提亮的查表；其他部位與顏色照原樣（#391）。[ref] 第 255 格為判斷深淺用的毛色。 */
+  private fun toned(part: String, variant: String, lut: ColorLut, ref: ColorLut = lut): ColorLut =
+    if (part == "head" && DisplayColors.brightensHead(variant, ref.r[255].toDouble(), ref.g[255].toDouble(), ref.b[255].toDouble())) headLut(lut) else lut
+
   private fun composeFur(p: PreparedCat, part: String, variant: String, token: CancelToken): RgbaImage {
     val plan = pool.furPlan(part, variant, token)
     val out = plan.template.copyOf()
     val pattern = p.resolved.coatPattern
     val maskLayers = C.PATTERN_MASK_LAYERS.getValue(pattern)
     val paws = if (pattern == "colorpoint" && part == "body_torso") posePaws[variant] else null
+    val base = toned(part, variant, p.primaryLut)
+    val second = p.secondLut?.let { toned(part, variant, it, if (pattern == "starry_rare") p.primaryLut else it) }
     if (paws != null) {
       val socks = plan.masks.getValue("mask_bicolor_tuxedo")
-      runLerp(plan, out, p.primaryLut, requireNotNull(p.secondLut), pawMask(plan, socks, paws), C.PATTERN_STRENGTH.getValue(pattern))
+      runLerp(plan, out, base, requireNotNull(second), pawMask(plan, socks, paws), C.PATTERN_STRENGTH.getValue(pattern))
     } else if (!C.PATTERN_APPLICABLE_PARTS.getValue(pattern).contains(part)) {
-      runSolid(plan, out, p.primaryLut)
+      runSolid(plan, out, base)
     } else if (p.calico != null) {
       val maskA = shownMask(plan, pattern, part, variant, maskLayers[0])
       val maskB = shownMask(plan, pattern, part, variant, maskLayers[1])
-      if (maskA == null && maskB == null) runSolid(plan, out, p.primaryLut)
-      else runCalico(plan, out, p.calico.white, p.calico.a, p.calico.b, maskA, maskB, C.PATTERN_STRENGTH.getValue("calico"))
+      if (maskA == null && maskB == null) runSolid(plan, out, base)
+      else runCalico(plan, out, toned(part, variant, p.calico.white), base, toned(part, variant, p.calico.b), maskA, maskB, C.PATTERN_STRENGTH.getValue("calico"))
     } else {
       val mask = shownMask(plan, pattern, part, variant, maskLayers[0])
-      val second = p.secondLut
-      if (mask == null || second == null || pattern == "solid") runSolid(plan, out, p.primaryLut)
-      else runLerp(plan, out, p.primaryLut, second, mask, C.PATTERN_STRENGTH.getValue(pattern))
+      if (mask == null || second == null || pattern == "solid") runSolid(plan, out, base)
+      else runLerp(plan, out, base, second, mask, C.PATTERN_STRENGTH.getValue(pattern))
     }
     return RgbaImage(plan.width, plan.height, out)
   }

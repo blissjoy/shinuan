@@ -133,6 +133,14 @@ class PosePointTest {
         assertSame("edge_tuxedo_$slot", img)
         compared++
       }
+      for (coat in listOf("solid", "calico")) {
+        val light = cat.copy(head = "chubby_round", coatPattern = coat, primaryHex = if (coat == "solid") "#EBCFA8" else cat.primaryHex)
+        engine.composeStageSlots("light_$coat", light, includePoseSlots = false) { slot, img ->
+          if (slot != "slot_head") return@composeStageSlots
+          assertSame("edge_light_${coat}_$slot", img)
+          compared++
+        }
+      }
       for (coat in listOf("calico", "tortoiseshell")) {
         val posed = cat.copy(head = "flat_face", coatPattern = coat)
         engine.composeStageSlots(coat, posed, includePoseSlots = true) { slot, img ->
@@ -146,7 +154,7 @@ class PosePointTest {
           compared++
         }
       }
-      assertEquals(9, compared)
+      assertEquals(11, compared)
     }
   }
 

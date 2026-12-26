@@ -3,7 +3,7 @@
  */
 
 import type { PetAppearance, PigmentedFeatureColor } from '../../contracts/src/index';
-import { liftedNoseHex } from './display-colors';
+import { hasBrightHead, liftedNoseHex } from './display-colors';
 import { maskEdgeTags } from './mask-edges';
 import { resolveVisualOptions, type ExtendedVisualOptions } from './options';
 
@@ -33,13 +33,14 @@ function shownColorSuffix(appearance: PetAppearance, options: ExtendedVisualOpti
   const { coatPattern, noseColor } = resolveVisualOptions(appearance, options);
   const shown = liftedNoseHex(coatPattern, appearance.colorParams, noseColor.hex);
   const edges = maskEdgeTags(coatPattern, appearance.head, true, true).map((tag) => `|edge-${tag}`).join('');
-  return `${shown ? `|nose-shown-${shown}` : ''}${edges}`;
+  const head = hasBrightHead(coatPattern, appearance.head, appearance.colorParams) ? '|head-bright' : '';
+  return `${shown ? `|nose-shown-${shown}` : ''}${edges}${head}`;
 }
 
 /**
  * 快取識別：加上鼻色與肉球色；兩者都沒有資料時沿用原識別。
  * 深色貓的鼻頭有提亮時（含使用預設鼻色）再加上顯示色，提亮前的快取因此失效；
- * 花色遮罩邊緣有修整的貓同理。
+ * 花色遮罩邊緣有修整、淺色頭部有提亮的貓同理。
  */
 export function geneticCacheId(baseId: string, genetics: GeneticFeatureColors & { readonly appearance?: PetAppearance }): string {
   const options = geneticVisualOptions(genetics);

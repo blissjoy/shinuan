@@ -331,6 +331,11 @@ describe('short_bobtail length (#391)', () => {
     const compositor = createCatCompositor(loadCatAssetPoolFromDirectories([EXOTIC_DIR, SHARED_DIR, POSES_DIR], { resolution: 1024 }));
     const { slots } = compositor.composeCatParts({ ...appearance('bicolor_tuxedo'), head: 'standard_round' });
     writeFileSync(join(output, 'edge_tuxedo_slot_head.rgba'), slots.slot_head.data);
+    for (const coat of ['solid', 'calico']) {
+      const cat = { ...appearance(coat), head: 'chubby_round' as const };
+      const light = { ...cat, colorParams: { ...cat.colorParams, ...(coat === 'solid' ? { primaryHex: '#EBCFA8' } : {}) } };
+      writeFileSync(join(output, `edge_light_${coat}_slot_head.rgba`), compositor.composeCatParts(light).slots.slot_head.data);
+    }
     const sidePool = loadCatSideAssetPoolFromDirectory(join(ROOT, 'assets/cats/side_rig'), { resolution: 512 });
     const sided = createCatCompositor(pool, { sidePool });
     for (const coat of ['calico', 'tortoiseshell']) {

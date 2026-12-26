@@ -37,7 +37,7 @@ import {
   type SideSlotName,
   type SlotName,
 } from './constants';
-import { liftedNoseColor } from './display-colors';
+import { brightensHead, headTone, liftedNoseColor } from './display-colors';
 import { chinFadeMask, fadesChin, fraysPose, fraysSide, furEdgeMask } from './mask-edges';
 import {
   buildCacheKeyPayload,
@@ -195,6 +195,12 @@ function shadedLut(color: Rgb255, factor = 1): ColorLut {
     b[i] = color.b * factor * s;
   }
   return { r, g, b };
+}
+
+/** 頭部用的查表：明度先經 `headTone` 換算（#391）。 */
+function headLut(lut: ColorLut): ColorLut {
+  const pick = (src: Float32Array): Float32Array => src.map((_, l) => src[headTone(l)]!);
+  return { r: pick(lut.r), g: pick(lut.g), b: pick(lut.b) };
 }
 
 /** `Screen(C, star) = 1 − (1 − C)(1 − star)`（255 尺度逐格）。 */
@@ -676,25 +682,35 @@ function buildCatCompositor(
       return mask;
     };
 
+    /** 頭部毛底偏暗的頭型，淺色毛改用提亮的查表；其他部位與顏色照原樣（#391）。`ref` 第 255 格為判斷深淺用的毛色。 */
+    const toned = (part: FurPartId, variant: string, lut: ColorLut, ref = lut): ColorLut =>
+      part === 'head' && brightensHead(variant, { r: ref.r[255]!, g: ref.g[255]!, b: ref.b[255]! }) ? headLut(lut) : lut;
+
     const composeFur = (part: FurPartId, variant: string): RgbaImage => {
       const plan = furPlan(part, variant);
       const out = plan.template.slice();
+      const base = toned(part, variant, primaryLut);
+      const second = secondLut && toned(part, variant, secondLut, pattern === 'starry_rare' ? primaryLut : secondLut);
       const paws = pattern === 'colorpoint' && part === 'body_torso' ? POSE_PAWS[variant] : undefined;
-      if (paws && secondLut) {
+      if (paws && second) {
         const socks = plan.masks.get('mask_bicolor_tuxedo');
         if (!socks) throw new Error('Missing pose sock mask: ' + variant);
-        runLerp(plan, out, primaryLut, secondLut, pawMask(plan, socks, paws), PATTERN_STRENGTH.colorpoint);
+        runLerp(plan, out, base, second, pawMask(plan, socks, paws), PATTERN_STRENGTH.colorpoint);
       } else if (!applicable.includes(part)) {
-        runSolid(plan, out, primaryLut);
+        runSolid(plan, out, base);
       } else if (calicoLuts) {
         const maskA = shownMask(plan, part, variant, maskLayers[0]!);
         const maskB = shownMask(plan, part, variant, maskLayers[1]!);
-        if (!maskA && !maskB) runSolid(plan, out, primaryLut); // 無專屬遮罩：安全略過 Layer 2
-        else runCalico(plan, out, calicoLuts.white, calicoLuts.a, calicoLuts.b, maskA, maskB, PATTERN_STRENGTH.calico);
+        if (!maskA && !maskB) runSolid(plan, out, base); // 無專屬遮罩：安全略過 Layer 2
+        else {
+          const white = toned(part, variant, calicoLuts.white);
+          const b = toned(part, variant, calicoLuts.b);
+          runCalico(plan, out, white, base, b, maskA, maskB, PATTERN_STRENGTH.calico);
+        }
       } else {
         const mask = shownMask(plan, part, variant, maskLayers[0]!);
-        if (!mask || !secondLut || pattern === 'solid') runSolid(plan, out, primaryLut);
-        else runLerp(plan, out, primaryLut, secondLut, mask, PATTERN_STRENGTH[pattern]);
+        if (!mask || !second || pattern === 'solid') runSolid(plan, out, base);
+        else runLerp(plan, out, base, second, mask, PATTERN_STRENGTH[pattern]);
       }
       return finish(plan, out);
     };

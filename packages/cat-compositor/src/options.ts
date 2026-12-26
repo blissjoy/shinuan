@@ -23,7 +23,7 @@ import {
   FALLBACK_COAT_PATTERN,
   FALLBACK_PUPIL_COLOR,
 } from './constants';
-import { liftedNoseHex } from './display-colors';
+import { hasBrightHead, liftedNoseHex } from './display-colors';
 import { maskEdgeTags } from './mask-edges';
 import { sha256Utf8 } from './sha256';
 
@@ -195,12 +195,13 @@ export function buildCacheKeyPayload(appearance: PetAppearance, resolved: Resolv
     ...payload,
     ...(displayNoseHex ? { displayNoseHex } : {}),
     ...(maskEdges.length > 0 ? { maskEdges } : {}),
+    ...(hasBrightHead(resolved.coatPattern, appearance.head, appearance.colorParams) ? { headTone: 'bright' } : {}),
     ...(resolved.includePoseSlots ? { includePoseSlots: true } : {}),
     ...(resolved.includeSideSlots ? { includeSideSlots: true } : {}),
   };
 }
 
-/** `cacheKey = sha256(canonicalJson({ appearance, coatLength, noseColor, pawPadColor, compositorVersion: 'v1' }))`；鼻頭有提亮時另含 `displayNoseHex`，遮罩邊緣有修整時另含 `maskEdges`。 */
+/** `cacheKey = sha256(canonicalJson({ appearance, coatLength, noseColor, pawPadColor, compositorVersion: 'v1' }))`；鼻頭有提亮時另含 `displayNoseHex`，遮罩邊緣有修整時另含 `maskEdges`；淺色頭部有提亮時另含 `headTone`。 */
 export function computeCacheKey(appearance: PetAppearance, options?: ExtendedVisualOptions): string {
   const resolved = resolveVisualOptions(appearance, options);
   return sha256Utf8(canonicalJson(buildCacheKeyPayload(appearance, resolved)));
