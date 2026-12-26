@@ -23,6 +23,8 @@ namespace margelo::nitro::shinuan::pngcodec { struct ComposeCardResult; }
 namespace margelo::nitro::shinuan::pngcodec { struct ComposeAppearance; }
 // Forward declaration of `ComposeStageResult` to properly resolve imports.
 namespace margelo::nitro::shinuan::pngcodec { struct ComposeStageResult; }
+// Forward declaration of `ComposeSideOptions` to properly resolve imports.
+namespace margelo::nitro::shinuan::pngcodec { struct ComposeSideOptions; }
 
 #include "DecodedRgba.hpp"
 #include <NitroModules/Promise.hpp>
@@ -33,6 +35,8 @@ namespace margelo::nitro::shinuan::pngcodec { struct ComposeStageResult; }
 #include "ComposeCardResult.hpp"
 #include "ComposeAppearance.hpp"
 #include "ComposeStageResult.hpp"
+#include "ComposeSideOptions.hpp"
+#include <optional>
 
 namespace margelo::nitro::shinuan::pngcodec {
 
@@ -74,7 +78,7 @@ namespace margelo::nitro::shinuan::pngcodec {
       virtual std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> readOwnFile(CodecFileTarget target, const std::string& fileName) = 0;
       virtual std::shared_ptr<Promise<void>> configureComposeMasters(const std::vector<std::string>& layerFiles, const std::vector<std::string>& sources) = 0;
       virtual std::shared_ptr<Promise<ComposeCardResult>> composeCard(const std::string& groupId, const std::string& cacheKey, const ComposeAppearance& appearance) = 0;
-      virtual std::shared_ptr<Promise<ComposeStageResult>> composeStageSlots(const std::string& groupId, const std::string& cacheKey, const ComposeAppearance& appearance) = 0;
+      virtual std::shared_ptr<Promise<ComposeStageResult>> composeStageSlots(const std::string& groupId, const std::string& cacheKey, const ComposeAppearance& appearance, const std::optional<ComposeSideOptions>& side) = 0;
       virtual std::shared_ptr<Promise<void>> cancelGroup(const std::string& groupId) = 0;
       virtual std::shared_ptr<Promise<void>> prewarmCompose(double resolution) = 0;
 

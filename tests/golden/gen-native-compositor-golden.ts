@@ -3,6 +3,7 @@
  * 以 packages/cat-compositor（TypeScript，唯讀）產生原生 Kotlin 合成核心之逐像素比對基準：
  *   ① 17 槽 1024×1024（TS resolution=1024）
  *   ② 靜態卡片 256×256（TS resolution=256 合成 ＋ slotResolution=256 拼裝，參照 widget-snapshot）
+ *   ③ 側面 20 槽（side/ 子目錄，見 side-golden.ts）
  * 用法：corepack pnpm exec tsx tests/golden/gen-native-compositor-golden.ts [輸出目錄]
  *   預設輸出 D:\Temp\shinuan-perf-01-golden\
  */
@@ -21,6 +22,7 @@ import {
 import type { PetAppearance } from '../../packages/contracts/src/index';
 import { decodePng, listCompositorAssetFiles, loadCatAssetPoolFromDirectories, writePngFile } from '../../packages/cat-compositor/src/node';
 import { buildCardSnapshotLayout } from '../../apps/android-vertical-slice/src/view-model/snapshot-layout';
+import { writeSideGolden } from './side-golden';
 
 const outRoot = resolve(process.argv[2] ?? 'D:\\Temp\\shinuan-perf-01-golden');
 const assetDirs = ['assets/cats/exotic_flat_face', 'assets/cats/shared_variants'].map((d) => resolve(d));
@@ -115,3 +117,4 @@ for (const c of CASES) {
 }
 writeFileSync(join(outRoot, 'cases.json'), JSON.stringify(manifest, null, 2), 'utf8');
 console.log(`輸出 ${CASES.length} 組至 ${outRoot}`);
+writeSideGolden(outRoot, pool1024);

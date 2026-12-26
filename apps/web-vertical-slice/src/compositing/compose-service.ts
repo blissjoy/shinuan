@@ -6,10 +6,21 @@
  * - 重置（{@link releaseComposeCaches}）時撤銷全部 Object URL 並清空快取；資產池保留重用。
  */
 import type { KittenView } from '@shinuan/adoption-flow';
-import type { CompositorWarning } from '@shinuan/cat-compositor';
+import {
+  DEFAULT_SIDE_LOAD_OPTIONS,
+  planSideLoad,
+  resolveSideLoadOptions,
+  resolveSideReady,
+  sideCacheId,
+  type CatAssetPool,
+  type CatSideAssetPool,
+  type CompositorWarning,
+  type SideLoadOptions,
+  type SideLoadPlan,
+} from '@shinuan/cat-compositor';
 import { compareWarnings, type WarningComparison } from '../view-model/kitten-card';
 import { resolveHeadVariant } from '../view-model/snapshot-layout';
-import { PART_FILE_URLS } from './asset-urls';
+import { PART_FILE_URLS, SIDE_FILE_URLS } from './asset-urls';
 import { decodePng, encodePng, fetchBytes, rgbaToObjectUrl } from './browser-codec';
 import { activeFault } from './faults';
 import {
@@ -18,10 +29,13 @@ import {
   composeCardSnapshot,
   composeKitten,
   createKittenCompositor,
+  encodeSideSlots,
   encodeSlots,
   loadAssetPool,
   loadFaceOverlays,
+  loadSidePool,
   type AssetPoolTimings,
+  type EncodedSideSlot,
   type EncodedSlot,
   type FaceOverlays,
   type LoadedPool,
@@ -85,11 +99,36 @@ function getFaceOverlays(): Promise<FaceOverlays> {
   return overlayPromise;
 }
 
-async function composeFor(view: KittenView, purpose: 'card' | 'stage') {
+/** 依共用規則載入這隻貓的側面圖；未啟用或素材全缺時回傳 `undefined`。 */
+async function loadSideFor(
+  appearance: Appearance,
+  mainPool: CatAssetPool,
+  options: SideLoadOptions,
+  throwIfCancelled: () => void,
+): Promise<CatSideAssetPool | undefined> {
+  let plan: SideLoadPlan;
+  try {
+    const availableNames = Object.keys(SIDE_FILE_URLS).map((f) => f.replace(/\.png$/i, ''));
+    plan = planSideLoad({ options, availableNames, appearance, mainLayerKeys: mainPool.layers });
+  } catch (e) {
+    throw new CompositingError('asset-fetch', e instanceof Error ? e.message : String(e), e);
+  }
+  if (plan.layers === null) return undefined;
+  return loadSidePool({ files: SIDE_FILE_URLS, fetchBytes, decodePng }, plan.layers, plan.resolution, throwIfCancelled);
+}
+
+async function composeFor(
+  view: KittenView,
+  purpose: 'card' | 'stage',
+  side: SideLoadOptions = DEFAULT_SIDE_LOAD_OPTIONS,
+  throwIfCancelled: () => void = () => undefined,
+) {
   const { pool } = await getPool();
   if (activeFault() === 'compose') throw new CompositingError('compose', '合成失敗：診斷用故障注入（vsFault=compose）');
-  const compositor = createKittenCompositor(pool);
-  const composed = composeKitten(compositor, view.kitten.genetics.appearance, now, purpose === 'stage');
+  const { appearance } = view.kitten.genetics;
+  const sidePool = await loadSideFor(appearance, pool, side, throwIfCancelled);
+  const compositor = createKittenCompositor(pool, sidePool);
+  const composed = composeKitten(compositor, appearance, now, purpose === 'stage', sidePool !== undefined);
   const comparison = compareWarnings(composed.warnings, view.placeholderWarnings);
   return { composed, comparison, purpose };
 }
@@ -145,24 +184,49 @@ export function getAppearanceImageUrl(appearance: Appearance): Promise<string> {
   return p;
 }
 
-let stageCache: { kittenId: string; slots: Promise<EncodedSlot[]> } | null = null;
+/** 舞台用圖：`slots` 為正面與姿勢槽；側面未啟用或素材全缺時 `sideSlots` 為空、`sideReady` 為 `false`。 */
+export interface StageImages {
+  readonly slots: EncodedSlot[];
+  readonly sideSlots: EncodedSideSlot[];
+  /** 20 張側面槽是否都已備妥；注入 Rive 的結果由播放端另行確認。 */
+  readonly sideReady: boolean;
+}
 
-/** Rive 注入用 17 槽 PNG（1024）；只保留最近 1 隻。 */
-export function getStageSlots(view: KittenView): Promise<EncodedSlot[]> {
-  const id = view.kitten.kittenId;
-  if (stageCache && stageCache.kittenId === id) return stageCache.slots;
-  const slots = (async () => {
-    const { composed, comparison } = await composeFor(view, 'stage');
-    const e0 = now();
-    const encoded = await encodeSlots(composed, encodePng);
-    COMPOSE_LOG.push({ kittenId: id, purpose: 'stage', composeMs: composed.composeMs, snapshotOrEncodeMs: now() - e0, runtimeWarnings: composed.warnings, comparison });
-    return encoded;
-  })();
-  stageCache = { kittenId: id, slots };
-  slots.catch(() => {
-    if (stageCache?.slots === slots) stageCache = null;
+let stageCache: { cacheId: string; images: Promise<StageImages> } | null = null;
+/** 每次開始新的舞台載入或重置時加一；較早的側面載入據此停止。 */
+let stageGeneration = 0;
+
+async function prepareStage(view: KittenView, side: SideLoadOptions, generation: number): Promise<StageImages> {
+  const { composed, comparison } = await composeFor(view, 'stage', side, () => {
+    if (generation !== stageGeneration) throw new CompositingError('cancelled', `已換貓或重置，停止載入側面圖：${view.kitten.kittenId}`);
   });
-  return slots;
+  const e0 = now();
+  const slots = await encodeSlots(composed, encodePng);
+  const sideReady = resolveSideReady(Object.keys(composed.slots));
+  const sideSlots = sideReady ? await encodeSideSlots(composed, encodePng) : [];
+  COMPOSE_LOG.push({ kittenId: view.kitten.kittenId, purpose: 'stage', composeMs: composed.composeMs, snapshotOrEncodeMs: now() - e0, runtimeWarnings: composed.warnings, comparison });
+  return { slots, sideSlots, sideReady };
+}
+
+/**
+ * 舞台用圖；只保留最近 1 隻。側面預設關閉，關閉時不下載任何側面檔（#292）。
+ * 載入側面圖途中若換貓、改設定或重置，舊的呼叫會以 `cancelled` 階段的 {@link CompositingError} 結束。
+ */
+export function getStageImages(view: KittenView, sideOptions?: Partial<SideLoadOptions>): Promise<StageImages> {
+  const side = resolveSideLoadOptions(sideOptions);
+  const cacheId = sideCacheId(view.kitten.kittenId, side);
+  if (stageCache?.cacheId === cacheId) return stageCache.images;
+  const images = prepareStage(view, side, ++stageGeneration);
+  stageCache = { cacheId, images };
+  images.catch(() => {
+    if (stageCache?.images === images) stageCache = null;
+  });
+  return images;
+}
+
+/** Rive 注入用正面與姿勢槽 PNG（1024），不含側面。 */
+export async function getStageSlots(view: KittenView): Promise<EncodedSlot[]> {
+  return (await getStageImages(view)).slots;
 }
 
 /** 重置時釋放：撤銷卡片 Object URL、清空快取與紀錄（資產池保留）。 */
@@ -172,5 +236,6 @@ export function releaseComposeCaches(): void {
   cardUrls.clear();
   appearanceUrls.clear();
   stageCache = null;
+  stageGeneration += 1;
   COMPOSE_LOG.length = 0;
 }

@@ -210,6 +210,49 @@
 - **R-1（RML 明定 `assetId`）：** `assets/rive/shinuan-cat-rml/assets.rml` 的 17 個 `referenced` `ImageAsset` 依上表順序明寫 `assetId="1"`～`"17"`，使 `uniqueName` 由原始碼決定、不依賴建置時隱性指派；經 `--publish`（零腳本專案寫出未簽章 `.riv`，含浮水印）後，`rive inspect --json --all` 與輸出 sidecar 檔名須精確保留 `1..17` 不漂移。
 - **程式唯一常數：** 17 槽 `assetId`／`uniqueName` 以 `@shinuan/cat-compositor` 匯出之 `SLOT_ASSET_IDS` 與 `slotUniqueName()` 為單一真相來源；各端不得各自推算，並由單元測試鎖定與本表一致。
 
+#### 3.1.2 側面槽（#292 A-2；選配 20 槽，`assetId` 25～44）
+
+供側面走路、轉身與蹲伏使用。素材為 `assets/cats/side_rig/`（325 張）。本節只定義合成器輸出；`.riv` 尚未宣告這些槽，播放端接入前不影響既有 17／24 槽契約。
+
+| 槽位名稱 | `assetId` | `uniqueName` | 注入來源 |
+| --- | :---: | --- | --- |
+| `slot_side_head_right` | `25` | `slot_side_head_right-25` | `side_head`，朝右 |
+| `slot_side_head_left` | `26` | `slot_side_head_left-26` | `side_head`，朝左（三花、玳瑁用 `_left` 遮罩） |
+| `slot_side_ear_near_right` | `27` | `slot_side_ear_near_right-27` | `side_ear_near`，朝右 |
+| `slot_side_ear_near_left` | `28` | `slot_side_ear_near_left-28` | `side_ear_near`，朝左（同上） |
+| `slot_side_ear_far_right` | `29` | `slot_side_ear_far_right-29` | `side_ear_far`，朝右 |
+| `slot_side_ear_far_left` | `30` | `slot_side_ear_far_left-30` | `side_ear_far`，朝左（同上） |
+| `slot_side_eye_open_right` | `31` | `slot_side_eye_open_right-31` | `side_eye_open`，近側左眼色、遠側右眼色 |
+| `slot_side_eye_open_left` | `32` | `slot_side_eye_open_left-32` | `side_eye_open`，近側右眼色、遠側左眼色 |
+| `slot_side_eye_closed` | `33` | `slot_side_eye_closed-33` | `side_eye_closed` 線稿，不染色；深色毛提亮（見「上色」） |
+| `slot_side_torso` | `34` | `slot_side_torso-34` | `side_torso` |
+| `slot_side_arm_near` | `35` | `slot_side_arm_near-35` | `side_arm_near` |
+| `slot_side_arm_far` | `36` | `slot_side_arm_far-36` | `side_arm_far` |
+| `slot_side_leg_near` | `37` | `slot_side_leg_near-37` | `side_leg_near` |
+| `slot_side_leg_far` | `38` | `slot_side_leg_far-38` | `side_leg_far` |
+| `slot_side_tail` | `39` | `slot_side_tail-39` | `side_tail` |
+| `slot_side_pose_turn_15` | `40` | `slot_side_pose_turn_15-40` | `side_torso__pose_turn_15`；長毛再疊 `side_chest_ruff__pose_turn_15` |
+| `slot_side_pose_turn_34` | `41` | `slot_side_pose_turn_34-41` | `side_torso__pose_turn_34`；長毛再疊 `side_chest_ruff__pose_turn_34` |
+| `slot_side_pose_turn_profile` | `42` | `slot_side_pose_turn_profile-42` | `side_torso__pose_turn_profile`；長毛再疊 `side_chest_ruff__pose_turn_profile` |
+| `slot_side_pose_side_crouch` | `43` | `slot_side_pose_side_crouch-43` | `side_torso__pose_side_crouch`；長毛再疊 `side_chest_ruff__pose_side_crouch` |
+| `slot_side_chest_ruff` | `44` | `slot_side_chest_ruff-44` | 長毛注入 `side_chest_ruff__side`；短毛注入 `1×1` 全透明圖 |
+
+- **啟用方式：** `includeSideSlots: true` 才輸出，預設 `false`。快取鍵只在 `true` 時多出此欄位，既有快取鍵與像素不變。`SIDE_SLOT_NAMES`、`SIDE_SLOT_ASSET_IDS` 另行匯出，不併入 `ALL_STAGE_SLOT_NAMES`。
+- **素材載入：** 側面零件另立清單 `SIDE_LAYER_NAMES`，由 `CatSideAssetPool` 按需載入；既有載入流程不讀取。清單、`aliases`、`emptyMasks` 須與 `side_rig/manifest.json` 一致。
+- **預載清單：** 合成時同步取圖，非同步解碼的平台須先以 `listSideLayersToPreload(appearance, mainLayerKeys, options)` 取得這隻貓需要的檔名並解碼。清單等於合成實際讀取的檔案：已解析 `aliases`、排除 `emptyMasks`、不重複；`mainLayerKeys` 為正面資產池的圖層，正面缺變體而回退時清單跟著回退。預載清單不取代整組檢查。
+- **整組檢查：** 要求側面槽時，325 張全缺或缺任一張都直接失敗並列出缺檔；空遮罩不算缺檔。未要求時不檢查。
+- **輸出尺寸：** 由側面資產池的 `resolution` 決定（`512` 或 `1024`，預設 `512`），與正面槽無關。短毛胸毛固定 `1×1`。
+- **方向：** 所有圖都以朝右繪製，`_left` 槽也未鏡射。播放端朝左時選用 `_left` 槽，再把整隻貓水平鏡射。
+- **體型：** `short_legs` 用 `normal` 身體與 `short_legs` 四肢；`chubby` 用 `chubby` 四肢；其餘用 `normal` 四肢。
+- **短腿（M-292-11）：** 合成器不做平移，短腿與標準體型除四肢外輸出相同。短腿貓的下移由 Rive 依 `bodyShapeIndex` 整組位移（A-3 實作）。
+- **上色：** 次色、強度與回退值沿用正面規則；側面是否套花色由有無對應遮罩決定，沒有遮罩即為純主色。
+  - 三花：白底，`mask_calico_patch_a` 上主色，再以 `mask_calico_patch_b` 上次色。胸毛沒有色塊遮罩，固定白底（M-292-10）。
+  - 玳瑁：近側後腳用 `mask_tortoiseshell`，近、遠側前腳比照正面為純主色，其餘（含遠側後腳）用 `mask_calico_patch_b`（M-292-22）。
+  - 閉眼線稿：毛底色（三花為白色，其餘為主色）的亮度 `0.2126R + 0.7152G + 0.0722B`（0～255）低於 `50` 時，線稿 RGB 乘 `1.5`、四捨五入、上限 `255`，透明度不變；否則原樣輸出。只影響 `slot_side_eye_closed`（M-292-21）。
+  - 頭部在花色之後以 `mask_nose` 換成鼻色；遠側眼以 `mask_iris_far` 換色，只有 `standard_round` 有。
+- **Kotlin 原生合成器（Android）：** `NativeCompositorEngine.composeStageSlots`／`submitStageSlots` 的 `includeSideSlots`（預設 `false`）與上述各條行為相同，槽序與編號為 `CompositorConstants.SIDE_SLOT_NAMES`、`SIDE_SLOT_ASSET_IDS`；側面槽排在正面與姿勢槽之後輸出。側面母片由建構時注入或每次呼叫帶入的 `SideAssetPool`（名稱不含副檔名）提供，兩者都沒有時視同整組缺檔；整組檢查在輸出任何槽之前完成。Kotlin 不計算快取鍵，沿用 TS 傳入的字串。Nitro 介面 `composeStageSlots` 的 `side` 參數傳入檔案清單、開關與尺寸，預設關閉；手機與網頁的清單、齊全判斷與快取識別共用 `packages/cat-compositor/src/side-load.ts`（M-292-18）。
+- **跨語言比對：** `tests/golden/gen-native-compositor-golden.ts` 另輸出 `side/` 側面基準（10 組，每組 20 槽 PNG 與像素 SHA-256，不入庫），由 `SideGoldenPixelTest.kt` 逐槽比對，每個 RGBA 通道誤差不得超過 1。基準不存在或不完整時測試失敗，不略過。
+
 ### 3.2 唯一主 State Machine：`CatMainSM` 之 `CatMainVM` ViewModel 屬性契約
 
 全三端（React Native `@rive-app/react-native`、Android Kotlin `rive-android`、iOS `rive-ios`）僅透過 ViewModel `CatMainVM` 的下表 **13 個 ViewModel 屬性**（Rive Data Binding）驅動 `CatMainSM`；`CatMainSM` 不再宣告任何 State Machine Input，Transition 條件與 `BlendState1D` 均以 ViewModel 屬性綁定。索引類屬性型別沿用 `Number`，保留 `isHealthCritical`（供契約 13 項對等，`.riv` 內不引用）。

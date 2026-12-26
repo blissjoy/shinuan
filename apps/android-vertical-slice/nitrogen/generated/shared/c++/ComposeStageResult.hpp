@@ -28,10 +28,12 @@
 #error NitroModules cannot be found! Are you sure you installed NitroModules properly?
 #endif
 
-
+// Forward declaration of `ComposeSideSlot` to properly resolve imports.
+namespace margelo::nitro::shinuan::pngcodec { struct ComposeSideSlot; }
 
 #include <string>
 #include <vector>
+#include "ComposeSideSlot.hpp"
 
 namespace margelo::nitro::shinuan::pngcodec {
 
@@ -42,11 +44,12 @@ namespace margelo::nitro::shinuan::pngcodec {
   public:
     std::string cacheKey     SWIFT_PRIVATE;
     std::vector<std::string> slotUris     SWIFT_PRIVATE;
+    std::vector<ComposeSideSlot> sideSlots     SWIFT_PRIVATE;
     std::vector<std::string> warnings     SWIFT_PRIVATE;
 
   public:
     ComposeStageResult() = default;
-    explicit ComposeStageResult(std::string cacheKey, std::vector<std::string> slotUris, std::vector<std::string> warnings): cacheKey(cacheKey), slotUris(slotUris), warnings(warnings) {}
+    explicit ComposeStageResult(std::string cacheKey, std::vector<std::string> slotUris, std::vector<ComposeSideSlot> sideSlots, std::vector<std::string> warnings): cacheKey(cacheKey), slotUris(slotUris), sideSlots(sideSlots), warnings(warnings) {}
 
   public:
     friend bool operator==(const ComposeStageResult& lhs, const ComposeStageResult& rhs) = default;
@@ -64,6 +67,7 @@ namespace margelo::nitro {
       return margelo::nitro::shinuan::pngcodec::ComposeStageResult(
         JSIConverter<std::string>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "cacheKey"))),
         JSIConverter<std::vector<std::string>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "slotUris"))),
+        JSIConverter<std::vector<margelo::nitro::shinuan::pngcodec::ComposeSideSlot>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "sideSlots"))),
         JSIConverter<std::vector<std::string>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "warnings")))
       );
     }
@@ -71,6 +75,7 @@ namespace margelo::nitro {
       jsi::Object obj(runtime);
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "cacheKey"), JSIConverter<std::string>::toJSI(runtime, arg.cacheKey));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "slotUris"), JSIConverter<std::vector<std::string>>::toJSI(runtime, arg.slotUris));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "sideSlots"), JSIConverter<std::vector<margelo::nitro::shinuan::pngcodec::ComposeSideSlot>>::toJSI(runtime, arg.sideSlots));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "warnings"), JSIConverter<std::vector<std::string>>::toJSI(runtime, arg.warnings));
       return obj;
     }
@@ -84,6 +89,7 @@ namespace margelo::nitro {
       }
       if (!JSIConverter<std::string>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "cacheKey")))) return false;
       if (!JSIConverter<std::vector<std::string>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "slotUris")))) return false;
+      if (!JSIConverter<std::vector<margelo::nitro::shinuan::pngcodec::ComposeSideSlot>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "sideSlots")))) return false;
       if (!JSIConverter<std::vector<std::string>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "warnings")))) return false;
       return true;
     }

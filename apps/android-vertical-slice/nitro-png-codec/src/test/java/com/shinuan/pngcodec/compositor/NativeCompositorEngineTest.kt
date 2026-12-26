@@ -17,7 +17,7 @@ import org.junit.Test
 class NativeCompositorEngineTest {
 
   /** 以純色合成之 1024 母片來源，可選擇在載入時阻塞以測試取消。 */
-  private class FakeSource(
+  internal class FakeSource(
     private val gate: CountDownLatch? = null,
     private val entered: CountDownLatch? = null,
   ) : MasterSource {

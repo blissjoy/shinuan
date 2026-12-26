@@ -1,0 +1,245 @@
+/**
+ * 網頁側面圖載入（#292 B1-b）：以真實素材走完 `compose-service`，只把瀏覽器解碼／編碼換成 Node 版本，並記錄每次下載。
+ * 開發自測不等於獨立 QA 驗收。
+ */
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import type { KittenView } from '@shinuan/adoption-flow';
+import {
+  ALL_STAGE_SLOT_NAMES,
+  SIDE_LAYER_NAMES,
+  SIDE_SLOT_NAMES,
+  createCatCompositor,
+  listSideLayersToPreload,
+  type RgbaImage,
+} from '@shinuan/cat-compositor';
+import { loadCatSideAssetPoolFromDirectory } from '@shinuan/cat-compositor/node';
+import pngjs from 'pngjs';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const CATS = join(import.meta.dirname, '..', '..', '..', 'assets', 'cats');
+const PATHS = new Map(
+  ['exotic_flat_face', 'shared_variants', 'poses', 'limb_masks', 'pattern_masks', 'side_rig'].flatMap((d) =>
+    readdirSync(join(CATS, d)).filter((f) => f.endsWith('.png')).map((f) => [f, join(CATS, d, f)] as const),
+  ),
+);
+
+const io = vi.hoisted(() => ({
+  fetched: [] as string[],
+  /** 每次下載前呼叫，可用來暫停或拋錯。 */
+  onFetch: (async () => undefined) as (file: string) => Promise<void>,
+  sideUrls: {} as Record<string, string>,
+}));
+
+/** 編碼成「寬 + 像素雜湊」，方便比對又不必真的壓縮。 */
+const digest = (img: RgbaImage): string => `${img.width}:${createHash('sha256').update(img.data).digest('hex')}`;
+
+vi.mock('../src/compositing/browser-codec', () => ({
+  fetchBytes: async (url: string) => {
+    const file = basename(url.split('?')[0]!);
+    io.fetched.push(file);
+    await io.onFetch(file);
+    return new Uint8Array(readFileSync(PATHS.get(file)!));
+  },
+  decodePng: async (bytes: Uint8Array): Promise<RgbaImage> => {
+    const p = pngjs.PNG.sync.read(Buffer.from(bytes));
+    return { width: p.width, height: p.height, data: new Uint8Array(p.data.buffer, p.data.byteOffset, p.data.byteLength) };
+  },
+  encodePng: async (img: RgbaImage) => new TextEncoder().encode(digest(img)),
+  rgbaToObjectUrl: async () => 'blob:test',
+}));
+
+vi.mock('../src/compositing/asset-urls', async (original) => {
+  const actual = await original<Record<string, unknown>>();
+  io.sideUrls = { ...(actual.SIDE_FILE_URLS as Record<string, string>) };
+  return { ...actual, SIDE_FILE_URLS: io.sideUrls };
+});
+
+// 路徑不寫成字面常數：compose-service 用到瀏覽器型別，不納入 tests 的型別檢查範圍（由網頁套件自己檢查）。
+const SERVICE_PATH: string = '../src/compositing/compose-service';
+const service = await import(SERVICE_PATH);
+const { composeKitten, createKittenCompositor } = await import('../src/compositing/kitten-compositor');
+const { getStageImages, getStageSlots, releaseComposeCaches, getPool, getCardImageUrl } = service;
+
+function cat(kittenId: string, over: Record<string, string> = {}): KittenView {
+  const appearance = {
+    head: 'standard_round',
+    ears: 'pointed_medium',
+    eyes: 'almond',
+    pupilColor: 'odd_eyes',
+    coatPattern: 'calico',
+    tail: 'long_straight',
+    body: 'normal',
+    colorParams: { primaryHex: '#E89246', secondaryHex: '#2E2E2E', lightnessDelta: 0, saturationDelta: 0 },
+    ...over,
+  };
+  return { kitten: { kittenId, genetics: { appearance } }, placeholderWarnings: [] } as unknown as KittenView;
+}
+const SHORT = cat('short');
+const LONG = cat('long', { body: 'giant_fluffy', head: 'square_muzzle', ears: 'tufted_large', tail: 'fluffy_plume', coatPattern: 'tabby_mackerel' });
+const look = (v: KittenView) => v.kitten.genetics.appearance;
+
+const text = (slots: ReadonlyArray<{ slot: string; pngBytes: Uint8Array }>): Record<string, string> =>
+  Object.fromEntries(slots.map((s) => [s.slot, new TextDecoder().decode(s.pngBytes)]));
+const sideFetches = (): string[] => io.fetched.filter((f) => f.startsWith('side_')).sort();
+
+/** 不經網頁服務，直接合成的預期值。 */
+async function expected(view: KittenView, resolution: 512 | 1024): Promise<Record<string, string>> {
+  const { pool } = await getPool();
+  const compositor = createCatCompositor(pool, {
+    onWarning: () => undefined,
+    cacheCapacity: 0,
+    sidePool: loadCatSideAssetPoolFromDirectory(join(CATS, 'side_rig'), { resolution }),
+  });
+  const { slots } = compositor.composeCatParts(look(view), { includePoseSlots: true, includeSideSlots: true });
+  return Object.fromEntries(Object.entries(slots).map(([slot, img]) => [slot, digest(img!)]));
+}
+const pick = (all: Record<string, string>, names: readonly string[]) => Object.fromEntries(names.map((n) => [n, all[n]]));
+
+let short1024: Record<string, string>;
+let long512: Record<string, string>;
+
+beforeAll(async () => {
+  await getPool();
+  short1024 = await expected(SHORT, 1024);
+  long512 = await expected(LONG, 512);
+}, 180_000);
+
+beforeEach(() => {
+  releaseComposeCaches();
+  io.fetched.length = 0;
+  io.onFetch = async () => undefined;
+});
+
+describe('關閉（預設）', () => {
+  it('不下載任何側面檔，正面與姿勢槽逐位元組不變', async () => {
+    const images = await getStageImages(SHORT);
+    expect(images.sideReady).toBe(false);
+    expect(images.sideSlots).toEqual([]);
+    expect(images.slots.map((s: { slot: string }) => s.slot)).toEqual([...ALL_STAGE_SLOT_NAMES]);
+    expect(text(images.slots)).toEqual(pick(short1024, ALL_STAGE_SLOT_NAMES));
+    expect(await getStageSlots(SHORT)).toBe(images.slots);
+    await getCardImageUrl(SHORT);
+    expect(sideFetches()).toEqual([]);
+  }, 60_000);
+
+  it('17 槽與快取識別和不帶側面選項時逐位元組相同', async () => {
+    const { pool } = await getPool();
+    const base = createCatCompositor(pool, { onWarning: () => undefined, cacheCapacity: 0 }).composeCatParts(look(SHORT));
+    const actual = composeKitten(createKittenCompositor(pool), look(SHORT), () => 0);
+    expect(actual.cacheKey).toBe(base.cacheKey);
+    expect(Object.keys(actual.slots)).toEqual(Object.keys(base.slots));
+    expect(Object.keys(actual.slots)).toHaveLength(17);
+    for (const [slot, img] of Object.entries(base.slots)) expect(digest(actual.slots[slot as keyof typeof actual.slots]!), slot).toBe(digest(img!));
+  }, 60_000);
+
+  it('側面網址對照為整組 325 張', () => {
+    expect(Object.keys(io.sideUrls).sort()).toEqual(SIDE_LAYER_NAMES.map((n) => `${n}.png`));
+  });
+});
+
+describe('啟用', () => {
+  it.each([
+    ['短毛、1024', SHORT, { resolution: 1024 }, 1024],
+    ['長毛、預設 512', LONG, {}, 512],
+  ] as const)('%s：只下載這隻貓的檔案，輸出 20 槽且正面不變', async (_name, view, options, size) => {
+    const images = await getStageImages(view, { enabled: true, ...options });
+    const want = size === 1024 ? short1024 : long512;
+    expect(sideFetches()).toEqual(listSideLayersToPreload(look(view), (await getPool()).pool.layers).map((n) => `${n}.png`));
+    expect(images.sideReady).toBe(true);
+    expect(images.sideSlots.map((s: { slot: string }) => s.slot)).toEqual([...SIDE_SLOT_NAMES]);
+    expect(text(images.sideSlots)).toEqual(pick(want, SIDE_SLOT_NAMES));
+    expect(text(images.sideSlots).slot_side_head_right).toMatch(new RegExp(`^${size}:`));
+    expect(text(images.slots)).toEqual(pick(want, ALL_STAGE_SLOT_NAMES));
+  }, 60_000);
+
+  it('全缺：維持正面且不下載；缺一張：明確失敗；補回後可成功', async () => {
+    const saved = { ...io.sideUrls };
+    try {
+      for (const k of Object.keys(saved)) delete io.sideUrls[k];
+      const images = await getStageImages(SHORT, { enabled: true });
+      expect([images.sideReady, images.sideSlots.length, images.slots.length]).toEqual([false, 0, 24]);
+
+      releaseComposeCaches();
+      Object.assign(io.sideUrls, saved);
+      delete io.sideUrls['side_tail__fluffy_plume__fur_base.png'];
+      await expect(getStageImages(SHORT, { enabled: true })).rejects.toMatchObject({
+        phase: 'asset-fetch',
+        message: expect.stringContaining('side_tail__fluffy_plume__fur_base.png'),
+      });
+      expect(sideFetches()).toEqual([]);
+    } finally {
+      Object.assign(io.sideUrls, saved);
+    }
+    // 失敗結果不留在快取
+    expect((await getStageImages(SHORT, { enabled: true })).sideReady).toBe(true);
+  }, 60_000);
+
+  it('下載失敗：指出檔名，不改用正面', async () => {
+    io.onFetch = async (file) => {
+      if (file.startsWith('side_torso')) throw new Error('HTTP 404');
+    };
+    await expect(getStageImages(SHORT, { enabled: true })).rejects.toMatchObject({
+      phase: 'asset-fetch',
+      message: expect.stringMatching(/side_torso.*\.png.*HTTP 404/),
+    });
+  });
+
+  it('快取區分開關與尺寸，同設定不重複下載', async () => {
+    const off = await getStageImages(SHORT);
+    const on = await getStageImages(SHORT, { enabled: true });
+    expect(on).not.toBe(off);
+    const count = io.fetched.length;
+    expect(await getStageImages(SHORT, { enabled: true, resolution: 512 })).toBe(on);
+    expect(io.fetched.length).toBe(count);
+    const big = await getStageImages(SHORT, { enabled: true, resolution: 1024 });
+    expect(text(big.sideSlots).slot_side_torso).toMatch(/^1024:/);
+    expect(text(on.sideSlots).slot_side_torso).toMatch(/^512:/);
+  }, 60_000);
+});
+
+describe('換貓與重置', () => {
+  /** 讓第一隻貓停在第一張側面圖，回傳放行函式。 */
+  async function startHeld(): Promise<{ first: Promise<unknown>; release: () => void }> {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    let reached!: () => void;
+    const started = new Promise<void>((r) => (reached = r));
+    let held = false;
+    io.onFetch = async () => {
+      if (held) return;
+      held = true;
+      reached();
+      await gate;
+    };
+    const first = getStageImages(SHORT, { enabled: true }).catch((e: unknown) => e);
+    await started;
+    return { first, release };
+  }
+
+  it('較晚完成的舊載入停止下載，不覆蓋新貓', async () => {
+    const { first, release } = await startHeld();
+    const next = getStageImages(LONG, { enabled: true, resolution: 512 });
+    const images = await next;
+    const before = io.fetched.length;
+    release();
+    expect(await first).toMatchObject({ phase: 'cancelled' });
+    expect(io.fetched.length).toBe(before);
+    expect(text(images.sideSlots)).toEqual(pick(long512, SIDE_SLOT_NAMES));
+    expect(getStageImages(LONG, { enabled: true, resolution: 512 })).toBe(next);
+  }, 60_000);
+
+  it('重置後舊載入停止；同一隻貓重新載入可得到完整結果', async () => {
+    const { first, release } = await startHeld();
+    const before = io.fetched.length;
+    releaseComposeCaches();
+    release();
+    // 尚未開始新載入，單靠重置就必須停止
+    expect(await first).toMatchObject({ phase: 'cancelled' });
+    expect(io.fetched.length).toBe(before);
+    const again = getStageImages(SHORT, { enabled: true, resolution: 1024 });
+    expect(text((await again).sideSlots)).toEqual(pick(short1024, SIDE_SLOT_NAMES));
+    expect(getStageImages(SHORT, { enabled: true, resolution: 1024 })).toBe(again);
+  }, 60_000);
+});

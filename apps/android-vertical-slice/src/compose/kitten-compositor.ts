@@ -17,6 +17,7 @@ import {
   type CatCompositor,
   type CompositorWarning,
   type RgbaImage,
+  type SideSlotName,
   type SlotName,
   type StageSlotName,
 } from '@shinuan/cat-compositor';
@@ -236,6 +237,11 @@ export interface EncodedSlot {
   readonly origin: string;
   /** 同一胎 17 個檔案的引用計數；刪檔時機見 {@link SlotFileSet}。 */
   readonly fileSet: SlotFileSet;
+}
+
+/** 側面槽圖檔（`assetId` 25..44）；`fileSet` 與同一次合成的正面槽共用，一起刪檔。 */
+export interface EncodedSideSlot extends Omit<EncodedSlot, 'slot'> {
+  readonly slot: SideSlotName;
 }
 
 /** 17 槽經原生編碼寫檔（逐槽 await，在途 ≤ 1）；部分失敗時刪除已寫入檔案並拋 `encode` 錯誤。 */
