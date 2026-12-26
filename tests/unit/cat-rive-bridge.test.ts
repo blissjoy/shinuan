@@ -400,7 +400,7 @@ describe('AC-1 套件結構、命名契約與純淨度', () => {
   it('純核心入口 src/index.ts 及其相依模組零 Node／DOM 依賴與禁用 API', () => {
     const indexSrc = readFileSync(join(BRIDGE_SRC, 'index.ts'), 'utf8');
     const exported = [...indexSrc.matchAll(/from\s+'([^']+)'/g)].map((m) => m[1]);
-    expect(exported.sort()).toEqual(['./constants', './iron-laws', './life-motion', './rive-pack', './smooth-stance', './state-machine', './touch']);
+    expect(exported.sort()).toEqual(['./constants', './iron-laws', './life-motion', './rive-pack', './side-walk', './smooth-stance', './state-machine', './touch']);
     const allowedImports = new Set([
       './constants',
       './state-machine',
@@ -409,10 +409,11 @@ describe('AC-1 套件結構、命名契約與純淨度', () => {
       './touch',
       './life-motion',
       './smooth-stance',
+      './side-walk',
       '../../contracts/src/index',
       '../../cat-compositor/src/constants',
     ]);
-    for (const f of ['index.ts', 'constants.ts', 'state-machine.ts', 'iron-laws.ts', 'rive-pack.ts', 'touch.ts', 'life-motion.ts', 'smooth-stance.ts']) {
+    for (const f of ['index.ts', 'constants.ts', 'state-machine.ts', 'iron-laws.ts', 'rive-pack.ts', 'touch.ts', 'life-motion.ts', 'smooth-stance.ts', 'side-walk.ts']) {
       const code = stripComments(readFileSync(join(BRIDGE_SRC, f), 'utf8'));
       for (const m of code.matchAll(/(?:from|import)\s*\(?\s*'([^']+)'/g)) {
         expect(allowedImports.has(m[1]!), `${f} 匯入 ${m[1]}`).toBe(true);
