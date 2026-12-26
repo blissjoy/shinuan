@@ -16,7 +16,7 @@ class OverlayBodyTouchTest {
   @Test fun touchRegionsMatchSharedFixture() {
     val n = (fixture["grid"] as Double).toInt()
     val cases = MiniJson.arr(fixture["cases"]).map { MiniJson.obj(it) }
-    assertEquals(51, cases.size)
+    assertEquals(36, cases.size)
     for (c in cases) {
       val core = (c["core"] as Double).toFloat()
       val local = (c["local"] as Double).toFloat()
@@ -32,6 +32,29 @@ class OverlayBodyTouchTest {
       }
       assertEquals("core $core local $local", c["rows"], rows)
     }
+  }
+
+  @Test fun sideRegionsMatchSharedFixture() {
+    val cases = MiniJson.arr(fixture["sideCases"]).map { MiniJson.obj(it) }
+    assertEquals(164, cases.size)
+    for (c in cases) {
+      val body = if (c["short"] as Boolean) short else OverlayBody.NORMAL
+      val hit = touchRegion(
+        (c["x"] as Double).toFloat(),
+        (c["y"] as Double).toFloat(),
+        body,
+        local = (c["local"] as Double).toFloat(),
+        facing = (c["facing"] as Double).toInt(),
+      )
+      assertEquals("$c", c["region"], hit?.name?.lowercase())
+    }
+  }
+
+  @Test fun sideRegionsDefaultToFacingRight() {
+    assertEquals(TouchRegion.TAIL, touchRegion(.13f, .3f, local = 9f))
+    assertNull(touchRegion(.13f, .1f, local = 9f, facing = -1))
+    assertEquals(TouchRegion.TAIL, touchRegion(.87f, .3f, local = 9f, facing = -1))
+    assertEquals("正面動作不受朝向影響", TouchRegion.TAIL, touchRegion(.84f, .7f, facing = -1))
   }
 
   @Test fun invalidBodyFallsBackToNormal() {
