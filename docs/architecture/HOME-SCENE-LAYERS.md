@@ -1,6 +1,6 @@
 # 首頁房間與桌面放養：圖層、錨點、互動區域與遮擋規則
 
-- 規格：Master PRD v2.1.37 §4.1、§4.3、§8.C.4；Issue #264
+- 規格：Master PRD v2.1.38 §4.1、§4.3、§8.C.4；Issue #264
 - 數值以程式為準，本文列出的數字供對照。首頁一律改 `packages/pet-session/src/home-room.ts` 與 `packages/pet-session/src/home-motion.ts`，手機與網頁共用。
 
 ## 1. 首頁座標
