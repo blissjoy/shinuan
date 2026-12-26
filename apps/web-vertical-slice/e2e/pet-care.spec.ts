@@ -84,6 +84,28 @@ test('兩個分頁：另一頁的照顧會同步過來；另一頁清除資料�
   expect(await page.evaluate((key) => localStorage.getItem(key), ADOPTED_STORAGE_KEY)).toBeNull();
 });
 
+test('清除資料確認視窗：Tab 只在視窗內循環，關閉後恢復正常', async ({ page }) => {
+  await adoptToHome(page);
+  await page.getByTestId('btn-reset').click();
+  const cancel = page.getByTestId('reset-confirm-cancel');
+  const confirm = page.getByTestId('reset-confirm-confirm');
+  await expect(cancel).toBeFocused();
+  for (const key of ['Tab', 'Shift+Tab'] as const) {
+    await page.keyboard.press(key);
+    await expect(confirm).toBeFocused();
+    await page.keyboard.press(key);
+    await expect(cancel).toBeFocused();
+  }
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  await page.keyboard.press('Tab');
+  await expect(confirm).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(cancel).toHaveCount(0);
+  await page.getByTestId('btn-home-eat').focus();
+  await page.keyboard.press('Tab');
+  await expect(page.getByTestId('btn-home-eat')).not.toBeFocused();
+});
+
 test('健康危急：舞台旗標與表情跟著 Game Core；恢復後解除', async ({ page }) => {
   await startAtHour(page, 12);
   await adoptToHome(page);

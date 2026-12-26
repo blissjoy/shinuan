@@ -232,9 +232,14 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
       // 時鐘回撥：互動不生效、不寫存檔（狀態在回撥 Tick 內不變）。
       return fail('CLOCK_ROLLBACK', CLOCK_ROLLBACK_MESSAGE);
     }
+    const stopped = closed; // 排隊期間已停用：不是存檔失敗，回空訊息、不記錯誤
     try {
       await persist(result.state);
     } catch (e) {
+      if (stopped) {
+        engine.replaceState(prev);
+        return fail('SAVE_FAILED', '');
+      }
       log(`game-session: 存檔失敗，回滾（${e instanceof Error ? e.message : String(e)}）`);
       engine.replaceState(prev);
       return fail('SAVE_FAILED', SAVE_FAILED_MESSAGE);

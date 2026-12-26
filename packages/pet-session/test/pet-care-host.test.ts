@@ -262,7 +262,7 @@ describe('補算途中 session 停用（#382 N-4）', () => {
     close();
     store.clear();
     await go();
-    expect((await eaten).ok).toBe(false);
+    expect(await eaten).toEqual({ ok: false, message: '' });
     expect(store.size).toBe(0);
     expect(p.seen.needs).toBeNull();
     expect(p.seen.care).toBeNull();

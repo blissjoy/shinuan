@@ -218,6 +218,8 @@ class CatOverlayService : Service() {
   /** 螢幕關閉（SCREEN_OFF）到解鎖（USER_PRESENT）之間為 true；看門狗在此期間不介入。 */
   @Volatile private var screenPaused = false
   private var lastTickUptimeMs = 0L
+  /** 本次失去前景期間是否已記過失敗警告（看門狗每秒重試）。 */
+  private var restoreFailureLogged = false
 
   private val watchdog = object : Runnable {
     override fun run() {
@@ -248,6 +250,7 @@ class CatOverlayService : Service() {
       return
     }
     if (!interactive) return
+    restoreForegroundIfLost() // 亮著時解除「受限制」就恢復（D-361-05）
     val stalled = SystemClock.uptimeMillis() - lastTickUptimeMs
     if (stalled > STALL_MS) {
       Log.w(TAG_DIAG, "tick 停滯 ${stalled}ms（tickScheduled=$tickScheduled），強制重排")
@@ -645,11 +648,16 @@ class CatOverlayService : Service() {
       (getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).isBackgroundRestricted
     ) return
     try {
-      if (isForeground()) return
+      if (isForeground()) {
+        restoreFailureLogged = false
+        return
+      }
       startForegroundCompat(buildNotification(kittenName))
+      restoreFailureLogged = false
       Log.i(TAG, "已重新申請前景服務")
     } catch (e: Exception) {
-      Log.w(TAG, "無法恢復前景服務，下次開啟 App 時再試：${e.message}")
+      if (!restoreFailureLogged) Log.w(TAG, "無法恢復前景服務，之後再試：${e.message}")
+      restoreFailureLogged = true
     }
   }
 

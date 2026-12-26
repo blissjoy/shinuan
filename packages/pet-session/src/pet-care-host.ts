@@ -252,7 +252,7 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       } catch (e) {
         return { ok: false, message: `無法取得裝置時鐘：${errorText(e)}` };
       }
-      if (sessions.getSession() !== sess) return { ok: false, message: SAVE_FAILED_MESSAGE };
+      if (sessions.getSession() !== sess) return { ok: false, message: '' }; // 取樣途中已重置或換貓，不是存檔失敗
       const before = sess.getEngine().getBehaviorState();
       const r = await sess.applyInteraction(kind, sample, second ? 'double_tap' : undefined);
       if (tapAt !== null) headTaps.note(tapAt, r.ok && r.outcome?.status === 'executed');

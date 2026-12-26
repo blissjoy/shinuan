@@ -2,7 +2,7 @@
  * R1 專用元件（#212 PR-3 段 A）：測試模式橫幅、剩餘胎數、確認框、測試工具區、開機提示。
  * 顏色一律透過 ui-tokens 已宣告之文字＋底色配對（`pairClass`）。新文字為 developer 擬稿，待 PO 裁定（見交付摘要）。
  */
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { SIBLING_NOTICE_TEXT, TEST_MODE_BANNER_TEXT } from '../view-model/r1';
 import { pairClass } from '../view-model/ui-tokens';
 import { Button } from './ui';
@@ -36,16 +36,25 @@ interface ConfirmDialogProps {
 }
 
 export function ConfirmDialog({ testId, message, confirmLabel, cancelLabel, onConfirm, onCancel, safeCancel = false }: ConfirmDialogProps): React.JSX.Element {
+  const dialog = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!safeCancel) return undefined;
     const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') onCancel();
+      if (e.key === 'Escape' && safeCancel) onCancel();
+      if (e.key !== 'Tab') return;
+      // 收合在診斷面板裡看不見時不攔截
+      const buttons = Array.from(dialog.current?.querySelectorAll<HTMLButtonElement>('button:enabled') ?? []).filter((b) => b.checkVisibility());
+      if (buttons.length === 0) return;
+      e.preventDefault();
+      const i = buttons.indexOf(e.target as HTMLButtonElement);
+      const step = e.shiftKey ? -1 : 1;
+      const next = i < 0 ? (e.shiftKey ? buttons.length - 1 : 0) : (i + step + buttons.length) % buttons.length;
+      buttons[next]?.focus();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [safeCancel, onCancel]);
   return (
-    <div role="alertdialog" aria-modal="true" className={`card ${pairClass('sheet.text')}`} data-testid={testId}>
+    <div ref={dialog} role="alertdialog" aria-modal="true" className={`card ${pairClass('sheet.text')}`} data-testid={testId}>
       <p data-testid={`${testId}-message`}>{message}</p>
       <div className="nav-row">
         <Button kind={safeCancel ? 'secondary' : 'primary'} testId={`${testId}-confirm`} onClick={onConfirm}>
