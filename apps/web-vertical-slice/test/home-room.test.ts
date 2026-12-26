@@ -95,3 +95,20 @@ describe('狀態列（#380）', () => {
     expect(text(opened)).toMatch(/^225▲小黑糖飽食39水分80心情94健康25連續照顧 1／3 天/);
   });
 });
+
+describe('側走接線（#292）', () => {
+  const page = readFileSync(join(app, 'src', 'App.tsx'), 'utf8');
+  const screens = readFileSync(join(app, 'src', 'screens', 'screens.tsx'), 'utf8');
+
+  it('控制器同時拿到 setSideWalk 與 motion.sideWalk；側面圖未確認或開啟減少動態時走正面', () => {
+    expect(page).toContain('setSideWalk: (view) => stageRef.current?.setSideWalk(view) ?? Promise.resolve(null),');
+    expect(page).toContain("sideWalk: () => sideReadyRef.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches");
+    expect(page).toContain('const sideReadyRef = useRef(false);');
+  });
+
+  it('貓圖與提示圖扣除 lift × 貓圖邊長（換算為舞台高百分比），影子不套用', () => {
+    expect(screens).toContain('const LIFT_PERCENT = (catRoomRect().height / (HOME_ROOM_VIEW.bottom - HOME_ROOM_VIEW.top)) * 100;');
+    expect(screens).toContain('${y * 100 - (grounded === true ? 0 : lift * LIFT_PERCENT)}%');
+    expect(screens).toContain('<CatLayer position={props.catPosition} grounded>');
+  });
+});

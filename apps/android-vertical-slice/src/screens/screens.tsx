@@ -133,12 +133,14 @@ function YarnBall(props: { prop: HomeProp; rolling: boolean; sleeping: boolean; 
 function CatLayer(props: { position: CatPosition; stageWidth: number; maxOffset?: number; grounded?: boolean; touchable?: boolean; children: React.ReactNode }): React.JSX.Element {
   const { position, stageWidth, maxOffset, grounded } = props;
   const { height } = homeStageSize(stageWidth);
+  const catSide = toStageRect(catRoomRect(), stageWidth).width;
   const { translateX, translateY, opacity } = React.useRef({ translateX: new Animated.Value(0), translateY: new Animated.Value(0), opacity: new Animated.Value(1) }).current;
-  React.useLayoutEffect(() => position.subscribe(({ x, y, airborne }) => {
+  React.useLayoutEffect(() => position.subscribe(({ x, y, airborne, lift }) => {
     translateX.setValue(Math.min(x, maxOffset ?? x) * stageWidth);
-    translateY.setValue(y * height);
+    // 側走外加高度（#292）：貓圖與提示圖上移，影子留在地面
+    translateY.setValue(y * height - (grounded === true ? 0 : lift * catSide));
     if (grounded === true) opacity.setValue(airborne ? 0 : 1);
-  }), [position, stageWidth, height, maxOffset, grounded, translateX, translateY, opacity]);
+  }), [position, stageWidth, height, catSide, maxOffset, grounded, translateX, translateY, opacity]);
   return <Animated.View pointerEvents={props.touchable === true ? 'box-none' : 'none'} style={[StyleSheet.absoluteFill, { opacity, transform: [{ translateX }, { translateY }] }]}>{props.children}</Animated.View>;
 }
 
@@ -231,8 +233,13 @@ export function StageBox(props: {
       }]} />
     );
   };
+  /** 側走中點貓用側面範圍（#292）；點擊當下才讀，不放進 React 狀態。 */
+  const tapPose = () => {
+    const { side } = props.catPosition.get();
+    return side === null ? touchPose : { ...touchPose, coreAnimIndex: 0, ...side };
+  };
   const tapCat = (x: number, y: number): void => {
-    const part = touchRegion(x, y, catSide, catSide, touchPose);
+    const part = touchRegion(x, y, catSide, catSide, tapPose());
     if (part) props.onPress?.(part);
   };
   const { slots, error } = useStageSlots(props.view);
@@ -279,7 +286,7 @@ export function StageBox(props: {
         {HOME_SHADOW_LAYERS.map((layer, i) => shadow(layer, `cat-${i}`))}
         </CatLayer>
         <CatLayer position={props.catPosition} stageWidth={stage.width} touchable>
-        <CatGrab style={at(catRoomRect())} drag={props.drag} stageWidth={stage.width} onCat={(x, y) => isOnCat(x / catSide, y / catSide, touchPose)} onTap={tapCat}>
+        <CatGrab style={at(catRoomRect())} drag={props.drag} stageWidth={stage.width} onCat={(x, y) => isOnCat(x / catSide, y / catSide, tapPose())} onTap={tapCat}>
           <Pressable disabled={!props.onPress} style={StyleSheet.absoluteFill} onPress={e => tapCat(e.nativeEvent.locationX, e.nativeEvent.locationY)}>
             <CatStage ref={props.stageRef} slots={slots} kittenKey={kittenKey} bodyShapeIndex={bodyShapeIndexOf(body)} onState={props.onState} onStageRect={props.onStageRect} />
           </Pressable>

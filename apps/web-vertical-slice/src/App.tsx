@@ -124,6 +124,8 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   const [notice, setNotice] = useState<string | null>(null);
   const [futureLocked, setFutureLocked] = useState(save.kind === 'future');
   const stageRef = useRef<HomeStageHandle>(null);
+  /** 側走（#292）：舞台尚未回報側面槽是否注入，固定 false（照正面方式走路）。 */
+  const sideReadyRef = useRef(false);
   const homeRef = useRef<HomeController | null>(null);
   const catPosition = useMemo(() => createCatPosition(), []);
   const bootSaveRef = useRef<AdoptedSaveLoad | null>(save);
@@ -240,7 +242,8 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
       setHissing: (v) => stageRef.current?.setHissing(v) ?? Promise.resolve(null),
       applyPose: (pose) => stageRef.current?.applyPose(pose?.rive ?? null) ?? Promise.resolve(null),
       turn: (turnDir) => stageRef.current?.setTurn(turnDir) ?? Promise.resolve(null),
-      motion: { now: () => performance.now(), requestFrame: (fn) => requestAnimationFrame(fn), cancelFrame: (h) => cancelAnimationFrame(h as number), position: catPosition },
+      setSideWalk: (view) => stageRef.current?.setSideWalk(view) ?? Promise.resolve(null),
+      motion: { now: () => performance.now(), requestFrame: (fn) => requestAnimationFrame(fn), cancelFrame: (h) => cancelAnimationFrame(h as number), position: catPosition, sideWalk: () => sideReadyRef.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches },
       onLanded: petCare.finishJump,
       interact: petCare.interact,
       needsBowlConfirm: petCare.needsBowlConfirm,

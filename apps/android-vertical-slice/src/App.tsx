@@ -309,6 +309,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const namingRef = useRef<React.ComponentRef<typeof View>>(null);
   const catPosition = useMemo(() => createCatPosition(), []);
+  /** 側走（#292）：舞台尚未回報側面槽是否注入，固定 false（照正面方式走路）。 */
+  const sideReadyRef = useRef(false);
   const reduceMotionRef = useRef(reduceMotion);
   reduceMotionRef.current = reduceMotion;
   const dragTarget = useMemo(() => homeDragTarget(() => homeRef.current, () => reduceMotionRef.current), []);
@@ -390,7 +392,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       setHissing: (v) => stageRef.current?.setHissing(v) ?? Promise.resolve(null),
       applyPose: (pose) => stageRef.current?.applyPose(pose?.rive ?? null) ?? Promise.resolve(null),
       turn: (turnDir) => stageRef.current?.setTurn(turnDir) ?? Promise.resolve(null),
-      motion: { now: perfNow, requestFrame: (fn) => requestAnimationFrame(fn), cancelFrame: (h) => cancelAnimationFrame(h as number), position: catPosition },
+      setSideWalk: (view) => stageRef.current?.setSideWalk(view) ?? Promise.resolve(null),
+      motion: { now: perfNow, requestFrame: (fn) => requestAnimationFrame(fn), cancelFrame: (h) => cancelAnimationFrame(h as number), position: catPosition, sideWalk: () => sideReadyRef.current && !reduceMotionRef.current },
       onLanded: petCare.finishJump,
       interact: petCare.interact,
       needsBowlConfirm: petCare.needsBowlConfirm,

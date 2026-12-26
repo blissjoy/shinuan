@@ -138,3 +138,26 @@ describe('狀態列（#380）', () => {
     expect(bar).not.toMatch(/BEHAVIOR_CONSTANTS|\.value\s*[<>]/);
   });
 });
+
+describe('側走接線（#292）', () => {
+  const app = readFileSync(join(import.meta.dirname, '..', 'src', 'App.tsx'), 'utf8');
+
+  it('控制器同時拿到 setSideWalk 與 motion.sideWalk；側面圖未確認或開啟減少動態時走正面', () => {
+    expect(app).toContain('setSideWalk: (view) => stageRef.current?.setSideWalk(view) ?? Promise.resolve(null),');
+    expect(app).toContain('sideWalk: () => sideReadyRef.current && !reduceMotionRef.current');
+    expect(app).toContain('const sideReadyRef = useRef(false);');
+  });
+
+  it('貓圖與提示圖扣除 lift × 貓圖邊長，影子不套用', () => {
+    expect(uiSource).toContain('translateY.setValue(y * height - (grounded === true ? 0 : lift * catSide));');
+    expect(uiSource).toContain('const catSide = toStageRect(catRoomRect(), stageWidth).width;');
+    expect(uiSource).toContain('<CatLayer position={props.catPosition} stageWidth={stage.width} grounded>');
+  });
+
+  it('側走中點貓用點擊當下的側面姿勢', () => {
+    expect(uiSource).toContain('const { side } = props.catPosition.get();');
+    expect(uiSource).toContain('return side === null ? touchPose : { ...touchPose, coreAnimIndex: 0, ...side };');
+    expect(uiSource).toContain('touchRegion(x, y, catSide, catSide, tapPose())');
+    expect(uiSource).toContain('isOnCat(x / catSide, y / catSide, tapPose())');
+  });
+});

@@ -136,12 +136,15 @@ function NightTint({ rect, url }: { rect: RoomRect; url: string }): React.JSX.El
   );
 }
 
+/** 貓圖邊長占舞台高的百分比；側走外加高度以貓圖邊長為單位（#292）。 */
+const LIFT_PERCENT = (catRoomRect().height / (HOME_ROOM_VIEW.bottom - HOME_ROOM_VIEW.top)) * 100;
+
 /** 跟著貓移動的一層；直接改樣式，走動時不重繪整個首頁。`grounded` 的內容在貓離地時隱藏。 */
 function CatLayer({ position, maxOffset, grounded, children }: { position: CatPosition; maxOffset?: number; grounded?: boolean; children: ReactNode }): React.JSX.Element {
   const box = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => position.subscribe(({ x, y, airborne }) => {
+  useLayoutEffect(() => position.subscribe(({ x, y, airborne, lift }) => {
     if (box.current === null) return;
-    box.current.style.transform = `translate(${Math.min(x, maxOffset ?? x) * 100}%, ${y * 100}%)`;
+    box.current.style.transform = `translate(${Math.min(x, maxOffset ?? x) * 100}%, ${y * 100 - (grounded === true ? 0 : lift * LIFT_PERCENT)}%)`;
     if (grounded === true) box.current.style.opacity = airborne ? '0' : '1';
   }), [position, maxOffset, grounded]);
   return <div ref={box} className="home-cat-layer">{children}</div>;
