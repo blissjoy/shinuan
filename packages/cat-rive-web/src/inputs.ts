@@ -57,7 +57,7 @@ function duplicateReason(name: string, count: number): string {
   return `Runtime 有 ${count} 個同名 ViewModel 屬性「${name}」（名稱重複），無法判定對應項目`;
 }
 
-/** 比對 Runtime 實際讀到的 ViewModel 屬性清單與契約 13 屬性（名稱與型別）。 */
+/** 比對 Runtime 實際讀到的 ViewModel 屬性清單與契約 14 屬性（名稱與型別）。 */
 export function checkViewModelContract(vmInstance: ViewModelInstanceLike | null): VmContractReport {
   if (!vmInstance) {
     const entries: VmContractEntry[] = CAT_MAIN_VM_PROPERTIES.map((spec) => ({

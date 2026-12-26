@@ -172,7 +172,7 @@
 
 ## 三、`SHINUAN-B2-01`｜Rive `.riv` 槽位命名與 `CatMainVM` ViewModel 屬性契約
 
-> **ADR-004 遷移註記（`#169`，依 [ADR-004](../decisions/ADR-004-rive-data-binding-migration.md) P-03～P-05、P-09、P-10）：** `CatMainSM` 已由 State Machine Inputs 全量遷移至 Rive Data Binding，改由 ViewModel `CatMainVM` 的 12 個屬性驅動；17 個外部圖片槽位改以 `referenced` `ImageAsset` 於 RML 明寫 `assetId` 1..17 注入。本節槽位名稱、屬性名稱、值域與資料來源均維持不變。
+> **ADR-004 遷移註記（`#169`，依 [ADR-004](../decisions/ADR-004-rive-data-binding-migration.md) P-03～P-05、P-09、P-10）：** `CatMainSM` 已由 State Machine Inputs 全量遷移至 Rive Data Binding，改由 ViewModel `CatMainVM` 的屬性驅動（遷移當時 12 個，現為 14 個，見 §3.2）；外部圖片槽位（遷移當時 17 個，現為 44 個，見 §3.1、§3.1.2）改以 `referenced` `ImageAsset` 於 RML 明寫 `assetId` 1..44 注入。本節槽位名稱、屬性名稱、值域與資料來源均維持不變。
 
 ### 3.1 Artboard 與 `referenced` `ImageAsset` 資產槽位命名表
 
@@ -208,7 +208,7 @@
 
 - **各端鍵值規則：** Web（`@rive-app/webgl2` `assetLoader`）以 `asset.name`（即槽位名稱）比對；Android 新引擎以 `uniqueName`（`<槽位名稱>-<assetId>`）比對；iOS 待 Phase C 實測後補入。三端鍵值必須由同一份常數產生。
 - **R-1（RML 明定 `assetId`）：** `assets/rive/shinuan-cat-rml/assets.rml` 的 44 個 `referenced` `ImageAsset`（上表 24 個＋§3.1.2 側面 20 個）依順序明寫 `assetId="1"`～`"44"`，使 `uniqueName` 由原始碼決定、不依賴建置時隱性指派；經 `--publish`（零腳本專案寫出未簽章 `.riv`，含浮水印）後，`rive inspect --json --all` 與輸出 sidecar 檔名須精確保留 `1..44` 不漂移。
-- **程式唯一常數：** 17 槽 `assetId`／`uniqueName` 以 `@shinuan/cat-compositor` 匯出之 `SLOT_ASSET_IDS` 與 `slotUniqueName()` 為單一真相來源；各端不得各自推算，並由單元測試鎖定與本表一致。
+- **程式唯一常數：** 44 槽 `assetId`／`uniqueName` 以 `@shinuan/cat-compositor` 匯出之 `STAGE_SLOT_ASSET_IDS`（1..24）、`SIDE_SLOT_ASSET_IDS`（25..44）與 `slotUniqueName()` 為單一真相來源；各端不得各自推算，並由單元測試鎖定與本表一致。
 
 #### 3.1.2 側面槽（#292 A-2；選配 20 槽，`assetId` 25～44）
 

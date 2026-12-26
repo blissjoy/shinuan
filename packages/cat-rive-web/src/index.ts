@@ -113,7 +113,7 @@ export interface CatRiveWebHandle {
   readonly viewModelInstance: ViewModelInstanceLike | null;
   /** 讀回 Number／Boolean 屬性目前值（Trigger 為 `null`）。 */
   readProperties(): Record<string, number | boolean | null>;
-  /** 依名稱寫入全部 13 個 VM 屬性；名稱或型別不符預設拋 `CatVmContractError`；`dispose()` 之後一律拋 `CatRiveDisposedError`。 */
+  /** 依名稱寫入全部 14 個 VM 屬性；名稱或型別不符預設拋 `CatVmContractError`；`dispose()` 之後一律拋 `CatRiveDisposedError`。 */
   writeProperties(values: CatMainVMProperties, options?: WriteVmOptions): VmWriteResult;
   dispose(): void;
 }
