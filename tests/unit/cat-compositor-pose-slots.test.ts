@@ -322,4 +322,24 @@ describe('short_bobtail length (#391)', () => {
       writeFileSync(join(output, `${tail}.rgba`), slots.slot_tail.data);
     }
   }, 120_000);
+
+  // #391：深色貓鼻頭提亮，案例須與 PosePointTest.kt 的 noseCases 一致。
+  it('writes nose references for the Kotlin comparison', () => {
+    const output = process.env['SHINUAN_NOSE_REFERENCE'];
+    if (!output) return;
+    const compositor = createCatCompositor(loadCatAssetPoolFromDirectories([EXOTIC_DIR, SHARED_DIR], { resolution: 1024 }));
+    for (const [id, coatPattern, primaryHex, secondaryHex, hex] of [
+      ['black', 'solid', '#2B2B2B', '#2E2E2E', '#2E2B2B'],
+      ['chocolate', 'solid', '#523A2C', '#3A2A20', '#5C4338'],
+      ['blue_gray', 'solid', '#7C8690', '#5F6870', '#6E7782'],
+      ['orange', 'solid', '#DF7D38', '#A8572A', '#E89993'],
+      ['colorpoint', 'colorpoint', '#F0E2CE', '#5C3D2E', '#4A3728'],
+      ['tuxedo', 'bicolor_tuxedo', '#2B2B2B', '#FFFFFF', '#2E2B2B'],
+      ['calico', 'calico', '#2B2B2B', '#DF7D38', '#2E2B2B'],
+    ] as const) {
+      const app = { ...appearance(coatPattern), colorParams: { primaryHex, secondaryHex, lightnessDelta: 0, saturationDelta: 0 } };
+      const { slots } = compositor.composeCatParts(app, { noseColor: { id: 'n', hex, secondaryHex: null } });
+      writeFileSync(join(output, `nose_${id}.rgba`), slots.slot_nose.data);
+    }
+  }, 120_000);
 });

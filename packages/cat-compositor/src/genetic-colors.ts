@@ -2,8 +2,9 @@
  * 遺傳鼻色與肉球色（PRD §8.A.1；#391）：轉成合成器參數，並納入 App 端快取識別。手機與網頁共用。
  */
 
-import type { PigmentedFeatureColor } from '../../contracts/src/index';
-import type { ExtendedVisualOptions } from './options';
+import type { PetAppearance, PigmentedFeatureColor } from '../../contracts/src/index';
+import { liftedNoseHex } from './display-colors';
+import { resolveVisualOptions, type ExtendedVisualOptions } from './options';
 
 /** `PetGenetics` 中與鼻頭、肉球有關的選填欄位；舊存檔沒有這些欄位。 */
 export interface GeneticFeatureColors {
@@ -27,10 +28,21 @@ export function geneticVisualOptions(genetics: GeneticFeatureColors): Pick<Exten
   return { ...(noseColor ? { noseColor } : {}), ...(pawPadColor ? { pawPadColor } : {}) };
 }
 
-/** 快取識別：加上鼻色與肉球色；兩者都沒有資料時沿用原識別。 */
-export function geneticCacheId(baseId: string, genetics: GeneticFeatureColors): string {
-  const { noseColor, pawPadColor } = geneticVisualOptions(genetics);
-  if (!noseColor && !pawPadColor) return baseId;
+function shownNoseSuffix(appearance: PetAppearance, options: ExtendedVisualOptions): string {
+  const { coatPattern, noseColor } = resolveVisualOptions(appearance, options);
+  const shown = liftedNoseHex(coatPattern, appearance.colorParams, noseColor.hex);
+  return shown ? `|nose-shown-${shown}` : '';
+}
+
+/**
+ * 快取識別：加上鼻色與肉球色；兩者都沒有資料時沿用原識別。
+ * 深色貓的鼻頭有提亮時（含使用預設鼻色）再加上顯示色，提亮前的快取因此失效。
+ */
+export function geneticCacheId(baseId: string, genetics: GeneticFeatureColors & { readonly appearance?: PetAppearance }): string {
+  const options = geneticVisualOptions(genetics);
+  const { noseColor, pawPadColor } = options;
+  const suffix = genetics.appearance ? shownNoseSuffix(genetics.appearance, options) : '';
+  if (!noseColor && !pawPadColor) return `${baseId}${suffix}`;
   const part = (c: typeof noseColor): string => (c ? [c.hex, c.secondaryHex ?? ''].join('+').toUpperCase() : 'default');
-  return `${baseId}|nose-${part(noseColor)}|paw-${part(pawPadColor)}`;
+  return `${baseId}|nose-${part(noseColor)}|paw-${part(pawPadColor)}${suffix}`;
 }

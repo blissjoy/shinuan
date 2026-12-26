@@ -35,7 +35,9 @@ class CatCompositorCore(val pool: CatAssetPool) {
 
     val primary = parseHex(a.primaryHex, "colorParams.primaryHex")
     val secondary = a.secondaryHex?.let { parseHex(it, "colorParams.secondaryHex") }
-    val nose = parseHex(resolved.noseColor.hex, "noseColor.hex")
+    val nose = DisplayColors.nose(
+      resolved.coatPattern, primary, secondary, parseHex(resolved.noseColor.hex, "noseColor.hex"),
+    )
     val noseSecondary = resolved.noseColor.secondaryHex?.let { parseHex(it, "noseColor.secondaryHex") }
     val paw = parseHex(resolved.pawPadColor.hex, "pawPadColor.hex")
     val pawSecondary = resolved.pawPadColor.secondaryHex?.let { parseHex(it, "pawPadColor.secondaryHex") }

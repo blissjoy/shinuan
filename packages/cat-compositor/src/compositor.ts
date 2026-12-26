@@ -37,6 +37,7 @@ import {
   type SideSlotName,
   type SlotName,
 } from './constants';
+import { liftedNoseColor } from './display-colors';
 import {
   buildCacheKeyPayload,
   resolveVisualOptions,
@@ -622,7 +623,8 @@ function buildCatCompositor(
     const primary = parseHex(appearance.colorParams.primaryHex, 'colorParams.primaryHex');
     const secondaryHex = appearance.colorParams.secondaryHex;
     const secondary = secondaryHex == null ? null : parseHex(secondaryHex, 'colorParams.secondaryHex');
-    const nose = parseHex(resolved.noseColor.hex, 'noseColor.hex');
+    const geneticNose = parseHex(resolved.noseColor.hex, 'noseColor.hex');
+    const nose = liftedNoseColor(resolved.coatPattern, appearance.colorParams, resolved.noseColor.hex) ?? geneticNose;
     const noseSecondary =
       resolved.noseColor.secondaryHex == null ? null : parseHex(resolved.noseColor.secondaryHex, 'noseColor.secondaryHex');
     const paw = parseHex(resolved.pawPadColor.hex, 'pawPadColor.hex');
