@@ -24,3 +24,8 @@ const poseUrls = import.meta.glob('../../../../assets/cats/poses/*.png', { query
 
 /** 檔名（含 `.png`）→ URL。 */
 export const PART_FILE_URLS: Readonly<Record<string, string>> = Object.freeze(mergePartUrls(exoticUrls, sharedUrls, poseUrls, limbUrls, patternUrls));
+
+const sideUrls = import.meta.glob('../../../../assets/cats/side_rig/*.png', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
+
+/** 側面圖檔名（含 `.png`）→ URL（#292）。只有網址，不併入 {@link PART_FILE_URLS}，啟用側面時才下載。 */
+export const SIDE_FILE_URLS: Readonly<Record<string, string>> = Object.freeze(mergePartUrls(sideUrls));

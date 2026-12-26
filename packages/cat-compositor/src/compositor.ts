@@ -25,6 +25,8 @@ import {
   PATTERN_WHITE_HEX,
   SHORT_LEGS_BODY,
   SHORT_LEGS_LIMB_VARIANT,
+  SIDE_CLOSED_EYE_DARK_GAIN,
+  SIDE_CLOSED_EYE_DARK_LUMA,
   POSE_SLOT_NAMES,
   POSE_SLOT_VARIANTS,
   SLOT_NAMES,
@@ -32,6 +34,7 @@ import {
   TABBY_FALLBACK_FACTOR,
   type FurPartId,
   type PoseSlotName,
+  type SideSlotName,
   type SlotName,
 } from './constants';
 import {
@@ -43,6 +46,13 @@ import {
 } from './options';
 import { createTransparentPixel, parseHex, type Rgb255, type RgbaImage } from './raster';
 import { sha256Utf8 } from './sha256';
+import {
+  assertSideAssetsComplete,
+  resolveSideLayerName,
+  sideBodyVariants,
+  sidePatternMasks,
+  type CatSideAssetPool,
+} from './side-assets';
 import { composeStaticWidgetSnapshot, type WidgetSnapshotLayout } from './widget-snapshot';
 
 // ---------------------------------------------------------------------------
@@ -329,6 +339,34 @@ function runCalico(
   }
 }
 
+/** 依序套用任意層數的遮罩換色（側面零件用）；`mask × strength` 混入 `lut`，最後疊上層。 */
+interface TintStep {
+  readonly lut: ColorLut;
+  readonly mask: Uint8Array;
+  readonly strength: number;
+}
+
+function runSteps(plan: TintPlan, out: Uint8Array, base: ColorLut, steps: readonly TintStep[]): void {
+  const { offsets, lum, weight, overlayR, overlayG, overlayB } = plan;
+  for (let j = 0, n = offsets.length; j < n; j++) {
+    const o = offsets[j]!;
+    const L = lum[j]!;
+    const w = weight[j]!;
+    let r = base.r[L]!;
+    let g = base.g[L]!;
+    let b = base.b[L]!;
+    for (const step of steps) {
+      const t = (step.mask[j]! * step.strength) / 255;
+      r += (step.lut.r[L]! - r) * t;
+      g += (step.lut.g[L]! - g) * t;
+      b += (step.lut.b[L]! - b) * t;
+    }
+    out[o] = (overlayR[j]! + r * w + 0.5) | 0;
+    out[o + 1] = (overlayG[j]! + g * w + 0.5) | 0;
+    out[o + 2] = (overlayB[j]! + b * w + 0.5) | 0;
+  }
+}
+
 function finish(plan: TintPlan, out: Uint8Array): RgbaImage {
   return { width: plan.width, height: plan.height, data: out };
 }
@@ -345,8 +383,9 @@ export interface ComposedCatParts {
   readonly resolved: ResolvedVisualOptions;
   /** 實際使用之品種變體（未知變體已回退至測試貓基準）。 */
   readonly variants: Readonly<{ head: string; ears: string; eyes: string; body: string; tail: string }>;
-  /** 預設 17 槽；`includePoseSlots: true` 時另含 7 張姿勢槽（共 24 槽）。 */
-  readonly slots: Readonly<Record<SlotName, RgbaImage>> & Readonly<Partial<Record<PoseSlotName, RgbaImage>>>;
+  /** 預設 17 槽；`includePoseSlots: true` 時另含 7 張姿勢槽（共 24 槽）；`includeSideSlots: true` 時另含 20 張側面槽。 */
+  readonly slots: Readonly<Record<SlotName, RgbaImage>> &
+    Readonly<Partial<Record<PoseSlotName | SideSlotName, RgbaImage>>>;
   readonly warnings: readonly CompositorWarning[];
   /** 建立合成器時提供 `widgetSnapshotLayout` 才會同步輸出（§2.3 iOS Widget 靜態快照），否則為 `null`。 */
   readonly widgetSnapshot: RgbaImage | null;
@@ -366,6 +405,8 @@ export interface CreateCatCompositorOptions {
   readonly onWarning?: (warning: CompositorWarning) => void;
   /** 提供時於每次預合成同步輸出 iOS Widget 靜態組合快照。 */
   readonly widgetSnapshotLayout?: WidgetSnapshotLayout;
+  /** 側面資產池；要求 `includeSideSlots` 時必須提供且齊全。輸出尺寸由該池的 `resolution` 決定。 */
+  readonly sidePool?: CatSideAssetPool;
 }
 
 export interface CatCompositor {
@@ -494,6 +535,7 @@ function buildCatCompositor(
   const cacheCapacity = options.cacheCapacity ?? 16;
   const onWarning = options.onWarning ?? defaultWarn;
   const layout = options.widgetSnapshotLayout ?? null;
+  const sidePool = options.sidePool;
   const cache = new Map<string, ComposedCatParts>();
   const plans = new Map<string, TintPlan>();
   let composeCount = 0;
@@ -572,6 +614,7 @@ function buildCatCompositor(
     sha256Utf8(canonicalJson(buildCacheKeyPayload(appearance, resolved)));
 
   const compose = (appearance: PetAppearance, resolved: ResolvedVisualOptions, cacheKey: string): ComposedCatParts => {
+    if (resolved.includeSideSlots) assertSideAssetsComplete(sidePool);
     // 變體、四肢與缺遮罩判定與 `predictCompositorWarnings` 共用同一實作（#212 §6 W-A）。
     const { variants, limbVariant, warnings } = resolveCompositorVariants(appearance, resolved, has);
 
@@ -715,6 +758,22 @@ function buildCatCompositor(
       }
     }
 
+    if (resolved.includeSideSlots) {
+      Object.assign(
+        outSlots,
+        // 開頭已檢查過 sidePool 存在且齊全。
+        composeSideSlots(sidePool!, variants, resolved, {
+          primary: primaryLut,
+          second: secondLut,
+          calico: calicoLuts,
+          nose: shadedLut(nose),
+          irisLeft: shadedLut(parseHex(irisLeftHex, 'iris')),
+          irisRight: shadedLut(parseHex(irisRightHex, 'iris')),
+          furBase: calicoLuts ? parseHex(PATTERN_WHITE_HEX, 'PATTERN_WHITE_HEX') : primary,
+        }),
+      );
+    }
+
     for (const w of warnings) onWarning(w);
 
     const frozenSlots = Object.freeze(slots) as ComposedCatParts['slots'];
@@ -791,6 +850,147 @@ export async function createCatCompositorAsync(
     await yieldFn();
   }
   return compositor;
+}
+
+interface SideLuts {
+  readonly primary: ColorLut;
+  readonly second: ColorLut | null;
+  readonly calico: { readonly white: ColorLut; readonly a: ColorLut; readonly b: ColorLut } | null;
+  readonly nose: ColorLut;
+  readonly irisLeft: ColorLut;
+  readonly irisRight: ColorLut;
+  /** 毛底色：三花為白色，其餘為主色；決定閉眼線稿是否提亮。 */
+  readonly furBase: Rgb255;
+}
+
+/**
+ * 合成 20 張側面槽（#292 A-2；契約 §3.1.2）。影像幾何已在素材內完成，此處只上色與疊合，
+ * 不做任何位移；短腿貓的整組下移由 Rive 處理（M-292-11）。側面圖無花色遮罩的零件依規則呈主色，不發警告。
+ */
+function composeSideSlots(
+  pool: CatSideAssetPool,
+  variants: ComposedCatParts['variants'],
+  resolved: ResolvedVisualOptions,
+  luts: SideLuts,
+): Record<SideSlotName, RgbaImage> {
+  const pattern = resolved.coatPattern;
+  const { torso, limb } = sideBodyVariants(variants.body);
+  const long = resolved.coatLength === 'long';
+
+  // 左右朝向共用毛底與線稿：單次合成內重用，結束即釋放。
+  const loaded = new Map<string, RgbaImage>();
+  const layer = (name: string): RgbaImage | null => {
+    const actual = resolveSideLayerName(name);
+    if (actual === null) return null;
+    let img = loaded.get(actual);
+    if (!img) {
+      img = pool.loadLayer(actual);
+      loaded.set(actual, img);
+    }
+    return img;
+  };
+  const need = (name: string): RgbaImage => {
+    const img = layer(name);
+    if (!img) throw new Error(`cat-compositor：側面零件清單沒有 ${name}`);
+    return img;
+  };
+
+  /** `steps` 為 [遮罩圖層, 顏色, 強度]；沒有該遮罩時略過。 */
+  const tint = (
+    key: string,
+    baseLayer: string,
+    base: ColorLut,
+    steps: ReadonlyArray<readonly [string, ColorLut, number]>,
+  ): RgbaImage => {
+    const masks = new Map<string, RgbaImage>();
+    for (const [name] of steps) {
+      const img = layer(`${key}__${name}`);
+      if (img) masks.set(name, img);
+    }
+    const plan = buildTintPlan(need(`${key}__${baseLayer}`), need(`${key}__linework`), masks);
+    const out = plan.template.slice();
+    const active = steps.flatMap(([name, lut, strength]) => {
+      const mask = plan.masks.get(name);
+      return mask ? [{ lut, mask, strength }] : [];
+    });
+    runSteps(plan, out, base, active);
+    return finish(plan, out);
+  };
+
+  const fur = (part: string, variant: string, facingLeft = false): RgbaImage => {
+    const masks = sidePatternMasks(part, pattern, facingLeft);
+    const steps: Array<readonly [string, ColorLut, number]> = [];
+    let base = luts.primary;
+    if (luts.calico) {
+      base = luts.calico.white; // 胸毛沒有色塊遮罩，側面固定白底（M-292-10）
+      steps.push([masks[0]!, luts.calico.a, PATTERN_STRENGTH.calico]);
+      steps.push([masks[1]!, luts.calico.b, PATTERN_STRENGTH.calico]);
+    } else if (luts.second && pattern !== 'solid' && pattern !== 'calico') {
+      steps.push([masks[0]!, luts.second, PATTERN_STRENGTH[pattern]]);
+    }
+    if (part === 'side_head') steps.push(['mask_nose', luts.nose, 1]);
+    return tint(`${part}__${variant}`, 'fur_base', base, steps);
+  };
+
+  // 近側眼：朝右為貓的左眼，朝左為右眼（D-SW03-11）；遠側眼只有標準圓頭看得到。
+  const eye = (near: ColorLut, far: ColorLut): RgbaImage =>
+    tint(`side_eye_open__${variants.head}_${variants.eyes}`, 'base', near, [['mask_iris_far', far, 1]]);
+
+  /** 轉身與蹲伏是含腳的整身圖；長毛直接疊上該姿勢的胸毛。 */
+  const pose = (variant: string): RgbaImage => {
+    const body = fur('side_torso', variant);
+    return long ? alphaOver(body, fur('side_chest_ruff', variant)) : body;
+  };
+
+  const closed = need(`side_eye_closed__${variants.head}__linework`);
+  return {
+    slot_side_head_right: fur('side_head', variants.head),
+    slot_side_head_left: fur('side_head', variants.head, true),
+    slot_side_ear_near_right: fur('side_ear_near', variants.ears),
+    slot_side_ear_near_left: fur('side_ear_near', variants.ears, true),
+    slot_side_ear_far_right: fur('side_ear_far', variants.ears),
+    slot_side_ear_far_left: fur('side_ear_far', variants.ears, true),
+    slot_side_eye_open_right: eye(luts.irisLeft, luts.irisRight),
+    slot_side_eye_open_left: eye(luts.irisRight, luts.irisLeft),
+    slot_side_eye_closed: closedEye(closed, luts.furBase),
+    slot_side_torso: fur('side_torso', torso),
+    slot_side_arm_near: fur('side_arm_near', limb),
+    slot_side_arm_far: fur('side_arm_far', limb),
+    slot_side_leg_near: fur('side_leg_near', limb),
+    slot_side_leg_far: fur('side_leg_far', limb),
+    slot_side_tail: fur('side_tail', variants.tail),
+    slot_side_pose_turn_15: pose('pose_turn_15'),
+    slot_side_pose_turn_34: pose('pose_turn_34'),
+    slot_side_pose_turn_profile: pose('pose_turn_profile'),
+    slot_side_pose_side_crouch: pose('pose_side_crouch'),
+    slot_side_chest_ruff: long ? fur('side_chest_ruff', 'side') : createTransparentPixel(),
+  };
+}
+
+/** 側面閉眼線稿：深色毛提亮 RGB（透明度不變），其餘原樣複製（M-292-21）。 */
+function closedEye(line: RgbaImage, fur: Rgb255): RgbaImage {
+  const data = line.data.slice();
+  if (0.2126 * fur.r + 0.7152 * fur.g + 0.0722 * fur.b < SIDE_CLOSED_EYE_DARK_LUMA) {
+    for (let i = 0; i < data.length; i++) {
+      if (i % 4 !== 3) data[i] = Math.min(255, Math.floor(data[i]! * SIDE_CLOSED_EYE_DARK_GAIN + 0.5));
+    }
+  }
+  return { width: line.width, height: line.height, data };
+}
+
+/** 非預乘 RGBA 的 SrcOver 疊合，回傳新圖。 */
+function alphaOver(under: RgbaImage, over: RgbaImage): RgbaImage {
+  const data = under.data.slice();
+  const o = over.data;
+  for (let i = 0; i < data.length; i += 4) {
+    const oa = o[i + 3]! / 255;
+    if (oa === 0) continue;
+    const ua = (data[i + 3]! / 255) * (1 - oa);
+    const a = oa + ua;
+    for (let c = 0; c < 3; c++) data[i + c] = ((o[i + c]! * oa + data[i + c]! * ua) / a + 0.5) | 0;
+    data[i + 3] = Math.round(a * 255);
+  }
+  return { width: under.width, height: under.height, data };
 }
 
 // #260. Map the painted tail root to (116,512) in the rig's 1024px

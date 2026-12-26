@@ -13,12 +13,16 @@ namespace margelo::nitro::shinuan::pngcodec { struct DecodedRgba; }
 namespace margelo::nitro::shinuan::pngcodec { struct ComposeCardResult; }
 // Forward declaration of `ComposeStageResult` to properly resolve imports.
 namespace margelo::nitro::shinuan::pngcodec { struct ComposeStageResult; }
+// Forward declaration of `ComposeSideSlot` to properly resolve imports.
+namespace margelo::nitro::shinuan::pngcodec { struct ComposeSideSlot; }
 // Forward declaration of `CodecFileTarget` to properly resolve imports.
 namespace margelo::nitro::shinuan::pngcodec { enum class CodecFileTarget; }
 // Forward declaration of `ComposeAppearance` to properly resolve imports.
 namespace margelo::nitro::shinuan::pngcodec { struct ComposeAppearance; }
 // Forward declaration of `ComposeFeatureColor` to properly resolve imports.
 namespace margelo::nitro::shinuan::pngcodec { struct ComposeFeatureColor; }
+// Forward declaration of `ComposeSideOptions` to properly resolve imports.
+namespace margelo::nitro::shinuan::pngcodec { struct ComposeSideOptions; }
 
 #include "DecodedRgba.hpp"
 #include <NitroModules/Promise.hpp>
@@ -33,6 +37,8 @@ namespace margelo::nitro::shinuan::pngcodec { struct ComposeFeatureColor; }
 #include <vector>
 #include "ComposeStageResult.hpp"
 #include "JComposeStageResult.hpp"
+#include "ComposeSideSlot.hpp"
+#include "JComposeSideSlot.hpp"
 #include "CodecFileTarget.hpp"
 #include "JCodecFileTarget.hpp"
 #include "ComposeAppearance.hpp"
@@ -40,6 +46,8 @@ namespace margelo::nitro::shinuan::pngcodec { struct ComposeFeatureColor; }
 #include <optional>
 #include "ComposeFeatureColor.hpp"
 #include "JComposeFeatureColor.hpp"
+#include "ComposeSideOptions.hpp"
+#include "JComposeSideOptions.hpp"
 
 namespace margelo::nitro::shinuan::pngcodec {
 
@@ -232,9 +240,9 @@ namespace margelo::nitro::shinuan::pngcodec {
       return __promise;
     }();
   }
-  std::shared_ptr<Promise<ComposeStageResult>> JHybridShinuanPngCodecSpec::composeStageSlots(const std::string& groupId, const std::string& cacheKey, const ComposeAppearance& appearance) {
-    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* groupId */, jni::alias_ref<jni::JString> /* cacheKey */, jni::alias_ref<JComposeAppearance> /* appearance */)>("composeStageSlots");
-    auto __result = method(_javaPart, jni::make_jstring(groupId), jni::make_jstring(cacheKey), JComposeAppearance::fromCpp(appearance));
+  std::shared_ptr<Promise<ComposeStageResult>> JHybridShinuanPngCodecSpec::composeStageSlots(const std::string& groupId, const std::string& cacheKey, const ComposeAppearance& appearance, const std::optional<ComposeSideOptions>& side) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* groupId */, jni::alias_ref<jni::JString> /* cacheKey */, jni::alias_ref<JComposeAppearance> /* appearance */, jni::alias_ref<JComposeSideOptions> /* side */)>("composeStageSlots");
+    auto __result = method(_javaPart, jni::make_jstring(groupId), jni::make_jstring(cacheKey), JComposeAppearance::fromCpp(appearance), side.has_value() ? JComposeSideOptions::fromCpp(side.value()) : nullptr);
     return [&]() {
       auto __promise = Promise<ComposeStageResult>::create();
       __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
