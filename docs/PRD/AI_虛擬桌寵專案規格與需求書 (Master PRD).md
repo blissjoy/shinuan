@@ -1,14 +1,20 @@
-# 拾暖伴伴 (shinuan) AI 虛擬桌寵專案規格與需求書 (Master PRD v2.1.37)
+# 拾暖伴伴 (shinuan) AI 虛擬桌寵專案規格與需求書 (Master PRD v2.1.38)
 
-**【版本資訊】** Master PRD v2.1.37（2026-12-25 規格增修，承接 v2.1.36；新增家門、貓自己出門與回家吃喝，依 Issue #126）
-**【本次修訂重點（v2.1.36 → v2.1.37，PO 2026-12-25 依 Issue #126 R-1、R-2、R-8 裁定）】**
+**【版本資訊】** Master PRD v2.1.38（2026-12-26 規格增修，承接 v2.1.37；新增側面走路與轉身，依 Issue #292）
+**【本次修訂重點（v2.1.37 → v2.1.38，PO 2026-12-26 依 Issue #292、D-292-59 裁定）】**
+
+1. **側面走路與轉身（§8.B.1-B、§8.B.3）：** 移動演出由 3 項增為 6 項，新增 `turn_to_side`、`side_walk`、`turn_to_front` 與規則 (4)～(9)；不是 `AnimationId`，21 支不變。
+2. **起步方向（§8.B.1-B 規則 (6)，M-292-16）：** 小幅改變起步方向：抽到的方向已無可走距離、而另一側可走時，直接朝另一側；亂數抽取次數與順序不變。
+3. **【核心規則聲明】** 本次只**新增**移動演出（起步方向的調整見第 2 點）；**未更動**需求衰退、積分、基因、Health、存檔格式，以及全部既有 `TC-*` 驗收值。
+
+**【前次修訂摘要（v2.1.36 → v2.1.37，PO 2026-12-25 依 Issue #126 R-1、R-2、R-8 裁定）】**
 
 1. **家門（§4.1、§8.B.4、§8.D）：** 新增「上鎖／沒上鎖」，預設上鎖。上鎖是只進不出的貓門：貓不能自己出去，但隨時能回家吃喝。
 2. **貓自己出門（§8.B.4）：** 沒上鎖時，離開 App 後依個性機率與「突發奇想」機率決定，每 30 分鐘最多一次；深夜也可以出門。
 3. **回家吃喝（§8.B.4）：** 放養中的貓結算到自己吃喝時回家吃；§8.C.4 的結算規則不變。
 4. **【核心規則聲明】** 本次只**新增**上述規則、機率與選填存檔欄位 `homeDoor`；**未更動**既有需求衰退、貓碗、積分、基因與小怪癖機率及白名單、作息、健康保護、`schema_version = 2`，以及 `TC-01`～`TC-10`、`TC-MH-01`～`TC-MH-12`、`TC-BOWL-01`～`TC-BOWL-07`、`TC-CARE-01`～`TC-CARE-03` 預期驗收值。
 
-**【前次修訂摘要（v2.1.35 → v2.1.36，PO 2026-12-24 依 Issue #350、PR #359 審查結果裁定）】**
+**【歷史修訂摘要（v2.1.35 → v2.1.36，PO 2026-12-24 依 Issue #350、PR #359 審查結果裁定）】**
 
 1. **自己吃喝計次（§3.2、§8.A.1）：** 存檔重新載入後，同一時間點仍只計 1 次；`selfFeedingStats` 新增選填的 `lastMealAt`、`lastDrinkAt`。
 2. **滿碗判定（§8.C.3、§8.C.4）：** 同商品已滿且還新鮮（新鮮度 `>= 30`）時，先判定已滿、再檢查背包庫存；庫存為 `0` 時再放一次，仍視為當天已給。已不新鮮且庫存為 `0` 時不算。
@@ -605,15 +611,30 @@
 
 #### 8.B.1-B 移動演出（Movement Presentation，非 AnimationId）
 
-以下 3 項為貓在平台間移動時的**移動演出**，屬 L2 物理（狀態與時序）與 L3 播放（顯示），**不是** `AnimationId`、不經 `BehaviorEngine` 輸出、不進入 `BehaviorDecision`，亦不計入 §8.B.3 動畫資產矩陣支數：
+以下 6 項為貓移動時的**移動演出**，屬 L2 物理（狀態與時序）與 L3 播放（顯示），**不是** `AnimationId`、不經 `BehaviorEngine` 輸出、不進入 `BehaviorDecision`，亦不計入 §8.B.3 動畫資產矩陣支數：
 
 | 移動演出 | 說明 | 參考現況 |
 | :---- | :---- | :---- |
 | `jump_prep` | 跳上跳台前的蓄力姿勢 | Kt:59、:526-537（`220 ms`，PerchGrid.kt:45） |
 | `jump_air` | 跳躍空中弧線姿勢 | Kt:60、:609-650 |
 | `land_squash` | 跳躍或落下著地的壓縮姿勢 | Kt:61、:562-564（`420 ms`，PerchGrid.kt:46） |
+| `turn_to_side` | 走路前由正面轉為側面：蓄力、小跳轉身、側面蹲伏落地、站穩 | 四段依序 `350`／`450`／`350`／`350 ms`，共 `1,500 ms`，期間不移動 |
+| `side_walk` | 側面走路循環；步伐快慢依實際移動速度調整 | 移動速度與走路總時間沿用既有規則 |
+| `turn_to_front` | 走路停下後由側面轉回正面 | `450 ms`，期間不移動 |
 
 規則：(1) 「是否跳躍」由 L1 決定，蓄力、弧線與落地時序由 L2 產生，L3 負責播放；(2) `land_squash` 不得與 §8.B.3 之 `landing`（`TriggerLanding` 之高空掉落反應，Priority 90）混用或互為別名；(3) `drag`（拎起）與 `drop`（掉落）維持既有 `AnimationId`，但拖曳與放手期間之畫面由 L3 播放層覆蓋顯示（純映射），**放手後以「落地」事件交給 L1 決定後續反應**（PO 裁定 D-263-16）；`drag`／`drop` 不由 `BehaviorEngine` 輸出。
+
+(4) **側面走路：** `walk` 之移動以側面呈現，適用於手機首頁、網頁首頁與 Android 桌面放養（含斷線時的簡易模式）；`run_chase` 維持正面。`AnimationId` 仍為 `walk`，不新增 L1 規則、機率或時長，轉身時間計入既有走路時間。
+
+(5) **折返：** 走到平台邊時，依序轉回正面 `450 ms`、轉向另一側 `450 ms`、蹲伏落地 `350 ms`，共 `1,250 ms`，之後往回走。
+
+(6) **起步方向：** 抽到的方向已無可走距離、而另一側可走時，直接朝另一側。亂數抽取次數與順序不變。
+
+(7) **延續與停止：** 走路中再次決定走路時延續側走。換成其他動作時，先減速、轉回正面再開始；若轉向側面的小跳尚未完成，直接回到正面。點擊、拖曳、睡覺、哈氣、平台消失時立即停止側走，不等轉身播完。
+
+(8) **回到正面走路的情況：** 開啟「減少動態」，或側面圖無法使用時，維持正面走路，不得因此顯示錯誤或中止放養。
+
+(9) **外觀：** 側面須與正面為同一隻貓：花色、鼻色、體型、毛長與左右眼顏色不得因朝向改變。小跳只是畫面效果，不改變貓的位置，也不觸發跳躍或落地事件。
 
 ### 8.B.2 性格與小怪癖干預公式（含 Phase A MVP 小怪癖白名單）
 
@@ -633,7 +654,7 @@
 1. **【唯一 AnimationId 規範】** `BehaviorEngine`、`PetViewModel` 與本動畫資產矩陣全專案強制使用同一組正式 `AnimationId`，不另設別名。
 2. **Phase B 必備核心動畫 (P0-B，共 6 支，對應第 7 章 Phase B 最少必要動畫)：** `idle`（待機）、`walk`（漫步）、`sit`（坐下）、`sleep`（熟睡）、`eat`（進食）、`pet`（被摸呼嚕）。
 3. **Phase C 必備核心動畫 (P0-C，共 2 支，Phase B 不要求實作)：** `cat_loaf`（母雞蹲／趴臥；Phase B 尚未實作前於待機與夜間模式回退播放 `sit` 或 `idle`）、`play`（玩耍；Phase B 尚未實作前於互動回饋回退播放 `pet` 或 `idle`）。
-4. **Phase C 進階體驗動畫 (P1，共 13 支)：** `drag`（Android 拎起）、`drop`（掉落）、`landing`（落地）、`turn_back_angry`（生氣）、`sniff_and_turn_away`（挑食撇頭）、`crouch_alert`（虛弱匍匐）、`side_sleep`（貴妃躺，`mood >= 80` 待機動作；尚未實作前於待機輪替回退播放 `cat_loaf` 或 `idle`）、`belly_roll`（露肚翻滾）、`play_pose`（奔跑追逐後的玩耍姿勢）、`run_chase`（奔跑追逐）、`drowsy`（入睡前打瞌睡過場）、`yawn`（母雞蹲期間打哈欠）、`waking`（入睡結束過場：`07:00` 自然醒、被有效互動指令喚醒，或夜間依 §8.C.4 醒來吃喝）。其中 `drag`（拎起）與 `drop`（掉落）由 L3 播放層覆蓋顯示，不由 `BehaviorEngine` 輸出（見 §8.B.1-B）；新增 6 支之觸發條件與時長見 §8.B.1-A。P0-B 6 支 + P0-C 2 支 + P1 13 支，共 21 支正式 `AnimationId`。跳躍蓄力、空中與落地壓縮屬「移動演出」，不計入支數（見 §8.B.1-B）。
+4. **Phase C 進階體驗動畫 (P1，共 13 支)：** `drag`（Android 拎起）、`drop`（掉落）、`landing`（落地）、`turn_back_angry`（生氣）、`sniff_and_turn_away`（挑食撇頭）、`crouch_alert`（虛弱匍匐）、`side_sleep`（貴妃躺，`mood >= 80` 待機動作；尚未實作前於待機輪替回退播放 `cat_loaf` 或 `idle`）、`belly_roll`（露肚翻滾）、`play_pose`（奔跑追逐後的玩耍姿勢）、`run_chase`（奔跑追逐）、`drowsy`（入睡前打瞌睡過場）、`yawn`（母雞蹲期間打哈欠）、`waking`（入睡結束過場：`07:00` 自然醒、被有效互動指令喚醒，或夜間依 §8.C.4 醒來吃喝）。其中 `drag`（拎起）與 `drop`（掉落）由 L3 播放層覆蓋顯示，不由 `BehaviorEngine` 輸出（見 §8.B.1-B）；新增 6 支之觸發條件與時長見 §8.B.1-A。P0-B 6 支 + P0-C 2 支 + P1 13 支，共 21 支正式 `AnimationId`。跳躍蓄力、空中、落地壓縮、轉為側面、側面走路與轉回正面屬「移動演出」，不計入支數（見 §8.B.1-B）。
 
 ### 8.B.4 家門、自己出門與回家（v2.1.37 新增，僅 Android）
 
@@ -880,7 +901,7 @@ MVP 階段不設自動營養換算公式，所有上架商品（含一般商品�
 1. **時間戳單一權威來源：** `PetState.lastSimulatedAt` 為遊戲模擬時間的唯一權威來源；資料庫外層之 `created_at` 與 `updated_at` 僅供維運追蹤，寫入時由 Adapter 注入之 `Clock` 同步填入，不得與 `PetState.lastSimulatedAt` 產生雙頭馬車。
 2. **Phase A (Windows 本機)：** 採用防損 JSON 寫檔流程（先寫入 `save.tmp` ➔ 驗證 JSON 結構 ➔ 備份舊檔為 `save.bak` ➔ 原子替換為 `save.json`）。
 3. **Phase C (手機端 SQLite)：**
-   - `game_saves` 表包含：`id`、`schema_version`（目前為 `2`；此 Schema 版本於 Master PRD v2.1.4 引入，v2.1.5 ～ v2.1.37 維持向後相容，v2.1.30、v2.1.35、v2.1.36 與 v2.1.37 新增欄位皆為可選或具預設值）、`game_core_version`、`pet_state_json`（完整序列化保存整個 `PetState`，明確包含 `microchipId`、`genetics`、`appearance`、`basePersonality`、`quirks`、`discoveredQuirks`、`memories`、`needs`、`health`、`recoveryState`、`recoveryBoostAccumulatedHours`、`lowMoodDuration`、`isCarePaused`、`coins`、`inventory`、`lastSimulatedAt`、`foodBowl`、`waterBowl`、`selfFeedingStats`、`homeDoor`）、`daily_limits_json`、`created_at`、`updated_at`。
+   - `game_saves` 表包含：`id`、`schema_version`（目前為 `2`；此 Schema 版本於 Master PRD v2.1.4 引入，v2.1.5 ～ v2.1.38 維持向後相容，v2.1.30、v2.1.35、v2.1.36 與 v2.1.37 新增欄位皆為可選或具預設值）、`game_core_version`、`pet_state_json`（完整序列化保存整個 `PetState`，明確包含 `microchipId`、`genetics`、`appearance`、`basePersonality`、`quirks`、`discoveredQuirks`、`memories`、`needs`、`health`、`recoveryState`、`recoveryBoostAccumulatedHours`、`lowMoodDuration`、`isCarePaused`、`coins`、`inventory`、`lastSimulatedAt`、`foodBowl`、`waterBowl`、`selfFeedingStats`、`homeDoor`）、`daily_limits_json`、`created_at`、`updated_at`。
    - `game_events` 表僅作為行為追蹤與除錯日誌（非主存檔來源），定期清理超過 30 天之舊紀錄。
 4. **存檔升級遷移規則 (Migration)：** 每次 App 升級偵測到 `schema_version` 落後時，先自動備份原始存檔再執行漸進式遷移腳本（`v1 -> v2`），當載入 `schema_version = 1` 的舊存檔時，自動補齊 `microchipId: null`、`genetics.fatherPetId: null`、`genetics.motherPetId: null`、`recoveryBoostAccumulatedHours: 0`、`lowMoodDuration: { below40Hours: 0, below20Hours: 0 }` 與 `isCarePaused: false` 等預設值，**嚴禁因版本更新而重置或重新生成既有貓咪的外觀與個性**；若遷移失敗則安全回退至備份檔。
 
