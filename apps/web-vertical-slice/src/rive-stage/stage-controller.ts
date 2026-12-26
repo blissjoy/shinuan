@@ -15,7 +15,7 @@ import {
   type RiveRuntimeFacade,
   type SlotSource,
 } from '@shinuan/cat-rive-web';
-import { LifeMotion, MOUTH_EXPR_INDEX_MAP, SmoothStance, deriveExpressionIndices, type MotionFrame } from '@shinuan/cat-rive-bridge';
+import { LifeMotion, MOUTH_EXPR_INDEX_MAP, SmoothStance, deriveExpressionIndices, sanitizeSideWalkSpeed, type MotionFrame, type SideWalkView } from '@shinuan/cat-rive-bridge';
 import type { StageSlotName } from '@shinuan/cat-compositor';
 import type { RiveValues } from '@shinuan/pet-session';
 
@@ -91,6 +91,13 @@ export interface CatStage {
   applyPose(rive: RiveValues): void;
   /** 走動時的轉身值；套用下一個姿勢或動作時歸零。 */
   setTurn(turnDir: number): void;
+  /**
+   * 側走（#292）：期間 `coreAnimIndex` 寫 0，姿勢、轉身與視線不蓋掉側面動作；null＝離開側面，補寫目前姿勢。
+   * 套用動作或睡姿會自行離開側面；動作或睡覺期間送來的側走不寫入。寫入失敗拋 {@link StageError}('contract')。
+   */
+  setSideWalk(view: SideWalkView | null): void;
+  /** 目前寫入的側走值；null＝不在側走。 */
+  readonly sideWalk: SideWalkView | null;
   /**
    * #188／D-263-60 W2：由 Game Core `display.isHealthCritical` 推入危急旗標（#338）；預設 false。
    * 值改變即寫入 `isHealthCritical` 並重新推導表情；其後 applyAction 的 patch 內 isHealthCritical 一律以此值為準。
@@ -206,6 +213,9 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
   };
   let curCore = 0;
   let curSleeping = false;
+  /** 舞台停在沒互動的姿勢上（動作會離開姿勢）。 */
+  let posed = false;
+  let side: SideWalkView | null = null;
   let foreground = false;
   let reduced = false;
   let ambientEnabled = false;
@@ -268,7 +278,7 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
   );
   const syncMotion = (): void => {
     const sleeping = curSleeping || curCore === 3;
-    const ambient = foreground && !sleeping && (curCore === 0 || curCore === 2) && patchIsPure();
+    const ambient = foreground && side === null && !sleeping && (curCore === 0 || curCore === 2) && patchIsPure();
     if (ambient !== ambientEnabled || reduced !== ambientReduced) {
       ambientEnabled = ambient;
       ambientReduced = reduced;
@@ -279,6 +289,17 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
       if (patchIsPure() && !sleeping) writeFrame({ lookX: 0, lookY: 0, turnDir: 0, tailStateIndex: 0 });
       lifeWrote = false;
     }
+  };
+
+  /** 離開側面：無條件補寫目前姿勢；局部動作先寫，轉身才歸零。 */
+  const endSide = (): void => {
+    if (side === null) return;
+    side = null;
+    setNumber('localMotionIndex', patched.localMotionIndex);
+    setNumber('coreAnimIndex', curCore);
+    stance.setPose(curCore, patched.localMotionIndex, 0);
+    writeStance();
+    setNumber('sideWalkSpeed', sanitizeSideWalkSpeed(undefined));
   };
 
   const writePatch = (raw: StageVmPatch): void => {
@@ -313,7 +334,7 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
     contractOk,
     readInputs,
     setGaze: (x, y) => {
-      if (disposed) return;
+      if (disposed || side !== null) return;
       const horizontal = handle.viewModelInstance?.number('lookX');
       const vertical = handle.viewModelInstance?.number('lookY');
       if (!horizontal || !vertical) return;
@@ -338,6 +359,21 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
     },
     applyPose: (rive) => {
       if (disposed) return;
+      if (side !== null && !rive.isSleeping) {
+        // 側走中只記住姿勢（尾巴與表情照寫），離開側面時才補寫動作
+        curCore = rive.coreAnimIndex;
+        patched.localMotionIndex = rive.localMotionIndex;
+        patched.tailStateIndex = rive.tailStateIndex;
+        poseTail = rive.tailStateIndex;
+        posed = true;
+        setNumber('tailStateIndex', poseTail);
+        lastFrame.tailStateIndex = poseTail;
+        setNumber('eyelidExprIndex', rive.eyelidExprIndex);
+        setNumber('mouthExprIndex', rive.mouthExprIndex);
+        return;
+      }
+      endSide();
+      posed = true;
       writePatch({ ...rive, isHealthCritical: curCritical, blinkTrigger: false, lookX: 0, lookY: 0, turnDir: 0, petTilt: 0 });
       poseTail = rive.tailStateIndex;
       curCore = rive.coreAnimIndex;
@@ -347,12 +383,47 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
       syncMotion();
     },
     setTurn: (turnDir) => {
-      if (disposed) return;
+      if (disposed || side !== null) return;
       stance.setTurn(turnDir);
       writeStance();
     },
+    setSideWalk: (view) => {
+      if (disposed) return;
+      if (view === null) {
+        endSide();
+        syncMotion();
+        return;
+      }
+      const interacting = !posed && (curCore !== 0 || curHissing || curYawn || !patchIsPure());
+      if (curSleeping || curCore === 3 || interacting) return;
+      const before = side;
+      side = view;
+      if (before === null) {
+        // 停掉生命動畫並收回視線與歪頭；轉身由下面依新朝向寫入
+        syncMotion();
+        stance.setTilt(0);
+      }
+      if (before?.sideWalkSpeed !== view.sideWalkSpeed) setNumber('sideWalkSpeed', sanitizeSideWalkSpeed(view.sideWalkSpeed));
+      if (before?.localMotionIndex === view.localMotionIndex && before.turnDir === view.turnDir) return;
+      const writeTurn = (): void => {
+        stance.setPose(0, view.localMotionIndex, view.turnDir);
+        writeFrame({ lookX: 0, lookY: 0, turnDir: 0, tailStateIndex: 0 });
+        writeStance();
+        lifeWrote = false;
+      };
+      // 回正面時先換動作再歸零朝向；其餘先寫朝向，側面圖才不會先朝錯邊
+      if (view.localMotionIndex >= 6) writeTurn();
+      setNumber('coreAnimIndex', 0);
+      setNumber('localMotionIndex', view.localMotionIndex);
+      if (view.localMotionIndex < 6) writeTurn();
+    },
+    get sideWalk() {
+      return side;
+    },
     applyAction: (patch: StageVmPatch) => {
       if (disposed) return;
+      endSide();
+      posed = false;
       writePatch(patch);
       poseTail = 0;
       const hasCore = typeof patch.coreAnimIndex === 'number';

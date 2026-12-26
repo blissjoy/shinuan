@@ -4,7 +4,7 @@
  * Q3 規則①：本目錄（`src/rive-stage/`）是全 App 唯一 import `@shinuan/cat-rive-web`、`@rive-app/webgl2` 的地方。
  * 錯誤（合成失敗、資產讀取失敗、`.riv` 讀取失敗、Rive 載入失敗、槽位注入失敗）一律於畫面顯示並釋放資源。
  */
-import { bodyShapeIndexOf, touchRegion, TOUCH_REACTIONS, type TouchRegion } from '@shinuan/cat-rive-bridge';
+import { bodyShapeIndexOf, touchRegion, TOUCH_REACTIONS, type SideWalkView, type TouchRegion } from '@shinuan/cat-rive-bridge';
 import runtimePackage from '@rive-app/webgl2/package.json';
 import wasmUrl from '@rive-app/webgl2/rive.wasm?url';
 import type { KittenView } from '@shinuan/adoption-flow';
@@ -73,6 +73,8 @@ export interface HomeStageHandle {
   /** 套用沒互動時的姿勢；null＝離開姿勢，回到站立。 */
   applyPose(rive: RiveValues | null): Promise<true | null>;
   setTurn(turnDir: number): Promise<true | null>;
+  /** 側走（#292）；null＝離開側面，恢復目前姿勢。 */
+  setSideWalk(view: SideWalkView | null): Promise<true | null>;
   /** 健康危急旗標（值由 Game Core `display.isHealthCritical` 提供）。 */
   setHealthCritical(value: boolean): Promise<true | null>;
 }
@@ -175,6 +177,10 @@ function StageView({ kitten, stageRef: handleRef, onReady, onStageTap }: StageVi
               stage.applyPose(rive);
             }),
       setTurn: (turnDir) => write((stage) => stage.setTurn(turnDir)),
+      setSideWalk: (view) => write((stage) => {
+        if (view !== null) tracking.current = false;
+        stage.setSideWalk(view);
+      }),
       setHealthCritical: (value) => write((stage) => stage.setHealthCritical(value)),
     };
   }, []);
@@ -277,10 +283,12 @@ function StageView({ kitten, stageRef: handleRef, onReady, onStageTap }: StageVi
       if (!onStageTap || info.phase !== 'ready') return;
       const rect = canvasRef.current?.getBoundingClientRect();
       if (!rect) return;
+      const side = stageRef.current?.sideWalk;
       const region = touchRegion(event.clientX - rect.left, event.clientY - rect.top, rect.width, rect.height, {
         offsets: BODY_LAYOUT_OFFSETS[body],
-        coreAnimIndex: currentPose.current.coreAnimIndex,
-        localMotionIndex: currentPose.current.localMotionIndex,
+        coreAnimIndex: side ? 0 : currentPose.current.coreAnimIndex,
+        localMotionIndex: side ? side.localMotionIndex : currentPose.current.localMotionIndex,
+        facing: side?.turnDir === -1 ? -1 : 1,
       });
       if (region) onStageTap(region);
     }} onPointerLeave={restoreGaze} onPointerCancel={restoreGaze} onPointerMove={event => {
@@ -289,7 +297,7 @@ function StageView({ kitten, stageRef: handleRef, onReady, onStageTap }: StageVi
       if (!rect?.width || !rect.height) return;
       const clamp = (n: number) => Math.max(-1, Math.min(1, n));
       const pose = currentPose.current;
-      if (!stageRef.current || pose.isSleeping || pose.coreAnimIndex !== 0 || pose.localMotionIndex !== 0) return;
+      if (!stageRef.current || stageRef.current.sideWalk || pose.isSleeping || pose.coreAnimIndex !== 0 || pose.localMotionIndex !== 0) return;
       tracking.current = true;
       stageRef.current.setGaze(
         clamp(2 * (event.clientX - rect.left) / rect.width - 1),
