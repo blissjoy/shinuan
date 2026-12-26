@@ -30,6 +30,11 @@ const io = vi.hoisted(() => ({
   /** 每次下載前呼叫，可用來暫停或拋錯。 */
   onFetch: (async () => undefined) as (file: string) => Promise<void>,
   sideUrls: {} as Record<string, string>,
+  /** 每次編碼前呼叫，可用來暫停。 */
+  onEncode: (async () => undefined) as () => Promise<void>,
+  encodes: 0,
+  /** 雜湊 → 原始像素。 */
+  encoded: new Map<string, Uint8Array>(),
 }));
 
 /** 編碼成「寬 + 像素雜湊」，方便比對又不必真的壓縮。 */
@@ -46,7 +51,13 @@ vi.mock('../src/compositing/browser-codec', () => ({
     const p = pngjs.PNG.sync.read(Buffer.from(bytes));
     return { width: p.width, height: p.height, data: new Uint8Array(p.data.buffer, p.data.byteOffset, p.data.byteLength) };
   },
-  encodePng: async (img: RgbaImage) => new TextEncoder().encode(digest(img)),
+  encodePng: async (img: RgbaImage) => {
+    io.encodes += 1;
+    await io.onEncode();
+    const key = digest(img);
+    io.encoded.set(key, img.data.slice());
+    return new TextEncoder().encode(key);
+  },
   rgbaToObjectUrl: async () => 'blob:test',
 }));
 
@@ -67,7 +78,7 @@ function cat(kittenId: string, over: Record<string, string> = {}): KittenView {
     head: 'standard_round',
     ears: 'pointed_medium',
     eyes: 'almond',
-    pupilColor: 'odd_eyes',
+    pupilColor: 'heterochromia_blue_gold',
     coatPattern: 'calico',
     tail: 'long_straight',
     body: 'normal',
@@ -110,6 +121,8 @@ beforeEach(() => {
   releaseComposeCaches();
   io.fetched.length = 0;
   io.onFetch = async () => undefined;
+  io.onEncode = async () => undefined;
+  io.encodes = 0;
 });
 
 describe('關閉（預設）', () => {
@@ -199,6 +212,39 @@ describe('啟用', () => {
   }, 60_000);
 });
 
+describe('異色瞳', () => {
+  /** 回傳左右側面睜眼槽的原始像素（測試的「編碼」只存雜湊，另由 io.encoded 取回影像）。 */
+  async function sideEyes(pupilColor: string): Promise<Record<'right' | 'left', Uint8Array>> {
+    const images = await getStageImages(cat(`eyes-${pupilColor}`, { pupilColor }), { enabled: true, resolution: 512 });
+    const slots = text(images.sideSlots);
+    return { right: io.encoded.get(slots.slot_side_eye_open_right!)!, left: io.encoded.get(slots.slot_side_eye_open_left!)! };
+  }
+
+  it('朝右近側（大眼）為藍、遠側為金；朝左相反', async () => {
+    const hetero = await sideEyes('heterochromia_blue_gold');
+    const blue = await sideEyes('sapphire');
+    const gold = await sideEyes('amber');
+    /** 與單色貓逐像素比對，只數藍、金兩版不同的虹膜像素。 */
+    const count = (side: 'right' | 'left') => {
+      const n = { blue: 0, gold: 0 };
+      const same = (a: Uint8Array, i: number) => [0, 1, 2, 3].every((c) => hetero[side][i + c] === a[i + c]);
+      for (let i = 0; i < hetero[side].length; i += 4) {
+        const isBlue = same(blue[side], i);
+        const isGold = same(gold[side], i);
+        if (isBlue && !isGold) n.blue += 1;
+        if (isGold && !isBlue) n.gold += 1;
+      }
+      return n;
+    };
+    const right = count('right');
+    const left = count('left');
+    expect(right.gold).toBeGreaterThan(0);
+    expect(right.blue).toBeGreaterThan(right.gold);
+    expect(left.blue).toBeGreaterThan(0);
+    expect(left.gold).toBeGreaterThan(left.blue);
+  }, 60_000);
+});
+
 describe('換貓與重置', () => {
   /** 讓第一隻貓停在第一張側面圖，回傳放行函式。 */
   async function startHeld(): Promise<{ first: Promise<unknown>; release: () => void }> {
@@ -241,5 +287,87 @@ describe('換貓與重置', () => {
     const again = getStageImages(SHORT, { enabled: true, resolution: 1024 });
     expect(text((await again).sideSlots)).toEqual(pick(short1024, SIDE_SLOT_NAMES));
     expect(getStageImages(SHORT, { enabled: true, resolution: 1024 })).toBe(again);
+  }, 60_000);
+});
+
+describe('合成與編碼期間換貓或重置（NB-1）', () => {
+  const LONG_OPTIONS = { enabled: true, resolution: 512 } as const;
+  const stageLog = (): string[] => service.COMPOSE_LOG.filter((e: { purpose: string }) => e.purpose === 'stage').map((e: { kittenId: string }) => e.kittenId);
+
+  /** 合成剛完成時執行 `act`：服務在合成後才讀 `placeholderWarnings`。 */
+  function duringCompose(view: KittenView, act: () => void): KittenView {
+    return {
+      kitten: view.kitten,
+      get placeholderWarnings() {
+        act();
+        return [];
+      },
+    } as unknown as KittenView;
+  }
+
+  it('合成中換貓：舊呼叫取消、一張都不編碼、不寫紀錄', async () => {
+    let next: Promise<unknown> | undefined;
+    const first = getStageImages(duringCompose(SHORT, () => (next = getStageImages(LONG, LONG_OPTIONS))), { enabled: true });
+    await expect(first).rejects.toMatchObject({ phase: 'cancelled' });
+    expect(io.encodes).toBe(0);
+    await next;
+    expect(stageLog()).toEqual(['long']);
+  }, 60_000);
+
+  it('合成中重置：舊呼叫取消、一張都不編碼、不寫紀錄', async () => {
+    const first = getStageImages(duringCompose(SHORT, releaseComposeCaches), { enabled: true });
+    await expect(first).rejects.toMatchObject({ phase: 'cancelled' });
+    expect(io.encodes).toBe(0);
+    expect(stageLog()).toEqual([]);
+  }, 60_000);
+
+  /** 讓第一隻貓停在第 `at` 次編碼，回傳放行函式。 */
+  async function holdEncode(at: number, options: { enabled: boolean }) {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    let reached!: () => void;
+    const started = new Promise<void>((r) => (reached = r));
+    let n = 0;
+    io.onEncode = async () => {
+      if (++n !== at) return;
+      reached();
+      await gate;
+    };
+    const first: Promise<unknown> = getStageImages(SHORT, options).catch((e: unknown) => e);
+    await started;
+    return { first, release };
+  }
+
+  const POINTS = [
+    ['第一張正面', 1],
+    ['第一張側面', ALL_STAGE_SLOT_NAMES.length + 1],
+    ['最後一張側面', ALL_STAGE_SLOT_NAMES.length + SIDE_SLOT_NAMES.length],
+  ] as const;
+
+  it.each(POINTS)('%s編碼中換貓：舊呼叫取消、不再編碼、不寫紀錄', async (_name, at) => {
+    const { first, release } = await holdEncode(at, { enabled: true });
+    await getStageImages(LONG, LONG_OPTIONS);
+    const before = io.encodes;
+    release();
+    expect(await first).toMatchObject({ phase: 'cancelled' });
+    expect(io.encodes).toBe(before);
+    expect(stageLog()).toEqual(['long']);
+  }, 60_000);
+
+  it.each(POINTS)('%s編碼中重置：舊呼叫取消、不再編碼、不寫紀錄', async (_name, at) => {
+    const { first, release } = await holdEncode(at, { enabled: true });
+    releaseComposeCaches();
+    release();
+    expect(await first).toMatchObject({ phase: 'cancelled' });
+    expect(io.encodes).toBe(at);
+    expect(stageLog()).toEqual([]);
+  }, 60_000);
+
+  it('只開正面：編碼中換貓，舊呼叫照常完成並寫紀錄', async () => {
+    const { first, release } = await holdEncode(1, { enabled: false });
+    await getStageImages(LONG);
+    release();
+    expect(((await first) as { slots: unknown[] }).slots).toHaveLength(ALL_STAGE_SLOT_NAMES.length);
+    expect(stageLog()).toEqual(['long', 'short']);
   }, 60_000);
 });
