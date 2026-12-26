@@ -28,10 +28,15 @@ import android.view.WindowManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import com.shinuan.vslice.overlay.DesktopBehaviorEngine.Companion.CAT_WIDTH_FRACTION
+import com.shinuan.vslice.overlay.DesktopBehaviorEngine.Companion.FOOT_FRACTION
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -62,8 +67,6 @@ class CatOverlayService : Service() {
     const val ACTION_UPDATE_GRID = "com.shinuan.vslice.overlay.UPDATE_GRID"
     const val ACTION_PREVIEW_GRID = "com.shinuan.vslice.overlay.PREVIEW_GRID"
     const val EXTRA_PRESET_ID = "presetId"
-    private const val FOOT_FRACTION = 0.92f // 貓腳底位於視窗高度的比例
-    private const val CAT_WIDTH_FRACTION = 0.8f // 貓咪視覺寬度占視窗寬度比例（窄方塊防走空判定用）
     private const val MAX_DT_SEC = 0.05f
     private const val FOREGROUND_SERVICE_TYPE_SPECIAL_USE = 0x40000000 // API 34 ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
 
@@ -274,7 +277,7 @@ class CatOverlayService : Service() {
   private fun applyEnginePosition(e: DesktopBehaviorEngine) {
     if (e.state == BehaviorState.DRAGGING) return
     val x = (e.centerX - sizePx / 2f).toInt()
-    val y = (e.footY - sizePx * FOOT_FRACTION).toInt()
+    val y = catWindowTop(e.footY, e.liftPx, sizePx)
     touchController?.moveTo(x, y)
   }
 
@@ -311,7 +314,7 @@ class CatOverlayService : Service() {
     }
   }
 
-  private fun startEngine() {
+  private fun startEngine(sideWalk: Boolean) {
     val b = screenBounds()
     lastScreenW = b.width()
     lastScreenH = b.height()
@@ -338,6 +341,7 @@ class CatOverlayService : Service() {
     e.setPlatforms(PerchGrid.createPlatforms(PerchPreset.fromId(presetId)))
     e.setReducedMotion(isReducedMotion()) // 啟動時讀一次
     e.body = body
+    e.sideWalk = sideWalk
     engine = e
     engineActive = true
     e.start(params.x + sizePx / 2f, params.y + sizePx * FOOT_FRACTION)
@@ -442,12 +446,20 @@ class CatOverlayService : Service() {
           }
           rivBytes to map
         }
-        rootView?.load(riv, slots)
+        val sideReady = loadWithFrontFallback(
+          slots,
+          load = { rootView?.load(riv, it) },
+          beforeRetry = { e ->
+            if (pendingStopReason != "stopped") throw CancellationException("放養正在停止，不再重試")
+            Log.w(TAG, "側面圖載入失敗，改用正面圖重試一次", e)
+            replaceCatView()
+          },
+        )
         rootView?.setNumber("bodyShapeIndex", body.shapeIndex) // 引擎啟動前先寫入，避免短腿貓第一格為一般骨架
         if (initialAnim != 0) rootView?.setNumber("coreAnimIndex", initialAnim.toFloat())
         applyPowerSave()
-        startEngine()
-      } catch (e: kotlinx.coroutines.CancellationException) {
+        startEngine(sideReady)
+      } catch (e: CancellationException) {
         throw e // 載入途中被叫回家屬正常停止，不可記為載入失敗（#340）
       } catch (e: Exception) {
         Log.e(TAG, "載入 Rive 失敗，中止放養", e)
@@ -479,6 +491,25 @@ class CatOverlayService : Service() {
       y = (b.top + (b.height() * 0.35f).toInt()).coerceAtMost(b.bottom - sizePx)
     }
     layoutParams = params
+    homeHouse = HomeHouseOverlay(this, wm).also { it.attach() } // 須在貓的視窗之前加入，貓才會疊在上面
+    addCatView(wm, params)
+  }
+
+  /** 移除載入失敗的貓視窗，在同一位置重建（[OverlayRiveView.load] 每個 view 只能呼叫一次）。 */
+  private fun replaceCatView() {
+    val wm = windowManager ?: return
+    val params = layoutParams ?: return
+    touchController?.cancelGesture() // 按住或拖曳中的手勢隨舊視窗結束，一併收起小房子
+    rootView?.let { old ->
+      old.release()
+      runCatching { wm.removeViewImmediate(old) }
+        .onFailure { Log.w(TAG, "removeViewImmediate 失敗：${it.message}") }
+    }
+    addCatView(wm, params)
+    if (screenPaused) rootView?.pauseRendering()
+  }
+
+  private fun addCatView(wm: WindowManager, params: WindowManager.LayoutParams) {
     val view = OverlayRiveView(this)
     rootView = view
     touchController = OverlayTouchController(
@@ -503,7 +534,6 @@ class CatOverlayService : Service() {
     ).also {
       it.install()
     }
-    homeHouse = HomeHouseOverlay(this, wm).also { it.attach() } // 須在貓的視窗之前加入，貓才會疊在上面
     wm.addView(view, params)
   }
 
@@ -655,4 +685,32 @@ class CatOverlayService : Service() {
     OverlayModule.emitState(false, id, reason)
     super.onDestroy()
   }
+}
+
+/** 貓視窗上緣 y（px）；[liftPx] 為轉身小跳的外加高度，向上為正。 */
+internal fun catWindowTop(footY: Float, liftPx: Float, sizePx: Int): Int =
+  (footY - sizePx * FOOT_FRACTION - liftPx).toInt()
+
+/**
+ * 載入槽位圖片（#292）；含側面圖而失敗時，只用正面圖重試一次。取消時不重試；沒有側面圖或重試仍失敗則丟出例外。
+ * [beforeRetry] 於重試前呼叫，丟出例外即不重試。回傳側面圖是否齊全可用。
+ */
+internal suspend fun loadWithFrontFallback(
+  slots: Map<String, ByteArray>,
+  load: suspend (Map<String, ByteArray>) -> Unit,
+  beforeRetry: (Exception) -> Unit,
+): Boolean {
+  val front = slots - OverlaySlots.SIDE_UNIQUE_NAMES.toSet()
+  try {
+    load(slots)
+    return slots.keys.containsAll(OverlaySlots.SIDE_UNIQUE_NAMES)
+  } catch (e: CancellationException) {
+    throw e
+  } catch (e: Exception) {
+    currentCoroutineContext().ensureActive()
+    if (front.size == slots.size) throw e
+    beforeRetry(e)
+  }
+  load(front)
+  return false
 }
