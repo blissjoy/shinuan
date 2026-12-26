@@ -91,6 +91,7 @@ import { DiagnosticsPanel } from './screens/DiagnosticsPanel';
 import {
   CorruptRecordNotice,
   LOAD_FAILED_TEXT,
+  ResetConfirmModal,
   TestModeBanner,
   TestToolsSection,
 } from './screens/r1-ui';
@@ -364,6 +365,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const corruptRef = useRef<string | null>(boot.corruptReason);
   const driver = useMemo(() => createFlowDriver({ source, store, seedProvider, sampleClock: () => clockRef.current }), [source, store, seedProvider]);
   const locked = busy || corrupt !== null;
+  const [resetAsking, setResetAsking] = useState(false);
+  const resetAsk = useMemo(() => createResetAsk(() => busyRef.current || corruptRef.current !== null, setResetAsking), []);
 
   const setFlow = (f: FlowState): void => {
     flowRef.current = f;
@@ -870,6 +873,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
 
   const screen = screenOf(route, flow);
   useEffect(() => namingScroll.screen(screen), [namingScroll, screen]);
+  // 確認視窗只屬於開啟它的畫面：換頁、忙碌或存檔損壞時關閉。
+  useEffect(() => resetAsk.cancel(), [resetAsk, screen, locked]);
   // D1／D4：無「開始領養」頁；育兒房左上 ← 由 LitterRoomScreen 自行處理（確認框），故此處不提供上一步。
   const backAllowed: Record<string, (() => void) | null> = {
     ENTRY: null,
@@ -1015,6 +1020,10 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   }
 
   const onReset = (): void => {
+    setConfirm(null);
+    resetAsk.ask();
+  };
+  const runReset = (): void => {
     void doReset().catch((e: unknown) => {
       setError(`重設失敗（${e instanceof Error ? e.message : String(e)}）`);
     });
@@ -1095,6 +1104,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         ) : null}
         <Text style={styles.footer}>拾暖伴伴垂直切片（Android）</Text>
       </ScrollView>
+      <ResetConfirmModal visible={resetAsking && !locked} onConfirm={() => resetAsk.confirm(runReset)} onCancel={resetAsk.cancel} />
     </View>
   );
 }
@@ -1122,6 +1132,31 @@ function createNamingScroll(scrollTop: () => void) {
     },
     drag(): void {
       pinTop = false;
+    },
+  };
+}
+
+/**
+ * M-382-11：「重置」先確認；確認只執行一次。
+ * 不依賴 React Native（test/reset-confirm.test.ts 直接執行原文）。
+ */
+function createResetAsk(blocked: () => boolean, show: (open: boolean) => void) {
+  let open = false;
+  const set = (v: boolean): void => {
+    open = v;
+    show(v);
+  };
+  return {
+    ask(): void {
+      if (!blocked()) set(true);
+    },
+    cancel(): void {
+      set(false);
+    },
+    confirm(reset: () => void): void {
+      if (!open) return;
+      set(false);
+      reset();
     },
   };
 }
