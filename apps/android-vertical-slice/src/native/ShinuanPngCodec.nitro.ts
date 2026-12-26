@@ -48,6 +48,26 @@ export interface ComposeCardResult {
   warnings: string[];
 }
 
+/** 側面圖載入設定（契約 §3.1.2）。整組素材是否齊全由 JS 先檢查，原生端只處理清單內的檔案。 */
+export interface ComposeSideOptions {
+  /** 只有 `true` 才輸出側面槽；`false` 時不得解碼任何側面檔。 */
+  enabled: boolean;
+  /** 側面槽輸出邊長（512 或 1024），與正面槽無關。 */
+  resolution: number;
+  /** 這隻貓會用到的側面檔名（含 `.png`），已解析別名、不重複。 */
+  layerFiles: string[];
+  /** 與 layerFiles 逐一對應、長度相同；格式同 configureComposeMasters 的 sources。 */
+  sources: string[];
+}
+
+/** 一張側面槽圖檔。 */
+export interface ComposeSideSlot {
+  /** 槽位名稱（SIDE_SLOT_NAMES 之一） */
+  slot: string;
+  /** `file://` 絕對路徑（cacheDir/rive-slots/） */
+  uri: string;
+}
+
 /** composeStageSlots 結果。 */
 export interface ComposeStageResult {
   cacheKey: string;
@@ -56,6 +76,8 @@ export interface ComposeStageResult {
    * 順序同 SLOT_NAMES，後接 slot_pose_sleep_curl／slot_pose_jump_leap／slot_pose_belly_roll／slot_pose_loaf／slot_pose_play／slot_pose_side_sleep／slot_pose_stretch（assetId 18..24）。
    */
   slotUris: string[];
+  /** 側面啟用時為 20 筆，依 SIDE_SLOT_NAMES 排序；未啟用時為空陣列。不併入 slotUris。 */
+  sideSlots: ComposeSideSlot[];
   warnings: string[];
 }
 
@@ -94,8 +116,13 @@ export interface ShinuanPngCodec extends HybridObject<{ android: 'kotlin' }> {
   configureComposeMasters(layerFiles: string[], sources: string[]): Promise<void>;
   /** 背景合成 256×256 靜態卡片並原子寫入 card-snapshots/。 */
   composeCard(groupId: string, cacheKey: string, appearance: ComposeAppearance): Promise<ComposeCardResult>;
-  /** 背景串流合成 1024×1024 的 17 槽並原子寫入 rive-slots/。 */
-  composeStageSlots(groupId: string, cacheKey: string, appearance: ComposeAppearance): Promise<ComposeStageResult>;
+  /** 背景串流合成 1024×1024 的 17 槽並原子寫入 rive-slots/；`side` 省略或 `enabled: false` 時只輸出正面。 */
+  composeStageSlots(
+    groupId: string,
+    cacheKey: string,
+    appearance: ComposeAppearance,
+    side?: ComposeSideOptions,
+  ): Promise<ComposeStageResult>;
   /** 取消 groupId：佇列中者立即以 ERR_COMPOSE_CANCELLED 拒絕，執行中者於母片層間中止。 */
   cancelGroup(groupId: string): Promise<void>;
   /** 預熱指定解析度（256 或 1024）之全部基準 TintPlan。 */

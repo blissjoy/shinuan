@@ -172,4 +172,93 @@ class SideCompositorTest {
       assertEquals(slot, rgba(ruff, 10, 500), rgba(furry, 10, 500))
     }
   }
+
+  /** 直接合成側面槽（略過正面槽）；母片見 [patternedImage]。 */
+  private fun sideComposer(a: CatAppearance, resolution: Int = 512, load: (String) -> RgbaImage = ::patternedImage) =
+    SideCompositor(
+      SideAssetPool(SideAssets.LAYER_NAMES, resolution, load),
+      CatCompositorCore(CatAssetPool(512, MainSource())).prepare(a),
+      CancelToken(),
+    )
+
+  /**
+   * 底圖全白不透明；`mask_tortoiseshell` 只有左半、`mask_calico_patch_b` 只有右半；
+   * 線稿最上兩列為不透明 (100, 60, 30)，閉眼線稿其餘各列為涵蓋 0～255 的漸層與半透明。
+   * 每 2×2 像素同值，縮半不改變數值。
+   */
+  private fun patternedImage(name: String): RgbaImage {
+    val n = MASTER_RESOLUTION
+    val d = ByteArray(n * n * 4)
+    val isBase = name.endsWith("__fur_base") || name.endsWith("__base")
+    val isLine = name.endsWith("__linework")
+    val isClosedEye = name.startsWith("side_eye_closed__")
+    for (y in 0 until n) {
+      for (x in 0 until n) {
+        val v = (x / 2) % 256
+        val px = when {
+          isBase -> intArrayOf(255, 255, 255, 255)
+          isLine && y < 2 -> intArrayOf(100, 60, 30, 255)
+          isClosedEye -> intArrayOf(v, 255 - v, v / 2, if (y < n / 2) 255 else 100)
+          name.endsWith("__mask_tortoiseshell") && x < n / 2 -> intArrayOf(255, 255, 255, 255)
+          name.endsWith("__mask_calico_patch_b") && x >= n / 2 -> intArrayOf(255, 255, 255, 255)
+          else -> continue
+        }
+        val i = (y * n + x) * 4
+        for (c in 0..3) d[i + c] = px[c].toByte()
+      }
+    }
+    return RgbaImage(n, n, d)
+  }
+
+  @Test
+  fun tortoiseshellLimbMasksFollowTs() {
+    val composer = sideComposer(appearance.copy(coatPattern = "tortoiseshell", secondaryHex = "#204060"))
+    val primary = listOf(0xC0, 0x80, 0x40, 255)
+    val patch = listOf(51, 72, 92, 255) // 主色朝次色內插 0.88
+    fun leftRight(slot: String) = composer.composeSlot(slot).let { rgba(it, 10, 100) to rgba(it, 500, 100) }
+
+    assertEquals("遠側後腳用 patch_b", primary to patch, leftRight("slot_side_leg_far"))
+    assertEquals("近側後腳用 mask_tortoiseshell", patch to primary, leftRight("slot_side_leg_near"))
+    assertEquals("近側前腳純主色", primary to primary, leftRight("slot_side_arm_near"))
+    assertEquals("遠側前腳純主色", primary to primary, leftRight("slot_side_arm_far"))
+    assertEquals("身體用 patch_b", primary to patch, leftRight("slot_side_torso"))
+  }
+
+  @Test
+  fun closedEyeIsBrightenedOnlyBelowLumaThreshold() {
+    // 1024 不縮圖，合成器直接拿到同一份母片，可檢查有沒有改到素材。
+    val source = patternedImage("side_eye_closed__standard_round__linework")
+    val original = source.data.copyOf()
+    fun closed(primary: String, secondary: String?, pattern: String): ByteArray =
+      sideComposer(appearance.copy(primaryHex = primary, secondaryHex = secondary, coatPattern = pattern), 1024) { source }
+        .composeSlot("slot_side_eye_closed").data
+
+    val bright = ByteArray(original.size) { i ->
+      val v = original[i].toInt() and 255
+      if (i % 4 == 3) original[i] else minOf(255, (v * 3 + 1) / 2).toByte()
+    }
+    for ((primary, pattern) in listOf("#2B2B2B" to "solid", "#2E2E2E" to "bicolor_tuxedo", "#313131" to "solid")) {
+      assertArrayEquals("$primary $pattern", bright, closed(primary, null, pattern))
+    }
+    // #323232 的亮度恰為門檻 50，不提亮。
+    for ((primary, secondary, pattern) in listOf(
+      Triple("#323232", null, "solid"),
+      Triple("#333333", null, "solid"),
+      Triple("#3A3D40", null, "solid"),
+      Triple("#C08040", "#204060", "tortoiseshell"),
+      Triple("#2E2E2E", "#C08040", "calico"),
+    )) {
+      assertArrayEquals("$primary $pattern", original, closed(primary, secondary, pattern))
+    }
+    assertArrayEquals("素材不可被改動", original, source.data)
+  }
+
+  @Test
+  fun brighteningAffectsOnlyClosedEyeSlot() {
+    val composer = sideComposer(appearance.copy(primaryHex = "#2B2B2B", coatLength = "long"))
+    for (slot in C.SIDE_SLOT_NAMES) {
+      val expected = if (slot == "slot_side_eye_closed") listOf(150, 90, 45, 255) else listOf(100, 60, 30, 255)
+      assertEquals(slot, expected, rgba(composer.composeSlot(slot), 0, 0))
+    }
+  }
 }

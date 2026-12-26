@@ -266,28 +266,40 @@ class HybridShinuanPngCodec : HybridShinuanPngCodecSpec() {
       p
     }
 
-  override fun composeStageSlots(groupId: String, cacheKey: String, appearance: ComposeAppearance): Promise<ComposeStageResult> =
+  override fun composeStageSlots(
+    groupId: String,
+    cacheKey: String,
+    appearance: ComposeAppearance,
+    side: ComposeSideOptions?,
+  ): Promise<ComposeStageResult> =
     failFast {
       val eng = requireEngine()
       val ctx = appContext()
       val p = Promise<ComposeStageResult>()
       val dir = ComposeBridge.dir(ctx, "rive-slots")
       val written = ArrayList<File>()
-      val uris = ArrayList<String>()
+      // 側面未啟用時為 null：不檢查參數、不解碼，輸出與檔名都和只有正面時相同
+      val sidePool = ComposeBridge.sidePool(side) { sources -> AndroidMasterDecoder(ctx, sources)::decode }
+      val fileKey = ComposeBridge.stageFileKey(cacheKey, sidePool?.resolution)
       // 母片池含 3 組姿勢母片（傳入姿勢素材路徑）→ 20 槽；全缺 → 17 槽；部分缺漏由 hasPoseMasters 拋 ASSET_MISSING
       val includePose = eng.hasPoseMasters()
       val expected = if (includePose) CompositorConstants.ALL_STAGE_SLOT_NAMES.size else CompositorConstants.SLOT_NAMES.size
-      eng.submitStageSlots(groupId, cacheKey, ComposeBridge.toCore(appearance), includePose) { slot, img ->
-        val name = ComposeBridge.slotFileName(cacheKey, slot)
-        uris.add(ComposeBridge.writePngAtomic(img, dir, name))
+      val output = StageOutput(expected, sidePool != null)
+      eng.submitStageSlots(
+        groupId,
+        cacheKey,
+        ComposeBridge.toCore(appearance),
+        includePoseSlots = includePose,
+        includeSideSlots = sidePool != null,
+        sideAssets = sidePool,
+      ) { slot, img ->
+        val name = ComposeBridge.slotFileName(fileKey, slot)
+        output.add(slot, ComposeBridge.writePngAtomic(img, dir, name))
         written.add(File(dir, name))
       }.whenComplete { r, t ->
         try {
           if (t != null) throw t
-          if (uris.size != expected) {
-            throw CompositorException(CompositorErrorCodes.INTERNAL, "slot count ${uris.size}")
-          }
-          p.resolve(ComposeStageResult(r.cacheKey, uris.toTypedArray(), ComposeBridge.warningStrings(r.warnings)))
+          p.resolve(output.toResult(r.cacheKey, ComposeBridge.warningStrings(r.warnings)))
         } catch (e: Throwable) {
           for (f in written) f.delete() // 取消／失敗不留半套槽位
           p.reject(ComposeBridge.toError(e))

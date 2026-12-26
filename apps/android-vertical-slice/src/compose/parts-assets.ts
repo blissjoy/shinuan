@@ -11,6 +11,7 @@
 import { Image, NativeModules } from 'react-native';
 import { createRnComposeCodec, createRnComposeNative } from '../native/png-codec-rn';
 import { configureComposeEnv } from './compose-service';
+import { sidePartAssets } from './side-part-assets';
 
 // tsconfig 為 `types: []`；Hermes 內建全域 atob（D8 release 讀 drawable／raw 位元組用）。
 declare const atob: (data: string) => string;
@@ -323,15 +324,24 @@ export const PART_ASSETS: Readonly<Record<string, number>> = Object.freeze({
   'tail__short_bobtail__mask_tabby_mackerel.png': require('../../../../assets/cats/pattern_masks/tail__short_bobtail__mask_tabby_mackerel.png'),
 });
 
-/** 檔名 → Metro 解析後之 URI（debug 為 Metro http URI）。 */
-export function resolvePartUris(): Record<string, string> {
+function resolveUris(assets: Readonly<Record<string, number>>, dir: string): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const [file, id] of Object.entries(PART_ASSETS)) {
+  for (const [file, id] of Object.entries(assets)) {
     const src = Image.resolveAssetSource(id);
-    if (!src || typeof src.uri !== 'string') throw new Error(`無法解析母片資產：${DIR}${file}`);
+    if (!src || typeof src.uri !== 'string') throw new Error(`無法解析母片資產：${dir}${file}`);
     out[file] = src.uri;
   }
   return out;
+}
+
+/** 檔名 → Metro 解析後之 URI（debug 為 Metro http URI）。 */
+export function resolvePartUris(): Record<string, string> {
+  return resolveUris(PART_ASSETS, DIR);
+}
+
+/** 側面圖檔名 → URI；只在側面啟用時由合成服務呼叫。 */
+export function resolveSideUris(): Record<string, string> {
+  return resolveUris(sidePartAssets(), '../../../../assets/cats/side_rig/');
 }
 
 /** 以 `fetch` 讀取資產位元組（RN 可讀 Metro／打包資產）。 */
@@ -355,5 +365,11 @@ export async function rnFetchBytes(uri: string): Promise<Uint8Array> {
 
 /** App 啟動時呼叫一次：把 Metro 母片與 fetch 注入合成服務。 */
 export function installRnComposeEnv(): void {
-  configureComposeEnv({ files: resolvePartUris(), fetchBytes: rnFetchBytes, codec: createRnComposeCodec(), native: createRnComposeNative() });
+  configureComposeEnv({
+    files: resolvePartUris(),
+    sideFiles: resolveSideUris,
+    fetchBytes: rnFetchBytes,
+    codec: createRnComposeCodec(),
+    native: createRnComposeNative(),
+  });
 }

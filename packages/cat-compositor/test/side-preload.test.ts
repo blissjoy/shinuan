@@ -120,6 +120,17 @@ describe('側面槽預載清單', () => {
     expect(list.some((n) => n.startsWith('side_chest_ruff'))).toBe(false);
   });
 
+  it.each([['normal', 'normal'], ['chubby', 'chubby'], ['short_legs', 'short_legs']])(
+    '玳瑁（%s）四肢只列後腳遮罩：遠側 patch_b、近側 mask_tortoiseshell',
+    (body, limb) => {
+      const list = listSideLayersToPreload(look({ body, coatPattern: 'tortoiseshell' }), full.layers);
+      expect(list.filter((n) => /^side_(arm|leg)_.*__mask_/.test(n))).toEqual([
+        `side_leg_far__${limb}__mask_calico_patch_b`,
+        `side_leg_near__${limb}__mask_tortoiseshell`,
+      ]);
+    },
+  );
+
   it('正面缺少該變體而回退時，清單跟著回退並與實際讀取相同', () => {
     const partial = mainPool(['exotic_flat_face']);
     const cat = look({ coatPattern: 'calico' });
