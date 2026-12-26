@@ -1,5 +1,6 @@
 package com.shinuan.vslice.overlay
 
+import android.app.ActivityManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -22,6 +23,7 @@ import android.provider.Settings
 import android.util.Log
 import android.view.Choreographer
 import android.view.Gravity
+import android.view.View
 import android.view.WindowManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
@@ -87,6 +89,16 @@ class CatOverlayService : Service() {
     fun deliverBridgeReply(replyJson: String) {
       activeService?.onBridgeReply(replyJson)
     }
+
+    /** 由 OverlayModule 在主執行緒呼叫；服務不在時忽略。 */
+    fun updateStatusText(text: String) {
+      activeService?.onStatusText(text)
+    }
+
+    /** 由 MainActivity 在主執行緒呼叫；服務不在時忽略。 */
+    fun restoreForeground() {
+      activeService?.restoreForegroundIfLost()
+    }
   }
 
   private val mainHandler = Handler(Looper.getMainLooper())
@@ -95,8 +107,11 @@ class CatOverlayService : Service() {
   private var rootView: OverlayRiveView? = null
   private var layoutParams: WindowManager.LayoutParams? = null
   private var touchController: OverlayTouchController? = null
+  private var homeHouse: HomeHouseOverlay? = null
   private var receiver: BroadcastReceiver? = null
   private var started = false
+  private var kittenName = "貓咪"
+  private var statusText = "點「叫牠回家」即可收回"
 
   // Step 2：桌面行為引擎（Choreographer 驅動）
   private var engine: DesktopBehaviorEngine? = null
@@ -160,6 +175,16 @@ class CatOverlayService : Service() {
   private fun goHomeToFeed() {
     if (pendingStopReason != "stopped") return // 已有其他停止進行中，保留原本的原因
     pendingStopReason = "self-feeding"
+    stopSelf()
+  }
+
+  /** 拖進小房子放手（#370）：效果同通知的「叫牠回家」；先藏起貓、停 tick，不播落下動畫。 */
+  private fun goHomeByDrag() {
+    if (pendingStopReason != "stopped") return
+    pendingStopReason = "drag-home"
+    engineActive = false
+    pauseTick()
+    rootView?.visibility = View.GONE
     stopSelf()
   }
 
@@ -270,6 +295,7 @@ class CatOverlayService : Service() {
     lastScreenW = w
     lastScreenH = h
     calibration?.dismiss() // 避免殘留舊方向格線（下次預覽以新尺寸重建）
+    homeHouse?.hide() // 本次拖曳不再回家
     try {
       val e = engine
       if (e != null && engineActive) {
@@ -309,13 +335,7 @@ class CatOverlayService : Service() {
     )
     e.setScreen(b.width().toFloat(), b.height().toFloat(), sizePx * CAT_WIDTH_FRACTION)
     e.setPlatforms(PerchGrid.createPlatforms(PerchPreset.fromId(presetId)))
-    // 系統「移除動畫」（動畫縮放 0）＝減少動態：啟動時讀一次
-    val reduced = try {
-      Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
-    } catch (ex: Exception) {
-      false
-    }
-    e.setReducedMotion(reduced)
+    e.setReducedMotion(isReducedMotion()) // 啟動時讀一次
     e.body = body
     engine = e
     engineActive = true
@@ -325,6 +345,13 @@ class CatOverlayService : Service() {
     scheduleTick()
     mainHandler.removeCallbacks(watchdog)
     mainHandler.postDelayed(watchdog, WATCHDOG_INTERVAL_MS)
+  }
+
+  /** 系統「移除動畫」（動畫縮放 0）＝減少動態。 */
+  private fun isReducedMotion(): Boolean = try {
+    Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+  } catch (ex: Exception) {
+    false
   }
 
   override fun onBind(intent: Intent?): IBinder? = null
@@ -366,6 +393,7 @@ class CatOverlayService : Service() {
       val cfg = JSONObject(intent?.getStringExtra(EXTRA_CONFIG) ?: "{}")
       id = cfg.optString("kittenId").ifEmpty { null }
       name = cfg.optString("kittenName").ifEmpty { "貓咪" }
+      cfg.optString("statusText").ifEmpty { null }?.let { statusText = it }
       sizeDp = cfg.optInt("sizeDp", DEFAULT_SIZE_DP).coerceIn(64, 240)
       initialAnim = cfg.optInt("initialCoreAnimIndex", 0)
       cfg.optString("presetId").takeIf { PerchPreset.isValidId(it) }?.let { presetId = it }
@@ -376,6 +404,7 @@ class CatOverlayService : Service() {
       Log.w(TAG, "config 解析失敗，使用預設值：${e.message}")
     }
 
+    kittenName = name
     startForegroundCompat(buildNotification(name))
     started = true
 
@@ -454,14 +483,26 @@ class CatOverlayService : Service() {
     touchController = OverlayTouchController(
       view, wm, params, { screenBounds() },
       onTap = { x, y -> if (engineActive && !screenPaused) engine?.onTap(x, y) },
-      onDragStart = { if (engineActive) engine?.onDragStart() },
+      onDragStart = {
+        if (engineActive) engine?.onDragStart()
+        val b = screenBounds()
+        homeHouse?.show(b.width(), b.height(), isReducedMotion())
+      },
       onDragMove = { x, y ->
         if (engineActive) engine?.onDragMove(x + sizePx / 2f, y + sizePx * FOOT_FRACTION)
       },
-      onDragEnd = { if (engineActive) engine?.onDragEnd() },
+      onDragEnd = {
+        if (homeHouse?.release() == true) goHomeByDrag() else if (engineActive) engine?.onDragEnd()
+      },
+      onDragCancel = {
+        homeHouse?.hide()
+        if (engineActive) engine?.onDragEnd()
+      },
+      onDragFinger = { x, y -> homeHouse?.move(x, y) },
     ).also {
       it.install()
     }
+    homeHouse = HomeHouseOverlay(this, wm).also { it.attach() } // 須在貓的視窗之前加入，貓才會疊在上面
     wm.addView(view, params)
   }
 
@@ -485,11 +526,16 @@ class CatOverlayService : Service() {
       override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
           Intent.ACTION_SCREEN_OFF -> {
+            restoreForegroundIfLost()
             screenPaused = true
+            homeHouse?.hide()
             pauseTick() // 鎖屏暫停物理 tick 與渲染
             rootView?.pauseRendering()
           }
-          Intent.ACTION_USER_PRESENT -> resumeAfterUnlock() // lastTickNs 歸零，恢復後首幀 dt=0，不會暴衝
+          Intent.ACTION_USER_PRESENT -> {
+            restoreForegroundIfLost()
+            resumeAfterUnlock() // lastTickNs 歸零，恢復後首幀 dt=0，不會暴衝
+          }
           PowerManager.ACTION_POWER_SAVE_MODE_CHANGED -> applyPowerSave()
         }
       }
@@ -520,17 +566,59 @@ class CatOverlayService : Service() {
     return NotificationCompat.Builder(this, CHANNEL_ID)
       .setSmallIcon(com.shinuan.vslice.R.mipmap.ic_launcher) // D7：沿用既有圖示，不新增 res/
       .setContentTitle("$kittenName 正在桌面散步")
-      .setContentText("點「叫牠回家」即可收回")
+      .setContentText(statusText)
+      .setStyle(NotificationCompat.BigTextStyle().bigText(statusText))
       .setPriority(NotificationCompat.PRIORITY_LOW)
       .setOngoing(true)
       .setSilent(true)
+      .setOnlyAlertOnce(true)
       .addAction(0, "叫牠回家", stopPending)
       .build()
+  }
+
+  /** 四個數值有變才更新通知（#380）；玩家已滑掉通知時只記住，不讓它再出現。 */
+  private fun onStatusText(text: String) {
+    if (text == statusText) return
+    statusText = text
+    try {
+      val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+      if (nm.activeNotifications.none { it.id == NOTIFICATION_ID }) return
+      nm.notify(NOTIFICATION_ID, buildNotification(kittenName))
+    } catch (e: Exception) {
+      Log.w(TAG, "無法更新通知內文：${e.message}")
+    }
+  }
+
+  /** 系統是否仍把本服務當前景服務。Android 9 以下沒有查詢方法，改看通知上由系統加的前景旗標。 */
+  private fun isForeground(): Boolean {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) return foregroundServiceType != 0
+    val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    return nm.activeNotifications.any {
+      it.id == NOTIFICATION_ID && it.notification.flags and Notification.FLAG_FOREGROUND_SERVICE != 0
+    }
   }
 
   private fun startForegroundCompat(n: Notification) {
     val type = if (Build.VERSION.SDK_INT >= 34) FOREGROUND_SERVICE_TYPE_SPECIAL_USE else FOREGROUND_SERVICE_TYPE_MANIFEST
     ServiceCompat.startForeground(this, NOTIFICATION_ID, n, type)
+  }
+
+  /**
+   * 使用者把電池設為「受限制」時，系統會取消前景服務（通知仍留著，只拿掉前景旗標）；改回後不會自動恢復，
+   * 關螢幕約 1 分鐘服務就被停止（#361）。已不是前景服務即重新申請；仍為「受限制」時尊重設定，不申請。
+   */
+  private fun restoreForegroundIfLost() {
+    if (!running) return
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
+      (getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).isBackgroundRestricted
+    ) return
+    try {
+      if (isForeground()) return
+      startForegroundCompat(buildNotification(kittenName))
+      Log.i(TAG, "已重新申請前景服務")
+    } catch (e: Exception) {
+      Log.w(TAG, "無法恢復前景服務，下次開啟 App 時再試：${e.message}")
+    }
   }
 
   override fun onDestroy() {
@@ -544,6 +632,8 @@ class CatOverlayService : Service() {
     engine = null
     calibration?.dismiss()
     calibration = null
+    homeHouse?.detach()
+    homeHouse = null
     scope.cancel()
     rootView?.release()
     rootView?.let { v ->

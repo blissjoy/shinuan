@@ -12,7 +12,7 @@
  */
 import './platform/globals';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppState, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { overlayBodyOf, prepareOverlayAssetsFor } from './overlay/overlay-assets';
 import {
   INITIAL_OVERLAY_STATE,
@@ -48,6 +48,7 @@ import {
   NO_AFFORDANCES,
   createCatPosition,
   homeDragTarget,
+  awayNotificationText,
   createPetCareHost,
   loadAdoptedSave,
   type AdoptedSaveLoad,
@@ -97,7 +98,7 @@ import { AdoptHubScreen } from './screens/hub-ui';
 import { HomeScreen } from './screens/screens';
 import { BirthTransition, LitterRoomScreen, NamingModal } from './screens/litter-room-ui';
 import { swapParentsActions } from './view-model/hub';
-import { Button, COLORS, ErrorBox, TopBar } from './screens/ui';
+import { Button, COLORS, ErrorBox, HiddenTitle, PageFooter, TopBar } from './screens/ui';
 import { SCREEN_TITLES, flowErrorText, resetFlow, screenOf, type UiRoute } from './view-model/flow';
 import {
   FIXTURE_SEED_OPTIONS,
@@ -322,6 +323,9 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   /** 本次畫面掛載中前一個領養貓 id；用以分辨「換貓／離開領養」與單純卸載。 */
   const prevAdoptedIdRef = useRef<string | null>(null);
   const bootSaveRef = useRef<AdoptedSaveLoad | null>(boot.save);
+  const overlayRef = useRef<OverlayController | null>(null);
+  /** 放養通知內文（#380）；控制器建立前就可能有值。 */
+  const awayTextRef = useRef<string | null>(null);
   // #338：養成流程（session、結算、補算、定時推進、危急旗標）與網頁共用 `@shinuan/pet-session` 的同一份。
   // #325 PR-2c：session 由模組層 `sessionHost` 持有（懸浮窗橋接共用）；畫面卸載不清除，同一隻貓重新掛載時沿用。
   const petCare = useMemo(
@@ -337,7 +341,12 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         clearInterval: (h) => clearInterval(h as ReturnType<typeof setInterval>),
         setTimer: (fn, ms) => setTimeout(fn, ms),
         clearTimer: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
-        onNeeds: setNeeds,
+        onNeeds: (n) => {
+          setNeeds(n);
+          // 放養時 App 在背景，畫面不一定會重繪，通知內文直接更新。
+          awayTextRef.current = n === null ? null : awayNotificationText(bridgeTestControls.displayNeeds(n));
+          overlayRef.current?.setStatusText(awayTextRef.current);
+        },
         onCare: setCare,
         pushCritical: (v) => stageRef.current?.setHealthCritical(v) ?? Promise.resolve(null),
         displayCritical: bridgeTestControls.displayCritical,
@@ -428,7 +437,6 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const adoptedView = flow.adopted ? flow.adopted.kitten : null;
   const adoptedViewRef = useRef(adoptedView);
   adoptedViewRef.current = adoptedView;
-  const overlayRef = useRef<OverlayController | null>(null);
   const [overlayState, setOverlayState] = useState<OverlayState>(INITIAL_OVERLAY_STATE);
   useEffect(() => {
     const deps = createRnOverlayDeps({
@@ -443,6 +451,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     if (!deps) return undefined; // 非 Android 或 APK 未含模組：不顯示放養入口
     const ctrl = createOverlayController(deps);
     overlayRef.current = ctrl;
+    ctrl.setStatusText(awayTextRef.current);
     const unsub = ctrl.subscribe(setOverlayState);
     void ctrl.refresh();
     // #370：進入背景時、以及背景中每進入新的時段，判定貓要不要自己出門。
@@ -1000,20 +1009,24 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       body = missing('未知畫面');
   }
 
+  const onReset = (): void => {
+    void doReset().catch((e: unknown) => {
+      setError(`重設失敗（${e instanceof Error ? e.message : String(e)}）`);
+    });
+  };
+  // 首頁與放養畫面不顯示標題列，狀態列在最上方（#380）；避開系統列由原生 MainActivity 處理。
+  const noTitleBar = screen === 'ADOPTED';
   return (
     <View style={styles.root} testID="app">
-      <View pointerEvents={locked ? 'none' : 'auto'}>
-        <TopBar
-          title={SCREEN_TITLES[screen]}
-          dataSource={flow.dataSource}
-          onBack={backAllowed[screen] ?? null}
-          onReset={() => {
-            void doReset().catch((e: unknown) => {
-              setError(`重設失敗（${e instanceof Error ? e.message : String(e)}）`);
-            });
-          }}
-        />
-      </View>
+      {/* App 只有淺色底：系統深色模式下時間與電量也要用深色字。 */}
+      <StatusBar barStyle="dark-content" />
+      {noTitleBar ? (
+        <HiddenTitle title={SCREEN_TITLES[screen]} />
+      ) : (
+        <View pointerEvents={locked ? 'none' : 'auto'}>
+          <TopBar title={SCREEN_TITLES[screen]} dataSource={flow.dataSource} onBack={backAllowed[screen] ?? null} onReset={onReset} />
+        </View>
+      )}
       {allowed && testMode ? <TestModeBanner /> : null}
       {corrupt !== null ? <CorruptRecordNotice reason={corrupt} disabled={busy} onClear={() => void clearCorrupt()} /> : null}
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -1057,6 +1070,11 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
             </View>
           ) : null}
         </DiagnosticsPanel>
+        {noTitleBar ? (
+          <View pointerEvents={locked ? 'none' : 'auto'}>
+            <PageFooter dataSource={flow.dataSource} onReset={onReset} />
+          </View>
+        ) : null}
         <Text style={styles.footer}>拾暖伴伴垂直切片（Android）</Text>
       </ScrollView>
     </View>

@@ -37,14 +37,17 @@ export function Chip({ pair, testId, children }: ChipProps): React.JSX.Element {
   );
 }
 
-interface TopBarProps {
-  readonly title: string;
-  readonly onBack: (() => void) | null;
+interface PageActionsProps {
   readonly dataSource: string;
   /** 「清除資料重來」（測試／診斷列，一鍵清掉全部存檔）；未提供則不顯示。 */
   readonly onReset?: (() => void) | undefined;
   /** 存檔進行中停用（#212 AC-19）。 */
   readonly disabled?: boolean;
+}
+
+interface TopBarProps extends PageActionsProps {
+  readonly title: string;
+  readonly onBack: (() => void) | null;
 }
 
 export function TopBar({ title, onBack, dataSource, onReset, disabled = false }: TopBarProps): React.JSX.Element {
@@ -63,17 +66,24 @@ export function TopBar({ title, onBack, dataSource, onReset, disabled = false }:
         </h1>
         <span className="icon-btn-placeholder" />
       </div>
-      <div className="topbar-actions">
-        <span className={`badge ${pairClass('chip.sage')}`} data-testid="data-source-badge" title="資料來源">
-          資料來源：{dataSource}
-        </span>
-        {onReset ? (
-          <button type="button" className={`link-btn ${pairClass('page.textSecondary')}`} onClick={onReset} disabled={disabled} data-testid="btn-reset">
-            ↺ 清除資料重來
-          </button>
-        ) : null}
-      </div>
+      <PageActions dataSource={dataSource} onReset={onReset} disabled={disabled} />
     </header>
+  );
+}
+
+/** 資料來源與「清除資料重來」：一般頁面在標題列裡，首頁放在頁面最下方（#380）。 */
+export function PageActions({ dataSource, onReset, disabled = false }: PageActionsProps): React.JSX.Element {
+  return (
+    <div className="topbar-actions">
+      <span className={`badge ${pairClass('chip.sage')}`} data-testid="data-source-badge" title="資料來源">
+        資料來源：{dataSource}
+      </span>
+      {onReset ? (
+        <button type="button" className={`link-btn ${pairClass('page.textSecondary')}`} onClick={onReset} disabled={disabled} data-testid="btn-reset">
+          ↺ 清除資料重來
+        </button>
+      ) : null}
+    </div>
   );
 }
 

@@ -3,6 +3,7 @@
 // D-263-52 P-5 刪除，可於 3e19dc1 重現（no-dock-floor.json 為手算，見其 provenance）。seed-*.json 4 檔（#324 PR-2 批 4，D-263-52 P-3）由 TS stepMotion 搭配
 // createSeededRandom(seed) 產生，provenance.source = "ts-motion-physics"；含 seed 者以種子驅動、不含 rngSequence。離散欄位逐值相等；連續值容差取 fixture 之 tolerance.normalizedPosition（1e-6），不得放寬。
 // #291 加入加減速與轉身停頓後，walk-edge-bounce、run-reverse、resize-standing-walk、seed-walk、seed-run-reverse、seed-mixed 改由 TS stepMotion 重算（見各檔 provenance），其餘 13 檔不變。
+// platform-moved-walking 為 #380 新增：走路途中平台換位置，由 TS stepMotion 產生。
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -62,6 +63,7 @@ const REQUIRED = [
   'initial-fall-offside',
   'drag-drop',
   'platform-lost',
+  'platform-moved-walking',
   'resize-falling',
   'resize-jump-air',
   'resize-jump-prep',
@@ -90,7 +92,7 @@ describe('@shinuan/motion-physics L2 fixtures（Kotlin 對照）', () => {
       expect(typeof fx.seed).toBe('string');
       expect(fx.provenance.source).toBe('ts-motion-physics');
     }
-    expect(files.length).toBe(19);
+    expect(files.length).toBe(20);
   });
 
   for (const file of files) {

@@ -45,6 +45,17 @@ select {
   gap: var(--space-gap);
 }
 
+/* 畫面上不顯示、螢幕報讀仍會讀出（首頁的頁面名稱，#380）。 */
+.visually-hidden {
+  position: absolute;
+  width: var(--space-unit);
+  height: var(--space-unit);
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
 /* 頂部列 */
 .topbar-row {
   display: grid;
@@ -57,8 +68,12 @@ select {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: calc(var(--space-unit) * 2);
 }
+
+/* 放不下時整顆按鈕換到下一行，文字不折行。 */
+.topbar-actions .link-btn { margin-left: auto; white-space: nowrap; }
 
 .title {
   margin: 0;
@@ -1552,6 +1567,81 @@ select {
   word-break: break-all;
 }
 
+/* 首頁狀態列與展開面板（#380）；顏色與長條比例以行內樣式帶入。 */
+.home-status {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  width: 100%;
+}
+.home-status-bar,
+.home-status-item,
+.home-status-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-unit);
+}
+.home-status-bar,
+.home-status-panel {
+  box-sizing: border-box;
+  width: 100%;
+  border: thin solid var(--color-disabled-bg);
+  font-size: var(--font-label-size);
+}
+.home-status-bar {
+  min-height: var(--size-button-secondary);
+  padding: 0 calc(var(--space-unit) * 3);
+  border-radius: var(--radius-pill);
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.home-status-item,
+.home-status-track { flex: 1; min-width: 0; }
+.home-status-icon {
+  position: relative;
+  flex: none;
+  width: calc(var(--space-unit) * 5);
+  height: calc(var(--space-unit) * 5);
+  border-radius: 50%;
+  overflow: hidden;
+}
+.home-status-icon img { position: absolute; max-width: none; }
+.home-status-track {
+  height: calc(var(--space-unit) * 2);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+.home-status-fill { display: block; height: 100%; border-radius: inherit; }
+.home-status-coins { width: calc(var(--space-unit) * 4); height: calc(var(--space-unit) * 4); }
+.home-status-arrow { font-size: var(--font-caption-size); }
+.home-status-panel {
+  position: absolute;
+  top: 100%;
+  margin-top: var(--space-unit);
+  padding: calc(var(--space-unit) * 3);
+  border-radius: var(--radius-card);
+}
+.home-status-panel,
+.home-status-section {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-unit) * 2);
+}
+.home-status-name {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-body-size);
+  font-weight: 700;
+}
+.home-status-value { min-width: calc(var(--space-unit) * 8); text-align: right; font-weight: 700; }
+.home-status-streak { margin: 0; white-space: pre-line; }
+/* 圖示旁放不下 6 個單位長的長條時（窄畫面、大字級、積分位數多），長條換到圖示下方，整列高度不變。 */
+.home-status-item { flex-wrap: wrap; justify-content: center; }
+.home-status-item .home-status-track { flex: 1 0 calc(var(--space-unit) * 6); }
+
 /* 首頁房間：尺寸與位置一律由 @shinuan/pet-session 的房間座標以行內樣式帶入。 */
 .home-stage {
   /* 拖曳貓時不選取文字、不跳出長按選單（#333）。 */
@@ -1629,19 +1719,6 @@ select {
   border-radius: 50%;
 }
 
-.home-title {
-  position: absolute;
-  top: calc(var(--space-unit) * 2);
-  left: calc(var(--space-unit) * 2);
-  max-width: 80%;
-  box-sizing: border-box;
-  padding: var(--space-unit) calc(var(--space-unit) * 3);
-  border-radius: var(--radius-pill);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  pointer-events: none;
-}
 
 .home-content {
   display: flex;

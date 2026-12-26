@@ -336,6 +336,7 @@ describe('首頁控制器與走動', () => {
         (r) => r.ctrl.sleep(),
         (r) => r.ctrl.setVisible(false),
         (r) => r.ctrl.setBasePose({ ...pose('hold', 'still'), stopNow: true }),
+        (r) => r.ctrl.setBasePose({ ...pose('hold'), stopNow: true }), // 與減速前要換的姿勢相同
       ];
       for (const braking of [false, true]) {
         for (const stop of stops) {

@@ -168,6 +168,30 @@ android {
     }
 }
 
+// #370：桌面小房子沿用場景素材，建置時複製進 APK assets，不在 Repo 放第二份
+abstract class CopyHomeHouse extends DefaultTask {
+    @InputFile
+    abstract RegularFileProperty getImage()
+
+    @OutputDirectory
+    abstract DirectoryProperty getOutputDir()
+
+    @TaskAction
+    void copy() {
+        def source = image.get().asFile
+        new File(outputDir.get().asFile, source.name).bytes = source.bytes
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        def copyHouse = tasks.register("copy${variant.name.capitalize()}HomeHouse", CopyHomeHouse) {
+            image.set(layout.projectDirectory.file("../../../../assets/scene/props/prop_home_house.png"))
+        }
+        variant.sources.assets.addGeneratedSourceDirectory(copyHouse, { it.outputDir })
+    }
+}
+
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
