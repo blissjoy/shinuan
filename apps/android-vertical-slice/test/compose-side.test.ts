@@ -10,6 +10,7 @@ import {
   SIDE_LAYER_NAMES,
   SIDE_SLOT_NAMES,
   SLOT_NAMES,
+  geneticCacheId,
   listSideLayersToPreload,
 } from '@shinuan/cat-compositor';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -38,6 +39,8 @@ const FRONT_24 = { ...FRONT_17, ...toSources(pngs('poses')) };
 const SIDE = toSources(SIDE_LAYER_NAMES.map((n) => `${n}.png`));
 const MAIN_KEYS = new Set(Object.keys(FRONT_24).map((f) => f.replace(/\.png$/, '')));
 const ON = { enabled: true } as const;
+/** 原生端的舞台快取識別（含遺傳鼻色與肉球色，#391）。 */
+const stageKey = ({ kitten }: KittenView): string => `stage:${geneticCacheId(kitten.kittenId, kitten.genetics)}`;
 
 const KITTENS: KittenView[] = (() => {
   const parsed = parseFixtureCore(fixtureJson);
@@ -132,9 +135,9 @@ describe('B1-1 側面關閉', () => {
     const id = catA.kitten.kittenId;
     const images = await getStageImages(catA);
     expect(stage.mock.calls[0]).toHaveLength(3);
-    expect(stage.mock.calls[0]![1]).toBe(`stage:${id}`);
+    expect(stage.mock.calls[0]![1]).toBe(stageKey(catA));
     expect(images.slots.map((s) => s.slot)).toEqual([...names]);
-    expect(images.slots.map((s) => s.fileUri)).toEqual(names.map((s) => fileUri(`stage:${id}`, s)));
+    expect(images.slots.map((s) => s.fileUri)).toEqual(names.map((s) => fileUri(stageKey(catA), s)));
     expect(images).toMatchObject({ sideSlots: [], sideReady: false });
     expect(await getStageSlots(catA)).toBe(images.slots); // 兩個入口共用同一份快取
     expect(stage).toHaveBeenCalledTimes(1);
@@ -152,7 +155,7 @@ describe('B1-1 側面關閉', () => {
 
 describe('B1-2 側面啟用', () => {
   it('20 個側面槽名稱、順序與檔案逐一對應，正面不變', async () => {
-    const key = `stage:${catA.kitten.kittenId}|side-512`;
+    const key = `${stageKey(catA)}|side-512`;
     const images = await getStageImages(catA, undefined, ON);
     expect(stage.mock.calls[0]![1]).toBe(key);
     expect(images.sideReady).toBe(true);

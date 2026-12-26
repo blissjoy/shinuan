@@ -4,7 +4,7 @@
  * - 不 import react-native：母片清單與位元組讀取由 {@link configureComposeEnv} 注入
  *   （App 啟動時由 `./rn-env.ts` 注入 Metro 資產與 `fetch`；Node 測試注入 fs 讀取）。
  * - 解析度預設 1024（契約 §2.3）；Hermes 效能疑慮時改 `kitten-compositor.ts` 的 `INJECT_RESOLUTION` 為 512。
- * - 合成輸入只用 `kitten.genetics.appearance`；執行期暫代警告與夾具 `placeholderWarnings` 比對結果記入 {@link COMPOSE_LOG}。
+ * - 合成輸入為 `kitten.genetics` 的 `appearance`、`noseColor`、`pawPadColor`（#391）；執行期暫代警告與夾具 `placeholderWarnings` 比對結果記入 {@link COMPOSE_LOG}。
  * - 不快取 17 槽 RGBA（每隻約 68 MB）；卡片只保留靜態圖 `file://` URI（原生寫入 card 目錄），
  *   舞台只保留最近 1 隻之槽位 PNG 檔（引用計數見 `SlotFileSet`，歸零才刪檔）。
  * - 解碼／編碼一律走注入的原生 codec（ADR-005），不 import `../codec/png`，亦無 TS 退路。
@@ -18,6 +18,8 @@ import {
   POSE_SLOT_VARIANTS,
   SIDE_SLOT_NAMES,
   SLOT_NAMES,
+  geneticCacheId,
+  geneticVisualOptions,
   planSideLoad,
   resolveSideLoadOptions,
   resolveSideReady,
@@ -363,9 +365,14 @@ async function prepareNative(e: ComposeEnv, phase: 'compose' | 'encode'): Promis
   return n;
 }
 
+/** 小貓的原生合成輸入：外觀加上遺傳鼻色與肉球色。 */
+const toNativeKitten = ({ kitten: { genetics } }: KittenView): NativeComposeAppearance =>
+  toNativeAppearance({ ...genetics.appearance, ...geneticVisualOptions(genetics) });
+
 /** 一胎卡片靜態圖（原生寫入 card 目錄之 `file://` URI，供 RN `<Image source={{ uri }}>`）；同一隻小貓只合成一次。 */
 export function getCardImageUri(view: KittenView, groupId: string = DEFAULT_GROUP): Promise<string> {
-  const id = view.kitten.kittenId;
+  const { kittenId, genetics } = view.kitten;
+  const id = geneticCacheId(kittenId, genetics);
   let p = cardUris.get(id);
   if (p) subscribeInflight(id, groupId);
   if (!p) {
@@ -376,12 +383,12 @@ export function getCardImageUri(view: KittenView, groupId: string = DEFAULT_GROU
     const created: Promise<string> = (async () => {
       const n = await prepareNative(e, 'compose');
       const t0 = now();
-      const r = await n.composeCard(nativeGroup, id, toNativeAppearance(view.kitten.genetics.appearance));
+      const r = await n.composeCard(nativeGroup, id, toNativeKitten(view));
       const composeMs = now() - t0;
       const warnings = mapNativeWarnings(r.warnings, view.placeholderWarnings);
       const comparison = compareWarnings(warnings, view.placeholderWarnings);
       cardFiles.set(id, baseName(r.uri));
-      COMPOSE_LOG.push({ kittenId: id, purpose: 'card', composeMs, snapshotOrEncodeMs: 0, runtimeWarnings: warnings, comparison });
+      COMPOSE_LOG.push({ kittenId, purpose: 'card', composeMs, snapshotOrEncodeMs: 0, runtimeWarnings: warnings, comparison });
       return r.uri;
     })();
     created.catch(() => {
@@ -480,7 +487,7 @@ function orderSideSlots(raw: readonly ComposeSideSlot[]): ComposeSideSlot[] {
 
 function loadStage(view: KittenView, groupId: string, side: SideLoadOptions): StageCache {
   const id = view.kitten.kittenId;
-  const cacheId = sideCacheId(id, side);
+  const cacheId = sideCacheId(geneticCacheId(id, view.kitten.genetics), side);
   const key = `stage:${cacheId}`;
   if (stageCache && stageCache.cacheId === cacheId) {
     subscribeInflight(key, groupId);
@@ -497,7 +504,7 @@ function loadStage(view: KittenView, groupId: string, side: SideLoadOptions): St
     // 母片注入期間就取消時，原生端還沒有這個工作可取消，須在此擋下
     if (abandoned) throw new Error(`${COMPOSE_CANCELLED_CODE}: 送出前已取消（group=${nativeGroup}）`);
     const appearance = view.kitten.genetics.appearance;
-    const nativeAppearance = toNativeAppearance(appearance);
+    const nativeAppearance = toNativeKitten(view);
     const nativeSide = planNativeSide(e, appearance, nativeAppearance.coatLength, side);
     const t0 = now();
     const r = await (nativeSide

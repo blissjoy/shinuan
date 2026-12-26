@@ -94,7 +94,7 @@ corepack pnpm vitest run apps/web-vertical-slice/test tests/unit/ui-tokens-contr
 
 - 兩個分頁同時開著同一隻貓：每次結算前先載入另一頁的最新進度；只有兩頁在同一瞬間寫入時，後寫入者會蓋掉前者那一次互動。
 - 卡片靜態圖版面為本 App 推導值（見第 1 節），`.riv` 骨架改變時須人工同步。
-- 合成輸入只用 `genetics.appearance`（與夾具產生時相同，PO D2 第 5 點），因此鼻頭／肉球顏色使用合成器預設值，不使用 `genetics.noseColor`／`pawPadColor`。
+- 小貓的鼻頭與肉球使用 `genetics.noseColor`／`pawPadColor`（#391 裁定 M-391-1，取代 PO D2 第 5 點）；沒有這兩項資料的舊存檔，以及只有外觀資料的父母與代表花色圖，使用合成器預設色。
 - Rive 控制已改為 ViewModel Data Binding（ADR-004 第 2a 單），不再使用 State Machine Inputs；E2E 斷言不放行任何棄用警告。
 - 部分符號（↺ ✧ 與 emoji）不在 jf open 粉圓字集內，由字型堆疊之備援字型顯示。
 - 日常使用為開發伺服器（Vite dev，直接讀取 Repo 內唯讀資產）；`vite build` 僅供 E2E 的 production 專案驗證正式建置行為（測試工具與橫幅不渲染、每日上限、損壞紀錄視為新玩家；`playwright.config.ts`、`e2e/test-tools-prod.spec.ts`），未提供部署（不在本單範圍）。

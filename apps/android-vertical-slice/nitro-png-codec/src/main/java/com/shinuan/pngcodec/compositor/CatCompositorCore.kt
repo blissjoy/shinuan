@@ -35,7 +35,9 @@ class CatCompositorCore(val pool: CatAssetPool) {
 
     val primary = parseHex(a.primaryHex, "colorParams.primaryHex")
     val secondary = a.secondaryHex?.let { parseHex(it, "colorParams.secondaryHex") }
-    val nose = parseHex(resolved.noseColor.hex, "noseColor.hex")
+    val nose = DisplayColors.nose(
+      resolved.coatPattern, primary, secondary, parseHex(resolved.noseColor.hex, "noseColor.hex"),
+    )
     val noseSecondary = resolved.noseColor.secondaryHex?.let { parseHex(it, "noseColor.secondaryHex") }
     val paw = parseHex(resolved.pawPadColor.hex, "pawPadColor.hex")
     val pawSecondary = resolved.pawPadColor.secondaryHex?.let { parseHex(it, "pawPadColor.secondaryHex") }
@@ -180,6 +182,8 @@ private fun fitSlot(src: RgbaImage, variant: String, tail: Boolean, token: Cance
   var rootY = 512.0
   if (tail) {
     when (variant) {
+      // #391. Keep in sync with compositor.ts: length 0.45, thickness 0.75, root cut behind the body.
+      "short_bobtail" -> { xx = 1 / 0.45; yy = 1 / 0.75; rootX = -327.56; rootY = 474.33 }
       "long_straight" -> { xx = 0.94; yy = xx; xy = 0.85; rootX = 148.0; rootY = 830.0 }
       "fluffy_plume" -> { xx = 1.00; yy = xx; xy = 0.89; rootX = 172.0; rootY = 790.0 }
       "kinked_kirin" -> { xx = 0.38; yy = xx; xy = 1.04; rootX = 325.0; rootY = 870.0 }
@@ -194,6 +198,7 @@ private fun fitSlot(src: RgbaImage, variant: String, tail: Boolean, token: Cance
       else -> return src
     }
   }
+  val bobtail = tail && variant == "short_bobtail"
   val w = src.width
   val h = src.height
   val data = ByteArray(src.data.size)
@@ -203,7 +208,10 @@ private fun fitSlot(src: RgbaImage, variant: String, tail: Boolean, token: Cance
     val dy = y + 0.5 - h / 2.0
     for (x in 0 until w) {
       val dx = x + 0.5 - (if (tail) 116 else 512) * unit
-      val sx = Math.floor(rootX * unit + xx * dx + xy * dy).toInt()
+      var px = rootX * unit + xx * dx + xy * dy
+      // #391. Lengthen only the hidden root and squeeze its flat cut, so no pose uncovers the cut.
+      if (bobtail && px < 260 * unit) px = Math.min(232.6 * unit + 0.1054 * px, 8 * px + 2601 * unit)
+      val sx = Math.floor(px).toInt()
       val sy = Math.floor(rootY * unit - xy * dx + yy * dy).toInt()
       if (sx !in 0 until w || sy !in 0 until h) continue
       val from = (sy * w + sx) * 4

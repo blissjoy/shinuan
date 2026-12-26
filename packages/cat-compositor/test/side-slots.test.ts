@@ -135,13 +135,14 @@ describe('側面槽常數與素材清單', () => {
 
 describe('預設行為不變', () => {
   // 基準：5ddef95（改動前）以同一組外觀實際產出的快取鍵與像素摘要。
+  // #391 縮短短尾後，像素摘要重新產生（只有 slot_tail 改變；快取鍵不變）。
   const BASELINE = [
-    ['solid', false, '873c69c84844531deac2aa962e3bfd364f474191bee47f0ec63db8111fff588e', 'fc75d24f5650489a99a812307daa991a02729c7364f3c501c5ae4792d9ac1ba3'],
-    ['solid', true, '0c49095c72820a9afa5299e9d4c4520a783c3ea0dc5c73fc924e3d6ef4b8a7ae', '7439caea93d2b47855cd969d28cc099708db785ba4b84d3c74c407551586f01a'],
-    ['tabby_mackerel', false, '1bac34775d9a7278394963f7a29ffd4fac761e8fd10feeac00ed088b53520dff', '137a79531ed1f544db3ef33df27003a79a15619c8e908fe6746fa2bf2d4e83be'],
-    ['tabby_mackerel', true, 'ecf92d404c6e359612daf79b6343aee780f9844fa1017cc055b46be26f6a4f72', '563c91ed6f7f056c453661f55ea5782c77a00938a2dac55a20fcb97e6b43b86b'],
-    ['calico', false, '7469af2d9b6270e31ea2301fbf0d542d6058b43b11a20c4433d24dd99e6d5b61', '2b0c190551b8a7b169d6bcae9bde2123f94b4d2bb3be5aaeb02a18d2838a99ac'],
-    ['calico', true, 'cf590710fdd15fb0a83dbd68332badeea5a70d8ab9c6542962d36859c580e3ee', '822e0398352ac17697e1ce9bef0dd13ef3749e77020a201456a55d2afce70dbb'],
+    ['solid', false, '873c69c84844531deac2aa962e3bfd364f474191bee47f0ec63db8111fff588e', '866e58286d265e8bc77ceb303a471fb5e48c3ab3df395cf39e2287f284efb83a'],
+    ['solid', true, '0c49095c72820a9afa5299e9d4c4520a783c3ea0dc5c73fc924e3d6ef4b8a7ae', 'e3859e7d67191e71889b1edb0d09ef732584c484dc600df176ac961da2e865ff'],
+    ['tabby_mackerel', false, '1bac34775d9a7278394963f7a29ffd4fac761e8fd10feeac00ed088b53520dff', 'c6a484e47cdc30c47bfc49228b40aa02fe1a234bb9e5fc42e18d553f96dd0590'],
+    ['tabby_mackerel', true, 'ecf92d404c6e359612daf79b6343aee780f9844fa1017cc055b46be26f6a4f72', '6c524f9ec3d97b518a346bf5ac40209e10cfac912e0f52972c2a93c13c161f8f'],
+    ['calico', false, '7469af2d9b6270e31ea2301fbf0d542d6058b43b11a20c4433d24dd99e6d5b61', 'ffaf0b1dd6e02c448a008780b957f841eec30ef89ea1cedf143539504dd32958'],
+    ['calico', true, 'cf590710fdd15fb0a83dbd68332badeea5a70d8ab9c6542962d36859c580e3ee', 'd6da10f8acacfdb5cbb8a48a22673ac918399b83d625451847fb68db4022ec41'],
   ] as const;
 
   it.each(BASELINE)('%s（姿勢槽 %s）未要求側面槽時，快取鍵與像素同改動前', (coatPattern, includePoseSlots, key, sha) => {
