@@ -7,10 +7,13 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import {
+  ADOPTED_STORAGE_KEY,
   ConsoleWatch,
   REPO_ROOT,
+  adoptToHome,
   birthAndWaitCards,
   catRoomTotalCount,
+  evidencePath,
   fixtureEntry,
   pickPairAndConfirm,
   selectSeed,
@@ -195,6 +198,7 @@ test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）
   watch.step = 'reset';
   // 重置：回到「拾起你我緣分」（預載預設配對）、Rive 實例全部釋放
   await page.getByTestId('btn-reset').click();
+  await page.getByTestId('reset-confirm-confirm').click();
   await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
   const afterReset = await vs(page, (api) => ({ flow: api.getFlowState(), stats: api.getStageStats(), log: api.getComposeLog().length }));
   expect(afterReset.flow.step).toBe('CONFIRM_PAIRING');
@@ -214,6 +218,7 @@ test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）
 
   // 中途重置（非 ADOPTED 步驟）亦回到起點
   await page.getByTestId('btn-reset').click();
+  await page.getByTestId('reset-confirm-confirm').click();
   await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
 
   const stats = await vs(page, (api) => api.getStageStats());
@@ -225,4 +230,67 @@ test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）
   expect(stats.created).toBeGreaterThanOrEqual(1);
   expect(watch.allowedCount()).toBe(0);
   watch.assertClean();
+});
+
+test('清除資料重來要先確認（首頁）：取消與 Esc 不動資料，確認後回到起點', async ({ page }) => {
+  await adoptToHome(page);
+  const dialog = page.getByTestId('reset-confirm');
+  const petId = (): Promise<string | null> =>
+    page.evaluate((key) => {
+      const text = localStorage.getItem(key);
+      return text === null ? null : (JSON.parse(text).gameState.pet.id as string);
+    }, ADOPTED_STORAGE_KEY);
+  const before = await petId();
+  expect(before).not.toBeNull();
+
+  await page.getByTestId('btn-reset').scrollIntoViewIfNeeded();
+  await page.getByTestId('btn-reset').click();
+  await expect(dialog).toBeInViewport({ ratio: 1 });
+  await expect(page.getByTestId('reset-confirm-cancel')).toBeFocused();
+  await expect(page.getByTestId('reset-confirm-message')).toHaveText('要清除所有資料、重新開始嗎？目前的貓和紀錄都會消失，無法復原。');
+  await expect(page.getByTestId('reset-confirm-cancel')).toHaveClass(/btn-primary/);
+  await expect(page.getByTestId('reset-confirm-confirm')).toHaveClass(/btn-secondary/);
+  await expect(page.getByTestId('btn-reset')).toBeEnabled();
+  expect((await vs(page, (api) => api.getStageStats())).live).toBe(1);
+  await page.screenshot({ path: evidencePath('reset-confirm', 'home.png') });
+  await page.getByTestId('reset-confirm-cancel').click();
+  await expect(dialog).toHaveCount(0);
+  expect(await petId()).toBe(before);
+
+  await page.getByTestId('btn-reset').click();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByTestId('screen-home')).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+  expect(await petId()).toBe(before);
+
+  await page.getByTestId('btn-reset').click();
+  await page.getByTestId('reset-confirm-confirm').dblclick();
+  await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+  expect(await petId()).toBeNull();
+});
+
+test('清除資料重來要先確認（一般頁面）：標題列入口，捲到底也看得到視窗', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
+  await pickPairAndConfirm(page);
+  await birthAndWaitCards(page);
+  const dialog = page.getByTestId('reset-confirm');
+  // 矮視窗讓頁面可捲動
+  await page.setViewportSize({ width: 390, height: 480 });
+  await page.getByTestId('btn-reset').click();
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(dialog).toBeInViewport({ ratio: 1 });
+  await page.getByTestId('reset-confirm-cancel').click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByTestId('screen-litter-room')).toBeVisible();
+  await page.reload();
+  await expect(page.getByTestId('screen-litter-room')).toBeVisible();
+
+  await page.getByTestId('btn-reset').click();
+  await page.getByTestId('reset-confirm-confirm').click();
+  await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
+  await expect(dialog).toHaveCount(0);
 });

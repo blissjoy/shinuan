@@ -34,6 +34,19 @@ const SIT_RANGE_LOCAL: ReadonlySet<number> = new Set([
   LOCAL_MOTION_INDEX_MAP.turn_to_front,
 ]);
 
+type Ellipse = readonly [region: TouchRegion, cx: number, cy: number, rx: number, ry: number];
+/** 兩種睡姿的頭在左下方，範圍由舞台畫面量得（畫布比例，依序為臉、兩耳、背、尾），與體型無關（#382）。 */
+const SLEEP_REGIONS: ReadonlyMap<number, readonly Ellipse[]> = new Map([
+  [CORE_ANIM_INDEX_MAP.sleep, [
+    ['head', 0.338, 0.578, 0.268, 0.232], ['head', 0.1, 0.44, 0.055, 0.075], ['head', 0.455, 0.34, 0.065, 0.075],
+    ['back', 0.5, 0.77, 0.3, 0.18], ['tail', 0.85, 0.79, 0.125, 0.14],
+  ]],
+  [CORE_ANIM_INDEX_MAP.side_sleep, [
+    ['head', 0.35, 0.71, 0.195, 0.23], ['head', 0.225, 0.53, 0.055, 0.07], ['head', 0.14, 0.8, 0.055, 0.055],
+    ['back', 0.66, 0.755, 0.25, 0.17], ['tail', 0.9, 0.775, 0.11, 0.135],
+  ]],
+]);
+
 /** 頭、背、尾判定範圍之 cy 位移（畫布比例）。坐姿尾巴在骨架另有修正，淨位移與軀幹相同。 */
 function regionOffsets(pose: TouchBodyPose | undefined): { head: number; back: number; tail: number } {
   const rawLocal = pose?.localMotionIndex ?? LOCAL_MOTION_INDEX_MAP.none;
@@ -54,6 +67,10 @@ export function touchRegion(x: number, y: number, width: number, height: number,
   const v = (y - height / 2) / size + 0.5;
   const inside = (cx: number, cy: number, rx: number, ry: number) =>
     ((u - cx) / rx) ** 2 + ((v - cy) / ry) ** 2 <= 1;
+  const sleeping = (pose?.localMotionIndex ?? LOCAL_MOTION_INDEX_MAP.none) === LOCAL_MOTION_INDEX_MAP.none
+    ? SLEEP_REGIONS.get(pose?.coreAnimIndex ?? CORE_ANIM_INDEX_MAP.idle)
+    : undefined;
+  if (sleeping) return sleeping.find(([, cx, cy, rx, ry]) => inside(cx, cy, rx, ry))?.[0] ?? null;
   const dy = regionOffsets(pose);
   if (inside(0.5, 0.36 + dy.head, 0.29, 0.24)) return 'head';
   if (inside(0.5, 0.66 + dy.back, 0.29, 0.23)) return 'back';

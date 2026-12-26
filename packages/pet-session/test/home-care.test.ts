@@ -1,6 +1,7 @@
 /** #350：貓碗面板、提示文字與控制器流程（手機與網頁共用）。開發自測不等於獨立 QA 驗收。 */
 import { describe, expect, it } from 'vitest';
 import {
+  SLEEPING_BLOCK_FEEDBACK,
   bowlPanel,
   createHomeController,
   formatStreakLine,
@@ -106,6 +107,28 @@ describe('控制器', () => {
     expect(c.getState().bowlPanel).toEqual({ bowl: 'food', confirm: 'fill' });
     await c.pressBowl('confirm');
     expect(calls).toEqual(['eat']);
+  });
+
+  it('先睡覺再放養：餵食、喝水不被擋，需確認時照樣能確認或取消；回首頁後照舊擋下（#382）', async () => {
+    const { c, calls } = setup(['fill']);
+    c.setVisible(true);
+    await c.sleep();
+    await c.eat();
+    expect(calls).toEqual([]);
+    expect(c.getState()).toMatchObject({ isSleeping: true, feedback: SLEEPING_BLOCK_FEEDBACK });
+    c.setVisible(false);
+    await c.eat();
+    expect(c.getState().bowlPanel).toEqual({ bowl: 'food', confirm: 'fill' });
+    await c.pressBowl('close');
+    expect(calls).toEqual([]);
+    expect(c.getState().bowlPanel).toBeUndefined();
+    await c.water();
+    await c.pressBowl('confirm');
+    expect(calls).toEqual(['water']);
+    expect(c.getState().feedback).toBe('水裝滿了 💧');
+    c.setVisible(true);
+    await c.water();
+    expect(calls).toEqual(['water']);
   });
 
   it('同一次動作拿到連續照顧獎勵：提示獎勵，不被放碗文字蓋掉；滿碗也一樣', async () => {

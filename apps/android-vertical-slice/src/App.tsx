@@ -12,7 +12,7 @@
  */
 import './platform/globals';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { AppState, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import { overlayBodyOf, prepareOverlayAssetsFor } from './overlay/overlay-assets';
 import {
   INITIAL_OVERLAY_STATE,
@@ -306,6 +306,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const rectRef = useRef<StageRect | null>(null);
   const stageRef = useRef<CatStageController>(null);
   const homeRef = useRef<HomeController | null>(null);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const namingRef = useRef<React.ComponentRef<typeof View>>(null);
   const catPosition = useMemo(() => createCatPosition(), []);
   const reduceMotionRef = useRef(reduceMotion);
   reduceMotionRef.current = reduceMotion;
@@ -939,6 +941,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
             modal={
               screen === 'NAMING' && viewed ? (
                 <NamingModal
+                  viewRef={namingRef}
                   kitten={viewed}
                   name={name}
                   error={error}
@@ -1016,6 +1019,15 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   };
   // 首頁與放養畫面不顯示標題列，狀態列在最上方（#380）；避開系統列由原生 MainActivity 處理。
   const noTitleBar = screen === 'ADOPTED';
+  /** 命名時鍵盤彈出會縮小畫面：捲到整個命名視窗（含底部兩個按鈕）都看得到。 */
+  const revealNaming = ({ nativeEvent }: LayoutChangeEvent): void => {
+    const content = scrollRef.current?.getInnerViewRef();
+    if (screen !== 'NAMING' || !content) return;
+    const visible = nativeEvent.layout.height;
+    namingRef.current?.measureLayout(content, (_x, y, _w, h) => {
+      scrollRef.current?.scrollTo({ y: Math.max(0, y + h + 12 - visible), animated: false });
+    });
+  };
   return (
     <View style={styles.root} testID="app">
       {/* App 只有淺色底：系統深色模式下時間與電量也要用深色字。 */}
@@ -1029,7 +1041,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       )}
       {allowed && testMode ? <TestModeBanner /> : null}
       {corrupt !== null ? <CorruptRecordNotice reason={corrupt} disabled={busy} onClear={() => void clearCorrupt()} /> : null}
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={scrollRef} onLayout={revealNaming} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {error && screen !== 'NAMING' ? <ErrorBox message={error} testID="flow-error" /> : null}
         <View pointerEvents={locked ? 'none' : 'auto'} testID="body-lock" accessibilityState={{ busy: locked }}>
           {body}

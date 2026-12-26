@@ -78,6 +78,7 @@ test('兩個分頁：另一頁的照顧會同步過來；另一頁清除資料�
 
   await other.bringToFront();
   await other.getByTestId('btn-reset').click();
+  await other.getByTestId('reset-confirm-confirm').click();
   await expect(other.getByTestId('screen-adopt-hub')).toBeVisible();
   await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
   expect(await page.evaluate((key) => localStorage.getItem(key), ADOPTED_STORAGE_KEY)).toBeNull();

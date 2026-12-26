@@ -138,6 +138,9 @@ class DesktopBehaviorEngine internal constructor(
   /** 走路正在減速，停穩後才換成下一個動作；期間到達的回覆先保留（#291）。 */
   private var stopping = false
 
+  /** 手指按在貓身上：留在原地，要走、跑、跳的回覆先保留到放手（#382）。 */
+  private var pressed = false
+
   /** 本次落下是否以實際高度比回報（拖曳放手、平台消失）；啟動、尺寸變更、錯誤復原為 false，回報 0。 */
   private var reportDropHeight = false
 
@@ -148,6 +151,7 @@ class DesktopBehaviorEngine internal constructor(
   private var followUpRive: BridgeRiveValues? = null
   private var followUpAtMs = 0L
   private var held: HeldReply? = null
+  private var lastReply: HeldReply? = null // 最近一次套用的回覆，供按住放手後接續
   private val homeReturn = HomeReturnGate()
   private var jumpKey: DecisionKey? = null // 已處理過的跳台決策（簡易模式與落地後仍保留，避免重跳）
   private var jumpStarted = false
@@ -270,6 +274,40 @@ class DesktopBehaviorEngine internal constructor(
     if (!landed) request(BridgeRequestReason.DRAG_END)
   }
 
+  /** 每幀傳入手指是否按在貓身上。按住時停在原地（空中先落地），放手後接續目前的決策；拖曳另由 onDrag* 處理。 */
+  fun setPressed(next: Boolean) {
+    if (pressed == next) return
+    pressed = next
+    if (next) {
+      holdStill()
+      return
+    }
+    if (motion == null || physicsOwnsPose) return // 落地後由 [onGrounded] 接續
+    val r = held ?: return
+    held = null
+    applyReply(r)
+  }
+
+  /** 走路中立即停住，蓄力中取消起跳；被中斷的決策保留到放手。 */
+  private fun holdStill() {
+    val m = motion ?: return
+    when (m.phase) {
+      MotionPhase.WALKING -> stopWalking()
+      MotionPhase.JUMP_PREP -> {
+        motion = m.copy(phase = MotionPhase.GROUNDED, jumpTargetId = null)
+        jumpKey = null // 還沒離地，放手後可以再跳
+      }
+      else -> return
+    }
+    applied = null
+    followUpRive = null
+    if (!simple && held == null) held = lastReply
+    onGrounded()
+  }
+
+  private fun waitsForRelease(r: HeldReply): Boolean =
+    pressed && r.outcome.reply.motionIntent != BridgeMotionIntent.HOLD
+
   /** tick 丟出例外後的安全復原：非拖曳中一律改回落（落地後回到正常循環），避免卡在壞狀態反覆丟例外。 */
   fun recoverAfterError() {
     if (state == BehaviorState.DRAGGING) return
@@ -281,6 +319,7 @@ class DesktopBehaviorEngine internal constructor(
     if (state != BehaviorState.IDLE && state != BehaviorState.WALK) return
     val region = touchRegion(x, y, body, playback.num("coreAnimIndex"), playback.num("localMotionIndex")) ?: return
     haltNow()
+    held = null // 按住時保留的決策不接續，等這次觸碰的回覆
     showReaction(region)
     if (client.simpleMode) return
     request(BridgeRequestReason.TOUCH, listOf(BridgeStimulus.Touch(region)))?.let { touchSeqs.add(it) }
@@ -298,11 +337,11 @@ class DesktopBehaviorEngine internal constructor(
     touchSeqs.removeAll { it <= seq }
     if (simple) return
     val reply = HeldReply(outcome, touchCaused)
-    if (motion == null || physicsOwnsPose || (stopping && !reply.stopsAtOnce)) {
+    if (motion == null || physicsOwnsPose || waitsForRelease(reply) || (stopping && !reply.stopsAtOnce)) {
       held = reply
       return
     }
-    if (stopping) held = null // 這筆較新，取代等待中的回覆並立刻反應
+    held = null // 這筆較新，取代等待中的回覆並立刻反應
     stopping = false
     applyReply(reply)
   }
@@ -389,6 +428,7 @@ class DesktopBehaviorEngine internal constructor(
     }
     if (isNew && !r.touchCaused) clearReaction()
     applied = key
+    lastReply = r
     followUpRive = null
     playback.setBool("isHealthCritical", reply.isHealthCritical)
     if (reply.motionIntent == BridgeMotionIntent.JUMP_TO) {
@@ -520,8 +560,12 @@ class DesktopBehaviorEngine internal constructor(
       return
     }
     val r = held
+    if (r == null || waitsForRelease(r)) {
+      showNeutral()
+      return
+    }
     held = null
-    if (r != null) applyReply(r) else showNeutral()
+    applyReply(r)
   }
 
   // ---- 觸碰本地反應 ----
@@ -587,7 +631,7 @@ class DesktopBehaviorEngine internal constructor(
   }
 
   private fun tickSimple(dtMs: Int) {
-    if (physicsOwnsPose || stopping) return
+    if (physicsOwnsPose || stopping || pressed) return
     simpleLeftMs -= dtMs
     if (simpleLeftMs <= 0) {
       startSimple(walking = !simpleWalking)

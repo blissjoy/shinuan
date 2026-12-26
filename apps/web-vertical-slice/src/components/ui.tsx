@@ -10,14 +10,16 @@ interface ButtonProps {
   readonly kind: ButtonKind;
   readonly onClick: () => void;
   readonly disabled?: boolean;
+  /** 掛載時取得鍵盤焦點。 */
+  readonly autoFocus?: boolean;
   readonly testId: string;
   readonly children: ReactNode;
 }
 
-export function Button({ kind, onClick, disabled = false, testId, children }: ButtonProps): React.JSX.Element {
+export function Button({ kind, onClick, disabled = false, autoFocus = false, testId, children }: ButtonProps): React.JSX.Element {
   const pair = disabled ? 'button.disabled' : kind === 'primary' ? 'button.primary' : 'button.secondary';
   return (
-    <button type="button" className={`btn btn-${kind} ${pairClass(pair)}`} onClick={onClick} disabled={disabled} data-testid={testId}>
+    <button type="button" className={`btn btn-${kind} ${pairClass(pair)}`} onClick={onClick} disabled={disabled} autoFocus={autoFocus} data-testid={testId}>
       {children}
     </button>
   );

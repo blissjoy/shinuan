@@ -58,6 +58,7 @@ import {
   type ShadowLayer,
 } from '@shinuan/pet-session';
 import type { OverlayState, PerchGridPresetId } from '../overlay/overlay-bridge';
+import { AwayFeed, BowlPanelCard } from './away-feed';
 import { BODY_LAYOUT_OFFSETS, resolveBodyVariant } from '../view-model/snapshot-layout';
 import { HomeDoorArt } from './home-door';
 import { HomeStatusFrame } from './home-status-bar';
@@ -307,18 +308,7 @@ export function StageBox(props: {
         </CatLayer>}
         {panel === null ? null : (
           <View pointerEvents="box-none" style={[...at(BOWL_PANEL_RECT), s.panelArea]}>
-            <View style={s.panel} testID="bowl-panel">
-              <View style={s.panelTitle}>
-                {panel.dot === null ? null : <View style={[s.panelDot, { backgroundColor: panel.dot }]} />}
-                <Text style={s.panelText} maxFontSizeMultiplier={1.2}>{panel.title}</Text>
-              </View>
-              {panel.detail === null ? null : <Text style={ui.secondary} maxFontSizeMultiplier={1.2}>{panel.detail}</Text>}
-              <View style={s.row}>
-                {panel.buttons.map(b => (
-                  <Button key={b.id} label={b.label} testID={`btn-bowl-${b.id}`} variant={b.id === 'close' ? 'secondary' : 'primary'} onPress={() => props.onBowlButton?.(b.id)} style={s.actionBtn} />
-                ))}
-              </View>
-            </View>
+            <BowlPanelCard panel={panel} onButton={props.onBowlButton} />
           </View>
         )}
         {!error && (snap === null || snap.status === 'loading' || snap.status === 'idle') ? (
@@ -383,16 +373,18 @@ export function HomeScreen(props: {
     // D2：放養中暫停室內舞台，同一隻貓不同時出現在室內與桌面。
     return (
       <HomeStatusFrame {...status}>
-        <View style={s.awayBox}>
-          <Text style={ui.heading} testID="overlay-away-text">
-            {props.name} 正在手機桌面玩耍中
-          </Text>
-          {overlay.state.notificationDenied ? (
-            <Text style={ui.secondary} testID="overlay-notification-denied">
-              通知未授權，請回 App 點「叫牠回家」
-            </Text>
-          ) : null}
-        </View>
+        <AwayFeed
+          name={props.name}
+          notificationDenied={overlay.state.notificationDenied}
+          home={home}
+          care={props.care}
+          bowlImages={PROP_SOURCES}
+          notice={props.notice ?? null}
+          futureLocked={props.futureLocked === true}
+          onEat={props.onEat}
+          onWater={props.onWater}
+          onBowlButton={props.onBowlButton}
+        />
         <Button label="叫牠回家" testID="btn-overlay-stop" onPress={overlay.onStop} disabled={overlay.state.phase === 'stopping'} style={s.bigBtn} />
         <Button label="去桌面看牠" testID="btn-overlay-desktop" variant="secondary" onPress={overlay.onGoDesktop} style={s.actionBtn} />
         <GridControls overlay={overlay} />
@@ -477,15 +469,10 @@ const s = StyleSheet.create({
   hidden: { opacity: 0 },
   nightTint: { tintColor: HOME_NIGHT_TINT.color, opacity: HOME_NIGHT_TINT.opacity },
   panelArea: { justifyContent: 'flex-end', alignItems: 'flex-start' },
-  panel: { maxWidth: '100%', backgroundColor: COLORS.card, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8 },
-  panelTitle: { flexDirection: 'row', alignItems: 'center' },
-  panelDot: { width: 12, height: 12, borderRadius: 6, marginRight: 6 },
-  panelText: { fontSize: 16, fontWeight: '700', color: COLORS.text },
   cueImage: { width: '100%', height: '100%' },
   stage: { alignSelf: 'center', backgroundColor: COLORS.card, borderRadius: 14, overflow: 'hidden' },
   overlay: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   feedback: { fontSize: 16, color: COLORS.text, minHeight: 28, marginVertical: 6, textAlign: 'center' },
   actionBtn: { marginRight: 8, marginTop: 6 },
   bigBtn: { marginTop: 12, paddingVertical: 18 },
-  awayBox: { height: 220, backgroundColor: COLORS.card, borderRadius: 14, alignItems: 'center', justifyContent: 'center', padding: 16 },
 });

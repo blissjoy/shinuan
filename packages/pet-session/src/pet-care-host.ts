@@ -252,14 +252,16 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       } catch (e) {
         return { ok: false, message: `無法取得裝置時鐘：${errorText(e)}` };
       }
+      if (sessions.getSession() !== sess) return { ok: false, message: SAVE_FAILED_MESSAGE };
       const before = sess.getEngine().getBehaviorState();
       const r = await sess.applyInteraction(kind, sample, second ? 'double_tap' : undefined);
       if (tapAt !== null) headTaps.note(tapAt, r.ok && r.outcome?.status === 'executed');
       else if (animated) headTaps.reset();
+      const outcome = outcomeFromSession(r);
+      if (sessions.getSession() !== sess) return outcome; // 結算途中已重置或換貓，不顯示舊數值
       showNeeds(r.needsAndCoins);
       showCare(sess, sample);
       syncCritical();
-      const outcome = outcomeFromSession(r);
       const shown = animated && outcome.ok && playsByDecision(sess, before.activeCategory === 'PLAYER_INTERACTION' ? before.activeStartedAt : null);
       if (!animated || shown) idlePlayer?.pollNow(); // 放碗後貓可能立刻去吃；反應由決策播放
       return outcome.ok && shown ? { ...outcome, shown } : outcome;
@@ -277,7 +279,9 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       } catch {
         return;
       }
+      if (sessions.getSession() !== sess) return; // 取樣途中已重置或換貓
       const r = await (write ? sess.advanceToForeground(sample) : sess.advanceInMemory(sample));
+      if (sessions.getSession() !== sess) return;
       showNeeds(r.needsAndCoins);
       showCare(sess, sample);
       syncCritical();
@@ -406,6 +410,7 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
           const sess = sessions.getSession();
           if (sess === null) return null;
           const result = await sess.advanceInMemory(sample);
+          if (sessions.getSession() !== sess) return null;
           // 放養時沒有姿勢輪詢，跨日後的「今天」進度由這裡更新。
           if (!disposed) showCare(sess, sample);
           return result;
