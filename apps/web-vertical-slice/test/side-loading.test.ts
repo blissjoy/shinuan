@@ -70,6 +70,8 @@ vi.mock('../src/compositing/asset-urls', async (original) => {
 // 路徑不寫成字面常數：compose-service 用到瀏覽器型別，不納入 tests 的型別檢查範圍（由網頁套件自己檢查）。
 const SERVICE_PATH: string = '../src/compositing/compose-service';
 const service = await import(SERVICE_PATH);
+const STAGE_PATH: string = '../src/rive-stage/RiveStage';
+const { SIDE_FALLBACK_LOG, loadStageSlots, mountWithSideFallback } = await import(STAGE_PATH);
 const { composeKitten, createKittenCompositor } = await import('../src/compositing/kitten-compositor');
 const { getStageImages, getStageSlots, releaseComposeCaches, getPool, getCardImageUrl } = service;
 
@@ -370,4 +372,111 @@ describe('合成與編碼期間換貓或重置（NB-1）', () => {
     expect(((await first) as { slots: unknown[] }).slots).toHaveLength(ALL_STAGE_SLOT_NAMES.length);
     expect(stageLog()).toEqual(['long', 'short']);
   }, 60_000);
+});
+
+describe('D3 舞台入口與側面退回（派工包 §5.4）', () => {
+  const nameOf = (s: { slot: string }): string => s.slot;
+  const front = [...ALL_STAGE_SLOT_NAMES] as string[];
+  const all = [...front, ...SIDE_SLOT_NAMES] as string[];
+  beforeEach(() => {
+    SIDE_FALLBACK_LOG.length = 0;
+  });
+
+  it('側面齊全：正面與側面槽一起交給舞台', async () => {
+    const slots = await loadStageSlots(SHORT, () => false, { enabled: true });
+    expect(slots.map(nameOf)).toEqual(all);
+    expect(SIDE_FALLBACK_LOG).toHaveLength(0);
+  }, 60_000);
+
+  it('預設使用三端共用選項（目前關閉）：只有正面，不下載側面', async () => {
+    expect((await loadStageSlots(SHORT, () => false)).map(nameOf)).toEqual(front);
+    expect(sideFetches()).toEqual([]);
+  }, 60_000);
+
+  it('素材全缺：用正面圖，不算錯誤', async () => {
+    const saved = { ...io.sideUrls };
+    try {
+      for (const k of Object.keys(saved)) delete io.sideUrls[k];
+      expect((await loadStageSlots(SHORT, () => false, { enabled: true })).map(nameOf)).toEqual(front);
+      expect(SIDE_FALLBACK_LOG).toHaveLength(0);
+    } finally {
+      Object.assign(io.sideUrls, saved);
+    }
+  }, 60_000);
+
+  it('缺一張素材、下載失敗：記一次警告，改取正面圖', async () => {
+    const saved = { ...io.sideUrls };
+    try {
+      delete io.sideUrls['side_tail__fluffy_plume__fur_base.png'];
+      expect((await loadStageSlots(SHORT, () => false, { enabled: true })).map(nameOf)).toEqual(front);
+      expect(SIDE_FALLBACK_LOG).toHaveLength(1);
+    } finally {
+      Object.assign(io.sideUrls, saved);
+    }
+    releaseComposeCaches();
+    SIDE_FALLBACK_LOG.length = 0;
+    io.onFetch = async (file) => {
+      if (file.startsWith('side_torso')) throw new Error('HTTP 404');
+    };
+    expect((await loadStageSlots(SHORT, () => false, { enabled: true })).map(nameOf)).toEqual(front);
+    expect(SIDE_FALLBACK_LOG).toHaveLength(1);
+  }, 60_000);
+
+  it('換貓或重置造成的取消：不重試、不記警告', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    let reached!: () => void;
+    const started = new Promise<void>((r) => (reached = r));
+    io.onFetch = async (file) => {
+      if (!file.startsWith('side_')) return;
+      reached();
+      await gate;
+    };
+    const first = loadStageSlots(SHORT, () => false, { enabled: true }).catch((e: unknown) => e);
+    await started;
+    releaseComposeCaches();
+    release();
+    expect(await first).toMatchObject({ phase: 'cancelled' });
+    expect(SIDE_FALLBACK_LOG).toHaveLength(0);
+  }, 60_000);
+
+  it('呼叫端已離開：失敗也不重試', async () => {
+    io.onFetch = async (file) => {
+      if (file.startsWith('side_torso')) throw new Error('HTTP 404');
+    };
+    await expect(loadStageSlots(SHORT, () => true, { enabled: true })).rejects.toThrow('HTTP 404');
+    expect(SIDE_FALLBACK_LOG).toHaveLength(0);
+  }, 60_000);
+
+  const fake = (names: readonly string[]) => names.map((slot) => ({ slot }));
+
+  it('舞台載入 44 槽失敗：只帶正面重新載入一次', async () => {
+    const calls: string[][] = [];
+    const value = await mountWithSideFallback(fake(all), async (s: { slot: string }[]) => {
+      calls.push(s.map(nameOf));
+      if (s.length > front.length) throw new Error('rive-load');
+      return 'ok';
+    }, () => false);
+    expect(value).toBe('ok');
+    expect(calls).toEqual([all, front]);
+    expect(SIDE_FALLBACK_LOG).toHaveLength(1);
+  });
+
+  it.each([
+    ['重載仍失敗', all, false, 2],
+    ['本來就只有正面', front, false, 1],
+    ['已取消', all, true, 1],
+  ] as const)('舞台載入%s：拋出錯誤', async (_n, names, cancelled, count) => {
+    const mount = vi.fn(async (_s: unknown) => {
+      throw new Error('rive-load');
+    });
+    await expect(mountWithSideFallback(fake(names), mount, () => cancelled)).rejects.toThrow('rive-load');
+    expect(mount).toHaveBeenCalledTimes(count);
+  });
+
+  it('載入 effect 走上述兩個函式', () => {
+    const src = readFileSync(join(import.meta.dirname, '..', 'src', 'rive-stage', 'RiveStage.tsx'), 'utf8');
+    expect(src).toMatch(/loadStageSlots\(kitten, \(\) => cancelled\)/);
+    expect(src).toMatch(/mountWithSideFallback\(\s*slots,/);
+  });
 });

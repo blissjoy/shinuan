@@ -4,23 +4,24 @@
  * Q3 規則①：本目錄（`src/rive-stage/`）是全 App 唯一 import `@shinuan/cat-rive-web`、`@rive-app/webgl2` 的地方。
  * 錯誤（合成失敗、資產讀取失敗、`.riv` 讀取失敗、Rive 載入失敗、槽位注入失敗）一律於畫面顯示並釋放資源。
  */
-import { bodyShapeIndexOf, touchRegion, TOUCH_REACTIONS, type TouchRegion } from '@shinuan/cat-rive-bridge';
+import { bodyShapeIndexOf, touchRegion, TOUCH_REACTIONS, type SideWalkView, type TouchRegion } from '@shinuan/cat-rive-bridge';
 import runtimePackage from '@rive-app/webgl2/package.json';
 import wasmUrl from '@rive-app/webgl2/rive.wasm?url';
 import type { KittenView } from '@shinuan/adoption-flow';
+import { SIDE_SLOT_NAMES, SIDE_WALK_LOAD_OPTIONS, runWithSideFallback, type SideLoadOptions } from '@shinuan/cat-compositor';
 import type { RiveValues } from '@shinuan/pet-session';
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
-import { getStageSlots } from '../compositing/compose-service';
+import { getStageImages } from '../compositing/compose-service';
 import { fetchBytes } from '../compositing/browser-codec';
 import { parseRivManifest, verifyRivAgainstManifest } from '@shinuan/cat-rive-web';
 import { RIV_FILE_URLS, RIV_MANIFEST_URL } from '../compositing/asset-urls';
 import { activeFault } from '../compositing/faults';
-import { CompositingError } from '../compositing/kitten-compositor';
+import { CompositingError, type EncodedSideSlot, type EncodedSlot } from '../compositing/kitten-compositor';
 import { VS_DEBUG, notifyDebug, type StageDebugInfo } from '../debug/vs-debug';
 import { BODY_LAYOUT_OFFSETS, resolveBodyVariant } from '../view-model/snapshot-layout';
 import { pairClass } from '../view-model/ui-tokens';
 import { INJECT_RESOLUTION } from '../compositing/kitten-compositor';
-import { StageError, mountCatStage, type CatStage, type StageVmPatch } from './stage-controller';
+import { StageError, mountCatStage, type CatStage, type MountStageOptions, type StageVmPatch } from './stage-controller';
 import { startLifeMotion } from './life-motion-timer';
 import { buildHissPatch } from './hiss-pose';
 
@@ -38,6 +39,45 @@ export async function loadRivBytes(): Promise<Uint8Array> {
   await verifyRivAgainstManifest(manifest, bytes);
   if (fault === 'riv-corrupt') return new Uint8Array(bytes.length).fill(0x5a);
   return bytes;
+}
+
+type StageInjectSlot = EncodedSlot | (EncodedSideSlot & { readonly origin: string });
+
+/** 側面退回紀錄。src 不得新增 console 訊息（source-guard），比照 `COMPOSE_LOG` 留在記憶體。 */
+export const SIDE_FALLBACK_LOG: string[] = [];
+
+const warnSideFallback = (error: unknown): void => {
+  SIDE_FALLBACK_LOG.push(`側面圖無法使用，改用正面圖：${error instanceof Error ? error.message : String(error)}`);
+};
+
+/** 取舞台槽位；側面圖失敗時改取正面圖一次（#292）。換貓或重置造成的取消原樣拋出。 */
+export function loadStageSlots(
+  kitten: KittenView,
+  isCancelled: () => boolean,
+  options: Partial<SideLoadOptions> = SIDE_WALK_LOAD_OPTIONS,
+): Promise<StageInjectSlot[]> {
+  return runWithSideFallback(
+    options,
+    async (side) => {
+      const images = await getStageImages(kitten, side);
+      return [...images.slots, ...images.sideSlots.map((s) => ({ ...s, origin: `side/${s.slot}` }))];
+    },
+    { isCancelled: (e) => isCancelled() || (e instanceof CompositingError && e.phase === 'cancelled'), onFallback: warnSideFallback },
+  );
+}
+
+/** 舞台載入含側面槽失敗時，只帶正面重新載入一次（#292）。 */
+export function mountWithSideFallback<S extends { readonly slot: string }, T>(
+  slots: readonly S[],
+  mount: (slots: readonly S[]) => Promise<T>,
+  isCancelled: () => boolean,
+): Promise<T> {
+  const isSide = (s: S): boolean => (SIDE_SLOT_NAMES as readonly string[]).includes(s.slot);
+  return runWithSideFallback(
+    { enabled: slots.some(isSide) },
+    (side) => mount(side.enabled ? slots : slots.filter((s) => !isSide(s))),
+    { isCancelled, onFallback: warnSideFallback },
+  );
 }
 
 function emptyInfo(kittenId: string): StageDebugInfo {
@@ -73,6 +113,8 @@ export interface HomeStageHandle {
   /** 套用沒互動時的姿勢；null＝離開姿勢，回到站立。 */
   applyPose(rive: RiveValues | null): Promise<true | null>;
   setTurn(turnDir: number): Promise<true | null>;
+  /** 側走（#292）；null＝離開側面，恢復目前姿勢。 */
+  setSideWalk(view: SideWalkView | null): Promise<true | null>;
   /** 健康危急旗標（值由 Game Core `display.isHealthCritical` 提供）。 */
   setHealthCritical(value: boolean): Promise<true | null>;
 }
@@ -175,6 +217,10 @@ function StageView({ kitten, stageRef: handleRef, onReady, onStageTap }: StageVi
               stage.applyPose(rive);
             }),
       setTurn: (turnDir) => write((stage) => stage.setTurn(turnDir)),
+      setSideWalk: (view) => write((stage) => {
+        if (view !== null) tracking.current = false;
+        stage.setSideWalk(view);
+      }),
       setHealthCritical: (value) => write((stage) => stage.setHealthCritical(value)),
     };
   }, []);
@@ -199,20 +245,25 @@ function StageView({ kitten, stageRef: handleRef, onReady, onStageTap }: StageVi
     void (async () => {
       try {
         const p0 = performance.now();
-        const slots = await getStageSlots(kitten);
+        const slots = await loadStageSlots(kitten, () => cancelled);
         publish({ phase: 'loading', prepareMs: performance.now() - p0 });
         if (cancelled) return;
         const m0 = performance.now();
-        const mounted = await mountCatStage({
-          canvas,
-          loadRivBytes,
+        const mounted = await mountWithSideFallback(
           slots,
-          bodyShapeIndex: bodyShapeIndexOf(resolveBodyVariant(kitten.kitten.genetics.appearance)),
-          runtimeOptions: { wasmUrl, version: RIVE_RUNTIME_VERSION },
-          onAdvance: () => {
-            VS_DEBUG.advanceCount += 1;
-          },
-        });
+          (used) => mountCatStage({
+            canvas,
+            loadRivBytes,
+            // 側面槽名稱不在 StageSlotName 內；Rive 端依槽名注入
+            slots: used as MountStageOptions['slots'],
+            bodyShapeIndex: bodyShapeIndexOf(resolveBodyVariant(kitten.kitten.genetics.appearance)),
+            runtimeOptions: { wasmUrl, version: RIVE_RUNTIME_VERSION },
+            onAdvance: () => {
+              VS_DEBUG.advanceCount += 1;
+            },
+          }),
+          () => cancelled,
+        );
         if (cancelled) {
           mounted.dispose();
           return;
@@ -277,10 +328,12 @@ function StageView({ kitten, stageRef: handleRef, onReady, onStageTap }: StageVi
       if (!onStageTap || info.phase !== 'ready') return;
       const rect = canvasRef.current?.getBoundingClientRect();
       if (!rect) return;
+      const side = stageRef.current?.sideWalk;
       const region = touchRegion(event.clientX - rect.left, event.clientY - rect.top, rect.width, rect.height, {
         offsets: BODY_LAYOUT_OFFSETS[body],
-        coreAnimIndex: currentPose.current.coreAnimIndex,
-        localMotionIndex: currentPose.current.localMotionIndex,
+        coreAnimIndex: side ? 0 : currentPose.current.coreAnimIndex,
+        localMotionIndex: side ? side.localMotionIndex : currentPose.current.localMotionIndex,
+        facing: side?.turnDir === -1 ? -1 : 1,
       });
       if (region) onStageTap(region);
     }} onPointerLeave={restoreGaze} onPointerCancel={restoreGaze} onPointerMove={event => {
@@ -289,7 +342,7 @@ function StageView({ kitten, stageRef: handleRef, onReady, onStageTap }: StageVi
       if (!rect?.width || !rect.height) return;
       const clamp = (n: number) => Math.max(-1, Math.min(1, n));
       const pose = currentPose.current;
-      if (!stageRef.current || pose.isSleeping || pose.coreAnimIndex !== 0 || pose.localMotionIndex !== 0) return;
+      if (!stageRef.current || stageRef.current.sideWalk || pose.isSleeping || pose.coreAnimIndex !== 0 || pose.localMotionIndex !== 0) return;
       tracking.current = true;
       stageRef.current.setGaze(
         clamp(2 * (event.clientX - rect.left) / rect.width - 1),

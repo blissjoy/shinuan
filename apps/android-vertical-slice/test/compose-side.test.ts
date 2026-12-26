@@ -12,7 +12,7 @@ import {
   SLOT_NAMES,
   listSideLayersToPreload,
 } from '@shinuan/cat-compositor';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import fixtureJson from '../../../packages/adoption-flow/fixtures/fixture-core.v1.json';
 import {
   cancelComposeGroup,
@@ -26,6 +26,7 @@ import {
 import type { ComposeSideOptions, ComposeStageResult } from '../src/native/ShinuanPngCodec.nitro';
 import { createComposeCodec } from '../src/native/png-codec-core';
 import { STAGE_TIMING } from '../src/perf/stage-timing-runtime';
+import { loadStageSlots, mountWithSideFallback } from '../src/screens/hooks';
 import { createFakeNative } from './helpers/fake-native-codec';
 
 const CATS = join(import.meta.dirname, '..', '..', '..', 'assets', 'cats');
@@ -323,5 +324,109 @@ describe('B1-5 換貓與取消', () => {
     expect(sideFiles).not.toHaveBeenCalled();
     expect(end.mock.calls).toEqual([['cancelled', catA.kitten.kittenId]]);
     end.mockRestore();
+  });
+});
+
+describe('D3 首頁入口與側面退回（派工包 §5.4）', () => {
+  const nameOf = (s: { slot: string }): string => s.slot;
+  const front = [...ALL_STAGE_SLOT_NAMES] as string[];
+  const all = [...front, ...SIDE_SLOT_NAMES] as string[];
+  let warn: ReturnType<typeof vi.spyOn>;
+  beforeEach(() => {
+    warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  });
+  afterEach(() => warn.mockRestore());
+
+  it('側面齊全：正面與側面槽一起交給舞台', async () => {
+    const slots = await loadStageSlots(catA, 'g', () => false, ON);
+    expect(slots.map(nameOf)).toEqual(all);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('預設使用三端共用選項（目前關閉）：只有正面，原生呼叫維持 3 個參數', async () => {
+    const slots = await loadStageSlots(catA, 'g');
+    expect(slots.map(nameOf)).toEqual(front);
+    expect(stage.mock.calls[0]).toHaveLength(3);
+  });
+
+  it('素材全缺：用正面圖，不算錯誤', async () => {
+    setup(FRONT_24, {});
+    expect((await loadStageSlots(catA, 'g', () => false, ON)).map(nameOf)).toEqual(front);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['缺一張素材', () => setup(FRONT_24, Object.fromEntries(Object.entries(SIDE).slice(1)))],
+    ['原生側面槽不齊', () => { returnedSide = SIDE_SLOT_NAMES.slice(1); }],
+    ['側面合成失敗', () => {
+      stage.mockImplementationOnce(async () => {
+        throw new Error('OutOfMemoryError');
+      });
+    }],
+  ])('%s：記一次警告，改取正面圖', async (_n, arrange) => {
+    arrange();
+    expect((await loadStageSlots(catA, 'g', () => false, ON)).map(nameOf)).toEqual(front);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(stage.mock.calls.at(-1)).toHaveLength(3);
+  });
+
+  it('已取消：不重試、不記警告', async () => {
+    let ready: () => void = () => undefined;
+    setup(FRONT_24, SIDE, new Promise<void>((res) => { ready = res; }));
+    const seen = loadStageSlots(catA, 'gA', () => false, ON).catch((e: unknown) => e);
+    await flush();
+    cancelComposeGroup('gA');
+    ready();
+    expect(isComposeCancelled(await seen)).toBe(true);
+    await flush();
+    expect(stage).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('呼叫端已離開：失敗也不重試', async () => {
+    returnedSide = [];
+    await expect(loadStageSlots(catA, 'g', () => true, ON)).rejects.toThrow('原生側面槽不符');
+    expect(stage).toHaveBeenCalledTimes(1);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('正面圖也失敗：原樣拋出', async () => {
+    stage.mockImplementation(async () => {
+      throw new Error('OutOfMemoryError');
+    });
+    await expect(loadStageSlots(catA, 'g', () => false, ON)).rejects.toThrow('OutOfMemoryError');
+    expect(stage).toHaveBeenCalledTimes(2);
+  });
+
+  const fake = (names: readonly string[]) => names.map((slot) => ({ slot })) as never as Parameters<typeof mountWithSideFallback>[0];
+
+  it('舞台載入 44 槽失敗：只帶正面重新載入一次', async () => {
+    const calls: string[][] = [];
+    const value = await mountWithSideFallback(fake(all), async (s) => {
+      calls.push(s.map(nameOf));
+      if (s.length > front.length) throw new Error('rive-load');
+      return 'ok';
+    }, () => false);
+    expect(value).toBe('ok');
+    expect(calls).toEqual([all, front]);
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['重載仍失敗', all, false, 2],
+    ['本來就只有正面', front, false, 1],
+    ['已取消', all, true, 1],
+  ] as const)('舞台載入%s：拋出錯誤', async (_n, names, cancelled, count) => {
+    const mount = vi.fn(async (_s: unknown) => {
+      throw new Error('rive-load');
+    });
+    await expect(mountWithSideFallback(fake(names), mount, () => cancelled)).rejects.toThrow('rive-load');
+    expect(mount).toHaveBeenCalledTimes(count);
+  });
+
+  it('首頁 hook 與 CatStage 走上述兩個函式（元件依賴原生模組，改讀原始碼文字）', () => {
+    const src = (p: string): string => readFileSync(join(import.meta.dirname, '..', 'src', p), 'utf8');
+    expect(src('screens/hooks.ts')).toMatch(/loadStageSlots\(view, group, \(\) => cancelled\)/);
+    expect(src('rive-stage/CatStage.tsx')).toMatch(/mountWithSideFallback\(\s*slots,/);
   });
 });

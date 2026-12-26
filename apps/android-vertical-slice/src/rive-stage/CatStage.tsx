@@ -8,12 +8,13 @@
  */
 
 import type { RiveValues } from '@shinuan/pet-session';
-import type { TouchRegion } from '@shinuan/cat-rive-bridge';
+import type { SideWalkView, TouchRegion } from '@shinuan/cat-rive-bridge';
 import { forwardRef, type ComponentRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { useSystemReduceMotion } from '../platform/reduce-motion';
 import { AppState, StyleSheet, View } from 'react-native';
 import { Fit, RiveView, type RiveFile, type ViewModelInstance } from '@rive-app/react-native';
 import type { EncodedSlot } from '../compose/kitten-compositor';
+import { mountWithSideFallback, type StageInjectSlot } from '../screens/hooks';
 import { STAGE_TIMING, perfNow } from '../perf/stage-timing-runtime';
 import { ARTBOARD_NAME, STATE_MACHINE_NAME } from './contract';
 import { loadRivBytes } from './rive-assets';
@@ -54,13 +55,15 @@ export interface CatStageController {
   /** 套用沒互動時的姿勢；null＝離開姿勢，回到站立（#338）。 */
   applyPose(rive: RiveValues | null): Promise<boolean | null>;
   setTurn(turnDir: number): Promise<boolean | null>;
+  /** 側走（#292）；null＝離開側面，恢復目前姿勢。不回報狀態快照，走動中會連續呼叫。 */
+  setSideWalk(view: SideWalkView | null): Promise<boolean | null>;
   readState(): Promise<StageState | null>;
   /** 讀回 Track 3 eyelidExprIndex／mouthExprIndex（#183，供實機驗收）。 */
   readExpression(): Promise<ExpressionState | null>;
 }
 
 export interface CatStageProps {
-  slots: EncodedSlot[] | null;
+  slots: StageInjectSlot[] | null;
   kittenKey: string;
   /** 體型骨架（`bodyShapeIndexOf(appearance.body)`）；必填，避免漏傳時短腿貓以一般骨架顯示。 */
   bodyShapeIndex: number;
@@ -131,7 +134,12 @@ export const CatStage = forwardRef<CatStageController, CatStageProps>(function C
     void (async () => {
       try {
         const rivBytes = await loadRivBytes();
-        const h = await mountStage({ rivBytes, slots, bodyShapeIndex }, riveFactory);
+        const h = await mountWithSideFallback(
+          slots,
+          // 側面槽同樣以 fileUri 載入；mountStage 依槽名決定要注入哪些
+          (used) => mountStage({ rivBytes, slots: used as readonly EncodedSlot[], bodyShapeIndex }, riveFactory),
+          () => cancelled,
+        );
         if (cancelled) {
           await h.dispose();
           return;
@@ -208,6 +216,10 @@ export const CatStage = forwardRef<CatStageController, CatStageProps>(function C
       async setTurn(turnDir) {
         const h = handleRef.current;
         return h ? h.setTurn(turnDir) : null;
+      },
+      async setSideWalk(view) {
+        const h = handleRef.current;
+        return h ? h.setSideWalk(view) : null;
       },
       async readState() {
         const h = handleRef.current;

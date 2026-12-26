@@ -8,9 +8,9 @@
  */
 
 import type { KittenView } from '@shinuan/adoption-flow';
+import { SIDE_WALK_LOAD_OPTIONS, runWithSideFallback, type SideLoadOptions } from '@shinuan/cat-compositor';
 import { RIVE_ARTBOARD_SIZE, bodyShapeIndexOf } from '@shinuan/cat-rive-bridge';
 import { bytesToBase64 } from '../compose/base64';
-import type { EncodedSlot } from '../compose/kitten-compositor';
 import { selectStageSlots, slotUniqueName } from '../rive-stage/contract';
 import { BODY_LAYOUT_OFFSETS, resolveBodyVariant } from '../view-model/snapshot-layout';
 import type { OverlayAssetPayload, OverlayBody } from './overlay-bridge';
@@ -20,11 +20,17 @@ declare const require: (id: string) => any;
 /** 原生 prepareOverlayAssets 接受的槽位名稱格式（OverlayModule.kt SAFE_UNIQUE_NAME）。 */
 export const SAFE_UNIQUE_NAME = /^[A-Za-z0-9_-]+$/;
 
+/** 槽位檔；`slot` 含側面槽名稱，是否認得由 {@link buildSlotUriMap} 檢查。 */
+export interface SlotFile {
+  readonly slot: string;
+  readonly fileUri: string;
+}
+
 /**
  * 17、24 或 44 槽 → `{ uniqueName: file:// }`；缺槽、多出不認得的槽名、非 file:// 或名稱不合法皆拋錯。
  * 姿勢槽（18..24）與側面槽（25..44）選配，各自須齊全，側面槽另須有姿勢槽（{@link selectStageSlots}）。
  */
-export function buildSlotUriMap(slots: readonly Pick<EncodedSlot, 'slot' | 'fileUri'>[]): Record<string, string> {
+export function buildSlotUriMap(slots: readonly SlotFile[]): Record<string, string> {
   const bySlot = new Map(slots.map((s) => [s.slot as string, s.fileUri]));
   const wanted = selectStageSlots(bySlot.keys());
   const unknown = [...bySlot.keys()].filter((n) => !(wanted as readonly string[]).includes(n));
@@ -52,18 +58,36 @@ export function overlayBodyOf(appearance: { readonly body?: unknown } | null | u
 export interface OverlayAssetSources {
   /** 已通過 SHA-256 驗證之 .riv 位元組（rive-assets.loadRivBytes）。 */
   readonly loadRivBytes: () => Promise<Uint8Array>;
-  /** 當前貓之 17 槽 PNG（compose-service.getStageSlots）。 */
-  readonly getStageSlots: (view: KittenView) => Promise<readonly EncodedSlot[]>;
+  /** 當前貓之舞台槽位 PNG；`side.enabled` 時一併回傳側面槽（compose-service.getStageImages）。 */
+  readonly getStageSlots: (view: KittenView, side: SideLoadOptions) => Promise<readonly SlotFile[]>;
+  /** 側走選項；未給時用三端共用的 `SIDE_WALK_LOAD_OPTIONS`。 */
+  readonly sideOptions?: Partial<SideLoadOptions>;
+  /** 取消（離開放養、換貓）不重試。 */
+  readonly isCancelled?: (error: unknown) => boolean;
 }
 
 export async function buildOverlayAssets(view: KittenView, src: OverlayAssetSources): Promise<OverlayAssetPayload> {
-  const [riv, slots] = await Promise.all([src.loadRivBytes(), src.getStageSlots(view)]);
-  return { rivSource: bytesToBase64(riv), slotFileUris: buildSlotUriMap(slots) };
+  // 只有槽位會退回正面；.riv 失敗照原樣拋出。原生端 load 失敗的退回不在此處。
+  const [riv, slotFileUris] = await Promise.all([
+    src.loadRivBytes(),
+    runWithSideFallback(src.sideOptions ?? SIDE_WALK_LOAD_OPTIONS, async (side) => buildSlotUriMap(await src.getStageSlots(view, side)), {
+      isCancelled: src.isCancelled ?? (() => false),
+      onFallback: (e) => console.warn(`放養側面圖無法使用，改用正面圖：${e instanceof Error ? e.message : String(e)}`),
+    }),
+  ]);
+  return { rivSource: bytesToBase64(riv), slotFileUris };
 }
 
-/** RN 端預設：真實 loadRivBytes＋getStageSlots（兩者皆已含驗證與快取）。 */
+/** RN 端預設：真實 loadRivBytes＋getStageImages（兩者皆已含驗證與快取）；選項與首頁相同，才會沿用首頁結果。 */
 export function prepareOverlayAssetsFor(view: KittenView): Promise<OverlayAssetPayload> {
   const { loadRivBytes } = require('../rive-stage/rive-assets') as typeof import('../rive-stage/rive-assets');
-  const { getStageSlots } = require('../compose/compose-service') as typeof import('../compose/compose-service');
-  return buildOverlayAssets(view, { loadRivBytes, getStageSlots: (v) => getStageSlots(v) });
+  const { getStageImages, isComposeCancelled } = require('../compose/compose-service') as typeof import('../compose/compose-service');
+  return buildOverlayAssets(view, {
+    loadRivBytes,
+    getStageSlots: async (v, side) => {
+      const images = await getStageImages(v, undefined, side);
+      return [...images.slots, ...images.sideSlots];
+    },
+    isCancelled: isComposeCancelled,
+  });
 }

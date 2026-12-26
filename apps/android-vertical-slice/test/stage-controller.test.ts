@@ -38,6 +38,8 @@ interface Rig {
   blinks: number;
   /** 各次掛載寫入 `bodyShapeIndex` 的值（SHINUAN-FIX-349）。 */
   bodyShapeWrites: number[];
+  /** 動作與側走屬性的寫入順序（#292）。 */
+  writes: [string, number][];
   liveAtFromBytes: number[];
   receivedKeys: string[][];
   receivedUris: string[];
@@ -63,6 +65,7 @@ function makeRig(): Rig {
     released: [],
     blinks: 0,
     bodyShapeWrites: [],
+    writes: [],
     liveAtFromBytes: [],
     receivedKeys: [],
     receivedUris: [],
@@ -101,11 +104,11 @@ function makeRig(): Rig {
         },
         triggerProperty: n => !rig.opts.noTrigger && n === 'blinkTrigger' ? { trigger: () => { rig.blinks++; } } : undefined,
         numberProperty: (n) => {
-          if (['lookX', 'lookY', 'turnDir', 'petTilt', 'tailStateIndex', 'localMotionIndex'].includes(n)) {
-            return { getValueAsync: async () => local.get(n) ?? 0, set: v => { local.set(n, v); } };
+          if (['lookX', 'lookY', 'turnDir', 'petTilt', 'tailStateIndex', 'localMotionIndex', 'sideWalkSpeed'].includes(n)) {
+            return { getValueAsync: async () => local.get(n) ?? 0, set: v => { rig.writes.push([n, v]); local.set(n, v); } };
           }
           if (n === 'bodyShapeIndex') return { getValueAsync: async () => rig.bodyShapeWrites.at(-1) ?? 0, set: (v: number) => { rig.bodyShapeWrites.push(v); } };
-          if (n === 'coreAnimIndex') return { getValueAsync: async () => store.core, set: (v: number) => { store.core = v; } };
+          if (n === 'coreAnimIndex') return { getValueAsync: async () => store.core, set: (v: number) => { rig.writes.push([n, v]); store.core = v; } };
           if (n === 'eyelidExprIndex') return { getValueAsync: async () => store.eyelid, set: (v: number) => { store.eyelid = v; } };
           if (n === 'mouthExprIndex') return { getValueAsync: async () => store.mouth, set: (v: number) => { store.mouth = v; } };
           return undefined;
@@ -715,4 +718,149 @@ it('#291：走路轉身與歪頭平滑，停下後平滑回正；跳躍直接翻
   await h.setCoreAnim(0);
   expect(await num('petTilt')).toBe(0);
   await h.dispose();
+});
+
+describe('#292 側走寫入', () => {
+  const pose = (coreAnimIndex: number, localMotionIndex = 0, tailStateIndex = 0) => ({
+    coreAnimIndex, localMotionIndex, isSleeping: false, tailStateIndex, eyelidExprIndex: 0, mouthExprIndex: 0,
+  });
+  const view = (localMotionIndex: 0 | 2 | 6 | 7 | 8 | 9 | 10, turnDir: -1 | 0 | 1, sideWalkSpeed = 1) => ({ localMotionIndex, turnDir, sideWalkSpeed, lift: 0 });
+  const setup = async () => {
+    const rig = makeRig();
+    const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
+    const num = (n: string) => h.instance.numberProperty(n)!.getValueAsync();
+    const state = async () => [await num('coreAnimIndex'), await num('localMotionIndex'), await num('turnDir')];
+    const ticks = (n: number) => {
+      for (let i = 0; i < n; i++) h.tickMotion(50);
+    };
+    h.setMotionMode(true, false);
+    rig.writes.length = 0;
+    return { rig, h, num, state, ticks };
+  };
+
+  it('轉身前先寫朝向；側面期間 core 為 0，走路回覆不蓋掉側面動作', async () => {
+    const { rig, h, num, state, ticks } = await setup();
+    await h.applyPose(pose(1));
+    rig.writes.length = 0;
+    expect(await h.setSideWalk(view(6, -1))).toBe(true);
+    const order = rig.writes.filter(([n]) => ['turnDir', 'coreAnimIndex', 'localMotionIndex'].includes(n));
+    expect(order).toEqual([['turnDir', -1], ['coreAnimIndex', 0], ['localMotionIndex', 6]]);
+    for (const local of [7, 8, 9, 10] as const) {
+      expect(await h.setSideWalk(view(local, -1, 1.2))).toBe(true);
+      rig.writes.length = 0;
+      expect(await h.applyPose(pose(1, 0, 2))).toBe(true);
+      expect(await h.setTurn(0.8)).toBe(false);
+      ticks(40);
+      expect(rig.writes.filter(([n]) => ['turnDir', 'coreAnimIndex', 'localMotionIndex'].includes(n))).toEqual([]);
+      expect(await state()).toEqual([0, local, -1]);
+      expect(await num('sideWalkSpeed')).toBe(1.2);
+      expect(await num('tailStateIndex')).toBe(2);
+    }
+    await h.dispose();
+  });
+
+  it('離開側面以最新姿勢重寫動作，且先換動作再歸零朝向', async () => {
+    const { rig, h, num, state } = await setup();
+    await h.applyPose(pose(1));
+    await h.setSideWalk(view(9, 1, 1.4));
+    await h.applyPose(pose(6));
+    await h.applyPose(pose(2, 5));
+    rig.writes.length = 0;
+    expect(await h.setSideWalk(null)).toBe(true);
+    const order = rig.writes.filter(([n]) => ['turnDir', 'coreAnimIndex', 'localMotionIndex'].includes(n));
+    expect(order).toEqual([['localMotionIndex', 5], ['coreAnimIndex', 2], ['turnDir', 0]]);
+    expect(await num('sideWalkSpeed')).toBe(1);
+    // 值與側走最後一格相同也要補寫
+    await h.applyPose(pose(0));
+    await h.setSideWalk(view(0, 0));
+    rig.writes.length = 0;
+    await h.setSideWalk(null);
+    expect(rig.writes).toContainEqual(['localMotionIndex', 0]);
+    expect(rig.writes).toContainEqual(['coreAnimIndex', 0]);
+    expect(await state()).toEqual([0, 0, 0]);
+    await h.dispose();
+  });
+
+  it('轉身取消：立即回正面動作 0，朝向後寫', async () => {
+    const { rig, h, state } = await setup();
+    await h.applyPose(pose(1));
+    await h.setSideWalk(view(6, 1));
+    rig.writes.length = 0;
+    await h.setSideWalk(view(0, 0));
+    expect(rig.writes.filter(([n]) => ['turnDir', 'localMotionIndex'].includes(n))).toEqual([['localMotionIndex', 0], ['turnDir', 0]]);
+    expect(await state()).toEqual([0, 0, 0]);
+    await h.setSideWalk(null);
+    expect(await state()).toEqual([1, 0, 0]);
+    await h.dispose();
+  });
+
+  it.each([
+    ['摸摸', (h: any) => h.setCoreAnim(5, 'head'), [5, 0, 0]],
+    ['哈氣', (h: any) => h.setHissing(true), [1, 0, 0]],
+    ['睡覺', (h: any) => h.setSleeping(true), [1, 0, 0]],
+    ['離開姿勢', (h: any) => h.applyPose(null), [0, 0, 0]],
+    ['睡姿', (h: any) => h.applyPose({ ...pose(3), isSleeping: true }), [3, 0, 0]],
+  ])('側走中%s：立即離開側面，之後的 null 不蓋掉新動作', async (_name, act, expected) => {
+    const { rig, h, num, state } = await setup();
+    await h.applyPose(pose(1));
+    await h.setSideWalk(view(8, -1, 1.3));
+    await act(h);
+    expect(await state()).toEqual(expected);
+    expect(await num('sideWalkSpeed')).toBe(1);
+    rig.writes.length = 0;
+    await h.setSideWalk(null);
+    expect(await state()).toEqual(expected);
+    expect(rig.writes.filter(([n]) => ['coreAnimIndex', 'localMotionIndex'].includes(n))).toEqual([]);
+    await h.dispose();
+  });
+
+  it('互動、哈氣、睡覺期間遲到的側走不寫入；回到姿勢後可再側走', async () => {
+    const { rig, h, state } = await setup();
+    for (const [act, undo] of [
+      [() => h.setCoreAnim(5, 'tail'), () => h.setCoreAnim(0)],
+      [() => h.setHissing(true), () => h.setHissing(false)],
+      [() => h.setSleeping(true), () => h.setSleeping(false)],
+    ]) {
+      await act!();
+      rig.writes.length = 0;
+      expect(await h.setSideWalk(view(8, 1))).toBe(false);
+      expect(rig.writes).toEqual([]);
+      await undo!();
+    }
+    await h.applyPose(pose(1));
+    expect(await h.setSideWalk(view(8, 1))).toBe(true);
+    expect(await state()).toEqual([0, 8, 1]);
+    await h.dispose();
+    expect(await h.setSideWalk(view(8, 1))).toBe(false);
+  });
+
+  it('側走中不播生命動畫，危急與前後景切換不動到動作；離開後恢復', async () => {
+    const { rig, h, state, ticks } = await setup();
+    await h.applyPose(pose(0));
+    await h.setSideWalk(view(8, 1));
+    const blinks = rig.blinks;
+    await h.setHealthCritical(true);
+    h.setMotionMode(false, false);
+    h.setMotionMode(true, false);
+    rig.writes.length = 0;
+    ticks(400);
+    expect(rig.blinks).toBe(blinks);
+    expect(rig.writes).toEqual([]);
+    expect(await state()).toEqual([0, 8, 1]);
+    await h.setSideWalk(null);
+    ticks(400);
+    expect(rig.blinks).toBeGreaterThan(blinks);
+    await h.dispose();
+  });
+
+  it('速度不合法時改寫安全值，同值不重寫', async () => {
+    const { rig, h, num } = await setup();
+    await h.setSideWalk(view(7, 1, Number.NaN));
+    expect(await num('sideWalkSpeed')).toBe(1);
+    await h.setSideWalk(view(8, 1, 1.25));
+    rig.writes.length = 0;
+    await h.setSideWalk(view(8, 1, 1.25));
+    expect(rig.writes).toEqual([]);
+    await h.dispose();
+  });
 });
