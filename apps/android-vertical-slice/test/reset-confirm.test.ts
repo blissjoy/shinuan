@@ -83,12 +83,10 @@ describe('重置確認視窗', () => {
     return { found, on };
   };
 
-  it('蓋在整個畫面上，文字與網頁版逐字相同', () => {
-    const web = readFileSync(join(import.meta.dirname, '..', '..', 'web-vertical-slice', 'src', 'components', 'r1-ui.tsx'), 'utf8');
-    expect(web).toContain(`RESET_CONFIRM_TEXT = '${r1.RESET_CONFIRM_TEXT}';`);
+  it('蓋在整個畫面上，顯示手機版文字（M-292-67，與網頁版不同）', () => {
     const { found } = render(true);
     expect(found.get('modal')).toMatchObject({ visible: true, transparent: true });
-    expect(found.get('reset-confirm-message')?.children).toBe('要清除所有資料、重新開始嗎？目前的貓和紀錄都會消失，無法復原。');
+    expect(found.get('reset-confirm-message')?.children).toBe('要重新開始嗎？目前的貓和牠的紀錄都會消失，無法復原。還沒領養的小貓和今天的領養次數會保留。');
     expect(found.get('reset-confirm-confirm')?.label).toBe('確認清除');
     expect(found.get('reset-confirm-cancel')?.label).toBe('取消');
   });

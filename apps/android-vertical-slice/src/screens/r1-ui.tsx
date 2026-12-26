@@ -45,7 +45,7 @@ export function ConfirmDialog({ testID, message, confirmLabel, cancelLabel, onCo
   );
 }
 
-export const RESET_CONFIRM_TEXT = '要清除所有資料、重新開始嗎？目前的貓和紀錄都會消失，無法復原。';
+export const RESET_CONFIRM_TEXT = '要重新開始嗎？目前的貓和牠的紀錄都會消失，無法復原。還沒領養的小貓和今天的領養次數會保留。';
 
 /** 「重置」確認（M-382-11）：用 Modal 蓋住整個畫面，不受捲動位置影響；Android 返回鍵等同取消。 */
 export function ResetConfirmModal({ visible, onConfirm, onCancel }: { readonly visible: boolean; readonly onConfirm: () => void; readonly onCancel: () => void }): React.JSX.Element | null {
