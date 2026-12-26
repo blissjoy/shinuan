@@ -551,8 +551,9 @@ describe('側面的點擊範圍', () => {
   });
 
   it('短腿較矮：一般體型的頭頂、短腿已是空白；腳的高度相同', () => {
-    expect(hit(0.71, 0.2, L.side_stand, 1)).not.toBeNull();
-    expect(hit(0.71, 0.2, L.side_stand, 1, SHORT)).toBeNull();
+    // v 0.2 時 u 0.71 是兩耳之間的空隙，取樣改在耳根下方
+    expect(hit(0.71, 0.23, L.side_stand, 1)).not.toBeNull();
+    expect(hit(0.71, 0.23, L.side_stand, 1, SHORT)).toBeNull();
     expect(hit(0.71, 0.45, L.side_stand, 1, SHORT)).toBe('head');
     for (const body of [NORMAL, SHORT]) {
       expect(hit(0.62, 0.88, L.side_stand, 1, body)).not.toBeNull();
@@ -574,10 +575,23 @@ describe('側面的點擊範圍', () => {
     expect(at(0.2)).toBe('head');
   });
 
+  it('四組側面範圍都左右鏡射，短腿的最高點都較低', () => {
+    const grid = Array.from({ length: 50 }, (_, i) => (i + 0.5137) / 51); // 避開橢圓與輪廓邊界上的浮點誤差
+    for (const local of [L.turn_to_side, L.side_crouch, L.side_stand, L.turn_to_front]) {
+      const top = (body: typeof NORMAL, facing: -1 | 1) => grid.find((v) => grid.some((u) => hit(u, v, local, facing, body) !== null))!;
+      for (const body of [NORMAL, SHORT]) {
+        for (const v of grid) expect(grid.map((u) => hit(1 - u, v, local, -1, body))).toEqual(grid.map((u) => hit(u, v, local, 1, body)));
+      }
+      for (const facing of [-1, 1] as const) expect(top(SHORT, facing)).toBeGreaterThan(top(NORMAL, facing));
+    }
+  });
+
   it('蓄力與取消轉身時是正面站立的範圍', () => {
     for (const local of [L.jump_prep, L.none]) {
       expect(hit(0.31, 0.15, local, 1)).toBe('head');
       expect(hit(0.69, 0.15, local, 1)).toBe('head');
+      // 畫面姿勢仍是坐（2）或睡（3）時，也不沿用該姿勢的輪廓
+      for (const coreAnimIndex of [2, 3]) expect(hit(0.31, 0.15, local, 1, { ...NORMAL, coreAnimIndex })).toBe('head');
     }
   });
 });
