@@ -432,10 +432,11 @@ describe('首頁控制器：側走的舞台寫入', () => {
     r.take();
     await r.ctrl.pet('head');
     await r.play(200);
-    expect(r.take()).toEqual(['side:off', 'pose:none', 'core:4']);
+    expect(r.take()).toEqual(['side:off', 'pose:none', 'core:5']);
     r.timers.get(PET_MS)!();
     await r.play(100);
-    expect(r.take()).toEqual(['side:2']);
+    // 舞台還停在摸頭動作，要先回到站立才能起步
+    expect(r.take()).toEqual(['pose:none', 'side:2']);
   });
 
   it('睡覺與哈氣：先離開側面再套新動作', async () => {
@@ -450,7 +451,60 @@ describe('首頁控制器：側走的舞台寫入', () => {
     expect(h.take()).toEqual(['side:off', 'pose:none', 'hiss:true']);
     h.timers.get(HISS_MS)!();
     await h.play(20);
-    expect(h.take()).toContain('side:2');
+    expect(h.take()).toEqual(['hiss:false', 'pose:none', 'side:2']);
+
+    await s.ctrl.wake();
+    await s.play(20);
+    expect(s.take()).toEqual(['sleep:false', 'pose:none', 'side:2']);
+  });
+
+  it('從睡姿、坐姿起步：先回到站立再側走，不留下睡姿', async () => {
+    for (const rive of [{ coreAnimIndex: 3, isSleeping: true }, { coreAnimIndex: 2 }, { tailStateIndex: 4 }]) {
+      const r = rig();
+      await r.ctrl.syncStage();
+      const from = pose('hold', 'before');
+      r.ctrl.setBasePose({ ...from, rive: { ...from.rive, ...rive } });
+      await flush();
+      r.take();
+      r.ctrl.setBasePose(pose('walk'));
+      await flush();
+      expect(r.take()).toEqual(['pose:none', 'side:2']);
+    }
+  });
+
+  it('離開首頁再回來：回正面後重新起步，舞台重建後仍是側面', async () => {
+    const r = await walking(2500);
+    r.take();
+    r.ctrl.setVisible(false);
+    await flush();
+    expect(r.take()).toEqual(['side:off', 'pose:walk', 'turn']);
+    r.ctrl.setVisible(true);
+    await flush();
+    r.take();
+    await r.ctrl.syncStage();
+    expect(r.take()).toEqual(['side:2']);
+  });
+
+  it('起步的寫入還在排隊就摸頭又播完：仍會回到側走，不停在摸頭', async () => {
+    const gate: { open: (() => void) | null } = { open: null };
+    const log: string[] = [];
+    const r = await walking(0, {
+      apply: async (i) => log.push(`core:${i}`),
+      applyPose: async (p) => log.push(`pose:${p?.key ?? 'none'}`),
+      setSideWalk: (v) => {
+        log.push(`side:${v?.localMotionIndex ?? 'off'}`);
+        return gate.open === null ? new Promise<void>((resolve) => (gate.open = resolve)) : Promise.resolve();
+      },
+    });
+    log.length = 0;
+    await r.play(500);
+    void r.ctrl.pet('head');
+    await flush();
+    r.timers.get(PET_MS)!();
+    await flush();
+    gate.open!();
+    for (let i = 0; i < 5; i++) await flush();
+    expect(log).toEqual(['side:2', 'side:off', 'pose:none', 'core:5', 'pose:none', 'side:2']);
   });
 
   it('拖曳：先離開側面，再換成騰空姿勢', async () => {
@@ -459,6 +513,20 @@ describe('首頁控制器：側走的舞台寫入', () => {
     expect(r.ctrl.startDrag()).toBe(true);
     await flush();
     expect(r.take()).toEqual(['side:off', 'pose:jump_air', 'turn']);
+  });
+
+  it('放下後直接側走：起步後不再寫轉身', async () => {
+    const r = await walking(2500);
+    r.ctrl.startDrag();
+    r.ctrl.dragBy(0, -200);
+    r.ctrl.endDrag();
+    await r.play(4000);
+    const log = r.take();
+    expect(log).toContain('pose:landing_squash');
+    expect(log).not.toContain('pose:walk');
+    // 之後可能走到邊折返，只看到開始前進為止
+    const start = log.indexOf('side:2');
+    expect(log.slice(start, start + 5)).toEqual(['side:2', 'side:6', 'side:7', 'side:8', 'side:9']);
   });
 
   it('途中不能側走：補寫正面走路，接著寫轉身', async () => {
