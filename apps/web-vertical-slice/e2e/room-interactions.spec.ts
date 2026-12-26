@@ -5,6 +5,13 @@ import { adoptToHome, birthAndWaitCards, litterPickCat, openParents, pickPairAnd
 /** 時間與時區（`playwright.config.ts`）固定時，Game Core 的隨機種子與決策也固定：此刻的姿勢一定是站立。 */
 const STANDING_AT = new Date('2027-03-01T12:00:00+08:00');
 
+/**
+ * 此刻領養或重新載入，貓的決策一定是走路：種子取自載入時間，領養用第 1 次抽樣、重新載入用第 3 次（建立時抽行為與
+ * 時長，套用存檔後重抽），這一刻兩次都大於 0.998，任何個性都落在最後一段「走路」。時間固定，決策就不會結束，
+ * 貓會在地板上一直左右來回。改動決策機率或種子後若不再走路，測試會直接失敗，要重新挑時刻。
+ */
+const WALKING_AT = new Date('2027-03-01T12:17:26.628+08:00');
+
 test('站著時視線跟著滑鼠，離開後放開', async ({ page }) => {
   await page.clock.setFixedTime(STANDING_AT);
   await adoptToHome(page);
@@ -183,20 +190,25 @@ function isWalkingVm(vm: Record<string, number | boolean | null>): boolean {
   return vm['coreAnimIndex'] === 1 || (local >= 6 && local <= 10);
 }
 
+/** 重新載入首頁讓貓從地板中央開始走路（時間須已固定在 `WALKING_AT`）；不撥時間，也不必碰運氣等走路決策。 */
+async function walkFromReload(page: Page): Promise<void> {
+  await page.reload();
+  await expect(page.getByTestId('screen-home')).toBeVisible();
+  expect(await waitStageSettled(page)).toBe('ready');
+  await page.evaluate(() => window.scrollTo(0, 0)); // 測試用畫面座標，先回到頂端
+  await expect.poll(async () => isWalkingVm(await readVm(page)), { message: 'WALKING_AT 載入後的決策應為走路', timeout: 10_000 }).toBe(true);
+}
+
 test('貓在地板上走路：陰影與點擊範圍跟著貓、摸頭時停下、減少動態時不走', async ({ page }, info) => {
   test.setTimeout(300_000);
-  await page.clock.setFixedTime(STANDING_AT);
+  await page.clock.setFixedTime(WALKING_AT);
   await adoptToHome(page);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.evaluate(() => window.scrollTo(0, 0)); // 以下用畫面座標，先回到頂端
   const stage = (await page.getByTestId('home-stage').boundingBox())!;
   const cat = async () => (await page.getByTestId('home-cat').boundingBox())!;
   const core = async () => (await readVm(page))['coreAnimIndex'];
-  const walking = async () => isWalkingVm(await readVm(page));
-  // 往後撥到 Game Core 選中走路或追逐、且貓在地板上的時刻（地板才夠寬，看得出左右折返）。
-  const floorY = (await cat()).y;
-  const untilWalking = () => advanceUntil(page, async () => (await walking()) && Math.abs((await cat()).y - floorY) < 1);
-  await untilWalking();
+  await walkFromReload(page);
   const xs: number[] = [];
   const turns: number[] = [];
   for (let i = 0; i < 80; i++) {
@@ -224,7 +236,7 @@ test('貓在地板上走路：陰影與點擊範圍跟著貓、摸頭時停下�
   expect((await cat()).x).toBeCloseTo(stopped, 0);
   await page.screenshot({ path: info.outputPath('petted.png') });
   // 走到飼料碗前睡覺：碗上緣露在貓的上方，點了要開面板；點到貓身則不開。
-  await untilWalking();
+  await walkFromReload(page);
   const homeX = stage.x + stage.width / 2;
   await expect.poll(async () => { const b = await cat(); return (b.x + b.width / 2 - homeX) / stage.width; }, { timeout: 30_000, intervals: [50] }).toBeLessThan(-0.23);
   await page.getByTestId('btn-home-sleep').click();
@@ -232,16 +244,17 @@ test('貓在地板上走路：陰影與點擊範圍跟著貓、摸頭時停下�
   await page.evaluate(() => window.scrollTo(0, 0));
   const bowl = (await page.getByTestId('btn-food_bowl').boundingBox())!;
   await page.screenshot({ path: info.outputPath('asleep-by-bowl.png') });
-  await page.mouse.click(bowl.x + bowl.width * 0.18, bowl.y + bowl.height - 3);
+  // 碗左緣內側：貓停在 -0.23 到最左緣之間的任何位置，下緣這一點都在貓身上，上緣都不在。
+  await page.mouse.click(bowl.x + bowl.width * 0.06, bowl.y + bowl.height - 3);
   await expect(page.getByTestId('home-feedback')).toHaveText('睡覺中，先叫醒牠');
   await expect(page.getByTestId('bowl-panel')).toHaveCount(0);
-  await page.mouse.click(bowl.x + bowl.width * 0.18, bowl.y + bowl.height * 0.2);
+  await page.mouse.click(bowl.x + bowl.width * 0.06, bowl.y + bowl.height * 0.2);
   await expect(page.getByTestId('bowl-panel')).toBeVisible();
   await page.getByTestId('btn-bowl-close').click();
   await page.getByTestId('btn-home-sleep').click();
   await page.evaluate(() => window.scrollTo(0, 0));
   // 走到一半開啟「減少動態效果」：立刻停下。
-  await untilWalking();
+  await walkFromReload(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   // 側走中 coreAnimIndex 本來就是 0，所以要連局部動作一起看，才代表真的停下。
   await expect.poll(async () => await readVm(page), { timeout: 2_000 }).toMatchObject({ coreAnimIndex: 0, localMotionIndex: 0 });
@@ -305,21 +318,24 @@ function toRuns(frames: readonly WalkFrame[]): WalkRun[] {
   return runs;
 }
 
-/** 完整的一段：轉側面（6）→蹲（7）→側站（8，可能短到沒取樣）→側走（9）→轉回正面（10）。 */
-function fullStrides(runs: readonly WalkRun[]): { dir: number; stride: WalkRun; turnIn: WalkRun; turnOut: WalkRun }[] {
+/** 完整的一段：轉側面（6）→蹲（7）→側站（8，可能短到沒取樣）→側走（9）→轉回正面（10）；atEdge 表示走到邊緣，隨即往反方向轉側面（6）。 */
+function fullStrides(runs: readonly WalkRun[]): { dir: number; stride: WalkRun; turnIn: WalkRun; turnOut: WalkRun; atEdge: boolean }[] {
   return runs.flatMap((stride, i) => {
     if (stride.local !== 9) return [];
     let j = i - 1;
     while (runs[j]?.local === 8 || runs[j]?.local === 7) j -= 1;
     const turnIn = runs[j];
     const turnOut = runs[i + 1];
-    return turnIn?.local === 6 && turnOut?.local === 10 ? [{ dir: Math.sign(stride.turn), stride, turnIn, turnOut }] : [];
+    const back = runs[i + 2];
+    const dir = Math.sign(stride.turn);
+    const atEdge = back?.local === 6 && Math.sign(back.turn) === -dir;
+    return turnIn?.local === 6 && turnOut?.local === 10 ? [{ dir, stride, turnIn, turnOut, atEdge }] : [];
   });
 }
 
 test('側走：朝左與朝右各走完整一段，轉身時不移動，結束回正面待機', async ({ page }, info) => {
   test.setTimeout(300_000);
-  await page.clock.setFixedTime(STANDING_AT);
+  await page.clock.setFixedTime(WALKING_AT);
   // 與 ac2 相同的寫死夾具：vs-core-001 的第 1 隻是玳瑁。
   await openParents(page);
   await pickPairAndConfirm(page);
@@ -346,8 +362,7 @@ test('側走：朝左與朝右各走完整一段，轉身時不移動，結束�
     step();
   });
   const frames = () => page.evaluate(() => (window as unknown as { walkLog: WalkFrame[] }).walkLog);
-  // 撥到開始側走後就不再撥時間：走路決策持續，貓走到房間邊緣後折返，兩個方向都走得完。
-  await advanceUntil(page, async () => Number((await readVm(page))['localMotionIndex']) >= 6);
+  // 時間固定在走路決策中，不撥時間：貓走到房間邊緣就折返，兩個方向都走得完。
   const shot = new Set<number>();
   await expect.poll(async () => {
     const vm = await readVm(page);
@@ -356,16 +371,22 @@ test('側走：朝左與朝右各走完整一段，轉身時不移動，結束�
       shot.add(dir);
       await page.screenshot({ path: info.outputPath(`side-walk-${dir < 0 ? 'left' : 'right'}.png`) });
     }
-    // 朝右要走過左緣折返後的那一整段，不只是任意一小段。
-    const long = fullStrides(toRuns(await frames())).filter((s) => Math.abs(s.stride.xs.at(-1)! - s.stride.xs[0]!) > stage.width * 0.2);
+    // 左右都要走到邊緣折返，且距離夠長；被中斷或剛走就折返的小段不算。
+    const long = fullStrides(toRuns(await frames())).filter((s) => s.atEdge && Math.abs(s.stride.xs.at(-1)! - s.stride.xs[0]!) > stage.width * 0.2);
     return [...new Set(long.map((s) => s.dir))].sort();
   }, { timeout: 90_000, intervals: [100] }).toEqual([-1, 1]);
   expect([...shot].sort()).toEqual([-1, 1]);
 
-  // 撥時間讓走路決策結束，回到正面待機。
+  // 剛從一側出發就撥時間讓走路決策結束：還沒走到另一側就該轉回正面待機。
+  const strides = async () => toRuns(await frames()).filter((x) => x.local === 9).length;
+  const seen = await strides();
+  await expect.poll(strides, { timeout: 20_000, intervals: [50] }).toBeGreaterThan(seen);
   await advanceUntil(page, async () => {
     const vm = await readVm(page);
-    return vm['coreAnimIndex'] === 0 && vm['localMotionIndex'] === 0;
+    if (vm['coreAnimIndex'] !== 0 || vm['localMotionIndex'] !== 0) return false;
+    await page.waitForTimeout(3000); // 確認先前撥的時間都已生效，仍然站著
+    const after = await readVm(page);
+    return after['coreAnimIndex'] === 0 && after['localMotionIndex'] === 0;
   });
   await expect.poll(async () => await readVm(page)).toMatchObject({ coreAnimIndex: 0, localMotionIndex: 0, turnDir: 0 });
   const rest = (await page.getByTestId('home-cat').boundingBox())!.x;
@@ -376,7 +397,8 @@ test('側走：朝左與朝右各走完整一段，轉身時不移動，結束�
   await info.attach('walk-log', { body: JSON.stringify(log), contentType: 'application/json' });
   writeFileSync(info.outputPath('walk-log.json'), JSON.stringify(log));
   const runs = toRuns(log);
-  // 最後一段側走之後經過轉回正面（10）才站定。
+  // 每段側走之後都先轉回正面（10）；最後一段也是經過 10 才站定。
+  runs.forEach((r, i) => { if (r.local === 9) expect(runs[i + 1]?.local).toBe(10); });
   expect(runs.map((r) => r.local).filter((l) => l === 9 || l === 10 || l === 0).join(',')).toMatch(/9,10(,0)+$/);
   for (const { dir, stride, turnIn, turnOut } of fullStrides(runs)) {
     // 側走中每一格都不倒退，而且整段持續往前（任意 30 格都有前進；結尾減速除外）。
