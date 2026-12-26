@@ -95,6 +95,23 @@ describe('#292 側走 .riv 原始檔', () => {
     expect(rig.indexOf('name="side_dust"')).toBeLessThan(rig.indexOf('name="side_hop"'));
   });
 
+  it('6～10 整隻與灰塵固定上移 14.5，對齊正面坐姿腳底；走路循環不另外改動（M-292-50）', () => {
+    expect(rig).toMatch(/<Node x="512" y="926"[^>]*name="side_facing"/);
+    for (const n of [...ACTIONS, 'side_none']) {
+      const foot = keysOf(n).get('side_facing.y') as Key[];
+      for (let f = 0; f <= duration(n); f++) expect(926 - at(foot, f), `${n} ${f}`).toBeCloseTo(14.5, 6);
+    }
+    expect(keysOf('side_walk').has('side_facing.y')).toBe(false);
+    // 灰塵與小跳節點都在 side_facing 之下
+    for (const child of ['side_dust', 'side_hop']) expect(rig.indexOf(`name="${child}"`)).toBeGreaterThan(rig.indexOf('name="side_facing"'));
+  });
+
+  it('轉正面結尾的正面頭回到轉側面開頭的位置，折返時不跳動（M-292-50）', () => {
+    for (const s of ['', '_short']) for (const p of ['fh.x', 'fh.y']) {
+      expect(at(keysOf(`side_return${s}`).get(p) as Key[], 27), `${p}${s}`).toBeCloseTo(at(keysOf(`side_turn${s}`).get(p) as Key[], 0), 3);
+    }
+  });
+
   it('轉側面的前 6 格由頭先移向目標方向，單調向外且不回頭（M-292-43）', () => {
     for (const s of ['', '_short']) {
       const head = keysOf(`side_turn${s}`).get('fh.x') as Key[];

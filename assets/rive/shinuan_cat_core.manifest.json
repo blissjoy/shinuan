@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "file": "shinuan_cat_core.riv",
-  "versionedFile": "shinuan_cat_core.61a4e88fb8db.riv",
-  "version": "61a4e88fb8db",
-  "sha256": "61a4e88fb8dbd3b5716fced2e9778086133f9cd4f536df3fbcf8ab4db10748a7",
-  "size": 1131113,
+  "versionedFile": "shinuan_cat_core.0089aa3c8ea8.riv",
+  "version": "0089aa3c8ea8",
+  "sha256": "0089aa3c8ea889816e35cb476a2785394757205c39be2766343b32525f6e28b8",
+  "size": 1131308,
   "sourceSha256": {
-    "scene": "947f973f5179dcd9e6fd8044d7788eac8dbc52753b65fd7a1018e9ea28095efc",
+    "scene": "d996fe7c00607bc871af6505e4c002f44e39b1099227fbfcc3cf6e73cb011724",
     "assets": "742f14d5277abf7ca4f565d14249a948dc4f5786b2abfe666e808b3b452af703",
     "project": "827a1bdda669e0744c91090412bb82442cf72e07a2280e8deddf003a4b42ee5c"
   },
