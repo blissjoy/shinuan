@@ -30,11 +30,16 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
   const canvas = page.locator('.stage-canvas');
   const box = (await canvas.boundingBox())!;
   const read = () => readVm(page);
-  const move = async () => canvas.evaluate(el => {
+  // 前後讀數在頁面內一次完成，電腦忙時才不會讀到已自然結束的反應。
+  const move = async () => canvas.evaluate(async el => {
+    const vm = () => (el as HTMLCanvasElement & { readVm(): Record<string, number | boolean | null> }).readVm();
+    const before = vm();
     const b = el.getBoundingClientRect();
     for (let i = 0; i < 80; i++) el.dispatchEvent(new PointerEvent('pointermove', {
       bubbles: true, pointerType: 'mouse', clientX: b.left + b.width * i / 100, clientY: b.top + b.height / 4,
     }));
+    await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+    return { before, after: vm() };
   });
   // 點到貓以外的地方沒有反應。
   await canvas.click({ position: { x: 2, y: 2 } });
@@ -47,8 +52,8 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
     const reaction = await read();
     expect(reaction['petTilt']).toBeCloseTo(tilt);
     expect(reaction['tailStateIndex']).toBe(tail);
-    await move();
-    expect(await read()).toEqual(reaction);
+    const moved = await move();
+    expect(moved.after).toEqual(moved.before);
     await page.waitForTimeout(350);
     await page.screenshot({ path: info.outputPath('touch-' + y + '.png') });
     // 播放中的摸頭會被忽略，等這次結束再點下一處。
