@@ -8,7 +8,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import pngjs from 'pngjs';
-import { ConsoleWatch, birthAndWaitCards, evidencePath, fixtureEntry, litterPickCat, openParents, pickPairAndConfirm, selectSeed, vs, waitStageSettled, writeEvidence } from './helpers';
+import { ConsoleWatch, birthAndWaitCards, evidencePath, fixtureEntry, litterPickCat, openParents, pickPairAndConfirm, readVm, selectSeed, vs, waitStageSettled, writeEvidence } from './helpers';
 
 /** 建議門檻（開發實測值約 0.38～0.39，留安全餘裕；待 PO 確認）。 */
 const MIN_NON_TRANSPARENT_RATIO = 0.25;
@@ -67,9 +67,13 @@ test('AC-2：24 槽 loaded、ViewModel 契約通過、舞台非透明像素比�
     expect(stage!.slotStatuses.filter((s) => s.status === 'loaded').length).toBe(24);
     expect(stage!.contractOk).toBe(true);
     const contentWaitMs = await waitContentFrame(page);
+    // 剛領養的姿勢是隨機的；側躺睡（14）貼著地面、面積本來就較小，先陪玩叫醒再量。
+    const pose = async () => (await readVm(page))['coreAnimIndex'];
+    if ((await pose()) === 14) await page.getByTestId('btn-home-play').click();
+    await expect.poll(pose, { timeout: 15_000 }).not.toBe(14);
     await page.waitForTimeout(800);
     const stats = await canvasStats(page, evidencePath('ac2', `${label}.png`));
-    results.push({ label, kittenId: stage!.kittenId, prepareMs: stage!.prepareMs, mountMs: stage!.mountMs, contentWaitMs, ...stats });
+    results.push({ label, pose: await pose(), kittenId: stage!.kittenId, prepareMs: stage!.prepareMs, mountMs: stage!.mountMs, contentWaitMs, ...stats });
     expect(stats.nonBackgroundRatio, `${label} 非透明像素比例`).toBeGreaterThan(MIN_NON_TRANSPARENT_RATIO);
     expect(stats.nonBackgroundRatio).toBeLessThan(0.9);
   };
