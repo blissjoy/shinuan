@@ -14,6 +14,8 @@ export interface TouchBodyPose {
   readonly coreAnimIndex?: number | undefined;
   /** 目前 `localMotionIndex`（非 0 時蓋過 core 動作；未提供視為 0）。 */
   readonly localMotionIndex?: number | undefined;
+  /** 側面動作（6～10）的朝向，1 朝右、-1 朝左；未提供視為朝右，其他動作不使用。 */
+  readonly facing?: -1 | 1 | undefined;
 }
 
 /** 以整隻姿勢圖顯示之動作：骨架不套用體型位移，判定範圍維持原樣。 */
@@ -24,15 +26,6 @@ const POSE_CORE: ReadonlySet<number> = new Set([
   CORE_ANIM_INDEX_MAP.side_sleep,
 ]);
 const POSE_LOCAL: ReadonlySet<number> = new Set([LOCAL_MOTION_INDEX_MAP.jump_air, LOCAL_MOTION_INDEX_MAP.belly_roll]);
-
-/** 側面動作（6～10）的點擊範圍先沿用坐姿（M-292-48）。 */
-const SIT_RANGE_LOCAL: ReadonlySet<number> = new Set([
-  LOCAL_MOTION_INDEX_MAP.turn_to_side,
-  LOCAL_MOTION_INDEX_MAP.side_crouch,
-  LOCAL_MOTION_INDEX_MAP.side_stand,
-  LOCAL_MOTION_INDEX_MAP.side_walk,
-  LOCAL_MOTION_INDEX_MAP.turn_to_front,
-]);
 
 type Ellipse = readonly [region: TouchRegion, cx: number, cy: number, rx: number, ry: number];
 /** 兩種睡姿的頭在左下方，範圍由舞台畫面量得（畫布比例，依序為臉、兩耳、背、尾），與體型無關（#382）。 */
@@ -47,12 +40,64 @@ const SLEEP_REGIONS: ReadonlyMap<number, readonly Ellipse[]> = new Map([
   ]],
 ]);
 
+type SideGroup = 'turn_to_side' | 'side_crouch' | 'side_stand' | 'turn_to_front';
+/**
+ * 側面動作的範圍（#292 B4），由舞台畫面量得，只存朝右（尾巴在左）；依序取第一個命中者。
+ * 轉身兩組為整段動作的聯集，含 `.riv` 內的小跳與坐姿。
+ */
+const SIDE_REGIONS: Readonly<Record<SideGroup, readonly Ellipse[]>> = {
+  turn_to_side: [
+    ['head', 0.548, 0.34, 0.25, 0.205], ['head', 0.72, 0.36, 0.195, 0.23], ['head', 0.37, 0.17, 0.05, 0.09],
+    ['tail', 0.13, 0.29, 0.125, 0.17], ['tail', 0.105, 0.735, 0.105, 0.1], ['back', 0.45, 0.65, 0.3, 0.25],
+    ['back', 0.68, 0.71, 0.13, 0.18], ['tail', 0.19, 0.44, 0.06, 0.1],
+  ],
+  side_crouch: [
+    ['head', 0.71, 0.4, 0.2, 0.19], ['tail', 0.13, 0.735, 0.13, 0.11], ['back', 0.49, 0.67, 0.285, 0.235],
+    ['back', 0.7, 0.69, 0.13, 0.2],
+  ],
+  side_stand: [
+    ['head', 0.71, 0.38, 0.2, 0.215], ['tail', 0.14, 0.3, 0.12, 0.2], ['back', 0.49, 0.62, 0.33, 0.21],
+    ['back', 0.48, 0.82, 0.31, 0.09],
+  ],
+  turn_to_front: [
+    ['head', 0.545, 0.335, 0.25, 0.215], ['head', 0.7, 0.35, 0.21, 0.25], ['head', 0.37, 0.18, 0.05, 0.09],
+    ['tail', 0.13, 0.29, 0.125, 0.17], ['tail', 0.105, 0.73, 0.105, 0.1], ['back', 0.45, 0.65, 0.3, 0.25],
+    ['back', 0.68, 0.71, 0.13, 0.18], ['tail', 0.19, 0.44, 0.06, 0.1],
+  ],
+};
+/** 短腿：上身較低，腳的位置不變。 */
+const SIDE_REGIONS_SHORT: Readonly<Record<SideGroup, readonly Ellipse[]>> = {
+  turn_to_side: [
+    ['head', 0.548, 0.415, 0.25, 0.205], ['head', 0.72, 0.415, 0.195, 0.22], ['head', 0.37, 0.25, 0.05, 0.085],
+    ['tail', 0.13, 0.355, 0.125, 0.175], ['tail', 0.105, 0.754, 0.105, 0.088], ['back', 0.45, 0.68, 0.3, 0.219],
+    ['back', 0.68, 0.732, 0.13, 0.158], ['tail', 0.19, 0.496, 0.06, 0.088],
+  ],
+  side_crouch: [
+    ['head', 0.71, 0.461, 0.2, 0.166], ['tail', 0.13, 0.754, 0.13, 0.096], ['back', 0.49, 0.698, 0.285, 0.206],
+    ['back', 0.7, 0.715, 0.13, 0.175],
+  ],
+  side_stand: [
+    ['head', 0.71, 0.453, 0.2, 0.215], ['tail', 0.14, 0.373, 0.12, 0.2], ['back', 0.49, 0.693, 0.33, 0.21],
+    ['back', 0.48, 0.82, 0.31, 0.09],
+  ],
+  turn_to_front: [
+    ['head', 0.545, 0.41, 0.25, 0.205], ['head', 0.7, 0.41, 0.21, 0.22], ['head', 0.37, 0.25, 0.05, 0.085],
+    ['tail', 0.13, 0.355, 0.125, 0.175], ['tail', 0.105, 0.75, 0.105, 0.088], ['back', 0.45, 0.68, 0.3, 0.219],
+    ['back', 0.68, 0.732, 0.13, 0.158], ['tail', 0.19, 0.496, 0.06, 0.088],
+  ],
+};
+const SIDE_GROUPS: ReadonlyMap<number, SideGroup> = new Map([
+  [LOCAL_MOTION_INDEX_MAP.turn_to_side, 'turn_to_side'],
+  [LOCAL_MOTION_INDEX_MAP.side_crouch, 'side_crouch'],
+  [LOCAL_MOTION_INDEX_MAP.side_stand, 'side_stand'],
+  [LOCAL_MOTION_INDEX_MAP.side_walk, 'side_stand'],
+  [LOCAL_MOTION_INDEX_MAP.turn_to_front, 'turn_to_front'],
+]);
+
 /** 頭、背、尾判定範圍之 cy 位移（畫布比例）。坐姿尾巴在骨架另有修正，淨位移與軀幹相同。 */
 function regionOffsets(pose: TouchBodyPose | undefined): { head: number; back: number; tail: number } {
-  const rawLocal = pose?.localMotionIndex ?? LOCAL_MOTION_INDEX_MAP.none;
-  const asSit = SIT_RANGE_LOCAL.has(rawLocal);
-  const local = asSit ? LOCAL_MOTION_INDEX_MAP.none : rawLocal;
-  const core = asSit ? CORE_ANIM_INDEX_MAP.sit : (pose?.coreAnimIndex ?? CORE_ANIM_INDEX_MAP.idle);
+  const local = pose?.localMotionIndex ?? LOCAL_MOTION_INDEX_MAP.none;
+  const core = pose?.coreAnimIndex ?? CORE_ANIM_INDEX_MAP.idle;
   const isLocal = local !== LOCAL_MOTION_INDEX_MAP.none;
   if (!pose || (isLocal ? POSE_LOCAL.has(local) : POSE_CORE.has(core))) return { head: 0, back: 0, tail: 0 };
   const other = pose.offsets.otherDy / ARTBOARD_SIZE;
@@ -65,16 +110,22 @@ export function touchRegion(x: number, y: number, width: number, height: number,
   if (!(size > 0)) return null;
   const u = (x - width / 2) / size + 0.5;
   const v = (y - height / 2) / size + 0.5;
-  const inside = (cx: number, cy: number, rx: number, ry: number) =>
-    ((u - cx) / rx) ** 2 + ((v - cy) / ry) ** 2 <= 1;
-  const sleeping = (pose?.localMotionIndex ?? LOCAL_MOTION_INDEX_MAP.none) === LOCAL_MOTION_INDEX_MAP.none
-    ? SLEEP_REGIONS.get(pose?.coreAnimIndex ?? CORE_ANIM_INDEX_MAP.idle)
-    : undefined;
-  if (sleeping) return sleeping.find(([, cx, cy, rx, ry]) => inside(cx, cy, rx, ry))?.[0] ?? null;
+  const hit = (px: number, cx: number, cy: number, rx: number, ry: number) =>
+    ((px - cx) / rx) ** 2 + ((v - cy) / ry) ** 2 <= 1;
+  const firstHit = (px: number, regions: readonly Ellipse[]) =>
+    regions.find(([, cx, cy, rx, ry]) => hit(px, cx, cy, rx, ry))?.[0] ?? null;
+  const local = pose?.localMotionIndex ?? LOCAL_MOTION_INDEX_MAP.none;
+  const side = SIDE_GROUPS.get(local);
+  if (pose && side) {
+    const table = pose.offsets.otherDy === 0 ? SIDE_REGIONS : SIDE_REGIONS_SHORT;
+    return firstHit(pose.facing === -1 ? 1 - u : u, table[side]);
+  }
+  const sleeping = local === LOCAL_MOTION_INDEX_MAP.none ? SLEEP_REGIONS.get(pose?.coreAnimIndex ?? CORE_ANIM_INDEX_MAP.idle) : undefined;
+  if (sleeping) return firstHit(u, sleeping);
   const dy = regionOffsets(pose);
-  if (inside(0.5, 0.36 + dy.head, 0.29, 0.24)) return 'head';
-  if (inside(0.5, 0.66 + dy.back, 0.29, 0.23)) return 'back';
-  if (inside(0.83, 0.68 + dy.tail, 0.12, 0.2)) return 'tail';
+  if (hit(u, 0.5, 0.36 + dy.head, 0.29, 0.24)) return 'head';
+  if (hit(u, 0.5, 0.66 + dy.back, 0.29, 0.23)) return 'back';
+  if (hit(u, 0.83, 0.68 + dy.tail, 0.12, 0.2)) return 'tail';
   return null;
 }
 

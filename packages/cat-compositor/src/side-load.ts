@@ -31,6 +31,12 @@ export function resolveSideLoadOptions(options: Partial<SideLoadOptions> = {}): 
   return Object.freeze({ enabled: options.enabled === true, resolution });
 }
 
+/**
+ * 首頁、放養與網頁共用的側走選項（#292 B4）。各入口都要傳這一份，設定不同會互相清掉快取並取消對方。
+ * 開關由 B4-D 接線完成後改為 `true`。
+ */
+export const SIDE_WALK_LOAD_OPTIONS: SideLoadOptions = resolveSideLoadOptions({ enabled: false, resolution: 512 });
+
 /** 快取識別：關閉時沿用原識別；啟用時加上尺寸，避免不同設定互相沿用。 */
 export function sideCacheId(baseId: string, options: SideLoadOptions): string {
   return options.enabled ? `${baseId}|side-${options.resolution}` : baseId;
@@ -95,4 +101,32 @@ export function planSideLoad(input: PlanSideLoadInput): SideLoadPlan {
     layers: listSideLayersToPreload(input.appearance, input.mainLayerKeys, input.visualOptions),
     resolution: input.options.resolution,
   };
+}
+
+export interface SideFallbackHooks {
+  /** 換貓、離開畫面等取消，不算失敗；也可檢查呼叫端自己的狀態。 */
+  readonly isCancelled: (error: unknown) => boolean;
+  /** 側面圖失敗、改用正面圖時呼叫一次，供記錄警告。 */
+  readonly onFallback: (error: unknown) => void;
+}
+
+/**
+ * 側面圖失敗時改用正面圖重試一次；取圖與舞台載入都可用。
+ *
+ * `run` 收到的選項 `enabled` 為 `false` 時，只能使用正面圖。已取消、側面本來就關閉，或正面圖也失敗時，
+ * 原樣拋出錯誤，由呼叫端照現有方式處理。素材全缺不是錯誤，`run` 應直接回傳正面圖。
+ */
+export async function runWithSideFallback<T>(
+  options: Partial<SideLoadOptions>,
+  run: (options: SideLoadOptions) => Promise<T>,
+  hooks: SideFallbackHooks,
+): Promise<T> {
+  const first = resolveSideLoadOptions(options);
+  try {
+    return await run(first);
+  } catch (error) {
+    if (!first.enabled || hooks.isCancelled(error)) throw error;
+    hooks.onFallback(error);
+  }
+  return run(resolveSideLoadOptions({ ...first, enabled: false }));
 }

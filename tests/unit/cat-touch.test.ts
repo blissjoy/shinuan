@@ -57,3 +57,30 @@ it('sleep：臉右側的身體邊緣都有對應部位，不會落到首頁「�
     }
   expect(missed).toEqual([]);
 });
+
+/** 側面（#292 B4）：朝向與體型分開判定；逐點對照見 `cat-body-shape.test.ts` 的共用案例。 */
+const SIDE_LOCALS = ['turn_to_side', 'side_crouch', 'side_stand', 'side_walk', 'turn_to_front'] as const;
+
+it.each(SIDE_LOCALS)('%s：未提供朝向視為朝右，朝左為左右鏡射；不受 core 動作影響', (name) => {
+  for (const offsets of [{ otherDy: 0, torsoDy: 0 }, { otherDy: 95, torsoDy: 35 }]) {
+    const pose = { offsets, localMotionIndex: LOCAL_MOTION_INDEX_MAP[name] };
+    const seen = new Set<string | null>();
+    for (let x = 16; x < 1024; x += 32)
+      for (let y = 16; y < 1024; y += 32) {
+        const right = touchRegion(x, y, 1024, 1024, { ...pose, facing: 1 });
+        seen.add(right);
+        expect(touchRegion(x, y, 1024, 1024, pose)).toBe(right);
+        expect(touchRegion(1024 - x, y, 1024, 1024, { ...pose, facing: -1 })).toBe(right);
+        expect(touchRegion(x, y, 1024, 1024, { ...pose, coreAnimIndex: CORE_ANIM_INDEX_MAP.sleep })).toBe(right);
+      }
+    expect(seen).toEqual(new Set(['head', 'back', 'tail', null]));
+  }
+});
+
+it('朝向不影響正面與睡姿', () => {
+  for (const coreAnimIndex of Object.values(CORE_ANIM_INDEX_MAP)) {
+    const pose = { offsets: { otherDy: 95, torsoDy: 35 }, coreAnimIndex };
+    for (let x = 16; x < 1024; x += 64)
+      for (let y = 16; y < 1024; y += 64) expect(touchRegion(x, y, 1024, 1024, { ...pose, facing: -1 })).toBe(touchRegion(x, y, 1024, 1024, pose));
+  }
+});

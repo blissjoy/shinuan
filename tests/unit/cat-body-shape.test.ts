@@ -163,16 +163,19 @@ describe('(c) 點擊範圍 fixture（Kotlin 共用）', () => {
     body: { shapeIndex: number; otherDy: number; torsoDy: number };
     grid: number;
     cases: Array<{ core: number; local: number; rows: string[] }>;
+    sideCases: Array<{ name: string; local: number; short: boolean; facing: -1 | 1; x: number; y: number; region: string | null }>;
   };
+  /** 側面動作另列於 `sideCases`（#292 B4）。 */
+  const SIDE: readonly number[] = [6, 7, 8, 9, 10];
   const LETTER = { head: 'H', back: 'B', tail: 'T' } as const;
 
-  it('體型數值等於短腿版面，且涵蓋全部正式動作', () => {
+  it('體型數值等於短腿版面，且涵蓋全部正面動作', () => {
     const o = ANDROID_OFFSETS.short_legs;
     expect(fx.body).toEqual({ shapeIndex: 1, otherDy: o.otherDy / 1024, torsoDy: o.torsoDy / 1024 });
     const key = (c: number, l: number): string => `${c}/${l}`;
     expect(fx.cases.map((c) => key(c.core, c.local))).toEqual([
       ...Object.values(CORE_ANIM_INDEX_MAP).map((c) => key(c, 0)),
-      ...Object.values(LOCAL_MOTION_INDEX_MAP).filter((l) => l !== 0).flatMap((l) => [key(0, l), key(CORE_ANIM_INDEX_MAP.sit, l), key(CORE_ANIM_INDEX_MAP.sleep, l)]),
+      ...Object.values(LOCAL_MOTION_INDEX_MAP).filter((l) => l !== 0 && !SIDE.includes(l)).flatMap((l) => [key(0, l), key(CORE_ANIM_INDEX_MAP.sit, l), key(CORE_ANIM_INDEX_MAP.sleep, l)]),
     ]);
   });
 
@@ -186,6 +189,20 @@ describe('(c) 點擊範圍 fixture（Kotlin 共用）', () => {
       );
       expect(rows, `core ${c.core} local ${c.local}`).toEqual(c.rows);
     }
+  });
+
+  it('側面：五個動作 × 一般與短腿 × 左右都有頭、背、尾與空白', () => {
+    for (const local of SIDE)
+      for (const short of [false, true])
+        for (const facing of [1, -1]) {
+          const regions = fx.sideCases.filter((c) => c.local === local && c.short === short && c.facing === facing).map((c) => c.region);
+          expect(new Set(regions), `${local} ${short} ${facing}`).toEqual(new Set(['head', 'back', 'tail', null]));
+        }
+  });
+
+  it.each(fx.sideCases)('側面 local $local 短腿 $short 朝向 $facing：$name', (c) => {
+    const offsets = c.short ? ANDROID_OFFSETS.short_legs : ANDROID_OFFSETS.normal;
+    expect(touchRegion(c.x, c.y, 1, 1, { offsets, coreAnimIndex: 0, localMotionIndex: c.local, facing: c.facing })).toBe(c.region);
   });
 });
 

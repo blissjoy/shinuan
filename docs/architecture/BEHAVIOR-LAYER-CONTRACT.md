@@ -204,6 +204,10 @@ export function queryAffordances(state: MotionState, world: MotionWorld): Motion
     6. **立即中斷：** 任一階段遇到 `hold`、拖曳、平台消失或平台不能走，以及 `return` 以外的階段直接收到 `run`、`jump_to`，都立即清除側走進度，不播 `return`，再照原有規則處理。
     7. **仍可走的尺寸或平台變更：** 位置照原有規則修正，延續目前階段與已過時間。
     8. **途中 `sideWalk` 變為 false：** 清除側走進度，保留方向與速度，改走原有方式；折返中直接朝新方向走，不補停頓；站立前的 `return` 直接站立。
+11. **側走的播放端規則（#292 B4；M-292-49、54～57）：** L2 只輸出 `frame.side`（階段、已過時間、速度）與 `facing`；換成 `.riv` 的動作、朝向、播放速度與外加高度由 L3 的 `SideWalkPlayback` 負責，數值見 `docs/specs/PHASE-B-RIVE-COMPOSITOR-CONTRACT.md` §3.2。
+    1. **判斷取消：** 前一次為 `turn`、這次為 `return`，代表轉身途中取消；播放端立即回正面，不播放 `turn_to_front`，直到這段 `return` 結束。每次推進 L2 後都要更新一次播放端，不可略過。
+    2. **外加高度不回寫 L2：** 高度只影響顯示與觸碰位置；`footYNorm` 與影子維持在地面。離開側面後高度可能尚未歸零，呼叫端要繼續更新到 0。
+    3. **中途改為側走：** 呼叫端以 0 毫秒先推進一次，讓 `rise` 與起步在同一格生效。
 
 ## 5. L3 播放輸入與映射
 

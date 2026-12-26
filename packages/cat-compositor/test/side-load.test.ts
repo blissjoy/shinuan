@@ -7,11 +7,14 @@ import { ALL_STAGE_SLOT_NAMES, SIDE_SLOT_NAMES } from '../src/constants';
 import { SIDE_LAYER_NAMES } from '../src/side-assets';
 import {
   DEFAULT_SIDE_LOAD_OPTIONS,
+  SIDE_WALK_LOAD_OPTIONS,
   checkSideAssets,
   planSideLoad,
   resolveSideLoadOptions,
   resolveSideReady,
+  runWithSideFallback,
   sideCacheId,
+  type SideLoadOptions,
 } from '../src/side-load';
 import { listSideLayersToPreload } from '../src/side-preload';
 
@@ -107,5 +110,80 @@ describe('resolveSideReady', () => {
       expect(() => resolveSideReady([...rest, 'slot_side_unknown']), lost).toThrow(lost);
       expect(() => resolveSideReady([...rest, rest[0]!]), lost).toThrow(lost);
     }
+  });
+});
+
+describe('SIDE_WALK_LOAD_OPTIONS', () => {
+  it('首頁與放養共用同一個不可變物件，尺寸 512', () => {
+    expect(SIDE_WALK_LOAD_OPTIONS.resolution).toBe(512);
+    expect(Object.isFrozen(SIDE_WALK_LOAD_OPTIONS)).toBe(true);
+  });
+
+  it('接線完成前維持關閉（B4-D 最後一個 commit 才開啟）', () => {
+    expect(SIDE_WALK_LOAD_OPTIONS.enabled).toBe(false);
+  });
+});
+
+describe('runWithSideFallback', () => {
+  const off = resolveSideLoadOptions({ resolution: 1024 });
+  const wide = resolveSideLoadOptions({ enabled: true, resolution: 1024 });
+  const cancelled = new Error('ERR_CANCELLED');
+  /** 依序執行 results；Error 代表該次失敗。 */
+  const run = async (options: Partial<SideLoadOptions>, results: unknown[]) => {
+    const calls: SideLoadOptions[] = [];
+    const warnings: unknown[] = [];
+    const queue = [...results];
+    const outcome = await runWithSideFallback(
+      options,
+      async (o) => {
+        calls.push(o);
+        const r = queue.shift();
+        if (r instanceof Error) throw r;
+        return r;
+      },
+      { isCancelled: (e) => e === cancelled, onFallback: (e) => warnings.push(e) },
+    ).then(
+      (value) => ({ value }),
+      (error: unknown) => ({ error }),
+    );
+    return { outcome, calls, warnings };
+  };
+
+  it('成功（含素材全缺而只回正面圖）：只執行一次，不警告', async () => {
+    expect(await run(wide, ['ok'])).toEqual({ outcome: { value: 'ok' }, calls: [wide], warnings: [] });
+  });
+
+  it.each(['缺一張', '合成失敗', '載入 44 槽失敗'])('%s：警告一次，改以正面圖再試一次', async (message) => {
+    const e = new Error(message);
+    expect(await run(wide, [e, 'front'])).toEqual({ outcome: { value: 'front' }, calls: [wide, off], warnings: [e] });
+  });
+
+  it('同步拋錯也會退回正面圖', async () => {
+    const seen: boolean[] = [];
+    const value = await runWithSideFallback(
+      wide,
+      (o) => {
+        seen.push(o.enabled);
+        if (o.enabled) throw new Error('mount');
+        return Promise.resolve('front');
+      },
+      { isCancelled: () => false, onFallback: () => undefined },
+    );
+    expect([value, ...seen]).toEqual(['front', true, false]);
+  });
+
+  it('已取消：不重試、不警告，原樣拋出', async () => {
+    expect(await run(wide, [cancelled, 'x'])).toEqual({ outcome: { error: cancelled }, calls: [wide], warnings: [] });
+  });
+
+  it('正面圖也失敗：拋出正面的錯誤，不再重試；重試時取消照取消處理', async () => {
+    const [first, second] = [new Error('side'), new Error('front')];
+    expect(await run(wide, [first, second, 'x'])).toEqual({ outcome: { error: second }, calls: [wide, off], warnings: [first] });
+    expect((await run(wide, [first, cancelled, 'x'])).outcome).toEqual({ error: cancelled });
+  });
+
+  it('側面圖本來就關閉：失敗時不重試', async () => {
+    const e = new Error('front');
+    expect(await run({}, [e, 'x'])).toEqual({ outcome: { error: e }, calls: [resolveSideLoadOptions()], warnings: [] });
   });
 });
