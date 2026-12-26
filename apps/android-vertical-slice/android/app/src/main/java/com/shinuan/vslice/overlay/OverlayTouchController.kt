@@ -15,6 +15,7 @@ import kotlin.math.max
  * - ACTION_DOWN 記錄起始 rawX/rawY 與 LayoutParams.x/y。
  * - 移動超過 max(touchSlop, 8dp) 進入拖曳，updateViewLayout，座標夾持在 [boundsProvider] 回傳的可視範圍內。
  * - 未進入拖曳的 ACTION_UP 視為輕點，呼叫 [onTap]（摸頭回饋，純視覺不寫存檔）。
+ * - 放手呼叫 [onDragEnd]；手勢被取消（第二指、系統取消）呼叫 [onDragCancel]（#370 小房子只在放手時回家）。
  * - 視窗不加 FLAG_NOT_TOUCHABLE，因此可直接收到觸控。
  */
 class OverlayTouchController(
@@ -28,8 +29,12 @@ class OverlayTouchController(
   private val onDragStart: () -> Unit = {},
   /** 拖曳中每次移動，傳入夾持後的視窗左上角 (x, y) px。 */
   private val onDragMove: (x: Int, y: Int) -> Unit = { _, _ -> },
-  /** 拖曳結束（UP／CANCEL）時呼叫一次。 */
+  /** 放手結束拖曳時呼叫一次。 */
   private val onDragEnd: () -> Unit = {},
+  /** 拖曳被取消時呼叫一次（不呼叫 [onDragEnd]）。 */
+  private val onDragCancel: () -> Unit = {},
+  /** 拖曳中手指的螢幕座標 px。 */
+  private val onDragFinger: (x: Float, y: Float) -> Unit = { _, _ -> },
 ) : View.OnTouchListener {
   private val slopPx: Float =
     max(ViewConfiguration.get(view.context).scaledTouchSlop.toFloat(), 8f * view.resources.displayMetrics.density)
@@ -38,7 +43,7 @@ class OverlayTouchController(
   private var downRawY = 0f
   private var startX = 0
   private var startY = 0
-  private val stream = OverlayTouchStream(slopPx, onDragStart, onDragEnd)
+  private val stream = OverlayTouchStream(slopPx, onDragStart, onDragEnd, onDragCancel)
 
   /** 手指是否還按在貓身上（含尚未成為拖曳的長按）。 */
   var isPressed = false
@@ -65,6 +70,7 @@ class OverlayTouchController(
       onMove = {
         moveTo(startX + dx.toInt(), startY + dy.toInt())
         onDragMove(params.x, params.y)
+        onDragFinger(event.rawX, event.rawY)
       },
       onTap = { if (v.width > 0 && v.height > 0) onTap(event.x / v.width, event.y / v.height) },
     )
@@ -89,6 +95,7 @@ internal class OverlayTouchStream(
   slop: Float,
   private val onDragStart: () -> Unit,
   private val onDragEnd: () -> Unit,
+  private val onDragCancel: () -> Unit = onDragEnd,
 ) {
   private val gesture = OverlayGesture(slop)
 
@@ -107,7 +114,7 @@ internal class OverlayTouchStream(
         onMove()
       }
       Result.END -> onDragEnd()
-      Result.CANCEL_DRAG -> onDragEnd()
+      Result.CANCEL_DRAG -> onDragCancel()
       Result.TAP -> onTap()
       Result.CANCEL, Result.NONE -> Unit
     }

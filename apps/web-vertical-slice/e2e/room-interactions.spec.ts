@@ -92,7 +92,18 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
     await expect(id('home-feedback')).toHaveText(full);
     await page.screenshot({ path: info.outputPath(action + '.png') });
   }
+  // 狀態列展開：面板浮在房間上，不推動房間；再點收合。
+  // 比文件座標：點擊前 Playwright 可能自動捲動頁面，視窗座標會跟著變。
+  const stagePageTop = () => id('home-stage').evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  const stageTop = await stagePageTop();
+  await id('home-status').click();
+  await expect(id('home-status')).toHaveAttribute('aria-expanded', 'true');
+  await expect(id('home-status-panel')).toContainText(/^.+飽食\d+水分\d+心情\d+健康\d+/);
   await expect(id('home-streak')).toContainText('餵食✓ 喝水✓ 陪伴✓');
+  expect(await stagePageTop()).toBe(stageTop);
+  await page.screenshot({ path: info.outputPath('status-panel.png') });
+  await id('home-status').click();
+  await expect(id('home-status-panel')).toHaveCount(0);
   // 點碗：顯示新鮮度與份數；倒掉後變空碗、沒有倒掉按鈕。
   await id('btn-food_bowl').click();
   await expect(id('bowl-panel')).toContainText('飼料・還很新鮮');

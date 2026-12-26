@@ -29,8 +29,6 @@ import {
   catRoomRect,
   createHomeDrag,
   cueRoomRect,
-  formatNeedsLine,
-  formatStreakLine,
   furnitureImageRect,
   homeBowls,
   homeCueIcon,
@@ -41,6 +39,7 @@ import {
   isBallRolling,
   isHomeSleeping,
   isOnCat,
+  onDragStart,
   propShadowLayers,
   toStageRect,
   visiblePropImage,
@@ -61,6 +60,7 @@ import {
 import type { OverlayState, PerchGridPresetId } from '../overlay/overlay-bridge';
 import { BODY_LAYOUT_OFFSETS, resolveBodyVariant } from '../view-model/snapshot-layout';
 import { HomeDoorArt } from './home-door';
+import { HomeStatusFrame } from './home-status-bar';
 import { useStageSlots } from './hooks';
 import { Button, COLORS, ErrorBox, styles as ui } from './ui';
 
@@ -189,8 +189,6 @@ export function StageBox(props: {
   onBowlButton?: (button: BowlButtonId) => void;
   /** 牆角家門；未提供時不畫。沒有 onPress 時不能切換。 */
   door?: { locked: boolean; onPress?: () => void };
-  /** 房間左上角標題。 */
-  title: string;
 }): React.JSX.Element {
   const [contentWidth, setContentWidth] = React.useState(0);
   const stage = homeStageSize(contentWidth);
@@ -307,11 +305,6 @@ export function StageBox(props: {
             <Image source={cue} style={s.cueImage} resizeMode="contain" />
           </View>
         </CatLayer>}
-        <View pointerEvents="none" style={s.titleBox}>
-          <Text style={s.title} testID="home-name" numberOfLines={1} maxFontSizeMultiplier={1.2}>
-            {props.title} 的家
-          </Text>
-        </View>
         {panel === null ? null : (
           <View pointerEvents="box-none" style={[...at(BOWL_PANEL_RECT), s.panelArea]}>
             <View style={s.panel} testID="bowl-panel">
@@ -358,7 +351,7 @@ export function HomeScreen(props: {
   onWater: () => void;
   /** #370：切換家門；參數為要設成的上鎖狀態。 */
   onDoor?: (locked: boolean) => void;
-  /** #323 PR-2：需求與積分（整數文字列）；尚無 GameState 時為 null。 */
+  /** 狀態列的需求與積分（#380）；尚無 GameState 時為 null，不顯示狀態列。 */
   needs?: NeedsAndCoins | null;
   /** 貓碗、食性與連續照顧（#350）；尚無 GameState 時為 null。 */
   care: HomeCareView | null;
@@ -374,6 +367,12 @@ export function HomeScreen(props: {
   const { home, overlay } = props;
   const off = homeInteractionDisabled(props.futureLocked === true);
   const away = overlay !== undefined && (overlay.state.phase === 'running' || overlay.state.phase === 'stopping');
+  const [statusOpen, setStatusOpen] = React.useState(false);
+  // 出門或回家時收合。
+  React.useEffect(() => setStatusOpen(false), [away]);
+  const status = { name: props.name, needs: props.needs ?? null, streak: props.care?.streak ?? null, open: statusOpen, onToggle: () => setStatusOpen(v => !v) };
+  // 拖起貓就收合，貓才不會被面板蓋住。
+  const drag = onDragStart(props.drag, () => setStatusOpen(false));
   // 家門只在能放養的手機版出現。
   const doorLocked = overlay === undefined ? undefined : props.care?.doorLocked;
   const door = doorLocked === undefined ? undefined : {
@@ -383,10 +382,7 @@ export function HomeScreen(props: {
   if (away && overlay) {
     // D2：放養中暫停室內舞台，同一隻貓不同時出現在室內與桌面。
     return (
-      <View>
-        <Text style={ui.heading} testID="home-name">
-          {props.name} 的家
-        </Text>
+      <HomeStatusFrame {...status}>
         <View style={s.awayBox}>
           <Text style={ui.heading} testID="overlay-away-text">
             {props.name} 正在手機桌面玩耍中
@@ -401,27 +397,17 @@ export function HomeScreen(props: {
         <Button label="去桌面看牠" testID="btn-overlay-desktop" variant="secondary" onPress={overlay.onGoDesktop} style={s.actionBtn} />
         <GridControls overlay={overlay} />
         {overlay.state.error ? <ErrorBox message={overlay.state.error} testID="overlay-error" /> : null}
-      </View>
+      </HomeStatusFrame>
     );
   }
   return (
-    <View>
-      <StageBox title={props.name} view={props.kitten} stageRef={props.stageRef} catPosition={props.catPosition} snapshot={props.snapshot} onState={props.onState} onStageRect={props.onStageRect} onPress={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPet} home={home}
-        drag={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.drag}
+    <HomeStatusFrame {...status}>
+      <StageBox view={props.kitten} stageRef={props.stageRef} catPosition={props.catPosition} snapshot={props.snapshot} onState={props.onState} onStageRect={props.onStageRect} onPress={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPet} home={home}
+        drag={homeStageTapDisabled(props.futureLocked === true) ? undefined : drag}
         care={props.care} onBowl={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onBowl} onPlay={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPlay} onBowlButton={props.onBowlButton} door={door} />
       <Text style={s.feedback} testID="home-feedback">
         {homeFeedbackText(home, props.care) ?? ' '}
       </Text>
-      {props.needs ? (
-        <Text style={ui.secondary} testID="home-needs">
-          {formatNeedsLine(props.needs)}
-        </Text>
-      ) : null}
-      {props.care ? (
-        <Text style={ui.secondary} testID="home-streak">
-          {formatStreakLine(props.care.streak)}
-        </Text>
-      ) : null}
       {props.notice ? <ErrorBox message={props.notice} testID="home-notice" /> : null}
       <View style={s.row}>
         <Button label={HOME_ACTION_LABELS.pet} testID="btn-pet" onPress={() => props.onPet()} disabled={off.pet} style={s.actionBtn} />
@@ -441,7 +427,7 @@ export function HomeScreen(props: {
         </View>
       ) : null}
       {overlay?.state.error ? <ErrorBox message={overlay.state.error} testID="overlay-error" /> : null}
-    </View>
+    </HomeStatusFrame>
   );
 }
 
@@ -497,8 +483,6 @@ const s = StyleSheet.create({
   panelText: { fontSize: 16, fontWeight: '700', color: COLORS.text },
   cueImage: { width: '100%', height: '100%' },
   stage: { alignSelf: 'center', backgroundColor: COLORS.card, borderRadius: 14, overflow: 'hidden' },
-  titleBox: { position: 'absolute', top: 3, left: 6, maxWidth: '80%', backgroundColor: 'rgba(253, 246, 230, 0.8)', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 0 },
-  title: { fontSize: 16, lineHeight: 22, fontWeight: '700', color: COLORS.text },
   overlay: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   feedback: { fontSize: 16, color: COLORS.text, minHeight: 28, marginVertical: 6, textAlign: 'center' },
   actionBtn: { marginRight: 8, marginTop: 6 },

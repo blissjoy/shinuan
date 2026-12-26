@@ -2,12 +2,15 @@ package com.shinuan.vslice.overlay
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.PixelFormat
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.util.Base64
 import android.util.Log
+import android.view.View
+import android.view.WindowManager
 import androidx.core.content.ContextCompat
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.LifecycleEventListener
@@ -36,29 +39,30 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
     ctx.addLifecycleEventListener(this)
   }
 
+  private val mainHandler = Handler(Looper.getMainLooper())
+
   // #370：只在 App 於背景且行程仍在時以行程內計時通知 JS；不喚醒裝置，休眠期間順延。
-  private val slotHandler = Handler(Looper.getMainLooper())
   private val slotTick = object : Runnable {
     override fun run() {
       emitToJs(EVENT_OUTING_SLOT, null)
-      slotHandler.postDelayed(this, OutingSlot.msUntilNext(System.currentTimeMillis()))
+      mainHandler.postDelayed(this, OutingSlot.msUntilNext(System.currentTimeMillis()))
     }
   }
 
   override fun onHostPause() {
-    slotHandler.removeCallbacks(slotTick)
-    slotHandler.postDelayed(slotTick, OutingSlot.msUntilNext(System.currentTimeMillis()))
+    mainHandler.removeCallbacks(slotTick)
+    mainHandler.postDelayed(slotTick, OutingSlot.msUntilNext(System.currentTimeMillis()))
   }
 
-  override fun onHostResume() = slotHandler.removeCallbacks(slotTick)
+  override fun onHostResume() = mainHandler.removeCallbacks(slotTick)
 
-  override fun onHostDestroy() = slotHandler.removeCallbacks(slotTick)
+  override fun onHostDestroy() = mainHandler.removeCallbacks(slotTick)
 
   private var standaloneCalibration: GridCalibrationOverlay? = null
 
   override fun invalidate() {
     ctx.removeLifecycleEventListener(this)
-    slotHandler.removeCallbacks(slotTick)
+    mainHandler.removeCallbacks(slotTick)
     standaloneCalibration?.dismiss()
     standaloneCalibration = null
     if (reactContextRef?.get() === ctx) reactContextRef = null
@@ -161,7 +165,7 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
   }
 
   /**
-   * @param configJson `{ "kittenId": string, "kittenName": string, "sizeDp"?: number(預設136，64..240), "initialCoreAnimIndex"?: number(預設0), "presetId"?: "4x5"|"4x6"|"5x6"(預設沿用目前，初始 4x6), "body"?: { "shapeIndex": number, "otherDy": number, "torsoDy": number }(預設一般體型；位移為畫布比例) }`
+   * @param configJson `{ "kittenId": string, "kittenName": string, "sizeDp"?: number(預設136，64..240), "initialCoreAnimIndex"?: number(預設0), "presetId"?: "4x5"|"4x6"|"5x6"(預設沿用目前，初始 4x6), "statusText"?: string(通知內文), "body"?: { "shapeIndex": number, "otherDy": number, "torsoDy": number }(預設一般體型；位移為畫布比例) }`
    * 須先呼叫 prepareOverlayAssets。未授權 SYSTEM_ALERT_WINDOW 時 reject E_OVERLAY_PERMISSION。
    */
   @ReactMethod
@@ -187,11 +191,43 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
       val intent = Intent(ctx, CatOverlayService::class.java)
         .setAction(CatOverlayService.ACTION_START)
         .putExtra(CatOverlayService.EXTRA_CONFIG, configJson)
-      ContextCompat.startForegroundService(ctx, intent)
-      promise.resolve(null)
+      try {
+        ContextCompat.startForegroundService(ctx, intent)
+        promise.resolve(null)
+      } catch (e: IllegalStateException) {
+        Log.i(TAG, "背景啟動被拒，改為先顯示懸浮窗再啟動：${e.message}")
+        mainHandler.post { startWithVisibleWindow(intent, promise) }
+      }
     } catch (e: Exception) {
       promise.reject("E_OVERLAY", "startOverlay 失敗：${e.message}", e)
     }
+  }
+
+  /**
+   * Android 15 起，App 須已有看得見的懸浮窗才能自背景啟動前景服務（#370 背景中進入新時段）。
+   * 先放一個 1 px、不接收觸控的懸浮窗再啟動，貓的懸浮窗出現後移除；仍被拒時貓留在家。
+   */
+  private fun startWithVisibleWindow(intent: Intent, promise: Promise) {
+    val wm = ctx.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+    val anchor = View(ctx)
+    val remove = Runnable { runCatching { wm.removeView(anchor) } }
+    val start = Runnable {
+      try {
+        ContextCompat.startForegroundService(ctx, intent)
+        promise.resolve(null)
+      } catch (e: Exception) {
+        promise.reject("E_OVERLAY", "startOverlay 失敗：${e.message}", e)
+      }
+      mainHandler.postDelayed(remove, ANCHOR_KEEP_MS)
+    }
+    try {
+      val flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+      wm.addView(anchor, WindowManager.LayoutParams(1, 1, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, flags, PixelFormat.TRANSLUCENT))
+    } catch (e: Exception) {
+      promise.reject("E_OVERLAY", "startOverlay 失敗：${e.message}", e)
+      return
+    }
+    mainHandler.postDelayed(start, ANCHOR_SHOW_MS)
   }
 
   @ReactMethod
@@ -290,6 +326,12 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
     Handler(Looper.getMainLooper()).post { CatOverlayService.deliverBridgeReply(replyJson) }
   }
 
+  /** 放養通知內文；轉主執行緒交給執行中的 Service，不在時忽略。 */
+  @ReactMethod
+  fun updateStatusText(text: String) {
+    Handler(Looper.getMainLooper()).post { CatOverlayService.updateStatusText(text) }
+  }
+
   // NativeEventEmitter 需要
   @ReactMethod
   fun addListener(eventName: String) {}
@@ -328,6 +370,10 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
     const val EVENT_BEHAVIOR_REQUEST = "ShinuanBehaviorRequest"
     const val EVENT_OUTING_SLOT = "ShinuanOutingSlot"
     private const val TAG = "OverlayModule"
+    /** 懸浮窗加入後，等系統認定為看得見再啟動服務。 */
+    private const val ANCHOR_SHOW_MS = 500L
+    /** 服務啟動後保留到貓的懸浮窗出現。 */
+    private const val ANCHOR_KEEP_MS = 2000L
     private val SAFE_UNIQUE_NAME = Regex("^[A-Za-z0-9_-]+$")
     private val RES_NAME = Regex("^[a-z0-9_]+$")
 

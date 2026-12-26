@@ -32,7 +32,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { releaseComposeCaches } from './compositing/compose-service';
 import { DiagnosticsPanel } from './components/DiagnosticsPanel';
 import { CorruptRecordNotice, TestModeBanner, TestToolsSection } from './components/r1-ui';
-import { Button, ErrorBanner, TopBar } from './components/ui';
+import { Button, ErrorBanner, PageActions, TopBar } from './components/ui';
 import { withCatRoomMock } from './debug/cat-room-mock';
 import { withEasterEggMock } from './debug/litter-egg-mock';
 import { VS_DEBUG, logGameSession, notifyDebug } from './debug/vs-debug';
@@ -531,9 +531,13 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
       break;
   }
 
+  const title = screen === 'CONFIRM_PAIRING' ? '拾起你我緣分' : SCREEN_TITLES[screen];
+  const pageActions = { dataSource: flow.dataSource, onReset: testToolsAllowed ? () => void reset() : undefined, disabled: locked };
+  // 首頁不顯示標題列，狀態列在最上方（#380）；頁面名稱仍給螢幕報讀。
+  const noTitleBar = screen === 'ADOPTED';
   return (
     <div className="app-column" data-testid="app" data-screen={screen} data-busy={locked ? '1' : '0'}>
-      <TopBar title={screen === 'CONFIRM_PAIRING' ? '拾起你我緣分' : SCREEN_TITLES[screen]} onBack={backAllowed[screen] ?? null} dataSource={flow.dataSource} {...(testToolsAllowed ? { onReset: () => void reset() } : {})} disabled={locked} />
+      {noTitleBar ? <h1 className="visually-hidden" data-testid="screen-title">{title}</h1> : <TopBar title={title} onBack={backAllowed[screen] ?? null} {...pageActions} />}
       {testToolsAllowed && testMode ? <TestModeBanner /> : null}
       {corrupt !== null ? <CorruptRecordNotice reason={corrupt} disabled={busy} onClear={() => void clearCorrupt()} /> : null}
       {error && screen !== 'NAMING' ? <ErrorBanner message={error} testId="flow-error" /> : null}
@@ -601,6 +605,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
           </fieldset>
         ) : null}
       </DiagnosticsPanel>
+      {noTitleBar && <PageActions {...pageActions} />}
     </div>
   );
 }

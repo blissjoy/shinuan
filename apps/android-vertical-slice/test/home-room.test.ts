@@ -1,5 +1,5 @@
 /** 手機首頁引用的房間素材須與 @shinuan/pet-session 一致（#333、#350）；版面數值測試在 packages/pet-session/test/。 */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { HOME_BACKGROUND_PATHS, HOME_DOOR_PATHS, HOME_FURNITURE, HOME_PROPS, propImagePath } from '@shinuan/pet-session';
@@ -69,5 +69,70 @@ describe('家門（#370）', () => {
     expect(at('<HomeDoorArt')).toBeLessThan(at('<CatStage ref='));
     expect(uiSource).toMatch(/<CatGrab style=\{at\(HOME_DOOR_RECT\)\}[^\n]*\n\s*<Pressable disabled=\{!door\.onPress\} style=\{StyleSheet\.absoluteFill\}/);
     expect(uiSource).toContain('onPress: homeStageTapDisabled(props.futureLocked === true) ? undefined : () => props.onDoor?.(!doorLocked)');
+  });
+});
+
+describe('狀態列（#380）', () => {
+  const bar = readFileSync(join(import.meta.dirname, '..', 'src', 'screens', 'home-status-bar.tsx'), 'utf8');
+
+  it('首頁與放養畫面都用同一個狀態列包住內容，並取代舊文字列', () => {
+    expect(uiSource.match(/<HomeStatusFrame \{\.\.\.status\}>/g)).toHaveLength(2);
+    expect(uiSource.match(/<\/HomeStatusFrame>/g)).toHaveLength(2);
+    expect(uiSource).not.toMatch(/home-needs|home-streak|\} 的家/);
+  });
+
+  it('拖起貓、出門或回家時收合', () => {
+    expect(uiSource).toContain('onDragStart(props.drag, () => setStatusOpen(false))');
+    expect(uiSource).toContain('? undefined : drag}');
+    expect(uiSource).toContain('React.useEffect(() => setStatusOpen(false), [away]);');
+  });
+
+  it('整列是一個有展開狀態的按鈕，高度至少 44；面板絕對定位且排在內容之後，蓋住底下的點擊', () => {
+    expect(bar.match(/<Pressable /g)).toHaveLength(1);
+    expect(bar).toMatch(/accessibilityRole="button" accessibilityLabel=\{homeStatusLabel\(status\)\} accessibilityState=\{\{ expanded: props\.open \}\}/);
+    expect(Number(/BAR_HEIGHT = (\d+)/.exec(bar)?.[1])).toBeGreaterThanOrEqual(44);
+    expect(bar.indexOf('testID="home-status-panel"')).toBeGreaterThan(bar.indexOf('{props.children}'));
+    expect(bar).toMatch(/panel: \{[^}]*position: 'absolute'/);
+    expect(bar).not.toContain('pointerEvents');
+  });
+
+  it('貓的名字在展開面板第一行', () => {
+    expect(uiSource).toContain('const status = { name: props.name, ');
+    expect(bar).toMatch(/style=\{s\.panel\}>\s*<CatSection name=\{props\.name\}/);
+    expect(bar).toMatch(/style=\{s\.section\}>\s*<Text [^>]*testID="home-name"[^>]*>\{props\.name\}<\/Text>/);
+  });
+
+  it('首頁不顯示標題列：避開系統狀態列、名稱留給報讀，資料來源與重置在最下方', () => {
+    const app = readFileSync(join(import.meta.dirname, '..', 'src', 'App.tsx'), 'utf8');
+    const ui = readFileSync(join(import.meta.dirname, '..', 'src', 'screens', 'ui.tsx'), 'utf8');
+    expect(app).toContain("const noTitleBar = screen === 'ADOPTED';");
+    expect(app).toContain('<StatusBar barStyle="dark-content" />');
+    expect(app).toMatch(/\{noTitleBar \? \(\s+<HiddenTitle title=\{SCREEN_TITLES\[screen\]\} \/>\s+\) : \([\s\S]*?<TopBar /);
+    expect(app).toMatch(/<\/DiagnosticsPanel>\s+\{noTitleBar \? \(\s+<View pointerEvents=\{locked \? 'none' : 'auto'\}>\s+<PageFooter dataSource=\{flow\.dataSource\} onReset=\{onReset\} \/>/);
+    expect(ui).toMatch(/style=\{styles\.hiddenTitle\} accessibilityRole="header"/);
+    expect(ui.match(/onPress=\{props\.onReset\} testID="btn-reset"/g)).toHaveLength(2);
+  });
+
+  it('避開系統列只在原生內容容器做一次，底色同頁面底色', () => {
+    const src = join(import.meta.dirname, '..', 'src');
+    const main = join(import.meta.dirname, '..', 'android', 'app', 'src', 'main');
+    for (const file of readdirSync(src, { recursive: true, encoding: 'utf8' }).filter((f) => /\.tsx?$/.test(f))) {
+      expect(readFileSync(join(src, file), 'utf8'), file).not.toMatch(/StatusBar\.currentHeight|belowStatusBar/);
+    }
+    const activity = readFileSync(join(main, 'java', 'com', 'shinuan', 'vslice', 'MainActivity.kt'), 'utf8');
+    expect(activity).toContain('WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()');
+    expect(activity).toContain('view.setPadding(bars.left, bars.top, bars.right, bars.bottom)');
+    expect(activity).toContain('.setInsets(types, Insets.NONE)');
+    expect(activity).toContain('content.setBackgroundColor(ContextCompat.getColor(this, R.color.paper))');
+    const tokens = JSON.parse(readFileSync(join(repoRoot, 'content', 'ui', 'ui-tokens.v1.json'), 'utf8')) as { colors: Record<string, string> };
+    expect(readFileSync(join(main, 'res', 'values', 'colors.xml'), 'utf8')).toContain(`<color name="paper">${tokens.colors['color.bg.paper']}</color>`);
+  });
+
+  it('文字都限制放大倍率、圖示檔存在、不自行判斷門檻', () => {
+    for (const tag of bar.match(/<Text\b[^>]*>/g)!) expect(tag).toContain('maxFontSizeMultiplier={MAX_FONT_SCALE}');
+    const icons = [...bar.matchAll(/require\('\.\.\/\.\.\/\.\.\/\.\.\/([^']+)'\)/g)].map((m) => m[1]!);
+    expect(icons).toHaveLength(5);
+    for (const p of icons) expect(existsSync(join(repoRoot, p)), p).toBe(true);
+    expect(bar).not.toMatch(/BEHAVIOR_CONSTANTS|\.value\s*[<>]/);
   });
 });

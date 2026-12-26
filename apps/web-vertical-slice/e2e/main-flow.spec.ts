@@ -130,7 +130,50 @@ test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）
   watch.step = 'home';
   // Home：只播 idle
   await expect(page.getByTestId('screen-home')).toBeVisible();
+  // 不顯示標題列（#380）：頁面名稱仍讀得到、狀態列在最上方、重置在最下方；名字在展開面板。
+  await expect(page.getByRole('heading', { level: 1, name: '我的貓家' })).toHaveCount(1);
+  await expect(page.locator('.topbar')).toHaveCount(0);
+  const barBox = (await page.getByTestId('home-status').boundingBox())!;
+  expect(barBox.y + barBox.height).toBeLessThanOrEqual((await page.getByTestId('home-stage').boundingBox())!.y);
+  expect((await page.getByTestId('btn-reset').boundingBox())!.y).toBeGreaterThan((await page.getByTestId('btn-home-pet').boundingBox())!.y);
+  // 窄畫面、字級 1.3 倍、大積分：長條至少 24px、列高不變、不水平捲動、重置按鈕不折行。
+  const viewport = page.viewportSize()!;
+  for (const width of [320, 360]) {
+    await page.setViewportSize({ width, height: viewport.height });
+    for (const scale of [1, 1.3]) {
+      const layout = await page.evaluate((scale) => {
+        const bar = document.querySelector<HTMLElement>('[data-testid="home-status"]')!;
+        const reset = document.querySelector<HTMLElement>('[data-testid="btn-reset"]')!;
+        const scaled = [bar, reset];
+        const sizes = scaled.map((el) => parseFloat(getComputedStyle(el).fontSize));
+        scaled.forEach((el, i) => (el.style.fontSize = `${sizes[i]! * scale}px`));
+        const coins = [...bar.childNodes].find((n) => n.nodeType === Node.TEXT_NODE)!;
+        const before = coins.textContent;
+        coins.textContent = '999999';
+        const range = document.createRange();
+        range.selectNodeContents(reset);
+        const result = {
+          tracks: [...bar.querySelectorAll('.home-status-track')].map((el) => el.getBoundingClientRect().width),
+          height: bar.getBoundingClientRect().height,
+          overflow: Math.max(document.documentElement.scrollWidth - document.documentElement.clientWidth, bar.scrollWidth - bar.clientWidth),
+          resetLines: new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size,
+        };
+        coins.textContent = before;
+        scaled.forEach((el) => (el.style.fontSize = ''));
+        return result;
+      }, scale);
+      expect(layout.tracks).toHaveLength(4);
+      for (const track of layout.tracks) expect(track).toBeGreaterThanOrEqual(24);
+      expect(layout.height).toBe(44);
+      expect(layout.overflow).toBeLessThanOrEqual(0);
+      expect(layout.resetLines).toBe(1);
+    }
+  }
+  await page.setViewportSize(viewport);
+  await page.getByTestId('home-status').click();
   await expect(page.getByTestId('adopted-name')).toHaveText('小黑糖');
+  await page.getByTestId('home-status').click();
+  await expect(page.getByTestId('home-status-panel')).toHaveCount(0);
   expect(await waitStageSettled(page)).toBe('ready');
   const home = await vs(page, (api) => ({ flow: api.getFlowState(), stage: api.getStage(), stats: api.getStageStats() }));
   expect(home.flow.step).toBe('ADOPTED');

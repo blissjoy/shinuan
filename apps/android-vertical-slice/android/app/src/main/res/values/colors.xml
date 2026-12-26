@@ -1,0 +1,4 @@
+<resources>
+    <!-- 同 content/ui/ui-tokens.v1.json 的 color.bg.paper：系統列底下的底色。 -->
+    <color name="paper">#FDF6E6</color>
+</resources>

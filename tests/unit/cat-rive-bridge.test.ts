@@ -1287,7 +1287,8 @@ describe('AC-5 Rive 匯入計畫（真實 assets/cats/exotic_flat_face/manifest.
   /** Repo 內尚不存在之懸空目標（頂層目錄名唯一，便於斷言未被建立）。 */
   const DANGLING_IN_REPO_TOP = '__b01_r3_dangling_target__';
   const danglingInRepo = join(REPO_ROOT, DANGLING_IN_REPO_TOP, 'missing-out');
-  const repoTopSnapshot = (): string[] => readdirSync(REPO_ROOT).sort();
+  // test-results 由其他並行的測試檔建立，不在比對範圍。
+  const repoTopSnapshot = (): string[] => readdirSync(REPO_ROOT).filter((n) => n !== 'test-results').sort();
   const bridgeSnapshot = (): string[] => readdirSync(join(REPO_ROOT, 'packages', 'cat-rive-bridge')).sort();
 
   it('B-01 R3 情境 1：懸空連結指向 Repo 內尚不存在目標（連結本身與其下不存在子路徑）→ canonical 落於 Repo 內、CLI 退出碼 2 拒寫、Repo 零寫入', () => {

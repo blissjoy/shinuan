@@ -57,6 +57,85 @@ describe('懸浮窗 WindowManager 紅線（AC-6）', () => {
   });
 });
 
+describe('拖進小房子回家（#370）', () => {
+  const house = readFileSync(join(overlayDir, 'HomeHouseOverlay.kt'), 'utf8');
+
+  it('只有放手且顯示「放手就回家」才回家；取消、關螢幕、旋轉、服務結束只移除', () => {
+    expect(service).toMatch(/onDragEnd = \{\s+if \(homeHouse\?\.release\(\) == true\) goHomeByDrag\(\)/);
+    expect(service).toMatch(/onDragCancel = \{\s+homeHouse\?\.hide\(\)\s+if/);
+    expect(service).toMatch(/ACTION_SCREEN_OFF -> \{[\s\S]*?homeHouse\?\.hide\(\)[\s\S]*?ACTION_USER_PRESENT/);
+    expect(/private fun handleScreenChange\(\) \{[\s\S]*?\n {2}\}/.exec(service)![0]).toContain('homeHouse?.hide()');
+    expect(/override fun onDestroy\(\) \{[\s\S]*?\n {2}\}/.exec(service)![0]).toContain('homeHouse?.detach()');
+  });
+
+  it('小房子不接收觸控、不取得焦點，且先於貓的視窗加入', () => {
+    expect(house).toContain('FLAG_NOT_TOUCHABLE');
+    expect(house).toContain('FLAG_NOT_FOCUSABLE');
+    expect(service.indexOf('it.attach()')).toBeGreaterThan(0);
+    expect(service.indexOf('it.attach()')).toBeLessThan(service.indexOf('wm.addView(view, params)'));
+  });
+
+  it('「放手就回家」是獨立視窗：靠近時才加入而疊在貓上面，收起小房子時一併移除', () => {
+    expect(house).toContain('private val params = overlayParams()');
+    expect(house).toContain('val p = overlayParams().apply {');
+    expect(house).toMatch(/if \(target\.near\) showLabel\(\) else hideLabel\(\)/);
+    expect(house).toMatch(/windowManager\.addView\(view, p\) \}\s+\.onSuccess \{ label = view \}\s+\.onFailure \{[^}]*\}"\)\s+hide\(\)/);
+    expect(house).toContain('windowManager.removeViewImmediate(v)');
+    expect(/\n  fun hide\(\) \{[\s\S]*?\n {2}\}/.exec(house)![0]).toMatch(/hideLabel\(\)[\s\S]*?return/);
+    expect(/private inner class HouseView[\s\S]*?private inner class LabelView/.exec(house)![0]).not.toContain('drawText');
+    expect(house).not.toMatch(/\balpha\s*=/);
+  });
+
+  it('圖片由場景素材於建置時複製', () => {
+    const gradle = readFileSync(join(import.meta.dirname, '..', 'android', 'app', 'build.gradle'), 'utf8');
+    expect(gradle).toContain('file("../../../../assets/scene/props/prop_home_house.png")');
+    expect(house).toContain('IMAGE_ASSET = "prop_home_house.png"');
+  });
+});
+
+describe('電池改回後恢復前景服務（#361）', () => {
+  it('關螢幕、解鎖與開啟 App 時都會檢查', () => {
+    expect(service).toMatch(/ACTION_SCREEN_OFF -> \{\s+restoreForegroundIfLost\(\)/);
+    expect(service).toMatch(/ACTION_USER_PRESENT -> \{\s+restoreForegroundIfLost\(\)/);
+    const activity = readFileSync(join(overlayDir, '..', 'MainActivity.kt'), 'utf8');
+    expect(activity).toMatch(/super\.onResume\(\)\s+CatOverlayService\.restoreForeground\(\)/);
+  });
+
+  it('仍為「受限制」或仍是前景服務時不重新申請；通知還在不代表仍是前景服務', () => {
+    const fn = /private fun restoreForegroundIfLost\(\) \{[\s\S]*?\n {2}\}/.exec(service)![0];
+    expect(fn).toMatch(/isBackgroundRestricted\s+\) return[\s\S]*if \(isForeground\(\)\) return\s+startForegroundCompat/);
+    expect(fn).not.toContain('activeNotifications');
+    const check = /private fun isForeground\(\): Boolean \{[\s\S]*?\n {2}\}/.exec(service)![0];
+    expect(check).toContain('return foregroundServiceType != 0');
+    expect(check).toContain('Notification.FLAG_FOREGROUND_SERVICE != 0');
+  });
+});
+
+describe('放養通知顯示四個數值（#380）', () => {
+  it('內容相同不更新；玩家滑掉後不再出現；不發聲、不重複跳出', () => {
+    const fn = /private fun onStatusText\(text: String\) \{[\s\S]*?\n {2}\}/.exec(service)![0];
+    expect(fn).toMatch(
+      /if \(text == statusText\) return\s+statusText = text[\s\S]*activeNotifications\.none \{ it\.id == NOTIFICATION_ID \}\) return\s+nm\.notify\(NOTIFICATION_ID, buildNotification\(kittenName\)\)/,
+    );
+    const build = /private fun buildNotification\([\s\S]*?\n {2}\}/.exec(service)![0];
+    expect(build).toContain('.setContentText(statusText)');
+    expect(build).toContain('BigTextStyle().bigText(statusText)');
+    expect(build).toContain('.setSilent(true)');
+    expect(build).toContain('.setOnlyAlertOnce(true)');
+  });
+
+  it('第一則通知就帶數值；沒有數值時沿用原本文字', () => {
+    expect(service).toContain('private var statusText = "點「叫牠回家」即可收回"');
+    expect(service).toMatch(/optString\("statusText"\)[^\n]*statusText = it \}[\s\S]*startForegroundCompat\(buildNotification\(name\)\)/);
+  });
+
+  it('App 收到新數值就直接更新，不等畫面重繪', () => {
+    const app = readFileSync(join(import.meta.dirname, '..', 'src', 'App.tsx'), 'utf8');
+    expect(app).toMatch(/onNeeds: \(n\) => \{\s+setNeeds\(n\);[\s\S]*?awayNotificationText\(bridgeTestControls\.displayNeeds\(n\)\);\s+overlayRef\.current\?\.setStatusText\(awayTextRef\.current\);/);
+    expect(app).toMatch(/overlayRef\.current = ctrl;\s+ctrl\.setStatusText\(awayTextRef\.current\);/);
+  });
+});
+
 describe('旋轉／尺寸變更處理（PR #251 R1）', () => {
   const engineSrc = readFileSync(join(overlayDir, 'DesktopBehaviorEngine.kt'), 'utf8');
   // #324 PR-2：可走判定（canWalkOnPlatform）已移至 L2 子套件 overlay/motion/MotionGeometry.kt
@@ -83,5 +162,18 @@ describe('旋轉／尺寸變更處理（PR #251 R1）', () => {
     expect(motionGeometrySrc).toMatch(/!isPositiveFinite\(screen\.widthPx\) \|\| !isPositiveFinite\(screen\.catWidthPx\)/);
     // 著陸判定改以正規化座標比較、不除以螢幕尺寸；需除以寬度的 walkRange 先經 canWalkOnPlatform 擋下非正尺寸
     expect(motionGeometrySrc).toMatch(/fun walkRange\([^)]*\): WalkRange\? \{\s*if \(!canWalkOnPlatform\(p, screen\)\) return null/);
+  });
+});
+
+describe('背景中出門（#370）', () => {
+  it('直接啟動被拒時，先顯示不接收觸控的 1 px 懸浮窗再啟動一次；每條路徑都有回覆且會移除', () => {
+    const kt = readFileSync(join(overlayDir, 'OverlayModule.kt'), 'utf8');
+    const start = kt.slice(kt.indexOf('fun startOverlay('), kt.indexOf('fun stopOverlay('));
+    expect(start).toMatch(/catch \(e: IllegalStateException\) \{[\s\S]*?startWithVisibleWindow\(intent, promise\)/);
+    const retry = start.slice(start.indexOf('private fun startWithVisibleWindow'));
+    expect(retry.indexOf('wm.addView(anchor')).toBeLessThan(retry.indexOf('mainHandler.postDelayed(start, ANCHOR_SHOW_MS)'));
+    expect(retry).toContain('FLAG_NOT_TOUCHABLE');
+    expect(retry.match(/promise\.(resolve|reject)\(/g)).toHaveLength(3);
+    expect(retry).toContain('mainHandler.postDelayed(remove, ANCHOR_KEEP_MS)');
   });
 });

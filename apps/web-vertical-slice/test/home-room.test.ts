@@ -1,8 +1,12 @@
+/// <reference types="vite/client" />
 /** 網頁首頁引用的房間素材須與 @shinuan/pet-session 一致（#350），且樣式表不得另寫房間座標。 */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { HOME_BACKGROUND_PATHS, HOME_FURNITURE, HOME_PROPS, propImagePath } from '@shinuan/pet-session';
+import { HOME_BACKGROUND_PATHS, HOME_FURNITURE, HOME_PROPS, HOME_STATUS_COLORS, propImagePath } from '@shinuan/pet-session';
+import { HomeStatusBar } from '../src/screens/home-status-bar';
 
 const app = join(import.meta.dirname, '..');
 const repoRoot = join(app, '..', '..');
@@ -31,5 +35,63 @@ describe('網頁首頁房間', () => {
       expect(body, selector).toBeDefined();
       expect(body, selector).not.toMatch(/\b(?:left|right|top|bottom|inset|width|height)\s*:/);
     }
+  });
+});
+
+describe('狀態列（#380）', () => {
+  const bar = readFileSync(join(app, 'src', 'screens', 'home-status-bar.tsx'), 'utf8');
+
+  it('放在房間外面的上方，並取代舊文字列；拖起貓時收合', () => {
+    const at = uiSource.indexOf('<HomeStatusBar ');
+    expect(at).toBeGreaterThan(0);
+    expect(at).toBeLessThan(uiSource.indexOf('<div ref={stageBox}'));
+    expect(uiSource).not.toMatch(/home-needs|home-streak|歡迎回家/);
+    expect(uiSource).toContain('onDragStart(props.drag, () => setStatusOpen(false))');
+  });
+
+  it('整列是一個有展開狀態的按鈕，高度沿用 44 的按鈕尺寸；面板浮在房間上', () => {
+    expect(bar.match(/<button /g)).toHaveLength(1);
+    expect(bar).toContain('aria-label={homeStatusLabel(status)} aria-expanded={open}');
+    const rule = (selector: string): string => css.split(`\n${selector} {`).at(-1)!.split('}')[0]!;
+    expect(rule('.home-status-bar')).toContain('min-height: var(--size-button-secondary);');
+    expect(rule('.home-status')).toMatch(/position: relative;[\s\S]*z-index: 1;/);
+    expect(rule('.home-status-panel')).toContain('position: absolute;');
+  });
+
+  it('長條放不下時換到圖示下方；重置按鈕整顆換行、文字不折行', () => {
+    expect(css).toMatch(/\.home-status-item \{ flex-wrap: wrap;/);
+    expect(css).toContain('.home-status-item .home-status-track { flex: 1 0 calc(var(--space-unit) * 6); }');
+    expect(css).toMatch(/\.topbar-actions \{[^}]*flex-wrap: wrap;/);
+    expect(css).toMatch(/\.topbar-actions \.link-btn \{[^}]*white-space: nowrap;/);
+  });
+
+  it('首頁不顯示標題列：名稱留給報讀，資料來源與重置在最下方', () => {
+    const page = readFileSync(join(app, 'src', 'App.tsx'), 'utf8');
+    expect(page).toContain("const noTitleBar = screen === 'ADOPTED';");
+    expect(page).toContain('{noTitleBar ? <h1 className="visually-hidden" data-testid="screen-title">{title}</h1> : <TopBar ');
+    expect(page).toMatch(/<\/DiagnosticsPanel>\s+\{noTitleBar && <PageActions \{\.\.\.pageActions\} \/>\}/);
+  });
+
+  it('實際畫出的內容：收合只有積分文字，展開第一行是名字；長條與顏色依數值', () => {
+    const render = (open: boolean): string =>
+      renderToStaticMarkup(
+        createElement(HomeStatusBar, {
+          name: '小黑糖',
+          needs: { hunger: 39, hydration: 80, mood: 94, health: 25, coins: 225 },
+          streak: { days: 1, fed: true, watered: false, interacted: true },
+          open,
+          onToggle: () => undefined,
+        }),
+      );
+    const text = (html: string): string => html.replace(/<[^>]*>/g, '');
+    const closed = render(false);
+    expect(text(closed)).toBe('225▼');
+    expect(closed).toContain('aria-label="飽食 39（偏低）、水分 80、心情 94、健康 25（危急）、積分 225" aria-expanded="false"');
+    for (const [width, level] of [['39%', 'low'], ['80%', 'ok'], ['94%', 'ok'], ['25%', 'critical']] as const) {
+      expect(closed).toContain(`style="width:${width};background-color:${HOME_STATUS_COLORS[level]}"`);
+    }
+    const opened = render(true);
+    expect(opened).toContain('aria-expanded="true"');
+    expect(text(opened)).toMatch(/^225▲小黑糖飽食39水分80心情94健康25連續照顧 1／3 天/);
   });
 });

@@ -23,8 +23,6 @@ const DAY = 24 * HOUR;
 /** 第 1 天台北 00:00；90 天跨過月底與年底。 */
 const DAY1 = Date.UTC(2026, 10, 20) - TZ * MINUTE;
 const ADOPT_AT = DAY1 + 7 * HOUR;
-/** 哈氣與冷卻的上限時間：這段時間內的摸頭、玩耍可能無效（§8.B.2）。 */
-const COOLDOWN_WINDOW = 30_000;
 const TOLERANCE = 1e-9;
 
 const LEVELS = ['low', 'normal', 'high'] as const;
@@ -64,7 +62,7 @@ function firstDifference(a: unknown, b: unknown, path = ''): string | null {
   return null;
 }
 
-/** 依 PRD §8.C.3 第 3、5 點另行計算的積分（劇本沒有照顧暫停）。 */
+/** 依 PRD §8.C.3 第 3、5 點與 §8.B 連戳冷卻另行計算的積分（劇本沒有照顧暫停）。 */
 class Ledger {
   private day = Number.NEGATIVE_INFINITY;
   private paid = 0;
@@ -72,6 +70,24 @@ class Ledger {
   private streak = 0;
   private completed = Number.NEGATIVE_INFINITY;
   private lastReward = Number.NEGATIVE_INFINITY;
+  private pokes: number[] = [];
+  private cooldownUntil = Number.NEGATIVE_INFINITY;
+
+  /** 連戳紀錄與冷卻不寫入存檔：重開或存檔失敗倒回後從頭算。 */
+  forgetPokes(): void {
+    this.pokes = [];
+    this.cooldownUntil = Number.NEGATIVE_INFINITY;
+  }
+
+  /** 10 秒內第 4 次戳起算 4 秒動畫＋15 秒冷卻；期間的戳不記錄。 */
+  private poke(now: number): void {
+    if (now < this.cooldownUntil) return;
+    this.pokes = [...this.pokes.filter((t) => t >= now - 10_000), now];
+    if (this.pokes.length > 3) {
+      this.cooldownUntil = now + 19_000;
+      this.pokes = [];
+    }
+  }
 
   apply(kind: InteractionKind, clock: AppClock): { readonly coins: number; readonly reward: number } {
     const today = localDay(clock);
@@ -81,6 +97,9 @@ class Ledger {
       this.done = { fed: false, watered: false, interacted: false };
     }
     let coins = 0;
+    if (kind === 'poke') this.poke(clock.wallMs);
+    // 冷卻中的摸摸與陪玩無效，也不算照顧。
+    if ((kind === 'pet' || kind === 'play') && clock.wallMs < this.cooldownUntil) return { coins: 0, reward: 0 };
     if (kind === 'eat') this.done.fed = true;
     else if (kind === 'water') this.done.watered = true;
     else if (kind === 'pet' || kind === 'play') {
@@ -160,8 +179,6 @@ async function play(player: PlayerId, level: Level, options: { readonly keepOpen
   let rewards = 0;
   let lastReward = Number.NEGATIVE_INFINITY;
   let coinDay = { day: localDay(clock), earned: 0 };
-  let lastPoke = Number.NEGATIVE_INFINITY;
-  let restart = false;
 
   const visits: readonly PlayerVisit[] = [...playerScript(player, DAYS, SEED), { day: DAYS, minute: 24 * 60 - 1, actions: [], gapSeconds: 0 }];
   for (const visit of visits) {
@@ -182,9 +199,9 @@ async function play(player: PlayerId, level: Level, options: { readonly keepOpen
     clock.wallMs = at;
     if (keepOpen) await app.resume();
     else {
-      if (!restart) app.leave();
+      app.leave();
       app = await openPetApp(store, clock);
-      restart = false;
+      ledger.forgetPokes();
     }
     checkState(app.state(), clock, where);
     checkCatchUp(before, app.state(), localDay(clock) !== day, where);
@@ -196,6 +213,7 @@ async function play(player: PlayerId, level: Level, options: { readonly keepOpen
       const fault = faults ? visit.fault : undefined;
       if (fault !== undefined && 'saveFailsAt' in fault && fault.saveFailsAt === i) {
         app.failNextSave();
+        ledger.forgetPokes();
         const text = JSON.stringify(savedState(store));
         expect(await app.interact(kind), step).toEqual({ ok: false, message: SAVE_FAILED_MESSAGE });
         expect(app.state(), `${step} 存檔失敗須還原`).toEqual(prev);
@@ -203,9 +221,18 @@ async function play(player: PlayerId, level: Level, options: { readonly keepOpen
         continue;
       }
       if (fault !== undefined && 'killedAtLastAction' in fault && i === visit.actions.length - 1) {
+        const saved = savedState(store);
         app.kill();
         await app.interact(kind);
-        restart = true;
+        // 在存檔當下的時刻重開，沒有時間流逝，數值須與關閉前的存檔完全相同。
+        const closedAt = clock.wallMs;
+        clock.wallMs = saved.pet.lastSimulatedAt;
+        app = await openPetApp(store, clock);
+        ledger.forgetPokes();
+        const { needs, health, coins } = saved.pet;
+        expect(app.shown().needs, `${step} 重開後的畫面數值`).toEqual({ ...needs, health, coins });
+        expect(firstDifference(saved, app.state()), `${step} 重開後須等於關閉前的存檔`).toBeNull();
+        clock.wallMs = closedAt;
         break;
       }
       const result = await app.interact(kind);
@@ -215,17 +242,7 @@ async function play(player: PlayerId, level: Level, options: { readonly keepOpen
       const reward = result.care?.reward ?? 0;
       const coins = now.pet.coins - prev.pet.coins - reward;
       const expected = ledger.apply(kind, clock);
-      if (kind === 'poke') lastPoke = clock.wallMs;
-      if (player === 'chaotic') {
-        // 連戳後的冷卻中互動無效，且存檔可能倒回：只檢查上限與間隔。
-        expect(coins === 0 || (coins === 5 && (kind === 'pet' || kind === 'play')), `${step} 積分 ${coins}`).toBe(true);
-        if (coins === 0 && (kind === 'pet' || kind === 'play') && coinDay.earned < 25 && coinDay.day === localDay(clock)) {
-          expect(clock.wallMs - lastPoke, `${step} 沒有冷卻卻沒給積分`).toBeLessThanOrEqual(COOLDOWN_WINDOW);
-        }
-        expect([0, 60], step).toContain(reward);
-      } else {
-        expect({ coins, reward }, `${step} 積分`).toEqual(expected);
-      }
+      expect({ coins, reward }, `${step} 積分`).toEqual(expected);
       if (reward > 0) {
         expect(clock.wallMs - lastReward, `${step} 連續照顧獎勵間隔`).toBeGreaterThanOrEqual(48 * HOUR);
         lastReward = clock.wallMs;
@@ -236,12 +253,10 @@ async function play(player: PlayerId, level: Level, options: { readonly keepOpen
       expect(coinDay.earned, `${step} 每日互動積分`).toBeLessThanOrEqual(25);
     }
 
-    if (!restart) {
-      const state = app.state();
-      const { needs } = app.shown();
-      expect(needs, `${where} 畫面數值`).toEqual({ ...state.pet.needs, health: state.pet.health, coins: state.pet.coins });
-      expect(firstDifference(savedState(store), state), `${where} 存檔與畫面`).toBeNull();
-    }
+    const state = app.state();
+    const { needs } = app.shown();
+    expect(needs, `${where} 畫面數值`).toEqual({ ...state.pet.needs, health: state.pet.health, coins: state.pet.coins });
+    expect(firstDifference(savedState(store), state), `${where} 存檔與畫面`).toBeNull();
     const saved = savedState(store);
     expect(identityOf(saved), `${where} 還是同一隻貓`).toEqual(identity);
     expect(app.notices, `${where} 錯誤提示`).toEqual([]);
@@ -295,6 +310,11 @@ it('長期不上線：劇本確實空了 14 天，回來後貓仍在且能救回
 });
 
 describe('固定情境', () => {
+  /** 失敗訊息：玩家、種子與第幾天（領養當天為第 1 天）。 */
+  const tag = (clock: AppClock, what: string): string => {
+    const day = localDay(clock) - localDay({ ...clock, wallMs: ADOPT_AT }) + 1;
+    return `固定情境玩家／${LEVEL_NAMES.normal}／${SEED}／第 ${day} 天 ${what}`;
+  };
   const open = async (at: number, tz = TZ) => {
     const store = new Map<string, string>();
     const clock: AppClock = { wallMs: ADOPT_AT, timezoneOffsetMinutes: TZ };
@@ -303,21 +323,26 @@ describe('固定情境', () => {
     clock.timezoneOffsetMinutes = tz;
     return { store, clock, app: await openPetApp(store, clock) };
   };
-  const earned = async (app: PetApp, kind: InteractionKind): Promise<number> => {
+  const earned = async (app: PetApp, kind: InteractionKind, where: string): Promise<number> => {
     const before = app.state().pet.coins;
     const r = await app.interact(kind);
-    expect(r.ok).toBe(true);
+    expect(r.ok, where).toBe(true);
     return app.state().pet.coins - before;
   };
 
   it('半夜跨日：23:30 用完當天互動積分，00:10 重新計算', async () => {
     const { store, clock, app } = await open(DAY1 + 23.5 * HOUR);
-    for (let i = 0; i < 5; i += 1) expect(await earned(app, 'pet')).toBe(5);
-    expect(await earned(app, 'pet')).toBe(0);
+    for (let i = 0; i < 5; i += 1) {
+      const where = tag(clock, `半夜跨日 第 ${i + 1} 次摸摸`);
+      expect(await earned(app, 'pet', where), where).toBe(5);
+    }
+    const full = tag(clock, '半夜跨日 達上限後摸摸');
+    expect(await earned(app, 'pet', full), full).toBe(0);
     app.leave();
     clock.wallMs = DAY1 + DAY + 10 * MINUTE;
     const next = await openPetApp(store, clock);
-    expect(await earned(next, 'pet')).toBe(5);
+    const nextDay = tag(clock, '半夜跨日 隔天摸摸');
+    expect(await earned(next, 'pet', nextDay), nextDay).toBe(5);
   });
 
   it('來回跨時區：不重複給獎勵，貓齡不倒退，存檔仍可開啟', async () => {
@@ -336,12 +361,12 @@ describe('固定情境', () => {
         await current.interact('pet');
         coins += current.state().pet.coins - before;
       }
-      checkState(current.state(), clock, `時區 ${tz}`);
-      expect(current.state().pet.ageInDays).toBeGreaterThanOrEqual(age);
+      checkState(current.state(), clock, tag(clock, `時區 ${tz}`));
+      expect(current.state().pet.ageInDays, tag(clock, `時區 ${tz} 貓齡`)).toBeGreaterThanOrEqual(age);
       age = current.state().pet.ageInDays;
     }
     // 前後只跨過第 1、2 兩個本地日期，互動積分最多兩天份。
-    expect(coins).toBeLessThanOrEqual(50);
+    expect(coins, tag(clock, '跨時區 互動積分合計')).toBeLessThanOrEqual(50);
   });
 
   it('時間被調回：不能互動、存檔不變；時間恢復後照常', async () => {
@@ -351,13 +376,14 @@ describe('固定情境', () => {
     const saved = JSON.stringify(savedState(store));
     clock.wallMs -= 2 * HOUR;
     const early = await openPetApp(store, clock);
-    expect(await early.interact('pet')).toEqual({ ok: false, message: CLOCK_ROLLBACK_MESSAGE });
-    expect(JSON.stringify(savedState(store))).toBe(saved);
+    expect(await early.interact('pet'), tag(clock, '時間被調回 摸摸')).toEqual({ ok: false, message: CLOCK_ROLLBACK_MESSAGE });
+    expect(JSON.stringify(savedState(store)), tag(clock, '時間被調回 存檔不變')).toBe(saved);
     early.leave();
     clock.wallMs += 3 * HOUR;
     const later = await openPetApp(store, clock);
-    expect(await earned(later, 'pet')).toBe(5);
-    expect(later.notices).toEqual([]);
+    const back = tag(clock, '時間恢復後摸摸');
+    expect(await earned(later, 'pet', back), back).toBe(5);
+    expect(later.notices, back).toEqual([]);
   });
 });
 

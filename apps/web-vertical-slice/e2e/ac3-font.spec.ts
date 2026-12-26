@@ -131,18 +131,18 @@ test('AC-3：字型 jf-openhuninn 實際載入並套用；漢字全數由該字�
   await page.getByTestId('name-input').fill('粉圓');
   await page.getByTestId('btn-confirm-name').click();
   await waitStageSettled(page);
+  await page.getByTestId('home-status').click();
   await collectText(page, chars);
   await page.getByTestId('nav-shop').click();
   await collectText(page, chars);
   await page.getByTestId('btn-back').click();
   await page.getByTestId('nav-settings').click();
   await collectText(page, chars);
-  await page.getByTestId('btn-back').click();
-  await waitStageSettled(page);
-
-  // 粗體（font.title 700，字型僅 Regular 400 → 瀏覽器合成）證據截圖
+  // 粗體（font.title 700，字型僅 Regular 400 → 瀏覽器合成）證據截圖；首頁不顯示標題（#380），在設定頁拍
   await page.getByTestId('screen-title').screenshot({ path: evidencePath('ac3', 'title-bold-synthesized.png') });
   await page.locator('.heading').first().screenshot({ path: evidencePath('ac3', 'heading-bold-synthesized.png') });
+  await page.getByTestId('btn-back').click();
+  await waitStageSettled(page);
 
   const cmap = readCmap(FONT_FILE);
   const all = [...chars].sort();

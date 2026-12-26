@@ -9,7 +9,7 @@
  * - 沒有可用 session（含存檔版本較新）回安全 `idle`，不計分；結算例外回上一個有效決策。
  */
 import { mapTouchToStimulus } from '@shinuan/motion-physics/orchestration';
-import { composeRive, readSnapshot, type BehaviorSnapshot, type BridgeOps, type GameSession, type SessionActionResult, type SessionHost } from '@shinuan/pet-session';
+import { composeRive, createDoubleTap, readSnapshot, type BehaviorSnapshot, type BridgeOps, type GameSession, type SessionActionResult, type SessionHost } from '@shinuan/pet-session';
 import {
   BRIDGE_SCHEMA_VERSION,
   parseRequest,
@@ -22,8 +22,6 @@ import {
 
 /** 時鐘倒退超過此值即重建行為狀態（契約 §7.3 第 3 點初值）。 */
 export const ROLLBACK_RESET_MS = 5000;
-/** 雙擊頭部的時間窗，含端點（PRD §8.B.1-A）。 */
-export const DOUBLE_TAP_WINDOW_MS = 800;
 /** 冪等快取保留筆數。 */
 const REPLY_CACHE_LIMIT = 32;
 
@@ -73,8 +71,8 @@ export function createBehaviorBridgeHandler(deps: BehaviorBridgeHandlerDeps): Be
 
   // --- 每個 Game Session 的狀態 ---
   let gameSession: GameSession | null = null;
-  /** 上一下有效摸頭的原始 `nowMs`。 */
-  let firstTapAt: number | null = null;
+  /** 以原始 `nowMs` 判斷。 */
+  const headTaps = createDoubleTap();
   let lastGood: BehaviorSnapshot | null = null;
   /** 時鐘大幅回退凍結中；避免凍結期間每次請求都重建。 */
   let frozen = false;
@@ -85,13 +83,13 @@ export function createBehaviorBridgeHandler(deps: BehaviorBridgeHandlerDeps): Be
     cache.clear();
     previousCore = 0;
     lastKey = null;
-    firstTapAt = null;
+    headTaps.reset();
   };
 
   const bindGameSession = (session: GameSession | null): void => {
     if (session === gameSession) return;
     gameSession = session;
-    firstTapAt = null;
+    headTaps.reset();
     lastGood = null;
     frozen = false;
   };
@@ -135,7 +133,7 @@ export function createBehaviorBridgeHandler(deps: BehaviorBridgeHandlerDeps): Be
 
   /** 結算例外：上一個有效決策；尚無則安全 `idle`。 */
   const fallbackReply = (req: BehaviorRequest, now: number): BehaviorReply => {
-    firstTapAt = null;
+    headTaps.reset();
     return compose(req, lastGood ?? stableSafeIdle(now), { now, changed: false });
   };
 
@@ -154,13 +152,11 @@ export function createBehaviorBridgeHandler(deps: BehaviorBridgeHandlerDeps): Be
         return ops.applyLanding(stimulus.dropHeightRatio, sample);
       case 'touch': {
         if (mapTouchToStimulus(stimulus.region, now).type === 'PokePet') {
-          firstTapAt = null;
+          headTaps.reset();
           return ops.applyInteraction('poke', sample);
         }
-        const sinceFirst = firstTapAt === null ? -1 : req.nowMs - firstTapAt;
-        const isDouble = sinceFirst >= 0 && sinceFirst <= DOUBLE_TAP_WINDOW_MS;
-        const result = await ops.applyInteraction('pet', sample, isDouble ? 'double_tap' : undefined);
-        firstTapAt = !isDouble && result.ok && result.outcome?.status === 'executed' ? req.nowMs : null;
+        const result = await ops.applyInteraction('pet', sample, headTaps.isSecond(req.nowMs) ? 'double_tap' : undefined);
+        headTaps.note(req.nowMs, result.ok && result.outcome?.status === 'executed');
         return result;
       }
     }
@@ -176,12 +172,12 @@ export function createBehaviorBridgeHandler(deps: BehaviorBridgeHandlerDeps): Be
     if (!frozen && lastEvaluatedAt !== null && lastEvaluatedAt - req.nowMs > rollbackResetMs) {
       log(`時鐘倒退 ${lastEvaluatedAt - req.nowMs} ms，重建行為狀態`);
       ops.resetBehaviorRuntime();
-      firstTapAt = null;
+      headTaps.reset();
     }
     const known = Math.max(engine.getBehaviorState().lastEvaluatedAt ?? -Infinity, engine.getState().pet.lastSimulatedAt);
     if (known - req.nowMs > rollbackResetMs) {
       frozen = true;
-      firstTapAt = null;
+      headTaps.reset();
       const reply = compose(req, readSnapshot(session, known), { now: known, changed: false, clockState: 'rollback_frozen' });
       return { reply, settled: false };
     }

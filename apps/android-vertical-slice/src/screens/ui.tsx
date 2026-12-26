@@ -82,6 +82,21 @@ export function TopBar(props: { title: string; dataSource: string; onBack: (() =
   );
 }
 
+/** 首頁不顯示標題列（#380）：頁面名稱只給螢幕報讀。 */
+export function HiddenTitle(props: { title: string }): React.JSX.Element {
+  return <Text style={styles.hiddenTitle} accessibilityRole="header" testID="page-name">{props.title}</Text>;
+}
+
+/** 首頁的資料來源與重置放在頁面最下方（#380）。 */
+export function PageFooter(props: { dataSource: string; onReset: () => void }): React.JSX.Element {
+  return (
+    <View style={styles.pageFooter}>
+      <Chip label={props.dataSource} bg={COLORS.sage} />
+      <Button label="重置" variant="secondary" onPress={props.onReset} testID="btn-reset" style={styles.small} />
+    </View>
+  );
+}
+
 export const styles = StyleSheet.create({
   button: { minHeight: 48, paddingHorizontal: 16, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   buttonText: { fontSize: 18, fontWeight: '700', color: COLORS.text },
@@ -95,6 +110,9 @@ export const styles = StyleSheet.create({
   topSide: { width: 72 },
   topCenter: { flex: 1, alignItems: 'center' },
   title: { fontSize: 22, fontWeight: '700', color: COLORS.text },
+  // 不可用 opacity 0：Android 報讀會略過完全透明的元件。
+  hiddenTitle: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', color: 'transparent' },
+  pageFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12 },
   card: { backgroundColor: COLORS.card, borderRadius: 14, padding: 12, marginVertical: 6 },
   heading: { fontSize: 18, fontWeight: '700', color: COLORS.text, marginBottom: 6 },
   body: { fontSize: 15, color: COLORS.text },

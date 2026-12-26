@@ -18,6 +18,18 @@ export function homeDragTarget(home: () => HomeController | null, reducedMotion:
   };
 }
 
+/** 真的拖起貓時另外通知畫面，例如收合蓋在房間上的面板。 */
+export function onDragStart(target: HomeDragTarget, started: () => void): HomeDragTarget {
+  return {
+    ...target,
+    startDrag: () => {
+      const ok = target.startDrag();
+      if (ok) started();
+      return ok;
+    },
+  };
+}
+
 export interface HomeDrag {
   /** 按住貓後每次移動都呼叫，傳入從按下算起的總位移；回傳是否為拖曳。 */
   move(dx: number, dy: number, stageWidth: number): boolean;
