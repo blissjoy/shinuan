@@ -388,8 +388,13 @@ describe('D3 舞台入口與側面退回（派工包 §5.4）', () => {
     expect(SIDE_FALLBACK_LOG).toHaveLength(0);
   }, 60_000);
 
-  it('預設使用三端共用選項（目前關閉）：只有正面，不下載側面', async () => {
-    expect((await loadStageSlots(SHORT, () => false)).map(nameOf)).toEqual(front);
+  it('預設使用三端共用選項（已開啟）：帶側面槽', async () => {
+    expect((await loadStageSlots(SHORT, () => false)).map(nameOf)).toEqual(all);
+    expect(SIDE_FALLBACK_LOG).toHaveLength(0);
+  }, 60_000);
+
+  it('指定關閉：只有正面，不下載側面', async () => {
+    expect((await loadStageSlots(SHORT, () => false, { enabled: false })).map(nameOf)).toEqual(front);
     expect(sideFetches()).toEqual([]);
   }, 60_000);
 

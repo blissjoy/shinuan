@@ -119,8 +119,9 @@ describe('SIDE_WALK_LOAD_OPTIONS', () => {
     expect(Object.isFrozen(SIDE_WALK_LOAD_OPTIONS)).toBe(true);
   });
 
-  it('接線完成前維持關閉（B4-D 最後一個 commit 才開啟）', () => {
-    expect(SIDE_WALK_LOAD_OPTIONS.enabled).toBe(false);
+  it('已開啟；未指定選項時的預設仍為關閉', () => {
+    expect(SIDE_WALK_LOAD_OPTIONS.enabled).toBe(true);
+    expect(resolveSideLoadOptions().enabled).toBe(false);
   });
 });
 

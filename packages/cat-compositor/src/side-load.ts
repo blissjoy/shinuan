@@ -33,9 +33,9 @@ export function resolveSideLoadOptions(options: Partial<SideLoadOptions> = {}): 
 
 /**
  * 首頁、放養與網頁共用的側走選項（#292 B4）。各入口都要傳這一份，設定不同會互相清掉快取並取消對方。
- * 開關由 B4-D 接線完成後改為 `true`。
+ * 已開啟；素材全缺或載入失敗時改用正面圖。
  */
-export const SIDE_WALK_LOAD_OPTIONS: SideLoadOptions = resolveSideLoadOptions({ enabled: false, resolution: 512 });
+export const SIDE_WALK_LOAD_OPTIONS: SideLoadOptions = resolveSideLoadOptions({ enabled: true, resolution: 512 });
 
 /** 快取識別：關閉時沿用原識別；啟用時加上尺寸，避免不同設定互相沿用。 */
 export function sideCacheId(baseId: string, options: SideLoadOptions): string {

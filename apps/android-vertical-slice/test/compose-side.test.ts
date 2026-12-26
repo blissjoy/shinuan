@@ -346,8 +346,13 @@ describe('D3 首頁入口與側面退回（派工包 §5.4）', () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
-  it('預設使用三端共用選項（目前關閉）：只有正面，原生呼叫維持 3 個參數', async () => {
-    const slots = await loadStageSlots(catA, 'g');
+  it('預設使用三端共用選項（已開啟）：帶側面槽', async () => {
+    expect((await loadStageSlots(catA, 'g')).map(nameOf)).toEqual(all);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('指定關閉：只有正面，原生呼叫維持 3 個參數', async () => {
+    const slots = await loadStageSlots(catA, 'g', () => false, { enabled: false });
     expect(slots.map(nameOf)).toEqual(front);
     expect(stage.mock.calls[0]).toHaveLength(3);
   });
