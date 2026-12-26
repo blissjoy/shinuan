@@ -102,7 +102,10 @@ class CatCompositorCore(val pool: CatAssetPool) {
       val mask = plan.masks[maskLayers[0]]
       val second = p.secondLut
       if (mask == null || second == null || pattern == "solid") runSolid(plan, out, p.primaryLut)
-      else runLerp(plan, out, p.primaryLut, second, mask, C.PATTERN_STRENGTH.getValue(pattern))
+      else {
+        val shown = if (part == "head" && MaskEdges.fadesChin(pattern, variant)) MaskEdges.chinFadeMask(plan, mask) else mask
+        runLerp(plan, out, p.primaryLut, second, shown, C.PATTERN_STRENGTH.getValue(pattern))
+      }
     }
     return RgbaImage(plan.width, plan.height, out)
   }

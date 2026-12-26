@@ -323,6 +323,28 @@ describe('short_bobtail length (#391)', () => {
     }
   }, 120_000);
 
+  // #391：遮罩邊緣修整，案例須與 PosePointTest.kt 的 edgeCases 一致。
+  it('writes mask edge references for the Kotlin comparison', () => {
+    const output = process.env['SHINUAN_EDGE_REFERENCE'];
+    if (!output) return;
+    const compositor = createCatCompositor(loadCatAssetPoolFromDirectories([EXOTIC_DIR, SHARED_DIR], { resolution: 1024 }));
+    const { slots } = compositor.composeCatParts({ ...appearance('bicolor_tuxedo'), head: 'standard_round' });
+    writeFileSync(join(output, 'edge_tuxedo_slot_head.rgba'), slots.slot_head.data);
+  }, 120_000);
+
+  it('fades the tuxedo chin mask only along the standard_round silhouette', () => {
+    const c = createCatCompositor(pool);
+    const head = (coat: string) => c.composeCatParts({ ...appearance(coat), head: 'standard_round' }).slots.slot_head.data;
+    const plain = head('solid'), tux = head('bicolor_tuxedo');
+    const white = (x: number, y: number) => tux[(y * SIZE + x) * 4 + 2]! - plain[(y * SIZE + x) * 4 + 2]!;
+    // 下巴中線由下往上的第一個不透明像素：露出主色；往內 12 像素仍是白毛。
+    let bottom = SIZE - 1;
+    while (plain[(bottom * SIZE + SIZE / 2) * 4 + 3]! < 128) bottom--;
+    expect(white(SIZE / 2, bottom)).toBeLessThan(white(SIZE / 2, bottom - 12) / 2);
+    expect(white(SIZE / 2, bottom - 12)).toBeGreaterThan(60);
+    for (let i = 3; i < tux.length; i += 4) if (tux[i] !== plain[i]) throw new Error('alpha changed');
+  }, 120_000);
+
   // #391：深色貓鼻頭提亮，案例須與 PosePointTest.kt 的 noseCases 一致。
   it('writes nose references for the Kotlin comparison', () => {
     const output = process.env['SHINUAN_NOSE_REFERENCE'];

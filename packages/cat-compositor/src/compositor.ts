@@ -38,6 +38,7 @@ import {
   type SlotName,
 } from './constants';
 import { liftedNoseColor } from './display-colors';
+import { chinFadeMask, fadesChin } from './mask-edges';
 import {
   buildCacheKeyPayload,
   resolveVisualOptions,
@@ -683,7 +684,12 @@ function buildCatCompositor(
       } else {
         const mask = plan.masks.get(maskLayers[0]!);
         if (!mask || !secondLut || pattern === 'solid') runSolid(plan, out, primaryLut);
-        else runLerp(plan, out, primaryLut, secondLut, mask, PATTERN_STRENGTH[pattern]);
+        else {
+          const shown = part === 'head' && fadesChin(pattern, variant)
+            ? chinFadeMask(plan.width, plan.height, plan.template, plan.offsets, mask)
+            : mask;
+          runLerp(plan, out, primaryLut, secondLut, shown, PATTERN_STRENGTH[pattern]);
+        }
       }
       return finish(plan, out);
     };

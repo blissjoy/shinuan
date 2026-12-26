@@ -68,6 +68,17 @@ describe('快取識別', () => {
     expect(geneticCacheId('k', { appearance: light })).toBe('k');
   });
 
+  it('標準圓頭燕尾的下巴遮罩有修整，識別改變；其他頭型不變', () => {
+    const tux = (head: string) => ({ ...cat('bicolor_tuxedo', colors('#2B2B2B', '#FFFFFF')), head }) as PetAppearance;
+    const round = tux('standard_round');
+    expect(buildCacheKeyPayload(round, resolveVisualOptions(round))).toMatchObject({ maskEdges: ['chin'] });
+    expect(geneticCacheId('k', { appearance: round })).toBe('k|edge-chin');
+    for (const head of ['flat_face', 'chubby_round', 'square_muzzle']) {
+      expect(buildCacheKeyPayload(tux(head), resolveVisualOptions(tux(head)))).not.toHaveProperty('maskEdges');
+      expect(geneticCacheId('k', { appearance: tux(head) })).toBe('k');
+    }
+  });
+
   it('重點色不提亮，識別與改動前相同', () => {
     expect(geneticCacheId('k', { appearance: cat('colorpoint', colors('#F0E2CE', '#5C3D2E')) })).toBe('k');
   });

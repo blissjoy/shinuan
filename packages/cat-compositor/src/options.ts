@@ -24,6 +24,7 @@ import {
   FALLBACK_PUPIL_COLOR,
 } from './constants';
 import { liftedNoseHex } from './display-colors';
+import { maskEdgeTags } from './mask-edges';
 import { sha256Utf8 } from './sha256';
 
 /**
@@ -187,16 +188,19 @@ export function buildCacheKeyPayload(appearance: PetAppearance, resolved: Resolv
   };
   // 鼻頭有提亮時加入顯示色，讓提亮前的快取失效；沒有提亮的貓快取鍵不變（#391）。
   const displayNoseHex = liftedNoseHex(resolved.coatPattern, appearance.colorParams, resolved.noseColor.hex);
+  // 花色遮罩邊緣有修整的貓同理。
+  const maskEdges = maskEdgeTags(resolved.coatPattern, appearance.head);
   // 預設（17 槽）快取鍵維持不變；僅要求姿勢槽或側面槽時加入對應旗標以區分快取項目。
   return {
     ...payload,
     ...(displayNoseHex ? { displayNoseHex } : {}),
+    ...(maskEdges.length > 0 ? { maskEdges } : {}),
     ...(resolved.includePoseSlots ? { includePoseSlots: true } : {}),
     ...(resolved.includeSideSlots ? { includeSideSlots: true } : {}),
   };
 }
 
-/** `cacheKey = sha256(canonicalJson({ appearance, coatLength, noseColor, pawPadColor, compositorVersion: 'v1' }))`；鼻頭有提亮時另含 `displayNoseHex`。 */
+/** `cacheKey = sha256(canonicalJson({ appearance, coatLength, noseColor, pawPadColor, compositorVersion: 'v1' }))`；鼻頭有提亮時另含 `displayNoseHex`，遮罩邊緣有修整時另含 `maskEdges`。 */
 export function computeCacheKey(appearance: PetAppearance, options?: ExtendedVisualOptions): string {
   const resolved = resolveVisualOptions(appearance, options);
   return sha256Utf8(canonicalJson(buildCacheKeyPayload(appearance, resolved)));

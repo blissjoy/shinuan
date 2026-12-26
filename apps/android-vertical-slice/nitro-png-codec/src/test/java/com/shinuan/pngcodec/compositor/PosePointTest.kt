@@ -115,6 +115,37 @@ class PosePointTest {
     }
   }
 
+  // #391：案例與 cat-compositor-pose-slots.test.ts 一致。
+  @Test fun maskEdgesMatchTypeScript() {
+    writeReferences("writes mask edge references", "SHINUAN_EDGE_REFERENCE")
+    val dirs = listOf("exotic_flat_face", "shared_variants").map {
+      File("../../../assets/cats/$it").absoluteFile.normalize()
+    }
+    val cat = CatAppearance("standard_round", "small_round", "big_round", "chubby", "short_bobtail",
+      "bicolor_tuxedo", "amber", "#E89246", "#A8572A")
+    NativeCompositorEngine(GoldenPixelTest.DecodingMasterSource(dirs)).use { engine ->
+      var compared = 0
+      engine.composeStageSlots("tuxedo", cat, includePoseSlots = false) { slot, img ->
+        if (slot != "slot_head") return@composeStageSlots
+        assertSame("edge_tuxedo_$slot", img)
+        compared++
+      }
+      assertEquals(1, compared)
+    }
+  }
+
+  private fun assertSame(name: String, img: RgbaImage) {
+    val ref = readReference(name)
+    assertEquals("$name reference length", img.data.size, ref.size)
+    val maximum = IntArray(4)
+    for (i in ref.indices) maximum[i % 4] = maxOf(maximum[i % 4],
+      kotlin.math.abs((ref[i].toInt() and 255) - (img.data[i].toInt() and 255)))
+    val summary = "$name ${img.width}x${img.height} maxAbsDiff RGBA=${maximum.contentToString()}"
+    println(summary)
+    for (channel in 0..2) assertTrue(summary, maximum[channel] <= 1)
+    assertEquals(summary, 0, maximum[3])
+  }
+
   @Test fun visibleSocksChangeWithoutChangingAlpha() {
     writeReferences("tints only visible socks", "SHINUAN_POINT_REFERENCE")
     val paws = mapOf(
