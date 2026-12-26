@@ -29,17 +29,32 @@ internal object DisplayColors {
 
   /**
    * 鼻頭上色用的顏色；不需要提亮時原樣回傳 [nose]。[coatPattern] 須為解析後的花色。
-   * 重點色的口鼻取次色；雙色燕尾與三花的口鼻是白毛，不啟用。
+   * 雙色燕尾與三花的口鼻是白毛，不啟用；重點色的臉比次色亮，較深的鼻頭已看得清楚，也不啟用（M-391-6）。
    */
-  fun nose(coatPattern: String, primary: Rgb255, secondary: Rgb255?, nose: Rgb255): Rgb255 {
-    val face = when (coatPattern) {
-      "bicolor_tuxedo", "calico" -> return nose
-      "colorpoint" -> secondary ?: primary
-      else -> primary
-    }
-    val faceLuma = luma(face)
+  fun nose(coatPattern: String, primary: Rgb255, nose: Rgb255): Rgb255 {
+    if (coatPattern == "bicolor_tuxedo" || coatPattern == "calico" || coatPattern == "colorpoint") return nose
+    val faceLuma = luma(primary)
     if (faceLuma >= DARK_FACE_LUMA) return nose
     val target = faceLuma + DARK_FACE_CONTRAST
     return if (luma(nose) < target) lift(nose, target) else nose
+  }
+
+  /** 毛色亮度達此值才算淺色；橘、灰、深色不受影響。 */
+  private const val LIGHT_FUR_LUMA = 195.0
+
+  /** 頭部素材的目標明度、陰影保留比例與筆觸起點（素材明度 0..255）。 */
+  private const val HEAD_TONE = 236
+  private const val HEAD_SHADE = 0.4
+  private const val HEAD_STROKE = 140
+
+  /** 標準圓頭與圓胖頭的毛底畫得比身體暗，淺色毛看起來像灰頭；其他頭型的明度與身體相近。 */
+  fun brightensHead(head: String, r: Double, g: Double, b: Double): Boolean =
+    (head == "standard_round" || head == "chubby_round") && luma(r, g, b) >= LIGHT_FUR_LUMA
+
+  /** 頭部素材明度換算：壓淡大片陰影，保留深色筆觸，全程遞增、不產生色階反轉。 */
+  fun headTone(l: Int): Int {
+    if (l >= HEAD_TONE) return l
+    fun shade(v: Int): Double = HEAD_TONE - (HEAD_TONE - v) * HEAD_SHADE
+    return Math.floor((if (l >= HEAD_STROKE) shade(l) else l * shade(HEAD_STROKE) / HEAD_STROKE) + 0.5).toInt()
   }
 }

@@ -4,6 +4,7 @@
  */
 
 import type { PetAppearance } from '../../contracts/src/index';
+import { PATTERN_WHITE_HEX } from './constants';
 import { parseHex, type Rgb255 } from './raster';
 
 /** 口鼻處毛色亮度低於此值才啟用。 */
@@ -31,10 +32,13 @@ function lift(c: Rgb255, target: number): Rgb255 {
   };
 }
 
-/** 口鼻處的毛色；雙色燕尾與三花的口鼻是白毛，回傳 `null`（不啟用）。 */
+/**
+ * 口鼻處的毛色；`null` 表示不啟用：雙色燕尾與三花的口鼻是白毛；
+ * 重點色的臉比次色亮，原本較深的鼻頭已看得清楚，提亮反而融入（裁定 M-391-6）。
+ */
 function faceHex(coatPattern: string, colors: PetAppearance['colorParams']): string | null {
-  if (coatPattern === 'bicolor_tuxedo' || coatPattern === 'calico') return null;
-  return coatPattern === 'colorpoint' ? (colors.secondaryHex ?? colors.primaryHex) : colors.primaryHex;
+  if (coatPattern === 'bicolor_tuxedo' || coatPattern === 'calico' || coatPattern === 'colorpoint') return null;
+  return colors.primaryHex;
 }
 
 /**
@@ -64,4 +68,31 @@ export function liftedNoseHex(
 ): string | null {
   const c = liftedNoseColor(coatPattern, colors, noseHex);
   return c && `#${[c.r, c.g, c.b].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+}
+
+/** 毛色亮度達此值才算淺色；橘、灰、深色不受影響。 */
+const LIGHT_FUR_LUMA = 195;
+/** 頭部素材的目標明度、陰影保留比例與筆觸起點（素材明度 0..255）。 */
+const HEAD_TONE = 236;
+const HEAD_SHADE = 0.4;
+const HEAD_STROKE = 140;
+
+/** 標準圓頭與圓胖頭的毛底畫得比身體暗，淺色毛看起來像灰頭；其他頭型的明度與身體相近。 */
+export function brightensHead(head: string, color: Rgb255): boolean {
+  return (head === 'standard_round' || head === 'chubby_round') && luma(color.r, color.g, color.b) >= LIGHT_FUR_LUMA;
+}
+
+/** 頭部素材明度換算：壓淡大片陰影，保留深色筆觸，全程遞增、不產生色階反轉。 */
+export function headTone(l: number): number {
+  if (l >= HEAD_TONE) return l;
+  const shade = (v: number): number => HEAD_TONE - (HEAD_TONE - v) * HEAD_SHADE;
+  return Math.floor((l >= HEAD_STROKE ? shade(l) : (l * shade(HEAD_STROKE)) / HEAD_STROKE) + 0.5);
+}
+
+/** 這隻貓的頭部是否有提亮的毛色，供快取識別使用；色碼格式不符時回傳 `false`，由合成階段拋錯。 */
+export function hasBrightHead(coatPattern: string, head: string, colors: PetAppearance['colorParams']): boolean {
+  const hexes = coatPattern === 'calico' || coatPattern === 'bicolor_tuxedo' ? [PATTERN_WHITE_HEX] : [];
+  hexes.push(colors.primaryHex);
+  if (coatPattern !== 'solid' && coatPattern !== 'starry_rare' && colors.secondaryHex) hexes.push(colors.secondaryHex);
+  return hexes.some((hex) => HEX.test(hex) && brightensHead(head, parseHex(hex, 'fur')));
 }

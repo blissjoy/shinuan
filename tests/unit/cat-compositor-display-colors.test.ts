@@ -9,6 +9,7 @@ import {
   liftedNoseHex,
   resolveVisualOptions,
 } from '../../packages/cat-compositor/src/index';
+import { headTone } from '../../packages/cat-compositor/src/display-colors';
 
 const colors = (primaryHex: string, secondaryHex: string | null = null): PetAppearance['colorParams'] => ({
   primaryHex,
@@ -30,7 +31,7 @@ describe('深色貓的鼻頭顯示色', () => {
     ['巧克力', 'solid', '#523A2C', '#3A2A20', '#5C4338', '#8A6454'],
     ['藍灰', 'solid', '#7C8690', '#5F6870', '#6E7782', null],
     ['橘', 'solid', '#DF7D38', '#A8572A', '#E89993', null],
-    ['重點色（取次色）', 'colorpoint', '#F0E2CE', '#5C3D2E', '#4A3728', '#8E6A4D'],
+    ['重點色（不啟用）', 'colorpoint', '#F0E2CE', '#5C3D2E', '#4A3728', null],
     ['燕尾（白口鼻）', 'bicolor_tuxedo', '#2B2B2B', '#FFFFFF', '#2E2B2B', null],
     ['三花（白口鼻）', 'calico', '#2B2B2B', '#DF7D38', '#2E2B2B', null],
   ])('%s', (_name, coat, primary, secondary, hex, expected) => {
@@ -68,7 +69,64 @@ describe('快取識別', () => {
     expect(geneticCacheId('k', { appearance: light })).toBe('k');
   });
 
-  it('沒有鼻色資料的重點色使用預設鼻色，提亮後識別也改變', () => {
-    expect(geneticCacheId('k', { appearance: cat('colorpoint', colors('#F0E2CE', '#5C3D2E')) })).toBe('k|nose-shown-#8E6A4D');
+  it('標準圓頭燕尾的下巴遮罩有修整，識別改變；其他頭型不變', () => {
+    const tux = (head: string) => ({ ...cat('bicolor_tuxedo', colors('#2B2B2B', '#FFFFFF')), head }) as PetAppearance;
+    const round = tux('standard_round');
+    expect(buildCacheKeyPayload(round, resolveVisualOptions(round))).toMatchObject({ maskEdges: ['chin'] });
+    expect(geneticCacheId('k', { appearance: round })).toBe('k|edge-chin|head-bright');
+    for (const head of ['flat_face', 'chubby_round', 'square_muzzle']) {
+      expect(buildCacheKeyPayload(tux(head), resolveVisualOptions(tux(head)))).not.toHaveProperty('maskEdges');
+      expect(geneticCacheId('k', { appearance: tux(head) })).toBe(head === 'chubby_round' ? 'k|head-bright' : 'k');
+    }
+  });
+
+  it('毛底偏暗的兩種頭型只在有淺色毛時提亮，識別隨之改變', () => {
+    const id = (head: string, coat: string, primary: string, secondary: string | null = null) => {
+      const pet = { ...cat(coat, colors(primary, secondary)), head } as PetAppearance;
+      const suffix = geneticCacheId('k', { appearance: pet }).includes('|head-bright');
+      expect('headTone' in (buildCacheKeyPayload(pet, resolveVisualOptions(pet)) as object)).toBe(suffix);
+      return suffix;
+    };
+    for (const head of ['standard_round', 'chubby_round']) {
+      expect(id(head, 'solid', '#F7F4EE')).toBe(true);
+      expect(id(head, 'solid', '#EBCFA8')).toBe(true);
+      expect(id(head, 'calico', '#DF7D38', '#2B2B2B')).toBe(true);
+      expect(id(head, 'tortoiseshell', '#2B2B2B', '#F0E2CE')).toBe(true);
+      expect(id(head, 'solid', '#DF7D38')).toBe(false);
+      expect(id(head, 'solid', '#D9A760')).toBe(false);
+      expect(id(head, 'solid', '#2B2B2B', '#FFFFFF')).toBe(false);
+    }
+    for (const head of ['flat_face', 'square_muzzle']) expect(id(head, 'solid', '#F7F4EE')).toBe(false);
+  });
+
+  it('頭部明度換算只提亮、不反轉，兩端不變', () => {
+    expect([0, 140, 201, 236, 255].map(headTone)).toEqual([0, 198, 222, 236, 255]);
+    for (let l = 1; l < 256; l++) {
+      expect(headTone(l)).toBeGreaterThanOrEqual(headTone(l - 1));
+      expect(headTone(l)).toBeGreaterThanOrEqual(l);
+    }
+  });
+
+  it('三花與玳瑁的吐司姿勢與側面有修整，只在含該類槽時改變快取鍵', () => {
+    for (const coat of ['calico', 'tortoiseshell'] as const) {
+      const pet = cat(coat, colors('#DF7D38', '#F0E2CE'));
+      expect(buildCacheKeyPayload(pet, resolveVisualOptions(pet))).not.toHaveProperty('maskEdges');
+      expect(buildCacheKeyPayload(pet, resolveVisualOptions(pet, { includePoseSlots: true }))).toMatchObject({ maskEdges: ['loaf'] });
+      expect(buildCacheKeyPayload(pet, resolveVisualOptions(pet, { includeSideSlots: true }))).toMatchObject({ maskEdges: ['side'] });
+      expect(geneticCacheId('k', { appearance: pet })).toContain('|edge-loaf|edge-side');
+    }
+  });
+
+  it('蓬鬆長尾放大，識別改變；其他尾型不變', () => {
+    for (const tail of ['fluffy_plume', 'long_straight', 'kinked_kirin', 'short_bobtail'] as const) {
+      const pet = { ...light, tail } as PetAppearance;
+      const plume = tail === 'fluffy_plume';
+      expect('tailFit' in (buildCacheKeyPayload(pet, resolveVisualOptions(pet)) as object)).toBe(plume);
+      expect(geneticCacheId('k', { appearance: pet })).toBe(plume ? 'k|tail-plume-2' : 'k');
+    }
+  });
+
+  it('重點色不提亮，識別與改動前相同', () => {
+    expect(geneticCacheId('k', { appearance: cat('colorpoint', colors('#F0E2CE', '#5C3D2E')) })).toBe('k');
   });
 });

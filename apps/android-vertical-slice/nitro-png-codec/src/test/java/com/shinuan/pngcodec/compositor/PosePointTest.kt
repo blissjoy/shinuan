@@ -70,7 +70,7 @@ class PosePointTest {
     listOf("chocolate", "solid", "#523A2C", "#3A2A20", "#5C4338", "#8A6454"),
     listOf("blue_gray", "solid", "#7C8690", "#5F6870", "#6E7782", "#6E7782"),
     listOf("orange", "solid", "#DF7D38", "#A8572A", "#E89993", "#E89993"),
-    listOf("colorpoint", "colorpoint", "#F0E2CE", "#5C3D2E", "#4A3728", "#8E6A4D"),
+    listOf("colorpoint", "colorpoint", "#F0E2CE", "#5C3D2E", "#4A3728", "#4A3728"),
     listOf("tuxedo", "bicolor_tuxedo", "#2B2B2B", "#FFFFFF", "#2E2B2B", "#2E2B2B"),
     listOf("calico", "calico", "#2B2B2B", "#DF7D38", "#2E2B2B", "#2E2B2B"),
   )
@@ -78,15 +78,13 @@ class PosePointTest {
   private operator fun <T> List<T>.component6(): T = this[5]
 
   @Test fun noseDisplayColors() {
-    for ((id, coat, primary, secondary, nose, expected) in noseCases) {
+    for ((id, coat, primary, _, nose, expected) in noseCases) {
       assertEquals(id, parseHex(expected, id),
-        DisplayColors.nose(coat, parseHex(primary, id), parseHex(secondary, id), parseHex(nose, id)))
+        DisplayColors.nose(coat, parseHex(primary, id), parseHex(nose, id)))
     }
     // 純黑鼻頭沒有色相可放大，直接混入白色。
     val black = Rgb255(0, 0, 0)
-    assertEquals(Rgb255(45, 45, 45), DisplayColors.nose("solid", black, null, black))
-    // 重點色沒有次色時取主色。
-    assertEquals(Rgb255(45, 45, 45), DisplayColors.nose("colorpoint", black, null, black))
+    assertEquals(Rgb255(45, 45, 45), DisplayColors.nose("solid", black, black))
   }
 
   @Test fun nosesMatchTypeScript() {
@@ -115,6 +113,61 @@ class PosePointTest {
         assertEquals(id, 1, compared)
       }
     }
+  }
+
+  // #391：案例與 cat-compositor-pose-slots.test.ts 一致。
+  @Test fun maskEdgesMatchTypeScript() {
+    writeReferences("writes mask edge references", "SHINUAN_EDGE_REFERENCE")
+    val dirs = listOf("exotic_flat_face", "shared_variants", "poses").map {
+      File("../../../assets/cats/$it").absoluteFile.normalize()
+    }
+    val sideFiles = File("../../../assets/cats/side_rig").absoluteFile.normalize()
+      .listFiles { f -> f.extension == "png" }.orEmpty().associateBy { it.nameWithoutExtension }
+    val side = SideAssetPool(sideFiles.keys, 512) { GoldenPixelTest.decodePng(sideFiles.getValue(it)) }
+    val cat = CatAppearance("standard_round", "small_round", "big_round", "chubby", "short_bobtail",
+      "bicolor_tuxedo", "amber", "#E89246", "#A8572A")
+    NativeCompositorEngine(GoldenPixelTest.DecodingMasterSource(dirs)).use { engine ->
+      var compared = 0
+      engine.composeStageSlots("tuxedo", cat, includePoseSlots = false) { slot, img ->
+        if (slot != "slot_head") return@composeStageSlots
+        assertSame("edge_tuxedo_$slot", img)
+        compared++
+      }
+      for (coat in listOf("solid", "calico")) {
+        val light = cat.copy(head = "chubby_round", coatPattern = coat, primaryHex = if (coat == "solid") "#EBCFA8" else cat.primaryHex)
+        engine.composeStageSlots("light_$coat", light, includePoseSlots = false) { slot, img ->
+          if (slot != "slot_head") return@composeStageSlots
+          assertSame("edge_light_${coat}_$slot", img)
+          compared++
+        }
+      }
+      for (coat in listOf("calico", "tortoiseshell")) {
+        val posed = cat.copy(head = "flat_face", coatPattern = coat)
+        engine.composeStageSlots(coat, posed, includePoseSlots = true) { slot, img ->
+          if (slot != "slot_pose_loaf") return@composeStageSlots
+          assertSame("edge_${coat}_$slot", img)
+          compared++
+        }
+        engine.composeStageSlots(coat, posed, includeSideSlots = true, sideAssets = side) { slot, img ->
+          if (slot !in listOf("slot_side_torso", "slot_side_tail", "slot_side_pose_turn_34")) return@composeStageSlots
+          assertSame("edge_${coat}_$slot", img)
+          compared++
+        }
+      }
+      assertEquals(11, compared)
+    }
+  }
+
+  private fun assertSame(name: String, img: RgbaImage) {
+    val ref = readReference(name)
+    assertEquals("$name reference length", img.data.size, ref.size)
+    val maximum = IntArray(4)
+    for (i in ref.indices) maximum[i % 4] = maxOf(maximum[i % 4],
+      kotlin.math.abs((ref[i].toInt() and 255) - (img.data[i].toInt() and 255)))
+    val summary = "$name ${img.width}x${img.height} maxAbsDiff RGBA=${maximum.contentToString()}"
+    println(summary)
+    for (channel in 0..2) assertTrue(summary, maximum[channel] <= 1)
+    assertEquals(summary, 0, maximum[3])
   }
 
   @Test fun visibleSocksChangeWithoutChangingAlpha() {

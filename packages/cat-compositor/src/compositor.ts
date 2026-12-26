@@ -37,7 +37,8 @@ import {
   type SideSlotName,
   type SlotName,
 } from './constants';
-import { liftedNoseColor } from './display-colors';
+import { brightensHead, headTone, liftedNoseColor } from './display-colors';
+import { chinFadeMask, fadesChin, fraysPose, fraysSide, furEdgeMask } from './mask-edges';
 import {
   buildCacheKeyPayload,
   resolveVisualOptions,
@@ -194,6 +195,12 @@ function shadedLut(color: Rgb255, factor = 1): ColorLut {
     b[i] = color.b * factor * s;
   }
   return { r, g, b };
+}
+
+/** 頭部用的查表：明度先經 `headTone` 換算（#391）。 */
+function headLut(lut: ColorLut): ColorLut {
+  const pick = (src: Float32Array): Float32Array => src.map((_, l) => src[headTone(l)]!);
+  return { r: pick(lut.r), g: pick(lut.g), b: pick(lut.b) };
 }
 
 /** `Screen(C, star) = 1 − (1 − C)(1 − star)`（255 尺度逐格）。 */
@@ -665,25 +672,45 @@ function buildCatCompositor(
     const applicable = PATTERN_APPLICABLE_PARTS[pattern];
     const maskLayers = PATTERN_MASK_LAYERS[pattern];
 
+    /** 上色用的遮罩：需要時修整邊緣（#391）；沒有遮罩時回傳 `null`。 */
+    const shownMask = (plan: TintPlan, part: FurPartId, variant: string, layer: string): Uint8Array | null => {
+      const mask = plan.masks.get(layer);
+      if (!mask) return null;
+      const { width, height, template, offsets } = plan;
+      if (part === 'head' && fadesChin(pattern, variant)) return chinFadeMask(width, height, template, offsets, mask);
+      if (part === 'body_torso' && fraysPose(pattern, variant)) return furEdgeMask(width, height, template, offsets, mask);
+      return mask;
+    };
+
+    /** 頭部毛底偏暗的頭型，淺色毛改用提亮的查表；其他部位與顏色照原樣（#391）。`ref` 第 255 格為判斷深淺用的毛色。 */
+    const toned = (part: FurPartId, variant: string, lut: ColorLut, ref = lut): ColorLut =>
+      part === 'head' && brightensHead(variant, { r: ref.r[255]!, g: ref.g[255]!, b: ref.b[255]! }) ? headLut(lut) : lut;
+
     const composeFur = (part: FurPartId, variant: string): RgbaImage => {
       const plan = furPlan(part, variant);
       const out = plan.template.slice();
+      const base = toned(part, variant, primaryLut);
+      const second = secondLut && toned(part, variant, secondLut, pattern === 'starry_rare' ? primaryLut : secondLut);
       const paws = pattern === 'colorpoint' && part === 'body_torso' ? POSE_PAWS[variant] : undefined;
-      if (paws && secondLut) {
+      if (paws && second) {
         const socks = plan.masks.get('mask_bicolor_tuxedo');
         if (!socks) throw new Error('Missing pose sock mask: ' + variant);
-        runLerp(plan, out, primaryLut, secondLut, pawMask(plan, socks, paws), PATTERN_STRENGTH.colorpoint);
+        runLerp(plan, out, base, second, pawMask(plan, socks, paws), PATTERN_STRENGTH.colorpoint);
       } else if (!applicable.includes(part)) {
-        runSolid(plan, out, primaryLut);
+        runSolid(plan, out, base);
       } else if (calicoLuts) {
-        const maskA = plan.masks.get(maskLayers[0]!) ?? null;
-        const maskB = plan.masks.get(maskLayers[1]!) ?? null;
-        if (!maskA && !maskB) runSolid(plan, out, primaryLut); // 無專屬遮罩：安全略過 Layer 2
-        else runCalico(plan, out, calicoLuts.white, calicoLuts.a, calicoLuts.b, maskA, maskB, PATTERN_STRENGTH.calico);
+        const maskA = shownMask(plan, part, variant, maskLayers[0]!);
+        const maskB = shownMask(plan, part, variant, maskLayers[1]!);
+        if (!maskA && !maskB) runSolid(plan, out, base); // 無專屬遮罩：安全略過 Layer 2
+        else {
+          const white = toned(part, variant, calicoLuts.white);
+          const b = toned(part, variant, calicoLuts.b);
+          runCalico(plan, out, white, base, b, maskA, maskB, PATTERN_STRENGTH.calico);
+        }
       } else {
-        const mask = plan.masks.get(maskLayers[0]!);
-        if (!mask || !secondLut || pattern === 'solid') runSolid(plan, out, primaryLut);
-        else runLerp(plan, out, primaryLut, secondLut, mask, PATTERN_STRENGTH[pattern]);
+        const mask = shownMask(plan, part, variant, maskLayers[0]!);
+        if (!mask || !second || pattern === 'solid') runSolid(plan, out, base);
+        else runLerp(plan, out, base, second, mask, PATTERN_STRENGTH[pattern]);
       }
       return finish(plan, out);
     };
@@ -903,6 +930,7 @@ function composeSideSlots(
     baseLayer: string,
     base: ColorLut,
     steps: ReadonlyArray<readonly [string, ColorLut, number]>,
+    frays = false,
   ): RgbaImage => {
     const masks = new Map<string, RgbaImage>();
     for (const [name] of steps) {
@@ -913,7 +941,10 @@ function composeSideSlots(
     const out = plan.template.slice();
     const active = steps.flatMap(([name, lut, strength]) => {
       const mask = plan.masks.get(name);
-      return mask ? [{ lut, mask, strength }] : [];
+      if (!mask) return [];
+      // 色塊的直線邊緣改成毛邊（#391）。
+      const shown = frays ? furEdgeMask(plan.width, plan.height, plan.template, plan.offsets, mask) : mask;
+      return [{ lut, mask: shown, strength }];
     });
     runSteps(plan, out, base, active);
     return finish(plan, out);
@@ -931,7 +962,7 @@ function composeSideSlots(
       steps.push([masks[0]!, luts.second, PATTERN_STRENGTH[pattern]]);
     }
     if (part === 'side_head') steps.push(['mask_nose', luts.nose, 1]);
-    return tint(`${part}__${variant}`, 'fur_base', base, steps);
+    return tint(`${part}__${variant}`, 'fur_base', base, steps, fraysSide(pattern, part));
   };
 
   // 近側眼：朝右為貓的左眼，朝左為右眼（D-SW03-11）；遠側眼只有標準圓頭看得到。
@@ -1005,7 +1036,8 @@ function fitSlot(src: RgbaImage, variant: string, tail: boolean): RgbaImage {
       // #391. Length 0.45, thickness 0.75; the root cut (148, 625) lands at (330, 625), behind the body.
       case 'short_bobtail': xx = 1 / 0.45; yy = 1 / 0.75; rootX = -327.56; rootY = 474.33; break;
       case 'long_straight': xx = yy = 0.94; xy = 0.85; rootX = 148; rootY = 830; break;
-      case 'fluffy_plume': xx = yy = 1.00; xy = 0.89; rootX = 172; rootY = 790; break;
+      // #391. Turned upwards and enlarged, so more than the tip shows beside the body.
+      case 'fluffy_plume': xx = yy = 1.05; xy = 0.30; rootX = 172; rootY = 790; break;
       case 'kinked_kirin': xx = yy = 0.38; xy = 1.04; rootX = 325; rootY = 870; break;
       default: return src;
     }
