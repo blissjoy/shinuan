@@ -1,13 +1,15 @@
 /**
  * 瀏覽器內合成服務：資產池（1024）單例、一胎卡片靜態圖與 Rive 注入用 17 槽 PNG。
  *
- * - 合成輸入只用 `kitten.genetics.appearance`；每次合成之執行期暫代警告與夾具 `placeholderWarnings` 比對結果記入 {@link COMPOSE_LOG}。
+ * - 合成輸入為 `kitten.genetics` 的 `appearance`、`noseColor`、`pawPadColor`（#391）；每次合成之執行期暫代警告與夾具 `placeholderWarnings` 比對結果記入 {@link COMPOSE_LOG}。
  * - 不快取 17 槽 RGBA（每隻約 68 MB）；卡片只保留靜態圖 Object URL，舞台只保留最近 1 隻之 PNG 位元組。
  * - 重置（{@link releaseComposeCaches}）時撤銷全部 Object URL 並清空快取；資產池保留重用。
  */
 import type { KittenView } from '@shinuan/adoption-flow';
 import {
   DEFAULT_SIDE_LOAD_OPTIONS,
+  geneticCacheId,
+  geneticVisualOptions,
   planSideLoad,
   resolveSideLoadOptions,
   resolveSideReady,
@@ -128,7 +130,7 @@ async function composeFor(
   const { appearance } = view.kitten.genetics;
   const sidePool = await loadSideFor(appearance, pool, side, throwIfCancelled);
   const compositor = createKittenCompositor(pool, sidePool);
-  const composed = composeKitten(compositor, appearance, now, purpose === 'stage', sidePool !== undefined);
+  const composed = composeKitten(compositor, appearance, now, purpose === 'stage', sidePool !== undefined, geneticVisualOptions(view.kitten.genetics));
   const comparison = compareWarnings(composed.warnings, view.placeholderWarnings);
   return { composed, comparison, purpose };
 }
@@ -138,7 +140,8 @@ const resolvedCardUrls = new Set<string>();
 
 /** 一胎卡片靜態圖（Object URL）；同一隻小貓只合成一次。 */
 export function getCardImageUrl(view: KittenView): Promise<string> {
-  const id = view.kitten.kittenId;
+  const { kittenId, genetics } = view.kitten;
+  const id = geneticCacheId(kittenId, genetics);
   let p = cardUrls.get(id);
   if (!p) {
     p = (async () => {
@@ -147,7 +150,7 @@ export function getCardImageUrl(view: KittenView): Promise<string> {
       const overlays = await getFaceOverlays();
       const snap = composeCardSnapshot(composed, CARD_SNAPSHOT_SIZE, resolveHeadVariant(view.kitten.genetics.appearance), overlays);
       const url = await rgbaToObjectUrl(snap);
-      COMPOSE_LOG.push({ kittenId: id, purpose: 'card', composeMs: composed.composeMs, snapshotOrEncodeMs: now() - s0, runtimeWarnings: composed.warnings, comparison });
+      COMPOSE_LOG.push({ kittenId, purpose: 'card', composeMs: composed.composeMs, snapshotOrEncodeMs: now() - s0, runtimeWarnings: composed.warnings, comparison });
       resolvedCardUrls.add(url);
       return url;
     })();
@@ -214,7 +217,7 @@ async function prepareStage(view: KittenView, side: SideLoadOptions, generation:
  */
 export function getStageImages(view: KittenView, sideOptions?: Partial<SideLoadOptions>): Promise<StageImages> {
   const side = resolveSideLoadOptions(sideOptions);
-  const cacheId = sideCacheId(view.kitten.kittenId, side);
+  const cacheId = sideCacheId(geneticCacheId(view.kitten.kittenId, view.kitten.genetics), side);
   if (stageCache?.cacheId === cacheId) return stageCache.images;
   const images = prepareStage(view, side, ++stageGeneration);
   stageCache = { cacheId, images };
