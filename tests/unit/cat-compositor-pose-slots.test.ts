@@ -273,10 +273,10 @@ describe('short_bobtail length (#391)', () => {
     for (const other of TAILS.slice(1)) expect(reach(visibleWidth(other).visible) - bobReach, other).toBeGreaterThan(15);
   }, 120_000);
 
-  it('leaves the other three tails untouched', () => {
-    // 縮短短尾之前（ae577d4）的輪廓；只比對透明度，避免各平台浮點上色差異
+  it('keeps the outline of the other three tails', () => {
+    // 縮短短尾之前（ae577d4）的輪廓，蓬鬆長尾為 #391 放大後的輪廓；只比對透明度，避免各平台浮點上色差異
     const before = {
-      long_straight: '8f9b53f41f5b99db7640ee8a1dd13d8d76c95cf5be28b59e030111ff5a038e35', fluffy_plume: '1617f86eddf47a918bd9eaefe1829a4aecf9a2a4182a1f875073904abdecafe5', kinked_kirin: '001aeca3015e1b7de12dbbd4e04a1bdb7802a10884e93e702f4bc4f6a307352b',
+      long_straight: '8f9b53f41f5b99db7640ee8a1dd13d8d76c95cf5be28b59e030111ff5a038e35', fluffy_plume: '93c11d7de882b4b58775b8c9ad3a6fa6d4c1de947ada99677fb0f21419e4c8ce', kinked_kirin: '001aeca3015e1b7de12dbbd4e04a1bdb7802a10884e93e702f4bc4f6a307352b',
     } as const;
     for (const [tail, hash] of Object.entries(before)) {
       const alpha = compose(tail).slot_tail.data.filter((_, i) => i % 4 === 3);

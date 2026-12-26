@@ -196,7 +196,8 @@ private fun fitSlot(src: RgbaImage, variant: String, tail: Boolean, token: Cance
       // #391. Keep in sync with compositor.ts: length 0.45, thickness 0.75, root cut behind the body.
       "short_bobtail" -> { xx = 1 / 0.45; yy = 1 / 0.75; rootX = -327.56; rootY = 474.33 }
       "long_straight" -> { xx = 0.94; yy = xx; xy = 0.85; rootX = 148.0; rootY = 830.0 }
-      "fluffy_plume" -> { xx = 1.00; yy = xx; xy = 0.89; rootX = 172.0; rootY = 790.0 }
+      // #391. Turned upwards and enlarged, so more than the tip shows beside the body.
+      "fluffy_plume" -> { xx = 1.05; yy = xx; xy = 0.30; rootX = 172.0; rootY = 790.0 }
       "kinked_kirin" -> { xx = 0.38; yy = xx; xy = 1.04; rootX = 325.0; rootY = 870.0 }
       else -> return src
     }

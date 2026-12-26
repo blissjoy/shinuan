@@ -117,6 +117,15 @@ describe('快取識別', () => {
     }
   });
 
+  it('蓬鬆長尾放大，識別改變；其他尾型不變', () => {
+    for (const tail of ['fluffy_plume', 'long_straight', 'kinked_kirin', 'short_bobtail'] as const) {
+      const pet = { ...light, tail } as PetAppearance;
+      const plume = tail === 'fluffy_plume';
+      expect('tailFit' in buildCacheKeyPayload(pet, resolveVisualOptions(pet))).toBe(plume);
+      expect(geneticCacheId('k', { appearance: pet })).toBe(plume ? 'k|tail-plume-2' : 'k');
+    }
+  });
+
   it('重點色不提亮，識別與改動前相同', () => {
     expect(geneticCacheId('k', { appearance: cat('colorpoint', colors('#F0E2CE', '#5C3D2E')) })).toBe('k');
   });

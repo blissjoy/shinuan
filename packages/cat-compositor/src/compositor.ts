@@ -1036,7 +1036,8 @@ function fitSlot(src: RgbaImage, variant: string, tail: boolean): RgbaImage {
       // #391. Length 0.45, thickness 0.75; the root cut (148, 625) lands at (330, 625), behind the body.
       case 'short_bobtail': xx = 1 / 0.45; yy = 1 / 0.75; rootX = -327.56; rootY = 474.33; break;
       case 'long_straight': xx = yy = 0.94; xy = 0.85; rootX = 148; rootY = 830; break;
-      case 'fluffy_plume': xx = yy = 1.00; xy = 0.89; rootX = 172; rootY = 790; break;
+      // #391. Turned upwards and enlarged, so more than the tip shows beside the body.
+      case 'fluffy_plume': xx = yy = 1.05; xy = 0.30; rootX = 172; rootY = 790; break;
       case 'kinked_kirin': xx = yy = 0.38; xy = 1.04; rootX = 325; rootY = 870; break;
       default: return src;
     }
