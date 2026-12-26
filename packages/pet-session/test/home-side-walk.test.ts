@@ -517,6 +517,7 @@ describe('首頁控制器：側走的舞台寫入', () => {
 
   it('放下後直接側走：起步後不再寫轉身', async () => {
     const r = await walking(2500);
+    r.take();
     r.ctrl.startDrag();
     r.ctrl.dragBy(0, -200);
     r.ctrl.endDrag();
