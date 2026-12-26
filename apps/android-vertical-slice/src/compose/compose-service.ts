@@ -221,7 +221,7 @@ function ensureMasters(e: ComposeEnv): Promise<void> {
   return mastersPromise;
 }
 
-function toNativeAppearance(a: ComposeAppearance): NativeComposeAppearance {
+export function toNativeAppearance(a: ComposeAppearance): NativeComposeAppearance {
   const x = a as ComposeAppearance & {
     coatLength?: string;
     noseColor?: { id: string; hex: string; secondaryHex?: string | null };
