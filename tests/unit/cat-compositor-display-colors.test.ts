@@ -79,12 +79,13 @@ describe('快取識別', () => {
     }
   });
 
-  it('三花與玳瑁的吐司姿勢有修整，只在含姿勢槽時改變快取鍵', () => {
+  it('三花與玳瑁的吐司姿勢與側面有修整，只在含該類槽時改變快取鍵', () => {
     for (const coat of ['calico', 'tortoiseshell'] as const) {
       const pet = cat(coat, colors('#DF7D38', '#F0E2CE'));
       expect(buildCacheKeyPayload(pet, resolveVisualOptions(pet))).not.toHaveProperty('maskEdges');
       expect(buildCacheKeyPayload(pet, resolveVisualOptions(pet, { includePoseSlots: true }))).toMatchObject({ maskEdges: ['loaf'] });
-      expect(geneticCacheId('k', { appearance: pet })).toContain('|edge-loaf');
+      expect(buildCacheKeyPayload(pet, resolveVisualOptions(pet, { includeSideSlots: true }))).toMatchObject({ maskEdges: ['side'] });
+      expect(geneticCacheId('k', { appearance: pet })).toContain('|edge-loaf|edge-side');
     }
   });
 

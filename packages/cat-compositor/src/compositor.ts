@@ -38,7 +38,7 @@ import {
   type SlotName,
 } from './constants';
 import { liftedNoseColor } from './display-colors';
-import { chinFadeMask, fadesChin, fraysPose, furEdgeMask } from './mask-edges';
+import { chinFadeMask, fadesChin, fraysPose, fraysSide, furEdgeMask } from './mask-edges';
 import {
   buildCacheKeyPayload,
   resolveVisualOptions,
@@ -914,6 +914,7 @@ function composeSideSlots(
     baseLayer: string,
     base: ColorLut,
     steps: ReadonlyArray<readonly [string, ColorLut, number]>,
+    frays = false,
   ): RgbaImage => {
     const masks = new Map<string, RgbaImage>();
     for (const [name] of steps) {
@@ -924,7 +925,10 @@ function composeSideSlots(
     const out = plan.template.slice();
     const active = steps.flatMap(([name, lut, strength]) => {
       const mask = plan.masks.get(name);
-      return mask ? [{ lut, mask, strength }] : [];
+      if (!mask) return [];
+      // 色塊的直線邊緣改成毛邊（#391）。
+      const shown = frays ? furEdgeMask(plan.width, plan.height, plan.template, plan.offsets, mask) : mask;
+      return [{ lut, mask: shown, strength }];
     });
     runSteps(plan, out, base, active);
     return finish(plan, out);
@@ -942,7 +946,7 @@ function composeSideSlots(
       steps.push([masks[0]!, luts.second, PATTERN_STRENGTH[pattern]]);
     }
     if (part === 'side_head') steps.push(['mask_nose', luts.nose, 1]);
-    return tint(`${part}__${variant}`, 'fur_base', base, steps);
+    return tint(`${part}__${variant}`, 'fur_base', base, steps, fraysSide(pattern, part));
   };
 
   // 近側眼：朝右為貓的左眼，朝左為右眼（D-SW03-11）；遠側眼只有標準圓頭看得到。

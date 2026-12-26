@@ -16,7 +16,7 @@ import {
   SLOT_NAMES,
   slotUniqueName,
 } from '../../packages/cat-compositor/src/constants';
-import { loadCatAssetPoolFromDirectories, loadCatAssetPoolFromDirectory } from '../../packages/cat-compositor/src/node';
+import { loadCatAssetPoolFromDirectories, loadCatAssetPoolFromDirectory, loadCatSideAssetPoolFromDirectory } from '../../packages/cat-compositor/src/node';
 import { composeStaticWidgetSnapshot } from '../../packages/cat-compositor/src/widget-snapshot';
 import { buildCardSnapshotLayout } from '../../apps/web-vertical-slice/src/view-model/snapshot-layout';
 
@@ -331,7 +331,13 @@ describe('short_bobtail length (#391)', () => {
     const compositor = createCatCompositor(loadCatAssetPoolFromDirectories([EXOTIC_DIR, SHARED_DIR, POSES_DIR], { resolution: 1024 }));
     const { slots } = compositor.composeCatParts({ ...appearance('bicolor_tuxedo'), head: 'standard_round' });
     writeFileSync(join(output, 'edge_tuxedo_slot_head.rgba'), slots.slot_head.data);
+    const sidePool = loadCatSideAssetPoolFromDirectory(join(ROOT, 'assets/cats/side_rig'), { resolution: 512 });
+    const sided = createCatCompositor(pool, { sidePool });
     for (const coat of ['calico', 'tortoiseshell']) {
+      const side = sided.composeCatParts(appearance(coat), { includeSideSlots: true }).slots;
+      for (const slot of ['slot_side_torso', 'slot_side_tail', 'slot_side_pose_turn_34'] as const) {
+        writeFileSync(join(output, `edge_${coat}_${slot}.rgba`), side[slot]!.data);
+      }
       const loaf = compositor.composeCatParts(appearance(coat), { includePoseSlots: true }).slots.slot_pose_loaf;
       writeFileSync(join(output, `edge_${coat}_slot_pose_loaf.rgba`), loaf.data);
     }

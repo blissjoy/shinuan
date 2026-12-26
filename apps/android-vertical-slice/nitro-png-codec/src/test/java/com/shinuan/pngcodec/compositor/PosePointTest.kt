@@ -121,6 +121,9 @@ class PosePointTest {
     val dirs = listOf("exotic_flat_face", "shared_variants", "poses").map {
       File("../../../assets/cats/$it").absoluteFile.normalize()
     }
+    val sideFiles = File("../../../assets/cats/side_rig").absoluteFile.normalize()
+      .listFiles { f -> f.extension == "png" }.orEmpty().associateBy { it.nameWithoutExtension }
+    val side = SideAssetPool(sideFiles.keys, 512) { GoldenPixelTest.decodePng(sideFiles.getValue(it)) }
     val cat = CatAppearance("standard_round", "small_round", "big_round", "chubby", "short_bobtail",
       "bicolor_tuxedo", "amber", "#E89246", "#A8572A")
     NativeCompositorEngine(GoldenPixelTest.DecodingMasterSource(dirs)).use { engine ->
@@ -137,8 +140,13 @@ class PosePointTest {
           assertSame("edge_${coat}_$slot", img)
           compared++
         }
+        engine.composeStageSlots(coat, posed, includeSideSlots = true, sideAssets = side) { slot, img ->
+          if (slot !in listOf("slot_side_torso", "slot_side_tail", "slot_side_pose_turn_34")) return@composeStageSlots
+          assertSame("edge_${coat}_$slot", img)
+          compared++
+        }
       }
-      assertEquals(3, compared)
+      assertEquals(9, compared)
     }
   }
 

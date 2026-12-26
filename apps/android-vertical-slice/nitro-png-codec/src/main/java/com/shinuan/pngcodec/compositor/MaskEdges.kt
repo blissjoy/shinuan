@@ -61,6 +61,10 @@ internal object MaskEdges {
   fun fraysPose(coatPattern: String, variant: String): Boolean =
     (coatPattern == "calico" || coatPattern == "tortoiseshell") && variant == "pose_loaf"
 
+  /** 側面身體（含轉身與蹲伏）與尾巴的色塊是直線多邊形；腳的色塊要與身體相接、頭與耳本來就是毛邊，都不處理。 */
+  fun fraysSide(coatPattern: String, part: String): Boolean =
+    (coatPattern == "calico" || coatPattern == "tortoiseshell") && (part == "side_torso" || part == "side_tail")
+
   /** 雜訊表（256 格，0..1）：固定種子的線性同餘數列，兩端結果相同。 */
   private val noiseTable = DoubleArray(256).also { table ->
     var s = 391

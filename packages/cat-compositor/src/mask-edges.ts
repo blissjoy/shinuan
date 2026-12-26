@@ -12,11 +12,12 @@ export function fadesChin(coatPattern: string, head: string): boolean {
   return coatPattern === 'bicolor_tuxedo' && head === 'standard_round';
 }
 
-/** 遮罩有修整的項目，供快取識別使用；沒有修整的貓回傳空陣列，識別不變。`poseSlots` 為輸出是否可能含姿勢槽。 */
-export function maskEdgeTags(coatPattern: string, head: string, poseSlots: boolean): string[] {
+/** 遮罩有修整的項目，供快取識別使用；沒有修整的貓回傳空陣列，識別不變。`poseSlots`、`sideSlots` 為輸出是否可能含該類槽。 */
+export function maskEdgeTags(coatPattern: string, head: string, poseSlots: boolean, sideSlots: boolean): string[] {
   return [
     ...(fadesChin(coatPattern, head) ? ['chin'] : []),
     ...(poseSlots && fraysPose(coatPattern, 'pose_loaf') ? ['loaf'] : []),
+    ...(sideSlots && fraysSide(coatPattern, 'side_torso') ? ['side'] : []),
   ];
 }
 
@@ -75,6 +76,11 @@ export function chinFadeMask(
 /** 三花與玳瑁趴成吐司時，色塊是邊界俐落的橢圓，像浮在身上。 */
 export function fraysPose(coatPattern: string, variant: string): boolean {
   return (coatPattern === 'calico' || coatPattern === 'tortoiseshell') && variant === 'pose_loaf';
+}
+
+/** 側面身體（含轉身與蹲伏）與尾巴的色塊是直線多邊形；腳的色塊要與身體相接、頭與耳本來就是毛邊，都不處理。 */
+export function fraysSide(coatPattern: string, part: string): boolean {
+  return (coatPattern === 'calico' || coatPattern === 'tortoiseshell') && (part === 'side_torso' || part === 'side_tail');
 }
 
 /** 雜訊表（256 格，0..1）：固定種子的線性同餘數列，兩端結果相同。 */
