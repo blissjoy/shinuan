@@ -212,7 +212,7 @@
 
 #### 3.1.2 側面槽（#292 A-2；選配 20 槽，`assetId` 25～44）
 
-供側面走路、轉身與蹲伏使用。素材為 `assets/cats/side_rig/`（325 張）。本節只定義合成器輸出；`.riv` 尚未宣告這些槽，播放端接入前不影響既有 17／24 槽契約。
+供側面走路、轉身與蹲伏使用。素材為 `assets/cats/side_rig/`（325 張）。`.riv` 已宣告這 20 槽（`SideRig` 畫板，每槽一個 `Image` 加四頂點 `Mesh`，512 與 1024 圖顯示大小相同），只在 `localMotionIndex` 為 `6`～`10` 時顯示；合成器未注入時不影響既有 17／24 槽。
 
 | 槽位名稱 | `assetId` | `uniqueName` | 注入來源 |
 | --- | :---: | --- | --- |
@@ -244,7 +244,8 @@
 - **輸出尺寸：** 由側面資產池的 `resolution` 決定（`512` 或 `1024`，預設 `512`），與正面槽無關。短毛胸毛固定 `1×1`。
 - **方向：** 所有圖都以朝右繪製，`_left` 槽也未鏡射。播放端朝左時選用 `_left` 槽，再把整隻貓水平鏡射。
 - **體型：** `short_legs` 用 `normal` 身體與 `short_legs` 四肢；`chubby` 用 `chubby` 四肢；其餘用 `normal` 四肢。
-- **短腿（M-292-11）：** 合成器不做平移，短腿與標準體型除四肢外輸出相同。短腿貓的下移由 Rive 依 `bodyShapeIndex` 整組位移（A-3 實作）。
+- **短腿（M-292-11）：** 合成器不做平移，短腿與標準體型除四肢外輸出相同。下移由 Rive 依 `bodyShapeIndex` 處理：站立與走路只有上身（身體、頭、耳、眼、尾、胸毛）下移 `75`，四肢不移（M-292-36）；轉身與蹲伏的整身圖不平移，以腳底為基準把高度壓成 `0.87` 倍，頭、尾位置隨之調整（M-292-39）。
+- **整身圖腳底對齊（M-292-37，1024 座標，向下為正）：** `turn_15` `-14`、`turn_34` `-4`、`turn_profile` `+38`、`side_crouch` `-1`，對齊側面腳底基準 `y = 926`。
 - **上色：** 次色、強度與回退值沿用正面規則；側面是否套花色由有無對應遮罩決定，沒有遮罩即為純主色。
   - 三花：白底，`mask_calico_patch_a` 上主色，再以 `mask_calico_patch_b` 上次色。胸毛沒有色塊遮罩，固定白底（M-292-10）。
   - 玳瑁：近側後腳用 `mask_tortoiseshell`，近、遠側前腳比照正面為純主色，其餘（含遠側後腳）用 `mask_calico_patch_b`（M-292-22）。
@@ -255,7 +256,7 @@
 
 ### 3.2 唯一主 State Machine：`CatMainSM` 之 `CatMainVM` ViewModel 屬性契約
 
-全三端（React Native `@rive-app/react-native`、Android Kotlin `rive-android`、iOS `rive-ios`）僅透過 ViewModel `CatMainVM` 的下表 **13 個 ViewModel 屬性**（Rive Data Binding）驅動 `CatMainSM`；`CatMainSM` 不再宣告任何 State Machine Input，Transition 條件與 `BlendState1D` 均以 ViewModel 屬性綁定。索引類屬性型別沿用 `Number`，保留 `isHealthCritical`（供契約 13 項對等，`.riv` 內不引用）。
+全三端（React Native `@rive-app/react-native`、Android Kotlin `rive-android`、iOS `rive-ios`）僅透過 ViewModel `CatMainVM` 的下表 **14 個 ViewModel 屬性**（Rive Data Binding）驅動 `CatMainSM`；`CatMainSM` 不再宣告任何 State Machine Input，Transition 條件與 `BlendState1D` 均以 ViewModel 屬性綁定。索引類屬性型別沿用 `Number`，保留 `isHealthCritical`（供契約 14 項對等，`.riv` 內不引用）。
 
 | 分層 | ViewModel 屬性名稱 | 型別 | 合法值域／枚舉對應 | 資料來源與驅動權責 |
 | --- | --- | :---: | --- | --- |
@@ -270,8 +271,17 @@
 | **Track 4（本地互動）** | `lookY` | `Number` | `[-1.0, +1.0]`（對應眼球垂直位移 `±6px`） | 手指／游標追蹤，超出範圍強制 `clamp` |
 | **Track 4（鐵律 B 轉身）** | `turnDir` | `Number` | `[-1.0, +1.0]`（`-1`=朝左、`0`=正面、`+1`=朝右） | 依本地移動方向平滑插值，驅動 2.5D 球面視差（**非 `scaleX` 翻面**） |
 | **Track 4（摸頭彈性）** | `petTilt` | `Number` | `[-1.0, +1.0]` | 摸頭手勢水平位移驅動 `head` Spring Physics 彈性傾斜 |
-| **Track 4（本地物理過渡）** | `localMotionIndex` | `Number` | `0=none`, `1=run_chase`, `2=jump_prep`, `3=jump_air`, `4=land_squash`, `5=belly_roll` | 僅供本地座標位移／桌面跳台物理過渡，**不修改也不回寫 `GameCore` `AnimationId`** |
+| **Track 4（本地物理過渡）** | `localMotionIndex` | `Number` | `0=none`, `1=run_chase`, `2=jump_prep`, `3=jump_air`, `4=land_squash`, `5=belly_roll`<br>**#292 側走：** `6=turn_to_side`（450 ms）, `7=side_crouch`（350 ms）, `8=side_stand`（循環）, `9=side_walk`（循環）, `10=turn_to_front`（450 ms）；其他值回退 `0` | 僅供本地座標位移／桌面跳台物理過渡，**不修改也不回寫 `GameCore` `AnimationId`** |
 | **體型骨架** | `bodyShapeIndex` | `Number` | `0=一般`, `1=短腿` | 唯讀映射 `appearance.body`（`bodyShapeIndexOf()`）；掛載時寫入一次，整隻姿勢圖動作不套用體型位移（`#349`） |
+| **Track 4（側走速度）** | `sideWalkSpeed` | `Number` | `≥ 0`，預設 `1`（原速）；`0` 停格 | 渲染層依實際位移換算，只影響 `localMotionIndex = 9` 的走路循環；改速晚 1 格生效（M-292-35）。橋接層：負數歸 `0`，非有限數字用 `1` |
+
+**側走規則（#292）：**
+
+- `6`～`10` 由獨立圖層 `SideWalk` 播放，期間隱藏所有正面零件、線稿與姿勢圖，並停用正面轉頭；進入、離開與轉身換圖都在同一格切換。
+- 朝向由進入 `6`（或由 `7`～`10` 回到 `6`）時的 `turnDir` 正負決定，播放期間鎖定；`turnDir = 0` 維持上次朝向。朝左以 `scaleX = -1` 直接切換，不做漸變。
+- 建議流程：`2`（蓄力）→ `6`（播放前先設 `turnDir`） → `7` → `8`／`9` → `10` → `0`；折返為 `10` → `6` → `7`。
+- `6` 與 `10` 含小跳，最高 `112`（1024 座標），兩端為 `0`；更高的位移由播放端移動整隻貓。灰塵只在高度為 `0` 時出現。`6` 的前 6 格由頭先移向目標方向，身體之後才轉。
+- 走路原速每循環 60 格（1 秒），前進約 `456`（1024 座標）；腳不滑動的速度為 `sideWalkSpeed = 每秒位移 ÷ (456 × 顯示寬度 ÷ 1024)`。
 
 `blinkTrigger` 為 `Trigger` 型 ViewModel 屬性，以畫面效果（眼眶收合）判定觸發；其餘屬性寫入後須可逐一讀回一致。
 
