@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { PetAppearance } from '../../packages/contracts/src/index';
 import type { CatAssetPool } from '../../packages/cat-compositor/src/asset-pool';
-import { createCatCompositor } from '../../packages/cat-compositor/src/compositor';
+import { buildTintPlan, createCatCompositor } from '../../packages/cat-compositor/src/compositor';
+import { furEdgeMask } from '../../packages/cat-compositor/src/mask-edges';
 import {
   ALL_STAGE_SLOT_NAMES,
   POSE_SLOT_NAMES,
@@ -327,9 +328,37 @@ describe('short_bobtail length (#391)', () => {
   it('writes mask edge references for the Kotlin comparison', () => {
     const output = process.env['SHINUAN_EDGE_REFERENCE'];
     if (!output) return;
-    const compositor = createCatCompositor(loadCatAssetPoolFromDirectories([EXOTIC_DIR, SHARED_DIR], { resolution: 1024 }));
+    const compositor = createCatCompositor(loadCatAssetPoolFromDirectories([EXOTIC_DIR, SHARED_DIR, POSES_DIR], { resolution: 1024 }));
     const { slots } = compositor.composeCatParts({ ...appearance('bicolor_tuxedo'), head: 'standard_round' });
     writeFileSync(join(output, 'edge_tuxedo_slot_head.rgba'), slots.slot_head.data);
+    for (const coat of ['calico', 'tortoiseshell']) {
+      const loaf = compositor.composeCatParts(appearance(coat), { includePoseSlots: true }).slots.slot_pose_loaf;
+      writeFileSync(join(output, `edge_${coat}_slot_pose_loaf.rgba`), loaf.data);
+    }
+  }, 120_000);
+
+  it('frays the calico loaf patches without touching the alpha or the silhouette edge', () => {
+    const plan = buildTintPlan(
+      pool.layers.get('body_torso__pose_loaf__fur_base')!,
+      pool.layers.get('body_torso__pose_loaf__linework')!,
+      new Map([['b', pool.layers.get('body_torso__pose_loaf__mask_calico_patch_b')!]]),
+    );
+    const mask = plan.masks.get('b')!;
+    const shown = furEdgeMask(plan.width, plan.height, plan.template, plan.offsets, mask);
+    expect(shown).toHaveLength(mask.length);
+    let changed = 0, before = 0, after = 0;
+    for (let j = 0; j < mask.length; j++) {
+      if (Math.abs(mask[j]! - shown[j]!) > 64) changed++;
+      before += mask[j]!;
+      after += shown[j]!;
+    }
+    expect(changed).toBeGreaterThan(500);
+    // 色塊大小不變，只改邊緣形狀。
+    expect(Math.abs(after / before - 1)).toBeLessThan(0.05);
+    const c = createCatCompositor(pool);
+    const loaf = (coat: string) => c.composeCatParts(appearance(coat), { includePoseSlots: true }).slots.slot_pose_loaf.data;
+    const plain = loaf('solid'), calico = loaf('calico');
+    for (let i = 3; i < plain.length; i += 4) if (plain[i] !== calico[i]) throw new Error('alpha changed');
   }, 120_000);
 
   it('fades the tuxedo chin mask only along the standard_round silhouette', () => {

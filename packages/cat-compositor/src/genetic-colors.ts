@@ -32,7 +32,7 @@ export function geneticVisualOptions(genetics: GeneticFeatureColors): Pick<Exten
 function shownColorSuffix(appearance: PetAppearance, options: ExtendedVisualOptions): string {
   const { coatPattern, noseColor } = resolveVisualOptions(appearance, options);
   const shown = liftedNoseHex(coatPattern, appearance.colorParams, noseColor.hex);
-  const edges = maskEdgeTags(coatPattern, appearance.head).map((tag) => `|edge-${tag}`).join('');
+  const edges = maskEdgeTags(coatPattern, appearance.head, true).map((tag) => `|edge-${tag}`).join('');
   return `${shown ? `|nose-shown-${shown}` : ''}${edges}`;
 }
 

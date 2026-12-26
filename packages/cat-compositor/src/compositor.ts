@@ -38,7 +38,7 @@ import {
   type SlotName,
 } from './constants';
 import { liftedNoseColor } from './display-colors';
-import { chinFadeMask, fadesChin } from './mask-edges';
+import { chinFadeMask, fadesChin, fraysPose, furEdgeMask } from './mask-edges';
 import {
   buildCacheKeyPayload,
   resolveVisualOptions,
@@ -666,6 +666,16 @@ function buildCatCompositor(
     const applicable = PATTERN_APPLICABLE_PARTS[pattern];
     const maskLayers = PATTERN_MASK_LAYERS[pattern];
 
+    /** 上色用的遮罩：需要時修整邊緣（#391）；沒有遮罩時回傳 `null`。 */
+    const shownMask = (plan: TintPlan, part: FurPartId, variant: string, layer: string): Uint8Array | null => {
+      const mask = plan.masks.get(layer);
+      if (!mask) return null;
+      const { width, height, template, offsets } = plan;
+      if (part === 'head' && fadesChin(pattern, variant)) return chinFadeMask(width, height, template, offsets, mask);
+      if (part === 'body_torso' && fraysPose(pattern, variant)) return furEdgeMask(width, height, template, offsets, mask);
+      return mask;
+    };
+
     const composeFur = (part: FurPartId, variant: string): RgbaImage => {
       const plan = furPlan(part, variant);
       const out = plan.template.slice();
@@ -677,19 +687,14 @@ function buildCatCompositor(
       } else if (!applicable.includes(part)) {
         runSolid(plan, out, primaryLut);
       } else if (calicoLuts) {
-        const maskA = plan.masks.get(maskLayers[0]!) ?? null;
-        const maskB = plan.masks.get(maskLayers[1]!) ?? null;
+        const maskA = shownMask(plan, part, variant, maskLayers[0]!);
+        const maskB = shownMask(plan, part, variant, maskLayers[1]!);
         if (!maskA && !maskB) runSolid(plan, out, primaryLut); // 無專屬遮罩：安全略過 Layer 2
         else runCalico(plan, out, calicoLuts.white, calicoLuts.a, calicoLuts.b, maskA, maskB, PATTERN_STRENGTH.calico);
       } else {
-        const mask = plan.masks.get(maskLayers[0]!);
+        const mask = shownMask(plan, part, variant, maskLayers[0]!);
         if (!mask || !secondLut || pattern === 'solid') runSolid(plan, out, primaryLut);
-        else {
-          const shown = part === 'head' && fadesChin(pattern, variant)
-            ? chinFadeMask(plan.width, plan.height, plan.template, plan.offsets, mask)
-            : mask;
-          runLerp(plan, out, primaryLut, secondLut, shown, PATTERN_STRENGTH[pattern]);
-        }
+        else runLerp(plan, out, primaryLut, secondLut, mask, PATTERN_STRENGTH[pattern]);
       }
       return finish(plan, out);
     };

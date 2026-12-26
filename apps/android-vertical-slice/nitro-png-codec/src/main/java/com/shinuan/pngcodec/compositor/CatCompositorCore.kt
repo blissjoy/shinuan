@@ -82,6 +82,14 @@ class CatCompositorCore(val pool: CatAssetPool) {
     pool.featurePlan("paw_pad", token)
   }
 
+  /** 上色用的遮罩：需要時修整邊緣（#391）；沒有遮罩時回傳 null。 */
+  private fun shownMask(plan: TintPlan, pattern: String, part: String, variant: String, layer: String): ByteArray? {
+    val mask = plan.masks[layer] ?: return null
+    if (part == "head" && MaskEdges.fadesChin(pattern, variant)) return MaskEdges.chinFadeMask(plan, mask)
+    if (part == "body_torso" && MaskEdges.fraysPose(pattern, variant)) return MaskEdges.furEdgeMask(plan, mask)
+    return mask
+  }
+
   private fun composeFur(p: PreparedCat, part: String, variant: String, token: CancelToken): RgbaImage {
     val plan = pool.furPlan(part, variant, token)
     val out = plan.template.copyOf()
@@ -94,18 +102,15 @@ class CatCompositorCore(val pool: CatAssetPool) {
     } else if (!C.PATTERN_APPLICABLE_PARTS.getValue(pattern).contains(part)) {
       runSolid(plan, out, p.primaryLut)
     } else if (p.calico != null) {
-      val maskA = plan.masks[maskLayers[0]]
-      val maskB = plan.masks[maskLayers[1]]
+      val maskA = shownMask(plan, pattern, part, variant, maskLayers[0])
+      val maskB = shownMask(plan, pattern, part, variant, maskLayers[1])
       if (maskA == null && maskB == null) runSolid(plan, out, p.primaryLut)
       else runCalico(plan, out, p.calico.white, p.calico.a, p.calico.b, maskA, maskB, C.PATTERN_STRENGTH.getValue("calico"))
     } else {
-      val mask = plan.masks[maskLayers[0]]
+      val mask = shownMask(plan, pattern, part, variant, maskLayers[0])
       val second = p.secondLut
       if (mask == null || second == null || pattern == "solid") runSolid(plan, out, p.primaryLut)
-      else {
-        val shown = if (part == "head" && MaskEdges.fadesChin(pattern, variant)) MaskEdges.chinFadeMask(plan, mask) else mask
-        runLerp(plan, out, p.primaryLut, second, shown, C.PATTERN_STRENGTH.getValue(pattern))
-      }
+      else runLerp(plan, out, p.primaryLut, second, mask, C.PATTERN_STRENGTH.getValue(pattern))
     }
     return RgbaImage(plan.width, plan.height, out)
   }

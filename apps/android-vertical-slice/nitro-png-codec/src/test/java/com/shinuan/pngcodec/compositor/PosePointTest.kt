@@ -118,7 +118,7 @@ class PosePointTest {
   // #391：案例與 cat-compositor-pose-slots.test.ts 一致。
   @Test fun maskEdgesMatchTypeScript() {
     writeReferences("writes mask edge references", "SHINUAN_EDGE_REFERENCE")
-    val dirs = listOf("exotic_flat_face", "shared_variants").map {
+    val dirs = listOf("exotic_flat_face", "shared_variants", "poses").map {
       File("../../../assets/cats/$it").absoluteFile.normalize()
     }
     val cat = CatAppearance("standard_round", "small_round", "big_round", "chubby", "short_bobtail",
@@ -130,7 +130,15 @@ class PosePointTest {
         assertSame("edge_tuxedo_$slot", img)
         compared++
       }
-      assertEquals(1, compared)
+      for (coat in listOf("calico", "tortoiseshell")) {
+        val posed = cat.copy(head = "flat_face", coatPattern = coat)
+        engine.composeStageSlots(coat, posed, includePoseSlots = true) { slot, img ->
+          if (slot != "slot_pose_loaf") return@composeStageSlots
+          assertSame("edge_${coat}_$slot", img)
+          compared++
+        }
+      }
+      assertEquals(3, compared)
     }
   }
 
