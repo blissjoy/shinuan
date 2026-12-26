@@ -57,6 +57,19 @@ export interface MotionStepInput {
   readonly pointer?: PointerInput;
   /** 注入；L2 內亂數只用此 */
   readonly rng: RandomGenerator;
+  /** 走路改用側走時序（#292，契約 §4 第 10 點）；未提供或 false 時與原有走路逐值相同 */
+  readonly sideWalk?: boolean;
+}
+
+/** 側走階段：起身、轉側面、落地、站穩、移動、轉回正面。 */
+export type SideStage = 'rise' | 'turn' | 'crouch' | 'settle' | 'stride' | 'return';
+
+export interface SideFrame {
+  readonly stage: SideStage;
+  /** 本階段已過時間 */
+  readonly elapsedMs: number;
+  /** 目前實際速度，恆 >= 0 */
+  readonly speedCatsPerSec: number;
 }
 
 export type MotionPhase =
@@ -75,6 +88,8 @@ export interface MotionFrame {
   readonly facing: -1 | 1;
   readonly platformId: string | null;
   readonly velocityYNormPerSec: number;
+  /** 只在側走中輸出 */
+  readonly side?: SideFrame;
 }
 
 /**
