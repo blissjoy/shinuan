@@ -43,8 +43,9 @@ export type { SideSlotName };
 export type StageInjectSlotName = SlotName | PoseSlotName | SideSlotName;
 
 /** 必備基本槽（assetId 1..17）：manifest 槽名扣除姿勢槽與側面槽。 */
-export const BASE_SLOT_NAMES: readonly SlotName[] = SLOT_NAMES.filter(
-  (s) => !(POSE_SLOT_NAMES as readonly string[]).includes(s) && !(SIDE_SLOT_NAMES as readonly string[]).includes(s),
+export type BaseSlotName = Exclude<SlotName, PoseSlotName | SideSlotName>;
+export const BASE_SLOT_NAMES: readonly BaseSlotName[] = SLOT_NAMES.filter(
+  (s): s is BaseSlotName => !(POSE_SLOT_NAMES as readonly string[]).includes(s) && !(SIDE_SLOT_NAMES as readonly string[]).includes(s),
 );
 
 /**
