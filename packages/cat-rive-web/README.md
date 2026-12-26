@@ -18,7 +18,7 @@ const handle = await createCatRiveWeb({
   runtimeOptions: { wasmUrl, version: runtimePackage.version },
 });
 handle.diagnostics; // Runtime 版本、Artboard／State Machine、ViewModel 屬性清單、契約比對、逐槽報告
-handle.writeProperties(values); // 13 個 ViewModel 屬性依名稱與型別寫入
+handle.writeProperties(values); // 14 個 ViewModel 屬性依名稱與型別寫入
 handle.dispose(); // 冪等；dispose 之後 writeProperties 一律拋 CatRiveDisposedError
 ```
 
