@@ -29,6 +29,28 @@
     <ImageAsset file="../../cats/poses/body_torso__pose_side_sleep__fur_base.png" exportTypeValue="referenced" assetId="23" name="slot_pose_side_sleep" id="0:1035"/>
     <ImageAsset file="../../cats/poses/body_torso__pose_stretch__fur_base.png" exportTypeValue="referenced" assetId="24" name="slot_pose_stretch" id="0:1036"/>
 
+    <!-- #292 B2-b：20 個側面槽（assetId 25..44；契約 §3.1.2；貼圖由執行期注入） -->
+    <ImageAsset file="../../cats/side_rig/side_head__standard_round__fur_base.png" exportTypeValue="referenced" assetId="25" name="slot_side_head_right" id="0:1037"/>
+    <ImageAsset file="../../cats/side_rig/side_head__standard_round__fur_base.png" exportTypeValue="referenced" assetId="26" name="slot_side_head_left" id="0:1038"/>
+    <ImageAsset file="../../cats/side_rig/side_ear_near__pointed_medium__fur_base.png" exportTypeValue="referenced" assetId="27" name="slot_side_ear_near_right" id="0:1039"/>
+    <ImageAsset file="../../cats/side_rig/side_ear_near__pointed_medium__fur_base.png" exportTypeValue="referenced" assetId="28" name="slot_side_ear_near_left" id="0:1040"/>
+    <ImageAsset file="../../cats/side_rig/side_ear_far__pointed_medium__fur_base.png" exportTypeValue="referenced" assetId="29" name="slot_side_ear_far_right" id="0:1041"/>
+    <ImageAsset file="../../cats/side_rig/side_ear_far__pointed_medium__fur_base.png" exportTypeValue="referenced" assetId="30" name="slot_side_ear_far_left" id="0:1042"/>
+    <ImageAsset file="../../cats/side_rig/side_eye_open__standard_round_big_round__base.png" exportTypeValue="referenced" assetId="31" name="slot_side_eye_open_right" id="0:1043"/>
+    <ImageAsset file="../../cats/side_rig/side_eye_open__standard_round_big_round__base.png" exportTypeValue="referenced" assetId="32" name="slot_side_eye_open_left" id="0:1044"/>
+    <ImageAsset file="../../cats/side_rig/side_eye_closed__standard_round__linework.png" exportTypeValue="referenced" assetId="33" name="slot_side_eye_closed" id="0:1045"/>
+    <ImageAsset file="../../cats/side_rig/side_torso__normal__fur_base.png" exportTypeValue="referenced" assetId="34" name="slot_side_torso" id="0:1046"/>
+    <ImageAsset file="../../cats/side_rig/side_arm_near__normal__fur_base.png" exportTypeValue="referenced" assetId="35" name="slot_side_arm_near" id="0:1047"/>
+    <ImageAsset file="../../cats/side_rig/side_arm_far__normal__fur_base.png" exportTypeValue="referenced" assetId="36" name="slot_side_arm_far" id="0:1048"/>
+    <ImageAsset file="../../cats/side_rig/side_leg_near__normal__fur_base.png" exportTypeValue="referenced" assetId="37" name="slot_side_leg_near" id="0:1049"/>
+    <ImageAsset file="../../cats/side_rig/side_leg_far__normal__fur_base.png" exportTypeValue="referenced" assetId="38" name="slot_side_leg_far" id="0:1050"/>
+    <ImageAsset file="../../cats/side_rig/side_tail__long_straight__fur_base.png" exportTypeValue="referenced" assetId="39" name="slot_side_tail" id="0:1051"/>
+    <ImageAsset file="../../cats/side_rig/side_torso__pose_turn_15__fur_base.png" exportTypeValue="referenced" assetId="40" name="slot_side_pose_turn_15" id="0:1052"/>
+    <ImageAsset file="../../cats/side_rig/side_torso__pose_turn_34__fur_base.png" exportTypeValue="referenced" assetId="41" name="slot_side_pose_turn_34" id="0:1053"/>
+    <ImageAsset file="../../cats/side_rig/side_torso__pose_turn_profile__fur_base.png" exportTypeValue="referenced" assetId="42" name="slot_side_pose_turn_profile" id="0:1054"/>
+    <ImageAsset file="../../cats/side_rig/side_torso__pose_side_crouch__fur_base.png" exportTypeValue="referenced" assetId="43" name="slot_side_pose_side_crouch" id="0:1055"/>
+    <ImageAsset file="../../cats/side_rig/side_chest_ruff__side__fur_base.png" exportTypeValue="referenced" assetId="44" name="slot_side_chest_ruff" id="0:1056"/>
+
     <!-- 10 個靜態線稿件：預設 embedded 直接打包（eyelid_expr 5、mouth_expr 4、whiskers 1） -->
     <ImageAsset file="../../cats/exotic_flat_face/eyelid_expr__neutral__linework.png" name="eyelid_expr__neutral__linework" id="0:1017"/>
     <ImageAsset file="../../cats/exotic_flat_face/eyelid_expr__happy_squint__linework.png" name="eyelid_expr__happy_squint__linework" id="0:1018"/>
