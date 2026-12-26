@@ -1,7 +1,8 @@
 // SHINUAN-C-POSE-01（#252）Stage 1｜cat-compositor 專用姿勢槽：預設 17 槽不變、includePoseSlots:true 產出 24 槽。
 // 使用真實母片（exotic_flat_face + shared_variants + poses）；僅單元層斷言，不替代獨立 QA。
 
-import { writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -15,6 +16,8 @@ import {
   slotUniqueName,
 } from '../../packages/cat-compositor/src/constants';
 import { loadCatAssetPoolFromDirectories, loadCatAssetPoolFromDirectory } from '../../packages/cat-compositor/src/node';
+import { composeStaticWidgetSnapshot } from '../../packages/cat-compositor/src/widget-snapshot';
+import { buildCardSnapshotLayout } from '../../apps/web-vertical-slice/src/view-model/snapshot-layout';
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const EXOTIC_DIR = join(ROOT, 'assets/cats/exotic_flat_face');
@@ -175,19 +178,148 @@ describe('#260 pose registration', () => {
     }
   }, 120_000);
 
-  it('all tail silhouettes reach the shared root without clipping the texture', () => {
+  it('all tail silhouettes reach their root without clipping the texture', () => {
     const c = createCatCompositor(pool);
     for (const tail of ['short_bobtail', 'long_straight', 'kinked_kirin', 'fluffy_plume'] as const) {
       const { data, width } = c.composeCatParts({ ...appearance(), tail }).slots.slot_tail;
+      // #391：短尾縮短後，尾根移到身體後面
+      const [rootX, rootY] = tail === 'short_bobtail' ? [75, 312] : [75, 256];
       let root = 0, border = 0;
       for (let i = 3; i < data.length; i += 4) {
         if (data[i]! < 128) continue;
         const x = (i >> 2) % width, y = Math.floor((i >> 2) / width);
         if (x === 0 || y === 0 || x === width - 1 || y === width - 1) border++;
-        if (Math.abs(x - 75) <= 25 && Math.abs(y - 256) <= 25) root++;
+        if (Math.abs(x - rootX) <= 25 && Math.abs(y - rootY) <= 25) root++;
       }
       expect(root, tail).toBeGreaterThan(0);
       expect(border, tail).toBe(0);
+    }
+  }, 120_000);
+});
+
+// #391：短尾須一眼看得出是短的，尾根切口藏在身體後面；其他三種尾型不變。
+describe('short_bobtail length (#391)', () => {
+  const TAILS = ['short_bobtail', 'long_straight', 'fluffy_plume', 'kinked_kirin'] as const;
+  const BODIES = ['normal', 'chubby', 'large_fluffy', 'giant_fluffy', 'short_legs'] as const;
+  const SIZE = 512;
+  const KOTLIN = 'apps/android-vertical-slice/nitro-png-codec/src/main/java/com/shinuan/pngcodec/compositor/CatCompositorCore.kt';
+  const compose = (tail: string, body = 'chubby') =>
+    createCatCompositor(pool).composeCatParts({ ...appearance(), tail, body } as unknown as PetAppearance).slots;
+  const alphaBox = (data: Uint8Array) => {
+    let left = SIZE, right = -1, top = SIZE, bottom = -1;
+    for (let i = 3; i < data.length; i += 4) {
+      if (data[i]! < 128) continue;
+      const x = (i >> 2) % SIZE, y = Math.floor((i >> 2) / SIZE);
+      left = Math.min(left, x); right = Math.max(right, x); top = Math.min(top, y); bottom = Math.max(bottom, y);
+    }
+    return { left, width: right - left + 1, height: bottom - top + 1 };
+  };
+
+  it('is clearly shorter than every other tail, shortened more in length than in thickness', () => {
+    const [bob, ...others] = TAILS.map((tail) => alphaBox(compose(tail).slot_tail.data));
+    for (const other of others) expect(bob!.width / other.width).toBeLessThan(0.75);
+    // 未縮放的短尾素材為 409×247；長度 0.45（另加藏在身體後的根部 91）、粗細 0.75
+    expect(Math.abs(bob!.width - 91 - 409 * 0.45)).toBeLessThan(4);
+    expect(Math.abs(bob!.height - 247 * 0.75)).toBeLessThan(4);
+  }, 120_000);
+
+  it.each(BODIES)('%s: root cut stays behind the body and the visible part is one short attached piece', (body) => {
+    // 版面以 1024 部位圖原寸排版；這裡用 512 圖，所以比例放大一倍
+    const card = buildCardSnapshotLayout(SIZE, 1024, 'flat_face', body);
+    const layout = { ...card, layers: card.layers.map((l) => ({ ...l, scale: l.scale * 2 })) };
+    const place = (slots: ReturnType<typeof compose>, tail: boolean) =>
+      composeStaticWidgetSnapshot(slots, { ...layout, layers: layout.layers.filter((l) => (l.slot === 'slot_tail') === tail) }).data;
+    const visibleWidth = (tailName: string) => {
+      const slots = compose(tailName, body);
+      const tail = place(slots, true), cover = place(slots, false);
+      const visible = new Set<number>();
+      for (let i = 0; i < SIZE * SIZE; i++) if (tail[i * 4 + 3]! >= 128 && cover[i * 4 + 3]! < 128) visible.add(i);
+      return { tail, cover, visible };
+    };
+    const { tail, cover, visible } = visibleWidth('short_bobtail');
+
+    // 切口壓成尾巴最左端的細邊；左端 1/5 都須被身體或腳蓋住，走路、跳躍時才有餘裕
+    const { left, width } = alphaBox(tail);
+    let exposed = 0;
+    for (const i of visible) if (i % SIZE < left + width / 5) exposed++;
+    expect(exposed, 'exposed cut').toBe(0);
+
+    // 露出的部分只有一塊，而且緊接身體
+    const pieces: { size: number; attached: boolean }[] = [];
+    const seen = new Set<number>();
+    for (const start of visible) {
+      if (seen.has(start)) continue;
+      const stack = [start];
+      const piece = { size: 0, attached: false };
+      seen.add(start);
+      while (stack.length > 0) {
+        const at = stack.pop()!;
+        piece.size++;
+        for (const next of [at - 1, at + 1, at - SIZE, at + SIZE]) {
+          if (tail[next * 4 + 3]! >= 128 && cover[next * 4 + 3]! >= 128) piece.attached = true;
+          if (visible.has(next) && !seen.has(next)) { seen.add(next); stack.push(next); }
+        }
+      }
+      pieces.push(piece);
+    }
+    const main = pieces.filter((p) => p.size > 20);
+    expect(main).toHaveLength(1);
+    expect(main[0]!.attached).toBe(true);
+    expect(main[0]!.size).toBeGreaterThan(200);
+
+    const reach = (set: ReadonlySet<number>) => Math.max(...[...set].map((i) => i % SIZE));
+    const bobReach = reach(visible);
+    for (const other of TAILS.slice(1)) expect(reach(visibleWidth(other).visible) - bobReach, other).toBeGreaterThan(15);
+  }, 120_000);
+
+  it('leaves the other three tails untouched', () => {
+    // 縮短短尾之前（ae577d4）的輪廓；只比對透明度，避免各平台浮點上色差異
+    const before = {
+      long_straight: '8f9b53f41f5b99db7640ee8a1dd13d8d76c95cf5be28b59e030111ff5a038e35', fluffy_plume: '1617f86eddf47a918bd9eaefe1829a4aecf9a2a4182a1f875073904abdecafe5', kinked_kirin: '001aeca3015e1b7de12dbbd4e04a1bdb7802a10884e93e702f4bc4f6a307352b',
+    } as const;
+    for (const [tail, hash] of Object.entries(before)) {
+      const alpha = compose(tail).slot_tail.data.filter((_, i) => i % 4 === 3);
+      expect.soft(createHash('sha256').update(alpha).digest('hex'), tail).toBe(hash);
+    }
+  }, 120_000);
+
+  it('Kotlin uses the same tail coefficients and root extension', () => {
+    const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
+    const table = (source: string, start: string, end: string) => {
+      const from = source.indexOf(start, source.indexOf('function fitSlot') + 1 || source.indexOf('private fun fitSlot'));
+      return source.slice(from, source.indexOf(end, from));
+    };
+    const parse = (block: string, row: RegExp) => Object.fromEntries([...block.matchAll(row)].map(([, tail, body]) => {
+      const value: Record<string, number> = { xy: 0 };
+      for (const part of body!.split(';').map((p) => p.trim()).filter(Boolean)) {
+        const names = part.split('=').map((p) => p.trim());
+        const raw = names.pop()!;
+        const [a, b] = raw.split('/').map((p) => p.trim());
+        const n = raw === 'xx' ? value['xx']! : Number(a) / Number(b ?? 1);
+        for (const name of names) value[name] = n;
+      }
+      return [tail!, value];
+    }));
+    const ts = parse(table(read('packages/cat-compositor/src/compositor.ts'), 'if (tail) {', '} else {'), /case '(\w+)':([^\n]*?)break;/g);
+    const kt = parse(
+      table(read(KOTLIN), 'if (tail) {', '} else {'),
+      /"(\w+)" -> \{([^}]*)\}/g);
+    expect(Object.keys(ts).sort()).toEqual([...TAILS].sort());
+    expect(kt).toEqual(ts);
+    const extension = (path: string) => /px < 260 .*/.exec(read(path))?.[0].replace(';', '').trim();
+    const rule = extension('packages/cat-compositor/src/compositor.ts');
+    expect(rule).toContain('px = Math.min(');
+    expect(extension(KOTLIN)).toBe(rule);
+    for (const row of Object.values(ts)) for (const key of ['xx', 'xy', 'yy', 'rootX', 'rootY']) expect(row[key], key).not.toBeNaN();
+  });
+
+  it('writes tail references for the Kotlin comparison', () => {
+    const output = process.env['SHINUAN_TAIL_REFERENCE'];
+    if (!output) return;
+    const masters = loadCatAssetPoolFromDirectories([EXOTIC_DIR, SHARED_DIR], { resolution: 1024 });
+    for (const tail of TAILS) {
+      const { slots } = createCatCompositor(masters).composeCatParts({ ...appearance('tabby_mackerel'), tail } as unknown as PetAppearance);
+      writeFileSync(join(output, `${tail}.rgba`), slots.slot_tail.data);
     }
   }, 120_000);
 });

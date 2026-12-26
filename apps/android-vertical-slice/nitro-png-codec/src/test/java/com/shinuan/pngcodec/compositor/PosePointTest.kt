@@ -23,16 +23,49 @@ class PosePointTest {
     println("Expected failure: ${error.message}")
   }
 
-  @Test fun visibleSocksChangeWithoutChangingAlpha() {
+  private fun writeReferences(testName: String, variable: String) {
     val path = references.root
     val runner = ProcessBuilder("node", "node_modules/vitest/vitest.mjs", "run",
-      "tests/unit/cat-compositor-pose-slots.test.ts", "-t", "tints only visible socks")
+      "tests/unit/cat-compositor-pose-slots.test.ts", "-t", testName)
       .directory(File("../../..").canonicalFile).redirectErrorStream(true)
-    runner.environment()["SHINUAN_POINT_REFERENCE"] = path.absolutePath
-    println("TS reference: cwd=${runner.directory()} SHINUAN_POINT_REFERENCE=${path.absolutePath} ${runner.command().joinToString(" ")}")
+    runner.environment()[variable] = path.absolutePath
+    println("TS reference: cwd=${runner.directory()} $variable=${path.absolutePath} ${runner.command().joinToString(" ")}")
     val process = runner.start()
     val log = process.inputStream.bufferedReader().readText()
     assertEquals(log, 0, process.waitFor())
+  }
+
+  // #391
+  @Test fun tailsMatchTypeScript() {
+    writeReferences("writes tail references", "SHINUAN_TAIL_REFERENCE")
+    val dirs = listOf("exotic_flat_face", "shared_variants").map {
+      File("../../../assets/cats/$it").absoluteFile.normalize()
+    }
+    NativeCompositorEngine(GoldenPixelTest.DecodingMasterSource(dirs)).use { engine ->
+      for (tail in listOf("short_bobtail", "long_straight", "fluffy_plume", "kinked_kirin")) {
+        val cat = CatAppearance("flat_face", "small_round", "big_round", "normal",
+          tail, "tabby_mackerel", "amber", "#E89246", "#A8572A")
+        val ref = readReference(tail)
+        var compared = 0
+        engine.composeStageSlots(tail, cat, includePoseSlots = false) { slot, img ->
+          if (slot != "slot_tail") return@composeStageSlots
+          assertEquals("$tail reference length", img.data.size, ref.size)
+          val maximum = IntArray(4)
+          for (i in ref.indices) maximum[i % 4] = maxOf(maximum[i % 4],
+            kotlin.math.abs((ref[i].toInt() and 255) - (img.data[i].toInt() and 255)))
+          val summary = "$tail ${img.width}x${img.height} maxAbsDiff RGBA=${maximum.contentToString()}"
+          println(summary)
+          for (channel in 0..2) assertTrue(summary, maximum[channel] <= 1)
+          assertEquals(summary, 0, maximum[3])
+          compared++
+        }
+        assertEquals(tail, 1, compared)
+      }
+    }
+  }
+
+  @Test fun visibleSocksChangeWithoutChangingAlpha() {
+    writeReferences("tints only visible socks", "SHINUAN_POINT_REFERENCE")
     val paws = mapOf(
       "slot_pose_sleep_curl" to listOf(60 to 214, 92 to 224, 192 to 217),
       "slot_pose_jump_leap" to listOf(33 to 228, 77 to 237, 228 to 176, 265 to 153),

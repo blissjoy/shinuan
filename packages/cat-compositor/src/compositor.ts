@@ -1000,6 +1000,8 @@ function fitSlot(src: RgbaImage, variant: string, tail: boolean): RgbaImage {
   let xx = 1, xy = 0, yy = 1, rootX = 512, rootY = 512;
   if (tail) {
     switch (variant) {
+      // #391. Length 0.45, thickness 0.75; the root cut (148, 625) lands at (330, 625), behind the body.
+      case 'short_bobtail': xx = 1 / 0.45; yy = 1 / 0.75; rootX = -327.56; rootY = 474.33; break;
       case 'long_straight': xx = yy = 0.94; xy = 0.85; rootX = 148; rootY = 830; break;
       case 'fluffy_plume': xx = yy = 1.00; xy = 0.89; rootX = 172; rootY = 790; break;
       case 'kinked_kirin': xx = yy = 0.38; xy = 1.04; rootX = 325; rootY = 870; break;
@@ -1014,19 +1016,39 @@ function fitSlot(src: RgbaImage, variant: string, tail: boolean): RgbaImage {
       default: return src;
     }
   }
+  const bobtail = tail && variant === 'short_bobtail';
   const { width, height } = src;
   const data = new Uint8Array(src.data.length);
+  // Copy whole pixels at once; the copy only happens for an unaligned view.
+  const bytes = src.data.byteOffset % 4 === 0 ? src.data : new Uint8Array(src.data);
+  const from = new Uint32Array(bytes.buffer, bytes.byteOffset, width * height);
+  const to = new Uint32Array(data.buffer);
   const unit = width / 1024;
+  // The bobtail has no shear, so its source column depends on x alone and is computed once.
+  const columns = new Int32Array(bobtail ? width : 0);
+  for (let x = 0; x < columns.length; x++) {
+    let px = rootX * unit + xx * (x + 0.5 - 116 * unit);
+    // #391. Lengthen only the hidden root and squeeze its flat cut, so no pose uncovers the cut.
+    if (px < 260 * unit) px = Math.min(232.6 * unit + 0.1054 * px, 8 * px + 2601 * unit);
+    columns[x] = Math.floor(px);
+  }
   for (let y = 0; y < height; y++) {
     const dy = y + 0.5 - height / 2;
+    if (bobtail) {
+      const sy = Math.floor(rootY * unit + yy * dy);
+      if (sy < 0 || sy >= height) continue;
+      for (let x = 0; x < width; x++) {
+        const sx = columns[x]!;
+        if (sx >= 0 && sx < width) to[y * width + x] = from[sy * width + sx]!;
+      }
+      continue;
+    }
     for (let x = 0; x < width; x++) {
       const dx = x + 0.5 - (tail ? 116 : 512) * unit;
       const sx = Math.floor(rootX * unit + xx * dx + xy * dy);
       const sy = Math.floor(rootY * unit - xy * dx + yy * dy);
       if (sx < 0 || sx >= width || sy < 0 || sy >= height) continue;
-      const from = (sy * width + sx) * 4;
-      const to = (y * width + x) * 4;
-      for (let c = 0; c < 4; c++) data[to + c] = src.data[from + c]!;
+      to[y * width + x] = from[sy * width + sx]!;
     }
   }
   return { width, height, data };
