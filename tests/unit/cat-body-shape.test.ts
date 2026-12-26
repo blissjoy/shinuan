@@ -216,7 +216,7 @@ describe('(b) 首頁、網頁與放養皆傳入體型（漏傳即失敗）', () 
     ['手機首頁 → CatStage', [...A, 'screens', 'screens.tsx'], /<CatStage\b[^>]*\bbodyShapeIndex=\{bodyShapeIndexOf\(body\)\}/],
     ['手機首頁體型來源', [...A, 'screens', 'screens.tsx'], /const body = resolveBodyVariant\(props\.view\.kitten\.genetics\.appearance\)/],
     ['手機首頁點擊判定的體型', [...A, 'screens', 'screens.tsx'], /const touchPose = \{\s*offsets: BODY_LAYOUT_OFFSETS\[body\],\s*coreAnimIndex:/],
-    ['手機首頁點擊判定', [...A, 'screens', 'screens.tsx'], /touchRegion\([^)]*, touchPose\)/],
+    ['手機首頁點擊判定', [...A, 'screens', 'screens.tsx'], /const tapPose = \(\) => \{\s*const \{ side \} = props\.catPosition\.get\(\);\s*return side === null \? touchPose : \{ \.\.\.touchPose, coreAnimIndex: 0, \.\.\.side \};\s*\};[\s\S]*?touchRegion\(x, y, catSide, catSide, tapPose\(\)\)/],
     ['手機點碗時的貓身判定', [...A, 'screens', 'screens.tsx'], /catRegionAt\([\s\S]*?props\.catPosition\.get\(\), touchPose\)/],
     ['網頁首頁點碗與抓貓判定的體型', [...W, 'screens', 'screens.tsx'], /const touchPose = \{\s*offsets: BODY_LAYOUT_OFFSETS\[resolveBodyVariant\(kitten\.kitten\.genetics\.appearance\)\],\s*coreAnimIndex:/],
     ['網頁點碗時的貓身判定', [...W, 'screens', 'screens.tsx'], /const region = [^;]*catRegionAt\([^;]*props\.catPosition\.get\(\), touchPose\)/],
@@ -230,10 +230,10 @@ describe('(b) 首頁、網頁與放養皆傳入體型（漏傳即失敗）', () 
     ['放養 App → 橋接', [...A, 'App.tsx'], /overlayKittenOf = [\s\S]*?return \{[^}]*\bbody: overlayBodyOf\(kitten\.genetics\.appearance\) \};[\s\S]*const kitten = overlayKittenOf\(flow\);\s*if \(kitten !== null\) void overlayRef\.current\?\.start\(kitten\);/],
     ['放養橋接 → 原生設定', [...A, 'overlay', 'overlay-bridge.ts'], /startOverlay\(\s*JSON\.stringify\(\{[^}]*\bbody: kitten\.body\b/],
     ['放養服務讀取設定', [...KT, 'CatOverlayService.kt'], /body = OverlayBody\.of\(it\.optDouble\("shapeIndex"\), it\.optDouble\("otherDy"\), it\.optDouble\("torsoDy"\)\)/],
-    ['放養第一格前寫入', [...KT, 'CatOverlayService.kt'], /rootView\?\.load\(riv, slots\)\s+rootView\?\.setNumber\("bodyShapeIndex", body\.shapeIndex\)/],
+    ['放養第一格前寫入', [...KT, 'CatOverlayService.kt'], /load = \{ rootView\?\.load\(riv, it\) \},\s*beforeRetry = \{[\s\S]*?replaceCatView\(\)\s*\},\s*\)\s+rootView\?\.setNumber\("bodyShapeIndex", body\.shapeIndex\)/],
     ['放養服務 → 引擎（啟動前）', [...KT, 'CatOverlayService.kt'], /e\.body = body[\s\S]*?e\.start\(/],
     ['放養引擎寫入', [...KT, 'DesktopBehaviorEngine.kt'], /playback\.clearCache\(\)\s+setNum\("bodyShapeIndex", body\.shapeIndex\)/],
-    ['放養點擊判定', [...KT, 'DesktopBehaviorEngine.kt'], /touchRegion\(x, y, body, playback\.num\("coreAnimIndex"\), playback\.num\("localMotionIndex"\)\)/],
+    ['放養點擊判定', [...KT, 'DesktopBehaviorEngine.kt'], /val core = playback\.num\("coreAnimIndex"\)\s+val local = playback\.num\("localMotionIndex"\)\s+val region = touchRegion\(x, y, body, core, local, motion\?\.facing \?: 1\)/],
   ];
 
   it.each(RULES)('%s', (_, file, re) => {
