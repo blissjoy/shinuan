@@ -64,6 +64,12 @@ describe('parseRivManifest', () => {
     ['file 非 shinuan_cat_core.riv', (m) => void (m['file'] = 'other.riv'), /file/],
     ['viewModel 名稱錯誤', (m) => void (m['viewModel'] = 'OtherVM'), /viewModel/],
     ['slots 少一筆', (m) => void (m['slots'] = (m['slots'] as unknown[]).slice(1)), /slots/],
+    ['slots 只少最後一筆（43 筆，其餘正確）', (m) => void (m['slots'] = (m['slots'] as unknown[]).slice(0, -1)), /slots 必須為 44 筆/],
+    [
+      'slots 多一筆（45 筆，前 44 筆正確）',
+      (m) => void (m['slots'] as unknown[]).push({ name: 'extra', assetId: 45, uniqueName: 'extra-45' }),
+      /slots 必須為 44 筆/,
+    ],
     [
       'slots[0] assetId 漂移',
       (m) => void ((m['slots'] as Array<Record<string, unknown>>)[0]!['assetId'] = 2),

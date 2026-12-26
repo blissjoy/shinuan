@@ -88,7 +88,7 @@ export const HOME_DRAG_FEET = Object.freeze({
   bottom: HOME_CAT.roomFeetY,
 });
 
-/** 可站立位置（房間座標；Issue #333「房間家具零件化」）：左、右為貓身可用範圍，y 為腳底。 */
+/** 可站立位置（房間座標；Issue #333「房間家具零件化」）：y 為腳底；左、右為平台兩端，比貓身寬時腳底中心再各內縮半個貓身，否則整段都可落腳。 */
 export interface HomePerch {
   readonly id: 'home-floor' | 'cushion' | 'sill' | 'shelf';
   readonly left: number;
