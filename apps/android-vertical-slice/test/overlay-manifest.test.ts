@@ -93,6 +93,13 @@ describe('拖進小房子回家（#370）', () => {
   });
 });
 
+describe('按住貓時停在原地（#382）', () => {
+  it('每幀先告知引擎是否按住再推進；關螢幕在暫停前取消手勢', () => {
+    expect(service).toMatch(/e\.setPressed\(touchController\?\.isPressed == true\)\s+e\.tick\(dt, rawDt\)/);
+    expect(service).toMatch(/ACTION_SCREEN_OFF -> \{\s+restoreForegroundIfLost\(\)\s+touchController\?\.cancelGesture\(\)[^\n]*\s+screenPaused = true/);
+  });
+});
+
 describe('電池改回後恢復前景服務（#361）', () => {
   it('關螢幕、解鎖與開啟 App 時都會檢查', () => {
     expect(service).toMatch(/ACTION_SCREEN_OFF -> \{\s+restoreForegroundIfLost\(\)/);
@@ -103,11 +110,29 @@ describe('電池改回後恢復前景服務（#361）', () => {
 
   it('仍為「受限制」或仍是前景服務時不重新申請；通知還在不代表仍是前景服務', () => {
     const fn = /private fun restoreForegroundIfLost\(\) \{[\s\S]*?\n {2}\}/.exec(service)![0];
-    expect(fn).toMatch(/isBackgroundRestricted\s+\) return[\s\S]*if \(isForeground\(\)\) return\s+startForegroundCompat/);
+    expect(fn).toMatch(/isBackgroundRestricted\s+\) return[\s\S]*if \(isForeground\(\)\) \{[^}]*return\s+\}\s+startForegroundCompat/);
     expect(fn).not.toContain('activeNotifications');
     const check = /private fun isForeground\(\): Boolean \{[\s\S]*?\n {2}\}/.exec(service)![0];
     expect(check).toContain('return foregroundServiceType != 0');
     expect(check).toContain('Notification.FLAG_FOREGROUND_SERVICE != 0');
+  });
+});
+
+describe('螢幕亮著時每秒檢查限制是否解除（#361）', () => {
+  const fn = (name: string): string => new RegExp(`private fun ${name}\\(\\) \\{[\\s\\S]*?\\n {2}\\}`).exec(service)![0];
+
+  it('看門狗只在引擎啟用、已解鎖且螢幕亮著時檢查', () => {
+    const tick = fn('checkTickAlive');
+    expect(tick).toMatch(/\{\s+if \(!engineActive\) return[\s\S]*if \(screenPaused\) \{[\s\S]*return\s+\}\s+if \(!interactive\) return\s+restoreForegroundIfLost\(\)/);
+    expect(tick.match(/restoreForegroundIfLost\(\)/g)).toHaveLength(1);
+  });
+
+  it('同一次失去前景期間失敗警告只記一次，恢復後重新計算', () => {
+    const restore = fn('restoreForegroundIfLost');
+    expect(restore).toMatch(/if \(isForeground\(\)\) \{\s+restoreFailureLogged = false\s+return\s+\}/);
+    expect(restore).toMatch(/startForegroundCompat\(buildNotification\(kittenName\)\)\s+restoreFailureLogged = false/);
+    expect(restore).toMatch(/if \(!restoreFailureLogged\) Log\.w\([^\n]*\n\s+restoreFailureLogged = true/);
+    expect(restore.match(/Log\.w/g)).toHaveLength(1);
   });
 });
 

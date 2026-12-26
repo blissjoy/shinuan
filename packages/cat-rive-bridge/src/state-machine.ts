@@ -1,5 +1,5 @@
 /**
- * `PetViewModel` → `CatMainSM` 13 Input 唯讀映射（SHINUAN-B2-01a）。
+ * `PetViewModel` → `CatMainSM` 14 Input 唯讀映射（SHINUAN-B2-01a）。
  *
  * 規格依據：docs/specs/PHASE-B-RIVE-COMPOSITOR-CONTRACT.md §1.1、§1.2、§3.2、§4 第 3 點。
  * - 唯讀讀取 `viewModel`，嚴禁重算需求衰退、健康救援或行為冷卻。
@@ -13,6 +13,7 @@ import {
   EYELID_EXPR_INDEX_MAP,
   LOCAL_MOTION_FALLBACK_INDEX,
   LOCAL_MOTION_INDEX_MAP,
+  SIDE_WALK_SPEED_DEFAULT,
   LOOK_X_MAX_PX,
   LOOK_Y_MAX_PX,
   MOUTH_EXPR_INDEX_MAP,
@@ -32,6 +33,8 @@ export interface LocalInteractionInput {
   readonly turnDir?: number;
   readonly petTilt?: number;
   readonly localMotionIndex?: number;
+  /** 側走循環播放速度（#292 M-292-35；≥0，未提供為 `1`）。 */
+  readonly sideWalkSpeed?: number;
   /** 渲染層眨眼計時器請求觸發（§3.2：清醒時每 3~6 秒）；睡眠時一律不觸發。 */
   readonly blinkRequested?: boolean;
   /**
@@ -46,7 +49,7 @@ export interface LocalInteractionInput {
   readonly yawnRequested?: boolean;
 }
 
-/** `CatMainSM` 13 個標準 Input 值（§3.2）。 */
+/** `CatMainSM` 14 個標準 Input 值（§3.2）。 */
 export interface CatMainSMInputs {
   readonly coreAnimIndex: number;
   readonly isSleeping: boolean;
@@ -63,9 +66,11 @@ export interface CatMainSMInputs {
   readonly localMotionIndex: number;
   /** 體型骨架（0 預設、1 短腿；見 `bodyShapeIndexOf`）。選填，未提供視為 0。 */
   readonly bodyShapeIndex?: number;
+  /** 側走循環播放速度（`localMotionIndex = 9` 使用）。選填，未提供視為 1。 */
+  readonly sideWalkSpeed?: number;
 }
 
-/** `CatMainVM` 13 個 ViewModel 屬性值（與 `CatMainSMInputs` 同形；ADR-004 P-01）。 */
+/** `CatMainVM` 14 個 ViewModel 屬性值（與 `CatMainSMInputs` 同形；ADR-004 P-01）。 */
 export type CatMainVMProperties = CatMainSMInputs;
 
 export type CoreAnimFallbackReason = 'phase_c_reserved' | 'unknown_animation_id' | 'non_integer' | 'out_of_range';
@@ -168,11 +173,17 @@ export function resolveTailStateIndex(tailState: unknown): SanitizedIndex<IndexF
 
 const LOCAL_MOTION_MAX = Math.max(...Object.values(LOCAL_MOTION_INDEX_MAP));
 
-/** `localMotionIndex` 消毒：`0..5` 原值，未提供視為 `0`，其餘非法值回退 `0`。 */
+/** `localMotionIndex` 消毒：`0..10` 原值，未提供視為 `0`，其餘非法值回退 `0`。 */
 export function sanitizeLocalMotionIndex(value: unknown): SanitizedIndex<IndexFallbackReason> {
   if (value === undefined) return { index: LOCAL_MOTION_FALLBACK_INDEX, fallback: null };
   if (isIntegerIn(value, 0, LOCAL_MOTION_MAX)) return { index: value, fallback: null };
   return { index: LOCAL_MOTION_FALLBACK_INDEX, fallback: { reason: indexFallbackReason(value), received: value } };
+}
+
+/** `sideWalkSpeed` 消毒：有限數字且 ≥0 用原值；負數歸 `0`；其餘（含未提供、非有限數字）為預設 `1`。 */
+export function sanitizeSideWalkSpeed(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return SIDE_WALK_SPEED_DEFAULT;
+  return value > 0 ? value : 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -304,7 +315,7 @@ function resolveVisibleIcons(raw: unknown): { visibleIconIds: readonly IconId[];
 }
 
 /**
- * 唯讀將 `PetViewModel`（＋可選本地互動）映射為 `CatMainSM` 13 Input 與圖示透傳狀態。
+ * 唯讀將 `PetViewModel`（＋可選本地互動）映射為 `CatMainSM` 14 Input 與圖示透傳狀態。
  * 本函式不修改輸入、不讀時間、不使用亂數，相同輸入恆得相同輸出。
  */
 export function mapViewModelToRiveInputs(viewModel: PetViewModel, local: LocalInteractionInput = {}): CatMainSMState {
@@ -321,6 +332,7 @@ export function mapViewModelToRiveInputs(viewModel: PetViewModel, local: LocalIn
   const rawTurnDir = safeRead(local, 'turnDir');
   const rawPetTilt = safeRead(local, 'petTilt');
   const rawMotion = safeRead(local, 'localMotionIndex');
+  const rawSideWalkSpeed = safeRead(local, 'sideWalkSpeed');
   const rawBlink = safeRead(local, 'blinkRequested');
   const rawDrowsy = safeRead(local, 'drowsyTransition');
   const rawYawn = safeRead(local, 'yawnRequested');
@@ -362,6 +374,7 @@ export function mapViewModelToRiveInputs(viewModel: PetViewModel, local: LocalIn
     petTilt: clampUnit(rawPetTilt),
     localMotionIndex: motion.index,
     bodyShapeIndex: bodyShapeIndexOf(rawBody),
+    sideWalkSpeed: sanitizeSideWalkSpeed(rawSideWalkSpeed),
     visibleIconIds,
     showStatusBubble: icons.showStatusBubble,
     eyeLookOffsetPx: { x: lookX * LOOK_X_MAX_PX, y: lookY * LOOK_Y_MAX_PX },
@@ -374,7 +387,7 @@ export function mapViewModelToRiveInputs(viewModel: PetViewModel, local: LocalIn
   };
 }
 
-/** 擷取純 13 Input（供 Rive runtime 逐一 set／fire）。 */
+/** 擷取純 14 Input（供 Rive runtime 逐一 set／fire）。 */
 export function toCatMainSMInputs(state: CatMainSMInputs): CatMainSMInputs {
   return {
     coreAnimIndex: state.coreAnimIndex,
@@ -390,5 +403,6 @@ export function toCatMainSMInputs(state: CatMainSMInputs): CatMainSMInputs {
     petTilt: state.petTilt,
     localMotionIndex: state.localMotionIndex,
     bodyShapeIndex: state.bodyShapeIndex ?? 0,
+    sideWalkSpeed: state.sideWalkSpeed ?? SIDE_WALK_SPEED_DEFAULT,
   };
 }

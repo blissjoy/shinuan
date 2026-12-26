@@ -71,7 +71,7 @@ export class FakeVm implements ViewModelInstanceLike {
   }
 }
 
-/** 契約 13 屬性（名稱與型別皆依 CAT_MAIN_VM_PROPERTIES）。 */
+/** 契約 14 屬性（名稱與型別皆依 CAT_MAIN_VM_PROPERTIES）。 */
 export function contractProps(): ViewModelPropertyInfo[] {
   return CAT_MAIN_VM_PROPERTIES.map((s) => ({ name: s.name, type: TYPE_STR[s.type] }));
 }
@@ -150,7 +150,7 @@ export function fullSources(): SlotImageSet['sources'] {
 export interface FakeRuntimeOptions {
   readonly decodeFailsFor?: ReadonlySet<string>;
   readonly requestedAssets?: readonly RiveFileAssetLike[];
-  /** 注入的 viewModelInstance；未提供用契約 13 屬性；傳 `null` 代表 autoBind 失敗。 */
+  /** 注入的 viewModelInstance；未提供用契約 14 屬性；傳 `null` 代表 autoBind 失敗。 */
   readonly vm?: ViewModelInstanceLike | null;
   readonly artboard?: string;
   readonly stateMachines?: string[];

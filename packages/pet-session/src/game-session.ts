@@ -232,9 +232,14 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
       // 時鐘回撥：互動不生效、不寫存檔（狀態在回撥 Tick 內不變）。
       return fail('CLOCK_ROLLBACK', CLOCK_ROLLBACK_MESSAGE);
     }
+    const stopped = closed; // 排隊期間已停用：不是存檔失敗，回空訊息、不記錯誤
     try {
       await persist(result.state);
     } catch (e) {
+      if (stopped) {
+        engine.replaceState(prev);
+        return fail('SAVE_FAILED', '');
+      }
       log(`game-session: 存檔失敗，回滾（${e instanceof Error ? e.message : String(e)}）`);
       engine.replaceState(prev);
       return fail('SAVE_FAILED', SAVE_FAILED_MESSAGE);
@@ -363,12 +368,13 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
           return fail('CLOCK_ROLLBACK', CLOCK_ROLLBACK_MESSAGE);
         }
         noteSelfFeeding(result);
+        const stopped = closed; // 排隊期間已停用：persist 不寫入，不是存檔失敗，不記錯誤
         let saveFailed = false;
         try {
           await persist(result.state);
         } catch (e) {
           // 補算是確定性的；寫回失敗時保留記憶體結果，由呼叫端提示。
-          log(`game-session: 回前景寫回失敗（${e instanceof Error ? e.message : String(e)}）`);
+          if (!stopped) log(`game-session: 回前景寫回失敗（${e instanceof Error ? e.message : String(e)}）`);
           saveFailed = true;
         }
         return { ok: true, result, outcome: null, needsAndCoins: toNeedsAndCoins(result.state), saveFailed };

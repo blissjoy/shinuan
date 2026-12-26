@@ -18,6 +18,16 @@ object MotionStepper {
   private const val JUMP_PREP_SEC: Double = MotionConstants.JUMP_PREP_MS / 1000.0
   private const val LAND_SQUASH_SEC: Double = MotionConstants.LAND_SQUASH_MS / 1000.0
 
+  /** 側走各階段時間（毫秒，#292）；STRIDE 沒有固定時間。 */
+  private fun sideStageMs(stage: SideStage): Int = when (stage) {
+    SideStage.RISE -> MotionConstants.SIDE_RISE_MS
+    SideStage.TURN -> MotionConstants.SIDE_TURN_MS
+    SideStage.CROUCH -> MotionConstants.SIDE_CROUCH_MS
+    SideStage.SETTLE -> MotionConstants.SIDE_SETTLE_MS
+    SideStage.RETURN -> MotionConstants.SIDE_RETURN_MS
+    SideStage.STRIDE -> Int.MAX_VALUE
+  }
+
   /** 單步工作用的可變副本（對應 TS 的 `{ ...state }`）。 */
   private class W(s: MotionState) {
     var phase = s.phase
@@ -33,6 +43,7 @@ object MotionStepper {
     var phaseTimerSec = s.phaseTimerSec
     var reverseTimerSec = s.reverseTimerSec
     var turnPauseSec = s.turnPauseSec
+    var side = s.side
     var jumpTargetId = s.jumpTargetId
     var jumpTargetXNorm = s.jumpTargetXNorm
     var jumpTargetFootYNorm = s.jumpTargetFootYNorm
@@ -43,7 +54,7 @@ object MotionStepper {
 
     fun toState() = MotionState(
       phase, centerXNorm, footYNorm, velocityXNormPerSec, velocityYNormPerSec, facing, moveDir, locomotion,
-      platformId, screen, phaseTimerSec, reverseTimerSec, turnPauseSec, jumpTargetId, jumpTargetXNorm, jumpTargetFootYNorm,
+      platformId, screen, phaseTimerSec, reverseTimerSec, turnPauseSec, side, jumpTargetId, jumpTargetXNorm, jumpTargetFootYNorm,
       airTimeSec, arcTotalSec, airStartFootYNorm, airSource,
     )
   }
@@ -166,9 +177,19 @@ object MotionStepper {
   private fun drawReverseTimer(rng: MotionRandom): Double =
     MotionConstants.RUN_REVERSE_MIN_S + rng.next() * MotionConstants.RUN_REVERSE_SPAN_S
 
-  private fun startMove(s: W, run: Boolean, rng: MotionRandom) {
+  private fun startMove(s: W, run: Boolean, input: MotionStepInput, range: WalkRange) {
+    val rng = input.rng
     s.moveDir = if (rng.next() < 0.5) 1 else -1
     if (run) s.reverseTimerSec = drawReverseTimer(rng)
+    s.side = null
+    if (!run && input.sideWalk) {
+      val left = s.centerXNorm - range.lo
+      val right = range.hi - s.centerXNorm
+      val ahead = if (s.moveDir == 1) right else left
+      val behind = if (s.moveDir == 1) left else right
+      if (ahead <= MotionConstants.SIDE_NO_ROOM_NORM && behind > MotionConstants.SIDE_NO_ROOM_NORM) s.moveDir = -s.moveDir
+      enterSideStage(s, SideStage.RISE, SidePath.ENTER)
+    }
     s.facing = s.moveDir
     s.velocityXNormPerSec = 0.0
     s.turnPauseSec = 0.0
@@ -178,14 +199,54 @@ object MotionStepper {
 
   /** 停在原地。 */
   private fun toGrounded(s: W) {
+    s.side = null
     s.phase = MotionPhase.GROUNDED
     s.locomotion = MotionLocomotion.NONE
     s.velocityXNormPerSec = 0.0
     s.turnPauseSec = 0.0
   }
 
+  private fun enterSideStage(s: W, stage: SideStage, path: SidePath, elapsedMs: Int = 0) {
+    s.side = SideWalkState(stage, path, elapsedMs)
+    s.velocityXNormPerSec = 0.0
+  }
+
+  /** 側走中先處理中斷與停步；回傳 true 表示本步不再處理意圖（契約 §4 第 10 點）。 */
+  private fun applySideIntent(s: W, side: SideWalkState, input: MotionStepInput): Boolean {
+    val intent = input.intent
+    val cur = platformById(input.world.platforms, s.platformId)
+    if (intent is MotionIntent.Hold || cur == null || walkRange(cur, input.world.screen) == null) {
+      toGrounded(s)
+      return false
+    }
+    if (!input.sideWalk) {
+      if (side.path == SidePath.STOP) {
+        toGrounded(s)
+      } else {
+        s.side = null
+        s.facing = s.moveDir
+      }
+      return false
+    }
+    if (side.stage == SideStage.RETURN) {
+      if (intent is MotionIntent.Stop) s.side = side.copy(path = SidePath.STOP)
+      return true
+    }
+    if (intent is MotionIntent.Run || intent is MotionIntent.JumpTo) {
+      s.side = null
+      return false
+    }
+    if (intent !is MotionIntent.Stop || s.velocityXNormPerSec != 0.0) return false // 移動中由 tickMove 減速
+    if (side.stage == SideStage.RISE || (side.stage == SideStage.TURN && side.elapsedMs == 0)) return false // 還是正面，直接站立
+    val elapsedMs = if (side.stage == SideStage.TURN) MotionConstants.SIDE_RETURN_MS - side.elapsedMs else 0
+    enterSideStage(s, SideStage.RETURN, SidePath.STOP, elapsedMs)
+    return true
+  }
+
   private fun applyIntent(s: W, input: MotionStepInput, events: MutableList<MotionEvent>) {
     if (s.phase != MotionPhase.GROUNDED && s.phase != MotionPhase.WALKING) return
+    val side = s.side
+    if (side != null && applySideIntent(s, side, input)) return
     val world = input.world
     val rng = input.rng
     val cur = platformById(world.platforms, s.platformId)
@@ -194,13 +255,14 @@ object MotionStepper {
       is MotionIntent.Stop -> if (s.velocityXNormPerSec == 0.0) toGrounded(s) // 還在動時由 tickMove 減速
       is MotionIntent.Walk, is MotionIntent.Run -> {
         val run = intent is MotionIntent.Run
-        if (cur == null || !canWalkOnPlatform(cur, world.screen) || walkRange(cur, world.screen) == null) {
+        val range = if (cur != null) walkRange(cur, world.screen) else null
+        if (range == null) {
           toGrounded(s)
           return
         }
         val want = if (run) MotionLocomotion.RUN else MotionLocomotion.WALK
         if (s.phase == MotionPhase.WALKING && s.locomotion == want) return
-        startMove(s, run, rng)
+        startMove(s, run, input, range)
       }
       is MotionIntent.JumpTo -> {
         val targets = jumpTargets(cur, s.centerXNorm, world.platforms, world.screen)
@@ -235,8 +297,38 @@ object MotionStepper {
     if (s.locomotion == MotionLocomotion.RUN && s.reverseTimerSec <= 0) s.reverseTimerSec = drawReverseTimer(rng)
   }
 
+  /** 推進不移動的側走階段；剩餘時間帶到下一階段，回傳可用於移動的毫秒數。 */
+  private fun tickSideStages(s: W, dtMs: Int, intent: MotionIntent): Int {
+    var left = dtMs
+    while (true) {
+      val side = s.side ?: return left
+      if (side.stage == SideStage.STRIDE) return left
+      val need = sideStageMs(side.stage) - side.elapsedMs
+      if (left < need) {
+        s.side = side.copy(elapsedMs = side.elapsedMs + left)
+        return 0
+      }
+      left -= need
+      when (side.stage) {
+        SideStage.RISE -> enterSideStage(s, SideStage.TURN, side.path)
+        SideStage.TURN -> enterSideStage(s, SideStage.CROUCH, side.path)
+        SideStage.CROUCH -> enterSideStage(s, if (side.path == SidePath.REVERSE) SideStage.STRIDE else SideStage.SETTLE, side.path)
+        SideStage.SETTLE -> enterSideStage(s, SideStage.STRIDE, side.path)
+        SideStage.RETURN -> {
+          if (side.path == SidePath.STOP || intent !is MotionIntent.Walk) {
+            toGrounded(s) // 新動作從下一步開始處理
+            return 0
+          }
+          s.facing = s.moveDir
+          enterSideStage(s, SideStage.TURN, side.path)
+        }
+        SideStage.STRIDE -> return left
+      }
+    }
+  }
+
   /** 走路與奔跑一步：起步加速、停步與折返先減速，到平台邊剛好停住（#291）。 */
-  private fun tickMove(s: W, dt: Double, input: MotionStepInput, events: MutableList<MotionEvent>) {
+  private fun tickMove(s: W, dtMs: Int, input: MotionStepInput, events: MutableList<MotionEvent>) {
     val world = input.world
     val cur = platformById(world.platforms, s.platformId)
     val range = if (cur != null) walkRange(cur, world.screen) else null
@@ -245,6 +337,10 @@ object MotionStepper {
       return
     }
     s.centerXNorm = clamp(s.centerXNorm, range.lo, range.hi) // 途中平台換位置或變窄時立即回到範圍內
+    val moveMs = if (s.side != null) tickSideStages(s, dtMs, input.intent) else dtMs
+    if (moveMs == 0) return
+    val dt = moveMs / 1000.0
+    s.side = s.side?.let { it.copy(elapsedMs = it.elapsedMs + moveMs) }
     val catW = world.screen.catWidthPx / world.screen.widthPx
     val run = s.locomotion == MotionLocomotion.RUN
     val accel = catW * (if (run) MotionConstants.RUN_ACCEL_CATS_PER_SEC2 else MotionConstants.WALK_ACCEL_CATS_PER_SEC2)
@@ -271,9 +367,15 @@ object MotionStepper {
     s.centerXNorm = if (reachedEdge) (if (s.moveDir == 1) range.hi else range.lo) else s.centerXNorm + s.moveDir * speed * dt
 
     if (stopping) {
-      if (speed == 0.0 || reachedEdge) toGrounded(s)
+      if (speed != 0.0 && !reachedEdge) return
+      if (s.side != null) enterSideStage(s, SideStage.RETURN, SidePath.STOP) else toGrounded(s)
     } else if (reachedEdge) {
-      turnAround(s, -s.moveDir, MotionConstants.EDGE_TURN_PAUSE_S, input.rng)
+      if (s.side != null) {
+        s.moveDir = -s.moveDir // facing 到 TURN 才換
+        enterSideStage(s, SideStage.RETURN, SidePath.REVERSE)
+      } else {
+        turnAround(s, -s.moveDir, MotionConstants.EDGE_TURN_PAUSE_S, input.rng)
+      }
       events.add(MotionEvent.WalkReachedEdge)
     } else if (braking && speed == 0.0) {
       turnAround(s, -s.moveDir, MotionConstants.RUN_REVERSE_PAUSE_S, input.rng)
@@ -342,7 +444,10 @@ object MotionStepper {
     }
   }
 
-  private fun toFrame(s: W) = MotionFrame(s.phase, s.centerXNorm, s.footYNorm, s.facing, s.platformId, s.velocityYNormPerSec)
+  private fun toFrame(s: W, screen: ScreenBounds) = MotionFrame(
+    s.phase, s.centerXNorm, s.footYNorm, s.facing, s.platformId, s.velocityYNormPerSec,
+    s.side?.let { SideFrame(it.stage, it.elapsedMs, Math.abs(s.velocityXNormPerSec) * screen.widthPx / screen.catWidthPx) },
+  )
 
   private fun validDim(v: Double): Boolean = v.isFinite() && v > 0
 
@@ -372,13 +477,14 @@ object MotionStepper {
     }
 
     applyPointer(s, input, events)
+    if (s.phase != MotionPhase.WALKING) s.side = null // 拖曳、平台消失
     applyIntent(s, input, events)
 
     val dtMs = Math.min(Math.max(input.dtMs, 0), MotionConstants.MAX_DT_MS)
     val dt = dtMs / 1000.0
     if (dt > 0) {
       when (s.phase) {
-        MotionPhase.WALKING -> tickMove(s, dt, input, events)
+        MotionPhase.WALKING -> tickMove(s, dtMs, input, events)
         MotionPhase.JUMP_PREP -> tickJumpPrep(s, dt)
         MotionPhase.JUMP_AIR -> tickJumpAir(s, dt, world, events)
         MotionPhase.FALLING -> tickFalling(s, dt, world, events)
@@ -389,7 +495,7 @@ object MotionStepper {
         MotionPhase.GROUNDED, MotionPhase.DRAGGING -> Unit
       }
     }
-    return MotionStepResult(s.toState(), MotionStepOutput(toFrame(s), events))
+    return MotionStepResult(s.toState(), MotionStepOutput(toFrame(s, screen), events))
   }
 
   /** L1 待機抽樣用之純查詢：不抽亂數、不改 state。 */

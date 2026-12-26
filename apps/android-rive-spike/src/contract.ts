@@ -2,7 +2,7 @@
  * 階段 C 驗證用的契約常數（App 端）。
  *
  * App 端（Metro／Hermes）只打包本 App 目錄與 node_modules，不把 workspace 套件原始碼納入 bundle，
- * 所以 24 槽名稱／`assetId`／`uniqueName`、12 個 `CatMainVM` 屬性與 `.riv` SHA-256 一律來自
+ * 所以槽位名稱／`assetId`／`uniqueName`、14 個 `CatMainVM` 屬性與 `.riv` SHA-256 一律來自
  * `./rivManifest.generated.ts`——它是 `assets/rive/shinuan_cat_core.manifest.json` 的機器產生副本，
  * 由 `scripts/prepare-assets.ts sync-manifest` 產生；`check-contract`（`precompose` 也會先執行）會：
  * 1. 重新產生並逐字比對該檔（不一致即失敗）；
@@ -29,9 +29,12 @@ export const STATE_MACHINE_NAME = 'CatMainSM';
 /** 綁定用 ViewModel 名稱（manifest `viewModel`）。 */
 export const VIEW_MODEL_NAME = MANIFEST_VIEW_MODEL;
 
-/** 24 個 referenced 槽位（與 `@shinuan/cat-compositor` 的 `ALL_STAGE_SLOT_NAMES` 同順序；來源為 manifest）。 */
-export const SLOT_NAMES = MANIFEST_SLOT_NAMES;
-export type SlotName = (typeof SLOT_NAMES)[number];
+/**
+ * 本 App 使用的 24 個正面槽位（與 `@shinuan/cat-compositor` 的 `ALL_STAGE_SLOT_NAMES` 同順序；來源為 manifest）。
+ * manifest 另有 20 個側面槽（`slot_side_*`），本驗證 App 不注入。
+ */
+export type SlotName = Exclude<(typeof MANIFEST_SLOT_NAMES)[number], `slot_side_${string}`>;
+export const SLOT_NAMES: readonly SlotName[] = MANIFEST_SLOT_NAMES.filter((s): s is SlotName => !s.startsWith('slot_side_'));
 
 /**
  * `@rive-app/react-native` 0.5.18 新 Runtime（experimental，預設）以資產的 uniqueName
@@ -54,7 +57,7 @@ export interface VmPropertySpec {
   readonly type: VmPropertyType;
 }
 
-/** `CatMainVM` 12 個 ViewModel 屬性（與 `@shinuan/cat-rive-bridge` 的 `CAT_MAIN_VM_PROPERTIES` 同順序、同型別；來源為 manifest）。 */
+/** `CatMainVM` 14 個 ViewModel 屬性（與 `@shinuan/cat-rive-bridge` 的 `CAT_MAIN_VM_PROPERTIES` 同順序、同型別；來源為 manifest）。 */
 export const VM_PROPERTIES: readonly VmPropertySpec[] = MANIFEST_VM_PROPERTIES;
 
 /** 契約 §3.2「超出範圍強制 clamp」的 Number 屬性（值域 [-1,+1]）。 */

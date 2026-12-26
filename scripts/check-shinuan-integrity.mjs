@@ -12,6 +12,7 @@
 //       optionalDependencies 僅允許內部契約 `@shinuan/contracts`（且須為 `workspace:` 連結）（SHINUAN-S1-02C N-01）。
 //   (b3)～(b6) packages/motion-physics（#324）：src 零禁用 API；import 僅允許套件 src 內相對路徑與 @shinuan/contracts；
 //       runtime 依賴僅 @shinuan/contracts、exports 恰為 . 與 ./orchestration；缺目錄／package.json 即失敗；game-core 不得 import motion-physics。
+//   (b7) 資產登錄列出的側面圖檔都必須存在（#292）；清單直接取自登錄，不另列檔名。
 //   (c) Master PRD 標題必為 `Master PRD v2.1.38`，且檔案為 UTF-8 無 BOM。
 //
 // 限制：本腳本為零依賴之字串／正規表示式掃描，非 TypeScript AST 分析；誤判方向設計為「多報」而非漏報。
@@ -805,8 +806,8 @@ export function checkRivManifest(repoRoot) {
     details.push('versionedFile must be "shinuan_cat_core.<version>.riv".');
   }
   const slots = manifest.slots;
-  if (!Array.isArray(slots) || slots.length !== 24) {
-    details.push('slots must contain exactly 24 entries (17 base + 7 pose slots; #252, #262).');
+  if (!Array.isArray(slots) || slots.length !== 44) {
+    details.push('slots must contain exactly 44 entries (17 base + 7 pose + 20 side slots; #252, #262, #292).');
   } else {
     slots.forEach((s, i) => {
       if (!s || s.assetId !== i + 1 || s.uniqueName !== `${s.name}-${i + 1}`) {
@@ -814,8 +815,8 @@ export function checkRivManifest(repoRoot) {
       }
     });
   }
-  if (!Array.isArray(manifest.vmProperties) || manifest.vmProperties.length !== 13) {
-    details.push('vmProperties must contain exactly 13 entries.');
+  if (!Array.isArray(manifest.vmProperties) || manifest.vmProperties.length !== 14) {
+    details.push('vmProperties must contain exactly 14 entries.');
   }
   if (details.length === 0) {
     for (const f of [manifest.file, manifest.versionedFile]) {
@@ -939,6 +940,42 @@ export function checkRivContractCopies(repoRoot) {
   return { check, ok: details.length === 0, details };
 }
 
+/** 有側面圖檔的登錄；`only` 篩出該登錄中的側面圖，未提供時整份都是。 */
+export const SIDE_ASSET_REGISTRIES = Object.freeze([
+  Object.freeze({ registry: 'assets/registry/side_rig.registry.json' }),
+  Object.freeze({ registry: 'assets/registry/side_walk.registry.json' }),
+  Object.freeze({ registry: 'assets/registry/poses.registry.json', only: /__pose_side_/ }),
+]);
+
+/**
+ * 核對登錄的側面圖檔都存在，缺檔逐一列出（不丟例外）。
+ * 登錄讀不到或沒有任何側面圖也算失敗，避免清單空了卻通過。
+ * @param {string} repoRoot
+ * @returns {{ check: string, ok: boolean, details: string[] }}
+ */
+export function checkSideAssetFiles(repoRoot) {
+  const details = [];
+  let total = 0;
+  for (const { registry, only } of SIDE_ASSET_REGISTRIES) {
+    let assets;
+    try {
+      assets = JSON.parse(readFileSync(join(repoRoot, registry), 'utf8'))?.assets;
+    } catch (e) {
+      details.push(`${registry} unreadable: ${e instanceof Error ? e.message : String(e)}`);
+      continue;
+    }
+    const all = Array.isArray(assets) ? assets.map((a) => a?.output?.file) : [];
+    if (all.some((f) => typeof f !== 'string')) details.push(`${registry} has an entry without output.file.`);
+    const files = all.filter((f) => typeof f === 'string' && (only === undefined || only.test(f)));
+    if (files.length === 0) details.push(`${registry} lists no side asset files.`);
+    total += files.length;
+    for (const file of files) {
+      if (!statSync(join(repoRoot, file), { throwIfNoEntry: false })?.isFile()) details.push(`missing ${file} (listed in ${registry}).`);
+    }
+  }
+  return { check: `side asset files exist (${total} registered)`, ok: details.length === 0, details };
+}
+
 function isDirectRun() {
   const entry = process.argv[1];
   return entry !== undefined && pathToFileURL(resolve(entry)).href === import.meta.url;
@@ -947,7 +984,7 @@ function isDirectRun() {
 if (isDirectRun()) {
   const defaultRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const repoRoot = resolve(process.argv[2] ?? defaultRoot);
-  const results = [...runIntegrityCheck(repoRoot), ...runMotionPhysicsChecks(repoRoot), checkKotlinMotionPurity(repoRoot), checkOverlayKotlinNoL1(repoRoot), checkRivManifest(repoRoot), checkRivContractCopies(repoRoot)];
+  const results = [...runIntegrityCheck(repoRoot), ...runMotionPhysicsChecks(repoRoot), checkKotlinMotionPurity(repoRoot), checkOverlayKotlinNoL1(repoRoot), checkRivManifest(repoRoot), checkRivContractCopies(repoRoot), checkSideAssetFiles(repoRoot)];
   {
     const tsxCli = createRequire(import.meta.url).resolve('tsx/cli');
     const r = spawnSync(process.execPath, [tsxCli, 'apps/android-rive-spike/scripts/prepare-assets.ts', 'check-contract'], { cwd: repoRoot, encoding: 'utf8' });

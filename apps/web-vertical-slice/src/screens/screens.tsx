@@ -2,7 +2,7 @@
  * 各畫面（只負責顯示與點擊；流程狀態由 App 透過 `@shinuan/adoption-flow` 派發）。
  * 不 import `@shinuan/cat-rive-web`／`@rive-app/webgl2`（Q3 規則①）；Rive 一律經由 `RiveStage`。
  */
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type Ref } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from 'react';
 import type { KittenView } from '@shinuan/adoption-flow';
 import type { TouchRegion } from '@shinuan/cat-rive-bridge';
 import {
@@ -29,6 +29,7 @@ import {
   bowlPanel,
   catRegionAt,
   catRoomRect,
+  cueEarLift,
   cueRoomRect,
   furnitureImageRect,
   homeBowls,
@@ -136,14 +137,18 @@ function NightTint({ rect, url }: { rect: RoomRect; url: string }): React.JSX.El
   );
 }
 
-/** 跟著貓移動的一層；直接改樣式，走動時不重繪整個首頁。`grounded` 的內容在貓離地時隱藏。 */
-function CatLayer({ position, maxOffset, grounded, children }: { position: CatPosition; maxOffset?: number; grounded?: boolean; children: ReactNode }): React.JSX.Element {
+/** 貓圖邊長占舞台高的百分比；側走外加高度以貓圖邊長為單位（#292）。 */
+const LIFT_PERCENT = (catRoomRect().height / (HOME_ROOM_VIEW.bottom - HOME_ROOM_VIEW.top)) * 100;
+
+/** 跟著貓移動的一層；直接改樣式，走動時不重繪整個首頁。`grounded` 的內容在貓離地時隱藏；`cueEars` 讓提示圖避開耳尖。 */
+function CatLayer({ position, maxOffset, grounded, cueEars, children }: { position: CatPosition; maxOffset?: number; grounded?: boolean; cueEars?: string; children: ReactNode }): React.JSX.Element {
   const box = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => position.subscribe(({ x, y, airborne }) => {
+  useLayoutEffect(() => position.subscribe(({ x, y, airborne, lift }) => {
     if (box.current === null) return;
-    box.current.style.transform = `translate(${Math.min(x, maxOffset ?? x) * 100}%, ${y * 100}%)`;
+    const earLift = cueEars === undefined ? 0 : cueEarLift(cueEars, x) * 100;
+    box.current.style.transform = `translate(${Math.min(x, maxOffset ?? x) * 100}%, ${y * 100 - (grounded === true ? 0 : lift * LIFT_PERCENT)}%) translateY(${-earLift}%)`;
     if (grounded === true) box.current.style.opacity = airborne ? '0' : '1';
-  }), [position, maxOffset, grounded]);
+  }), [position, maxOffset, grounded, cueEars]);
   return <div ref={box} className="home-cat-layer">{children}</div>;
 }
 
@@ -187,10 +192,11 @@ interface HomeScreenProps {
   readonly notice: string | null;
   /** 存檔版本較新：互動全部停用。 */
   readonly futureLocked: boolean;
-  readonly stageRef: Ref<HomeStageHandle>;
+  readonly stageRef: RefObject<HomeStageHandle | null>;
   readonly catPosition: CatPosition;
   readonly drag: HomeDragTarget;
   readonly onStageReady: () => void;
+  readonly onSideReady: (ready: boolean) => void;
   readonly onPet: (region?: TouchRegion) => void;
   readonly onPlay: () => void;
   readonly onEat: () => void;
@@ -212,6 +218,11 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
     offsets: BODY_LAYOUT_OFFSETS[resolveBodyVariant(kitten.kitten.genetics.appearance)],
     coreAnimIndex: home.pose?.rive.coreAnimIndex ?? home.coreAnimIndex,
     localMotionIndex: home.pose?.rive.localMotionIndex,
+    tail: kitten.kitten.genetics.appearance.tail,
+    /** 按下當下才讀：生命動畫甩尾不經過 React 狀態。 */
+    get tailStateIndex() {
+      return props.stageRef.current?.tailStateIndex;
+    },
   };
   const [statusOpen, setStatusOpen] = useState(false);
   // #333：拖曳貓；拖起貓就收合狀態面板，貓才不會被蓋住。監聽只掛一次，每次按下時讀最新的狀態。
@@ -267,7 +278,7 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
         </CatLayer>
         <CatLayer position={props.catPosition}>
           <div className="home-cat" style={at(catRoomRect())} data-testid="home-cat">
-            <RiveStage kitten={kitten} stageRef={props.stageRef} onReady={props.onStageReady} onStageTap={homeStageTapDisabled(props.futureLocked) ? undefined : props.onPet} />
+            <RiveStage kitten={kitten} stageRef={props.stageRef} onReady={props.onStageReady} onSideReady={props.onSideReady} onStageTap={homeStageTapDisabled(props.futureLocked) ? undefined : props.onPet} />
           </div>
         </CatLayer>
         {HOME_BALLS.map((p) => <YarnBall key={p.id} prop={p} rolling={isBallRolling(home)} sleeping={sleeping} />)}
@@ -276,7 +287,7 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
         ))}
         {!homeStageTapDisabled(props.futureLocked) && <button type="button" className="home-prop-tap" style={at(BALL_TAP_RECT)} aria-label="毛線球" onClick={props.onPlay} data-testid="btn-toy_ball_yarn" />}
         {cueId !== null && (
-          <CatLayer position={props.catPosition} maxOffset={CUE_MAX_OFFSET}>
+          <CatLayer position={props.catPosition} maxOffset={CUE_MAX_OFFSET} cueEars={kitten.kitten.genetics.appearance.ears}>
             <img className="home-cue" style={at(cueRoomRect(true))} alt="" aria-hidden="true" src={ICON_URLS[cueId]} />
           </CatLayer>
         )}

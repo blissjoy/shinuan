@@ -31,7 +31,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { releaseComposeCaches } from './compositing/compose-service';
 import { DiagnosticsPanel } from './components/DiagnosticsPanel';
-import { CorruptRecordNotice, TestModeBanner, TestToolsSection } from './components/r1-ui';
+import { CorruptRecordNotice, TestModeBanner, ResetConfirmDialog, TestToolsSection } from './components/r1-ui';
 import { Button, ErrorBanner, PageActions, TopBar } from './components/ui';
 import { withCatRoomMock } from './debug/cat-room-mock';
 import { withEasterEggMock } from './debug/litter-egg-mock';
@@ -89,7 +89,7 @@ interface AppProps {
 const INITIAL_HOME: HomeState = { coreAnimIndex: 0, isSleeping: false, feedback: null };
 const NOTICE_CLEAR_MS = 4000;
 
-type ConfirmKind = 'clear' | 'leave-chosen' | 'leave-abandon' | null;
+type ConfirmKind = 'clear' | 'reset' | 'leave-chosen' | 'leave-abandon' | null;
 
 /** VFX-03 誕生過場時長：一般 1.2 秒；prefers-reduced-motion 或測試工具開啟時縮短（保留可觀測）。 */
 function introDurationMs(testToolsAllowed: boolean): number {
@@ -107,6 +107,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   const pickedRef = useRef<string | null>(null);
   const lastParentsRef = useRef<LastParents | null>(persisted.lastParents);
   const startedRef = useRef(false);
+  const resettingRef = useRef(false);
   const [flow, setFlow] = useState<FlowState>(initialFlow);
   const flowRef = useRef<FlowState>(initialFlow);
   const [error, setError] = useState<string | null>(initialError);
@@ -123,6 +124,8 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   const [notice, setNotice] = useState<string | null>(null);
   const [futureLocked, setFutureLocked] = useState(save.kind === 'future');
   const stageRef = useRef<HomeStageHandle>(null);
+  /** 側走（#292）：由舞台回報目前是否有完整側面圖；false 時照正面方式走路。 */
+  const sideReadyRef = useRef(false);
   const homeRef = useRef<HomeController | null>(null);
   const catPosition = useMemo(() => createCatPosition(), []);
   const bootSaveRef = useRef<AdoptedSaveLoad | null>(save);
@@ -239,7 +242,8 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
       setHissing: (v) => stageRef.current?.setHissing(v) ?? Promise.resolve(null),
       applyPose: (pose) => stageRef.current?.applyPose(pose?.rive ?? null) ?? Promise.resolve(null),
       turn: (turnDir) => stageRef.current?.setTurn(turnDir) ?? Promise.resolve(null),
-      motion: { now: () => performance.now(), requestFrame: (fn) => requestAnimationFrame(fn), cancelFrame: (h) => cancelAnimationFrame(h as number), position: catPosition },
+      setSideWalk: (view) => stageRef.current?.setSideWalk(view) ?? Promise.resolve(null),
+      motion: { now: () => performance.now(), requestFrame: (fn) => requestAnimationFrame(fn), cancelFrame: (h) => cancelAnimationFrame(h as number), position: catPosition, sideWalk: () => sideReadyRef.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches },
       onLanded: petCare.finishJump,
       interact: petCare.interact,
       needsBowlConfirm: petCare.needsBowlConfirm,
@@ -290,6 +294,9 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   }, [notice]);
 
   /** 舞台（重新）就緒：新的舞台從站立開始，重送目前姿勢與危急旗標。 */
+  const onSideReady = (ready: boolean): void => {
+    sideReadyRef.current = ready;
+  };
   const onStageReady = (): void => {
     void homeRef.current?.syncStage();
     petCare.resyncCritical();
@@ -319,7 +326,8 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
 
   /** 清除資料重來：清掉全部存檔（待領養胎、次數、已領養貓、上次父母），回到「拾起你我緣分」。 */
   const reset = async (): Promise<void> => {
-    if (driver.isBusy()) return;
+    if (resettingRef.current || driver.isBusy()) return;
+    resettingRef.current = true;
     setBusy(true);
     try {
       // 先停用 session 並等寫入結束，才清除存檔，避免舊貓被寫回；清除失敗時還原。
@@ -345,6 +353,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
       setSeed('');
       setName('');
     } finally {
+      resettingRef.current = false;
       setBusy(false);
     }
   };
@@ -400,6 +409,10 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   };
 
   const screen = screenOf(route, flow);
+  // 換頁、忙碌中或存檔損壞時收掉「清除資料重來」確認，之後也不會自己跳回來。
+  useEffect(() => {
+    setConfirm((c) => (c === 'reset' ? null : c));
+  }, [screen, locked]);
   const backAllowed: Record<string, (() => void) | null> = {
     ENTRY: null,
     SHOP: () => setRoute(returnRoute),
@@ -518,6 +531,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
           catPosition={catPosition}
           drag={dragTarget}
           onStageReady={onStageReady}
+          onSideReady={onSideReady}
           onPet={(region) => void homeRef.current?.pet(region)}
           onPlay={() => void homeRef.current?.play()}
           onEat={() => void homeRef.current?.eat()}
@@ -532,7 +546,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   }
 
   const title = screen === 'CONFIRM_PAIRING' ? '拾起你我緣分' : SCREEN_TITLES[screen];
-  const pageActions = { dataSource: flow.dataSource, onReset: testToolsAllowed ? () => void reset() : undefined, disabled: locked };
+  const pageActions = { dataSource: flow.dataSource, onReset: testToolsAllowed ? () => setConfirm('reset') : undefined, disabled: locked };
   // 首頁不顯示標題列，狀態列在最上方（#380）；頁面名稱仍給螢幕報讀。
   const noTitleBar = screen === 'ADOPTED';
   return (
@@ -606,6 +620,15 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
         ) : null}
       </DiagnosticsPanel>
       {noTitleBar && <PageActions {...pageActions} />}
+      {confirm === 'reset' && !locked ? (
+        <ResetConfirmDialog
+          onConfirm={() => {
+            setConfirm(null);
+            void reset();
+          }}
+          onCancel={() => setConfirm(null)}
+        />
+      ) : null}
     </div>
   );
 }

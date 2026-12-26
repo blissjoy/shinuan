@@ -11,6 +11,7 @@ import com.shinuan.vslice.overlay.bridge.BridgeStimulus
 import com.shinuan.vslice.overlay.motion.LandedSource
 import com.shinuan.vslice.overlay.motion.MotionConstants
 import com.shinuan.vslice.overlay.motion.MotionEvent
+import com.shinuan.vslice.overlay.motion.MotionFrame
 import com.shinuan.vslice.overlay.motion.MotionIntent
 import com.shinuan.vslice.overlay.motion.MotionPhase
 import com.shinuan.vslice.overlay.motion.MotionPlatform
@@ -80,6 +81,10 @@ class DesktopBehaviorEngine internal constructor(
     /** 走路尾巴（TailState question_mark，同 App 端 walk 的定義）；只供簡易模式。 */
     const val TAIL_WALK = 1f
 
+    /** 貓圖（正方形視窗）中腳底的高度比例，以及貓寬占邊長的比例。 */
+    const val FOOT_FRACTION = 0.92f
+    const val CAT_WIDTH_FRACTION = 0.8f
+
     /** 可播放生命動畫的靜止待機決策。 */
     private val RESTING_ANIMATIONS = setOf("idle", "sit")
   }
@@ -138,6 +143,9 @@ class DesktopBehaviorEngine internal constructor(
   /** 走路正在減速，停穩後才換成下一個動作；期間到達的回覆先保留（#291）。 */
   private var stopping = false
 
+  /** 手指按在貓身上：留在原地，要走、跑、跳的回覆先保留到放手（#382）。 */
+  private var pressed = false
+
   /** 本次落下是否以實際高度比回報（拖曳放手、平台消失）；啟動、尺寸變更、錯誤復原為 false，回報 0。 */
   private var reportDropHeight = false
 
@@ -148,6 +156,7 @@ class DesktopBehaviorEngine internal constructor(
   private var followUpRive: BridgeRiveValues? = null
   private var followUpAtMs = 0L
   private var held: HeldReply? = null
+  private var lastReply: HeldReply? = null // 最近一次套用的回覆，供按住放手後接續
   private val homeReturn = HomeReturnGate()
   private var jumpKey: DecisionKey? = null // 已處理過的跳台決策（簡易模式與落地後仍保留，避免重跳）
   private var jumpStarted = false
@@ -170,13 +179,27 @@ class DesktopBehaviorEngine internal constructor(
   /** 體型版面（骨架切換與點擊範圍）；須在 [start] 前設定，每次放養不變。 */
   internal var body: OverlayBody = OverlayBody.NORMAL
 
+  /** 是否側走（#292）；須在 [start] 前設定，每次放養不變。減少動態時一律正面走。 */
+  internal var sideWalk = false
+
+  private val sidePlayback = SideWalkPlayback()
+
+  /** 貓圖顯示邊長（px）。 */
+  private val imageSizePx: Double get() = catW.toDouble() / CAT_WIDTH_FRACTION
+
+  /** 轉身小跳的外加高度（px，向上為正）；[footY] 不含此值，視窗位置須以 `footY - liftPx` 計算。 */
+  val liftPx: Float get() = (sidePlayback.lift * imageSizePx).toFloat()
+
   /** 減少動態（系統動畫縮放 0）：只眨眼、不張望；轉身與歪頭立即到位。 */
   fun setReducedMotion(reduced: Boolean) {
     if (reducedMotion == reduced) return
     reducedMotion = reduced
     playback.setReducedMotion(reduced)
     if (lifeOn) life.reset(true, reduced)
-    if (reduced) haltNow()
+    if (reduced) {
+      haltNow()
+      sidePlayback.reset()
+    }
   }
 
   /** 螢幕尺寸與貓寬變更（旋轉、換尺寸）。 */
@@ -222,6 +245,8 @@ class DesktopBehaviorEngine internal constructor(
   fun start(initialCenterX: Float, initialFootY: Float) {
     playback.clearCache()
     setNum("bodyShapeIndex", body.shapeIndex)
+    setNum("sideWalkSpeed", SIDE_WALK_SPEED_DEFAULT) // 不側走時固定原速（#292）
+    sidePlayback.reset()
     engineStarted = true
     draggingBeforeStart = false
     centerX = initialCenterX
@@ -243,7 +268,18 @@ class DesktopBehaviorEngine internal constructor(
     setNum("lookY", 0f)
     currentPlatformId = null
     playback.onDragStart()
-    if (motion != null) step(0, MotionIntent.Hold, PointerInput.DragStart) else draggingBeforeStart = true
+    if (motion == null) {
+      draggingBeforeStart = true
+      return
+    }
+    val lift = liftPx
+    step(0, MotionIntent.Hold, PointerInput.DragStart)
+    if (lift > 0f) {
+      // 小跳途中被抓起：由畫面上的位置接手，不跳動
+      footY -= lift
+      motion = motion?.copy(footYNorm = (footY / screenH).toDouble())
+    }
+    sidePlayback.reset()
   }
 
   /** x,y 為貓咪水平中心與腳底的螢幕 px 座標。 */
@@ -269,6 +305,40 @@ class DesktopBehaviorEngine internal constructor(
     if (!landed) request(BridgeRequestReason.DRAG_END)
   }
 
+  /** 每幀傳入手指是否按在貓身上。按住時停在原地（空中先落地），放手後接續目前的決策；拖曳另由 onDrag* 處理。 */
+  fun setPressed(next: Boolean) {
+    if (pressed == next) return
+    pressed = next
+    if (next) {
+      holdStill()
+      return
+    }
+    if (motion == null || physicsOwnsPose) return // 落地後由 [onGrounded] 接續
+    val r = held ?: return
+    held = null
+    applyReply(r)
+  }
+
+  /** 走路中立即停住，蓄力中取消起跳；被中斷的決策保留到放手。 */
+  private fun holdStill() {
+    val m = motion ?: return
+    when (m.phase) {
+      MotionPhase.WALKING -> stopWalking()
+      MotionPhase.JUMP_PREP -> {
+        motion = m.copy(phase = MotionPhase.GROUNDED, jumpTargetId = null)
+        jumpKey = null // 還沒離地，放手後可以再跳
+      }
+      else -> return
+    }
+    applied = null
+    followUpRive = null
+    if (!simple && held == null) held = lastReply
+    onGrounded()
+  }
+
+  private fun waitsForRelease(r: HeldReply): Boolean =
+    pressed && r.outcome.reply.motionIntent != BridgeMotionIntent.HOLD
+
   /** tick 丟出例外後的安全復原：非拖曳中一律改回落（落地後回到正常循環），避免卡在壞狀態反覆丟例外。 */
   fun recoverAfterError() {
     if (state == BehaviorState.DRAGGING) return
@@ -278,8 +348,11 @@ class DesktopBehaviorEngine internal constructor(
   /** 輕點：立即做本地反應並把部位送給 App 判斷。拖曳、落下、蓄力、空中、落地擠壓中忽略。 */
   fun onTap(x: Float = 0.5f, y: Float = 0.36f) {
     if (state != BehaviorState.IDLE && state != BehaviorState.WALK) return
-    val region = touchRegion(x, y, body, playback.num("coreAnimIndex"), playback.num("localMotionIndex")) ?: return
+    val core = playback.num("coreAnimIndex")
+    val local = playback.num("localMotionIndex")
+    val region = touchRegion(x, y, body, core, local, motion?.facing ?: 1) ?: return
     haltNow()
+    held = null // 按住時保留的決策不接續，等這次觸碰的回覆
     showReaction(region)
     if (client.simpleMode) return
     request(BridgeRequestReason.TOUCH, listOf(BridgeStimulus.Touch(region)))?.let { touchSeqs.add(it) }
@@ -297,11 +370,11 @@ class DesktopBehaviorEngine internal constructor(
     touchSeqs.removeAll { it <= seq }
     if (simple) return
     val reply = HeldReply(outcome, touchCaused)
-    if (motion == null || physicsOwnsPose || (stopping && !reply.stopsAtOnce)) {
+    if (motion == null || physicsOwnsPose || waitsForRelease(reply) || (stopping && !reply.stopsAtOnce)) {
       held = reply
       return
     }
-    if (stopping) held = null // 這筆較新，取代等待中的回覆並立刻反應
+    held = null // 這筆較新，取代等待中的回覆並立刻反應
     stopping = false
     applyReply(reply)
   }
@@ -381,20 +454,22 @@ class DesktopBehaviorEngine internal constructor(
     val reply = r.outcome.reply
     val key = DecisionKey(reply.decision.animationId, reply.startedAt)
     val isNew = key != applied
-    if (isNew && !r.stopsAtOnce && motion?.phase == MotionPhase.WALKING) {
+    val continues = isNew && continuesSideWalk(reply.motionIntent)
+    if (isNew && !continues && !r.stopsAtOnce && motion?.phase == MotionPhase.WALKING) {
       held = r
       stopGently()
       return
     }
     if (isNew && !r.touchCaused) clearReaction()
     applied = key
+    lastReply = r
     followUpRive = null
     playback.setBool("isHealthCritical", reply.isHealthCritical)
     if (reply.motionIntent == BridgeMotionIntent.JUMP_TO) {
       applyJump(key, reply.seq)
       return
     }
-    if (isNew) applyIntent(reply.motionIntent)
+    if (isNew && !continues) applyIntent(reply.motionIntent)
     val follow = reply.riveFollowUp
     val followAt = r.outcome.riveFollowUpAtUptimeMs
     if (follow != null && followAt != null && uptimeMs() >= followAt) {
@@ -409,6 +484,10 @@ class DesktopBehaviorEngine internal constructor(
     if (isNew) writeStance()
     syncLife(restart = isNew)
   }
+
+  /** 側走途中又決定走路：照原方向走下去，不重新起步（M-292-53）。剛離開簡易模式時仍先停再走（M-292-59）。 */
+  private fun continuesSideWalk(next: BridgeMotionIntent): Boolean =
+    next == BridgeMotionIntent.WALK && motion?.side != null && intent == MotionIntent.Walk && applied != null
 
   /** 新決策的移動意圖。先 Hold 再 Walk/Run，確保 L2 重新抽方向；不能走時留在原地，由回覆的姿勢表現。 */
   private fun applyIntent(next: BridgeMotionIntent) {
@@ -475,8 +554,8 @@ class DesktopBehaviorEngine internal constructor(
   private fun writeRive(next: BridgeRiveValues) {
     val old = shownRive
     shownRive = next
-    if (old?.coreAnimIndex != next.coreAnimIndex) setNum("coreAnimIndex", next.coreAnimIndex.toFloat())
-    if (old?.localMotionIndex != next.localMotionIndex) setNum("localMotionIndex", next.localMotionIndex.toFloat())
+    if (old?.coreAnimIndex != next.coreAnimIndex) playback.setCore(next.coreAnimIndex.toFloat())
+    if (old?.localMotionIndex != next.localMotionIndex) playback.setLocal(next.localMotionIndex.toFloat())
     if (old?.isSleeping != next.isSleeping) playback.setBool("isSleeping", next.isSleeping)
     if (old?.eyelidExprIndex != next.eyelidExprIndex) setNum("eyelidExprIndex", next.eyelidExprIndex.toFloat())
     if (old?.mouthExprIndex != next.mouthExprIndex) setNum("mouthExprIndex", next.mouthExprIndex.toFloat())
@@ -519,8 +598,12 @@ class DesktopBehaviorEngine internal constructor(
       return
     }
     val r = held
+    if (r == null || waitsForRelease(r)) {
+      showNeutral()
+      return
+    }
     held = null
-    if (r != null) applyReply(r) else showNeutral()
+    applyReply(r)
   }
 
   // ---- 觸碰本地反應 ----
@@ -586,7 +669,7 @@ class DesktopBehaviorEngine internal constructor(
   }
 
   private fun tickSimple(dtMs: Int) {
-    if (physicsOwnsPose || stopping) return
+    if (physicsOwnsPose || stopping || pressed) return
     simpleLeftMs -= dtMs
     if (simpleLeftMs <= 0) {
       startSimple(walking = !simpleWalking)
@@ -632,13 +715,23 @@ class DesktopBehaviorEngine internal constructor(
   /** 以目前 [world] 呼叫 L2 一步並同步 px 座標與所在平台；motion 為 null 時不動作。 */
   private fun step(dtMs: Int, stepIntent: MotionIntent, pointer: PointerInput? = null): MotionStepOutput? {
     val m = motion ?: return null
-    val r = MotionStepper.stepMotion(m, MotionStepInput(world, dtMs, stepIntent, pointer, motionRng))
+    val r = MotionStepper.stepMotion(m, MotionStepInput(world, dtMs, stepIntent, pointer, motionRng, sideWalk && !reducedMotion))
     motion = r.state
     val f = r.output.frame
     centerX = (f.centerXNorm * screenW).toFloat()
     footY = (f.footYNorm * screenH).toFloat()
     currentPlatformId = f.platformId
+    showSide(f, wasSide = m.side != null, dtMs)
     return r.output
+  }
+
+  /** 側走播放與外加高度；離開側面後仍要更新，讓高度放下。 */
+  private fun showSide(f: MotionFrame, wasSide: Boolean, dtMs: Int) {
+    val room = footY / imageSizePx - FOOT_FRACTION // 貓圖上方可用的空間，以邊長為 1
+    val view = sidePlayback.update(f.side, f.facing, dtMs.toDouble(), catW / imageSizePx, room)
+    playback.setSide(view)
+    if (view != null) reactionUntilMs = null // 進入側走時視線與歪頭已歸零
+    if (view == null && wasSide && f.phase == MotionPhase.WALKING) playback.onFacingChanged(f.facing)
   }
 
   /**

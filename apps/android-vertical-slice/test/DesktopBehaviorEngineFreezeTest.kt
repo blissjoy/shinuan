@@ -22,7 +22,7 @@ class DesktopBehaviorEngineFreezeTest {
     )
   }
 
-  /** 長時間隨機操作（點擊、拖曳、旋轉）與隨機回覆（含遺失、降級、時鐘凍結）不得丟出例外；以多個種子模擬數小時。 */
+  /** 長時間隨機操作（點擊、按住、拖曳、旋轉）與隨機回覆（含遺失、降級、時鐘凍結）不得丟出例外；以多個種子模擬數小時。 */
   @Test
   fun soakWithRandomInputNeverThrows() {
     for (seed in 1..40) {
@@ -43,10 +43,11 @@ class DesktopBehaviorEngineFreezeTest {
       var dragging = false
       repeat(120_000) { // 約 33 分鐘（60Hz）
         if (input.nextInt(400) == 0) {
-          when (input.nextInt(5)) {
+          when (input.nextInt(6)) {
             0, 1 -> e.onTap(input.nextFloat(), input.nextFloat())
             2 -> if (!dragging) { e.onDragStart(); dragging = true }
             3 -> if (dragging) { e.onDragEnd(); dragging = false }
+            4 -> e.setPressed(input.nextBoolean())
             else -> if (input.nextInt(10) == 0) {
               if (input.nextBoolean()) e.setScreen(2400f, 1080f, 340f) else e.setScreen(1080f, 2400f, 340f)
             }

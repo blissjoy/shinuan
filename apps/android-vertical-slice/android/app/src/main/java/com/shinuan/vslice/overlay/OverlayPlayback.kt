@@ -1,5 +1,8 @@
 package com.shinuan.vslice.overlay
 
+/** `sideWalkSpeed` 預設值；須等於 TS cat-rive-bridge `SIDE_WALK_SPEED_DEFAULT`（由 overlay-assets.test.ts 比對）。 */
+const val SIDE_WALK_SPEED_DEFAULT = 1f
+
 /**
  * 懸浮窗 L3 播放（#324 PR-2 批 3）：CatMainVM 屬性寫入（只在值改變時寫入）、生命動畫 [LifeMotion]、位置輸出，
  * 以及 L2 相位轉換時的屬性寫入。寫入內容與順序逐行搬自拆層前的 `DesktopBehaviorEngine`；不含決策與物理。
@@ -19,6 +22,11 @@ internal class OverlayPlayback(
   private val stance = SmoothStance()
   private var lifeTurn = 0.0
 
+  // 側走（#292）期間舞台由 [setSide] 決定；目前姿勢仍照常記錄，離開側面時補寫。
+  private var side: SideWalkView? = null
+  private var baseCore = 0f
+  private var baseLocal = 0f
+
   // 生命動畫（眨眼／張望／轉身／尾巴）：寫入 CatMainVM；眨眼走 blinkTrigger。
   // rest 幀尾巴用回覆的值；張望中照 LifeMotion 的 3。
   val life = LifeMotion(
@@ -36,7 +44,7 @@ internal class OverlayPlayback(
 
   /** 朝向（-1～1）；依目前姿勢平滑轉過去，或直接切換。 */
   fun setTurn(turn: Float) {
-    stance.setPose(num("coreAnimIndex"), num("localMotionIndex"), turn)
+    stance.setPose(baseCore, baseLocal, turn)
     writeStance()
   }
 
@@ -63,6 +71,7 @@ internal class OverlayPlayback(
   }
 
   private fun writeStance() {
+    if (side != null) return
     setNum("turnDir", stance.turn(lifeTurn))
     setNum("petTilt", stance.tilt)
   }
@@ -79,11 +88,63 @@ internal class OverlayPlayback(
   fun clearCache() {
     cache.clear()
     boolCache.clear()
+    side = null
+    baseCore = 0f
+    baseLocal = 0f
+  }
+
+  /** 目前姿勢；側走期間只記錄，不蓋掉側面動作。 */
+  fun setCore(value: Float) {
+    baseCore = value
+    if (side == null) setNum("coreAnimIndex", value)
+  }
+
+  fun setLocal(value: Float) {
+    baseLocal = value
+    if (side == null) setNum("localMotionIndex", value)
+  }
+
+  /** 每次推進 L2 後套用側走畫面；null 代表不在側走。 */
+  fun setSide(view: SideWalkView?) {
+    val entering = side == null
+    if (view == null) {
+      if (!entering) leaveSide()
+      return
+    }
+    side = view
+    if (entering) {
+      lifeTurn = 0.0
+      stance.setTilt(0f)
+      stance.settle()
+      setNum("lookX", 0f)
+      setNum("lookY", 0f)
+      setNum("petTilt", 0f)
+      setNum("coreAnimIndex", DesktopBehaviorEngine.CORE_IDLE)
+    }
+    showSideMotion(view.localMotionIndex.toFloat(), view.turnDir.toFloat())
+    setNum("sideWalkSpeed", view.sideWalkSpeed.toFloat())
+  }
+
+  /** 側面圖以朝向左右翻面：先寫朝向再播側面動作，換回正面圖後才把朝向歸零，避免閃出反向的圖。 */
+  private fun showSideMotion(local: Float, turn: Float) {
+    if (turn != 0f) setNum("turnDir", turn)
+    setNum("localMotionIndex", local)
+    if (turn == 0f) setNum("turnDir", 0f)
+  }
+
+  private fun leaveSide() {
+    showSideMotion(DesktopBehaviorEngine.LOCAL_NONE, 0f)
+    side = null
+    stance.setPose(baseCore, baseLocal, 0f)
+    stance.settle() // 側走期間累積的轉身值不可帶回正面
+    setNum("coreAnimIndex", baseCore)
+    setNum("localMotionIndex", baseLocal)
+    setNum("sideWalkSpeed", SIDE_WALK_SPEED_DEFAULT)
   }
 
   fun drive(core: Float, local: Float, sleeping: Boolean, eyelid: Float, mouth: Float, tail: Float) {
-    setNum("coreAnimIndex", core)
-    setNum("localMotionIndex", local)
+    setCore(core)
+    setLocal(local)
     setBool("isSleeping", sleeping)
     setNum("eyelidExprIndex", eyelid)
     setNum("mouthExprIndex", mouth)

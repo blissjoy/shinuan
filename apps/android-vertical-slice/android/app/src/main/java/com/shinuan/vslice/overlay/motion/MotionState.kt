@@ -1,7 +1,13 @@
 package com.shinuan.vslice.overlay.motion
 
+/** 接下來的階段：進場、到邊折返、停下站立。 */
+enum class SidePath { ENTER, REVERSE, STOP }
+
+/** 側走進度（#292）。 */
+data class SideWalkState(val stage: SideStage, val path: SidePath, val elapsedMs: Int = 0)
+
 /**
- * L2 狀態（#324）：不可變資料，欄位同 `packages/motion-physics/src/state.ts`（20 個）。時間以秒保存。
+ * L2 狀態（#324）：不可變資料，欄位同 `packages/motion-physics/src/state.ts`（21 個）。時間以秒保存。
  */
 data class MotionState(
   val phase: MotionPhase,
@@ -17,6 +23,8 @@ data class MotionState(
   val phaseTimerSec: Double,
   val reverseTimerSec: Double,
   val turnPauseSec: Double,
+  /** 側走進度；非側走為 null。 */
+  val side: SideWalkState?,
   val jumpTargetId: String?,
   val jumpTargetXNorm: Double,
   val jumpTargetFootYNorm: Double,
@@ -41,6 +49,7 @@ fun createMotionState(initialCenterXNorm: Double, initialFootYNorm: Double): Mot
   phaseTimerSec = 0.0,
   reverseTimerSec = 0.0,
   turnPauseSec = 0.0,
+  side = null,
   jumpTargetId = null,
   jumpTargetXNorm = initialCenterXNorm,
   jumpTargetFootYNorm = initialFootYNorm,

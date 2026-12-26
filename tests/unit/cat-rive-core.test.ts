@@ -50,6 +50,7 @@ const INPUTS: ReadonlyArray<readonly [string, 'Number' | 'Boolean' | 'Trigger', 
   ['petTilt', 'Number', 0],
   ['localMotionIndex', 'Number', 0],
   ['bodyShapeIndex', 'Number', 0],
+  ['sideWalkSpeed', 'Number', 1],
 ];
 
 /** 17 動態槽位 → 本機預覽佔位母片與掛載節點（祖先鏈須包含 mountNode）。 */
@@ -532,7 +533,8 @@ describe('AC-2｜Artboard、CatMainSM、Image Asset 槽位與骨架樹命名', (
   useRiveCli();
   it('預設 Artboard 為 ShinuanCatRoot、1024×1024、無背景 Fill／Stroke', () => {
     expect(inspectJson.defaultArtboard.name).toBe(ARTBOARD);
-    expect(inspectJson.artboards).toHaveLength(1);
+    // SideRig＝側面骨架元件，由主畫板巢狀引用（#292）
+    expect(inspectJson.artboards.map((a) => a.name)).toEqual([ARTBOARD, 'SideRig']);
     expect(num(artboard, 'width')).toBe(1024);
     expect(num(artboard, 'height')).toBe(1024);
     expect((artboard.children ?? []).filter((c) => c.type === 'Fill' || c.type === 'Stroke')).toEqual([]);
@@ -545,7 +547,7 @@ describe('AC-2｜Artboard、CatMainSM、Image Asset 槽位與骨架樹命名', (
     expect(order.indexOf('StateMachine')).toBeLessThan(order.indexOf('LinearAnimation'));
   });
 
-  it('CatMainSM 已無舊 StateMachine Inputs；CatMainVM 恰含 13 個指定名稱、型別與預設值之屬性', () => {
+  it('CatMainSM 已無舊 StateMachine Inputs；CatMainVM 恰含 14 個指定名稱、型別與預設值之屬性', () => {
     expect((sm.children ?? []).filter((c) => /^StateMachine(Number|Bool|Trigger)$/.test(c.type))).toEqual([]);
     const props = catVmProps();
     expect(props.map((p) => p.name)).toEqual(INPUTS.map(([n]) => n));
@@ -591,9 +593,9 @@ describe('AC-2｜Artboard、CatMainSM、Image Asset 槽位與骨架樹命名', (
     }
   });
 
-  it('13 個靜態線稿為 embedded ImageAsset，且全部 Asset 恰為 37 個（17 動態＋7 姿勢＋13 靜態；#262 PR-B 新增 4 姿勢）', () => {
+  it('13 個靜態線稿為 embedded ImageAsset，且全部 Asset 恰為 57 個（17 動態＋7 姿勢＋20 側面＋13 靜態；#262 PR-B 新增 4 姿勢、#292 新增側面）', () => {
     const assets = inspectJson.roots.filter((r) => r.type === 'ImageAsset');
-    expect(assets).toHaveLength(DYNAMIC_SLOTS.length + POSE_SLOTS.length + STATIC_ASSETS.length);
+    expect(assets).toHaveLength(DYNAMIC_SLOTS.length + POSE_SLOTS.length + 20 + STATIC_ASSETS.length);
     for (const name of STATIC_ASSETS) {
       const a = assets.filter((x) => x.name === name);
       expect(a, name).toHaveLength(1);
@@ -916,9 +918,18 @@ describe('AC-5｜CoreMotion 6 支 P0-B、TailTrack 8 態、LocalPhysics 0..4 與
     expect(keyedSet(animByName('local_none')).size).toBe(0);
   });
 
-  it('狀態機共 13 個平行 Layer（11 + PoseAdjust，C-POSE-01；+ BodyShape，Issue #349），每層具 Entry／Any／Exit 且狀態座標互不重疊', () => {
+  it('SideWalk（#292）：6／7／8／10 顯示側面、9 疊加走路；0..5、11 以上、負值與非整數一律回到 side_walk_none（任一起始狀態）', () => {
+    const l = layer('SideWalk');
+    for (const start of states(l)) {
+      for (const v of [6, 7, 8, 10]) expect(settleIndexLayer(l, 'localMotionIndex', v, start)).toBe('side_walk_static');
+      expect(settleIndexLayer(l, 'localMotionIndex', 9, start)).toBe('side_walk_walk');
+      for (const v of [0, 1, 2, 3, 4, 5, 11, 99, -1, 6.5, 9.5]) expect(settleIndexLayer(l, 'localMotionIndex', v, start), String(v)).toBe('side_walk_none');
+    }
+  });
+
+  it('狀態機共 14 個平行 Layer（11 + PoseAdjust，C-POSE-01；+ BodyShape，Issue #349；+ SideWalk，Issue #292），每層具 Entry／Any／Exit 且狀態座標互不重疊', () => {
     const layers = (sm.children ?? []).filter((c) => c.type === 'StateMachineLayer');
-    expect(layers.map((l) => l.name)).toEqual(['CoreMotion', 'TailTrack', 'EyelidExpr', 'MouthExpr', 'BlinkSubLayer', 'LookX', 'LookY', 'Turn25D', 'TurnSquash', 'PetTilt', 'LocalPhysics', 'PoseAdjust', 'BodyShape']);
+    expect(layers.map((l) => l.name)).toEqual(['CoreMotion', 'TailTrack', 'EyelidExpr', 'MouthExpr', 'BlinkSubLayer', 'LookX', 'LookY', 'Turn25D', 'TurnSquash', 'PetTilt', 'LocalPhysics', 'PoseAdjust', 'BodyShape', 'SideWalk']);
     for (const l of layers) {
       const kids = l.children ?? [];
       for (const t of ['EntryState', 'AnyState', 'ExitState']) expect(kids.filter((c) => c.type === t), `${l.name} ${t}`).toHaveLength(1);

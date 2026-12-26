@@ -1,0 +1,251 @@
+{
+ "schemaVersion": 1,
+ "layer": "L3",
+ "name": "side-walk",
+ "note": "側走播放規則（#292 B4；契約 PHASE-B-RIVE-COMPOSITOR-CONTRACT §3.2）。每步輸入 side（null＝不在側走）、facing、dtMs、widthRatio（貓寬÷貓圖邊長）、maxLift（null＝不限）；預期 view（null＝離開側面，補寫目前姿勢）與 lift（貓圖邊長為 1，向上為正）。speeds 的 NaN／Infinity 以字串表示。",
+ "tolerance": 1e-06,
+ "liftMax": 0.212890625,
+ "releaseMs": 150,
+ "speeds": [
+  {"speedCatsPerSec": 0.7, "widthRatio": 0.8, "value": 1.2575438596491226},
+  {"speedCatsPerSec": 0.7, "widthRatio": 0.615234375, "value": 0.9671052631578947},
+  {"speedCatsPerSec": 0, "widthRatio": 0.8, "value": 0},
+  {"speedCatsPerSec": 0.35, "widthRatio": 0.8, "value": 0.6287719298245613},
+  {"speedCatsPerSec": -0.5, "widthRatio": 0.8, "value": 0},
+  {"speedCatsPerSec": "NaN", "widthRatio": 0.8, "value": 1},
+  {"speedCatsPerSec": "Infinity", "widthRatio": 0.8, "value": 1},
+  {"speedCatsPerSec": "-Infinity", "widthRatio": 0.8, "value": 1},
+  {"speedCatsPerSec": 0.7, "widthRatio": "NaN", "value": 1},
+  {"speedCatsPerSec": 0.7, "widthRatio": "Infinity", "value": 1}
+ ],
+ "cases": [
+  {
+   "name": "起步到走動再停下（朝右）",
+   "steps": [
+    {"side": null, "facing": 1, "dtMs": 16, "widthRatio": 0.8, "maxLift": null, "view": null, "lift": 0},
+    {"side": {"stage": "rise", "elapsedMs": 16, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 16, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 2, "turnDir": 0, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "rise", "elapsedMs": 340, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 2, "turnDir": 0, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "turn", "elapsedMs": 0, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 6, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "turn", "elapsedMs": 99, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 6, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "turn", "elapsedMs": 100, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 6, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0.0}, "lift": 0.0},
+    {"side": {"stage": "turn", "elapsedMs": 125, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 6, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0.009979248046874993}, "lift": 0.009979248046874993},
+    {"side": {"stage": "turn", "elapsedMs": 200, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 6, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0.1064453125}, "lift": 0.1064453125},
+    {"side": {"stage": "turn", "elapsedMs": 300, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 6, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0.212890625}, "lift": 0.212890625},
+    {"side": {"stage": "turn", "elapsedMs": 308, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 6, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0.21080532219448966}, "lift": 0.21080532219448966},
+    {"side": {"stage": "turn", "elapsedMs": 400, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 6, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0.05648064313616071}, "lift": 0.05648064313616071},
+    {"side": {"stage": "turn", "elapsedMs": 416.67, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 6, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0.0}, "lift": 0.0},
+    {"side": {"stage": "turn", "elapsedMs": 449, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 6, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0.0}, "lift": 0.0},
+    {"side": {"stage": "crouch", "elapsedMs": 0, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 1, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 7, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "crouch", "elapsedMs": 349, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 7, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "settle", "elapsedMs": 0, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 1, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 8, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "settle", "elapsedMs": 349, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 8, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "stride", "elapsedMs": 0, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 1, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 9, "turnDir": 1, "sideWalkSpeed": 0, "lift": 0}, "lift": 0},
+    {"side": {"stage": "stride", "elapsedMs": 100, "speedCatsPerSec": 0.2}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 9, "turnDir": 1, "sideWalkSpeed": 0.35929824561403517, "lift": 0}, "lift": 0},
+    {"side": {"stage": "stride", "elapsedMs": 900, "speedCatsPerSec": 0.7}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 9, "turnDir": 1, "sideWalkSpeed": 1.2575438596491226, "lift": 0}, "lift": 0},
+    {"side": {"stage": "return", "elapsedMs": 0, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "return", "elapsedMs": 49, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "return", "elapsedMs": 50, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0.0}, "lift": 0.0},
+    {"side": {"stage": "return", "elapsedMs": 60, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0.03388160955978447}, "lift": 0.03388160955978447},
+    {"side": {"stage": "return", "elapsedMs": 166.67, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0.212890625}, "lift": 0.212890625},
+    {"side": {"stage": "return", "elapsedMs": 167, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0.21279239332800642}, "lift": 0.21279239332800642},
+    {"side": {"stage": "return", "elapsedMs": 250, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0.12091997419084821}, "lift": 0.12091997419084821},
+    {"side": {"stage": "return", "elapsedMs": 333, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0.005228491612883981}, "lift": 0.005228491612883981},
+    {"side": {"stage": "return", "elapsedMs": 334, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "return", "elapsedMs": 449, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": null, "facing": 1, "dtMs": 1, "widthRatio": 0.8, "maxLift": null, "view": null, "lift": 0}
+   ]
+  },
+  {
+   "name": "起步到走動再停下（朝左）",
+   "steps": [
+    {"side": null, "facing": -1, "dtMs": 16, "widthRatio": 0.8, "maxLift": null, "view": null, "lift": 0},
+    {"side": {"stage": "rise", "elapsedMs": 16, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 16, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 2, "turnDir": 0, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "rise", "elapsedMs": 340, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 2, "turnDir": 0, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "turn", "elapsedMs": 0, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 6, "turnDir": -1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "turn", "elapsedMs": 99, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 6, "turnDir": -1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "turn", "elapsedMs": 100, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 6, "turnDir": -1, "sideWalkSpeed": 1, "lift": 0.0}, "lift": 0.0},
+    {"side": {"stage": "turn", "elapsedMs": 125, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 6, "turnDir": -1, "sideWalkSpeed": 1, "lift": 0.009979248046874993}, "lift": 0.009979248046874993},
+    {"side": {"stage": "turn", "elapsedMs": 200, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 6, "turnDir": -1, "sideWalkSpeed": 1, "lift": 0.1064453125}, "lift": 0.1064453125},
+    {"side": {"stage": "turn", "elapsedMs": 300, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 6, "turnDir": -1, "sideWalkSpeed": 1, "lift": 0.212890625}, "lift": 0.212890625},
+    {"side": {"stage": "turn", "elapsedMs": 308, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 6, "turnDir": -1, "sideWalkSpeed": 1, "lift": 0.21080532219448966}, "lift": 0.21080532219448966},
+    {"side": {"stage": "turn", "elapsedMs": 400, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 6, "turnDir": -1, "sideWalkSpeed": 1, "lift": 0.05648064313616071}, "lift": 0.05648064313616071},
+    {"side": {"stage": "turn", "elapsedMs": 416.67, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 6, "turnDir": -1, "sideWalkSpeed": 1, "lift": 0.0}, "lift": 0.0},
+    {"side": {"stage": "turn", "elapsedMs": 449, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 6, "turnDir": -1, "sideWalkSpeed": 1, "lift": 0.0}, "lift": 0.0},
+    {"side": {"stage": "crouch", "elapsedMs": 0, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 1, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 7, "turnDir": -1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "crouch", "elapsedMs": 349, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 7, "turnDir": -1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "settle", "elapsedMs": 0, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 1, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 8, "turnDir": -1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "settle", "elapsedMs": 349, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 8, "turnDir": -1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "stride", "elapsedMs": 0, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 1, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 9, "turnDir": -1, "sideWalkSpeed": 0, "lift": 0}, "lift": 0},
+    {"side": {"stage": "stride", "elapsedMs": 100, "speedCatsPerSec": 0.2}, "facing": -1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 9, "turnDir": -1, "sideWalkSpeed": 0.35929824561403517, "lift": 0}, "lift": 0},
+    {"side": {"stage": "stride", "elapsedMs": 900, "speedCatsPerSec": 0.7}, "facing": -1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 9, "turnDir": -1, "sideWalkSpeed": 1.2575438596491226, "lift": 0}, "lift": 0},
+    {"side": {"stage": "return", "elapsedMs": 0, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": -1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "return", "elapsedMs": 49, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": -1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "return", "elapsedMs": 50, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": -1, "sideWalkSpeed": 1, "lift": 0.0}, "lift": 0.0},
+    {"side": {"stage": "return", "elapsedMs": 60, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": -1, "sideWalkSpeed": 1, "lift": 0.03388160955978447}, "lift": 0.03388160955978447},
+    {"side": {"stage": "return", "elapsedMs": 166.67, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": -1, "sideWalkSpeed": 1, "lift": 0.212890625}, "lift": 0.212890625},
+    {"side": {"stage": "return", "elapsedMs": 167, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": -1, "sideWalkSpeed": 1, "lift": 0.21279239332800642}, "lift": 0.21279239332800642},
+    {"side": {"stage": "return", "elapsedMs": 250, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": -1, "sideWalkSpeed": 1, "lift": 0.12091997419084821}, "lift": 0.12091997419084821},
+    {"side": {"stage": "return", "elapsedMs": 333, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": -1, "sideWalkSpeed": 1, "lift": 0.005228491612883981}, "lift": 0.005228491612883981},
+    {"side": {"stage": "return", "elapsedMs": 334, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": -1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "return", "elapsedMs": 449, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": -1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": null, "facing": -1, "dtMs": 1, "widthRatio": 0.8, "maxLift": null, "view": null, "lift": 0}
+   ]
+  },
+  {
+   "name": "折返：return 用原朝向，turn 用新朝向，沒有 rise 與 settle",
+   "steps": [
+    {"side": {"stage": "stride", "elapsedMs": 800, "speedCatsPerSec": 0.7}, "facing": 1, "dtMs": 16, "widthRatio": 0.615234375, "maxLift": null, "view": {"localMotionIndex": 9, "turnDir": 1, "sideWalkSpeed": 0.9671052631578947, "lift": 0}, "lift": 0},
+    {"side": {"stage": "return", "elapsedMs": 0, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 16, "widthRatio": 0.615234375, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "return", "elapsedMs": 166.67, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.615234375, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0.212890625}, "lift": 0.212890625},
+    {"side": {"stage": "return", "elapsedMs": 440, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.615234375, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "turn", "elapsedMs": 6, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 16, "widthRatio": 0.615234375, "maxLift": null, "view": {"localMotionIndex": 6, "turnDir": -1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "turn", "elapsedMs": 300, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 33, "widthRatio": 0.615234375, "maxLift": null, "view": {"localMotionIndex": 6, "turnDir": -1, "sideWalkSpeed": 1, "lift": 0.212890625}, "lift": 0.212890625},
+    {"side": {"stage": "crouch", "elapsedMs": 5, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 16, "widthRatio": 0.615234375, "maxLift": null, "view": {"localMotionIndex": 7, "turnDir": -1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "stride", "elapsedMs": 5, "speedCatsPerSec": 0.05}, "facing": -1, "dtMs": 16, "widthRatio": 0.615234375, "maxLift": null, "view": {"localMotionIndex": 9, "turnDir": -1, "sideWalkSpeed": 0.06907894736842106, "lift": 0}, "lift": 0}
+   ]
+  },
+  {
+   "name": "rise 中取消",
+   "steps": [
+    {"side": {"stage": "rise", "elapsedMs": 100, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 2, "turnDir": 0, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": null, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": null, "lift": 0},
+    {"side": null, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": null, "lift": 0}
+   ]
+  },
+  {
+   "name": "turn 中取消：整段 return 維持正面，不播 10，高度 150 ms 內放下",
+   "steps": [
+    {"side": {"stage": "turn", "elapsedMs": 300, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 6, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0.212890625}, "lift": 0.212890625},
+    {"side": {"stage": "return", "elapsedMs": 180, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 30, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 0, "turnDir": 0, "sideWalkSpeed": 1, "lift": 0.1703125}, "lift": 0.1703125},
+    {"side": {"stage": "return", "elapsedMs": 210, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 30, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 0, "turnDir": 0, "sideWalkSpeed": 1, "lift": 0.12773437499999998}, "lift": 0.12773437499999998},
+    {"side": {"stage": "return", "elapsedMs": 240, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 30, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 0, "turnDir": 0, "sideWalkSpeed": 1, "lift": 0.08515625}, "lift": 0.08515625},
+    {"side": {"stage": "return", "elapsedMs": 270, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 30, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 0, "turnDir": 0, "sideWalkSpeed": 1, "lift": 0.042578125}, "lift": 0.042578125},
+    {"side": {"stage": "return", "elapsedMs": 300, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 30, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 0, "turnDir": 0, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "return", "elapsedMs": 330, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 30, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 0, "turnDir": 0, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "return", "elapsedMs": 440, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 0, "turnDir": 0, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": null, "facing": 1, "dtMs": 20, "widthRatio": 0.8, "maxLift": null, "view": null, "lift": 0}
+   ]
+  },
+  {
+   "name": "turn 取消後的 return 途中再收到 hold：接著放下，不重新計時",
+   "steps": [
+    {"side": {"stage": "turn", "elapsedMs": 300, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 6, "turnDir": -1, "sideWalkSpeed": 1, "lift": 0.212890625}, "lift": 0.212890625},
+    {"side": {"stage": "return", "elapsedMs": 180, "speedCatsPerSec": 0}, "facing": -1, "dtMs": 30, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 0, "turnDir": 0, "sideWalkSpeed": 1, "lift": 0.1703125}, "lift": 0.1703125},
+    {"side": null, "facing": -1, "dtMs": 30, "widthRatio": 0.8, "maxLift": null, "view": null, "lift": 0.12773437499999998},
+    {"side": null, "facing": -1, "dtMs": 75, "widthRatio": 0.8, "maxLift": null, "view": null, "lift": 0.0212890625},
+    {"side": null, "facing": -1, "dtMs": 50, "widthRatio": 0.8, "maxLift": null, "view": null, "lift": 0}
+   ]
+  },
+  {
+   "name": "turn 取消、站立後再次起步：不沿用上次的取消",
+   "steps": [
+    {"side": {"stage": "turn", "elapsedMs": 430, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 6, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "return", "elapsedMs": 30, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 10, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 0, "turnDir": 0, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": null, "facing": 1, "dtMs": 20, "widthRatio": 0.8, "maxLift": null, "view": null, "lift": 0},
+    {"side": {"stage": "rise", "elapsedMs": 10, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 10, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 2, "turnDir": 0, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "turn", "elapsedMs": 10, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 10, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 6, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "crouch", "elapsedMs": 10, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 10, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 7, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "stride", "elapsedMs": 10, "speedCatsPerSec": 0.1}, "facing": 1, "dtMs": 10, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 9, "turnDir": 1, "sideWalkSpeed": 0.17964912280701759, "lift": 0}, "lift": 0},
+    {"side": {"stage": "return", "elapsedMs": 100, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0.14337613351004463}, "lift": 0.14337613351004463}
+   ]
+  },
+  {
+   "name": "crouch 中取消：播 10",
+   "steps": [
+    {"side": {"stage": "crouch", "elapsedMs": 100, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 7, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "return", "elapsedMs": 20, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "return", "elapsedMs": 120, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0.17813096159920438}, "lift": 0.17813096159920438},
+    {"side": {"stage": "return", "elapsedMs": 400, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": null, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": null, "lift": 0}
+   ]
+  },
+  {
+   "name": "settle 中取消：播 10",
+   "steps": [
+    {"side": {"stage": "settle", "elapsedMs": 100, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 8, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "return", "elapsedMs": 20, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "return", "elapsedMs": 120, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0.17813096159920438}, "lift": 0.17813096159920438},
+    {"side": {"stage": "return", "elapsedMs": 400, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": null, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": null, "lift": 0}
+   ]
+  },
+  {
+   "name": "return 中立即中斷",
+   "steps": [
+    {"side": {"stage": "stride", "elapsedMs": 500, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 16, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 9, "turnDir": 1, "sideWalkSpeed": 0, "lift": 0}, "lift": 0},
+    {"side": {"stage": "return", "elapsedMs": 166.67, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 16, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 10, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0.212890625}, "lift": 0.212890625},
+    {"side": null, "facing": 1, "dtMs": 1, "widthRatio": 0.8, "maxLift": null, "view": null, "lift": 0.21147135416666665},
+    {"side": null, "facing": 1, "dtMs": 16, "widthRatio": 0.8, "maxLift": null, "view": null, "lift": 0.18876302083333332},
+    {"side": null, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": null, "lift": 0.14192708333333334},
+    {"side": null, "facing": 1, "dtMs": 100, "widthRatio": 0.8, "maxLift": null, "view": null, "lift": 0}
+   ]
+  },
+  {
+   "name": "turn 中立即中斷，放下途中又起步",
+   "steps": [
+    {"side": {"stage": "turn", "elapsedMs": 250, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 16, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 6, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0.17962646484375}, "lift": 0.17962646484375},
+    {"side": null, "facing": 1, "dtMs": 50, "widthRatio": 0.8, "maxLift": null, "view": null, "lift": 0.1197509765625},
+    {"side": {"stage": "rise", "elapsedMs": 50, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 50, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 2, "turnDir": 0, "sideWalkSpeed": 1, "lift": 0.05987548828125}, "lift": 0.05987548828125},
+    {"side": {"stage": "rise", "elapsedMs": 100, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 50, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 2, "turnDir": 0, "sideWalkSpeed": 1, "lift": 0}, "lift": 0}
+   ]
+  },
+  {
+   "name": "crouch 中立即中斷：高度本來就是 0",
+   "steps": [
+    {"side": {"stage": "crouch", "elapsedMs": 100, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 7, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": null, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": null, "lift": 0}
+   ]
+  },
+  {
+   "name": "settle 中立即中斷：高度本來就是 0",
+   "steps": [
+    {"side": {"stage": "settle", "elapsedMs": 100, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 8, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": null, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": null, "lift": 0}
+   ]
+  },
+  {
+   "name": "stride 中立即中斷：高度本來就是 0",
+   "steps": [
+    {"side": {"stage": "stride", "elapsedMs": 100, "speedCatsPerSec": 0.7}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 9, "turnDir": 1, "sideWalkSpeed": 1.2575438596491226, "lift": 0}, "lift": 0},
+    {"side": null, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": null, "lift": 0}
+   ]
+  },
+  {
+   "name": "rise 中立即中斷：高度本來就是 0",
+   "steps": [
+    {"side": {"stage": "rise", "elapsedMs": 100, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 2, "turnDir": 0, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": null, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": null, "view": null, "lift": 0}
+   ]
+  },
+  {
+   "name": "上緣空間不足：整條曲線等比例縮小",
+   "steps": [
+    {"side": {"stage": "turn", "elapsedMs": 150, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": 0.1, "view": {"localMotionIndex": 6, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0.015625}, "lift": 0.015625},
+    {"side": {"stage": "turn", "elapsedMs": 200, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": 0.1, "view": {"localMotionIndex": 6, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0.05}, "lift": 0.05},
+    {"side": {"stage": "turn", "elapsedMs": 300, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": 0.1, "view": {"localMotionIndex": 6, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0.1}, "lift": 0.1},
+    {"side": {"stage": "turn", "elapsedMs": 350, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 33, "widthRatio": 0.8, "maxLift": 0.1, "view": {"localMotionIndex": 6, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0.08163303571428572}, "lift": 0.08163303571428572},
+    {"side": {"stage": "return", "elapsedMs": 250, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 15, "widthRatio": 0.8, "maxLift": 0.1, "view": {"localMotionIndex": 0, "turnDir": 0, "sideWalkSpeed": 1, "lift": 0.07346973214285715}, "lift": 0.07346973214285715}
+   ]
+  },
+  {
+   "name": "旋轉後依新的上限重算；沒有空間或數值不明時不加高度",
+   "steps": [
+    {"side": {"stage": "turn", "elapsedMs": 200, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 16, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 6, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0.1064453125}, "lift": 0.1064453125},
+    {"side": {"stage": "turn", "elapsedMs": 216, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 16, "widthRatio": 0.8, "maxLift": 0.1, "view": {"localMotionIndex": 6, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0.061886194189733505}, "lift": 0.061886194189733505},
+    {"side": {"stage": "turn", "elapsedMs": 300, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 16, "widthRatio": 0.8, "maxLift": 0, "view": {"localMotionIndex": 6, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "turn", "elapsedMs": 310, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 10, "widthRatio": 0.8, "maxLift": -1, "view": {"localMotionIndex": 6, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0}, "lift": 0},
+    {"side": {"stage": "turn", "elapsedMs": 320, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 10, "widthRatio": 0.8, "maxLift": 9, "view": {"localMotionIndex": 6, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0.20594017029593645}, "lift": 0.20594017029593645}
+   ]
+  },
+  {
+   "name": "同一毫秒重複更新、不合法的時間差不推進放下",
+   "steps": [
+    {"side": {"stage": "turn", "elapsedMs": 300, "speedCatsPerSec": 0}, "facing": 1, "dtMs": 16, "widthRatio": 0.8, "maxLift": null, "view": {"localMotionIndex": 6, "turnDir": 1, "sideWalkSpeed": 1, "lift": 0.212890625}, "lift": 0.212890625},
+    {"side": null, "facing": 1, "dtMs": 0, "widthRatio": 0.8, "maxLift": null, "view": null, "lift": 0.212890625},
+    {"side": null, "facing": 1, "dtMs": -5, "widthRatio": 0.8, "maxLift": null, "view": null, "lift": 0.212890625},
+    {"side": null, "facing": 1, "dtMs": 75, "widthRatio": 0.8, "maxLift": null, "view": null, "lift": 0.1064453125},
+    {"side": null, "facing": 1, "dtMs": 5000, "widthRatio": 0.8, "maxLift": null, "view": null, "lift": 0}
+   ]
+  }
+ ]
+}
