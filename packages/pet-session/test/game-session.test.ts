@@ -1,0 +1,101 @@
+/** #361：停用後不寫存檔、不誤報儲存失敗。開發自測不等於獨立 QA 驗收。 */
+import type { KittenView } from '@shinuan/adoption-flow';
+import { createInitialDailyLimits, requestDailyLitter } from '@shinuan/game-core';
+import { describe, expect, it } from 'vitest';
+import { BUILT_IN_DEFAULT_CONFIG } from '../../config-loader/src/defaults';
+import { BUILT_IN_DEFAULT_PRESET_PARENTS } from '../../config-loader/src/defaults-preset-parents';
+import { NO_AFFORDANCES, SAVE_FAILED_MESSAGE, buildAdoptedGameState, createGameSession, createHomeController, type InteractOutcome } from '../src/index';
+
+/** 台北時間 12:00。 */
+const T0 = Date.UTC(2026, 11, 1, 4, 0, 0);
+const at = (wallMs: number) => ({ wallMs, timezoneOffsetMinutes: 480 });
+const config = { ...BUILT_IN_DEFAULT_CONFIG, presetParents: BUILT_IN_DEFAULT_PRESET_PARENTS };
+const parent = (id: string) => BUILT_IN_DEFAULT_PRESET_PARENTS.parents.find((p) => p.parentId === id)!;
+const litter = requestDailyLitter(
+  config,
+  { dailyLimits: createInitialDailyLimits(T0, 480), activePendingLitter: null },
+  { father: parent('sys-domestic-m-ginger-tabby'), mother: parent('sys-domestic-f-calico'), litterSeed: 'closed', nowTimestamp: T0, timezoneOffsetMinutes: 480 },
+);
+if (!litter.ok) throw new Error(litter.reason);
+const kitten = { kitten: litter.litter.kittens[0] } as unknown as KittenView;
+
+function session() {
+  const built = buildAdoptedGameState(config, { name: '小白', kitten }, at(T0));
+  if (!built.ok) throw new Error(built.reason);
+  const io = { sets: 0, write: async () => undefined as void, logs: [] as string[] };
+  const s = createGameSession({
+    config,
+    initialState: built.state,
+    kitten,
+    kv: {
+      getItem: async () => null,
+      setItem: async () => {
+        await io.write();
+        io.sets += 1;
+      },
+      removeItem: async () => undefined,
+    },
+    rng: { next: () => 0.5 },
+    initialSample: at(T0),
+    log: (m) => io.logs.push(m),
+  });
+  return { s, io };
+}
+
+describe('停用後不寫存檔', () => {
+  it('互動、回前景補算、跨日橋接推進與回家紀錄都不寫入', async () => {
+    const { s, io } = session();
+    await s.close();
+    await s.applyInteraction('eat', at(T0 + 1000));
+    await s.advanceToForeground(at(T0 + 2000));
+    await s.runBridge(NO_AFFORDANCES, (ops) => ops.advanceForBridge(at(T0 + 24 * 3_600_000)));
+    await s.recordHomeReturn(at(T0 + 24 * 3_600_000 + 1000), 'called').catch(() => undefined);
+    expect(io.sets).toBe(0);
+  });
+});
+
+describe('互動途中停用不算儲存失敗', () => {
+  it.each(['eat', 'water', 'pet'] as const)('%s：排隊中停用，不回傳儲存失敗、不寫入、不記錯誤、進度不變', async (kind) => {
+    const { s, io } = session();
+    const before = s.getEngine().getState();
+    const pending = s.applyInteraction(kind, at(T0 + 1000));
+    await s.close();
+    const r = await pending;
+    expect(r.ok).toBe(false);
+    expect(!r.ok && r.message).toBe('');
+    expect(io.sets).toBe(0);
+    expect(io.logs).toEqual([]);
+    expect(s.getEngine().getState()).toEqual(before);
+  });
+
+  it.each([false, true])('真正的寫入失敗仍回報（寫入途中停用：%s）', async (closeDuringWrite) => {
+    const { s, io } = session();
+    io.write = async () => {
+      if (closeDuringWrite) void s.close();
+      throw new Error('quota');
+    };
+    const r = await s.applyInteraction('eat', at(T0 + 1000));
+    expect(!r.ok && r.message).toBe(SAVE_FAILED_MESSAGE);
+    expect(io.logs.join()).toContain('存檔失敗');
+  });
+
+  it('首頁控制器：空訊息不顯示提示', async () => {
+    let outcome: InteractOutcome = { ok: false, message: '' };
+    const c = createHomeController({
+      apply: async () => undefined,
+      setSleeping: async () => undefined,
+      interact: async () => outcome,
+      needsBowlConfirm: () => false,
+      setTimer: () => 1,
+      clearTimer: () => undefined,
+      onChange: () => undefined,
+    });
+    c.tapBowl('food');
+    await c.pressBowl('empty');
+    expect(c.getState().feedback).toBeNull();
+    outcome = { ok: false, message: SAVE_FAILED_MESSAGE };
+    c.tapBowl('water');
+    await c.pressBowl('empty');
+    expect(c.getState().feedback).toBe(SAVE_FAILED_MESSAGE);
+  });
+});

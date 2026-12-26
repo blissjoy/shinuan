@@ -347,7 +347,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     }
     if (disposed) return null;
     if (!r.ok) {
-      showFeedback(r.message, NOTICE_MS);
+      if (r.message !== '') showFeedback(r.message, NOTICE_MS); // 空訊息＝session 已停用
       return null;
     }
     if (r.care !== undefined && r.care.reward > 0) showFeedback(rewardFeedback(r.care.reward), NOTICE_MS);
