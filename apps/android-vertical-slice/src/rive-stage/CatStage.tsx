@@ -14,6 +14,7 @@ import { useSystemReduceMotion } from '../platform/reduce-motion';
 import { AppState, StyleSheet, View } from 'react-native';
 import { Fit, RiveView, type RiveFile, type ViewModelInstance } from '@rive-app/react-native';
 import type { EncodedSlot } from '../compose/kitten-compositor';
+import { mountWithSideFallback, type StageInjectSlot } from '../screens/hooks';
 import { STAGE_TIMING, perfNow } from '../perf/stage-timing-runtime';
 import { ARTBOARD_NAME, STATE_MACHINE_NAME } from './contract';
 import { loadRivBytes } from './rive-assets';
@@ -62,7 +63,7 @@ export interface CatStageController {
 }
 
 export interface CatStageProps {
-  slots: EncodedSlot[] | null;
+  slots: StageInjectSlot[] | null;
   kittenKey: string;
   /** 體型骨架（`bodyShapeIndexOf(appearance.body)`）；必填，避免漏傳時短腿貓以一般骨架顯示。 */
   bodyShapeIndex: number;
@@ -133,7 +134,12 @@ export const CatStage = forwardRef<CatStageController, CatStageProps>(function C
     void (async () => {
       try {
         const rivBytes = await loadRivBytes();
-        const h = await mountStage({ rivBytes, slots, bodyShapeIndex }, riveFactory);
+        const h = await mountWithSideFallback(
+          slots,
+          // 側面槽同樣以 fileUri 載入；mountStage 依槽名決定要注入哪些
+          (used) => mountStage({ rivBytes, slots: used as readonly EncodedSlot[], bodyShapeIndex }, riveFactory),
+          () => cancelled,
+        );
         if (cancelled) {
           await h.dispose();
           return;

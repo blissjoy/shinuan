@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SIDE_SLOT_NAMES, slotUniqueName as pkgSlotUniqueName } from '@shinuan/cat-compositor';
+import { SIDE_SLOT_NAMES, SIDE_WALK_LOAD_OPTIONS, slotUniqueName as pkgSlotUniqueName } from '@shinuan/cat-compositor';
 import { SIDE_WALK_SPEED_DEFAULT } from '@shinuan/cat-rive-bridge';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildOverlayAssets, buildSlotUriMap, overlayBodyOf, SAFE_UNIQUE_NAME } from '../src/overlay/overlay-assets';
 import { BASE_SLOT_NAMES as SLOT_NAMES, POSE_SLOT_NAMES, slotUniqueName } from '../src/rive-stage/contract';
 
@@ -96,5 +96,67 @@ describe('overlay-assets（#248，PIT-015：17 槽 uniqueName 映射完整）', 
         getStageSlots: async () => slots as never,
       }),
     ).rejects.toThrow('riv-sha');
+  });
+});
+
+describe('D3 放養素材與側面退回（派工包 §5.4）', () => {
+  const ON = { enabled: true, resolution: 512 } as const;
+  const front = [...SLOT_NAMES, ...POSE_SLOT_NAMES].map((slot) => ({ slot, fileUri: `file:///data/cache/${slot}.png` }));
+  const side = SIDE_SLOT_NAMES.map((slot) => ({ slot: slot as never, fileUri: `file:///data/cache/${slot}.png` }));
+  const loadRivBytes = async (): Promise<Uint8Array> => new Uint8Array([1]);
+  let warn: ReturnType<typeof vi.spyOn>;
+  beforeEach(() => {
+    warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  });
+  afterEach(() => warn.mockRestore());
+
+  const count = (p: { slotFileUris: Readonly<Record<string, string>> }): number => Object.keys(p.slotFileUris).length;
+
+  it('未指定時使用三端共用選項', async () => {
+    const getStageSlots = vi.fn(async () => front as never);
+    await buildOverlayAssets({} as never, { loadRivBytes, getStageSlots });
+    expect(getStageSlots.mock.calls).toEqual([[{}, SIDE_WALK_LOAD_OPTIONS]]);
+  });
+
+  it('側面齊全：44 槽', async () => {
+    const payload = await buildOverlayAssets({} as never, { loadRivBytes, sideOptions: ON, getStageSlots: async () => [...front, ...side] as never });
+    expect(count(payload)).toBe(44);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['取圖失敗', async (): Promise<never> => { throw new Error('compose'); }],
+    ['側面槽不齊', async () => [...front, ...side.slice(1)]],
+  ])('側面%s：記一次警告，改帶正面', async (_n, first) => {
+    const getStageSlots = vi.fn(async (_v: unknown, o: { enabled: boolean }) => (o.enabled ? await first() : front) as never);
+    const payload = await buildOverlayAssets({} as never, { loadRivBytes, sideOptions: ON, getStageSlots });
+    expect(count(payload)).toBe(24);
+    expect(getStageSlots.mock.calls.map((c) => c[1].enabled)).toEqual([true, false]);
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  it('已取消：不重試', async () => {
+    const getStageSlots = vi.fn(async () => {
+      throw new Error('cancelled');
+    });
+    await expect(
+      buildOverlayAssets({} as never, { loadRivBytes, sideOptions: ON, getStageSlots, isCancelled: () => true }),
+    ).rejects.toThrow('cancelled');
+    expect(getStageSlots).toHaveBeenCalledTimes(1);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('正面也失敗：拋出；.riv 失敗不重取槽位', async () => {
+    const getStageSlots = vi.fn(async () => {
+      throw new Error('compose');
+    });
+    await expect(buildOverlayAssets({} as never, { loadRivBytes, sideOptions: ON, getStageSlots })).rejects.toThrow('compose');
+    expect(getStageSlots).toHaveBeenCalledTimes(2);
+
+    const ok = vi.fn(async () => front as never);
+    await expect(
+      buildOverlayAssets({} as never, { loadRivBytes: async () => { throw new Error('riv-sha'); }, sideOptions: ON, getStageSlots: ok }),
+    ).rejects.toThrow('riv-sha');
+    expect(ok).toHaveBeenCalledTimes(1);
   });
 });
