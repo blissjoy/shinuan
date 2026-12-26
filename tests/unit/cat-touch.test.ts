@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest';
+import { CORE_ANIM_INDEX_MAP, LOCAL_MOTION_INDEX_MAP } from '../../packages/cat-rive-bridge/src/constants';
 import { touchRegion, TOUCH_REACTIONS } from '../../packages/cat-rive-bridge/src/touch';
+import { isOnCat } from '../../packages/pet-session/src/cat-silhouette';
 
 it.each([[320, 320], [390, 320], [160, 260], [1024, 1024]])('maps a contained cat at %i x %i', (w, h) => {
   const size = Math.min(w, h);
@@ -14,4 +16,44 @@ it.each([[320, 320], [390, 320], [160, 260], [1024, 1024]])('maps a contained ca
 it('rejects a missing layout and distinguishes the three responses', () => {
   expect(touchRegion(0, 0, 0, 0)).toBeNull();
   expect(new Set(Object.values(TOUCH_REACTIONS).map(r => r.tailStateIndex)).size).toBe(3);
+});
+
+/** 舞台畫面（1024×1024）上看得到的部位；睡姿的頭在左下方（#382）。 */
+const SLEEPING = {
+  sleep: {
+    head: [[340, 420], [235, 635], [435, 590], [342, 610], [350, 655], [90, 430], [470, 340]],
+    back: [[680, 700], [660, 650], [745, 875], [560, 890], [310, 890]],
+    tail: [[840, 850], [915, 720], [940, 800]],
+  },
+  side_sleep: {
+    head: [[230, 700], [385, 640], [340, 810], [372, 725], [405, 735], [215, 520], [135, 820]],
+    back: [[640, 640], [650, 740], [560, 850], [790, 890]],
+    tail: [[960, 710], [990, 800], [930, 860]],
+  },
+} as const;
+
+it.each(Object.entries(SLEEPING))('%s：點臉、耳朵算頭，點身體與尾巴不算', (name, parts) => {
+  const offsets = { otherDy: 95, torsoDy: 35 };
+  const coreAnimIndex = CORE_ANIM_INDEX_MAP[name as keyof typeof SLEEPING];
+  for (const [part, points] of Object.entries(parts))
+    for (const [x, y] of points) expect(touchRegion(x, y, 1024, 1024, { offsets, coreAnimIndex }), `${part} ${x},${y}`).toBe(part);
+  // 睡覺途中播放局部動作時照該動作判定
+  const walking = { offsets, localMotionIndex: LOCAL_MOTION_INDEX_MAP.run_chase };
+  expect(touchRegion(512, 400, 1024, 1024, { ...walking, coreAnimIndex })).toBe(touchRegion(512, 400, 1024, 1024, walking));
+});
+
+it('side_sleep：左耳尖算頭，貓上方空白處沒有反應', () => {
+  const pose = { offsets: { otherDy: 0, torsoDy: 0 }, coreAnimIndex: CORE_ANIM_INDEX_MAP.side_sleep };
+  expect(touchRegion(215, 490, 1024, 1024, pose)).toBe('head');
+  for (const [u, v] of [[0.5, 0.42], [0.5, 0.2]] as const) expect(touchRegion(u, v, 1, 1, pose), `${u},${v}`).toBeNull();
+});
+
+it('sleep：臉右側的身體邊緣都有對應部位，不會落到首頁「其他位置算頭」', () => {
+  const pose = { offsets: { otherDy: 0, torsoDy: 0 }, coreAnimIndex: CORE_ANIM_INDEX_MAP.sleep };
+  const missed: string[] = [];
+  for (let x = 640; x < 1024; x += 8)
+    for (let y = 0; y < 1024; y += 8) {
+      if (isOnCat(x / 1024, y / 1024, pose) && !['back', 'tail'].includes(touchRegion(x, y, 1024, 1024, pose) ?? '')) missed.push(`${x},${y}`);
+    }
+  expect(missed).toEqual([]);
 });

@@ -3,7 +3,7 @@
  * 只用 `ui.tsx` 既有色票（`COLORS`）。文字常數與 Web 版相同；新文字為 developer 擬稿，待 PO 裁定（見交付摘要）。
  */
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Modal, StyleSheet, Text, View } from 'react-native';
 import { SIBLING_NOTICE_TEXT, TEST_MODE_BANNER_TEXT } from '../view-model/r1';
 import { Button, COLORS } from './ui';
 
@@ -42,6 +42,20 @@ export function ConfirmDialog({ testID, message, confirmLabel, cancelLabel, onCo
       <Button label={confirmLabel} testID={`${testID}-confirm`} onPress={onConfirm} />
       <Button label={cancelLabel} variant="secondary" testID={`${testID}-cancel`} onPress={onCancel} style={{ marginTop: 6 }} />
     </View>
+  );
+}
+
+export const RESET_CONFIRM_TEXT = '要清除所有資料、重新開始嗎？目前的貓和紀錄都會消失，無法復原。';
+
+/** 「重置」確認（M-382-11）：用 Modal 蓋住整個畫面，不受捲動位置影響；Android 返回鍵等同取消。 */
+export function ResetConfirmModal({ visible, onConfirm, onCancel }: { readonly visible: boolean; readonly onConfirm: () => void; readonly onCancel: () => void }): React.JSX.Element | null {
+  if (!visible) return null;
+  return (
+    <Modal visible transparent animationType="fade" onRequestClose={onCancel}>
+      <View style={s.backdrop}>
+        <ConfirmDialog testID="reset-confirm" message={RESET_CONFIRM_TEXT} confirmLabel="確認清除" cancelLabel="取消" onConfirm={onConfirm} onCancel={onCancel} />
+      </View>
+    </Modal>
   );
 }
 
@@ -104,6 +118,7 @@ const s = StyleSheet.create({
   bannerText: { fontSize: 14, fontWeight: '700', color: COLORS.text, textAlign: 'center' },
   caption: { fontSize: 13, color: COLORS.textSecondary, marginVertical: 4 },
   dialog: { backgroundColor: COLORS.sheet, borderRadius: 12, padding: 12, marginVertical: 8 },
+  backdrop: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: 'rgba(58,40,30,0.45)' },
   dialogText: { fontSize: 15, color: COLORS.text, marginBottom: 8 },
   corrupt: { backgroundColor: COLORS.pink, borderRadius: 10, padding: 10, marginVertical: 8 },
 });

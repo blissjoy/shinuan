@@ -156,6 +156,7 @@ class CatOverlayService : Service() {
         val e = engine
         if (e != null) {
           try {
+            e.setPressed(touchController?.isPressed == true)
             e.tick(dt, rawDt)
           } catch (t: Throwable) {
             Log.e(TAG_DIAG, "tick 例外，引擎改回落復原", t)
@@ -527,6 +528,7 @@ class CatOverlayService : Service() {
         when (intent.action) {
           Intent.ACTION_SCREEN_OFF -> {
             restoreForegroundIfLost()
+            touchController?.cancelGesture() // 須在暫停前，拖曳中斷的回報才送得出去
             screenPaused = true
             homeHouse?.hide()
             pauseTick() // 鎖屏暫停物理 tick 與渲染

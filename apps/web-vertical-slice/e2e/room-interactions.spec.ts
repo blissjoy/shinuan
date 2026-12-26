@@ -30,24 +30,30 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
   const canvas = page.locator('.stage-canvas');
   const box = (await canvas.boundingBox())!;
   const read = () => readVm(page);
-  const move = async () => canvas.evaluate(el => {
+  // 前後讀數在頁面內一次完成，電腦忙時才不會讀到已自然結束的反應。
+  const move = async () => canvas.evaluate(async el => {
+    const vm = () => (el as HTMLCanvasElement & { readVm(): Record<string, number | boolean | null> }).readVm();
+    const before = vm();
     const b = el.getBoundingClientRect();
     for (let i = 0; i < 80; i++) el.dispatchEvent(new PointerEvent('pointermove', {
       bubbles: true, pointerType: 'mouse', clientX: b.left + b.width * i / 100, clientY: b.top + b.height / 4,
     }));
+    await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+    return { before, after: vm() };
   });
   // 點到貓以外的地方沒有反應。
   await canvas.click({ position: { x: 2, y: 2 } });
   await expect(id('home-feedback')).toHaveText('');
   expect((await read())['coreAnimIndex']).not.toBe(5);
-  for (const [x, y, icon] of [[0.5, 0.36, 'heart'], [0.5, 0.68, 'heart'], [0.84, 0.7, 'ball']] as const) {
+  // 剛領養的貓可能站著、趴著或在睡覺；三個點在各種姿勢都分別是頭、背、尾。
+  for (const [x, y, icon, tilt, tail] of [[0.36, 0.55, 'heart', 0.5, 1], [0.6, 0.8, 'heart', -0.35, 3], [0.92, 0.72, 'ball', 0, 2]] as const) {
     await canvas.click({ position: { x: box.width * x, y: box.height * y } });
     await expect(page.locator('.home-cue')).toHaveAttribute('src', new RegExp('icon_' + icon));
     const reaction = await read();
-    expect(reaction['petTilt']).toBeCloseTo(y === 0.36 ? 0.5 : y === 0.68 ? -0.35 : 0);
-    expect(reaction['tailStateIndex']).toBe(y === 0.36 ? 1 : y === 0.68 ? 3 : 2);
-    await move();
-    expect(await read()).toEqual(reaction);
+    expect(reaction['petTilt']).toBeCloseTo(tilt);
+    expect(reaction['tailStateIndex']).toBe(tail);
+    const moved = await move();
+    expect(moved.after).toEqual(moved.before);
     await page.waitForTimeout(350);
     await page.screenshot({ path: info.outputPath('touch-' + y + '.png') });
     // 播放中的摸頭會被忽略，等這次結束再點下一處。
@@ -101,6 +107,16 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
   await expect(id('home-status-panel')).toContainText(/^.+飽食\d+水分\d+心情\d+健康\d+/);
   await expect(id('home-streak')).toContainText('餵食✓ 喝水✓ 陪伴✓');
   expect(await stagePageTop()).toBe(stageTop);
+  // 面板範圍內都點在面板上，不會穿透到底下的貓、碗或毛線球。
+  await id('home-status-panel').scrollIntoViewIfNeeded();
+  expect(await id('home-status-panel').evaluate((panel) => {
+    const { left, top, width, height } = panel.getBoundingClientRect();
+    const missed: string[] = [];
+    for (let i = 1; i < 10; i++)
+      for (let j = 1; j < 10; j++)
+        if (!panel.contains(document.elementFromPoint(left + (width * i) / 10, top + (height * j) / 10))) missed.push(`${i},${j}`);
+    return missed;
+  })).toEqual([]);
   await page.screenshot({ path: info.outputPath('status-panel.png') });
   await id('home-status').click();
   await expect(id('home-status-panel')).toHaveCount(0);

@@ -3,7 +3,9 @@ package com.shinuan.vslice.overlay
 import android.view.MotionEvent.*
 import com.shinuan.vslice.overlay.OverlayGesture.Result
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class OverlayGestureTest {
@@ -56,6 +58,25 @@ class OverlayGestureTest {
     gesture.down(4)
     assertEquals(Result.START, gesture.update(4, 12f, 0f, false))
     assertEquals(Result.END, up(4))
+  }
+
+  @Test fun pressedEndsOnReleaseCancelOrSecondFingerUntilFreshDown() {
+    for ((action, count) in listOf(ACTION_UP to 1, ACTION_CANCEL to 1, ACTION_POINTER_DOWN to 2)) {
+      for (dragged in listOf(false, true)) {
+        val stream = OverlayTouchStream(10f, {}, {})
+        fun send(a: Int, n: Int = 1, dx: Float = 0f) = stream.handle(a, n, 7, dx, 0f, {}, {})
+        send(ACTION_DOWN)
+        assertTrue(stream.pressed)
+        if (dragged) send(ACTION_MOVE, dx = 12f)
+        assertTrue(stream.pressed)
+        send(action, count)
+        assertFalse(stream.pressed)
+        send(ACTION_MOVE)
+        assertFalse("remaining finger must not press again", stream.pressed)
+        send(ACTION_DOWN)
+        assertTrue(stream.pressed)
+      }
+    }
   }
 
   private val output = object : BehaviorOutput {

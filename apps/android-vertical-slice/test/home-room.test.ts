@@ -121,7 +121,9 @@ describe('狀態列（#380）', () => {
     }
     const activity = readFileSync(join(main, 'java', 'com', 'shinuan', 'vslice', 'MainActivity.kt'), 'utf8');
     expect(activity).toContain('WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()');
-    expect(activity).toContain('view.setPadding(bars.left, bars.top, bars.right, bars.bottom)');
+    expect(activity).toContain('view.setPadding(bars.left, bars.top, bars.right, bottom)');
+    expect(activity, '鍵盤彈出時底部留白').toContain('maxOf(bars.bottom, insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)');
+    expect(readFileSync(join(src, 'App.tsx'), 'utf8'), '命名視窗隨鍵盤捲到看得見').toMatch(/<ScrollView ref=\{scrollRef\} onLayout=\{revealNaming\}/);
     expect(activity).toContain('.setInsets(types, Insets.NONE)');
     expect(activity).toContain('content.setBackgroundColor(ContextCompat.getColor(this, R.color.paper))');
     const tokens = JSON.parse(readFileSync(join(repoRoot, 'content', 'ui', 'ui-tokens.v1.json'), 'utf8')) as { colors: Record<string, string> };

@@ -2,6 +2,7 @@
  * R1 專用元件（#212 PR-3 段 A）：測試模式橫幅、剩餘胎數、確認框、測試工具區、開機提示。
  * 顏色一律透過 ui-tokens 已宣告之文字＋底色配對（`pairClass`）。新文字為 developer 擬稿，待 PO 裁定（見交付摘要）。
  */
+import { useEffect } from 'react';
 import { SIBLING_NOTICE_TEXT, TEST_MODE_BANNER_TEXT } from '../view-model/r1';
 import { pairClass } from '../view-model/ui-tokens';
 import { Button } from './ui';
@@ -30,20 +31,41 @@ interface ConfirmDialogProps {
   readonly cancelLabel: string;
   readonly onConfirm: () => void;
   readonly onCancel: () => void;
+  /** 無法復原的操作：取消改為主按鈕並取得焦點，Esc 等同取消。 */
+  readonly safeCancel?: boolean;
 }
 
-export function ConfirmDialog({ testId, message, confirmLabel, cancelLabel, onConfirm, onCancel }: ConfirmDialogProps): React.JSX.Element {
+export function ConfirmDialog({ testId, message, confirmLabel, cancelLabel, onConfirm, onCancel, safeCancel = false }: ConfirmDialogProps): React.JSX.Element {
+  useEffect(() => {
+    if (!safeCancel) return undefined;
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') onCancel();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [safeCancel, onCancel]);
   return (
     <div role="alertdialog" aria-modal="true" className={`card ${pairClass('sheet.text')}`} data-testid={testId}>
       <p data-testid={`${testId}-message`}>{message}</p>
       <div className="nav-row">
-        <Button kind="primary" testId={`${testId}-confirm`} onClick={onConfirm}>
+        <Button kind={safeCancel ? 'secondary' : 'primary'} testId={`${testId}-confirm`} onClick={onConfirm}>
           {confirmLabel}
         </Button>
-        <Button kind="secondary" testId={`${testId}-cancel`} onClick={onCancel}>
+        <Button kind={safeCancel ? 'primary' : 'secondary'} autoFocus={safeCancel} testId={`${testId}-cancel`} onClick={onCancel}>
           {cancelLabel}
         </Button>
       </div>
+    </div>
+  );
+}
+
+export const RESET_CONFIRM_TEXT = '要清除所有資料、重新開始嗎？目前的貓和紀錄都會消失，無法復原。';
+
+/** 「清除資料重來」確認視窗（D-382-05）：蓋住整個視窗，任何捲動位置都看得到。 */
+export function ResetConfirmDialog({ onConfirm, onCancel }: { readonly onConfirm: () => void; readonly onCancel: () => void }): React.JSX.Element {
+  return (
+    <div className="litter-dialog-backdrop">
+      <ConfirmDialog testId="reset-confirm" message={RESET_CONFIRM_TEXT} confirmLabel="確認清除" cancelLabel="取消" onConfirm={onConfirm} onCancel={onCancel} safeCancel />
     </div>
   );
 }

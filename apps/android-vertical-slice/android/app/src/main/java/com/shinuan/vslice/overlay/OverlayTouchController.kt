@@ -46,8 +46,7 @@ class OverlayTouchController(
   private val stream = OverlayTouchStream(slopPx, onDragStart, onDragEnd, onDragCancel)
 
   /** 手指是否還按在貓身上（含尚未成為拖曳的長按）。 */
-  var isPressed = false
-    private set
+  val isPressed: Boolean get() = stream.pressed
 
   fun install() {
     view.setOnTouchListener(this)
@@ -56,7 +55,6 @@ class OverlayTouchController(
   @SuppressLint("ClickableViewAccessibility")
   override fun onTouch(v: View, event: MotionEvent): Boolean {
     val action = event.actionMasked
-    isPressed = action != MotionEvent.ACTION_UP && action != MotionEvent.ACTION_CANCEL
     val dx = event.rawX - downRawX
     val dy = event.rawY - downRawY
     val count = event.pointerCount
@@ -76,6 +74,9 @@ class OverlayTouchController(
     )
     return true
   }
+
+  /** 關螢幕：視同系統取消手勢，避免之後收不到放手而殘留按住或拖曳。 */
+  fun cancelGesture() = stream.handle(MotionEvent.ACTION_CANCEL, 1, -1, 0f, 0f, onMove = {}, onTap = {})
 
   /** 夾持後更新視窗位置；視窗已移除時忽略。 */
   fun moveTo(x: Int, y: Int) {
@@ -98,6 +99,7 @@ internal class OverlayTouchStream(
   private val onDragCancel: () -> Unit = onDragEnd,
 ) {
   private val gesture = OverlayGesture(slop)
+  val pressed: Boolean get() = gesture.pressed
 
   fun handle(action: Int, count: Int, id: Int, dx: Float, dy: Float,
              onMove: () -> Unit, onTap: () -> Unit) {

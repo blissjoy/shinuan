@@ -30,6 +30,26 @@ private const val CORE_SIT_INDEX = 2f
 private val POSE_CORE = setOf(3f, 6f, 7f, 14f)
 private val POSE_LOCAL = setOf(3f, 5f)
 
+private class RegionEllipse(val region: TouchRegion, val cx: Float, val cy: Float, val rx: Float, val ry: Float)
+
+/** 兩種躺姿（core 3、14）的頭在左下方；數值與 `touch.ts` 的對照表相同（#382）。 */
+private val LYING_REGIONS = mapOf(
+  3f to listOf(
+    RegionEllipse(TouchRegion.HEAD, 0.338f, 0.578f, 0.268f, 0.232f),
+    RegionEllipse(TouchRegion.HEAD, 0.1f, 0.44f, 0.055f, 0.075f),
+    RegionEllipse(TouchRegion.HEAD, 0.455f, 0.34f, 0.065f, 0.075f),
+    RegionEllipse(TouchRegion.BACK, 0.5f, 0.77f, 0.3f, 0.18f),
+    RegionEllipse(TouchRegion.TAIL, 0.85f, 0.79f, 0.125f, 0.14f),
+  ),
+  14f to listOf(
+    RegionEllipse(TouchRegion.HEAD, 0.35f, 0.71f, 0.195f, 0.23f),
+    RegionEllipse(TouchRegion.HEAD, 0.225f, 0.53f, 0.055f, 0.07f),
+    RegionEllipse(TouchRegion.HEAD, 0.14f, 0.8f, 0.055f, 0.055f),
+    RegionEllipse(TouchRegion.BACK, 0.66f, 0.755f, 0.25f, 0.17f),
+    RegionEllipse(TouchRegion.TAIL, 0.9f, 0.775f, 0.11f, 0.135f),
+  ),
+)
+
 /** 規則與 `cat-rive-bridge/src/touch.ts` 相同，以 `tests/fixtures/behavior-layer/touch-body/` 對照。 */
 internal fun touchRegion(
   x: Float,
@@ -48,6 +68,8 @@ internal fun touchRegion(
     val dy = (y - cy) / ry
     return dx * dx + dy * dy <= 1f
   }
+  val lying = if (isLocal) null else LYING_REGIONS[core]
+  if (lying != null) return lying.firstOrNull { inside(it.cx, it.cy, it.rx, it.ry) }?.region
   return when {
     inside(0.5f, 0.36f + other, 0.29f, 0.24f) -> TouchRegion.HEAD
     inside(0.5f, 0.66f + torso, 0.29f, 0.23f) -> TouchRegion.BACK
@@ -61,6 +83,9 @@ internal class OverlayGesture(private val slop: Float) {
   enum class Result { NONE, START, MOVE, END, TAP, CANCEL, CANCEL_DRAG }
   private var active: Int? = null
   private var dragging = false
+
+  /** 手勢進行中（含尚未成為拖曳的長按）；放手、取消或第二根手指後為 false，直到下一次按下。 */
+  val pressed: Boolean get() = active != null
 
   fun down(id: Int) {
     active = id

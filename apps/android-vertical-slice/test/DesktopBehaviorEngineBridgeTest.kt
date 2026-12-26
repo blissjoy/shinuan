@@ -290,6 +290,136 @@ class DesktopBehaviorEngineBridgeTest {
     assertEquals(BehaviorState.WALK, r.e.state)
   }
 
+  // ---- 按住時停在原地（#382 P-1～P-4） ----
+
+  /** 按住 [sec] 秒，期間持續收到回覆，每幀都不得走路或起跳，位置不變。 */
+  private fun assertHeldStill(r: Rig, sec: Float = 3f) {
+    val x = r.e.centerX
+    repeat(Math.round(sec / 0.05f)) {
+      r.app.tick(r.e)
+      assertEquals(BehaviorState.IDLE, r.e.state)
+      assertEquals(x, r.e.centerX, 0f)
+    }
+  }
+
+  @Test fun pressStopsMovingAndReleaseResumesAtOnce() {
+    for (a in listOf(FakeBridge.WALK, FakeBridge.WALK.copy(animationId = "run_chase", intent = "run"))) {
+      val r = Rig().grounded().show(a)
+      r.e.setPressed(true)
+      assertEquals("停下時不留走路姿勢", 0f, r.rec.last["coreAnimIndex"])
+      assertHeldStill(r)
+      r.e.setPressed(false)
+      assertEquals(BehaviorState.WALK, r.e.state)
+      assertEquals(a.pose, r.pose())
+    }
+    val brief = Rig().grounded().show(FakeBridge.WALK)
+    brief.e.setPressed(true) // 還沒收到新回覆就放手
+    brief.e.setPressed(false)
+    assertEquals(BehaviorState.WALK, brief.e.state)
+  }
+
+  @Test fun pressHoldsBackNewMoveButShowsNewRestingPose() {
+    for (a in listOf(FakeBridge.WALK, FakeBridge.JUMP)) {
+      val r = Rig().grounded().show(FakeBridge.SIT)
+      r.e.setPressed(true)
+      r.app.answer = a
+      assertHeldStill(r)
+      assertEquals("維持原本姿勢", FakeBridge.SIT.pose, r.pose())
+      r.app.answer = FakeBridge.SLEEP
+      assertHeldStill(r)
+      assertEquals(FakeBridge.SLEEP.pose, r.pose())
+      r.e.setPressed(false)
+      assertEquals("較新的決策取代保留的移動", BehaviorState.IDLE, r.e.state)
+      assertEquals(FakeBridge.SLEEP.pose, r.pose())
+    }
+  }
+
+  @Test fun pressWhileSlowingDownShowsNextPoseAtOnce() {
+    val r = Rig().grounded().show(FakeBridge.WALK)
+    walkAtFullSpeed(r)
+    r.app.answer = FakeBridge.SIT
+    r.app.advance(1f)
+    r.e.tick(0.001f)
+    r.app.deliver(r.e)
+    assertEquals(BehaviorState.WALK, r.e.state)
+    r.e.setPressed(true)
+    assertEquals(FakeBridge.SIT.pose, r.pose())
+    assertHeldStill(r)
+  }
+
+  @Test fun pressBeforeTakeoffCancelsJumpAndReleaseJumpsOnce() {
+    val r = Rig().grounded()
+    r.app.answer = FakeBridge.JUMP
+    r.app.until(r.e) { r.e.state == BehaviorState.JUMP_PREP }
+    r.e.setPressed(true)
+    assertEquals("不留蓄力姿勢", Pose(), r.pose())
+    assertHeldStill(r)
+    r.e.setPressed(false)
+    assertEquals(BehaviorState.JUMP_PREP, r.e.state)
+    var takeoffs = 0
+    var last = r.e.state
+    repeat(120) {
+      r.app.tick(r.e)
+      if (r.e.state == BehaviorState.JUMP_AIR && last != BehaviorState.JUMP_AIR) takeoffs++
+      last = r.e.state
+    }
+    assertEquals(1, takeoffs)
+  }
+
+  @Test fun pressInAirLandsFirstThenStays() {
+    val jumping = Rig().grounded()
+    jumping.app.answer = FakeBridge.JUMP
+    jumping.app.until(jumping.e) { jumping.e.state == BehaviorState.JUMP_AIR }
+    val falling = Rig().also { it.e.setPlatforms(dockOnly); it.start(1000f) }
+    falling.app.tick(falling.e)
+    assertEquals(BehaviorState.FALLING, falling.e.state)
+    for (r in listOf(jumping, falling)) {
+      r.app.answer = FakeBridge.WALK
+      val drops = r.app.drops.size
+      r.e.setPressed(true)
+      r.app.until(r.e) { r.e.state == BehaviorState.IDLE }
+      assertEquals("照常回報落地", drops + 1, r.app.drops.size)
+      assertHeldStill(r)
+      r.e.setPressed(false)
+      assertEquals("放手接續目前決策（格子太窄時原地表現）", FakeBridge.WALK.pose, r.pose())
+    }
+    assertEquals(BehaviorState.WALK, falling.e.state)
+  }
+
+  @Test fun tapAfterPressWaitsForTouchReplyInsteadOfResuming() {
+    val r = Rig().grounded().show(FakeBridge.WALK)
+    r.e.setPressed(true)
+    r.app.answer = FakeBridge.PET
+    r.e.onTap(0.5f, 0.36f)
+    r.e.setPressed(false)
+    assertEquals(BehaviorState.IDLE, r.e.state)
+    assertEquals(listOf("head"), r.app.touches)
+    r.app.deliver(r.e)
+    assertEquals(FakeBridge.PET.pose, r.pose())
+  }
+
+  @Test fun pressThenDragDropsAndResumesNormally() {
+    val r = Rig().also { it.e.setPlatforms(dockOnly) }.grounded().show(FakeBridge.WALK)
+    r.e.setPressed(true)
+    r.e.onDragStart()
+    r.e.onDragMove(540f, 1200f)
+    r.app.run(r.e, 1f)
+    assertEquals(BehaviorState.DRAGGING, r.e.state)
+    r.e.onDragEnd()
+    r.e.setPressed(false)
+    assertEquals(BehaviorState.FALLING, r.e.state)
+    r.app.until(r.e) { r.e.state == BehaviorState.WALK }
+  }
+
+  @Test fun pressHoldsSimpleModeStillThenWalksAgain() {
+    val r = Rig(online = false).grounded()
+    r.app.until(r.e) { r.e.state == BehaviorState.WALK }
+    r.e.setPressed(true)
+    assertHeldStill(r, 10f)
+    r.e.setPressed(false)
+    r.app.until(r.e) { r.e.state == BehaviorState.WALK }
+  }
+
   @Test fun tapStopsSimpleWalkAtOnce() {
     val r = Rig(online = false).grounded()
     r.app.until(r.e) { r.e.state == BehaviorState.WALK }
@@ -611,7 +741,7 @@ class DesktopBehaviorEngineBridgeTest {
     for (a in listOf(FakeBridge.SLEEP, FakeBridge.PET)) {
       val r = Rig().grounded().show(a)
       val mark = r.rec.log.size
-      r.e.onTap(0.5f, 0.66f)
+      r.e.onTap(0.6f, 0.8f) // 躺姿與一般姿勢都是背部
       assertEquals(a.animationId, mark, r.rec.log.size)
       assertEquals(listOf("back"), r.app.touches)
     }
