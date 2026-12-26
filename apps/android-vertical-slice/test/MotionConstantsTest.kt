@@ -37,8 +37,14 @@ class MotionConstantsTest {
       "JUMP_AIR_SAFETY_S" to MotionConstants.JUMP_AIR_SAFETY_S,
       "SAME_HEIGHT_EPSILON_PX" to MotionConstants.SAME_HEIGHT_EPSILON_PX,
       "SCREEN_FLOOR_Y_NORM" to MotionConstants.SCREEN_FLOOR_Y_NORM,
+      "SIDE_RISE_MS" to MotionConstants.SIDE_RISE_MS.toDouble(),
+      "SIDE_TURN_MS" to MotionConstants.SIDE_TURN_MS.toDouble(),
+      "SIDE_CROUCH_MS" to MotionConstants.SIDE_CROUCH_MS.toDouble(),
+      "SIDE_SETTLE_MS" to MotionConstants.SIDE_SETTLE_MS.toDouble(),
+      "SIDE_RETURN_MS" to MotionConstants.SIDE_RETURN_MS.toDouble(),
+      "SIDE_NO_ROOM_NORM" to MotionConstants.SIDE_NO_ROOM_NORM,
     )
-    assertEquals(20, json.size)
+    assertEquals(26, json.size)
     assertEquals(json.keys, kotlin.keys)
     for ((name, expected) in json) {
       assertEquals(name, expected, kotlin.getValue(name), 0.0)

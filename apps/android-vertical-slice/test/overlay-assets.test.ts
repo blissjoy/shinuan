@@ -1,3 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { SIDE_SLOT_NAMES, slotUniqueName as pkgSlotUniqueName } from '@shinuan/cat-compositor';
+import { SIDE_WALK_SPEED_DEFAULT } from '@shinuan/cat-rive-bridge';
 import { describe, expect, it } from 'vitest';
 import { buildOverlayAssets, buildSlotUriMap, overlayBodyOf, SAFE_UNIQUE_NAME } from '../src/overlay/overlay-assets';
 import { BASE_SLOT_NAMES as SLOT_NAMES, POSE_SLOT_NAMES, slotUniqueName } from '../src/rive-stage/contract';
@@ -60,6 +64,27 @@ describe('overlay-assets（#248，PIT-015：17 槽 uniqueName 映射完整）', 
   it('姿勢槽只給部分時拋錯（不得靜默略過）', () => {
     const partial = POSE_SLOT_NAMES.slice(0, 2).map((slot) => ({ slot, fileUri: `file:///x/${slot}.png` }));
     expect(() => buildSlotUriMap([...slots, ...partial])).toThrow(/姿勢槽不齊全/);
+  });
+
+  const posed = [...slots, ...POSE_SLOT_NAMES.map((slot) => ({ slot, fileUri: `file:///data/cache/${slot}.png` }))];
+  const sided = SIDE_SLOT_NAMES.map((slot) => ({ slot: slot as never, fileUri: `file:///data/cache/${slot}.png` }));
+
+  it('#292：44 槽通過；43 槽、錯名、只有側面缺姿勢槽皆拒絕', () => {
+    expect(Object.keys(buildSlotUriMap([...posed, ...sided]))).toHaveLength(44);
+    expect(() => buildSlotUriMap([...posed, ...sided.slice(1)])).toThrow(/側面槽/);
+    expect(() => buildSlotUriMap([...posed, ...sided, { slot: 'slot_side_nope' as never, fileUri: 'file:///x.png' }])).toThrow(/不認得的槽位/);
+    expect(() => buildSlotUriMap([...slots, ...sided])).toThrow(/姿勢槽不齊全/);
+  });
+
+  it('#292：Kotlin OverlaySlots 名單與 sideWalkSpeed 預設值與 TS 一致', () => {
+    const dir = join(__dirname, '../android/app/src/main/java/com/shinuan/vslice/overlay');
+    const kt = readFileSync(join(dir, 'OverlaySlots.kt'), 'utf8');
+    const list = (name: string) => [...kt.split(`val ${name}`)[1]!.split(')')[0]!.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+    expect(list('BASE_UNIQUE_NAMES')).toEqual(SLOT_NAMES.map((s) => slotUniqueName(s)));
+    expect(list('POSE_UNIQUE_NAMES')).toEqual(POSE_SLOT_NAMES.map((s) => slotUniqueName(s)));
+    expect(list('SIDE_UNIQUE_NAMES')).toEqual(SIDE_SLOT_NAMES.map((s) => pkgSlotUniqueName(s)));
+    const speed = /const val SIDE_WALK_SPEED_DEFAULT = ([\d.]+)f/.exec(readFileSync(join(dir, 'OverlayPlayback.kt'), 'utf8'));
+    expect(Number(speed?.[1])).toBe(SIDE_WALK_SPEED_DEFAULT);
   });
 
   it('資產載入失敗會向上拋出（由狀態機轉為放養失敗）', async () => {

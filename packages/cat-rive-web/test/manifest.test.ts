@@ -3,9 +3,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { ALL_STAGE_SLOT_NAMES as SLOT_NAMES, STAGE_SLOT_ASSET_IDS as SLOT_ASSET_IDS, slotUniqueName } from '@shinuan/cat-compositor';
+import { ALL_STAGE_SLOT_NAMES, SIDE_SLOT_ASSET_IDS, SIDE_SLOT_NAMES, STAGE_SLOT_ASSET_IDS, slotUniqueName } from '@shinuan/cat-compositor';
 import { CAT_MAIN_VM_PROPERTIES } from '@shinuan/cat-rive-bridge';
 import { RivIntegrityError, parseRivManifest, sha256Hex, verifyRivAgainstManifest } from '../src/index';
+
+const SLOT_ASSET_IDS = { ...STAGE_SLOT_ASSET_IDS, ...SIDE_SLOT_ASSET_IDS };
 
 // #120 R-3／ADR-004 P-10：manifest 結構、SHA-256 與實體 .riv 的 fail-closed 核對。
 
@@ -24,7 +26,7 @@ function goodManifest(sha = 'ab'.repeat(32), size = 10): Record<string, unknown>
     watermarked: true,
     signed: false,
     viewModel: 'CatMainVM',
-    slots: SLOT_NAMES.map((name) => ({ name, assetId: SLOT_ASSET_IDS[name], uniqueName: slotUniqueName(name) })),
+    slots: [...ALL_STAGE_SLOT_NAMES, ...SIDE_SLOT_NAMES].map((name) => ({ name, assetId: SLOT_ASSET_IDS[name], uniqueName: slotUniqueName(name) })),
     vmProperties: CAT_MAIN_VM_PROPERTIES.map((p) => ({ name: p.name, type: p.type })),
   };
 }
@@ -38,8 +40,8 @@ describe('parseRivManifest', () => {
     const m = goodManifest();
     const r = parseRivManifest(m);
     expect(r.sha256).toBe('ab'.repeat(32));
-    expect(r.slots).toHaveLength(24);
-    expect(r.vmProperties).toHaveLength(13);
+    expect(r.slots).toHaveLength(44);
+    expect(r.vmProperties).toHaveLength(14);
   });
 
   it.each([

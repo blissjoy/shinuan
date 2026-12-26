@@ -22,7 +22,7 @@
 | `BehaviorStimulus`、`BehaviorRuntimeState`、`BehaviorEvaluation`、`EvaluateBehaviorInput` | `packages/game-core/src/engine/behavior/behavior-engine.ts:80`、`:91`、`:123`、`:140` |
 | `evaluateBehavior`、`BehaviorEngine`、`toBehaviorStimulus`、`isSleepPeriod` | 同檔 `:533`、`:902`、`:404`、`:310` |
 | `BEHAVIOR_CONSTANTS` | `packages/game-core/src/engine/behavior/constants.ts:10` |
-| `CatMainSMInputs`／`CatMainVMProperties`（13 屬性） | `packages/cat-rive-bridge/src/state-machine.ts:49`、`:66` |
+| `CatMainSMInputs`／`CatMainVMProperties`（14 屬性） | `packages/cat-rive-bridge/src/state-machine.ts:49`、`:66` |
 | `LocalInteractionInput` | 同檔 `:28` |
 | `CORE_ANIM_INDEX_MAP`（21 支，0～20）、`LOCAL_MOTION_INDEX_MAP`（none／run_chase／jump_prep／jump_air／land_squash／belly_roll） | `packages/cat-rive-bridge/src/constants.ts:217`、`:285` |
 | Kotlin `BehaviorOutput`、`BehaviorState`（`#325` PR-2c 起只剩 7 個物理相位名稱）、`PerchPlatform`、`PerchKind` | `.../overlay/DesktopBehaviorEngine.kt:31`、`:41`；`.../overlay/PerchGrid.kt:27`、`:25`（路徑前綴 `apps/android-vertical-slice/android/app/src/main/java/com/shinuan/vslice`） |
@@ -129,6 +129,15 @@ export interface MotionStepInput {
   readonly intent: MotionIntent;
   readonly pointer?: PointerInput;
   readonly rng: RandomGenerator;     // 注入；L2 內亂數（行走方向、跳台挑選）只用此
+  readonly sideWalk?: boolean;       // 走路改用側走時序（#292，說明第 10 點）；未提供或 false 時與原有走路逐值相同
+}
+
+export type SideStage = 'rise' | 'turn' | 'crouch' | 'settle' | 'stride' | 'return';
+
+export interface SideFrame {
+  readonly stage: SideStage;
+  readonly elapsedMs: number;        // 本階段已過時間
+  readonly speedCatsPerSec: number;  // 目前實際速度（貓寬/s），恆 >= 0
 }
 
 export type MotionPhase =
@@ -141,6 +150,7 @@ export interface MotionFrame {
   readonly facing: -1 | 1;
   readonly platformId: string | null;
   readonly velocityYNormPerSec: number;
+  readonly side?: SideFrame;         // 只在側走中（phase='walking'）輸出，其餘不得有此鍵
 }
 
 export type MotionEvent =
@@ -185,6 +195,15 @@ export function queryAffordances(state: MotionState, world: MotionWorld): Motion
 7. **`jump_to` 為一次性意圖：** L2 於 `grounded` 收到 `jump_to` 即起跳；落地回到 `grounded` 後若仍收到 `jump_to` 會再次起跳。編排層／L1 須在收到 `JumpStarted` 後改送非跳躍意圖（如 `hold`／`walk`），L2 不自行去重（`#324` 預審 N-8）。
 8. **輸入前置條件：** `world.screen` 之 `widthPx`／`heightPx`／`catWidthPx` 任一非有限或 ≤0 時，`stepMotion` 沿用前次有效值（比照 Kotlin `setScreen`，`DesktopBehaviorEngine.kt:155-165`）；L2 無 Kotlin 建構預設尺寸，故**首次** `stepMotion` 呼叫端須提供有效螢幕尺寸。`dtMs` 非有限視為 0，並夾至 `[0, MAX_DT_MS]`。
 9. **走路與奔跑的加減速（#291）：** 加速度為走路 2.0、奔跑 4.6 貓寬/s²，全速不變；接近平台邊時先減速，剛好停在 `walkRange` 邊界後才產出 `WalkReachedEdge`、轉身並停頓 0.38 秒；奔跑中途折返先減速停下，再轉身並停頓 0.18 秒。速度沿用 `velocityXNormPerSec`，停頓時間存於 `turnPauseSec`。一般換動作由編排層送 `stop`，停穩後才換姿勢；回應觸碰、睡覺或減少動態時送 `hold`，立即停住。第 2 點「數值常數照搬」指 `#324` 移植當時的常數，本點為其後新增。
+10. **側走時序（#292 B3；M-292-13、15、16、27）：** `sideWalk=true` 時，走路依下列規則進行；奔跑一律維持正面。`phase` 全程為 `walking`，不新增事件，不增加亂數抽取，也不改抽取順序。側走進度存於 `MotionState`，不寫存檔。
+    1. **進場：** 抽方向後依序為 `rise` 350、`turn` 450、`crouch` 350、`settle` 350 毫秒，共 1,500 毫秒，位置不變、速度為 0；之後 `stride` 沿用第 9 點的加減速與到邊算法。階段剩餘時間帶到下一階段，包含帶進 `stride` 的移動；減速停住或到邊的那一步，剩餘時間不帶入 `return`。
+    2. **起步方向：** 仍照抽一次亂數。抽到的方向與邊界距離在 `1e-9`（正規化）以內、而另一邊超過 `1e-9` 時，改朝另一邊；兩邊都沒有距離時維持抽到的方向。未啟用側走與奔跑時不套用。
+    3. **折返：** 到邊送一次 `WalkReachedEdge`，接著 `return` 450、`turn` 450、`crouch` 350 毫秒，共 1,250 毫秒，再往回 `stride`；取代第 9 點的 0.38 秒停頓，不相加。`facing` 在 `return` 維持原方向，進入 `turn` 才換。
+    4. **`stop`：** `rise` 直接站立；`turn` 已過 t 毫秒時，`return` 從第 450−t 毫秒開始，再播 t 毫秒後站立；`crouch`、`settle` 播完整 `return` 後站立；`stride` 減速到 0 或到邊後播 `return` 再站立；折返的 `return` 播完即站立，不再折返。`facing` 在 `return` 期間不變。
+    5. **`return` 期間的新動作：** 不受理 `walk`、`run`、`jump_to`；播完站立後，從下一步處理當時的意圖。折返的 `return` 收到 `walk` 時照常折返。
+    6. **立即中斷：** 任一階段遇到 `hold`、拖曳、平台消失或平台不能走，以及 `return` 以外的階段直接收到 `run`、`jump_to`，都立即清除側走進度，不播 `return`，再照原有規則處理。
+    7. **仍可走的尺寸或平台變更：** 位置照原有規則修正，延續目前階段與已過時間。
+    8. **途中 `sideWalk` 變為 false：** 清除側走進度，保留方向與速度，改走原有方式；折返中直接朝新方向走，不補停頓；站立前的 `return` 直接站立。
 
 ## 5. L3 播放輸入與映射
 
@@ -202,7 +221,7 @@ export interface PlaybackFrame {
 // Kotlin 端：BehaviorOutput.setNumber/setBoolean/fireTrigger + onPosition（DesktopBehaviorEngine.kt:7-13）
 ```
 
-`motion.centerXNorm`／`footYNorm` 在 App 為舞台位置、在懸浮窗經 `onPosition(centerX, footY)` 轉為 WindowManager 位置（`CatOverlayService.kt:220` 之 `applyEnginePosition`）；Rive 13 屬性本身不含座標。
+`motion.centerXNorm`／`footYNorm` 在 App 為舞台位置、在懸浮窗經 `onPosition(centerX, footY)` 轉為 WindowManager 位置（`CatOverlayService.kt:220` 之 `applyEnginePosition`）；Rive 14 屬性本身不含座標。
 
 ### 5.2 事件與狀態映射表（Game Core 行為／Kotlin `BehaviorState`／Rive `CatMainVM`）
 

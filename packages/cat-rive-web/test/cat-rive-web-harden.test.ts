@@ -68,21 +68,21 @@ describe('D-06 重複的 Runtime ViewModel 屬性名稱必須 fail-closed', () =
   it('不重複：行為不變，duplicateRuntimeProperties 為空陣列（契約全部欄位）', () => {
     const r = checkViewModelContract(contractVm());
     expect(r.ok).toBe(true);
-    expect(r.entries).toHaveLength(13);
+    expect(r.entries).toHaveLength(14);
     expect(r.entries.every((e) => e.ok && e.reason === null && e.runtimeType === e.contractType)).toBe(true);
     expect(r.extraRuntimeProperties).toEqual([]);
     expect(r.duplicateRuntimeProperties).toEqual([]);
   });
 
-  it('探針 p2-m4-03：14 支、首支契約名稱重名 → ok=false、列入 duplicateRuntimeProperties、該項 entry 失敗', () => {
+  it('探針 p2-m4-03：15 支、首支契約名稱重名 → ok=false、列入 duplicateRuntimeProperties、該項 entry 失敗', () => {
     const base = contractProps();
     const dup = [...base, { ...base[0]! }];
-    expect(dup).toHaveLength(14);
+    expect(dup).toHaveLength(15);
     const r = checkViewModelContract(new FakeVm(dup));
     expect(r.ok).toBe(false);
     expect(r.duplicateRuntimeProperties).toEqual(['coreAnimIndex']);
     expect(r.extraRuntimeProperties).toEqual([]);
-    expect(r.entries).toHaveLength(13);
+    expect(r.entries).toHaveLength(14);
     const e0 = r.entries[0]!;
     expect(e0.name).toBe('coreAnimIndex');
     expect(e0.ok).toBe(false);
@@ -132,7 +132,7 @@ describe('D-06 重複的 Runtime ViewModel 屬性名稱必須 fail-closed', () =
     expect(thrown).toBeInstanceOf(CatVmContractError);
     const result = (thrown as CatVmContractError).result;
     expect(result.ok).toBe(false);
-    expect(result.entries).toHaveLength(13);
+    expect(result.entries).toHaveLength(14);
     expect(result.errors).toHaveLength(2);
     expect(result.errors.join('|')).toMatch(/blinkTrigger：.*名稱重複/);
     expect(result.errors.join('|')).toMatch(/coreAnimIndex：.*名稱重複/);
@@ -146,7 +146,7 @@ describe('D-06 重複的 Runtime ViewModel 屬性名稱必須 fail-closed', () =
     expect(vm.fired.get('blinkTrigger')).toBe(0);
     expect(vm.numbers.get('coreAnimIndex')).toBe(0);
     // 其餘 11 項仍正常寫入
-    expect(result.entries.filter((e) => e.status !== 'error')).toHaveLength(11);
+    expect(result.entries.filter((e) => e.status !== 'error')).toHaveLength(12);
     expect(vm.numbers.get('lookX')).toBe(0.5);
   });
 

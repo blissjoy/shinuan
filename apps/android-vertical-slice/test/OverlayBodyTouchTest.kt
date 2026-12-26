@@ -16,7 +16,7 @@ class OverlayBodyTouchTest {
   @Test fun touchRegionsMatchSharedFixture() {
     val n = (fixture["grid"] as Double).toInt()
     val cases = MiniJson.arr(fixture["cases"]).map { MiniJson.obj(it) }
-    assertEquals(36, cases.size)
+    assertEquals(51, cases.size)
     for (c in cases) {
       val core = (c["core"] as Double).toFloat()
       val local = (c["local"] as Double).toFloat()

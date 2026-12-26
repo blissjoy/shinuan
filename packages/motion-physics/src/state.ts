@@ -2,10 +2,17 @@
  * L2 狀態（#324）。對呼叫端不透明、不可變、可序列化（純資料，無函式）。
  * 時間以秒保存（Kotlin stateTimer／reverseTimer／airTime 皆為秒，DesktopBehaviorEngine.kt:102、:487、:632）。
  */
-import type { LandedSource, MotionPhase, ScreenBounds } from './types';
+import type { LandedSource, MotionPhase, ScreenBounds, SideStage } from './types';
 
 /** 目前移動模式：用以判斷意圖改變時是否重新抽方向（DesktopBehaviorEngine.kt:486）。 */
 export type MotionLocomotion = 'none' | 'walk' | 'run';
+
+/** 側走進度；`path` 決定接下來的階段：進場、到邊折返、停下站立。 */
+export interface SideWalkState {
+  readonly stage: SideStage;
+  readonly elapsedMs: number;
+  readonly path: 'enter' | 'reverse' | 'stop';
+}
 
 export interface MotionState {
   readonly phase: MotionPhase;
@@ -28,6 +35,8 @@ export interface MotionState {
   readonly reverseTimerSec: number;
   /** 折返停頓剩餘時間（秒）；大於 0 時已轉身但尚未起步（#291） */
   readonly turnPauseSec: number;
+  /** 側走進度（#292）；非側走為 null */
+  readonly side: SideWalkState | null;
   readonly jumpTargetId: string | null;
   readonly jumpTargetXNorm: number;
   readonly jumpTargetFootYNorm: number;
@@ -58,6 +67,7 @@ export function createMotionState(initialCenterXNorm: number, initialFootYNorm: 
     phaseTimerSec: 0,
     reverseTimerSec: 0,
     turnPauseSec: 0,
+    side: null,
     jumpTargetId: null,
     jumpTargetXNorm: initialCenterXNorm,
     jumpTargetFootYNorm: initialFootYNorm,

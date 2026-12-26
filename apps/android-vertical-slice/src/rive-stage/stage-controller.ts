@@ -10,20 +10,18 @@
  */
 
 import { sha256Hex } from '@shinuan/cat-compositor';
-import { LifeMotion, SmoothStance, deriveExpressionIndices, TOUCH_REACTIONS, type MotionFrame, type TouchRegion } from '@shinuan/cat-rive-bridge';
+import { LifeMotion, SmoothStance, deriveExpressionIndices, TOUCH_REACTIONS, type MotionFrame, type TouchRegion, sanitizeSideWalkSpeed } from '@shinuan/cat-rive-bridge';
 import type { RiveValues } from '@shinuan/pet-session';
 import type { EncodedSlot } from '../compose/kitten-compositor';
 import { STAGE_TIMING, perfNow } from '../perf/stage-timing-runtime';
 import {
-  BASE_SLOT_NAMES,
-  POSE_SLOT_NAMES,
   RIV_SHA256,
   RIV_SIZE,
   VM_PROPERTIES,
   hostNormalize,
+  selectStageSlots,
   slotUniqueName,
-  type PoseSlotName,
-  type SlotName,
+  type StageInjectSlotName,
 } from './contract';
 
 export type StagePhase = 'riv-sha' | 'slot-injection' | 'rive-load' | 'contract';
@@ -204,13 +202,13 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
     for (const s of input.slots) bySlot.set(s.slot, s);
     const referenced: Record<string, Img> = {};
     const loadImgT0 = perfNow();
-    // 姿勢槽（assetId 18..24）選配：全無＝17 槽相容；有則必須 7 槽齊全（PIT-015，不靜默略過）。
-    const posePresent = POSE_SLOT_NAMES.filter((s) => bySlot.has(s));
-    if (posePresent.length > 0 && posePresent.length !== POSE_SLOT_NAMES.length) {
-      const missing = POSE_SLOT_NAMES.filter((s) => !bySlot.has(s)).join('、');
-      throw new StageError('slot-injection', `姿勢槽不齊全，缺少 ${missing}`);
+    // 姿勢槽（18..24）與側面槽（25..44）選配，各自須全有或全無（PIT-015，不靜默略過）。
+    let injectSlots: readonly StageInjectSlotName[];
+    try {
+      injectSlots = selectStageSlots(bySlot.keys());
+    } catch (e) {
+      throw new StageError('slot-injection', errMsg(e), e);
     }
-    const injectSlots: readonly (SlotName | PoseSlotName)[] = [...BASE_SLOT_NAMES, ...posePresent];
     for (const slot of injectSlots) {
       const enc = bySlot.get(slot);
       if (!enc) throw new StageError('slot-injection', `缺少槽位 ${slot}`);
@@ -285,6 +283,7 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
     criticalProp?.set(false);
     // 體型骨架：此時 RiveView 尚未掛載，早於第一次顯示；未提供時明確寫 0，不沿用上一隻貓的值。
     instance.numberProperty('bodyShapeIndex')?.set(input.bodyShapeIndex ?? 0);
+    instance.numberProperty('sideWalkSpeed')?.set(sanitizeSideWalkSpeed(undefined));
     writeExpression(); // 初始 idle／清醒／非危急 → 0／0
 
     const mountedFile = file as F;

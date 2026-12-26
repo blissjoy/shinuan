@@ -222,6 +222,7 @@ class DesktopBehaviorEngine internal constructor(
   fun start(initialCenterX: Float, initialFootY: Float) {
     playback.clearCache()
     setNum("bodyShapeIndex", body.shapeIndex)
+    setNum("sideWalkSpeed", SIDE_WALK_SPEED_DEFAULT) // #292：懸浮窗目前不側走，固定原速
     engineStarted = true
     draggingBeforeStart = false
     centerX = initialCenterX

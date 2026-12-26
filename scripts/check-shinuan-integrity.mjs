@@ -805,8 +805,8 @@ export function checkRivManifest(repoRoot) {
     details.push('versionedFile must be "shinuan_cat_core.<version>.riv".');
   }
   const slots = manifest.slots;
-  if (!Array.isArray(slots) || slots.length !== 24) {
-    details.push('slots must contain exactly 24 entries (17 base + 7 pose slots; #252, #262).');
+  if (!Array.isArray(slots) || slots.length !== 44) {
+    details.push('slots must contain exactly 44 entries (17 base + 7 pose + 20 side slots; #252, #262, #292).');
   } else {
     slots.forEach((s, i) => {
       if (!s || s.assetId !== i + 1 || s.uniqueName !== `${s.name}-${i + 1}`) {
@@ -814,8 +814,8 @@ export function checkRivManifest(repoRoot) {
       }
     });
   }
-  if (!Array.isArray(manifest.vmProperties) || manifest.vmProperties.length !== 13) {
-    details.push('vmProperties must contain exactly 13 entries.');
+  if (!Array.isArray(manifest.vmProperties) || manifest.vmProperties.length !== 14) {
+    details.push('vmProperties must contain exactly 14 entries.');
   }
   if (details.length === 0) {
     for (const f of [manifest.file, manifest.versionedFile]) {

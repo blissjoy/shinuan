@@ -172,7 +172,7 @@
 
 ## 三、`SHINUAN-B2-01`｜Rive `.riv` 槽位命名與 `CatMainVM` ViewModel 屬性契約
 
-> **ADR-004 遷移註記（`#169`，依 [ADR-004](../decisions/ADR-004-rive-data-binding-migration.md) P-03～P-05、P-09、P-10）：** `CatMainSM` 已由 State Machine Inputs 全量遷移至 Rive Data Binding，改由 ViewModel `CatMainVM` 的 12 個屬性驅動；17 個外部圖片槽位改以 `referenced` `ImageAsset` 於 RML 明寫 `assetId` 1..17 注入。本節槽位名稱、屬性名稱、值域與資料來源均維持不變。
+> **ADR-004 遷移註記（`#169`，依 [ADR-004](../decisions/ADR-004-rive-data-binding-migration.md) P-03～P-05、P-09、P-10）：** `CatMainSM` 已由 State Machine Inputs 全量遷移至 Rive Data Binding，改由 ViewModel `CatMainVM` 的屬性驅動（遷移當時 12 個，現為 14 個，見 §3.2）；外部圖片槽位（遷移當時 17 個，現為 44 個，見 §3.1、§3.1.2）改以 `referenced` `ImageAsset` 於 RML 明寫 `assetId` 1..44 注入。本節槽位名稱、屬性名稱、值域與資料來源均維持不變。
 
 ### 3.1 Artboard 與 `referenced` `ImageAsset` 資產槽位命名表
 
@@ -207,12 +207,12 @@
 #### 3.1.1 各端鍵值規則與 R-1（`uniqueName` 單一真相來源）
 
 - **各端鍵值規則：** Web（`@rive-app/webgl2` `assetLoader`）以 `asset.name`（即槽位名稱）比對；Android 新引擎以 `uniqueName`（`<槽位名稱>-<assetId>`）比對；iOS 待 Phase C 實測後補入。三端鍵值必須由同一份常數產生。
-- **R-1（RML 明定 `assetId`）：** `assets/rive/shinuan-cat-rml/assets.rml` 的 17 個 `referenced` `ImageAsset` 依上表順序明寫 `assetId="1"`～`"17"`，使 `uniqueName` 由原始碼決定、不依賴建置時隱性指派；經 `--publish`（零腳本專案寫出未簽章 `.riv`，含浮水印）後，`rive inspect --json --all` 與輸出 sidecar 檔名須精確保留 `1..17` 不漂移。
-- **程式唯一常數：** 17 槽 `assetId`／`uniqueName` 以 `@shinuan/cat-compositor` 匯出之 `SLOT_ASSET_IDS` 與 `slotUniqueName()` 為單一真相來源；各端不得各自推算，並由單元測試鎖定與本表一致。
+- **R-1（RML 明定 `assetId`）：** `assets/rive/shinuan-cat-rml/assets.rml` 的 44 個 `referenced` `ImageAsset`（上表 24 個＋§3.1.2 側面 20 個）依順序明寫 `assetId="1"`～`"44"`，使 `uniqueName` 由原始碼決定、不依賴建置時隱性指派；經 `--publish`（零腳本專案寫出未簽章 `.riv`，含浮水印）後，`rive inspect --json --all` 與輸出 sidecar 檔名須精確保留 `1..44` 不漂移。
+- **程式唯一常數：** 44 槽 `assetId`／`uniqueName` 以 `@shinuan/cat-compositor` 匯出之 `STAGE_SLOT_ASSET_IDS`（1..24）、`SIDE_SLOT_ASSET_IDS`（25..44）與 `slotUniqueName()` 為單一真相來源；各端不得各自推算，並由單元測試鎖定與本表一致。
 
 #### 3.1.2 側面槽（#292 A-2；選配 20 槽，`assetId` 25～44）
 
-供側面走路、轉身與蹲伏使用。素材為 `assets/cats/side_rig/`（325 張）。本節只定義合成器輸出；`.riv` 尚未宣告這些槽，播放端接入前不影響既有 17／24 槽契約。
+供側面走路、轉身與蹲伏使用。素材為 `assets/cats/side_rig/`（325 張）。`.riv` 已宣告這 20 槽（`SideRig` 畫板，每槽一個 `Image` 加四頂點 `Mesh`，512 與 1024 圖顯示大小相同），只在 `localMotionIndex` 為 `6`～`10` 時顯示；合成器未注入時不影響既有 17／24 槽。
 
 | 槽位名稱 | `assetId` | `uniqueName` | 注入來源 |
 | --- | :---: | --- | --- |
@@ -244,7 +244,9 @@
 - **輸出尺寸：** 由側面資產池的 `resolution` 決定（`512` 或 `1024`，預設 `512`），與正面槽無關。短毛胸毛固定 `1×1`。
 - **方向：** 所有圖都以朝右繪製，`_left` 槽也未鏡射。播放端朝左時選用 `_left` 槽，再把整隻貓水平鏡射。
 - **體型：** `short_legs` 用 `normal` 身體與 `short_legs` 四肢；`chubby` 用 `chubby` 四肢；其餘用 `normal` 四肢。
-- **短腿（M-292-11）：** 合成器不做平移，短腿與標準體型除四肢外輸出相同。短腿貓的下移由 Rive 依 `bodyShapeIndex` 整組位移（A-3 實作）。
+- **短腿（M-292-11）：** 合成器不做平移，短腿與標準體型除四肢外輸出相同。下移由 Rive 依 `bodyShapeIndex` 處理：站立與走路只有上身（身體、頭、耳、眼、尾、胸毛）下移 `75`，四肢不移（M-292-36）；轉身與蹲伏的整身圖不平移，以腳底為基準把高度壓成 `0.87` 倍，頭、尾位置隨之調整（M-292-39）。
+- **整身圖腳底對齊（M-292-37，1024 座標，向下為正）：** `turn_15` `-14`、`turn_34` `-4`、`turn_profile` `+38`、`side_crouch` `-1`，對齊側面骨架內的腳底基準 `y = 926`。
+- **側面整隻上移（M-292-50，1024 座標）：** `6`～`10` 全程把整隻貓與灰塵固定上移：一般 `14.5`、短腿 `14.5`（依 `bodyShapeIndex` 分開設定），畫面腳底落在 `y = 911.5`，對齊正面坐姿（`coreAnimIndex = 0`）呼吸中點的腳底。補償已含在 `.riv` 內，不計入小跳高度，播放端不得再加。`10` 的正面頭在最後 5 格移回 `6` 的起始位置。
 - **上色：** 次色、強度與回退值沿用正面規則；側面是否套花色由有無對應遮罩決定，沒有遮罩即為純主色。
   - 三花：白底，`mask_calico_patch_a` 上主色，再以 `mask_calico_patch_b` 上次色。胸毛沒有色塊遮罩，固定白底（M-292-10）。
   - 玳瑁：近側後腳用 `mask_tortoiseshell`，近、遠側前腳比照正面為純主色，其餘（含遠側後腳）用 `mask_calico_patch_b`（M-292-22）。
@@ -255,7 +257,7 @@
 
 ### 3.2 唯一主 State Machine：`CatMainSM` 之 `CatMainVM` ViewModel 屬性契約
 
-全三端（React Native `@rive-app/react-native`、Android Kotlin `rive-android`、iOS `rive-ios`）僅透過 ViewModel `CatMainVM` 的下表 **13 個 ViewModel 屬性**（Rive Data Binding）驅動 `CatMainSM`；`CatMainSM` 不再宣告任何 State Machine Input，Transition 條件與 `BlendState1D` 均以 ViewModel 屬性綁定。索引類屬性型別沿用 `Number`，保留 `isHealthCritical`（供契約 13 項對等，`.riv` 內不引用）。
+全三端（React Native `@rive-app/react-native`、Android Kotlin `rive-android`、iOS `rive-ios`）僅透過 ViewModel `CatMainVM` 的下表 **14 個 ViewModel 屬性**（Rive Data Binding）驅動 `CatMainSM`；`CatMainSM` 不再宣告任何 State Machine Input，Transition 條件與 `BlendState1D` 均以 ViewModel 屬性綁定。索引類屬性型別沿用 `Number`，保留 `isHealthCritical`（供契約 14 項對等，`.riv` 內不引用）。
 
 | 分層 | ViewModel 屬性名稱 | 型別 | 合法值域／枚舉對應 | 資料來源與驅動權責 |
 | --- | --- | :---: | --- | --- |
@@ -270,8 +272,17 @@
 | **Track 4（本地互動）** | `lookY` | `Number` | `[-1.0, +1.0]`（對應眼球垂直位移 `±6px`） | 手指／游標追蹤，超出範圍強制 `clamp` |
 | **Track 4（鐵律 B 轉身）** | `turnDir` | `Number` | `[-1.0, +1.0]`（`-1`=朝左、`0`=正面、`+1`=朝右） | 依本地移動方向平滑插值，驅動 2.5D 球面視差（**非 `scaleX` 翻面**） |
 | **Track 4（摸頭彈性）** | `petTilt` | `Number` | `[-1.0, +1.0]` | 摸頭手勢水平位移驅動 `head` Spring Physics 彈性傾斜 |
-| **Track 4（本地物理過渡）** | `localMotionIndex` | `Number` | `0=none`, `1=run_chase`, `2=jump_prep`, `3=jump_air`, `4=land_squash`, `5=belly_roll` | 僅供本地座標位移／桌面跳台物理過渡，**不修改也不回寫 `GameCore` `AnimationId`** |
+| **Track 4（本地物理過渡）** | `localMotionIndex` | `Number` | `0=none`, `1=run_chase`, `2=jump_prep`, `3=jump_air`, `4=land_squash`, `5=belly_roll`<br>**#292 側走：** `6=turn_to_side`（450 ms）, `7=side_crouch`（350 ms）, `8=side_stand`（循環）, `9=side_walk`（循環）, `10=turn_to_front`（450 ms）；其他值回退 `0` | 僅供本地座標位移／桌面跳台物理過渡，**不修改也不回寫 `GameCore` `AnimationId`** |
 | **體型骨架** | `bodyShapeIndex` | `Number` | `0=一般`, `1=短腿` | 唯讀映射 `appearance.body`（`bodyShapeIndexOf()`）；掛載時寫入一次，整隻姿勢圖動作不套用體型位移（`#349`） |
+| **Track 4（側走速度）** | `sideWalkSpeed` | `Number` | `≥ 0`，預設 `1`（原速）；`0` 停格 | 渲染層依實際位移換算，只影響 `localMotionIndex = 9` 的走路循環；改速晚 1 格生效（M-292-35）。橋接層：負數歸 `0`，非有限數字用 `1` |
+
+**側走規則（#292）：**
+
+- `6`～`10` 由獨立圖層 `SideWalk` 播放，期間隱藏所有正面零件、線稿與姿勢圖，並停用正面轉頭；進入、離開與轉身換圖都在同一格切換。
+- 朝向由進入 `6`（或由 `7`～`10` 回到 `6`）時的 `turnDir` 正負決定，播放期間鎖定；`turnDir = 0` 維持上次朝向。朝左以 `scaleX = -1` 直接切換，不做漸變。
+- 建議流程：`2`（蓄力）→ `6`（播放前先設 `turnDir`） → `7` → `8`／`9` → `10` → `0`；折返為 `10` → `6` → `7`。
+- `6` 與 `10` 含小跳，最高 `112`（1024 座標），兩端為 `0`；更高的位移由播放端移動整隻貓。灰塵只在高度為 `0` 時出現。`6` 的前 6 格由頭先移向目標方向，身體之後才轉。
+- 走路原速每循環 60 格（1 秒），前進約 `456`（1024 座標）；腳不滑動的速度為 `sideWalkSpeed = 每秒位移 ÷ (456 × 顯示寬度 ÷ 1024)`。
 
 `blinkTrigger` 為 `Trigger` 型 ViewModel 屬性，以畫面效果（眼眶收合）判定觸發；其餘屬性寫入後須可逐一讀回一致。
 
@@ -281,14 +292,14 @@
 
 | 階段 | 檢查 | 失敗處理 |
 | --- | --- | --- |
-| 建置期（`scripts/rive-build.mjs`） | `rive verify` 為 `0 errors, 0 warnings`；`rive inspect --json --all` 之 `problems` 為 `[]`；`referenced` `ImageAsset` 恰 17 個且 `name`／`assetId`／`uniqueName` 與 R-1 常數逐一相同、無契約外 `referenced` 資產；sidecar 檔恰為 `<槽位名稱>-<assetId>.png` 17 個；結構計數（舊 Input／Condition／`BlendState1DInput` 皆 `0`、`TransitionViewModelCondition` 與 `BlendState1DViewModel` 精確數量、`CatMainVM` 13 屬性名稱與型別）相符 | 任一不符即 exit 非 0，不得覆寫 `assets/rive/` 正式產物 |
+| 建置期（`scripts/rive-build.mjs`） | `rive verify` 為 `0 errors, 0 warnings`；`rive inspect --json --all` 之 `problems` 為 `[]`；`referenced` `ImageAsset` 恰 44 個（基本 17、姿勢 7、側面 20）且 `name`／`assetId`／`uniqueName` 與 R-1 常數逐一相同、無契約外 `referenced` 資產；sidecar 檔恰為 `<槽位名稱>-<assetId>.png` 44 個；結構計數（舊 Input／Condition／`BlendState1DInput` 皆 `0`、`TransitionViewModelCondition` 與 `BlendState1DViewModel` 精確數量、`CatMainVM` 14 屬性名稱與型別）相符 | 任一不符即 exit 非 0，不得覆寫 `assets/rive/` 正式產物 |
 | 載入前（各端） | `.riv` SHA-256 與 manifest 相同（R-3）；槽位圖片存在且 PNG 結構有效 | SHA 不符時全部槽位判 `error` 且不注入；單一槽位失敗回報 `missing`／`error` 並附原因 |
-| 載入後（各端） | Web：17 槽皆 `requestedByRiv: true` 且 `status: 'loaded'`（`chest_ruff` 短毛可為 `fallback`）；Android：每個交給 Runtime 的鍵值皆有 `registered` 紀錄且無解碼失敗 | 任一不符即判換圖失敗，須於 UI 或日誌明確呈現 |
+| 載入後（各端） | Web：本次注入的 17／24／44 槽皆 `requestedByRiv: true` 且 `status: 'loaded'`（`chest_ruff` 短毛可為 `fallback`）；Android：每個交給 Runtime 的鍵值皆有 `registered` 紀錄且無解碼失敗 | 任一不符即判換圖失敗，須於 UI 或日誌明確呈現 |
 | 測試期 | 單元測試鎖定 R-1 常數與本契約表格一致；E2E／實機以像素探針確認至少 1 個高對比槽位實際換圖 | 測試失敗即阻擋合併 |
 
 **R-3（manifest＋SHA-256，fail-closed）：**
 
-1. `scripts/rive-build.mjs` 於 `--publish` 成功後輸出 `assets/rive/shinuan_cat_core.manifest.json`，至少含 `file`、`versionedFile`／`version`、`sha256`、`size`、`riveCliVersion`、`watermarked`、`signed`、17 槽 `{ name, assetId, uniqueName }` 與 13 個 ViewModel 屬性 `{ name, type }`。
+1. `scripts/rive-build.mjs` 於 `--publish` 成功後輸出 `assets/rive/shinuan_cat_core.manifest.json`，至少含 `file`、`versionedFile`／`version`、`sha256`、`size`、`riveCliVersion`、`watermarked`、`signed`、44 槽 `{ name, assetId, uniqueName }` 與 14 個 ViewModel 屬性 `{ name, type }`。
 2. **Web：** 僅於建置／測試期核對 `.riv` SHA-256（manifest 與實體檔逐位元組一致）；正式執行期不強制計算，改以**檔名帶版本號**（`shinuan_cat_core.<SHA-256 前 12 碼>.riv`，內容變動檔名必變）防止瀏覽器快取舊檔。
 3. **Android：** 維持載入前原生計算 SHA-256，不符即不注入。
 4. 多份 `.riv` 副本之 SHA-256 須一致；SHA 缺漏、格式錯誤或不一致一律判失敗，不得預設通過（fail-closed）。
