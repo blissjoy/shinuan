@@ -11,7 +11,7 @@ const FLUFFY = 'fluffy_plume';
 const OTHERS = ['kinked_kirin', 'long_straight', 'short_bobtail'];
 const NORMAL = { otherDy: 0, torsoDy: 0 };
 const SHORT = { otherDy: 95, torsoDy: 35 };
-const STILL: CatOffset = { x: 0, y: 0, lift: 0, side: null };
+const STILL: CatOffset = { x: 0, y: 0, lift: 0, side: null, airborne: false };
 const pose = (tail: string | undefined, coreAnimIndex: number, tailStateIndex: number, offsets = NORMAL): TouchBodyPose => ({ offsets, coreAnimIndex, tail, tailStateIndex });
 const onCat = (x: number, y: number, p: TouchBodyPose) => isOnCat(x / 1024, y / 1024, p);
 const region = (x: number, y: number, p: TouchBodyPose, offset = STILL) => {
@@ -27,6 +27,7 @@ const POSES = [
 ] as const;
 
 describe.each(POSES)('%s', (_name, core, moved, points) => {
+  const [tipX, tipY] = points.尾尖;
   it.each(Object.entries(points))('%s：只有蓬鬆長尾算貓，部位為尾', (_part, [x, y]) => {
     expect(onCat(x, y, pose(FLUFFY, core, 0))).toBe(true);
     expect(region(x, y, pose(FLUFFY, core, 0))).toBe('tail');
@@ -34,7 +35,7 @@ describe.each(POSES)('%s', (_name, core, moved, points) => {
   });
 
   it('尾巴換到另一狀態後，原本尾尖的位置不再算貓', () => {
-    expect(region(...points.尾尖, pose(FLUFFY, core, moved))).toBeNull();
+    expect(region(tipX, tipY, pose(FLUFFY, core, moved))).toBeNull();
   });
 
   it('其他尾型、沒有尾巴狀態或沒有資料的狀態：整張圖都與原輪廓相同', () => {
