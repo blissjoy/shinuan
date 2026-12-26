@@ -7,10 +7,12 @@
  * `TEST_TOOLS_DISABLED`（不呼叫 App 動作）；`r1-status`、`litter-digest` 為唯讀。
  * #325 PR-2c：`bridge-fault`（`value=stop|delay|off`，delay 另需 `ms`=1～1000 整數）與 `health-test`（`value=on|off`）
  * 同樣只在測試工具旗標為真時呼叫 App 動作。
+ * #292 D5：`side-bench`（`coat=short|long`、`runs` 預設 3）同樣受旗標限制；不需 App 狀態，未注入時直接用 `runSideBench`。
  */
 
 import type { BridgeFault } from '../overlay/behavior-bridge-install';
 import type { ParsedDeepLink } from './deeplink';
+import { runSideBench } from './side-benchmark';
 
 /** `bridge-fault` 的延遲上限（毫秒）；延遲以同步忙等實作，不可過長。 */
 export const BRIDGE_FAULT_MAX_DELAY_MS = 1000;
@@ -55,6 +57,8 @@ export interface DeepLinkActions {
   bridgeFault?(fault: BridgeFault): ActionOutcome | Promise<ActionOutcome>;
   /** #325 PR-2c：健康顯示暫視為危急值／還原（只在測試工具旗標為真時呼叫）。 */
   healthTest?(enabled: boolean): ActionOutcome | Promise<ActionOutcome>;
+  /** #292 D5：側面合成量測（只在測試工具旗標為真時呼叫）；未提供時用 `runSideBench`。 */
+  sideBench?(params: Readonly<Record<string, string>>): ActionOutcome | Promise<ActionOutcome>;
 }
 
 export type DeepLinkLog = (event: string, data: unknown) => void;
@@ -160,6 +164,10 @@ export async function handleDeepLink(
         outcome = actions.healthTest ? await actions.healthTest(v === 'on') : { ok: false, error: '未提供 healthTest' };
         break;
       }
+      case 'side-bench':
+        if (!testTools) outcome = { ok: false, error: TEST_TOOLS_DISABLED };
+        else outcome = await (actions.sideBench ? actions.sideBench(params) : runSideBench(params));
+        break;
       default:
         outcome = { ok: false, error: `未知指令 ${String(cmd)}` };
     }
