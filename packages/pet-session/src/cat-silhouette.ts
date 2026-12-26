@@ -3,6 +3,7 @@
  * 數值由舞台畫面量得：貓圖 1024×1024 切成 64 列，每列記貓的左、右邊界，兩耳之間等空隙分段記；五種體型差異極小，短腿坐姿類另下移。
  */
 import { CORE_ANIM_INDEX_MAP as CORE, LOCAL_MOTION_INDEX_MAP as LOCAL, type TouchBodyPose } from '@shinuan/cat-rive-bridge';
+import { isOnFluffyTail } from './cat-fluffy-tail';
 
 const CANVAS = 1024;
 const ROW = 16;
@@ -221,7 +222,7 @@ const BY_SIDE: ReadonlyMap<number, readonly [Silhouette, Silhouette]> = new Map<
   [LOCAL.turn_to_front, [TURN_TO_FRONT, TURN_TO_FRONT_SHORT]],
 ]);
 
-/** 貓圖上的一點（左上角為 0、邊長為 1）是否在貓身上。 */
+/** 貓圖上的一點（左上角為 0、邊長為 1）是否在貓身上（含蓬鬆長尾露在輪廓外的部分）。 */
 export function isOnCat(u: number, v: number, pose: TouchBodyPose): boolean {
   const local = pose.localMotionIndex ?? LOCAL.none;
   const side = BY_SIDE.get(local);
@@ -232,5 +233,5 @@ export function isOnCat(u: number, v: number, pose: TouchBodyPose): boolean {
   const row = shape.rows[Math.floor((v * CANVAS - dy) / ROW) - shape.firstRow];
   const x = (side && pose.facing === -1 ? 1 - u : u) * CANVAS;
   // 左、右邊界交錯排列：左側的邊界數為奇數時，點在貓身上
-  return row !== undefined && row.filter((edge) => edge <= x).length % 2 === 1;
+  return (row !== undefined && row.filter((edge) => edge <= x).length % 2 === 1) || isOnFluffyTail(u, v, pose);
 }

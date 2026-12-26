@@ -161,6 +161,8 @@ export interface HomeStageHandle {
   setSideWalk(view: SideWalkView | null): Promise<true | null>;
   /** 健康危急旗標（值由 Game Core `display.isHealthCritical` 提供）。 */
   setHealthCritical(value: boolean): Promise<true | null>;
+  /** 舞台目前顯示的尾巴狀態（#292）；舞台未就緒為 undefined。 */
+  readonly tailStateIndex: number | undefined;
 }
 
 interface StageViewProps {
@@ -274,6 +276,9 @@ function StageView({ kitten, stageRef: handleRef, onReady, onSideReady, onStageT
         });
       },
       setHealthCritical: (value) => write((stage) => stage.setHealthCritical(value)),
+      get tailStateIndex() {
+        return stageRef.current?.tailStateIndex;
+      },
     };
   }, []);
 

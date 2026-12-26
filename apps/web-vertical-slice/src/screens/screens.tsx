@@ -2,7 +2,7 @@
  * 各畫面（只負責顯示與點擊；流程狀態由 App 透過 `@shinuan/adoption-flow` 派發）。
  * 不 import `@shinuan/cat-rive-web`／`@rive-app/webgl2`（Q3 規則①）；Rive 一律經由 `RiveStage`。
  */
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type Ref } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from 'react';
 import type { KittenView } from '@shinuan/adoption-flow';
 import type { TouchRegion } from '@shinuan/cat-rive-bridge';
 import {
@@ -192,7 +192,7 @@ interface HomeScreenProps {
   readonly notice: string | null;
   /** 存檔版本較新：互動全部停用。 */
   readonly futureLocked: boolean;
-  readonly stageRef: Ref<HomeStageHandle>;
+  readonly stageRef: RefObject<HomeStageHandle | null>;
   readonly catPosition: CatPosition;
   readonly drag: HomeDragTarget;
   readonly onStageReady: () => void;
@@ -218,6 +218,11 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
     offsets: BODY_LAYOUT_OFFSETS[resolveBodyVariant(kitten.kitten.genetics.appearance)],
     coreAnimIndex: home.pose?.rive.coreAnimIndex ?? home.coreAnimIndex,
     localMotionIndex: home.pose?.rive.localMotionIndex,
+    tail: kitten.kitten.genetics.appearance.tail,
+    /** 按下當下才讀：生命動畫甩尾不經過 React 狀態。 */
+    get tailStateIndex() {
+      return props.stageRef.current?.tailStateIndex;
+    },
   };
   const [statusOpen, setStatusOpen] = useState(false);
   // #333：拖曳貓；拖起貓就收合狀態面板，貓才不會被蓋住。監聽只掛一次，每次按下時讀最新的狀態。

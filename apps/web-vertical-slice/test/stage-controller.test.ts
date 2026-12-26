@@ -688,6 +688,19 @@ describe('#292 側走寫入', () => {
     stage.dispose();
   });
 
+  it('tailStateIndex 回報畫面目前的尾巴狀態，含待機時的甩尾', async () => {
+    const { stage, num, ticks } = await setup();
+    stage.applyPose(pose(0));
+    const seen = new Set<number>();
+    for (let i = 0; i < 400; i++) {
+      ticks(5);
+      expect(stage.tailStateIndex).toBe(num('tailStateIndex'));
+      seen.add(stage.tailStateIndex);
+    }
+    expect([...seen].sort()).toEqual([0, 3]);
+    stage.dispose();
+  });
+
   it('速度不合法時改寫安全值，同值不重寫；釋放後不寫入', async () => {
     const { f, stage, num } = await setup();
     stage.setSideWalk(view(7, 1, Number.NaN));

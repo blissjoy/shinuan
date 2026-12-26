@@ -16,6 +16,10 @@ export interface TouchBodyPose {
   readonly localMotionIndex?: number | undefined;
   /** 側面動作（6～10）的朝向，1 朝右、-1 朝左；未提供視為朝右，其他動作不使用。 */
   readonly facing?: -1 | 1 | undefined;
+  /** 尾型（`appearance.tail`）；目前只有蓬鬆長尾需要另外比對尾巴範圍。 */
+  readonly tail?: string | undefined;
+  /** 舞台目前寫入的 `tailStateIndex`；未提供時不比對尾巴範圍。 */
+  readonly tailStateIndex?: number | undefined;
 }
 
 /** 以整隻姿勢圖顯示之動作：骨架不套用體型位移，判定範圍維持原樣。 */

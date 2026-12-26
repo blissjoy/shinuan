@@ -58,6 +58,8 @@ export interface CatStageController {
   setTurn(turnDir: number): Promise<boolean | null>;
   /** 側走（#292）；null＝離開側面，恢復目前姿勢。舞台沒有完整側面圖時不寫入並回 false。不回報狀態快照，走動中會連續呼叫。 */
   setSideWalk(view: SideWalkView | null): Promise<boolean | null>;
+  /** 舞台目前顯示的尾巴狀態（#292）；舞台未就緒為 undefined。 */
+  readonly tailStateIndex: number | undefined;
   readState(): Promise<StageState | null>;
   /** 讀回 Track 3 eyelidExprIndex／mouthExprIndex（#183，供實機驗收）。 */
   readExpression(): Promise<ExpressionState | null>;
@@ -280,6 +282,9 @@ export const CatStage = forwardRef<CatStageController, CatStageProps>(function C
         const h = handleRef.current;
         if (!h) return null;
         return sideWalkAllowed(sideGateRef.current, view) ? h.setSideWalk(view) : false;
+      },
+      get tailStateIndex() {
+        return handleRef.current?.tailStateIndex;
       },
       async readState() {
         const h = handleRef.current;

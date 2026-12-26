@@ -98,6 +98,8 @@ export interface CatStage {
   setSideWalk(view: SideWalkView | null): void;
   /** 目前寫入的側走值；null＝不在側走。 */
   readonly sideWalk: SideWalkView | null;
+  /** 目前寫入的尾巴狀態，含生命動畫的甩尾（#292，供拖曳判定）。 */
+  readonly tailStateIndex: number;
   /**
    * #188／D-263-60 W2：由 Game Core `display.isHealthCritical` 推入危急旗標（#338）；預設 false。
    * 值改變即寫入 `isHealthCritical` 並重新推導表情；其後 applyAction 的 patch 內 isHealthCritical 一律以此值為準。
@@ -419,6 +421,9 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
     },
     get sideWalk() {
       return side;
+    },
+    get tailStateIndex() {
+      return lastFrame.tailStateIndex ?? 0;
     },
     applyAction: (patch: StageVmPatch) => {
       if (disposed) return;

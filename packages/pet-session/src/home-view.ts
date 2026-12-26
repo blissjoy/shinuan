@@ -1,5 +1,6 @@
 /** 首頁畫面狀態的共用推導（手機與網頁顯示一致，#338）。 */
 import { CORE_ANIM_INDEX_MAP, touchRegion, type TouchBodyPose, type TouchRegion } from '@shinuan/cat-rive-bridge';
+import { isOnFluffyTail } from './cat-fluffy-tail';
 import { isOnCat } from './cat-silhouette';
 import type { BowlKind, HomeCareView } from './home-care';
 import { ANIM_PET, ANIM_PLAY, type HomeState } from './home-controller';
@@ -39,10 +40,11 @@ export function catRegionAt(point: { readonly x: number; readonly y: number }, c
   const y = point.y - cat.top - catOffset.y * (HOME_ROOM_VIEW.bottom - HOME_ROOM_VIEW.top) + catOffset.lift * cat.height;
   const { side } = catOffset;
   const shown: TouchBodyPose = side
-    ? { offsets: pose.offsets, coreAnimIndex: CORE_ANIM_INDEX_MAP.idle, localMotionIndex: side.localMotionIndex, facing: side.facing }
+    ? { ...pose, coreAnimIndex: CORE_ANIM_INDEX_MAP.idle, localMotionIndex: side.localMotionIndex, facing: side.facing }
     : pose;
   if (!isOnCat(x / cat.width, y / cat.height, shown)) return null;
-  return touchRegion(x, y, cat.width, cat.height, shown) ?? 'head'; // 耳朵尖等在輪廓內、但不在頭背尾範圍的地方
+  return touchRegion(x, y, cat.width, cat.height, shown)
+    ?? (isOnFluffyTail(x / cat.width, y / cat.height, shown) ? 'tail' : 'head'); // 其餘為耳朵尖等在輪廓內、但不在頭背尾範圍的地方
 }
 
 export const BOWL_KIND: Readonly<Record<HomeBowlId, BowlKind>> = { food_bowl: 'food', water_bowl: 'water' };

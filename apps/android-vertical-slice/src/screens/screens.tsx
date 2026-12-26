@@ -178,7 +178,7 @@ function CatGrab(props: {
 /** 單實例 Rive 舞台區塊：換貓（kittenKey 改變）時 CatStage 先卸載舊實例；合成／載入失敗顯示階段與訊息，不留白。 */
 export function StageBox(props: {
   view: KittenView;
-  stageRef: React.Ref<CatStageController>;
+  stageRef: React.RefObject<CatStageController | null>;
   catPosition: CatPosition;
   snapshot: StageSnapshot | null;
   onState: (s: StageSnapshot) => void;
@@ -206,6 +206,11 @@ export function StageBox(props: {
     offsets: BODY_LAYOUT_OFFSETS[body],
     coreAnimIndex: home?.pose?.rive.coreAnimIndex ?? home?.coreAnimIndex,
     localMotionIndex: home?.pose?.rive.localMotionIndex,
+    tail: props.view.kitten.genetics.appearance.tail,
+    /** 按下當下才讀：生命動畫甩尾不經過 React 狀態。 */
+    get tailStateIndex() {
+      return props.stageRef.current?.tailStateIndex;
+    },
   };
   const sleeping = home !== undefined && isHomeSleeping(home);
   const cueId = home === undefined ? null : homeCueIcon(home);
@@ -338,7 +343,7 @@ export function HomeScreen(props: {
   name: string;
   kitten: KittenView;
   home: HomeState;
-  stageRef: React.Ref<CatStageController>;
+  stageRef: React.RefObject<CatStageController | null>;
   catPosition: CatPosition;
   drag: HomeDragTarget;
   snapshot: StageSnapshot | null;

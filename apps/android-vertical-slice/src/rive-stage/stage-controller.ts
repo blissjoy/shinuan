@@ -113,6 +113,8 @@ export interface StageHandle<F, I> {
    * 開始互動、哈氣或睡覺會自行離開側面；這些期間送來的側走不寫入並回 false。
    */
   setSideWalk(view: SideWalkView | null): Promise<boolean>;
+  /** 目前寫入的尾巴狀態，含生命動畫的甩尾（#292，供拖曳判定）。 */
+  readonly tailStateIndex: number;
   /** 讀回 `isHealthCritical` 屬性；屬性不存在或讀取失敗為 null。 */
   readHealthCritical(): Promise<boolean | null>;
   dispose(): Promise<void>;
@@ -397,6 +399,9 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
         stance.update(ms);
         writeStance();
         life.tick(ms);
+      },
+      get tailStateIndex() {
+        return last.tailStateIndex ?? 0;
       },
       async readExpression() {
         const read = async (p: StageNumberProperty | undefined): Promise<number | null> => {
