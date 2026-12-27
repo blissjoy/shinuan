@@ -410,12 +410,12 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   };
 
   const screen = screenOf(route, flow);
-  // 換到另一頁時從頂端開始；育兒房的看貓、命名疊在同一頁上，不重設捲動。
+  // 換到另一頁（含開關選爸媽的貓屋）時從頂端開始；育兒房的看貓、命名疊在同一頁上，不重設捲動。
   const page = screen === 'VIEW_KITTEN' || screen === 'NAMING' ? 'LITTER_RESULT' : screen;
   useLayoutEffect(() => {
     // 不可直接回傳：新版 Chromium 的 scrollTo 會回傳 Promise，React 會誤當清理函式
     window.scrollTo(0, 0);
-  }, [page]);
+  }, [page, picking]);
   // 換頁、忙碌中或存檔損壞時收掉「清除資料重來」確認，之後也不會自己跳回來。
   useEffect(() => {
     setConfirm((c) => (c === 'reset' ? null : c));

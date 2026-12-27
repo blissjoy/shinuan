@@ -201,6 +201,60 @@ test('命名彈窗：錯誤訊息出現後旋轉或視窗變矮，按鈕或輸�
   watch.assertClean();
 });
 
+test('命名彈窗：視窗很矮時改正錯誤名字，正在操作的欄位不會捲出畫面（#395）', async ({ page }) => {
+  const watch = new ConsoleWatch(page);
+  await openParents(page);
+  await pickPairAndConfirm(page);
+  await selectSeed(page, 'vs-core-001');
+  await birthAndWaitCards(page);
+  await litterPickCat(page, 0);
+  await page.getByTestId('btn-adopt').click();
+  const input = page.getByTestId('name-input');
+  for (const height of [250, 220, 200, 180]) {
+    await page.setViewportSize({ width: 844, height: 390 });
+    await input.fill('');
+    await page.getByTestId('btn-confirm-name').click();
+    await expect(page.getByTestId('name-error')).toBeVisible();
+    await input.click();
+    await page.setViewportSize({ width: 844, height });
+    await expect(input, `變矮 ${height}`).toBeInViewport({ ratio: 0.95, timeout: 5_000 });
+    // insertText 不會像 fill 那樣先把欄位捲進畫面；一次一字，涵蓋空白→正確→超長→正確
+    for (const ch of '一二三四五六七八九十一二三') {
+      await page.keyboard.insertText(ch);
+      await expect(input, `${height} 輸入「${ch}」`).toBeInViewport({ ratio: 0.95, timeout: 2_000 });
+    }
+    await page.keyboard.press('Backspace');
+    await expect(input, `${height} 刪字`).toBeInViewport({ ratio: 0.95, timeout: 2_000 });
+  }
+  watch.assertClean();
+});
+
+for (const [width, height] of [[390, 640], [320, 568], [844, 390]] as const) {
+  test(`開關選爸媽的貓屋時停在頂端：${width}×${height}（#395）`, async ({ page }) => {
+    const watch = new ConsoleWatch(page);
+    await page.setViewportSize({ width, height });
+    await openParents(page);
+    const toBottom = async (): Promise<void> => {
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    };
+    const scrollY = (): Promise<number> => page.evaluate(() => window.scrollY);
+    // 直接觸發點擊，不讓工具先捲動畫面
+    const tap = (id: string): Promise<void> => page.getByTestId(id).dispatchEvent('click');
+    for (const slot of ['father', 'mother'] as const) {
+      await toBottom();
+      await tap(`hub-${slot}-card`);
+      await expect(page.getByTestId('catroom-back')).toBeVisible();
+      expect(await scrollY(), `開啟 ${slot}`).toBe(0);
+      await toBottom();
+      await tap('catroom-back');
+      await expect(page.getByTestId(`hub-${slot}-card`)).toBeVisible();
+      expect(await scrollY(), `返回 ${slot}`).toBe(0);
+    }
+    watch.assertClean();
+  });
+}
+
 for (const [width, height] of [[390, 640], [320, 568], [844, 390]] as const) {
   test(`完成命名進首頁時停在頂端：${width}×${height}（#395）`, async ({ page }) => {
     const watch = new ConsoleWatch(page);

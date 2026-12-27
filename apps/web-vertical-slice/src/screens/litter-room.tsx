@@ -370,15 +370,18 @@ export function NamingModal({ kitten, name, error, showSibling, onName, onBack, 
   const isFemale = card.gender === 'female';
   const modalRef = useRef<HTMLDivElement>(null);
   const confirmRef = useRef<HTMLButtonElement>(null);
+  const shownNameRef = useRef(name);
   // 進入本畫面時視窗可能停在捲下去的位置，把整張命名卡捲進視窗；錯誤訊息出現使卡片長高、旋轉或開鍵盤使視窗改變時再做一次。
   useLayoutEffect(() => {
+    // 名字剛改過：錯誤訊息是因輸入或隨機取名而變動，不是按確定
+    const edited = shownNameRef.current !== name;
     const reveal = (resized: boolean): void => {
       const el = modalRef.current;
       if (el === null) return;
       el.scrollIntoView({ block: el.offsetHeight <= window.innerHeight ? 'nearest' : 'start' });
-      // 視窗太矮、卡片仍需內部捲動時：輸入途中視窗改變就留住名字欄，其餘留住錯誤訊息與確定按鈕。
+      // 視窗太矮、卡片仍需內部捲動時：輸入途中留住正在操作的欄位，其餘留住錯誤訊息與確定按鈕。
       const active = document.activeElement;
-      if (resized && active instanceof HTMLInputElement && el.contains(active)) active.scrollIntoView({ block: 'nearest' });
+      if (active !== null && el.contains(active) && (resized ? active instanceof HTMLInputElement : edited)) active.scrollIntoView({ block: 'nearest' });
       else if (shown !== null) confirmRef.current?.scrollIntoView({ block: 'nearest' });
     };
     const onResize = (): void => reveal(true);
@@ -386,6 +389,10 @@ export function NamingModal({ kitten, name, error, showSibling, onName, onBack, 
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, [shown]);
+  // 須在上面的捲動之後執行，才比得出這次畫面更新有沒有改名字
+  useLayoutEffect(() => {
+    shownNameRef.current = name;
+  }, [name]);
   return (
     <div className="litter-backdrop" data-testid="naming-modal-backdrop">
       <div ref={modalRef} className={`litter-modal ${pairClass('sheet.text')}`} role="dialog" aria-modal="true" aria-label="成為我的伴伴" data-testid="naming-modal" data-screen-id="MOD-ADOPT-04">
