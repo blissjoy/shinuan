@@ -19,7 +19,7 @@ import {
 } from '../src/constants';
 import type { CatAssetPool } from '../src/asset-pool';
 import { buildTintPlan, createCatCompositor, type ComposedCatParts } from '../src/compositor';
-import { furEdgeMask } from '../src/mask-edges';
+import { HEAD_FRAY_UNTIL, cheekGapMask, fraysSide, furEdgeMask } from '../src/mask-edges';
 import { listCompositorAssetFiles, loadCatAssetPoolFromDirectories, loadCatSideAssetPoolFromDirectory } from '../src/node';
 import type { ExtendedVisualOptions } from '../src/options';
 import { resampleToResolution, type RgbaImage } from '../src/raster';
@@ -238,7 +238,6 @@ describe('花色來源（朝右、朝左）', () => {
     tail: 'side_tail__long_straight',
   };
   const DIRECTIONAL: ReadonlySet<Part> = new Set<Part>(['head', 'ear_near', 'ear_far']);
-  const FRAYED: ReadonlySet<Part> = new Set<Part>(['torso', 'tail']);
   const PARTS = Object.keys(LAYER) as Part[];
 
   /** 該像素最接近哪個純色輸出。 */
@@ -267,25 +266,28 @@ describe('花色來源（朝右、朝左）', () => {
   };
 
   /** 產品毛邊處理後的遮罩，格式同原圖（只有 alpha 有意義）。 */
-  const frayed = (layerKey: string, data: Uint8Array): Uint8Array => {
+  const frayed = (layerKey: string, maskName: string, size: number, data: Uint8Array): Uint8Array => {
     const fur = side512.loadLayer(`${layerKey}__fur_base`);
     const mask: RgbaImage = { ...fur, data };
     const plan = buildTintPlan(fur, side512.loadLayer(`${layerKey}__linework`), new Map([['m', mask]]));
-    const shown = furEdgeMask(plan.width, plan.height, plan.template, plan.offsets, plan.masks.get('m')!);
+    const until = layerKey === LAYER.head ? HEAD_FRAY_UNTIL : undefined;
+    const edged = furEdgeMask(plan.width, plan.height, plan.template, plan.offsets, plan.masks.get('m')!, size, until);
+    const shown = cheekGapMask(layerKey, maskName, plan.width, plan.offsets, edged);
     const out = new Uint8Array(data.length);
     shown.forEach((v, j) => (out[plan.offsets[j]! + 3] = v));
     return out;
   };
 
-  /** 毛邊每軸最多錯開 43（1024 座標），512 圖上不到 22 像素；這個範圍內遮罩值全同，就不受毛邊影響。 */
+  /** 毛邊每軸最多錯開 43（1024 座標）乘以毛束倍率，倍率 1 時 512 圖上不到 22 像素；這個範圍內遮罩值全同，就不受毛邊影響。 */
   const FRAY_REACH = 22;
-  const farFromEdge = (mask: Uint8Array, fur: Uint8Array, p: number): boolean => {
+  const farFromEdge = (mask: Uint8Array, fur: Uint8Array, p: number, frays: number): boolean => {
+    const reach = Math.ceil(FRAY_REACH * frays);
     const size = 512;
     const px = p % size;
     const py = Math.floor(p / size);
     const value = mask[p * 4 + 3]!;
-    for (let y = Math.max(0, py - FRAY_REACH); y <= Math.min(size - 1, py + FRAY_REACH); y++) {
-      for (let x = Math.max(0, px - FRAY_REACH); x <= Math.min(size - 1, px + FRAY_REACH); x++) {
+    for (let y = Math.max(0, py - reach); y <= Math.min(size - 1, py + reach); y++) {
+      for (let x = Math.max(0, px - reach); x <= Math.min(size - 1, px + reach); x++) {
         const o = (y * size + x) * 4 + 3;
         if (fur[o] !== 0 && mask[o] !== value) return false;
       }
@@ -297,8 +299,9 @@ describe('花色來源（朝右、朝左）', () => {
    * 依遮罩（alpha）把像素分成「全覆蓋」與「未覆蓋」抽樣，檢查顏色來自預期來源。
    * `layers` 由下而上；回傳各來源實際抽到的像素數。
    *
-   * `frays` 為三花、玳瑁的身體與尾巴（#391 毛邊）：以 `furEdgeMask` 處理後的遮罩為準；
+   * `frays` 為三花、玳瑁側面零件的毛束倍率（#391、#395 毛邊），0 為不處理：以 `furEdgeMask` 處理後的遮罩為準；
    * 離色塊邊界較遠的點不受毛邊影響，另以原始遮罩比對，避免只用產品函式驗證自己。
+   * 三花頭部朝右的白毛間隔（#395）是刻意改變花色，該範圍不做原始遮罩比對。
    */
   const check = (
     img: RgbaImage,
@@ -307,14 +310,14 @@ describe('花色來源（朝右、朝左）', () => {
     baseHex: string,
     layers: Array<[mask: string, hex: string]>,
     palette: string[],
-    frays = false,
+    frays = 0,
   ): Record<string, number> => {
     const refs = palette.map((hex): [string, RgbaImage] => [hex, slot(solid(hex), name)]);
     const masks = layers.map(([m, hex]) => {
       const file = resolveSideLayerName(`${layerKey}__${m}`);
-      return { hex, data: file ? side512.loadLayer(file).data : null };
+      return { m, hex, data: file ? side512.loadLayer(file).data : null };
     });
-    const shown = frays ? masks.map((m) => ({ hex: m.hex, data: m.data && frayed(layerKey, m.data) })) : masks;
+    const shown = frays > 0 ? masks.map((m) => ({ hex: m.hex, data: m.data && frayed(layerKey, m.m, frays, m.data) })) : masks;
     const line = side512.loadLayer(`${layerKey}__linework`).data;
     const fur = side512.loadLayer(`${layerKey}__fur_base`).data;
     const nose = resolveSideLayerName(`${layerKey}__mask_nose`);
@@ -322,10 +325,13 @@ describe('花色來源（朝右、朝左）', () => {
     const counts: Record<string, number> = {};
     const wrong: string[] = [];
     let far = 0;
+    const gap = layerKey === LAYER.head && layers.some(([m]) => m === 'mask_calico_patch_a');
+    /** 白毛間隔的範圍（512 座標）。 */
+    const inGap = (p: number): boolean => gap && p % 512 < 230 && p >= 210 * 512 && p < 281 * 512;
     for (let o = 0; o < fur.length; o += 4 * 7) {
       if (fur[o + 3] !== 255 || line[o + 3] !== 0 || (noseData && noseData[o + 3]! > 0)) continue;
       const expected = sourceAt(shown, baseHex, o);
-      const raw = frays && masks.every((m) => !m.data || farFromEdge(m.data, fur, o / 4)) ? sourceAt(masks, baseHex, o) : null;
+      const raw = frays > 0 && !inGap(o / 4) && masks.every((m) => !m.data || farFromEdge(m.data, fur, o / 4, frays)) ? sourceAt(masks, baseHex, o) : null;
       if (expected === null && raw === null) continue;
       const actual = nearest(img, refs, o);
       if (expected !== null) {
@@ -337,7 +343,7 @@ describe('花色來源（朝右、朝左）', () => {
         if (actual !== raw) wrong.push(`${o / 4}:${actual}≠${raw}（原始遮罩）`);
       }
     }
-    if (frays) expect(far, `${name} 離色塊邊界較遠的點`).toBeGreaterThan(0);
+    if (frays > 0) expect(far, `${name} 離色塊邊界較遠的點`).toBeGreaterThan(0);
     expect(wrong.slice(0, 5), `${name} 花色來源錯誤 ${wrong.length} 點`).toEqual([]);
     return counts;
   };
@@ -397,7 +403,7 @@ describe('花色來源（朝右、朝左）', () => {
             [`mask_calico_patch_b${suffix}`, SECONDARY],
           ],
           [WHITE, PRIMARY, SECONDARY],
-          FRAYED.has(part),
+          fraysSide('calico', `side_${part}`),
         );
         for (const [hex, n] of Object.entries(counts)) total[hex] = (total[hex] ?? 0) + n;
       }
@@ -412,7 +418,7 @@ describe('花色來源（朝右、朝左）', () => {
       for (const [name, suffix] of facings(part)) {
         if (part === 'arm_near' || part === 'arm_far') continue;
         const mask = part === 'leg_near' ? 'mask_tortoiseshell' : `mask_calico_patch_b${suffix}`;
-        const counts = check(slot(parts, name), name, LAYER[part], PRIMARY, [[mask, SECONDARY]], [PRIMARY, SECONDARY], FRAYED.has(part));
+        const counts = check(slot(parts, name), name, LAYER[part], PRIMARY, [[mask, SECONDARY]], [PRIMARY, SECONDARY], fraysSide('tortoiseshell', `side_${part}`));
         if (part === 'leg_far') expect(counts[SECONDARY] ?? 0, name).toBeGreaterThan(0);
       }
     }
