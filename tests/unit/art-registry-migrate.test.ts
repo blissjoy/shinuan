@@ -36,6 +36,9 @@ const curatedNoS2b = (() => {
   delete c.s2b;
   delete c.s4;
   delete c.s4b;
+  // 人工覆寫與人工維護集合同樣綁定真實資產（SHINUAN-ART-REGISTRY-398）
+  delete c.overridesFile;
+  c.index.collections = c.index.collections.filter((x: { collection: string }) => !x.collection.startsWith('side_'));
   return c;
 })();
 

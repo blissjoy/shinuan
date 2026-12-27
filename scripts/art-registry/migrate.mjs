@@ -14,7 +14,8 @@
 // 沒有 Dropbox 根時維持 S1 行為（來源欄位全標 unknown）。有 --antigravity-extract 時一併解析 Antigravity 封存並套用 S3b（須同時給 --antigravity-zip、--antigravity-sha256-list、--dropbox-root），另寫 antigravity-linkage-report.md。
 
 import { execFile } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { extractOverrides } from './overrides.mjs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
@@ -50,7 +51,7 @@ const VALUE_OPTIONS = new Set([
   '--fault-after-renames',
   '--repo-root',
 ]);
-const FLAG_OPTIONS = new Set(['--i-know-this-is-a-test']);
+const FLAG_OPTIONS = new Set(['--i-know-this-is-a-test', '--extract-overrides']);
 
 const USAGE = '用法：migrate.mjs <build|check> --as-of YYYY-MM-DD [--dropbox-root <路徑>] [--archive-root <路徑>] [--antigravity-extract <路徑>] [--antigravity-zip <路徑>] [--antigravity-sha256-list <路徑>] [--report-dir <路徑>]';
 
@@ -87,6 +88,7 @@ export function parseArgs(argv) {
     throw new ExitError(EXIT_INPUT, '--i-know-this-is-a-test 只能與 --fault-after-renames 併用');
   }
   if (command === 'check' && fault !== null) throw new ExitError(EXIT_INPUT, 'check 不接受 --fault-after-renames');
+  if (command === 'check' && opts['--extract-overrides']) throw new ExitError(EXIT_INPUT, 'check 不接受 --extract-overrides');
   return { command, opts, fault };
 }
 
@@ -236,11 +238,25 @@ export async function main(argv, deps = {}) {
       opts['--archive-root'] === undefined
         ? fs
         : withArchiveFallback(fs, { dropboxRoot: resolve(String(dropbox)), archiveRoot: resolve(String(opts['--archive-root'])), map: curated.archivedDirs?.map ?? {} });
-    const plan = await buildPlan({ fs: planFs, repoRoot, schema, curated, dropboxRoot: dropbox === undefined ? null : resolve(String(dropbox)), gitShow: deps.gitShow ?? realGitShow(repoRoot), antigravity, asOf: opts['--as-of'] === undefined ? null : String(opts['--as-of']) });
+    // --extract-overrides：以空覆寫重建，再把與 repo 清冊的差異寫回覆寫資料檔
+    const extract = opts['--extract-overrides'] === true;
+    let overrides = curated.overridesFile ? JSON.parse(readFileSync(join(SCRIPT_DIR, curated.overridesFile), 'utf8')) : null;
+    if (extract && overrides) overrides = { ...overrides, entries: {} };
+    const plan = await buildPlan({ overrides,fs: planFs, repoRoot, schema, curated, dropboxRoot: dropbox === undefined ? null : resolve(String(dropbox)), gitShow: deps.gitShow ?? realGitShow(repoRoot), antigravity, asOf: opts['--as-of'] === undefined ? null : String(opts['--as-of']) });
     const validateDoc = (/** @type {string} */ name, /** @type {any} */ doc) => {
       if (!validate(doc)) throw new ExitError(EXIT_FINDING, `${name} 未通過 schema 驗證：${ajv.errorsText(validate.errors, { dataVar: 'doc' }).slice(0, 600)}`);
     };
     for (const f of plan.files) validateDoc(f.rel, f.doc);
+
+    // 重抽覆寫資料：只寫覆寫資料檔，不動登錄與證據
+    if (extract) {
+      if (!overrides) throw new ExitError(EXIT_INPUT, '策展表未指定 overridesFile');
+      const entries = await extractOverrides(plan.files, async (rel) => JSON.parse((await fs.readFile(join(repoRoot, rel))).toString('utf8')));
+      writeFileSync(join(SCRIPT_DIR, curated.overridesFile), `${JSON.stringify({ ...overrides, entries }, null, 2)}\n`);
+      for (const f of plan.findings) err(`發現問題：${f}`);
+      out(`已寫入覆寫資料：${Object.keys(entries).length} 筆`);
+      return EXIT_OK;
+    }
 
     // S4 機密掃描／內嵌圖片命中：整批停止（Q16 A），只寫中止報告
     if (plan.s4?.blocked.length > 0) {

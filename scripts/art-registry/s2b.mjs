@@ -73,9 +73,20 @@ export async function applyS2b({ byCollection, s2b, repoRoot, fs, gitShow, findi
   const d13Rows = [];
   const d = s2b.d13;
   const poses = byCollection[d.collection] ?? [];
-  if (poses.length !== d.expectedCount) findings.push(`S2b D13：${d.collection} 預期 ${d.expectedCount} 筆，實際 ${poses.length} 筆`);
+  // D3②：原版姿勢綁 d.commit；之後新增者改綁各自入庫 commit（不追認 PO 核准）
+  const intakeOf = (/** @type {any} */ e) => (d.intake ?? []).find((/** @type {any} */ g) => new RegExp(g.match).test(e.output.file.split('/').pop()));
+  const originals = poses.filter((e) => !intakeOf(e));
+  if (originals.length !== d.expectedCount) findings.push(`S2b D13：${d.collection} 預期原版 ${d.expectedCount} 筆，實際 ${originals.length} 筆`);
   if (!gitShow) throw new Error('D13 需要 git 查詢能力（gitShow）');
-  for (const e of poses) {
+  for (const g of d.intake ?? []) {
+    const added = poses.filter((e) => intakeOf(e) === g);
+    if (added.length !== g.expectedCount) findings.push(`S2b D13：入庫 ${g.commit.slice(0, 8)} 預期 ${g.expectedCount} 筆，實際 ${added.length} 筆`);
+    for (const e of added) {
+      const blob = await gitShow(g.commit, e.output.file);
+      if (!blob || sha256Hex(blob) !== e.output.sha256) findings.push(`S2b D13：${e.output.file} 與入庫 commit ${g.commit} 內容不一致`);
+    }
+  }
+  for (const e of originals) {
     const blob = await gitShow(d.commit, e.output.file);
     if (!blob) {
       findings.push(`S2b D13：${e.output.file} 在 commit ${d.commit} 不存在`);
@@ -113,7 +124,7 @@ export async function applyS2b({ byCollection, s2b, repoRoot, fs, gitShow, findi
       const hit = rule.keyPrefixes === undefined && rule.keys === undefined
         ? true
         : (rule.keyPrefixes ?? []).some((/** @type {string} */ p) => key.startsWith(p)) || (rule.keys ?? []).includes(key);
-      if (!hit) continue;
+      if (!hit || (rule.excludeKeys ?? []).includes(key)) continue;
       if (e.status === 'reserved') {
         findings.push(`S2b D8：${e.assetId} 被多條規則命中`);
         continue;
