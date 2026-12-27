@@ -21,7 +21,7 @@
 | [十五、`#335`（`#333`）](#sec-335) | [#335](https://github.com/blissjoy/shinuan/issues/335) | `CLOSED` / 定稿（2026-12-24 入庫） | 房間背景重畫（日／夜）＋5 種家具零件化（微立體繪本風，`batch-335-room-3d`） | 7 張（7 段 Prompt） |
 | [十四、`#331`（`#292` 階段 3）](#sec-331) | [#331](https://github.com/blissjoy/shinuan/issues/331) | `CLOSED` / 定稿（2026-12-25 入庫） | 側面走路全品種變體補圖（頭型／耳型／眼型／體型／短腿／尾型，`batch-292-stage3-variants`） | 28 張（28 段 Prompt） |
 | [十三、`#314`（`#292` 階段 2）](#sec-314) | [#314](https://github.com/blissjoy/shinuan/issues/314) | `CLOSED` / 定稿（2026-12-23 入庫） | 側面走路＋轉身切換 階段 2 花色 Mask 補完（含追加 `pose_turn_15`，`batch-292-stage2-masks`） | 31 張（31 段 Prompt） |
-| [十二、`#313`（`#292` 階段 1）](#sec-313) | [#313](https://github.com/blissjoy/shinuan/issues/313) | `CLOSED` / 定稿（2026-12-23 入庫） | 側面走路＋轉身切換 階段 1 母片與轉身過渡幀（含 Comment #3 追加 `pose_turn_15` 與 `side_tail` v2，`batch-292-stage1`） | 23 張＋4 段追加／重抽 Prompt |
+| [十二、`#313`（`#292` 階段 1）](#sec-313) | [#313](https://github.com/blissjoy/shinuan/issues/313) | `CLOSED` / 定稿（2026-12-23 入庫） | 側面走路＋轉身切換 階段 1 母片與轉身過渡幀（含 Comment #3 追加 `pose_turn_15` 與 `side_tail` v2，`batch-292-stage1`） | 25 張（1 基準貓＋24 張生圖，含 Comment #3 追加／重抽 Prompt） |
 | [十一、`#262`（`#308`／`#309`）](#sec-262) | [#308](https://github.com/blissjoy/shinuan/issues/308) / [#309](https://github.com/blissjoy/shinuan/issues/309) | 定稿收錄（2026-12-22 入庫） | PR-B 新身體姿勢 `pose_loaf`／`pose_play`／`pose_side_sleep`（#308）與 `pose_stretch`（#309）：毛底、線稿與 5 款花色遮罩（沿用 `#260` 第 8／9 批流程；`batch-262`） | 28 張（28 段 Prompt） |
 | [二、`#260`](#sec-260) | [#260](https://github.com/blissjoy/shinuan/issues/260) | 定稿收錄 | 三大桌面姿勢重繪毛底／線稿（`batch-08-redraw`，6 張）與花色遮罩（`batch-09-redraw`，15 張）；**正式取代已廢棄之 `#250` 舊 `batch-08`/`batch-09`** | 21 張（含 3 組 Step 1→Step 2 完整譜系，共 24 段 Prompt） |
 | [三、`#275`](#sec-275) | [#275](https://github.com/blissjoy/shinuan/issues/275) | `CLOSED` / 定稿 | 全系統耳／四肢／尾補齊花色遮罩（`batch-11` 前肢 12 ＋ `batch-12` 耳朵 24 ＋ `batch-13` 後肢 12 ＋ `batch-14` 尾巴 20） | 68 張（68 段 Prompt） |
@@ -3667,9 +3667,9 @@ Generate a 1024x1024 square 2D game VFX sprite: a single soft, fluffy storybook 
 
 ### 驗收與後續銜接
 
-1. **階段 1 生圖完成條件：** PO 於交接區 `art-assets/batches/batch-292-stage1/` 存齊上述 0-0、1-1～1-3、2-1～2-8（共 23 張；3-1 可選）後，通知總指揮執行批次品質檢查與總覽圖（`preview-batch-292-stage1.png`）產出。
+1. **階段 1 生圖完成條件：** PO 於交接區 `art-assets/batches/batch-292-stage1/` 存齊上述 0-0、1-0～1-3（含 2026-12-22 追加之 `1-0-A/B` `pose_turn_15`）、2-1～2-8（共 1 基準貓 ＋ 24 張生圖 ＝ 25 張；3-1 可選）後，通知總指揮執行批次品質檢查與總覽圖（`preview-batch-292-stage1.png`）產出。
 2. **階段 1 進 Rive 驗證（銜接 #292）：** 拆層去背＋腳本衍生 `side_arm_far`／`side_leg_far` 後，先進 Rive 跑 0.35× 慢動作目視確認轉身順暢度與步態。
-3. **階段 2（另行啟動）：** 確認無需加第 4 張中間幀或改輪廓後，再以定案輪廓補齊 26 張花色 mask（`pose_turn_34`、`pose_turn_profile`、`pose_side_crouch`、`side_torso`、`side_head`），達成完整 55 檔入庫。
+3. **階段 2（另行啟動）：** 確認定案輪廓後補齊花色 mask（原訂 26 張，2026-12-22 依 D11 追加 `pose_turn_15` 5 張後合計 31 張，詳見第十三章 `#314`）。
 
 ### 追加定稿 Prompt（來源：#313 Comment #3）
 
