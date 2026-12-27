@@ -358,6 +358,13 @@ class DesktopBehaviorEngine internal constructor(
     request(BridgeRequestReason.TOUCH, listOf(BridgeStimulus.Touch(region)))?.let { touchSeqs.add(it) }
   }
 
+  /** 目前姿勢的貓身邊界框，取值與 [onTap] 相同；沒有量測資料的姿勢為 null。 */
+  internal fun catBounds(): CatBounds? =
+    catBounds(
+      body, playback.num("coreAnimIndex"), playback.num("localMotionIndex"), motion?.facing ?: 1,
+      tailState = playback.num("tailStateIndex"),
+    )
+
   /** App 端回覆（JSON）。過時、逾時或無效的回覆由 [client] 丟棄。 */
   fun onBridgeReply(json: String) {
     val outcome = client.onReply(json)

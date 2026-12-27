@@ -14,6 +14,7 @@ import android.content.res.Configuration
 import android.database.ContentObserver
 import android.graphics.PixelFormat
 import android.graphics.Rect
+import android.graphics.Region
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -124,6 +125,9 @@ class CatOverlayService : Service() {
   private var tickScheduled = false
   private var lastTickNs = 0L
   private var sizePx = 0
+  /** 最近一次套用可觸控範圍的視窗與範圍；視窗重建後對象不同，會自動重新套用。 */
+  private var touchableSurface: Any? = null
+  private var touchableArea: TouchArea? = null
   private var calibration: GridCalibrationOverlay? = null
   private var lastScreenW = 0
   private var lastScreenH = 0
@@ -182,6 +186,7 @@ class CatOverlayService : Service() {
             runCatching { e.recoverAfterError() }
           }
           applyEnginePosition(e)
+          applyTouchableArea(e)
           if (e.shouldGoHome(touchController?.isPressed == true)) goHomeToFeed()
         }
       } catch (t: Throwable) {
@@ -299,6 +304,20 @@ class CatOverlayService : Service() {
     val x = (e.centerX - sizePx / 2f).toInt()
     val y = catWindowTop(e.footY, e.liftPx, sizePx)
     touchController?.moveTo(x, y)
+  }
+
+  /**
+   * 只讓目前姿勢的貓身邊界框接收觸控，框外的透明處交給底下的 App（#264）。拖曳中也會更新：觸控對象在按下時就已決定，不影響進行中的手勢。
+   * 系統自 Android 13（API 33）才提供此功能，較舊的版本維持整個視窗接收觸控。
+   */
+  private fun applyTouchableArea(e: DesktopBehaviorEngine) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+    val surface = rootView?.rootSurfaceControl ?: return // 視窗尚未附著，下一幀再試
+    val area = e.catBounds()?.let { touchArea(it, sizePx) }
+    if (surface === touchableSurface && area == touchableArea) return // 每次設定都會觸發重新排版，沒變就不呼叫
+    surface.setTouchableRegion(area?.let { Region(it.left, it.top, it.right, it.bottom) })
+    touchableSurface = surface
+    touchableArea = area
   }
 
   override fun onConfigurationChanged(newConfig: Configuration) {
