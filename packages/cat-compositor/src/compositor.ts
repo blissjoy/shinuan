@@ -38,7 +38,7 @@ import {
   type SlotName,
 } from './constants';
 import { brightensHead, headTone, liftedNoseColor } from './display-colors';
-import { chinFadeMask, fadesChin, fraysPose, fraysSide, furEdgeMask } from './mask-edges';
+import { HEAD_FRAY_UNTIL, chinFadeMask, fadesChin, fraysPose, fraysSide, furEdgeMask, placeSidePatch, silhouetteDistance } from './mask-edges';
 import {
   buildCacheKeyPayload,
   resolveVisualOptions,
@@ -930,7 +930,7 @@ function composeSideSlots(
     baseLayer: string,
     base: ColorLut,
     steps: ReadonlyArray<readonly [string, ColorLut, number]>,
-    frays = false,
+    frays = 0,
   ): RgbaImage => {
     const masks = new Map<string, RgbaImage>();
     for (const [name] of steps) {
@@ -939,12 +939,17 @@ function composeSideSlots(
     }
     const plan = buildTintPlan(need(`${key}__${baseLayer}`), need(`${key}__linework`), masks);
     const out = plan.template.slice();
+    let distance: Int32Array | undefined;
+    const until = key.startsWith('side_head') ? HEAD_FRAY_UNTIL : undefined;
     const active = steps.flatMap(([name, lut, strength]) => {
       const mask = plan.masks.get(name);
       if (!mask) return [];
-      // 色塊的直線邊緣改成毛邊（#391）。
-      const shown = frays ? furEdgeMask(plan.width, plan.height, plan.template, plan.offsets, mask) : mask;
-      return [{ lut, mask: shown, strength }];
+      // 色塊先對齊位置（#395），直線邊緣再改成毛邊（#391）。
+      if (!frays || name === 'mask_nose') return [{ lut, mask, strength }];
+      const { width, height, template, offsets } = plan;
+      distance ??= silhouetteDistance(width, height, template);
+      const placed = placeSidePatch(key, name, width, height, offsets, mask);
+      return [{ lut, mask: furEdgeMask(width, height, template, offsets, placed, frays, until, distance), strength }];
     });
     runSteps(plan, out, base, active);
     return finish(plan, out);

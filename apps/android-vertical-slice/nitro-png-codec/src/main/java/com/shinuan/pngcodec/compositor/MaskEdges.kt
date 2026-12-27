@@ -14,7 +14,7 @@ internal object MaskEdges {
     coatPattern == "bicolor_tuxedo" && head == "standard_round"
 
   /** 每個像素到輪廓外最近像素的 3-4 倒角距離（像素 × 3）；圖框外不算輪廓外。只讀 [TintPlan.template] 的 Alpha。 */
-  private fun silhouetteDistance(plan: TintPlan): IntArray {
+  fun silhouetteDistance(plan: TintPlan): IntArray {
     val width = plan.width
     val height = plan.height
     val d = IntArray(width * height) { if ((plan.template[it * 4 + 3].toInt() and 0xFF) < 128) 0 else 1 shl 20 }
@@ -61,9 +61,62 @@ internal object MaskEdges {
   fun fraysPose(coatPattern: String, variant: String): Boolean =
     (coatPattern == "calico" || coatPattern == "tortoiseshell") && variant == "pose_loaf"
 
-  /** 側面身體（含轉身與蹲伏）與尾巴的色塊是直線多邊形；腳的色塊要與身體相接、頭與耳本來就是毛邊，都不處理。 */
-  fun fraysSide(coatPattern: String, part: String): Boolean =
-    (coatPattern == "calico" || coatPattern == "tortoiseshell") && (part == "side_torso" || part == "side_tail")
+  /** 側面臉頰的色塊本來就是毛邊，再錯開會糊掉：頭部只處理到這個高度（1024 座標）。 */
+  const val HEAD_FRAY_UNTIL = 570
+
+  /** 側面三花與玳瑁的色塊是直線多邊形或正圓；回傳毛束大小（骨架縮小顯示的零件放大毛束，#395），0 為不處理。 */
+  fun fraysSide(coatPattern: String, part: String): Double = when {
+    coatPattern != "calico" && coatPattern != "tortoiseshell" -> 0.0
+    part == "side_torso" || part == "side_tail" -> 1.0
+    part == "side_head" -> 1.3
+    part.startsWith("side_arm") || part.startsWith("side_leg") -> 2.0
+    else -> 0.0
+  }
+
+  /**
+   * 側面色塊的位置修正（#395）；不需修正時原樣回傳。[key] 為 `零件__變體`。
+   * 標準圓頭朝右：頭頂與臉頰的色塊之間補回白毛。短腿近側腳：遮罩上半是身體色塊的延伸，上移才會與身體相接。
+   */
+  fun placeSidePatch(key: String, maskName: String, plan: TintPlan, mask: ByteArray): ByteArray {
+    val width = plan.width
+    val unit = width / 1024.0
+    if (key == "side_head__standard_round" && maskName == "mask_calico_patch_a") {
+      return ByteArray(mask.size) { j ->
+        val y = (plan.offsets[j] / 4 / width + 0.5) / unit
+        val t = minOf(1.0, maxOf(0.0, (Math.abs(y - 492) - 12) / (30 - 12)))
+        Math.floor((mask[j].toInt() and 0xFF) * t + 0.5).toInt().toByte()
+      }
+    }
+    // 短腿近側腳的遮罩上半是身體色塊的延伸，但腳比原圖低，會在身體下緣多出一條色帶（1024 座標）。
+    val leg = key == "side_leg_near__short_legs"
+    if (!leg && key != "side_arm_near__short_legs") return mask
+    fun ramp(v: Double) = minOf(1.0, maxOf(0.0, v / 30))
+    if (maskName == "mask_calico_patch_a") {
+      // 橘塊在界線以上不上色。
+      val drop = if (leg) 660 else 590
+      return ByteArray(mask.size) { j ->
+        val y = (plan.offsets[j] / 4 / width + 0.5) / unit
+        Math.floor((mask[j].toInt() and 0xFF) * ramp(y - drop) + 0.5).toInt().toByte()
+      }
+    }
+    if (!leg) return mask
+    // 後腳深色塊上移與身體相接；界線以下是小腿自己的色塊，不移動。
+    val lift = Math.floor(118 * unit).toInt()
+    val grid = ShortArray(width * plan.height) { -1 }
+    for (j in mask.indices) grid[plan.offsets[j] / 4] = (mask[j].toInt() and 0xFF).toShort()
+    return ByteArray(mask.size) { j ->
+      val p = plan.offsets[j] / 4
+      val v = mask[j].toInt() and 0xFF
+      val y = (p / width + 0.5) / unit
+      // 界線由左側（緊接小腿色塊）的 640 斜降到 690；玳瑁的遮罩沒有小腿色塊，整塊上移。
+      val x = (p % width + 0.5) / unit
+      val cut = if (maskName == "mask_tortoiseshell") 1024.0 else 640 + 50 * minOf(1.0, maxOf(0.0, (x - 430) / 60))
+      val from = if (p + lift * width < grid.size) grid[p + lift * width].toInt() else 0
+      // 來源落在線稿或輪廓外：色塊內部沿用原值，下緣留白。
+      val moved = if (from >= 0) from else if (y < 500) v else 0
+      Math.floor(maxOf(moved * ramp(cut - y - 118), v * ramp(y - cut)) + 0.5).toInt().toByte()
+    }
+  }
 
   /** 雜訊表（256 格，0..1）：固定種子的線性同餘數列，兩端結果相同。 */
   private val noiseTable = DoubleArray(256).also { table ->
@@ -91,15 +144,14 @@ internal object MaskEdges {
 
   /**
    * 色塊邊緣改成順毛的毛邊：取樣位置沿毛流方向以細長雜訊錯開，再加上低頻起伏打散直邊與正圓。
-   * 越靠近輪廓錯開越少，輪廓邊不會缺角。
+   * 越靠近輪廓錯開越少，輪廓邊不會缺角。[size] 為毛束大小倍率；[until]（1024 座標）以下逐漸不錯開；同一張圖有多個遮罩時傳入 [d] 共用距離。
    */
-  fun furEdgeMask(plan: TintPlan, mask: ByteArray): ByteArray {
-    val d = silhouetteDistance(plan)
+  fun furEdgeMask(plan: TintPlan, mask: ByteArray, size: Double = 1.0, until: Int = 9999, d: IntArray = silhouetteDistance(plan)): ByteArray {
     val width = plan.width
     val height = plan.height
     val grid = ShortArray(width * height) { -1 }
     for (j in mask.indices) grid[plan.offsets[j] / 4] = (mask[j].toInt() and 0xFF).toShort()
-    val unit = width / 1024.0
+    val unit = width / 1024.0 * size
     val range = 90 * 3 * unit
     return ByteArray(mask.size) { j ->
       val p = plan.offsets[j] / 4
@@ -108,7 +160,7 @@ internal object MaskEdges {
       // 毛流方向 (0.6, 0.8)：across 為跨毛束、along 為沿毛束的座標。
       val across = 0.8 * x - 0.6 * y + 1024
       val along = 0.6 * x + 0.8 * y
-      val k = minOf(1.0, d[p] / range)
+      val k = minOf(1.0, d[p] / range) * minOf(1.0, maxOf(0.0, (until - p / width / (width / 1024.0)) / 60))
       val strand = noise(across / 10, along / 90, 0) * 14 + noise(across / 5, along / 60, 71) * 9
       val dx = (noise(x / 65, y / 65, 57) * 24 + 0.6 * strand) * k
       val dy = (noise(x / 65, y / 65, 190) * 24 + 0.8 * strand) * k

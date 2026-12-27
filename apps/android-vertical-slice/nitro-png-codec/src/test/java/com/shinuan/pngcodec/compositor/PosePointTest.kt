@@ -153,8 +153,15 @@ class PosePointTest {
           assertSame("edge_${coat}_$slot", img)
           compared++
         }
+        // #395 NB-4：標準圓頭與短腿近側腳的色塊位置。
+        val short = posed.copy(head = "standard_round", body = "short_legs")
+        engine.composeStageSlots("short_$coat", short, includeSideSlots = true, sideAssets = side) { slot, img ->
+          if (slot !in listOf("slot_side_head_right", "slot_side_head_left", "slot_side_leg_near", "slot_side_arm_near")) return@composeStageSlots
+          assertSame("edge_short_${coat}_$slot", img)
+          compared++
+        }
       }
-      assertEquals(11, compared)
+      assertEquals(19, compared)
     }
   }
 

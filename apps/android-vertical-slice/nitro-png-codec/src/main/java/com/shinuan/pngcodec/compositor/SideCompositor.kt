@@ -34,8 +34,8 @@ internal class SideCompositor(
   private fun need(name: String): RgbaImage =
     layer(name) ?: throw CompositorException(CompositorErrorCodes.ASSET_MISSING, "cat-compositor：側面零件清單沒有 $name")
 
-  /** [steps] 依序套用；沒有該遮罩時略過。[frays] 時色塊的直線邊緣改成毛邊（#391）。 */
-  private fun tint(key: String, baseLayer: String, base: ColorLut, steps: List<Step>, frays: Boolean = false): RgbaImage {
+  /** [steps] 依序套用；沒有該遮罩時略過。[frays] 不為 0 時色塊先對齊位置（#395），直線邊緣再改成毛邊（#391）。 */
+  private fun tint(key: String, baseLayer: String, base: ColorLut, steps: List<Step>, frays: Double = 0.0): RgbaImage {
     if (key != loadedKey) {
       loaded.clear()
       loadedKey = key
@@ -44,9 +44,20 @@ internal class SideCompositor(
     for (step in steps) layer("${key}__${step.mask}")?.let { masks[step.mask] = it }
     val plan = buildTintPlan(need("${key}__$baseLayer"), need("${key}__linework"), masks)
     val out = plan.template.copyOf()
+    val until = if (key.startsWith("side_head")) MaskEdges.HEAD_FRAY_UNTIL else 9999
+    val distance by lazy(LazyThreadSafetyMode.NONE) { MaskEdges.silhouetteDistance(plan) }
     runSteps(
       plan, out, base,
-      steps.mapNotNull { step -> plan.masks[step.mask]?.let { TintStep(step.lut, if (frays) MaskEdges.furEdgeMask(plan, it) else it, step.strength) } },
+      steps.mapNotNull { step ->
+        plan.masks[step.mask]?.let {
+          val shown = if (frays > 0 && step.mask != "mask_nose") {
+            MaskEdges.furEdgeMask(plan, MaskEdges.placeSidePatch(key, step.mask, plan, it), frays, until, distance)
+          } else {
+            it
+          }
+          TintStep(step.lut, shown, step.strength)
+        }
+      },
     )
     return RgbaImage(plan.width, plan.height, out)
   }
