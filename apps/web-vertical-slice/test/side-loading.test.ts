@@ -8,6 +8,7 @@ import { basename, join } from 'node:path';
 import type { KittenView } from '@shinuan/adoption-flow';
 import {
   ALL_STAGE_SLOT_NAMES,
+  FACE_LINE_SLOT_NAMES,
   SIDE_LAYER_NAMES,
   SIDE_SLOT_NAMES,
   createCatCompositor,
@@ -115,6 +116,8 @@ let long512: Record<string, string>;
 
 beforeAll(async () => {
   await getPool();
+  // 臉部線稿原圖單例先載入，之後各案例只計側面與正面的下載。
+  await service.faceLineSlotsFor(SHORT);
   short1024 = await expected(SHORT, 1024);
   long512 = await expected(LONG, 512);
 }, 180_000);
@@ -134,7 +137,7 @@ describe('關閉（預設）', () => {
     expect(images.sideSlots).toEqual([]);
     expect(images.slots.map((s: { slot: string }) => s.slot)).toEqual([...ALL_STAGE_SLOT_NAMES]);
     expect(text(images.slots)).toEqual(pick(short1024, ALL_STAGE_SLOT_NAMES));
-    expect(await getStageSlots(SHORT)).toBe(images.slots);
+    expect(await getStageSlots(SHORT)).toEqual([...images.slots, ...images.faceSlots]);
     await getCardImageUrl(SHORT);
     expect(sideFetches()).toEqual([]);
   }, 60_000);
@@ -374,9 +377,62 @@ describe('合成與編碼期間換貓或重置（NB-1）', () => {
   }, 60_000);
 });
 
+describe('臉部線稿（#395）', () => {
+  const FILES = FACE_LINE_SLOT_NAMES.map((n) => `${n}.png`);
+  const faceFetches = (): string[] => io.fetched.filter((f) => FILES.includes(f)).sort();
+  type Face = { slot: string; pngBytes: Uint8Array };
+  /** 重新載入模組，讓原圖單例回到未載入狀態。 */
+  async function freshService() {
+    vi.resetModules();
+    const s = await import(SERVICE_PATH);
+    io.fetched.length = 0;
+    return s;
+  }
+
+  it.each([false, true])('側面 enabled=%s：9 張齊全，位元組等於原始檔', async (enabled) => {
+    const { faceSlots } = (await getStageImages(SHORT, { enabled })) as { faceSlots: Face[] };
+    expect(faceSlots.map((s) => s.slot)).toEqual([...FACE_LINE_SLOT_NAMES]);
+    for (const s of faceSlots) expect(Buffer.from(s.pngBytes).equals(readFileSync(PATHS.get(`${s.slot}.png`)!)), s.slot).toBe(true);
+  }, 60_000);
+
+  it('換貓與重置：共用同一份位元組，不重複下載也不累加', async () => {
+    const a = (await getStageImages(SHORT)).faceSlots as Face[];
+    const b = (await getStageImages(LONG)).faceSlots as Face[];
+    releaseComposeCaches();
+    const c = (await getStageImages(SHORT)).faceSlots as Face[];
+    for (const other of [b, c]) {
+      expect(other).toHaveLength(9);
+      other.forEach((s, i) => expect(s.pngBytes).toBe(a[i]!.pngBytes));
+    }
+    expect(faceFetches()).toEqual([]);
+  }, 60_000);
+
+  it('同時要求只下載一次；缺一張即失敗並指出檔名，修好後可重試', async () => {
+    const s = await freshService();
+    const victim = 'mouth_expr__yawn__linework.png';
+    io.onFetch = async (file) => {
+      if (file === victim) throw new Error('HTTP 404');
+    };
+    await expect(s.faceLineSlotsFor(SHORT)).rejects.toMatchObject({ phase: 'asset-fetch', message: expect.stringContaining(victim) });
+    await expect(s.getStageImages(SHORT)).rejects.toMatchObject({ phase: 'asset-fetch', message: expect.stringContaining(victim) });
+    io.onFetch = async () => undefined;
+    io.fetched.length = 0;
+    await Promise.all([s.faceLineSlotsFor(SHORT), s.faceLineSlotsFor(LONG)]);
+    expect(faceFetches()).toEqual([...FILES].sort());
+  }, 60_000);
+
+  it('對照表沒有這張：指出檔名', async () => {
+    const { loadFaceLineSlots } = await import('../src/compositing/kitten-compositor');
+    await expect(loadFaceLineSlots({ files: {}, fetchBytes: async () => new Uint8Array() })).rejects.toMatchObject({
+      phase: 'asset-fetch',
+      message: expect.stringContaining('找不到臉部線稿'),
+    });
+  });
+});
+
 describe('D3 舞台入口與側面退回（派工包 §5.4）', () => {
   const nameOf = (s: { slot: string }): string => s.slot;
-  const front = [...ALL_STAGE_SLOT_NAMES] as string[];
+  const front = [...ALL_STAGE_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES] as string[];
   const all = [...front, ...SIDE_SLOT_NAMES] as string[];
   beforeEach(() => {
     SIDE_FALLBACK_LOG.length = 0;
@@ -455,7 +511,7 @@ describe('D3 舞台入口與側面退回（派工包 §5.4）', () => {
 
   const fake = (names: readonly string[]) => names.map((slot) => ({ slot }));
 
-  it('舞台載入 44 槽失敗：只帶正面重新載入一次', async () => {
+  it('舞台載入 53 槽失敗：只帶正面與 9 張臉部線稿重新載入一次', async () => {
     const calls: string[][] = [];
     const value = await mountWithSideFallback(fake(all), async (s: { slot: string }[]) => {
       calls.push(s.map(nameOf));
@@ -464,6 +520,7 @@ describe('D3 舞台入口與側面退回（派工包 §5.4）', () => {
     }, () => false);
     expect(value).toBe('ok');
     expect(calls).toEqual([all, front]);
+    expect([all.length, front.length]).toEqual([53, 33]);
     expect(SIDE_FALLBACK_LOG).toHaveLength(1);
   });
 

@@ -13,6 +13,7 @@
 //   (b3)～(b6) packages/motion-physics（#324）：src 零禁用 API；import 僅允許套件 src 內相對路徑與 @shinuan/contracts；
 //       runtime 依賴僅 @shinuan/contracts、exports 恰為 . 與 ./orchestration；缺目錄／package.json 即失敗；game-core 不得 import motion-physics。
 //   (b7) 資產登錄列出的側面圖檔都必須存在（#292）；清單直接取自登錄，不另列檔名。
+//   (b8) `.riv` 必備的 9 張嘴線與閉眼線圖檔都必須存在（#395）。
 //   (c) Master PRD 標題必為 `Master PRD v2.1.38`，且檔案為 UTF-8 無 BOM。
 //
 // 限制：本腳本為零依賴之字串／正規表示式掃描，非 TypeScript AST 分析；誤判方向設計為「多報」而非漏報。
@@ -768,10 +769,37 @@ export function checkOverlayKotlinNoL1(repoRoot) {
 
 export const RIV_MANIFEST_RELATIVE_PATH = 'assets/rive/shinuan_cat_core.manifest.json';
 
+/** `.riv` 必備的 9 張嘴線與閉眼線（#395），順序即 assetId 45..53，與 cat-compositor 的 FACE_LINE_SLOT_NAMES 相同。 */
+export const FACE_LINE_FILES = Object.freeze(
+  [
+    ['exotic_flat_face', 'mouth_expr__smile__linework'],
+    ['exotic_flat_face', 'mouth_expr__blep_tongue__linework'],
+    ['exotic_flat_face', 'mouth_expr__eat_open__linework'],
+    ['exotic_flat_face', 'mouth_expr__grumpy_frown__linework'],
+    ['shared_variants', 'mouth_expr__hiss_angry__linework'],
+    ['shared_variants', 'mouth_expr__yawn__linework'],
+    ['exotic_flat_face', 'eyelid_expr__happy_squint__linework'],
+    ['exotic_flat_face', 'eyelid_expr__sleep_closed__linework'],
+    ['shared_variants', 'eyelid_expr__sleepy_half__linework'],
+  ].map(([dir, name]) => Object.freeze({ name, file: `assets/cats/${dir}/${name}.png` })),
+);
+
+/**
+ * 核對 9 張嘴線與閉眼線圖檔都存在，缺檔逐一列出（不丟例外）。
+ * @param {string} repoRoot
+ * @returns {{ check: string, ok: boolean, details: string[] }}
+ */
+export function checkFaceLineFiles(repoRoot) {
+  const details = FACE_LINE_FILES.filter(({ file }) => !statSync(join(repoRoot, file), { throwIfNoEntry: false })?.isFile()).map(
+    ({ file }) => `missing ${file}.`,
+  );
+  return { check: 'face line files exist (9 required)', ok: details.length === 0, details };
+}
+
 /**
  * 核對 `assets/rive/shinuan_cat_core.manifest.json` 與其對應的實體 `.riv`（`file`、`versionedFile`）：
  * manifest 必須存在且可解析；sha256 為 64 碼小寫十六進位；version 為 sha256 前 12 碼；
- * 兩個實體檔皆存在且 size／SHA-256 逐一相符；20 槽（17 基本＋3 姿勢）assetId 為 1..20、uniqueName 為 `<name>-<assetId>`。
+ * 兩個實體檔皆存在且 size／SHA-256 逐一相符；53 槽 assetId 為 1..53、uniqueName 為 `<name>-<assetId>`，最後 9 槽依序為 FACE_LINE_FILES。
  * 任一不符一律失敗（fail-closed）。
  * @param {string} repoRoot
  * @returns {{ check: string, ok: boolean, details: string[] }}
@@ -806,13 +834,16 @@ export function checkRivManifest(repoRoot) {
     details.push('versionedFile must be "shinuan_cat_core.<version>.riv".');
   }
   const slots = manifest.slots;
-  if (!Array.isArray(slots) || slots.length !== 44) {
-    details.push('slots must contain exactly 44 entries (17 base + 7 pose + 20 side slots; #252, #262, #292).');
+  if (!Array.isArray(slots) || slots.length !== 53) {
+    details.push('slots must contain exactly 53 entries (17 base + 7 pose + 20 side + 9 face line slots; #252, #262, #292, #395).');
   } else {
     slots.forEach((s, i) => {
       if (!s || s.assetId !== i + 1 || s.uniqueName !== `${s.name}-${i + 1}`) {
         details.push(`slots[${i}] must have assetId ${i + 1} and uniqueName "<name>-${i + 1}".`);
       }
+    });
+    FACE_LINE_FILES.forEach(({ name }, i) => {
+      if (slots[44 + i]?.name !== name) details.push(`slots[${44 + i}] must be ${name}.`);
     });
   }
   if (!Array.isArray(manifest.vmProperties) || manifest.vmProperties.length !== 14) {
@@ -984,7 +1015,7 @@ function isDirectRun() {
 if (isDirectRun()) {
   const defaultRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const repoRoot = resolve(process.argv[2] ?? defaultRoot);
-  const results = [...runIntegrityCheck(repoRoot), ...runMotionPhysicsChecks(repoRoot), checkKotlinMotionPurity(repoRoot), checkOverlayKotlinNoL1(repoRoot), checkRivManifest(repoRoot), checkRivContractCopies(repoRoot), checkSideAssetFiles(repoRoot)];
+  const results = [...runIntegrityCheck(repoRoot), ...runMotionPhysicsChecks(repoRoot), checkKotlinMotionPurity(repoRoot), checkOverlayKotlinNoL1(repoRoot), checkRivManifest(repoRoot), checkRivContractCopies(repoRoot), checkSideAssetFiles(repoRoot), checkFaceLineFiles(repoRoot)];
   {
     const tsxCli = createRequire(import.meta.url).resolve('tsx/cli');
     const r = spawnSync(process.execPath, [tsxCli, 'apps/android-rive-spike/scripts/prepare-assets.ts', 'check-contract'], { cwd: repoRoot, encoding: 'utf8' });

@@ -167,11 +167,49 @@ export const SIDE_SLOT_ASSET_IDS: Readonly<Record<SideSlotName, number>> = Objec
   >,
 );
 
-const UNIQUE_NAME_ASSET_IDS: Readonly<Record<StageSlotName | SideSlotName, number>> = { ...STAGE_SLOT_ASSET_IDS, ...SIDE_SLOT_ASSET_IDS };
+/**
+ * 嘴線與閉眼線槽（#395 D-395-04）。順序即 `assetId` 45..53，只可往後追加；名稱等於線稿檔名（不含副檔名）。
+ * 九張永遠必備，缺任何一張都不得載入。獨立清單，不併入 `ALL_STAGE_SLOT_NAMES`。
+ */
+export const FACE_LINE_SLOT_NAMES = Object.freeze([
+  'mouth_expr__smile__linework',
+  'mouth_expr__blep_tongue__linework',
+  'mouth_expr__eat_open__linework',
+  'mouth_expr__grumpy_frown__linework',
+  'mouth_expr__hiss_angry__linework',
+  'mouth_expr__yawn__linework',
+  'eyelid_expr__happy_squint__linework',
+  'eyelid_expr__sleep_closed__linework',
+  'eyelid_expr__sleepy_half__linework',
+] as const);
+export type FaceLineSlotName = (typeof FACE_LINE_SLOT_NAMES)[number];
 
-/** 槽位 `uniqueName`（`<name>-<assetId>`，例：`slot_head-1`..`slot_pose_stretch-24`、`slot_side_chest_ruff-44`）。 */
-export function slotUniqueName(slot: StageSlotName | SideSlotName): string {
-  return `${slot}-${UNIQUE_NAME_ASSET_IDS[slot]}`;
+/** 9 張嘴線與閉眼線 `assetId`（45..53）。 */
+export const FACE_LINE_SLOT_ASSET_IDS: Readonly<Record<FaceLineSlotName, number>> = Object.freeze(
+  Object.fromEntries(
+    FACE_LINE_SLOT_NAMES.map((name, i) => [name, ALL_STAGE_SLOT_NAMES.length + SIDE_SLOT_NAMES.length + i + 1]),
+  ) as Record<FaceLineSlotName, number>,
+);
+
+/** 列出缺少的嘴線與閉眼線；空陣列＝齊全。各端載入 `.riv` 前都要檢查。 */
+export function missingFaceLineSlots(slotNames: Iterable<string>): readonly FaceLineSlotName[] {
+  const have = new Set(slotNames);
+  return FACE_LINE_SLOT_NAMES.filter((name) => !have.has(name));
+}
+
+/** `.riv` 的全部外部圖片槽，順序即 `assetId` 1..53。 */
+export const RIV_SLOT_NAMES = Object.freeze([...ALL_STAGE_SLOT_NAMES, ...SIDE_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES] as const);
+export type RivSlotName = StageSlotName | SideSlotName | FaceLineSlotName;
+
+export const RIV_SLOT_ASSET_IDS: Readonly<Record<RivSlotName, number>> = Object.freeze({
+  ...STAGE_SLOT_ASSET_IDS,
+  ...SIDE_SLOT_ASSET_IDS,
+  ...FACE_LINE_SLOT_ASSET_IDS,
+});
+
+/** 槽位 `uniqueName`（`<name>-<assetId>`，例：`slot_head-1`..`slot_pose_stretch-24`、`slot_side_chest_ruff-44`、`eyelid_expr__sleepy_half__linework-53`）。 */
+export function slotUniqueName(slot: RivSlotName): string {
+  return `${slot}-${RIV_SLOT_ASSET_IDS[slot]}`;
 }
 
 /** 帶毛零件（§2.2 A）。 */

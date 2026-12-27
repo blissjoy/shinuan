@@ -1,6 +1,6 @@
 import { deflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { SLOT_NAMES } from '@shinuan/cat-compositor';
+import { FACE_LINE_SLOT_NAMES, SIDE_SLOT_NAMES, SLOT_NAMES } from '@shinuan/cat-compositor';
 import type { CatMainVMProperties } from '@shinuan/cat-rive-bridge';
 import {
   CatVmContractError,
@@ -32,6 +32,7 @@ import {
   contractVm,
   expectRejected,
   fakeRuntime,
+  REQUIRED_NAMES,
   fullSources,
   ihdr,
   ihdrRaw,
@@ -71,13 +72,13 @@ function inputs13(over: Partial<CatMainVMProperties> = {}): CatMainVMProperties 
 // ---------------------------------------------------------------------------
 
 describe('槽位注入 prepareSlotInjection', () => {
-  it('17 個槽位全部提供且被 .riv 請求：逐槽 loaded，且 setRenderImage 實際被呼叫', async () => {
+  it('26 個必備槽位全部提供且被 .riv 請求：逐槽 loaded，且 setRenderImage 實際被呼叫', async () => {
     const { runtime } = fakeRuntime();
     const inj = await prepareSlotInjection(runtime, { sources: fullSources() });
-    const assets = SLOT_NAMES.map((s) => new FakeAsset(s));
+    const assets = REQUIRED_NAMES.map((s) => new FakeAsset(s));
     for (const a of assets) expect(inj.assetLoader(a)).toBe(true);
     const res = inj.finalize();
-    expect(res.slots).toHaveLength(17);
+    expect(res.slots).toHaveLength(26);
     for (const r of res.slots) {
       expect(r.status).toBe('loaded');
       expect(r.requestedByRiv).toBe(true);
@@ -93,7 +94,7 @@ describe('槽位注入 prepareSlotInjection', () => {
     const sources = { ...fullSources() };
     delete (sources as Record<string, unknown>)['slot_nose'];
     const inj = await prepareSlotInjection(runtime, { sources });
-    const assets = SLOT_NAMES.map((s) => new FakeAsset(s));
+    const assets = REQUIRED_NAMES.map((s) => new FakeAsset(s));
     for (const a of assets) inj.assetLoader(a);
     const res = inj.finalize();
     const nose = res.slots.find((r) => r.slot === 'slot_nose')!;
@@ -101,7 +102,7 @@ describe('槽位注入 prepareSlotInjection', () => {
     expect(nose.origin).toBeNull();
     expect(nose.reason).toMatch(/未提供/);
     expect(assets.find((a) => a.name === 'slot_nose')!.applied).toBeNull();
-    expect(res.slots.filter((r) => r.status === 'loaded')).toHaveLength(16);
+    expect(res.slots.filter((r) => r.status === 'loaded')).toHaveLength(25);
   });
 
   it('fallbackTransparentForMissing：缺圖以 1x1 透明暫代並回報 fallback／isPlaceholder', async () => {
@@ -167,6 +168,38 @@ describe('槽位注入 prepareSlotInjection', () => {
     expect(r.reason).toMatch(/setRenderImage 拋錯.*fake setRenderImage failure/);
   });
 
+  it.each(FACE_LINE_SLOT_NAMES)('缺 %s：直接拋錯，不解碼也不以透明圖暫代（#395）', async (name) => {
+    for (const drop of [(o: Record<string, unknown>) => void delete o[name], (o: Record<string, unknown>) => void (o[name] = undefined)]) {
+      const { runtime, decoded } = fakeRuntime();
+      const sources = { ...fullSources() } as Record<string, unknown>;
+      drop(sources);
+      await expect(prepareSlotInjection(runtime, { sources, fallbackTransparentForMissing: true })).rejects.toThrow(`缺 ${name}`);
+      expect(decoded).toEqual([]);
+    }
+  });
+
+  it('舊組合（只有 17 基本槽或再加側面槽，沒有嘴線與閉眼線）一律拋錯', async () => {
+    for (const names of [SLOT_NAMES, [...SLOT_NAMES, ...SIDE_SLOT_NAMES]]) {
+      const sources = Object.fromEntries(names.map((s) => [s, { pngBytes: png(s), origin: s }]));
+      await expect(prepareSlotInjection(fakeRuntime().runtime, { sources })).rejects.toThrow(/嘴線或閉眼線不完整/);
+    }
+  });
+
+  it('嘴線或閉眼線解碼失敗：createCatRiveWeb 拋錯並釋放其餘影像', async () => {
+    const bad = FACE_LINE_SLOT_NAMES[8];
+    const { runtime, unrefs } = fakeRuntime({ decodeFailsFor: new Set([bad]) });
+    await expect(createCatRiveWeb({ canvas: {}, rivBytes: new ArrayBuffer(1), slotImages: { sources: fullSources() }, runtime })).rejects.toThrow(bad);
+    expect(unrefs).toEqual(REQUIRED_NAMES.filter((n) => n !== bad));
+  });
+
+  it('.riv 沒有請求某張嘴線：報告仍列出並標為 missing', async () => {
+    const inj = await prepareSlotInjection(fakeRuntime().runtime, { sources: fullSources() });
+    const name = FACE_LINE_SLOT_NAMES[0];
+    for (const s of REQUIRED_NAMES) if (s !== name) expect(inj.assetLoader(new FakeAsset(s))).toBe(true);
+    const bad = inj.finalize().slots.filter((r) => r.status !== 'loaded');
+    expect(bad.map((r) => [r.slot, r.status])).toEqual([[name, 'missing']]);
+  });
+
   it('.riv 未請求的槽位不得被視為 loaded（回報 missing 並說明）', async () => {
     const { runtime } = fakeRuntime();
     const inj = await prepareSlotInjection(runtime, { sources: fullSources() });
@@ -190,7 +223,7 @@ describe('槽位注入 prepareSlotInjection', () => {
     const { runtime, unrefs } = fakeRuntime();
     const inj = await prepareSlotInjection(runtime, { sources: fullSources() });
     inj.dispose();
-    expect(unrefs).toHaveLength(17);
+    expect(unrefs).toHaveLength(26);
     expect(Array.from(TRANSPARENT_1X1_PNG.slice(0, 8))).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
   });
 });
@@ -443,12 +476,12 @@ describe('載入失敗清理（B-02）', () => {
     return { runtime, unrefs, cleanups: () => cleanups };
   }
 
-  it('onLoadError：cleanup 實例一次，且 17 張影像各 unref 一次', async () => {
+  it('onLoadError：cleanup 實例一次，且 26 張影像各 unref 一次', async () => {
     const c = countingRuntime('loadError');
     await expect(createCatRiveWeb({ canvas: {}, rivBytes: new ArrayBuffer(1), slotImages: { sources: fullSources() }, runtime: c.runtime })).rejects.toBeInstanceOf(CatRiveLoadError);
     expect(c.cleanups()).toBe(1);
-    expect(c.unrefs).toHaveLength(17);
-    expect(new Set(c.unrefs).size).toBe(17);
+    expect(c.unrefs).toHaveLength(26);
+    expect(new Set(c.unrefs).size).toBe(26);
   });
 
   it('逾時：cleanup 實例一次、影像各 unref 一次', async () => {
@@ -457,7 +490,7 @@ describe('載入失敗清理（B-02）', () => {
       createCatRiveWeb({ canvas: {}, rivBytes: new ArrayBuffer(1), slotImages: { sources: fullSources() }, runtime: c.runtime, loadTimeoutMs: 20 }),
     ).rejects.toThrow(/逾時/);
     expect(c.cleanups()).toBe(1);
-    expect(c.unrefs).toHaveLength(17);
+    expect(c.unrefs).toHaveLength(26);
   });
 
   it('onLoadError 在 createRive 回傳前同步觸發：仍會 cleanup 實例一次', async () => {
@@ -471,7 +504,7 @@ describe('載入失敗清理（B-02）', () => {
         return { stateMachineNames: [], viewModelInstance: null, cleanup: () => void (cleanups += 1) };
       },
     };
-    await expect(createCatRiveWeb({ canvas: {}, rivBytes: new ArrayBuffer(1), slotImages: { sources: {} }, runtime })).rejects.toBeInstanceOf(CatRiveLoadError);
+    await expect(createCatRiveWeb({ canvas: {}, rivBytes: new ArrayBuffer(1), slotImages: { sources: fullSources() }, runtime })).rejects.toBeInstanceOf(CatRiveLoadError);
     expect(cleanups).toBe(1);
   });
 
@@ -492,7 +525,7 @@ describe('載入失敗清理（B-02）', () => {
         };
       },
     };
-    await expect(createCatRiveWeb({ canvas: {}, rivBytes: new ArrayBuffer(1), slotImages: { sources: {} }, runtime })).rejects.toThrow(/init fail/);
+    await expect(createCatRiveWeb({ canvas: {}, rivBytes: new ArrayBuffer(1), slotImages: { sources: fullSources() }, runtime })).rejects.toThrow(/init fail/);
     expect(cleanups).toBe(1);
   });
 
@@ -512,7 +545,7 @@ describe('載入失敗清理（B-02）', () => {
     h.dispose();
     h.dispose();
     expect(cleanups).toBe(1);
-    expect(unrefs).toHaveLength(17);
+    expect(unrefs).toHaveLength(26);
   });
 });
 
@@ -679,7 +712,7 @@ describe('createCatRiveWeb（假 Runtime）', () => {
     await expect(
       createCatRiveWeb({ canvas: {}, rivBytes: new ArrayBuffer(1), slotImages: { sources: fullSources() }, runtime, initialBodyShapeIndex: 1 }),
     ).rejects.toBeInstanceOf(CatRiveLoadError);
-    expect(unrefs).toHaveLength(17);
+    expect(unrefs).toHaveLength(26);
   });
 
   it('Artboard 名稱不符時 diagnostics 標示 artboardMatches=false', async () => {
@@ -694,7 +727,7 @@ describe('createCatRiveWeb（假 Runtime）', () => {
     await expect(
       createCatRiveWeb({ canvas: {}, rivBytes: new ArrayBuffer(1), slotImages: { sources: fullSources() }, runtime }),
     ).rejects.toBeInstanceOf(CatRiveLoadError);
-    expect(unrefs).toHaveLength(17);
+    expect(unrefs).toHaveLength(26);
   });
 
   it('載入逾時 → 拋 CatRiveLoadError', async () => {
@@ -705,7 +738,7 @@ describe('createCatRiveWeb（假 Runtime）', () => {
       createRive: () => ({ stateMachineNames: [], viewModelInstance: null }),
     };
     await expect(
-      createCatRiveWeb({ canvas: {}, rivBytes: new ArrayBuffer(1), slotImages: { sources: {} }, runtime, loadTimeoutMs: 20 }),
+      createCatRiveWeb({ canvas: {}, rivBytes: new ArrayBuffer(1), slotImages: { sources: fullSources() }, runtime, loadTimeoutMs: 20 }),
     ).rejects.toThrow(/逾時/);
   });
 });

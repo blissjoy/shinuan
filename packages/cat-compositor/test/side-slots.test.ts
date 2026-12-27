@@ -9,11 +9,16 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { PetAppearance } from '../../contracts/src/index';
 import {
   ALL_STAGE_SLOT_NAMES,
+  FACE_LINE_SLOT_ASSET_IDS,
+  FACE_LINE_SLOT_NAMES,
   PATTERN_WHITE_HEX,
   POSE_SLOT_NAMES,
+  RIV_SLOT_ASSET_IDS,
+  RIV_SLOT_NAMES,
   SIDE_SLOT_ASSET_IDS,
   SIDE_SLOT_NAMES,
   SLOT_NAMES,
+  missingFaceLineSlots,
   slotUniqueName,
   type SideSlotName,
 } from '../src/constants';
@@ -112,6 +117,16 @@ describe('側面槽常數與素材清單', () => {
     expect(SIDE_SLOT_NAMES.at(-1)).toBe('slot_side_chest_ruff');
     expect(slotUniqueName('slot_side_chest_ruff')).toBe('slot_side_chest_ruff-44');
     expect(ALL_STAGE_SLOT_NAMES).toEqual([...SLOT_NAMES, ...POSE_SLOT_NAMES]);
+  });
+
+  it('嘴線與閉眼線 9 槽、assetId 45～53，接在側面槽之後；缺哪張就列出哪張（#395）', () => {
+    expect(FACE_LINE_SLOT_NAMES.map((n) => FACE_LINE_SLOT_ASSET_IDS[n])).toEqual([45, 46, 47, 48, 49, 50, 51, 52, 53]);
+    expect(RIV_SLOT_NAMES).toEqual([...ALL_STAGE_SLOT_NAMES, ...SIDE_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES]);
+    expect(RIV_SLOT_NAMES.map((n) => RIV_SLOT_ASSET_IDS[n])).toEqual(Array.from({ length: 53 }, (_, i) => i + 1));
+    expect(slotUniqueName('mouth_expr__smile__linework')).toBe('mouth_expr__smile__linework-45');
+    expect(slotUniqueName('eyelid_expr__sleepy_half__linework')).toBe('eyelid_expr__sleepy_half__linework-53');
+    expect(missingFaceLineSlots(RIV_SLOT_NAMES)).toEqual([]);
+    for (const name of FACE_LINE_SLOT_NAMES) expect(missingFaceLineSlots(FACE_LINE_SLOT_NAMES.filter((n) => n !== name))).toEqual([name]);
   });
 
   it('清單、別名、空遮罩與 manifest 一致', () => {

@@ -7,6 +7,7 @@
  */
 import {
   ALL_STAGE_SLOT_NAMES,
+  FACE_LINE_SLOT_NAMES,
   SIDE_SLOT_NAMES,
   SLOT_NAMES,
   composeStaticWidgetSnapshot,
@@ -23,6 +24,7 @@ import {
   type CompositorResolution,
   type CompositorWarning,
   type ExtendedVisualOptions,
+  type FaceLineSlotName,
   type PoseSlotName,
   type Rgb255,
   type RgbaImage,
@@ -298,6 +300,28 @@ export async function encodeSlots(
     }
   }
   return out;
+}
+
+export interface EncodedFaceLineSlot {
+  readonly slot: FaceLineSlotName;
+  readonly pngBytes: Uint8Array;
+  readonly origin: string;
+}
+
+/** 讀取 9 張嘴線與閉眼線的原始 PNG 位元組（不解碼、不重新編碼）；缺任一張即拋錯，不以透明圖或舊圖代替（#395 D-395-04）。 */
+export async function loadFaceLineSlots(io: Pick<AssetPoolIo, 'files' | 'fetchBytes'>): Promise<EncodedFaceLineSlot[]> {
+  return Promise.all(
+    FACE_LINE_SLOT_NAMES.map(async (slot) => {
+      const file = `${slot}.png`;
+      const url = io.files[file];
+      if (url === undefined) throw new CompositingError('asset-fetch', `找不到臉部線稿：${file}`);
+      try {
+        return { slot, pngBytes: await io.fetchBytes(url), origin: `face-line/${file}` };
+      } catch (e) {
+        throw new CompositingError('asset-fetch', `臉部線稿讀取失敗：${file}（${msg(e)}）`, e);
+      }
+    }),
+  );
 }
 
 export interface EncodedSideSlot {

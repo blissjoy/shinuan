@@ -1,6 +1,6 @@
 # rive-web-spike — Rive 貓核心資產 Web Runtime 相容性驗證頁（SHINUAN-SPIKE-RIVE-WEB，Issue #121）
 
-用 **Rive Web Runtime（`@rive-app/webgl2`）** 載入既有 `assets/rive/shinuan_cat_core.riv`，由 `@shinuan/cat-rive-web` 轉接層注入 17 個槽位圖片並驅動 `CatMainSM` 的 12 個 Input。
+用 **Rive Web Runtime（`@rive-app/webgl2`）** 載入既有 `assets/rive/shinuan_cat_core.riv`，由 `@shinuan/cat-rive-web` 轉接層注入槽位圖片（模式 A 26 槽、模式 B 33 槽，皆含必備的 9 張臉部線稿原圖）並驅動 `CatMainSM` 的 12 個 Input。
 本目錄只含驗證頁與自動化；轉接邏輯全部在 `packages/cat-rive-web/`（本頁只 import `@shinuan/cat-rive-web`、`@shinuan/cat-compositor`、`@shinuan/cat-rive-bridge`）。
 
 > 規格依據：Master PRD v2.1.31 §5.2、§7 Phase B、§8.B.3；`docs/specs/PHASE-B-RIVE-COMPOSITOR-CONTRACT.md` §2、§3；`docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md` §4.3；`docs/decisions/ADR-001-animation-engine-rive.md`。
@@ -68,7 +68,7 @@ corepack pnpm spike:rive-web:e2e ac1 ac2    # 只跑 AC-1、AC-2（約 2 分鐘�
 | 檔案 | 測試數 | 內容 |
 | --- | :---: | --- |
 | `e2e/ac1-inputs.spec.ts` | 2 | 載入、Artboard／State Machine、12 Inputs 逐一寫入與讀回、`blinkTrigger` 畫面變化、負向寫入 |
-| `e2e/ac2-slots.spec.ts` | 2 | 4 外觀 × 17 槽 × 模式 A／B 逐槽 `loaded`；移除／損毀／暫代槽位的負向診斷 |
+| `e2e/ac2-slots.spec.ts` | 2 | 4 外觀 × 模式 A 26 槽／模式 B 33 槽逐槽 `loaded`；缺臉部線稿即拒絕載入；移除／損毀／暫代槽位的負向診斷 |
 | `e2e/ac3-actions.spec.ts` | 2 | 6 支動作各寫入 3 次：斷言 `coreAnimIndex` 讀回值正確、每次合法狀態切換恰好 1 次 Runtime `statechange` 事件、非法值 6／-1 不觸發事件；另記錄 `isSleeping` 組合與其他非法值，並逐一截取各 Input 極值 |
 | `e2e/ac4-visual.spec.ts` | 4 | RAW 與 CLI 基準並排、眼皮／線稿／粉紅區、轉身與異色瞳、尾巴獨立軌 |
 | `e2e/ac5-perf.spec.ts` | 4 | 3 輪載入／FPS／持續運作基準與彙整 |
@@ -81,7 +81,7 @@ corepack pnpm spike:rive-web:e2e ac1 ac2    # 只跑 AC-1、AC-2（約 2 分鐘�
 | 路徑 | 內容 |
 | --- | --- |
 | `ac1/ac1-inputs.json` | 12 Input 逐一列表（契約型別、Runtime 型別、值域、寫入與讀回） |
-| `ac2/ac2-slots-table.json`、`ac2/ac2-negative.json` | 17 槽 × 4 外觀 × 模式 A／B 狀態表、負向測試 |
+| `ac2/ac2-slots-table.json`、`ac2/ac2-negative.json` | 4 外觀 × 模式 A 26 槽／模式 B 33 槽狀態表、負向測試 |
 | `ac3/ac3-actions.json`、`ac3/ac3-inputs-extremes.json` | `ac3-actions.json`：動作結果（含讀回值與 `statechange` 事件次數、留空的人工判定欄）；`ac3-inputs-extremes.json`：Input 極值寫入結果；`ac3/**/_*-sheet.png` 為總覽圖 |
 | `ac4/compare/*.png`、`ac4/ac4-*.json` | 左 CLI 基準、中 Runtime、右差異（紅色，放大 4 倍）；自動量測值 |
 | `ac5/ac5-rep{1,2,3}.json`、`ac5/ac5-summary.csv` | 效能原始數據與彙整 |

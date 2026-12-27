@@ -16,7 +16,7 @@ import { fetchBytes } from '../compositing/browser-codec';
 import { parseRivManifest, verifyRivAgainstManifest } from '@shinuan/cat-rive-web';
 import { RIV_FILE_URLS, RIV_MANIFEST_URL } from '../compositing/asset-urls';
 import { activeFault } from '../compositing/faults';
-import { CompositingError, type EncodedSideSlot, type EncodedSlot } from '../compositing/kitten-compositor';
+import { CompositingError, type EncodedFaceLineSlot, type EncodedSideSlot, type EncodedSlot } from '../compositing/kitten-compositor';
 import { VS_DEBUG, notifyDebug, type StageDebugInfo } from '../debug/vs-debug';
 import { BODY_LAYOUT_OFFSETS, resolveBodyVariant } from '../view-model/snapshot-layout';
 import { pairClass } from '../view-model/ui-tokens';
@@ -41,7 +41,7 @@ export async function loadRivBytes(): Promise<Uint8Array> {
   return bytes;
 }
 
-type StageInjectSlot = EncodedSlot | (EncodedSideSlot & { readonly origin: string });
+type StageInjectSlot = EncodedSlot | EncodedFaceLineSlot | (EncodedSideSlot & { readonly origin: string });
 
 /** 側面退回紀錄。src 不得新增 console 訊息（source-guard），比照 `COMPOSE_LOG` 留在記憶體。 */
 export const SIDE_FALLBACK_LOG: string[] = [];
@@ -60,7 +60,7 @@ export function loadStageSlots(
     options,
     async (side) => {
       const images = await getStageImages(kitten, side);
-      return [...images.slots, ...images.sideSlots.map((s) => ({ ...s, origin: `side/${s.slot}` }))];
+      return [...images.slots, ...images.faceSlots, ...images.sideSlots.map((s) => ({ ...s, origin: `side/${s.slot}` }))];
     },
     { isCancelled: (e) => isCancelled() || (e instanceof CompositingError && e.phase === 'cancelled'), onFallback: warnSideFallback },
   );

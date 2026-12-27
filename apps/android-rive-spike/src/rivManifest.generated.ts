@@ -4,8 +4,8 @@
  * `check-contract` 會重新產生並逐字比對本檔，並以 @shinuan/cat-compositor／@shinuan/cat-rive-bridge 公開匯出核對。
  */
 
-export const RIV_MANIFEST_SHA256 = "0089aa3c8ea889816e35cb476a2785394757205c39be2766343b32525f6e28b8";
-export const RIV_MANIFEST_SIZE = 1131308;
+export const RIV_MANIFEST_SHA256 = "eb98aae3c7f45fa3762f4d7c91c6e0915469b715d77a9800ae518d29a1707d7f";
+export const RIV_MANIFEST_SIZE = 600808;
 export const MANIFEST_VIEW_MODEL = "CatMainVM";
 
 export const MANIFEST_SLOT_NAMES = [
@@ -53,6 +53,15 @@ export const MANIFEST_SLOT_NAMES = [
   "slot_side_pose_turn_profile",
   "slot_side_pose_side_crouch",
   "slot_side_chest_ruff",
+  "mouth_expr__smile__linework",
+  "mouth_expr__blep_tongue__linework",
+  "mouth_expr__eat_open__linework",
+  "mouth_expr__grumpy_frown__linework",
+  "mouth_expr__hiss_angry__linework",
+  "mouth_expr__yawn__linework",
+  "eyelid_expr__happy_squint__linework",
+  "eyelid_expr__sleep_closed__linework",
+  "eyelid_expr__sleepy_half__linework",
 ] as const;
 
 export const MANIFEST_SLOT_UNIQUE_NAMES: Readonly<Record<(typeof MANIFEST_SLOT_NAMES)[number], string>> = {
@@ -100,6 +109,15 @@ export const MANIFEST_SLOT_UNIQUE_NAMES: Readonly<Record<(typeof MANIFEST_SLOT_N
   "slot_side_pose_turn_profile": "slot_side_pose_turn_profile-42",
   "slot_side_pose_side_crouch": "slot_side_pose_side_crouch-43",
   "slot_side_chest_ruff": "slot_side_chest_ruff-44",
+  "mouth_expr__smile__linework": "mouth_expr__smile__linework-45",
+  "mouth_expr__blep_tongue__linework": "mouth_expr__blep_tongue__linework-46",
+  "mouth_expr__eat_open__linework": "mouth_expr__eat_open__linework-47",
+  "mouth_expr__grumpy_frown__linework": "mouth_expr__grumpy_frown__linework-48",
+  "mouth_expr__hiss_angry__linework": "mouth_expr__hiss_angry__linework-49",
+  "mouth_expr__yawn__linework": "mouth_expr__yawn__linework-50",
+  "eyelid_expr__happy_squint__linework": "eyelid_expr__happy_squint__linework-51",
+  "eyelid_expr__sleep_closed__linework": "eyelid_expr__sleep_closed__linework-52",
+  "eyelid_expr__sleepy_half__linework": "eyelid_expr__sleepy_half__linework-53",
 };
 
 export const MANIFEST_VM_PROPERTIES = [
