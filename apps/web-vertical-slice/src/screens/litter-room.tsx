@@ -378,7 +378,7 @@ export function NamingModal({ kitten, name, error, showSibling, onName, onBack, 
           <KittenImage view={kitten} className="litter-modal-avatar" testId="naming-avatar" />
           <span className="litter-modal-meta">
             <img className="catroom-gender" src={isFemale ? LITTER_ROOM_ASSETS.genderFemale : LITTER_ROOM_ASSETS.genderMale} alt="" aria-hidden="true" />
-            <span data-testid="naming-gender">{isFemale ? '♀ 女寶' : '♂ 男寶'}</span>
+            <span data-testid="naming-gender">{isFemale ? '女寶' : '男寶'}</span>
           </span>
         </div>
         {showSibling ? (

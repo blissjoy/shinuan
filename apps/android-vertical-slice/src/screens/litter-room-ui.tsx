@@ -624,7 +624,7 @@ export function NamingModal({ viewRef, kitten, name, error, showSibling, onName,
           <KittenImage view={kitten} size={72} round testID="naming-avatar" />
           <Image source={isFemale ? ICO_FEMALE : ICO_MALE} style={[st.gender, { marginLeft: 8 }]} resizeMode="contain" />
           <Text style={st.small} testID="naming-gender">
-            {isFemale ? '♀ 女寶' : '♂ 男寶'}
+            {isFemale ? '女寶' : '男寶'}
           </Text>
         </View>
         {showSibling ? (

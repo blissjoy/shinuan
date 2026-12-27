@@ -73,8 +73,9 @@ export function warningFieldLabel(field: string): string {
 
 export type Gender = 'male' | 'female';
 
+/** 只給文字；♂／♀ 由旁邊的性別圖示（ICO-04a／04b）呈現，避免符號重複。 */
 export function kittenGenderLabel(gender: string): string {
-  return gender === 'male' ? '♂ 男寶' : gender === 'female' ? '♀ 女寶' : '性別未標示';
+  return gender === 'male' ? '男寶' : gender === 'female' ? '女寶' : '性別未標示';
 }
 
 export function parentRoleLabel(gender: string): string {
