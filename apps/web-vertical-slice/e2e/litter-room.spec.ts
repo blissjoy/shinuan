@@ -151,6 +151,14 @@ for (const [width, height] of [[320, 480], [320, 568], [320, 640], [320, 844], [
         // ratio 會扣掉卡片與房間裁掉的部分
         await expect(page.getByTestId(id), `${id}「${name}」`).toBeInViewport({ ratio: 0.99 });
       }
+      // 真實滑鼠點在按鈕目前的位置（不捲動）：被其他元素遮住時收不到點擊
+      const confirm = page.getByTestId('btn-confirm-name');
+      await confirm.evaluate((el) => el.addEventListener('click', () => el.setAttribute('data-e2e-hit', '1'), { once: true }));
+      const box = (await confirm.boundingBox())!;
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(confirm, `點擊「${name}」`).toHaveAttribute('data-e2e-hit', '1');
+      await confirm.evaluate((el) => el.removeAttribute('data-e2e-hit'));
+      await expect(page.getByTestId('name-error')).toBeVisible();
       if (process.env['NAMING_SHOT_DIR']) await page.screenshot({ path: `${process.env['NAMING_SHOT_DIR']}/${width}x${height}-${name.length}.png` });
     }
     await page.getByTestId('name-input').fill('奶茶');
