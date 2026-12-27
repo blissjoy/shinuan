@@ -17,7 +17,7 @@ const io = vi.hoisted(() => ({
 }));
 
 vi.mock('../src/compositing/compose-service', () => ({
-  getStageImages: async () => ({ slots: io.names.map((slot) => ({ slot })), sideSlots: [], sideReady: false }),
+  getStageImages: async () => ({ slots: io.names.map((slot) => ({ slot })), faceSlots: [], sideSlots: [], sideReady: false }),
 }));
 vi.mock('../src/rive-stage/stage-controller', () => ({
   StageError: class extends Error {},
