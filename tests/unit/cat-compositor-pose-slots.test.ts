@@ -9,7 +9,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { PetAppearance } from '../../packages/contracts/src/index';
 import type { CatAssetPool } from '../../packages/cat-compositor/src/asset-pool';
 import { buildTintPlan, createCatCompositor } from '../../packages/cat-compositor/src/compositor';
-import { furEdgeMask } from '../../packages/cat-compositor/src/mask-edges';
+import { furEdgeMask, placeSidePatch } from '../../packages/cat-compositor/src/mask-edges';
 import {
   ALL_STAGE_SLOT_NAMES,
   POSE_SLOT_NAMES,
@@ -343,6 +343,12 @@ describe('short_bobtail length (#391)', () => {
       for (const slot of ['slot_side_torso', 'slot_side_tail', 'slot_side_pose_turn_34'] as const) {
         writeFileSync(join(output, `edge_${coat}_${slot}.rgba`), side[slot]!.data);
       }
+      // #395 NB-4：標準圓頭與短腿近側腳的色塊位置。
+      const short = sided.composeCatParts(
+        { ...appearance(coat), head: 'standard_round', body: 'short_legs' } as PetAppearance, { includeSideSlots: true }).slots;
+      for (const slot of ['slot_side_head_right', 'slot_side_head_left', 'slot_side_leg_near', 'slot_side_arm_near'] as const) {
+        writeFileSync(join(output, `edge_short_${coat}_${slot}.rgba`), short[slot]!.data);
+      }
       const loaf = compositor.composeCatParts(appearance(coat), { includePoseSlots: true }).slots.slot_pose_loaf;
       writeFileSync(join(output, `edge_${coat}_slot_pose_loaf.rgba`), loaf!.data);
     }
@@ -370,6 +376,51 @@ describe('short_bobtail length (#391)', () => {
     const loaf = (coat: string) => c.composeCatParts(appearance(coat), { includePoseSlots: true }).slots.slot_pose_loaf!.data;
     const plain = loaf('solid'), calico = loaf('calico');
     for (let i = 3; i < plain.length; i += 4) if (plain[i] !== calico[i]) throw new Error('alpha changed');
+  }, 120_000);
+
+  it('側面色塊：標準圓頭兩塊橘之間留白，短腿近側腳不在身體下緣留色帶（#395 NB-4）', () => {
+    const size = 512;
+    const side = loadCatSideAssetPoolFromDirectory(join(ROOT, 'assets/cats/side_rig'), { resolution: size });
+    const place = (key: string, name: string) => {
+      const plan = buildTintPlan(side.loadLayer(`${key}__fur_base`), side.loadLayer(`${key}__linework`),
+        new Map([['m', side.loadLayer(`${key}__${name}`)]]));
+      const mask = plan.masks.get('m')!;
+      const placed = placeSidePatch(key, name, plan.width, plan.height, plan.offsets, mask);
+      /** 1024 座標區塊內的遮罩總量。 */
+      const sum = (m: Uint8Array, x0: number, y0: number, x1: number, y1: number): number => {
+        let total = 0;
+        for (let j = 0; j < m.length; j++) {
+          const p = plan.offsets[j]! / 4, x = (p % size) * 2, y = Math.floor(p / size) * 2;
+          if (x >= x0 && x < x1 && y >= y0 && y < y1) total += m[j]!;
+        }
+        return total;
+      };
+      return { mask, placed, sum };
+    };
+    const head = place('side_head__standard_round', 'mask_calico_patch_a');
+    expect(head.sum(head.mask, 0, 484, 1024, 500)).toBeGreaterThan(0);
+    expect(head.sum(head.placed, 0, 484, 1024, 500)).toBe(0);
+    expect(head.sum(head.placed, 0, 0, 1024, 440)).toBe(head.sum(head.mask, 0, 0, 1024, 440));
+
+    for (const [key, drop] of [['side_leg_near__short_legs', 660], ['side_arm_near__short_legs', 590]] as const) {
+      const orange = place(key, 'mask_calico_patch_a');
+      expect(orange.sum(orange.mask, 0, 0, 1024, drop), key).toBeGreaterThan(0);
+      expect(orange.sum(orange.placed, 0, 0, 1024, drop), key).toBe(0);
+      expect(orange.sum(orange.placed, 0, drop + 40, 1024, 1024), key).toBe(orange.sum(orange.mask, 0, drop + 40, 1024, 1024));
+    }
+    for (const name of ['mask_calico_patch_b', 'mask_tortoiseshell']) {
+      const dark = place('side_leg_near__short_legs', name);
+      expect(dark.sum(dark.mask, 500, 600, 1024, 680), name).toBeGreaterThan(0);
+      expect(dark.sum(dark.placed, 500, 600, 1024, 680), name).toBe(0);
+    }
+    // 小腿自己的深色塊不動。
+    const calf = place('side_leg_near__short_legs', 'mask_calico_patch_b');
+    expect(calf.sum(calf.placed, 0, 730, 1024, 1024)).toBe(calf.sum(calf.mask, 0, 730, 1024, 1024));
+    // 其他頭型與標準體型沿用原遮罩。
+    for (const key of ['side_head__flat_face', 'side_leg_near__normal']) {
+      const other = place(key, 'mask_calico_patch_a');
+      expect(other.placed, key).toBe(other.mask);
+    }
   }, 120_000);
 
   it('fades the tuxedo chin mask only along the standard_round silhouette', () => {
