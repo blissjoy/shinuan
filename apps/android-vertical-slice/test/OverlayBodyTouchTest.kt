@@ -36,7 +36,7 @@ class OverlayBodyTouchTest {
 
   @Test fun sideRegionsMatchSharedFixture() {
     val cases = MiniJson.arr(fixture["sideCases"]).map { MiniJson.obj(it) }
-    assertEquals(164, cases.size)
+    assertEquals(180, cases.size)
     for (c in cases) {
       val body = if (c["short"] as Boolean) short else OverlayBody.NORMAL
       val hit = touchRegion(

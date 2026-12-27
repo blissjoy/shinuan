@@ -397,6 +397,50 @@ describe.skipIf(userProfileTmp())('S2a Dropbox 回填 rawPath／rawSha256／rawS
   }, HEAVY_TIMEOUT);
 });
 
+// #395：batch-08 等批次已移出 Dropbox，封存位置由 curated 的 archivedDirs 對應
+describe.skipIf(userProfileTmp())('Dropbox 已封存批次的讀取（--archive-root）', () => {
+  function movedDropbox(name: string) {
+    const dropbox = join(work, `${name}-dropbox`);
+    const archive = join(work, `${name}-archive`);
+    cpSync(MINI_DROPBOX, dropbox, { recursive: true });
+    for (const [batch, dir] of [['batch-08', 'batches-superseded'], ['batch-10', 'batches']] as const) {
+      cpSync(join(dropbox, 'art-assets', 'batches', batch), join(archive, 'art-assets', dir, batch), { recursive: true });
+      rmSync(join(dropbox, 'art-assets', 'batches', batch), { recursive: true });
+    }
+    return { dropbox, archive };
+  }
+
+  it('改讀封存區，rawPath 與雜湊和未封存時相同', async () => {
+    const repo = freshRepo('s2a-archive');
+    const { dropbox, archive } = movedDropbox('s2a-archive');
+    const args = s2aArgs(repo, dropbox, join(work, 's2a-archive-report'));
+    const missing = await run(args);
+    expect(missing.code).toBe(2);
+    expect(missing.err).toContain('--archive-root');
+    const r = await run([...args, '--archive-root', archive]);
+    expect(r.code, r.err).toBe(0);
+    const pose = readAssets(repo, 'poses')[0];
+    expect(pose.source.rawPath).toBe(`${PREFIX}art-assets\\batches\\batch-08\\cutouts\\pose_mini_body__fur_base.png`);
+    expect(pose.source.rawSha256).toBe(pose.output.sha256);
+    expect(readAssets(repo, 'limb_masks')[0].source.rawPath).toBe(`${PREFIX}art-assets\\batches\\batch-10\\cutouts\\arm_L__mini__mask_a.png`);
+  }, HEAVY_TIMEOUT);
+
+  it('封存檔內容與登錄不符仍列為問題', async () => {
+    const repo = freshRepo('s2a-archive-bad');
+    const { dropbox, archive } = movedDropbox('s2a-archive-bad');
+    writeFileSync(join(archive, 'art-assets', 'batches-superseded', 'batch-08', 'cutouts', 'pose_mini_body__fur_base.png'), 'changed');
+    const r = await run([...s2aArgs(repo, dropbox, join(work, 's2a-archive-bad-report')), '--archive-root', archive]);
+    expect(r.code).toBe(1);
+    expect(r.err).toContain('Dropbox cutout 目錄無位元組相同檔');
+  }, HEAVY_TIMEOUT);
+
+  it('沒有搭配 Dropbox 根時結束碼 2', async () => {
+    const r = await run(['build', '--as-of', AS_OF, '--repo-root', freshRepo('s2a-archive-alone'), '--archive-root', work]);
+    expect(r.code).toBe(2);
+    expect(r.err).toContain('--archive-root 必須搭配');
+  }, HEAVY_TIMEOUT);
+});
+
 // ---- S2b：status／待用 D8／D13 雜湊綁定／授權 D9／dependsOn／批次核准 Q13 B（設計 §4、§5、§15） ----
 describe('S2b 回填', () => {
   const D13_COMMIT = 'dde21fbe787f6174794488c6e813a74bf1ec73ad';
