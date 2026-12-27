@@ -129,8 +129,8 @@ describe('一胎卡片（F-5、E8）', () => {
     const tags = new Set(fixture.entries.flatMap((e) => e.litter.kittens.flatMap((k) => k.geneticsSummaryTags)));
     for (const t of tags) expect(SUMMARY_TAG_LABELS[t], t).toBeDefined();
     expect(summaryTagLabel('future_tag')).toBe('future_tag');
-    expect(kittenGenderLabel('male')).toBe('♂ 男寶');
-    expect(kittenGenderLabel('female')).toBe('♀ 女寶');
+    expect(kittenGenderLabel('male')).toBe('男寶');
+    expect(kittenGenderLabel('female')).toBe('女寶');
   });
 
   it('compareWarnings：相同為一致；內容或順序不同為不一致', () => {
