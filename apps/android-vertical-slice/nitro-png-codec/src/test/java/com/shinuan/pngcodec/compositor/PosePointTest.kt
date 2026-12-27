@@ -167,7 +167,11 @@ class PosePointTest {
     val sideFiles = File("../../../assets/cats/side_rig").absoluteFile.normalize()
       .listFiles { f -> f.extension == "png" }.orEmpty().associateBy { it.nameWithoutExtension }
     val side = SideAssetPool(sideFiles.keys, 512) { GoldenPixelTest.decodePng(sideFiles.getValue(it)) }
-    NativeCompositorEngine(GoldenPixelTest.DecodingMasterSource(dirs)).use { engine ->
+    // GoldenPixelTest 的來源不含嘴與鬍鬚，卡片不會畫嘴；這裡用正式的來源類別。
+    val files = dirs.flatMap { d -> d.listFiles { f -> f.extension == "png" }.orEmpty().toList() }
+      .associateBy { it.nameWithoutExtension }
+    val source = DecodingMasterSource(files.values.map { it.name }) { GoldenPixelTest.decodePng(files.getValue(it)) }
+    NativeCompositorEngine(source).use { engine ->
       for ((id, coat, primary, secondary) in lineCases) {
         val cat = CatAppearance("flat_face", "small_round", "big_round", "chubby", "short_bobtail", coat!!, "amber",
           primary!!, secondary)
