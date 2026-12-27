@@ -32,7 +32,7 @@ import kotlin.time.Duration.Companion.nanoseconds
  *
  * 作法對照 `@rive-app/react-native` 0.5.18 新 Runtime 的 `RiveReactNativeView.kt`＋`AssetLoader.kt`：
  * 透明 TextureView（isOpaque=false）＋ CommandQueue ＋ RiveFile ＋ Artboard／StateMachine ＋
- * ViewModelInstance（CatMainVM）＋ 17／24／44 槽（見 [OverlaySlots]）以 uniqueName 註冊 ImageAsset。
+ * ViewModelInstance（CatMainVM）＋ 26／33／53 槽（見 [OverlaySlots]）以 uniqueName 註冊 ImageAsset。
  *
  * 與 RN 版的差異：
  * - 使用本檔專屬 CommandQueue（不共用 RN 的 sharedWorker），因此資產註冊名稱不會與 App 內舞台互相覆蓋。
@@ -137,7 +137,7 @@ class OverlayRiveView(context: Context) : FrameLayout(context) {
   }
 
   /**
-   * 載入 .riv、註冊 17／24／44 槽圖片（key＝uniqueName，例 `slot_head-1`）並綁定 CatMainVM。
+   * 載入 .riv、註冊 26／33／53 槽圖片（key＝uniqueName，例 `slot_head-1`）並綁定 CatMainVM。
    * 必須在主執行緒呼叫（suspend 點為 ImageAsset.fromBytes 與 RiveFile.fromSource，期間可能被 [release]）。任何失敗皆丟出例外，由 Service 中止放養。
    */
   suspend fun load(rivBytes: ByteArray, slotImages: Map<String, ByteArray>) {
@@ -167,8 +167,8 @@ class OverlayRiveView(context: Context) : FrameLayout(context) {
             runCatching { r.value.close() }
             return
           }
+          registeredAssets.add(uniqueName to r.value) // 先記錄再註冊：註冊拋錯時 release 仍會關閉這張圖
           r.value.register(uniqueName)
-          registeredAssets.add(uniqueName to r.value)
           registered++
         }
         else -> Log.e(TAG, "槽位圖片解碼失敗：$uniqueName")

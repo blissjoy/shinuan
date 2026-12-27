@@ -1,25 +1,39 @@
 package com.shinuan.vslice.overlay
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 class OverlaySlotsTest {
-  private val base = OverlaySlots.BASE_UNIQUE_NAMES
+  private val lines = OverlaySlots.FACE_LINE_UNIQUE_NAMES
+  private val base = OverlaySlots.BASE_UNIQUE_NAMES + lines
   private val pose = OverlaySlots.POSE_UNIQUE_NAMES
   private val side = OverlaySlots.SIDE_UNIQUE_NAMES
 
-  @Test fun accepts17And24And44() {
+  @Test fun accepts26And33And53() {
     assertNull(OverlaySlots.validate(base))
     assertNull(OverlaySlots.validate(base + pose))
     assertNull(OverlaySlots.validate(base + pose + side))
   }
 
-  @Test fun rejects43WrongNameAndSideWithoutPose() {
+  @Test fun rejectsOldSetsWithoutFaceLines() {
+    val old = OverlaySlots.BASE_UNIQUE_NAMES
+    for (names in listOf(old, old + pose, old + pose + side)) assertNotNull(OverlaySlots.validate(names))
+  }
+
+  @Test fun rejectsAnyMissingFaceLine() {
+    assertEquals((45..53).toList(), lines.map { it.substringAfterLast('-').toInt() })
+    for (name in lines) {
+      assertEquals("嘴線與閉眼線不齊全，缺少：$name", OverlaySlots.validate(base + pose + side - name))
+    }
+  }
+
+  @Test fun rejects52WrongNameAndSideWithoutPose() {
     assertNotNull(OverlaySlots.validate((base + pose + side).dropLast(1)))
     assertNotNull(OverlaySlots.validate((base + pose + side).dropLast(1) + "slot_side_chest_ruff-99"))
     assertNotNull(OverlaySlots.validate(base + side))
     assertNotNull(OverlaySlots.validate(base + pose.dropLast(1)))
-    assertNotNull(OverlaySlots.validate(base.dropLast(1)))
+    assertNotNull(OverlaySlots.validate(base.drop(1)))
   }
 }
