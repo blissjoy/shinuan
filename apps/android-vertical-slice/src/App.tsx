@@ -13,7 +13,7 @@
 import './platform/globals';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
-import { overlayBodyOf, prepareOverlayAssetsFor } from './overlay/overlay-assets';
+import { overlayBodyOf, overlayLookOf, prepareOverlayAssetsFor } from './overlay/overlay-assets';
 import {
   INITIAL_OVERLAY_STATE,
   createOverlayController,
@@ -124,7 +124,8 @@ const NOTICE_CLEAR_MS = 4000;
 const overlayKittenOf = ({ adopted }: FlowState): OverlayKitten | null => {
   if (!adopted) return null;
   const { kitten } = adopted.kitten;
-  return { kittenId: kitten.kittenId, kittenName: adopted.name, body: overlayBodyOf(kitten.genetics.appearance) };
+  const { appearance } = kitten.genetics;
+  return { kittenId: kitten.kittenId, kittenName: adopted.name, body: overlayBodyOf(appearance), look: overlayLookOf(appearance) };
 };
 
 type Parents = { fatherParentId: string; motherParentId: string };

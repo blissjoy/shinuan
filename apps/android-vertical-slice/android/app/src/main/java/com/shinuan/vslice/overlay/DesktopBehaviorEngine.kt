@@ -179,6 +179,9 @@ class DesktopBehaviorEngine internal constructor(
   /** 體型版面（骨架切換與點擊範圍）；須在 [start] 前設定，每次放養不變。 */
   internal var body: OverlayBody = OverlayBody.NORMAL
 
+  /** 各姿勢的貓身範圍（#264）；須在 [start] 前設定，每次放養不變。 */
+  internal var outline = CatOutline()
+
   /** 是否側走（#292）；須在 [start] 前設定，每次放養不變。減少動態時一律正面走。 */
   internal var sideWalk = false
 
@@ -358,10 +361,10 @@ class DesktopBehaviorEngine internal constructor(
     request(BridgeRequestReason.TOUCH, listOf(BridgeStimulus.Touch(region)))?.let { touchSeqs.add(it) }
   }
 
-  /** 目前姿勢的貓身邊界框，取值與 [onTap] 相同；沒有量測資料的姿勢為 null。 */
+  /** 目前姿勢的貓身範圍，取值與 [onTap] 相同；沒有量測資料的姿勢為 null。 */
   internal fun catBounds(): CatBounds? =
-    catBounds(
-      body, playback.num("coreAnimIndex"), playback.num("localMotionIndex"), motion?.facing ?: 1,
+    outline.bounds(
+      playback.num("coreAnimIndex"), playback.num("localMotionIndex"), motion?.facing ?: 1,
       tailState = playback.num("tailStateIndex"),
     )
 
