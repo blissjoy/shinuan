@@ -1,7 +1,8 @@
 package com.shinuan.vslice.overlay
 
 /**
- * 懸浮窗可接受的槽位組合（#292 B2-9）。只接受 17（基本）、24（基本＋姿勢）、44（基本＋姿勢＋側面）槽。
+ * 懸浮窗可接受的槽位組合（#292 B2-9）。只接受 26（基本＋嘴線與閉眼線）、
+ * 33（再加姿勢）、53（再加側面）槽；9 張嘴線與閉眼線永遠必備（#391），舊版 17／24／44 張的資產目錄會被拒絕。
  * uniqueName 須與 TS cat-compositor `slotUniqueName` 完全一致（PIT-015），由 overlay-assets.test.ts 比對。
  */
 object OverlaySlots {
@@ -58,13 +59,28 @@ object OverlaySlots {
     "slot_side_chest_ruff-44",
   )
 
+  val FACE_LINE_UNIQUE_NAMES: List<String> = listOf(
+    "mouth_expr__smile__linework-45",
+    "mouth_expr__blep_tongue__linework-46",
+    "mouth_expr__eat_open__linework-47",
+    "mouth_expr__grumpy_frown__linework-48",
+    "mouth_expr__hiss_angry__linework-49",
+    "mouth_expr__yawn__linework-50",
+    "eyelid_expr__happy_squint__linework-51",
+    "eyelid_expr__sleep_closed__linework-52",
+    "eyelid_expr__sleepy_half__linework-53",
+  )
+
   /** 合法回傳 null；否則回傳原因（缺槽、多餘或錯名、只有側面卻缺姿勢槽）。 */
   fun validate(names: Collection<String>): String? {
     val present = names.toSet()
-    val unknown = present - BASE_UNIQUE_NAMES.toSet() - POSE_UNIQUE_NAMES.toSet() - SIDE_UNIQUE_NAMES.toSet()
+    val unknown = present - BASE_UNIQUE_NAMES.toSet() - POSE_UNIQUE_NAMES.toSet() - SIDE_UNIQUE_NAMES.toSet() -
+      FACE_LINE_UNIQUE_NAMES.toSet()
     if (unknown.isNotEmpty()) return "不認得的槽位：${unknown.joinToString()}"
     val missingBase = BASE_UNIQUE_NAMES.filter { it !in present }
     if (missingBase.isNotEmpty()) return "基本槽不齊全，缺少：${missingBase.joinToString()}"
+    val missingLines = FACE_LINE_UNIQUE_NAMES.filter { it !in present }
+    if (missingLines.isNotEmpty()) return "嘴線與閉眼線不齊全，缺少：${missingLines.joinToString()}"
     val hasSide = SIDE_UNIQUE_NAMES.any { it in present }
     val missingPose = POSE_UNIQUE_NAMES.filter { it !in present }
     if (missingPose.isNotEmpty() && (hasSide || missingPose.size < POSE_UNIQUE_NAMES.size)) {

@@ -107,7 +107,7 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
   }
 
   /**
-   * 原子複製 .riv 與 17／24／44 槽 PNG 至 `filesDir/overlay-active/`（`cat.riv`＋`<uniqueName>.png`）。
+   * 原子複製 .riv 與 26／33／53 槽 PNG 至 `filesDir/overlay-active/`（`cat.riv`＋`<uniqueName>.png`）。
    *
    * @param rivSource 三種形式擇一：`file://<絕對路徑>`／絕對路徑（須位於 App filesDir 或 cacheDir 內）、
    *   `res:<res/raw 或 drawable 資源名>`、其餘視為 base64 位元組。

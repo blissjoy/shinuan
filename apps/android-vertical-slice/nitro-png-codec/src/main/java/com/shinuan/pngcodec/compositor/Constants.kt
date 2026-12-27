@@ -87,6 +87,22 @@ object CompositorConstants {
   val SIDE_SLOT_ASSET_IDS: Map<String, Int> =
     SIDE_SLOT_NAMES.withIndex().associate { (i, name) -> name to ALL_STAGE_SLOT_NAMES.size + i + 1 }
 
+  /**
+   * 9 張嘴線與閉眼線槽（#391；assetId 45..53）。與 TS `FACE_LINE_SLOT_NAMES` 名稱及順序一致；
+   * 獨立清單，不經合成，由舞台輸出直接寫出素材。
+   */
+  val FACE_LINE_SLOT_NAMES: List<String> = listOf(
+    "mouth_expr__smile__linework",
+    "mouth_expr__blep_tongue__linework",
+    "mouth_expr__eat_open__linework",
+    "mouth_expr__grumpy_frown__linework",
+    "mouth_expr__hiss_angry__linework",
+    "mouth_expr__yawn__linework",
+    "eyelid_expr__happy_squint__linework",
+    "eyelid_expr__sleep_closed__linework",
+    "eyelid_expr__sleepy_half__linework",
+  )
+
   val COMPOSITOR_PART_IDS: Set<String> = setOf(
     "head", "ear_L", "ear_R", "eye_socket_L", "eye_socket_R", "eye_iris", "nose", "body_torso",
     "chest_ruff", "arm_L", "arm_R", "paw_pad", "leg_L", "leg_R", "tail",
