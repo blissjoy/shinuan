@@ -2,6 +2,7 @@
  * Rive 舞台控制器（純 TypeScript，不 import react-native／@rive-app/react-native；Rive 工廠由呼叫端注入）。
  *
  * 流程（mountStage）：
+ * 0. `preflight(rivBytes)`：先不帶圖片解析一次 `.riv`，失敗即停止，不註冊任何圖片；預檢檔案立即釋放（M-395-7）；
  * 1. 26、33 或 53 槽（{@link selectStageSlots}）各以 `loadImage(EncodedSlot（原生已寫好的 file:// 檔）, slotUniqueName(slot))` 建立槽位資產（形式由注入的工廠決定）；
  * 2. `fromBytes(rivBytes, {[slotUniqueName(slot)]: 槽位資產})` 建立 RiveFile（referencedAssets 項目格式由工廠轉換）；
  * 3. `defaultArtboardViewModelAsync` → `createDefaultInstanceAsync`，並核對 ViewModel 屬性符合 VM_PROPERTIES（R-3 契約）。
@@ -70,6 +71,11 @@ export interface StageFile<I extends StageInstance> {
 export interface StageFactory<Img extends StageDisposable, F extends StageFile<I>, I extends StageInstance> {
   /** 建立單一槽位資產；uniqueName 為該槽在 .riv 中的 referenced asset 鍵值。 */
   loadImage(slot: EncodedSlot, uniqueName: string): Promise<Img>;
+  /**
+   * 不帶任何圖片解析 `.riv`（M-395-7）。套件的 fromBytes 會先註冊圖片才解析，解析失敗時不釋放已註冊的圖片，
+   * 外層也拿不到 handle，因此須先以此確認檔案可解析。回傳的物件由呼叫端立即釋放。
+   */
+  preflight(bytes: ArrayBuffer): Promise<StageDisposable>;
   /** referencedAssets 以 uniqueName 為鍵；工廠負責轉成 Runtime 實際解析的項目格式。 */
   fromBytes(bytes: ArrayBuffer, referencedAssets: Record<string, Img>): Promise<F>;
 }
@@ -208,7 +214,6 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
     const bySlot = new Map<string, EncodedSlot>();
     for (const s of input.slots) bySlot.set(s.slot, s);
     const referenced: Record<string, Img> = {};
-    const loadImgT0 = perfNow();
     // 姿勢槽（18..24）與側面槽（25..44）選配，各自須全有或全無（PIT-015，不靜默略過）。
     let injectSlots: readonly StageInjectSlotName[];
     try {
@@ -216,6 +221,17 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
     } catch (e) {
       throw new StageError('slot-injection', errMsg(e), e);
     }
+
+    // 先不帶圖片預檢 .riv；失敗就不載入、不註冊圖片（M-395-7）
+    const preflightT0 = perfNow();
+    try {
+      safeDispose(await factory.preflight(independentBuffer(input.rivBytes)));
+    } catch (e) {
+      throw new StageError('rive-load', `.riv 預檢失敗：${errMsg(e)}`, e);
+    }
+    const preflightMs = perfNow() - preflightT0;
+
+    const loadImgT0 = perfNow();
     for (const slot of injectSlots) {
       const enc = bySlot.get(slot);
       if (!enc) throw new StageError('slot-injection', `缺少槽位 ${slot}`);
@@ -231,7 +247,7 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
 
     STAGE_TIMING.record('rivLoadImage', perfNow() - loadImgT0);
 
-    // 2) 建立 RiveFile（#182：步驟 2＋3 合計為 riveLoad 分段）
+    // 2) 建立 RiveFile（#182：步驟 2＋3 與預檢合計為 riveLoad 分段）
     const riveLoadT0 = perfNow();
     try {
       file = await factory.fromBytes(independentBuffer(input.rivBytes), referenced);
@@ -257,7 +273,7 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
       if (e instanceof StageError) throw e;
       throw new StageError('rive-load', `ViewModel 取得失敗：${errMsg(e)}`, e);
     }
-    STAGE_TIMING.record('riveLoad', perfNow() - riveLoadT0);
+    STAGE_TIMING.record('riveLoad', preflightMs + perfNow() - riveLoadT0);
     const coreProp = instance.numberProperty('coreAnimIndex');
     const sleepProp = instance.booleanProperty('isSleeping');
     if (!coreProp || !sleepProp) {

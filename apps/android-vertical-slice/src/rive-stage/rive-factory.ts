@@ -36,6 +36,10 @@ export const riveFactory: StageFactory<SlotFileAsset, RiveFile, ViewModelInstanc
       },
     };
   },
+  // 不帶 referencedAssets：原生端直接解析，不註冊圖片；缺圖不算解析失敗（M-395-7）。
+  preflight(bytes) {
+    return RiveFileFactory.fromBytes(bytes, undefined, false);
+  },
   fromBytes(bytes, referencedAssets) {
     const resolved: Record<string, { sourceUrl: string; type: 'image' }> = {};
     for (const [key, asset] of Object.entries(referencedAssets)) resolved[key] = { sourceUrl: asset.sourceUrl, type: 'image' };
