@@ -167,3 +167,36 @@ for (const [width, height] of [[320, 480], [320, 568], [320, 640], [320, 844], [
     watch.assertClean();
   });
 }
+
+test('命名彈窗：錯誤訊息出現後旋轉或視窗變矮，按鈕或輸入中的名字欄仍看得到（#395）', async ({ page }) => {
+  const watch = new ConsoleWatch(page);
+  await openParents(page);
+  await pickPairAndConfirm(page);
+  await selectSeed(page, 'vs-core-001');
+  await birthAndWaitCards(page);
+  await litterPickCat(page, 0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByTestId('btn-adopt').click();
+  const confirm = page.getByTestId('btn-confirm-name');
+  const input = page.getByTestId('name-input');
+  await confirm.click();
+  await expect(page.getByTestId('name-error')).toBeVisible();
+
+  for (const [width, height] of [[844, 390], [320, 480], [390, 844], [320, 640]] as const) {
+    await page.setViewportSize({ width, height });
+    for (const id of ['name-error', 'btn-confirm-name']) {
+      await expect(page.getByTestId(id), `${width}×${height} ${id}`).toBeInViewport({ ratio: 0.99, timeout: 5_000 });
+    }
+  }
+
+  // 輸入中（例如開鍵盤）視窗變矮：留住名字欄
+  await input.evaluate((el: HTMLElement) => el.focus({ preventScroll: true }));
+  for (const [width, height] of [[390, 420], [320, 320], [390, 844]] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(input, `輸入中 ${width}×${height}`).toBeInViewport({ ratio: 0.99, timeout: 5_000 });
+  }
+  await input.fill('奶茶');
+  await confirm.click();
+  await expect(page.getByTestId('screen-home')).toBeVisible();
+  watch.assertClean();
+});

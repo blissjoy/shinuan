@@ -370,13 +370,21 @@ export function NamingModal({ kitten, name, error, showSibling, onName, onBack, 
   const isFemale = card.gender === 'female';
   const modalRef = useRef<HTMLDivElement>(null);
   const confirmRef = useRef<HTMLButtonElement>(null);
-  // 進入本畫面時視窗可能停在捲下去的位置，把整張命名卡捲進視窗；錯誤訊息出現使卡片長高時再做一次。
+  // 進入本畫面時視窗可能停在捲下去的位置，把整張命名卡捲進視窗；錯誤訊息出現使卡片長高、旋轉或開鍵盤使視窗改變時再做一次。
   useLayoutEffect(() => {
-    const el = modalRef.current;
-    if (el === null) return;
-    el.scrollIntoView({ block: el.offsetHeight <= window.innerHeight ? 'nearest' : 'start' });
-    // 視窗太矮、卡片仍需內部捲動時，錯誤訊息與確定按鈕要留在看得到的位置。
-    if (shown !== null) confirmRef.current?.scrollIntoView({ block: 'nearest' });
+    const reveal = (resized: boolean): void => {
+      const el = modalRef.current;
+      if (el === null) return;
+      el.scrollIntoView({ block: el.offsetHeight <= window.innerHeight ? 'nearest' : 'start' });
+      // 視窗太矮、卡片仍需內部捲動時：輸入途中視窗改變就留住名字欄，其餘留住錯誤訊息與確定按鈕。
+      const active = document.activeElement;
+      if (resized && active instanceof HTMLInputElement && el.contains(active)) active.scrollIntoView({ block: 'nearest' });
+      else if (shown !== null) confirmRef.current?.scrollIntoView({ block: 'nearest' });
+    };
+    const onResize = (): void => reveal(true);
+    reveal(false);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
   }, [shown]);
   return (
     <div className="litter-backdrop" data-testid="naming-modal-backdrop">
