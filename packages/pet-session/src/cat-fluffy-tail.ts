@@ -147,14 +147,57 @@ const WHOLE: ReadonlySet<TailRange> = new Set([
 ]);
 const SEATED: ReadonlySet<TailRange> = new Set([SIT_NEUTRAL, SIT_SWAY, SIT_CURLED]);
 
+/**
+ * 側面短腿蓬鬆長尾上移（#395）後露在側面輪廓外的部分，由 SideRig 各影格的尾圖量得；存朝右（尾巴在左）、整段動作的聯集。
+ * 整隻側面圖的座標已含短腿版面，不另加位移；側面尾巴是單一張圖，與 `tailStateIndex` 無關。
+ */
+const SIDE_STAND_SHORT_TAIL: readonly TailRange[] = [{
+  firstRow: 12,
+  rows: [
+    [124, 161], [96, 177], [80, 217], [76, 233], [204, 241], [224, 261], [240, 265], [248, 269], [252, 273], [256, 277], [260, 277],
+    [256, 281], [252, 281], [252, 277], [252, 277], [248, 277], [244, 265], [244, 257], [236, 261],
+  ],
+}];
+const BY_SIDE_SHORT: Readonly<Partial<Record<number, readonly TailRange[]>>> = {
+  [LOCAL.turn_to_side]: [
+    { firstRow: 18, rows: [[240, 245], [240, 249], [240, 257], [240, 257], [240, 265], [240, 265], [240, 261], [240, 269]] },
+    { firstRow: 43, rows: [[28, 65], [32, 53]] },
+  ],
+  [LOCAL.side_crouch]: [{
+    firstRow: 41,
+    rows: [[60, 165], [52, 185], [36, 201], [24, 213], [28, 213], [32, 53], [36, 57], [48, 65], [60, 73], [80, 89]],
+  }],
+  [LOCAL.side_stand]: SIDE_STAND_SHORT_TAIL,
+  [LOCAL.side_walk]: SIDE_STAND_SHORT_TAIL,
+  [LOCAL.turn_to_front]: [
+    {
+      firstRow: 7,
+      rows: [
+        [128, 133], [120, 149], [108, 193], [104, 209], [100, 221], [156, 241], [196, 245], [216, 249], [224, 257], [232, 261],
+        [236, 265], [240, 265], [60, 265], [236, 261], [240, 269], [240, 269], [236, 261], [236, 261], [236, 265], [240, 261],
+      ],
+    },
+    { firstRow: 43, rows: [[12, 69], [12, 53], [16, 29], [20, 33], [32, 37], [40, 45]] },
+  ],
+};
+
+const inRange = (range: TailRange, x: number, y: number): boolean => {
+  const row = range.rows[Math.floor(y / 16) - range.firstRow];
+  return row !== undefined && row[0] <= x && x < row[1];
+};
+
 /** 貓圖上的一點（左上角為 0、邊長為 1）是否在目前顯示的蓬鬆長尾上；其他尾型與沒有資料的組合一律為否。 */
 export function isOnFluffyTail(u: number, v: number, pose: TouchBodyPose): boolean {
-  if (pose.tail !== 'fluffy_plume' || pose.tailStateIndex === undefined) return false;
+  if (pose.tail !== 'fluffy_plume') return false;
   const local = pose.localMotionIndex ?? LOCAL.none;
+  const side = BY_SIDE_SHORT[local];
+  if (side) {
+    const x = (pose.facing === -1 ? 1 - u : u) * 1024;
+    return pose.offsets.otherDy !== 0 && side.some((range) => inRange(range, x, v * 1024));
+  }
+  if (pose.tailStateIndex === undefined) return false;
   const range = (local === LOCAL.none ? BY_CORE[pose.coreAnimIndex ?? CORE.idle] : BY_LOCAL[local])?.[pose.tailStateIndex];
   if (range === undefined) return false;
   const dy = WHOLE.has(range) ? 0 : SEATED.has(range) ? pose.offsets.torsoDy : pose.offsets.otherDy;
-  const row = range.rows[Math.floor((v * 1024 - dy) / 16) - range.firstRow];
-  const x = u * 1024;
-  return row !== undefined && row[0] <= x && x < row[1];
+  return inRange(range, u * 1024, v * 1024 - dy);
 }

@@ -12,8 +12,8 @@ export function fadesChin(coatPattern: string, head: string): boolean {
   return coatPattern === 'bicolor_tuxedo' && head === 'standard_round';
 }
 
-/** 側面圖有修整時往上加，讓舊快取失效；頸部與耳根補修影響所有花色（#395）。 */
-export const SIDE_LOOK_TAG = 'side-3';
+/** 側面圖有修整時往上加，讓舊快取失效；頸部與耳根補修、短腿蓬鬆長尾上移（#395）。 */
+export const SIDE_LOOK_TAG = 'side-4';
 
 /** 遮罩與側面圖有修整的項目，供快取識別使用；沒有修整的輸出回傳空陣列，識別不變。`poseSlots`、`sideSlots` 為輸出是否可能含該類槽。 */
 export function maskEdgeTags(coatPattern: string, head: string, poseSlots: boolean, sideSlots: boolean): string[] {

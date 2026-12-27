@@ -93,3 +93,17 @@ it.each([
   expect(touchPose).toMatch(/get tailStateIndex\(\) \{\s*return props\.stageRef\.current\?\.tailStateIndex;/);
   expect(read('rive-stage', stage)).toMatch(forward);
 });
+
+it('側面短腿蓬鬆長尾上移後露出輪廓的部分點得到（#395）；其他尾型、標準腿不受影響', () => {
+  const short = { otherDy: 95, torsoDy: 35 };
+  // [動作, 朝右時的點]：各取一個只有上移後的尾巴才到得了的位置
+  const points = [['side_stand', 150, 216], ['side_walk', 150, 216], ['side_crouch', 150, 664], ['turn_to_side', 252, 360], ['turn_to_front', 150, 184]] as const;
+  for (const [name, x, y] of points) {
+    const pose = { offsets: short, localMotionIndex: LOCAL[name], tail: 'fluffy_plume' };
+    expect(onCat(x, y, pose), name).toBe(true);
+    expect(onCat(1024 - x, y, { ...pose, facing: -1 }), `${name} 朝左`).toBe(true);
+    expect(onCat(x, y, { ...pose, tail: 'long_straight' }), `${name} 其他尾型`).toBe(false);
+    const normal = { ...pose, offsets: { otherDy: 0, torsoDy: 0 } };
+    expect(onCat(x, y, normal), `${name} 標準腿`).toBe(onCat(x, y, { ...normal, tail: 'long_straight' }));
+  }
+});

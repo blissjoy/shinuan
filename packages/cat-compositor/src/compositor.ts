@@ -39,7 +39,7 @@ import {
 } from './constants';
 import { brightensHead, headTone, liftedNoseColor } from './display-colors';
 import { HEAD_FRAY_UNTIL, cheekGapMask, chinFadeMask, fadesChin, fraysPose, fraysSide, furEdgeMask, placeSidePatch, silhouetteDistance } from './mask-edges';
-import { extendFarEar, fillNape, trimEarRoot } from './side-touchup';
+import { extendFarEar, fillNape, liftShortPlume, trimEarRoot } from './side-touchup';
 import {
   buildCacheKeyPayload,
   resolveVisualOptions,
@@ -999,7 +999,7 @@ function composeSideSlots(
     slot_side_arm_far: fur('side_arm_far', limb),
     slot_side_leg_near: fur('side_leg_near', limb),
     slot_side_leg_far: fur('side_leg_far', limb),
-    slot_side_tail: fur('side_tail', variants.tail),
+    slot_side_tail: liftShortPlume(variants.body, variants.tail, fur('side_tail', variants.tail)),
     slot_side_pose_turn_15: pose('pose_turn_15'),
     slot_side_pose_turn_34: pose('pose_turn_34'),
     slot_side_pose_turn_profile: pose('pose_turn_profile'),

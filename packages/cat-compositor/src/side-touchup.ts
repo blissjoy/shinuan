@@ -3,6 +3,7 @@
  * 座標皆為 1024 座標。Kotlin 對應檔為 `SideTouchup.kt`，兩份須同步。
  */
 
+import { SHORT_LEGS_BODY } from './constants';
 import { noise, silhouetteDistance } from './mask-edges';
 import type { RgbaImage } from './raster';
 
@@ -96,6 +97,24 @@ export function extendFarEar(variant: string, img: RgbaImage): RgbaImage {
       }
       data[at + 3] = Math.floor(a + 0.5);
     }
+  }
+  return { width, height, data };
+}
+
+/** 短腿蓬鬆長尾蹲伏時尾巴低於腳底線：整張尾圖往右、往上移（1024 座標，其他尺寸按比例四捨五入）。 */
+const SHORT_PLUME_SHIFT = { right: 30.8, up: 47.4 };
+
+/** 只有短腿＋蓬鬆長尾需要位移；其他組合原樣回傳。移出圖框的部分捨棄，空出處全透明。 */
+export function liftShortPlume(body: string, tail: string, img: RgbaImage): RgbaImage {
+  if (body !== SHORT_LEGS_BODY || tail !== 'fluffy_plume') return img;
+  const { width, height } = img;
+  const unit = width / 1024;
+  const right = Math.round(SHORT_PLUME_SHIFT.right * unit);
+  const up = Math.round(SHORT_PLUME_SHIFT.up * unit);
+  const data = new Uint8Array(img.data.length);
+  for (let y = 0; y < height - up; y++) {
+    const from = (y + up) * width * 4;
+    data.set(img.data.subarray(from, from + (width - right) * 4), (y * width + right) * 4);
   }
   return { width, height, data };
 }
