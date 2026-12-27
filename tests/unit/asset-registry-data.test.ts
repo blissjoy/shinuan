@@ -1,6 +1,7 @@
 // SHINUAN-ART-DEV3（#272）S1／S4b｜登錄資料測試（T8）：真實 assets/registry 檔案的 schema、正規序列化、筆數與禁止項；
 // S4b 補段：不得殘留 S1 初始匯入占位、dependsOn 目標存在且不指向自身。
 // 開發自測，不等於獨立 QA 驗收。
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
@@ -160,5 +161,26 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
       if (actual !== a.output.sha256) bad.push(a.assetId);
     }
     expect(bad).toEqual([]);
+  }, HEAVY_TIMEOUT);
+});
+
+describe('assets/registry 覆蓋（#398：新素材沒有清冊紀錄就失敗）', () => {
+  it('repo 內每個美術／字型／音效檔都有登錄冊條目', () => {
+    // 含尚未加入 Git 的新檔；被 .gitignore 排除的建置產物不列入。
+    const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+      maxBuffer: 32 * 1024 * 1024,
+    })
+      .split('\0')
+      .filter((f) => /\.(png|jpe?g|webp|gif|svg|riv|ttf|otf|wav|mp3|ogg)$/i.test(f));
+    const registered = new Set(docs.flatMap((d) => d.doc.assets ?? []).map((a) => a.output.file));
+    const excluded = [
+      /^tests\/fixtures\//, // 測試用假圖
+      /^apps\/[^/]+\/android\/app\/src\/main\/res\/mipmap-[^/]+\/[^/]+\.png$/, // index.json exclusions（ART-01 D12）
+      /^docs\/art-references\/[^/]+\.jpg$/, // D4 R2-Q1：JPG 參考照不收
+    ];
+    expect(files.length).toBeGreaterThan(0);
+    expect(files.filter((f) => !excluded.some((re) => re.test(f)) && !registered.has(f))).toEqual([]);
   }, HEAVY_TIMEOUT);
 });

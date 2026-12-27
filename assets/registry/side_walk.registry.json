@@ -425,8 +425,12 @@
         "rawSha256": "65af77e45cf7aef0e6a6d1663f4e84fbda383136e46b7ba529a73376b5e7d861",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "f1682b2d2b9ee0a074d93520852a558b8692ae02588b1d58d9696afc30d19367",
+            "label": "GitHub Issue #313 主文「2-5-A｜近側前腳（`side_arm_near`；`side_arm_far` 由腳本壓暗衍生）— 灰階毛底」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
           "service": "other",
@@ -446,7 +450,7 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #313 主文指示上傳：mom_exotic_cream.jpg、ANCHOR_02_side_walk_normal_grayscale.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -531,8 +535,12 @@
         "rawSha256": "43a891d1de5695b5be36abb8ae337b25c54a7d88e510519e1d885bf9849db7a2",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "6b9cd86a6872105bc5d234c73a56ab5235fc9495c60e7dd46b87fced92784c56",
+            "label": "GitHub Issue #313 主文「2-5-B｜近側前腳（`side_arm_near`）— 純線稿」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
           "service": "other",
@@ -552,7 +560,7 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #313 主文指示上傳：mom_exotic_cream.jpg、side_arm_near__normal__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -637,16 +645,35 @@
         "rawSha256": "6be1bbad15c02e7185e0a84d34ce9df0ec032d01b7e5fa68fc4b9926887a7c9b",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "9d941508b448caa9954e7fd3ea48ce672acf000072dc751a7530543170aa8c68",
+            "label": "GitHub Issue #331 主文「✅ 5-1-A｜短腿近側前腳（`side_arm_near__short_legs`）— 灰階毛底」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #331 主文指示上傳：ANCHOR_02_side_walk_normal_grayscale.png、side_arm_near__normal__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -726,16 +753,35 @@
         "rawSha256": "66b5205f791a9fb0154b0bac1894d791412fbf7aa8d10dc96ec0a15d3fb792ba",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "c7fb30bd247ca444d9607b64b691bb972fff8edc4cbb48644b03a719323e74d2",
+            "label": "GitHub Issue #331 主文「✅ 5-1-B｜短腿近側前腳（`side_arm_near__short_legs`）— 純線稿」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #331 主文指示上傳：mom_exotic_cream.jpg、side_arm_near__short_legs__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -815,8 +861,12 @@
         "rawSha256": "2d5b86b2e5e22e8160dd590f3f3b5e9ec86cb23c372b6edc36319f616e9ab197",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "a630602c62655291277be120c5109eb3a7f7c4493d262c469ba11c63ff771a91",
+            "label": "GitHub Issue #313 主文「2-4-A｜側面胸毛（`side_chest_ruff`）— 灰階毛底」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
           "service": "other",
@@ -836,7 +886,7 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #313 主文指示上傳：mom_exotic_cream.jpg、ANCHOR_02_side_walk_normal_grayscale.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -921,8 +971,12 @@
         "rawSha256": "c04fb35fae615fdc01e169bc511e657adca9bfeda000e33b823b5b6496585056",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "e8baaeaf2a03548d8d97f16147aa3d6c4e674f3fd0dbde15aa8d8c59048145c9",
+            "label": "GitHub Issue #313 主文「2-4-B｜側面胸毛（`side_chest_ruff`）— 純線稿」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
           "service": "other",
@@ -942,7 +996,7 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #313 主文指示上傳：mom_exotic_cream.jpg、side_chest_ruff__normal__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -1027,16 +1081,35 @@
         "rawSha256": "bbf77e0caf72885e5755bbf88a49d4e89225564db06908b59bb78289abe3b12d",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "fb54b2313ecc685a0ab396fda92552645cab0742ef76fa6a2ea3d5ce2d59e28e",
+            "label": "GitHub Issue #331 主文「✅ 2-6-A｜折耳・遠側（`side_ear_far__folded_tip`）— 灰階毛底」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #331 主文指示上傳：ANCHOR_02_side_walk_normal_grayscale.png、side_ear_far__normal__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -1116,16 +1189,35 @@
         "rawSha256": "f8dc71b72d1e15586c3c993873c6984a9c34902111b2954598a6b617aec716b3",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "3a0fc13037a8dda690406e1a2487bd0caf59fb83a50f2056ef6288644c960f80",
+            "label": "GitHub Issue #331 主文「✅ 2-6-B｜折耳・遠側（`side_ear_far__folded_tip`）— 純線稿」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #331 主文指示上傳：mom_exotic_cream.jpg、side_ear_far__folded_tip__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -1205,8 +1297,12 @@
         "rawSha256": "7ea8372a944a8320826baa565c7d4d12262b50411a4f57f5ffa90bd9c1a78bda",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "c349991148c2e70e23b3ecc33179dcee310332d57a1204f40992c49880edb6dc",
+            "label": "GitHub Issue #313 主文「2-3-A｜遠側耳（`side_ear_far`）— 灰階毛底」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
           "service": "other",
@@ -1226,7 +1322,7 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #313 主文指示上傳：mom_exotic_cream.jpg、ANCHOR_02_side_walk_normal_grayscale.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -1311,8 +1407,12 @@
         "rawSha256": "d16856f7559e43c55efa6cb63ae9b6064ca8eee9fa14616159be5e81a77f3f19",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "cbc6db5854030a966c6bd354676b87463dbc5e5c1eddbf79ec74635bc61e9d35",
+            "label": "GitHub Issue #313 主文「2-3-B｜遠側耳（`side_ear_far`）— 純線稿」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
           "service": "other",
@@ -1332,7 +1432,7 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #313 主文指示上傳：mom_exotic_cream.jpg、side_ear_far__normal__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -1417,16 +1517,35 @@
         "rawSha256": "eedafb1d79420f9fb85640877346d45e6e73e3d9344b0ba099d95d9be86ea7b6",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "c57d45e7bad5dece002939b551e552ea2ea86f9958679ac3f26c4a6ba2108784",
+            "label": "GitHub Issue #331 主文「✅ 2-2-A｜小圓耳・遠側（`side_ear_far__small_round`）— 灰階毛底」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #331 主文指示上傳：ANCHOR_02_side_walk_normal_grayscale.png、side_ear_far__normal__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -1506,16 +1625,35 @@
         "rawSha256": "340314dad6a4bb06c48613a5882a5d2b8ba68285e8bde77cce2fa84cd56515bd",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "f754d5b55bc68851817dde86d1f5c16d6477c0307c91e7bed502e5092fba9646",
+            "label": "GitHub Issue #331 主文「✅ 2-2-B｜小圓耳・遠側（`side_ear_far__small_round`）— 純線稿」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #331 主文指示上傳：mom_exotic_cream.jpg、side_ear_far__small_round__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -1595,16 +1733,35 @@
         "rawSha256": "6bd79c69425967d3c1155595ab9a91b59f9c32e643d4498aa8cd202903de8f82",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "873c8dd2b67dfa7e81e77d3789c95c9c6c874f3ba4230ccc80f4708dc457105e",
+            "label": "GitHub Issue #331 主文「✅ 2-4-A｜大簇毛耳・遠側（`side_ear_far__tufted_large`）— 灰階毛底」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #331 主文指示上傳：ANCHOR_02_side_walk_normal_grayscale.png、side_ear_far__normal__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -1684,16 +1841,35 @@
         "rawSha256": "ce556f9742f90d186256af859370ad4b67ea4c928be49ca8b3e02c04e54543c4",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "d6a50dbdcea3a2e66a76724a56b566083a861f032c5bb3a71d19bb75ff7d8f6a",
+            "label": "GitHub Issue #331 主文「✅ 2-4-B｜大簇毛耳・遠側（`side_ear_far__tufted_large`）— 純線稿」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #331 主文指示上傳：mom_exotic_cream.jpg、side_ear_far__tufted_large__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -1773,16 +1949,35 @@
         "rawSha256": "e7d1a78bf18f51f782913a4f7d0dfe85d2da1310835501a9a9bb13a284ac7ad5",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "5c84eab0fb644559dd173e5682b3f54f357198ae0265a1268fdc1e2b31c12f52",
+            "label": "GitHub Issue #331 主文「✅ 2-5-A｜折耳・近側（`side_ear_near__folded_tip`）— 灰階毛底（已重畫）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #331 主文指示上傳：ANCHOR_02_side_walk_normal_grayscale.png、side_ear_near__small_round__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -1862,16 +2057,35 @@
         "rawSha256": "9649e6e351ec3fc23a2eb3cd9748e40ae6a555e3535e97c25baaf0a997e38e1a",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "08341c8b997ced5f41fe36d4b0b1fb57f353e615089f190f3f6da826ed7a5c19",
+            "label": "GitHub Issue #331 主文「✅ 2-5-B｜折耳・近側（`side_ear_near__folded_tip`）— 純線稿（已重畫）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #331 主文指示上傳：mom_exotic_cream.jpg、side_ear_near__folded_tip__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -1951,16 +2165,35 @@
         "rawSha256": "754199dffa778d90d5f06476397e08e0cec6f529caa146d91966f251c34f165d",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "ec27e1ebcb30115952a76089f5d17b570ab7b1ee551640d35167c58fae87f615",
+            "label": "GitHub Issue #331 主文「✅ 2-1-A｜小圓耳・近側（`side_ear_near__small_round`）— 灰階毛底」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #331 主文指示上傳：ANCHOR_02_side_walk_normal_grayscale.png、side_ear_far__normal__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -2040,16 +2273,35 @@
         "rawSha256": "b0bdabf90f7cc1659a9ea6c5ed528c154ac222da33ffe5951402d6675353862c",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "d36e05d4e8e5640760897bcb63567c51491754d5f998589321ff84208e6ba592",
+            "label": "GitHub Issue #331 主文「✅ 2-1-B｜小圓耳・近側（`side_ear_near__small_round`）— 純線稿」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #331 主文指示上傳：mom_exotic_cream.jpg、side_ear_near__small_round__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -2129,16 +2381,35 @@
         "rawSha256": "b6563207586834e4cb6fb1f04ef625a334f4168ab0b94260af566b56ef07b9ea",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "623ae6073dd65070ccc4bdb0c6df0fa121c37d729bef7b88ae13a16180a6e918",
+            "label": "GitHub Issue #331 主文「✅ 2-3-A｜大簇毛耳・近側（`side_ear_near__tufted_large`）— 灰階毛底（已重畫）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #331 主文指示上傳：ANCHOR_02_side_walk_normal_grayscale.png、side_ear_near__small_round__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -2218,16 +2489,35 @@
         "rawSha256": "84c7e89fe2d639895b042b3c3fef3597edbc72983d512547b3582198055448be",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "7f3aed95fd82c66c8e291a32a9d6604180cab13746611c688ac9672534f39ac4",
+            "label": "GitHub Issue #331 主文「✅ 2-3-B｜大簇毛耳・近側（`side_ear_near__tufted_large`）— 純線稿（已重畫）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #331 主文指示上傳：mom_exotic_cream.jpg、side_ear_near__tufted_large__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -2307,8 +2597,12 @@
         "rawSha256": "021e9ff21308f9726972dc39ba05757bf8c10ecfa0acff4da697784082d99579",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "62d467384e6a1e36431ceee6992ae1d3cfb32f1e2b9d325c5c979d4dc286cfbe",
+            "label": "GitHub Issue #313 主文「2-8-B｜側面眼／嘴表情線稿表（2×2 四格，腳本切 4 檔）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
           "service": "other",
@@ -2328,7 +2622,7 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #313 主文指示上傳：mom_exotic_cream.jpg、ANCHOR_02_side_walk_normal_grayscale.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -2413,8 +2707,12 @@
         "rawSha256": "d4886ac2b0aa70d0ffabf4681742c25d241774b89e1e731df90f05d0927dd8d6",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "0fc3e6e7dd2f4334c102b9f41fb7cbc147597588dc93771c643b59a3c6b7999b",
+            "label": "GitHub Issue #313 主文「2-8-A｜側面眼睛虹膜底（`side_eye_iris`）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
           "service": "other",
@@ -2434,7 +2732,7 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #313 主文指示上傳：mom_exotic_cream.jpg、eye_iris__standard__base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -2519,16 +2817,35 @@
         "rawSha256": "cff876c83e2418d8e5e634137cf6e52e447b1852b70c05655b748f5fd89eef51",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "7bfad81b40a74660d30ef2583ab1e03b025a59d90cf0ffaa15214b7eaa809786",
+            "label": "GitHub Issue #331 主文「✅ 3-1-B｜杏仁眼・開眼（`side_eye_open__almond`）— 純線稿」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #331 主文指示上傳：mom_exotic_cream.jpg、side_eye_open__normal__linework.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -2608,16 +2925,35 @@
         "rawSha256": "cd54c6fd13a3f97ab71b397c9222c02fb430dc605b4d29bd8fa4effdca219053",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "1f49abf767ff08feea0d5679c7fd7a8fb84d71b050fe58b1a2ec4e12e6f1b038",
+            "label": "GitHub Issue #331 主文「✅ 3-2-B｜垂垂萌眼・開眼（`side_eye_open__droopy_cute`）— 純線稿」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #331 主文指示上傳：mom_exotic_cream.jpg、side_eye_open__normal__linework.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -2697,8 +3033,12 @@
         "rawSha256": "021e9ff21308f9726972dc39ba05757bf8c10ecfa0acff4da697784082d99579",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "62d467384e6a1e36431ceee6992ae1d3cfb32f1e2b9d325c5c979d4dc286cfbe",
+            "label": "GitHub Issue #313 主文「2-8-B｜側面眼／嘴表情線稿表（2×2 四格，腳本切 4 檔）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
           "service": "other",
@@ -2718,7 +3058,7 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #313 主文指示上傳：mom_exotic_cream.jpg、ANCHOR_02_side_walk_normal_grayscale.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -2803,16 +3143,35 @@
         "rawSha256": "fa134a5aeb35f452c51bf88f3c3f08ec986c188f697b5ba7473503155bdf218a",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "0c027f483c5cfccf55c7ec5be6566a2ada178497c8fcd6fbb2ed6b696a5d2434",
+            "label": "GitHub Issue #331 主文「✅ 1-1-A｜圓胖臉側面頭（`side_head__chubby_round`，不含耳朵）— 灰階毛底（已重畫）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #331 主文指示上傳：side_head__normal__fur_base.png、side_head__flat_face__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -2892,16 +3251,35 @@
         "rawSha256": "53427dcebf0fa673722d8df59c80d80900578cff6d6c20cd5521ab8fba2725ff",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "198f315e0eca992221211e885f669467f6f7937b4b4a0fd1894e3b43236c3632",
+            "label": "GitHub Issue #331 主文「✅ 1-1-B｜圓胖臉側面頭（`side_head__chubby_round`，不含耳朵）— 純線稿（已重畫）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #331 主文指示上傳：mom_exotic_cream.jpg、side_head__chubby_round__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -2981,16 +3359,35 @@
         "rawSha256": "5052c06c80f2b2342b3d7f2c224865d78bc0b3d503c18d1646ce732d6d120326",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "11dc2378bfd12dbefa7fa563ae88e01f7c285b5b9acb6a71cd59d96025dadced",
+            "label": "GitHub Issue #331 主文「✅ 1-2-A｜扁臉側面頭（`side_head__flat_face`，加菲極扁短吻、不含耳朵）— 灰階毛底」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #331 主文指示上傳：ANCHOR_02_side_walk_normal_grayscale.png、side_head__normal__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -3070,16 +3467,35 @@
         "rawSha256": "cc54837779edd3787c9787bddbc9f9a58d27404a723717d967c1d7f2f686ae86",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "08b3c0d43857aae6ea4125d062d3ff1646ba479e14be8eff489359194ac4b734",
+            "label": "GitHub Issue #331 主文「✅ 1-2-B｜扁臉側面頭（`side_head__flat_face`，加菲極扁短吻、不含耳朵）— 純線稿」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #331 主文指示上傳：mom_exotic_cream.jpg、side_head__flat_face__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -3159,8 +3575,12 @@
         "rawSha256": "1ead78f3193a560a2c558d932e3a0ee028772c4e325304bf204be57754f7dc65",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "e8397b3bdec6df54a3adafffd55d0c59f6a84b1da39fa1ee6bb0ef0d025a8352",
+            "label": "GitHub Issue #313 主文「2-2-A｜側面頭（`side_head`）— 灰階毛底」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
           "service": "other",
@@ -3180,7 +3600,7 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #313 主文指示上傳：mom_exotic_cream.jpg、ANCHOR_02_side_walk_normal_grayscale.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -3265,8 +3685,12 @@
         "rawSha256": "74ce08f8d0ca5940dd14f673713af8a2905a8988a1ee86d39e6cfc75d0ceae70",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "90f7e378729037cc0eee8658972220f559f0eb36ae7d2fdc763f2c99f08a70a2",
+            "label": "GitHub Issue #313 主文「2-2-B｜側面頭（`side_head`）— 純線稿」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
           "service": "other",
@@ -3286,7 +3710,7 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #313 主文指示上傳：mom_exotic_cream.jpg、side_head__normal__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -4171,16 +4595,35 @@
         "rawSha256": "dc9c612be77b4071d7fa9e84413da627de7924adab359d855206542f19bb37b5",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "73823fe888821e50efc8f548ba6946134fed14584a9093a0d90af170edeb330b",
+            "label": "GitHub Issue #331 主文「✅ 1-3-A｜方吻側面頭（`side_head__square_muzzle`，不含耳朵）— 灰階毛底」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #331 主文指示上傳：ANCHOR_02_side_walk_normal_grayscale.png、side_head__normal__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -4260,16 +4703,35 @@
         "rawSha256": "8ea4f8aa0e76ccc4bca210c0e7693a0f3361d6175b6f0850893ecd870bce35dc",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "e9da8a7988757e114bb78414bd577e25ad42294edf2d883d2cc88c754f46c4a0",
+            "label": "GitHub Issue #331 主文「✅ 1-3-B｜方吻側面頭（`side_head__square_muzzle`，不含耳朵）— 純線稿」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #331 主文指示上傳：mom_exotic_cream.jpg、side_head__square_muzzle__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -4750,8 +5212,12 @@
         "rawSha256": "5842f1c2807be4e7623fb013ad40582ce63c52a504fc18fd08fefdd0c6d6e1e3",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "94678decac7a0a90ec7d713488445c59541db745a01b00e57cd445fb62903624",
+            "label": "GitHub Issue #313 主文「2-6-A｜近側後腳（`side_leg_near`；`side_leg_far` 由腳本壓暗衍生）— 灰階毛底」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
           "service": "other",
@@ -4771,7 +5237,7 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #313 主文指示上傳：mom_exotic_cream.jpg、ANCHOR_02_side_walk_normal_grayscale.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -4856,8 +5322,12 @@
         "rawSha256": "ce530845d328aeae4e8b4bccb115fe82a7e2046df8f97102f2c2f8e10dc2f9bc",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "38b7236e6f89bb4efc9b7e01330c1eca40d5c16cb100051b01bed90753da7ed4",
+            "label": "GitHub Issue #313 主文「2-6-B｜近側後腳（`side_leg_near`）— 純線稿」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
           "service": "other",
@@ -4877,7 +5347,7 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #313 主文指示上傳：mom_exotic_cream.jpg、side_leg_near__normal__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -4962,16 +5432,35 @@
         "rawSha256": "5621aeb430b70a97bb3219a7cce97442e86e0dc9fa0ffb9ee877622dd0795329",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "205f65bac256f4ecd29cd9ed7b9facb79b5654be5a3a3e70099ab510ca30bb79",
+            "label": "GitHub Issue #331 主文「✅ 5-2-A｜短腿近側後腳（`side_leg_near__short_legs`）— 灰階毛底」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #331 主文指示上傳：ANCHOR_02_side_walk_normal_grayscale.png、side_leg_near__normal__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -5051,16 +5540,35 @@
         "rawSha256": "86f95f74a61f78cb6285eb63e66fab8a5844cf1280843b4341334cf8c61dc315",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "52440c9e2ea40e8f0386da594e6d853ea93e7a5b2191900d63fee264a3d53122",
+            "label": "GitHub Issue #331 主文「✅ 5-2-B｜短腿近側後腳（`side_leg_near__short_legs`）— 純線稿」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #331 主文指示上傳：mom_exotic_cream.jpg、side_leg_near__short_legs__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -5140,8 +5648,12 @@
         "rawSha256": "021e9ff21308f9726972dc39ba05757bf8c10ecfa0acff4da697784082d99579",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "62d467384e6a1e36431ceee6992ae1d3cfb32f1e2b9d325c5c979d4dc286cfbe",
+            "label": "GitHub Issue #313 主文「2-8-B｜側面眼／嘴表情線稿表（2×2 四格，腳本切 4 檔）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
           "service": "other",
@@ -5161,7 +5673,7 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #313 主文指示上傳：mom_exotic_cream.jpg、ANCHOR_02_side_walk_normal_grayscale.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -5246,8 +5758,12 @@
         "rawSha256": "021e9ff21308f9726972dc39ba05757bf8c10ecfa0acff4da697784082d99579",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "62d467384e6a1e36431ceee6992ae1d3cfb32f1e2b9d325c5c979d4dc286cfbe",
+            "label": "GitHub Issue #313 主文「2-8-B｜側面眼／嘴表情線稿表（2×2 四格，腳本切 4 檔）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
           "service": "other",
@@ -5267,7 +5783,7 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #313 主文指示上傳：mom_exotic_cream.jpg、ANCHOR_02_side_walk_normal_grayscale.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -5352,8 +5868,12 @@
         "rawSha256": "409f992dab1953c0b6a202f6557c9d89cefa933cae29fff16bcec5f5bba829a8",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "88f9f93e9f7edf29187f9a62fb29c248df8b9887b50a7c8213f0614f5ad6c165",
+            "label": "GitHub Issue #313 主文「2-7-A｜側面尾巴（`side_tail`，2026-12-22 v2 改為粗短蓬鬆無虎斑版）— 灰階毛底」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
           "service": "other",
@@ -5373,7 +5893,7 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #313 主文指示上傳：ANCHOR_02_side_walk_normal_grayscale.png、mom_exotic_cream.jpg；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -5458,8 +5978,12 @@
         "rawSha256": "9e04f0c6ceab892e2a4367500ee9c2fd7b87dc996605abef213fa0acedbb1336",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "a8a4ff5d879f2f920bd18db3930951be633321834608eca386accc1229f38389",
+            "label": "GitHub Issue #313 主文「2-7-B｜側面尾巴（`side_tail`，v2）— 純線稿」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
           "service": "other",
@@ -5479,7 +6003,7 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #313 主文指示上傳：mom_exotic_cream.jpg、side_tail__normal__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -5564,16 +6088,35 @@
         "rawSha256": "6bf6739e275d70f5719e7118d7368b63ba02162c84f2218409f7f3919e8509f6",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "3028b793ec243b376805dd5796016866200a8ce45518521aad5df35c8db2de36",
+            "label": "GitHub Issue #331 主文「✅ 4-2-A｜巨型蓬鬆身（`side_torso__giant_fluffy`）— 灰階毛底」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #331 主文指示上傳：ANCHOR_02_side_walk_normal_grayscale.png、side_torso__normal__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -5653,16 +6196,35 @@
         "rawSha256": "1146eb3f4111d249e530d2ecd174d01e042355cfece0c120f9e467737d6b95fa",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "7a92a4ef4c28ce3e3ba97b5f38c42ceddc1bbada3829fa8963e2e2b3b0ffb496",
+            "label": "GitHub Issue #331 主文「✅ 4-2-B｜巨型蓬鬆身（`side_torso__giant_fluffy`）— 純線稿」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #331 主文指示上傳：mom_exotic_cream.jpg、side_torso__giant_fluffy__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -5742,16 +6304,35 @@
         "rawSha256": "edb01a8ad1638a09105064bd211892d3af0a1cec73fc85e306ed705fc601c59d",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "17ba8f750db3839e9bc120920fe5f33cc40518507b42b5394b4b2a62ae8dc72a",
+            "label": "GitHub Issue #331 主文「✅ 4-1-A｜蓬鬆大身（`side_torso__large_fluffy`）— 灰階毛底」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #331 主文指示上傳：ANCHOR_02_side_walk_normal_grayscale.png、side_torso__normal__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -5831,16 +6412,35 @@
         "rawSha256": "8a430eaf46fc44fbde92ad9960d79aee1d2f4c25c6883c123a12c61cf742da21",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 331（SHINUAN-ART-SIDEWALK-03-ART 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "943e661c3f5f6754808a777b3e183af2cf2335c9717292f0e0e87184919327d9",
+            "label": "GitHub Issue #331 主文「✅ 4-1-B｜蓬鬆大身（`side_torso__large_fluffy`）— 純線稿」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini Antigravity（PO）生成；未留存逐資產生成服務、模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #331 主文指示上傳：mom_exotic_cream.jpg、side_torso__large_fluffy__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -5920,8 +6520,12 @@
         "rawSha256": "62cd472ee0a34e89e5ffdef8aa5318e0cda9e5c99de77fad2c3bac8b2aaed339",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "0f7dfe622dcb66fcf7555b8ad47652f52df705911db6dc86c0c2e014926a8c4d",
+            "label": "GitHub Issue #313 主文「2-1-A｜側面軀幹（`side_torso`）— 灰階毛底」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
           "service": "other",
@@ -5941,7 +6545,7 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #313 主文指示上傳：mom_exotic_cream.jpg、ANCHOR_02_side_walk_normal_grayscale.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -6026,8 +6630,12 @@
         "rawSha256": "846d20b3c5f2141421d52f54daa61023ff8ed457841a1201f3591f8c6734da0a",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "460bea0b9b3d5b9909b58ded508c982522cf8eaf6f35da3a1fa7e74240bad810",
+            "label": "GitHub Issue #313 主文「2-1-B｜側面軀幹（`side_torso`）— 純線稿」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
           "service": "other",
@@ -6047,7 +6655,7 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #313 主文指示上傳：mom_exotic_cream.jpg、side_torso__normal__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",

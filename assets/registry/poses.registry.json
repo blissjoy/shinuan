@@ -2014,16 +2014,40 @@
         "rawSha256": "401e8ce86d872113f719f5b726443ae91328448716118541ebfbeed1f0329b57",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "bb1ee5b38d518ddb0443d885bf14dc782a2ef0d7d594a908c5a850c60237a221",
+            "label": "GitHub Issue #308 主文「1. ✅ `body_torso__pose_loaf__fur_base.png`（已完成）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
+          "service": "other",
+          "serviceDetail": "Gemini 自動生成（使用介面未記錄）；依 Issue #308 交付表",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "d1f61bfc7c874a1b231768efd048dcabdbb12f1e6691d2f2cf6f368fd5103d50",
+              "label": "GitHub Issue #308 主文交付表該檔列（含產圖者與 SHA-256）"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "e52af3b097abcda55efba4e7ed798b30112553fdb062df40daf55c753a6066a5",
+              "label": "SHINUAN-ART-262 po-decisions D-262-08 該列"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "未取得機器可讀的上傳參考紀錄"
+          "reason": "GitHub Issue #308 主文指示上傳：mom_exotic_cream.jpg、ANCHOR_01_master_grayscale_cat.jpg、pose_sleep_curl_body__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -2103,16 +2127,40 @@
         "rawSha256": "6a05166c5ef52240b25d165ab035266b2e500b0c8a24f62e83016ee2a5c98321",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "7c1f15c49cc72ddb7759a5029ad40e8cf15b5713749a64f2a624864e4b3db156",
+            "label": "GitHub Issue #308 主文「2. ✅ `body_torso__pose_loaf__linework.png`（已完成）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
+          "service": "other",
+          "serviceDetail": "Gemini 自動生成（使用介面未記錄）；依 Issue #308 交付表",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "202f05545d62ee1de85663b5227abb7669e71b1d156e12e8ffff270b4afe9cfe",
+              "label": "GitHub Issue #308 主文交付表該檔列（含產圖者與 SHA-256）"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "e52af3b097abcda55efba4e7ed798b30112553fdb062df40daf55c753a6066a5",
+              "label": "SHINUAN-ART-262 po-decisions D-262-08 該列"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "未取得機器可讀的上傳參考紀錄"
+          "reason": "GitHub Issue #308 主文指示上傳：mom_exotic_cream.jpg、body_torso__pose_loaf__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -2192,16 +2240,40 @@
         "rawSha256": "f0057ad23c26ea84cfaaf1c330f0208cc882c451778de8fdd391704b3e471a28",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "cb3a606d7c8d66dbb7e2a1979da6e8a6af66dfbef963e3f90874018d596c0226",
+            "label": "GitHub Issue #308 主文「4. ✅ `body_torso__pose_loaf__mask_bicolor_tuxedo.png`（已完成）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
+          "service": "other",
+          "serviceDetail": "Gemini 自動生成（使用介面未記錄）；依 Issue #308 交付表",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "4a1ab64ebc292e99dc1e18e1443b557b42cc3c9a45df7185575b06c2523eb9f7",
+              "label": "GitHub Issue #308 主文交付表該檔列（含產圖者與 SHA-256）"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "e52af3b097abcda55efba4e7ed798b30112553fdb062df40daf55c753a6066a5",
+              "label": "SHINUAN-ART-262 po-decisions D-262-08 該列"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "未取得機器可讀的上傳參考紀錄"
+          "reason": "GitHub Issue #308 主文指示上傳：body_torso__pose_loaf__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -2281,16 +2353,40 @@
         "rawSha256": "95de0080e3a8dfa8e00e066b44e3f5b848e67df03e6f94d7748cc7f8ce9bc111",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "f7a54f86319ae34ad70b5e83f2411a023c10a1541d1c9510216cc08e0339f3ca",
+            "label": "GitHub Issue #308 主文「5. ✅ `body_torso__pose_loaf__mask_calico_patch_a.png`（已完成）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
+          "service": "other",
+          "serviceDetail": "Gemini 自動生成（使用介面未記錄）；依 Issue #308 交付表",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "756e18191cf7b8f810d9abee9ea3207042f0ed5511a8529dd0e15460395200e9",
+              "label": "GitHub Issue #308 主文交付表該檔列（含產圖者與 SHA-256）"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "e52af3b097abcda55efba4e7ed798b30112553fdb062df40daf55c753a6066a5",
+              "label": "SHINUAN-ART-262 po-decisions D-262-08 該列"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "未取得機器可讀的上傳參考紀錄"
+          "reason": "GitHub Issue #308 主文指示上傳：body_torso__pose_loaf__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -2370,16 +2466,40 @@
         "rawSha256": "e4bd792454cdb7c98fd753a3f5ff5ccf9a650ad1faf71b087654cb79ac1cc379",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "741afd0e32de58450c547d89dbc5aedbd155d728d35d4d9e070450a5c69b0a69",
+            "label": "GitHub Issue #308 主文「6. ✅ `body_torso__pose_loaf__mask_calico_patch_b.png`（已完成）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
+          "service": "other",
+          "serviceDetail": "Gemini 網頁版（PO 手動生成）；依 Issue #308 交付表",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "a00a2c72ed1a87d3b17f67f26c8355fa5c8644ec59784ea2fa2b1e65300738b4",
+              "label": "GitHub Issue #308 主文交付表該檔列（含產圖者與 SHA-256）"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "e52af3b097abcda55efba4e7ed798b30112553fdb062df40daf55c753a6066a5",
+              "label": "SHINUAN-ART-262 po-decisions D-262-08 該列"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "未取得機器可讀的上傳參考紀錄"
+          "reason": "GitHub Issue #308 主文指示上傳：body_torso__pose_loaf__fur_base.png、body_torso__pose_loaf__mask_calico_patch_a.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -2459,16 +2579,40 @@
         "rawSha256": "018371dcebb6e241e008d0000bd53833cac5bf93ebfb4dc9e704ebe79ce91aa9",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "d37cfbae78c5800b1556108ba0a8e9e65afa133d31233cc81395eb2e9825fee8",
+            "label": "GitHub Issue #308 主文「7. ✅ `body_torso__pose_loaf__mask_starry_rare.png`（已完成）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
+          "service": "other",
+          "serviceDetail": "Gemini 自動生成（使用介面未記錄）；依 Issue #308 交付表",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b8160258ea5301ce228ed0c064a553f1a4901f734683714764c629f1b4ad093d",
+              "label": "GitHub Issue #308 主文交付表該檔列（含產圖者與 SHA-256）"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "e52af3b097abcda55efba4e7ed798b30112553fdb062df40daf55c753a6066a5",
+              "label": "SHINUAN-ART-262 po-decisions D-262-08 該列"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "未取得機器可讀的上傳參考紀錄"
+          "reason": "GitHub Issue #308 主文指示上傳：body_torso__pose_loaf__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -2548,16 +2692,40 @@
         "rawSha256": "41733c89dc194f8f3f75752e5c42a3ad412e5bc053690e8ebce68fd92e5e7333",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "5ce4c978283d8ddc52c9c5f38ff768b13d0eff6fc9b75e2eb846cdae0662943e",
+            "label": "GitHub Issue #308 主文「3. ✅ `body_torso__pose_loaf__mask_tabby_mackerel.png`（已完成）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
+          "service": "other",
+          "serviceDetail": "Gemini 自動生成（使用介面未記錄）；依 Issue #308 交付表",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "ed161a5a148fae6dedd745955dfd0f1501ca9107c0c2de0f5e105100768f1ceb",
+              "label": "GitHub Issue #308 主文交付表該檔列（含產圖者與 SHA-256）"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "e52af3b097abcda55efba4e7ed798b30112553fdb062df40daf55c753a6066a5",
+              "label": "SHINUAN-ART-262 po-decisions D-262-08 該列"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "未取得機器可讀的上傳參考紀錄"
+          "reason": "GitHub Issue #308 主文指示上傳：body_torso__pose_loaf__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -2637,16 +2805,40 @@
         "rawSha256": "b1a08146195268cada998084113dd3db8b8092ad44d90cd683c5b8708b244aaf",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "f8cabcb27d86423efc2a97e417fa154859e8f1ea5e7ad449a28326387759481d",
+            "label": "GitHub Issue #308 主文「8. ✅ `body_torso__pose_play__fur_base.png`（已完成）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
+          "service": "other",
+          "serviceDetail": "Gemini 自動生成（使用介面未記錄）；依 Issue #308 交付表",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "39e9bc9013806236ec3e338947f7ca6648d2277d86df563036ab930576a28465",
+              "label": "GitHub Issue #308 主文交付表該檔列（含產圖者與 SHA-256）"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "e52af3b097abcda55efba4e7ed798b30112553fdb062df40daf55c753a6066a5",
+              "label": "SHINUAN-ART-262 po-decisions D-262-08 該列"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "未取得機器可讀的上傳參考紀錄"
+          "reason": "GitHub Issue #308 主文指示上傳：mom_exotic_cream.jpg、ANCHOR_01_master_grayscale_cat.jpg、pose_sleep_curl_body__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -2726,16 +2918,40 @@
         "rawSha256": "b10a47e93216be39b70a9678748d63dfc7c14cf15d60d18effbd5f3b92987964",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "b02b53b77b9d688f195b0004544085cade9643fd76fd45b0d9fcb184af4cfc3b",
+            "label": "GitHub Issue #308 主文「9. ✅ `body_torso__pose_play__linework.png`（已完成）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
+          "service": "other",
+          "serviceDetail": "Gemini 網頁版（PO 手動生成）；依 Issue #308 交付表",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "367c7dbead237dd238162b9a4e7c37ebfcd20d297473410adb3541f9405163ba",
+              "label": "GitHub Issue #308 主文交付表該檔列（含產圖者與 SHA-256）"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "e52af3b097abcda55efba4e7ed798b30112553fdb062df40daf55c753a6066a5",
+              "label": "SHINUAN-ART-262 po-decisions D-262-08 該列"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "未取得機器可讀的上傳參考紀錄"
+          "reason": "GitHub Issue #308 主文指示上傳：mom_exotic_cream.jpg、body_torso__pose_play__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -2815,16 +3031,40 @@
         "rawSha256": "fc4ad9237a9be04c6084eda5e85516613132df980b5f31a63c58efb82e968ee8",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "71225437e4448bfc138a2258cea5e817a207d83ea9f004b2bbc7b608514992ed",
+            "label": "GitHub Issue #308 主文「11. ✅ `body_torso__pose_play__mask_bicolor_tuxedo.png`（已完成）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
+          "service": "other",
+          "serviceDetail": "Gemini 網頁版（PO 手動生成）；依 Issue #308 交付表",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "84c222a1023dbb9bf238d2092965f2298208852bbbb9b7f416d5dcf4d143f15f",
+              "label": "GitHub Issue #308 主文交付表該檔列（含產圖者與 SHA-256）"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "e52af3b097abcda55efba4e7ed798b30112553fdb062df40daf55c753a6066a5",
+              "label": "SHINUAN-ART-262 po-decisions D-262-08 該列"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "未取得機器可讀的上傳參考紀錄"
+          "reason": "GitHub Issue #308 主文指示上傳：body_torso__pose_play__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -2904,16 +3144,40 @@
         "rawSha256": "80600aaffa24273872186ac64353cc8fcd223efa7b3b53cd31157abd03de8e07",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "fe15ad92eb4a86ccd75bf6bd2808c4930adb689af77d06556857911ff0c56472",
+            "label": "GitHub Issue #308 主文「12. ✅ `body_torso__pose_play__mask_calico_patch_a.png`（已完成）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
+          "service": "other",
+          "serviceDetail": "Gemini 網頁版（PO 手動生成）；依 Issue #308 交付表",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "7f2ec68f88e46268b9608afff048f6a2a52467ae4a0a80f44251808cc0ccac4c",
+              "label": "GitHub Issue #308 主文交付表該檔列（含產圖者與 SHA-256）"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "e52af3b097abcda55efba4e7ed798b30112553fdb062df40daf55c753a6066a5",
+              "label": "SHINUAN-ART-262 po-decisions D-262-08 該列"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "未取得機器可讀的上傳參考紀錄"
+          "reason": "GitHub Issue #308 主文指示上傳：body_torso__pose_play__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -2993,16 +3257,40 @@
         "rawSha256": "512378e4f76a3a740216b3aa90ce5f1db6a85b1d215ec6556c5969128e2d52d9",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "0620c229095833d8ffcc23c2a7d0ade189cf00edd748c0849f9aaa8064be817c",
+            "label": "GitHub Issue #308 主文「13. ✅ `body_torso__pose_play__mask_calico_patch_b.png`（已完成）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
+          "service": "other",
+          "serviceDetail": "Gemini 網頁版（PO 手動生成）；依 Issue #308 交付表",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "10c41ebd505c3df1a5d02968809ed1efc3fcc28313ceee8bd48e7690140fcb1f",
+              "label": "GitHub Issue #308 主文交付表該檔列（含產圖者與 SHA-256）"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "e52af3b097abcda55efba4e7ed798b30112553fdb062df40daf55c753a6066a5",
+              "label": "SHINUAN-ART-262 po-decisions D-262-08 該列"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "未取得機器可讀的上傳參考紀錄"
+          "reason": "GitHub Issue #308 主文指示上傳：body_torso__pose_play__fur_base.png、body_torso__pose_play__mask_calico_patch_a.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -3082,16 +3370,40 @@
         "rawSha256": "33edb6d4ea81ade42bb40736fff1a5fe70c3e6f4f8419fbc12e48f265d00bdcb",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "b030e993a2a407ec0527693dadf898929668cbe075d8e4c215f6a7899f0fd862",
+            "label": "GitHub Issue #308 主文「14. ✅ `body_torso__pose_play__mask_starry_rare.png`（已完成）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
+          "service": "other",
+          "serviceDetail": "Gemini 網頁版（PO 手動生成）；依 Issue #308 交付表",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "d23fe11c65eee279ce58a248acb2c43e4e967d44d4a3c5b2da9dc059483fed9e",
+              "label": "GitHub Issue #308 主文交付表該檔列（含產圖者與 SHA-256）"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "e52af3b097abcda55efba4e7ed798b30112553fdb062df40daf55c753a6066a5",
+              "label": "SHINUAN-ART-262 po-decisions D-262-08 該列"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "未取得機器可讀的上傳參考紀錄"
+          "reason": "GitHub Issue #308 主文指示上傳：body_torso__pose_play__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -3171,16 +3483,40 @@
         "rawSha256": "c9e59daf608ed482b7c26eb8352e45338e5c9952abda9463943c8498a7e4be03",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "d0f7c6087157f181224c95d76c87cdd485c73464659ee112260ab5c05ea40481",
+            "label": "GitHub Issue #308 主文「10. ✅ `body_torso__pose_play__mask_tabby_mackerel.png`（已完成）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
+          "service": "other",
+          "serviceDetail": "Gemini 網頁版（PO 手動生成）；依 Issue #308 交付表",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "e0c6f488789a0ea3f96db3333eee44c7f9d0af71b4df7d13c3d7860791363cef",
+              "label": "GitHub Issue #308 主文交付表該檔列（含產圖者與 SHA-256）"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "e52af3b097abcda55efba4e7ed798b30112553fdb062df40daf55c753a6066a5",
+              "label": "SHINUAN-ART-262 po-decisions D-262-08 該列"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "未取得機器可讀的上傳參考紀錄"
+          "reason": "GitHub Issue #308 主文指示上傳：body_torso__pose_play__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -3260,8 +3596,12 @@
         "rawSha256": "bffee9300609d501ec3c4933c0a98703a4d8c83635c46b9598ad5374495cf866",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "ee367cc8cede083c4183f2b455b57fef07363721f3bd22347cf0d8d1e83afd55",
+            "label": "GitHub Issue #313 主文「1-3-A｜側面蹲伏落地（`pose_side_crouch`）— 灰階毛底」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
           "service": "other",
@@ -3281,7 +3621,7 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #313 主文指示上傳：ANCHOR_02_side_walk_normal_grayscale.png、ANCHOR_01_master_grayscale_cat.jpg；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -3366,8 +3706,12 @@
         "rawSha256": "d27864d7584055d86e7adde62ac7c72033f1fe2c7154a8b93e662774e1497278",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "8e4fa6fdd3c2de5aae8e14bce8721077001a4dfa24a6cd550f2f86467311e275",
+            "label": "GitHub Issue #313 主文「1-3-B｜側面蹲伏落地（`pose_side_crouch`）— 純線稿」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
           "service": "other",
@@ -3387,7 +3731,7 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #313 主文指示上傳：mom_exotic_cream.jpg、body_torso__pose_side_crouch__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -3972,16 +4316,40 @@
         "rawSha256": "3331676bbaefb394a94f3a8a5e5213e9f0dc3ea901f5332cf24ecc9d53749f62",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "1f85913876455caa0b86bded4a3c6a9b7590cca240648d96ca8a50e66e911478",
+            "label": "GitHub Issue #308 主文「15. ✅ `body_torso__pose_side_sleep__fur_base.png`（已完成）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
+          "service": "other",
+          "serviceDetail": "Gemini 自動生成（使用介面未記錄）；依 Issue #308 交付表",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "2b1cb83c8a0aa0d67cd68bdbc0f22f431a670a411250a0e5d554acb1d95c3224",
+              "label": "GitHub Issue #308 主文交付表該檔列（含產圖者與 SHA-256）"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "e52af3b097abcda55efba4e7ed798b30112553fdb062df40daf55c753a6066a5",
+              "label": "SHINUAN-ART-262 po-decisions D-262-08 該列"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "未取得機器可讀的上傳參考紀錄"
+          "reason": "GitHub Issue #308 主文指示上傳：mom_exotic_cream.jpg、ANCHOR_01_master_grayscale_cat.jpg、pose_sleep_curl_body__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -4061,16 +4429,40 @@
         "rawSha256": "01c3c121e2f99e7d7e8f9efde4d4759dfff21eccdcdd3c9cc0c59b29fe9c9434",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "d0e1ddd47cd9570096c0147d2b9e06b98964cd5b2ad74048cb9e4582d83c39c1",
+            "label": "GitHub Issue #308 主文「16. ✅ `body_torso__pose_side_sleep__linework.png`（已完成）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
+          "service": "other",
+          "serviceDetail": "Gemini 網頁版（PO 手動生成）；依 Issue #308 交付表",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "898b683ea3777b8cd4770e997d10d195fe8e27e47b770bb7490c870409c835b5",
+              "label": "GitHub Issue #308 主文交付表該檔列（含產圖者與 SHA-256）"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "e52af3b097abcda55efba4e7ed798b30112553fdb062df40daf55c753a6066a5",
+              "label": "SHINUAN-ART-262 po-decisions D-262-08 該列"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "未取得機器可讀的上傳參考紀錄"
+          "reason": "GitHub Issue #308 主文指示上傳：mom_exotic_cream.jpg、body_torso__pose_side_sleep__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -4150,16 +4542,40 @@
         "rawSha256": "89dd71a36a898b0b7fd46173f9ce8ec2921dbb2037b9e8768778a9faf11825bf",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "01df9fba2ae1774f911097675e14505e37b76b194f344f4f8f640dc8baef7fd0",
+            "label": "GitHub Issue #308 主文「18. ✅ `body_torso__pose_side_sleep__mask_bicolor_tuxedo.png`（已完成）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
+          "service": "other",
+          "serviceDetail": "Gemini 網頁版（PO 手動生成）；依 Issue #308 交付表",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "ba78033527360404aea9255752ab4169dae127db1d50cad6fee65eb40fd59213",
+              "label": "GitHub Issue #308 主文交付表該檔列（含產圖者與 SHA-256）"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "e52af3b097abcda55efba4e7ed798b30112553fdb062df40daf55c753a6066a5",
+              "label": "SHINUAN-ART-262 po-decisions D-262-08 該列"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "未取得機器可讀的上傳參考紀錄"
+          "reason": "GitHub Issue #308 主文指示上傳：body_torso__pose_side_sleep__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -4239,16 +4655,40 @@
         "rawSha256": "2660ab36c43490937c98eebf8afea15ad61784cde6b51a3fe67578864ffae754",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "d788b448ddd7be09a0512e60b9bc2c4b44aa34f16136a644cd7e82f6351d95eb",
+            "label": "GitHub Issue #308 主文「19. ✅ `body_torso__pose_side_sleep__mask_calico_patch_a.png`（已完成）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
+          "service": "other",
+          "serviceDetail": "Gemini 網頁版（PO 手動生成）；依 Issue #308 交付表",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "9ed53be700a3000d434d58976bea14a002a575a06c25fadee1f7c701f888a8c8",
+              "label": "GitHub Issue #308 主文交付表該檔列（含產圖者與 SHA-256）"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "e52af3b097abcda55efba4e7ed798b30112553fdb062df40daf55c753a6066a5",
+              "label": "SHINUAN-ART-262 po-decisions D-262-08 該列"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "未取得機器可讀的上傳參考紀錄"
+          "reason": "GitHub Issue #308 主文指示上傳：body_torso__pose_side_sleep__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -4328,16 +4768,40 @@
         "rawSha256": "b945fc208b42c37800d10853b0d52537c467bfee0bbf7a7b12c9c6928218c95a",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "63343f0d634ef78b90ba4fa65def9833bdda3bcdffb6fd42f7e042ff5649bdd6",
+            "label": "GitHub Issue #308 主文「20. ✅ `body_torso__pose_side_sleep__mask_calico_patch_b.png`（已完成）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
+          "service": "other",
+          "serviceDetail": "Gemini 網頁版（PO 手動生成）；依 Issue #308 交付表",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "4fa6ba24adb81c34140a169cb81ad91f48a4a94756051bdd52b99650a8c2dde2",
+              "label": "GitHub Issue #308 主文交付表該檔列（含產圖者與 SHA-256）"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "e52af3b097abcda55efba4e7ed798b30112553fdb062df40daf55c753a6066a5",
+              "label": "SHINUAN-ART-262 po-decisions D-262-08 該列"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "未取得機器可讀的上傳參考紀錄"
+          "reason": "GitHub Issue #308 主文指示上傳：body_torso__pose_side_sleep__fur_base.png、body_torso__pose_side_sleep__mask_calico_patch_a.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -4417,16 +4881,40 @@
         "rawSha256": "d9633d9a368ba95c6a481ac8a950f350098e4ee18aec392df1a9c91673a26e00",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "6ec625d0a81e0ae6abc414f3bdfc65dbedceafa33ddf9a57dfa7e21b6ca9f4a5",
+            "label": "GitHub Issue #308 主文「21. ✅ `body_torso__pose_side_sleep__mask_starry_rare.png`（已完成）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
+          "service": "other",
+          "serviceDetail": "Gemini 網頁版（PO 手動生成）；依 Issue #308 交付表",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "b28df3c7edee2f83a2306af64a989ef42e4e71bf4273b1f09c7d6d6ada4b2da0",
+              "label": "GitHub Issue #308 主文交付表該檔列（含產圖者與 SHA-256）"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "e52af3b097abcda55efba4e7ed798b30112553fdb062df40daf55c753a6066a5",
+              "label": "SHINUAN-ART-262 po-decisions D-262-08 該列"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "未取得機器可讀的上傳參考紀錄"
+          "reason": "GitHub Issue #308 主文指示上傳：body_torso__pose_side_sleep__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -4506,16 +4994,40 @@
         "rawSha256": "92feabd7ca02ec2b87eb657fb1558af55c3b40597166973db54fe852e5ef16b1",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "a0b41fdd71dc3231179f5de915211a463f73b686d90657155868743cddb279c0",
+            "label": "GitHub Issue #308 主文「17. ✅ `body_torso__pose_side_sleep__mask_tabby_mackerel.png`（已完成）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 依 Gemini 撰寫的 #308 提示詞，於 Gemini 網頁版手動生成，其中數張由 Gemini 自動生成；未記錄逐張來源、模型與參數"
+          "service": "other",
+          "serviceDetail": "Gemini 網頁版（PO 手動生成）；依 Issue #308 交付表",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "bde716ebc7e5cde0fbe4867c78d663f0cb7645125b749fbee3e30851158d625b",
+              "label": "GitHub Issue #308 主文交付表該檔列（含產圖者與 SHA-256）"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "e52af3b097abcda55efba4e7ed798b30112553fdb062df40daf55c753a6066a5",
+              "label": "SHINUAN-ART-262 po-decisions D-262-08 該列"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "未取得機器可讀的上傳參考紀錄"
+          "reason": "GitHub Issue #308 主文指示上傳：body_torso__pose_side_sleep__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -5590,16 +6102,40 @@
         "rawSha256": "4bf54310d6f02a5a09eeec0b33ddbf0a9fc2544a0b77a6e1d66a1a4c3b47591b",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "ed80ed5d5200da33060a0c333a3c43a2bc10b58e8170c6f0b7dd6588237d909e",
+            "label": "GitHub Issue #309 主文「1. ✅ `body_torso__pose_stretch__fur_base.png`（已完成）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 依 Gemini 撰寫的 #309 提示詞，於 Gemini 網頁版手動生成；未留存逐資產模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini 網頁版（PO 手動生成）；依 Issue #309 交付表",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "36f933b8930ebbac1e8438bb86611248d1a7b0b82d79981a88f48c7d1fe288dc",
+              "label": "GitHub Issue #309 主文交付表該檔列（含產圖者與 SHA-256）"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "e52af3b097abcda55efba4e7ed798b30112553fdb062df40daf55c753a6066a5",
+              "label": "SHINUAN-ART-262 po-decisions D-262-08 該列"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "未取得機器可讀的上傳參考紀錄"
+          "reason": "GitHub Issue #309 主文指示上傳：mom_exotic_cream.jpg、ANCHOR_01_master_grayscale_cat.jpg、body_torso__pose_play__fur_base.png、stretch-reference.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -5679,16 +6215,40 @@
         "rawSha256": "d3b5248ba8c33d97390bd944ba73cb18fb6f17177977674fec7be921b1ea0a2c",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "e93f970fd2d17f880c44e69a58fed12f166431fb81999300629fad497a94c384",
+            "label": "GitHub Issue #309 主文「2. ✅ `body_torso__pose_stretch__linework.png`（已完成）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 依 Gemini 撰寫的 #309 提示詞，於 Gemini 網頁版手動生成；未留存逐資產模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini 網頁版（PO 手動生成）；依 Issue #309 交付表",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "5ccd3c23caabddd3ba8c17a1662f41d341693607f87bee98116967c566a30e8d",
+              "label": "GitHub Issue #309 主文交付表該檔列（含產圖者與 SHA-256）"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "e52af3b097abcda55efba4e7ed798b30112553fdb062df40daf55c753a6066a5",
+              "label": "SHINUAN-ART-262 po-decisions D-262-08 該列"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "未取得機器可讀的上傳參考紀錄"
+          "reason": "GitHub Issue #309 主文指示上傳：mom_exotic_cream.jpg、body_torso__pose_stretch__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -5768,16 +6328,40 @@
         "rawSha256": "91f2608a5e868b384d51adc6f7c6e0983f26b30455ab779591ccea86aae15e1f",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "b1f940107894258bc235b6dbe7658b5c4b549b2ef3db71926e62ff7878be71aa",
+            "label": "GitHub Issue #309 主文「4. ✅ `body_torso__pose_stretch__mask_bicolor_tuxedo.png`（已完成）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 依 Gemini 撰寫的 #309 提示詞，於 Gemini 網頁版手動生成；未留存逐資產模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini 網頁版（PO 手動生成）；依 Issue #309 交付表",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "746ef17a16ae40cc9eedcd06d97d8a2dda0e13de6c2c03da6661b0c28d4de1da",
+              "label": "GitHub Issue #309 主文交付表該檔列（含產圖者與 SHA-256）"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "e52af3b097abcda55efba4e7ed798b30112553fdb062df40daf55c753a6066a5",
+              "label": "SHINUAN-ART-262 po-decisions D-262-08 該列"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "未取得機器可讀的上傳參考紀錄"
+          "reason": "GitHub Issue #309 主文指示上傳：body_torso__pose_stretch__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -5857,16 +6441,40 @@
         "rawSha256": "10acfdf4b10246b51e917fc2f9a7862a9be96bf8f4caea7c0df770d207da43ac",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "ebb0d81eca60d805c802dfbb97a7d35d42a356fcc923db76f2f7ed7cdee4ad5e",
+            "label": "GitHub Issue #309 主文「5. ✅ `body_torso__pose_stretch__mask_calico_patch_a.png`（已完成）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 依 Gemini 撰寫的 #309 提示詞，於 Gemini 網頁版手動生成；未留存逐資產模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini 網頁版（PO 手動生成）；依 Issue #309 交付表",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "912e86a966f6bb9f8d6d8dab20cf32c0dbd8a51cdcdeae3abcd126e495ce49de",
+              "label": "GitHub Issue #309 主文交付表該檔列（含產圖者與 SHA-256）"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "e52af3b097abcda55efba4e7ed798b30112553fdb062df40daf55c753a6066a5",
+              "label": "SHINUAN-ART-262 po-decisions D-262-08 該列"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "未取得機器可讀的上傳參考紀錄"
+          "reason": "GitHub Issue #309 主文指示上傳：body_torso__pose_stretch__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -5946,16 +6554,40 @@
         "rawSha256": "10199c403efe622e8474f02f13ff4541ff89962d95feec20300d24fccfd3e479",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "074330d2d0f5752d5de21888114430a19f2dbba51e0c5848a501a2e25973c532",
+            "label": "GitHub Issue #309 主文「6. ✅ `body_torso__pose_stretch__mask_calico_patch_b.png`（已完成）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 依 Gemini 撰寫的 #309 提示詞，於 Gemini 網頁版手動生成；未留存逐資產模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini 網頁版（PO 手動生成）；依 Issue #309 交付表",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "e12bafb932b124b114737cde80d3697a143ce0eef8b6acdd88c152985890a865",
+              "label": "GitHub Issue #309 主文交付表該檔列（含產圖者與 SHA-256）"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "e52af3b097abcda55efba4e7ed798b30112553fdb062df40daf55c753a6066a5",
+              "label": "SHINUAN-ART-262 po-decisions D-262-08 該列"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "未取得機器可讀的上傳參考紀錄"
+          "reason": "GitHub Issue #309 主文指示上傳：body_torso__pose_stretch__fur_base.png、body_torso__pose_stretch__mask_calico_patch_a.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -6035,16 +6667,40 @@
         "rawSha256": "0252f0147fe00cb39157b3c072dda718de3ddb4d469d4d1cbabb39b96910bd98",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "195c32c9fd5cea1847d87206094aabd0159af1d8909ff61097ea758a572defac",
+            "label": "GitHub Issue #309 主文「7. ✅ `body_torso__pose_stretch__mask_starry_rare.png`（已完成）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 依 Gemini 撰寫的 #309 提示詞，於 Gemini 網頁版手動生成；未留存逐資產模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini 網頁版（PO 手動生成）；依 Issue #309 交付表",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "5cee94f6df9a42550c5e659b3f900c5e27956cb386bce7625f81f5a8492c68ea",
+              "label": "GitHub Issue #309 主文交付表該檔列（含產圖者與 SHA-256）"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "e52af3b097abcda55efba4e7ed798b30112553fdb062df40daf55c753a6066a5",
+              "label": "SHINUAN-ART-262 po-decisions D-262-08 該列"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "未取得機器可讀的上傳參考紀錄"
+          "reason": "GitHub Issue #309 主文指示上傳：body_torso__pose_stretch__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -6124,16 +6780,40 @@
         "rawSha256": "8b218a5643b1fd20ff9214185f16e6fe37f4bb40bbe724dd783efde2f260b241",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-262 提示詞已整理於 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 新章節，但尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "c24e7bc25a0312ee30ddd598a5edb6469ce1a4cb42dd031861bd72b46f32518d",
+            "label": "GitHub Issue #309 主文「3. ✅ `body_torso__pose_stretch__mask_tabby_mackerel.png`（已完成）」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 依 Gemini 撰寫的 #309 提示詞，於 Gemini 網頁版手動生成；未留存逐資產模型與參數紀錄"
+          "service": "other",
+          "serviceDetail": "Gemini 網頁版（PO 手動生成）；依 Issue #309 交付表",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "6f647e98d178d9204f45f28958b95b0824dda6824cc6de00f3bb349118cba463",
+              "label": "GitHub Issue #309 主文交付表該檔列（含產圖者與 SHA-256）"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "e52af3b097abcda55efba4e7ed798b30112553fdb062df40daf55c753a6066a5",
+              "label": "SHINUAN-ART-262 po-decisions D-262-08 該列"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
-          "reason": "未取得機器可讀的上傳參考紀錄"
+          "reason": "GitHub Issue #309 主文指示上傳：body_torso__pose_stretch__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -6213,8 +6893,12 @@
         "rawSha256": "84b6bd8675a5d76ce45bf729eab7aea2bffa21bb2f0aa43c10ea48928f991f9d",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "137b4a1f1a020d16c96795cc42f9bf45d8625f92fae17e2cb32ef4899db68f26",
+            "label": "GitHub Issue #313 主文「1-0-A｜20°～25° 剛起步微轉（`pose_turn_15`，追加第 4 張中間幀）— 灰階毛底」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
           "service": "other",
@@ -6234,7 +6918,7 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #313 主文指示上傳：ANCHOR_01_master_grayscale_cat.jpg、body_torso__pose_turn_34__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -6319,8 +7003,12 @@
         "rawSha256": "946bc7ce5fb48299f709958921bd18c98674f0e87517a19d10f06707407d8527",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "26a786c3b68f4f6ae77f44489d2dcc75571dc00cfe5eacec916eba690d6d8c1c",
+            "label": "GitHub Issue #313 主文「1-0-B｜20°～25° 剛起步微轉（`pose_turn_15`，追加第 4 張中間幀）— 純線稿」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
           "service": "other",
@@ -6340,7 +7028,7 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #313 主文指示上傳：mom_exotic_cream.jpg、body_torso__pose_turn_15__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -6925,8 +7613,12 @@
         "rawSha256": "ddc43486369d0a938247bd851b7ae5a42916867d33a298b2f6759bb65c74b186",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "30460ca2f3f173b67d1d93ad16d85916f89ac544a5da0671deed57b68567cc77",
+            "label": "GitHub Issue #313 主文「1-1-A｜3/4 面轉身中（`pose_turn_34`）— 灰階毛底」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
           "service": "other",
@@ -6946,7 +7638,7 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #313 主文指示上傳：ANCHOR_01_master_grayscale_cat.jpg、ANCHOR_02_side_walk_normal_grayscale.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -7031,8 +7723,12 @@
         "rawSha256": "e999eb7785320c2e02639ebda9d46c82d1a26eca54213b914b7274561820c31c",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "f519742e15778fc58fe4711243cb43d6596ed89411874f32e4727360f75d56c8",
+            "label": "GitHub Issue #313 主文「1-1-B｜3/4 面轉身中（`pose_turn_34`）— 純線稿」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
           "service": "other",
@@ -7052,7 +7748,7 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #313 主文指示上傳：mom_exotic_cream.jpg、body_torso__pose_turn_34__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -7637,8 +8333,12 @@
         "rawSha256": "4707d0048aca58623be182fd77b43ea43c5ac1564601f5ac67307904da69e972",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "cdd33b61d61c09171811c9377300e86c39d66ba20b787af5c00cac878d5a8a53",
+            "label": "GitHub Issue #313 主文「1-2-A｜側面空中輪廓（`pose_turn_profile`）— 灰階毛底」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
           "service": "other",
@@ -7658,7 +8358,7 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #313 主文指示上傳：ANCHOR_02_side_walk_normal_grayscale.png、body_torso__pose_turn_34__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
@@ -7743,8 +8443,12 @@
         "rawSha256": "a8135dc276f7ebf7eb77d1e146f14ce8a71622826e28a259bcd40b39092733bc",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "80aca6711e34921dcec4e992b971836870e90ed910da4624bb0f7fca579d196c",
+            "label": "GitHub Issue #313 主文「1-2-B｜側面空中輪廓（`pose_turn_profile`）— 純線稿」節 prompt 區塊（依檔名對應；非生成當下的系統紀錄）"
+          }
         },
         "generator": {
           "service": "other",
@@ -7764,7 +8468,7 @@
         },
         "references": {
           "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "reason": "GitHub Issue #313 主文指示上傳：mom_exotic_cream.jpg、body_torso__pose_turn_profile__fur_base.png；無實際上傳紀錄"
         },
         "retouch": {
           "state": "unknown",
