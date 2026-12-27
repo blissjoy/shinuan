@@ -6,17 +6,20 @@ import { checkManifestSlots, type ManifestSlot } from '../../apps/android-rive-s
 const slots = (JSON.parse(readFileSync('assets/rive/shinuan_cat_core.manifest.json', 'utf8')) as { slots: ManifestSlot[] }).slots;
 
 describe('spike manifest 槽位檢查（#292）', () => {
-  it('正式 manifest 的 44 槽通過', () => {
-    expect(slots).toHaveLength(44);
+  it('正式 manifest 的 53 槽通過', () => {
+    expect(slots).toHaveLength(53);
     expect(checkManifestSlots(slots)).toEqual([]);
   });
 
-  it('43、24、45 槽與錯名皆失敗', () => {
+  it('少槽、多槽、錯名、錯序皆失敗', () => {
     for (const bad of [
-      slots.slice(0, 43),
+      slots.slice(0, 52),
+      slots.slice(0, 44),
       slots.slice(0, 24),
-      [...slots, slots[43]!],
+      [...slots, slots[52]!],
       slots.map((s, i) => (i === 43 ? { ...s, uniqueName: 'slot_side_chest_ruff-99' } : s)),
+      slots.map((s, i) => (i === 52 ? { ...s, name: 'eyelid_expr__sleepy__linework' } : s)),
+      slots.map((s, i) => ({ ...s, name: slots[i === 44 ? 45 : i === 45 ? 44 : i]!.name })),
     ]) {
       expect(checkManifestSlots(bad).length).toBeGreaterThan(0);
     }

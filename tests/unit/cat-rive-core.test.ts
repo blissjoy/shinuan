@@ -94,6 +94,19 @@ const STATIC_ASSETS = [
   ...MOUTHS.map((v) => `mouth_expr__${v}__linework`),
   'whiskers__standard__linework',
 ];
+/** 改為外部圖片的嘴線與閉眼線（#395），順序即 assetId 45..53；其餘線稿仍內嵌。 */
+const FACE_LINES = [
+  'mouth_expr__smile__linework',
+  'mouth_expr__blep_tongue__linework',
+  'mouth_expr__eat_open__linework',
+  'mouth_expr__grumpy_frown__linework',
+  'mouth_expr__hiss_angry__linework',
+  'mouth_expr__yawn__linework',
+  'eyelid_expr__happy_squint__linework',
+  'eyelid_expr__sleep_closed__linework',
+  'eyelid_expr__sleepy_half__linework',
+];
+const EMBEDDED_ASSETS = STATIC_ASSETS.filter((n) => !FACE_LINES.includes(n));
 
 /** 骨架樹：節點 → [型別, 直接父節點]（§4.1；`null` 代表掛於 Artboard）。 */
 const SKELETON: ReadonlyArray<readonly [string, string, string | null]> = [
@@ -489,14 +502,19 @@ describe('AC-1｜rive --verify／inspect 零錯誤與 .riv 產物', () => {
     expect(riv.ok).toBe(true);
   });
 
-  it('.riv 體積合理：13 靜態線稿已嵌入、17 動態槽位零嵌入', () => {
+  it('.riv 體積合理：4 靜態線稿已嵌入，17 動態槽位與 9 嘴線、閉眼線零嵌入', () => {
     const riv = readFileSync(OFFICIAL_RIV);
-    const staticBytes = STATIC_ASSETS.map((n) => readFileSync(staticAssetPath(n)));
+    const staticBytes = EMBEDDED_ASSETS.map((n) => readFileSync(staticAssetPath(n)));
     const staticTotal = staticBytes.reduce((a, b) => a + b.length, 0);
     // 每個靜態線稿 PNG 之內容（取中段 512 bytes）須原樣出現在 .riv 內
     for (const [i, buf] of staticBytes.entries()) {
       const mid = Math.floor(buf.length / 2);
-      expect(riv.includes(buf.subarray(mid, mid + 512)), `${STATIC_ASSETS[i]} 應 embedded`).toBe(true);
+      expect(riv.includes(buf.subarray(mid, mid + 512)), `${EMBEDDED_ASSETS[i]} 應 embedded`).toBe(true);
+    }
+    for (const n of FACE_LINES) {
+      const buf = readFileSync(staticAssetPath(n));
+      const mid = Math.floor(buf.length / 2);
+      expect(riv.includes(buf.subarray(mid, mid + 512)), `${n} 應 referenced（零嵌入）`).toBe(false);
     }
     // 任一動態槽位佔位母片之內容皆不得出現在 .riv 內
     for (const [slot, file] of DYNAMIC_SLOTS) {
@@ -593,14 +611,16 @@ describe('AC-2｜Artboard、CatMainSM、Image Asset 槽位與骨架樹命名', (
     }
   });
 
-  it('13 個靜態線稿為 embedded ImageAsset，且全部 Asset 恰為 57 個（17 動態＋7 姿勢＋20 側面＋13 靜態；#262 PR-B 新增 4 姿勢、#292 新增側面）', () => {
+  it('4 個線稿 embedded、9 個嘴線與閉眼線 referenced（assetId 45～53），且全部 Asset 恰為 57 個（17 動態＋7 姿勢＋20 側面＋13 線稿；#262 PR-B 新增 4 姿勢、#292 新增側面）', () => {
     const assets = inspectJson.roots.filter((r) => r.type === 'ImageAsset');
     expect(assets).toHaveLength(DYNAMIC_SLOTS.length + POSE_SLOTS.length + 20 + STATIC_ASSETS.length);
     for (const name of STATIC_ASSETS) {
       const a = assets.filter((x) => x.name === name);
       expect(a, name).toHaveLength(1);
-      expect((a[0]?.enums as Record<string, string>).exportTypeValue, name).toBe('embedded');
+      expect((a[0]?.enums as Record<string, string>).exportTypeValue, name).toBe(FACE_LINES.includes(name) ? 'referenced' : 'embedded');
     }
+    const manifest = JSON.parse(readFileSync(join(REPO_ROOT, 'assets', 'rive', 'shinuan_cat_core.manifest.json'), 'utf8')) as { slots: { name: string; assetId: number }[] };
+    expect(manifest.slots.slice(44).map((s) => [s.name, s.assetId])).toEqual(FACE_LINES.map((n, i) => [n, 45 + i]));
     const group = (prefix: string, parent: string): void => {
       for (const n of STATIC_ASSETS.filter((s) => s.startsWith(prefix))) expect(parentOf.get(component(n))?.name, n).toBe(parent);
     };
