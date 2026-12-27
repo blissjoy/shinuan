@@ -482,18 +482,35 @@ describe('花色來源（朝右、朝左）', () => {
   }, 60_000);
 });
 
-describe('側面閉眼（M-292-21）', () => {
+describe('側面閉眼（M-292-21、M-395-3、M-395-6）', () => {
   const closedOf = (primary: string, secondary: string | null = null, coatPattern = 'solid'): RgbaImage =>
     slot(compose(appearance({ coatPattern }, primary, secondary)), 'slot_side_eye_closed');
   const line = (): RgbaImage => side512.loadLayer('side_eye_closed__standard_round__linework');
 
-  it('深色毛：線稿 RGB 乘 1.5（四捨五入、上限 255），透明度不變，且不改動素材', () => {
+  it('重點色、玳瑁的深色主色：線稿 RGB 乘 1.5（四捨五入、上限 255），透明度不變，且不改動素材', () => {
     const source = line();
     const before = source.data.slice();
     const expected = before.map((v, i) => (i % 4 === 3 ? v : Math.min(255, Math.floor(v * 1.5 + 0.5))));
     expect(Buffer.compare(expected, before)).not.toBe(0);
-    for (const [primary, pattern] of [['#2B2B2B', 'solid'], ['#2E2E2E', 'bicolor_tuxedo'], ['#313131', 'solid']] as const) {
+    for (const [primary, pattern] of [['#2E2E2E', 'tortoiseshell'], ['#2B2B2B', 'colorpoint']] as const) {
       expect(Buffer.compare(closedOf(primary, null, pattern).data, expected), `${primary} ${pattern}`).toBe(0);
+    }
+    expect(Buffer.compare(source.data, before)).toBe(0);
+  }, 60_000);
+
+  it('深色主色（含巧克力與燕尾）：改用閉眼線顯示色，透明度不變，且不改動素材', () => {
+    const source = line();
+    const before = source.data.slice();
+    for (const [primary, secondary, pattern, rgb] of [
+      ['#2B2B2B', null, 'solid', [88, 88, 88]],
+      ['#523A2C', null, 'solid', [141, 100, 76]],
+      ['#2B2B2B', '#FFFFFF', 'bicolor_tuxedo', [88, 88, 88]],
+    ] as const) {
+      // 閉眼素材全為深色像素，沒有舌頭之類要保留的部分。
+      const out = closedOf(primary, secondary, pattern).data;
+      let wrong = 0;
+      for (let i = 0; i < out.length; i++) if (out[i] !== (i % 4 === 3 ? before[i] : rgb[i % 4])) wrong++;
+      expect(wrong, `${primary} ${pattern}`).toBe(0);
     }
     expect(Buffer.compare(source.data, before)).toBe(0);
   }, 60_000);
@@ -501,9 +518,10 @@ describe('側面閉眼（M-292-21）', () => {
   it('其他毛色維持原線稿：門檻以上的主色、只有次色深、白底三花', () => {
     const source = line();
     for (const [primary, secondary, pattern] of [
-      ['#333333', null, 'solid'],
-      ['#3A3D40', null, 'solid'],
-      ['#523A2C', null, 'solid'],
+      ['#5A5A5A', null, 'solid'],
+      ['#7C8690', null, 'solid'],
+      ['#7C8690', null, 'bicolor_tuxedo'],
+      ['#F0E2CE', '#5C3D2E', 'colorpoint'],
       [PRIMARY, SECONDARY, 'tortoiseshell'],
       ['#2E2E2E', PRIMARY, 'calico'],
     ] as const) {

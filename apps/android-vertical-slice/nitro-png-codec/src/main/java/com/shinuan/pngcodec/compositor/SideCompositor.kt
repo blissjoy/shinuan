@@ -85,8 +85,12 @@ internal class SideCompositor(
     listOf(Step("mask_iris_far", shadedLut(parseHex(farHex, "iris")), 1.0)),
   )
 
-  /** 側面閉眼線稿：深色毛提亮 RGB（透明度不變），其餘原樣複製（M-292-21）。 */
+  /**
+   * 側面閉眼線稿：深色毛改用閉眼線的顯示色（M-395-3、M-395-6）。
+   * 未啟用時（重點色、三花、玳瑁與較淺的主色）沿用 M-292-21：深色毛提亮 RGB，其餘原樣複製。透明度都不變。
+   */
   private fun closedEye(line: RgbaImage): RgbaImage {
+    if (p.eyeLine != null) return DisplayColors.recolorFaceLine(line, p.eyeLine)
     val data = line.data.copyOf()
     val fur = if (p.calico != null) {
       parseHex(C.PATTERN_WHITE_HEX, "PATTERN_WHITE_HEX")
