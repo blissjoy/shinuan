@@ -1,8 +1,9 @@
-/** 畫面用非同步 hooks：卡片圖 URI、舞台 17 槽（只在 id 相符時才交給 CatStage，避免換貓時以舊槽位重掛）。 */
+/** 畫面用非同步 hooks：卡片圖 URI、舞台槽位（只在 id 相符時才交給 CatStage，避免換貓時以舊槽位重掛）。 */
 import { useEffect, useState } from 'react';
 import type { KittenView } from '@shinuan/adoption-flow';
-import type { EncodedSlot } from '../compose/kitten-compositor';
-import { cancelComposeGroup, getCardImageUri, getStageSlots, isComposeCancelled, newComposeGroupId } from '../compose/compose-service';
+import { SIDE_SLOT_NAMES, SIDE_WALK_LOAD_OPTIONS, runWithSideFallback, type SideLoadOptions } from '@shinuan/cat-compositor';
+import type { EncodedSideSlot, EncodedSlot } from '../compose/kitten-compositor';
+import { cancelComposeGroup, getCardImageUri, getStageImages, isComposeCancelled, newComposeGroupId } from '../compose/compose-service';
 
 export type AsyncValue<T> = { status: 'loading' } | { status: 'ok'; value: T } | { status: 'error'; message: string };
 
@@ -35,20 +36,56 @@ export function useCardUri(view: KittenView): AsyncValue<string> {
   return res && res.id === id ? res.v : { status: 'loading' };
 }
 
+/** 交給舞台的槽位：正面與姿勢槽，側走可用時另含側面槽。 */
+export type StageInjectSlot = EncodedSlot | EncodedSideSlot;
+
+const warnSideFallback = (error: unknown): void => console.warn(`側面圖無法使用，改用正面圖：${msg(error)}`);
+
+/** 取舞台槽位；側面圖失敗時改取正面圖一次（#292）。取消時原樣拋出。 */
+export function loadStageSlots(
+  view: KittenView,
+  group: string,
+  isCancelled: () => boolean = () => false,
+  options: Partial<SideLoadOptions> = SIDE_WALK_LOAD_OPTIONS,
+): Promise<StageInjectSlot[]> {
+  return runWithSideFallback(
+    options,
+    async (side) => {
+      const images = await getStageImages(view, group, side);
+      return [...images.slots, ...images.sideSlots];
+    },
+    { isCancelled: (e) => isCancelled() || isComposeCancelled(e), onFallback: warnSideFallback },
+  );
+}
+
+/** 舞台載入含側面槽失敗時，只帶正面重新載入一次（#292）。 */
+export function mountWithSideFallback<T>(
+  slots: readonly StageInjectSlot[],
+  mount: (slots: readonly StageInjectSlot[]) => Promise<T>,
+  isCancelled: () => boolean,
+): Promise<T> {
+  const isSide = (s: StageInjectSlot): boolean => (SIDE_SLOT_NAMES as readonly string[]).includes(s.slot);
+  return runWithSideFallback(
+    { enabled: slots.some(isSide) },
+    (side) => mount(side.enabled ? slots : slots.filter((s) => !isSide(s))),
+    { isCancelled, onFallback: warnSideFallback },
+  );
+}
+
 export interface StageSlotsResult {
-  slots: EncodedSlot[] | null;
+  slots: StageInjectSlot[] | null;
   error: string | null;
 }
 
 export function useStageSlots(view: KittenView | null): StageSlotsResult {
   const id = view ? view.kitten.kittenId : null;
-  const [res, setRes] = useState<{ id: string; slots: EncodedSlot[] | null; error: string | null } | null>(null);
+  const [res, setRes] = useState<{ id: string; slots: StageInjectSlot[] | null; error: string | null } | null>(null);
   useEffect(() => {
     if (!view || id === null) return undefined;
     let cancelled = false;
     let settled = false;
     const group = newComposeGroupId('stage');
-    getStageSlots(view, group).then(
+    loadStageSlots(view, group, () => cancelled).then(
       (slots) => {
         settled = true;
         if (!cancelled) setRes({ id, slots, error: null });

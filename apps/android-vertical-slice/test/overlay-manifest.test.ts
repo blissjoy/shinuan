@@ -93,6 +93,13 @@ describe('拖進小房子回家（#370）', () => {
   });
 });
 
+describe('按住貓時停在原地（#382）', () => {
+  it('每幀先告知引擎是否按住再推進；關螢幕在暫停前取消手勢', () => {
+    expect(service).toMatch(/e\.setPressed\(touchController\?\.isPressed == true\)\s+e\.tick\(dt, rawDt\)/);
+    expect(service).toMatch(/ACTION_SCREEN_OFF -> \{\s+restoreForegroundIfLost\(\)\s+touchController\?\.cancelGesture\(\)[^\n]*\s+screenPaused = true/);
+  });
+});
+
 describe('電池改回後恢復前景服務（#361）', () => {
   it('關螢幕、解鎖與開啟 App 時都會檢查', () => {
     expect(service).toMatch(/ACTION_SCREEN_OFF -> \{\s+restoreForegroundIfLost\(\)/);
@@ -103,11 +110,29 @@ describe('電池改回後恢復前景服務（#361）', () => {
 
   it('仍為「受限制」或仍是前景服務時不重新申請；通知還在不代表仍是前景服務', () => {
     const fn = /private fun restoreForegroundIfLost\(\) \{[\s\S]*?\n {2}\}/.exec(service)![0];
-    expect(fn).toMatch(/isBackgroundRestricted\s+\) return[\s\S]*if \(isForeground\(\)\) return\s+startForegroundCompat/);
+    expect(fn).toMatch(/isBackgroundRestricted\s+\) return[\s\S]*if \(isForeground\(\)\) \{[^}]*return\s+\}\s+startForegroundCompat/);
     expect(fn).not.toContain('activeNotifications');
     const check = /private fun isForeground\(\): Boolean \{[\s\S]*?\n {2}\}/.exec(service)![0];
     expect(check).toContain('return foregroundServiceType != 0');
     expect(check).toContain('Notification.FLAG_FOREGROUND_SERVICE != 0');
+  });
+});
+
+describe('螢幕亮著時每秒檢查限制是否解除（#361）', () => {
+  const fn = (name: string): string => new RegExp(`private fun ${name}\\(\\) \\{[\\s\\S]*?\\n {2}\\}`).exec(service)![0];
+
+  it('看門狗只在引擎啟用、已解鎖且螢幕亮著時檢查', () => {
+    const tick = fn('checkTickAlive');
+    expect(tick).toMatch(/\{\s+if \(!engineActive\) return[\s\S]*if \(screenPaused\) \{[\s\S]*return\s+\}\s+if \(!interactive\) return\s+restoreForegroundIfLost\(\)/);
+    expect(tick.match(/restoreForegroundIfLost\(\)/g)).toHaveLength(1);
+  });
+
+  it('同一次失去前景期間失敗警告只記一次，恢復後重新計算', () => {
+    const restore = fn('restoreForegroundIfLost');
+    expect(restore).toMatch(/if \(isForeground\(\)\) \{\s+restoreFailureLogged = false\s+return\s+\}/);
+    expect(restore).toMatch(/startForegroundCompat\(buildNotification\(kittenName\)\)\s+restoreFailureLogged = false/);
+    expect(restore).toMatch(/if \(!restoreFailureLogged\) Log\.w\([^\n]*\n\s+restoreFailureLogged = true/);
+    expect(restore.match(/Log\.w/g)).toHaveLength(1);
   });
 });
 
@@ -162,6 +187,34 @@ describe('旋轉／尺寸變更處理（PR #251 R1）', () => {
     expect(motionGeometrySrc).toMatch(/!isPositiveFinite\(screen\.widthPx\) \|\| !isPositiveFinite\(screen\.catWidthPx\)/);
     // 著陸判定改以正規化座標比較、不除以螢幕尺寸；需除以寬度的 walkRange 先經 canWalkOnPlatform 擋下非正尺寸
     expect(motionGeometrySrc).toMatch(/fun walkRange\([^)]*\): WalkRange\? \{\s*if \(!canWalkOnPlatform\(p, screen\)\) return null/);
+  });
+});
+
+describe('放養中切換「移除動畫」即時生效（#292）', () => {
+  const body = (sig: string): string => service.slice(service.indexOf(sig)).split(/\n {2}\}/)[0]!;
+
+  it('服務啟動時開始監聽，解鎖時補讀，結束時取消註冊', () => {
+    expect(service).toMatch(/registerStateReceiver\(\)\s+reducedMotionWatch\.start\(\)/);
+    expect(body('private fun resumeAfterUnlock()')).toContain('reducedMotionWatch.refresh()');
+    expect(body('override fun onDestroy()')).toContain('reducedMotionWatch.stop()');
+    expect(service.match(/reducedMotionWatch\.start\(\)/g)).toHaveLength(1);
+  });
+
+  it('監聽與讀取同一項設定；改變時交給引擎並立即更新視窗位置', () => {
+    const watch = body('private val reducedMotionWatch').split('private val engineOutput')[0]!;
+    expect(watch).toContain('Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE)');
+    expect(watch).toContain('contentResolver.registerContentObserver(uri, false, observer)');
+    expect(watch).toContain('contentResolver.unregisterContentObserver(observer)');
+    expect(watch).toContain('override fun onChange(selfChange: Boolean) = onChange()');
+    expect(watch).toContain('apply = ::applyReducedMotion');
+    expect(body('private fun isReducedMotion()')).toContain('Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f');
+    expect(body('private fun applyReducedMotion(')).toMatch(/e\.setReducedMotion\(reduced\)[\s\S]*applyEnginePosition\(e\)/);
+  });
+
+  it('小房子每次縮放前重讀設定，不沿用拖曳開始時的值', () => {
+    const house = readFileSync(join(overlayDir, 'HomeHouseOverlay.kt'), 'utf8');
+    expect(service).toContain('HomeHouseOverlay(this, wm, ::isReducedMotion)');
+    expect(house).toMatch(/fun setNear\(value: Boolean\) \{[^}]*if \(isReducedMotion\(\)\) \{/);
   });
 });
 

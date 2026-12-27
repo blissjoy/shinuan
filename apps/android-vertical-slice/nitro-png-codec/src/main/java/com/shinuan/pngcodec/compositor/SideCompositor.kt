@@ -34,8 +34,8 @@ internal class SideCompositor(
   private fun need(name: String): RgbaImage =
     layer(name) ?: throw CompositorException(CompositorErrorCodes.ASSET_MISSING, "cat-compositor：側面零件清單沒有 $name")
 
-  /** [steps] 依序套用；沒有該遮罩時略過。 */
-  private fun tint(key: String, baseLayer: String, base: ColorLut, steps: List<Step>): RgbaImage {
+  /** [steps] 依序套用；沒有該遮罩時略過。[frays] 時色塊的直線邊緣改成毛邊（#391）。 */
+  private fun tint(key: String, baseLayer: String, base: ColorLut, steps: List<Step>, frays: Boolean = false): RgbaImage {
     if (key != loadedKey) {
       loaded.clear()
       loadedKey = key
@@ -46,7 +46,7 @@ internal class SideCompositor(
     val out = plan.template.copyOf()
     runSteps(
       plan, out, base,
-      steps.mapNotNull { step -> plan.masks[step.mask]?.let { TintStep(step.lut, it, step.strength) } },
+      steps.mapNotNull { step -> plan.masks[step.mask]?.let { TintStep(step.lut, if (frays) MaskEdges.furEdgeMask(plan, it) else it, step.strength) } },
     )
     return RgbaImage(plan.width, plan.height, out)
   }
@@ -74,7 +74,7 @@ internal class SideCompositor(
       steps.add(Step(mask, second, C.PATTERN_STRENGTH.getValue(pattern)))
     }
     if (part == "side_head") steps.add(Step("mask_nose", p.noseLut, 1.0))
-    return tint("${part}__$variant", "fur_base", base, steps)
+    return tint("${part}__$variant", "fur_base", base, steps, MaskEdges.fraysSide(pattern, part))
   }
 
   /** 近側眼：朝右為貓的左眼，朝左為右眼（D-SW03-11）；遠側眼只有標準圓頭看得到。 */

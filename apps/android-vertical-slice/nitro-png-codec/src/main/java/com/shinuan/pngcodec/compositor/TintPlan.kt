@@ -171,6 +171,12 @@ fun shadedLut(color: Rgb255, factor: Double = 1.0): ColorLut {
   return ColorLut(r, g, b)
 }
 
+/** 頭部用的查表：明度先經 [DisplayColors.headTone] 換算（#391）。 */
+internal fun headLut(lut: ColorLut): ColorLut {
+  fun pick(src: FloatArray) = FloatArray(256) { src[DisplayColors.headTone(it)] }
+  return ColorLut(pick(lut.r), pick(lut.g), pick(lut.b))
+}
+
 /** `Screen(C, star) = 1 − (1 − C)(1 − star)`。 */
 fun screenLut(base: ColorLut, star: Rgb255): ColorLut {
   val r = FloatArray(256)

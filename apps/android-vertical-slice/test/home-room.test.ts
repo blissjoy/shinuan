@@ -121,7 +121,9 @@ describe('狀態列（#380）', () => {
     }
     const activity = readFileSync(join(main, 'java', 'com', 'shinuan', 'vslice', 'MainActivity.kt'), 'utf8');
     expect(activity).toContain('WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()');
-    expect(activity).toContain('view.setPadding(bars.left, bars.top, bars.right, bars.bottom)');
+    expect(activity).toContain('view.setPadding(bars.left, bars.top, bars.right, bottom)');
+    expect(activity, '鍵盤彈出時底部留白').toContain('maxOf(bars.bottom, insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)');
+    expect(readFileSync(join(src, 'App.tsx'), 'utf8'), '命名視窗隨鍵盤捲到看得見').toMatch(/<ScrollView ref=\{scrollRef\} onLayout=\{revealNaming\}/);
     expect(activity).toContain('.setInsets(types, Insets.NONE)');
     expect(activity).toContain('content.setBackgroundColor(ContextCompat.getColor(this, R.color.paper))');
     const tokens = JSON.parse(readFileSync(join(repoRoot, 'content', 'ui', 'ui-tokens.v1.json'), 'utf8')) as { colors: Record<string, string> };
@@ -134,5 +136,31 @@ describe('狀態列（#380）', () => {
     expect(icons).toHaveLength(5);
     for (const p of icons) expect(existsSync(join(repoRoot, p)), p).toBe(true);
     expect(bar).not.toMatch(/BEHAVIOR_CONSTANTS|\.value\s*[<>]/);
+  });
+});
+
+describe('側走接線（#292）', () => {
+  const app = readFileSync(join(import.meta.dirname, '..', 'src', 'App.tsx'), 'utf8');
+
+  it('控制器同時拿到 setSideWalk 與 motion.sideWalk；側面圖未確認或開啟減少動態時走正面', () => {
+    expect(app).toContain('setSideWalk: (view) => stageRef.current?.setSideWalk(view) ?? Promise.resolve(null),');
+    expect(app).toContain('sideWalk: () => sideReadyRef.current && !reduceMotionRef.current');
+    expect(app).toContain('const sideReadyRef = useRef(false);');
+  });
+
+  it('貓圖與提示圖扣除 lift × 貓圖邊長，影子不套用', () => {
+    expect(uiSource).toContain('translateY.setValue(y * height - (grounded === true ? 0 : lift * catSide));');
+    expect(uiSource).toContain('const catSide = toStageRect(catRoomRect(), stageWidth).width;');
+    expect(uiSource).toContain('<CatLayer position={props.catPosition} stageWidth={stage.width} grounded>');
+    // 提示圖另依耳型上移（#333），與網頁共用 cueEarLift
+    expect(uiSource).toContain('-cueEarLift(cueEars, x) * height');
+    expect(uiSource).toContain('maxOffset={CUE_MAX_OFFSET} cueEars={props.view.kitten.genetics.appearance.ears}>');
+  });
+
+  it('側走中點貓用點擊當下的側面姿勢', () => {
+    expect(uiSource).toContain('const { side } = props.catPosition.get();');
+    expect(uiSource).toContain('return side === null ? touchPose : { ...touchPose, coreAnimIndex: 0, ...side };');
+    expect(uiSource).toContain('touchRegion(x, y, catSide, catSide, tapPose())');
+    expect(uiSource).toContain('isOnCat(x / catSide, y / catSide, tapPose())');
   });
 });

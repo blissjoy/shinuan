@@ -347,7 +347,7 @@ function sampleVideoDark(videoPath: string, framesDir: string, ref: { width: num
 const changedThreshold =(noise: number) => Math.max(0.0005, noise * 2);
 
 // ---------------------------------------------------------------------------
-// C1：12 個 VM 屬性逐一寫入
+// C1：14 個 VM 屬性逐一寫入
 // ---------------------------------------------------------------------------
 
 const C1_VALUES: Record<string, number | boolean> = {

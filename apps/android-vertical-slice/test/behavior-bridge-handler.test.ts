@@ -558,6 +558,19 @@ describe('放養中自己吃喝即回家（#370）', () => {
     expect((await s.send(T0 + 3000)).returnHome).toBe('now');
   });
 
+  it('放入時還不餓：碗補滿，貓留在桌面；連按不重複給獎勵（#382）', async () => {
+    const s = setup(hungry(null, 90));
+    const eat = (ms: number) => s.session.applyInteraction('eat', { wallMs: T0 + ms, timezoneOffsetMinutes: TZ });
+    const coins = () => s.pet().coins;
+    const first = await eat(1000);
+    expect(first.ok).toBe(true);
+    const after = coins();
+    await Promise.all([eat(1100), eat(1200)]);
+    expect(coins()).toBe(after);
+    expect(s.pet().foodBowl?.servings).toBe(3);
+    expect(await s.send(T0 + 2000)).not.toHaveProperty('returnHome');
+  });
+
   it('App 回前景補算時吃到：回家', async () => {
     const s = setup(hungry(fresh));
     await s.session.advanceToForeground({ wallMs: T0 + 1000, timezoneOffsetMinutes: TZ });

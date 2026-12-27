@@ -310,7 +310,7 @@ describe('compose-service：codec 必填、無 TS 退路', () => {
 
   it('codec 未注入：getPool 丟 asset-decode；getStageSlots／getCardImageUri 丟 encode', () => {
     configureComposeEnv({ files: { 'x.png': 'x' }, fetchBytes: dummyFetch, codec: undefined as never });
-    const view = { kitten: { kittenId: 'k-missing' } } as never;
+    const view = { kitten: { kittenId: 'k-missing', genetics: {} } } as never;
     const poolErr = (() => {
       try {
         void getPool();

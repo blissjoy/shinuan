@@ -24,6 +24,7 @@ class SpyProp {
   constructor(
     readonly name: string,
     initial: number | boolean,
+    private readonly log: [string, number | boolean][] = [],
   ) {
     this.v = initial;
   }
@@ -32,6 +33,7 @@ class SpyProp {
   }
   set value(x: number | boolean) {
     this.writes += 1;
+    this.log.push([this.name, x]);
     this.v = x;
   }
   trigger(): void {
@@ -56,8 +58,10 @@ function fake(opt: FakeOptions = {}) {
   const unrefs: number[] = [];
   let decoded = 0;
   let cleanups = 0;
+  /** 全部屬性的寫入順序（#292）。 */
+  const log: [string, number | boolean][] = [];
   const specs = CAT_MAIN_VM_PROPERTIES.filter((s) => !(opt.omitInputs ?? []).includes(s.name));
-  const inputs = specs.map((s) => new SpyProp(s.name, s.name === 'coreAnimIndex' ? (opt.coreAnimIndex ?? 0) : s.type === 'Boolean' ? false : 0));
+  const inputs = specs.map((s) => new SpyProp(s.name, s.name === 'coreAnimIndex' ? (opt.coreAnimIndex ?? 0) : s.type === 'Boolean' ? false : 0, log));
   const find = (path: string): SpyProp | null => inputs.find((p) => p.name === path) ?? null;
   const vm: ViewModelInstanceLike = {
     viewModelName: 'CatMainVM',
@@ -91,7 +95,7 @@ function fake(opt: FakeOptions = {}) {
       return inst;
     },
   };
-  return { runtime, inputs, unrefs, get decoded() { return decoded; }, get cleanups() { return cleanups; } };
+  return { runtime, inputs, log, unrefs, get decoded() { return decoded; }, get cleanups() { return cleanups; } };
 }
 
 const allSlots = SLOT_NAMES.map((slot) => ({ slot, pngBytes: TRANSPARENT_1X1_PNG, origin: `test/${slot}` }));
@@ -549,5 +553,163 @@ describe('生命動畫（setMotionMode／tickMotion）', () => {
     expect((err as StageError).phase).toBe('contract');
     stage.dispose();
     bad.stage.dispose();
+  });
+});
+
+describe('#292 側走寫入', () => {
+  const ZERO_PATCH = Object.fromEntries(
+    CAT_MAIN_VM_PROPERTIES.map((p) => [p.name, p.type === 'Number' ? 0 : false]),
+  ) as unknown as Parameters<Awaited<ReturnType<typeof mountCatStage>>['applyAction']>[0];
+  const pose = (coreAnimIndex: number, localMotionIndex = 0, tailStateIndex = 0) => ({
+    coreAnimIndex, localMotionIndex, isSleeping: false, tailStateIndex, eyelidExprIndex: 0, mouthExprIndex: 0,
+  });
+  const view = (localMotionIndex: 0 | 2 | 6 | 7 | 8 | 9 | 10, turnDir: -1 | 0 | 1, sideWalkSpeed = 1) => ({ localMotionIndex, turnDir, sideWalkSpeed, lift: 0 });
+  const MOTION = ['turnDir', 'coreAnimIndex', 'localMotionIndex'];
+  const setup = async () => {
+    const f = fake();
+    const stage = await mountCatStage({ canvas: {}, loadRivBytes: rivOk, slots: allSlots, runtime: f.runtime, stats: newStats() });
+    const num = (name: string) => f.inputs.find((p) => p.name === name)!.value;
+    const state = () => MOTION.slice(1).concat('turnDir').map(num);
+    const motion = () => f.log.filter(([n]) => MOTION.includes(n));
+    const blinks = () => f.inputs.reduce((n, p) => n + p.fires, 0);
+    const ticks = (n: number) => {
+      for (let i = 0; i < n; i++) stage.tickMotion(50);
+    };
+    stage.setMotionMode(true, false);
+    f.log.length = 0;
+    return { f, stage, num, state, motion, blinks, ticks };
+  };
+
+  it('轉身前先寫朝向；側面期間 core 為 0，走路回覆與視線不蓋掉側面動作', async () => {
+    const { f, stage, num, state, motion, ticks } = await setup();
+    stage.applyPose(pose(1));
+    stage.setGaze(0.5, 0.5);
+    f.log.length = 0;
+    stage.setSideWalk(view(6, -1));
+    expect(motion()).toEqual([['turnDir', -1], ['coreAnimIndex', 0], ['localMotionIndex', 6]]);
+    expect([num('lookX'), num('lookY')]).toEqual([0, 0]);
+    for (const local of [7, 8, 9, 10] as const) {
+      stage.setSideWalk(view(local, -1, 1.2));
+      f.log.length = 0;
+      stage.applyPose(pose(1, 0, 2));
+      stage.setTurn(0.8);
+      stage.setGaze(0.5, 0.5);
+      ticks(40);
+      expect(motion()).toEqual([]);
+      expect(state()).toEqual([0, local, -1]);
+      expect([num('lookX'), num('sideWalkSpeed'), num('tailStateIndex')]).toEqual([0, 1.2, 2]);
+      expect(stage.sideWalk).toEqual(view(local, -1, 1.2));
+    }
+    stage.dispose();
+  });
+
+  it('離開側面以最新姿勢重寫動作，且先換動作再歸零朝向', async () => {
+    const { f, stage, num, motion } = await setup();
+    stage.applyPose(pose(1));
+    stage.setSideWalk(view(9, 1, 1.4));
+    stage.applyPose(pose(6));
+    stage.applyPose(pose(2, 5));
+    f.log.length = 0;
+    stage.setSideWalk(null);
+    expect(motion()).toEqual([['localMotionIndex', 5], ['coreAnimIndex', 2], ['turnDir', 0]]);
+    expect(num('sideWalkSpeed')).toBe(1);
+    expect(stage.sideWalk).toBeNull();
+    // 值與側走最後一格相同也要補寫
+    stage.applyPose(pose(0));
+    stage.setSideWalk(view(0, 0));
+    f.log.length = 0;
+    stage.setSideWalk(null);
+    expect(motion()).toEqual([['localMotionIndex', 0], ['coreAnimIndex', 0]]);
+    stage.dispose();
+  });
+
+  it('轉身取消：立即回正面動作 0，朝向後寫', async () => {
+    const { f, stage, state, motion } = await setup();
+    stage.applyPose(pose(1));
+    stage.setSideWalk(view(6, 1));
+    f.log.length = 0;
+    stage.setSideWalk(view(0, 0));
+    expect(motion()).toEqual([['coreAnimIndex', 0], ['localMotionIndex', 0], ['turnDir', 0]]);
+    stage.setSideWalk(null);
+    expect(state()).toEqual([1, 0, 0]);
+    stage.dispose();
+  });
+
+  it.each([
+    ['摸摸', { coreAnimIndex: 5 }, [5, 0, 0]],
+    ['哈氣', { mouthExprIndex: 4 }, [0, 0, 0]],
+    ['睡覺', { coreAnimIndex: 3, isSleeping: true }, [3, 0, 0]],
+    ['翻肚', { localMotionIndex: 1 }, [0, 1, 0]],
+  ])('側走中%s：立即離開側面；之後的 null 與遲到的側走都不蓋掉新動作', async (_name, patch, expected) => {
+    const { f, stage, num, state } = await setup();
+    stage.applyPose(pose(1));
+    stage.setSideWalk(view(8, -1, 1.3));
+    stage.applyAction({ ...ZERO_PATCH, ...patch });
+    expect(state()).toEqual(expected);
+    expect(stage.sideWalk).toBeNull();
+    f.log.length = 0;
+    stage.setSideWalk(null);
+    stage.setSideWalk(view(8, 1));
+    expect(f.log).toEqual([]);
+    expect(stage.sideWalk).toBeNull();
+    stage.applyPose(pose(1));
+    stage.setSideWalk(view(8, 1));
+    expect([...state(), num('sideWalkSpeed')]).toEqual([0, 8, 1, 1]);
+    stage.dispose();
+  });
+
+  it('側走中套用睡姿：立即離開側面', async () => {
+    const { stage, state } = await setup();
+    stage.applyPose(pose(1));
+    stage.setSideWalk(view(8, -1));
+    stage.applyPose({ ...pose(3), isSleeping: true });
+    expect(state()).toEqual([3, 0, 0]);
+    expect(stage.sideWalk).toBeNull();
+    stage.dispose();
+  });
+
+  it('側走中不播生命動畫，危急與前後景切換不動到動作；離開後恢復', async () => {
+    const { f, stage, state, blinks, ticks } = await setup();
+    stage.applyPose(pose(0));
+    ticks(200);
+    stage.setSideWalk(view(8, 1));
+    const before = blinks();
+    stage.setHealthCritical(true);
+    stage.setMotionMode(false, false);
+    stage.setMotionMode(true, false);
+    f.log.length = 0;
+    ticks(400);
+    expect(blinks()).toBe(before);
+    expect(f.log).toEqual([]);
+    expect(state()).toEqual([0, 8, 1]);
+    stage.setSideWalk(null);
+    ticks(400);
+    expect(blinks()).toBeGreaterThan(before);
+    stage.dispose();
+  });
+
+  it('tailStateIndex 回報畫面目前的尾巴狀態，含待機時的甩尾', async () => {
+    const { stage, num, ticks } = await setup();
+    stage.applyPose(pose(0));
+    const seen = new Set<number>();
+    for (let i = 0; i < 400; i++) {
+      ticks(5);
+      expect(stage.tailStateIndex).toBe(num('tailStateIndex'));
+      seen.add(stage.tailStateIndex);
+    }
+    expect([...seen].sort()).toEqual([0, 3]);
+    stage.dispose();
+  });
+
+  it('速度不合法時改寫安全值，同值不重寫；釋放後不寫入', async () => {
+    const { f, stage, num } = await setup();
+    stage.setSideWalk(view(7, 1, Number.NaN));
+    expect(num('sideWalkSpeed')).toBe(1);
+    stage.setSideWalk(view(8, 1, 1.25));
+    f.log.length = 0;
+    stage.setSideWalk(view(8, 1, 1.25));
+    stage.dispose();
+    stage.setSideWalk(view(9, 1));
+    expect(f.log).toEqual([]);
   });
 });

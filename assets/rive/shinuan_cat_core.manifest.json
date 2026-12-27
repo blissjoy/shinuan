@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "file": "shinuan_cat_core.riv",
-  "versionedFile": "shinuan_cat_core.21fa6c5c0d39.riv",
-  "version": "21fa6c5c0d39",
-  "sha256": "21fa6c5c0d3969f6bc72cbb189effe889cbc32b0189721306dff8c7a26d91a04",
-  "size": 1107018,
+  "versionedFile": "shinuan_cat_core.0089aa3c8ea8.riv",
+  "version": "0089aa3c8ea8",
+  "sha256": "0089aa3c8ea889816e35cb476a2785394757205c39be2766343b32525f6e28b8",
+  "size": 1131308,
   "sourceSha256": {
-    "scene": "d01fa707736cf1ad781460554e5da07b3facf1a5b436e904de9394b14d7a2cc7",
-    "assets": "5200aeb379d4256aa9cc8251bd9737a0388e53a3df3abe68a192133700de5cd3",
+    "scene": "d996fe7c00607bc871af6505e4c002f44e39b1099227fbfcc3cf6e73cb011724",
+    "assets": "742f14d5277abf7ca4f565d14249a948dc4f5786b2abfe666e808b3b452af703",
     "project": "827a1bdda669e0744c91090412bb82442cf72e07a2280e8deddf003a4b42ee5c"
   },
   "riveCliVersion": "1.12.0",
@@ -134,6 +134,106 @@
       "name": "slot_pose_stretch",
       "assetId": 24,
       "uniqueName": "slot_pose_stretch-24"
+    },
+    {
+      "name": "slot_side_head_right",
+      "assetId": 25,
+      "uniqueName": "slot_side_head_right-25"
+    },
+    {
+      "name": "slot_side_head_left",
+      "assetId": 26,
+      "uniqueName": "slot_side_head_left-26"
+    },
+    {
+      "name": "slot_side_ear_near_right",
+      "assetId": 27,
+      "uniqueName": "slot_side_ear_near_right-27"
+    },
+    {
+      "name": "slot_side_ear_near_left",
+      "assetId": 28,
+      "uniqueName": "slot_side_ear_near_left-28"
+    },
+    {
+      "name": "slot_side_ear_far_right",
+      "assetId": 29,
+      "uniqueName": "slot_side_ear_far_right-29"
+    },
+    {
+      "name": "slot_side_ear_far_left",
+      "assetId": 30,
+      "uniqueName": "slot_side_ear_far_left-30"
+    },
+    {
+      "name": "slot_side_eye_open_right",
+      "assetId": 31,
+      "uniqueName": "slot_side_eye_open_right-31"
+    },
+    {
+      "name": "slot_side_eye_open_left",
+      "assetId": 32,
+      "uniqueName": "slot_side_eye_open_left-32"
+    },
+    {
+      "name": "slot_side_eye_closed",
+      "assetId": 33,
+      "uniqueName": "slot_side_eye_closed-33"
+    },
+    {
+      "name": "slot_side_torso",
+      "assetId": 34,
+      "uniqueName": "slot_side_torso-34"
+    },
+    {
+      "name": "slot_side_arm_near",
+      "assetId": 35,
+      "uniqueName": "slot_side_arm_near-35"
+    },
+    {
+      "name": "slot_side_arm_far",
+      "assetId": 36,
+      "uniqueName": "slot_side_arm_far-36"
+    },
+    {
+      "name": "slot_side_leg_near",
+      "assetId": 37,
+      "uniqueName": "slot_side_leg_near-37"
+    },
+    {
+      "name": "slot_side_leg_far",
+      "assetId": 38,
+      "uniqueName": "slot_side_leg_far-38"
+    },
+    {
+      "name": "slot_side_tail",
+      "assetId": 39,
+      "uniqueName": "slot_side_tail-39"
+    },
+    {
+      "name": "slot_side_pose_turn_15",
+      "assetId": 40,
+      "uniqueName": "slot_side_pose_turn_15-40"
+    },
+    {
+      "name": "slot_side_pose_turn_34",
+      "assetId": 41,
+      "uniqueName": "slot_side_pose_turn_34-41"
+    },
+    {
+      "name": "slot_side_pose_turn_profile",
+      "assetId": 42,
+      "uniqueName": "slot_side_pose_turn_profile-42"
+    },
+    {
+      "name": "slot_side_pose_side_crouch",
+      "assetId": 43,
+      "uniqueName": "slot_side_pose_side_crouch-43"
+    },
+    {
+      "name": "slot_side_chest_ruff",
+      "assetId": 44,
+      "uniqueName": "slot_side_chest_ruff-44"
     }
   ],
   "vmProperties": [
@@ -187,6 +287,10 @@
     },
     {
       "name": "bodyShapeIndex",
+      "type": "Number"
+    },
+    {
+      "name": "sideWalkSpeed",
       "type": "Number"
     }
   ]

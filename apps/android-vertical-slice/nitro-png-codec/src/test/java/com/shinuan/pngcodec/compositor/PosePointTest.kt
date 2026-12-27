@@ -23,16 +23,155 @@ class PosePointTest {
     println("Expected failure: ${error.message}")
   }
 
-  @Test fun visibleSocksChangeWithoutChangingAlpha() {
+  private fun writeReferences(testName: String, variable: String) {
     val path = references.root
     val runner = ProcessBuilder("node", "node_modules/vitest/vitest.mjs", "run",
-      "tests/unit/cat-compositor-pose-slots.test.ts", "-t", "tints only visible socks")
+      "tests/unit/cat-compositor-pose-slots.test.ts", "-t", testName)
       .directory(File("../../..").canonicalFile).redirectErrorStream(true)
-    runner.environment()["SHINUAN_POINT_REFERENCE"] = path.absolutePath
-    println("TS reference: cwd=${runner.directory()} SHINUAN_POINT_REFERENCE=${path.absolutePath} ${runner.command().joinToString(" ")}")
+    runner.environment()[variable] = path.absolutePath
+    println("TS reference: cwd=${runner.directory()} $variable=${path.absolutePath} ${runner.command().joinToString(" ")}")
     val process = runner.start()
     val log = process.inputStream.bufferedReader().readText()
     assertEquals(log, 0, process.waitFor())
+  }
+
+  // #391
+  @Test fun tailsMatchTypeScript() {
+    writeReferences("writes tail references", "SHINUAN_TAIL_REFERENCE")
+    val dirs = listOf("exotic_flat_face", "shared_variants").map {
+      File("../../../assets/cats/$it").absoluteFile.normalize()
+    }
+    NativeCompositorEngine(GoldenPixelTest.DecodingMasterSource(dirs)).use { engine ->
+      for (tail in listOf("short_bobtail", "long_straight", "fluffy_plume", "kinked_kirin")) {
+        val cat = CatAppearance("flat_face", "small_round", "big_round", "normal",
+          tail, "tabby_mackerel", "amber", "#E89246", "#A8572A")
+        val ref = readReference(tail)
+        var compared = 0
+        engine.composeStageSlots(tail, cat, includePoseSlots = false) { slot, img ->
+          if (slot != "slot_tail") return@composeStageSlots
+          assertEquals("$tail reference length", img.data.size, ref.size)
+          val maximum = IntArray(4)
+          for (i in ref.indices) maximum[i % 4] = maxOf(maximum[i % 4],
+            kotlin.math.abs((ref[i].toInt() and 255) - (img.data[i].toInt() and 255)))
+          val summary = "$tail ${img.width}x${img.height} maxAbsDiff RGBA=${maximum.contentToString()}"
+          println(summary)
+          for (channel in 0..2) assertTrue(summary, maximum[channel] <= 1)
+          assertEquals(summary, 0, maximum[3])
+          compared++
+        }
+        assertEquals(tail, 1, compared)
+      }
+    }
+  }
+
+  // #391：案例與 cat-compositor-pose-slots.test.ts 一致；末欄為預期顯示色。
+  private val noseCases = listOf(
+    listOf("black", "solid", "#2B2B2B", "#2E2E2E", "#2E2B2B", "#5D5757"),
+    listOf("chocolate", "solid", "#523A2C", "#3A2A20", "#5C4338", "#8A6454"),
+    listOf("blue_gray", "solid", "#7C8690", "#5F6870", "#6E7782", "#6E7782"),
+    listOf("orange", "solid", "#DF7D38", "#A8572A", "#E89993", "#E89993"),
+    listOf("colorpoint", "colorpoint", "#F0E2CE", "#5C3D2E", "#4A3728", "#4A3728"),
+    listOf("tuxedo", "bicolor_tuxedo", "#2B2B2B", "#FFFFFF", "#2E2B2B", "#2E2B2B"),
+    listOf("calico", "calico", "#2B2B2B", "#DF7D38", "#2E2B2B", "#2E2B2B"),
+  )
+
+  private operator fun <T> List<T>.component6(): T = this[5]
+
+  @Test fun noseDisplayColors() {
+    for ((id, coat, primary, _, nose, expected) in noseCases) {
+      assertEquals(id, parseHex(expected, id),
+        DisplayColors.nose(coat, parseHex(primary, id), parseHex(nose, id)))
+    }
+    // 純黑鼻頭沒有色相可放大，直接混入白色。
+    val black = Rgb255(0, 0, 0)
+    assertEquals(Rgb255(45, 45, 45), DisplayColors.nose("solid", black, black))
+  }
+
+  @Test fun nosesMatchTypeScript() {
+    writeReferences("writes nose references", "SHINUAN_NOSE_REFERENCE")
+    val dirs = listOf("exotic_flat_face", "shared_variants").map {
+      File("../../../assets/cats/$it").absoluteFile.normalize()
+    }
+    NativeCompositorEngine(GoldenPixelTest.DecodingMasterSource(dirs)).use { engine ->
+      for ((id, coat, primary, secondary, nose) in noseCases) {
+        val cat = CatAppearance("flat_face", "small_round", "big_round", "chubby", "short_bobtail", coat, "amber",
+          primary, secondary, noseColor = FeatureColor("n", nose, null))
+        val ref = readReference("nose_$id")
+        var compared = 0
+        engine.composeStageSlots(id, cat, includePoseSlots = false) { slot, img ->
+          if (slot != "slot_nose") return@composeStageSlots
+          assertEquals("$id reference length", img.data.size, ref.size)
+          val maximum = IntArray(4)
+          for (i in ref.indices) maximum[i % 4] = maxOf(maximum[i % 4],
+            kotlin.math.abs((ref[i].toInt() and 255) - (img.data[i].toInt() and 255)))
+          val summary = "nose $id ${img.width}x${img.height} maxAbsDiff RGBA=${maximum.contentToString()}"
+          println(summary)
+          for (channel in 0..2) assertTrue(summary, maximum[channel] <= 1)
+          assertEquals(summary, 0, maximum[3])
+          compared++
+        }
+        assertEquals(id, 1, compared)
+      }
+    }
+  }
+
+  // #391：案例與 cat-compositor-pose-slots.test.ts 一致。
+  @Test fun maskEdgesMatchTypeScript() {
+    writeReferences("writes mask edge references", "SHINUAN_EDGE_REFERENCE")
+    val dirs = listOf("exotic_flat_face", "shared_variants", "poses").map {
+      File("../../../assets/cats/$it").absoluteFile.normalize()
+    }
+    val sideFiles = File("../../../assets/cats/side_rig").absoluteFile.normalize()
+      .listFiles { f -> f.extension == "png" }.orEmpty().associateBy { it.nameWithoutExtension }
+    val side = SideAssetPool(sideFiles.keys, 512) { GoldenPixelTest.decodePng(sideFiles.getValue(it)) }
+    val cat = CatAppearance("standard_round", "small_round", "big_round", "chubby", "short_bobtail",
+      "bicolor_tuxedo", "amber", "#E89246", "#A8572A")
+    NativeCompositorEngine(GoldenPixelTest.DecodingMasterSource(dirs)).use { engine ->
+      var compared = 0
+      engine.composeStageSlots("tuxedo", cat, includePoseSlots = false) { slot, img ->
+        if (slot != "slot_head") return@composeStageSlots
+        assertSame("edge_tuxedo_$slot", img)
+        compared++
+      }
+      for (coat in listOf("solid", "calico")) {
+        val light = cat.copy(head = "chubby_round", coatPattern = coat, primaryHex = if (coat == "solid") "#EBCFA8" else cat.primaryHex)
+        engine.composeStageSlots("light_$coat", light, includePoseSlots = false) { slot, img ->
+          if (slot != "slot_head") return@composeStageSlots
+          assertSame("edge_light_${coat}_$slot", img)
+          compared++
+        }
+      }
+      for (coat in listOf("calico", "tortoiseshell")) {
+        val posed = cat.copy(head = "flat_face", coatPattern = coat)
+        engine.composeStageSlots(coat, posed, includePoseSlots = true) { slot, img ->
+          if (slot != "slot_pose_loaf") return@composeStageSlots
+          assertSame("edge_${coat}_$slot", img)
+          compared++
+        }
+        engine.composeStageSlots(coat, posed, includeSideSlots = true, sideAssets = side) { slot, img ->
+          if (slot !in listOf("slot_side_torso", "slot_side_tail", "slot_side_pose_turn_34")) return@composeStageSlots
+          assertSame("edge_${coat}_$slot", img)
+          compared++
+        }
+      }
+      assertEquals(11, compared)
+    }
+  }
+
+  private fun assertSame(name: String, img: RgbaImage) {
+    val ref = readReference(name)
+    assertEquals("$name reference length", img.data.size, ref.size)
+    val maximum = IntArray(4)
+    for (i in ref.indices) maximum[i % 4] = maxOf(maximum[i % 4],
+      kotlin.math.abs((ref[i].toInt() and 255) - (img.data[i].toInt() and 255)))
+    val summary = "$name ${img.width}x${img.height} maxAbsDiff RGBA=${maximum.contentToString()}"
+    println(summary)
+    for (channel in 0..2) assertTrue(summary, maximum[channel] <= 1)
+    assertEquals(summary, 0, maximum[3])
+  }
+
+  @Test fun visibleSocksChangeWithoutChangingAlpha() {
+    writeReferences("tints only visible socks", "SHINUAN_POINT_REFERENCE")
     val paws = mapOf(
       "slot_pose_sleep_curl" to listOf(60 to 214, 92 to 224, 192 to 217),
       "slot_pose_jump_leap" to listOf(33 to 228, 77 to 237, 228 to 176, 265 to 153),

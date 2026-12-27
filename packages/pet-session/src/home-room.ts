@@ -245,6 +245,26 @@ export function cueRoomRect(raised: boolean): RoomRect {
 /** 提示圖跟著貓移動時最多往右多少（以房間寬為 1），超過會被房間右緣切掉。 */
 export const CUE_MAX_OFFSET = (HOME_ROOM_SIZE.width - CUE_SIZE - 8 - cueRoomRect(true).left) / HOME_ROOM_SIZE.width;
 
+/** 大簇毛耳右耳的外緣與耳尖（貓圖 1024 座標）；取耳朵最高的 idle 姿勢，坐姿更低。 */
+const TUFTED_EAR = Object.freeze({ right: 768, top: 44 });
+/** 泡泡與耳朵至少留的距離（房間座標）；水平另外涵蓋坐姿的輕微擺動。 */
+const CUE_EAR_GAP = Object.freeze({ x: 4, y: 2 });
+
+/**
+ * 提示圖為了不蓋住耳尖要再往上移多少（以首頁可視高度為 1，向上為正）；手機與網頁共用（#333、M-292-64）。
+ * 只有大簇毛耳、且貓往右超過提示圖能跟到的位置（`CUE_MAX_OFFSET`）時才上移。`catX` 為貓的水平位移（房間寬為 1）。
+ */
+export function cueEarLift(ears: string, catX: number): number {
+  if (ears !== 'tufted_large') return 0;
+  const cue = cueRoomRect(true);
+  const cat = catRoomRect();
+  const k = cat.width / HOME_CAT.canvas;
+  const earRight = cat.left + TUFTED_EAR.right * k + catX * HOME_ROOM_SIZE.width;
+  const cueLeft = cue.left + Math.min(catX, CUE_MAX_OFFSET) * HOME_ROOM_SIZE.width;
+  if (earRight + CUE_EAR_GAP.x <= cueLeft) return 0;
+  return (cue.top + cue.height - (cat.top + TUFTED_EAR.top * k) + CUE_EAR_GAP.y) / (HOME_ROOM_VIEW.bottom - HOME_ROOM_VIEW.top);
+}
+
 /** 舞台尺寸（dp）：寬等於內容寬、上限 480；尚未量到內容寬時為 0。 */
 export function homeStageSize(contentWidth: number): { width: number; height: number } {
   const width = contentWidth > 0 ? Math.min(contentWidth, HOME_STAGE_MAX_WIDTH) : 0;

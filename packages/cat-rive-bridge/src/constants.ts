@@ -168,7 +168,7 @@ export const SKELETON_NODE_NAMES = Object.freeze(SKELETON_NODES.map((n) => n.nam
 export const EYE_CLIP_PATHS = Object.freeze({ L: 'eye_clip_L', R: 'eye_clip_R' } as const);
 
 // ---------------------------------------------------------------------------
-// §3.2 CatMainSM 全量 13 Input
+// §3.2 CatMainSM 全量 14 Input
 // ---------------------------------------------------------------------------
 
 export type RiveInputType = 'Number' | 'Boolean' | 'Trigger';
@@ -191,7 +191,7 @@ export type RiveVmPropertyType = RiveInputType;
 /** `CatMainVM` 屬性規格（沿用 `CatMainSMInputSpec` 形狀）。 */
 export type CatMainVMPropertySpec = CatMainSMInputSpec;
 
-/** `CatMainVM` 13 個 ViewModel 屬性（§3.2 表格順序；第 13 個 `bodyShapeIndex` 為體型骨架切換，SHINUAN-FIX-349）。 */
+/** `CatMainVM` 14 個 ViewModel 屬性（§3.2 表格順序；第 13 個 `bodyShapeIndex` 為體型骨架切換，SHINUAN-FIX-349；第 14 個 `sideWalkSpeed` 為側走循環速度，#292 M-292-35）。 */
 export const CAT_MAIN_VM_PROPERTIES: readonly CatMainVMPropertySpec[] = Object.freeze([
   input('coreAnimIndex', 'Number', 'track1_core'),
   input('isSleeping', 'Boolean', 'track1_flag'),
@@ -206,6 +206,7 @@ export const CAT_MAIN_VM_PROPERTIES: readonly CatMainVMPropertySpec[] = Object.f
   input('petTilt', 'Number', 'track4_local'),
   input('localMotionIndex', 'Number', 'track4_local'),
   input('bodyShapeIndex', 'Number', 'body_shape'),
+  input('sideWalkSpeed', 'Number', 'track4_local'),
 ]);
 export const CAT_MAIN_VM_PROPERTY_NAMES = Object.freeze(CAT_MAIN_VM_PROPERTIES.map((i) => i.name));
 
@@ -290,9 +291,18 @@ export const LOCAL_MOTION_INDEX_MAP = Object.freeze({
   jump_air: 3,
   land_squash: 4,
   belly_roll: 5,
+  // #292 側走（SideWalk 圖層；6～10 期間正面零件與轉頭停用）
+  turn_to_side: 6,
+  side_crouch: 7,
+  side_stand: 8,
+  side_walk: 9,
+  turn_to_front: 10,
 } as const);
 export type LocalMotionName = keyof typeof LOCAL_MOTION_INDEX_MAP;
 export const LOCAL_MOTION_FALLBACK_INDEX = 0 as const;
+
+/** `sideWalkSpeed` 預設值：走路循環以原速播放（M-292-35）。 */
+export const SIDE_WALK_SPEED_DEFAULT = 1 as const;
 
 /** `bodyShapeIndex`（骨架 BodyShape 圖層）：短腿以外之體型共用預設骨架。 */
 export const BODY_SHAPE_INDEX_MAP = Object.freeze({ normal: 0, short_legs: 1 } as const);

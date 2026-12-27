@@ -9,8 +9,11 @@
 
 import {
   POSE_SLOT_NAMES as CC_POSE_SLOT_NAMES,
+  SIDE_SLOT_NAMES,
+  resolveSideReady,
   slotUniqueName as ccSlotUniqueName,
   type PoseSlotName,
+  type SideSlotName,
   type StageSlotName,
 } from '@shinuan/cat-compositor';
 import {
@@ -36,13 +39,34 @@ export type SlotName = (typeof SLOT_NAMES)[number];
 export type { PoseSlotName };
 export const POSE_SLOT_NAMES: readonly PoseSlotName[] = CC_POSE_SLOT_NAMES;
 
-/** 必備基本槽（assetId 1..17）：manifest 槽名扣除姿勢槽（manifest 升為 20 槽後亦維持 17 必備）。 */
-export const BASE_SLOT_NAMES: readonly SlotName[] = SLOT_NAMES.filter((s) => !(POSE_SLOT_NAMES as readonly string[]).includes(s));
+export type { SideSlotName };
+export type StageInjectSlotName = SlotName | PoseSlotName | SideSlotName;
+
+/** 必備基本槽（assetId 1..17）：manifest 槽名扣除姿勢槽與側面槽。 */
+export type BaseSlotName = Exclude<SlotName, PoseSlotName | SideSlotName>;
+export const BASE_SLOT_NAMES: readonly BaseSlotName[] = SLOT_NAMES.filter(
+  (s): s is BaseSlotName => !(POSE_SLOT_NAMES as readonly string[]).includes(s) && !(SIDE_SLOT_NAMES as readonly string[]).includes(s),
+);
+
+/**
+ * 依實際提供的槽名決定要注入哪些槽：17、24（含全部姿勢槽）或 44（再含全部側面槽）。
+ * 姿勢槽或側面槽只給一部分、或有側面槽卻缺姿勢槽，皆拋錯（PIT-015）。基本槽是否齊全由呼叫端逐槽檢查。
+ */
+export function selectStageSlots(available: Iterable<string>): readonly StageInjectSlotName[] {
+  const names = new Set(available);
+  const posePresent = POSE_SLOT_NAMES.filter((s) => names.has(s));
+  if (posePresent.length > 0 && posePresent.length !== POSE_SLOT_NAMES.length) {
+    throw new Error(`姿勢槽不齊全，缺少 ${POSE_SLOT_NAMES.filter((s) => !names.has(s)).join('、')}`);
+  }
+  const sideReady = resolveSideReady(names);
+  if (sideReady && posePresent.length === 0) throw new Error(`姿勢槽不齊全，缺少 ${POSE_SLOT_NAMES.join('、')}（側面槽須與姿勢槽一起提供）`);
+  return [...BASE_SLOT_NAMES, ...posePresent, ...(sideReady ? SIDE_SLOT_NAMES : [])];
+}
 
 /** 新 Runtime 以 uniqueName（`<名稱>-<assetId>`）比對 referenced assets，不接受單純名稱。 */
-export function slotUniqueName(slot: SlotName | PoseSlotName): string {
+export function slotUniqueName(slot: StageInjectSlotName): string {
   const fromManifest = (MANIFEST_SLOT_UNIQUE_NAMES as Readonly<Record<string, string | undefined>>)[slot];
-  return fromManifest ?? ccSlotUniqueName(slot as StageSlotName);
+  return fromManifest ?? ccSlotUniqueName(slot as StageSlotName | SideSlotName);
 }
 
 export const RIV_SHA256 = RIV_MANIFEST_SHA256;

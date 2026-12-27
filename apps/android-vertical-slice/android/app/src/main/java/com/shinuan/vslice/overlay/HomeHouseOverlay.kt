@@ -26,7 +26,11 @@ import android.widget.FrameLayout
  * Android 同類懸浮窗依加入順序疊放，拖曳中移除重加貓的視窗會中斷手勢；因此 [attach] 須在加入貓的視窗前呼叫，
  * 先佔一個隱藏的 1 px 底層視窗。小房子畫面只在拖曳期間放進去，結束即移除。
  */
-internal class HomeHouseOverlay(private val context: Context, private val windowManager: WindowManager) {
+internal class HomeHouseOverlay(
+  private val context: Context,
+  private val windowManager: WindowManager,
+  private val isReducedMotion: () -> Boolean, // 每次縮放前讀，拖曳中切換也生效
+) {
   companion object {
     private const val TAG = "HomeHouseOverlay"
     private const val IMAGE_ASSET = "prop_home_house.png" // Gradle 由 assets/scene/props/ 複製
@@ -72,10 +76,10 @@ internal class HomeHouseOverlay(private val context: Context, private val window
       .onFailure { Log.w(TAG, "建立小房子視窗失敗，仍可拖曳：${it.message}") }
   }
 
-  fun show(screenWidth: Int, screenHeight: Int, reducedMotion: Boolean) {
+  fun show(screenWidth: Int, screenHeight: Int) {
     hide()
     val parent = host ?: return
-    val view = HouseView(context, reducedMotion)
+    val view = HouseView(context)
     val tag = LabelView(context)
     val frame = HouseDrop.frame(screenWidth, screenHeight, bottomInset(), density, tag.labelWidth, tag.labelHeight)
     params.x = frame.left
@@ -162,7 +166,7 @@ internal class HomeHouseOverlay(private val context: Context, private val window
       0 // 舊版的螢幕尺寸已不含導覽列
     }
 
-  private inner class HouseView(context: Context, private val reducedMotion: Boolean) : View(context) {
+  private inner class HouseView(context: Context) : View(context) {
     private var near = false
     private var progress = 0f
     private var animator: ValueAnimator? = null
@@ -173,7 +177,7 @@ internal class HomeHouseOverlay(private val context: Context, private val window
       near = value
       val end = if (value) 1f else 0f
       stop()
-      if (reducedMotion) {
+      if (isReducedMotion()) {
         progress = end
       } else {
         animator = ValueAnimator.ofFloat(progress, end).apply {

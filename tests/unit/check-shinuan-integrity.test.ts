@@ -1,12 +1,16 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   PRD_RELATIVE_PATH,
+  SIDE_ASSET_REGISTRIES,
   checkGameCoreRuntimeDependencies,
   checkPrdBytes,
   checkRivContractCopies,
+  checkRivManifest,
+  checkSideAssetFiles,
   gitignoreHasProtectedRule,
   isInsideProtectedDir,
   runIntegrityCheck,
@@ -244,6 +248,48 @@ describe('integrity: runIntegrityCheck on a temporary fixture repo', () => {
   });
 });
 
+describe('integrity (d): .riv manifest 槽數固定 44（#292）', () => {
+  const dirs: string[] = [];
+  afterEach(() => {
+    for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
+  });
+  /** 除槽數外全部合規的 manifest 與實體檔，讓失敗原因只可能來自槽數。 */
+  const build = (slotCount: number): string => {
+    const root = mkdtempSync(join(tmpdir(), 'riv-manifest-'));
+    dirs.push(root);
+    const dir = join(root, 'assets', 'rive');
+    mkdirSync(dir, { recursive: true });
+    const bytes = encoder.encode('fake riv');
+    const sha256 = createHash('sha256').update(bytes).digest('hex');
+    const version = sha256.slice(0, 12);
+    const versionedFile = `shinuan_cat_core.${version}.riv`;
+    for (const f of ['shinuan_cat_core.riv', versionedFile]) writeFileSync(join(dir, f), bytes);
+    writeFileSync(
+      join(dir, 'shinuan_cat_core.manifest.json'),
+      JSON.stringify({
+        file: 'shinuan_cat_core.riv',
+        versionedFile,
+        version,
+        sha256,
+        size: bytes.length,
+        slots: Array.from({ length: slotCount }, (_, i) => ({ name: `slot${i}`, assetId: i + 1, uniqueName: `slot${i}-${i + 1}` })),
+        vmProperties: Array.from({ length: 14 }, () => ({})),
+      }),
+    );
+    return root;
+  };
+
+  it('44 槽 → ok', () => {
+    expect(checkRivManifest(build(44))).toMatchObject({ ok: true, details: [] });
+  });
+  it.each([43, 45])('%i 槽 → 只因槽數 FAIL', (n) => {
+    const r = checkRivManifest(build(n));
+    expect(r.ok).toBe(false);
+    expect(r.details).toHaveLength(1);
+    expect(r.details[0]).toContain('exactly 44 entries');
+  });
+});
+
 describe('integrity (e): .riv 契約副本一致性（D-262-05）', () => {
   const SHA = 'a'.repeat(64);
   const VER = SHA.slice(0, 12);
@@ -307,5 +353,56 @@ describe('integrity (e): .riv 契約副本一致性（D-262-05）', () => {
     const r = checkRivContractCopies(build({ skip }));
     expect(r.ok).toBe(false);
     expect(r.details.join('\n')).toContain('not found');
+  });
+});
+
+describe('integrity (b7)：登錄的側面圖檔都存在（#292）', () => {
+  const REPO = join(import.meta.dirname, '..', '..');
+  const dirs: string[] = [];
+  afterEach(() => {
+    for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
+  });
+  const RIG = ['assets/cats/side_rig/a.png', 'assets/cats/side_rig/b.png'];
+  const WALK = ['assets/cats/side_walk/c.png'];
+  const POSE = ['assets/cats/poses/body_torso__pose_side_crouch__fur_base.png'];
+  /** 登錄與圖檔齊全的暫存庫；`skip` 的檔案不寫入。 */
+  const build = (skip: readonly string[] = [], rig: readonly string[] = RIG): string => {
+    const root = mkdtempSync(join(tmpdir(), 'side-assets-'));
+    dirs.push(root);
+    const write = (rel: string, text: string): void => {
+      if (skip.includes(rel)) return;
+      mkdirSync(dirname(join(root, rel)), { recursive: true });
+      writeFileSync(join(root, rel), text);
+    };
+    const registry = (rel: string, files: readonly string[]): void => write(rel, JSON.stringify({ assets: files.map((file) => ({ output: { file } })) }));
+    registry('assets/registry/side_rig.registry.json', rig);
+    registry('assets/registry/side_walk.registry.json', WALK);
+    // 非側面的姿勢圖不在本項檢查範圍，故意不寫入檔案。
+    registry('assets/registry/poses.registry.json', [...POSE, 'assets/cats/poses/body_torso__pose_loaf__fur_base.png']);
+    for (const f of [...RIG, ...WALK, ...POSE]) write(f, 'png');
+    return root;
+  };
+
+  it('齊全 → ok', () => {
+    expect(checkSideAssetFiles(build())).toMatchObject({ ok: true, details: [] });
+  });
+  it.each([...RIG, ...WALK, ...POSE])('缺 %s → 失敗並只列出該檔名', (file) => {
+    const r = checkSideAssetFiles(build([file]));
+    expect(r.ok).toBe(false);
+    expect(r.details).toHaveLength(1);
+    expect(r.details[0]).toContain(file);
+  });
+  it.each(SIDE_ASSET_REGISTRIES.map((r) => r.registry))('缺登錄 %s → 失敗，不丟例外', (registry) => {
+    const r = checkSideAssetFiles(build([registry]));
+    expect(r.ok).toBe(false);
+    expect(r.details.join('\n')).toContain(registry);
+  });
+  it('登錄是空的 → 失敗', () => {
+    expect(checkSideAssetFiles(build([], []))).toMatchObject({ ok: false });
+  });
+  it('正式 Repo 齊全，且執行腳本時會跑這項檢查', () => {
+    expect(checkSideAssetFiles(REPO)).toMatchObject({ ok: true, details: [] });
+    const script = readFileSync(join(REPO, 'scripts', 'check-shinuan-integrity.mjs'), 'utf8');
+    expect(script).toMatch(/const results = \[.*checkSideAssetFiles\(repoRoot\)/);
   });
 });

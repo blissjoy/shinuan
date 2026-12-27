@@ -4,7 +4,7 @@
  * 除「預期之 404」與放行之 Rive 棄用警告外，其他 warning／error 一律判失敗。
  */
 import { expect, test } from '@playwright/test';
-import { ConsoleWatch, birthAndWaitCards, litterPickCat, openParents, pickPairAndConfirm, vs, waitStageSettled, writeEvidence } from './helpers';
+import { ConsoleWatch, adoptToHome, birthAndWaitCards, litterPickCat, openParents, pickPairAndConfirm, vs, waitStageSettled, writeEvidence } from './helpers';
 
 const HTTP_404_CONSOLE = 'Failed to load resource: the server responded with a status of 404 (Not Found)';
 
@@ -59,6 +59,7 @@ for (const c of CASES) {
     await expect(page.locator('[data-diag="Rive 舞台"]')).toContainText(`error：${c.stagePhase}`);
     // 重置後回到起點、無殘留
     await page.getByTestId('btn-reset').click();
+    await page.getByTestId('reset-confirm-confirm').click();
     await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
     expect((await vs(page, (api) => api.getStageStats())).live).toBe(0);
 
@@ -73,3 +74,17 @@ for (const c of CASES) {
     else expect(watch.httpErrors).toEqual([]);
   });
 }
+
+test('清除資料失敗：確認後仍顯示提示，留在首頁', async ({ page }) => {
+  await adoptToHome(page);
+  await page.evaluate(() => {
+    Storage.prototype.removeItem = () => {
+      throw new Error('診斷用：無法刪除');
+    };
+  });
+  await page.getByTestId('btn-reset').click();
+  await page.getByTestId('reset-confirm-confirm').click();
+  await expect(page.getByTestId('flow-error')).toContainText('存檔未能完全清除');
+  await expect(page.getByTestId('reset-confirm')).toHaveCount(0);
+  await expect(page.getByTestId('screen-home')).toBeVisible();
+});

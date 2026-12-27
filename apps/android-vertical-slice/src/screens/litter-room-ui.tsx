@@ -597,6 +597,7 @@ function Backdrop({ testID, children }: { testID: string; children: React.ReactN
 }
 
 export interface NamingModalProps {
+  readonly viewRef: React.Ref<React.ComponentRef<typeof View>>;
   readonly kitten: KittenView;
   readonly name: string;
   readonly error: string | null;
@@ -607,7 +608,7 @@ export interface NamingModalProps {
 }
 
 /** MOD-ADOPT-04：疊在育兒房上的繪本風命名彈窗；0 字元／超過上限於前端阻擋送出。 */
-export function NamingModal({ kitten, name, error, showSibling, onName, onBack, onConfirm }: NamingModalProps): React.JSX.Element {
+export function NamingModal({ viewRef, kitten, name, error, showSibling, onName, onBack, onConfirm }: NamingModalProps): React.JSX.Element {
   const [diceIndex, setDiceIndex] = useState(0);
   const [tried, setTried] = useState(false);
   const lengthError = getPetNameErrorMessage(name);
@@ -615,7 +616,7 @@ export function NamingModal({ kitten, name, error, showSibling, onName, onBack, 
   const isFemale = kitten.kitten.genetics.gender === 'female';
   return (
     <Backdrop testID="naming-modal-backdrop">
-      <View style={st.modal} testID="naming-modal" accessibilityLabel="MOD-ADOPT-04">
+      <View ref={viewRef} style={st.modal} testID="naming-modal" accessibilityLabel="MOD-ADOPT-04">
         <Text style={st.modalTitle} testID="naming-title">
           成為我的伴伴 ♥
         </Text>

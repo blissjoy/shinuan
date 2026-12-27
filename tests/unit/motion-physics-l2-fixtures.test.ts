@@ -4,6 +4,7 @@
 // createSeededRandom(seed) 產生，provenance.source = "ts-motion-physics"；含 seed 者以種子驅動、不含 rngSequence。離散欄位逐值相等；連續值容差取 fixture 之 tolerance.normalizedPosition（1e-6），不得放寬。
 // #291 加入加減速與轉身停頓後，walk-edge-bounce、run-reverse、resize-standing-walk、seed-walk、seed-run-reverse、seed-mixed 改由 TS stepMotion 重算（見各檔 provenance），其餘 13 檔不變。
 // platform-moved-walking 為 #380 新增：走路途中平台換位置，由 TS stepMotion 產生。
+// side-walk-*.json 5 檔為 #292 B3-a 新增：側走時序，由 TS stepMotion 產生；input.sideWalk 省略即未啟用，frame.side 只在側走中出現。
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -17,12 +18,13 @@ import {
   type MotionState,
   type MotionWorld,
   type PointerInput,
+  type SideFrame,
 } from '../../packages/motion-physics/src/index';
 
 interface FixtureStep {
   atMs: number;
   dtMs: number;
-  input: { intent: MotionIntent; pointer?: PointerInput; world?: MotionWorld };
+  input: { intent: MotionIntent; pointer?: PointerInput; world?: MotionWorld; sideWalk?: boolean };
   expect: {
     frame: {
       phase: string;
@@ -31,6 +33,7 @@ interface FixtureStep {
       facing: 1 | -1;
       platformId: string | null;
       velocityYNormPerSec: number;
+      side?: SideFrame;
     };
     events: Array<Record<string, unknown>>;
     rngDraws: number;
@@ -72,6 +75,11 @@ const REQUIRED = [
   'resize-dragging',
   'narrow-tile-affordances',
   'no-dock-floor',
+  'side-walk-enter',
+  'side-walk-bounce',
+  'side-walk-stop',
+  'side-walk-stop-reverse',
+  'side-walk-interrupt',
 ];
 
 function load(file: string): L2Fixture {
@@ -92,7 +100,7 @@ describe('@shinuan/motion-physics L2 fixtures（Kotlin 對照）', () => {
       expect(typeof fx.seed).toBe('string');
       expect(fx.provenance.source).toBe('ts-motion-physics');
     }
-    expect(files.length).toBe(20);
+    expect(files.length).toBe(25);
   });
 
   for (const file of files) {
@@ -136,20 +144,26 @@ describe('@shinuan/motion-physics L2 fixtures（Kotlin 對照）', () => {
           dtMs: step.dtMs,
           intent: step.input.intent,
           ...(step.input.pointer !== undefined ? { pointer: step.input.pointer } : {}),
+          ...(step.input.sideWalk !== undefined ? { sideWalk: step.input.sideWalk } : {}),
           rng,
         });
         state = r.state;
         const f = r.output.frame;
         const e = step.expect.frame;
-        expect({ where, phase: f.phase, facing: f.facing, platformId: f.platformId }).toEqual({
+        expect({ where, phase: f.phase, facing: f.facing, platformId: f.platformId, sideStage: f.side?.stage }).toEqual({
           where,
           phase: e.phase,
           facing: e.facing,
           platformId: e.platformId,
+          sideStage: e.side?.stage,
         });
         dev(f.centerXNorm, e.centerXNorm, `${where} centerXNorm`);
         dev(f.footYNorm, e.footYNorm, `${where} footYNorm`);
         dev(f.velocityYNormPerSec, e.velocityYNormPerSec, `${where} velocityYNormPerSec`);
+        if (f.side !== undefined && e.side !== undefined) {
+          dev(f.side.elapsedMs, e.side.elapsedMs, `${where} side.elapsedMs`);
+          dev(f.side.speedCatsPerSec, e.side.speedCatsPerSec, `${where} side.speedCatsPerSec`);
+        }
 
         const actualEvents = r.output.events as ReadonlyArray<MotionEvent>;
         expect({ where, types: actualEvents.map((x) => x.type) }).toEqual({

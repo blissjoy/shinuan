@@ -20,9 +20,10 @@
  *   互動結算中或播放中不起跳。站穩後以 `onLanded` 通知。
  * 拖曳（#333）：抓起到放手站穩沿用跳躍途中的規則，不結算互動；站穩後同樣以 `onLanded` 通知，被打斷的跳躍決策就此結束。
  *   interact 回 `ok:false`（儲存失敗／時鐘回撥／存檔版本較新）時該次互動不播動畫，只顯示提示。未提供 interact 時只做動畫（測試用）。
+ * 側走（#292）：側走期間舞台只由 `setSideWalk` 寫入，姿勢只先記住；離開側面後才補寫目前姿勢，之後才輪到新動作。
  */
 
-import { LOCAL_MOTION_INDEX_MAP, type TouchRegion } from '@shinuan/cat-rive-bridge';
+import { LOCAL_MOTION_INDEX_MAP, type SideWalkView, type TouchRegion } from '@shinuan/cat-rive-bridge';
 import { BEHAVIOR_CONSTANTS } from '@shinuan/game-core';
 import { mapTouchToStimulus } from '@shinuan/motion-physics/orchestration';
 import type { InteractionKind, SessionActionResult } from './game-session';
@@ -86,8 +87,10 @@ export interface HomeControllerDeps {
   applyPose?: (pose: HomePose | null) => Promise<unknown>;
   /** 走動時的轉身值（-1～1）；只在移動姿勢已套用後呼叫。 */
   turn?: (turnDir: number) => Promise<unknown>;
+  /** 套用側走的動作、朝向與速度；null＝離開側面、回到站立，隨後由 `applyPose` 補寫姿勢。未提供時一律正面走路。 */
+  setSideWalk?: (view: SideWalkView | null) => Promise<unknown>;
   /** 走動所需的時間、逐格計時與位置；未提供時貓不移動。 */
-  motion?: Omit<HomeMotionDeps, 'onTurn' | 'onJumpPhase' | 'mayJump' | 'onLanded' | 'onStopped'>;
+  motion?: Omit<HomeMotionDeps, 'onSideWalk' | 'onTurn' | 'onJumpPhase' | 'mayJump' | 'onLanded' | 'onStopped'>;
   /** 跳躍結束，或目前無法跳：Game Core 的跳躍決策可以結束了。 */
   onLanded?: () => void;
   /** 互動結算入口（App 接 Game Session；#325 橋接亦經同一入口）。未提供時只做動畫。 */
@@ -144,6 +147,10 @@ function poseOfJump(phase: JumpPhase): HomePose {
     rive: { coreAnimIndex: ANIM_IDLE, localMotionIndex, isSleeping: false, tailStateIndex: 0, eyelidExprIndex: 0, mouthExprIndex: 0 },
   };
 }
+
+/** 沒有睡姿、動作、尾巴與表情的站立姿勢。 */
+const isPlainStanding = ({ rive }: HomePose): boolean =>
+  !rive.isSleeping && rive.coreAnimIndex === ANIM_IDLE && rive.localMotionIndex === 0 && rive.tailStateIndex === 0 && rive.eyelidExprIndex === 0 && rive.mouthExprIndex === 0;
 
 export function createHomeController(deps: HomeControllerDeps): HomeController {
   let state: HomeState = { coreAnimIndex: ANIM_IDLE, isSleeping: false, feedback: null };
@@ -219,7 +226,18 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
   /** 舞台上最後套用的姿勢。 */
   let applied: HomePose | null = null;
   let turnDir = 0;
+  /** 側走要顯示的值；null 表示不在側走。寫入排隊時只留最新的一筆。 */
+  let sideWanted: SideWalkView | null = null;
+  let sideQueued = false;
+  /** 舞台目前停在側走動作上。 */
+  let sideOnStage = false;
+  /** 舞台是單純的站立，可以直接接側走；否則要先離開原本的動作或姿勢。 */
+  let stageStanding = false;
+  /** 排隊中的 `rest` 數量。 */
+  let restsQueued = 0;
   let visible = false;
+  /** 曾顯示首頁、現在離開（放養中）。 */
+  let away = false;
   /** 舞台已載入；離開首頁後要等重新載入。 */
   let stageReady = false;
   const writeTurn = async (): Promise<void> => {
@@ -227,6 +245,13 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
   };
   const motion = deps.motion === undefined ? null : createHomeMotion({
     ...deps.motion,
+    sideWalk: () => deps.setSideWalk !== undefined && deps.motion?.sideWalk?.() === true,
+    onSideWalk: (view) => {
+      sideWanted = view;
+      if (sideQueued) return;
+      sideQueued = true;
+      void enqueue(writeSide);
+    },
     onTurn: (value) => {
       turnDir = value;
       if (poseOnStage) void enqueue(writeTurn);
@@ -256,7 +281,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
   const showPose = (): void => {
     if (disposed || basePose === null || deps.applyPose === undefined || !isFree()) return;
     emit(restState());
-    void enqueue(rest);
+    void queueRest();
   };
   /** 換成目前決策的姿勢；決策是跳躍時開始跳。 */
   const enterBasePose = (): void => {
@@ -266,10 +291,36 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     if (motion !== null && mayJump()) motion.jump();
     else deps.onLanded?.();
   };
+  const leaveSide = async (): Promise<void> => {
+    sideOnStage = false;
+    await deps.setSideWalk?.(null);
+  };
+  /** 離開側面與姿勢，回到站立；呼叫端接著會播動作。 */
   const leavePose = async (): Promise<void> => {
+    if (sideOnStage) await leaveSide();
+    stageStanding = false;
     if (!poseOnStage) return;
     poseOnStage = false;
     await deps.applyPose?.(null);
+  };
+  const showSide = async (): Promise<void> => {
+    if (!sideOnStage && !stageStanding) await deps.applyPose?.(null);
+    if (sideWanted === null) return; // 等待期間已離開側面，由後面排隊的寫入處理
+    stageStanding = true;
+    sideOnStage = true;
+    poseOnStage = true;
+    applied = null; // 側走期間不寫轉身
+    await deps.setSideWalk?.(sideWanted);
+  };
+  const writeSide = async (): Promise<void> => {
+    sideQueued = false;
+    if (sideWanted !== null) {
+      await showSide();
+      return;
+    }
+    await (sideOnStage ? leaveSide() : undefined);
+    // 途中變成不能側走時沒有別人會補寫姿勢；上面至少等一輪，讓同時發生的停步先排進來。
+    if (sideWanted === null && restsQueued === 0 && isFree()) await rest();
   };
   /** 回到沒互動時的樣子；排隊期間若又開始互動就不寫。 */
   const rest = async (): Promise<void> => {
@@ -278,10 +329,23 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       return;
     }
     if (!isFree()) return;
+    if (sideWanted !== null) {
+      if (!sideOnStage) await showSide();
+      return;
+    }
+    if (sideOnStage) await leaveSide();
     poseOnStage = true;
     applied = shownPose() ?? basePose;
+    stageStanding = isPlainStanding(applied);
     await deps.applyPose(applied);
     await writeTurn();
+  };
+  const queueRest = (): Promise<void> => {
+    restsQueued++;
+    return enqueue(async () => {
+      restsQueued--;
+      await rest();
+    });
   };
   const restState = (): Partial<HomeState> => (basePose !== null && deps.applyPose !== undefined ? { pose: shownPose() ?? basePose } : {});
 
@@ -292,7 +356,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       if (actionTimer !== h) return;
       actionTimer = null;
       emit({ coreAnimIndex: ANIM_IDLE, region: undefined, ...restState() });
-      void enqueue(rest);
+      void queueRest();
     }, ms);
     actionTimer = h;
     await enqueue(async () => {
@@ -311,11 +375,12 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     const h = deps.setTimer(() => {
       if (actionTimer !== h) return;
       actionTimer = null;
-      emit({ hissing: false, ...restState() });
+      // 先排結束哈氣再更新狀態：更新後可能立刻起步側走，要排在後面。
       void enqueue(async () => {
         await deps.setHissing?.(false);
         if (basePose !== null && deps.applyPose !== undefined) await rest();
       });
+      emit({ hissing: false, ...restState() });
     }, HISS_MS);
     actionTimer = h;
     await enqueue(async () => {
@@ -345,7 +410,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     }
     if (disposed) return null;
     if (!r.ok) {
-      showFeedback(r.message, NOTICE_MS);
+      if (r.message !== '') showFeedback(r.message, NOTICE_MS); // 空訊息＝session 已停用
       return null;
     }
     if (r.care !== undefined && r.care.reward > 0) showFeedback(rewardFeedback(r.care.reward), NOTICE_MS);
@@ -366,7 +431,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     showFeedback(locked ? DOOR_NOTICE.locked : DOOR_NOTICE.unlocked, DOOR_NOTICE.ms);
   };
   const fill = async (bowl: BowlKind): Promise<void> => {
-    if (disposed || blockedBySleep()) return;
+    if (disposed || (!away && blockedBySleep())) return; // 放養畫面沒有「叫醒」，不受首頁的睡覺影響
     if (deps.needsBowlConfirm?.(bowl, 'fill') === true) {
       emit({ bowlPanel: { bowl, confirm: 'fill' } });
       return;
@@ -438,11 +503,13 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       if (disposed || !state.isSleeping) return;
       clearAction();
       const generation = ++transition;
-      emit({ coreAnimIndex: ANIM_IDLE, isSleeping: false, ...restState() });
-      await enqueue(async () => {
+      // 與結束哈氣相同，先排叫醒再更新狀態。
+      const written = enqueue(async () => {
         await deps.setSleeping(false);
         if (!disposed && transition === generation && state.coreAnimIndex === ANIM_IDLE) await rest();
       });
+      emit({ coreAnimIndex: ANIM_IDLE, isSleeping: false, ...restState() });
+      await written;
     },
     water: () => fill('water'),
     setDoor,
@@ -464,7 +531,10 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     syncStage() {
       stageReady = true;
       return enqueue(async () => {
-        poseOnStage = false; // 舞台剛重建，沒有任何姿勢
+        // 舞台剛重建，沒有任何姿勢
+        poseOnStage = false;
+        sideOnStage = false;
+        stageStanding = state.pose !== undefined;
         if (state.pose !== undefined) {
           await rest();
           return;
@@ -501,6 +571,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     dragBy: (dx, dy) => motion?.dragTo(dx, dy),
     endDrag: (instant) => motion?.drop(instant),
     setVisible(value) {
+      away = !value;
       visible = value;
       if (!value) stageReady = false;
       motion?.setActive(value);

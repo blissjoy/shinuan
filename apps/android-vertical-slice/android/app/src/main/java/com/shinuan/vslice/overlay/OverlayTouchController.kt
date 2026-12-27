@@ -12,7 +12,7 @@ import kotlin.math.max
 /**
  * 懸浮窗觸控（PO D3）：拖曳＋輕點摸頭。
  *
- * - ACTION_DOWN 記錄起始 rawX/rawY 與 LayoutParams.x/y。
+ * - ACTION_DOWN 記錄起始 rawX/rawY；成為拖曳時由當時的視窗位置接手（#292 按下後視窗仍可能移動）。
  * - 移動超過 max(touchSlop, 8dp) 進入拖曳，updateViewLayout，座標夾持在 [boundsProvider] 回傳的可視範圍內。
  * - 未進入拖曳的 ACTION_UP 視為輕點，呼叫 [onTap]（摸頭回饋，純視覺不寫存檔）。
  * - 放手呼叫 [onDragEnd]；手勢被取消（第二指、系統取消）呼叫 [onDragCancel]（#370 小房子只在放手時回家）。
@@ -41,13 +41,11 @@ class OverlayTouchController(
 
   private var downRawX = 0f
   private var downRawY = 0f
-  private var startX = 0
-  private var startY = 0
-  private val stream = OverlayTouchStream(slopPx, onDragStart, onDragEnd, onDragCancel)
+  private val stream =
+    OverlayTouchStream(slopPx, onDragStart, onDragEnd, onDragCancel, windowPosition = { params.x to params.y })
 
   /** 手指是否還按在貓身上（含尚未成為拖曳的長按）。 */
-  var isPressed = false
-    private set
+  val isPressed: Boolean get() = stream.pressed
 
   fun install() {
     view.setOnTouchListener(this)
@@ -56,19 +54,16 @@ class OverlayTouchController(
   @SuppressLint("ClickableViewAccessibility")
   override fun onTouch(v: View, event: MotionEvent): Boolean {
     val action = event.actionMasked
-    isPressed = action != MotionEvent.ACTION_UP && action != MotionEvent.ACTION_CANCEL
     val dx = event.rawX - downRawX
     val dy = event.rawY - downRawY
     val count = event.pointerCount
     if (action == MotionEvent.ACTION_DOWN && count == 1) {
       downRawX = event.rawX
       downRawY = event.rawY
-      startX = params.x
-      startY = params.y
     }
     stream.handle(action, count, if (count == 1) event.getPointerId(0) else -1, dx, dy,
       onMove = {
-        moveTo(startX + dx.toInt(), startY + dy.toInt())
+        moveTo(stream.dragX, stream.dragY)
         onDragMove(params.x, params.y)
         onDragFinger(event.rawX, event.rawY)
       },
@@ -76,6 +71,9 @@ class OverlayTouchController(
     )
     return true
   }
+
+  /** 關螢幕：視同系統取消手勢，避免之後收不到放手而殘留按住或拖曳。 */
+  fun cancelGesture() = stream.handle(MotionEvent.ACTION_CANCEL, 1, -1, 0f, 0f, onMove = {}, onTap = {})
 
   /** 夾持後更新視窗位置；視窗已移除時忽略。 */
   fun moveTo(x: Int, y: Int) {
@@ -96,8 +94,19 @@ internal class OverlayTouchStream(
   private val onDragStart: () -> Unit,
   private val onDragEnd: () -> Unit,
   private val onDragCancel: () -> Unit = onDragEnd,
+  /** 視窗目前的左上角 px；拖曳由此位置接手，貓不會跳動。 */
+  private val windowPosition: () -> Pair<Int, Int> = { 0 to 0 },
 ) {
   private val gesture = OverlayGesture(slop)
+  val pressed: Boolean get() = gesture.pressed
+  private var startX = 0
+  private var startY = 0
+
+  /** 拖曳中視窗應在的左上角 px（未夾持），呼叫 onMove 前更新。 */
+  var dragX = 0
+    private set
+  var dragY = 0
+    private set
 
   fun handle(action: Int, count: Int, id: Int, dx: Float, dy: Float,
              onMove: () -> Unit, onTap: () -> Unit) {
@@ -110,7 +119,14 @@ internal class OverlayTouchStream(
     }
     when (result) {
       Result.START, Result.MOVE -> {
-        if (result == Result.START) onDragStart()
+        if (result == Result.START) {
+          val (x, y) = windowPosition()
+          startX = x - dx.toInt()
+          startY = y - dy.toInt()
+          onDragStart()
+        }
+        dragX = startX + dx.toInt()
+        dragY = startY + dy.toInt()
         onMove()
       }
       Result.END -> onDragEnd()

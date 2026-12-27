@@ -2,6 +2,7 @@
 // 本檔以程式合成之小尺寸「測試夾具」驗證演算法與契約；真實 50 張母片實測見
 // tests/integration/cat-compositor-assets.test.ts。
 
+import { bobtailExpectedPool } from './bobtail-expected';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -388,13 +389,14 @@ describe('§2.2 A 帶毛零件 3 層合成（夾具 vs 獨立浮點參考 ΔRGB 
     ['slot_tail', 'tail', 'short_bobtail'],
   ];
 
+  const expected = bobtailExpectedPool(pool);
   for (const pattern of COAT_PATTERN_TRAITS) {
     for (const secondaryHex of ['#5C3D2E', null] as const) {
       it(`${pattern}（secondaryHex=${String(secondaryHex)}）全部帶毛槽位符合公式與適用零件表`, () => {
         const parts = compositor.composeCatParts(appearance({ coatPattern: pattern }, { secondaryHex }));
         for (const [slot, part, variant] of furSlots) {
           const applicable = (PATTERN_APPLICABLE_PARTS[pattern] as readonly string[]).includes(part);
-          const ref = refFurPart(pool, part, variant, pattern, '#E89246', secondaryHex, applicable);
+          const ref = refFurPart(expected, part, variant, pattern, '#E89246', secondaryHex, applicable);
           expect(maxDelta(parts.slots[slot].data, ref), `${pattern}/${slot}`).toBeLessThanOrEqual(1);
         }
       });

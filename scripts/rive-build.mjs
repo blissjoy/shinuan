@@ -333,7 +333,7 @@ export function checkSidecars(fileNames, expected, sizeOf = () => 1) {
 // ---------------------------------------------------------------------------
 
 /**
- * 17 個 referenced 槽位（PHASE-B-RIVE-COMPOSITOR-CONTRACT.md §3.1 順序；assetId 1..17）。
+ * 44 個 referenced 槽位（PHASE-B-RIVE-COMPOSITOR-CONTRACT.md §3.1 順序；正面 1..17、姿勢 18..24、側面 25..44）。
  * 與 packages/cat-compositor 之 SLOT_ASSET_IDS／slotUniqueName() 為同一契約；由單元測試鎖定兩者一致（R-1）。
  */
 export const EXPECTED_SLOTS = Object.freeze(
@@ -344,6 +344,11 @@ export const EXPECTED_SLOTS = Object.freeze(
     'slot_pose_sleep_curl', 'slot_pose_jump_leap', 'slot_pose_belly_roll',
     // #262 PR-B：4 個新姿勢槽（assetId 21..24；#308／#309）
     'slot_pose_loaf', 'slot_pose_play', 'slot_pose_side_sleep', 'slot_pose_stretch',
+    // #292 B2-b：20 個側面槽（assetId 25..44；契約 §3.1.2）
+    'slot_side_head_right', 'slot_side_head_left', 'slot_side_ear_near_right', 'slot_side_ear_near_left', 'slot_side_ear_far_right', 'slot_side_ear_far_left',
+    'slot_side_eye_open_right', 'slot_side_eye_open_left', 'slot_side_eye_closed', 'slot_side_torso', 'slot_side_arm_near', 'slot_side_arm_far',
+    'slot_side_leg_near', 'slot_side_leg_far', 'slot_side_tail', 'slot_side_pose_turn_15', 'slot_side_pose_turn_34', 'slot_side_pose_turn_profile',
+    'slot_side_pose_side_crouch', 'slot_side_chest_ruff',
   ].map((name, i) => Object.freeze({ name, assetId: i + 1 })),
 );
 
@@ -352,7 +357,7 @@ export function slotUniqueName(name, assetId) {
   return `${name}-${assetId}`;
 }
 
-/** `CatMainVM` 13 個屬性（Issue #349 新增 bodyShapeIndex；其餘沿用原 Input 名稱與型別；索引類沿用 Number；ADR-004 P-03／P-04）。 */
+/** `CatMainVM` 14 個屬性（Issue #349 新增 bodyShapeIndex、#292 B2-b 新增 sideWalkSpeed；其餘沿用原 Input 名稱與型別；索引類沿用 Number；ADR-004 P-03／P-04）。 */
 export const EXPECTED_VM_NAME = 'CatMainVM';
 export const EXPECTED_VM_PROPERTIES = Object.freeze(
   [
@@ -360,6 +365,7 @@ export const EXPECTED_VM_PROPERTIES = Object.freeze(
     ['mouthExprIndex', 'Number'], ['blinkTrigger', 'Trigger'], ['lookX', 'Number'], ['lookY', 'Number'], ['turnDir', 'Number'], ['petTilt', 'Number'],
     ['localMotionIndex', 'Number'],
     ['bodyShapeIndex', 'Number'],
+    ['sideWalkSpeed', 'Number'],
   ].map(([name, type]) => Object.freeze({ name, type })),
 );
 
@@ -367,9 +373,10 @@ export const EXPECTED_VM_PROPERTIES = Object.freeze(
  * 結構計數基準（P-07）。`TransitionViewModelCondition` 216 ＝ 舊 Number 214 ＋ Bool 1 ＋ Trigger 1（逐條 1:1 轉換，無增減）。
  */
 export const EXPECTED_COUNTS = Object.freeze({
-  TransitionViewModelCondition: 337, // Issue #349：335 ＋ BodyShape 圖層 2（normal→short ==1、short→normal !=1）＝337；此前： #262 PR-A：235 ＋ 37；PR-B idle_stretch 轉出 5 條＋回退 idle 3 條（<0、>=6、≠0；272 ＋ 8）；idle→stretch 為 exitTime 無條件（EyelidExpr 6 態 +13、MouthExpr 6 態 +24）；B4 新主軌 6／7／14：7 個既有狀態各 +3 進場、3 個新狀態各 10 條（280 ＋ 21 ＋ 30）；B4d PoseAdjust 新增 play／side_sleep 進出各 1 條（331 ＋ 4）
+  TransitionViewModelCondition: 424, // #292 B2-b：337 ＋ 87（主狀態機 SideWalk 與 Turn25D 置中、SideRig 三層）＝424；此前： Issue #349：335 ＋ BodyShape 圖層 2（normal→short ==1、short→normal !=1）＝337；此前： #262 PR-A：235 ＋ 37；PR-B idle_stretch 轉出 5 條＋回退 idle 3 條（<0、>=6、≠0；272 ＋ 8）；idle→stretch 為 exitTime 無條件（EyelidExpr 6 態 +13、MouthExpr 6 態 +24）；B4 新主軌 6／7／14：7 個既有狀態各 +3 進場、3 個新狀態各 10 條（280 ＋ 21 ＋ 30）；B4d PoseAdjust 新增 play／side_sleep 進出各 1 條（331 ＋ 4）
   BlendState1DViewModel: 4,
-  vmProperties: 13, // Issue #349：12 ＋ bodyShapeIndex
+  vmProperties: 14, // Issue #349：12 ＋ bodyShapeIndex；#292 B2-b：＋ sideWalkSpeed
+  sideWalkSpeedBindings: 1, // #292 B2-b：側走循環速度綁定（NestedSimpleAnimation.speed，propertyKey 199），恰好 1 筆
 });
 /** 遷移後必須為 0 之舊式型別。 */
 export const FORBIDDEN_TYPES = Object.freeze([
@@ -409,7 +416,7 @@ function walkInspect(json, visit) {
 
 /**
  * 結構計數與配對斷言（fail-closed）：舊式型別 0、TransitionViewModelCondition／BlendState1DViewModel 精確數量、
- * CatMainVM 13 屬性（名稱／型別逐一）、每個條件的 Bindable 與 Comparator 配對及 DataBindContext propertyKey。
+ * CatMainVM 14 屬性（名稱／型別逐一）、每個條件的 Bindable 與 Comparator 配對及 DataBindContext propertyKey。
  * @param {any} json `rive inspect --json --all` 結果
  * @returns {{ ok: boolean, problems: string[], counts: Record<string, number>, vmProperties: { name: string, type: string }[] }}
  */
@@ -423,7 +430,7 @@ export function checkStructure(json) {
   });
   for (const t of FORBIDDEN_TYPES) if ((counts[t] ?? 0) !== 0) problems.push(`舊式型別 ${t} 應為 0，實得 ${counts[t]}`);
   for (const [t, want] of Object.entries(EXPECTED_COUNTS)) {
-    if (t === 'vmProperties') continue;
+    if (t === 'vmProperties' || t === 'sideWalkSpeedBindings') continue;
     if ((counts[t] ?? 0) !== want) problems.push(`${t} 應為 ${want}，實得 ${counts[t] ?? 0}`);
   }
   /** @type {any[]} */
@@ -432,10 +439,13 @@ export function checkStructure(json) {
   const conditions = [];
   /** @type {any[]} */
   const blends = [];
+  /** @type {any[]} */
+  const nestedAnims = [];
   walkInspect(json, (n) => {
     if (n.type === 'ViewModel') vms.push(n);
     else if (n.type === 'TransitionViewModelCondition') conditions.push(n);
     else if (n.type === 'BlendState1DViewModel') blends.push(n);
+    else if (n.type === 'NestedSimpleAnimation') nestedAnims.push(n);
   });
   const catVms = vms.filter((v) => v.name === EXPECTED_VM_NAME);
   if (vms.length !== 1 || catVms.length !== 1) problems.push(`ViewModel 應恰有 1 個且名為 ${EXPECTED_VM_NAME}，實得 ${vms.map((v) => v.name).join(',') || '無'}`);
@@ -472,8 +482,13 @@ export function checkStructure(json) {
     const ctx = (bind?.children ?? []).find((/** @type {any} */ k) => k.type === 'DataBindContext');
     if (!bind || !ctx || ctx.propertyKey !== 636) problems.push(`BlendState1DViewModel #${i + 1}（line ${b.line}）缺少 Number Bindable／DataBindContext(636)`);
   });
-  const expectedContexts = conditions.length + blends.length;
-  if ((counts.DataBindContext ?? 0) !== expectedContexts) problems.push(`DataBindContext ${counts.DataBindContext ?? 0} 個，應等於條件＋Blend ${expectedContexts}`);
+  // #292 B2-b：走路循環的播放速度是唯一不在條件／Blend 內的綁定，必須恰好掛在 NestedSimpleAnimation.speed（199）
+  const speedBinds = nestedAnims.flatMap((n) => (n.children ?? []).filter((/** @type {any} */ k) => k.type === 'DataBindContext'));
+  if (speedBinds.length !== EXPECTED_COUNTS.sideWalkSpeedBindings || speedBinds.some((k) => k.propertyKey !== 199)) {
+    problems.push(`NestedSimpleAnimation 速度綁定應恰有 ${EXPECTED_COUNTS.sideWalkSpeedBindings} 筆且 propertyKey 為 199，實得 ${speedBinds.map((k) => k.propertyKey).join(',') || '無'}`);
+  }
+  const expectedContexts = conditions.length + blends.length + EXPECTED_COUNTS.sideWalkSpeedBindings;
+  if ((counts.DataBindContext ?? 0) !== expectedContexts) problems.push(`DataBindContext ${counts.DataBindContext ?? 0} 個，應等於條件＋Blend＋側走速度綁定 ${expectedContexts}`);
   counts['pair.Number'] = pairs.Number;
   counts['pair.Boolean'] = pairs.Boolean;
   counts['pair.Trigger'] = pairs.Trigger;
@@ -504,8 +519,16 @@ export function checkBindPaths(sceneText) {
     else if (!propTypes.has(p)) problems.push(`bind 路徑 ${m[2]} 指向未宣告之屬性`);
     else if (propTypes.get(p) !== m[1]) problems.push(`bind 路徑 ${m[2]} 之 Bindable 型別 ${m[1]} 與屬性型別 ${propTypes.get(p)} 不符`);
   }
+  // #292 B2-b：側走速度綁定（NestedSimpleAnimation.speed）直接掛 DataBindContext，不經 Bindable；只允許指向 sideWalkSpeed
+  const speedId = /<ViewModelPropertyNumber name="sideWalkSpeed" id="([^"]+)"\/>/.exec(vm[2])?.[1];
+  let speedCount = 0;
+  for (const m of sceneText.matchAll(/<NestedSimpleAnimation [^>]*[^/]>\s*<DataBindContext sourcePathIds="([^"]+)" propertyKey="(\d+)"\/>/g)) {
+    speedCount++;
+    if (speedId === undefined || m[1] !== `${vmId}-${speedId}` || m[2] !== '199') problems.push(`走路循環速度綁定 ${m[1]}（${m[2]}）應為 sideWalkSpeed（199）`);
+  }
+  if (speedCount > EXPECTED_COUNTS.sideWalkSpeedBindings) problems.push(`走路循環速度綁定 ${speedCount} 筆，應至多 ${EXPECTED_COUNTS.sideWalkSpeedBindings} 筆`);
   const allSources = [...sceneText.matchAll(/sourcePathIds="/g)].length;
-  if (allSources !== bindCount) problems.push(`sourcePathIds ${allSources} 筆，其中僅 ${bindCount} 筆位於 Bindable 內`);
+  if (allSources !== bindCount + speedCount) problems.push(`sourcePathIds ${allSources} 筆，其中僅 ${bindCount} 筆位於 Bindable 內、${speedCount} 筆為走路速度綁定`);
   return { ok: problems.length === 0, problems, bindCount };
 }
 

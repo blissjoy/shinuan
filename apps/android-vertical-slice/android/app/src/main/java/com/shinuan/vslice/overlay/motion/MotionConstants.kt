@@ -1,7 +1,7 @@
 package com.shinuan.vslice.overlay.motion
 
 /**
- * L2 移動物理常數（#324、#291）。20 個，數值與 `packages/motion-physics/src/constants.ts` 完全相同；
+ * L2 移動物理常數（#324、#291、#292）。26 個，數值與 `packages/motion-physics/src/constants.ts` 完全相同；
  * JUnit `MotionConstantsTest` 以 `tests/fixtures/behavior-layer/constants/motion-constants.json` 比對（執行期不讀檔，D-263-52 P-4）。
  */
 object MotionConstants {
@@ -25,4 +25,10 @@ object MotionConstants {
   const val JUMP_AIR_SAFETY_S: Double = 0.3
   const val SAME_HEIGHT_EPSILON_PX: Double = 1.0
   const val SCREEN_FLOOR_Y_NORM: Double = 1.0
+  const val SIDE_RISE_MS: Int = 350
+  const val SIDE_TURN_MS: Int = 450
+  const val SIDE_CROUCH_MS: Int = 350
+  const val SIDE_SETTLE_MS: Int = 350
+  const val SIDE_RETURN_MS: Int = 450
+  const val SIDE_NO_ROOM_NORM: Double = 1e-9
 }

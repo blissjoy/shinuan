@@ -2,7 +2,7 @@
  * 瀏覽器內合成（E1，比照 rive-web-spike 模式 B 作法，於本 App 內重新實作，不 import `apps/*`）。
  *
  * 純 TypeScript：下載、解碼、編碼等 I/O 一律由呼叫端注入，因此可在 Node 單元測試中以真實母片驗證。
- * 合成輸入只用小貓之 `genetics.appearance`（與 FIXTURE-CORE 產生暫代警告時相同，不傳第二參數），
+ * 合成輸入為小貓的 `genetics.appearance`，加上選填的遺傳鼻色與肉球色（#391），
  * 注入解析度 1024×1024（#136 正式注入解析度）。
  */
 import {
@@ -19,6 +19,7 @@ import {
   type CatSideAssetPool,
   type CompositorResolution,
   type CompositorWarning,
+  type ExtendedVisualOptions,
   type PoseSlotName,
   type RgbaImage,
   type SideSlotName,
@@ -198,10 +199,11 @@ export function composeKitten(
   now: () => number,
   includePoseSlots = false,
   includeSideSlots = false,
+  colors: Pick<ExtendedVisualOptions, 'noseColor' | 'pawPadColor'> = {},
 ): ComposedKitten {
   const t0 = now();
   try {
-    const parts = compositor.composeCatParts(appearance, { includePoseSlots, includeSideSlots });
+    const parts = compositor.composeCatParts(appearance, { ...colors, includePoseSlots, includeSideSlots });
     return {
       cacheKey: parts.cacheKey,
       slots: parts.slots,

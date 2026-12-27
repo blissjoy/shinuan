@@ -17,4 +17,6 @@ export * from './compositor';
 export * from './warning-predictor';
 export * from './side-preload';
 export * from './side-load';
+export * from './genetic-colors';
+export * from './display-colors';
 export * from './widget-snapshot';

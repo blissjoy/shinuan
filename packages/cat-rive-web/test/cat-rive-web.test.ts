@@ -521,11 +521,11 @@ describe('載入失敗清理（B-02）', () => {
 // ---------------------------------------------------------------------------
 
 describe('ViewModel 屬性寫入 writeCatMainVMProperties', () => {
-  it('13 個 VM 屬性依名稱與型別寫入並讀回；Trigger 被 fire', () => {
+  it('14 個 VM 屬性依名稱與型別寫入並讀回；Trigger 被 fire', () => {
     const vm = contractVm();
     const res = writeCatMainVMProperties(vm, inputs13());
     expect(res.ok).toBe(true);
-    expect(res.entries).toHaveLength(13);
+    expect(res.entries).toHaveLength(14);
     expect(vm.numbers.get('coreAnimIndex')).toBe(1);
     expect(vm.booleans.get('isHealthCritical')).toBe(true);
     expect(vm.numbers.get('lookY')).toBe(-0.25);
@@ -548,7 +548,7 @@ describe('ViewModel 屬性寫入 writeCatMainVMProperties', () => {
     expect(res.ok).toBe(false);
     expect(res.errors.join('|')).toMatch(/petTilt：Runtime 找不到/);
     // 其餘 12 項仍照常寫入，並非整批靜默略過
-    expect(res.entries.filter((e) => e.status !== 'error')).toHaveLength(12);
+    expect(res.entries.filter((e) => e.status !== 'error')).toHaveLength(13);
   });
 
   it('負向：viewModelInstance 未綁定（null）→ 全部 error 並拋錯', () => {
@@ -600,10 +600,10 @@ describe('ViewModel 屬性寫入 writeCatMainVMProperties', () => {
 });
 
 describe('契約比對 checkViewModelContract', () => {
-  it('完整 13 VM 屬性通過', () => {
+  it('完整 14 VM 屬性通過', () => {
     const r = checkViewModelContract(contractVm());
     expect(r.ok).toBe(true);
-    expect(r.entries).toHaveLength(13);
+    expect(r.entries).toHaveLength(14);
     expect(r.extraRuntimeProperties).toEqual([]);
   });
   it('多出未知屬性或缺項均不通過', () => {
@@ -642,7 +642,7 @@ describe('createCatRiveWeb（假 Runtime）', () => {
     expect(d.stateMachineFound).toBe(true);
     expect(d.viewModelBound).toBe(true);
     expect(d.viewModelName).toBe('CatMainVM');
-    expect(d.properties).toHaveLength(13);
+    expect(d.properties).toHaveLength(14);
     expect(d.properties[0]).toEqual({ name: 'coreAnimIndex', type: 'Number', typeName: 'number' });
     expect(d.contract.ok).toBe(true);
     expect(d.slotInjection.slots.every((s) => s.status === 'loaded')).toBe(true);

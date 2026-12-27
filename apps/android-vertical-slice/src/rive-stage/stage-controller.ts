@@ -10,20 +10,18 @@
  */
 
 import { sha256Hex } from '@shinuan/cat-compositor';
-import { LifeMotion, SmoothStance, deriveExpressionIndices, TOUCH_REACTIONS, type MotionFrame, type TouchRegion } from '@shinuan/cat-rive-bridge';
+import { LifeMotion, SmoothStance, deriveExpressionIndices, TOUCH_REACTIONS, type MotionFrame, type SideWalkView, type TouchRegion, sanitizeSideWalkSpeed } from '@shinuan/cat-rive-bridge';
 import type { RiveValues } from '@shinuan/pet-session';
 import type { EncodedSlot } from '../compose/kitten-compositor';
 import { STAGE_TIMING, perfNow } from '../perf/stage-timing-runtime';
 import {
-  BASE_SLOT_NAMES,
-  POSE_SLOT_NAMES,
   RIV_SHA256,
   RIV_SIZE,
   VM_PROPERTIES,
   hostNormalize,
+  selectStageSlots,
   slotUniqueName,
-  type PoseSlotName,
-  type SlotName,
+  type StageInjectSlotName,
 } from './contract';
 
 export type StagePhase = 'riv-sha' | 'slot-injection' | 'rive-load' | 'contract';
@@ -110,6 +108,13 @@ export interface StageHandle<F, I> {
   applyPose(rive: RiveValues | null): Promise<boolean>;
   /** 走動時的轉身值；套用下一個姿勢或開始互動時歸零。 */
   setTurn(turnDir: number): Promise<boolean>;
+  /**
+   * 側走（#292）：期間 `coreAnimIndex` 寫 0，姿勢與轉身只記住、不蓋掉側面動作；null＝離開側面，補寫目前姿勢。
+   * 開始互動、哈氣或睡覺會自行離開側面；這些期間送來的側走不寫入並回 false。
+   */
+  setSideWalk(view: SideWalkView | null): Promise<boolean>;
+  /** 目前寫入的尾巴狀態，含生命動畫的甩尾（#292，供拖曳判定）。 */
+  readonly tailStateIndex: number;
   /** 讀回 `isHealthCritical` 屬性；屬性不存在或讀取失敗為 null。 */
   readHealthCritical(): Promise<boolean | null>;
   dispose(): Promise<void>;
@@ -204,13 +209,13 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
     for (const s of input.slots) bySlot.set(s.slot, s);
     const referenced: Record<string, Img> = {};
     const loadImgT0 = perfNow();
-    // 姿勢槽（assetId 18..24）選配：全無＝17 槽相容；有則必須 7 槽齊全（PIT-015，不靜默略過）。
-    const posePresent = POSE_SLOT_NAMES.filter((s) => bySlot.has(s));
-    if (posePresent.length > 0 && posePresent.length !== POSE_SLOT_NAMES.length) {
-      const missing = POSE_SLOT_NAMES.filter((s) => !bySlot.has(s)).join('、');
-      throw new StageError('slot-injection', `姿勢槽不齊全，缺少 ${missing}`);
+    // 姿勢槽（18..24）與側面槽（25..44）選配，各自須全有或全無（PIT-015，不靜默略過）。
+    let injectSlots: readonly StageInjectSlotName[];
+    try {
+      injectSlots = selectStageSlots(bySlot.keys());
+    } catch (e) {
+      throw new StageError('slot-injection', errMsg(e), e);
     }
-    const injectSlots: readonly (SlotName | PoseSlotName)[] = [...BASE_SLOT_NAMES, ...posePresent];
     for (const slot of injectSlots) {
       const enc = bySlot.get(slot);
       if (!enc) throw new StageError('slot-injection', `缺少槽位 ${slot}`);
@@ -272,6 +277,8 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
     const localProp = instance.numberProperty('localMotionIndex');
     /** 目前顯示中的沒互動姿勢；其表情與尾巴照姿勢寫，不另行推導。 */
     let pose: RiveValues | null = null;
+    /** 目前寫入的側走值；null＝不在側走。 */
+    let side: SideWalkView | null = null;
     const writeExpression = (): void => {
       if (pose !== null) {
         eyelidProp?.set(pose.eyelidExprIndex);
@@ -285,6 +292,8 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
     criticalProp?.set(false);
     // 體型骨架：此時 RiveView 尚未掛載，早於第一次顯示；未提供時明確寫 0，不沿用上一隻貓的值。
     instance.numberProperty('bodyShapeIndex')?.set(input.bodyShapeIndex ?? 0);
+    const speedProp = instance.numberProperty('sideWalkSpeed');
+    speedProp?.set(sanitizeSideWalkSpeed(undefined));
     writeExpression(); // 初始 idle／清醒／非危急 → 0／0
 
     const mountedFile = file as F;
@@ -344,7 +353,7 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
       const sleeping = curSleeping || requestedCore === 3;
       const reaction = !sleeping && requestedCore === 5 ? TOUCH_REACTIONS[touch] : undefined;
       // Tail touch renders core 0 but still owns the entire interaction window.
-      const ambient = foreground && !sleeping && !hissing && (requestedCore === 0 || requestedCore === 2) && (pose?.localMotionIndex ?? 0) === 0;
+      const ambient = foreground && side === null && !sleeping && !hissing && (requestedCore === 0 || requestedCore === 2) && (pose?.localMotionIndex ?? 0) === 0;
       if (ambient !== ambientEnabled || reduced !== ambientReduced) {
         ambientEnabled = ambient;
         ambientReduced = reduced;
@@ -358,6 +367,17 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
         tailStateIndex: hissing && !sleeping ? 4 : (reaction?.tailStateIndex ?? pose?.tailStateIndex ?? (sleeping ? 6 : 0)),
       });
       writeStance();
+    };
+    /** 離開側面：無條件補寫目前姿勢；局部動作先寫，轉身才歸零。 */
+    const endSide = (): void => {
+      if (side === null) return;
+      side = null;
+      const local = pose?.localMotionIndex ?? 0;
+      localProp?.set(local);
+      coreProp.set(curCore);
+      stance.setPose(curCore, local, 0);
+      writeStance();
+      speedProp?.set(sanitizeSideWalkSpeed(undefined));
     };
     const clearPose = (): void => {
       if (pose === null) return;
@@ -379,6 +399,9 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
         stance.update(ms);
         writeStance();
         life.tick(ms);
+      },
+      get tailStateIndex() {
+        return last.tailStateIndex ?? 0;
       },
       async readExpression() {
         const read = async (p: StageNumberProperty | undefined): Promise<number | null> => {
@@ -413,6 +436,7 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
         // Tail touch looks back without triggering the pet squint.
         const visualCore = n.value === 5 && region === 'tail' ? 0 : n.value;
         if (!disposed) {
+          endSide();
           clearPose();
           coreProp.set(visualCore);
           curCore = visualCore;
@@ -431,6 +455,7 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
       },
       async setSleeping(value: boolean) {
         if (disposed) return null;
+        if (value) endSide();
         sleepProp.set(value);
         curSleeping = value === true;
         syncMotion();
@@ -444,6 +469,7 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
       async setHissing(value: boolean) {
         if (disposed) return false;
         if (value) {
+          endSide();
           clearPose();
           stance.setPose(curCore, 0, 0);
         }
@@ -454,8 +480,18 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
       },
       async applyPose(rive: RiveValues | null) {
         if (disposed) return false;
-        pose = rive;
         const core = hostNormalize('coreAnimIndex', rive?.coreAnimIndex ?? 0).value;
+        if (side !== null && rive !== null && !rive.isSleeping) {
+          // 側走中只記住姿勢（尾巴與表情照寫），離開側面時才補寫動作
+          pose = rive;
+          curCore = core;
+          requestedCore = core;
+          syncMotion();
+          writeExpression();
+          return true;
+        }
+        endSide();
+        pose = rive;
         coreProp.set(core);
         sleepProp.set(rive?.isSleeping ?? false);
         localProp?.set(rive?.localMotionIndex ?? 0);
@@ -469,9 +505,34 @@ async function doMount<Img extends StageDisposable, F extends StageFile<I>, I ex
         return true;
       },
       async setTurn(turnDir: number) {
-        if (disposed || pose === null) return false;
+        if (disposed || pose === null || side !== null) return false;
         stance.setTurn(turnDir);
         writeStance();
+        return true;
+      },
+      async setSideWalk(view: SideWalkView | null) {
+        if (disposed || !localProp) return false;
+        if (view === null) {
+          endSide();
+          syncMotion();
+          writeExpression();
+          return true;
+        }
+        const interacting = pose === null && requestedCore !== 0;
+        if (hissing || curSleeping || requestedCore === 3 || interacting) return false;
+        const before = side;
+        side = view;
+        if (before?.sideWalkSpeed !== view.sideWalkSpeed) speedProp?.set(sanitizeSideWalkSpeed(view.sideWalkSpeed));
+        if (before?.localMotionIndex === view.localMotionIndex && before.turnDir === view.turnDir) return true;
+        const writeTurn = (): void => {
+          stance.setPose(0, view.localMotionIndex, view.turnDir);
+          syncMotion();
+        };
+        // 回正面時先換動作再歸零朝向；其餘先寫朝向，側面圖才不會先朝錯邊
+        if (view.localMotionIndex >= 6) writeTurn();
+        coreProp.set(0);
+        localProp.set(view.localMotionIndex);
+        if (view.localMotionIndex < 6) writeTurn();
         return true;
       },
       async setHealthCritical(value: boolean) {

@@ -48,7 +48,15 @@ data class MotionStepInput(
   val intent: MotionIntent,
   val pointer: PointerInput? = null,
   val rng: MotionRandom,
+  /** 走路改用側走時序（#292，契約 §4 第 10 點）；false 時與原有走路逐值相同。 */
+  val sideWalk: Boolean = false,
 )
+
+/** 側走階段：起身、轉側面、落地、站穩、移動、轉回正面。 */
+enum class SideStage { RISE, TURN, CROUCH, SETTLE, STRIDE, RETURN }
+
+/** elapsedMs 為本階段已過時間；speedCatsPerSec 為目前實際速度，恆 >= 0。 */
+data class SideFrame(val stage: SideStage, val elapsedMs: Int, val speedCatsPerSec: Double)
 
 enum class MotionPhase { GROUNDED, WALKING, JUMP_PREP, JUMP_AIR, LANDING_SQUASH, FALLING, DRAGGING }
 
@@ -63,6 +71,8 @@ data class MotionFrame(
   val facing: Int,
   val platformId: String?,
   val velocityYNormPerSec: Double,
+  /** 只在側走中輸出，其餘為 null。 */
+  val side: SideFrame? = null,
 )
 
 sealed interface MotionEvent {

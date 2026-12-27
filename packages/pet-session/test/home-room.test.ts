@@ -15,6 +15,9 @@ import {
   HOME_SHADOW_LAYERS,
   catRoomRect,
   cueRoomRect,
+  cueEarLift,
+  CUE_MAX_OFFSET,
+  HOME_PERCHES,
   furnitureImageRect,
   bowlFreshnessLayer,
   HOME_ROOM_SIZE,
@@ -324,5 +327,78 @@ describe('毛線球滾動', () => {
     expect(BALL_TAP_RECT.left + BALL_TAP_RECT.width).toBeGreaterThanOrEqual(ball.target.right);
     expect(BALL_TAP_RECT.top).toBeLessThanOrEqual(ball.target.top);
     expect(BALL_TAP_RECT.top + BALL_TAP_RECT.height).toBeGreaterThanOrEqual(ball.target.bottom);
+  });
+});
+
+describe('大耳貓的提示泡泡不蓋住耳尖（#333）', () => {
+  const EARS = ['small_round', 'pointed_medium', 'folded_tip', 'tufted_large'] as const;
+  /** 右耳素材的不透明範圍。 */
+  const earBox = (ears: (typeof EARS)[number]): Edges => {
+    const folder = ears === 'small_round' ? 'exotic_flat_face' : 'shared_variants';
+    const png = PNG.sync.read(readFileSync(join(repoRoot, 'assets', 'cats', folder, `ear_R__${ears}__fur_base.png`)));
+    const box = { left: png.width, top: png.height, right: 0, bottom: 0 };
+    for (let y = 0; y < png.height; y++) {
+      for (let x = 0; x < png.width; x++) {
+        if (png.data[(y * png.width + x) * 4 + 3]! <= 16) continue;
+        box.left = Math.min(box.left, x);
+        box.top = Math.min(box.top, y);
+        box.right = Math.max(box.right, x + 1);
+        box.bottom = Math.max(box.bottom, y + 1);
+      }
+    }
+    return box;
+  };
+  const BASE = earBox('small_round');
+  /** 貓圖（1024）上小圓耳的右耳尖列與外緣（`cat-silhouette.ts` 實測）；其他耳型依素材差（場景縮放 0.42）換算。 */
+  const POSES = { idle: { top: 144, right: 748 }, sit: { top: 240, right: 746 } };
+  const earTip = (ears: (typeof EARS)[number], pose: keyof typeof POSES) => ({
+    top: POSES[pose].top + (earBox(ears).top - BASE.top) * 0.42,
+    right: POSES[pose].right + (earBox(ears).right - BASE.right) * 0.42,
+  });
+  const cat = catRoomRect();
+  const k = cat.width / HOME_CAT.canvas;
+  const viewHeight = HOME_ROOM_VIEW.bottom - HOME_ROOM_VIEW.top;
+  /** 各落點可站的貓中心 x 兩端與腳底 y。 */
+  const spots = HOME_PERCHES.flatMap((p) => {
+    const half = HOME_CAT.roomBodyWidth / 2;
+    return [p.left + half, p.right - half].map((x) => ({ id: p.id, dx: x - HOME_CAT.roomCenterX, dy: p.footY - HOME_CAT.roomFeetY }));
+  });
+  const overlaps = (ears: (typeof EARS)[number], pose: keyof typeof POSES, { dx, dy }: { dx: number; dy: number }, lift: number) => {
+    const cue = cueRoomRect(true);
+    const cueLeft = cue.left + Math.min(dx, CUE_MAX_OFFSET * HOME_ROOM_SIZE.width);
+    const tip = earTip(ears, pose);
+    return cat.left + tip.right * k + dx > cueLeft && cat.top + tip.top * k + dy < cue.top + cue.height + dy - lift;
+  };
+  const liftOf = (ears: (typeof EARS)[number], dx: number) => cueEarLift(ears, dx / HOME_ROOM_SIZE.width) * viewHeight;
+
+  it('大耳貓坐在坐墊：原位置會蓋住耳尖，上移後不重疊且整顆在可視範圍', () => {
+    const cushion = spots.find((s) => s.id === 'cushion')!;
+    const cue = cueRoomRect(true);
+    for (const pose of ['idle', 'sit'] as const) {
+      expect(overlaps('tufted_large', pose, cushion, 0)).toBe(true);
+      expect(overlaps('tufted_large', pose, cushion, liftOf('tufted_large', cushion.dx))).toBe(false);
+    }
+    const top = cue.top + cushion.dy - liftOf('tufted_large', cushion.dx);
+    expect(top).toBeGreaterThanOrEqual(HOME_ROOM_VIEW.top);
+    expect(cue.left + CUE_MAX_OFFSET * HOME_ROOM_SIZE.width + cue.width).toBeLessThanOrEqual(HOME_ROOM_SIZE.width);
+  });
+
+  it('大耳貓在坐墊、地板、跳台都不重疊且不出可視範圍；原本沒重疊的位置不上移', () => {
+    for (const spot of spots) {
+      const lift = liftOf('tufted_large', spot.dx);
+      for (const pose of ['idle', 'sit'] as const) expect(overlaps('tufted_large', pose, spot, lift), `${spot.id} ${pose}`).toBe(false);
+      expect(cueRoomRect(true).top + spot.dy - lift).toBeGreaterThanOrEqual(HOME_ROOM_VIEW.top);
+      if (!overlaps('tufted_large', 'idle', spot, 0)) expect(lift).toBe(0);
+    }
+  });
+
+  // 其他耳型在 idle 姿勢的坐墊右端原本就會碰到泡泡；M-292-64 只核准大耳上移，這裡只驗坐姿。
+  it('其他耳型：泡泡位置不變，坐姿在坐墊、地板、跳台都不重疊', () => {
+    for (const ears of EARS.filter((e) => e !== 'tufted_large')) {
+      for (const spot of spots) {
+        expect(liftOf(ears, spot.dx)).toBe(0);
+        expect(overlaps(ears, 'sit', spot, 0), `${ears} ${spot.id}`).toBe(false);
+      }
+    }
   });
 });

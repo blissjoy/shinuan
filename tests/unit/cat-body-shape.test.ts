@@ -112,7 +112,7 @@ describe('點擊範圍依體型調整', () => {
   it('零位移體型與不傳參數逐點相同', () => {
     const base = map();
     for (const b of ['normal', 'chubby', 'large_fluffy', 'giant_fluffy'] as const) {
-      for (const core of [0, 1, 2, 3, 6]) expect(map({ offsets: WEB_OFFSETS[b], coreAnimIndex: core, localMotionIndex: 0 })).toEqual(base);
+      for (const core of [0, 1, 2, 6]) expect(map({ offsets: WEB_OFFSETS[b], coreAnimIndex: core, localMotionIndex: 0 })).toEqual(base);
     }
   });
 
@@ -150,7 +150,8 @@ describe('點擊範圍依體型調整', () => {
     const base = map();
     const A = CORE_ANIM_INDEX_MAP;
     const L = LOCAL_MOTION_INDEX_MAP;
-    for (const c of [A.sleep, A.cat_loaf, A.play, A.side_sleep]) expect(map(short(c)), `core ${c}`).toEqual(base);
+    for (const c of [A.cat_loaf, A.play]) expect(map(short(c)), `core ${c}`).toEqual(base);
+    for (const c of [A.sleep, A.side_sleep]) expect(map(short(c)), `core ${c}`).toEqual(map({ ...short(c), offsets: ANDROID_OFFSETS.normal }));
     for (const l of [L.jump_air, L.belly_roll]) expect(map(short(A.idle, l)), `local ${l}`).toEqual(base);
     for (const c of [0, 1, 2, 4, 5]) expect(map(short(c)), `core ${c}`).not.toEqual(base);
     for (const l of [L.run_chase, L.jump_prep, L.land_squash]) expect(map(short(A.sleep, l)), `local ${l}`).not.toEqual(base);
@@ -162,16 +163,19 @@ describe('(c) 點擊範圍 fixture（Kotlin 共用）', () => {
     body: { shapeIndex: number; otherDy: number; torsoDy: number };
     grid: number;
     cases: Array<{ core: number; local: number; rows: string[] }>;
+    sideCases: Array<{ name: string; local: number; short: boolean; facing: -1 | 1; x: number; y: number; region: string | null }>;
   };
+  /** 側面動作另列於 `sideCases`（#292 B4）。 */
+  const SIDE: readonly number[] = [6, 7, 8, 9, 10];
   const LETTER = { head: 'H', back: 'B', tail: 'T' } as const;
 
-  it('體型數值等於短腿版面，且涵蓋全部正式動作', () => {
+  it('體型數值等於短腿版面，且涵蓋全部正面動作', () => {
     const o = ANDROID_OFFSETS.short_legs;
     expect(fx.body).toEqual({ shapeIndex: 1, otherDy: o.otherDy / 1024, torsoDy: o.torsoDy / 1024 });
     const key = (c: number, l: number): string => `${c}/${l}`;
     expect(fx.cases.map((c) => key(c.core, c.local))).toEqual([
       ...Object.values(CORE_ANIM_INDEX_MAP).map((c) => key(c, 0)),
-      ...Object.values(LOCAL_MOTION_INDEX_MAP).filter((l) => l !== 0).flatMap((l) => [key(0, l), key(CORE_ANIM_INDEX_MAP.sit, l), key(CORE_ANIM_INDEX_MAP.sleep, l)]),
+      ...Object.values(LOCAL_MOTION_INDEX_MAP).filter((l) => l !== 0 && !SIDE.includes(l)).flatMap((l) => [key(0, l), key(CORE_ANIM_INDEX_MAP.sit, l), key(CORE_ANIM_INDEX_MAP.sleep, l)]),
     ]);
   });
 
@@ -186,6 +190,20 @@ describe('(c) 點擊範圍 fixture（Kotlin 共用）', () => {
       expect(rows, `core ${c.core} local ${c.local}`).toEqual(c.rows);
     }
   });
+
+  it('側面：五個動作 × 一般與短腿 × 左右都有頭、背、尾與空白', () => {
+    for (const local of SIDE)
+      for (const short of [false, true])
+        for (const facing of [1, -1]) {
+          const regions = fx.sideCases.filter((c) => c.local === local && c.short === short && c.facing === facing).map((c) => c.region);
+          expect(new Set(regions), `${local} ${short} ${facing}`).toEqual(new Set(['head', 'back', 'tail', null]));
+        }
+  });
+
+  it.each(fx.sideCases)('側面 local $local 短腿 $short 朝向 $facing：$name', (c) => {
+    const offsets = c.short ? ANDROID_OFFSETS.short_legs : ANDROID_OFFSETS.normal;
+    expect(touchRegion(c.x, c.y, 1, 1, { offsets, coreAnimIndex: 0, localMotionIndex: c.local, facing: c.facing })).toBe(c.region);
+  });
 });
 
 describe('(b) 首頁、網頁與放養皆傳入體型（漏傳即失敗）', () => {
@@ -198,7 +216,7 @@ describe('(b) 首頁、網頁與放養皆傳入體型（漏傳即失敗）', () 
     ['手機首頁 → CatStage', [...A, 'screens', 'screens.tsx'], /<CatStage\b[^>]*\bbodyShapeIndex=\{bodyShapeIndexOf\(body\)\}/],
     ['手機首頁體型來源', [...A, 'screens', 'screens.tsx'], /const body = resolveBodyVariant\(props\.view\.kitten\.genetics\.appearance\)/],
     ['手機首頁點擊判定的體型', [...A, 'screens', 'screens.tsx'], /const touchPose = \{\s*offsets: BODY_LAYOUT_OFFSETS\[body\],\s*coreAnimIndex:/],
-    ['手機首頁點擊判定', [...A, 'screens', 'screens.tsx'], /touchRegion\([^)]*, touchPose\)/],
+    ['手機首頁點擊判定', [...A, 'screens', 'screens.tsx'], /const tapPose = \(\) => \{\s*const \{ side \} = props\.catPosition\.get\(\);\s*return side === null \? touchPose : \{ \.\.\.touchPose, coreAnimIndex: 0, \.\.\.side \};\s*\};[\s\S]*?touchRegion\(x, y, catSide, catSide, tapPose\(\)\)/],
     ['手機點碗時的貓身判定', [...A, 'screens', 'screens.tsx'], /catRegionAt\([\s\S]*?props\.catPosition\.get\(\), touchPose\)/],
     ['網頁首頁點碗與抓貓判定的體型', [...W, 'screens', 'screens.tsx'], /const touchPose = \{\s*offsets: BODY_LAYOUT_OFFSETS\[resolveBodyVariant\(kitten\.kitten\.genetics\.appearance\)\],\s*coreAnimIndex:/],
     ['網頁點碗時的貓身判定', [...W, 'screens', 'screens.tsx'], /const region = [^;]*catRegionAt\([^;]*props\.catPosition\.get\(\), touchPose\)/],
@@ -212,10 +230,10 @@ describe('(b) 首頁、網頁與放養皆傳入體型（漏傳即失敗）', () 
     ['放養 App → 橋接', [...A, 'App.tsx'], /overlayKittenOf = [\s\S]*?return \{[^}]*\bbody: overlayBodyOf\(kitten\.genetics\.appearance\) \};[\s\S]*const kitten = overlayKittenOf\(flow\);\s*if \(kitten !== null\) void overlayRef\.current\?\.start\(kitten\);/],
     ['放養橋接 → 原生設定', [...A, 'overlay', 'overlay-bridge.ts'], /startOverlay\(\s*JSON\.stringify\(\{[^}]*\bbody: kitten\.body\b/],
     ['放養服務讀取設定', [...KT, 'CatOverlayService.kt'], /body = OverlayBody\.of\(it\.optDouble\("shapeIndex"\), it\.optDouble\("otherDy"\), it\.optDouble\("torsoDy"\)\)/],
-    ['放養第一格前寫入', [...KT, 'CatOverlayService.kt'], /rootView\?\.load\(riv, slots\)\s+rootView\?\.setNumber\("bodyShapeIndex", body\.shapeIndex\)/],
+    ['放養第一格前寫入', [...KT, 'CatOverlayService.kt'], /load = \{ rootView\?\.load\(riv, it\) \},\s*beforeRetry = \{[\s\S]*?replaceCatView\(\)\s*\},\s*\)\s+rootView\?\.setNumber\("bodyShapeIndex", body\.shapeIndex\)/],
     ['放養服務 → 引擎（啟動前）', [...KT, 'CatOverlayService.kt'], /e\.body = body[\s\S]*?e\.start\(/],
     ['放養引擎寫入', [...KT, 'DesktopBehaviorEngine.kt'], /playback\.clearCache\(\)\s+setNum\("bodyShapeIndex", body\.shapeIndex\)/],
-    ['放養點擊判定', [...KT, 'DesktopBehaviorEngine.kt'], /touchRegion\(x, y, body, playback\.num\("coreAnimIndex"\), playback\.num\("localMotionIndex"\)\)/],
+    ['放養點擊判定', [...KT, 'DesktopBehaviorEngine.kt'], /val core = playback\.num\("coreAnimIndex"\)\s+val local = playback\.num\("localMotionIndex"\)\s+val region = touchRegion\(x, y, body, core, local, motion\?\.facing \?: 1\)/],
   ];
 
   it.each(RULES)('%s', (_, file, re) => {

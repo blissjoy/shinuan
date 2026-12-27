@@ -23,6 +23,7 @@ import {
   type SlotName,
 } from '../../packages/cat-compositor/src/index';
 import { decodePng, listCompositorAssetFiles, loadCatAssetPoolFromDirectories, loadCatAssetPoolFromDirectory } from '../../packages/cat-compositor/src/node';
+import { bobtailExpectedPool } from '../unit/bobtail-expected';
 import { generatePreviews } from '../../packages/cat-compositor/src/preview-cli';
 
 const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -35,6 +36,8 @@ const HEAVY_TIMEOUT = 120_000;
 
 let pool512: CatAssetPool;
 let pool1024: CatAssetPool;
+let expected512: CatAssetPool;
+let expected1024: CatAssetPool;
 let c512: CatCompositor;
 let c1024: CatCompositor;
 const silent = (): void => undefined;
@@ -42,6 +45,8 @@ const silent = (): void => undefined;
 beforeAll(() => {
   pool512 = loadCatAssetPoolFromDirectory(ASSET_DIR, { resolution: 512 });
   pool1024 = loadCatAssetPoolFromDirectory(ASSET_DIR, { resolution: 1024 });
+  expected512 = bobtailExpectedPool(pool512);
+  expected1024 = bobtailExpectedPool(pool1024);
   c512 = createCatCompositor(pool512, { onWarning: silent });
   c1024 = createCatCompositor(pool1024, { onWarning: silent });
 }, HEAVY_TIMEOUT);
@@ -287,7 +292,7 @@ describe('TC-B1-01 線稿零染色不變量（head／body_torso／ear_L／tail�
       const outs = outsOf(c1024);
       const counts: string[] = [];
       for (const [part, variant, slot] of LINE_TEST_PARTS) {
-        const line = pool1024.layers.get(`${part}__${variant}__linework`)!.data;
+        const line = expected1024.layers.get(`${part}__${variant}__linework`)!.data;
         let n = 0;
         for (let o = 0; o < line.length; o += 4) {
           if (line[o + 3] !== 255) continue;
@@ -313,10 +318,11 @@ describe('TC-B1-01 線稿零染色不變量（head／body_torso／ear_L／tail�
     () => {
       const counts: string[] = [];
       for (const [label, pool, comp] of resolutions()) {
+        const expected = bobtailExpectedPool(pool);
         const outs = outsOf(comp);
         for (const [part, variant, slot] of LINE_TEST_PARTS) {
-          const fur = pool.layers.get(`${part}__${variant}__fur_base`)!.data;
-          const line = pool.layers.get(`${part}__${variant}__linework`)!.data;
+          const fur = expected.layers.get(`${part}__${variant}__fur_base`)!.data;
+          const line = expected.layers.get(`${part}__${variant}__linework`)!.data;
           let n = 0;
           for (let o = 0; o < line.length; o += 4) {
             if (fur[o + 3] !== 0 || line[o + 3] === 0) continue;
@@ -342,10 +348,11 @@ describe('TC-B1-01 線稿零染色不變量（head／body_torso／ear_L／tail�
     () => {
       const counts: string[] = [];
       for (const [label, pool, comp] of resolutions()) {
+        const expected = bobtailExpectedPool(pool);
         const outs = outsOf(comp);
         for (const [part, variant, slot] of LINE_TEST_PARTS) {
-          const fur = pool.layers.get(`${part}__${variant}__fur_base`)!.data;
-          const line = pool.layers.get(`${part}__${variant}__linework`)!.data;
+          const fur = expected.layers.get(`${part}__${variant}__fur_base`)!.data;
+          const line = expected.layers.get(`${part}__${variant}__linework`)!.data;
           let n = 0;
           COLORS.forEach((hex, ci) => {
             const d = outs[ci]!.slots[slot].data;
@@ -377,8 +384,8 @@ describe('TC-B1-01 線稿零染色不變量（head／body_torso／ear_L／tail�
       const outs = outsOf(c512);
       const counts: string[] = [];
       for (const [part, variant, slot] of LINE_TEST_PARTS) {
-        const fur = pool512.layers.get(`${part}__${variant}__fur_base`)!.data;
-        const line = pool512.layers.get(`${part}__${variant}__linework`)!.data;
+        const fur = expected512.layers.get(`${part}__${variant}__fur_base`)!.data;
+        const line = expected512.layers.get(`${part}__${variant}__linework`)!.data;
         let n = 0;
         COLORS.forEach((hex, ci) => {
           const d = outs[ci]!.slots[slot].data;
@@ -753,9 +760,9 @@ describe('TC-B1-03 七大花色＋藍金異色瞳相容合成', () => {
         let changed = 0;
         for (const [slot, part, variant] of FUR_SLOTS) {
           const out = parts.slots[slot].data;
-          expect(furMaxDelta(pool512, out, part, variant, pattern, primary, secondary), `${pattern}/${slot}`).toBeLessThanOrEqual(1);
+          expect(furMaxDelta(expected512, out, part, variant, pattern, primary, secondary), `${pattern}/${slot}`).toBeLessThanOrEqual(1);
           // 裁切：毛底全透明像素與 solid 完全相同（遮罩不得溢出毛底）。
-          const fur = pool512.layers.get(`${part}__${variant}__fur_base`)!.data;
+          const fur = expected512.layers.get(`${part}__${variant}__fur_base`)!.data;
           const ref = solid.slots[slot].data;
           for (let o = 0; o < fur.length; o += 4) {
             if (fur[o + 3] === 0) {

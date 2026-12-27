@@ -18,7 +18,7 @@
 import { createHash } from 'node:crypto';
 import { copyFileSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { STAGE_SLOT_ASSET_IDS, ALL_STAGE_SLOT_NAMES as PKG_SLOT_NAMES, createCatCompositor, slotUniqueName as pkgSlotUniqueName } from '@shinuan/cat-compositor';
+import { ALL_STAGE_SLOT_NAMES as PKG_SLOT_NAMES, createCatCompositor, slotUniqueName as pkgSlotUniqueName } from '@shinuan/cat-compositor';
 import { SPIKE_COMPOSITOR_RESOLUTION, SPIKE_VARIANTS, SPIKE_VARIANT_IDS } from '@shinuan/cat-compositor/fixtures';
 import { encodePng, loadCatAssetPoolFromDirectories } from '@shinuan/cat-compositor/node';
 import { CAT_MAIN_VM_PROPERTIES, RIVE_ARTBOARD_NAME, RIVE_STATE_MACHINE_NAME, RIVE_VIEW_MODEL_NAME } from '@shinuan/cat-rive-bridge';
@@ -34,6 +34,7 @@ import {
   VM_PROPERTIES,
   slotUniqueName,
 } from '../src/contract';
+import { checkManifestSlots } from './manifest-slots';
 // @ts-expect-error 純 JS 模組（無型別宣告）；D-262-14 原始碼雜湊比對與建置腳本共用同一份實作
 import { compareSourceSha256, computeSourceSha256 } from '../../../scripts/rive-build.mjs';
 import { DEVICE_STAGE_DIR, REPO_ROOT, adb, ensureDir, writeJson } from './spike-c-lib';
@@ -132,11 +133,8 @@ function checkContract(): void {
     } catch (e) {
       problems.push(`rml 原始碼雜湊計算失敗：${e instanceof Error ? e.message : String(e)}`);
     }
-    // 3. manifest 24 槽與公開匯出（STAGE_SLOT_ASSET_IDS／slotUniqueName）一致
-    manifest.slots.forEach((s, i) => {
-      const n = PKG_SLOT_NAMES[i];
-      if (!n || s.name !== n || s.assetId !== STAGE_SLOT_ASSET_IDS[n] || s.uniqueName !== pkgSlotUniqueName(n)) problems.push(`manifest.slots[${i}] 與 @shinuan/cat-compositor 公開匯出不一致`);
-    });
+    // 3. manifest 44 槽與公開匯出（asset ID／slotUniqueName）一致
+    problems.push(...checkManifestSlots(manifest.slots));
   }
   if (JSON.stringify([...SLOT_NAMES]) !== JSON.stringify([...PKG_SLOT_NAMES])) problems.push('SLOT_NAMES 與 @shinuan/cat-compositor 不一致');
   for (const s of SLOT_NAMES) if (slotUniqueName(s) !== pkgSlotUniqueName(s)) problems.push(`slotUniqueName(${s}) 與 @shinuan/cat-compositor 不一致`);
@@ -157,7 +155,7 @@ function checkContract(): void {
     console.error(`[prepare-assets] 契約比對失敗：\n- ${problems.join('\n- ')}`);
     process.exit(1);
   }
-  console.log(`[prepare-assets] 契約比對通過：24 槽（assetId／uniqueName）、12 VM 屬性（${VIEW_MODEL_NAME}）、${ARTBOARD_NAME}／${STATE_MACHINE_NAME}、4 組外觀、.riv SHA-256 ${RIV_SHA256.slice(0, 12)}…`);
+  console.log(`[prepare-assets] 契約比對通過：44 槽（assetId／uniqueName）、14 VM 屬性（${VIEW_MODEL_NAME}）、${ARTBOARD_NAME}／${STATE_MACHINE_NAME}、4 組外觀、.riv SHA-256 ${RIV_SHA256.slice(0, 12)}…`);
 }
 
 function precompose(): void {

@@ -35,7 +35,7 @@ class CatCompositorCore(val pool: CatAssetPool) {
 
     val primary = parseHex(a.primaryHex, "colorParams.primaryHex")
     val secondary = a.secondaryHex?.let { parseHex(it, "colorParams.secondaryHex") }
-    val nose = parseHex(resolved.noseColor.hex, "noseColor.hex")
+    val nose = DisplayColors.nose(resolved.coatPattern, primary, parseHex(resolved.noseColor.hex, "noseColor.hex"))
     val noseSecondary = resolved.noseColor.secondaryHex?.let { parseHex(it, "noseColor.secondaryHex") }
     val paw = parseHex(resolved.pawPadColor.hex, "pawPadColor.hex")
     val pawSecondary = resolved.pawPadColor.secondaryHex?.let { parseHex(it, "pawPadColor.secondaryHex") }
@@ -82,27 +82,40 @@ class CatCompositorCore(val pool: CatAssetPool) {
     pool.featurePlan("paw_pad", token)
   }
 
+  /** 上色用的遮罩：需要時修整邊緣（#391）；沒有遮罩時回傳 null。 */
+  private fun shownMask(plan: TintPlan, pattern: String, part: String, variant: String, layer: String): ByteArray? {
+    val mask = plan.masks[layer] ?: return null
+    if (part == "head" && MaskEdges.fadesChin(pattern, variant)) return MaskEdges.chinFadeMask(plan, mask)
+    if (part == "body_torso" && MaskEdges.fraysPose(pattern, variant)) return MaskEdges.furEdgeMask(plan, mask)
+    return mask
+  }
+
+  /** 頭部毛底偏暗的頭型，淺色毛改用提亮的查表；其他部位與顏色照原樣（#391）。[ref] 第 255 格為判斷深淺用的毛色。 */
+  private fun toned(part: String, variant: String, lut: ColorLut, ref: ColorLut = lut): ColorLut =
+    if (part == "head" && DisplayColors.brightensHead(variant, ref.r[255].toDouble(), ref.g[255].toDouble(), ref.b[255].toDouble())) headLut(lut) else lut
+
   private fun composeFur(p: PreparedCat, part: String, variant: String, token: CancelToken): RgbaImage {
     val plan = pool.furPlan(part, variant, token)
     val out = plan.template.copyOf()
     val pattern = p.resolved.coatPattern
     val maskLayers = C.PATTERN_MASK_LAYERS.getValue(pattern)
     val paws = if (pattern == "colorpoint" && part == "body_torso") posePaws[variant] else null
+    val base = toned(part, variant, p.primaryLut)
+    val second = p.secondLut?.let { toned(part, variant, it, if (pattern == "starry_rare") p.primaryLut else it) }
     if (paws != null) {
       val socks = plan.masks.getValue("mask_bicolor_tuxedo")
-      runLerp(plan, out, p.primaryLut, requireNotNull(p.secondLut), pawMask(plan, socks, paws), C.PATTERN_STRENGTH.getValue(pattern))
+      runLerp(plan, out, base, requireNotNull(second), pawMask(plan, socks, paws), C.PATTERN_STRENGTH.getValue(pattern))
     } else if (!C.PATTERN_APPLICABLE_PARTS.getValue(pattern).contains(part)) {
-      runSolid(plan, out, p.primaryLut)
+      runSolid(plan, out, base)
     } else if (p.calico != null) {
-      val maskA = plan.masks[maskLayers[0]]
-      val maskB = plan.masks[maskLayers[1]]
-      if (maskA == null && maskB == null) runSolid(plan, out, p.primaryLut)
-      else runCalico(plan, out, p.calico.white, p.calico.a, p.calico.b, maskA, maskB, C.PATTERN_STRENGTH.getValue("calico"))
+      val maskA = shownMask(plan, pattern, part, variant, maskLayers[0])
+      val maskB = shownMask(plan, pattern, part, variant, maskLayers[1])
+      if (maskA == null && maskB == null) runSolid(plan, out, base)
+      else runCalico(plan, out, toned(part, variant, p.calico.white), base, toned(part, variant, p.calico.b), maskA, maskB, C.PATTERN_STRENGTH.getValue("calico"))
     } else {
-      val mask = plan.masks[maskLayers[0]]
-      val second = p.secondLut
-      if (mask == null || second == null || pattern == "solid") runSolid(plan, out, p.primaryLut)
-      else runLerp(plan, out, p.primaryLut, second, mask, C.PATTERN_STRENGTH.getValue(pattern))
+      val mask = shownMask(plan, pattern, part, variant, maskLayers[0])
+      if (mask == null || second == null || pattern == "solid") runSolid(plan, out, base)
+      else runLerp(plan, out, base, second, mask, C.PATTERN_STRENGTH.getValue(pattern))
     }
     return RgbaImage(plan.width, plan.height, out)
   }
@@ -180,8 +193,11 @@ private fun fitSlot(src: RgbaImage, variant: String, tail: Boolean, token: Cance
   var rootY = 512.0
   if (tail) {
     when (variant) {
+      // #391. Keep in sync with compositor.ts: length 0.45, thickness 0.75, root cut behind the body.
+      "short_bobtail" -> { xx = 1 / 0.45; yy = 1 / 0.75; rootX = -327.56; rootY = 474.33 }
       "long_straight" -> { xx = 0.94; yy = xx; xy = 0.85; rootX = 148.0; rootY = 830.0 }
-      "fluffy_plume" -> { xx = 1.00; yy = xx; xy = 0.89; rootX = 172.0; rootY = 790.0 }
+      // #391. Turned upwards and enlarged, so more than the tip shows beside the body.
+      "fluffy_plume" -> { xx = 1.05; yy = xx; xy = 0.30; rootX = 172.0; rootY = 790.0 }
       "kinked_kirin" -> { xx = 0.38; yy = xx; xy = 1.04; rootX = 325.0; rootY = 870.0 }
       else -> return src
     }
@@ -194,6 +210,7 @@ private fun fitSlot(src: RgbaImage, variant: String, tail: Boolean, token: Cance
       else -> return src
     }
   }
+  val bobtail = tail && variant == "short_bobtail"
   val w = src.width
   val h = src.height
   val data = ByteArray(src.data.size)
@@ -203,7 +220,10 @@ private fun fitSlot(src: RgbaImage, variant: String, tail: Boolean, token: Cance
     val dy = y + 0.5 - h / 2.0
     for (x in 0 until w) {
       val dx = x + 0.5 - (if (tail) 116 else 512) * unit
-      val sx = Math.floor(rootX * unit + xx * dx + xy * dy).toInt()
+      var px = rootX * unit + xx * dx + xy * dy
+      // #391. Lengthen only the hidden root and squeeze its flat cut, so no pose uncovers the cut.
+      if (bobtail && px < 260 * unit) px = Math.min(232.6 * unit + 0.1054 * px, 8 * px + 2601 * unit)
+      val sx = Math.floor(px).toInt()
       val sy = Math.floor(rootY * unit - xy * dx + yy * dy).toInt()
       if (sx !in 0 until w || sy !in 0 until h) continue
       val from = (sy * w + sx) * 4

@@ -9,8 +9,9 @@ import org.junit.Test
 
 /**
  * #324 PR-2 批 2（D-263-50）：Kotlin L2（MotionStepper）通過同一份 L2 fixture，容差 1e-6、不得放寬。
- * 比對規則同 tests/unit/motion-physics-l2-fixtures.test.ts：phase、facing、platformId、events、rngDraws、affordances 精確相等；
- * centerXNorm、footYNorm、velocityYNormPerSec、dropHeightRatio 以 tolerance.normalizedPosition 比對。
+ * 比對規則同 tests/unit/motion-physics-l2-fixtures.test.ts：phase、facing、platformId、side.stage、events、rngDraws、affordances 精確相等；
+ * centerXNorm、footYNorm、velocityYNormPerSec、dropHeightRatio、side.elapsedMs、side.speedCatsPerSec 以 tolerance.normalizedPosition 比對。
+ * #292：input.sideWalk 省略即 false；fixture 沒有 frame.side 時 Kotlin 必須為 null。
  * 批 4：支援 seed 案例（以 createSeededMotionRandom(seed) 驅動，rngDraws 以計數器比對最後一步）；rngSequence 與 seed 二擇一。
  */
 class MotionL2FixtureTest {
@@ -66,7 +67,7 @@ class MotionL2FixtureTest {
   fun allL2FixturesMatchWithinTolerance() {
     val dir = File("../../../../tests/fixtures/behavior-layer/l2")
     val files = (dir.listFiles { f -> f.name.endsWith(".json") } ?: emptyArray()).sortedBy { it.name }
-    assertEquals("L2 fixture 須恰好 20 檔（實際 ${files.size}）", 20, files.size)
+    assertEquals("L2 fixture 須恰好 25 檔（實際 ${files.size}）", 25, files.size)
     for (seedName in listOf("seed-jump-choose.json", "seed-mixed.json", "seed-run-reverse.json", "seed-walk.json")) {
       assertTrue("缺少種子 fixture $seedName", files.any { it.name == seedName })
     }
@@ -113,7 +114,10 @@ class MotionL2FixtureTest {
         val where = "atMs=${num(step["atMs"]).toLong()}"
         val r = MotionStepper.stepMotion(
           state,
-          MotionStepInput(world, num(step["dtMs"]).toInt(), parseIntent(input["intent"]), parsePointer(input["pointer"]), rng),
+          MotionStepInput(
+            world, num(step["dtMs"]).toInt(), parseIntent(input["intent"]), parsePointer(input["pointer"]), rng,
+            sideWalk = input["sideWalk"] as Boolean? ?: false,
+          ),
         )
         state = r.state
         val f = r.output.frame
@@ -125,6 +129,13 @@ class MotionL2FixtureTest {
         dev(f.centerXNorm, num(ef["centerXNorm"]), "$where centerXNorm")
         dev(f.footYNorm, num(ef["footYNorm"]), "$where footYNorm")
         dev(f.velocityYNormPerSec, num(ef["velocityYNormPerSec"]), "$where velocityYNormPerSec")
+        val es = if (ef.containsKey("side")) MiniJson.obj(ef["side"]) else null
+        assertEquals("$name $where side.stage", es?.get("stage"), f.side?.stage?.name?.lowercase())
+        val side = f.side
+        if (es != null && side != null) {
+          dev(side.elapsedMs.toDouble(), num(es["elapsedMs"]), "$where side.elapsedMs")
+          dev(side.speedCatsPerSec, num(es["speedCatsPerSec"]), "$where side.speedCatsPerSec")
+        }
 
         val expEvents = MiniJson.arr(exp["events"]).map { MiniJson.obj(it) }
         assertEquals("$name $where events 數量", expEvents.size, r.output.events.size)
