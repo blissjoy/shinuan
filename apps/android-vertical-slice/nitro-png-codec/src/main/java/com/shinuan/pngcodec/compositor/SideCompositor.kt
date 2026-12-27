@@ -4,7 +4,7 @@ import com.shinuan.pngcodec.compositor.CompositorConstants as C
 
 /**
  * 單一外觀的側面槽合成（#292 A-2；移植自 TS `composeSideSlots`，契約 §3.1.2）。
- * 影像幾何已在素材內完成，此處只上色與疊合，不做任何位移（短腿下移由 Rive 處理，M-292-11）。
+ * 影像幾何已在素材內完成，此處只上色與疊合；唯一的位移是短腿蓬鬆長尾上移（#395），短腿下移仍由 Rive 處理（M-292-11）。
  * 側面圖無花色遮罩的零件呈主色，不發警告。
  *
  * 逐槽位合成；已載入母片只保留到同一零件變體用完（左右朝向相鄰，可共用），上色計畫用完即放。
@@ -145,7 +145,7 @@ internal class SideCompositor(
       "slot_side_arm_far" -> fur("side_arm_far", limb)
       "slot_side_leg_near" -> fur("side_leg_near", limb)
       "slot_side_leg_far" -> fur("side_leg_far", limb)
-      "slot_side_tail" -> fur("side_tail", v.tail)
+      "slot_side_tail" -> SideTouchup.liftShortPlume(v.body, v.tail, fur("side_tail", v.tail))
       "slot_side_pose_turn_15" -> pose("pose_turn_15")
       "slot_side_pose_turn_34" -> pose("pose_turn_34")
       "slot_side_pose_turn_profile" -> pose("pose_turn_profile")

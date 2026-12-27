@@ -587,7 +587,7 @@ describe('短腿（M-292-11）與輸出尺寸', () => {
     short = compose(appearance({ ...look, body: 'short_legs' }), { coatLength: 'long' }, side1024);
   }, 120_000);
 
-  it('短腿與標準體型只有四肢不同，合成器不做任何平移', () => {
+  it('短腿與標準體型只有四肢不同；蓬鬆長尾以外的尾巴不平移', () => {
     const limbs = new Set<SideSlotName>(['slot_side_arm_near', 'slot_side_arm_far', 'slot_side_leg_near', 'slot_side_leg_far']);
     for (const name of SIDE_SLOT_NAMES) expect(same(slot(short, name), slot(normal, name)), name).toBe(!limbs.has(name));
   });
@@ -603,6 +603,32 @@ describe('短腿（M-292-11）與輸出尺寸', () => {
       expect(wrong, limb).toBe(0);
     }
   });
+
+  it.each([512, 1024] as const)('%ipx：只有短腿蓬鬆長尾的尾圖往右上移，花色遮罩與線稿一起移', (resolution) => {
+    const sidePool = resolution === 512 ? side512 : cached(loadCatSideAssetPoolFromDirectory(SIDE_DIR, { resolution }));
+    const [right, up] = resolution === 512 ? [15, 24] : [31, 47];
+    for (const tail of ['fluffy_plume', 'long_straight', 'kinked_kirin', 'short_bobtail']) {
+      const tailOf = (body: string): RgbaImage =>
+        slot(compose(appearance({ coatPattern: 'calico', tail, body }), { coatLength: 'long' }, sidePool), 'slot_side_tail');
+      const base = tailOf('normal');
+      const got = tailOf('short_legs');
+      if (tail !== 'fluffy_plume') {
+        expect(same(got, base), tail).toBe(true);
+        continue;
+      }
+      const want = new Uint8Array(base.data.length);
+      let lost = 0;
+      for (let y = 0; y < resolution; y++) {
+        for (let x = 0; x < resolution; x++) {
+          const from = (y * resolution + x) * 4;
+          if (x + right < resolution && y >= up) want.set(base.data.subarray(from, from + 4), ((y - up) * resolution + x + right) * 4);
+          else if (base.data[from + 3] !== 0) lost++;
+        }
+      }
+      expect(Buffer.compare(got.data, want), tail).toBe(0);
+      expect(lost, '位移後不得切掉尾巴').toBe(0);
+    }
+  }, 120_000);
 
   it('側面槽尺寸由側面池決定，與正面槽尺寸無關', () => {
     const small = compose(appearance({ coatPattern: 'calico' }), { coatLength: 'long' });

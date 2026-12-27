@@ -34,6 +34,7 @@ class SideGoldenPixelTest(private val id: String) {
       "side_tortoiseshell",
       "side_tortoiseshell_short_legs",
       "side_starry_hetero",
+      "side_short_legs_plume",
       "side_calico_hetero_1024",
     )
 

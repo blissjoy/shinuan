@@ -192,7 +192,7 @@ describe('快取識別', () => {
       const pet = cat(coat, colors('#DF7D38', '#F0E2CE'));
       expect(buildCacheKeyPayload(pet, resolveVisualOptions(pet))).not.toHaveProperty('maskEdges');
       expect(buildCacheKeyPayload(pet, resolveVisualOptions(pet, { includePoseSlots: true }))).toMatchObject({ maskEdges: ['loaf'] });
-      expect(buildCacheKeyPayload(pet, resolveVisualOptions(pet, { includeSideSlots: true }))).toMatchObject({ maskEdges: ['side-3'] });
+      expect(buildCacheKeyPayload(pet, resolveVisualOptions(pet, { includeSideSlots: true }))).toMatchObject({ maskEdges: ['side-4'] });
       expect(geneticCacheId('k', { appearance: pet })).toBe('k|edge-loaf');
     }
   });

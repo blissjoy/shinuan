@@ -95,4 +95,22 @@ internal object SideTouchup {
     }
     return RgbaImage(width, img.height, data)
   }
+
+  /**
+   * 短腿蓬鬆長尾蹲伏時尾巴低於腳底線：整張尾圖往右 30.8、往上 47.4（1024 座標，其他尺寸按比例四捨五入）。
+   * 只有短腿＋蓬鬆長尾需要位移，其他組合原樣回傳；移出圖框的部分捨棄，空出處全透明。
+   */
+  fun liftShortPlume(body: String, tail: String, img: RgbaImage): RgbaImage {
+    if (body != CompositorConstants.SHORT_LEGS_BODY || tail != "fluffy_plume") return img
+    val width = img.width
+    val unit = width / 1024.0
+    val right = Math.round(30.8 * unit).toInt()
+    val up = Math.round(47.4 * unit).toInt()
+    val data = ByteArray(img.data.size)
+    for (y in 0 until img.height - up) {
+      val from = (y + up) * width * 4
+      img.data.copyInto(data, (y * width + right) * 4, from, from + (width - right) * 4)
+    }
+    return RgbaImage(width, img.height, data)
+  }
 }
