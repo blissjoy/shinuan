@@ -124,8 +124,7 @@ const NOTICE_CLEAR_MS = 4000;
 const overlayKittenOf = ({ adopted }: FlowState): OverlayKitten | null => {
   if (!adopted) return null;
   const { kitten } = adopted.kitten;
-  const { appearance } = kitten.genetics;
-  return { kittenId: kitten.kittenId, kittenName: adopted.name, body: overlayBodyOf(appearance), look: overlayLookOf(appearance) };
+  return { kittenId: kitten.kittenId, kittenName: adopted.name, look: overlayLookOf(kitten.genetics.appearance), body: overlayBodyOf(kitten.genetics.appearance) };
 };
 
 type Parents = { fatherParentId: string; motherParentId: string };
