@@ -200,3 +200,25 @@ test('命名彈窗：錯誤訊息出現後旋轉或視窗變矮，按鈕或輸�
   await expect(page.getByTestId('screen-home')).toBeVisible();
   watch.assertClean();
 });
+
+for (const [width, height] of [[390, 640], [320, 568], [844, 390]] as const) {
+  test(`完成命名進首頁時停在頂端：${width}×${height}（#395）`, async ({ page }) => {
+    const watch = new ConsoleWatch(page);
+    await openParents(page);
+    await pickPairAndConfirm(page);
+    await selectSeed(page, 'vs-core-001');
+    await birthAndWaitCards(page);
+    await litterPickCat(page, 0);
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    await page.getByTestId('btn-adopt').click();
+    await page.getByTestId('name-input').fill('奶茶');
+    await page.getByTestId('btn-confirm-name').click();
+    await expect(page.getByTestId('screen-home')).toBeVisible();
+    // 等首頁圖片載入、版面定案後再量
+    await page.waitForLoadState('networkidle');
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    watch.assertClean();
+  });
+}
