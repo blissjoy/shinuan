@@ -278,7 +278,7 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
         </CatLayer>
         <CatLayer position={props.catPosition}>
           <div className="home-cat" style={at(catRoomRect())} data-testid="home-cat">
-            <RiveStage kitten={kitten} stageRef={props.stageRef} onReady={props.onStageReady} onSideReady={props.onSideReady} onStageTap={homeStageTapDisabled(props.futureLocked) ? undefined : props.onPet} />
+            <RiveStage kitten={kitten} messageHost={stageBox} stageRef={props.stageRef} onReady={props.onStageReady} onSideReady={props.onSideReady} onStageTap={homeStageTapDisabled(props.futureLocked) ? undefined : props.onPet} />
           </div>
         </CatLayer>
         {HOME_BALLS.map((p) => <YarnBall key={p.id} prop={p} rolling={isBallRolling(home)} sleeping={sleeping} />)}

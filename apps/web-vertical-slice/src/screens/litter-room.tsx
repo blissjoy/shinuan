@@ -4,7 +4,7 @@
  * 全部文字與選取邏輯來自 `view-model/litter-room.ts`、`view-model/naming.ts`。
  * 背景與圖示一律 `<img>`（不寫 CSS `url(`）；站位為百分比；VFX-01／03／04 為 CSS 動畫＋既有圖示。
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { KittenView, LitterView, ParentView, R1LitterStatus } from '@shinuan/adoption-flow';
 import { getAppearanceImageUrl, getCardImageUrl } from '../compositing/compose-service';
 import { Chip } from '../components/ui';
@@ -368,9 +368,16 @@ export function NamingModal({ kitten, name, error, showSibling, onName, onBack, 
   const shown = error ?? (tried ? lengthError : null);
   const card = { gender: kitten.kitten.genetics.gender };
   const isFemale = card.gender === 'female';
+  const modalRef = useRef<HTMLDivElement>(null);
+  // 進入本畫面時視窗可能停在捲下去的位置，把整張命名卡捲進視窗；錯誤訊息出現使卡片長高時再做一次。
+  useLayoutEffect(() => {
+    const el = modalRef.current;
+    if (el === null) return;
+    el.scrollIntoView({ block: el.offsetHeight <= window.innerHeight ? 'nearest' : 'start' });
+  }, [shown]);
   return (
     <div className="litter-backdrop" data-testid="naming-modal-backdrop">
-      <div className={`litter-modal ${pairClass('sheet.text')}`} role="dialog" aria-modal="true" aria-label="成為我的伴伴" data-testid="naming-modal" data-screen-id="MOD-ADOPT-04">
+      <div ref={modalRef} className={`litter-modal ${pairClass('sheet.text')}`} role="dialog" aria-modal="true" aria-label="成為我的伴伴" data-testid="naming-modal" data-screen-id="MOD-ADOPT-04">
         <h3 className="litter-modal-title" data-testid="naming-title">
           成為我的伴伴 ♥
         </h3>

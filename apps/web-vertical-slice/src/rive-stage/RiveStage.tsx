@@ -10,7 +10,8 @@ import wasmUrl from '@rive-app/webgl2/rive.wasm?url';
 import type { KittenView } from '@shinuan/adoption-flow';
 import { SIDE_SLOT_NAMES, SIDE_WALK_LOAD_OPTIONS, runWithSideFallback, type SideLoadOptions } from '@shinuan/cat-compositor';
 import type { RiveValues } from '@shinuan/pet-session';
-import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState, type Ref, type RefObject } from 'react';
+import { createPortal } from 'react-dom';
 import { getStageImages } from '../compositing/compose-service';
 import { fetchBytes } from '../compositing/browser-codec';
 import { parseRivManifest, verifyRivAgainstManifest } from '@shinuan/cat-rive-web';
@@ -167,6 +168,8 @@ export interface HomeStageHandle {
 
 interface StageViewProps {
   readonly kitten: KittenView;
+  /** 載入與失敗訊息要掛到哪個容器（缺省掛在舞台自身）；首頁傳房間舞台。 */
+  readonly messageHost?: RefObject<HTMLElement | null> | undefined;
   readonly stageRef?: Ref<HomeStageHandle> | undefined;
   /** 舞台（重新）就緒：呼叫端重送目前姿勢與危急旗標。 */
   readonly onReady?: (() => void) | undefined;
@@ -210,7 +213,7 @@ function actionPatch(index: number, region: TouchRegion | undefined): StageVmPat
   }
 }
 
-function StageView({ kitten, stageRef: handleRef, onReady, onSideReady, onStageTap }: StageViewProps): React.JSX.Element {
+function StageView({ kitten, messageHost, stageRef: handleRef, onReady, onSideReady, onStageTap }: StageViewProps): React.JSX.Element {
   const body = resolveBodyVariant(kitten.kitten.genetics.appearance);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const stageRef = useRef<CatStage | null>(null);
@@ -389,6 +392,24 @@ function StageView({ kitten, stageRef: handleRef, onReady, onSideReady, onStageT
     };
   }, [kitten]);
 
+  // 外層的 ref 在子元件掛載之後才接上，因此在 passive effect 取得。
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  useEffect(() => setHost(messageHost?.current ?? null), [messageHost]);
+  const loading = info.phase === 'composing' || info.phase === 'loading' ? (
+    <p className={`stage-status ${pairClass('page.textSecondary')}`} data-testid="stage-loading">
+      {info.phase === 'composing' ? '正在為小貓上色…' : '正在載入 Rive 動畫…'}
+    </p>
+  ) : null;
+  const failure = info.phase === 'error' && info.error ? (
+    <div className={`stage-error ${pairClass('chip.pinkStrong')}`} role="alert" data-testid="stage-error" data-error-phase={info.error.phase}>
+      <strong>舞台載入失敗（{info.error.phase}）</strong>
+      <span>{info.error.message}</span>
+      <span>已釋放 Rive 實例與圖片資源。</span>
+    </div>
+  ) : null;
+  // 首頁的舞台包在跟著貓移動的圖層裡；訊息改掛到房間舞台，才不會跟著移動或超出舞台。
+  const messages = <>{loading}{failure}</>;
+
   return (
     <div className="stage" data-testid="rive-stage" data-phase={info.phase} data-kitten-id={info.kittenId} onClick={event => {
       if (!onStageTap || info.phase !== 'ready') return;
@@ -416,18 +437,7 @@ function StageView({ kitten, stageRef: handleRef, onReady, onSideReady, onStageT
       );
     }}>
       <canvas ref={canvasRef} className="stage-canvas" width={INJECT_RESOLUTION} height={INJECT_RESOLUTION} hidden={info.phase === 'error'} aria-label="Rive 貓咪舞台" />
-      {info.phase === 'composing' || info.phase === 'loading' ? (
-        <p className={`stage-status ${pairClass('page.textSecondary')}`} data-testid="stage-loading">
-          {info.phase === 'composing' ? '正在為小貓上色…' : '正在載入 Rive 動畫…'}
-        </p>
-      ) : null}
-      {info.phase === 'error' && info.error ? (
-        <div className={`stage-error ${pairClass('chip.pinkStrong')}`} role="alert" data-testid="stage-error" data-error-phase={info.error.phase}>
-          <strong>舞台載入失敗（{info.error.phase}）</strong>
-          <span>{info.error.message}</span>
-          <span>已釋放 Rive 實例與圖片資源。</span>
-        </div>
-      ) : null}
+      {host === null ? messages : createPortal(messages, host)}
     </div>
   );
 }
