@@ -39,6 +39,7 @@ import {
 } from './constants';
 import { brightensHead, headTone, liftedNoseColor } from './display-colors';
 import { HEAD_FRAY_UNTIL, chinFadeMask, fadesChin, fraysPose, fraysSide, furEdgeMask, placeSidePatch, silhouetteDistance } from './mask-edges';
+import { fillNape } from './side-touchup';
 import {
   buildCacheKeyPayload,
   resolveVisualOptions,
@@ -976,7 +977,8 @@ function composeSideSlots(
 
   /** 轉身與蹲伏是含腳的整身圖；長毛直接疊上該姿勢的胸毛。 */
   const pose = (variant: string): RgbaImage => {
-    const body = fur('side_torso', variant);
+    const whole = fur('side_torso', variant);
+    const body = variant === 'pose_turn_34' ? fillNape(whole) : whole;
     return long ? alphaOver(body, fur('side_chest_ruff', variant)) : body;
   };
 

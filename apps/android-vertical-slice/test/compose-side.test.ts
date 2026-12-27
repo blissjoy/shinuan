@@ -155,7 +155,7 @@ describe('B1-1 側面關閉', () => {
 
 describe('B1-2 側面啟用', () => {
   it('20 個側面槽名稱、順序與檔案逐一對應，正面不變', async () => {
-    const key = `${stageKey(catA)}|side-512`;
+    const key = `${stageKey(catA)}|side-512|edge-side-3`;
     const images = await getStageImages(catA, undefined, ON);
     expect(stage.mock.calls[0]![1]).toBe(key);
     expect(images.sideReady).toBe(true);

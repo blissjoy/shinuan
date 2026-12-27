@@ -423,6 +423,25 @@ describe('short_bobtail length (#391)', () => {
     }
   }, 120_000);
 
+  it('轉身中間那一格的頸部切邊往後腦補滿，其餘像素不變（#395 NB-5）', () => {
+    const side = loadCatSideAssetPoolFromDirectory(join(ROOT, 'assets/cats/side_rig'), { resolution: 512 });
+    const { slots } = createCatCompositor(pool, { sidePool: side }).composeCatParts(appearance(), { includeSideSlots: true });
+    const raw = (pose: string) => buildTintPlan(side.loadLayer(`side_torso__${pose}__fur_base`), side.loadLayer(`side_torso__${pose}__linework`), new Map()).template;
+    const source = raw('pose_turn_34'), filled = slots.slot_side_pose_turn_34!.data;
+    let before = 0, after = 0;
+    for (let i = 3; i < filled.length; i += 4) {
+      const p = (i - 3) / 4, x = (p % 512) * 2, y = Math.floor(p / 512) * 2;
+      if (x >= 398 && x < 440 && y >= 404 && y < 480) {
+        if (source[i]! >= 128) before++;
+        if (filled[i]! >= 128) after++;
+        if (filled[i]! < source[i]!) throw new Error('alpha reduced');
+      } else if (filled[i] !== source[i]) throw new Error(`changed outside the nape at ${x},${y}`);
+    }
+    expect(after - before).toBeGreaterThan(150);
+    const profile = raw('pose_turn_profile');
+    for (let i = 3; i < profile.length; i += 4) if (slots.slot_side_pose_turn_profile!.data[i] !== profile[i]) throw new Error('profile changed');
+  }, 120_000);
+
   it('fades the tuxedo chin mask only along the standard_round silhouette', () => {
     const c = createCatCompositor(pool);
     const head = (coat: string) => c.composeCatParts({ ...appearance(coat), head: 'standard_round' }).slots.slot_head.data;

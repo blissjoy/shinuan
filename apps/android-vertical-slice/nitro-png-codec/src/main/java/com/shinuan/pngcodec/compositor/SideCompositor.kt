@@ -117,7 +117,8 @@ internal class SideCompositor(
 
   /** 轉身與蹲伏是含腳的整身圖；長毛直接疊上該姿勢的胸毛。 */
   private fun pose(variant: String): RgbaImage {
-    val body = fur("side_torso", variant)
+    val whole = fur("side_torso", variant)
+    val body = if (variant == "pose_turn_34") SideTouchup.fillNape(whole) else whole
     return if (long) alphaOver(body, fur("side_chest_ruff", variant)) else body
   }
 

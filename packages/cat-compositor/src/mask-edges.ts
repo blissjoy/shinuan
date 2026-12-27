@@ -12,12 +12,15 @@ export function fadesChin(coatPattern: string, head: string): boolean {
   return coatPattern === 'bicolor_tuxedo' && head === 'standard_round';
 }
 
-/** 遮罩有修整的項目，供快取識別使用；沒有修整的貓回傳空陣列，識別不變。`poseSlots`、`sideSlots` 為輸出是否可能含該類槽。 */
+/** 側面圖有修整時往上加，讓舊快取失效；頸部補修影響所有花色（#395）。 */
+export const SIDE_LOOK_TAG = 'side-3';
+
+/** 遮罩與側面圖有修整的項目，供快取識別使用；沒有修整的輸出回傳空陣列，識別不變。`poseSlots`、`sideSlots` 為輸出是否可能含該類槽。 */
 export function maskEdgeTags(coatPattern: string, head: string, poseSlots: boolean, sideSlots: boolean): string[] {
   return [
     ...(fadesChin(coatPattern, head) ? ['chin'] : []),
     ...(poseSlots && fraysPose(coatPattern, 'pose_loaf') ? ['loaf'] : []),
-    ...(sideSlots && fraysSide(coatPattern, 'side_torso') ? ['side-2'] : []),
+    ...(sideSlots ? [SIDE_LOOK_TAG] : []),
   ];
 }
 
