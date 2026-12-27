@@ -4,7 +4,7 @@
 
 > **導覽與追溯：** [← 回到規格入口](README.md#phase-b) ｜ [參考圖集中目錄（`docs/art-references/`）](../art-references/README.md) ｜ [2D 美術管線規格書](PHASE-B-2D-ART-PIPELINE-SPEC.md) ｜ [手機 UI/UX 與桌面 App 跳台設計](PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md) ｜ [領養繁育 UX 規格書](SPEC-ADOPT-01-adoption-breeding-ux.md)
 >
-> **文件性質：** Phase B / C 美術與 UI 產圖 Prompt **單一最終確定版**（涵蓋全部現行有效定稿批次，版本基準：**Master PRD v2.1.33**，最後整編日期：**2026-12-19**）
+> **文件性質：** Phase B / C 美術與 UI 產圖 Prompt **單一最終確定版**（涵蓋全部現行有效定稿批次，版本基準：**Master PRD v2.1.38**，最後整編日期：**2026-12-27**）
 >
 > **路徑約定：** 本文件已移除所有本機絕對路徑；`docs/...` 與 `assets/...` 為本 Repo 相對路徑，`art-assets/...` 與 `tasks/...` 為內部交接目錄相對路徑。
 
@@ -16,6 +16,12 @@
 
 | 章節 | 來源 Issue / 規格 | 狀態 | 主題與產出範圍 | Prompt 數量 |
 | --- | --- | --- | --- | --- |
+| [十七、`#371`（`#292`／`#370`）](#sec-371) | [#371](https://github.com/blissjoy/shinuan/issues/371) | `CLOSED` / 定稿（2026-12-25 入庫） | 無耳標準圓頭（2 張，`batch-292-stage3-variants`）＋小貓門開／關與桌面小房子（3 張，`batch-370-door-house`） | 5 張（5 段 Prompt） |
+| [十六、`#347`（`SHINUAN-ART-ROOM-02`）](#sec-347) | [#347](https://github.com/blissjoy/shinuan/issues/347) | `CLOSED` / 定稿（2026-12-24 入庫） | 房間生活道具零件：水碗 3 態＋飼料碗 3 態＋毛線球（微立體繪本風，`batch-347-room-props`） | 7 張（7 段 Prompt） |
+| [十五、`#335`（`#333`）](#sec-335) | [#335](https://github.com/blissjoy/shinuan/issues/335) | `CLOSED` / 定稿（2026-12-24 入庫） | 房間背景重畫（日／夜）＋5 種家具零件化（微立體繪本風，`batch-335-room-3d`） | 7 張（7 段 Prompt） |
+| [十四、`#331`（`#292` 階段 3）](#sec-331) | [#331](https://github.com/blissjoy/shinuan/issues/331) | `CLOSED` / 定稿（2026-12-25 入庫） | 側面走路全品種變體補圖（頭型／耳型／眼型／體型／短腿／尾型，`batch-292-stage3-variants`） | 28 張（28 段 Prompt） |
+| [十三、`#314`（`#292` 階段 2）](#sec-314) | [#314](https://github.com/blissjoy/shinuan/issues/314) | `CLOSED` / 定稿（2026-12-23 入庫） | 側面走路＋轉身切換 階段 2 花色 Mask 補完（含追加 `pose_turn_15`，`batch-292-stage2-masks`） | 31 張（31 段 Prompt） |
+| [十二、`#313`（`#292` 階段 1）](#sec-313) | [#313](https://github.com/blissjoy/shinuan/issues/313) | `CLOSED` / 定稿（2026-12-23 入庫） | 側面走路＋轉身切換 階段 1 母片與轉身過渡幀（含 Comment #3 追加 `pose_turn_15` 與 `side_tail` v2，`batch-292-stage1`） | 23 張＋4 段追加／重抽 Prompt |
 | [十一、`#262`（`#308`／`#309`）](#sec-262) | [#308](https://github.com/blissjoy/shinuan/issues/308) / [#309](https://github.com/blissjoy/shinuan/issues/309) | 定稿收錄（2026-12-22 入庫） | PR-B 新身體姿勢 `pose_loaf`／`pose_play`／`pose_side_sleep`（#308）與 `pose_stretch`（#309）：毛底、線稿與 5 款花色遮罩（沿用 `#260` 第 8／9 批流程；`batch-262`） | 28 張（28 段 Prompt） |
 | [二、`#260`](#sec-260) | [#260](https://github.com/blissjoy/shinuan/issues/260) | 定稿收錄 | 三大桌面姿勢重繪毛底／線稿（`batch-08-redraw`，6 張）與花色遮罩（`batch-09-redraw`，15 張）；**正式取代已廢棄之 `#250` 舊 `batch-08`/`batch-09`** | 21 張（含 3 組 Step 1→Step 2 完整譜系，共 24 段 Prompt） |
 | [三、`#275`](#sec-275) | [#275](https://github.com/blissjoy/shinuan/issues/275) | `CLOSED` / 定稿 | 全系統耳／四肢／尾補齊花色遮罩（`batch-11` 前肢 12 ＋ `batch-12` 耳朵 24 ＋ `batch-13` 後肢 12 ＋ `batch-14` 尾巴 20） | 68 張（68 段 Prompt） |
@@ -27,6 +33,8 @@
 | [九、`#127`](#sec-127) | [#127](https://github.com/blissjoy/shinuan/issues/127) | `CLOSED` / 基準 | 拾暖手機 App 畫面視覺基準與貓房場景（含 `01`～`03`、`4A`/`4B`、`05_father_room_v1`、`06_litter_room_v1`） | 7 組（7 段 Prompt） |
 | [十、`#87`](#sec-87) | [#87](https://github.com/blissjoy/shinuan/issues/87) | `CLOSED` / 定稿 | `SHINUAN-B1-01` 測試貓補圖清單（選項 A ＋ 選配 ＋ 單件眼皮 `1.0x`） | 20 組清單（18 段 Prompt） |
 
+> **進行中備註（2026-12-27）：** [#397](https://github.com/blissjoy/shinuan/issues/397)（側面杏仁眼、垂垂萌眼重畫 2 張）目前尚在 `OPEN` 且待 PO 目視驗收，定稿入庫後再補入本文件。
+>
 > **附註 — 其餘曾於早期索引命中 `prompt` 但不含產圖指令之 Issue（僅供稽核追溯）：**
 > `#143`（QA 歷史紀錄稽核派工範本 `TEMPLATE-prompt-copilot-qa.md`）、`#120`（Phase A 後架構決策引用 `#127`/`#165`）、`#109`（純文件補錄 `leg_L/R` 追蹤單，Prompt 本體已入 `PHASE-B-2D-ART-PIPELINE-SPEC.md` §5.4）、`#104`（提及 `prompt-claude-dev.md`）、`#86`（`SHINUAN-B1-01` 主單，引用 `#87`）、`#59`／`#19`／`#18`／`#17`（僅提及開發或 QA 派工檔名）。
 
@@ -3234,3 +3242,1950 @@ Using body_torso__pose_stretch__fur_base.png as an EXACT pixel-locked silhouette
 ```text
 Using the uploaded grayscale front-view stretching cat body (body_torso__pose_stretch__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY delicate dreamy starry sparkles, tiny soft nebula flecks, and gentle constellation dots scattered naturally across the high rounded rump and sloping back in pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO dots or spillover outside the edge. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
 ```
+
+---
+
+<a id="sec-313"></a>
+
+## 十二、#313｜側面走路＋轉身切換 階段 1（`batch-292-stage1`，Part of #292）
+
+- **來源 Issue：** [#313](https://github.com/blissjoy/shinuan/issues/313)（狀態：`CLOSED`）
+
+### [SHINUAN-ART-SIDEWALK-01] 側面走路＋轉身切換 階段 1 生圖規格與 Gemini Prompt 清單（Part of #292）
+
+- **母單：** #292（側面走路＋正面↔側面轉身切換，Phase C）
+- **基準 SHA：** `1c45036f2ab4f8664352fe4b191ddd590347b2fb`（`master`，Master PRD v2.1.33）
+- **策略裁定（PO 2026-12-22 核准）：** 採用「**55 檔精簡規格＋兩階段驗收**」，本單為 **階段 1（Rough／無花色 mask，先驗收轉身與步態）**。
+  - 階段 1 只產 `fur_base` 與 `linework`（不含 26 張花色 mask），供 Rive + Android 懸浮窗跑 0.35× 慢動作目視驗收。
+  - 待階段 1 目視確認轉身不穿幫（確認不需加第 4 張中間幀）且步態無腳滑後，再於階段 2 以定案輪廓透過拆層／遮罩腳本補完花色 mask。
+- **角色分工：** `Dev=Claude Code / Reviewer=Codex CLI / QA=GitHub Copilot（Code Review APPROVED 後執行） / Merge 授權=PO`
+  角色變更：產圖=Gemini 網頁版（PO 操作，依 #292）
+
+---
+
+### 0. 共用生圖規則與路徑約定
+
+1. **畫布與格式：** 全部 `1024×1024`（1:1 正方形）、**100% 純白底 `#FFFFFF`**（不需綠幕）；下載若為 `.jpg` 直接以同主檔名存 `.jpg` 即可，進廠腳本會統一轉為 RGBA 8-bit PNG。
+2. **方向與對齊：** 一律**朝右（facing right）**，朝左由 Rive `scaleX = -1` 鏡像共用；腳底基準線對齊正面基準貓 `docs/art-references/ANCHOR_01_master_grayscale_cat.jpg`。
+3. **A/B 兩段分離法（沿用 #250 驗證流程）：**
+   - **A 段（`fur_base`）：** 純中性灰階（0% 飽和度，`#969696`～`#EFEFEF`），無純黑、無外框線、無地面陰影。
+   - **B 段（`linework`）：** 上傳剛通過的 A 段 `fur_base` 作 pixel-locked 輪廓鎖定，僅描 warm dark-brown `#3A281E` 細色鉛筆線稿，內部與背景全純白 `#FFFFFF`。
+4. **免重畫省工項目：**
+   - **遠側兩隻腳**（`side_arm_far`、`side_leg_far` 共 4 檔）：**不需用 Gemini 重畫**，由拆層腳本直接取 `side_arm_near`／`side_leg_near` 壓暗一階色階生成，確保比例與線條 100% 一致。
+   - **灰塵特效**（`fx_dust_puff`）：建議由 Dev 直接在 Rive 內以向量形狀＋透明度動畫製作（文末仍附 1 組可選 Prompt）。
+5. **路徑對照規則：**
+   - **參考原圖（Repo 內）：** `docs/art-references/...`
+   - **生圖暫存目錄（本機交接區 `ai-bridge/shinuan/` 之下）：** `art-assets/batches/batch-292-stage1/<filename>`
+   - **最終入庫目標（Repo 內）：** A 組中間幀進 `assets/cats/poses/`，B 組側面零件進 `assets/cats/side_walk/`。
+
+---
+
+### 階段 1 資產總覽（共 1 基準貓 ＋ 24 張生圖 ＋ 4 檔程式衍生；2026-12-22 追加第 4 張中間幀 `1-0-A/B`）
+
+| 編號 | Slot | 階段 1 生圖暫存路徑（交接區相對路徑） | 最終入庫路徑（Repo 相對路徑） | 來源 |
+|---|---|---|---|---|
+| 0-0 | Side Anchor（參考） | `art-assets/batches/batch-292-stage1/ANCHOR_02_side_walk_normal_grayscale.png` | （僅參考，不入 runtime） | Gemini |
+| 1-0-A | `pose_turn_15`（追加第 4 張） | `art-assets/batches/batch-292-stage1/body_torso__pose_turn_15__fur_base.png` | `assets/cats/poses/body_torso__pose_turn_15__fur_base.png` | Gemini |
+| 1-0-B | `pose_turn_15`（追加第 4 張） | `art-assets/batches/batch-292-stage1/body_torso__pose_turn_15__linework.png` | `assets/cats/poses/body_torso__pose_turn_15__linework.png` | Gemini |
+| 1-1-A | `pose_turn_34` | `art-assets/batches/batch-292-stage1/body_torso__pose_turn_34__fur_base.png` | `assets/cats/poses/body_torso__pose_turn_34__fur_base.png` | Gemini |
+| 1-1-B | `pose_turn_34` | `art-assets/batches/batch-292-stage1/body_torso__pose_turn_34__linework.png` | `assets/cats/poses/body_torso__pose_turn_34__linework.png` | Gemini |
+| 1-2-A | `pose_turn_profile` | `art-assets/batches/batch-292-stage1/body_torso__pose_turn_profile__fur_base.png` | `assets/cats/poses/body_torso__pose_turn_profile__fur_base.png` | Gemini |
+| 1-2-B | `pose_turn_profile` | `art-assets/batches/batch-292-stage1/body_torso__pose_turn_profile__linework.png` | `assets/cats/poses/body_torso__pose_turn_profile__linework.png` | Gemini |
+| 1-3-A | `pose_side_crouch` | `art-assets/batches/batch-292-stage1/body_torso__pose_side_crouch__fur_base.png` | `assets/cats/poses/body_torso__pose_side_crouch__fur_base.png` | Gemini |
+| 1-3-B | `pose_side_crouch` | `art-assets/batches/batch-292-stage1/body_torso__pose_side_crouch__linework.png` | `assets/cats/poses/body_torso__pose_side_crouch__linework.png` | Gemini |
+| 2-1-A | `side_torso` | `art-assets/batches/batch-292-stage1/side_torso__normal__fur_base.png` | `assets/cats/side_walk/side_torso__normal__fur_base.png` | Gemini |
+| 2-1-B | `side_torso` | `art-assets/batches/batch-292-stage1/side_torso__normal__linework.png` | `assets/cats/side_walk/side_torso__normal__linework.png` | Gemini |
+| 2-2-A | `side_head` | `art-assets/batches/batch-292-stage1/side_head__normal__fur_base.png` | `assets/cats/side_walk/side_head__normal__fur_base.png` | Gemini |
+| 2-2-B | `side_head` | `art-assets/batches/batch-292-stage1/side_head__normal__linework.png` | `assets/cats/side_walk/side_head__normal__linework.png` | Gemini |
+| 2-3-A | `side_ear_far` | `art-assets/batches/batch-292-stage1/side_ear_far__normal__fur_base.png` | `assets/cats/side_walk/side_ear_far__normal__fur_base.png` | Gemini |
+| 2-3-B | `side_ear_far` | `art-assets/batches/batch-292-stage1/side_ear_far__normal__linework.png` | `assets/cats/side_walk/side_ear_far__normal__linework.png` | Gemini |
+| 2-4-A | `side_chest_ruff` | `art-assets/batches/batch-292-stage1/side_chest_ruff__normal__fur_base.png` | `assets/cats/side_walk/side_chest_ruff__normal__fur_base.png` | Gemini |
+| 2-4-B | `side_chest_ruff` | `art-assets/batches/batch-292-stage1/side_chest_ruff__normal__linework.png` | `assets/cats/side_walk/side_chest_ruff__normal__linework.png` | Gemini |
+| 2-5-A | `side_arm_near` | `art-assets/batches/batch-292-stage1/side_arm_near__normal__fur_base.png` | `assets/cats/side_walk/side_arm_near__normal__fur_base.png` | Gemini |
+| 2-5-B | `side_arm_near` | `art-assets/batches/batch-292-stage1/side_arm_near__normal__linework.png` | `assets/cats/side_walk/side_arm_near__normal__linework.png` | Gemini |
+| — | `side_arm_far` | （免生圖，由 2-5-A/B 腳本壓暗生成） | `assets/cats/side_walk/side_arm_far__normal__fur_base.png` / `__linework.png` | 腳本衍生 |
+| 2-6-A | `side_leg_near` | `art-assets/batches/batch-292-stage1/side_leg_near__normal__fur_base.png` | `assets/cats/side_walk/side_leg_near__normal__fur_base.png` | Gemini |
+| 2-6-B | `side_leg_near` | `art-assets/batches/batch-292-stage1/side_leg_near__normal__linework.png` | `assets/cats/side_walk/side_leg_near__normal__linework.png` | Gemini |
+| — | `side_leg_far` | （免生圖，由 2-6-A/B 腳本壓暗生成） | `assets/cats/side_walk/side_leg_far__normal__fur_base.png` / `__linework.png` | 腳本衍生 |
+| 2-7-A | `side_tail` | `art-assets/batches/batch-292-stage1/side_tail__normal__fur_base.png` | `assets/cats/side_walk/side_tail__normal__fur_base.png` | Gemini |
+| 2-7-B | `side_tail` | `art-assets/batches/batch-292-stage1/side_tail__normal__linework.png` | `assets/cats/side_walk/side_tail__normal__linework.png` | Gemini |
+| 2-8-A | `side_eye`（虹膜） | `art-assets/batches/batch-292-stage1/side_eye_iris__normal__base.png` | `assets/cats/side_walk/side_eye_iris__normal__base.png` | Gemini |
+| 2-8-B | `side_eye`（線稿表） | `art-assets/batches/batch-292-stage1/side_eye_expr_sheet__normal__linework.png` | 腳本四等分切出 `side_eye_open` / `side_eye_closed` / `side_mouth_closed` / `side_mouth_open` | Gemini |
+| 3-1（可選） | `fx_dust_puff` | `art-assets/batches/batch-292-stage1/fx_dust_puff__default__base.png` | `assets/cats/side_walk/fx_dust_puff__default__base.png` | Rive 向量優先 |
+
+---
+
+### Step 0｜側面基準錨點（先定這 1 張，後面全部用它鎖定比例與畫風）
+
+#### 0-0｜側面標準站立基準貓（Side Anchor，不入 runtime）
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `docs/art-references/ANCHOR_01_master_grayscale_cat.jpg`
+- **存檔：** `art-assets/batches/batch-292-stage1/ANCHOR_02_side_walk_normal_grayscale.png`
+- **入庫目標：** 僅作後續批次參考圖，不入 runtime
+
+```text
+Generate a 1024x1024 square 2D game character turnaround reference: a full-body chubby storybook cat standing in a natural full SIDE PROFILE facing RIGHT (all 4 paws firmly grounded on the exact same horizontal ground baseline as ANCHOR_01_master_grayscale_cat.jpg, matching the exact head-to-body ratio, plump torso volume, ear size, paw size, and soft hand-drawn colored-pencil / dry-pastel fur brush texture of mom_exotic_cream.jpg and ANCHOR_01_master_grayscale_cat.jpg). Neutral relaxed standing walk-ready posture: head facing right in gentle 3/4 side profile with both ears visible (near ear in front, far ear slightly peeking behind), fluffy chest ruff, near front/hind legs in front and far front/hind legs slightly darker in value behind, relaxed gently raised tail on the left. STRICT COLOR & RENDERING RULES: STRICTLY NEUTRAL GRAYSCALE ONLY (0% saturation, #969696 to #EFEFEF) with subtle warm dark-brown (#3A281E) fine colored-pencil linework matching mom_exotic_cream.jpg. Centered on 100% pure solid flat white background (#FFFFFF) with generous margin. NO ground shadow, NO checkerboard, NO text.
+```
+
+---
+
+### Step 1｜A 組：轉身中間幀（整張 pose slot，4 組 × A/B = 8 張；含 2026-12-22 追加橋接幀 `1-0`）
+
+> **注意：** 轉身中間幀為**完整全貓姿勢（含頭、耳、軀幹、四肢、尾）**，非切頭版，以確保正面↔側面空中翻轉剪影連續不穿幫。
+
+#### 1-0-A｜20°～25° 剛起步微轉（`pose_turn_15`，追加第 4 張中間幀）— 灰階毛底
+
+- **上傳 1：** `docs/art-references/ANCHOR_01_master_grayscale_cat.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/body_torso__pose_turn_34__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage1/body_torso__pose_turn_15__fur_base.png`
+- **入庫目標：** `assets/cats/poses/body_torso__pose_turn_15__fur_base.png`
+
+```text
+Generate a 1024x1024 square 2D game animation in-between pose: the EXACT same chubby storybook cat strictly halfway between ANCHOR_01_master_grayscale_cat.jpg (0-degree front sit) and body_torso__pose_turn_34__fur_base.png (55-degree turn).
+CRITICAL SILHOUETTE & ANGLE (20–25 DEGREE SUBTLE TURN):
+- Body is STILL mostly facing front-right (rotated ONLY about 20 to 25 degrees to the right — NOT a horizontal side view yet! Keep the compact, plump, upright-to-slightly-leaning silhouette much closer in width to ANCHOR_01 than to a full side profile).
+- Posture: just beginning to rise and shift weight from the front sitting pose; broad fluffy front chest still mostly facing front-right; head turned gently ~25–30 degrees to the right looking forward-right; both front paws grounded/starting to shift slightly right; hind haunches just starting to peek on the left; tail tip barely peeking gently low behind the lower-left (NOT raised high yet).
+- Foot baseline must stay strictly aligned with ANCHOR_01 and pose_turn_34 (no jumping up or shrinking).
+STRICT COLOR & RENDERING RULES:
+- STRICTLY NEUTRAL GRAYSCALE ONLY (0% saturation, #969696 to #EFEFEF), matching the exact soft hand-drawn colored-pencil and dry-pastel fur brush texture of the references.
+- NO pure black, NO heavy dark outline border around the outer edge (soft fluffy fur-hair silhouette edge only).
+- Centered on 100% pure solid flat white background (#FFFFFF) with generous margin. NO ground shadow, NO checkerboard, NO text.
+```
+
+#### 1-0-B｜20°～25° 剛起步微轉（`pose_turn_15`，追加第 4 張中間幀）— 純線稿
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/body_torso__pose_turn_15__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage1/body_torso__pose_turn_15__linework.png`
+- **入庫目標：** `assets/cats/poses/body_torso__pose_turn_15__linework.png`
+
+```text
+Using the uploaded grayscale 20-degree subtly turning cat (body_torso__pose_turn_15__fur_base.png) as an EXACT pixel-locked silhouette guide, generate a 1024x1024 2D linework-only overlay layer. Trace ONLY the thin delicate outer contour, ears, cute front-right facial features (eyes, nose, mouth, whiskers), front paw lines, and soft fluffy fur tuft strokes in light fine warm dark-brown hand-drawn colored-pencil (#3A281E) matching mom_exotic_cream.jpg's delicate stroke weight—position, scale, and shape must align 100% identically without moving or resizing. NO heavy dark outlines, NO fur fill, NO gray shading—interior and background must be 100% pure solid flat white (#FFFFFF). NO checkerboard, NO shadows.
+```
+
+---
+
+#### 1-1-A｜3/4 面轉身中（`pose_turn_34`）— 灰階毛底
+
+- **上傳 1：** `docs/art-references/ANCHOR_01_master_grayscale_cat.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/ANCHOR_02_side_walk_normal_grayscale.png`
+- **存檔：** `art-assets/batches/batch-292-stage1/body_torso__pose_turn_34__fur_base.png`
+- **入庫目標：** `assets/cats/poses/body_torso__pose_turn_34__fur_base.png`
+
+```text
+Generate a 1024x1024 square 2D game animation in-between pose: a full-body chubby storybook cat mid-turn in a 3/4 front-right view (body rotated about 45 degrees toward the right, transitioning smoothly between the front view ANCHOR_01_master_grayscale_cat.jpg and the side profile ANCHOR_02_side_walk_normal_grayscale.png). Dynamic little hop-turn action: head already turned toward the right direction of travel, one front paw lifted slightly off the ground as it pushes off, body length and head size strictly intermediate between the front anchor and side anchor, tail starting to swing to the left. Match the exact soft hand-drawn colored-pencil and dry-pastel fur brush texture of the reference images. STRICT COLOR & RENDERING RULES: STRICTLY NEUTRAL GRAYSCALE ONLY (0% saturation, #969696 to #EFEFEF), far limbs slightly darker in grayscale value for depth. NO pure black, NO dark outline border around the outer edge (only soft fluffy fur-hair silhouette edge). Keep the foot baseline aligned with the reference anchors. Centered on 100% pure solid flat white background (#FFFFFF) with generous margin. NO ground shadow, NO checkerboard, NO text.
+```
+
+#### 1-1-B｜3/4 面轉身中（`pose_turn_34`）— 純線稿
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/body_torso__pose_turn_34__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage1/body_torso__pose_turn_34__linework.png`
+- **入庫目標：** `assets/cats/poses/body_torso__pose_turn_34__linework.png`
+
+```text
+Using the uploaded grayscale 3/4 turning cat (body_torso__pose_turn_34__fur_base.png) as an EXACT pixel-locked silhouette guide, generate a 1024x1024 2D linework-only overlay layer. Trace ONLY the thin delicate outer contour, ears, simple cute 3/4 facial features (eyes, nose, mouth, whiskers), subtle limb/paw lines, and gentle fluffy fur tuft strokes in warm dark-brown hand-drawn colored-pencil (#3A281E) matching mom_exotic_cream.jpg's fine stroke weight—position, scale, and shape must align 100% identically without moving or resizing. NO fur fill, NO gray shading, NO thick dark bands—interior and background must be 100% pure solid flat white (#FFFFFF). NO checkerboard, NO shadows.
+```
+
+---
+
+#### 1-2-A｜側面空中輪廓（`pose_turn_profile`）— 灰階毛底
+
+- **上傳 1：** `art-assets/batches/batch-292-stage1/ANCHOR_02_side_walk_normal_grayscale.png`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/body_torso__pose_turn_34__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage1/body_torso__pose_turn_profile__fur_base.png`
+- **入庫目標：** `assets/cats/poses/body_torso__pose_turn_profile__fur_base.png`
+
+```text
+Generate a 1024x1024 square 2D game animation in-between pose: the exact same chubby storybook cat from ANCHOR_02_side_walk_normal_grayscale.png now in full SIDE PROFILE facing RIGHT at the peak of a small turn-hop in mid-air. Body fully turned to side profile, all 4 paws softly tucked/gathered underneath the plump belly, tail lifted gracefully upward behind on the left, head looking forward-right. Head size, torso volume, and proportions must strictly match ANCHOR_02_side_walk_normal_grayscale.png with no size jump. STRICT COLOR & RENDERING RULES: STRICTLY NEUTRAL GRAYSCALE ONLY (0% saturation, #969696 to #EFEFEF), far limbs slightly darker in grayscale value. NO pure black, NO dark outline border around the outer edge (only soft fluffy fur-hair silhouette edge). Centered on 100% pure solid flat white background (#FFFFFF) with generous margin. NO ground shadow, NO checkerboard, NO text.
+```
+
+#### 1-2-B｜側面空中輪廓（`pose_turn_profile`）— 純線稿
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/body_torso__pose_turn_profile__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage1/body_torso__pose_turn_profile__linework.png`
+- **入庫目標：** `assets/cats/poses/body_torso__pose_turn_profile__linework.png`
+
+```text
+Using the uploaded grayscale mid-air side-profile cat (body_torso__pose_turn_profile__fur_base.png) as an EXACT pixel-locked silhouette guide, generate a 1024x1024 2D linework-only overlay layer. Trace ONLY the thin delicate outer contour, ears, cute side-profile facial features (eye, nose, mouth, whiskers), tucked paw outlines, and soft fluffy fur tuft strokes in warm dark-brown hand-drawn colored-pencil (#3A281E) matching mom_exotic_cream.jpg's fine stroke weight—position, scale, and shape must align 100% identically without moving or resizing. NO fur fill, NO gray shading, NO thick dark bands—interior and background must be 100% pure solid flat white (#FFFFFF). NO checkerboard, NO shadows.
+```
+
+---
+
+#### 1-3-A｜側面蹲伏落地（`pose_side_crouch`）— 灰階毛底
+
+- **上傳 1：** `art-assets/batches/batch-292-stage1/ANCHOR_02_side_walk_normal_grayscale.png`
+- **上傳 2：** `docs/art-references/ANCHOR_01_master_grayscale_cat.jpg`
+- **存檔：** `art-assets/batches/batch-292-stage1/body_torso__pose_side_crouch__fur_base.png`
+- **入庫目標：** `assets/cats/poses/body_torso__pose_side_crouch__fur_base.png`
+
+```text
+Generate a 1024x1024 square 2D game animation pose: the exact same chubby storybook cat from ANCHOR_02_side_walk_normal_grayscale.png in a soft landing SIDE CROUCH facing RIGHT. All 4 paws firmly planted on the exact same horizontal ground baseline as ANCHOR_02_side_walk_normal_grayscale.png, knees and elbows bent to absorb landing squash, plump torso lowered close to the ground, tail resting low near the floor on the left, head slightly lowered looking right. Head size and body mass must strictly match ANCHOR_02_side_walk_normal_grayscale.png. STRICT COLOR & RENDERING RULES: STRICTLY NEUTRAL GRAYSCALE ONLY (0% saturation, #969696 to #EFEFEF), far limbs slightly darker in grayscale value. NO pure black, NO dark outline border around the outer edge (only soft fluffy fur-hair silhouette edge). Centered on 100% pure solid flat white background (#FFFFFF) with generous margin. NO ground shadow, NO checkerboard, NO text.
+```
+
+#### 1-3-B｜側面蹲伏落地（`pose_side_crouch`）— 純線稿
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/body_torso__pose_side_crouch__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage1/body_torso__pose_side_crouch__linework.png`
+- **入庫目標：** `assets/cats/poses/body_torso__pose_side_crouch__linework.png`
+
+```text
+Using the uploaded grayscale side-crouching cat (body_torso__pose_side_crouch__fur_base.png) as an EXACT pixel-locked silhouette guide, generate a 1024x1024 2D linework-only overlay layer. Trace ONLY the thin delicate outer contour, ears, side-profile facial features, crouched limb creases, paw outlines, and gentle fur tuft strokes in warm dark-brown hand-drawn colored-pencil (#3A281E) matching mom_exotic_cream.jpg's fine stroke weight—position, scale, and shape must align 100% identically without moving or resizing. NO fur fill, NO gray shading, NO thick dark bands—interior and background must be 100% pure solid flat white (#FFFFFF). NO checkerboard, NO shadows.
+```
+
+---
+
+### Step 2｜B 組：側面 Rig 零件（朝右，normal 體型；7 零件 A/B ＋ 2 表情檔 = 16 張）
+
+> **注意：** 所有零件皆以 `ANCHOR_02_side_walk_normal_grayscale.png` 為比例與毛流基準；`side_arm_far` 與 `side_leg_far` 不重畫（由 `near` 壓暗衍生）。
+
+#### 2-1-A｜側面軀幹（`side_torso`）— 灰階毛底
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/ANCHOR_02_side_walk_normal_grayscale.png`
+- **存檔：** `art-assets/batches/batch-292-stage1/side_torso__normal__fur_base.png`
+- **入庫目標：** `assets/cats/side_walk/side_torso__normal__fur_base.png`
+
+```text
+Generate a 1024x1024 square 2D game modular character part: ONLY the isolated horizontal side-profile cat BODY TORSO facing RIGHT (complete smooth back line, plump soft belly line, rounded shoulder/hip contours ready for Rive Mesh breathing and walking deformation), matching the exact proportions and soft hand-drawn colored-pencil / dry-pastel fur texture of ANCHOR_02_side_walk_normal_grayscale.png and mom_exotic_cream.jpg. STRICT ANATOMY EXCLUSIONS: Include ONLY the torso body. COMPLETELY REMOVE the head, face, ears, chest ruff tuft, all 4 legs/paws, and tail (leave clean soft rounded fur contours at the neck, shoulder, hip, and tail attachment areas). STRICT COLOR & RENDERING RULES: STRICTLY NEUTRAL GRAYSCALE ONLY (0% saturation, #969696 to #EFEFEF). NO pure black, NO dark outline border. Centered on 100% pure solid flat white background (#FFFFFF) with generous margin. NO ground shadow, NO checkerboard, NO text.
+```
+
+#### 2-1-B｜側面軀幹（`side_torso`）— 純線稿
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/side_torso__normal__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage1/side_torso__normal__linework.png`
+- **入庫目標：** `assets/cats/side_walk/side_torso__normal__linework.png`
+
+```text
+Using the uploaded grayscale side cat torso (side_torso__normal__fur_base.png) as an EXACT pixel-locked silhouette guide, generate a 1024x1024 2D linework-only overlay layer. Trace ONLY the thin delicate outer contour (back line and belly line) and subtle fluffy fur tuft strokes in warm dark-brown hand-drawn colored-pencil (#3A281E) matching mom_exotic_cream.jpg—100% pixel-aligned without moving or resizing. Keep neck, limb, and tail attachment edges soft/open where separate parts overlap. NO fur fill, NO gray shading—interior and background must be 100% pure solid flat white (#FFFFFF). NO checkerboard, NO shadows.
+```
+
+---
+
+#### 2-2-A｜側面頭（`side_head`）— 灰階毛底
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/ANCHOR_02_side_walk_normal_grayscale.png`
+- **存檔：** `art-assets/batches/batch-292-stage1/side_head__normal__fur_base.png`
+- **入庫目標：** `assets/cats/side_walk/side_head__normal__fur_base.png`
+
+```text
+Generate a 1024x1024 square 2D game modular character part: ONLY the isolated 3/4 side-profile cat HEAD facing RIGHT (plump round cheek, gentle short muzzle, and ONLY the near-side ear attached on top), matching the exact head proportions and soft hand-drawn colored-pencil / dry-pastel fur texture of ANCHOR_02_side_walk_normal_grayscale.png and mom_exotic_cream.jpg. STRICT ANATOMY EXCLUSIONS: COMPLETELY REMOVE the body, neck ruff, far-side ear (drawn as a separate layer behind), eyes, mouth, and whiskers (leave a clean smooth furry face surface for modular eye/mouth slots; keep only a soft subtle nose bump contour). STRICT COLOR & RENDERING RULES: STRICTLY NEUTRAL GRAYSCALE ONLY (0% saturation, #969696 to #EFEFEF). NO pure black, NO dark outline border. Centered on 100% pure solid flat white background (#FFFFFF) with generous margin. NO ground shadow, NO checkerboard, NO text.
+```
+
+#### 2-2-B｜側面頭（`side_head`）— 純線稿
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/side_head__normal__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage1/side_head__normal__linework.png`
+- **入庫目標：** `assets/cats/side_walk/side_head__normal__linework.png`
+
+```text
+Using the uploaded grayscale side cat head (side_head__normal__fur_base.png) as an EXACT pixel-locked silhouette guide, generate a 1024x1024 2D linework-only overlay layer. Trace ONLY the thin delicate outer head contour, near-side ear outline, tiny nose tip outline, and fluffy cheek fur tufts in warm dark-brown hand-drawn colored-pencil (#3A281E) matching mom_exotic_cream.jpg—100% pixel-aligned without moving or resizing. Still NO eyes, NO mouth, NO whiskers, NO far-side ear. NO fur fill, NO gray shading—interior and background must be 100% pure solid flat white (#FFFFFF). NO checkerboard, NO shadows.
+```
+
+---
+
+#### 2-3-A｜遠側耳（`side_ear_far`）— 灰階毛底
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/ANCHOR_02_side_walk_normal_grayscale.png`
+- **存檔：** `art-assets/batches/batch-292-stage1/side_ear_far__normal__fur_base.png`
+- **入庫目標：** `assets/cats/side_walk/side_ear_far__normal__fur_base.png`
+
+```text
+Generate a 1024x1024 square 2D game modular character part: ONLY the isolated single FAR-SIDE CAT EAR (peeking behind the head in side profile facing right, rounded triangular fluffy storybook cat ear with slightly extended soft rounded base for layering behind side_head), matching ANCHOR_02_side_walk_normal_grayscale.png and mom_exotic_cream.jpg. STRICT ANATOMY EXCLUSIONS: ONLY this single ear; NO head, NO second ear, NO body. STRICT COLOR & RENDERING RULES: STRICTLY NEUTRAL GRAYSCALE ONLY (0% saturation, #888888 to #DFDFDF, slightly darker by one subtle value step than the near ear for depth). NO pure black, NO dark outline border. Centered on 100% pure solid flat white background (#FFFFFF) with generous margin. NO ground shadow, NO checkerboard, NO text.
+```
+
+#### 2-3-B｜遠側耳（`side_ear_far`）— 純線稿
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/side_ear_far__normal__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage1/side_ear_far__normal__linework.png`
+- **入庫目標：** `assets/cats/side_walk/side_ear_far__normal__linework.png`
+
+```text
+Using the uploaded grayscale far-side cat ear (side_ear_far__normal__fur_base.png) as an EXACT pixel-locked silhouette guide, generate a 1024x1024 2D linework-only overlay layer. Trace ONLY the thin delicate outer ear contour and subtle inner ear fluff strokes in warm dark-brown hand-drawn colored-pencil (#3A281E) matching mom_exotic_cream.jpg—100% pixel-aligned without moving or resizing. NO fur fill, NO gray shading—interior and background must be 100% pure solid flat white (#FFFFFF). NO checkerboard, NO shadows.
+```
+
+---
+
+#### 2-4-A｜側面胸毛（`side_chest_ruff`）— 灰階毛底
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/ANCHOR_02_side_walk_normal_grayscale.png`
+- **存檔：** `art-assets/batches/batch-292-stage1/side_chest_ruff__normal__fur_base.png`
+- **入庫目標：** `assets/cats/side_walk/side_chest_ruff__normal__fur_base.png`
+
+```text
+Generate a 1024x1024 square 2D game modular character part: ONLY the isolated fluffy SIDE CHEST RUFF (soft cloud-like crescent fur tuft that sits under the chin and curves along the front chest of a right-facing side-profile cat, suitable for secondary Rive Mesh bounce), matching the fluffy fur brush texture of ANCHOR_02_side_walk_normal_grayscale.png and mom_exotic_cream.jpg. STRICT ANATOMY EXCLUSIONS: ONLY the chest fur ruff tuft; NO head, NO torso, NO legs. STRICT COLOR & RENDERING RULES: STRICTLY NEUTRAL GRAYSCALE ONLY (0% saturation, #A0A0A0 to #F2F2F2). NO pure black, NO dark outline border. Centered on 100% pure solid flat white background (#FFFFFF) with generous margin. NO ground shadow, NO checkerboard, NO text.
+```
+
+#### 2-4-B｜側面胸毛（`side_chest_ruff`）— 純線稿
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/side_chest_ruff__normal__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage1/side_chest_ruff__normal__linework.png`
+- **入庫目標：** `assets/cats/side_walk/side_chest_ruff__normal__linework.png`
+
+```text
+Using the uploaded grayscale side chest ruff (side_chest_ruff__normal__fur_base.png) as an EXACT pixel-locked silhouette guide, generate a 1024x1024 2D linework-only overlay layer. Trace ONLY the delicate fluffy outer ruff curls and soft fur tuft wisps in warm dark-brown hand-drawn colored-pencil (#3A281E) matching mom_exotic_cream.jpg—100% pixel-aligned without moving or resizing. NO fur fill, NO gray shading—interior and background must be 100% pure solid flat white (#FFFFFF). NO checkerboard, NO shadows.
+```
+
+---
+
+#### 2-5-A｜近側前腳（`side_arm_near`；`side_arm_far` 由腳本壓暗衍生）— 灰階毛底
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/ANCHOR_02_side_walk_normal_grayscale.png`
+- **存檔：** `art-assets/batches/batch-292-stage1/side_arm_near__normal__fur_base.png`
+- **入庫目標：** `assets/cats/side_walk/side_arm_near__normal__fur_base.png`（另衍生 `side_arm_far__normal__fur_base.png`）
+
+```text
+Generate a 1024x1024 square 2D game modular character part: ONLY ONE isolated side-profile cat FRONT LEG facing RIGHT (upper arm + forearm + cute rounded paw facing right as one continuous piece, with a clean rounded shoulder cap at the top for shoulder-pivot rotation and gentle natural straight-to-slightly-curved standing pose for Rive Mesh elbow bending), matching the plump paw proportions and soft hand-drawn colored-pencil / dry-pastel fur texture of ANCHOR_02_side_walk_normal_grayscale.png and mom_exotic_cream.jpg. STRICT ANATOMY EXCLUSIONS: ONLY this single front leg; NO torso, NO head, NO second leg. STRICT COLOR & RENDERING RULES: STRICTLY NEUTRAL GRAYSCALE ONLY (0% saturation, #969696 to #EFEFEF). NO pure black, NO dark outline border. Centered vertically on 100% pure solid flat white background (#FFFFFF) with generous margin. NO ground shadow, NO checkerboard, NO text.
+```
+
+#### 2-5-B｜近側前腳（`side_arm_near`）— 純線稿
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/side_arm_near__normal__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage1/side_arm_near__normal__linework.png`
+- **入庫目標：** `assets/cats/side_walk/side_arm_near__normal__linework.png`（另衍生 `side_arm_far__normal__linework.png`）
+
+```text
+Using the uploaded grayscale side front cat leg (side_arm_near__normal__fur_base.png) as an EXACT pixel-locked silhouette guide, generate a 1024x1024 2D linework-only overlay layer. Trace ONLY the thin delicate leg contour, cute toe-division lines on the paw, and subtle fur tufts in warm dark-brown hand-drawn colored-pencil (#3A281E) matching mom_exotic_cream.jpg—100% pixel-aligned without moving or resizing. Keep the top shoulder cap edge light/open so it blends smoothly with the torso. NO fur fill, NO gray shading—interior and background must be 100% pure solid flat white (#FFFFFF). NO checkerboard, NO shadows.
+```
+
+---
+
+#### 2-6-A｜近側後腳（`side_leg_near`；`side_leg_far` 由腳本壓暗衍生）— 灰階毛底
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/ANCHOR_02_side_walk_normal_grayscale.png`
+- **存檔：** `art-assets/batches/batch-292-stage1/side_leg_near__normal__fur_base.png`
+- **入庫目標：** `assets/cats/side_walk/side_leg_near__normal__fur_base.png`（另衍生 `side_leg_far__normal__fur_base.png`）
+
+```text
+Generate a 1024x1024 square 2D game modular character part: ONLY ONE isolated side-profile cat HIND LEG facing RIGHT (plump rounded thigh at the top, subtle feline hock/ankle bend curving slightly backward, lower leg and cute rounded paw pointing right as one continuous piece, ready for hip-pivot rotation and Rive Mesh knee/ankle bending), matching the proportions and soft hand-drawn colored-pencil / dry-pastel fur texture of ANCHOR_02_side_walk_normal_grayscale.png and mom_exotic_cream.jpg. STRICT ANATOMY EXCLUSIONS: ONLY this single hind leg; NO torso, NO tail, NO second leg. STRICT COLOR & RENDERING RULES: STRICTLY NEUTRAL GRAYSCALE ONLY (0% saturation, #969696 to #EFEFEF). NO pure black, NO dark outline border. Centered vertically on 100% pure solid flat white background (#FFFFFF) with generous margin. NO ground shadow, NO checkerboard, NO text.
+```
+
+#### 2-6-B｜近側後腳（`side_leg_near`）— 純線稿
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/side_leg_near__normal__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage1/side_leg_near__normal__linework.png`
+- **入庫目標：** `assets/cats/side_walk/side_leg_near__normal__linework.png`（另衍生 `side_leg_far__normal__linework.png`）
+
+```text
+Using the uploaded grayscale side hind cat leg (side_leg_near__normal__fur_base.png) as an EXACT pixel-locked silhouette guide, generate a 1024x1024 2D linework-only overlay layer. Trace ONLY the thin delicate thigh/hock/paw contour, cute toe-division lines on the paw, and subtle fur tufts in warm dark-brown hand-drawn colored-pencil (#3A281E) matching mom_exotic_cream.jpg—100% pixel-aligned without moving or resizing. Keep the top hip attachment edge light/open so it blends smoothly with the torso. NO fur fill, NO gray shading—interior and background must be 100% pure solid flat white (#FFFFFF). NO checkerboard, NO shadows.
+```
+
+---
+
+#### 2-7-A｜側面尾巴（`side_tail`，2026-12-22 v2 改為粗短蓬鬆無虎斑版）— 灰階毛底
+
+- **上傳 1：** `art-assets/batches/batch-292-stage1/ANCHOR_02_side_walk_normal_grayscale.png`
+- **上傳 2：** `docs/art-references/mom_exotic_cream.jpg`
+- **存檔：** `art-assets/batches/batch-292-stage1/side_tail__normal__fur_base.png`
+- **入庫目標：** `assets/cats/side_walk/side_tail__normal__fur_base.png`
+
+```text
+Generate a 1024x1024 square 2D game modular character part: ONLY the isolated fluffy, PLUMP, THICK, SHORT-TO-MEDIUM UPRIGHT S-CURVED CAT TAIL extracted directly from the left side of ANCHOR_02_side_walk_normal_grayscale.png.
+CRITICAL SHAPE & PROPORTION MATCH:
+- Must be the EXACT same plump, thick, fluffy upright-curving silhouette as the tail in ANCHOR_02_side_walk_normal_grayscale.png (rounded tail base at the lower-right, curving smoothly UPWARD with a thick fluffy plume curving gently to the upper-left tip — NOT a thin long horizontal tail!).
+CRITICAL COLOR & TEXTURE RULES:
+- SOLID UNIFORM NEUTRAL GRAYSCALE FUR ONLY (#A8A8A8 to #EFEFEF, 0% saturation) with soft subtle volume shading.
+- STRICTLY NO TABBY STRIPES, NO BANDS, NO RINGS, NO SPOTS on the tail (must be clean solid-tone grayscale fur so the game compositor can tint any coat color/pattern).
+- NO dark outline border around the outer edge (soft fluffy fur-hair silhouette edge only).
+- ONLY the isolated tail; NO body, NO legs, NO head.
+- Centered on 100% pure solid flat white background (#FFFFFF) with generous margin. NO ground shadow, NO checkerboard, NO text.
+```
+
+#### 2-7-B｜側面尾巴（`side_tail`，v2）— 純線稿
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/side_tail__normal__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage1/side_tail__normal__linework.png`
+- **入庫目標：** `assets/cats/side_walk/side_tail__normal__linework.png`
+
+```text
+Using the uploaded grayscale upright plump cat tail (side_tail__normal__fur_base.png) as an EXACT pixel-locked silhouette guide, generate a 1024x1024 2D linework-only overlay layer. Trace ONLY the thin delicate outer tail contour and soft fluffy fur wisps in light, fine warm dark-brown hand-drawn colored-pencil (#3A281E) matching mom_exotic_cream.jpg—100% pixel-aligned without moving or resizing. Keep the lower-right attachment base open/light so it blends behind the torso. NO heavy dark outlines, NO fur fill, NO gray shading—interior and background must be 100% pure solid flat white (#FFFFFF). NO checkerboard, NO shadows.
+```
+
+---
+
+#### 2-8-A｜側面眼睛虹膜底（`side_eye_iris`）
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `assets/cats/exotic_flat_face/eye_iris__standard__base.png`
+- **存檔：** `art-assets/batches/batch-292-stage1/side_eye_iris__normal__base.png`
+- **入庫目標：** `assets/cats/side_walk/side_eye_iris__normal__base.png`
+
+```text
+Generate a 1024x1024 square 2D game modular character part: ONLY ONE isolated cute slightly-oval 3/4 side-profile CAT EYE IRIS facing RIGHT (soft storybook watercolor/colored-pencil iris gradient with vertical cat pupil and crisp bright white catchlight highlight, matching the style of mom_exotic_cream.jpg and eye_iris__standard__base.png). STRICT COLOR & RENDERING RULES: Neutral grayscale iris base (#707070 to #E8E8E8) with dark pupil and pure white highlight so the game compositor can tint any eye color cleanly. Centered on 100% pure solid flat white background (#FFFFFF) with generous margin. NO fur, NO face, NO eyelid, NO text.
+```
+
+#### 2-8-B｜側面眼／嘴表情線稿表（2×2 四格，腳本切 4 檔）
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/ANCHOR_02_side_walk_normal_grayscale.png`
+- **存檔：** `art-assets/batches/batch-292-stage1/side_eye_expr_sheet__normal__linework.png`
+- **入庫目標：** 腳本四等分切出並縮放至 1024×1024：
+  - `assets/cats/side_walk/side_eye_open__normal__linework.png`（左上）
+  - `assets/cats/side_walk/side_eye_closed__normal__linework.png`（右上）
+  - `assets/cats/side_walk/side_mouth_closed__normal__linework.png`（左下）
+  - `assets/cats/side_walk/side_mouth_open__normal__linework.png`（右下）
+
+```text
+Generate a 1024x1024 square 2D game facial linework sprite sheet neatly arranged in a clean 2x2 invisible grid (NO grid lines, NO borders, NO labels/text) for a right-facing 3/4 side-profile storybook cat matching mom_exotic_cream.jpg's delicate warm dark-brown (#3A281E) colored-pencil linework:
+- Top-left quadrant: open side-profile cat eye socket outline (upper/lower lash curve only, empty white center for iris).
+- Top-right quadrant: gently closed blinking/relaxed side-profile cat eye arc line.
+- Bottom-left quadrant: cute small closed smiling side-profile cat mouth ("w" half-curve) with 3 delicate whisker strokes.
+- Bottom-right quadrant: cute small open happy/meowing side-profile cat mouth outline with 3 delicate whisker strokes.
+STRICT RENDERING RULES: Warm dark-brown (#3A281E) fine colored-pencil lines ONLY on 100% pure solid flat white background (#FFFFFF). NO fur, NO head outline, NO color fill, NO gray shading, NO grid lines, NO text.
+```
+
+---
+
+### Step 3｜C 組：灰塵特效（可選，優先以 Rive 向量製作）
+
+#### 3-1（可選）｜落地／起跳灰塵（`fx_dust_puff`）
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **存檔：** `art-assets/batches/batch-292-stage1/fx_dust_puff__default__base.png`
+- **入庫目標：** `assets/cats/side_walk/fx_dust_puff__default__base.png`
+
+```text
+Generate a 1024x1024 square 2D game VFX sprite: a single soft, fluffy storybook dust puff cloud (gentle hand-drawn dry-pastel / watercolor puff with soft feathered edges, warm light cream-gray #E8E3DC to #D5CEC4) suitable for cat jump takeoff and landing dust animation in Rive (scale + opacity fade). NO hard dark outline, NO face, NO sparkles. Centered on 100% pure solid flat white background (#FFFFFF) with generous margin. NO checkerboard, NO text.
+```
+
+---
+
+### 驗收與後續銜接
+
+1. **階段 1 生圖完成條件：** PO 於交接區 `art-assets/batches/batch-292-stage1/` 存齊上述 0-0、1-1～1-3、2-1～2-8（共 23 張；3-1 可選）後，通知總指揮執行批次品質檢查與總覽圖（`preview-batch-292-stage1.png`）產出。
+2. **階段 1 進 Rive 驗證（銜接 #292）：** 拆層去背＋腳本衍生 `side_arm_far`／`side_leg_far` 後，先進 Rive 跑 0.35× 慢動作目視確認轉身順暢度與步態。
+3. **階段 2（另行啟動）：** 確認無需加第 4 張中間幀或改輪廓後，再以定案輪廓補齊 26 張花色 mask（`pose_turn_34`、`pose_turn_profile`、`pose_side_crouch`、`side_torso`、`side_head`），達成完整 55 檔入庫。
+
+### 追加定稿 Prompt（來源：#313 Comment #3）
+
+### 追加第 4 張轉身橋接中間幀 `pose_turn_15`（`1-0-A` / `1-0-B`）與 `side_tail` v2 重抽 Prompt（比照 #308 格式留存，Part of #292）
+
+因 PO 目視 `turn-4-frames.png` 發現第 1 格（正面 `0°`）到第 2 格（`pose_turn_34` 約 `55°`）剪影跳動過大，依 #292 風險備註於兩者間補入第 4 張中間幀 `pose_turn_15`（約 `20°～25°` 剛起步微轉）；並補錄已重抽之粗短蓬鬆無虎斑 `side_tail` v2 Prompt 以確保完整可追溯。
+
+---
+
+#### 1-0-A｜20°～25° 剛起步微轉（`pose_turn_15`）— 灰階毛底
+
+- **上傳 1：** `docs/art-references/ANCHOR_01_master_grayscale_cat.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/body_torso__pose_turn_34__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage1/body_torso__pose_turn_15__fur_base.png`
+- **入庫目標：** `assets/cats/poses/body_torso__pose_turn_15__fur_base.png`
+
+```text
+Generate a 1024x1024 square 2D game animation in-between pose: the EXACT same chubby storybook cat strictly halfway between ANCHOR_01_master_grayscale_cat.jpg (0-degree front sit) and body_torso__pose_turn_34__fur_base.png (55-degree turn).
+CRITICAL SILHOUETTE & ANGLE (20–25 DEGREE SUBTLE TURN):
+- Body is STILL mostly facing front-right (rotated ONLY about 20 to 25 degrees to the right — NOT a horizontal side view yet! Keep the compact, plump, upright-to-slightly-leaning silhouette much closer in width to ANCHOR_01 than to a full side profile).
+- Posture: just beginning to rise and shift weight from the front sitting pose; broad fluffy front chest still mostly facing front-right; head turned gently ~25–30 degrees to the right looking forward-right; both front paws grounded/starting to shift slightly right; hind haunches just starting to peek on the left; tail tip barely peeking gently low behind the lower-left (NOT raised high yet).
+- Foot baseline must stay strictly aligned with ANCHOR_01 and pose_turn_34 (no jumping up or shrinking).
+STRICT COLOR & RENDERING RULES:
+- STRICTLY NEUTRAL GRAYSCALE ONLY (0% saturation, #969696 to #EFEFEF), matching the exact soft hand-drawn colored-pencil and dry-pastel fur brush texture of the references.
+- NO pure black, NO heavy dark outline border around the outer edge (soft fluffy fur-hair silhouette edge only).
+- Centered on 100% pure solid flat white background (#FFFFFF) with generous margin. NO ground shadow, NO checkerboard, NO text.
+```
+
+#### 1-0-B｜20°～25° 剛起步微轉（`pose_turn_15`）— 純線稿
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/body_torso__pose_turn_15__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage1/body_torso__pose_turn_15__linework.png`
+- **入庫目標：** `assets/cats/poses/body_torso__pose_turn_15__linework.png`
+
+```text
+Using the uploaded grayscale 20-degree subtly turning cat (body_torso__pose_turn_15__fur_base.png) as an EXACT pixel-locked silhouette guide, generate a 1024x1024 2D linework-only overlay layer. Trace ONLY the thin delicate outer contour, ears, cute front-right facial features (eyes, nose, mouth, whiskers), front paw lines, and soft fluffy fur tuft strokes in light fine warm dark-brown hand-drawn colored-pencil (#3A281E) matching mom_exotic_cream.jpg's delicate stroke weight—position, scale, and shape must align 100% identically without moving or resizing. NO heavy dark outlines, NO fur fill, NO gray shading—interior and background must be 100% pure solid flat white (#FFFFFF). NO checkerboard, NO shadows.
+```
+
+---
+
+#### 2-7-A（v2 重抽，已完成）｜粗短蓬鬆無虎斑側面尾（`side_tail`）— 灰階毛底
+
+- **上傳 1：** `art-assets/batches/batch-292-stage1/ANCHOR_02_side_walk_normal_grayscale.png`
+- **上傳 2：** `docs/art-references/mom_exotic_cream.jpg`
+- **存檔：** `art-assets/batches/batch-292-stage1/side_tail__normal__fur_base.png`
+- **入庫目標：** `assets/cats/side_walk/side_tail__normal__fur_base.png`
+
+```text
+Generate a 1024x1024 square 2D game modular character part: ONLY the isolated fluffy, PLUMP, THICK, SHORT-TO-MEDIUM UPRIGHT S-CURVED CAT TAIL extracted directly from the left side of ANCHOR_02_side_walk_normal_grayscale.png.
+CRITICAL SHAPE & PROPORTION MATCH:
+- Must be the EXACT same plump, thick, fluffy upright-curving silhouette as the tail in ANCHOR_02_side_walk_normal_grayscale.png (rounded tail base at the lower-right, curving smoothly UPWARD with a thick fluffy plume curving gently to the upper-left tip — NOT a thin long horizontal tail!).
+CRITICAL COLOR & TEXTURE RULES:
+- SOLID UNIFORM NEUTRAL GRAYSCALE FUR ONLY (#A8A8A8 to #EFEFEF, 0% saturation) with soft subtle volume shading.
+- STRICTLY NO TABBY STRIPES, NO BANDS, NO RINGS, NO SPOTS on the tail (must be clean solid-tone grayscale fur so the game compositor can tint any coat color/pattern).
+- NO dark outline border around the outer edge (soft fluffy fur-hair silhouette edge only).
+- ONLY the isolated tail; NO body, NO legs, NO head.
+- Centered on 100% pure solid flat white background (#FFFFFF) with generous margin. NO ground shadow, NO checkerboard, NO text.
+```
+
+#### 2-7-B（v2 重抽，已完成）｜粗短蓬鬆側面尾（`side_tail`）— 純線稿
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/side_tail__normal__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage1/side_tail__normal__linework.png`
+- **入庫目標：** `assets/cats/side_walk/side_tail__normal__linework.png`
+
+```text
+Using the uploaded grayscale upright plump cat tail (side_tail__normal__fur_base.png) as an EXACT pixel-locked silhouette guide, generate a 1024x1024 2D linework-only overlay layer. Trace ONLY the thin delicate outer tail contour and soft fluffy fur wisps in light, fine warm dark-brown hand-drawn colored-pencil (#3A281E) matching mom_exotic_cream.jpg—100% pixel-aligned without moving or resizing. Keep the lower-right attachment base open/light so it blends behind the torso. NO heavy dark outlines, NO fur fill, NO gray shading—interior and background must be 100% pure solid flat white (#FFFFFF). NO checkerboard, NO shadows.
+```
+
+---
+
+<a id="sec-314"></a>
+
+## 十三、#314｜側面走路＋轉身切換 階段 2 花色 Mask 補完（`batch-292-stage2-masks`，31 張，Part of #292）
+
+- **來源 Issue：** [#314](https://github.com/blissjoy/shinuan/issues/314)（狀態：`CLOSED`）
+
+### [SHINUAN-ART-SIDEWALK-02] 側面走路＋轉身切換 階段 2 花色 Mask 補完規格與 Prompt 清單（31 檔，Part of #292）
+
+- **狀態：** `READY`（階段 1 `#313`＋`#316` 已透過 PR `#318` 合併進 `master`，前置條件已滿足）
+- **母單：** #292（側面走路＋正面↔側面轉身切換，Phase C）
+- **前置單：** #313（階段 1 生圖，已結案）、#316（階段 1 正式入庫與資產登錄，已結案）
+- **基準 SHA：** `4d920bf6b0babfba492b950de03fa3a259c7f163`（`master`，Master PRD v2.1.33，PR `#318` 合併點）
+- **規格更新（2026-12-23）：** 階段 1 依 D11 追加第 4 張轉身過渡幀 `pose_turn_15`，本單由原估 26 張同步擴充為 **6 個 Slot 共 31 張花色 Mask**（全案達成 31 階段 1 檔 ＋ 31 階段 2 mask ＝ 62 檔正式 PNG）。
+- **角色分工：** `Dev=Claude Code / Reviewer=Codex CLI / QA=GitHub Copilot（Code Review APPROVED 後執行） / Merge 授權=PO`
+
+---
+
+### 0. 共用規則、路徑約定與 Mask 規格
+
+1. **格式與像素規範（對齊 `scripts/art-pipeline/algorithms.mjs` `processBlackMask` 與 `TintPlan.kt`）：**
+   - **生圖原圖（`raw`）：** `1024×1024`（1:1 正方形），**100% 純黑背景 `#000000`**，花紋區域繪製為**純白 `#FFFFFF`（柔邊手繪水彩／色鉛筆過渡灰階）**；不可有任何外框線、不可有灰霧背景、不可畫出參考圖 `fur_base` 輪廓之外。
+   - **正式入庫檔（`cutouts` / Repo）：** 經 `processBlackMask` 後處理為 `1024×1024` RGBA 8-bit PNG（`colorType: 6`），所有可見像素 RGB 統一 `#FFFFFF`、Alpha 由亮度映射，並與對應 `fur_base` 的 Alpha 交集裁切（零溢邊）；`calico_patch_a` 與 `calico_patch_b` 強制互斥不重疊。
+2. **轉身連貫性原則（正面 0° → `pose_turn_15` ~25° → `pose_turn_34` ~55° → `pose_turn_profile` 90° → `pose_side_crouch` 90° → 側面站立 `side_torso`＋`side_head`）：**
+   - 同一隻貓一律**朝右轉身**，所有花紋隨身體向右轉動自然平移（左半身與背部條紋／色塊隨角度逐漸轉向畫面左側，右臉頰與胸口保持連貫，不得突然左右對調）。
+   - 每張生圖**必須上傳對應的階段 1 定案 `fur_base` PNG 作為 pixel-locked 輪廓參考圖**，禁止憑空重畫貓咪外型。
+3. **路徑對照（依 PO 2026-12-23 指示明列完整 path+filename）：**
+   - **參考母片目錄（階段 1 定案 `fur_base`）：** `art-assets/batches/batch-292-stage1/cutouts/`
+   - **階段 2 生圖原圖暫存（`raw`）：** `art-assets/batches/batch-292-stage2/raw/<filename>`
+   - **階段 2 後處理正式 PNG（`cutouts`）：** `art-assets/batches/batch-292-stage2/cutouts/<filename>`
+   - **最終 Repo 入庫目錄：**
+     - A 組（20 檔）：`assets/cats/poses/<filename>`
+     - B 組（11 檔）：`assets/cats/side_walk/<filename>`
+4. **產製路徑彈性：** 本清單同時適用於「AI 逐張圖生圖＋`processBlackMask`」與「程序化遮罩腳本初版＋局部 AI 補強」；無論採何種方式產製，最終皆須輸出至同一 `cutouts` 路徑並通過 7 花色總覽圖目視驗收。
+
+---
+
+### 1. 階段 2 花色 Mask 總覽表（6 Slots 共 31 檔）
+
+| 編號 | Slot | 參考母片（`fur_base` 完整路徑） | 生圖原圖路徑（`raw`） | 最終入庫路徑（Repo 完整路徑） |
+|---|---|---|---|---|
+| M-1-1 | `pose_turn_15` | `art-assets/batches/batch-292-stage1/cutouts/body_torso__pose_turn_15__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_15__mask_tabby_mackerel.png` | `assets/cats/poses/body_torso__pose_turn_15__mask_tabby_mackerel.png` |
+| M-1-2 | `pose_turn_15` | `art-assets/batches/batch-292-stage1/cutouts/body_torso__pose_turn_15__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_15__mask_bicolor_tuxedo.png` | `assets/cats/poses/body_torso__pose_turn_15__mask_bicolor_tuxedo.png` |
+| M-1-3 | `pose_turn_15` | `art-assets/batches/batch-292-stage1/cutouts/body_torso__pose_turn_15__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_15__mask_calico_patch_a.png` | `assets/cats/poses/body_torso__pose_turn_15__mask_calico_patch_a.png` |
+| M-1-4 | `pose_turn_15` | `art-assets/batches/batch-292-stage1/cutouts/body_torso__pose_turn_15__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_15__mask_calico_patch_b.png` | `assets/cats/poses/body_torso__pose_turn_15__mask_calico_patch_b.png` |
+| M-1-5 | `pose_turn_15` | `art-assets/batches/batch-292-stage1/cutouts/body_torso__pose_turn_15__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_15__mask_starry_rare.png` | `assets/cats/poses/body_torso__pose_turn_15__mask_starry_rare.png` |
+| M-2-1 | `pose_turn_34` | `art-assets/batches/batch-292-stage1/cutouts/body_torso__pose_turn_34__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_34__mask_tabby_mackerel.png` | `assets/cats/poses/body_torso__pose_turn_34__mask_tabby_mackerel.png` |
+| M-2-2 | `pose_turn_34` | `art-assets/batches/batch-292-stage1/cutouts/body_torso__pose_turn_34__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_34__mask_bicolor_tuxedo.png` | `assets/cats/poses/body_torso__pose_turn_34__mask_bicolor_tuxedo.png` |
+| M-2-3 | `pose_turn_34` | `art-assets/batches/batch-292-stage1/cutouts/body_torso__pose_turn_34__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_34__mask_calico_patch_a.png` | `assets/cats/poses/body_torso__pose_turn_34__mask_calico_patch_a.png` |
+| M-2-4 | `pose_turn_34` | `art-assets/batches/batch-292-stage1/cutouts/body_torso__pose_turn_34__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_34__mask_calico_patch_b.png` | `assets/cats/poses/body_torso__pose_turn_34__mask_calico_patch_b.png` |
+| M-2-5 | `pose_turn_34` | `art-assets/batches/batch-292-stage1/cutouts/body_torso__pose_turn_34__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_34__mask_starry_rare.png` | `assets/cats/poses/body_torso__pose_turn_34__mask_starry_rare.png` |
+| M-3-1 | `pose_turn_profile` | `art-assets/batches/batch-292-stage1/cutouts/body_torso__pose_turn_profile__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_profile__mask_tabby_mackerel.png` | `assets/cats/poses/body_torso__pose_turn_profile__mask_tabby_mackerel.png` |
+| M-3-2 | `pose_turn_profile` | `art-assets/batches/batch-292-stage1/cutouts/body_torso__pose_turn_profile__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_profile__mask_bicolor_tuxedo.png` | `assets/cats/poses/body_torso__pose_turn_profile__mask_bicolor_tuxedo.png` |
+| M-3-3 | `pose_turn_profile` | `art-assets/batches/batch-292-stage1/cutouts/body_torso__pose_turn_profile__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_profile__mask_calico_patch_a.png` | `assets/cats/poses/body_torso__pose_turn_profile__mask_calico_patch_a.png` |
+| M-3-4 | `pose_turn_profile` | `art-assets/batches/batch-292-stage1/cutouts/body_torso__pose_turn_profile__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_profile__mask_calico_patch_b.png` | `assets/cats/poses/body_torso__pose_turn_profile__mask_calico_patch_b.png` |
+| M-3-5 | `pose_turn_profile` | `art-assets/batches/batch-292-stage1/cutouts/body_torso__pose_turn_profile__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_profile__mask_starry_rare.png` | `assets/cats/poses/body_torso__pose_turn_profile__mask_starry_rare.png` |
+| M-4-1 | `pose_side_crouch` | `art-assets/batches/batch-292-stage1/cutouts/body_torso__pose_side_crouch__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/body_torso__pose_side_crouch__mask_tabby_mackerel.png` | `assets/cats/poses/body_torso__pose_side_crouch__mask_tabby_mackerel.png` |
+| M-4-2 | `pose_side_crouch` | `art-assets/batches/batch-292-stage1/cutouts/body_torso__pose_side_crouch__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/body_torso__pose_side_crouch__mask_bicolor_tuxedo.png` | `assets/cats/poses/body_torso__pose_side_crouch__mask_bicolor_tuxedo.png` |
+| M-4-3 | `pose_side_crouch` | `art-assets/batches/batch-292-stage1/cutouts/body_torso__pose_side_crouch__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/body_torso__pose_side_crouch__mask_calico_patch_a.png` | `assets/cats/poses/body_torso__pose_side_crouch__mask_calico_patch_a.png` |
+| M-4-4 | `pose_side_crouch` | `art-assets/batches/batch-292-stage1/cutouts/body_torso__pose_side_crouch__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/body_torso__pose_side_crouch__mask_calico_patch_b.png` | `assets/cats/poses/body_torso__pose_side_crouch__mask_calico_patch_b.png` |
+| M-4-5 | `pose_side_crouch` | `art-assets/batches/batch-292-stage1/cutouts/body_torso__pose_side_crouch__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/body_torso__pose_side_crouch__mask_starry_rare.png` | `assets/cats/poses/body_torso__pose_side_crouch__mask_starry_rare.png` |
+| M-5-1 | `side_torso` | `art-assets/batches/batch-292-stage1/cutouts/side_torso__normal__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/side_torso__normal__mask_tabby_mackerel.png` | `assets/cats/side_walk/side_torso__normal__mask_tabby_mackerel.png` |
+| M-5-2 | `side_torso` | `art-assets/batches/batch-292-stage1/cutouts/side_torso__normal__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/side_torso__normal__mask_bicolor_tuxedo.png` | `assets/cats/side_walk/side_torso__normal__mask_bicolor_tuxedo.png` |
+| M-5-3 | `side_torso` | `art-assets/batches/batch-292-stage1/cutouts/side_torso__normal__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/side_torso__normal__mask_calico_patch_a.png` | `assets/cats/side_walk/side_torso__normal__mask_calico_patch_a.png` |
+| M-5-4 | `side_torso` | `art-assets/batches/batch-292-stage1/cutouts/side_torso__normal__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/side_torso__normal__mask_calico_patch_b.png` | `assets/cats/side_walk/side_torso__normal__mask_calico_patch_b.png` |
+| M-5-5 | `side_torso` | `art-assets/batches/batch-292-stage1/cutouts/side_torso__normal__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/side_torso__normal__mask_starry_rare.png` | `assets/cats/side_walk/side_torso__normal__mask_starry_rare.png` |
+| M-6-1 | `side_head` | `art-assets/batches/batch-292-stage1/cutouts/side_head__normal__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/side_head__normal__mask_tabby_mackerel.png` | `assets/cats/side_walk/side_head__normal__mask_tabby_mackerel.png` |
+| M-6-2 | `side_head` | `art-assets/batches/batch-292-stage1/cutouts/side_head__normal__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/side_head__normal__mask_bicolor_tuxedo.png` | `assets/cats/side_walk/side_head__normal__mask_bicolor_tuxedo.png` |
+| M-6-3 | `side_head` | `art-assets/batches/batch-292-stage1/cutouts/side_head__normal__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/side_head__normal__mask_calico_patch_a.png` | `assets/cats/side_walk/side_head__normal__mask_calico_patch_a.png` |
+| M-6-4 | `side_head` | `art-assets/batches/batch-292-stage1/cutouts/side_head__normal__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/side_head__normal__mask_calico_patch_b.png` | `assets/cats/side_walk/side_head__normal__mask_calico_patch_b.png` |
+| M-6-5 | `side_head` | `art-assets/batches/batch-292-stage1/cutouts/side_head__normal__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/side_head__normal__mask_starry_rare.png` | `assets/cats/side_walk/side_head__normal__mask_starry_rare.png` |
+| M-6-6 | `side_head` | `art-assets/batches/batch-292-stage1/cutouts/side_head__normal__fur_base.png` | `art-assets/batches/batch-292-stage2/raw/side_head__normal__mask_colorpoint.png` | `assets/cats/side_walk/side_head__normal__mask_colorpoint.png` |
+
+---
+
+### 2. 逐張生圖 Prompt 清單（完整 Path + Filename）
+
+> **共用後綴規範（每張皆已內嵌）：** 純黑底 `#000000`、純白 `#FFFFFF` 柔邊花紋遮罩、pixel-locked 1:1 對齊上傳參考圖、無外框、無背景雜訊、1024×1024 正方形。
+
+---
+
+#### Slot 1：`pose_turn_15`（坐姿微右轉 ~25°，5 檔）
+- **上傳參考圖：** `art-assets/batches/batch-292-stage1/cutouts/body_torso__pose_turn_15__fur_base.png`
+
+##### M-1-1｜`body_torso__pose_turn_15__mask_tabby_mackerel.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_15__mask_tabby_mackerel.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/body_torso__pose_turn_15__mask_tabby_mackerel.png`
+- **Repo 路徑：** `assets/cats/poses/body_torso__pose_turn_15__mask_tabby_mackerel.png`
+```text
+Pixel-locked coat pattern alpha mask matching the exact 1024x1024 silhouette and position of the uploaded reference cat (sitting, slightly turned ~25 degrees right). Pure solid black #000000 background and non-pattern areas. Paint ONLY the mackerel tabby stripes in pure white #FFFFFF with soft organic storybook watercolor/colored-pencil feathered edges: classic M-mark on the forehead, gentle cheek stripes, curved vertical mackerel stripes wrapping along the left flank, shoulders, upper back, and banded rings on the low-left curled tail. Keep chest center and muzzle pure black. Strict 1:1 pixel alignment with the uploaded silhouette, zero outline, zero gray fog outside the stripes, no extra body parts.
+```
+
+##### M-1-2｜`body_torso__pose_turn_15__mask_bicolor_tuxedo.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_15__mask_bicolor_tuxedo.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/body_torso__pose_turn_15__mask_bicolor_tuxedo.png`
+- **Repo 路徑：** `assets/cats/poses/body_torso__pose_turn_15__mask_bicolor_tuxedo.png`
+```text
+Pixel-locked coat pattern alpha mask matching the exact 1024x1024 silhouette and position of the uploaded reference cat (sitting, slightly turned ~25 degrees right). Pure solid black #000000 background and white-fur areas. Paint ONLY the tuxedo bicolor dark-coat region in pure white #FFFFFF with soft organic fur-tuft edges: cap covering the top of the head, both ears, upper cheeks, left flank, back, outer thighs, and tail; leave an inverted-V white muzzle, chin, chest bib, belly, and paws pure black #000000. Strict 1:1 pixel alignment, zero outline, no gray background noise.
+```
+
+##### M-1-3｜`body_torso__pose_turn_15__mask_calico_patch_a.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_15__mask_calico_patch_a.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/body_torso__pose_turn_15__mask_calico_patch_a.png`
+- **Repo 路徑：** `assets/cats/poses/body_torso__pose_turn_15__mask_calico_patch_a.png`
+```text
+Pixel-locked coat pattern alpha mask (Calico Patch A - primary orange/warm patch) matching the exact 1024x1024 silhouette and position of the uploaded reference cat (sitting, turned ~25 degrees right). Pure solid black #000000 background. Paint ONLY 2 to 3 large, smooth, organic cloud-like patches in pure white #FFFFFF with soft feathered edges: one patch over the upper-left forehead and left ear, one large patch across the upper-left shoulder and mid-back, and a small patch on the upper tail base. Leave the right ear, lower-left rump, chest, belly, and paws completely pure black #000000 so Patch B has clear non-overlapping space. Strict 1:1 alignment, zero outline.
+```
+
+##### M-1-4｜`body_torso__pose_turn_15__mask_calico_patch_b.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_15__mask_calico_patch_b.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/body_torso__pose_turn_15__mask_calico_patch_b.png`
+- **Repo 路徑：** `assets/cats/poses/body_torso__pose_turn_15__mask_calico_patch_b.png`
+```text
+Pixel-locked coat pattern alpha mask (Calico Patch B - secondary dark patch, strictly non-overlapping with Patch A) matching the exact 1024x1024 silhouette and position of the uploaded reference cat (sitting, turned ~25 degrees right). Pure solid black #000000 background. Paint ONLY 2 to 3 organic cloud-like patches in pure white #FFFFFF with soft feathered edges: one patch covering the right ear and right temple, one patch on the lower-left hip/rump, and the outer half of the tail tip. Keep the upper-left forehead, upper-left shoulder, chest, belly, and paws pure black #000000. Strict 1:1 alignment, zero outline.
+```
+
+##### M-1-5｜`body_torso__pose_turn_15__mask_starry_rare.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_15__mask_starry_rare.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/body_torso__pose_turn_15__mask_starry_rare.png`
+- **Repo 路徑：** `assets/cats/poses/body_torso__pose_turn_15__mask_starry_rare.png`
+```text
+Pixel-locked coat pattern alpha mask (Starry Rare shimmer overlay) matching the exact 1024x1024 silhouette and position of the uploaded reference cat (sitting, turned ~25 degrees right). Pure solid black #000000 background. Paint ONLY delicate, sparse storybook constellations and soft glowing stardust speckles in white/soft-gray #FFFFFF to #808080 scattered gently across the forehead, upper-left flank, back, and tail: tiny 4-point sparkles, minute dots, and very faint wispy nebula dust concentrated on the upper body. Keep overall coverage light and airy (~15% average luminance inside the body), zero outline, nothing outside the cat silhouette.
+```
+
+---
+
+#### Slot 2：`pose_turn_34`（3/4 右轉過渡 ~55°，5 檔）
+- **上傳參考圖：** `art-assets/batches/batch-292-stage1/cutouts/body_torso__pose_turn_34__fur_base.png`
+
+##### M-2-1｜`body_torso__pose_turn_34__mask_tabby_mackerel.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_34__mask_tabby_mackerel.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/body_torso__pose_turn_34__mask_tabby_mackerel.png`
+- **Repo 路徑：** `assets/cats/poses/body_torso__pose_turn_34__mask_tabby_mackerel.png`
+```text
+Pixel-locked coat pattern alpha mask matching the exact 1024x1024 silhouette and position of the uploaded reference cat (3/4 view turning right ~55 degrees, continuous from pose_turn_15). Pure solid black #000000 background. Paint ONLY mackerel tabby stripes in pure white #FFFFFF with soft watercolor/pencil feathered edges: forehead M-mark rotated 3/4 right, cheek stripes, dorsal spine stripe with 4-5 curved vertical rib stripes cascading down the visible left flank and hindquarter, and banded rings along the raised tail. Keep chest, muzzle, and lower belly pure black. Strict 1:1 alignment, zero outline.
+```
+
+##### M-2-2｜`body_torso__pose_turn_34__mask_bicolor_tuxedo.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_34__mask_bicolor_tuxedo.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/body_torso__pose_turn_34__mask_bicolor_tuxedo.png`
+- **Repo 路徑：** `assets/cats/poses/body_torso__pose_turn_34__mask_bicolor_tuxedo.png`
+```text
+Pixel-locked coat pattern alpha mask matching the exact 1024x1024 silhouette and position of the uploaded reference cat (3/4 view turning right ~55 degrees, continuous from pose_turn_15). Pure solid black #000000 background. Paint ONLY the tuxedo bicolor dark saddle in pure white #FFFFFF with soft organic fur edges: covering crown of head, both ears, upper back, entire upper flank/saddle, rump, and tail; leave the lower muzzle, chin, chest, lower belly, and all four paws pure black #000000. Strict 1:1 alignment, zero outline.
+```
+
+##### M-2-3｜`body_torso__pose_turn_34__mask_calico_patch_a.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_34__mask_calico_patch_a.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/body_torso__pose_turn_34__mask_calico_patch_a.png`
+- **Repo 路徑：** `assets/cats/poses/body_torso__pose_turn_34__mask_calico_patch_a.png`
+```text
+Pixel-locked coat pattern alpha mask (Calico Patch A, continuous from pose_turn_15) matching the exact 1024x1024 silhouette and position of the uploaded reference cat (3/4 view turning right ~55 degrees). Pure solid black #000000 background. Paint ONLY 2 to 3 smooth organic patches in pure white #FFFFFF with soft feathered edges: upper-left crown/left ear, a prominent saddle patch over the upper shoulder and mid-back, and a small patch at the tail base. Leave the right ear, lower rump/hip, chest, belly, and paws pure black #000000 for Patch B and white fur. Strict 1:1 alignment, zero outline.
+```
+
+##### M-2-4｜`body_torso__pose_turn_34__mask_calico_patch_b.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_34__mask_calico_patch_b.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/body_torso__pose_turn_34__mask_calico_patch_b.png`
+- **Repo 路徑：** `assets/cats/poses/body_torso__pose_turn_34__mask_calico_patch_b.png`
+```text
+Pixel-locked coat pattern alpha mask (Calico Patch B, strictly non-overlapping with Patch A, continuous from pose_turn_15) matching the exact 1024x1024 silhouette and position of the uploaded reference cat (3/4 view turning right ~55 degrees). Pure solid black #000000 background. Paint ONLY 2 to 3 smooth organic patches in pure white #FFFFFF with soft feathered edges: far-right ear/temple, a broad patch across the rear hip/rump, and the upper half of the raised tail. Keep shoulder/mid-back, left ear, chest, belly, and paws pure black #000000. Strict 1:1 alignment, zero outline.
+```
+
+##### M-2-5｜`body_torso__pose_turn_34__mask_starry_rare.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_34__mask_starry_rare.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/body_torso__pose_turn_34__mask_starry_rare.png`
+- **Repo 路徑：** `assets/cats/poses/body_torso__pose_turn_34__mask_starry_rare.png`
+```text
+Pixel-locked coat pattern alpha mask (Starry Rare shimmer overlay, continuous from pose_turn_15) matching the exact 1024x1024 silhouette and position of the uploaded reference cat (3/4 view turning right ~55 degrees). Pure solid black #000000 background. Paint ONLY delicate sparse white/soft-gray sparkles, tiny 4-point stars, and faint nebula dust drifting along the crown, upper back, left flank, and raised tail. Keep overall luminance subtle (~15% inside silhouette), zero outline, nothing outside the cat silhouette.
+```
+
+---
+
+#### Slot 3：`pose_turn_profile`（純側面站立 90°，5 檔）
+- **上傳參考圖：** `art-assets/batches/batch-292-stage1/cutouts/body_torso__pose_turn_profile__fur_base.png`
+
+##### M-3-1｜`body_torso__pose_turn_profile__mask_tabby_mackerel.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_profile__mask_tabby_mackerel.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/body_torso__pose_turn_profile__mask_tabby_mackerel.png`
+- **Repo 路徑：** `assets/cats/poses/body_torso__pose_turn_profile__mask_tabby_mackerel.png`
+```text
+Pixel-locked coat pattern alpha mask matching the exact 1024x1024 silhouette and position of the uploaded reference cat (full 90-degree side profile facing right, continuous from pose_turn_34). Pure solid black #000000 background. Paint ONLY mackerel tabby stripes in pure white #FFFFFF with soft feathered storybook edges: side forehead/crown stripes, two gentle cheek lines curving back from eye, continuous spine stripe along the top back with 5-6 parallel curved vertical mackerel stripes down the side torso and haunch, subtle leg bars, and 4-5 ring bands along the upright tail. Keep chin, chest, and lower belly pure black. Strict 1:1 alignment, zero outline.
+```
+
+##### M-3-2｜`body_torso__pose_turn_profile__mask_bicolor_tuxedo.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_profile__mask_bicolor_tuxedo.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/body_torso__pose_turn_profile__mask_bicolor_tuxedo.png`
+- **Repo 路徑：** `assets/cats/poses/body_torso__pose_turn_profile__mask_bicolor_tuxedo.png`
+```text
+Pixel-locked coat pattern alpha mask matching the exact 1024x1024 silhouette and position of the uploaded reference cat (full 90-degree side profile facing right, continuous from pose_turn_34). Pure solid black #000000 background. Paint ONLY the tuxedo bicolor dark blanket in pure white #FFFFFF with soft organic fur edges: covering upper head, ears, neck, full upper back/flank saddle, rump, upper thighs, and entire tail; leave the lower muzzle, chin, chest front, underside belly, and lower socks/paws pure black #000000. Strict 1:1 alignment, zero outline.
+```
+
+##### M-3-3｜`body_torso__pose_turn_profile__mask_calico_patch_a.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_profile__mask_calico_patch_a.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/body_torso__pose_turn_profile__mask_calico_patch_a.png`
+- **Repo 路徑：** `assets/cats/poses/body_torso__pose_turn_profile__mask_calico_patch_a.png`
+```text
+Pixel-locked coat pattern alpha mask (Calico Patch A, continuous from pose_turn_34) matching the exact 1024x1024 silhouette and position of the uploaded reference cat (full 90-degree side profile facing right). Pure solid black #000000 background. Paint ONLY 2 to 3 smooth organic cloud-like patches in pure white #FFFFFF with soft feathered edges: one patch covering the crown and near ear, one large saddle patch over the shoulder and mid-back flank, and a small patch at the tail base. Leave the cheek/muzzle, rear rump, lower belly, chest, and legs pure black #000000. Strict 1:1 alignment, zero outline.
+```
+
+##### M-3-4｜`body_torso__pose_turn_profile__mask_calico_patch_b.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_profile__mask_calico_patch_b.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/body_torso__pose_turn_profile__mask_calico_patch_b.png`
+- **Repo 路徑：** `assets/cats/poses/body_torso__pose_turn_profile__mask_calico_patch_b.png`
+```text
+Pixel-locked coat pattern alpha mask (Calico Patch B, strictly non-overlapping with Patch A, continuous from pose_turn_34) matching the exact 1024x1024 silhouette and position of the uploaded reference cat (full 90-degree side profile facing right). Pure solid black #000000 background. Paint ONLY 2 to 3 smooth organic patches in pure white #FFFFFF with soft feathered edges: small patch near the forehead front/far ear edge, a prominent patch over the rear rump and upper hind thigh, and the upper half of the upright tail. Keep shoulder/mid-back, crown/near ear, chest, belly, and paws pure black #000000. Strict 1:1 alignment, zero outline.
+```
+
+##### M-3-5｜`body_torso__pose_turn_profile__mask_starry_rare.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/body_torso__pose_turn_profile__mask_starry_rare.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/body_torso__pose_turn_profile__mask_starry_rare.png`
+- **Repo 路徑：** `assets/cats/poses/body_torso__pose_turn_profile__mask_starry_rare.png`
+```text
+Pixel-locked coat pattern alpha mask (Starry Rare shimmer overlay, continuous from pose_turn_34) matching the exact 1024x1024 silhouette and position of the uploaded reference cat (full 90-degree side profile facing right). Pure solid black #000000 background. Paint ONLY delicate sparse white/soft-gray sparkles, tiny 4-point stars, and faint nebula wisps drifting along the head crown, upper back, flank, and upright tail. Keep overall coverage subtle (~15% inside silhouette), zero outline, nothing outside the cat silhouette.
+```
+
+---
+
+#### Slot 4：`pose_side_crouch`（側面起走／蓄力微蹲 90°，5 檔）
+- **上傳參考圖：** `art-assets/batches/batch-292-stage1/cutouts/body_torso__pose_side_crouch__fur_base.png`
+
+##### M-4-1｜`body_torso__pose_side_crouch__mask_tabby_mackerel.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/body_torso__pose_side_crouch__mask_tabby_mackerel.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/body_torso__pose_side_crouch__mask_tabby_mackerel.png`
+- **Repo 路徑：** `assets/cats/poses/body_torso__pose_side_crouch__mask_tabby_mackerel.png`
+```text
+Pixel-locked coat pattern alpha mask matching the exact 1024x1024 silhouette and position of the uploaded reference cat (90-degree side profile crouched low facing right, continuous from pose_turn_profile). Pure solid black #000000 background. Paint ONLY mackerel tabby stripes in pure white #FFFFFF with soft feathered edges: forehead/crown stripes, cheek lines, spine stripe along the lowered back with 5-6 curved vertical mackerel stripes wrapping the compressed flank and crouched haunch, and banded rings on the low sweeping tail. Keep chin, chest, and belly pure black. Strict 1:1 alignment, zero outline.
+```
+
+##### M-4-2｜`body_torso__pose_side_crouch__mask_bicolor_tuxedo.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/body_torso__pose_side_crouch__mask_bicolor_tuxedo.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/body_torso__pose_side_crouch__mask_bicolor_tuxedo.png`
+- **Repo 路徑：** `assets/cats/poses/body_torso__pose_side_crouch__mask_bicolor_tuxedo.png`
+```text
+Pixel-locked coat pattern alpha mask matching the exact 1024x1024 silhouette and position of the uploaded reference cat (90-degree side profile crouched low facing right, continuous from pose_turn_profile). Pure solid black #000000 background. Paint ONLY the tuxedo bicolor dark blanket in pure white #FFFFFF with soft organic fur edges: upper head, ears, lowered back, upper flank saddle, crouched rump, and entire tail; leave lower muzzle, chin, chest, belly underside, and paws pure black #000000. Strict 1:1 alignment, zero outline.
+```
+
+##### M-4-3｜`body_torso__pose_side_crouch__mask_calico_patch_a.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/body_torso__pose_side_crouch__mask_calico_patch_a.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/body_torso__pose_side_crouch__mask_calico_patch_a.png`
+- **Repo 路徑：** `assets/cats/poses/body_torso__pose_side_crouch__mask_calico_patch_a.png`
+```text
+Pixel-locked coat pattern alpha mask (Calico Patch A, matching pose_turn_profile placement) matching the exact 1024x1024 silhouette and position of the uploaded reference cat (90-degree side profile crouched low facing right). Pure solid black #000000 background. Paint ONLY 2 to 3 smooth organic patches in pure white #FFFFFF with soft feathered edges: crown and near ear, large saddle patch over the shoulder and mid-back, and tail base. Leave rear rump, chest, belly, and paws pure black #000000. Strict 1:1 alignment, zero outline.
+```
+
+##### M-4-4｜`body_torso__pose_side_crouch__mask_calico_patch_b.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/body_torso__pose_side_crouch__mask_calico_patch_b.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/body_torso__pose_side_crouch__mask_calico_patch_b.png`
+- **Repo 路徑：** `assets/cats/poses/body_torso__pose_side_crouch__mask_calico_patch_b.png`
+```text
+Pixel-locked coat pattern alpha mask (Calico Patch B, strictly non-overlapping with Patch A, matching pose_turn_profile placement) matching the exact 1024x1024 silhouette and position of the uploaded reference cat (90-degree side profile crouched low facing right). Pure solid black #000000 background. Paint ONLY 2 to 3 smooth organic patches in pure white #FFFFFF with soft feathered edges: far-ear/brow edge, broad patch over the crouched rear rump/haunch, and outer half of the tail. Keep shoulder/mid-back, crown/near ear, chest, belly, and paws pure black #000000. Strict 1:1 alignment, zero outline.
+```
+
+##### M-4-5｜`body_torso__pose_side_crouch__mask_starry_rare.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/body_torso__pose_side_crouch__mask_starry_rare.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/body_torso__pose_side_crouch__mask_starry_rare.png`
+- **Repo 路徑：** `assets/cats/poses/body_torso__pose_side_crouch__mask_starry_rare.png`
+```text
+Pixel-locked coat pattern alpha mask (Starry Rare shimmer overlay, continuous from pose_turn_profile) matching the exact 1024x1024 silhouette and position of the uploaded reference cat (90-degree side profile crouched low facing right). Pure solid black #000000 background. Paint ONLY delicate sparse white/soft-gray sparkles, tiny 4-point stars, and faint nebula dust across the head crown, lowered back, flank, and tail. Keep overall luminance subtle (~15% inside silhouette), zero outline, nothing outside the silhouette.
+```
+
+---
+
+#### Slot 5：`side_torso`（側面走路拆層軀幹零件，5 檔）
+- **上傳參考圖：** `art-assets/batches/batch-292-stage1/cutouts/side_torso__normal__fur_base.png`
+
+##### M-5-1｜`side_torso__normal__mask_tabby_mackerel.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/side_torso__normal__mask_tabby_mackerel.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/side_torso__normal__mask_tabby_mackerel.png`
+- **Repo 路徑：** `assets/cats/side_walk/side_torso__normal__mask_tabby_mackerel.png`
+```text
+Pixel-locked coat pattern alpha mask matching the exact 1024x1024 silhouette and position of the uploaded isolated side-view cat torso part (facing right, neck/chest on right, rump on left, seamless match to pose_turn_profile). Pure solid black #000000 background. Paint ONLY mackerel tabby stripes in pure white #FFFFFF with soft feathered storybook edges: dorsal spine stripe along the upper back edge and 5-6 gently curved vertical mackerel stripes cascading down the side ribcage and flank, fading softly before the lower belly. Keep chest front and lower belly pure black. Strict 1:1 alignment, zero outline, no head/legs/tail added.
+```
+
+##### M-5-2｜`side_torso__normal__mask_bicolor_tuxedo.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/side_torso__normal__mask_bicolor_tuxedo.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/side_torso__normal__mask_bicolor_tuxedo.png`
+- **Repo 路徑：** `assets/cats/side_walk/side_torso__normal__mask_bicolor_tuxedo.png`
+```text
+Pixel-locked coat pattern alpha mask matching the exact 1024x1024 silhouette and position of the uploaded isolated side-view cat torso part (facing right, neck/chest on right, rump on left, seamless match to pose_turn_profile). Pure solid black #000000 background. Paint ONLY the tuxedo bicolor dark saddle in pure white #FFFFFF with soft organic fur edges: covering the entire upper back, upper flank, and upper rump (~60-65% upper height), sweeping gently upward at the right chest so the chest front and lower belly underside remain pure black #000000. Strict 1:1 alignment, zero outline, no extra body parts.
+```
+
+##### M-5-3｜`side_torso__normal__mask_calico_patch_a.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/side_torso__normal__mask_calico_patch_a.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/side_torso__normal__mask_calico_patch_a.png`
+- **Repo 路徑：** `assets/cats/side_walk/side_torso__normal__mask_calico_patch_a.png`
+```text
+Pixel-locked coat pattern alpha mask (Calico Patch A, matching pose_turn_profile torso placement) matching the exact 1024x1024 silhouette and position of the uploaded isolated side-view cat torso part (facing right). Pure solid black #000000 background. Paint ONLY one large smooth organic cloud-like saddle patch in pure white #FFFFFF with soft feathered edges across the right-side shoulder and mid-back flank. Leave the rear left rump, chest front, and lower belly completely pure black #000000 so Patch B has clear non-overlapping space on the rear rump. Strict 1:1 alignment, zero outline.
+```
+
+##### M-5-4｜`side_torso__normal__mask_calico_patch_b.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/side_torso__normal__mask_calico_patch_b.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/side_torso__normal__mask_calico_patch_b.png`
+- **Repo 路徑：** `assets/cats/side_walk/side_torso__normal__mask_calico_patch_b.png`
+```text
+Pixel-locked coat pattern alpha mask (Calico Patch B, strictly non-overlapping with Patch A, matching pose_turn_profile torso placement) matching the exact 1024x1024 silhouette and position of the uploaded isolated side-view cat torso part (facing right). Pure solid black #000000 background. Paint ONLY one broad smooth organic patch in pure white #FFFFFF with soft feathered edges covering the rear left rump and upper hind flank, plus an optional small accent spot near the lower rear flank. Keep the right shoulder, mid-back, chest front, and lower belly pure black #000000. Strict 1:1 alignment, zero outline.
+```
+
+##### M-5-5｜`side_torso__normal__mask_starry_rare.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/side_torso__normal__mask_starry_rare.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/side_torso__normal__mask_starry_rare.png`
+- **Repo 路徑：** `assets/cats/side_walk/side_torso__normal__mask_starry_rare.png`
+```text
+Pixel-locked coat pattern alpha mask (Starry Rare shimmer overlay) matching the exact 1024x1024 silhouette and position of the uploaded isolated side-view cat torso part (facing right). Pure solid black #000000 background. Paint ONLY delicate sparse white/soft-gray sparkles, tiny 4-point stars, and faint nebula wisps concentrated along the upper back and mid-flank. Keep overall coverage light and airy (~15% inside torso silhouette), zero outline, nothing outside the torso silhouette.
+```
+
+---
+
+#### Slot 6：`side_head`（側面走路拆層頭部零件，6 檔，含 `mask_colorpoint`）
+- **上傳參考圖：** `art-assets/batches/batch-292-stage1/cutouts/side_head__normal__fur_base.png`
+
+##### M-6-1｜`side_head__normal__mask_tabby_mackerel.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/side_head__normal__mask_tabby_mackerel.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/side_head__normal__mask_tabby_mackerel.png`
+- **Repo 路徑：** `assets/cats/side_walk/side_head__normal__mask_tabby_mackerel.png`
+```text
+Pixel-locked coat pattern alpha mask matching the exact 1024x1024 silhouette and position of the uploaded isolated side-view cat head part (facing right, muzzle on right, ear on top-left). Pure solid black #000000 background. Paint ONLY mackerel tabby facial stripes in pure white #FFFFFF with soft feathered storybook edges: 3-4 sleek parallel forehead/crown stripes curving back from above the eye toward the back of the head and ear base, plus 2 delicate cheek stripes sweeping back from the outer eye corner. Keep the muzzle tip, chin, and eye socket area pure black #000000. Strict 1:1 alignment, zero outline, no body/neck added.
+```
+
+##### M-6-2｜`side_head__normal__mask_bicolor_tuxedo.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/side_head__normal__mask_bicolor_tuxedo.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/side_head__normal__mask_bicolor_tuxedo.png`
+- **Repo 路徑：** `assets/cats/side_walk/side_head__normal__mask_bicolor_tuxedo.png`
+```text
+Pixel-locked coat pattern alpha mask matching the exact 1024x1024 silhouette and position of the uploaded isolated side-view cat head part (facing right, muzzle on right, ear on top-left). Pure solid black #000000 background. Paint ONLY the tuxedo bicolor dark hood/cap in pure white #FFFFFF with soft organic fur edges: covering the ear, back of head, crown, forehead, and upper cheek down past the eye level; leave the rounded muzzle, nose bridge lower tip, chin, and lower jaw pure black #000000. Strict 1:1 alignment, zero outline.
+```
+
+##### M-6-3｜`side_head__normal__mask_calico_patch_a.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/side_head__normal__mask_calico_patch_a.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/side_head__normal__mask_calico_patch_a.png`
+- **Repo 路徑：** `assets/cats/side_walk/side_head__normal__mask_calico_patch_a.png`
+```text
+Pixel-locked coat pattern alpha mask (Calico Patch A, matching pose_turn_profile head placement) matching the exact 1024x1024 silhouette and position of the uploaded isolated side-view cat head part (facing right). Pure solid black #000000 background. Paint ONLY one smooth organic cap patch in pure white #FFFFFF with soft feathered edges covering the near ear, upper crown, and upper-back of the head. Leave the forehead front, muzzle, cheek, and chin pure black #000000 so Patch B and white face remain clean. Strict 1:1 alignment, zero outline.
+```
+
+##### M-6-4｜`side_head__normal__mask_calico_patch_b.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/side_head__normal__mask_calico_patch_b.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/side_head__normal__mask_calico_patch_b.png`
+- **Repo 路徑：** `assets/cats/side_walk/side_head__normal__mask_calico_patch_b.png`
+```text
+Pixel-locked coat pattern alpha mask (Calico Patch B, strictly non-overlapping with Patch A, matching pose_turn_profile head placement) matching the exact 1024x1024 silhouette and position of the uploaded isolated side-view cat head part (facing right). Pure solid black #000000 background. Paint ONLY a small smooth organic accent patch in pure white #FFFFFF with soft feathered edges on the front brow/temple just above the eye and/or lower-back cheek edge, leaving a clear gap from Patch A on the near ear and crown, and keeping muzzle/chin pure black #000000. Strict 1:1 alignment, zero outline.
+```
+
+##### M-6-5｜`side_head__normal__mask_starry_rare.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/side_head__normal__mask_starry_rare.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/side_head__normal__mask_starry_rare.png`
+- **Repo 路徑：** `assets/cats/side_walk/side_head__normal__mask_starry_rare.png`
+```text
+Pixel-locked coat pattern alpha mask (Starry Rare shimmer overlay) matching the exact 1024x1024 silhouette and position of the uploaded isolated side-view cat head part (facing right). Pure solid black #000000 background. Paint ONLY delicate sparse white/soft-gray sparkles, tiny 4-point stars, and faint nebula dust gently scattered across the crown, temple, and back of the head. Keep muzzle and eye area uncluttered, overall luminance subtle (~15% inside head silhouette), zero outline.
+```
+
+##### M-6-6｜`side_head__normal__mask_colorpoint.png`
+- **Raw 存檔路徑：** `art-assets/batches/batch-292-stage2/raw/side_head__normal__mask_colorpoint.png`
+- **Cutout 路徑：** `art-assets/batches/batch-292-stage2/cutouts/side_head__normal__mask_colorpoint.png`
+- **Repo 路徑：** `assets/cats/side_walk/side_head__normal__mask_colorpoint.png`
+```text
+Pixel-locked coat pattern alpha mask (Siamese/Ragdoll Colorpoint facial mask and ear points) matching the exact 1024x1024 silhouette and position of the uploaded isolated side-view cat head part (facing right, muzzle on right, ear on top-left). Pure solid black #000000 background. Paint ONLY the soft airbrushed colorpoint zones in pure white #FFFFFF with very smooth, wide feathered radial gradients fading smoothly into pure black: (1) an oval facial mask concentrated on the right muzzle, nose, and around the eye area, fading softly toward the cheek and forehead; (2) the upper ear triangle fading smoothly down into the ear base. Keep the back of the head, crown center, and neck edge pure black #000000. Strict 1:1 alignment, zero outline.
+```
+
+---
+
+### 3. 驗收條件
+
+1. **像素與格式：** 31 張正式 PNG 均為 `1024×1024` RGBA 8-bit PNG（`colorType: 6`）、可見像素 RGB 均為 `#FFFFFF`、嚴格裁切於對應 `fur_base` 輪廓內零溢邊、`calico_patch_a` / `calico_patch_b` 互斥不重疊。
+2. **視覺總覽驗收（PO 核可）：** 產出 7 花色合成預覽總覽圖（`solid`、`tabby_mackerel`、`bicolor_tuxedo`、`calico`、`tortoiseshell`、`colorpoint`、`starry_rare`），確認正面→轉身→側面斑紋位置連貫不跳位。
+3. **工程入庫與守門：**
+   - 更新 `assets/cats/poses/manifest.json`（57 → 77 檔）與 `assets/cats/side_walk/manifest.json`（23 → 34 檔）。
+   - 更新 `assets/registry/poses.registry.json`、`assets/registry/side_walk.registry.json`、`assets/registry/index.json`（正式 PNG 331 → 362，登錄總數 345 → 376）。
+   - 更新 `apps/android-vertical-slice/src/compose/parts-assets.ts`（補上 20 張 pose mask static require）與對應單元測試斷言。
+   - `corepack pnpm typecheck`、`corepack pnpm test`、`node scripts/check-shinuan-integrity.mjs`、`corepack pnpm art:verify` 全部退出碼 0。
+
+---
+
+<a id="sec-331"></a>
+
+## 十四、#331｜側面走路全品種變體補圖（`batch-292-stage3-variants`，28 張，Part of #292）
+
+- **來源 Issue：** [#331](https://github.com/blissjoy/shinuan/issues/331)（狀態：`CLOSED`）
+
+### [SHINUAN-ART-SIDEWALK-03-ART] 側面走路全品種變體補圖（28 張）生圖規格與 Gemini Prompt 清單（Part of #292）
+
+- **母單：** #292（側面走路＋正面↔側面轉身切換，Phase C）
+- **前置資產單：** #313（階段 1 `normal` 31 檔，已合併）、#314（階段 2 花色 mask 31 檔，已合併）
+- **裁定依據：** `D-SW03-07`（「全部的貓都要可以側臉才對」）、`D-SW03-08`（AI Manager 盤點缺圖清單 v2 共 28 張，Gemini 產製 Prompt 與生圖）
+- **基準 SHA：** `f0fb9c9`（`origin/master`，Master PRD v2.1.34）
+- **角色分工：** `Dev=Claude Code / Reviewer=Codex CLI / QA=GitHub Copilot（Code Review APPROVED 後執行） / Merge 授權=PO`
+  角色變更：產圖=Gemini（PO 確認後分批生圖）
+
+---
+
+### 0. 共用生圖規則與路徑約定（比照 #313）
+
+1. **畫布與格式：** 全部 `1024×1024`（1:1 正方形）、**100% 純白底 `#FFFFFF`**（不需綠幕）；入庫前統一去背並轉為 RGBA 8-bit PNG（`colorType: 6`）。
+2. **方向與對齊：** 一律**朝右（facing right）**，朝左由 Rive `scaleX = -1` 鏡像共用；畫風、毛流筆觸、線條粗細（`#3A281E` 暖深棕細色鉛筆線稿）與 #313 已入庫之 `normal` 側面零件完全一致。
+3. **A/B 兩段分離法（沿用 #313 驗證流程）：**
+   - **A 段（`fur_base` 灰階毛底）：** 上傳 `ANCHOR_02_side_walk_normal_grayscale.png` 與對應 `normal` 零件；純中性灰階（0% 飽和度，`#969696`～`#EFEFEF`），無純黑、無外框線、無地面陰影。
+   - **B 段（`linework` 純線稿）：** 上傳 `mom_exotic_cream.jpg`（線條風格基準）與剛通過的同組 A 段 `fur_base`（pixel-locked 輪廓鎖定），僅描 warm dark-brown `#3A281E` 細色鉛筆線稿，內部與背景全純白 `#FFFFFF`。
+4. **無耳頭鐵律（重要）：** 本批 3 種新側面頭（`chubby_round`、`flat_face`、`square_muzzle`）一律**不含任何耳朵（NO EARS）**，頭頂保持圓順完整，以供 4 種耳型自由組合不穿幫。
+5. **免生圖項目（由程式處理）：** 花色 mask（所有新頭／新身體／新耳／四肢）、遠側短腿（`side_arm_far__short_legs`、`side_leg_far__short_legs` 由近側壓暗）、4 張轉身圖裁頭接新頭。
+6. **路徑對照規則：**
+   - **上傳（參考原圖，已驗證本機存在）：** `docs/art-references/mom_exotic_cream.jpg`、`art-assets/batches/batch-292-stage1/ANCHOR_02_side_walk_normal_grayscale.png` 與 `art-assets/batches/batch-292-stage1/cutouts/...`
+   - **存檔（本批次生圖存放路徑）：** `art-assets/batches/batch-292-stage3-variants/<filename>`
+   - **入庫目標（Repo 相對路徑）：** `assets/cats/side_walk/<filename>`
+
+---
+
+### 補圖資產總覽（共 28 張生圖）
+
+| 進度 | 編號 | Slot | 存檔路徑（本機完整 path + filename） | 入庫目標（Repo 相對路徑） | 來源 |
+|---|---|---|---|---|---|
+| ✅ | 1-1-A | `side_head__chubby_round` | `art-assets/batches/batch-292-stage3-variants/side_head__chubby_round__fur_base.png` | `assets/cats/side_walk/side_head__chubby_round__fur_base.png` | Gemini |
+| ✅ | 1-1-B | `side_head__chubby_round` | `art-assets/batches/batch-292-stage3-variants/side_head__chubby_round__linework.png` | `assets/cats/side_walk/side_head__chubby_round__linework.png` | Gemini |
+| ✅ | 1-2-A | `side_head__flat_face` | `art-assets/batches/batch-292-stage3-variants/side_head__flat_face__fur_base.png` | `assets/cats/side_walk/side_head__flat_face__fur_base.png` | Gemini |
+| ✅ | 1-2-B | `side_head__flat_face` | `art-assets/batches/batch-292-stage3-variants/side_head__flat_face__linework.png` | `assets/cats/side_walk/side_head__flat_face__linework.png` | Gemini |
+| ✅ | 1-3-A | `side_head__square_muzzle` | `art-assets/batches/batch-292-stage3-variants/side_head__square_muzzle__fur_base.png` | `assets/cats/side_walk/side_head__square_muzzle__fur_base.png` | Gemini |
+| ✅ | 1-3-B | `side_head__square_muzzle` | `art-assets/batches/batch-292-stage3-variants/side_head__square_muzzle__linework.png` | `assets/cats/side_walk/side_head__square_muzzle__linework.png` | Gemini |
+| ✅ | 2-1-A | `side_ear_near__small_round` | `art-assets/batches/batch-292-stage3-variants/side_ear_near__small_round__fur_base.png` | `assets/cats/side_walk/side_ear_near__small_round__fur_base.png` | Gemini |
+| ✅ | 2-1-B | `side_ear_near__small_round` | `art-assets/batches/batch-292-stage3-variants/side_ear_near__small_round__linework.png` | `assets/cats/side_walk/side_ear_near__small_round__linework.png` | Gemini |
+| ✅ | 2-2-A | `side_ear_far__small_round` | `art-assets/batches/batch-292-stage3-variants/side_ear_far__small_round__fur_base.png` | `assets/cats/side_walk/side_ear_far__small_round__fur_base.png` | Gemini |
+| ✅ | 2-2-B | `side_ear_far__small_round` | `art-assets/batches/batch-292-stage3-variants/side_ear_far__small_round__linework.png` | `assets/cats/side_walk/side_ear_far__small_round__linework.png` | Gemini |
+| ✅ | 2-3-A | `side_ear_near__tufted_large` | `art-assets/batches/batch-292-stage3-variants/side_ear_near__tufted_large__fur_base.png` | `assets/cats/side_walk/side_ear_near__tufted_large__fur_base.png` | Gemini |
+| ✅ | 2-3-B | `side_ear_near__tufted_large` | `art-assets/batches/batch-292-stage3-variants/side_ear_near__tufted_large__linework.png` | `assets/cats/side_walk/side_ear_near__tufted_large__linework.png` | Gemini |
+| ✅ | 2-4-A | `side_ear_far__tufted_large` | `art-assets/batches/batch-292-stage3-variants/side_ear_far__tufted_large__fur_base.png` | `assets/cats/side_walk/side_ear_far__tufted_large__fur_base.png` | Gemini |
+| ✅ | 2-4-B | `side_ear_far__tufted_large` | `art-assets/batches/batch-292-stage3-variants/side_ear_far__tufted_large__linework.png` | `assets/cats/side_walk/side_ear_far__tufted_large__linework.png` | Gemini |
+| ✅ | 2-5-A | `side_ear_near__folded_tip` | `art-assets/batches/batch-292-stage3-variants/side_ear_near__folded_tip__fur_base.png` | `assets/cats/side_walk/side_ear_near__folded_tip__fur_base.png` | Gemini |
+| ✅ | 2-5-B | `side_ear_near__folded_tip` | `art-assets/batches/batch-292-stage3-variants/side_ear_near__folded_tip__linework.png` | `assets/cats/side_walk/side_ear_near__folded_tip__linework.png` | Gemini |
+| ✅ | 2-6-A | `side_ear_far__folded_tip` | `art-assets/batches/batch-292-stage3-variants/side_ear_far__folded_tip__fur_base.png` | `assets/cats/side_walk/side_ear_far__folded_tip__fur_base.png` | Gemini |
+| ✅ | 2-6-B | `side_ear_far__folded_tip` | `art-assets/batches/batch-292-stage3-variants/side_ear_far__folded_tip__linework.png` | `assets/cats/side_walk/side_ear_far__folded_tip__linework.png` | Gemini |
+| ✅ | 3-1-B | `side_eye_open__almond` | `art-assets/batches/batch-292-stage3-variants/side_eye_open__almond__linework.png` | `assets/cats/side_walk/side_eye_open__almond__linework.png` | Gemini |
+| ✅ | 3-2-B | `side_eye_open__droopy_cute` | `art-assets/batches/batch-292-stage3-variants/side_eye_open__droopy_cute__linework.png` | `assets/cats/side_walk/side_eye_open__droopy_cute__linework.png` | Gemini |
+| ✅ | 4-1-A | `side_torso__large_fluffy` | `art-assets/batches/batch-292-stage3-variants/side_torso__large_fluffy__fur_base.png` | `assets/cats/side_walk/side_torso__large_fluffy__fur_base.png` | Gemini |
+| ✅ | 4-1-B | `side_torso__large_fluffy` | `art-assets/batches/batch-292-stage3-variants/side_torso__large_fluffy__linework.png` | `assets/cats/side_walk/side_torso__large_fluffy__linework.png` | Gemini |
+| ✅ | 4-2-A | `side_torso__giant_fluffy` | `art-assets/batches/batch-292-stage3-variants/side_torso__giant_fluffy__fur_base.png` | `assets/cats/side_walk/side_torso__giant_fluffy__fur_base.png` | Gemini |
+| ✅ | 4-2-B | `side_torso__giant_fluffy` | `art-assets/batches/batch-292-stage3-variants/side_torso__giant_fluffy__linework.png` | `assets/cats/side_walk/side_torso__giant_fluffy__linework.png` | Gemini |
+| ✅ | 5-1-A | `side_arm_near__short_legs` | `art-assets/batches/batch-292-stage3-variants/side_arm_near__short_legs__fur_base.png` | `assets/cats/side_walk/side_arm_near__short_legs__fur_base.png` | Gemini |
+| ✅ | 5-1-B | `side_arm_near__short_legs` | `art-assets/batches/batch-292-stage3-variants/side_arm_near__short_legs__linework.png` | `assets/cats/side_walk/side_arm_near__short_legs__linework.png` | Gemini |
+| — | — | `side_arm_far__short_legs` | （免生圖，由 5-1-A/B 腳本壓暗生成） | `assets/cats/side_walk/side_arm_far__short_legs__fur_base.png` / `__linework.png` | 腳本衍生 |
+| ✅ | 5-2-A | `side_leg_near__short_legs` | `art-assets/batches/batch-292-stage3-variants/side_leg_near__short_legs__fur_base.png` | `assets/cats/side_walk/side_leg_near__short_legs__fur_base.png` | Gemini |
+| ✅ | 5-2-B | `side_leg_near__short_legs` | `art-assets/batches/batch-292-stage3-variants/side_leg_near__short_legs__linework.png` | `assets/cats/side_walk/side_leg_near__short_legs__linework.png` | Gemini |
+| — | — | `side_leg_far__short_legs` | （免生圖，由 5-2-A/B 腳本壓暗生成） | `assets/cats/side_walk/side_leg_far__short_legs__fur_base.png` / `__linework.png` | 腳本衍生 |
+
+---
+
+### Step 1｜A 組：3 種側面頭（無耳，3 組 × A/B = 6 張）
+
+#### ✅ 1-1-A｜圓胖臉側面頭（`side_head__chubby_round`，不含耳朵）— 灰階毛底（已重畫）
+
+- **上傳 1：** `art-assets/batches/batch-292-stage1/cutouts/side_head__normal__fur_base.png`
+- **上傳 2：** `art-assets/batches/batch-292-stage3-variants/cutouts/side_head__flat_face__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_head__chubby_round__fur_base.png`
+- **入庫目標：** `assets/cats/side_walk/side_head__chubby_round__fur_base.png`
+
+```text
+Isolated 2D children's storybook watercolor & soft gouache modular cat part: STRICT RIGHT-FACING SIDE PROFILE (90-degree side view, looking RIGHT) of a CHUBBY ROUND cat head (British Shorthair / Scottish Fold style), matching the exact right-facing profile orientation, canvas scale, and soft plush fur rendering of the two uploaded earless/side head references.
+CRITICAL ANATOMY (STRICT SIDE PROFILE — NEVER FRONT VIEW):
+- Smooth rounded back of the head on the LEFT; gentle curved forehead sloping down on the RIGHT into a clearly defined short soft rounded cat muzzle/snout protruding gently to the RIGHT (longer than flat_face, slightly shorter and rounder than normal), with extra plump puffy chubby cheeks/jowls and a soft rounded chin underneath.
+- DO NOT draw a front-facing round ball or a center nose dimple! The muzzle silhouette MUST clearly sit on the RIGHT outer edge in clean side profile.
+- STRICTLY NO EARS AT ALL (smooth continuous rounded skull dome on top). NO eyes, NO iris, NO mouth lines, NO whiskers, NO neck body below the rounded jaw.
+SHADING & COLOR: Pure neutral grayscale only (0% saturation, #969696 to #EFEFEF, soft painterly fur volume). NO black outlines, NO linework, NO stripes/patterns, NO cast shadow.
+CANVAS: 1024x1024 square, matching reference head placement, 100% pure solid white #FFFFFF background.
+```
+
+#### ✅ 1-1-B｜圓胖臉側面頭（`side_head__chubby_round`，不含耳朵）— 純線稿（已重畫）
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage3-variants/side_head__chubby_round__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_head__chubby_round__linework.png`
+- **入庫目標：** `assets/cats/side_walk/side_head__chubby_round__linework.png`
+
+```text
+Pixel-locked 2D storybook colored-pencil LINEWORK ONLY overlay traced 1:1 over the uploaded side_head__chubby_round__fur_base.png (exact same silhouette, scale, and pixel alignment, facing RIGHT).
+Draw ONLY delicate hand-drawn warm dark-brown (#3A281E) organic colored-pencil outer contour line and subtle plush cheek-tuft strokes + tiny nose-bridge hint at the muzzle tip, matching mom_exotic_cream.jpg's delicate stroke weight.
+STRICTLY NO EARS, NO eyes, NO mouth, NO whiskers, NO gray shading, NO color fill. Both the interior of the head and the entire background must be 100% pure solid white #FFFFFF. 1024x1024 square.
+```
+
+---
+
+#### ✅ 1-2-A｜扁臉側面頭（`side_head__flat_face`，加菲極扁短吻、不含耳朵）— 灰階毛底
+
+- **上傳 1：** `art-assets/batches/batch-292-stage1/ANCHOR_02_side_walk_normal_grayscale.png`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/cutouts/side_head__normal__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_head__flat_face__fur_base.png`
+- **入庫目標：** `assets/cats/side_walk/side_head__flat_face__fur_base.png`
+
+```text
+Isolated 2D children's storybook watercolor & soft gouache modular cat part: side-profile PURE EXOTIC SHORTHAIR / PERSIAN FLAT-FACE (Garfield) cat head facing RIGHT, matching the exact canvas scale, neck anchor position, and soft plush fur rendering of the reference side_head__normal__fur_base.png.
+CRITICAL ANATOMY (PO-locked flat-face rule): Very round domed skull, forehead dropping almost vertically on the right side, DEEP recessed nose stop aligned horizontally with the eye line (eye and nose on the same plane), ULTRA-FLAT stubby short muzzle with almost zero snout protrusion, plush rounded cheeks and soft tucked chin.
+STRICTLY NO EARS AT ALL (smooth rounded skull crown with zero ears). NO eyes, NO iris, NO mouth lines, NO whiskers, NO neck body.
+SHADING & COLOR: Pure neutral grayscale only (0% saturation, #969696 to #EFEFEF, soft painterly plush fur volume). NO outlines, NO linework, NO patterns, NO cast shadow.
+CANVAS: 1024x1024 square, 100% pure solid white #FFFFFF background.
+```
+
+#### ✅ 1-2-B｜扁臉側面頭（`side_head__flat_face`，加菲極扁短吻、不含耳朵）— 純線稿
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage3-variants/side_head__flat_face__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_head__flat_face__linework.png`
+- **入庫目標：** `assets/cats/side_walk/side_head__flat_face__linework.png`
+
+```text
+Pixel-locked 2D storybook colored-pencil LINEWORK ONLY overlay traced 1:1 over the uploaded side_head__flat_face__fur_base.png (exact same ultra-flat forehead, deep nose-stop indentation, and plush cheek silhouette, facing RIGHT).
+Draw ONLY delicate warm dark-brown (#3A281E) organic colored-pencil outer contour line and tiny subtle fur tufts at the cheek and chin, matching mom_exotic_cream.jpg's delicate stroke weight.
+STRICTLY NO EARS, NO eyes, NO mouth, NO whiskers, NO gray shading, NO color fill. Both interior and background must be 100% pure solid white #FFFFFF. 1024x1024 square.
+```
+
+---
+
+#### ✅ 1-3-A｜方吻側面頭（`side_head__square_muzzle`，不含耳朵）— 灰階毛底
+
+- **上傳 1：** `art-assets/batches/batch-292-stage1/ANCHOR_02_side_walk_normal_grayscale.png`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/cutouts/side_head__normal__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_head__square_muzzle__fur_base.png`
+- **入庫目標：** `assets/cats/side_walk/side_head__square_muzzle__fur_base.png`
+
+```text
+Isolated 2D children's storybook watercolor & soft gouache modular cat part: side-profile SQUARE-MUZZLE cat head (Maine Coon / Norwegian Forest Cat style) facing RIGHT, matching the exact canvas scale, neck anchor position, and soft painterly fur rendering of the reference side_head__normal__fur_base.png.
+CRITICAL ANATOMY: Slightly longer noble feline skull, gentle sloped forehead into a distinct strong boxy/square muzzle extending cleanly to the right, well-defined sturdy squared chin, soft fluffy ruff-cheek fur along the lower jaw. Still warm, adorable storybook proportions (not fierce or realistic).
+STRICTLY NO EARS AT ALL (smooth continuous rounded skull top with zero ears). NO eyes, NO iris, NO mouth lines, NO whiskers, NO body.
+SHADING & COLOR: Pure neutral grayscale only (0% saturation, #969696 to #EFEFEF). NO outlines, NO linework, NO patterns, NO cast shadow.
+CANVAS: 1024x1024 square, 100% pure solid white #FFFFFF background.
+```
+
+#### ✅ 1-3-B｜方吻側面頭（`side_head__square_muzzle`，不含耳朵）— 純線稿
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage3-variants/side_head__square_muzzle__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_head__square_muzzle__linework.png`
+- **入庫目標：** `assets/cats/side_walk/side_head__square_muzzle__linework.png`
+
+```text
+Pixel-locked 2D storybook colored-pencil LINEWORK ONLY overlay traced 1:1 over the uploaded side_head__square_muzzle__fur_base.png (exact same boxy square muzzle, defined chin, and gentle forehead slope, facing RIGHT).
+Draw ONLY delicate warm dark-brown (#3A281E) organic colored-pencil outer contour line and light cheek-fur strokes, matching mom_exotic_cream.jpg's delicate stroke weight.
+STRICTLY NO EARS, NO eyes, NO mouth, NO whiskers, NO gray shading, NO color fill. Both interior and background must be 100% pure solid white #FFFFFF. 1024x1024 square.
+```
+
+---
+
+### Step 2｜B 組：3 種側面耳型（近側耳＋遠側耳，6 組 × A/B = 12 張）
+
+#### ✅ 2-1-A｜小圓耳・近側（`side_ear_near__small_round`）— 灰階毛底
+
+- **上傳 1：** `art-assets/batches/batch-292-stage1/ANCHOR_02_side_walk_normal_grayscale.png`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/cutouts/side_ear_far__normal__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_ear_near__small_round__fur_base.png`
+- **入庫目標：** `assets/cats/side_walk/side_ear_near__small_round__fur_base.png`
+
+```text
+Isolated 2D children's storybook watercolor & soft gouache modular cat part: SINGLE NEAR-SIDE SMALL ROUND cat ear (British Shorthair / Exotic style) seen from side profile facing RIGHT.
+ANATOMY: Compact, short, softly rounded triangular ear with a blunt rounded tip and wide sturdy base, showing the outer-back furred surface on the left and a subtle soft inner-ear hollow curving forward-right, with a clean softly tapered bottom base for attaching onto a cat head.
+SHADING & COLOR: Pure neutral grayscale only (0% saturation, #9E9E9E to #EFEFEF, soft light-gray inner hollow). NO outlines, NO linework, NO head attached, NO patterns, NO shadow.
+CANVAS: 1024x1024 square, centered cleanly with generous margin matching side_ear_far__normal__fur_base.png scale, 100% pure solid white #FFFFFF background.
+```
+
+#### ✅ 2-1-B｜小圓耳・近側（`side_ear_near__small_round`）— 純線稿
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage3-variants/side_ear_near__small_round__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_ear_near__small_round__linework.png`
+- **入庫目標：** `assets/cats/side_walk/side_ear_near__small_round__linework.png`
+
+```text
+Pixel-locked 2D storybook colored-pencil LINEWORK ONLY overlay traced 1:1 over the uploaded side_ear_near__small_round__fur_base.png (facing RIGHT).
+Draw ONLY delicate warm dark-brown (#3A281E) organic colored-pencil outer ear contour and a minimal soft inner-ear ridge + 1-2 tiny ear-tuft strokes, leaving the bottom attachment edge open/soft. NO gray shading, NO color fill. Interior and background 100% pure solid white #FFFFFF. 1024x1024 square.
+```
+
+---
+
+#### ✅ 2-2-A｜小圓耳・遠側（`side_ear_far__small_round`）— 灰階毛底
+
+- **上傳 1：** `art-assets/batches/batch-292-stage1/ANCHOR_02_side_walk_normal_grayscale.png`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/cutouts/side_ear_far__normal__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_ear_far__small_round__fur_base.png`
+- **入庫目標：** `assets/cats/side_walk/side_ear_far__small_round__fur_base.png`
+
+```text
+Isolated 2D children's storybook watercolor & soft gouache modular cat part: SINGLE FAR-SIDE SMALL ROUND cat ear (British Shorthair / Exotic style) seen behind the forehead in side profile facing RIGHT, matching the placement and scale of side_ear_far__normal__fur_base.png.
+ANATOMY: Compact, short, softly rounded ear tilted slightly forward-right, slightly smaller and one value step darker neutral gray than the near ear to convey depth behind the head.
+SHADING & COLOR: Pure neutral grayscale only (0% saturation, #8A8A8A to #DCDCDC). NO outlines, NO linework, NO head attached, NO patterns, NO cast shadow.
+CANVAS: 1024x1024 square, 100% pure solid white #FFFFFF background.
+```
+
+#### ✅ 2-2-B｜小圓耳・遠側（`side_ear_far__small_round`）— 純線稿
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage3-variants/side_ear_far__small_round__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_ear_far__small_round__linework.png`
+- **入庫目標：** `assets/cats/side_walk/side_ear_far__small_round__linework.png`
+
+```text
+Pixel-locked 2D storybook colored-pencil LINEWORK ONLY overlay traced 1:1 over the uploaded side_ear_far__small_round__fur_base.png (facing RIGHT).
+Draw ONLY delicate warm dark-brown (#3A281E) organic colored-pencil outer contour line and minimal inner-edge stroke. NO gray shading, NO color fill. Interior and background 100% pure solid white #FFFFFF. 1024x1024 square.
+```
+
+---
+
+#### ✅ 2-3-A｜大簇毛耳・近側（`side_ear_near__tufted_large`）— 灰階毛底（已重畫）
+
+- **上傳 1：** `art-assets/batches/batch-292-stage1/ANCHOR_02_side_walk_normal_grayscale.png`
+- **上傳 2：** `art-assets/batches/batch-292-stage3-variants/cutouts/side_ear_near__small_round__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_ear_near__tufted_large__fur_base.png`
+- **入庫目標：** `assets/cats/side_walk/side_ear_near__tufted_large__fur_base.png`
+
+```text
+Isolated 2D children's storybook watercolor & soft gouache modular cat part: SINGLE FULL NEAR-SIDE LARGE TUFTED cat ear (Maine Coon / Norwegian Forest style) seen from side profile facing RIGHT, following the exact FULL NEAR-EAR structure and wide bottom attachment base of the uploaded side_ear_near__small_round__fur_base.png (NOT a cropped far-side ear!).
+CRITICAL ANATOMY:
+- Complete broad furred outer ear back on the LEFT sloping down into a full, soft, wide horizontal attachment base at the bottom (matching the full near-ear base of the reference).
+- Tall, upright, larger pointed ear silhouette than the reference, with prominent wispy lynx-tip fur tufts sprouting upward from the apex and fluffy feathery inner-ear furnishings along the right-facing inner opening.
+SHADING & COLOR: Pure neutral grayscale only (0% saturation, #969696 to #EFEFEF). NO outlines, NO linework, NO head attached, NO patterns, NO cast shadow.
+CANVAS: 1024x1024 square, centered cleanly, 100% pure solid white #FFFFFF background.
+```
+
+#### ✅ 2-3-B｜大簇毛耳・近側（`side_ear_near__tufted_large`）— 純線稿（已重畫）
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage3-variants/side_ear_near__tufted_large__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_ear_near__tufted_large__linework.png`
+- **入庫目標：** `assets/cats/side_walk/side_ear_near__tufted_large__linework.png`
+
+```text
+Pixel-locked 2D storybook colored-pencil LINEWORK ONLY overlay traced 1:1 over the uploaded side_ear_near__tufted_large__fur_base.png (facing RIGHT).
+Draw ONLY delicate warm dark-brown (#3A281E) organic colored-pencil outer contour line including the fine lynx-tip tufts and feathery inner ear wisps, leaving the bottom attachment edge soft/open. NO gray shading, NO color fill. Interior and background 100% pure solid white #FFFFFF. 1024x1024 square.
+```
+
+---
+
+#### ✅ 2-4-A｜大簇毛耳・遠側（`side_ear_far__tufted_large`）— 灰階毛底
+
+- **上傳 1：** `art-assets/batches/batch-292-stage1/ANCHOR_02_side_walk_normal_grayscale.png`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/cutouts/side_ear_far__normal__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_ear_far__tufted_large__fur_base.png`
+- **入庫目標：** `assets/cats/side_walk/side_ear_far__tufted_large__fur_base.png`
+
+```text
+Isolated 2D children's storybook watercolor & soft gouache modular cat part: SINGLE FAR-SIDE LARGE TUFTED cat ear (Maine Coon / Norwegian Forest style) seen behind the forehead in side profile facing RIGHT.
+ANATOMY: Tall upright pointed ear with clear lynx-tip fur tufts at the tip, tilted slightly forward-right, slightly narrower and one value step darker neutral gray than the near ear to convey depth behind the head.
+SHADING & COLOR: Pure neutral grayscale only (0% saturation, #888888 to #DCDCDC). NO outlines, NO linework, NO head attached, NO patterns, NO cast shadow.
+CANVAS: 1024x1024 square, 100% pure solid white #FFFFFF background.
+```
+
+#### ✅ 2-4-B｜大簇毛耳・遠側（`side_ear_far__tufted_large`）— 純線稿
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage3-variants/side_ear_far__tufted_large__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_ear_far__tufted_large__linework.png`
+- **入庫目標：** `assets/cats/side_walk/side_ear_far__tufted_large__linework.png`
+
+```text
+Pixel-locked 2D storybook colored-pencil LINEWORK ONLY overlay traced 1:1 over the uploaded side_ear_far__tufted_large__fur_base.png (facing RIGHT).
+Draw ONLY delicate warm dark-brown (#3A281E) organic colored-pencil outer contour line including the lynx-tip tuft strokes. NO gray shading, NO color fill. Interior and background 100% pure solid white #FFFFFF. 1024x1024 square.
+```
+
+---
+
+#### ✅ 2-5-A｜折耳・近側（`side_ear_near__folded_tip`）— 灰階毛底（已重畫）
+
+- **上傳 1：** `art-assets/batches/batch-292-stage1/ANCHOR_02_side_walk_normal_grayscale.png`
+- **上傳 2：** `art-assets/batches/batch-292-stage3-variants/cutouts/side_ear_near__small_round__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_ear_near__folded_tip__fur_base.png`
+- **入庫目標：** `assets/cats/side_walk/side_ear_near__folded_tip__fur_base.png`
+
+```text
+Isolated 2D children's storybook watercolor & soft gouache modular cat part: SINGLE FULL NEAR-SIDE FOLDED-TIP cat ear (Scottish Fold style) seen from side profile facing RIGHT, following the FULL NEAR-EAR outer back and soft bottom attachment base of the uploaded side_ear_near__small_round__fur_base.png (NOT a half-cropped far-side ear!).
+CRITICAL ANATOMY:
+- Complete furred outer ear base on the LEFT smoothly rising and then folding sharply forward and downward toward the RIGHT into a cozy, plump, rounded ear cap/flap with a soft rounded folded tip pointing downward-right and a gentle crease along the fold.
+- Full clean bottom fur base so it sits directly on top of the near side of the cat's head.
+SHADING & COLOR: Pure neutral grayscale only (0% saturation, #969696 to #EFEFEF, soft shadow tucked beneath the folded flap). NO outlines, NO linework, NO head attached, NO patterns, NO cast shadow.
+CANVAS: 1024x1024 square, centered cleanly, 100% pure solid white #FFFFFF background.
+```
+
+#### ✅ 2-5-B｜折耳・近側（`side_ear_near__folded_tip`）— 純線稿（已重畫）
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage3-variants/side_ear_near__folded_tip__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_ear_near__folded_tip__linework.png`
+- **入庫目標：** `assets/cats/side_walk/side_ear_near__folded_tip__linework.png`
+
+```text
+Pixel-locked 2D storybook colored-pencil LINEWORK ONLY overlay traced 1:1 over the uploaded side_ear_near__folded_tip__fur_base.png (facing RIGHT).
+Draw ONLY delicate warm dark-brown (#3A281E) organic colored-pencil contour line showing the smooth forward-folded flap silhouette and a tiny soft fold crease. NO gray shading, NO color fill. Interior and background 100% pure solid white #FFFFFF. 1024x1024 square.
+```
+
+---
+
+#### ✅ 2-6-A｜折耳・遠側（`side_ear_far__folded_tip`）— 灰階毛底
+
+- **上傳 1：** `art-assets/batches/batch-292-stage1/ANCHOR_02_side_walk_normal_grayscale.png`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/cutouts/side_ear_far__normal__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_ear_far__folded_tip__fur_base.png`
+- **入庫目標：** `assets/cats/side_walk/side_ear_far__folded_tip__fur_base.png`
+
+```text
+Isolated 2D children's storybook watercolor & soft gouache modular cat part: SINGLE FAR-SIDE FOLDED-TIP cat ear (Scottish Fold style) seen peeking softly behind the upper forehead contour in side profile facing RIGHT.
+ANATOMY: Low, compact forward-bent rounded ear cap tilted toward the right, one value step darker neutral gray than the near folded ear for depth behind the head.
+SHADING & COLOR: Pure neutral grayscale only (0% saturation, #8A8A8A to #DCDCDC). NO outlines, NO linework, NO head attached, NO patterns, NO cast shadow.
+CANVAS: 1024x1024 square, 100% pure solid white #FFFFFF background.
+```
+
+#### ✅ 2-6-B｜折耳・遠側（`side_ear_far__folded_tip`）— 純線稿
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage3-variants/side_ear_far__folded_tip__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_ear_far__folded_tip__linework.png`
+- **入庫目標：** `assets/cats/side_walk/side_ear_far__folded_tip__linework.png`
+
+```text
+Pixel-locked 2D storybook colored-pencil LINEWORK ONLY overlay traced 1:1 over the uploaded side_ear_far__folded_tip__fur_base.png (facing RIGHT).
+Draw ONLY delicate warm dark-brown (#3A281E) organic colored-pencil outer contour line of the low folded ear cap. NO gray shading, NO color fill. Interior and background 100% pure solid white #FFFFFF. 1024x1024 square.
+```
+
+---
+
+### Step 3｜C 組：2 種側面開眼線稿（2 張，無 `fur_base`）
+
+#### ✅ 3-1-B｜杏仁眼・開眼（`side_eye_open__almond`）— 純線稿
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/cutouts/side_eye_open__normal__linework.png`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_eye_open__almond__linework.png`
+- **入庫目標：** `assets/cats/side_walk/side_eye_open__almond__linework.png`
+
+```text
+Isolated 2D children's storybook colored-pencil LINEWORK ONLY modular cat part: SINGLE OPEN ALMOND-SHAPED side-profile cat eye outline (Siamese / elegant feline eye) facing RIGHT, matching the exact canvas position, size, and line weight of side_eye_open__normal__linework.png.
+ANATOMY: Sleek, gently slanted almond-shaped open eye contour (outer left corner subtly lifted, inner right corner gracefully tapered), with a slightly thicker expressive warm dark-brown (#3A281E) upper eyelid lash curve and a very fine lower lid line.
+CRITICAL: Draw ONLY the hollow eyelid outline in warm dark-brown (#3A281E). STRICTLY NO iris, NO pupil, NO eye color, NO highlight dot, NO shading, NO face contour. The inside of the eye and the entire background must be 100% pure solid white #FFFFFF so a separate iris layer can be composited underneath. 1024x1024 square.
+```
+
+#### ✅ 3-2-B｜垂垂萌眼・開眼（`side_eye_open__droopy_cute`）— 純線稿
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/cutouts/side_eye_open__normal__linework.png`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_eye_open__droopy_cute__linework.png`
+- **入庫目標：** `assets/cats/side_walk/side_eye_open__droopy_cute__linework.png`
+
+```text
+Isolated 2D children's storybook colored-pencil LINEWORK ONLY modular cat part: SINGLE OPEN DROOPY-CUTE side-profile cat eye outline (gentle sweet innocent Ragdoll / Exotic expression) facing RIGHT, matching the exact canvas position, size, and line weight of side_eye_open__normal__linework.png.
+ANATOMY: Large, soft, endearing open eye contour whose upper eyelid curves gently downward toward the outer left corner (soft droopy-cute silhouette), with warm dark-brown (#3A281E) hand-drawn upper lid curve and minimal soft lower lid line.
+CRITICAL: Draw ONLY the hollow eyelid outline in warm dark-brown (#3A281E). STRICTLY NO iris, NO pupil, NO eye color, NO highlight dot, NO shading, NO face contour. The inside of the eye and the entire background must be 100% pure solid white #FFFFFF so a separate iris layer can be composited underneath. 1024x1024 square.
+```
+
+---
+
+### Step 4｜D 組：2 種蓬鬆側面身體（2 組 × A/B = 4 張）
+
+#### ✅ 4-1-A｜蓬鬆大身（`side_torso__large_fluffy`）— 灰階毛底
+
+- **上傳 1：** `art-assets/batches/batch-292-stage1/ANCHOR_02_side_walk_normal_grayscale.png`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/cutouts/side_torso__normal__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_torso__large_fluffy__fur_base.png`
+- **入庫目標：** `assets/cats/side_walk/side_torso__large_fluffy__fur_base.png`
+
+```text
+Isolated 2D children's storybook watercolor & soft gouache modular cat part: side-profile LARGE FLUFFY horizontal cat torso (Ragdoll / Persian semi-longhair style) facing RIGHT, aligned to the exact spine/pelvis anchor and canvas placement of side_torso__normal__fur_base.png.
+CRITICAL ANATOMY: Fuller, noticeably fluffier plush body volume than normal, with soft cloud-like layered fur tufts along the back, fuller plush belly fur hanging slightly lower, soft rounded hindquarters, and plush neck/chest front curve ready to receive head, chest ruff, legs, and tail.
+STRICTLY NO HEAD, NO EARS, NO LEGS, NO PAWS, NO TAIL. Torso mass only.
+SHADING & COLOR: Pure neutral grayscale only (0% saturation, #969696 to #EFEFEF, soft painterly gouache fur volume). NO outlines, NO linework, NO patterns, NO cast shadow.
+CANVAS: 1024x1024 square, 100% pure solid white #FFFFFF background.
+```
+
+#### ✅ 4-1-B｜蓬鬆大身（`side_torso__large_fluffy`）— 純線稿
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage3-variants/side_torso__large_fluffy__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_torso__large_fluffy__linework.png`
+- **入庫目標：** `assets/cats/side_walk/side_torso__large_fluffy__linework.png`
+
+```text
+Pixel-locked 2D storybook colored-pencil LINEWORK ONLY overlay traced 1:1 over the uploaded side_torso__large_fluffy__fur_base.png (facing RIGHT).
+Draw ONLY delicate warm dark-brown (#3A281E) organic colored-pencil outer contour line with soft fluffy fur-tuft breaks along the belly and rump, matching mom_exotic_cream.jpg's delicate stroke weight.
+STRICTLY NO HEAD, NO LEGS, NO TAIL, NO gray shading, NO color fill. Interior and background 100% pure solid white #FFFFFF. 1024x1024 square.
+```
+
+---
+
+#### ✅ 4-2-A｜巨型蓬鬆身（`side_torso__giant_fluffy`）— 灰階毛底
+
+- **上傳 1：** `art-assets/batches/batch-292-stage1/ANCHOR_02_side_walk_normal_grayscale.png`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/cutouts/side_torso__normal__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_torso__giant_fluffy__fur_base.png`
+- **入庫目標：** `assets/cats/side_walk/side_torso__giant_fluffy__fur_base.png`
+
+```text
+Isolated 2D children's storybook watercolor & soft gouache modular cat part: side-profile GIANT FLUFFY horizontal cat torso (Maine Coon / Norwegian Forest Cat style) facing RIGHT, aligned to the spine/pelvis anchor of side_torso__normal__fur_base.png.
+CRITICAL ANATOMY: Larger-framed, slightly longer and deeper sturdy majestic torso than normal and large_fluffy, featuring a broad deep fluffy chest, long strong backline, and rich shaggy winter-coat fur tufts along the underbelly and rear flanks, while staying cozy and storybook-charming.
+STRICTLY NO HEAD, NO EARS, NO LEGS, NO PAWS, NO TAIL. Torso mass only.
+SHADING & COLOR: Pure neutral grayscale only (0% saturation, #969696 to #EFEFEF). NO outlines, NO linework, NO patterns, NO cast shadow.
+CANVAS: 1024x1024 square, 100% pure solid white #FFFFFF background.
+```
+
+#### ✅ 4-2-B｜巨型蓬鬆身（`side_torso__giant_fluffy`）— 純線稿
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage3-variants/side_torso__giant_fluffy__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_torso__giant_fluffy__linework.png`
+- **入庫目標：** `assets/cats/side_walk/side_torso__giant_fluffy__linework.png`
+
+```text
+Pixel-locked 2D storybook colored-pencil LINEWORK ONLY overlay traced 1:1 over the uploaded side_torso__giant_fluffy__fur_base.png (facing RIGHT).
+Draw ONLY delicate warm dark-brown (#3A281E) organic colored-pencil outer contour line with expressive shaggy fur-tuft strokes along the deep chest, underbelly, and flanks, matching mom_exotic_cream.jpg's delicate stroke weight.
+STRICTLY NO HEAD, NO LEGS, NO TAIL, NO gray shading, NO color fill. Interior and background 100% pure solid white #FFFFFF. 1024x1024 square.
+```
+
+---
+
+### Step 5｜E 組：短腿四肢（近側前腳＋近側後腳，2 組 × A/B = 4 張；遠側由腳本壓暗）
+
+#### ✅ 5-1-A｜短腿近側前腳（`side_arm_near__short_legs`）— 灰階毛底
+
+- **上傳 1：** `art-assets/batches/batch-292-stage1/ANCHOR_02_side_walk_normal_grayscale.png`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/cutouts/side_arm_near__normal__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_arm_near__short_legs__fur_base.png`
+- **入庫目標：** `assets/cats/side_walk/side_arm_near__short_legs__fur_base.png`
+
+```text
+Isolated 2D children's storybook watercolor & soft gouache modular cat part: SINGLE NEAR-SIDE SHORT FRONT LEG (Munchkin short_legs variant) in side profile facing RIGHT, matching the shoulder top anchor alignment and soft painterly style of side_arm_near__normal__fur_base.png.
+CRITICAL ANATOMY: Adorably stubby, short, plump little front leg (~55-60% of the vertical length of side_arm_near__normal), gently curved soft shoulder top seamlessly rounded for rig pivot attachment, chubby short forearm, and a cute rounded little front paw pointing RIGHT.
+STRICTLY NO TORSO, NO OTHER LEGS, NO CLAWS.
+SHADING & COLOR: Pure neutral grayscale only (0% saturation, #969696 to #EFEFEF). NO outlines, NO linework, NO patterns, NO cast shadow.
+CANVAS: 1024x1024 square, 100% pure solid white #FFFFFF background.
+```
+
+#### ✅ 5-1-B｜短腿近側前腳（`side_arm_near__short_legs`）— 純線稿
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage3-variants/side_arm_near__short_legs__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_arm_near__short_legs__linework.png`
+- **入庫目標：** `assets/cats/side_walk/side_arm_near__short_legs__linework.png`
+
+```text
+Pixel-locked 2D storybook colored-pencil LINEWORK ONLY overlay traced 1:1 over the uploaded side_arm_near__short_legs__fur_base.png (facing RIGHT).
+Draw ONLY delicate warm dark-brown (#3A281E) organic colored-pencil outer contour line and 1-2 tiny soft toe-division marks on the cute little front paw, leaving the top shoulder edge soft/open for seamless attachment to the torso. NO gray shading, NO color fill. Interior and background 100% pure solid white #FFFFFF. 1024x1024 square.
+```
+
+---
+
+#### ✅ 5-2-A｜短腿近側後腳（`side_leg_near__short_legs`）— 灰階毛底
+
+- **上傳 1：** `art-assets/batches/batch-292-stage1/ANCHOR_02_side_walk_normal_grayscale.png`
+- **上傳 2：** `art-assets/batches/batch-292-stage1/cutouts/side_leg_near__normal__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_leg_near__short_legs__fur_base.png`
+- **入庫目標：** `assets/cats/side_walk/side_leg_near__short_legs__fur_base.png`
+
+```text
+Isolated 2D children's storybook watercolor & soft gouache modular cat part: SINGLE NEAR-SIDE SHORT HIND LEG (Munchkin short_legs variant) in side profile facing RIGHT, matching the hip top anchor alignment and soft painterly style of side_leg_near__normal__fur_base.png.
+CRITICAL ANATOMY: Adorably stubby, short, chunky hind leg (~55-60% of the vertical length of side_leg_near__normal), plump rounded upper thigh for hip rig attachment, compact bent hock curving backward-left, and a cute tiny rounded hind paw pointing RIGHT.
+STRICTLY NO TORSO, NO TAIL, NO OTHER LEGS.
+SHADING & COLOR: Pure neutral grayscale only (0% saturation, #969696 to #EFEFEF). NO outlines, NO linework, NO patterns, NO cast shadow.
+CANVAS: 1024x1024 square, 100% pure solid white #FFFFFF background.
+```
+
+#### ✅ 5-2-B｜短腿近側後腳（`side_leg_near__short_legs`）— 純線稿
+
+- **上傳 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **上傳 2：** `art-assets/batches/batch-292-stage3-variants/side_leg_near__short_legs__fur_base.png`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_leg_near__short_legs__linework.png`
+- **入庫目標：** `assets/cats/side_walk/side_leg_near__short_legs__linework.png`
+
+```text
+Pixel-locked 2D storybook colored-pencil LINEWORK ONLY overlay traced 1:1 over the uploaded side_leg_near__short_legs__fur_base.png (facing RIGHT).
+Draw ONLY delicate warm dark-brown (#3A281E) organic colored-pencil outer contour line and 1-2 tiny soft toe-division marks on the cute hind paw, leaving the top hip edge soft/open for seamless attachment to the torso. NO gray shading, NO color fill. Interior and background 100% pure solid white #FFFFFF. 1024x1024 square.
+```
+
+---
+
+### 尚未驗證假設（可能追加張數備忘）
+
+依 AI Manager `art-gap-list.md` §四，以下 4 項待程式實測，若不成立則另行追加（不在本批 28 張內）：
+1. 胖身／短腿身體用 `normal` 縮放若不自然：每種 +2 張。
+2. 鼻子／鬍鬚若無法沿用正面零件：最多 +3 張。
+3. 4 張轉身圖裁頭接新頭若露縫：每張姿勢 +2 張。
+4. 現有 `side_head__normal` 程式裁掉近側耳若露縫：+2 張（無耳 `standard_round` 頭＋獨立近側尖耳）。
+
+### 驗收條件
+
+1. 28 張圖全數通過 PO 視覺驗收（組裝總覽圖 `preview-stage3-variants-grid.png` 確認各品種頭＋耳＋眼＋身體＋短腿拼裝比例與 `flat_face` 眼鼻成一線）。
+2. 全數去背轉為 `1024×1024` RGBA8 PNG（`colorType: 6`），入庫至 `assets/cats/side_walk/`，並由工程端完成 `manifest.json`、`side_walk.registry.json` 與程式衍生遮罩／遠側腳接線。
+
+---
+
+<a id="sec-335"></a>
+
+## 十五、#335｜房間背景重畫＋5 種家具零件化（`batch-335-room-3d`，7 張，Part of #333）
+
+- **來源 Issue：** [#335](https://github.com/blissjoy/shinuan/issues/335)（狀態：`CLOSED`）
+
+### [SHINUAN-ART-ROOM-01] 房間背景重畫＋5 種家具零件化（7 張｜微立體繪本風）生圖規格與 Gemini Prompt 清單（Part of #333）
+
+- **母單：** #333（App 內的貓動作對齊懸浮窗 — 房間家具零件化，PO 裁定 `D-SW03-15`）
+- **基準參考圖（本機已驗證存在）：**
+  - 白天舊房間：`assets/scene/backgrounds/room_bg__warm_day.png`
+  - 晚上舊房間：`assets/scene/backgrounds/room_bg__cozy_night.png`
+- **風格升級方向（PO 2026-12-23 指示）：** **維持原本溫馨水彩＋暖深棕細色鉛筆繪本風格與配色，但加強微立體體積感（2.5D 繪本厚實感）**——透過內凹窗台深度、木板三面厚度與倒角、布料立體波浪摺皺、澎潤滾邊坐墊、編織地墊浮雕感與霧面陶盆弧面光影提升層次，同時嚴格遵守 #333「不畫投射到牆上或地上的影子、均勻柔光、跳台上緣水平」之工程規範。
+
+---
+
+### 0. 共用生圖規則與路徑約定（比照 #313／#314）
+
+1. **座標基準與倍數：** 房間邏輯座標為 `768×1376`（左上角 `0,0`）；本批原稿一律為 **2 倍以上高解析度**。
+2. **家具零件去背規則（#333 規定）：**
+   - 5 張家具零件最終皆為 **透明背景 RGBA8 PNG**（物件填滿畫布並置中，邊緣乾淨）。
+   - 若生圖工具無法直接輸出透明背景，請於 Prompt 鎖定 **100% 純洋紅底 `#FF00FF`**（絕對不與暖木／亞麻／植栽同色），再由去背腳本精準去背並轉為目標像素尺寸 RGBA8 PNG。
+3. **零投射影／均勻柔光鐵律：**
+   - 5 張零件**嚴禁畫出投射在牆上或地板上的影子，也不畫日光光束**（影子由程式統一疊加）。
+   - 物件本身的立體感透過**內在體積明暗（ambient occlusion、倒角高光、布摺／木紋厚度）**與**均勻柔光**表現，不得有單側強光。
+   - 圖中不得出現文字、浮水印、貓或其他多餘物件。
+4. **分批產製順序（依 #333 規定）：**
+   - **Step 1（先產 2 張驗收比例與立體畫風）：** `R-01`（白天空房間）＋ `R-04`（跳台），先由程式合成 B 大小貓咪確認比例、位置與立體風格。
+   - **Step 2（Step 1 通過後再產其餘 5 張）：** `R-02`（晚上空房間，以 `R-01` 做 1:1 pixel-locked 日夜轉換）、`R-03`（窗簾）、`R-05`（坐墊）、`R-06`（地墊）、`R-07`（盆栽）。
+5. **路徑對照規則：**
+   - **存檔（本批次生圖存放路徑）：** `art-assets/batches/batch-333-room-parts/<filename>`
+   - **去背成品路徑（5 張零件）：** `art-assets/batches/batch-333-room-parts/cutouts/<filename>`
+   - **入庫目標（Repo 相對路徑）：** 背景進 `assets/scene/backgrounds/`，家具零件進 `assets/scene/furniture/`（入庫時同步更新 `assets/scene/manifest.json` 與 `assets/registry/scene.registry.json`）。
+
+---
+
+### 房間與家具零件總覽（共 7 張）
+
+| 進度 | 編號 | 名稱 | 原稿尺寸 px | 房間範圍（768×1376 基準：左,上,右,下） | 存檔路徑（本機完整 path + filename） | 入庫目標（Repo 相對路徑） |
+|---|---|---|---|---|---|---|
+| ✅ | R-01 | 白天空房間 | `1536×2752` | 整張；窗框 `50, 250, 320, 790` | `art-assets/batches/batch-333-room-parts/room_bg__warm_day.png` | `assets/scene/backgrounds/room_bg__warm_day.png` |
+| ✅ | R-04 | 跳台（木壁架） | `1480×240` | `370×60`（程式放兩次） | `art-assets/batches/batch-333-room-parts/furn_shelf_wood.png` | `assets/scene/furniture/furn_shelf_wood.png` |
+| ✅ | R-02 | 晚上空房間 | `1536×2752` | 與 `R-01` 1:1 像素鎖定 | `art-assets/batches/batch-333-room-parts/room_bg__cozy_night.png` | `assets/scene/backgrounds/room_bg__cozy_night.png` |
+| ✅ | R-03 | 窗簾（含桿） | `660×1170` | `20, 235, 350, 820` | `art-assets/batches/batch-333-room-parts/furn_curtain_linen.png` | `assets/scene/furniture/furn_curtain_linen.png` |
+| ✅ | R-05 | 坐墊 | `1200×400` | `130, 1110, 430, 1210` | `art-assets/batches/batch-333-room-parts/furn_cushion_cream.png` | `assets/scene/furniture/furn_cushion_cream.png` |
+| ✅ | R-06 | 地墊 | `1280×370` | `100, 1160, 740, 1345` | `art-assets/batches/batch-333-room-parts/furn_rug_woven.png` | `assets/scene/furniture/furn_rug_woven.png` |
+| ✅ | R-07 | 盆栽 | `480×1120` | `10, 830, 130, 1110` | `art-assets/batches/batch-333-room-parts/furn_plant_potted.png` | `assets/scene/furniture/furn_plant_potted.png` |
+
+---
+
+### Step 1｜先產 2 張驗收比例與立體畫風（白天空房間＋跳台）
+
+#### ✅ R-01｜白天空房間（`room_bg__warm_day.png`）— `1536×2752`（9:16 豎版）
+
+- **上傳 1：** `assets/scene/backgrounds/room_bg__warm_day.png`
+- **存檔：** `art-assets/batches/batch-333-room-parts/room_bg__warm_day.png`
+- **入庫目標：** `assets/scene/backgrounds/room_bg__warm_day.png`
+
+```text
+2D cozy children's storybook watercolor, soft gouache, and delicate warm dark-brown (#3A281E) colored-pencil illustration: EMPTY WARM DAYTIME CAT ROOM interior background, faithfully preserving the cozy warm cream wall, honey-oak wood floor, and soft hand-drawn storybook charm of the uploaded room_bg__warm_day.png, UPGRADED WITH RICHER 2.5D ARCHITECTURAL DEPTH AND DIMENSIONALITY.
+CRITICAL LAYOUT & PROPORTIONS (strict 9:16 vertical ratio, 1536x2752 target):
+- CONTINUOUS CREAM PLASTER WALL from the very top edge (y=0) smoothly all the way down to the floor junction at ~76% of image height (corresponding to y=1045 on a 768x1376 canvas). STRICTLY REMOVE the old horizontal ceiling/line split near the top! Give the wall subtle painterly plaster warmth and gentle vertical ambient light depth so it feels dimensional, not flat.
+- RECESSED WOODEN WINDOW on the upper-left wall (spanning roughly x: 6.5%–41.7% from left, y: 18.2%–57.4% from top): double-pane warm honey-wood casement window with REAL 3D RECESSED WALL DEPTH (visible beveled inner window jambs, deep wooden sill lip, subtle soft ambient occlusion inside the recess, small brass/wood center latches). Through the glass, show a softly layered dreamy sunlit garden/soft green foliage and warm morning sky with gentle depth of field. Subtle soft ambient daylight glow near the window is welcome, but NO harsh hard-edged sunbeams cutting across the furniture area.
+- COMPLETELY EMPTY RIGHT WALL (x: 47%–100%, y: 11%–76%): completely clean continuous cream wall ready for modular wall shelves to be placed by code.
+- DIMENSIONAL WOODEN BASEBOARD at ~76%–77.2% height (y=1045..1062 on 768x1376): sculpted honey-wood molding with a subtle top beveled highlight and crisp floor-contact crease.
+- WARM HONEY-OAK WOOD PLANK FLOOR below ~77.2% height to the bottom edge: clear one-point perspective planks widening toward the bottom with rich hand-painted wood grain, subtle beveled plank grooves, and warm soft sheen for strong floor depth.
+STRICT EXCLUSIONS (EMPTY ROOM ONLY): STRICTLY NO curtains, NO curtain rod, NO wall shelves/cat trees, NO cushions, NO rugs, NO potted plants, NO cats, NO furniture, NO text, NO watermark.
+```
+
+---
+
+#### ✅ R-04｜跳台・原木壁架（`furn_shelf_wood.png`）— `1480×240`（寬長橫幅）
+
+- **上傳 1：** `assets/scene/backgrounds/room_bg__warm_day.png`
+- **存檔：** `art-assets/batches/batch-333-room-parts/furn_shelf_wood.png`
+- **入庫目標：** `assets/scene/furniture/furn_shelf_wood.png`
+
+```text
+Isolated 2D children's storybook watercolor, soft gouache, and delicate warm dark-brown (#3A281E) colored-pencil modular furniture prop: SINGLE FRONT-FACING WALL-MOUNTED WOODEN CAT SHELF / JUMPING PLATFORM, matching the warm honey-oak wood color and hand-drawn storybook aesthetic of the uploaded room_bg__warm_day.png, UPGRADED WITH SOLID 2.5D WOODWORKING DEPTH AND VOLUME.
+CRITICAL GEOMETRY & ENGINEERING RULES:
+- Straight-on FRONTAL EYE-LEVEL VIEW, centered and filling a wide horizontal frame (aspect ratio ~6:1, target 1480x240) with both left and right ends completely visible and uncropped.
+- STRICTLY HORIZONTAL, LEVEL TOP SURFACE EDGE (so a 2D cat stands cleanly flat on top without tilting).
+- RICHER 3D VOLUME: render a thick, sturdy solid honey-oak plank showing a subtle thin top bevel/surface edge (warm light catch), a solid thick front face with delicate wood grain and chamfered corners, a slightly darker recessed underside, and TWO symmetrical angled wooden support brackets tucked underneath on the left and right with realistic bevel shading and soft joint ambient occlusion where the brackets meet the plank underside.
+LIGHTING & BACKGROUND: Uniform soft diffused studio lighting (NO harsh directional side light). STRICTLY NO cast shadow on any wall behind or below the shelf, NO wall texture, NO cat, NO text. Isolated cleanly on a 100% pure flat solid magenta (#FF00FF) chroma-key background with crisp clean outer edges for transparent PNG cutout.
+```
+
+---
+
+### Step 2｜Step 1 比例與畫風驗收通過後，續產其餘 5 張
+
+#### ✅ R-02｜晚上空房間（`room_bg__cozy_night.png`）— `1536×2752`（與 `R-01` 1:1 像素鎖定）
+
+- **上傳 1：** `art-assets/batches/batch-333-room-parts/room_bg__warm_day.png`（**1:1 像素線條鎖定基準**）
+- **上傳 2：** `assets/scene/backgrounds/room_bg__cozy_night.png`（夜晚配色與月光氛圍基準）
+- **存檔：** `art-assets/batches/batch-333-room-parts/room_bg__cozy_night.png`
+- **入庫目標：** `assets/scene/backgrounds/room_bg__cozy_night.png`
+
+```text
+Pixel-locked 1:1 NIGHTTIME LIGHTING CONVERSION of the uploaded empty daytime room (Upload 1: room_bg__warm_day.png), matching the cozy twilight-lavender wall, warm muted wood floor, and peaceful starry night palette of Upload 2 (room_bg__cozy_night.png).
+CRITICAL PIXEL-LOCK RULE: EVERY architectural line — wall edges, window frame, recessed sill, mullions, latches, baseboard height, and EVERY wood floor plank seam — MUST stay 100% pixel-identical to Upload 1 without shifting, resizing, or moving a single pixel!
+NIGHTTIME ATMOSPHERE & 2.5D DEPTH:
+- Transform the continuous wall into a cozy muted twilight purple-slate with soft painterly depth and gentle warm ambient room glow near the lower wall/floor.
+- Outside the recessed wooden window, replace the daytime garden with a deep indigo starry night sky featuring a softly glowing golden crescent moon in the upper-left pane and delicate twinkling stars, casting a very soft cool-silver rim highlight along the recessed inner wooden window sill and jambs.
+- Keep the honey-oak floor planks richly dimensional with warm cozy low-light shading and subtle moonlight/ambient reflection.
+STRICT EXCLUSIONS (EMPTY ROOM ONLY): STRICTLY NO curtains, NO curtain rod, NO wall shelves, NO cushions, NO rugs, NO potted plants, NO cats, NO text.
+```
+
+---
+
+#### ✅ R-03｜窗簾含桿（`furn_curtain_linen.png`）— `660×1170`（豎版，中間透明留空）
+
+- **上傳 1：** `assets/scene/backgrounds/room_bg__warm_day.png`
+- **存檔：** `art-assets/batches/batch-333-room-parts/furn_curtain_linen.png`
+- **入庫目標：** `assets/scene/furniture/furn_curtain_linen.png`
+
+```text
+Isolated 2D children's storybook watercolor, soft gouache, and delicate warm dark-brown (#3A281E) colored-pencil modular furniture prop: PAIR OF CREAM-LINEN CURTAINS HANGING ON A WOODEN CURTAIN ROD (left panel, right panel, and horizontal wooden rod with rounded finial knobs on both ends in ONE complete image), matching the cozy warm palette of the uploaded room_bg__warm_day.png, UPGRADED WITH SCULPTURAL 3D FABRIC FOLDS AND DEPTH.
+CRITICAL GEOMETRY & OPAQUE FABRIC RULE:
+- Vertical composition (~9:16, target 660x1170), filling the frame cleanly with uncropped left/right rod finials and softly undulating bottom hems.
+- WIDE COMPLETELY OPEN EMPTY GAP IN THE CENTER between the left and right curtain panels (the open center space must be 100% pure solid magenta #FF00FF so the window behind shows through cleanly).
+- OPAQUE THICK LINEN FABRIC (NOT translucent/see-through): sculpt rich, soft 3D vertical drapery folds, gathered top rod-pocket pleats, natural rounded wave hems, and gentle crevice shading inside the folds to give tactile cloth volume.
+- Solid round warm-wood curtain rod across the top with turned spherical wooden end finials showing subtle cylindrical highlight and underside shading.
+LIGHTING & BACKGROUND: Uniform soft diffused lighting (NO harsh directional side light). STRICTLY NO window frame, NO wall, NO cast shadows behind the curtains, NO sunlight beams, NO text. 100% pure solid magenta (#FF00FF) background everywhere outside the rod and opaque cloth panels (including the entire open middle gap).
+```
+
+---
+
+#### ✅ R-05｜坐墊（`furn_cushion_cream.png`）— `1200×400`（3:1 橫版）
+
+- **上傳 1：** `assets/scene/backgrounds/room_bg__warm_day.png`
+- **存檔：** `art-assets/batches/batch-333-room-parts/furn_cushion_cream.png`
+- **入庫目標：** `assets/scene/furniture/furn_cushion_cream.png`
+
+```text
+Isolated 2D children's storybook watercolor, soft gouache, and delicate warm dark-brown (#3A281E) colored-pencil modular furniture prop: PLUMP COZY FLOOR CAT CUSHION / PILLOW BED in warm cream-oatmeal linen, matching the warm cozy aesthetic of the uploaded room_bg__warm_day.png, UPGRADED WITH PLUSH 3D VOLUME AND TACTILE SEAM DETAILS.
+CRITICAL GEOMETRY & SEATABILITY:
+- Wide horizontal 3:1 view (target 1200x400), centered and filling the frame cleanly with slight soft margin, seen from the exact slight-elevated frontal room perspective matching the wooden floor.
+- MOSTLY LEVEL, GENTLY PLUSH FLAT TOP SURFACE (so a 2D cat sits comfortably and solidly on top without looking perched on a sharp dome).
+- RICHER 3D VOLUME: thick puffy stuffed bolster sides, subtle stitched piping seam around the perimeter, soft organic linen creases/dimples at the corners, and gentle painterly under-curve shading giving a soft marshmallow-like thickness.
+LIGHTING & BACKGROUND: Uniform soft diffused lighting (NO harsh single-side light). STRICTLY NO cast floor shadow underneath, NO floor planks, NO cat, NO text. Isolated cleanly on a 100% pure solid magenta (#FF00FF) background.
+```
+
+---
+
+#### ✅ R-06｜編織地墊（`furn_rug_woven.png`）— `1280×370`（橢圓平鋪）
+
+- **上傳 1：** `assets/scene/backgrounds/room_bg__warm_day.png`
+- **存檔：** `art-assets/batches/batch-333-room-parts/furn_rug_woven.png`
+- **入庫目標：** `assets/scene/furniture/furn_rug_woven.png`
+
+```text
+Isolated 2D children's storybook watercolor, soft gouache, and delicate warm dark-brown (#3A281E) colored-pencil modular furniture prop: OVAL BRAIDED WOVEN CREAM-BEIGE COTTON/JUTE FLOOR RUG lying flat in perspective, matching the cozy oval rug and floor perspective of the uploaded room_bg__warm_day.png, UPGRADED WITH TACTILE 3D WOVEN RELIEF AND THICK BOUND EDGE.
+CRITICAL GEOMETRY & PERSPECTIVE:
+- Wide horizontal oval layout (~3.46:1, target 1280x370), centered and filling the frame cleanly, foreshortened into a smooth horizontal ellipse matching the slight-elevated frontal floor perspective of the room.
+- RICHER 3D TEXTURE: concentric braided/coiled woven rope rings with subtle tactile ridge highlights and delicate micro-grooves between coils, plus a gently raised, thick soft-rounded outer braided rim so the rug feels physically plush (~1cm thick) rather than a flat decal.
+LIGHTING & BACKGROUND: Uniform soft diffused lighting (NO harsh side glare). STRICTLY NO cast shadow around the outer perimeter, NO floor planks, NO cat, NO text. Isolated cleanly on a 100% pure solid magenta (#FF00FF) background.
+```
+
+---
+
+#### ✅ R-07｜盆栽（`furn_plant_potted.png`）— `480×1120`（直長版，完整不裁切）
+
+- **上傳 1：** `assets/scene/backgrounds/room_bg__warm_day.png`
+- **存檔：** `art-assets/batches/batch-333-room-parts/furn_plant_potted.png`
+- **入庫目標：** `assets/scene/furniture/furn_plant_potted.png`
+
+```text
+Isolated 2D children's storybook watercolor, soft gouache, and delicate warm dark-brown (#3A281E) colored-pencil modular furniture prop: COZY INDOOR POTTED GREEN HOUSEPLANT (soft sage-green matte ceramic pot with lush rounded botanical leaves like a ficus/rubber plant or peperomia), matching the warm gentle aesthetic of the potted plant in the uploaded room_bg__warm_day.png, UPGRADED WITH RICH 2.5D VOLUME AND LAYERED DEPTH.
+CRITICAL GEOMETRY:
+- Tall vertical framing (~3:7, target 480x1120), centered and filling the frame cleanly with BOTH the entire ceramic pot base and ALL top/side leaves 100% complete and uncropped (zero leaves cut off by canvas edges!).
+- RICHER 3D VOLUME:
+  - Smooth rounded matte sage-green ceramic planter with a thick rolled rim lip, visible dark rich potting soil recessed inside the opening, and soft cylindrical wrap-around volume shading + subtle ceramic sheen.
+  - Lush, overlapping multi-layered oval/heart-shaped sage-and-olive green leaves curving outward at varied angles (brighter foreground leaves, slightly deeper-toned background leaves, delicate center midribs and soft specular touch) for convincing 3D botanical fullness.
+LIGHTING & BACKGROUND: Uniform soft diffused lighting (NO strong side spotlight). STRICTLY NO cast floor/wall shadow, NO floor planks, NO cat, NO text. Isolated cleanly on a 100% pure solid magenta (#FF00FF) background.
+```
+
+---
+
+<a id="sec-347"></a>
+
+## 十六、#347｜房間生活道具零件：水碗 3 態＋飼料碗 3 態＋毛線球（`batch-347-room-props`，7 張）
+
+- **來源 Issue：** [#347](https://github.com/blissjoy/shinuan/issues/347)（狀態：`CLOSED`）
+
+### [SHINUAN-ART-ROOM-02] 房間生活道具零件（水碗 3 態＋飼料碗 3 態＋毛線球｜7 張｜微立體繪本風）生圖規格與 Gemini Prompt 清單
+
+- **關聯母單：** #333（房間家具零件化延伸）、#335（已合併之微立體繪本風房間與 5 件家具）
+- **風格與透視基準圖（本機已驗證存在）：**
+  - 白天新空房間：`art-assets/batches/batch-333-room-parts/cutouts/room_bg__warm_day.png`
+  - 陶盆材質參考：`art-assets/batches/batch-333-room-parts/cutouts/furn_plant_potted.png`
+- **風格方向：** 完全延續 `#335` 微立體繪本風（溫馨水彩＋柔霧不透明水彩＋暖深棕 `#3A281E` 細色鉛筆線稿），具備陶瓷釉面厚度、柔和倒角高光與毛線編織浮雕感，並嚴格遵守「零地板投射影、均勻柔光、純洋紅 `#FF00FF` 去背底」規範。
+
+---
+
+### 0. 共用生圖規則與路徑約定（比照 #313／#335）
+
+1. **座標基準：** 房間邏輯座標為 `768×1376`（左上角 `0,0`），與 `#333`／`#335` 一致。
+2. **去背與輸出規格：**
+   - 7 張成品皆為 **透明背景 RGBA8 PNG**。
+   - 生圖 Prompt 一律鎖定 **100% 純洋紅底 `#FF00FF`**（與鼠尾草綠、暖陶土橘、奶油米白、暖木色完全不重疊），再由去背腳本精準去背並轉為目標像素尺寸。
+3. **零地板投射影／均勻柔光鐵律：**
+   - 7 張零件**嚴禁畫出投射在地板上的影子**（地面接觸陰影由 App 程式統一繪製在零件下方）。
+   - 立體感靠物體自身厚度、內壁柔和環境遮蔽（ambient occlusion）與均勻柔光呈現。
+   - **毛線球特別規則：** 必須為 `1:1` 正圓置中（四周留約 8% 均勻透明邊距），球身採柔和環狀微立體明暗、不可有單側強烈高光或底部死黑影，確保程式滾動旋轉時不穿幫。
+4. **分批產製順序：**
+   - **Step 1（先產 3 張基準圖）：** `P-01`（水碗・空）、`P-04`（飼料碗・空）、`P-07`（毛線玩具球）。
+   - **Step 2（以空碗 1:1 像素鎖定延伸 4 張狀態圖）：** `P-02`（水碗・半滿）、`P-03`（水碗・全滿）、`P-05`（飼料碗・半滿）、`P-06`（飼料碗・全滿）。
+5. **路徑對照規則：**
+   - **存檔（本批次原圖存放路徑）：** `art-assets/batches/batch-room-props-01/<filename>`
+   - **去背成品路徑（7 張零件）：** `art-assets/batches/batch-room-props-01/cutouts/<filename>`
+   - **入庫目標（Repo 相對路徑）：** `assets/scene/furniture/<filename>`（category 沿用 `"furniture"`，不覆蓋舊 `assets/scene/props/prop_*.png`；入庫時同步更新 `assets/scene/manifest.json` 與 `assets/registry/scene.registry.json`）。
+
+---
+
+### 房間道具零件總覽（共 7 張）
+
+| 進度 | 編號 | 名稱 | 去背檔尺寸 px | 房間擺放範圍（768×1376 基準：左,上,右,下） | 存檔路徑（本機完整 path + filename） | 入庫目標（Repo 相對路徑） |
+|---|---|---|---|---|---|---|
+| ✅ | P-01 | 水碗・空碗 | `512×320` | `148, 1095, 236, 1150`（寬 88×高 55） | `art-assets/batches/batch-room-props-01/furn_water_bowl__empty.png` | `assets/scene/furniture/furn_water_bowl__empty.png` |
+| ✅ | P-02 | 水碗・水一半 | `512×320` | 與 `P-01` 1:1 像素鎖定 | `art-assets/batches/batch-room-props-01/furn_water_bowl__half.png` | `assets/scene/furniture/furn_water_bowl__half.png` |
+| ✅ | P-03 | 水碗・水滿 | `512×320` | 與 `P-01` 1:1 像素鎖定 | `art-assets/batches/batch-room-props-01/furn_water_bowl__full.png` | `assets/scene/furniture/furn_water_bowl__full.png` |
+| ✅ | P-04 | 飼料碗・空碗 | `512×320` | `248, 1105, 336, 1160`（寬 88×高 55） | `art-assets/batches/batch-room-props-01/furn_food_bowl__empty.png` | `assets/scene/furniture/furn_food_bowl__empty.png` |
+| ✅ | P-05 | 飼料碗・飼料一半 | `512×320` | 與 `P-04` 1:1 像素鎖定 | `art-assets/batches/batch-room-props-01/furn_food_bowl__half.png` | `assets/scene/furniture/furn_food_bowl__half.png` |
+| ✅ | P-06 | 飼料碗・飼料滿 | `512×320` | 與 `P-04` 1:1 像素鎖定 | `art-assets/batches/batch-room-props-01/furn_food_bowl__full.png` | `assets/scene/furniture/furn_food_bowl__full.png` |
+| ✅ | P-07 | 玩具毛線球 | `512×512` | 預設 `570, 1245, 622, 1297`（直徑 52，可滾動） | `art-assets/batches/batch-room-props-01/furn_toy_ball_yarn.png` | `assets/scene/furniture/furn_toy_ball_yarn.png` |
+
+> **圖層順序建議（銜接 `#333`）：** 房間背景 → 盆栽／窗簾／跳台 → 地墊／坐墊 → **道具接觸陰影 → 水碗／飼料碗／毛線球** → 貓接觸陰影 → 貓（貓走到碗前時自然位於碗前方；若未來支援 Y-sort，依底部 y 排序更自然）。
+
+---
+
+### Step 1｜先產 3 張基準圖（空水碗＋空飼料碗＋毛線球）
+
+#### ✅ P-01｜水碗・空碗（`furn_water_bowl__empty.png`）— `512×320`（8:5 橫版）
+
+- **上傳 1：** `art-assets/batches/batch-333-room-parts/cutouts/room_bg__warm_day.png`
+- **上傳 2：** `art-assets/batches/batch-333-room-parts/cutouts/furn_plant_potted.png`
+- **存檔：** `art-assets/batches/batch-room-props-01/furn_water_bowl__empty.png`
+- **入庫目標：** `assets/scene/furniture/furn_water_bowl__empty.png`
+
+```text
+Isolated 2D children's storybook watercolor, soft gouache, and delicate warm dark-brown (#3A281E) colored-pencil modular room prop: EMPTY CERAMIC CAT WATER BOWL, matching the cozy 2.5D hand-drawn storybook aesthetic of Upload 1 (room_bg__warm_day.png) and the matte sage-ceramic glaze quality of Upload 2 (furn_plant_potted.png).
+CRITICAL GEOMETRY & PERSPECTIVE (8:5 horizontal framing, target 512x320):
+- Centered and filling ~82% of the frame with clean uniform margin, uncropped on all sides.
+- SLIGHT ELEVATED 25–30° TOP-DOWN FRONTAL PERSPECTIVE matching the wooden floor in Upload 1, showing a wide, clearly visible elliptical inner bowl opening so water levels will read unmistakably even at small mobile display sizes.
+- SHALLOW WIDE CERAMIC BOWL DESIGN WITH SHORT WOODEN FOOT RING:
+  - Exterior glaze: soft muted dusty sage-blue / misty celadon ceramic with gentle cylindrical 3D volume shading, a subtle hand-drawn tiny water-droplet emblem embossed gently on the front center, and a thick rounded smooth rim lip.
+  - Short sturdy honey-oak wooden base ring neatly supporting the bottom of the ceramic bowl for cozy 2.5D warmth.
+  - Interior: clean warm cream-ivory glazed ceramic inside wall with gentle inner ambient-occlusion curve shading, completely EMPTY of water except 1–2 tiny subtle glistening residual water droplets near the bottom center.
+LIGHTING & BACKGROUND: Uniform soft diffused studio lighting (NO harsh directional spotlight). STRICTLY NO cast shadow on the floor underneath, NO floor planks, NO cat, NO text. Isolated cleanly on a 100% pure flat solid magenta (#FF00FF) chroma-key background with crisp clean outer edges.
+```
+
+---
+
+#### ✅ P-04｜飼料碗・空碗（`furn_food_bowl__empty.png`）— `512×320`（8:5 橫版）
+
+- **上傳 1：** `art-assets/batches/batch-333-room-parts/cutouts/room_bg__warm_day.png`
+- **上傳 2：** `art-assets/batches/batch-room-props-01/furn_water_bowl__empty.png`（**等 `P-01` 產出後再上傳，鎖定與水碗成套的尺寸、透視與碗型**）
+- **存檔：** `art-assets/batches/batch-room-props-01/furn_food_bowl__empty.png`
+- **入庫目標：** `assets/scene/furniture/furn_food_bowl__empty.png`
+
+```text
+Isolated 2D children's storybook watercolor, soft gouache, and delicate warm dark-brown (#3A281E) colored-pencil modular room prop: EMPTY CERAMIC CAT FOOD BOWL designed as the matching companion set to Upload 2 (furn_water_bowl__empty.png), matching the cozy 2.5D storybook style of Upload 1 (room_bg__warm_day.png).
+CRITICAL MATCHING GEOMETRY (8:5 horizontal framing, target 512x320):
+- MATCH THE EXACT SIZE, POSITION, ELLIPTICAL RIM PERSPECTIVE (25–30° elevated frontal view), AND SHORT HONEY-OAK WOODEN BASE RING of Upload 2 (furn_water_bowl__empty.png) so both bowls look like a cohesive pair on the room floor.
+- DISTINCT COLOR & ICON FOR INSTANT RECOGNITION:
+  - Exterior glaze: warm muted terracotta-apricot / soft caramel-peach ceramic (distinct from the sage-blue water bowl even when both are empty), with a tiny subtle embossed paw-print or fish emblem on the front center and a thick rounded smooth rim lip.
+  - Interior: clean warm cream-ivory glazed ceramic inside wall with soft inner curvature shading, EMPTY of kibble except 2–3 tiny stray warm-brown kibble crumbs resting near the bottom center for charming storytelling.
+LIGHTING & BACKGROUND: Uniform soft diffused studio lighting (NO harsh side spotlight). STRICTLY NO cast shadow underneath, NO floor planks, NO cat, NO text. Isolated cleanly on a 100% pure flat solid magenta (#FF00FF) chroma-key background.
+```
+
+---
+
+#### ✅ P-07｜玩具毛線球（`furn_toy_ball_yarn.png`）— `512×512`（1:1 正圓置中，可滾動）
+
+- **上傳 1：** `art-assets/batches/batch-333-room-parts/cutouts/room_bg__warm_day.png`
+- **存檔：** `art-assets/batches/batch-room-props-01/furn_toy_ball_yarn.png`
+- **入庫目標：** `assets/scene/furniture/furn_toy_ball_yarn.png`
+
+```text
+Isolated 2D children's storybook watercolor, soft gouache, and delicate warm dark-brown (#3A281E) colored-pencil modular room toy prop: COZY HAND-WOUND YARN BALL CAT TOY, matching the warm 2.5D hand-drawn storybook palette and tactile charm of Upload 1 (room_bg__warm_day.png).
+CRITICAL ROLLABLE-SPRITE GEOMETRY (strict 1:1 square, target 512x512):
+- PERFECT SYMMETRICAL CIRCLE centered precisely at the exact center (256, 256) of the square canvas, filling ~84% of the width/height with clean uniform ~8% margin all around (NO loose dangling yarn tail sticking outside the circular silhouette, so the sprite can rotate smoothly 360° when rolling across the floor!).
+- TACTILE 2.5D YARN TEXTURE: chunky soft hand-wound wool yarn strands wrapping diagonally in overlapping criss-cross bands in a cozy warm mustard-cream and soft terracotta-coral two-tone blend (clear bold wrapping lines so rotation is visually obvious when the ball rolls!).
+- ROTATION-SAFE LIGHTING: soft, even RADIAL/CONCENTRIC volume shading (slightly warmer/brighter near the center, gently deeper softly around the entire outer edge) — STRICTLY NO strong directional top-left highlight and NO heavy dark underside shadow baked into the ball (so light never flips upside-down when rotated!).
+BACKGROUND: STRICTLY NO cast floor shadow, NO floor planks, NO cat, NO text. Isolated cleanly on a 100% pure flat solid magenta (#FF00FF) chroma-key background with crisp clean circular outer contour.
+```
+
+---
+
+### Step 2｜Step 1 三張驗收通過後，以空碗 1:1 像素鎖定延伸 4 張狀態圖
+
+#### ✅ P-02｜水碗・水一半（`furn_water_bowl__half.png`）— `512×320`（與 `P-01` 1:1 像素鎖定）
+
+- **上傳 1：** `art-assets/batches/batch-room-props-01/furn_water_bowl__empty.png`（**1:1 像素外型鎖定基準**）
+- **存檔：** `art-assets/batches/batch-room-props-01/furn_water_bowl__half.png`
+- **入庫目標：** `assets/scene/furniture/furn_water_bowl__half.png`
+
+```text
+Pixel-locked 1:1 STATE VARIANT of Upload 1 (furn_water_bowl__empty.png): HALF-FULL CAT WATER BOWL.
+CRITICAL PIXEL-LOCK RULE: Keep the ENTIRE bowl exterior, rim lip, wooden base ring, size, silhouette, camera angle, and canvas position 100% PIXEL-IDENTICAL to Upload 1 without shifting or resizing a single pixel!
+WATER LEVEL (HALF-FULL — CLEARLY READABLE AT SMALL SIZE):
+- Fill the inside of the bowl cleanly to ~50% depth with clear, translucent pastel sky-blue drinking water.
+- Clearly leave a distinct, easily visible band of dry cream-ivory inner ceramic wall exposed above the waterline (occupying the upper ~40–45% of the visible inner back wall) so "half full" is unmistakably different from "full" even at 88px width.
+- Render a crisp, delicate translucent water surface line along the inner wall with soft watercolor blue-tint refraction on the submerged lower wall and 1–2 gentle soft white surface ripple highlights.
+BACKGROUND: Keep the exact same 100% pure flat solid magenta (#FF00FF) background, NO cast shadow, NO extra objects, NO text.
+```
+
+---
+
+#### ✅ P-03｜水碗・水滿（`furn_water_bowl__full.png`）— `512×320`（與 `P-01` 1:1 像素鎖定）
+
+- **上傳 1：** `art-assets/batches/batch-room-props-01/furn_water_bowl__empty.png`（**1:1 像素外型鎖定基準**）
+- **存檔：** `art-assets/batches/batch-room-props-01/furn_water_bowl__full.png`
+- **入庫目標：** `assets/scene/furniture/furn_water_bowl__full.png`
+
+```text
+Pixel-locked 1:1 STATE VARIANT of Upload 1 (furn_water_bowl__empty.png): FULL CAT WATER BOWL.
+CRITICAL PIXEL-LOCK RULE: Keep the ENTIRE bowl exterior, rim lip, wooden base ring, size, silhouette, camera angle, and canvas position 100% PIXEL-IDENTICAL to Upload 1 without shifting or resizing a single pixel!
+WATER LEVEL (FULL — FRESH & INVITING):
+- Fill the inside of the bowl generously up to ~88–92% depth, nearly reaching the inner ceramic rim lip (leaving only a very thin crisp edge of the rim showing above the water).
+- Render fresh, clear translucent pastel sky-blue water covering almost the entire elliptical bowl opening, with gentle concentric storybook water shimmer rings, soft white specular highlight arc near the top surface, and subtle cool blue inner-wall reflection so it looks refreshingly full.
+BACKGROUND: Keep the exact same 100% pure flat solid magenta (#FF00FF) background, NO cast shadow, NO extra objects, NO text.
+```
+
+---
+
+#### ✅ P-05｜飼料碗・飼料一半（`furn_food_bowl__half.png`）— `512×320`（與 `P-04` 1:1 像素鎖定）
+
+- **上傳 1：** `art-assets/batches/batch-room-props-01/furn_food_bowl__empty.png`（**1:1 像素外型鎖定基準**）
+- **存檔：** `art-assets/batches/batch-room-props-01/furn_food_bowl__half.png`
+- **入庫目標：** `assets/scene/furniture/furn_food_bowl__half.png`
+
+```text
+Pixel-locked 1:1 STATE VARIANT of Upload 1 (furn_food_bowl__empty.png): HALF-FULL CAT FOOD BOWL.
+CRITICAL PIXEL-LOCK RULE: Keep the ENTIRE bowl exterior, rim lip, wooden base ring, size, silhouette, camera angle, and canvas position 100% PIXEL-IDENTICAL to Upload 1 without shifting or resizing a single pixel!
+KIBBLE LEVEL (HALF-FULL — CLEARLY READABLE AT SMALL SIZE):
+- Fill the lower half (~45–50% depth) inside the bowl with a flat, slightly uneven layer of cozy hand-drawn warm roasted-brown rounded cat kibble pellets, painted in the same soft watercolor + warm dark-brown (#3A281E) colored-pencil style.
+- Clearly leave a wide, unmistakable band of clean cream-ivory inner ceramic wall exposed above the kibble layer (upper ~45% of the visible inner back wall) so "half full" reads immediately even at 88px display width.
+- Add gentle soft contact shading where the kibble pellets meet the inner ceramic wall. No kibble rising above the rim.
+BACKGROUND: Keep the exact same 100% pure flat solid magenta (#FF00FF) background, NO cast shadow, NO extra objects, NO text.
+```
+
+---
+
+#### ✅ P-06｜飼料碗・飼料滿（`furn_food_bowl__full.png`）— `512×320`（與 `P-04` 1:1 像素鎖定）
+
+- **上傳 1：** `art-assets/batches/batch-room-props-01/furn_food_bowl__empty.png`（**1:1 像素外型鎖定基準**）
+- **存檔：** `art-assets/batches/batch-room-props-01/furn_food_bowl__full.png`
+- **入庫目標：** `assets/scene/furniture/furn_food_bowl__full.png`
+
+```text
+Pixel-locked 1:1 STATE VARIANT of Upload 1 (furn_food_bowl__empty.png): FULL HEAPING CAT FOOD BOWL.
+CRITICAL PIXEL-LOCK RULE: Keep the ENTIRE bowl exterior, front rim lip, wooden base ring, size, silhouette, camera angle, and canvas position 100% PIXEL-IDENTICAL to Upload 1 without shifting or resizing a single pixel!
+KIBBLE LEVEL (FULL — GENEROUS LITTLE MOUND):
+- Fill the bowl completely to the brim with cozy hand-drawn warm roasted-brown rounded cat kibble pellets, forming a gentle, appetizing little rounded mound that peeks slightly above the back rim edge while neatly tucked behind the front ceramic rim lip (creating strong 2.5D depth!).
+- Keep each pellet chunky and readable in soft storybook watercolor + warm dark-brown (#3A281E) pencil outline, with subtle warm highlights on the top pellets and soft shading between crevices.
+BACKGROUND: Keep the exact same 100% pure flat solid magenta (#FF00FF) background, NO cast shadow, NO extra objects, NO text.
+```
+
+---
+
+<a id="sec-371"></a>
+
+## 十七、#371｜無耳標準圓頭（2 張）＋小貓門與桌面小房子（3 張）（Part of #292, #370）
+
+- **來源 Issue：** [#371](https://github.com/blissjoy/shinuan/issues/371)（狀態：`CLOSED`）
+
+### [SHINUAN-ART-SIDEWALK-03-ART / HOME-DOOR-01] 無耳標準圓頭（2 張）＋小貓門與小房子（3 張）補圖規格與 Gemini Prompt 清單（Part of #292, #370）
+
+- **母單：** #292（側面走路＋正面↔側面轉身切換，Phase C）、#370（家門上鎖、貓自己出門與回家）
+- **前置資產單：** #313（標準體型零件，已合併）、#331（其他造型 28 張，已合併）、#335（房間背景與 5 種家具，已合併）
+- **裁定依據：**
+  - Part 1：`D-SW03-20`（PO：「補這一張」）；需求規格書 `tasks/SHINUAN-ART-SIDEWALK-03/art-request-earless-head/spec.md`（v2）
+  - Part 2：PO 2026-12-25（「那就請 gemini 一起畫 門跟房子吧」）；需求規格書 `tasks/SHINUAN-HOME-DOOR-01/design/art-request-door-house/spec.md`
+- **基準 SHA：** `8d2549e`（`origin/master`，Master PRD v2.1.34）
+- **角色分工：** `Dev=Claude Code / Reviewer=Codex CLI / QA=GitHub Copilot（Code Review APPROVED 後執行） / Merge 授權=PO`
+  角色變更：規格與 Prompt＝Gemini；生圖＝PO 確認後執行（Gemini 慢速產圖或網頁版）
+
+---
+
+### Part 1｜#292 無耳標準圓頭側面補圖（2 張，已完成）
+
+### 0. 前因後果與共用生圖規則（比照 #313／#331）
+
+1. **補圖原因：** #313 原版標準圓頭（`side_head__normal`）將近側尖耳直接畫在頭上；實際試拼小圓耳／簇毛耳／摺耳時，程式裁耳會造成頭頂平直切邊與殘留條紋（見 `problem_munchkin.png`）。因此補產「無耳版標準圓頭」供非尖耳基因使用，**不可覆蓋**原版 `side_head__normal__*`。
+2. **畫布與格式：** `1024×1024`（1:1 正方形）、**100% 純白底 `#FFFFFF`**（不需綠幕）；去背與轉 RGBA 8-bit PNG（`colorType: 6`）由入庫程式處理。
+3. **A/B 兩段分離法（先 A 後 B）：**
+   - **A 段（`fur_base` 灰階毛底）：** 以原版 `side_head__normal__fur_base.png` 為底，**只移除左上方近側尖耳**，頭頂到後腦改為連續飽滿的圓弧毛流；純中性灰階（0% 飽和度，`#969696`～`#EFEFEF`），無純黑、無外框線、無花紋、無地面陰影。
+   - **B 段（`linework` 純線稿）：** 待 A 段通過後，以 A 段為 1:1 輪廓基準，參考原版 `side_head__normal__linework.png` 與 `mom_exotic_cream.jpg` 的暖深棕 `#3A281E` 細色鉛筆筆觸描線；內部與背景皆為 100% 純白 `#FFFFFF`，**絕不照描原版線稿上的尖耳**。
+4. **嚴格禁止變動項目：**
+   - **維持原圖位置、大小與 3/4 朝右角度：** 臉頰、額頭陰影、鼻吻、下巴與右側輪廓不可漂移或改臉型（不可變成 `example_earless_chubby_round.png` 的圓胖正側臉，也不可改成扁臉／方吻）。
+   - **不可新增：** 眼睛、嘴巴、鬍鬚、脖子、身體、遠側耳，也不可在頭頂留下耳洞、凸起、凹陷或定位記號。
+5. **路徑對照規則（全部本機路徑已驗證存在）：**
+   - **上傳（參考圖目錄）：** `tasks/SHINUAN-ART-SIDEWALK-03/art-request-earless-head/`
+   - **存檔（本批次生圖存放路徑）：** `art-assets/batches/batch-292-stage3-variants/<filename>`
+   - **入庫目標（Repo 相對路徑）：** `assets/cats/side_walk/<filename>`（由 Claude Code 處理）
+
+---
+
+### Part 1 補圖資產總覽（共 2 張生圖）
+
+| 進度 | 順序 | Slot | 存檔路徑（本機完整 path + filename） | 入庫目標（Repo 相對路徑） | 來源 |
+|---|---|---|---|---|---|
+| ✅ | A | `side_head__normal_earless` | `art-assets/batches/batch-292-stage3-variants/side_head__normal_earless__fur_base.png` | `assets/cats/side_walk/side_head__normal_earless__fur_base.png` | Gemini（已通過 PO 驗收） |
+| ✅ | B | `side_head__normal_earless` | `art-assets/batches/batch-292-stage3-variants/side_head__normal_earless__linework.png` | `assets/cats/side_walk/side_head__normal_earless__linework.png` | Gemini（已通過 PO 驗收） |
+
+---
+
+### Step 1｜A 段：無耳標準圓頭 — 灰階毛底
+
+#### ✅ A｜無耳標準圓頭（`side_head__normal_earless`，不含耳朵）— 灰階毛底
+
+- **上傳 1（主要底圖，像素級對齊）：** `tasks/SHINUAN-ART-SIDEWALK-03/art-request-earless-head/side_head__normal__fur_base.png`
+- **上傳 2（僅參考無耳頭頂圓弧收尾，不可照抄臉型）：** `tasks/SHINUAN-ART-SIDEWALK-03/art-request-earless-head/example_earless_chubby_round.png`
+- **上傳 3（選用，整體比例與毛流基準）：** `tasks/SHINUAN-ART-SIDEWALK-03/art-request-earless-head/ANCHOR_02_side_walk_normal_grayscale.png`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_head__normal_earless__fur_base.png`
+- **入庫目標：** `assets/cats/side_walk/side_head__normal_earless__fur_base.png`
+
+```text
+Edit the first uploaded image (side_head__normal__fur_base.png) into an EARLESS version of the exact same 2D children's storybook watercolor & soft colored-pencil cat head part (facing 3/4 RIGHT).
+WHAT TO CHANGE (ONLY THE NEAR-SIDE EAR AT TOP-LEFT):
+- Completely remove the pointed cat ear on the upper-left side of the head, including its dark outer rim, inner ear hairs, thick ear-base stroke, ear-root shadow, and tufts.
+- Replace the removed ear area with a smooth, full, continuous rounded skull dome connecting naturally from the upper-left back of the head to the crown and forehead.
+- Paint soft, delicate dry-pastel / colored-pencil fur strokes following the natural rounded head flow from the forehead toward the back of the head, blending shading seamlessly with the surrounding fur (use the second image example_earless_chubby_round.png ONLY as reference for how an earless rounded crown finishes smoothly — DO NOT copy its rounder side-profile face shape or muzzle).
+- Leave ZERO ear holes, ZERO bumps, ZERO dents, ZERO flat cut edges, and ZERO ear-placement marks on the crown.
+WHAT TO KEEP PIXEL-LOCKED TO THE FIRST IMAGE (side_head__normal__fur_base.png):
+- Keep the EXACT same canvas position, scale, 3/4 right-facing angle, rounded cheeks, forehead shading, central-right nose-bridge shading, muzzle puff, chin, and right-side silhouette. Do NOT shift, resize, or reshape the head into a flat-face, chubby-round, square-muzzle, or strict 90-degree side profile.
+- STRICTLY NO ears of any kind (no near ear, no far ear), NO eyes, NO mouth, NO whiskers, NO neck, and NO body.
+SHADING & COLOR: Pure neutral grayscale only (0% saturation, #969696 to #EFEFEF, soft warm storybook fur volume matching the first image). NO pure black, NO heavy outline, NO stripes or color tint, NO cast shadow.
+CANVAS: 1024x1024 square, 100% pure solid white #FFFFFF background.
+```
+
+---
+
+### Step 2｜B 段：無耳標準圓頭 — 純線稿（須待 A 段通過後執行）
+
+#### ✅ B｜無耳標準圓頭（`side_head__normal_earless`，不含耳朵）— 純線稿
+
+- **上傳 1（剛通過的 A 段毛底，1:1 輪廓鎖定）：** `art-assets/batches/batch-292-stage3-variants/side_head__normal_earless__fur_base.png`
+- **上傳 2（線條粗細與畫法參考，上面的尖耳絕對不要描）：** `tasks/SHINUAN-ART-SIDEWALK-03/art-request-earless-head/side_head__normal__linework.png`
+- **上傳 3（選用，整體色鉛筆風格基準）：** `tasks/SHINUAN-ART-SIDEWALK-03/art-request-earless-head/mom_exotic_cream.jpg`
+- **存檔：** `art-assets/batches/batch-292-stage3-variants/side_head__normal_earless__linework.png`
+- **入庫目標：** `assets/cats/side_walk/side_head__normal_earless__linework.png`
+
+```text
+Pixel-locked 2D children's storybook colored-pencil LINEWORK ONLY overlay traced 1:1 over the first uploaded image (side_head__normal_earless__fur_base.png), keeping exact silhouette, scale, and pixel alignment (facing 3/4 RIGHT).
+Match the delicate hand-drawn warm dark-brown (#3A281E) organic colored-pencil stroke weight, airy fluffy fur contour, and tiny subtle nose outline placement of the second uploaded image (side_head__normal__linework.png) and mom_exotic_cream.jpg — EXCEPT DO NOT TRACE THE POINTED EAR from the second image!
+Instead, along the upper-left back of the head and top crown where the ear was removed, draw ONLY delicate, continuous, lightly textured fur-edge pencil strokes following the smooth rounded dome of the first image (side_head__normal_earless__fur_base.png).
+STRICTLY NO ears (no ear outline, no inner ear hairs, no ear-root crease), NO eyes, NO mouth, NO whiskers, NO neck, NO body, NO gray shading, NO color fill, and NO thick black outlines.
+Both the interior of the head and the entire background must be 100% pure solid white #FFFFFF. 1024x1024 square.
+```
+
+---
+
+### Part 1 收圖檢查條件（Claude Code 執行，見 `art-request-earless-head/spec.md` §六）
+
+1. **A 與原圖對齊：** A 與 `side_head__normal__fur_base.png` 相疊，耳朵以外的輪廓與五官位置一致；輕微整體位移或縮放可由程式校正，臉型改變則須重產。
+2. **B 與 A 貼合：** B 與 A 疊合無錯位、無雙重輪廓。
+3. **頭頂乾淨度：** 頭頂無平直切邊、無耳朵殘線或模糊補色塊（對照負例 `problem_munchkin.png`）。
+4. **多耳實拼驗證：** 接上小圓耳、簇毛耳、摺耳並套上深淺毛色後，耳根無露縫。
+5. **不覆蓋原圖：** `assets/cats/side_walk/side_head__normal__fur_base.png` 與 `side_head__normal__linework.png` 維持不變。
+
+---
+
+### Part 2｜#370 小貓門（2 張）與小房子（1 張）補圖（共 3 張）
+
+### 0. 前因後果與共用生圖規則（沿用 #335 房間畫風）
+
+1. **補圖原因（母單 #370）：**
+   - **小貓門（關／開 2 張）：** 固定於首頁房間牆角（768×1376 房間座標約左 434、上 914、右 538、下 1050，實顯約 104×136，底部貼齊踢腳板）。玩家點擊原地切換「上鎖（關門）」與「未上鎖（開門）」，因此兩張圖的**門框必須 100% 像素重合**，否則切換會跳動。門刻意小巧精緻（比貓小），不破壞房間美感。
+   - **小房子（1 張）：** 玩家於手機桌面拎起貓咪時，底部浮出的「拖進去放手就回家」圖示（約 68～92 dp，拇指大小）。因疊在各種亮、暗、花桌布上，外輪廓須清楚、縮小後仍一眼認得出是家。
+2. **畫風鎖定（沿用 #335，不另訂新風格）：**
+   - 溫馨水彩、柔和不透明水彩（gouache）加上暖深棕 `#3A281E` 的細色鉛筆線；有厚度的微立體繪本感。
+   - 均勻柔光，無單側強光；**嚴禁繪製投射到牆上或地上的陰影**（陰影由程式繪製）。
+   - 去背底色一律使用 **100% 純洋紅底 `#FF00FF`**，邊緣乾淨銳利、物件完整不裁切。
+   - **嚴禁出現：** 文字、浮水印、貓咪、鎖頭（鎖的狀態由程式另繪）、圓形底框（小房子底框由程式加）。
+3. **產製順序：**
+   - **先產 D-1（關著的小貓門）**，確認通過後再以 D-1 為 1:1 鎖定底圖編輯產出 **D-2（打開的小貓門）**。
+   - **D-3（小房子）** 可獨立產製。
+4. **路徑對照規則（參考圖路徑已驗證存在）：**
+   - **上傳（參考圖目錄）：** `tasks/SHINUAN-HOME-DOOR-01/design/art-request-door-house/`
+   - **存檔（本批次生圖存放路徑）：** `art-assets/batches/batch-370-door-house/<filename>`
+   - **入庫目標：** 由 Claude Code 於 #370 統一處理（依房間零件／UI 道具正式目錄規範）。
+
+---
+
+### Part 2 補圖資產總覽（共 3 張生圖）
+
+| 進度 | 順序 | 名稱 | 原稿尺寸 | 存檔路徑（本機完整 path + filename） | 入庫目標 | 來源 |
+|---|---|---|---|---|---|---|
+| ✅ | D-1 | 關著的小貓門 | `840 × 1100` | `art-assets/batches/batch-370-door-house/furn_cat_door__closed.png` | 由 Claude Code 處理（#370） | Gemini（已通過 PO 驗收＋完成去背） |
+| ✅ | D-2 | 打開的小貓門 | `840 × 1100` | `art-assets/batches/batch-370-door-house/furn_cat_door__open.png` | 由 Claude Code 處理（#370） | Gemini（已通過 PO 驗收＋完成去背） |
+| ✅ | D-3 | 桌面回家小房子 | `1024 × 1024` | `art-assets/batches/batch-370-door-house/prop_home_house.png` | 由 Claude Code 處理（#370） | Gemini（已通過 PO 驗收＋完成去背） |
+
+---
+
+### Step 3｜D-1：關著的小貓門（先畫此張）
+
+#### ✅ D-1｜關著的小貓門（`furn_cat_door__closed.png`，`840 × 1100`）
+
+- **上傳 1（最核心風格與木色／牆面基準）：** `tasks/SHINUAN-HOME-DOOR-01/design/art-request-door-house/room_bg__warm_day_empty.png`
+- **上傳 2（木板厚度、倒角、木紋與色鉛筆線粗細基準）：** `tasks/SHINUAN-HOME-DOOR-01/design/art-request-door-house/furn_shelf_wood.png`
+- **上傳 3（選用，僅參考房間中門的位置與小巧比例；切勿照抄暫代圖造型）：** `tasks/SHINUAN-HOME-DOOR-01/design/art-request-door-house/layout_home_door.png`
+- **存檔：** `art-assets/batches/batch-370-door-house/furn_cat_door__closed.png`
+- **入庫目標：** 由 Claude Code 處理（#370）
+
+```text
+2D children's storybook watercolor and soft opaque gouache prop illustration with delicate warm dark-brown (#3A281E) colored-pencil outlines and gentle subtle 3D beveled thickness, matching the exact art style, warm honey-oak wood tones, wood-grain brushwork, and line weight of the uploaded room background (room_bg__warm_day_empty.png) and wooden shelf (furn_shelf_wood.png).
+SUBJECT: A single charming, petite arched wooden cat door (CLOSED state), straight-on front elevation view.
+- Outer frame: A delicately crafted semicircular-arched wooden door frame with gentle beveled inner and outer edges, warm honey-oak wood grain matching the shelf and window frame, and a completely FLAT, STRAIGHT, HORIZONTAL bottom edge designed to sit flush against a room baseboard.
+- Inner door panel (CLOSED): A snug, closed swinging wooden arched door leaf recessed slightly inside the frame, showing warm vertical wooden plank seams, a tiny rounded wooden doorknob on the right side (plus a subtle carved tiny cat-paw motif on the upper center), clearly readable as a SOLID CLOSED door even when scaled down to 104x136 pixels.
+- Proportions: Petite, delicate, and refined (aspect ratio approx 840x1100 portrait), NOT chunky or heavy.
+LIGHTING & COMPOSITION: Even, soft, diffuse warm indoor light (NO harsh directional side lighting). STRICTLY NO cast shadows on the wall or floor. Centered with generous clean margin on all sides so the entire door is 100% intact and uncropped.
+BACKGROUND: 100% pure solid flat magenta chroma-key background (#FF00FF), crisp clean outer silhouette with zero magenta spill on the wood.
+STRICTLY NO padlock, NO lock icon, NO wall, NO floor, NO baseboard, NO cat, NO text, NO watermark.
+```
+
+---
+
+### Step 4｜D-2：打開的小貓門（須待 D-1 通過後，以 D-1 為底圖編輯）
+
+#### ✅ D-2｜打開的小貓門（`furn_cat_door__open.png`，`840 × 1100`）
+
+- **上傳 1（剛通過的 D-1 關著的小貓門，門框 1:1 像素鎖定）：** `art-assets/batches/batch-370-door-house/furn_cat_door__closed.png`
+- **上傳 2（木紋與線條風格參考）：** `tasks/SHINUAN-HOME-DOOR-01/design/art-request-door-house/furn_shelf_wood.png`
+- **存檔：** `art-assets/batches/batch-370-door-house/furn_cat_door__open.png`
+- **入庫目標：** 由 Claude Code 處理（#370）
+
+```text
+Edit the first uploaded image (furn_cat_door__closed.png) from CLOSED state to OPEN state while keeping the ENTIRE outer arched wooden door frame 100% PIXEL-LOCKED.
+WHAT TO KEEP 100% IDENTICAL TO THE FIRST IMAGE:
+- Keep the exact same canvas size, position, outer silhouette, arched wooden door frame, flat horizontal bottom edge, beveled thickness, warm honey-oak wood grain, highlights, and warm dark-brown (#3A281E) colored-pencil outline. ZERO shift, ZERO resize, ZERO redraw of the outer frame.
+WHAT TO CHANGE (ONLY INSIDE THE DOOR FRAME OPENING):
+- Swing the inner wooden door panel INWARD (hinged on the left inner edge, angled inward at about 55 to 65 degrees in gentle perspective), staying 100% INSIDE the arched frame opening — do NOT let the door leaf protrude outside the outer frame.
+- Fill the dark open doorway space behind the inward-open door with a soft, cozy, uniform warm dark-brown interior watercolor wash (#3B281E to #4E3628), subtly darker toward the back. STRICTLY NO outdoor scenery, NO sky, NO grass, NO sunlight beam, NO exterior objects (this sprite is shared by both day and night rooms).
+- Make the contrast between the warm dark-brown open passage and the angled inward-open wooden door leaf unmistakably clear even when scaled down to 104x136 pixels, so players instantly distinguish OPEN from CLOSED.
+LIGHTING & BACKGROUND: Same even soft diffuse light, STRICTLY NO cast shadows outside the frame, 100% pure solid flat magenta background (#FF00FF), clean edges. STRICTLY NO padlock, NO lock icon, NO cat, NO text, NO watermark.
+```
+
+---
+
+### Step 5｜D-3：桌面回家小房子（可獨立產製）
+
+#### ✅ D-3｜桌面回家小房子（`prop_home_house.png`，`1024 × 1024`）
+
+- **上傳 1（最核心房間牆面、窗框與暖色調基準）：** `tasks/SHINUAN-HOME-DOOR-01/design/art-request-door-house/room_bg__warm_day_empty.png`
+- **上傳 2（木質厚度、色鉛筆線與繪本微立體感基準）：** `tasks/SHINUAN-HOME-DOOR-01/design/art-request-door-house/furn_shelf_wood.png`
+- **上傳 3（同風格房間物件參考）：** `tasks/SHINUAN-HOME-DOOR-01/design/art-request-door-house/furn_food_bowl__full.png`
+- **存檔：** `art-assets/batches/batch-370-door-house/prop_home_house.png`
+- **入庫目標：** 由 Claude Code 處理（#370）
+
+```text
+2D children's storybook watercolor and soft opaque gouache icon illustration with clear warm dark-brown (#3A281E) colored-pencil outlines and cozy subtle 3D depth, matching the exact warm storybook aesthetic of the uploaded room background (room_bg__warm_day_empty.png), wooden shelf (furn_shelf_wood.png), and ceramic bowl (furn_food_bowl__full.png).
+SUBJECT: A single charming, rounded, cozy miniature wooden cottage / home house icon, straight-on front view.
+- Roof: A welcoming, softly rounded pitched storybook roof in warm terracotta-cinnamon wood tones with gentle thickness and cozy overhanging eaves, plus a small cute rounded chimney on one side.
+- Walls: Warm cream-ivory stucco walls matching the room wall tone, framed by warm honey-oak wooden corner beams.
+- Front Door: Centered on the front wall is a matching arched wooden cat door (same arched honey-oak style as the home room's cat door), slightly open and radiating a soft, inviting warm golden-amber indoor glow right inside the doorway — evoking the comforting feeling of "coming home" (keep the glow cleanly contained inside the doorway and house silhouette, no messy outer halo).
+- Readability at small size: Keep the overall silhouette clean, simple, rounded, and iconic with a slightly bolder, crisp warm dark-brown (#3A281E) outer contour so the roof and glowing arched doorway stay unmistakably clear even when scaled down to 68 dp over bright, dark, or busy phone wallpapers.
+COMPOSITION & BACKGROUND: Centered in a 1024x1024 square canvas with about 6% clean padding around all four edges (uncropped). Even soft diffuse light, STRICTLY NO cast shadow, NO circular badge frame, NO grass patch or ground base, NO emoji flatness, NO cat, NO text, NO watermark.
+BACKGROUND: 100% pure solid flat magenta chroma-key background (#FF00FF), crisp clean edges with zero magenta halo.
+```
+
+---
+
+### Part 2 收圖檢查條件（Claude Code 執行，見 `art-request-door-house/spec.md` §六）
+
+1. **門框重合：** D-1（關）與 D-2（開）相疊，門框無位移或雙重輪廓。
+2. **房間融合：** 放進白天與晚上的房間，門底貼齊踢腳板，畫風與跳台、窗戶一致。
+3. **小尺寸辨識：** 縮到實際大小（`104 × 136`），關著、打開可一眼分辨。
+4. **桌布適應度：** 小房子縮到 `68～92 dp` 放在亮、暗、花的桌布上皆清楚可辨。
+5. **去背乾淨度：** 去背後無洋紅色邊。
