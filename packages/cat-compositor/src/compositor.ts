@@ -37,7 +37,7 @@ import {
   type SideSlotName,
   type SlotName,
 } from './constants';
-import { brightensHead, headTone, liftedNoseColor } from './display-colors';
+import { brightensHead, faceLineColor, headTone, liftedNoseColor, recolorFaceLine } from './display-colors';
 import { HEAD_FRAY_UNTIL, chinFadeMask, fadesChin, fraysPose, fraysSide, furEdgeMask, placeSidePatch, silhouetteDistance } from './mask-edges';
 import {
   buildCacheKeyPayload,
@@ -799,6 +799,7 @@ function buildCatCompositor(
           irisLeft: shadedLut(parseHex(irisLeftHex, 'iris')),
           irisRight: shadedLut(parseHex(irisRightHex, 'iris')),
           furBase: calicoLuts ? parseHex(PATTERN_WHITE_HEX, 'PATTERN_WHITE_HEX') : primary,
+          eyeLine: faceLineColor('eyes', pattern, appearance.colorParams),
         }),
       );
     }
@@ -888,8 +889,10 @@ interface SideLuts {
   readonly nose: ColorLut;
   readonly irisLeft: ColorLut;
   readonly irisRight: ColorLut;
-  /** 毛底色：三花為白色，其餘為主色；決定閉眼線稿是否提亮。 */
+  /** 毛底色：三花為白色，其餘為主色；閉眼線未啟用換色時，決定閉眼線稿是否提亮。 */
   readonly furBase: Rgb255;
+  /** 閉眼線的顯示色；`null` 表示不啟用。 */
+  readonly eyeLine: Rgb255 | null;
 }
 
 /**
@@ -990,7 +993,7 @@ function composeSideSlots(
     slot_side_ear_far_left: fur('side_ear_far', variants.ears, true),
     slot_side_eye_open_right: eye(luts.irisLeft, luts.irisRight),
     slot_side_eye_open_left: eye(luts.irisRight, luts.irisLeft),
-    slot_side_eye_closed: closedEye(closed, luts.furBase),
+    slot_side_eye_closed: closedEye(closed, luts.furBase, luts.eyeLine),
     slot_side_torso: fur('side_torso', torso),
     slot_side_arm_near: fur('side_arm_near', limb),
     slot_side_arm_far: fur('side_arm_far', limb),
@@ -1005,8 +1008,12 @@ function composeSideSlots(
   };
 }
 
-/** 側面閉眼線稿：深色毛提亮 RGB（透明度不變），其餘原樣複製（M-292-21）。 */
-function closedEye(line: RgbaImage, fur: Rgb255): RgbaImage {
+/**
+ * 側面閉眼線稿：深色毛改用閉眼線的顯示色（M-395-3、M-395-6）。
+ * 未啟用時（重點色、三花、玳瑁與較淺的主色）沿用 M-292-21：深色毛提亮 RGB，其餘原樣複製。透明度都不變。
+ */
+function closedEye(line: RgbaImage, fur: Rgb255, eyeLine: Rgb255 | null): RgbaImage {
+  if (eyeLine) return recolorFaceLine(line, eyeLine);
   const data = line.data.slice();
   if (0.2126 * fur.r + 0.7152 * fur.g + 0.0722 * fur.b < SIDE_CLOSED_EYE_DARK_LUMA) {
     for (let i = 0; i < data.length; i++) {

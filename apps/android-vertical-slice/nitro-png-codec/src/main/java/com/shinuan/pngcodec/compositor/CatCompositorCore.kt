@@ -18,6 +18,9 @@ class PreparedCat internal constructor(
   internal val pawSecondLut: ColorLut?,
   internal val irisLeftHex: String,
   internal val irisRightHex: String,
+  /** 嘴線與閉眼線（含側面）的顯示色；null 表示不啟用。 */
+  internal val mouthLine: Rgb255?,
+  internal val eyeLine: Rgb255?,
 )
 
 internal class CalicoLuts(val white: ColorLut, val a: ColorLut, val b: ColorLut)
@@ -63,6 +66,8 @@ class CatCompositorCore(val pool: CatAssetPool) {
       shadedLut(nose), noseSecondary?.let { shadedLut(it) },
       shadedLut(paw), pawSecondary?.let { shadedLut(it) },
       iris.first, iris.second,
+      DisplayColors.mouthLine(resolved.coatPattern, primary),
+      DisplayColors.eyeLine(resolved.coatPattern, primary),
     )
   }
 

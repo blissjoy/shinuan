@@ -1,20 +1,23 @@
 /**
- * 合成時的顯示色（#391，裁定 M-391-4 方案 B）：深色貓的鼻頭會融入毛色，因此只在上色時提亮。
- * 不改遺傳資料與存檔。Kotlin 對應檔為 `DisplayColors.kt`，兩份須同步。
+ * 合成時的顯示色（#391，裁定 M-391-4 方案 B）：深色貓的鼻頭會融入毛色，因此只在上色時提亮；
+ * 嘴線與閉眼線同理（裁定 M-395-3、M-395-6）。不改遺傳資料與存檔。Kotlin 對應檔為 `DisplayColors.kt`，兩份須同步。
  */
 
 import type { PetAppearance } from '../../contracts/src/index';
 import { PATTERN_WHITE_HEX } from './constants';
-import { parseHex, type Rgb255 } from './raster';
+import { parseHex, type Rgb255, type RgbaImage } from './raster';
 
 /** 口鼻處毛色亮度低於此值才啟用。 */
 export const DARK_FACE_LUMA = 90;
-/** 鼻頭與口鼻處毛色的最小亮度差。 */
+/** 鼻頭、臉部線條與口鼻處毛色的最小亮度差。 */
 export const DARK_FACE_CONTRAST = 45;
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
 const luma = (r: number, g: number, b: number): number => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+const toHex = (c: Rgb255 | null): string | null =>
+  c && `#${[c.r, c.g, c.b].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase()}`;
 
 /** 提亮到目標亮度：先等比放大以保留色相，到頂仍不足時再混入白色。 */
 function lift(c: Rgb255, target: number): Rgb255 {
@@ -66,8 +69,65 @@ export function liftedNoseHex(
   colors: PetAppearance['colorParams'],
   noseHex: string,
 ): string | null {
-  const c = liftedNoseColor(coatPattern, colors, noseHex);
-  return c && `#${[c.r, c.g, c.b].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+  return toHex(liftedNoseColor(coatPattern, colors, noseHex));
+}
+
+/** 線稿中亮度低於此值、且紅色沒有明顯高於綠色的像素才是線條；舌頭與口腔是半透明正紅，亮度也低，不得換色（裁定 M-395-6）。 */
+export const FACE_LINE_DARK_LUMA = 80;
+export const FACE_LINE_RED_EXCESS = 64;
+
+/** 臉部線條的種類：嘴線、閉眼線（含側面）。 */
+export type FaceLineKind = 'mouth' | 'eyes';
+
+/**
+ * 不套用線條換色的花色（裁定 M-395-6）；要調整哪個花色啟用，只改這裡與 Kotlin 的同名表。
+ * 燕尾的嘴落在白口鼻上，本來就清楚；重點色、三花、玳瑁提亮後反而變淡。沒有列出的花色兩種線都依主色判斷。
+ */
+const FACE_LINE_EXCLUDED: Readonly<Record<string, readonly FaceLineKind[]>> = {
+  bicolor_tuxedo: ['mouth'],
+  colorpoint: ['mouth', 'eyes'],
+  calico: ['mouth', 'eyes'],
+  tortoiseshell: ['mouth', 'eyes'],
+};
+
+/**
+ * 嘴線或閉眼線的顯示色；`null` 表示不啟用，呼叫端照用原線稿。
+ * 主色夠深才啟用，顏色為提亮後的主色。`coatPattern` 須為解析後的花色。
+ */
+export function faceLineColor(
+  kind: FaceLineKind,
+  coatPattern: string,
+  colors: PetAppearance['colorParams'],
+): Rgb255 | null {
+  if (FACE_LINE_EXCLUDED[coatPattern]?.includes(kind) || !HEX.test(colors.primaryHex)) return null;
+  const fur = parseHex(colors.primaryHex, 'face');
+  const furLuma = luma(fur.r, fur.g, fur.b);
+  return furLuma < DARK_FACE_LUMA ? lift(fur, furLuma + DARK_FACE_CONTRAST) : null;
+}
+
+/** {@link faceLineColor} 的色碼形式（`#RRGGBB` 大寫），供快取識別使用。 */
+export function faceLineHex(
+  kind: FaceLineKind,
+  coatPattern: string,
+  colors: PetAppearance['colorParams'],
+): string | null {
+  return toHex(faceLineColor(kind, coatPattern, colors));
+}
+
+/** 線稿換色：只換線條像素的 RGB，透明度不變。`color` 為 `null` 時原樣回傳；換色時另建新圖，不改動素材。 */
+export function recolorFaceLine(line: RgbaImage, color: Rgb255 | null): RgbaImage {
+  if (!color) return line;
+  const data = line.data.slice();
+  for (let i = 0; i < data.length; i += 4) {
+    const r = data[i]!;
+    const g = data[i + 1]!;
+    // 亮度用整數比較：浮點加總會讓灰 80 變成 79.99…，誤判為線條。
+    if (2126 * r + 7152 * g + 722 * data[i + 2]! >= FACE_LINE_DARK_LUMA * 10000 || r - g >= FACE_LINE_RED_EXCESS) continue;
+    data[i] = color.r;
+    data[i + 1] = color.g;
+    data[i + 2] = color.b;
+  }
+  return { width: line.width, height: line.height, data };
 }
 
 /** 毛色亮度達此值才算淺色；橘、灰、深色不受影響。 */
