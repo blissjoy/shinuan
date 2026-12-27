@@ -573,12 +573,7 @@ class CatOverlayService : Service() {
 
   private fun screenBounds(): Rect {
     val wm = windowManager ?: (getSystemService(Context.WINDOW_SERVICE) as WindowManager)
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-      Rect(wm.currentWindowMetrics.bounds)
-    } else {
-      val dm = resources.displayMetrics
-      Rect(0, 0, dm.widthPixels, dm.heightPixels)
-    }
+    return screenBoundsOf(this, wm)
   }
 
   private fun applyPowerSave() {
@@ -726,6 +721,15 @@ class CatOverlayService : Service() {
     super.onDestroy()
   }
 }
+
+/** 引擎與格線預覽（#395）共用的螢幕範圍。 */
+internal fun screenBoundsOf(context: Context, wm: WindowManager): Rect =
+  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+    Rect(wm.currentWindowMetrics.bounds)
+  } else {
+    val dm = context.resources.displayMetrics
+    Rect(0, 0, dm.widthPixels, dm.heightPixels)
+  }
 
 /** 貓視窗上緣 y（px）；[liftPx] 為轉身小跳的外加高度，向上為正。 */
 internal fun catWindowTop(footY: Float, liftPx: Float, sizePx: Int): Int =

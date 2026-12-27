@@ -8,14 +8,18 @@ import android.graphics.PixelFormat
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 
 /**
  * 格線預覽（D2）：5 秒半透明方塊框線（Widget、App 格線、Dock），結束自動移除。
  *
- * 視窗旗標固定為 FLAG_NOT_TOUCHABLE | FLAG_NOT_FOCUSABLE | FLAG_LAYOUT_IN_SCREEN，絕不阻擋觸控。
+ * 視窗旗標固定為 FLAG_NOT_TOUCHABLE | FLAG_NOT_FOCUSABLE | FLAG_LAYOUT_IN_SCREEN | FLAG_LAYOUT_NO_LIMITS，絕不阻擋觸控。
  * 這是唯一允許 FLAG_NOT_TOUCHABLE 的視窗；互動貓咪視窗絕不可加此旗標。
+ *
+ * 框線上緣必須等於引擎的落腳線（#395）：以 [screenBoundsOf]（與引擎相同）的尺寸計算，不用 View 尺寸；
+ * 版面旗標與貓視窗相同（FLAG_LAYOUT_IN_SCREEN、FLAG_LAYOUT_NO_LIMITS），兩者座標原點一致，含導覽列區域。
  */
 class GridCalibrationOverlay(private val context: Context) {
   companion object {
@@ -32,16 +36,18 @@ class GridCalibrationOverlay(private val context: Context) {
   fun show(presetId: String) {
     dismiss()
     val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    val v = GridView(context, PerchGrid.createPlatforms(PerchPreset.fromId(presetId)))
+    val screen = screenBoundsOf(context, wm)
+    val v = GridView(context, PerchGrid.createPlatforms(PerchPreset.fromId(presetId)), screen.width(), screen.height())
     val params = WindowManager.LayoutParams(
-      WindowManager.LayoutParams.MATCH_PARENT,
-      WindowManager.LayoutParams.MATCH_PARENT,
+      screen.width(),
+      screen.height(),
       WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
       WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-        WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+        WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+        WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
       PixelFormat.TRANSLUCENT,
-    )
+    ).apply { gravity = Gravity.TOP or Gravity.START }
     try {
       wm.addView(v, params)
     } catch (e: Exception) {
@@ -61,7 +67,12 @@ class GridCalibrationOverlay(private val context: Context) {
     runCatching { windowManager?.removeViewImmediate(v) }.onFailure { Log.w(TAG, "移除格線預覽失敗：${it.message}") }
   }
 
-  private class GridView(context: Context, private val platforms: List<PerchPlatform>) : View(context) {
+  private class GridView(
+    context: Context,
+    private val platforms: List<PerchPlatform>,
+    private val screenW: Int,
+    private val screenH: Int,
+  ) : View(context) {
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
       style = Paint.Style.STROKE
       strokeWidth = 2f * resources.displayMetrics.density
@@ -69,8 +80,6 @@ class GridCalibrationOverlay(private val context: Context) {
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
 
     override fun onDraw(canvas: Canvas) {
-      val w = width.toFloat()
-      val h = height.toFloat()
       val dh = 12f * resources.displayMetrics.density // 上緣下方繪出示意厚度
       for (p in platforms) {
         if (!p.enabled) continue
@@ -81,12 +90,17 @@ class GridCalibrationOverlay(private val context: Context) {
         }
         stroke.color = (color and 0x00FFFFFF) or (0x99 shl 24) // 半透明框線
         fill.color = (color and 0x00FFFFFF) or (0x33 shl 24)
-        val l = p.x1Norm * w + 2f
-        val r = p.x2Norm * w - 2f
-        val top = p.yNorm * h
-        canvas.drawRect(l, top, r, top + dh, fill)
-        canvas.drawRect(l, top, r, top + dh, stroke)
+        val box = calibrationBox(p, screenW, screenH)
+        canvas.drawRect(box.left, box.top, box.right, box.top + dh, fill)
+        canvas.drawRect(box.left, box.top, box.right, box.top + dh, stroke)
       }
     }
   }
 }
+
+/** 預覽框在螢幕座標上的左右緣與上緣（px）。 */
+internal data class CalibrationBox(val left: Float, val top: Float, val right: Float)
+
+/** [CalibrationBox.top] 即引擎的落腳線（yNorm × 螢幕高）；左右各內縮 2 px 讓相鄰框線分開。 */
+internal fun calibrationBox(p: PerchPlatform, screenW: Int, screenH: Int): CalibrationBox =
+  CalibrationBox(p.x1Norm * screenW + 2f, p.yNorm * screenH, p.x2Norm * screenW - 2f)
