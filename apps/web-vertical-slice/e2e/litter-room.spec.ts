@@ -126,3 +126,36 @@ for (const width of [320, 360, 390]) {
     watch.assertClean();
   });
 }
+
+for (const [width, height] of [[320, 480], [320, 568], [320, 640], [320, 844], [360, 640], [390, 844], [480, 900], [900, 700]] as const) {
+  test(`命名彈窗：${width}×${height} 出現錯誤訊息時，訊息與確定按鈕完整可見、可點（#395）`, async ({ page }) => {
+    const watch = new ConsoleWatch(page);
+    await openParents(page);
+    await pickPairAndConfirm(page);
+    await selectSeed(page, 'vs-core-001');
+    await birthAndWaitCards(page);
+    await litterPickCat(page, 0);
+    await page.setViewportSize({ width, height });
+    await page.getByTestId('btn-adopt').click();
+    const modal = page.getByTestId('naming-modal');
+    await expect(modal).toBeVisible();
+
+    for (const name of ['', '一二三四五六七八九十一二三']) {
+      await page.getByTestId('name-input').fill(name);
+      // 直接觸發點擊，不讓測試工具代為捲動，否則按鈕被裁也會通過
+      await page.getByTestId('btn-confirm-name').evaluate((el: HTMLElement) => el.click());
+      await expect(page.getByTestId('name-error')).toBeVisible();
+      // 視窗放得下整張卡片時，標題也要同時看得到；放不下時至少看得到訊息與按鈕
+      const ids = height >= 568 ? ['naming-title', 'name-error', 'btn-confirm-name'] : ['name-error', 'btn-confirm-name'];
+      for (const id of ids) {
+        // ratio 會扣掉卡片與房間裁掉的部分
+        await expect(page.getByTestId(id), `${id}「${name}」`).toBeInViewport({ ratio: 0.99 });
+      }
+      if (process.env['NAMING_SHOT_DIR']) await page.screenshot({ path: `${process.env['NAMING_SHOT_DIR']}/${width}x${height}-${name.length}.png` });
+    }
+    await page.getByTestId('name-input').fill('奶茶');
+    await page.getByTestId('btn-confirm-name').click();
+    await expect(page.getByTestId('screen-home')).toBeVisible();
+    watch.assertClean();
+  });
+}

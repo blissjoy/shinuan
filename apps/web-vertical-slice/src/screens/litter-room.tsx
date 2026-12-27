@@ -369,11 +369,14 @@ export function NamingModal({ kitten, name, error, showSibling, onName, onBack, 
   const card = { gender: kitten.kitten.genetics.gender };
   const isFemale = card.gender === 'female';
   const modalRef = useRef<HTMLDivElement>(null);
+  const confirmRef = useRef<HTMLButtonElement>(null);
   // 進入本畫面時視窗可能停在捲下去的位置，把整張命名卡捲進視窗；錯誤訊息出現使卡片長高時再做一次。
   useLayoutEffect(() => {
     const el = modalRef.current;
     if (el === null) return;
     el.scrollIntoView({ block: el.offsetHeight <= window.innerHeight ? 'nearest' : 'start' });
+    // 視窗太矮、卡片仍需內部捲動時，錯誤訊息與確定按鈕要留在看得到的位置。
+    if (shown !== null) confirmRef.current?.scrollIntoView({ block: 'nearest' });
   }, [shown]);
   return (
     <div className="litter-backdrop" data-testid="naming-modal-backdrop">
@@ -429,6 +432,7 @@ export function NamingModal({ kitten, name, error, showSibling, onName, onBack, 
             先再看看
           </button>
           <button
+            ref={confirmRef}
             type="button"
             className={`btn btn-primary ${pairClass('button.primary')}`}
             onClick={() => {

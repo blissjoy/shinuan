@@ -1150,6 +1150,14 @@ select {
   gap: var(--space-gap);
 }
 
+/* 直式手機畫面：房間依比例變矮，錯誤訊息出現後放不下整張卡片，改以整個視窗為範圍（#395） */
+@media (max-aspect-ratio: 7 / 10) {
+  .litter-backdrop {
+    position: fixed;
+    z-index: 30;
+  }
+}
+
 /* 窄視窗放不下時換行，不得撐出卡片（#395） */
 .litter-name-row,
 .litter-modal-actions {
