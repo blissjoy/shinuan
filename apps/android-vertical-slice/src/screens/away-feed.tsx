@@ -62,6 +62,8 @@ export function AwayFeed(props: {
         {props.notificationDenied ? (
           <Text style={ui.secondary} testID="overlay-notification-denied">通知未授權，請回 App 點「叫牠回家」</Text>
         ) : null}
+        {/* 提示字放在兩個碗上方：懸浮貓一開始停在畫面右側約 35% 高度，放在下面會被牠蓋住（#395）。 */}
+        <Text style={s.feedback} testID="away-feedback" accessibilityLiveRegion="polite">{home.feedback ?? ' '}</Text>
         <View style={s.columns}>
           {BOWLS.map(({ id, name }) => {
             const label = `${name}：${LEVEL_TEXT[levels[id]]}`;
@@ -73,7 +75,6 @@ export function AwayFeed(props: {
             );
           })}
         </View>
-        <Text style={s.feedback} testID="away-feedback" accessibilityLiveRegion="polite">{home.feedback ?? ' '}</Text>
       </View>
       {panel === null ? null : <BowlPanelCard panel={panel} onButton={props.onBowlButton} />}
       {props.notice !== null ? <ErrorBox message={props.notice} testID="home-notice" /> : null}

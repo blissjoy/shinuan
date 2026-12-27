@@ -68,6 +68,12 @@ describe('放養畫面', () => {
     expect(found.get('home-notice')).toMatchObject({ message: '儲存失敗，請再試一次' });
   });
 
+  it('提示字排在兩個碗上方，避開懸浮貓的起始位置（#395）', () => {
+    const ids = [...render().found.keys()];
+    expect(ids.indexOf('away-feedback')).toBeGreaterThan(ids.indexOf('overlay-away-text'));
+    expect(ids.indexOf('away-feedback')).toBeLessThan(ids.indexOf('away-food_bowl'));
+  });
+
   it('需要確認時可確認或取消；首頁開著的一般面板不帶過來', () => {
     const { found, on } = render({ home: { ...idle, bowlPanel: { bowl: 'food', confirm: 'fill' } } });
     found.get('btn-bowl-confirm')?.onPress();
