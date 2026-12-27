@@ -1158,7 +1158,7 @@ select {
 }
 
 .litter-name-row .text-input {
-  flex: 1 1 8em;
+  flex: 1 1 calc(var(--font-body-size) * 8);
   min-width: 0;
   box-sizing: border-box;
 }
