@@ -163,13 +163,14 @@ class PosePointTest {
 
   @Test fun faceLinesMatchTypeScript() {
     writeReferences("writes face line references", "SHINUAN_LINE_REFERENCE")
-    val dirs = listOf("exotic_flat_face", "shared_variants").map {
-      File("../../../assets/cats/$it").absoluteFile.normalize()
-    }
+    // 要用正式的母片來源：GoldenPixelTest 的版本不含嘴與鬍鬚，卡片會少畫這兩層。
+    val masters = listOf("shared_variants", "exotic_flat_face").flatMap {
+      File("../../../assets/cats/$it").absoluteFile.normalize().listFiles().orEmpty().toList()
+    }.associateBy { it.name }
     val sideFiles = File("../../../assets/cats/side_rig").absoluteFile.normalize()
       .listFiles { f -> f.extension == "png" }.orEmpty().associateBy { it.nameWithoutExtension }
     val side = SideAssetPool(sideFiles.keys, 512) { GoldenPixelTest.decodePng(sideFiles.getValue(it)) }
-    NativeCompositorEngine(GoldenPixelTest.DecodingMasterSource(dirs)).use { engine ->
+    NativeCompositorEngine(DecodingMasterSource(masters.keys) { GoldenPixelTest.decodePng(masters.getValue("$it.png")) }).use { engine ->
       for ((id, coat, primary, secondary) in lineCases) {
         val cat = CatAppearance("flat_face", "small_round", "big_round", "chubby", "short_bobtail", coat!!, "amber",
           primary!!, secondary)
