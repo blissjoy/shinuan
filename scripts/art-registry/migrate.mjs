@@ -10,6 +10,7 @@
 //
 // S2a 範圍：build 由 runtime 清冊與實際檔案匯入；有 --dropbox-root（或環境變數 SHINUAN_ART_RAW_ROOT）時，
 // 再以 Dropbox 原圖雜湊索引回填 rawPath／rawSha256／rawStage，並把比對報告寫到 --report-dir（migrate-report.md）。
+// 部分批次已移出 Dropbox：--archive-root 指定封存區，Dropbox 找不到時依 curated 的 archivedDirs 對應改讀，rawPath 不變（#395）。
 // 沒有 Dropbox 根時維持 S1 行為（來源欄位全標 unknown）。有 --antigravity-extract 時一併解析 Antigravity 封存並套用 S3b（須同時給 --antigravity-zip、--antigravity-sha256-list、--dropbox-root），另寫 antigravity-linkage-report.md。
 
 import { execFile } from 'node:child_process';
@@ -30,6 +31,7 @@ import {
   literalCheck,
 } from './fs-safe.mjs';
 import { buildPlan } from './build-plan.mjs';
+import { withArchiveFallback } from './dropbox-index.mjs';
 import { renderLinkageReport } from './s3b.mjs';
 import { renderTraceReport } from './s4b.mjs';
 import { renderBlockedReport } from './evidence.mjs';
@@ -40,6 +42,7 @@ const DEFAULT_REPO_ROOT = resolve(SCRIPT_DIR, '..', '..');
 const VALUE_OPTIONS = new Set([
   '--as-of',
   '--dropbox-root',
+  '--archive-root',
   '--antigravity-extract',
   '--antigravity-zip',
   '--antigravity-sha256-list',
@@ -49,7 +52,7 @@ const VALUE_OPTIONS = new Set([
 ]);
 const FLAG_OPTIONS = new Set(['--i-know-this-is-a-test']);
 
-const USAGE = '用法：migrate.mjs <build|check> --as-of YYYY-MM-DD [--dropbox-root <路徑>] [--antigravity-extract <路徑>] [--antigravity-zip <路徑>] [--antigravity-sha256-list <路徑>] [--report-dir <路徑>]';
+const USAGE = '用法：migrate.mjs <build|check> --as-of YYYY-MM-DD [--dropbox-root <路徑>] [--archive-root <路徑>] [--antigravity-extract <路徑>] [--antigravity-zip <路徑>] [--antigravity-sha256-list <路徑>] [--report-dir <路徑>]';
 
 /** @param {string[]} argv */
 export function parseArgs(argv) {
@@ -182,6 +185,7 @@ export async function main(argv, deps = {}) {
     const dropbox = opts['--dropbox-root'] ?? process.env.SHINUAN_ART_RAW_ROOT;
     for (const [flag, label] of [
       ['--dropbox-root', 'Dropbox 根目錄'],
+      ['--archive-root', '封存根目錄'],
       ['--antigravity-extract', 'Antigravity 解壓目錄'],
       ['--report-dir', '報告目錄'],
     ]) {
@@ -190,6 +194,7 @@ export async function main(argv, deps = {}) {
       await assertRootSafe(io, String(v), label, { allowUserProfile: false, mustExist: flag !== '--report-dir' });
       if (flag !== '--report-dir') readRoots.push(resolve(String(v)));
     }
+    if (opts['--archive-root'] !== undefined && dropbox === undefined) throw new ExitError(EXIT_INPUT, '--archive-root 必須搭配 --dropbox-root');
     // 預審 R1 N8：zip 與 .sha256.txt 只放行這兩個確切檔案；所在目錄仍做圍堵檢查，但不加入讀取根
     /** @type {string[]} */
     const readFiles = [];
@@ -226,7 +231,12 @@ export async function main(argv, deps = {}) {
     const loaded = loadStatic();
     const { schema, ajv, validate } = loaded;
     const curated = deps.curated ?? loaded.curated;
-    const plan = await buildPlan({ fs, repoRoot, schema, curated, dropboxRoot: dropbox === undefined ? null : resolve(String(dropbox)), gitShow: deps.gitShow ?? realGitShow(repoRoot), antigravity, asOf: opts['--as-of'] === undefined ? null : String(opts['--as-of']) });
+    // 已封存的批次：Dropbox 沒有時改讀封存根（#395）
+    const planFs =
+      opts['--archive-root'] === undefined
+        ? fs
+        : withArchiveFallback(fs, { dropboxRoot: resolve(String(dropbox)), archiveRoot: resolve(String(opts['--archive-root'])), map: curated.archivedDirs?.map ?? {} });
+    const plan = await buildPlan({ fs: planFs, repoRoot, schema, curated, dropboxRoot: dropbox === undefined ? null : resolve(String(dropbox)), gitShow: deps.gitShow ?? realGitShow(repoRoot), antigravity, asOf: opts['--as-of'] === undefined ? null : String(opts['--as-of']) });
     const validateDoc = (/** @type {string} */ name, /** @type {any} */ doc) => {
       if (!validate(doc)) throw new ExitError(EXIT_FINDING, `${name} 未通過 schema 驗證：${ajv.errorsText(validate.errors, { dataVar: 'doc' }).slice(0, 600)}`);
     };

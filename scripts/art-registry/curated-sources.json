@@ -119,6 +119,25 @@
       "art-assets/batches/batch-10/cutouts"
     ]
   },
+  "archivedDirs": {
+    "provenance": "#395：2026-12-19 為釋放 Dropbox 空間移到本機封存區的批次（封存區 README.md「2026-12-19 封存紀錄」）。鍵為登錄沿用的 Dropbox 根相對路徑，值為 --archive-root 之下的實際位置。只在 Dropbox 沒有該檔時改讀封存；登錄的 rawPath 與雜湊不變，仍以 SHA256 比對。",
+    "map": {
+      "art-assets/batches/batch-01": "art-assets/batches/batch-01",
+      "art-assets/batches/batch-02": "art-assets/batches/batch-02",
+      "art-assets/batches/batch-03": "art-assets/batches/batch-03",
+      "art-assets/batches/batch-04": "art-assets/batches/batch-04",
+      "art-assets/batches/batch-05": "art-assets/batches/batch-05",
+      "art-assets/batches/batch-06": "art-assets/batches/batch-06",
+      "art-assets/batches/batch-07": "art-assets/batches/batch-07",
+      "art-assets/batches/batch-08": "art-assets/batches-superseded/batch-08",
+      "art-assets/batches/batch-09": "art-assets/batches-superseded/batch-09",
+      "art-assets/batches/batch-10": "art-assets/batches/batch-10",
+      "art-assets/batches/batch-11": "art-assets/batches/batch-11",
+      "art-assets/batches/batch-12": "art-assets/batches/batch-12",
+      "art-assets/batches/batch-13": "art-assets/batches/batch-13",
+      "art-assets/batches/batch-14": "art-assets/batches/batch-14"
+    }
+  },
   "s2b": {
     "provenance": "Q13 B 批次核准分組取自 ART-01 盤點 asset-inventory.csv（SHA-256 7efbef66d97b26db7867200e48a9fb3ed621498e594fd6172b17bf90d8a3230a）的 path 與 approval_evidence、intro_commit 欄，加 WP-A-report 第 148 行；各任務決議日期取自對應 po-decisions.md。檔案清單由腳本依 CSV 產生，非手抄。CSV 的 approval_evidence 為 N/A 者（ANCHOR_01）不回填。",
     "poApprovals": [
