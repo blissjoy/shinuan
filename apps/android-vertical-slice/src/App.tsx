@@ -59,7 +59,7 @@ import {
 } from '@shinuan/pet-session';
 import { buildLiveSource, layerKeysFromFileNames } from './boot/live-source';
 import { COMPOSE_LOG, POOL_TIMINGS, releaseComposeCaches } from './compose/compose-service';
-import { PART_ASSETS, installRnComposeEnv } from './compose/parts-assets';
+import { PART_ASSETS, clearStaleSlotFiles, installRnComposeEnv } from './compose/parts-assets';
 import { verifyDecode, verifyEncode, type VerifyDeps } from './debug/codec-verify';
 import { createRnVerifyDeps } from './debug/codec-verify-rn';
 import { logEvent } from './debug/deeplink';
@@ -170,6 +170,8 @@ async function startup(): Promise<BootState> {
   let allowed = false;
   let source: LiveAdoptionDataSource;
   const seedProvider = createSeedProvider();
+  // #395：舞台掛載（開始寫槽位檔）在本函式回傳之後，清舊檔放在最前面
+  await clearStaleSlotFiles();
   try {
     installRnComposeEnv();
     allowed = testToolsAllowed();
@@ -359,7 +361,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         onNotice: setNotice,
         onFutureLocked: setFutureLocked,
         log: (message) => logEvent('GAME_SESSION', { message }),
-        affordances: () => (reduceMotionRef.current ? NO_AFFORDANCES : (homeRef.current?.affordances() ?? NO_AFFORDANCES)),
+        affordances: () => homeRef.current?.affordances() ?? NO_AFFORDANCES,
+        reducedMotion: () => reduceMotionRef.current,
       }),
     [source, kv],
   );

@@ -62,8 +62,10 @@ export interface PetCareHostDeps {
   readonly onNotice: (text: string) => void;
   readonly onFutureLocked: (locked: boolean) => void;
   readonly log: (message: string) => void;
-  /** 首頁的貓目前能不能走、能不能跳（減少動態效果時都不行）；未提供視為不可。 */
+  /** 首頁的貓目前能不能走、能不能跳；未提供視為不可。 */
   readonly affordances?: () => HomeAffordances;
+  /** 系統是否開啟減少動態效果：只走路、不跳不跑；未提供視為未開啟。 */
+  readonly reducedMotion?: () => boolean;
   readonly externalSave?: ExternalSaveDeps;
 }
 
@@ -333,12 +335,19 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
 
   let previousCore = 0;
   let jumpsDone = 0;
+  let wasReduced: boolean | null = null;
+  /** 畫面上正在走的走路決策（開始時間）。 */
+  let shownWalkAt: number | null = null;
+  /** 開啟減少動態當下停住的走路決策；下一個走路決策才再走。 */
+  let haltedWalkAt: number | null = null;
   const pollPose = (): Promise<PolledPose | null> =>
     runSerial(async () => {
       const sess = sessions.getSession();
       if (sess === null) return null;
       const sample = await deps.sampleClock();
-      const caps = deps.affordances?.() ?? NO_AFFORDANCES;
+      const reduced = deps.reducedMotion?.() ?? false;
+      const able = deps.affordances?.() ?? NO_AFFORDANCES;
+      const caps = reduced ? { ...able, canJump: false } : able;
       let r = await sess.advanceInMemory(sample, caps);
       if (r.ok && sess.getEngine().getLastDecision().locomotion === 'jump' && (jumpDone || !caps.canJump)) {
         r = await sess.finishJump(sample, caps);
@@ -354,7 +363,12 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       const actual = seen.display.isHealthCritical;
       const snapshot = { ...seen, display: { ...seen.display, isHealthCritical: deps.displayCritical?.(actual) ?? actual } };
       const { activeCategory, activeStartedAt } = sess.getEngine().getBehaviorState();
-      const { pose, nextAt } = resolveHomePose(snapshot, activeCategory, now, previousCore, caps, jumpsDone, activeStartedAt === playedAt);
+      if (!reduced) haltedWalkAt = null;
+      else if (wasReduced === false) haltedWalkAt = shownWalkAt;
+      wasReduced = reduced;
+      const poseCaps = { canWalk: caps.canWalk && snapshot.startedAt !== haltedWalkAt, canJump: caps.canJump, walkOnly: reduced };
+      const { pose, nextAt } = resolveHomePose(snapshot, activeCategory, now, previousCore, poseCaps, jumpsDone, activeStartedAt === playedAt);
+      shownWalkAt = pose.motion === 'walk' ? snapshot.startedAt : null;
       previousCore = pose.rive.coreAnimIndex;
       return { pose, nextAt, now };
     });
