@@ -1148,20 +1148,28 @@ select {
   gap: var(--space-gap);
 }
 
-.litter-name-row {
+/* 窄視窗放不下時換行，不得撐出卡片（#395） */
+.litter-name-row,
+.litter-modal-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-gap);
   align-items: center;
 }
 
-.litter-modal-actions {
-  justify-content: space-between;
+.litter-name-row .text-input {
+  flex: 1 1 8em;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .litter-modal-actions .btn,
 .litter-name-row .btn {
+  flex: 1 0 auto;
+  width: auto;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-gap);
   white-space: nowrap;
 }

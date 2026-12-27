@@ -88,3 +88,41 @@ test('無測試參數時不出現彩蛋；命名彈窗：空白與超長被擋�
   await expect(page.getByTestId('screen-home')).toBeVisible();
   watch.assertClean();
 });
+
+for (const width of [320, 360, 390]) {
+  test(`命名彈窗：寬 ${width} 時卡片與所有按鈕完整可見、可點（#395）`, async ({ page }) => {
+    const watch = new ConsoleWatch(page);
+    await openParents(page);
+    await pickPairAndConfirm(page);
+    await selectSeed(page, 'vs-core-001');
+    await birthAndWaitCards(page);
+    await litterPickCat(page, 0);
+    await page.setViewportSize({ width, height: 844 });
+    await page.getByTestId('btn-adopt').click();
+    const modal = page.getByTestId('naming-modal');
+    await expect(modal).toBeVisible();
+
+    const outer = (await modal.boundingBox())!;
+    expect(outer.x).toBeGreaterThanOrEqual(0);
+    expect(outer.x + outer.width).toBeLessThanOrEqual(width);
+    // 卡片內不得有橫向捲動，否則右側內容會被裁掉
+    expect(await modal.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+    for (const id of ['name-input', 'btn-random-name', 'btn-naming-back', 'btn-confirm-name']) {
+      const el = page.getByTestId(id);
+      const box = (await el.boundingBox())!;
+      expect(box.x, id).toBeGreaterThanOrEqual(outer.x);
+      expect(box.x + box.width, id).toBeLessThanOrEqual(outer.x + outer.width);
+      expect(box.y, id).toBeGreaterThanOrEqual(outer.y);
+      expect(box.y + box.height, id).toBeLessThanOrEqual(outer.y + outer.height);
+      expect(await el.evaluate((node) => node.scrollWidth - node.clientWidth), id).toBeLessThanOrEqual(0);
+    }
+    // 名字欄要看得到完整的提示文字長度（7 字）
+    expect((await page.getByTestId('name-input').boundingBox())!.width).toBeGreaterThanOrEqual(130);
+
+    await page.getByTestId('btn-random-name').click();
+    await expect(page.getByTestId('name-input')).not.toHaveValue('');
+    await page.getByTestId('btn-confirm-name').click();
+    await expect(page.getByTestId('screen-home')).toBeVisible();
+    watch.assertClean();
+  });
+}
