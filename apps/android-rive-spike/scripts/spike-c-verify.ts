@@ -1,5 +1,5 @@
 /**
- * 階段 C 補驗（#122 C1／C4／C6＋17 槽可見換圖）：電腦端驅動（Samsung S21 實機，experimental backend）。
+ * 階段 C 補驗（#122 C1／C4／C6＋33 槽可見換圖：正面 24 槽＋9 張線稿）：電腦端驅動（Samsung S21 實機，experimental backend）。
  *
  * 由 spike-c.ts 的子命令 `c1`／`c4`／`c6`／`slots17` 呼叫；寫入、讀回、截圖與像素差異皆輸出到 `--out/<子目錄>/result.json`。
  * 判定口徑：Number／Boolean 讀回一致；畫面變化以「相鄰截圖在舞台區域的像素差異比例」與 idle 雜訊底線比較；
