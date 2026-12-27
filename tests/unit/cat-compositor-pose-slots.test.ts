@@ -16,8 +16,10 @@ import {
   SLOT_NAMES,
   slotUniqueName,
 } from '../../packages/cat-compositor/src/constants';
-import { loadCatAssetPoolFromDirectories, loadCatAssetPoolFromDirectory, loadCatSideAssetPoolFromDirectory } from '../../packages/cat-compositor/src/node';
+import { decodePng, loadCatAssetPoolFromDirectories, loadCatAssetPoolFromDirectory, loadCatSideAssetPoolFromDirectory } from '../../packages/cat-compositor/src/node';
+import { resampleToResolution } from '../../packages/cat-compositor/src/raster';
 import { composeStaticWidgetSnapshot } from '../../packages/cat-compositor/src/widget-snapshot';
+import { composeCardSnapshot, composeKitten } from '../../apps/android-vertical-slice/src/compose/kitten-compositor';
 import { buildCardSnapshotLayout } from '../../apps/web-vertical-slice/src/view-model/snapshot-layout';
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
@@ -402,6 +404,36 @@ describe('short_bobtail length (#391)', () => {
       const app = { ...appearance(coatPattern), colorParams: { primaryHex, secondaryHex, lightnessDelta: 0, saturationDelta: 0 } };
       const { slots } = compositor.composeCatParts(app, { noseColor: { id: 'n', hex, secondaryHex: null } });
       writeFileSync(join(output, `nose_${id}.rgba`), slots.slot_nose.data);
+    }
+  }, 120_000);
+
+  // #391：卡片嘴線與側面閉眼換色，案例須與 PosePointTest.kt 的 lineCases 一致。
+  it('writes face line references for the Kotlin comparison', () => {
+    const output = process.env['SHINUAN_LINE_REFERENCE'];
+    if (!output) return;
+    const small = (image: Parameters<typeof resampleToResolution>[0]) => resampleToResolution(image, 256);
+    const full = loadCatAssetPoolFromDirectories([EXOTIC_DIR, SHARED_DIR], { resolution: 1024 });
+    // 原生卡片以 256 母片合成；網頁版排版只支援 1024 母片，要用 App 版。
+    const layers = new Map([...full.layers].map(([name, image]) => [name, small(image)] as const));
+    const overlay = (name: string) => small(decodePng(readFileSync(join(EXOTIC_DIR, `${name}__linework.png`))));
+    const overlays = { mouth: overlay('mouth_expr__smile'), whiskers: overlay('whiskers__standard') };
+    const compositor = createCatCompositor({ resolution: 256 as unknown as CatAssetPool['resolution'], layers });
+    const sided = createCatCompositor(pool, { sidePool: loadCatSideAssetPoolFromDirectory(join(ROOT, 'assets/cats/side_rig'), { resolution: 512 }) });
+    for (const [id, coatPattern, primaryHex, secondaryHex] of [
+      ['black', 'solid', '#2B2B2B', '#2E2E2E'],
+      ['chocolate', 'solid', '#523A2C', '#3A2A20'],
+      ['tabby_dark', 'tabby_mackerel', '#523A2C', '#2B2B2B'],
+      ['tortie_dark', 'tortoiseshell', '#2B2B2B', '#DF7D38'],
+      ['blue_gray', 'solid', '#7C8690', '#5F6870'],
+      ['orange', 'solid', '#DF7D38', '#A8572A'],
+      ['colorpoint', 'colorpoint', '#2B2B2B', '#5C3D2E'],
+      ['tuxedo', 'bicolor_tuxedo', '#2B2B2B', '#FFFFFF'],
+      ['calico', 'calico', '#2B2B2B', '#DF7D38'],
+    ] as const) {
+      const cat = { ...appearance(coatPattern), colorParams: { primaryHex, secondaryHex, lightnessDelta: 0, saturationDelta: 0 } };
+      writeFileSync(join(output, `line_card_${id}.rgba`), composeCardSnapshot(composeKitten(compositor, cat, () => 0), 256, 'flat_face', overlays).data);
+      const { slots } = sided.composeCatParts(cat, { includeSideSlots: true });
+      writeFileSync(join(output, `line_closed_${id}.rgba`), slots.slot_side_eye_closed!.data);
     }
   }, 120_000);
 });
