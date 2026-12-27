@@ -349,6 +349,13 @@ describe('short_bobtail length (#391)', () => {
       for (const slot of ['slot_side_head_right', 'slot_side_head_left', 'slot_side_leg_near', 'slot_side_arm_near'] as const) {
         writeFileSync(join(output, `edge_short_${coat}_${slot}.rgba`), short[slot]!.data);
       }
+      // #395 NB-3：大簇毛耳與折耳的耳根。
+      for (const ears of ['tufted_large', 'folded_tip'] as const) {
+        const eared = sided.composeCatParts({ ...appearance(coat), ears } as PetAppearance, { includeSideSlots: true }).slots;
+        for (const slot of ['slot_side_ear_near_right', 'slot_side_ear_near_left', 'slot_side_ear_far_right', 'slot_side_ear_far_left'] as const) {
+          writeFileSync(join(output, `edge_${ears}_${coat}_${slot}.rgba`), eared[slot]!.data);
+        }
+      }
       const loaf = compositor.composeCatParts(appearance(coat), { includePoseSlots: true }).slots.slot_pose_loaf;
       writeFileSync(join(output, `edge_${coat}_slot_pose_loaf.rgba`), loaf!.data);
     }
@@ -444,6 +451,51 @@ describe('short_bobtail length (#391)', () => {
     expect([...cheekGapMask('side_head__standard_round', 'mask_calico_patch_a', 512, offsets, mask)]).toEqual([0, 200]);
     expect(cheekGapMask('side_head__standard_round', 'mask_calico_patch_a_left', 512, offsets, mask)).toBe(mask);
     expect(cheekGapMask('side_head__flat_face', 'mask_calico_patch_a', 512, offsets, mask)).toBe(mask);
+  }, 120_000);
+
+  it('大簇毛耳與折耳：近側耳根收掉灰暈，遠側耳背順勢下降沒有直線切邊（#395 NB-3）', () => {
+    const side = loadCatSideAssetPoolFromDirectory(join(ROOT, 'assets/cats/side_rig'), { resolution: 512 });
+    const compositor = createCatCompositor(pool, { sidePool: side });
+    const compose = (ears: string) => compositor.composeCatParts({ ...appearance(), ears } as PetAppearance, { includeSideSlots: true }).slots;
+    const raw = (part: string) => {
+      const line = side.loadLayer(`${part}__linework`);
+      return { line: line.data, whole: buildTintPlan(side.loadLayer(`${part}__fur_base`), line, new Map()).template };
+    };
+    for (const ears of ['tufted_large', 'folded_tip']) {
+      const slots = compose(ears);
+      const near = slots.slot_side_ear_near_right!.data, { line, whole } = raw(`side_ear_near__${ears}`);
+      let before = 0, after = 0;
+      for (let i = 3; i < near.length; i += 4) {
+        const y = Math.floor(i / 4 / 512) * 2;
+        if (near[i]! < line[i]!) throw new Error('linework faded');
+        // 耳根斜線以上不動。
+        if (y < 200 && near[i] !== whole[i]) throw new Error(`changed above the root at y=${y}`);
+        // 只看毛底：扣掉線稿後的半透明像素就是灰暈。
+        if (y >= 330 && line[i]! < 16) {
+          if (whole[i]! > 16 && whole[i]! < 240) before++;
+          if (near[i]! > 16 && near[i]! < 240) after++;
+        }
+      }
+      expect(before, ears).toBeGreaterThan(0);
+      expect(after / before, ears).toBeLessThan(0.7);
+
+      const far = slots.slot_side_ear_far_right!.data;
+      /** 該欄第一個不透明像素（512 座標）。 */
+      const top = (x: number): number => {
+        for (let y = 0; y < 512; y++) if (far[(y * 512 + x) * 4 + 3]! >= 128) return y;
+        return -1;
+      };
+      for (let x = 236; x < 285; x++) {
+        expect(top(x), `${ears} x=${x}`).toBeGreaterThan(0);
+        expect(Math.abs(top(x) - top(x + 1)), `${ears} x=${x}`).toBeLessThanOrEqual(8);
+      }
+      expect(top(236) - top(280), ears).toBeGreaterThan(15);
+    }
+    const plain = compose('pointed_medium');
+    for (const [slot, part] of [['slot_side_ear_near_right', 'side_ear_near'], ['slot_side_ear_far_right', 'side_ear_far']] as const) {
+      const { whole } = raw(`${part}__pointed_medium`), data = plain[slot]!.data;
+      for (let i = 3; i < data.length; i += 4) if (data[i] !== whole[i]) throw new Error(`${slot} changed`);
+    }
   }, 120_000);
 
   it('轉身中間那一格的頸部切邊往後腦補滿，其餘像素不變（#395 NB-5）', () => {

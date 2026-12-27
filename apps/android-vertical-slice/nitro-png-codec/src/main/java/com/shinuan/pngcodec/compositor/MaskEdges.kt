@@ -13,11 +13,9 @@ internal object MaskEdges {
   fun fadesChin(coatPattern: String, head: String): Boolean =
     coatPattern == "bicolor_tuxedo" && head == "standard_round"
 
-  /** 每個像素到輪廓外最近像素的 3-4 倒角距離（像素 × 3）；圖框外不算輪廓外。只讀 [TintPlan.template] 的 Alpha。 */
-  fun silhouetteDistance(plan: TintPlan): IntArray {
-    val width = plan.width
-    val height = plan.height
-    val d = IntArray(width * height) { if ((plan.template[it * 4 + 3].toInt() and 0xFF) < 128) 0 else 1 shl 20 }
+  /** 每個像素到輪廓外最近像素的 3-4 倒角距離（像素 × 3）；圖框外不算輪廓外。[template] 為 RGBA，只讀 Alpha。 */
+  fun silhouetteDistance(width: Int, height: Int, template: ByteArray): IntArray {
+    val d = IntArray(width * height) { if ((template[it * 4 + 3].toInt() and 0xFF) < 128) 0 else 1 shl 20 }
     for (y in 0 until height) {
       for (x in 0 until width) {
         val i = y * width + x
@@ -46,6 +44,8 @@ internal object MaskEdges {
     }
     return d
   }
+
+  fun silhouetteDistance(plan: TintPlan): IntArray = silhouetteDistance(plan.width, plan.height, plan.template)
 
   /** 遮罩越靠近輪廓越淡，讓外圈露出主色。 */
   fun chinFadeMask(plan: TintPlan, mask: ByteArray): ByteArray {
@@ -123,7 +123,7 @@ internal object MaskEdges {
   private fun noiseAt(i: Int, j: Int, seed: Int): Double = noiseTable[(i * 37 + j * 101 + seed) and 255]
 
   /** 平滑插值的二維雜訊，範圍 -1..1。座標須為非負值。 */
-  private fun noise(x: Double, y: Double, seed: Int): Double {
+  fun noise(x: Double, y: Double, seed: Int): Double {
     val xi = Math.floor(x).toInt()
     val yi = Math.floor(y).toInt()
     val fx = x - xi

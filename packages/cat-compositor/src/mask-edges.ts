@@ -12,7 +12,7 @@ export function fadesChin(coatPattern: string, head: string): boolean {
   return coatPattern === 'bicolor_tuxedo' && head === 'standard_round';
 }
 
-/** 側面圖有修整時往上加，讓舊快取失效；頸部補修影響所有花色（#395）。 */
+/** 側面圖有修整時往上加，讓舊快取失效；頸部與耳根補修影響所有花色（#395）。 */
 export const SIDE_LOOK_TAG = 'side-3';
 
 /** 遮罩與側面圖有修整的項目，供快取識別使用；沒有修整的輸出回傳空陣列，識別不變。`poseSlots`、`sideSlots` 為輸出是否可能含該類槽。 */
@@ -161,7 +161,7 @@ const NOISE = (() => {
 })();
 
 /** 平滑插值的二維雜訊，範圍 -1..1。座標須為非負值。 */
-function noise(x: number, y: number, seed: number): number {
+export function noise(x: number, y: number, seed: number): number {
   const xi = Math.floor(x);
   const yi = Math.floor(y);
   const fx = x - xi;
