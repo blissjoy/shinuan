@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.SurfaceTexture
 import android.util.Log
+import android.view.Gravity
 import android.view.Choreographer
 import android.view.TextureView
 import android.view.View
@@ -43,7 +44,7 @@ import kotlin.time.Duration.Companion.nanoseconds
  */
 @OptIn(RiveImplementationApi::class)
 @SuppressLint("ViewConstructor")
-class OverlayRiveView(context: Context) : FrameLayout(context) {
+internal class OverlayRiveView(context: Context, sizePx: Int) : FrameLayout(context) {
   companion object {
     private const val TAG = "OverlayRiveView"
     const val STATE_MACHINE_NAME = "CatMainSM"
@@ -123,7 +124,14 @@ class OverlayRiveView(context: Context) : FrameLayout(context) {
   }
 
   init {
-    addView(textureView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+    // 畫布固定為完整正方形，視窗縮放時不重建畫面；靠左對齊，避免由右至左的語系改變基準
+    addView(textureView, LayoutParams(sizePx, sizePx, Gravity.TOP or Gravity.LEFT))
+  }
+
+  /** 視窗只露出 [area]：貓圖反向位移，抵銷視窗左上角的移動。 */
+  fun showArea(area: CatArea) {
+    textureView.translationX = area.imageX
+    textureView.translationY = area.imageY
   }
 
   private fun ensureSurface() {

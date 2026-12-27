@@ -1,5 +1,6 @@
 package com.shinuan.vslice.overlay
 
+import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -46,7 +47,7 @@ import java.io.File
 /**
  * 桌面懸浮貓前景服務（#248 Stage 1，foregroundServiceType=specialUse）。
  *
- * 視窗：TYPE_APPLICATION_OVERLAY、PixelFormat.TRANSLUCENT、136dp 單一最小外框（絕不全螢幕）；
+ * 視窗：TYPE_APPLICATION_OVERLAY、PixelFormat.TRANSLUCENT、單一視窗，大小貼齊目前姿勢的貓身（[CatWindow]，絕不全螢幕）；
  * flags 含 FLAG_NOT_FOCUSABLE，絕不加 FLAG_NOT_TOUCHABLE（避免 Android 12+ 不可信觸控阻擋）。
  */
 class CatOverlayService : Service() {
@@ -64,6 +65,8 @@ class CatOverlayService : Service() {
     private const val CHANNEL_ID = "shinuan_overlay"
     private const val NOTIFICATION_ID = 24801
     private const val DEFAULT_SIZE_DP = 136
+    /** 貓身外留給手指的範圍。 */
+    private const val CAT_MARGIN_DP = 8
     private const val POWER_SAVE_FPS = 20f
     const val ACTION_UPDATE_GRID = "com.shinuan.vslice.overlay.UPDATE_GRID"
     const val ACTION_PREVIEW_GRID = "com.shinuan.vslice.overlay.PREVIEW_GRID"
@@ -120,10 +123,13 @@ class CatOverlayService : Service() {
   // Step 2：桌面行為引擎（Choreographer 驅動）
   private var engine: DesktopBehaviorEngine? = null
   private var body = OverlayBody.NORMAL
+  private var look = CatLook()
   private var engineActive = false
   private var tickScheduled = false
   private var lastTickNs = 0L
   private var sizePx = 0
+  /** 視窗重建時沿用，貓留在原位。 */
+  private var catWindow: CatWindow? = null
   private var calibration: GridCalibrationOverlay? = null
   private var lastScreenW = 0
   private var lastScreenH = 0
@@ -294,11 +300,13 @@ class CatOverlayService : Service() {
     scheduleTick()
   }
 
+  /** 視窗貼齊目前姿勢並移到引擎的位置；拖曳中位置以手指為準，只更新大小。 */
   private fun applyEnginePosition(e: DesktopBehaviorEngine) {
-    if (e.state == BehaviorState.DRAGGING) return
-    val x = (e.centerX - sizePx / 2f).toInt()
-    val y = catWindowTop(e.footY, e.liftPx, sizePx)
-    touchController?.moveTo(x, y)
+    val margin = (CAT_MARGIN_DP * resources.displayMetrics.density).toInt()
+    touchController?.follow(
+      e.catBounds()?.let { catArea(it, sizePx, margin) }, SystemClock.uptimeMillis(), e.state == BehaviorState.DRAGGING,
+      (e.centerX - sizePx / 2f).toInt(), catWindowTop(e.footY, e.liftPx, sizePx),
+    )
   }
 
   override fun onConfigurationChanged(newConfig: Configuration) {
@@ -327,8 +335,7 @@ class CatOverlayService : Service() {
         applyEnginePosition(e)
       }
       // 無論引擎是否就緒（或拖曳中），都以新邊界 clamp 並更新視窗
-      val p = layoutParams
-      if (p != null) touchController?.moveTo(p.x, p.y)
+      catWindow?.let { touchController?.moveTo(it.x, it.y) }
     } catch (ex: Exception) {
       Log.w(TAG, "旋轉後重校正失敗：${ex.message}")
     }
@@ -338,7 +345,7 @@ class CatOverlayService : Service() {
     val b = screenBounds()
     lastScreenW = b.width()
     lastScreenH = b.height()
-    val params = layoutParams ?: return
+    val window = catWindow ?: return
     // L2 物理亂數種子（D-263-52 P-6）：overlay:L2:<啟動時 Unix ms>；L3 生命動畫用獨立種子
     val startedAt = System.currentTimeMillis()
     val client = com.shinuan.vslice.overlay.bridge.BehaviorBridgeClient(
@@ -361,10 +368,11 @@ class CatOverlayService : Service() {
     e.setPlatforms(PerchGrid.createPlatforms(PerchPreset.fromId(presetId)))
     e.setReducedMotion(isReducedMotion()) // 之後的改變由 reducedMotionWatch 套用
     e.body = body
+    e.outline = CatOutline(look, body)
     e.sideWalk = sideWalk
     engine = e
     engineActive = true
-    e.start(params.x + sizePx / 2f, params.y + sizePx * FOOT_FRACTION)
+    e.start(window.x + sizePx / 2f, window.y + sizePx * FOOT_FRACTION)
     lastTickNs = 0L
     lastTickUptimeMs = SystemClock.uptimeMillis()
     scheduleTick()
@@ -438,6 +446,7 @@ class CatOverlayService : Service() {
       cfg.optJSONObject("body")?.let {
         body = OverlayBody.of(it.optDouble("shapeIndex"), it.optDouble("otherDy"), it.optDouble("torsoDy"))
       }
+      cfg.optJSONObject("look")?.let { look = CatLook(it.optString("body"), it.optString("head"), it.optString("tail")) }
     } catch (e: Exception) {
       Log.w(TAG, "config 解析失敗，使用預設值：${e.message}")
     }
@@ -524,7 +533,9 @@ class CatOverlayService : Service() {
       x = (b.right - sizePx - (16 * resources.displayMetrics.density).toInt()).coerceAtLeast(b.left)
       y = (b.top + (b.height() * 0.35f).toInt()).coerceAtMost(b.bottom - sizePx)
     }
+    disableMoveAnimation(params)
     layoutParams = params
+    catWindow = CatWindow(sizePx, params.x, params.y)
     homeHouse = HomeHouseOverlay(this, wm, ::isReducedMotion).also { it.attach() } // 須在貓的視窗之前加入，貓才會疊在上面
     addCatView(wm, params)
   }
@@ -544,10 +555,20 @@ class CatOverlayService : Service() {
   }
 
   private fun addCatView(wm: WindowManager, params: WindowManager.LayoutParams) {
-    val view = OverlayRiveView(this)
+    val window = catWindow ?: return
+    val view = OverlayRiveView(this, sizePx)
     rootView = view
     touchController = OverlayTouchController(
-      view, wm, params, { screenBounds() },
+      OverlayTouchController.slopPx(view), window,
+      showArea = view::showArea,
+      place = { left, top, width, height ->
+        params.x = left
+        params.y = top
+        params.width = width
+        params.height = height
+        if (view.isAttachedToWindow) runCatching { wm.updateViewLayout(view, params) }
+      },
+      boundsProvider = { screenBounds().let { CatArea(it.left, it.top, it.right, it.bottom) } },
       onTap = { x, y -> if (engineActive && !screenPaused) engine?.onTap(x, y) },
       onDragStart = {
         if (engineActive) engine?.onDragStart()
@@ -566,7 +587,8 @@ class CatOverlayService : Service() {
       },
       onDragFinger = { x, y -> homeHouse?.move(x, y) },
     ).also {
-      it.install()
+      view.setOnTouchListener(it)
+      it.apply() // 加入前先套用目前的視窗範圍
     }
     wm.addView(view, params)
   }
@@ -710,6 +732,7 @@ class CatOverlayService : Service() {
     rootView = null
     touchController = null
     layoutParams = null
+    catWindow = null
     runCatching { assetDir(this).deleteRecursively() }
     val id = kittenId
     val reason = pendingStopReason
@@ -720,6 +743,20 @@ class CatOverlayService : Service() {
     OverlayModule.emitState(false, id, reason)
     super.onDestroy()
   }
+}
+
+/** 視窗大小與位置同時改變時，系統預設會播放移動動畫，貓會跟著滑動，因此關閉。 */
+@SuppressLint("DiscouragedPrivateApi", "SoonBlockedPrivateApi")
+private fun disableMoveAnimation(params: WindowManager.LayoutParams) {
+  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+    params.setCanPlayMoveAnimation(false)
+    return
+  }
+  // Android 13 以下沒有公開方法；設定 PRIVATE_FLAG_NO_MOVE_ANIMATION，失敗時僅保留系統動畫
+  runCatching {
+    val flags = WindowManager.LayoutParams::class.java.getField("privateFlags")
+    flags.setInt(params, flags.getInt(params) or 0x40)
+  }.onFailure { Log.w("CatOverlayService", "無法關閉視窗移動動畫：${it.message}") }
 }
 
 /** 引擎與格線預覽（#395）共用的螢幕範圍。 */

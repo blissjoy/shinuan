@@ -13,7 +13,7 @@ import { RIVE_ARTBOARD_SIZE, bodyShapeIndexOf } from '@shinuan/cat-rive-bridge';
 import { bytesToBase64 } from '../compose/base64';
 import { selectStageSlots, slotUniqueName } from '../rive-stage/contract';
 import { BODY_LAYOUT_OFFSETS, resolveBodyVariant } from '../view-model/snapshot-layout';
-import type { OverlayAssetPayload, OverlayBody } from './overlay-bridge';
+import type { OverlayAssetPayload, OverlayBody, OverlayLook } from './overlay-bridge';
 
 declare const require: (id: string) => any;
 
@@ -53,6 +53,12 @@ export function overlayBodyOf(appearance: { readonly body?: unknown } | null | u
   const body = resolveBodyVariant(appearance);
   const o = BODY_LAYOUT_OFFSETS[body];
   return { shapeIndex: bodyShapeIndexOf(body), otherDy: o.otherDy / RIVE_ARTBOARD_SIZE.height, torsoDy: o.torsoDy / RIVE_ARTBOARD_SIZE.height };
+}
+
+/** 懸浮窗貼齊貓身所需的外觀名稱。 */
+export function overlayLookOf(appearance: { readonly body?: unknown; readonly head?: unknown; readonly tail?: unknown } | null | undefined): OverlayLook {
+  const text = (v: unknown): string => (typeof v === 'string' ? v : '');
+  return { body: text(appearance?.body), head: text(appearance?.head), tail: text(appearance?.tail) };
 }
 
 export interface OverlayAssetSources {

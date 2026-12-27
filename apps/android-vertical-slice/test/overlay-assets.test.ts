@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { FACE_LINE_SLOT_NAMES, SIDE_SLOT_NAMES, SIDE_WALK_LOAD_OPTIONS, slotUniqueName as pkgSlotUniqueName } from '@shinuan/cat-compositor';
 import { SIDE_WALK_SPEED_DEFAULT } from '@shinuan/cat-rive-bridge';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildOverlayAssets, buildSlotUriMap, overlayBodyOf, SAFE_UNIQUE_NAME } from '../src/overlay/overlay-assets';
+import { buildOverlayAssets, buildSlotUriMap, overlayBodyOf, overlayLookOf, SAFE_UNIQUE_NAME } from '../src/overlay/overlay-assets';
 import { BASE_SLOT_NAMES, POSE_SLOT_NAMES, SLOT_NAMES, selectStageSlots, slotUniqueName } from '../src/rive-stage/contract';
 
 const filesOf = (names: readonly string[]) => names.map((slot) => ({ slot: slot as (typeof SLOT_NAMES)[number], fileUri: `file:///data/cache/${slot}.png` }));
@@ -28,6 +28,11 @@ describe('overlay-assets（#248，PIT-015：基本 17 槽與 9 張嘴線、閉�
     for (const a of [{ body: 'normal' }, { body: 'giant_fluffy' }, { body: 'x' }, {}, null, undefined]) {
       expect(overlayBodyOf(a)).toEqual({ shapeIndex: 0, otherDy: 0, torsoDy: 0 });
     }
+  });
+
+  it('overlayLookOf：外觀名稱原樣傳遞，缺漏為空字串', () => {
+    expect(overlayLookOf({ body: 'short_legs', head: 'square_muzzle', tail: 'kinked_kirin' })).toEqual({ body: 'short_legs', head: 'square_muzzle', tail: 'kinked_kirin' });
+    expect(overlayLookOf(null)).toEqual({ body: '', head: '', tail: '' });
   });
 
   it('缺槽、非 file:// 皆拋錯（不得靜默少一槽）', () => {

@@ -75,10 +75,18 @@ export interface OverlayBody {
   readonly torsoDy: number;
 }
 
+/** 決定貓身範圍的外觀名稱（#264），原生端據此縮放懸浮窗；未知或缺漏時原生端取全部款式的聯集。 */
+export interface OverlayLook {
+  readonly body: string;
+  readonly head: string;
+  readonly tail: string;
+}
+
 export interface OverlayKitten {
   readonly kittenId: string;
   readonly kittenName: string;
   readonly body: OverlayBody;
+  readonly look: OverlayLook;
 }
 
 export interface OverlayDeps {
@@ -201,7 +209,7 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
       run.ended = false;
       sentStatusText = statusText;
       await deps.native.startOverlay(
-        JSON.stringify({ kittenId: kitten.kittenId, kittenName: kitten.kittenName, presetId: state.gridPreset, body: kitten.body, ...(statusText !== null && { statusText }) }),
+        JSON.stringify({ kittenId: kitten.kittenId, kittenName: kitten.kittenName, presetId: state.gridPreset, body: kitten.body, look: kitten.look, ...(statusText !== null && { statusText }) }),
       );
       out = !run.ended || (await deps.native.getOverlayStatus()).running;
     }
