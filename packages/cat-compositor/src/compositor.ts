@@ -38,7 +38,8 @@ import {
   type SlotName,
 } from './constants';
 import { brightensHead, faceLineColor, headTone, liftedNoseColor, recolorFaceLine } from './display-colors';
-import { HEAD_FRAY_UNTIL, chinFadeMask, fadesChin, fraysPose, fraysSide, furEdgeMask, placeSidePatch, silhouetteDistance } from './mask-edges';
+import { HEAD_FRAY_UNTIL, cheekGapMask, chinFadeMask, fadesChin, fraysPose, fraysSide, furEdgeMask, placeSidePatch, silhouetteDistance } from './mask-edges';
+import { extendFarEar, fillNape, trimEarRoot } from './side-touchup';
 import {
   buildCacheKeyPayload,
   resolveVisualOptions,
@@ -940,7 +941,7 @@ function composeSideSlots(
       const img = layer(`${key}__${name}`);
       if (img) masks.set(name, img);
     }
-    const plan = buildTintPlan(need(`${key}__${baseLayer}`), need(`${key}__linework`), masks);
+    const plan = buildTintPlan(trimEarRoot(key, need(`${key}__${baseLayer}`)), need(`${key}__linework`), masks);
     const out = plan.template.slice();
     let distance: Int32Array | undefined;
     const until = key.startsWith('side_head') ? HEAD_FRAY_UNTIL : undefined;
@@ -952,7 +953,8 @@ function composeSideSlots(
       const { width, height, template, offsets } = plan;
       distance ??= silhouetteDistance(width, height, template);
       const placed = placeSidePatch(key, name, width, height, offsets, mask);
-      return [{ lut, mask: furEdgeMask(width, height, template, offsets, placed, frays, until, distance), strength }];
+      const frayed = furEdgeMask(width, height, template, offsets, placed, frays, until, distance);
+      return [{ lut, mask: cheekGapMask(key, name, width, offsets, frayed), strength }];
     });
     runSteps(plan, out, base, active);
     return finish(plan, out);
@@ -979,7 +981,8 @@ function composeSideSlots(
 
   /** 轉身與蹲伏是含腳的整身圖；長毛直接疊上該姿勢的胸毛。 */
   const pose = (variant: string): RgbaImage => {
-    const body = fur('side_torso', variant);
+    const whole = fur('side_torso', variant);
+    const body = variant === 'pose_turn_34' ? fillNape(whole) : whole;
     return long ? alphaOver(body, fur('side_chest_ruff', variant)) : body;
   };
 
@@ -989,8 +992,8 @@ function composeSideSlots(
     slot_side_head_left: fur('side_head', variants.head, true),
     slot_side_ear_near_right: fur('side_ear_near', variants.ears),
     slot_side_ear_near_left: fur('side_ear_near', variants.ears, true),
-    slot_side_ear_far_right: fur('side_ear_far', variants.ears),
-    slot_side_ear_far_left: fur('side_ear_far', variants.ears, true),
+    slot_side_ear_far_right: extendFarEar(variants.ears, fur('side_ear_far', variants.ears)),
+    slot_side_ear_far_left: extendFarEar(variants.ears, fur('side_ear_far', variants.ears, true)),
     slot_side_eye_open_right: eye(luts.irisLeft, luts.irisRight),
     slot_side_eye_open_left: eye(luts.irisRight, luts.irisLeft),
     slot_side_eye_closed: closedEye(closed, luts.furBase, luts.eyeLine),

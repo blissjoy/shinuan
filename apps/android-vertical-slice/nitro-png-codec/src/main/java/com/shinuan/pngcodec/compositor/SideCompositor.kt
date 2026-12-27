@@ -42,7 +42,7 @@ internal class SideCompositor(
     }
     val masks = LinkedHashMap<String, RgbaImage>()
     for (step in steps) layer("${key}__${step.mask}")?.let { masks[step.mask] = it }
-    val plan = buildTintPlan(need("${key}__$baseLayer"), need("${key}__linework"), masks)
+    val plan = buildTintPlan(SideTouchup.trimEarRoot(key, need("${key}__$baseLayer")), need("${key}__linework"), masks)
     val out = plan.template.copyOf()
     val until = if (key.startsWith("side_head")) MaskEdges.HEAD_FRAY_UNTIL else 9999
     val distance by lazy(LazyThreadSafetyMode.NONE) { MaskEdges.silhouetteDistance(plan) }
@@ -51,7 +51,8 @@ internal class SideCompositor(
       steps.mapNotNull { step ->
         plan.masks[step.mask]?.let {
           val shown = if (frays > 0 && step.mask != "mask_nose") {
-            MaskEdges.furEdgeMask(plan, MaskEdges.placeSidePatch(key, step.mask, plan, it), frays, until, distance)
+            val placed = MaskEdges.placeSidePatch(key, step.mask, plan, it)
+            MaskEdges.cheekGapMask(key, step.mask, plan, MaskEdges.furEdgeMask(plan, placed, frays, until, distance))
           } else {
             it
           }
@@ -121,7 +122,8 @@ internal class SideCompositor(
 
   /** 轉身與蹲伏是含腳的整身圖；長毛直接疊上該姿勢的胸毛。 */
   private fun pose(variant: String): RgbaImage {
-    val body = fur("side_torso", variant)
+    val whole = fur("side_torso", variant)
+    val body = if (variant == "pose_turn_34") SideTouchup.fillNape(whole) else whole
     return if (long) alphaOver(body, fur("side_chest_ruff", variant)) else body
   }
 
@@ -133,8 +135,8 @@ internal class SideCompositor(
       "slot_side_head_left" -> fur("side_head", v.head, true)
       "slot_side_ear_near_right" -> fur("side_ear_near", v.ears)
       "slot_side_ear_near_left" -> fur("side_ear_near", v.ears, true)
-      "slot_side_ear_far_right" -> fur("side_ear_far", v.ears)
-      "slot_side_ear_far_left" -> fur("side_ear_far", v.ears, true)
+      "slot_side_ear_far_right" -> SideTouchup.extendFarEar(v.ears, fur("side_ear_far", v.ears))
+      "slot_side_ear_far_left" -> SideTouchup.extendFarEar(v.ears, fur("side_ear_far", v.ears, true))
       "slot_side_eye_open_right" -> eye(p.irisLeftHex, p.irisRightHex)
       "slot_side_eye_open_left" -> eye(p.irisRightHex, p.irisLeftHex)
       "slot_side_eye_closed" -> closedEye(pool.loadLayer("side_eye_closed__${v.head}__linework", token))

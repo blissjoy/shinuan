@@ -10,7 +10,7 @@ import type { PetAppearance } from '../../packages/contracts/src/index';
 import type { CatAssetPool } from '../../packages/cat-compositor/src/asset-pool';
 import { buildTintPlan, createCatCompositor } from '../../packages/cat-compositor/src/compositor';
 import { faceLineSlotColor, recolorFaceLine } from '../../packages/cat-compositor/src/display-colors';
-import { furEdgeMask, placeSidePatch } from '../../packages/cat-compositor/src/mask-edges';
+import { cheekGapMask, furEdgeMask, placeSidePatch } from '../../packages/cat-compositor/src/mask-edges';
 import {
   ALL_STAGE_SLOT_NAMES,
   FACE_LINE_SLOT_NAMES,
@@ -366,6 +366,13 @@ describe('short_bobtail length (#391)', () => {
       for (const slot of ['slot_side_head_right', 'slot_side_head_left', 'slot_side_leg_near', 'slot_side_arm_near'] as const) {
         writeFileSync(join(output, `edge_short_${coat}_${slot}.rgba`), short[slot]!.data);
       }
+      // #395 NB-3：大簇毛耳與折耳的耳根。
+      for (const ears of ['tufted_large', 'folded_tip'] as const) {
+        const eared = sided.composeCatParts({ ...appearance(coat), ears } as PetAppearance, { includeSideSlots: true }).slots;
+        for (const slot of ['slot_side_ear_near_right', 'slot_side_ear_near_left', 'slot_side_ear_far_right', 'slot_side_ear_far_left'] as const) {
+          writeFileSync(join(output, `edge_${ears}_${coat}_${slot}.rgba`), eared[slot]!.data);
+        }
+      }
       const loaf = compositor.composeCatParts(appearance(coat), { includePoseSlots: true }).slots.slot_pose_loaf;
       writeFileSync(join(output, `edge_${coat}_slot_pose_loaf.rgba`), loaf!.data);
     }
@@ -395,7 +402,7 @@ describe('short_bobtail length (#391)', () => {
     for (let i = 3; i < plain.length; i += 4) if (plain[i] !== calico[i]) throw new Error('alpha changed');
   }, 120_000);
 
-  it('側面色塊：標準圓頭兩塊橘之間留白，短腿近側腳不在身體下緣留色帶（#395 NB-4）', () => {
+  it('側面色塊：短腿近側腳不在身體下緣留色帶（#395 NB-4）', () => {
     const size = 512;
     const side = loadCatSideAssetPoolFromDirectory(join(ROOT, 'assets/cats/side_rig'), { resolution: size });
     const place = (key: string, name: string) => {
@@ -414,11 +421,6 @@ describe('short_bobtail length (#391)', () => {
       };
       return { mask, placed, sum };
     };
-    const head = place('side_head__standard_round', 'mask_calico_patch_a');
-    expect(head.sum(head.mask, 0, 484, 1024, 500)).toBeGreaterThan(0);
-    expect(head.sum(head.placed, 0, 484, 1024, 500)).toBe(0);
-    expect(head.sum(head.placed, 0, 0, 1024, 440)).toBe(head.sum(head.mask, 0, 0, 1024, 440));
-
     for (const [key, drop] of [['side_leg_near__short_legs', 660], ['side_arm_near__short_legs', 590]] as const) {
       const orange = place(key, 'mask_calico_patch_a');
       expect(orange.sum(orange.mask, 0, 0, 1024, drop), key).toBeGreaterThan(0);
@@ -434,10 +436,102 @@ describe('short_bobtail length (#391)', () => {
     const calf = place('side_leg_near__short_legs', 'mask_calico_patch_b');
     expect(calf.sum(calf.placed, 0, 730, 1024, 1024)).toBe(calf.sum(calf.mask, 0, 730, 1024, 1024));
     // 其他頭型與標準體型沿用原遮罩。
-    for (const key of ['side_head__flat_face', 'side_leg_near__normal']) {
+    for (const key of ['side_head__standard_round', 'side_head__flat_face', 'side_leg_near__normal']) {
       const other = place(key, 'mask_calico_patch_a');
       expect(other.placed, key).toBe(other.mask);
     }
+  }, 120_000);
+
+  it('標準圓頭朝右兩塊橘之間留一道平順的白毛，不碰到眼睛（#395 NB-4）', () => {
+    const side = loadCatSideAssetPoolFromDirectory(join(ROOT, 'assets/cats/side_rig'), { resolution: 512 });
+    const { slots } = createCatCompositor(pool, { sidePool: side }).composeCatParts(
+      { ...appearance('calico'), head: 'standard_round' } as PetAppearance, { includeSideSlots: true });
+    const head = slots.slot_side_head_right!.data;
+    /** 橘毛藍色偏低，白毛三色接近。座標為 1024。 */
+    const orange = (x: number, y: number): boolean => {
+      const i = ((y >> 1) * 512 + (x >> 1)) * 4;
+      return head[i]! - head[i + 2]! > 80;
+    };
+    const centers: number[] = [];
+    for (let x = 366; x < 420; x += 2) {
+      const gap: number[] = [];
+      for (let y = 440; y < 560; y += 2) if (!orange(x, y)) gap.push(y);
+      expect(gap.length, `x=${x}`).toBeGreaterThan(8);
+      expect(gap.at(-1)! - gap[0]!, `x=${x} 間隔不中斷`).toBeLessThan(gap.length * 2 + 4);
+      centers.push((gap[0]! + gap.at(-1)!) / 2);
+    }
+    expect(Math.max(...centers) - Math.min(...centers)).toBeLessThan(24);
+    // 眼角前就收尖。
+    for (let y = 440; y < 490; y += 2) expect(orange(464, y), `y=${y}`).toBe(true);
+
+    const mask = new Uint8Array([200, 200]), offsets = new Uint32Array([4 * (247 * 512 + 180), 4 * (247 * 512 + 240)]);
+    expect([...cheekGapMask('side_head__standard_round', 'mask_calico_patch_a', 512, offsets, mask)]).toEqual([0, 200]);
+    expect(cheekGapMask('side_head__standard_round', 'mask_calico_patch_a_left', 512, offsets, mask)).toBe(mask);
+    expect(cheekGapMask('side_head__flat_face', 'mask_calico_patch_a', 512, offsets, mask)).toBe(mask);
+  }, 120_000);
+
+  it('大簇毛耳與折耳：近側耳根收掉灰暈，遠側耳背順勢下降沒有直線切邊（#395 NB-3）', () => {
+    const side = loadCatSideAssetPoolFromDirectory(join(ROOT, 'assets/cats/side_rig'), { resolution: 512 });
+    const compositor = createCatCompositor(pool, { sidePool: side });
+    const compose = (ears: string) => compositor.composeCatParts({ ...appearance(), ears } as PetAppearance, { includeSideSlots: true }).slots;
+    const raw = (part: string) => {
+      const line = side.loadLayer(`${part}__linework`);
+      return { line: line.data, whole: buildTintPlan(side.loadLayer(`${part}__fur_base`), line, new Map()).template };
+    };
+    for (const ears of ['tufted_large', 'folded_tip']) {
+      const slots = compose(ears);
+      const near = slots.slot_side_ear_near_right!.data, { line, whole } = raw(`side_ear_near__${ears}`);
+      let before = 0, after = 0;
+      for (let i = 3; i < near.length; i += 4) {
+        const y = Math.floor(i / 4 / 512) * 2;
+        if (near[i]! < line[i]!) throw new Error('linework faded');
+        // 耳根斜線以上不動。
+        if (y < 200 && near[i] !== whole[i]) throw new Error(`changed above the root at y=${y}`);
+        // 只看毛底：扣掉線稿後的半透明像素就是灰暈。
+        if (y >= 330 && line[i]! < 16) {
+          if (whole[i]! > 16 && whole[i]! < 240) before++;
+          if (near[i]! > 16 && near[i]! < 240) after++;
+        }
+      }
+      expect(before, ears).toBeGreaterThan(0);
+      expect(after / before, ears).toBeLessThan(0.7);
+
+      const far = slots.slot_side_ear_far_right!.data;
+      /** 該欄第一個不透明像素（512 座標）。 */
+      const top = (x: number): number => {
+        for (let y = 0; y < 512; y++) if (far[(y * 512 + x) * 4 + 3]! >= 128) return y;
+        return -1;
+      };
+      for (let x = 236; x < 285; x++) {
+        expect(top(x), `${ears} x=${x}`).toBeGreaterThan(0);
+        expect(Math.abs(top(x) - top(x + 1)), `${ears} x=${x}`).toBeLessThanOrEqual(8);
+      }
+      expect(top(236) - top(280), ears).toBeGreaterThan(15);
+    }
+    const plain = compose('pointed_medium');
+    for (const [slot, part] of [['slot_side_ear_near_right', 'side_ear_near'], ['slot_side_ear_far_right', 'side_ear_far']] as const) {
+      const { whole } = raw(`${part}__pointed_medium`), data = plain[slot]!.data;
+      for (let i = 3; i < data.length; i += 4) if (data[i] !== whole[i]) throw new Error(`${slot} changed`);
+    }
+  }, 120_000);
+
+  it('轉身中間那一格的頸部切邊往後腦補滿，其餘像素不變（#395 NB-5）', () => {
+    const side = loadCatSideAssetPoolFromDirectory(join(ROOT, 'assets/cats/side_rig'), { resolution: 512 });
+    const { slots } = createCatCompositor(pool, { sidePool: side }).composeCatParts(appearance(), { includeSideSlots: true });
+    const raw = (pose: string) => buildTintPlan(side.loadLayer(`side_torso__${pose}__fur_base`), side.loadLayer(`side_torso__${pose}__linework`), new Map()).template;
+    const source = raw('pose_turn_34'), filled = slots.slot_side_pose_turn_34!.data;
+    let before = 0, after = 0;
+    for (let i = 3; i < filled.length; i += 4) {
+      const p = (i - 3) / 4, x = (p % 512) * 2, y = Math.floor(p / 512) * 2;
+      if (x >= 398 && x < 440 && y >= 404 && y < 480) {
+        if (source[i]! >= 128) before++;
+        if (filled[i]! >= 128) after++;
+        if (filled[i]! < source[i]!) throw new Error('alpha reduced');
+      } else if (filled[i] !== source[i]) throw new Error(`changed outside the nape at ${x},${y}`);
+    }
+    expect(after - before).toBeGreaterThan(150);
+    const profile = raw('pose_turn_profile');
+    for (let i = 3; i < profile.length; i += 4) if (slots.slot_side_pose_turn_profile!.data[i] !== profile[i]) throw new Error('profile changed');
   }, 120_000);
 
   it('fades the tuxedo chin mask only along the standard_round silhouette', () => {

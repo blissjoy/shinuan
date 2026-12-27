@@ -268,8 +268,16 @@ class PosePointTest {
           assertSame("edge_short_${coat}_$slot", img)
           compared++
         }
+        // #395 NB-3：大簇毛耳與折耳的耳根。
+        for (ears in listOf("tufted_large", "folded_tip")) {
+          engine.composeStageSlots("${ears}_$coat", posed.copy(ears = ears), includeSideSlots = true, sideAssets = side) { slot, img ->
+            if (!slot.startsWith("slot_side_ear_")) return@composeStageSlots
+            assertSame("edge_${ears}_${coat}_$slot", img)
+            compared++
+          }
+        }
       }
-      assertEquals(19, compared)
+      assertEquals(35, compared)
     }
   }
 
