@@ -361,7 +361,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         onNotice: setNotice,
         onFutureLocked: setFutureLocked,
         log: (message) => logEvent('GAME_SESSION', { message }),
-        affordances: () => (reduceMotionRef.current ? NO_AFFORDANCES : (homeRef.current?.affordances() ?? NO_AFFORDANCES)),
+        affordances: () => homeRef.current?.affordances() ?? NO_AFFORDANCES,
+        reducedMotion: () => reduceMotionRef.current,
       }),
     [source, kv],
   );

@@ -199,7 +199,7 @@ async function walkFromReload(page: Page): Promise<void> {
   await expect.poll(async () => isWalkingVm(await readVm(page)), { message: 'WALKING_AT 載入後的決策應為走路', timeout: 10_000 }).toBe(true);
 }
 
-test('貓在地板上走路：陰影與點擊範圍跟著貓、摸頭時停下、減少動態時不走', async ({ page }, info) => {
+test('貓在地板上走路：陰影與點擊範圍跟著貓、摸頭時停下、減少動態時只走正面', async ({ page }, info) => {
   test.setTimeout(300_000);
   await page.clock.setFixedTime(WALKING_AT);
   await adoptToHome(page);
@@ -261,6 +261,18 @@ test('貓在地板上走路：陰影與點擊範圍跟著貓、摸頭時停下�
   const still = (await cat()).x;
   await page.waitForTimeout(1500);
   expect((await cat()).x).toBeCloseTo(still, 0);
+  // 下一次走路決策（重新載入）起照走，但一律正面：不側走、不轉身小跳（#395，PRD §8.B.1-B (8)）。
+  await walkFromReload(page);
+  const from = (await cat()).x;
+  const frontal: unknown[][] = [];
+  for (let i = 0; i < 20; i++) {
+    const vm = await readVm(page);
+    frontal.push([vm['coreAnimIndex'], vm['localMotionIndex']]);
+    await page.waitForTimeout(100);
+  }
+  expect(frontal).toEqual(frontal.map(() => [1, 0]));
+  expect(Math.abs((await cat()).x - from)).toBeGreaterThan(stage.width * 0.05);
+  await page.screenshot({ path: info.outputPath('walk-reduced-motion.png') });
 });
 
 test('貓跳上家具：腳踩在家具上、空中沒有陰影、在家具上也能摸', async ({ page }, info) => {
@@ -348,7 +360,12 @@ test('側走：朝左與朝右各走完整一段，轉身時不移動，結束�
   await expect(page.getByTestId('screen-home')).toBeVisible();
   expect(await waitStageSettled(page)).toBe('ready');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.evaluate(() => window.scrollTo(0, 0));
+  // 預設的「減少動態」下貓可能已走到房間邊上，且時間固定時走路不會結束：重新載入讓牠回到中央，
+  // 開啟一次讓牠停住，再關閉，走路重新起步就是側走（#395）。
+  await walkFromReload(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(async () => await readVm(page), { timeout: 5_000 }).toMatchObject({ coreAnimIndex: 0, localMotionIndex: 0 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   const stage = (await page.getByTestId('home-stage').boundingBox())!;
   await page.evaluate(() => {
     const log: WalkFrame[] = [];
