@@ -38,7 +38,7 @@ import {
   type SlotName,
 } from './constants';
 import { brightensHead, headTone, liftedNoseColor } from './display-colors';
-import { HEAD_FRAY_UNTIL, chinFadeMask, fadesChin, fraysPose, fraysSide, furEdgeMask, placeSidePatch, silhouetteDistance } from './mask-edges';
+import { HEAD_FRAY_UNTIL, cheekGapMask, chinFadeMask, fadesChin, fraysPose, fraysSide, furEdgeMask, placeSidePatch, silhouetteDistance } from './mask-edges';
 import { fillNape } from './side-touchup';
 import {
   buildCacheKeyPayload,
@@ -950,7 +950,8 @@ function composeSideSlots(
       const { width, height, template, offsets } = plan;
       distance ??= silhouetteDistance(width, height, template);
       const placed = placeSidePatch(key, name, width, height, offsets, mask);
-      return [{ lut, mask: furEdgeMask(width, height, template, offsets, placed, frays, until, distance), strength }];
+      const frayed = furEdgeMask(width, height, template, offsets, placed, frays, until, distance);
+      return [{ lut, mask: cheekGapMask(key, name, width, offsets, frayed), strength }];
     });
     runSteps(plan, out, base, active);
     return finish(plan, out);

@@ -117,9 +117,6 @@ function legCut(x: number): number {
   return 640 + 50 * Math.min(1, Math.max(0, (x - 430) / 60));
 }
 
-/** 標準圓頭朝右時，頭頂與臉頰的色塊黏成一塊；正面兩塊之間有白毛。中心與半寬為 1024 座標。 */
-const CHEEK_GAP = { y: 492, inner: 12, outer: 30 };
-
 /** 側面色塊的位置修正（#395）；不需修正時原樣回傳。`key` 為 `零件__變體`。 */
 export function placeSidePatch(
   key: string,
@@ -130,13 +127,6 @@ export function placeSidePatch(
   mask: Uint8Array,
 ): Uint8Array {
   const unit = width / 1024;
-  if (key === 'side_head__standard_round' && maskName === 'mask_calico_patch_a') {
-    return mask.map((v, j) => {
-      const y = (Math.floor(offsets[j]! / 4 / width) + 0.5) / unit;
-      const t = Math.min(1, Math.max(0, (Math.abs(y - CHEEK_GAP.y) - CHEEK_GAP.inner) / (CHEEK_GAP.outer - CHEEK_GAP.inner)));
-      return Math.floor(v * t + 0.5);
-    });
-  }
   const drop = SHORT_LIMB_DROP[key];
   if (drop === undefined) return mask;
   const ramp = (v: number): number => Math.min(1, Math.max(0, v / LIMB_FADE));
@@ -222,4 +212,29 @@ export function furEdgeMask(
     out[j] = v < 0 ? mask[j]! : v;
   }
   return out;
+}
+
+/**
+ * 標準圓頭朝右時，頭頂與臉頰的橘塊黏成一塊；正面兩塊之間有白毛（#395）。
+ * 在毛邊處理之後開一道左寬右尖的白毛間隔，止於眼角前；上下緣各自起伏，不會一起偏移成鋸齒。
+ */
+export function cheekGapMask(key: string, maskName: string, width: number, offsets: Uint32Array, mask: Uint8Array): Uint8Array {
+  if (key !== 'side_head__standard_round' || maskName !== 'mask_calico_patch_a') return mask;
+  const unit = width / 1024;
+  return mask.map((v, j) => {
+    const p = offsets[j]! / 4;
+    const x = ((p % width) + 0.5) / unit;
+    const y = (Math.floor(p / width) + 0.5) / unit;
+    if (v === 0 || x >= 460 || y < 420 || y > 560) return v;
+    const u = Math.min(1, (460 - x) / 110);
+    const half = 26 * u * (2 - u);
+    const off = y - 494 - 6 * noise(x / 60, 0.5, 23);
+    const across = 0.8 * x - 0.6 * y + 1024;
+    const along = 0.6 * x + 0.8 * y;
+    const seed = off < 0 ? 0 : 71;
+    const strand = 0.7 * noise(across / 10, along / 90, seed) + 0.3 * noise(across / 5, along / 60, seed + 40);
+    const e = Math.abs(off) - half - strand * 0.6 * Math.min(half, 14);
+    const t = Math.min(1, Math.max(0, e / 10 + 0.5));
+    return Math.floor(v * (1 - (1 - t) * Math.min(1, half / 6)) + 0.5);
+  });
 }

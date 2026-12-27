@@ -75,18 +75,11 @@ internal object MaskEdges {
 
   /**
    * 側面色塊的位置修正（#395）；不需修正時原樣回傳。[key] 為 `零件__變體`。
-   * 標準圓頭朝右：頭頂與臉頰的色塊之間補回白毛。短腿近側腳：遮罩上半是身體色塊的延伸，上移才會與身體相接。
+   * 短腿近側腳：遮罩上半是身體色塊的延伸，上移才會與身體相接。
    */
   fun placeSidePatch(key: String, maskName: String, plan: TintPlan, mask: ByteArray): ByteArray {
     val width = plan.width
     val unit = width / 1024.0
-    if (key == "side_head__standard_round" && maskName == "mask_calico_patch_a") {
-      return ByteArray(mask.size) { j ->
-        val y = (plan.offsets[j] / 4 / width + 0.5) / unit
-        val t = minOf(1.0, maxOf(0.0, (Math.abs(y - 492) - 12) / (30 - 12)))
-        Math.floor((mask[j].toInt() and 0xFF) * t + 0.5).toInt().toByte()
-      }
-    }
     // 短腿近側腳的遮罩上半是身體色塊的延伸，但腳比原圖低，會在身體下緣多出一條色帶（1024 座標）。
     val leg = key == "side_leg_near__short_legs"
     if (!leg && key != "side_arm_near__short_legs") return mask
@@ -168,6 +161,36 @@ internal object MaskEdges {
       val sy = Math.floor((y + dy) * unit).toInt()
       val v = if (sx < 0 || sy < 0 || sx >= width || sy >= height) -1 else grid[sy * width + sx].toInt()
       if (v < 0) mask[j] else v.toByte()
+    }
+  }
+
+  /**
+   * 標準圓頭朝右時，頭頂與臉頰的橘塊黏成一塊；正面兩塊之間有白毛（#395）。
+   * 在毛邊處理之後開一道左寬右尖的白毛間隔，止於眼角前；上下緣各自起伏，不會一起偏移成鋸齒。
+   */
+  fun cheekGapMask(key: String, maskName: String, plan: TintPlan, mask: ByteArray): ByteArray {
+    if (key != "side_head__standard_round" || maskName != "mask_calico_patch_a") return mask
+    val width = plan.width
+    val unit = width / 1024.0
+    return ByteArray(mask.size) { j ->
+      val p = plan.offsets[j] / 4
+      val v = mask[j].toInt() and 0xFF
+      val x = (p % width + 0.5) / unit
+      val y = (p / width + 0.5) / unit
+      if (v == 0 || x >= 460 || y < 420 || y > 560) {
+        mask[j]
+      } else {
+        val u = minOf(1.0, (460 - x) / 110)
+        val half = 26 * u * (2 - u)
+        val off = y - 494 - 6 * noise(x / 60, 0.5, 23)
+        val across = 0.8 * x - 0.6 * y + 1024
+        val along = 0.6 * x + 0.8 * y
+        val seed = if (off < 0) 0 else 71
+        val strand = 0.7 * noise(across / 10, along / 90, seed) + 0.3 * noise(across / 5, along / 60, seed + 40)
+        val e = Math.abs(off) - half - strand * 0.6 * minOf(half, 14.0)
+        val t = minOf(1.0, maxOf(0.0, e / 10 + 0.5))
+        Math.floor(v * (1 - (1 - t) * minOf(1.0, half / 6)) + 0.5).toInt().toByte()
+      }
     }
   }
 }

@@ -51,7 +51,8 @@ internal class SideCompositor(
       steps.mapNotNull { step ->
         plan.masks[step.mask]?.let {
           val shown = if (frays > 0 && step.mask != "mask_nose") {
-            MaskEdges.furEdgeMask(plan, MaskEdges.placeSidePatch(key, step.mask, plan, it), frays, until, distance)
+            val placed = MaskEdges.placeSidePatch(key, step.mask, plan, it)
+            MaskEdges.cheekGapMask(key, step.mask, plan, MaskEdges.furEdgeMask(plan, placed, frays, until, distance))
           } else {
             it
           }

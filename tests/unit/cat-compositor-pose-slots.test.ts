@@ -9,7 +9,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { PetAppearance } from '../../packages/contracts/src/index';
 import type { CatAssetPool } from '../../packages/cat-compositor/src/asset-pool';
 import { buildTintPlan, createCatCompositor } from '../../packages/cat-compositor/src/compositor';
-import { furEdgeMask, placeSidePatch } from '../../packages/cat-compositor/src/mask-edges';
+import { cheekGapMask, furEdgeMask, placeSidePatch } from '../../packages/cat-compositor/src/mask-edges';
 import {
   ALL_STAGE_SLOT_NAMES,
   POSE_SLOT_NAMES,
@@ -378,7 +378,7 @@ describe('short_bobtail length (#391)', () => {
     for (let i = 3; i < plain.length; i += 4) if (plain[i] !== calico[i]) throw new Error('alpha changed');
   }, 120_000);
 
-  it('側面色塊：標準圓頭兩塊橘之間留白，短腿近側腳不在身體下緣留色帶（#395 NB-4）', () => {
+  it('側面色塊：短腿近側腳不在身體下緣留色帶（#395 NB-4）', () => {
     const size = 512;
     const side = loadCatSideAssetPoolFromDirectory(join(ROOT, 'assets/cats/side_rig'), { resolution: size });
     const place = (key: string, name: string) => {
@@ -397,11 +397,6 @@ describe('short_bobtail length (#391)', () => {
       };
       return { mask, placed, sum };
     };
-    const head = place('side_head__standard_round', 'mask_calico_patch_a');
-    expect(head.sum(head.mask, 0, 484, 1024, 500)).toBeGreaterThan(0);
-    expect(head.sum(head.placed, 0, 484, 1024, 500)).toBe(0);
-    expect(head.sum(head.placed, 0, 0, 1024, 440)).toBe(head.sum(head.mask, 0, 0, 1024, 440));
-
     for (const [key, drop] of [['side_leg_near__short_legs', 660], ['side_arm_near__short_legs', 590]] as const) {
       const orange = place(key, 'mask_calico_patch_a');
       expect(orange.sum(orange.mask, 0, 0, 1024, drop), key).toBeGreaterThan(0);
@@ -417,10 +412,38 @@ describe('short_bobtail length (#391)', () => {
     const calf = place('side_leg_near__short_legs', 'mask_calico_patch_b');
     expect(calf.sum(calf.placed, 0, 730, 1024, 1024)).toBe(calf.sum(calf.mask, 0, 730, 1024, 1024));
     // 其他頭型與標準體型沿用原遮罩。
-    for (const key of ['side_head__flat_face', 'side_leg_near__normal']) {
+    for (const key of ['side_head__standard_round', 'side_head__flat_face', 'side_leg_near__normal']) {
       const other = place(key, 'mask_calico_patch_a');
       expect(other.placed, key).toBe(other.mask);
     }
+  }, 120_000);
+
+  it('標準圓頭朝右兩塊橘之間留一道平順的白毛，不碰到眼睛（#395 NB-4）', () => {
+    const side = loadCatSideAssetPoolFromDirectory(join(ROOT, 'assets/cats/side_rig'), { resolution: 512 });
+    const { slots } = createCatCompositor(pool, { sidePool: side }).composeCatParts(
+      { ...appearance('calico'), head: 'standard_round' } as PetAppearance, { includeSideSlots: true });
+    const head = slots.slot_side_head_right!.data;
+    /** 橘毛藍色偏低，白毛三色接近。座標為 1024。 */
+    const orange = (x: number, y: number): boolean => {
+      const i = ((y >> 1) * 512 + (x >> 1)) * 4;
+      return head[i]! - head[i + 2]! > 80;
+    };
+    const centers: number[] = [];
+    for (let x = 366; x < 420; x += 2) {
+      const gap: number[] = [];
+      for (let y = 440; y < 560; y += 2) if (!orange(x, y)) gap.push(y);
+      expect(gap.length, `x=${x}`).toBeGreaterThan(8);
+      expect(gap.at(-1)! - gap[0]!, `x=${x} 間隔不中斷`).toBeLessThan(gap.length * 2 + 4);
+      centers.push((gap[0]! + gap.at(-1)!) / 2);
+    }
+    expect(Math.max(...centers) - Math.min(...centers)).toBeLessThan(24);
+    // 眼角前就收尖。
+    for (let y = 440; y < 490; y += 2) expect(orange(464, y), `y=${y}`).toBe(true);
+
+    const mask = new Uint8Array([200, 200]), offsets = new Uint32Array([4 * (247 * 512 + 180), 4 * (247 * 512 + 240)]);
+    expect([...cheekGapMask('side_head__standard_round', 'mask_calico_patch_a', 512, offsets, mask)]).toEqual([0, 200]);
+    expect(cheekGapMask('side_head__standard_round', 'mask_calico_patch_a_left', 512, offsets, mask)).toBe(mask);
+    expect(cheekGapMask('side_head__flat_face', 'mask_calico_patch_a', 512, offsets, mask)).toBe(mask);
   }, 120_000);
 
   it('轉身中間那一格的頸部切邊往後腦補滿，其餘像素不變（#395 NB-5）', () => {
