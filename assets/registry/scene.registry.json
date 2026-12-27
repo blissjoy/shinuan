@@ -81,6 +81,18 @@
             "recordedAt": "2026-12-17",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -187,6 +199,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -300,6 +324,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -420,6 +456,18 @@
             "recordedAt": "2026-12-17",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -484,8 +532,23 @@
           }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini（Nano Banana 慢速單張生成，#347）；未記錄逐張模型與參數"
+          "service": "other",
+          "serviceDetail": "Antigravity image-generator（D2 對帳）",
+          "model": {
+            "state": "unknown",
+            "reason": "未留存模型紀錄"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "未留存生成參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -516,6 +579,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -577,8 +652,23 @@
           }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini（Nano Banana 慢速單張生成，#347）；未記錄逐張模型與參數"
+          "service": "other",
+          "serviceDetail": "Antigravity image-generator（D2 對帳）",
+          "model": {
+            "state": "unknown",
+            "reason": "未留存模型紀錄"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "未留存生成參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -609,6 +699,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -670,8 +772,23 @@
           }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini（Nano Banana 慢速單張生成，#347）；未記錄逐張模型與參數"
+          "service": "other",
+          "serviceDetail": "Antigravity image-generator（D2 對帳）",
+          "model": {
+            "state": "unknown",
+            "reason": "未留存模型紀錄"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "未留存生成參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -702,6 +819,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -815,6 +944,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -935,6 +1076,18 @@
             "recordedAt": "2026-12-17",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -1053,6 +1206,18 @@
             "recordedAt": "2026-12-17",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -1117,8 +1282,23 @@
           }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini（Nano Banana 慢速單張生成，#347）；未記錄逐張模型與參數"
+          "service": "other",
+          "serviceDetail": "Antigravity image-generator（D2 對帳）",
+          "model": {
+            "state": "unknown",
+            "reason": "未留存模型紀錄"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "未留存生成參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -1149,6 +1329,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -1210,8 +1402,23 @@
           }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini（Nano Banana 慢速單張生成，#347）；未記錄逐張模型與參數"
+          "service": "other",
+          "serviceDetail": "Antigravity image-generator（D2 對帳）",
+          "model": {
+            "state": "unknown",
+            "reason": "未留存模型紀錄"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "未留存生成參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -1242,6 +1449,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -1303,8 +1522,23 @@
           }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini（Nano Banana 慢速單張生成，#347）；未記錄逐張模型與參數"
+          "service": "other",
+          "serviceDetail": "Antigravity image-generator（D2 對帳）",
+          "model": {
+            "state": "unknown",
+            "reason": "未留存模型紀錄"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "未留存生成參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -1335,6 +1569,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -1396,8 +1642,23 @@
           }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "Gemini（Nano Banana 慢速單張生成，#347）；未記錄逐張模型與參數"
+          "service": "other",
+          "serviceDetail": "Antigravity image-generator（D2 對帳）",
+          "model": {
+            "state": "unknown",
+            "reason": "未留存模型紀錄"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "未留存生成參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -1428,6 +1689,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -1481,8 +1754,12 @@
         "rawSha256": "e1323f2dba1c184f3573b754c73702c1637efeaa15660ecc1ba2477e0398bf57",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown（prompts.batch-08）"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-230"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -1575,6 +1852,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -1677,8 +1966,12 @@
         "rawSha256": "29561ff3d29dd86e1d65e0350972e44cd4edf0a7860e5864fcda1f1958f3665a",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown（prompts.batch-08）"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-230"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -1771,6 +2064,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -1873,8 +2178,12 @@
         "rawSha256": "f0bb3e1788a508b36785025cee71455a409993e5793aafa8c75359eec2ad8976",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown（prompts.batch-08）"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-230"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -1967,6 +2276,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -2069,8 +2390,12 @@
         "rawSha256": "3270fd1f99d89a0307be687f57ceb232580b3af6351de4f2921018bcb362584f",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown（prompts.batch-08）"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-230"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -2163,6 +2488,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -2265,8 +2602,12 @@
         "rawSha256": "5111a987eb75b9271ae56fccf4db8f7239ce6f2a128043ce2a5bde2c5b8cacb8",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown（prompts.batch-08）"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-230"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -2359,6 +2700,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -2461,8 +2814,12 @@
         "rawSha256": "dcc79583f7bf07d460cae2bc00f21ee2811ed94db240c17802674b7b8b2345e1",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown（prompts.batch-08）"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-230"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -2555,6 +2912,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -2657,8 +3026,12 @@
         "rawSha256": "fd4c9162a8c795148937f7a3060a6337857e5b65736254b72ed0a88b08ec7a23",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown（prompts.batch-08）"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-230"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -2751,6 +3124,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -2853,8 +3238,12 @@
         "rawSha256": "e485893a5fd0c4d426c81924acdbd07a6447a17409e76f68f155ee292b95eb32",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown（prompts.batch-08）"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-230"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -2947,6 +3336,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -3049,8 +3450,12 @@
         "rawSha256": "f068abc08255f0c794673693784eda118a0cbab9c9d843d9f56e826328daaa84",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown（prompts.batch-08）"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-230"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -3143,6 +3548,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -3245,8 +3662,12 @@
         "rawSha256": "bfde5f920c5e4515f850db52e6ea4db303cf799554cab0044464414c4cdac46e",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown（prompts.batch-08）"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-230"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -3339,6 +3760,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -3441,8 +3874,12 @@
         "rawSha256": "75d7ac2852a88c01cc5753ff85ce62316cd95b8424fb0c5e94f08c38082a5a91",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown（prompts.batch-08）"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-230"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -3535,6 +3972,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -3637,8 +4086,12 @@
         "rawSha256": "50c66b542650a84a5b9930318ea08cbd238036d0345ff423bb7777eb26aa436c",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown（prompts.batch-08）"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-230"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -3731,6 +4184,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -3833,8 +4298,12 @@
         "rawSha256": "1164ddd4ab8556d5c662d30b1e36628aabbed4161e6e0fceb1db36f28eb8339c",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown（prompts.batch-08）"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-230"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -3927,6 +4396,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -4043,8 +4524,12 @@
         "rawSha256": "36a8ba4e02e758bf1c810eead43dff2959fdf95f1c4130aaed9ecbc71c14e63f",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "scene 道具 4、狀態圖示 8 的 Prompt 未存檔（WP-A-report 第 142 行）"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-165"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -4137,6 +4622,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -4281,8 +4778,12 @@
         "rawSha256": "c83ade37ad72386bc8aa983b8fdbd4db28bf3bbece450353e9d31592dfd05cb1",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "scene 道具 4、狀態圖示 8 的 Prompt 未存檔（WP-A-report 第 142 行）"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-165"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -4375,6 +4876,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -4519,8 +5032,12 @@
         "rawSha256": "7764bace438adb044834bf071f673907528025fd8e0eb5c01239cf2329a4303e",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "scene 道具 4、狀態圖示 8 的 Prompt 未存檔（WP-A-report 第 142 行）"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-165"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -4613,6 +5130,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -4757,8 +5286,12 @@
         "rawSha256": "e6044723d475fa50f73f52140e0bf20acdfd45e08a5cfd0d528353790245a5b7",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "scene 道具 4、狀態圖示 8 的 Prompt 未存檔（WP-A-report 第 142 行）"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-165"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -4851,6 +5384,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -4995,8 +5540,12 @@
         "rawSha256": "8d321dfce7dd4f2f74e959bd2326f908e2aed7f5d41f2740d26ae881de213e67",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "scene 道具 4、狀態圖示 8 的 Prompt 未存檔（WP-A-report 第 142 行）"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-165"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -5089,6 +5638,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -5233,8 +5794,12 @@
         "rawSha256": "d9ccd50c15282ab7b7e6266c9491fa5f46f58709a3eedeb9eb3c37d2f94f6da6",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "scene 道具 4、狀態圖示 8 的 Prompt 未存檔（WP-A-report 第 142 行）"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-165"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -5327,6 +5892,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -5471,8 +6048,12 @@
         "rawSha256": "abb45a3d7b6333dacf590a42e929173cfe710fceeb716d9dfe032fe8e77247fa",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "scene 道具 4、狀態圖示 8 的 Prompt 未存檔（WP-A-report 第 142 行）"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-165"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -5565,6 +6146,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -5709,8 +6302,12 @@
         "rawSha256": "a839d3157416179d1ef784a8fe73eededea85b4501dac7fb52192ff27bd14bc6",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "scene 道具 4、狀態圖示 8 的 Prompt 未存檔（WP-A-report 第 142 行）"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-165"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -5803,6 +6400,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -5947,8 +6556,12 @@
         "rawSha256": "c261d6afaf6e9204398aa276b44ec913fcf5c7e13f8dbdc399eb4bfaa8817830",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "scene 道具 4、狀態圖示 8 的 Prompt 未存檔（WP-A-report 第 142 行）"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-165"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -6041,6 +6654,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -6242,6 +6867,18 @@
             "recordedAt": "2026-12-17",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -6293,8 +6930,12 @@
         "rawSha256": "a68e5db56f8517a44b4c40dafa2c79151f288ec1e03a7509b11190f1f5e247c4",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "scene 道具 4、狀態圖示 8 的 Prompt 未存檔（WP-A-report 第 142 行）"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-165"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -6387,6 +7028,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -6531,8 +7184,12 @@
         "rawSha256": "e354b15e804de37e16c17bcde21db29efb735aa8348680195e61f115bab119e8",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "scene 道具 4、狀態圖示 8 的 Prompt 未存檔（WP-A-report 第 142 行）"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-165"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -6625,6 +7282,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -6769,8 +7438,12 @@
         "rawSha256": "63782686b855da5a19153c60e1c0fd40c12635cc32a5225da6ed0d20a02aa980",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "scene 道具 4、狀態圖示 8 的 Prompt 未存檔（WP-A-report 第 142 行）"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-165"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -6863,6 +7536,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -7010,8 +7695,12 @@
           "reason": "來源不在 cutouts 目錄（批次頂層成品，DEV-1 樣例同處理）"
         },
         "prompt": {
-          "state": "unknown",
-          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-230"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -7089,6 +7778,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -7348,6 +8049,18 @@
             },
             "recordedAt": "2026-12-07",
             "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -7490,12 +8203,31 @@
         "rawSha256": "1128f8066046832a2e31fabece44d5bd7f90bd605d51d718bc4f7100cc7f2f3c",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-ROOM-01（#335）素材由 PO 於 Gemini 網頁版生成，提示詞未逐資產綁定 registry evidence 索引"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-335"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 於 Gemini 網頁版手動生成（SHINUAN-ART-ROOM-01 D1）；未記錄逐張模型與參數"
+          "service": "other",
+          "serviceDetail": "Gemini 網頁版，由 PO 生成（D2 對帳）",
+          "model": {
+            "state": "unknown",
+            "reason": "未留存模型紀錄"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "未留存生成參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -7526,6 +8258,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -7587,8 +8331,12 @@
           "reason": "來源不在 cutouts 目錄（批次頂層成品，DEV-1 樣例同處理）"
         },
         "prompt": {
-          "state": "unknown",
-          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-215"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -7666,6 +8414,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -7766,8 +8526,12 @@
           "reason": "來源不在 cutouts 目錄（批次頂層成品，DEV-1 樣例同處理）"
         },
         "prompt": {
-          "state": "unknown",
-          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-215"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -7845,6 +8609,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -7945,8 +8721,12 @@
           "reason": "來源不在 cutouts 目錄（批次頂層成品，DEV-1 樣例同處理）"
         },
         "prompt": {
-          "state": "unknown",
-          "reason": "沒有逐圖 Prompt 原文紀錄（WP-A-report 第 137～142 行只有 catalog 啟發式）；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A、#272 第 14 行）標 unknown"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-215"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -8024,6 +8804,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -8267,6 +9059,18 @@
             },
             "recordedAt": "2026-12-07",
             "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -8395,12 +9199,31 @@
         "rawSha256": "9b4a8618212eee92fe7c2ba34bfa75e5d9fd67841445c1f4e760dd66645b815d",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "SHINUAN-ART-ROOM-01（#335）素材由 PO 於 Gemini 網頁版生成，提示詞未逐資產綁定 registry evidence 索引"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-335"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 於 Gemini 網頁版手動生成（SHINUAN-ART-ROOM-01 D1）；未記錄逐張模型與參數"
+          "service": "other",
+          "serviceDetail": "Gemini 網頁版，由 PO 生成（D2 對帳）",
+          "model": {
+            "state": "unknown",
+            "reason": "未留存模型紀錄"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "未留存生成參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -8431,6 +9254,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -8489,8 +9324,12 @@
         "rawSha256": "e192c96ea515d4a4d64c30a50bd9cb29ccecde015a9af08d2d8249155a7eb72a",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "同批 Prompt 文件只記載部分檔案，沒有此檔的標題、項目或存檔行，不以同批相鄰紀錄推定；依 PO 裁定 SHINUAN-ART-DEV3 D3（Q8 A）標 unknown（prompts.batch-08）"
+          "fidelity": "catalog-heuristic",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-230"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -8583,6 +9422,18 @@
               "decision": "D9"
             },
             "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
