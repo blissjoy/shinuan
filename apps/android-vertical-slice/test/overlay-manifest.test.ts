@@ -190,6 +190,34 @@ describe('旋轉／尺寸變更處理（PR #251 R1）', () => {
   });
 });
 
+describe('放養中切換「移除動畫」即時生效（#292）', () => {
+  const body = (sig: string): string => service.slice(service.indexOf(sig)).split(/\n {2}\}/)[0]!;
+
+  it('服務啟動時開始監聽，解鎖時補讀，結束時取消註冊', () => {
+    expect(service).toMatch(/registerStateReceiver\(\)\s+reducedMotionWatch\.start\(\)/);
+    expect(body('private fun resumeAfterUnlock()')).toContain('reducedMotionWatch.refresh()');
+    expect(body('override fun onDestroy()')).toContain('reducedMotionWatch.stop()');
+    expect(service.match(/reducedMotionWatch\.start\(\)/g)).toHaveLength(1);
+  });
+
+  it('監聽與讀取同一項設定；改變時交給引擎並立即更新視窗位置', () => {
+    const watch = body('private val reducedMotionWatch').split('private val engineOutput')[0]!;
+    expect(watch).toContain('Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE)');
+    expect(watch).toContain('contentResolver.registerContentObserver(uri, false, observer)');
+    expect(watch).toContain('contentResolver.unregisterContentObserver(observer)');
+    expect(watch).toContain('override fun onChange(selfChange: Boolean) = onChange()');
+    expect(watch).toContain('apply = ::applyReducedMotion');
+    expect(body('private fun isReducedMotion()')).toContain('Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f');
+    expect(body('private fun applyReducedMotion(')).toMatch(/e\.setReducedMotion\(reduced\)[\s\S]*applyEnginePosition\(e\)/);
+  });
+
+  it('小房子每次縮放前重讀設定，不沿用拖曳開始時的值', () => {
+    const house = readFileSync(join(overlayDir, 'HomeHouseOverlay.kt'), 'utf8');
+    expect(service).toContain('HomeHouseOverlay(this, wm, ::isReducedMotion)');
+    expect(house).toMatch(/fun setNear\(value: Boolean\) \{[^}]*if \(isReducedMotion\(\)\) \{/);
+  });
+});
+
 describe('背景中出門（#370）', () => {
   it('直接啟動被拒時，先顯示不接收觸控的 1 px 懸浮窗再啟動一次；每條路徑都有回覆且會移除', () => {
     const kt = readFileSync(join(overlayDir, 'OverlayModule.kt'), 'utf8');

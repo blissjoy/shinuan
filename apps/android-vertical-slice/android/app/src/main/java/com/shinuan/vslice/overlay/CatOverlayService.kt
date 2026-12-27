@@ -11,6 +11,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.Configuration
+import android.database.ContentObserver
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.os.Build
@@ -126,6 +127,21 @@ class CatOverlayService : Service() {
   private var calibration: GridCalibrationOverlay? = null
   private var lastScreenW = 0
   private var lastScreenH = 0
+
+  private val reducedMotionWatch = ReducedMotionWatch(
+    read = ::isReducedMotion,
+    subscribe = { onChange ->
+      val observer = object : ContentObserver(mainHandler) {
+        override fun onChange(selfChange: Boolean) = onChange()
+      }
+      val uri = Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE)
+      contentResolver.registerContentObserver(uri, false, observer)
+      val unregister = { contentResolver.unregisterContentObserver(observer) }
+      unregister
+    },
+    apply = ::applyReducedMotion,
+    onError = { Log.w(TAG, "監聽移除動畫設定失敗：${it.message}") },
+  )
 
   private val engineOutput = object : BehaviorOutput {
     override fun setNumber(name: String, value: Float) {
@@ -270,6 +286,7 @@ class CatOverlayService : Service() {
 
   private fun resumeAfterUnlock() {
     screenPaused = false
+    reducedMotionWatch.refresh() // 補上關螢幕期間可能漏收的改變
     lastTickUptimeMs = SystemClock.uptimeMillis()
     rootView?.resumeRendering()
     rootView?.kickRendering()
@@ -342,7 +359,7 @@ class CatOverlayService : Service() {
     )
     e.setScreen(b.width().toFloat(), b.height().toFloat(), sizePx * CAT_WIDTH_FRACTION)
     e.setPlatforms(PerchGrid.createPlatforms(PerchPreset.fromId(presetId)))
-    e.setReducedMotion(isReducedMotion()) // 啟動時讀一次
+    e.setReducedMotion(isReducedMotion()) // 之後的改變由 reducedMotionWatch 套用
     e.body = body
     e.sideWalk = sideWalk
     engine = e
@@ -353,6 +370,19 @@ class CatOverlayService : Service() {
     scheduleTick()
     mainHandler.removeCallbacks(watchdog)
     mainHandler.postDelayed(watchdog, WATCHDOG_INTERVAL_MS)
+  }
+
+  /** 視窗位置一併更新，正面圖不會留在小跳的高度。 */
+  private fun applyReducedMotion(reduced: Boolean) {
+    val e = engine ?: return
+    if (!engineActive) return
+    try {
+      e.setReducedMotion(reduced)
+    } catch (t: Throwable) {
+      Log.e(TAG_DIAG, "切換減少動態例外，引擎改回落復原", t)
+      runCatching { e.recoverAfterError() }
+    }
+    applyEnginePosition(e)
   }
 
   /** 系統「移除動畫」（動畫縮放 0）＝減少動態。 */
@@ -430,6 +460,7 @@ class CatOverlayService : Service() {
     try {
       setUpWindow(sizeDp)
       registerStateReceiver()
+      reducedMotionWatch.start()
     } catch (e: Exception) {
       Log.e(TAG, "建立懸浮窗失敗", e)
       pendingStopReason = "window-failed"
@@ -494,7 +525,7 @@ class CatOverlayService : Service() {
       y = (b.top + (b.height() * 0.35f).toInt()).coerceAtMost(b.bottom - sizePx)
     }
     layoutParams = params
-    homeHouse = HomeHouseOverlay(this, wm).also { it.attach() } // 須在貓的視窗之前加入，貓才會疊在上面
+    homeHouse = HomeHouseOverlay(this, wm, ::isReducedMotion).also { it.attach() } // 須在貓的視窗之前加入，貓才會疊在上面
     addCatView(wm, params)
   }
 
@@ -521,7 +552,7 @@ class CatOverlayService : Service() {
       onDragStart = {
         if (engineActive) engine?.onDragStart()
         val b = screenBounds()
-        homeHouse?.show(b.width(), b.height(), isReducedMotion())
+        homeHouse?.show(b.width(), b.height())
       },
       onDragMove = { x, y ->
         if (engineActive) engine?.onDragMove(x + sizePx / 2f, y + sizePx * FOOT_FRACTION)
@@ -662,9 +693,10 @@ class CatOverlayService : Service() {
   }
 
   override fun onDestroy() {
-    // 依序：註銷 receiver → 停止協程與回饋計時 → 釋放 Rive → removeViewImmediate → 清理 overlay-active
+    // 依序：註銷 receiver 與設定監聽 → 停止協程與回饋計時 → 釋放 Rive → removeViewImmediate → 清理 overlay-active
     receiver?.let { runCatching { unregisterReceiver(it) } }
     receiver = null
+    reducedMotionWatch.stop()
     engineActive = false
     if (activeService === this) activeService = null
     mainHandler.removeCallbacksAndMessages(null)
