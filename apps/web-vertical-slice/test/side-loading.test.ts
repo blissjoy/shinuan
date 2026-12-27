@@ -13,6 +13,7 @@ import {
   SIDE_SLOT_NAMES,
   createCatCompositor,
   listSideLayersToPreload,
+  recolorFaceLine,
   type RgbaImage,
 } from '@shinuan/cat-compositor';
 import { loadCatSideAssetPoolFromDirectory } from '@shinuan/cat-compositor/node';
@@ -394,6 +395,46 @@ describe('臉部線稿（#395）', () => {
     expect(faceSlots.map((s) => s.slot)).toEqual([...FACE_LINE_SLOT_NAMES]);
     for (const s of faceSlots) expect(Buffer.from(s.pngBytes).equals(readFileSync(PATHS.get(`${s.slot}.png`)!)), s.slot).toBe(true);
   }, 60_000);
+
+  /** 換色後的像素須等於共用規則直接算出的結果；不換色的槽沿用原位元組。 */
+  it.each([
+    ['黑貓全部換色', 'solid', '#2B2B2B', '#585858', '#585858'],
+    ['深色燕尾只換閉眼線', 'bicolor_tuxedo', '#2B2B2B', null, '#585858'],
+    ['深色三花不換', 'calico', '#2B2B2B', null, null],
+    ['未知花色回退後才判斷', 'no_such_coat', '#523A2C', '#8D644C', '#8D644C'],
+  ])('%s', async (_name, coatPattern, primaryHex, mouth, eyes) => {
+    const view = cat(`line-${coatPattern}`, { coatPattern });
+    Object.assign(view.kitten.genetics.appearance.colorParams, { primaryHex });
+    const { faceSlots } = (await getStageImages(view)) as { faceSlots: Face[] };
+    expect(faceSlots.map((s) => s.slot)).toEqual([...FACE_LINE_SLOT_NAMES]);
+    for (const { slot, pngBytes } of faceSlots) {
+      const original = readFileSync(PATHS.get(`${slot}.png`)!);
+      const hex = slot.startsWith('mouth_') ? mouth : eyes;
+      if (hex === null) {
+        expect(Buffer.from(pngBytes).equals(original), slot).toBe(true);
+        continue;
+      }
+      const { width, height, data } = pngjs.PNG.sync.read(original);
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
+      const want = recolorFaceLine({ width, height, data: new Uint8Array(data) }, { r, g, b });
+      expect(new TextDecoder().decode(pngBytes), slot).toBe(digest(want));
+      expect(digest(want), slot).not.toBe(digest({ width, height, data: new Uint8Array(data) }));
+    }
+  }, 60_000);
+
+  it('換色失敗指出槽名與階段', async () => {
+    const { recolorFaceLineSlots } = await import('../src/compositing/kitten-compositor');
+    const originals = [{ slot: FACE_LINE_SLOT_NAMES[0], pngBytes: new Uint8Array(), origin: 't' }];
+    const colors = { ...look(SHORT).colorParams, primaryHex: '#2B2B2B' };
+    const ok = async () => ({ width: 1, height: 1, data: new Uint8Array(4) });
+    const fail = async () => {
+      throw new Error('x');
+    };
+    const run = (decodePng: typeof ok, encodePng: () => Promise<Uint8Array>) =>
+      recolorFaceLineSlots(originals, 'solid', colors, { decodePng, encodePng }, () => undefined);
+    await expect(run(fail, fail)).rejects.toMatchObject({ phase: 'asset-decode', message: expect.stringContaining(FACE_LINE_SLOT_NAMES[0]) });
+    await expect(run(ok, fail)).rejects.toMatchObject({ phase: 'encode', message: expect.stringContaining(FACE_LINE_SLOT_NAMES[0]) });
+  });
 
   it('換貓與重置：共用同一份位元組，不重複下載也不累加', async () => {
     const a = (await getStageImages(SHORT)).faceSlots as Face[];

@@ -79,7 +79,10 @@ internal object ComposeBridge {
   }
 
   /** RGBA（不預乘）→ PNG；寫入 `.part` 後 rename，回傳 `file://` 絕對路徑。 */
-  fun writePngAtomic(img: RgbaImage, dir: File, fileName: String): String {
+  fun writePngAtomic(img: RgbaImage, dir: File, fileName: String): String =
+    writeAtomic(dir, fileName) { out -> encodePng(img, out) }
+
+  private fun encodePng(img: RgbaImage, out: OutputStream) {
     val bmp = try {
       Bitmap.createBitmap(img.width, img.height, Bitmap.Config.ARGB_8888)
     } catch (e: OutOfMemoryError) {
@@ -88,10 +91,8 @@ internal object ComposeBridge {
     try {
       bmp.setPremultiplied(false)
       bmp.copyPixelsFromBuffer(ByteBuffer.wrap(img.data))
-      return writeAtomic(dir, fileName) { out ->
-        if (!bmp.compress(Bitmap.CompressFormat.PNG, 100, out)) {
-          throw CompositorException(CompositorErrorCodes.INTERNAL, "png compress false")
-        }
+      if (!bmp.compress(Bitmap.CompressFormat.PNG, 100, out)) {
+        throw CompositorException(CompositorErrorCodes.INTERNAL, "png compress false")
       }
     } finally {
       bmp.recycle()
@@ -137,7 +138,8 @@ internal object ComposeBridge {
   /** 舞台用的 9 張嘴線與閉眼線；來源與母片同一份清單，是否齊全於舞台合成時檢查。 */
   fun faceLines(ctx: Context, layerFiles: Array<String>, sources: Array<String>): FaceLineFiles {
     val byLayer = sourceByLayer(layerFiles, sources)
-    return FaceLineFiles(byLayer, AndroidMasterDecoder(ctx, byLayer)::open)
+    val decoder = AndroidMasterDecoder(ctx, byLayer)
+    return FaceLineFiles(byLayer, decoder::open, decoder::decodeStream, ::encodePng)
   }
 
   private fun sourceByLayer(layerFiles: Array<String>, sources: Array<String>): Map<String, String> {
@@ -238,18 +240,21 @@ internal class AndroidMasterDecoder(private val ctx: Context, private val byLaye
   fun decode(layer: String): RgbaImage {
     val src = byLayer[layer]
       ?: throw CompositorException(CompositorErrorCodes.ASSET_MISSING, "母片不存在：$layer")
+    return try {
+      open(src, layer).use { decodeStream(it, layer) }
+    } catch (e: java.io.IOException) {
+      throw CompositorException(CompositorErrorCodes.ASSET_DECODE, "讀取母片失敗：$layer (${e.message ?: "io"})", e)
+    }
+  }
+
+  fun decodeStream(input: java.io.InputStream, layer: String): RgbaImage {
     val opts = BitmapFactory.Options().apply {
       inPremultiplied = false
       inScaled = false
       inPreferredConfig = Bitmap.Config.ARGB_8888
     }
-    val bmp = try {
-      open(src, layer).use { BitmapFactory.decodeStream(it, null, opts) }
-    } catch (e: CompositorException) {
-      throw e
-    } catch (e: java.io.IOException) {
-      throw CompositorException(CompositorErrorCodes.ASSET_DECODE, "讀取母片失敗：$layer (${e.message ?: "io"})", e)
-    } ?: throw CompositorException(CompositorErrorCodes.ASSET_DECODE, "解碼母片失敗：$layer")
+    val bmp = BitmapFactory.decodeStream(input, null, opts)
+      ?: throw CompositorException(CompositorErrorCodes.ASSET_DECODE, "解碼母片失敗：$layer")
     try {
       if (bmp.config != Bitmap.Config.ARGB_8888) {
         throw CompositorException(CompositorErrorCodes.ASSET_DECODE, "母片非 ARGB_8888：$layer")

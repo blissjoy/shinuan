@@ -4,7 +4,7 @@
  */
 
 import type { PetAppearance } from '../../contracts/src/index';
-import { PATTERN_WHITE_HEX } from './constants';
+import { PATTERN_WHITE_HEX, type FaceLineSlotName } from './constants';
 import { parseHex, type Rgb255, type RgbaImage } from './raster';
 
 /** 口鼻處毛色亮度低於此值才啟用。 */
@@ -112,6 +112,15 @@ export function faceLineHex(
   colors: PetAppearance['colorParams'],
 ): string | null {
   return toHex(faceLineColor(kind, coatPattern, colors));
+}
+
+/** 9 張舞台線稿槽各自的顯示色；`mouth_expr__*` 為嘴線，其餘為閉眼線。`null` 表示照用原線稿。 */
+export function faceLineSlotColor(
+  slot: FaceLineSlotName,
+  coatPattern: string,
+  colors: PetAppearance['colorParams'],
+): Rgb255 | null {
+  return faceLineColor(slot.startsWith('mouth_expr__') ? 'mouth' : 'eyes', coatPattern, colors);
 }
 
 /** 線稿換色：只換線條像素的 RGB，透明度不變。`color` 為 `null` 時原樣回傳；換色時另建新圖，不改動素材。 */

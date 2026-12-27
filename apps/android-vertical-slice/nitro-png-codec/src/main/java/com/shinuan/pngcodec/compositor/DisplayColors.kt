@@ -68,6 +68,10 @@ internal object DisplayColors {
   /** 閉眼線（含側面）的顯示色；null 表示不啟用。 */
   fun eyeLine(coatPattern: String, primary: Rgb255): Rgb255? = faceLine(EYES, coatPattern, primary)
 
+  /** 9 張舞台線稿槽各自的顯示色；`mouth_expr__*` 為嘴線，其餘為閉眼線。null 表示照用原線稿。 */
+  fun slotLine(slot: String, coatPattern: String, primary: Rgb255): Rgb255? =
+    faceLine(if (slot.startsWith("mouth_expr__")) MOUTH else EYES, coatPattern, primary)
+
   private fun faceLine(kind: String, coatPattern: String, primary: Rgb255): Rgb255? {
     if (FACE_LINE_EXCLUDED[coatPattern]?.contains(kind) == true) return null
     val furLuma = luma(primary)

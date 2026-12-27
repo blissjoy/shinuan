@@ -13,6 +13,7 @@ import {
   planSideLoad,
   resolveSideLoadOptions,
   resolveSideReady,
+  resolveVisualOptions,
   sideCacheId,
   type CatAssetPool,
   type CatSideAssetPool,
@@ -37,6 +38,7 @@ import {
   loadFaceLineSlots,
   loadFaceOverlays,
   loadSidePool,
+  recolorFaceLineSlots,
   type AssetPoolTimings,
   type EncodedFaceLineSlot,
   type EncodedSideSlot,
@@ -117,11 +119,13 @@ function getFaceLineOriginals(): Promise<readonly EncodedFaceLineSlot[]> {
 }
 
 /**
- * 這隻貓要注入的 9 張臉部線稿。**換色接入點（#391）**：日後依毛色換色只改這裡；目前原樣交付原圖，不換色。
- * 回傳值必須 9 張齊全，否則 Rive 拒絕載入。
+ * 這隻貓要注入的 9 張臉部線稿：深色貓的嘴線與閉眼線換成提亮的主色（裁定 M-395-3、M-395-6），
+ * 不換色的槽沿用原圖的同一份位元組。回傳值必須 9 張齊全，否則 Rive 拒絕載入。
  */
-export async function faceLineSlotsFor(_view: KittenView): Promise<readonly EncodedFaceLineSlot[]> {
-  return getFaceLineOriginals();
+export async function faceLineSlotsFor(view: KittenView, checkCancelled: () => void = () => undefined): Promise<readonly EncodedFaceLineSlot[]> {
+  const originals = await getFaceLineOriginals();
+  const { appearance } = view.kitten.genetics;
+  return recolorFaceLineSlots(originals, resolveVisualOptions(appearance).coatPattern, appearance.colorParams, { decodePng, encodePng }, checkCancelled);
 }
 
 /** 依共用規則載入這隻貓的側面圖；未啟用或素材全缺時回傳 `undefined`。 */
@@ -230,7 +234,7 @@ async function prepareStage(view: KittenView, side: SideLoadOptions, generation:
   };
   // 只開正面時不中止舊呼叫，行為與側面功能加入前相同。
   const checkCancelled = side.enabled ? throwIfCancelled : (): void => undefined;
-  const [{ composed, comparison }, faceSlots] = await Promise.all([composeFor(view, 'stage', side, throwIfCancelled), faceLineSlotsFor(view)]);
+  const [{ composed, comparison }, faceSlots] = await Promise.all([composeFor(view, 'stage', side, throwIfCancelled), faceLineSlotsFor(view, checkCancelled)]);
   checkCancelled();
   const e0 = now();
   const encode: typeof encodePng = async (img) => {

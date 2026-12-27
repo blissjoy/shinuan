@@ -4,9 +4,11 @@ import com.shinuan.pngcodec.compositor.CatAppearance
 import com.shinuan.pngcodec.compositor.CompositorConstants
 import com.shinuan.pngcodec.compositor.CompositorErrorCodes
 import com.shinuan.pngcodec.compositor.CompositorException
+import com.shinuan.pngcodec.compositor.RgbaImage
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.FileNotFoundException
+import java.io.InputStream
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -35,13 +37,18 @@ class FaceLineFilesTest {
 
   private val written = ArrayList<Pair<String, File>>()
 
+  /** 這隻貓不換色，因此不得解碼或重新編碼。 */
+  private fun files(sources: Map<String, String>, open: (String, String) -> InputStream) = FaceLineFiles(
+    sources, open, { _, slot -> throw AssertionError("不應解碼：$slot") }, { _, _ -> throw AssertionError("不應編碼") },
+  )
+
   private fun write(files: FaceLineFiles) = files.writeAll(folder.root, "cat", appearance) { slot, file -> written.add(slot to file) }
 
   private fun codeOf(block: () -> Unit): String = assertThrows(CompositorException::class.java) { block() }.code
 
   @Test
   fun writesOriginalBytesInOrder() {
-    write(FaceLineFiles(sources + ("head__other" to "x")) { source, layer ->
+    write(files(sources + ("head__other" to "x")) { source, layer ->
       assertEquals("res_$layer", source)
       ByteArrayInputStream(png(layer))
     })
@@ -54,17 +61,41 @@ class FaceLineFilesTest {
     assertEquals(9, folder.root.list()!!.size)
   }
 
+  /** 燕尾只換三張閉眼線，嘴線寫出原位元組。 */
+  @Test
+  fun recolorsOnlyEnabledSlots() {
+    val decoded = ArrayList<String>()
+    val files = FaceLineFiles(
+      sources,
+      { _, layer -> ByteArrayInputStream(png(layer)) },
+      { input, slot ->
+        assertArrayEquals(png(slot), input.readBytes())
+        decoded.add(slot)
+        RgbaImage(1, 1, byteArrayOf(20, 10, 5, 90))
+      },
+      { image, out -> out.write(image.data) },
+    )
+    files.writeAll(folder.root, "cat", appearance.copy(coatPattern = "bicolor_tuxedo", primaryHex = "#2B2B2B")) { slot, file ->
+      written.add(slot to file)
+    }
+    assertEquals(slots.filter { it.startsWith("eyelid_expr__") }, decoded)
+    for ((slot, file) in written) {
+      assertArrayEquals(slot, if (slot in decoded) byteArrayOf(0x58, 0x58, 0x58, 90) else png(slot), file.readBytes())
+    }
+    assertEquals(9, written.size)
+  }
+
   @Test
   fun overwritesOldFile() {
     val old = File(folder.root, ComposeBridge.slotFileName("cat", slots.first())).apply { writeText("old") }
-    write(FaceLineFiles(sources) { _, layer -> ByteArrayInputStream(png(layer)) })
+    write(files(sources) { _, layer -> ByteArrayInputStream(png(layer)) })
     assertArrayEquals(png(slots.first()), old.readBytes())
   }
 
   @Test
   fun missingAnySourceFailsBeforeOpening() {
     for (name in slots) {
-      val files = FaceLineFiles(sources - name) { _, _ -> throw AssertionError("不應開啟素材") }
+      val files = files(sources - name) { _, _ -> throw AssertionError("不應開啟素材") }
       val error = assertThrows(CompositorException::class.java) { files.requireSources() }
       assertEquals(CompositorErrorCodes.ASSET_MISSING, error.code)
       assertTrue(error.message!!.contains(name))
@@ -78,13 +109,13 @@ class FaceLineFilesTest {
     val last = slots.last()
     assertEquals(
       CompositorErrorCodes.ASSET_MISSING,
-      codeOf { write(FaceLineFiles(sources) { _, layer -> if (layer == last) throw FileNotFoundException(layer) else ByteArrayInputStream(png(layer)) }) },
+      codeOf { write(files(sources) { _, layer -> if (layer == last) throw FileNotFoundException(layer) else ByteArrayInputStream(png(layer)) }) },
     )
     assertEquals(slots.dropLast(1), written.map { it.first }) // 已寫的檔交由呼叫端刪除
     for (bad in listOf(ByteArray(0), png(last).dropLast(1).toByteArray(), png(last).drop(1).toByteArray())) {
       assertEquals(
         CompositorErrorCodes.ASSET_DECODE,
-        codeOf { write(FaceLineFiles(sources) { _, layer -> ByteArrayInputStream(if (layer == last) bad else png(layer)) }) },
+        codeOf { write(files(sources) { _, layer -> ByteArrayInputStream(if (layer == last) bad else png(layer)) }) },
       )
     }
     assertEquals(8, folder.root.list()!!.size)
@@ -96,7 +127,7 @@ class FaceLineFilesTest {
     File(blocked, "keep").writeText("x")
     assertEquals(
       CompositorErrorCodes.INTERNAL,
-      codeOf { write(FaceLineFiles(sources) { _, layer -> ByteArrayInputStream(png(layer)) }) },
+      codeOf { write(files(sources) { _, layer -> ByteArrayInputStream(png(layer)) }) },
     )
     assertEquals(listOf(blocked.name), folder.root.list()!!.toList())
   }

@@ -2,16 +2,18 @@
 // 使用真實母片（exotic_flat_face + shared_variants + poses）；僅單元層斷言，不替代獨立 QA。
 
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { PetAppearance } from '../../packages/contracts/src/index';
 import type { CatAssetPool } from '../../packages/cat-compositor/src/asset-pool';
 import { buildTintPlan, createCatCompositor } from '../../packages/cat-compositor/src/compositor';
+import { faceLineSlotColor, recolorFaceLine } from '../../packages/cat-compositor/src/display-colors';
 import { furEdgeMask, placeSidePatch } from '../../packages/cat-compositor/src/mask-edges';
 import {
   ALL_STAGE_SLOT_NAMES,
+  FACE_LINE_SLOT_NAMES,
   POSE_SLOT_NAMES,
   SLOT_NAMES,
   slotUniqueName,
@@ -45,6 +47,19 @@ function appearance(coatPattern = 'solid'): PetAppearance {
     colorParams: { primaryHex: '#E89246', secondaryHex: '#A8572A', lightnessDelta: 0, saturationDelta: 0 },
   } as unknown as PetAppearance;
 }
+
+/** 臉部線條案例，須與 PosePointTest.kt 的 lineCases 一致。 */
+const LINE_CASES = [
+  ['black', 'solid', '#2B2B2B', '#2E2E2E'],
+  ['chocolate', 'solid', '#523A2C', '#3A2A20'],
+  ['tabby_dark', 'tabby_mackerel', '#523A2C', '#2B2B2B'],
+  ['tortie_dark', 'tortoiseshell', '#2B2B2B', '#DF7D38'],
+  ['blue_gray', 'solid', '#7C8690', '#5F6870'],
+  ['orange', 'solid', '#DF7D38', '#A8572A'],
+  ['colorpoint', 'colorpoint', '#2B2B2B', '#5C3D2E'],
+  ['tuxedo', 'bicolor_tuxedo', '#2B2B2B', '#FFFFFF'],
+  ['calico', 'calico', '#2B2B2B', '#DF7D38'],
+] as const;
 
 describe('槽位常數（24 槽）', () => {
   it('SLOT_NAMES 仍為 17 槽；POSE 7 槽；ALL 為 24 槽且順序為 17+7', () => {
@@ -458,7 +473,7 @@ describe('short_bobtail length (#391)', () => {
     }
   }, 120_000);
 
-  // #391：卡片嘴線與側面閉眼換色，案例須與 PosePointTest.kt 的 lineCases 一致。
+  // #391：卡片嘴線與側面閉眼換色，案例見 LINE_CASES。
   it('writes face line references for the Kotlin comparison', () => {
     const output = process.env['SHINUAN_LINE_REFERENCE'];
     if (!output) return;
@@ -470,21 +485,34 @@ describe('short_bobtail length (#391)', () => {
     const overlays = { mouth: overlay('mouth_expr__smile'), whiskers: overlay('whiskers__standard') };
     const compositor = createCatCompositor({ resolution: 256 as unknown as CatAssetPool['resolution'], layers });
     const sided = createCatCompositor(pool, { sidePool: loadCatSideAssetPoolFromDirectory(join(ROOT, 'assets/cats/side_rig'), { resolution: 512 }) });
-    for (const [id, coatPattern, primaryHex, secondaryHex] of [
-      ['black', 'solid', '#2B2B2B', '#2E2E2E'],
-      ['chocolate', 'solid', '#523A2C', '#3A2A20'],
-      ['tabby_dark', 'tabby_mackerel', '#523A2C', '#2B2B2B'],
-      ['tortie_dark', 'tortoiseshell', '#2B2B2B', '#DF7D38'],
-      ['blue_gray', 'solid', '#7C8690', '#5F6870'],
-      ['orange', 'solid', '#DF7D38', '#A8572A'],
-      ['colorpoint', 'colorpoint', '#2B2B2B', '#5C3D2E'],
-      ['tuxedo', 'bicolor_tuxedo', '#2B2B2B', '#FFFFFF'],
-      ['calico', 'calico', '#2B2B2B', '#DF7D38'],
-    ] as const) {
+    for (const [id, coatPattern, primaryHex, secondaryHex] of LINE_CASES) {
       const cat = { ...appearance(coatPattern), colorParams: { primaryHex, secondaryHex, lightnessDelta: 0, saturationDelta: 0 } };
       writeFileSync(join(output, `line_card_${id}.rgba`), composeCardSnapshot(composeKitten(compositor, cat, () => 0), 256, 'flat_face', overlays).data);
       const { slots } = sided.composeCatParts(cat, { includeSideSlots: true });
       writeFileSync(join(output, `line_closed_${id}.rgba`), slots.slot_side_eye_closed!.data);
     }
+  }, 120_000);
+
+  // #395：舞台與懸浮窗的 9 張線稿。每張 4 MB，只交付像素雜湊；設有環境變數時寫檔供 Kotlin 比對。
+  it('writes stage line hashes for the Kotlin comparison', () => {
+    const hash = (data: Uint8Array) => createHash('sha256').update(data).digest('hex');
+    const originals = FACE_LINE_SLOT_NAMES.map((slot) => {
+      const dir = [EXOTIC_DIR, SHARED_DIR].find((d) => existsSync(join(d, `${slot}.png`)))!;
+      return [slot, decodePng(readFileSync(join(dir, `${slot}.png`)))] as const;
+    });
+    const lines: string[] = [];
+    for (const [id, coatPattern, primaryHex, secondaryHex] of LINE_CASES) {
+      const colors = { primaryHex, secondaryHex, lightnessDelta: 0, saturationDelta: 0 };
+      const changed: string[] = [];
+      for (const [slot, original] of originals) {
+        const digest = hash(recolorFaceLine(original, faceLineSlotColor(slot, coatPattern, colors)).data);
+        if (digest !== hash(original.data)) changed.push(slot);
+        lines.push(`${id} ${slot} ${digest}`);
+      }
+      const dark = ['black', 'chocolate', 'tabby_dark'].includes(id);
+      expect(changed, id).toEqual(dark ? [...FACE_LINE_SLOT_NAMES] : id === 'tuxedo' ? FACE_LINE_SLOT_NAMES.slice(6) : []);
+    }
+    const output = process.env['SHINUAN_STAGE_LINE_REFERENCE'];
+    if (output) writeFileSync(join(output, 'stage_lines.txt'), lines.join('\n'));
   }, 120_000);
 });

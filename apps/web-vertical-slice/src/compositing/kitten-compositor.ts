@@ -15,6 +15,7 @@ import {
   createCatCompositor,
   createCatSideAssetPool,
   faceLineColor,
+  faceLineSlotColor,
   isCompositorLayerName,
   recolorFaceLine,
   resolveVisualOptions,
@@ -322,6 +323,37 @@ export async function loadFaceLineSlots(io: Pick<AssetPoolIo, 'files' | 'fetchBy
       }
     }),
   );
+}
+
+/** 依毛色換色並重新編碼；不換色的槽原樣回傳。逐張處理，不保留解碼後的像素（每張約 4 MB）。 */
+export async function recolorFaceLineSlots(
+  originals: readonly EncodedFaceLineSlot[],
+  coatPattern: string,
+  colors: Appearance['colorParams'],
+  io: Pick<AssetPoolIo, 'decodePng'> & { readonly encodePng: (img: RgbaImage) => Promise<Uint8Array> },
+  checkCancelled: () => void,
+): Promise<EncodedFaceLineSlot[]> {
+  const out: EncodedFaceLineSlot[] = [];
+  for (const original of originals) {
+    const color = faceLineSlotColor(original.slot, coatPattern, colors);
+    if (!color) {
+      out.push(original);
+      continue;
+    }
+    checkCancelled();
+    let line: RgbaImage;
+    try {
+      line = await io.decodePng(original.pngBytes);
+    } catch (e) {
+      throw new CompositingError('asset-decode', `臉部線稿解碼失敗：${original.slot}（${msg(e)}）`, e);
+    }
+    try {
+      out.push({ ...original, pngBytes: await io.encodePng(recolorFaceLine(line, color)) });
+    } catch (e) {
+      throw new CompositingError('encode', `PNG 編碼失敗：${original.slot}（${msg(e)}）`, e);
+    }
+  }
+  return out;
 }
 
 export interface EncodedSideSlot {

@@ -1,6 +1,8 @@
 package com.shinuan.pngcodec.compositor
 
+import com.margelo.nitro.shinuan.pngcodec.FaceLineFiles
 import java.io.File
+import java.security.MessageDigest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertThrows
@@ -181,6 +183,44 @@ class PosePointTest {
         assertEquals(id, 1, compared)
       }
     }
+  }
+
+  // #395：舞台與懸浮窗的 9 張線稿經實際寫檔流程產出，像素須與 TypeScript 完全相同。
+  @Test fun stageLinesMatchTypeScript() {
+    writeReferences("writes stage line hashes", "SHINUAN_STAGE_LINE_REFERENCE")
+    fun hash(data: ByteArray) = MessageDigest.getInstance("SHA-256").digest(data).joinToString("") { "%02x".format(it) }
+    val slots = CompositorConstants.FACE_LINE_SLOT_NAMES
+    val assets = slots.associateWith { slot ->
+      listOf("exotic_flat_face", "shared_variants").map { File("../../../assets/cats/$it/$slot.png").absoluteFile.normalize() }.first { it.isFile }
+    }
+    val encoded = HashSet<RgbaImage>()
+    val actual = ArrayList<String>()
+    for ((id, coat, primary, secondary) in lineCases) {
+      val cat = CatAppearance("flat_face", "small_round", "big_round", "chubby", "short_bobtail", coat!!, "amber",
+        primary!!, secondary)
+      encoded.clear()
+      val files = FaceLineFiles(
+        assets.mapValues { it.value.path },
+        { source, _ -> File(source).inputStream() },
+        { png, slot ->
+          assertTrue(slot, assets.getValue(slot).readBytes().contentEquals(png.readBytes()))
+          GoldenPixelTest.decodePng(assets.getValue(slot))
+        },
+        { image, out -> encoded.add(image); out.write(image.data) },
+      )
+      var recolored = 0
+      files.writeAll(references.root, id!!, cat) { slot, file ->
+        val bytes = file.readBytes()
+        val original = bytes.contentEquals(assets.getValue(slot).readBytes())
+        if (!original) recolored++
+        actual.add("$id $slot ${hash(if (original) GoldenPixelTest.decodePng(file).data else bytes)}")
+      }
+      val expected = when (id) { "black", "chocolate", "tabby_dark" -> 9; "tuxedo" -> 3; else -> 0 }
+      assertEquals("$id 換色張數", expected, recolored)
+      assertEquals("$id 編碼次數", expected, encoded.size)
+    }
+    assertEquals(File(references.root, "stage_lines.txt").readText(), actual.joinToString("\n"))
+    println("stage lines compared=${actual.size}")
   }
 
   // #391：案例與 cat-compositor-pose-slots.test.ts 一致。
