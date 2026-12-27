@@ -23,7 +23,7 @@ import {
   FALLBACK_COAT_PATTERN,
   FALLBACK_PUPIL_COLOR,
 } from './constants';
-import { hasBrightHead, liftedNoseHex } from './display-colors';
+import { faceLineHex, hasBrightHead, liftedNoseHex } from './display-colors';
 import { maskEdgeTags } from './mask-edges';
 import { sha256Utf8 } from './sha256';
 
@@ -188,12 +188,16 @@ export function buildCacheKeyPayload(appearance: PetAppearance, resolved: Resolv
   };
   // 鼻頭有提亮時加入顯示色，讓提亮前的快取失效；沒有提亮的貓快取鍵不變（#391）。
   const displayNoseHex = liftedNoseHex(resolved.coatPattern, appearance.colorParams, resolved.noseColor.hex);
-  // 花色遮罩邊緣有修整的貓同理。
+  // 嘴線與閉眼線有換色、花色遮罩邊緣有修整的貓同理。
+  const displayMouthLineHex = faceLineHex('mouth', resolved.coatPattern, appearance.colorParams);
+  const displayEyeLineHex = faceLineHex('eyes', resolved.coatPattern, appearance.colorParams);
   const maskEdges = maskEdgeTags(resolved.coatPattern, appearance.head, resolved.includePoseSlots, resolved.includeSideSlots);
   // 預設（17 槽）快取鍵維持不變；僅要求姿勢槽或側面槽時加入對應旗標以區分快取項目。
   return {
     ...payload,
     ...(displayNoseHex ? { displayNoseHex } : {}),
+    ...(displayMouthLineHex ? { displayMouthLineHex } : {}),
+    ...(displayEyeLineHex ? { displayEyeLineHex } : {}),
     ...(maskEdges.length > 0 ? { maskEdges } : {}),
     ...(hasBrightHead(resolved.coatPattern, appearance.head, appearance.colorParams) ? { headTone: 'bright' } : {}),
     // 蓬鬆長尾放大後，放大前的快取失效。
@@ -203,7 +207,7 @@ export function buildCacheKeyPayload(appearance: PetAppearance, resolved: Resolv
   };
 }
 
-/** `cacheKey = sha256(canonicalJson({ appearance, coatLength, noseColor, pawPadColor, compositorVersion: 'v1' }))`；鼻頭有提亮時另含 `displayNoseHex`，遮罩邊緣有修整時另含 `maskEdges`；淺色頭部有提亮時另含 `headTone`；蓬鬆長尾另含 `tailFit`。 */
+/** `cacheKey = sha256(canonicalJson({ appearance, coatLength, noseColor, pawPadColor, compositorVersion: 'v1' }))`；鼻頭有提亮時另含 `displayNoseHex`，嘴線、閉眼線有換色時另含 `displayMouthLineHex`、`displayEyeLineHex`，遮罩邊緣有修整時另含 `maskEdges`；淺色頭部有提亮時另含 `headTone`；蓬鬆長尾另含 `tailFit`。 */
 export function computeCacheKey(appearance: PetAppearance, options?: ExtendedVisualOptions): string {
   const resolved = resolveVisualOptions(appearance, options);
   return sha256Utf8(canonicalJson(buildCacheKeyPayload(appearance, resolved)));

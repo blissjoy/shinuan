@@ -3,7 +3,7 @@
  */
 
 import type { PetAppearance, PigmentedFeatureColor } from '../../contracts/src/index';
-import { hasBrightHead, liftedNoseHex } from './display-colors';
+import { faceLineHex, hasBrightHead, liftedNoseHex } from './display-colors';
 import { maskEdgeTags } from './mask-edges';
 import { resolveVisualOptions, type ExtendedVisualOptions } from './options';
 
@@ -32,16 +32,19 @@ export function geneticVisualOptions(genetics: GeneticFeatureColors): Pick<Exten
 function shownColorSuffix(appearance: PetAppearance, options: ExtendedVisualOptions): string {
   const { coatPattern, noseColor } = resolveVisualOptions(appearance, options);
   const shown = liftedNoseHex(coatPattern, appearance.colorParams, noseColor.hex);
+  const mouth = faceLineHex('mouth', coatPattern, appearance.colorParams);
+  const eyes = faceLineHex('eyes', coatPattern, appearance.colorParams);
+  const lines = `${mouth ? `|mouth-line-${mouth}` : ''}${eyes ? `|eye-line-${eyes}` : ''}`;
   const edges = maskEdgeTags(coatPattern, appearance.head, true, true).map((tag) => `|edge-${tag}`).join('');
   const head = hasBrightHead(coatPattern, appearance.head, appearance.colorParams) ? '|head-bright' : '';
   const tail = appearance.tail === 'fluffy_plume' ? '|tail-plume-2' : '';
-  return `${shown ? `|nose-shown-${shown}` : ''}${edges}${head}${tail}`;
+  return `${shown ? `|nose-shown-${shown}` : ''}${lines}${edges}${head}${tail}`;
 }
 
 /**
  * 快取識別：加上鼻色與肉球色；兩者都沒有資料時沿用原識別。
  * 深色貓的鼻頭有提亮時（含使用預設鼻色）再加上顯示色，提亮前的快取因此失效；
- * 花色遮罩邊緣有修整、淺色頭部有提亮、蓬鬆長尾的貓同理。
+ * 臉部線條有換色、花色遮罩邊緣有修整、淺色頭部有提亮、蓬鬆長尾的貓同理。
  */
 export function geneticCacheId(baseId: string, genetics: GeneticFeatureColors & { readonly appearance?: PetAppearance }): string {
   const options = geneticVisualOptions(genetics);

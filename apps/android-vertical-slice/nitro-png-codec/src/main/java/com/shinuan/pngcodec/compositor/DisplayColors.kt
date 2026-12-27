@@ -1,14 +1,15 @@
 package com.shinuan.pngcodec.compositor
 
 /**
- * 合成時的顯示色（#391，裁定 M-391-4 方案 B）：深色貓的鼻頭會融入毛色，因此只在上色時提亮。
+ * 合成時的顯示色（#391，裁定 M-391-4 方案 B）：深色貓的鼻頭會融入毛色，因此只在上色時提亮；
+ * 嘴線與閉眼線同理（裁定 M-395-3、M-395-6）。
  * 移植自 packages/cat-compositor/src/display-colors.ts，兩份須同步。
  */
 internal object DisplayColors {
   /** 口鼻處毛色亮度低於此值才啟用。 */
   const val DARK_FACE_LUMA = 90.0
 
-  /** 鼻頭與口鼻處毛色的最小亮度差。 */
+  /** 鼻頭、臉部線條與口鼻處毛色的最小亮度差。 */
   const val DARK_FACE_CONTRAST = 45.0
 
   private fun luma(r: Double, g: Double, b: Double): Double = 0.2126 * r + 0.7152 * g + 0.0722 * b
@@ -28,15 +29,66 @@ internal object DisplayColors {
   }
 
   /**
-   * 鼻頭上色用的顏色；不需要提亮時原樣回傳 [nose]。[coatPattern] 須為解析後的花色。
+   * 口鼻處是否以主色為準。[coatPattern] 須為解析後的花色。
    * 雙色燕尾與三花的口鼻是白毛，不啟用；重點色的臉比次色亮，較深的鼻頭已看得清楚，也不啟用（M-391-6）。
    */
+  private fun hasFurFace(coatPattern: String): Boolean =
+    coatPattern != "bicolor_tuxedo" && coatPattern != "calico" && coatPattern != "colorpoint"
+
+  /** 鼻頭上色用的顏色；不需要提亮時原樣回傳 [nose]。 */
   fun nose(coatPattern: String, primary: Rgb255, nose: Rgb255): Rgb255 {
-    if (coatPattern == "bicolor_tuxedo" || coatPattern == "calico" || coatPattern == "colorpoint") return nose
+    if (!hasFurFace(coatPattern)) return nose
     val faceLuma = luma(primary)
     if (faceLuma >= DARK_FACE_LUMA) return nose
     val target = faceLuma + DARK_FACE_CONTRAST
     return if (luma(nose) < target) lift(nose, target) else nose
+  }
+
+  /** 線稿中亮度低於此值、且紅色沒有明顯高於綠色的像素才是線條；舌頭與口腔是半透明正紅，亮度也低，不得換色（裁定 M-395-6）。 */
+  private const val FACE_LINE_DARK_LUMA = 80
+  private const val FACE_LINE_RED_EXCESS = 64
+
+  private const val MOUTH = "mouth"
+  private const val EYES = "eyes"
+
+  /**
+   * 不套用線條換色的花色（裁定 M-395-6）；要調整哪個花色啟用，只改這裡與 TypeScript 的同名表。
+   * 燕尾的嘴落在白口鼻上，本來就清楚；重點色、三花、玳瑁提亮後反而變淡。沒有列出的花色兩種線都依主色判斷。
+   */
+  private val FACE_LINE_EXCLUDED = mapOf(
+    "bicolor_tuxedo" to setOf(MOUTH),
+    "colorpoint" to setOf(MOUTH, EYES),
+    "calico" to setOf(MOUTH, EYES),
+    "tortoiseshell" to setOf(MOUTH, EYES),
+  )
+
+  /** 嘴線的顯示色；null 表示不啟用，照用原線稿。[coatPattern] 須為解析後的花色。 */
+  fun mouthLine(coatPattern: String, primary: Rgb255): Rgb255? = faceLine(MOUTH, coatPattern, primary)
+
+  /** 閉眼線（含側面）的顯示色；null 表示不啟用。 */
+  fun eyeLine(coatPattern: String, primary: Rgb255): Rgb255? = faceLine(EYES, coatPattern, primary)
+
+  private fun faceLine(kind: String, coatPattern: String, primary: Rgb255): Rgb255? {
+    if (FACE_LINE_EXCLUDED[coatPattern]?.contains(kind) == true) return null
+    val furLuma = luma(primary)
+    return if (furLuma < DARK_FACE_LUMA) lift(primary, furLuma + DARK_FACE_CONTRAST) else null
+  }
+
+  /** 線稿換色：只換線條像素的 RGB，透明度不變。[color] 為 null 時原樣回傳；換色時另建新圖，不改動素材。 */
+  fun recolorFaceLine(line: RgbaImage, color: Rgb255?): RgbaImage {
+    if (color == null) return line
+    val data = line.data.copyOf()
+    fun channel(i: Int): Int = data[i].toInt() and 0xFF
+    for (i in data.indices step 4) {
+      val r = channel(i)
+      val g = channel(i + 1)
+      // 亮度用整數比較：浮點加總會讓灰 80 變成 79.99…，誤判為線條。
+      if (2126 * r + 7152 * g + 722 * channel(i + 2) >= FACE_LINE_DARK_LUMA * 10000 || r - g >= FACE_LINE_RED_EXCESS) continue
+      data[i] = color.r.toByte()
+      data[i + 1] = color.g.toByte()
+      data[i + 2] = color.b.toByte()
+    }
+    return RgbaImage(line.width, line.height, data)
   }
 
   /** 毛色亮度達此值才算淺色；橘、灰、深色不受影響。 */
