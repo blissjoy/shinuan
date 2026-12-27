@@ -6,10 +6,11 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { createFixtureDataSource, parseFixtureCore, type KittenView } from '@shinuan/adoption-flow';
 import {
-  ALL_STAGE_SLOT_NAMES,
+  ALL_STAGE_SLOT_NAMES as FRONT_SLOT_NAMES,
+  FACE_LINE_SLOT_NAMES,
   SIDE_LAYER_NAMES,
   SIDE_SLOT_NAMES,
-  SLOT_NAMES,
+  SLOT_NAMES as BASE_SLOT_NAMES,
   geneticCacheId,
   listSideLayersToPreload,
 } from '@shinuan/cat-compositor';
@@ -30,6 +31,9 @@ import { STAGE_TIMING } from '../src/perf/stage-timing-runtime';
 import { loadStageSlots, mountWithSideFallback } from '../src/screens/hooks';
 import { createFakeNative } from './helpers/fake-native-codec';
 
+/** 原生端回傳的正面清單：末端固定為 9 張嘴線與閉眼線（#391）。 */
+const SLOT_NAMES = [...BASE_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES];
+const ALL_STAGE_SLOT_NAMES = [...FRONT_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES];
 const CATS = join(import.meta.dirname, '..', '..', '..', 'assets', 'cats');
 const pngs = (dir: string): string[] => readdirSync(join(CATS, dir)).filter((f) => f.endsWith('.png'));
 const toSources = (files: readonly string[]): Record<string, string> => Object.fromEntries(files.map((f) => [f, `src:${f}`]));
@@ -128,8 +132,8 @@ describe('側面素材對照檔', () => {
 
 describe('B1-1 側面關閉', () => {
   it.each([
-    ['17 槽', FRONT_17, SLOT_NAMES],
-    ['24 槽', FRONT_24, ALL_STAGE_SLOT_NAMES],
+    ['26 槽', FRONT_17, SLOT_NAMES],
+    ['33 槽', FRONT_24, ALL_STAGE_SLOT_NAMES],
   ] as const)('%s：呼叫參數、快取識別與輸出維持原樣，且不讀側面清單', async (_n, files, names) => {
     setup(files as Record<string, string>);
     const id = catA.kitten.kittenId;
@@ -203,7 +207,7 @@ describe('B1-3 素材齊全程度', () => {
     setup(FRONT_24, side);
     const images = await getStageImages(catA, undefined, ON);
     expect(images).toMatchObject({ sideSlots: [], sideReady: false });
-    expect(images.slots).toHaveLength(24);
+    expect(images.slots).toHaveLength(33);
     expect(stage.mock.calls[0]).toHaveLength(3);
   });
 
@@ -408,7 +412,7 @@ describe('D3 首頁入口與側面退回（派工包 §5.4）', () => {
 
   const fake = (names: readonly string[]) => names.map((slot) => ({ slot })) as never as Parameters<typeof mountWithSideFallback>[0];
 
-  it('舞台載入 44 槽失敗：只帶正面重新載入一次', async () => {
+  it('舞台載入 53 槽失敗：只帶正面重新載入一次，9 張嘴線與閉眼線仍保留', async () => {
     const calls: string[][] = [];
     const value = await mountWithSideFallback(fake(all), async (s) => {
       calls.push(s.map(nameOf));
@@ -417,6 +421,7 @@ describe('D3 首頁入口與側面退回（派工包 §5.4）', () => {
     }, () => false);
     expect(value).toBe('ok');
     expect(calls).toEqual([all, front]);
+    expect(calls[1]!.slice(-9)).toEqual([...FACE_LINE_SLOT_NAMES]);
     expect(warn).toHaveBeenCalledTimes(1);
   });
 

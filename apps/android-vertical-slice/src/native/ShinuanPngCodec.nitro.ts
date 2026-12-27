@@ -72,8 +72,9 @@ export interface ComposeSideSlot {
 export interface ComposeStageResult {
   cacheKey: string;
   /**
-   * 17 個（預設）或 20 個（已注入 3 組姿勢母片時）`file://` 路徑（cacheDir/rive-slots/），
-   * 順序同 SLOT_NAMES，後接 slot_pose_sleep_curl／slot_pose_jump_leap／slot_pose_belly_roll／slot_pose_loaf／slot_pose_play／slot_pose_side_sleep／slot_pose_stretch（assetId 18..24）。
+   * 26 個（預設）或 33 個（已注入 7 組姿勢母片時）`file://` 路徑（cacheDir/rive-slots/），
+   * 順序同 SLOT_NAMES，後接 slot_pose_sleep_curl／slot_pose_jump_leap／slot_pose_belly_roll／slot_pose_loaf／slot_pose_play／slot_pose_side_sleep／slot_pose_stretch（assetId 18..24），
+   * 末端固定為 9 張嘴線與閉眼線（FACE_LINE_SLOT_NAMES 順序，assetId 45..53）。
    */
   slotUris: string[];
   /** 側面啟用時為 20 筆，依 SIDE_SLOT_NAMES 排序；未啟用時為空陣列。不併入 slotUris。 */
@@ -116,7 +117,7 @@ export interface ShinuanPngCodec extends HybridObject<{ android: 'kotlin' }> {
   configureComposeMasters(layerFiles: string[], sources: string[]): Promise<void>;
   /** 背景合成 256×256 靜態卡片並原子寫入 card-snapshots/。 */
   composeCard(groupId: string, cacheKey: string, appearance: ComposeAppearance): Promise<ComposeCardResult>;
-  /** 背景串流合成 1024×1024 的 17 槽並原子寫入 rive-slots/；`side` 省略或 `enabled: false` 時只輸出正面。 */
+  /** 背景串流合成 1024×1024 的正面槽，連同 9 張嘴線與閉眼線原子寫入 rive-slots/；`side` 省略或 `enabled: false` 時只輸出正面。 */
   composeStageSlots(
     groupId: string,
     cacheKey: string,

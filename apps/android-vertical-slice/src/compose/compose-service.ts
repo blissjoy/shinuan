@@ -1,5 +1,5 @@
 /**
- * Android 合成服務（Web `compose-service.ts` 之移植）：資產池單例、一胎卡片靜態圖與 Rive 注入用 17 槽 PNG。
+ * Android 合成服務（Web `compose-service.ts` 之移植）：資產池單例、一胎卡片靜態圖與 Rive 注入用槽位 PNG。
  *
  * - 不 import react-native：母片清單與位元組讀取由 {@link configureComposeEnv} 注入
  *   （App 啟動時由 `./rn-env.ts` 注入 Metro 資產與 `fetch`；Node 測試注入 fs 讀取）。
@@ -14,12 +14,14 @@ import type { KittenView } from '@shinuan/adoption-flow';
 import {
   ALL_STAGE_SLOT_NAMES,
   DEFAULT_SIDE_LOAD_OPTIONS,
+  FACE_LINE_SLOT_NAMES,
   POSE_SLOT_NAMES,
   POSE_SLOT_VARIANTS,
   SIDE_SLOT_NAMES,
   SLOT_NAMES,
   geneticCacheId,
   geneticVisualOptions,
+  missingFaceLineSlots,
   planSideLoad,
   resolveSideLoadOptions,
   resolveSideReady,
@@ -107,7 +109,7 @@ export interface ComposeEnv {
   readonly native?: NativeComposeApi;
 }
 
-/** 舞台用圖：`slots` 為正面與姿勢槽；側面未啟用或素材全缺時 `sideSlots` 為空、`sideReady` 為 `false`。 */
+/** 舞台用圖：`slots` 為正面、姿勢槽與 9 張嘴線、閉眼線（退回正面時也保留）；側面未啟用或素材全缺時 `sideSlots` 為空、`sideReady` 為 `false`。 */
 export interface StageImages {
   readonly slots: EncodedSlot[];
   /** 依 `SIDE_SLOT_NAMES` 排序。 */
@@ -204,8 +206,8 @@ function ensureMasters(e: ComposeEnv): Promise<void> {
   if (mastersPromise === null) {
     const n = requireNative(e);
     const files = poolFiles(e);
-    // 靜態卡片另疊嘴／鬍鬚線稿（非合成器零件；原生端 FACE_OVERLAY_LAYER_NAMES 額外放行），須一併注入。
-    const overlays = Object.values(FACE_OVERLAY_FILES)
+    // 非合成器零件也須一併注入：靜態卡片另疊的嘴／鬍鬚線稿，以及舞台的 9 張嘴線與閉眼線（smile 兩邊都用，只送一次）。
+    const overlays = [...new Set<string>([...Object.values(FACE_OVERLAY_FILES), ...FACE_LINE_SLOT_NAMES.map((s) => `${s}.png`)])]
       .filter((f) => Object.prototype.hasOwnProperty.call(files, f))
       .map((f) => [f, files[f]!] as const);
     const layers = [...compositorLayerFiles(files), ...overlays].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
@@ -444,9 +446,15 @@ export function hasPoseMasterFiles(files: Readonly<Record<string, string>>): boo
   return POSE_SLOT_NAMES.every((s) => ['fur_base', 'linework'].every((layer) => `body_torso__${POSE_SLOT_VARIANTS[s]}__${layer}.png` in files));
 }
 
-/** 舞台槽位名稱序列：含姿勢母片＝24 槽（assetId 1..24），否則 17 槽。 */
+/** 舞台正面槽位名稱（不含 9 張嘴線與閉眼線）：含姿勢母片＝24 槽（assetId 1..24），否則 17 槽。 */
 export function stageSlotNamesFor(files: Readonly<Record<string, string>>): readonly StageSlotName[] {
   return hasPoseMasterFiles(files) ? ALL_STAGE_SLOT_NAMES : SLOT_NAMES;
+}
+
+/** 9 張嘴線與閉眼線的來源須齊全；缺任何一張即拋錯，不以透明圖或舊圖代替。 */
+function requireFaceLineFiles(files: Readonly<Record<string, string>>): void {
+  const missing = missingFaceLineSlots(Object.keys(files).map(stripPng));
+  if (missing.length > 0) throw new CompositingError('asset-pool', `嘴線與閉眼線素材不齊全，缺少 ${missing.join('、')}`);
 }
 
 const stripPng = (file: string): string => file.replace(/\.png$/i, '');
@@ -500,6 +508,7 @@ function loadStage(view: KittenView, groupId: string, side: SideLoadOptions): St
   const nativeGroup = newComposeGroupId('shared-stage');
   let abandoned = false;
   const images = (async (): Promise<StageImages> => {
+    requireFaceLineFiles(e.files);
     const n = await prepareNative(e, 'compose');
     // 母片注入期間就取消時，原生端還沒有這個工作可取消，須在此擋下
     if (abandoned) throw new Error(`${COMPOSE_CANCELLED_CODE}: 送出前已取消（group=${nativeGroup}）`);
@@ -512,16 +521,17 @@ function loadStage(view: KittenView, groupId: string, side: SideLoadOptions): St
       : n.composeStageSlots(nativeGroup, key, nativeAppearance));
     const composeMs = now() - t0;
     STAGE_TIMING.record('compose', composeMs);
-    // 舞台合成 24 槽（母片含姿勢素材時）；育種室卡片不經此路徑，維持 17 槽。缺姿勢槽不靜默略過（PIT-015）。
-    const stageSlots = stageSlotNamesFor(poolFiles(e));
+    // 正面 24 槽（母片含姿勢素材時，否則 17 槽）後接 9 張嘴線與閉眼線；育種室卡片不經此路徑。缺槽不靜默略過（PIT-015）。
+    const stageSlots = [...stageSlotNamesFor(poolFiles(e)), ...FACE_LINE_SLOT_NAMES];
+    const names = r.slotUris.map(baseName);
+    const rawSide = nativeSide ? r.sideSlots : [];
+    const fileSet = new SlotFileSet([...names, ...rawSide.map((s) => baseName(s.uri))], (n2) => codec.removeSlotFile(n2), warnCleanup);
     if (r.slotUris.length !== stageSlots.length) {
+      fileSet.release(); // 舊版原生端只回傳 17／24 張；不沿用也不留檔
       throw new CompositingError('encode', `原生槽位數量不符：期望 ${stageSlots.length}，實得 ${r.slotUris.length}`);
     }
     const warnings = mapNativeWarnings(r.warnings, view.placeholderWarnings);
     const comparison = compareWarnings(warnings, view.placeholderWarnings);
-    const names = r.slotUris.map(baseName);
-    const rawSide = nativeSide ? r.sideSlots : [];
-    const fileSet = new SlotFileSet([...names, ...rawSide.map((s) => baseName(s.uri))], (n2) => codec.removeSlotFile(n2), warnCleanup);
     let sideSlots: EncodedSideSlot[] = [];
     if (nativeSide) {
       const sideOrigin = `原生合成 ${nativeSide.resolution}px cacheKey=stage:${id.slice(0, 12)}`;
@@ -562,7 +572,7 @@ function loadStage(view: KittenView, groupId: string, side: SideLoadOptions): St
   return entry;
 }
 
-/** Rive 注入用舞台槽位 PNG（含姿勢素材母片時 24 槽，否則 17 槽）；只保留最近 1 隻。育種室卡片仍為 17 槽。 */
+/** Rive 注入用舞台槽位 PNG（含姿勢素材母片時 33 槽，否則 26 槽；皆含 9 張嘴線與閉眼線）；只保留最近 1 隻。育種室卡片仍為 17 槽。 */
 export function getStageSlots(view: KittenView, groupId: string = DEFAULT_GROUP): Promise<EncodedSlot[]> {
   return loadStage(view, groupId, DEFAULT_SIDE_LOAD_OPTIONS).slots;
 }

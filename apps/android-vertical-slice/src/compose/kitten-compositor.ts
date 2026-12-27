@@ -19,6 +19,7 @@ import {
   type RgbaImage,
   type SideSlotName,
   type SlotName,
+  type FaceLineSlotName,
   type StageSlotName,
 } from '@shinuan/cat-compositor';
 import {
@@ -229,13 +230,13 @@ export function composeCardSnapshot(
 }
 
 export interface EncodedSlot {
-  /** 17 基本槽或 7 姿勢槽（assetId 18..24；僅舞台 24 槽時出現）。 */
-  readonly slot: StageSlotName;
+  /** 基本槽、姿勢槽（assetId 18..24），或 9 張嘴線與閉眼線（assetId 45..53）；後兩者僅舞台出現。 */
+  readonly slot: StageSlotName | FaceLineSlotName;
   /** 原生寫入的 `file://` URI（Rive 以此載入，不再傳位元組）。 */
   readonly fileUri: string;
   readonly fileName: string;
   readonly origin: string;
-  /** 同一胎 17 個檔案的引用計數；刪檔時機見 {@link SlotFileSet}。 */
+  /** 同一次合成全部檔案的引用計數；刪檔時機見 {@link SlotFileSet}。 */
   readonly fileSet: SlotFileSet;
 }
 

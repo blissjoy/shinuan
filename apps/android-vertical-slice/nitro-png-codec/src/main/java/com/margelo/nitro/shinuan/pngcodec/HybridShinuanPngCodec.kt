@@ -213,6 +213,7 @@ class HybridShinuanPngCodec : HybridShinuanPngCodecSpec() {
   // ---- SHINUAN-PERF-01：原生背景合成（核心見 com.shinuan.pngcodec.compositor） ----
   @Volatile
   private var engine: NativeCompositorEngine? = null
+  private var faceLines: FaceLineFiles? = null // 與 engine 同時更換，讀寫皆須持有 engineLock
   private val engineLock = Any()
 
   private fun appContext(): android.content.Context =
@@ -235,7 +236,13 @@ class HybridShinuanPngCodec : HybridShinuanPngCodecSpec() {
     executor.execute {
       try {
         val next = ComposeBridge.buildEngine(ctx, layerFiles, sources)
-        val old = synchronized(engineLock) { engine.also { engine = next } }
+        val nextLines = ComposeBridge.faceLines(ctx, layerFiles, sources)
+        val old = synchronized(engineLock) {
+          engine.also {
+            engine = next
+            faceLines = nextLines
+          }
+        }
         old?.close()
         p.resolve(Unit)
       } catch (e: Throwable) {
@@ -273,22 +280,24 @@ class HybridShinuanPngCodec : HybridShinuanPngCodecSpec() {
     side: ComposeSideOptions?,
   ): Promise<ComposeStageResult> =
     failFast {
-      val eng = requireEngine()
+      val (eng, lines) = synchronized(engineLock) { requireEngine() to faceLines!! }
+      lines.requireSources()
       val ctx = appContext()
       val p = Promise<ComposeStageResult>()
       val dir = ComposeBridge.dir(ctx, "rive-slots")
       val written = ArrayList<File>()
+      val core = ComposeBridge.toCore(appearance)
       // 側面未啟用時為 null：不檢查參數、不解碼，輸出與檔名都和只有正面時相同
       val sidePool = ComposeBridge.sidePool(side) { sources -> AndroidMasterDecoder(ctx, sources)::decode }
       val fileKey = ComposeBridge.stageFileKey(cacheKey, sidePool?.resolution)
-      // 母片池含 3 組姿勢母片（傳入姿勢素材路徑）→ 20 槽；全缺 → 17 槽；部分缺漏由 hasPoseMasters 拋 ASSET_MISSING
+      // 母片池含 7 組姿勢母片（傳入姿勢素材路徑）→ 24 槽；全缺 → 17 槽；部分缺漏由 hasPoseMasters 拋 ASSET_MISSING
       val includePose = eng.hasPoseMasters()
       val expected = if (includePose) CompositorConstants.ALL_STAGE_SLOT_NAMES.size else CompositorConstants.SLOT_NAMES.size
       val output = StageOutput(expected, sidePool != null)
       eng.submitStageSlots(
         groupId,
         cacheKey,
-        ComposeBridge.toCore(appearance),
+        core,
         includePoseSlots = includePose,
         includeSideSlots = sidePool != null,
         sideAssets = sidePool,
@@ -299,6 +308,10 @@ class HybridShinuanPngCodec : HybridShinuanPngCodecSpec() {
       }.whenComplete { r, t ->
         try {
           if (t != null) throw t
+          lines.writeAll(dir, fileKey, core) { slot, file ->
+            written.add(file)
+            output.add(slot, "file://" + file.absolutePath)
+          }
           p.resolve(output.toResult(r.cacheKey, ComposeBridge.warningStrings(r.warnings)))
         } catch (e: Throwable) {
           for (f in written) f.delete() // 取消／失敗不留半套槽位

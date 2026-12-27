@@ -8,13 +8,16 @@
  */
 
 import {
+  FACE_LINE_SLOT_NAMES,
   POSE_SLOT_NAMES as CC_POSE_SLOT_NAMES,
   SIDE_SLOT_NAMES,
+  missingFaceLineSlots,
   resolveSideReady,
   slotUniqueName as ccSlotUniqueName,
+  type FaceLineSlotName,
   type PoseSlotName,
+  type RivSlotName,
   type SideSlotName,
-  type StageSlotName,
 } from '@shinuan/cat-compositor';
 import {
   MANIFEST_SLOT_NAMES,
@@ -33,40 +36,42 @@ export const SLOT_NAMES = MANIFEST_SLOT_NAMES;
 export type SlotName = (typeof SLOT_NAMES)[number];
 
 /**
- * 專用姿勢槽（SHINUAN-C-POSE-01；assetId 18..20，來源為 cat-compositor 單一真相）。
- * 姿勢槽為「選配」：只傳 17 槽仍可運作；傳入則必須 3 槽齊全（部分缺漏即拋錯，PIT-015 不靜默略過）。
+ * 專用姿勢槽（SHINUAN-C-POSE-01；assetId 18..24，來源為 cat-compositor 單一真相）。
+ * 姿勢槽為「選配」：傳入則必須全部齊全（部分缺漏即拋錯，PIT-015 不靜默略過）。
  */
 export type { PoseSlotName };
 export const POSE_SLOT_NAMES: readonly PoseSlotName[] = CC_POSE_SLOT_NAMES;
 
 export type { SideSlotName };
-export type StageInjectSlotName = SlotName | PoseSlotName | SideSlotName;
+export type StageInjectSlotName = SlotName | PoseSlotName | SideSlotName | FaceLineSlotName;
 
-/** 必備基本槽（assetId 1..17）：manifest 槽名扣除姿勢槽與側面槽。 */
-export type BaseSlotName = Exclude<SlotName, PoseSlotName | SideSlotName>;
-export const BASE_SLOT_NAMES: readonly BaseSlotName[] = SLOT_NAMES.filter(
-  (s): s is BaseSlotName => !(POSE_SLOT_NAMES as readonly string[]).includes(s) && !(SIDE_SLOT_NAMES as readonly string[]).includes(s),
-);
+/** 必備基本槽（assetId 1..17）：manifest 槽名扣除姿勢槽、側面槽與 9 張嘴線、閉眼線。 */
+export type BaseSlotName = Exclude<SlotName, PoseSlotName | SideSlotName | FaceLineSlotName>;
+const NON_BASE_SLOT_NAMES: readonly string[] = [...POSE_SLOT_NAMES, ...SIDE_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES];
+export const BASE_SLOT_NAMES: readonly BaseSlotName[] = SLOT_NAMES.filter((s): s is BaseSlotName => !NON_BASE_SLOT_NAMES.includes(s));
 
 /**
- * 依實際提供的槽名決定要注入哪些槽：17、24（含全部姿勢槽）或 44（再含全部側面槽）。
+ * 依實際提供的槽名決定要注入哪些槽：26（基本＋9 張嘴線、閉眼線）、33（再含全部姿勢槽）或 53（再含全部側面槽）。
+ * 9 張嘴線與閉眼線永遠必備，缺任何一張即拋錯：`.riv` 沒有內嵌預設圖，缺圖會讓該嘴型或閉眼不顯示（#391）。
  * 姿勢槽或側面槽只給一部分、或有側面槽卻缺姿勢槽，皆拋錯（PIT-015）。基本槽是否齊全由呼叫端逐槽檢查。
  */
 export function selectStageSlots(available: Iterable<string>): readonly StageInjectSlotName[] {
   const names = new Set(available);
+  const missingLines = missingFaceLineSlots(names);
+  if (missingLines.length > 0) throw new Error(`嘴線與閉眼線不齊全，缺少 ${missingLines.join('、')}`);
   const posePresent = POSE_SLOT_NAMES.filter((s) => names.has(s));
   if (posePresent.length > 0 && posePresent.length !== POSE_SLOT_NAMES.length) {
     throw new Error(`姿勢槽不齊全，缺少 ${POSE_SLOT_NAMES.filter((s) => !names.has(s)).join('、')}`);
   }
   const sideReady = resolveSideReady(names);
   if (sideReady && posePresent.length === 0) throw new Error(`姿勢槽不齊全，缺少 ${POSE_SLOT_NAMES.join('、')}（側面槽須與姿勢槽一起提供）`);
-  return [...BASE_SLOT_NAMES, ...posePresent, ...(sideReady ? SIDE_SLOT_NAMES : [])];
+  return [...BASE_SLOT_NAMES, ...posePresent, ...(sideReady ? SIDE_SLOT_NAMES : []), ...FACE_LINE_SLOT_NAMES];
 }
 
 /** 新 Runtime 以 uniqueName（`<名稱>-<assetId>`）比對 referenced assets，不接受單純名稱。 */
 export function slotUniqueName(slot: StageInjectSlotName): string {
   const fromManifest = (MANIFEST_SLOT_UNIQUE_NAMES as Readonly<Record<string, string | undefined>>)[slot];
-  return fromManifest ?? ccSlotUniqueName(slot as StageSlotName | SideSlotName);
+  return fromManifest ?? ccSlotUniqueName(slot as RivSlotName);
 }
 
 export const RIV_SHA256 = RIV_MANIFEST_SHA256;

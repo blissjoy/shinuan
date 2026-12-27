@@ -1,7 +1,7 @@
 import { deriveExpressionIndices } from '@shinuan/cat-rive-bridge';
 import { createHomeController } from '@shinuan/pet-session';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { sha256Hex } from '@shinuan/cat-compositor';
+import { FACE_LINE_SLOT_NAMES, sha256Hex } from '@shinuan/cat-compositor';
 import {
   STAGE_STATS,
   StageError,
@@ -12,9 +12,12 @@ import {
   type StageFactory,
   type StageInstance,
 } from '../src/rive-stage/stage-controller';
-import { BASE_SLOT_NAMES as SLOT_NAMES, VM_PROPERTIES, hostNormalize, slotUniqueName } from '../src/rive-stage/contract';
+import { BASE_SLOT_NAMES, VM_PROPERTIES, hostNormalize, slotUniqueName } from '../src/rive-stage/contract';
 import type { EncodedSlot } from '../src/compose/kitten-compositor';
 import { SlotFileSet } from '../src/native/slot-file-set';
+
+/** 最小合法組合：基本 17 槽＋9 張嘴線、閉眼線。 */
+const SLOT_NAMES = [...BASE_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES];
 
 interface FakeImg {
   id: number;
@@ -185,10 +188,10 @@ describe('verifyRivBytes（riv-sha fail-closed）', () => {
 });
 
 describe('mountStage', () => {
-  it('載入成功：17 槽以 uniqueName 注入、回傳 handle、統計正確', async () => {
+  it('載入成功：26 槽以 uniqueName 注入、回傳 handle、統計正確', async () => {
     const rig = makeRig();
     const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
-    expect(rig.images).toHaveLength(17);
+    expect(rig.images).toHaveLength(26);
     expect(rig.receivedKeys[0]).toEqual(SLOT_NAMES.map((s) => slotUniqueName(s)));
     expect(rig.receivedUris).toEqual(SLOT_NAMES.map((s) => `file:///cache/rive-slots/s1-${s}.png`));
     // R7：loadImage 收到該槽 uniqueName，fromBytes 收到工廠回傳的資產物件本身（不再包成 { image }）
@@ -264,6 +267,25 @@ describe('mountStage', () => {
     expect(STAGE_STATS.failed).toBe(1);
     expect(liveStageCount()).toBe(0);
     expect(rig.images.every((i) => i.disposed)).toBe(true);
+  });
+
+  it.each([...FACE_LINE_SLOT_NAMES])('#391：缺 %s 即拒絕，不建立任何圖片', async (name) => {
+    const rig = makeRig();
+    const slots = makeSlots().filter((s) => s.slot !== name);
+    expect(slots).toHaveLength(25);
+    await expect(mountStage({ rivBytes: RIV, slots }, rig.factory)).rejects.toThrow(name);
+    expect(rig.images).toHaveLength(0);
+    expect(rig.files).toHaveLength(0);
+    expect(liveStageCount()).toBe(0);
+  });
+
+  it('#391：第 1 張嘴線載入失敗：slot-injection，先前 17 張全部釋放', async () => {
+    const rig = makeRig();
+    rig.opts.failImageAt = 17;
+    expect(await phaseOf(mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory))).toBe('slot-injection');
+    expect(rig.images).toHaveLength(17);
+    expect(rig.images.every((i) => i.disposed)).toBe(true);
+    expect(rig.files).toHaveLength(0);
   });
 
   it('第 5 槽載入失敗：slot-injection，已建立的 4 個 image 被釋放', async () => {
