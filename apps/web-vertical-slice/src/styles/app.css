@@ -1222,7 +1222,7 @@ select {
 .hub-swap-icon {
   position: absolute;
   right: calc(var(--space-unit) * -1);
-  top: calc(var(--space-unit) * -1);
+  bottom: calc(var(--space-unit) * -1);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1415,7 +1415,9 @@ select {
 .litter-go-home {
   position: absolute;
   right: calc(var(--space-unit) * 3);
-  bottom: calc(var(--space-unit) * 14);
+  width: auto;
+  max-width: calc(100% - var(--space-unit) * 6);
+  bottom: calc(var(--space-unit) * 19);
   z-index: 9;
 }
 
