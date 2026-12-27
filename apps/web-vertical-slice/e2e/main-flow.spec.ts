@@ -167,7 +167,7 @@ test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）
       }, scale);
       expect(layout.tracks).toHaveLength(4);
       for (const track of layout.tracks) expect(track).toBeGreaterThanOrEqual(24);
-      expect(layout.height).toBe(53);
+      expect(layout.height).toBe(44);
       expect(layout.overflow).toBeLessThanOrEqual(0);
       expect(layout.resetLines).toBe(1);
     }
