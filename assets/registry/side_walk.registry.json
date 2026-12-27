@@ -19,33 +19,24 @@
         "sha256": "f8eab5b086932c95d9d7052d49e82c6bebaca39f13e04524302b73e2502984cd"
       },
       "source": {
-        "origin": "ai-generated",
+        "origin": {
+          "state": "unknown",
+          "reason": "由近側手臂圖程式衍生（壓暗 0.84×，非直接 AI 生成輸出）；schema 無程式衍生來源類別，故標記未知"
+        },
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage1\\side_arm_near__normal__fur_base.png",
         "rawSha256": "65af77e45cf7aef0e6a6d1663f4e84fbda383136e46b7ba529a73376b5e7d861",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "state": "na",
+          "reason": "程式衍生，無獨立生圖提示詞（來源圖提示詞見 Issue 313）"
         },
         "generator": {
-          "service": "other",
-          "serviceDetail": "antigravity-image-generator（2026-12-22 生成）",
-          "model": "gemini-nano-banana-3",
-          "parameters": {
-            "state": "unknown",
-            "reason": "未留存逐資產生成參數紀錄"
-          },
-          "basis": [
-            {
-              "type": "issue-comment",
-              "issue": 313,
-              "commentId": 7953500783
-            }
-          ]
+          "state": "na",
+          "reason": "程式衍生，無生成式模型直接輸出"
         },
         "references": {
-          "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "state": "na",
+          "reason": "由 side_arm_near__normal 衍生，無額外參考圖"
         },
         "retouch": {
           "state": "unknown",
@@ -54,7 +45,7 @@
       },
       "processing": {
         "state": "unknown",
-        "reason": "由近側手臂原圖衍生（遠側暗化係數 0.84，gemini-d7-d10-preprocess/v2）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+        "reason": "由 side_arm_near__normal__fur_base 去背圖壓暗衍生（SHINUAN-ART-SIDEWALK-01 D3、D7；cutouts-manifest 記 gemini-d7-preprocess/v1）；2026-12-27 比對 alpha 全同、RGB 與近側乘 0.84 的差小於 1 階；前處理程式未留存，未能重跑"
       },
       "dependsOn": {
         "state": "unknown",
@@ -125,33 +116,24 @@
         "sha256": "81249444e5751b7621f523a31ea45caf37c6f863660ce0bd76e381a442825aab"
       },
       "source": {
-        "origin": "ai-generated",
+        "origin": {
+          "state": "unknown",
+          "reason": "由近側手臂線稿程式衍生（壓暗 0.85×，非直接 AI 生成輸出）；schema 無程式衍生來源類別，故標記未知"
+        },
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage1\\side_arm_near__normal__linework.png",
         "rawSha256": "43a891d1de5695b5be36abb8ae337b25c54a7d88e510519e1d885bf9849db7a2",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "state": "na",
+          "reason": "程式衍生，無獨立生圖提示詞（來源圖提示詞見 Issue 313）"
         },
         "generator": {
-          "service": "other",
-          "serviceDetail": "antigravity-image-generator（2026-12-22 生成）",
-          "model": "gemini-nano-banana-3",
-          "parameters": {
-            "state": "unknown",
-            "reason": "未留存逐資產生成參數紀錄"
-          },
-          "basis": [
-            {
-              "type": "issue-comment",
-              "issue": 313,
-              "commentId": 7953500783
-            }
-          ]
+          "state": "na",
+          "reason": "程式衍生，無生成式模型直接輸出"
         },
         "references": {
-          "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "state": "na",
+          "reason": "由 side_arm_near__normal 衍生，無額外參考圖"
         },
         "retouch": {
           "state": "unknown",
@@ -160,7 +142,7 @@
       },
       "processing": {
         "state": "unknown",
-        "reason": "由近側手臂線稿原圖衍生（遠側暗化係數 0.85，線稿色 3A281E，gemini-d7-d10-preprocess/v2）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+        "reason": "由 side_arm_near__normal__linework 去背圖壓暗衍生（SHINUAN-ART-SIDEWALK-01 D3、D7；cutouts-manifest 記 gemini-d7-preprocess/v1）；2026-12-27 比對 alpha 全同、RGB 逐像素等於近側乘 0.85 後四捨五入；前處理程式未留存，未能重跑"
       },
       "dependsOn": {
         "state": "unknown",
@@ -4806,33 +4788,24 @@
         "sha256": "a648187518ac0c705055c6a8822162c1140653fa1a7e079ac784de603972bb7f"
       },
       "source": {
-        "origin": "ai-generated",
+        "origin": {
+          "state": "unknown",
+          "reason": "由近側腿部圖程式衍生（壓暗 0.84×，非直接 AI 生成輸出）；schema 無程式衍生來源類別，故標記未知"
+        },
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage1\\side_leg_near__normal__fur_base.png",
         "rawSha256": "5842f1c2807be4e7623fb013ad40582ce63c52a504fc18fd08fefdd0c6d6e1e3",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "state": "na",
+          "reason": "程式衍生，無獨立生圖提示詞（來源圖提示詞見 Issue 313）"
         },
         "generator": {
-          "service": "other",
-          "serviceDetail": "antigravity-image-generator（2026-12-22 生成）",
-          "model": "gemini-nano-banana-3",
-          "parameters": {
-            "state": "unknown",
-            "reason": "未留存逐資產生成參數紀錄"
-          },
-          "basis": [
-            {
-              "type": "issue-comment",
-              "issue": 313,
-              "commentId": 7953500783
-            }
-          ]
+          "state": "na",
+          "reason": "程式衍生，無生成式模型直接輸出"
         },
         "references": {
-          "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "state": "na",
+          "reason": "由 side_leg_near__normal 衍生，無額外參考圖"
         },
         "retouch": {
           "state": "unknown",
@@ -4841,7 +4814,7 @@
       },
       "processing": {
         "state": "unknown",
-        "reason": "由近側腿部原圖衍生（遠側暗化係數 0.84，gemini-d7-d10-preprocess/v2）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+        "reason": "由 side_leg_near__normal__fur_base 去背圖壓暗衍生（SHINUAN-ART-SIDEWALK-01 D3、D7；cutouts-manifest 記 gemini-d7-preprocess/v1）；2026-12-27 比對 alpha 全同、RGB 與近側乘 0.84 的差小於 1 階；前處理程式未留存，未能重跑"
       },
       "dependsOn": {
         "state": "unknown",
@@ -4912,33 +4885,24 @@
         "sha256": "f886e1fd4ffc45bfdb10c1723e140b64cc696b0df3923503f78c8da1491417ab"
       },
       "source": {
-        "origin": "ai-generated",
+        "origin": {
+          "state": "unknown",
+          "reason": "由近側腿部線稿程式衍生（壓暗 0.85×，非直接 AI 生成輸出）；schema 無程式衍生來源類別，故標記未知"
+        },
         "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-292-stage1\\side_leg_near__normal__linework.png",
         "rawSha256": "ce530845d328aeae4e8b4bccb115fe82a7e2046df8f97102f2c2f8e10dc2f9bc",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "提示詞記錄於 GitHub Issue 313（SHINUAN-ART-SIDEWALK-01 派工）；尚未建立 registry evidence 索引條目，不逐資產綁定"
+          "state": "na",
+          "reason": "程式衍生，無獨立生圖提示詞（來源圖提示詞見 Issue 313）"
         },
         "generator": {
-          "service": "other",
-          "serviceDetail": "antigravity-image-generator（2026-12-22 生成）",
-          "model": "gemini-nano-banana-3",
-          "parameters": {
-            "state": "unknown",
-            "reason": "未留存逐資產生成參數紀錄"
-          },
-          "basis": [
-            {
-              "type": "issue-comment",
-              "issue": 313,
-              "commentId": 7953500783
-            }
-          ]
+          "state": "na",
+          "reason": "程式衍生，無生成式模型直接輸出"
         },
         "references": {
-          "state": "unknown",
-          "reason": "參考圖含 Dropbox 內檔案，無法以 registry 允許的相對路徑表示；未回填機器可讀參考紀錄"
+          "state": "na",
+          "reason": "由 side_leg_near__normal 衍生，無額外參考圖"
         },
         "retouch": {
           "state": "unknown",
@@ -4947,7 +4911,7 @@
       },
       "processing": {
         "state": "unknown",
-        "reason": "由近側腿部線稿原圖衍生（遠側暗化係數 0.85，線稿色 3A281E，gemini-d7-d10-preprocess/v2）；逐資產加工證據尚未建立符合 registry processing schema 的紀錄"
+        "reason": "由 side_leg_near__normal__linework 去背圖壓暗衍生（SHINUAN-ART-SIDEWALK-01 D3、D7；cutouts-manifest 記 gemini-d7-preprocess/v1）；2026-12-27 比對 alpha 全同、RGB 逐像素等於近側乘 0.85 後四捨五入；前處理程式未留存，未能重跑"
       },
       "dependsOn": {
         "state": "unknown",
