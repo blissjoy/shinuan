@@ -178,6 +178,86 @@ class CatWindowTest {
     assertEquals(1, ended)
   }
 
+  /** 以假畫面記錄控制器的輸出：[image] 為貓圖位移，[frame] 為視窗左上寬高。 */
+  private inner class Screen(x: Int, y: Int) {
+    val window = CatWindow(size, x, y)
+    val calls = ArrayList<String>()
+    val taps = ArrayList<Pair<Float, Float>>()
+    var image = 0f to 0f
+    var frame = listOf<Int>()
+    val controller = OverlayTouchController(
+      8f, window,
+      showArea = { calls.add("showArea"); image = it.imageX to it.imageY },
+      place = { left, top, width, height -> calls.add("place"); frame = listOf(left, top, width, height) },
+      boundsProvider = { CatArea(0, 0, 1080, 2400) },
+      onTap = { tx, ty -> taps.add(tx to ty) },
+    )
+    /** 貓圖左上角的螢幕位置。 */
+    fun imageOnScreen() = frame[0] + image.first to frame[1] + image.second
+    /** 手指在螢幕上的 (rawX, rawY)；視窗內座標依目前外框換算。 */
+    fun send(action: Int, rawX: Float, rawY: Float) = controller.handle(action, 1, 0, rawX, rawY, rawX - window.left, rawY - window.top)
+  }
+
+  private val narrow = CatArea(60, 90, 330, 350)
+  private val other = CatArea(20, 150, 300, 380)
+
+  /** 位移正負相反或漏叫 showArea 時，貓圖會離開 (300, 800)。 */
+  @Test fun imageStaysPutWhenTheWindowIsResized() {
+    val s = Screen(300, 800)
+    for ((i, area) in listOf(null, narrow, narrow, other, other).withIndex()) {
+      s.calls.clear()
+      s.controller.follow(area, i * 1000L, dragging = false, x = 300, y = 800)
+      assertEquals(listOf("showArea", "place"), s.calls)
+      assertEquals(300f to 800f, s.imageOnScreen())
+      assertEquals(listOf(s.window.left, s.window.top, s.window.area.width, s.window.area.height), s.frame)
+    }
+    assertEquals("最後確實縮小並露出中段", -20f to -150f, s.image)
+    assertEquals(listOf(320, 950, 280, 230), s.frame)
+  }
+
+  @Test fun resizingWhileDraggingAppliesWithoutLeavingTheFinger() {
+    val s = Screen(300, 800)
+    s.send(MotionEvent.ACTION_DOWN, 500f, 1000f)
+    // 越過門檻的那一次由當時位置接手，貓不跳動；之後才跟著手指
+    s.send(MotionEvent.ACTION_MOVE, 510f, 1000f)
+    assertEquals(300f to 800f, s.imageOnScreen())
+    s.send(MotionEvent.ACTION_MOVE, 560f, 1000f)
+    assertEquals(350f to 800f, s.imageOnScreen())
+    // 引擎的位置（0, 0）在拖曳中不採用
+    s.controller.follow(narrow, 1000, dragging = true, x = 0, y = 0)
+    s.calls.clear()
+    s.controller.follow(narrow, 1100, dragging = true, x = 0, y = 0)
+    assertEquals("大小沒變不更新", emptyList<String>(), s.calls)
+    s.controller.follow(narrow, 1000 + CatWindow.SHRINK_DELAY_MS, dragging = true, x = 0, y = 0)
+    assertEquals(listOf("showArea", "place"), s.calls)
+    assertEquals(listOf(350 + 60, 800 + 90, 270, 260), s.frame)
+    assertEquals(350f to 800f, s.imageOnScreen())
+    s.send(MotionEvent.ACTION_MOVE, 570f, 1010f)
+    assertEquals(360f to 810f, s.imageOnScreen())
+  }
+
+  /** 放手前視窗剛好縮放：部位仍以按下時為準。 */
+  @Test fun tapUsesTheWindowAtPressTime() {
+    val s = Screen(300, 800)
+    val at = 0.4f to 0.3f
+    val rawX = 300 + at.first * size
+    val rawY = 800 + at.second * size
+    s.send(MotionEvent.ACTION_DOWN, rawX, rawY)
+    val staleX = rawX - s.window.left
+    val staleY = rawY - s.window.top
+    s.controller.follow(narrow, 0, dragging = false, x = 300, y = 800)
+    s.controller.follow(narrow, 1000, dragging = false, x = 300, y = 800)
+    assertEquals(narrow, s.window.area)
+    s.controller.handle(MotionEvent.ACTION_UP, 1, 0, rawX, rawY, staleX, staleY) // 座標仍是縮放前的
+    s.send(MotionEvent.ACTION_DOWN, rawX, rawY)
+    s.send(MotionEvent.ACTION_UP, rawX, rawY)
+    assertEquals(2, s.taps.size)
+    for (t in s.taps) {
+      assertEquals(at.first, t.first, 1e-4f)
+      assertEquals(at.second, t.second, 1e-4f)
+    }
+  }
+
   private companion object {
     val OUTLINE = CatOutline(CatLook("normal", "standard_round", "long_straight"))
   }

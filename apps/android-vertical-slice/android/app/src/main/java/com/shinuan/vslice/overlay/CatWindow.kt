@@ -12,10 +12,13 @@ internal data class CatBounds(val left: Int, val top: Int, val right: Int, val b
   fun union(o: CatBounds) = CatBounds(minOf(left, o.left), minOf(top, o.top), maxOf(right, o.right), maxOf(bottom, o.bottom))
 }
 
-/** 邏輯正方形內的矩形（px）。 */
+/** 矩形（px）；視窗範圍以邏輯正方形的左上角為原點。 */
 internal data class CatArea(val left: Int, val top: Int, val right: Int, val bottom: Int) {
   val width: Int get() = right - left
   val height: Int get() = bottom - top
+  /** 視窗只露出此範圍時，完整貓圖在視窗內的位移 px：與視窗左上角的移動相反，貓才會留在原位。 */
+  val imageX: Float get() = -left.toFloat()
+  val imageY: Float get() = -top.toFloat()
   fun union(o: CatArea) = CatArea(minOf(left, o.left), minOf(top, o.top), maxOf(right, o.right), maxOf(bottom, o.bottom))
 }
 

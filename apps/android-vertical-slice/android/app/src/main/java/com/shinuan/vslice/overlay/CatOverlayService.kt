@@ -303,14 +303,10 @@ class CatOverlayService : Service() {
   /** 視窗貼齊目前姿勢並移到引擎的位置；拖曳中位置以手指為準，只更新大小。 */
   private fun applyEnginePosition(e: DesktopBehaviorEngine) {
     val margin = (CAT_MARGIN_DP * resources.displayMetrics.density).toInt()
-    val resized = catWindow?.fit(e.catBounds()?.let { catArea(it, sizePx, margin) }, SystemClock.uptimeMillis())
-    if (e.state == BehaviorState.DRAGGING) {
-      if (resized == true) touchController?.apply()
-      return
-    }
-    val x = (e.centerX - sizePx / 2f).toInt()
-    val y = catWindowTop(e.footY, e.liftPx, sizePx)
-    touchController?.moveTo(x, y)
+    touchController?.follow(
+      e.catBounds()?.let { catArea(it, sizePx, margin) }, SystemClock.uptimeMillis(), e.state == BehaviorState.DRAGGING,
+      (e.centerX - sizePx / 2f).toInt(), catWindowTop(e.footY, e.liftPx, sizePx),
+    )
   }
 
   override fun onConfigurationChanged(newConfig: Configuration) {
@@ -560,10 +556,19 @@ class CatOverlayService : Service() {
 
   private fun addCatView(wm: WindowManager, params: WindowManager.LayoutParams) {
     val window = catWindow ?: return
-    val view = OverlayRiveView(this, sizePx).also { it.showArea(window.area) }
+    val view = OverlayRiveView(this, sizePx)
     rootView = view
     touchController = OverlayTouchController(
-      view, wm, params, window, { screenBounds() },
+      OverlayTouchController.slopPx(view), window,
+      showArea = view::showArea,
+      place = { left, top, width, height ->
+        params.x = left
+        params.y = top
+        params.width = width
+        params.height = height
+        if (view.isAttachedToWindow) runCatching { wm.updateViewLayout(view, params) }
+      },
+      boundsProvider = { screenBounds().let { CatArea(it.left, it.top, it.right, it.bottom) } },
       onTap = { x, y -> if (engineActive && !screenPaused) engine?.onTap(x, y) },
       onDragStart = {
         if (engineActive) engine?.onDragStart()
@@ -582,7 +587,8 @@ class CatOverlayService : Service() {
       },
       onDragFinger = { x, y -> homeHouse?.move(x, y) },
     ).also {
-      it.install()
+      view.setOnTouchListener(it)
+      it.apply() // 加入前先套用目前的視窗範圍
     }
     wm.addView(view, params)
   }

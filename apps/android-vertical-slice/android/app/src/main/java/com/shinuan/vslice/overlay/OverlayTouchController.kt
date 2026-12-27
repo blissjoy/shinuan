@@ -1,11 +1,9 @@
 package com.shinuan.vslice.overlay
 
 import android.annotation.SuppressLint
-import android.graphics.Rect
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
-import android.view.WindowManager
 import com.shinuan.vslice.overlay.OverlayGesture.Result
 import kotlin.math.max
 
@@ -14,18 +12,22 @@ import kotlin.math.max
  *
  * 位置一律為 [window] 的邏輯正方形，只有 [apply] 換算為實際視窗。
  * - ACTION_DOWN 記錄起始 rawX/rawY；成為拖曳時由當時的視窗位置接手（#292 按下後視窗仍可能移動）。
- * - 移動超過 max(touchSlop, 8dp) 進入拖曳，updateViewLayout，座標夾持在 [boundsProvider] 回傳的可視範圍內。
- * - 未進入拖曳的 ACTION_UP 視為輕點，呼叫 [onTap]（摸頭回饋，純視覺不寫存檔）。
+ * - 移動超過 [slopPx] 進入拖曳，座標夾持在 [boundsProvider] 回傳的可視範圍內。
+ * - 未進入拖曳的 ACTION_UP 視為輕點，呼叫 [onTap]（摸頭回饋，純視覺不寫存檔）。部位以按下當時的視窗換算，按住期間視窗縮放不影響。
  * - 放手呼叫 [onDragEnd]；手勢被取消（第二指、系統取消）呼叫 [onDragCancel]（#370 小房子只在放手時回家）。
  * - 視窗不加 FLAG_NOT_TOUCHABLE，因此可直接收到觸控。
+ *
+ * 畫面操作只經由 [showArea] 與 [place]，不直接使用 View，才能以 JVM 測試檢查接線。
  */
 internal class OverlayTouchController(
-  private val view: OverlayRiveView,
-  private val windowManager: WindowManager,
-  private val params: WindowManager.LayoutParams,
+  slopPx: Float,
   private val window: CatWindow,
+  /** 依視窗範圍移動貓圖，抵銷視窗左上角的移動。 */
+  private val showArea: (CatArea) -> Unit,
+  /** 更新實際視窗的位置與大小。 */
+  private val place: (left: Int, top: Int, width: Int, height: Int) -> Unit,
   /** 回傳目前螢幕可視範圍（px）；正方形會被夾持在此範圍內。 */
-  private val boundsProvider: () -> Rect,
+  private val boundsProvider: () -> CatArea,
   private val onTap: (Float, Float) -> Unit,
   /** 進入拖曳（越過 slop）時呼叫一次。 */
   private val onDragStart: () -> Unit = {},
@@ -38,40 +40,42 @@ internal class OverlayTouchController(
   /** 拖曳中手指的螢幕座標 px。 */
   private val onDragFinger: (x: Float, y: Float) -> Unit = { _, _ -> },
 ) : View.OnTouchListener {
-  private val slopPx: Float =
-    max(ViewConfiguration.get(view.context).scaledTouchSlop.toFloat(), 8f * view.resources.displayMetrics.density)
-
   private var downRawX = 0f
   private var downRawY = 0f
+  /** 按下處的畫布比例。 */
+  private var downX = 0f
+  private var downY = 0f
   private val stream =
     OverlayTouchStream(slopPx, onDragStart, onDragEnd, onDragCancel, windowPosition = { window.x to window.y })
 
   /** 手指是否還按在貓身上（含尚未成為拖曳的長按）。 */
   val isPressed: Boolean get() = stream.pressed
 
-  fun install() {
-    view.setOnTouchListener(this)
-  }
-
   @SuppressLint("ClickableViewAccessibility")
   override fun onTouch(v: View, event: MotionEvent): Boolean {
-    val action = event.actionMasked
-    val dx = event.rawX - downRawX
-    val dy = event.rawY - downRawY
     val count = event.pointerCount
+    handle(event.actionMasked, count, if (count == 1) event.getPointerId(0) else -1, event.rawX, event.rawY, event.x, event.y)
+    return true
+  }
+
+  /** [rawX]、[rawY] 為螢幕座標，[x]、[y] 為視窗內座標（px）。 */
+  fun handle(action: Int, count: Int, id: Int, rawX: Float, rawY: Float, x: Float, y: Float) {
+    val dx = rawX - downRawX
+    val dy = rawY - downRawY
     if (action == MotionEvent.ACTION_DOWN && count == 1) {
-      downRawX = event.rawX
-      downRawY = event.rawY
+      downRawX = rawX
+      downRawY = rawY
+      downX = window.tapX(x)
+      downY = window.tapY(y)
     }
-    stream.handle(action, count, if (count == 1) event.getPointerId(0) else -1, dx, dy,
+    stream.handle(action, count, id, dx, dy,
       onMove = {
         moveTo(stream.dragX, stream.dragY)
         onDragMove(window.x, window.y)
-        onDragFinger(event.rawX, event.rawY)
+        onDragFinger(rawX, rawY)
       },
-      onTap = { if (v.width > 0 && v.height > 0) onTap(window.tapX(event.x), window.tapY(event.y)) },
+      onTap = { onTap(downX, downY) },
     )
-    return true
   }
 
   /** 關螢幕：視同系統取消手勢，避免之後收不到放手而殘留按住或拖曳。 */
@@ -84,16 +88,21 @@ internal class OverlayTouchController(
     apply()
   }
 
-  /** 視窗外框與貓圖位移在同一幀一起更新，貓不會跳動；視窗已移除時忽略。 */
+  /** 視窗改為包住 [wanted]，正方形移到 ([x], [y])；拖曳中位置以手指為準，只更新大小。 */
+  fun follow(wanted: CatArea?, nowMs: Long, dragging: Boolean, x: Int, y: Int) {
+    val resized = window.fit(wanted, nowMs)
+    if (!dragging) moveTo(x, y) else if (resized) apply()
+  }
+
+  /** 視窗外框與貓圖位移在同一幀一起更新，貓不會跳動。 */
   fun apply() {
-    params.x = window.left
-    params.y = window.top
-    params.width = window.area.width
-    params.height = window.area.height
-    view.showArea(window.area)
-    if (view.isAttachedToWindow) {
-      runCatching { windowManager.updateViewLayout(view, params) }
-    }
+    showArea(window.area)
+    place(window.left, window.top, window.area.width, window.area.height)
+  }
+
+  companion object {
+    fun slopPx(view: View): Float =
+      max(ViewConfiguration.get(view.context).scaledTouchSlop.toFloat(), 8f * view.resources.displayMetrics.density)
   }
 }
 

@@ -130,8 +130,8 @@ internal class OverlayRiveView(context: Context, sizePx: Int) : FrameLayout(cont
 
   /** 視窗只露出 [area]：貓圖反向位移，抵銷視窗左上角的移動。 */
   fun showArea(area: CatArea) {
-    textureView.translationX = -area.left.toFloat()
-    textureView.translationY = -area.top.toFloat()
+    textureView.translationX = area.imageX
+    textureView.translationY = area.imageY
   }
 
   private fun ensureSurface() {
