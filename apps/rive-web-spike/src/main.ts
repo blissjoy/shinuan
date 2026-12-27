@@ -86,7 +86,7 @@ interface LoadMetrics {
   readonly navigationToScriptMs: number;
   readonly rivFetchMs: number;
   readonly slotSource: SlotSourceTimings;
-  /** `createCatRiveWeb` 從呼叫到 `onLoad`（含 wasm 初始化、解碼 17 張圖、解析 .riv）。 */
+  /** `createCatRiveWeb` 從呼叫到 `onLoad`（含 wasm 初始化、解碼槽位圖、解析 .riv）。 */
   readonly riveLoadMs: number;
   /** 自 `createCatRiveWeb` 呼叫起算，到第一次 `onAdvance`（首幀）。 */
   readonly firstAdvanceMs: number | null;

@@ -2,7 +2,7 @@
  * 階段 C（Android Rive Runtime Spike）驗證畫面。
  *
  * - 以 `@rive-app/react-native` 從裝置檔案（file://）載入 `shinuan_cat_core.riv`，
- *   並以 referenced assets 注入 17 個槽位 PNG（模式 A：電腦端預合成後 `adb push`）。
+ *   並以 referenced assets 注入 24 個正面槽位 PNG 與 9 張嘴線、閉眼線（模式 A：電腦端預合成後 `adb push`；線稿缺一即拒絕載入）。
  * - 電腦端以深層連結 `shinuanspike://c?cmd=...` 下指令（見 README 階段 C），
  *   App 把結構化結果以 `[ShinuanSpikeC] <事件> <JSON>` 寫入 Logcat（tag：ReactNativeJS）。
  * - 驅動方式（ADR-004 Data Binding，#170 第 2b 單）：不再使用 State Machine Inputs API。載入後取
@@ -44,13 +44,15 @@ import {
   LOG_PREFIX,
   hostNormalize,
   RIV_SHA256,
-  SLOT_NAMES,
+  INJECT_SLOT_NAMES,
+  missingFaceLines,
+  slotRelPath,
   STATE_MACHINE_NAME,
   VARIANT_IDS,
   VIEW_MODEL_NAME,
   VM_PROPERTIES,
   slotUniqueName,
-  type SlotName,
+  type InjectSlotName,
   type VmPropertySpec,
 } from './contract';
 
@@ -96,7 +98,7 @@ interface LoadParams {
 type SlotStatus = 'loaded' | 'missing' | 'error';
 
 interface SlotPreflight {
-  slot: SlotName;
+  slot: InjectSlotName;
   status: SlotStatus;
   source: 'variant' | 'absent' | 'corrupt' | 'skip';
   /** 交給 Runtime 的鍵值（未交給 Runtime 時為 null）。 */
@@ -161,13 +163,13 @@ function fileUri(rel: string): string {
  * 一般情況只有 loaded 的槽位會交給 Runtime；唯一例外是 keyMode=name（C0 對照）：
  * 該模式下槽位雖判為 error，仍以資產名稱交給 Runtime，用來重現「Runtime 不套用也不報錯」。
  */
-async function preflightSlot(slot: SlotName, p: LoadParams, rivShaOk: boolean): Promise<SlotPreflight> {
+async function preflightSlot(slot: InjectSlotName, p: LoadParams, rivShaOk: boolean): Promise<SlotPreflight> {
   const base = { slot, key: null, uri: null, width: null, height: null, checkMs: null };
   if (p.skip.includes(slot)) {
     return { ...base, status: 'missing', source: 'skip', reason: '未提供此槽位的圖片來源（skip）' };
   }
   const source: SlotPreflight['source'] = p.corrupt.includes(slot) ? 'corrupt' : p.absent.includes(slot) ? 'absent' : 'variant';
-  const rel = source === 'corrupt' ? DEVICE_CORRUPT_PNG : source === 'absent' ? `absent/${slot}.png` : `slots/${p.variant}/${slot}.png`;
+  const rel = source === 'corrupt' ? DEVICE_CORRUPT_PNG : source === 'absent' ? `absent/${slot}.png` : slotRelPath(slot, p.variant);
   const uri = fileUri(rel);
   let c: PngCheck;
   try {
@@ -342,7 +344,7 @@ export function SpikeC() {
       }
       const rivShaOk = rivSha !== null && rivSha === p.expectRivSha;
       const slots: SlotPreflight[] = [];
-      for (const slot of SLOT_NAMES) slots.push(await preflightSlot(slot, p, rivShaOk));
+      for (const slot of INJECT_SLOT_NAMES) slots.push(await preflightSlot(slot, p, rivShaOk));
       const tPre = nowMs();
       for (const s of slots) log('SLOT_PREFLIGHT', { runId: p.runId, ...s });
 
@@ -360,6 +362,19 @@ export function SpikeC() {
         injectedKeys: Object.keys(referencedAssets).length,
         checkMs: tPre - tStart,
       });
+
+      // 必備線稿缺一張就不載入 .riv（契約 §3.1.3）。.riv SHA 不符時全部槽位本來就不注入，沿用該診斷路徑。
+      const missingLines = rivShaOk ? missingFaceLines(slots) : [];
+      if (missingLines.length > 0) {
+        if (seq !== loadSeq.current) {
+          log('LOAD_SUPERSEDED', { runId: p.runId });
+          return;
+        }
+        const error = `缺少必備嘴線／閉眼線：${missingLines.join('、')}`;
+        setStatus(`載入失敗：${error}`);
+        log('LOAD_FILE_ERROR', { runId: p.runId, error, released: false });
+        return;
+      }
 
       let file: RiveFile | null = null;
       try {

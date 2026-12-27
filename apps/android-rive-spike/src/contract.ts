@@ -31,17 +31,35 @@ export const VIEW_MODEL_NAME = MANIFEST_VIEW_MODEL;
 
 /**
  * 本 App 使用的 24 個正面槽位（與 `@shinuan/cat-compositor` 的 `ALL_STAGE_SLOT_NAMES` 同順序；來源為 manifest）。
- * manifest 另有 20 個側面槽（`slot_side_*`）與 9 張嘴線、閉眼線（`mouth_expr__*`、`eyelid_expr__*`），本驗證 App 不注入。
+ * manifest 另有 20 個側面槽（`slot_side_*`，本驗證 App 不注入）與 9 張嘴線、閉眼線（見 {@link FACE_LINE_SLOT_NAMES}，必備）。
  */
 export type SlotName = Exclude<(typeof MANIFEST_SLOT_NAMES)[number], `slot_side_${string}` | `mouth_expr__${string}` | `eyelid_expr__${string}`>;
 export const SLOT_NAMES: readonly SlotName[] = MANIFEST_SLOT_NAMES.filter((s): s is SlotName => s.startsWith('slot_') && !s.startsWith('slot_side_'));
+
+/** 9 張必備嘴線、閉眼線（契約 §3.1.3：原圖 1024、不換色、不隨外觀改變；順序與 manifest 相同）。 */
+export type FaceLineSlotName = Extract<(typeof MANIFEST_SLOT_NAMES)[number], `mouth_expr__${string}` | `eyelid_expr__${string}`>;
+export const FACE_LINE_SLOT_NAMES: readonly FaceLineSlotName[] = MANIFEST_SLOT_NAMES.filter((s): s is FaceLineSlotName => s.startsWith('mouth_expr__') || s.startsWith('eyelid_expr__'));
+
+/** App 實際注入的 33 槽：{@link SLOT_NAMES} 後接 {@link FACE_LINE_SLOT_NAMES}。 */
+export type InjectSlotName = SlotName | FaceLineSlotName;
+export const INJECT_SLOT_NAMES: readonly InjectSlotName[] = [...SLOT_NAMES, ...FACE_LINE_SLOT_NAMES];
+
+/** 槽位 PNG 相對於 {@link DEVICE_BASE_DIR} 的路徑：線稿四組外觀共用 `face-lines/`，其餘依外觀分目錄。 */
+export function slotRelPath(slot: InjectSlotName, variant: string): string {
+  return (FACE_LINE_SLOT_NAMES as readonly string[]).includes(slot) ? `face-lines/${slot}.png` : `slots/${variant}/${slot}.png`;
+}
+
+/** 沒有可交給 Runtime 之圖片（無 key）的必備線稿；非空即應拒絕載入（缺一張就失敗）。 */
+export function missingFaceLines(rows: readonly { readonly slot: string; readonly key: string | null }[]): FaceLineSlotName[] {
+  return FACE_LINE_SLOT_NAMES.filter((s) => !rows.some((r) => r.slot === s && r.key !== null));
+}
 
 /**
  * `@rive-app/react-native` 0.5.18 新 Runtime（experimental，預設）以資產的 uniqueName
  * （`<名稱>-<assetId>`）比對 referenced assets，**不接受單純的資產名稱**（C0 實測：以名稱註冊畫面完全沒有套用）。
  * `uniqueName` 取自 manifest（2a 單於 RML 明寫 `assetId` 1..20，經 `--publish` 浮水印後保留，階段 1 實測確認）。
  */
-export function slotUniqueName(slot: SlotName): string {
+export function slotUniqueName(slot: InjectSlotName): string {
   return MANIFEST_SLOT_UNIQUE_NAMES[slot];
 }
 

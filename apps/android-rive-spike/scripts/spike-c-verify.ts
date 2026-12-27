@@ -10,7 +10,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import pngjs from 'pngjs';
-import { VM_PROPERTIES, VARIANT_IDS } from '../src/contract';
+import { INJECT_SLOT_NAMES, VM_PROPERTIES, VARIANT_IDS } from '../src/contract';
 import {
   BUILD_DIR,
   GuardError,
@@ -904,7 +904,7 @@ async function c6Inner(): Promise<void> {
 }
 
 // ---------------------------------------------------------------------------
-// slots17：以正式 shinuan_cat_core.riv 在 SpikeC 實機驗證 17 槽「可見換圖」
+// slots17：以正式 shinuan_cat_core.riv 在 SpikeC 實機驗證 33 槽「可見換圖」（子命令名 slots17 沿用）
 // ---------------------------------------------------------------------------
 
 async function slots17Inner(): Promise<void> {
@@ -933,7 +933,7 @@ async function slots17Inner(): Promise<void> {
       const summary = r.events.find((e: SpikeEvent) => e.event === 'SLOT_SUMMARY')?.data ?? null;
       per[name] = { summary, registeredCount: registered.length, uniqueRegistered: new Set(registered).size, registered, decodeFailures: decodeFail, fileLoad: r.fileOk.event, viewReady: r.ready?.event ?? null };
     };
-    // 負向對照：鍵值為資產名稱（17 張註冊但畫面不套用），作為「未換圖」基準
+    // 負向對照：鍵值為資產名稱（33 張註冊但畫面不套用），作為「未換圖」基準
     await loadEvents('name-keys-no-apply', { variant: 'cream_tabby', keyMode: 'name' });
     // D8-3：取得 STAGE_RECT 並檢核截圖方向（須直向）與舞台區域在截圖內
     const rectFrom = w.mark();
@@ -947,15 +947,15 @@ async function slots17Inner(): Promise<void> {
     const variantDiffs = { cream_vs_blue_gold: pct(diffFrac(abs(shots['unique-cream_tabby']!), abs(shots['unique-hetero_blue_gold']!))), cream_vs_tortoiseshell: pct(diffFrac(abs(shots['unique-cream_tabby']!), abs(shots['unique-tortoiseshell']!))) };
     const raw = w.raw;
     const health = logHealth(raw, pidBefore, pidOf());
-    const ok17 = VARIANT_IDS.every((v) => {
+    const allSlotsOk = VARIANT_IDS.every((v) => {
       const p = per[`unique-${v}`] as { registeredCount: number; uniqueRegistered: number; decodeFailures: number; summary: { loaded?: number; rivShaOk?: boolean } | null };
-      return p.uniqueRegistered === 17 && p.decodeFailures === 0 && p.summary?.loaded === 17 && p.summary?.rivShaOk === true;
+      return p.uniqueRegistered === INJECT_SLOT_NAMES.length && p.decodeFailures === 0 && p.summary?.loaded === INJECT_SLOT_NAMES.length && p.summary?.rivShaOk === true;
     });
     const visible = VARIANT_IDS.every((v) => (diffs[v] as number) > 1);
     const result = {
       case: 'slots17',
-      verdict: ok17 && visible && health.crashFatal === 0 ? 'PASS（開發自測，不等於獨立 QA 驗收）' : 'FAIL／需人工判讀',
-      logcat17of17: ok17,
+      verdict: allSlotsOk && visible && health.crashFatal === 0 ? 'PASS（開發自測，不等於獨立 QA 驗收）' : 'FAIL／需人工判讀',
+      logcatAllSlots: allSlotsOk,
       visibleSwapVsNoApplyBaselineDiffPct: diffs,
       variantToVariantDiffPct: variantDiffs,
       perLoad: per,
@@ -964,13 +964,13 @@ async function slots17Inner(): Promise<void> {
     };
     writeJson(join(OUT, dir, 'result.json'), result);
     writeFileSync(join(OUT, dir, 'logcat-full.txt'), raw.join('\n'));
-    console.log(JSON.stringify({ verdict: result.verdict, ok17, diffs, variantDiffs, health }, null, 1));
+    console.log(JSON.stringify({ verdict: result.verdict, allSlotsOk, diffs, variantDiffs, health }, null, 1));
   } finally {
     w.stop();
   }
 }
 
-// PO D8：C1／C4／C6／17 槽開跑前暫鎖直向，結束（含失敗）還原；判定區 fail-fast
+// PO D8：C1／C4／C6／slots17 開跑前暫鎖直向，結束（含失敗）還原；判定區 fail-fast
 export const c1 = (): Promise<void> => guarded('c1', c1Inner);
 export const c4 = (): Promise<void> => guarded('c4', c4Inner);
 export const c6 = (): Promise<void> => guarded('c6', c6Inner);

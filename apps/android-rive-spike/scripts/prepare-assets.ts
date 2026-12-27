@@ -1,5 +1,5 @@
 /**
- * 階段 C 模式 A：在電腦端預合成 4 組外觀 × 24 槽 PNG，並（可選）推送到 S21。
+ * 階段 C 模式 A：在電腦端預合成 4 組外觀 × 24 槽 PNG、備妥 9 張嘴線與閉眼線，並（可選）推送到 S21。
  *
  * 用法（Repo 根目錄）：
  *   corepack pnpm exec tsx apps/android-rive-spike/scripts/prepare-assets.ts sync-manifest   # manifest → src/rivManifest.generated.ts
@@ -16,15 +16,17 @@
  */
 
 import { createHash } from 'node:crypto';
-import { copyFileSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ALL_STAGE_SLOT_NAMES as PKG_SLOT_NAMES, createCatCompositor, slotUniqueName as pkgSlotUniqueName } from '@shinuan/cat-compositor';
+import { ALL_STAGE_SLOT_NAMES as PKG_SLOT_NAMES, FACE_LINE_SLOT_NAMES as PKG_FACE_LINE_SLOT_NAMES, createCatCompositor, slotUniqueName as pkgSlotUniqueName } from '@shinuan/cat-compositor';
 import { SPIKE_COMPOSITOR_RESOLUTION, SPIKE_VARIANTS, SPIKE_VARIANT_IDS } from '@shinuan/cat-compositor/fixtures';
 import { encodePng, loadCatAssetPoolFromDirectories } from '@shinuan/cat-compositor/node';
 import { CAT_MAIN_VM_PROPERTIES, RIVE_ARTBOARD_NAME, RIVE_STATE_MACHINE_NAME, RIVE_VIEW_MODEL_NAME } from '@shinuan/cat-rive-bridge';
 import {
   ARTBOARD_NAME,
   DEVICE_BASE_DIR,
+  FACE_LINE_SLOT_NAMES,
+  INJECT_SLOT_NAMES,
   RIV_SHA256,
   RIV_SIZE,
   SLOT_NAMES,
@@ -32,6 +34,7 @@ import {
   VARIANT_IDS,
   VIEW_MODEL_NAME,
   VM_PROPERTIES,
+  slotRelPath,
   slotUniqueName,
 } from '../src/contract';
 import { checkManifestSlots } from './manifest-slots';
@@ -41,6 +44,8 @@ import { DEVICE_STAGE_DIR, REPO_ROOT, adb, ensureDir, writeJson } from './spike-
 
 const RESOLUTION = 1024 as const;
 const PARTS_DIRS = ['exotic_flat_face', 'poses'].map(dir => join(REPO_ROOT, 'assets', 'cats', dir));
+/** 嘴線、閉眼線原圖所在目錄（依序尋找 `<slot>.png`）。 */
+const FACE_LINE_DIRS = ['exotic_flat_face', 'shared_variants'].map(dir => join(REPO_ROOT, 'assets', 'cats', dir));
 const RIV_PATH = join(REPO_ROOT, 'assets', 'rive', 'shinuan_cat_core.riv');
 const MANIFEST_PATH = join(REPO_ROOT, 'assets', 'rive', 'shinuan_cat_core.manifest.json');
 const GENERATED_PATH = join(REPO_ROOT, 'apps', 'android-rive-spike', 'src', 'rivManifest.generated.ts');
@@ -137,7 +142,8 @@ function checkContract(): void {
     problems.push(...checkManifestSlots(manifest.slots));
   }
   if (JSON.stringify([...SLOT_NAMES]) !== JSON.stringify([...PKG_SLOT_NAMES])) problems.push('SLOT_NAMES 與 @shinuan/cat-compositor 不一致');
-  for (const s of SLOT_NAMES) if (slotUniqueName(s) !== pkgSlotUniqueName(s)) problems.push(`slotUniqueName(${s}) 與 @shinuan/cat-compositor 不一致`);
+  if (JSON.stringify([...FACE_LINE_SLOT_NAMES]) !== JSON.stringify([...PKG_FACE_LINE_SLOT_NAMES])) problems.push('FACE_LINE_SLOT_NAMES 與 @shinuan/cat-compositor 不一致');
+  for (const s of INJECT_SLOT_NAMES) if (slotUniqueName(s) !== pkgSlotUniqueName(s)) problems.push(`slotUniqueName(${s}) 與 @shinuan/cat-compositor 不一致`);
   const pkgProps = CAT_MAIN_VM_PROPERTIES.map((i) => `${i.name}:${i.type}`);
   const appProps = VM_PROPERTIES.map((i) => `${i.name}:${i.type}`);
   if (JSON.stringify(pkgProps) !== JSON.stringify(appProps)) problems.push(`VM_PROPERTIES 與 @shinuan/cat-rive-bridge 不一致：${JSON.stringify({ pkgProps, appProps })}`);
@@ -189,6 +195,21 @@ function precompose(): void {
     console.log(`[prepare-assets] ${v.id} @${RESOLUTION}: 24 槽（合成 ${composeMs.toFixed(1)} ms，PNG 編碼 ${encodeMs.toFixed(1)} ms，cacheKey ${parts.cacheKey.slice(0, 12)}…）`);
   }
 
+  // 必備嘴線、閉眼線：原檔逐位元組複製（不換色、不重新編碼），缺檔或尺寸不符即中止
+  const faceLines: Record<string, { bytes: number; sha256: string; width: number; height: number }> = {};
+  ensureDir(join(DEVICE_STAGE_DIR, 'face-lines'));
+  for (const slot of FACE_LINE_SLOT_NAMES) {
+    const source = FACE_LINE_DIRS.map((dir) => join(dir, `${slot}.png`)).find((f) => existsSync(f));
+    if (!source) throw new Error(`Missing face line source: ${slot}.png`);
+    const png = readFileSync(source);
+    const width = png.readUInt32BE(16);
+    const height = png.readUInt32BE(20);
+    if (width !== RESOLUTION || height !== RESOLUTION) throw new Error(`Face line ${slot} 尺寸 ${width}×${height}，須為 ${RESOLUTION}`);
+    writeFileSync(join(DEVICE_STAGE_DIR, slotRelPath(slot, '')), png);
+    faceLines[slot] = { bytes: png.length, sha256: sha256(png), width, height };
+  }
+  console.log(`[prepare-assets] 嘴線、閉眼線 ${Object.keys(faceLines).length} 張（原圖 ${RESOLUTION}）`);
+
   // 負向測試：保留合法簽章與 IHDR，其後改為固定花樣的無效位元組（IDAT／CRC 皆無效）
   const base = readFileSync(join(DEVICE_STAGE_DIR, 'slots', 'cream_tabby', 'slot_tail.png'));
   const corrupt = Buffer.from(base);
@@ -208,6 +229,7 @@ function precompose(): void {
     resolution: RESOLUTION,
     poolLoadMs: poolMs,
     variants,
+    faceLines,
     warnings,
     variantsFixtureSha256: sha256(fixturesBytes),
     riv: { path: 'assets/rive/shinuan_cat_core.riv', bytes: riv.length, sha256: sha256(riv) },
