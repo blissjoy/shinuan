@@ -200,6 +200,7 @@ test('命名彈窗：錯誤訊息出現後旋轉或視窗變矮，按鈕或輸�
   }
   await input.fill('奶茶');
   await confirm.click();
+  await passAdoptedCard(page);
   await expect(page.getByTestId('screen-home')).toBeVisible();
   watch.assertClean();
 });
