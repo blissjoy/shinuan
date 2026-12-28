@@ -65,8 +65,8 @@ class CatOverlayService : Service() {
     private const val CHANNEL_ID = "shinuan_overlay"
     private const val NOTIFICATION_ID = 24801
     private const val DEFAULT_SIZE_DP = 136
-    /** 貓身外留給手指的範圍。 */
-    private const val CAT_MARGIN_DP = 8
+    /** 貓身外的留白；愈大愈會擋住底下 App 的按鈕（#405）。 */
+    private const val CAT_MARGIN_DP = 2
     private const val POWER_SAVE_FPS = 20f
     const val ACTION_UPDATE_GRID = "com.shinuan.vslice.overlay.UPDATE_GRID"
     const val ACTION_PREVIEW_GRID = "com.shinuan.vslice.overlay.PREVIEW_GRID"
