@@ -12,6 +12,7 @@ import { Image, NativeModules } from 'react-native';
 import { createRnComposeCodec, createRnComposeNative } from '../native/png-codec-rn';
 import { configureComposeEnv } from './compose-service';
 import { sidePartAssets } from './side-part-assets';
+import { createStartupSlotCleanup } from './slot-cache-cleanup';
 
 // tsconfig 為 `types: []`；Hermes 內建全域 atob（D8 release 讀 drawable／raw 位元組用）。
 declare const atob: (data: string) => string;
@@ -362,6 +363,16 @@ export async function rnFetchBytes(uri: string): Promise<Uint8Array> {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return new Uint8Array(await res.arrayBuffer());
 }
+
+/** #395：清掉上次程序留下的槽位暫存圖；須在寫入第一個槽位檔之前 await，只清一次（見 slot-cache-cleanup.ts）。 */
+export const clearStaleSlotFiles = createStartupSlotCleanup(
+  async () => {
+    const m = (NativeModules as Record<string, unknown>).ShinuanSlotFiles as { clear(): Promise<null> } | undefined;
+    if (!m) throw new Error('原生模組 ShinuanSlotFiles 不存在（APK 需重新建置）');
+    await m.clear();
+  },
+  (message) => console.warn(message),
+);
 
 /** App 啟動時呼叫一次：把 Metro 母片與 fetch 注入合成服務。 */
 export function installRnComposeEnv(): void {

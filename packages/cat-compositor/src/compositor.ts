@@ -37,8 +37,9 @@ import {
   type SideSlotName,
   type SlotName,
 } from './constants';
-import { brightensHead, headTone, liftedNoseColor } from './display-colors';
-import { chinFadeMask, fadesChin, fraysPose, fraysSide, furEdgeMask } from './mask-edges';
+import { brightensHead, faceLineColor, headTone, liftedNoseColor, recolorFaceLine } from './display-colors';
+import { HEAD_FRAY_UNTIL, cheekGapMask, chinFadeMask, fadesChin, fraysPose, fraysSide, furEdgeMask, placeSidePatch, silhouetteDistance } from './mask-edges';
+import { extendFarEar, fillNape, liftShortPlume, trimEarRoot } from './side-touchup';
 import {
   buildCacheKeyPayload,
   resolveVisualOptions,
@@ -799,6 +800,7 @@ function buildCatCompositor(
           irisLeft: shadedLut(parseHex(irisLeftHex, 'iris')),
           irisRight: shadedLut(parseHex(irisRightHex, 'iris')),
           furBase: calicoLuts ? parseHex(PATTERN_WHITE_HEX, 'PATTERN_WHITE_HEX') : primary,
+          eyeLine: faceLineColor('eyes', pattern, appearance.colorParams),
         }),
       );
     }
@@ -888,8 +890,10 @@ interface SideLuts {
   readonly nose: ColorLut;
   readonly irisLeft: ColorLut;
   readonly irisRight: ColorLut;
-  /** 毛底色：三花為白色，其餘為主色；決定閉眼線稿是否提亮。 */
+  /** 毛底色：三花為白色，其餘為主色；閉眼線未啟用換色時，決定閉眼線稿是否提亮。 */
   readonly furBase: Rgb255;
+  /** 閉眼線的顯示色；`null` 表示不啟用。 */
+  readonly eyeLine: Rgb255 | null;
 }
 
 /**
@@ -930,21 +934,27 @@ function composeSideSlots(
     baseLayer: string,
     base: ColorLut,
     steps: ReadonlyArray<readonly [string, ColorLut, number]>,
-    frays = false,
+    frays = 0,
   ): RgbaImage => {
     const masks = new Map<string, RgbaImage>();
     for (const [name] of steps) {
       const img = layer(`${key}__${name}`);
       if (img) masks.set(name, img);
     }
-    const plan = buildTintPlan(need(`${key}__${baseLayer}`), need(`${key}__linework`), masks);
+    const plan = buildTintPlan(trimEarRoot(key, need(`${key}__${baseLayer}`)), need(`${key}__linework`), masks);
     const out = plan.template.slice();
+    let distance: Int32Array | undefined;
+    const until = key.startsWith('side_head') ? HEAD_FRAY_UNTIL : undefined;
     const active = steps.flatMap(([name, lut, strength]) => {
       const mask = plan.masks.get(name);
       if (!mask) return [];
-      // 色塊的直線邊緣改成毛邊（#391）。
-      const shown = frays ? furEdgeMask(plan.width, plan.height, plan.template, plan.offsets, mask) : mask;
-      return [{ lut, mask: shown, strength }];
+      // 色塊先對齊位置（#395），直線邊緣再改成毛邊（#391）。
+      if (!frays || name === 'mask_nose') return [{ lut, mask, strength }];
+      const { width, height, template, offsets } = plan;
+      distance ??= silhouetteDistance(width, height, template);
+      const placed = placeSidePatch(key, name, width, height, offsets, mask);
+      const frayed = furEdgeMask(width, height, template, offsets, placed, frays, until, distance);
+      return [{ lut, mask: cheekGapMask(key, name, width, offsets, frayed), strength }];
     });
     runSteps(plan, out, base, active);
     return finish(plan, out);
@@ -971,7 +981,8 @@ function composeSideSlots(
 
   /** 轉身與蹲伏是含腳的整身圖；長毛直接疊上該姿勢的胸毛。 */
   const pose = (variant: string): RgbaImage => {
-    const body = fur('side_torso', variant);
+    const whole = fur('side_torso', variant);
+    const body = variant === 'pose_turn_34' ? fillNape(whole) : whole;
     return long ? alphaOver(body, fur('side_chest_ruff', variant)) : body;
   };
 
@@ -981,17 +992,17 @@ function composeSideSlots(
     slot_side_head_left: fur('side_head', variants.head, true),
     slot_side_ear_near_right: fur('side_ear_near', variants.ears),
     slot_side_ear_near_left: fur('side_ear_near', variants.ears, true),
-    slot_side_ear_far_right: fur('side_ear_far', variants.ears),
-    slot_side_ear_far_left: fur('side_ear_far', variants.ears, true),
+    slot_side_ear_far_right: extendFarEar(variants.ears, fur('side_ear_far', variants.ears)),
+    slot_side_ear_far_left: extendFarEar(variants.ears, fur('side_ear_far', variants.ears, true)),
     slot_side_eye_open_right: eye(luts.irisLeft, luts.irisRight),
     slot_side_eye_open_left: eye(luts.irisRight, luts.irisLeft),
-    slot_side_eye_closed: closedEye(closed, luts.furBase),
+    slot_side_eye_closed: closedEye(closed, luts.furBase, luts.eyeLine),
     slot_side_torso: fur('side_torso', torso),
     slot_side_arm_near: fur('side_arm_near', limb),
     slot_side_arm_far: fur('side_arm_far', limb),
     slot_side_leg_near: fur('side_leg_near', limb),
     slot_side_leg_far: fur('side_leg_far', limb),
-    slot_side_tail: fur('side_tail', variants.tail),
+    slot_side_tail: liftShortPlume(variants.body, variants.tail, fur('side_tail', variants.tail)),
     slot_side_pose_turn_15: pose('pose_turn_15'),
     slot_side_pose_turn_34: pose('pose_turn_34'),
     slot_side_pose_turn_profile: pose('pose_turn_profile'),
@@ -1000,8 +1011,12 @@ function composeSideSlots(
   };
 }
 
-/** 側面閉眼線稿：深色毛提亮 RGB（透明度不變），其餘原樣複製（M-292-21）。 */
-function closedEye(line: RgbaImage, fur: Rgb255): RgbaImage {
+/**
+ * 側面閉眼線稿：深色毛改用閉眼線的顯示色（M-395-3、M-395-6）。
+ * 未啟用時（重點色、三花、玳瑁與較淺的主色）沿用 M-292-21：深色毛提亮 RGB，其餘原樣複製。透明度都不變。
+ */
+function closedEye(line: RgbaImage, fur: Rgb255, eyeLine: Rgb255 | null): RgbaImage {
+  if (eyeLine) return recolorFaceLine(line, eyeLine);
   const data = line.data.slice();
   if (0.2126 * fur.r + 0.7152 * fur.g + 0.0722 * fur.b < SIDE_CLOSED_EYE_DARK_LUMA) {
     for (let i = 0; i < data.length; i++) {

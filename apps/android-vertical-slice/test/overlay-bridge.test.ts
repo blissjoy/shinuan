@@ -7,7 +7,7 @@ import {
   type OverlayStateEvent,
 } from '../src/overlay/overlay-bridge';
 
-const KITTEN = { kittenId: 'k-1', kittenName: '小花', body: { shapeIndex: 1, otherDy: 0.09, torsoDy: 0.03 } };
+const KITTEN = { kittenId: 'k-1', kittenName: '小花', body: { shapeIndex: 1, otherDy: 0.09, torsoDy: 0.03 }, look: { body: 'short_legs', head: 'flat_face', tail: 'kinked_kirin' } };
 
 function setup(opts: { canDraw?: boolean; notif?: boolean | 'throw'; status?: { running: boolean; kittenId: string | null } } = {}) {
   const calls: string[] = [];
@@ -16,7 +16,7 @@ function setup(opts: { canDraw?: boolean; notif?: boolean | 'throw'; status?: { 
   let listener: ((e: OverlayStateEvent) => void) | null = null;
   let startError: unknown = null;
   let previewError: unknown = null;
-  const startConfigs: Array<{ kittenId: string; presetId?: string; body?: unknown; statusText?: string }> = [];
+  const startConfigs: Array<{ kittenId: string; presetId?: string; body?: unknown; look?: unknown; statusText?: string }> = [];
   const native: OverlayNative = {
     canDrawOverlays: async () => canDraw,
     openOverlayPermissionSettings: async () => void calls.push('openSettings'),
@@ -208,6 +208,7 @@ describe('overlay-bridge 狀態機（#248）', () => {
     await t.ctrl.start(KITTEN);
     expect(t.startConfigs[0]?.presetId).toBe('4x6');
     expect(t.startConfigs[0]?.body).toEqual(KITTEN.body); // #349：體型版面原樣交給原生
+    expect(t.startConfigs[0]?.look).toEqual(KITTEN.look); // #264：懸浮窗貼齊貓身
   });
 
   it('切換格線：記錄狀態並呼叫原生 updateGridPreset；之後啟動傳入新 presetId', async () => {

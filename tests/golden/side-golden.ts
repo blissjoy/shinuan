@@ -53,6 +53,8 @@ export const SIDE_GOLDEN_CASES: readonly SideGoldenCase[] = [
   side('side_tortoiseshell', ['square_muzzle', 'pointed_medium', 'almond', 'normal', 'long_straight'], ['tortoiseshell', '#D9822B', '#3B2A20', 'copper']),
   side('side_tortoiseshell_short_legs', ['chubby_round', 'folded_tip', 'almond', 'short_legs', 'kinked_kirin'], ['tortoiseshell', '#D9822B', '#3B2A20', 'amber']),
   side('side_starry_hetero', ['standard_round', 'small_round', 'big_round', 'normal', 'short_bobtail'], ['starry_rare', '#9EABB8', null, 'heterochromia_blue_gold']),
+  // 短腿蓬鬆長尾：尾圖上移（#395）
+  side('side_short_legs_plume', ['standard_round', 'pointed_medium', 'almond', 'short_legs', 'fluffy_plume'], ['calico', '#E89246', '#2E2E2E', 'copper'], 'long'),
   // 1024：不縮圖的輸出路徑
   side('side_calico_hetero_1024', ['standard_round', 'tufted_large', 'almond', 'chubby', 'long_straight'], ['calico', '#E89246', '#2E2E2E', 'heterochromia_blue_gold'], 'long', 1024),
 ];

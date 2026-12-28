@@ -287,7 +287,8 @@ const s = StyleSheet.create({
   swapText: { fontFamily: HUB_FONT, fontSize: 15, color: ROLE_TEXT },
   row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
   pairRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  parentCard: { flex: 1, backgroundColor: COLORS.card, borderRadius: 24, padding: 10, alignItems: 'center' },
+  // 底部留給右下角的 ↻（bottom 6 + 高 26），品種名再長也不會被蓋住（#395）。
+  parentCard: { flex: 1, backgroundColor: COLORS.card, borderRadius: 24, padding: 10, paddingBottom: 36, alignItems: 'center' },
   check: { position: 'absolute', top: 6, right: 6, width: 24, height: 24 },
   parentName: { fontFamily: HUB_FONT, fontSize: 16, fontWeight: '700', color: COLORS.text, marginTop: 6 },
   gender: { width: 20, height: 20, marginRight: 4 },

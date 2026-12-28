@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import type { KittenView } from '@shinuan/adoption-flow';
-import { ALL_STAGE_SLOT_NAMES, SIDE_SLOT_NAMES, geneticCacheId, geneticVisualOptions, type RgbaImage } from '@shinuan/cat-compositor';
+import { ALL_STAGE_SLOT_NAMES, FACE_LINE_SLOT_NAMES, SIDE_SLOT_NAMES, geneticCacheId, geneticVisualOptions, type RgbaImage } from '@shinuan/cat-compositor';
 import { resolveNoseAndPawPadColors } from '@shinuan/game-core';
 import pngjs from 'pngjs';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -89,7 +89,7 @@ beforeEach(() => {
   native.card = vi.fn(async (_g: string, key: string) => ({ cacheKey: key, uri: `file:///c/${key}.png`, warnings: [] }));
   native.stage = vi.fn(async (_g: string, key: string, _a: unknown, side?: unknown) => ({
     cacheKey: key,
-    slotUris: ALL_STAGE_SLOT_NAMES.map((s) => slotFile(key, s)),
+    slotUris: [...ALL_STAGE_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES].map((s) => slotFile(key, s)),
     sideSlots: side ? SIDE_SLOT_NAMES.map((slot) => ({ slot, uri: slotFile(key, slot) })) : [],
     warnings: [],
   }));
@@ -157,15 +157,15 @@ describe('遺傳顏色傳到合成器', () => {
 });
 
 describe('舊存檔', () => {
-  it('沒有顏色資料時不傳值、不報錯，快取識別不變', async () => {
+  it('沒有顏色資料時不傳值、不報錯，快取識別只反映深色臉的線條換色（#391）', async () => {
     const view = cat('old');
     await webService.getCardImageUrl(view);
     await webService.getStageImages(view);
     await phoneService.getCardImageUri(view);
     await phoneService.getStageImages(view);
     expect(web.options.map(plain)).toEqual([{}, {}]);
-    expect(native.card.mock.calls[0]!.slice(1)).toEqual(['old', expect.not.objectContaining({ noseColor: expect.anything() })]);
-    expect(native.stage.mock.calls[0]!.slice(1)).toEqual(['stage:old', expect.not.objectContaining({ pawPadColor: expect.anything() })]);
+    expect(native.card.mock.calls[0]!.slice(1)).toEqual(['old|mouth-line-#515151|eye-line-#515151', expect.not.objectContaining({ noseColor: expect.anything() })]);
+    expect(native.stage.mock.calls[0]!.slice(1)).toEqual(['stage:old|mouth-line-#515151|eye-line-#515151', expect.not.objectContaining({ pawPadColor: expect.anything() })]);
   }, 60_000);
 
   it('色碼格式不符視同沒有資料；只有一項可用時保留該項', () => {

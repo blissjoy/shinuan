@@ -242,7 +242,7 @@ export async function main(argv, deps = {}) {
     const extract = opts['--extract-overrides'] === true;
     let overrides = curated.overridesFile ? JSON.parse(readFileSync(join(SCRIPT_DIR, curated.overridesFile), 'utf8')) : null;
     if (extract && overrides) overrides = { ...overrides, entries: {} };
-    const plan = await buildPlan({ overrides,fs: planFs, repoRoot, schema, curated, dropboxRoot: dropbox === undefined ? null : resolve(String(dropbox)), gitShow: deps.gitShow ?? realGitShow(repoRoot), antigravity, asOf: opts['--as-of'] === undefined ? null : String(opts['--as-of']) });
+    const plan = await buildPlan({ overrides, fs: planFs, repoRoot, schema, curated, dropboxRoot: dropbox === undefined ? null : resolve(String(dropbox)), gitShow: deps.gitShow ?? realGitShow(repoRoot), antigravity, asOf: opts['--as-of'] === undefined ? null : String(opts['--as-of']) });
     const validateDoc = (/** @type {string} */ name, /** @type {any} */ doc) => {
       if (!validate(doc)) throw new ExitError(EXIT_FINDING, `${name} 未通過 schema 驗證：${ajv.errorsText(validate.errors, { dataVar: 'doc' }).slice(0, 600)}`);
     };

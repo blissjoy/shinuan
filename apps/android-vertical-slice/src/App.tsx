@@ -13,7 +13,7 @@
 import './platform/globals';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
-import { overlayBodyOf, prepareOverlayAssetsFor } from './overlay/overlay-assets';
+import { overlayBodyOf, overlayLookOf, prepareOverlayAssetsFor } from './overlay/overlay-assets';
 import {
   INITIAL_OVERLAY_STATE,
   createOverlayController,
@@ -59,7 +59,7 @@ import {
 } from '@shinuan/pet-session';
 import { buildLiveSource, layerKeysFromFileNames } from './boot/live-source';
 import { COMPOSE_LOG, POOL_TIMINGS, releaseComposeCaches } from './compose/compose-service';
-import { PART_ASSETS, installRnComposeEnv } from './compose/parts-assets';
+import { PART_ASSETS, clearStaleSlotFiles, installRnComposeEnv } from './compose/parts-assets';
 import { verifyDecode, verifyEncode, type VerifyDeps } from './debug/codec-verify';
 import { createRnVerifyDeps } from './debug/codec-verify-rn';
 import { logEvent } from './debug/deeplink';
@@ -124,7 +124,7 @@ const NOTICE_CLEAR_MS = 4000;
 const overlayKittenOf = ({ adopted }: FlowState): OverlayKitten | null => {
   if (!adopted) return null;
   const { kitten } = adopted.kitten;
-  return { kittenId: kitten.kittenId, kittenName: adopted.name, body: overlayBodyOf(kitten.genetics.appearance) };
+  return { kittenId: kitten.kittenId, kittenName: adopted.name, look: overlayLookOf(kitten.genetics.appearance), body: overlayBodyOf(kitten.genetics.appearance) };
 };
 
 type Parents = { fatherParentId: string; motherParentId: string };
@@ -170,6 +170,8 @@ async function startup(): Promise<BootState> {
   let allowed = false;
   let source: LiveAdoptionDataSource;
   const seedProvider = createSeedProvider();
+  // #395：舞台掛載（開始寫槽位檔）在本函式回傳之後，清舊檔放在最前面
+  await clearStaleSlotFiles();
   try {
     installRnComposeEnv();
     allowed = testToolsAllowed();
@@ -359,7 +361,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         onNotice: setNotice,
         onFutureLocked: setFutureLocked,
         log: (message) => logEvent('GAME_SESSION', { message }),
-        affordances: () => (reduceMotionRef.current ? NO_AFFORDANCES : (homeRef.current?.affordances() ?? NO_AFFORDANCES)),
+        affordances: () => homeRef.current?.affordances() ?? NO_AFFORDANCES,
+        reducedMotion: () => reduceMotionRef.current,
       }),
     [source, kv],
   );

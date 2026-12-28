@@ -98,9 +98,13 @@ class NativeCompositorEngine(
       if (!overlayPresent.all { it }) {
         throw CompositorException(CompositorErrorCodes.ASSET_MISSING, "五官疊加母片不齊（需 mouth_expr smile 與 whiskers standard 線稿）")
       }
+      val mouthKey = CardLayout.OVERLAY_MOUTH.let { (part, variant, name) -> CompositorConstants.layerKey(part, variant, name) }
       for (layer in CardLayout.buildFaceOverlayLayers(outputSize, CARD_RESOLUTION, headVariant, bodyVariant)) {
         token.throwIfCancelled()
-        acc.blend(pool.overlayLinework(layer.slot, token), layer.scale, layer.dx, layer.dy)
+        val line = pool.overlayLinework(layer.slot, token)
+        // 深色貓只換嘴線的顏色，鬍鬚不變。
+        val shown = if (layer.slot == mouthKey) DisplayColors.recolorFaceLine(line, prepared.mouthLine) else line
+        acc.blend(shown, layer.scale, layer.dx, layer.dy)
       }
     }
     token.throwIfCancelled()

@@ -1,7 +1,7 @@
 import { deriveExpressionIndices } from '@shinuan/cat-rive-bridge';
 import { createHomeController } from '@shinuan/pet-session';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { sha256Hex } from '@shinuan/cat-compositor';
+import { FACE_LINE_SLOT_NAMES, sha256Hex } from '@shinuan/cat-compositor';
 import {
   STAGE_STATS,
   StageError,
@@ -12,9 +12,12 @@ import {
   type StageFactory,
   type StageInstance,
 } from '../src/rive-stage/stage-controller';
-import { BASE_SLOT_NAMES as SLOT_NAMES, VM_PROPERTIES, hostNormalize, slotUniqueName } from '../src/rive-stage/contract';
+import { BASE_SLOT_NAMES, VM_PROPERTIES, hostNormalize, slotUniqueName } from '../src/rive-stage/contract';
 import type { EncodedSlot } from '../src/compose/kitten-compositor';
 import { SlotFileSet } from '../src/native/slot-file-set';
+
+/** 最小合法組合：基本 17 槽＋9 張嘴線、閉眼線。 */
+const SLOT_NAMES = [...BASE_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES];
 
 interface FakeImg {
   id: number;
@@ -45,7 +48,12 @@ interface Rig {
   receivedUris: string[];
   loadKeys: string[];
   receivedAssets: Record<string, FakeImg>[];
+  /** 預檢、載圖、正式解析、預檢釋放的呼叫順序（M-395-7）。 */
+  calls: string[];
+  preflightBytes: ArrayBuffer[];
   opts: {
+    failPreflight?: boolean;
+    preflightDisposeThrows?: boolean;
     failImageAt: number | null;
     failFromBytes: boolean;
     props: { name: string; type: string }[];
@@ -71,6 +79,8 @@ function makeRig(): Rig {
     receivedUris: [],
     loadKeys: [],
     receivedAssets: [],
+    calls: [],
+    preflightBytes: [],
     opts: {
       failImageAt: null,
       failFromBytes: false,
@@ -81,6 +91,7 @@ function makeRig(): Rig {
   };
   rig.factory = {
     async loadImage(slot, uniqueName) {
+      rig.calls.push('image');
       rig.loadKeys.push(uniqueName);
       if (rig.opts.failImageAt === rig.images.length) throw new Error('decode boom');
       rig.receivedUris.push(slot.fileUri);
@@ -88,7 +99,19 @@ function makeRig(): Rig {
       rig.images.push(img);
       return img;
     },
+    async preflight(bytes) {
+      rig.calls.push('preflight');
+      rig.preflightBytes.push(bytes);
+      if (rig.opts.failPreflight) throw new Error('preflight boom');
+      return {
+        dispose: () => {
+          rig.calls.push('preflight-dispose');
+          if (rig.opts.preflightDisposeThrows) throw new Error('dispose boom');
+        },
+      };
+    },
     async fromBytes(_bytes, assets) {
+      rig.calls.push('load');
       rig.liveAtFromBytes.push(liveStageCount());
       rig.receivedKeys.push(Object.keys(assets));
       rig.receivedAssets.push(assets);
@@ -185,10 +208,10 @@ describe('verifyRivBytes（riv-sha fail-closed）', () => {
 });
 
 describe('mountStage', () => {
-  it('載入成功：17 槽以 uniqueName 注入、回傳 handle、統計正確', async () => {
+  it('載入成功：26 槽以 uniqueName 注入、回傳 handle、統計正確', async () => {
     const rig = makeRig();
     const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
-    expect(rig.images).toHaveLength(17);
+    expect(rig.images).toHaveLength(26);
     expect(rig.receivedKeys[0]).toEqual(SLOT_NAMES.map((s) => slotUniqueName(s)));
     expect(rig.receivedUris).toEqual(SLOT_NAMES.map((s) => `file:///cache/rive-slots/s1-${s}.png`));
     // R7：loadImage 收到該槽 uniqueName，fromBytes 收到工廠回傳的資產物件本身（不再包成 { image }）
@@ -266,6 +289,25 @@ describe('mountStage', () => {
     expect(rig.images.every((i) => i.disposed)).toBe(true);
   });
 
+  it.each([...FACE_LINE_SLOT_NAMES])('#391：缺 %s 即拒絕，不建立任何圖片', async (name) => {
+    const rig = makeRig();
+    const slots = makeSlots().filter((s) => s.slot !== name);
+    expect(slots).toHaveLength(25);
+    await expect(mountStage({ rivBytes: RIV, slots }, rig.factory)).rejects.toThrow(name);
+    expect(rig.images).toHaveLength(0);
+    expect(rig.files).toHaveLength(0);
+    expect(liveStageCount()).toBe(0);
+  });
+
+  it('#391：第 1 張嘴線載入失敗：slot-injection，先前 17 張全部釋放', async () => {
+    const rig = makeRig();
+    rig.opts.failImageAt = 17;
+    expect(await phaseOf(mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory))).toBe('slot-injection');
+    expect(rig.images).toHaveLength(17);
+    expect(rig.images.every((i) => i.disposed)).toBe(true);
+    expect(rig.files).toHaveLength(0);
+  });
+
   it('第 5 槽載入失敗：slot-injection，已建立的 4 個 image 被釋放', async () => {
     const rig = makeRig();
     rig.opts.failImageAt = 4;
@@ -274,6 +316,47 @@ describe('mountStage', () => {
     expect(rig.images.every((i) => i.disposed)).toBe(true);
     expect(rig.files).toHaveLength(0);
     expect(STAGE_STATS).toEqual({ created: 0, disposed: 0, failed: 1 });
+  });
+
+  it('M-395-7：先預檢並釋放，才載入圖片與正式解析；預檢用獨立的完整位元組', async () => {
+    const rig = makeRig();
+    const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
+    expect(rig.calls).toEqual(['preflight', 'preflight-dispose', ...SLOT_NAMES.map(() => 'image'), 'load']);
+    expect(new Uint8Array(rig.preflightBytes[0] as ArrayBuffer)).toEqual(RIV);
+    expect(rig.preflightBytes[0]).not.toBe(RIV.buffer);
+    await h.dispose();
+    expect(rig.calls.filter((c) => c === 'preflight-dispose')).toHaveLength(1);
+  });
+
+  it('M-395-7：預檢失敗即 rive-load，不載入圖片、不正式解析；之後可重新掛載', async () => {
+    const rig = makeRig();
+    rig.opts.failPreflight = true;
+    const failed = mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
+    await expect(failed).rejects.toThrow('預檢失敗：preflight boom');
+    expect(await phaseOf(failed)).toBe('rive-load');
+    expect(rig.calls).toEqual(['preflight']);
+    expect(rig.images).toHaveLength(0);
+    expect(rig.files).toHaveLength(0);
+    expect(STAGE_STATS).toEqual({ created: 0, disposed: 0, failed: 1 });
+
+    rig.opts.failPreflight = false;
+    const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
+    expect(liveStageCount()).toBe(1);
+    await h.dispose();
+  });
+
+  it('M-395-7：預檢檔案釋放時拋例外，不影響正式載入', async () => {
+    const rig = makeRig();
+    rig.opts.preflightDisposeThrows = true;
+    const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
+    expect(liveStageCount()).toBe(1);
+    await h.dispose();
+  });
+
+  it('M-395-7：槽位不齊全時不做預檢', async () => {
+    const rig = makeRig();
+    expect(await phaseOf(mountStage({ rivBytes: RIV, slots: makeSlots().slice(0, 10) }, rig.factory))).toBe('slot-injection');
+    expect(rig.calls).toEqual([]);
   });
 
   it('fromBytes 失敗：rive-load，image 全數釋放', async () => {

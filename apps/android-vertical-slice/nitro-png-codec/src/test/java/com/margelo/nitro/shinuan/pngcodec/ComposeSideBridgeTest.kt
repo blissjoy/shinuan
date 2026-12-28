@@ -212,17 +212,18 @@ class ComposeSideBridgeTest {
   fun outputSeparatesFrontAndSideSlots() {
     val front = CompositorConstants.SLOT_NAMES
     val side = CompositorConstants.SIDE_SLOT_NAMES
+    val lines = CompositorConstants.FACE_LINE_SLOT_NAMES
     val warnings = arrayOf("w")
 
     val off = StageOutput(front.size, false)
-    for (slot in front) off.add(slot, "file://$slot")
+    for (slot in front + lines) off.add(slot, "file://$slot")
     val offResult = off.toResult("k", warnings)
-    assertArrayEquals(front.map { "file://$it" }.toTypedArray(), offResult.slotUris)
+    assertArrayEquals((front + lines).map { "file://$it" }.toTypedArray(), offResult.slotUris)
     assertEquals(0, offResult.sideSlots.size)
     assertSame(warnings, offResult.warnings)
 
     val on = StageOutput(front.size, true)
-    for (slot in front + side) on.add(slot, "file://$slot")
+    for (slot in front + side + lines) on.add(slot, "file://$slot")
     val onResult = on.toResult("k", warnings)
     assertEquals("k", onResult.cacheKey)
     assertArrayEquals(offResult.slotUris, onResult.slotUris)
@@ -233,10 +234,14 @@ class ComposeSideBridgeTest {
       for (slot in slots) output.add(slot, slot)
       return codeOf { output.toResult("k", warnings) }
     }
-    assertEquals(CompositorErrorCodes.INTERNAL, codeFor(true, front + side.dropLast(1)))
-    assertEquals(CompositorErrorCodes.INTERNAL, codeFor(true, front + side.dropLast(1) + side.first()))
-    assertEquals(CompositorErrorCodes.INTERNAL, codeFor(false, front + side))
-    assertEquals(CompositorErrorCodes.INTERNAL, codeFor(false, front.dropLast(1)))
+    assertEquals(CompositorErrorCodes.INTERNAL, codeFor(true, front + side.dropLast(1) + lines))
+    assertEquals(CompositorErrorCodes.INTERNAL, codeFor(true, front + side.dropLast(1) + side.first() + lines))
+    assertEquals(CompositorErrorCodes.INTERNAL, codeFor(false, front + side + lines))
+    assertEquals(CompositorErrorCodes.INTERNAL, codeFor(false, front.dropLast(1) + lines))
+    // 9 張嘴線與閉眼線：缺一張、順序不對都拒絕
+    for (name in lines) assertEquals(CompositorErrorCodes.INTERNAL, codeFor(true, front + side + (lines - name)))
+    assertEquals(CompositorErrorCodes.INTERNAL, codeFor(false, front))
+    assertEquals(CompositorErrorCodes.INTERNAL, codeFor(false, front + lines.reversed()))
   }
 
   /** 供 [benchmarkIsLimitedToTestBuilds] 模擬 App 的 BuildConfig。 */

@@ -2,15 +2,18 @@
  * 圖片注入兩種模式（PO D4）。
  * - 模式 A：載入 Node 預先合成的 17 槽 PNG（scripts/precompose-slots.ts 產出）。
  * - 模式 B：瀏覽器內解碼母片 → cat-compositor 核心合成 → 編碼 PNG → 注入，並量測耗時。
+ * 各模式都另外注入 9 張臉部線稿原圖（#395 D-395-04；`.riv` 必備，缺一張即無法載入）。
  */
 
 import {
   ALL_STAGE_SLOT_NAMES,
+  FACE_LINE_SLOT_NAMES,
   SLOT_NAMES,
   createCatAssetPool,
   createCatCompositor,
   isCompositorLayerName,
   type CatAssetPool,
+  type FaceLineSlotName,
   type RgbaImage,
   type SlotName,
   type StageSlotName,
@@ -24,7 +27,7 @@ export type InjectMode = 'A' | 'B' | 'RAW';
 
 export interface SlotSourceTimings {
   readonly mode: InjectMode;
-  /** 模式 A：取得 17 張 PNG 的網路／檔案讀取時間。模式 B：母片下載時間。 */
+  /** 模式 A：取得 17 槽與臉部線稿 PNG 的網路／檔案讀取時間。模式 B：母片下載時間。 */
   readonly fetchMs: number;
   /** 模式 B：母片解碼為 RGBA（瀏覽器 createImageBitmap＋getImageData）。 */
   readonly decodeMs: number | null;
@@ -32,7 +35,7 @@ export interface SlotSourceTimings {
   readonly poolMs: number | null;
   /** 模式 B：`composeCatParts` 合成。 */
   readonly composeMs: number | null;
-  /** 模式 B：17 槽編碼為 PNG。 */
+  /** 模式 B：正面與姿勢 24 槽編碼為 PNG。 */
   readonly encodeMs: number | null;
   /** 模式 B 的合成＋編碼（不含下載與解碼）。 */
   readonly composeAndEncodeMs: number | null;
@@ -52,6 +55,19 @@ async function fetchBytes(url: string): Promise<Uint8Array> {
   return new Uint8Array(await res.arrayBuffer());
 }
 
+/** 9 張臉部線稿原圖（1024，不換色）；下載失敗直接拋錯。`skip` 供負向測試（缺一張時轉接層拒絕載入）。 */
+async function loadFaceLines(skip: ReadonlySet<string>): Promise<Partial<Record<FaceLineSlotName, SlotSource>>> {
+  const out: Partial<Record<FaceLineSlotName, SlotSource>> = {};
+  await Promise.all(
+    FACE_LINE_SLOT_NAMES.map(async (slot) => {
+      if (skip.has(slot)) return;
+      const url = `/_parts/${slot}.png`;
+      out[slot] = { pngBytes: await fetchBytes(url), origin: `臉部線稿原圖 ${url}` };
+    }),
+  );
+  return out;
+}
+
 /** 模式 A：載入預合成 PNG；個別槽位下載失敗不拋錯，改為不提供來源（由轉接層回報 missing）。 */
 export async function loadModeA(variantId: string, skip: ReadonlySet<string>, resolution: SlotResolution): Promise<SlotSourceResult> {
   getVariant(variantId);
@@ -68,16 +84,17 @@ export async function loadModeA(variantId: string, skip: ReadonlySet<string>, re
       }
     }),
   );
+  const faceLines = await loadFaceLines(skip);
   const totalMs = performance.now() - t0;
   return {
-    set: { sources },
+    set: { sources: { ...sources, ...faceLines } },
     cacheKey: null,
     timings: { mode: 'A', fetchMs: totalMs, decodeMs: null, poolMs: null, composeMs: null, encodeMs: null, composeAndEncodeMs: null, totalMs, warnings: [] },
   };
 }
 
 // ---------------------------------------------------------------------------
-// 基準對照模式 RAW：注入與 Rive CLI（assets/rive/shinuan-cat-rml/assets.rml）完全相同的 17 張灰階母片，
+// 基準對照模式 RAW：注入與 Rive CLI（assets/rive/shinuan-cat-rml/assets.rml）完全相同的灰階母片（正面與姿勢 24 張），
 // 用來把「Runtime 渲染差異」與「合成上色差異」分開比對；不屬於 PO D4 的 A／B 兩種正式注入模式。
 // ---------------------------------------------------------------------------
 
@@ -122,9 +139,10 @@ export async function loadModeRaw(skip: ReadonlySet<string>): Promise<SlotSource
       }
     }),
   );
+  const faceLines = await loadFaceLines(skip);
   const totalMs = performance.now() - t0;
   return {
-    set: { sources },
+    set: { sources: { ...sources, ...faceLines } },
     cacheKey: null,
     timings: { mode: 'RAW', fetchMs: totalMs, decodeMs: null, poolMs: null, composeMs: null, encodeMs: null, composeAndEncodeMs: null, totalMs, warnings: [] },
   };
@@ -200,9 +218,10 @@ export async function loadModeB(variantId: string, skip: ReadonlySet<string>, re
     sources[slot] = { pngBytes: await encodeToPng(img), origin: `B:瀏覽器內合成 cacheKey=${parts.cacheKey.slice(0, 12)}` };
   }
   const encodeMs = performance.now() - e0;
+  const faceLines = await loadFaceLines(skip);
   const totalMs = performance.now() - t0;
   return {
-    set: { sources },
+    set: { sources: { ...sources, ...faceLines } },
     cacheKey: parts.cacheKey,
     timings: {
       mode: 'B',

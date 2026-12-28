@@ -392,13 +392,28 @@ describe('大耳貓的提示泡泡不蓋住耳尖（#333）', () => {
     }
   });
 
-  // 其他耳型在 idle 姿勢的坐墊右端原本就會碰到泡泡；M-292-64 只核准大耳上移，這裡只驗坐姿。
-  it('其他耳型：泡泡位置不變，坐姿在坐墊、地板、跳台都不重疊', () => {
+  it('其他耳型在坐墊右端：原位置會碰到耳朵，上移後不重疊且整顆在可視範圍；上移量不超過大耳（#395）', () => {
+    const cushion = spots.filter((s) => s.id === 'cushion').at(-1)!;
+    for (const ears of EARS.filter((e) => e !== 'tufted_large')) {
+      const lift = liftOf(ears, cushion.dx);
+      expect(overlaps(ears, 'idle', cushion, 0), ears).toBe(true);
+      expect(lift, ears).toBeLessThan(liftOf('tufted_large', cushion.dx));
+    }
+  });
+
+  it('其他耳型在坐墊、地板、跳台都不重疊且不出可視範圍；原本沒重疊的位置不上移（#395）', () => {
     for (const ears of EARS.filter((e) => e !== 'tufted_large')) {
       for (const spot of spots) {
-        expect(liftOf(ears, spot.dx)).toBe(0);
-        expect(overlaps(ears, 'sit', spot, 0), `${ears} ${spot.id}`).toBe(false);
+        const lift = liftOf(ears, spot.dx);
+        for (const pose of ['idle', 'sit'] as const) expect(overlaps(ears, pose, spot, lift), `${ears} ${spot.id} ${pose}`).toBe(false);
+        expect(cueRoomRect(true).top + spot.dy - lift).toBeGreaterThanOrEqual(HOME_ROOM_VIEW.top);
+        if (!overlaps(ears, 'idle', spot, 0)) expect(lift, `${ears} ${spot.id}`).toBe(0);
       }
     }
+  });
+
+  it('大耳上移量維持原值；不認得的耳型不上移', () => {
+    expect(cueEarLift('tufted_large', 0.3)).toBeCloseTo(0.04948646125116713, 6);
+    expect(cueEarLift('unknown', 0.3)).toBe(0);
   });
 });

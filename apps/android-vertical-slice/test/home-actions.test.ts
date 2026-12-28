@@ -297,6 +297,21 @@ describe('互動改走 Game Core（D-263-37）', () => {
     expect(hisses).toEqual([true, false]);
   });
 
+  it('哈氣中顯示生氣圖示，結束後消失；哈氣中按睡覺改顯示 Zzz（#395）', async () => {
+    const { c, advance } = setup(async () => okHiss);
+    await c.pet('head');
+    expect(homeCueIcon(c.getState())).toBe('heart');
+    await c.pet('tail');
+    expect(homeCueIcon(c.getState())).toBe('angry');
+    await c.pet('head'); // 哈氣中摸頭不換圖示
+    expect(homeCueIcon(c.getState())).toBe('angry');
+    advance(HISS_MS);
+    expect(homeCueIcon(c.getState())).toBeNull();
+    await c.pet('tail');
+    await c.sleep();
+    expect(homeCueIcon(c.getState())).toBe('sleep_zzz');
+  });
+
   it('App 不自行判斷連戳：即使連戳多次，engine 未回哈氣就不哈氣', async () => {
     const { c, advance, hisses } = setup(async () => okNoHiss);
     for (let i = 0; i < 8; i++) {

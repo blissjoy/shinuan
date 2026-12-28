@@ -16,7 +16,7 @@ import {
   type SlotSource,
 } from '@shinuan/cat-rive-web';
 import { LifeMotion, MOUTH_EXPR_INDEX_MAP, SmoothStance, deriveExpressionIndices, sanitizeSideWalkSpeed, type MotionFrame, type SideWalkView } from '@shinuan/cat-rive-bridge';
-import type { StageSlotName } from '@shinuan/cat-compositor';
+import type { RivSlotName } from '@shinuan/cat-compositor';
 import type { RiveValues } from '@shinuan/pet-session';
 
 export type StageVmPatch = Parameters<CatRiveWebHandle['writeProperties']>[0];
@@ -56,7 +56,7 @@ export function liveStageCount(stats: StageStats = STAGE_STATS): number {
 export interface MountStageOptions {
   readonly canvas: unknown;
   readonly loadRivBytes: () => Promise<Uint8Array>;
-  readonly slots: ReadonlyArray<{ readonly slot: StageSlotName; readonly pngBytes: Uint8Array; readonly origin: string }>;
+  readonly slots: ReadonlyArray<{ readonly slot: RivSlotName; readonly pngBytes: Uint8Array; readonly origin: string }>;
   readonly runtimeOptions?: LoadWebgl2RuntimeOptions;
   /** 測試注入之假 Runtime；未提供時載入真實 `@rive-app/webgl2`。 */
   readonly runtime?: RiveRuntimeFacade;
@@ -132,7 +132,7 @@ export function summarizeSlots(d: CatRiveDiagnostics): { loaded: number; total: 
   return { loaded: d.slotInjection.slots.length - notLoaded.length, total: d.slotInjection.slots.length, notLoaded };
 }
 
-/** 建立舞台：讀取 `.riv` → 注入 17 槽 → 驗證全部 `loaded` 與 Input 契約。失敗一律釋放資源後拋 {@link StageError}。 */
+/** 建立舞台：讀取 `.riv` → 注入全部槽位（合法張數 26／33／53，9 張臉部線稿必備）→ 驗證全部 `loaded` 與 Input 契約。失敗一律釋放資源後拋 {@link StageError}。 */
 export async function mountCatStage(options: MountStageOptions): Promise<CatStage> {
   const stats = options.stats ?? STAGE_STATS;
   let rivBytes: Uint8Array;
@@ -143,7 +143,7 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
     throw new StageError('riv-fetch', `.riv 讀取失敗：${msg(e)}`, e);
   }
 
-  const sources: Partial<Record<StageSlotName, SlotSource>> = {};
+  const sources: Partial<Record<RivSlotName, SlotSource>> = {};
   for (const s of options.slots) sources[s.slot] = { pngBytes: s.pngBytes, origin: s.origin };
 
   let handle: CatRiveWebHandle;

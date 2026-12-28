@@ -22,6 +22,7 @@ import {
   type LoadedPool,
 } from '../src/compositing/kitten-compositor';
 import { loadFixture } from '../src/view-model/flow';
+import { buildFaceOverlayLayers } from '../src/view-model/snapshot-layout';
 import { compareWarnings } from '../src/view-model/kitten-card';
 
 // #209：與執行期 asset-urls.ts 相同，五個目錄（exotic_flat_face、shared_variants、poses、limb_masks、pattern_masks）合併為同一資產池
@@ -205,6 +206,32 @@ describe('卡片靜態圖與 PNG 編碼', () => {
     expect(Buffer.from(other.data).equals(Buffer.from(withFace.data))).toBe(false);
     const { 'whiskers__standard__linework.png': _w, ...rest } = FILES;
     await expect(loadFaceOverlays({ files: rest, fetchBytes: fsFetch, decodePng: pngDecode })).rejects.toThrow(CompositingError);
+  });
+
+  it('深色貓的嘴線換色：composeKitten 帶出顯示色，卡片只有嘴部改變；其他毛色不帶', async () => {
+    const { fixture } = loadFixture(fixtureJson);
+    const base = fixture.entries[0]!.litter.kittens[0]!.genetics.appearance;
+    const compose = (coatPattern: typeof base.coatPattern, primaryHex: string) =>
+      composeKitten(createKittenCompositor(loaded.pool), { ...base, coatPattern, colorParams: { ...base.colorParams, primaryHex } }, now);
+    expect(compose('solid', '#DF7D38').mouthLine).toBeNull();
+    expect(compose('bicolor_tuxedo', '#2B2B2B').mouthLine).toBeNull();
+    const black = compose('solid', '#2B2B2B');
+    expect(black.mouthLine).toEqual({ r: 88, g: 88, b: 88 });
+    const overlays = await loadFaceOverlays({ files: FILES, fetchBytes: fsFetch, decodePng: pngDecode });
+    const shown = composeCardSnapshot(black, 256, 'flat_face', overlays);
+    const plain = composeCardSnapshot({ ...black, mouthLine: null }, 256, 'flat_face', overlays);
+    const mouth = buildFaceOverlayLayers(256, 256, 'flat_face', black.bodyVariant)[0]!;
+    let changed = 0;
+    for (let i = 0; i < shown.data.length; i++) {
+      if (shown.data[i] === plain.data[i]) continue;
+      changed++;
+      expect(i % 4).not.toBe(3);
+      const x = Math.floor(i / 4) % 256;
+      const y = Math.floor(i / 4 / 256);
+      expect(x >= mouth.dx - 1 && x <= mouth.dx + 256 * mouth.scale + 1).toBe(true);
+      expect(y >= mouth.dy - 1 && y <= mouth.dy + 256 * mouth.scale + 1).toBe(true);
+    }
+    expect(changed).toBeGreaterThan(0);
   });
 
   it('composeCardSnapshot 版面不合法：CompositingError(snapshot)', () => {

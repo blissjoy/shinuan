@@ -36,7 +36,7 @@ for (const head of ['flat_face', 'standard_round', 'chubby_round', 'square_muzzl
         return { contractOk: contract.ok && artboardMatches && stateMachineFound, total: slotInjection.slots.length,
           loaded: slotInjection.slots.filter(slot => slot.status === 'loaded').length };
       }, { head, eye, coat: coats[i], id });
-      expect(mounted).toEqual({ contractOk: true, total: 24, loaded: 24 });
+      expect(mounted).toEqual({ contractOk: true, total: 33, loaded: 33 });
       await page.waitForTimeout(3500);
       const frames: Buffer[] = [];
       for (const [name, lid, mouth] of [['curious', 0, 0], ['relaxed', 1, 0], ['grumpy', 3, 3],

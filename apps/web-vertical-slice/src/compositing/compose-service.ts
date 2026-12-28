@@ -1,5 +1,5 @@
 /**
- * 瀏覽器內合成服務：資產池（1024）單例、一胎卡片靜態圖與 Rive 注入用 17 槽 PNG。
+ * 瀏覽器內合成服務：資產池（1024）單例、一胎卡片靜態圖與 Rive 注入用 PNG（正面與姿勢 24、臉部線稿 9、側面 20）。
  *
  * - 合成輸入為 `kitten.genetics` 的 `appearance`、`noseColor`、`pawPadColor`（#391）；每次合成之執行期暫代警告與夾具 `placeholderWarnings` 比對結果記入 {@link COMPOSE_LOG}。
  * - 不快取 17 槽 RGBA（每隻約 68 MB）；卡片只保留靜態圖 Object URL，舞台只保留最近 1 隻之 PNG 位元組。
@@ -13,6 +13,7 @@ import {
   planSideLoad,
   resolveSideLoadOptions,
   resolveSideReady,
+  resolveVisualOptions,
   sideCacheId,
   type CatAssetPool,
   type CatSideAssetPool,
@@ -34,9 +35,12 @@ import {
   encodeSideSlots,
   encodeSlots,
   loadAssetPool,
+  loadFaceLineSlots,
   loadFaceOverlays,
   loadSidePool,
+  recolorFaceLineSlots,
   type AssetPoolTimings,
+  type EncodedFaceLineSlot,
   type EncodedSideSlot,
   type EncodedSlot,
   type FaceOverlays,
@@ -99,6 +103,29 @@ function getFaceOverlays(): Promise<FaceOverlays> {
     });
   }
   return overlayPromise;
+}
+
+let faceLinePromise: Promise<readonly EncodedFaceLineSlot[]> | null = null;
+
+/** 9 張臉部線稿原圖單例：每隻貓共用同一份位元組，換貓或重置都不重複下載；失敗後清除記憶，下次呼叫會重試。 */
+function getFaceLineOriginals(): Promise<readonly EncodedFaceLineSlot[]> {
+  if (faceLinePromise === null) {
+    faceLinePromise = loadFaceLineSlots({ files: PART_FILE_URLS, fetchBytes }).catch((e: unknown) => {
+      faceLinePromise = null;
+      throw e;
+    });
+  }
+  return faceLinePromise;
+}
+
+/**
+ * 這隻貓要注入的 9 張臉部線稿：深色貓的嘴線與閉眼線換成提亮的主色（裁定 M-395-3、M-395-6），
+ * 不換色的槽沿用原圖的同一份位元組。回傳值必須 9 張齊全，否則 Rive 拒絕載入。
+ */
+export async function faceLineSlotsFor(view: KittenView, checkCancelled: () => void = () => undefined): Promise<readonly EncodedFaceLineSlot[]> {
+  const originals = await getFaceLineOriginals();
+  const { appearance } = view.kitten.genetics;
+  return recolorFaceLineSlots(originals, resolveVisualOptions(appearance).coatPattern, appearance.colorParams, { decodePng, encodePng }, checkCancelled);
 }
 
 /** 依共用規則載入這隻貓的側面圖；未啟用或素材全缺時回傳 `undefined`。 */
@@ -190,6 +217,8 @@ export function getAppearanceImageUrl(appearance: Appearance): Promise<string> {
 /** 舞台用圖：`slots` 為正面與姿勢槽；側面未啟用或素材全缺時 `sideSlots` 為空、`sideReady` 為 `false`。 */
 export interface StageImages {
   readonly slots: EncodedSlot[];
+  /** 9 張嘴線與閉眼線；永遠齊全，與側面是否備妥無關。 */
+  readonly faceSlots: readonly EncodedFaceLineSlot[];
   readonly sideSlots: EncodedSideSlot[];
   /** 20 張側面槽是否都已備妥；注入 Rive 的結果由播放端另行確認。 */
   readonly sideReady: boolean;
@@ -205,7 +234,7 @@ async function prepareStage(view: KittenView, side: SideLoadOptions, generation:
   };
   // 只開正面時不中止舊呼叫，行為與側面功能加入前相同。
   const checkCancelled = side.enabled ? throwIfCancelled : (): void => undefined;
-  const { composed, comparison } = await composeFor(view, 'stage', side, throwIfCancelled);
+  const [{ composed, comparison }, faceSlots] = await Promise.all([composeFor(view, 'stage', side, throwIfCancelled), faceLineSlotsFor(view, checkCancelled)]);
   checkCancelled();
   const e0 = now();
   const encode: typeof encodePng = async (img) => {
@@ -227,7 +256,7 @@ async function prepareStage(view: KittenView, side: SideLoadOptions, generation:
   }
   checkCancelled();
   COMPOSE_LOG.push({ kittenId: view.kitten.kittenId, purpose: 'stage', composeMs: composed.composeMs, snapshotOrEncodeMs: now() - e0, runtimeWarnings: composed.warnings, comparison });
-  return { slots, sideSlots, sideReady };
+  return { slots, faceSlots, sideSlots, sideReady };
 }
 
 /**
@@ -246,9 +275,10 @@ export function getStageImages(view: KittenView, sideOptions?: Partial<SideLoadO
   return images;
 }
 
-/** Rive 注入用正面與姿勢槽 PNG（1024），不含側面。 */
-export async function getStageSlots(view: KittenView): Promise<EncodedSlot[]> {
-  return (await getStageImages(view)).slots;
+/** Rive 注入用正面、姿勢槽與臉部線稿 PNG（1024，共 33 張），不含側面。 */
+export async function getStageSlots(view: KittenView): Promise<(EncodedSlot | EncodedFaceLineSlot)[]> {
+  const { slots, faceSlots } = await getStageImages(view);
+  return [...slots, ...faceSlots];
 }
 
 /** 重置時釋放：撤銷卡片 Object URL、清空快取與紀錄（資產池保留）。 */

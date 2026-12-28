@@ -4,7 +4,7 @@
  * 全部文字與選取邏輯來自 `view-model/litter-room.ts`、`view-model/naming.ts`。
  * 背景與圖示一律 `<img>`（不寫 CSS `url(`）；站位為百分比；VFX-01／03／04 為 CSS 動畫＋既有圖示。
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { KittenView, LitterView, ParentView, R1LitterStatus } from '@shinuan/adoption-flow';
 import { getAppearanceImageUrl, getCardImageUrl } from '../compositing/compose-service';
 import { Chip } from '../components/ui';
@@ -368,9 +368,34 @@ export function NamingModal({ kitten, name, error, showSibling, onName, onBack, 
   const shown = error ?? (tried ? lengthError : null);
   const card = { gender: kitten.kitten.genetics.gender };
   const isFemale = card.gender === 'female';
+  const modalRef = useRef<HTMLDivElement>(null);
+  const confirmRef = useRef<HTMLButtonElement>(null);
+  const shownNameRef = useRef(name);
+  // 進入本畫面時視窗可能停在捲下去的位置，把整張命名卡捲進視窗；錯誤訊息出現使卡片長高、旋轉或開鍵盤使視窗改變時再做一次。
+  useLayoutEffect(() => {
+    // 名字剛改過：錯誤訊息是因輸入或隨機取名而變動，不是按確定
+    const edited = shownNameRef.current !== name;
+    const reveal = (resized: boolean): void => {
+      const el = modalRef.current;
+      if (el === null) return;
+      el.scrollIntoView({ block: el.offsetHeight <= window.innerHeight ? 'nearest' : 'start' });
+      // 視窗太矮、卡片仍需內部捲動時：輸入途中留住正在操作的欄位，其餘留住錯誤訊息與確定按鈕。
+      const active = document.activeElement;
+      if (active !== null && el.contains(active) && (resized ? active instanceof HTMLInputElement : edited)) active.scrollIntoView({ block: 'nearest' });
+      else if (shown !== null) confirmRef.current?.scrollIntoView({ block: 'nearest' });
+    };
+    const onResize = (): void => reveal(true);
+    reveal(false);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [shown]);
+  // 須在上面的捲動之後執行，才比得出這次畫面更新有沒有改名字
+  useLayoutEffect(() => {
+    shownNameRef.current = name;
+  }, [name]);
   return (
     <div className="litter-backdrop" data-testid="naming-modal-backdrop">
-      <div className={`litter-modal ${pairClass('sheet.text')}`} role="dialog" aria-modal="true" aria-label="成為我的伴伴" data-testid="naming-modal" data-screen-id="MOD-ADOPT-04">
+      <div ref={modalRef} className={`litter-modal ${pairClass('sheet.text')}`} role="dialog" aria-modal="true" aria-label="成為我的伴伴" data-testid="naming-modal" data-screen-id="MOD-ADOPT-04">
         <h3 className="litter-modal-title" data-testid="naming-title">
           成為我的伴伴 ♥
         </h3>
@@ -378,7 +403,7 @@ export function NamingModal({ kitten, name, error, showSibling, onName, onBack, 
           <KittenImage view={kitten} className="litter-modal-avatar" testId="naming-avatar" />
           <span className="litter-modal-meta">
             <img className="catroom-gender" src={isFemale ? LITTER_ROOM_ASSETS.genderFemale : LITTER_ROOM_ASSETS.genderMale} alt="" aria-hidden="true" />
-            <span data-testid="naming-gender">{isFemale ? '♀ 女寶' : '♂ 男寶'}</span>
+            <span data-testid="naming-gender">{isFemale ? '女寶' : '男寶'}</span>
           </span>
         </div>
         {showSibling ? (
@@ -422,6 +447,7 @@ export function NamingModal({ kitten, name, error, showSibling, onName, onBack, 
             先再看看
           </button>
           <button
+            ref={confirmRef}
             type="button"
             className={`btn btn-primary ${pairClass('button.primary')}`}
             onClick={() => {

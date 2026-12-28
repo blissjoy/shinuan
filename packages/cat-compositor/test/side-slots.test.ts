@@ -9,17 +9,22 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { PetAppearance } from '../../contracts/src/index';
 import {
   ALL_STAGE_SLOT_NAMES,
+  FACE_LINE_SLOT_ASSET_IDS,
+  FACE_LINE_SLOT_NAMES,
   PATTERN_WHITE_HEX,
   POSE_SLOT_NAMES,
+  RIV_SLOT_ASSET_IDS,
+  RIV_SLOT_NAMES,
   SIDE_SLOT_ASSET_IDS,
   SIDE_SLOT_NAMES,
   SLOT_NAMES,
+  missingFaceLineSlots,
   slotUniqueName,
   type SideSlotName,
 } from '../src/constants';
 import type { CatAssetPool } from '../src/asset-pool';
 import { buildTintPlan, createCatCompositor, type ComposedCatParts } from '../src/compositor';
-import { furEdgeMask } from '../src/mask-edges';
+import { HEAD_FRAY_UNTIL, cheekGapMask, fraysSide, furEdgeMask } from '../src/mask-edges';
 import { listCompositorAssetFiles, loadCatAssetPoolFromDirectories, loadCatSideAssetPoolFromDirectory } from '../src/node';
 import type { ExtendedVisualOptions } from '../src/options';
 import { resampleToResolution, type RgbaImage } from '../src/raster';
@@ -112,6 +117,16 @@ describe('側面槽常數與素材清單', () => {
     expect(SIDE_SLOT_NAMES.at(-1)).toBe('slot_side_chest_ruff');
     expect(slotUniqueName('slot_side_chest_ruff')).toBe('slot_side_chest_ruff-44');
     expect(ALL_STAGE_SLOT_NAMES).toEqual([...SLOT_NAMES, ...POSE_SLOT_NAMES]);
+  });
+
+  it('嘴線與閉眼線 9 槽、assetId 45～53，接在側面槽之後；缺哪張就列出哪張（#395）', () => {
+    expect(FACE_LINE_SLOT_NAMES.map((n) => FACE_LINE_SLOT_ASSET_IDS[n])).toEqual([45, 46, 47, 48, 49, 50, 51, 52, 53]);
+    expect(RIV_SLOT_NAMES).toEqual([...ALL_STAGE_SLOT_NAMES, ...SIDE_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES]);
+    expect(RIV_SLOT_NAMES.map((n) => RIV_SLOT_ASSET_IDS[n])).toEqual(Array.from({ length: 53 }, (_, i) => i + 1));
+    expect(slotUniqueName('mouth_expr__smile__linework')).toBe('mouth_expr__smile__linework-45');
+    expect(slotUniqueName('eyelid_expr__sleepy_half__linework')).toBe('eyelid_expr__sleepy_half__linework-53');
+    expect(missingFaceLineSlots(RIV_SLOT_NAMES)).toEqual([]);
+    for (const name of FACE_LINE_SLOT_NAMES) expect(missingFaceLineSlots(FACE_LINE_SLOT_NAMES.filter((n) => n !== name))).toEqual([name]);
   });
 
   it('清單、別名、空遮罩與 manifest 一致', () => {
@@ -238,7 +253,6 @@ describe('花色來源（朝右、朝左）', () => {
     tail: 'side_tail__long_straight',
   };
   const DIRECTIONAL: ReadonlySet<Part> = new Set<Part>(['head', 'ear_near', 'ear_far']);
-  const FRAYED: ReadonlySet<Part> = new Set<Part>(['torso', 'tail']);
   const PARTS = Object.keys(LAYER) as Part[];
 
   /** 該像素最接近哪個純色輸出。 */
@@ -267,25 +281,28 @@ describe('花色來源（朝右、朝左）', () => {
   };
 
   /** 產品毛邊處理後的遮罩，格式同原圖（只有 alpha 有意義）。 */
-  const frayed = (layerKey: string, data: Uint8Array): Uint8Array => {
+  const frayed = (layerKey: string, maskName: string, size: number, data: Uint8Array): Uint8Array => {
     const fur = side512.loadLayer(`${layerKey}__fur_base`);
     const mask: RgbaImage = { ...fur, data };
     const plan = buildTintPlan(fur, side512.loadLayer(`${layerKey}__linework`), new Map([['m', mask]]));
-    const shown = furEdgeMask(plan.width, plan.height, plan.template, plan.offsets, plan.masks.get('m')!);
+    const until = layerKey === LAYER.head ? HEAD_FRAY_UNTIL : undefined;
+    const edged = furEdgeMask(plan.width, plan.height, plan.template, plan.offsets, plan.masks.get('m')!, size, until);
+    const shown = cheekGapMask(layerKey, maskName, plan.width, plan.offsets, edged);
     const out = new Uint8Array(data.length);
     shown.forEach((v, j) => (out[plan.offsets[j]! + 3] = v));
     return out;
   };
 
-  /** 毛邊每軸最多錯開 43（1024 座標），512 圖上不到 22 像素；這個範圍內遮罩值全同，就不受毛邊影響。 */
+  /** 毛邊每軸最多錯開 43（1024 座標）乘以毛束倍率，倍率 1 時 512 圖上不到 22 像素；這個範圍內遮罩值全同，就不受毛邊影響。 */
   const FRAY_REACH = 22;
-  const farFromEdge = (mask: Uint8Array, fur: Uint8Array, p: number): boolean => {
+  const farFromEdge = (mask: Uint8Array, fur: Uint8Array, p: number, frays: number): boolean => {
+    const reach = Math.ceil(FRAY_REACH * frays);
     const size = 512;
     const px = p % size;
     const py = Math.floor(p / size);
     const value = mask[p * 4 + 3]!;
-    for (let y = Math.max(0, py - FRAY_REACH); y <= Math.min(size - 1, py + FRAY_REACH); y++) {
-      for (let x = Math.max(0, px - FRAY_REACH); x <= Math.min(size - 1, px + FRAY_REACH); x++) {
+    for (let y = Math.max(0, py - reach); y <= Math.min(size - 1, py + reach); y++) {
+      for (let x = Math.max(0, px - reach); x <= Math.min(size - 1, px + reach); x++) {
         const o = (y * size + x) * 4 + 3;
         if (fur[o] !== 0 && mask[o] !== value) return false;
       }
@@ -297,8 +314,9 @@ describe('花色來源（朝右、朝左）', () => {
    * 依遮罩（alpha）把像素分成「全覆蓋」與「未覆蓋」抽樣，檢查顏色來自預期來源。
    * `layers` 由下而上；回傳各來源實際抽到的像素數。
    *
-   * `frays` 為三花、玳瑁的身體與尾巴（#391 毛邊）：以 `furEdgeMask` 處理後的遮罩為準；
+   * `frays` 為三花、玳瑁側面零件的毛束倍率（#391、#395 毛邊），0 為不處理：以 `furEdgeMask` 處理後的遮罩為準；
    * 離色塊邊界較遠的點不受毛邊影響，另以原始遮罩比對，避免只用產品函式驗證自己。
+   * 三花頭部朝右的白毛間隔（#395）是刻意改變花色，該範圍不做原始遮罩比對。
    */
   const check = (
     img: RgbaImage,
@@ -307,14 +325,14 @@ describe('花色來源（朝右、朝左）', () => {
     baseHex: string,
     layers: Array<[mask: string, hex: string]>,
     palette: string[],
-    frays = false,
+    frays = 0,
   ): Record<string, number> => {
     const refs = palette.map((hex): [string, RgbaImage] => [hex, slot(solid(hex), name)]);
     const masks = layers.map(([m, hex]) => {
       const file = resolveSideLayerName(`${layerKey}__${m}`);
-      return { hex, data: file ? side512.loadLayer(file).data : null };
+      return { m, hex, data: file ? side512.loadLayer(file).data : null };
     });
-    const shown = frays ? masks.map((m) => ({ hex: m.hex, data: m.data && frayed(layerKey, m.data) })) : masks;
+    const shown = frays > 0 ? masks.map((m) => ({ hex: m.hex, data: m.data && frayed(layerKey, m.m, frays, m.data) })) : masks;
     const line = side512.loadLayer(`${layerKey}__linework`).data;
     const fur = side512.loadLayer(`${layerKey}__fur_base`).data;
     const nose = resolveSideLayerName(`${layerKey}__mask_nose`);
@@ -322,10 +340,13 @@ describe('花色來源（朝右、朝左）', () => {
     const counts: Record<string, number> = {};
     const wrong: string[] = [];
     let far = 0;
+    const gap = layerKey === LAYER.head && layers.some(([m]) => m === 'mask_calico_patch_a');
+    /** 白毛間隔的範圍（512 座標）。 */
+    const inGap = (p: number): boolean => gap && p % 512 < 230 && p >= 210 * 512 && p < 281 * 512;
     for (let o = 0; o < fur.length; o += 4 * 7) {
       if (fur[o + 3] !== 255 || line[o + 3] !== 0 || (noseData && noseData[o + 3]! > 0)) continue;
       const expected = sourceAt(shown, baseHex, o);
-      const raw = frays && masks.every((m) => !m.data || farFromEdge(m.data, fur, o / 4)) ? sourceAt(masks, baseHex, o) : null;
+      const raw = frays > 0 && !inGap(o / 4) && masks.every((m) => !m.data || farFromEdge(m.data, fur, o / 4, frays)) ? sourceAt(masks, baseHex, o) : null;
       if (expected === null && raw === null) continue;
       const actual = nearest(img, refs, o);
       if (expected !== null) {
@@ -337,7 +358,7 @@ describe('花色來源（朝右、朝左）', () => {
         if (actual !== raw) wrong.push(`${o / 4}:${actual}≠${raw}（原始遮罩）`);
       }
     }
-    if (frays) expect(far, `${name} 離色塊邊界較遠的點`).toBeGreaterThan(0);
+    if (frays > 0) expect(far, `${name} 離色塊邊界較遠的點`).toBeGreaterThan(0);
     expect(wrong.slice(0, 5), `${name} 花色來源錯誤 ${wrong.length} 點`).toEqual([]);
     return counts;
   };
@@ -397,7 +418,7 @@ describe('花色來源（朝右、朝左）', () => {
             [`mask_calico_patch_b${suffix}`, SECONDARY],
           ],
           [WHITE, PRIMARY, SECONDARY],
-          FRAYED.has(part),
+          fraysSide('calico', `side_${part}`),
         );
         for (const [hex, n] of Object.entries(counts)) total[hex] = (total[hex] ?? 0) + n;
       }
@@ -412,7 +433,7 @@ describe('花色來源（朝右、朝左）', () => {
       for (const [name, suffix] of facings(part)) {
         if (part === 'arm_near' || part === 'arm_far') continue;
         const mask = part === 'leg_near' ? 'mask_tortoiseshell' : `mask_calico_patch_b${suffix}`;
-        const counts = check(slot(parts, name), name, LAYER[part], PRIMARY, [[mask, SECONDARY]], [PRIMARY, SECONDARY], FRAYED.has(part));
+        const counts = check(slot(parts, name), name, LAYER[part], PRIMARY, [[mask, SECONDARY]], [PRIMARY, SECONDARY], fraysSide('tortoiseshell', `side_${part}`));
         if (part === 'leg_far') expect(counts[SECONDARY] ?? 0, name).toBeGreaterThan(0);
       }
     }
@@ -482,18 +503,35 @@ describe('花色來源（朝右、朝左）', () => {
   }, 60_000);
 });
 
-describe('側面閉眼（M-292-21）', () => {
+describe('側面閉眼（M-292-21、M-395-3、M-395-6）', () => {
   const closedOf = (primary: string, secondary: string | null = null, coatPattern = 'solid'): RgbaImage =>
     slot(compose(appearance({ coatPattern }, primary, secondary)), 'slot_side_eye_closed');
   const line = (): RgbaImage => side512.loadLayer('side_eye_closed__standard_round__linework');
 
-  it('深色毛：線稿 RGB 乘 1.5（四捨五入、上限 255），透明度不變，且不改動素材', () => {
+  it('重點色、玳瑁的深色主色：線稿 RGB 乘 1.5（四捨五入、上限 255），透明度不變，且不改動素材', () => {
     const source = line();
     const before = source.data.slice();
     const expected = before.map((v, i) => (i % 4 === 3 ? v : Math.min(255, Math.floor(v * 1.5 + 0.5))));
     expect(Buffer.compare(expected, before)).not.toBe(0);
-    for (const [primary, pattern] of [['#2B2B2B', 'solid'], ['#2E2E2E', 'bicolor_tuxedo'], ['#313131', 'solid']] as const) {
+    for (const [primary, pattern] of [['#2E2E2E', 'tortoiseshell'], ['#2B2B2B', 'colorpoint']] as const) {
       expect(Buffer.compare(closedOf(primary, null, pattern).data, expected), `${primary} ${pattern}`).toBe(0);
+    }
+    expect(Buffer.compare(source.data, before)).toBe(0);
+  }, 60_000);
+
+  it('深色主色（含巧克力與燕尾）：改用閉眼線顯示色，透明度不變，且不改動素材', () => {
+    const source = line();
+    const before = source.data.slice();
+    for (const [primary, secondary, pattern, rgb] of [
+      ['#2B2B2B', null, 'solid', [88, 88, 88]],
+      ['#523A2C', null, 'solid', [141, 100, 76]],
+      ['#2B2B2B', '#FFFFFF', 'bicolor_tuxedo', [88, 88, 88]],
+    ] as const) {
+      // 閉眼素材全為深色像素，沒有舌頭之類要保留的部分。
+      const out = closedOf(primary, secondary, pattern).data;
+      let wrong = 0;
+      for (let i = 0; i < out.length; i++) if (out[i] !== (i % 4 === 3 ? before[i] : rgb[i % 4])) wrong++;
+      expect(wrong, `${primary} ${pattern}`).toBe(0);
     }
     expect(Buffer.compare(source.data, before)).toBe(0);
   }, 60_000);
@@ -501,9 +539,10 @@ describe('側面閉眼（M-292-21）', () => {
   it('其他毛色維持原線稿：門檻以上的主色、只有次色深、白底三花', () => {
     const source = line();
     for (const [primary, secondary, pattern] of [
-      ['#333333', null, 'solid'],
-      ['#3A3D40', null, 'solid'],
-      ['#523A2C', null, 'solid'],
+      ['#5A5A5A', null, 'solid'],
+      ['#7C8690', null, 'solid'],
+      ['#7C8690', null, 'bicolor_tuxedo'],
+      ['#F0E2CE', '#5C3D2E', 'colorpoint'],
       [PRIMARY, SECONDARY, 'tortoiseshell'],
       ['#2E2E2E', PRIMARY, 'calico'],
     ] as const) {
@@ -548,7 +587,7 @@ describe('短腿（M-292-11）與輸出尺寸', () => {
     short = compose(appearance({ ...look, body: 'short_legs' }), { coatLength: 'long' }, side1024);
   }, 120_000);
 
-  it('短腿與標準體型只有四肢不同，合成器不做任何平移', () => {
+  it('短腿與標準體型只有四肢不同；蓬鬆長尾以外的尾巴不平移', () => {
     const limbs = new Set<SideSlotName>(['slot_side_arm_near', 'slot_side_arm_far', 'slot_side_leg_near', 'slot_side_leg_far']);
     for (const name of SIDE_SLOT_NAMES) expect(same(slot(short, name), slot(normal, name)), name).toBe(!limbs.has(name));
   });
@@ -564,6 +603,32 @@ describe('短腿（M-292-11）與輸出尺寸', () => {
       expect(wrong, limb).toBe(0);
     }
   });
+
+  it.each([512, 1024] as const)('%ipx：只有短腿蓬鬆長尾的尾圖往右上移，花色遮罩與線稿一起移', (resolution) => {
+    const sidePool = resolution === 512 ? side512 : cached(loadCatSideAssetPoolFromDirectory(SIDE_DIR, { resolution }));
+    const [right, up] = resolution === 512 ? [15, 24] : [31, 47];
+    for (const tail of ['fluffy_plume', 'long_straight', 'kinked_kirin', 'short_bobtail']) {
+      const tailOf = (body: string): RgbaImage =>
+        slot(compose(appearance({ coatPattern: 'calico', tail, body }), { coatLength: 'long' }, sidePool), 'slot_side_tail');
+      const base = tailOf('normal');
+      const got = tailOf('short_legs');
+      if (tail !== 'fluffy_plume') {
+        expect(same(got, base), tail).toBe(true);
+        continue;
+      }
+      const want = new Uint8Array(base.data.length);
+      let lost = 0;
+      for (let y = 0; y < resolution; y++) {
+        for (let x = 0; x < resolution; x++) {
+          const from = (y * resolution + x) * 4;
+          if (x + right < resolution && y >= up) want.set(base.data.subarray(from, from + 4), ((y - up) * resolution + x + right) * 4);
+          else if (base.data[from + 3] !== 0) lost++;
+        }
+      }
+      expect(Buffer.compare(got.data, want), tail).toBe(0);
+      expect(lost, '位移後不得切掉尾巴').toBe(0);
+    }
+  }, 120_000);
 
   it('側面槽尺寸由側面池決定，與正面槽尺寸無關', () => {
     const small = compose(appearance({ coatPattern: 'calico' }), { coatLength: 'long' });

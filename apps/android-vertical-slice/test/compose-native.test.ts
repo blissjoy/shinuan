@@ -4,7 +4,7 @@
  * 不含任何像素運算（原生行為由 Kotlin 單元／實機測試負責）；開發自測不等於獨立 QA 驗收。
  */
 import { createFixtureDataSource, parseFixtureCore, type KittenView } from '@shinuan/adoption-flow';
-import { ALL_STAGE_SLOT_NAMES, POSE_SLOT_VARIANTS, SLOT_NAMES } from '@shinuan/cat-compositor';
+import { ALL_STAGE_SLOT_NAMES, FACE_LINE_SLOT_NAMES, POSE_SLOT_VARIANTS, SLOT_NAMES as BASE_SLOT_NAMES } from '@shinuan/cat-compositor';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import fixtureJson from '../../../packages/adoption-flow/fixtures/fixture-core.v1.json';
 import {
@@ -46,6 +46,9 @@ function firstKitten(): KittenView {
   return litter.value.kittens[0]!;
 }
 
+/** 沒有姿勢素材時的舞台槽：基本 17 槽＋9 張嘴線、閉眼線。 */
+const SLOT_NAMES = [...BASE_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES];
+
 interface MockNative extends NativeComposeApi {
   configure: ReturnType<typeof vi.fn>;
   card: ReturnType<typeof vi.fn>;
@@ -78,7 +81,8 @@ function createMockNative(): MockNative {
   };
 }
 
-const FILES = { 'head__flat_face__fur_base.png': 'head_flat_face_fur_base', 'notes.txt': 'ignored', 'ears__small_round__fur_base.png': 'ears_small_round_fur_base' };
+const LINE_FILES: Record<string, string> = Object.fromEntries(FACE_LINE_SLOT_NAMES.map((s) => [`${s}.png`, `src:${s}`]));
+const FILES: Record<string, string> = { ...LINE_FILES, 'head__flat_face__fur_base.png': 'head_flat_face_fur_base', 'notes.txt': 'ignored', 'ears__small_round__fur_base.png': 'ears_small_round_fur_base' };
 
 let native: MockNative;
 const codec = createComposeCodec(() => createFakeNative());
@@ -114,19 +118,22 @@ describe('母片注入（一次）', () => {
     expect(files).not.toContain('notes.txt');
   });
 
-  it('嘴／鬍鬚疊加線稿（非合成器零件）存在於母片集時一併注入並維持排序；缺少時不注入', async () => {
+  it('嘴線、閉眼線與鬍鬚線稿（非合成器零件）存在於母片集時一併注入並維持排序，smile 只送一次；其他表情線稿不注入', async () => {
     native = createMockNative();
     configureComposeEnv({
-      files: { ...FILES, 'mouth_expr__smile__linework.png': 'mouth_smile', 'whiskers__standard__linework.png': 'whiskers_std', 'mouth_expr__yawn__linework.png': 'yawn' },
+      files: { ...FILES, 'whiskers__standard__linework.png': 'whiskers_std', 'mouth_expr__other__linework.png': 'other' },
       fetchBytes: async () => new Uint8Array(),
       codec,
       native,
     });
     await getAppearanceCardUri('ov', firstKitten().kitten.genetics.appearance);
     const [files, sources] = native.configure.mock.calls[0] as [string[], string[]];
-    expect(files).toContain('mouth_expr__smile__linework.png');
+    for (const f of Object.keys(LINE_FILES)) {
+      expect(files.filter((x) => x === f)).toEqual([f]);
+      expect(sources[files.indexOf(f)]).toBe(LINE_FILES[f]);
+    }
     expect(files).toContain('whiskers__standard__linework.png');
-    expect(files).not.toContain('mouth_expr__yawn__linework.png');
+    expect(files).not.toContain('mouth_expr__other__linework.png');
     expect(files).toEqual([...files].sort());
     expect(sources[files.indexOf('whiskers__standard__linework.png')]).toBe('whiskers_std');
   });
@@ -216,10 +223,10 @@ describe('getCardImageUri／getStageSlots（原生）', () => {
     expect(COMPOSE_LOG[0]!.comparison.equal).toBe(true);
   });
 
-  it('#260 rebuilds cached cards and stage slots for the same kitten after a 17 to 20 slot upgrade', async () => {
+  it('#260 rebuilds cached cards and stage slots for the same kitten after a 26 to 33 slot upgrade', async () => {
     const view = firstKitten();
     const prior = await getStageSlots(view);
-    expect(prior).toHaveLength(17);
+    expect(prior).toHaveLength(26);
     await getCardImageUri(view);
     const files: Record<string, string> = { ...FILES };
     for (const variant of Object.values(POSE_SLOT_VARIANTS)) {
@@ -230,11 +237,11 @@ describe('getCardImageUri／getStageSlots（原生）', () => {
     }
     const next = createMockNative();
     next.stage.mockImplementation(async (_group: string, cacheKey: string) => ({
-      cacheKey, warnings: [], slotUris: ALL_STAGE_SLOT_NAMES.map(slot => `file:///new/${slot}.png`),
+      cacheKey, warnings: [], slotUris: [...ALL_STAGE_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES].map(slot => `file:///new/${slot}.png`),
     }));
     configureComposeEnv({ files, fetchBytes: async () => new Uint8Array(), codec, native: next });
     const rebuilt = await getStageSlots(view);
-    expect(rebuilt.map(s => s.slot)).toEqual([...ALL_STAGE_SLOT_NAMES]);
+    expect(rebuilt.map(s => s.slot)).toEqual([...ALL_STAGE_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES]);
     expect(rebuilt.every(s => s.fileUri.startsWith('file:///new/'))).toBe(true);
     expect(await getStageSlots(view)).toBe(rebuilt);
     await getCardImageUri(view);
@@ -242,11 +249,33 @@ describe('getCardImageUri／getStageSlots（原生）', () => {
     expect(next.stage).toHaveBeenCalledTimes(1);
   });
 
-  it('getStageSlots：17 槽依 SLOT_NAMES 排序、`file://` 契約（PIT-015）、快取只留最近 1 隻、release 清空', async () => {
+  it.each([...FACE_LINE_SLOT_NAMES])('#391：缺 %s 素材：拋 asset-pool 並指出缺哪一張，不呼叫原生、不留快取；補齊後可重試', async (name) => {
+    const { [`${name}.png`]: _omit, ...rest } = FILES;
+    configureComposeEnv({ files: rest, fetchBytes: async () => new Uint8Array(), codec, native });
+    const err = (await getStageSlots(firstKitten()).catch((e: unknown) => e)) as Error & { phase?: string };
+    expect(err.phase).toBe('asset-pool');
+    expect(err.message).toContain(name);
+    expect(native.stage).not.toHaveBeenCalled();
+    expect(stageCachedKittenId()).toBeNull();
+    setup();
+    await expect(getStageSlots(firstKitten())).resolves.toHaveLength(26);
+  });
+
+  it('#391：舊版原生端只回傳 17 張：拒絕、刪除已寫的檔且不留快取', async () => {
+    const removed: string[] = [];
+    configureComposeEnv({ files: FILES, fetchBytes: async () => new Uint8Array(), codec: { ...codec, removeSlotFile: async (n: string) => void removed.push(n) } as typeof codec, native });
+    native.stage.mockResolvedValueOnce({ cacheKey: 'k', warnings: [], slotUris: BASE_SLOT_NAMES.map((s) => `file:///old/${s}.png`) });
+    await expect(getStageSlots(firstKitten())).rejects.toThrow('期望 26，實得 17');
+    for (let i = 0; i < 20; i += 1) await Promise.resolve();
+    expect([...removed].sort()).toEqual(BASE_SLOT_NAMES.map((s) => `${s}.png`).sort());
+    expect(stageCachedKittenId()).toBeNull();
+  });
+
+  it('getStageSlots：26 槽依 SLOT_NAMES 排序、`file://` 契約（PIT-015）、快取只留最近 1 隻、release 清空', async () => {
     const view = firstKitten();
     const slots = await getStageSlots(view, 'stage-g');
     expect(slots.map((s) => s.slot)).toEqual([...SLOT_NAMES]);
-    expect(slots).toHaveLength(17);
+    expect(slots).toHaveLength(26);
     for (const s of slots) {
       expect(s.fileUri.startsWith('file://')).toBe(true);
       expect(s.fileUri.endsWith(s.fileName)).toBe(true);
@@ -268,7 +297,7 @@ describe('getCardImageUri／getStageSlots（原生）', () => {
     const err = await getStageSlots(view, 'g').catch((e: unknown) => e);
     expect(isComposeCancelled(err)).toBe(true);
     expect(stageCachedKittenId()).toBeNull();
-    await expect(getStageSlots(view, 'g2')).resolves.toHaveLength(17);
+    await expect(getStageSlots(view, 'g2')).resolves.toHaveLength(26);
   });
 
   it('舞台計時（D-263-80）：取消記 cancelled、真正失敗記 error', async () => {
@@ -294,7 +323,7 @@ describe('getCardImageUri／getStageSlots（原生）', () => {
     const next = getStageSlots(view, 'g2');
     rejectOld(nativeCancelled('g1'));
     expect(isComposeCancelled(await old)).toBe(true);
-    await expect(next).resolves.toHaveLength(17);
+    await expect(next).resolves.toHaveLength(26);
     expect(STAGE_TIMING.isActive()).toBe(true);
     STAGE_TIMING.endStage('ready', view.kitten.kittenId);
   });
@@ -363,7 +392,7 @@ describe('cancelGroup', () => {
     resolveCard({ cacheKey: 'k', uri: 'file:///cache/card-snapshots/k.png', warnings: [] });
     resolveStage({ cacheKey: 'k', slotUris: SLOT_NAMES.map((s) => `file:///x/${s}.png`), warnings: [] });
     await expect(c2).resolves.toBe('file:///cache/card-snapshots/k.png');
-    await expect(s2).resolves.toHaveLength(17);
+    await expect(s2).resolves.toHaveLength(26);
 
     // 完成後的取消不再呼叫共享 group
     native.cancel.mockClear();

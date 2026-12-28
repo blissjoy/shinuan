@@ -1,8 +1,8 @@
 /**
- * 放養用資產準備（#248 Stage 2）：取得當前領養貓「已驗 SHA-256」的 .riv（base64）與 17、24 或 44 張槽位 PNG 的
+ * 放養用資產準備（#248 Stage 2）：取得當前領養貓「已驗 SHA-256」的 .riv（base64）與 26、33 或 53 張槽位 PNG 的
  * `{ uniqueName: file:// }` 映射，交給原生 OverlayModule.prepareOverlayAssets 原子複製到 filesDir/overlay-active/。
  *
- * - uniqueName 一律由 contract.slotUniqueName(slot) 取得（與室內舞台注入相同鍵值），17 槽缺一即拋錯（PIT-015）。
+ * - uniqueName 一律由 contract.slotUniqueName(slot) 取得（與室內舞台注入相同鍵值），基本 17 槽與 9 張嘴線、閉眼線缺一即拋錯（PIT-015）。
  * - 純函式 {@link buildOverlayAssets} 由呼叫端注入 loadRivBytes／getStageSlots，Node 測試可直接載入；
  *   {@link prepareOverlayAssetsFor} 為 RN 端預設組裝（延遲 require，避免 Node 載入 react-native）。
  */
@@ -13,7 +13,7 @@ import { RIVE_ARTBOARD_SIZE, bodyShapeIndexOf } from '@shinuan/cat-rive-bridge';
 import { bytesToBase64 } from '../compose/base64';
 import { selectStageSlots, slotUniqueName } from '../rive-stage/contract';
 import { BODY_LAYOUT_OFFSETS, resolveBodyVariant } from '../view-model/snapshot-layout';
-import type { OverlayAssetPayload, OverlayBody } from './overlay-bridge';
+import type { OverlayAssetPayload, OverlayBody, OverlayLook } from './overlay-bridge';
 
 declare const require: (id: string) => any;
 
@@ -27,8 +27,8 @@ export interface SlotFile {
 }
 
 /**
- * 17、24 或 44 槽 → `{ uniqueName: file:// }`；缺槽、多出不認得的槽名、非 file:// 或名稱不合法皆拋錯。
- * 姿勢槽（18..24）與側面槽（25..44）選配，各自須齊全，側面槽另須有姿勢槽（{@link selectStageSlots}）。
+ * 26、33 或 53 槽 → `{ uniqueName: file:// }`；缺槽、多出不認得的槽名、非 file:// 或名稱不合法皆拋錯。
+ * 姿勢槽（18..24）與側面槽（25..44）選配，各自須齊全，側面槽另須有姿勢槽；嘴線與閉眼線（45..53）必備（{@link selectStageSlots}）。
  */
 export function buildSlotUriMap(slots: readonly SlotFile[]): Record<string, string> {
   const bySlot = new Map(slots.map((s) => [s.slot as string, s.fileUri]));
@@ -53,6 +53,12 @@ export function overlayBodyOf(appearance: { readonly body?: unknown } | null | u
   const body = resolveBodyVariant(appearance);
   const o = BODY_LAYOUT_OFFSETS[body];
   return { shapeIndex: bodyShapeIndexOf(body), otherDy: o.otherDy / RIVE_ARTBOARD_SIZE.height, torsoDy: o.torsoDy / RIVE_ARTBOARD_SIZE.height };
+}
+
+/** 懸浮窗貼齊貓身所需的外觀名稱。 */
+export function overlayLookOf(appearance: { readonly body?: unknown; readonly head?: unknown; readonly tail?: unknown } | null | undefined): OverlayLook {
+  const text = (v: unknown): string => (typeof v === 'string' ? v : '');
+  return { body: text(appearance?.body), head: text(appearance?.head), tail: text(appearance?.tail) };
 }
 
 export interface OverlayAssetSources {

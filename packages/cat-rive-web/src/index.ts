@@ -5,6 +5,7 @@
  * 只使用 `@shinuan/cat-compositor`、`@shinuan/cat-rive-bridge` 的公開匯出。
  */
 
+import { FACE_LINE_SLOT_NAMES } from '@shinuan/cat-compositor';
 import { RIVE_ARTBOARD_NAME, RIVE_STATE_MACHINE_NAME, type CatMainVMProperties } from '@shinuan/cat-rive-bridge';
 import {
   checkViewModelContract,
@@ -248,6 +249,9 @@ export async function createCatRiveWeb(options: CreateCatRiveWebOptions): Promis
       contract: checkViewModelContract(vmInstance),
       slotInjection: slots.finalize(),
     };
+    // 嘴線與閉眼線必備：解碼或套用失敗時不得顯示缺嘴、缺眼的貓。
+    const badLine = diagnostics.slotInjection.slots.find((s) => s.status === 'error' && (FACE_LINE_SLOT_NAMES as readonly string[]).includes(s.slot));
+    if (badLine) throw new CatRiveLoadError(`${badLine.slot} 無法使用：${badLine.reason ?? '未知'}`);
   } catch (e) {
     cleanupAll();
     if (e instanceof CatRiveLoadError) throw e;

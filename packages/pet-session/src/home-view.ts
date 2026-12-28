@@ -20,6 +20,7 @@ export function isHomeSleeping(home: HomeState): boolean {
 /** 貓上方的圖示。 */
 export function homeCueIcon(home: HomeState): HomePose['iconId'] {
   if (isHomeSleeping(home)) return 'sleep_zzz';
+  if (home.hissing === true) return 'angry'; // 哈氣中的姿勢不帶圖示，與放養一致（#395）
   if (home.coreAnimIndex === ANIM_PET) return home.region === 'tail' ? 'ball' : 'heart';
   if (home.coreAnimIndex === ANIM_PLAY) return 'ball';
   return home.pose?.iconId ?? null;

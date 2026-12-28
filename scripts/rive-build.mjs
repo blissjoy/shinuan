@@ -329,11 +329,11 @@ export function checkSidecars(fileNames, expected, sizeOf = () => 1) {
 }
 
 // ---------------------------------------------------------------------------
-// #169 第 2a 單｜CatMainVM 結構計數斷言、17 槽契約、manifest 與帶版本號檔名（純函式，可單元測試）
+// #169 第 2a 單｜CatMainVM 結構計數斷言、53 槽契約、manifest 與帶版本號檔名（純函式，可單元測試）
 // ---------------------------------------------------------------------------
 
 /**
- * 44 個 referenced 槽位（PHASE-B-RIVE-COMPOSITOR-CONTRACT.md §3.1 順序；正面 1..17、姿勢 18..24、側面 25..44）。
+ * 53 個 referenced 槽位（PHASE-B-RIVE-COMPOSITOR-CONTRACT.md §3.1 順序；正面 1..17、姿勢 18..24、側面 25..44、臉部線稿 45..53）。
  * 與 packages/cat-compositor 之 SLOT_ASSET_IDS／slotUniqueName() 為同一契約；由單元測試鎖定兩者一致（R-1）。
  */
 export const EXPECTED_SLOTS = Object.freeze(
@@ -349,6 +349,10 @@ export const EXPECTED_SLOTS = Object.freeze(
     'slot_side_eye_open_right', 'slot_side_eye_open_left', 'slot_side_eye_closed', 'slot_side_torso', 'slot_side_arm_near', 'slot_side_arm_far',
     'slot_side_leg_near', 'slot_side_leg_far', 'slot_side_tail', 'slot_side_pose_turn_15', 'slot_side_pose_turn_34', 'slot_side_pose_turn_profile',
     'slot_side_pose_side_crouch', 'slot_side_chest_ruff',
+    // #395 D-395-04：9 張嘴線、閉眼線稿（assetId 45..53；永遠必備，名稱沿用原圖件名）
+    'mouth_expr__smile__linework', 'mouth_expr__blep_tongue__linework', 'mouth_expr__eat_open__linework', 'mouth_expr__grumpy_frown__linework',
+    'mouth_expr__hiss_angry__linework', 'mouth_expr__yawn__linework',
+    'eyelid_expr__happy_squint__linework', 'eyelid_expr__sleep_closed__linework', 'eyelid_expr__sleepy_half__linework',
   ].map((name, i) => Object.freeze({ name, assetId: i + 1 })),
 );
 
@@ -719,9 +723,9 @@ function checkProject(cli) {
     } else console.log(`✓ bind 路徑：${bp.bindCount} 筆皆解析至 ${EXPECTED_VM_NAME} 已宣告屬性且型別相符，無未解析路徑`);
     const sc = checkSlotContract(listImageAssets(ins.json));
     if (!sc.ok) {
-      for (const p of sc.problems) console.error(`✗ 17 槽 referenced：${p}`);
+      for (const p of sc.problems) console.error(`✗ ${EXPECTED_SLOTS.length} 槽 referenced：${p}`);
       ok = false;
-    } else console.log(`✓ 17 槽 referenced：${sc.reason}`);
+    } else console.log(`✓ ${EXPECTED_SLOTS.length} 槽 referenced：${sc.reason}`);
   }
   return ok;
 }

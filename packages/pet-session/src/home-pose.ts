@@ -3,8 +3,8 @@
  *
  * - `HomeController` 自己播放的玩家互動與負面反應，這裡一律回到站立待機，避免同一件事播兩次。
  * - 雙擊翻肚、被摸醒與醒來後才輪到的互動由 Game Core 決定何時播、播多久，照決策顯示並標記 `reaction`（#333）。
- * - 能移動時（#333）走路、追逐與跳躍照決策顯示，並以 `motion` 告訴首頁怎麼移動；減少動態效果或站在窄平台上走不開時改為站立待機，
- *   Game Core 的決策、時長與存檔不變。
+ * - 能移動時（#333）走路、追逐與跳躍照決策顯示，並以 `motion` 告訴首頁怎麼移動；站在窄平台上走不開時改為站立待機。
+ *   減少動態效果時只保留走路（PRD §8.B.1-B (8)，#395），追逐、跳躍等其他移動不做。Game Core 的決策、時長與存檔不變。
  */
 import { NO_AFFORDANCES, type HomeAffordances, type HomeMoveMode } from './home-motion';
 import { composeRive, type BehaviorSnapshot, type BridgeDecision, type RiveValues } from './behavior-rive';
@@ -16,7 +16,7 @@ export interface HomePose {
   readonly isSleeping: boolean;
   /** 顯示這個姿勢時貓怎麼移動。 */
   readonly motion: HomeMoveMode | 'jump';
-  /** 換到這個姿勢時走路要立刻停住，不先減速：回應玩家，或目前不能走（例如減少動態）。 */
+  /** 換到這個姿勢時走路要立刻停住，不先減速：回應玩家，或目前不能走（例如剛開啟減少動態）。 */
   readonly stopNow: boolean;
   /** 貓上方的狀態圖示；沒有為 null。 */
   readonly iconId: BridgeDecision['iconIds'][number] | null;
@@ -40,7 +40,8 @@ export function resolveHomePose(
   category: Category | null,
   now: number,
   previousCore: number,
-  caps: Pick<HomeAffordances, 'canWalk' | 'canJump'> = NO_AFFORDANCES,
+  /** `walkOnly`：減少動態時移動類只保留走路。 */
+  caps: Pick<HomeAffordances, 'canWalk' | 'canJump'> & { readonly walkOnly?: boolean } = NO_AFFORDANCES,
   /** 已跳完的次數；時間沒有前進時，仍能分辨連續兩次跳躍。 */
   jumpsDone = 0,
   /** 目前的玩家互動由 `HomeController` 播放。 */
@@ -48,7 +49,8 @@ export function resolveHomePose(
 ): HomePoseResult {
   const byController = category === 'NEGATIVE_REACTION' || (category === 'PLAYER_INTERACTION' && playedByHome);
   const reaction = snapshot.decision.animationId === 'waking' ? 'waking' : category === 'PLAYER_INTERACTION' && !playedByHome ? 'interaction' : undefined;
-  const standing = byController || (!caps.canWalk && MOVING.has(snapshot.decision.animationId));
+  const blocked = !caps.canWalk || (caps.walkOnly === true && snapshot.motionIntent !== 'walk');
+  const standing = byController || (blocked && MOVING.has(snapshot.decision.animationId));
   const decision = standing ? { ...STANDING, iconIds: byController ? [] : snapshot.decision.iconIds } : snapshot.decision;
   const shown: BehaviorSnapshot = { ...snapshot, decision };
   const { rive, riveFollowUp } = composeRive(shown, now, previousCore);
