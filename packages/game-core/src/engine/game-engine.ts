@@ -277,6 +277,11 @@ export interface GameEngine {
   advanceTo(timestamp: number): GameEngineResult;
   /** 貓在家時判定要不要自己出門；呼叫時機由平台決定（§8.B.4 第 2 點）。 */
   checkOuting(timestamp: number, overlayPermitted: boolean): OutingCheck;
+  /**
+   * 回家吃喝後能不能再出門（§8.B.4 第 6 點）：先推進到當下再檢查第 3 點；不擲機率，不看也不用掉時段。
+   * 時鐘回撥時為 `false`，狀態不變。
+   */
+  canGoOutAgain(timestamp: number, overlayPermitted: boolean): boolean;
   /** 貓回到家：用掉對應的出門時段（§8.B.4 第 7 點）。不推進時間。 */
   recordHomeReturn(timestamp: number, how: HomeReturn): void;
   getState(): GameState;
@@ -360,6 +365,9 @@ function assertCommand(command: unknown, index: number): asserts command is Game
     case 'TriggerLanding': {
       const ratio = command['dropHeightRatio'];
       if (typeof ratio !== 'number' || !Number.isFinite(ratio)) fail('INVALID_COMMAND', `${label}.dropHeightRatio must be a finite number.`);
+      if (command['afterDrag'] !== undefined && typeof command['afterDrag'] !== 'boolean') {
+        fail('INVALID_COMMAND', `${label}.afterDrag must be a boolean when present.`);
+      }
       break;
     }
     case 'ToggleCarePause':
@@ -964,8 +972,16 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
     return Object.freeze({ kind, result: result(events, []) });
   };
 
+  const canGoOutAgain = (timestamp: number, overlayPermitted: boolean): boolean => {
+    assertTimestamp(timestamp, 'timestamp');
+    if (isClockRollback(timestamp)) return false;
+    runTick(timestamp, []);
+    return !isOutingBlocked(state.pet, overlayPermitted);
+  };
+
   return Object.freeze({
     checkOuting,
+    canGoOutAgain,
     recordHomeReturn: (timestamp: number, how: HomeReturn): void => {
       assertTimestamp(timestamp, 'timestamp');
       if (isClockRollback(timestamp)) return;

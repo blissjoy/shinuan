@@ -20,6 +20,9 @@
  * - v2.1.35 貓自己吃喝（§8.B.1）：白天屬 `IDLE_AND_PATROL`，遇較高優先級或玩家互動即捨棄、不補播；夜間歸 `SLEEP_MODE`，
  *   睡著時先播 `waking`，只被 100／90 中斷，期間的玩家互動排在其後。日夜依吃喝所在 Tick 判定，跨過 07:00 不改變。
  *
+ * - v2.1.39 拖曳放下後（§8.B.1-C）：`TriggerLanding` 帶 `afterDrag` 時先站再走，一段時間內不躺；夜間走完直接回到 `sleep`。
+ *   正在播放的 90、提醒、自己吃喝或互動先播完，才輪到站立；開始後被中斷即不補播。
+ *
  * 全部為純函式、不可變（`BehaviorEngine` 類別僅為持有執行期狀態之薄包裝）；時間、時區與亂數一律注入。
  */
 import {
@@ -65,6 +68,7 @@ import {
   idleBellyRollDecision,
   idleDecision,
   moderateNeedsDecision,
+  putDownStandDecision,
   runChaseDecision,
   selfFeedDecision,
   selfFeedSniffDecision,
@@ -135,6 +139,10 @@ export interface BehaviorRuntimeState {
   readonly queuedSelfFeedings?: readonly QueuedSelfFeeding[];
   /** 不新鮮撇頭之冷卻結束時間（自開始播放起算；缺省＝無冷卻）。 */
   readonly staleBowlSniffCooldownEndsAt?: number;
+  /** 已被拖曳放下，等目前動畫結束後站立（缺省＝無）。 */
+  readonly putDownPending?: boolean;
+  /** 在此之前待機抽樣不選躺姿（缺省＝無）。 */
+  readonly noLieUntil?: number;
 }
 
 /** 進行中之單次 `cat_loaf`（`endsAt` 不因哈欠改變）。 */
@@ -272,6 +280,10 @@ function assertRuntimeState(value: unknown): asserts value is BehaviorRuntimeSta
   if (value['staleBowlSniffCooldownEndsAt'] !== undefined) {
     assertTimestamp(value['staleBowlSniffCooldownEndsAt'], 'state.staleBowlSniffCooldownEndsAt');
   }
+  if (value['putDownPending'] !== undefined && typeof value['putDownPending'] !== 'boolean') {
+    fail('INVALID_STATE', 'state.putDownPending must be a boolean when present.');
+  }
+  if (value['noLieUntil'] !== undefined) assertTimestamp(value['noLieUntil'], 'state.noLieUntil');
   const hasActive = value['activeDecision'] !== null;
   if (hasActive !== (value['activeCategory'] !== null) || hasActive !== (value['activeStartedAt'] !== null)) {
     fail('INVALID_STATE', 'state active fields must be all set or all null.');
@@ -309,6 +321,9 @@ function assertStimuli(value: unknown, now: number): asserts value is readonly B
       const ratio = s['dropHeightRatio'];
       if (typeof ratio !== 'number' || !Number.isFinite(ratio)) {
         fail('INVALID_STIMULUS', `stimuli[${i}].dropHeightRatio must be a finite number.`);
+      }
+      if (s['afterDrag'] !== undefined && typeof s['afterDrag'] !== 'boolean') {
+        fail('INVALID_STIMULUS', `stimuli[${i}].afterDrag must be a boolean when present.`);
       }
     }
     if (type === 'FeedPet' && typeof s['itemId'] !== 'string') fail('INVALID_STIMULUS', `stimuli[${i}].itemId must be a string.`);
@@ -548,6 +563,18 @@ function isSelfFeedingPerformance(active: Active | null): boolean {
   return active !== null && (active.variant === 'SELF_FEED' || active.variant === 'SELF_FEED_SNIFF');
 }
 
+function isPutDown(active: Active): boolean {
+  return active.variant === 'PUT_DOWN_STAND' || active.variant === 'PUT_DOWN_WALK';
+}
+
+/** 放下後站完接著走；不能走時再站同樣長度。 */
+function startPutDownWalk(at: number, night: boolean, canWalk: boolean, rng: RandomGenerator): Active {
+  const durationMs = night
+    ? C.PUT_DOWN_NIGHT_WALK_DURATION_MS
+    : uniformDuration(rng, C.PUT_DOWN_WALK_MIN_DURATION_MS, C.PUT_DOWN_WALK_MAX_DURATION_MS);
+  return timed(canWalk ? idleDecision('walk', durationMs) : putDownStandDecision(durationMs), 'IDLE_AND_PATROL', 'PUT_DOWN_WALK', at);
+}
+
 /** 開始一個 Priority 40 互動動畫；`followUp` 為傲嬌撇頭後接續之 `eat`。 */
 function startInteraction(
   stimulus: InteractionStimulus,
@@ -588,6 +615,8 @@ function sleepOnset(
   if (last === null || lastEvaluatedAt === null) return null;
   if (last.variant === 'SLEEP') return { at: Math.min(last.startedAt, lastEvaluatedAt), drowsy: false };
   if (last.category === 'CRITICAL_NEEDS') return null;
+  // 夜間放下後的站立、走路播完即入睡；23:00 前開始者比照待機
+  if (isPutDown(last) && lastEvaluatedAt >= nightStart) return running || last.endsAt === null ? null : { at: last.endsAt, drowsy: false };
   const viaDrowsy = { at: nightStart + C.DROWSY_DURATION_MS, drowsy: true };
   if (last.category === 'IDLE_AND_PATROL') return lastEvaluatedAt < nightStart ? viaDrowsy : null;
   // 其他計時行為於 23:00 前結束 ➔ 其後已回到待機
@@ -635,6 +664,9 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
   if (input.staleBowl !== undefined && typeof input.staleBowl !== 'boolean') fail('INVALID_STIMULUS', 'staleBowl must be a boolean when present.');
   let selfFeedings: readonly QueuedSelfFeeding[] = state.queuedSelfFeedings ?? [];
   let staleSniffCooldownEndsAt = state.staleBowlSniffCooldownEndsAt ?? null;
+  let noLieUntil = state.noLieUntil !== undefined && now < state.noLieUntil ? state.noLieUntil : null;
+  /** 先前放下、仍在等目前動畫結束（逾時不補播）。 */
+  const putDownWaiting = state.putDownPending === true && noLieUntil !== null;
 
   // 1a. `cat_loaf` 累計與哈欠擲骰（每累計滿 8,000 ms 擲一次 20%；哈欠時間計入，趴姿總時長不變；D-263-70(4)）
   const loaf = yawningCatLoaf ?? (active !== null && active.variant === 'IDLE_CAT_LOAF' ? active : null);
@@ -677,6 +709,8 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
       pendingFollowUp = null;
     } else if (ended.variant === 'IDLE_RUN_CHASE') {
       follow = timed(PLAY_POSE_DECISION, 'IDLE_AND_PATROL', 'IDLE_PLAY_POSE', at);
+    } else if (ended.variant === 'PUT_DOWN_STAND') {
+      follow = startPutDownWalk(at, isSleepPeriod(ended.startedAt, timezoneOffsetMinutes), affordances.canWalk, rng);
     } else if (ended.variant === 'DROWSY') {
       follow = held(SLEEP_MODE_DECISION, 'SLEEP_MODE', 'SLEEP', at);
     } else if (ended.variant === 'SELF_FEED_SNIFF') {
@@ -701,7 +735,7 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
   }
 
   // 1c. 07:00 自然醒：睡眠中跨過 07:00 ➔ `waking`（自 07:00 起算；已播完者不補播）
-  if (!night && state.lastEvaluatedAt !== null) {
+  if (!night && !putDownWaiting && state.lastEvaluatedAt !== null) {
     const dayStart = lastLocalHour(now, timezoneOffsetMinutes, C.SLEEP_END_HOUR);
     if (state.lastEvaluatedAt < dayStart) {
       const lastNightStart = lastLocalHour(dayStart, timezoneOffsetMinutes, C.SLEEP_START_HOUR);
@@ -744,8 +778,14 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
   const interactions = sortInteractions(stimuli);
   // 雙擊只在佇列首位為 `PetCat` 時生效：同 Tick 有 `FeedPet`／`DrinkWater`／`PlayWithPet` 時仍以其為先（PRD §8.B.1）
   const doubleTap = interactions[0]?.type === 'PetCat' ? interactions.find(isDoubleTap) : undefined;
-  const onset = night ? sleepOnset(active ?? lastEnded, active !== null, state.lastEvaluatedAt, nightStart) : null;
+  const onset = night && !putDownWaiting ? sleepOnset(active ?? lastEnded, active !== null, state.lastEvaluatedAt, nightStart) : null;
+  const putDown = stimuli.some((s) => s.type === 'TriggerLanding' && s.afterDrag === true);
+  let putDownPending = putDown || putDownWaiting;
   let next: Active;
+  const beginPutDown = (): Active => {
+    putDownPending = false;
+    return timed(putDownStandDecision(C.PUT_DOWN_STAND_DURATION_MS), 'IDLE_AND_PATROL', 'PUT_DOWN_STAND', now);
+  };
   /** 將本 Tick 的自己吃喝排到目前動畫之後。 */
   const enqueueSelfFeeding = (): void => {
     if (selfFeeding !== null) selfFeedings = [...selfFeedings, selfFeeding];
@@ -768,6 +808,7 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
     }
     pendingFollowUp = null;
     queue = [];
+    putDownPending = false;
   } else if (negativeTriggered !== null) {
     // 90：同 Tick `LANDING > POKE`；可暫時喚醒睡眠、中斷 40
     next = timed(NEGATIVE_REACTION_DECISION, 'NEGATIVE_REACTION', negativeTriggered, now);
@@ -824,7 +865,10 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
     started = next;
   } else if (night) {
     // 80：本地 23:00～07:00；40 結束後自動回歸；待機中跨過 23:00 先播 `drowsy`（自 23:00 起算，已播完者直接 `sleep`）
-    if (active !== null && active.category === 'SLEEP_MODE') {
+    if (putDownPending) {
+      next = beginPutDown();
+      started = next;
+    } else if (active !== null && (active.category === 'SLEEP_MODE' || (isPutDown(active) && onset?.drowsy !== true))) {
       next = active;
     } else if (onset !== null && onset.drowsy && now < onset.at) {
       next = timed(DROWSY_DECISION, 'SLEEP_MODE', 'DROWSY', nightStart);
@@ -855,6 +899,9 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
       // 白天自己吃喝：可取代一般待機，不取代跳台決策
       next = startSelfFeeding(selfFeeding, now, pet, rng);
       started = next;
+    } else if (putDownPending && !isSelfFeedingPerformance(runningIdle)) {
+      next = beginPutDown();
+      started = next;
     } else if (runningIdle !== null) {
       next = runningIdle;
       if (isSelfFeedingPerformance(runningIdle)) enqueueSelfFeeding();
@@ -864,7 +911,7 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
       staleSniffCooldownEndsAt = now + C.STALE_BOWL_SNIFF_COOLDOWN_MS;
       started = next;
     } else {
-      const idle = chooseIdle(pet, now, night, rng, affordances);
+      const idle = chooseIdle(pet, now, night, rng, affordances, noLieUntil === null);
       pet = idle.pet;
       next = idle.active;
       started = next;
@@ -874,6 +921,12 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
   // 演出被中斷後不補播；玩家互動只保留夜間排隊者
   if (next.variant !== 'WAKING' && !isSelfFeedingPerformance(next)) {
     selfFeedings = next.category === 'PLAYER_INTERACTION' ? selfFeedings.filter((item) => item.overnight) : [];
+  }
+
+  // 不躺的時間自著地起算；要先生氣者自生氣結束起算
+  if (putDown || (putDownPending && started === next)) {
+    if (next.category === 'NEGATIVE_REACTION' && next.endsAt !== null) noLieUntil = next.endsAt + C.PUT_DOWN_NO_LIE_MS;
+    else if (putDown) noLieUntil = now + C.PUT_DOWN_NO_LIE_MS;
   }
 
   const changed = started !== null && started === next;
@@ -903,6 +956,8 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
       : {}),
     ...(selfFeedings.length > 0 ? { queuedSelfFeedings: Object.freeze([...selfFeedings]) } : {}),
     ...(staleSniffCooldownEndsAt !== null ? { staleBowlSniffCooldownEndsAt: staleSniffCooldownEndsAt } : {}),
+    ...(putDownPending ? { putDownPending } : {}),
+    ...(noLieUntil !== null ? { noLieUntil } : {}),
   });
   const events: GameEvent[] = [];
   if (changed) {
@@ -965,8 +1020,9 @@ export function idleOptionWeights(pet: PetState, affordances: BehaviorAffordance
  * 依權重挑選未臥息動作。`unit` 為臥息擲骰未命中時之條件均勻值 `(u - p) / (1 - p) ∈ [0, 1)`，
  * 重用同一次擲骰、不另抽亂數（使既有亂數序列與 TC 預期值不受影響；見批 4 報告）。
  */
-function pickActiveIdle(pet: PetState, affordances: BehaviorAffordances, unit: number): ActiveIdleOption {
-  const weights = idleOptionWeights(pet, affordances);
+function pickActiveIdle(pet: PetState, affordances: BehaviorAffordances, unit: number, canLie: boolean): ActiveIdleOption {
+  const all = idleOptionWeights(pet, affordances);
+  const weights = canLie ? all : { ...all, belly_roll: 0 };
   const total = ACTIVE_IDLE_OPTION_ORDER.reduce((sum, option) => sum + weights[option], 0);
   const target = unit * total;
   let acc = 0;
@@ -983,6 +1039,7 @@ function pickActiveIdle(pet: PetState, affordances: BehaviorAffordances, unit: n
  * Priority 10 待機抽樣（PRD v2.1.34 §8.B.2 第 2 點、§8.B.1-A「待機抽樣規則」；Q4-A `sun_bather` 日間整合；Q7-A）。
  * 亂數抽取順序固定：① 臥息擲骰 ➔ 命中臥息：②（僅 `mood >= 80`）`cat_loaf`／`side_sleep` 各 50% ➔ ③ 持續時間；
  * 未臥息：重用 ① 之擲骰值作權重抽樣（`walk`／跳台／`run_chase`／`belly_roll`，不另抽）➔ ② 持續時間（跳台無固定時長、不抽）。
+ * `canLie: false`（剛被放下，§8.B.1-C）時臥息機率與 `belly_roll` 權重為 `0`，擲骰值直接作權重抽樣。
  */
 function chooseIdle(
   pet: PetState,
@@ -990,6 +1047,7 @@ function chooseIdle(
   night: boolean,
   rng: RandomGenerator,
   affordances: BehaviorAffordances,
+  canLie: boolean,
 ): { pet: PetState; active: Active } {
   const base = C.IDLE_REST_BASE_PROBABILITY + pet.basePersonality.laziness * C.IDLE_REST_PROBABILITY_PER_LAZINESS;
   // sun_bather 僅於日間（07:00～23:00）參與；Phase A 其餘 3 款 Quirk 不接入仲裁（Q4-A）
@@ -997,7 +1055,8 @@ function chooseIdle(
     ? { probability: base, appliedQuirks: [] as const }
     : applyQuirkModifiers(base, pet.quirks.filter((q) => q === 'sun_bather'), 'idle_rest_pose');
   const roll = draw(rng);
-  const rest = roll < modifier.probability;
+  const restProbability = canLie ? modifier.probability : 0;
+  const rest = roll < restProbability;
   if (rest) {
     const nextPet = modifier.appliedQuirks.length > 0 ? discoverQuirks(pet, modifier.appliedQuirks) : pet;
     const side = pet.needs.mood >= C.IDLE_SIDE_SLEEP_MIN_MOOD && draw(rng) >= C.IDLE_SIDE_SLEEP_SHARE;
@@ -1007,8 +1066,8 @@ function chooseIdle(
     return { pet: nextPet, active: timed(idleDecision(animationId, durationMs), 'IDLE_AND_PATROL', variant, now) };
   }
   // 未命中時 roll ∈ [p, 1)，條件均勻化後供權重抽樣（不另抽亂數）
-  const unit = (roll - modifier.probability) / (1 - modifier.probability);
-  switch (pickActiveIdle(pet, affordances, unit)) {
+  const unit = (roll - restProbability) / (1 - restProbability);
+  switch (pickActiveIdle(pet, affordances, unit, canLie)) {
     case 'jump':
       // 持續到落地：無固定時長（endsAt = null），收到 `TriggerLanding` 前不重抽（契約 §3.1）
       return { pet, active: held(IDLE_JUMP_DECISION, 'IDLE_AND_PATROL', 'IDLE_JUMP', now) };

@@ -1,5 +1,5 @@
 /**
- * TC-DOOR-01～05 家門、自己出門與回家（Master PRD v2.1.37 §8.B.4、§8.E.6）中不需手機的部分。
+ * TC-DOOR-01～05、07 家門、自己出門與回家（Master PRD v2.1.39 §8.B.4、§8.E.6）中不需手機的部分。
  * 離開畫面的時機與懸浮窗啟動屬 Android，不在本檔。時鐘固定 UTC+8。
  */
 import { describe, expect, it } from 'vitest';
@@ -73,10 +73,10 @@ describe('TC-DOOR-01 機率', () => {
     engineOf({ basePersonality: { affection: 50, tsundere: 50, curiosity, laziness }, needs: { mood }, seed }).getState().pet;
 
   it.each([
-    [85, 45, 80, 0.275, 0.0725, 0.3275625],
-    [50, 75, 80, 0.1425, 0.055, 0.1896625],
-    [40, 85, 80, 0.1025, 0.05, 0.147375],
-    [40, 85, 30, 0.05, 0.05, 0.0975],
+    [85, 45, 80, 0.275, 0.0725, 0.655125],
+    [50, 75, 80, 0.1425, 0.055, 0.379325],
+    [40, 85, 80, 0.1025, 0.05, 0.29475],
+    [40, 85, 30, 0.05, 0.05, 0.195],
   ])('好奇 %d、慵懶 %d、心情 %d', (curiosity, laziness, mood, nature, whim, total) => {
     const chance = outingChance(petOf(curiosity, laziness, mood));
     expect(Math.abs(chance.nature - nature)).toBeLessThan(1e-9);
@@ -93,10 +93,10 @@ describe('TC-DOOR-01 機率', () => {
   });
 
   it.each([
-    [85, 45, 0.3275625],
-    [50, 75, 0.1896625],
-    [40, 85, 0.147375],
-  ])('好奇 %d、慵懶 %d：連續 100,000 個時段的比例與合計相差不超過 1 個百分點，且結果恆定', (curiosity, laziness, total) => {
+    [85, 45, 0.655125],
+    [50, 75, 0.379325],
+    [40, 85, 0.29475],
+  ])('好奇 %d、慵懶 %d：連續 100,000 個時段的比例與出門機率相差不超過 1 個百分點，且結果恆定', (curiosity, laziness, total) => {
     const pet = petOf(curiosity, laziness, 80, `ratio-${curiosity}`);
     let count = 0;
     for (let slot = 990_000; slot < 1_090_000; slot += 1) if (rollOuting(pet, slot)) count += 1;
@@ -242,6 +242,38 @@ describe('TC-DOOR-04 回家吃喝', () => {
     const fill = { type: 'FillBowl', bowl: 'water', itemId: 'free_fresh_water', timestamp: NOON } as const;
     expect(shouldReturnHome(engineOf({ needs: { hydration: 60 } }).dispatch(fill).events)).toBe(true);
     expect(shouldReturnHome(engineOf({ needs: { hydration: 95 } }).dispatch(fill).events)).toBe(false);
+  });
+});
+
+describe('TC-DOOR-07 吃完再出門（核心條件）', () => {
+  it('不擲機率、時段已用掉也可以，且不另外用掉時段', () => {
+    const engine = engineOf({ seed: seedRolling(false, homeDoorSlot(NOON)) });
+    engine.recordHomeReturn(NOON, 'self_feeding');
+    const before = doorOf(engine);
+    expect(engine.checkOuting(NOON, true).kind).toBe('slot_used');
+    expect(engine.canGoOutAgain(NOON + 60_000, true)).toBe(true);
+    expect(doorOf(engine)).toEqual(before);
+    expect(engine.getState().pet.lastSimulatedAt).toBe(NOON + 60_000);
+  });
+
+  it.each<[string, Setup, boolean]>([
+    ['家門上鎖', { homeDoor: { locked: true, lastCheckedSlot: null } }, true],
+    ['沒有懸浮窗權限', {}, false],
+    ['Care Pause', { isCarePaused: true }, true],
+    ['健康 40', { health: 40 }, true],
+    ['還餓', { needs: { hunger: 39.9 }, seed: seedOf('low') }, true],
+    ['還渴', { needs: { hydration: 39.9 }, seed: seedOf('low') }, true],
+  ])('%s：留在家', (_label, setup, permitted) => {
+    const engine = engineOf(setup);
+    expect(engine.canGoOutAgain(NOON, permitted)).toBe(false);
+    expect(doorOf(engine)?.lastCheckedSlot).toBeNull();
+  });
+
+  it('時鐘回撥：不出門，狀態不變', () => {
+    const engine = engineOf();
+    const before = engine.getState();
+    expect(engine.canGoOutAgain(NOON - HOUR, true)).toBe(false);
+    expect(engine.getState()).toBe(before);
   });
 });
 
