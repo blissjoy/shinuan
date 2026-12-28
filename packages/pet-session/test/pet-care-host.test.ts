@@ -785,20 +785,53 @@ describe('自己出門與叫回家（#370）', () => {
     expect(slotOf(p.store)).toBe(homeDoorSlot(at) + 1);
   });
 
-  it('自己回家吃喝：只用掉離開當下的時段，下一個時段重新判定；上鎖則留在家', async () => {
+  it('TC-DOOR-04 自己回家吃喝：只用掉離開當下的時段，60 秒後可再出門，下一個時段重新判定；上鎖則留在家', async () => {
     const at = slotTime(true) - HOME_DOOR_SLOT_MS;
     const p = await away(at);
     await p.host.recordHomeReturn(idA, 'self_feeding');
     expect(slotOf(p.store)).toBe(homeDoorSlot(at));
     expect(await p.host.checkOuting(idA, true)).toBe(false);
+    p.io.now = at + 60_000;
+    expect(await p.host.canGoOutAgain(idA, true)).toBe(true);
+    expect(slotOf(p.store)).toBe(homeDoorSlot(at));
     p.io.now = at + HOME_DOOR_SLOT_MS;
     expect(await p.host.checkOuting(idA, true)).toBe(true);
 
     const locked = stateOf(catA, (s) => ({ ...s, pet: { ...s.pet, homeDoor: { locked: true, lastCheckedSlot: null } } }));
     const q = await away(at, new Map([[ADOPTED_STORAGE_KEY, saved(catA, locked)]]));
     await q.host.recordHomeReturn(idA, 'self_feeding');
+    q.io.now = at + 60_000;
+    expect(await q.host.canGoOutAgain(idA, true)).toBe(false);
     q.io.now = at + HOME_DOOR_SLOT_MS;
     expect(await q.host.checkOuting(idA, true)).toBe(false);
+  });
+
+  it('TC-DOOR-07 吃完再出門：不擲機率、不用掉時段，補算後存檔；前景、別隻貓、沒有權限、時鐘回撥都不出門', async () => {
+    const at = slotTime(false);
+    const p = await away(at);
+    expect(await p.host.canGoOutAgain(kittenB.kitten.kittenId, true)).toBe(false);
+    expect(p.io.sets).toBe(0);
+    expect(await p.host.canGoOutAgain(idA, false)).toBe(false);
+    expect(await p.host.canGoOutAgain(idA, true)).toBe(true);
+    expect(slotOf(p.store)).toBeNull();
+    expect(JSON.parse(p.store.get(ADOPTED_STORAGE_KEY)!).gameState.pet.lastSimulatedAt).toBe(at);
+    const sets = p.io.sets;
+    p.io.now = T0 - HOUR;
+    expect(await p.host.canGoOutAgain(idA, true)).toBe(false);
+    expect(p.io.sets).toBe(sets);
+    p.io.now = at;
+    const asked = p.host.canGoOutAgain(idA, true);
+    await p.setAppState('active');
+    expect(await asked).toBe(false);
+  });
+
+  it('TC-DOOR-07 吃完再出門：存檔失敗即還原、留在家', async () => {
+    const p = await away(slotTime(true));
+    const before = p.pet();
+    p.io.fail = true;
+    expect(await p.host.canGoOutAgain(idA, true)).toBe(false);
+    expect(p.pet()).toEqual(before);
+    expect(p.seen.notices).toEqual([]);
   });
 
   it('回家時間以呼叫當下為準：排在其他工作後面也不會延後', async () => {

@@ -57,6 +57,8 @@ export interface BehaviorReply {
    * `after_action`：正在播放 Priority 90，到 `endsAt` 才離開。
    */
   readonly returnHome?: 'now' | 'after_action';
+  /** 圖示下次可能出現或消失的時間，懸浮窗到時重新詢問；缺少＝不用另外詢問。 */
+  readonly iconChangesAt?: number;
 }
 
 export type ParseRequestResult =

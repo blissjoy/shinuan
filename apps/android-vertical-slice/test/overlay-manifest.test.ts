@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { HOME_DOOR_SLOT_MS } from '@shinuan/game-core';
 import { HOME_CAT, catRoomRect, cueRoomRect } from '@shinuan/pet-session';
 import { describe, expect, it } from 'vitest';
-import { OUTING_SLOT_EVENT, RETURN_REASONS } from '../src/overlay/overlay-bridge';
+import { OUTING_SLOT_EVENT, OUT_AGAIN_EVENT, RETURN_REASONS } from '../src/overlay/overlay-bridge';
 
 const manifest = readFileSync(join(import.meta.dirname, '..', 'android', 'app', 'src', 'main', 'AndroidManifest.xml'), 'utf8');
 const overlayDir = join(import.meta.dirname, '..', 'android', 'app', 'src', 'main', 'java', 'com', 'shinuan', 'vslice', 'overlay');
@@ -24,6 +24,15 @@ describe('行為橋接原生接線（#325 PR-2c 批 6）', () => {
     const slot = readFileSync(join(overlayDir, 'OutingSlot.kt'), 'utf8');
     expect(Number(/SLOT_MS = ([\d_]+)L/.exec(slot)![1]!.replaceAll('_', ''))).toBe(HOME_DOOR_SLOT_MS);
     for (const reason of Object.keys(RETURN_REASONS)) expect(service).toContain(`pendingStopReason = "${reason}"`);
+  });
+
+  it('TC-DOOR-07 吃完再出門：事件名稱、60 秒與排程、取消的接線（#405）', () => {
+    expect(moduleSrc).toContain(`EVENT_OUT_AGAIN = "${OUT_AGAIN_EVENT}"`);
+    const slot = readFileSync(join(overlayDir, 'OutingSlot.kt'), 'utf8');
+    expect(Number(/OUT_AGAIN_DELAY_MS = ([\d_]+)L/.exec(slot)![1]!.replaceAll('_', ''))).toBe(60_000);
+    expect(moduleSrc).toContain('if (!running && reason == "self-feeding") outAgainHandler.postDelayed(outAgain, OutingSlot.OUT_AGAIN_DELAY_MS)');
+    // 新的放養狀態、Activity 銷毀、模組銷毀各取消一次。
+    expect(moduleSrc.match(/outAgainHandler\.removeCallbacks\(outAgain\)/g)).toHaveLength(3);
   });
 
   it('Service 以 send 接上 React 端，鎖屏期間不送也不收觸碰', () => {

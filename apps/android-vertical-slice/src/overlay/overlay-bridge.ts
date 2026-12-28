@@ -21,6 +21,8 @@ export const ERR_OVERLAY_PERMISSION = 'E_OVERLAY_PERMISSION';
 export const BEHAVIOR_REQUEST_EVENT = 'ShinuanBehaviorRequest';
 /** #370：App 在背景時進入新的出門判定時段。 */
 export const OUTING_SLOT_EVENT = 'ShinuanOutingSlot';
+/** #405：貓自己回家吃喝，離開畫面滿 60 秒。 */
+export const OUT_AGAIN_EVENT = 'ShinuanOutAgain';
 /** 原生自行停止且算貓回家的原因（CatOverlayService.kt）：通知上的「叫牠回家」、拖進小房子、自己回家吃喝。 */
 export const RETURN_REASONS: Readonly<Record<string, HomeReturnReason | undefined>> = {
   'notification-stop': 'called',
@@ -119,6 +121,17 @@ export interface OverlayState {
 
 export type StartResult = { readonly ok: true } | { readonly ok: false; readonly reason: 'permission' | 'busy' | 'stopped' | 'error'; readonly error?: string };
 
+/** 觸發出門判定的時機：進入背景、進入新時段、回家吃喝滿 60 秒。 */
+export type OutingTrigger = 'background' | 'slot' | 'out_again';
+
+export interface OutingChecks {
+  readonly inBackground: () => boolean;
+  /** 一般時段判定；傳入有沒有懸浮窗權限。 */
+  readonly checkSlot: (permitted: boolean) => Promise<boolean>;
+  /** 吃完再出門的條件檢查。 */
+  readonly checkAgain: (permitted: boolean) => Promise<boolean>;
+}
+
 export interface OverlayController {
   getState(): OverlayState;
   subscribe(listener: (s: OverlayState) => void): () => void;
@@ -130,6 +143,11 @@ export interface OverlayController {
    * 不詢問權限、不顯示錯誤；失敗時貓留在家並向上拋錯，供呼叫端記錄。
    */
   startOuting(kitten: OverlayKitten, decide: (permitted: boolean) => Promise<boolean>): Promise<boolean>;
+  /**
+   * 判定貓要不要自己出門並啟動，經 `startOuting`。自己回家吃喝後先等滿 60 秒再檢查一次（#405），等待期間不做一般時段判定；
+   * 到時 App 在前景就留到下次進入背景。
+   */
+  tryOuting(trigger: OutingTrigger, kitten: OverlayKitten | null, checks: OutingChecks): Promise<boolean>;
   /** 玩家叫牠回家。啟動途中呼叫會等啟動收尾後停下。 */
   stop(): Promise<void>;
   openPermissionSettings(): Promise<void>;
@@ -196,9 +214,13 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
     return result;
   };
 
+  /** 自己回家吃喝後等著再出門；`due` 為已滿 60 秒。只存在記憶體。 */
+  let again: { readonly kittenId: string; due: boolean } | null = null;
+
   /** 準備資產並啟動；途中被停止則回到在家並回 false。只能在 `runLaunch` 內呼叫。 */
   const sendOut = async (kitten: OverlayKitten): Promise<boolean> => {
     const run = launch!;
+    again = null;
     const assets = await deps.prepareAssets(kitten);
     await deps.native.prepareOverlayAssets(assets.rivSource, JSON.stringify(assets.slotFileUris));
     await deps.onDeparting?.();
@@ -224,7 +246,10 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
   const unsubscribeNative = deps.subscribe((e) => {
     if (disposed) return;
     const how = RETURN_REASONS[e.reason];
-    if (!e.running && how !== undefined && state.phase !== 'stopping' && e.kittenId !== null) deps.onReturnedHome?.(e.kittenId, how);
+    if (!e.running && how !== undefined && state.phase !== 'stopping' && e.kittenId !== null) {
+      again = how === 'self_feeding' ? { kittenId: e.kittenId, due: false } : null;
+      deps.onReturnedHome?.(e.kittenId, how);
+    }
     if (launch !== null) launch.ended = !e.running;
     if (state.phase === 'stopping' && !e.running) {
       set({ phase: 'idle', kittenId: null });
@@ -269,6 +294,25 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
     }
   };
 
+  const startOuting: OverlayController['startOuting'] = async (kitten, decide) => {
+    if (state.phase !== 'idle') return false;
+    return runLaunch(async () => {
+      try {
+        const [st, can] = await Promise.all([deps.native.getOverlayStatus(), deps.native.canDrawOverlays()]);
+        if (st.running) {
+          set({ phase: 'running', kittenId: st.kittenId }); // 畫面尚未同步：貓本來就在外面
+          return false;
+        }
+        if (await decide(can)) return await sendOut(kitten);
+        set({ phase: 'idle' });
+        return false;
+      } catch (e) {
+        set({ phase: 'idle', kittenId: null });
+        throw e;
+      }
+    });
+  };
+
   return {
     getState: () => state,
     subscribe(l) {
@@ -280,6 +324,7 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
 
     async start(kitten) {
       if (state.phase !== 'idle') return { ok: false, reason: 'busy' }; // D2：互斥
+      again = null;
       set({ error: null });
       return runLaunch(async (): Promise<StartResult> => {
         try {
@@ -316,26 +361,29 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
       });
     },
 
-    async startOuting(kitten, decide) {
-      if (state.phase !== 'idle') return false;
-      return runLaunch(async () => {
-        try {
-          const [st, can] = await Promise.all([deps.native.getOverlayStatus(), deps.native.canDrawOverlays()]);
-          if (st.running) {
-            set({ phase: 'running', kittenId: st.kittenId }); // 畫面尚未同步：貓本來就在外面
-            return false;
-          }
-          if (await decide(can)) return await sendOut(kitten);
-          set({ phase: 'idle' });
-          return false;
-        } catch (e) {
-          set({ phase: 'idle', kittenId: null });
-          throw e;
-        }
-      });
+    startOuting,
+
+    async tryOuting(trigger, kitten, { inBackground, checkSlot, checkAgain }) {
+      if (again !== null && again.kittenId !== kitten?.kittenId) again = null; // 已重置或換貓
+      if (kitten === null) return false;
+      const wait = again;
+      if (wait === null) return trigger === 'out_again' ? false : startOuting(kitten, checkSlot);
+      if (trigger === 'out_again') wait.due = true;
+      if (!wait.due || !inBackground() || state.phase !== 'idle') return false;
+      let keep = false;
+      try {
+        return await startOuting(kitten, async (permitted) => {
+          const go = await checkAgain(permitted);
+          keep = !go && !inBackground(); // 檢查途中回到前景：留到下次進入背景
+          return go && again === wait; // 途中可能已取消
+        });
+      } finally {
+        if (again === wait && !keep) again = null; // 只檢查一次，失敗不重試
+      }
     },
 
     async stop() {
+      again = null;
       if (state.phase === 'idle' || state.phase === 'stopping') return;
       await cancelLaunch();
       // 還沒出門就取消不算叫回，不能用掉之後的出門時段。
@@ -352,6 +400,7 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
     },
 
     async stopIfRunning() {
+      again = null;
       await cancelLaunch();
       if (state.phase === 'idle') {
         // 事件可能尚未到：再以原生實況確認一次，避免孤兒懸浮窗；查詢失敗時向上拋錯，不得誤判為「未執行」
@@ -414,6 +463,7 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
 
     dispose() {
       disposed = true;
+      again = null;
       unsubscribeNative();
       listeners.clear();
     },
@@ -448,6 +498,9 @@ export const rnSubscribeBehaviorRequest = (listener: (payload: unknown) => void)
 
 /** #370：訂閱「背景中進入新的出門判定時段」。 */
 export const rnSubscribeOutingSlot = (listener: () => void): (() => void) => rnSubscribeEvent(OUTING_SLOT_EVENT, listener);
+
+/** #405：訂閱「回家吃喝滿 60 秒」。 */
+export const rnSubscribeOutAgain = (listener: () => void): (() => void) => rnSubscribeEvent(OUT_AGAIN_EVENT, listener);
 
 async function rnRequestNotificationPermission(): Promise<boolean> {
   const rn = require('react-native') as {

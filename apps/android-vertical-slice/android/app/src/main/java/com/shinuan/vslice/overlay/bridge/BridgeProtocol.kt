@@ -111,6 +111,8 @@ internal data class BridgeReply(
   val riveFollowUp: BridgeRiveFollowUp?,
   /** null＝不用回家（舊版 App 無此欄）。 */
   val returnHome: BridgeReturnHome?,
+  /** 牆鐘時間：圖示下次可能改變；null＝不用另外詢問（舊版 App 無此欄）。 */
+  val iconChangesAt: Long?,
 )
 
 internal sealed class BridgeParseResult {
@@ -157,6 +159,7 @@ internal object BridgeProtocol {
       rive = rive(o["rive"]),
       riveFollowUp = followUp,
       returnHome = o["returnHome"]?.let { enumOf(string(o, "returnHome"), BridgeReturnHome.values()) },
+      iconChangesAt = o["iconChangesAt"]?.let { long(o, "iconChangesAt") },
     )
   }
 

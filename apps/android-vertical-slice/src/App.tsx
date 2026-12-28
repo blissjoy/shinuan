@@ -18,7 +18,9 @@ import {
   INITIAL_OVERLAY_STATE,
   createOverlayController,
   createRnOverlayDeps,
+  rnSubscribeOutAgain,
   rnSubscribeOutingSlot,
+  type OutingTrigger,
   type OverlayController,
   type OverlayKitten,
   type OverlayState,
@@ -493,25 +495,33 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     ctrl.setStatusText(awayTextRef.current);
     const unsub = ctrl.subscribe(setOverlayState);
     void ctrl.refresh();
-    // #370：進入背景時、以及背景中每進入新的時段，判定貓要不要自己出門。
-    const tryOuting = (): void => {
+    // #370：進入背景時、以及背景中每進入新的時段，判定貓要不要自己出門；#405：自己回家吃喝滿 60 秒後再出門。
+    const tryOuting = (trigger: OutingTrigger): void => {
       const kitten = overlayKittenOf(flowRef.current);
-      if (kitten === null) return;
-      ctrl.startOuting(kitten, (permitted) => petCare.checkOuting(kitten.kittenId, permitted)).then(
-        (out) => {
-          if (out) logEvent('OUTING', { kittenId: kitten.kittenId });
-        },
-        (e: unknown) => logEvent('OUTING', { error: e instanceof Error ? e.message : String(e) }),
-      );
+      const kittenId = kitten?.kittenId ?? '';
+      ctrl
+        .tryOuting(trigger, kitten, {
+          inBackground: () => AppState.currentState === 'background',
+          checkSlot: (permitted) => petCare.checkOuting(kittenId, permitted),
+          checkAgain: (permitted) => petCare.canGoOutAgain(kittenId, permitted),
+        })
+        .then(
+          (out) => {
+            if (out) logEvent('OUTING', { kittenId });
+          },
+          (e: unknown) => logEvent('OUTING', { error: e instanceof Error ? e.message : String(e) }),
+        );
     };
-    const unsubSlot = rnSubscribeOutingSlot(tryOuting);
+    const unsubSlot = rnSubscribeOutingSlot(() => tryOuting('slot'));
+    const unsubAgain = rnSubscribeOutAgain(() => tryOuting('out_again'));
     const sub = AppState.addEventListener('change', (st) => {
       if (st === 'active') void ctrl.refresh();
-      else if (st === 'background') tryOuting();
+      else if (st === 'background') tryOuting('background');
     });
     return () => {
       sub.remove();
       unsubSlot();
+      unsubAgain();
       unsub();
       ctrl.dispose();
       if (overlayRef.current === ctrl) overlayRef.current = null;
