@@ -1,5 +1,7 @@
 // 一次性補缺紀錄（D2 對帳，2026-12-28）。未被任何程式匯入，不參與 build／check；
 // 產出資料保存於 manual-overrides.json 與清冊。保留供外審追溯補缺規則，可於後續刪除。
+// 注意：本檔的 prompt 規則已於 2026-12-28 由逐筆核對目錄原文的結果取代（整章引用與「查無檔名」的判定有誤），
+// 不可再拿來重跑；prompt 現值以 manual-overrides.json 為準，由 tests/unit/asset-registry-prompt-ref.test.ts 守住。
 // 當時用法：build-plan.mjs 在 loadManualCollections 之後呼叫 fillD2({ byCollection, repoRoot }) 跑一次 migrate。
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

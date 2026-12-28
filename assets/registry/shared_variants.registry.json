@@ -24,8 +24,12 @@
         "rawSha256": "57e402770b52cfff3d7cf45f8bcb6d70d3c21be0c7eae02907cf9063c4b9b374",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-165｜5C-1-A batch-05/arm_pair__short_legs__fur_base.png"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -296,8 +300,12 @@
         "rawSha256": "6ed7da523e90186ac7e8507b232c12b2e55e33c0e949bb21a9ed7675513d1685",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-165｜5C-1-B batch-05/arm_pair__short_legs__linework.png"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -568,8 +576,12 @@
         "rawSha256": "57e402770b52cfff3d7cf45f8bcb6d70d3c21be0c7eae02907cf9063c4b9b374",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-165｜5C-1-A batch-05/arm_pair__short_legs__fur_base.png"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -840,8 +852,12 @@
         "rawSha256": "6ed7da523e90186ac7e8507b232c12b2e55e33c0e949bb21a9ed7675513d1685",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-165｜5C-1-B batch-05/arm_pair__short_legs__linework.png"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -1112,11 +1128,11 @@
         "rawSha256": "9d065d9f092014de0b579516376c5b3e3f307ea682dd85aa06287e463d4cf7d6",
         "rawStage": "cutout",
         "prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-211"
+            "anchor": "sec-165｜5B-4-A batch-05/body_torso__giant_fluffy__fur_base.png"
           }
         },
         "generator": {
@@ -1387,11 +1403,11 @@
         "rawSha256": "bb9532a0ddc3f14e93f21a02a38e1bf71a88a4171020969ab8a8f0ff8f04559a",
         "rawStage": "cutout",
         "prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-165"
+            "anchor": "sec-165｜5B-4-B batch-05/body_torso__giant_fluffy__linework.png"
           }
         },
         "generator": {
@@ -14830,11 +14846,11 @@
         "rawSha256": "6db02069109366454128ae88f0c4b1f00e3983ba2840c58d4d92f0479ac68a9c",
         "rawStage": "cutout",
         "prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-165"
+            "anchor": "sec-165｜5C-3-A batch-05/eyelid_expr__sleepy_half__linework.png"
           }
         },
         "generator": {
@@ -22492,8 +22508,12 @@
         "rawSha256": "fea7dbda4fd589c11097d48d8821d89b7b862badfdc175b398a1bf02795e2cdc",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-165｜5C-2-A batch-05/leg_pair__short_legs__fur_base.png"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -22764,8 +22784,12 @@
         "rawSha256": "2426fdb7518d8fdd804fca8ce3f26b322a26c73893728f554aaaddeef3d1cd64",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-165｜5C-2-B batch-05/leg_pair__short_legs__linework.png"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -23036,8 +23060,12 @@
         "rawSha256": "fea7dbda4fd589c11097d48d8821d89b7b862badfdc175b398a1bf02795e2cdc",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-165｜5C-2-A batch-05/leg_pair__short_legs__fur_base.png"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -23308,8 +23336,12 @@
         "rawSha256": "2426fdb7518d8fdd804fca8ce3f26b322a26c73893728f554aaaddeef3d1cd64",
         "rawStage": "cutout",
         "prompt": {
-          "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-165｜5C-2-B batch-05/leg_pair__short_legs__linework.png"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -23580,11 +23612,11 @@
         "rawSha256": "97b11a95df45018a3e6485870e3d778a3ca649742d64b78755673b572bfddb0f",
         "rawStage": "cutout",
         "prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-165"
+            "anchor": "sec-165｜5C-3-B batch-05/mouth_expr__hiss_angry__linework.png"
           }
         },
         "generator": {
@@ -23855,11 +23887,11 @@
         "rawSha256": "fccdecefdf7f53857598a109894188623d3736852aa7e144357dc5d7ff9d2c78",
         "rawStage": "cutout",
         "prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-165"
+            "anchor": "sec-165｜5C-3-C mouth_expr__yawn__linework.png"
           }
         },
         "generator": {

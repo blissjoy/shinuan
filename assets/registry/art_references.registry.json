@@ -38,11 +38,11 @@
           "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-230"
+            "anchor": "sec-230｜P-07｜01_adoption_select_parents_v2.png"
           }
         },
         "generator": {
@@ -144,7 +144,7 @@
           "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
@@ -250,7 +250,7 @@
           "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
@@ -356,11 +356,11 @@
           "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-127"
+            "anchor": "sec-127｜4A. 04a_cat_home_pencil_v1.png"
           }
         },
         "generator": {

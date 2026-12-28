@@ -10,12 +10,8 @@
       "outputSha256": "248ba8da4d64c97278fafb5ce12eb76585aba2dbee2baf30505ae80ef86b6008",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-165"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 只把本檔列為各章的參考圖（Ref B）供其他素材上傳，沒有以本檔為產出的 prompt"
         },
         "license": {
           "status": "provisional",
@@ -53,7 +49,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 沒有本檔的 prompt；只有側面頭 side_head__flat_face 的 prompt，不是本檔"
         },
         "license": {
           "status": "provisional",
@@ -91,7 +87,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 沒有本檔的 prompt；只有側面頭 side_head__flat_face 的 prompt，不是本檔"
         },
         "license": {
           "status": "provisional",
@@ -128,12 +124,8 @@
       "outputSha256": "3e6fa14ba763f818fb72ca048cc9b6841150f1aa54de2ee11ce3f80a63867227",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-211"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第七章（Issue #211）只把本檔列為風格參考圖（ImagePaths），沒有以本檔為產出的 prompt"
         },
         "license": {
           "status": "provisional",
@@ -170,12 +162,8 @@
       "outputSha256": "bf8e943793d057814d9aa583bb45b42929f5dd152b7ee3fa1de2aba6b24d80e2",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-211"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第七章（Issue #211）只把本檔列為風格參考圖（ImagePaths），沒有以本檔為產出的 prompt"
         },
         "license": {
           "status": "provisional",
@@ -212,12 +200,8 @@
       "outputSha256": "5f3a88db90324ca0e26aafbb7a1620e35bef3f7f02631816c4ba98a493dee9eb",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-211"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第七章（Issue #211）只把本檔列為風格參考圖（ImagePaths），沒有以本檔為產出的 prompt"
         },
         "license": {
           "status": "provisional",
@@ -254,12 +238,8 @@
       "outputSha256": "edaad13eca7d7f921aea7cb85090785fd993e619d454019cbc906e53f166ff2e",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-211"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第七章（Issue #211）只把本檔列為風格參考圖（ImagePaths），沒有以本檔為產出的 prompt"
         },
         "license": {
           "status": "provisional",
@@ -296,12 +276,8 @@
       "outputSha256": "2c5c2e8e6fe4e8d24cc36ce4c54f7708cf9c95df7443626aafbc3fd0491297e2",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-211"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第七章（Issue #211）只把本檔列為風格參考圖（ImagePaths），沒有以本檔為產出的 prompt"
         },
         "license": {
           "status": "provisional",
@@ -338,12 +314,8 @@
       "outputSha256": "9e8691bef8cc14ec8646f6fd3bc970cf850b1f7cb1a9315604673295fb4008f7",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-211"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第七章（Issue #211）只把本檔列為風格參考圖（ImagePaths），沒有以本檔為產出的 prompt"
         },
         "license": {
           "status": "provisional",
@@ -381,7 +353,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只把來源圖 ear_pair__small_round__fur_base 列為第 1 組的輪廓底圖，沒有以它為產出的 prompt"
         },
         "license": {
           "status": "provisional",
@@ -419,7 +391,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只把來源圖 ear_pair__small_round__fur_base 列為第 1 組的輪廓底圖，沒有以它為產出的 prompt"
         },
         "license": {
           "status": "provisional",
@@ -457,7 +429,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 3、17～20 組把來源圖 eye_socket__big_round__linework 列為上傳底圖，沒有以它為產出的 prompt"
         },
         "license": {
           "status": "provisional",
@@ -495,7 +467,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 3、17～20 組把來源圖 eye_socket__big_round__linework 列為上傳底圖，沒有以它為產出的 prompt"
         },
         "license": {
           "status": "provisional",
@@ -533,7 +505,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十二章（Issue #313）只把本檔列為側面虹膜的上傳參考圖，沒有以本檔為產出的 prompt"
         },
         "license": {
           "status": "provisional",
@@ -570,12 +542,8 @@
       "outputSha256": "8c94eaf73789fea3f8ef7aa02587d75b6a2c1cd9ebfcdeff9ec23b7e83885799",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-87"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 4 組把本檔原圖列為上傳底圖，沒有以本檔為產出的 prompt"
         },
         "license": {
           "status": "provisional",
@@ -613,7 +581,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 沒有出現本檔或其來源圖 mouth_expr__4pack__linework 的檔名"
         },
         "license": {
           "status": "provisional",
@@ -651,7 +619,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 沒有出現本檔或其來源圖 mouth_expr__4pack__linework 的檔名"
         },
         "license": {
           "status": "provisional",
@@ -689,7 +657,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 沒有出現本檔或其來源圖 mouth_expr__4pack__linework 的檔名"
         },
         "license": {
           "status": "provisional",
@@ -727,7 +695,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 沒有出現本檔或其來源圖 mouth_expr__4pack__linework 的檔名"
         },
         "license": {
           "status": "provisional",
@@ -765,7 +733,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 沒有出現本檔的檔名"
         },
         "license": {
           "status": "provisional",
@@ -802,12 +770,8 @@
       "outputSha256": "c3b81356a3451b8c41b93259269db08f49d47df4fdb768cce21add6b44bb012b",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-87"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 5、9～13、15 組把本檔原圖列為上傳底圖，沒有以本檔為產出的 prompt"
         },
         "license": {
           "status": "provisional",
@@ -845,7 +809,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 6 組把來源圖 arm_pair__standard__fur_base 列為上傳底圖，沒有以它為產出的 prompt"
         },
         "license": {
           "status": "provisional",
@@ -883,7 +847,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 6 組把來源圖 arm_pair__standard__fur_base 列為上傳底圖，沒有以它為產出的 prompt"
         },
         "license": {
           "status": "provisional",
@@ -920,12 +884,8 @@
       "outputSha256": "d01df946cef263550fa6fd382f4d3eda7ed5bb56fa50e1f4b19ed1060598a9d5",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-87"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 14 組把本檔原圖列為上傳底圖，沒有以本檔為產出的 prompt"
         },
         "license": {
           "status": "provisional",
@@ -963,7 +923,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 7 組把來源圖 leg_pair__standard__fur_base 列為上傳底圖，沒有以它為產出的 prompt"
         },
         "license": {
           "status": "provisional",
@@ -1001,7 +961,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 7 組把來源圖 leg_pair__standard__fur_base 列為上傳底圖，沒有以它為產出的 prompt"
         },
         "license": {
           "status": "provisional",
@@ -1038,12 +998,8 @@
       "outputSha256": "e92f82bac0a023be60d434a0768b545ae2bde4e2baaf0e1357781fec8148d0cb",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-87"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 8 組把本檔原圖列為上傳底圖，沒有以本檔為產出的 prompt"
         },
         "license": {
           "status": "provisional",
@@ -1300,11 +1256,11 @@
       "outputSha256": "e75d6036f9a64e62e914fba038e5aacbf7d9fc71b9ecd5e93cc8134b4418986c",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-87"
+            "anchor": "sec-87｜17. eyelid_expr__happy_squint__linework.jpg"
           }
         },
         "license": {
@@ -1342,11 +1298,11 @@
       "outputSha256": "a1288693f996d81340354c74a3ecaea329a9274958aa5e384c6945e2122553c1",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-87"
+            "anchor": "sec-87｜18. eyelid_expr__sleep_closed__linework.jpg"
           }
         },
         "license": {
@@ -1384,11 +1340,11 @@
       "outputSha256": "517db2a2f14d6115de76ffac96b8ba785912fd9a43a0695f3a0128910dd1b54a",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-87"
+            "anchor": "sec-87｜19. eyelid_expr__angry_brow__linework.jpg"
           }
         },
         "license": {
@@ -1426,11 +1382,11 @@
       "outputSha256": "48d7b7e51039fdcb50117bc191c3c2025e7f752b27b152cb76ebcb78287349ce",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-87"
+            "anchor": "sec-87｜20. eyelid_expr__sad_droopy__linework.jpg"
           }
         },
         "license": {
@@ -1688,8 +1644,12 @@
       "outputSha256": "a2f4ef9af2c8385a1988ce54335f7cf0166fc7179562ca78c5792bd65f9bba4b",
       "fields": {
         "source.prompt": {
-          "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-87｜7. leg_pair__standard__linework.jpg"
+          }
         },
         "license": {
           "status": "provisional",
@@ -1726,8 +1686,12 @@
       "outputSha256": "297b40a1d730038cd68b93abb8dcf2f15918b50ac29adb2a4df10bf7c40c0351",
       "fields": {
         "source.prompt": {
-          "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-87｜7. leg_pair__standard__linework.jpg"
+          }
         },
         "license": {
           "status": "provisional",
@@ -1764,11 +1728,11 @@
       "outputSha256": "da42215fccb0dda6b24cce7bab0aaded39f3be865192f0bbcb37943267a6b116",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-87"
+            "anchor": "sec-87｜8. tail__short_bobtail__linework.jpg"
           }
         },
         "license": {
@@ -1806,11 +1770,11 @@
       "outputSha256": "9c0a8340a5bb4f9264bc0a095eb75897217175eda2683d6f3a39b2a31d73f7bb",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-211"
+            "anchor": "sec-87｜9. body_torso__chubby__mask_tabby_mackerel.jpg"
           }
         },
         "license": {
@@ -1848,11 +1812,11 @@
       "outputSha256": "5f84de49a5fa409c396ece335ec840f6697ea8403e30fdd92cd19701d7eebddf",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-211"
+            "anchor": "sec-87｜10. body_torso__chubby__mask_bicolor_tuxedo.jpg"
           }
         },
         "license": {
@@ -1890,11 +1854,11 @@
       "outputSha256": "edfc35ff8b97535415634a154ddddc769ccf04344d2c3c60e95e8726ac63623c",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-211"
+            "anchor": "sec-87｜11. body_torso__chubby__mask_calico_patch_a.jpg"
           }
         },
         "license": {
@@ -1932,11 +1896,11 @@
       "outputSha256": "feaf515cea649550d636ad1e336945a824098d6f9c5483cc65c3ca8f1b893d22",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-211"
+            "anchor": "sec-87｜12. body_torso__chubby__mask_calico_patch_b.jpg"
           }
         },
         "license": {
@@ -1974,11 +1938,11 @@
       "outputSha256": "58ae8f97a1c72bfd668a11b787977e0d1909f64c64adc8681e38a5aedd6977ba",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-211"
+            "anchor": "sec-87｜13. body_torso__chubby__mask_starry_rare.jpg"
           }
         },
         "license": {
@@ -2016,11 +1980,11 @@
       "outputSha256": "dc5e438e5828a8082bd13f90b2633661f4ccf54f586eb1c3513082a103a81717",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-87"
+            "anchor": "sec-87｜14. paw_pad__standard__mottle_mask.jpg"
           }
         },
         "license": {
@@ -2058,11 +2022,11 @@
       "outputSha256": "64ed049b6bf6b8aa1999a91b1b0ec09ff3ca1967d752026158a6af492edd371b",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-87"
+            "anchor": "sec-87｜15. chest_ruff__fluffy__fur_base.jpg"
           }
         },
         "license": {
@@ -2100,11 +2064,11 @@
       "outputSha256": "a297745507dd93fccd54e00d9fe1a8d01ecb7765f81dbd7898a43b4f68ccd95e",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-87"
+            "anchor": "sec-87｜16. chest_ruff__fluffy__linework.jpg"
           }
         },
         "license": {
@@ -2142,8 +2106,12 @@
       "outputSha256": "b7eee16d35169a1b4eb029090a64462ffd88cf78274d16c68cbe227c5c954537",
       "fields": {
         "source.prompt": {
-          "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-165｜5C-1-A batch-05/arm_pair__short_legs__fur_base.png"
+          }
         },
         "license": {
           "status": "provisional",
@@ -2180,8 +2148,12 @@
       "outputSha256": "1a29ebc40adc78a090df7651ec197e0f966347404afaf9aa7bfa421457741f3c",
       "fields": {
         "source.prompt": {
-          "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-165｜5C-1-B batch-05/arm_pair__short_legs__linework.png"
+          }
         },
         "license": {
           "status": "provisional",
@@ -2218,8 +2190,12 @@
       "outputSha256": "c58c636f90f325e170c8584ec7eaef90447943a2422dae1503a2515805748081",
       "fields": {
         "source.prompt": {
-          "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-165｜5C-1-A batch-05/arm_pair__short_legs__fur_base.png"
+          }
         },
         "license": {
           "status": "provisional",
@@ -2256,8 +2232,12 @@
       "outputSha256": "a446692e9db760aa4729cbdaba4001c220e223ce7b91f4c1c59f60bf7cf8c7c5",
       "fields": {
         "source.prompt": {
-          "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-165｜5C-1-B batch-05/arm_pair__short_legs__linework.png"
+          }
         },
         "license": {
           "status": "provisional",
@@ -2294,11 +2274,11 @@
       "outputSha256": "9d065d9f092014de0b579516376c5b3e3f307ea682dd85aa06287e463d4cf7d6",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-211"
+            "anchor": "sec-165｜5B-4-A batch-05/body_torso__giant_fluffy__fur_base.png"
           }
         },
         "license": {
@@ -2336,11 +2316,11 @@
       "outputSha256": "bb9532a0ddc3f14e93f21a02a38e1bf71a88a4171020969ab8a8f0ff8f04559a",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-165"
+            "anchor": "sec-165｜5B-4-B batch-05/body_torso__giant_fluffy__linework.png"
           }
         },
         "license": {
@@ -4908,11 +4888,11 @@
       "outputSha256": "6db02069109366454128ae88f0c4b1f00e3983ba2840c58d4d92f0479ac68a9c",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-165"
+            "anchor": "sec-165｜5C-3-A batch-05/eyelid_expr__sleepy_half__linework.png"
           }
         },
         "license": {
@@ -6468,8 +6448,12 @@
       "outputSha256": "3828c2f69c1075581b4c1a3407fc156a0d5658e203ce88d21173c9c4472e929f",
       "fields": {
         "source.prompt": {
-          "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-165｜5C-2-A batch-05/leg_pair__short_legs__fur_base.png"
+          }
         },
         "license": {
           "status": "provisional",
@@ -6506,8 +6490,12 @@
       "outputSha256": "36b9ab61bc1b8f10df824609b7c55a57af7ce76142aef99ec29d7a07d5c9b513",
       "fields": {
         "source.prompt": {
-          "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-165｜5C-2-B batch-05/leg_pair__short_legs__linework.png"
+          }
         },
         "license": {
           "status": "provisional",
@@ -6544,8 +6532,12 @@
       "outputSha256": "69d9b496c67d0a10bdc51ff1e67afbf01aa0d8f62456987f8b94cd53bd10776e",
       "fields": {
         "source.prompt": {
-          "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-165｜5C-2-A batch-05/leg_pair__short_legs__fur_base.png"
+          }
         },
         "license": {
           "status": "provisional",
@@ -6582,8 +6574,12 @@
       "outputSha256": "c2f6ebf43c92a8b59cebc7a69df740874803fdee3c89258199f1df87729af1e6",
       "fields": {
         "source.prompt": {
-          "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-165｜5C-2-B batch-05/leg_pair__short_legs__linework.png"
+          }
         },
         "license": {
           "status": "provisional",
@@ -6620,11 +6616,11 @@
       "outputSha256": "97b11a95df45018a3e6485870e3d778a3ca649742d64b78755673b572bfddb0f",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-165"
+            "anchor": "sec-165｜5C-3-B batch-05/mouth_expr__hiss_angry__linework.png"
           }
         },
         "license": {
@@ -6662,11 +6658,11 @@
       "outputSha256": "fccdecefdf7f53857598a109894188623d3736852aa7e144357dc5d7ff9d2c78",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-165"
+            "anchor": "sec-165｜5C-3-C mouth_expr__yawn__linework.png"
           }
         },
         "license": {
@@ -21351,11 +21347,11 @@
       "outputSha256": "e1323f2dba1c184f3573b754c73702c1637efeaa15660ecc1ba2477e0398bf57",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-230"
+            "anchor": "sec-230｜P-06｜ICO-01～ICO-05 導覽與基礎徽章 6 合 1（batch-08）"
           }
         },
         "license": {
@@ -21393,11 +21389,11 @@
       "outputSha256": "29561ff3d29dd86e1d65e0350972e44cd4edf0a7860e5864fcda1f1958f3665a",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-230"
+            "anchor": "sec-230｜P-06｜ICO-01～ICO-05 導覽與基礎徽章 6 合 1（batch-08）"
           }
         },
         "license": {
@@ -21435,11 +21431,11 @@
       "outputSha256": "f0bb3e1788a508b36785025cee71455a409993e5793aafa8c75359eec2ad8976",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-230"
+            "anchor": "sec-230｜P-06｜ICO-01～ICO-05 導覽與基礎徽章 6 合 1（batch-08）"
           }
         },
         "license": {
@@ -21477,11 +21473,11 @@
       "outputSha256": "3270fd1f99d89a0307be687f57ceb232580b3af6351de4f2921018bcb362584f",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-230"
+            "anchor": "sec-230｜P-06｜ICO-01～ICO-05 導覽與基礎徽章 6 合 1（batch-08）"
           }
         },
         "license": {
@@ -21519,11 +21515,11 @@
       "outputSha256": "5111a987eb75b9271ae56fccf4db8f7239ce6f2a128043ce2a5bde2c5b8cacb8",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-230"
+            "anchor": "sec-230｜P-06｜ICO-01～ICO-05 導覽與基礎徽章 6 合 1（batch-08）"
           }
         },
         "license": {
@@ -21561,11 +21557,11 @@
       "outputSha256": "dcc79583f7bf07d460cae2bc00f21ee2811ed94db240c17802674b7b8b2345e1",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-230"
+            "anchor": "sec-230｜P-06｜ICO-01～ICO-05 導覽與基礎徽章 6 合 1（batch-08）"
           }
         },
         "license": {
@@ -21603,12 +21599,8 @@
       "outputSha256": "fd4c9162a8c795148937f7a3060a6337857e5b65736254b72ed0a88b08ec7a23",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-230"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第五章 P-05（SPEC-ADOPT-01 §5.4）列有本檔所屬的 8 合 1 圖，但註明規格原文未附 P-05 的英文 prompt"
         },
         "license": {
           "status": "provisional",
@@ -21645,12 +21637,8 @@
       "outputSha256": "e485893a5fd0c4d426c81924acdbd07a6447a17409e76f68f155ee292b95eb32",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-230"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第五章 P-05（SPEC-ADOPT-01 §5.4）列有本檔所屬的 8 合 1 圖，但註明規格原文未附 P-05 的英文 prompt"
         },
         "license": {
           "status": "provisional",
@@ -21687,12 +21675,8 @@
       "outputSha256": "f068abc08255f0c794673693784eda118a0cbab9c9d843d9f56e826328daaa84",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-230"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第五章 P-05（SPEC-ADOPT-01 §5.4）列有本檔所屬的 8 合 1 圖，但註明規格原文未附 P-05 的英文 prompt"
         },
         "license": {
           "status": "provisional",
@@ -21729,12 +21713,8 @@
       "outputSha256": "bfde5f920c5e4515f850db52e6ea4db303cf799554cab0044464414c4cdac46e",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-230"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第五章 P-05（SPEC-ADOPT-01 §5.4）列有本檔所屬的 8 合 1 圖，但註明規格原文未附 P-05 的英文 prompt"
         },
         "license": {
           "status": "provisional",
@@ -21771,12 +21751,8 @@
       "outputSha256": "75d7ac2852a88c01cc5753ff85ce62316cd95b8424fb0c5e94f08c38082a5a91",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-230"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第五章 P-05（SPEC-ADOPT-01 §5.4）列有本檔所屬的 8 合 1 圖，但註明規格原文未附 P-05 的英文 prompt"
         },
         "license": {
           "status": "provisional",
@@ -21813,12 +21789,8 @@
       "outputSha256": "50c66b542650a84a5b9930318ea08cbd238036d0345ff423bb7777eb26aa436c",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-230"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第五章 P-05（SPEC-ADOPT-01 §5.4）列有本檔所屬的 8 合 1 圖，但註明規格原文未附 P-05 的英文 prompt"
         },
         "license": {
           "status": "provisional",
@@ -21855,12 +21827,8 @@
       "outputSha256": "1164ddd4ab8556d5c662d30b1e36628aabbed4161e6e0fceb1db36f28eb8339c",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-230"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第五章 P-05（SPEC-ADOPT-01 §5.4）列有本檔所屬的 8 合 1 圖，但註明規格原文未附 P-05 的英文 prompt"
         },
         "license": {
           "status": "provisional",
@@ -21897,12 +21865,8 @@
       "outputSha256": "e192c96ea515d4a4d64c30a50bd9cb29ccecde015a9af08d2d8249155a7eb72a",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-230"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第五章 P-05（SPEC-ADOPT-01 §5.4）列有本檔所屬的 8 合 1 圖，但註明規格原文未附 P-05 的英文 prompt"
         },
         "license": {
           "status": "provisional",
@@ -21939,11 +21903,11 @@
       "outputSha256": "f7634ecaed643358f6bda615bb7c334c8728283c12d0977de66d7aea51662484",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-230"
+            "anchor": "sec-230｜P-01｜BG-01 拾起你我緣分暖奶油底紋（room_bg__breeding_hub.png"
           }
         },
         "license": {
@@ -22036,11 +22000,11 @@
       "outputSha256": "1128f8066046832a2e31fabece44d5bd7f90bd605d51d718bc4f7100cc7f2f3c",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-335"
+            "anchor": "sec-335｜R-02｜晚上空房間（room_bg__cozy_night.png）"
           }
         },
         "source.generator": {
@@ -22143,11 +22107,11 @@
       "outputSha256": "e544708c561074def7ad2ae9b0314f231c949666ee4a56a29b6a06274256a220",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-215"
+            "anchor": "sec-215｜1. 爸爸候選房背景（room_bg__father_room.png）"
           }
         },
         "license": {
@@ -22185,11 +22149,11 @@
       "outputSha256": "f7c6b5ba8e2753d0ba7c90aa3d177417e9e53cf96fd57386a74a75dc257c1194",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-215"
+            "anchor": "sec-215｜3. 育兒房／產房背景（room_bg__litter_room.png）"
           }
         },
         "license": {
@@ -22227,11 +22191,11 @@
       "outputSha256": "0665f6b81b2be7fedaf9a473fcb4fb8b05ef012bd81ddd4180cbb279dd7778a7",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-215"
+            "anchor": "sec-215｜2. 媽媽候選房背景（room_bg__mother_room.png）"
           }
         },
         "license": {
@@ -22324,11 +22288,11 @@
       "outputSha256": "9b4a8618212eee92fe7c2ba34bfa75e5d9fd67841445c1f4e760dd66645b815d",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-335"
+            "anchor": "sec-335｜R-01｜白天空房間（room_bg__warm_day.png）"
           }
         },
         "source.generator": {
@@ -23936,12 +23900,8 @@
       "outputSha256": "c261d6afaf6e9204398aa276b44ec913fcf5c7e13f8dbdc399eb4bfaa8817830",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-165"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第八章（Issue #165）第 2 批只有進度勾選，章首註明第 1～4 批未在 Issue 貼出個別 prompt"
         },
         "license": {
           "status": "provisional",
@@ -24083,12 +24043,8 @@
       "outputSha256": "a68e5db56f8517a44b4c40dafa2c79151f288ec1e03a7509b11190f1f5e247c4",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-165"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第八章（Issue #165）第 2 批只有進度勾選，章首註明第 1～4 批未在 Issue 貼出個別 prompt"
         },
         "license": {
           "status": "provisional",
@@ -24125,12 +24081,8 @@
       "outputSha256": "e354b15e804de37e16c17bcde21db29efb735aa8348680195e61f115bab119e8",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-165"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第八章（Issue #165）第 2 批只有進度勾選，章首註明第 1～4 批未在 Issue 貼出個別 prompt"
         },
         "license": {
           "status": "provisional",
@@ -24167,12 +24119,8 @@
       "outputSha256": "63782686b855da5a19153c60e1c0fd40c12635cc32a5225da6ed0d20a02aa980",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-165"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第八章（Issue #165）第 2 批只有進度勾選，章首註明第 1～4 批未在 Issue 貼出個別 prompt"
         },
         "license": {
           "status": "provisional",
@@ -24209,12 +24157,8 @@
       "outputSha256": "36a8ba4e02e758bf1c810eead43dff2959fdf95f1c4130aaed9ecbc71c14e63f",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-165"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第八章（Issue #165）第 2 批只有進度勾選，章首註明第 1～4 批未在 Issue 貼出個別 prompt"
         },
         "license": {
           "status": "provisional",
@@ -24251,12 +24195,8 @@
       "outputSha256": "c83ade37ad72386bc8aa983b8fdbd4db28bf3bbece450353e9d31592dfd05cb1",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-165"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第八章（Issue #165）第 2 批只有進度勾選，章首註明第 1～4 批未在 Issue 貼出個別 prompt"
         },
         "license": {
           "status": "provisional",
@@ -24293,12 +24233,8 @@
       "outputSha256": "7764bace438adb044834bf071f673907528025fd8e0eb5c01239cf2329a4303e",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-165"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第八章（Issue #165）第 2 批只有進度勾選，章首註明第 1～4 批未在 Issue 貼出個別 prompt"
         },
         "license": {
           "status": "provisional",
@@ -24335,12 +24271,8 @@
       "outputSha256": "e6044723d475fa50f73f52140e0bf20acdfd45e08a5cfd0d528353790245a5b7",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-165"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第八章（Issue #165）第 2 批只有進度勾選，章首註明第 1～4 批未在 Issue 貼出個別 prompt"
         },
         "license": {
           "status": "provisional",
@@ -24377,12 +24309,8 @@
       "outputSha256": "8d321dfce7dd4f2f74e959bd2326f908e2aed7f5d41f2740d26ae881de213e67",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-165"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第八章（Issue #165）第 2 批只有進度勾選，章首註明第 1～4 批未在 Issue 貼出個別 prompt"
         },
         "license": {
           "status": "provisional",
@@ -24419,12 +24347,8 @@
       "outputSha256": "d9ccd50c15282ab7b7e6266c9491fa5f46f58709a3eedeb9eb3c37d2f94f6da6",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-165"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第八章（Issue #165）第 2 批只有進度勾選，章首註明第 1～4 批未在 Issue 貼出個別 prompt"
         },
         "license": {
           "status": "provisional",
@@ -24461,12 +24385,8 @@
       "outputSha256": "abb45a3d7b6333dacf590a42e929173cfe710fceeb716d9dfe032fe8e77247fa",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-165"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第八章（Issue #165）第 2 批只有進度勾選，章首註明第 1～4 批未在 Issue 貼出個別 prompt"
         },
         "license": {
           "status": "provisional",
@@ -24503,12 +24423,8 @@
       "outputSha256": "a839d3157416179d1ef784a8fe73eededea85b4501dac7fb52192ff27bd14bc6",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-165"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第八章（Issue #165）第 2 批只有進度勾選，章首註明第 1～4 批未在 Issue 貼出個別 prompt"
         },
         "license": {
           "status": "provisional",
@@ -24545,11 +24461,11 @@
       "outputSha256": "7b394de9e65904108f5866e5f321b7575c4c6cc8af0040be0adedd1572557cc2",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-230"
+            "anchor": "sec-230｜P-07｜01_adoption_select_parents_v2.png"
           }
         },
         "source.generator": {
@@ -24594,7 +24510,7 @@
       "outputSha256": "21f7752e20f248e68b5203411d941e5c7a8b98ac7e66edcb82446089073cdcc8",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
@@ -24643,7 +24559,7 @@
       "outputSha256": "9c1d9613be9c3c96459777afd315fb38c1ad3f941b730827f1f84424d7290fc2",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
@@ -24692,11 +24608,11 @@
       "outputSha256": "9dbd7a311b7502bc0503e8dfcfff01b613c47fffc0b301e9298e763dbf36bc5a",
       "fields": {
         "source.prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-127"
+            "anchor": "sec-127｜4A. 04a_cat_home_pencil_v1.png"
           }
         },
         "source.generator": {

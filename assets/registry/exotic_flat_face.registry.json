@@ -24,12 +24,8 @@
         "rawSha256": "601e264473385d6160536781e5a1ece7c83599cbd49dfc7d4c5e50cb538d8acc",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-165"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 只把本檔列為各章的參考圖（Ref B）供其他素材上傳，沒有以本檔為產出的 prompt"
         },
         "generator": {
           "service": "gemini-web",
@@ -159,7 +155,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 6 組把來源圖 arm_pair__standard__fur_base 列為上傳底圖，沒有以它為產出的 prompt"
         },
         "generator": {
           "service": "gemini-web",
@@ -582,7 +578,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 6 組把來源圖 arm_pair__standard__fur_base 列為上傳底圖，沒有以它為產出的 prompt"
         },
         "generator": {
           "service": "gemini-web",
@@ -1004,12 +1000,8 @@
         "rawSha256": "7554245f6b594f5557768eb7945f6c9e5e829cef4e076e3219e64fb5cf7acf84",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-87"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 5、9～13、15 組把本檔原圖列為上傳底圖，沒有以本檔為產出的 prompt"
         },
         "generator": {
           "service": "gemini-web",
@@ -1423,11 +1415,11 @@
         "rawSha256": "9d8a11d0703aee58f3d80865f37fc6e48b4c4f69890545f14f1e5421c343f9e1",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-211"
+            "anchor": "sec-87｜10. body_torso__chubby__mask_bicolor_tuxedo.jpg"
           }
         },
         "generator": {
@@ -1609,11 +1601,11 @@
         "rawSha256": "409e28c26310158d576c91f1d7aaebf30996473cb7116b8f434758a594931757",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-211"
+            "anchor": "sec-87｜11. body_torso__chubby__mask_calico_patch_a.jpg"
           }
         },
         "generator": {
@@ -1795,11 +1787,11 @@
         "rawSha256": "65aa7fb3d7db5f06c0dfe7cef86bcf228afa632d7693f8fd1af48b76fe43d4e9",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-211"
+            "anchor": "sec-87｜12. body_torso__chubby__mask_calico_patch_b.jpg"
           }
         },
         "generator": {
@@ -1981,11 +1973,11 @@
         "rawSha256": "639d72f5186dbd48d7f9e5bb2a67c344d7d6dedfd8a76767818cb12112a0133f",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-211"
+            "anchor": "sec-87｜13. body_torso__chubby__mask_starry_rare.jpg"
           }
         },
         "generator": {
@@ -2156,11 +2148,11 @@
         "rawSha256": "2699258a1c35ceaf89610d99aeabb3e8cf2ab0581fc8bedda9b6ce6abd090acd",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-211"
+            "anchor": "sec-87｜9. body_torso__chubby__mask_tabby_mackerel.jpg"
           }
         },
         "generator": {
@@ -2342,11 +2334,11 @@
         "rawSha256": "acc650db94f953110dd934ab7303eb3eb35c47c02f980267c4dd615b05c1cad0",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-87"
+            "anchor": "sec-87｜15. chest_ruff__fluffy__fur_base.jpg"
           }
         },
         "generator": {
@@ -2517,11 +2509,11 @@
         "rawSha256": "72a426047d110c49dcc64ae62595c927f533cdf5780627fc5d7279261aaa598a",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-87"
+            "anchor": "sec-87｜16. chest_ruff__fluffy__linework.jpg"
           }
         },
         "generator": {
@@ -2693,7 +2685,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只把來源圖 ear_pair__small_round__fur_base 列為第 1 組的輪廓底圖，沒有以它為產出的 prompt"
         },
         "generator": {
           "service": "gemini-web",
@@ -3120,7 +3112,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只把來源圖 ear_pair__small_round__fur_base 列為第 1 組的輪廓底圖，沒有以它為產出的 prompt"
         },
         "generator": {
           "service": "gemini-web",
@@ -3547,7 +3539,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十二章（Issue #313）只把本檔列為側面虹膜的上傳參考圖，沒有以本檔為產出的 prompt"
         },
         "generator": {
           "service": "gemini-web",
@@ -3962,7 +3954,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 3、17～20 組把來源圖 eye_socket__big_round__linework 列為上傳底圖，沒有以它為產出的 prompt"
         },
         "generator": {
           "service": "gemini-web",
@@ -4133,7 +4125,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 3、17～20 組把來源圖 eye_socket__big_round__linework 列為上傳底圖，沒有以它為產出的 prompt"
         },
         "generator": {
           "service": "gemini-web",
@@ -4303,11 +4295,11 @@
         "rawSha256": "9eda3cf72663b356772bdd4f15a19bac99a32e582dc1b78465b0877d7d32b7e5",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-87"
+            "anchor": "sec-87｜19. eyelid_expr__angry_brow__linework.jpg"
           }
         },
         "generator": {
@@ -4478,11 +4470,11 @@
         "rawSha256": "f5b13a6d1b00a48c00d1c235e04af5c53ea6f2e464f1960e4660683854dd2be6",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-87"
+            "anchor": "sec-87｜17. eyelid_expr__happy_squint__linework.jpg"
           }
         },
         "generator": {
@@ -4905,11 +4897,11 @@
         "rawSha256": "5661c5817a385d6c49c63711c05d223b745d5f897d8869eb189ae791084ad3af",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-87"
+            "anchor": "sec-87｜20. eyelid_expr__sad_droopy__linework.jpg"
           }
         },
         "generator": {
@@ -5080,11 +5072,11 @@
         "rawSha256": "0ea7e799c9dfe9706dba62dc55ab6d1e26eeb677093cd73b4ec0cf0fd9b697e5",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-87"
+            "anchor": "sec-87｜18. eyelid_expr__sleep_closed__linework.jpg"
           }
         },
         "generator": {
@@ -5256,7 +5248,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 沒有本檔的 prompt；只有側面頭 side_head__flat_face 的 prompt，不是本檔"
         },
         "generator": {
           "service": "gemini-web",
@@ -5427,7 +5419,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 沒有本檔的 prompt；只有側面頭 side_head__flat_face 的 prompt，不是本檔"
         },
         "generator": {
           "service": "gemini-web",
@@ -5597,12 +5589,8 @@
         "rawSha256": "a63e1a44b1dcdd8d14a6f3b170bf6478d787702a439ef820285c8af3c2d30ee8",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-211"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第七章（Issue #211）只把本檔列為風格參考圖（ImagePaths），沒有以本檔為產出的 prompt"
         },
         "generator": {
           "service": "gemini-web",
@@ -5783,12 +5771,8 @@
         "rawSha256": "585dc2b75072db4da40bdfaf3df4e4028e09e21258212af9d2383e49021b56fe",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-211"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第七章（Issue #211）只把本檔列為風格參考圖（ImagePaths），沒有以本檔為產出的 prompt"
         },
         "generator": {
           "service": "gemini-web",
@@ -5969,12 +5953,8 @@
         "rawSha256": "d93267910fba65028ef5dd7a00a52d6300fb803f917d70b83ec98fe00b2fb187",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-211"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第七章（Issue #211）只把本檔列為風格參考圖（ImagePaths），沒有以本檔為產出的 prompt"
         },
         "generator": {
           "service": "gemini-web",
@@ -6155,12 +6135,8 @@
         "rawSha256": "fc2655763eaacf9b006d7cb9f61782b2967eb513161eab87ee19d895268ed82d",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-211"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第七章（Issue #211）只把本檔列為風格參考圖（ImagePaths），沒有以本檔為產出的 prompt"
         },
         "generator": {
           "service": "gemini-web",
@@ -6330,12 +6306,8 @@
         "rawSha256": "1bc6eb653a8b142e97be4e0f8e534ce2ed492b9479c4a7f9e400aee648a9f1f8",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-211"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第七章（Issue #211）只把本檔列為風格參考圖（ImagePaths），沒有以本檔為產出的 prompt"
         },
         "generator": {
           "service": "gemini-web",
@@ -6505,12 +6477,8 @@
         "rawSha256": "e74ab6bc7835ab42a1a5eabdff53b63405906064cbe1df57311ec66a4a05c0e4",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-211"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第七章（Issue #211）只把本檔列為風格參考圖（ImagePaths），沒有以本檔為產出的 prompt"
         },
         "generator": {
           "service": "gemini-web",
@@ -6692,7 +6660,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 7 組把來源圖 leg_pair__standard__fur_base 列為上傳底圖，沒有以它為產出的 prompt"
         },
         "generator": {
           "service": "gemini-web",
@@ -6887,8 +6855,12 @@
         "rawSha256": "6498c0143edae4894c110242359960111c698a56d4332d2d8b2cac0a3ce745c8",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-87｜7. leg_pair__standard__linework.jpg"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -7084,7 +7056,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 7 組把來源圖 leg_pair__standard__fur_base 列為上傳底圖，沒有以它為產出的 prompt"
         },
         "generator": {
           "service": "gemini-web",
@@ -7279,8 +7251,12 @@
         "rawSha256": "6498c0143edae4894c110242359960111c698a56d4332d2d8b2cac0a3ce745c8",
         "rawStage": "generated-raw",
         "prompt": {
-          "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-87｜7. leg_pair__standard__linework.jpg"
+          }
         },
         "generator": {
           "service": "gemini-web",
@@ -7476,7 +7452,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 沒有出現本檔或其來源圖 mouth_expr__4pack__linework 的檔名"
         },
         "generator": {
           "service": "gemini-web",
@@ -7647,7 +7623,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 沒有出現本檔或其來源圖 mouth_expr__4pack__linework 的檔名"
         },
         "generator": {
           "service": "gemini-web",
@@ -7818,7 +7794,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 沒有出現本檔或其來源圖 mouth_expr__4pack__linework 的檔名"
         },
         "generator": {
           "service": "gemini-web",
@@ -7989,7 +7965,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 沒有出現本檔或其來源圖 mouth_expr__4pack__linework 的檔名"
         },
         "generator": {
           "service": "gemini-web",
@@ -8159,12 +8135,8 @@
         "rawSha256": "4a4446ea4c8a641c731e1337e5e5be863aa9a8112281143ec0bfeba4dde02048",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-87"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 4 組把本檔原圖列為上傳底圖，沒有以本檔為產出的 prompt"
         },
         "generator": {
           "service": "gemini-web",
@@ -8578,12 +8550,8 @@
         "rawSha256": "3d0acdd379aa67a348a9f4b0514222f739c699be28257dc44e8b042fd86cd437",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-87"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 14 組把本檔原圖列為上傳底圖，沒有以本檔為產出的 prompt"
         },
         "generator": {
           "service": "gemini-web",
@@ -8753,11 +8721,11 @@
         "rawSha256": "ae78b4d7f7bd7f74136330803d908c449e908b512364f4c265b0e110f266daa2",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-87"
+            "anchor": "sec-87｜14. paw_pad__standard__mottle_mask.jpg"
           }
         },
         "generator": {
@@ -8928,12 +8896,8 @@
         "rawSha256": "e67f1b90bf50f83b4e3e936176493545dbac7a36fae607a7617b3ad039c6f6c3",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "catalog-heuristic",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-87"
-          }
+          "state": "unknown",
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 8 組把本檔原圖列為上傳底圖，沒有以本檔為產出的 prompt"
         },
         "generator": {
           "service": "gemini-web",
@@ -9103,11 +9067,11 @@
         "rawSha256": "a29676a2bbcf8a96bdd6c38cdc901f3f1ef3e8a938555f1ea349c3fb34a6391e",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-87"
+            "anchor": "sec-87｜8. tail__short_bobtail__linework.jpg"
           }
         },
         "generator": {
@@ -9279,7 +9243,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "Catalog 第七、八、十章查無寫明本檔檔名的 prompt 段落（D2 對帳後仍缺）"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 沒有出現本檔的檔名"
         },
         "generator": {
           "service": "gemini-web",

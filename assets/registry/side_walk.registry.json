@@ -4752,11 +4752,11 @@
         "rawSha256": "fe214c82b9dd44b39400b49f0a5452ca0be58e3200070fb9fb7565621dc26325",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-371"
+            "anchor": "sec-371｜A｜無耳標準圓頭（side_head__normal_earless，不含耳朵）— 灰階毛底"
           }
         },
         "generator": {
@@ -4883,11 +4883,11 @@
         "rawSha256": "1f2a4062537e76b52bb8db24a8dafefd14f56b438989b0cd345bf96d241eb19f",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "catalog-heuristic",
+          "fidelity": "name-matched-record",
           "ref": {
             "type": "repo-file",
             "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-371"
+            "anchor": "sec-371｜B｜無耳標準圓頭（side_head__normal_earless，不含耳朵）— 純線稿"
           }
         },
         "generator": {
