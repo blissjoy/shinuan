@@ -55,6 +55,7 @@ internal class BehaviorBridgeClient(
   private var animEnd: Deadline? = null
   private var firedEndsAt: Long? = null
   private var followUp: Deadline? = null
+  private var iconChange: Deadline? = null
 
   private data class Deadline(val wall: Long, val uptime: Long)
 
@@ -81,6 +82,7 @@ internal class BehaviorBridgeClient(
       firedEndsAt = animEnd?.wall
       animEnd = null
     }
+    if (iconChangeDue(now)) iconChange = null
     if (!send(request.toJson())) {
       degrade("NO_REACT_INSTANCE")
       return seq
@@ -138,8 +140,11 @@ internal class BehaviorBridgeClient(
     }
     val end = animEnd
     if (end != null && now >= end.uptime) return BridgeRequestReason.ANIM_END
+    if (iconChangeDue(now)) return BridgeRequestReason.TICK
     return if (sentAt == null || now - sentAt >= BridgeTuning.TICK_INTERVAL_MS) BridgeRequestReason.TICK else null
   }
+
+  private fun iconChangeDue(now: Long): Boolean = iconChange?.let { now >= it.uptime } == true
 
   private fun apply(reply: BridgeReply, now: Long): BridgeReplyOutcome {
     lastAppliedSeq = reply.seq
@@ -152,6 +157,7 @@ internal class BehaviorBridgeClient(
     // 同一個 endsAt 只排一次：已排定者沿用，已送過 anim_end 者不再排。
     animEnd = reply.endsAt?.takeIf { it != firedEndsAt }?.let { deadline(animEnd, it, now) }
     followUp = reply.riveFollowUp?.let { deadline(followUp, it.atMs, now) }
+    iconChange = reply.iconChangesAt?.let { deadline(iconChange, it, now) }
     traceReply(reply.seq, "true")
     return BridgeReplyOutcome.Applied(reply, animEnd?.uptime, followUp?.uptime)
   }

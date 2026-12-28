@@ -101,6 +101,8 @@ export interface PetCareHost {
   refreshPose(): void;
   /** 在背景時判定貓要不要自己出門；回 true 才由平台啟動放養。輪到時已回前景就不判定；任何失敗都回 false、不提示。 */
   checkOuting(kittenId: string, overlayPermitted: boolean): Promise<boolean>;
+  /** 自己回家吃喝後，在背景時判定能不能再出門；其餘同 `checkOuting`。 */
+  canGoOutAgain(kittenId: string, overlayPermitted: boolean): Promise<boolean>;
   /** 放養即將開始（平台啟動懸浮窗前等它完成）；之後的自己吃喝才算「該回家」。 */
   beginOuting(): Promise<void>;
   /** 放養中的貓已回家；以呼叫當下的時間記錄，不是目前這隻貓就忽略。 */
@@ -299,12 +301,12 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
     if (sess === null || !(await pullExternal(sess))) return null;
     return sess.getEngine().getState().pet.id === kittenId ? sess : null;
   };
-  const checkOuting = (kittenId: string, overlayPermitted: boolean): Promise<boolean> =>
+  const judgeOuting = (kittenId: string, judge: (sess: GameSession, sample: SaveClockSample) => Promise<boolean>): Promise<boolean> =>
     runSerial(async () => {
       const sess = await sessionOf(kittenId);
       const sample = await deps.sampleClock();
       if (sess === null || deps.appState.currentState !== 'background') return false;
-      const go = await sess.checkOuting(sample, overlayPermitted);
+      const go = await judge(sess, sample);
       if (sessions.getSession() !== sess) return false; // 判定途中已重置或換貓
       showSession(sess, sample);
       return go;
@@ -407,7 +409,8 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
     },
     refreshPose: () => idlePlayer?.pollNow(),
     resume: () => catchUp(true),
-    checkOuting,
+    checkOuting: (kittenId, overlayPermitted) => judgeOuting(kittenId, (sess, sample) => sess.checkOuting(sample, overlayPermitted)),
+    canGoOutAgain: (kittenId, overlayPermitted) => judgeOuting(kittenId, (sess, sample) => sess.canGoOutAgain(sample, overlayPermitted)),
     beginOuting: async () => sessions.getSession()?.beginOuting(),
     recordHomeReturn,
     syncCritical,

@@ -115,6 +115,7 @@ export function createBehaviorBridgeHandler(deps: BehaviorBridgeHandlerDeps): Be
       ...(gameSession?.needsReturnHome() === true && {
         returnHome: gameSession.getEngine().getBehaviorState().activePriority === 90 ? 'after_action' : 'now',
       }),
+      ...(s.iconChangesAt != null && s.iconChangesAt > opts.now && { iconChangesAt: s.iconChangesAt }),
     };
     previousCore = reply.rive.coreAnimIndex;
     return reply;

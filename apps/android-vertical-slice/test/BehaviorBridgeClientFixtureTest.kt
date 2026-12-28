@@ -176,6 +176,22 @@ class BehaviorBridgeClientFixtureTest {
   }
 
   @Test
+  fun iconChangeAsksOnceWhenDue() {
+    val h = harness()
+    h.ask(BridgeRequestReason.TICK)
+    h.applied(reply(1, null, ""","iconChangesAt":1000300"""))
+    h.uptime = 299
+    assertNull(h.client.dueReason())
+    h.uptime = 300
+    assertEquals(BridgeRequestReason.TICK, h.client.dueReason())
+    h.ask(BridgeRequestReason.TICK)
+    assertNull("送出後不重複詢問", h.client.dueReason())
+    h.applied(reply(2, null))
+    h.uptime = 1299
+    assertNull(h.client.dueReason())
+  }
+
+  @Test
   fun riveFollowUpIsParsedAndConverted() {
     val h = harness()
     h.ask(BridgeRequestReason.TICK)

@@ -109,6 +109,8 @@ export interface GameSession {
   runBridge<T>(affordances: SessionAffordances, job: (ops: BridgeOps) => Promise<T>): Promise<T>;
   /** 補算到現在並判定這個時段要不要自己出門（§8.B.4）；存檔成功才算數，失敗即還原並回 false。 */
   checkOuting(sample: SaveClockSample, overlayPermitted: boolean): Promise<boolean>;
+  /** 吃完後能不能再出門（§8.B.4 第 6 點）：補算到現在，不擲機率也不用掉時段；存檔失敗即還原並回 false。 */
+  canGoOutAgain(sample: SaveClockSample, overlayPermitted: boolean): Promise<boolean>;
   /** 放養開始：清掉上一次的「該回家」。 */
   beginOuting(): Promise<void>;
   /** 放養開始後已有自己吃喝，貓該回家（§8.B.4 第 6 點）；維持到下次放養開始。 */
@@ -279,6 +281,23 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
     return { ok: true, result, outcome: result.outcomes[0] ?? null, needsAndCoins: toNeedsAndCoins(result.state), saveFailed };
   };
 
+  /** 出門判定：`save` 為真時存檔成功才算數，失敗即還原並回 false。 */
+  const settleOuting = (raw: SaveClockSample, judge: (nowMs: number) => { readonly go: boolean; readonly save: boolean }): Promise<boolean> =>
+    enqueue(async () => {
+      const sample = clampSample(raw);
+      const prev = engine.getState();
+      last = sample;
+      try {
+        const { go, save } = judge(sample.wallMs);
+        if (save) await persist(engine.getState());
+        return go;
+      } catch (e) {
+        log(`game-session: 出門判定未完成，還原（${e instanceof Error ? e.message : String(e)}）`);
+        engine.replaceState(prev);
+        return false;
+      }
+    });
+
   const bridgeOps: BridgeOps = {
     applyInteraction: (kind, sample, gesture) => settleInteraction(commandFor(kind, sample.wallMs, gesture), sample),
     applyLanding: (dropHeightRatio, sample, afterDrag = false) =>
@@ -308,20 +327,14 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
       }),
 
     checkOuting: (raw, overlayPermitted) =>
-      enqueue(async () => {
-        const sample = clampSample(raw);
+      settleOuting(raw, (nowMs) => {
+        const { kind } = engine.checkOuting(nowMs, overlayPermitted);
+        return { go: kind === 'go', save: kind !== 'clock_rollback' };
+      }),
+    canGoOutAgain: (raw, overlayPermitted) =>
+      settleOuting(raw, (nowMs) => {
         const prev = engine.getState();
-        last = sample;
-        try {
-          const { kind } = engine.checkOuting(sample.wallMs, overlayPermitted);
-          if (kind === 'clock_rollback') return false;
-          await persist(engine.getState());
-          return kind === 'go';
-        } catch (e) {
-          log(`game-session: 出門判定未完成，還原（${e instanceof Error ? e.message : String(e)}）`);
-          engine.replaceState(prev);
-          return false;
-        }
+        return { go: engine.canGoOutAgain(nowMs, overlayPermitted), save: engine.getState() !== prev };
       }),
 
     beginOuting: () =>
